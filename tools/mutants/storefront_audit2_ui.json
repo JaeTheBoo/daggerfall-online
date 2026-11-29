@@ -29,8 +29,8 @@
   {
     "name": "AUDIT-STOREFRONT-II-E6-window-scrolled-whole",
     "file": "src/ui/enhanced/enhancedShop.js",
-    "old": "  body.append(head, proceeds, tabs, scroll);",
-    "new": "  body.append(head, proceeds, carousel, tabs, panels, say, foot);",
+    "old": "  body.append(head, cosmeticNote, tabs, scroll);",
+    "new": "  body.append(head, cosmeticNote, carousel, tabs, panels, say, foot);",
     "tests": [
       "test/ui/storefront_audit2_window.test.js",
       "test/ui/shop_window.test.js"

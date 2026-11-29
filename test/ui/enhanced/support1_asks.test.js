@@ -1,8 +1,5 @@
-// SUPPORT1 (2026-10-05, Mac: "I want to add the kofi link in addition to the patron on the website" and "I also want
-// to add the patron/kofi ingame on the main menu as 2 icons").
-//
-// The project asks for support at two doors - the website's corner (index.html, pinned in test/ui/enhanced/landing.test.js) and,
-// new, the game's own front door: two icons top-left, Patreon's mark and Ko-fi's mug. One module holds the asks and
+// The project asks for support at two doors - the website's corner (index.html, pinned in test/ui/enhanced/landing.test.js) and
+// the game's own front door: an icon top-left, Patreon's mark. One module holds the asks and
 // their drawings (ui/supportAsks.js); the skin draws the game's icons from it and the site has the same rules injected.
 // Here: the asks, the drawings pixel for pixel, the rules the drawings become, the door drawn by the REAL menu against
 // the repo's fake document (boot and pause), and the corners' band - the door's stage starting below its corner marks
@@ -40,16 +37,15 @@ function mediaRule(cond, sel) {
   return rule(sel, `\n${blocks[0][2]}`);
 }
 
-test('SUPPORT1: the asks are Patreon then Ko-fi, at Mac\'s two addresses - one home, both doors read it', () => {
+test('SUPPORT1: the ask is Patreon, at Mac\'s address - one home, both doors read it', () => {
   assert.deepEqual(SUPPORT_ASKS.map(({ id, name, label, url }) => ({ id, name, label, url })), [
     { id: 'patreon', name: 'Patreon', label: 'Support on Patreon', url: 'https://www.patreon.com/c/dfenhanced' },   // PATREON1's
-    { id: 'kofi', name: 'Ko-fi', label: 'Support on Ko-fi', url: 'https://ko-fi.com/daggerfallonline' },   // SUPPORT1's - not U64's dfjs
   ]);
   assert.ok(Object.isFrozen(SUPPORT_ASKS) && SUPPORT_ASKS.every((a) => Object.isFrozen(a) && Object.isFrozen(a.art)), 'read by two doors, written by none');
 });
 
-test('SUPPORT1: the marks are the drawings - PATREON1\'s bar and disc, U64\'s cup with its handle a ring - each body five rows', () => {
-  const [patreon, kofi] = SUPPORT_ASKS;
+test('SUPPORT1: the mark is the drawing - PATREON1\'s bar and disc, its body five rows', () => {
+  const [patreon] = SUPPORT_ASKS;
   // PATREON1's mark, the very pixels index.html carried as a box-shadow list: the bar in the dim, five tall; a column
   // of air; the disc in the brass, five across with its corners cut
   assert.deepEqual(patreon.art, [
@@ -59,20 +55,8 @@ test('SUPPORT1: the marks are the drawings - PATREON1\'s bar and disc, U64\'s cu
     '+.#####',
     '+..###.',
   ]);
-  // the mug: two wisps of steam in the dim, a row of air, the FILLED body (U64's lesson - a ring body read as an 'o')
-  // and the handle a ring (the hole is what says mug rather than goblet, standing alone on the game's door)
-  assert.deepEqual(kofi.art, [
-    '.+.+..',
-    '+.+...',
-    '......',
-    '####..',
-    '######',
-    '####.#',
-    '######',
-    '####..',
-  ]);
-  // every body is its last five rows, and nothing brass stands above one - so a door stands both on their feet and
-  // their bodies centre together
+  // every body is its last five rows, and nothing brass stands above one - so a door stands a mark on its feet and
+  // its body centres in the cell
   assert.equal(MARK_BODY_ROWS, 5);
   for (const a of SUPPORT_ASKS) {
     const above = a.art.slice(0, -MARK_BODY_ROWS), body = a.art.slice(-MARK_BODY_ROWS);
@@ -160,14 +144,14 @@ test('SUPPORT1: the skin carries the one drawing, the plaque in the corner the p
 
 test('SUPPORT1: the corners\' band - the door\'s stage starts below its corner marks wherever the wordmark reaches under either, and every number is the marks\' own', () => {
   const stage = '.px-home:not(.px-over) > .px-stage:not(.px-acctstage)';
-  // THE ASKS' reach from the left edge: their offset, the plaque (borders, padding, two cells and the gap), the Plus
-  // frame's outset beyond it
+  // THE ASKS' reach from the left edge: their offset, the plaque (borders, padding, a cell an ask and the gaps between
+  // them), the Plus frame's outset beyond it
   const plaque = rule('.px-support'), icon = rule('.px-supportlink');
   const border = 2 * Number(plaque.match(/border: (\d+)px solid/)[1]);
   const width = border + 2 * px(plaque, 'padding') + SUPPORT_ASKS.length * px(icon, 'width') + (SUPPORT_ASKS.length - 1) * px(plaque, 'gap');
   const height = border + 2 * px(plaque, 'padding') + px(icon, 'height');
   const asks = px(plaque, 'left') + width + OUTSET;
-  assert.equal(asks, 122);
+  assert.equal(asks, 76);
   // THE PROFILE'S from the right: its offset, the portrait, the gap, the caption at the door's bound, the outset. The
   // bound is in PIXELS: the caption's own 14ch and 22ch are the font's (158px in Pixelify Sans), and a reach that is
   // the font's cannot be the band's
@@ -179,13 +163,13 @@ test('SUPPORT1: the corners\' band - the door\'s stage starts below its corner m
   assert.equal(caption, 140, 'a new player\'s "No character yet" (123px) stands whole under it');
   const reach = Math.max(asks, px(profile, 'right') + px(rule('.px-portrait'), 'width') + px(profile, 'gap') + caption + OUTSET);
   assert.equal(reach, 234, 'the profile reaches further in than the asks');
-  // the wordmark is min(234px, 36.4vw) wide and centred (BR6; BR5's was min(321px, 50vw), BR4's min(540px, 84vw)), so it
+  // the wordmark is min(369px, 57.4vw) wide and centred, so it
   // reaches under a mark at every width under 234 + 2 * reach; a 1024x768 door, which fits unscrolled, stays outside the band - the reason
   // the bound is 140 and not 158, when the band ran to 1007
-  const mark = rule('.px-wordmark:has(.brand-logo)').match(/width: min\((\d+)px, (\d+(?:\.\d+)?)vw\);/);   // BR6: 36.4vw
+  const mark = rule('.px-wordmark:has(.brand-logo)').match(/width: min\((\d+)px, (\d+(?:\.\d+)?)vw\);/);
   assert.ok(mark, 'the wordmark\'s width is px and vw');
   const edge = Number(mark[1]) + 2 * reach - 1;
-  assert.equal(edge, 701);   // PIN MOVED: BR6, 788 under BR5's mark and 1007 under BR4's
+  assert.equal(edge, 836);
   assert.ok(edge < 1024, `the band ends at ${edge}px, short of 1024`);
   const band = mediaRule(`(min-width: 481px) and (max-width: ${edge}px)`, stage);
   // ...it starts below the taller mark - the asks' plaque, or the profile's portrait - with air

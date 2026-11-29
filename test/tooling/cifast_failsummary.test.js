@@ -67,6 +67,6 @@ test('CI-FAST THE WORKFLOWS: the suite in eight shards; every job of verify.yml 
     assert.equal((w.match(/run: npm ci/g) ?? []).length, installs.length, `${p}: no install outside the cache's miss`);
   }
   const v = read('.github/workflows/verify.yml');
-  assert.match(v, /shard: \[1, 2, 3, 4, 5, 6, 7, 8\]/);
-  assert.match(v, /run: node tools\/testShards\.mjs \$\{\{ matrix\.shard \}\}\/8 --record "\$RUNNER_TEMP\/test-times\.json"\n/, 'PIN MOVED (CI-TIMES): and records its times');
+  assert.match(v, /run: node tools\/testShards\.mjs --outputs 8/, 'the whole suite in eight shards, the plan naming them');
+  assert.match(v, /run: node tools\/testShards\.mjs \$\{\{ matrix\.shard \}\}\/\$\{\{ needs\.plan\.outputs\.count \}\}[^\n]* --record "\$RUNNER_TEMP\/test-times\.json"\n/, 'PIN MOVED (CI-TIMES): and records its times');
 });

@@ -1,4 +1,4 @@
-// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "DFO Staff Panel: design", Invisible follow; the weak spot "Follow can't
+// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "Daggerfall Online Staff Panel: design", Invisible follow; the weak spot "Follow can't
 // learn the target's next room": "Measure the bus cost first") - WHAT THE WHERE NOTE AND A FOLLOW COST THE BUS, measured
 // on the fake hub (test/fakeRoom.mjs) through the bus's own party arm, end to end. A bench on this machine, not live:
 // the numbers print, and the bounds asserted are loose (the machine is shared).

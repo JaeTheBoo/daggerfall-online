@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL3-DESK (2026-10-22, Moderators' share at 06:28Z; design doc "DFO Staff Panel:
+// STAFF-PANEL3-DESK (2026-10-22, Moderators' share at 06:28Z; design doc "Daggerfall Online Staff Panel:
 // design") - THE PANEL'S DESK: what a staff member keeps beside the reports.
 //
 //   - STAFF NOTES: a short shared history on one player, newest first ("warned in person 21 Oct"), every staff member

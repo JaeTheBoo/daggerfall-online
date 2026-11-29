@@ -26,6 +26,15 @@ const HARDCODED = {
   'src/systems/staffGlow.js': 6,   // GLOW-SET: /glow's help, usage and answers - a staff member's words, as the other /staff lines, never a player's
   'src/scenes/delve/delveLab.js': 18,   // DELVE II DLV5-6: the curated blocks' lab panel (the bench's `?dungeon=lab`; a lab's module, moved from src/tools/ to stand with the bench a played page boots - AUDIT ANTICHEAT A2's premise) - a designer's tool, never the game's
   'src/scenes/staffDragonHost.js': 6,   // DRAGON-RIDE: /dragon's answers, said to the Admin alone, as the staff commands' own (world.js runStaffCommand); DRAGON-BLUE: and the look changed in the saddle
+  // the toybox: a developer's own window, popups, forge and answers, never a player's, as the staff commands' are
+  'src/net/toyboxGrant.js': 8,
+  'src/scenes/toyboxHost.js': 2,
+  'src/scenes/toyboxWorld.js': 1,
+  'src/systems/toybox/toyboxLaw.js': 3,
+  'src/systems/toybox/toyboxSpecial.js': 15,
+  'src/ui/toybox/itemForge.js': 23,
+  'src/ui/toybox/toyboxPopups.js': 6,
+  'src/ui/toybox/toyboxWindow.js': 1,
   'src/characters/dwarvenDragon.js': 2,   // DWARVEN-DRAGON: its career's English (the save's and the staff list's - a player reads t()'s) and its census miss, never shown
   'src/characters/enemy/enemyBasics.js': 19,
   'src/characters/foeBodies.js': 1,
@@ -77,7 +86,7 @@ const HARDCODED = {
   'src/net/accountClient.js': 14,
   'src/net/arena/arenaBrain.js': 2,
   'src/net/arena/arenaLaw.js': 28,
-  'src/net/armoryLaw.js': 12,   // THANKS-POST: and the Crystal Spurs'; GUILD-SHOP: and the Insignia Armlet's (armory.test.js holds every piece's service name to its client words). ARMORY: ARMORY_NAME - the pieces' names and the Eternal set's in the service's English (the shop's receipt, the account's letters); the client says them through ui/armoryText.js, a pin holding the two equal
+  'src/net/armoryLaw.js': 17,   // the Tidebound line's five; THANKS-POST: and the Crystal Spurs'; GUILD-SHOP: and the Insignia Armlet's (armory.test.js holds every piece's service name to its client words). ARMORY: ARMORY_NAME - the pieces' names and the Eternal set's in the service's English (the shop's receipt, the account's letters); the client says them through ui/armoryText.js, a pin holding the two equal
   'src/net/effectLaw.js': 11,   // STOREFRONT: EFFECTS' names - the kill effects', portal skins' and mount looks' in the service's English (the shop's receipt); the client says them through ui/effectText.js, a pin holding the two equal
   'src/net/bagLaw.js': 26,
   'src/net/boardLaw.js': 4,
@@ -167,6 +176,7 @@ const HARDCODED = {
   'src/net/serpent/serpentLaw.js': 7,
   'src/net/serpent/serpentLink.js': 6,
   'src/net/serverPost.js': 5,
+  'src/net/discordShopLaw.js': 21,   // the Courier's Cabinet's wares' names and looks in the service's English (Discord's own words); the game says them through its own tables
   'src/net/shopLaw.js': 8,   // ARMORY: SHOP_KIND_NAME's 'Aura Armory' - the receipt's word for the ware's kind, the service's English (the shop's window says it through ui/enhanced/enhancedShop.js); STOREFRONT: +16, OWN_NAME - the new wares' names and the pass's kinds in the service's English (Stripe's line, the receipt); the window says them through ui/enhanced/enhancedShop.js shopWareName and the badges' own tables, pins holding them equal (test/ui/shop_window.test.js, storefront_badges.test.js); PASS-PANELS: 9 fewer, the passes', boosters' and Seasonal Collector's names gone with them
   'src/net/siege/siegeLink.js': 27,
   'src/net/siege/siegeRef.js': 4,
@@ -203,6 +213,7 @@ const HARDCODED = {
   'src/render/courtCrystals.js': 3,
   'src/render/deadlands.js': 4,
   'src/render/deepWatersRender.js': 13,
+  'src/render/depthPrepass.js': 1,   // the depth draw's fragment stage - GLSL the scan reads as prose (`in vec3`), as every pass's
   'src/render/dragon/dragonTelegraph.js': 1,   // DRAGON3: its draped stage - GLSL the scan reads as prose (`in vec3`), armoryPass.js's same line
   'src/render/dryFall.js': 1,   // ASHFALL1: the ash's fragment stage (GLSL, never a player's text - as windWisps.js's)
   'src/render/duelWall.js': 1,
@@ -421,7 +432,7 @@ const HARDCODED = {
   'src/systems/gate/gateOmen.js': 10,
   'src/systems/gate/gateSpoils.js': 4,   // PORTAL-BOOK: the Portal Book's canonical name, a template row's
   'src/systems/gateTier.js': 4,
-  'src/systems/gilded.js': 25,   // GILDED2: the Dragonfire Oath's and the Sunken Sovereign's names, powers, lore and hints - written as the Hourlock's are   // AUDIT PISTOLET A7 C1 D8: +1, the Sunken Sovereign's saber-era lore - an item's own story, as the records' are; KETCH: +9, Hammerfall's and Broadside's briefs and texts, Volendrung's Echo's lore and hint, the Ketchmaster's Word's name, lore and hint (the Echo's name and the two powers' a word or two the scan passes), The Hour Tolls' text re-read for the Pellet's dweamer in its old one's place (a kill returns the shot) - written as the Hourlock's are (AUDIT KETCH L5-10: the reason named the Hourlock's lore, unchanged, and left out the Echo and Broadside)
+  'src/systems/gilded.js': 29,   // +4, Retribution's Call's name, power, lore and hint, written as the Hourlock's are; GILDED2: the Dragonfire Oath's and the Sunken Sovereign's names, powers, lore and hints - written as the Hourlock's are   // AUDIT PISTOLET A7 C1 D8: +1, the Sunken Sovereign's saber-era lore - an item's own story, as the records' are; KETCH: +9, Hammerfall's and Broadside's briefs and texts, Volendrung's Echo's lore and hint, the Ketchmaster's Word's name, lore and hint (the Echo's name and the two powers' a word or two the scan passes), The Hour Tolls' text re-read for the Pellet's dweamer in its old one's place (a kill returns the shot) - written as the Hourlock's are (AUDIT KETCH L5-10: the reason named the Hourlock's lore, unchanged, and left out the Echo and Broadside)
   'src/systems/gravestoneLore.js': 16,
   'src/systems/guild/guilds.js': 3,
   'src/systems/handheldTorches.js': 12,
@@ -546,7 +557,7 @@ const HARDCODED = {
   'src/systems/sigil/sigil.js': 8,
   'src/systems/sigil/sigilBroker.js': 8,
   'src/systems/sigil/sigilSetPowers.js': 24,
-  'src/systems/sigil/sigilSets.js': 126,   // PIN MOVED (AUDIT HORIZONTAL D6): +1, SET-CATCHUP's pace English inside the set's English stage line until the sets' batch routes the line whole; SEA-SET: +9, the Eltheric Tidemail's name, prince, role, tiers and their words, as every set's; WITCH1: the Wyrd's Raiment - its name, its prince, its three tiers' names and lines (+9), as every set's; STAR7: +8, the Starspun Weave's name, role, tiers and their words, as every set's
+  'src/systems/sigil/sigilSets.js': 133,   // +7, the Realm Defender's name, role and tiers' words, as every set's; PIN MOVED (AUDIT HORIZONTAL D6): +1, SET-CATCHUP's pace English inside the set's English stage line until the sets' batch routes the line whole; SEA-SET: +9, the Eltheric Tidemail's name, prince, role, tiers and their words, as every set's; WITCH1: the Wyrd's Raiment - its name, its prince, its three tiers' names and lines (+9), as every set's; STAR7: +8, the Starspun Weave's name, role, tiers and their words, as every set's
   'src/systems/smithItems.js': 26,
   'src/systems/snowfall.js': 12,
   'src/systems/snowfallRuntime.js': 10,
@@ -782,7 +793,7 @@ const HARDCODED = {
   'src/ui/spellbookWindow.js': 4,
   'src/ui/spyglassView.js': 2,
   'src/ui/statsCard.js': 5,
-  'src/ui/supportAsks.js': 2,
+  'src/ui/supportAsks.js': 1,
   'src/ui/tavernWindow.js': 2,
   'src/ui/techniqueCard.js': 8,
   'src/ui/techniqueGlyph.js': 2,

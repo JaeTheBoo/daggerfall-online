@@ -68,7 +68,7 @@ the fold, the blow, the spell, the price, the guards and the online layer, at th
 **The window** (`src/ui/firmamentWindow.js`). Choose a sign; hover to read a star and light the way to it; press to
 allocate the way; right-press or long-press to take a star back with everything beyond it. Every change is pending
 until Confirm. The side panel sums the sky and says whether the stars act now, and if not, the first reason. Enhanced
-Plus draws it in brass and gold, the DFO Grimoire as an inked star chart. Learned lines are red; only the six outer
+Plus draws it in brass and gold, the Daggerfall Online Grimoire as an inked star chart. Learned lines are red; only the six outer
 keystones are named on the sky.
 
 ## Rules

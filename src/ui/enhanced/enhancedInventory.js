@@ -2241,7 +2241,7 @@ const WORN_FAMILIES = Object.freeze([
 const SHELF_GROUPS = Object.freeze([
   { label: 'Amulets', slot: 'Amulet' }, { label: 'Rings', slot: 'Ring' }, { label: 'Bracelets', slot: 'Bracelet' },
   { label: 'Bracers', slot: 'Bracer' }, { label: 'Marks', slot: 'Mark' }, { label: 'Crystals', slot: 'Crystal' },
-  // BELT-LANTERN (Dudey: "an lantern only slot ... in the row for enhanced plus and ... in dfo grimoire in the middle under
+  // BELT-LANTERN (Dudey: "an lantern only slot ... in the row for enhanced plus and ... in Daggerfall Online Grimoire in the middle under
   // crystals"): one socket, a lantern hung at the belt (systems/beltLantern.js) - after the Crystals in Plus's row, under
   // them in the Grimoire's column (the same shelf, each dress's own flow)
   { label: 'Lantern', lantern: true },
@@ -3291,7 +3291,7 @@ function goldField() {
   form.append(input);
   // GOLD-ALL: the verb stacked over its "all" - the typed amount's press made small, and under it the press that
   // moves the whole purse (planDropGold clamps it to what the wagon or the pack beside it can still hold, and says
-  // so). Both are the kit's `.act`, so Enhanced Plus and the DFO Grimoire dress paint them as every other press.
+  // so). Both are the kit's `.act`, so Enhanced Plus and the Daggerfall Online Grimoire dress paint them as every other press.
   const verb = GOLD_VERB[remote?.kind] ?? 'Drop';
   const acts = el('div', 'goldacts');
   const go = el('button', 'act primary goldgo', verb);   // GOLD-DROP: named for where it goes

@@ -1,25 +1,14 @@
 [
   {
-    "name": "SUPPORT1-kofi-at-u64s-page",
+    "name": "SUPPORT1-kofi-back",
     "file": "src/ui/supportAsks.js",
-    "old": "  Object.freeze({\n    id: 'kofi',\n    name: 'Ko-fi',\n    label: 'Support on Ko-fi',\n    url: 'https://ko-fi.com/daggerfallonline',\n    art: KOFI_ART,\n  }),",
-    "new": "  Object.freeze({ id: 'kofi', name: 'Ko-fi', label: 'Support on Ko-fi', url: 'https://ko-fi.com/dfjs', art: KOFI_ART }),",
+    "old": "    art: PATREON_ART,\n  }),\n]);",
+    "new": "    art: PATREON_ART,\n  }),\n  Object.freeze({ id: 'kofi', name: 'Ko-fi', label: 'Support on Ko-fi', url: 'https://ko-fi.com/daggerfallonline', art: PATREON_ART }),\n]);",
     "tests": [
       "test/ui/enhanced/support1_asks.test.js",
       "test/ui/enhanced/landing.test.js"
     ],
-    "note": "The ask goes to the page the project left in PATREON1."
-  },
-  {
-    "name": "SUPPORT1-asks-swapped",
-    "file": "src/ui/supportAsks.js",
-    "old": "    id: 'patreon',\n    name: 'Patreon',\n    label: 'Support on Patreon',\n    url: 'https://www.patreon.com/c/dfenhanced',\n    art: PATREON_ART,\n  }),\n  Object.freeze({\n    id: 'kofi',\n    name: 'Ko-fi',\n    label: 'Support on Ko-fi',\n    url: 'https://ko-fi.com/daggerfallonline',\n    art: KOFI_ART,",
-    "new": "    id: 'kofi',\n    name: 'Ko-fi',\n    label: 'Support on Ko-fi',\n    url: 'https://ko-fi.com/daggerfallonline',\n    art: KOFI_ART,\n  }),\n  Object.freeze({\n    id: 'patreon',\n    name: 'Patreon',\n    label: 'Support on Patreon',\n    url: 'https://www.patreon.com/c/dfenhanced',\n    art: PATREON_ART,",
-    "tests": [
-      "test/ui/enhanced/support1_asks.test.js",
-      "test/ui/enhanced/landing.test.js"
-    ],
-    "note": "Ko-fi before Patreon: the door and the site would disagree on the order."
+    "note": "Ko-fi asked on again in the game: the door and the site would disagree."
   },
   {
     "name": "SUPPORT1-patreon-disc-pixel",
@@ -30,26 +19,6 @@
       "test/ui/enhanced/support1_asks.test.js"
     ],
     "note": "One pixel off PATREON1's disc."
-  },
-  {
-    "name": "SUPPORT1-mug-hole-filled",
-    "file": "src/ui/supportAsks.js",
-    "old": "const KOFI_ART = Object.freeze(['.+.+..', '+.+...', '......', '####..', '######', '####.#', '######', '####..']);",
-    "new": "const KOFI_ART = Object.freeze(['.+.+..', '+.+...', '......', '####..', '######', '######', '######', '####..']);",
-    "tests": [
-      "test/ui/enhanced/support1_asks.test.js"
-    ],
-    "note": "The handle a solid column again - U64's cup, which read as a goblet alone on the door."
-  },
-  {
-    "name": "SUPPORT1-steam-in-brass",
-    "file": "src/ui/supportAsks.js",
-    "old": "const KOFI_ART = Object.freeze(['.+.+..', '+.+...', '......', '####..', '######', '####.#', '######', '####..']);",
-    "new": "const KOFI_ART = Object.freeze(['.#.#..', '+.+...', '......', '####..', '######', '####.#', '######', '####..']);",
-    "tests": [
-      "test/ui/enhanced/support1_asks.test.js"
-    ],
-    "note": "Brass above the body: the steam lights with the mug and the bodies no longer stand on one line."
   },
   {
     "name": "SUPPORT1-mark-pixel-3px",
@@ -71,16 +40,6 @@
       "test/ui/enhanced/support1_asks.test.js"
     ],
     "note": "The bar's top pixel vanishes: a shadow at the element's own place is clipped under it."
-  },
-  {
-    "name": "SUPPORT1-box-only-the-body",
-    "file": "src/ui/supportAsks.js",
-    "old": "  const rows = ask.art.length;",
-    "new": "  const rows = MARK_BODY_ROWS;",
-    "tests": [
-      "test/ui/enhanced/support1_asks.test.js"
-    ],
-    "note": "Laying out less than is drawn - the mug's steam in the site's border again."
   },
   {
     "name": "SUPPORT1-gold-under-the-pointer-only",
@@ -186,12 +145,12 @@
   {
     "name": "SUPPORT1-band-threshold",
     "file": "src/ui/enhanced/enhancedStyle.js",
-    "old": "@media (min-width: 481px) and (max-width: 701px) {",
-    "new": "@media (min-width: 481px) and (max-width: 702px) {",
+    "old": "@media (min-width: 481px) and (max-width: 836px) {",
+    "new": "@media (min-width: 481px) and (max-width: 837px) {",
     "tests": [
       "test/ui/enhanced/support1_asks.test.js"
     ],
-    "note": "The band's width no longer the larger mark's reach. BR6 (re-aimed by content): 701 under the dragon mark; BR5: 788 under the DFO mark, 1007 under BR4's."
+    "note": "The band's width no longer the larger mark's reach. BR6 (re-aimed by content): 701 under the dragon mark; BR5: 788 under the Daggerfall Online mark, 1007 under BR4's."
   },
   {
     "name": "SUPPORT1-band-top-on-the-marks",
@@ -254,24 +213,14 @@
     "note": "The site's plaques carry empty marks."
   },
   {
-    "name": "SUPPORT1-site-kofi-at-u64s-page",
-    "file": "index.html",
-    "old": "<a class=\"ask\" href=\"https://ko-fi.com/daggerfallonline\"",
-    "new": "<a class=\"ask\" href=\"https://ko-fi.com/dfjs\"",
-    "tests": [
-      "test/ui/enhanced/landing.test.js"
-    ],
-    "note": "The site asks at the retired page."
-  },
-  {
     "name": "SUPPORT1-site-third-box",
     "file": "index.html",
     "old": "    .ask:hover, .ask:focus-visible {",
-    "new": "    .kofi { border: 2px solid #7d7460; }\n    .ask:hover, .ask:focus-visible {",
+    "new": "    .ask2 { border: 2px solid #7d7460; }\n    .ask:hover, .ask:focus-visible {",
     "tests": [
       "test/ui/enhanced/landing.test.js"
     ],
-    "note": "A third box shape: the page's two-shape discipline broken by a second ask."
+    "note": "A third box shape breaks the page's two."
   },
   {
     "name": "SUPPORT1-site-no-room",
@@ -281,7 +230,7 @@
     "tests": [
       "test/ui/enhanced/landing.test.js"
     ],
-    "note": "Two plaques over the wordmark on a short window."
+    "note": "The plaque over the wordmark on a short window."
   },
   {
     "name": "SUPPORT1-site-phone-full-words",
@@ -291,7 +240,7 @@
     "tests": [
       "test/ui/enhanced/landing.test.js"
     ],
-    "note": "On a phone the full words wrap the row onto the wordmark."
+    "note": "On a phone the plaque spells out the full words."
   },
   {
     "name": "SUPPORT1-site-mark-spoken",
@@ -304,34 +253,44 @@
     "note": "A reader announces an empty element in the link."
   },
   {
-    "name": "SUPPORT1-sponsor-button-old-kofi",
+    "name": "SUPPORT1-site-kofi-back",
+    "file": "index.html",
+    "old": "<a class=\"ask\" href=\"https://www.patreon.com/c/dfenhanced\" rel=\"noopener\"><i class=\"supmark supmark-patreon\" aria-hidden=\"true\"></i><span><span class=\"askverb\">Support on </span>Patreon</span></a>",
+    "new": "<a class=\"ask\" href=\"https://www.patreon.com/c/dfenhanced\" rel=\"noopener\"><i class=\"supmark supmark-patreon\" aria-hidden=\"true\"></i><span><span class=\"askverb\">Support on </span>Patreon</span></a>\n      <a class=\"ask\" href=\"https://ko-fi.com/daggerfallonline\" rel=\"noopener\"><i class=\"supmark supmark-kofi\" aria-hidden=\"true\"></i><span><span class=\"askverb\">Support on </span>Ko-fi</span></a>",
+    "tests": [
+      "test/ui/enhanced/landing.test.js"
+    ],
+    "note": "The site asks on Ko-fi again."
+  },
+  {
+    "name": "SUPPORT1-sponsor-button-kofi-back",
     "file": ".github/FUNDING.yml",
-    "old": "ko_fi: daggerfallonline",
-    "new": "ko_fi: dfjs",
+    "old": "custom: [\"https://www.patreon.com/c/dfenhanced\"]",
+    "new": "custom: [\"https://www.patreon.com/c/dfenhanced\"]\nko_fi: daggerfallonline",
     "tests": [
       "test/ui/enhanced/landing.test.js"
     ],
-    "note": "GitHub's Sponsor button asks at the retired page."
+    "note": "GitHub's Sponsor button asks on Ko-fi again."
   },
   {
-    "name": "SUPPORT1-readme-old-kofi",
+    "name": "SUPPORT1-readme-kofi-back",
     "file": "README.md",
-    "old": "Support on Ko-fi: https://ko-fi.com/daggerfallonline",
-    "new": "Support on Ko-fi: https://ko-fi.com/dfjs",
+    "old": "Support on Patreon: https://www.patreon.com/c/dfenhanced",
+    "new": "Support on Patreon: https://www.patreon.com/c/dfenhanced\n\nSupport on Ko-fi: https://ko-fi.com/daggerfallonline",
     "tests": [
       "test/ui/enhanced/landing.test.js"
     ],
-    "note": "The README asks at the retired page."
+    "note": "The README asks on Ko-fi again."
   },
   {
-    "name": "SUPPORT1-support-md-without-kofi",
+    "name": "SUPPORT1-support-md-kofi-back",
     "file": "SUPPORT.md",
-    "old": "**Ko-fi:** https://ko-fi.com/daggerfallonline\n",
-    "new": "",
+    "old": "**Patreon:** https://www.patreon.com/c/dfenhanced",
+    "new": "**Patreon:** https://www.patreon.com/c/dfenhanced\n\n**Ko-fi:** https://ko-fi.com/daggerfallonline",
     "tests": [
       "test/ui/enhanced/landing.test.js"
     ],
-    "note": "SUPPORT.md names one ask of two."
+    "note": "SUPPORT.md asks on Ko-fi again."
   },
   {
     "name": "SUPPORT1-door-fit-no-centring",

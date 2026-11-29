@@ -34,11 +34,14 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# Every job here runs where the repository variable DEPLOY_RUNNER says: the CI box's deploy runners (label dfo-deploy),
+# which never run a pull request's code, or GitHub's own when the variable is unset. verify.yml's jobs run on the box's
+# check runners.
 jobs:
   # the one commit every job below verifies, builds and publishes: main's
   # head as this run began
   main:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
     steps:
@@ -55,6 +58,18 @@ jobs:
       ref: ${{ needs.main.outputs.sha }}
       build: false
 
+  # This merge's one verify. account-deploy.yml and relay-deploy.yml, started by the same push, find this job by its
+  # name, which carries the commit verify checked (reuse-verify.yml), and deploy on it rather than verifying again.
+  verified:
+    name: verified ${{ needs.main.outputs.sha }}
+    needs: [main, verify]
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - name: The commit verify passed on
+        env:
+          COMMIT: ${{ needs.main.outputs.sha }}
+        run: echo "verify passed on $COMMIT"
+
   # CI-TIMES (2026-10-19): the shards' times this green run recorded, saved
   # for every later run's split (test-times.yml) - beside the publish, which
   # never waits on it
@@ -67,11 +82,21 @@ jobs:
 
   site:
     needs: main
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       account_version: ${{ steps.account.outputs.version }}
       account_base: ${{ steps.account.outputs.base }}
     steps:
+      # Three checkouts, four builds and the 1.5 GB tar Pages uploads outgrow a hosted runner's free disk, and a runner
+      # out of disk dies mid-upload without an error. The toolchains this job never uses go first; the room is logged.
+      # The CI box has the room, and no toolchains to clear.
+      - name: Make room on the runner
+        if: runner.environment == 'github-hosted'
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
+          df -h / | tail -1
+
       - name: Checkout production
         uses: actions/checkout@v4
         with:
@@ -80,6 +105,7 @@ jobs:
           # REL8: the whole history - the build stamps the player's update number (scripts/updateNumber.mjs), counted
           # along main's first parents from the merge that set the line; a depth-1 clone cannot count it
           fetch-depth: 0
+          filter: blob:none   # every commit and tree, but only this commit's files: the old files outgrow the runner's disk
 
       # AUDIT PRE-MERGE 0929 T2: the account service this build's forms
       # ask, and the version it must serve before they may (the deploy
@@ -170,14 +196,57 @@ jobs:
           mkdir -p site/preview/pistol-lab
           cp -a production/dist-pistol/. site/preview/pistol-lab/
 
+      # THE NEXT RELEASE, TRIED BEFORE IT IS LIVE: the branch the next release gathers on (the repository variable
+      # NEXT_PREVIEW_BRANCH, else the branch named here), built offline only and mounted at /preview/next/. Built with
+      # VITE_OFFLINE_ONLY it reaches no account service and no relay, and keeps its saves, settings and Daggerfall data
+      # in browser storage of its own, so the live game's are never read or written. A branch that cannot do that is
+      # never mounted, and every step may fail without taking the site down (the branch is checked out by name). It is
+      # rebuilt with each deploy of main; run this workflow by hand to refresh it.
+      - name: Checkout the next release
+        id: next
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ vars.NEXT_PREVIEW_BRANCH || 'ccr-6ba9dd61-62ihj7' }}
+          path: next
+
+      - name: Build the next release, offline only
+        id: nextbuild
+        if: steps.next.outcome == 'success' && hashFiles('next/src/world/offlineOnly.js') != ''
+        continue-on-error: true
+        env:
+          VITE_OFFLINE_ONLY: '1'
+        run: npm ci && npm run build
+        working-directory: next
+
+      # The preview carries the release's forge art, about 830 MB built, beside the live site, and Pages publishes the
+      # two together. Once the release is live the site carries that art itself and the preview is it over again, past
+      # 1.8 GB together: it is left out then, with a warning. Both sizes are logged either way.
+      - name: Mount the next release under production site
+        if: steps.nextbuild.outcome == 'success'
+        run: |
+          site=$(du -sb site | cut -f1)
+          next=$(du -sb next/dist | cut -f1)
+          echo "the site is $((site / 1000000)) MB, the next release $((next / 1000000)) MB"
+          if [ $((site + next)) -gt 1800000000 ]; then
+            echo "::warning::the next release is not mounted: the site would be $(((site + next) / 1000000)) MB with it"
+            exit 0
+          fi
+          mkdir -p site/preview/next
+          cp -a next/dist/. site/preview/next/
+
       - uses: actions/configure-pages@v5
+      - name: The room left for the upload
+        run: |
+          df -h / | tail -1
+          du -sh site
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
     needs: [verify, site]
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

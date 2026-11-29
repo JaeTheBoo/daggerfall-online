@@ -1,0 +1,121 @@
+# The watch's alerts. Both boxes evaluate the same rules over both boxes, so either one raises an alert about the
+# other. The two Alertmanagers form one cluster, which sends each alert to Discord once. Every alert also shows on
+# Grafana's "Boxes" dashboard and in its alert list.
+groups:
+  - name: boxes
+    rules:
+      - alert: BoxUnreachable
+        expr: up{job=~"node-.*"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }} answers no metrics: the box, its exporter or the line to it is down."
+
+      - alert: WatchStalled
+        expr: time() - dfo_units_written_seconds > 120
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: dfo-ops-units has not written its services and ports for over two minutes."
+
+      - alert: ServiceFailed
+        expr: node_systemd_unit_state{state="failed"} == 1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.name }} failed. journalctl -u {{ $labels.name }} says why."
+
+      - alert: ServiceStopped
+        # A oneshot service ends by design, and a disabled one is meant to be off.
+        expr: dfo_unit_active == 0 and on(box, unit) dfo_unit_info{enabled="enabled", kind!="oneshot"}
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.unit }} starts at boot but is not running."
+
+      - alert: ServiceRestarting
+        expr: increase(dfo_unit_restarts_total[15m]) > 3
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: systemd restarted {{ $labels.unit }} more than 3 times in 15 minutes."
+
+      - alert: EndpointDown
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.service }} at {{ $labels.instance }} does not answer, seen from {{ $labels.probed_from }}."
+
+      - alert: DiskFilling
+        expr: >
+          node_filesystem_avail_bytes{fstype!~"tmpfs|ramfs|overlay|squashfs"}
+            / node_filesystem_size_bytes{fstype!~"tmpfs|ramfs|overlay|squashfs"} < 0.10
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.mountpoint }} has under 10% free."
+
+      - alert: MemoryLow
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }} has under 10% of its memory free."
+
+      - alert: RaidDegraded
+        # Each box mirrors its two disks. One lost disk leaves the box running, with nothing left to lose.
+        expr: node_md_disks_required - ignoring(state) node_md_disks{state="active"} > 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.device }} is missing a disk. Ask OVH to replace it."
+
+      - alert: DriveFailing
+        # The drive's own health check, and the NVMe warnings: spare blocks nearly gone, too hot, or read-only.
+        expr: smartmon_device_smart_healthy == 0 or nvme_critical_warning > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: a drive says it is failing. Ask OVH to replace it before its mirror fails too."
+
+      - alert: DriveWornOut
+        # NVMe drives are rated for a number of writes. Past 100% they may still work, but the maker no longer says so.
+        expr: nvme_percentage_used_ratio > 0.8
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.device }} has used {{ $value | humanizePercentage }} of its rated writes."
+
+      - alert: DriveErrors
+        expr: increase(nvme_media_errors_total[1h]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: {{ $labels.device }} could not read or write some data in the last hour."
+
+      - alert: RebootPending
+        # Upgrades install each day on their own; a new kernel or libc waits for a reboot to take effect.
+        expr: node_reboot_required > 0
+        for: 6h
+        labels:
+          severity: info
+        annotations:
+          summary: "{{ $labels.box }} needs a reboot to finish an upgrade, such as a new kernel."
+
+      - alert: AlertsNotSent
+        expr: increase(alertmanager_notifications_failed_total[15m]) > 0
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: Alertmanager could not send to {{ $labels.integration }}. Check the webhook."

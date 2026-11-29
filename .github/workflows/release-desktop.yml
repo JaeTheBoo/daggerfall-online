@@ -54,6 +54,11 @@ on:
   push:
     tags:
       - 'app-v*'
+  # A merge to main is released once deploy.yml has passed on it. That run verified the commit and published the site
+  # from it, so the release builds the same commit and does not verify it again. A deploy run by hand cuts no release.
+  workflow_run:
+    workflows: [deploy]
+    types: [completed]
     branches:
       - main
   workflow_dispatch:
@@ -76,7 +81,7 @@ permissions:
 # waiting run only, and a dispatch waiting behind a release was cancelled
 # by the next merge without a word.
 concurrency:
-  group: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'release-desktop-main' || format('release-desktop-{0}', github.run_id) }}
+  group: ${{ github.event_name == 'workflow_run' && 'release-desktop-main' || format('release-desktop-{0}', github.run_id) }}
   cancel-in-progress: false
 
 jobs:
@@ -94,17 +99,23 @@ jobs:
   # fails here. A tag name may carry quotes and `$` (git accepts
   # app-v1.2.3";touch${IFS}x;"), and the number is written into scripts
   # below - read from the environment there, and never anything but digits.
+  # A main release starts only from a pushed merge whose deploy passed. Every job below builds and tags `commit`: the
+  # one that deploy verified, which a later merge may already have passed on main by the time this runs.
   version:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       tag: ${{ steps.reltag.outputs.tag }}
       version: ${{ steps.reltag.outputs.version }}
       update: ${{ steps.reltag.outputs.update }}
       shell: ${{ steps.reltag.outputs.shell }}
+      commit: ${{ steps.reltag.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0   # REL3: the version is the commit count, which needs the whole history
+          filter: blob:none   # every commit and tree, but only this commit's files: the old files outgrow the runner's disk
           persist-credentials: false   # AUDIT INSTALL L1-1: nothing here pushes; no token is left in .git/config
 
       - name: Resolve release version
@@ -115,7 +126,7 @@ jobs:
         run: |
           TAG="$RELEASE_TAG"
           if [ -z "$TAG" ] && [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then TAG="$GITHUB_REF_NAME"; fi
-          if [ -z "$TAG" ] && [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF" = refs/heads/main ]; then
+          if [ -z "$TAG" ] && [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
             BASE=$(node -p "require('./app/package.json').version.split('.').slice(0,2).join('.')")
             TAG="app-v${BASE}.$(git rev-list --count HEAD)"
           fi
@@ -142,22 +153,26 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "update=$UPDATE" >> "$GITHUB_OUTPUT"
           echo "shell=$SHELL_ID" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "release tag: '${TAG:-<none - artifacts only>}'"
 
   # REL-FAST: the whole check before any leg packages - verify.yml's
-  # parallel jobs, pinned to the commit the legs build
+  # parallel jobs, pinned to the commit the legs build. A main release
+  # skips it: deploy.yml's run verified that commit already.
   gate:
+    if: github.event_name != 'workflow_run'
     uses: ./.github/workflows/verify.yml
     with:
       ref: ${{ github.sha }}
 
   build:
     needs: [version, gate]
+    if: ${{ !cancelled() && needs.version.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}
     env:
       # No signing identities exist; without this electron-builder
       # hunts for one on macOS and fails the build looking.
@@ -173,6 +188,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.version.outputs.commit }}
           persist-credentials: false
 
       - uses: actions/setup-node@v4
@@ -184,7 +200,7 @@ jobs:
 
       - name: Build the site
         env:
-          DFO_UPDATE: ${{ needs.version.outputs.update }}   # REL8: the version job's number, stamped into the game this leg packs
+          DAGGERFALL_ONLINE_UPDATE: ${{ needs.version.outputs.update }}   # REL8: the version job's number, stamped into the game this leg packs
         run: npm run build
 
       - name: Install shell dependencies
@@ -230,7 +246,7 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          DFO_SHELL: ${{ needs.version.outputs.shell }}
+          DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
         run: node scripts/desktopRelease.mjs seed dist app/game-seed.json
 
       # DA7: `--publish never` uploads nothing (the publish job attaches
@@ -257,8 +273,8 @@ jobs:
         shell: bash
         env:
           VERSION: ${{ needs.version.outputs.version }}
-          DFO_UPDATE: ${{ needs.version.outputs.update }}
-          DFO_SHELL: ${{ needs.version.outputs.shell }}
+          DAGGERFALL_ONLINE_UPDATE: ${{ needs.version.outputs.update }}
+          DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
         run: node scripts/desktopRelease.mjs pack dist app/release
 
       # REL4: a leg hands its files on and publishes nothing. When a
@@ -285,8 +301,10 @@ jobs:
   # partial release is ever cut.
   publish:
     needs: [version, build]
-    if: needs.version.outputs.tag != ''
-    runs-on: ubuntu-latest
+    # A main release skips `gate`, and GitHub skips a job whose `if:` names no status when any job up its chain was
+    # skipped, even past a `build` that ran. So the status is named: every leg passed, and the run goes on.
+    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: write
       pull-requests: read   # REL6: the notes are the merged pull requests' own
@@ -295,10 +313,14 @@ jobs:
       # Set (vars.RELEASE_REPO), releases go there with secrets.RELEASE_TOKEN, so this repository
       # can be private while every copy players hold still finds its updates.
       RELEASE_REPO: ${{ vars.RELEASE_REPO || github.repository }}
+      # The commit the legs built. For a main release that is not GITHUB_SHA, which names main's newest commit.
+      RELEASE_COMMIT: ${{ needs.version.outputs.commit }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.version.outputs.commit }}
           fetch-depth: 0   # the notes read the merges since the previous release's tag
+          filter: blob:none   # every commit and tree, but only this commit's files: the old files outgrow the runner's disk
           # AUDIT INSTALL L1-1: this job holds contents: write, and checkout writes its token into .git/config.
           # Nothing in this job uses git auth, and nothing it publishes is read from the working tree.
           persist-credentials: false
@@ -313,7 +335,7 @@ jobs:
         run: |
           [[ "$RELEASE_REPO" =~ ^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$ ]] || { echo "::error::vars.RELEASE_REPO must be owner/name"; exit 1; }
           if [ "${RELEASE_REPO,,}" = "${GITHUB_REPOSITORY,,}" ]; then
-            echo "target=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            echo "target=$RELEASE_COMMIT" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           [ -n "$GH_TOKEN" ] || { echo "::error::releases go to $RELEASE_REPO, and secrets.RELEASE_TOKEN is not set"; exit 1; }
@@ -321,7 +343,7 @@ jobs:
           [ -n "$BRANCH" ] || { echo "::error::$RELEASE_REPO named no default branch"; exit 1; }
           echo "target=$BRANCH" >> "$GITHUB_OUTPUT"
           echo "elsewhere=true" >> "$GITHUB_OUTPUT"
-          echo "releases go to $RELEASE_REPO, tagged at its $BRANCH; this repository keeps the tag at $GITHUB_SHA"
+          echo "releases go to $RELEASE_REPO, tagged at its $BRANCH; this repository keeps the tag at $RELEASE_COMMIT"
 
       - uses: actions/setup-node@v4
         with:
@@ -334,10 +356,10 @@ jobs:
           path: release
           merge-multiple: true
 
-      # BR5: a copy built before the rename asks for its download by the
-      # name it was built with (app/lib/downloads.cjs LEGACY_DOWNLOAD_FILES),
-      # so each download is published under that name too - none meets a
-      # dead link. No manifest names them; an updater reads the new name.
+      # Older copies and shared links ask for a download by an older name
+      # (app/lib/downloads.cjs OLD_DOWNLOAD_FILES), so each download is
+      # published under those names too - none meets a dead link. No
+      # manifest names them; an updater reads the new name.
       - name: Copies under the names older copies ask for
         run: node scripts/desktopRelease.mjs alias release
 
@@ -464,5 +486,5 @@ jobs:
             exit 0
           fi
           grep -q 'HTTP 404' here-error.txt || { cat here-error.txt >&2; exit 1; }
-          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" --silent
-          echo "tagged $TAG here at $GITHUB_SHA"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$RELEASE_COMMIT" --silent
+          echo "tagged $TAG here at $RELEASE_COMMIT"

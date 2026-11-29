@@ -21,6 +21,7 @@ import { egCircleLights, egToDungeon } from '../../../src/world/eliteGates/egHal
 import { EG_LIGHT_KIND } from '../../../src/world/eliteGates/egLights.js';
 import { egCircleSpecs, egBandOfCircle } from '../../../src/net/eliteGates/egLaw.js';
 import { createEgLookDraw } from '../../../src/scenes/eliteGates/egLookDraw.js';
+import { numbersFrom, sweepOver } from '../../sweepSample.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const luma = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -112,7 +113,8 @@ test('EG-LOOK ONE FIELD ABOUT THE EYE (section 5: "about the hall the eye stands
 test('EG-LOOK THE TELEGRAPHS KEEP THEIR FLOOR (section 5: "the motes fade within 3 m of any floor\'s top"; Elite-Gates.md section 25.6): every hall\'s floors handed to the shader - its discs, bands, lanes, ramps, its pieces\' runs and its passages, at most 40 - and over any of them a mote within 3 m of its top is gone, back past 4.5, untouched past its footprint, and none inside a passage; the shader\'s law is the JS law (mutants: the clearance shrunk; a floor kind dropped; the passage\'s height forgotten; the floor count capped short)', () => {
   const F = law();
   let halls = 0;
-  for (const seed of [7, 8]) for (const c of [1, 6, 11, 16, 2, 17]) for (const spec of egCircleSpecs(seed, c, 0)) {
+  const seeds = sweepOver([7, 8], [7]);
+  for (const seed of seeds) for (const c of [1, 6, 11, 16, 2, 17]) for (const spec of egCircleSpecs(seed, c, 0)) {
     const floors = new Float32Array(EG_MOTE_FLOOR.max * 8), n = egMoteFloors(spec, floors);
     const want = spec.discs.length + spec.bands.length + (spec.lanes ?? []).length + (spec.ramps ?? []).length + (spec.caves ?? []).length + new Set((spec.steps ?? []).map((s) => s.road ?? 0)).size;
     assert.equal(n, Math.min(want, EG_MOTE_FLOOR.max), `circle ${c} hall ${spec.kind}: every floor handed (${want})`);
@@ -137,7 +139,7 @@ test('EG-LOOK THE TELEGRAPHS KEEP THEIR FLOOR (section 5: "the motes fade within
     }
     halls++;
   }
-  assert.ok(halls >= 60);
+  assert.ok(halls >= 30 * seeds.length);
   // the clearance itself, on one disc
   // (that disc alone handed - PIN MOVED, EG-PERFECT: spec law 10's way circles this court at its height, its bridges inside the margin)
   const hall = egCircleSpecs(7, 1, 0)[0], d = hall.discs.find((q) => q.role === 'court');
@@ -236,7 +238,7 @@ test('EG-LOOK THE HALOS (section 5: "every lamp\'s fixture and the door beam\'s 
 
 test('EG-LOOK THE CAIRN\'S MIST SHEETS (section 5: "the band\'s mist under every rim, below the cornice\'s foot ... held still"; the brief: "never over a floor"): the Soul Cairn\'s halls alone, a sheet under each disc (round) and each open band (square), the largest first, at most the mist pass\'s eight; every sheet below the lowest top of every floor its footprint meets by the cornice\'s depth - never over a floor; the mist pass draws a round sheet round (mutants: a sheet over a lower floor; the Galleries misted; the cap lifted)', () => {
   let sheets = 0;
-  for (let seed = 1; seed <= 6; seed++) for (let c = 1; c <= 20; c++) for (const spec of egCircleSpecs(seed, c, 0)) {
+  for (const seed of sweepOver(numbersFrom(1, 6), [1])) for (let c = 1; c <= 20; c++) for (const spec of egCircleSpecs(seed, c, 0)) {
     const band = egBandOfCircle(c), out = { length: 0 };
     egRimMists(spec, band, out);
     if (band !== 1) { assert.equal(out.length, 0, `band ${band}: no rim mist`); continue; }

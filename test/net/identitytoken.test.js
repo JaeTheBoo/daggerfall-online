@@ -19,7 +19,7 @@ import {
   mintToken, verifyToken, claimsValid, nameIsIssuable,
   importPublicKey, importPublicKeyB64, _b64url,
 } from '../../src/net/identityToken.js';
-import { sanitizeName, NAME_MAX, REALM_DOOR_WORD } from '../../src/net/wire.js';   // REALM-DOOR: a name the lifted _named closes over
+import { sanitizeName, NAME_MAX, REALM_DOOR_WORD, lookGlowWorn } from '../../src/net/wire.js';   // REALM-DOOR: names the lifted _named closes over
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const { subtle } = globalThis.crypto;

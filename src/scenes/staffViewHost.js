@@ -1,5 +1,5 @@
 // @ts-check
-// STAFF-VIEW1 (2026-10-23; design doc "DFO Staff Panel: design", In game: the staff view -
+// STAFF-VIEW1 (2026-10-23; design doc "Daggerfall Online Staff Panel: design", In game: the staff view -
 // "Shift+M switches between the Overworld view and the ground view. In the Overworld every player has a name tag, and
 // crowded tags group", "Tags show the player's name and their most urgent flag ... Admins also see the monsters each
 // player owns, with lines to their owner. Moderators see report flags and WATCH on players they watch", "Clicking a tag

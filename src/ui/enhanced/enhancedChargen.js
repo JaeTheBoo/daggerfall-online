@@ -169,7 +169,7 @@ function mapPane() {
     frame.append(path);
   }
   // UI-CALM (2026-10-14, a player: "letters overlapping ... the highlighting of words is bad"): THE NAMES ARE THE PAGE'S
-  // OWN WORDS, NOT THE MAP'S. Said in map units inside the SVG, a name was as tall as the dress's type made it - DFO
+  // OWN WORDS, NOT THE MAP'S. Said in map units inside the SVG, a name was as tall as the dress's type made it - Daggerfall Online
   // Grimoire's face stands only at its whole sizes (16, 32, 48), so a 6-unit label became a 16-unit one, three times the
   // map's own scale, and High Rock ran into Hammerfell and Valenwood into Elsweyr. Each name is now a small plate laid
   // over the map at its province's label point, in the screen's own pixels (crisp in either dress), and a name that
@@ -956,7 +956,7 @@ function classIoCard() {
     const acts = el('div', 'acts');
     const copy = el('button', 'act primary', 'Copy to clipboard');
     copy.onclick = async () => {
-      try { await globalThis.navigator.clipboard.writeText(classDocText()); say('Copied. Paste it into Import on any DFO Online character.'); }
+      try { await globalThis.navigator.clipboard.writeText(classDocText()); say('Copied. Paste it into Import on any Daggerfall Online character.'); }
       catch { say('The browser blocked copying to the clipboard. Save it as a file instead.'); }
     };
     const save = el('button', 'act', 'Save as a file');
@@ -1626,7 +1626,7 @@ function paintInto() {
   const side = el('aside', 'side');
   const brand = el('div', 'brand');
   brand.append(el('h1', null, 'New Character'));
-  brand.append(el('div', 'sub', 'DFO Online'));
+  brand.append(el('div', 'sub', 'Daggerfall Online'));
   side.append(brand);
 
   const here = stageOf(flow.state), stages = railOf();

@@ -1,6 +1,6 @@
 // AUDIT-STOREFRONT II (lane E, 2026-10-29; bible/01-Overview/audits/Audit-Storefront.md): THE SHOP ON THE ENHANCED PLUS
 // KIT. Every surface the shop draws carries its kit role (ui/enhanced/enhancedFrame.js FRAME_ROLES), so a theme and the
-// Grimoire dress it, and its own sheet never paints one; the head, disclaimer and tabs stand over a scrolled part; a stage
+// Grimoire dress it, and its own sheet never paints one; the head, cosmetic note and tabs stand over a scrolled part; a stage
 // starts in sight; the carousel slides on a turn alone and never turns out of sight; a painted word on a page is inked.
 // And the profile: its picker under the stage on a narrow card, and a locked effect told how it is had.
 import { test } from 'node:test';
@@ -54,12 +54,12 @@ const open = (o = {}, doc = fakeDoc()) => shopWindow(doc, { flow: () => o.flow ?
 /** The sheet's rules, each its selectors and its declarations (an @media's flattened in). */
 const rules = (css) => [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1].trim().split('\n').pop(), decl: m[2] }));
 
-test('AUDIT-STOREFRONT II E1: every surface the shop draws carries its kit role - its panels, presses, tabs, chips, wells, head and foot, and PASS-PANELS the folios\' covers, spreads, pages\' tabs and items - and its own sheet never paints one: no colour on a role\'s border, no shadow, no ground but a picture\'s and the meters\' troughs (mutants: a panel\'s ground painted again; the tabs the kit\'s presses too; Get Aurum a bare word under the Grimoire)', () => {
+test('AUDIT-STOREFRONT II E1: every surface the shop draws carries its kit role - its panels, presses, tabs, chips, wells, head and foot, and PASS-PANELS the folios\' covers, spreads, pages\' tabs and items - and its own sheet never paints one: no colour on a role\'s border, no shadow, no ground but a picture\'s and the meters\' troughs (mutants: a panel\'s ground painted again; the tabs the kit\'s presses too)', () => {
   const shop = Object.entries(FRAME_ROLES).flatMap(([role, sels]) => sels.filter((s) => s.startsWith('.px-shopwin ')).map((s) => [role, s.slice('.px-shopwin '.length)]));
   const roles = new Map(shop.map(([role, s]) => [s.replace(/^\./, ''), role]));
-  for (const want of ['sh-panel', 'sh-carousel', 'sh-pass', 'sh-dailyhead', 'sh-aurumhead', 'sh-proceeds', 'act', 'sh-buy', 'sh-tab', 'sh-tag', 'sh-phase', 'sh-balance', 'sh-stagechip', 'sh-deed', 'sh-stage', 'sh-cmeter', 'sh-cfill', 'sh-head', 'sh-subhead', 'sh-foot',
-    'sh-folio', 'sh-spread', 'sh-pchal', 'sh-fcover', 'sh-pitem', 'sh-pitempic', 'sh-pagetab', 'sh-spreadhead', 'sh-pspent', 'sh-daybar', 'sh-dayfill', 'sh-getaurum']) assert.ok(roles.has(want), `${want}: a kit role`);
-  assert.equal(FRAME_ROLES.primary.includes('.px-shopwin .sh-getaurum'), true, 'Get Aurum the way on when short: a framed press under every dress');
+  for (const want of ['sh-panel', 'sh-carousel', 'sh-pass', 'sh-dailyhead', 'sh-cosmetic', 'act', 'sh-buy', 'sh-tab', 'sh-tag', 'sh-phase', 'sh-balance', 'sh-stagechip', 'sh-deed', 'sh-stage', 'sh-cmeter', 'sh-cfill', 'sh-head', 'sh-subhead', 'sh-foot',
+    'sh-folio', 'sh-spread', 'sh-pchal', 'sh-fcover', 'sh-pitem', 'sh-pitempic', 'sh-pagetab', 'sh-spreadhead', 'sh-pspent', 'sh-daybar', 'sh-dayfill']) assert.ok(roles.has(want), `${want}: a kit role`);
+  assert.ok(!roles.has('sh-getaurum') && !roles.has('sh-aurumhead'), 'no role for a way to buy Aurum: it is not sold');
   const ALLOWED = { 'sh-stage': ['background-color', 'background-image'], 'sh-tierstage-premium': ['background-image'], 'sh-tierstage-exclusive': ['background-image'], 'sh-cmeter': ['background-color'], 'sh-daybar': ['background-color'], 'sh-tab': ['background', 'border'],
     'sh-pitempic': ['background-color', 'background-image'], 'sh-fcover': ['background-color'], 'sh-pagetab': ['background', 'border'],   // an item's picture its own ground; a cover's and a tab's button ground let go
     'sh-dayfill': ['background'], 'sh-cfill': ['background'] };   // a meter's fill is its own colour - the kit bands it (meterFill)
@@ -80,14 +80,14 @@ test('AUDIT-STOREFRONT II E1: every surface the shop draws carries its kit role 
   const tabs = all(w.root, 'sh-tab');
   assert.ok(tabs.length > 5 && tabs.every((t) => !String(t.className).split(' ').includes('act')), 'a tab, never the kit\'s press too');
   assert.ok(all(w.root, 'sh-cdot').every((d) => !String(d.className).split(' ').includes('act')), 'a dot, never a raised press');
-  for (const c of ['sh-head', 'sh-proceeds', 'sh-tabs', 'sh-carousel', 'sh-foot', 'sh-close']) assert.equal(all(w.root, c).length, 1, c);
+  for (const c of ['sh-head', 'sh-cosmetic', 'sh-tabs', 'sh-carousel', 'sh-foot', 'sh-close']) assert.equal(all(w.root, c).length, 1, c);
   w.stop();
 });
 
-test('AUDIT-STOREFRONT II E6: the head, the disclaimer and the tabs stand; a tab pressed brings its own panels into sight under them, the featured wares above (mutants: the window scrolled whole; a tab\'s panels left below the fold)', () => {
+test('AUDIT-STOREFRONT II E6: the head, the cosmetic note and the tabs stand; a tab pressed brings its own panels into sight under them, the featured wares above (mutants: the window scrolled whole; a tab\'s panels left below the fold)', () => {
   const w = open();
   const body = all(w.root, 'px-body')[0], scroll = all(w.root, 'sh-scroll')[0], panels = all(w.root, 'sh-panels')[0];
-  assert.deepEqual(body.children.map((c) => c.className), ['sh-head', 'sh-proceeds', 'sh-tabs', 'sh-scroll']);
+  assert.deepEqual(body.children.map((c) => c.className), ['sh-head', 'sh-cosmetic', 'sh-tabs', 'sh-scroll']);
   assert.ok(scroll.children.some((c) => String(c.className).startsWith('sh-carousel')) && scroll.children.includes(panels));
   assert.match(SHOP_CSS, /\.px-win\.px-shopwin \.px-body \{[^}]*overflow: hidden;/);
   assert.match(SHOP_CSS, /\.px-shopwin \.sh-scroll \{[^}]*overflow-y: auto;/);

@@ -89,7 +89,7 @@ stand's burst) wait for Enhanced AI; the rest run without it.
 
 DFU has no telegraphed blows, poise or revenants. The nearest DFU law is that Hurt cannot interrupt an attack already
 begun (`MobileUnit`, `EnemyMotor`); poise carries that rule one beat earlier, behind the switch. Everything else here is
-DFO's own.
+Daggerfall Online's own.
 
 ## Code and tests
 

@@ -82,7 +82,9 @@ export const CREDITS = Object.freeze({
       get title() {
         return t('credits.pixelifyGlyphs.title', 'The 2 and the Z');
       },
-      author: 'DFO',
+      get author() {
+        return t('menu.brand.alt', 'Daggerfall Online');
+      },
       get what() {
         return t(
           'credits.pixelifyGlyphs.what',
@@ -101,7 +103,9 @@ export const CREDITS = Object.freeze({
       get title() {
         return t('credits.layeredArmor.title', 'Layered Gearing');
       },
-      author: 'DFO',
+      get author() {
+        return t('menu.brand.alt', 'Daggerfall Online');
+      },
       get what() {
         return t(
           'credits.layeredArmor.what',
@@ -111,7 +115,7 @@ export const CREDITS = Object.freeze({
       get terms() {
         return t(
           'credits.layeredArmor.terms',
-          "Made for DFO and carried under the owner's exception for art drawn from Daggerfall's own (vendor/layered-armor/README.md).",
+          "Made for Daggerfall Online and carried under the owner's exception for art drawn from Daggerfall's own (vendor/layered-armor/README.md).",
         );
       },
       vendor: Object.freeze(['layered-armor']),

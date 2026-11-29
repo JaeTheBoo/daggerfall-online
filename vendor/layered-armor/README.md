@@ -13,7 +13,7 @@ the on-foot tables (walk, attack, hurt, idle, bow and cast: 80 frames an outfit)
   and where the body hid it (`manifest.json`, `tools/layered-armor/build_weapon_rig.py`) - so the body can hold the
   weapon it uses, or none. The weapons themselves are drawn by the game, not stored.
 
-**Author.** DFO - made for the game (the owner's call, 2026-10-19: credited as DFO's own). Built with the scripts in
+**Author.** Daggerfall Online - made for the game (the owner's call, 2026-10-19: credited as Daggerfall Online's own). Built with the scripts in
 `tools/layered-armor/` from hand-cleaned frame packages (`plate_materials_fixed`, `worn_armour_all_frames`), whose
 shapes come from Daggerfall's own class sprites (TEXTURE 1540, 1541) and enemy frames (TEXTURE.475-490).
 

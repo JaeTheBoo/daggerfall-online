@@ -11,10 +11,10 @@
 //      new home: /play/arena2/* serves ARENA2_PATH exactly as /arena2/*
 //      does. A fake folder with one fake file proves the mount; no game
 //      data is involved.
-//   4. SUPPORT1: the corner asks are Patreon's and Ko-fi's, in that order,
-//      at SUPPORT_ASKS' addresses, each mark drawn by the game's own rules
-//      (injected) and lit gold under the pointer - and at every width the
-//      two stay ONE row, clear of everything the door says under them.
+//   4. SUPPORT1: the corner asks are SUPPORT_ASKS, in order and at their
+//      addresses, each mark drawn by the game's own rules (injected) and
+//      lit gold under the pointer - and at every width the row stays ONE
+//      row, clear of everything the door says under it.
 //
 // Boots vite itself (two servers: one with no data folder, one with the
 // fake one) and screenshots desktop, phone and the game's menu:
@@ -125,7 +125,7 @@ async function landing(label, ctxOpts) {
   );
   check(
     `${label}: the page's one picture is the logo, as its wordmark, loaded`,
-    pics.length === 1 && pics[0].inWordmark && pics[0].loaded && pics[0].alt === 'DFO Online',
+    pics.length === 1 && pics[0].inWordmark && pics[0].loaded && pics[0].alt === 'Daggerfall Online',
     JSON.stringify(pics),
   );
   const strip = await page.locator('.foot .stat').evaluateAll((els) => els.map((e) => e.textContent));
@@ -155,7 +155,7 @@ async function landing(label, ctxOpts) {
   check(
     `${label}: Install lands on three direct downloads`,
     downloads.length === 3 &&
-      downloads.every(([, h]) => /\/releases\/latest\/download\/DFO-Online-[\w-]+\.(exe|dmg|AppImage)$/.test(h)),
+      downloads.every(([, h]) => /\/releases\/latest\/download\/Daggerfall-Online-[\w-]+\.(exe|dmg|AppImage)$/.test(h)),
     JSON.stringify(downloads),
   );
   // SUPPORT1: the asks - the addresses, the order, the marks the game draws, a thumb's target, gold under the pointer
@@ -174,13 +174,13 @@ async function landing(label, ctxOpts) {
     }),
   );
   check(
-    `${label}: the corner asks are Patreon then Ko-fi, at SUPPORT_ASKS' addresses`,
+    `${label}: the corner asks are SUPPORT_ASKS, in order, at their addresses`,
     JSON.stringify(asks.map((a) => a.href)) === JSON.stringify(SUPPORT_ASKS.map((a) => a.url)),
     JSON.stringify(asks.map((a) => a.href)),
   );
   check(
     `${label}: each ask's mark is drawn by the injected rules, whole inside its plaque`,
-    asks.length === 2 &&
+    asks.length === SUPPORT_ASKS.length &&
       asks.every((a, i) => a.mark === `supmark supmark-${SUPPORT_ASKS[i].id}` && a.shadow !== 'none' && a.inside),
     JSON.stringify(asks),
   );
@@ -189,9 +189,9 @@ async function landing(label, ctxOpts) {
     asks.every((a) => a.h >= 44),
     asks.map((a) => `${a.h}px`).join(' / '),
   );
-  await page.locator('.asks a.ask').nth(1).hover();
+  await page.locator('.asks a.ask').last().hover();
   const lit = await page
-    .locator('.asks .supmark-kofi')
+    .locator(`.asks .supmark-${SUPPORT_ASKS.at(-1).id}`)
     .evaluate((m) => getComputedStyle(m).getPropertyValue('--mk-hi').trim());
   check(`${label}: a mark lights in the classic pair's gold under the pointer`, lit === 'rgb(243,239,44)', lit);
   await page.mouse.move(0, 0);
@@ -203,8 +203,8 @@ async function landing(label, ctxOpts) {
 
 const desk = await landing('desktop', { viewport: { width: 1400, height: 900 } });
 
-// SUPPORT1: THE ASKS' ROW, at every width - one row (two would come down over the wordmark), inside the screen, and
-// clear of everything the door says under it: the door's top is the asks' room (index.html, .door).
+// SUPPORT1: THE ASKS' ROW, at every width - one row, inside the screen, and clear of everything the door says under
+// it: the door's top is the asks' room (index.html, .door).
 {
   const page = await browser.newPage();
   await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
@@ -221,9 +221,13 @@ const desk = await landing('desktop', { viewport: { width: 1400, height: 900 } }
         const under = [...document.querySelectorAll('.door > :not(.asks):not(.foot)')].map(r);
         return { asks, under };
       });
-      const [a, k] = g.asks;
-      const row = { t: Math.min(a.t, k.t), b: Math.max(a.b, k.b), l: Math.min(a.l, k.l), r: Math.max(a.r, k.r) };
-      if (a.t !== k.t) bad.push(`${w}x${h}: two rows`);
+      const row = {
+        t: Math.min(...g.asks.map((a) => a.t)),
+        b: Math.max(...g.asks.map((a) => a.b)),
+        l: Math.min(...g.asks.map((a) => a.l)),
+        r: Math.max(...g.asks.map((a) => a.r)),
+      };
+      if (g.asks.some((a) => a.t !== row.t)) bad.push(`${w}x${h}: two rows`);
       else if (row.l < 0 || row.r > w) bad.push(`${w}x${h}: off the screen`);
       else if (g.under.some((u) => u.t < row.b && u.l < row.r && row.l < u.r)) bad.push(`${w}x${h}: over the door`);
     }

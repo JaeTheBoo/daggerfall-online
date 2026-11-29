@@ -1,5 +1,5 @@
 // @ts-check
-// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "DFO Staff Panel: design", Invisible follow - What staff see: "The view is
+// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "Daggerfall Online Staff Panel: design", Invisible follow - What staff see: "The view is
 // from the player's own eyes ... It stays locked on them everywhere ... It only lets go when staff press Unlock, or click
 // another player's nameplate") - THE HOST'S HALF OF A FOLLOW, out of bootWorld (HOST-SPLIT). The follow itself is
 // net/staffHook.js; this is what the scene does with it: while it is locked the host's own room is left (the staff

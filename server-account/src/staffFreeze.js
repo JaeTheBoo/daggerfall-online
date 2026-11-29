@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL5-FREEZE (2026-10-22; design doc "DFO Staff Panel: design", Freeze player, and its weak spots) - FREEZE PLAYER
+// STAFF-PANEL5-FREEZE (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Freeze player, and its weak spots) - FREEZE PLAYER
 // AND THE STAFF CHAT, the account service's half.
 //
 // A FREEZE IS A SANCTION OF ITS OWN, beside the mute and the ban: an Admin's
@@ -36,7 +36,7 @@
 // and Moderators both. The thread closes with the unfreeze (a Talk thread by staff); its lines are kept STAFF_LINES_KEEP_S.
 //
 // THE DISCORD INVITE the frozen player's Staff tab shows is a setting (DISCORD_INVITE_URL, server-account/wrangler.toml),
-// so it changes without a game update (https://discord.gg/QADbZYQ73j). Unset, the tab shows none.
+// so it changes without a game update (https://discord.com/invite/dfo-online). Unset, the tab shows none.
 //
 // Offline only, not tried live yet.
 // ═══════════════════════════════════════════════════════════════════

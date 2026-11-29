@@ -69,6 +69,8 @@ export const WARDROBE_SOURCES = Object.freeze([
   wordPair('account', () => t('coll.src.account', 'Your Account')),
   wordPair('guild', () => t('coll.src.guild', 'The Guild Shop')), // GUILD-SHOP: bought for silver on the Guild window's Shop page
   wordPair('shop', () => t('coll.src.shop', 'The Shop')), // SHOP: the pause face's shop, its pre-alpha wares
+  wordPair('discord', () => t('coll.src.discord', 'The Courier’s Cabinet')), // bought with Seals in Discord while it was open
+  wordPair('ranks', () => t('coll.src.ranks', 'The Ranks')), // in the vocabulary, given out by nothing
   wordPair('patrons', () => t('coll.src.patrons', 'Patrons')),
   wordPair('staff', () => t('coll.src.staff', 'The Game’s Staff')),
   wordPair('bestowed', () => t('coll.src.bestowed', 'Bestowed by Name')),
@@ -249,16 +251,22 @@ const shopPiece = (/** @type {string} */ id) => () =>
     'Buy it from the shop, the gem on the pause screen, for {aurum, number} Aurum. The Eternal Set gives it with the other four for {set, number} Aurum.',
     { aurum: shopWareById(id)?.price ?? 0, set: shopWareById('armory:eternalset')?.price ?? 0 },
   );
+/** The Courier's Cabinet's wares and the ranks' words: the feature that gave each out is closed. */
+const closedFeature = () => t('coll.how.closed', 'This feature is closed for now.');
+/** The ranks' words, kept so a token that carries one still reads: dormant, each under its source. */
+const rankEntries = (/** @type {readonly string[]} */ keys) =>
+  Object.fromEntries(keys.map((key) => [key, E('ranks', 'dormant', closedFeature)]));
 const patron = (/** @type {string} */ tier) => () =>
   t(
     'coll.how.patron',
-    'Support DFO Online on Patreon at the {tier} tier, then link Patreon from your profile - or be granted it by name.',
+    'Support Daggerfall Online on Patreon at the {tier} tier, then link Patreon from your profile - or be granted it by name.',
     { tier: TITLE_TEXT[/** @type {keyof typeof TITLE_TEXT} */ (tier)] },
   );
 /** Apostle: a Patreon tier's title no pledge maps yet (server-account/wrangler.toml PATREON_TIERS), held by name alone. */
 const apostle = () =>
   t('coll.how.apostle', 'A Patreon reward with no tier to pledge yet - for now it is granted by name.');
 const developer = () => t('coll.how.developer', 'The game’s developers.');
+const moderator = () => t('coll.how.moderator', 'The game’s moderators.');
 const dungeonMaster = () =>
   t('coll.how.dungeonmaster', 'The game’s Dungeon Master, who may speak to chat in orange with /dm.');
 const broker = (/** @type {string} */ id) => () =>
@@ -362,6 +370,7 @@ export const WARDROBE = Object.freeze({
       ),
     ), // AUDIT COLLECTIONS-II (lane 1): server-account/src/titles.js FOUNDER_UNTIL, firstPlayed, FOUNDER_HANDLES; founderLink.js
     developer: E('staff', 'staff', developer, { with: ['aura:seraphwings', 'glyph:dev'] }),
+    moderator: E('staff', 'staff', moderator, { with: ['glyph:mod'] }),
     dungeonmaster: E('staff', 'staff', dungeonMaster, { with: ['glyph:dm'] }),
     disciple: E('patrons', 'patron', patron('disciple'), { with: ['glyph:disciple'] }),
     apostle: E('patrons', 'dormant', apostle, { with: ['glyph:apostle'] }),
@@ -523,6 +532,7 @@ export const WARDROBE = Object.freeze({
     ), // AUDIT COLLECTIONS-II (lane 1): `fest_given` counts the cakes others take (festival.js takeFromOffering)
     nirnrootsage: E('bestowed', 'bestowed', bestowed, { with: ['aura:sagesmoke', 'glyph:nirnrootsage'] }), // NIRNROOT-SAGE: Blob-Marley's own
     coldharbour: E('bestowed', 'bestowed', bestowed, { with: ['aura:vampirichaze', 'glyph:coldharbour'] }), // BLOOD-OF-COLDHARBOUR: Trakel's own
+    worldturtle: E('bestowed', 'bestowed', bestowed, { with: ['aura:worldshell', 'glyph:worldturtle'] }), // Eterna's own
     genesis: E('shop', 'shop', shop('title:genesis')), // SHOP: the pre-alpha title, on its plate of fire
     bloodhound: E('hunt', 'open', hunt('bloodhound')), // HUNTERS-MARK
     beastbane: E('hunt', 'open', hunt('beastbane')),
@@ -558,6 +568,8 @@ export const WARDROBE = Object.freeze({
     tremorborn: E('pass', 'pass', passReward('title:tremorborn'), S1),
     heartwaker: E('pass', 'pass', passReward('title:heartwaker'), S1),
     numidiumecho: E('pass', 'pass', passReward('title:numidiumecho'), S1),
+    veilcourier: E('discord', 'retired', closedFeature),
+    ...rankEntries(['wayfarer', 'pathfinder', 'livinglegend', 'peddler', 'trader', 'marketmagnate']),
   }),
   aura: Object.freeze({
     dagonfire: E('broker', 'open', broker('aura:dagonfire'), {
@@ -628,6 +640,14 @@ export const WARDROBE = Object.freeze({
           'A dark violet haze smouldering about you, drops of blood rising from the ground like embers and turning into Daedric runes.',
         ),
     }), // BLOOD-OF-COLDHARBOUR
+    worldshell: E('bestowed', 'bestowed', bestowed, {
+      with: ['title:worldturtle', 'glyph:worldturtle'],
+      look: () =>
+        t(
+          'coll.look.worldshell',
+          'Seven hexagons of green and purple turtle shell turning at your feet, the Flower of Life traced in their light.',
+        ),
+    }),
     eternal: E('shop', 'shop', shop('aura:eternal'), {
       look: () =>
         t(
@@ -663,6 +683,13 @@ export const WARDROBE = Object.freeze({
       ...S1,
       look: () => t('coll.look.gildedcoil', 'The Aetherium Coil gilded and brighter, gold motes rising through it.'),
     }),
+    // the Courier's Cabinet's two
+    eltherictide: E('discord', 'retired', closedFeature, {
+      look: () => t('coll.look.eltherictide', 'Rings of sea-green light spread slowly around your feet.'),
+    }),
+    veilwake: E('discord', 'retired', closedFeature, {
+      look: () => t('coll.look.veilwake', 'A pale blue mist surrounds you and trails behind you as you move.'),
+    }),
   }),
   icon: Object.freeze({
     tallowskull: E('festival', 'seasonal', wyrd('icon:tallowskull')),
@@ -683,11 +710,13 @@ export const WARDROBE = Object.freeze({
       ),
     ), // AURUM-ONLY: in the shop for good
     guildcrest: E('guild', 'open', guildWare('guildcrest')), // GUILD-SHOP: the Guild Crest
+    courier: E('discord', 'retired', closedFeature),
+    tidecompass: E('discord', 'retired', closedFeature),
   }),
   glyph: Object.freeze({
     sprout: E('account', 'auto', () => t('coll.how.sprout', 'Every new account shows it for its first two weeks.')),
     dev: E('staff', 'staff', developer, { with: ['title:developer', 'aura:seraphwings'] }),
-    mod: E('staff', 'staff', () => t('coll.how.moderator', 'The game’s moderators.')),
+    mod: E('staff', 'staff', moderator, { with: ['title:moderator'] }),
     dm: E('staff', 'staff', dungeonMaster, { with: ['title:dungeonmaster'] }),
     disciple: E('patrons', 'patron', patron('disciple'), { with: ['title:disciple'] }),
     apostle: E('patrons', 'dormant', apostle, { with: ['title:apostle'] }),
@@ -718,12 +747,15 @@ export const WARDROBE = Object.freeze({
     wikimaid: E('bestowed', 'bestowed', bestowed, { with: ['title:wikimaid', 'aura:lilacwarren'] }),
     nirnrootsage: E('bestowed', 'bestowed', bestowed, { with: ['title:nirnrootsage', 'aura:sagesmoke'] }),
     coldharbour: E('bestowed', 'bestowed', bestowed, { with: ['title:coldharbour', 'aura:vampirichaze'] }),
+    worldturtle: E('bestowed', 'bestowed', bestowed, { with: ['title:worldturtle', 'aura:worldshell'] }),
     origin: E('shop', 'shop', shop('glyph:origin')), // SHOP: the pre-alpha glyph, the ouroboros dragon
     oblivion: E('shop', 'store', bundled), // STOREFRONT: the bundles' two, and the Folios' three
     gatesigil: E('shop', 'store', bundled),
     gearcrown: E('pass', 'pass', passReward('glyph:gearcrown'), S1), // PASS-PANELS: the premium track's, its bundle retired
     tonalfork: E('pass', 'pass', passReward('glyph:tonalfork'), S1),
     cog: E('pass', 'pass', passReward('glyph:cog'), S1),
+    waxseal: E('discord', 'retired', closedFeature),
+    ...rankEntries(['compassbronze', 'compasssilver', 'compassgold', 'coinbronze', 'coinsilver', 'coingold']),
   }),
   // ARMORY (bible/04-Characters/Aura-Armory.md section 4): the Dagonfire line the Sigil Broker sells, the Eternal line the shop
   armory: Object.freeze(
@@ -738,20 +770,24 @@ export const WARDROBE = Object.freeze({
             ? E('guild', 'open', guildWare(p.key), {
                 look: ARMORY_LOOK[/** @type {keyof typeof ARMORY_LOOK} */ (p.key)],
               })
-            : p.source === 'gift' // THANKS-POST: the Storefront update's gift, to every account standing then
-              ? E(
-                  'account',
-                  'retired',
-                  () =>
-                    t(
-                      'coll.how.giftThanks',
-                      'A gift to every player who had an account when the Storefront update came out.',
-                    ),
-                  { look: ARMORY_LOOK[/** @type {keyof typeof ARMORY_LOOK} */ (p.key)] },
-                )
-              : E('shop', 'shop', shopPiece(`armory:${p.key}`), {
+            : p.source === 'discord' // the Tidebound line, the Courier's Cabinet's
+              ? E('discord', 'retired', closedFeature, {
                   look: ARMORY_LOOK[/** @type {keyof typeof ARMORY_LOOK} */ (p.key)],
-                }),
+                })
+              : p.source === 'gift' // THANKS-POST: the Storefront update's gift, to every account standing then
+                ? E(
+                    'account',
+                    'retired',
+                    () =>
+                      t(
+                        'coll.how.giftThanks',
+                        'A gift to every player who had an account when the Storefront update came out.',
+                      ),
+                    { look: ARMORY_LOOK[/** @type {keyof typeof ARMORY_LOOK} */ (p.key)] },
+                  )
+                : E('shop', 'shop', shopPiece(`armory:${p.key}`), {
+                    look: ARMORY_LOOK[/** @type {keyof typeof ARMORY_LOOK} */ (p.key)],
+                  }),
       ]),
     ),
   ),

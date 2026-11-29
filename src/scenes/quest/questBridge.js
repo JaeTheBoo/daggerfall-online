@@ -199,7 +199,7 @@ export const choiceDoor = (showQuestBox) => (q, message, choices, respond) => sh
  *  always starts, in this order. DFU's second is _BRISIEN, the main quest's first.
  *
  *  TUT1 (2026-10-11, Mac: "replace the current DFU tutorial with our own custom tutorial"): DFU's first is _TUTOR__,
- *  and it is no longer started - DFO's own tutorial (systems/tutorials.js, ui/tutorialPopup.js) stands where its pages
+ *  and it is no longer started - Daggerfall Online's own tutorial (systems/tutorials.js, ui/tutorialPopup.js) stands where its pages
  *  stood. What _TUTOR__ did besides its pages is kept: every way out of it, finished or declined, ran its `_no_`
  *  task, `start quest 977 977` - the curse on the old capital's streets, a world quest (questFoeHost.js WORLD_QUESTS) -
  *  so S0000977 starts here, in the tutorial's place, as a player who said No to its first page started it. Port-Ledger
@@ -1029,7 +1029,7 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
      *  _BRISIEN is the MAIN QUEST's first quest. Both files are
      *  vendored; neither had ever been parsed. TUT1: the first of the
      *  two is now the curse _TUTOR__'s close started (GAME_START_QUESTS
-     *  above) - DFO's own tutorial replaces DFU's. START1: the second
+     *  above) - Daggerfall Online's own tutorial replaces DFU's. START1: the second
      *  is the Bay's start quest, whose commission starts _BRISIEN when
      *  the player has opened it and reached Daggerfall. The optional
      *  LaunchQuest arm between them has no port-side setter and is

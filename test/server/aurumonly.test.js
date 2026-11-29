@@ -2,7 +2,7 @@
 // all items. Aurem purchase itself should be the only thing."; asked, the owner chose $1 = 100 Aurum and daily deals a
 // quarter off; bible/06-Systems/Aurum.md sections 4 and 5). The law's prices, and the service on the real Worker over
 // node:sqlite: every ware bought with Aurum at this account's price (a deal's, a bundle's share), the price the page
-// showed checked, and money selling the packs alone. tools/mutants/aurumonly.json.
+// showed checked, and money selling nothing - the Aurum packs included. tools/mutants/aurumonly.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -64,29 +64,25 @@ test('AURUM-ONLY the law: every ware but a pack priced in Aurum - its dollar pri
   assert.ok(withPyre !== null && withPyre < champion.price && withPyre >= SHOP_MIN_PRICE, `the Pyre held takes its share off (${withPyre})`);
 });
 
-test('AURUM-ONLY the card: every ware but a pack carries its Aurum price and no link - a deal its deal price, marked - and a pack alone carries a money link and its cents; the client reads both back (mutants: an item given a money link; the deal unmarked)', async (t) => {
+test('AURUM-ONLY the card: every ware carries its Aurum price and no link - a deal its deal price, marked - and no Aurum pack is on it; the client reads it back (mutants: an item given a money link; the deal unmarked; a pack sold)', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const s = await stand();
   const me = await s.registered('Reader');
   const card = await s.shop(me);
   const deals = today();
+  assert.deepEqual(card.wares.filter((/** @type {any} */ r) => PACKS.some((p) => p.id === r.id)), [], 'no pack on the card, though the sale list names them');
   for (const r of card.wares) {
     const w = /** @type {any} */ (shopWareById(r.id));
-    if (shopRepeatable(w)) {
-      assert.match(String(r.buy), /^https:\/\/accounts\.invalid\/v1\/shop\/buy\?t=/, `${r.id}: a pack's money link`);
-      assert.equal(r.cents, w.cents);
-      continue;
-    }
     assert.equal(r.buy, undefined, `${r.id}: no money link`);
     assert.equal(r.price, deals.includes(r.id) ? aurumDealOf(w.price) : w.price, r.id);
     assert.equal(r.deal === true, deals.includes(r.id), `${r.id}: a deal marked`);
   }
   assert.ok(ITEMS.filter((w) => w.alone).every((w) => card.wares.some((r) => r.id === w.id)), 'every ware sold alone is on the card');
   const read = /** @type {any} */ (shopCardOf(card));
-  assert.ok(read.wares.filter((/** @type {any} */ r) => !shopRepeatable(shopWareById(r.id))).every((/** @type {any} */ r) => r.buy === null), 'the client never follows a link for an item');
+  assert.ok(read.wares.every((/** @type {any} */ r) => r.buy === null), 'the client never follows a link');
   assert.deepEqual(read.wares.filter((/** @type {any} */ r) => r.deal).map((/** @type {any} */ r) => r.id).sort(), [...deals].sort());
   const forged = /** @type {any} */ (shopCardOf({ on: true, wares: [{ id: 'kill:pyre', sale: true, buy: 'https://evil.example/pay', price: 1 }, { id: 'aurum:500', sale: true, buy: 'https://accounts.invalid/v1/shop/buy?t=x', cents: 499 }] }));
-  assert.deepEqual(forged.wares.map((/** @type {any} */ r) => [r.id, r.buy]), [['kill:pyre', null], ['aurum:500', 'https://accounts.invalid/v1/shop/buy?t=x']], 'a link on an item is never kept; a pack\'s is');
+  assert.deepEqual(forged.wares.map((/** @type {any} */ r) => [r.id, r.buy]), [['kill:pyre', null]], 'a link on an item is never kept, and a pack\'s row is dropped');
   assert.equal(forged.wares[0].price, 1, 'an item\'s own price read back, at most its list');
 });
 
@@ -106,20 +102,21 @@ test('AURUM-ONLY a buy: any ware but a pack, for its price - a deal for its deal
   assert.deepEqual([b.status, b.body.spent], [200, aurumDealOf(deal.price)]);
   assert.deepEqual(s.spent(me), [{ ref: full.id, amount: -full.price }, { ref: deal.id, amount: -aurumDealOf(deal.price) }].sort((x, y) => (x.ref < y.ref ? -1 : 1)));
   assert.deepEqual((await s.buy(me, full.id)).body, { error: 'aurum-held' });
-  assert.deepEqual((await s.buy(me, 'aurum:500')).body, { error: 'aurum-ware' }, 'a pack is money\'s alone');
+  assert.deepEqual((await s.buy(me, 'aurum:500')).body, { error: 'aurum-ware' }, 'a pack is never bought with Aurum');
   assert.deepEqual((await s.buy(me, 'title:genesis')).body, { error: 'aurum-sale' }, 'a ware off sale');
   assert.deepEqual((await s.buy(me, 'glyph:oblivion')).body, { error: 'aurum-ware' }, 'a ware sold only in a bundle');
 });
 
-test('AURUM-ONLY money: an item\'s sealed ticket - one minted before the switch - opens the "Bought with Aurum" page and its press opens no checkout; a pack\'s still opens its confirm page (mutants: an item\'s page priced in money; its press asking Stripe)', async (t) => {
+test('AURUM-ONLY money: an item\'s sealed ticket - one minted before the switch - opens the "Bought with Aurum" page and its press opens no checkout; a pack\'s opens the "Not on sale" page (mutants: an item\'s page priced in money; its press asking Stripe; a pack sold)', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: NOW });
   const s = await stand();
   const me = await s.registered('Payer');
-  const pack = (await s.shop(me)).wares.find((/** @type {any} */ r) => r.id === 'aurum:500');
-  const page = await s.fetch(pack.buy);
-  assert.equal(page.status, 200);
-  assert.match(await page.text(), /500 Aurum/, 'a pack\'s confirm page');
   const { sealWith } = await import('../../server-account/src/sealed.js');
+  const packTicket = await sealWith(ON.STRIPE_SECRET_KEY, 'daggerfall-accounts shop', 'buy', { p: me.id, w: 'aurum:500', x: NOW / 1000 + 3600 },
+    { subtle: globalThis.crypto.subtle, rand: (/** @type {Uint8Array} */ b) => globalThis.crypto.getRandomValues(b) });
+  const page = await s.fetch(`https://accounts.invalid/v1/shop/buy?t=${encodeURIComponent(packTicket)}`);
+  assert.equal(page.status, 410);
+  assert.match(await page.text(), /Not on sale/, 'a pack is not sold');
   const ticket = await sealWith(ON.STRIPE_SECRET_KEY, 'daggerfall-accounts shop', 'buy', { p: me.id, w: 'kill:pyre', x: NOW / 1000 + 3600 },
     { subtle: globalThis.crypto.subtle, rand: (/** @type {Uint8Array} */ b) => globalThis.crypto.getRandomValues(b) });
   const item = await s.fetch(`https://accounts.invalid/v1/shop/buy?t=${encodeURIComponent(ticket)}`);

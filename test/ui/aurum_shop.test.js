@@ -43,17 +43,17 @@ const all = (root, cls) => { const out = []; walk(root, (n) => { if (String(n.cl
 const NOW = Date.UTC(2026, 10, 18, 12);
 const DAY = Math.floor(NOW / 86_400_000);
 const WARES = aurumDailyOf(DAY, () => true);
-/** The shop's card as the service answers it (AURUM-ONLY, PIN MOVED): a pack with its money link, every other ware sold
- *  alone with its Aurum price - today's deals a quarter off (aurumPriceOf), `deal` marked. */
-const shopCard = () => ({ on: true, wares: SHOP_WARES.filter((w) => w.alone).map((w) => (w.cash
-  ? { id: w.id, sale: true, held: false, buy: `https://accounts.invalid/v1/shop/buy?t=${w.key}`, cents: w.cents }
-  : { id: w.id, sale: true, held: false, price: WARES.includes(w.id) ? aurumPriceOf(w.id) : w.price, deal: WARES.includes(w.id) })), featured: [] });
+/** The shop's card as the service answers it: every ware sold alone with its Aurum price - today's deals a quarter off
+ *  (aurumPriceOf), `deal` marked - and no Aurum pack, which is not sold. */
+const shopCard = () => ({ on: true, wares: SHOP_WARES.filter((w) => w.alone && !w.cash).map((w) =>
+  ({ id: w.id, sale: true, held: false, price: WARES.includes(w.id) ? aurumPriceOf(w.id) : w.price, deal: WARES.includes(w.id) })), featured: [] });
 const aurum = (balance, held = []) => aurumCardOf({ open: true, balance, daily: { until: (DAY + 1) * 86_400_000, wares: WARES.map((id) => ({ id, held: held.includes(id) })) }, week: { until: NOW + 5 * 86_400_000, deeds: { gate: 30, serpent: 25 } } });
 const flowIn = (extra = {}) => ({ stage: 'in', account: { handle: 'Aelwyn', kind: 'linked' }, wardrobe: { titles: [], glyphs: [], auras: [], icons: [], effectsHeld: { kill: [], portal: [], mount: [] } }, shop: shopCard(), busy: false, aurum: aurum(1450), ...extra });
 const win = (flow, keep = {}) => shopWindow(fakeDoc(), { flow: () => flow, onClose() {}, keep, focus: false, now: () => Date.now(), preview: async () => null, effectPreview: async () => null });
 
-test('AURUM the sections: the day\'s deals after the pass while Aurum is open, with none or closed not shown; the Aurum\'s packs last; AURUM-ONLY (PIN MOVED) the icons a section of their own, sold for good (mutants: daily shown closed; daily first)', () => {
-  assert.deepEqual(shopSections(flowIn()), ['pass', 'daily', 'kills', 'portals', 'mounts', 'names', 'icons', 'auras', 'armory', 'bundles', 'aurum']);   // PIN MOVED (PASS-PANELS): no boosters; PIN MOVED (AURUM-ONLY): the icons
+test('AURUM the sections: the day\'s deals after the pass while Aurum is open, with none or closed not shown; the icons a section of their own; no Aurum section - Aurum is not sold (mutants: daily shown closed; daily first)', () => {
+  assert.deepEqual(shopSections(flowIn()), ['pass', 'daily', 'kills', 'portals', 'mounts', 'names', 'icons', 'auras', 'armory', 'bundles']);
+  assert.ok(!shopSections(flowIn({ shop: { ...shopCard(), wares: [...shopCard().wares, { id: 'aurum:500', sale: true, held: false, cents: 499 }] } })).includes('aurum'), 'not even with a pack on an old card');
   assert.ok(!shopSections(flowIn({ aurum: aurumCardOf({ open: false, balance: 0, daily: { until: 1, wares: WARES.map((id) => ({ id })) } }) })).includes('daily'), 'closed: never, its wares or not');
   assert.ok(!shopSections(flowIn({ aurum: null })).includes('daily'));
   const w = win(flowIn());
@@ -109,7 +109,7 @@ test('AURUM the Daily Deals section (AURUM-ONLY, PIN MOVED: the Daily Wares): wh
   w.stop();
 });
 
-test('AURUM a daily ware short of the balance says how much more and offers Get Aurum, which opens the packs; held it says Owned and Wear wears it - an icon in the portrait well (mutants: a short ware buyable; Get Aurum to nowhere; an icon worn as a glyph)', () => {
+test('AURUM a daily ware short of the balance says how much more and offers no press - no Buy and no way to buy Aurum; held it says Owned and Wear wears it - an icon in the portrait well (mutants: a short ware buyable; an icon worn as a glyph)', () => {
   const flow = flowIn({ aurum: aurum(100) });
   const worn = [];
   flow.wearIcon = (k) => { worn.push(k); };
@@ -118,9 +118,9 @@ test('AURUM a daily ware short of the balance says how much more and offers Get 
   const panel = () => all(w.root, 'sh-panel').find((p) => p.attrs['data-ware'] === dear);
   assert.equal(all(panel(), 'sh-state')[0].textContent, `You need ${(aurumPriceOf(dear) - 100).toLocaleString('en-US')} more Aurum`);
   assert.equal(all(panel(), 'sh-aurumbuy').length, 0);
-  all(panel(), 'sh-getaurum')[0].click();
-  assert.equal(all(w.root, 'sh-aurumhead').length, 1, 'the packs opened');
-  assert.ok(all(w.root, 'sh-tab').find((t) => t.id === 'sh-tab-aurum').attrs['aria-selected'] === 'true');
+  assert.equal(all(panel(), 'sh-getaurum').length, 0, 'no Get Aurum');
+  assert.equal(all(panel(), 'act').length, 0, 'no press at all');
+  assert.equal(all(w.root, 'sh-tab').some((t) => t.id === 'sh-tab-aurum'), false, 'and no Aurum tab to send anyone to');
   const icon = WARES.find((id) => id.startsWith('icon:'));
   flow.aurum = aurum(100, [icon]);
   flow.wardrobe = { ...flow.wardrobe, icons: [icon.slice(5)] };
@@ -136,16 +136,13 @@ test('AURUM a daily ware short of the balance says how much more and offers Get 
   w.stop(); w2.stop();
 });
 
-test('AURUM the Aurum section: the balance, what Aurum is for and what it never is, and a panel a pack - its coins, its count, its share past the smallest pack, its price in money and Buy through Stripe (mutants: a pack\'s share unsaid; a pack held)', () => {
+test('AURUM is not sold: the window has no Aurum section and no pack panel, and a window kept on the old Aurum tab opens on a section that is (mutants: the packs drawn again)', () => {
   const w = win(flowIn(), { cat: 'aurum' });
-  const head = all(w.root, 'sh-aurumhead')[0];
-  assert.equal(all(head, 'sh-secname')[0].textContent, 'Your balance: 1,450 Aurum');
-  assert.match(head.textContent, /no cash value\. It cannot be traded, and it buys no power\./);
-  assert.deepEqual(all(w.root, 'sh-aurumn').map((n) => n.textContent), ['500 Aurum', '1,100 Aurum', '2,400 Aurum', '3,900 Aurum']);
-  assert.deepEqual(all(w.root, 'sh-bonus').map((n) => n.textContent), ['10% more Aurum', '20% more Aurum', '30% more Aurum']);
-  assert.deepEqual(all(w.root, 'sh-price').map((n) => n.textContent), ['$4.99', '$9.99', '$19.99', '$29.99']);
-  assert.equal(all(w.root, 'sh-buy').length, 4);
-  assert.equal(all(w.root, 'sh-tier').length, 0, 'a pack\'s size is its own mark');
+  assert.equal(all(w.root, 'sh-aurumhead').length, 0, 'no Aurum head');
+  assert.equal(all(w.root, 'sh-panel-aurum').length, 0, 'no pack panel');
+  assert.equal(all(w.root, 'sh-getaurum').length, 0, 'no Get Aurum');
+  assert.ok(!all(w.root, 'sh-price').some((n) => n.textContent.includes('$')), 'no price in money');
+  assert.equal(all(w.root, 'sh-tab').filter((t) => t.attrs['aria-selected'] === 'true').length, 1, 'one section open');
   w.stop();
 });
 

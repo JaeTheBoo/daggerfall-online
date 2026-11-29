@@ -72,8 +72,8 @@ test('audit24 lifetimes: an encounter foe frees its billboard batch on BOTH ends
   // and the intercept must sit ahead of the release, not after it
   assert.ok(dmg.indexOf('attemptSoulTrap') < dmg.indexOf('releaseFoeBatch(f)'),
     'a trap that refuses the death must not have freed the batch first');
-  assert.match(bodyOf(src, 'function batches()'), /if \(f\.dead \|\| !f\._mout\) continue/,
-    'and nothing draws a dead foe, which is what makes the release safe');
+  assert.match(bodyOf(src, 'function batches()'), /if \(\(f\.dead && !invasion\.falling\(f\)\) \|\| !f\._mout\) continue/,
+    'and nothing draws a dead foe, which is what makes the release safe - but an invasion boss, its batch kept until its fall is done');
 });
 
 test('audit24 lifetimes: a city guard frees its batch on both death paths, and the array IS pruned', () => {

@@ -42,22 +42,28 @@ build.
 
 ### Releases
 
-`.github/workflows/release-desktop.yml` cuts a release on every push to main, a pushed `app-v*` tag, or a dispatch
-with `release_tag`. A dispatch with no tag builds artifacts only, with `publish: null` and no update metadata.
+`.github/workflows/release-desktop.yml` cuts a release for every merge to main once `deploy.yml` has passed on it, for
+a pushed `app-v*` tag, or for a dispatch with `release_tag`. A dispatch with no tag builds artifacts only, with
+`publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
-   `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number and shell id.
-2. `gate` runs `.github/workflows/verify.yml` on the release's commit.
+   `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number and shell id,
+   and names the commit every job builds and tags: for a main release, the one the deploy verified and published.
+2. `gate` runs `.github/workflows/verify.yml` on the commit of a tag or a dispatch. A main release skips it, because
+   the deploy's run verified that commit already.
 3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, indexes the bundled
    game (`scripts/desktopRelease.mjs seed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
-4. `publish` runs only when every leg passed. It adds each download under its pre-rename name (`alias`) and checks
+4. `publish` runs only when every leg passed. It adds each download under its two older names (`alias`) and checks
    the set is whole (`check`). `delta` fails it when the game update would re-download over half the game. It writes
    the notes (`notes`), refuses an already published tag, and stages a draft at the built commit. One PATCH publishes
    it. `shouldMarkLatest` keeps a re-cut of an older build from taking `latest`.
 
-The downloads keep fixed names (`app/lib/downloads.cjs` `DOWNLOAD_FILES`): `DFO-Online-win-x64-setup.exe`,
-`DFO-Online-win-x64-portable.exe`, `DFO-Online-mac-arm64.dmg`, `DFO-Online-linux-x86_64.AppImage`. So
-`releases/latest/download/<name>` always serves the newest, and the landing page links them directly. Builds are
+The downloads keep fixed names (`app/lib/downloads.cjs` `DOWNLOAD_FILES`): `Daggerfall-Online-win-x64-setup.exe`,
+`Daggerfall-Online-win-x64-portable.exe`, `Daggerfall-Online-mac-arm64.dmg`, `Daggerfall-Online-linux-x86_64.AppImage`. So
+`releases/latest/download/<name>` always serves the newest, and the landing page links them directly. Each release
+also carries every download under the names it had before (`OLD_DOWNLOAD_FILES`, one set per earlier product
+name), so older copies and shared links still reach it. The game channel's own files keep their names
+(`DFO-Online-game.json.gz`, `DFO-Online-game.pack`): every installed launcher asks for exactly those. Builds are
 unsigned; the macOS app is signed ad hoc (`app/afterPack.cjs`).
 
 **Update numbers.** The player sees `Update MAJOR.MINOR.PATCH`, not the installer's version.
@@ -72,11 +78,17 @@ by the owner, a member or a collaborator (`NOTES_AUTHORS`). A read that fails pu
 release whose tag holds the merge, and rewrites that release's notes (`renotes`). GitHub's generated list stays below.
 No patch-notes file may be committed (`PATCH_NOTES_PATH_RE`).
 
-**The release host.** Installed copies read their releases from `Lattymoy/daggerfall-js-source` by name
-(`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`). That repository must stay public.
-Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there with
-`secrets.RELEASE_TOKEN`, a token for that repository alone. Its tag goes on the host's default branch, because the
-built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
+**The release host.** Installed copies read their releases from `JaeTheBoo/dfo-online-releases` by name
+(`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`, and `app/package.json`'s `publish`,
+which the updater reads). The website's downloads link there too. That repository must stay public, and its Actions
+stay off. Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there
+with `secrets.RELEASE_TOKEN`, a token for that repository alone. Its tag goes on the host's default branch, because
+the built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
+
+**The old host.** Copies installed before the move ask `Lattymoy/daggerfall-js-source` for updates. Its newest release
+is the first one built to read the new host, so an old copy that updates moves across. No release is published there
+again, and that release stays its newest. The new host also carries the private servers' pinned release
+(`app/lib/hostingPin.cjs`), because a copy fetches that release's game by its tag.
 
 **The public copy.** `.github/workflows/public-copy.yml` fills a new public repository by hand, and its Actions must
 be off. `seed` pushes main's tree as one commit with no history and no tags. It leaves out the bible, every
@@ -255,8 +267,9 @@ A realm with no entrance is played through the shell, in three parts.
 - DevTools stay in the installed app (Mac). `test/tooling/anticheat_devtools.test.js` holds this.
 - ARENA2 never enters the repo, the build or the installer. The shell reads the player's folder.
 - The appId `dev.daggerfalljs.app` never changes, or installed copies stop seeing updates.
-- The repository named `Lattymoy/daggerfall-js-source` stays public, keeps that name and is never archived. Installed
+- The repository named `JaeTheBoo/dfo-online-releases` stays public, keeps that name and is never archived. Installed
   copies ask it for every update, and accept downloads from it alone.
+- `Lattymoy/daggerfall-js-source` keeps the release that moves old copies to the new host as its newest.
 
 ## Daggerfall Unity
 

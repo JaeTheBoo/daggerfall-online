@@ -90,12 +90,20 @@ export const GLYPH_LABEL = localizedTable({   // L10N4: each word a getter, read
   wikimaid: () => t('account.glyph.wikimaid', 'WikiMaid'),   // WIKIMAID: the rabbit in its maid's headdress, beside SylviaBun's name
   nirnrootsage: () => t('account.glyph.nirnrootsage', 'Nirnroot Sage'),   // NIRNROOT-SAGE: the nirnroot sprig, beside Blob-Marley's name
   coldharbour: () => t('account.glyph.coldharbour', 'Blood of Coldharbour'),   // BLOOD-OF-COLDHARBOUR: the rose in its ring of thorns, beside Trakel's name
+  worldturtle: () => t('account.glyph.worldturtle', 'World Turtle'),   // the turtle, beside Eterna's name
   origin: () => t('account.glyph.origin', 'Origin'),   // SHOP: the ouroboros dragon, the shop's pre-alpha glyph
   oblivion: () => t('account.glyph.oblivion', 'Oblivion Sigil'),   // STOREFRONT: the bundles' three
   gatesigil: () => t('account.glyph.gatesigil', 'Gate Sigil'),
   gearcrown: () => t('account.glyph.gearcrown', 'Brass Crown'),
   tonalfork: () => t('account.glyph.tonalfork', 'Tonal Fork'),   // STOREFRONT: the Battle Pass's two
   cog: () => t('account.glyph.cog', 'Dwemer Cog'),
+  waxseal: () => t('account.glyph.waxseal', 'Courier’s Seal'),   // the Courier's Cabinet's, held by those who bought it
+  compassbronze: () => t('account.glyph.compassbronze', 'Bronze Compass'),   // the ranks' words: granted no longer, named while a token carries one
+  compasssilver: () => t('account.glyph.compasssilver', 'Silver Compass'),
+  compassgold: () => t('account.glyph.compassgold', 'Gold Compass'),
+  coinbronze: () => t('account.glyph.coinbronze', 'Bronze Coin'),
+  coinsilver: () => t('account.glyph.coinsilver', 'Silver Coin'),
+  coingold: () => t('account.glyph.coingold', 'Gold Coin'),
 });
 
 /** ACC4: THE TWO FACTS MAC ASKED FOR, as words. Pure, so node pins

@@ -12,10 +12,11 @@
   {
     "name": "REL4-2-publish-runs-when-a-leg-failed",
     "file": ".github/workflows/release-desktop.yml",
-    "old": "    needs: [version, build]\n    if: needs.version.outputs.tag != ''\n",
-    "new": "    needs: [version, build]\n    if: always() && needs.version.outputs.tag != ''\n",
+    "old": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}\n",
+    "new": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' }}\n",
     "tests": [
-      "test/tooling/rel4_release.test.js"
+      "test/tooling/rel4_release.test.js",
+      "test/tooling/skipchain.test.js"
     ],
     "note": "always() drops the implicit success(): a dead Windows leg would publish a release with no Windows installer."
   },
@@ -97,8 +98,8 @@
   {
     "name": "REL5-1-the-version-is-back-in-the-installer-name",
     "file": "app/package.json",
-    "old": "      \"artifactName\": \"DFO-Online-win-${arch}-setup.${ext}\",\n",
-    "new": "      \"artifactName\": \"DFO-Online-${version}-win-${arch}-setup.${ext}\",\n",
+    "old": "      \"artifactName\": \"Daggerfall-Online-win-${arch}-setup.${ext}\",\n",
+    "new": "      \"artifactName\": \"Daggerfall-Online-${version}-win-${arch}-setup.${ext}\",\n",
     "tests": [
       "test/tooling/rel4_release.test.js",
       "test/tooling/relwin1.test.js"
@@ -108,8 +109,8 @@
   {
     "name": "REL5-2-the-promise-and-the-build-disagree",
     "file": "app/lib/downloads.cjs",
-    "old": "  mac: 'DFO-Online-mac-arm64.dmg',\n",
-    "new": "  mac: 'DFO-Online-mac-x64.dmg',\n",
+    "old": "  mac: 'Daggerfall-Online-mac-arm64.dmg',\n",
+    "new": "  mac: 'Daggerfall-Online-mac-x64.dmg',\n",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],
@@ -118,8 +119,8 @@
   {
     "name": "REL5-3-the-site-links-a-name-the-release-does-not-carry",
     "file": "index.html",
-    "old": "releases/latest/download/DFO-Online-mac-arm64.dmg\">macOS",
-    "new": "releases/latest/download/DFO-Online-0.1.4684-mac-arm64.dmg\">macOS",
+    "old": "releases/latest/download/Daggerfall-Online-mac-arm64.dmg\">macOS",
+    "new": "releases/latest/download/Daggerfall-Online-0.1.4684-mac-arm64.dmg\">macOS",
     "tests": [
       "test/tooling/rel4_release.test.js"
     ],
@@ -129,7 +130,7 @@
     "name": "REL5-4-install-opens-the-page-of-eleven-files-again",
     "file": "index.html",
     "old": "<a class=\"plaque\" href=\"#desktop\">Install</a>",
-    "new": "<a class=\"plaque\" href=\"https://github.com/Lattymoy/daggerfall-js-source/releases/latest\">Install</a>",
+    "new": "<a class=\"plaque\" href=\"https://github.com/JaeTheBoo/dfo-online-releases/releases/latest\">Install</a>",
     "tests": [
       "test/tooling/rel4_release.test.js",
       "test/ui/enhanced/landing.test.js"

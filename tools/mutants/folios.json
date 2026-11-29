@@ -108,24 +108,6 @@
     ]
   },
   {
-    "name": "FOLIOS-no-get-aurum-for-an-item-short",
-    "file": "src/ui/enhanced/enhancedPass.js",
-    "old": "(f) => f.passBuy?.(sid, grant), fl);\n      return getA ? o.button('sh-getaurum', W.getAurum(), () => o.toAurum()) : null;",
-    "new": "(f) => f.passBuy?.(sid, grant), fl);\n      return null;",
-    "tests": [
-      "test/ui/folios_window.test.js"
-    ]
-  },
-  {
-    "name": "FOLIOS-no-get-aurum-for-the-unlock-short",
-    "file": "src/ui/enhanced/enhancedPass.js",
-    "old": "(f) => f.passUnlock?.(sid), fl);\n      return getA ? o.button('sh-getaurum', W.getAurum(), () => o.toAurum()) : null;",
-    "new": "(f) => f.passUnlock?.(sid), fl);\n      return null;",
-    "tests": [
-      "test/ui/folios_window.test.js"
-    ]
-  },
-  {
     "name": "FOLIOS-the-cover-turns-for-less-motion",
     "file": "src/ui/enhanced/enhancedPass.js",
     "old": "${turn && !o.reduced ? ' sh-turnin' : ''}",
@@ -150,15 +132,6 @@
     "new": "const tx = W.found(card.today, 0);",
     "tests": [
       "test/ui/shop_window.test.js"
-    ]
-  },
-  {
-    "name": "FOLIOS-get-aurum-a-bare-word-under-the-grimoire",
-    "file": "src/ui/enhanced/enhancedFrame.js",
-    "old": "    '.px-shopwin .sh-buy',\n    '.px-shopwin .sh-getaurum', // AUDIT-STOREFRONT II: Buy - what the shop is for; PASS-PANELS: Get Aurum, its way when short",
-    "new": "    '.px-shopwin .sh-buy', // AUDIT-STOREFRONT II: Buy - what the shop is for; PASS-PANELS: Get Aurum, its way when short",
-    "tests": [
-      "test/ui/storefront_audit2_window.test.js"
     ]
   },
   {

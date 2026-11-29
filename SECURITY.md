@@ -1,6 +1,6 @@
 # Reporting exploits, bugs and security issues
 
-DFO Online is a live online game. If you find a way to break it, please tell the developers privately and not in
+Daggerfall Online is a live online game. If you find a way to break it, please tell the developers privately and not in
 public: an exploit, a way to duplicate gold or items, or a hole in the accounts or the servers. Once an exploit is
 posted publicly it spreads before it can be fixed, and every player pays for it.
 
@@ -14,7 +14,7 @@ reports are listed under the form, so you can see whether a developer has read o
 reports need a registered account (a username and a password).
 
 **On GitHub (for security vulnerabilities in the code or the servers).** If this repository's
-[Security tab](https://github.com/Lattymoy/daggerfall-js-source/security) shows a **Report a vulnerability** button, use
+[Security tab](https://github.com/JaeTheBoo/dfo-online-releases/security) shows a **Report a vulnerability** button, use
 it: it creates a private advisory that only you and the maintainers can see, and it needs no game account. If the button
 is not there, private reporting on GitHub is not switched on yet, so report in the game with `/bug` from a registered
 account.
@@ -63,4 +63,4 @@ lead to the actions the Terms describe.
 
 A developer reads the report and closes it as **Fixed**, **Won't fix** or **Duplicate**. An in-game report shows this
 in your list under the form. A fix ships in an update, and its patch notes say what changed. If you would like to be
-credited for a report, say so in it. DFO Online is a free project and has no paid bug bounty.
+credited for a report, say so in it. Daggerfall Online is a free project and has no paid bug bounty.

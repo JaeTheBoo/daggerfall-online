@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>DFO Online</title>
+  <title>Daggerfall Online</title>
   <!-- TI2 (2026-09-11): the phone's chrome colour. The manifest and the
        home-screen icons are the GAME page's (play/index.html): this page
        references no file, by its own test's law. -->
   <meta name="theme-color" content="#0a0c11" />
   <meta name="description" content="An open-source reimplementation of a classic 1996 RPG. Bring your own copy of The Elder Scrolls II: Daggerfall; nothing is uploaded." />
-  <meta property="og:title" content="DFO Online" />
+  <meta property="og:title" content="Daggerfall Online" />
   <meta property="og:description" content="An open-source reimplementation of a classic 1996 RPG, running from your own copy of The Elder Scrolls II: Daggerfall. Works on desktop or phone with no install, or as a downloadable app." />
   <meta property="og:type" content="website" />
   <!--
@@ -101,22 +101,19 @@
     .doorplaques { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 
     /* THE DOOR: the home face's own stage - centered, boxless, the
-       wordmark over a rule, one thing to press. Its top is the asks' room
-       (SUPPORT1): the corner row is two plaques wide, which reaches over
-       the wordmark on a short window, so the door starts below it at
-       every width rather than on a phone alone. */
+       wordmark over a rule, one thing to press. Its top is the asks' room:
+       the corner plaque reaches over the wordmark on a short window, so
+       the door starts below it at every width rather than on a phone
+       alone. */
     .door { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 84px 24px 118px; text-align: center; }
-    /* AUDIT BR5 (Mac, 2026-10-11: "Use the new logo"): the wordmark is
-       the product's LOGO - the game's own file (src/assets/branding,
-       BR5), at the width the game's front door draws it, over the page's
-       own rule. It is the one picture this page carries. BR3 had made it
-       type (Mac, 2026-09-14); the face stays on the heading for its alt.
-       BR6 (Mac, 2026-10-26): the dragon mark, at the door's 234px and at
-       the height 64vw gave BR5's 1.63:1 (46.7vw). LOGO-CENTRE (Mac,
-       2026-10-26): drawn 10% of its width left, so its letters stand on
-       the centre line and the dragon hangs left of them (brandMark.js). */
+    /* The wordmark is the product's logo - the game's own file
+       (src/assets/branding), at the width the game's front door draws
+       it, over the page's own rule. It is the one picture this page
+       carries; the face stays on the heading for its alt. It is drawn
+       0.9% of its width left, so its letters stand on the centre line
+       (brandMark.js). */
     .wordmark { font-family: 'Jacquard 12', var(--brand); font-size: clamp(64px, 12vw, 112px); line-height: 1; }
-    .wordmark img { display: block; width: min(234px, 46.7vw); height: auto; margin: 0 auto; transform: translateX(-10%); }
+    .wordmark img { display: block; width: min(369px, 73.6vw); height: auto; margin: 0 auto; transform: translateX(-0.9%); }
     .dek { max-width: 46ch; margin: 0 auto 24px; }
     .gate { max-width: 54ch; margin: 0 auto 26px; color: #a89f88; font-size: 15px; }
     .gate b { color: #d8cfae; font-weight: 400; }
@@ -124,26 +121,19 @@
     /* PLUS-SITE: the sections' four are pressed, so they are slabs too - the plaque's kind a size down */
     .doorlinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 6px 14px; border: 2px solid; color: #d8cfae; }
 
-    /* THE ASKS (U64's corner; PATREON1, 2026-09-25, Mac: "Replace website
-       KOFI with patreon"; SUPPORT1, 2026-10-05, Mac: "I want to add the
-       kofi link in addition to the patron on the website"). Top right of
-       the door, the ONE thing above the wordmark - Patreon's plaque and
-       Ko-fi's beside it, in the one shape (.ask: a third box rule would
-       break the page's two). Each carries its mark drawn in box-shadow
-       pixels beside the word, because an <img> would be a second raster
-       beside the logo, and the logo is the one picture this site carries
-       (AUDIT BR5). The marks are the
-       GAME's (.supmark, ui/supportAsks.js, injected at serve and build by
-       scripts/landingHtml.mjs) - the same pixels the game's own door
-       draws its two icons in, so the site and the menu cannot ask under
-       two different drawings. */
+    /* THE ASKS: top right of the door, the ONE thing above the wordmark -
+       Patreon's plaque, in its own shape (.ask: a third box rule would
+       break the page's two). Its mark is drawn in box-shadow pixels, as
+       an <img> would be a second raster beside the logo (AUDIT BR5). The
+       mark is the GAME's (.supmark, ui/supportAsks.js, injected at serve
+       and build by scripts/landingHtml.mjs), so the site and the menu
+       cannot ask under two different drawings. */
     .asks { position: absolute; top: 0; right: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin: 16px; }
     .ask {
-      /* 5px over and under: a drawing is laid out whole (the mug's steam
-         is part of its box), so the tallest - the mug's 32px - sets the row
-         and the plaques keep PATREON1's 46px (.asks stretches the other). */
+      /* 10px over and under: the words' line (22px) is taller than the
+         mark (20px), so it sets the plaque at 46px. */
       display: flex; align-items: center; gap: 14px;
-      padding: 5px 16px; min-height: 44px;
+      padding: 10px 16px; min-height: 44px;
       font-size: 14px; letter-spacing: 0.14em; text-indent: 0.14em; text-transform: uppercase;
       color: #d8cfae; background: rgba(10,12,17,0.55); border: 2px solid #7d7460;
       text-shadow: 2px 2px 0 rgba(0,0,0,0.8);
@@ -220,9 +210,9 @@
       .step { grid-template-columns: 44px 1fr; gap: 0 14px; padding: 14px 14px 4px; }
       .step::before { width: 44px; height: 44px; font-size: 28px; }
       .door { padding-bottom: 140px; }
-      /* The asks keep ONE row on a phone, where two plaques in full words
-         would wrap onto the wordmark: the mark and the platform's name,
-         the "Support on" set down (the row is labelled Support). */
+      /* On a phone the plaque is the mark and the platform's name, the
+         "Support on" set down (the row is labelled Support), so it stays
+         narrow in the corner. */
       .asks { margin: 12px; }
       .ask { font-size: 13px; padding: 5px 12px; gap: 12px; }
       .askverb { display: none; }
@@ -241,16 +231,15 @@
   <header class="door">
     <nav class="asks" aria-label="Support">
       <a class="ask" href="https://www.patreon.com/c/dfenhanced" rel="noopener"><i class="supmark supmark-patreon" aria-hidden="true"></i><span><span class="askverb">Support on </span>Patreon</span></a>
-      <a class="ask" href="https://ko-fi.com/daggerfallonline" rel="noopener"><i class="supmark supmark-kofi" aria-hidden="true"></i><span><span class="askverb">Support on </span>Ko-fi</span></a>
     </nav>
-    <h1 class="wordmark"><img src="./src/assets/branding/dfo-online.png" alt="DFO Online" width="1232" height="1034" /></h1>
+    <h1 class="wordmark"><img src="./src/assets/branding/daggerfall-online.png" alt="Daggerfall Online" width="2033" height="687" /></h1>
     <div class="rule"><i class="gem"></i></div>
     <p class="dek">An open-source rebuild of a classic 1996 RPG that runs in a browser. Same rules, new renderer, nothing to install.</p>
     <p class="gate">You need <b>your own copy</b> of The Elder Scrolls II: Daggerfall, free since 2009. Your game files stay on your device. An account is optional - you only need one to play online or back up your saves.</p>
     <div class="doorplaques">
       <a class="plaque" href="./play/">Play</a>
       <a class="plaque" href="#desktop">Install</a>
-      <a class="plaque" href="https://discord.gg/jM2JdwSM8w" rel="noopener">Discord</a>
+      <a class="plaque" href="https://daggerfall-accounts.mackcothran.workers.dev/v1/discord" rel="noopener">Discord</a>
     </div>
     <nav class="doorlinks caps" aria-label="Sections">
       <a href="#what">What it is</a>
@@ -323,11 +312,11 @@
 
         <div><dt id="desktop">The desktop app</dt>
           <dd>Optional. Saves become real files you can back up, it finds your Daggerfall install and reads ARENA2 straight from disk, and it works offline. The game updates itself before you play on every one, downloading only the files that changed; when the app itself changes, the Windows installer and the Linux AppImage update themselves, and the portable exe and the Mac tell you a new version is out.
-          <span class="dl"><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-win-x64-setup.exe">Windows</a><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-mac-arm64.dmg">macOS</a><a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-linux-x86_64.AppImage">Linux</a></span>
-          <span class="meta">On Windows the <code>-setup</code> file installs where you choose; the <code>-portable</code> one runs from wherever you put it (<a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-win-x64-portable.exe">get it here</a>). The app is not code-signed yet, so the first launch warns: on Windows choose More info, then Run anyway; on a Mac open it once, then choose Open Anyway under System Settings, Privacy &amp; Security. The Mac build is for Apple silicon. On Linux, make the AppImage executable. <a href="https://github.com/Lattymoy/daggerfall-js-source/releases/latest">Every file</a>.</span></dd></div>
+          <span class="dl"><a href="https://github.com/JaeTheBoo/dfo-online-releases/releases/latest/download/Daggerfall-Online-win-x64-setup.exe">Windows</a><a href="https://github.com/JaeTheBoo/dfo-online-releases/releases/latest/download/Daggerfall-Online-mac-arm64.dmg">macOS</a><a href="https://github.com/JaeTheBoo/dfo-online-releases/releases/latest/download/Daggerfall-Online-linux-x86_64.AppImage">Linux</a></span>
+          <span class="meta">On Windows the <code>-setup</code> file installs where you choose; the <code>-portable</code> one runs from wherever you put it (<a href="https://github.com/JaeTheBoo/dfo-online-releases/releases/latest/download/Daggerfall-Online-win-x64-portable.exe">get it here</a>). The app is not code-signed yet, so the first launch warns: on Windows choose More info, then Run anyway; on a Mac open it once, then choose Open Anyway under System Settings, Privacy &amp; Security. The Mac build is for Apple silicon. On Linux, make the AppImage executable. <a href="https://github.com/JaeTheBoo/dfo-online-releases/releases/latest">Every file</a>.</span></dd></div>
 
         <div><dt>If it breaks</dt>
-          <dd>Reload first. If it is still broken, file it on the <a href="https://github.com/Lattymoy/daggerfall-js-source/issues">issue tracker</a> and say what you did.</dd></div>
+          <dd>Reload first. If it is still broken, file it on the <a href="https://github.com/JaeTheBoo/dfo-online-releases/issues">issue tracker</a> and say what you did.</dd></div>
       </dl>
     </section>
 
@@ -353,7 +342,7 @@
       <div class="rule"><i class="gem"></i></div>
       <dl class="qa">
         <div><dt><a href="https://github.com/Interkarma/daggerfall-unity">Daggerfall Unity</a></dt>
-          <dd>Interkarma and contributors, MIT licence. DFO Online is a separate project translated from its C#. Without it there would be nothing to build on.</dd></div>
+          <dd>Interkarma and contributors, MIT licence. Daggerfall Online is a separate project translated from its C#. Without it there would be nothing to build on.</dd></div>
 
         <div><dt>The Elder Scrolls II: Daggerfall</dt>
           <dd>Bethesda Softworks, 1996. A fan project, not affiliated with or endorsed by Bethesda or ZeniMax. The Elder Scrolls and Daggerfall are trademarks of ZeniMax Media Inc.</dd></div>
@@ -362,12 +351,12 @@
           <dd>The format documentation the readers were checked against.</dd></div>
 
         <div><dt><a href="https://github.com/Lattymoy">Lattymoy</a></dt>
-          <dd>Built DFO Online. Its open-source edition is on <a href="https://github.com/Lattymoy/daggerfall-js-source">GitHub</a>.<span class="meta">Set in Jacquard 12 and Pixelify Sans from Google Fonts.</span></dd></div>
+          <dd>Built Daggerfall Online. Its open-source edition is on <a href="https://github.com/Lattymoy/daggerfall-js-source">GitHub</a>.<span class="meta">Set in Jacquard 12 and Pixelify Sans from Google Fonts.</span></dd></div>
       </dl>
     </section>
 
     <footer class="end">
-      <span>DFO Online</span>
+      <span>Daggerfall Online</span>
       <span class="build" data-build=""></span>
       <a href="https://github.com/Lattymoy/daggerfall-js-source">Source</a>
       <a href="./terms/">Terms</a>

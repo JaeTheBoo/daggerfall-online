@@ -1,5 +1,5 @@
 // @ts-check
-// STAFF-VIEW1 (2026-10-23; design doc "DFO Staff
+// STAFF-VIEW1 (2026-10-23; design doc "Daggerfall Online Staff
 // Panel: design", In game: the staff view - "every player has a name tag, and crowded tags group") - THE STAFF TAGS ON
 // THE GROUND, the screen layer scenes/staffViewHost.js fills. render/partyPingLabels.js's shape: a fixed root at
 // z-index 12 that takes no pointer, so a tag is the same size at any distance and shows through walls; each tag a button

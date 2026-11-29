@@ -2,9 +2,9 @@
 
 Aurum is the account's currency, shared by every character, and buys cosmetics only: every ware in the shop
 (`06-Systems/Storefront.md`), the Battle Pass's tracks and items (`06-Systems/Battle-Pass.md`), and five daily deals.
-It is earned in play (deeds, weekly feats, a coffer in every dungeon that fills each week), paid to Patreon supporters, given as gifts,
-and bought in packs. The player meets it in the shop's head (a coin and a number), its **Daily Deals** and **Aurum**
-sections, and the coffers in dungeons. DFU has no accounts, shop or out-of-game currency.
+It is earned in play (deeds, weekly feats, a coffer in every dungeon that fills each week), paid to Patreon supporters
+and given as gifts. It is never sold for money. The player meets it in the shop's head (a coin and a number), its
+**Daily Deals** section, and the coffers in dungeons. DFU has no accounts, shop or out-of-game currency.
 
 ## How it works
 
@@ -49,15 +49,16 @@ pack's payment goes back; it then buys nothing until it rises. What it bought st
 - *Gifts.* `src/net/giftLaw.js`: a gift is held once by its key. The `thanks` gift is 500 Aurum and the Crystal Spurs
   for every account that stood at its migration, with a letter in the post.
 
-**Bought.** Four packs are the only thing sold for money (`src/net/shopLaw.js`, kind `aurum`, through Stripe): 500 for
-$4.99, 1,100 for $9.99, 2,400 for $19.99, 3,900 for $29.99. Bigger packs carry a bonus over the smallest's rate
-(`aurumBonusOf`). A pack can be bought again and again.
+**Never bought.** The four Aurum packs (`src/net/shopLaw.js`, kind `aurum`) are not sold: `shopSellable` refuses
+them whatever `SHOP_ON_SALE` names, the account card lists none, and a Buy link still held opens the "Not on sale"
+page. They stay in `SHOP_WARES` so the paid orders from when they sold still count, refund and go back.
 
 **Spent.** Every ware costs its dollar price at `SHOP_AURUM_PER_DOLLAR` (100), never past `SHOP_AURUM_CAP`. A bundle
 costs its Aurum less the share already held, never under 50. A buy (`/v1/aurum/buy`, `buyWare`) sends the price the
 page showed; a moved price is refused with the new one (`aurum-price`) before anything is spent. It is one D1 batch:
 the ledger line is written only while the balance covers it, and the ware is added only while the row is the one read.
-Buy is pressed twice (arm, then buy; it disarms after six seconds). Short of the price, **Get Aurum** opens the packs.
+Buy is pressed twice (arm, then buy; it disarms after six seconds). Short of the price, the panel says how much more
+Aurum it needs and offers no press.
 
 **Daily deals.** Each UTC day five wares are a quarter off (`AURUM_DEAL` 0.75): two effects, one name visual and two
 profile icons (`AURUM_DAILY_SLOTS`), drawn from `AURUM_DAILY`. Season items never appear. The rotation
@@ -72,7 +73,7 @@ day.
 ## Rules
 
 - Aurum buys cosmetics only: never traded, never gold, never power (the owner).
-- Nothing costs money but Aurum packs; $1 = 100 Aurum; daily deals are a quarter off (the owner).
+- Nothing is sold for money, Aurum included; prices stand at $1 = 100 Aurum; daily deals are a quarter off (the owner).
 - A coffer fills again each UTC week: one per dungeon, once a week per account (Mac).
 - A coffer pays 5 to 10 Aurum, and no daily cap holds the claims (Mac).
 - Patrons are paid their Patreon lifetime total in Aurum, a cent an Aurum (the owner).
@@ -88,13 +89,13 @@ day.
 
 ## Code and tests
 
-- `src/net/aurumLaw.js` - deeds, packs, deals, the rotation
+- `src/net/aurumLaw.js` - deeds, deals, the rotation; `src/net/shopLaw.js` `shopSellable` - no pack sold
 - `src/net/aurumCacheLaw.js`, `src/net/cacheProof.js` - coffers and their proof
 - `src/net/giftLaw.js` - gifts
 - `server-account/src/aurum.js` - balance and buys; `server-account/src/aurumCache.js` - coffer claims;
   `server-account/src/patreon.js` - Patreon payments; `server-account/src/staffShop.js` `shopDemand` - staff demand
 - `src/scenes/aurumCacheHost.js`, `src/world/aurumCofferArt.js` - the coffer in the dungeon
-- `test/net/aurum_law.test.js` - rotation, packs, weeks
+- `test/net/aurum_law.test.js` - rotation, packs never sold, weeks
 - `test/server/aurum_service.test.js` - balance, every line kind, deeds, buy and guards, the switch
 - `test/ui/aurum_shop.test.js` - sections, balance, two-press Buy
 - `test/net/aurum_cache_law.test.js`, `test/server/aurum_cache_service.test.js`, `test/net/cache_proof.test.js`,

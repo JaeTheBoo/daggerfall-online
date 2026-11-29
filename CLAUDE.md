@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-DFO Online: its own game built on The Elder Scrolls II: Daggerfall's data. Hand-rolled WebGL2, Vite, Node ESM, no
+Daggerfall Online: its own game built on The Elder Scrolls II: Daggerfall's data. Hand-rolled WebGL2, Vite, Node ESM, no
 framework. Docs: `bible/Home.md`. Read `bible/01-Overview/Port-Doctrine.md` before you change code.
 
 ## Commands
@@ -9,8 +9,9 @@ framework. Docs: `bible/Home.md`. Read `bible/01-Overview/Port-Doctrine.md` befo
   any work that reads the map, the game's files or the running game. Never report it missing.
 - Before a push: `npm run lint`, `npm run types`, `npm run gates`, `npm run test:changed`. If `test:changed` picks
   most of the suite, run the change's own test files and leave the rest to CI.
-- CI's `verify` runs everything. A PR is done when it is green on its head. A PR that conflicts with its base runs
-  no workflow: merge the base in first.
+- A PR's check runs the tests its change can move; main's `verify` runs everything before each deploy, so a red main
+  after a merge is the next fix. A PR is done when it is green on its head. A PR that conflicts with its base runs no
+  workflow: merge the base in first.
 - `npm run cites -- --apply` turns a `file.js:123` cite in the bible into an anchor (`file.js:"the line's text"`).
   After a merge, take main's side of a cite-only conflict, then `-- --apply` and `-- --check`.
 
@@ -18,7 +19,7 @@ framework. Docs: `bible/Home.md`. Read `bible/01-Overview/Port-Doctrine.md` befo
 
 Each is an owner's decision. A rule's name is its label in the bible.
 
-- **SCOPE1**: DFO Online is its own game, not a 1:1 port. Daggerfall Unity is the reference: read it first, cite it,
+- **SCOPE1**: Daggerfall Online is its own game, not a 1:1 port. Daggerfall Unity is the reference: read it first, cite it,
   and name any departure. Pages that say "1:1" are history.
 - **TAMRIEL-WIDE**: the world is all of Tamriel, not just the Iliac Bay. Key a pixel with `worldPixelKey`, bound it
   with `worldPixelOk`, find places with `worldPlaces`, read regions 0..70. Never MapsFile's `y * 1000 + x` or a

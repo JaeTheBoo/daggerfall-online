@@ -1,4 +1,4 @@
-// GRIM1 - DFO GRIMOIRE, in a real browser, WITH NO ARENA2. What the suite cannot say: the dress lands on the page with
+// GRIM1 - Daggerfall Online GRIMOIRE, in a real browser, WITH NO ARENA2. What the suite cannot say: the dress lands on the page with
 // the pack's art cut and laid (ui/grimoireArt.js), the front door's doors are written on the desk's open book, the
 // pack stands in GrimoireUI's own roster (the tab plates in one row, the jewellery down the left, the goods on the
 // right), a press on a page is written in ink and the way out wears the red Exit, the Ascend is the character book (the
@@ -57,8 +57,8 @@ const door = await page.evaluate(() => {
     dress: root.dataset.plusDress,
     theme: root.dataset.plusTheme,
     art: root.dataset.grimArt,
-    kit: !!document.getElementById('dfo-grimoire-kit'),
-    ink: document.getElementById('dfo-grimoire-ink')?.textContent.length ?? 0,
+    kit: !!document.getElementById('daggerfall-online-grimoire-kit'),
+    ink: document.getElementById('daggerfall-online-grimoire-ink')?.textContent.length ?? 0,
     frame: getComputedStyle(root).getPropertyValue('--grim-frame').startsWith('url("data:image/png'),
     doors,
   };

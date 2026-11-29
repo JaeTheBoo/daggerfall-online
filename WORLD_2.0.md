@@ -1,8 +1,8 @@
-# DFO — World Generation 2.0, Settlement System 2.0 & World Editor
+# Daggerfall Online — World Generation 2.0, Settlement System 2.0 & World Editor
 
 ## Technical Design & Development Specification
 
-**Project:** DFO Online  
+**Project:** Daggerfall Online  
 **Status:** Development Specification  
 **Primary Inspiration:** Star Citizen's Genesis, Planet Tech and Starchitect concepts  
 **Target Platform:** Browser-first, WebGL2, JavaScript, existing multiplayer infrastructure
@@ -11,7 +11,7 @@
 
 # 1. Executive Summary
 
-The objective is to transform DFO's world generation into a unified, extensible system capable of producing geographically coherent, visually diverse, realistic fantasy environments throughout Tamriel.
+The objective is to transform Daggerfall Online's world generation into a unified, extensible system capable of producing geographically coherent, visually diverse, realistic fantasy environments throughout Tamriel.
 
 The new system must support:
 
@@ -599,7 +599,7 @@ Migration must never reinterpret an existing building key as a different propert
 
 ## 7.1 General Requirements
 
-Develop a visual editor integrated with the DFO toolchain.
+Develop a visual editor integrated with the Daggerfall Online toolchain.
 
 It must allow developers and authorized world designers to modify terrain, infrastructure and settlements without manually editing JavaScript source files.
 
@@ -927,7 +927,7 @@ Implement dependency-aware invalidation.
 
 # 11. Compatibility and Legal Requirements
 
-The project must remain compatible with the current DFO runtime.
+The project must remain compatible with the current Daggerfall Online runtime.
 
 Do not replace the renderer, client framework or networking infrastructure as part of this task.
 
@@ -1035,7 +1035,7 @@ Integrate:
 - Economy hooks.
 - Multiplayer revision synchronization.
 
-**Exit criteria:** generated settlements operate as functional DFO settlements, not merely visual scenery.
+**Exit criteria:** generated settlements operate as functional Daggerfall Online settlements, not merely visual scenery.
 
 ## Phase 6 — Controlled Production Migration
 
@@ -1182,6 +1182,6 @@ The following principles are non-negotiable:
 
 ## Definition of Done
 
-The project is complete when DFO can generate geographically coherent terrain, build culturally distinct settlements on that terrain, allow designers to modify both through a visual editor, publish those changes safely to a persistent multiplayer world, and retain full compatibility with existing player data and legacy locations.
+The project is complete when Daggerfall Online can generate geographically coherent terrain, build culturally distinct settlements on that terrain, allow designers to modify both through a visual editor, publish those changes safely to a persistent multiplayer world, and retain full compatibility with existing player data and legacy locations.
 
-**The ultimate goal is not merely better procedural generation. It is a unified, editable, persistent world-building platform capable of supporting DFO's long-term expansion across Tamriel.**
+**The ultimate goal is not merely better procedural generation. It is a unified, editable, persistent world-building platform capable of supporting Daggerfall Online's long-term expansion across Tamriel.**

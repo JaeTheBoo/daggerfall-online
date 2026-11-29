@@ -39,6 +39,7 @@ import { createEgClient } from '../../../src/scenes/eliteGates/egClient.js';
 import { egBreachNew, egEnter, egStateOf } from '../../../src/net/eliteGates/egBrain.js';
 import { egHallOf, EG_SEALED_MS } from '../../../src/net/eliteGates/egLaw.js';
 import { validEgOut } from '../../../src/net/wire.js';
+import { sweepOver } from '../../sweepSample.mjs';
 
 const near = (a, b, e = 1e-4) => Math.abs(a - b) <= e;
 /** A renderer that keeps what the batch and the span ask of it: each mesh its positions and normals as last sent, every
@@ -488,7 +489,7 @@ function breachClient(ctx = {}) {
 
 test('EG-ZL THE RAIL\'S TRACK TICKED AT EACH END AND A DROP\'S WALL LIT (section 10.3: "a dashed gold track between its plates, ticked at each end"; "the landing\'s edge line, gold; the wall\'s face lit"): across each side\'s track at each end of its travel a tick one dash long, at the track\'s own depth; a lamp over each Drop\'s landing before its far wall\'s face, up its wall, in the Spire\'s own light (mutants: no ticks; a tick at one end; a tick past a dash; no lamp; a lamp behind the wall)', () => {
   let ticked = 0, lit = 0;
-  for (const seed of [7, 99]) for (let c = 1; c <= 20; c++) {
+  for (const seed of sweepOver([7, 99], [7])) for (let c = 1; c <= 20; c++) {
     const specs = egCircleSpecs(seed, c, 0), e = egCircleEdges(seed, c, 0), segs = [];
     for (let i = 0; i < e.track.length; i += 6) segs.push([[e.track[i], e.track[i + 1], e.track[i + 2]], [e.track[i + 3], e.track[i + 4], e.track[i + 5]]]);
     for (const spec of specs) for (const s of spec.steps) {

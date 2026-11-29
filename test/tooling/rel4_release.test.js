@@ -24,7 +24,7 @@
 // tree, and no file there may be one again.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -37,7 +37,7 @@ import {
 } from '../../scripts/desktopRelease.mjs';
 
 const require = createRequire(import.meta.url);
-const { DOWNLOAD_FILES, LEGACY_DOWNLOAD_FILES, RELEASES_URL, latestDownloadUrl, releaseAssetUrl, manualDownloadFile } = require('../../app/lib/downloads.cjs');
+const { DOWNLOAD_FILES, LEGACY_DOWNLOAD_FILES, PREVIOUS_DOWNLOAD_FILES, OLD_DOWNLOAD_FILES, RELEASES_URL, latestDownloadUrl, releaseAssetUrl, manualDownloadFile } = require('../../app/lib/downloads.cjs');
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
 /** electron-builder's artifactName macros, as the three release runners
@@ -69,9 +69,9 @@ test('REL5: the build config produces EXACTLY the names the downloads promise - 
 });
 
 test('REL5: a download link names the file under releases/latest/download, which GitHub answers with the newest copy', () => {
-  assert.equal(RELEASES_URL, 'https://github.com/Lattymoy/daggerfall-js-source/releases');
+  assert.equal(RELEASES_URL, 'https://github.com/JaeTheBoo/dfo-online-releases/releases');
   assert.equal(latestDownloadUrl(DOWNLOAD_FILES.winSetup),
-    'https://github.com/Lattymoy/daggerfall-js-source/releases/latest/download/DFO-Online-win-x64-setup.exe');
+    'https://github.com/JaeTheBoo/dfo-online-releases/releases/latest/download/Daggerfall-Online-win-x64-setup.exe');
   // the copy that updates BY HAND is sent its own file, never a page of eleven
   assert.equal(manualDownloadFile({ platform: 'darwin', portable: false, packaged: true }), DOWNLOAD_FILES.mac);
   assert.equal(manualDownloadFile({ platform: 'win32', portable: true, packaged: true }), DOWNLOAD_FILES.winPortable);
@@ -85,21 +85,23 @@ test('REL4: a release is the four downloads, the three manifests and two blockma
   assert.deepEqual([...EXPECTED_RELEASE_FILES].sort(), [
     // PIN MOVED: DA13 - the game a file at a time: the manifest every copy reads first, and the pack it takes ranges of
     'DFO-Online-game.json.gz', 'DFO-Online-game.pack',
-    'DFO-Online-linux-x86_64.AppImage',
-    'DFO-Online-mac-arm64.dmg', 'DFO-Online-mac-arm64.dmg.blockmap',
-    'DFO-Online-win-x64-portable.exe',
-    'DFO-Online-win-x64-setup.exe', 'DFO-Online-win-x64-setup.exe.blockmap',
+    'Daggerfall-Online-linux-x86_64.AppImage',
+    'Daggerfall-Online-mac-arm64.dmg', 'Daggerfall-Online-mac-arm64.dmg.blockmap',
+    'Daggerfall-Online-win-x64-portable.exe',
+    'Daggerfall-Online-win-x64-setup.exe', 'Daggerfall-Online-win-x64-setup.exe.blockmap',
     'latest-linux.yml', 'latest-mac.yml', 'latest.yml',
     // PIN MOVED: BR5 (AUDIT BR5) - and the four again, under the names a copy from before the rename asks for
     ...Object.values(LEGACY_DOWNLOAD_FILES),
+    // and again under the names just before the present one
+    ...Object.values(PREVIOUS_DOWNLOAD_FILES),
   ].sort());
   assert.deepEqual(missingReleaseFiles([...EXPECTED_RELEASE_FILES, 'extra.txt']), [], 'a whole set passes');
   // app-v0.1.4605's first eighty-five seconds: the Linux and macOS legs were in, Windows was not
   const early = EXPECTED_RELEASE_FILES.filter((f) => !/win-x64|^latest\.yml$/.test(f));
   assert.deepEqual(missingReleaseFiles(early), [DOWNLOAD_FILES.winSetup, `${DOWNLOAD_FILES.winSetup}.blockmap`, DOWNLOAD_FILES.winPortable, 'latest.yml',
-    LEGACY_DOWNLOAD_FILES.winSetup, LEGACY_DOWNLOAD_FILES.winPortable]);
+    LEGACY_DOWNLOAD_FILES.winSetup, LEGACY_DOWNLOAD_FILES.winPortable, PREVIOUS_DOWNLOAD_FILES.winSetup, PREVIOUS_DOWNLOAD_FILES.winPortable]);
   // a name with its version stamped in does not count - a build that still stamps one fails the release
-  assert.ok(missingReleaseFiles(['DFO-Online-0.1.4684-win-x64-setup.exe']).includes(DOWNLOAD_FILES.winSetup));
+  assert.ok(missingReleaseFiles(['Daggerfall-Online-0.1.4684-win-x64-setup.exe']).includes(DOWNLOAD_FILES.winSetup));
 });
 
 test('REL4: the notes are the patch notes the release brings, once, and say so plainly when there are none', () => {
@@ -163,8 +165,9 @@ test('REL4: the workflow - one number, legs that only build, one publish gated o
   assert.doesNotMatch(build, /action-gh-release|gh release|releases\//, 'a leg publishes NOTHING');
   assert.match(build, /uses: actions\/upload-artifact@v4[\s\S]*name: desktop-\$\{\{ matrix\.os \}\}/, 'it hands its files on');
   assert.match(publish, /needs: \[version, build\]/, 'publish waits for the WHOLE matrix');
-  assert.match(publish, /if: needs\.version\.outputs\.tag != ''/, 'and only when there is a release to cut (no always(): a failed leg skips it)');
-  assert.doesNotMatch(publish, /always\(\)|failure\(\)|cancelled\(\)/);
+  assert.match(publish, /if: \$\{\{ !cancelled\(\) && needs\.version\.outputs\.tag != '' && needs\.build\.result == 'success' \}\}/,
+    'only when there is a release to cut and every leg passed (a failed leg skips it, a skipped gate does not)');
+  assert.doesNotMatch(publish, /always\(\)|failure\(\)/);
   assert.match(publish, /uses: actions\/download-artifact@v4[\s\S]*pattern: desktop-\*[\s\S]*merge-multiple: true/);
   const check = publish.indexOf('desktopRelease.mjs check release'), stage = publish.indexOf('uses: softprops/action-gh-release@');
   assert.ok(check > 0 && stage > check, 'the set is checked before anything is staged');
@@ -192,7 +195,7 @@ test('REL5: the site links each installer by the name the release promises - the
   const row = entry.match(/<span class="dl">([\s\S]*?)<\/span>/)?.[1] ?? '';
   assert.deepEqual([...row.matchAll(/>([^<]+)<\/a>/g)].map((m) => m[1]), ['Windows', 'macOS', 'Linux'], 'one link per platform, in the page\'s own link style');
   assert.match(landing, /<a class="plaque" href="#desktop">Install<\/a>/, 'and the door\'s Install lands on them');
-  assert.doesNotMatch(landing.replace(/href="https:\/\/github\.com\/Lattymoy\/daggerfall-js-source\/releases\/latest"[^>]*>Every file</, ''), /href="https:\/\/github\.com\/[^"]*\/releases\/latest"/,
+  assert.doesNotMatch(landing.replace(/href="https:\/\/github\.com\/JaeTheBoo\/dfo-online-releases\/releases\/latest"[^>]*>Every file</, ''), /href="https:\/\/github\.com\/[^"]*\/releases\/latest"/,
     'the release PAGE is linked once, as "Every file" - never as the way to install');
 });
 
@@ -392,28 +395,37 @@ test('REL6: patch notes live on the pull request - no file in the tree is one, a
 test('BR5: a copy from before the rename still finds its download, and a copy from BR5 on finds it however the next rename names it (AUDIT BR5)', () => {
   // The old names, one per new name and for the same way to run it - a copy built before BR5 asks for exactly these
   // at releases/latest/download/<name> (REL5), so each release carries its downloads under them too.
-  assert.deepEqual(Object.keys(LEGACY_DOWNLOAD_FILES), Object.keys(DOWNLOAD_FILES));
+  assert.deepEqual(OLD_DOWNLOAD_FILES, [LEGACY_DOWNLOAD_FILES, PREVIOUS_DOWNLOAD_FILES], 'both earlier names, oldest first');
   const tail = (f) => f.slice(f.search(/-(?:win|mac|linux)-/));
-  for (const k of Object.keys(DOWNLOAD_FILES)) {
-    assert.equal(tail(LEGACY_DOWNLOAD_FILES[k]), tail(DOWNLOAD_FILES[k]), `${k}: the same way to run it`);
-    assert.notEqual(LEGACY_DOWNLOAD_FILES[k], DOWNLOAD_FILES[k]);
+  for (const old of OLD_DOWNLOAD_FILES) {
+    assert.deepEqual(Object.keys(old), Object.keys(DOWNLOAD_FILES));
+    for (const k of Object.keys(DOWNLOAD_FILES)) {
+      assert.equal(tail(old[k]), tail(DOWNLOAD_FILES[k]), `${k}: the same way to run it`);
+      assert.notEqual(old[k], DOWNLOAD_FILES[k]);
+    }
+    assert.ok(Object.isFrozen(old));
   }
-  assert.ok(Object.isFrozen(LEGACY_DOWNLOAD_FILES));
-  assert.deepEqual(ALIAS_COPIES.map(([from, to]) => [from, to]), Object.keys(DOWNLOAD_FILES).map((k) => [DOWNLOAD_FILES[k], LEGACY_DOWNLOAD_FILES[k]]),
-    'each download is copied under ITS old name, never another\'s');
+  assert.ok(Object.isFrozen(OLD_DOWNLOAD_FILES));
+  assert.deepEqual(ALIAS_COPIES.map(([from, to]) => [from, to]),
+    OLD_DOWNLOAD_FILES.flatMap((old) => Object.keys(DOWNLOAD_FILES).map((k) => [DOWNLOAD_FILES[k], old[k]])),
+    'each download is copied under ITS old names, never another\'s');
   // the alias step runs on the collected files, before the set is checked - a release short of one publishes nothing
   const wf = rd('.github/workflows/release-desktop.yml');
   const collect = wf.indexOf('- name: Collect every leg\'s files'), aliasStep = wf.indexOf('run: node scripts/desktopRelease.mjs alias release'),
     check = wf.indexOf('run: node scripts/desktopRelease.mjs check release');
   assert.ok(collect > 0 && aliasStep > collect && check > aliasStep, 'collected, then copied, then checked');
-  // and it really copies: a folder of the four, aliased, is a folder of eight with the same bytes
+  // and it really copies: a folder of the four, aliased, is a folder of twelve with the same bytes
   const dir = mkdtempSync(join(tmpdir(), 'br5-alias-'));
   try {
     for (const f of Object.values(DOWNLOAD_FILES)) writeFileSync(join(dir, f), `bytes of ${f}`);
     const alias = (d) => spawnSync(process.execPath, [fileURLToPath(new URL('../../scripts/desktopRelease.mjs', import.meta.url)), 'alias', d], { encoding: 'utf8' });
     assert.equal(alias(dir).status, 0);
-    for (const k of Object.keys(DOWNLOAD_FILES)) {
-      assert.equal(readFileSync(join(dir, LEGACY_DOWNLOAD_FILES[k]), 'utf8'), `bytes of ${DOWNLOAD_FILES[k]}`);
+    for (const old of OLD_DOWNLOAD_FILES) {
+      for (const k of Object.keys(DOWNLOAD_FILES)) assert.equal(readFileSync(join(dir, old[k]), 'utf8'), `bytes of ${DOWNLOAD_FILES[k]}`);
+    }
+    // ...and they take no more disk: each older name is a hard link to its download (copies filled the runner)
+    for (const old of OLD_DOWNLOAD_FILES) {
+      for (const k of Object.keys(DOWNLOAD_FILES)) assert.equal(statSync(join(dir, old[k])).ino, statSync(join(dir, DOWNLOAD_FILES[k])).ino, `${old[k]} is a link`);
     }
     // a leg's file missing is no release: the step fails rather than publish a set with a hole the check would name late
     rmSync(join(dir, DOWNLOAD_FILES.mac));

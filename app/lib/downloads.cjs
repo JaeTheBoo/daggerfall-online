@@ -28,14 +28,14 @@
 // before a single dead link goes live.
 'use strict';
 
-const RELEASES_URL = 'https://github.com/Lattymoy/daggerfall-js-source/releases';
+const RELEASES_URL = 'https://github.com/JaeTheBoo/dfo-online-releases/releases';
 
 /** The four files a player downloads, one per way to run the app. */
 const DOWNLOAD_FILES = Object.freeze({
-  winSetup: 'DFO-Online-win-x64-setup.exe',
-  winPortable: 'DFO-Online-win-x64-portable.exe',
-  mac: 'DFO-Online-mac-arm64.dmg',
-  linux: 'DFO-Online-linux-x86_64.AppImage',
+  winSetup: 'Daggerfall-Online-win-x64-setup.exe',
+  winPortable: 'Daggerfall-Online-win-x64-portable.exe',
+  mac: 'Daggerfall-Online-mac-arm64.dmg',
+  linux: 'Daggerfall-Online-linux-x86_64.AppImage',
 });
 
 /** BR5 (2026-10-11): THE NAMES BEFORE THE RENAME. Every copy built
@@ -54,6 +54,20 @@ const LEGACY_DOWNLOAD_FILES = Object.freeze({
   mac: 'DaggerfallOnline-mac-arm64.dmg',
   linux: 'DaggerfallOnline-linux-x86_64.AppImage',
 });
+
+/** The names the downloads had just before the product took its present name. Links shared under them, and the site
+ *  as it stood until the first release under the new name, keep finding the newest copy, so each release carries a
+ *  copy under these as well. A copy built under them reads its download off the release (releaseAssetUrl) and does
+ *  not need them itself. */
+const PREVIOUS_DOWNLOAD_FILES = Object.freeze({
+  winSetup: 'DFO-Online-win-x64-setup.exe',
+  winPortable: 'DFO-Online-win-x64-portable.exe',
+  mac: 'DFO-Online-mac-arm64.dmg',
+  linux: 'DFO-Online-linux-x86_64.AppImage',
+});
+
+/** Every set of older names a release also publishes its downloads under, oldest first. */
+const OLD_DOWNLOAD_FILES = Object.freeze([LEGACY_DOWNLOAD_FILES, PREVIOUS_DOWNLOAD_FILES]);
 
 /** The URL that always serves the newest release's copy of `file`. */
 const latestDownloadUrl = (file) => `${RELEASES_URL}/latest/download/${file}`;
@@ -94,4 +108,4 @@ function manualDownloadFile({ platform, portable, packaged }) {
   return null;
 }
 
-module.exports = { RELEASES_URL, DOWNLOAD_FILES, LEGACY_DOWNLOAD_FILES, latestDownloadUrl, releaseAssetUrl, manualDownloadFile };
+module.exports = { RELEASES_URL, DOWNLOAD_FILES, LEGACY_DOWNLOAD_FILES, PREVIOUS_DOWNLOAD_FILES, OLD_DOWNLOAD_FILES, latestDownloadUrl, releaseAssetUrl, manualDownloadFile };

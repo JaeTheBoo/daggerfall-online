@@ -11,7 +11,7 @@
 // build (scripts/buildTag.mjs -> src/buildTag.js UPDATE), named on the release, shown in the game and the launcher.
 //
 // A clone with no history (CI's depth-1 checkout) cannot derive it and says so (null) rather than counting from
-// where its history was cut; the release's legs are TOLD it (DFO_UPDATE) by the job that derived it.
+// where its history was cut; the release's legs are TOLD it (DAGGERFALL_ONLINE_UPDATE) by the job that derived it.
 //
 //   node scripts/updateNumber.mjs [<commit>]   prints the number at <commit> (HEAD), or nothing
 import { execFileSync } from 'node:child_process';
@@ -26,14 +26,14 @@ export const UPDATE_LINE_RE = /^export const UPDATE_LINE = '(\d+\.\d+)';$/m;
 /** An update number: three whole numbers, nothing else (it is written into a release's name and a module). */
 export const UPDATE_RE = /^\d+\.\d+\.\d+$/;
 /** The environment's word for the number, for a build whose clone has no history to derive it from. */
-export const UPDATE_ENV = 'DFO_UPDATE';
+export const UPDATE_ENV = 'DAGGERFALL_ONLINE_UPDATE';
 
 const git = (args, cwd) =>
   execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 /**
  * The update number at `at`, or null where it cannot be known (a shallow clone, no line, no git). The environment's
- * DFO_UPDATE, when set, is the answer - a number, or null for anything that is not one.
+ * DAGGERFALL_ONLINE_UPDATE, when set, is the answer - a number, or null for anything that is not one.
  * @param {{ at?: string, env?: Record<string, string|undefined>, cwd?: string, run?: (args: string[]) => string }} [opts]
  * @returns {string|null}
  */

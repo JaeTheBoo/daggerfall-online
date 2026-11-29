@@ -3,7 +3,7 @@
 //
 // "Here is our terms of service and privacy policy. I wanna make sure
 // these need to be reviewed and checked off by players before creating
-// an account". Answered: the name the documents use is DFO Online,
+// an account". Answered: the name the documents use is Daggerfall Online,
 // their contact is the Discord server, each box sits beside a link to its
 // document, and new accounts only are asked.
 //
@@ -72,7 +72,7 @@ test('TERMS1: the words are held to a hash - editing a document means deciding w
   // this reddens: if the change is material, move the Last Updated date
   // and its version in src/net/legalLaw.js; either way, re-hash.
   const HASH = {
-    // BR5 (2026-10-11): the operator renamed DFO Online in both, and nothing else - not material, so the
+    // BR5 (2026-10-11): the operator's name changed in both, and nothing else - not material, so the
     // version stands and only the words are re-hashed (AUDIT BR5: a new version refuses every older build's sign-up)
     // SAFE (2026-10-17, bible/11-Multiplayer/Chat-Safety-Arc.md): material in both - the Terms name hate by what it
     // attacks and make the in-game Code of Conduct part of them; the Policy says the stamped messages, the reports, the
@@ -81,8 +81,8 @@ test('TERMS1: the words are held to a hash - editing a document means deciding w
     // game too, the reporters' automatic mute named, the names a line's own words carry, the second review before a
     // mute, a letter from a blocked player undelivered, every retention said and the Discord copies deleted with the
     // case's; the Terms' agreement the game asks for, never one it enforces
-    terms: '62fd0b8a5477d53b0d2341ca0d1801743e9ac08b4716d28104704fff077b612f',
-    privacy: '4c152e82901b17a2a05688b7f38d812af56e5795bc6ac05467282d391c6d6a4a',
+    terms: 'ae726b67e40b0eb0fe4a8fd3e3887cd87252b7e7a899f175b6a3a76aff444675',
+    privacy: '5d8e1649e09cda44b3bf18bbd26dff84084ce933c32892349eb820aa5cbfcb0a',
   };
   for (const [name, d] of Object.entries(DOCS)) {
     const words = wordsOf(read(d.file));
@@ -94,9 +94,10 @@ test('TERMS1: the words are held to a hash - editing a document means deciding w
 test('TERMS1: nothing of the draft is left unfilled - no placeholder, no old name, and the contact is the Discord the site links', () => {
   // The draft carried [DATE] and three [... EMAIL] placeholders, and the
   // project's name from before BR4. The answer to all three contacts was
-  // the Discord server, so each is THE LANDING PAGE'S OWN INVITE - read
-  // from it, so a new invite moves the documents with it or reddens here.
-  const invite = /<a class="plaque" href="(https:\/\/discord\.gg\/[\w-]+)" rel="noopener">Discord<\/a>/.exec(read('index.html'))?.[1];
+  // the Discord server, so each is THE LANDING PAGE'S OWN DISCORD LINK - read
+  // from it. That link is the account service's, which redirects to the
+  // invite it holds, so the documents name the server, never an invite.
+  const invite = /<a class="plaque" href="(https:\/\/[\w.-]+\/v1\/discord)" rel="noopener">Discord<\/a>/.exec(read('index.html'))?.[1];
   assert.ok(invite, 'the landing page no longer carries its Discord plaque');
   const counts = { terms: 2, privacy: 2 };   // the IP contact and the contact block; the requests line and the contact block
   for (const [name, d] of Object.entries(DOCS)) {
@@ -107,13 +108,11 @@ test('TERMS1: nothing of the draft is left unfilled - no placeholder, no old nam
     // every tracked file for it); its CAPITALS are this pin's, because the
     // sweep is case-sensitive and the draft's titles were all capitals.
     assert.doesNotMatch(html, /DAGGERFALLJS/, `${name}: the old name survives in a title`);
-    assert.equal((words.match(/DFO Online/g) ?? []).length > 10, true, `${name}: the documents speak of the project by its name`);
-    const contacts = [...html.matchAll(/<a href="(https:\/\/discord\.gg\/[\w-]+)" rel="noopener">discord\.gg\/([\w-]+)<\/a>/g)];
+    assert.equal((words.match(/Daggerfall Online/g) ?? []).length > 10, true, `${name}: the documents speak of the project by its name`);
+    assert.doesNotMatch(html, /discord\.(?:gg|com\/invite)\//, `${name}: a document carries an invite of its own`);
+    const contacts = [...html.matchAll(/<a href="([^"]+)" rel="noopener">Daggerfall Online Discord server<\/a>/g)];
     assert.equal(contacts.length, counts[name], `${name}: every contact is the Discord`);
-    for (const [, href, text] of contacts) {
-      assert.equal(href, invite, `${name}: a contact is not the invite the site links`);
-      assert.equal(`https://discord.gg/${text}`, href, `${name}: the link says one invite and goes to another`);
-    }
+    for (const [, href] of contacts) assert.equal(href, invite, `${name}: a contact is not the Discord link the site links`);
   }
 });
 
@@ -121,8 +120,8 @@ test('TERMS1: each is a document in order - one heading, every section numbered 
   for (const [name, d] of Object.entries(DOCS)) {
     const html = read(d.file);
     assert.equal((html.match(/<h1>/g) ?? []).length, 1, `${name}: one title`);
-    assert.match(html, new RegExp(`<h1>DFO ONLINE MULTIPLAYER — ${d.title.toUpperCase()}</h1>`), `${name}: its own title`);
-    assert.match(html, new RegExp(`<title>${d.title} - DFO Online</title>`), `${name}: the tab says which document`);
+    assert.match(html, new RegExp(`<h1>DAGGERFALL ONLINE MULTIPLAYER — ${d.title.toUpperCase()}</h1>`), `${name}: its own title`);
+    assert.match(html, new RegExp(`<title>${d.title} - Daggerfall Online</title>`), `${name}: the tab says which document`);
     const sections = [...html.matchAll(/<h2 id="section-(\d+)">(\d+)\. [A-Z]/g)].map((m) => [Number(m[1]), Number(m[2])]);
     assert.deepEqual(sections.map(([id]) => id), Array.from({ length: d.sections }, (_, i) => i + 1), `${name}: the sections, in order`);
     for (const [id, n] of sections) assert.equal(id, n, `${name}: section ${n}'s anchor says ${id}`);
@@ -136,7 +135,7 @@ test('TERMS1: the documents are DOCUMENTS - no script, no file and no style of t
     assert.doesNotMatch(html, /<img|<link\b|<style/i, `${name}: references no file and brings no style - the skin is put in at build`);
     assert.match(html, /<a class="skip" href="#main">Skip to content<\/a>/, `${name}: a keyboard reader can skip the bar`);
     assert.match(html, /<main id="main" class="doc">/);
-    assert.match(html, /<a class="home" href="\.\.\/">DFO Online<\/a>/, `${name}: the way home is relative, as the site's links are`);
+    assert.match(html, /<a class="home" href="\.\.\/">Daggerfall Online<\/a>/, `${name}: the way home is relative, as the site's links are`);
     for (const [other, o] of Object.entries(DOCS)) {
       const current = other === name ? ' aria-current="page"' : '';
       assert.ok(html.includes(`<a href="../${other}/"${current}>${o.title}</a>`), `${name}: its bar names ${other}${current ? ' as the page it is' : ''}`);

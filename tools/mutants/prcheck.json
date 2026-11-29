@@ -1,0 +1,232 @@
+[
+  {
+    "name": "PR-CHECK-the-folder-rule-off",
+    "file": "tools/testChanged.mjs",
+    "old": "    else if (quotedFolders.some((quoted) => text.includes(quoted))) chosen.push(t);",
+    "new": "    else if (false) chosen.push(t);",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a test that reads a changed file's folder whole is left out"
+  },
+  {
+    "name": "PR-CHECK-a-files-path-taken-for-its-folder",
+    "file": "tools/testChanged.mjs",
+    "old": "[\"'\", '\"', '`', \"/'\", '/\"', '/`', '/${'].map((end) =>",
+    "new": "[\"'\", '\"', '`', '/', \"/'\", '/\"', '/`', '/${'].map((end) =>",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a test that reads one file of a folder is run for every file in it"
+  },
+  {
+    "name": "PR-CHECK-an-unopened-quote-read",
+    "file": "tools/testChanged.mjs",
+    "old": "[\"'\", '\"', '`', '/'].flatMap((start) =>",
+    "new": "[''].flatMap((start) =>",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: every test importing node:test is taken for a reader of test/"
+  },
+  {
+    "name": "PR-CHECK-a-top-folder-left-out",
+    "file": "tools/testChanged.mjs",
+    "old": "depth >= 1; depth--",
+    "new": "depth >= 2; depth--",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a source-wide lint never runs for the file it would fail"
+  },
+  {
+    "name": "PR-CHECK-the-gates-skipped",
+    "file": "tools/testChanged.mjs",
+    "old": "    if (set.has(t) || gates.has(t)) {",
+    "new": "    if (set.has(t)) {",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a moved cite or mutant record merges unchecked"
+  },
+  {
+    "name": "PR-CHECK-the-tree-listers-skipped",
+    "file": "tools/testChanged.mjs",
+    "old": "    else if (LISTS_TRACKED_FILES.test(text)) chosen.push(t);",
+    "new": "    else if (false) chosen.push(t);",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a broken import in a new file outside src/ merges unchecked"
+  },
+  {
+    "name": "PR-CHECK-a-plain-commit-read-as-a-merge",
+    "file": "tools/testChanged.mjs",
+    "old": "  if (commits.length !== 3) return null;",
+    "new": "  if (commits.length < 2) return null;",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a branch checked by hand runs only its last commit's tests"
+  },
+  {
+    "name": "PR-CHECK-a-rename-read-as-its-new-path-only",
+    "file": "tools/testChanged.mjs",
+    "old": "NO_RENAMES, 'HEAD^1', 'HEAD']",
+    "new": "'HEAD^1', 'HEAD']",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a test still importing a moved file's old path is never chosen"
+  },
+  {
+    "name": "PR-CHECK-a-path-quoted",
+    "file": "tools/testChanged.mjs",
+    "old": "[...PATH_LIST, 'diff', '--name-only', NO_RENAMES, 'HEAD^1'",
+    "new": "['diff', '--name-only', NO_RENAMES, 'HEAD^1'",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a name outside ASCII comes quoted and matches nothing"
+  },
+  {
+    "name": "PR-CHECK-the-sweep-blind-to-its-caller",
+    "file": "tools/testChanged.mjs",
+    "old": "  '.github/workflows/check.yml',\n];",
+    "new": "];",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a change to how the check calls the sweep skips it"
+  },
+  {
+    "name": "PR-CHECK-the-sweep-never-run",
+    "file": "tools/testChanged.mjs",
+    "old": "  return changed.some((file) => sweepReads.has(file));",
+    "new": "  return false;",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a change to the motor never sweeps on its pull request"
+  },
+  {
+    "name": "PR-CHECK-the-sweep-blind-to-its-wiring",
+    "file": "tools/testChanged.mjs",
+    "old": " || SWEEP_WIRING.includes(file)",
+    "new": "",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a change to the sweep's own workflow skips it"
+  },
+  {
+    "name": "PR-CHECK-unknown-changes-skip-the-sweep",
+    "file": "tools/testChanged.mjs",
+    "old": "  if (changed === null) return true;",
+    "new": "  if (changed === null) return false;",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: no merge read, and the sweep skipped"
+  },
+  {
+    "name": "PR-CHECK-the-selector-checked-by-few",
+    "file": "tools/testChanged.mjs",
+    "old": "  'tools/testChanged.mjs',\n",
+    "new": "",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a change to the selector runs only the tests it chooses"
+  },
+  {
+    "name": "PR-CHECK-a-shard-for-nothing",
+    "file": "tools/testShards.mjs",
+    "old": "  if (!files.length) return 0;\n  const [chosen]",
+    "new": "  const [chosen]",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a runner started for no test file"
+  },
+  {
+    "name": "PR-CHECK-the-shards-list-short",
+    "file": "tools/testShards.mjs",
+    "old": "Array.from({ length: count }, (_, index) => index + 1)",
+    "new": "Array.from({ length: Math.max(0, count - 1) }, (_, index) => index + 1)",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: the matrix one shard short: its files never run"
+  },
+  {
+    "name": "PR-CHECK-every-check-affected",
+    "file": ".github/workflows/check.yml",
+    "old": "      affected: ${{ github.event_name == 'pull_request' }}\n",
+    "new": "      affected: true\n",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a run by hand reads a branch's last merge as its change"
+  },
+  {
+    "name": "PR-CHECK-a-shallow-plan",
+    "file": ".github/workflows/verify.yml",
+    "old": "          fetch-depth: 2   # the test merge commit and the base it merges into, whose difference is the change\n",
+    "new": "",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: the plan cannot see the base: everything runs on every pull request"
+  },
+  {
+    "name": "PR-CHECK-the-shards-blind-to-the-plan",
+    "file": ".github/workflows/verify.yml",
+    "old": "${{ needs.plan.outputs.count }}${{ inputs.affected && ' --affected' || '' }} --record",
+    "new": "${{ needs.plan.outputs.count }} --record",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: the shards split the whole suite into the plan's few: most files never run"
+  },
+  {
+    "name": "PR-CHECK-an-empty-matrix-run",
+    "file": ".github/workflows/verify.yml",
+    "old": "    if: needs.plan.outputs.count != '0'\n",
+    "new": "",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: a change that moves no test file starts an empty matrix"
+  },
+  {
+    "name": "PR-CHECK-the-sweep-always",
+    "file": ".github/workflows/verify.yml",
+    "old": "    if: needs.plan.outputs.sweep == 'true'\n",
+    "new": "",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: every pull request sweeps"
+  },
+  {
+    "name": "PR-CHECK-times-saved-from-nothing",
+    "file": ".github/workflows/check.yml",
+    "old": "    if: needs.verify.outputs.shards != '0'\n",
+    "new": "",
+    "tests": [
+      "test/tooling/prcheck.test.js"
+    ],
+    "why": "PR-CHECK: no shard ran, and the merge of no records fails"
+  },
+  {
+    "name": "PR-CHECK-the-plan-by-other-times",
+    "file": ".github/workflows/verify.yml",
+    "old": "          fail-on-cache-miss: true\n      - name: The test files, the shards and the sweep this run needs",
+    "new": "      - name: The test files, the shards and the sweep this run needs",
+    "tests": [
+      "test/tooling/citimes.test.js"
+    ],
+    "why": "PR-CHECK: a key gone between the lookup and the plan - the plan sizes by other times than the shards split by"
+  }
+]

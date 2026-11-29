@@ -434,7 +434,7 @@
   "src/combat/enemyGroups.js": 2,
   "src/combat/formulas.js": 189,
   "src/combat/fpArm.js": 771,
-  "src/combat/fpsSpellCasting.js": 89,
+  "src/combat/fpsSpellCasting.js": 87,
   "src/combat/fpsWeapon.js": 16,
   "src/combat/friendlyFire.js": 11,
   "src/combat/gun/gunFeel.js": 80,
@@ -1731,7 +1731,7 @@
   "src/systems/professions/profItems.js": 22,
   "src/systems/professions/profSounds.js": 3,
   "src/systems/professions/profTemplates.js": 39,
-  "src/systems/quest/actions.js": 180,
+  "src/systems/quest/actions.js": 179,
   "src/systems/quest/castMarkers.js": 9,
   "src/systems/quest/clock.js": 105,
   "src/systems/quest/foe.js": 16,
@@ -2094,7 +2094,6 @@
   "src/ui/bounty/bountyMapMark.js": 2,
   "src/ui/bounty/bountyWindow.js": 9,
   "src/ui/boxClickCatcher.js": 16,
-  "src/ui/brandMark.js": 1,
   "src/ui/brokerDoor.js": 3,
   "src/ui/brokerWindow.js": 28,
   "src/ui/captainPage.js": 1,
@@ -2177,7 +2176,7 @@
   "src/ui/enhanced/enhancedSeason.js": 8,
   "src/ui/enhanced/enhancedSpellbook.js": 61,
   "src/ui/enhanced/enhancedStartChoice.js": 2,
-  "src/ui/enhanced/enhancedStyle.js": 372,
+  "src/ui/enhanced/enhancedStyle.js": 367,
   "src/ui/enhanced/enhancedTalk.js": 54,
   "src/ui/enhanced/enhancedTavern.js": 40,
   "src/ui/enhanced/enhancedTextLayer.js": 5,
@@ -2406,7 +2405,7 @@
   "src/ui/superDungeon/sdMapMark.js": 3,
   "src/ui/superDungeon/sdMarksView.js": 1,
   "src/ui/superDungeon/sdRemnantBar.js": 4,
-  "src/ui/supportAsks.js": 19,
+  "src/ui/supportAsks.js": 12,
   "src/ui/talkDoor.js": 27,
   "src/ui/talkWindow.js": 11,
   "src/ui/tamrielInk.js": 40,
@@ -2815,6 +2814,6 @@
  },
  "bible": {
   "bible/01-Overview/Code-Map.md": 83,
-  "bible/01-Overview/Port-Doctrine.md": 169
+  "bible/01-Overview/Port-Doctrine.md": 168
  }
 }

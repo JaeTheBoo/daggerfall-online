@@ -10,6 +10,7 @@ import { egHallOf, egCircleOf, egCircleSpecs, egSpecDigest, egPhase, egTimes, eg
   egCircleOfHall, egSlotOfHall, egIsCourt, egFirstHallOf, egVentAt, egOnArrive, egAtDoor, egRoomKey, isEgRoom, egBreachOfRoom, lawSin, lawCos,
   EG_HALL_LEN_MAX, EG_HALL_PITCH, EG_SEALED_MS, EG_ADMIT_MAX_MS, EG_RISE_MS, EG_LAST_WORD_MS, EG_COUNT_START_MS, EG_REDOUBT_HOLD_MS, EG_COUNT_CAP_MS, EG_VENT_WARN_MS, EG_VENT_FIRE_MS } from '../../../src/net/eliteGates/egLaw.js';
 import { GATE_COURT_BOUND } from '../../../src/net/wire.js';
+import { sweepOver } from '../../sweepSample.mjs';
 
 const T0 = 1_800_000_000_000;
 
@@ -32,7 +33,9 @@ test('EG-PLAY ONE SEED, ONE LEVEL: a hall\'s spec is the same object asked twice
 test('EG-PLAY THE HALLS IN THE WIRE\'S BOUNDS: every hall of the first twelve circles over many seeds runs no longer than EG_HALL_LEN_MAX, under the gate\'s GATE_COURT_BOUND, and every point its fight frames name (the foe, the rifts, the gate and its Ward-Bearers, the ring, the vents) lies inside it; each hall has its arrival plate, every hall but a Court its far plate (mutants: the bound lifted; a Court with a door)', () => {
   assert.ok(EG_HALL_LEN_MAX < GATE_COURT_BOUND);
   let n = 0, longest = 0;
-  for (const seed of [1, 2, 0xdead, 0xbeef, 0x7fffffff, 0xffffffff, 12345]) {
+  // the sample keeps the largest seed, the edge of the 32-bit range
+  const seeds = sweepOver([1, 2, 0xdead, 0xbeef, 0x7fffffff, 0xffffffff, 12345], [1, 0xffffffff]);
+  for (const seed of seeds) {
     for (let c = 1; c <= 12; c++) {
       for (const s of egCircleSpecs(seed, c)) {
         n++;
@@ -47,7 +50,7 @@ test('EG-PLAY THE HALLS IN THE WIRE\'S BOUNDS: every hall of the first twelve ci
       }
     }
   }
-  assert.equal(n, 7 * 12 * 5);
+  assert.equal(n, seeds.length * 12 * 5);
   assert.ok(longest > 60, 'the halls are long enough to cross');
 });
 

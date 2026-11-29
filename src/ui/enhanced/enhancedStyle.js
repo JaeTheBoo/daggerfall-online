@@ -683,7 +683,7 @@ select, input, textarea { font: inherit; }
    wizard: its rail is a readout and its phone strip is its own (below).
    TALL-TOUCH (2026-10-13, Discord #bug-reports, on an ASUS ROG Xbox Ally X: "it's impossible to configure the game
    settings because of a huge game logo that won't minimize or go away"). NOT ONLY A SHORT ONE: ANY LANDSCAPE SCREEN.
-   The stack sizes the logo by the screen's WIDTH (59.5% of it, at BR5's 1.63:1; BR6's 43.4% is that height), so held sideways it stands at
+   The stack sizes the logo by the screen's WIDTH (59.5% of it, at a 1.63:1 mark), so held sideways it stands at
    least half the height at any size - 1280x720 (a 1080p handheld at Windows' 150%) drew it ~470 px of 720 and left
    the Settings pane a strip. The 560 px ceiling caught the AYN Thor and missed the Ally. So every landscape screen
    600 px wide or more that the stack would take - a touch screen of any height, or a window narrowed under 860 px -
@@ -1258,7 +1258,7 @@ img.fit { image-rendering: pixelated; }   /* AUDIT UI A1: a fitted picture drawn
 .card button.acttitle.actnone { color: var(--dim); }
 /* a piece not held: tried on when pointed at, its way of being had said under the row - never worn from here */
 .card button.acttitle.actaura .actauraword { display: inline-block; }   /* an aura's or a piece's word, painted as its title's (badgeCss) */
-.card button.actarmory.locked.aura-dagonfire, .card button.actarmory.locked.aura-eternal, .card button.actarmory.locked.aura-guild, .card button.actarmory.locked.aura-crystal { opacity: 0.4; border-style: dashed; }   /* AUDIT lane 3 F5: every line's (net/armoryLaw.js ARMORY_LINES) */
+.card button.actarmory.locked.aura-dagonfire, .card button.actarmory.locked.aura-eternal, .card button.actarmory.locked.aura-guild, .card button.actarmory.locked.aura-crystal, .card button.actarmory.locked.aura-tidebound { opacity: 0.4; border-style: dashed; }   /* AUDIT lane 3 F5: every line's (net/armoryLaw.js ARMORY_LINES) */
 .card .slots-look { margin: 4px 0 0; min-height: 2.6em; }
 /* STOREFRONT (2026-10-29): the effects under the stage - the kill effect, the portals, the mount - three tiles, each in
    its effect's own colour; the Mount slot's horse over its choices (ui/mountPreview.js). */
@@ -1284,6 +1284,12 @@ ${effectInkCss()}
 .card a.act { display: inline-flex; align-items: center; text-decoration: none; }
 .card .acctpatreon .acctwearrow { align-items: center; }
 .card .acctpatreonstate { display: inline-flex; align-items: center; font-size: 12.5px; color: var(--dim); }
+/* The Discord PDA's row: the link state quiet as the patron's, and a live code drawn large and spaced so it reads at a
+   glance when typed into Discord on another device. */
+.card .acctdiscord .acctwearrow { align-items: center; }
+.card .acctdiscordstate { display: inline-flex; align-items: center; font-size: 12.5px; color: var(--dim); }
+.card .acctdiscordcode { display: inline-flex; align-items: center; font: 600 18px/1.2 ui-monospace, monospace; letter-spacing: 0.12em; user-select: all; }
+.card .acctdiscord p.meta { margin: 0; }
 /* NAME-AS - THE NAME THE ROOM READS: two of the wardrobe's own buttons in the card's own colour (the chosen one at full
    strength behind the doubled edge, the other dimmed, as a title worn and held), and one quiet line under them saying
    what the other players see - tight under its buttons, where .meta's own foot would part them. */
@@ -2433,29 +2439,19 @@ ${badgeCss()}
 /* INTRO2: one supplied wordmark, at its natural aspect ratio. BR4: it
    carries its own alpha, so it draws with no blend mode - screen would
    erase its black outlines and the ONLINE lettering. */
-/* BR5: the DFO mark is 526 x 322 (1.63:1) and painted to its edges, where
-   BR4's was 2.48:1 with its last 81 of 850 rows empty. Each box keeps the
-   HEIGHT it had, so nothing above or below it moves: the door's old mark
-   stood 540 x 769/2112 tall, and the same height at the new ratio is
-   540 x 769/2112 x 526/322 = 321px wide (84vw -> 50vw; the short landscape
-   screen's 394px -> 234, 56vw -> 33.3vw).
-   BR6: the dragon mark is 1232 x 1034 (1.19:1), painted to its edges too;
-   the same heights at its ratio are 540 x 769/2112 x 1232/1034 = 234px
-   (36.4vw), and the short landscape screen's 171px (24.3vw). */
-.px-wordmark:has(.brand-logo) { width: min(234px, 36.4vw); line-height: 0; flex-shrink: 0; }
+/* The mark is 2033 x 687 (2.96:1), painted to its edges. Each box gives it the AREA the earlier 1232 x 1034 mark had
+   there, so the wide mark is wider and shorter than the tall one and spends no more of the screen: the door's
+   234px / 36.4vw become 369px / 57.4vw, the short landscape screen's 171px / 24.3vw become 269px / 38.3vw. */
+.px-wordmark:has(.brand-logo) { width: min(369px, 57.4vw); line-height: 0; flex-shrink: 0; }
 .brand-logo { display: block; width: 100%; height: auto; object-fit: contain;
-  image-rendering: auto; transform: translateX(-10%); }   /* LOGO-CENTRE: the letters on the centre line (brandMark.js) */
-/* BR5: the masthead's mark spent 769/2112 of the column's width in height
-   (BR4's file less its empty rows); the DFO mark spends the same height at
-   769/2112 x 526/322 = 59.5% of the width, centred. No margin pulls
-   anything up any more - the file has no empty rows. BR6: the dragon
-   mark's 1.19:1 spends that height at 769/2112 x 1232/1034 = 43.4%. */
-.brand-home .brand-logo { width: 43.4%; margin: 0 auto; }
+  image-rendering: auto; transform: translateX(-0.9%); }   /* LOGO-CENTRE: the letters on the centre line (brandMark.js) */
+/* The masthead's mark, at the same area rule: 68.4% of the column's width, centred. */
+.brand-home .brand-logo { width: 68.4%; margin: 0 auto; }
 .brand-home { display: block; width: 100%; border: 0; padding: 0; background: transparent; cursor: pointer; }
 .brand-home:focus-visible { outline: 2px solid var(--brass); outline-offset: 6px; }
 .shell .brand h1:has(.brand-logo) { line-height: 0; }
 @media (max-height: 560px) and (min-width: 600px) {
-  .px-wordmark:has(.brand-logo) { width: min(171px, 24.3vw); }   /* BR4: INTRO2's 430px, at the same height; BR5 and BR6: BR4's 394px, at the same height */
+  .px-wordmark:has(.brand-logo) { width: min(269px, 38.3vw); }   /* the short landscape screen's box, at the same area rule */
 }
 .px-wordmark small { display: block; font-family: ${PIXEL_STACK};
   font-size: 16px; letter-spacing: 0.5em; text-indent: 0.5em;
@@ -2530,7 +2526,7 @@ ${badgeCss()}
 .px-home.px-title .px-menu:not([data-level="top"]) .px-pagehead,
 .px-home.px-title .px-menu:not([data-level="top"]) .px-pagenote { flex: 0 0 100%; margin: 0; }
 /* the offline level's word and line stand bare on the map, among its own names - a glow of the night under them (Plus's
-   alone: DFO Grimoire writes them on its page) */
+   alone: Daggerfall Online Grimoire writes them on its page) */
 :root:not([data-plus-dress="grimoire"]) .px-home.px-title .px-menu:not([data-level="top"]) .px-pagehead,
 :root:not([data-plus-dress="grimoire"]) .px-home.px-title .px-menu:not([data-level="top"]) .px-pagenote { text-shadow: 1px 1px 0 #000, 0 0 6px #000, 0 0 14px #000; }
 .px-home.px-title .px-menu .doorbtn.door-back { margin-top: 0; min-height: 50px; font-size: 15px; }
@@ -2641,19 +2637,19 @@ ${badgeCss()}
 .px-profile:hover .px-profilename, .px-profile:focus-visible .px-profilename {
   color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
 
-/* ── SUPPORT1: THE ASKS (Mac, 2026-10-05: "add the patron/kofi ingame on the main menu as 2 icons") ──────────────────
-   The door's TOP-LEFT corner, the one it had free - and the only home a pair of icons has at every size without
+/* ── THE ASKS ─────────────────────────────────────────────────────────────────────────────────────────────────────
+   The door's TOP-LEFT corner, the one it had free - and the only home its icons have at every size without
    standing on something a player presses: the foot's centre runs under the last row of the menu on a 768px screen (the
-   PX8 shape), and a phone's foot is full (the build, and Screenshots over About). Patreon's mark and Ko-fi's mug,
-   drawn by ui/supportAsks.js exactly as the website's corner draws them, a 44px target each, in a plaque wearing the
+   PX8 shape), and a phone's foot is full (the build, and Screenshots over About). Patreon's mark,
+   drawn by ui/supportAsks.js exactly as the website's corner draws it, a 44px target each, in a plaque wearing the
    About box's own face (ACC1f: two corner marks that look unrelated read as two kinds of thing) - the kit's carved
    frame under Plus (ui/enhanced/enhancedFrame.js, the window role). A mark lights in the classic pair's gold under the pointer
    and the keyboard (the marks' own rule). */
 ${SUPPORT_MARKS_CSS}
 .px-support { position: absolute; top: 16px; left: 18px; z-index: 4; display: flex; gap: 2px; padding: 2px;
   background: rgba(10,12,17,0.55); border: 2px solid #7d7460; }
-/* Each mark stands on its feet 12px up, so the two five-row bodies (MARK_BODY_ROWS) centre in the 44px cell side by
-   side and the mug's steam rises into the room above its own. */
+/* Each mark stands on its feet 12px up, so its five-row body (MARK_BODY_ROWS) centres in the 44px cell and anything
+   drawn above a body rises into the room over it. */
 .px-supportlink { display: flex; align-items: flex-end; justify-content: center; width: 44px; height: 44px;
   padding-bottom: 12px; border: 0; outline: none; }
 
@@ -2875,7 +2871,7 @@ ${SUPPORT_MARKS_CSS}
 .px-timerswin .tm-name::before { content: '\\25c6'; position: absolute; left: -14px; top: 50%; transform: translateY(-50%); font-size: 9px;
   line-height: 1; color: var(--tm-kind, #9c937d); }
 .px-timerswin .tm-gate { --tm-kind: ${heraldCss('gate')}; } .px-timerswin .tm-serpent { --tm-kind: ${SERPENT_RING_MAP_CSS}; } .px-timerswin .tm-super { --tm-kind: ${SD_RING_MAP_CSS}; } .px-timerswin .tm-star { --tm-kind: ${STAR_VIOLET_CSS}; } .px-timerswin .tm-ketch { --tm-kind: ${heraldCss('ketch')}; } .px-timerswin .tm-raid { --tm-kind: #f2c46b; } .px-timerswin .tm-battle { --tm-kind: #d98074; }
-.px-timerswin .tm-front { --tm-kind: #8fd17a; } .px-timerswin .tm-seat { --tm-kind: #c08a3e; } .px-timerswin .tm-reset { --tm-kind: #85a8a1; } .px-timerswin .tm-elite { --tm-kind: ${EG_ARCH_RING_CSS}; }
+.px-timerswin .tm-front { --tm-kind: #8fd17a; } .px-timerswin .tm-invasion { --tm-kind: #c25be0; } .px-timerswin .tm-seat { --tm-kind: #c08a3e; } .px-timerswin .tm-reset { --tm-kind: #85a8a1; } .px-timerswin .tm-elite { --tm-kind: ${EG_ARCH_RING_CSS}; }
 .px-timerswin .tm-row.live { background: rgba(192,138,62,0.08); }
 .px-timerswin .tm-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .px-timerswin .tm-name { font-size: 15px; color: #efe8d6; }
@@ -3101,14 +3097,13 @@ ${SUPPORT_MARKS_CSS}
 }
 /* SUPPORT1: THE CORNERS' BAND - the front door's twin of AUDIT TIMERS1 UI-2 (below), which stands the pause window
    clear of the corner marks over a game. With a mark in each top corner, the door's stage starts below them wherever
-   the wordmark is wide enough to reach under either: the asks reach 122px in (18, their 98, the Plus frame's 6), the
+   the wordmark is wide enough to reach under either: the asks reach 76px in (18, their 52, the Plus frame's 6), the
    profile 234 (18, its 58px portrait, the 12px gap, its caption's 140px bound, the frame's 6), and
-   (vw - min(234px, 36.4vw)) / 2 is less than 234 at every width under 702 (BR6: BR5's min(321px, 50vw) took it to
-   789, BR4's min(540px, 84vw) to 1008) - and on a phone, where the marks stand 10px in and the caption is hidden, always. Measured rather than argued: tools/supportAsksProbe.mjs maps the logo's own
+   (vw - min(369px, 57.4vw)) / 2 is less than 234 at every width under 837 - and on a phone, where the marks stand 10px in and the caption is hidden, always. Measured rather than argued: tools/supportAsksProbe.mjs maps the logo's own
    opaque pixels onto the screen across 192 sizes, a caption at its bound among them. The band costs height, and where
    the door no longer fits it scrolls (DOOR-FIT, above); its foot keeps the one-row foot's 68px, so the last row can be
    scrolled clear of About and Screenshots. */
-@media (min-width: 481px) and (max-width: 701px) {
+@media (min-width: 481px) and (max-width: 836px) {
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) { padding: 84px 24px 76px; }
 }
 @media (max-width: 480px) {

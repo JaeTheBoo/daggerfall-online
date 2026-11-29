@@ -1,6 +1,7 @@
 // @ts-check
-import { validStaffEventIn } from './staffEvent/staffEventLaw.js';   // STAFF-EVENT: a staff event's word in
+import { validStaffEventIn, STAFF_EVENT_ID_RE } from './staffEvent/staffEventLaw.js';   // STAFF-EVENT: a staff event's word in
 import { validStaffTeleportIn } from './staffTeleport.js';
+import { validInvasionIn } from './invasion/invasionWire.js';   // an invasion's word to its city's cell
 import { validRelayCfgIn } from './relayCfg.js';   // SCALE5b: a relay setting, said to the hub
 import { HUB_SHARD_ROOMS, isHubShard, HUB_FIND_Q_MAX, REGION_SHARD_ROOMS } from './hubShards.js';   // SCALE5c: the hub, sixteen ways
 // ONLINE1 (2026-09-12, Mac: "the basic bones of multiplayer ... being
@@ -219,7 +220,7 @@ import { privateInteriorOf } from './privateInterior.js';   // SLIM-FRAME: an ow
 import { validSdMarks, SD_ELEMENTS } from './superDungeon/sdMarks.js';   // SD18a: a Hollow's marks and its blows' elements - sdMarks.js imports nothing, so the worker's graph stays
 import { validArenaIn, validArenaOut } from './arena/arenaLaw.js';   // ARENA4: the arena's words both ways - arenaLaw.js imports nothing, so the worker's graph stays flat
 import { effectKitOk } from './effectLaw.js';   // STOREFRONT: the effects kit worn rides a row - effectLaw.js imports nothing
-import { armoryKitOk } from './armoryLaw.js';   // ARMORY: the kit worn rides a row - armoryLaw.js imports nothing, so the worker's graph stays flat
+import { armoryKitOk, armoryKitPieces } from './armoryLaw.js';   // ARMORY: the kit worn rides a row - armoryLaw.js imports nothing, so the worker's graph stays flat
 import { readHouse } from './houseLaw.js';   // LEGACY7 part two: a house rides a row - houseLaw.js imports nothing, so the worker's graph stays flat
 import { validHoldemIn, validHoldemOut } from './holdemTable.js';   // CARDS5: the relay's card table's words both ways - holdemTable.js imports only cardLaw.js, which imports only dice.js (already the bundle's)
 import { validIliacIn, validIliacOut } from './iliac/iliacTable.js';   // CARDS10: the relay's Iliac table's words both ways - iliacTable.js imports the rules (iliacHand.js, iliacCards.js) and Hold'em's bounds
@@ -284,12 +285,32 @@ export const LOOK_GROUPS = Object.freeze(['MensClothing', 'WomensClothing', 'Arm
  *  `arcane2` (systems/weaponGlow.js glowWord) - so a peer's Morrowind body draws the weapon as its owner sees it: the
  *  affixes that decide it never travel. A weapon's alone, OMITTED when none (`class`'s law: an item without it keeps
  *  the bytes it always had); anything else is dropped, never the item. */
-export const LOOK_GLOW_RE = /^(?:(?:fire|frost|shock)[123]|arcane2|brand2|edge2|gilded2)$/;   // AUDIT WEAPON-GLOW NET-4: the words a client can say (thirteen) - the arcane look has one strength; ARMORY: and the Aura Armory's two weapon pieces, one each; GILDED-GLOW: and the Gilded rung's crimson, one
+export const LOOK_GLOW_RE = /^(?:(?:fire|frost|shock)[123]|arcane2|brand2|edge2|gilded2|tide2)$/;   // AUDIT WEAPON-GLOW NET-4: the words a client can say (fourteen) - the arcane look has one strength; ARMORY: and the Aura Armory's two weapon pieces, one each; GILDED-GLOW: and the Gilded rung's crimson, one
 /** AUDIT WEAPON-GLOW NET-4: the slots a glowing weapon is said in - the hands (the equip table's RightHand and LeftHand,
  *  the siege referee's own pair); a weapon anywhere else is in no hand. */
 export const LOOK_GLOW_SLOTS = SIEGE_HAND_SLOTS;
 /** Whether an item as the look carries it may say a glow - a weapon, in a hand, its word one LOOK_GLOW_RE takes. */
 export const lookGlowOk = (it) => it?.group === 'Weapons' && LOOK_GLOW_SLOTS.includes(it.equipSlot) && typeof it.glow === 'string' && LOOK_GLOW_RE.test(it.glow);
+/** A glow word that is a sold piece's own, and the piece: the Tidebound Edge is bought, so a look says `tide2` only while
+ *  the kit its owner's token signed (`ak`) wears the Edge. The other words read the weapon itself and stay as they are. */
+export const LOOK_GLOW_KIT = Object.freeze({ tide2: 'tideedge' });
+/** A look less every glow word its owner's kit does not wear (LOOK_GLOW_KIT); the same look when nothing is dropped. The
+ *  relay asks it at the hello and at a look, so a changed client cannot show a piece it never bought. Pure. */
+export function lookGlowWorn(look, kit) {
+  if (!Array.isArray(look?.items)) return look;
+  const weapon = armoryKitPieces(kit).weapon;
+  const unworn = (it) => !!it && Object.hasOwn(LOOK_GLOW_KIT, it.glow) && LOOK_GLOW_KIT[it.glow] !== weapon;
+  if (!look.items.some(unworn)) return look;
+  return {
+    ...look,
+    items: look.items.map((it) => {
+      if (!unworn(it)) return it;
+      const kept = { ...it };
+      delete kept.glow;
+      return kept;
+    }),
+  };
+}
 /** AUDIT MW-NPC II K2: a foe record's worn kit (`lw`) - a piece a slot of the equip table's 27 at most. */
 export const WORN_PIECES_MAX = 27;
 /** A display name's bounds. */
@@ -1965,6 +1986,7 @@ export function poseChanged(a, b, eps = 0.01) {
     || (a.hl | 0) !== (b.hl | 0)   // HT-WAIST-NET: a lantern lit at the waist, or put out, goes out at once, as a draw does
     || (a.hk | 0) !== (b.hk | 0) || (a.hu | 0) !== (b.hu | 0)   // PEERFX1: a blow landed or taken goes out at once, as a swing does
     || (a.xk | 0) !== (b.xk | 0)   // STOREFRONT: a kill of mine goes out at once, so its effect plays where the others see the body fall
+    || (a.gh | 0) !== (b.gh | 0)   // the toybox's ghost on or off is news at once
     || (a.cv | 0) !== (b.cv | 0)   // INVIS-NET: a player vanishing (or coming back) is news at once, as a draw is
     || (a.cl | 0) !== (b.cl | 0) || ((a.cl | 0) > 0 && Math.abs(wrapAngle((a.cw ?? 0) - (b.cw ?? 0))) > eps)   // CLIMB5: a hold taken or let go, a move begun, goes out at once - and the body turning on the wall, as a turn does
     || (a.ck | 0) !== (b.ck | 0) || (a.cy | 0) !== (b.cy | 0)   // CLIMB6: a move of another kind, or on another lip, is another move - at once
@@ -2134,6 +2156,9 @@ export function validPose(p) {
     // not the player (EntityConcealmentBehaviour: the renderer off) and their foes' senses read it (EnemySenses
     // .BlockedByIllusionEffect). OMITTED at 0 (validLook's `class` law): an unconcealed pose keeps its bytes.
     ...(uint(cv, 7) ? { cv: uint(cv, 7) } : {}),
+    // the toybox's ghost: `gh` 1 while its player is a ghost, so the developers and moderators who still hear the pose
+    // draw it veiled (systems/toybox/toyboxGhost.js). Who hears it at all is the relay's (server/src/staffGhost.js).
+    ...(uint(ghost, 1) ? { gh: 1 } : {}),
     // CLIMB5 (2026-10-01, the Enhanced Climbing arc - bible/03-World/Parkour-Arc.md): `cl` the player's CLIMB - 1
     // hanging from a lip, 2 climbing a face, 3 a move in flight (a mantle, a vault, a lower, a leap) - and `cw` the way
     // the body faces on it (the wall, or the move's way; player/motor.js climbPoseOf), an angle wrapped as the yaw is,
@@ -2552,6 +2577,11 @@ export function parseClient(text, { hasHello = false } = {}) {
     const r = validDragonIn(m);
     return r ? { t: 'dragon', ...r } : { error: 'bad dragon' };
   }
+  if (m.t === 'inv') {   // an invasion's word, to its city's cell - projected by validInvasionIn; the cell's brain judges it
+    if (!hasHello) return { error: 'inv before hello' };
+    const word = validInvasionIn(m);
+    return word ? { t: 'inv', ...word } : { error: 'bad inv' };
+  }
   if (m.t === 'rite') {   // WB12d: a word at the faithful's rite, to the circle's cell - projected by validRiteIn; the cell judges where and when
     if (!hasHello) return { error: 'rite before hello' };
     const r = validRiteIn(m);
@@ -2680,6 +2710,8 @@ export function parseClient(text, { hasHello = false } = {}) {
     if (Number.isSafeInteger(m.ll) && m.ll >= 1 && m.ll <= LOOT_HELLO_LAW_WIRE_MAX) hello.ll = m.ll;   // LOOT-DOOR (AUDIT HORIZONTAL B7): the loot this build reads - read as GROUND-GATE's `gl` is
     if (m.ls === 1) hello.ls = 1;   // LEASE1: this build hands its hub's lease to the room (net/roomLease.js) - 1 or nothing, the `w2` law
     if (m.sm === 1) hello.sm = 1;   // STAFF-PANEL5-MESSAGE: this build shows a staff message's box (net/staffMessages.js) - 1 or nothing, the `w2` law: a hub socket without it is "old game, not shown"
+    if (m.tb === 1) hello.tb = 1;   // this build reads a toybox event's fields - 1 or nothing, the `w2` law: a hub socket without it hears no toybox event
+    if (m.gh === 1) hello.gh = 1;   // the toybox's ghost, asked again at a hello while it is on (server/src/staffGhost.js) - the relay asks the glyphs
     if (m.fv === 1) hello.fv = 1;   // STAFF-PANEL5-FREEZE: this build shows the freeze screen (net/staffChat.js) - 1 or nothing; a frozen account's socket from a build without it is closed with the reload words
     return hello;
   }
@@ -2811,6 +2843,10 @@ export function parseClient(text, { hasHello = false } = {}) {
     if (!hasHello) return { error: 'home before hello' };
     return typeof m.order === 'string' && m.order.length > 0 && m.order.length <= 1024
       ? { t: 'home', order: m.order } : { error: 'bad home' };
+  }
+  if (m.t === 'ghost') {   // the toybox's ghost turned on or off (server/src/staffGhost.js judges who may)
+    if (!hasHello) return { error: 'ghost before hello' };
+    return typeof m.on === 'boolean' ? { t: 'ghost', on: m.on } : { error: 'bad ghost' };
   }
   if (m.t === 'stp') {
     if (!hasHello) return { error: 'stp before hello' };
@@ -6731,6 +6767,9 @@ export const DRAGON_OUT_KINDS = Object.freeze(['st', 'mv', 'atk', 'hp', 'ph', 'm
 /** The dragon frames' own bucket: its blow rate (net/dragon/dragonBrain.js DRAGON_HIT_HZ_MAX, 4), the `in`, slack. */
 export const DRAGON_HZ_MAX = 8;
 export const dragonGate = (bucket, nowMs) => tokenGate(bucket, nowMs, DRAGON_HZ_MAX);
+/** An invasion's words a socket says a second: a blow on each foe a swing meets, and its `in`. */
+export const INVASION_HZ_MAX = 12;
+export const invasionGate = (bucket, nowMs) => tokenGate(bucket, nowMs, INVASION_HZ_MAX);
 /** DRAGON-HIDDEN: the first relay that answers `ask` - an older one rolls the public salt, or closes the socket on the
  *  frame - so a client says no dragon word to it. The ride's gate is its own (DRAGON_RIDE_RELAY_MIN). */
 export const DRAGON_RELAY_MIN = 299;   // DRAGON-CELL: the relay that tells an omen near its cell alone (298 on its branch, until LITANY-STAND took it; 294 DRAGON-HIDDEN's; world292 then world293 on its branch, until DELVE II, then WYRM-RIDER and PVP-VITALS, took them)
@@ -6781,7 +6820,7 @@ export function validDragonIn(m) {
   if (m.k === 'in') {
     if (!Number.isSafeInteger(m.w) || m.w < 0 || !intIn(m.bv, 0, 999) || !intIn(m.lv, 1, DRAGON_LV_WIRE_MAX)) return null;
     if (!finite(m.sx) || !finite(m.sz) || Math.abs(m.sx) > POSE_BOUND || Math.abs(m.sz) > POSE_BOUND) return null;
-    return { k: 'in', w: m.w, bv: m.bv, lv: m.lv, sx: m.sx, sz: m.sz };
+    return { k: 'in', w: m.w, bv: m.bv, lv: m.lv, sx: m.sx, sz: m.sz, ...(typeof m.ev === 'string' && STAFF_EVENT_ID_RE.test(m.ev) ? { ev: m.ev } : {}) };   // `ev`: a called dragon's event (net/dragon/dragonLaw.js dragonCalledOf)
   }
   // a blow that reached it for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
   const named = intIn(m.r, 0, 2) ? readBossTerms(m, m.r) : null;

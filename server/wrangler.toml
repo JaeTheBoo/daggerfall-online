@@ -205,7 +205,7 @@ CELL_MERGE_DWELL_MS = "600000"
 #
 # Where the relay reports a hidden staff socket entering a private home
 # (src/net/hiddenSeen.js HIDDEN_SEEN_PATH) for the account service's
-# staff audit log (design doc "DFO Staff Panel: design": "Entering a
+# staff audit log (design doc "Daggerfall Online Staff Panel: design": "Entering a
 # private home is allowed and written to the audit log"). Signed with
 # GATE_SIGNING_KEY, through the ACCOUNTS binding below, the feed's door.
 # EMPTY (or no GATE_SIGNING_KEY) CLOSES EVERY PRIVATE HOME TO A HIDDEN
