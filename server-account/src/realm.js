@@ -829,7 +829,7 @@ export async function checkpointRealm(ctx, playerId, { id, lease, seq, summary =
   } catch {
     out = null;
   }
-  return settleCheckpoint(ctx, playerId, plan, out);
+  return settleCheckpoint(ctx, playerId, plan, out, 'server');
 }
 
 /** Whether `at` names where a checkpoint lands: a realm id, a lease and a sequence of 1 or more. */
@@ -1051,11 +1051,11 @@ export async function planCheckpoint(
  * After the batch that carried a planned checkpoint (planCheckpoint): `out` is the batch's answers from the plan's first
  * step on, or null when it threw. Answers the checkpoint's `{ ok, seq, tradeHeld, locked }` or `{ error }`, and drops
  * the objects nothing names any more. `unmoved` is the error when the batch threw and the record stands where it was:
- * a tab hears 'lease', and the vault, whose home lets the character go on that, a transient word.
+ * 'server', a word to try again, since an overloaded database throws. 'lease' would end every saving player's session.
  * @param {any} ctx @param {string} playerId
  * @param {{ key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }} plan @param {any[] | null} out @param {string} [unmoved]
  */
-export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out, unmoved = 'lease') {
+export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out, unmoved = 'server') {
   const { id, lease, seq } = at;
   /** @type {any} the judge's columns as they stand after the batch - the verdict's, or (its rev moved) the row's */
   let stood = null;

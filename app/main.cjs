@@ -424,7 +424,7 @@ const MENU_PAD = app.isPackaged ? path.join(LAUNCHER_DIR, 'menuPad.js') : path.j
 // The documents' versions a new account agrees to are the game's own (src/net/legalLaw.js), packed beside the shell's
 // modules and read from the source tree unpacked, so a realm's launcher never sends versions the game does not.
 const LEGAL_LAW = app.isPackaged ? path.join(__dirname, 'lib', 'legalLaw.js') : path.join(__dirname, '..', 'src', 'net', 'legalLaw.js');
-const LAUNCHER_LOGO = app.isPackaged ? path.join(LAUNCHER_DIR, 'dfo-online.png') : path.join(__dirname, '..', 'src', 'assets', 'branding', 'dfo-online.png');
+const LAUNCHER_LOGO = app.isPackaged ? path.join(LAUNCHER_DIR, 'daggerfall-online.png') : path.join(__dirname, '..', 'src', 'assets', 'branding', 'daggerfall-online.png');
 /** A realm's copy shows the realm's own page where the launcher's page stands. */
 const launcherPageOf = (rel) => (REALM && rel === 'index.html' ? REALM.launcher : rel);
 async function serveLauncherFile(parts) {

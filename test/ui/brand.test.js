@@ -272,8 +272,10 @@ test('no surface still says DFO - whole, short, split across a wordmark, or in a
   }
   // The places the old name stays, each a key: the game channel's two files every installed launcher reads by name,
   // the four download names a release still carries a copy under, the glyph font's built-in family name, and the
-  // signature of the server posts already sent, frozen in tools/sendServerPost.mjs to their applied migrations.
-  const KEPT = /DFO-Online-game|DFO Glyphs|DFO Team|^app\/lib\/downloads\.cjs:\d+: {2}(?:winSetup|winPortable|mac|linux): 'DFO-Online-[\w.-]+',$/g;
+  // signature of the server posts already sent, frozen in tools/sendServerPost.mjs to their applied migrations. The
+  // boxes' keys stay too: the env names in their secrets files and units (`DFO_*`, the `AS_DFO` step), the load bots'
+  // headers Caddy reads, and the PTR's product, data folder and downloads, whose rename would orphan its testers' data.
+  const KEPT = /DFO-Online-game|DFO Glyphs|DFO Team|^app\/lib\/downloads\.cjs:\d+: {2}(?:winSetup|winPortable|mac|linux): 'DFO-Online-[\w.-]+',$|DFO_[A-Z_]*|AS_DFO|X-DFO-Load-(?:Ip|Key)|DFO Online PTR|DFO-Online-PTR-/g;
   // The relay's bytes are its version (test/net/relayversion.test.js), so a comment in a file it bundles keeps the old
   // name until the relay's next change of law carries it: no live relay restarts for a word in a comment.
   const relay = new Set(graph('server/src/index.js'));

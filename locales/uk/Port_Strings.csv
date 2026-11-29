@@ -15,7 +15,7 @@ account.refusal.decorRoomFull,"У цій кімнаті більше не вмі
 account.refusal.discordAgain,"Увійдіть через Discord ще раз, щоб продовжити гру."
 account.refusal.discordDeclined,"Discord не отримав дозволу, тож вхід не виконано."
 account.refusal.discordDown,"Discord не відповів. Спробуйте ще раз за хвилину."
-account.refusal.discordMember,"Цього облікового запису Discord немає на сервері DFO Online."
+account.refusal.discordMember,"Цього облікового запису Discord немає на сервері Daggerfall Online."
 account.refusal.discordOnly,"Увійдіть через Discord, щоб грати тут."
 account.refusal.discordRole,"Цей обліковий запис Discord не має ролі, що відкриває це царство."
 account.refusal.discordState,"Час цього входу сплив. Почніть знову."

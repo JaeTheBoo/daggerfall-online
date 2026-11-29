@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Toto uložení nebylo nikdy odesláno - materiál
 account.refusal.discordAgain,"Přihlaste se znovu přes Discord, abyste mohli hrát dál."
 account.refusal.discordDeclined,"Discord nedostal svolení, takže nebyl nikdo přihlášen."
 account.refusal.discordDown,"Discord neodpověděl. Zkuste to za chvíli znovu."
-account.refusal.discordMember,"Tento účet Discord není na serveru DFO Online."
+account.refusal.discordMember,"Tento účet Discord není na serveru Daggerfall Online."
 account.refusal.discordOnly,"Chcete-li zde hrát, přihlaste se přes Discord."
 account.refusal.discordRole,"Tento účet Discord nemá žádnou roli, která otevírá tuto říši."
 account.refusal.discordState,"Toto přihlášení vypršelo. Začněte znovu."

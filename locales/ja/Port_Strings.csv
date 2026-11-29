@@ -249,7 +249,7 @@ account.refusal.depositUnsent,"その預け入れは送信されませんでし�
 account.refusal.discordAgain,"プレイを続けるには、もう一度Discordでサインインしてください。"
 account.refusal.discordDeclined,"Discordに許可が与えられなかったため、誰もサインインしていません。"
 account.refusal.discordDown,"Discordから応答がありません。しばらくしてからもう一度お試しください。"
-account.refusal.discordMember,"そのDiscordアカウントはDFO Onlineのサーバーに参加していません。"
+account.refusal.discordMember,"そのDiscordアカウントはDaggerfall Onlineのサーバーに参加していません。"
 account.refusal.discordOnly,"ここでプレイするにはDiscordでサインインしてください。"
 account.refusal.discordRole,"そのDiscordアカウントには、この領域に入れるロールがありません。"
 account.refusal.discordState,"そのサインインは期限切れです。最初からやり直してください。"

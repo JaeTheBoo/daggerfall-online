@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Den indlægning blev aldrig sendt - dens material
 account.refusal.discordAgain,"Log ind med Discord igen for at spille videre."
 account.refusal.discordDeclined,"Discord fik ikke lov, så ingen blev logget ind."
 account.refusal.discordDown,"Discord svarede ikke. Prøv igen om lidt."
-account.refusal.discordMember,"Den Discord-konto er ikke på DFO Online-serveren."
+account.refusal.discordMember,"Den Discord-konto er ikke på Daggerfall Online-serveren."
 account.refusal.discordOnly,"Log ind med Discord for at spille her."
 account.refusal.discordRole,"Den Discord-konto har ingen rolle, der åbner dette rige."
 account.refusal.discordState,"Det login udløb. Start forfra."

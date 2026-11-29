@@ -249,7 +249,7 @@ account.refusal.depositUnsent,"Ta wpłata nie została wysłana - materiały wci
 account.refusal.discordAgain,"Zaloguj się ponownie przez Discord, aby grać dalej."
 account.refusal.discordDeclined,"Discord nie otrzymał zgody, więc nikt nie został zalogowany."
 account.refusal.discordDown,"Discord nie odpowiedział. Spróbuj ponownie za chwilę."
-account.refusal.discordMember,"To konto Discord nie jest na serwerze DFO Online."
+account.refusal.discordMember,"To konto Discord nie jest na serwerze Daggerfall Online."
 account.refusal.discordOnly,"Zaloguj się przez Discord, aby tu grać."
 account.refusal.discordRole,"To konto Discord nie ma roli, która otwiera tę krainę."
 account.refusal.discordState,"To logowanie wygasło. Zacznij od nowa."

@@ -1131,7 +1131,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // nothing ever played BodyFall (:126-129).
       // TrackLooseObject runs INSIDE CreateEnemyCorpseMarker, so the
       // pixel is read at the death, not when the texture lands.
-      mintCorpse(f);   // WORLD6b: one home for the body, a puppet's too
+      invasion.lay(f, () => mintCorpse(f), () => releaseFoeBatch(f));   // WORLD6b: one home for the body, a puppet's too; an invasion's boss's after its fall
       // a foe the game server holds: its body's list is the server's roll (scenes/gsBodyHost.js); one it should have
       // held and did not leaves no roll of this page's either (systems/loot/serverBodies.js)
       if (!_led?.fell?.(f) && ledKind(f)) unservedBody(f.entity);

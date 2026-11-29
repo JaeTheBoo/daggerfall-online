@@ -124,7 +124,7 @@ account.refusal.decorRoomFull,"Bu oda alabileceği kadar parça alıyor. Başka 
 account.refusal.discordAgain,"Oynamaya devam etmek için Discord ile yeniden giriş yap."
 account.refusal.discordDeclined,"Discord'a izin verilmedi, bu yüzden kimse giriş yapmadı."
 account.refusal.discordDown,"Discord yanıt vermedi. Birazdan yeniden dene."
-account.refusal.discordMember,"O Discord hesabı DFO Online sunucusunda değil."
+account.refusal.discordMember,"O Discord hesabı Daggerfall Online sunucusunda değil."
 account.refusal.discordOnly,"Burada oynamak için Discord ile giriş yap."
 account.refusal.discordRole,"O Discord hesabının bu diyarı açan bir rolü yok."
 account.refusal.discordState,"O girişin süresi doldu. Baştan başla."

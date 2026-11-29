@@ -249,7 +249,7 @@ account.refusal.depositUnsent,"Die inleg is nooit verstuurd - de materialen zijn
 account.refusal.discordAgain,"Log opnieuw in met Discord om verder te spelen."
 account.refusal.discordDeclined,"Discord kreeg geen toestemming, dus er is niemand ingelogd."
 account.refusal.discordDown,"Discord gaf geen antwoord. Probeer het zo meteen opnieuw."
-account.refusal.discordMember,"Dat Discord-account zit niet op de DFO Online-server."
+account.refusal.discordMember,"Dat Discord-account zit niet op de Daggerfall Online-server."
 account.refusal.discordOnly,"Log in met Discord om hier te spelen."
 account.refusal.discordRole,"Dat Discord-account heeft geen rol die dit rijk opent."
 account.refusal.discordState,"Die aanmelding is verlopen. Begin opnieuw."

@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Setoran itu tidak pernah terkirim - bahan-bahanny
 account.refusal.discordAgain,"Masuk lagi dengan Discord untuk terus bermain."
 account.refusal.discordDeclined,"Discord tidak diberi izin, jadi tidak ada yang masuk."
 account.refusal.discordDown,"Discord tidak menjawab. Coba lagi sebentar lagi."
-account.refusal.discordMember,"Akun Discord itu tidak ada di server DFO Online."
+account.refusal.discordMember,"Akun Discord itu tidak ada di server Daggerfall Online."
 account.refusal.discordOnly,"Masuk dengan Discord untuk bermain di sini."
 account.refusal.discordRole,"Akun Discord itu tidak punya peran yang membuka dunia ini."
 account.refusal.discordState,"Proses masuk itu kedaluwarsa. Mulai lagi."

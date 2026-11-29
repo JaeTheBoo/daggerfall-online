@@ -96,8 +96,8 @@ async function signIn(/** @type {any} */ S, /** @type {string} */ code, { ticked
   await S.fetch(`${BASE}/v1/auth/discord/callback?state=${state}&code=${code}`);
   return (await S.call('/v1/auth/discord/finish', { state, verifier, label: 'test' })).body;
 }
-const link = (/** @type {any} */ S, /** @type {string} */ id) => S.env.DB._raw.prepare('SELECT * FROM discord_links WHERE player = ?').get(id);
-const stale = (/** @type {any} */ S, /** @type {string} */ id) => S.env.DB._raw.prepare('UPDATE discord_links SET checked_at = checked_at - ? WHERE player = ?').run(DISCORD_FRESH_S + 60, id);
+const link = (/** @type {any} */ S, /** @type {string} */ id) => S.env.DB._raw.prepare('SELECT * FROM discord_signins WHERE player = ?').get(id);
+const stale = (/** @type {any} */ S, /** @type {string} */ id) => S.env.DB._raw.prepare('UPDATE discord_signins SET checked_at = checked_at - ? WHERE player = ?').run(DISCORD_FRESH_S + 60, id);
 const mint = (/** @type {any} */ S, /** @type {string} */ secret) => S.call('/v1/auth/token', {}, secret);
 const account = async (/** @type {any} */ S, /** @type {string} */ secret) => {
   const res = await S.fetch(`${BASE}/v1/account`, { headers: { authorization: `Bearer ${secret}` } });
@@ -188,7 +188,7 @@ test('Discord refusing the kept token lets it go; Discord not answering keeps it
   const asked = discord.refreshes;
   assert.equal((await mint(S, di.secret)).status, 403);
   assert.equal(discord.refreshes, asked, 'nothing is asked within the minute');
-  S.env.DB._raw.prepare('UPDATE discord_links SET renew_after = ? WHERE player = ?').run(nowS() - 1, di.id);
+  S.env.DB._raw.prepare('UPDATE discord_signins SET renew_after = ? WHERE player = ?').run(nowS() - 1, di.id);
   assert.equal((await mint(S, di.secret)).status, 200, 'past it, Discord is asked again and answers');
 });
 
@@ -265,7 +265,7 @@ test("in play, a refusal the service could not renew opens the sign-in card over
     clock += 3_600_000;
 
     // a day on, for a player whose token the service holds none of (signed in before it kept them): no renewal
-    S.env.DB._raw.prepare('UPDATE discord_links SET refresh = NULL, checked_at = checked_at - ? WHERE player = ?').run(DISCORD_FRESH_S + 60, kim.id);
+    S.env.DB._raw.prepare('UPDATE discord_signins SET refresh = NULL, checked_at = checked_at - ? WHERE player = ?').run(DISCORD_FRESH_S + 60, kim.id);
     // the next cell edge: no token, and the card is over the game, saying why
     assert.equal(await minter('cell:2'), null);
     assert.equal(minter.lastWhy, 'discord-again');

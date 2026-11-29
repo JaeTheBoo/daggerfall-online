@@ -249,7 +249,7 @@ account.refusal.depositUnsent,"Talletusta ei koskaan lähetetty – sen materiaa
 account.refusal.discordAgain,"Kirjaudu uudelleen Discordilla jatkaaksesi pelaamista."
 account.refusal.discordDeclined,"Discordille ei annettu lupaa, joten ketään ei kirjattu sisään."
 account.refusal.discordDown,"Discord ei vastannut. Yritä hetken kuluttua uudelleen."
-account.refusal.discordMember,"Tuo Discord-tili ei ole DFO Online -palvelimella."
+account.refusal.discordMember,"Tuo Discord-tili ei ole Daggerfall Online -palvelimella."
 account.refusal.discordOnly,"Kirjaudu Discordilla pelataksesi täällä."
 account.refusal.discordRole,"Tuolla Discord-tilillä ei ole roolia, joka avaa tämän valtakunnan."
 account.refusal.discordState,"Tuo kirjautuminen vanheni. Aloita alusta."

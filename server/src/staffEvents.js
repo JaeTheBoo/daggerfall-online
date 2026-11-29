@@ -53,9 +53,13 @@ import {
   staffKillPart,
   foldStaffKill,
   staffWordUnderServer,
+  staffEventBegun,
+  TB_DRAGON,
+  TB_INVASION,
 } from '../../src/net/staffEvent/staffEventLaw.js';
 import { eventKillFresh, eventTally, eventDisagreement } from '../../src/net/eventKillLaw.js';
 import { eventKillsMode } from './eventKillsMode.js';
+import { isToyboxEvent } from '../../src/net/staffEvent/toyboxEvent.js';
 import { mintStaffReceipt } from '../../src/net/staffEvent/staffEventReceipt.js';
 import { SOCIAL_ROOM, worldRoom, mapPixelOfWire } from '../../src/net/wire.js';
 import { junkOutsideCover, cellCall } from './cellNodes.js'; // COST-2 (b): a word in a cell this socket covers, or junk; part two: the event's cell reached through the tree
@@ -372,9 +376,9 @@ async function store(room, led) {
 }
 /** The ledger kept, said to the place, and told to the hub (at once when its boss moved or it is done). THE REWARD: at
  *  the first boss's fall, paid before a word of it is said. @param {any} room @param {any} led @param {any} e @param {number} now @param {boolean} urgent */
-async function keep(room, led, e, now, urgent) {
+export async function keepStaffLedger(room, led, e, now, urgent) {
   const paying = led.bk === 1 && !led.rw;
-  if (paying) await payReward(room, led, now);
+  if (paying) await payReward(room, led, e, now);
   await store(room, led);
   const s = JSON.stringify({ t: 'sev', ...staffLedgerState(led) });
   for (const [ws, b] of [...room._all()]) if (b.id) room._send(ws, s);
@@ -484,7 +488,7 @@ export async function staffEventKills(room, cell, producer, kills, mode, now) {
     else if (part === 'boss') eventTally(led).c++;
   }
   for (const [led, t] of touched) {
-    if (t.moved) await keep(room, led, t.e, now, t.urgent);
+    if (t.moved) await keepStaffLedger(room, led, t.e, now, t.urgent);
     else await store(room, led);
     if (mode === 'log') staffKillsCompared(led, now);
   }

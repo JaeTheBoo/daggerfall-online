@@ -20,17 +20,6 @@
     "note": "a group of one whose write failed is told stale"
   },
   {
-    "name": "VAULT-GROUP-tab-told-server",
-    "file": "server-account/src/realm.js",
-    "old": "export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out, unmoved = 'lease') {",
-    "new": "export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out, unmoved = 'server') {",
-    "tests": [
-      "test/server/vault_group.test.js",
-      "test/systems/auditrealm2_service.test.js"
-    ],
-    "note": "the tab's checkpoint answers another word than it always has"
-  },
-  {
     "name": "VAULT-GROUP-thrown-plan-object-kept",
     "file": "server-account/src/vault.js",
     "old": "    await dropObjects(ctx.bucket, [put.key]);\n    return { error: 'server' };",

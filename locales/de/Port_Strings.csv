@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Diese Einlagerung wurde nie gesendet - ihre Mater
 account.refusal.discordAgain,"Melde dich erneut mit Discord an, um weiterzuspielen."
 account.refusal.discordDeclined,"Discord wurde keine Erlaubnis erteilt, daher wurde niemand angemeldet."
 account.refusal.discordDown,"Discord hat nicht geantwortet. Versuche es gleich noch einmal."
-account.refusal.discordMember,"Dieses Discord-Konto ist nicht auf dem DFO-Online-Server."
+account.refusal.discordMember,"Dieses Discord-Konto ist nicht auf dem Daggerfall-Online-Server."
 account.refusal.discordOnly,"Melde dich mit Discord an, um hier zu spielen."
 account.refusal.discordRole,"Dieses Discord-Konto hat keine Rolle, die dieses Reich öffnet."
 account.refusal.discordState,"Diese Anmeldung ist abgelaufen. Beginne von vorn."

@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Това внасяне така и не беше
 account.refusal.discordAgain,"Влезте отново с Discord, за да продължите да играете."
 account.refusal.discordDeclined,"Discord не получи разрешение, затова никой не беше вписан."
 account.refusal.discordDown,"Discord не отговори. Опитайте отново след малко."
-account.refusal.discordMember,"Този акаунт в Discord не е в сървъра на DFO Online."
+account.refusal.discordMember,"Този акаунт в Discord не е в сървъра на Daggerfall Online."
 account.refusal.discordOnly,"Влезте с Discord, за да играете тук."
 account.refusal.discordRole,"Този акаунт в Discord няма роля, която отваря това царство."
 account.refusal.discordState,"Това вписване изтече. Започнете отново."

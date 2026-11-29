@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Esse depósito nunca foi enviado - os materiais a
 account.refusal.discordAgain,"Entre com o Discord de novo para continuar jogando."
 account.refusal.discordDeclined,"O Discord não recebeu permissão, então ninguém entrou."
 account.refusal.discordDown,"O Discord não respondeu. Tente de novo em instantes."
-account.refusal.discordMember,"Essa conta do Discord não está no servidor do DFO Online."
+account.refusal.discordMember,"Essa conta do Discord não está no servidor do Daggerfall Online."
 account.refusal.discordOnly,"Entre com o Discord para jogar aqui."
 account.refusal.discordRole,"Essa conta do Discord não tem nenhum cargo que abra este reino."
 account.refusal.discordState,"Esse login expirou. Comece de novo."

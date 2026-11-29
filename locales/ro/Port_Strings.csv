@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Depunerea aceea nu a fost trimisă niciodată - m
 account.refusal.discordAgain,"Conectează-te din nou cu Discord ca să continui să joci."
 account.refusal.discordDeclined,"Discord nu a primit permisiunea, așa că nimeni nu a fost conectat."
 account.refusal.discordDown,"Discord nu a răspuns. Încearcă din nou peste un moment."
-account.refusal.discordMember,"Acel cont Discord nu este pe serverul DFO Online."
+account.refusal.discordMember,"Acel cont Discord nu este pe serverul Daggerfall Online."
 account.refusal.discordOnly,"Conectează-te cu Discord ca să joci aici."
 account.refusal.discordRole,"Acel cont Discord nu are niciun rol care deschide acest tărâm."
 account.refusal.discordState,"Acea conectare a expirat. Începe din nou."

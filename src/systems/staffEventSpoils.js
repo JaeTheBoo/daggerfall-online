@@ -20,6 +20,7 @@ import { spoilsBase, magicOrBetter } from './gate/gateSpoils.js';
 import { applyRarity, lastPass, techniquePass } from './loot/lootRarity.js';
 import { t } from './textManager.js';
 import { servedGrant } from './spoilHome.js';
+import { rollInvasionReward } from './toybox/invasionRewards.js';
 
 /**
  * THE DROP TABLE - every number the reward pays, here alone.
@@ -109,7 +110,7 @@ export const staffClaims = (c) => typeof c?.v === 'string';
  * pool) under `lock` (the world's spoils lock), at `level`, once a receipt and account.
  * An invasion's receipt (`tb` 1) rolls the invasion's reward in place of the staff table, once a receipt as the table is.
  * @param {{ grant: (o: any) => any }} pool @param {(f: () => any) => Promise<any>} lock
- * @param {{ v: string, s: string, c: number, r: number }} c the receipt's claims (readStaffReceipt) @param {number} level
+ * @param {{ v: string, s: string, c: number, r: number, tb?: number }} c the receipt's claims (readStaffReceipt) @param {number} level
  * @param {string} [r] the receipt itself, which a home that holds the rules rolls (systems/spoilHome.js)
  */
 export function grantStaffSpoils(pool, lock, c, level, r = '') {

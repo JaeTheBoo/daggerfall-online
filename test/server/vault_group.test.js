@@ -117,7 +117,7 @@ test('vault group: a write that fails while the record stands answers `server`, 
   assert.deepEqual(words(again), [true, true], 'the next try lands');
 });
 
-test('vault group: the tab\'s checkpoint still answers `lease` when its write fails and its record stands', async () => {
+test('vault group: the tab\'s checkpoint answers `server` (503) when its write fails and its record stands, so the tab sends it again (mutant: the unmoved told lease)', async () => {
   const { S, player } = await stood();
   const a = await player('Aldric');
   const tab = await realmJoinAt(S.env, a.secret, a.character);
@@ -134,7 +134,8 @@ test('vault group: the tab\'s checkpoint still answers `lease` when its write fa
     S.env,
   );
   db.batch = batch;
-  assert.equal((await res.json()).error, 'lease');
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, 'server');
 });
 
 test('vault group: a plan that throws refuses its entry alone with `server`, and the object it put goes (mutant: the object kept)', async () => {

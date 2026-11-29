@@ -382,9 +382,9 @@ async function namedOf(room, m, now) {
   const load = new Function('importPublicKeyB64', 'crypto', 'console', `return async function () {${loadBody}\n};`)(importPublicKeyB64, globalThis.crypto, console);
   if (!room._loadKey) room._loadKey = load;
   // the module-level names the method closes over
-  const fn = new Function('m', 'now', 'verifyToken', 'importPublicKeyB64', 'MAX_TTL_S', 'SPENT_MAX', 'crypto', 'console', 'REALM_DOOR_WORD', '_b64url',
+  const fn = new Function('m', 'now', 'verifyToken', 'importPublicKeyB64', 'MAX_TTL_S', 'SPENT_MAX', 'crypto', 'console', 'REALM_DOOR_WORD', '_b64url', 'lookGlowWorn',
     `return (async () => {${body}\n})()`);   // ARENA4: the body's last line may end in a comment - the close on a line of its own
-  return fn.call(room, m, now, verifyToken, importPublicKeyB64, MAX_TTL_S, 4096, globalThis.crypto, console, REALM_DOOR_WORD, _b64url);
+  return fn.call(room, m, now, verifyToken, importPublicKeyB64, MAX_TTL_S, 4096, globalThis.crypto, console, REALM_DOOR_WORD, _b64url, lookGlowWorn);
 }
 
 const roomWith = (pub) => ({ env: { IDENTITY_PUBLIC_KEY: pub }, _spent: new Map(), _orders: new Map(), _verifyKey: undefined });

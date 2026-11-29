@@ -1,5 +1,5 @@
 #!/bin/bash
-# Base setup for a DFO box. Safe to run again.
+# Base setup for a Daggerfall Online box. Safe to run again.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 NODE_VERSION=v24.22.2

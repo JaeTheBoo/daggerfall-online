@@ -36,7 +36,7 @@ const WORDS = Object.freeze({
   'discord-only': 'Sign in with Discord to play here.',
   'discord-again': 'Sign in with Discord again to keep playing.',
   'discord-declined': 'Discord was not given leave, so nobody was signed in.',
-  'discord-member': 'That Discord account is not on the DFO Online server.',
+  'discord-member': 'That Discord account is not on the Daggerfall Online server.',
   'discord-role': 'That Discord account has no role that opens this realm.',
   'discord-down': 'Discord did not answer. Try again in a moment.',
   'discord-state': 'That sign-in ran out. Start again.',

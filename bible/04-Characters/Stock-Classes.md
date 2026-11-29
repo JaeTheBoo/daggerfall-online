@@ -101,7 +101,7 @@ Primary; major; minor. **Bold** marks a skill that differs from the file.
 
 DFU's `CreateCharClassSelect` hands each career as the file has it. The revision is a departure in chargen only; the
 custom class's biography match scores against the revised lists where DFU's `BiogFile.GetClassAffinityIndex` scores
-against the files. DFU has no server; the birth law is DFO Online's own, and refuses nothing its creator makes.
+against the files. DFU has no server; the birth law is Daggerfall Online's own, and refuses nothing its creator makes.
 
 ## Code and tests
 

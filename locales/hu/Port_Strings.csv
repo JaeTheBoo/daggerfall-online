@@ -249,7 +249,7 @@ account.refusal.depositUnsent,"Ez a berakás el sem lett küldve – az anyagai 
 account.refusal.discordAgain,"Jelentkezz be újra Discorddal, hogy tovább játszhass."
 account.refusal.discordDeclined,"A Discord nem kapott engedélyt, ezért senki sem lett bejelentkeztetve."
 account.refusal.discordDown,"A Discord nem válaszolt. Próbáld újra egy pillanat múlva."
-account.refusal.discordMember,"Ez a Discord-fiók nincs a DFO Online szerverén."
+account.refusal.discordMember,"Ez a Discord-fiók nincs a Daggerfall Online szerverén."
 account.refusal.discordOnly,"Jelentkezz be Discorddal, hogy itt játszhass."
 account.refusal.discordRole,"Ennek a Discord-fióknak nincs olyan szerepe, amely megnyitja ezt a birodalmat."
 account.refusal.discordState,"Ez a bejelentkezés lejárt. Kezdd újra."

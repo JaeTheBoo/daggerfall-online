@@ -83,7 +83,7 @@ export function discordLoginOf(env) {
 export const DISCORD_PAGES = Object.freeze({
   ok: { heading: 'Signed in', lines: ['You can close this tab and go back to the game.'] },
   'discord-declined': { heading: 'Not signed in', lines: ['Discord was not given leave. Go back to the game to try again.'] },
-  'discord-member': { heading: 'Not on the server', lines: ['This Discord account is not a member of the DFO Online server.'] },
+  'discord-member': { heading: 'Not on the server', lines: ['This Discord account is not a member of the Daggerfall Online server.'] },
   'discord-role': { heading: 'No tester role', lines: ['This Discord account has no role that opens the beta.'] },
   'discord-down': { heading: 'Discord did not answer', lines: ['Go back to the game and try again in a moment.'] },
   ran: { heading: 'This sign-in ran out', lines: ['Go back to the game and start again.'] },
@@ -272,7 +272,7 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
   if (!took?.meta?.changes) return gone;
   if (row.outcome !== 'ok') return { status: 403, body: { error: String(row.outcome) } };
   const label = typeof body.label === 'string' ? body.label : null;
-  const linked = () => db.prepare('SELECT player FROM discord_links WHERE discord_id = ?').bind(row.discord_id).first();
+  const linked = () => db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(row.discord_id).first();
   // Discord's word on the admins' roles, as of this sign-in: a role taken away is gone at the next one
   const adminSaid = (/** @type {string} */ id) => db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(row.admin ? 1 : 0, id).run();
   let link = await linked();
@@ -280,7 +280,7 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
     if (!row.terms || !row.privacy) return { status: 403, body: { error: 'discord-terms' } };
     const made = await createGuest(ctx, { deviceLabel: label, legal: { terms: row.terms, privacy: row.privacy } });
     try {
-      await db.prepare('INSERT INTO discord_links (player, discord_id, name, checked_at, refresh) VALUES (?, ?, ?, ?, ?)').bind(made.id, row.discord_id, row.name, row.checked_at, row.refresh ?? null).run();
+      await db.prepare('INSERT INTO discord_signins (player, discord_id, name, checked_at, refresh) VALUES (?, ?, ?, ?, ?)').bind(made.id, row.discord_id, row.name, row.checked_at, row.refresh ?? null).run();
     } catch (e) {
       if (!/UNIQUE|constraint/i.test(String(/** @type {any} */ (e)?.message ?? e))) throw e;
       // the same person finished on another device first: that account is theirs, and this one is nobody's
@@ -298,7 +298,7 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
   if (!player) return gone;
   if (isBanned(player, nowS)) return { status: 403, body: bannedAnswer(player) };
   // a sign-in is Discord's word anew: the token it gave replaces any kept, and a renewal under way or held off is let go
-  await db.prepare('UPDATE discord_links SET name = ?, checked_at = ?, refresh = ?, renewing_at = NULL, renew_after = NULL WHERE player = ?').bind(row.name, row.checked_at, row.refresh ?? null, player.id).run();
+  await db.prepare('UPDATE discord_signins SET name = ?, checked_at = ?, refresh = ?, renewing_at = NULL, renew_after = NULL WHERE player = ?').bind(row.name, row.checked_at, row.refresh ?? null, player.id).run();
   await adminSaid(player.id);
   const session = await openSession(ctx, player.id, label);
   return { status: 200, body: { id: player.id, name: displayName(player), kind: accountKind(player), ...session } };
@@ -341,7 +341,7 @@ export async function discordLoginDoor(ctx, env, { path, method, url, ip, readBo
  */
 export async function discordGate(ctx, cfg, playerId, outbound = (u, init) => globalThis.fetch(u, init)) {
   const { db, nowS } = ctx;
-  const link = await db.prepare('SELECT checked_at FROM discord_links WHERE player = ?').bind(playerId).first();
+  const link = await db.prepare('SELECT checked_at FROM discord_signins WHERE player = ?').bind(playerId).first();
   if (!link) return { error: 'discord-only' };
   if (link.checked_at + cfg.freshS >= nowS) return null;
   return (await discordRenew(ctx, cfg, playerId, outbound)) ? null : { error: 'discord-again' };
@@ -358,19 +358,19 @@ export async function discordGate(ctx, cfg, playerId, outbound = (u, init) => gl
 export async function discordRenew(ctx, cfg, playerId, outbound) {
   const { nowS } = ctx;
   const db = ctx.primary ?? ctx.db;   // a replica may not have the renewal another request just wrote
-  const read = () => db.prepare('SELECT discord_id, checked_at, refresh, renewing_at, renew_after FROM discord_links WHERE player = ?').bind(playerId).first();
+  const read = () => db.prepare('SELECT discord_id, checked_at, refresh, renewing_at, renew_after FROM discord_signins WHERE player = ?').bind(playerId).first();
   const row = await read();
   if (!row) return false;
   if (row.checked_at + cfg.freshS >= nowS) return true;
   if (!row.refresh || !cfg.keepKey || (row.renew_after ?? 0) > nowS) return false;
   const took = await db
-    .prepare('UPDATE discord_links SET renewing_at = ? WHERE player = ? AND refresh = ? AND (renewing_at IS NULL OR renewing_at < ?)')
+    .prepare('UPDATE discord_signins SET renewing_at = ? WHERE player = ? AND refresh = ? AND (renewing_at IS NULL OR renewing_at < ?)')
     .bind(nowS, playerId, row.refresh, nowS - DISCORD_RENEW_HOLD_S)
     .run();
   if (!took?.meta?.changes) return renewedMeanwhile(read, cfg, nowS);
   // the claim's own write: a sign-in that landed meanwhile let the claim go, and its fresher word stands
   const settle = (/** @type {string} */ set, /** @type {any[]} */ args) =>
-    db.prepare(`UPDATE discord_links SET ${set}, renewing_at = NULL WHERE player = ? AND renewing_at = ?`).bind(...args, playerId, nowS).run();
+    db.prepare(`UPDATE discord_signins SET ${set}, renewing_at = NULL WHERE player = ? AND renewing_at = ?`).bind(...args, playerId, nowS).run();
   const kept = await openWith(cfg.keepKey, KEEP_SALT, KEEP_KIND, row.refresh, ctx);
   if (!kept || kept.p !== String(row.discord_id) || typeof kept.r !== 'string') {
     await settle('refresh = NULL', []);

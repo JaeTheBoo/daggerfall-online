@@ -461,8 +461,8 @@
   {
     "name": "MARTIAL2-offline-paid",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (!online || !ownPowers(entity) || entity.isInBeastForm || !Number.isInteger(skill)) return 0;",
-    "new": "  if (!ownPowers(entity) || entity.isInBeastForm || !Number.isInteger(skill)) return 0;",
+    "old": "  if (!online || !ownPowers(entity) || !Number.isInteger(skill)) return 0;",
+    "new": "  if (!ownPowers(entity) || !Number.isInteger(skill)) return 0;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -470,8 +470,8 @@
   {
     "name": "MARTIAL2-MENTOR2-mentoring-unpaid",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (!online || !ownPowers(entity) || entity.isInBeastForm || !Number.isInteger(skill)) return 0;",
-    "new": "  if (!online || !ownPowers(entity) || entity._mentor || entity.isInBeastForm || !Number.isInteger(skill)) return 0;",
+    "old": "  if (!online || !ownPowers(entity) || !Number.isInteger(skill)) return 0;",
+    "new": "  if (!online || !ownPowers(entity) || entity._mentor || !Number.isInteger(skill)) return 0;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -479,8 +479,8 @@
   {
     "name": "MARTIAL2-the-beast-unpaid",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (!online || !ownPowers(entity) || entity.isInBeastForm || !Number.isInteger(skill)) return 0;",
-    "new": "  if (!online || !ownPowers(entity) || !Number.isInteger(skill)) return 0;",
+    "old": "  if (!online || !ownPowers(entity) || !Number.isInteger(skill)) return 0;",
+    "new": "  if (!online || !ownPowers(entity) || entity.isInBeastForm || !Number.isInteger(skill)) return 0;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]

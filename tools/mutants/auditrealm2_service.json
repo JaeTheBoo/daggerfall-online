@@ -146,10 +146,11 @@
   {
     "name": "CHECKPOINT-OVERLOAD-told-lease",
     "file": "server-account/src/realm.js",
-    "old": "?? { error: 'server' }",
-    "new": "?? { error: 'lease' }",
+    "old": "return settleCheckpoint(ctx, playerId, plan, out, 'server');",
+    "new": "return settleCheckpoint(ctx, playerId, plan, out, 'lease');",
     "tests": [
-      "test/systems/auditrealm2_service.test.js"
+      "test/systems/auditrealm2_service.test.js",
+      "test/server/vault_group.test.js"
     ]
   }
 ]

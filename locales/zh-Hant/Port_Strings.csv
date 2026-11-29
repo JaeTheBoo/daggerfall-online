@@ -15,7 +15,7 @@ account.refusal.decorRoomFull,"這個房間已放滿。移除一件才能放置�
 account.refusal.discordAgain,"請再次使用 Discord 登入以繼續遊戲。"
 account.refusal.discordDeclined,"Discord 未獲得許可，因此沒有人登入。"
 account.refusal.discordDown,"Discord 沒有回應。請稍後再試。"
-account.refusal.discordMember,"該 Discord 帳號不在 DFO Online 伺服器中。"
+account.refusal.discordMember,"該 Discord 帳號不在 Daggerfall Online 伺服器中。"
 account.refusal.discordOnly,"請使用 Discord 登入以在此遊玩。"
 account.refusal.discordRole,"該 Discord 帳號沒有可進入此領域的身分組。"
 account.refusal.discordState,"該登入已過期。請重新開始。"

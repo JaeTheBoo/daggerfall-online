@@ -15,7 +15,7 @@ account.refusal.decorRoomFull,"Phòng này đã chứa nhiều món nhất có t
 account.refusal.discordAgain,"Đăng nhập lại bằng Discord để tiếp tục chơi."
 account.refusal.discordDeclined,"Discord không được cấp quyền nên chưa ai được đăng nhập."
 account.refusal.discordDown,"Discord không trả lời. Hãy thử lại sau giây lát."
-account.refusal.discordMember,"Tài khoản Discord đó không có trong máy chủ DFO Online."
+account.refusal.discordMember,"Tài khoản Discord đó không có trong máy chủ Daggerfall Online."
 account.refusal.discordOnly,"Đăng nhập bằng Discord để chơi ở đây."
 account.refusal.discordRole,"Tài khoản Discord đó không có vai trò nào mở được vương quốc này."
 account.refusal.discordState,"Lần đăng nhập đó đã hết hạn. Hãy bắt đầu lại."

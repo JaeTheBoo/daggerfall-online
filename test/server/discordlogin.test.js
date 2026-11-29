@@ -140,7 +140,7 @@ test('a member with a role signs in: a new account once the documents are ticked
   discord.people.mack2 = { id: '800000000000000002', username: 'mack', name: 'Mack', roles: [STAFF] };
   const other = await signIn(S, 'mack2', { ticked: true });
   assert.match(other.finished.body.name, /^Mack\d\d$/, 'a name taken is tried with digits');
-  const kept = JSON.stringify([S.env.DB._raw.prepare('SELECT * FROM discord_links').all(), S.env.DB._raw.prepare('SELECT * FROM discord_logins').all()]);
+  const kept = JSON.stringify([S.env.DB._raw.prepare('SELECT * FROM discord_signins').all(), S.env.DB._raw.prepare('SELECT * FROM discord_logins').all()]);
   assert.ok(!kept.includes('token-of-') && !kept.includes(ON.DISCORD_CLIENT_SECRET), "Discord's token is never kept");
 });
 
@@ -156,7 +156,7 @@ test('beside the other ways in, Discord signs anyone in to an ordinary account, 
   assert.equal(new URL(r.url).searchParams.get('scope'), 'identify');
   assert.deepEqual([r.finished.status, r.finished.body.name, r.finished.body.kind], [200, 'Liv', 'linked']);
   assert.ok(!discord.asked.some((u) => u.includes('/guilds/')), 'no server is asked about');
-  S.env.DB._raw.prepare('UPDATE discord_links SET checked_at = 0').run();
+  S.env.DB._raw.prepare('UPDATE discord_signins SET checked_at = 0').run();
   assert.equal((await account(S, r.finished.body.secret)).status, 200, 'and nothing goes stale');
 });
 
@@ -216,7 +216,7 @@ test("Discord's word goes stale: the account is sent to ask again, and a role ta
   discord.people.joe = { id: '800000000000000006', username: 'joe', name: 'Joe', roles: [QA] };
   const { finished } = await signIn(S, 'joe', { ticked: true });
   const { id, secret } = finished.body;
-  S.env.DB._raw.prepare('UPDATE discord_links SET checked_at = checked_at - ? WHERE player = ?').run(DISCORD_FRESH_S + 60, id);
+  S.env.DB._raw.prepare('UPDATE discord_signins SET checked_at = checked_at - ? WHERE player = ?').run(DISCORD_FRESH_S + 60, id);
   const stale = await account(S, secret);
   assert.deepEqual([stale.status, (await stale.json()).error], [403, 'discord-again']);
   assert.equal((await S.call('/v1/auth/logout', {}, secret)).status, 200, 'it may still sign out');
@@ -281,7 +281,7 @@ test("the game's card: one press, Discord's link, and the card signs itself in o
   assert.equal(typeof storedSession(storage)?.secret, 'string');
 
   // Discord's word gone stale: the card's next read signs it out and offers Discord again
-  S.env.DB._raw.prepare('UPDATE discord_links SET checked_at = 0').run();
+  S.env.DB._raw.prepare('UPDATE discord_signins SET checked_at = 0').run();
   await flow.start();
   assert.equal(flow.stage, 'out');
   assert.match(flow.error, /Discord again/);

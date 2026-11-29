@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Those materials were never sent. They are still w
 account.refusal.discordAgain,"Sign in with Discord again to keep playing."
 account.refusal.discordDeclined,"Discord was not given leave, so nobody was signed in."
 account.refusal.discordDown,"Discord did not answer. Try again in a moment."
-account.refusal.discordMember,"That Discord account is not on the DFO Online server."
+account.refusal.discordMember,"That Discord account is not on the Daggerfall Online server."
 account.refusal.discordOnly,"Sign in with Discord to play here."
 account.refusal.discordRole,"That Discord account has no role that opens this realm."
 account.refusal.discordState,"That sign-in ran out. Start again."

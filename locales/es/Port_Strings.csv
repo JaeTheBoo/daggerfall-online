@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"Ese depósito nunca se envió: sus materiales sig
 account.refusal.discordAgain,"Inicia sesión con Discord de nuevo para seguir jugando."
 account.refusal.discordDeclined,"No se dio permiso a Discord, así que nadie inició sesión."
 account.refusal.discordDown,"Discord no respondió. Inténtalo de nuevo en un momento."
-account.refusal.discordMember,"Esa cuenta de Discord no está en el servidor de DFO Online."
+account.refusal.discordMember,"Esa cuenta de Discord no está en el servidor de Daggerfall Online."
 account.refusal.discordOnly,"Inicia sesión con Discord para jugar aquí."
 account.refusal.discordRole,"Esa cuenta de Discord no tiene ningún rol que abra este reino."
 account.refusal.discordState,"Ese inicio de sesión caducó. Empieza de nuevo."

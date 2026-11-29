@@ -364,7 +364,7 @@ account.refusal.depositUnsent,"넣기 요청이 전송되지 않았습니다. �
 account.refusal.discordAgain,"계속 플레이하려면 Discord로 다시 로그인하세요."
 account.refusal.discordDeclined,"Discord에 권한이 주어지지 않아 아무도 로그인되지 않았습니다."
 account.refusal.discordDown,"Discord가 응답하지 않았습니다. 잠시 후 다시 시도하세요."
-account.refusal.discordMember,"그 Discord 계정은 DFO Online 서버에 없습니다."
+account.refusal.discordMember,"그 Discord 계정은 Daggerfall Online 서버에 없습니다."
 account.refusal.discordOnly,"여기서 플레이하려면 Discord로 로그인하세요."
 account.refusal.discordRole,"그 Discord 계정에는 이 영역을 여는 역할이 없습니다."
 account.refusal.discordState,"그 로그인은 만료되었습니다. 다시 시작하세요."
