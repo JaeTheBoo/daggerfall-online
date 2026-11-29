@@ -961,7 +961,7 @@ test('MAP1 ink: the corner cut is BOUNDED - a pixel staircase rounds, a long str
   // the roads take the same cut
   const ink = read('src/ui/ink/inkMap.js');
   assert.match(ink, /roundCorners\(simplifyChain\(centre\(c\)\)\)/, 'roads');
-  assert.match(ink, /return roundCorners\(simplifyChain\(chain, eps\)\);/, 'and the coast and borders');
+  assert.match(read('src/ui/ink/mapLines.js'), /return roundCorners\(simplifyChain\(chain, eps\)\);/, 'and the coast and borders');
 });
 
 test('MAP1 ink: a province border is an edge between two LAND pixels of different regions - never a sea edge, never a nameless one (mutants: border-on-the-coast, border-through-unnamed, border-one-sided)', () => {

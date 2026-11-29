@@ -1,10 +1,13 @@
-// The world map: Tamriel drawn by code on the picture grid, the events as dots and the rooms as hotspots laid
-// over it, with zoom and pan. The land is redrawn only when the view moves; the dots keep their size on the
+// The world map: Tamriel as the player's game draws it, the events as dots and the rooms as hotspots laid over it,
+// with zoom and pan. The land past the Bay is the game's own trace and the Bay is the game's own data, both read from
+// this browser where the game was opened (continent.js, bayLand.js); until then the authored shape stands, a sketch. The land is redrawn only when the view moves; the dots keep their size on the
 // screen at every zoom, and dots that would sit on one another are gathered into one with a count.
 import d3 from './d3.js';
 import { h } from './dom.js';
 import { PICTURE, worldToPicture, bayRect, landRings, borderRuns, mapNames } from './worldFrame.js';
+import { bayToPicture } from '../../src/world/tamriel/tamrielFrame.js';
 import { loadBayLand, landPicture } from './bayLand.js';
+import { readKeptTrace, continentInk, toPicture } from './continent.js';
 import { clusterPoints, fanOffsets, FAN_MOST, eventRadius, roomRadius, tickHeat, roomView, roomLate, hasPlace, eventCount, whoWords, fmtCount } from './model.js';
 import { kindColour, kindWords, kindGravity, KIND_ORDER } from './kinds.js';
 
@@ -13,6 +16,8 @@ const ZOOM_MOST = 90;
 const GATHER_PX = 15;
 const FAN_FROM = 5;
 const LABELS_MOST = 28;
+/** How wide the Bay must stand on the screen, pixels, before its regions' names are drawn. */
+const REGION_NAMES_FROM_PX = 700;
 const LAND_RGB = [35, 44, 54];
 const COAST_RGB = [61, 74, 88];
 
@@ -38,21 +43,47 @@ export function createMap({ onPick }) {
   const gLabels = svg.append('g');
   const gPick = svg.append('g');
 
-  // the land, in picture units: the provinces past the Bay, then the Bay's own ground over the hole they leave
+  // the land, in picture units: the continent, then the Bay's own ground over the hole it leaves, its regions' borders
   const bay = bayRect();
-  for (const p of landRings()) for (const ring of p.rings) world.append('path').attr('class', 'land').attr('d', ringPath(ring));
-  for (const run of borderRuns()) world.append('path').attr('class', 'border').attr('d', runPath(run));
+  const continentLayer = world.append('g');
+  for (const p of landRings()) for (const ring of p.rings) continentLayer.append('path').attr('class', 'land').attr('d', ringPath(ring));
+  for (const run of borderRuns()) continentLayer.append('path').attr('class', 'border').attr('d', runPath(run));
   world.append('rect').attr('class', 'baysea').attr('x', bay.x0).attr('y', bay.y0).attr('width', bay.x1 - bay.x0).attr('height', bay.y1 - bay.y0);
   const bayImage = world.append('image').attr('x', bay.x0).attr('y', bay.y0).attr('width', bay.x1 - bay.x0).attr('height', bay.y1 - bay.y0).attr('preserveAspectRatio', 'none');
+  const bayRegionLayer = world.append('g');
   world.append('rect').attr('class', 'bayframe').attr('x', bay.x0).attr('y', bay.y0).attr('width', bay.x1 - bay.x0).attr('height', bay.y1 - bay.y0);
-  const names = mapNames();
-  const provinces = landRings().map((p) => ({ name: p.name, at: p.label }));
+  let names = mapNames();
+  let provinces = landRings().map((p) => ({ name: p.name, at: p.label }));
+  let regionNames = [];
   let baySketch = false;
+  let continentSketch = true;
   loadBayLand().then((land) => {
     bayImage.attr('href', landPicture(land, LAND_RGB, COAST_RGB));
     baySketch = !land.real;
+    if (land.regions) {
+      for (const chain of land.regions.borders) bayRegionLayer.append('path').attr('class', 'regionline').attr('d', runPath(toPicture(chain)));
+      regionNames = land.regions.names.map((region) => ({ name: region.name, at: bayToPicture(region.x, region.y) }));
+    }
     say();
+    later();
   });
+  readKeptTrace()
+    .then((trace) => (trace ? continentInk(trace) : null))
+    .then((ink) => {
+      if (!ink) return;
+      continentLayer.selectAll('*').remove();
+      continentLayer.append('path').attr('class', 'landfill').attr('d', ink.land.map(ringPath).join(''));
+      for (const run of ink.coast) continentLayer.append('path').attr('class', 'coastline').attr('d', runPath(run));
+      for (const run of ink.borders) continentLayer.append('path').attr('class', 'provinceline').attr('d', runPath(run));
+      provinces = ink.provinces;
+      names = { cities: ink.cities, seas: ink.seas };
+      continentSketch = false;
+      say();
+      later();
+    })
+    .catch(() => {
+      // the authored shape stays, and the note keeps saying it is a sketch
+    });
 
   let W = 1;
   let H = 1;
@@ -72,7 +103,15 @@ export function createMap({ onPick }) {
   const base = ([px, py]) => [px * s0 + ox, py * s0 + oy];
   const screen = (pic) => T.apply(base(pic));
   const say = () => {
-    note.textContent = hint || (baySketch ? 'The coast inside the Bay is a sketch. Open the game once in this browser to draw the real one.' : '');
+    const sketch =
+      baySketch && continentSketch
+        ? 'This map is a sketch. Open the game once in this browser to draw the real land.'
+        : baySketch
+          ? 'The coast inside the Bay is a sketch. Open the game once in this browser to draw the real one.'
+          : continentSketch
+            ? 'The land past the Bay is a sketch. Open the game once in this browser to draw the real one.'
+            : '';
+    note.textContent = hint || sketch;
   };
   const hintFor = (words) => {
     hint = words;
@@ -247,7 +286,15 @@ export function createMap({ onPick }) {
       gNames.append('text').attr('class', 'city').attr('x', x + 5).attr('y', y + 3.5).text(c.name);
     }
     const [bx, by] = screen([bay.x0, bay.y0]);
-    if ((bay.x1 - bay.x0) * s0 * T.k > 110) gNames.append('text').attr('class', 'bayname').attr('x', bx + 5).attr('y', by + 14).text('Iliac Bay');
+    const bayWidthOnScreen = (bay.x1 - bay.x0) * s0 * T.k;
+    if (bayWidthOnScreen > 110) gNames.append('text').attr('class', 'bayname').attr('x', bx + 5).attr('y', by + 14).text('Iliac Bay');
+    // the Bay's regions are named once the Bay is wide enough to hold them, as the held map names them off the continent
+    if (bayWidthOnScreen < REGION_NAMES_FROM_PX) return;
+    for (const region of regionNames) {
+      const [x, y] = screen(region.at);
+      if (x < -60 || y < -10 || x > W + 60 || y > H + 10) continue;
+      gNames.append('text').attr('class', 'regionname').attr('x', x).attr('y', y).text(region.name);
+    }
   }
 
   function drawPicked() {

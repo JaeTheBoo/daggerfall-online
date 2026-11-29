@@ -311,7 +311,7 @@
   },
   {
     "name": "SMOOTH-LAND-INK-thinned-past-the-law",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "export const INK_THIN = 0.25;",
     "new": "export const INK_THIN = 2;",
     "tests": [
@@ -321,7 +321,7 @@
   },
   {
     "name": "SMOOTH-LAND-INK-the-zones-pieces-drawn-again",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "linkSteps(segs.filter((s) => s.kind === kind && !zone?.keys.has(segKey(s))), lines.points)",
     "new": "linkSteps(segs.filter((s) => s.kind === kind), lines.points)",
     "tests": [

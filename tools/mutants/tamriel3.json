@@ -283,7 +283,7 @@
   },
   {
     "name": "TAMRIEL3-a-label-for-a-province-with-no-land",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "if (!n) continue;\n    const [lx, ly] = labelPoint(mask, w, h);",
     "new": "const [lx, ly] = labelPoint(mask, w, h);",
     "tests": [
@@ -292,7 +292,7 @@
   },
   {
     "name": "TAMRIEL3-a-city-snaps-past-its-reach",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "let best = null, bd = CITY_SNAP_PX + 1e-9;",
     "new": "let best = null, bd = CITY_SNAP_PX * 4;",
     "tests": [
@@ -301,7 +301,7 @@
   },
   {
     "name": "TAMRIEL3-a-city-snaps-to-any-province",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "if (provinceKeyAt(Math.floor(x) + dx + 0.5, Math.floor(y) + dy + 0.5) === city.province) { bd = d; best = [Math.floor(x) + dx + 0.5, Math.floor(y) + dy + 0.5]; }",
     "new": "if (provinceKeyAt(Math.floor(x) + dx + 0.5, Math.floor(y) + dy + 0.5)) { bd = d; best = [Math.floor(x) + dx + 0.5, Math.floor(y) + dy + 0.5]; }",
     "tests": [
@@ -310,7 +310,7 @@
   },
   {
     "name": "TAMRIEL3-a-city-off-the-trace-snaps-anyway",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "if (!tamrielTrace()) return null;",
     "new": "if (false) return null;",
     "tests": [

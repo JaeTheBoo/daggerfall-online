@@ -36,6 +36,7 @@
 // imported from the classic window - one home, both skins.
 // ═══════════════════════════════════════════════════════════════════
 
+import { simplifyChain, SIMPLIFY_EPSILON } from './ink/mapLines.js';
 import { CLIMATES, getPixelFromPixelID } from '../formats/mapsFile.js';
 import { SCALED_OCEAN_ELEVATION, BASE_HEIGHT_SCALE, STREAMING_TERRAIN_SCALE } from '../world/terrain/terrainSampler.js'; // AUDIT EV F-DOC7: one home for the byte*8 base term
 import { getPixelColorIndex, checkLocationDiscovered } from './travel/travelMapWindow.js';
@@ -336,53 +337,7 @@ export function reliefPoint(px, py, { heightBytes, width, height }, lift = 0) {
  *  they do at every junction. */
 export const RELIEF_LIFT = Object.freeze({ stream: 0.08, river: 0.11, track: 0.14, trunk: 0.2, route: 0.35 });
 
-/** RZ1 - Ramer-Douglas-Peucker, run BEFORE the corner cut. A traced
- *  chain walks map pixels, so a road running east-north-east is a
- *  staircase whose steps are an artifact of the grid, not of the road.
- *  Simplifying first drops those: a 24-pixel staircase collapses to a
- *  straight line, while a road that genuinely turns keeps its corner
- *  and sheds the pixels along its legs. The tolerance is just under one
- *  pixel: a diagonal step sits at most ~0.71 off its line. */
-export const SIMPLIFY_EPSILON = 0.9;
-/** AUDIT-MAP A4: ITERATIVE. The recursive form sliced the line at every
- *  split and recursed on both halves, and a long regular zigzag (a
- *  pathological chain, ~20k points at amplitude 2) blew the call stack -
- *  a hard crash of the ink model. An explicit stack of index ranges and
- *  a keep mask give the SAME answer (the farthest point of each range,
- *  first maximum, strictly over eps) with no recursion and no copies. */
-export function simplifyChain(line, eps = SIMPLIFY_EPSILON) {
-  if (line.length < 3) return line.slice();
-  const keep = new Uint8Array(line.length);
-  keep[0] = 1;
-  keep[line.length - 1] = 1;
-  const stack = [[0, line.length - 1]];
-  while (stack.length) {
-    const [lo, hi] = stack.pop();
-    if (hi - lo < 2) continue;
-    const a = line[lo],
-      b = line[hi];
-    const dx = b.x - a.x,
-      dy = b.y - a.y;
-    const len = Math.hypot(dx, dy);
-    let idx = -1,
-      dmax = 0;
-    for (let i = lo + 1; i < hi; i++) {
-      const p = line[i];
-      const d =
-        len === 0 ? Math.hypot(p.x - a.x, p.y - a.y) : Math.abs(dy * p.x - dx * p.y + b.x * a.y - b.y * a.x) / len;
-      if (d > dmax) {
-        dmax = d;
-        idx = i;
-      }
-    }
-    if (dmax <= eps) continue;
-    keep[idx] = 1;
-    stack.push([idx, hi], [lo, idx]);
-  }
-  const out = [];
-  for (let i = 0; i < line.length; i++) if (keep[i]) out.push(line[i]);
-  return out;
-}
+export { simplifyChain, SIMPLIFY_EPSILON };
 
 /** RR1 - Chaikin's corner cut, two passes: every corner becomes two
  *  points a quarter of the way along each leg, and the line rounds. */
