@@ -129,26 +129,32 @@ const lawRun = (text, from, sets, dir) => {
   return spawnSync('bash', ['-c', `${head}${block}\n`, 'bash', dir], { encoding: 'utf8' });
 };
 
-test("beta stack: a stricter law the caller names is checked against its own words, written as dfo into the file of the side that reads it, and kept when a later run names none", () => {
+test("beta stack: a stricter law the caller names is checked against its own words, written as dfo into the file of the side that reads it, and kept when a later run names none; the account service's laws go into its file only while it runs on the box (mutants: the service's laws dropped; written across the line)", () => {
   const dir = mkdtempSync(join(tmpdir(), 'laws-')).replace(/\\/g, '/');
   const held = (f) => readFileSync(join(dir, 'secrets', f), 'utf8');
   try {
-    spawnSync('bash', ['-c', 'mkdir -p "$1/secrets"; printf "KEPT=1\\nARENA_PVP=closed\\n" > "$1/secrets/relay.env"; printf "KEPT=2\\n" > "$1/secrets/gs.env"', 'bash', dir]);
+    spawnSync('bash', ['-c', 'mkdir -p "$1/secrets"; printf "KEPT=1\\nARENA_PVP=closed\\n" > "$1/secrets/relay.env"; printf "KEPT=2\\n" > "$1/secrets/gs.env"; printf "KEPT=3\\n" > "$1/secrets/account.env"', 'bash', dir]);
     const run = (sets) => lawRun(script, ["STOCK_WORD='", '# Each law the caller names'], sets, dir);
     assert.equal(run([]).status, 0, 'no law named: nothing refused');
     assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=closed\n', 'and each file keeps what it held');
-    const all = [['ARENA_PVP', 'queue'], ['BOSS_BLOWS', 'server'], ['STOCK_LAW', 'takes,sea,prizes'], ['HANDOVER', 'on'], ['GS_EVENT_ASKS', 'server'], ['GS_VIT_BANK', 'off']];
+    const all = [['ARENA_PVP', 'queue'], ['BOSS_BLOWS', 'server'], ['STOCK_LAW', 'takes,sea,prizes'], ['HANDOVER', 'on'], ['GS_EVENT_ASKS', 'server'], ['GS_VIT_BANK', 'off'], ['LOST_SPOILS', 'home']];
     assert.equal(run(all).status, 0);
     assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=queue\nBOSS_BLOWS=server\nSTOCK_LAW=takes,sea,prizes\nHANDOVER=on\n', "the relay's four, the old line gone");
     assert.equal(held('gs.env'), 'KEPT=2\nGS_EVENT_ASKS=server\nGS_VIT_BANK=off\n', "the game server's two");
+    assert.equal(held('account.env'), 'KEPT=3\nHANDOVER=on\nLOST_SPOILS=home\n', "the account service's two, as the relay's homes hold the hand-over");
     assert.equal(run([['STOCK_LAW', 'all']]).status, 0);
     assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=queue\nBOSS_BLOWS=server\nHANDOVER=on\nSTOCK_LAW=all\n', 'a run that names one leaves the others');
-    for (const [k, v] of [['ARENA_PVP', 'on'], ['BOSS_BLOWS', 'all'], ['STOCK_LAW', 'takes,gold'], ['STOCK_LAW', 'takes,'], ['HANDOVER', 'refuse'], ['UNPROVED', 'log'], ['GS_EVENT_ASKS', 'on'], ['GS_VIT_BANK', 'log']]) {
+    for (const [k, v] of [['ARENA_PVP', 'on'], ['BOSS_BLOWS', 'all'], ['STOCK_LAW', 'takes,gold'], ['STOCK_LAW', 'takes,'], ['HANDOVER', 'refuse'], ['UNPROVED', 'log'], ['GS_EVENT_ASKS', 'on'], ['GS_VIT_BANK', 'log'], ['LOST_SPOILS', 'on']]) {
       const r = run([[k, v]]);
       assert.equal(r.status, 1, `${k}=${v} stops the run`);
       assert.match(r.stdout, new RegExp(`^${k} is .*, not ${v}$`, 'm'));
     }
     assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=queue\nBOSS_BLOWS=server\nHANDOVER=on\nSTOCK_LAW=all\n', 'a refused word writes nothing');
+    assert.equal(held('account.env'), 'KEPT=3\nHANDOVER=on\nLOST_SPOILS=home\n');
+    // with the account service across the line its file is the VPS's, and the VPS's stack names its laws there
+    assert.equal(run([['VAULT_AT', '10.66.0.2:8787'], ['HANDOVER', 'log'], ['LOST_SPOILS', 'page']]).status, 0);
+    assert.equal(held('relay.env'), 'KEPT=1\nARENA_PVP=queue\nBOSS_BLOWS=server\nSTOCK_LAW=all\nHANDOVER=log\n', "the relay's still");
+    assert.equal(held('account.env'), 'KEPT=3\nHANDOVER=on\nLOST_SPOILS=home\n', "the service's file untouched");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -185,28 +191,31 @@ test("the VPS stack: the hand-over law and the lost spoils' sender reach the ser
   assert.ok(vs.indexOf('LAWS="HANDOVER') < vs.indexOf('chown -R dfo:dfo "$APP" "$BETA"'), 'written before the files are owned and shut again');
 });
 
-test("the stacks: the staff's measure is one word for the three sides, off or on: the box's stack writes it into the relay's and the game server's files and the VPS's into the service's, and a run that names none keeps each", () => {
+test("the stacks: the staff's measure is one word for the three sides, off or on: the box's stack writes it into the relay's and the game server's files, and the service's while the service runs on the box; across the line the VPS's stack writes the service's; a run that names none keeps each (mutant: one box's service never hears it)", () => {
   const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const dir = mkdtempSync(join(tmpdir(), 'mlaws-')).replace(/\\/g, '/');
   const held = (f) => readFileSync(join(dir, 'secrets', f), 'utf8');
+  const files = ['relay.env', 'gs.env', 'account.env'];
   try {
     spawnSync('bash', ['-c', 'mkdir -p "$1/secrets"; for f in relay gs account; do printf "KEPT=1\\n" > "$1/secrets/$f.env"; done', 'bash', dir]);
     const box = (sets) => lawRun(script, ["STOCK_WORD='", '# Each law the caller names'], sets, dir);
     const vps = (sets) => lawRun(vs, ['LAWS="HANDOVER'], sets, dir);
     assert.deepEqual([box([]).status, vps([]).status], [0, 0]);
-    assert.deepEqual(['relay.env', 'gs.env', 'account.env'].map(held), ['KEPT=1\n', 'KEPT=1\n', 'KEPT=1\n'], 'never named: no line, so each side is off');
-    assert.deepEqual([box([['STAFF_METRICS', 'on']]).status, vps([['STAFF_METRICS', 'on']]).status], [0, 0]);
-    assert.deepEqual(['relay.env', 'gs.env', 'account.env'].map(held), ['KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\n']);
+    assert.deepEqual(files.map(held), ['KEPT=1\n', 'KEPT=1\n', 'KEPT=1\n'], 'never named: no line, so each side is off');
+    assert.equal(box([['STAFF_METRICS', 'on']]).status, 0);
+    assert.deepEqual(files.map(held), ['KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\n'], 'one box: one run turns on the tellers and the keeper');
+    assert.equal(box([['VAULT_AT', '10.66.0.2:8787'], ['STAFF_METRICS', 'off']]).status, 0);
+    assert.deepEqual(files.map(held), ['KEPT=1\nSTAFF_METRICS=off\n', 'KEPT=1\nSTAFF_METRICS=off\n', 'KEPT=1\nSTAFF_METRICS=on\n'], "across the line the box's stack leaves the service's file");
+    assert.equal(vps([['STAFF_METRICS', 'off']]).status, 0);
+    assert.equal(held('account.env'), 'KEPT=1\nSTAFF_METRICS=off\n', "and the VPS's stack writes it");
     assert.deepEqual([box([]).status, vps([['HANDOVER', 'log']]).status], [0, 0]);
-    assert.deepEqual(['relay.env', 'gs.env', 'account.env'].map(held), ['KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\n', 'KEPT=1\nSTAFF_METRICS=on\nHANDOVER=log\n'], 'unnamed: kept');
-    assert.deepEqual([box([['STAFF_METRICS', 'off']]).status, vps([['STAFF_METRICS', 'off']]).status], [0, 0]);
-    assert.deepEqual(['relay.env', 'gs.env'].map(held), ['KEPT=1\nSTAFF_METRICS=off\n', 'KEPT=1\nSTAFF_METRICS=off\n'], 'the old line gone');
+    assert.deepEqual(files.map(held), ['KEPT=1\nSTAFF_METRICS=off\n', 'KEPT=1\nSTAFF_METRICS=off\n', 'KEPT=1\nSTAFF_METRICS=off\nHANDOVER=log\n'], 'unnamed: kept');
     for (const run of [box, vps]) {
       const r = run([['STAFF_METRICS', 'log']]);
       assert.equal(r.status, 1);
       assert.match(r.stdout, /^STAFF_METRICS is off\|on, not log$/m);
     }
-    assert.equal(held('account.env'), 'KEPT=1\nHANDOVER=log\nSTAFF_METRICS=off\n', 'a refused word writes nothing');
+    assert.equal(held('account.env'), 'KEPT=1\nSTAFF_METRICS=off\nHANDOVER=log\n', 'a refused word writes nothing');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

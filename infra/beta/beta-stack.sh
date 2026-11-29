@@ -93,12 +93,12 @@ GS_AHEAD_M=${GS_AHEAD_M:-}
 case "$GS_AHEAD_M" in '' | [0-3] | [0-2].[0-9] | [0-2].[0-9][0-9]) ;; *) echo "GS_AHEAD_M is a number of metres from 0.5 to 3, not $GS_AHEAD_M"; exit 1 ;; esac
 # The stricter laws a deploy may name, each with the file of the side that reads it and the values it takes: the
 # arena's bouts between players (server/src/arenaPvp.js), who rolls a blow on a big boss (src/net/bossBlowLaw.js), what
-# the homes hold past the stock's proof (src/net/realm/stockBook.js), what a home took in unproved
-# (src/net/realm/handOverLaw.js), whether a home keeps what nothing proves (the same file), an event's asked foes
-# (game-server/src/eventAsks.js) and the bank a count keeps (game-server/src/seatVitals.js). Left unset, the file
-# keeps what it holds; with none there, as it was.
-# STAFF_METRICS is the staff's measure of the servers (src/net/metricsLaw.js): the homes and the game server each
-# count and tell the account service, so the one word goes into both files. The name METRICS is the relay's own.
+# the homes hold past the stock's proof (src/net/realm/stockBook.js), what a home took in unproved and whether it keeps
+# what nothing proves (src/net/realm/handOverLaw.js), an event's asked foes (game-server/src/eventAsks.js), the bank a
+# count keeps (game-server/src/seatVitals.js) and who sends a boss's lost spoils (server-account/src/lostSpoils.js).
+# Left unset, the file keeps what it holds; with none there, as it was. STAFF_METRICS is the staff's measure
+# (src/net/metricsLaw.js): the homes and the game server count it and the account service keeps it, so the one word
+# goes into all three files. The name METRICS is the relay's own.
 STOCK_WORD='(takes|sales|buys|wagers|sea|prizes)'
 LAWS="ARENA_PVP relay.env open|queue|closed
 BOSS_BLOWS relay.env page|log|server
@@ -108,7 +108,10 @@ UNPROVED relay.env refuse|keep
 GS_EVENT_ASKS gs.env page|log|server
 GS_VIT_BANK gs.env on|off
 STAFF_METRICS relay.env off|on
-STAFF_METRICS gs.env off|on"
+STAFF_METRICS gs.env off|on
+HANDOVER account.env off|log|on
+LOST_SPOILS account.env page|home
+STAFF_METRICS account.env off|on"
 while read -r name file takes; do
   said=${!name:-}
   [[ -z "$said" || "$said" =~ ^($takes)$ ]] || { echo "$name is $takes, not $said"; exit 1; }
@@ -253,9 +256,12 @@ fi
 if [ -n "$GS_AHEAD_M" ]; then
   sudo -u dfo -H env GS_AHEAD_M="$GS_AHEAD_M" bash -euo pipefail -c 'sed -i "/^GS_AHEAD_M=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_AHEAD_M=%s\n" "$GS_AHEAD_M" >> /srv/dfo/beta/secrets/gs.env'
 fi
-# Each law the caller names is written as dfo into the file of the side that reads it, and stays for later runs
+# Each law the caller names is written as dfo into the file of the side that reads it, and stays for later runs.
+# The account service's file is this box's only while the service runs here: across the line, vault-stack.sh names
+# the service's laws on the VPS.
 while read -r name file takes; do
   said=${!name:-}
+  [ "$file" != account.env ] || [ -z "${VAULT_AT:-}" ] || continue
   if [ -n "$said" ]; then
     sudo -u dfo -H env N="$name" V="$said" F="$BETA/secrets/$file" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
   fi
@@ -480,8 +486,12 @@ beta-gs.daggerfalljs.dev {
 }
 
 $RELAY_LINK
+
+# What else this box serves writes its own site here, as beta-page.sh writes the page's.
+import sites/*.caddy
 EOF
-(set -a && { [ ! -f "$LOAD_ENV" ] || . "$LOAD_ENV"; } && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1)
+mkdir -p /etc/caddy/sites
+(set -a &&{ [ ! -f "$LOAD_ENV" ] || . "$LOAD_ENV"; } && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1)
 systemctl reload caddy
 
 echo "== waiting for the services"

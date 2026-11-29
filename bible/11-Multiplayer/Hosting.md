@@ -28,9 +28,17 @@ thousands of sockets and paces them with BBR. `box-link.sh` makes the line, run 
 the VPS's account service: its config, its unit and its site on the line. `beta-stack.sh` makes the dedicated box's
 services: keys, the beta's configs, the relay's rooms laid out for its count, the units and Caddy. With
 `VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `beta-page.sh` points
-a new build at the beta, swaps it in and serves it from the VPS. `grant-key.sh` gives the VPS the game server's grant
+a new build at the beta, swaps it in and serves it. `grant-key.sh` gives the VPS the game server's grant
 key. `secret-door.sh` lets a workflow send the box the Discord client secret. Both boxes write their configs with
 `betaConfigs.mjs`.
+
+**One box** runs the whole beta when `beta-stack.sh` has no `VAULT_AT`. The account service then runs beside the
+relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`)
+go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `beta-page.sh` writes the
+page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
+`beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`, a worktree with
+its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page, with the staff page at
+`/staff/`, answers at `beta.daggerfalljs.dev` once that name points at the box.
 
 **The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
 leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
@@ -304,14 +312,15 @@ game server reads two: `GS_EVENT_ASKS` (`page`, `log` or `server`) and `GS_VIT_B
 written as `dfo` into the file of the side that reads it and stays there; a run that names none keeps each file.
 
 The account service reads `HANDOVER` too, and `LOST_SPOILS` (`page` or `home`). `vault-stack.sh` writes a named one
-into the service's own file, whose names stand over its config's. The deploy hands both scripts the same names, so
+into the service's own file, whose names stand over its config's. On one box, `beta-stack.sh` writes it there. The deploy hands both scripts the same names, so
 one word sets the relay's homes and the service together.
 
 **The staff's measure.** `STAFF_METRICS` (`off` or `on`) is one word for three sides. `beta-stack.sh` writes a named
-one into the relay's file and the game server's, and `vault-stack.sh` into the account service's. On, the homes
-and the game server count and tell the service once a minute, and the service keeps it and serves it to its admins
-(`Staff-Metrics-Service.md`). Never named, no file holds a line and each side is off. Name it to both scripts in
-one deploy: tellers with no keeper are answered `not-found`. The game server posts to the address its grants go
+one into the relay's file and the game server's, and into the account service's when the service runs on the box.
+Across the line, `vault-stack.sh` writes the service's. On, the homes and the game server count and tell the service
+once a minute, and the service keeps it and serves it to its admins (`Staff-Metrics-Service.md`). Never named, no
+file holds a line and each side is off. Across the line, name it to both scripts in one deploy: tellers with no
+keeper are answered `not-found`. The game server posts to the address its grants go
 to, so no other address is set. The name `METRICS` is not used: on the relay and the service it is the request
 counter's binding.
 
@@ -592,3 +601,5 @@ character, and a malformed frame's close writes no line.
   syncs.
 - The desktop client serves the page packed in its own release, so a page gate on live would refuse every client
   until a client release of the server's build reached it.
+- On one box the desktop app's own files (`/var/www/dfo-beta-client`) start empty, so a desktop copy finds no update
+  there until they are copied from the VPS.
