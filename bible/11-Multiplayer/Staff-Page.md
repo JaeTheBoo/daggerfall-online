@@ -26,6 +26,14 @@ link to sign in.
 character's home has one every minute or few. So a homes' batch older than `PLAYERS_FRESH_MS` (5 minutes) means no
 one is on, and the tile shows 0. Homes that never sent show `-`.
 
+**The map** (`staff/app/mapView.js`) draws Tamriel as the player's game draws it, from what the game kept in this
+browser. Past the Bay it reads the game's own trace (IndexedDB `dfo-tamriel-boot`, read only; `continent.js`). It
+draws the coast, the province borders and the names with the held map's own functions (`src/ui/tamrielTracedLines.js`),
+and names a place past the Bay from the trace. Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK`
+from the game's store (`bayLand.js`): the game's water rule, and each region's dashed border and name. A browser that
+never opened the game draws the authored shape, and the map says it is a sketch. Dots and rooms stand under the
+servers' own fit either way.
+
 **The Actions tab** (`staff/app/actionsTab.js`) lists, each row with the acts it offers (`actionsModel.js`):
 
 | Card | Route | Acts | Who |
@@ -71,5 +79,6 @@ the beta's account config, and stops if the live config names it. Live never set
 ## Tests
 
 `staffgamedoor.test.js` holds the door and the struck list. `staffactions.test.js` holds the tab's view models, its
-door against a made-up service, and its made-up answers. `model.test.js` holds Players online. The mutant records are
+door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
+holds the map's reads, its lines and its names. The mutant records are
 `tools/mutants/staff-game-door.json`.
