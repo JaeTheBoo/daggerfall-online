@@ -61,7 +61,7 @@ import { loadBackPicture } from './eotbHolsterFlail.js';   // FLAIL-BACK: a flai
 import { withoutShield, loadShieldPicture } from './layeredShield.js';   // LAYERED-SHIELD: the body's marks are read without the shield it carries
 import { playerEntity } from '../../characters/playerEntity.js';   // WORN-ARMOUR: whose armour
 import { drawnEquipTable } from '../../systems/capeShown.js';   // WORN-ARMOUR: what they wear; CAPE-TOGGLE: as it is drawn
-import { horseLookCode, horseLookOfCode, lookSuffix } from '../../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look
+import { horseLookCode, horseLookOfCode, lookSuffix, wearsMountLook } from '../../systems/horse/horseCoats.js';   // COATS1: the ridden horse's look
 import { getMeleeWeaponAnimTime } from '../../characters/weaponStates.js';   // [IL] GetMeleeAnimTickTime reads FormulaHelper's own
 import { setPlayerTorchOffsetOverride, setPlayerWaistLightOverride } from '../../systems/playerTorch.js';   // [IL] TorchOffset writes PlayerTorch's position; HT-WAIST: and the lantern at the waist lights from where it hangs
 import {
@@ -76,6 +76,7 @@ import { myWeaponGlow, createSpriteGlow, setSpriteGlow, heldGlowPx, heldGlowReco
 import { createQuiverArt, loadQuiverArrow, quiverRidesWith, BACK_QUIVER } from './eotbQuiver.js';   // QUIVER: a bow's quiver on the back
 import { createBackShieldArt, backShieldSeen, BACK_SHIELD } from './eotbBackShield.js';   // BACK-SHIELD: a sheathed layered body's shield on its back
 import { ammoCountFor } from '../../systems/inventory.js';   // QUIVER: arrows in it, with no rig to say
+import { ghostSelfVeil } from '../../systems/toybox/toyboxGhost.js';   // the toybox's ghost: my own body drawn see-through
 
 /** PlayerHeightChanger's controllerStandingHeight, the capsule the
  *  billboard's parent sits at the centre of - the fallback when a
@@ -449,14 +450,18 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
   }
 
   const cacheKey = (s) => `${s.archive}:${s.rec}`;
-  async function pixels(key) {
-    let p = decoded.get(key);
+  /** A horse that wears a mount look, bought with Aurum, is dyed over the game's own picture, never the player's. */
+  const gameArt = (sprite) => !!sprite?.horse && wearsMountLook(sprite.horse);
+  const slotOf = (sprite) => (gameArt(sprite) ? `${sprite.key}#game` : sprite.key);
+  async function pixels(key, own = true) {
+    const slot = own ? key : `${key}#game`;
+    let p = decoded.get(slot);
     if (!p) {
       const url = urlFor(key);
       if (!url) return null;
-      p = decode(url);
-      decoded.set(key, p);
-      p.then((img) => { if (decoded.get(key) === p) decoded.set(key, img); }, () => { if (decoded.get(key) === p) decoded.delete(key); });   // AUDIT FB1022d D4: let go in flight, gone
+      p = decode(url, { own });
+      decoded.set(slot, p);
+      p.then((img) => { if (decoded.get(slot) === p) decoded.set(slot, img); }, () => { if (decoded.get(slot) === p) decoded.delete(slot); });   // AUDIT FB1022d D4: let go in flight, gone
     }
     return p;
   }
@@ -468,12 +473,12 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
     // peer's outfit or horse look can be mine too) is uploaded again
     if (have && !(have instanceof Promise) && renderer.textures?.has && !renderer.textures.has(cacheKey(s).replace(':', '_'))) { tex.delete(cacheKey(s)); have = undefined; }
     // AUDIT: a frame drawn before its weapon's picture came is decoded again (the picture is asked for again)
-    if (have && !(have instanceof Promise) && have.retryAt != null && clock() >= have.retryAt) { tex.delete(cacheKey(s)); decoded.delete(s.key); evictHeld(renderer, cacheKey(s).replace(':', '_')); have = undefined; }
+    if (have && !(have instanceof Promise) && have.retryAt != null && clock() >= have.retryAt) { tex.delete(cacheKey(s)); decoded.delete(slotOf(s)); evictHeld(renderer, cacheKey(s).replace(':', '_')); have = undefined; }
     if (have && !(have instanceof Promise)) return have;
     if (have !== undefined) return null;                // in flight, or failed
     if (!urlFor(s.key)) { tex.set(cacheKey(s), null); return null; }
     const p = (async () => {
-      const img = await pixels(s.key);
+      const img = await pixels(s.key, !gameArt(s));
       const riders = s.horse ? await ridersReady() : null;   // AUDIT-STOREFRONT: the rider the dye spares
       if (tex.get(cacheKey(s)) !== p) return null;   // COATS1: let go while in flight (a look left behind) - never uploaded
       if (!img) throw new Error(`${s.key}: no art`);
@@ -1166,7 +1171,7 @@ export function createEotbBody({ count = spriteCount, urlFor = eotbSpriteUrl, de
       // which their swing reads. In the saddle too (the horse's picture faces as the rider's does); none in first person
       const seen = FP ? null : portrayedYaw(shown.orientation, [cam.pos[0] - cam.feet[0], 0, cam.pos[2] - cam.feet[2]]);
       facingDrawn = seen === null ? null : { yaw: seen, turn: turnYaw() ?? seen };
-      batch.conceal = material();
+      batch.conceal = material() ?? ghostSelfVeil();   // the toybox's ghost: my own sprite see-through
       // AUDIT DEEP R-2: under the travel view the quad turns to the VIEW's eye (and leans with the flats) - on the
       // traveller's own heading it went edge-on as the view orbited, a sliver at 90 degrees, mirrored at 180
       const by = face ? face.yaw : cam.yaw;

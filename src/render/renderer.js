@@ -10,6 +10,7 @@
 import { CLOUD_SHADOW_GLSL, cloudFarOf } from './cloudShadow.js';   // EE5 / VC4: the cloud shadow's reader - VC6c's one home, shared with the air pass's shafts; OW-HORIZON: and the ground past its square
 import { BAYER_GLSL, DISSOLVE_GLSL } from './orderedDither.js';   // SHIP-FADE: the mesh shader's dissolve over the port's one bayer4
 import { pixelFadeShare } from './pixelFade.js';   // MID-RING: a just-built pixel's tint, eased out (a leaf)
+import { fitToTextureLimit } from '../formats/resample.js';   // a picture past the device's texture limit, shrunk to fit
 import { LPT_FS_HEAD, LPT_FS_KEEP, LPT_FS_TEXEL } from './lowPolyTreesGlsl.js';   // LPT1: a low-poly tree's fragment half, both lanes' billboard shaders
 import { LPT_IMPOSTOR_LIGHT } from '../world/lowPolyTrees.js';   // FLORA-GROUND: the sky's light a tree's faces take (a leaf: no imports of its own)
 import { FOG_GLSL } from './fogGlsl.js';
@@ -727,6 +728,7 @@ import { boundsOf, spherePlanes, sphereInPlanes, batchVisible, batchSphere, ZERO
 import { billboardKey, sortByKey } from './billboardKey.js';   // AUDIT 68 S16-bbkey-stale-shadow-reach: the batch's texture key - one home with the two replays; LA-COST2: and the cutout pass's sort by it
 import { cullDisabled } from './frustum.js';   // PERF-CROWD2: the billboard pass culls for every host, so no host can forget to
 import { getPref } from '../systems/uiPrefs.js';   // GRAIN2: the ground-sharpness dial, read where the tile array is built
+import { paintedUpload, paintedGlow } from './paintedOverride.js';   // the player's own picture for one the port paints
 import { puddleProxyOn } from '../systems/weather/wetness.js';   // Full tier owns puddle colour; Wet keeps winGlint
 import { WET_PROXY_GATE } from './puddleProxyGlsl.js';
 
@@ -1611,7 +1613,7 @@ import { ecotoneGlsl, ECO_UNITS } from './ecotoneGlsl.js';   // ECOTONE1: the gr
 import { snowCoverGlsl, TWIN_LAYERS, SNOW_LINES_UNIT, SNOW_TILE_M } from './snowCoverGlsl.js';   // PRECIP4: the snow the ground keeps - the chunk, a twin set's summer half, the frame's lines' unit
 import { snowCapGlsl } from './snowCapGlsl.js';   // PEAKS1: a steep face over the cap's line is bare rock
 import { SNOW_VS, snowTerrainFs, SNOW_UNITS, SNOW_LAYER, snowSurfaceRise } from './snowfallGlsl.js';   // SNOWFALL1: the mod's snow surface, lit as the ground is
-import { GLOW_SPRITE_VS, GLOW_SPRITE_FS, GLOW_FIELD_VS, GLOW_FIELD_FS, GLOW_FIELDS_MAX, GLOW_REACH_MAX, glowFieldReach, GLOW_MESH_FS, GLOW_CLOCK_PERIOD, GLOW_CHARGE_PULL, GLOW_DRAWS_MAX, GLOW_DEPTH_FLOOR, glowUnit, glowMeshVs, glowRingDraws, GLOW_WORLD_VS, GLOW_WORLD_FIELDS_MAX, glowWorldFs } from './weaponGlowGlsl.js';   // WEAPON-GLOW1: a weapon's element, drawn
+import { GLOW_SPRITE_VS, GLOW_SPRITE_FS, GLOW_FIELD_VS, GLOW_FIELD_FS, GLOW_FIELDS_MAX, GLOW_REACH_MAX, glowFieldReach, GLOW_MESH_FS, GLOW_CLOCK_PERIOD, GLOW_CHARGE_PULL, GLOW_DRAWS_MAX, GLOW_DEPTH_FLOOR, glowUnit, glowMeshVs, glowRingDraws, GLOW_WORLD_VS, GLOW_WORLD_FIELDS_MAX, glowWorldFs, glowFieldKey } from './weaponGlowGlsl.js';   // WEAPON-GLOW1: a weapon's element, drawn
 const GLOW_WORLD_FS = glowWorldFs(GLOW_SPRITE_FS, FOG_GLSL);   // AUDIT BACK-HOLSTER A7: the world picture's outline, fogged
 const SNOW_UNIT_LIST = Object.entries(SNOW_UNITS);   // AUDIT ENVIRONS P1: the five pictures' units, listed once
 
@@ -1743,6 +1745,7 @@ export class Renderer {
     const gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance' });
     if (!gl) throw new Error('WebGL2 required');
     this.gl = gl;
+    this._textureLimit = 0;   // MAX_TEXTURE_SIZE, read on the first upload (textureLimit)
     this._shadowCacheWanted = true;   // SC1: the static shadow cache's door (setShadowCache - the lane's install reads the page's, shadowPass.js shadowCacheOn); CACHE-COPY: on, as SC1 built it
 
     // EL1: THE WORLD PROGRAM SET - mesh, character, billboard, terrain -
@@ -4088,6 +4091,7 @@ export class Renderer {
     gl.uniformMatrix4fv(u.model, false, modelMatrix);
     gl.uniform1f(u.skin, skin ? skin.pairs : 0);
     gl.uniform1i(u.look, g.code);
+    gl.uniform1i(u.glowSkin, g.skin ?? 0);   // a skin's own pattern in its look's code (the Tidebound Edge's)
     gl.uniform1f(u.level, g.level);
     gl.uniform1f(u.time, glowSeconds());
     gl.uniform3fv(u.ramp, g.ramp);
@@ -4161,7 +4165,7 @@ export class Renderer {
     this._wgm = {
       proj: at('uProj'), view: at('uView'), model: at('uModel'), skin: at('uSkin'), draws: at('uGlowDraw'), instanced: at('uGlowInstanced'),
       pull: at('uGlowPull'), useTex: at('uUseTex'), alphaCut: at('uAlphaCut'), look: at('uLook'), level: at('uLevel'), time: at('uTime'),
-      ramp: at('uRamp'), mode: at('uMode'), unit: at('uUnit'), origin: at('uGlowOrigin'),
+      ramp: at('uRamp'), mode: at('uMode'), unit: at('uUnit'), origin: at('uGlowOrigin'), glowSkin: at('uGlowSkin'),
     };
     this._use(p);
     gl.uniform1i(at('uTex'), 0);
@@ -5198,6 +5202,7 @@ void main() {
     gl.uniform2i(u.art, aw, ah);
     gl.uniform2i(u.fieldAt, wx, down);
     gl.uniform1i(u.look, glow.code);
+    gl.uniform1i(u.glowSkin, glow.skin ?? 0);   // a skin's own pattern in its look's code (the Tidebound Edge's)
     gl.uniform1f(u.level, glow.level);
     gl.uniform1f(u.time, glowSeconds());
     gl.uniform1f(u.dmax, glowFieldReach(glow.look));
@@ -5224,7 +5229,7 @@ void main() {
     const gl = this.gl;
     let byTex = this._glowFields.get(tex);
     if (!byTex) { byTex = new Map(); this._glowFields.set(tex, byTex); }
-    const flat = glow.code + 8 * ((cutL ? 1 : 0) + (cutR ? 2 : 0)) + 32 * (aw * 4096 + ah);
+    const flat = glowFieldKey(glow, cutL, cutR, aw, ah);   // a skin's its own: its reach and window are
     const key = world ? -1 - flat : flat;   // BACK-HOLSTER GLOW: a world picture's its own
     const hit = byTex.get(key);
     if (hit) { hit.used = ++this._glowFieldClock; return hit.tex; }
@@ -5291,6 +5296,7 @@ void main() {
     this._wgq = {
       dst: at('uDst'), canvas: at('uCanvas'), src: at('uSrc'), pad: at('uPad'), art: at('uArt'), fieldAt: at('uFieldAt'),
       look: at('uLook'), level: at('uLevel'), time: at('uTime'), ramp: at('uRamp'), dmax: at('uDmax'), reachMax: at('uReachMax'),
+      glowSkin: at('uGlowSkin'),
     };
     this._use(p);
     gl.uniform1i(at('uTex'), 0);
@@ -5308,7 +5314,7 @@ void main() {
     this._wgw = {
       vp: wat('uVP'), origin: wat('uOrigin'), right: wat('uRight'), up: wat('uUp'), size: wat('uSize'), pad: wat('uPad'), art: wat('uArt'),
       pull: wat('uPull'), src: wat('uSrc'), fieldAt: wat('uFieldAt'), look: wat('uLook'), level: wat('uLevel'), time: wat('uTime'),
-      ramp: wat('uRamp'), dmax: wat('uDmax'), reachMax: wat('uReachMax'),
+      ramp: wat('uRamp'), dmax: wat('uDmax'), reachMax: wat('uReachMax'), glowSkin: wat('uGlowSkin'),
     };
     this._use(w);
     gl.uniform1i(wat('uTex'), 0);
@@ -5509,7 +5515,7 @@ void main() {
     }
   }
 
-    drawScreenOverlayQuad(tex, u1, v1) {
+    drawScreenOverlayQuad(tex, u1, v1, alpha = 1) {   // `alpha` under 1: the picture blended (the toybox's ghost's own arms)
     const gl = this.gl;
     // AUDIT RETRO1 C2 (and its second pass, F8/G4): a retro world is PRESENTED before the first-person overlay, on
     // either lane - the lane's shaders end in elEncode, display bytes, and the Weapon Widget's path (drawScreenQuad)
@@ -5531,8 +5537,12 @@ void main() {
     this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
     gl.uniform1i(this._overlay.tex, 0);
     gl.uniform2f(this._overlay.uv1, u1, v1);
+    const a = alpha >= 0 && alpha < 1 ? alpha : 1;
+    gl.uniform1f(this._overlay.alpha, a);
     this._open2D(this._overlayVAO);   // PERF-2D
+    if (a < 1) { gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); }
     gl.drawArrays(gl.TRIANGLE_FAN, 0, 4);
+    if (a < 1) gl.disable(gl.BLEND);
     this.stats.texBinds++; this.stats.draws++;
     if (strip) gl.viewport(0, 0, this.canvas.width, this.canvas.height);   // the 2D pass's whole canvas back
   }
@@ -5552,13 +5562,15 @@ void main() { vUV = (aPos * 0.5 + 0.5) * uUV1; gl_Position = vec4(aPos, 0.0, 1.0
 precision highp float;
 in vec2 vUV;
 uniform sampler2D uTex;
+uniform float uAlpha;
 out vec4 outColor;
-void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = vec4(t.rgb, 1.0); }`;
+void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = vec4(t.rgb, uAlpha); }`;
       if (start) return startPrograms(gl, [[vs, fs]]);   // BOOT-COMPILE: the warm's start (warmSteps) - compiled, never waited on
       this.overlayProgram = this._buildProgram(vs, fs);
       this._overlay = {
         tex: gl.getUniformLocation(this.overlayProgram, 'uTex'),
         uv1: gl.getUniformLocation(this.overlayProgram, 'uUV1'),
+        alpha: gl.getUniformLocation(this.overlayProgram, 'uAlpha'),
       };
       const vao = gl.createVertexArray();
       this._bindVao(vao);
@@ -5608,6 +5620,11 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     this._uploadSink?.(false, key);
     return true;
   }
+  /** The largest texture this device takes on a side (MAX_TEXTURE_SIZE), read once; 2048 where it cannot say. */
+  textureLimit() {
+    if (!this._textureLimit) this._textureLimit = Number(typeof this.gl?.getParameter === 'function' ? this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) : 0) || 2048;
+    return this._textureLimit;
+  }
   uploadTexture(archive, record, color32, opts = {}) {
     // (see textureParams below - the decision is pure and pinned there)
     // AUDIT 19 F10: the SAMPLING MODE is part of the key. The cache is
@@ -5632,7 +5649,9 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       this.textures.delete(key);
       if (old) this.gl.deleteTexture(old);
     }
+    color32 = paintedUpload(this, archive, record, opts) ?? color32;   // a picture the port paints: the player's own in its place
     const gl = this.gl;
+    color32 = fitToTextureLimit(color32, this.textureLimit());   // a picture past what this device takes (a player's own, a mod's) is shrunk, never refused
     const tex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, tex);
     this._tex0Bound = null;   // PERF-TEX3: this path owns unit 0 - the shadow may not speak for it
@@ -7199,6 +7218,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
     if (opts.white) this.emissionWhite.add(key);
     if (opts.window) (this.windowMasks ??= new Set()).add(key);   // RW1: DFU's window mask - the rooms' glass outdoors, the street's indoors
     if (this.emissionTextures.has(key)) return this.emissionTextures.get(key);
+    color32 = paintedGlow(this, archive, record, color32, opts) ?? color32;   // and its glow, from the player's own picture
     const gl = this.gl;
     const tex = gl.createTexture();
     this._activeTexture(gl.TEXTURE1);
@@ -8876,6 +8896,7 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
       gl.uniform2i(u.art, aw, ah);
       gl.uniform2i(u.fieldAt, wx, down);
       gl.uniform1i(u.look, glow.code);
+      gl.uniform1i(u.glowSkin, glow.skin ?? 0);   // a skin's own pattern in its look's code (the Tidebound Edge's)
       gl.uniform1f(u.level, glow.level);
       gl.uniform1f(u.time, glowSeconds());
       gl.uniform1f(u.dmax, glowFieldReach(glow.look));

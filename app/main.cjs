@@ -146,7 +146,7 @@ app.on('second-instance', () => {
   if (w) { if (w.isMinimized()) w.restore(); w.focus(); }
 });
 
-// DA11 (2026-09-30, Mac: "Everytime DFO updates, even with the launcher, it deletes itself"): packaged, the built
+// DA11 (2026-09-30, Mac: "Everytime Daggerfall Online updates, even with the launcher, it deletes itself"): packaged, the built
 // site rides INSIDE app.asar (app/package.json `files`) - one file, where it was 18,354 loose ones under
 // resources/dist. A Windows update is electron-builder's silent NSIS: the old uninstaller moves every installed
 // file out, then the new installer unpacks every new one and copies it in, a file at a time with no window up.
@@ -173,6 +173,7 @@ const CONFIG_FILE = () => path.join(app.getPath('userData'), 'config.json');
 const { GAME_ENTRY, parseManifestFile, routeFor, gameAssetsOf, versionOfTag } = require('./lib/gameChannel.cjs');
 const { openGameStore, loadSeed } = require('./lib/gameStore.cjs');
 const { switchesReadyGame } = require('./lib/readyGameSwitch.cjs');
+const { liveDiscordInvite } = require('./lib/discordInvite.cjs');   // the service's invite, the built-in one if it gives none
 const { turnGpuCache } = require('./lib/gpuCacheTurn.cjs');
 const GAME_SEED = path.join(__dirname, 'game-seed.json');
 const GAME_ROOT = () => path.join(app.getPath('userData'), 'Game');
@@ -418,18 +419,18 @@ const LAUNCHER_URL = 'dagger://launcher/index.html';
 // launcher's page (package.json build.files) and read from the source tree when the shell runs unpacked.
 const MENU_PAD = app.isPackaged ? path.join(LAUNCHER_DIR, 'menuPad.js') : path.join(__dirname, '..', 'src', 'ui', 'menu', 'menuPad.js');
 // AUDIT BR5: the launcher's wordmark is the product's logo, and the logo is the GAME's own file
-// (src/assets/branding/dfo-online.png, BR5) - packed beside the launcher's page as the pad module is and read from
+// (src/assets/branding/daggerfall-online.png, BR5) - packed beside the launcher's page as the pad module is and read from
 // the source tree unpacked, so the launcher can never draw a logo the game does not.
 // The documents' versions a new account agrees to are the game's own (src/net/legalLaw.js), packed beside the shell's
 // modules and read from the source tree unpacked, so a realm's launcher never sends versions the game does not.
 const LEGAL_LAW = app.isPackaged ? path.join(__dirname, 'lib', 'legalLaw.js') : path.join(__dirname, '..', 'src', 'net', 'legalLaw.js');
-const LAUNCHER_LOGO = app.isPackaged ? path.join(LAUNCHER_DIR, 'dfo-online.png') : path.join(__dirname, '..', 'src', 'assets', 'branding', 'dfo-online.png');
+const LAUNCHER_LOGO = app.isPackaged ? path.join(LAUNCHER_DIR, 'daggerfall-online.png') : path.join(__dirname, '..', 'src', 'assets', 'branding', 'daggerfall-online.png');
 /** A realm's copy shows the realm's own page where the launcher's page stands. */
 const launcherPageOf = (rel) => (REALM && rel === 'index.html' ? REALM.launcher : rel);
 async function serveLauncherFile(parts) {
   const p = parts.length === 1 && parts[0] === 'menuPad.js'
     ? MENU_PAD
-    : parts.length === 1 && parts[0] === 'dfo-online.png'
+    : parts.length === 1 && parts[0] === 'daggerfall-online.png'
       ? LAUNCHER_LOGO
       : path.normalize(path.join(LAUNCHER_DIR, launcherPageOf(parts.length ? parts.join('/') : 'index.html')));
   if (p !== MENU_PAD && p !== LAUNCHER_LOGO && !p.startsWith(LAUNCHER_DIR + path.sep)) return new Response('forbidden', { status: 403 });
@@ -529,10 +530,10 @@ function handleDagger(req) {
 // check's own request - asked beside it at launch, under its two gates -
 // and its answer is kept in news.json, so the panel is never empty while
 // the next one is asked for, or when GitHub does not answer.
-const RELEASES_LATEST_API = 'https://api.github.com/repos/Lattymoy/daggerfall-js-source/releases/latest';
-const RELEASES_LIST_API = 'https://api.github.com/repos/Lattymoy/daggerfall-js-source/releases?per_page=20';
-const RELEASES_TAG_API = 'https://api.github.com/repos/Lattymoy/daggerfall-js-source/releases/tags/';   // + the hosting pin's tag
-const RELEASES_PAGE = 'https://github.com/Lattymoy/daggerfall-js-source/releases/latest';
+const RELEASES_LATEST_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases/latest';
+const RELEASES_LIST_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases?per_page=20';
+const RELEASES_TAG_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases/tags/';   // + the hosting pin's tag
+const RELEASES_PAGE = 'https://github.com/JaeTheBoo/dfo-online-releases/releases/latest';
 const { isNewerRelease } = require('./lib/updateCheck.cjs');
 const { updateTransport } = require('./lib/autoUpdate.cjs');
 const { UNLOAD_ASK, leaves, restartAsk, reinstallAsk, installFailedAsk, goesAhead } = require('./lib/shellDialogs.cjs');
@@ -955,7 +956,7 @@ app.on('will-quit', () => {
     const os = require('node:os');
     const { spawn } = require('node:child_process');
     const win = plan.kind === 'portable';
-    const script = path.join(os.tmpdir(), `dfo-swap-${process.pid}.${win ? 'cmd' : 'sh'}`);
+    const script = path.join(os.tmpdir(), `daggerfall-online-swap-${process.pid}.${win ? 'cmd' : 'sh'}`);
     fs.writeFileSync(script, swapScript(plan, { pid: process.pid, relaunch: swapRelaunch, args: swapRelaunch ? [PLAY_SWITCH] : [] }), { mode: 0o700 });
     let child;
     if (win) {   // wscript starts cmd in one hidden console (lib/selfSwap.cjs swapStarterVbs)
@@ -1012,7 +1013,7 @@ async function checkForUpdatesViaUpdater() {
   tellBox({
     type: 'info',
     message: `You're up to date`,
-    detail: `DFO Online v${app.getVersion()} is the latest release.`,
+    detail: `Daggerfall Online v${app.getVersion()} is the latest release.`,
   });
 }
 
@@ -1086,7 +1087,7 @@ async function checkForUpdates() {
     tellBox({
       type: 'info',
       message: `You're up to date`,
-      detail: `DFO Online v${app.getVersion()} is the latest release.`,
+      detail: `Daggerfall Online v${app.getVersion()} is the latest release.`,
     });
     return;
   }
@@ -1125,7 +1126,9 @@ async function fetchPackRange(url, start, end) {
   const watch = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), DOWNLOAD_STALL_MS); };
   watch();
   try {
-    const res = await gameFetch(url, { headers: { 'User-Agent': 'daggerfall-js-app', Range: `bytes=${start}-${end - 1}` }, signal: stop.signal });
+    // cache: 'no-store' - pieces of a pack never go into Chromium's HTTP cache: on Windows its disk cache refuses two
+    // pieces of one file at once (net::ERR_CACHE_OPERATION_NOT_SUPPORTED), and gameStore.stage asks for four
+    const res = await gameFetch(url, { headers: { 'User-Agent': 'daggerfall-js-app', Range: `bytes=${start}-${end - 1}` }, cache: 'no-store', signal: stop.signal });
     const contentRange = res.headers.get('content-range');
     if (res.status !== 206 || !res.body) { stop.abort(); return { status: res.status, contentRange, bytes: Buffer.alloc(0) }; }
     const reader = res.body.getReader();
@@ -1267,7 +1270,7 @@ async function checkForUpdatesLoudly() {
   if (g === 'installer') return currentUpdateTransport() === 'updater' ? checkForUpdatesViaUpdater() : checkForUpdates();
   const stays = 'your saves, settings and ARENA2 path all stay where they are.';
   if (g === 'offline') tellBox({ type: 'warning', message: 'Could not check for updates', detail: `GitHub was unreachable. The releases page is ${RELEASES_PAGE}.` });
-  else if (g === 'current') tellBox({ type: 'info', message: `You're up to date`, detail: `DFO Online v${gameVersion()} is the latest release.` });
+  else if (g === 'current') tellBox({ type: 'info', message: `You're up to date`, detail: `Daggerfall Online v${gameVersion()} is the latest release.` });
   else if (gameJob) tellBox({ type: 'info', message: `Version ${gameJob.version} is downloading`, detail: `You have v${gameVersion()}. Only the files that changed come down, and it plays the next time the game starts - ${stays}` });
   else if (updateReady?.game) tellBox({ type: 'info', message: `Version ${updateReady.version} is ready`, detail: `It plays the next time the game starts, or now from File > Restart to Update - ${stays}` });
   else tellBox({ type: 'info', message: `Updated to v${gameVersion()}`, detail: `Only the files that changed came down; Play runs it - ${stays}` });
@@ -1407,7 +1410,7 @@ function buildMenu() {
         {
           label: 'Locate ARENA2 Folder...',
           click: async () => {
-            // DA10: with the launcher open (the macOS menu bar is the app's), its own door - its Game files row says the answer
+            // With the launcher open (the macOS menu bar is the app's), its own door - its Game files row says the answer
             if (launcher) { launcherChooseFolder(); return; }
             const target = liveWindow();
             const dir = await locateArena2(target);
@@ -1505,7 +1508,7 @@ async function createWindow({ onShown = null } = {}) {
     width: 1280,
     height: 800,
     backgroundColor: '#111111',
-    title: 'DFO Online',
+    title: 'Daggerfall Online',
     show: !onShown,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -1639,7 +1642,8 @@ const LAUNCHER_LINKS = Object.freeze({
   steam: 'https://store.steampowered.com/app/1812390/',
   gog: 'https://www.gog.com/game/the_elder_scrolls_chapter_ii_daggerfall',
   site: 'https://daggerfalljs.dev/',
-  discord: 'https://discord.gg/jM2JdwSM8w',
+  // the invite opened when the account service gives none (lib/discordInvite.cjs)
+  discord: 'https://discord.com/invite/dfo-online',
   // the landing page's own link for the game files a Mac player can get (L5-3)
   zip: 'https://forums.dfworkshop.net/viewtopic.php?t=2360',
   ...(REALM ? REALM.links : {}),
@@ -1665,14 +1669,14 @@ const fromLauncher = (e) => !!launcher && e.sender === launcher.win.webContents 
 function openLauncherWindow() {
   const win = new BrowserWindow({
     width: 960,
-    height: 660,   // GPU-BACKEND-LAUNCHER: the Graphics option's room in the side column
+    height: 660,   // the Graphics option's room in the side column
     useContentSize: true,
     resizable: false,
     maximizable: false,
     fullscreenable: false,
     show: false,
     backgroundColor: '#0a0c11',
-    title: 'DFO Online',
+    title: 'Daggerfall Online',
     webPreferences: {
       preload: path.join(__dirname, 'launcherPreload.cjs'),
       contextIsolation: true,
@@ -2086,7 +2090,7 @@ ipcMain.on('launcher:act', async (e, msg) => {
     case 'reinstall': await reinstallFromLauncher(); break;
     case 'set-backend': setBackendFromLauncher(arg); break;
     case 'restart': restartFromLauncher(); break;
-    case 'open': if (Object.hasOwn(LAUNCHER_LINKS, arg)) shell.openExternal(LAUNCHER_LINKS[arg]); break;
+    case 'open': if (Object.hasOwn(LAUNCHER_LINKS, arg)) shell.openExternal(arg === 'discord' ? await liveDiscordInvite(net.fetch, LAUNCHER_LINKS.discord) : LAUNCHER_LINKS[arg]); break;
     case 'private-host': case 'private-join': case 'private-stop': await privateAct(action, arg); break;
     default: break;
   }

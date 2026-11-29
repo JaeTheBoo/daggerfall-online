@@ -79,7 +79,7 @@ export class ServiceFlowWindow {
   constructor(boxes = [], { onClose = null, graceMs = 0 } = {}) {
     this.boxes = [...boxes];
     this.onClose = onClose;
-    // QUEST-NOTE (2026-10-13, a player: "killed the mage in question, but DFO never popped up saying the mage was
+    // QUEST-NOTE (2026-10-13, a player: "killed the mage in question, but Daggerfall Online never popped up saying the mage was
     // killed"): A BOX THAT JUST APPEARED IS NOT CLOSED BY THE PRESS ALREADY ON ITS WAY. Online the game does not stop for
     // it, and the swing or the step that killed the foe closed the box the kill raised before a word of it was drawn.
     // A plain click-anywhere box ignores clicks and keys for `graceMs` after each box comes up (0: DFU's own, at once).

@@ -31,7 +31,7 @@ execFileSync(process.execPath, [join(ROOT, 'scripts/privateRelay.mjs')], { stdio
 const { Miniflare, supportedCompatibilityDate } = await import(createRequire(join(ROOT, 'app/package.json')).resolve('miniflare'));
 const host = await import(join(ROOT, 'app/private/host.mjs'));
 
-const dir = mkdtempSync(join(tmpdir(), 'dfo-private-'));
+const dir = mkdtempSync(join(tmpdir(), 'daggerfall-online-private-'));
 const server = await host.startHost({ dir, relayScript: join(ROOT, 'dist/private/relay.mjs'), Miniflare, compatibilityDate: supportedCompatibilityDate, port: 0, maxPlayers: 10, name: 'Probe' });
 const bridge = await host.startBridge({ host: '127.0.0.1', port: server.port });
 console.log(`== host ${server.url}, guest bridge ${bridge.url}`);

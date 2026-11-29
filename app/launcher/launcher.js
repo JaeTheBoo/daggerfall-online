@@ -1,10 +1,10 @@
-// DA8: THE LAUNCHER'S DRAW. It holds no state of its own: the shell sends
+// THE LAUNCHER'S DRAW. It holds no state of its own: the shell sends
 // the whole view (app/lib/launcherState.cjs viewOf) on every change, and
 // this paints it. Every word reaches the page as TEXT - the patch notes
 // included, which come from GitHub - through textContent and fresh
 // elements, never markup.
 //
-// DA10: the front door's regions - the patch notes (or the first run's
+// The front door's regions - the patch notes (or the first run's
 // card), the options, the status bar and PLAY. A button says WHICH action
 // it is (data-act, or its view entry); the shell decides what that does.
 'use strict';

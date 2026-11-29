@@ -34,6 +34,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const landing = read('index.html');
 const game = read('play/index.html');
+/** The account service's Discord link (server-account/src/discordLink.js), held to its parts in test/server/discordlink.test.js. */
+const DISCORD_LINK = 'https://daggerfall-accounts.mackcothran.workers.dev/v1/discord';
 
 // ── THE TWO DOCUMENTS ─────────────────────────────────────────────
 test('U60: the root document is a page about the game, and the game is at /play/', () => {
@@ -57,11 +59,11 @@ test('U60: the root document is a page about the game, and the game is at /play/
   // wordmark, under a whitelist of one; BR3 (Mac, 2026-09-14: "revert the
   // logo to the original Daggerfall Enhanced text") took it out again.
   // AUDIT BR5 (Mac, 2026-10-11: "Use the new logo") brings the whitelist of
-  // one back for the product's own logo, DFO Online's: the wordmark is that
+  // one back for the product's own logo, Daggerfall Online's: the wordmark is that
   // picture and nothing else is one. It is the GAME's own file, which the
   // build carries for the front door already - one copy, so public/brand/
   // stays untracked and the site cannot show a logo the game does not.
-  const LOGO = '<h1 class="wordmark"><img src="./src/assets/branding/dfo-online.png" alt="DFO Online" width="1232" height="1034" /></h1>';
+  const LOGO = '<h1 class="wordmark"><img src="./src/assets/branding/daggerfall-online.png" alt="Daggerfall Online" width="2033" height="687" /></h1>';
   assert.equal(landing.split(LOGO).length, 2, 'the wordmark is the product\'s logo, once');
   const drawn = landing.replace(LOGO, '').replace(/url\(data:font\/woff2;base64,[A-Za-z0-9+/=]+\)/g, '');
   assert.doesNotMatch(drawn, /<img\s|<canvas|<video|<picture|url\(/i, 'beyond the logo, the landing page draws nothing but CSS');
@@ -396,9 +398,9 @@ test('U63: the page is the pixel face\'s own idioms, not the shell it replaced',
   assert.match(skin, /0 -4px 0 var\(--brass\), 0 4px 0 var\(--brass\)/, '...which is the menu\'s gem');
   // AUDIT BR5: the wordmark is the product's logo again (BR3 had made it type), at the width the game's front door
   // gives it (src/ui/enhanced/enhancedStyle.js .px-wordmark:has(.brand-logo)), centred over the rule.
-  // BR6: the dragon mark's 234px, and 46.7vw - the height BR5's 64vw gave its 1.63:1
-  assert.match(css, /\.wordmark img \{ display: block; width: min\(234px, 46\.7vw\); height: auto; margin: 0 auto; transform: translateX\(-10%\); \}/, 'the logo, sized as the door\'s (and LOGO-CENTRE\'s shift)');
-  assert.ok(read('src/ui/enhanced/enhancedStyle.js').includes('.px-wordmark:has(.brand-logo) { width: min(234px, 36.4vw);'), '...whose 234px it shares');
+  // the door's 369px, and 73.6vw: the area rule's width for a phone's page (test/ui/brand.test.js)
+  assert.match(css, /\.wordmark img \{ display: block; width: min\(369px, 73\.6vw\); height: auto; margin: 0 auto; transform: translateX\(-0\.9%\); \}/, 'the logo, sized as the door\'s (and LOGO-CENTRE\'s shift)');
+  assert.ok(read('src/ui/enhanced/enhancedStyle.js').includes('.px-wordmark:has(.brand-logo) { width: min(369px, 57.4vw);'), '...whose 369px it shares');
   assert.doesNotMatch(css, /\.wordmark small/, 'the type wordmark\'s sub-line went with it');
   assert.match(css, /rgb\(243,239,44\)/, 'the classic shadowed-label pair, for what is live');
   assert.match(css, /text-shadow: 2px 2px 0 rgb\(93,77,12\)/);
@@ -406,7 +408,7 @@ test('U63: the page is the pixel face\'s own idioms, not the shell it replaced',
   // TWO PLAQUE SHAPES: the .plaque rule (worn by the door's Play/Install
   // pair - DA shipped the downloadable app and its Install stands beside
   // Play, same shape) and the asks' .ask at the top right, worn by
-  // Patreon's and Ko-fi's alike (SUPPORT1) - the same shape the About
+  // Patreon's (SUPPORT1) - the same shape the About
   // plaque has on the home face. PLUS-SITE (2026-10-07, Mac: "do the same
   // thing for our website"): those two keep the About plaque's own edge
   // as the page's fallback, and every OTHER box the page declares is one
@@ -442,7 +444,7 @@ test('U63: the page is the pixel face\'s own idioms, not the shell it replaced',
     // REL5 (2026-09-29): Install lands on the desktop app's own entry, where each platform's file is
     // one click - it used to open a GitHub release page of eleven files, updater manifests among them
     ['Install', '#desktop'],
-    ['Discord', 'https://discord.gg/jM2JdwSM8w'],
+    ['Discord', DISCORD_LINK],
   ], 'the door carries Play, Install and Discord, and nothing else wears the plaque');
   assert.match(skin, /\.px-about \{[\s\S]{0,400}border: 2px solid #7d7460/, '...which is the About plaque\'s own shape');
   // The foot is the home face's three zones.
@@ -468,14 +470,13 @@ test('U63: the fi ligature is off - "files" is not "Ales", on the site AND in th
 // site cleanup; the no-raster law above is its successor.)
 
 // ── U64: THE DOMAIN, AND THE HAT ──────────────────────────────────
-test('U64 + PATREON1 + SUPPORT1: the corner asks are Patreon then Ko-fi, each a plaque with its mark drawn, near the top - the page\'s only asks, and every ask the project makes names the same two (Mac, 2026-10-05: "I want to add the kofi link in addition to the patron on the website")', () => {
+test('U64 + PATREON1 + SUPPORT1: the corner ask is Patreon, a plaque with its mark drawn, near the top - the page\'s only ask, and every ask the project makes names the same one', () => {
   const css = landing.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
   // THE ASKS, in the order the game's own door shows them, at SUPPORT_ASKS' addresses - and nothing else on the page
-  // asks: not a banner, not a badge, and not an <img> (an image would be a second raster beside the logo, the one
-  // picture this site carries - AUDIT BR5). PATREON1 (2026-09-25, "Replace website KOFI with patreon") had made Patreon
-  // the only one; SUPPORT1 put Ko-fi back beside it, at Mac's new page.
+  // asks: not a banner, not a badge, not a Ko-fi, and not an <img> (an image would be a second raster beside the logo,
+  // the one picture this site carries - AUDIT BR5).
   const asks = [...landing.matchAll(/href="(https:\/\/(?:www\.)?(?:patreon\.com|ko-fi\.com)\/[\w/-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(asks, SUPPORT_ASKS.map((a) => a.url), 'the two asks, Patreon first, and no other');
+  assert.deepEqual(asks, SUPPORT_ASKS.map((a) => a.url), 'Patreon\'s ask, and no other');
   const open = landing.indexOf('<nav class="asks" aria-label="Support">');
   assert.ok(open > 0, 'the asks are one labelled row');
   const row = landing.slice(open, landing.indexOf('</nav>', open));
@@ -485,26 +486,26 @@ test('U64 + PATREON1 + SUPPORT1: the corner asks are Patreon then Ko-fi, each a 
     assert.equal(`Support on ${a.name}`, a.label, `${a.name}: the site says what the game's door says`);
   }
   assert.doesNotMatch(landing, /<img[^>]*(patreon|ko-?fi)/i, 'no badge image');
-  assert.doesNotMatch(landing, /ko-fi\.com\/dfjs/, 'U64\'s Ko-fi page is not the project\'s any more');
+  assert.doesNotMatch(landing, /ko-?fi/i, 'the page asks on no Ko-fi');
   // Near the top, out of the wordmark's way, and a thumb's target each.
   assert.match(css, /\.asks \{ position: absolute; top: 0; right: 0; z-index: 2;/);
   assert.match(css, /\.ask \{[\s\S]{0,600}min-height: 44px;/);
-  // THE DOOR IS THE ASKS' ROOM, at every width. Two plaques reach over the wordmark on a short window, so the door
-  // starts below them: the row's foot is its margin, the plaque's border and padding, and the tallest drawing (a
-  // drawing is laid out whole - the mug's steam included - so the tallest sets the row).
+  // THE DOOR IS THE ASKS' ROOM, at every width. The plaque reaches over the wordmark on a short window, so the door
+  // starts below it: the row's foot is its margin, the plaque's border and padding, and the taller of the tallest
+  // drawing (laid out whole) and the words' line.
   const tallest = Math.max(...SUPPORT_ASKS.map((a) => a.art.length)) * MARK_PX;
+  const words = Number(css.match(/\.ask \{[\s\S]*?font-size: (\d+)px;/)[1]) * Number(css.match(/body \{[^}]*line-height: ([\d.]+);/)[1]);
   const margin = Number(css.match(/\.asks \{[^}]*margin: (\d+)px;/)[1]);
   const pad = Number(css.match(/\.ask \{[\s\S]*?padding: (\d+)px 16px;/)[1]);
-  const plaque = 2 * 2 + 2 * pad + tallest;
-  assert.equal(plaque, 46, 'PATREON1\'s plaque height, kept');
+  const plaque = 2 * 2 + 2 * pad + Math.max(tallest, words);
+  assert.equal(Math.floor(plaque), 46, 'PATREON1\'s plaque height, kept');
   const door = Number(css.match(/\.door \{ min-height: 100dvh;[^}]*padding: (\d+)px 24px 118px;/)[1]);
   assert.ok(door > margin + plaque, `the door starts at ${door}px, below the asks' ${margin + plaque}px`);
   const phone = css.slice(css.indexOf('@media (max-width: 860px)'));
   assert.match(phone, /\.door \{ padding-bottom: 140px; \}/, 'a phone keeps the top and grows the foot\'s room');
   assert.match(phone, /\.asks \{ margin: 12px; \}/);
-  // ...and on a phone the row stays ONE row - each mark and its platform's name, "Support on" set down (the row is
-  // labelled Support) - where two plaques in full words would wrap onto the wordmark (tools/landingProbe.mjs measures
-  // the row at 60 sizes).
+  // ...and on a phone the plaque is the mark and its platform's name, "Support on" set down (the row is labelled
+  // Support), so it stays narrow in the corner (tools/landingProbe.mjs measures the row at 60 sizes).
   assert.match(phone, /\.ask \{ font-size: 13px; padding: 5px 12px; gap: 12px; \}/);
   assert.match(phone, /\.askverb \{ display: none; \}/);
   // The marks are DRAWN, and they are the GAME's: the page keeps no pixel list of its own (PATREON1's .pmark and
@@ -512,17 +513,17 @@ test('U64 + PATREON1 + SUPPORT1: the corner asks are Patreon then Ko-fi, each a 
   // them (AUDIT SITE1 F10): the comment over .ask names .supmark while saying where the marks come from.
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
   assert.doesNotMatch(rules, /\.pmark|\.cup\b|\.kofi\b|\.patreon\b|\.supmark/, 'no mark drawn in the page\'s own style');
-  // EVERY ASK THE PROJECT MAKES NAMES THE SAME TWO (AUDIT BRANCH-0925 PATREON1-F1's law, two now): the repository's
-  // Sponsor button - GitHub draws it in the header of every repo page the site's Install, Source and issues links land
-  // on, from .github/FUNDING.yml - and README.md and SUPPORT.md. `custom` keeps Mac's /c/ Patreon URL (`patreon:
-  // dfenhanced` would link a URL Mac never gave); `ko_fi` is GitHub's own key, the page's name.
+  // EVERY ASK THE PROJECT MAKES NAMES THE SAME ONE (AUDIT BRANCH-0925 PATREON1-F1's law): the repository's Sponsor
+  // button - GitHub draws it in the header of every repo page the site's Install, Source and issues links land on,
+  // from .github/FUNDING.yml - and README.md and SUPPORT.md. `custom` keeps Mac's /c/ Patreon URL (`patreon:
+  // dfenhanced` would link a URL Mac never gave).
   const byId = Object.fromEntries(SUPPORT_ASKS.map((a) => [a.id, a]));
   const funding = read('.github/FUNDING.yml');
-  assert.equal(funding.trim(), `custom: ["${byId.patreon.url}"]\nko_fi: ${new URL(byId.kofi.url).pathname.slice(1)}`, 'the Sponsor button asks on both');
+  assert.equal(funding.trim(), `custom: ["${byId.patreon.url}"]`, 'the Sponsor button asks on Patreon alone');
   for (const doc of ['README.md', 'SUPPORT.md']) {
     const text = read(doc);
     for (const a of SUPPORT_ASKS) assert.ok(text.includes(a.url), `${doc} asks on ${a.name}, at the same page`);
-    assert.doesNotMatch(text, /ko-fi\.com\/dfjs|ko_fi: dfjs/, `${doc}: no retired Ko-fi`);
+    assert.doesNotMatch(text, /ko-?fi|ko_fi/i, `${doc}: no Ko-fi`);
   }
 });
 
@@ -552,16 +553,19 @@ test('DISC1: the Discord is front and centre - a plaque in the door\u2019s own r
   // shape is an ASK - so the invite joins the plaque row rather
   // than inventing a third shape or a second corner.
   const css = landing.match(/<style>([\s\S]*?)<\/style>/)?.[1] ?? '';
-  const invites = [...landing.matchAll(/href="(https:\/\/discord\.gg\/[\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(invites, ['https://discord.gg/jM2JdwSM8w'],
+  // The plaque opens the account service's Discord link, which redirects to the invite the service holds
+  // (DISCORD_INVITE_URL), so the page never carries an invite of its own.
+  assert.doesNotMatch(landing, /discord\.(?:gg|com\/invite)\//, 'the page carries an invite of its own');
+  const invites = [...landing.matchAll(/href="([^"]*\/v1\/discord)"/g)].map((m) => m[1]);
+  assert.deepEqual(invites, [DISCORD_LINK],
     'ONE home for the invite - HK1\u2019s own law, and a link repeated in four places is how this page got to 973 words once');
   // It is IN the door - above the fold, in the row with Play - and not
   // in a section, the nav or the foot.
   const door = landing.slice(landing.indexOf('<header class="door">'), landing.indexOf('<main id="main">'));
-  assert.ok(door.includes('https://discord.gg/jM2JdwSM8w'), 'the invite is not in the door at all');
+  assert.ok(door.includes(DISCORD_LINK), 'the invite is not in the door at all');
   const row = door.slice(door.indexOf('<div class="doorplaques">'), door.indexOf('</div>', door.indexOf('<div class="doorplaques">')));
-  assert.ok(row.includes('https://discord.gg/jM2JdwSM8w'), 'the invite is in the door but not in the plaque row');
-  assert.ok(row.indexOf('./play/') < row.indexOf('discord.gg'), 'Play is still first and still leftmost');
+  assert.ok(row.includes(DISCORD_LINK), 'the invite is in the door but not in the plaque row');
+  assert.ok(row.indexOf('./play/') < row.indexOf(DISCORD_LINK), 'Play is still first and still leftmost');
   // NO NEW SHAPE, NO NEW COLOUR, NO RASTER. The U63 pin above counts
   // the page's box rules and this is why the count did not move: the
   // invite wears the plaque that was already there.
@@ -570,7 +574,7 @@ test('DISC1: the Discord is front and centre - a plaque in the door\u2019s own r
   assert.doesNotMatch(css, /\.discord \{|\.dsc \{/, 'the invite grew its own rule');
   assert.doesNotMatch(landing, /<img[^>]*discord/i, 'no badge image - the logo is this page\'s one raster');
   // An external link opened from a page that is not ours to trust.
-  assert.match(landing, /href="https:\/\/discord\.gg\/jM2JdwSM8w" rel="noopener"/, 'the invite carries rel=noopener, as the asks do');
+  assert.ok(landing.includes(`href="${DISCORD_LINK}" rel="noopener"`), 'the invite carries rel=noopener, as the asks do');
 });
 
 test('U64: the live site is the custom domain, and the build does not care which', () => {

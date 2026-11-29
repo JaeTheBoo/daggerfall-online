@@ -1,6 +1,6 @@
 # Tutorials
 
-DFO's own tutorial: a short page pops the first time the player meets a system, a welcome tour runs when a new
+Daggerfall Online's own tutorial: a short page pops the first time the player meets a system, a welcome tour runs when a new
 character first stands in the world, and every page can be read again from the menu's **Tutorials** section. It
 replaces Daggerfall Unity's `_TUTOR__` quest.
 
@@ -46,7 +46,7 @@ Previous and Next, the popups switch, Show all again and Mark all read.
 
 ## Rules
 
-- DFO replaces the classic tutorial with its own, pops a page when a new system is first used, has a menu section to
+- Daggerfall Online replaces the classic tutorial with its own, pops a page when a new system is first used, has a menu section to
   revisit pages, and never mentions Daggerfall (Mac).
 - Pages are plain and short: at most two paragraphs, three points and sixty words (Mac; held by
   `test/ui/tut1_tutorials.test.js`).

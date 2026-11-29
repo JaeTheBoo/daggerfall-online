@@ -1,4 +1,4 @@
-// LEASE1 (2026-10-22; design doc "DFO Staff Panel: design",
+// LEASE1 (2026-10-22; design doc "Daggerfall Online Staff Panel: design",
 // "Holding against a modded game: room leases"; net/roomLease.js): THE HUB'S WORD IN EVERY ROOM. The hub hands each socket a
 // signed lease - its account, its mute and freeze, when it lapses - and the game hands it to every lease room it holds; a
 // lease room takes the hub's word from one newer than its own, and while `leaseDoor` is on, a build that hands on none is

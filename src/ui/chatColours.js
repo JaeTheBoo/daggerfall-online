@@ -4,7 +4,7 @@
 // good readable".
 //
 // ONE TABLE, TWO GROUNDS. Every colour comes twice: `light` for the dark grounds - Enhanced Plus's chat box, and the
-// lines that stand over the world while the chat is shut (each under the HUD's hard outline) - and `dark` for DFO
+// lines that stand over the world while the chat is shut (each under the HUD's hard outline) - and `dark` for Daggerfall Online
 // Grimoire's page, where the chat is written in ink. Each pair is tuned to read at 4.5:1 or better on its own ground
 // (test/ui/chatcolours1.test.js measures every one against the grounds below), and the hues stay apart: a line's channel
 // is its words' colour, a speaker is their name's, and a line that names me wears the mention's gold.

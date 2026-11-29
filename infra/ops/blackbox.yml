@@ -1,0 +1,17 @@
+# How the watch asks an endpoint whether it is up. ops-box.sh names the endpoints in prometheus.yml.
+modules:
+  # A health route: up when it answers 200.
+  http_ok:
+    prober: http
+    timeout: 5s
+    http:
+      preferred_ip_protocol: ip4
+      valid_status_codes: [200]
+      no_follow_redirects: true
+  # The game server answers its health route to its own box alone, so from outside it is up when TLS opens.
+  tls_open:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+      tls: true

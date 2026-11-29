@@ -1,4 +1,4 @@
-// STAFF-PANEL5-FREEZE (2026-10-22; design doc "DFO Staff Panel: design", Freeze
+// STAFF-PANEL5-FREEZE (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Freeze
 // player, and its weak spots) - FREEZE PLAYER AND THE STAFF CHAT, the account service's half (server-account/src/
 // staffFreeze.js), driven through the real Worker on the node:sqlite database every account pin stands on
 // (test/accountDb.mjs): an Admin's freeze with its reason, who set it and its order to the relay, the token's `fz`, ONE
@@ -33,7 +33,7 @@ test.after(() => { Date.now = realNow; });
 const nowS = () => _now;
 const PASSWORD = 'a good long one';
 const RELAY = 'https://relay.example' + SAFE_LAW_PATH;
-const INVITE = 'https://discord.gg/QADbZYQ73j';
+const INVITE = 'https://discord.com/invite/dfo-online';
 const b64url = (bytes) => Buffer.from(bytes).toString('base64url');
 const DF = 17;
 const HUBS = { [DF]: [207, 212] };

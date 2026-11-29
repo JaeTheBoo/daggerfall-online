@@ -1,6 +1,6 @@
 # UI Calm
 
-A pass over Enhanced Plus and DFO Grimoire that makes the interface quieter: the front door asks Online or Offline
+A pass over Enhanced Plus and Daggerfall Online Grimoire that makes the interface quieter: the front door asks Online or Offline
 first, character creation shows a class before its text, menus have a hierarchy, the default type is readable, and
 HUD pieces show when they are relevant. The style sheet is `src/ui/uiCalmStyle.js`, laid after Plus's by
 `src/ui/enhanced/enhancedStyle.js` `injectEnhancedStyle`.
@@ -11,7 +11,7 @@ HUD pieces show when they are relevant. The style sheet is `src/ui/uiCalmStyle.j
 then **Offline**, each with a line saying what lies behind it. Offline opens Continue, New Game, Load Game and the
 Test Room (`HOME_OFFLINE`) and a way back. Settings and Overhauls (`HOME_LINKS`) are plaques in the foot beside
 Screenshots and About (`appendPxFoot`). Every visit opens on the two questions; Escape backs out one level. A double
-click counts once (`doorBtn`). DFO Grimoire writes the two questions on the book's two leaves, *The Realm* and *Thine
+click counts once (`doorBtn`). Daggerfall Online Grimoire writes the two questions on the book's two leaves, *The Realm* and *Thine
 Own Tale*. The classic skin keeps its one list.
 
 **Character creation** (`src/ui/enhanced/enhancedChargen.js`). Classes stand under Magic, Stealth and Combat
@@ -27,7 +27,7 @@ behind a **Change look** press that opens swatches (`LOOK_SWATCHES`) and stepper
 one row where the window is wide.
 
 **Readability.** The dim ink is lighter under Plus (`--dim`), and words a player must read have a 12 px floor. Every
-color the sheet sets is Plus's alone, so DFO Grimoire inks its own. Grimoire draws no dotted rules
+color the sheet sets is Plus's alone, so Daggerfall Online Grimoire inks its own. Grimoire draws no dotted rules
 (`src/ui/grimoireDress.js` `RULE_UNDER`).
 
 **The HUD.**

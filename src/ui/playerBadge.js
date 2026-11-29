@@ -54,6 +54,7 @@ import { chapterTitleText } from '../net/npcChapterLaw.js'; // CHAP4c: a chapter
 import { seatTitleText } from '../net/townSeatLaw.js'; // SEAT1c: a seat title in words, off its claim
 import { setTitleFlame, TITLE_PLATE } from './titleFlame.js'; // SHOP: a flame title's plate, on the faces paintTitle paints
 import { t } from '../systems/textManager.js'; // STOREFRONT: the new titles' and auras' words, in the player's language
+import { ETHER_WORD } from '../world/ethericSea.js'; // the sea's name, from its one home
 
 /** SEAT1c: THE PLACE A SEAT TITLE NAMES - the client's own seat by key (`{ name, region }`), or null. The host sets it
  *  once its seats are derived (scenes/world.js); until then, and offline, a seat title reads its plain word. */
@@ -192,6 +193,34 @@ export const TITLE_TEXT = Object.freeze({
   get coldharbour() {
     return t('account.title.coldharbour', 'Blood of Coldharbour');
   }, // BLOOD-OF-COLDHARBOUR (2026-10-30, for Trakel, a $200 patron): Trakel's own, their word for it
+  get moderator() {
+    return t('account.title.moderator', 'Moderator');
+  },
+  get worldturtle() {
+    return t('account.title.worldturtle', 'World Turtle');
+  }, // Eterna's own
+  get veilcourier() {
+    return t('account.title.veilcourier', 'Courier of the Veil');
+  }, // the Courier's Cabinet's, bought with Seals in Discord
+  get wayfarer() {
+    return t('account.title.wayfarer', 'Wayfarer');
+  },
+  get pathfinder() {
+    return t('account.title.pathfinder', 'Pathfinder');
+  },
+  get livinglegend() {
+    return t('account.title.livinglegend', 'Living Legend');
+  },
+  get peddler() {
+    return t('account.title.peddler', 'Peddler');
+  },
+  get trader() {
+    return t('account.title.trader', 'Trader');
+  },
+  get marketmagnate() {
+    return t('account.title.marketmagnate', 'Market Magnate');
+  },
+  // the ranks' titles, a tier each: granted no longer, drawn while a token carries one
 });
 
 /** WB9g (2026-09-30, Mac: "an animated burning ground aura that circles the ground where your character stands"): AN
@@ -229,6 +258,16 @@ export const AURA_TEXT = Object.freeze({
   get vampirichaze() {
     return t('account.aura.vampirichaze', 'Vampiric Haze');
   }, // BLOOD-OF-COLDHARBOUR: a dark violet haze about the body, blood rising into Daedric runes, granted with the title
+  get worldshell() {
+    return t('account.aura.worldshell', 'Worldshell');
+  }, // seven hexagons of turtle shell turning at the feet, granted with the World Turtle title
+  // the Courier's Cabinet's two, bought with Seals in Discord
+  get eltherictide() {
+    return t('account.aura.eltherictide', '{word} Tide', { word: ETHER_WORD });
+  },
+  get veilwake() {
+    return t('account.aura.veilwake', 'Veilwake');
+  },
 });
 
 /** SHADOW-FANG (2026-09-26, Mac): "the Shadow Fang account gets a brand new
@@ -382,6 +421,42 @@ export const COLD_BLOOD = Object.freeze([0.431, 0.039, 0.118, 1]); // #6e0a1e
 export const COLD_ROSE = Object.freeze([1, 0.435, 0.557, 1]); // #ff6f8e
 export const COLD_SMOKE = Object.freeze([0.227, 0.122, 0.31, 1]); // #3a1f4f
 export const COLD_MAGENTA = Object.freeze([0.784, 0.071, 0.478, 1]); // #c8127a
+/** The World Turtle's family, asked green and purple: the shell's JADE (the title's one colour, 56 from the nearest
+ *  title's), the plates' VIOLET, the LILAC of the Flower of Life's lines and the title's light end, the DEEP green of the
+ *  seams and the shade, and the OCEAN blue of the world the turtle carries (render/auraRing.js SHELL_RGB reads all five). */
+export const SHELL_JADE = Object.freeze([0.188, 0.784, 0.353, 1]); // #30c85a
+export const SHELL_VIOLET = Object.freeze([0.439, 0.212, 0.816, 1]); // #7036d0
+export const SHELL_LILAC = Object.freeze([0.863, 0.784, 1, 1]); // #dcc8ff
+export const SHELL_DEEP = Object.freeze([0.059, 0.227, 0.133, 1]); // #0f3a22
+export const SHELL_OCEAN = Object.freeze([0.184, 0.498, 0.878, 1]); // #2f7fe0
+/** The Courier's Cabinet's sea: the Eltheric Tide's DEEP teal, its SEA-GLASS and its FOAM; the title's LIGHT, the sea-glass
+ *  lit (46 from the nearest title's); the Tidebound pieces' TEAL into PEARL (render/armoryPass.js TIDE_RGB). The Veil's
+ *  PALE blue-violet and its WHITE mist; the wax of the Courier's Seal, its DEEP shade and its warm GLOW. */
+export const TIDE_DEEP = Object.freeze([0.122, 0.435, 0.471, 1]); // #1f6f78
+/** The ranks' three tiers: each tier's deep, its own and its light, for its title and glyph. */
+export const RANK_BRONZE = Object.freeze([0.835, 0.541, 0.271, 1]); // #d58a45
+export const RANK_BRONZE_DEEP = Object.freeze([0.541, 0.31, 0.118, 1]); // #8a4f1e
+export const RANK_BRONZE_LIGHT = Object.freeze([0.949, 0.718, 0.475, 1]); // #f2b779
+export const RANK_SILVER = Object.freeze([0.776, 0.808, 0.847, 1]); // #c6ced8
+export const RANK_SILVER_DEEP = Object.freeze([0.486, 0.529, 0.58, 1]); // #7c8794
+export const RANK_SILVER_LIGHT = Object.freeze([0.961, 0.973, 0.988, 1]); // #f5f8fc
+export const RANK_GOLD = Object.freeze([1, 0.89, 0.553, 1]); // #ffe38d
+export const RANK_GOLD_DEEP = Object.freeze([0.718, 0.471, 0.071, 1]); // #b77812
+export const RANK_GOLD_LIGHT = Object.freeze([1, 0.976, 0.863, 1]); // #fff9dc
+/** The market's titles in each tier a shade warmer, so no two titles share a colour. */
+export const RANK_MARKET_BRONZE = Object.freeze([0.788, 0.482, 0.235, 1]); // #c97b3c
+export const RANK_MARKET_SILVER = Object.freeze([0.835, 0.82, 0.792, 1]); // #d5d1ca
+export const RANK_MARKET_GOLD = Object.freeze([1, 0.847, 0.42, 1]); // #ffd86b
+export const TIDE_GLASS = Object.freeze([0.435, 0.827, 0.78, 1]); // #6fd3c7
+export const TIDE_FOAM = Object.freeze([0.91, 1, 0.973, 1]); // #e8fff8
+export const TIDE_LIGHT = Object.freeze([0.376, 0.941, 0.847, 1]); // #60f0d8
+export const TIDE_TEAL = Object.freeze([0.165, 0.631, 0.596, 1]); // #2aa198
+export const TIDE_PEARL = Object.freeze([0.949, 0.984, 1, 1]); // #f2fbff
+export const VEIL_PALE = Object.freeze([0.725, 0.784, 1, 1]); // #b9c8ff
+export const VEIL_WHITE = Object.freeze([0.914, 0.933, 1, 1]); // #e9eeff
+export const WAX_RED = Object.freeze([0.541, 0.122, 0.094, 1]); // #8a1f18
+export const WAX_DEEP = Object.freeze([0.353, 0.071, 0.055, 1]); // #5a120e
+export const WAX_GLOW = Object.freeze([0.91, 0.455, 0.29, 1]); // #e8744a
 /** SHOP (2026-10-28, the owner: Genesis's "blueish purple animated flame"; bible/06-Systems/Shop.md): THE GENESIS FIRE,
  *  the shop's three wares' one family - the title's flame plate, the Origin's dragon and Eternal's cape. Its DEEP, the
  *  indigo under the fire; its ROOT, the blue-white a flame burns at its base; its BLUE and VIOLET, the fire's body; its
@@ -436,6 +511,7 @@ export const NUMIDIUM_GOLD = Object.freeze([0.988, 0.929, 0.376, 1]); // #fced60
 export const TITLE_RGBA = Object.freeze({
   founder: Object.freeze([1, 0.784, 0.29, 1]), // #ffc84a
   developer: Object.freeze([0.886, 0.271, 0.227, 1]), // #e2453a
+  moderator: Object.freeze([0.29, 0.565, 0.886, 1]), // #4a90e2 - the moderator's shield's blue (GLYPH_RGBA.mod reads it)
   dungeonmaster: Object.freeze([1, 0.549, 0.102, 1]), // #ff8c1a
   disciple: Object.freeze([0.369, 0.784, 0.722, 1]), // #5ec8b8
   apostle: Object.freeze([0.616, 0.486, 0.941, 1]), // #9d7cf0
@@ -564,6 +640,14 @@ export const TITLE_RGBA = Object.freeze({
   heartwaker: AETHERIUM_GLOW,
   numidiumecho: NUMIDIUM_GOLD,
   coldharbour: COLD_MAGENTA, // BLOOD-OF-COLDHARBOUR: the crimson and the violet blended - the colour a face that cannot draw a gradient uses
+  worldturtle: SHELL_JADE, // the shell's green - the colour a face that cannot draw a gradient uses
+  veilcourier: TIDE_LIGHT, // the sea-glass lit - its letters over the plate, and the colour a face with no plate uses
+  wayfarer: Object.freeze([0.8, 0.494, 0.035, 1]), // #cc7e09
+  pathfinder: Object.freeze([0.812, 0.718, 0.824, 1]), // #cfb7d2
+  livinglegend: Object.freeze([1, 0.929, 0.212, 1]), // #ffed36
+  peddler: Object.freeze([0.694, 0.388, 0.094, 1]), // #b16318
+  trader: Object.freeze([0.682, 0.776, 0.706, 1]), // #aec6b4
+  marketmagnate: Object.freeze([0.988, 0.576, 0.671, 1]), // #fc93ab - the ranks' one colours, where no gradient is drawn: each tier's metal, 40 from every title's
 });
 
 /** SHADOW-FANG: A TITLE DRAWN AS A GRADIENT - its stops, RGBA 0..1, left
@@ -591,6 +675,12 @@ export const TITLE_GRADIENT = Object.freeze({
   heartwaker: Object.freeze([DWEMER_BRASS, AETHERIUM_BLUE, AETHERIUM_GLOW]),
   numidiumecho: Object.freeze([DWEMER_BRASS, NUMIDIUM_GOLD, AETHERIUM_GLOW]),
   coldharbour: Object.freeze([COLD_CRIMSON, COLD_MAGENTA, COLD_LAVENDER]), // BLOOD-OF-COLDHARBOUR: "Blood" in the crimson, "Coldharbour" into the violet
+  worldturtle: Object.freeze([SHELL_JADE, SHELL_VIOLET, SHELL_LILAC]), // "World" in the shell's green, "Turtle" into the plates' violet
+  veilcourier: Object.freeze([TIDE_GLASS, TIDE_LIGHT, VEIL_PALE]), // "Courier" in the sea-glass, "of the Veil" into its pale light
+  pathfinder: Object.freeze([RANK_SILVER_DEEP, RANK_SILVER, RANK_SILVER_LIGHT]),
+  livinglegend: Object.freeze([RANK_GOLD_DEEP, RANK_GOLD, RANK_GOLD_LIGHT]),
+  trader: Object.freeze([RANK_SILVER_DEEP, RANK_MARKET_SILVER, RANK_SILVER_LIGHT]),
+  marketmagnate: Object.freeze([RANK_GOLD_DEEP, RANK_MARKET_GOLD, RANK_GOLD_LIGHT]), // Silver and Gold, from the tier's deep into its light
 });
 
 /** PENITENT: THE EDGE A GRADIENT TITLE WEARS, where it is not the title's
@@ -610,6 +700,8 @@ export const TITLE_EDGE = Object.freeze({
   witchwarden: Object.freeze([0, 0, 0, 1]), // WITCH1: its heart end is pale - edged in black, as the WikiMaid's
   nirnrootsage: Object.freeze([0, 0, 0, 1]), // NIRNROOT-SAGE: its haze end is pale - edged in black, as the Witchwarden's
   coldharbour: Object.freeze([0, 0, 0, 1]), // BLOOD-OF-COLDHARBOUR: its lavender end is light - edged in black, as the Nirnroot Sage's
+  worldturtle: Object.freeze([0, 0, 0, 1]), // its lilac end is light - edged in black
+  veilcourier: Object.freeze([0, 0, 0, 1]), // its Veil end is pale - edged in black
   genesis: Object.freeze([0, 0, 0, 1]), // SHOP: its heart end is pale - edged in black
   // STOREFRONT: each has a pale stop - edged in black
   ...Object.fromEntries(
@@ -713,6 +805,20 @@ export const TITLE_FLAME = Object.freeze({
     ink: '#1e1404',
     glow: rgb3(AETHERIUM_BLUE),
   }),
+  // the Courier's Cabinet's: a plate of sea-glass, its light passing slowly through it
+  veilcourier: plate({
+    style: 'pulse',
+    frames: 32,
+    seconds: 4.8,
+    seed: 67,
+    tongues: 4,
+    embers: 0,
+    haze: Object.freeze([0.024, 0.118, 0.133, 0.9]),
+    root: ramp4([[0.031, 0.176, 0.196], TIDE_DEEP, TIDE_TEAL, TIDE_GLASS]),
+    tips: ramp4([TIDE_DEEP, TIDE_GLASS, TIDE_LIGHT, TIDE_FOAM]),
+    ink: '#03181b',
+    glow: rgb3(TIDE_GLASS),
+  }),
 });
 
 /** A glyph's colour. The sprout is green because Mac said green; the
@@ -723,7 +829,7 @@ export const TITLE_FLAME = Object.freeze({
 export const GLYPH_RGBA = Object.freeze({
   sprout: Object.freeze([0.42, 0.82, 0.36, 1]), // #6bd15c
   dev: TITLE_RGBA.developer,
-  mod: Object.freeze([0.29, 0.565, 0.886, 1]), // #4a90e2
+  mod: TITLE_RGBA.moderator, // read from the title, so the two cannot drift apart
   // TITLE-N: each new glyph wears its own title's colour, read from it - the two halves of one grant cannot drift
   dm: TITLE_RGBA.dungeonmaster,
   disciple: TITLE_RGBA.disciple,
@@ -759,6 +865,14 @@ export const GLYPH_RGBA = Object.freeze({
   tonalfork: AETHERIUM_TONE,
   cog: DWEMER_BRASS,
   coldharbour: COLD_LAVENDER, // BLOOD-OF-COLDHARBOUR: the ring and its thorns in the lavender - the petals, the heart and the drop are its details
+  worldturtle: SHELL_JADE, // the turtle in the shell's green - the plates and the world are its details
+  waxseal: WAX_RED, // the seal's wax - its ring, its sheen and the quill pressed in it are its details
+  compassbronze: RANK_BRONZE,
+  compasssilver: RANK_SILVER,
+  compassgold: RANK_GOLD,
+  coinbronze: RANK_BRONZE,
+  coinsilver: RANK_SILVER,
+  coingold: RANK_GOLD, // the ranks', in their tier's colour
 });
 
 /** SHADOW-FANG: A GLYPH FILLED WITH A GRADIENT - its title's two stops,
@@ -887,6 +1001,62 @@ export const GLYPH_DETAIL = Object.freeze({
       rgba: COLD_CRIMSON,
     }),
   ]),
+  // Two details, in order: the shell's seven plates in the violet, one in the middle and six round it, the green
+  // showing between them as seams; and the world the middle plate carries, in the ocean's blue.
+  worldturtle: Object.freeze([
+    Object.freeze({
+      path: 'M8 7.27L9.07 7.99L9.07 9.41L8 10.13L6.93 9.41L6.93 7.99ZM10.68 7.27L11.76 7.99L11.76 9.41L10.68 10.13L9.61 9.41L9.61 7.99ZM9.34 9.95L10.42 10.66L10.42 12.09L9.34 12.8L8.27 12.09L8.27 10.66ZM6.66 9.95L7.73 10.66L7.73 12.09L6.66 12.8L5.58 12.09L5.58 10.66ZM5.32 7.27L6.39 7.99L6.39 9.41L5.32 10.13L4.24 9.41L4.24 7.99ZM6.66 4.6L7.73 5.31L7.73 6.74L6.66 7.45L5.58 6.74L5.58 5.31ZM9.34 4.6L10.42 5.31L10.42 6.74L9.34 7.45L8.27 6.74L8.27 5.31Z',
+      rgba: SHELL_VIOLET,
+    }),
+    Object.freeze({
+      path: 'M8.62 8.7Q8.62 9 8.44 9.2Q8.26 9.41 8 9.41Q7.74 9.41 7.56 9.2Q7.38 9 7.38 8.7Q7.38 8.4 7.56 8.2Q7.74 7.99 8 7.99Q8.26 7.99 8.44 8.2Q8.62 8.4 8.62 8.7Z',
+      rgba: SHELL_OCEAN,
+    }),
+  ]),
+  // Four details, in order: the ring the seal's die pressed, in the deep wax; the sheen on its upper left rim and the
+  // quill pressed in its middle, in the warm light; and the quill's shaft over it, in the deep wax.
+  waxseal: Object.freeze([
+    Object.freeze({
+      path: 'M13.35 8.1L13.28 8.94L13.09 9.75L12.77 10.53L12.33 11.24L11.78 11.88L11.14 12.43L10.43 12.87L9.65 13.19L8.84 13.38L8 13.45L7.16 13.38L6.35 13.19L5.57 12.87L4.86 12.43L4.22 11.88L3.67 11.24L3.23 10.53L2.91 9.75L2.72 8.94L2.65 8.1L2.72 7.26L2.91 6.45L3.23 5.67L3.67 4.96L4.22 4.32L4.86 3.77L5.57 3.33L6.35 3.01L7.16 2.82L8 2.75L8.84 2.82L9.65 3.01L10.43 3.33L11.14 3.77L11.78 4.32L12.33 4.96L12.77 5.67L13.09 6.45L13.28 7.26ZM12.8 8.1L12.74 7.35L12.57 6.62L12.28 5.92L11.88 5.28L11.39 4.71L10.82 4.22L10.18 3.82L9.48 3.53L8.75 3.36L8 3.3L7.25 3.36L6.52 3.53L5.82 3.82L5.18 4.22L4.61 4.71L4.12 5.28L3.72 5.92L3.43 6.62L3.26 7.35L3.2 8.1L3.26 8.85L3.43 9.58L3.72 10.28L4.12 10.92L4.61 11.49L5.18 11.98L5.82 12.38L6.52 12.67L7.25 12.84L8 12.9L8.75 12.84L9.48 12.67L10.18 12.38L10.82 11.98L11.39 11.49L11.88 10.92L12.28 10.28L12.57 9.58L12.74 8.85Z',
+      rgba: WAX_DEEP,
+    }),
+    Object.freeze({
+      path: 'M2.6 6.13L2.74 5.49L2.97 4.85L3.28 4.24L3.68 3.68L4.17 3.17L4.72 2.74L5.34 2.39L6 2.14L6.69 1.99L7.38 1.95L8.08 2.01L8.74 2.16L9.38 2.39L9.97 2.7L9.97 2.7L9.35 2.51L8.71 2.39L8.07 2.35L7.43 2.38L6.79 2.48L6.17 2.65L5.57 2.89L5 3.19L4.47 3.56L3.99 3.98L3.55 4.46L3.17 4.98L2.85 5.54L2.6 6.13Z',
+      rgba: WAX_GLOW,
+    }),
+    Object.freeze({
+      path: 'M6.44 9.66L6.39 9.09L6.46 8.64L6.56 8.24L6.7 7.86L6.87 7.52L7.08 7.21L7.31 6.93L7.57 6.68L7.85 6.45L8.16 6.25L8.5 6.07L8.86 5.92L9.23 5.78L9.63 5.66L10.05 5.57L10.55 5.55L10.47 5.99L10.34 6.38L10.19 6.74L10.03 7.09L9.85 7.42L9.65 7.74L9.44 8.04L9.21 8.32L8.95 8.58L8.68 8.81L8.38 9.03L8.06 9.22L7.71 9.39L7.34 9.53L6.94 9.63ZM6.21 9.49L6.61 9.89L5.38 10.72Z',
+      rgba: WAX_GLOW,
+    }),
+    Object.freeze({ path: 'M6.47 9.4L10.15 5.87L10.23 5.95L6.7 9.63Z', rgba: WAX_DEEP }),
+  ]),
+  compassbronze: Object.freeze([Object.freeze({ path: 'M8 5.3L10.7 8L8 10.7L5.3 8Z', rgba: RANK_BRONZE_LIGHT })]),
+  compasssilver: Object.freeze([Object.freeze({ path: 'M8 5.3L10.7 8L8 10.7L5.3 8Z', rgba: RANK_SILVER_LIGHT })]),
+  compassgold: Object.freeze([
+    Object.freeze({ path: 'M8 5.3L10.7 8L8 10.7L5.3 8Z', rgba: RANK_GOLD_LIGHT }),
+    Object.freeze({ path: 'M3.4 3.4L6.6 5.9L5.9 6.6Z', rgba: RANK_GOLD_DEEP }),
+    Object.freeze({ path: 'M12.6 3.4L10.1 6.6L9.4 5.9Z', rgba: RANK_GOLD_DEEP }),
+    Object.freeze({ path: 'M12.6 12.6L9.4 10.1L10.1 9.4Z', rgba: RANK_GOLD_DEEP }),
+    Object.freeze({ path: 'M3.4 12.6L5.9 9.4L6.6 10.1Z', rgba: RANK_GOLD_DEEP }),
+  ]),
+  coinbronze: Object.freeze([
+    Object.freeze({
+      path: 'M8 2.4L9.45 2.59L10.8 3.15L11.96 4.04L12.85 5.2L13.41 6.55L13.6 8L13.41 9.45L12.85 10.8L11.96 11.96L10.8 12.85L9.45 13.41L8 13.6L6.55 13.41L5.2 12.85L4.04 11.96L3.15 10.8L2.59 9.45L2.4 8L2.59 6.55L3.15 5.2L4.04 4.04L5.2 3.15L6.55 2.59ZM6.73 3.27L5.55 3.76L4.54 4.54L3.76 5.55L3.27 6.73L3.1 8L3.27 9.27L3.76 10.45L4.54 11.46L5.55 12.24L6.73 12.73L8 12.9L9.27 12.73L10.45 12.24L11.46 11.46L12.24 10.45L12.73 9.27L12.9 8L12.73 6.73L12.24 5.55L11.46 4.54L10.45 3.76L9.27 3.27L8 3.1Z',
+      rgba: RANK_BRONZE_DEEP,
+    }),
+  ]),
+  coinsilver: Object.freeze([
+    Object.freeze({
+      path: 'M8 2.4L9.45 2.59L10.8 3.15L11.96 4.04L12.85 5.2L13.41 6.55L13.6 8L13.41 9.45L12.85 10.8L11.96 11.96L10.8 12.85L9.45 13.41L8 13.6L6.55 13.41L5.2 12.85L4.04 11.96L3.15 10.8L2.59 9.45L2.4 8L2.59 6.55L3.15 5.2L4.04 4.04L5.2 3.15L6.55 2.59ZM6.73 3.27L5.55 3.76L4.54 4.54L3.76 5.55L3.27 6.73L3.1 8L3.27 9.27L3.76 10.45L4.54 11.46L5.55 12.24L6.73 12.73L8 12.9L9.27 12.73L10.45 12.24L11.46 11.46L12.24 10.45L12.73 9.27L12.9 8L12.73 6.73L12.24 5.55L11.46 4.54L10.45 3.76L9.27 3.27L8 3.1Z',
+      rgba: RANK_SILVER_DEEP,
+    }),
+  ]),
+  coingold: Object.freeze([
+    Object.freeze({
+      path: 'M8 2.4L9.45 2.59L10.8 3.15L11.96 4.04L12.85 5.2L13.41 6.55L13.6 8L13.41 9.45L12.85 10.8L11.96 11.96L10.8 12.85L9.45 13.41L8 13.6L6.55 13.41L5.2 12.85L4.04 11.96L3.15 10.8L2.59 9.45L2.4 8L2.59 6.55L3.15 5.2L4.04 4.04L5.2 3.15L6.55 2.59ZM6.73 3.27L5.55 3.76L4.54 4.54L3.76 5.55L3.27 6.73L3.1 8L3.27 9.27L3.76 10.45L4.54 11.46L5.55 12.24L6.73 12.73L8 12.9L9.27 12.73L10.45 12.24L11.46 11.46L12.24 10.45L12.73 9.27L12.9 8L12.73 6.73L12.24 5.55L11.46 4.54L10.45 3.76L9.27 3.27L8 3.1Z',
+      rgba: RANK_GOLD_DEEP,
+    }),
+  ]), // a compass's lit heart (Gold's rays between its points), a coin's rim
 });
 /** WIKIMAID: A GLYPH'S DETAILS AS A LIST - one shape (the wolf's eye, the penitent's sword, the aegis's tendrils) or
  *  several in their order (the WikiMaid's ears, lace and face), so every face that draws a glyph walks one shape the same
@@ -951,6 +1121,14 @@ export const GLYPH_MARK = Object.freeze({
   tonalfork: 'y', // the fork's two tines on its stem
   cog: '0', // a ring with its hole
   coldharbour: 'R', // BLOOD-OF-COLDHARBOUR: the rose
+  worldturtle: 'T', // the turtle
+  waxseal: 'o', // a round seal
+  compassbronze: 'w',
+  compasssilver: 'p',
+  compassgold: 'l',
+  coinbronze: 'c',
+  coinsilver: 'r',
+  coingold: 'g', // the ranks', one letter each
 });
 
 /** The printable range the classic font covers. ACC1d-MARK's own bound,
@@ -1071,6 +1249,24 @@ export const GLYPH_PATH = Object.freeze({
   // filled either way; the petals inside it are its details.
   coldharbour:
     'M8 0.95L8.55 0.97L9.1 1.05L9.64 1.17L9.65 1.17L9.96 1.22L10.22 1.21L10.32 1.19L10.75 1.03L10.98 0.9L11.16 0.8L10.95 1.68L10.95 1.68L11.18 1.8L11.64 2.1L12.08 2.44L12.49 2.81L12.86 3.22L13.2 3.66L13.5 4.13L13.5 4.13L13.69 4.39L13.88 4.56L13.96 4.62L14.38 4.81L14.63 4.89L14.83 4.94L14.06 5.41L14.06 5.41L14.13 5.66L14.25 6.2L14.33 6.75L14.35 7.3L14.33 7.85L14.25 8.4L14.13 8.94L14.13 8.95L14.08 9.26L14.09 9.52L14.11 9.62L14.27 10.05L14.4 10.28L14.5 10.46L13.62 10.25L13.62 10.25L13.5 10.48L13.2 10.94L12.86 11.38L12.49 11.79L12.08 12.16L11.64 12.5L11.18 12.8L11.17 12.8L10.91 12.99L10.74 13.18L10.68 13.26L10.49 13.68L10.41 13.93L10.36 14.13L10.27 14.55L9.89 13.36L9.64 13.43L9.1 13.55L8.55 13.63L8 13.65L7.45 13.63L6.9 13.55L6.36 13.43L6.35 13.43L6.04 13.38L5.78 13.39L5.68 13.41L5.25 13.57L5.02 13.7L4.84 13.8L4.47 14.03L5.05 12.92L4.83 12.8L4.36 12.5L3.92 12.16L3.51 11.79L3.14 11.38L2.8 10.94L2.5 10.48L2.5 10.47L2.31 10.21L2.12 10.04L2.04 9.98L1.62 9.79L1.37 9.71L1.17 9.66L1.94 9.19L1.94 9.19L1.87 8.94L1.75 8.4L1.67 7.85L1.65 7.3L1.67 6.75L1.75 6.2L1.87 5.66L1.87 5.65L1.92 5.34L1.91 5.08L1.89 4.98L1.73 4.55L1.6 4.32L1.5 4.14L2.38 4.35L2.38 4.35L2.5 4.12L2.8 3.66L3.14 3.22L3.51 2.81L3.92 2.44L4.36 2.1L4.83 1.8L4.83 1.8L5.09 1.61L5.26 1.42L5.32 1.34L5.51 0.92L5.59 0.67L5.64 0.47L6.11 1.24L6.11 1.24L6.36 1.17L6.9 1.05L7.45 0.97ZM7.45 1.73L6.91 1.81L6.37 1.94L5.86 2.13L5.36 2.36L4.89 2.64L4.45 2.97L4.04 3.34L3.67 3.75L3.34 4.19L3.06 4.66L2.83 5.16L2.64 5.67L2.51 6.21L2.43 6.75L2.4 7.3L2.43 7.85L2.51 8.39L2.64 8.93L2.83 9.44L3.06 9.94L3.34 10.41L3.67 10.85L4.04 11.26L4.45 11.63L4.89 11.96L5.36 12.24L5.86 12.47L6.37 12.66L6.91 12.79L7.45 12.87L8 12.9L8.55 12.87L9.09 12.79L9.63 12.66L10.14 12.47L10.64 12.24L11.11 11.96L11.55 11.63L11.96 11.26L12.33 10.85L12.66 10.41L12.94 9.94L13.17 9.44L13.36 8.93L13.49 8.39L13.57 7.85L13.6 7.3L13.57 6.75L13.49 6.21L13.36 5.67L13.17 5.16L12.94 4.66L12.66 4.19L12.33 3.75L11.96 3.34L11.55 2.97L11.11 2.64L10.64 2.36L10.14 2.13L9.63 1.94L9.09 1.81L8.55 1.73L8 1.7Z',
+  // A turtle seen from above, swimming up: its head, two front flippers swept out, the shell's oval, two back flippers
+  // and the tail - seven figures that never touch, so even-odd fills each whole. The plates are its details. Read from
+  // 13 px over a night sky and a pale one.
+  worldturtle:
+    'M9.35 2.05Q9.35 2.65 8.95 3.08Q8.56 3.5 8 3.5Q7.44 3.5 7.05 3.08Q6.65 2.65 6.65 2.05Q6.65 1.45 7.05 1.02Q7.44 0.6 8 0.6Q8.56 0.6 8.95 1.02Q9.35 1.45 9.35 2.05ZM3.9 5.2Q1.6 3.3 0.5 4.3Q1.4 6.4 3.5 7ZM12.1 5.2Q14.4 3.3 15.5 4.3Q14.6 6.4 12.5 7ZM12.5 8.7Q12.5 10.77 11.18 12.24Q9.86 13.7 8 13.7Q6.14 13.7 4.82 12.24Q3.5 10.77 3.5 8.7Q3.5 6.63 4.82 5.16Q6.14 3.7 8 3.7Q9.86 3.7 11.18 5.16Q12.5 6.63 12.5 8.7ZM4 12.2Q2 12.4 1.3 14.6Q3.4 14.6 4.9 13.3ZM12 12.2Q14 12.4 14.7 14.6Q12.6 14.6 11.1 13.3ZM7.2 13.95L8.8 13.95L8 15.7Z',
+  // A wax seal from above: ten blobs of wax round a disc, a little uneven, filled whole. The pressed ring, the sheen
+  // and the quill are its details.
+  waxseal:
+    'M15.11 8.1L14.91 8.83L14.54 9.49L14.29 10.14L14.07 10.8L13.94 11.53L13.65 12.2L13.01 12.61L12.3 12.88L11.72 13.22L11.18 13.6L10.68 14.13L10.09 14.54L9.38 14.57L8.67 14.45L8 14.47L7.32 14.55L6.59 14.75L5.83 14.79L5.19 14.41L4.66 13.88L4.1 13.46L3.52 13.07L2.85 12.74L2.27 12.26L2.06 11.53L2.02 10.76L1.89 10.08L1.71 9.44L1.39 8.79L1.21 8.1L1.44 7.41L1.8 6.78L2.02 6.16L2.17 5.5L2.2 4.75L2.4 4.03L2.94 3.55L3.59 3.2L4.13 2.78L4.66 2.32L5.17 1.75L5.8 1.32L6.56 1.32L7.31 1.5L8 1.57L8.68 1.6L9.4 1.5L10.12 1.57L10.7 2.03L11.18 2.6L11.69 3.03L12.24 3.39L12.92 3.67L13.52 4.09L13.8 4.75L13.92 5.46L14.16 6.1L14.45 6.73L14.86 7.38Z',
+  compassbronze: 'M8 1.2L9.7 6.3L14.8 8L9.7 9.7L8 14.8L6.3 9.7L1.2 8L6.3 6.3Z',
+  compasssilver: 'M8 1.2L9.7 6.3L14.8 8L9.7 9.7L8 14.8L6.3 9.7L1.2 8L6.3 6.3Z',
+  compassgold: 'M8 1.2L9.7 6.3L14.8 8L9.7 9.7L8 14.8L6.3 9.7L1.2 8L6.3 6.3Z',
+  coinbronze:
+    'M8 1.4L9.71 1.62L11.3 2.28L12.67 3.33L13.72 4.7L14.38 6.29L14.6 8L14.38 9.71L13.72 11.3L12.67 12.67L11.3 13.72L9.71 14.38L8 14.6L6.29 14.38L4.7 13.72L3.33 12.67L2.28 11.3L1.62 9.71L1.4 8L1.62 6.29L2.28 4.7L3.33 3.33L4.7 2.28L6.29 1.62ZM6.4 6.4L6.4 9.6L9.6 9.6L9.6 6.4Z',
+  coinsilver:
+    'M8 1.4L9.71 1.62L11.3 2.28L12.67 3.33L13.72 4.7L14.38 6.29L14.6 8L14.38 9.71L13.72 11.3L12.67 12.67L11.3 13.72L9.71 14.38L8 14.6L6.29 14.38L4.7 13.72L3.33 12.67L2.28 11.3L1.62 9.71L1.4 8L1.62 6.29L2.28 4.7L3.33 3.33L4.7 2.28L6.29 1.62ZM6.4 6.4L6.4 9.6L9.6 9.6L9.6 6.4Z',
+  coingold:
+    'M8 1.4L9.71 1.62L11.3 2.28L12.67 3.33L13.72 4.7L14.38 6.29L14.6 8L14.38 9.71L13.72 11.3L12.67 12.67L11.3 13.72L9.71 14.38L8 14.6L6.29 14.38L4.7 13.72L3.33 12.67L2.28 11.3L1.62 9.71L1.4 8L1.62 6.29L2.28 4.7L3.33 3.33L4.7 2.28L6.29 1.62ZM6.4 6.4L6.4 9.6L9.6 9.6L9.6 6.4Z', // a four-pointed compass star for activity, a holed coin for the market
 });
 
 /** Is this glyph DRAWN as an outline rather than filled? The sprout is
@@ -1111,6 +1307,14 @@ export const GLYPH_STROKE = Object.freeze({
   tonalfork: true,
   cog: false,
   coldharbour: false,
+  worldturtle: false,
+  waxseal: false,
+  compassbronze: false,
+  compasssilver: false,
+  compassgold: false,
+  coinbronze: false,
+  coinsilver: false,
+  coingold: false,
 }); // NIRNROOT-SAGE: the sprig filled; WIKIMAID: the rabbit filled; SEAT1c: the seats' four filled; ARENA4: the laurel's branches stroked; AEGIS: the pillars and the ring stroked; PRIMARCH: the cross filled; CRYSTAL-FIST: the slashes filled; WIKIMAID: the rabbit filled; SEAT1c: the seats' four filled; ARENA4: the laurel's branches stroked; AEGIS: the pillars and the ring stroked; PRIMARCH: the cross filled; CRYSTAL-FIST: the slashes filled
 
 /**
@@ -1297,6 +1501,9 @@ export const AURA_PAINT = Object.freeze({
   gildedcoil: 'numidiumecho',
   aetherwings: 'heartwaker',
   vampirichaze: 'coldharbour',
+  worldshell: 'worldturtle',
+  eltherictide: 'veilcourier',
+  veilwake: 'veilcourier',
 }); // BLOOD-OF-COLDHARBOUR: the Vampiric Haze in the title's crimson into violet   // NIRNROOT-SAGE: Sage's Smoke in the Nirnroot Sage's leaf into glow into haze   // WITCH1: Witchfire in the Witchwarden's green   // WIKIMAID: the Lilac Warren in the WikiMaid's amethyst into blush; HOURS-FIRST: The First Hour in Hour's First's rose gold; SERPENT5: The Maelstrom in the Coilbreaker's sea; EG-E2: the Spire's three each in its title's paint
 /** SHADOW-FANG: `titlePaint`'s properties as CSS declarations, the colour
  *  left to the button (its border is drawn in it) - so a gradient title's
@@ -1310,6 +1517,7 @@ export const ARMORY_LINE_GRADIENT = Object.freeze({
     Object.freeze([1, 0.38, 0.72, 1]),
   ]),
   guild: Object.freeze([Object.freeze([0.753, 0.541, 0.243, 1]), Object.freeze([0.91, 0.75, 0.42, 1])]),
+  tidebound: Object.freeze([TIDE_TEAL, TIDE_GLASS, TIDE_PEARL]), // sea-glass into pearl, as its pieces are drawn
 });
 /** A line's paint as a badge titlePaint reads. */
 export const armoryLineBadge = (/** @type {string} */ line) => {

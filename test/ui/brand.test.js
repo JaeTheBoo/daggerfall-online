@@ -1,54 +1,7 @@
-// BR1 - DAGGERFALL ENHANCED (2026-09-13, Mac: "I want to rebrand across
-// the board as Daggerfall Enhanced ... Daggerfall Enhanced / An
-// open-source reimplementation of The Elder Scrolls II: Daggerfall. We
-// need to tackle any javascript mention across the website, game, and
-// note this in the bible").
-//
-// THE NAME HAD NO PIN AT ALL. The rebrand touched nine surfaces - the
-// landing page's title, wordmark and cards, the game page, the PWA
-// manifest, the Electron shell's product name and window title, the
-// About panel, the two document.title writers - and the whole suite
-// stayed green through every one of them, which is the definition of an
-// unguarded law. A name that lives in nine files and is checked in none
-// drifts the moment somebody edits eight.
-//
-// So this file is the name's one home. There is no brand module to
-// import because three of the surfaces are static HTML and one is a
-// JSON manifest; the constants below are the source, and every surface
-// is asserted against them.
-//
-// It also pins what did NOT change, and why. The GitHub repository
-// (Lattymoy/daggerfall-js-source), the live domain (daggerfalljs.dev)
-// and the desktop app's identifier (dev.daggerfalljs.app) still carry
-// the old spelling. Those are not branding, they are keys other systems
-// hold: renaming the repo breaks every link in the bible and every
-// release URL, changing the domain breaks the site, and changing the
-// appId orphans every installed copy from its updates - an install-over
-// becomes a second app beside the first. Each is a move outside this
-// tree, so each is pinned as deliberately unchanged rather than left to
-// look like an oversight.
-//
-// BR4 - DAGGERFALL ONLINE (2026-09-27, Mac: "I want to rebrand Daggerfall:
-// Enhanced to Daggerfall Online across every surface of the game and
-// website. The logo attached is the new temporary logo ... (Don't forget
-// about the intro video also)"). The same surfaces again, pinned HERE
-// again: NAME below is the only line that says what the product is called,
-// and the old name is swept for in both its whole and its split forms.
-// The logo is Mac's own transparent cut, drawn with no blend mode.
-//
-// BR5 - DFO ONLINE (2026-10-11, Mac: "So next up I want to replace the current
-// daggerfall online logo anywhere it's present with this logo. I want to
-// comprehensively scan the repo, ingame, etc for any mentions of
-// daggerfall/daggerfall online and change it to DFO Online/DFO. We are
-// rebranding for our own sake and I want to do this right"; asked how far, he
-// chose to MINIMIZE the original game's name too). Three laws now, each
-// pinned below: the PRODUCT is DFO Online (DFO where a label is short); the
-// ORIGINAL GAME is named only where it must be - the files a player brings,
-// the credits and the licence, the trademark notice, and the world's own
-// places, which are the game's and not the product's; everywhere else a
-// player reads "the original game" or "classic". And the KEYS other systems
-// hold keep their spelling, as BR1 ruled - each is listed with what moving it
-// would break.
+// The product's name is pinned here, the one place that says what it is called: three of its surfaces are static
+// HTML and one is a JSON manifest, so there is no module to import. Every surface is asserted against the constants
+// below, every name the product had before is swept for, and the keys other systems hold keep their old spelling,
+// each with what moving it would break.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -56,6 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
+import { graph } from '../importGraph.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -64,9 +18,11 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 
 /** The name, its short form, its form in a file name, and the one sentence
  *  that says what it is - which names no other game (BR5). */
-const NAME = 'DFO Online';
-const SHORT_NAME = 'DFO';
-const FILE_NAME = 'DFO-Online';
+const NAME = 'Daggerfall Online';
+const SHORT_NAME = 'Daggerfall Online';
+const FILE_NAME = 'Daggerfall-Online';
+/** The top line of a typed wordmark, over a tracked sub-line reading Online. */
+const WORDMARK = 'Daggerfall';
 const TAGLINE = 'An open-source reimplementation of a classic 1996 RPG';
 
 test('BR1: every surface the player reads carries the one name', () => {
@@ -78,7 +34,7 @@ test('BR1: every surface the player reads carries the one name', () => {
   // AUDIT BR5 (Mac, 2026-10-11: "Use the new logo"): it is the product's
   // logo again, the game's own file, named by its alt.
   // BR6 (Mac, 2026-10-26): the dragon mark, at its own 1232 x 1034.
-  assert.ok(landing.includes(`<h1 class="wordmark"><img src="./src/assets/branding/dfo-online.png" alt="${NAME}" width="1232" height="1034" /></h1>`), 'the wordmark');
+  assert.ok(landing.includes(`<h1 class="wordmark"><img src="./src/assets/branding/daggerfall-online.png" alt="${NAME}" width="2033" height="687" /></h1>`), 'the wordmark');
   assert.equal((landing.match(/<img\s/g) ?? []).length, 1, 'and it is the one image on the page');
   // THE WORDMARK SPLITS THE NAME ACROSS TWO ELEMENTS, so no adjacency
   // sweep can ever see it whole: the front door rendered DAGGERFALL over
@@ -92,14 +48,14 @@ test('BR1: every surface the player reads carries the one name', () => {
     'the front door uses the same accessible mark as the cinematic');
   assert.match(read('src/ui/brandMark.js'), new RegExp(`export const BRAND_LOGO_ALT = '${NAME}';`), 'the mark\'s own alt text - the product\'s name and no other game\'s (BR5)');
   for (const proto of ['menu-pixel.html', 'menu-redesign.html']) {
-    assert.match(read(proto), new RegExp(`<h1 class="wordmark">${SHORT_NAME}<small>Online<\\/small><\\/h1>`), `${proto}'s wordmark`);
+    assert.match(read(proto), new RegExp(`<h1 class="wordmark">${WORDMARK}<small>Online<\\/small><\\/h1>`), `${proto}'s wordmark`);
   }
   assert.match(landing, new RegExp(`<span>${NAME}</span>`), 'and the footer');
   assert.match(read('play/index.html'), new RegExp(`<title>${NAME}</title>`), 'the game\'s own page');
 
   const manifest = JSON.parse(read('public/manifest.webmanifest'));
   assert.equal(manifest.name, NAME, 'the PWA\'s name');
-  assert.equal(manifest.short_name, SHORT_NAME, 'the home-screen label stays the short one - it sits under an icon');
+  assert.equal(manifest.short_name, SHORT_NAME, 'the home-screen label');
   assert.match(read('play/index.html'), new RegExp(`<meta name="apple-mobile-web-app-title" content="${SHORT_NAME}" />`), 'and so is the iPhone\'s (BR5)');
 
   const app = JSON.parse(read('app/package.json'));
@@ -183,7 +139,7 @@ test('BR1: what the rebrand deliberately did NOT touch, and why', () => {
     'the appId is an INSTALL IDENTITY - change it and every installed copy stops seeing updates and an install-over leaves two apps');
   assert.match(read('app/package.json'), /"homepage": "https:\/\/daggerfalljs\.dev\/"/,
     'the domain is live - it moves with DNS, not with a commit');
-  assert.match(read('app/main.cjs'), /api\.github\.com\/repos\/Lattymoy\/daggerfall-js-source\/releases\/latest/,
+  assert.match(read('app/main.cjs'), /api\.github\.com\/repos\/JaeTheBoo\/dfo-online-releases\/releases\/latest/,
     'the releases API is the REPOSITORY\'s name - a rename redirects, but the bible\'s links and every past release URL are written against this one');
   assert.equal(JSON.parse(read('package.json')).name, 'daggerfall-js-source', 'and the package name follows the repository');
   assert.match(read('src/systems/modSettings.js'), /const STORE_KEY = 'dfjs-mod-settings';/,
@@ -210,38 +166,32 @@ test('BR4: the intro and the doors carry the name too', () => {
   assert.match(read('SUPPORT.md'), new RegExp(`^# Support ${NAME}\\n`), 'the support page\'s first line');
 });
 
-test('BR4: the logo is Mac’s transparent cut, and nothing blends it away - BR5: the DFO mark, in boxes that keep the height they had', () => {
-  // INTRO2's logo was a JPEG on black, and every surface drew it with
-  // mix-blend-mode: screen to lose the black. BR4's carried its own alpha and
-  // was MADE of black, so screen would erase the art itself; BR5's DFO mark
-  // is the same - white letters inside dark outlines over a soft shadow.
+test('the logo is the owner\'s transparent cut, nothing blends it away, and each box gives it the area the last mark had', () => {
+  // The mark carries its own alpha and its dark outlines are the art, so no surface draws it with a blend mode.
   const mark = read('src/ui/brandMark.js');
-  assert.match(mark, /new URL\('\.\.\/assets\/branding\/dfo-online\.png', import\.meta\.url\)/, 'the one asset');
+  assert.match(mark, /new URL\('\.\.\/assets\/branding\/daggerfall-online\.png', import\.meta\.url\)/, 'the one asset');
   assert.match(mark, /image\.className = 'brand-logo';/);
   const intro = read('src/ui/intro/introScreen.js'), style = read('src/ui/enhanced/enhancedStyle.js');
   const introTitle = intro.match(/\.intro-title\{[^}]*\}/)[0];
   assert.doesNotMatch(introTitle, /mix-blend-mode/, 'the film draws it as it is');
   const logoRule = style.match(/\n\.brand-logo \{[^}]*\}/)[0];
   assert.doesNotMatch(logoRule, /mix-blend-mode/, 'and so do the doors');
-  // BR5: THE MARK IS 1.63:1 AND PAINTED TO ITS EDGES, where BR4's was 2.48:1
-  // with its last 81 of 850 rows empty canvas (which the doors pulled what
-  // followed up over). Every box keeps the HEIGHT it had, so nothing above or
-  // below a mark moves: its new width is the old one's height at the new
-  // ratio - worked here from the file's own IHDR, so the next logo's size
-  // reddens this, not a layout. BR6's dragon mark (Mac, 2026-10-26) is the
-  // next logo: 1232 x 1034, 1.19:1, so every box below narrowed to its height.
-  const png = readFileSync(join(root, 'src/assets/branding/dfo-online.png'));
+  // THE AREA RULE. The mark is painted to its edges, and each box gives it the area the earlier 1232 x 1034 mark had
+  // there: the width that mark had at a box, times the square root of the new ratio over its ratio. A wider mark is
+  // wider and shorter and spends no more of the screen. Worked from the file's own IHDR, so the next logo reddens here.
+  const png = readFileSync(join(root, 'src/assets/branding/daggerfall-online.png'));
   const ratio = png.readUInt32BE(16) / png.readUInt32BE(20);
   // AUDIT BR5: the site's and the launcher's logo reserve the file's own size, so neither page moves as it loads
   for (const page of ['index.html', 'app/launcher/index.html']) {
-    assert.match(read(page), new RegExp(`dfo-online\\.png" alt="${NAME}" width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`), `${page}: the logo's own size`);
+    assert.match(read(page), new RegExp(`daggerfall-online\\.png" alt="${NAME}" width="${png.readUInt32BE(16)}" height="${png.readUInt32BE(20)}"`), `${page}: the logo's own size`);
   }
-  const door = (w) => w * 769 / 2112 * ratio, film = (w) => w * 850 / 2112 * ratio;
+  const spend = Math.sqrt(ratio * (1232 / 1034));
+  const door = (w) => w * 769 / 2112 * spend, film = (w) => w * 850 / 2112 * spend;
   const px = (v) => `${Math.round(v)}px`, vw = (v) => `${Math.round(v * 10) / 10}vw`;
-  assert.ok(style.includes(`.px-wordmark:has(.brand-logo) { width: min(${px(door(540))}, ${vw(door(84))});`), 'the door: BR4\'s 540px and 84vw, at their height');
-  assert.ok(style.includes(`.px-wordmark:has(.brand-logo) { width: min(${px(door(394))}, ${vw(door(56))}); }`), 'a short landscape screen: BR4\'s 394px and 56vw');
-  assert.ok(style.includes(`.brand-home .brand-logo { width: ${Math.round(door(100) * 10) / 10}%; margin: 0 auto; }`), 'the masthead: the column\'s width at 769/2112 of it, centred');
-  assert.ok(intro.includes(`.intro-title{position:absolute;left:50%;top:48%;width:min(${vw(film(86))},${px(film(1240))});`), 'the film: its box at BR4\'s height - its probe measures that box against the tap target');
+  assert.ok(style.includes(`.px-wordmark:has(.brand-logo) { width: min(${px(door(540))}, ${vw(door(84))});`), 'the door');
+  assert.ok(style.includes(`.px-wordmark:has(.brand-logo) { width: min(${px(door(394))}, ${vw(door(56))}); }`), 'a short landscape screen');
+  assert.ok(style.includes(`.brand-home .brand-logo { width: ${Math.round(door(100) * 10) / 10}%; margin: 0 auto; }`), 'the masthead, centred');
+  assert.ok(intro.includes(`.intro-title{position:absolute;left:50%;top:48%;width:min(${vw(film(86))},${px(film(1240))});`), 'the film - its probe measures that box against the tap target');
   assert.ok(intro.includes(`.intro-title{width:min(${vw(film(74))},${px(film(1000))})}`), 'and on a short screen');
   assert.doesNotMatch(style, /margin-bottom: calc\(-100% \* 81 \/ 2112\)/, 'and nothing pulls up over rows the file no longer has');
 });
@@ -299,50 +249,58 @@ test('BR4: what the rebrand deliberately did NOT touch, and why', () => {
     'exported class files keep importing');
   // THE ADDRESSES OTHER PEOPLE HOLD. The Patreon page and the Discord
   // invite are accounts outside the tree, as the domain was for BR1: the
-  // tree follows them and never leads. The invite has since moved twice
-  // on Discord's side - discord.gg/dfenhanced stopped resolving and the
-  // server's invite was discord.gg/daggerfallonline (2026-09-28), then Mac
-  // gave discord.gg/jM2JdwSM8w (2026-10-09) - and the pin moved with it
-  // each time. The Patreon page keeps the old spelling.
+  // tree follows them and never leads. The Patreon page keeps the old
+  // spelling. The Discord invite is one setting on the account service,
+  // and every Discord link goes through it (server-account/src/discordLink.js).
   assert.ok(read('index.html').includes('https://www.patreon.com/c/dfenhanced'), 'the Patreon page is where it is');
-  assert.ok(read('index.html').includes('https://discord.gg/jM2JdwSM8w'), 'and so is the Discord');
+  assert.match(read('server-account/wrangler.toml'), /^DISCORD_INVITE_URL = "https:\/\/discord\.com\/invite\/dfo-online"$/m, 'and so is the Discord');
   // The desktop shell's install identity and storage root, as BR1 left them.
   assert.match(read('app/package.json'), /"appId": "dev\.daggerfalljs\.app"/, 'an update installs over the copy that is there');
   assert.match(read('app/main.cjs'), /app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), 'Daggerfall JavaScript'\)\)/,
     'and the saves stay where they are');
 });
 
-test('BR5: no surface still says Daggerfall Online - whole, split across a wordmark, or in a file name', () => {
-  // The BR1 sweep, for the name BR4 gave it. Case-sensitive, so the keys
-  // spelled `daggerfall-online` and `daggerfallonline` (the relay's worker,
-  // the Ko-fi page) are no hit: they are named in the next test, on purpose.
+test('no surface still says DFO - whole, short, split across a wordmark, or in a file name', () => {
+  // Case-sensitive, so the lower-case keys named in the keys test (storage keys, the staff hook's field, the hash
+  // domains) are no hit. The applied migrations are a ledger and keep the words they ran with.
   let hits = '';
   try {
-    hits = execFileSync('git', ['grep', '-n', '-E', 'Daggerfall ?Online|DaggerfallOnline|DAGGERFALL ?ONLINE|Daggerfall-Online', '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
+    hits = execFileSync('git', ['grep', '-n', '-I', '-P', '(?<![A-Za-z])DFO(?![A-Za-z])', '--', ':!test/ui/brand.test.js', ':!tools/mutants', ':!server-account/migrations'],
       { cwd: root, encoding: 'utf8' }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
   }
-  // AUDIT BR5: THE ONE PLACE IT STAYS, ON PURPOSE - the four download names every copy built before the rename asks
-  // for (app/lib/downloads.cjs LEGACY_DOWNLOAD_FILES), each line whole and only those four; the next test names them.
-  const LEGACY_LINE = /^app\/lib\/downloads\.cjs:\d+: {2}(winSetup|winPortable|mac|linux): 'DaggerfallOnline-[\w.-]+',$/;
+  // The places the old name stays, each a key: the game channel's two files every installed launcher reads by name,
+  // the four download names a release still carries a copy under, the glyph font's built-in family name, and the
+  // signature of the server posts already sent, frozen in tools/sendServerPost.mjs to their applied migrations. The
+  // boxes' keys stay too: the env names in their secrets files and units (`DFO_*`, the `AS_DFO` step), the load bots'
+  // headers Caddy reads, and the PTR's product, data folder and downloads, whose rename would orphan its testers' data.
+  const KEPT = /DFO-Online-game|DFO Glyphs|DFO Team|^app\/lib\/downloads\.cjs:\d+: {2}(?:winSetup|winPortable|mac|linux): 'DFO-Online-[\w.-]+',$|DFO_[A-Z_]*|AS_DFO|X-DFO-Load-(?:Ip|Key)|DFO Online PTR|DFO-Online-PTR-/g;
+  // The relay's bytes are its version (test/net/relayversion.test.js), so a comment in a file it bundles keeps the old
+  // name until the relay's next change of law carries it: no live relay restarts for a word in a comment.
+  const relay = new Set(graph('server/src/index.js'));
+  const relayComment = (l) => {
+    const [, file, text = ''] = /^([^:]+):\d+:(.*)$/.exec(l) ?? [];
+    if (!relay.has(file)) return false;
+    return /^\s*(?:\/\/|\*|\/\*)/.test(text) || !/(?<![A-Za-z])DFO(?![A-Za-z])/.test(text.split('//')[0]);
+  };
   const lines = hits ? hits.split('\n') : [];
-  assert.equal(lines.filter((l) => LEGACY_LINE.test(l)).length, 4, 'the old download names, four and no more');
-  hits = lines.filter((l) => !LEGACY_LINE.test(l)).join('\n');
+  assert.equal(lines.filter((l) => /^app\/lib\/downloads\.cjs:\d+: {2}\w+: 'DFO-Online-/.test(l)).length, 4, 'the previous download names, four and no more');
+  hits = lines.filter((l) => !relayComment(l) && /(?<![A-Za-z])DFO(?![A-Za-z])/.test(l.replace(KEPT, ''))).join('\n');
   assert.equal(hits, '', `the old name survives:\n${hits}`);
   let split = '';
   try {
-    split = execFileSync('git', ['grep', '-n', '-E', "class=\"wordmark\">Daggerfall<small>|el\\('div', 'sub', 'Daggerfall'\\)", '--', ':!bible', ':!test/ui/brand.test.js', ':!tools/mutants'],
+    split = execFileSync('git', ['grep', '-n', '-E', "class=\"wordmark\">DFO<small>|el\\('div', 'sub', 'DFO'\\)", '--', ':!test/ui/brand.test.js', ':!tools/mutants'],
       { cwd: root, encoding: 'utf8' }).trim();
   } catch (e) {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
   }
   assert.equal(split, '', `a wordmark still spells the old name across two elements:\n${split}`);
   assert.match(read('src/ui/enhanced/enhancedChargen.js'), new RegExp(`brand\\.append\\(el\\('div', 'sub', '${NAME}'\\)\\);`), 'the new character\'s masthead');
-  // AUDIT BR5: the launcher wears the logo too, the game's own file, named by its alt
-  assert.ok(read('app/launcher/index.html').includes(`<h1 class="wordmark"><img src="dfo-online.png" alt="${NAME}" width="1232" height="1034"></h1>`), 'and the desktop launcher\'s');
-  assert.match(read('src/ui/screenshot.js'), /return `dfo-\$\{d\.getFullYear\(\)\}/, 'a screenshot is named for the product');
-  assert.match(read('src/ui/shotsPane.js'), /a\.download = `dfo-shot-\$\{s\.id\}\.jpg`;/, 'and so is a saved loading shot');
+  // the launcher wears the logo too, the game's own file, named by its alt
+  assert.ok(read('app/launcher/index.html').includes(`<h1 class="wordmark"><img src="daggerfall-online.png" alt="${NAME}" width="2033" height="687"></h1>`), 'and the desktop launcher\'s');
+  assert.match(read('src/ui/screenshot.js'), /return `daggerfall-online-\$\{d\.getFullYear\(\)\}/, 'a screenshot is named for the product');
+  assert.match(read('src/ui/shotsPane.js'), /a\.download = `daggerfall-online-shot-\$\{s\.id\}\.jpg`;/, 'and so is a saved loading shot');
   assert.match(read('server-account/src/patreon.js'), new RegExp(`<title>\\$\\{esc\\(heading\\)\\} - ${NAME}</title>`), 'and the Patreon link\'s page');
   for (const doc of ['terms', 'privacy']) {
     assert.match(read(`${doc}/index.html`), new RegExp(`<h1>${NAME.toUpperCase()} MULTIPLAYER — `), `the ${doc} name the operator`);
@@ -357,7 +315,7 @@ test('BR5: the original game is named only where it must be - in what a player r
   // kingdom, the bank). Everywhere else the reader is told "the original game"
   // or "classic". Read off the PRODUCERS, not the files, so a new row that
   // says "as Daggerfall does" reddens here wherever it is written.
-  const OTHERS = /Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities) of Daggerfall/g;   // DEX0: a mod by its own name
+  const OTHERS = /Daggerfall Online|Daggerfall Unity|Daggerfall Enemy Expansion|(World|Windmills|Villages|Cities) of Daggerfall/g;   // DEX0: a mod by its own name
   const named = (v) => /Daggerfall/.test(String(v).replace(OTHERS, ''));
   const strings = (v, out = [], at = '') => {
     if (typeof v === 'string') out.push([at, v]);
@@ -410,7 +368,7 @@ test('AUDIT BR5: the drawn words no producer exports - the profession pages, the
   // found "Daggerfall's own potion maker" still standing in the Professions page after BR5 (A-2). Read as code -
   // comments out, where the port's notes name what they port - every line that still names it must be owed: the
   // files a player brings, asked for by the game's name.
-  const OTHERS = /Daggerfall Unity|(World|Windmills|Villages|Cities) of Daggerfall/g;
+  const OTHERS = /Daggerfall Online|Daggerfall Unity|(World|Windmills|Villages|Cities) of Daggerfall/g;
   const OWED = [
     "+ 'Pick the ARENA2 folder inside your Daggerfall install (on Steam it is under DF/DAGGER/ARENA2;",
     "<p>Daggerfall's game data is freeware but can't be bundled.</p>",
@@ -465,8 +423,6 @@ test('BR5: the keys other systems hold keep their spelling, and what moving each
   assert.match(read('server-account/src/patreon.js'), /const PATREON_SEAL_SALT = 'daggerfall-accounts patreon-link';/,
     'a key-derivation salt - change it and every linked Patreon\'s stored secret stops opening');
   assert.match(read('.github/workflows/account-deploy.yml'), /DB_NAME: daggerfall-accounts/, 'the D1 database, by its name');
-  assert.ok(read('.github/FUNDING.yml').includes('ko_fi: daggerfallonline'), 'the Ko-fi page is where it is - an account outside the tree, as the Patreon is');
-  assert.ok(read('src/ui/supportAsks.js').includes("url: 'https://ko-fi.com/daggerfallonline'"), 'and the game links it there');
   assert.equal(JSON.parse(read('app/package.json')).name, 'daggerfall-js-app', 'the shell\'s package, and the User-Agent GitHub\'s API sees');
   assert.match(read('src/systems/modSettings.js'), /const STORE_KEY = 'dfjs-mod-settings';/, 'a live localStorage key, as BR1 pinned it');
   // AUDIT BR5: the names a copy built before the rename downloads by - it asks releases/latest/download/<name> for
@@ -479,15 +435,31 @@ test('BR5: the keys other systems hold keep their spelling, and what moving each
     mac: 'DaggerfallOnline-mac-arm64.dmg',
     linux: 'DaggerfallOnline-linux-x86_64.AppImage',
   }, 'the downloads a copy from before the rename asks for, by the names it was built with');
+  // The keys the short name left behind. Each is held by a player's browser, an installed launcher, a staff
+  // extension or a stored hash, so each keeps its spelling: renaming one is a migration, not a rebrand.
+  assert.deepEqual({ ...require('../../app/lib/downloads.cjs').PREVIOUS_DOWNLOAD_FILES }, {
+    winSetup: 'DFO-Online-win-x64-setup.exe',
+    winPortable: 'DFO-Online-win-x64-portable.exe',
+    mac: 'DFO-Online-mac-arm64.dmg',
+    linux: 'DFO-Online-linux-x86_64.AppImage',
+  }, 'links shared before this name keep finding the newest download');
+  assert.match(read('app/lib/gameChannel.cjs'), /manifest: 'DFO-Online-game\.json\.gz',\n\s+pack: 'DFO-Online-game\.pack',/,
+    'the game channel\'s files - every installed launcher asks for exactly these and refuses any other');
+  assert.match(read('src/ui/automap/automapWindow.js'), /const VIEW_STORE = 'dfo\.automapViews';/, 'a localStorage key - rename it and every player loses what it kept');
+  assert.match(read('src/systems/replacements/replacementStore.js'), /export const REPLACEMENT_DB = 'dfo-replacements';/,
+    'the IndexedDB a player\'s replacement packs live in');
+  assert.match(read('src/systems/overhauls.js'), /uiOption\('dfo-grimoire', 'Daggerfall Online Grimoire'/, 'a saved UI choice\'s id - its label moves, its id does not');
+  assert.match(read('src/net/staffHook.js'), /dfoStaff: 'hook'/, 'the staff extension\'s message field - the extension is installed apart from the game');
+  assert.match(read('server-account/src/sessionPass.js'), /const PASS_INFO = 'dfo-session-pass-v1';/, 'a key-derivation label - change it and every session pass stops opening');
+  assert.match(read('src/net/dragon/dragonSeed.js'), /export const DRAGON_SEED_INFO = 'dfo-dragon-seed:v1';/, 'a seed\'s label - change it and the dragons move');
 });
 
 test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - measured from the file, and every surface that centres it shifts it by that (mutants: the film unshifted; the door shifted by another amount)', async () => {
-  // Mac, 2026-10-26: "The main logo is off center". The box WAS centred (the film's last frame: 480.5 of 960); the
-  // dragon's wing and tail fill its left, so the letters were not. The letters at mid-height run from the D's bowl
-  // (its red) to the O's outline (the last paint); their centre, against the file's, is the shift.
+  // A centred box centres the file, not always its letters. The letters at mid-height run from the D's red to the
+  // last paint; their centre, against the file's, is the shift every centring surface draws the mark back by.
   const { readPng } = await import('../../tools/pngIO.mjs');
   const { BRAND_LOGO_OPTICAL_SHIFT } = await import('../../src/ui/brandMark.js');
-  const { width, height, data } = readPng(readFileSync(join(root, 'src/assets/branding/dfo-online.png')));
+  const { width, height, data } = readPng(readFileSync(join(root, 'src/assets/branding/daggerfall-online.png')));
   let left = width, right = 0;
   for (let y = Math.round(height * 0.4); y < Math.round(height * 0.5); y++) {
     for (let x = 0; x < width; x++) {
@@ -498,7 +470,7 @@ test('LOGO-CENTRE: the mark stands on its letters\' centre, not its box\'s - mea
   }
   const shift = ((left + right) / 2 - width / 2) / width;
   assert.ok(Math.abs(shift - BRAND_LOGO_OPTICAL_SHIFT) < 0.005, `the letters (x ${left} to ${right} of ${width}) centre ${(shift * 100).toFixed(2)}% right of the file's centre; brandMark.js says ${BRAND_LOGO_OPTICAL_SHIFT * 100}%`);
-  const back = `translateX(-${BRAND_LOGO_OPTICAL_SHIFT * 100}%)`;
+  const back = `translateX(-${Number((BRAND_LOGO_OPTICAL_SHIFT * 100).toFixed(4))}%)`;
   const intro = read('src/ui/intro/introScreen.js'), style = read('src/ui/enhanced/enhancedStyle.js');
   assert.ok(intro.match(/\.intro-title \.brand-logo\{[^}]*\}/)[0].includes(`transform:${back}`), 'the film\'s title');
   assert.ok(style.match(/\n\.brand-logo \{[^}]*\}/)[0].includes(`transform: ${back};`), 'the door and the masthead');

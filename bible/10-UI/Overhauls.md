@@ -2,7 +2,10 @@
 
 The **Overhauls** screen picks the game's look in three parts: textures, sounds and the interface. It is a door on
 every menu rail (boot, classic, pause) and a pause System pane. The UI card offers four looks: Classic, Enhanced Plus,
-GrimoireUI (a texture pack over the classic skin) and DFO Grimoire (the enhanced skin in GrimoireUI's dress).
+GrimoireUI (a texture pack over the classic skin) and Daggerfall Online Grimoire (the enhanced skin in GrimoireUI's dress).
+
+A player's own pictures, one at a time, are the Replacements pane's (`10-UI/Replacements.md`), beside Overhauls on the
+title screen and under it on the pause System tab.
 
 ## How it works
 
@@ -16,7 +19,7 @@ the button wears. A card reads the same rows it writes, so a mix made elsewhere 
   look on a fresh game.
 - **Sound** - Classic or Enhanced: the port's sound switches taken together (`enhanced-sounds`,
   `mod-immersive-footsteps`). Takes effect at once.
-- **UI** - Classic, Enhanced Plus, GrimoireUI, DFO Grimoire. Wearing one reloads the game. A choice the prefs shelf
+- **UI** - Classic, Enhanced Plus, GrimoireUI, Daggerfall Online Grimoire. Wearing one reloads the game. A choice the prefs shelf
   refuses rides the URL (`uiChoiceUrl`).
 
 **GrimoireUI** (LordSquacquerone's pack, `vendor/grimoire-ui/`, files in `public/art/grimoire-ui/`) is a loose-file
@@ -26,7 +29,7 @@ hit rect stays classic. `src/ui/packArt.js` uploads its PNGs smooth with alpha. 
 chargen art, message box buttons, the save window and `src/ui/text.js` (DFU's SDF font arm) ask the pack first. Screens
 the pack does not draw stay classic. `?uipack=grimoire` wears it for one page load.
 
-**DFO Grimoire** is the enhanced skin with a dress: `plusDress: 'grimoire'` on the shelf,
+**Daggerfall Online Grimoire** is the enhanced skin with a dress: `plusDress: 'grimoire'` on the shelf,
 `<html data-plus-dress="grimoire">` on the page. Every mount site still asks `isEnhanced()`; nothing forks.
 - `src/ui/grimoireArt.js` cuts the pack's shipped pictures at run time (page, scroll, desk wood, frame, shelf box,
   marble, Exit press, vials, compass) onto Daggerfall's 320 x 200 grid (`toGameGrid`) and lays them on the root as
@@ -40,7 +43,7 @@ the pack does not draw stay classic. `?uipack=grimoire` wears it for one page lo
   Tab dial's doors are symbols (`DIAL_ICONS`), bars are the pack's vials, and the vitals stand upright in Daggerfall's
   order.
 - The card adds Pages (cream page or tan scroll), Backdrop (desk or map), Vitals (upright or in a row) and Spellbook
-  (DFO's book or GrimoireUI's own, `grimoireSpellbook`). Under the dress the enhanced spellbook plays Daggerfall's
+  (Daggerfall Online's book or GrimoireUI's own, `grimoireSpellbook`). Under the dress the enhanced spellbook plays Daggerfall's
   OpenBook and PageTurn sounds (`markGrimoireBook`).
 - While it is worn the Plus color stands at Slate; the player's own color stays on the shelf
   (`src/ui/enhanced/enhancedPlusStyle.js` `applyPlusTheme`).
@@ -58,7 +61,7 @@ keeps Daggerfall's window.
 - No over-explaining text at the top of the screen (Mac).
 - Vanilla Enhanced ships in the repository under the doctrine's one recorded exception, and is on by default (Mac).
 - A party's rest is never solo on another UI (Mac).
-- DFO Grimoire keeps GrimoireUI's style, roster and vitals and offers everything Enhanced Plus has (Dudey).
+- Daggerfall Online Grimoire keeps GrimoireUI's style, roster and vitals and offers everything Enhanced Plus has (Dudey).
 - Grimoire stays pixelated and high quality; its scrollbars are quiet (Dudey).
 - No new art is committed for the dress except three files, each with its doctrine row: the dial's chest
   (`public/art/grimoire-dial-chest.png`), the detailed desk (`public/art/grimoire-desk.jpg`, `grimoireDeskUrl`) and the
@@ -67,13 +70,13 @@ keeps Daggerfall's window.
 ## Daggerfall Unity
 
 GrimoireUI is a DFU mod; we read it the way DFU's `TextureReplacement` and `ImageReader` do (name lookup, classic
-logical size, SDF fonts per `DaggerfallFont`). DFU has no Overhauls screen and no enhanced skin; DFO Grimoire is ours.
+logical size, SDF fonts per `DaggerfallFont`). DFU has no Overhauls screen and no enhanced skin; Daggerfall Online Grimoire is ours.
 
 ## Code and tests
 
 - `src/systems/overhauls.js` - the three cards and their options
 - `src/systems/uiPack.js`, `src/ui/packArt.js` - GrimoireUI over the classic skin
-- `src/ui/grimoireArt.js`, `src/ui/grimoireDress.js` - DFO Grimoire's art cuts and sheets
+- `src/ui/grimoireArt.js`, `src/ui/grimoireDress.js` - Daggerfall Online Grimoire's art cuts and sheets
 - `src/ui/restDoor.js` - the party rest on any skin
 - `test/ui/overhauls.test.js` - the screen, browse versus wear, Custom
 - `test/ui/grim1_dress.test.js` - the dress, grid, bars, ink, desk and wood

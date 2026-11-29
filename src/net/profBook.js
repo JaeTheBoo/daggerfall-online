@@ -727,7 +727,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
             // AUDIT BAG1 B1: a carried harvest that landed with its answer lost is counted, and only its answer mints the
             // items - let go unasked, the count held units the pack never got. Asked still: the service answers a landed
             // harvest whatever its age (its row); one that never landed is refused, and let go as lapsed. No word yet (the
-            // network, the service, another character up - the DFO integration's `elsewhere`): kept, asked again
+            // network, the service, another character up - the Daggerfall Online integration's `elsewhere`): kept, asked again
             if (h.carry === true) {
               const r = await send(h, key);
               if (r.ok && !r.elsewhere) { onAnswer(h, r, ranks.get(r?.data?.track?.profession) ?? 0); continue; }

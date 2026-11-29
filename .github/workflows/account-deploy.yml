@@ -126,6 +126,7 @@ on:
       - "src/net/kitMight.js"
       - "src/net/mightLaw.js"
       - "src/net/marketLaw.js"
+      - "src/net/marketAffixLaw.js"
       - "src/net/vendorLaw.js"
       - "src/net/patronLaw.js"
       - "src/net/writLaw.js"
@@ -254,6 +255,7 @@ on:
       - "src/net/aurumLaw.js"
       - "src/net/aurumCacheLaw.js"
       - "src/net/giftLaw.js"
+      - "src/net/discordShopLaw.js"
       - "src/net/cacheProof.js"
       - "src/net/lostLaw.js"
       - "src/systems/superDungeon/sdSpoils.js"
@@ -510,20 +512,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # SCALE1 (2026-09-30, the scaling audit): THE SUITE FIRST. This service
-  # deployed on every push that touched it whatever the check said - on
-  # 2026-09-30 the site's deploy stopped at a red "lint and types" while
-  # this job shipped the same commit's service to every player. The
-  # site's deploy waits up to thirty minutes for this service's version
-  # (deploy.yml), which the suite's few minutes fit inside.
+  # The suite before this service deploys. deploy.yml verifies the same commit on the same push, so `verified` reuses
+  # that verify (reuse-verify.yml) and a merge is verified once. When there is none to reuse, `verify` checks the
+  # commit here.
+  verified:
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/reuse-verify.yml
+
   verify:
+    needs: verified
+    if: needs.verified.outputs.reused != 'true'
     uses: ./.github/workflows/verify.yml
     with:
       build: false
 
   deploy:
-    needs: verify
-    runs-on: ubuntu-latest
+    needs: [verified, verify]
+    if: ${{ !cancelled() && needs.verified.result == 'success' && (needs.verify.result == 'success' || needs.verify.result == 'skipped') }}
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     defaults:
       run:
         shell: bash

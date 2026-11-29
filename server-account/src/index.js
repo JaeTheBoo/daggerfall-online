@@ -232,7 +232,7 @@
 import {
   createGuest, openSession, resolveSession, closeSession, closeAllSessions,
   devicesOf, accountView, displayName, accountKind,
-  register, login, recover, changePassword, setEmail, overRate, overAccountRate, accountRateFull, overAddressRate,
+  register, login, recover, changePassword, setEmail, overRate, overAccountRate, accountRateFull, overAddressRate, overAddressLimit,
   newRecoveryCodes,   // RECOVERY-SET: a new set of codes from the profile
   accountWardrobe, equipTitle, equipAura, equipArmory, equipArmoryKit, equipEffect, equipIcon, equipGlyph, buyInsignia, insigniaPurse, creditPlay, isMuted, mutedUntil,
   duelRecordOf, claimDuel, gateRecordOf, claimGate, legalRefusal,
@@ -353,7 +353,7 @@ import {
 import { contractBoard, postContract, withdrawContract, contractPayStatements, contractPaysOf } from './contracts.js';   // SILVER-WAYS: guild contracts
 import { motherlodesRead, strikeMotherlode, isMotherlodeNode } from './motherlodes.js';   // PROF2b: the Motherlodes
 import { profGround } from './witnessTiles.js';   // AUDIT FB1031 W3: the held map's witnessed tiles
-import { marketRead, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
+import { marketRead, marketStamp, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
 import {
   listRealm, createRealm, customsRealm, joinRealm, checkpointRealm, getRealmBlob, leaveRealm, deleteRealm, undoRealm,
   realmMintFacts, grantCustomsPass, REALM_CHARACTERS_MAX, REALM_MAX_BYTES, objectBytesOf, customsOpenOf,
@@ -377,6 +377,7 @@ import { runCron } from './cron.js';   // SCALE4b: the service's own clock
 import { blocksOf, blockAccount, unblockAccount, fileReport, agreeConduct, conductAgreed, takeFeed, bannedAnswer, modCases, modCase, modDismiss, modAct, REPORT_BODY_MAX } from './safety.js';   // SAFE1-SAFE7: the chat's safety
 import { strikesLook, isBanned } from './sanctions.js';   // SAFE4: the record, the ladder and the ban
 import { freezeRefusal, frozenAnswer, playerStaffChat, isFrozen, STAFF_CHAT_ROUTES, STAFF_CHAT_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE: the freeze gate and the player's staff chat
+import { discordLinkAnswer } from './discordLink.js';   // the one Discord link the site, the legal pages and the launcher open
 import { staffRoute, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
 import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: the game's two doors
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
@@ -413,6 +414,8 @@ import { VAULT_PANOPLY_PATH } from '../../src/net/realm/vaultWire.js';   // and 
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
+import { devGrantItem, DEV_GRANT_PATH, DEV_GRANT_STATUS } from './devToybox.js';   // the toybox's grant, a developer's
+import { devStageEvent, DEV_EVENT_PATH, DEV_EVENT_STATUS } from './devEvents.js';   // the toybox's events, a developer's
 
 // THIS MODULE EXPORTS `default` AND NOTHING ELSE, and that is a
 // runtime requirement rather than a preference: in a module Worker
@@ -501,7 +504,7 @@ const POST_STATUS = Object.freeze({ 'no-post': 404, 'post-no-item': 409, 'post-c
 const REALM_STATUS = Object.freeze({
   ...JUDGE_STATUS,   // INT3/INT4
   'no-realm-character': 404, 'no-data': 404, lease: 409, seq: 409, 'too-many-characters': 409, auth: 401,   // SESSION-SIGN E3: a checkpoint's session gone
-  'customs-never-online': 403, 'customs-other-account': 403, 'customs-already': 409, 'no-storage': 503,   // CUSTOMS-ELSEWHERE: the other account's
+  'customs-never-online': 403, 'customs-other-account': 403, 'customs-already': 409, 'no-storage': 503, server: 503,   // CUSTOMS-ELSEWHERE: the other account's
   'customs-closed': 403,   // no offline character comes in
   'trade-spent': 409,   // REALM P2.1: a trade's sid another pair settled
   home: 409,   // a character home's lease: the page's checkpoint goes to its home
@@ -859,7 +862,8 @@ const service = {
     }
 
     // Above every answer that can reach D1: the public siege read below and a junk token's session read have no bound of their own.
-    if (overAddressRate(request.headers.get('cf-connecting-ip'), nowS)) return no('rate', 429, origin);
+    const address = request.headers.get('cf-connecting-ip');
+    if (overAddressRate(address, nowS) || await overAddressLimit(env.ADDRESS_LIMIT, address)) return no('rate', 429, origin);
 
     // SEAT2a part three: THE DEPLOY BLACKOUT'S QUESTION (Seats-Arc 17) - public, as the health is: whether any battle is
     // live or starts within thirty minutes, and the latest end among them. It names no guild.
@@ -897,11 +901,13 @@ const service = {
       const rk = String(env.GATE_PUBLIC_KEY ?? '');
       return rk ? json({ rk }, 200, origin) : no('no-relay-key', 503, origin);
     }
+    const discordLink = discordLinkAnswer(path, request.method, env, origin);
+    if (discordLink) return discordLink;
 
     // RESTORE (2026-09-29, Mac: "I want people to get their stuff back"): HELD FOR MAINTENANCE. The history restore
     // (.github/workflows/realm-restore.yml) rewinds the database for a minute to read what was lost, and puts it back;
     // anything written in between would vanish with the rewind. So the job deploys this Worker with MAINTENANCE = "1"
-    // first, and every call but the two above is refused for that minute - 503, which a playing tab's checkpoint waits
+    // first, and every call but those above is refused for that minute - 503, which a playing tab's checkpoint waits
     // out and sends again (systems/realmSaves.js), never a write that is silently lost. The job's own last step deploys
     // it again without the switch; any deploy does.
     if (maintaining(env)) return no('maintenance', 503, origin);
@@ -1070,7 +1076,7 @@ const service = {
         // AUDIT SAFE DISCORD-4: what may follow the answer (the order to the relay's door) waits on the Worker's waitUntil,
         // never on Discord's three seconds
         const exec = /** @type {any} */ (held).exec;
-        return json(await discordInteraction(ctx, env, interaction, typeof exec?.waitUntil === 'function' ? { later: (p) => exec.waitUntil(p) } : {}), 200, origin);
+        return json(await discordInteraction({ ...ctx, bucket: env.SAVES, self: url.origin }, env, interaction, typeof exec?.waitUntil === 'function' ? { later: (p) => exec.waitUntil(p) } : {}), 200, origin);   // a logo set from Discord: its picture into R2, its address the service's own
       }
 
       // STAFF-PANEL1 (staff.js): THE STAFF PANEL'S DOORS. None takes a game session - a game secret opens no staff door and a
@@ -2466,6 +2472,7 @@ const service = {
         const mctx = { ...ctx, bucket: env.SAVES };   // GOLD-MARKET: a gold buy or collect moves a realm record, in R2
         const act = {
           '/v1/market/read': () => marketRead(ctx, who.player, env, body),
+          '/v1/market/stamp': () => marketStamp(ctx),
           '/v1/market/list': () => marketList(mctx, who.player, env, body),   // MARKET-ANY: a pack's piece moves its seller's record
           '/v1/market/buy': () => marketBuy(mctx, who.player, env, body),
           '/v1/market/cancel': () => marketCancel(ctx, who.player, env, body),
@@ -2706,6 +2713,23 @@ const service = {
         // caller who is not one - the credential is good, the right is not theirs, as the save wall reads it.
         const r = await grantCustomsPass(ctx, who.player, env, { name: body.name, account: body.account, revoke: body.revoke });
         return r.error ? no(r.error, PASS_STATUS[r.error] ?? 400, origin) : json(r, 200, origin);
+      }
+
+      // The toybox's grant: a developer's own game session sends a piece it made through the server's post (devToybox.js)
+      //   POST /v1/dev/item/grant { spec, to? } -> { ok, post, item, to: { account, name, self }, playing }
+      if (path === DEV_GRANT_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const granted = await devGrantItem(ctx, who.player, env, body);
+        if (!('error' in granted)) return json(granted, 200, origin);
+        return json({ error: granted.error, ...(granted.findings ? { findings: granted.findings } : {}) }, DEV_GRANT_STATUS[granted.error] ?? 400, origin);
+      }
+
+      // The toybox's events: a developer's own game session stages an invasion or a dragon attack (devEvents.js)
+      //   POST /v1/dev/event { kind, city: { rg, loc, px, py, nm }, family? } -> { ok, event }
+      if (path === DEV_EVENT_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const staged = await devStageEvent(ctx, who.player, env, body);
+        return 'error' in staged ? no(staged.error, DEV_EVENT_STATUS[staged.error] ?? 400, origin) : json(staged, 200, origin);
       }
 
       // STAFF-PANEL5-FREEZE (staffFreeze.js): THE PLAYER'S OWN STAFF CHAT THREAD - read, and a line of theirs in it

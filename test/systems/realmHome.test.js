@@ -727,7 +727,7 @@ test("the page's switch unset: the join first, and the home when the service ref
   assert.equal(zero.ok, true, 'the switch said off is the default: the service still sends the page home');
   home.last().close();
   const dead = fakeAccount({ join: 'dead' });
-  assert.deepEqual(await openRealmBoot({ io: ioOf(dead), id: ID }, { params: new URLSearchParams(`server=${RELAY}`), WS: home.WS }), { ok: false, error: 'dead' });
+  assert.deepEqual(await openRealmBoot({ io: ioOf(dead), id: ID }, { params: new URLSearchParams(`server=${RELAY}`), WS: home.WS }), { ok: false, error: 'dead', status: 409 });
   assert.equal(home.sockets.length, 2, "any other refusal is the join's own word");
 });
 
@@ -1390,13 +1390,13 @@ test("the page's own boot, with homes on, stands in the sign-in line, and the lo
 
 test("the boot's words go to the window's title too, for a page with no loading screen, and are given back", () => {
   const had = Object.getOwnPropertyDescriptor(globalThis, 'document');
-  Object.defineProperty(globalThis, 'document', { value: { title: 'DFO Online - loading data' }, configurable: true, writable: true });
+  Object.defineProperty(globalThis, 'document', { value: { title: 'Daggerfall Online - loading data' }, configurable: true, writable: true });
   try {
     const was = bootWords.now();
     bootWords.say(homeLineText(7));
     assert.equal(globalThis.document.title, homeLineText(7));
     bootWords.back(was);
-    assert.equal(globalThis.document.title, 'DFO Online - loading data');
+    assert.equal(globalThis.document.title, 'Daggerfall Online - loading data');
   } finally {
     if (had) Object.defineProperty(globalThis, 'document', had);
     else delete (/** @type {any} */ (globalThis)).document;
@@ -1735,15 +1735,15 @@ test("the page's boot says it is in line in the window's title with no words han
   const had = Object.getOwnPropertyDescriptor(globalThis, 'document');
   /** @type {string[]} */
   const titles = [];
-  let title = 'DFO Online - loading data';
+  let title = 'Daggerfall Online - loading data';
   const page = { get title() { return title; }, set title(v) { titles.push(v); title = v; } };
   Object.defineProperty(globalThis, 'document', { value: page, configurable: true, writable: true });
   try {
     const params = new URLSearchParams(`${CHAR_HOME_PARAM}=1&server=${RELAY}`);
     const boot = await openRealmBoot({ io: ioOf(linedAccount({ queued: 1, wait: 0 })), id: ID }, { params, WS: fakeHome().WS });
     assert.equal(boot.ok, true, JSON.stringify(boot));
-    assert.deepEqual(titles, [homeLineText(4), 'DFO Online - loading data']);
-    assert.equal(title, 'DFO Online - loading data');
+    assert.deepEqual(titles, [homeLineText(4), 'Daggerfall Online - loading data']);
+    assert.equal(title, 'Daggerfall Online - loading data');
   } finally {
     if (had) Object.defineProperty(globalThis, 'document', had);
     else delete (/** @type {any} */ (globalThis)).document;

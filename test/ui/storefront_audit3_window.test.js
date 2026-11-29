@@ -303,11 +303,11 @@ test('AUDIT-STOREFRONT III C14: the pause window under the shop is drawn no more
   assert.equal(SHOP_CSS.split('visibility: hidden').length - 1, 1, 'the shop\'s stage alone hides it');
 });
 
-test('AUDIT-STOREFRONT III C15: under a finger every press of the shop is 44 pixels at the least - the arrows, the tabs, Back, Buy, Wear, Get Aurum, Close, the carousel\'s steps and dots (mutants: the finger\'s rule gone)', () => {
+test('AUDIT-STOREFRONT III C15: under a finger every press of the shop is 44 pixels at the least - the arrows, the tabs, Back, Buy, Wear, Close, the carousel\'s steps and dots (mutants: the finger\'s rule gone)', () => {
   const coarse = SHOP_CSS.slice(SHOP_CSS.indexOf('@media (pointer: coarse) {'));
   assert.ok(coarse.length > 30 && SHOP_CSS.indexOf('@media (pointer: coarse) {') > SHOP_CSS.lastIndexOf('@media (max-height: 480px)'), 'after the short screen\'s, so it wins');
   assert.ok(coarse.includes('.px-shopwin :is(.sh-close, .sh-tab, .sh-cprev, .sh-cnext, .sh-cpause, .sh-pageprev, .sh-pagenext, .sh-pagetab, .sh-fback) { min-height: 44px; }'));
-  assert.ok(coarse.includes('.px-shopwin .sh-pitem :is(.sh-buy, .sh-wear, .sh-getaurum) { min-height: 44px; }'));
+  assert.ok(coarse.includes('.px-shopwin .sh-pitem :is(.sh-buy, .sh-wear) { min-height: 44px; }'));
   assert.ok(coarse.includes('.px-shopwin .sh-cdot { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }'));
   assert.ok(coarse.includes('.px-shopwin .sh-pagetab { min-width: 44px; justify-content: center; }'), 'a page\'s numeral alone is 44 wide');
   assert.ok(coarse.includes('.px-shopwin .sh-terms { display: inline-flex; align-items: center; min-height: 44px; }'));

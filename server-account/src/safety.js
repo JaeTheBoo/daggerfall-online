@@ -479,7 +479,7 @@ export const modDismiss = (
   );
 
 /* ═══ STAFF-PANEL2-FIX - ONE ACT, FROM EVERY DOOR ═══
- * (2026-10-22; design doc "DFO Staff Panel: design", Weak spots "Sanctions, cases and roles" and "Panel Mute and Ban have
+ * (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Weak spots "Sanctions, cases and roles" and "Panel Mute and Ban have
  * no route".) A Mute, Ban, Unban or Dismiss is made HERE, whichever door asked - the staff panel (staffCases.js), the
  * game's moderators (index.js /v1/mod/*), Discord's buttons and /mod (discord.js) - so its rules hold at every door:
  * - ONE CASE, ONE SANCTION ("One case can give two strikes"): a Mute, Ban or Dismiss takes its case first (`act_click`,

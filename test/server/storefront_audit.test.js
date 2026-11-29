@@ -42,8 +42,6 @@ async function stand(extra = ON) {
   const raw = s.env.DB._raw;
   const get = (path, who) => s.fetch(`https://accounts.invalid${path}`, { headers: { authorization: `Bearer ${who.secret}` } });
   const account = async (who) => (await get('/v1/account', who)).json();
-  const press = (ticket) => s.fetch('https://accounts.invalid/v1/shop/checkout', { method: 'POST', redirect: 'manual', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ ticket }).toString() });
-  const ticketOf = async (who, id) => new URL((await account(who)).shop.wares.find((w) => w.id === id).buy).searchParams.get('t');
   const rowOf = (who) => raw.prepare('SELECT shop_wares, shop_held, effects FROM players WHERE id = ?').get(who.id);
   const orders = (who) => raw.prepare('SELECT * FROM shop_orders WHERE player = ? ORDER BY created_at, rowid').all(who.id);
   const hook = (type, object) => {
@@ -52,12 +50,6 @@ async function stand(extra = ON) {
   };
   /** PIN MOVED (AURUM-ONLY): an item's page opened before the switch - at its price for the row then, with its credit. */
   const open = async (who, id) => { const o = legacyPageFor(raw, who, id, rowOf(who)); return orders(who).find((x) => x.id === o.id); };
-  /** Press Buy for a pack (AURUM-ONLY: the one thing sold for money): its open order. */
-  const openPack = async (who, id) => {
-    const st = stripe();
-    try { await press(await ticketOf(who, id)); } finally { st.restore(); }
-    return orders(who).filter((x) => x.ware === id && x.status === 'open').at(-1);
-  };
   /** Stripe's word that an order was paid, its payment `pi_<ware>`. */
   const paid = async (o, st = null) => {
     const mine = st ?? stripe();
@@ -67,7 +59,7 @@ async function stand(extra = ON) {
   };
   const buy = async (who, id) => paid(await open(who, id));
   const letters = (who) => raw.prepare('SELECT batch, subject, body, ware FROM server_post WHERE to_id = ? ORDER BY sent_at, rowid').all(who.id);
-  return { ...s, raw, account, rowOf, orders, hook, open, openPack, paid, buy, letters };
+  return { ...s, raw, account, rowOf, orders, hook, open, paid, buy, letters };
 }
 
 // ── S1: A PAYMENT TAKEN BACK TAKES WHAT IT ALONE COVERED ─────────────
@@ -138,7 +130,7 @@ test('AUDIT-STOREFRONT S1 the letters: a refund that leaves the ware held says s
 
 // ── S3: A REPLACED PAGE CLOSES; A WARE PAID TWICE IS REFUNDED ────────
 
-test('AUDIT-STOREFRONT S3 end to end: a bundle\'s page opened, the Pyre bought - a grant closes the pages it made wrong; a pack\'s Buy pressed again goes back to its page at one price and closes it at another; an item\'s page paid anyway for a ware held is refunded in full under the order\'s key, said in a letter, and held as owed while Stripe is down (PIN MOVED, AURUM-ONLY: the pages are those opened before the switch, a press a pack\'s) (mutants: the old page left open; a ware paid twice granted twice; the refund owed dropped)', async (t) => {
+test('AUDIT-STOREFRONT S3 end to end: a bundle\'s page opened, the Pyre bought - a grant closes the pages it made wrong; an item\'s page paid anyway for a ware held is refunded in full under the order\'s key, said in a letter, and held as owed while Stripe is down (the pages are those opened while wares were sold for money) (mutants: the old page left open; a ware paid twice granted twice; the refund owed dropped)', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 11, 26, 12) });
   const s = await stand();
   const me = await s.registered('Twice');
@@ -150,14 +142,6 @@ test('AUDIT-STOREFRONT S3 end to end: a bundle\'s page opened, the Pyre bought -
     assert.ok(st.asked.some((x) => x.url === `${STRIPE_API}/${a.stripe_session}/expire`), 'the grant closed the bundle\'s page: its price moved');
   } finally { st.restore(); }
   assert.equal(s.orders(me).find((x) => x.id === a.id).status, 'expired');
-  // a pack's press: the same price goes back to the open page; another closes the older one
-  const c = await s.openPack(me, 'aurum:500');
-  const c2 = await s.openPack(me, 'aurum:500');
-  assert.equal(c2.id, c.id, 'the same price: the open page gone back to');
-  s.raw.prepare('UPDATE shop_orders SET cents = 1 WHERE id = ?').run(c.id);
-  const d = await s.openPack(me, 'aurum:500');
-  assert.notEqual(d.id, c.id);
-  assert.equal(s.orders(me).find((x) => x.id === c.id).status, 'expired', 'the replaced page closed');
   // an item's old page paid anyway, after another page for it granted: refunded, not granted twice
   const old = await s.open(me, 'title:dawnbringer');
   s.raw.prepare("UPDATE shop_orders SET status = 'expired' WHERE id = ?").run(old.id);   // closed when the switch's first grant came

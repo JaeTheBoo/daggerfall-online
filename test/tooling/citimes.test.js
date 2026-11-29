@@ -128,17 +128,22 @@ test('CI-TIMES THE WORKFLOWS: `times` finds the newest saved times (a lookup, no
   const v = read('.github/workflows/verify.yml'), tt = read('.github/workflows/test-times.yml');
   const c = read('.github/workflows/check.yml'), d = read('.github/workflows/deploy.yml');
   assert.match(v, /\n {4}outputs:\n {6}times:\n {8}description: [^\n]+\n {8}value: \$\{\{ jobs\.times\.outputs\.key \}\}\n/);
-  const times = v.slice(v.indexOf('\n  times:\n'), v.indexOf('\n  test:\n'));
+  const times = v.slice(v.indexOf('\n  times:\n'), v.indexOf('\n  plan:\n'));
   assert.match(times, /outputs:\n {6}key: \$\{\{ steps\.find\.outputs\.cache-matched-key \}\}\n/);
   assert.match(times, /id: find\n {8}continue-on-error: true[^\n]*\n {8}uses: actions\/cache\/restore@v4\n {8}with:\n {10}path: tools\/testTimes\.json\n {10}key: test-times-none\n {10}restore-keys: test-times-\n {10}lookup-only: true\n/);
   assert.doesNotMatch(times, /actions\/checkout/, 'a lookup needs no checkout');
+  // the plan sizes the shards by the same times the shards split by (test/tooling/prcheck.test.js), so it restores the
+  // one key as they do
+  const plan = v.slice(v.indexOf('\n  plan:\n'), v.indexOf('\n  test:\n'));
   const shard = v.slice(v.indexOf('\n  test:\n'), v.indexOf('\n  sweep:\n'));
-  assert.match(shard, /\n {4}needs: times\n/);
+  assert.match(shard, /\n {4}needs: \[times, plan\]\n/);
   const restore = shard.indexOf('- name: The times the shards split by'), run = shard.indexOf('run: node tools/testShards.mjs');
   assert.ok(restore > 0 && run > restore, 'the times restored before the shard is split');
-  assert.match(shard, /- name: The times the shards split by\n {8}if: needs\.times\.outputs\.key != ''\n {8}uses: actions\/cache\/restore@v4\n {8}with:\n {10}path: tools\/testTimes\.json\n {10}key: \$\{\{ needs\.times\.outputs\.key \}\}\n {10}fail-on-cache-miss: true\n/);
-  assert.doesNotMatch(shard, /restore-keys/, 'the one key, never the newest each shard finds');
-  assert.match(shard, /run: node tools\/testShards\.mjs \$\{\{ matrix\.shard \}\}\/8 --record "\$RUNNER_TEMP\/test-times\.json"\n/);
+  for (const [job, text] of [['plan', plan], ['test', shard]]) {
+    assert.match(text, /- name: The times the shards split by\n {8}if: needs\.times\.outputs\.key != ''\n {8}uses: actions\/cache\/restore@v4\n {8}with:\n {10}path: tools\/testTimes\.json\n {10}key: \$\{\{ needs\.times\.outputs\.key \}\}\n {10}fail-on-cache-miss: true\n/, `${job}: the one key, a miss failing it`);
+    assert.doesNotMatch(text, /restore-keys/, `${job}: the one key, never the newest each job finds`);
+  }
+  assert.match(shard, /run: node tools\/testShards\.mjs \$\{\{ matrix\.shard \}\}\/\$\{\{ needs\.plan\.outputs\.count \}\}\$\{\{ inputs\.affected && ' --affected' \|\| '' \}\} --record "\$RUNNER_TEMP\/test-times\.json"\n/);
   assert.match(shard, /- name: Keep this shard's times\n {8}if: \$\{\{ !cancelled\(\) \}\}\n {8}uses: actions\/upload-artifact@v4\n {8}continue-on-error: true[^\n]*\n {8}with:\n {10}name: test-times-shard-\$\{\{ matrix\.shard \}\}\n {10}path: \$\{\{ runner\.temp \}\}\/test-times\.json\n[\s\S]*? {10}overwrite: true/, 'kept - never turning the shard red, and a re-run replacing its own');
 
   assert.match(tt, /on:\n {2}workflow_call:/);
@@ -153,7 +158,8 @@ test('CI-TIMES THE WORKFLOWS: `times` finds the newest saved times (a lookup, no
   assert.ok(save[2].startsWith('test-times-'), 'the lookup\'s prefix finds it');
   for (const w of [v, tt]) for (const m of w.matchAll(/uses: actions\/cache\/(?:restore|save)@v4\n {8}with:\n {10}path: (\S+)\n/g)) assert.equal(m[1], 'tools/testTimes.json', 'one path - a cache is found only by the path it was saved with');
 
-  assert.match(c, /\n {2}times:\n {4}needs: \[verify\]\n {4}uses: \.\/\.github\/workflows\/test-times\.yml\n {4}with:\n {6}planned: \$\{\{ needs\.verify\.outputs\.times \}\}\n/);
+  // a pull request that moves no test file ran no shard, so it has no records to merge (test/tooling/prcheck.test.js)
+  assert.match(c, /\n {2}times:\n {4}needs: \[verify\]\n {4}if: needs\.verify\.outputs\.shards != '0'\n {4}uses: \.\/\.github\/workflows\/test-times\.yml\n {4}with:\n {6}planned: \$\{\{ needs\.verify\.outputs\.times \}\}\n/);
   assert.match(c, /\n {2}check:\n {4}if: \$\{\{ always\(\) \}\}\n {4}needs: \[verify\]\n/, 'the check never waits on the save');
   assert.match(d, /\n {2}times:\n {4}needs: \[main, verify\]\n {4}uses: \.\/\.github\/workflows\/test-times\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.main\.outputs\.sha \}\}\n {6}planned: \$\{\{ needs\.verify\.outputs\.times \}\}\n/);
   assert.match(d, /\n {2}deploy:\n {4}needs: \[verify, site\]\n/, 'nor the publish');

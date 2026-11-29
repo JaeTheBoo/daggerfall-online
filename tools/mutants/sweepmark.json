@@ -1,0 +1,41 @@
+[
+  {
+    "name": "SWEEP-MARK-a-deploy-looking",
+    "file": ".github/workflows/eg-sweep.yml",
+    "old": "    if: github.event_name == 'schedule'\n",
+    "new": "    if: github.event_name != 'pull_request'\n",
+    "tests": [
+      "test/tooling/sweepmark.test.js"
+    ],
+    "note": "A relay deploy would skip its 500-seed sweep on a commit the nightly marked."
+  },
+  {
+    "name": "SWEEP-MARK-the-mark-ignored",
+    "file": ".github/workflows/eg-sweep.yml",
+    "old": "    if: ${{ !cancelled() && needs.swept.outputs.already != 'true' }}\n",
+    "new": "    if: ${{ !cancelled() }}\n",
+    "tests": [
+      "test/tooling/sweepmark.test.js"
+    ]
+  },
+  {
+    "name": "SWEEP-MARK-a-pull-requests-25-marked",
+    "file": ".github/workflows/eg-sweep.yml",
+    "old": "    if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 500 }}\n",
+    "new": "    if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 25 }}\n",
+    "tests": [
+      "test/tooling/sweepmark.test.js"
+    ],
+    "note": "A commit swept at 25 would skip the nightly's 500."
+  },
+  {
+    "name": "SWEEP-MARK-a-red-sweep-marked",
+    "file": ".github/workflows/eg-sweep.yml",
+    "old": "    if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 500 }}\n",
+    "new": "    if: ${{ !cancelled() && (inputs.seeds || 500) >= 500 }}\n",
+    "tests": [
+      "test/tooling/sweepmark.test.js"
+    ],
+    "note": "A red commit would go quiet on the next night."
+  }
+]

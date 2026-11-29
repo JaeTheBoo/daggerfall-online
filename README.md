@@ -1,11 +1,11 @@
-# DFO Online
+# Daggerfall Online
 
-**DFO Online** - an open-source reimplementation of a classic 1996 RPG,
+**Daggerfall Online** - an open-source reimplementation of a classic 1996 RPG,
 played from your own copy of The Elder Scrolls II: Daggerfall. It began as a
 1:1 port of Daggerfall Unity (MIT, Interkarma and contributors) and is now its
 own game: Daggerfall Unity is the reference for its data layer and logic, not a
 target to match. Presentation rebuilt on hand-rolled WebGL2. MIT licensed, with
-Daggerfall Unity's notice alongside (LICENSE). DFO Online is an independent,
+Daggerfall Unity's notice alongside (LICENSE). Daggerfall Online is an independent,
 unofficial project, not affiliated with or endorsed by Bethesda Softworks or
 ZeniMax Media. The Elder Scrolls and Daggerfall are trademarks of ZeniMax
 Media Inc.
@@ -32,14 +32,12 @@ point tests at it with `ARENA_PATH`.
 
 ## Support development
 
-DFO Online is free and open source. Active development currently
+Daggerfall Online is free and open source. Active development currently
 costs about **$600 per month** to sustain across development tooling,
 multiplayer infrastructure, testing, builds, releases, and mod compatibility
 work.
 
 Support on Patreon: https://www.patreon.com/c/dfenhanced
-
-Support on Ko-fi: https://ko-fi.com/daggerfallonline
 
 The monthly goal, suggested support levels, and funding breakdown are in
 [`SUPPORT.md`](SUPPORT.md). Sponsorship does not lock gameplay, source code,
@@ -99,7 +97,7 @@ the version is derived from the commit, never bumped by hand - with the
 `## Patch notes` of every pull request it brings as its notes (written in
 the PR description, in ASD-STE100 Simplified Technical English, never as a
 file in the tree). The files carry no version in
-their names, so `releases/latest/download/DFO-Online-win-x64-setup.exe`
+their names, so `releases/latest/download/Daggerfall-Online-win-x64-setup.exe`
 (and `-mac-arm64.dmg`, `-linux-x86_64.AppImage`) is always the newest,
 and the landing page links each directly. Pushing a tag shaped `app-v*`
 cuts one by hand. Details

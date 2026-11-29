@@ -105,8 +105,8 @@
   {
     "name": "REL8-pause-line-the-commit-alone",
     "file": "src/ui/pauseWindow.js",
-    "old": "    const ver = UPDATE ? `DFO Online ${UPDATE} (${BUILD_TAG})` : `DFO Online ${BUILD_TAG}`; // BR1: the PRODUCT's name here, not the working name - this line is the whole of the branding surface a player sees in game",
-    "new": "    const ver = `DFO Online ${BUILD_TAG}`; // BR1: the PRODUCT's name here, not the working name - this line is the whole of the branding surface a player sees in game",
+    "old": "    const ver = UPDATE ? `Daggerfall Online ${UPDATE} (${BUILD_TAG})` : `Daggerfall Online ${BUILD_TAG}`; // BR1: the PRODUCT's name here, not the working name - this line is the whole of the branding surface a player sees in game",
+    "new": "    const ver = `Daggerfall Online ${BUILD_TAG}`; // BR1: the PRODUCT's name here, not the working name - this line is the whole of the branding surface a player sees in game",
     "tests": [
       "test/tooling/rel8_updates.test.js"
     ],
@@ -133,7 +133,7 @@
   {
     "name": "REL8-legs-untold",
     "file": ".github/workflows/release-desktop.yml",
-    "old": "          DFO_UPDATE: ${{ needs.version.outputs.update }}   # REL8: the version job's number, stamped into the game this leg packs\n",
+    "old": "          DAGGERFALL_ONLINE_UPDATE: ${{ needs.version.outputs.update }}   # REL8: the version job's number, stamped into the game this leg packs\n",
     "new": "",
     "tests": [
       "test/tooling/rel8_updates.test.js"

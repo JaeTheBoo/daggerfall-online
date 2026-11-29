@@ -75,13 +75,11 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # SCALE1 (2026-09-30, the scaling audit): THE SUITE BEFORE A DEPLOY THAT
-  # DROPS EVERY PLAYER - and only then. Most pushes deploy nothing here
-  # (the relay is already current), so the suite runs only when the
-  # version in source differs from the live one; the deploy job below
-  # asks the same question again and decides as it always did.
+  # The suite before a deploy that drops every player, and only then. Most pushes deploy nothing here (the relay is
+  # already current), so the checks run only when the version in source differs from the live one; the deploy job
+  # below asks the same question again and decides as it always did.
   drift:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       deploying: ${{ steps.d.outputs.deploying }}
     steps:
@@ -95,21 +93,37 @@ jobs:
           if [ -n "$v" ] && { [ "$v" != "$got" ] || [ "$REDEPLOY" = "true" ]; }; then echo "deploying=true" >> "$GITHUB_OUTPUT"; else echo "deploying=false" >> "$GITHUB_OUTPUT"; fi
           echo "source says '${v}', live says '${got:-unreachable}'"
 
-  # EG6a: and the Elite Breach's course sweep at 500 seeds a band, not a pull request's 25 - a relay that draws the halls
-  # is deployed only when every course of them a real motor crossed (eg-sweep.yml)
-  verify:
+  # deploy.yml verifies the same commit on the same push, so `verified` reuses that verify (reuse-verify.yml). When
+  # there is none to reuse, `verify` checks the commit here.
+  verified:
     needs: drift
     if: needs.drift.outputs.deploying == 'true'
+    permissions:
+      actions: read
+      contents: read
+    uses: ./.github/workflows/reuse-verify.yml
+
+  verify:
+    needs: [drift, verified]
+    if: needs.drift.outputs.deploying == 'true' && needs.verified.outputs.reused != 'true'
     uses: ./.github/workflows/verify.yml
     with:
       build: false
-      sweep: 500
+
+  # The relay draws the Elite Breach's halls, so it deploys only once a real motor crossed every course of 500 seeds a
+  # band, not a verify's 25 (eg-sweep.yml). It runs beside the wait above.
+  sweep:
+    needs: drift
+    if: needs.drift.outputs.deploying == 'true'
+    uses: ./.github/workflows/eg-sweep.yml
+    with:
+      seeds: 500
 
   deploy:
-    needs: [drift, verify]
-    # the suite passed, or had nothing to pass because nothing deploys (skipped)
-    if: ${{ !cancelled() && needs.drift.result == 'success' && (needs.verify.result == 'success' || needs.verify.result == 'skipped') }}
-    runs-on: ubuntu-latest
+    needs: [drift, verified, verify, sweep]
+    # nothing deploys (the checks skipped), or the suite and the 500-seed sweep both passed
+    if: ${{ !cancelled() && needs.drift.result == 'success' && (needs.drift.outputs.deploying != 'true' || (needs.verified.result == 'success' && needs.sweep.result == 'success' && (needs.verify.result == 'success' || needs.verify.result == 'skipped'))) }}
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@v4
 

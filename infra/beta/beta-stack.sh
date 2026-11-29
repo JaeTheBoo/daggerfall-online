@@ -304,7 +304,7 @@ else
 # The account service's supervisor reads its secrets and hands them to its worker processes alone.
 cat > /etc/systemd/system/dfo-beta-accounts.service <<EOF
 [Unit]
-Description=DFO beta: the account service, a store and $ACCOUNT_PROCS workers
+Description=Daggerfall Online beta: the account service, a store and $ACCOUNT_PROCS workers
 After=network-online.target
 Wants=network-online.target
 
@@ -335,7 +335,7 @@ fi
 # One unit a relay process, so each restarts alone and keeps its own log.
 cat > /etc/systemd/system/dfo-beta-relay@.service <<EOF
 [Unit]
-Description=DFO beta: relay process %i
+Description=Daggerfall Online beta: relay process %i
 After=network-online.target
 Wants=network-online.target
 PartOf=dfo-beta-relay.target
@@ -357,7 +357,7 @@ WantedBy=dfo-beta-relay.target
 EOF
 cat > /etc/systemd/system/dfo-beta-relay.target <<'EOF'
 [Unit]
-Description=DFO beta: every relay process
+Description=Daggerfall Online beta: every relay process
 
 [Install]
 WantedBy=multi-user.target
@@ -365,7 +365,7 @@ EOF
 
 cat > /etc/systemd/system/dfo-beta-gs.service <<EOF
 [Unit]
-Description=DFO beta: the game server, $GS_WORKERS room workers
+Description=Daggerfall Online beta: the game server, $GS_WORKERS room workers
 After=network-online.target
 Wants=network-online.target
 

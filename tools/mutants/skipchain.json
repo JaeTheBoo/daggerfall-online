@@ -1,0 +1,34 @@
+[
+  {
+    "name": "SKIP-CHAIN-helper-reads-only-the-needs",
+    "file": "test/workflowIf.mjs",
+    "old": "  const chainPassed = [...Object.values(needs), ...Object.values(ancestors)].every((job) => job.result === 'success');\n",
+    "new": "  const chainPassed = Object.values(needs).every((job) => job.result === 'success');\n",
+    "tests": [
+      "test/tooling/skipchain.test.js",
+      "test/tooling/sweepmark.test.js"
+    ],
+    "why": "the helper passing a job GitHub skips, as it passed the release that never published"
+  },
+  {
+    "name": "SKIP-CHAIN-publish-status-left-to-github",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}\n",
+    "new": "    if: needs.version.outputs.tag != '' && needs.build.result == 'success'\n",
+    "tests": [
+      "test/tooling/skipchain.test.js"
+    ],
+    "why": "a main release skipped after its skipped gate, as every one was"
+  },
+  {
+    "name": "SKIP-CHAIN-mark-status-left-to-github",
+    "file": ".github/workflows/eg-sweep.yml",
+    "old": "    if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 500 }}\n",
+    "new": "    if: needs.sweep.result == 'success' && (inputs.seeds || 500) >= 500\n",
+    "tests": [
+      "test/tooling/skipchain.test.js",
+      "test/tooling/sweepmark.test.js"
+    ],
+    "why": "a relay deploy's passed 500 left unmarked, so the nightly sweeps it again"
+  }
+]

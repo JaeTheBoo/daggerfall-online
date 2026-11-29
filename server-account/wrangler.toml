@@ -108,7 +108,7 @@ crons = ["* * * * *", "41 * * * *"]
 [vars]
 # Answered by /health so a deploy that did not happen cannot look like
 # one that did. Kept in step with ACCOUNT_VERSION in src/service.js.
-ACCOUNT_VERSION = "acct247"
+ACCOUNT_VERSION = "acct253"
 # WB5b: THE RELAY'S PUBLIC HALF, GATE_PUBLIC_KEY - the key an Oblivion
 # Gate's kill receipts verify with (src/net/gate/gateReceipt.js) - is NOT a
 # var here. GATE-KEYS (2026-09-26): the account deploy mints the pair
@@ -241,10 +241,10 @@ DISCORD_PUBLIC_KEY = "36e74945022f94ec7955a84ccccb270e63780100e558d30777742337b6
 # `<discord user id>:<in-game handle>` - the handle must also stand in MODERATOR_HANDLES or DEVELOPER_HANDLES, which
 # every press and /mod re-checks (discord.js actorOf); anyone not here is answered that only the game's moderators may act
 DISCORD_MODERATORS = "128705730965536768:Lattymoy"
-# STAFF-PANEL5-FREEZE (2026-10-22; design doc "DFO Staff Panel: design", Freeze player): DISCORD_INVITE_URL - the
+# STAFF-PANEL5-FREEZE (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Freeze player): DISCORD_INVITE_URL - the
 # server's Discord invite the frozen player's Staff tab shows beside its Copy button (server-account/src/staffFreeze.js
 # discordInvite), so it changes without a game update. An https address; empty, the tab shows none.
-DISCORD_INVITE_URL = "https://discord.gg/QADbZYQ73j"
+DISCORD_INVITE_URL = "https://discord.com/invite/dfo-online"
 # FOUNDER5 (2026-10-07, Mac: "Can we grant every account before sept 25th
 # the founder title"): THE FOUNDERS BY NAME. Founder is held by every
 # registered account that first played by the end of 24 September on any
@@ -370,9 +370,8 @@ FESTIVAL_OPEN = "on"
 # "dev" (DEVELOPER_HANDLES alone) or "on". A season's own days (src/net/battlePassLaw.js PASS_SEASONS) bound its
 # challenges; its tracks and the finds' Aurum never close.
 PASS_OPEN = "on"
-# AURUM (bible/06-Systems/Aurum.md): the Aurum - its daily wares and its packs - "off", "dev" (DEVELOPER_HANDLES alone) or
-# "on". Its packs are sold only "on" (and named in SHOP_ON_SALE). Shut, nothing is bought for Aurum or sold as Aurum;
-# what is struck and held is kept.
+# AURUM (bible/06-Systems/Aurum.md): the Aurum and its daily wares - "off", "dev" (DEVELOPER_HANDLES alone) or "on".
+# Shut, nothing is bought for Aurum; what is struck and held is kept. Aurum is never sold for money.
 AURUM_OPEN = "on"
 # CHAP4c (Chapters-Arc 6): THE CHAPTERS' TITLES - a seat's Master, officer and Former Master signed on the token - by
 # this switch, "on" or anything else for off. Shipped OFF: the relay must carry the five ids first (RELAY_VERSION
@@ -463,6 +462,12 @@ NIRNROOT_SAGE_HANDLES = "Blob-Marley"
 # and the Vampiric Haze. A list that grants an aura (titles.js TIER_AURA);
 # taking the handle off takes all three on the next token.
 COLDHARBOUR_HANDLES = "trakel"
+# Eterna's own: World Turtle - the title in a shell's green into its purple,
+# the worldturtle glyph (a turtle seen from above, its shell in hexagons) and
+# the Worldshell, seven hexagons of shell turning at the feet with the Flower
+# of Life traced in them. A list that grants an aura (titles.js TIER_AURA);
+# taking the handle off takes all three on the next token.
+WORLD_TURTLE_HANDLES = "Eterna"
 # PATREON-LINK (2026-10-01, Mac: "With patron and having to manually hand
 # out titles. Im running into a workflow where its really hard to keep up
 # with it"; asked, "Patreon auto-link"): A PATRON'S TITLE FOLLOWS THEIR
@@ -508,9 +513,9 @@ PATREON_CAMPAIGN_ID = ""
 # ARMORY (2026-10-28, bible/04-Characters/Aura-Armory.md): and the Aura Armory's Eternal line, a piece a slot.
 # STOREFRONT (2026-10-29, bible/06-Systems/Storefront.md): and the sheet's wares - the kill effects, portal skins, mount
 # looks, name visuals and bundles. PASS-PANELS: the Battle Pass is no ware - its tracks are bought with Aurum.
-# AURUM (bible/06-Systems/Aurum.md): and the Aurum's packs, and the profile icons the daily wares sell - this one list
-# says what the daily wares may draw from too.
-SHOP_ON_SALE = "title:genesis,glyph:origin,aura:eternal,armory:eternalset,armory:eternalhalo,armory:eternalsigil,armory:eternalarmlets,armory:eternalgreaves,armory:eternaledge,kill:ashen,kill:voidrend,kill:pyre,portal:runic,portal:daedric,portal:aetheric,mount:spectral,mount:dawnfire,mount:warhorse,title:dawnbringer,title:voidwalker,title:eternalchampion,bundle:daedricchampion,bundle:portalmaster,bundle:lordofoblivion,aurum:500,aurum:1100,aurum:2400,aurum:3900,icon:gatefire,icon:aurbis,icon:elderscroll,icon:azurastar,icon:redmountain,icon:hourglass,icon:sanguinerose,icon:whitegold"
+# AURUM (bible/06-Systems/Aurum.md): and the profile icons the daily wares sell - this one list says what the daily
+# wares may draw from too. The Aurum packs are never sold (src/net/shopLaw.js shopSellable), named here or not.
+SHOP_ON_SALE = "title:genesis,glyph:origin,aura:eternal,armory:eternalset,armory:eternalhalo,armory:eternalsigil,armory:eternalarmlets,armory:eternalgreaves,armory:eternaledge,kill:ashen,kill:voidrend,kill:pyre,portal:runic,portal:daedric,portal:aetheric,mount:spectral,mount:dawnfire,mount:warhorse,title:dawnbringer,title:voidwalker,title:eternalchampion,bundle:daedricchampion,bundle:portalmaster,bundle:lordofoblivion,icon:gatefire,icon:aurbis,icon:elderscroll,icon:azurastar,icon:redmountain,icon:hourglass,icon:sanguinerose,icon:whitegold"
 # STOREFRONT: THE LAUNCH WINDOWS - what the shop's carousel features and when, a line a window: `<ware> <from> <to>`, UTC
 # days, the last day inside; `limited` after it sells the ware only inside that window. One feature a fortnight, as the
 # developer asked ("every step in Donate Shop should be rethinked 5 times before ship and in exact right moment").
@@ -595,6 +600,13 @@ class_name = "AdmitGate"
 # relay (src/sanctions.js pushLaw) goes Worker to Worker through this binding, never out to the relay's public address,
 # which one Worker of an account may be refused to fetch from another (Cloudflare's error 1042). The relay binds this
 # service back (server/wrangler.toml ACCOUNTS) for its reviewer's feed; both Workers exist, so either deploys first.
+# One address's requests a minute, counted by Cloudflare across every isolate in a location (src/accounts.js
+# overAddressLimit), so a flood spread over isolates is refused before it reaches D1. `limit` is ADDRESS_MAX.
+[[ratelimits]]
+name = "ADDRESS_LIMIT"
+namespace_id = "1001"
+simple = { limit = 1200, period = 60 }
+
 [[services]]
 binding = "RELAY"
 service = "daggerfall-online"

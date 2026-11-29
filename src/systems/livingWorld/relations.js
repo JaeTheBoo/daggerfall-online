@@ -382,9 +382,13 @@ export function createRelations(record = null) {
     turns: () => allTurns,
     /** LW4: bumped at each new turn (the host's books read through them are made again). */
     turnsVersion: () => turnsVersion,
-    /** The turns made since version `v` (oldest first), or null when more were made than are kept. */
-    turnsSince: (/** @type {number} */ v) =>
-      v >= turnsVersion ? [] : recent.length && recent[0].v <= v + 1 ? recent.filter((r) => r.v > v) : null,
+    /** The turns made after version `since` (oldest first), or null when more were made than are kept. */
+    turnsSince: (/** @type {number} */ since) =>
+      since >= turnsVersion
+        ? []
+        : recent.length && recent[0].v <= since + 1
+          ? recent.filter((turn) => turn.v > since)
+          : null,
     /** LW11: a caravan's counter as this character left it - the goods gone from its shelf (their places in it) and the
      *  coin its purse has paid out; none, null. AUDIT LW-II-2 C3: `left` the stacks partly taken, what is left of each.
      *  @param {string} tripId */

@@ -20,16 +20,16 @@ test('UPDATE-SWAP: the release\'s own size and sha256 are what a download is hel
 });
 
 test('UPDATE-SWAP: who swaps - the portable exe and a Mac app in a folder it can write; never the disk image, a translocated copy, or a folder it cannot', () => {
-  const portable = swapPlan({ platform: 'win32', packaged: true, portableFile: 'C:\\Games\\DFO-Online-win-x64-portable.exe', execPath: 'C:\\x\\a.exe', file: 'DFO-Online-win-x64-portable.exe', writable: yes });
-  assert.deepEqual(portable, { kind: 'portable', target: 'C:\\Games\\DFO-Online-win-x64-portable.exe', staged: 'C:\\Games\\DFO-Online-win-x64-portable.exe.new' });
-  assert.equal(swapPlan({ platform: 'win32', packaged: true, portableFile: 'C:\\Games\\p.exe', execPath: '', file: 'DFO-Online-win-x64-portable.exe', writable: no }).kind, null);
-  assert.equal(swapPlan({ platform: 'win32', packaged: true, execPath: 'C:\\Program Files\\DFO\\DFO.exe', file: 'DFO-Online-win-x64-setup.exe', writable: yes }).kind, null, 'an installed copy installs');
-  const exec = '/Applications/DFO Online.app/Contents/MacOS/DFO Online';
-  assert.deepEqual(swapPlan({ platform: 'darwin', packaged: true, execPath: exec, file: 'DFO-Online-mac-arm64.dmg', writable: yes }),
-    { kind: 'mac', bundle: '/Applications/DFO Online.app', staged: '/Applications/.DFO Online.app.new' });
-  assert.equal(swapPlan({ platform: 'darwin', packaged: true, execPath: '/Volumes/DFO Online/DFO Online.app/Contents/MacOS/DFO Online', file: 'DFO-Online-mac-arm64.dmg', writable: yes }).kind, null, 'run from the disk image');
-  assert.equal(swapPlan({ platform: 'darwin', packaged: true, execPath: '/private/var/folders/x/AppTranslocation/1/d/DFO Online.app/Contents/MacOS/DFO Online', file: 'DFO-Online-mac-arm64.dmg', writable: yes }).kind, null, 'translocated');
-  assert.equal(swapPlan({ platform: 'darwin', packaged: true, execPath: exec, file: 'DFO-Online-mac-arm64.dmg', writable: no }).kind, null);
+  const portable = swapPlan({ platform: 'win32', packaged: true, portableFile: 'C:\\Games\\Daggerfall-Online-win-x64-portable.exe', execPath: 'C:\\x\\a.exe', file: 'Daggerfall-Online-win-x64-portable.exe', writable: yes });
+  assert.deepEqual(portable, { kind: 'portable', target: 'C:\\Games\\Daggerfall-Online-win-x64-portable.exe', staged: 'C:\\Games\\Daggerfall-Online-win-x64-portable.exe.new' });
+  assert.equal(swapPlan({ platform: 'win32', packaged: true, portableFile: 'C:\\Games\\p.exe', execPath: '', file: 'Daggerfall-Online-win-x64-portable.exe', writable: no }).kind, null);
+  assert.equal(swapPlan({ platform: 'win32', packaged: true, execPath: 'C:\\Program Files\\Daggerfall Online\\Daggerfall Online.exe', file: 'Daggerfall-Online-win-x64-setup.exe', writable: yes }).kind, null, 'an installed copy installs');
+  const exec = '/Applications/Daggerfall Online.app/Contents/MacOS/Daggerfall Online';
+  assert.deepEqual(swapPlan({ platform: 'darwin', packaged: true, execPath: exec, file: 'Daggerfall-Online-mac-arm64.dmg', writable: yes }),
+    { kind: 'mac', bundle: '/Applications/Daggerfall Online.app', staged: '/Applications/.Daggerfall Online.app.new' });
+  assert.equal(swapPlan({ platform: 'darwin', packaged: true, execPath: '/Volumes/Daggerfall Online/Daggerfall Online.app/Contents/MacOS/Daggerfall Online', file: 'Daggerfall-Online-mac-arm64.dmg', writable: yes }).kind, null, 'run from the disk image');
+  assert.equal(swapPlan({ platform: 'darwin', packaged: true, execPath: '/private/var/folders/x/AppTranslocation/1/d/Daggerfall Online.app/Contents/MacOS/Daggerfall Online', file: 'Daggerfall-Online-mac-arm64.dmg', writable: yes }).kind, null, 'translocated');
+  assert.equal(swapPlan({ platform: 'darwin', packaged: true, execPath: exec, file: 'Daggerfall-Online-mac-arm64.dmg', writable: no }).kind, null);
   assert.equal(swapPlan({ platform: 'darwin', packaged: false, execPath: exec, file: 'x.dmg', writable: yes }).kind, null);
   assert.equal(swapPlan({ platform: 'linux', packaged: true, execPath: '/opt/x', file: 'x.AppImage', writable: yes }).kind, null);
 });
@@ -43,11 +43,11 @@ test('UPDATE-SWAP: the scripts wait for the app to end, keep the old copy until 
   assert.equal(win.match(/ping -n 2 127\.0\.0\.1 >nul/g).length, 2, 'both waits are a second, by ping');
   assert.match(win, /start "" "C:\\Games\\100%%\\p\.exe" "--play"/);
   assert.match(swapScript({ kind: 'portable', target: 'C:\\p.exe', staged: 'C:\\p.exe.new' }, { pid: 42, relaunch: false }), /rem no restart/);
-  const mac = swapScript({ kind: 'mac', bundle: "/Applications/Player's DFO.app", staged: "/Applications/.Player's DFO.app.new" }, { pid: 7, relaunch: true, args: ['--play'] });
+  const mac = swapScript({ kind: 'mac', bundle: "/Applications/Player's Daggerfall Online.app", staged: "/Applications/.Player's Daggerfall Online.app.new" }, { pid: 7, relaunch: true, args: ['--play'] });
   assert.match(mac, /while kill -0 7 2>\/dev\/null; do sleep 1; done/);
-  assert.ok(mac.includes(`if mv ${shq("/Applications/Player's DFO.app")} ${shq("/Applications/Player's DFO.app.old")}; then`));
-  assert.ok(mac.includes(`else mv ${shq("/Applications/Player's DFO.app.old")} ${shq("/Applications/Player's DFO.app")}; fi`), 'put back if the move fails');
-  assert.ok(mac.includes(`open -n ${shq("/Applications/Player's DFO.app")} --args '--play'`));
+  assert.ok(mac.includes(`if mv ${shq("/Applications/Player's Daggerfall Online.app")} ${shq("/Applications/Player's Daggerfall Online.app.old")}; then`));
+  assert.ok(mac.includes(`else mv ${shq("/Applications/Player's Daggerfall Online.app.old")} ${shq("/Applications/Player's Daggerfall Online.app")}; fi`), 'put back if the move fails');
+  assert.ok(mac.includes(`open -n ${shq("/Applications/Player's Daggerfall Online.app")} --args '--play'`));
   assert.equal(shq("a'b"), `'a'\\''b'`);
   assert.equal(cmdq('a%b'), '"a%%b"');
   assert.throws(() => swapScript({ kind: 'mac', bundle: '/a.app', staged: '/b' }, { pid: 0, relaunch: false }));
@@ -66,8 +66,8 @@ test('UPDATE-SWAP: the wiring - a notice starts the swap, the game is told it ca
 });
 
 test('UPDATE-SWAP-HIDDEN: the Windows script starts in one hidden console, and its starter deletes itself', () => {
-  const vbs = swapStarterVbs('C:\\Users\\A B\\Temp\\dfo-swap-42.cmd');
-  assert.ok(vbs.includes('.Run "cmd.exe /d /c ""C:\\Users\\A B\\Temp\\dfo-swap-42.cmd""", 0, False'), 'window style 0, not waited on');
+  const vbs = swapStarterVbs('C:\\Users\\A B\\Temp\\daggerfall-online-swap-42.cmd');
+  assert.ok(vbs.includes('.Run "cmd.exe /d /c ""C:\\Users\\A B\\Temp\\daggerfall-online-swap-42.cmd""", 0, False'), 'window style 0, not waited on');
   assert.ok(vbs.includes('DeleteFile WScript.ScriptFullName'));
   assert.throws(() => swapStarterVbs('C:\\a"b.cmd'));
 });

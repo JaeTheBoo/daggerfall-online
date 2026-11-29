@@ -169,10 +169,68 @@ export const summaryReporters = (root = ROOT, tty = !!process.stdout.isTTY) => [
  *  handed on to it; the tool's own (`--list`, `--base`) are not the runner's. */
 export const runnerFlags = (argv) => argv.filter((a) => /^--test-[a-z-]+(=.*)?$/.test(a));
 
-function main(argv) {
+/**
+ * How many shards a list of test files needs: as many as their recorded time fills, at the time a shard takes when the
+ * whole suite runs in `most`; at least one, at most `most`, and none for no files. A pull request that moves a tenth of
+ * the suite runs one shard, rather than eight runners each starting up for a few files.
+ * @param {string[]} files the files to run @param {string[]} suite every test file
+ * @param {number} most the shards the whole suite runs in @param {Record<string, number>} [times]
+ * @returns {number}
+ */
+export function shardsNeeded(files, suite, most, times = {}) {
+  if (!files.length) return 0;
+  const [chosen] = shardsOf(files, 1, times);
+  const [whole] = shardsOf(suite, 1, times);
+  return Math.min(most, Math.max(1, Math.ceil((most * chosen.ms) / Math.max(1, whole.ms))));
+}
+
+/**
+ * The plan a CI run's jobs read, as GitHub output lines: `count` shards, their numbers as a JSON list for the matrix
+ * (empty for none), and whether the course sweep runs.
+ * @param {{count: number, sweep: boolean}} plan
+ * @returns {string}
+ */
+export function planOutputs({ count, sweep }) {
+  const shards = Array.from({ length: count }, (_, index) => index + 1);
+  return `count=${count}\nshards=${JSON.stringify(shards)}\nsweep=${sweep}\n`;
+}
+
+/**
+ * A pull request's suite: the test files its test merge commit can move, and whether it can move the course sweep.
+ * Every test file and the sweep when the checkout is no merge (tools/testChanged.mjs `mergeChanges`).
+ */
+async function affectedSuite(root = ROOT) {
+  // testChanged.mjs imports this file, so its selection loads only when a run asks for it
+  const { mergeChanges, testsFor, sweepMoves } = await import('./testChanged.mjs');
+  const suite = testFiles(root);
+  const changed = mergeChanges(root);
+  const chosen = changed === null ? 'all' : testsFor(changed, suite, root);
+  const files = chosen === 'all' ? suite : chosen;
+  const sweep = sweepMoves(changed, root);
+  const what = changed === null ? 'no merge commit checked out' : `${changed.length} changed files`;
+  console.error(
+    `[tests] ${what} -> ${files.length} of ${suite.length} test files; the course sweep: ${sweep ? 'runs' : 'skipped'}`,
+  );
+  return { files, sweep };
+}
+
+async function main(argv) {
+  const affected = argv.includes('--affected');
+  const suite = affected ? await affectedSuite() : { files: testFiles(), sweep: true };
+  const outputsAt = argv.indexOf('--outputs');
+  if (outputsAt >= 0) {
+    const most = Number(argv[outputsAt + 1]);
+    if (!Number.isInteger(most) || most < 1) {
+      console.error('--outputs wants the shards the whole suite runs in');
+      return 2;
+    }
+    const count = shardsNeeded(suite.files, testFiles(), most, readTimes());
+    process.stdout.write(planOutputs({ count, sweep: suite.sweep }));
+    return 0;
+  }
   if (argv[0] === '--plan') {
     const n = Number(argv[1]) || 4;
-    const shards = shardsOf(testFiles(), n, readTimes());
+    const shards = shardsOf(suite.files, n, readTimes());
     shards.forEach((s, k) =>
       console.log(`shard ${k + 1}/${n}: ${s.files.length} files, ${(s.ms / 1000).toFixed(1)} s recorded`),
     );
@@ -180,11 +238,13 @@ function main(argv) {
   }
   const shard = parseShard(argv[0]);
   if (!shard) {
-    console.error('usage: node tools/testShards.mjs <i>/<n> [--list] [--record <times.json>] | --plan <n>');
+    console.error(
+      'usage: node tools/testShards.mjs <i>/<n> [--affected] [--list] [--record <times.json>] | --plan <n> [--affected] | --outputs <most> [--affected]',
+    );
     return 2;
   }
   const times = readTimes();
-  const { files } = shardsOf(testFiles(), shard.total, times)[shard.index - 1];
+  const { files } = shardsOf(suite.files, shard.total, times)[shard.index - 1];
   if (argv.includes('--list')) {
     for (const f of files) console.log(f);
     return 0;
@@ -201,4 +261,8 @@ function main(argv) {
   return runTests(files, { times, extra: runnerFlags(argv.slice(1)), record });
 }
 
-if (isMain(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+if (isMain(import.meta.url)) {
+  main(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
+}

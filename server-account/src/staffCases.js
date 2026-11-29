@@ -1,6 +1,6 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// STAFF-PANEL2 (2026-10-22; design doc "DFO Staff Panel: design", build step 2) - THE PANEL'S REPORTS:
+// STAFF-PANEL2 (2026-10-22; design doc "Daggerfall Online Staff Panel: design", build step 2) - THE PANEL'S REPORTS:
 // the open chat cases most urgent first, one case read with its lines and the account's strike record, a case claimed
 // and let go, and Mute, Ban, Unban and Dismiss - Admins and Moderators both (Moderators get "only chat report
 // notifications with Mute and Ban").

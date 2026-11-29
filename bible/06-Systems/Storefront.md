@@ -2,14 +2,14 @@
 
 The in-game shop: cosmetic wares bought with Aurum (`06-Systems/Aurum.md`) - kill effects, portal skins, mount looks,
 name visuals (titles and glyphs), profile icons, auras, the Aura Armory's Eternal set and bundles - with a rotating
-carousel of featured wares. Money buys only Aurum packs. The player opens it from the pause screen's gem; wares are
-worn from the profile's slots. The season pass (the Folios) is the shop's first section and has its own page
-(`06-Systems/Battle-Pass.md`). DFU has no accounts, shop or cosmetic effects.
+carousel of featured wares. Nothing is sold for money, Aurum included. The player opens it from the pause screen's
+gem; wares are worn from the profile's slots. The season pass (the Folios) is the shop's first section and has its own
+page (`06-Systems/Battle-Pass.md`). DFU has no accounts, shop or cosmetic effects.
 
 ## How it works
 
 **The catalogue** (`src/net/shopLaw.js` `SHOP_WARES`). Sections in order: Folios, Daily Deals, Kill Effects, Portal
-Skins, Mounts, Name Visuals, Profile Icons, Auras, Aura Armory, Bundles, Aurum. Each ware has a tier (Standard, Premium,
+Skins, Mounts, Name Visuals, Profile Icons, Auras, Aura Armory, Bundles. Each ware has a tier (Standard, Premium,
 Exclusive) shown on its panel; the pre-alpha wares keep a Pre-alpha mark. Prices in Aurum:
 
 | Ware | Standard | Premium | Exclusive |
@@ -56,11 +56,12 @@ the standing horse - as a fifth part of the horse's look, dyed like a coat (`src
 look is painted by the horse's own shading (`src/systems/horse/mountPaint.js`). Eye of the Beholder's riders are masked
 so only the horse is dyed. The coat stays the player's choice and returns when the look is removed. A look rides no
 wire of its own: each screen lays a rider's look from its token (`src/systems/horse/mountLook.js`); its ambient bursts
-use the kill effects' engine (`src/systems/horse/mountFx.js`).
+use the kill effects' engine (`src/systems/horse/mountFx.js`). A look is always laid over the game's own horse, never
+over a picture the player replaced (`10-UI/Replacements.md`).
 
 **Name visuals.** Three titles on animated plates (`src/ui/titleFlame.js`), and the bundle glyphs.
 
-**The window** (`src/ui/enhanced/enhancedShop.js`). The proceeds' disclaimer, then the carousel: a featured ware large
+**The window** (`src/ui/enhanced/enhancedShop.js`). The cosmetic note, then the carousel: a featured ware large
 and live, turning every `CAROUSEL_TURN_MS` (8 s), never while pointed at, focused, paused, out of sight or under reduced
 motion. Then each section's panels with live stages: the player's own figure wearing the ware
 (`src/render/effectStage.js`, `src/ui/mountPreview.js`), or a bundle's pieces as emblems (`src/ui/wareArt.js`). A panel
@@ -76,13 +77,13 @@ carries its Enhanced Plus kit role, so themes and the Grimoire dress it. The acc
 ## Rules
 
 - Nothing costs more than $30 (the owner): `SHOP_PRICE_CAP`, and `SHOP_AURUM_CAP` at `SHOP_AURUM_PER_DOLLAR` (100).
-- Nothing costs money but Aurum packs (the owner).
+- Nothing is sold for money, Aurum included (the owner).
 - Every item is cosmetic and gives no power in the game; renown is power, so nothing sells it.
 - Portal skins apply to both companion and Portal Stone portals; kill effects are worn from the profile (the owner).
 - A setting hides the shop, off by default (the owner): `port:shopHidden` in `src/systems/uiPrefs.js`. On, the pause
   screen draws no gem. Aurum, items and the Folios are untouched.
 - Admins hold every shop item, always (the owner): `server-account/src/titles.js` `holdsAll`. Nothing held is sold to
-  an Admin; Aurum packs still sell.
+  an Admin.
 - Every ware is timed by the owner through `SHOP_FEATURED`; open all: a window never holds a sale back (the owner).
 - Online, the token carries `fx`, the effects kit: kill, portal and mount, `0` for none (`src/net/effectLaw.js`), so
   nobody can show an effect they do not own. The pose carries the kill count, place and body height (`xk`, `xp`, `xh`).

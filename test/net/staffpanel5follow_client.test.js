@@ -1,4 +1,4 @@
-// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "DFO Staff Panel: design", Invisible follow; the weak spot "Follow can't
+// STAFF-PANEL5-FOLLOW (2026-10-22, design doc "Daggerfall Online Staff Panel: design", Invisible follow; the weak spot "Follow can't
 // learn the target's next room") - THE RELAY'S HALF (server/src/staffFollow.js, server/src/staffTeleport.js) and the law
 // both ends run (src/net/staffFollow.js): the where note kept outside a party and read for staff alone, the seat it must
 // not move, a follow's spectator told `on`, the note, `in`/`out` and `gone`, the rooms' word to the bus only for an

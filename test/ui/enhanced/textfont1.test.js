@@ -18,7 +18,7 @@ test('TEXT-FONT choices: the five the player asked for, the game\'s own the defa
 
 test('TEXT-FONT the game\'s own face writes no override', () => {
   const css = textFontCss('game', '');
-  assert.doesNotMatch(css, /--dfo-text-font/);
+  assert.doesNotMatch(css, /--daggerfall-online-text-font/);
   assert.doesNotMatch(css, /font-family/);
   assert.equal(wordStack('game'), null);
   assert.equal(wordStack('system', ''), null, "'My font' with no name yet is the game's own");
@@ -26,18 +26,18 @@ test('TEXT-FONT the game\'s own face writes no override', () => {
 
 test('TEXT-FONT a chosen face: every element but the wordmark, over the skin\'s own rules - names too', () => {
   const css = textFontCss('sans', '');
-  const over = css.split('\n').find((l) => l.includes('var(--dfo-text-font) !important'));
+  const over = css.split('\n').find((l) => l.includes('var(--daggerfall-online-text-font) !important'));
   assert.ok(over, 'the words\' rule');
   for (const q of KEEP_SELECTORS) assert.ok(over.includes(q), `${q} keeps its own face`);
   assert.ok(!over.includes('dfchat-name'), 'a name is in the words\' face');
-  assert.match(css, /--dfo-text-font: system-ui/);
+  assert.match(css, /--daggerfall-online-text-font: system-ui/);
 });
 
 test('TEXT-FONT an installed font: its name made safe for a quoted family', () => {
   assert.equal(cleanFamily('  Comic   Sans MS '), 'Comic Sans MS');
   assert.equal(cleanFamily("x'; } body { display:none"), 'x  body  display:none'.replace(/\s+/g, ' '));
   assert.equal(cleanFamily('a'.repeat(100)).length, 64);
-  assert.match(textFontCss('system', 'DejaVu Serif'), /--dfo-text-font: 'DejaVu Serif', system-ui/);
+  assert.match(textFontCss('system', 'DejaVu Serif'), /--daggerfall-online-text-font: 'DejaVu Serif', system-ui/);
 });
 
 test('TEXT-FONT Dyslexic: OpenDyslexic shipped under public/ with its licence, faced only when chosen', () => {

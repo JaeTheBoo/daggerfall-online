@@ -60,7 +60,7 @@ test('fleet led: the threads’ figures are one: counts summed, each wait’s sp
 test('host sampler: a unit’s group, a thread’s line, the network’s bytes and the memory are read as Linux writes them', () => {
   assert.deepEqual(unitsOf('caddy'), ['caddy.service']);
   assert.deepEqual(unitsOf('dfo-beta-gs.service'), ['dfo-beta-gs.service']);
-  assert.deepEqual(unitsOf('dfo-beta-relay@*', () => 'dfo-beta-relay@0.service loaded active running DFO\n  dfo-beta-relay@1.service loaded active running DFO\n\n3 loaded units listed.'), ['dfo-beta-relay@0.service', 'dfo-beta-relay@1.service']);
+  assert.deepEqual(unitsOf('dfo-beta-relay@*', () => 'dfo-beta-relay@0.service loaded active running Daggerfall Online\n  dfo-beta-relay@1.service loaded active running Daggerfall Online\n\n3 loaded units listed.'), ['dfo-beta-relay@0.service', 'dfo-beta-relay@1.service']);
   assert.deepEqual(groupOf({ cpu: 'usage_usec 42034096\nuser_usec 1\n', memory: '4076863488\n' }), { cpuS: 42.034096, rssMb: 3888 });
   assert.equal(groupOf({ cpu: null, memory: '1' }), null);
   assert.deepEqual(groupOf({ cpu: 'usage_usec 5\n', memory: null }), { cpuS: 0.000005, rssMb: null });

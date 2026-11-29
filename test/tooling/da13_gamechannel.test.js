@@ -381,7 +381,7 @@ test('DA13: which path a release takes - the channel for the same shell and gene
   assert.equal(G.routeFor({ seed, manifest: m, failed: ['0.1.10'] }).route, 'game');
   assert.equal(G.routeFor({ seed: null, manifest: m }).route, 'installer');
   // the release's game, as the release lists it - its own download links, and the pack's size
-  const base = 'https://github.com/Lattymoy/daggerfall-js-source/releases/download/app-v0.1.11/';
+  const base = 'https://github.com/JaeTheBoo/dfo-online-releases/releases/download/app-v0.1.11/';
   const rel = { assets: [{ name: G.GAME_FILES.manifest, size: 9, browser_download_url: base + G.GAME_FILES.manifest }, { name: G.GAME_FILES.pack, size: 99, browser_download_url: base + G.GAME_FILES.pack }] };
   assert.deepEqual(G.gameAssetsOf(rel), { manifest: base + G.GAME_FILES.manifest, pack: base + G.GAME_FILES.pack, packSize: 99 });
   assert.equal(G.gameAssetsOf({ assets: rel.assets.slice(0, 1) }), null, 'a release with no pack carries no game');
@@ -431,7 +431,7 @@ test('DA13: the launcher - the game\'s download held before play like an install
   // and the game's HUD says what to do with one: it plays from the next start - true of the installer's update as well
   return import('../../src/systems/shellUpdates.js').then(({ updateReadyText }) => {
     assert.equal(updateReadyText({ version: '0.1.11', manual: false }),
-      'DFO Online 0.1.11 is ready. It runs the next time you start, or now from File > Restart to Update. Save first.');
+      'Daggerfall Online 0.1.11 is ready. It runs the next time you start, or now from File > Restart to Update. Save first.');
     assert.doesNotMatch(updateReadyText({ version: '0.1.11', manual: false }), /installs/, 'nothing installs when the channel brought it');
   });
 });
@@ -489,6 +489,8 @@ test('DA13: the shell - the game\'s channel asked first everywhere, served by th
   // one range a request, a refused answer never read whole
   const range = sliceOf('async function fetchPackRange(', '/** The channel\'s download in flight');
   assert.match(range, /Range: `bytes=\$\{start\}-\$\{end - 1\}`/);
+  // never through Chromium's HTTP cache: Windows' disk cache refuses parallel pieces of one file (ERR_CACHE_OPERATION_NOT_SUPPORTED)
+  assert.match(range, /cache: 'no-store'/);
   assert.match(range, /if \(res\.status !== 206 \|\| !res\.body\) \{ stop\.abort\(\); return \{ status: res\.status, contentRange, bytes: Buffer\.alloc\(0\) \}; \}/);
 });
 
@@ -499,7 +501,7 @@ test('DA13: a readied version is switched to only by a navigation that can commi
   assert.equal(switchesReadyGame(navigation('dagger://game/play/index.html')), true, 'a reload or the game\'s own navigation');
   assert.equal(switchesReadyGame(navigation('dagger://game/play/index.html?load=2')), true, 'a load that carries its search');
   // Electron raises did-start-navigation for these before will-navigate cancels them (seen on Electron 42.11.8)
-  assert.equal(switchesReadyGame(navigation('https://discord.gg/jM2JdwSM8w')), false, 'a web link the fence hands to the browser');
+  assert.equal(switchesReadyGame(navigation('https://discord.com/invite/dfo-online')), false, 'a web link the fence hands to the browser');
   assert.equal(switchesReadyGame(navigation('file:///C:/Users/x/save.zip')), false, 'a file the fence refuses');
   assert.equal(switchesReadyGame(navigation('dagger://launcher/index.html')), false, 'the launcher\'s pages are not the game\'s');
   assert.equal(switchesReadyGame(navigation('dagger://game/play/index.html', { isSameDocument: true })), false, 'a hash or history step keeps the document');
@@ -510,7 +512,7 @@ test('DA13: a readied version is switched to only by a navigation that can commi
 
 test('DA13: the release pipeline - one shell id, the bundled game indexed in every installer, the pack cut once beside them, and the publish step that fails an update that is no longer per file', () => {
   // the shell is app/ and what its build takes from outside it - derived from the build config, never a list to forget
-  assert.deepEqual(shellInputs(), ['app', 'public/icons/icon-512.png', 'src/ui/menu/menuPad.js', 'src/assets/branding/dfo-online.png']);
+  assert.deepEqual(shellInputs(), ['app', 'public/icons/icon-512.png', 'src/ui/menu/menuPad.js', 'src/assets/branding/daggerfall-online.png']);
   assert.deepEqual(shellInputs({ build: {} }, [{ from: 'src/a.js', to: 'app/a.js' }, { from: 'dist', to: 'app/dist' }]), ['app', 'src/a.js'], 'a staged file is the shell\'s; the staged game is the channel\'s');
   assert.deepEqual(shellInputs({ build: { files: [{ from: '../src/x', to: 'y', filter: ['a.js'] }, { from: '../dist', to: 'dist', filter: ['x.js'] }, 'lib/**'] } }, []), ['app', 'src/x/a.js'], 'the game is the channel\'s, never the shell\'s');
   const objects = { 'HEAD:app': 't1', 'HEAD:src/x/a.js': 'b1' };
@@ -524,7 +526,7 @@ test('DA13: the release pipeline - one shell id, the bundled game indexed in eve
   assert.match(wf, /SHELL_ID=\$\(node scripts\/desktopRelease\.mjs shell\)\n\s+if ! \[\[ "\$SHELL_ID" =~ \^\[0-9a-f\]\{64\}\$ \]\]; then/, 'derived once, in the version job, held to its shape');
   assert.match(wf, /\n\s+shell: \$\{\{ steps\.reltag\.outputs\.shell \}\}\n/);
   const build = wf.slice(wf.indexOf('\n  build:\n'), wf.indexOf('\n  publish:\n'));
-  assert.match(build, /- name: Index the bundled game\n\s+if: needs\.version\.outputs\.tag != ''\n\s+shell: bash\n\s+env:\n\s+VERSION: \$\{\{ needs\.version\.outputs\.version \}\}\n\s+DFO_SHELL: \$\{\{ needs\.version\.outputs\.shell \}\}\n\s+run: node scripts\/desktopRelease\.mjs seed dist app\/game-seed\.json/,
+  assert.match(build, /- name: Index the bundled game\n\s+if: needs\.version\.outputs\.tag != ''\n\s+shell: bash\n\s+env:\n\s+VERSION: \$\{\{ needs\.version\.outputs\.version \}\}\n\s+DAGGERFALL_ONLINE_SHELL: \$\{\{ needs\.version\.outputs\.shell \}\}\n\s+run: node scripts\/desktopRelease\.mjs seed dist app\/game-seed\.json/,
     'every leg indexes the game it bundles - on a release only (a "try this build" follows no channel)');
   assert.ok(build.indexOf('- name: Index the bundled game') < build.indexOf('- name: Build installers'), 'before electron-builder packs it');
   assert.ok(JSON.parse(rd('app/package.json')).build.files.includes('game-seed.json'), 'and electron-builder packs it into the shell');
@@ -554,10 +556,10 @@ test('DA13: the release script\'s own commands, run - seed and pack from the env
   const root = tmp();
   try {
     const d1 = writeSite(join(root, 'd1'), V1);
-    const env = { VERSION: '0.1.10', DFO_UPDATE: '0.0.5', DFO_SHELL: SHELL };
+    const env = { VERSION: '0.1.10', DAGGERFALL_ONLINE_UPDATE: '0.0.5', DAGGERFALL_ONLINE_SHELL: SHELL };
     assert.equal(node(['seed', d1, join(root, 'seed.json')], env).status, 0);
     assert.deepEqual(loadSeed(join(root, 'seed.json'), '0.1.10'), gameSeed(d1, { version: '0.1.10', shell: SHELL }));
-    assert.notEqual(node(['seed', d1, join(root, 'x.json')], { ...env, DFO_SHELL: 'nope' }).status, 0, 'no shell id, no seed');
+    assert.notEqual(node(['seed', d1, join(root, 'x.json')], { ...env, DAGGERFALL_ONLINE_SHELL: 'nope' }).status, 0, 'no shell id, no seed');
     assert.equal(node(['pack', d1, join(root, 'p1')], env).status, 0);
     const m1 = G.parseManifestFile(readFileSync(join(root, 'p1', G.GAME_FILES.manifest)), { version: '0.1.10' });
     assert.equal(m1.update, '0.0.5', 'the player\'s update number rides along');

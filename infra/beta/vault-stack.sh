@@ -97,7 +97,7 @@ fi
 echo "== the service"
 cat > /etc/systemd/system/dfo-beta-accounts.service <<EOF
 [Unit]
-Description=DFO beta: the account service, $RUNS
+Description=Daggerfall Online beta: the account service, $RUNS
 After=network-online.target wg-quick@wg0.service
 Wants=network-online.target wg-quick@wg0.service
 

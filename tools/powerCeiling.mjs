@@ -29,7 +29,7 @@ import {
   ACTS,
 } from '../src/net/firmament/firmamentLaw.js';
 import { FIRM_NODES } from '../src/net/firmament/firmamentTree.js';
-import { WEAPON_POTENCY_PER_POINT, WEAPON_HALF_PER_POINT, WEAPON_GEAR_PCT_MOST } from '../src/systems/weaponMastery.js';
+import { WEAPON_POTENCY_PER_POINT, WEAPON_HALF_PER_POINT, WEAPON_GEAR_PCT_MOST } from '../src/systems/powerBlows.js';
 import { EFFECTIVE_SKILL_MAX, SKILL_SOFT_CAP } from '../src/systems/skillSoftcap.js';
 import { MARTIAL_BLOW_MOST } from '../src/systems/martialPowers.js';
 import { MARTIAL_NUMBERS } from '../src/systems/martialPaths.js';
@@ -168,7 +168,7 @@ export function firmamentBlowTop() {
   const c = Object.fromEntries(Object.entries(STAT_DEFS).map(([k, d]) => [k, d.max]));
   return blowPct(c, { skill: 'LongBlade', group: 'undead', unaware: true, wounded: true });
 }
-/** A weapon skill's climb past 100 at its most, at the axe's and the hammer's rate, and, WEAPON-GEAR, its gear's most
+/** A weapon skill's climb past 100 at its most, at the ceiling's reserved rate, and its gear's most
  *  (weaponMastery.js weaponPastPct adds them). */
 export const masteryBlowTop = () =>
   Math.round(
@@ -229,6 +229,9 @@ export const SET_TIER_OTHER = Object.freeze([
   'mephalas-veil',
   'stormwrack',
   'captains-due',
+  'talos-principle',
+  'azura-prophecy',
+  'meridia-preservation',
 ]);
 export const POWER_OTHER = Object.freeze([
   'chain',
@@ -260,6 +263,7 @@ export const POWER_OTHER = Object.freeze([
   'surge',
   'dragonfire',
   'hammerfall',
+  'brand',
 ]);
 /** A number's role by its field's name; `kind.field` (a power's kind, a tier's key) where one name means two things. A
  *  `line:` role is a line's kind, held to the Legendary band's top; `id` names a thing, not an amount. */
@@ -340,6 +344,9 @@ export const FIELD_ROLES = Object.freeze({
   'bulwark.less': 'flatGuard',
   'haste.speed': 'buff',
   'hood.more': 'line:skill',
+  'azura-prophecy.magic': 'flat',
+  'meridia-preservation.fire': 'flat',
+  'meridia-preservation.health': 'maxHealth',
 });
 /** Roles where the smaller number is the stronger one (a shorter recovery, a trigger on fewer hits, a lower cap). */
 export const LOWER_IS_STRONGER = Object.freeze(['recover', 'above', 'cadence', 'hitCap']);

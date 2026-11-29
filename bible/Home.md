@@ -1,6 +1,6 @@
-# DFO Online - the bible
+# Daggerfall Online - the bible
 
-**DFO Online** is its own game, built on The Elder Scrolls II: Daggerfall's data. It uses hand-rolled WebGL2, Vite
+**Daggerfall Online** is its own game, built on The Elder Scrolls II: Daggerfall's data. It uses hand-rolled WebGL2, Vite
 and Node ESM, with no framework. It began as a port of Daggerfall Unity's C#. Since SCOPE1, DFU is the reference we
 read first, not the target (`01-Overview/Port-Doctrine.md`). Read Port-Doctrine before you change code.
 
@@ -22,7 +22,7 @@ and the code and tests that hold it. History lives in git and in pull request de
 
 These bind every change. A rule's name is how code, tests and pages refer to it.
 
-**SCOPE1.** DFO Online is its own game. DFU is the reference: read it first, name each departure at its site (Mac).
+**SCOPE1.** Daggerfall Online is its own game. DFU is the reference: read it first, name each departure at its site (Mac).
 
 **TAMRIEL-WIDE.** The world is all of Tamriel; the Iliac Bay is one theatre of ten (the owner). New work works in
 every province, or its page says where it does not and why. Key a pixel by `worldPixelKey`, bound it by
@@ -111,8 +111,8 @@ number.
   large diff away. A draw entry point binds its own program.
 - **Do not fix while a verifier reads.** An adversarial review reads the working tree. Let its verify pass finish, or
   give it a snapshot, before you change the code it quotes.
-- **Before a push:** `npm run lint`, `npm run types`, `npm run gates`, `npm run test:changed`. CI's `verify` runs the
-  whole gate on every PR.
+- **Before a push:** `npm run lint`, `npm run types`, `npm run gates`, `npm run test:changed`. A PR's check runs the
+  tests its change can move; main's `verify` runs them all before each deploy.
 
 ## Sections
 
@@ -124,7 +124,8 @@ number.
 - `06-Systems/` - quests, items, magic, guilds, professions, accounts, the online world's systems
 - `07-Rendering/` - the WebGL2 renderer, sky, water, lighting, performance
 - `08-Audio/` - music and sound
-- `09-Testing/` - how the suite runs and what a test must do
+- `09-Testing/` - how the suite runs, what a test must do, the CI box and its runners, and the watch over both boxes
+  (Prometheus, Loki, Grafana and the alerts to Discord)
 - `10-UI/` - HUD, menus, windows, controls
 - `11-Multiplayer/` - the relay, rooms, Elite Gates, world bosses, scale
 - `12-Enhanced-AI/` - NPC and foe behaviour beyond DFU
@@ -145,7 +146,6 @@ HTML pages at the repo root register in `vite.config.js` `rollupOptions.input`. 
 
 Generated from the FLAGGED and INTERIM sites in `src/` by `node tools/regenOpenFlags.mjs`. Do not edit by hand.
 
-- `src/combat/fpsSpellCasting.js` - * FLAGGED: TextureReplacement.TryImportCifRci (:179) - the loose-file
 - `src/net/professionLaw.js` - *  metal's, and a twig's picture is neither's (unverified without the player's data - FLAGGED to Mac's eye). */
 - `src/player/mwView.js` - FLAGGED: Eye Of The Beholder has no sitting art - on that lane the driver's sprite stands on the bench's footboard, still (bible/06-Systems/Wagons.md WAGONS3).
 - `src/player/seatPose.js` - FLAGGED (Tavern-Cards.md section 12, CARDS2c): the seat poses the Morrowind body alone - Eye Of The Beholder has no sitting art, so a sprite body (a peer's walker, their paperdoll) stands at its seat facing the table.

@@ -1,4 +1,4 @@
-// STAFF-PANEL5-FREEZE (2026-10-22; design doc "DFO Staff Panel: design", Freeze
+// STAFF-PANEL5-FREEZE (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Freeze
 // player and Freeze chat) - THE GAME'S HALF: the session's `fv`, its `frozen` and its staff nudges (net/online.js); the
 // Staff tab and its thread (net/staffChat.js, net/chat.js); the Copy button (ui/chatPanel.js); the screen
 // (ui/freezeScreen.js); the motor held and no blow delivered (characters/playerEntity.js), and the host's wiring
@@ -24,7 +24,7 @@ import { ARENA_HALL } from '../../src/net/arena/arenaLaw.js';
 import { leaseKeyOf, mintLease, LEASE_MS, LEASE_FRAME_MIN_MS } from '../../src/net/roomLease.js';
 
 const settle = () => new Promise((r) => setTimeout(r, 0));
-const INVITE = 'https://discord.gg/QADbZYQ73j';
+const INVITE = 'https://discord.com/invite/dfo-online';
 
 function fakeNode(tag, doc) {
   const n = {
@@ -196,7 +196,7 @@ test('STAFF-PANEL5-FREEZE THE LOCK: a freeze holds the motor and withholds every
   screen.paint({ until: nowS + 3600, reason: 'spawn camping', invite: INVITE });
   assert.equal(screen.root.hidden, false);
   const text = walk(screen.root).map((n) => n.textContent).join('|');
-  assert.match(text, /Frozen by staff/); assert.match(text, /spawn camping/); assert.match(text, /discord\.gg\/QADbZYQ73j/);
+  assert.match(text, /Frozen by staff/); assert.match(text, /spawn camping/); assert.match(text, /discord\.com\/invite\/dfo-online/);
   walk(screen.root).find((n) => n.tagName === 'BUTTON').fire('click');
   await settle();
   assert.deepEqual(copied, [INVITE]);

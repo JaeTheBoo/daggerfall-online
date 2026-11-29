@@ -62,7 +62,7 @@ async function boot() {
     h(
       'header',
       { class: 'bar' },
-      h('h1', { text: 'DFO Staff' }),
+      h('h1', { text: 'Daggerfall Online Staff' }),
       h('nav', { class: 'tabs', role: 'tablist', 'aria-label': 'Staff tools' }, ...buttons.values()),
       h('span', { class: 'grow' }),
       data.mock() ? h('span', { class: 'badge mock', title: 'These numbers are made up. No server was asked.' }, 'MOCK DATA') : null,

@@ -3,8 +3,8 @@
 // used to purchase a selection of rotating items daily"; bible/06-Systems/Aurum.md): THE AURUM'S LAW, read by the account
 // service (server-account/src/aurum.js) and the shop's window. Aurum is the account's and buys cosmetics alone - never
 // traded, never gold, never power (THE CEILING HOLDS). AURUM-ONLY (2026-10-30): it buys every ware in the shop, and
-// the daily wares are the day's deals. Pure. Not a DFU member. Ledger A (AURUM).
-import { SHOP_WARES, shopWareById } from './shopLaw.js';
+// the daily wares are the day's deals. Aurum is earned, never bought with money. Pure. Not a DFU member. Ledger A (AURUM).
+import { shopWareById } from './shopLaw.js';
 
 const DAY_MS = 86_400_000;
 /** The most a balance may read - a card's bound, far past any account's. */
@@ -22,17 +22,6 @@ export const AURUM_DEEDS = Object.freeze({ gate: 30, eg: 30, serpent: 25, star: 
 export const aurumWeekOf = (/** @type {number} */ nowS) => Math.floor((Math.floor(nowS / 86_400) + 3) / 7);
 /** When a week ends (ms): the next Monday at 00:00 UTC. Pure. */
 export const aurumWeekEndMs = (/** @type {number} */ week) => (week * 7 + 4) * DAY_MS;
-
-// ═══ BOUGHT: THE PACKS ════════════════════════════════════════════════════════════════════════════════════════════════
-/** The packs (net/shopLaw.js `aurum` wares), in the window's order. Each paid order is its pack's Aurum (`shop_orders`'s
- *  own `aurum`, set at its checkout), so a refund or a dispute takes it back and a won dispute gives it again. */
-export const AURUM_PACKS = Object.freeze(SHOP_WARES.filter((w) => w.kind === 'aurum'));
-/** A pack's share past the smallest pack's rate, as a whole percent (the window's "+10%"). Pure. */
-export function aurumBonusOf(/** @type {unknown} */ id) {
-  const w = shopWareById(id), base = AURUM_PACKS[0];
-  if (!w || w.kind !== 'aurum' || !base) return 0;
-  return Math.max(0, Math.round(((w.aurum / w.cents) / (base.aurum / base.cents) - 1) * 100));
-}
 
 // ═══ SPENT: THE DAILY DEALS ═══════════════════════════════════════════════════════════════════════════════════════════
 /** AURUM-ONLY (the owner chose "Daily deals"): the share of its price a ware costs on its deal day - a quarter off. */

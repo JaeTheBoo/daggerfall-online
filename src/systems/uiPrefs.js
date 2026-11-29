@@ -90,7 +90,7 @@ export const PREF_DEFAULTS = Object.freeze({
   plusTheme: 'slate',
   plusCursor: true, // PLUS6: the gauntlet cursor - off gives the system pointer back
   plusItemHover: true, // PLUS7: the inventory's hover card - off keeps the right-click menu, drops the card
-  // GRIM1 (2026-10-09): THE DFO GRIMOIRE DRESS over the enhanced skin ('none' or 'grimoire' - ui/grimoireDress.js), and
+  // GRIM1 (2026-10-09): THE Daggerfall Online GRIMOIRE DRESS over the enhanced skin ('none' or 'grimoire' - ui/grimoireDress.js), and
   // its card's two choices: the page the windows are written on ('cream' | 'scroll') and what the front door and the
   // full screens stand on ('desk' | 'map'), and the vitals' vials upright in the corner or lying in a row ('upright' |
   // 'row'). While the dress is worn `plusTheme` stays the player's, unworn.

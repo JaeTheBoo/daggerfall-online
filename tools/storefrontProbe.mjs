@@ -95,7 +95,7 @@ for (const [label, opts] of [['desktop', { viewport: { width: 1280, height: 900 
   await page.waitForSelector('.px-shopwin .sh-slide', { timeout: 15000 });
   await page.waitForTimeout(1500);
   const order = await page.evaluate(() => [...document.querySelector('.px-shopwin .px-body').children].map((n) => n.className.split(' ')[0]));
-  check(`${label}: the disclaimer, then the carousel, then the sections`, order.indexOf('sh-proceeds') < order.indexOf('sh-carousel') && order.indexOf('sh-carousel') < order.indexOf('sh-tabs'), order.join(' > '));
+  check(`${label}: the cosmetic note, then the carousel, then the sections`, order.indexOf('sh-cosmetic') < order.indexOf('sh-carousel') && order.indexOf('sh-carousel') < order.indexOf('sh-tabs'), order.join(' > '));
   const dots = await page.locator('.sh-cdot').count();
   check(`${label}: a dot a featured ware`, dots === 4, String(dots));
   const first = await page.locator('.sh-slide').getAttribute('data-ware');

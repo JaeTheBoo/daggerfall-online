@@ -1,6 +1,4 @@
-// SHOP (2026-10-28, the owner: "A new glyph panel alongside the timer and mailbox that will be used for our monetization
-// shop ... organized in categories with a strict disclaimer that all proceeds go towards development costs";
-// bible/06-Systems/Shop.md). The client's side: the window and the gem, what each ware's panel offers, the account flow
+// THE SHOP, the client's side: the window and the gem, what each ware's panel offers, the account flow
 // that carries the shop's card, the mailbox's receipt, the Collections catalogue's entries, and the three faces - the
 // Genesis plate, the Origin dragon and the Eternal cape.
 import { test } from 'node:test';
@@ -8,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { SHOP_WARES, SHOP_WARE_NAME, shopOnSaleOf, shopWareById } from '../../src/net/shopLaw.js';
-import { SHOP_PROCEEDS, SHOP_COSMETIC } from '../../server-account/src/shop.js';   // the service's English, the window's through the text core
+import { SHOP_COSMETIC } from '../../server-account/src/shop.js';   // the service's English, the window's through the text core
 import { shopWareState, shopWhoText, shopWindow, shopMark, shopWareTag, shopWareName, SHOP_CSS, SHOP_LOOK, shopCarouselOf, shopBundleRows, shopHeldAny, shopSections, shopUntilText, CAROUSEL_TURN_MS, carouselTurns } from '../../src/ui/enhanced/enhancedShop.js';
 import { effectName } from '../../src/ui/effectText.js';   // STOREFRONT: an effect's name, the client's own
 import { postHead } from '../../src/net/postLaw.js';
@@ -94,22 +92,21 @@ test('ARMORY: an Aura Armory piece bought is said in the player\'s own language 
   } finally { setLocale(was); }
 });
 
-// ── THE DISCLAIMER AND THE NAMES ──────────────────────────────────────
+// ── THE COSMETIC NOTE AND THE NAMES ──────────────────────────────────
 
-test('SHOP: the window\'s disclaimer is the service\'s, word for word - the proceeds and the cosmetic line - and it stands first, above every ware (mutants: a word changed on one side; the disclaimer after the panels)', () => {
+test('SHOP: the window\'s cosmetic note is the service\'s, word for word, and it stands first, above every ware - and no line says where the money goes, in the window, the service or the text table (mutants: a word changed on one side; the note after the panels)', () => {
   const src = rd('src/ui/enhanced/enhancedShop.js');
-  assert.ok(src.includes(`t('shop.proceeds', '${SHOP_PROCEEDS}')`), 'the proceeds, the service\'s own words');
-  assert.ok(src.includes(`t('shop.cosmetic', '${SHOP_COSMETIC}')`));
-  assert.equal(SHOP_PROCEEDS, 'All proceeds go to the costs of developing DFO Online.');
+  assert.ok(src.includes(`t('shop.cosmetic', '${SHOP_COSMETIC}')`), 'the cosmetic line, the service\'s own words');
+  for (const f of ['src/ui/enhanced/enhancedShop.js', 'server-account/src/shop.js', 'locales/en/Port_Strings.csv']) assert.doesNotMatch(rd(f), /proceeds/i, `${f}: no proceeds line`);
   const w = shopWindow(fakeDoc(), { flow: () => flowIn(), onClose() {}, focus: false, preview: async () => null });
   const body = w.root.children.find((c) => c.className === 'px-body');
-  // PIN MOVED (AUDIT-STOREFRONT II, lane E 6): the featured wares and the panels scroll under the standing disclaimer and
-  // tabs - in the page's order still, the disclaimer before every ware
+  // PIN MOVED (AUDIT-STOREFRONT II, lane E 6): the featured wares and the panels scroll under the standing note and
+  // tabs - in the page's order still, the note before every ware
   const order = []; walk(body, (n) => order.push(String(n.className)));
   const at = (c) => order.indexOf(c);
-  assert.ok(at('sh-proceeds') >= 0 && at('sh-proceeds') < at('sh-tabs') && at('sh-tabs') < at('sh-carousel sh-empty') && at('sh-tabs') < at('sh-panels'), order.join(' > '));
-  assert.deepEqual(body.children.map((c) => c.className), ['sh-head', 'sh-proceeds', 'sh-tabs', 'sh-scroll'], 'the head, the disclaimer and the tabs stand; the rest scrolls');
-  assert.equal(body.children.find((c) => c.className === 'sh-proceeds').attrs.role, 'note');
+  assert.ok(at('sh-cosmetic') >= 0 && at('sh-cosmetic') < at('sh-tabs') && at('sh-tabs') < at('sh-carousel sh-empty') && at('sh-tabs') < at('sh-panels'), order.join(' > '));
+  assert.deepEqual(body.children.map((c) => c.className), ['sh-head', 'sh-cosmetic', 'sh-tabs', 'sh-scroll'], 'the head, the note and the tabs stand; the rest scrolls');
+  assert.equal(body.children.find((c) => c.className === 'sh-cosmetic').attrs.role, 'note');
   w.stop();
 });
 
@@ -124,7 +121,8 @@ test('SHOP: each ware\'s name is the one every face says - the title\'s, the aur
       : ['kill', 'portal', 'mount'].includes(w.kind) ? effectName(w.kind, w.key) : w.kind === 'icon' ? ICON_TEXT[w.key] : shopWareName(w);
     assert.equal(SHOP_WARE_NAME[w.id], w.kind === 'icon' ? undefined : face, w.id);
     assert.equal(shopWareName(w), face);
-    assert.ok(typeof SHOP_LOOK[w.id] === 'function' && SHOP_LOOK[w.id]().length > 20, `${w.id}: a sentence of its look`);
+    // an Aurum pack has no panel to describe it: it is not sold
+    if (!w.cash) assert.ok(typeof SHOP_LOOK[w.id] === 'function' && SHOP_LOOK[w.id]().length > 20, `${w.id}: a sentence of its look`);
   }
 });
 
@@ -157,17 +155,17 @@ test('SHOP: a panel offers Buy only to a registered account, signed in, for a wa
 
 test('SHOP: the window - a tab a section with its count, a panel a ware with its price and its press; AURUM-ONLY (PIN MOVED) a ware\'s Buy in Aurum pressed twice through the flow, a pack\'s Buy a plain link the flow is told was followed; a tab pressed draws its own wares; held, Wear presses the flow\'s own equip (mutants: Buy a button that fetches; the tab never redrawn; Wear never pressed)', () => {
   const doc = fakeDoc();
-  let opened = null, equipped = null;
+  let equipped = null;
   const flow = flowIn(), bought = [];
-  flow.shopOpened = (id) => { opened = id; };
   flow.buyWare = (id, price) => { bought.push([id, price]); };
   const keep = {};
   const w = shopWindow(doc, { flow: () => flow, onClose() {}, keep, focus: false, preview: async () => null, effectPreview: async () => null });
   // PIN MOVED (STOREFRONT): the sheet's sections, each its wares sold alone - a bundle's glyphs and aura are its alone
   // PIN MOVED (PASS-PANELS): the Folios first, counting their items - no pass or booster sold for money, the Seasonal
   // Collector retired with them
-  // PIN MOVED (AURUM-ONLY): the profile icons a section, sold for good
-  assert.deepEqual(all(w.root, 'sh-tab').map((t) => t.textContent), [`Folios${passItemsIn('s1').length}`, 'Kill Effects3', 'Portal Skins3', 'Mounts3', 'Name Visuals5', 'Profile Icons8', 'Auras1', 'Aura Armory6', 'Bundles3', 'Aurum4']);
+  // PIN MOVED (AURUM-ONLY): the profile icons a section, sold for good; no Aurum section - Aurum is not sold, though the
+  // card names its packs
+  assert.deepEqual(all(w.root, 'sh-tab').map((t) => t.textContent), [`Folios${passItemsIn('s1').length}`, 'Kill Effects3', 'Portal Skins3', 'Mounts3', 'Name Visuals5', 'Profile Icons8', 'Auras1', 'Aura Armory6', 'Bundles3']);
   assert.equal(all(w.root, 'sh-tab')[0].attrs['aria-selected'], 'true');
   assert.deepEqual(all(w.root, 'sh-price').map((p) => all(p, 'sh-pricen')[0]?.textContent), ['1,000'], 'the Folios sell for Aurum alone: the Gilded Folio\'s unlock (PIN MOVED, AUDIT-STOREFRONT III C9: its words for a screen reader beside it)');
   all(w.root, 'sh-tab')[4].click();
@@ -179,14 +177,7 @@ test('SHOP: the window - a tab a section with its count, a panel a ware with its
   assert.equal(buyG().textContent, 'Buy for 500 Aurum');
   buyG().click(); buyG().click();
   assert.deepEqual(bought, [['title:genesis', 500]], 'two presses: bought through the flow at its price');
-  all(w.root, 'sh-tab')[9].click();   // the packs: money's one door
-  const buy = all(w.root, 'sh-buy')[0];
-  assert.equal(buy.tag, 'a');
-  assert.equal(buy.href, 'https://accounts.invalid/v1/shop/buy?t=500');
-  assert.equal(buy.target, '_blank');
-  assert.equal(buy.rel, 'noopener');
-  buy.click();
-  assert.equal(opened, 'aurum:500');
+  assert.equal(all(w.root, 'sh-panel-aurum').length, 0, 'no pack drawn anywhere');
   all(w.root, 'sh-tab')[6].click();
   assert.deepEqual(all(w.root, 'sh-pricen').map((p) => p.textContent), ['2,000']);
   assert.equal(all(w.root, 'sh-auracanvas').length, 1, 'the aura on its own stage');
@@ -233,14 +224,14 @@ test('SHOP: the tab strip by keys - an arrow steps to the next category and wrap
   const strip = all(w.root, 'sh-tabs')[0], tabs = () => all(w.root, 'sh-tab');
   const key = (k) => { let stopped = false; for (const f of strip.listeners.keydown ?? []) f({ key: k, preventDefault() {}, stopPropagation() { stopped = true; } }); return stopped; };
   const open = () => tabs().findIndex((t) => t.attrs['aria-selected'] === 'true');
-  const first = [0, -1, -1, -1, -1, -1, -1, -1, -1, -1];   // PIN MOVED (STOREFRONT): nine sections; AURUM: ten, the packs'; PASS-PANELS: nine, no boosters; AURUM-ONLY: ten, the icons'
+  const first = [0, -1, -1, -1, -1, -1, -1, -1, -1];   // nine sections: the Folios and eight of wares - no Aurum's
   assert.deepEqual(tabs().map((t) => t.tabIndex), first);
   assert.equal(key('ArrowRight'), true, 'the strip keeps its keys');
   assert.equal(open(), 1);
   assert.equal(doc.activeElement, tabs()[1], 'the focus on the tab opened');
-  key('End'); assert.equal(open(), 9);
+  key('End'); assert.equal(open(), 8);
   key('ArrowRight'); assert.equal(open(), 0, 'round from the last to the first');
-  key('ArrowLeft'); assert.equal(open(), 9);
+  key('ArrowLeft'); assert.equal(open(), 8);
   key('Home'); assert.equal(open(), 0);
   assert.equal(key('Enter'), false, 'any other key is the page\'s');
   assert.deepEqual(tabs().map((t) => t.tabIndex), first);
@@ -295,7 +286,7 @@ test('SHOP: the account flow carries the shop\'s card off the account read, says
   assert.equal(flow.shop.on, true);
   const row = (/** @type {string} */ id) => flow.shop.wares.find((/** @type {any} */ x) => x.id === id);   // PIN MOVED (STOREFRONT): by its id
   assert.deepEqual([row('title:genesis').buy, row('title:genesis').price], [null, 500], 'a ware: its Aurum price, no money link');
-  assert.equal(row('aurum:1100').buy, 'https://accounts.invalid/v1/shop/buy?t=1100');
+  assert.equal(row('aurum:1100'), undefined, 'a pack\'s row, from a service that still sold one, dropped');
   assert.deepEqual([flow.pass.bought, flow.pass.today], [['glyph:cog'], 40], 'STOREFRONT: the season\'s card beside it (PASS-PANELS: what it bought, its finds today)');
   flow.shopOpened('aurum:1100');
   assert.equal(flow.shopWaiting, 'aurum:1100');
@@ -371,7 +362,7 @@ test('SHOP: Genesis - its letters the fire\'s pale heart, 44 or more from every 
   assert.equal(p.backgroundImage, '', 'the fire is the class\'s - never clipped into the letters');
   assert.equal(p.color, '#d6b8ff');
   assert.match(p.textShadow, /#0b0620/, 'edged dark, so they read over the fire');
-  assert.deepEqual(Object.keys(TITLE_FLAME), ['genesis', 'dawnbringer', 'voidwalker', 'eternalchampion', 'heartwaker', 'numidiumecho']);   // PIN MOVED (STOREFRONT): the name visuals' plates and the pass's two
+  assert.deepEqual(Object.keys(TITLE_FLAME), ['genesis', 'dawnbringer', 'voidwalker', 'eternalchampion', 'heartwaker', 'numidiumecho', 'veilcourier']);   // PIN MOVED (STOREFRONT): the name visuals' plates and the pass's two
   const doc = fakeDoc();
   const node = doc.createElement('div');
   node.ownerDocument = doc;
@@ -676,7 +667,7 @@ test('STOREFRONT the Folios\' head (PASS-PANELS): the season\'s story and its th
   assert.deepEqual(all(w.root, 'sh-caurum').map((n) => n.textContent), PASS_CHALLENGES.filter((c) => c.stage === 0).map((c) => `+${c.aurum} Aurum`));
   assert.equal(all(w.root, 'sh-ccount')[0].textContent, '40 / 100');
   assert.equal(all(w.root, 'sh-cdone').length, 1);   // PIN MOVED (AUDIT-STOREFRONT II, lane E 5): never the foot's payment line's class
-  assert.equal(all(w.root, 'sh-stripe').length, 1, 'the payment line, a class of its own');
+  assert.equal(all(w.root, 'sh-stripe').length, 0, 'no payment line: nothing is sold for money');
   w.stop();
   const out = shopWindow(fakeDoc(), { flow: () => ({ stage: 'out' }), onClose() {}, focus: false, now: () => NOW, preview: async () => null, effectPreview: async () => null });
   assert.equal(all(out.root, 'sh-passwho')[0].textContent, 'Sign in with a username to buy from the Folios.');
