@@ -77,6 +77,30 @@ invite, because a game session lives a year in a browser. On the beta, Discord i
 makes an Admin, so the door trusts that sign-in. `infra/beta/betaConfigs.mjs` writes `STAFF_GAME_DOOR = "on"` into
 the beta's account config, and stops if the live config names it. Live never sets it.
 
+## The Events tab
+
+**What it shows** (`staff/app/eventsTab.js`, `eventsModel.js`). The map holds every staff event live or starting from
+`/v1/staff/events`, each a marker in its kind's colour. Each has a timer: a toybox event counts to its start (`go`), an
+event with an end counts to it (`ue`), and one with none runs until it is ended. The list under the map holds the same
+events. A click on either shows the event: its kind, place, state, kills against its meter, an invasion's wave, its
+monsters and mini boss, the boss's state, who fights and who started it. End event (after a confirm) and Call mini boss
+post `end` and `boss`. The list is read again each 20 seconds as a poll, so it keeps no idle session alive.
+
+**Starting one.** The side lists Staff event, Invasion and Dragon Attack. A staff event's options are the event law's
+fields, bounded as `staffEventLaw.js` bounds them: up to 12 monster kinds by name (`monsterKinds.js`, made by
+`tools/eventKinds.mjs` and held to it by a test), the total, the kill meter, the mini boss, its size and its health,
+whether its fall ends the event, and the minutes. The page checks the form with the law's own `staffEventFault` before
+it lets Start Event. An invasion takes a monster family and a dragon attack takes nothing. Both post `op: 'toybox'`
+(`Staff-Events.md`) and come down on a town of the Bay alone.
+
+**Where.** The Location box searches the Bay's towns, read from the game's own MAPS.BSA in this browser
+(`eventPlaces.js` `bayTownsOf`, held to `net/staffPlaces.js` by a test). Names that begin with the typed word come
+first. A click on the map stands at the nearest town within `SNAP_PIXELS`. Farther from every town it is a bare spot
+(`loc` -1), and the page warns that a player must stand on that exact pixel for it to run. A town past the Bay keeps its
+location index in the game alone, so its authored city stands as a bare spot, with the same warning. A marker shows
+the place before Start Event. The tests are `staffevents.test.js` and `staffeventtoybox.test.js`, and the mutant
+records `tools/mutants/staff-events-tab.json`.
+
 ## Tests
 
 `staffgamedoor.test.js` holds the door and the struck list. `staffactions.test.js` holds the tab's view models, its

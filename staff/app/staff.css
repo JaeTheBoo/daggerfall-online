@@ -202,4 +202,35 @@ button { cursor: pointer; user-select: none; }
 .level-low { color: var(--dim); }
 .history { margin: 2px 0 0; padding-left: 18px; color: var(--dim); font-size: 12px; }
 @media (max-width: 520px) { .actions .grid { grid-template-columns: minmax(0, 1fr); } .lookup input { min-width: 0; } }
+/* The Events tab: the map and its events beside the start form; a map that places things shows a crosshair. */
+.events .eventsgrid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 12px; align-items: start; }
+.events .map { aspect-ratio: 16 / 10; border-radius: 0; }
+.map.placing svg { cursor: crosshair; }
+.map .marker rect { stroke: #0b0e12; stroke-width: 1.5; cursor: pointer; }
+.map .marker:not(.live) rect { opacity: 0.55; }
+.map .markerlabel { fill: var(--text); font-size: 11px; paint-order: stroke; stroke: #0b0e12; stroke-width: 3; pointer-events: none; }
+.map .pending circle { fill: none; stroke: var(--focus); stroke-width: 2; stroke-dasharray: 4 3; }
+.map .pending path { stroke: var(--focus); stroke-width: 1.5; }
+.events .eventsbelow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; }
+.events .eventrow { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); color: inherit; padding: 6px 0; cursor: pointer; }
+.events .eventrow:first-child { border-top: 0; }
+.events .eventrow.picked b { color: var(--focus); }
+.events .eventdetail { display: grid; gap: 8px; align-content: start; }
+.events .eventdetail h3 { margin: 0; font-size: 13px; }
+.events .startcard .body { display: grid; gap: 10px; }
+.events .kindlist .btn[aria-pressed="true"] { border-color: var(--focus); color: #fff; }
+.events .eventoptions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+.events .field { display: grid; gap: 3px; color: var(--dim); font-size: 12px; }
+.events .field.wide { grid-column: 1 / -1; }
+.events .field.check { display: flex; align-items: center; gap: 6px; grid-column: 1 / -1; }
+.events .field input, .events .field select, .events .acts select { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; color: var(--text); min-width: 0; }
+.events .suggestions { display: grid; max-height: 220px; overflow: auto; }
+.events .suggestion { text-align: left; background: var(--card-2); border: 0; border-bottom: 1px solid var(--line); color: var(--text); padding: 4px 8px; cursor: pointer; }
+.events .suggestion:hover { background: #222a35; }
+.events .placeline { margin: 0; color: var(--text); }
+.events .placeline.warn { color: var(--late); }
+.events .fault { margin: 0; color: var(--late); min-height: 1em; }
+.events .btn.start { padding: 7px 14px; font-weight: 600; border-color: var(--focus); }
+.events .btn.start:disabled { border-color: var(--line); color: var(--faint); }
+@media (max-width: 1000px) { .events .eventsgrid, .events .eventsbelow { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -1,7 +1,426 @@
-// The Events tab: the world's staff events on the map, and the events an Aedra can start.
-import { h } from './dom.js';
+// The Events tab: the world's staff events on the Tamriel map with their timers, an event's details with End and Call
+// mini boss, and the kinds an Aedra can start, each with its options, a town to place it at and Start Event. Every act
+// is the staff events route's, which the service opens to an Aedra alone and writes in its audit log; the page only
+// shows what the service answered.
+import { h, fill } from './dom.js';
+import { createMap } from './mapView.js';
+import { refusalWords, doorGate, whenWords, GATE_WORDS } from './actionsModel.js';
+import { placeWords } from './worldFrame.js';
+import { KIND_GROUPS } from './monsterKinds.js';
+import { loadBayTowns, pastBayCities } from './eventPlaces.js';
+import { createEventsMock } from './eventsMock.js';
+import {
+  START_KINDS, FAMILIES, FORM_BOUNDS, STAFF_FORM_DEFAULTS, activeEvents, eventMarker, eventFacts, eventKindWords, eventTimer,
+  topFighters, placeOfTown, placeOfSpot, townWords, townMatches, snapToTown, nearestTown, staffEventBody, staffEventFormFault,
+  toyboxBody, toyboxFault, faultWords, monsterName, eventKindOf,
+} from './eventsModel.js';
 
-/** The tab, empty until it is built. */
-export function createEventsTab() {
-  return { el: h('p', { class: 'quiet', text: 'Events are on their way.' }), start() {}, stop() {}, refresh() {} };
+/** How often the list is read again while the tab is shown, and how often the timers move, ms. */
+const REFRESH_MS = 20_000;
+const TICK_MS = 1000;
+
+/**
+ * @param {{ data?: any, staff: ReturnType<typeof import('./staffDoor.js').createStaffDoor>,
+ *   setStatus: (words: string, warn?: boolean) => void, now?: () => number }} deps
+ */
+export function createEventsTab({ data = null, staff, setStatus, now = () => Date.now() }) {
+  const el = h('div', { class: 'page events' }, h('p', { class: 'quiet', text: 'Opening your staff session.' }));
+  let mock = null;
+  /** A staff events request: the service's, or the tab's own made-up list on a page that shows made-up numbers. */
+  const call = async (path, body = {}) => (mock ? (mock.answer(path, body) ?? { ok: false, error: 'not-found', status: 404 }) : staff.call(path, body));
+
+  let opened = false;
+  let rows = [];
+  let selectedId = null;
+  let towns = [];
+  let place = null;
+  let startKind = 'staff';
+  let family = FAMILIES[0].key;
+  const form = { ...STAFF_FORM_DEFAULTS, kinds: [...STAFF_FORM_DEFAULTS.kinds] };
+  let refreshTimer = 0;
+  let tickTimer = 0;
+
+  const map = createMap({
+    onPick: (pick) => {
+      if (pick.type === 'marker') select(pick.marker.id);
+    },
+    onPlace: (worldX, worldY) => placeAt(worldX, worldY),
+  });
+
+  // ═══ THE LIVE EVENTS: the map's markers, the list beside it, and the picked one's details ═══
+
+  const liveCount = h('span', { class: 'dim' });
+  const relayWord = h('span', { class: 'dim' });
+  const liveList = h('div', { class: 'items' });
+  const detail = h('div', { class: 'eventdetail' });
+  /** The picked event's time, moved each second without drawing its details again (an open confirm stays open). */
+  let detailTime = null;
+  /** The picked event's data as last drawn: a timed read that changed nothing leaves its details as they are. */
+  let drawnDetail = '';
+
+  /** The markers and the list, with their timers as they stand now. */
+  function renderMarkersAndList() {
+    const active = activeEvents(rows);
+    const nowMs = now();
+    map.setMarkers(active.map((row) => eventMarker(row, nowMs)));
+    map.setPicked(selectedId ? { type: 'marker', marker: active.map((row) => eventMarker(row, nowMs)).find((marker) => marker.id === selectedId) } : null);
+    liveCount.textContent = `${active.length} on the world`;
+    fill(
+      liveList,
+      ...(active.length
+        ? active.map((row) =>
+            h(
+              'button',
+              { class: `item eventrow${row.id === selectedId ? ' picked' : ''}`, type: 'button', onclick: () => select(row.id) },
+              h('b', { text: row.ev.nm || 'An unnamed place' }),
+              h('span', { class: 'dim', text: ` ${eventKindWords(row.ev)}, ${eventTimer(row.ev, nowMs).words}` }),
+            ),
+          )
+        : [h('p', { class: 'quiet', text: 'No event is on the world now.' })]),
+    );
+  }
+
+  function renderLive() {
+    renderMarkersAndList();
+    renderDetail();
+  }
+
+  /** Each second: the timers alone. */
+  function tick() {
+    renderMarkersAndList();
+    const row = rows.find((item) => item.id === selectedId);
+    if (row && detailTime) detailTime.textContent = eventTimer(row.ev, now()).words;
+  }
+
+  function renderDetail() {
+    const row = rows.find((item) => item.id === selectedId);
+    drawnDetail = row ? JSON.stringify(row) : '';
+    detailTime = null;
+    if (!row) {
+      fill(detail, h('p', { class: 'quiet', text: 'Click an event on the map or in the list to see it.' }));
+      return;
+    }
+    const facts = eventFacts(row, now(), (seconds) => whenWords(seconds));
+    const fighters = topFighters(row);
+    const active = row.state === 'live' || row.state === 'starting';
+    const confirmSlot = h('div');
+    const acts = [];
+    if (row.state === 'live' && eventKindOf(row.ev) === 'staff')
+      acts.push(h('button', { class: 'btn', type: 'button', onclick: () => act('boss', row) }, 'Call mini boss'));
+    if (active)
+      acts.push(
+        h('button', {
+          class: 'btn danger', type: 'button',
+          onclick: () =>
+            fill(
+              confirmSlot,
+              h(
+                'div',
+                { class: 'actform' },
+                h('span', { text: 'End this event for every player now?' }),
+                h('button', { class: 'btn danger', type: 'button', onclick: () => act('end', row) }, 'End event'),
+                h('button', { class: 'btn', type: 'button', onclick: () => fill(confirmSlot) }, 'Cancel'),
+              ),
+            ),
+        }, 'End event'),
+      );
+    fill(
+      detail,
+      h('h3', { text: row.ev.nm || 'An unnamed place' }),
+      h(
+        'dl',
+        { class: 'facts' },
+        ...facts.flatMap(([label, value]) => {
+          const cell = h('dd', { text: value });
+          if (label === 'Time') detailTime = cell;
+          return [h('dt', { text: label }), cell];
+        }),
+      ),
+      fighters.length
+        ? h('div', null, h('h3', { text: 'Top fighters' }), h('ol', { class: 'history' }, ...fighters.map(([name, kills]) => h('li', { text: `${name}, ${kills} kills` }))))
+        : null,
+      acts.length ? h('div', { class: 'acts' }, ...acts) : null,
+      confirmSlot,
+    );
+  }
+
+  function select(id) {
+    selectedId = id;
+    const row = rows.find((item) => item.id === id);
+    if (row) map.focusOn(row.ev.px, row.ev.py);
+    renderLive();
+  }
+
+  /** End an event, or call its mini boss, and read the list again. @param {'end'|'boss'} op @param {any} row */
+  async function act(op, row) {
+    const answer = await call('/v1/staff/event', { op, id: row.id });
+    if (!answer.ok) {
+      setStatus(refusalWords(answer.error), true);
+      return;
+    }
+    setStatus(op === 'end' ? `Ended the event at ${row.ev.nm}.` : `Called a mini boss at ${row.ev.nm}.`);
+    await load();
+  }
+
+  /** The events, read again. `poll` keeps a timed read from counting as the member being there. */
+  async function load({ poll = false } = {}) {
+    const answer = await call('/v1/staff/events', poll ? { poll: true } : {});
+    if (!answer.ok) {
+      setStatus(refusalWords(answer.error), true);
+      return;
+    }
+    rows = Array.isArray(answer.data?.events) ? answer.data.events : [];
+    relayWord.textContent = answer.data?.relay === false ? 'The relay did not answer: the states may be old.' : '';
+    const picked = rows.find((item) => item.id === selectedId);
+    if (poll && (picked ? JSON.stringify(picked) : '') === drawnDetail) tick();
+    else renderLive();
+  }
+
+  // ═══ START AN EVENT: the kind, its options, its place, and Start Event ═══
+
+  const kindButtons = new Map();
+  const about = h('p', { class: 'dim' });
+  const options = h('div', { class: 'eventoptions' });
+  const locationInput = h('input', { type: 'text', placeholder: 'Type a town, or click the map', maxlength: '48', autocomplete: 'off', 'aria-label': 'Location' });
+  const suggestions = h('div', { class: 'suggestions', role: 'listbox' });
+  const placeLine = h('p', { class: 'placeline' });
+  const faultLine = h('p', { class: 'fault', role: 'status' });
+  const startButton = h('button', { class: 'btn start', type: 'button', onclick: () => startEvent() }, 'Start Event');
+
+  const numberField = (label, value, [least, most], onChange) => {
+    const input = h('input', { type: 'number', min: String(least), max: String(most), step: '1', value: String(value) });
+    input.addEventListener('input', () => {
+      onChange(Number.isFinite(input.valueAsNumber) ? Math.trunc(input.valueAsNumber) : NaN);
+      check();
+    });
+    return h('label', { class: 'field' }, h('span', { text: label }), input);
+  };
+  const kindSelect = (picked) =>
+    h(
+      'select',
+      null,
+      ...KIND_GROUPS.map((group) =>
+        h('optgroup', { label: group.group }, ...group.kinds.map(([kind, name]) => h('option', { value: String(kind), selected: kind === picked }, name))),
+      ),
+    );
+
+  function renderOptions() {
+    for (const [key, button] of kindButtons) button.setAttribute('aria-pressed', String(key === startKind));
+    about.textContent = START_KINDS.find((kind) => kind.key === startKind)?.about ?? '';
+    if (startKind === 'dragon') {
+      fill(options, h('p', { class: 'quiet', text: 'A dragon attack has no options.' }));
+    } else if (startKind === 'invasion') {
+      const select = h('select', null, ...FAMILIES.map((choice) => h('option', { value: choice.key, selected: choice.key === family }, choice.words)));
+      select.addEventListener('change', () => {
+        family = select.value;
+        check();
+      });
+      fill(options, h('label', { class: 'field' }, h('span', { text: 'Monster family' }), select));
+    } else {
+      const chips = h('div', { class: 'chips' });
+      const drawChips = () =>
+        fill(
+          chips,
+          ...form.kinds.map((kind) =>
+            h('span', { class: 'chip' }, monsterName(kind), h('button', { type: 'button', 'aria-label': `Take out ${monsterName(kind)}`, onclick: () => {
+              form.kinds = form.kinds.filter((chosen) => chosen !== kind);
+              drawChips();
+              check();
+            } }, '×')),
+          ),
+        );
+      drawChips();
+      const addSelect = kindSelect(form.kinds[0]);
+      const addButton = h('button', { class: 'btn', type: 'button', onclick: () => {
+        const kind = Number(addSelect.value);
+        if (!form.kinds.includes(kind) && form.kinds.length < FORM_BOUNDS.kindsMost) form.kinds = [...form.kinds, kind];
+        drawChips();
+        check();
+      } }, 'Add');
+      const bossSelect = kindSelect(form.boss);
+      bossSelect.addEventListener('change', () => {
+        form.boss = Number(bossSelect.value);
+        check();
+      });
+      const endsOnBoss = h('input', { type: 'checkbox', checked: form.endsOnBoss });
+      endsOnBoss.addEventListener('change', () => {
+        form.endsOnBoss = endsOnBoss.checked;
+        check();
+      });
+      fill(
+        options,
+        h('div', { class: 'field wide' }, h('span', { text: `Monster kinds (up to ${FORM_BOUNDS.kindsMost})` }), chips, h('div', { class: 'acts' }, addSelect, addButton)),
+        numberField('Total monsters', form.total, FORM_BOUNDS.total, (value) => (form.total = value)),
+        numberField('Kill meter', form.meter, FORM_BOUNDS.meter, (value) => (form.meter = value)),
+        h('label', { class: 'field wide' }, h('span', { text: 'Mini boss' }), bossSelect),
+        numberField('Boss size %', form.size, FORM_BOUNDS.size, (value) => (form.size = value)),
+        numberField('Boss health, times its kind', form.healthTimes, FORM_BOUNDS.healthTimes, (value) => (form.healthTimes = value)),
+        numberField('Or exact boss health (0 for none)', form.healthExact, FORM_BOUNDS.healthExact, (value) => (form.healthExact = value)),
+        numberField('Minutes (0 runs until ended)', form.minutes, FORM_BOUNDS.minutes, (value) => (form.minutes = value)),
+        h('label', { class: 'field check' }, endsOnBoss, h('span', { text: 'It ends when the mini boss falls' })),
+      );
+    }
+    check();
+  }
+
+  /** The place's words, and the warning a bare spot carries. */
+  function renderPlace() {
+    if (!place) {
+      placeLine.textContent = '';
+      map.setPending(null);
+      return;
+    }
+    const words = place.past
+      ? `${place.nm} is past the Bay. Its town is the game's own, so the event stands at a bare spot near it. A player must stand on that exact pixel for it to run.`
+      : place.area
+        ? `A bare spot at ${place.px}, ${place.py} (${place.nm}). A player must stand on this exact pixel for the event to run.`
+        : `${place.nm}: the event covers the whole town.`;
+    placeLine.textContent = words;
+    placeLine.classList.toggle('warn', place.area);
+    map.setPending({ x: place.px, y: place.py, label: place.nm });
+  }
+
+  /** The current form's first fault, shown, and Start Event let only when there is none. */
+  function check() {
+    const fault = startKind === 'staff' ? staffEventFormFault(form, place, now()) : toyboxFault(startKind, family, place);
+    faultLine.textContent = faultWords(fault);
+    startButton.disabled = !!fault;
+  }
+
+  function choosePlace(next) {
+    place = next;
+    locationInput.value = next ? next.nm : '';
+    fill(suggestions);
+    renderPlace();
+    check();
+  }
+
+  /** A map click: the nearest town within reach, or a bare spot with the warning. */
+  function placeAt(worldX, worldY) {
+    if (!opened) return;
+    const snapped = snapToTown(worldX, worldY, towns);
+    if (snapped) choosePlace(placeOfTown(snapped.town));
+    else choosePlace(placeOfSpot(worldX, worldY, placeWords(worldX, worldY), nearestTown(worldX, worldY, towns)?.region ?? 0));
+  }
+
+  locationInput.addEventListener('input', () => {
+    const found = townMatches(locationInput.value, towns);
+    fill(
+      suggestions,
+      ...found.map((town) =>
+        h('button', { type: 'button', class: 'suggestion', role: 'option', onclick: () => {
+          choosePlace(placeOfTown(town));
+          map.focusOn(town.px, town.py);
+        } }, townWords(town)),
+      ),
+    );
+  });
+  locationInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter') return;
+    event.preventDefault();
+    const first = townMatches(locationInput.value, towns)[0];
+    if (first) {
+      choosePlace(placeOfTown(first));
+      map.focusOn(first.px, first.py);
+    }
+  });
+
+  async function startEvent() {
+    check();
+    if (startButton.disabled) return;
+    startButton.disabled = true;
+    const body = startKind === 'staff' ? staffEventBody(form, place) : toyboxBody(startKind, family, place);
+    const answer = await call('/v1/staff/event', body);
+    if (!answer.ok) {
+      setStatus(refusalWords(answer.error), true);
+      check();
+      return;
+    }
+    const startedWords = START_KINDS.find((kind) => kind.key === startKind)?.words ?? 'The event';
+    setStatus(`${startedWords} started at ${place.nm}.`);
+    selectedId = answer.data?.event?.id ?? null;
+    choosePlace(null);
+    await load();
+  }
+
+  const startCard = h(
+    'aside',
+    { class: 'card startcard' },
+    h('header', null, h('h2', { text: 'Start an event' })),
+    h(
+      'div',
+      { class: 'body' },
+      h('div', { class: 'acts kindlist' }, ...START_KINDS.map((kind) => {
+        const button = h('button', { class: 'btn', type: 'button', onclick: () => {
+          startKind = kind.key;
+          renderOptions();
+        } }, kind.words);
+        kindButtons.set(kind.key, button);
+        return button;
+      })),
+      about,
+      options,
+      h('div', { class: 'field wide location' }, h('span', { text: 'Location' }), locationInput, suggestions),
+      placeLine,
+      faultLine,
+      startButton,
+    ),
+  );
+
+  function shut(gate) {
+    const line =
+      gate === 'signin'
+        ? h('p', { class: 'gate-line', role: 'status' }, 'Sign in to the game in this browser first. ', h('a', { href: '../enter/' }, 'Sign in'))
+        : h('p', { class: 'gate-line', role: 'status', text: GATE_WORDS[gate] ?? GATE_WORDS.error });
+    fill(el, line);
+  }
+
+  function startTimers() {
+    stopTimers();
+    tickTimer = setInterval(tick, TICK_MS);
+    refreshTimer = setInterval(() => load({ poll: true }), REFRESH_MS);
+  }
+  function stopTimers() {
+    clearInterval(tickTimer);
+    clearInterval(refreshTimer);
+  }
+
+  async function start() {
+    if (opened) {
+      startTimers();
+      return;
+    }
+    const door = await staff.open();
+    const gate = doorGate(door);
+    if (gate !== 'open') {
+      shut(gate);
+      return;
+    }
+    opened = true;
+    mock = data?.mock?.() ? createEventsMock(now) : null;
+    fill(
+      el,
+      h('div', { class: 'notice' }, h('span', { text: `Staff: ${door.data.handle}. Starting and ending events is for an Aedra, and each act is written in the staff audit log.` })),
+      h(
+        'div',
+        { class: 'eventsgrid' },
+        h(
+          'section',
+          { class: 'card eventsmapcard' },
+          h('header', null, h('h2', { text: 'Events on the world' }), liveCount, relayWord),
+          map.el,
+          h('div', { class: 'body eventsbelow' }, h('div', { class: 'liveevents' }, liveList), detail),
+        ),
+        startCard,
+      ),
+    );
+    renderOptions();
+    renderPlace();
+    towns = [...(await loadBayTowns()), ...pastBayCities()];
+    if (!towns.some((town) => !town.past)) setStatus('The Bay\'s towns come from the game. Open the game once in this browser to search them.', true);
+    await load();
+    startTimers();
+  }
+
+  return { el, start, stop: stopTimers, refresh: () => (opened ? load() : start()) };
 }

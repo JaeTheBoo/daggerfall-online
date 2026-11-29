@@ -1,10 +1,11 @@
 // The world map: Tamriel as the player's game draws it, the events as dots and the rooms as hotspots laid over it,
 // with zoom and pan. The land past the Bay is the game's own trace and the Bay is the game's own data, both read from
 // this browser where the game was opened (continent.js, bayLand.js); until then the authored shape stands, a sketch. The land is redrawn only when the view moves; the dots keep their size on the
-// screen at every zoom, and dots that would sit on one another are gathered into one with a count.
+// screen at every zoom, and dots that would sit on one another are gathered into one with a count. A tab may lay its own
+// markers over it and ask where a click on bare map falls (onPlace); the Metrics tab does neither.
 import d3 from './d3.js';
 import { h } from './dom.js';
-import { PICTURE, worldToPicture, bayRect, landRings, borderRuns, mapNames } from './worldFrame.js';
+import { PICTURE, worldToPicture, pictureToWorld, bayRect, landRings, borderRuns, mapNames } from './worldFrame.js';
 import { bayToPicture } from '../../src/world/tamriel/tamrielFrame.js';
 import { loadBayLand, landPicture } from './bayLand.js';
 import { readKeptTrace, continentInk, toPicture } from './continent.js';
@@ -27,10 +28,17 @@ export const heatColour = (t) => d3.interpolateRgbBasis(['#3f7f96', '#e8c547', '
 const ringPath = (ring) => `M${ring.map(([x, y]) => `${x},${y}`).join('L')}Z`;
 const runPath = (run) => `M${run.map(([x, y]) => `${x},${y}`).join('L')}`;
 
+/** A marker's size on the screen, pixels, and a pending marker's ring. */
+const MARKER_RADIUS = 8;
+const PENDING_RADIUS = 11;
+
 /**
- * @param {{ onPick: (pick: { type: 'event', e: any } | { type: 'room', room: any } | { type: 'cluster', items: any[] }) => void }} deps
+ * @param {{
+ *   onPick: (pick: { type: 'event', e: any } | { type: 'room', room: any } | { type: 'cluster', items: any[] } | { type: 'marker', marker: any }) => void,
+ *   onPlace?: ((worldX: number, worldY: number) => void) | null,
+ * }} deps `onPlace` hears a click on the map that hits no dot, room or marker, as the world pixel under it
  */
-export function createMap({ onPick }) {
+export function createMap({ onPick, onPlace = null }) {
   const tip = h('div', { class: 'tip', hidden: true });
   const note = h('div', { class: 'mapnote' });
   const tools = h('div', { class: 'maptools' });
@@ -40,6 +48,8 @@ export function createMap({ onPick }) {
   const gNames = svg.append('g');
   const gRooms = svg.append('g');
   const gEvents = svg.append('g');
+  const gMarkers = svg.append('g');
+  const gPending = svg.append('g');
   const gLabels = svg.append('g');
   const gPick = svg.append('g');
 
@@ -93,6 +103,8 @@ export function createMap({ onPick }) {
   let T = d3.zoomIdentity;
   let events = [];
   let rooms = [];
+  let markers = [];
+  let pending = null;
   let layers = { events: true, rooms: true };
   let picked = null;
   let hint = '';
@@ -299,11 +311,46 @@ export function createMap({ onPick }) {
 
   function drawPicked() {
     gPick.selectAll('*').remove();
-    const at = picked?.type === 'event' ? picked.e : picked?.type === 'room' ? picked.room : null;
+    const at = picked?.type === 'event' ? picked.e : picked?.type === 'room' ? picked.room : picked?.type === 'marker' ? picked.marker : null;
     if (!at || !hasPlace(at)) return;
     const [x, y] = screen(worldToPicture(at.x, at.y));
-    const r = picked.type === 'room' ? roomRadius(at.seats) + 3 : eventRadius(at.sev ?? kindGravity(at.k), eventCount(at)) + 5;
+    const r =
+      picked.type === 'room'
+        ? roomRadius(at.seats) + 3
+        : picked.type === 'marker'
+          ? MARKER_RADIUS + 5
+          : eventRadius(at.sev ?? kindGravity(at.k), eventCount(at)) + 5;
     gPick.append('circle').attr('class', 'picked').attr('cx', x).attr('cy', y).attr('r', r);
+  }
+
+  /** The tab's own markers: a diamond each, coloured as the tab says, its label beside it. */
+  function drawMarkers() {
+    gMarkers.selectAll('*').remove();
+    for (const marker of markers) {
+      const [x, y] = screen(marker.pic);
+      if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
+      const group = gMarkers.append('g').attr('class', `marker${marker.live ? ' live' : ''}`).attr('transform', `translate(${x},${y})`);
+      group.append('rect').attr('x', -MARKER_RADIUS).attr('y', -MARKER_RADIUS).attr('width', MARKER_RADIUS * 2).attr('height', MARKER_RADIUS * 2).attr('transform', 'rotate(45)').attr('fill', marker.colour ?? '#e8c547');
+      group.append('text').attr('class', 'markerlabel').attr('x', MARKER_RADIUS + 6).attr('y', 4).text(marker.label ?? '');
+      group
+        .on('click', (event) => {
+          event.stopPropagation();
+          onPick({ type: 'marker', marker });
+        })
+        .on('pointermove', (event) => tipShow(event, marker.label ?? '', marker.tip ?? ''))
+        .on('pointerleave', tipHide);
+    }
+  }
+
+  /** Where the tab is about to place something: a ring and a cross, its label beside it. */
+  function drawPending() {
+    gPending.selectAll('*').remove();
+    if (!pending) return;
+    const [x, y] = screen(pending.pic);
+    const group = gPending.append('g').attr('class', 'pending').attr('transform', `translate(${x},${y})`);
+    group.append('circle').attr('r', PENDING_RADIUS);
+    group.append('path').attr('d', `M${-PENDING_RADIUS - 4},0H${PENDING_RADIUS + 4}M0,${-PENDING_RADIUS - 4}V${PENDING_RADIUS + 4}`);
+    if (pending.label) group.append('text').attr('class', 'markerlabel').attr('x', PENDING_RADIUS + 6).attr('y', 4).text(pending.label);
   }
 
   function draw() {
@@ -312,6 +359,8 @@ export function createMap({ onPick }) {
     drawNames();
     drawRooms();
     drawEvents();
+    drawMarkers();
+    drawPending();
     drawPicked();
   }
   function later() {
@@ -332,7 +381,7 @@ export function createMap({ onPick }) {
   }
 
   function fit(what, quick = false) {
-    const placed = [...events, ...rooms].map((d) => base(d.pic));
+    const placed = [...events, ...rooms, ...markers].map((d) => base(d.pic));
     if (what === 'data' && placed.length) zoomTo(placed, { most: 24, quick });
     else if (what === 'all') zoomTo([base([0, 0]), base([PICTURE.w, PICTURE.h])], { quick });
     else zoomTo([base([bay.x0, bay.y0]), base([bay.x1, bay.y1])], { quick });
@@ -354,7 +403,7 @@ export function createMap({ onPick }) {
   }
   /** The first view: what there is to see, once the map has a size and something to show. */
   function firstFit() {
-    if (fitted || W <= 1 || !(events.length + rooms.length)) return;
+    if (fitted || W <= 1 || !(events.length + rooms.length + markers.length)) return;
     fitted = true;
     fit('data', true);
   }
@@ -378,6 +427,16 @@ export function createMap({ onPick }) {
     ev.preventDefault();
   });
   new ResizeObserver(resize).observe(el);
+  // a click on bare map, for a tab that places things; a drag never clicks (d3.zoom swallows it), nor does a dot
+  if (onPlace) {
+    el.classList.add('placing');
+    svg.on('click', (event) => {
+      const [screenX, screenY] = d3.pointer(event, svg.node());
+      const [baseX, baseY] = T.invert([screenX, screenY]);
+      const [worldX, worldY] = pictureToWorld((baseX - ox) / s0, (baseY - oy) / s0);
+      onPlace(worldX, worldY);
+    });
+  }
 
   return {
     el,
@@ -398,6 +457,18 @@ export function createMap({ onPick }) {
     },
     setPicked(pick) {
       picked = pick;
+      later();
+    },
+    /** The tab's markers: `{ id, x, y, label, colour?, live?, tip? }`, each at its world pixel. */
+    setMarkers(next) {
+      markers = (next ?? []).filter(hasPlace).map((marker) => ({ ...marker, pic: worldToPicture(marker.x, marker.y) }));
+      resize();
+      firstFit();
+      later();
+    },
+    /** The place the tab is about to use, `{ x, y, label }`, or null for none. */
+    setPending(next) {
+      pending = next && hasPlace(next) ? { ...next, pic: worldToPicture(next.x, next.y) } : null;
       later();
     },
     /** Bring a pixel of the world into view, near enough to tell it from its neighbours. */

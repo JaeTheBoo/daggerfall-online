@@ -20,6 +20,7 @@ import { displayName } from './accounts.js';
 import { pushLaw } from './sanctions.js';
 import { signingKey } from './signing.js';
 import { mintStaffEventOrder } from '../../src/net/identityToken.js';
+import { stageToyboxEvent, DEV_EVENT_ACT } from './toyboxStaging.js';
 import {
   validStaffEvent,
   staffEventFault,
@@ -44,6 +45,7 @@ export const EVENT_STATUS = Object.freeze({
   'event-gone': 404,
   'event-relay': 503,
   'event-live': 409,
+  'event-relay-old': 409,
 });
 
 /** An event's id: ten of [a-z0-9], from the service's randomness. @param {(b: Uint8Array) => void} rand */
@@ -283,6 +285,17 @@ export async function staffEvents(ctx, env, path, body, who, audit) {
     const book = bookOf(said.l);
     const row = await db.prepare('SELECT rowid AS n, * FROM staff_events WHERE id = ?').bind(id).first();
     return { ok: true, event: shown(row, book.get(id)) };
+  }
+
+  if (body.op === 'toybox') {
+    // AN INVASION OR A DRAGON ATTACK from the staff page: the toybox's own staging (devEvents.js), an Admin's alone as
+    // every door here is, its audit row on this session's key
+    const made = await stageToyboxEvent(ctx, env, me, { kind: body.kind, city: body.city, family: body.family }, (detail, outcome = 'ok') =>
+      audit(DEV_EVENT_ACT, null, detail, { outcome }),
+    );
+    if ('error' in made) return made;
+    const row = await db.prepare('SELECT rowid AS n, * FROM staff_events WHERE id = ?').bind(made.event.id).first();
+    return { ok: true, event: row ? shown(row, null) : null };
   }
 
   if (body.op === 'clear') {
