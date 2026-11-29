@@ -51,7 +51,9 @@ their seat, the rest by their last save. Silver is the account's Marks, so its g
 **Hold, Release and Revoke** are Remove's own walk (`staffRealm.js`). Hold takes the piece out of the save, so it is
 unequipped, and keeps it until Release (`HOLD_KEPT_UNTIL`, which no sweep reaches). Release puts it back unequipped,
 and only a hold. Revoke shows the piece, then removes it for good: its row lapses at once, so no Put back finds it, and
-its ledger row stays taken by staff. Revoke asks the trail Remove asks.
+its ledger row stays taken by staff. Revoke asks the trail Remove asks. Where the ledger marks this character with a
+copy of the piece and no trail check stands (`actionsModel.js` `trailNeeded`), the Revoke form asks what the trail
+showed and writes it through `/v1/staff/contested/trail` before it revokes.
 
 **Remove gold and Remove silver** (`staffCharacters.js`). Remove gold lowers the purse through the record's own write,
 never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger, never more
