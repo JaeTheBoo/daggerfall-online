@@ -35,8 +35,8 @@
   "by": "claude-in-session"
  },
  "account.card.act.claim": {
-  "en": "7e0c16df74c5",
-  "tr": "7fdef05cbeae",
+  "en": "1a024a13ce5c",
+  "tr": "81b4bfa68b8a",
   "by": "claude-in-session"
  },
  "account.card.act.close": {
@@ -110,8 +110,8 @@
   "by": "claude-in-session"
  },
  "account.card.blurb.claim": {
-  "en": "3e475db97bb7",
-  "tr": "193d19168f94",
+  "en": "51b73b721438",
+  "tr": "51ea40285b6d",
   "by": "claude-in-session"
  },
  "account.card.blurb.code": {
@@ -360,8 +360,8 @@
   "by": "claude-in-session"
  },
  "account.flow.claimed": {
-  "en": "45249f9632ca",
-  "tr": "ff09ebc270a0",
+  "en": "7d9c40c08a82",
+  "tr": "1870578cd0c8",
   "by": "claude-in-session"
  },
  "account.flow.glyphHidden": {
@@ -609,9 +609,14 @@
   "tr": "7c2d8b8c9794",
   "by": "claude-in-session"
  },
+ "account.refusal.claimLinked": {
+  "en": "0a9a75bd53f0",
+  "tr": "4f7fe97285b5",
+  "by": "claude-in-session"
+ },
  "account.refusal.claimTaken": {
-  "en": "bc12f1938026",
-  "tr": "b788ea451dde",
+  "en": "870f6f1cda2a",
+  "tr": "3d5606bfe0fb",
   "by": "claude-in-session"
  },
  "account.refusal.customsClosed": {

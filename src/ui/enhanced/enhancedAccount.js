@@ -183,8 +183,8 @@ export const STAGE_COPY = Object.freeze({   // L10N4: the words are getters, rea
   discordNew: { get tag() { return accountTag(); }, get title() { return t('account.card.act.createAccount', 'Create account'); }, blurb: '' },
   claim: {
     get tag() { return accountTag(); },
-    get title() { return t('account.card.act.claim', 'Use a live account'); },
-    get blurb() { return t('account.card.blurb.claim', 'Type the name and password of your live account. Discord then opens that account here, and the account you are in now closes.'); },
+    get title() { return t('account.card.act.claim', 'Link live account'); },
+    get blurb() { return t('account.card.blurb.claim', "Sign in with your live account's username and password. From then on, Discord signs you in to that account, not this one."); },
   },
 });
 
@@ -198,7 +198,7 @@ export const STAGE_ACTS = Object.freeze({   // L10N4: the button's word a getter
   password: { get submit() { return t('account.card.act.changePassword', 'Change password'); }, back: 'in' },
   codes: { get submit() { return t('account.card.act.makeCodes', 'Make new codes'); }, back: 'in' },   // RECOVERY-SET
   discordNew: { get submit() { return t('account.card.act.discord', 'Sign in with Discord'); }, back: 'out' },
-  claim: { get submit() { return t('account.card.act.claim', 'Use a live account'); }, back: 'in' },
+  claim: { get submit() { return t('account.card.act.signIn', 'Sign in'); }, back: 'in' },
 });
 
 /**
@@ -734,11 +734,11 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       if (flow.account?.handle) {
         // an account made through Discord has no password to change: it holds no recovery code either
         if (flow.account.recoveryLeft !== null) acts.append(act(t('account.card.act.changePassword', 'Change password'), () => flow.go('password'), { disabled: busy, key: 'password' }));
+        // and where Discord is the only way in, it links the live account it stands for, once: a linked one has a password
+        else if (flow.discord?.only) acts.append(act(t('account.card.act.claim', 'Link live account'), () => flow.go('claim'), { disabled: busy, key: 'claim' }));
       } else {
         acts.append(act(t('account.card.act.giveUsername', 'Give it a username'), () => flow.go('register'), { primary: true, disabled: busy, key: 'username' }));
       }
-      // where Discord is the only way in, a player brings the account they hold on the live realm
-      if (flow.discord?.only) acts.append(act(t('account.card.act.claim', 'Use a live account'), () => flow.go('claim'), { disabled: busy, key: 'claim' }));
       acts.append(act(busy ? t('account.card.act.signingOut', 'Signing out…') : t('account.card.act.signOut', 'Sign out'), () => flow.signOut(false), { disabled: busy, key: 'signout' }));
       acts.append(act(t('account.card.act.signOutAll', 'Sign out everywhere'), () => flow.signOut(true), { disabled: busy, key: 'signout-all' }));
     } else if (stage === 'code') {

@@ -336,10 +336,10 @@ export async function discordLoginDoor(ctx, env, { path, method, url, ip, readBo
 export const DISCORD_CLAIM_PATH = '/v1/account/claim';
 
 /**
- * A player signed in through Discord takes an account that has a password, such as one copied from another realm:
- * their Discord sign-in moves onto it, both are signed out everywhere, and the one left keeps its rows but has no way
- * in. The password spends sign-in's own allowance. `claim-taken` where another Discord account already opens it.
- * Answers `{ status, body }`, the body a session for the account taken.
+ * An account made through Discord, with no password, links an account that has one, such as one copied from live:
+ * the Discord sign-in moves onto it for good, both are signed out everywhere, and the one left has no way in. An
+ * account with a password is linked already (`claim-linked`). The password spends sign-in's allowance. `claim-taken`
+ * where another Discord account is tied to it, here or on live. Answers `{ status, body }`, a session for the one linked.
  * @param {{ db: any, subtle: SubtleCrypto, rand: any, nowS: number }} ctx @param {any} env
  * @param {{ id: string }} player the account signed in now @param {any} body `{ handle, password, label }`
  */
@@ -349,13 +349,17 @@ export async function claimAccount(ctx, env, player, body) {
   const lc = String(body?.handle ?? '').toLowerCase();
   if (!lc || typeof body?.password !== 'string') return { status: 400, body: { error: 'body' } };
   if (await overRate(ctx, `login:${lc}`)) return { status: 429, body: { error: 'rate' } };
-  if (!(await db.prepare('SELECT 1 FROM discord_signins WHERE player = ?').bind(player.id).first())) return { status: 403, body: { error: 'discord-only' } };
+  const mine = await db.prepare('SELECT discord_id FROM discord_signins WHERE player = ?').bind(player.id).first();
+  if (!mine) return { status: 403, body: { error: 'discord-only' } };
+  if (/** @type {any} */ (player).password) return { status: 409, body: { error: 'claim-linked' } };
   const target = await db.prepare('SELECT * FROM players WHERE handle_lc = ?').bind(lc).first();
   // the derivation runs for a name nobody holds too, so the clock does not tell which names exist
   const ok = await verifyPassword(body.password, target?.password ?? null, { subtle });
   if (!target || !ok) return { status: 401, body: { error: 'bad-login' } };
   await clearRate(ctx, `login:${lc}`);
   if (isBanned(target, nowS)) return { status: 403, body: bannedAnswer(target) };
+  // asked only once the password is right, so a refusal tells a stranger nothing
+  if (await tiedOnLive(db, target.id, mine.discord_id)) return { status: 409, body: { error: 'claim-taken' } };
   if (target.id !== player.id) {
     let moved = null;
     try {
@@ -371,6 +375,21 @@ export async function claimAccount(ctx, env, player, body) {
   }
   const session = await openSession(ctx, target.id, typeof body.label === 'string' ? body.label : null);
   return { status: 200, body: { id: target.id, name: displayName(target), kind: accountKind(target), ...session } };
+}
+
+/**
+ * Whether live tied this account to a Discord account other than `discordId`: main's `discord_links`, copied with
+ * live's data. That account is the other Discord account's alone. A database without that shape of the table has no
+ * tie from live.
+ * @param {any} db @param {string} playerId @param {string} discordId
+ */
+async function tiedOnLive(db, playerId, discordId) {
+  try {
+    const tie = await db.prepare('SELECT discord_id FROM discord_links WHERE player_id = ?').bind(playerId).first();
+    return !!tie && tie.discord_id !== discordId;
+  } catch {
+    return false;
+  }
 }
 
 /**
