@@ -1,0 +1,20 @@
+[
+  {
+    "name": "CRAFT-UNNAMED-every-idless-single-made",
+    "file": "src/net/realm/craftBook.js",
+    "old": "      if (heldBefore > 0) unnamedLeft.set(/** @type {string} */ (recordText), heldBefore - 1);",
+    "new": "      if (heldBefore < 0) unnamedLeft.set(/** @type {string} */ (recordText), heldBefore - 1);",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  },
+  {
+    "name": "CRAFT-UNNAMED-a-made-copy-taken-for-one-held",
+    "file": "src/net/realm/craftBook.js",
+    "old": "      if (heldBefore > 0) unnamedLeft.set(/** @type {string} */ (recordText), heldBefore - 1);",
+    "new": "      if (heldBefore > 0) unnamedLeft.set(/** @type {string} */ (recordText), heldBefore);",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  }
+]

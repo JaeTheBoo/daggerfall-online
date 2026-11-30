@@ -20,6 +20,7 @@ import { equipItem } from '../../src/systems/equip.js';
 import { withDom } from '../invdrag.mjs';
 import { destroyEnhancedNotice } from '../../src/ui/enhanced/enhancedNotice.js';
 import { itemLongName } from '../../src/systems/item/itemInfo.js';
+import { setCraftDoor } from '../../src/systems/item/craftDoor.js';
 import {
   mountEnhancedInventory, inventoryQuickAct, BATCH_LABEL, BATCH_HINT, BATCH_COUNT, BATCH_ASK, BATCH_DONE, BATCH_SWEEPS, BATCH_NAMES_SHOWN, batchRefusal, SALVAGE_CLASSIC, sweepSpares,
 } from '../../src/ui/enhanced/enhancedInventory.js';
@@ -255,6 +256,34 @@ test('AUDIT BATCH C5: THE QUESTION, DRIVEN - Y breaks them, N and Escape keep ev
     ask(act('Salvage 2'));
     assert.equal(dialog().querySelectorAll('p')[0].textContent, BATCH_ASK(1, RF.salvageShards(d))[0], 'one piece asked about');
   });
+});
+
+test('the realm answers the batch later: the choosing ends at Salvage, a row drawn while the pack chose does nothing when pressed after, and a batch the realm broke none of says the realm\'s words (mutants: no repaint at Salvage; the stale press unguarded; the words dropped)', () => {
+  const magic = graded('magic', 50), rare = graded('rare', 51);
+  /** @type {((answer: any) => void) | null} */
+  let answerLater = null;
+  const unanswered = { then: (/** @type {(answer: any) => void} */ settle) => { answerLater = settle; } };
+  setCraftDoor({ served: () => true, presses: (presses) => ({ ...presses, salvageAll: () => unanswered }) });
+  try {
+    withPack([magic, rare], ({ dom, host, e, press, act, rowOf, dialog }) => {
+      press(act(BATCH_LABEL));
+      press(rowOf(magic));
+      press(rowOf(rare));
+      const drawnWhileChoosing = rowOf(magic);
+      press(act('Salvage 2'));
+      press(act('Salvage', dialog()));
+      assert.equal(host.querySelectorAll('.salvagefoot').length, 0, 'the choosing ends before the realm answers');
+      assert.ok(!rowOf(magic).classList.contains('salvpick'), 'no tick stands while it answers');
+      assert.doesNotThrow(() => press(drawnWhileChoosing), 'a press on the row drawn before');
+      assert.ok(e.items.includes(magic) && e.items.includes(rare), 'nothing broken on the page');
+      const realmWords = 'The realm did not answer. Try again in a moment.';
+      /** @type {any} */ (answerLater)({ ok: false, count: 0, shards: 0, refused: [{ item: magic, reason: 'realm' }, { item: rare, reason: 'realm' }], text: realmWords });
+      assert.ok(textOf(dom.body).includes(realmWords), 'the realm\'s words');
+      assert.ok(!textOf(dom.body).includes(BATCH_DONE(0, 0, 2)), 'never "would not break"');
+    });
+  } finally {
+    setCraftDoor(null);
+  }
 });
 
 test('AUDIT BATCH C3/C7 by source: no Stash all while the pack chooses (its own foot stands there), the tick drawn over the Plus face\'s sigil rune', () => {
