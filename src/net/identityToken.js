@@ -121,7 +121,7 @@
 // is the first module in src/net/ to need it.
 
 import { validStaffEvent, STAFF_EVENT_ID_RE } from './staffEvent/staffEventLaw.js'; // STAFF-EVENT: a staff event order's event
-import { sanitizeName, NAME_MAX, streamsFoes } from './wire.js';
+import { sanitizeName, NAME_MAX, streamsFoes, CHAT_MAX } from './wire.js';
 import { GUILD_ID_RE, GUILD_TAG_RE, GUILD_MEMBER_RE } from './guild/guildLaw.js'; // GUILD1c: a guild rides the token - the law's own three shapes
 import { ribbonClaimOk } from './heraldryLaw.js'; // SEASON1 part two: a Season's banner ribbon - heraldryLaw.js imports nothing, so the worker's graph stays flat
 import { worksOf } from './siege/siegeRef.js'; // SEAT2b part two (b): a siege's works on its pass - siegeRef.js imports nothing
@@ -916,6 +916,7 @@ export const ORDER_KINDS = Object.freeze([
   'freeze',
   'staffline',
   'sevent',
+  'schat',
   'yard',
 ]); // YARD-CELL YC2: a yard's cell moved to a version, the service's word for every page online (bible/11-Multiplayer/Yard-Cells.md section 3.6)   // STAFF-PANEL5-MESSAGE: a staff message stored for account `s` (`mi` its id) - the hub nudges that account's own sockets   // SAFE4: a ban - its end, the service's word that the account may no longer play   // EG-PLAY: an Elite Breach's open and a member's admission   // QUEST-HOME: a town's homes moved, the service's word for every page online   // INT9: a fall's drop, the service's word on what it took   // CARDS10: a ranked seat's deck, vouched for   // GUILD1c: a character's guild now, and a member or a guild gone   // SEAT2a: a battle's pass   // STAFF-PANEL2-FIX: a staff member cut off, the service's word that the account's sockets close   // STAFF-PANEL5-HIDDEN: a hidden staff subject's mark ended (Show myself, the staff session's end) - its sockets closed, never shown   // STAFF-PANEL5-FREEZE: a staff freeze - its end, the service's word that the account may only look around - and a staff line's nudge, the service's word that a staff chat thread has a new line
 /** An order lives a minute - long enough to be carried to every room
@@ -1079,6 +1080,10 @@ export function orderValid(c) {
       return false;
     if (!Number.isSafeInteger(c[staffField]) || c[staffField] < (c.o === 'freeze' ? 0 : 1)) return false;
   } else if (c.fz !== undefined || c.sl !== undefined) return false;
+  // The staff page's chat order is `{o:'schat', s, cw, tx?, i, e}` - staff member `s` saying a red line `tx` to everyone
+  // (`cw` say) or reading World chat's recent lines (`look`) - and carries nothing else; no other kind carries `cw` or `tx`
+  if (c.o !== STAFF_CHAT_KIND && (c.cw !== undefined || c.tx !== undefined)) return false;
+  if (c.o === STAFF_CHAT_KIND && !staffChatOrderValid(c)) return false;
   // STAFF-EVENT: a staff event's order is `{o:'sevent', s, op, ev?, ei?, i, e}` - staff member `s` staging an event (`op`
   // start, `ev` the event whole), ending one (`end`), calling its boss (`boss`) or reading the book (`look`), `ei` the
   // event's id - and carries nothing else; no other kind carries `op`, `ev` or `ei`
@@ -1091,6 +1096,33 @@ export function orderValid(c) {
   if (c.e <= c.i || c.e - c.i > ORDER_TTL_S) return false;
   return true;
 }
+/** The staff page's chat order (server/src/staffChat.js): its kind, its keys, and the bound on its words. The
+ *  relay's law door takes an order of at most 1024 characters, so a red line is bounded by its UTF-8 bytes as well as by
+ *  chat's own CHAT_MAX characters: 240 characters past ASCII would otherwise carry the order past the door. */
+export const STAFF_CHAT_KIND = 'schat';
+export const STAFF_CHAT_TEXT_BYTES = 480;
+const STAFF_CHAT_ORDER_KEYS = Object.freeze(['o', 's', 'cw', 'tx', 'i', 'e']);
+/** Whether a red line's words fit a staff chat order: some words, at most CHAT_MAX characters, and at most
+ *  STAFF_CHAT_TEXT_BYTES as the order's JSON carries them (a quote or a backslash is two bytes there). */
+export function staffChatTextOk(words) {
+  if (typeof words !== 'string' || !words.trim() || words.length > CHAT_MAX) return false;
+  return enc.encode(JSON.stringify(words)).length - 2 <= STAFF_CHAT_TEXT_BYTES;
+}
+function staffChatOrderValid(c) {
+  if (Object.keys(c).some((k) => !STAFF_CHAT_ORDER_KEYS.includes(k))) return false;
+  if (c.cw === 'say') return staffChatTextOk(c.tx);
+  return c.cw === 'look' && c.tx === undefined;
+}
+/** MINT A STAFF CHAT ORDER - staff member `s` says red line `tx` to everyone online (`cw` say), or reads World
+ *  chat's recent lines (`look`). The account service pushes it through the Worker's law door to the hub, which keeps the
+ *  lines; never carried by a client. */
+export async function mintStaffChatOrder({ s, cw, tx }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
+  if (!Number.isSafeInteger(nowS)) throw new TypeError('mintStaffChatOrder needs an integer epoch-seconds clock');
+  const claims = { o: STAFF_CHAT_KIND, s, cw, ...(tx !== undefined ? { tx } : {}), i: nowS, e: nowS + ttlS };
+  if (!orderValid(claims)) throw new TypeError('mintStaffChatOrder refused an order it could not verify');
+  return sealClaims(claims, privateKey, subtle);
+}
+
 /** STAFF-EVENT: a staff event order's own fields (net/staffEvent/staffEventLaw.js). */
 const SEVENT_ORDER_KEYS = Object.freeze(['o', 's', 'op', 'ev', 'ei', 'i', 'e']);
 function staffEventOrderValid(c) {

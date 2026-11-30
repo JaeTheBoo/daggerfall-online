@@ -5,6 +5,7 @@
 import { h, fill } from './dom.js';
 import { placeWords } from './worldFrame.js';
 import { trendCard } from './trendChart.js';
+import { createChatBox } from './chatBox.js';
 import {
   MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
   wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs,
@@ -37,6 +38,8 @@ const minuteWords = (minutes) => (minutes < 60 ? `${minutes} min` : minutes < 14
  */
 export function createCharactersTab({ staff, setStatus, now = () => Date.now() }) {
   const el = h('div', { class: 'page characters' }, quiet('Opening your staff session.'));
+  // World chat at the top of both views: read while the tab is open, a red line said from it
+  const chat = createChatBox({ staff, setStatus });
   const nowSeconds = () => Math.floor(now() / 1000);
   let opened = false;
   /** The character the page shows, or null while the list does. */
@@ -146,12 +149,12 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
 
   function showList() {
     shownId = null;
-    fill(el, notice(), listCard);
+    fill(el, notice(), chat.el, listCard);
   }
 
   async function showCharacter(id, { quietly = false } = {}) {
     shownId = id;
-    if (!quietly) fill(el, notice(), h('p', { class: 'quiet', text: 'Reading the character.' }));
+    if (!quietly) fill(el, notice(), chat.el, h('p', { class: 'quiet', text: 'Reading the character.' }));
     const [record, items, trends] = await Promise.all([
       staff.call('/v1/staff/character', { id }),
       staff.call('/v1/staff/character/items', { id }),
@@ -159,7 +162,7 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
     ]);
     if (shownId !== id) return;
     if (!record.ok) {
-      fill(el, notice(), backButton(), quiet(refusalWords(record.error)));
+      fill(el, notice(), chat.el, backButton(), quiet(refusalWords(record.error)));
       return;
     }
     fill(
@@ -171,7 +174,7 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
       actionsCard(id, record.data),
       tip,
     );
-    fill(el, notice(), detailView);
+    fill(el, notice(), chat.el, detailView);
   }
 
   const backButton = () => h('button', { class: 'btn', type: 'button', onclick: () => showList() }, 'Back to characters');
@@ -350,6 +353,7 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
       class: 'btn', type: 'button',
       onclick: async () => {
         await staff.signOut();
+        chat.stop();
         opened = false;
         fill(el, h('p', { class: 'gate-line', role: 'status', text: 'Signed out of staff. Open this tab again to sign back in.' }));
       },
@@ -365,7 +369,10 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
   }
 
   async function start() {
-    if (opened) return;
+    if (opened) {
+      chat.start();
+      return;
+    }
     const door = await staff.open();
     const gate = doorGate(door);
     if (gate !== 'open') {
@@ -374,6 +381,7 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
     }
     opened = true;
     showList();
+    chat.start();
     await loadList();
   }
 
@@ -381,6 +389,8 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
     el,
     start,
     refresh: () => (!opened ? start() : shownId ? showCharacter(shownId, { quietly: true }) : loadList()),
-    stop() {},
+    stop() {
+      chat.stop();
+    },
   };
 }

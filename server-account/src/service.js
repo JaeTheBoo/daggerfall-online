@@ -915,6 +915,9 @@ export const ROUTES = new Set([
   '/v1/staff/item/release',
   '/v1/staff/item/revoke',
   '/v1/staff/characters',
+  // the staff page's chat box: World chat's recent lines, and a red line to everyone online - Admins' (staffChat.js)
+  '/v1/staff/chat/world',
+  '/v1/staff/chat/red',
   '/v1/staff/character',
   '/v1/staff/character/trends',
   '/v1/staff/character/items',
