@@ -384,6 +384,8 @@ test('a room keeps the layout its inn stood in, read off the seat\'s key, so the
   assert.equal(await layoutAt(BUILDING_KEY_0, 0), undefined, 'the first building of a first block, its key the tag\'s own size');
   assert.equal(await layoutAt(BUILDING_KEY_0, 1), VILLAGES);
   assert.equal(await layoutAt(BUILDING_KEY_0, 3), BOTH_PACKS);
+  const far = act('rentRoom', { m: FAR, b: 5, d: 1, q: 20, k: 0, h: HELD, r: await seedAt('rentRoom', 0), at: FAR_AT }, saveOf({ gold: 1000 }));
+  assert.equal(far.set.rentedRooms[0].layout, undefined, 'past the Bay the town mods lay out no town');
 
   // the page whose town both packs lay out: the realm's room stands at its inn and is no other inn's
   const town = 4217;
