@@ -52,12 +52,15 @@ const listsOf = (target) =>
   Object.entries(CRAFT_LISTS).flatMap(([at, name]) => (Array.isArray(target?.[name]) ? [[at, target[name]]] : []));
 
 /**
- * What a character's lists hold, as a craft's answer reads them: each single piece's record by its id, and each
- * stacking kind's count in each list, with a record of the kind. @param {any} target
+ * What a character's lists hold, as a craft's answer reads them: each single piece's record by its id, how many single
+ * pieces with no id hold each record (`unnamed`, by the record's text), and each stacking kind's count in each list,
+ * with a record of the kind. @param {any} target
  */
 export function craftRead(target) {
   /** @type {Map<string, string>} */
   const by = new Map();
+  /** @type {Map<string, number>} */
+  const unnamed = new Map();
   /** @type {Map<string, { n: number, pr: Map<string, { n: number, it: any }> }>} by list and key, `at:key`, and within
    *  it by each record's print, so a rise carries the record that rose */
   const counts = new Map();
@@ -75,8 +78,12 @@ export function craftRead(target) {
       }
       const uid = uidOf(it);
       if (uid && !by.has(uid)) by.set(uid, JSON.stringify(it));
+      if (!uid) {
+        const recordText = JSON.stringify(it);
+        unnamed.set(recordText, (unnamed.get(recordText) ?? 0) + 1);
+      }
     }
-  return { by, counts };
+  return { by, unnamed, counts };
 }
 
 /** A record as an answer carries it: a copy, worn in no slot, its count its own. @param {any} it */
@@ -100,8 +107,9 @@ function roseOf(was, now) {
 
 /**
  * What a craft moved in `target`'s lists since `before` (craftRead), or null for nothing. A piece gone from every list
- * is out; one whose record changed is changed; one with no id, or an id `before` did not hold, is new; a stack's count
- * moved in a list is its own row. A piece that only moved between lists is no craft's.
+ * is out; one whose record changed is changed; one with an id `before` did not hold is new, and so is one with no id
+ * past as many of its record as `before` held with none; a stack's count moved in a list is its own row. A piece that
+ * only moved between lists is no craft's.
  * @param {ReturnType<typeof craftRead>} before @param {any} target @returns {CraftPieces | null}
  */
 export function craftMoved(before, target) {
@@ -111,13 +119,20 @@ export function craftMoved(before, target) {
   const x = [...before.by.keys()].filter((u) => !now.by.has(u));
   const b = [];
   const n = [];
+  // where the home gives single pieces no id, the pieces the craft never touched are no new ones
+  const unnamedLeft = new Map(before.unnamed ?? []);
   for (const [, list] of listsOf(target))
     for (const it of list) {
       if (!pieceOk(it) || stacks(it)) continue;
       const uid = uidOf(it);
       if (uid && before.by.has(uid)) {
         if (before.by.get(uid) !== JSON.stringify(it) && !b.some((p) => p.uid === uid)) b.push(bare(it));
-      } else n.push(bare(it));
+        continue;
+      }
+      const recordText = uid ? null : JSON.stringify(it);
+      const heldBefore = recordText === null ? 0 : (unnamedLeft.get(recordText) ?? 0);
+      if (heldBefore > 0) unnamedLeft.set(/** @type {string} */ (recordText), heldBefore - 1);
+      else n.push(bare(it));
     }
   /** @type {[string, number, string, any?][]} */
   const s = [];

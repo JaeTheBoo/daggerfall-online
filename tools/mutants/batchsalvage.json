@@ -92,7 +92,7 @@
   {
     "name": "BATCH-SALVAGE-the-break-unsaid",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "      notice = BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);",
+    "old": "      notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);",
     "new": "      notice = null;",
     "tests": [
       "test/systems/batchsalvage.test.js"
@@ -173,8 +173,8 @@
   {
     "name": "AUDIT-BATCH-C5-the-kept-count-unsaid",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "      notice = BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);",
-    "new": "      notice = BATCH_DONE(r.count ?? 0, r.shards ?? 0);",
+    "old": "      notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);",
+    "new": "      notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0);",
     "tests": [
       "test/systems/batchsalvage.test.js"
     ]
@@ -220,6 +220,33 @@
     "file": "src/ui/enhanced/enhancedInventory.js",
     "old": "if (!pack.includes(it) || salvageRefusal(it)) salvageSel.delete(it);",
     "new": "if (!pack.includes(it)) salvageSel.delete(it);",
+    "tests": [
+      "test/systems/batchsalvage.test.js"
+    ]
+  },
+  {
+    "name": "BATCH-SALVAGE-no-repaint-at-salvage",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "    render();   // the ticks go now: the realm's answer can take seconds",
+    "new": "    void 0;   // the ticks go now: the realm's answer can take seconds",
+    "tests": [
+      "test/systems/batchsalvage.test.js"
+    ]
+  },
+  {
+    "name": "BATCH-SALVAGE-the-stale-press-unguarded",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "  if (!salvageSel) return void render();",
+    "new": "  if (!salvageSel && false) return void render();",
+    "tests": [
+      "test/systems/batchsalvage.test.js"
+    ]
+  },
+  {
+    "name": "BATCH-SALVAGE-the-realm-words-dropped",
+    "file": "src/ui/enhanced/enhancedInventory.js",
+    "old": "      notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);",
+    "new": "      notice = BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);",
     "tests": [
       "test/systems/batchsalvage.test.js"
     ]

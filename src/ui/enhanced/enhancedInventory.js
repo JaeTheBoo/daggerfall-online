@@ -4027,6 +4027,8 @@ function pruneSalvage(pack) {
 }
 function chooseSalvage(item) {
   hideTip();
+  // a row drawn while the pack chose, pressed after the choosing ended: the pack is drawn again as it is now
+  if (!salvageSel) return void render();
   const why = salvageRefusal(item);
   if (why) notice = batchRefusal(itemLongName(item, { getQuest: deps.getQuest ?? null }), why, item);
   else { if (salvageSel.has(item)) salvageSel.delete(item); else salvageSel.add(item); notice = null; }
@@ -4093,8 +4095,10 @@ function askSalvageMany() {
     closeDismantle();
     const pack = deps.items?.() ?? [];
     salvageSel = null;   // (no card is open while the pack chooses: a press ticks, never picks)
+    render();   // the ticks go now: the realm's answer can take seconds
     craftSettled(craftDoorServed() ? realmCrafts().salvageAll(chosen) : salvageMany(chosen, { items: pack }), (r) => {
-      notice = BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);
+      // nothing broke and the realm said why: its words, not a count of pieces "kept"
+      notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);
       refresh();
       render();
     });
