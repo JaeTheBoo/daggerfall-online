@@ -756,6 +756,10 @@ piece must pass the item law. The home lets go of any arrival or change it recor
 or a count the answer names that the save no longer holds lays nothing, and the act answers `again`. The `did`
 carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint find the result held.
 
+**A piece with no id.** With `claims` off the home gives single pieces no id, so the judge cannot name them. It counts
+one as made only past as many of its record as the lists held before the rule ran (`craftMoved`). The pieces a craft
+never touched are not laid a second time, and an answer stays within its 32 pieces.
+
 **The enchant** takes the window's picks again as its pickers take them (`enchantPicked`). Each must be offered by its
 list's picker over the piece's kept rows and the picks before it, and a bound soul brings its forced rows from a gem
 the pack holds. The price and the piece's room are the window's (`enchantDecision`). The page takes the piece off the
@@ -778,7 +782,8 @@ Maker, the potion maker and the camp's cooking list ask the realm when acts go t
 own refusal first, on what the page holds. They reach the asks through a leaf that the home's host sets
 (`src/systems/item/craftDoor.js`), so loading a window never loads the acts' graph. Offline each runs the craft's own
 function, as before. A mix that no recipe answers spends its units on the page, since a fall is free. A station's brew
-is the account service's.
+is the account service's. The pack's batch salvage ends its choosing when its Salvage is pressed, before the realm
+answers. If the realm breaks none, the pack shows the realm's words.
 
 **Served pieces.** A soul trapped on a held foe and an item a Create Item spell makes are the game server's, laid by
 the home (`server/src/homeServedPieces.js`, Server-Combat's Soul Trap and Create Item). Where the home holds the rules,
@@ -2313,6 +2318,7 @@ alone, and a stack carries no id, so its mark is the page's word.
   carry, the mark, a ship from before at the yard and the Admiralty's carrack. Mutants: `tools/mutants/fleetbefore.json`.
 - `test/server/charhome_changes.test.js` - the home's gold changes, money acts by id and the seat check.
 - `test/server/homecrafts.test.js` - the crafts as acts under `claims` `on`: each honest craft kept, each cheat refused, and the windows asking the realm.
+- `test/server/craftunnamed.test.js` - a craft beside single pieces with no id: answered within its bounds and laid, no piece laid twice.
 - `test/systems/packwatch_worn.test.js` - a worn piece the home takes back comes off the doll, and a save's take-back
   is named.
 - `server/src/homeBroker.js` - the Sigil Broker's prover, her payment, her Panoply piece and a ware dismantled.
