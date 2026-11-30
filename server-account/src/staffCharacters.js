@@ -18,6 +18,7 @@ import { ENCHANTMENT_TYPES } from '../../src/formats/magicDef.js';
 import { enchantmentName, enchantmentParamName } from '../../src/systems/enchantmentCatalogue.js';
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
 import { ARMOR_MATERIAL } from '../../src/systems/armorMaterials.js';
+import { tellServiceMove } from './liveMove.js';
 
 export const CHARACTER_ROUTES = Object.freeze([
   '/v1/staff/characters',
@@ -361,11 +362,13 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
       return said('gold-remove', character.player, detail, { error: 'seq' });
     }
     await dropObjects(bucket, [prep.prev]);
+    // a player in play goes to the title screen, so the purse they hold is the record's at once (liveMove.js)
+    const live = await tellServiceMove(ctx, env, character, prep.seq);
     return said(
       'gold-remove',
       character.player,
       { ...detail, removed, was, now },
-      { ok: true, removed, purse: now, seq: prep.seq, playing: playing(character) },
+      { ok: true, removed, purse: now, seq: prep.seq, playing: playing(character), live },
     );
   }
 

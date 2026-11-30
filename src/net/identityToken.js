@@ -915,6 +915,7 @@ export const ORDER_KINDS = Object.freeze([
   'hide',
   'freeze',
   'staffline',
+  'svcmove',
   'sevent',
   'schat',
   'yard',
@@ -1093,6 +1094,9 @@ export function orderValid(c) {
   // YARD-CELL YC2: a yard order is `{o:'yard', s, m, c, v, i, e}` and carries nothing else; no other kind carries `m`, `c` or `v`
   if (c.o !== 'yard' && (c.m !== undefined || c.c !== undefined || c.v !== undefined)) return false;
   if (c.o === 'yard' && !yardOrderValid(c)) return false;
+  // a service move is `{o:'svcmove', s, ci, sq, i, e}` and carries nothing else; no other kind carries `ci` or `sq`
+  if (c.o !== 'svcmove' && (c.ci !== undefined || c.sq !== undefined)) return false;
+  if (c.o === 'svcmove' && !serviceMoveOrderValid(c)) return false;
   if (!Number.isSafeInteger(c.i) || !Number.isSafeInteger(c.e)) return false;
   if (c.e <= c.i || c.e - c.i > ORDER_TTL_S) return false;
   return true;
@@ -1609,6 +1613,31 @@ export async function mintStaffLineOrder({ s, sl }, privateKey, { subtle, nowS, 
   if (!Number.isSafeInteger(nowS)) throw new TypeError('mintStaffLineOrder needs an integer epoch-seconds clock');
   const claims = { o: 'staffline', s, sl, i: nowS, e: nowS + ttlS };
   if (!orderValid(claims)) throw new TypeError('mintStaffLineOrder refused an order it could not verify');
+  return sealClaims(claims, privateKey, subtle);
+}
+
+/** A service move order's every key. */
+const SERVICE_MOVE_ORDER_KEYS = Object.freeze(['o', 's', 'ci', 'sq', 'i', 'e']);
+/** Whether a claim set is a service move's: an account, one of its realm characters, and the record's new sequence. */
+function serviceMoveOrderValid(c) {
+  return (
+    Object.keys(c).every((key) => SERVICE_MOVE_ORDER_KEYS.includes(key)) &&
+    typeof c.s === 'string' &&
+    c.s.length > 0 &&
+    typeof c.ci === 'string' &&
+    REALM_CHARACTER_RE.test(c.ci) &&
+    Number.isSafeInteger(c.sq) &&
+    c.sq > 0
+  );
+}
+/** MINT A SERVICE MOVE ORDER - staff moved account `s`'s realm character `ci` to record sequence `sq` while it may be
+ *  in play (a hold, a removal, a release, a purge, gold taken). The account service pushes it to the relay's law door,
+ *  which hands it to the character's home (server/src/staffMove.js): a home holding an older checkout of it lets the
+ *  character go, and its page goes to the title screen. Never carried by a client. */
+export async function mintServiceMoveOrder({ s, ci, sq }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
+  if (!Number.isSafeInteger(nowS)) throw new TypeError('mintServiceMoveOrder needs an integer epoch-seconds clock');
+  const claims = { o: 'svcmove', s, ci, sq, i: nowS, e: nowS + ttlS };
+  if (!orderValid(claims)) throw new TypeError('mintServiceMoveOrder refused an order it could not verify');
   return sealClaims(claims, privateKey, subtle);
 }
 

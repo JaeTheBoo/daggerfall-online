@@ -1,0 +1,142 @@
+[
+  {
+    "name": "LIVE-ACTS-order-shape-unchecked",
+    "file": "src/net/identityToken.js",
+    "old": "  if (c.o === 'svcmove' && !serviceMoveOrderValid(c)) return false;",
+    "new": "  if (false) return false;",
+    "why": "a service move order of any shape is signed and taken",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-fields-on-other-kinds",
+    "file": "src/net/identityToken.js",
+    "old": "  if (c.o !== 'svcmove' && (c.ci !== undefined || c.sq !== undefined)) return false;",
+    "new": "  if (false) return false;",
+    "why": "another kind of order carries a character and a sequence",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-sequence-zero",
+    "file": "src/net/identityToken.js",
+    "old": "    Number.isSafeInteger(c.sq) &&\n    c.sq > 0",
+    "new": "    Number.isSafeInteger(c.sq) &&\n    c.sq >= 0",
+    "why": "an order names a record sequence no record holds",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-door-shut-to-it",
+    "file": "server/src/index.js",
+    "old": "if (kind !== 'svcmove' && kind !== 'ban' && kind !== 'mute'",
+    "new": "if (kind !== 'ban' && kind !== 'mute'",
+    "why": "the relay refuses every service move, so a player in play keeps what staff took",
+    "tests": [
+      "test/net/staffmove_relay.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-to-the-hub",
+    "file": "server/src/index.js",
+    "old": "  if (kind === 'svcmove') return json({ ok: true, ...(await serviceMoveTaken(env, r.claims)) });",
+    "new": "  if (false) return json({ ok: true });",
+    "why": "a service move wakes the hub and reaches no home",
+    "tests": [
+      "test/net/staffmove_relay.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-homes-off-ignored",
+    "file": "server/src/staffMove.js",
+    "old": "  if (!charHomesOn(env) || !env?.CHARACTERS) return { live: false };",
+    "new": "  if (!env?.CHARACTERS) return { live: false };",
+    "why": "a relay with its homes off asks a home anyway",
+    "tests": [
+      "test/net/staffmove_relay.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-any-player",
+    "file": "server/src/homeServiceMove.js",
+    "old": "held.player !== ask.player || ",
+    "new": "",
+    "why": "an order for another player's character lets this checkout go",
+    "tests": [
+      "test/net/staffmove_relay.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-stale-order-lands",
+    "file": "server/src/homeServiceMove.js",
+    "old": "!(Number(held.seq) < ask.sq)",
+    "new": "!(Number(held.seq) <= ask.sq)",
+    "why": "an order the held save already stands at sends a player who joined since to the title screen",
+    "tests": [
+      "test/net/staffmove_relay.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-no-lease-pushes",
+    "file": "server-account/src/liveMove.js",
+    "old": "  if (!row?.lease || typeof row.player !== 'string'",
+    "new": "  if (typeof row.player !== 'string'",
+    "why": "an act on a character no one holds wakes the relay for nothing",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-take-silent",
+    "file": "server-account/src/staffRealm.js",
+    "old": "leaves their pack and body at once (liveMove.js)\n    const live = await tellServiceMove(ctx, env, row, prep.seq);",
+    "new": "leaves their pack and body at once (liveMove.js)\n    const live = false;",
+    "why": "a hold, a removal or a revoke leaves the piece in the playing player's pack",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-release-silent",
+    "file": "server-account/src/staffRealm.js",
+    "old": "is back in their pack at once (liveMove.js)\n    const live = await tellServiceMove(ctx, env, row, prep.seq);",
+    "new": "is back in their pack at once (liveMove.js)\n    const live = false;",
+    "why": "a released piece stays out of the playing player's pack",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-purge-silent",
+    "file": "server-account/src/staffRealm.js",
+    "old": "    const live = await tellServiceMove(ctx, env, row, seq);",
+    "new": "    const live = false;",
+    "why": "purged copies stay in the playing player's pack",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-gold-silent",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "    const live = await tellServiceMove(ctx, env, character, prep.seq);",
+    "new": "    const live = false;",
+    "why": "gold taken stays in the playing player's purse",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "LIVE-ACTS-page-always-says-title",
+    "file": "staff/app/actionsModel.js",
+    "old": "return data?.live === true ? ",
+    "new": "return true ? ",
+    "why": "the page says a player went to the title screen when none did",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  }
+]

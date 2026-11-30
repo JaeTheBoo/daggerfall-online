@@ -447,6 +447,7 @@ import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journ
 import { PORTAL_OPENED_PATH, PORTAL_THROUGH_PATH, portalHubInternal } from './portalRing.js';
 import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
+import { serviceMoveTaken } from './staffMove.js';   // a staff act on a character in play: its home lets it go
 import { tellSeat, tellCell, tellFall, seatSaid } from './homeSeats.js';   // a realm character's home hears where it sits, the road's cell too, and its falls
 import { watchStep } from './stepWatch.js';   // and how fast it moves, counted
 import { tellRaidRegard, raidRegardOwed } from './raidRegard.js';   // and the raids it helped cleanse, so the home gives their regard
@@ -654,7 +655,7 @@ async function lawDoor(request, env) {
   // the staff page's red line and its read of World chat (staffChat.js): checked there, answered by the hub
   if (isStaffChatKind(lawKindOf(order))) return staffChatAtDoor(order, { key: await lawKeyOf(env), hub: rooms.get(rooms.idFromName(SOCIAL_ROOM)), path: SAFE_INTERNAL_LAW, timeoutMs: ROOM_CALL_MS * 4 });
   const kind = lawKindOf(order);
-  if (kind !== 'ban' && kind !== 'mute' && kind !== 'smsg' && kind !== 'staffcut' && kind !== 'hide' && kind !== 'sevent' && !STAFF_ORDER_KINDS.includes(kind)) return json({ error: 'bad law' }, 403);   // no verify spent on what is no mute, ban, staff message (STAFF-PANEL5-MESSAGE), staff cut (STAFF-PANEL2-FIX) a hidden mark's lapse (STAFF-PANEL5-HIDDEN, the hub's `hiddenLapse`), a freeze or a staff line's nudge (STAFF-PANEL5-FREEZE)
+  if (kind !== 'svcmove' && kind !== 'ban' && kind !== 'mute' && kind !== 'smsg' && kind !== 'staffcut' && kind !== 'hide' && kind !== 'sevent' && !STAFF_ORDER_KINDS.includes(kind)) return json({ error: 'bad law' }, 403);   // no verify spent on what is no mute, ban, staff message (STAFF-PANEL5-MESSAGE), staff cut (STAFF-PANEL2-FIX) a hidden mark's lapse (STAFF-PANEL5-HIDDEN, the hub's `hiddenLapse`), a freeze or a staff line's nudge (STAFF-PANEL5-FREEZE)
   const key = await lawKeyOf(env);
   if (!key) return json({ error: 'unavailable' }, 503);
   const nowS = Math.floor(Date.now() / 1000);
@@ -662,7 +663,9 @@ async function lawDoor(request, env) {
   if (!r.ok) return json({ error: 'bad law' }, 403);
   const sig = order.slice(order.lastIndexOf('.') + 1);
   for (const [k, e] of lawSeen) { if (e > nowS) break; lawSeen.delete(k); }   // from the oldest, stopping at the first still good (`_spent`'s walk)
-  if (lawSeen.has(sig) && kind !== 'sevent') return json({ ok: true });   // the hub took this very order already - a replay wakes nothing (STAFF-EVENT: a staff event's is asked again - its answer is the book)
+  if (lawSeen.has(sig) && kind !== 'sevent') return json({ ok: true });
+  // a staff move is its character's home's, never the hub's (staffMove.js); a replay finds no older checkout to let go
+  if (kind === 'svcmove') return json({ ok: true, ...(await serviceMoveTaken(env, r.claims)) });   // the hub took this very order already - a replay wakes nothing (STAFF-EVENT: a staff event's is asked again - its answer is the book)
   try {
     const res = await rooms.get(rooms.idFromName(SOCIAL_ROOM)).fetch(new Request(`https://relay.internal${SAFE_INTERNAL_LAW}`, { method: 'POST', body: JSON.stringify({ order }), signal: AbortSignal.timeout(ROOM_CALL_MS * 4) }));
     if (!res?.ok) return json({ error: 'unavailable' }, 503);

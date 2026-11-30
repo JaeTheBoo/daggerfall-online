@@ -57,6 +57,7 @@ import { progressConfig } from './progress.js';
 import { DB_ROOT } from './service.js';
 import { itemWorth } from '../../src/systems/item/itemLaw.js';
 import { giveCatalogue, mintGift, giftWorth, GIVE_REASONS } from './staffGive.js';
+import { tellServiceMove } from './liveMove.js';
 
 /** Rows one page answers. */
 export const REALM_PAGE = 25;
@@ -825,11 +826,13 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       return said(act, ev.player, detail, { error: 'seq' });
     }
     await dropObjects(c.bucket, [prep.prev]);
+    // a player in play goes to the title screen, so the piece is back in their pack at once (liveMove.js)
+    const live = await tellServiceMove(ctx, env, row, prep.seq);
     return said(
       act,
       ev.player,
       { ...detail, shown },
-      { ok: true, evidence: ev.id, kind: ev.kind, seq: prep.seq, shown, playing: playing(row) },
+      { ok: true, evidence: ev.id, kind: ev.kind, seq: prep.seq, shown, playing: playing(row), live },
     );
   }
 
@@ -1302,6 +1305,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     }
     await dropObjects(c.bucket, [seized.prev]);
     const lifted = keep ? await liftedOf(db, row.id, lifts) : []; // AUDIT FB1025i F2: what the batch lifted, read after it
+    const live = await tellServiceMove(ctx, env, row, seq);
     return said(
       act,
       row.player,
@@ -1315,6 +1319,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
         bins,
         ...(keep ? { keep, extra, lifted } : {}),
         playing: false,
+        live,
       },
     );
   }
@@ -1484,11 +1489,13 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       return said(act, row.player, detail, { error: 'seq' });
     }
     await dropObjects(c.bucket, [prep.prev]);
+    // a player in play goes to the title screen, so the piece leaves their pack and body at once (liveMove.js)
+    const live = await tellServiceMove(ctx, env, row, prep.seq);
     return said(
       act,
       row.player,
       { ...detail, evidence: eid },
-      { ok: true, evidence: eid, until: mode === 'take' ? until : null, seq: prep.seq, playing: playing(row) },
+      { ok: true, evidence: eid, until: mode === 'take' ? until : null, seq: prep.seq, playing: playing(row), live },
     );
   }
 }
