@@ -6,6 +6,7 @@ const DAY = 24 * HOUR;
 
 /** The answer a staff route would give. @param {string} path @param {any} body @param {number} nowMs */
 export function actionsMockAnswer(path, body = {}, nowMs = Date.now()) {
+  if (path.startsWith('/v1/staff/chat/')) return chatMockAnswer(path, body, nowMs);
   const nowSeconds = Math.floor(nowMs / 1000);
   const data = mockData(path, body, nowSeconds);
   return data ? { ok: true, data, status: 200 } : { ok: false, error: 'not-found', status: 404 };
@@ -89,4 +90,25 @@ function mockData(path, body, nowSeconds) {
   }
   if (path.startsWith('/v1/staff/')) return { ok: true };
   return null;
+}
+
+/** The chat box's made-up answers: a few World lines, a red one among them, and a red line said answers as sent. */
+function chatMockAnswer(path, body, nowMs) {
+  if (path === '/v1/staff/chat/red') {
+    const text = typeof body?.text === 'string' ? body.text.trim() : '';
+    return text ? { ok: true, data: { ok: true, reached: 3 }, status: 200 } : { ok: false, error: 'chat-text', status: 400 };
+  }
+  const minute = 60_000;
+  return {
+    ok: true,
+    status: 200,
+    data: {
+      lines: [
+        { at: nowMs - 9 * minute, name: 'Grimbold', sub: 'mock000001', text: 'Anyone for the Daggerfall gate tonight?', red: false },
+        { at: nowMs - 7 * minute, name: 'Sela the Quick', sub: 'mock000002', text: 'Count me in.', red: false },
+        { at: nowMs - 5 * minute, name: null, sub: null, text: 'The server restarts in ten minutes.', red: true },
+        { at: nowMs - 2 * minute, name: 'Orvald', sub: 'mock000003', text: 'Selling an ebony longsword, cheap.', red: false },
+      ],
+    },
+  };
 }

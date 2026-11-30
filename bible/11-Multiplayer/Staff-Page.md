@@ -59,6 +59,14 @@ showed and writes it through `/v1/staff/contested/trail` before it revokes.
 never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger, never more
 than the balance. Every door here is an Admin's, asked on each request, and writes its audit row.
 
+**The chat box** (`staff/app/chatBox.js`, `chatModel.js`) sits at the top of both of the tab's views. It reads World
+chat's recent lines every `CHAT_POLL_MS` (6 s) through `/v1/staff/chat/world`, sent as a poll so it never keeps an idle
+session alive. Send in red says a line through `/v1/staff/chat/red` to everyone online, red and with no name, as the
+game's own /red does. Both doors are an Admin's, asked in the route (`server-account/src/staffChat.js`). A staff member
+waits `STAFF_RED_GAP_S` (5 s) between lines, and a line too long is refused, never cut. The audit row holds a line's
+length and the sockets it reached, never its words. Only World chat shows: every other channel is a room the hub
+never hears. How the relay says and keeps the lines is in `Chat-Safety-Arc.md`.
+
 **The struck list.** `POST /v1/staff/struck { from? }` answers `{ players: [{ id, name, handle, strikes, lastAt,
 lastKind, mutedUntil, bannedUntil, banForever, next }], next }`. It lists every account with a strike standing, as
 `sanctions.js` `strikesOf` counts them: a mute or a ban inside the strike window, none voided. The account struck most

@@ -183,6 +183,7 @@ import { followNoted, withoutRoom, followHello, followJoined, followLeft, follow
 import { FOLLOW_INTERNAL_SAY } from '../../src/net/staffFollow.js';
 import { RESTART_PATH, RESTART_INTERNAL, restartDoor, restartInternal } from './restartNotice.js';
 import { takeStaffMessage } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: a staff message's nudge, to one account's own hub sockets
+import { takeStaffChatLaw, staffChatAtDoor, keepWorldLine, isStaffChatKind } from './staffChat.js';   // the staff page's red line and its read of World chat
 import { cellDoor, cellCall, nodeHeard, cellLevelOf, coverOf, inCover, junkOutsideCover, atCover, cellsWelcome } from './cellNodes.js';   // COST-2: a cell's node, the directory, the node an object is told; part two: a call that names a cell, through the tree
 import { cellDoors, cellTell, cellDoorShut, isCellDirectory, cellPlanAlarm } from './cellMoves.js';   // COST-2 part two: the tree moves - the directory's and a node's doors, the counts, the cell door, the directory's alarm
 import { isCoarseNode, cellSeedOf } from '../../src/net/cellTree.js';   // COST-2: a coarse node is the Worker's name for an object, never a page's room; part two: the cellSeed setting read
@@ -650,6 +651,8 @@ async function lawDoor(request, env) {
   try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { body = null; }
   const order = body?.order;
   if (typeof order !== 'string' || !order || order.length > 1024) return json({ error: 'bad law' }, 400);
+  // the staff page's red line and its read of World chat (staffChat.js): checked there, answered by the hub
+  if (isStaffChatKind(lawKindOf(order))) return staffChatAtDoor(order, { key: await lawKeyOf(env), hub: rooms.get(rooms.idFromName(SOCIAL_ROOM)), path: SAFE_INTERNAL_LAW, timeoutMs: ROOM_CALL_MS * 4 });
   const kind = lawKindOf(order);
   if (kind !== 'ban' && kind !== 'mute' && kind !== 'smsg' && kind !== 'staffcut' && kind !== 'hide' && kind !== 'sevent' && !STAFF_ORDER_KINDS.includes(kind)) return json({ error: 'bad law' }, 403);   // no verify spent on what is no mute, ban, staff message (STAFF-PANEL5-MESSAGE), staff cut (STAFF-PANEL2-FIX) a hidden mark's lapse (STAFF-PANEL5-HIDDEN, the hub's `hiddenLapse`), a freeze or a staff line's nudge (STAFF-PANEL5-FREEZE)
   const key = await lawKeyOf(env);
@@ -3043,6 +3046,7 @@ export class Room {
     const out = JSON.stringify(frame);
     const chat = isChatRoom(a.key);
     if (chat && !S && frame.t === 'chat') this._feedLine(a, ch, frame);   // SAFE5: a public line, for the reviewer's feed
+    if (chat && !S && frame.t === 'chat' && isSocialRoom(a.key)) keepWorldLine(this, { at: frame.at, name: frame.name, sub: frame.sub, text: frame.text });   // World's recent lines, kept for the staff page (staffChat.js)
     // SCALE5c: the bus's line to everyone - one entry a shard (`_vsendAll`), and its own sockets walked, never its shards'
     if (chat && !S && this._vper.size) { this._vsendAll(out); for (const [other, b] of this._reals()) if (b.id) this._send(other, out); return; }
     for (const [other, b] of this._all()) {   // SCALE5a: in place, as the join's
@@ -3139,6 +3143,7 @@ export class Room {
   async _lawInternal(request) {
     let body = null;
     try { body = await request.json(); } catch { body = null; }
+    if (isStaffChatKind(lawKindOf(body?.order))) return json(await takeStaffChatLaw(this, body.order, Date.now()));   // the staff page's chat box (staffChat.js)
     if (lawKindOf(body?.order) === 'hide') { const ok = await hiddenLapse(this, body.order, Date.now()); await this._reap(); return json({ ok }); }   // STAFF-PANEL5-HIDDEN: a hidden mark's lapse - its sockets closed, never shown
     if (lawKindOf(body?.order) === 'smsg') return json(await takeStaffMessage(this, body.order, Date.now()));   // STAFF-PANEL5-MESSAGE (staffMessage.js)
     if (lawKindOf(body?.order) === 'sevent') return json(await takeStaffEventLaw(this, body.order, Date.now()));   // STAFF-EVENT (staffEvents.js)
@@ -5059,6 +5064,7 @@ export class Room {
       // can send.
       const said = JSON.stringify({ t: 'red', text: m.text, at: now });
       for (const [other, b] of [...this._all()]) if (b.id) this._send(other, said);   // everyone in this room, the sender included - that is the receipt
+      if (isSocialRoom(a.key)) keepWorldLine(this, { at: now, text: m.text, red: true });   // a /red line kept among World's, for the staff page (staffChat.js)
     }
     if (m.t === 'narrate') {
       // ═══ TITLE-N — THE DUNGEON MASTER SPEAKING ═════════════════════
