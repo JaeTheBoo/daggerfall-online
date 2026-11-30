@@ -2,7 +2,8 @@
 // The court's two acts where the server holds the legal standing (`law:server`; net/realm/lawBook.js), run on the
 // save the home holds by the court's own law (court.js, standing.js). The home hands each one its word: the seat the
 // court sits at (`at`), the crime it kept and where (`c`, `cs`), the trial it opened (`t`) and a seed (`r`), and `lh`
-// to say the standing is held. The page's own run carries none of them, so it is refused: the court is the server's.
+// to say the standing is held. On the road's cell, as a town's street is one, the page names its map pixel (`o`) in
+// that cell, and the court sits in its region. The page's own run carries none of the home's words, so it is refused.
 // Every exit but an execution refills the character (`fill`), and a sentence's days and the release's hours are the
 // minutes it spends (`court.m`), which the home puts on the held clock.
 import {
@@ -11,7 +12,7 @@ import {
 } from './court.js';
 import { sentenceMends, knownCriminal, warningDue, banishmentEnd } from './standing.js';
 import { guildOfFaction, membershipOf, activeMemberships } from './guild/guilds.js';
-import { actPlaceOf } from './actPlace.js';
+import { actPlaceOf, actStreetPlaceOf, placeInCell, streetTrails, SEAT_TRAILS } from './actPlace.js';
 import { seededRolls } from './seededRolls.js';
 import { lawCrimeOk, lawSeatOk, lawTrialOf } from '../net/realm/lawBook.js';
 import { lawRefused, lawHomeSaid, bookOnSheet } from './lawActs.js';
@@ -30,12 +31,32 @@ const rankOf = (entity) => (/** @type {number} */ factionId) => {
   return m ? (m.rank ?? 0) : null;
 };
 
-/** The region both seats stand in, or null when either is no place or they stand in two. @param {any} a @param {string} seat */
+/** The answer to a street act whose pixel the relay has not placed in the seated cell yet: the page asks again. */
+const trailing = () => ({ ok: false, text: SEAT_TRAILS });
+
+/**
+ * The region the court sits in and the crime's seat `seat` stands in, or null when either is no place or they stand in
+ * two. The court's seat is read at the page's pixel on the road's cell. A crime kept with a cell is the court's own
+ * where it is the court's seat, or where the court sits in a building of that cell; one kept with a building is tried
+ * on its street's cell. @param {any} a @param {string} seat
+ */
 function regionOf(a, seat) {
-  const court = actPlaceOf(a);
+  const court = actStreetPlaceOf(a);
+  if (!court) return null;
+  if (seat === a.at) return court.regionIndex;
   const done = actPlaceOf({ at: seat });
-  if (!court || !done || court.regionIndex !== done.regionIndex) return null;
-  return court.regionIndex;
+  if (!done) return null;
+  if (done.kind === 'world') return court.kind !== 'world' && placeInCell(court, seat) ? court.regionIndex : null;
+  if (court.kind === 'world' && !placeInCell(done, court.room)) return null;
+  return done.regionIndex === court.regionIndex ? court.regionIndex : null;
+}
+
+/** The region of open trial `trial` the plea at `a` is asked in: the trial's own where it is asked at the trial's seat
+ *  (the home's sentence in absence names no pixel), else the seat's, which must agree with it. @param {any} a @param {any} trial */
+function trialRegionOf(a, trial) {
+  if (trial.rg !== undefined && a.at === trial.s) return trial.rg;
+  const region = regionOf(a, trial.s);
+  return trial.rg === undefined || region === trial.rg ? region : null;
 }
 
 /** What a court's seat and seed must be: the home's. */
@@ -53,17 +74,19 @@ export function courtArrest(entity, a) {
   const open = a.t === undefined ? null : lawTrialOf(a.t);
   if (a.t !== undefined && !open) return refused();
   if (open) {
-    const region = regionOf(a, open.s);
+    if (a.at !== open.s && streetTrails(a)) return trailing();
+    const region = trialRegionOf(a, open);
     if (region == null) return refused();
     return { ok: true, text: '', court: { c: open.c, y: open.y, f: open.f, d: open.d, fr: open.fr }, trial: open };
   }
   // a watchman fell in this chase: the watch takes only a criminal who yields (`v`; court.js surrenderToCityGuards)
   if (a.w === 1 && a.v !== 1) return refused();
+  if (streetTrails(a)) return trailing();
   let crime = a.c;
   let seat = a.cs;
   if (crime === undefined) {
     // no crime on record: the watch stops a name it knows, and the stop's charge is the one tried
-    const at = actPlaceOf(a);
+    const at = actStreetPlaceOf(a);
     if (!at || !knownCriminal(entity, at.regionIndex, { worldNow: a.wn })) return refused();
     crime = CRIMES.Criminal_Conspiracy;
     seat = a.at;
@@ -85,7 +108,7 @@ export function courtArrest(entity, a) {
     const told = { o: 'rescued', c: crime, y: court.punishmentType, f: court.fine, d: court.daysInPrison, fr: from, x: rescue.textId, m: COURT_RELEASE_MINUTES };
     return { ok: true, text: '', court: told, fill: 1 };
   }
-  const trial = { n: 0, c: crime, s: seat, y: court.punishmentType, f: court.fine, d: court.daysInPrison, fr: from };
+  const trial = { n: 0, c: crime, s: seat, rg: region, y: court.punishmentType, f: court.fine, d: court.daysInPrison, fr: from };
   return { ok: true, text: '', court: { c: crime, y: trial.y, f: trial.f, d: trial.d, fr: from }, trial };
 }
 
@@ -104,7 +127,8 @@ export function courtPlea(entity, a) {
   const trial = lawTrialOf(a?.t);
   if (!homeSaid(a) || !trial || !Object.values(PLEAS).includes(a.p)) return refused();
   bookOnSheet(entity, a);
-  const region = regionOf(a, trial.s);
+  if (a.at !== trial.s && streetTrails(a)) return trailing();
+  const region = trialRegionOf(a, trial);
   if (region == null) return refused();
   const court = { punishmentType: trial.y, fine: trial.f, daysInPrison: trial.d, crime: trial.c, regionIndex: region, factor: 1, from: trial.fr };
   const rolls = seededRolls(`plea:${a.r}`);

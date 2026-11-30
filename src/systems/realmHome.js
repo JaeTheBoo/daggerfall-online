@@ -8,7 +8,7 @@ import { privateRunOn } from '../net/privateServer.js';
 import { call, lineHoldMs } from '../net/accountClient.js';
 import { tokenBodyOf } from '../net/identityToken.js';
 import { CHAR_HOME_PREFIX, HOME_CLOSE, HOME_LEND_MS, HOME_STAMP_FIELD, HOME_LAW_V, framesOf, partsReader } from '../net/realm/charHome.js';
-import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS, PUPIL_ACTS, SEAT_OF } from '../net/realm/actKinds.js';
+import { ACT_FRAME_MAX, ACT_ASK_AGAIN, ACT_KINDS, PUPIL_ACTS, cellSeated } from '../net/realm/actKinds.js';
 import { practiceRoom, sayWhere } from './practiceDoor.js';
 import { REALM_TEXT_MAX_BYTES } from '../net/realm/realmSaveCodec.js';
 import { VAULT_FENCED, VAULT_TRANSIENT } from '../net/realm/vaultWire.js';
@@ -814,7 +814,7 @@ export function createHomeSession({
    *  to the relay before each ask, so the home hears that cell. @param {string} k @param {any} a */
   async function askKept(k, a) {
     for (let i = 0, ms = ACT_RETRY_MS; ; i++, ms *= 2) {
-      if (SEAT_OF[k] === 'any') sayWhere();
+      if (cellSeated(k)) sayWhere();
       const got = await askAct({ t: 'do', n: ++actN, k, a, m: mark, ...roomFor(k) }, ACT_KINDS[k]?.landed === true);
       const again = got.r.why === 'offline' || ACT_ASK_AGAIN.includes(got.r.why);
       if (got.r.ok || !again || lost || i >= ACT_RETRIES) return got;

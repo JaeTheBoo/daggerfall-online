@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import { OnlineSession, POSE_HZ } from '../../src/net/online.js';
 import { PIXEL_UNITS, WORLD_CELL, cellHaloFor, cellRoomOfWire, RELAY_VERSION } from '../../src/net/wire.js';
 import { LONE_POSE_MS } from '../../src/net/loneSleep.js';
-import { setPracticeHome, setPracticeRoom, sayWhere } from '../../src/systems/practiceDoor.js';
+import { setPracticeHome, setPracticeRoom, sayWhere, wherePixelArgs } from '../../src/systems/practiceDoor.js';
+import { mapPixelOfWire } from '../../src/net/wire.js';
 import { fakeSocketClass } from '../fakeSocket.mjs';
 
 const UNITS_PER_M = PIXEL_UNITS / 819.2;
@@ -83,5 +84,28 @@ test("the page's place: the door reaches the session only while a home plays the
   } finally {
     setPracticeRoom(null);
     setPracticeHome(false);
+  }
+});
+
+test("the page's pixel: in its own cell's room the session names the map pixel its pose stands on, the one the relay reads the cell from; elsewhere none, and none with no home (mutants: the pixel named in a place room; named with no home)", () => {
+  const { s, pose } = loneSession();
+  const pixel = s.wherePixel();
+  assert.deepEqual(pixel, mapPixelOfWire(pose.x, pose.z));
+  assert.equal(cellRoomOfWire(pose.x, pose.z), `world:${Math.floor(pixel[0] / WORLD_CELL)},${Math.floor(pixel[1] / WORLD_CELL)}`);
+  const { FakeWS } = fakeSocketClass();
+  const indoors = new OnlineSession({ url: 'wss://relay.test', name: 'Mac', id: 'mac-0001', secret: 'shh-shh-shh-0001', WebSocketImpl: FakeWS, now: () => 5 });
+  quiet(() => indoors.join('interior:m1050578.3', { x: 1, y: 0, z: 1, yaw: 0, pitch: 0, mv: 0 }));
+  assert.equal(indoors.wherePixel(), null, 'a building is its own seat');
+  setPracticeRoom(() => s);
+  try {
+    setPracticeHome(false);
+    assert.deepEqual(wherePixelArgs(), {}, 'no home: no act is judged by a cell');
+    setPracticeHome(true);
+    assert.deepEqual(wherePixelArgs(), { o: pixel });
+    setPracticeRoom(() => ({}));
+    assert.deepEqual(wherePixelArgs(), {}, 'a session from before the word');
+  } finally {
+    setPracticeHome(false);
+    setPracticeRoom(null);
   }
 });

@@ -7,7 +7,7 @@
 // the points mended `x` and the price's step now `n` for the page's People's half and its next price.
 import { banish, standingOf, knownCriminal, challengeFine, settleChallenge, penanceHelps, penancePrice, doPenance, isBanished, pardonPrice, grantPardon } from './standing.js';
 import { totalGoldAmount, deductGold } from './court.js';
-import { actPlaceOf } from './actPlace.js';
+import { actStreetPlaceOf, streetTrails, SEAT_TRAILS } from './actPlace.js';
 import { sessionSeed } from '../net/realm/actKinds.js';
 import { lawMapOf } from '../net/realm/lawBook.js';
 import { t } from './textManager.js';
@@ -36,13 +36,14 @@ export function bookOnSheet(entity, a) {
   }
 }
 
-/** The region of the seat the home read, or null. @param {any} a */
-const regionAt = (a) => /** @type {any} */ (actPlaceOf(a) || null)?.regionIndex ?? null;
+/** The region of the seat the home read, on the road's cell at the page's pixel (actStreetPlaceOf), or null. @param {any} a */
+const regionAt = (a) => /** @type {any} */ (actStreetPlaceOf(a) || null)?.regionIndex ?? null;
 
 /** The watch's fine paid on the spot by a known criminal (standingHost.js): its price at the standing, taken from the
  *  purse, and the name mended a penance's step to the watch's line. @param {any} entity @param {any} a */
 export function lawFine(entity, a) {
   if (!homeHeld(a)) return lawRefused();
+  if (streetTrails(a)) return { ok: false, text: SEAT_TRAILS };
   bookOnSheet(entity, a);
   const region = regionAt(a);
   if (region == null || !knownCriminal(entity, region, { worldNow: a.wn })) return lawRefused();

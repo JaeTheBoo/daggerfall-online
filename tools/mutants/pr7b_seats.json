@@ -122,7 +122,7 @@
   {
     "name": "JOURNEY-SEAT-unread-by-the-home",
     "file": "server/src/characterHome.js",
-    "old": "m.k === 'journey' ? journeySeat(h.owned.rooms, m.a?.o) : seatFor(h.owned.rooms, SEAT_OF[m.k]);",
+    "old": "m.k === 'journey' || SEAT_OF[m.k] === 'street' ? seatHoldingPixel(h.owned.rooms, m.a?.o, SEAT_OF[m.k]) : seatFor(h.owned.rooms, SEAT_OF[m.k]);",
     "new": "seatFor(h.owned.rooms, SEAT_OF[m.k]);",
     "tests": [
       "test/server/charhome_changes.test.js"
@@ -162,7 +162,7 @@
   {
     "name": "SAY-WHERE-unsaid",
     "file": "src/systems/realmHome.js",
-    "old": "      if (SEAT_OF[k] === 'any') sayWhere();",
+    "old": "      if (cellSeated(k)) sayWhere();",
     "new": "",
     "tests": [
       "test/systems/realmHome.test.js"
@@ -172,8 +172,8 @@
   {
     "name": "SAY-WHERE-once-alone",
     "file": "src/systems/realmHome.js",
-    "old": "      if (SEAT_OF[k] === 'any') sayWhere();",
-    "new": "      if (i === 0 && SEAT_OF[k] === 'any') sayWhere();",
+    "old": "      if (cellSeated(k)) sayWhere();",
+    "new": "      if (i === 0 && cellSeated(k)) sayWhere();",
     "tests": [
       "test/systems/realmHome.test.js"
     ],
@@ -182,7 +182,7 @@
   {
     "name": "SAY-WHERE-for-every-act",
     "file": "src/systems/realmHome.js",
-    "old": "      if (SEAT_OF[k] === 'any') sayWhere();",
+    "old": "      if (cellSeated(k)) sayWhere();",
     "new": "      sayWhere();",
     "tests": [
       "test/systems/realmHome.test.js"
@@ -212,8 +212,8 @@
   {
     "name": "SAY-WHERE-with-no-home",
     "file": "src/systems/practiceDoor.js",
-    "old": "  const session = homed === true ? online() : null;",
-    "new": "  const session = online();",
+    "old": "  const session = homed === true ? online() : null;\n  if (typeof session?.sayWhere === 'function') session.sayWhere();",
+    "new": "  const session = online();\n  if (typeof session?.sayWhere === 'function') session.sayWhere();",
     "tests": [
       "test/net/saywhere.test.js"
     ],

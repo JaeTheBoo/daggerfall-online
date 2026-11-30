@@ -73,12 +73,14 @@ test('a page\'s court is refused: an arrest with no crime the server saw, its ow
   assert.equal(X.gifts.length, 1, 'one release, one refill');
 });
 
-test('a crime clears as its page\'s does: out of the place it was done in, or on the road; it stands over a restart; a known name is stopped for a Conspiracy (mutants: the crime kept elsewhere; the book not carried)', { skip }, async (t) => {
+test('a crime clears as its page\'s does: out of the place it was done in, or into the next of the road\'s cells; it stands over a restart; a known name is stopped for a Conspiracy (mutants: the crime kept elsewhere; the book not carried)', { skip }, async (t) => {
   t.after(free);
   const X = await courtHome('law:server');
   await X.home._seat('world:100,200', true);
   await X.crime(CRIMES.Theft);
-  assert.equal(lawOf(X.home.held)?.c, undefined, 'a crime on the road is none');
+  assert.equal(lawOf(X.home.held)?.s, 'world:100,200', 'a crime in the road\'s cell is kept with it, as a town\'s street is one');
+  await X.home._seat('world:101,200', true, 'world:100,200');
+  assert.equal(lawOf(X.home.held)?.c, undefined, 'the next cell clears it');
   await X.home._seat(HALL, true);
   await X.crime(CRIMES.Theft);
   assert.equal(lawOf(X.home.held)?.s, HALL);

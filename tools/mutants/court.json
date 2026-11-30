@@ -27,19 +27,19 @@
     ]
   },
   {
-    "name": "COURT-crime-on-the-road-kept",
+    "name": "COURT-crime-in-a-dungeon-kept",
     "file": "server/src/homeLaw.js",
     "old": "  if (!seat || seatFor(rooms, 'any') !== seat) return false;\n",
     "new": "  if (!seat) return false;\n",
     "tests": [
-      "test/server/homecourt.test.js"
+      "test/server/homecourt_street.test.js"
     ]
   },
   {
     "name": "COURT-crime-kept-elsewhere",
     "file": "server/src/homeLaw.js",
-    "old": "  if (!on || !book || !lawSeatLeaves(book, room)) return false;\n",
-    "new": "  return false;\n",
+    "old": "  if (lawSeatLeaves(book, room)) {\n",
+    "new": "  if (lawSeatLeaves(book, room) && false) {\n",
     "tests": [
       "test/server/homecourt.test.js"
     ]

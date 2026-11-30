@@ -19,11 +19,12 @@ export const cellSeatOk = (key) => typeof key === 'string' && isCellRoom(key);
 /** Whether `key` is a seat a home keeps: a place room, or a world cell. @param {unknown} key */
 export const seatRoomOk = (key) => typeof key === 'string' && (PLACE_ROOM_RE.test(key) || isCellRoom(key));
 /** The seats each kind of place takes (actKinds.js SEAT_OF): a town or a building in one, a building, a building or a
- *  dungeon, or any of them or the road's cell. */
+ *  dungeon, a town, a building or the road's cell (a town's street is a cell), or any of them. */
 const SEAT_KINDS = Object.freeze({
   town: /^(town|interior):/,
   building: /^interior:/,
   indoors: /^(interior|dungeon):/,
+  street: /^(town|interior|world):/,
   any: /^(town|interior|dungeon|world):/,
 });
 /** The newest seat in `rooms` of the kind `want` names, or null: the room an act with a place reads its place from.
@@ -46,12 +47,13 @@ export const SEAT_CELLS_MAX = 4;
 const cellsTold = new WeakMap();
 
 /**
- * The seat a journey sets out from. On the road it is the seated cell that holds the journey's origin `o` (a map
- * pixel), since the home keeps the cell of each socket the page holds; else the newest seat, as for any place.
- * @param {string[]} rooms @param {unknown} o
+ * The seat of kind `want` an act the road's cell may seat is asked at (actKinds.js cellSeated): a journey's origin, or
+ * where the watch stops the character. On the road it is the seated cell that holds the page's map pixel `o`, since
+ * the home keeps the cell of each socket the page holds; else the newest seat of that kind.
+ * @param {string[]} rooms @param {unknown} o @param {string} [want]
  */
-export function journeySeat(rooms, o) {
-  const at = seatFor(rooms, 'any');
+export function seatHoldingPixel(rooms, o, want = 'any') {
+  const at = seatFor(rooms, want);
   if (!at || !isCellRoom(at) || !Array.isArray(o) || !Number.isSafeInteger(o[0]) || !Number.isSafeInteger(o[1])) return at;
   const cell = worldRoom(o[0], o[1]);
   return rooms.includes(cell) ? cell : at;

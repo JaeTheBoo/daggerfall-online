@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { tellCell, tellSeat, seatFor, journeySeat, seatRoomOk, cellSeatOk, SEAT_CELL_MS, SEAT_CELLS_MAX } from '../../server/src/homeSeats.js';
+import { tellCell, tellSeat, seatFor, seatHoldingPixel, seatRoomOk, cellSeatOk, SEAT_CELL_MS, SEAT_CELLS_MAX } from '../../server/src/homeSeats.js';
 import { cellRoomOfWire, PIXEL_UNITS } from '../../src/net/wire.js';
 import { nodeAt } from '../../src/net/cellTree.js';
 import { inCover } from '../../server/src/cellNodes.js';
@@ -150,6 +150,9 @@ test("cell seats: a seat's kind reads the newest room of its kind, a cell one of
   assert.equal(seatFor(rooms, 'building'), 'interior:m12.3');
   assert.equal(seatFor(rooms, 'indoors'), 'interior:m12.3');
   assert.equal(seatFor(rooms, 'any'), 'world:-3,4');
+  assert.equal(seatFor(rooms, 'street'), 'world:-3,4', "a town's street is the road's cell");
+  assert.equal(seatFor(['world:3,4', 'interior:m12.3'], 'street'), 'interior:m12.3');
+  assert.equal(seatFor(['world:3,4', 'dungeon:m7'], 'street'), 'world:3,4', 'a dungeon is no street');
   assert.equal(seatFor(['world:3,4'], 'town'), null);
   assert.equal(seatFor(rooms, 'nowhere'), null);
   assert.ok(cellSeatOk('world:-3,-4') && seatRoomOk('world:-3,-4') && !cellSeatOk('town:Daggerfall') && !seatRoomOk('chat:x'));
@@ -158,13 +161,18 @@ test("cell seats: a seat's kind reads the newest room of its kind, a cell one of
 test("cell seats: a journey sets out from the seated cell that holds its origin, on the road alone; else from the newest seat (mutants: the origin's cell unread; a place overridden)", () => {
   // the page holds two sockets on the road: the home keeps each one's cell, the newest last
   const road = ['town:Daggerfall', 'world:3,4', 'world:4,4'];
-  assert.equal(journeySeat(road, [50, 70]), 'world:3,4', 'the older cell holds the origin');
-  assert.equal(journeySeat(road, [66, 70]), 'world:4,4');
-  assert.equal(journeySeat(road, [-40, 70]), 'world:4,4', 'an origin in no seated cell: the newest, which the judge asks again on');
-  assert.equal(journeySeat(['world:-3,4', 'world:3,-2'], [-40, 70]), 'world:-3,4', 'past the Bay');
-  for (const o of [null, undefined, [50], [50.5, 70], ['50', 70], 'x']) assert.equal(journeySeat(road, o), 'world:4,4', JSON.stringify(o));
+  assert.equal(seatHoldingPixel(road, [50, 70]), 'world:3,4', 'the older cell holds the origin');
+  assert.equal(seatHoldingPixel(road, [66, 70]), 'world:4,4');
+  assert.equal(seatHoldingPixel(road, [-40, 70]), 'world:4,4', 'an origin in no seated cell: the newest, which the judge asks again on');
+  assert.equal(seatHoldingPixel(['world:-3,4', 'world:3,-2'], [-40, 70]), 'world:-3,4', 'past the Bay');
+  for (const o of [null, undefined, [50], [50.5, 70], ['50', 70], 'x']) assert.equal(seatHoldingPixel(road, o), 'world:4,4', JSON.stringify(o));
   // in a town the newest seat is the place: a cell the page left its socket open in never stands over it
-  assert.equal(journeySeat(['world:3,4', 'town:Daggerfall'], [50, 70]), 'town:Daggerfall');
-  assert.equal(journeySeat([], [50, 70]), null);
+  assert.equal(seatHoldingPixel(['world:3,4', 'town:Daggerfall'], [50, 70]), 'town:Daggerfall');
+  assert.equal(seatHoldingPixel([], [50, 70]), null);
+  // the watch's acts read a street the same way: the cell that holds the page's pixel, never a dungeon
+  assert.equal(seatHoldingPixel(road, [50, 70], 'street'), 'world:3,4');
+  assert.equal(seatHoldingPixel(['world:-3,4', 'world:3,-2'], [-40, 70], 'street'), 'world:-3,4', 'a street past the Bay');
+  assert.equal(seatHoldingPixel(['world:3,4', 'interior:m12.3'], [50, 70], 'street'), 'interior:m12.3', 'in a building the building');
+  assert.equal(seatHoldingPixel(['dungeon:m7'], [50, 70], 'street'), null);
   assert.ok(SEAT_CELLS_MAX >= 2, 'room for the page\'s own cell and a neighbour\'s');
 });
