@@ -40,6 +40,12 @@ page's site, as on the VPS. The page's script stops rather than replace a Caddyf
 its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page, with the staff page at
 `/staff/`, answers at `beta.daggerfalljs.dev` once that name points at the box.
 
+**Names from live.** `betaConfigs.mjs` blanks every staff, Discord and Patreon list in live's config, so no live
+name is staff on the beta. The title lists stay (`BETA_TITLE_LISTS`), since the beta holds live's players. Each
+gives its players a title, a glyph or an aura, and nothing they may do. The Dungeon Master's and the Shadow Fang's
+lists stay blank, since their glyphs open staff commands. A list live's config gains later is blank on the beta
+until it is named there.
+
 **The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
 leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
 cores; at 800, the relay used about 3. The VPS's 18 cores hold the account service's store and 8 workers, the page

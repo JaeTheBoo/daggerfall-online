@@ -19,7 +19,9 @@ import { handOverModeOf, unprovedKeptOf } from '../../src/net/realm/handOverLaw.
 import { lostByHome } from '../../server-account/src/lostSpoils.js';
 import { metricsOn } from '../../server-account/src/staffMetrics.js';
 import { METRICS_MODES, metricsFromEnv } from '../../src/net/metricsLaw.js';
-import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
+import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, BETA_TITLE_LISTS, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
+import { TIER_LISTS, TIER_GLYPH } from '../../server-account/src/titles.js';
+import { STAFF_GLYPHS } from '../../src/net/staffCommands.js';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
 const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -360,6 +362,23 @@ test("the beta's own developers: no live name is staff on the beta, and the beta
   for (const line of ['if [ -n "$BETA_DEVELOPERS" ]; then', 'elif [ -f "$DEVELOPERS_KEPT" ]; then', '  BETA_DEVELOPERS=$(head -n 1 "$DEVELOPERS_KEPT")'])
     assert.ok(vs.includes(line), line);
   assert.ok(vs.includes('"$BETA_DEVELOPERS" > "$DEVELOPERS_KEPT"'), 'a named list is written down');
+});
+
+test("the beta keeps live's title lists, so live's players wear them there, and every other name list is blank", () => {
+  const live = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const beta = betaAccountToml(live).split('\n');
+  const lists = [...live.matchAll(/^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm)].map(([line, name]) => ({ line, name }));
+  for (const name of BETA_TITLE_LISTS) assert.ok(lists.some((list) => list.name === name), `${name} is a list live's config names`);
+  for (const { line, name } of lists) {
+    const kept = BETA_TITLE_LISTS.includes(name);
+    assert.ok(beta.includes(kept ? line : `${name} = ""`), kept ? `${name} keeps live's names` : `${name} is blank`);
+  }
+  // a kept list's glyph opens no staff command
+  const glyphOfList = Object.fromEntries(Object.entries(TIER_LISTS).map(([title, list]) => [list, TIER_GLYPH[title]]));
+  for (const name of BETA_TITLE_LISTS) assert.equal(STAFF_GLYPHS.includes(glyphOfList[name]), false, `${name} carries no staff glyph`);
+  for (const name of ['DUNGEON_MASTER_HANDLES', 'SHADOW_FANG_HANDLES', 'DEVELOPER_HANDLES', 'MODERATOR_HANDLES', 'OWNER_KEYS']) assert.ok(beta.includes(`${name} = ""`), name);
+  // a list live's config gains later is blank on the beta until it is named a title list
+  assert.ok(betaAccountToml('[vars]\nNEWCOMER_HANDLES = "Alpha"\n').split('\n').includes('NEWCOMER_HANDLES = ""'));
 });
 
 test("beta stack: the front believes a bot's own address from each load box the caller names, commas between them", () => {
