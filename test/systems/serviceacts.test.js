@@ -36,7 +36,10 @@ import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { LOCATION_TYPES } from '../../src/formats/mapsFile.js';
 import { countryOrdinal, countryPlaceId } from '../../src/world/tamrielCountry.js';
 import { DAYS_PER_YEAR } from '../../src/systems/gameDate.js';
-import { HEARTS_DAY, MAX_RENTAL_DAYS, rentalDecision } from '../../src/systems/tavern.js';
+import { HEARTS_DAY, MAX_RENTAL_DAYS, rentalDecision, findRentedRoom } from '../../src/systems/tavern.js';
+import { LAYOUT_MODS, LAYOUT_MOD_VERSIONS, configureLayoutPins, recordStands, _resetLayoutPins } from '../../src/systems/layoutPins.js';
+import { LAYOUT_ROOM_MODS } from '../../src/world/interior/interiorShared.js';
+import { BUILDING_KEY_0 } from '../../src/systems/talk/talkTopics.js';
 import { skillValue, SKILLS } from '../../src/systems/skills.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { seededRolls } from '../../src/systems/seededRolls.js';
@@ -60,6 +63,10 @@ const KYNARETH = 35;
 const MAGES = 40;
 const COVEN = 300;
 const seatOf = (/** @type {number} */ key, layout = 0) => `interior:m${MAP}.${key + layout * 0x1000000}`;
+/** The layout stamps a room rented under each town pack carries (layoutPins.js layoutStampOf). */
+const VILLAGES = `beautiful-villages@${LAYOUT_MOD_VERSIONS['beautiful-villages']}`;
+const CITIES = `beautiful-cities@${LAYOUT_MOD_VERSIONS['beautiful-cities']}`;
+const BOTH_PACKS = `${CITIES}+${VILLAGES}`;
 const TEMPLE_AT = seatOf(7);
 const GUILD_AT = seatOf(8);
 const TAVERN_AT = seatOf(12, 3);
@@ -339,7 +346,7 @@ test('a room: the tavern\'s price, its end on both clocks, a bed from the seed (
   assert.deepEqual(out.own, { c: -price });
   const bed = Math.floor(seededRolls(`rentRoom:${r}`)() * 4);
   assert.deepEqual(out.set.rentedRooms, [
-    { name: 'The Inn', mapId: MAP, buildingKey: 12, allocatedBedIndex: bed, expiryMinutes: OWN + 3 * DAY, nights: 3, heldEnd: HELD + 3 * DAY },
+    { name: 'The Inn', mapId: MAP, buildingKey: 12, allocatedBedIndex: bed, expiryMinutes: OWN + 3 * DAY, nights: 3, heldEnd: HELD + 3 * DAY, layout: BOTH_PACKS },
   ]);
   assert.deepEqual(out.set.rewardBook, { n: { r: 1 } });
   // a seed that draws past the first bed, in a tavern with four
@@ -352,6 +359,50 @@ test('a room: the tavern\'s price, its end on both clocks, a bed from the seed (
     assert.equal(act('rentRoom', { m: MAP, b: 12, d: 1, k: 0, h: HELD, r, at: TAVERN_AT, ...a }, saveOf({ gold: 1000 })).ok, false, JSON.stringify(a));
   }
   assert.deepEqual(act('rentRoom', { m: MAP, b: 12, d: 3, k: 0, h: HELD, r, at: TAVERN_AT }, saveOf({ gold: 0 })), { ok: false, why: 'You cannot afford the room.' });
+});
+
+test('a room keeps the layout its inn stood in, read off the seat\'s key, so the page finds it at that inn alone (mutants: the layout unstamped; the first building\'s tag read one high)', async () => {
+  MINUTE = 1_000_000;
+  assert.deepEqual(LAYOUT_ROOM_MODS, LAYOUT_MODS, 'the seat key\'s bits are the layout mods, in one order');
+  const inn = { kind: 'interior', name: 'The Inn', building: building(BUILDING_TYPES.Tavern, 0, { beds: 4 }) };
+  /** The layout the realm stamps on a room rented at building `buildingKey` under layout tag `tag`. */
+  const layoutAt = async (/** @type {number} */ buildingKey, /** @type {number} */ tag) => {
+    const at = seatOf(buildingKey, tag);
+    PLACES.set(at, inn);
+    try {
+      const out = act('rentRoom', { m: MAP, b: buildingKey, d: 1, k: 0, h: HELD, r: await seedAt('rentRoom', 0), at }, saveOf({ gold: 1000 }));
+      assert.equal(out.ok, true, `${at}: ${out.why}`);
+      return out.set.rentedRooms[0].layout;
+    } finally {
+      PLACES.delete(at);
+    }
+  };
+  assert.equal(await layoutAt(30, 0), undefined, 'Daggerfall\'s own town: no stamp, as tavern.js writes none');
+  assert.equal(await layoutAt(31, 1), VILLAGES);
+  assert.equal(await layoutAt(32, 2), CITIES);
+  assert.equal(await layoutAt(33, 3), BOTH_PACKS);
+  assert.equal(await layoutAt(BUILDING_KEY_0, 0), undefined, 'the first building of a first block, its key the tag\'s own size');
+  assert.equal(await layoutAt(BUILDING_KEY_0, 1), VILLAGES);
+  assert.equal(await layoutAt(BUILDING_KEY_0, 3), BOTH_PACKS);
+
+  // the page whose town both packs lay out: the realm's room stands at its inn and is no other inn's
+  const town = 4217;
+  configureLayoutPins({
+    vendorOn: () => true,
+    vendorVersion: (/** @type {string} */ vendor) => /** @type {any} */ (LAYOUT_MOD_VERSIONS)[vendor],
+    locationKeyOfMapId: (/** @type {number} */ mapId) => (mapId === MAP ? town : null),
+  });
+  try {
+    const out = act('rentRoom', { m: MAP, b: 12, d: 1, k: 0, h: HELD, r: await seedAt('rentRoom', 0), at: TAVERN_AT }, saveOf({ gold: 1000 }));
+    const rooms = out.set.rentedRooms;
+    assert.equal(recordStands(rooms[0]), true, 'stamped in the layout the page stands its town in');
+    assert.equal(findRentedRoom(rooms, MAP, 12), rooms[0], 'at the inn it was rented at');
+    assert.equal(findRentedRoom(rooms, MAP, 99), null, 'and at no other inn of the town');
+    const { layout, ...unstamped } = rooms[0];
+    assert.equal(findRentedRoom([unstamped], MAP, 99), unstamped, 'an unstamped room is found at every inn');
+  } finally {
+    _resetLayoutPins();
+  }
 });
 
 test('a room in a tavern with no rest marker has its one bed (mutants: the floor of one dropped)', async () => {

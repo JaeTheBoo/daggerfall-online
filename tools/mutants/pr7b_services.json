@@ -44,8 +44,8 @@
   {
     "name": "SERVICES-the-held-end-dropped",
     "file": "src/systems/serviceActs.js",
-    "old": "expiryMinutes: own + span, nights: a.d, heldEnd: held + span });",
-    "new": "expiryMinutes: own + span, nights: a.d });",
+    "old": "expiryMinutes: own + span, nights: a.d, heldEnd: held + span };",
+    "new": "expiryMinutes: own + span, nights: a.d };",
     "tests": ["test/systems/serviceacts.test.js"]
   },
   {
