@@ -111,6 +111,28 @@ location index in the game alone, so its authored city stands as a bare spot, wi
 the place before Start Event. The tests are `staffevents.test.js` and `staffeventtoybox.test.js`, and the mutant
 records `tools/mutants/staff-events-tab.json`.
 
+**The world's other events** (`staff/app/worldEvents.js`). The look the hub answers carries a `world` block
+(`server/src/staffWorld.js`), and `/v1/staff/events` hands it to the page as `world`, with the seats' battles as
+`seats`. The page may not load the relay's laws, so the hub reads each clock-run event's instants from its own law:
+each lane's Dagon's Breach, the Sea Serpent, each station's ketch and the festival's starfall. It adds what only it
+knows: each lane's Abyss Dungeon, the sites players agree a gate or the serpent stands at, whether either fell, and the
+Elite Breaches live. A filter a kind shows or hides it on the map and in the list, and a click shows its details. Staff
+watch these events and end none of them.
+
+**Where each one stands.** A gate or the serpent stands at the site players agree on, and is listed with no place
+until two agree. A ketch stands over her station's city, found among the towns the page has. A risen Abyss Dungeon
+stands at the middle of its region's towns, since the hub names its region and each game finds its site. A wild
+Dwarven Dragon is in the look only from its landing (the dragon law's `dragonSeedTold`), at its map cell's middle, and
+the page drops one the hub said early. A town raid stands at its town where the operator pinned the raids' towns table,
+and is left out where none is pinned. A seat's battle stands at its witnessed seat. Starfall says when no star falls,
+and the Elite Breaches have no place: each is instanced. The lanes at rest from Abyss Dungeons are one line.
+
+**Raising an Abyss Dungeon.** Abyss Dungeon in the side list posts `{ op: 'abyss', lane, region }`: a lane, and the
+census's pick (-2), its great cities (-1) or a region of that lane's own (`Staff-Events.md`). It rises now, with no
+rest or province's turn to wait for. It is refused while one stands on that lane, in a region with no town to rise by,
+or off the lane's regions. The tests are `staffworld_relay.test.js` and `staffworld_page.test.js`, and the mutant
+records `tools/mutants/staff-world-events.json`.
+
 ## Tests
 
 `staffgamedoor.test.js` holds the door and the struck list. `staffcharacters.test.js` holds the Characters routes,

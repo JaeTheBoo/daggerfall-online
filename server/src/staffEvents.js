@@ -64,6 +64,8 @@ import { mintStaffReceipt } from '../../src/net/staffEvent/staffEventReceipt.js'
 import { SOCIAL_ROOM, worldRoom, mapPixelOfWire } from '../../src/net/wire.js';
 import { junkOutsideCover, cellCall } from './cellNodes.js'; // COST-2 (b): a word in a cell this socket covers, or junk; part two: the event's cell reached through the tree
 import { verifyOrder } from '../../src/net/identityToken.js';
+import { staffAbyssAsk } from '../../src/net/staffEvent/staffEventLaw.js';
+import { worldLook, raiseAbyss } from './staffWorld.js'; // the world's other events, and an Abyss Dungeon raised now
 
 /** The hub's book in storage: `{ l: StaffEvent[], b: [id, board][] }` - THE REWARD: `b` the boards of the last events whose boss fell. */
 export const STAFF_EVENTS_KEY = 'sevents';
@@ -80,8 +82,8 @@ export const SEV_BOOK_MISS_MS = 5_000;
 export const SEV_BOARDS_KEPT = 2 * STAFF_EVENTS_MAX;
 /** How long a hub or cell waits on the other, ms. */
 const CALL_MS = 3_000;
-/** The door's ops. */
-export const STAFF_EVENT_OPS = Object.freeze(['start', 'end', 'boss', 'look']);
+/** The door's ops. `abyss` raises an Abyss Dungeon now (staffWorld.js). */
+export const STAFF_EVENT_OPS = Object.freeze(['start', 'end', 'boss', 'look', 'abyss']);
 
 const json = (/** @type {any} */ o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
@@ -215,7 +217,14 @@ export async function takeStaffEventOrder(room, c, now) {
     await tellCell(room, e, { id: e.id, op: 'boss', fb: e.fb });
     return { ok: true, l: lookOf(room) };
   }
-  return { ok: true, l: lookOf(room), bd: [...room._sevBoards] }; // look - THE REWARD: and the boards kept, by event
+  if (c.op === 'abyss') {
+    const ask = staffAbyssAsk(c.ev);
+    if (!ask) return { ok: false, why: 'abyss-lane' };
+    const raised = await raiseAbyss(room, ask, now);
+    return raised.ok ? { ok: true, l: lookOf(room), w: await worldLook(room, now) } : { ok: false, why: `abyss-${raised.why}`, l: lookOf(room) };
+  }
+  // look - THE REWARD: and the boards kept, by event; and the world's other events (staffWorld.js)
+  return { ok: true, l: lookOf(room), bd: [...room._sevBoards], w: await worldLook(room, now) };
 }
 
 /**

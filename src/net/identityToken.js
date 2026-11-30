@@ -120,7 +120,7 @@
 // and node 22 - and in none of the shared globals lists, because this
 // is the first module in src/net/ to need it.
 
-import { validStaffEvent, STAFF_EVENT_ID_RE } from './staffEvent/staffEventLaw.js'; // STAFF-EVENT: a staff event order's event
+import { validStaffEvent, STAFF_EVENT_ID_RE, staffAbyssAsk } from './staffEvent/staffEventLaw.js'; // STAFF-EVENT: a staff event order's event
 import { sanitizeName, NAME_MAX, streamsFoes } from './wire.js';
 import { GUILD_ID_RE, GUILD_TAG_RE, GUILD_MEMBER_RE } from './guild/guildLaw.js'; // GUILD1c: a guild rides the token - the law's own three shapes
 import { ribbonClaimOk } from './heraldryLaw.js'; // SEASON1 part two: a Season's banner ribbon - heraldryLaw.js imports nothing, so the worker's graph stays flat
@@ -1080,8 +1080,9 @@ export function orderValid(c) {
     if (!Number.isSafeInteger(c[staffField]) || c[staffField] < (c.o === 'freeze' ? 0 : 1)) return false;
   } else if (c.fz !== undefined || c.sl !== undefined) return false;
   // STAFF-EVENT: a staff event's order is `{o:'sevent', s, op, ev?, ei?, i, e}` - staff member `s` staging an event (`op`
-  // start, `ev` the event whole), ending one (`end`), calling its boss (`boss`) or reading the book (`look`), `ei` the
-  // event's id - and carries nothing else; no other kind carries `op`, `ev` or `ei`
+  // start, `ev` the event whole), ending one (`end`), calling its boss (`boss`), reading the book (`look`) or raising an
+  // Abyss Dungeon now (`abyss`, `ev` its lane and region), `ei` the event's id - and carries nothing else; no other kind
+  // carries `op`, `ev` or `ei`
   if (c.o !== 'sevent' && (c.op !== undefined || c.ev !== undefined || c.ei !== undefined)) return false;
   if (c.o === 'sevent' && !staffEventOrderValid(c)) return false;
   // YARD-CELL YC2: a yard order is `{o:'yard', s, m, c, v, i, e}` and carries nothing else; no other kind carries `m`, `c` or `v`
@@ -1098,6 +1099,7 @@ function staffEventOrderValid(c) {
   if (c.op === 'start') return c.ei === undefined && validStaffEvent(c.ev) !== null;
   if (c.op === 'end' || c.op === 'boss')
     return c.ev === undefined && typeof c.ei === 'string' && STAFF_EVENT_ID_RE.test(c.ei);
+  if (c.op === 'abyss') return c.ei === undefined && staffAbyssAsk(c.ev) !== null;
   return c.op === 'look' && c.ev === undefined && c.ei === undefined;
 }
 

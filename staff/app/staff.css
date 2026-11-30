@@ -240,4 +240,10 @@ button { cursor: pointer; user-select: none; }
 .events .btn.start { padding: 7px 14px; font-weight: 600; border-color: var(--focus); }
 .events .btn.start:disabled { border-color: var(--line); color: var(--faint); }
 @media (max-width: 1000px) { .events .eventsgrid, .events .eventsbelow { grid-template-columns: minmax(0, 1fr); } }
+/* The Events tab's world events: a filter a kind, each kind's swatch, and the rows with no place on the map. */
+.events .filters { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 6px 11px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--dim); }
+.events .filter { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.events .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; margin-right: 5px; }
+.events .worldrow { display: flex; align-items: baseline; gap: 2px; }
+.events .field[hidden], .events .placeline[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -30,6 +30,7 @@ export const START_KINDS = Object.freeze([
   { key: 'staff', words: 'Staff event', about: 'Packs of monsters you choose, a kill meter and a mini boss.' },
   { key: 'invasion', words: 'Invasion', about: 'Ten waves of one monster family, then their lord. It begins ten minutes after it is started.' },
   { key: 'dragon', words: 'Dragon Attack', about: 'The Dwarven Dragon comes down on a town. It begins ten minutes after it is started.' },
+  { key: 'abyss', words: 'Abyss Dungeon', about: 'A Hollow rises now on a lane where none stands. Players must find it.' },
 ]);
 /** The invasion families, as the toybox offers them. */
 export const FAMILIES = INVASION_FAMILIES.map((family) => ({ key: family.id, words: family.label }));

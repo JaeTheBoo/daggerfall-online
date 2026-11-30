@@ -112,6 +112,17 @@ staging (`server-account/src/toyboxStaging.js` `stageToyboxEvent`), so both door
 there does, and its audit row is `toybox-event` on that session's key. The staff page's Events tab sends it
 (`Staff-Page.md`).
 
+**An Abyss Dungeon raised now.** `/v1/staff/event` `{ op: 'abyss', lane, region }` sends the order `op: 'abyss'`, `ev`
+its `{ ln, rg }` (`staffEventLaw.js` `staffAbyssAsk`). The hub raises it through its own director's record, save and
+fan (`server/src/staffWorld.js` `raiseAbyss`, `sdLaw.js` `sdStaffRise`): the next slot on that lane, now, with no
+rest, no province's turn and no cap to wait for. A region of -2 is the census's pick, as the director's own; -1 is the
+lane's great cities. The refusals are `event-abyss-standing` (409), and `event-abyss-lane` and `event-abyss-region`
+(400). The audit row is `abyss-start`, with the lane and region asked.
+
+**The world block.** The book's `look` also answers `w`: every other world event the hub can say
+(`server/src/staffWorld.js` `worldLook`), each part null where the hub could not read it. The law door hands it back
+beside the book.
+
 **Before it begins.** The hub's book says it to every player online. Every screen announces it on the World Events
 board as kind `invasion`, whatever the region (`src/systems/toybox/toyboxNews.js`). The Timers window counts to `go`
 (`src/systems/toybox/toyboxMarks.js`). Nothing stands and no word counts before `go`: the game holds no one in it
@@ -232,6 +243,8 @@ Expansion's Troll (`MonsterBase.mdb.csv` row 272); hand-to-hand still lands, as 
 - `tools/eventKinds.mjs` - regenerates the panel's kind list from the game's registry
 - `test/server/staffevent_relay.test.js` - the relay's half
 - `test/server/staffeventtoybox.test.js` - the staff page's toybox op
+- `server/src/staffWorld.js` - the world block on the look, and an Abyss Dungeon raised now
+- `test/server/staffworld_relay.test.js` - the world block, the Abyss op, and the service's half of both
 - `test/server/eventkills_relay.test.js`, `test/server/gameserver_eventkills.test.js`, `test/scenes/gseventtag.test.js` -
   the game server's kills, from the page's ask to the meter
 
