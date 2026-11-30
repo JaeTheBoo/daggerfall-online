@@ -88,6 +88,7 @@ import {
 } from '../../src/net/repairLaw.js'; // SUMMON-REPAIR: the repair's law, the tool's too; PURSE-MEND: the mend's; STAFF-SET-BANK: the bank set's
 import { lawSigOf } from './verdict.js'; // PURSE-MEND: the signature the purse's finding stands under
 import { isHandleShaped } from '../../src/net/handleShape.js'; // SUMMON-REPAIR: an account named by its handle
+import { tellServiceMove } from './liveMove.js';
 import { wealthOf, goldOf } from './judge.js'; // STAFF-SET-BANK: and a bank's gold as the judge counts it
 import { grantsMeasure } from './grants.js'; // GRANT2: the spawn grants' measure (bible/11-Multiplayer/Spawn-Grants.md section 12)
 import { progressConfig, progressConfigOf, forgetProgressConfig, PROGRESS_LINE, PROGRESS_STREAMS } from './progress.js'; // INT17: the progression claims' line
@@ -378,10 +379,17 @@ export async function reviewAct(ctx, player, env, act, body = {}) {
     ]);
     return { ok: true };
   }
-  if (act === 'repair') return repairAct(ctx, row, by, note, body);
-  if (act === 'mend') return mendAct(ctx, row, by, note, body); // PURSE-MEND
-  if (act === 'bank') return bankAct(ctx, row, by, note, body); // STAFF-SET-BANK
-  if (act === 'letter') return letterAct(ctx, row, by, note, body); // GUILD-LETTER-FIX
+  // an act that moved a playing character's record ends its game at once, so its home holds no save from before it
+  // (liveMove.js); an answer repeated from a ticket already spent moved nothing and tells nobody. `live` is said only
+  // when a game was sent to the title screen, so every other answer reads as it always did
+  const told = async (/** @type {any} */ answer) => {
+    if (!answer || 'error' in answer || answer.repeat === true || !Number.isSafeInteger(answer.seq)) return answer;
+    return (await tellServiceMove(ctx, env, row, answer.seq)) ? { ...answer, live: true } : answer;
+  };
+  if (act === 'repair') return told(await repairAct(ctx, row, by, note, body));
+  if (act === 'mend') return told(await mendAct(ctx, row, by, note, body)); // PURSE-MEND
+  if (act === 'bank') return told(await bankAct(ctx, row, by, note, body)); // STAFF-SET-BANK
+  if (act === 'letter') return told(await letterAct(ctx, row, by, note, body)); // GUILD-LETTER-FIX
   if (act === 'rollback') {
     if (row.dead_at != null) return { error: 'dead' };
     if (!row.clean_obj || !bucket) return { error: 'no-clean' };
@@ -410,7 +418,7 @@ export async function reviewAct(ctx, player, env, act, body = {}) {
     if (!moved.meta.changes) return { error: 'no-clean' };
     await staffFinding(db, row, nowS, { act: 'rollback', by, note, from: row.seq, to: row.clean_seq }).run();
     await dropObjects(bucket, [row.prev === row.clean_obj ? null : row.prev]); // the save before the one rolled away: nothing names it now
-    return { ok: true, seq: row.seq + 1 };
+    return told({ ok: true, seq: row.seq + 1 });
   }
   return { error: 'body' };
 }

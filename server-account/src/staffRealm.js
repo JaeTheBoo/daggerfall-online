@@ -1136,11 +1136,12 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       return said('item-give', row.player, detail, { error: 'seq' });
     }
     await dropObjects(c.bucket, [prep.prev]);
+    const live = await tellServiceMove(ctx, env, row, prep.seq);
     return said(
       'item-give',
       row.player,
       { ...detail, from: row.seq, to: prep.seq },
-      { ok: true, seq: prep.seq, piece: g.item, playing: playing(row) },
+      { ok: true, seq: prep.seq, piece: g.item, playing: playing(row), live },
     );
   }
 

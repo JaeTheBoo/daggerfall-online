@@ -138,5 +138,45 @@
     "tests": [
       "test/staff/staffcharacters_page.test.js"
     ]
+  },
+  {
+    "name": "STAFF-LIVE-gift-tells-nobody",
+    "file": "server-account/src/staffRealm.js",
+    "old": "    const live = await tellServiceMove(ctx, env, row, prep.seq);\n    return said(\n      'item-give',",
+    "new": "    const live = false;\n    return said(\n      'item-give',",
+    "why": "a gift to a character in play waits for its home to commit over it",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-LIVE-repair-tells-nobody",
+    "file": "server-account/src/review.js",
+    "old": "    return (await tellServiceMove(ctx, env, row, answer.seq)) ? { ...answer, live: true } : answer;",
+    "new": "    return answer;",
+    "why": "a bank set, a mend, a repair or a letter on a character in play reaches no game",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-LIVE-repeat-tells-again",
+    "file": "server-account/src/review.js",
+    "old": "if (!answer || 'error' in answer || answer.repeat === true || !Number.isSafeInteger(answer.seq)) return answer;",
+    "new": "if (!answer || 'error' in answer || !Number.isSafeInteger(answer.seq)) return answer;",
+    "why": "a spent ticket asked again sends a game to the title screen for nothing",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-LIVE-rollback-tells-nobody",
+    "file": "server-account/src/review.js",
+    "old": "    return told({ ok: true, seq: row.seq + 1 });",
+    "new": "    return { ok: true, seq: row.seq + 1 };",
+    "why": "a rollback of a character in play reaches no game",
+    "tests": [
+      "test/server/stafflivemove.test.js"
+    ]
   }
 ]

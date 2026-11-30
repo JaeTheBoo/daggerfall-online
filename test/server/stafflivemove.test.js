@@ -13,6 +13,7 @@ import { SAFE_LAW_PATH } from '../../src/net/wire.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { applyRarity } from '../../src/systems/loot/lootRarity.js';
 import { seeded } from '../honestItems.mjs';
+import { createBankAccounts } from '../../src/systems/banking.js';
 
 const { subtle } = globalThis.crypto;
 const nowSeconds = () => Math.floor(Date.now() / 1000);
@@ -142,4 +143,31 @@ test("a Moderator opens no staff session at the game door, so no act of theirs r
   const door = await service.call(STAFF_GAME_DOOR_PATH, {}, moderator.secret);
   assert.deepEqual([door.status, door.body], [403, { error: 'staff-admin' }]);
   assert.equal(service.orders.length, 0);
+});
+
+test("a gift, a bank set and a rollback on a character in play tell the relay too, and an answer says so only when a game went", async () => {
+  const service = await stand();
+  const banks = createBankAccounts().map((account) => ({ ...account, accountGold: account.regionIndex === 17 ? 700 : 0 }));
+  const player = await service.seat('Giftee', freshSave({ name: 'Giftee', goldPieces: 10, bankAccounts: banks }));
+  const lease = () => service.env.DB._raw.prepare("UPDATE realm_characters SET lease = 'f'||substr(hex(randomblob(16)),2), lease_at = ? WHERE id = ?").run(nowSeconds(), player.id);
+
+  const given = await service.admin('/v1/staff/item/give', { id: player.id, template: 131, count: 5, seq: service.row(player.id).seq, confirm: true, reason: 'testing', note: 'arrows' });
+  assert.deepEqual([given.status, given.body.live], [200, true], JSON.stringify(given.body));
+  lease();
+  const banked = await service.admin('/v1/staff/fix/bank', { id: player.id, ticket: 'live-bank-1', note: 'set from the ticket', was: 700, gold: 100 });
+  assert.deepEqual([banked.status, banked.body.live], [200, true], JSON.stringify(banked.body));
+  lease();
+  const again = await service.admin('/v1/staff/fix/bank', { id: player.id, ticket: 'live-bank-1', note: 'set from the ticket', was: 700, gold: 100 });
+  assert.deepEqual([again.body.repeat, again.body.live], [true, undefined], 'a spent ticket moves nothing and tells nobody');
+  const roller = await service.seat('Roller', freshSave({ name: 'Roller', goldPieces: 40 }));
+  assert.ok(service.row(roller.id).clean_obj && service.row(roller.id).lease, 'a clean save to go back to, and in play');
+  const rolled = await service.admin('/v1/staff/rollback', { id: roller.id, confirm: true, note: 'back to clean' });
+  assert.deepEqual([rolled.status, rolled.body.live], [200, true], JSON.stringify(rolled.body));
+  const claims = await service.claimsOf();
+  assert.deepEqual(claims.map((order) => [order.ci, order.sq]), [[player.id, given.body.seq], [player.id, banked.body.seq], [roller.id, rolled.body.seq]]);
+
+  // at rest, the answer reads as it always did: no `live` word at all
+  service.env.DB._raw.prepare('UPDATE realm_characters SET lease = NULL WHERE id = ?').run(player.id);
+  const quietBank = await service.admin('/v1/staff/fix/bank', { id: player.id, ticket: 'live-bank-2', note: 'set from the ticket', was: 100, gold: 50 });
+  assert.deepEqual([quietBank.status, 'live' in quietBank.body, service.orders.length], [200, false, 3], JSON.stringify(quietBank.body));
 });

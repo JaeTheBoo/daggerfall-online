@@ -82,7 +82,7 @@
   {
     "name": "GUILD-LETTER-FIX-act-unwired",
     "file": "server-account/src/review.js",
-    "old": "  if (act === 'letter') return letterAct(ctx, row, by, note, body); // GUILD-LETTER-FIX\n  if (act === 'rollback') {",
+    "old": "  if (act === 'letter') return told(await letterAct(ctx, row, by, note, body)); // GUILD-LETTER-FIX\n  if (act === 'rollback') {",
     "new": "  if (act === 'rollback') {",
     "tests": [
       "test/server/staffguildletter.test.js"
