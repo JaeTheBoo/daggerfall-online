@@ -22,6 +22,10 @@ authors' edits over the player's own MAPS.BSA and BLOCKS.BSA (`02-Formats/World-
   town exactly that layout. A pinned town is rebuilt when a load changes its answer. A deed whose town cannot stand in
   its layout sleeps (`src/systems/banking.js` `deedStands`): no door, cupboard, bed or sale by it. A town is released
   once nothing holds it.
+- **A room in a changed town.** A rented room carries its inn's layout. Online the realm reads it off the inn's room
+  key (`src/systems/serviceActs.js` `tavernSeat`). A room whose town now stands in another layout is offered at every
+  inn of the town, so its days are not lost (`src/systems/tavern.js` `findRentedRoom`). The player sleeps, and the
+  innkeeper welcomes the player back, only at an inn whose bed is held (`bedHeldHere`).
 - **Cached interiors and discoveries.** An interior's cached scene is restored only into its layout; a house's scene
   for another layout is kept unrestored. A town's discovered buildings are forgotten when its layout moved
   (`src/systems/discovery.js` `pruneDiscoveryLayouts`).

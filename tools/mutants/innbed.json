@@ -1,0 +1,42 @@
+[
+ {
+  "name": "INN-BED-greeting-by-the-room-alone",
+  "file": "src/ui/enhanced/enhancedTavern.js",
+  "old": "  return bedHere ? `Welcome back to ${name}. Your room is still yours.`",
+  "new": "  return room ? `Welcome back to ${name}. Your room is still yours.`",
+  "tests": [
+   "test/ui/enhanced/enhancedTavernGreeting.test.js"
+  ],
+  "why": "every inn of a town whose room was rented in another layout welcomes the player back, and the bed refuses them"
+ },
+ {
+  "name": "INN-BED-held-bed-unread",
+  "file": "src/systems/tavern.js",
+  "old": "  !!room && !!sceneCache && containsPermanentScene(sceneCache, interiorSceneName(mapId, buildingKey));",
+  "new": "  !!room;",
+  "tests": [
+   "test/ui/enhanced/enhancedTavernGreeting.test.js"
+  ],
+  "why": "a room found at another inn of its town reads as a bed held there"
+ },
+ {
+  "name": "INN-BED-room-layout-unstamped",
+  "file": "src/systems/serviceActs.js",
+  "old": "    rooms.push(stampLayout(fresh, seat ? seat.layout : layoutStampOfMapId(a.m)));",
+  "new": "    rooms.push(fresh);",
+  "tests": [
+   "test/systems/serviceacts.test.js"
+  ],
+  "why": "the realm's room reads as rented in Daggerfall's own town, and the page finds it at every inn of a town the town mods lay out"
+ },
+ {
+  "name": "INN-BED-first-building-tag-one-high",
+  "file": "src/systems/serviceActs.js",
+  "old": "  const tag = (roomKey - buildingKey) / LAYOUT_TAG;",
+  "new": "  const tag = Math.floor(roomKey / LAYOUT_TAG);",
+  "tests": [
+   "test/systems/serviceacts.test.js"
+  ],
+  "why": "a room at the first building of a town's first block is stamped one layout too high"
+ }
+]
