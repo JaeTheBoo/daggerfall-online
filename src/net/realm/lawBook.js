@@ -7,6 +7,7 @@
 // It rides the held clock as `lb` (heldClock.js).
 import { CRIMES } from '../../systems/crimes.js';
 import { REGION_NAMES } from '../../formats/mapsTables.js';
+import { isCellRoom } from '../wire.js';
 
 /** The crimes the server sees, the lightest first by the court's base penalty (court.js BASE_PENALTY): a graver one
  *  takes the place of the one kept, a lighter one does not. A door's bash (seatBash.js) is the two breakings in.
@@ -15,8 +16,11 @@ export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRI
 /** The crimes a court may try: the ones the server sees, and the watch's own charge on a name it knows.
  *  @type {readonly number[]} */
 export const TRIED_CRIMES = Object.freeze([...LAW_CRIMES, CRIMES.Criminal_Conspiracy]);
-/** A seat a crime is kept with: a town or a building in one (homeSeats.js SEAT_KINDS `town`). */
-const SEAT_RE = /^(?:town|interior):m\d{1,10}(?:\.[\w~-]{1,40})?$/;
+/** A seat a crime is kept with: a town, a building in one, or the road's cell a town's street stands in (homeSeats.js
+ *  SEAT_KINDS `street`). */
+const SEAT_RE = /^(?:(?:town|interior):m\d{1,10}(?:\.[\w~-]{1,40})?|world:-?\d{1,3},-?\d{1,3})$/;
+/** A seat in a town or a building: a place a map id names. */
+const PLACE_SEAT_RE = /^(?:town|interior):(m\d{1,10})(?:\.|$)/;
 /** The most a court's numbers may be: the dearest penalty's units, all coin or all days (court.js MAX_PENALTY). */
 const FINE_MOST = 12_000;
 const DAYS_MOST = 900;
@@ -40,9 +44,9 @@ export const lawMapsOk = (a) => LAW_MAPS.every((k) => a?.[k] === undefined || la
 /**
  * The book: `c` the crime on record and `s` the seat it was done at (both left out for none), `w` 1 when a watchman
  * fell to the character in its chase, `n` the courts opened so far, which seeds each one's rolls, and `t` the trial
- * open: its count `n`, the crime `c` and its seat `s`, the punishment's kind `y` (2 a fine and days, 0 banishment),
- * the fine `f`, the days `d`, `fr` the standing it was charged on. The maps by region (LAW_MAPS); `dm` the drift's last minute.
- * @typedef {{ n: number, c: number, s: string, y: number, f: number, d: number, fr: number }} LawTrial
+ * open: its count `n`, crime `c`, seat `s`, punishment `y` (2 a fine and days, 0 banishment), fine `f`, days `d`,
+ * `fr` the standing charged, `rg` its court's region. The maps by region (LAW_MAPS); `dm` the drift's last minute.
+ * @typedef {{ n: number, c: number, s: string, y: number, f: number, d: number, fr: number, rg?: number }} LawTrial
  * @typedef {{ c?: number, s?: string, w?: 1, n?: number, t?: LawTrial, bn?: Record<string, number>, pd?: Record<string, number>, pn?: Record<string, number>, wr?: Record<string, number>, dm?: number }} LawBook
  */
 
@@ -66,8 +70,9 @@ export function lawTrialOf(v) {
     count(t.f, FINE_MOST) &&
     count(t.d, DAYS_MOST) &&
     Number.isSafeInteger(t.fr) &&
-    Math.abs(t.fr) <= REP_MOST;
-  return ok ? { n: t.n, c: t.c, s: t.s, y: t.y, f: t.f, d: t.d, fr: t.fr } : null;
+    Math.abs(t.fr) <= REP_MOST &&
+    (t.rg === undefined || (count(t.rg) && t.rg < REGIONS));
+  return ok ? { n: t.n, c: t.c, s: t.s, y: t.y, f: t.f, d: t.d, fr: t.fr, ...(t.rg !== undefined ? { rg: t.rg } : {}) } : null;
 }
 
 /** `v` as a law book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {LawBook | null} */
@@ -103,16 +108,33 @@ export function lawCrimeSeen(book, crime, seat, { slain = false } = {}) {
   return out;
 }
 
-/** The place a seat stands in, as a crime is kept and cleared by: its map id's word (`m123`), or null for a seat in
- *  no town. @param {unknown} room */
-export const seatPlaceOf = (room) => (typeof room === 'string' ? (/^(?:town|interior):(m\d{1,10})(?:\.|$)/.exec(room)?.[1] ?? null) : null);
+/** The place a seat stands in, as a crime is kept and cleared by: its map id's word (`m123`), the road's cell itself
+ *  (`world:3,4`), or null for a seat in neither. @param {unknown} room */
+export const seatPlaceOf = (room) =>
+  typeof room !== 'string' ? null : isCellRoom(room) ? room : (PLACE_SEAT_RE.exec(room)?.[1] ?? null);
+/** Whether one of two seats is the road's cell and the other a town or a building: a town's street is a cell, and the
+ *  home holds no map to say which cell a building stands in, so the two do not part a crime (the judge reads it).
+ *  @param {string} seat @param {string} room */
+const streetAndPlace = (seat, room) =>
+  (isCellRoom(seat) && PLACE_SEAT_RE.test(room)) || (isCellRoom(room) && PLACE_SEAT_RE.test(seat));
 
 /**
  * Whether a seat told at `room` takes the character out of the place its crime was done in, so the crime clears as
- * the page's does when it leaves the location (court.js clearCrimeOnLocationExit): another town, a dungeon, the road.
+ * the page's does when it leaves the location (court.js clearCrimeOnLocationExit): another town, a dungeon, another
+ * of the road's cells. A building and a cell do not part it (streetAndPlace).
  * @param {LawBook | null} book @param {string} room
  */
-export const lawSeatLeaves = (book, room) => !!book?.s && seatPlaceOf(room) !== seatPlaceOf(book.s);
+export const lawSeatLeaves = (book, room) =>
+  !!book?.s && !streetAndPlace(book.s, room) && seatPlaceOf(room) !== seatPlaceOf(book.s);
+
+/**
+ * `book` with a crime done in a building kept at the road's cell `room` the character walked out into, so the watch
+ * follows it into the street and the next cell clears it. A crime done in the street stays with its cell when the
+ * character goes indoors: the judge reads whether the building stands in that cell. Else `book` as it stands.
+ * @param {LawBook | null} book @param {string} room @returns {LawBook | null}
+ */
+export const lawFollowedOut = (book, room) =>
+  book?.s && PLACE_SEAT_RE.test(book.s) && isCellRoom(room) ? { ...book, s: room } : book;
 
 /** The drift's week: a standing below zero recovers a point each one (court.js RECOVERY_INTERVAL_MINUTES, pinned by
  *  test). */

@@ -7,6 +7,7 @@
 import { ChoiceWindow } from '../ui/talkWindow.js';
 import { groupHeld } from '../net/realm/heldGroups.js';
 import { actThroughHome, actAskingText, doAct } from '../systems/realmActs.js';
+import { wherePixelArgs } from '../systems/practiceDoor.js';
 import { PLEAS } from '../systems/courtActs.js';
 import { TEXT_COURT_START, TEXT_HOW_CONVINCE, TEXT_FREE_TO_GO, TEXT_FOUND_GUILTY, raiseRepForSentence } from '../systems/court.js';
 import { tallySkill, SKILLS } from '../systems/skills.js';
@@ -56,7 +57,8 @@ function dropped(d, r) {
 /** The trial on the home's answers: the arrest first, then the plea box. @param {CourtDoors} d */
 export function runHeldCourt(d) {
   d.say(actAskingText());
-  doAct(d.entity, 'arrest', d.voluntary ? { v: 1 } : {}, { half: none }).then(d.step((/** @type {any} */ r) => {
+  // on a town's street the page names its pixel, as the street is the road's cell (actKinds.js SEAT_OF `street`)
+  doAct(d.entity, 'arrest', { ...(d.voluntary ? { v: 1 } : {}), ...wherePixelArgs() }, { half: none }).then(d.step((/** @type {any} */ r) => {
     const cr = r?.ok ? r.cr : null;
     const court = heldCourtOf(cr, d.region());
     if (!court) return dropped(d, r);
@@ -130,7 +132,7 @@ function plead(d, court, p) {
     tellDeed({ k: 'pl', o: p === PLEAS.debate ? 0 : 2 });
   }
   d.say(actAskingText());
-  doAct(d.entity, 'plea', { p }, { half: none }).then(d.step((/** @type {any} */ r) => {
+  doAct(d.entity, 'plea', { p, ...wherePixelArgs() }, { half: none }).then(d.step((/** @type {any} */ r) => {
     const v = r?.ok ? r.cr : null;
     if (!v || !OUTCOMES.includes(v.o) || !whole(v.f) || !whole(v.d)) return dropped(d, r);
     Object.assign(court, { fine: v.f, daysInPrison: v.d, law: { ...d.entity.legalRep } });

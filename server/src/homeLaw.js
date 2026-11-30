@@ -1,13 +1,13 @@
 // @ts-check
 // The home's law book where it holds the legal standing (`law:server`; src/net/realm/lawBook.js): the crimes the
-// server saw, kept with the seat the character sat in, and the court's acts (src/systems/courtActs.js) asked on them.
-// A theft the stock caught is the home's own sight; a pocket that failed and a blow on a watchman are the game
-// server's (`crime` events). A crime clears as its page's does: at a release, on a journey, and once the character sits
-// down out of the place it was done in; an open trial does not, and is sentenced (homeSentence.js). The court's words
-// in an act are the home's alone: the page's are dropped.
+// server saw, kept with the seat the character sat in (a town's street is the road's cell), and the court's acts
+// (src/systems/courtActs.js) asked on them. A theft the stock caught is the home's own sight; a pocket that failed and
+// a blow on a watchman are the game server's (`crime` events). A crime clears as its page's does: at a release, on a
+// journey, and once the character sits down out of the place it was done in; an open trial does not, and is
+// sentenced (homeSentence.js). The court's words in an act are the home's alone: the page's are dropped.
 import { groupHeld } from '../../src/net/realm/heldGroups.js';
 import { heldOf, newHeld, heldJourneyed } from '../../src/net/realm/heldClock.js';
-import { lawBookOf, lawCrimeSeen, lawSeatLeaves, lawCleared, lawLeft, lawTrialOpen, lawTrialOf, lawCrimeOk, LAW_MAPS, lawDrift } from '../../src/net/realm/lawBook.js';
+import { lawBookOf, lawCrimeSeen, lawSeatLeaves, lawFollowedOut, lawCleared, lawLeft, lawTrialOpen, lawTrialOf, lawCrimeOk, LAW_MAPS, lawDrift } from '../../src/net/realm/lawBook.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
 import { CRIMES } from '../../src/systems/crimes.js';
 import { seatFor } from './homeSeats.js';
@@ -34,14 +34,15 @@ function lawSet(h, lb) {
 }
 
 /**
- * A crime seen while home `h` sits where it does: kept with the newest town seat, if the newest seat of all is one,
- * as a crime on the road is none (talk.js's roadside pocket). Answers whether the book changed.
+ * A crime seen while home `h` sits where it does: kept with the newest street seat (a town, a building or the road's
+ * cell, as a town's street is one), if the newest seat of all is one: a dungeon's is none. The page asks the court
+ * only for a crime it holds, so one on the open road is never tried. Answers whether the book changed.
  * @param {any} h @param {number} crime @param {{ slain?: boolean }} [o]
  */
 export function lawCrimeAt(h, crime, { slain = false } = {}) {
   if (!lawHeld() || !lawCrimeOk(crime)) return false;
   const rooms = h?.owned?.rooms ?? [];
-  const seat = seatFor(rooms, 'town');
+  const seat = seatFor(rooms, 'street');
   if (!seat || seatFor(rooms, 'any') !== seat) return false;
   const was = JSON.stringify(lawOf(h));
   lawSet(h, lawCrimeSeen(lawOf(h), crime, seat, { slain }));
@@ -55,12 +56,19 @@ export function lawEventsKept(h, evs) {
   return moved;
 }
 
-/** A seat told at `room`: a crime done elsewhere clears, as its page's does on leaving the place; an open trial stays
- *  for the home's sentence (homeSentence.js). Answers whether the crime cleared. @param {any} h @param {string} room @param {boolean} on */
+/** A seat told at `room`: a crime done elsewhere clears, as its page's does on leaving the place, and one done in a
+ *  building follows the character out into the street (lawBook.js lawFollowedOut); an open trial stays for the home's
+ *  sentence (homeSentence.js). Answers whether the book changed. @param {any} h @param {string} room @param {boolean} on */
 export function lawSeated(h, room, on) {
   const book = lawOf(h);
-  if (!on || !book || !lawSeatLeaves(book, room)) return false;
-  lawSet(h, lawLeft(book));
+  if (!on || !book) return false;
+  if (lawSeatLeaves(book, room)) {
+    lawSet(h, lawLeft(book));
+    return true;
+  }
+  const followed = lawFollowedOut(book, room);
+  if (followed === book) return false;
+  lawSet(h, followed);
   return true;
 }
 

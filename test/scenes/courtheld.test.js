@@ -12,6 +12,7 @@ import { setActHome } from '../../src/systems/realmActs.js';
 import { placeChange } from '../../src/net/realm/homeChange.js';
 import { heldSentenceTold } from '../../src/scenes/courtHeld.js';
 import { standingOf } from '../../src/systems/standing.js';
+import { setPracticeHome, setPracticeRoom } from '../../src/systems/practiceDoor.js';
 
 const talkHost = () => createTownTalk({
   renderer: { uploadTexture: () => ({}) }, canvas: { width: 640, height: 400 },
@@ -87,6 +88,32 @@ test('a held court shows the home\'s record and verdict: its standing, its fine 
   X.townTalk.closeOverlay();
   assert.deepEqual(X.log.minutes, [RELEASE_MINUTES]);
   assert.equal(X.player.arrested, false);
+});
+
+test("on a town's street the courtroom names the page's map pixel with the arrest and the plea, as the street is the road's cell; elsewhere nothing (mutants: the pixel unsaid)", async (t) => {
+  t.after(() => {
+    free();
+    setPracticeHome(false);
+    setPracticeRoom(null);
+  });
+  const answers = {
+    arrest: { ok: true, set: {}, cr: { c: CRIMES.Theft, y: 2, f: 200, d: 6 } },
+    plea: { ok: true, set: {}, cr: { o: 'released', f: 100, d: 0, m: RELEASE_MINUTES } },
+  };
+  setPracticeHome(true);
+  setPracticeRoom(() => ({ wherePixel: () => [182, 160] }));
+  const street = heldFlow(answers);
+  street.flow.startCourtFlow(true);
+  await tick();
+  assert.deepEqual(street.home.asked[0].a, { v: 1, o: [182, 160], i: street.home.asked[0].a.i });
+  key(street.townTalk, 'KeyG');
+  await tick();
+  assert.deepEqual(street.home.asked[1].a, { p: 0, o: [182, 160], i: street.home.asked[1].a.i });
+  setPracticeRoom(() => ({ wherePixel: () => null }));
+  const indoors = heldFlow(answers);
+  indoors.flow.startCourtFlow(true);
+  await tick();
+  assert.deepEqual(indoors.home.asked[0].a, { v: 1, i: indoors.home.asked[0].a.i }, 'in a building the seat is the building');
 });
 
 test('a held arrest refused ends the trial with nothing done: no clock, no refill, and the page\'s crime gone (mutants: the page\'s court run on a refusal)', async (t) => {

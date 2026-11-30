@@ -98,6 +98,7 @@ import { MUTE_HZ_MAX, CHAT_HZ_MAX, CHAT_MAX, relaySupportsBan } from './wire.js'
 import { REALM_CHARACTER_RE, tokenBodyOf, TOKEN_MAX_CHARS, mightIssuable } from './identityToken.js';   // AUDIT LEGACY III O1: a wed frame's stamped realm character, by the token's own shape; HIDDEN-UNCOUNTED: a token's hidden mark (tokenHidden)
 import { leaseRoom, relaySupportsLease, LEASE_MS, LEASE_HELD_MS, LEASE_HAND_MIN_MS, LEASE_FRAME_MIN_MS } from './roomLease.js';   // LEASE1: my hub's lease, handed to every lease room I hold
 import { LEASE_WIRE_MAX } from './wire.js';
+import { mapPixelOfWire } from './wire.js';
 /** LEASE1: the frames a lease room's socket sends with no lease ahead of them - the runtime's ping, the hello, a lease. */
 const LEASE_QUIET_RE = /^\{"t":"(?:ping|hello|lease)"/;
 /** STAFF-FREEZE-ASK: past the hub's lease meter by this much - the meter is read where the frame lands, a little after it left. */
@@ -2267,6 +2268,13 @@ export class OnlineSession {
     if (!this._send({ t: 'pose', p: this._poseOut(pose) })) return false;
     this._earOf(this._ws).posed = now; this._lastSent = { ...pose }; this._lastSentAt = now; this.stats.poses++;
     return true;
+  }
+  /** The map pixel of my place in my own cell's room, as the relay reads the cell from it (wire.js cellRoomOfWire), or
+   *  null outside one: a realm act the road's cell seats names it, since a cell spans many places. */
+  wherePixel() {
+    const pose = this._pose;
+    if (!pose || !isCellRoom(this.room) || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) return null;
+    return mapPixelOfWire(pose.x, pose.z);
   }
   /** DLV3: whether a `dv` word would leave now - my socket welcomed (SD-HELLO: `delveOk` is the last welcome's, and a
    *  reconnect's socket opens before its own), in a dungeon's room, at a relay that keeps its encounters. */

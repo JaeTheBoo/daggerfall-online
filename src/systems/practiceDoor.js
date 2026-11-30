@@ -64,6 +64,16 @@ export function sayWhere() {
   if (typeof session?.sayWhere === 'function') session.sayWhere();
 }
 
+/**
+ * The page's map pixel for an act the road's cell may seat (actKinds.js cellSeated): `{ o: [x, y] }` while it stands
+ * in a cell's room, the pixel the relay reads that cell from, else nothing. The judge reads the place under it.
+ */
+export function wherePixelArgs() {
+  const session = homed === true ? online() : null;
+  const pixel = typeof session?.wherePixel === 'function' ? session.wherePixel() : null;
+  return Array.isArray(pixel) ? { o: [pixel[0], pixel[1]] } : {};
+}
+
 /** Whether the game server counts skill `id` where the page stands, so the page tallies none of it. @param {number} id */
 export const servedCounts = (id) =>
   homed && SERVED_COUNTS.includes(id) && served() === true && !(FREE_COUNTS.includes(id) && free() === true);
