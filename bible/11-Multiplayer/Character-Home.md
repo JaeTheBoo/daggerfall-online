@@ -61,6 +61,14 @@ a sea wreck, and a staff take or rollback. Each sets the record's `svc_seq` to t
 `prepareRealmRecord`, `realmTrade.js`, `review.js`). A home's commit does not. Such a write keeps the save's stamp
 (The stamp, below), so only `svc_seq` says it came after a page's save. The checkout and the peek answer it as `svc`.
 
+**A staff act lets the character go at once.** A staff Hold, Remove, Revoke, Release, purge of copies or Remove gold
+clears the record's lease, so the home's next commit is refused, and until then its player plays on with what staff
+took. So after such an act on a row that held a lease, the account service signs a `svcmove` order: the account, the
+character and the sequence the act wrote (`server-account/src/liveMove.js`). The relay's law door hands it to the
+character's home, never the hub (`server/src/staffMove.js`). A home holding that player's character at an older
+sequence lets it go: `lost` with `moved`, close 4410, and the page goes to the title screen
+(`server/src/homeServiceMove.js`). The next join reads the record as staff left it. Any other order moves nothing.
+
 **A commit is a checkpoint.** `realm.js` splits `checkpointRealm` into its reads (`checkpointReads`), its judgement
 and object (`planCheckpoint`) and its settling (`settleCheckpoint`). The tab's checkpoint and the vault's commit both
 run them, so the judge, the ledger, the budget, the first save's law, the ban and the freeze stand the same for both.

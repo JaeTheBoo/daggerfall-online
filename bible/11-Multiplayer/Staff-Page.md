@@ -57,7 +57,9 @@ showed and writes it through `/v1/staff/contested/trail` before it revokes.
 
 **Remove gold and Remove silver** (`staffCharacters.js`). Remove gold lowers the purse through the record's own write,
 never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger, never more
-than the balance. Every door here is an Admin's, asked on each request, and writes its audit row.
+than the balance. Every door here is an Admin's, asked on each request, and writes its audit row. An act on a
+character in play sends its player to the title screen at once, so their game holds the record as the act left it
+(`Character-Home.md`, A staff act lets the character go at once). The answer's `live` says so, and the page says it.
 
 **The struck list.** `POST /v1/staff/struck { from? }` answers `{ players: [{ id, name, handle, strikes, lastAt,
 lastKind, mutedUntil, bannedUntil, banForever, next }], next }`. It lists every account with a strike standing, as

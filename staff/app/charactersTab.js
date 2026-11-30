@@ -6,7 +6,7 @@ import { h, fill } from './dom.js';
 import { placeWords } from './worldFrame.js';
 import { trendCard } from './trendChart.js';
 import {
-  MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
+  MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, actedWords, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
   wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs,
 } from './actionsModel.js';
 
@@ -90,7 +90,7 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
       setStatus(refusalWords(answer.error), true);
       return false;
     }
-    setStatus(doneWords);
+    setStatus(actedWords(doneWords, answer.data));
     if (shownId) await showCharacter(shownId, { quietly: true });
     return true;
   }

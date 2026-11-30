@@ -58,6 +58,12 @@ const REFUSALS = Object.freeze({
   body: 'The request was not complete.',
 });
 
+/** The words said when an act is done: and, where the player was in play, that their game went to the title screen
+ *  (the service's `live`), so they come back to the character as the act left it. */
+export function actedWords(doneWords, data) {
+  return data?.live === true ? `${doneWords} Their game went to the title screen.` : doneWords;
+}
+
 /** A refusal's words. @param {unknown} error */
 export function refusalWords(error) {
   const word = typeof error === 'string' && error ? error : 'error';

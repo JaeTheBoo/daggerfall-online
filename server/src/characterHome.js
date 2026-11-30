@@ -169,6 +169,7 @@ import {
   GS_REC_MAX_BYTES,
   GS_REC_REV_RE,
 } from '../../src/net/realm/charHome.js';
+import { homeServiceMoved } from './homeServiceMove.js';
 
 /** The storage keys: the home's record, and its save in parts under a generation, so a crash mid-write keeps the last. */
 const META = 'home:meta';
@@ -2238,6 +2239,8 @@ export class Character {
       if (raidRegionOfKey(m.w) < 0) return json({ error: 'body' }, 400);
       return json(await this._raided(m.w));
     }
+    // staff moved the record under this checkout: let the character go now (homeServiceMove.js)
+    if (m?.t === 'svc') return json(await homeServiceMoved(this, m));
     if (m?.t !== 'letgo' || typeof m.player !== 'string') return json({ error: 'body' }, 400);
     return json(await this._letGo(m.player));
   }

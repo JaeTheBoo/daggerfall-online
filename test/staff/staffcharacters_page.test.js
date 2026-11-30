@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {
   refusalWords, doorGate, standingWords, holdWords, clickId, countWords, characterLine, locationWords, characterActs,
   itemCardLines, trendGraphs, MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX,
-  TRAIL_FINDINGS, trailNeeded,
+  TRAIL_FINDINGS, trailNeeded, actedWords,
 } from '../../staff/app/actionsModel.js';
 import { createStaffDoor, keptSession, GAME_DOOR_PATH, STAFF_SESSION_HEADER, STAFF_TOKEN_KEY } from '../../staff/app/staffDoor.js';
 import { actionsMockAnswer } from '../../staff/app/actionsMock.js';
@@ -204,4 +204,10 @@ test("a revoke asks for the trail only where this character's own copy mark has 
   assert.equal(trailNeeded(look([{ char_id: 'r1', trail_at: null }], { key: null }), 'r1'), false, 'no ledger key to check');
   assert.equal(trailNeeded(null, 'r1'), false);
   assert.deepEqual(TRAIL_FINDINGS.map((finding) => finding.key), ['copier', 'innocent', 'unclear']);
+});
+
+test('an act on a character in play says its player went to the title screen, and one on a character at rest does not', () => {
+  assert.equal(actedWords('Held Ebony Longsword.', { ok: true, live: true }), 'Held Ebony Longsword. Their game went to the title screen.');
+  assert.equal(actedWords('Held Ebony Longsword.', { ok: true, live: false, playing: true }), 'Held Ebony Longsword.', 'the home let nothing go');
+  assert.equal(actedWords('Held Ebony Longsword.', null), 'Held Ebony Longsword.');
 });
