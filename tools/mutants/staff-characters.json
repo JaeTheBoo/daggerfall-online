@@ -62,8 +62,8 @@
   {
     "name": "STAFF-CHARACTERS-silver-past-balance",
     "file": "server-account/src/staffCharacters.js",
-    "old": "MIN(?3, balance)",
-    "new": "?3",
+    "old": "const removing = Math.min(asked, await balanceOf(db, account.id));",
+    "new": "const removing = asked;",
     "why": "Remove silver takes more than the account holds",
     "tests": [
       "test/server/staffcharacters.test.js"

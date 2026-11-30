@@ -132,7 +132,7 @@ export const STAFF_STATUS = Object.freeze({
   'staff-note': 400, 'staff-reason': 400, 'staff-remove-pending': 409, 'staff-no-piece': 409, 'staff-trail': 409, 'staff-evidence': 404, 'staff-evidence-gone': 409,
   'no-dupes': 409,   // STAFF-PURGE-DUPES: this character has no copy marks to destroy
   // the Characters tab (staffCharacters.js): an amount out of bounds, a purse with no gold, an account with no silver
-  'bad-amount': 400, 'no-gold': 409, 'marks-none': 409,
+  'bad-amount': 400, 'no-gold': 409, 'marks-none': 409, 'marks-moved': 409,
   // STAFF-SET-BANK (net/repairLaw.js applyBankSet): a record that keeps no Empire account, and a bank not the total staff read
   'bank-none': 409, 'bank-moved': 409,
   // GUILD-LETTER-FIX (net/repairLaw.js applyGuildLetter): a member already, the initiation quest still held, a letter on
@@ -162,15 +162,28 @@ export const STAFF_STATUS = Object.freeze({
   'discord-only': 403, 'discord-again': 403,
 });
 
+/** How long Discord's word on a staff member's role stands before a staff door asks Discord again, s. A role taken
+ *  away in Discord shuts every staff door within it, where the game itself asks once a day. */
+export const STAFF_DISCORD_FRESH_S = 15 * 60;
+
 /**
  * Where Discord is the only way in (discordLogin.js), whether this staff member's own account may act: null, or the
  * game's own refusal (`discord-only`, `discord-again`). The staff doors take no game session, so the game's door never
- * asks this for them: each staff door asks it here.
- * @param {any} ctx @param {any} env @param {{ id: string }} player
+ * asks this for them: each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S. A word renewed
+ * here is written onto `player` too (its `discord_admin`), so the request that renewed it reads the role anew.
+ * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number }} player
  */
 export async function staffDiscordRefusal(ctx, env, player) {
   const discord = discordLoginOf(env);
-  return discord?.only ? discordGate(ctx, discord, player.id) : null;
+  if (!discord?.only) return null;
+  const staffWord = { ...discord, freshS: Math.min(discord.freshS, STAFF_DISCORD_FRESH_S) };
+  const link = await ctx.db.prepare('SELECT checked_at FROM discord_signins WHERE player = ?').bind(player.id).first();
+  if (link && link.checked_at + staffWord.freshS >= ctx.nowS) return null;
+  const refusal = await discordGate(ctx, staffWord, player.id);
+  if (refusal) return refusal;
+  const now = await (ctx.primary ?? ctx.db).prepare('SELECT discord_admin FROM players WHERE id = ?').bind(player.id).first();
+  player.discord_admin = now?.discord_admin ?? 0;
+  return null;
 }
 
 const enc = new TextEncoder();
@@ -423,6 +436,11 @@ export async function staffRoute(ctx, env, path, body, { ip, token }) {
   if (path !== '/v1/staff/logout') {
     const discordNo = await staffDiscordRefusal(ctx, env, who.player);
     if (discordNo) return discordNo;
+    // Discord's word, if it was just renewed, may have taken the role away: this request is refused, not the next
+    const role = staffRole(who.player, env);
+    if (!role || (gameDoorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };
+    who.role = role;
+    who.owner = isOwner(who.player, env);
   }
   if (ORDER_KEY_ROUTES.includes(path)) return staffOrderKeys(ctx, env, path, body, who);
   return staffDispatch(ctx, env, path, body, who);

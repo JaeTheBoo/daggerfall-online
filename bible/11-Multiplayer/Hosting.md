@@ -40,6 +40,12 @@ page's site, as on the VPS. The page's script stops rather than replace a Caddyf
 its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page, with the staff page at
 `/staff/`, answers at `beta.daggerfalljs.dev` once that name points at the box.
 
+**The staff page's headers.** `beta-page.sh` serves `/staff/` with a policy of its own (`STAFF_POLICY`): only the
+site's own scripts run, it talks to its own site and `beta-accounts` alone, and no page may frame it. It also says
+no referrer, no sniffing and no caching. The game's pages keep their headers as they were. The beta's word for the
+staff page is the file `/staff/beta.js`, since the policy runs no inline script. The script that writes it runs from
+a folder `mktemp -d` makes, never a fixed path under `/tmp`.
+
 **Names from live.** `betaConfigs.mjs` blanks every staff, Discord and Patreon list in live's config, so no live
 name is staff on the beta. The title lists stay (`BETA_TITLE_LISTS`), since the beta holds live's players. Each
 gives its players a title, a glyph or an aura, and nothing they may do. The Dungeon Master's and the Shadow Fang's
@@ -83,7 +89,8 @@ count and splits the alarms, with every relay process stopped.
 **Characters' homes.** Behind a switch, the relay also runs a `Character` object a realm character and the vault
 lines that commit them (`Character-Home.md`). Each is a namespace of its own, owned and reached across the processes
 as the rooms are. A peer's door names the namespace it opens. The beta runs them: `beta-stack.sh` puts `CHAR_HOME=on`
-and `VAULT_KEY` in the relay's env file, and the account service holds the same key. The beta's page adds
+and `VAULT_KEY` in the relay's env file, and the account service holds the same key. A later run keeps the file's
+`CHAR_HOME`, which the staff page may have saved, unless the caller names one. The beta's page adds
 `charhome=1` to its address unless a tester sets `charhome=0`. That page joins first, and goes to its home when the
 homes' door refuses the join.
 
@@ -209,6 +216,19 @@ to the box over SSH as `dfodoor`, the account `secret-door.sh` makes. That accou
 writes the secret into the file and restarts the account service. The workflow finds the box by the repository's
 variables `BETA_BOX_HOST` and `BETA_BOX_HOST_KEY`, and logs in with the secret `BETA_DOOR_SSH_KEY`. Run it after the
 application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too.
+
+**The staff page's settings door.** While the account service runs on the box, `beta-stack.sh` also runs
+`dfo-beta-settings` (`infra/beta/settingsDoor.mjs`) as dfo on `127.0.0.1:8792`. The account service reaches it
+through its `SETTINGS_DOOR` binding (`ACCOUNT_SETTINGS_DOOR_URL`), with `SETTINGS_DOOR_KEY` from `account.env`,
+which the run mints once. The door writes a setting read at start into each env file that holds it, answers, then
+restarts the units that read it. It stages every file it changes, synced, before it renames any, so a failed write
+changes none. A run of the stack stops it while it edits the same files, and starts it again however it ends. A sudo rule in `/etc/sudoers.d/dfo-beta-settings` lets dfo restart
+`dfo-beta-gs`, `dfo-beta-relay.target` and `dfo-beta-accounts`, and nothing else.
+
+**A saved setting and a deploy.** A line the door wrote stands over
+the deploy's config and the units' own `Environment=` lines. A run that names `GS_VITALS`, `OWN_MODE` or
+`EVENT_KILLS` writes it into the same file, so the deploy's word is the one that runs. Across the line the door and
+its rule are removed.
 
 **The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
 service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run

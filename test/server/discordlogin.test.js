@@ -11,6 +11,7 @@ import { betaAccountToml, betaDiscordVars, BETA_DISCORD, BETA_DISCORD_REDIRECT, 
 import { varsOf } from '../../infra/accounts/node/settings.mjs';
 import { isDeveloper, discordAdmin } from '../../server-account/src/titles.js';
 import { storedSession } from '../../src/net/accountClient.js';
+import { collectReturn, finishAt, returnOf } from '../../src/net/discordReturn.js';
 
 const GUILD = '900000000000000001';
 const QA = '900000000000000011';
@@ -23,6 +24,7 @@ const ON = Object.freeze({
   DISCORD_LOGIN_GUILD: GUILD,
   DISCORD_LOGIN_ROLES: `${QA}, ${STAFF}`,
   DISCORD_LOGIN_REDIRECT: 'https://accounts.invalid/v1/auth/discord/callback',
+  DISCORD_LOGIN_PAGE: 'https://game.invalid/discord/',
 });
 
 /** The stand-in Discord: a code is a person; `down` makes it refuse. Every call it was asked is kept. */
@@ -66,16 +68,22 @@ after(() => {
 const b64url = (/** @type {Uint8Array} */ b) => Buffer.from(b).toString('base64url');
 const hashed = async (/** @type {string} */ word) => b64url(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(word))));
 const page = async (/** @type {Response} */ res) => ({ status: res.status, text: await res.text() });
+/** Where Discord's way back sends the browser on: the status, the address, and the pass it carries. @param {Response} res */
+const sentOn = (res) => {
+  const location = res.headers.get('location') ?? '';
+  const said = new URL(location || 'https://none.invalid/').hash ? returnOf(new URL(location).hash) : null;
+  return { status: res.status, location, pass: said?.pass ?? null };
+};
 
-/** One sign-in as a page makes it: started, Discord's way back followed as `code`, collected. Answers each step. */
+/** One sign-in as a page makes it: started, Discord's way back followed as `code`, collected with the pass it sent on. */
 async function signIn(/** @type {any} */ S, /** @type {string} */ code, { ticked = false, query = '' } = {}) {
   const verifier = b64url(globalThis.crypto.getRandomValues(new Uint8Array(32)));
-  const started = await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), ...(ticked ? ACCEPTED : {}) });
+  const started = await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), back: 'page', ...(ticked ? ACCEPTED : {}) });
   assert.equal(started.status, 200);
   const { state, url } = started.body;
   followedAs(code, url);
-  const back = await page(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&${query || `code=${code}`}`));
-  const finished = await S.call('/v1/auth/discord/finish', { state, verifier, label: 'test' });
+  const back = sentOn(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&${query || `code=${code}`}`));
+  const finished = await S.call('/v1/auth/discord/finish', { state, verifier, label: 'test', ...(back.pass ? { pass: back.pass } : {}) });
   return { state, verifier, url, back, finished };
 }
 const account = (/** @type {any} */ S, /** @type {string} */ secret) => S.fetch('https://accounts.invalid/v1/account', { headers: { authorization: `Bearer ${secret}` } });
@@ -120,8 +128,9 @@ test('a member with a role signs in: a new account once the documents are ticked
   assert.deepEqual([link.searchParams.get('client_id'), link.searchParams.get('redirect_uri'), link.searchParams.get('scope'), link.searchParams.get('state')], [ON.DISCORD_CLIENT_ID, ON.DISCORD_LOGIN_REDIRECT, 'identify guilds.members.read', first.state]);
   assert.deepEqual([link.searchParams.get('code_challenge_method'), link.searchParams.get('code_challenge')?.length], ['S256', 43]);
   assert.equal(discord.secrets.at(-1), ON.DISCORD_CLIENT_SECRET, 'an application with a secret sends it');
-  assert.equal(first.back.status, 200);
-  assert.match(first.back.text, /Signed in/);
+  assert.equal(first.back.status, 303);
+  assert.ok(first.back.location.startsWith(`${ON.DISCORD_LOGIN_PAGE}#`), "the browser is sent on to the game's return page");
+  assert.match(first.back.pass ?? '', /^[\w-]{32}$/, 'with a one-time pass in the fragment');
   assert.deepEqual([first.finished.status, first.finished.body.error], [403, 'discord-terms'], 'no account is made for a player who ticked nothing');
   assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n, 0);
 
@@ -131,7 +140,7 @@ test('a member with a role signs in: a new account once the documents are ticked
   assert.deepEqual([name, kind], ['Mack', 'linked'], 'named after its Discord name');
   assert.equal((await account(S, secret)).status, 200);
   assert.equal((await S.call('/v1/auth/token', {}, secret)).status, 200, 'and it is minted a token');
-  assert.equal((await S.call('/v1/auth/discord/finish', { state: made.state, verifier: made.verifier })).status, 404, 'a sign-in is collected once');
+  assert.equal((await S.call('/v1/auth/discord/finish', { state: made.state, verifier: made.verifier, pass: made.back.pass })).status, 404, 'a sign-in is collected once');
 
   const again = await signIn(S, 'mack');
   assert.deepEqual([again.finished.status, again.finished.body.id], [200, id], 'the same Discord account is the same game account, ticks or none');
@@ -168,24 +177,93 @@ test('a public application has no secret: Discord spends the code for the proof 
   assert.deepEqual([r.finished.status, r.finished.body.name, discord.secrets.at(-1)], [200, 'Pat', null]);
   // a code that reaches the door under another sign-in's state is not the one that sign-in's proof was sent for
   const verifier = b64url(new Uint8Array(32).fill(9));
-  const { state } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier) })).body;
-  const stolen = await page(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=pat`));
-  assert.equal(stolen.status, 502);
-  assert.equal((await S.call('/v1/auth/discord/finish', { state, verifier })).body.error, 'discord-down');
+  const { state } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), back: 'page' })).body;
+  const stolen = sentOn(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=pat`));
+  assert.equal(stolen.status, 303);
+  assert.equal((await S.call('/v1/auth/discord/finish', { state, verifier, pass: stolen.pass })).body.error, 'discord-down');
 });
 
 test('the page that began a sign-in is the only one that collects it', async () => {
   const S = await standService(ON);
   discord.people.ann = { id: '800000000000000003', username: 'ann', name: 'Ann', roles: [QA] };
   const verifier = b64url(new Uint8Array(32).fill(7));
-  const { state, url } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), ...ACCEPTED })).body;
+  const { state, url } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), back: 'page', ...ACCEPTED })).body;
   followedAs('ann', url);
   assert.deepEqual((await S.call('/v1/auth/discord/finish', { state, verifier })).body, { pending: true });
-  await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=ann`);
-  const thief = await S.call('/v1/auth/discord/finish', { state, verifier: b64url(new Uint8Array(32).fill(8)) });
-  assert.deepEqual([thief.status, thief.body.error], [404, 'discord-state'], 'the state alone opens nothing');
+  const { pass } = sentOn(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=ann`));
+  const thief = await S.call('/v1/auth/discord/finish', { state, verifier: b64url(new Uint8Array(32).fill(8)), pass });
+  assert.deepEqual([thief.status, thief.body.error], [404, 'discord-state'], 'the state and the pass alone open nothing');
   assert.equal((await page(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${state}&code=ann`))).status, 400, 'Discord is followed back once');
-  assert.equal((await S.call('/v1/auth/discord/finish', { state, verifier })).status, 200);
+  assert.equal((await S.call('/v1/auth/discord/finish', { state, verifier, pass })).status, 200);
+});
+
+/** A request from the network address `ip`, as Caddy names it to the service. */
+const from = (/** @type {any} */ S, /** @type {string} */ ip, /** @type {string} */ path, /** @type {any} */ body = undefined) =>
+  S.fetch(`https://accounts.invalid${path}`, body === undefined ? { headers: { 'cf-connecting-ip': ip } } : { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify(body) });
+const PLAYER_IP = '198.51.100.7';
+const ELSEWHERE_IP = '203.0.113.9';
+
+test('a link one player began and another followed signs in nobody, where the sign-in named no way back: only the address the browser came back from collects it', async () => {
+  const S = await standService(ON);
+  discord.people.ivy = { id: '800000000000000033', username: 'ivy', name: 'Ivy', roles: [QA] };
+  const ivy = await signIn(S, 'ivy', { ticked: true });
+  const sessions = () => S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(ivy.finished.body.id).n;
+  const before = sessions();
+  const word = b64url(new Uint8Array(32).fill(4));
+  const begun = await (await from(S, ELSEWHERE_IP, '/v1/auth/discord/start', { challenge: await hashed(word) })).json();
+  followedAs('ivy', begun.url);
+  const page = await from(S, PLAYER_IP, `/v1/auth/discord/callback?state=${begun.state}&code=ivy`);
+  assert.equal(page.status, 200, 'the old way back shows the player how it went');
+  for (let tries = 0; tries < 3; tries++) {
+    const asked = await from(S, ELSEWHERE_IP, '/v1/auth/discord/finish', { state: begun.state, verifier: word });
+    assert.equal(asked.status, 404, 'the word from another address opens nothing');
+  }
+  assert.equal(sessions(), before, 'no session was opened for the player');
+  const there = await from(S, PLAYER_IP, '/v1/auth/discord/finish', { state: begun.state, verifier: word });
+  assert.equal(there.status, 200, 'the address the browser came back from collects it, so nothing above spent the sign-in');
+});
+
+test('a link one player began and another followed signs in nobody: the pass goes only to the browser Discord sent back', async () => {
+  const S = await standService(ON);
+  discord.people.vic = { id: '800000000000000031', username: 'vic', name: 'Vic', roles: [QA] };
+  const victim = await signIn(S, 'vic', { ticked: true });
+  assert.equal(victim.finished.status, 200, 'the player has signed in before');
+  const sessions = () => S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(victim.finished.body.id).n;
+  const before = sessions();
+
+  // the one who begins holds the word, sends the link, and the player follows it: Discord asks nothing of them again
+  const word = b64url(new Uint8Array(32).fill(5));
+  const begun = (await S.call('/v1/auth/discord/start', { challenge: await hashed(word), back: 'page' })).body;
+  followedAs('vic', begun.url);
+  const followed = sentOn(await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${begun.state}&code=vic`));
+  assert.ok(followed.location.startsWith(ON.DISCORD_LOGIN_PAGE), "the pass goes to the player's own browser");
+  for (const pass of [undefined, 'x'.repeat(32), b64url(new Uint8Array(24).fill(1))]) {
+    const asked = await S.call('/v1/auth/discord/finish', { state: begun.state, verifier: word, ...(pass ? { pass } : {}) });
+    assert.deepEqual([asked.status, asked.body.error], [404, 'discord-state'], 'the word without the pass opens nothing');
+  }
+  // the player's return page has the pass but never began this sign-in, so it asks nothing
+  const kept = new Map();
+  const storage = /** @type {any} */ ({ getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) });
+  let asked = 0;
+  const said = await collectReturn({ storage, hash: new URL(followed.location).hash, nowMs: Date.now(), finish: async () => { asked++; return { ok: false }; } });
+  assert.deepEqual([said.said, asked], ['elsewhere', 0]);
+  assert.equal(sessions(), before, 'no session was opened for the player');
+});
+
+test("the desktop app names its loopback address, and Discord's way back goes there with the pass in the query; any other address is refused", async () => {
+  const S = await standService(ON);
+  discord.people.app = { id: '800000000000000032', username: 'app', name: 'App', roles: [QA] };
+  const word = b64url(new Uint8Array(32).fill(6));
+  for (const back of ['https://evil.invalid/discord', ON.DISCORD_LOGIN_PAGE, 'http://10.0.0.2:5000/discord', 'http://127.0.0.1:5000/other', 'http://localhost:5000/discord']) {
+    assert.equal((await S.call('/v1/auth/discord/start', { challenge: await hashed(word), back })).status, 400, back);
+  }
+  const begun = (await S.call('/v1/auth/discord/start', { challenge: await hashed(word), back: 'http://127.0.0.1:48123/discord', ...ACCEPTED })).body;
+  followedAs('app', begun.url);
+  const res = await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${begun.state}&code=app`);
+  const location = new URL(res.headers.get('location') ?? '');
+  assert.deepEqual([res.status, `${location.origin}${location.pathname}`, location.searchParams.get('state')], [303, 'http://127.0.0.1:48123/discord', begun.state]);
+  const finished = await S.call('/v1/auth/discord/finish', { state: begun.state, verifier: word, pass: location.searchParams.get('pass') });
+  assert.equal(finished.body.name, 'App');
 });
 
 test('no role, not a member, a refusal on Discord, and Discord down: each is told, and none gets in', async () => {
@@ -193,21 +271,21 @@ test('no role, not a member, a refusal on Discord, and Discord down: each is tol
   discord.people.norole = { id: '800000000000000004', username: 'n', name: 'Norole', roles: [OTHER] };
   discord.people.stranger = { id: '800000000000000005', username: 's', name: 'Stranger', roles: null };
   const cases = [
-    ['norole', {}, 403, /No tester role/, 'discord-role'],
-    ['stranger', {}, 403, /Not on the server/, 'discord-member'],
-    ['norole', { query: 'error=access_denied' }, 200, /Not signed in/, 'discord-declined'],
-    ['nobody', {}, 502, /did not answer/, 'discord-down'],
+    ['norole', {}, 'discord-role'],
+    ['stranger', {}, 'discord-member'],
+    ['norole', { query: 'error=access_denied' }, 'discord-declined'],
+    ['nobody', {}, 'discord-down'],
   ];
-  for (const [code, o, status, said, error] of cases) {
+  for (const [code, o, error] of cases) {
     const r = await signIn(S, /** @type {string} */ (code), { ticked: true, .../** @type {any} */ (o) });
-    assert.equal(r.back.status, status, String(error));
-    assert.match(r.back.text, /** @type {RegExp} */ (said));
+    assert.equal(r.back.status, 303, String(error));
+    assert.ok(r.back.location.startsWith(ON.DISCORD_LOGIN_PAGE), 'the return page says how it went');
     assert.deepEqual([r.finished.status, r.finished.body.error], [403, error]);
   }
   discord.down = true;
   const down = await signIn(S, 'norole', { ticked: true });
   discord.down = false;
-  assert.deepEqual([down.back.status, down.finished.body.error], [502, 'discord-down']);
+  assert.deepEqual([down.back.status, down.finished.body.error], [303, 'discord-down']);
   assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n, 0, 'no account was made');
 });
 
@@ -251,9 +329,12 @@ function cardOn(/** @type {any} */ S) {
     while (!so() && Date.now() < end) await new Promise((r) => setImmediate(r));
     assert.ok(so(), 'the card got there');
   };
-  const followed = (/** @type {string} */ code) => {
+  /** Discord's way back followed as `code`, and the game's return page on this same device collecting it. */
+  const followed = async (/** @type {string} */ code) => {
     followedAs(code, flow.discordLink);
-    return S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${new URL(flow.discordLink).searchParams.get('state')}&code=${code}`);
+    const res = await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${new URL(flow.discordLink).searchParams.get('state')}&code=${code}`);
+    const hash = new URL(res.headers.get('location') ?? 'https://none.invalid/').hash;
+    return collectReturn({ storage: /** @type {any} */ (storage), hash, nowMs: Date.now(), finish: (body) => finishAt((u, i) => S.fetch(u, i), 'https://accounts.invalid', body) });
   };
   return { flow, storage, until, followed, ask: () => waits.shift()?.(), waits };
 }

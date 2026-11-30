@@ -142,7 +142,8 @@ test('realm sign-in: a press begins one sign-in, the session Discord gives is ke
   /** @type {string[]} */
   const opened = [];
   let draws = 0;
-  const sign = S.createRealmSign({ via, storage, title: 'Public Test Realm', label: 'DFO Online PTR (Windows)', accepted: async () => ({ ...ACCEPTED }), open: (url) => void opened.push(url), changed: () => void (draws += 1), wait: async () => {} });
+  const listening = standInListener();
+  const sign = S.createRealmSign({ via, storage, title: 'Public Test Realm', label: 'DFO Online PTR (Windows)', accepted: async () => ({ ...ACCEPTED }), open: (url) => void opened.push(url), changed: () => void (draws += 1), wait: async () => {}, listen: listening.listen });
 
   // nobody signed in: the button, and the two documents for a computer new to the realm
   await sign.start();
@@ -151,21 +152,25 @@ test('realm sign-in: a press begins one sign-in, the session Discord gives is ke
   await sign.signIn(false);
   assert.deepEqual([sign.view().stage, sign.view().said, calls.length], ['out', S.refusalText('terms-unaccepted'), 0], 'unticked, nothing is asked');
 
-  // ticked: the service is asked with the hash of a word this computer made, and only Discord's own address is opened
-  let pending = 2;
+  // ticked: the service is asked with the hash of a word this computer made and the loopback address the launcher
+  // listens on; only Discord's own address is opened, and the session is collected once the browser comes back there
+  const PASS = 'p'.repeat(32);
   service = (path, body) => {
     if (path === S.DISCORD_START_PATH) return json({ url: 'https://discord.com/oauth2/authorize?client_id=1&state=s1', state: 's1' });
     if (path === S.DISCORD_FINISH_PATH) {
       assert.equal(createHash('sha256').update(body.verifier).digest('base64url'), calls.find((c) => c.path === S.DISCORD_START_PATH)?.body.challenge);
-      return pending-- > 0 ? json({ pending: true }) : json({ id: 'a1', name: 'McKay', kind: 'linked', sessionId: 'x1', secret: 'word' });
+      return body.pass === PASS ? json({ id: 'a1', name: 'McKay', kind: 'linked', sessionId: 'x1', secret: 'word' }) : json({ error: 'discord-state' }, 404);
     }
     return json({ error: 'server' }, 500);
   };
-  await sign.signIn(true);
-  assert.deepEqual(calls[0].body && Object.keys(calls[0].body).sort(), ['challenge', 'privacy', 'terms']);
-  assert.deepEqual([calls[0].body.terms, calls[0].body.privacy], [ACCEPTED.terms, ACCEPTED.privacy]);
+  const signing = sign.signIn(true);
+  await listening.comeBack(PASS);
+  await signing;
+  assert.deepEqual(calls[0].body && Object.keys(calls[0].body).sort(), ['back', 'challenge', 'privacy', 'terms']);
+  assert.deepEqual([calls[0].body.terms, calls[0].body.privacy, calls[0].body.back], [ACCEPTED.terms, ACCEPTED.privacy, listening.back]);
   assert.deepEqual(opened, ['https://discord.com/oauth2/authorize?client_id=1&state=s1']);
-  assert.deepEqual(calls.filter((c) => c.path === S.DISCORD_FINISH_PATH).map((c) => [c.body.state, c.body.label]), Array(3).fill(['s1', 'DFO Online PTR (Windows)']));
+  assert.deepEqual(calls.filter((c) => c.path === S.DISCORD_FINISH_PATH).map((c) => [c.body.state, c.body.label, c.body.pass]), [['s1', 'DFO Online PTR (Windows)', PASS]], 'asked once, with the pass');
+  assert.equal(listening.open(), 0, 'the listener is let go');
   assert.deepEqual([sign.view().stage, sign.view().name, sign.signedIn()], ['in', 'McKay', true]);
   assert.deepEqual(JSON.parse(storage.kept.get(SESSION_KEY)), { id: 'a1', name: 'McKay', kind: 'linked', sessionId: 'x1', secret: 'word' });
   assert.equal(storage.kept.get(S.DISCORD_KNOWN_KEY), '1');
@@ -192,7 +197,9 @@ test('realm sign-in: a press begins one sign-in, the session Discord gives is ke
   await sign.signIn(true);
   assert.deepEqual([opened, sign.view().stage, sign.view().said], [[], 'out', S.refusalText('server')]);
   service = (path) => (path === S.DISCORD_START_PATH ? json({ url: 'https://discord.com/oauth2/authorize?x=1', state: 's3' }) : json({ error: 'discord-role' }, 403));
-  await sign.signIn(true);
+  const refused = sign.signIn(true);
+  await listening.comeBack(PASS);
+  await refused;
   assert.deepEqual([opened.length, sign.view().stage, sign.view().said, sign.view().tone], [1, 'out', 'That Discord account has no role that opens this realm.', 'bad']);
   service = (path) => (path === S.DISCORD_START_PATH ? json({ error: 'discord-terms' }, 400) : json({}));
   await sign.signIn(true);
@@ -200,6 +207,30 @@ test('realm sign-in: a press begins one sign-in, the session Discord gives is ke
   assert.equal(S.refusalText('never-heard-of-it'), S.refusalText('server'));
   for (const word of S.GATE_REFUSALS) assert.notEqual(S.refusalText(word), '', word);
 });
+
+/**
+ * A stand-in for the launcher's loopback listener (app/lib/discordBack.cjs): `comeBack(pass)` plays the browser Discord
+ * sent back, with the state the launcher expects; `open()` counts the listeners not yet let go.
+ */
+function standInListener() {
+  /** @type {any[]} */
+  const made = [];
+  const back = 'http://127.0.0.1:40000/discord';
+  const listen = async () => {
+    /** @type {(value: any) => void} */
+    let settle = () => {};
+    const listener = { back, expected: '', closed: false, received: new Promise((done) => { settle = done; }), expect: (state) => { listener.expected = state; }, close: () => { listener.closed = true; settle(null); }, settle: (value) => settle(value) };
+    made.push(listener);
+    return listener;
+  };
+  /** @param {string} pass */
+  const comeBack = async (pass) => {
+    while (!made.at(-1)?.expected) await new Promise((go) => setImmediate(go));
+    const listener = made.at(-1);
+    listener.settle({ state: listener.expected, pass });
+  };
+  return { listen, comeBack, back, open: () => made.filter((listener) => !listener.closed).length };
+}
 
 test('realm sign-in: Start again lets a wait go, and Sign out forgets the session and tells the service', async () => {
   const storage = memory();
@@ -217,17 +248,18 @@ test('realm sign-in: Start again lets a wait go, and Sign out forgets the sessio
   };
   /** @type {string[]} */
   const opened = [];
-  const sign = S.createRealmSign({ via: { fetch: /** @type {any} */ (fetch), base: 'https://accounts.test' }, storage, title: 'T', accepted: async () => null, open: (url) => void opened.push(url), changed: () => {}, wait: () => new Promise((go) => held.push(() => go(undefined))) });
+  const listening = standInListener();
+  const sign = S.createRealmSign({ via: { fetch: /** @type {any} */ (fetch), base: 'https://accounts.test' }, storage, title: 'T', accepted: async () => null, open: (url) => void opened.push(url), changed: () => {}, wait: () => new Promise((go) => held.push(() => go(undefined))), listen: listening.listen });
   storage.setItem(S.DISCORD_KNOWN_KEY, '1');
   await sign.start();
   const waiting = sign.signIn(false);
-  while (!held.length) await new Promise((go) => setImmediate(go));
+  while (!opened.length) await new Promise((go) => setImmediate(go));
   assert.deepEqual([sign.view().stage, sign.view().canOpen, opened.length], ['waiting', true, 1]);
   sign.openAgain();
   assert.equal(opened.length, 2, 'Discord\'s page again, for a tab that was closed');
   sign.again();
   assert.deepEqual([sign.view().stage, sign.view().said], ['out', '']);
-  held.shift()?.();
+  assert.equal(listening.open(), 0, 'Start again lets the listener go');
   await waiting;
   assert.equal(sign.view().stage, 'out', 'the wait that was let go changes nothing when it ends');
   assert.equal(paths.includes(S.DISCORD_FINISH_PATH), false);

@@ -255,7 +255,7 @@ button { cursor: pointer; user-select: none; }
 .events .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; margin-right: 5px; }
 .events .worldrow { display: flex; align-items: baseline; gap: 2px; }
 .events .field[hidden], .events .placeline[hidden] { display: none; }
-/* The Settings tab: a card a group, a row a setting - its name, its input, Save - and a hover card of what it controls. */
+/* The Settings tab: a card a group, a row a setting - its name, its input, Save - and under it what it does. */
 .settings .settinggroups { display: grid; gap: 12px; }
 .setting { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
 .setting:first-child { border-top: 0; }
@@ -267,8 +267,10 @@ button { cursor: pointer; user-select: none; }
 .setting .limitpair label { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); }
 .setting .limitpair input { width: 8em; }
 .setting .fault { color: var(--late); font-size: 12px; min-height: 0; }
-.setting.readonly { opacity: 0.6; }
-.settings .settingtip { position: absolute; }
-.settings { position: relative; }
+.setting.readonly .settingname, .setting.readonly .settinginput { opacity: 0.6; }
+.setting .settingexplain, .setting .settingconfirm { grid-column: 1 / -1; display: grid; gap: 3px; font-size: 12px; }
+.setting .settingexplain p { margin: 0; }
+.setting .settingvalues { margin: 0; padding-left: 18px; color: var(--dim); }
+.setting .settingvalues li.current { color: var(--text); font-weight: 600; }
 @media (max-width: 760px) { .setting { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -56,18 +56,22 @@ copy of the piece and no trail check stands (`actionsModel.js` `trailNeeded`), t
 showed and writes it through `/v1/staff/contested/trail` before it revokes.
 
 **Remove gold and Remove silver** (`staffCharacters.js`). Remove gold lowers the purse through the record's own write,
-never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger, never more
-than the balance. Every door here is an Admin's, asked on each request, and writes its audit row. An act on a
+never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger: what the
+balance held of the ask when read, taken only while it still does (`marks-moved` otherwise). Every door here is an
+Admin's, asked on each request, and writes its audit row in the batch that makes the change. An act on a
 character in play sends its player to the title screen at once, so their game holds the record as the act left it
 (`Character-Home.md`, A staff act lets the character go at once). The answer's `live` says so, and the page says it.
 
 **The chat box** (`staff/app/chatBox.js`, `chatModel.js`) sits at the top of both of the tab's views. It reads World
 chat's recent lines every `CHAT_POLL_MS` (6 s) through `/v1/staff/chat/world`, sent as a poll so it never keeps an idle
-session alive. Send in red says a line through `/v1/staff/chat/red` to everyone online, red and with no name, as the
-game's own /red does. Both doors are an Admin's, asked in the route (`server-account/src/staffChat.js`). A staff member
-waits `STAFF_RED_GAP_S` (5 s) between lines, and a line too long is refused, never cut. The audit row holds a line's
-length and the sockets it reached, never its words. Only World chat shows: every other channel is a room the hub
-never hears. How the relay says and keeps the lines is in `Chat-Safety-Arc.md`.
+session alive. Send in red, or Enter, first shows the line as everyone will read it; a second press says it through
+`/v1/staff/chat/red` to everyone online, red and with no name, as the game's own /red does. Both doors are an Admin's,
+asked in the route (`server-account/src/staffChat.js`). A line too long is refused, never cut. Only World chat shows:
+every other channel is a room the hub never hears.
+
+**A red line's audit row**, its words included, is written before it goes out, and the same statement keeps the
+`STAFF_RED_GAP_S` (5 s) gap, so two lines sent at once cannot both pass. A line the relay did not take gets a second
+row, `chat-red-unsaid`, and holds no gap. How the relay says and keeps the lines is in `Chat-Safety-Arc.md`.
 
 **The struck list.** `POST /v1/staff/struck { from? }` answers `{ players: [{ id, name, handle, strikes, lastAt,
 lastKind, mutedUntil, bannedUntil, banForever, next }], next }`. It lists every account with a strike standing, as
@@ -82,6 +86,8 @@ lately comes first, 25 a page, paged by `lastAt:id` as the Banned list is. Moder
 freeze and Discord gates come first. An Admin (`staff.js` `staffRole`; on the beta, the Discord role Aedra) gets an
 ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator gets `staff-admin`, every other account and
 Claude's own get `staff-login`, and `staffSession` refuses a door session the moment its account is no Admin.
+The door and every staff door read Discord's word on the role again once it is 15 minutes old
+(`STAFF_DISCORD_FRESH_S`, `Accounts-And-Cloud-Saves-Arc.md`), and signing out everywhere ends the session.
 
 **Its key row.** The session rides a `staff_keys` row labelled `game sign-in (staff page)`. Its `pub` is
 `game-door:<account>:<handle>`, which is no key, so no extension signature ever opens it. An owner who forgets that
@@ -103,14 +109,15 @@ the beta's account config, and stops if the live config names it. Live never set
 `/v1/staff/events`, each a marker in its kind's colour. Each has a timer: a toybox event counts to its start (`go`), an
 event with an end counts to it (`ue`), and one with none runs until it is ended. The list under the map holds the same
 events. A click on either shows the event: its kind, place, state, kills against its meter, an invasion's wave, its
-monsters and mini boss, the boss's state, who fights and who started it. End event (after a confirm) and Call mini boss
-post `end` and `boss`. The list is read again each 20 seconds as a poll, so it keeps no idle session alive.
+monsters and mini boss, the boss's state, who fights and who started it. End event and Call mini boss each ask first,
+then post `end` and `boss`. The list is read again each 20 seconds as a poll, so it keeps no idle session alive.
 
 **Starting one.** The side lists Staff event, Invasion and Dragon Attack. A staff event's options are the event law's
 fields, bounded as `staffEventLaw.js` bounds them: up to 12 monster kinds by name (`monsterKinds.js`, made by
 `tools/eventKinds.mjs` and held to it by a test), the total, the kill meter, the mini boss, its size and its health,
 whether its fall ends the event, and the minutes. The page checks the form with the law's own `staffEventFault` before
-it lets Start Event. An invasion takes a monster family and a dragon attack takes nothing. Both post `op: 'toybox'`
+it lets Start Event, which then names the event and its place and starts it on a second press. An invasion takes a
+monster family and a dragon attack takes nothing. Both post `op: 'toybox'`
 (`Staff-Events.md`) and come down on a town of the Bay alone.
 
 **Where.** The Location box searches the Bay's towns, read from the game's own MAPS.BSA in this browser
@@ -147,19 +154,35 @@ records `tools/mutants/staff-world-events.json`.
 
 **What it shows** (`staff/app/settingsTab.js`, its model `settingsModel.js`). `POST /v1/staff/config`
 (`server-account/src/staffConfig.js`) answers four groups. Each setting comes with its value, where that value comes
-from, the input it takes, and what it controls, which the row's hover card shows.
+from, and the input it takes. Under each row the page shows what it controls, then a line for each value saying what
+that value does, the one in force marked, then what it does unset (`valueLines`). The words are the service's:
+`server-account/src/staffSettingDocs.js` for the relay, the realm and the limits, `restartSettings.js` for the rest.
 
 | Group | Kept by | Changed by |
 |---|---|---|
 | Relay | the hub's settings (`src/net/relayCfg.js`), over each one's Worker var | an `rcfg` order through the law door (`server/src/relaySettings.js`) |
 | Realm | `realm_config` rows `budget` and `progress` | `setBudgetConfig` and `setProgressConfig`, which the developers' realm doors use too |
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
-| Needs a restart | each server's config, read at start | nothing here: read only |
+| Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/beta/settingsDoor.mjs`), which restarts the servers that read it |
 
 **Saving.** `POST /v1/staff/config/set { system, key, value }` is an Admin's alone, asked in the route as well as at
-the game door. A value is checked by its setting's own law, and each change is written in the staff audit log:
-`config-set` with the value before it, or a limit's own `limit-set`. A relay setting the hub refuses comes back as
-`{ ok: false, refused }` in the hub's own words. A relay setting's `null` hands it back to its var.
+the game door, for every group. The page asks nothing of the service unless its session is an Aedra's. A value is
+checked by its setting's own law. Every save is written in the staff audit log: `config-set`, or a limit's own
+`limit-set`, and a refused save as a failed `config-set` with why. A relay or restart save's row is written before the
+far side is asked; one it refused or never answered gets a second row, `config-set-unsaid`. A relay setting the hub
+refuses comes back as `{ ok: false, refused }` in the hub's own words. A relay setting's `null` hands it back to its
+var, after the page asks.
+
+**A setting read at start.** Save first shows which servers it restarts and what that does to the players online.
+Only Save and restart sends it, with `restart: true`; without it the service answers `config-restart`, and a signed
+order is refused (`config-order`). The service
+asks the box's settings door (Hosting.md), which writes the value into each env file that holds it, answers, then
+restarts those servers, one save at a time (`config-busy`). `null` takes the line out again, back to the deploy's
+word. While the door restarts, the group reads `restarting` and stays read only. The page asks every five seconds
+until the service answers and the restarts are done.
+
+**What stays read only.** A box without the door, a door that does not answer, and three locked settings stay read only, each saying why: `STAFF_GAME_DOOR` and
+`DISCORD_LOGIN` could shut the Aedra out of this page, and the relay's config follows `GS_FOES` only at a deploy.
 
 **The relay's order** is `{o:'rcfg', s, rw, rk?, rv?}` (`src/net/identityToken.js` `mintRelayCfgOrder`). `look`
 answers each setting the hub holds and the var beneath it. `set` keeps one through `setRelayCfg`, the walk the
@@ -168,12 +191,13 @@ fits the law door. A set's replay is refused, and the hub takes `RELAY_CFG_SET_B
 A relay that knows no such order answers 403, which the page shows as a relay a version behind.
 
 **Two settings live twice.** `ownMode` and `eventKills` are the relay's, and the account service reads its own
-`OWN_MODE` and `EVENT_KILLS` at start. Their hover cards say to change both.
+`OWN_MODE` and `EVENT_KILLS` at start. Both rows say to change both.
 
 ## Tests
 
-`staffconfig.test.js` holds the Settings routes, `relaysettings_relay.test.js` the relay's order and its refusals, and
-`staffsettings_page.test.js` the tab's view models. `staffgamedoor.test.js` holds the door and the struck list. `staffcharacters.test.js` holds the Characters routes,
+`staffconfig.test.js` holds the Settings routes, the real settings door behind them included,
+`relaysettings_relay.test.js` the relay's order and its refusals, `staffsettings_page.test.js` the tab's view models,
+and `settingsdoor.test.js` the door's key, files and restarts. `staffgamedoor.test.js` holds the door and the struck list. `staffcharacters.test.js` holds the Characters routes,
 Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
 holds the map's reads, its lines and its names. The mutant records are `tools/mutants/staff-game-door.json` and

@@ -50,6 +50,13 @@ contextBridge.exposeInMainWorld('daggerShell', {
   // ESC-LOCK (2026-09-27): a pointer-lock request the page lost for want of a gesture (an Escape close after the
   // player ended the lock) is re-run by the main process AS a gesture (src/player/pointerLock.js shellRelock)
   relockPointer: () => ipcRenderer.send('dagger:relock'),
+  // The game's own Discord sign-in: the way back the system browser is sent to, opened and waited on in the main
+  // process (lib/discordBack.cjs), since a page cannot listen on a port. `open()` answers the loopback address;
+  // `wait(state)` answers `{ state, pass }` once the browser comes back, or null.
+  discordBack: {
+    open: () => ipcRenderer.invoke('dagger:discord-back-open'),
+    wait: (state) => ipcRenderer.invoke('dagger:discord-back-wait', state),
+  },
   // DA8: { version, manual } - `manual` when this copy updates by hand (the notice transport)
   onUpdateReady: (cb) => {
     updateListeners.push(cb);

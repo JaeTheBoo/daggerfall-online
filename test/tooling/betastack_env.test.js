@@ -22,6 +22,7 @@ import { METRICS_MODES, metricsFromEnv } from '../../src/net/metricsLaw.js';
 import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, BETA_TITLE_LISTS, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
 import { TIER_LISTS, TIER_GLYPH } from '../../server-account/src/titles.js';
 import { STAFF_GLYPHS } from '../../src/net/staffCommands.js';
+import { RESTART_UNITS } from '../../server-account/src/restartSettings.js';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
 const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -427,4 +428,51 @@ test("beta stack: the build a game server seats pages of is this checkout's comm
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("beta stack: the homes' switch keeps what the relay's file holds, which the staff page may have saved, unless the caller names it; a new file is on", () => {
+  const lines = script.split('\n');
+  assert.ok(lines.includes('CHAR_HOME=${CHAR_HOME:-}'));
+  assert.ok(lines.includes("case \"$CHAR_HOME\" in '' | on | off) ;; *) echo \"CHAR_HOME is on or off, not $CHAR_HOME\"; exit 1 ;; esac"));
+  const block = /# the homes' switch moves only when the caller names it[^\n]*\n(if [^\n]*\n[\s\S]*?\nfi)\n/.exec(script)?.[1];
+  assert.ok(block, "the switch's block");
+  const dir = mkdtempSync(join(tmpdir(), 'charhome-')).replace(/\\/g, '/');
+  try {
+    const file = join(dir, 'secrets', 'relay.env');
+    const run = (named, held) => {
+      spawnSync('mkdir', ['-p', `${dir}/secrets`]);
+      writeFileSync(file, held);
+      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', block], { encoding: 'utf8', env: { ...process.env, BETA: dir, CHAR_HOME: named } });
+      assert.equal(r.status, 0, r.stderr);
+      return readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+    };
+    assert.equal(run('', 'CHAR_HOME=off\nX=1\n'), 'CHAR_HOME=off\nX=1\n', 'unnamed: what the page saved stays');
+    assert.equal(run('', 'X=1\n'), 'X=1\nCHAR_HOME=on\n', 'a file with none: on');
+    assert.equal(run('off', 'CHAR_HOME=on\nX=1\n'), 'X=1\nCHAR_HOME=off\n', "named: the deploy's word");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("beta stack: a named GS_VITALS, OWN_MODE or EVENT_KILLS is written into the file a staff page's save stands in, so the deploy's word is the one that runs", () => {
+  const lines = script.split('\n');
+  assert.ok(lines.includes('GS_VITALS_SAID=${GS_VITALS:-}'));
+  assert.ok(lines.includes("case \"$GS_VITALS_SAID\" in '' | measure | enforce | all) ;; *) echo \"GS_VITALS is measure, enforce or all, not $GS_VITALS_SAID\"; exit 1 ;; esac"));
+  assert.ok(lines.indexOf('OWN_MODE_SAID=${OWN_MODE:-}') < lines.indexOf('OWN_MODE=${OWN_MODE:-page}'), "said before the default fills it");
+  assert.match(script, /if \[ -n "\$GS_VITALS_SAID" \]; then\n\s*sudo -u dfo -H env V="\$GS_VITALS_SAID" bash -euo pipefail -c 'sed -i "\/\^GS_VITALS=\/d" \/srv\/dfo\/beta\/secrets\/gs\.env; printf "GS_VITALS=%s\\n" "\$V" >> \/srv\/dfo\/beta\/secrets\/gs\.env'\nfi/);
+  assert.match(script, /if \[ -z "\$VAULT_AT" \]; then\n\s*for said in "OWN_MODE=\$OWN_MODE_SAID" "EVENT_KILLS=\$EVENT_KILLS"; do\n\s*\[ -n "\$\{said#\*=\}" \] \|\| continue\n\s*sudo -u dfo -H env N="\$\{said%%=\*\}" V="\$\{said#\*=\}" F="\$BETA\/secrets\/account\.env"/);
+});
+
+test("beta stack: the staff page's settings door runs as dfo beside the account service, which reaches it by a key in its own file, and dfo may restart the three units it names and nothing else", () => {
+  const rule = /printf '(dfo ALL=\(root\) NOPASSWD: [^\n]*)\\n' > "\$door_rule"\nvisudo -cqf "\$door_rule"\ninstall -m 440 -o root -g root "\$door_rule" \/etc\/sudoers\.d\/dfo-beta-settings\n/.exec(script)?.[1];
+  assert.ok(rule, 'the rule is checked by visudo before it is laid');
+  assert.deepEqual(rule.slice(rule.indexOf(':') + 2).split(', '), Object.values(RESTART_UNITS).map((unit) => `/usr/bin/systemctl restart ${unit}`), "the door's units, each restarted, nothing else");
+  const unit = /cat > \/etc\/systemd\/system\/dfo-beta-settings\.service <<EOF\n([\s\S]*?)\nEOF\n/.exec(script)?.[1] ?? '';
+  for (const line of ['User=dfo', 'Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT', 'Environment=SETTINGS_DOOR_DIR=$BETA/secrets', 'ExecStart=/usr/local/bin/node infra/beta/settingsDoor.mjs']) assert.ok(unit.split('\n').includes(line), line);
+  assert.ok(script.split('\n').includes('Environment=ACCOUNT_SETTINGS_DOOR_URL=http://127.0.0.1:$SETTINGS_DOOR_PORT'), 'the account service is told where');
+  assert.ok(script.split('\n').includes('LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo dfo-beta-accounts dfo-beta-settings)'), 'started beside it, and only where it runs');
+  const stop = script.indexOf('systemctl stop dfo-beta-settings >/dev/null 2>&1 || true');
+  assert.ok(stop > 0 && stop < script.indexOf("bash -euo pipefail <<'AS_DFO'"), 'stopped before the run edits the files it writes');
+  assert.match(script, /systemctl disable --now dfo-beta-accounts dfo-beta-settings [^\n]*\n\s*rm -f [^\n]*dfo-beta-settings\.service \/etc\/sudoers\.d\/dfo-beta-settings\n/, 'across the line, the door and its rule go');
+  assert.match(script, /if \[ -f "\$BETA\/secrets\/account\.env" \] && ! grep -q '\^SETTINGS_DOOR_KEY=\.' "\$BETA\/secrets\/account\.env"; then\n\s*printf 'SETTINGS_DOOR_KEY=%s\\n' "\$\(openssl rand -hex 32\)" >> "\$BETA\/secrets\/account\.env"\nfi/, 'the key minted once, into the service\'s file');
 });

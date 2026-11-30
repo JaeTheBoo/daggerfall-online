@@ -7,7 +7,7 @@ import {
   planOf, storePorts, storeConfig, workerConfig, soloConfig, hostPort, cronFires, parseEnvFile,
   CTL_KEY_VAR, STORE_CAPNP_HOST, D1_OBJECT, R2_OBJECT,
 } from '../../infra/accounts/layout.mjs';
-import { settingsOf, envsOf, mergeMetrics, quantileMs, jobsLine } from '../../infra/accounts/run.mjs';
+import { settingsOf, envsOf, mergeMetrics, quantileMs, jobsLine, withSettingsDoor, SETTINGS_DOOR_SERVICE } from '../../infra/accounts/run.mjs';
 import hop, { readsOnly } from '../../infra/accounts/storeHop.js';
 
 const SECRET_VALUE = 'never-in-a-config-0123456789';
@@ -99,6 +99,18 @@ test('one process binds the store\'s services directly, as wrangler dev does', (
   assert.deepEqual(worker.durableObjectStorage, { localDisk: 'do-disk' });
   assert.equal(byName(cfg.services, 'do-disk').disk.path, '/s/v3/do');
   assert.equal(byName(cfg.services, 'objects'), undefined);
+});
+
+test("the box's settings door is bound as SETTINGS_DOOR only where the box names it, and reached at its own address", () => {
+  assert.deepEqual(withSettingsDoor(plan(), null).services, { RELAY: 'daggerfall-online' }, 'none unless named');
+  const door = withSettingsDoor(plan(), 'http://127.0.0.1:8792');
+  assert.deepEqual(door.services, { RELAY: 'daggerfall-online', SETTINGS_DOOR: SETTINGS_DOOR_SERVICE });
+  const cfg = workerConfig(door, { storePort: 9000, services: { 'daggerfall-online': 'http://127.0.0.1:8400', [SETTINGS_DOOR_SERVICE]: 'http://127.0.0.1:8792' } }, SRC);
+  assert.equal(byName(byName(cfg.services, 'accounts').worker.bindings, 'SETTINGS_DOOR').service.name, `svc-${SETTINGS_DOOR_SERVICE}`);
+  assert.equal(byName(cfg.services, `svc-${SETTINGS_DOOR_SERVICE}`).external.address, '127.0.0.1:8792');
+  assert.equal(settingsOf({ ACCOUNT_SETTINGS_DOOR_URL: 'http://127.0.0.1:8792' }).settingsDoor, 'http://127.0.0.1:8792');
+  assert.equal(settingsOf({}).settingsDoor, null);
+  assert.throws(() => withSettingsDoor(plan(), 'https://door.example'), /only http/);
 });
 
 test('a service binding is reached over plain http on the box', () => {

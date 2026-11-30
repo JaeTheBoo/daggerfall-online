@@ -128,5 +128,75 @@
     "tests": [
       "test/staff/staffsettings_page.test.js"
     ]
+  },
+  {
+    "name": "STAFF-SETTINGS-restart-unasked",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  if (body?.restart !== true) return refusedSave(audit, 'restart', key, 'config-restart');",
+    "new": "  if (false) return refusedSave(audit, 'restart', key, 'config-restart');",
+    "why": "a setting read at start restarts the servers with no yes from the page",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-locked-saved",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  if (setting.locked) return refusedSave(audit, 'restart', key, 'config-locked');",
+    "new": "  if (false) return refusedSave(audit, 'restart', key, 'config-locked');",
+    "why": "a setting that would shut the page out is offered to the door",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-restart-unaudited",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  await audit('config-set-unsaid', null, { system: 'restart', key: setting.name, error, ...(refused ? { refused } : {}) }, { outcome: 'failed' }).run();",
+    "new": "",
+    "why": "a save the door refused or never answered leaves no second row",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-any-key",
+    "file": "infra/beta/settingsDoor.mjs",
+    "old": "  const keyOk = (got) => key.length > 0 &&",
+    "new": "  const keyOk = (got) => true ||",
+    "why": "anything on the box changes a setting and restarts the servers",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-restart-before-answer",
+    "file": "infra/beta/settingsDoor.mjs",
+    "old": "    later(async () => {",
+    "new": "    ((work) => work())(async () => {",
+    "why": "the account service is restarted before it hears the answer",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-two-at-once",
+    "file": "infra/beta/settingsDoor.mjs",
+    "old": "    if (restarting) return { status: 409,",
+    "new": "    if (false) return { status: 409,",
+    "why": "a second save starts while the servers restart for the first",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-starts-a-file",
+    "file": "infra/beta/settingsDoor.mjs",
+    "old": "    if (!setting.files.every((file) => existsSync(join(dir, file))))",
+    "new": "    if (false)",
+    "why": "a box missing a file gets one with a single line in it",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
   }
 ]

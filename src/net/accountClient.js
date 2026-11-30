@@ -1368,10 +1368,11 @@ export const openGuest = (io, label = null, accepted = null) => call(io, '/v1/au
 
 /** Whether the service signs in through Discord, and whether that is its only way in: `{ on, only }`. */
 export const discordWays = (io) => call({ ...io, secret: null }, '/v1/auth/discord/start');
-/** A Discord sign-in begun: `{ state, url }`. `challenge` is the hash of a word this device alone holds. */
-export const discordStart = (io, challenge, accepted = null) => call({ ...io, secret: null }, '/v1/auth/discord/start', { challenge, ...legalFields(accepted) });
-/** The sign-in collected with that word: `{ pending }` until Discord has answered, then a session as a sign-in answers one. */
-export const discordFinish = (io, state, verifier, label = null) => call({ ...io, secret: null }, '/v1/auth/discord/finish', { state, verifier, label });
+/** A Discord sign-in begun: `{ state, url }`. `challenge` is the hash of a word this device alone holds; `back` is where
+ *  the browser is sent back to: `page`, the game's return page, or the desktop app's loopback address. */
+export const discordStart = (io, challenge, accepted = null, back = null) => call({ ...io, secret: null }, '/v1/auth/discord/start', { challenge, ...(back ? { back } : {}), ...legalFields(accepted) });
+/** The sign-in collected with that word and the pass the browser came back with: a session as a sign-in answers one. */
+export const discordFinish = (io, state, verifier, label = null, pass = null) => call({ ...io, secret: null }, '/v1/auth/discord/finish', { state, verifier, label, ...(pass ? { pass } : {}) });
 
 /** Fill in a handle and a password on the guest row THIS SESSION
  *  already owns - an upgrade in place, never a new account. Answers

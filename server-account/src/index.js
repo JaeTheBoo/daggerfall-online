@@ -1163,6 +1163,8 @@ const service = {
       // Sign-in through Discord (discordLogin.js): its doors carry no session, and one of them is a page a player reads.
       if (DISCORD_LOGIN_ROUTES.has(path)) {
         const r = await discordLoginDoor(ctx, env, { path, method: request.method, url, ip: request.headers.get('cf-connecting-ip') || 'unknown', readBody: () => readBody(request), outbound: (u, init) => globalThis.fetch(u, init) });
+        // the callback sends the browser on to the game's return page, its pass in the fragment, which no server reads
+        if ('location' in r) return new Response(null, { status: r.status, headers: { location: r.location, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
         return 'html' in r ? patreonHtml(r.html, r.status) : json(r.body, r.status, origin);
       }
 

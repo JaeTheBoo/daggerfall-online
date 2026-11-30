@@ -12,8 +12,8 @@
   {
     "name": "STAFF-CHAT-no-gap",
     "file": "server-account/src/staffChat.js",
-    "old": "LIMIT 1\").bind(me.id, nowS - STAFF_RED_GAP_S)",
-    "new": "LIMIT 1\").bind(me.id, nowS)",
+    "old": "args: [me.id, nowS - STAFF_RED_GAP_S] };",
+    "new": "args: [me.id, nowS] };",
     "why": "a staff member says red lines one after another with no wait",
     "tests": [
       "test/server/staffchat.test.js"
@@ -22,8 +22,8 @@
   {
     "name": "STAFF-CHAT-failed-line-holds-the-gap",
     "file": "server-account/src/staffChat.js",
-    "old": "AND outcome = 'ok' AND at > ?2",
-    "new": "AND at > ?2",
+    "old": "WHERE unsaid.actor = said.actor AND unsaid.act = 'chat-red-unsaid'",
+    "new": "WHERE 0 AND unsaid.act = 'chat-red-unsaid'",
     "why": "a line the relay never took makes its sender wait anyway",
     "tests": [
       "test/server/staffchat.test.js"
@@ -35,16 +35,6 @@
     "old": "const words = asked.length <= CHAT_MAX ? sanitizeChat(asked) : '';",
     "new": "const words = sanitizeChat(asked);",
     "why": "a line too long is cut silently and sent short",
-    "tests": [
-      "test/server/staffchat.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-CHAT-words-kept",
-    "file": "server-account/src/staffChat.js",
-    "old": "{ length: words.length, reached }",
-    "new": "{ length: words.length, reached, words }",
-    "why": "the audit log keeps a red line's words",
     "tests": [
       "test/server/staffchat.test.js"
     ]

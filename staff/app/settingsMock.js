@@ -2,7 +2,21 @@
 // to show made-up numbers. A save is kept for the page's life and changes nothing else; a role that is no Discord id is
 // refused in the relay's own words, so the refusal can be seen too.
 
-const switchSetting = (key, value, held, words) => ({ system: 'relay', key, kind: 'switch', choices: ['on', 'off'], words, values: 'on or off', value, held, fromVar: held ? null : value, editable: true });
+/** A made-up on-or-off relay setting, with what each value does. */
+const switchSetting = (key, value, held, words, on, off) => ({
+  system: 'relay',
+  key,
+  kind: 'switch',
+  choices: ['on', 'off'],
+  words,
+  values: 'on or off',
+  options: [{ value: 'on', words: on }, { value: 'off', words: off }],
+  unset: 'The same as off.',
+  value,
+  held,
+  fromVar: held ? null : value,
+  editable: true,
+});
 
 /** A fresh set of made-up settings. */
 function mockGroups() {
@@ -13,9 +27,26 @@ function mockGroups() {
       state: 'ok',
       settings: [
         { system: 'relay', key: 'grantMode', kind: 'choice', choices: ['off', 'measure', 'enforce'], words: 'The spawn grants law: measure counts, enforce refuses, off does nothing.', values: 'off, measure, enforce', value: 'measure', held: false, fromVar: 'measure', editable: true },
-        switchSetting('egDrain', 'off', false, "Shuts the Spire's road while a deploy drains it: no new Elite Breach opens."),
-        switchSetting('sdCollapse', 'on', true, "The first party to break an Abyss Dungeon's Hour collapses it for everyone."),
-        { system: 'relay', key: 'claims', kind: 'choice', choices: ['off', 'log', 'on'], words: 'How the homes answer gains: log pays and counts, on holds them.', values: 'off, log or on', value: 'log', held: true, fromVar: null, editable: true },
+        switchSetting('egDrain', 'off', false, "Closes the Battlespire's road while a deploy drains it.", 'No new Elite Breach opens.', 'Elite Breaches open as usual.'),
+        switchSetting('sdCollapse', 'on', true, "What breaking an Abyss Dungeon's Hour does.", 'The first party to break the Hour collapses the dungeon for everyone.', "Each party's win closes only its own Hour."),
+        {
+          system: 'relay',
+          key: 'claims',
+          kind: 'choice',
+          choices: ['off', 'log', 'on'],
+          words: "How the characters' homes answer a claimed gain of gold or pieces.",
+          values: 'off, log, on',
+          options: [
+            { value: 'off', words: 'No claim rule runs. Every claim is paid.' },
+            { value: 'log', words: 'Every claim is paid, and what each rule would say is counted.' },
+            { value: 'on', words: 'A claim a rule refuses is held, not paid.' },
+          ],
+          unset: 'The same as off.',
+          value: 'log',
+          held: true,
+          fromVar: null,
+          editable: true,
+        },
         { system: 'relay', key: 'gateRole', kind: 'text', words: "The Discord role the Dagon's Breach herald pings.", values: 'A Discord role id: 15 to 21 digits.', value: '111111111111111111', held: false, fromVar: '111111111111111111', editable: true },
         { system: 'relay', key: 'ownMode', kind: 'text', words: "Each value group's mode in the characters' homes. The account service keeps its own; change both.", values: 'page, measure, or pairs such as gold:measure', value: '', held: false, fromVar: null, editable: true },
         {
@@ -60,12 +91,47 @@ function mockGroups() {
       ],
     },
     {
-      id: 'fixed',
+      id: 'restart',
       title: 'Needs a restart',
       state: 'ok',
       settings: [
-        { system: 'fixed', key: 'DISCORD_LOGIN', kind: 'fixed', words: 'How players sign in. Read at start: changing it needs a restart or a redeploy.', values: '', value: 'only', where: 'account', editable: false },
-        { system: 'fixed', key: 'CHAR_HOME', kind: 'fixed', words: 'Whether each realm character lives in its own home. Read at start: changing it needs a restart.', values: "Held in the relay's own config.", value: null, where: 'relay', editable: false },
+        {
+          system: 'restart',
+          key: 'DISCORD_LOGIN',
+          kind: 'choice',
+          choices: ['only', 'on'],
+          words: 'How players sign in.',
+          values: 'only, on',
+          options: [{ value: 'only', words: 'Discord is the one way in.' }, { value: 'on', words: 'Discord sign-in sits beside guest and password sign-in.' }],
+          unset: 'Discord sign-in is off.',
+          value: 'only',
+          held: false,
+          where: 'account service',
+          restart: { servers: ['account service'], words: 'Sign-in and saving stop for up to a minute, and this page reloads.' },
+          editable: false,
+          locked: 'Under on, an Aedra who signs in again stops being an Aedra, so only a redeploy changes this.',
+        },
+        {
+          system: 'restart',
+          key: 'GS_REACH',
+          kind: 'choice',
+          choices: ['bay', 'dungeons', 'indoors', 'all'],
+          words: "How far the game server's rooms reach past the Bay's public dungeons.",
+          values: 'bay, dungeons, indoors, all',
+          options: [
+            { value: 'bay', words: "The Bay's public dungeons only." },
+            { value: 'dungeons', words: 'Private instances and whole public rooms too.' },
+            { value: 'indoors', words: 'Buildings too.' },
+            { value: 'all', words: "The open world's cells too." },
+          ],
+          unset: 'The same as bay.',
+          value: 'bay',
+          held: true,
+          where: 'relay and game server',
+          restart: { servers: ['game server', 'relay'], words: 'Every dungeon the game server runs starts again, and its players reconnect. Every player online is dropped and reconnects.' },
+          editable: true,
+          locked: null,
+        },
       ],
     },
   ];
@@ -81,7 +147,9 @@ export function createSettingsMock() {
       if (path === '/v1/staff/config') return { ok: true, status: 200, data: { groups: JSON.parse(JSON.stringify(groups)) } };
       if (path !== '/v1/staff/config/set') return { ok: false, error: 'not-found', status: 404 };
       const setting = find(body.system, body.key);
-      if (!setting || !setting.editable) return { ok: false, error: 'config-key', status: 400 };
+      if (!setting) return { ok: false, error: 'config-key', status: 400 };
+      if (!setting.editable) return { ok: false, error: 'config-locked', status: 409 };
+      if (setting.restart && body.restart !== true) return { ok: false, error: 'config-restart', status: 400 };
       if (setting.key === 'gateRole' && body.value !== null && !/^\d{15,21}$/.test(body.value)) {
         return { ok: true, status: 200, data: { ok: false, refused: "gateRole is a Discord role's id, 15 to 21 digits - not its name or its mention" } };
       }

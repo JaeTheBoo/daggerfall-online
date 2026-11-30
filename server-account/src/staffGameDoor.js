@@ -6,7 +6,7 @@
 // for Admins alone: staff.js staffSession refuses its session the moment the account is no Admin, on every request.
 // It rides a key row of its own that holds no public key, so no signature ever opens it, and an owner who forgets that
 // key shuts this door for the account as a forgotten extension key stays shut.
-import { staffRole, openStaff, GAME_DOOR_KEY_PREFIX } from './staff.js';
+import { staffRole, openStaff, staffDiscordRefusal, GAME_DOOR_KEY_PREFIX } from './staff.js';
 import { claudeHandle } from './claudeStaff.js';
 import { mintId } from './accounts.js';
 
@@ -42,6 +42,9 @@ export async function staffGameDoor(ctx, env, player) {
   if (!handleLowercase || typeof player?.handle !== 'string') return { error: 'staff-login' };
   // Claude's own account only writes, and is never signed in to the panel by any door
   if (handleLowercase === claudeHandle(env).toLowerCase()) return { error: 'staff-login' };
+  // the game let the account in on Discord's word of the day; a staff session asks it within STAFF_DISCORD_FRESH_S
+  const discordNo = await staffDiscordRefusal(ctx, env, player);
+  if (discordNo) return discordNo;
   const role = staffRole(player, env);
   if (!role) return { error: 'staff-login' };
   if (role !== 'admin') return { error: 'staff-admin' };

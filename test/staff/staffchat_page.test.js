@@ -2,7 +2,7 @@
 // how a World line reads, what a red line may hold, the words a refusal shows, and the mock's lines and send.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RED_TEXT_MAX, CHAT_POLL_MS, chatLineView, redTextFault, chatRefusalWords, chatPrint } from '../../staff/app/chatModel.js';
+import { RED_TEXT_MAX, CHAT_POLL_MS, chatLineView, redTextFault, chatRefusalWords, chatPrint, redConfirmWords } from '../../staff/app/chatModel.js';
 import { actionsMockAnswer } from '../../staff/app/actionsMock.js';
 import { CHAT_MAX } from '../../src/net/wire.js';
 
@@ -39,4 +39,8 @@ test('the made-up chat: World lines with a red one among them, a red line sent, 
   assert.ok(read.data.lines.every((line, index, all) => index === 0 || all[index - 1].at <= line.at), 'oldest first');
   assert.deepEqual(actionsMockAnswer('/v1/staff/chat/red', { text: 'hello' }, now).data, { ok: true, reached: 3 });
   assert.equal(actionsMockAnswer('/v1/staff/chat/red', { text: ' ' }, now).error, 'chat-text');
+});
+
+test('a red line is shown as everyone will read it before it goes out', () => {
+  assert.equal(redConfirmWords('  The server restarts soon.  '), 'Say "The server restarts soon." in red to every player online?');
 });

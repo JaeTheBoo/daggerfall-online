@@ -1,0 +1,132 @@
+[
+  {
+    "name": "STAFF-RED-gap-unheld",
+    "file": "server-account/src/staffChat.js",
+    "old": "    await audit('chat-red', null, { line, text: words }, { okIf: gap }).run();",
+    "new": "    await audit('chat-red', null, { line, text: words }).run();",
+    "why": "two red lines sent at once both pass the gap",
+    "tests": [
+      "test/server/staffchat.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-RED-words-unkept",
+    "file": "server-account/src/staffChat.js",
+    "old": "{ line, text: words }, { okIf: gap }",
+    "new": "{ line }, { okIf: gap }",
+    "why": "a red line's audit row says nothing of what was said",
+    "tests": [
+      "test/server/staffchat.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-restart-by-order",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  if (who.via) return refusedSave(audit, 'restart', key, 'config-order');",
+    "new": "  if (false) return refusedSave(audit, 'restart', key, 'config-order');",
+    "why": "a signed order restarts the servers",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-refusal-unwritten",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  await audit('config-set', null, { system, key: String(key ?? '').slice(0, 64), error, ...more }, { outcome: 'failed' }).run();",
+    "new": "",
+    "why": "a refused settings save leaves no row",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-asked-unwritten",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  await audit('config-set', null, { system: 'restart', key: setting.name, was, value, restart: setting.units }).run();",
+    "new": "",
+    "why": "a restart is asked of the door with no row written first",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-staged-left",
+    "file": "infra/beta/settingsDoor.mjs",
+    "old": "      for (const path of staged) rmSync(`${path}.door`, { force: true });",
+    "new": "",
+    "why": "a failed write leaves its staged copies beside the files",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-GOLD-audit-outside",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "        audit('gold-remove', character.player, { ...detail, removed, was, now }),",
+    "new": "",
+    "why": "gold removed with no audit row",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SILVER-audit-outside",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "      audit('marks-remove', account.id, { ...detail, removed: removing }, { okIf: stillHeld }),",
+    "new": "",
+    "why": "silver removed with no audit row",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-a-day-old",
+    "file": "server-account/src/staff.js",
+    "old": "freshS: Math.min(discord.freshS, STAFF_DISCORD_FRESH_S) }",
+    "new": "freshS: discord.freshS }",
+    "why": "a role taken away in Discord keeps the staff doors open for a day",
+    "tests": [
+      "test/server/staffdiscordfresh.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-renewed-unread",
+    "file": "server-account/src/staff.js",
+    "old": "  player.discord_admin = now?.discord_admin ?? 0;",
+    "new": "",
+    "why": "the request that learned the role is gone still runs on the old one",
+    "tests": [
+      "test/server/staffdiscordfresh.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-role-unasked-again",
+    "file": "server-account/src/staff.js",
+    "old": "    if (!role || (gameDoorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };",
+    "new": "    if (false) return { error: 'staff-session' };",
+    "why": "a renewal that took the role away lets its own request through",
+    "tests": [
+      "test/server/staffdiscordfresh.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DOOR-discord-unasked",
+    "file": "server-account/src/staffGameDoor.js",
+    "old": "  const discordNo = await staffDiscordRefusal(ctx, env, player);",
+    "new": "  const discordNo = null;",
+    "why": "the game door opens on Discord's word of the day",
+    "tests": [
+      "test/server/staffdiscordfresh.test.js"
+    ]
+  },
+  {
+    "name": "SIGNOUT-ALL-staff-kept",
+    "file": "server-account/src/accounts.js",
+    "old": "    db.prepare('DELETE FROM staff_sessions WHERE player_id = ?').bind(playerId),\n  ]);",
+    "new": "  ]);",
+    "why": "signing out everywhere leaves a stolen staff session open",
+    "tests": [
+      "test/server/staffdiscordfresh.test.js"
+    ]
+  }
+]

@@ -59,6 +59,8 @@ export const BETA_DISCORD = Object.freeze({
 });
 /** Where Discord sends a player back: the beta account service's own door. */
 export const BETA_DISCORD_REDIRECT = 'https://beta-accounts.daggerfalljs.dev/v1/auth/discord/callback';
+/** Where the account service then sends the browser on: the game's return page, which collects the sign-in. */
+export const BETA_DISCORD_PAGE = 'https://beta.daggerfalljs.dev/discord/';
 
 /** The most developers the beta names for itself. */
 export const BETA_DEVELOPERS_MAX = 4;
@@ -148,7 +150,7 @@ export const BETA_SIGN_IN_MODES = Object.freeze(['only', 'on']);
  */
 export function betaDiscordVars(discord = BETA_DISCORD, mode = 'only') {
   if (!discord.clientId) return [];
-  return [`DISCORD_LOGIN = "${mode}"`, `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`,
+  return [`DISCORD_LOGIN = "${mode}"`, `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`, `DISCORD_LOGIN_PAGE = "${BETA_DISCORD_PAGE}"`,
     ...(discord.admins?.length ? [`DISCORD_ADMIN_ROLES = "${discord.admins.join(',')}"`] : [])];
 }
 

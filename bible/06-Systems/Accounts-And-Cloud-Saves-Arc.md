@@ -139,10 +139,27 @@ enrols a key and acts there only while their own account passes it. The refusal 
 outside the panel (`staffOrder.js`) is refused with its usual one word, `staff-login`. A staff role alone opens
 nothing without Discord, such as `staff_mod` copied with live's data.
 
+**Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day:
+past that the service asks Discord again with the kept token, as the game does when its day is up. A role taken away
+in Discord refuses the very request that learned it (`staff-session`), and the staff page's game door asks the same
+before it opens. Signing out everywhere (`closeAllSessions`) ends the account's staff sessions with its game ones.
+
 The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord
 sends the player back to `/v1/auth/discord/callback`, where the service spends the code, reads who they are and, where
-a role decides, their roles. The page then collects its session at `/v1/auth/discord/finish` with the word. A state
-seen in a link opens nothing without it. Discord's access token is used once and never kept.
+a role decides, their roles. Discord's access token is used once and never kept.
+
+**Who collects it.** A sign-in is collected only by the one who began it, so a link one person began and sent to
+another signs in nobody. A start that names a way back (`back`) gets the pass: the callback sends that same browser on
+there with a one-time pass, kept as its hash in `discord_logins.pass` (migration 0229), and only the pass collects
+it. `page` is the game's own return page (`DISCORD_LOGIN_PAGE`, `discord/index.html`, `src/net/discordReturn.js`),
+which collects the session with the pass and the word the game page left on the device. The desktop app names a
+loopback address instead (`http://127.0.0.1:<port>/discord` alone), and the pass rides its query (`Desktop-App.md`).
+No other address is taken, so the pass never goes to whoever began a sign-in.
+
+**The old way back.** A start that names none, as the realm website's entrance still makes, shows the player how it
+went and is collected only from the network address the browser came back from (`came_from`, its hash). This is the
+weaker lock, and while it stands it is everyone's lock: whoever begins a sign-in picks its way back. It goes once
+every client names one. A wrong pass or address opens nothing and spends nothing.
 
 **Renewing the role's word.** Where a role decides, the service keeps the refresh token Discord gives at each sign-in,
 sealed under its own key (`IDENTITY_PRIVATE_KEY`, `server-account/src/sealed.js`). When the word goes stale, the next call renews

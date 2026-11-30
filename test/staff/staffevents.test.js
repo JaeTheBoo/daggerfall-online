@@ -16,6 +16,7 @@ import {
   durationWords, eventTimer, eventKindWords, eventKindOf, activeEvents, eventMarker, eventFacts, townMatches, snapToTown,
   nearestTown, placeOfTown, placeOfSpot, staffEventBody, staffEventFormFault, toyboxBody, toyboxFault, faultWords,
   STAFF_FORM_DEFAULTS, EVENT_COLOURS, SNAP_PIXELS, FAMILIES,
+  BOSS_CONFIRM_WORDS, startConfirmWords,
 } from '../../staff/app/eventsModel.js';
 import { createEventsMock } from '../../staff/app/eventsMock.js';
 import { INVASION_FAMILIES } from '../../src/systems/toybox/toyboxLaw.js';
@@ -165,4 +166,10 @@ test('the made-up events answer as the routes do: a start, a boss call, an end, 
   mock.answer('/v1/staff/event', toyboxBody('dragon', null, placeOfTown(WAYREST)));
   mock.answer('/v1/staff/event', toyboxBody('dragon', null, placeOfTown(WAYREST)));
   assert.deepEqual(mock.answer('/v1/staff/event', toyboxBody('dragon', null, placeOfTown(WAYREST))), { ok: false, error: 'event-full', status: 409 });
+});
+
+test("every act players see asks first: Start Event names the event and its place, or the Abyss Dungeon's lane, and Call mini boss says what it does", () => {
+  assert.equal(startConfirmWords('invasion', { nm: 'Daggerfall' }, ''), 'Start Invasion at Daggerfall now? Every player online sees it.');
+  assert.equal(startConfirmWords('abyss', null, 'the west lane'), 'Raise an Abyss Dungeon in the west lane now? Every player online sees it.');
+  assert.match(BOSS_CONFIRM_WORDS, /mini boss/);
 });

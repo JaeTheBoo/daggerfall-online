@@ -41,3 +41,6 @@ export function chatLineView(line, locale = undefined) {
 
 /** A list's print, so a read that brought nothing new draws nothing again. @param {any[]} lines */
 export const chatPrint = (lines) => (Array.isArray(lines) && lines.length ? `${lines.length}:${lines[lines.length - 1]?.at}:${lines[0]?.at}` : '');
+
+/** What Send in red asks before the line goes out: the line itself, as everyone online will read it. @param {string} text */
+export const redConfirmWords = (text) => `Say "${String(text ?? '').trim()}" in red to every player online?`;

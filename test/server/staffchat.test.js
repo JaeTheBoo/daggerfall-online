@@ -104,7 +104,7 @@ test('the chat doors are staff doors, an Admin\'s alone: a Moderator is refused 
   }
 });
 
-test("an Admin reads World chat's recent lines and says a red line to every socket; its audit row holds its length, never its words", async () => {
+test("an Admin reads World chat's recent lines and says a red line to every socket; its audit row, words and all, is written before it goes out", async () => {
   const service = await stand();
   try {
     assert.deepEqual((await service.call('/v1/staff/chat/world', {}, service.chief.session)).body, { lines: [] });
@@ -118,8 +118,9 @@ test("an Admin reads World chat's recent lines and says a red line to every sock
       [['Alice', 'acct-alice', 'hello all', false], [null, null, 'The server restarts soon.', true]],
     );
     const [row] = service.audits('chat-red');
-    assert.deepEqual([JSON.parse(row.detail), row.outcome], [{ length: 'The server restarts soon.'.length, reached: 2 }, 'ok']);
-    assert.ok(!row.detail.includes('restarts'), 'the words are never kept');
+    const detail = JSON.parse(row.detail);
+    assert.deepEqual([detail.text, row.outcome], ['The server restarts soon.', 'ok'], 'the words are kept');
+    assert.match(detail.line, /^[\w-]{16,}$/, 'each line its own id');
     assert.equal(service.audits('chat-read').length, 1, 'a read is written once in its window');
   } finally {
     service.restore();
@@ -136,13 +137,19 @@ test('a red line waits its gap, its words are bounded, and a relay that did not 
     assert.equal((await say('first')).status, 200);
     const tooSoon = await say('second');
     assert.deepEqual([tooSoon.status, tooSoon.body], [429, { error: 'rate' }]);
+    assert.equal(service.audits('chat-red').at(-1).outcome, 'failed', 'a line inside the gap is written down too, failed');
+    service.advance(STAFF_RED_GAP_S + 1);
+    const both = await Promise.all([say('at once'), say('at once, again')]);
+    assert.deepEqual(both.map((answer) => answer.status).sort(), [200, 429], 'two sent together: one passes the gap');
     service.advance(STAFF_RED_GAP_S + 1);
     assert.equal((await say('second, later')).status, 200);
     service.advance(STAFF_RED_GAP_S + 1);
     service.door.up = false;
     const down = await say('the relay is down');
     assert.deepEqual([down.status, down.body], [503, { error: 'chat-relay' }]);
-    assert.equal(service.audits('chat-red').at(-1).outcome, 'failed');
+    const unsaid = service.audits('chat-red-unsaid').at(-1);
+    assert.equal(unsaid.outcome, 'failed', 'a line the relay did not take gets a second row');
+    assert.equal(JSON.parse(unsaid.detail).line, JSON.parse(service.audits('chat-red').at(-1).detail).line);
     assert.deepEqual((await service.call('/v1/staff/chat/world', {}, service.chief.session)).body, { error: 'chat-relay' });
     service.door.up = true;
     assert.equal((await say('back again')).status, 200, 'a failed line holds no gap');

@@ -287,3 +287,16 @@ const FIELD_WORDS = Object.freeze({
 
 /** A form fault's words, or the law's own word. @param {string|null} fault */
 export const faultWords = (fault) => (fault ? (FIELD_WORDS[fault] ?? `The event law refuses its ${fault}.`) : '');
+
+/** What Call mini boss asks before it sends. */
+export const BOSS_CONFIRM_WORDS = 'Call a mini boss into this event now?';
+
+/**
+ * What Start Event asks before it sends: the event and its place, or the lane an Abyss Dungeon rises on.
+ * @param {string} kindKey @param {{ nm?: string }|null} place @param {string} laneName
+ */
+export function startConfirmWords(kindKey, place, laneName) {
+  if (kindKey === 'abyss') return `Raise an Abyss Dungeon in ${laneName} now? Every player online sees it.`;
+  const kind = START_KINDS.find((each) => each.key === kindKey)?.words ?? 'The event';
+  return `Start ${kind} at ${place?.nm ?? 'this place'} now? Every player online sees it.`;
+}

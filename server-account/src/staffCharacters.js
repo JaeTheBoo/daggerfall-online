@@ -181,19 +181,24 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
     const detail = { asked, note };
     if (!asked) return said('marks-remove', account.id, detail, { error: 'bad-amount' });
     if (!note) return said('marks-remove', account.id, detail, { error: 'staff-note' });
-    // one line, never more than the balance holds and never below it: the ledger's own trigger moves the balance
+    // one line of exactly what the balance read holds of the ask, taken only while the balance still holds it: the
+    // ledger's own trigger moves the balance. The audit row commits with the line, ok only when the line is written
+    const removing = Math.min(asked, await balanceOf(db, account.id));
+    if (removing <= 0) return said('marks-remove', account.id, detail, { error: 'marks-none' });
     const requestId = `staff:${mintId(rand)}`;
-    await db
-      .prepare(
-        `INSERT INTO marks_ledger (src_kind, src_id, dst_kind, dst_id, kind, amount, day, at, actor, who, rid)
-        SELECT 'account', ?1, 'burn', NULL, ?2, MIN(?3, balance), ?4, ?5, ?6, ?7, ?8 FROM marks WHERE account = ?1 AND balance > 0`,
-      )
-      .bind(account.id, MARKS_STAFF_KIND, asked, utcDay(nowS), nowS, me.id, displayName(me), requestId)
-      .run();
+    const stillHeld = { sql: 'EXISTS (SELECT 1 FROM marks WHERE account = ? AND balance >= ?)', args: [account.id, removing] };
+    await db.batch([
+      audit('marks-remove', account.id, { ...detail, removed: removing }, { okIf: stillHeld }),
+      db
+        .prepare(
+          `INSERT INTO marks_ledger (src_kind, src_id, dst_kind, dst_id, kind, amount, day, at, actor, who, rid)
+          SELECT 'account', ?1, 'burn', NULL, ?2, ?3, ?4, ?5, ?6, ?7, ?8 FROM marks WHERE account = ?1 AND balance >= ?3`,
+        )
+        .bind(account.id, MARKS_STAFF_KIND, removing, utcDay(nowS), nowS, me.id, displayName(me), requestId),
+    ]);
     const line = await db.prepare('SELECT amount FROM marks_ledger WHERE actor = ?1 AND rid = ?2').bind(me.id, requestId).first();
-    if (!line) return said('marks-remove', account.id, detail, { error: 'marks-none' });
-    const removed = Number(line.amount);
-    return said('marks-remove', account.id, { ...detail, removed }, { ok: true, removed, balance: await balanceOf(db, account.id) });
+    if (!line) return { error: 'marks-moved' };
+    return { ok: true, removed: Number(line.amount), balance: await balanceOf(db, account.id) };
   }
 
   // ═══ ONE CHARACTER'S DOORS, by its id ═══
@@ -356,6 +361,8 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
       await db.batch([
         ...prep.steps,
         staffFinding(db, character, nowS, { act: 'gold-remove', by: me.handle, note, removed, was, now, from: character.seq, to: prep.seq }),
+        // the act's audit row commits with it, so no removal stands unwritten
+        audit('gold-remove', character.player, { ...detail, removed, was, now }),
       ]);
     } catch {
       await dropIfUnnamed(db, bucket, character.player, character.id, prep.key);
@@ -364,12 +371,7 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
     await dropObjects(bucket, [prep.prev]);
     // a player in play goes to the title screen, so the purse they hold is the record's at once (liveMove.js)
     const live = await tellServiceMove(ctx, env, character, prep.seq);
-    return said(
-      'gold-remove',
-      character.player,
-      { ...detail, removed, was, now },
-      { ok: true, removed, purse: now, seq: prep.seq, playing: playing(character), live },
-    );
+    return { ok: true, removed, purse: now, seq: prep.seq, playing: playing(character), live };
   }
 
   return { error: 'not-found' };

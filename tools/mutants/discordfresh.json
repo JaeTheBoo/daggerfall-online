@@ -12,8 +12,8 @@
   {
     "name": "DF-callback-keeps-no-token",
     "file": "server-account/src/discordLogin.js",
-    "old": "who ? await sealRefresh(ctx, cfg, who.id, who.refresh) : null, state)",
-    "new": "null, state)",
+    "old": "who ? await sealRefresh(ctx, cfg, who.id, who.refresh) : null,",
+    "new": "null,",
     "tests": [
       "test/server/discordrenew.test.js"
     ],

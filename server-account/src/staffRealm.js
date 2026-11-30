@@ -716,11 +716,13 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
                   .bind(ev.key, SEIZED),
               ]
             : []),
+          // the act's audit row commits with it, so no return stands unwritten
+          audit(act, ev.player, detail),
         ]);
       } catch {
         return said(act, ev.player, detail, { error: 'staff-evidence-gone' });
       }
-      return said(act, ev.player, detail, { ok: true, evidence: ev.id, kind: ev.kind });
+      return { ok: true, evidence: ev.id, kind: ev.kind };
     }
     // a player's: the piece back into the pack of the record as it stands, one save on (the take's way, run back) - a
     // record that already shows the piece again gets no second one (`shown`) - and THE LEDGER AS THE REMOVAL FOUND IT
@@ -820,6 +822,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
           to: prep.seq,
           shown,
         }),
+        audit(act, ev.player, { ...detail, shown }),
       ]);
     } catch {
       await dropIfUnnamed(db, c.bucket, row.player, row.id, prep.key);
@@ -828,12 +831,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     await dropObjects(c.bucket, [prep.prev]);
     // a player in play goes to the title screen, so the piece is back in their pack at once (liveMove.js)
     const live = await tellServiceMove(ctx, env, row, prep.seq);
-    return said(
-      act,
-      ev.player,
-      { ...detail, shown },
-      { ok: true, evidence: ev.id, kind: ev.kind, seq: prep.seq, shown, playing: playing(row), live },
-    );
+    return { ok: true, evidence: ev.id, kind: ev.kind, seq: prep.seq, shown, playing: playing(row), live };
   }
 
   // ═══ ONE ACCOUNT'S EVERY CHARACTER HELD (design doc weak spots: "Offer 'hold every character on this account'") ═══
@@ -1130,6 +1128,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
           from: row.seq,
           to: prep.seq,
         }),
+        audit('item-give', row.player, { ...detail, from: row.seq, to: prep.seq }),
       ]);
     } catch {
       await dropIfUnnamed(db, c.bucket, row.player, row.id, prep.key);
@@ -1137,12 +1136,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     }
     await dropObjects(c.bucket, [prep.prev]);
     const live = await tellServiceMove(ctx, env, row, prep.seq);
-    return said(
-      'item-give',
-      row.player,
-      { ...detail, from: row.seq, to: prep.seq },
-      { ok: true, seq: prep.seq, piece: g.item, playing: playing(row), live },
-    );
+    return { ok: true, seq: prep.seq, piece: g.item, playing: playing(row), live };
   }
 
   /**
@@ -1299,7 +1293,8 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
       }),
     );
     try {
-      await db.batch(steps);
+      // the act's audit row commits with it, so no removal stands unwritten
+      await db.batch([...steps, audit(act, row.player, { ...detail, from: row.seq, to: seq })]);
     } catch {
       await dropIfUnnamed(db, c.bucket, row.player, row.id, seized.key);
       return said(act, row.player, detail, { error: 'seq' });
@@ -1307,22 +1302,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     await dropObjects(c.bucket, [seized.prev]);
     const lifted = keep ? await liftedOf(db, row.id, lifts) : []; // AUDIT FB1025i F2: what the batch lifted, read after it
     const live = await tellServiceMove(ctx, env, row, seq);
-    return said(
-      act,
-      row.player,
-      { ...detail, from: row.seq, to: seq },
-      {
-        ok: true,
-        seq,
-        dupes: keys.length,
-        held,
-        hidden,
-        bins,
-        ...(keep ? { keep, extra, lifted } : {}),
-        playing: false,
-        live,
-      },
-    );
+    return { ok: true, seq, dupes: keys.length, held, hidden, bins, ...(keep ? { keep, extra, lifted } : {}), playing: false, live };
   }
 
   /**
@@ -1484,6 +1464,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
             until,
           ),
         staffFinding(db, row, nowS, { act: mode === 'take' ? 'take' : mode, by, note, reason, evidence: eid, key, from: row.seq, to: prep.seq }),
+        audit(act, row.player, { ...detail, evidence: eid }),
       ]);
     } catch {
       await dropIfUnnamed(db, c.bucket, row.player, row.id, prep.key);
@@ -1492,11 +1473,6 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     await dropObjects(c.bucket, [prep.prev]);
     // a player in play goes to the title screen, so the piece leaves their pack and body at once (liveMove.js)
     const live = await tellServiceMove(ctx, env, row, prep.seq);
-    return said(
-      act,
-      row.player,
-      { ...detail, evidence: eid },
-      { ok: true, evidence: eid, until: mode === 'take' ? until : null, seq: prep.seq, playing: playing(row), live },
-    );
+    return { ok: true, evidence: eid, until: mode === 'take' ? until : null, seq: prep.seq, playing: playing(row), live };
   }
 }

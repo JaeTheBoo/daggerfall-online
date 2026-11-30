@@ -142,8 +142,8 @@
   {
     "name": "STAFF-LIVE-gift-tells-nobody",
     "file": "server-account/src/staffRealm.js",
-    "old": "    const live = await tellServiceMove(ctx, env, row, prep.seq);\n    return said(\n      'item-give',",
-    "new": "    const live = false;\n    return said(\n      'item-give',",
+    "old": "    const live = await tellServiceMove(ctx, env, row, prep.seq);\n    return { ok: true, seq: prep.seq, piece: g.item,",
+    "new": "    const live = false;\n    return { ok: true, seq: prep.seq, piece: g.item,",
     "why": "a gift to a character in play waits for its home to commit over it",
     "tests": [
       "test/server/stafflivemove.test.js"

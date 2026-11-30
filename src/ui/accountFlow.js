@@ -75,6 +75,7 @@ import {
   handleShapeOk,
   PASSWORD_MIN_LEN,
 } from '../net/accountClient.js';
+import { keepPending, takeDone } from '../net/discordReturn.js'; // the sign-in this page began, and the return page's answer to it
 import { handleLooksLikeEmail } from '../net/handleShape.js'; // HANDLE-EMAIL: a new username is never an address
 import { ACCEPTED, TERMS_URL, PRIVACY_URL } from '../net/legalLaw.js'; // TERMS1: the documents a new account agrees to
 import { t, localizedTable } from '../systems/textManager.js'; // L10N4: the card's words in the player's language, read when they are drawn
@@ -121,7 +122,7 @@ export const STAGES = Object.freeze([
 
 /** Kept on a device once it has signed in through Discord: its player has an account, and ticks nothing again. */
 export const DISCORD_KNOWN_KEY = 'dagger.account.discord';
-/** How often the card asks whether Discord has answered, and how long it keeps asking, ms. */
+/** How often the card looks for the return page's answer, and how long it keeps looking, ms. */
 export const DISCORD_POLL_MS = 2_000;
 export const DISCORD_WAIT_MS = 600_000;
 
@@ -450,57 +451,87 @@ export function AccountFlow({
       .replace(/=+$/, '');
 
   /**
-   * A Discord sign-in begun: the link the card shows, and its answer asked for until it comes. The word that collects
-   * the session is made here and never leaves this device: the service holds only its hash.
+   * A Discord sign-in begun: the link the card shows, and its answer looked for until it comes. The word that collects
+   * the session is made here; the service holds only its hash, and hands the pass that goes with it only to the
+   * browser Discord sends back. On the web that browser lands on the game's return page (net/discordReturn.js), which
+   * finds the word kept on this device. In the desktop app it lands on a loopback address the app listens on
+   * (`daggerShell.discordBack`, app/lib/discordBack.cjs), and this card collects the session itself.
    * @param {{ terms: string, privacy: string } | null} accepted
    */
   async function beginDiscord(accepted) {
     const verifier = b64url(random(new Uint8Array(32)));
     const hashed = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-    const r = await discordStart(io, b64url(new Uint8Array(hashed)), accepted);
+    const shellBack = /** @type {any} */ (globalThis).daggerShell?.discordBack;
+    const loopback = typeof shellBack?.open === 'function' ? await shellBack.open().catch(() => null) : null;
+    // `page`: the service sends the browser back to the game's own return page, which it names itself
+    const r = await discordStart(io, b64url(new Uint8Array(hashed)), accepted, loopback ?? 'page');
     if (!r.ok) return refuse(accountRefusalText(r.error));
     const link = String(r.data?.url ?? '');
+    const state = String(r.data?.state ?? '');
+    if (!loopback) {
+      try {
+        keepPending(/** @type {any} */ (storage), state, verifier, now());
+      } catch {
+        return refuse(accountRefusalText('server'));
+      }
+    }
     go('discord');
     self.discordLink = link;
     changed();
-    collectDiscord(String(r.data?.state ?? ''), verifier, link).catch(() => {});
+    (loopback ? collectFromShell(shellBack, state, verifier, link) : collectDiscord(state, link)).catch(() => {});
     return true;
   }
 
-  /** Asks for the sign-in's answer until Discord has given one, the player has left the stage, or it has run out. */
+  /** Whether the card still waits for the sign-in its link began. @param {string} link */
+  const awaitingDiscord = (link) => self.stage === 'discord' && self.discordLink === link;
+
+  /** The sign-in's answer, whichever way it came: a session kept and the card in, or the refusal said. @param {any} r */
+  async function settleDiscord(r) {
+    if (r?.ok && typeof r.data?.secret === 'string') {
+      keepSession(storage, r.data);
+      try {
+        /** @type {any} */ (storage)?.setItem?.(DISCORD_KNOWN_KEY, '1');
+      } catch {
+        /* a device that keeps nothing is asked for its ticks again */
+      }
+      self.discordFirst = false;
+      self.discordLink = null;
+      await self.start();
+      return;
+    }
+    if (r?.error === 'discord-terms') {
+      go('discordNew', { error: accountRefusalText('discord-terms') });
+      return;
+    }
+    go('out', { error: accountRefusalText(r?.ok ? 'server' : r?.error ?? 'server') });
+  }
+
+  /** Looks for the return page's answer until it comes, the player has left the stage, or the sign-in has run out. */
   async function collectDiscord(
     /** @type {string} */ state,
-    /** @type {string} */ verifier,
     /** @type {string} */ link,
   ) {
     const until = now() + DISCORD_WAIT_MS;
-    const waiting = () => self.stage === 'discord' && self.discordLink === link;
-    while (waiting() && now() < until) {
+    while (awaitingDiscord(link) && now() < until) {
       await wait(DISCORD_POLL_MS);
-      if (!waiting()) return;
-      const r = await discordFinish(io, state, verifier).catch(() => null);
-      if (!waiting()) return;
-      if (!r || (r.ok && r.data?.pending) || (!r.ok && ['offline', 'server', 'rate'].includes(r.error))) continue;
-      if (r.ok && typeof r.data?.secret === 'string') {
-        keepSession(storage, r.data);
-        try {
-          /** @type {any} */ (storage)?.setItem?.(DISCORD_KNOWN_KEY, '1');
-        } catch {
-          /* a device that keeps nothing is asked for its ticks again */
-        }
-        self.discordFirst = false;
-        self.discordLink = null;
-        await self.start();
-        return;
-      }
-      if (r.error === 'discord-terms') {
-        go('discordNew', { error: accountRefusalText('discord-terms') });
-        return;
-      }
-      go('out', { error: accountRefusalText(r.ok ? 'server' : r.error) });
-      return;
+      if (!awaitingDiscord(link)) return;
+      const r = takeDone(/** @type {any} */ (storage), state);
+      if (r) return settleDiscord(r);
     }
-    if (waiting()) go('out', { error: accountRefusalText('discord-state') });
+    if (awaitingDiscord(link)) go('out', { error: accountRefusalText('discord-state') });
+  }
+
+  /**
+   * In the desktop app: waits for the browser to come back to the app's listener, then collects the session with the
+   * pass it brought and this card's own word.
+   * @param {any} shellBack @param {string} state @param {string} verifier @param {string} link
+   */
+  async function collectFromShell(shellBack, state, verifier, link) {
+    const got = await shellBack.wait(state).catch(() => null);
+    if (!awaitingDiscord(link)) return;
+    if (!got || got.state !== state) return void go('out', { error: accountRefusalText('discord-state') });
+    const r = await discordFinish(io, state, verifier, null, String(got.pass ?? ''));
+    if (awaitingDiscord(link)) await settleDiscord(r);
   }
 
   /**

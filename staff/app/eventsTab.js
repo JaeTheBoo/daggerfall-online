@@ -13,7 +13,7 @@ import { worldRows, worldMarker, WORLD_KINDS, abyssLanes, abyssRegions, laneWord
 import {
   START_KINDS, FAMILIES, FORM_BOUNDS, STAFF_FORM_DEFAULTS, activeEvents, eventMarker, eventFacts, eventKindWords, eventTimer,
   topFighters, placeOfTown, placeOfSpot, townWords, townMatches, snapToTown, nearestTown, staffEventBody, staffEventFormFault,
-  toyboxBody, toyboxFault, faultWords, monsterName, eventKindOf,
+  toyboxBody, toyboxFault, faultWords, monsterName, eventKindOf, BOSS_CONFIRM_WORDS, startConfirmWords,
 } from './eventsModel.js';
 
 /** How often the list is read again while the tab is shown, and how often the timers move, ms. */
@@ -135,22 +135,12 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
     const confirmSlot = h('div');
     const acts = [];
     if (row.state === 'live' && eventKindOf(row.ev) === 'staff')
-      acts.push(h('button', { class: 'btn', type: 'button', onclick: () => act('boss', row) }, 'Call mini boss'));
+      acts.push(h('button', { class: 'btn', type: 'button', onclick: () => fill(confirmSlot, confirmRow(confirmSlot, BOSS_CONFIRM_WORDS, 'Call mini boss', () => act('boss', row))) }, 'Call mini boss'));
     if (active)
       acts.push(
         h('button', {
           class: 'btn danger', type: 'button',
-          onclick: () =>
-            fill(
-              confirmSlot,
-              h(
-                'div',
-                { class: 'actform' },
-                h('span', { text: 'End this event for every player now?' }),
-                h('button', { class: 'btn danger', type: 'button', onclick: () => act('end', row) }, 'End event'),
-                h('button', { class: 'btn', type: 'button', onclick: () => fill(confirmSlot) }, 'Cancel'),
-              ),
-            ),
+          onclick: () => fill(confirmSlot, confirmRow(confirmSlot, 'End this event for every player now?', 'End event', () => act('end', row))),
         }, 'End event'),
       );
     fill(
@@ -215,6 +205,20 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
   }
 
   /** End an event, or call its mini boss, and read the list again. @param {'end'|'boss'} op @param {any} row */
+  /**
+   * A second step every player-facing act asks for: what it does, the act's own button, and Cancel. Either empties the
+   * slot. @param {HTMLElement} slot @param {string} words @param {string} yesWords @param {() => void} onYes
+   */
+  function confirmRow(slot, words, yesWords, onYes) {
+    return h(
+      'div',
+      { class: 'actform', role: 'alert' },
+      h('span', { text: words }),
+      h('button', { class: 'btn danger', type: 'button', onclick: () => { fill(slot); onYes(); } }, yesWords),
+      h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel'),
+    );
+  }
+
   async function act(op, row) {
     const answer = await call('/v1/staff/event', { op, id: row.id });
     if (!answer.ok) {
@@ -251,7 +255,8 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
   const suggestions = h('div', { class: 'suggestions', role: 'listbox' });
   const placeLine = h('p', { class: 'placeline' });
   const faultLine = h('p', { class: 'fault', role: 'status' });
-  const startButton = h('button', { class: 'btn start', type: 'button', onclick: () => startEvent() }, 'Start Event');
+  const startButton = h('button', { class: 'btn start', type: 'button', onclick: () => askStart() }, 'Start Event');
+  const startConfirm = h('div');
   const locationField = h('div', { class: 'field wide location' }, h('span', { text: 'Location' }), locationInput, suggestions);
 
   const numberField = (label, value, [least, most], onChange) => {
@@ -370,8 +375,9 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
     map.setPending({ x: place.px, y: place.py, label: place.nm });
   }
 
-  /** The current form's first fault, shown, and Start Event let only when there is none. */
+  /** The current form's first fault, shown, and Start Event let only when there is none. A change asks again. */
   function check() {
+    fill(startConfirm);
     if (startKind === 'abyss') {
       const lane = abyssLanes(world).find((choice) => choice.lane === abyssLane);
       faultLine.textContent = !lane ? 'Pick a lane.' : lane.standing ? 'An Abyss Dungeon stands on that lane already.' : '';
@@ -420,6 +426,13 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
       map.focusOn(first.px, first.py);
     }
   });
+
+  /** Start Event says what it starts and where, and starts it only on the second press. */
+  function askStart() {
+    check();
+    if (startButton.disabled) return;
+    fill(startConfirm, confirmRow(startConfirm, startConfirmWords(startKind, place, laneWords(abyssLane)), 'Start', () => startEvent()));
+  }
 
   async function startEvent() {
     check();
@@ -472,6 +485,7 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
       placeLine,
       faultLine,
       startButton,
+      startConfirm,
     ),
   );
 

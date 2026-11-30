@@ -1,0 +1,72 @@
+[
+  {
+    "name": "SIGNIN-PASS-unasked",
+    "file": "server-account/src/discordLogin.js",
+    "old": "row.pass ? !!pass && row.pass === (await hashOf(pass, ctx.subtle))",
+    "new": "row.pass ? true",
+    "why": "whoever began a sign-in that named a way back collects the session of whoever followed its link",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-PASS-guess-spends",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (!proved) return gone;\n",
+    "new": "",
+    "why": "a sign-in is collected without its pass or from another address",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-BACK-anywhere",
+    "file": "server-account/src/discordLogin.js",
+    "old": "asked === null || BACK_RE.test(asked) ? asked : undefined",
+    "new": "asked",
+    "why": "a sign-in names any address to send the pass to",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "RETURN-elsewhere-asked",
+    "file": "src/net/discordReturn.js",
+    "old": "  if (!mine) return { said: 'elsewhere' };",
+    "new": "",
+    "why": "the return page asks for a sign-in this device never began",
+    "tests": [
+      "test/net/discordreturn.test.js"
+    ]
+  },
+  {
+    "name": "LOOPBACK-any-state",
+    "file": "app/lib/discordBack.cjs",
+    "old": "!!expected && state === expected",
+    "new": "true",
+    "why": "the app hears a sign-in it never began",
+    "tests": [
+      "test/tooling/discordback.test.js"
+    ]
+  },
+  {
+    "name": "CARD-word-unkept",
+    "file": "src/ui/accountFlow.js",
+    "old": "        keepPending(/** @type {any} */ (storage), state, verifier, now());",
+    "new": "",
+    "why": "the return page finds no word to collect the card's sign-in with",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-ADDRESS-unasked",
+    "file": "server-account/src/discordLogin.js",
+    "old": ": row.came_from === (await hashOf(ip, ctx.subtle));",
+    "new": ": true;",
+    "why": "a sign-in that named no way back is collected from any address",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  }
+]

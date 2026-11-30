@@ -262,6 +262,11 @@ test("Remove gold lowers the purse through the record's own write, never below n
   assert.deepEqual(await service.admin('/v1/staff/character/gold', { id: purse.id, amount: 5, seq: second.body.seq, note: 'n' }), { status: 409, body: { error: 'no-gold' } });
   const findings = service.database.prepare("SELECT detail FROM realm_findings WHERE char_id = ? AND kind = 'staff'").all(purse.id).map((row) => JSON.parse(row.detail));
   assert.deepEqual(findings.map((detail) => [detail.act, detail.removed]), [['gold-remove', 30], ['gold-remove', 70]]);
+  assert.deepEqual(
+    service.audits('gold-remove').filter((entry) => entry.outcome === 'ok').map((entry) => [entry.detail.removed, entry.detail.was, entry.detail.now]),
+    [[30, 100, 70], [70, 70, 0]],
+    "each removal's audit row, written with it",
+  );
 
   const owner = service.row(purse.id).player;
   assert.deepEqual(await service.admin('/v1/staff/marks/remove', { target: owner, amount: 10, note: 'n' }), { status: 409, body: { error: 'marks-none' } });

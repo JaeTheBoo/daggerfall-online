@@ -1,12 +1,19 @@
 // The staff page's Settings (server-account/src/staffConfig.js), driven through the real Worker on the node:sqlite
 // database every account pin stands on (test/accountDb.mjs), the relay a fake binding that reads each order under the
-// service's own key and answers as the hub does: every group read by an Admin alone, each system's set checked by its
-// own law and written in the audit log, the relay's refusal handed back in its words, and a Moderator refused each door.
+// service's own key and answers as the hub does, and the box's settings door the real one (infra/beta/settingsDoor.mjs)
+// on env files in a folder of its own: every group read by an Admin alone, each system's set checked by its own law and
+// written in the audit log, a restart setting saved only on the page's yes, and a Moderator refused each door.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { standService } from '../accountDb.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
-import { CONFIG_ROUTES, RELAY_SETTING_DOCS, FIXED_SETTINGS } from '../../server-account/src/staffConfig.js';
+import { CONFIG_ROUTES, staffConfig } from '../../server-account/src/staffConfig.js';
+import { RELAY_SETTING_DOCS } from '../../server-account/src/staffSettingDocs.js';
+import { RESTART_SETTINGS, SETTINGS_DOOR_HEADER } from '../../server-account/src/restartSettings.js';
+import { createSettingsDoor } from '../../infra/beta/settingsDoor.mjs';
 import { STATUS_METRICS } from '../../server-account/src/staffStatus.js';
 import { BUDGET_DEFAULT } from '../../server-account/src/budget.js';
 import { PROGRESS_LINE } from '../../server-account/src/progress.js';
@@ -32,14 +39,45 @@ async function extensionKey() {
   return { pub, proof };
 }
 
+/** The door's key in these tests. */
+const DOOR_KEY = 'a'.repeat(64);
+
+/**
+ * The box's settings door on a folder of env files of its own, bound as the account service binds it: `door` 'ok',
+ * 'none' (no binding) or 'down' (it answers nothing). Its restarts are written down, and run only when `settle` is.
+ */
+function standDoor(service, door) {
+  const dir = mkdtempSync(join(tmpdir(), 'dfo-door-'));
+  writeFileSync(join(dir, 'account.env'), `IDENTITY_PRIVATE_KEY=kept\nSETTINGS_DOOR_KEY=${DOOR_KEY}\n`);
+  writeFileSync(join(dir, 'relay.env'), 'CHAR_HOME=on\nOWN_MODE=page\n');
+  writeFileSync(join(dir, 'gs.env'), 'GS_PORT=8790\n');
+  const restarted = [];
+  const waiting = [];
+  const answer = createSettingsDoor({ dir, key: DOOR_KEY, restart: async (unit) => { restarted.push(unit); }, later: (work) => waiting.push(work), log: () => {} });
+  const settle = async () => {
+    while (waiting.length) await waiting.shift()();
+  };
+  if (door === 'none') return { dir, restarted, settle };
+  service.env.SETTINGS_DOOR_KEY = DOOR_KEY;
+  service.env.SETTINGS_DOOR = {
+    fetch: async (request) => {
+      if (door === 'down') throw new Error('no door');
+      const said = answer({ method: request.method, path: new URL(request.url).pathname, key: request.headers.get(SETTINGS_DOOR_HEADER), body: await request.json() });
+      return new Response(JSON.stringify(said.body), { status: said.status, headers: { 'content-type': 'application/json' } });
+    },
+  };
+  return { dir, restarted, settle };
+}
+
 /**
  * The Worker with the panel set up (Chief an Admin, Asynian a Moderator, each signed in through the panel's own login),
- * and a relay that answers each settings order as its hub would: `relay` 'ok', 'old' (a relay that knows no such
- * kind) or 'down'.
+ * a relay that answers each settings order as its hub would (`relay` 'ok', 'old': a relay that knows no such kind, or
+ * 'down'), and the box's settings door (standDoor).
  */
-async function stand({ relay = 'ok' } = {}) {
+async function stand({ relay = 'ok', door = 'ok' } = {}) {
   const chiefKey = await extensionKey();
   const service = await standService({ DEVELOPER_HANDLES: 'SirMcMobdon', MODERATOR_HANDLES: 'Asynian', OWNER_HANDLES: 'SirMcMobdon', OWNER_KEYS: `SirMcMobdon:${chiefKey.pub}`, STAFF_METRICS: 'on' });
+  const box = standDoor(service, door);
   const held = { claims: 'log' };
   const orders = [];
   service.env.RELAY_LAW_URL = `https://relay.invalid${SAFE_LAW_PATH}`;
@@ -75,7 +113,8 @@ async function stand({ relay = 'ok' } = {}) {
   assert.ok(chief.session && moderator.session && moderator.role === 'moderator');
   const database = service.env.DB._raw;
   const audits = (act) => database.prepare('SELECT detail, outcome FROM staff_audit WHERE act = ? ORDER BY id').all(act).map((row) => ({ detail: JSON.parse(row.detail ?? 'null'), outcome: row.outcome }));
-  return { ...service, held, orders, database, audits, admin: (path, body = {}) => staff(path, body, chief.session), asModerator: (path, body = {}) => staff(path, body, moderator.session) };
+  const file = (name) => readFileSync(join(box.dir, name), 'utf8');
+  return { ...service, held, orders, database, audits, box, file, admin: (path, body = {}) => staff(path, body, chief.session), asModerator: (path, body = {}) => staff(path, body, moderator.session) };
 }
 
 const groupOf = (answer, id) => answer.body.groups.find((group) => group.id === id);
@@ -84,10 +123,14 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   const service = await stand();
   const read = await service.admin('/v1/staff/config');
   assert.equal(read.status, 200, JSON.stringify(read.body));
-  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['limits', 'ok'], ['fixed', 'ok']]);
+  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['limits', 'ok'], ['restart', 'ok']]);
   const relay = groupOf(read, 'relay').settings;
   assert.deepEqual(relay.map((setting) => setting.key), [...RELAY_CFG_KEYS], 'every relay setting, in the law\'s order');
-  assert.ok(relay.every((setting) => setting.words && setting.values && setting.kind), 'each with its words, its values and its input');
+  assert.ok(relay.every((setting) => setting.words && setting.values && setting.kind && setting.unset), 'each with its words, its values, its input and what it does unset');
+  for (const setting of relay.filter((each) => each.choices)) {
+    assert.deepEqual(setting.options.map((option) => option.value), setting.choices, `${setting.key}: what each of its values does`);
+    assert.ok(setting.options.every((option) => option.words), setting.key);
+  }
   assert.deepEqual(relay.find((setting) => setting.key === 'claims'), { system: 'relay', key: 'claims', ...RELAY_SETTING_DOCS.claims, value: 'log', held: true, fromVar: null, editable: true });
   const gateRole = relay.find((setting) => setting.key === 'gateRole');
   assert.deepEqual([gateRole.value, gateRole.held, gateRole.fromVar], ['111111111111111111', false, '111111111111111111'], 'from its var');
@@ -96,12 +139,82 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   assert.deepEqual(realm[0].value, BUDGET_DEFAULT);
   assert.deepEqual(realm[1].value, PROGRESS_LINE);
   assert.deepEqual(groupOf(read, 'limits').settings.map((setting) => setting.key), Object.keys(STATUS_METRICS));
-  const fixed = groupOf(read, 'fixed').settings;
-  assert.deepEqual(fixed.map((setting) => setting.key), FIXED_SETTINGS.map((setting) => setting.name));
-  assert.ok(fixed.every((setting) => setting.editable === false && /restart/.test(setting.words)));
-  assert.equal(fixed.find((setting) => setting.key === 'STAFF_METRICS').value, 'on', "an account var is read; a relay's is its own");
-  assert.equal(fixed.find((setting) => setting.key === 'CHAR_HOME').value, null);
+  const restart = groupOf(read, 'restart').settings;
+  assert.deepEqual(restart.map((setting) => setting.key), RESTART_SETTINGS.map((setting) => setting.name));
+  assert.ok(restart.every((setting) => setting.words && setting.options.length && setting.unset && setting.restart.servers.length), 'each says what it does and which servers its save restarts');
+  const metrics = restart.find((setting) => setting.key === 'STAFF_METRICS');
+  assert.deepEqual([metrics.value, metrics.held, metrics.editable], ['on', false, true], "the account service's own value, from its config");
+  assert.deepEqual(metrics.restart.servers, ['game server', 'relay', 'account service']);
+  const home = restart.find((setting) => setting.key === 'CHAR_HOME');
+  assert.deepEqual([home.value, home.held, home.restart.servers], ['on', true, ['relay']], "a relay setting read from the box's file");
+  assert.deepEqual(restart.filter((setting) => !setting.editable).map((setting) => setting.key), ['STAFF_GAME_DOOR', 'DISCORD_LOGIN', 'GS_FOES'], 'locked, each saying why');
+  assert.ok(restart.filter((setting) => !setting.editable).every((setting) => /redeploy/.test(setting.locked)));
   assert.equal(service.audits('config-read').length, 1);
+});
+
+test('with no settings door bound, or one that does not answer, every restart setting is read only and says why', async () => {
+  for (const [door, why] of [['none', /no settings door/], ['down', /did not answer/]]) {
+    const service = await stand({ door });
+    const restart = groupOf(await service.admin('/v1/staff/config'), 'restart').settings;
+    assert.ok(restart.every((setting) => setting.editable === false), door);
+    assert.match(restart.find((setting) => setting.key === 'HANDOVER').locked, why, door);
+    const set = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'HANDOVER', value: 'log', restart: true });
+    assert.deepEqual(set.body, { error: 'config-door' }, door);
+  }
+});
+
+test("a restart setting is saved only on the page's yes: the door writes each of its files, then restarts the servers that read it, and the save is audited with what stood before", async () => {
+  const service = await stand();
+  const unasked = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'HANDOVER', value: 'log' });
+  assert.deepEqual([unasked.status, unasked.body], [400, { error: 'config-restart' }], 'no yes, no restart');
+  assert.doesNotMatch(service.file('relay.env'), /HANDOVER/);
+  const set = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'HANDOVER', value: 'log', restart: true });
+  assert.deepEqual([set.status, set.body], [200, { ok: true, system: 'restart', key: 'HANDOVER', value: 'log', restarting: ['relay', 'accounts'] }]);
+  assert.equal(service.file('relay.env'), 'CHAR_HOME=on\nOWN_MODE=page\nHANDOVER=log\n', 'every other line kept');
+  assert.equal(service.file('account.env'), `IDENTITY_PRIVATE_KEY=kept\nSETTINGS_DOOR_KEY=${DOOR_KEY}\nHANDOVER=log\n`, "both sides' files");
+  const busy = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'GS_REACH', value: 'dungeons', restart: true });
+  assert.deepEqual(busy.body, { error: 'config-busy' }, 'one restart at a time');
+  assert.deepEqual(service.box.restarted, [], 'the restart waits for the answer');
+  const during = groupOf(await service.admin('/v1/staff/config'), 'restart');
+  assert.equal(during.state, 'restarting', 'the page waits for this to clear');
+  assert.ok(during.settings.every((setting) => !setting.editable));
+  await service.box.settle();
+  assert.equal(groupOf(await service.admin('/v1/staff/config'), 'restart').state, 'ok');
+  assert.deepEqual(service.box.restarted, ['dfo-beta-relay.target', 'dfo-beta-accounts.service']);
+  const back = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'HANDOVER', value: null, restart: true });
+  assert.equal(back.body.ok, true, "null hands it back to the deploy's word");
+  assert.doesNotMatch(service.file('relay.env') + service.file('account.env'), /HANDOVER/);
+  await service.box.settle();
+  const refused = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'GS_VITALS', value: 'sometimes', restart: true });
+  assert.deepEqual([refused.body.ok, refused.body.refused], [false, 'GS_VITALS is one of measure, enforce, all']);
+  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'restart', key: 'STAFF_GAME_DOOR', value: 'off', restart: true })).body, { error: 'config-locked' });
+  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'restart', key: 'NOT_A_SETTING', value: 'on', restart: true })).body, { error: 'config-key' });
+  assert.doesNotMatch(service.file('gs.env'), /GS_VITALS|STAFF_GAME_DOOR/);
+  const rows = service.audits('config-set');
+  assert.deepEqual(
+    rows.map((row) => [row.detail.key, row.detail.was, row.detail.value, row.detail.error, row.outcome]),
+    [
+      ['HANDOVER', undefined, undefined, 'config-restart', 'failed'],
+      ['HANDOVER', null, 'log', undefined, 'ok'],
+      ['GS_REACH', null, 'dungeons', undefined, 'ok'],
+      ['HANDOVER', 'log', null, undefined, 'ok'],
+      ['GS_VITALS', undefined, undefined, 'config-value', 'failed'],
+      ['STAFF_GAME_DOOR', undefined, undefined, 'config-locked', 'failed'],
+      ['NOT_A_SETTING', undefined, undefined, 'config-key', 'failed'],
+    ],
+    'each save written before the door is asked, each refusal written too',
+  );
+  assert.deepEqual(rows[1].detail.restart, ['relay', 'accounts']);
+  assert.deepEqual(service.audits('config-set-unsaid').map((row) => [row.detail.key, row.detail.error, row.outcome]), [['GS_REACH', 'config-busy', 'failed']], "the door's refusal, a second row");
+});
+
+test('a signed order never saves a setting that restarts the servers, and the refusal is written down', async () => {
+  const rows = [];
+  const audit = (act, target, detail, how) => ({ run: async () => rows.push({ act, detail, outcome: how?.outcome ?? 'ok' }) });
+  const who = { player: { id: 'p1', handle: 'Chief' }, role: 'admin', via: 'order' };
+  const answer = await staffConfig({ db: null, nowS: 1, subtle: null }, {}, '/v1/staff/config/set', { system: 'restart', key: 'HANDOVER', value: 'on', restart: true }, who, audit);
+  assert.deepEqual(answer, { error: 'config-order' });
+  assert.deepEqual(rows, [{ act: 'config-set', detail: { system: 'restart', key: 'HANDOVER', error: 'config-order' }, outcome: 'failed' }]);
 });
 
 test('a relay a version behind, or none at all, leaves its group unreadable and the rest as they are', async () => {
@@ -131,8 +244,14 @@ test("a relay setting set by an Admin goes to the hub as a signed order, its ref
   assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'relay', key: 'notASetting', value: 'on' })).body, { error: 'config-key' });
   assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'relay', key: 'stockLaw', value: 'x'.repeat(600) })).body, { error: 'config-value' }, 'past what the order can carry');
   const rows = service.audits('config-set');
-  assert.deepEqual(rows.map((row) => [row.detail.key, row.outcome]), [['stockLaw', 'ok'], ['moves', 'failed'], ['claims', 'ok']]);
-  assert.match(rows[1].detail.refused, /^moves is/);
+  assert.deepEqual(
+    rows.map((row) => [row.detail.key, row.detail.error, row.outcome]),
+    [['stockLaw', undefined, 'ok'], ['moves', undefined, 'ok'], ['claims', undefined, 'ok'], ['notASetting', 'config-key', 'failed'], ['stockLaw', 'config-value', 'failed']],
+    'each save written before the relay is asked, each refusal written too',
+  );
+  const unsaid = service.audits('config-set-unsaid');
+  assert.deepEqual(unsaid.map((row) => [row.detail.key, row.detail.error, row.outcome]), [['moves', 'config-value', 'failed']]);
+  assert.match(unsaid[0].detail.refused, /^moves is/);
 });
 
 test('the realm\'s lines are set by their own law, through the setter the developers\' doors share, and audited with what stood before', async () => {
@@ -151,7 +270,7 @@ test('the realm\'s lines are set by their own law, through the setter the develo
   assert.equal(progress.body.ok, true, JSON.stringify(progress.body));
   assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'realm', key: 'wages', value: {} })).body, { error: 'config-key' });
   const rows = service.audits('config-set');
-  assert.deepEqual(rows.map((entry) => [entry.detail.key, entry.outcome]), [['budget', 'ok'], ['budget', 'failed'], ['progress', 'ok']]);
+  assert.deepEqual(rows.map((entry) => [entry.detail.key, entry.outcome]), [['budget', 'ok'], ['budget', 'failed'], ['progress', 'ok'], ['wages', 'failed']], 'a setting no group names is written down too');
   assert.equal(rows[0].detail.was, null, 'nothing stood before');
 });
 
@@ -167,12 +286,26 @@ test("a status limit is set through the status page's own setter, checked and au
   assert.equal(service.audits('limit-set').length, 2, "the limits' own audit row, the refusal's too");
 });
 
-test('a Moderator is refused every settings door, and nothing reaches the relay', async () => {
+test('a Moderator is refused every settings door, and nothing reaches the relay or the box', async () => {
   const service = await stand();
+  const before = ['account.env', 'relay.env', 'gs.env'].map(service.file).join('');
+  const bodies = [
+    { system: 'relay', key: 'claims', value: 'on' },
+    { system: 'restart', key: 'HANDOVER', value: 'on', restart: true },
+    { system: 'realm', key: 'budget', value: BUDGET_DEFAULT },
+    { system: 'limits', key: 'load.rps', value: { amber: 1, red: 2 } },
+  ];
   for (const route of CONFIG_ROUTES) {
-    const refused = await service.asModerator(route, { system: 'relay', key: 'claims', value: 'on' });
-    assert.deepEqual([refused.status, refused.body], [403, { error: 'staff-admin' }], route);
+    for (const body of bodies) {
+      const refused = await service.asModerator(route, body);
+      assert.deepEqual([refused.status, refused.body], [403, { error: 'staff-admin' }], `${route} ${body.system}`);
+    }
   }
+  await service.box.settle();
   assert.equal(service.orders.length, 0);
   assert.equal(service.held.claims, 'log');
+  assert.equal(['account.env', 'relay.env', 'gs.env'].map(service.file).join(''), before, "the box's files as they were");
+  assert.deepEqual(service.box.restarted, []);
+  assert.equal(service.database.prepare('SELECT COUNT(*) AS n FROM realm_config').get().n, 0);
+  assert.equal(service.audits('refused').length, CONFIG_ROUTES.length * bodies.length, 'each refusal written down');
 });
