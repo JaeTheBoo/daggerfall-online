@@ -178,5 +178,15 @@
     "tests": [
       "test/staff/staffcharacters_page.test.js"
     ]
+  },
+  {
+    "name": "STAFF-CHARACTERS-search-keeps-the-toggle",
+    "file": "server-account/src/staffCharacters.js",
+    "old": "const where = searching ? ['?1 = ?1'] : [inactive",
+    "new": "const where = false ? ['?1 = ?1'] : [inactive",
+    "why": "a search shows only one half of an account's characters, as the toggle stands",
+    "tests": [
+      "test/server/staffcharacters.test.js"
+    ]
   }
 ]

@@ -161,15 +161,31 @@ export function createMap({ onPick, onPlace = null }) {
     svg.transition().duration(160).call(zoom.scaleBy, 2, [x, y]);
   });
 
+  /** The marker the pointer is on, so a tip it shows keeps its words fresh as the markers are drawn again. */
+  let hoveredMarker = null;
+  /**
+   * The tip beside the pointer: a strong first line, then the rest (one line, or several). It wraps rather than
+   * cutting its words, and it is measured so it stays inside the map.
+   */
   function tipShow(ev, strong, rest) {
     const [x, y] = d3.pointer(ev, el);
-    tip.replaceChildren(h('b', { text: strong }), rest ? ` ${rest}` : '');
+    tipFill(strong, rest);
+    tipPlace(x, y);
+  }
+  function tipFill(strong, rest) {
+    const lines = Array.isArray(rest) ? rest.filter(Boolean).map((line) => h('div', { text: line })) : rest ? [` ${rest}`] : [];
+    tip.replaceChildren(h('b', { text: strong }), ...lines);
     tip.hidden = false;
-    tip.style.left = `${Math.min(Math.max(4, x + 12), Math.max(4, W - 240))}px`;
-    tip.style.top = `${Math.max(4, y - 30)}px`;
+  }
+  function tipPlace(x, y) {
+    const width = tip.offsetWidth || 240;
+    const height = tip.offsetHeight || 24;
+    tip.style.left = `${Math.max(4, Math.min(x + 12, W - width - 4))}px`;
+    tip.style.top = `${Math.max(4, y - 30 + height > H - 4 ? y - height - 10 : y - 30)}px`;
   }
   const tipHide = () => {
     tip.hidden = true;
+    hoveredMarker = null;
   };
 
   const eventTip = (e) => [`${kindWords(e.k)}: ${e.w}`, `${whoWords(e)}${eventCount(e) > 1 ? `, ${fmtCount(eventCount(e))} alike` : ''}`];
@@ -337,9 +353,15 @@ export function createMap({ onPick, onPlace = null }) {
           event.stopPropagation();
           onPick({ type: 'marker', marker });
         })
-        .on('pointermove', (event) => tipShow(event, marker.label ?? '', marker.tip ?? ''))
+        .on('pointermove', (event) => {
+          hoveredMarker = marker.id;
+          tipShow(event, marker.label ?? '', marker.tip ?? '');
+        })
         .on('pointerleave', tipHide);
     }
+    // a tip left showing reads the marker as it stands now: its countdown moves each time the markers are drawn
+    const hovered = hoveredMarker != null && !tip.hidden ? markers.find((marker) => marker.id === hoveredMarker) : null;
+    if (hovered) tipFill(hovered.label ?? '', hovered.tip ?? '');
   }
 
   /** Where the tab is about to place something: a ring and a cross, its label beside it. */

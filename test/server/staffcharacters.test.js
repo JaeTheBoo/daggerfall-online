@@ -111,8 +111,9 @@ test('the list: the characters in play now by default, every other with the togg
   assert.deepEqual([now.body.characters[0].playing, now.body.characters[0].account.name, now.body.inactive, now.body.next], [true, 'Runner', false, null]);
   const rest = await service.admin('/v1/staff/characters', { inactive: true });
   assert.deepEqual(rest.body.characters.map((character) => [character.name, character.playing]), [['Sleeper', false]]);
-  assert.deepEqual((await service.admin('/v1/staff/characters', { inactive: true, q: 'slee' })).body.characters.map((character) => character.id), [resting.id]);
-  assert.deepEqual((await service.admin('/v1/staff/characters', { inactive: true, q: 'runner' })).body.characters, [], 'one in play is not in the rest');
+  assert.deepEqual((await service.admin('/v1/staff/characters', { q: 'slee' })).body.characters.map((character) => character.id), [resting.id], 'a search finds one at rest with the toggle off');
+  const searchedPlaying = (await service.admin('/v1/staff/characters', { inactive: true, q: 'runner' })).body;
+  assert.deepEqual([searchedPlaying.searched, searchedPlaying.characters.map((character) => [character.id, character.playing])], [true, [[playing.id, true]]], 'and one in play with it on');
   assert.deepEqual((await service.admin('/v1/staff/characters', { q: '%' })).body.characters, [], 'a wildcard is a letter');
   void playing;
 
@@ -129,6 +130,16 @@ test('the list: the characters in play now by default, every other with the togg
     if (!from) break;
   }
   assert.equal(seen.length, CHARACTERS_PAGE + 6, 'every resting character once');
+  // the account's name lists every character on the account, whatever each is called, page after page
+  const ofAccount = [];
+  for (let page = 0, cursor = null; page < 4; page++) {
+    const answer = await service.admin('/v1/staff/characters', { q: 'sleeper', ...(cursor ? { from: cursor } : {}) });
+    ofAccount.push(...answer.body.characters);
+    cursor = answer.body.next;
+    if (!cursor) break;
+  }
+  assert.equal(ofAccount.length, CHARACTERS_PAGE + 6, "all of the account's characters");
+  assert.ok(ofAccount.every((character) => character.account.id === owner) && ofAccount.some((character) => character.name.startsWith('Old ')));
   assert.equal(new Set(seen.map((character) => character.id)).size, seen.length);
   assert.ok(seen.every((character, index) => index === 0 || seen[index - 1].savedAt >= character.savedAt), 'saved most lately first');
 });

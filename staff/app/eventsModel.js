@@ -112,7 +112,7 @@ export function eventMarker(row, nowMs) {
     label: row.ev.nm || 'An unnamed place',
     colour: EVENT_COLOURS[kind],
     live: row.state === 'live',
-    tip: `${eventKindWords(row.ev)}, ${eventTimer(row.ev, nowMs).words}`,
+    tip: [eventKindWords(row.ev), eventTimer(row.ev, nowMs).words],
   };
 }
 

@@ -126,7 +126,9 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
       return;
     }
     const found = answer.data.characters ?? [];
-    if (reset && !found.length) listRows.append(quiet(inactiveToggle.checked ? 'No other character matches.' : 'No character is in play right now.'));
+    const searched = answer.data?.searched === true;
+    if (reset && searched) listRows.append(quiet('Every character the search names, in play or not.'));
+    if (reset && !found.length) listRows.append(quiet(searched ? 'No character or account has that name.' : inactiveToggle.checked ? 'No other character matches.' : 'No character is in play right now.'));
     for (const row of found) {
       const line = characterLine(row);
       listRows.append(

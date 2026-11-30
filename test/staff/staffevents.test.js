@@ -89,7 +89,8 @@ test('the live events are the map\'s markers, each in its kind\'s colour, and an
   assert.deepEqual(activeEvents(rows).map((row) => row.id), ['a', 'b']);
   const marker = eventMarker(rows[1], NOW);
   assert.deepEqual([marker.x, marker.y, marker.colour, marker.live], [859, 244, EVENT_COLOURS.invasion, false]);
-  assert.match(marker.tip, /^Invasion: Daedra, begins in 10 min/);
+  assert.equal(marker.tip[0], 'Invasion: Daedra');
+  assert.match(marker.tip[1], /^begins in 10 min/, 'the time left has a line of its own, so the tip never cuts it');
   const facts = new Map(eventFacts(rows[0], NOW, (seconds) => `at ${seconds}`));
   assert.equal(facts.get('Kills'), '9 of 12');
   assert.equal(facts.get('Monsters'), '30 of Orc');

@@ -132,10 +132,13 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
     const after = cursorOf(body.from);
     const word = typeof body.q === 'string' ? body.q.trim().slice(0, 32) : '';
     const seatedSince = nowS - REALM_PLAYING_S;
-    const sortColumn = inactive ? 'c.updated_at' : 'c.lease_at';
-    const where = [inactive ? 'NOT (c.lease IS NOT NULL AND c.lease_at > ?1)' : 'c.lease IS NOT NULL AND c.lease_at > ?1'];
+    // a search is every character it names, in play or not: an account's name lists all of that account's characters
+    const searching = word.length > 0;
+    const byLastSaved = inactive || searching;
+    const sortColumn = byLastSaved ? 'c.updated_at' : 'c.lease_at';
+    const where = searching ? ['?1 = ?1'] : [inactive ? 'NOT (c.lease IS NOT NULL AND c.lease_at > ?1)' : 'c.lease IS NOT NULL AND c.lease_at > ?1'];
     const args = [seatedSince, CHARACTERS_PAGE + 1];
-    if (word) {
+    if (searching) {
       where.push(`(c.name LIKE ?${args.length + 1} ESCAPE '\\' OR p.handle_lc LIKE ?${args.length + 2} ESCAPE '\\')`);
       args.push(prefixOf(word), prefixOf(word.toLowerCase()));
     }
@@ -164,7 +167,8 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
         createdAt: character.created_at,
       })),
       inactive,
-      next: rows.length > CHARACTERS_PAGE ? `${Number(inactive ? last.updated_at : last.lease_at) || 0}:${last.id}` : null,
+      searched: searching,
+      next: rows.length > CHARACTERS_PAGE ? `${Number(byLastSaved ? last.updated_at : last.lease_at) || 0}:${last.id}` : null,
     };
   }
 

@@ -114,7 +114,7 @@ button { cursor: pointer; user-select: none; }
 .mapnote { position: absolute; left: 8px; bottom: 6px; right: 8px; color: var(--dim); font-size: 11px; pointer-events: none; z-index: 2; }
 .heat { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 11px; }
 .heat i { width: 90px; height: 8px; border-radius: 2px; display: inline-block; background: linear-gradient(90deg, #3f7f96, #e8c547, #f0603a); }
-.tip { position: absolute; z-index: 5; pointer-events: none; max-width: 260px; padding: 4px 8px; background: #05070a; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tip { position: absolute; z-index: 5; pointer-events: none; max-width: 300px; padding: 4px 8px; background: #05070a; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
 .tip b { font-weight: 600; }
 
 .noplace { display: flex; flex-wrap: wrap; gap: 4px 6px; padding: 7px 11px; border-top: 1px solid var(--line); align-items: center; }
