@@ -339,26 +339,38 @@ export function createMap({ onPick, onPlace = null }) {
     gPick.append('circle').attr('class', 'picked').attr('cx', x).attr('cy', y).attr('r', r);
   }
 
-  /** The tab's own markers: a diamond each, coloured as the tab says, its label beside it. */
+  /**
+   * The tab's own markers: a diamond each, coloured as the tab says, its label beside it. Each marker keeps its element
+   * from one draw to the next (joined by its id), because the tab draws them every second to move their countdowns:
+   * an element made anew each time would lose a click whose press and release fell either side of a draw.
+   */
   function drawMarkers() {
-    gMarkers.selectAll('*').remove();
-    for (const marker of markers) {
-      const [x, y] = screen(marker.pic);
-      if (x < -40 || y < -40 || x > W + 40 || y > H + 40) continue;
-      const group = gMarkers.append('g').attr('class', `marker${marker.live ? ' live' : ''}`).attr('transform', `translate(${x},${y})`);
-      group.append('rect').attr('x', -MARKER_RADIUS).attr('y', -MARKER_RADIUS).attr('width', MARKER_RADIUS * 2).attr('height', MARKER_RADIUS * 2).attr('transform', 'rotate(45)').attr('fill', marker.colour ?? '#e8c547');
-      group.append('text').attr('class', 'markerlabel').attr('x', MARKER_RADIUS + 6).attr('y', 4).text(marker.label ?? '');
-      group
-        .on('click', (event) => {
-          event.stopPropagation();
-          onPick({ type: 'marker', marker });
-        })
-        .on('pointermove', (event) => {
-          hoveredMarker = marker.id;
-          tipShow(event, marker.label ?? '', marker.tip ?? '');
-        })
-        .on('pointerleave', tipHide);
-    }
+    const shown = markers
+      .map((marker) => ({ marker, at: screen(marker.pic) }))
+      .filter(({ at: [x, y] }) => !(x < -40 || y < -40 || x > W + 40 || y > H + 40));
+    gMarkers
+      .selectAll('g.marker')
+      .data(shown, (entry) => entry.marker.id)
+      .join((enter) => {
+        const group = enter.append('g');
+        group.append('rect').attr('x', -MARKER_RADIUS).attr('y', -MARKER_RADIUS).attr('width', MARKER_RADIUS * 2).attr('height', MARKER_RADIUS * 2).attr('transform', 'rotate(45)');
+        group.append('text').attr('class', 'markerlabel').attr('x', MARKER_RADIUS + 6).attr('y', 4);
+        return group;
+      })
+      .attr('class', (entry) => `marker${entry.marker.live ? ' live' : ''}`)
+      .attr('transform', (entry) => `translate(${entry.at[0]},${entry.at[1]})`)
+      .call((groups) => groups.select('rect').attr('fill', (entry) => entry.marker.colour ?? '#e8c547'))
+      .call((groups) => groups.select('text').text((entry) => entry.marker.label ?? ''))
+      // the handlers read the bound marker when they fire, so each one answers as the marker stands now
+      .on('click', (event, entry) => {
+        event.stopPropagation();
+        onPick({ type: 'marker', marker: entry.marker });
+      })
+      .on('pointermove', (event, entry) => {
+        hoveredMarker = entry.marker.id;
+        tipShow(event, entry.marker.label ?? '', entry.marker.tip ?? '');
+      })
+      .on('pointerleave', tipHide);
     // a tip left showing reads the marker as it stands now: its countdown moves each time the markers are drawn
     const hovered = hoveredMarker != null && !tip.hidden ? markers.find((marker) => marker.id === hoveredMarker) : null;
     if (hovered) tipFill(hovered.label ?? '', hovered.tip ?? '');
