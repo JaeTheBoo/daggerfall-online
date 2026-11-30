@@ -8,6 +8,7 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, mkdirSync
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { BETA_STAFF_PAGE } from '../../infra/beta/betaConfigs.mjs';
 
 const read = (file) => readFileSync(new URL(`../../infra/beta/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const stack = read('beta-stack.sh');
@@ -129,7 +130,7 @@ test("the page's step writes its script into a folder only root opens, never a f
   }
 });
 
-test('the staff page is served with a policy that runs only its own scripts, talks only to its site and the beta account service, and is never framed', () => {
+test('the staff page stands on its own site, with a policy that runs only its own scripts, talks only to itself and the beta account service, and is never framed', () => {
   const policy = /^STAFF_POLICY="([^"]+)"$/m.exec(page)?.[1] ?? '';
   const parts = Object.fromEntries(policy.split(';').map((part) => part.trim().split(/\s+/)).map(([name, ...values]) => [name, values]));
   assert.deepEqual(parts['script-src'], ["'self'"], 'no inline or outside script');
@@ -137,5 +138,11 @@ test('the staff page is served with a policy that runs only its own scripts, tal
   assert.deepEqual(parts['frame-ancestors'], ["'none'"]);
   assert.deepEqual([parts['object-src'], parts['base-uri']], [["'none'"], ["'none'"]]);
   const site = page.slice(page.indexOf('cat > /etc/caddy/sites/page.caddy <<EOF\n'), page.indexOf('\nEOF\n', page.indexOf('cat > /etc/caddy/sites/page.caddy')));
-  assert.ok(site.includes('\t@staff path /staff /staff/*\n\theader @staff {\n\t\tContent-Security-Policy "$STAFF_POLICY"\n\t\tX-Frame-Options DENY\n'), 'on the staff page alone, so the game is untouched');
+  assert.equal(/^STAFF_SITE=(\S+)$/m.exec(page)?.[1], new URL(BETA_STAFF_PAGE).hostname, "the site the service's sign-in sends a browser back to");
+  assert.ok(site.includes('\t@staff path /staff /staff/*\n\tredir @staff https://$STAFF_SITE{uri} 308\n'), "the game's site sends the staff page on");
+  const staffSite = site.slice(site.indexOf('$STAFF_SITE {\n'));
+  assert.ok(staffSite.startsWith('$STAFF_SITE {\n\theader {\n\t\tContent-Security-Policy "$STAFF_POLICY"\n\t\tX-Frame-Options DENY\n'), 'on every answer of the staff site');
+  assert.ok(staffSite.includes('\t@served path /staff /staff/* /assets/*\n\thandle @served {\n'), 'the staff page and the build\'s shared files');
+  assert.ok(staffSite.includes('\thandle {\n\t\trespond 404\n'), 'and nothing else of the game');
+  assert.equal(site.slice(0, site.indexOf('$STAFF_SITE {\n')).includes('Content-Security-Policy'), false, "the game's own site is untouched");
 });

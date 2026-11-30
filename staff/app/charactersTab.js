@@ -2,6 +2,7 @@
 // record, its trends, every piece it owns with Hold, Release and Revoke, and the acts an Aedra can take on it and its
 // account. It reads and acts through the tab's staff session (staffDoor.js); the service checks each act for an Aedra
 // and writes it in the staff audit log, and the page shows its answer.
+import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { placeWords } from './worldFrame.js';
 import { trendCard } from './trendChart.js';
@@ -363,7 +364,7 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
 
   function shut(gate) {
     const line = gate === 'signin'
-      ? h('p', { class: 'gate-line', role: 'status' }, 'Sign in to the game in this browser first. ', h('a', { href: '../enter/' }, 'Sign in'))
+      ? signInLine(staff)
       : h('p', { class: 'gate-line', role: 'status', text: GATE_WORDS[gate] ?? GATE_WORDS.error });
     fill(el, line);
   }

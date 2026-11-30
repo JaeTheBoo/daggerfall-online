@@ -62,8 +62,8 @@
   {
     "name": "SIGNIN-ADDRESS-unasked",
     "file": "server-account/src/discordLogin.js",
-    "old": ": row.came_from === (await hashOf(ip, ctx.subtle));",
-    "new": ": true;",
+    "old": ": !staff && row.came_from === (await hashOf(ip, ctx.subtle));",
+    "new": ": !staff;",
     "why": "a sign-in that named no way back is collected from any address",
     "tests": [
       "test/server/discordlogin.test.js"

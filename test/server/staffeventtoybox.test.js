@@ -11,7 +11,7 @@ import { standService } from '../accountDb.mjs';
 import { DEV_EVENT_ACT } from '../../server-account/src/devEvents.js';
 import { EVENT_STATUS } from '../../server-account/src/staffEvents.js';
 import { STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
-import { STAFF_GAME_DOOR_PATH } from '../../server-account/src/staffGameDoor.js';
+import { ownerStaffSession } from '../staffKeySignIn.mjs';
 import { hashSecret } from '../../server-account/src/accounts.js';
 
 const { subtle } = globalThis.crypto;
@@ -41,7 +41,7 @@ function hubRoom() {
 }
 
 async function stand() {
-  const service = await standService({ STAFF_GAME_DOOR: 'on', DEVELOPER_HANDLES: 'Chief', MODERATOR_HANDLES: 'Asynian', RELAY_LAW_URL: RELAY });
+  const service = await standService({ DEVELOPER_HANDLES: 'Chief', MODERATOR_HANDLES: 'Asynian', RELAY_LAW_URL: RELAY });
   const hub = hubRoom();
   hub._loadKey = async () => {};
   hub._verifyKey = service.identityPublic;
@@ -83,7 +83,7 @@ async function moderatorSession(service) {
 test("the staff page's toybox op: an Aedra stages an invasion and a dragon attack, written down on the session's key", async () => {
   const service = await stand();
   try {
-    const opened = (await service.call(STAFF_GAME_DOOR_PATH, {}, service.chief.secret)).body;
+    const opened = (await ownerStaffSession(service, 'Chief')).body;
     assert.equal(opened.role, 'admin');
     let answer = await service.staff('/v1/staff/event', { op: 'toybox', kind: 'invasion', city: BAY_TOWN, family: 'orcs' }, opened.session);
     assert.equal(answer.status, 200, JSON.stringify(answer.body));

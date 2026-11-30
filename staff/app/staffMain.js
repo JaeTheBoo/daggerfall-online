@@ -1,14 +1,14 @@
-// The staff page's entry: ask the service once, show its refusal as one plain line or the page behind it, and
-// hold the tabs. The service decides who may read; the page only shows what it was told. Staff the metrics
-// refuse (a Moderator, or a service keeping none) still get the other tabs, which ask their own door.
+// The staff site's entry: take the sign-in Discord sent this tab back with, or offer one; then ask the service once,
+// show its refusal as one plain line or the page behind it, and hold the tabs. The service decides who may read; the
+// page only shows what it was told. A service that keeps no metrics still leaves the other tabs.
 import { h, fill } from './dom.js';
 import { createData, gateOf } from './data.js';
-import { sessionOf } from './session.js';
 import { createMetricsTab } from './metricsTab.js';
 import { createEventsTab } from './eventsTab.js';
 import { createCharactersTab } from './charactersTab.js';
 import { createSettingsTab } from './settingsTab.js';
-import { createStaffDoor } from './staffDoor.js';
+import { createStaffDoor, discordReturnOf } from './staffDoor.js';
+import { signInLine } from './signInGate.js';
 import { actionsMockAnswer } from './actionsMock.js';
 
 /** The tabs, in order. A tab is a name and a maker; another staff tool is one more row here. */
@@ -22,8 +22,8 @@ const TABS = [
 const STAFF_TABS_STILL_OPEN = new Set(['staff', 'none']);
 
 /** The one line a refusal shows, and nothing else. */
-function gateLine(gate) {
-  if (gate === 'signin') return h('p', { class: 'gate-line', role: 'status' }, 'You are not signed in. ', h('a', { href: '../enter/' }, 'Sign in'));
+function gateLine(gate, staff) {
+  if (gate === 'signin') return signInLine(staff);
   const words = {
     staff: 'This page is for staff.',
     none: 'This service keeps no metrics yet.',
@@ -40,12 +40,39 @@ async function boot() {
   } catch {
     storage = null;
   }
-  const data = createData({ fetch: (...args) => globalThis.fetch(...args), storage, location: globalThis.location });
+  let tabStorage = null;
+  try {
+    tabStorage = globalThis.sessionStorage;
+  } catch {
+    tabStorage = null;
+  }
+  /** @type {ReturnType<typeof createStaffDoor> | null} */
+  let door = null;
+  const data = createData({ fetch: (...args) => globalThis.fetch(...args), storage, location: globalThis.location, staffSession: () => door?.session() ?? null });
+  const staff = createStaffDoor({
+    fetch: (...args) => globalThis.fetch(...args),
+    base: data.base,
+    tabStorage,
+    mockAnswer: (path, body) => (data.mock() ? actionsMockAnswer(path, body) : null),
+  });
+  door = staff;
+  // Discord sent this tab back with a pass: it is taken once, and the address forgets it before anything else runs
+  const back = discordReturnOf(globalThis.location.hash);
+  let refused = '';
+  if (back) {
+    globalThis.history.replaceState(null, '', `${globalThis.location.pathname}${globalThis.location.search}`);
+    const collected = await staff.collect(back);
+    if (!collected.ok) refused = collected.error ?? 'error';
+  }
+  if (!data.mock() && !staff.signedIn()) {
+    fill(root, signInLine(staff, refused));
+    return;
+  }
   let live = null;
   const shut = (gate) => {
     live?.stop?.();
     live = null;
-    fill(root, gateLine(gate));
+    fill(root, gateLine(gate, staff));
   };
   const gate = gateOf(await data.get('/v1/metrics/now'));
   if (gate !== 'open' && !STAFF_TABS_STILL_OPEN.has(gate)) {
@@ -53,19 +80,6 @@ async function boot() {
     return;
   }
   const tabs = gate === 'open' ? TABS : TABS.filter((tab) => tab.key !== 'metrics');
-  let tabStorage = null;
-  try {
-    tabStorage = globalThis.sessionStorage;
-  } catch {
-    tabStorage = null;
-  }
-  const staff = createStaffDoor({
-    fetch: (...args) => globalThis.fetch(...args),
-    base: data.base,
-    tabStorage,
-    gameSession: () => sessionOf(storage),
-    mockAnswer: (path, body) => (data.mock() ? actionsMockAnswer(path, body) : null),
-  });
 
   const status = h('span', { class: 'status', role: 'status' });
   const setStatus = (words, warn = false) => {

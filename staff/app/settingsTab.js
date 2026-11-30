@@ -2,6 +2,7 @@
 // lines under it that say what it controls and what each value does. It reads and saves through the tab's staff session
 // (staffDoor.js); the service lets an Aedra alone read or save, checks each value by its setting's own law, and writes
 // each change in the audit log. A setting read at start asks first, since saving it restarts the servers that read it.
+import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, refusalWords, GATE_WORDS } from './actionsModel.js';
 import {
@@ -173,7 +174,7 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
     const gate = door?.ok && door.data?.role !== 'admin' ? 'not-aedra' : doorGate(door);
     if (gate !== 'open') {
       fill(el, gate === 'signin'
-        ? h('p', { class: 'gate-line', role: 'status' }, 'Sign in to the game in this browser first. ', h('a', { href: '../enter/' }, 'Sign in'))
+        ? signInLine(staff)
         : h('p', { class: 'gate-line', role: 'status', text: GATE_WORDS[gate] ?? GATE_WORDS.error }));
       return;
     }

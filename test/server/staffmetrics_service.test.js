@@ -25,6 +25,8 @@ import {
   SERIES_FOUND_MAX,
   EVENTS_LIMIT_MAX,
 } from '../../server-account/src/staffMetrics.js';
+import { STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
+import { ownerStaffSession } from '../staffKeySignIn.mjs';
 
 const { subtle } = globalThis.crypto;
 const HOUR = 3_600_000;
@@ -59,9 +61,21 @@ async function stand(extra = {}) {
   };
   /** A batch at the homes' door, under the vault's key. */
   const home = (b, key = VAULT_KEY) => ask(VAULT_METRICS_PATH, { method: 'POST', headers: { 'content-type': 'application/json', [VAULT_KEY_HEADER]: key }, body: JSON.stringify(b) });
-  const get = (path, secret = null) => ask(path, { headers: secret ? { authorization: `Bearer ${secret}` } : {} });
+  /** A read as the staff site makes it, with a staff session. */
+  const get = (path, session = null) => ask(path, { headers: session ? { [STAFF_SESSION_HEADER]: session } : {} });
   const count = (table) => Number(raw.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get().n);
-  return { ...s, raw, ask, gs, home, get, count, pair, clock: (ms) => (now = ms), restore: () => (Date.now = realNow) };
+  /** An account on a staff list signed in to the staff tools: `staff` its staff session, `again()` a new one. */
+  const admin = async (handle) => {
+    const who = { ...(await s.registered(handle)), staff: '' };
+    who.again = async () => {
+      const opened = await ownerStaffSession(s, handle);
+      assert.equal(opened.status, 200, JSON.stringify(opened.body));
+      who.staff = opened.body.session;
+    };
+    await who.again();
+    return who;
+  };
+  return { ...s, raw, ask, gs, home, get, admin, count, pair, clock: (ms) => (now = ms), restore: () => (Date.now = realNow) };
 }
 
 /** A body signed for the game server's metrics door, whatever it holds. */
@@ -141,35 +155,44 @@ test("the staff's measure: two tellers of a minute add, a room told twice sums i
   }
 });
 
-test("the staff's measure: the reads are a developer's alone, by the account's own session on every request: none signed out, none for another account, by either road to a developer", async () => {
-  const s = await stand({ DISCORD_ADMIN_ROLES: ADMIN_ROLE });
+test("the staff's measure: the reads are an Admin's alone, by a staff session on every request: none signed out, none for a Moderator, none by a game session, by either road to an Admin", async () => {
+  const s = await stand({ DISCORD_ADMIN_ROLES: ADMIN_ROLE, MODERATOR_HANDLES: 'Tom' });
   try {
-    const boss = await s.registered('Boss');
-    const tom = await s.registered('Tom');
+    const boss = await s.admin('Boss');
+    const tom = await s.admin('Tom');
     const ada = await s.registered('Ada');
     await s.gs(batch({ rows: [['seats', 12]] }));
     const paths = [...METRIC_READ_ROUTES].map((p) => (p === '/v1/metrics/series' ? `${p}?keys=seats` : p));
     assert.equal(paths.length, 5);
     for (const path of paths) {
       const out = await s.get(path);
-      assert.deepEqual([out.status, out.body], [401, { error: 'auth' }], `${path} signed out`);
+      assert.deepEqual([out.status, out.body], [401, { error: 'staff-session' }], `${path} signed out`);
       assert.deepEqual([(await s.get(path, 'not a session at all')).status], [401]);
-      const plain = await s.get(path, tom.secret);
-      assert.deepEqual([plain.status, plain.body, plain.origin], [403, { error: 'staff-admin' }, '*'], `${path} for an account that is no developer`);
-      assert.deepEqual([(await s.get(path, ada.secret)).status], [403], 'Discord has said nothing of her yet');
-      const dev = await s.get(path, boss.secret);
-      assert.deepEqual([dev.status, dev.body.ok, dev.origin], [200, true, '*'], `${path} for a developer`);
-      assert.equal((await s.ask(path, { method: 'POST', headers: { authorization: `Bearer ${boss.secret}`, 'content-type': 'application/json' }, body: '{}' })).status, 405);
+      const moderator = await s.get(path, tom.staff);
+      assert.deepEqual([moderator.status, moderator.body, moderator.origin], [403, { error: 'staff-admin' }, '*'], `${path} for a Moderator`);
+      const game = await s.ask(path, { headers: { authorization: `Bearer ${boss.secret}` } });
+      assert.deepEqual([game.status, game.body], [401, { error: 'staff-session' }], `${path} by an Admin's game session`);
+      const dev = await s.get(path, boss.staff);
+      assert.deepEqual([dev.status, dev.body.ok, dev.origin], [200, true, '*'], `${path} for an Admin`);
+      assert.equal((await s.ask(path, { method: 'POST', headers: { [STAFF_SESSION_HEADER]: boss.staff, 'content-type': 'application/json' }, body: '{}' })).status, 405);
     }
+    // the tab reads again on its own each half minute, which keeps no session awake
+    s.raw.prepare('UPDATE staff_sessions SET last_act = last_act - 600').run();
+    const idle = () => s.raw.prepare('SELECT last_act FROM staff_sessions ORDER BY token_hash').all().map((row) => row.last_act);
+    const before = idle();
+    assert.equal((await s.get('/v1/metrics/now', boss.staff)).status, 200);
+    assert.deepEqual(idle(), before, 'a read touches no session');
     // Discord's word makes one, and its loss unmakes her at the next request
+    assert.equal((await ownerStaffSession(s, 'Ada')).status, 401, 'Discord has said nothing of her yet');
     s.raw.prepare('UPDATE players SET discord_admin = 1 WHERE id = ?').run(ada.id);
-    assert.equal((await s.get('/v1/metrics/now', ada.secret)).status, 200);
+    const adaSession = (await ownerStaffSession(s, 'Ada')).body.session;
+    assert.equal((await s.get('/v1/metrics/now', adaSession)).status, 200);
     s.raw.prepare('UPDATE players SET discord_admin = 0 WHERE id = ?').run(ada.id);
-    assert.deepEqual((await s.get('/v1/metrics/now', ada.secret)).body, { error: 'staff-admin' });
-    // the browser's question before a read with a session: the header is let through
+    assert.deepEqual((await s.get('/v1/metrics/now', adaSession)).body, { error: 'staff-session' });
+    // the browser's question before a read with a staff session: the header is let through
     const pre = await worker.fetch(new Request('https://accounts.invalid/v1/metrics/now', { method: 'OPTIONS' }), s.env);
     assert.equal(pre.status, 204);
-    assert.match(pre.headers.get('access-control-allow-headers'), /authorization/);
+    assert.match(pre.headers.get('access-control-allow-headers'), /x-staff-session/);
     // none of them is a route of the service's own list: each is a path only while the measure is on
     assert.equal([...METRIC_ROUTES].some((p) => ROUTES.has(p)), false);
   } finally {
@@ -180,8 +203,8 @@ test("the staff's measure: the reads are a developer's alone, by the account's o
 test("the staff's measure: now, keys and series: the newest settled minute's gauges with the sources added, a sum's total and largest minute, a gauge's mean and most, a family by its stem, and every refusal's word", async () => {
   const s = await stand();
   try {
-    const boss = await s.registered('Boss');
-    const read = async (path) => (await s.get(path, boss.secret)).body;
+    const boss = await s.admin('Boss');
+    const read = async (path) => (await s.get(path, boss.staff)).body;
     const m = (i) => MINUTE - i * METRIC_MINUTE_MS;
     // three minutes of a game server and two relay processes, and the minute under way told by one process so far
     for (const [i, seats, gold] of [[4, 10, 100], [3, 20, 300], [2, 60, 50]]) {
@@ -218,7 +241,7 @@ test("the staff's measure: now, keys and series: the newest settled minute's gau
     assert.deepEqual(by30.keys.homes.pts, [[grid, 29, 59]], 'the two processes add in each minute before the minutes join');
     assert.deepEqual(Object.keys((await read(`/v1/metrics/series?from=${m(4)}&to=${m(1)}&keys=gold.in.*`)).keys), ['gold.in.loot', 'gold.in.quest'], 'a stem below the family');
 
-    const no = async (query, error) => assert.deepEqual(await s.get(`/v1/metrics/series?${query}`, boss.secret).then((r) => [r.status, r.body]), [400, { error }], query);
+    const no = async (query, error) => assert.deepEqual(await s.get(`/v1/metrics/series?${query}`, boss.staff).then((r) => [r.status, r.body]), [400, { error }], query);
     await no('keys=seats&step=0', 'step');
     await no('keys=seats&step=90', 'step');
     await no('keys=seats&step=2000', 'step');
@@ -230,13 +253,13 @@ test("the staff's measure: now, keys and series: the newest settled minute's gau
     await no('keys=made.up', 'keys');
     await no('keys=*', 'keys');
     await no(`keys=${Array.from({ length: SERIES_KEYS_MAX + 1 }, (_, i) => `gold.k${i}`).join(',')}`, 'keys');
-    assert.equal((await s.get(`/v1/metrics/series?keys=seats&step=1440&from=${NOW - 400 * DAY}&to=${NOW}`, boss.secret)).status, 200, 'a year and more by the day');
+    assert.equal((await s.get(`/v1/metrics/series?keys=seats&step=1440&from=${NOW - 400 * DAY}&to=${NOW}`, boss.staff)).status, 200, 'a year and more by the day');
     // more keys under a stem than one read answers
     await s.gs(batch({ rows: Array.from({ length: SERIES_KEYS_MAX + 1 }, (_, i) => [`loot.k${i}`, 1]) }));
-    assert.equal((await s.get('/v1/metrics/series?keys=loot.*', boss.secret)).status, 200, 'a stem with more keys than a read takes words');
+    assert.equal((await s.get('/v1/metrics/series?keys=loot.*', boss.staff)).status, 200, 'a stem with more keys than a read takes words');
     await s.gs(batch({ rows: Array.from({ length: SERIES_FOUND_MAX + 1 }, (_, i) => [`cheat.k${i}`, 1]) }));
     await no('keys=cheat.*', 'too-many-keys');
-    assert.deepEqual(await s.get(`/v1/metrics/keys?from=${NOW}&to=${NOW - 1}`, boss.secret).then((r) => [r.status, r.body]), [400, { error: 'span' }]);
+    assert.deepEqual(await s.get(`/v1/metrics/keys?from=${NOW}&to=${NOW - 1}`, boss.staff).then((r) => [r.status, r.body]), [400, { error: 'span' }]);
   } finally {
     s.restore();
   }
@@ -245,7 +268,7 @@ test("the staff's measure: now, keys and series: the newest settled minute's gau
 test("the staff's measure: an hour that can no longer change is rolled up once, and a series by the hour reads the hours and then the minutes past them, to the same numbers", async () => {
   const s = await stand();
   try {
-    const boss = await s.registered('Boss');
+    const boss = await s.admin('Boss');
     const h0 = Math.floor(NOW / HOUR) * HOUR;
     // told as the clock passes: two minutes in each of three hours, by the game server and the homes
     const tell = async (minute, seats, gold) => {
@@ -259,7 +282,7 @@ test("the staff's measure: an hour that can no longer change is rolled up once, 
     await tell(h0 - HOUR + 50 * METRIC_MINUTE_MS, 70, 3);
     await tell(h0 + 2 * METRIC_MINUTE_MS, 90, 1000);
     s.clock(NOW);
-    const read = async () => (await s.get(`/v1/metrics/series?from=${h0 - 2 * HOUR}&to=${NOW}&step=60&keys=seats,gold.in.quest`, boss.secret)).body;
+    const read = async () => (await s.get(`/v1/metrics/series?from=${h0 - 2 * HOUR}&to=${NOW}&step=60&keys=seats,gold.in.quest`, boss.staff)).body;
     const want = { ok: true, from: h0 - 2 * HOUR, to: h0 + HOUR, step: 60, keys: {
       'gold.in.quest': { join: 'sum', pts: [[h0 - 2 * HOUR, 130, 105], [h0 - HOUR, 14, 8], [h0, 1005, 1005]] },
       seats: { join: 'gauge', pts: [[h0 - 2 * HOUR, 20, 30], [h0 - HOUR, 60, 70], [h0, 90, 90]] },
@@ -273,13 +296,14 @@ test("the staff's measure: an hour that can no longer change is rolled up once, 
     assert.deepEqual(await read(), want, 'from one hour rolled and the minutes after it');
     assert.equal(await rollMetricHours({ db: s.env.DB }, NOW), 0, 'nothing more is final');
     s.clock(NOW + 40 * METRIC_MINUTE_MS);
+    await boss.again();   // a staff session idles out in half an hour
     assert.equal(await rollMetricHours({ db: s.env.DB }, NOW + 40 * METRIC_MINUTE_MS), 1, 'the next hour, once no batch can name it');
     assert.equal(s.count('metric_hours'), 4);
     assert.deepEqual(await read().then((r) => r.keys), want.keys, 'from two hours rolled and the minutes after them');
-    const keys = (await s.get(`/v1/metrics/keys?from=${h0 - 2 * HOUR}&to=${NOW}`, boss.secret)).body.keys;
+    const keys = (await s.get(`/v1/metrics/keys?from=${h0 - 2 * HOUR}&to=${NOW}`, boss.staff)).body.keys;
     assert.deepEqual(keys, [{ k: 'gold.in.quest', join: 'sum', src: 'both' }, { k: 'seats', join: 'gauge', src: 'gs' }]);
     // by the day, over a span the minutes could not serve
-    const day = (await s.get(`/v1/metrics/series?from=${NOW - 300 * DAY}&to=${NOW}&step=1440&keys=gold.in.quest`, boss.secret)).body;
+    const day = (await s.get(`/v1/metrics/series?from=${NOW - 300 * DAY}&to=${NOW}&step=1440&keys=gold.in.quest`, boss.staff)).body;
     assert.deepEqual(day.keys['gold.in.quest'].pts, [[Math.floor(h0 / DAY) * DAY, 1149, 1005]]);
   } finally {
     s.restore();
@@ -289,10 +313,10 @@ test("the staff's measure: an hour that can no longer change is rolled up once, 
 test("the staff's measure: events come newest first with their ids and the names the service knows, a page at a time, by kind, character and room; rooms come one a room, the slowest first", async () => {
   const s = await stand();
   try {
-    const boss = await s.registered('Boss');
+    const boss = await s.admin('Boss');
     const tom = await s.registered('Tom');
     const R = await seatRealm(s.env, tom.secret, 'Tomcat');
-    const read = async (path) => (await s.get(path, boss.secret)).body;
+    const read = async (path) => (await s.get(path, boss.staff)).body;
     const at = (i) => NOW - 50_000 + i * 1000;
     const where = { r: 'dungeon:m131233', x: 233, y: 131 };
     await s.gs(batch({ ev: [
@@ -325,7 +349,7 @@ test("the staff's measure: events come newest first with their ids and the names
     assert.equal((await read(`/v1/metrics/events?limit=${EVENTS_LIMIT_MAX + 5000}`)).ev.length, 5, 'a longer page is the longest');
     for (const [query, error] of [['kinds=gossip', 'kinds'], ['c=a%20b', 'filter'], ['r=nowhere', 'filter'], ['limit=0', 'limit'], ['before=999999', 'before'], ['before=x', 'before'],
       [`from=${NOW - 32 * DAY}&to=${NOW}`, 'span']])
-      assert.deepEqual(await s.get(`/v1/metrics/events?${query}`, boss.secret).then((r) => [r.status, r.body]), [400, { error }], query);
+      assert.deepEqual(await s.get(`/v1/metrics/events?${query}`, boss.staff).then((r) => [r.status, r.body]), [400, { error }], query);
 
     // rooms: three minutes of two rooms and one told once
     for (const [i, seats, ms, most] of [[3, 4, 100, 9], [2, 30, 4000, 180], [1, 6, 150, 12]])
@@ -337,7 +361,7 @@ test("the staff's measure: events come newest first with their ids and the names
       { r: 'world:15,9', x: null, y: null, seats: 1, foes: 0, tickMs: 1, tickMost: 1, ticks: 60, minutes: 1 },
     ]);
     assert.deepEqual((await read(`/v1/metrics/rooms?from=${MINUTE - METRIC_MINUTE_MS}&to=${MINUTE}`)).rooms.map((r) => [r.r, r.minutes]), [['dungeon:m131233', 1], ['town:m4326545', 1], ['world:15,9', 1]]);
-    assert.deepEqual(await s.get(`/v1/metrics/rooms?from=${NOW - 32 * DAY}&to=${NOW}`, boss.secret).then((r) => [r.status, r.body]), [400, { error: 'span' }]);
+    assert.deepEqual(await s.get(`/v1/metrics/rooms?from=${NOW - 32 * DAY}&to=${NOW}`, boss.staff).then((r) => [r.status, r.body]), [400, { error: 'span' }]);
   } finally {
     s.restore();
   }
@@ -388,17 +412,17 @@ test("the staff's measure: the hour's sweep rolls the final hours up and takes e
 test("the staff's measure: off unless STAFF_METRICS says on: both doors and every read are no path at all, for an admin too", async () => {
   const s = await stand();
   try {
-    const boss = await s.registered('Boss');
+    const boss = await s.admin('Boss');
     for (const word of [undefined, '', 'off', 'log']) {
       s.env.STAFF_METRICS = word;
       assert.equal(metricsOn(s.env), false);
-      for (const path of METRIC_READ_ROUTES) assert.deepEqual(await s.get(path, boss.secret).then((r) => [r.status, r.body]), [404, { error: 'not-found' }], `${path} with ${word}`);
+      for (const path of METRIC_READ_ROUTES) assert.deepEqual(await s.get(path, boss.staff).then((r) => [r.status, r.body]), [404, { error: 'not-found' }], `${path} with ${word}`);
       assert.deepEqual(await s.gs(batch()).then((r) => [r.status, r.body]), [404, { error: 'not-found' }]);
       assert.deepEqual(await s.home(batch({ src: 'home' })).then((r) => [r.status, r.body]), [404, { error: 'not-found' }]);
       assert.equal(s.count('metric_batches'), 0);
     }
     s.env.STAFF_METRICS = 'on';
-    assert.equal((await s.get('/v1/metrics/now', boss.secret)).status, 200, 'and on again, there');
+    assert.equal((await s.get('/v1/metrics/now', boss.staff)).status, 200, 'and on again, there');
   } finally {
     s.restore();
   }

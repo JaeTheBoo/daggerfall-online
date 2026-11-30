@@ -65,17 +65,21 @@ import { staffHidden, HIDDEN_ROUTES, hiddenEnd, hiddenSubOf } from './staffHidde
 import { signingKey } from './signing.js';
 import { mintHideOrder, ID_RE } from '../../src/net/identityToken.js';   // STAFF-PANEL5-CUT-FIX: a cut's hide orders
 import { staffClaude, CLAUDE_ROUTES } from './staffClaude.js';   // Claude's suggestions
-import { staffOrder, staffOrderKeys, ORDER_PATH, ORDER_KEY_ROUTES } from './staffOrder.js';   // an order signed outside the panel, and the keys that sign it
+import { staffOrder, staffOrderKeys, ORDER_PATH, ORDER_KEY_ROUTES } from './staffOrder.js';
+import { staffDiscordDoor, STAFF_DISCORD_ROUTES } from './staffDiscordDoor.js';   // the staff site's own sign-in through Discord   // an order signed outside the panel, and the keys that sign it
 import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
 import { discordLoginOf, discordGate } from './discordLogin.js';
 
 /** The header a staff session rides in - never `authorization`, which is the game's. */
 export const STAFF_SESSION_HEADER = 'x-staff-session';
-/** The `pub` of a key row the staff page's game door made (staffGameDoor.js): no key, so no signature opens it. */
-export const GAME_DOOR_KEY_PREFIX = 'game-door:';
-/** Whether a session rides the game door's key row: such a session is an Admin's alone, asked on every request. */
-const gameDoorSession = (/** @type {any} */ row) => typeof row?.k_pub === 'string' && row.k_pub.startsWith(GAME_DOOR_KEY_PREFIX);
+/** The `pub` of a key row the staff site's Discord sign-in made (staffDiscordDoor.js): no key, so no signature opens it. */
+export const DISCORD_DOOR_KEY_PREFIX = 'discord-door:';
+/** The game door's, retired: a game session opened staff sessions on these rows, and none of them stands now. */
+const RETIRED_DOOR_KEY_PREFIX = 'game-door:';
+const keyOf = (/** @type {any} */ row) => (typeof row?.k_pub === 'string' ? row.k_pub : '');
+/** Whether a session rides the Discord door's key row: such a session is an Admin's alone, asked on every request. */
+const doorSession = (/** @type {any} */ row) => keyOf(row).startsWith(DISCORD_DOOR_KEY_PREFIX);
 /** A session dies after this long without a staff member's own act (a poll does not count - `poll: true`). */
 export const STAFF_IDLE_S = 30 * 60;
 /** ...and this long after it opened, acts or not. */
@@ -160,6 +164,8 @@ export const STAFF_STATUS = Object.freeze({
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
   // where Discord is the only way in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
   'discord-only': 403, 'discord-again': 403,
+  // the staff site's Discord sign-in (staffDiscordDoor.js): Discord's own words, and a sign-in that ran out
+  'discord-state': 404, 'discord-declined': 403, 'discord-member': 403, 'discord-role': 403, 'discord-down': 502,
 });
 
 /** How long Discord's word on a staff member's role stands before a staff door asks Discord again, s. A role taken
@@ -410,7 +416,7 @@ export async function staffSession(ctx, env, token, { act = true } = {}) {
       .bind(nowS, hash, nowS - STAFF_TOUCH_S, nowS - STAFF_IDLE_S).run()]);
   if (!row) return null;
   const role = staffRole(row, env);
-  if (!role || (gameDoorSession(row) && role !== 'admin') || row.s_expires <= nowS || row.s_act + STAFF_IDLE_S <= nowS || !row.k_handle || row.k_handle !== row.handle_lc || (row.k_cfg && !configKey(row, env, row.k_pub)) || isBanned(row, nowS)) {
+  if (!role || (doorSession(row) && role !== 'admin') || keyOf(row).startsWith(RETIRED_DOOR_KEY_PREFIX) || row.s_expires <= nowS || row.s_act + STAFF_IDLE_S <= nowS || !row.k_handle || row.k_handle !== row.handle_lc || (row.k_cfg && !configKey(row, env, row.k_pub)) || isBanned(row, nowS)) {
     // STAFF-PANEL5-HIDDEN-R2: its hidden sockets stay hidden, its game is minted nothing (staffHidden.js LAPSED_SQL), and
     // a cut or a removal finds them in the audit log (cutPush) - every other delete of a session row is the same
     await db.prepare('DELETE FROM staff_sessions WHERE token_hash = ?').bind(hash).run();
@@ -429,21 +435,46 @@ export async function staffSession(ctx, env, token, { act = true } = {}) {
 export async function staffRoute(ctx, env, path, body, { ip, token }) {
   if (path === '/v1/staff/login') return staffLogin(ctx, env, body, ip);
   if (path === '/v1/staff/enroll') return staffEnroll(ctx, env, body, ip);
+  if (STAFF_DISCORD_ROUTES.includes(path)) return staffDiscordDoor(ctx, env, path, body, ip);
   if (path === ORDER_PATH) return staffOrder(ctx, env, body, ip, (/** @type {any} */ who, /** @type {string} */ doorPath, /** @type {any} */ b) => staffDispatch(ctx, env, doorPath, b, who));
   const who = await staffSession(ctx, env, token, { act: body.poll !== true });
   if (!who) return { error: 'staff-session' };
   // as the game's sign-out does, the panel's stays open to a member Discord refuses
   if (path !== '/v1/staff/logout') {
-    const discordNo = await staffDiscordRefusal(ctx, env, who.player);
-    if (discordNo) return discordNo;
-    // Discord's word, if it was just renewed, may have taken the role away: this request is refused, not the next
-    const role = staffRole(who.player, env);
-    if (!role || (gameDoorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };
-    who.role = role;
-    who.owner = isOwner(who.player, env);
+    const gone = await staffStillHeld(ctx, env, who);
+    if (gone) return gone;
   }
   if (ORDER_KEY_ROUTES.includes(path)) return staffOrderKeys(ctx, env, path, body, who);
   return staffDispatch(ctx, env, path, body, who);
+}
+
+/**
+ * Discord's word asked again where it is the only way in, and the role read after it: null, with `who.role` and
+ * `who.owner` set anew, or the refusal. A word just renewed may have taken the role away, so this request is refused.
+ * @param {any} ctx @param {any} env @param {any} who a live staff session (staffSession)
+ */
+async function staffStillHeld(ctx, env, who) {
+  const discordNo = await staffDiscordRefusal(ctx, env, who.player);
+  if (discordNo) return discordNo;
+  const role = staffRole(who.player, env);
+  if (!role || (doorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };
+  who.role = role;
+  who.owner = isOwner(who.player, env);
+  return null;
+}
+
+/**
+ * An Admin's live staff session, for a read the staff site makes beside the staff doors (the staff's measure,
+ * staffMetrics.js): `{ who }`, or the refusal a staff door gives (STAFF_STATUS its status). A read keeps no session
+ * awake: the Metrics tab reads again on its own, which is no member at work.
+ * @param {any} ctx @param {any} env @param {string|null} token
+ */
+export async function staffAdminOf(ctx, env, token) {
+  const who = await staffSession(ctx, env, token, { act: false });
+  if (!who) return { error: 'staff-session' };
+  const gone = await staffStillHeld(ctx, env, who);
+  if (gone) return gone;
+  return who.role === 'admin' ? { who } : { error: 'staff-admin' };
 }
 
 /**

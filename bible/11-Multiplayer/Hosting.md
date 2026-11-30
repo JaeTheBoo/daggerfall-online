@@ -37,13 +37,16 @@ relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVE
 go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `beta-page.sh` writes the
 page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
 `beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`, a worktree with
-its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page, with the staff page at
-`/staff/`, answers at `beta.daggerfalljs.dev` once that name points at the box.
+its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page
+answers at `beta.daggerfalljs.dev`, and the staff page at `staff.beta.daggerfalljs.dev/staff/`, once those names
+point at the box.
 
-**The staff page's headers.** `beta-page.sh` serves `/staff/` with a policy of its own (`STAFF_POLICY`): only the
-site's own scripts run, it talks to its own site and `beta-accounts` alone, and no page may frame it. It also says
-no referrer, no sniffing and no caching. The game's pages keep their headers as they were. The beta's word for the
-staff page is the file `/staff/beta.js`, since the policy runs no inline script. The script that writes it runs from
+**The staff site.** `beta-page.sh` serves the staff page on its own site (`STAFF_SITE`): `/staff/` and the
+build's `/assets/`, nothing else, and `/` goes to `/staff/`. The game's site sends `/staff/` there. Every answer
+carries a policy of its own (`STAFF_POLICY`): only the site's own scripts run, it talks to itself and
+`beta-accounts` alone, and no page may frame it. It also says no referrer and no sniffing, and the page is never
+cached. The game's pages keep their headers as they were. The beta's word for the staff page is the file
+`/staff/beta.js`, since the policy runs no inline script. The script that writes it runs from
 a folder `mktemp -d` makes, never a fixed path under `/tmp`.
 
 **Names from live.** `betaConfigs.mjs` blanks every staff, Discord and Patreon list in live's config, so no live
@@ -59,8 +62,8 @@ and the bots.
 
 **The beta is apart from live** by generated `wrangler.beta.toml` files, kept out of git. They hold the beta's own
 identity keys and addresses. Every staff and title list is blank, and Discord and Patreon are off. A live staff list
-left in would make whoever registers that name first staff. The beta's account config alone sets `STAFF_GAME_DOOR`
-to `on`, so its staff page can act through the game's sign-in (`Staff-Page.md`).
+left in would make whoever registers that name first staff. The beta's account config names the staff site's page,
+`STAFF_DISCORD_PAGE`, where its Discord sign-in comes back (`Staff-Page.md`).
 
 ### The relay
 

@@ -38,7 +38,7 @@ const pieces = () => [
 ];
 
 function mockData(path, body, nowSeconds) {
-  if (path === '/v1/staff/game-door') {
+  if (path === '/v1/staff/me') {
     return { session: 'mock-staff-session', role: 'admin', handle: 'Mock Aedra', owner: false, expiresAt: nowSeconds + 8 * HOUR };
   }
   if (path === '/v1/staff/characters') {

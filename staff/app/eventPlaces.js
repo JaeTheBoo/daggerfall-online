@@ -6,7 +6,7 @@
 import { BsaFile, DIRECTORY_TYPES } from '../../src/formats/bsaFile.js';
 import { REGION_NAMES, PROVINCE_REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
 import { CITIES, provinceByKey } from '../../src/world/tamriel/tamrielGeography.js';
-import { keptFiles } from './bayLand.js';
+import { browserFiles } from './bayLand.js';
 import { bayRect, pictureToWorld } from './worldFrame.js';
 import { isLocalHost } from './session.js';
 
@@ -86,11 +86,11 @@ export function pastBayCities() {
 }
 
 /**
- * The Bay's towns from this browser's copy of the game, and from the page's own server on a developer's machine; an
- * empty list where neither has MAPS.BSA.
+ * The Bay's towns from this browser's copy of the game or the files chosen for this site, and from the page's own
+ * server on a developer's machine; an empty list where none has MAPS.BSA.
  */
 export async function loadBayTowns({ idb = globalThis.indexedDB, fetch = globalThis.fetch, location = globalThis.location } = {}) {
-  const files = idb ? await keptFiles(idb, [MAPS_FILE]) : new Map([[MAPS_FILE, null]]);
+  const files = await browserFiles(idb, [MAPS_FILE]);
   let bytes = files.get(MAPS_FILE) ?? null;
   if (!bytes && isLocalHost(location?.hostname)) {
     try {

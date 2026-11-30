@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gateOf, queryOf, createData, loadEvents, loadWindow, EVENTS_A_READ, EVENT_READS_MOST } from '../../staff/app/data.js';
 import { mockAnswer, SPIKE_EVERY, SPIKE_LASTS } from '../../staff/app/mock.js';
-import { SESSION_KEY, SERVICE_KEY } from '../../staff/app/session.js';
+import { SERVICE_KEY } from '../../staff/app/session.js';
 import { spanOf, spanWindow, roomMean, roomLate, TICK_BUDGET_MS, hasPlace } from '../../staff/app/model.js';
 import { GRAPHS, graphClaims, otherGraphs, graphData, graphEmpty } from '../../staff/app/graphs.js';
 import { metricEventOk, metricKeyOk, metricJoinOf, METRIC_EVENT_KINDS, METRIC_FAMILIES } from '../../src/net/metricsLaw.js';
@@ -13,13 +13,16 @@ import { worldPixelOk } from '../../src/net/wire.js';
 
 const NOW = 1_794_859_200_000 + 17 * 60_000;
 const store = (held) => ({ getItem: (k) => held[k] ?? null });
-const signed = { [SESSION_KEY]: JSON.stringify({ id: 'a1', secret: 'sek' }), [SERVICE_KEY]: 'https://beta-accounts.daggerfalljs.dev' };
+const signed = { [SERVICE_KEY]: 'https://beta-accounts.daggerfalljs.dev' };
+/** The tab's staff session, as the staff door hands it to the reads. */
+const staffSession = () => 'staff-sek';
 const page = (hostname, search = '') => ({ hostname, search });
 
 test('the gate is the service\'s: the page tells its refusals apart and shows nothing behind one', () => {
   assert.equal(gateOf({ ok: true, data: {} }), 'open');
   assert.equal(gateOf({ ok: false, error: 'auth', status: 401 }), 'signin');
   assert.equal(gateOf({ ok: false, error: 'anything', status: 401 }), 'signin');
+  assert.equal(gateOf({ ok: false, error: 'staff-session' }), 'signin');
   assert.equal(gateOf({ ok: false, error: 'staff-admin', status: 403 }), 'staff');
   assert.equal(gateOf({ ok: false, error: 'not-found', status: 404 }), 'none');
   assert.equal(gateOf({ ok: false, error: 'offline' }), 'offline');
@@ -33,24 +36,24 @@ test('a query leaves out what is empty', () => {
   assert.equal(queryOf({ keys: 'gold.*,seats' }), '?keys=gold.*%2Cseats');
 });
 
-test('a deployed page asks the service the game\'s page asks, with the session, and never makes its answers up', async () => {
+test('a deployed page asks the service the game\'s page asks, with the staff session, and never makes its answers up', async () => {
   const asked = [];
   const fetch = async (url, init) => {
-    asked.push([url, init.headers.authorization]);
+    asked.push([url, init.headers['x-staff-session'], init.headers.authorization]);
     return { ok: false, status: 403, json: async () => ({ error: 'staff-admin' }) };
   };
-  const data = createData({ fetch, storage: store(signed), location: page('www.daggerfallonline.com'), now: () => NOW });
+  const data = createData({ fetch, storage: store(signed), location: page('www.daggerfallonline.com'), staffSession, now: () => NOW });
   assert.equal(data.mock(), false);
   assert.equal(data.base, 'https://beta-accounts.daggerfalljs.dev');
   const res = await data.get('/v1/metrics/now');
-  assert.deepEqual(asked, [['https://beta-accounts.daggerfalljs.dev/v1/metrics/now', 'Bearer sek']]);
+  assert.deepEqual(asked, [['https://beta-accounts.daggerfalljs.dev/v1/metrics/now', 'staff-sek', undefined]]);
   assert.equal(gateOf(res), 'staff');
-  const down = createData({ fetch: async () => { throw new TypeError('down'); }, storage: store(signed), location: page('www.daggerfallonline.com'), now: () => NOW });
+  const down = createData({ fetch: async () => { throw new TypeError('down'); }, storage: store(signed), location: page('www.daggerfallonline.com'), staffSession, now: () => NOW });
   assert.equal(gateOf(await down.get('/v1/metrics/now')), 'offline');
   assert.equal(down.mock(), false, 'a deployed page that cannot reach the service says so');
 });
 
-test('with no session nothing is asked at all', async () => {
+test('with no staff session nothing is asked at all', async () => {
   let asked = 0;
   const data = createData({ fetch: async () => { asked += 1; return { ok: true, status: 200, json: async () => ({}) }; }, storage: store({ [SERVICE_KEY]: signed[SERVICE_KEY] }), location: page('www.daggerfallonline.com'), now: () => NOW });
   assert.equal(gateOf(await data.get('/v1/metrics/now')), 'signin');
@@ -66,7 +69,7 @@ test('made-up answers: when the address asks, and on a local page with no servic
   const local = createData({ fetch: never, storage: store({}), location: page('localhost'), now: () => NOW });
   assert.equal(local.mock(), true, 'a local page never asks the public service');
   assert.ok((await local.get('/v1/metrics/now')).ok);
-  const pointed = createData({ fetch: async () => { throw new TypeError('refused'); }, storage: store(signed), location: page('localhost', '?service=http://127.0.0.1:8787'), now: () => NOW });
+  const pointed = createData({ fetch: async () => { throw new TypeError('refused'); }, storage: store(signed), location: page('localhost', '?service=http://127.0.0.1:8787'), staffSession, now: () => NOW });
   assert.equal(pointed.base, 'http://127.0.0.1:8787');
   assert.equal(pointed.mock(), false);
   assert.ok((await pointed.get('/v1/metrics/now')).ok, 'the service named did not answer');

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { seatRealm, freshSave, recordOf } from '../realmSeat.mjs';
 import { STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
-import { STAFF_GAME_DOOR_PATH } from '../../server-account/src/staffGameDoor.js';
+import { ownerStaffSession } from '../staffKeySignIn.mjs';
 import { verifyOrder, mintServiceMoveOrder, orderValid, ORDER_KINDS } from '../../src/net/identityToken.js';
 import { SAFE_LAW_PATH } from '../../src/net/wire.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
@@ -20,9 +20,9 @@ const nowSeconds = () => Math.floor(Date.now() / 1000);
 /** A Rare dagger with its ledger id (systems/item/itemIds.js: a valuable piece's key). */
 const piece = (uid, seed = 11) => ({ ...applyRarity(createWeapon(113, 1, seeded(7)), 'rare', seeded(seed)), uid });
 
-/** The Worker with the game door open: Chief an Admin, Asynian a Moderator; the relay a binding that keeps orders. */
+/** The Worker with Chief, an Admin, signed in to the staff tools; the relay a binding that keeps orders. */
 async function stand({ relayLive = true } = {}) {
-  const service = await standService({ STAFF_GAME_DOOR: 'on', DEVELOPER_HANDLES: 'Chief', MODERATOR_HANDLES: 'Asynian' });
+  const service = await standService({ DEVELOPER_HANDLES: 'Chief', MODERATOR_HANDLES: 'Asynian' });
   const orders = [];
   service.env.RELAY_LAW_URL = `https://relay.invalid${SAFE_LAW_PATH}`;
   service.env.RELAY = {
@@ -39,8 +39,8 @@ async function stand({ relayLive = true } = {}) {
     });
     return { status: response.status, body: await response.json().catch(() => null) };
   };
-  const chief = await service.registered('Chief');
-  const session = (await service.call(STAFF_GAME_DOOR_PATH, {}, chief.secret)).body.session;
+  await service.registered('Chief');
+  const session = (await ownerStaffSession(service, 'Chief')).body.session;
   assert.ok(session, 'the Admin opens a staff session');
   const admin = (path, body = {}) => staff(path, body, session);
   const row = (id) => ({ ...service.env.DB._raw.prepare('SELECT * FROM realm_characters WHERE id = ?').get(id) });
@@ -135,14 +135,6 @@ test('a purge of copies on a character in play tells the relay; on one at rest, 
   const away = await quiet.seat('Away', freshSave({ name: 'Away', goldPieces: 50 }));
   const told = await quiet.admin('/v1/staff/character/gold', { id: away.id, amount: 5, seq: quiet.row(away.id).seq, note: 'n' });
   assert.deepEqual([told.status, told.body.live, quiet.orders.length], [200, false, 1], 'told, but no home held it');
-});
-
-test("a Moderator opens no staff session at the game door, so no act of theirs reaches the relay", async () => {
-  const service = await stand();
-  const moderator = await service.registered('Asynian');
-  const door = await service.call(STAFF_GAME_DOOR_PATH, {}, moderator.secret);
-  assert.deepEqual([door.status, door.body], [403, { error: 'staff-admin' }]);
-  assert.equal(service.orders.length, 0);
 });
 
 test("a gift, a bank set and a rollback on a character in play tell the relay too, and an answer says so only when a game went", async () => {

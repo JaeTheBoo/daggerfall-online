@@ -27,9 +27,9 @@ export const trailNeeded = (look, characterId) =>
 
 /** The service's refusals, in plain words. A word not here is shown as the service said it. */
 const REFUSALS = Object.freeze({
-  auth: 'You are not signed in to the game on this browser.',
+  auth: 'Your staff sign-in ended. Reload this page to sign in again.',
   'staff-login': 'Your account is on no staff list.',
-  'staff-session': 'Your staff session ended. Open the tab again.',
+  'staff-session': 'Your staff session ended. Reload this page to sign in again.',
   'not-found': 'This service has no staff door for this page.',
   'staff-admin': 'Only an Aedra can do this.',
   'not-moderator': 'Only staff can do this.',

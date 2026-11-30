@@ -47,16 +47,6 @@ const regionListOk = (value) => {
 /** Every setting read at start alone, in the order the page lists them. @type {readonly RestartSetting[]} */
 export const RESTART_SETTINGS = Object.freeze([
   {
-    name: 'STAFF_GAME_DOOR',
-    where: 'account service',
-    files: ['account.env'],
-    units: ['accounts'],
-    ...onOff('An Aedra signed in to the game opens a staff session on this page.', 'The door is shut, and this page cannot open a staff session.'),
-    words: "Whether this page's game door opens.",
-    unset: 'The same as off.',
-    locked: 'Turning this off shuts the door this page opens through, so only a redeploy changes it.',
-  },
-  {
     name: 'DISCORD_LOGIN',
     where: 'account service',
     files: ['account.env'],

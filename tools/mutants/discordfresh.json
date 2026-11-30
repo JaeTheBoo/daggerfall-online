@@ -32,8 +32,8 @@
   {
     "name": "DF-signin-again-keeps-no-token",
     "file": "server-account/src/discordLogin.js",
-    "old": "bind(row.name, row.checked_at, row.refresh ?? null, player.id)",
-    "new": "bind(row.name, row.checked_at, null, player.id)",
+    "old": "bind(row.name, row.checked_at, row.refresh ?? null, playerId)",
+    "new": "bind(row.name, row.checked_at, null, playerId)",
     "tests": [
       "test/server/discordrenew.test.js"
     ],

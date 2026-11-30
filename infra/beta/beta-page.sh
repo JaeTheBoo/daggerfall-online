@@ -64,8 +64,8 @@ const put = (to, what) => {
   writeFileSync(to, html.replace(/<head[^>]*>/i, (h) => `${h}\n${what}`));
 };
 put(file, tag);
-// The staff page reads the same account service. It is opened without the game's page first, so it is told too;
-// a build from before the page has none. Its word is a file of its own, since the page's policy runs no inline script.
+// The staff page reads the same account service. It stands on its own site, where no game page tells it, so it is
+// told too; a build from before the page has none. Its word is a file, since the page's policy runs no inline script.
 const staff = `${process.argv[2]}/staff/index.html`;
 if (existsSync(staff)) {
   writeFileSync(`${process.argv[2]}/staff/beta.js`, "try{localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev')}catch(e){}\n");
@@ -93,19 +93,15 @@ mkdir -p "$CLIENT"
 
 # Each part writes its own site, and the Caddyfile gathers them: on the VPS it does nothing else.
 mkdir -p /etc/caddy/sites
-# The staff page runs only its own scripts, talks to its own site and the beta's account service alone, and is never
-# shown inside another page: an injected script has nowhere to send what it reads, and no frame can steer a click.
+# The staff tools stand on a site of their own, so no script of the game's pages runs beside them or reads what they
+# keep. The staff site runs only its own scripts, talks to itself and the beta's account service alone, and is never
+# shown inside another page. It serves the staff page and the build's shared files, nothing else of the game.
+STAFF_SITE=staff.beta.daggerfalljs.dev
 STAFF_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://beta-accounts.daggerfalljs.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 cat > /etc/caddy/sites/page.caddy <<EOF
 beta.daggerfalljs.dev {
 	@staff path /staff /staff/*
-	header @staff {
-		Content-Security-Policy "$STAFF_POLICY"
-		X-Frame-Options DENY
-		X-Content-Type-Options nosniff
-		Referrer-Policy no-referrer
-		Cache-Control no-cache
-	}
+	redir @staff https://$STAFF_SITE{uri} 308
 	handle_path /client/* {
 		root * $CLIENT
 		header /latest.yml Cache-Control no-cache
@@ -115,6 +111,27 @@ beta.daggerfalljs.dev {
 		root * $WWW
 		encode zstd gzip
 		file_server
+	}
+}
+$STAFF_SITE {
+	header {
+		Content-Security-Policy "$STAFF_POLICY"
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Strict-Transport-Security max-age=31536000
+	}
+	@page path /staff /staff/*
+	header @page Cache-Control no-cache
+	redir / /staff/ 308
+	@served path /staff /staff/* /assets/*
+	handle @served {
+		root * $WWW
+		encode zstd gzip
+		file_server
+	}
+	handle {
+		respond 404
 	}
 }
 EOF

@@ -102,19 +102,9 @@
   {
     "name": "STAFF-DISCORD-role-unasked-again",
     "file": "server-account/src/staff.js",
-    "old": "    if (!role || (gameDoorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };",
-    "new": "    if (false) return { error: 'staff-session' };",
+    "old": "  if (!role || (doorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };",
+    "new": "  if (false) return { error: 'staff-session' };",
     "why": "a renewal that took the role away lets its own request through",
-    "tests": [
-      "test/server/staffdiscordfresh.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-DOOR-discord-unasked",
-    "file": "server-account/src/staffGameDoor.js",
-    "old": "  const discordNo = await staffDiscordRefusal(ctx, env, player);",
-    "new": "  const discordNo = null;",
-    "why": "the game door opens on Discord's word of the day",
     "tests": [
       "test/server/staffdiscordfresh.test.js"
     ]

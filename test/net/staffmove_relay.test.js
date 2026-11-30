@@ -11,7 +11,7 @@ import { mintServiceMoveOrder } from '../../src/net/identityToken.js';
 import { SAFE_LAW_PATH } from '../../src/net/wire.js';
 import { HOME_CLOSE } from '../../src/net/realm/charHome.js';
 import { signingKey } from '../../server-account/src/signing.js';
-import { STAFF_GAME_DOOR_PATH } from '../../server-account/src/staffGameDoor.js';
+import { ownerStaffSession } from '../staffKeySignIn.mjs';
 import { STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { applyRarity } from '../../src/systems/loot/lootRarity.js';
@@ -77,12 +77,11 @@ test("a staff Hold on a character in play goes through the service, the relay's 
   const worn = { ...applyRarity(createWeapon(113, 1, seeded(7)), 'rare', seeded(12)), uid: 'a1a1a1a1a1a1a1a1', equipSlot: 'RightHand' };
   const stood = await standRelay({ items: [worn] });
   const service = stood.S;
-  service.env.STAFF_GAME_DOOR = 'on';
   service.env.DEVELOPER_HANDLES = 'Chief';
   service.env.RELAY_LAW_URL = `https://relay.example${SAFE_LAW_PATH}`;
   service.env.RELAY = { fetch: (request) => relay.fetch(request, stood.relayEnv) };
-  const chief = await service.registered('Chief');
-  const session = (await service.call(STAFF_GAME_DOOR_PATH, {}, chief.secret)).body.session;
+  await service.registered('Chief');
+  const session = (await ownerStaffSession(service, 'Chief')).body.session;
   const staff = async (path, body) => {
     const response = await service.fetch(`https://accounts.invalid${path}`, {
       method: 'POST',

@@ -2,6 +2,7 @@
 // details (End and Call mini boss for a staff event), and the kinds an Aedra can start, each with its options, a town to
 // place it at (or a lane, for an Abyss Dungeon) and Start Event. Every act is the staff events route's, which the
 // service opens to an Aedra alone and writes in its audit log; the page only shows what the service answered.
+import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { createMap } from './mapView.js';
 import { refusalWords, doorGate, whenWords, GATE_WORDS } from './actionsModel.js';
@@ -508,7 +509,7 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
   function shut(gate) {
     const line =
       gate === 'signin'
-        ? h('p', { class: 'gate-line', role: 'status' }, 'Sign in to the game in this browser first. ', h('a', { href: '../enter/' }, 'Sign in'))
+        ? signInLine(staff)
         : h('p', { class: 'gate-line', role: 'status', text: GATE_WORDS[gate] ?? GATE_WORDS.error });
     fill(el, line);
   }
@@ -556,7 +557,7 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
     renderOptions();
     renderPlace();
     towns = [...(await loadBayTowns()), ...pastBayCities()];
-    if (!towns.some((town) => !town.past)) setStatus('The Bay\'s towns come from the game. Open the game once in this browser to search them.', true);
+    if (!towns.some((town) => !town.past)) setStatus('The Bay\'s towns come from the game. Choose your ARENA2 folder on the map to search them.', true);
     await load();
     startTimers();
   }

@@ -6,6 +6,7 @@ import { standService } from '../accountDb.mjs';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { metricBatchOk, metricMinuteOf, metricJoinOf, METRIC_MINUTE_MS, METRIC_MAX_AGE_MS, METRIC_EVENT_KINDS } from '../../src/net/metricsLaw.js';
 import { METRICS_MAX_BYTES } from '../../src/net/gsMetricsLaw.js';
+import { ownerStaffSession } from '../staffKeySignIn.mjs';
 import { FAKE_PLACES, FAKE_CAST, fakeScene, fakeBatch, fakeMinute, fakePoster, fakeFeed, parseFakeArgs } from '../../tools/metricsFake.mjs';
 
 const { subtle } = globalThis.crypto;
@@ -79,8 +80,9 @@ test('the fake measure: fed through the two real doors it is kept, a second feed
   assert.ok(count('metric_batches') <= 21 && count('metric_minutes') - rows < 80);
   assert.equal(raw.prepare("SELECT v, n FROM metric_minutes WHERE src = 'home' AND k = 'homes' AND minute = ?").get(last - 3 * METRIC_MINUTE_MS).n, 2, 'two relay processes told it, once each');
 
-  const boss = await s.registered('Boss');
-  const read = async (path) => (await s.fetch(`https://accounts.invalid${path}`, { headers: { authorization: `Bearer ${boss.secret}` } })).json();
+  await s.registered('Boss');
+  const staff = (await ownerStaffSession(s, 'Boss')).body.session;
+  const read = async (path) => (await s.fetch(`https://accounts.invalid${path}`, { headers: { 'x-staff-session': staff } })).json();
   const now = await read('/v1/metrics/now');
   assert.ok(now.last.gs > 0 && now.last.home > 0);
   assert.equal(now.head.seats, fakeScene(7, now.minute.gs).seats);

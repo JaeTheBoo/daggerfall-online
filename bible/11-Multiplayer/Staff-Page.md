@@ -1,15 +1,15 @@
 # The staff page
 
-The staff page is `/staff/` on the game's site (`staff/index.html`, `staff/app/`). It reads the account service the
-game's page reads, with this browser's game sign-in. It has three tabs: Metrics, Events and Characters. It is staff work: no
-player patch notes describe it. The service's side of the metrics is `Staff-Metrics-Service.md`.
+The staff page is `/staff/` on a site of its own, `staff.beta.daggerfalljs.dev` on the beta (`staff/index.html`,
+`staff/app/`). It reads the account service the game's page reads, with a staff session its own Discord sign-in
+opens. It has four tabs: Metrics, Events, Characters and Settings. It is staff work: no player patch notes describe
+it. The service's side of the metrics is `Staff-Metrics-Service.md`.
 
 ## How it works
 
-**Who gets in.** The page asks `GET /v1/metrics/now` first. A developer (`titles.js` `isDeveloper`; on the beta, the
-Discord role Aedra) gets every tab. An account the metrics refuse with `staff-admin`, or a service that keeps no
-metrics, gets the other tabs alone, which ask their own door. With no game sign-in the page shows one line and a
-link to sign in.
+**Who gets in.** With no staff session in the tab, the page shows one line and Sign in with Discord (below). Signed
+in, it asks `GET /v1/metrics/now` with that session. An Admin (on the beta, the Discord role Aedra) gets every tab.
+A service that keeps no metrics leaves the other tabs.
 
 **The Metrics tab's tiles.** Each tile reads the newest settled minute (`staff/app/metricsTab.js`, `model.js`).
 
@@ -26,12 +26,16 @@ link to sign in.
 character's home has one every minute or few. So a homes' batch older than `PLAYERS_FRESH_MS` (5 minutes) means no
 one is on, and the tile shows 0. Homes that never sent show `-`.
 
-**The map** (`staff/app/mapView.js`) draws Tamriel as the player's game draws it, from what the game kept in this
-browser. Past the Bay it reads the game's own trace (IndexedDB `dfo-tamriel-boot`, read only; `continent.js`). It
-draws the coast, the province borders and the names with the held map's own functions (`src/ui/tamrielTracedLines.js`),
-and names a place past the Bay from the trace. Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK`
-from the game's store (`bayLand.js`): the game's water rule, and each region's dashed border and name. A browser that
-never opened the game draws the authored shape, and the map says it is a sketch. Dots and rooms stand under the
+**The map** (`staff/app/mapView.js`) draws Tamriel as the player's game draws it. Past the Bay it reads the game's
+own trace (IndexedDB `dfo-tamriel-boot`, read only; `continent.js`), which only a page on the game's site sees. It
+draws the coast, the province borders and the names with the held map's own functions (`src/ui/tamrielTracedLines.js`).
+Inside the Bay it reads `WOODS.WLD`, `CLIMATE.PAK` and `POLITIC.PAK` (`bayLand.js`): the game's water rule, and
+each region's dashed border and name. Without them it draws the authored shape, and the map says it is a sketch.
+
+**The game's files on the staff site.** The game's own store in a browser is its site's alone, so the map offers
+Choose ARENA2 folder (`arena2Pick.js`). The four files it reads, `MAPS.BSA` for the towns among them, are kept in
+the staff site's own store (`dfo-staff`) and never leave the browser. The page reads the game's store first, then
+that one. Dots and rooms stand under the
 servers' own fit either way. The region a POLITIC.PAK value names is `src/formats/politicRegion.js`, held to
 `MapsFile.getRegionIndexAt` by a test, because the relay bundles `mapsFile.js`.
 
@@ -78,30 +82,33 @@ lastKind, mutedUntil, bannedUntil, banForever, next }], next }`. It lists every 
 `sanctions.js` `strikesOf` counts them: a mute or a ban inside the strike window, none voided. The account struck most
 lately comes first, 25 a page, paged by `lastAt:id` as the Banned list is. Moderators and Admins read it.
 
-## The game door
+## The staff site's sign-in
 
-**The tab's staff session.** The tab opens a staff session at `POST /v1/staff/game-door`, with the game session in
-`Authorization: Bearer` (`server-account/src/staffGameDoor.js`). The door is a path only while `STAFF_GAME_DOOR` is
-`on`. Shut, it answers 404 as any unknown path does. The service answers it inside the game's ladder, so the ban,
-freeze and Discord gates come first. An Admin (`staff.js` `staffRole`; on the beta, the Discord role Aedra) gets an
-ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator gets `staff-admin`, every other account and
-Claude's own get `staff-login`, and `staffSession` refuses a door session the moment its account is no Admin.
-The door and every staff door read Discord's word on the role again once it is 15 minutes old
-(`STAFF_DISCORD_FRESH_S`, `Accounts-And-Cloud-Saves-Arc.md`), and signing out everywhere ends the session.
+**Why a site of its own.** A script on the game's pages could read a staff session kept beside them. On its own site
+the staff page shares nothing with the game: no game session opens it, and none of the game's scripts runs there.
+The game's site sends `/staff/` on to the staff site (`Hosting.md`).
 
-**Its key row.** The session rides a `staff_keys` row labelled `game sign-in (staff page)`. Its `pub` is
-`game-door:<account>:<handle>`, which is no key, so no extension signature ever opens it. An owner who forgets that
-key in the panel shuts the door for that account and handle for good, as a forgotten extension key stays shut.
-A rename makes a new row, as a new handle needs a new key.
+**Signing in** (`server-account/src/staffDiscordDoor.js`, `discordLogin.js` `staffDiscordSignIn`). The page sends
+`POST /v1/staff/discord/start { challenge }` and keeps the state and its verifier in the tab. Discord sends the
+browser to the service's callback, which sends it on to `STAFF_DISCORD_PAGE` with the state and a one-time pass in
+the fragment. The page forgets the fragment and sends `POST /v1/staff/discord/finish { state, verifier, pass }`
+once. A sign-in the game began is never taken here, and one begun here never opens a game session.
+
+**Who it lets in.** The door is a path only where Discord is the only way in, its settings are whole and
+`STAFF_DISCORD_PAGE` is an https page; else it answers 404. Each sign-in reads Discord's word on the role anew. An
+Admin (`staff.js` `staffRole`) gets an ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator gets
+`staff-admin`, written down as a refused sign-in. An account no list names, a banned one, the suggestions account and a Discord
+account no game account stands behind get `staff-login`: the door makes no account. Discord's own refusals pass
+through. Every staff door asks Discord again once its word is 15 minutes old (`STAFF_DISCORD_FRESH_S`).
+
+**Its key row.** The session rides a `staff_keys` row labelled `Discord sign-in (staff site)`. Its `pub` is
+`discord-door:<account>:<handle>`, which is no key, so no extension signature opens it. An owner who forgets that key
+shuts the door for that account and handle for good. `staffSession` refuses a door session the moment its account
+is no Admin, and any session on a `game-door:` key row.
 
 **The page's side** (`staff/app/staffDoor.js`) keeps the token in the tab's session storage, so a closed tab forgets
-it. A request the service answers `staff-session` opens the door once more and asks again. Sign out of staff ends the
-session at the service.
-
-**Why the beta alone opens it.** The staff panel's sign-in asks a password, a key its extension holds and an owner's
-invite, because a game session lives a year in a browser. On the beta, Discord is the only way in and a Discord role
-makes an Admin, so the door trusts that sign-in. `infra/beta/betaConfigs.mjs` writes `STAFF_GAME_DOOR = "on"` into
-the beta's account config, and stops if the live config names it. Live never sets it.
+it. A request the service answers `staff-session` forgets it, and the page asks the member to sign in again. Sign out
+of staff ends the session at the service.
 
 ## The Events tab
 
@@ -166,7 +173,7 @@ that value does, the one in force marked, then what it does unset (`valueLines`)
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/beta/settingsDoor.mjs`), which restarts the servers that read it |
 
 **Saving.** `POST /v1/staff/config/set { system, key, value }` is an Admin's alone, asked in the route as well as at
-the game door, for every group. The page asks nothing of the service unless its session is an Aedra's. A value is
+sign-in, for every group. The page asks nothing of the service unless its session is an Aedra's. A value is
 checked by its setting's own law. Every save is written in the staff audit log: `config-set`, or a limit's own
 `limit-set`, and a refused save as a failed `config-set` with why. A relay or restart save's row is written before the
 far side is asked; one it refused or never answered gets a second row, `config-set-unsaid`. A relay setting the hub
@@ -181,8 +188,9 @@ restarts those servers, one save at a time (`config-busy`). `null` takes the lin
 word. While the door restarts, the group reads `restarting` and stays read only. The page asks every five seconds
 until the service answers and the restarts are done.
 
-**What stays read only.** A box without the door, a door that does not answer, and three locked settings stay read only, each saying why: `STAFF_GAME_DOOR` and
-`DISCORD_LOGIN` could shut the Aedra out of this page, and the relay's config follows `GS_FOES` only at a deploy.
+**What stays read only.** A box without the door, a door that does not answer, and two locked settings stay read
+only, each saying why: `DISCORD_LOGIN` could shut the Aedra out of this page, and the relay's config follows
+`GS_FOES` only at a deploy.
 
 **The relay's order** is `{o:'rcfg', s, rw, rk?, rv?}` (`src/net/identityToken.js` `mintRelayCfgOrder`). `look`
 answers each setting the hub holds and the var beneath it. `set` keeps one through `setRelayCfg`, the walk the
@@ -197,8 +205,10 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 
 `staffconfig.test.js` holds the Settings routes, the real settings door behind them included,
 `relaysettings_relay.test.js` the relay's order and its refusals, `staffsettings_page.test.js` the tab's view models,
-and `settingsdoor.test.js` the door's key, files and restarts. `staffgamedoor.test.js` holds the door and the struck list. `staffcharacters.test.js` holds the Characters routes,
+and `settingsdoor.test.js` the door's key, files and restarts. `staffdiscorddoor.test.js` holds the sign-in, and
+`staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
 Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
-holds the map's reads, its lines and its names. The mutant records are `tools/mutants/staff-game-door.json` and
+holds the map's reads, its lines and its names, and `arena2pick.test.js` the chosen files. The mutant records are
+`tools/mutants/staff-discord-door.json` and
 `tools/mutants/staff-characters.json` and `tools/mutants/staff-settings.json`.

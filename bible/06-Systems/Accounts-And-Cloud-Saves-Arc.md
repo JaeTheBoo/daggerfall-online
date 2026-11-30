@@ -141,8 +141,8 @@ nothing without Discord, such as `staff_mod` copied with live's data.
 
 **Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day:
 past that the service asks Discord again with the kept token, as the game does when its day is up. A role taken away
-in Discord refuses the very request that learned it (`staff-session`), and the staff page's game door asks the same
-before it opens. Signing out everywhere (`closeAllSessions`) ends the account's staff sessions with its game ones.
+in Discord refuses the very request that learned it (`staff-session`), and the staff site's sign-in reads Discord's
+word anew each time. Signing out everywhere (`closeAllSessions`) ends the account's staff sessions with its game ones.
 
 The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord
 sends the player back to `/v1/auth/discord/callback`, where the service spends the code, reads who they are and, where

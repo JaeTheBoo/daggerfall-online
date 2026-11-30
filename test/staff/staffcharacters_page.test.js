@@ -7,7 +7,9 @@ import {
   itemCardLines, trendGraphs, MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX,
   TRAIL_FINDINGS, trailNeeded, actedWords,
 } from '../../staff/app/actionsModel.js';
-import { createStaffDoor, keptSession, GAME_DOOR_PATH, STAFF_SESSION_HEADER, STAFF_TOKEN_KEY } from '../../staff/app/staffDoor.js';
+import {
+  createStaffDoor, keptSession, discordReturnOf, DISCORD_START_PATH, DISCORD_FINISH_PATH, DISCORD_PENDING_KEY, STAFF_SESSION_HEADER, STAFF_TOKEN_KEY,
+} from '../../staff/app/staffDoor.js';
 import { actionsMockAnswer } from '../../staff/app/actionsMock.js';
 import { MUTE_MAX_MIN } from '../../src/net/moderation.js';
 import { BAN_DAYS_MAX } from '../../src/net/safety/safetyLaw.js';
@@ -109,74 +111,94 @@ test("the page's choices are within the service's own bounds", () => {
   assert.notEqual(click, clickId(new Uint8Array(16).fill(5)));
 });
 
-test('the door opens a staff session with the game sign-in, keeps it in the tab, and sends it on each staff request', async () => {
+/** SHA-256 of a word, base64url, as the service checks a verifier against its challenge. */
+const challengeOf = async (word) => Buffer.from(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(word))).toString('base64url');
+
+test("the door begins Discord's sign-in, takes the pass the tab came back with once, keeps the session in the tab, and sends it on each staff request", async () => {
   const tabStorage = tabStore();
   const { asked, fetch } = service([
+    { status: 200, body: { state: 'state-1', url: 'https://discord.com/oauth2/authorize?state=state-1' } },
     { status: 200, body: { session: 'staff-token', role: 'admin', handle: 'Chief', owner: false, expiresAt: NOW_SECONDS + 3600 } },
     { status: 200, body: { players: [], next: null } },
   ]);
-  const door = createStaffDoor({ fetch, base: 'https://accounts.example', tabStorage, gameSession: () => ({ secret: 'game-secret' }), now: () => NOW_SECONDS * 1000 });
-  const answer = await door.call('/v1/staff/struck', {});
-  assert.deepEqual(answer, { ok: true, data: { players: [], next: null }, status: 200 });
-  assert.equal(asked[0].url, `https://accounts.example${GAME_DOOR_PATH}`);
-  assert.equal(asked[0].headers.authorization, 'Bearer game-secret');
-  assert.equal(asked[1].url, 'https://accounts.example/v1/staff/struck');
-  assert.equal(asked[1].headers[STAFF_SESSION_HEADER], 'staff-token');
-  assert.equal(asked[1].headers.authorization, undefined, 'the game secret goes to the door alone');
+  const went = [];
+  const door = createStaffDoor({ fetch, base: 'https://accounts.example', tabStorage, go: (url) => went.push(url), now: () => NOW_SECONDS * 1000 });
+  assert.deepEqual(await door.open(), { ok: false, error: 'auth', status: 401 }, 'no session yet: sign in');
+  assert.deepEqual(await door.begin(), { ok: true, data: null });
+  assert.equal(asked[0].url, `https://accounts.example${DISCORD_START_PATH}`);
+  const pending = JSON.parse(tabStorage.getItem(DISCORD_PENDING_KEY));
+  assert.equal(pending.state, 'state-1');
+  assert.equal(asked[0].body.challenge, await challengeOf(pending.verifier), 'the service is told the challenge, the tab keeps the verifier');
+  assert.deepEqual(went, ['https://discord.com/oauth2/authorize?state=state-1']);
+
+  const back = discordReturnOf('#state=state-1&pass=the-pass');
+  assert.deepEqual(back, { state: 'state-1', pass: 'the-pass' });
+  const collected = await door.collect(back);
+  assert.equal(collected.ok, true);
+  assert.equal(asked[1].url, `https://accounts.example${DISCORD_FINISH_PATH}`);
+  assert.deepEqual(asked[1].body, { state: 'state-1', verifier: pending.verifier, pass: 'the-pass' });
+  assert.equal(tabStorage.getItem(DISCORD_PENDING_KEY), null, 'the sign-in under way is spent');
   assert.equal(keptSession(tabStorage).session, 'staff-token');
   assert.equal(door.who().role, 'admin');
+
+  const answer = await door.call('/v1/staff/struck', {});
+  assert.deepEqual(answer, { ok: true, data: { players: [], next: null }, status: 200 });
+  assert.equal(asked[2].headers[STAFF_SESSION_HEADER], 'staff-token');
+  assert.equal(asked[2].headers.authorization, undefined, 'no game sign-in is ever sent');
+  assert.deepEqual(await door.collect(back), { ok: false, error: 'discord-state', status: 404 }, 'a reload sends the pass no more');
+  assert.equal(asked.length, 3);
+  assert.equal(discordReturnOf(''), null);
+  assert.equal(discordReturnOf('#state=state-1'), null);
 });
 
-test('a session the service ended is opened again once; a second refusal, no game sign-in, or no answer is passed on', async () => {
+test("a way back the tab did not begin, Discord's refusal, and a link that is not Discord's open nothing", async () => {
+  const tabStorage = tabStore({ [DISCORD_PENDING_KEY]: JSON.stringify({ state: 'mine', verifier: 'v'.repeat(43) }) });
+  const nobody = service([]);
+  const stranger = createStaffDoor({ fetch: nobody.fetch, base: '', tabStorage, go: () => assert.fail('nowhere to go') });
+  assert.deepEqual(await stranger.collect({ state: 'theirs', pass: 'p' }), { ok: false, error: 'discord-state', status: 404 });
+  assert.equal(nobody.asked.length, 0, 'a state this tab did not begin is never sent');
+
+  const refused = service([{ status: 403, body: { error: 'discord-role' } }]);
+  const roleless = createStaffDoor({ fetch: refused.fetch, base: '', tabStorage: tabStore({ [DISCORD_PENDING_KEY]: JSON.stringify({ state: 's', verifier: 'v'.repeat(43) }) }) });
+  assert.deepEqual(await roleless.collect({ state: 's', pass: 'p' }), { ok: false, error: 'discord-role', status: 403 });
+  assert.equal(roleless.signedIn(), false);
+
+  const went = [];
+  const odd = service([{ status: 200, body: { state: 's', url: 'http://elsewhere.example/' } }]);
+  const oddDoor = createStaffDoor({ fetch: odd.fetch, base: '', tabStorage: tabStore(), go: (url) => went.push(url) });
+  assert.deepEqual(await oddDoor.begin(), { ok: false, error: 'server' });
+  assert.equal(went.length, 0);
+  const offline = createStaffDoor({ fetch: service(['throw']).fetch, base: '', tabStorage: tabStore(), go: () => {} });
+  assert.deepEqual(await offline.begin(), { ok: false, error: 'offline' });
+});
+
+test('a session the service ended is forgotten and the tab signs in again; one past its life is never sent; signing out ends it at the service', async () => {
   const kept = { session: 'old-token', role: 'admin', handle: 'Chief', expiresAt: NOW_SECONDS + 3600 };
   const tabStorage = tabStore({ [STAFF_TOKEN_KEY]: JSON.stringify(kept) });
-  const { asked, fetch } = service([
-    { status: 401, body: { error: 'staff-session' } },
-    { status: 200, body: { session: 'new-token', role: 'admin', handle: 'Chief', expiresAt: NOW_SECONDS + 3600 } },
-    { status: 200, body: { ok: true } },
-  ]);
-  const door = createStaffDoor({ fetch, base: '', tabStorage, gameSession: () => ({ secret: 'game-secret' }), now: () => NOW_SECONDS * 1000 });
-  assert.deepEqual((await door.call('/v1/staff/unban', { target: 'p1' })).data, { ok: true });
-  assert.deepEqual(asked.map((request) => request.headers[STAFF_SESSION_HEADER] ?? request.headers.authorization), ['old-token', 'Bearer game-secret', 'new-token']);
-  assert.deepEqual(asked[2].body, { target: 'p1' });
-
-  const refusedTwice = service([
-    { status: 401, body: { error: 'staff-session' } },
-    { status: 401, body: { error: 'staff-login' } },
-  ]);
-  const shutDoor = createStaffDoor({ fetch: refusedTwice.fetch, base: '', tabStorage, gameSession: () => ({ secret: 'game-secret' }), now: () => NOW_SECONDS * 1000 });
-  assert.deepEqual(await shutDoor.call('/v1/staff/struck'), { ok: false, error: 'staff-login', status: 401 });
-  assert.equal(keptSession(tabStorage), null, 'a refused session is forgotten');
+  const ended = service([{ status: 401, body: { error: 'staff-session' } }]);
+  const door = createStaffDoor({ fetch: ended.fetch, base: '', tabStorage, now: () => NOW_SECONDS * 1000 });
+  assert.deepEqual(await door.call('/v1/staff/unban', { target: 'p1' }), { ok: false, error: 'auth', status: 401 });
+  assert.equal(keptSession(tabStorage), null, 'an ended session is forgotten');
+  assert.equal(ended.asked.length, 1);
 
   const nobody = service([]);
-  const signedOut = createStaffDoor({ fetch: nobody.fetch, base: '', tabStorage: tabStore(), gameSession: () => null });
-  assert.deepEqual(await signedOut.call('/v1/staff/struck'), { ok: false, error: 'auth', status: 401 });
-  assert.equal(nobody.asked.length, 0, 'no game sign-in, nothing asked');
+  const stale = createStaffDoor({ fetch: nobody.fetch, base: '', tabStorage: tabStore({ [STAFF_TOKEN_KEY]: JSON.stringify({ ...kept, expiresAt: NOW_SECONDS - 1 }) }), now: () => NOW_SECONDS * 1000 });
+  assert.deepEqual(await stale.call('/v1/staff/banned'), { ok: false, error: 'auth', status: 401 });
+  assert.equal(nobody.asked.length, 0, 'past its life, nothing is asked');
 
-  const offline = createStaffDoor({ fetch: service(['throw']).fetch, base: '', tabStorage: tabStore(), gameSession: () => ({ secret: 'game-secret' }) });
-  assert.deepEqual(await offline.open(), { ok: false, error: 'offline' });
-});
-
-test('a kept session past its life is not sent: the door is asked first, and signing out ends it at the service', async () => {
-  const tabStorage = tabStore({ [STAFF_TOKEN_KEY]: JSON.stringify({ session: 'stale', role: 'admin', expiresAt: NOW_SECONDS - 1 }) });
-  const { asked, fetch } = service([
-    { status: 200, body: { session: 'fresh', role: 'moderator', handle: 'Asynian', expiresAt: NOW_SECONDS + 60 } },
-    { status: 200, body: { banned: [], next: null } },
-    { status: 200, body: { ok: true } },
-  ]);
-  const door = createStaffDoor({ fetch, base: '', tabStorage, gameSession: () => ({ secret: 'game-secret' }), now: () => NOW_SECONDS * 1000 });
-  await door.call('/v1/staff/banned');
-  assert.deepEqual(asked.map((request) => request.url), [GAME_DOOR_PATH, '/v1/staff/banned']);
-  await door.signOut();
-  assert.equal(asked[2].url, '/v1/staff/logout');
-  assert.equal(asked[2].headers[STAFF_SESSION_HEADER], 'fresh');
-  assert.equal(keptSession(tabStorage), null);
-  assert.equal(door.who(), null);
+  const { asked, fetch } = service([{ status: 200, body: { ok: true } }]);
+  const fresh = tabStore({ [STAFF_TOKEN_KEY]: JSON.stringify({ ...kept, session: 'fresh' }) });
+  const leaving = createStaffDoor({ fetch, base: '', tabStorage: fresh, now: () => NOW_SECONDS * 1000 });
+  await leaving.signOut();
+  assert.equal(asked[0].url, '/v1/staff/logout');
+  assert.equal(asked[0].headers[STAFF_SESSION_HEADER], 'fresh');
+  assert.equal(keptSession(fresh), null);
+  assert.equal(leaving.who(), null);
 });
 
 test('made-up answers stand in for the list, a record, its trends and pieces, and every act, and ask no service', async () => {
   const nobody = service([]);
-  const door = createStaffDoor({ fetch: nobody.fetch, base: '', tabStorage: tabStore(), gameSession: () => null, mockAnswer: (path, body) => actionsMockAnswer(path, body, NOW_SECONDS * 1000) });
+  const door = createStaffDoor({ fetch: nobody.fetch, base: '', tabStorage: tabStore(), mockAnswer: (path, body) => actionsMockAnswer(path, body, NOW_SECONDS * 1000) });
   assert.equal((await door.open()).data.role, 'admin');
   const playing = (await door.call('/v1/staff/characters', {})).data.characters;
   const resting = (await door.call('/v1/staff/characters', { inactive: true })).data.characters;

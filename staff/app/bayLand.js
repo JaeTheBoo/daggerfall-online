@@ -1,6 +1,6 @@
 // The Iliac Bay's own land for the staff's map. The Bay's ground is the game's data, which never ships in a build,
-// so the page reads it where the game keeps a player's own copy: this browser's store, filled the first time the
-// game is opened here. With none it draws the Bay's authored shape instead, which is a sketch and says so.
+// so the page reads it from this browser: the game's own store where the page shares the game's address, else the
+// files an Aedra chose for this site (arena2Pick.js). With none it draws the Bay's authored shape, a sketch.
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../../src/formats/woodsFile.js';
 import { PakFile } from '../../src/formats/pakFile.js';
 import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';
@@ -8,6 +8,7 @@ import { regionOfPolitic } from '../../src/formats/politicRegion.js';
 import { borderChains, regionCentroids } from '../../src/ui/ink/mapLines.js';
 import { seaDistance } from '../../src/ui/intro/introMap.js';
 import { isLocalHost } from './session.js';
+import { STAFF_DB, STAFF_FILE_STORE } from './arena2Pick.js';
 
 /** Where the game keeps a player's files in the browser (scenes/dataSource.js), and the files that hold the land. */
 export const GAME_DB = 'project-dagger';
@@ -82,16 +83,17 @@ export function sketchLand(w = 250, h = 125) {
 }
 
 /**
- * The named files' bytes from the game's store in this browser, each null where it is not there. Nothing is made: a
- * store that is not there is left not there, and the store is let go at once so the game's own opening never waits.
- * @param {IDBFactory} idb @param {string[]} names @returns {Promise<Map<string, Uint8Array|null>>}
+ * The named files' bytes from a store in this browser (the game's, by default), each null where it is not there.
+ * Nothing is made: a store that is not there is left not there, and it is let go at once so no opening waits.
+ * @param {IDBFactory} idb @param {string[]} names @param {{ db?: string, store?: string }} [where]
+ * @returns {Promise<Map<string, Uint8Array|null>>}
  */
-export function keptFiles(idb, names) {
+export function keptFiles(idb, names, { db: dbName = GAME_DB, store: storeName = GAME_STORE } = {}) {
   const none = () => new Map(names.map((name) => [name, null]));
   return new Promise((resolve) => {
     let request;
     try {
-      request = idb.open(GAME_DB);
+      request = idb.open(dbName);
     } catch {
       resolve(none());
       return;
@@ -104,7 +106,7 @@ export function keptFiles(idb, names) {
       db.onversionchange = () => db.close();
       const found = none();
       try {
-        const store = db.transaction(GAME_STORE).objectStore(GAME_STORE);
+        const store = db.transaction(storeName).objectStore(storeName);
         let waiting = names.length;
         const settle = () => {
           waiting -= 1;
@@ -129,12 +131,24 @@ export function keptFiles(idb, names) {
 }
 
 /**
+ * The named files from the game's store in this browser, else from the files chosen for this site, each null where
+ * neither holds it. @param {IDBFactory|null|undefined} idb @param {string[]} names
+ */
+export async function browserFiles(idb, names) {
+  if (!idb) return new Map(names.map((name) => [name, null]));
+  const game = await keptFiles(idb, names);
+  if (names.every((name) => game.get(name))) return game;
+  const chosen = await keptFiles(idb, names, { db: STAFF_DB, store: STAFF_FILE_STORE });
+  return new Map(names.map((name) => [name, game.get(name) ?? chosen.get(name) ?? null]));
+}
+
+/**
  * The Bay's land and regions: the player's own data where this browser holds it (a local page may ask its own
  * server), else the sketch with no regions.
  */
 export async function loadBayLand({ idb = globalThis.indexedDB, fetch = globalThis.fetch, location = globalThis.location } = {}) {
   const names = [LAND_FILE, CLIMATE_FILE, POLITIC_FILE];
-  const files = idb ? await keptFiles(idb, names) : new Map(names.map((name) => [name, null]));
+  const files = await browserFiles(idb, names);
   if (!files.get(LAND_FILE) && isLocalHost(location?.hostname)) {
     for (const name of names) {
       try {

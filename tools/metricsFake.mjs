@@ -365,7 +365,7 @@ function keyPair(tool) {
  * doors ask, its database file and `stop()`.
  * @param {{ state: string, port: number, developer: string, say?: (line: string) => void }} o
  */
-export async function standMetricsService({ state, port, developer, say = () => {} }) {
+export async function standMetricsService({ state, port, developer, ownerKey = '', say = () => {} }) {
   const { betaAccountToml } = await import('../infra/beta/betaConfigs.mjs');
   const { localToml } = await import('./lib/playStack.mjs');
   const { killTree } = await import('./lib/wranglerLaunch.mjs');
@@ -383,6 +383,12 @@ export async function standMetricsService({ state, port, developer, say = () => 
     { accounts: url, relay: `http://127.0.0.1:${port + 3}` },
   );
   if (toml.left) throw new Error(`the config still names a remote host (${toml.left} lines): nothing started`);
+  // the developer is the stand's owner too, its config key the one a staff session is opened with (staffSessionOf)
+  if (ownerKey) {
+    toml.text = toml.text
+      .replace(/^OWNER_HANDLES = ""$/m, `OWNER_HANDLES = "${developer}"`)
+      .replace(/^OWNER_KEYS = ""$/m, `OWNER_KEYS = "${developer}:${ownerKey}"`);
+  }
   const tomlFile = join(state, 'account.toml');
   const envFile = join(state, 'account.env');
   writeFileSync(tomlFile, toml.text);
@@ -474,6 +480,26 @@ async function register(/** @type {string} */ url, /** @type {string} */ handle,
 }
 
 /**
+ * A staff session for `handle` at the stand, opened at the extension's door (server-account/src/staff.js staffLogin)
+ * with the owner's config key, as the Metrics tab reads with one. Answers the session's token.
+ * @param {string} url @param {string} handle @param {string} password @param {CryptoKey} privateKey @param {string} pub
+ */
+async function staffSessionOf(url, handle, password, privateKey, pub) {
+  const { staffWords } = await import('../server-account/src/staff.js');
+  const ts = Math.floor(Date.now() / 1000);
+  const words = new TextEncoder().encode(staffWords('login', handle.toLowerCase(), ts));
+  const sig = Buffer.from(new Uint8Array(await globalThis.crypto.subtle.sign({ name: 'Ed25519' }, privateKey, words))).toString('base64url');
+  const res = await fetch(`${url}/v1/staff/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ handle, password, pub, ts, sig }),
+  });
+  const said = await res.json().catch(() => null);
+  if (res.status !== 200 || typeof said?.session !== 'string') throw new Error(`/v1/staff/login answered ${res.status} ${said?.error ?? ''}`);
+  return said.session;
+}
+
+/**
  * What a stand writes straight into its own database, with the service's own keeping: the cast as accounts and
  * characters, so an event's names are joined, and `hours` of minutes before the `back` the doors are fed, rolled into
  * hours. A minute that has rows already is left as it is, so a second stand on the same state adds nothing twice.
@@ -562,18 +588,21 @@ async function main() {
     audience: o.audience || process.env.GS_GRANT_AUDIENCE || 'live',
   };
   if (o.stand) {
-    stand = await standMetricsService({ state: o.state, port: o.port, developer: 'metricsdev', say });
+    const ownerPair = await globalThis.crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
+    const ownerKey = Buffer.from(new Uint8Array(await globalThis.crypto.subtle.exportKey('raw', ownerPair.publicKey))).toString('base64url');
+    stand = await standMetricsService({ state: o.state, port: o.port, developer: 'metricsdev', ownerKey, say });
     target = stand;
     const password = randomBytes(12).toString('hex');
     const dev = { handle: 'metricsdev', password, secret: await register(stand.url, 'metricsdev', password) };
     const plain = { handle: 'metricsplain', password, secret: await register(stand.url, 'metricsplain', password) };
+    const staff = await staffSessionOf(stand.url, 'metricsdev', password, ownerPair.privateKey, ownerKey);
     const file = join(o.state, 'metrics-dev.json');
     writeFileSync(
       file,
-      JSON.stringify({ accounts: stand.url, header: 'authorization: Bearer <secret>', developer: dev, plain }, null, 2),
+      JSON.stringify({ accounts: stand.url, header: 'x-staff-session: <staff>', staff, developer: dev, plain }, null, 2),
       { mode: 0o600 },
     );
-    say(`an admin (metricsdev) and a plain account (metricsplain): their sign-in is in ${file}`);
+    say(`an admin (metricsdev) with a staff session, and a plain account (metricsplain): both are in ${file}`);
     if (o.history)
       await fakeHistory({
         database: stand.database,

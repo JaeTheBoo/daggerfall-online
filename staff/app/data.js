@@ -1,6 +1,6 @@
 // The page's reads of the account service: where they go, how the service's gate is heard, and the made-up
 // answers that stand in when the page is asked for them. The gate is the service's; this only reacts to it.
-import { sessionOf, serviceOf, localServiceOf, isLocalHost, ask, SERVICE_KEY } from './session.js';
+import { serviceOf, localServiceOf, isLocalHost, ask, SERVICE_KEY } from './session.js';
 import { mockAnswer } from './mock.js';
 import { seriesKeysQueries } from './model.js';
 
@@ -8,11 +8,11 @@ import { seriesKeysQueries } from './model.js';
 export const EVENTS_A_READ = 500;
 export const EVENT_READS_MOST = 4;
 
-/** What an answer says of the gate: `open`, `signin` (no session the service holds), `staff` (not an admin),
+/** What an answer says of the gate: `open`, `signin` (no staff session the service holds), `staff` (not an Aedra),
  *  `none` (the service has no such route), `offline`, or `error`. */
 export function gateOf(res) {
   if (res?.ok) return 'open';
-  if (res?.status === 401 || res?.error === 'auth') return 'signin';
+  if (res?.status === 401 || res?.error === 'auth' || res?.error === 'staff-session') return 'signin';
   if (res?.status === 403) return 'staff';
   if (res?.status === 404) return 'none';
   return res?.error === 'offline' ? 'offline' : 'error';
@@ -38,9 +38,10 @@ function keepsService(storage) {
 /**
  * The page's door to its data. Made-up answers stand in when the address asks (`?mock=1`), and on a developer's
  * own machine when no service was named or the one named does not answer: a local page never asks the public one.
- * @param {{ fetch: typeof fetch, storage: any, location: any, now?: () => number }} deps
+ * Each read carries the tab's staff session (`staffSession`).
+ * @param {{ fetch: typeof fetch, storage: any, location: any, staffSession?: () => string | null, now?: () => number }} deps
  */
-export function createData({ fetch, storage, location, now = () => Date.now() }) {
+export function createData({ fetch, storage, location, staffSession = () => null, now = () => Date.now() }) {
   const local = isLocalHost(location?.hostname);
   const pointed = localServiceOf(location);
   let asked = false;
@@ -55,13 +56,13 @@ export function createData({ fetch, storage, location, now = () => Date.now() })
   return {
     base,
     mock: () => mock,
-    signedIn: () => mock || !!sessionOf(storage),
+    signedIn: () => mock || !!staffSession(),
     /** One read. @param {string} path @param {Record<string, any>} [params] */
     async get(path, params = {}) {
       if (mock) return mockAnswer(path, params, now());
-      const session = sessionOf(storage);
+      const session = staffSession();
       if (!session) return { ok: false, error: 'auth', status: 401 };
-      const res = await ask({ fetch, base, secret: session.secret }, `${path}${queryOf(params)}`);
+      const res = await ask({ fetch, base, staff: session }, `${path}${queryOf(params)}`);
       if (res.ok) answered = true;
       else if (local && !answered && res.error === 'offline') {
         mock = true;

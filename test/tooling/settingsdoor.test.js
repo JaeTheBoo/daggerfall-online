@@ -86,7 +86,7 @@ test('the door refuses what the law refuses, a locked setting, and a box missing
   assert.deepEqual(door.ask('/set', { name: 'NOPE', value: 'on' }).body, { ok: false, error: 'config-key' });
   assert.equal(door.ask('/set', { name: 'GS_REACH', value: 'everywhere' }).body.error, 'config-value');
   assert.equal(door.ask('/set', { name: 'GS_REACH', value: 'bay\nGS_PORT=1' }).body.error, 'config-value', 'never a second line');
-  assert.equal(door.ask('/set', { name: 'STAFF_GAME_DOOR', value: 'off' }).body.error, 'config-value', 'locked');
+  assert.equal(door.ask('/set', { name: 'DISCORD_LOGIN', value: 'on' }).body.error, 'config-value', 'locked');
   assert.equal(door.ask('/set', { name: 'REGION_SHARDS', value: '0,99' }).body.error, 'config-value', 'past the Bay');
   rmSync(join(door.dir, 'gs.env'));
   assert.deepEqual(door.ask('/set', { name: 'GS_REACH', value: 'dungeons' }).body, { ok: false, error: 'config-door' });

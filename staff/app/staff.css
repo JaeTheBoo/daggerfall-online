@@ -112,6 +112,8 @@ button { cursor: pointer; user-select: none; }
 .maptools { position: absolute; left: 8px; top: 8px; display: flex; gap: 4px; z-index: 2; }
 .maptools .btn { background: rgba(21, 26, 33, 0.92); padding: 2px 8px; }
 .mapnote { position: absolute; left: 8px; bottom: 6px; right: 8px; color: var(--dim); font-size: 11px; pointer-events: none; z-index: 2; }
+.mapnote .arena2pick { pointer-events: auto; margin-left: 8px; }
+.mapnote .arena2pick .btn { font-size: 11px; padding: 2px 8px; }
 .heat { display: inline-flex; align-items: center; gap: 6px; color: var(--dim); font-size: 11px; }
 .heat i { width: 90px; height: 8px; border-radius: 2px; display: inline-block; background: linear-gradient(90deg, #3f7f96, #e8c547, #f0603a); }
 .tip { position: absolute; z-index: 5; pointer-events: none; max-width: 300px; padding: 4px 8px; background: #05070a; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }

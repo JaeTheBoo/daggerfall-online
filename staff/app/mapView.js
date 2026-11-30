@@ -1,6 +1,7 @@
 // The world map: Tamriel as the player's game draws it, the events as dots and the rooms as hotspots laid over it,
 // with zoom and pan. The land past the Bay is the game's own trace and the Bay is the game's own data, both read from
-// this browser where the game was opened (continent.js, bayLand.js); until then the authored shape stands, a sketch. The land is redrawn only when the view moves; the dots keep their size on the
+// this browser (continent.js, bayLand.js), the Bay's from the ARENA2 folder an Aedra chose for this site where the
+// game's own copy is not readable; until then the authored shape stands, a sketch. The land is redrawn only when the view moves; the dots keep their size on the
 // screen at every zoom, and dots that would sit on one another are gathered into one with a count. A tab may lay its own
 // markers over it and ask where a click on bare map falls (onPlace); the Metrics tab does neither.
 import d3 from './d3.js';
@@ -8,6 +9,7 @@ import { h } from './dom.js';
 import { PICTURE, worldToPicture, pictureToWorld, bayRect, landRings, borderRuns, mapNames } from './worldFrame.js';
 import { bayToPicture } from '../../src/world/tamriel/tamrielFrame.js';
 import { loadBayLand, landPicture } from './bayLand.js';
+import { arena2Button } from './arena2Pick.js';
 import { readKeptTrace, continentInk, toPicture } from './continent.js';
 import { clusterPoints, fanOffsets, FAN_MOST, eventRadius, roomRadius, tickHeat, roomView, roomLate, hasPlace, eventCount, whoWords, fmtCount } from './model.js';
 import { kindColour, kindWords, kindGravity, KIND_ORDER } from './kinds.js';
@@ -114,16 +116,21 @@ export function createMap({ onPick, onPlace = null }) {
 
   const base = ([px, py]) => [px * s0 + ox, py * s0 + oy];
   const screen = (pic) => T.apply(base(pic));
+  // the Bay's real land and towns from the ARENA2 folder an Aedra chooses; the page loads again to read them
+  const picker = arena2Button({ onKept: () => globalThis.location.reload(), say: (words) => hintFor(words) });
+  const noteWords = h('span');
+  note.append(noteWords, picker);
   const say = () => {
     const sketch =
       baySketch && continentSketch
-        ? 'This map is a sketch. Open the game once in this browser to draw the real land.'
+        ? 'This map is a sketch. Choose your ARENA2 folder to draw the Bay and its towns.'
         : baySketch
-          ? 'The coast inside the Bay is a sketch. Open the game once in this browser to draw the real one.'
+          ? 'The coast inside the Bay is a sketch. Choose your ARENA2 folder to draw the real one.'
           : continentSketch
-            ? 'The land past the Bay is a sketch. Open the game once in this browser to draw the real one.'
+            ? 'The land past the Bay is a sketch.'
             : '';
-    note.textContent = hint || sketch;
+    noteWords.textContent = hint || sketch;
+    picker.hidden = !baySketch;
   };
   const hintFor = (words) => {
     hint = words;

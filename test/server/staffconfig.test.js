@@ -147,7 +147,7 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   assert.deepEqual(metrics.restart.servers, ['game server', 'relay', 'account service']);
   const home = restart.find((setting) => setting.key === 'CHAR_HOME');
   assert.deepEqual([home.value, home.held, home.restart.servers], ['on', true, ['relay']], "a relay setting read from the box's file");
-  assert.deepEqual(restart.filter((setting) => !setting.editable).map((setting) => setting.key), ['STAFF_GAME_DOOR', 'DISCORD_LOGIN', 'GS_FOES'], 'locked, each saying why');
+  assert.deepEqual(restart.filter((setting) => !setting.editable).map((setting) => setting.key), ['DISCORD_LOGIN', 'GS_FOES'], 'locked, each saying why');
   assert.ok(restart.filter((setting) => !setting.editable).every((setting) => /redeploy/.test(setting.locked)));
   assert.equal(service.audits('config-read').length, 1);
 });
@@ -187,9 +187,9 @@ test("a restart setting is saved only on the page's yes: the door writes each of
   await service.box.settle();
   const refused = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'GS_VITALS', value: 'sometimes', restart: true });
   assert.deepEqual([refused.body.ok, refused.body.refused], [false, 'GS_VITALS is one of measure, enforce, all']);
-  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'restart', key: 'STAFF_GAME_DOOR', value: 'off', restart: true })).body, { error: 'config-locked' });
+  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'restart', key: 'DISCORD_LOGIN', value: 'on', restart: true })).body, { error: 'config-locked' });
   assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'restart', key: 'NOT_A_SETTING', value: 'on', restart: true })).body, { error: 'config-key' });
-  assert.doesNotMatch(service.file('gs.env'), /GS_VITALS|STAFF_GAME_DOOR/);
+  assert.doesNotMatch(service.file('gs.env'), /GS_VITALS/);
   const rows = service.audits('config-set');
   assert.deepEqual(
     rows.map((row) => [row.detail.key, row.detail.was, row.detail.value, row.detail.error, row.outcome]),
@@ -199,7 +199,7 @@ test("a restart setting is saved only on the page's yes: the door writes each of
       ['GS_REACH', null, 'dungeons', undefined, 'ok'],
       ['HANDOVER', 'log', null, undefined, 'ok'],
       ['GS_VITALS', undefined, undefined, 'config-value', 'failed'],
-      ['STAFF_GAME_DOOR', undefined, undefined, 'config-locked', 'failed'],
+      ['DISCORD_LOGIN', undefined, undefined, 'config-locked', 'failed'],
       ['NOT_A_SETTING', undefined, undefined, 'config-key', 'failed'],
     ],
     'each save written before the door is asked, each refusal written too',
