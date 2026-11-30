@@ -1,8 +1,8 @@
 // The beta's own wrangler configs, made from the live ones: the beta's addresses, and every staff, Discord and Patreon
-// list blank, so no live name is staff on the beta. Run from the repository's root. It always writes the account
-// service's, which takes only grants signed for the beta; `--relay <identity public key>` writes the relay's too,
-// which believes tokens signed by that key. `--tide` writes no config: it prints the realm's Season and seats settings
-// for the game server's file.
+// list blank but the title lists, so no live name is staff on the beta. Run from the repository's root. It always
+// writes the account service's, which takes only grants signed for the beta; `--relay <identity public key>` writes
+// the relay's too, which believes tokens signed by that key. `--tide` writes no config: it prints the realm's Season
+// and seats settings for the game server's file.
 // The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then. The
 // game server counts a seat's skill uses only in the rooms it serves, so a run whose relay and game server disagree on
 // that stops before it deploys (servedRoomsWrong).
@@ -78,8 +78,33 @@ export function betaDevelopersOf(word) {
 }
 
 /**
+ * The name lists the beta keeps from live: each gives its players a title, a glyph or an aura, and nothing they may do.
+ * The beta holds live's players, so they wear what they wear on live. Every other name list stays blank, the Dungeon
+ * Master's and the Shadow Fang's too, since their glyphs carry powers (/dm, a quiet teleport, a pull). A list added
+ * later is blank until it is named here.
+ */
+export const BETA_TITLE_LISTS = Object.freeze([
+  'FOUNDER_HANDLES',
+  'HOURS_FIRST_HANDLES',
+  'EG_FIRST_HANDLES',
+  'FIRST_WYRM_RIDER_HANDLES',
+  'DISCIPLE_HANDLES',
+  'APOSTLE_HANDLES',
+  'HERALD_HANDLES',
+  'HIEROPHANT_HANDLES',
+  'PENITENT_HANDLES',
+  'AEGIS_HANDLES',
+  'PRIMARCH_HANDLES',
+  'CRYSTAL_FIST_HANDLES',
+  'WIKIMAID_HANDLES',
+  'NIRNROOT_SAGE_HANDLES',
+  'COLDHARBOUR_HANDLES',
+  'WORLD_TURTLE_HANDLES',
+]);
+
+/**
  * The beta account service's config from the live one's text: the beta's addresses, every staff, Discord and Patreon
- * list blank, the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
+ * list blank but the title lists (BETA_TITLE_LISTS), the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
  * beta opens nowhere else, and the homes' door (HOME_DOOR, src/net/realm/vaultWire.js HOME_DOOR_MODES).
  * With a Discord application named, Discord is the beta's only way in (betaDiscordVars). `developers` are the beta's
  * own (betaDevelopersOf): the one staff list the beta holds, and none of its names is the live service's word.
@@ -93,7 +118,7 @@ export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn
   if (!OWN_MODE_TEXT.test(ownMode)) throw new Error(`OWN_MODE is words of a-z, 0-9 and : , _ . -, not ${ownMode}`);
   if (!EVENT_KILLS_MODES.includes(eventKills)) throw new Error(`EVENT_KILLS is ${EVENT_KILLS_MODES.join(', ')}, not ${eventKills}`);
   let a = toBeta(toml);
-  a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
+  a = a.replace(/^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm, (line, name) => (BETA_TITLE_LISTS.includes(name) ? line : `${name} = ""`));
   a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
   a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
   if (developers.length) {
