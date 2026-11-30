@@ -103,6 +103,8 @@ test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is b
     '/v1/staff/character/trends', '/v1/staff/character/items', '/v1/staff/character/gold', '/v1/staff/marks/remove',
     // the staff page's chat box: World chat read and a red line said (staffChat.js)
     '/v1/staff/chat/world', '/v1/staff/chat/red',
+    // the staff page's Settings (staffConfig.js)
+    '/v1/staff/config', '/v1/staff/config/set',
     // STAFF-PANEL4-CENSUS: the census and the contested pieces (staffCensus.js)
     '/v1/staff/census/find', '/v1/staff/census', '/v1/staff/census/jumps', '/v1/staff/contested', '/v1/staff/contested/piece', '/v1/staff/contested/trail',
     // STAFF-PANEL3-ECON: the economy (staffEconomy.js)

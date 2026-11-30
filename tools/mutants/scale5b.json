@@ -675,8 +675,8 @@
   },
   {
     "name": "SCALE5b-cfg-unkept",
-    "file": "server/src/index.js",
-    "old": "      await this.state.storage.put('relaycfg', cfg);\n",
+    "file": "server/src/relaySettings.js",
+    "old": "  await room.state.storage.put('relaycfg', cfg);\n",
     "new": "",
     "tests": [
       "test/net/scale5b.test.js"
@@ -695,9 +695,9 @@
   },
   {
     "name": "SCALE5b-cfg-handback-ignored",
-    "file": "server/src/index.js",
-    "old": "      if (m.v === null) delete cfg[m.k]; else cfg[m.k] = m.v;",
-    "new": "      if (m.v !== null) cfg[m.k] = m.v;",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (v === null) delete cfg[k];\n  else cfg[k] = v;",
+    "new": "  if (v !== null) cfg[k] = v;",
     "tests": [
       "test/net/scale5b.test.js"
     ],

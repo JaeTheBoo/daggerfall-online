@@ -918,6 +918,9 @@ export const ROUTES = new Set([
   // the staff page's chat box: World chat's recent lines, and a red line to everyone online - Admins' (staffChat.js)
   '/v1/staff/chat/world',
   '/v1/staff/chat/red',
+  // the staff page's Settings: every setting the servers take at run time, read and changed, Admins' (staffConfig.js)
+  '/v1/staff/config',
+  '/v1/staff/config/set',
   '/v1/staff/character',
   '/v1/staff/character/trends',
   '/v1/staff/character/items',

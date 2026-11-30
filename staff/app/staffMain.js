@@ -7,6 +7,7 @@ import { sessionOf } from './session.js';
 import { createMetricsTab } from './metricsTab.js';
 import { createEventsTab } from './eventsTab.js';
 import { createCharactersTab } from './charactersTab.js';
+import { createSettingsTab } from './settingsTab.js';
 import { createStaffDoor } from './staffDoor.js';
 import { actionsMockAnswer } from './actionsMock.js';
 
@@ -15,6 +16,7 @@ const TABS = [
   { key: 'metrics', words: 'Metrics', make: createMetricsTab },
   { key: 'events', words: 'Events', make: createEventsTab },
   { key: 'characters', words: 'Characters', make: createCharactersTab },
+  { key: 'settings', words: 'Settings', make: createSettingsTab },
 ];
 /** The metrics' refusals that still leave the staff tabs to try. */
 const STAFF_TABS_STILL_OPEN = new Set(['staff', 'none']);

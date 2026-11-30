@@ -255,4 +255,20 @@ button { cursor: pointer; user-select: none; }
 .events .swatch { display: inline-block; width: 9px; height: 9px; border-radius: 2px; flex: none; margin-right: 5px; }
 .events .worldrow { display: flex; align-items: baseline; gap: 2px; }
 .events .field[hidden], .events .placeline[hidden] { display: none; }
+/* The Settings tab: a card a group, a row a setting - its name, its input, Save - and a hover card of what it controls. */
+.settings .settinggroups { display: grid; gap: 12px; }
+.setting { display: grid; grid-template-columns: minmax(180px, 260px) minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); }
+.setting:first-child { border-top: 0; }
+.setting .settingname { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.setting .settinginput { display: grid; gap: 4px; min-width: 0; }
+.setting .settinginput input, .setting .settinginput select, .setting .settinginput textarea { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 3px 6px; color: var(--text); max-width: 100%; }
+.setting .settinginput textarea { font-family: var(--mono); font-size: 12px; width: 100%; resize: vertical; }
+.setting .limitpair { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.setting .limitpair label { display: inline-flex; align-items: center; gap: 5px; color: var(--dim); }
+.setting .limitpair input { width: 8em; }
+.setting .fault { color: var(--late); font-size: 12px; min-height: 0; }
+.setting.readonly { opacity: 0.6; }
+.settings .settingtip { position: absolute; }
+.settings { position: relative; }
+@media (max-width: 760px) { .setting { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

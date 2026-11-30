@@ -163,7 +163,10 @@ threads, against a local stack or a running one, with bodies on the game server 
 
 - **Relay deploys are batched** into as few as possible: each drops every player. The relay deploys at the merge
   (`relay-deploy.yml`), and its version is `src/net/wire.js` `RELAY_VERSION`. A runtime setting is not a deploy: the
-  relay's settings are read at run time and set from the hub with `/relay` (`src/net/relayCfg.js` `RELAY_CFG_VARS`).
+  relay's settings are read at run time and set from the hub with `/relay` (`src/net/relayCfg.js` `RELAY_CFG_VARS`), or
+  from the staff page's Settings tab (`Staff-Page.md`). Either way a value is taken only by its consumers' own law
+  (`server/src/relaySettings.js` `relayCfgRefusal`): `claims` and `moves` take log, on or off, `eventKills` and
+  `bossBlows` their modes, `arenaPvp` open, queue or closed, and `stockLaw` none, all or the stock's own words.
 - **Nothing every player touches is one object.** World state that changes rarely lives on a singleton; a connection
   lands on an object chosen by its account or its place (Mac).
 - **A full city overflows into layers** rather than refusing `room full` (Mac).

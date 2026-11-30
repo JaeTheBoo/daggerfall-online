@@ -143,10 +143,38 @@ rest or province's turn to wait for. It is refused while one stands on that lane
 or off the lane's regions. The tests are `staffworld_relay.test.js` and `staffworld_page.test.js`, and the mutant
 records `tools/mutants/staff-world-events.json`.
 
+## The Settings tab
+
+**What it shows** (`staff/app/settingsTab.js`, its model `settingsModel.js`). `POST /v1/staff/config`
+(`server-account/src/staffConfig.js`) answers four groups. Each setting comes with its value, where that value comes
+from, the input it takes, and what it controls, which the row's hover card shows.
+
+| Group | Kept by | Changed by |
+|---|---|---|
+| Relay | the hub's settings (`src/net/relayCfg.js`), over each one's Worker var | an `rcfg` order through the law door (`server/src/relaySettings.js`) |
+| Realm | `realm_config` rows `budget` and `progress` | `setBudgetConfig` and `setProgressConfig`, which the developers' realm doors use too |
+| Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
+| Needs a restart | each server's config, read at start | nothing here: read only |
+
+**Saving.** `POST /v1/staff/config/set { system, key, value }` is an Admin's alone, asked in the route as well as at
+the game door. A value is checked by its setting's own law, and each change is written in the staff audit log:
+`config-set` with the value before it, or a limit's own `limit-set`. A relay setting the hub refuses comes back as
+`{ ok: false, refused }` in the hub's own words. A relay setting's `null` hands it back to its var.
+
+**The relay's order** is `{o:'rcfg', s, rw, rk?, rv?}` (`src/net/identityToken.js` `mintRelayCfgOrder`). `look`
+answers each setting the hub holds and the var beneath it. `set` keeps one through `setRelayCfg`, the walk the
+`/relay` frame takes too. A value is bounded by its bytes in the order (`RELAY_CFG_ORDER_VALUE_BYTES`), so the order
+fits the law door. A set's replay is refused, and the hub takes `RELAY_CFG_SET_BURST` sets at once, then one a second.
+A relay that knows no such order answers 403, which the page shows as a relay a version behind.
+
+**Two settings live twice.** `ownMode` and `eventKills` are the relay's, and the account service reads its own
+`OWN_MODE` and `EVENT_KILLS` at start. Their hover cards say to change both.
+
 ## Tests
 
-`staffgamedoor.test.js` holds the door and the struck list. `staffcharacters.test.js` holds the Characters routes,
+`staffconfig.test.js` holds the Settings routes, `relaysettings_relay.test.js` the relay's order and its refusals, and
+`staffsettings_page.test.js` the tab's view models. `staffgamedoor.test.js` holds the door and the struck list. `staffcharacters.test.js` holds the Characters routes,
 Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
 holds the map's reads, its lines and its names. The mutant records are `tools/mutants/staff-game-door.json` and
-`tools/mutants/staff-characters.json`.
+`tools/mutants/staff-characters.json` and `tools/mutants/staff-settings.json`.

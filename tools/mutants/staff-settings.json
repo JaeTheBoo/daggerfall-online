@@ -1,0 +1,132 @@
+[
+  {
+    "name": "STAFF-SETTINGS-moderator-in",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  if (who.role !== 'admin') {",
+    "new": "  if (false) {",
+    "why": "a Moderator reads and changes the servers' settings",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-relay-too-old-unsaid",
+    "file": "server-account/src/staffConfig.js",
+    "old": "said?.error === 'bad law' ? 'old' : 'missing'",
+    "new": "'missing'",
+    "why": "a relay a version behind reads as one that never answered",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-unread-relay-editable",
+    "file": "server-account/src/staffConfig.js",
+    "old": "editable: !!standing };",
+    "new": "editable: true };",
+    "why": "a relay setting nobody could read is offered for change",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-realm-value-unchecked",
+    "file": "server-account/src/staffConfig.js",
+    "old": "      if (!done) {",
+    "new": "      if (false) {",
+    "why": "a line the realm law refused is answered as saved",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-claims-any-word",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (k === 'claims') return oneOf(",
+    "new": "  if (k === 'claims') return v ? null : oneOf(",
+    "why": "claims keeps a word the homes read as off",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-stock-any-word",
+    "file": "server/src/relaySettings.js",
+    "old": "(words.length > 0 && words.every((word) => STOCK_LAW_WORDS.includes(word)))",
+    "new": "(words.length > 0)",
+    "why": "stockLaw keeps a word the stock's law does not know",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-arena-word-unknown",
+    "file": "server/src/relaySettings.js",
+    "old": "const ARENA_PVP_WORDS = ['open', 'queue', 'closed'];",
+    "new": "const ARENA_PVP_WORDS = ['open', 'queue', 'closed', 'shut'];",
+    "why": "arenaPvp keeps a word the hall reads as open",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-replay-taken",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (spent.has(signature)) return { ok: false, why: 'again' };",
+    "new": "  if (false) return { ok: false, why: 'again' };",
+    "why": "a set said twice is kept twice",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-sets-unbounded",
+    "file": "server/src/relaySettings.js",
+    "old": "  room._relayCfgSets = budget.bucket;\n  if (!budget.pass) return { ok: false, why: 'rate' };",
+    "new": "  room._relayCfgSets = budget.bucket;",
+    "why": "the page sets the relay as fast as it likes",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-look-names-a-setting",
+    "file": "src/net/identityToken.js",
+    "old": "  if (c.rw === 'look') return c.rk === undefined && c.rv === undefined;",
+    "new": "  if (c.rw === 'look') return true;",
+    "why": "a look carries a setting and a value no one reads",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-value-past-the-door",
+    "file": "src/net/identityToken.js",
+    "old": "  return enc.encode(JSON.stringify(value)).length - 2 <= RELAY_CFG_ORDER_VALUE_BYTES;",
+    "new": "  return true;",
+    "why": "a value too long for the law door's order is minted anyway",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-page-amber-past-red",
+    "file": "staff/app/settingsModel.js",
+    "old": "    if (amber != null && red != null && amber > red) return",
+    "new": "    if (false) return",
+    "why": "the page offers a limit whose amber stands past its red",
+    "tests": [
+      "test/staff/staffsettings_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-page-save-unchanged",
+    "file": "staff/app/settingsModel.js",
+    "old": "export const saveable = (setting, draft) => !!setting?.editable && draftChanged(setting, draft) &&",
+    "new": "export const saveable = (setting, draft) => !!setting?.editable &&",
+    "why": "Save is offered for a value the setting already holds",
+    "tests": [
+      "test/staff/staffsettings_page.test.js"
+    ]
+  }
+]

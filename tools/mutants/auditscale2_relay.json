@@ -61,8 +61,8 @@
   },
   {
     "name": "AS2-R1-4-refusal-unsaid",
-    "file": "server/src/index.js",
-    "old": "      if (no) { this._send(ws, JSON.stringify({ t: 'cfg', k: m.k, error: no })); return; }\n",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (refusal) return { k, error: refusal };\n",
     "new": "",
     "tests": [
       "test/net/auditscale2_relay.test.js"
@@ -71,7 +71,7 @@
   },
   {
     "name": "AS2-R1-4-role-unread",
-    "file": "server/src/index.js",
+    "file": "server/src/relaySettings.js",
     "old": "  if (k !== 'bossBody') return heraldRole(v) === null ?",
     "new": "  if (k !== 'bossBody') return false ?",
     "tests": [
@@ -81,9 +81,9 @@
   },
   {
     "name": "AS2-R1-4-key-unknown",
-    "file": "server/src/index.js",
-    "old": "  const ok = known(o, BODY_KEYS) &&",
-    "new": "  const ok = !!o && typeof o === 'object' &&",
+    "file": "server/src/relaySettings.js",
+    "old": "  const whole = known(line, BODY_KEYS) &&",
+    "new": "  const whole = !!line && typeof line === 'object' &&",
     "tests": [
       "test/net/auditscale2_relay.test.js"
     ],
@@ -91,9 +91,9 @@
   },
   {
     "name": "AS2-R1-4-part-key-unknown",
-    "file": "server/src/index.js",
-    "old": "o[part] === undefined || known(o[part], BODY_LINE_KEYS))",
-    "new": "o[part] === undefined || true)",
+    "file": "server/src/relaySettings.js",
+    "old": "line[part] === undefined || known(line[part], BODY_LINE_KEYS))",
+    "new": "line[part] === undefined || true)",
     "tests": [
       "test/net/auditscale2_relay.test.js"
     ],
@@ -101,7 +101,7 @@
   },
   {
     "name": "AS2-R1-4-default-taken",
-    "file": "server/src/index.js",
+    "file": "server/src/relaySettings.js",
     "old": " && bodyConfig(v) !== BODY_DEFAULT;",
     "new": ";",
     "tests": [

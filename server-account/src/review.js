@@ -68,8 +68,7 @@ import {
 } from './realm.js';
 import {
   budgetConfig,
-  budgetConfigOf,
-  forgetBudgetConfig,
+  setBudgetConfig,
   BUDGET_DEFAULT,
   FAUCET_KINDS,
   faucetStatement,
@@ -91,7 +90,7 @@ import { isHandleShaped } from '../../src/net/handleShape.js'; // SUMMON-REPAIR:
 import { tellServiceMove } from './liveMove.js';
 import { wealthOf, goldOf } from './judge.js'; // STAFF-SET-BANK: and a bank's gold as the judge counts it
 import { grantsMeasure } from './grants.js'; // GRANT2: the spawn grants' measure (bible/11-Multiplayer/Spawn-Grants.md section 12)
-import { progressConfig, progressConfigOf, forgetProgressConfig, PROGRESS_LINE, PROGRESS_STREAMS } from './progress.js'; // INT17: the progression claims' line
+import { progressConfig, setProgressConfig, PROGRESS_LINE, PROGRESS_STREAMS } from './progress.js'; // INT17: the progression claims' line
 import { REALM_LETTER_TEMPLATE } from '../../src/net/realm/realmGoldLaw.js'; // HACKED-GOLD: a trade's letters, at their worth
 
 /** How long the judge's findings are kept (the hourly sweep, cron.js). */
@@ -227,32 +226,12 @@ export async function reviewAct(ctx, player, env, act, body = {}) {
     return { characters: results };
   }
   if (act === 'budget') {
-    if (body.set !== undefined) {
-      const config = budgetConfigOf(body.set);
-      if (!config) return { error: 'body' };
-      await db
-        .prepare(
-          "INSERT INTO realm_config (key, value, at, by) VALUES ('budget', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
-        )
-        .bind(JSON.stringify(config), nowS, by)
-        .run();
-      forgetBudgetConfig(db);
-    }
+    if (body.set !== undefined && !(await setBudgetConfig(db, body.set, nowS, by))) return { error: 'body' };
     return measure(db, nowS, Number.isSafeInteger(body.days) && body.days >= 1 && body.days <= 30 ? body.days : 7);
   }
   if (act === 'progress') {
     // INT17: the progression claims' line - read, and written by a developer (MEASURE first: the owner, "Measure first")
-    if (body.set !== undefined) {
-      const config = progressConfigOf(body.set);
-      if (!config) return { error: 'body' };
-      await db
-        .prepare(
-          "INSERT INTO realm_config (key, value, at, by) VALUES ('progress', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
-        )
-        .bind(JSON.stringify(config), nowS, by)
-        .run();
-      forgetProgressConfig(db);
-    }
+    if (body.set !== undefined && !(await setProgressConfig(db, body.set, nowS, by))) return { error: 'body' };
     return progressMeasure(
       db,
       nowS,

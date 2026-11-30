@@ -51,7 +51,8 @@ import { staffPlayers, PLAYER_ROUTES } from './staffPlayers.js';
 import { staffStatus, STATUS_ROUTES } from './staffStatus.js';   // STAFF-PANEL6-STATUS: server status, its limits, Home
 import { staffRealm, REALM_ROUTES } from './staffRealm.js';
 import { staffCharacters, CHARACTER_ROUTES } from './staffCharacters.js';   // the staff page's Characters tab: Admins'
-import { staffChat, CHAT_ROUTES, CHAT_STATUS } from './staffChat.js';   // the staff page's chat box: World chat read, a red line said - Admins'
+import { staffChat, CHAT_ROUTES, CHAT_STATUS } from './staffChat.js';
+import { staffConfig, CONFIG_ROUTES, CONFIG_STATUS } from './staffConfig.js';   // the staff page's Settings: every setting the servers take at run time - Admins'   // the staff page's chat box: World chat read, a red line said - Admins'
 import { staffCensus, CENSUS_ROUTES } from './staffCensus.js';   // STAFF-PANEL4-CENSUS: the item and gold census, the contested pieces
 import { staffEconomy, ECON_ROUTES } from './staffEconomy.js';   // STAFF-PANEL3-ECON: market and trades, node activity, economy
 import { staffFollow, FOLLOW_ROUTES } from './staffFollow.js';   // STAFF-PANEL5-FOLLOW: a follow token, minted and written down
@@ -154,7 +155,8 @@ export const STAFF_STATUS = Object.freeze({
   // Claude (staffClaude.js): a suggestion already decided, or not there; an order key refused (staffOrder.js)
   'no-suggestion': 404, 'suggestion-decided': 409, 'order-keys-full': 409, 'order-key-bad': 400,
   ...EVENT_STATUS,   // STAFF-EVENT (staffEvents.js): an event the law refuses, a full book, one ended, a relay that did not answer
-  ...CHAT_STATUS,   // the staff page's chat box (staffChat.js): words that are none or too many, a relay that did not take the order
+  ...CHAT_STATUS,
+  ...CONFIG_STATUS,   // the staff page's Settings (staffConfig.js): a setting no group names, a value its law will not read, a relay that did not answer   // the staff page's chat box (staffChat.js): words that are none or too many, a relay that did not take the order
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
   // where Discord is the only way in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
   'discord-only': 403, 'discord-again': 403,
@@ -475,6 +477,7 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (STATUS_ROUTES.includes(path)) return staffStatus(ctx, env, path, body, who, audit);   // STAFF-PANEL6-STATUS (staffStatus.js)
   if (CHARACTER_ROUTES.includes(path)) return staffCharacters(ctx, env, path, body, who, audit);
   if (CHAT_ROUTES.includes(path)) return staffChat(ctx, env, path, body, who, audit);
+  if (CONFIG_ROUTES.includes(path)) return staffConfig(ctx, env, path, body, who, audit);
   if (REALM_ROUTES.includes(path)) return staffRealm(ctx, env, path, body, who, audit);   // STAFF-PANEL3-REALM: trade holds, rollbacks, fixes, gains, removals - Admins'
   if (CENSUS_ROUTES.includes(path)) return staffCensus(ctx, env, path, body, who, audit);   // STAFF-PANEL4-CENSUS: Admin only
   if (ECON_ROUTES.includes(path)) return staffEconomy(ctx, env, path, body, who, audit);   // STAFF-PANEL3-ECON: an Admin's alone

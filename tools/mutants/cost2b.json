@@ -615,7 +615,7 @@
   },
   {
     "name": "COST2B-seed-setting-unrefused",
-    "file": "server/src/index.js",
+    "file": "server/src/relaySettings.js",
     "old": "  if (k === 'cellSeed') return cellSeedOf(v) === undefined ?",
     "new": "  if (k === 'cellSeed') return false ?",
     "tests": [
