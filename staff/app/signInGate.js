@@ -10,7 +10,7 @@ export const SIGN_IN_WORDS = Object.freeze({
   'discord-role': 'This Discord account has no role that opens this realm.',
   'discord-down': 'Discord did not answer. Try again in a moment.',
   'staff-login': 'No staff account signs in with this Discord account. Sign in to the game with it once first.',
-  'staff-admin': 'Only an Admin can use the staff site.',
+  'staff-admin': 'Only an Admin or a staff role this site names can use it.',
   rate: 'Too many sign-ins from here. Wait a minute, then try again.',
   'not-found': 'This service has no staff sign-in.',
   offline: 'The account service did not answer. Try again in a moment.',

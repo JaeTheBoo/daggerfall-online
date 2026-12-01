@@ -1,6 +1,7 @@
 // The staff tabs' view models: what a character's row and record say, which acts its buttons offer, what a piece's
 // hover card reads, and the words a refusal shows. Pure: nothing here touches the document, the network or the clock.
 // The service decides every act again, so an act shown here that the service refuses is answered with its own word.
+import { STAFF_POSITIONS, staffRoleWords } from '../../src/net/staffGrants.js';
 
 /** The mute lengths offered, in minutes, the freeze lengths, and the ban lengths, in days (0 is for good). */
 export const MUTE_MINUTES = Object.freeze([15, 60, 240, 1440, 10080]);
@@ -32,6 +33,7 @@ const REFUSALS = Object.freeze({
   'staff-session': 'Your staff session ended. Reload this page to sign in again.',
   'not-found': 'This service has no staff door for this page.',
   'staff-admin': 'Only an Admin can do this.',
+  'staff-grant': 'Your staff role does not open this.',
   'not-moderator': 'Only staff can do this.',
   'no-player': 'No account has that name.',
   ambiguous: 'More than one guest has that name. Use the account id.',
@@ -92,7 +94,8 @@ export function doorGate(answer) {
   return answer?.error === 'offline' ? 'offline' : 'error';
 }
 
-/** The one line each door refusal shows in place of a staff tab. The service opens the door for an Admin alone. */
+/** The one line each door refusal shows in place of a staff tab. The service opens a door for an Admin, or for a
+ *  staff position whose grants name it. */
 export const GATE_WORDS = Object.freeze({
   'not-staff': 'Your account is on no staff list, so this tab is shut.',
   'not-admin': 'Only an Admin can use this tab.',
@@ -144,7 +147,8 @@ export function clickId(randomBytes) {
 /** A character's line in the list: its name, then what it is and when it was last seen. @param {any} row */
 export function characterLine(row, locale = undefined) {
   const what = [Number.isFinite(row?.level) ? `level ${row.level}` : null, row?.race ?? null, row?.className ?? null].filter(Boolean).join(' ');
-  const when = row?.playing ? 'playing now' : row?.savedAt ? `saved ${whenWords(row.savedAt, locale)}` : 'never saved';
+  // a list cut to the basic record carries no save time (staffAccess.js answerForGrants)
+  const when = row?.playing ? 'playing now' : row?.savedAt ? `saved ${whenWords(row.savedAt, locale)}` : row && !('savedAt' in row) ? 'not playing' : 'never saved';
   const marks = [row?.dead ? 'dead' : null, row?.held ? holdWords(row.held) : null].filter(Boolean);
   return { title: row?.name ?? row?.id ?? '?', facts: [what, `account ${row?.account?.name ?? '?'}`, when, ...marks].filter(Boolean).join(' · ') };
 }
@@ -161,12 +165,20 @@ export function locationWords(location, placeWordsOf) {
   return [where, inside].filter(Boolean).join(', ');
 }
 
+/** The grant each act on a character asks for (src/net/staffGrants.js). Watch and Stop watching are the watchlist's. */
+export const ACT_GRANTS = Object.freeze({
+  ban: 'ban', unban: 'unban', mute: 'mute', unmute: 'unmute', freeze: 'freeze', unfreeze: 'unfreeze', message: 'message',
+  signout: 'sign-out', tradehold: 'trade-hold', unhold: 'trade-hold', gold: 'remove-gold', silver: 'remove-silver',
+  rename: 'rename', watch: 'watchlist', unwatch: 'watchlist',
+});
+
 /**
- * The acts a character's record offers. Unban, Lift mute, Unfreeze and Lift hold only while they stand; Ban, Mute
- * and Freeze only while they do not; Stop watching only while the member watches the account; the rest always.
- * @param {any} record @param {number} nowSeconds @param {{ watched?: boolean }} [member]
+ * The acts a character's record offers the member. Unban, Lift mute, Unfreeze and Lift hold only while they stand;
+ * Ban, Mute and Freeze only while they do not; Stop watching only while the member watches the account; the rest
+ * always. Only the acts the member's grants hold (`may`) are offered.
+ * @param {any} record @param {number} nowSeconds @param {{ watched?: boolean, may?: (grant: string) => boolean }} [member]
  */
-export function characterActs(record, nowSeconds, { watched = false } = {}) {
+export function characterActs(record, nowSeconds, { watched = false, may = () => true } = {}) {
   const standing = record?.standing ?? {};
   const banned = standing.bannedUntil > nowSeconds;
   const acts = [banned ? 'unban' : 'ban'];
@@ -175,7 +187,7 @@ export function characterActs(record, nowSeconds, { watched = false } = {}) {
   acts.push('message', 'signout');
   acts.push(record?.character?.held ? 'unhold' : 'tradehold');
   acts.push('gold', 'silver', 'rename', watched ? 'unwatch' : 'watch');
-  return acts;
+  return acts.filter((act) => may(ACT_GRANTS[/** @type {keyof typeof ACT_GRANTS} */ (act)]));
 }
 
 /**
@@ -221,4 +233,11 @@ export function trendGraphs(trends) {
       ],
     },
   ];
+}
+
+/** The member's role in words, as the Characters tab's notice says it: Admin, or their positions' words. @param {any} who */
+export function memberWords(who) {
+  if (who?.role === 'admin') return 'Admin';
+  const positions = (who?.positions ?? []).filter((position) => Object.hasOwn(STAFF_POSITIONS, position));
+  return positions.length ? positions.map(staffRoleWords).join(', ') : staffRoleWords(who?.role);
 }

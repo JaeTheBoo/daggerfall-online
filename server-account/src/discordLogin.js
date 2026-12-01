@@ -13,6 +13,7 @@ import { patreonPage } from './patreon.js';
 import { isBanned } from './sanctions.js';
 import { bannedAnswer } from './safety.js';
 import { sealWith, openWith } from './sealed.js';
+import { isStaffPosition } from '../../src/net/staffGrants.js';
 
 export const DISCORD_AUTHORIZE = 'https://discord.com/oauth2/authorize';
 export const DISCORD_TOKEN = 'https://discord.com/api/oauth2/token';
@@ -87,12 +88,28 @@ export function discordLoginOf(env) {
     roles,
     // the roles whose holder is an admin of the game here (DISCORD_ADMIN_ROLES, titles.js discordAdmin): none, no one
     admins: rolesOf(env.DISCORD_ADMIN_ROLES),
+    // the roles that hold a staff page position (DISCORD_STAFF_ROLES, staffAccess.js): none, no one
+    staffRoles: [...staffRolesOf(env).keys()],
     freshS: Number.isSafeInteger(fresh) && fresh > 0 ? fresh : DISCORD_FRESH_S,
     // the key a refresh token is sealed under: the service's own signing key, which outlives a deploy; none, none is kept
     keepKey: String(env.IDENTITY_PRIVATE_KEY ?? ''),
   };
   const asked = SNOWFLAKE_RE.test(c.clientId) && c.redirect.startsWith('https://');
   return { ...c, only, ready: asked && (!only || (SNOWFLAKE_RE.test(c.guild) && roles.length > 0)) };
+}
+
+/**
+ * DISCORD_STAFF_ROLES read: `position:roleId` pairs, comma-separated, as a Map of each Discord role to the staff page
+ * position it holds (src/net/staffGrants.js STAFF_POSITIONS). A pair whose position is no position, or whose role is
+ * no Discord id, is left out. @param {any} env @returns {Map<string, string>}
+ */
+export function staffRolesOf(env) {
+  const positionOfRole = new Map();
+  for (const pair of String(env?.DISCORD_STAFF_ROLES ?? '').split(',')) {
+    const [position, role] = pair.split(':').map((part) => part.trim());
+    if (isStaffPosition(position) && SNOWFLAKE_RE.test(role ?? '')) positionOfRole.set(role, position);
+  }
+  return positionOfRole;
 }
 
 /** The page a player reads when Discord's way back goes nowhere: the sign-in ran out, too many tries, or none is set up. */
@@ -108,9 +125,9 @@ const refreshOf = (/** @type {any} */ got) => (typeof got?.refresh_token === 'st
 
 /**
  * What Discord says of the player who came back with `code`: `{ id, name }` (where a role decides, also `admin`, an
- * admins' role held, and `refresh`, Discord's refresh token or null), else `{ error }`: `discord-down` (it refused or
- * did not answer) and, where a role decides, `discord-member` (not on the server) and `discord-role` (no such role).
- * `proof` is the word whose hash went out with the link: Discord spends the code only for who holds it.
+ * admins' role held, `staff`, the staff positions' roles held, and `refresh`, Discord's refresh token or null), else
+ * `{ error }`: `discord-down` (it refused or did not answer) and, where a role decides, `discord-member` (not on the
+ * server) and `discord-role` (no such role). `proof` is the word whose hash went out with the link.
  * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
  * @param {string} code @param {string} proof
  */
@@ -139,7 +156,8 @@ export async function discordWord(outbound, cfg, code, proof) {
 
 /**
  * Discord's word on the player's role in the server the config names, read with the player's own access token (the
- * scope `guilds.members.read`): `{ id, name, admin }`, or `{ error }` as discordWord says it.
+ * scope `guilds.members.read`): `{ id, name, admin, staff }`, or `{ error }` as discordWord says it. `staff` is the
+ * staff positions' roles held, comma-separated (DISCORD_STAFF_ROLES), or empty.
  * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
  * @param {string} token
  */
@@ -158,11 +176,13 @@ async function roleWord(outbound, cfg, token) {
   const held = Array.isArray(member?.roles) ? member.roles.map(String) : [];
   if (!held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
   const admin = held.some((r) => cfg.admins.includes(r));
-  return { id: String(user.id), name: String(member?.nick || user.global_name || user.username || 'Tester').slice(0, 64), admin };
+  // the staff page's positions held, kept as their role ids so a position moved to another role in the config is read anew
+  const staff = held.filter((r) => cfg.staffRoles.includes(r)).join(',');
+  return { id: String(user.id), name: String(member?.nick || user.global_name || user.username || 'Tester').slice(0, 64), admin, staff };
 }
 
 /**
- * Discord's word on the role again, asked with a kept refresh token: `{ id, name, admin, refresh }`, or `{ error,
+ * Discord's word on the role again, asked with a kept refresh token: `{ id, name, admin, staff, refresh }`, or `{ error,
  * refresh }`. `discord-declined` where Discord refused the token (its leave taken back, or the token replaced),
  * `discord-down` where it did not answer, and roleWord's. Discord replaces the token at each use: `refresh` is the one
  * to keep, null for none.
@@ -288,10 +308,10 @@ async function callback(ctx, cfg, url, outbound) {
   // the return page reads the pass from the fragment, which no server sees; the app's loopback listener needs the query
   const said = new URLSearchParams({ state, pass });
   const location = BACK_RE.test(way) ? `${way}?${said}` : `${way}#${said}`;
-  const settle = async (/** @type {string} */ outcome, /** @type {{ id: string, name: string, admin?: boolean, refresh?: string | null } | null} */ who = null) => {
+  const settle = async (/** @type {string} */ outcome, /** @type {{ id: string, name: string, admin?: boolean, staff?: string, refresh?: string | null } | null} */ who = null) => {
     await ctx.db
-      .prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ?, admin = ?, refresh = ?, pass = ? WHERE state = ? AND outcome IS NULL')
-      .bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, who?.admin ? 1 : 0, who ? await sealRefresh(ctx, cfg, who.id, who.refresh) : null,
+      .prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ?, admin = ?, staff = ?, refresh = ?, pass = ? WHERE state = ? AND outcome IS NULL')
+      .bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, who?.admin ? 1 : 0, who?.staff ?? '', who ? await sealRefresh(ctx, cfg, who.id, who.refresh) : null,
         await hashOf(pass, ctx.subtle), state)
       .run();
     return { status: 303, location };
@@ -318,8 +338,8 @@ async function finish(ctx, cfg, body, listed) {
   const gone = { status: 404, body: { error: 'discord-state' } };
   const label = typeof body.label === 'string' ? body.label : null;
   const linked = () => db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(row.discord_id).first();
-  // Discord's word on the admins' roles, as of this sign-in: a role taken away is gone at the next one
-  const adminSaid = (/** @type {string} */ id) => db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(row.admin ? 1 : 0, id).run();
+  // Discord's word on the admins' and the staff positions' roles, as of this sign-in: a role taken away is gone at the next one
+  const adminSaid = (/** @type {string} */ id) => roleWordStatement(db, row, id).run();
   let link = await linked();
   if (!link) {
     if (!row.terms || !row.privacy) return { status: 403, body: { error: 'discord-terms' } };
@@ -354,9 +374,17 @@ async function finish(ctx, cfg, body, listed) {
 async function wordAnew(db, row, playerId) {
   await db.batch([
     db.prepare('UPDATE discord_signins SET name = ?, checked_at = ?, refresh = ?, renewing_at = NULL, renew_after = NULL WHERE player = ?').bind(row.name, row.checked_at, row.refresh ?? null, playerId),
-    db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(row.admin ? 1 : 0, playerId),
+    roleWordStatement(db, row, playerId),
   ]);
 }
+
+/**
+ * Discord's word on the roles kept on the account: the admins' (`discord_admin`) and the staff positions' (`discord_staff`,
+ * staffAccess.js). `word` is a sign-in's row or a renewal's answer. @param {any} db @param {{ admin?: unknown, staff?: unknown }} word
+ * @param {string} playerId
+ */
+const roleWordStatement = (db, word, playerId) =>
+  db.prepare('UPDATE players SET discord_admin = ?, discord_staff = ? WHERE id = ?').bind(word.admin ? 1 : 0, typeof word.staff === 'string' ? word.staff : '', playerId);
 
 /**
  * A finished sign-in taken, once, by the page that began it: `{ row }`, or the answer that refuses it. The page proves
@@ -483,7 +511,7 @@ export async function claimAccount(ctx, env, player, body) {
     }
     if (!moved?.meta?.changes) return { status: 409, body: { error: 'claim-taken' } };
     await db.batch([
-      db.prepare('UPDATE players SET discord_admin = (SELECT discord_admin FROM players WHERE id = ?) WHERE id = ?').bind(player.id, target.id),
+      db.prepare('UPDATE players SET (discord_admin, discord_staff) = (SELECT discord_admin, discord_staff FROM players WHERE id = ?) WHERE id = ?').bind(player.id, target.id),
       db.prepare('DELETE FROM sessions WHERE player_id IN (?, ?)').bind(player.id, target.id),
     ]);
   }
@@ -567,10 +595,10 @@ export async function discordRenew(ctx, cfg, playerId, outbound) {
       await letGo.run();
       return false;
     }
-    // Discord's no takes its admin word back with the token, so no stored word outlives the role it stood for. It is
-    // asked first, while this renewal still holds the link: a sign-in that landed meanwhile keeps the word it wrote
+    // Discord's no takes its admin and staff word back with the token, so no stored word outlives the role it stood
+    // for. It is asked first, while this renewal still holds the link: a sign-in that landed meanwhile keeps its word
     const adminWordTakenBack = db
-      .prepare('UPDATE players SET discord_admin = 0 WHERE id = ?1 AND EXISTS (SELECT 1 FROM discord_signins WHERE player = ?1 AND renewing_at = ?2)')
+      .prepare("UPDATE players SET discord_admin = 0, discord_staff = '' WHERE id = ?1 AND EXISTS (SELECT 1 FROM discord_signins WHERE player = ?1 AND renewing_at = ?2)")
       .bind(playerId, nowS);
     await db.batch([adminWordTakenBack, letGo]);
     return false;
@@ -578,8 +606,8 @@ export async function discordRenew(ctx, cfg, playerId, outbound) {
   const sealed = await sealRefresh(ctx, cfg, word.id, word.refresh);
   const wrote = await settle('name = ?, checked_at = ?, refresh = ?, renew_after = NULL', [word.name, nowS, sealed]);
   if (!wrote?.meta?.changes) return renewedMeanwhile(read, cfg, nowS);
-  // Discord's word on the admins' roles, as of this renewal, as a sign-in writes it
-  await db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(word.admin ? 1 : 0, playerId).run();
+  // Discord's word on the admins' and the staff positions' roles, as of this renewal, as a sign-in writes it
+  await roleWordStatement(db, word, playerId).run();
   return true;
 }
 

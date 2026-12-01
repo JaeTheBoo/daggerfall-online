@@ -71,6 +71,7 @@ import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
 import { staffSettlement, SETTLEMENT_ROUTES } from './staffSettlement.js';
 import { discordLoginOf, discordGate, STAFF_DISCORD_FRESH_S } from './discordLogin.js';
+import { staffDoorAccess, staffGrantOpens, actAsGranted, answerForGrants } from './staffAccess.js';
 
 /** The header a staff session rides in - never `authorization`, which is the game's. */
 export const STAFF_SESSION_HEADER = 'x-staff-session';
@@ -79,8 +80,22 @@ export const DISCORD_DOOR_KEY_PREFIX = 'discord-door:';
 /** The game door's, retired: a game session opened staff sessions on these rows, and none of them stands now. */
 const RETIRED_DOOR_KEY_PREFIX = 'game-door:';
 const keyOf = (/** @type {any} */ row) => (typeof row?.k_pub === 'string' ? row.k_pub : '');
-/** Whether a session rides the Discord door's key row: such a session is an Admin's alone, asked on every request. */
+/** Whether a session rides the Discord door's key row: such a session is an Admin's or a staff position's alone, asked
+ *  on every request. */
 const doorSession = (/** @type {any} */ row) => keyOf(row).startsWith(DISCORD_DOOR_KEY_PREFIX);
+
+/**
+ * Who a session's member is to the staff doors: `{ role, positions, grants }`, or null for no one. A Discord door
+ * session is an Admin's (every grant) or a staff position's (`role` 'staff', its grants: staffAccess.js). Any other
+ * session's role is the lists' (staffRole), with no grants list: the role alone decides there.
+ * @param {any} row the session's account, or the account itself @param {any} env
+ * @returns {{ role: string, positions: string[], grants: string[] | null } | null}
+ */
+function memberAccess(row, env) {
+  if (doorSession(row)) return staffDoorAccess(row, env);
+  const role = staffRole(row, env);
+  return role ? { role, positions: [], grants: null } : null;
+}
 /** A session dies after this long without a staff member's own act (a poll does not count - `poll: true`). */
 export const STAFF_IDLE_S = 30 * 60;
 /** ...and this long after it opened, acts or not. */
@@ -121,6 +136,8 @@ export const STAFF_ACT_FRESH_S = 60;
  *  once it is this old, so it never reaches STAFF_DISCORD_FRESH_S while the page is open. */
 export const STAFF_RENEW_PATH = '/v1/staff/renew';
 export const STAFF_RENEW_AT_S = 10 * 60;
+/** The doors every member's session opens, whatever their grants: who they are, the page's renewal, and signing out. */
+const MEMBER_DOORS = Object.freeze(new Set(['/v1/staff/me', STAFF_RENEW_PATH, '/v1/staff/logout']));
 /** The staff doors that only read. Every other door acts, and an act asks Discord's word on the role first. */
 export const STAFF_READ_ROUTES = Object.freeze(new Set([
   STAFF_RENEW_PATH, '/v1/staff/me', '/v1/staff/keys', '/v1/staff/team', '/v1/staff/mods', '/v1/staff/audit',
@@ -197,6 +214,7 @@ export const STAFF_STATUS = Object.freeze({
   // where Discord is the only way in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
   'discord-only': 403, 'discord-again': 403,
   'discord-wait': 503,   // Discord did not answer the renewal (a rate limit, an outage): the kept token waits a minute
+  'staff-grant': 403,   // a staff position's member at a door none of their grants opens (staffAccess.js)
   'bad-board': 400,   // the staff page's Settlements (staffSettlement.js): no town's board has that map id
   // the staff site's Discord sign-in (staffDiscordDoor.js): Discord's own words, and a sign-in that ran out
   'discord-state': 404, 'discord-declined': 403, 'discord-member': 403, 'discord-role': 403, 'discord-down': 502,
@@ -207,8 +225,8 @@ export const STAFF_STATUS = Object.freeze({
  * game's own refusal (`discord-only`, `discord-again`), or `discord-wait` where Discord did not answer and the kept
  * token waits to be asked again. Each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S; an
  * act (`act`) to STAFF_ACT_FRESH_S, and the page's renewal to its own `freshS`. A word renewed here is written onto
- * `player` too (its `discord_admin`), so the request that renewed it reads the role anew.
- * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number }} player @param {{ act?: boolean, freshS?: number }} [how]
+ * `player` too (its `discord_admin` and `discord_staff`), so the request that renewed it reads the role anew.
+ * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number, discord_staff?: string }} player @param {{ act?: boolean, freshS?: number }} [how]
  */
 export async function staffDiscordRefusal(ctx, env, player, { act = false, freshS = undefined } = {}) {
   const discord = discordLoginOf(env);
@@ -224,8 +242,9 @@ export async function staffDiscordRefusal(ctx, env, player, { act = false, fresh
     if (kept?.kept === 1 && Number(kept.renew_after) > ctx.nowS) return { error: 'discord-wait' };
   }
   if (refusal) return refusal;
-  const now = await (ctx.primary ?? ctx.db).prepare('SELECT discord_admin FROM players WHERE id = ?').bind(player.id).first();
+  const now = await (ctx.primary ?? ctx.db).prepare('SELECT discord_admin, discord_staff FROM players WHERE id = ?').bind(player.id).first();
   player.discord_admin = now?.discord_admin ?? 0;
+  player.discord_staff = now?.discord_staff ?? '';
   return null;
 }
 
@@ -392,19 +411,26 @@ export async function staffEnroll(ctx, env, /** @type {any} */ body, /** @type {
   return openStaff(ctx, env, player, role, { keyId, act: 'enrolled', detail: { by: invite.by_id } });
 }
 
-/** A session opened, with its audit row, in one batch. */
+/**
+ * A session opened, with its audit row, in one batch. `access` is what the staff site's Discord door opened
+ * (staffAccess.js staffDoorAccess): its positions and grants ride the answer, and a position's row names them.
+ */
 export async function openStaff(/** @type {any} */ ctx, /** @type {any} */ env, /** @type {any} */ player, /** @type {string} */ role,
-  /** @type {{ keyId: string, act: string, detail?: object|null }} */ { keyId, act, detail = null }) {
+  /** @type {{ keyId: string, act: string, detail?: object|null, access?: { positions: string[], grants: string[] } | null }} */ { keyId, act, detail = null, access = null }) {
   const { db, subtle, rand, nowS } = ctx;
   const token = mintSecret(rand);
+  const positions = access?.positions ?? [];
   await db.batch([
     db.prepare('DELETE FROM staff_sessions WHERE player_id = ? AND (expires_at <= ? OR last_act <= ?)').bind(player.id, nowS, nowS - STAFF_IDLE_S),
     db.prepare('INSERT INTO staff_sessions (token_hash, player_id, key_id, created_at, last_act, expires_at) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(await hashSecret(token, { subtle }), player.id, keyId, nowS, nowS, nowS + STAFF_MAX_S),
-    auditStatement(db, nowS, { actor: player, role, act, detail, keyId }),
+    auditStatement(db, nowS, { actor: player, role: auditRoleOf(role, positions), act, detail, keyId }),
   ]);
-  return { session: token, role, handle: player.handle, owner: isOwner(player, env), idleS: STAFF_IDLE_S, expiresAt: nowS + STAFF_MAX_S, keyId };
+  return { session: token, role, positions, grants: access?.grants ?? null, handle: player.handle, owner: isOwner(player, env), idleS: STAFF_IDLE_S, expiresAt: nowS + STAFF_MAX_S, keyId };
 }
+
+/** The role an audit row names: a staff position's member by their positions, comma-separated; anyone else by their role. */
+export const auditRoleOf = (/** @type {string} */ role, /** @type {string[]} */ positions) => (role === 'staff' && positions.length ? positions.join(',') : role);
 
 const STAFF_WHO_SQL = `SELECT s.key_id AS s_key, s.last_act AS s_act, s.expires_at AS s_expires, k.handle_lc AS k_handle, k.cfg AS k_cfg, k.pub AS k_pub, p.*
   FROM staff_sessions s JOIN players p ON p.id = s.player_id LEFT JOIN staff_keys k ON k.id = s.key_id AND k.player_id = s.player_id AND k.revoked_at IS NULL
@@ -438,7 +464,8 @@ const sessionHashes = async (db, playerId) => ((await db.prepare('SELECT token_h
 
 /**
  * WHO IS THIS STAFF MEMBER? One read: the session, its account and its key. Dead - and deleted - when it is past its
- * idle or its whole life, when the account is off every list or banned, when its key was forgotten or cut (or is a config
+ * idle or its whole life, when the account is off every list (a Discord door session's: no Admin and no position, memberAccess)
+ * or banned, when its key was forgotten or cut (or is a config
  * key the config no longer names), or when the account no longer holds the handle the key was registered under. `act` false (a poll) does not count as being there.
  * @param {any} ctx @param {any} env @param {unknown} token
  */
@@ -452,15 +479,15 @@ export async function staffSession(ctx, env, token, { act = true } = {}) {
     act && db.prepare('UPDATE staff_sessions SET last_act = ?1 WHERE token_hash = ?2 AND last_act <= ?3 AND last_act > ?4 AND expires_at > ?1')
       .bind(nowS, hash, nowS - STAFF_TOUCH_S, nowS - STAFF_IDLE_S).run()]);
   if (!row) return null;
-  const role = staffRole(row, env);
-  if (!role || (doorSession(row) && role !== 'admin') || keyOf(row).startsWith(RETIRED_DOOR_KEY_PREFIX) || row.s_expires <= nowS || row.s_act + STAFF_IDLE_S <= nowS || !row.k_handle || row.k_handle !== row.handle_lc || (row.k_cfg && !configKey(row, env, row.k_pub)) || isBanned(row, nowS)) {
+  const access = memberAccess(row, env);
+  if (!access || keyOf(row).startsWith(RETIRED_DOOR_KEY_PREFIX) || row.s_expires <= nowS || row.s_act + STAFF_IDLE_S <= nowS || !row.k_handle || row.k_handle !== row.handle_lc || (row.k_cfg && !configKey(row, env, row.k_pub)) || isBanned(row, nowS)) {
     // STAFF-PANEL5-HIDDEN-R2: its hidden sockets stay hidden, its game is minted nothing (staffHidden.js LAPSED_SQL), and
     // a cut or a removal finds them in the audit log (cutPush) - every other delete of a session row is the same
     await db.prepare('DELETE FROM staff_sessions WHERE token_hash = ?').bind(hash).run();
     return null;
   }
   const lastAct = act && nowS - row.s_act >= STAFF_TOUCH_S ? nowS : row.s_act;   // the touch above wrote it
-  return { player: row, role, owner: isOwner(row, env), hash, keyId: row.s_key, idleAt: lastAct + STAFF_IDLE_S, expiresAt: row.s_expires };
+  return { player: row, ...access, auditRole: auditRoleOf(access.role, access.positions), owner: isOwner(row, env), hash, keyId: row.s_key, idleAt: lastAct + STAFF_IDLE_S, expiresAt: row.s_expires };
 }
 
 /**
@@ -481,37 +508,52 @@ export async function staffRoute(ctx, env, path, body, { ip, token }) {
     const gone = await staffStillHeld(ctx, env, who, path === STAFF_RENEW_PATH ? { freshS: STAFF_RENEW_AT_S } : { act: staffActs(path, body) });
     if (gone) return gone;
   }
+  if (who.role === 'staff' && !MEMBER_DOORS.has(path)) {
+    // a staff position's member: only a door one of their grants names, seen by its own checks as the grant needs
+    if (!staffGrantOpens(who.grants, path, body)) {
+      // the rate staffDispatch asks, asked first here too, so a run of refused doors is no run of audit rows
+      if (overAccountRate(`staff:${who.player.id}`, ctx.nowS, STAFF_RATE_MAX, 60)) return { error: 'rate' };
+      await auditStatement(ctx.db, ctx.nowS, { actor: who.player, role: who.auditRole, act: 'refused', detail: { path, need: 'grant' }, keyId: who.keyId, outcome: 'denied' }).run();
+      return { error: 'staff-grant' };
+    }
+    const grants = who.grants;
+    actAsGranted(who, path);
+    return answerForGrants(grants, path, await staffDispatch(ctx, env, path, body, who));
+  }
   if (ORDER_KEY_ROUTES.includes(path)) return staffOrderKeys(ctx, env, path, body, who);
   return staffDispatch(ctx, env, path, body, who);
 }
 
 /**
- * Discord's word asked again where it is the only way in, and the role read after it: null, with `who.role` and
- * `who.owner` set anew, or the refusal. A word just renewed may have taken the role away, so this request is refused.
+ * Discord's word asked again where it is the only way in, and the role read after it: null, with `who.role`, its
+ * positions and grants, and `who.owner` set anew, or the refusal. A word just renewed may have taken the role away,
+ * so this request is refused.
  * @param {any} ctx @param {any} env @param {any} who a live staff session (staffSession) @param {{ act?: boolean }} [how]
  */
 async function staffStillHeld(ctx, env, who, how = {}) {
   const discordNo = await staffDiscordRefusal(ctx, env, who.player, how);
   if (discordNo) return discordNo;
-  const role = staffRole(who.player, env);
-  if (!role || (doorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };
-  who.role = role;
+  const access = memberAccess(who.player, env);
+  if (!access) return { error: 'staff-session' };
+  Object.assign(who, access, { auditRole: auditRoleOf(access.role, access.positions) });
   who.owner = isOwner(who.player, env);
   return null;
 }
 
 /**
- * An Admin's live staff session, for a read the staff site makes beside the staff doors (the staff's measure,
- * staffMetrics.js): `{ who }`, or the refusal a staff door gives (STAFF_STATUS its status). A read keeps no session
- * awake: the Metrics tab reads again on its own, which is no member at work.
- * @param {any} ctx @param {any} env @param {string|null} token
+ * A live staff session that holds `grant` (an Admin holds every one), for a read the staff site makes beside the
+ * staff doors (the staff's measure, staffMetrics.js, under `metrics`): `{ who }`, or the refusal a staff door gives
+ * (STAFF_STATUS its status). A read keeps no session awake: the Metrics tab reads again on its own, which is no
+ * member at work.
+ * @param {any} ctx @param {any} env @param {string|null} token @param {string} grant
  */
-export async function staffAdminOf(ctx, env, token) {
+export async function staffGrantOf(ctx, env, token, grant) {
   const who = await staffSession(ctx, env, token, { act: false });
   if (!who) return { error: 'staff-session' };
   const gone = await staffStillHeld(ctx, env, who);
   if (gone) return gone;
-  return who.role === 'admin' ? { who } : { error: 'staff-admin' };
+  if (who.role === 'admin') return { who };
+  return who.grants?.includes(grant) ? { who } : { error: who.role === 'staff' ? 'staff-grant' : 'staff-admin' };
 }
 
 /**
@@ -524,14 +566,14 @@ export async function staffDispatch(ctx, env, path, body, who) {
   const me = who.player;
   if (overAccountRate(`staff:${me.id}`, nowS, STAFF_RATE_MAX, 60)) return { error: 'rate' };
   const audit = (/** @type {string} */ act, /** @type {string|null} */ target = null, /** @type {object|null} */ detail = null, /** @type {{ outcome?: 'ok'|'denied'|'failed', okIf?: { sql: string, args: unknown[] }, onceIn?: number }} */ how = {}) =>
-    auditStatement(db, nowS, { actor: me, role: who.role, act, target, detail: who.via ? { ...detail, via: who.via } : detail, keyId: who.keyId, ...how });
+    auditStatement(db, nowS, { actor: me, role: who.auditRole ?? who.role, act, target, detail: who.via ? { ...detail, via: who.via } : detail, keyId: who.keyId, ...how });
   /** A role's door refused this member: written down (a review of the PR: a Moderator trying an owner's page left no trace). */
   const denied = async (/** @type {string} */ error) => { await audit('refused', null, { path, need: error === 'staff-admin' ? 'admin' : 'owner' }, { outcome: 'denied' }).run(); return { error }; };
 
   // the page's renewal: staffStillHeld asked Discord where its word was STAFF_RENEW_AT_S old; nothing else to do
   if (path === STAFF_RENEW_PATH) return { ok: true };
   if (path === '/v1/staff/me') {
-    return { handle: me.handle, role: who.role, owner: who.owner, idleS: STAFF_IDLE_S, idleAt: who.idleAt, expiresAt: who.expiresAt, keyId: who.keyId };
+    return { handle: me.handle, role: who.role, positions: who.positions ?? [], grants: who.grants ?? null, owner: who.owner, idleS: STAFF_IDLE_S, idleAt: who.idleAt, expiresAt: who.expiresAt, keyId: who.keyId };
   }
   if (path === '/v1/staff/logout') {
     const all = body.all === true;

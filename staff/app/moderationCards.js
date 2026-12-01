@@ -28,10 +28,11 @@ function refused(setStatus, answer) {
 }
 
 /**
- * The struck and the banned accounts, side by side. A name searches the characters list for that account; a banned
- * account can be unbanned here. @param {CardDeps & { onFind: (name: string) => void }} deps
+ * The struck and the banned accounts, side by side, each where the member may read it (`showStruck`, `showBanned`). A
+ * name searches the characters list for that account; a banned account can be unbanned here where the member may
+ * (`canUnban`). @param {CardDeps & { onFind: (name: string) => void, showStruck?: boolean, showBanned?: boolean, canUnban?: boolean }} deps
  */
-export function createStruckBannedCard({ staff, setStatus, toast, onFind }) {
+export function createStruckBannedCard({ staff, setStatus, toast, onFind, showStruck = true, showBanned = true, canUnban = true }) {
   const struckRows = h('div', { class: 'items' });
   const bannedRows = h('div', { class: 'items' });
   const struckMore = h('button', { class: 'btn', type: 'button', hidden: true }, 'More');
@@ -92,7 +93,7 @@ export function createStruckBannedCard({ staff, setStatus, toast, onFind }) {
           fill(slot, h('div', { class: 'actform' }, confirm, h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel')));
         },
       }, 'Unban');
-      bannedRows.append(h('div', { class: 'item' }, h('div', { class: 'line' }, nameButton(line, row.handle || row.name), h('span', { class: 'dim', text: line.facts }), h('span', { class: 'acts' }, unban)), slot));
+      bannedRows.append(h('div', { class: 'item' }, h('div', { class: 'line' }, nameButton(line, row.handle || row.name), h('span', { class: 'dim', text: line.facts }), ...(canUnban ? [h('span', { class: 'acts' }, unban)] : [])), slot));
     }
     bannedNext = answer.data.next ?? null;
     bannedMore.hidden = !bannedNext;
@@ -103,10 +104,10 @@ export function createStruckBannedCard({ staff, setStatus, toast, onFind }) {
   const el = h(
     'div',
     { class: 'struckbanned' },
-    card('Struck', [h('span', { class: 'dim', text: 'Accounts with a strike standing, the latest first.' })], struckRows, struckMore),
-    card('Banned', [h('span', { class: 'dim', text: 'Accounts banned now, the soonest lifted first.' })], bannedRows, bannedMore),
+    showStruck ? card('Struck', [h('span', { class: 'dim', text: 'Accounts with a strike standing, the latest first.' })], struckRows, struckMore) : null,
+    showBanned ? card('Banned', [h('span', { class: 'dim', text: 'Accounts banned now, the soonest lifted first.' })], bannedRows, bannedMore) : null,
   );
-  return { el, load: () => Promise.all([loadStruck(), loadBanned()]) };
+  return { el, load: () => Promise.all([showStruck ? loadStruck() : null, showBanned ? loadBanned() : null]) };
 }
 
 /**
@@ -262,8 +263,8 @@ export function createDirectChatCard({ staff, setStatus, target, name }) {
   };
 }
 
-/** An account's staff notes, newest first, and a box to add one. @param {CardDeps & { target: string }} deps */
-export function createNotesCard({ staff, setStatus, toast, target }) {
+/** An account's staff notes, newest first, and a box to add one where the member may (`canAdd`). @param {CardDeps & { target: string, canAdd?: boolean }} deps */
+export function createNotesCard({ staff, setStatus, toast, target, canAdd = true }) {
   const rows = h('div', { class: 'items' }, quiet('Reading the notes.'));
   const more = h('button', { class: 'btn', type: 'button', hidden: true }, 'Older notes');
   const text = h('textarea', { rows: '2', maxlength: String(NOTE_MAX), placeholder: 'What staff should know about this player', 'aria-label': 'A new staff note' });
@@ -304,7 +305,7 @@ export function createNotesCard({ staff, setStatus, toast, target }) {
   });
   more.addEventListener('click', () => load(false));
 
-  const el = card('Staff notes', [h('span', { class: 'dim', text: 'Every staff member reads these. The player never does.' })], form, rows, more);
+  const el = card('Staff notes', [h('span', { class: 'dim', text: 'Every staff member reads these. The player never does.' })], canAdd ? form : null, rows, more);
   return { el, load };
 }
 

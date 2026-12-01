@@ -102,8 +102,8 @@
   {
     "name": "STAFF-DISCORD-role-unasked-again",
     "file": "server-account/src/staff.js",
-    "old": "  if (!role || (doorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };",
-    "new": "  if (false) return { error: 'staff-session' };",
+    "old": "  if (!access) return { error: 'staff-session' };",
+    "new": "  if (!access) return null;",
     "why": "a renewal that took the role away lets its own request through",
     "tests": [
       "test/server/staffdiscordfresh.test.js"

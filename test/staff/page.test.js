@@ -37,6 +37,8 @@ test('the page\'s modules reach the game\'s code only for small, pure things', (
     'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
     // Tamriel traced from the chosen ARENA2 folder, by the game's own tracer and readers
     'ui/tamrielTrace.js', 'formats/imgFile.js', 'formats/dfPalette.js',
+    // what each staff position may see and do, read by the service too
+    'net/staffGrants.js',
   ]);
   for (const file of APP.filter((f) => f.endsWith('.js'))) {
     for (const [, from] of read(`staff/app/${file}`).matchAll(/from\s+'([^']+)'/g)) {
@@ -54,7 +56,7 @@ test('and every game module the page reaches stays light: the map\'s shared modu
     'world/tamriel/tamrielGeography.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js',
     'formats/bsaFile.js', 'net/staffEvent/staffEventLaw.js', 'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
     'ui/tamrielTrace.js', 'ui/paletteSea.js', 'formats/imgFile.js', 'formats/baseImageFile.js', 'formats/dfPalette.js', 'systems/races.js',
-    'systems/armorMaterials.js',
+    'systems/armorMaterials.js', 'net/staffGrants.js',
   ]);
   const seen = new Set();
   const waiting = APP.filter((f) => f.endsWith('.js')).map((f) => new URL(`../../staff/app/${f}`, import.meta.url));
