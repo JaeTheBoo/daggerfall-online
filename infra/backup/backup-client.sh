@@ -38,6 +38,20 @@ load_settings() {
   set +a
 }
 
+# One run at a time, held until the script exits. Two runs write the same copies in the stage, so restic could read
+# a copy while the other run rewrites it. Enabling the timer starts a run at once, and a deploy can land on one.
+take_backup_lock() {
+  install -d -m 700 "$WORK_DIRECTORY"
+  exec {backup_lock}> "$WORK_DIRECTORY/lock"
+  flock -w 1800 "$backup_lock" || fail "another backup or restore has held $WORK_DIRECTORY/lock for 30 minutes"
+}
+
+# Succeeds when the state holds a database. find stops at the first one: piped into grep -q under pipefail, a find
+# with thousands of paths left to write dies of SIGPIPE and reads as no state at all.
+state_has_databases() {
+  [ -n "$(find "$STATE_DIRECTORY" -type f -name '*.sqlite' -print -quit 2> /dev/null)" ]
+}
+
 # Prints every database under the state, relative to it and NUL-separated, FIRST_DATABASES' folders first.
 ordered_databases() {
   local all_databases=() relative prefix is_first
@@ -109,6 +123,7 @@ write_success_metric() {
 # never change once written, so each snapshot sends only the new ones.
 run_backup() {
   load_settings
+  take_backup_lock
   stage_databases
   local backup_paths=("$STAGE_DIRECTORY/state" "$STATE_DIRECTORY") tag_arguments=() path pattern tag
   for path in "${KEPT_PATHS[@]}"; do
@@ -214,7 +229,7 @@ EOF
 
   echo "== first backup"
   # a new box waiting for a restore has no state yet, and its first backup waits until it does
-  if find "$STATE_DIRECTORY" -type f -name '*.sqlite' 2> /dev/null | grep -q .; then
+  if state_has_databases; then
     run_backup timer
   else
     echo "no state under $STATE_DIRECTORY yet: restore one, and the timer backs it up from then on"
@@ -235,7 +250,8 @@ restore_snapshot() {
   local snapshot=${1:-} restore_directory restored_state replaced_state database quick_check service
   [ -n "$snapshot" ] || fail "restore needs a snapshot: restic snapshots lists them"
   load_settings
-  install -d -m 700 "$WORK_DIRECTORY"
+  # a timer run during the swap would back up half of the old state or half of the new
+  take_backup_lock
   restore_directory=$(mktemp -d "$WORK_DIRECTORY/restore.XXXXXX")
   restic restore "$snapshot" --host "$BACKUP_HOST" --cacert "$CONFIG_DIRECTORY/store.pem" \
     --target "$restore_directory"
