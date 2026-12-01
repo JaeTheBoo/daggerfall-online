@@ -784,7 +784,9 @@ is seated without the foes, and its client plays its own copy.
 is refused (`affords`); a swing never is. A rise is paid from regen, a rest, a declared potion and a `gain`. A
 rise past that is counted, and the count takes the client's word: nothing is cut. A report settles magicka only
 when it names the last cast the server read (`cv`, `castRead`), so one made before that cast's word reached the
-page does not undo its cost. A seat that joins a room again has read none there (`join`).
+page does not undo its cost. A seat that joins a room again has read none there (`join`). The fatigue count is in
+the page's own unit, `FATIGUE_MULTIPLIER` (64) to a point, so a Heal Fatigue is credited at 64 times its roll, as
+the page lands it (`healCast`).
 
 **The record’s gifts.** The server credits what the record’s own powers give, read from what it holds
 (`game-server/src/poolCount.js` `poolBookOf`, cached by sheet). Each magic round: the sky’s `mpRegen`, the Wellspring
@@ -1072,10 +1074,21 @@ a room is the one way a spell joins the book there. So the frame carries its spe
 spell's index, or `m`, a made spell's numbers. The seat takes only `m` that makes the key and does what a stock spell
 some curse grants does, one the shops sell (`carriedSpell`), for a seat with a record whose book holds no spell with
 the key. It casts that stock spell. The server logs the first cast past the record and counts each one in the seat's
-leave line. The server refuses a cast:
+leave line.
 
-- **not in the book**: the book holds no spell with that key and the frame carries none the server takes, or there
-  is no record.
+**A spell made or bought in the room.** A spell made or bought since the room read the record is not in its book
+yet. Its cast waits while the record is read again (`game-server/src/bookWaits.js`), asked each `WEAR_REREAD_MS`,
+with at most `BOOK_WAITS_MAX` casts a seat. Once the book holds its key, the cast is judged as any other. One still
+missing after `BOOK_WAIT_MS`, short of `CAST_PREPAID_MS`, is refused. The page lands a self cast's heal at once and
+reports it before the read comes back. So those heals are credited as the cast waits (`healAhead`), from the spell
+its frame carries: a stock spell, or a made one the maker could make. A cast that stands is not credited again. A
+refused one's heals come off the credit, and then are cut (`healBack`). A seat's waiting casts are judged as it
+leaves, and its leave line counts them.
+
+The server refuses a cast:
+
+- **not in the book**: the book holds no spell with that key and the frame carries none the server takes, after the
+  wait where the seat can wait, or there is no record.
 - **too soon**: past a bank of `CAST_BANK` casts, refilled one every `CAST_FLOOR_S`, the cast's recovery at the
   quickest cast speed.
 
@@ -2742,7 +2755,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A player's spell on a foe | `EntityEffectManager.cs` `CastReadySpell` and `AssignBundle`, `FormulaHelper.SavingThrow` | Kept, rolled on the server on its own foe through the client's `applySpell`, from the record's book. |
 | A seat with no record | None: every DFU player has its own spellbook | **Departure.** It casts nothing on the server. |
 | The record's book | `PlayerEntity.SpellbookSpells`, written only by the game itself | **Departure.** A known spell stands as its copy; any other is held to the spell maker's limits or dropped, and a spell that is no spell is dropped. |
-| A spell past the record | None: DFU's book is live | **Departure.** The seat casts its record's book, read at each hello. Of a spell a `cast` frame carries, it takes only a curse's stock spell the shops sell, logged and counted. |
+| A spell past the record | None: DFU's book is live | **Departure.** The seat casts its record's book, read at each hello, and read again while a cast of a spell made or bought since waits. Of a spell a `cast` frame carries, it takes only a curse's stock spell the shops sell, logged and counted. |
 | The caster's own power | `FormulaHelper` on the player's own entity | Kept: the record's sheet is its player's own on the online lane (`ownPowers`). Its spells, blows and arrows take the gear, the paths and the skills past 100 its client gives. **Departure.** A power that keeps memory in its module, or reads the account's state, is the client's alone. |
 | A Transfer's caster half and a path's rider | `TransferEffect` heals its caster at once | Kept, on the server's foe. **Departure.** What either gives its caster reaches the player in a `gain` frame, which the client lands. |
 | The cast's pace | The cast animation | **Departure.** A bank of `CAST_BANK` casts a seat, refilled every `CAST_FLOOR_S`. |
@@ -2834,6 +2847,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   a foe hunts, its blow at the ally, and the brain's memory of the ally. `test/scenes/gsdungeonled.test.js` asks
   and plays them from the page. `test/tooling/playtour_dungeonally.test.js` plays a summon in the starting
   dungeon under `refuse`.
+- `test/server/gameserver_bookwaits.test.js` - a Heal Fatigue credited in the fatigue count's unit; a made spell's
+  cast waiting for the record read again, judged on the new book or refused and its heal taken back.
 - `test/server/gameserver_tongue.test.js` - the Comprehend Languages the tongue reads: a judged cast, a gift, a worn
   item, a saved entry held to what the record casts on itself, and a curse held to its own table.
 - `test/server/gameserver_savedward.test.js` - a saved Spell Reflection or Comprehend Languages held to the record's
@@ -2879,6 +2894,8 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 - `game-server/src/spellBook.js` - `heldBook`, the book the server casts from, each entry clean and a signature spell
   held to its path; `storedBook`, the book a boot answers; `carriedSpell`, a curse's stock spell a cast carries;
   `bookKey`, the key a held spell keeps.
+- `game-server/src/bookWaits.js` - `BookWaits`: the casts of a spell a seat's book does not hold yet, waiting while
+  its record is read again, and a self cast's heals credited as it waits.
 - `game-server/src/bucket.js` - `take`, the token bucket a seat's blows, shots and casts are paced by.
 - `game-server/src/loot.js` - `RoomLoot`: the room's marks, the terms, the base, each seat's bonus, the claims, the
   ledger, the rate and the four checks, the words, a fault in them, the grant feed, a pile's new terms and what a

@@ -18,6 +18,7 @@ import { respawnHealth } from '../../src/systems/deathRespawn.js';
 import { isHealHealth, isRegenerate, isHealFatigue, isShieldEffect, rollDuration } from '../../src/systems/effects.js';
 import { isHealSpellPoints } from '../../src/systems/effects.js';
 import { rollMagnitude } from '../../src/systems/spellcast.js';
+import { FATIGUE_MULTIPLIER } from '../../src/systems/statMods.js';
 import { castSchool } from '../../src/systems/spellcost.js';
 import { schoolMult } from '../../src/systems/spell/spellPower.js';
 import { isPotion } from '../../src/systems/item/itemKinds.js';
@@ -884,7 +885,7 @@ export class RoomVitals {
       if (typeof ask === 'function') {
         (L.usedWait ??= []).push({ ti, at: nowMs });
         this.waiting.add(L);
-        this._usedGive(L, ti, 1, nowMs);
+        this._usedGive(L, ti, nowMs);
         if (!(nowMs - (L.usedAskAt ?? -Infinity) < WEAR_REREAD_MS)) {
           L.usedAskAt = nowMs;
           Promise.resolve(ask()).catch(() => null);
@@ -894,24 +895,43 @@ export class RoomVitals {
       this._usedUnheld(L, seat, ti);
       return;
     }
-    this._usedGive(L, ti, 1, nowMs);
+    this._usedGive(L, ti, nowMs);
   }
 
-  /** An item's gift (poolCount.js itemGift), `k` 1 to give it, -1 to take it back off the credit. */
-  _usedGive(L, ti, k, nowMs) {
-    const gift = itemGift(ti, L.m.max, L.f.max);
-    if (k > 0) {
-      this._credit(L, gift.h, nowMs);
-      this._poolCredit(L.m, gift.m, nowMs);
-      this._poolCredit(L.f, gift.f, nowMs);
-      return;
-    }
-    const back = (/** @type {any} */ P, /** @type {number} */ n) => {
-      const off = Math.min(P.credit, n);
-      P.credit -= off;
-      return n - off;
+  /** An item's gift (poolCount.js itemGift), credited. */
+  _usedGive(L, ti, nowMs) {
+    this._give(L, itemGift(ti, L.m.max, L.f.max), nowMs);
+  }
+
+  /** A gift of health, magicka and fatigue (`{ h, m, f }`), credited. */
+  _give(ledger, gift, nowMs) {
+    this._credit(ledger, gift.h, nowMs);
+    this._poolCredit(ledger.m, gift.m, nowMs);
+    this._poolCredit(ledger.f, gift.f, nowMs);
+  }
+
+  /**
+   * A gift credited ahead of the record that never came to hold its cause (an item's use, a cast's heal): off the
+   * credit first, then off the count, cut from the page.
+   */
+  _takeBack(ledger, seat, gift) {
+    const offCredit = (/** @type {any} */ count, /** @type {number} */ amount) => {
+      const off = Math.min(count.credit, amount);
+      count.credit -= off;
+      return amount - off;
     };
-    return { h: back(L, gift.h), m: back(L.m, gift.m), f: back(L.f, gift.f) };
+    const health = Math.min(offCredit(ledger, gift.h), Math.max(0, ledger.hp - 1));
+    if (health > 0) {
+      ledger.hp -= health;
+      this._past(ledger, seat, health);
+    }
+    for (const which of /** @type {const} */ (['m', 'f'])) {
+      const pool = ledger[which];
+      const cut = Math.min(offCredit(pool, gift[which]), pool.v);
+      if (!(cut > 0) || !this.cutPools) continue;
+      pool.v -= cut;
+      this._poolSend(ledger, seat, which, cut);
+    }
   }
 
   /**
@@ -957,19 +977,7 @@ export class RoomVitals {
       }
       if (nowMs - u.at < WEAR_WAIT_MS) return true;
       this._usedUnheld(L, seat, u.ti);
-      const owed = /** @type {{ h: number, m: number, f: number }} */ (this._usedGive(L, u.ti, -1, nowMs));
-      const h = Math.min(owed.h, Math.max(0, L.hp - 1));
-      if (h > 0) {
-        L.hp -= h;
-        this._past(L, seat, h);
-      }
-      for (const which of /** @type {const} */ (['m', 'f'])) {
-        const P = L[which];
-        const cut = Math.min(owed[which], P.v);
-        if (!(cut > 0) || !this.cutPools) continue;
-        P.v -= cut;
-        this._poolSend(L, seat, which, cut);
-      }
+      this._takeBack(L, seat, itemGift(u.ti, L.m.max, L.f.max));
       return false;
     });
     if (!L.usedWait.length) this.waiting.delete(L);
@@ -993,28 +1001,59 @@ export class RoomVitals {
 
   /**
    * A heal spell the seat cast that the server saw, on itself or on `target`: a Heal Health's most at the cast's level
-   * and the caster's school, and a Regenerate's most each round for its rounds. A Heal Fatigue credits fatigue, and a
-   * Shield raises the pool a claim of Shield is held to.
+   * and the caster's school, and a Regenerate's most each round for its rounds. A Heal Fatigue credits fatigue in the
+   * count's own unit, FATIGUE_MULTIPLIER to a point, as its page lands it (effects.js), and a Heal Spell Points credits
+   * magicka. A Shield raises the pool a claim of Shield is held to. With `ahead` the instant heals were credited
+   * already (healAhead), and only the rest is.
    */
-  healCast(seat, spell, level, target = seat, nowMs = this.room.nowMs) {
+  healCast(seat, spell, level, target = seat, nowMs = this.room.nowMs, ahead = false) {
     const L = this.ledger(target, nowMs);
     this._accrue(L, nowMs);
+    if (!ahead) this._give(L, this._instantHeals(seat, spell, level), nowMs);
     for (const e of spell?.effects ?? []) {
-      if (!e) continue;
-      // a spell that restores magicka, at its most and the caster's school
-      if (isHealSpellPoints(e)) this._poolCredit(L.m, rollMagnitude(e, level, TOP) * Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, e), { self: true })), nowMs);
-      const heals = isHealHealth(e) || isRegenerate(e) || isHealFatigue(e) || isShieldEffect(e);
-      if (!heals) continue;
-      const k = Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, e), { self: true }));
-      const most = rollMagnitude(e, level, TOP) * k;
+      if (!e || !(isRegenerate(e) || isShieldEffect(e))) continue;
+      const most = rollMagnitude(e, level, TOP) * this._school(seat, spell, e);
       if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs);
-      else if (isHealHealth(e)) this._credit(L, most, nowMs);
-      else if (isHealFatigue(e)) this._poolCredit(L.f, most, nowMs);
       else {
         L.regenTo = Math.max(L.regenTo, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS);
         L.regenPerS = Math.max(L.regenPerS, most / (ROUND_MS / 1000));
       }
     }
+  }
+
+  /** The caster's school multiplier on an effect of its spell, never under 1. */
+  _school(seat, spell, effect) {
+    return Math.max(1, schoolMult(seat.sheet, seat.sheet, castSchool(seat.sheet, spell, effect), { self: true }));
+  }
+
+  /** The heals a spell gives at once (`{ h, m, f }`), each at its most, the cast's level and the caster's school. */
+  _instantHeals(seat, spell, level) {
+    const gift = { h: 0, m: 0, f: 0 };
+    for (const effect of spell?.effects ?? []) {
+      const pool = !effect ? null : isHealHealth(effect) ? 'h' : isHealSpellPoints(effect) ? 'm' : isHealFatigue(effect) ? 'f' : null;
+      if (!pool) continue;
+      const most = rollMagnitude(effect, level, TOP) * this._school(seat, spell, effect);
+      gift[pool] += pool === 'f' ? most * FATIGUE_MULTIPLIER : most;
+    }
+    return gift;
+  }
+
+  /**
+   * A self cast that waits while its record is read again (bookWaits.js). Its page landed its heals at once and
+   * reports them before the read comes back, so they are credited now. Answers what was credited, or null for none.
+   */
+  healAhead(seat, spell, level, nowMs = this.room.nowMs) {
+    const gift = this._instantHeals(seat, spell, level);
+    if (!(gift.h > 0 || gift.m > 0 || gift.f > 0)) return null;
+    const ledger = this.ledger(seat, nowMs);
+    this._accrue(ledger, nowMs);
+    this._give(ledger, gift, nowMs);
+    return gift;
+  }
+
+  /** What healAhead credited, for a cast refused after all: taken back, and cut from the page past the credit. */
+  healBack(seat, gift, nowMs = this.room.nowMs) {
+    this._takeBack(this.ledger(seat, nowMs), seat, gift);
   }
 
   /**

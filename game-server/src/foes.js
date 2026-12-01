@@ -399,6 +399,7 @@ export class RoomFoes {
     }
     if (this.vitals.pending.size) this.vitals.step(nowMs);
     if (this.vitals.waiting?.size) this.vitals.stepWaits(nowMs);
+    if (this.spells.waits?.size) this.spells.waits.step(nowMs);
     const bodies = [];
     // A seat out of the fight (dead on the server's count) is no body: no foe hunts it.
     for (const seat of players.values()) if (seat.shadow?.anchored && seat.shadow.motor && !this.vitals.out(seat)) bodies.push({ seat, feet: seat.shadow.motor.pos, height: seat.shadow.motor.height });

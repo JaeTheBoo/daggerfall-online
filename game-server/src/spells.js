@@ -34,6 +34,7 @@ import { VIT_ALLY_M } from './seatVitals.js';
 import { tallyCast, noteChallenge, tellSoul } from './seatEvents.js';
 import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { SeatMagic, SPELL_WORD } from './seatMagic.js';
+import { BookWaits } from './bookWaits.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -181,6 +182,8 @@ export class RoomSpells {
     this.traps = new WeakMap();
     /** The seats' live magic (seatMagic.js) where the server lands a foe's spell itself; null where the page does. */
     this.magic = null;
+    /** The casts whose spell a seat's book does not hold yet, waiting while its record is read again. */
+    this.waits = new BookWaits(this);
   }
 
   /** GS_FOE_SPELLS=server: from here a foe's spell lands on the server's own target for the seat it meets. */
@@ -198,7 +201,7 @@ export class RoomSpells {
     if (s) this.seats.delete(key);
     else {
       this._forget(nowMs);
-      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, sent: [], gifts: [], mirror: { chance: 0, until: -Infinity }, mateMirror: { chance: 0, until: -Infinity }, tongue: { chance: 0, until: -Infinity }, mateTongue: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
+      s = { bank: { n: CAST_BANK, at: nowMs }, cast: 0, landed: 0, refused: 0, past: 0, waited: 0, sent: [], gifts: [], mirror: { chance: 0, until: -Infinity }, mateMirror: { chance: 0, until: -Infinity }, tongue: { chance: 0, until: -Infinity }, mateTongue: { chance: 0, until: -Infinity }, unreflected: 0, struck: 0, unheld: 0, worn: 0, uses: new WeakMap(), heardMs: nowMs };
     }
     s.heardMs = Math.max(s.heardMs, nowMs);
     this.seats.set(key, s);
@@ -229,12 +232,16 @@ export class RoomSpells {
    * met a body the server does not run (`o`), nor a gift to a party mate (`a`); a heal in either is credited to the
    * one it healed. Touch and area land now, and a missile goes to the flight core. Each landing of one cast shares
    * one token, `{ cost }`, as the client's release does. An item's cast names its piece (`it`): the record, or the
-   * room's grant since, must hold that piece with that Cast When Used spell, and it is free (`_use`). Answers
-   * `{ landed }`, `{ flew }` or `{ refused }`.
+   * room's grant since, must hold that piece with that Cast When Used spell, and it is free (`_use`). A spell its
+   * book does not hold may be one made or bought since the record was read: the cast waits while the record is read
+   * again (bookWaits.js), and its word goes once it is judged. With `waited` it waited already, and with `ahead` its
+   * heals were credited as it waited. Answers `{ landed }`, `{ flew }`, `{ held }` or `{ refused }`.
+   * @param {any} seat @param {any} cast @param {number} [nowMs] @param {{ waited?: boolean, ahead?: boolean }} [how]
    */
-  cast(seat, cast, nowMs = this.room.nowMs) {
+  cast(seat, cast, nowMs = this.room.nowMs, how = {}) {
     const told = { c: 0 };
-    const out = this._cast(seat, cast, nowMs, told);
+    const out = this._cast(seat, cast, nowMs, told, how);
+    if (out?.held) return out;
     // the cast's word goes to its seat at once: what it cost on the server's count, or that it was refused
     const m = this.room.vitals.castRead(seat, cast.n, nowMs);
     seat.send?.({ t: 'spell', n: cast.n, c: told.c, ...(m != null ? { m } : {}), ...(out?.refused ? { no: 1 } : {}) });
@@ -242,7 +249,7 @@ export class RoomSpells {
   }
 
   /** The cast itself (cast, above). `told.c` takes the magicka it cost. */
-  _cast(seat, cast, nowMs, told) {
+  _cast(seat, cast, nowMs, told, how) {
     const s = this._seat(seat, nowMs);
     const m = seat.shadow?.anchored ? seat.shadow.motor : null;
     if (!m) return this._refuse(s, 'no body');
@@ -255,6 +262,10 @@ export class RoomSpells {
     const place = item ? -1 : spell ? book.indexOf(spell) : cast.k;
     const carried = !spell && servedRecord(seat.sheet);
     if (carried) spell = carriedSpell(cast, cast.h, this.book);
+    if (!spell && !how.waited && this.waits.hold(seat, cast, nowMs)) {
+      s.waited++;
+      return { held: true };
+    }
     if (!spell) return this._refuse(s, 'not in the book');
     const ranged = !cast.a && (spell.rangeType === 2 || spell.rangeType === 4);
     if (ranged && this.flight?.refuses?.(seat)) return this._refuse(s, 'a room full of missiles');
@@ -282,7 +293,7 @@ export class RoomSpells {
     if (spell.rangeType !== 0 && allyCastable(spell)) this._gives(seat, s, cast.n, spell, level, m.pos, nowMs);
     const eye = this._eye(m.pos, cast.e);
     if (spell.rangeType === 0) {
-      this.room.vitals.healCast(seat, spell, level, seat, nowMs);
+      this.room.vitals.healCast(seat, spell, level, seat, nowMs, !!how.ahead);
       this.magic?.selfCast(seat, spell, level, nowMs);
       return this._self(seat, s, spell, level, nowMs);
     }
@@ -894,6 +905,6 @@ export class RoomSpells {
   /** A seat's casts in this room, for its leave line, or '' for a seat that cast none. */
   summary(seat) {
     const s = this.seats.get(casterKeyOf(seat));
-    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.past ? `, ${s.past} past the record's book` : ''}${s.unreflected ? `, ${s.unreflected} reflections refused` : ''}${s.struck ? `, ${s.struck} strike spells` : ''}${s.unheld ? `, ${s.unheld} from an item its record does not hold` : ''}${s.worn ? `, ${s.worn} past an item's condition` : ''}` : '';
+    return s ? `${s.cast} casts, ${s.landed} landed, ${s.refused} refused${s.past ? `, ${s.past} past the record's book` : ''}${s.waited ? `, ${s.waited} waited for the record read again` : ''}${s.unreflected ? `, ${s.unreflected} reflections refused` : ''}${s.struck ? `, ${s.struck} strike spells` : ''}${s.unheld ? `, ${s.unheld} from an item its record does not hold` : ''}${s.worn ? `, ${s.worn} past an item's condition` : ''}` : '';
   }
 }
