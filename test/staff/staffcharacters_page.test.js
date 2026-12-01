@@ -58,9 +58,9 @@ test('the refusals read as plain words, and a word the page does not know is sho
 
 test("a character's acts: Unban, Lift mute, Unfreeze and Lift trade hold only while they stand, their opposites only while they do not", () => {
   const free = { standing: {}, character: { held: null } };
-  assert.deepEqual(characterActs(free, NOW_SECONDS), ['ban', 'mute', 'freeze', 'message', 'signout', 'tradehold', 'gold', 'silver']);
+  assert.deepEqual(characterActs(free, NOW_SECONDS), ['ban', 'mute', 'freeze', 'message', 'signout', 'tradehold', 'gold', 'silver', 'rename', 'watch']);
   const bound = { standing: { bannedUntil: NOW_SECONDS + 60, mutedUntil: NOW_SECONDS + 60, frozenUntil: NOW_SECONDS + 60 }, character: { held: 'staff' } };
-  assert.deepEqual(characterActs(bound, NOW_SECONDS), ['unban', 'unmute', 'unfreeze', 'message', 'signout', 'unhold', 'gold', 'silver']);
+  assert.deepEqual(characterActs(bound, NOW_SECONDS, { watched: true }), ['unban', 'unmute', 'unfreeze', 'message', 'signout', 'unhold', 'gold', 'silver', 'rename', 'unwatch']);
   const lapsed = { standing: { bannedUntil: NOW_SECONDS - 1, mutedUntil: NOW_SECONDS - 1, frozenUntil: NOW_SECONDS }, character: {} };
   assert.deepEqual(characterActs(lapsed, NOW_SECONDS).slice(0, 3), ['ban', 'mute', 'freeze'], 'a lapsed sanction stands no more');
   assert.equal(standingWords({ bannedUntil: NOW_SECONDS + 60, banForever: true }, NOW_SECONDS), 'banned for good');

@@ -2,8 +2,9 @@
 
 The staff page is the root of a site of its own, `staff.beta.daggerfalljs.dev` on the beta (`staff/index.html`,
 `staff/app/`). It reads the account service the game's page reads, with a staff session its own Discord sign-in
-opens. It has four tabs: Metrics, Events, Characters and Settings. It is staff work: no player patch notes describe
-it. The service's side of the metrics is `Staff-Metrics-Service.md`.
+opens. It has eight tabs: Metrics, Events, Characters, Reports, Settlements, Create Item, Audit log and Settings. It
+is staff work: no player patch notes describe it. The service's side of the metrics is `Staff-Metrics-Service.md`.
+A toast (`staff/app/toast.js`) says each act done, and stays up when the member changes tabs.
 
 ## How it works
 
@@ -40,14 +41,17 @@ servers' own fit either way. The region a POLITIC.PAK value names is `src/format
 `MapsFile.getRegionIndexAt` by a test, because the relay bundles `mapsFile.js`.
 
 **The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) lists the characters in play now,
-and every other one behind its toggle, with a search by character or account name. A character's page reads:
+and every other one behind its toggle, with a search by character or account name. Above the list stand the
+member's watchlist and the struck and banned accounts (below). A character's page reads, in this order:
 
 | Part | Route | What it holds |
 |---|---|---|
+| Direct chat | `/v1/staff/chat` and the thread's doors | while the player is online: lines only they read |
 | Record | `/v1/staff/character` | owner, last online, playing, place, levels, class and race, gold, wealth, renown, the account's silver, strikes, standing, trade hold |
 | Trends | `/v1/staff/character/trends` | gold and level by hour (the character's), renown by hour and silver by day (the account's), up to 30 days |
+| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Rename, Watch |
+| Staff notes | `/v1/staff/notes`, `notes/add` | the account's staff notes, and Add |
 | Items | `/v1/staff/character/items` | every piece in every list, named, with its hover card, and the pieces on hold |
-| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold, Remove silver |
 
 The list is `/v1/staff/characters { inactive?, q?, from? }`, 50 a page, on migration 0228's two indexes: the seated by
 their seat, the rest by their last save. Silver is the account's Marks, so its graph and its removal are the account's.
@@ -82,6 +86,62 @@ lastKind, mutedUntil, bannedUntil, banForever, next }], next }`. It lists every 
 `sanctions.js` `strikesOf` counts them: a mute or a ban inside the strike window, none voided. The account struck most
 lately comes first, 25 a page, paged by `lastAt:id` as the Banned list is. Moderators and Admins read it.
 
+**The moderation cards** (`staff/app/moderationCards.js`, `moderationModel.js`). Struck and Banned stand side by side
+above the list: `/v1/staff/struck` and `/v1/staff/banned`, each paged, Banned with Unban. A name in either, or in the
+watchlist, searches the list for that account. The watchlist reads `/v1/staff/watch` and `/v1/staff/watch/events`
+every `WATCH_POLL_MS` (60 s) as a poll: each watched player, playing or not, and the last day's reports, findings, big
+trades and sales. Watch and Stop watching on a character's Actions change it.
+
+**Direct chat** is the staff chat a freeze opens (`staffFreeze.js`), opened for any player online. The first line
+opens the thread (`/v1/staff/talk`) and the player joins on it. The player reads each line in their own Staff chat
+tab, drawn pink (`src/net/chat.js` `staff`, `ui/chatPanel.js` `staffline`); no one else sees it. The card reads the
+thread every `DIRECT_CHAT_POLL_MS` (5 s) as a poll, and Close chat ends a thread a freeze did not open.
+
+**A message's OK.** After Message, the page reads `/v1/staff/messages` for that player every `MESSAGE_POLL_MS`
+(10 s), as a poll, whatever tab is shown. When the player presses OK, a toast says so. It stops after
+`MESSAGE_WAIT_MS` (30 minutes), or at once when their game is too old to show the box.
+
+**Rename** (`/v1/staff/player/rename`) changes the character's name or the account's handle. The service refuses a
+name the game does not take, one another account holds, and any staff or title name.
+
+## The Reports tab
+
+`staff/app/reportsTab.js`, `reportsModel.js`. The open chat cases from `/v1/staff/cases`, most urgent first or newest
+first, each with its level and why, read again every 30 s as a poll. A case opened (`/v1/staff/case`) shows its
+lines with the reported player's and the AI check's flagged line marked, the reporters' reasons and notes, the AI
+verdict and the account's strike record. Claim and Let go hold the case; Mute, Ban and Dismiss are `staffCases.js`'s
+acts on that case, a Mute or Ban with its one-time click id. The ladder's next mute is chosen first.
+
+## The Settlements tab
+
+`staff/app/settlementsTab.js`, `settlementsModel.js`, and the service's `staffSettlement.js`. The search offers the
+Bay's towns from MAPS.BSA in this browser (`eventPlaces.js`, now with each town's map id) and every town a player's
+game has named (`/v1/staff/settlement/find`). The game builds the towns past the Bay itself, so the service learns
+their names only from the players' games: the first board the service answers in a town, the game sends its name and
+pixel once a page (`/v1/board/place`, `boardPlaces.js`). The newest word stands. A town nobody has stood in since is
+not found by name.
+
+**One town** (`/v1/staff/settlement { map, px?, py? }`) shows its live notes, hidden ones first, with Remove and
+Restore (`/v1/staff/board/moderate`); the notes removed in the last 30 days, with who removed them; and the open
+listings and auctions posted at its board's pixel, with Pull and Remove (`/v1/staff/market/pull`, `market/remove`).
+A removed note is kept in `board_notes_removed` (migration 0230) for `REMOVED_NOTE_KEEP_S`, by every moderator's
+Remove, the game's included. The next removal lets a copy past its days go, and no read shows one.
+
+## The Create Item tab
+
+`staff/app/itemTab.js`, `itemModel.js`. It reads the item list once (`/v1/staff/item/catalogue`). The member picks a
+character by name (an autocomplete over `/v1/staff/characters { q }`), an item by name, and its group, material,
+count or a letter's value where the item takes one. Enchantments come in two lists, powers and negative effects,
+up to the item maker's cap. Preview asks `/v1/staff/item/give` without `confirm`: the piece, its worth, its cost
+against its power, and the item law's findings. A piece the law finds is never given. Give sends the same body with
+`confirm`, a reason, a note and the `seq` the preview read; any change to the form asks for a new preview.
+
+## The Audit log tab
+
+`staff/app/auditTab.js`, `auditModel.js`. `/v1/staff/audit { act?, target?, actor?, before? }`, 50 a page, newest
+first: each row's time, act in plain words, target, who acted and their role, outcome, and a short detail line. It is
+an Admin's door (`staff.js` `auditPage`); the team, invites and cuts stay an owner's.
+
 ## The staff site's sign-in
 
 **Why a site of its own.** A script on the game's pages could read a staff session kept beside them. On its own site
@@ -101,6 +161,10 @@ Admin (`staff.js` `staffRole`; here Discord's admin role alone, since no handle 
 account no game account stands behind get `staff-login`: the door makes no account. Discord's own refusals pass
 through. Every staff door asks Discord again once its word is 15 minutes old (`STAFF_DISCORD_FRESH_S`), and so does
 the game for an account with a staff power.
+
+**Each act asks Discord.** An act asks Discord's word on the role as it runs (`staff.js` `staffActs`,
+`STAFF_ACT_FRESH_S`): any door `STAFF_READ_ROUTES` does not name, and a preview only once it is confirmed. Discord
+not confirming the role refuses the act (`discord-again`, or `staff-session` when the role is gone).
 
 **Its key row.** The session rides a `staff_keys` row labelled `Discord sign-in (staff site)`. Its `pub` is
 `discord-door:<account>:<handle>`, which is no key, so no extension signature opens it. An owner who forgets that key
@@ -213,3 +277,8 @@ its door against a made-up service, and its made-up answers. `model.test.js` hol
 holds the map's reads, its lines and its names, and `arena2pick.test.js` the chosen files. The mutant records are
 `tools/mutants/staff-discord-door.json` and
 `tools/mutants/staff-characters.json` and `tools/mutants/staff-settings.json`.
+
+`staffportal.test.js` holds the per-act Discord check, the audit log's Admin door, the town naming and the
+Settlements doors; `boardplace_client.test.js` the game's naming and the pink staff line. The page's tabs are held by
+`staffmoderation_page.test.js`, `staffreports_page.test.js`, `staffaudit_page.test.js`,
+`staffsettlements_page.test.js` and `staffitem_page.test.js`.

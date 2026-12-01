@@ -26,8 +26,9 @@ function slotName(bytes, at) {
 }
 
 /**
- * Every town in MAPS.BSA, region by region in the file's order: `{ name, region, regionName, loc, px, py, kind }`, `loc`
- * its location index in its region, `px`/`py` its map pixel. An empty array for bytes that are no MAPS.BSA.
+ * Every town in MAPS.BSA, region by region in the file's order: `{ name, region, regionName, loc, mapId, px, py, kind }`,
+ * `loc` its location index in its region, `mapId` its map id, `px`/`py` its map pixel. An empty array for bytes that are
+ * no MAPS.BSA.
  * @param {Uint8Array|null|undefined} mapsBytes
  */
 export function bayTownsOf(mapsBytes) {
@@ -58,7 +59,9 @@ export function bayTownsOf(mapsBytes) {
       const longitude = (bitfield & 0x1ffffff) >>> 8;
       const latitude = (tableView.getInt32(rowAt + 8, true) & 0xffffff) >>> 8;
       const py = 499 - Math.trunc(latitude / 128); // BAY-OWN: MAPS.BSA's own latitude, on the Bay's own map
-      towns.push({ name, region, regionName: REGION_NAMES[region] ?? '', loc: location, px: Math.trunc(longitude / 128), py, kind });
+      // the map id keys the town's notice board, as the game's own place rows key it (bayPlaces.js)
+      const mapId = tableView.getInt32(rowAt, true) >>> 0;
+      towns.push({ name, region, regionName: REGION_NAMES[region] ?? '', loc: location, mapId, px: Math.trunc(longitude / 128), py, kind });
     }
   }
   return towns;

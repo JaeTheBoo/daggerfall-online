@@ -182,8 +182,8 @@
   {
     "name": "SCALE4c-frame-reads-again",
     "file": "src/scenes/world.js",
-    "old": "heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS)));",
-    "new": "heartbeatPart(() => { const id = townPanel.boardTown(FRAME_LIVE_MS); if (id != null) noticeBook.read(id); return id; }));",
+    "old": "heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS), townPanel.boardPlaceReader(FRAME_LIVE_MS)));",
+    "new": "heartbeatPart(() => { const id = townPanel.boardTown(FRAME_LIVE_MS); if (id != null) noticeBook.read(id); return id; }, townPanel.boardPlaceReader(FRAME_LIVE_MS)));",
     "tests": [
       "test/net/scale4c.test.js"
     ],

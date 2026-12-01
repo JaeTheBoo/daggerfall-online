@@ -339,7 +339,8 @@ import { commitDecorBatch } from './decorBatch.js';   // DECOR-BATCH: one Confir
 import { decorUse } from './decorAccess.js';   // DECOR-ACCESS: who may use a container or a station
 import { DECOR_BATCH_BYTES } from '../../src/net/decorLaw.js';
 import { gateStrikeStatement, gateStrikeAnswer, raidStrikeStatement, combatStrikeAnswer, raidStrikeRid, deedStatements, deedAnswer, deedEvent, marksOf, marksCardOf, exchangeMarks, depositGuildMarks, withdrawGuildMarks, marksReport, serpentStrikeStatement, serpentStrikeAnswer, findMarks, starStrikeStatement, starStrikeRid } from './marks.js';   // MARKS1: the server's currency; SILVER-WAYS: a raid's silver and a guild's deeds
-import { readBoard, pinNote, takeDownNote, reportNote, moderateNote, postNotice, removeNotice } from './board.js';   // NOTICE1: the Notice Board
+import { readBoard, pinNote, takeDownNote, reportNote, moderateNote, postNotice, removeNotice, boardOpenFor } from './board.js';   // NOTICE1: the Notice Board
+import { nameBoardPlace } from './boardPlaces.js';   // a town's board named by the player's game, for the staff page's Settlements
 import { craftWritBoard, deliverCraftWrit } from './craftWrits.js';   // CRAFT-WRITS: the guilds' asks of a crafter
 import { profState, profPixels, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
@@ -622,7 +623,7 @@ const BOARD_STATUS = Object.freeze({
   'guild-rank': 403, 'guilds-need-account': 403,
   'no-note': 404, 'no-notice': 404, 'note-no-guild': 404,
   'notes-full': 409,
-  'board-rate': 429, 'board-ops-rate': 429,
+  'board-rate': 429, 'board-ops-rate': 429, 'bad-place': 400,
 });
 /** TOWN-ECON TE2: each town refusal's status - a guest 403, the hour's reports spent 429, no relay key 503, a bad shape 400
  *  (the default). */
@@ -2228,6 +2229,7 @@ const service = {
         if (request.method !== 'POST') return no('method', 405, origin);
         const act = {
           '/v1/board/read': () => readBoard(ctx, who.player, env, body.map),
+          '/v1/board/place': () => (boardOpenFor(who.player, env) ? nameBoardPlace(ctx, who.player, body) : { error: 'board-closed' }),
           '/v1/board/pin': () => pinNote(ctx, who.player, env, body),
           '/v1/board/take-down': () => takeDownNote(ctx, who.player, env, body.id),
           '/v1/board/report': () => reportNote(ctx, who.player, env, body.id),

@@ -339,7 +339,7 @@ test('STAFF-PANEL2-FIX 8: CUTTING OFF A STAFF MEMBER holds at every door - the s
     assert.deepEqual((await s.staff('/v1/staff/login', { handle: 'Asynian', password: PASSWORD, ...(await s.asy.key.proof('login', 'Asynian')) })).body, { error: 'staff-login' });
     const team = (await s.staff('/v1/staff/team', {}, s.chief.session)).body.team.find((p) => p.handle === 'Asynian');
     assert.deepEqual([team.role, team.suspended], ['moderator', true]);
-    assert.deepEqual((await s.staff('/v1/staff/mod/add', { handle: 'Asynian' }, s.chief.session)).body, { error: 'staff-suspended' });
+    assert.equal((await s.staff('/v1/staff/mod/add', { handle: 'Asynian' }, s.chief.session)).status, 404, 'no door adds a Moderator back');
     // an Admin cut off: no developer either, and no Dev glyph
     assert.ok((await glyphs(s.g.Devvy.secret)).includes('dev'));
     assert.equal((await s.staff('/v1/staff/cut', { handle: 'Devvy' }, s.chief.session)).status, 200);

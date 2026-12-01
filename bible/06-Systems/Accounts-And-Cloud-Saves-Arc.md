@@ -144,7 +144,8 @@ nothing without Discord, such as `staff_mod` copied with live's data.
 (`titles.js` `powerList`): no Developer, owner or Moderator, no Dungeon Master or Shadow Fang command, no report
 reader, builder or approver, and no order. A new account takes its name from Discord, so anyone with a tester role
 could take a listed name nobody holds. A power there comes from Discord's admin role (`DISCORD_ADMIN_ROLES`) or the
-account's own `staff_mod`. A title that is only worn still comes from its list. A new account never takes a name any
+account's own `staff_mod`, which no door adds any more. A title that is only worn still comes from its list.
+A new account never takes a name any
 list names (`listedHandles`), neither from Discord nor by registering; it takes the name with two digits instead.
 
 **Discord's admin role counts only there.** `players.discord_admin` keeps Discord's word at the last sign-in or
@@ -156,7 +157,7 @@ the token taken back) sets it to 0 along with dropping the token.
 and so does the game for an account with a staff power of its own, `discord_admin` or `staff_mod`
 (`discordGate`). Past that the service asks Discord again with the kept token, as the game does when its day is up.
 A role taken away in Discord refuses the very request that learned it (`staff-session`), and the staff site's
-sign-in reads Discord's word anew each time. Signing out everywhere (`closeAllSessions`) ends the account's staff
+sign-in reads Discord's word anew each time. A staff act asks it anew as the act runs (`staff.js` `staffActs`). Signing out everywhere (`closeAllSessions`) ends the account's staff
 sessions with its game ones.
 
 The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord

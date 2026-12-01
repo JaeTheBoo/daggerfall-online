@@ -6,16 +6,25 @@ import { createData, gateOf } from './data.js';
 import { createMetricsTab } from './metricsTab.js';
 import { createEventsTab } from './eventsTab.js';
 import { createCharactersTab } from './charactersTab.js';
+import { createReportsTab } from './reportsTab.js';
+import { createSettlementsTab } from './settlementsTab.js';
+import { createItemTab } from './itemTab.js';
+import { createAuditTab } from './auditTab.js';
 import { createSettingsTab } from './settingsTab.js';
 import { createStaffDoor, discordReturnOf } from './staffDoor.js';
 import { signInLine } from './signInGate.js';
 import { actionsMockAnswer } from './actionsMock.js';
+import { createToaster } from './toast.js';
 
 /** The tabs, in order. A tab is a name and a maker; another staff tool is one more row here. */
 const TABS = [
   { key: 'metrics', words: 'Metrics', make: createMetricsTab },
   { key: 'events', words: 'Events', make: createEventsTab },
   { key: 'characters', words: 'Characters', make: createCharactersTab },
+  { key: 'reports', words: 'Reports', make: createReportsTab },
+  { key: 'settlements', words: 'Settlements', make: createSettlementsTab },
+  { key: 'create-item', words: 'Create Item', make: createItemTab },
+  { key: 'audit', words: 'Audit log', make: createAuditTab },
   { key: 'settings', words: 'Settings', make: createSettingsTab },
 ];
 /** The metrics' refusals that still leave the staff tabs to try. */
@@ -87,12 +96,13 @@ async function boot() {
     status.classList.toggle('warn', warn);
   };
   const view = h('main');
+  const toaster = createToaster();
   const made = new Map();
   const buttons = new Map();
   function select(key) {
     const tab = tabs.find((t) => t.key === key) ?? tabs[0];
     live?.stop?.();
-    if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, staff, onGate: shut, setStatus }));
+    if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, staff, onGate: shut, setStatus, toast: toaster.show }));
     live = made.get(tab.key);
     for (const [k, b] of buttons) b.setAttribute('aria-selected', String(k === tab.key));
     fill(view, live.el);
@@ -112,6 +122,7 @@ async function boot() {
       h('button', { class: 'btn', type: 'button', onclick: () => live?.refresh?.() }, 'Refresh'),
     ),
     view,
+    toaster.el,
   );
   select(tabs[0].key);
 }

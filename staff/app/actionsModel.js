@@ -160,9 +160,10 @@ export function locationWords(location, placeWordsOf) {
 
 /**
  * The acts a character's record offers. Unban, Lift mute, Unfreeze and Lift hold only while they stand; Ban, Mute
- * and Freeze only while they do not; the rest always. @param {any} record @param {number} nowSeconds
+ * and Freeze only while they do not; Stop watching only while the member watches the account; the rest always.
+ * @param {any} record @param {number} nowSeconds @param {{ watched?: boolean }} [member]
  */
-export function characterActs(record, nowSeconds) {
+export function characterActs(record, nowSeconds, { watched = false } = {}) {
   const standing = record?.standing ?? {};
   const banned = standing.bannedUntil > nowSeconds;
   const acts = [banned ? 'unban' : 'ban'];
@@ -170,7 +171,7 @@ export function characterActs(record, nowSeconds) {
   acts.push(standing.frozenUntil > nowSeconds ? 'unfreeze' : 'freeze');
   acts.push('message', 'signout');
   acts.push(record?.character?.held ? 'unhold' : 'tradehold');
-  acts.push('gold', 'silver');
+  acts.push('gold', 'silver', 'rename', watched ? 'unwatch' : 'watch');
   return acts;
 }
 

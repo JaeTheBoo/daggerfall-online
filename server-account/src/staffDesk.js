@@ -652,7 +652,7 @@ export async function staffDesk(ctx, env, path, body, who, audit) {
       typeof body.id === 'string'
         ? await db.prepare('SELECT author FROM board_notes WHERE id = ?1').bind(body.id).first()
         : null;
-    const r = await moderateNote({ db }, me, env, body.id, act);
+    const r = await moderateNote({ db, nowS }, me, env, body.id, act);
     const target = note?.author ?? null;
     if ('error' in r) {
       await audit(`board-${act}`, target, { ...detail, error: r.error }, { outcome: 'failed' }).run();

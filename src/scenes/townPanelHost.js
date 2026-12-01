@@ -74,7 +74,7 @@ export function createTownPanelHost(host) {
     placedAt = -Infinity;
   /** AUDIT FB1029g P3: the town the Notice Board's heartbeat reads, stamped from this frame - above the modal gate, so
    *  in a town's buildings too (it rode the exterior frame alone, and indoors the board was never read). */
-  let stamp = /** @type {{ mapId: number | null, at: number } | null} */ (null);
+  let stamp = /** @type {{ mapId: number | null, town: PanelTown | null, at: number } | null} */ (null);
   const here = () => {
     try {
       return host.town();
@@ -122,12 +122,20 @@ export function createTownPanelHost(host) {
     boardTown(/** @type {number} */ liveMs) {
       return stamp && now() - stamp.at < liveMs ? stamp.mapId : null;
     },
+    /** A reader of that town's map id, MAPS name and map pixel, while `boardTown(liveMs)` names it: the service learns
+     *  the board's name from them (net/noticeBook.js namePlace). */
+    boardPlaceReader(/** @type {number} */ liveMs) {
+      return () => {
+        const town = stamp && now() - stamp.at < liveMs ? stamp.town : null;
+        return town ? { mapId: town.mapId, name: town.name, px: town.px, py: town.py } : null;
+      };
+    },
     /** Shown, its lines read again, or taken down - once a frame. Made at the first frame, not the first town: the HUD's
      *  editor (ui/hud/hudLayout.js) stands it as a preview to move wherever the player is (Mac's HUD-PREVIEW). */
     frame() {
       const t = now();
       const town = here();
-      if (!stamp || t - stamp.at >= STAMP_MS) stamp = { mapId: town ? town.mapId : null, at: t };
+      if (!stamp || t - stamp.at >= STAMP_MS) stamp = { mapId: town ? town.mapId : null, town, at: t };
       if (!host.doc && typeof document === 'undefined') return;
       const view = made();
       if (t - placedAt >= TOWN_PANEL_READ_MS) {

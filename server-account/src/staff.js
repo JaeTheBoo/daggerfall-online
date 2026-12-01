@@ -12,8 +12,8 @@
 //    of the service's clock.
 // 3. The roles, asked fresh on every request (titles.js): Admin is a developer, Moderator anyone canModerate lets in.
 //    Where Discord is the only way in, no handle list grants a role (titles.js powerList): Admin is Discord's admin role.
-//    An Admin may also add and remove Moderators from the panel: `players.staff_mod`, bound to the account, beside
-//    MODERATOR_HANDLES - the config's own stay the config's, and the panel removes only the ones it added.
+//    An Admin may also remove a Moderator the panel once added (`players.staff_mod`), never one the config names, and
+//    adds none: Moderators are to come from a Discord role. Where Discord is the only way in, each act asks the role anew.
 // A key is bound to the account AND the handle it was registered under, so a rename that hands a listed handle to
 // another account (0134) hands it no way in. A key forgotten or cut is REVOKED, never deleted: its row stays, so it never
 // signs in again and its spent seconds stay spent - an owner's config key too, which the config cannot bring back.
@@ -69,6 +69,7 @@ import { staffOrder, staffOrderKeys, ORDER_PATH, ORDER_KEY_ROUTES } from './staf
 import { staffDiscordDoor, STAFF_DISCORD_ROUTES } from './staffDiscordDoor.js';   // the staff site's own sign-in through Discord   // an order signed outside the panel, and the keys that sign it
 import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
+import { staffSettlement, SETTLEMENT_ROUTES } from './staffSettlement.js';
 import { discordLoginOf, discordGate, STAFF_DISCORD_FRESH_S } from './discordLogin.js';
 
 /** The header a staff session rides in - never `authorization`, which is the game's. */
@@ -112,6 +113,32 @@ export const STAFF_AUDIT_KEEP_S = 30 * 24 * 60 * 60;
 /** A read of the audit log, the team or the moderators is written once in this, a member and a view, whatever its page
  *  (a review of the PR: every read, and every page of one, was a row). */
 export const STAFF_READ_ROW_S = 10 * 60;
+
+/** How old Discord's word on the role may be when an act runs: an act reads it anew unless it was read this second. */
+export const STAFF_ACT_FRESH_S = 0;
+/** The staff doors that only read. Every other door acts, and an act asks Discord's word on the role first. */
+export const STAFF_READ_ROUTES = Object.freeze(new Set([
+  '/v1/staff/me', '/v1/staff/keys', '/v1/staff/team', '/v1/staff/mods', '/v1/staff/audit',
+  '/v1/staff/cases', '/v1/staff/case', '/v1/staff/strikes', '/v1/staff/struck', '/v1/staff/banned',
+  '/v1/staff/notes', '/v1/staff/watch', '/v1/staff/watch/events', '/v1/staff/settings', '/v1/staff/ai-score',
+  '/v1/staff/board/reported', '/v1/staff/market/reported', '/v1/staff/players', '/v1/staff/player', '/v1/staff/player/devices',
+  '/v1/staff/status', '/v1/staff/home', '/v1/staff/limits', '/v1/staff/trade-holds', '/v1/staff/findings', '/v1/staff/gains',
+  '/v1/staff/evidence', '/v1/staff/item/catalogue', '/v1/staff/characters', '/v1/staff/character', '/v1/staff/character/trends',
+  '/v1/staff/character/items', '/v1/staff/chat/world', '/v1/staff/config', '/v1/staff/census', '/v1/staff/census/find',
+  '/v1/staff/census/jumps', '/v1/staff/contested', '/v1/staff/contested/piece', '/v1/staff/econ/stream', '/v1/staff/econ/harvests',
+  '/v1/staff/econ/economy', '/v1/staff/econ/guilds', '/v1/staff/econ/shop', '/v1/staff/messages', '/v1/staff/events', '/v1/staff/net',
+  '/v1/staff/monsters', '/v1/staff/reactions', '/v1/staff/claude/list', '/v1/staff/claude/digest', '/v1/staff/order-key/list',
+  '/v1/staff/freezes', '/v1/staff/chat', '/v1/staff/chats', '/v1/staff/settlement/find', '/v1/staff/settlement',
+]));
+/** The doors that only show their act until it is sent with `confirm: true`. */
+const STAFF_PREVIEW_ROUTES = Object.freeze(new Set(['/v1/staff/rollback', '/v1/staff/item/purge-dupes', '/v1/staff/item/take',
+  '/v1/staff/item/revoke', '/v1/staff/item/give']));
+/**
+ * Whether a staff request acts, so Discord must confirm the role as it runs. A door no list names acts, so a new door
+ * is checked until it is listed as a read. @param {string} path @param {any} body
+ */
+export const staffActs = (path, body) =>
+  path !== '/v1/staff/logout' && !STAFF_READ_ROUTES.has(path) && !(STAFF_PREVIEW_ROUTES.has(path) && body?.confirm !== true);
 
 /** What an extension signs: what it is doing ('login' or 'enroll'), the handle, and the second it signed at. */
 export const staffWords = (/** @type {'login'|'enroll'} */ what, /** @type {string} */ lc, /** @type {number} */ ts) => `dfo-staff:v1:${what}:${lc}:${ts}`;
@@ -164,6 +191,7 @@ export const STAFF_STATUS = Object.freeze({
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
   // where Discord is the only way in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
   'discord-only': 403, 'discord-again': 403,
+  'bad-board': 400,   // the staff page's Settlements (staffSettlement.js): no town's board has that map id
   // the staff site's Discord sign-in (staffDiscordDoor.js): Discord's own words, and a sign-in that ran out
   'discord-state': 404, 'discord-declined': 403, 'discord-member': 403, 'discord-role': 403, 'discord-down': 502,
 });
@@ -173,13 +201,13 @@ export const STAFF_STATUS = Object.freeze({
  * game's own refusal (`discord-only`, `discord-again`). The staff doors take no game session, so the game's door never
  * asks this for them: each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S (discordLogin.js).
  * A word renewed here is written onto `player` too (its `discord_admin`), so the request that renewed it reads the role
- * anew.
- * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number }} player
+ * anew. An act (`act`) holds the word to STAFF_ACT_FRESH_S instead, so Discord confirms the role as the act runs.
+ * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number }} player @param {{ act?: boolean }} [how]
  */
-export async function staffDiscordRefusal(ctx, env, player) {
+export async function staffDiscordRefusal(ctx, env, player, { act = false } = {}) {
   const discord = discordLoginOf(env);
   if (!discord?.only) return null;
-  const staffWord = { ...discord, freshS: Math.min(discord.freshS, STAFF_DISCORD_FRESH_S) };
+  const staffWord = { ...discord, freshS: Math.min(discord.freshS, act ? STAFF_ACT_FRESH_S : STAFF_DISCORD_FRESH_S) };
   const link = await ctx.db.prepare('SELECT checked_at FROM discord_signins WHERE player = ?').bind(player.id).first();
   if (link && link.checked_at + staffWord.freshS >= ctx.nowS) return null;
   const refusal = await discordGate(ctx, staffWord, player.id);
@@ -438,7 +466,7 @@ export async function staffRoute(ctx, env, path, body, { ip, token }) {
   if (!who) return { error: 'staff-session' };
   // as the game's sign-out does, the panel's stays open to a member Discord refuses
   if (path !== '/v1/staff/logout') {
-    const gone = await staffStillHeld(ctx, env, who);
+    const gone = await staffStillHeld(ctx, env, who, { act: staffActs(path, body) });
     if (gone) return gone;
   }
   if (ORDER_KEY_ROUTES.includes(path)) return staffOrderKeys(ctx, env, path, body, who);
@@ -448,10 +476,10 @@ export async function staffRoute(ctx, env, path, body, { ip, token }) {
 /**
  * Discord's word asked again where it is the only way in, and the role read after it: null, with `who.role` and
  * `who.owner` set anew, or the refusal. A word just renewed may have taken the role away, so this request is refused.
- * @param {any} ctx @param {any} env @param {any} who a live staff session (staffSession)
+ * @param {any} ctx @param {any} env @param {any} who a live staff session (staffSession) @param {{ act?: boolean }} [how]
  */
-async function staffStillHeld(ctx, env, who) {
-  const discordNo = await staffDiscordRefusal(ctx, env, who.player);
+async function staffStillHeld(ctx, env, who, how = {}) {
+  const discordNo = await staffDiscordRefusal(ctx, env, who.player, how);
   if (discordNo) return discordNo;
   const role = staffRole(who.player, env);
   if (!role || (doorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };
@@ -538,12 +566,13 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (HIDDEN_ROUTES.includes(path)) return staffHidden(ctx, env, path, body, who, audit);   // STAFF-PANEL5-HIDDEN: Hide me and Show myself (staffHidden.js)
   if (CLAUDE_ROUTES.includes(path)) return staffClaude(ctx, env, path, body, who, audit);   // Claude: Admins read, CLAUDE_ORDER_HANDLES decide
   if (FREEZE_ROUTES.includes(path)) return staffFreeze(ctx, env, path, body, who, audit);   // STAFF-PANEL5-FREEZE: freeze (Admins) and the staff chat (both)
+  if (SETTLEMENT_ROUTES.includes(path)) return staffSettlement(ctx, env, path, body, who, audit);   // the staff page's Settlements: Admins'
 
   // ═══ THE ADMINS' DOORS: THE PANEL'S MODERATORS ═══
-  // /v1/staff/mods lists them; /v1/staff/mod/add and /mod/remove { handle } - a registered account, not banned, not staff
-  // already. One the config names (MODERATOR_HANDLES, a moderating title, an Admin) is the config's to remove, never the
-  // panel's. Removed, a member holding no other role loses every key, session and invite, as a cut does.
-  if (path === '/v1/staff/mods' || path === '/v1/staff/mod/add' || path === '/v1/staff/mod/remove') {
+  // /v1/staff/mods lists them; /v1/staff/mod/remove { handle } takes one away. No door adds one: Moderators are to come
+  // from a Discord role. One the config names (MODERATOR_HANDLES, a moderating title, an Admin) is the config's to remove,
+  // never the panel's. Removed, a member holding no other role loses every key, session and invite, as a cut does.
+  if (path === '/v1/staff/mods' || path === '/v1/staff/mod/remove') {
     if (who.role !== 'admin') return denied('staff-admin');
     if (path === '/v1/staff/mods') {
       // STAFF-PANEL-SPEED: the read and its audit row in one trip, one transaction - never shown without its row
@@ -553,16 +582,6 @@ export async function staffDispatch(ctx, env, path, body, who) {
     const lc = handleLc(body.handle);
     const target = lc ? await db.prepare('SELECT * FROM players WHERE handle_lc = ?').bind(lc).first() : null;
     if (!target?.handle) return { error: 'no-player' };
-    if (path === '/v1/staff/mod/add') {
-      if (staffRole(target, env)) return { error: 'staff-already' };
-      if (staffSuspended(target)) return { error: 'staff-suspended' };   // STAFF-PANEL2-FIX: an owner's cut, an owner's invite to lift
-      if (isBanned(target, nowS)) return { error: 'staff-banned' };
-      const [, set] = await db.batch([
-        audit('mod-add', target.id, { handle: target.handle }, { okIf: { sql: 'EXISTS (SELECT 1 FROM players WHERE id = ? AND staff_mod = 0)', args: [target.id] } }),
-        db.prepare('UPDATE players SET staff_mod = 1 WHERE id = ? AND staff_mod = 0').bind(target.id),
-      ]);
-      return set.meta.changes ? { ok: true, handle: target.handle } : { error: 'staff-already' };
-    }
     if (target.staff_mod !== 1) return { error: staffRole(target, env) ? 'staff-config' : 'no-staff' };
     if (staffRole({ ...target, staff_mod: 0 }, env)) return { error: 'staff-config' };   // the config holds them still
     const hashes = await sessionHashes(db, target.id);
@@ -577,6 +596,8 @@ export async function staffDispatch(ctx, env, path, body, who) {
     await cutPush(ctx, env, target.id, hashes, false);
     return { ok: true, handle: target.handle };
   }
+
+  if (path === '/v1/staff/audit') return who.role === 'admin' ? auditPage(db, body, audit) : denied('staff-admin');
 
   // ═══ THE OWNERS' DOORS ═══
   if (!who.owner) return denied('staff-owner');
@@ -636,9 +657,16 @@ export async function staffDispatch(ctx, env, path, body, who) {
     ]);
     return { ok: true, handle: target.handle, role, invite: code, expiresAt: until };
   }
-  // /v1/staff/audit { actor?, target?, act?, before?, limit? } - newest first; the read is itself a row, once in
-  // STAFF_READ_ROW_S a view (its filters) whatever its page - `before` is the caller's word, so a read that named one
-  // was a read left unwritten (the fourth review of the PR: any `before` past the newest row is the first page)
+  return { error: 'not-found' };
+}
+
+/**
+ * /v1/staff/audit { actor?, target?, act?, before?, limit? } - an Admin's: newest first. The read is itself a row, once in
+ * STAFF_READ_ROW_S a view (its filters) whatever its page. `before` is the caller's word, so a page that names one is
+ * written down too: any `before` past the newest row is the first page.
+ * @param {any} db @param {any} body @param {(act: string, target?: string|null, detail?: object|null, how?: object) => any} audit
+ */
+async function auditPage(db, body, audit) {
   const str = (/** @type {unknown} */ v) => (typeof v === 'string' && v ? v.slice(0, 64) : null);
   const before = Number.isSafeInteger(body.before) && body.before > 0 ? body.before : null;
   const limit = Number.isSafeInteger(body.limit) ? Math.min(Math.max(body.limit, 1), STAFF_AUDIT_PAGE) : STAFF_AUDIT_PAGE;

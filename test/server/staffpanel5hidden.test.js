@@ -208,7 +208,7 @@ test('STAFF-PANEL5-HIDDEN: THE MARK LAPSES WITH THE SESSION - a sign-out (one se
     assert.deepEqual(await Promise.all(s.pushed.map(verify)), [tabSub, undefined], 'the cut member\'s');
     assert.equal((await verifyOrder(s.pushed[1], s.identityPublic, { subtle, nowS: nowS(), kind: 'staffcut' })).claims?.s, s.raw.prepare('SELECT id FROM players WHERE handle = ?').get('Tabbyvish').id);
     // a Moderator the panel added, then removed
-    assert.equal((await s.staff('/v1/staff/mod/add', { handle: 'Sylvia' }, s.chief.session)).status, 200);
+    s.raw.prepare("UPDATE players SET staff_mod = 1 WHERE handle = 'Sylvia'").run();   // a Moderator an older panel added
     await s.enrol('Sylvia');
     assert.equal(claimsOf((await s.mint('Sylvia')).body.token).hd, 1, 'a panel Moderator is hidden too');
     const [sylSub] = await s.subsOf('Sylvia');
@@ -397,7 +397,7 @@ test('STAFF-PANEL5-HIDDEN-R2: A MODERATOR REMOVED AND A STAFF MEMBER CUT ARE ORD
   try {
     const hides = () => s.pushed.map(claimsOf).filter((o) => o.o === 'hide').map((o) => o.s);
     const SYL = s.game.Sylvia;
-    assert.equal((await s.staff('/v1/staff/mod/add', { handle: 'Sylvia' }, s.chief.session)).status, 200);
+    s.raw.prepare("UPDATE players SET staff_mod = 1 WHERE handle = 'Sylvia'").run();   // a Moderator an older panel added
     const syl = await s.enrol('Sylvia');
     const login = async () => {
       const r = await s.staff('/v1/staff/login', { handle: 'Sylvia', password: PASSWORD, ...(await syl.key.proof('login', 'Sylvia')) });

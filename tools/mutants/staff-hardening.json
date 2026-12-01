@@ -82,7 +82,7 @@
   {
     "name": "STAFF-DISCORD-a-day-old",
     "file": "server-account/src/staff.js",
-    "old": "freshS: Math.min(discord.freshS, STAFF_DISCORD_FRESH_S) }",
+    "old": "freshS: Math.min(discord.freshS, act ? STAFF_ACT_FRESH_S : STAFF_DISCORD_FRESH_S) }",
     "new": "freshS: discord.freshS }",
     "why": "a role taken away in Discord keeps the staff doors open for a day",
     "tests": [

@@ -411,16 +411,6 @@
     ]
   },
   {
-    "name": "STAFF-PANEL2-FIX-cut-added-back",
-    "file": "server-account/src/staff.js",
-    "old": "      if (staffSuspended(target)) return { error: 'staff-suspended' };",
-    "new": "      if (false) return { error: 'staff-suspended' };",
-    "why": "a member cut off added back as a Moderator past the owner",
-    "tests": [
-      "test/server/staffpanel2fix.test.js"
-    ]
-  },
-  {
     "name": "STAFF-PANEL2-FIX-cut-unshown",
     "file": "server-account/src/staff.js",
     "old": "        suspended: staffSuspended(p),",
