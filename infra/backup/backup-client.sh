@@ -3,6 +3,7 @@
 #   install        reads the store's bundle on stdin and installs restic, SQLite's own tools and the timer
 #   run            takes one backup (the timer does this)
 #   deploy COMMIT  takes one before a deploy, named by the commit it deploys (beta-stack.sh does this)
+#   keep NAME      takes one the upkeep never thins, tagged kept and NAME (live-swap.sh does this)
 #   restore ID     puts a snapshot's state back, and keeps the state it replaces beside it
 # ssh ubuntu@CI_BOX sudo cat /srv/backup/secrets/game-server.bundle |
 #   ssh debian@GAME_SERVER sudo bash /srv/dfo/app/infra/backup/backup-client.sh install
@@ -22,7 +23,15 @@ TOOLS_DIRECTORY=/usr/local/lib/dfo-backup/$SQLITE_TOOLS
 FIRST_DATABASES=(v3/d1 v3/r2)
 # Taken as they are: small, and written only by a deploy. The checkout and ARENA2 come back from git and fetch-data.sh.
 KEPT_PATHS=("$BETA_DIRECTORY/secrets" "$BETA_DIRECTORY/relay.conf" /etc/caddy /var/lib/caddy /etc/dfo-ops)
-KEPT_PATTERNS=('/etc/systemd/system/dfo-*')
+# The box's SSH host keys, which the Discord secret's workflow pins, and the keys whose other half GitHub holds: the
+# secret door's and the checkout's deploy key. A new box that takes them back needs no change on GitHub.
+IDENTITY_PATHS=(/var/lib/dfodoor/.ssh /srv/dfo/.ssh)
+KEPT_PATTERNS=('/etc/systemd/system/dfo-*' '/etc/ssh/ssh_host_*')
+# The watch's silences, which Alertmanager writes whole each time.
+WATCH_PATHS=(/var/lib/prometheus/alertmanager)
+# Written while the box runs, so each is copied by SQLite like the state's databases, never read as a plain file.
+SIDE_DATABASES=(/var/lib/grafana/grafana.db)
+SIDE_STAGE_DIRECTORY=$STAGE_DIRECTORY/side
 GAME_SERVICES=(dfo-beta-relay.target dfo-beta-accounts dfo-beta-gs)
 
 fail() {
@@ -107,6 +116,21 @@ stage_databases() {
   echo "copied $database_count databases from $STATE_DIRECTORY"
 }
 
+# Copies each of SIDE_DATABASES whole with SQLite's own backup, which a write during the copy cannot tear. Each copy
+# sits under the stage at its own path, so a restore folder shows where it goes back.
+stage_side_databases() {
+  local database replica quick_check
+  for database in "${SIDE_DATABASES[@]}"; do
+    replica=$SIDE_STAGE_DIRECTORY$database
+    rm -f "$replica"
+    if [ ! -e "$database" ]; then continue; fi
+    mkdir -p "$(dirname "$replica")"
+    "$TOOLS_DIRECTORY/sqlite3" -readonly "$database" ".backup '$replica'"
+    quick_check=$("$TOOLS_DIRECTORY/sqlite3" -readonly "$replica" 'PRAGMA quick_check')
+    [ "$quick_check" = ok ] || fail "the copy of $database is damaged: $quick_check"
+  done
+}
+
 # Tells the box's watch when a backup last reached the store, for the BackupLate alert.
 write_success_metric() {
   [ -d "$TEXTFILE_DIRECTORY" ] || return 0
@@ -119,14 +143,15 @@ write_success_metric() {
   mv "$metric_file.tmp" "$metric_file"
 }
 
-# Takes one snapshot: the stage's database copies, the rest of the state as files, and KEPT_PATHS. The save files
+# Takes one snapshot: the stage's database copies, the rest of the state as files, and the kept paths. The save files
 # never change once written, so each snapshot sends only the new ones.
 run_backup() {
   load_settings
   take_backup_lock
   stage_databases
+  stage_side_databases
   local backup_paths=("$STAGE_DIRECTORY/state" "$STATE_DIRECTORY") tag_arguments=() path pattern tag
-  for path in "${KEPT_PATHS[@]}"; do
+  for path in "${KEPT_PATHS[@]}" "${IDENTITY_PATHS[@]}" "${WATCH_PATHS[@]}" "$SIDE_STAGE_DIRECTORY"; do
     if [ -e "$path" ]; then backup_paths+=("$path"); fi
   done
   for pattern in "${KEPT_PATTERNS[@]}"; do
@@ -244,6 +269,14 @@ deploy_backup() {
   run_backup predeploy "commit-$commit"
 }
 
+# The upkeep thins only the timer's snapshots and the deploys', so one under any other tag stays until removed by hand.
+keep_backup() {
+  local name=${1:-}
+  [[ $name =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || fail "keep needs a name of lowercase letters, digits and dashes"
+  case "$name" in timer | predeploy) fail "$name is a tag the upkeep thins: choose another name" ;; esac
+  run_backup kept "$name"
+}
+
 # Puts a snapshot's state in place of the box's, with the services stopped. The state it replaces is moved aside,
 # not deleted. A new box has no keys yet, so it takes the snapshot's too; a box that has keys keeps its own.
 restore_snapshot() {
@@ -294,9 +327,10 @@ case "${1:-}" in
   install) install_client ;;
   run) run_backup timer ;;
   deploy) deploy_backup "${2:-}" ;;
+  keep) keep_backup "${2:-}" ;;
   restore) restore_snapshot "${2:-}" ;;
   *)
-    echo "usage: $0 install|run|deploy COMMIT|restore SNAPSHOT" >&2
+    echo "usage: $0 install|run|deploy COMMIT|keep NAME|restore SNAPSHOT" >&2
     exit 2
     ;;
 esac

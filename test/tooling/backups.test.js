@@ -124,3 +124,70 @@ test('backups: the scripts parse', { skip: bashMissing }, () => {
     assert.equal(result.status, 0, `${script}: ${result.stderr}`);
   }
 });
+
+/** A shell function's body, from its opening line to the brace that closes it at the start of a line. */
+const functionBody = (script, name) =>
+  new RegExp(`^${name}\\(\\) \\{\\n([\\s\\S]*?)\\n\\}`, 'm').exec(script)?.[1] ?? '';
+
+test("backups: each snapshot holds the box's SSH identity and the keys whose other half GitHub holds", () => {
+  const secretDoor = read('infra/beta/secret-door.sh');
+  const boxBase = read('infra/beta/box-base.sh');
+  const identity = shellArray(client, 'IDENTITY_PATHS');
+  const doorHome = `/var/lib/${shellValue(secretDoor, 'DOOR_USER')}`;
+  assert.match(secretDoor, /--home-dir "\/var\/lib\/\$DOOR_USER"/, "secret-door.sh gives its user that home");
+  assert.ok(identity.includes(`${doorHome}/.ssh`), "the secret door's key");
+  const checkoutHome = /useradd .*--home-dir (\S+) .* dfo$/m.exec(boxBase)?.[1];
+  assert.ok(checkoutHome, "box-base.sh makes the checkout's user");
+  assert.ok(identity.includes(`${checkoutHome}/.ssh`), "the checkout's deploy key");
+  const patterns = shellArray(client, 'KEPT_PATTERNS').map((word) => word.replace(/'/g, ''));
+  assert.ok(patterns.includes('/etc/ssh/ssh_host_*'), 'the host keys the Discord secret workflow pins');
+  assert.match(
+    functionBody(client, 'run_backup'),
+    /"\$\{IDENTITY_PATHS\[@\]\}" "\$\{WATCH_PATHS\[@\]\}" "\$SIDE_STAGE_DIRECTORY"/,
+    'each of them goes into the snapshot',
+  );
+});
+
+test("backups: Grafana's database is copied by SQLite, never read as a file while Grafana writes it", () => {
+  const sideDatabases = shellArray(client, 'SIDE_DATABASES');
+  assert.ok(sideDatabases.includes('/var/lib/grafana/grafana.db'));
+  const readAsFiles = [...shellArray(client, 'KEPT_PATHS'), ...shellArray(client, 'IDENTITY_PATHS'), ...shellArray(client, 'WATCH_PATHS')];
+  for (const database of sideDatabases) {
+    const holder = readAsFiles.find((path) => database.startsWith(`${path}/`) || database === path);
+    assert.equal(holder, undefined, `${database} is read as a plain file through ${holder}`);
+  }
+  assert.match(functionBody(client, 'run_backup'), /stage_databases\n\s*stage_side_databases/);
+});
+
+const sqliteShell = spawnSync('sqlite3', ['-version']).status === 0 ? '' : 'no sqlite3 here';
+
+test("backups: a side database's copy is whole and sits under the stage at its own path", { skip: bashMissing || sqliteShell }, () => {
+  const folder = mkdtempSync(join(tmpdir(), 'backup-side-'));
+  try {
+    const database = join(folder, 'live', 'grafana.db');
+    mkdirSync(join(folder, 'live'));
+    spawnSync('sqlite3', [database, 'CREATE TABLE dashboard (title TEXT); INSERT INTO dashboard VALUES (\'boxes\');']);
+    const clientPath = fileURLToPath(new URL('../../infra/backup/backup-client.sh', import.meta.url));
+    const run = `source "$1"; TOOLS_DIRECTORY=$(dirname "$(command -v sqlite3)"); SIDE_STAGE_DIRECTORY=$2/side
+      SIDE_DATABASES=("$3" "$2/absent.db"); stage_side_databases`;
+    const staged = spawnSync('bash', ['-c', run, '_', clientPath, folder, database], { encoding: 'utf8' });
+    assert.equal(staged.status, 0, staged.stderr);
+    const replica = join(folder, 'side', database);
+    const titles = spawnSync('sqlite3', ['-readonly', replica, 'SELECT title FROM dashboard'], { encoding: 'utf8' });
+    assert.equal(titles.stdout.trim(), 'boxes');
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('backups: a kept snapshot carries tags the upkeep never thins', { skip: bashMissing }, () => {
+  const thinnedTags = [...upkeep.matchAll(/restic forget .*--tag (\S+)/g)].map((match) => match[1]).sort();
+  assert.deepEqual(thinnedTags, ['predeploy', 'timer'], 'the upkeep thins only these');
+  assert.match(functionBody(client, 'keep_backup'), /run_backup kept "\$name"/);
+  const clientPath = fileURLToPath(new URL('../../infra/backup/backup-client.sh', import.meta.url));
+  for (const name of ['timer', 'predeploy', 'Has Spaces', '']) {
+    const kept = spawnSync('bash', ['-c', 'source "$1"; keep_backup "$2"', '_', clientPath, name], { encoding: 'utf8' });
+    assert.equal(kept.status, 1, `"${name}" is refused before any backup runs`);
+    assert.match(kept.stderr, /keep needs a name|a tag the upkeep thins/);
+  }
+});
