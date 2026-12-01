@@ -94,7 +94,7 @@ const passOf = (/** @type {Response} */ res) => new URLSearchParams(new URL(res.
 /** One sign-in as a page makes it: started, Discord's way back followed as `code`, collected. */
 async function signIn(/** @type {any} */ S, /** @type {string} */ code, { ticked = true } = {}) {
   const verifier = b64url(globalThis.crypto.getRandomValues(new Uint8Array(32)));
-  const { state, url } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), ...(ticked ? ACCEPTED : {}) })).body;
+  const { state, url } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), back: 'page', ...(ticked ? ACCEPTED : {}) })).body;
   discord.sent[code] = new URL(url).searchParams.get('code_challenge');
   const pass = passOf(await S.fetch(`${BASE}/v1/auth/discord/callback?state=${state}&code=${code}`));
   return (await S.call('/v1/auth/discord/finish', { state, verifier, label: 'test', pass })).body;

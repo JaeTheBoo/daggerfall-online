@@ -28,7 +28,9 @@
 // migration 0151's indexes, and every list pages (`from`, answered `next`).
 import { displayName, devicesOf, closeAllSessions, handleRefusal, wornNameRefusal, isMuted } from './accounts.js';
 import { findAccount, strikesOf, isBanned } from './sanctions.js';
-import { canModerate, handleList } from './titles.js';
+import { canModerate, listedHandles } from './titles.js';
+
+export { listedHandles };
 import { REALM_ID_RE, REALM_PLAYING_S, realmSaveTextOf, realmNameOf, mustChange } from './realm.js';
 import { possessedItemLists, ledgerKeyOf } from './judge.js';
 import { receiptOf } from './review.js';
@@ -111,23 +113,6 @@ const lawStands = (c) => c?.law_sig != null && !lawExcused(c.law_excused, c.law_
 /** A stored law finding that names a piece - the item law's (its list and place), a craft's or a forged id's - is the
  *  Equipment tab's; the rest (the level, attributes, skills, gold: judge.js characterFindings) the Skills tab's. @param {any} f */
 export const isPieceFinding = (f) => f?.list != null || f?.code === 'provenance' || f?.code === 'uid';
-
-/** EVERY HANDLE A ROLE OR TITLE LIST NAMES - any `*_HANDLES` the config holds (titles.js, staff.js OWNER_HANDLES), and the
- *  handles DISCORD_MODERATORS and OWNER_KEYS bind - folded as the lists fold them (design doc, Weak spots: "Rename can hand
- *  out power, because role lists are handles"). @param {any} env */
-export function listedHandles(env) {
-  const out = new Set();
-  for (const [k, v] of Object.entries(env ?? {})) {
-    if (k.endsWith('_HANDLES')) for (const h of handleList(v)) out.add(h);
-    if (k === 'DISCORD_MODERATORS' || k === 'OWNER_KEYS') {
-      for (const pair of String(v ?? '').split(',')) {
-        const h = pair.split(':')[k === 'OWNER_KEYS' ? 0 : 1]?.trim().toLowerCase();
-        if (h) out.add(h);
-      }
-    }
-  }
-  return out;
-}
 
 /**
  * WHAT GOES FIRST ON A PROFILE - each tab's count of what is open, its level and the words that say why, and `first`, the

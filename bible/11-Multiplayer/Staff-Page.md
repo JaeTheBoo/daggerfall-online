@@ -96,7 +96,7 @@ once. A sign-in the game began is never taken here, and one begun here never ope
 
 **Who it lets in.** The door is a path only where Discord is the only way in, its settings are whole and
 `STAFF_DISCORD_PAGE` is an https page; else it answers 404. Each sign-in reads Discord's word on the role anew. An
-Admin (`staff.js` `staffRole`) gets an ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator gets
+Admin (`staff.js` `staffRole`; here Discord's admin role alone, since no handle list grants a role) gets an ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator gets
 `staff-admin`, written down as a refused sign-in. An account no list names, a banned one, the suggestions account and a Discord
 account no game account stands behind get `staff-login`: the door makes no account. Discord's own refusals pass
 through. Every staff door asks Discord again once its word is 15 minutes old (`STAFF_DISCORD_FRESH_S`).

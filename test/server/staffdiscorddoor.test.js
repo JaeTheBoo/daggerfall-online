@@ -134,7 +134,7 @@ test('the door lets in an Aedra alone: no account is made, and a player, a Moder
   assert.deepEqual(Object.values(await player.signIn()).slice(0, 2), [401, { error: 'staff-login' }], 'a player on no list');
 
   const moderator = await stand([DISCORD_PLAYER_ROLE]);
-  moderator.service.env.MODERATOR_HANDLES = moderator.handle;
+  moderator.database.prepare('UPDATE players SET staff_mod = 1 WHERE id = ?').run(moderator.signedIn.id);
   assert.deepEqual(Object.values(await moderator.signIn()).slice(0, 2), [403, { error: 'staff-admin' }], 'a Moderator is no Aedra');
   const refusedRow = moderator.database.prepare("SELECT detail, outcome FROM staff_audit WHERE act = 'login-refused'").get();
   assert.deepEqual([JSON.parse(String(refusedRow?.detail)).why, refusedRow?.outcome], ['discord-door-moderator', 'denied']);
@@ -161,7 +161,7 @@ test("a forgotten door key stays shut, an Aedra Discord no longer names is off, 
   const session = (await demoted.signIn()).body.session;
   demoted.who.roles = [DISCORD_PLAYER_ROLE];
   assert.deepEqual(Object.values(await demoted.signIn()).slice(0, 2), [401, { error: 'staff-login' }], 'Discord read anew at each sign-in');
-  demoted.service.env.MODERATOR_HANDLES = demoted.handle;
+  demoted.database.prepare('UPDATE players SET staff_mod = 1 WHERE id = ?').run(demoted.signedIn.id);
   assert.deepEqual(Object.values(await staffCall(demoted.service, '/v1/staff/me', {}, session)), [401, { error: 'staff-session' }], "a door session is an Admin's alone");
 
   // a session the game door opened, on the key row it made: refused, and gone

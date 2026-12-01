@@ -10,10 +10,10 @@
 //    private half never leaves it; the service keeps the public half (staff_keys) and checks a signature over the
 //    handle and the second it was made (staffWords). A signature works once (`last_ts`) and only within STAFF_SIG_S
 //    of the service's clock.
-// 3. The role lists the service already keeps, asked fresh on every request (titles.js): Admin is DEVELOPER_HANDLES,
-//    Moderator anyone canModerate lets in. A handle off a list is off
-//    the panel at its next click. An Admin may also add and remove Moderators from the panel: `players.staff_mod`, bound to the account, beside MODERATOR_HANDLES - the
-//    config's own stay the config's, and the panel removes only the ones it added.
+// 3. The roles, asked fresh on every request (titles.js): Admin is a developer, Moderator anyone canModerate lets in.
+//    Where Discord is the only way in, no handle list grants a role (titles.js powerList): Admin is Discord's admin role.
+//    An Admin may also add and remove Moderators from the panel: `players.staff_mod`, bound to the account, beside
+//    MODERATOR_HANDLES - the config's own stay the config's, and the panel removes only the ones it added.
 // A key is bound to the account AND the handle it was registered under, so a rename that hands a listed handle to
 // another account (0134) hands it no way in. A key forgotten or cut is REVOKED, never deleted: its row stays, so it never
 // signs in again and its spent seconds stay spent - an owner's config key too, which the config cannot bring back.
@@ -43,7 +43,7 @@
 // write than a wrong one - a clock to guess a password by, from as many addresses as an attacker holds.
 import { verifyPassword, mintRecoveryCode, canonicalCode } from './password.js';
 import { mintId, mintSecret, hashSecret, displayName, overRate, clearRate, overAccountRate } from './accounts.js';
-import { isDeveloper, canModerate, handleList, developerHandles, moderatorHandles, staffSuspended, TIER_LISTS, MOD_TIERS } from './titles.js';
+import { isDeveloper, canModerate, developerHandles, moderatorHandles, powerList, staffSuspended, tierList, MOD_TIERS } from './titles.js';
 import { isBanned, pushLaw, staffCutOrder } from './sanctions.js';
 import { staffCases, CASE_ROUTES } from './staffCases.js';
 import { staffDesk, DESK_ROUTES } from './staffDesk.js';   // STAFF-PANEL3-DESK: notes, the watchlist, your settings, and the Admins' notice, scorecard and reported notes
@@ -205,7 +205,7 @@ export function staffRole(player, env) {
   return canModerate(player, env) ? 'moderator' : null;
 }
 /** An owner: staff, and on OWNER_HANDLES. @param {any} player @param {any} env */
-export const isOwner = (player, env) => !!staffRole(player, env) && handleList(env?.OWNER_HANDLES).has(String(player.handle).toLowerCase());
+export const isOwner = (player, env) => !!staffRole(player, env) && powerList(env, 'OWNER_HANDLES').has(String(player.handle).toLowerCase());
 
 /** OWNER_KEYS, read: `handle:publicKey` pairs, the key raw Ed25519 in base64url. @param {any} env */
 export function ownerKeys(env) {
@@ -222,7 +222,7 @@ export const configKey = (player, env, pub) => typeof pub === 'string' && isOwne
 /** Every handle a role list names - the team an owner manages. @param {any} env */
 function staffHandles(env) {
   const all = new Set([...developerHandles(env), ...moderatorHandles(env)]);
-  for (const t of MOD_TIERS) for (const h of handleList(env?.[TIER_LISTS[/** @type {keyof typeof TIER_LISTS} */ (t)]])) all.add(h);
+  for (const t of MOD_TIERS) for (const h of tierList(/** @type {any} */ (t), env)) all.add(h);
   return [...all];
 }
 

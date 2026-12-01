@@ -29,7 +29,7 @@
 // reports wait, unread, until a handle is written there.
 // ═══════════════════════════════════════════════════════════════════
 import { mintId, displayName, overRate } from './accounts.js';
-import { handleList } from './titles.js';
+import { powerList } from './titles.js';
 import {
   reportWordsOf,
   reportContextOf,
@@ -48,7 +48,7 @@ import {
 export const isReportReader = (player, env) =>
   typeof player?.handle === 'string' &&
   !!player.handle &&
-  handleList(env?.REPORT_READER_HANDLES).has(player.handle.toLowerCase());
+  powerList(env, 'REPORT_READER_HANDLES').has(player.handle.toLowerCase());
 
 /** A row's head as its reporter's list shows it. */
 const headOf = (/** @type {any} */ row) => ({

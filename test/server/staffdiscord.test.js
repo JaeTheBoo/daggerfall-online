@@ -1,8 +1,9 @@
 // The Staff Panel where Discord is the only way in (server-account/src/staff.js staffDiscordRefusal). The panel's doors
 // take no game session, so each asks Discord's word itself: a password and an extension key open nothing for an account
 // no Discord account stands behind, such as a moderator copied from live with `staff_mod` set and a key of their own.
-// A member whose word went stale is refused at the next request and may still sign out, and an order from outside the
-// panel asks the same. Where Discord is not the only way in, the panel signs in as it always has.
+// A member whose word went stale is refused at the next request and may still sign out. A handle list makes no one
+// staff there, so neither the listed owner nor an order key the order list allowed opens anything. Where Discord is not
+// the only way in, the panel signs in as it always has.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
@@ -40,9 +41,10 @@ async function keyPair() {
 }
 
 /**
- * The service with an owner, SirMcMobdon, whose extension key the config names, and Asynian, a moderator only by the
- * `staff_mod` column, as live's data brings one. Both registered with a password before Discord became the only way
- * in, and neither with a Discord account behind it yet. `discordOnly` false leaves the sign-in as live has it.
+ * The service with an owner, SirMcMobdon, whose role and extension key the handle lists name, and Asynian, a moderator
+ * only by the `staff_mod` column, as live's data brings one. Both registered with a password, and neither with a
+ * Discord account behind it yet. While the lists still count, the owner signs in and invites Asynian, as on live
+ * before Discord became the only way in. `discordOnly` false leaves the sign-in as live has it.
  */
 async function stand({ discordOnly = true } = {}) {
   const ownerKey = await keyPair();
@@ -53,7 +55,6 @@ async function stand({ discordOnly = true } = {}) {
   const moderator = await service.registered('Asynian');
   const database = service.env.DB._raw;
   database.prepare('UPDATE players SET staff_mod = 1 WHERE id = ?').run(moderator.id);
-  if (discordOnly) Object.assign(service.env, DISCORD_ONLY);
   /** A staff door, as the panel asks it. */
   const staff = async (path, body = {}, token = null) => {
     const response = await service.fetch(`https://accounts.invalid${path}`, {
@@ -64,59 +65,62 @@ async function stand({ discordOnly = true } = {}) {
     return { status: response.status, body: await response.json().catch(() => null) };
   };
   const login = async (handle, key) => staff('/v1/staff/login', { handle, password: PASSWORD, ...(await key.proof('login', handle)) });
+  const ownerSession = (await login('SirMcMobdon', ownerKey)).body.session;
+  const invite = await staff('/v1/staff/invite', { handle: 'Asynian' }, ownerSession);
+  assert.equal(invite.status, 200, JSON.stringify(invite.body));
+  if (discordOnly) Object.assign(service.env, DISCORD_ONLY);
+  const moderatorKey = await keyPair();
+  /** Asynian's extension enrols its key with the owner's invite. */
+  const enrol = async () => staff('/v1/staff/enroll', { handle: 'Asynian', password: PASSWORD, invite: invite.body.invite, ...(await moderatorKey.proof('enroll', 'Asynian')) });
   /** A Discord account behind `playerId`, its role last read `ageS` ago, with no refresh token to renew it by. */
   const linkDiscord = (playerId, ageS = 0) => {
     database.prepare('INSERT OR REPLACE INTO discord_signins (player, discord_id, name, checked_at) VALUES (?, ?, ?, ?)')
       .run(playerId, `9000000000000001${database.prepare('SELECT COUNT(*) AS count FROM discord_signins').get().count}`, 'Tester', nowS() - ageS);
   };
   const staleDiscord = (playerId) => database.prepare('UPDATE discord_signins SET checked_at = ? WHERE player = ?').run(nowS() - DISCORD_FRESH_S - 60, playerId);
-  return { service, database, staff, login, linkDiscord, staleDiscord, owner, moderator, ownerKey };
+  return { service, database, staff, login, enrol, linkDiscord, staleDiscord, owner, moderator, ownerKey, moderatorKey, ownerSession };
 }
 
 test('a password and an extension key open no panel for an account with no Discord account behind it', async () => {
   const t = await stand();
-  assert.deepEqual(Object.values(await t.login('SirMcMobdon', t.ownerKey)), [403, { error: 'discord-only' }], 'the owner, before signing in through Discord');
-  t.linkDiscord(t.owner.id);
-  const ownerSession = await t.login('SirMcMobdon', t.ownerKey);
-  assert.equal(ownerSession.status, 200, JSON.stringify(ownerSession.body));
-
-  // an owner's invite is not spent by an enrolment Discord refuses, so the moderator can use it once linked
-  const invite = await t.staff('/v1/staff/invite', { handle: 'Asynian' }, ownerSession.body.session);
-  assert.equal(invite.status, 200, JSON.stringify(invite.body));
-  const moderatorKey = await keyPair();
-  const enrol = async () => t.staff('/v1/staff/enroll', { handle: 'Asynian', password: PASSWORD, invite: invite.body.invite, ...(await moderatorKey.proof('enroll', 'Asynian')) });
-  assert.deepEqual(Object.values(await enrol()), [403, { error: 'discord-only' }]);
+  // an invite is not spent by an enrolment Discord refuses, so the moderator can use it once linked
+  assert.deepEqual(Object.values(await t.enrol()), [403, { error: 'discord-only' }]);
   assert.equal(t.database.prepare('SELECT COUNT(*) AS count FROM staff_invites').get().count, 1, 'the invite still stands');
   t.linkDiscord(t.moderator.id);
-  assert.equal((await enrol()).status, 200);
+  assert.equal((await t.enrol()).status, 200);
 
   // the state a moderator copied from live arrives in: staff_mod, a password and a key, and no Discord account
   t.database.prepare('DELETE FROM discord_signins WHERE player = ?').run(t.moderator.id);
-  assert.deepEqual(Object.values(await t.login('Asynian', moderatorKey)), [403, { error: 'discord-only' }]);
+  assert.deepEqual(Object.values(await t.login('Asynian', t.moderatorKey)), [403, { error: 'discord-only' }]);
 
   // the refusal comes only after the password and key are right: a wrong password is the panel's one word, as ever
-  const wrongPassword = await t.staff('/v1/staff/login', { handle: 'Asynian', password: 'not the password', ...(await moderatorKey.proof('login', 'Asynian')) });
+  const wrongPassword = await t.staff('/v1/staff/login', { handle: 'Asynian', password: 'not the password', ...(await t.moderatorKey.proof('login', 'Asynian')) });
   assert.deepEqual(Object.values(wrongPassword), [401, { error: 'staff-login' }]);
+});
+
+test('an owner the handle lists made is no staff member where Discord is the only way in, and holds no session', async () => {
+  const t = await stand();
+  t.linkDiscord(t.owner.id);
+  assert.deepEqual(Object.values(await t.login('SirMcMobdon', t.ownerKey)), [401, { error: 'staff-login' }], 'its key and password right');
+  assert.deepEqual(Object.values(await t.staff('/v1/staff/me', {}, t.ownerSession)), [401, { error: 'staff-session' }], 'the session it had is gone');
 });
 
 test('a session is refused once its member\'s Discord word is stale, and may still sign out', async () => {
   const t = await stand();
-  t.linkDiscord(t.owner.id);
-  const { session } = (await t.login('SirMcMobdon', t.ownerKey)).body;
+  t.linkDiscord(t.moderator.id);
+  const { session } = (await t.enrol()).body;
   assert.equal((await t.staff('/v1/staff/me', {}, session)).status, 200);
-  t.staleDiscord(t.owner.id);
+  t.staleDiscord(t.moderator.id);
   assert.deepEqual(Object.values(await t.staff('/v1/staff/me', {}, session)), [403, { error: 'discord-again' }]);
-  assert.deepEqual(Object.values(await t.staff('/v1/staff/players', { query: 'Asy' }, session)), [403, { error: 'discord-again' }]);
+  assert.deepEqual(Object.values(await t.staff('/v1/staff/players', { query: 'Sir' }, session)), [403, { error: 'discord-again' }]);
   assert.equal((await t.staff('/v1/staff/logout', {}, session)).status, 200, 'signing out stays open');
-  assert.equal(t.database.prepare('SELECT COUNT(*) AS count FROM staff_sessions').get().count, 0);
+  assert.equal(t.database.prepare('SELECT COUNT(*) AS count FROM staff_sessions WHERE player_id = ?').get(t.moderator.id).count, 0);
 });
 
-test('an order from outside the panel runs only while its member\'s Discord word stands', async () => {
-  const t = await stand();
-  t.linkDiscord(t.owner.id);
-  const { session } = (await t.login('SirMcMobdon', t.ownerKey)).body;
+test('an order key the order list allowed runs nothing once Discord is the only way in', async () => {
+  const t = await stand({ discordOnly: false });
   const orderKey = await keyPair();
-  assert.equal((await t.staff('/v1/staff/order-key/add', { publicKey: orderKey.publicKey, label: 'project' }, session)).status, 200);
+  assert.equal((await t.staff('/v1/staff/order-key/add', { publicKey: orderKey.publicKey, label: 'project' }, t.ownerSession)).status, 200);
   let lastSecond = 0;
   const order = async (path) => {
     const second = Math.max(nowS(), lastSecond + 1);
@@ -125,11 +129,12 @@ test('an order from outside the panel runs only while its member\'s Discord word
     const signature = base64url(new Uint8Array(await subtle.sign({ name: 'Ed25519' }, orderKey.pair.privateKey, encoder.encode(words))));
     return t.staff('/v1/staff/order', { handle: 'SirMcMobdon', ts: second, path, body: {}, sig: signature });
   };
-  assert.equal((await order('/v1/staff/me')).status, 200);
-  t.staleDiscord(t.owner.id);
+  assert.equal((await order('/v1/staff/me')).status, 200, 'where the lists count');
+  Object.assign(t.service.env, DISCORD_ONLY);
+  t.linkDiscord(t.owner.id);
   assert.deepEqual(Object.values(await order('/v1/staff/me')), [401, { error: 'staff-login' }], 'an order\'s refusal is its one word');
   const written = t.database.prepare("SELECT detail FROM staff_audit WHERE act = 'login-refused' ORDER BY at DESC LIMIT 1").get();
-  assert.equal(JSON.parse(written.detail).why, 'order-discord', 'and it is written down, as a valid signature refused is');
+  assert.equal(JSON.parse(written.detail).why, 'order-role', 'and it is written down, as a valid signature refused is');
 });
 
 test('where Discord is not the only way in, the panel signs in as it always has', async () => {

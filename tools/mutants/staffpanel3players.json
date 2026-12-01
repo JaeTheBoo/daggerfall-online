@@ -381,7 +381,7 @@
   },
   {
     "name": "STAFF-PANEL3-PLAYERS-lists-developers-only",
-    "file": "server-account/src/staffPlayers.js",
+    "file": "server-account/src/titles.js",
     "old": "if (k.endsWith('_HANDLES'))",
     "new": "if (k === 'DEVELOPER_HANDLES')",
     "why": "a title list's handle not refused",
@@ -391,7 +391,7 @@
   },
   {
     "name": "STAFF-PANEL3-PLAYERS-owner-keys-wrong-half",
-    "file": "server-account/src/staffPlayers.js",
+    "file": "server-account/src/titles.js",
     "old": "k === 'OWNER_KEYS' ? 0 : 1",
     "new": "1",
     "why": "an owner key read by its key, not its handle",

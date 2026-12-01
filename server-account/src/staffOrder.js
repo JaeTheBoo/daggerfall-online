@@ -5,11 +5,12 @@
 // (staff.js staffDispatch): every role, owner, claim and rate check is unchanged, and every audit row carries via.
 // Sign-in, key, invite, owner-key and order-key doors are refused here. The signature covers the handle, the second and a
 // hash of the path and body: dfo-staff:v1:order:<handle>:<ts>:<sha256 hex of path, a newline and the body as canonical JSON>.
+// Where Discord is the only way in, no order runs: CLAUDE_ORDER_HANDLES is a handle list, which grants nothing there.
 import { mintId, overRate, clearRate } from './accounts.js';
-import { handleList } from './titles.js';
+import { powerList } from './titles.js';
 import { isBanned } from './sanctions.js';
 import { STAFF_ROUTES } from './service.js';
-import { staffRole, refused, auditStatement, staffDiscordRefusal, STAFF_IP_MAX, STAFF_TRY_MAX, STAFF_TRY_WINDOW_S, STAFF_SIG_S } from './staff.js';
+import { staffRole, refused, auditStatement, STAFF_IP_MAX, STAFF_TRY_MAX, STAFF_TRY_WINDOW_S, STAFF_SIG_S } from './staff.js';
 import { HIDDEN_ROUTES } from './staffHidden.js';
 import { FOLLOW_ROUTES } from './staffFollow.js';
 
@@ -43,7 +44,7 @@ const b64 = (/** @type {unknown} */ text) => {
   if (typeof text !== 'string' || !/^[\w-]+$/.test(text)) return null;
   try { return Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0)); } catch { return null; }
 };
-const onList = (/** @type {any} */ env, /** @type {any} */ player) => typeof player?.handle === 'string' && handleList(env?.CLAUDE_ORDER_HANDLES).has(player.handle.toLowerCase());
+const onList = (/** @type {any} */ env, /** @type {any} */ player) => typeof player?.handle === 'string' && powerList(env, 'CLAUDE_ORDER_HANDLES').has(player.handle.toLowerCase());
 
 /**
  * POST /v1/staff/order { handle, ts, path, body, sig } - the door's answer, or `{ error }`. A refusal is the one word
@@ -73,8 +74,6 @@ export async function staffOrder(ctx, env, body, address, dispatch) {
   if (!key) return refused(ctx, player, role, null);
   // a valid signature: from here a refusal is written down
   if (!role || !onList(env, player) || isBanned(player, nowS)) return refused(ctx, player, role, 'order-role');
-  // where Discord is the only way in, an order runs only for a member a panel sign-in would let in
-  if (await staffDiscordRefusal(ctx, env, player)) return refused(ctx, player, role, 'order-discord');
   if (FORBIDDEN.has(body.path) || !STAFF_ROUTES.has(body.path)) return refused(ctx, player, role, 'order-path');
   // the second taken in the statement that checks it is newer - a signature replayed, or two racing, one gets in
   const took = await db.prepare('UPDATE staff_order_keys SET last_ts = ?, last_used = ? WHERE id = ? AND last_ts < ? AND revoked_at IS NULL').bind(body.ts, nowS, key.id, body.ts).run();

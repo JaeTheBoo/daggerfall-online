@@ -200,27 +200,29 @@ test('the page that began a sign-in is the only one that collects it', async () 
 /** A request from the network address `ip`, as Caddy names it to the service. */
 const from = (/** @type {any} */ S, /** @type {string} */ ip, /** @type {string} */ path, /** @type {any} */ body = undefined) =>
   S.fetch(`https://accounts.invalid${path}`, body === undefined ? { headers: { 'cf-connecting-ip': ip } } : { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify(body) });
-const PLAYER_IP = '198.51.100.7';
 const ELSEWHERE_IP = '203.0.113.9';
 
-test('a link one player began and another followed signs in nobody, where the sign-in named no way back: only the address the browser came back from collects it', async () => {
+test("a sign-in that names no way back is refused at its start: only a web page in the player's own browser could collect it", async () => {
+  const S = await standService(ON);
+  const word = b64url(new Uint8Array(32).fill(4));
+  for (const back of [undefined, null, '', 'nowhere']) {
+    const begun = await from(S, ELSEWHERE_IP, '/v1/auth/discord/start', { challenge: await hashed(word), ...(back === undefined ? {} : { back }), ...ACCEPTED });
+    assert.deepEqual([begun.status, await begun.json()], [400, { error: 'body' }], String(back));
+  }
+  assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_logins').get().n, 0, 'nothing was begun');
+});
+
+test("a sign-in whose way back the config no longer names is collected by nobody, and Discord's code is never spent", async () => {
   const S = await standService(ON);
   discord.people.ivy = { id: '800000000000000033', username: 'ivy', name: 'Ivy', roles: [QA] };
-  const ivy = await signIn(S, 'ivy', { ticked: true });
-  const sessions = () => S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM sessions WHERE player_id = ?').get(ivy.finished.body.id).n;
-  const before = sessions();
-  const word = b64url(new Uint8Array(32).fill(4));
-  const begun = await (await from(S, ELSEWHERE_IP, '/v1/auth/discord/start', { challenge: await hashed(word) })).json();
+  const word = b64url(new Uint8Array(32).fill(6));
+  const begun = (await S.call('/v1/auth/discord/start', { challenge: await hashed(word), back: 'page', ...ACCEPTED })).body;
   followedAs('ivy', begun.url);
-  const page = await from(S, PLAYER_IP, `/v1/auth/discord/callback?state=${begun.state}&code=ivy`);
-  assert.equal(page.status, 200, 'the old way back shows the player how it went');
-  for (let tries = 0; tries < 3; tries++) {
-    const asked = await from(S, ELSEWHERE_IP, '/v1/auth/discord/finish', { state: begun.state, verifier: word });
-    assert.equal(asked.status, 404, 'the word from another address opens nothing');
-  }
-  assert.equal(sessions(), before, 'no session was opened for the player');
-  const there = await from(S, PLAYER_IP, '/v1/auth/discord/finish', { state: begun.state, verifier: word });
-  assert.equal(there.status, 200, 'the address the browser came back from collects it, so nothing above spent the sign-in');
+  S.env.DISCORD_LOGIN_PAGE = 'https://game.invalid/elsewhere/';
+  const page = await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${begun.state}&code=ivy`);
+  assert.equal(page.status, 400, 'the sign-in ran out');
+  assert.equal(page.headers.get('location'), null, 'the browser is sent nowhere');
+  assert.equal(S.env.DB._raw.prepare('SELECT outcome FROM discord_logins WHERE state = ?').get(begun.state).outcome, null, "Discord's word was never asked");
 });
 
 test('a link one player began and another followed signs in nobody: the pass goes only to the browser Discord sent back', async () => {
