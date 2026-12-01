@@ -1,6 +1,6 @@
 // The Iliac Bay's own land for the staff's map. The Bay's ground is the game's data, which never ships in a build,
 // so the page reads it from this browser: the game's own store where the page shares the game's address, else the
-// files an Aedra chose for this site (arena2Pick.js). With none it draws the Bay's authored shape, a sketch.
+// files an Admin chose for this site (arena2Pick.js). With none it draws the Bay's authored shape, a sketch.
 import { WoodsFile, MAP_WIDTH, MAP_HEIGHT } from '../../src/formats/woodsFile.js';
 import { PakFile } from '../../src/formats/pakFile.js';
 import { CLIMATES, REGION_NAMES, BAY_REGION_COUNT } from '../../src/formats/mapsTables.js';

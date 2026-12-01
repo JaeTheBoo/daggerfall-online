@@ -466,9 +466,13 @@ test("where the config names Discord's admin roles, an account that holds one is
   assert.deepEqual(discordLoginOf({ ...ON, DISCORD_ADMIN_ROLES: 'not-a-role, 12' })?.admins, []);
 });
 
-test("the beta's config names Aedra as the role whose holders are admins, among the roles that get in", () => {
-  assert.equal(BETA_DISCORD.admins.length, 1);
-  assert.ok(BETA_DISCORD.roles.includes(BETA_DISCORD.admins[0]), 'an admin is one who gets in');
+test("the beta's config names Project Lead and Lead Developer as the roles whose holders are admins, among the roles that get in", () => {
+  const projectLead = '1565712600707375134';
+  const leadDeveloper = '1567392274487189655';
+  const aedra = '1347304895283200081';
+  assert.deepEqual(BETA_DISCORD.admins, [projectLead, leadDeveloper]);
+  assert.ok(BETA_DISCORD.admins.every((role) => BETA_DISCORD.roles.includes(role)), 'an admin is one who gets in');
+  assert.ok(BETA_DISCORD.roles.includes(aedra) && !BETA_DISCORD.admins.includes(aedra), 'Aedra gets in, with no admin powers');
   const vars = varsOf(['[vars]', ...betaDiscordVars()].join('\n'));
   assert.equal(vars.DISCORD_ADMIN_ROLES, BETA_DISCORD.admins.join(','));
   assert.deepEqual(discordLoginOf(vars)?.admins, [...BETA_DISCORD.admins]);

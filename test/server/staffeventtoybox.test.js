@@ -1,4 +1,4 @@
-// The staff page's toybox op (server-account/src/staffEvents.js `op: 'toybox'`): an Aedra's staff session stages an
+// The staff page's toybox op (server-account/src/staffEvents.js `op: 'toybox'`): an Admin's staff session stages an
 // invasion or a dragon attack through the toybox's own staging (devEvents.js stageToyboxEvent), taken by the hub's real
 // law; each staging is written down on the session's key; a Moderator's staff session and a request with no session are
 // refused before the relay is asked; and the staged event lists and ends as every staff event does.
@@ -80,7 +80,7 @@ async function moderatorSession(service) {
   return token;
 }
 
-test("the staff page's toybox op: an Aedra stages an invasion and a dragon attack, written down on the session's key", async () => {
+test("the staff page's toybox op: an Admin stages an invasion and a dragon attack, written down on the session's key", async () => {
   const service = await stand();
   try {
     const opened = (await ownerStaffSession(service, 'Chief')).body;
@@ -126,7 +126,7 @@ test("a Moderator's staff session and a request with no session are refused the 
     const asNobody = await service.staff('/v1/staff/event', { op: 'toybox', kind: 'dragon', city: BAY_TOWN }, null);
     assert.deepEqual([asNobody.status, asNobody.body], [401, { error: 'staff-session' }]);
     const asGameSession = await service.staff('/v1/staff/event', { op: 'toybox', kind: 'dragon', city: BAY_TOWN }, service.chief.secret);
-    assert.equal(asGameSession.status, 401, "a game secret is no staff session, an Aedra's either");
+    assert.equal(asGameSession.status, 401, "a game secret is no staff session, an Admin's either");
     assert.equal(service.relayDoor.pushed, 0);
     assert.equal(service.database.prepare('SELECT COUNT(*) AS n FROM staff_events').get().n, 0);
   } finally {

@@ -1,5 +1,5 @@
 // @ts-check
-// The staff page's chat box: World chat's recent lines, read off the relay's hub, and a red line an Aedra says to
+// The staff page's chat box: World chat's recent lines, read off the relay's hub, and a red line an Admin says to
 // everyone online, exactly as the game's own /red says one (no name). Both are an Admin's alone, asked here as well as
 // at the game door, because the panel's own sessions and its signed orders reach these routes too. The hub hears each
 // as a signed order of its own kind (net/identityToken.js mintStaffChatOrder, server/src/staffChat.js). A red line is

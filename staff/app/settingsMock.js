@@ -86,7 +86,7 @@ function mockGroups() {
       title: 'Status limits',
       state: 'ok',
       settings: [
-        { system: 'limits', key: 'load.rps', kind: 'limit', words: 'Where the status tile for requests a second turns amber, then red.', values: 'Two numbers, 0 or more, amber no higher than red.', value: { amber: 200, red: 400 }, held: true, by: 'Mock Aedra', at: 1, editable: true },
+        { system: 'limits', key: 'load.rps', kind: 'limit', words: 'Where the status tile for requests a second turns amber, then red.', values: 'Two numbers, 0 or more, amber no higher than red.', value: { amber: 200, red: 400 }, held: true, by: 'Mock Admin', at: 1, editable: true },
         { system: 'limits', key: 'players.tabs', kind: 'limit', words: 'Where the status tile for tabs at play turns amber, then red.', values: 'Two numbers, 0 or more, amber no higher than red.', value: { amber: null, red: null }, held: false, by: null, at: null, editable: true },
       ],
     },
@@ -159,7 +159,7 @@ export function createSettingsMock() {
       } else {
         setting.value = body.value;
         setting.held = true;
-        if (setting.system !== 'relay') setting.by = 'Mock Aedra';
+        if (setting.system !== 'relay') setting.by = 'Mock Admin';
       }
       return { ok: true, status: 200, data: { ok: true, system: setting.system, key: setting.key, value: setting.value } };
     },

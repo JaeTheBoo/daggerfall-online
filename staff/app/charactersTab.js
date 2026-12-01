@@ -1,6 +1,6 @@
 // The Characters tab: the realm's characters in play now (the rest behind a toggle), and one character's page - its
-// record, its trends, every piece it owns with Hold, Release and Revoke, and the acts an Aedra can take on it and its
-// account. It reads and acts through the tab's staff session (staffDoor.js); the service checks each act for an Aedra
+// record, its trends, every piece it owns with Hold, Release and Revoke, and the acts an Admin can take on it and its
+// account. It reads and acts through the tab's staff session (staffDoor.js); the service checks each act for an Admin
 // and writes it in the staff audit log, and the page shows its answer.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
@@ -359,7 +359,7 @@ export function createCharactersTab({ staff, setStatus, now = () => Date.now() }
         fill(el, h('p', { class: 'gate-line', role: 'status', text: 'Signed out of staff. Open this tab again to sign back in.' }));
       },
     }, 'Sign out of staff');
-    return h('div', { class: 'notice' }, h('span', { text: `Staff: ${who?.handle ?? '?'}, Aedra. Every act here is written in the staff audit log. ` }), signOut);
+    return h('div', { class: 'notice' }, h('span', { text: `Staff: ${who?.handle ?? '?'}, Admin. Every act here is written in the staff audit log. ` }), signOut);
   }
 
   function shut(gate) {

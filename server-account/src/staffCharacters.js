@@ -2,8 +2,8 @@
 // The staff page's Characters tab (staff/app/charactersTab.js): the realm's characters, in play now or not; one
 // character's record read off its row and its save; its trends from the hours the service already keeps; every piece it
 // owns; and two acts no other door makes, a purse lowered and an account's silver taken. Every door is an Admin's (on
-// the beta, the Discord role Aedra), asked here on every request, and each act writes its audit row. A piece's Hold,
-// Release and Revoke are staffRealm.js's, beside the Remove whose walk they share.
+// the beta, the Discord role Project Lead or Lead Developer), asked here on every request, and each act writes its
+// audit row. A piece's Hold, Release and Revoke are staffRealm.js's, beside the Remove whose walk they share.
 import { displayName, mintId, isMuted } from './accounts.js';
 import { findAccount, strikesOf, isBanned } from './sanctions.js';
 import { REALM_ID_RE, REALM_PLAYING_S, realmSaveTextOf, seizeRealmRecord, dropIfUnnamed, dropObjects } from './realm.js';

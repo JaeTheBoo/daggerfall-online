@@ -47,7 +47,7 @@ test("the staff site's sign-in reads Discord's word anew, where the game's own w
   const t = await stand('bea', [DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE]);
   t.person.roles = [DISCORD_PLAYER_ROLE];
   const refused = await t.door();
-  assert.equal(refused.body.error, 'staff-login', 'an Aedra no more');
+  assert.equal(refused.body.error, 'staff-login', 'an Admin no more');
   assert.equal(t.staffRows(), 0, 'no staff session opened');
   assert.equal((await t.S.call('/v1/auth/token', {}, t.signedIn.secret)).status, 200, 'the game itself plays on');
 });
