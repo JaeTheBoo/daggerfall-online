@@ -1,6 +1,6 @@
 // The staff page's chat box: World chat's recent lines, read again every CHAT_POLL_MS, and a box that says a red line
 // to everyone online, as the game's own /red does, once its sender confirms the line. It reads and sends through the
-// tab's staff session; the service checks the Aedra and writes the red line in its audit log.
+// tab's staff session; the service checks the Admin and writes the red line in its audit log.
 import { h, fill } from './dom.js';
 import { CHAT_POLL_MS, RED_TEXT_MAX, chatRefusalWords, redTextFault, chatLineView, chatPrint, redConfirmWords } from './chatModel.js';
 

@@ -92,7 +92,7 @@ and the in-game commands still answer.
 - The hub keeps World chat's last `WORLD_RING_MAX` (100) lines in memory alone, players' and red lines both, for the
   staff page's read (`server/src/staffChat.js`). They go when the hub restarts. No other channel's lines are kept.
 
-**A red line from the staff page.** An Aedra says one from the Characters tab's chat box. The account service mints a
+**A red line from the staff page.** An Admin says one from the Characters tab's chat box. The account service mints a
 signed `schat` order (`net/identityToken.js` `mintStaffChatOrder`), and the relay's law door checks it and hands it to
 the hub. The hub sends the frame /red sends, `{t:'red', text, at}`, with no name, to everyone online. It refuses a
 replay of the same order and keeps its own pace for all staff together (`STAFF_RED_HZ_MAX`). The same order with `look`

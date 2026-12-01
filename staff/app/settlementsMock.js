@@ -24,7 +24,7 @@ function settlementOf(map, nowSeconds) {
       { id: 'mocknote000000000003', ...author('mock000003', 'Orvald'), subject: 'Fighters wanted', body: 'The guild hall takes new members.', at: nowSeconds - 2 * DAY, expiresAt: nowSeconds + 5 * DAY, hidden: false, restored: false, reports: 0, lastReport: null },
     ],
     removed: [
-      { id: 'mocknote000000000009', ...author('mock000004', 'Copyhand'), subject: 'Free gold here', body: 'A link nobody should follow.', at: nowSeconds - 4 * DAY, removedAt: nowSeconds - 3 * DAY, removedBy: { id: 'mock000001', name: 'Mock Aedra' }, until: nowSeconds + 27 * DAY },
+      { id: 'mocknote000000000009', ...author('mock000004', 'Copyhand'), subject: 'Free gold here', body: 'A link nobody should follow.', at: nowSeconds - 4 * DAY, removedAt: nowSeconds - 3 * DAY, removedBy: { id: 'mock000001', name: 'Mock Admin' }, until: nowSeconds + 27 * DAY },
     ],
     listings: [
       { type: 'listing', id: 'mocklisting000000001', seller: 'mock000004', sellerName: 'Copyhand', kind: 'item', material: null, item: { name: 'Ebony Longsword' }, units: 1, price: 900, currency: 'gold', at: nowSeconds - 3 * HOUR, endsAt: nowSeconds + 4 * DAY, reports: 2 },

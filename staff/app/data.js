@@ -8,7 +8,7 @@ import { seriesKeysQueries } from './model.js';
 export const EVENTS_A_READ = 500;
 export const EVENT_READS_MOST = 4;
 
-/** What an answer says of the gate: `open`, `signin` (no staff session the service holds), `staff` (not an Aedra),
+/** What an answer says of the gate: `open`, `signin` (no staff session the service holds), `staff` (not an Admin),
  *  `none` (the service has no such route), `offline`, or `error`. */
 export function gateOf(res) {
   if (res?.ok) return 'open';

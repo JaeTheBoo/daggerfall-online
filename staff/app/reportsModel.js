@@ -21,7 +21,7 @@ const REPORT_REFUSALS = Object.freeze({
   'staff-one-case': 'You already hold another case. Let it go first.',
   'case-closed': 'This case is closed already.',
   'case-acted': 'Someone acted on this case a moment ago. Look again.',
-  'not-developer': 'Only an Aedra can act on a spawn case.',
+  'not-developer': 'Only an Admin can act on a spawn case.',
   'not-moderator': 'Only staff can do this.',
   'bad-minutes': 'Pick a mute length.',
   'bad-days': 'Pick a ban length.',
@@ -79,7 +79,7 @@ export function caseRowView(item, locale = undefined) {
 
 /** The cases another Admin took from this member, a line each. @param {any[]} lost */
 export function lostLines(lost) {
-  return (Array.isArray(lost) ? lost : []).map((taken) => `${taken?.by ?? 'Another Aedra'} took the case on ${taken?.name ?? taken?.target ?? '?'}.`);
+  return (Array.isArray(lost) ? lost : []).map((taken) => `${taken?.by ?? 'Another Admin'} took the case on ${taken?.name ?? taken?.target ?? '?'}.`);
 }
 
 /** A chat line's time in words: the relay stamps lines in ms, older rows in seconds. @param {unknown} at */

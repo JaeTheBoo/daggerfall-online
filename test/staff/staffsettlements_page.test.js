@@ -89,8 +89,8 @@ test("a note's line says its author, times, reports and marks; a removed note sa
   assert.equal(noteFacts(note, whenWordsOf), 'by Sela · posted t100 · runs out t900 · 3 reports · Hidden by reports');
   assert.equal(noteFacts({ author: 'p2', reports: 1, restored: true }, whenWordsOf), 'by p2 · 1 report · Restored');
   assert.equal(
-    removedFacts({ authorName: 'Copyhand', removedAt: 500, removedBy: { id: 's1', name: 'Mock Aedra' }, until: 2000 }, whenWordsOf),
-    'by Copyhand · removed by Mock Aedra t500 · kept until t2000',
+    removedFacts({ authorName: 'Copyhand', removedAt: 500, removedBy: { id: 's1', name: 'Mock Admin' }, until: 2000 }, whenWordsOf),
+    'by Copyhand · removed by Mock Admin t500 · kept until t2000',
   );
 });
 

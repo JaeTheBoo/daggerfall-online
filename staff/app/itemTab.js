@@ -1,6 +1,6 @@
 // The Create Item tab: make any item the game makes, enchanted with the item maker's powers and negative effects, and
 // give it to a character found by name. Preview asks the service to mint the piece and the item law to judge it; Give
-// sends the same form with a reason and a note. The service checks the Aedra, refuses a piece the law finds and writes
+// sends the same form with a reason and a note. The service checks the Admin, refuses a piece the law finds and writes
 // the gift in the staff audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';

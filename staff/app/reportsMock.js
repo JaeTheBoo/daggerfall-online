@@ -18,7 +18,7 @@ function mockCases(nowSeconds) {
       id: 'mockcase0002', target: 'mock000002', kind: 'chat', name: 'Sela', reports: 2, credible: 1, reasons: ['spam'],
       level: 'medium', why: ['2 reporters', '1 strike'], ai: null, auto: null,
       openedAt: nowSeconds - 3 * HOUR, updatedAt: nowSeconds - 2 * HOUR, lastReport: nowSeconds - 2 * HOUR,
-      claim: { by: 'mock-staff', name: 'Mock Aedra', until: nowSeconds + 20 * MINUTE, mine: true, idle: false },
+      claim: { by: 'mock-staff', name: 'Mock Admin', until: nowSeconds + 20 * MINUTE, mine: true, idle: false },
     },
     {
       id: 'mockcase0003', target: 'mock000003', kind: 'chat', name: 'Orvald', reports: 1, credible: 0, reasons: ['other'],
@@ -34,7 +34,7 @@ function mockRecord(target, name, nowSeconds) {
   const struck = target === 'mock000002';
   return {
     ok: true, target, name, strikes: struck ? 1 : 0, next: struck ? 1440 : 30, mutedUntil: 0, bannedUntil: 0, banReason: null,
-    history: struck ? [{ kind: 'mute', until: nowSeconds - 5 * DAY, reason: 'spam in World', by: 'Mock Aedra (staff panel)', case: 'mockcase0000', at: nowSeconds - 6 * DAY }] : [],
+    history: struck ? [{ kind: 'mute', until: nowSeconds - 5 * DAY, reason: 'spam in World', by: 'Mock Admin (staff panel)', case: 'mockcase0000', at: nowSeconds - 6 * DAY }] : [],
   };
 }
 
@@ -71,7 +71,7 @@ function mockAudit(body, nowSeconds) {
     { act: 'message', target: 'mock000003', detail: { name: 'Orvald', chars: 42, id: 'mockmessage01' } },
     { act: 'rename', target: 'mock000005', detail: { from: 'Brenna', to: 'Brenna', error: 'rename-same' }, outcome: 'failed' },
   ].map((row, index) => ({
-    id: 600 - index, at: nowSeconds - index * 17 * MINUTE, actor: 'mock-staff', actorName: 'Mock Aedra', role: 'admin', keyId: 'mock-key', outcome: 'ok', ...row,
+    id: 600 - index, at: nowSeconds - index * 17 * MINUTE, actor: 'mock-staff', actorName: 'Mock Admin', role: 'admin', keyId: 'mock-key', outcome: 'ok', ...row,
   }));
   return rows
     .filter((row) => !body.before || row.id < body.before)

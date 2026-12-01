@@ -17,7 +17,7 @@ const { discord } = stood;
 
 const nowSeconds = () => Math.floor(Date.now() / 1000);
 
-/** The service with the board open, an Aedra signed in to the staff site, and a player signed in to the game. */
+/** The service with the board open, an Admin signed in to the staff site, and a player signed in to the game. */
 async function stand(/** @type {string} */ adminCode, /** @type {string} */ playerCode) {
   const service = await standService({ ...DISCORD_ONLY, BOARD_OPEN: 'on' });
   const admin = stood.person(adminCode, [DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE]);
@@ -27,7 +27,7 @@ async function stand(/** @type {string} */ adminCode, /** @type {string} */ play
   const opened = await staffSignIn(service, discord, adminCode);
   assert.equal(opened.status, 200, JSON.stringify(opened.body));
   const database = service.env.DB._raw;
-  /** The Aedra's word from Discord made `seconds` older. */
+  /** The Admin's word from Discord made `seconds` older. */
   const older = (/** @type {number} */ seconds) => database.prepare('UPDATE discord_signins SET checked_at = checked_at - ? WHERE player = ?').run(seconds, adminAccount.id);
   const staff = (/** @type {string} */ path, body = {}) => staffCall(service, path, body, opened.body.session);
   return { service, admin, adminAccount, player, database, older, staff };
@@ -60,7 +60,7 @@ test('an act asks Discord for the role as it runs, a read keeps the fifteen minu
   assert.equal(t.database.prepare("SELECT COUNT(*) AS n FROM staff_notes WHERE target = ?").get(t.player.id).n, 1, 'the refused act wrote nothing');
 });
 
-test('the audit log is an Aedra\'s, the owners\' doors stay shut, and no door adds a Moderator', async () => {
+test('the audit log is an Admin\'s, the owners\' doors stay shut, and no door adds a Moderator', async () => {
   const t = await stand('bea', 'bob');
   assert.equal((await t.staff('/v1/staff/notes/add', { target: t.player.id, text: 'Seen spamming.' })).status, 200);
   const log = await t.staff('/v1/staff/audit', { act: 'note-add' });

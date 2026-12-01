@@ -21,7 +21,7 @@ export function moderationMockData(path, body, nowSeconds) {
   if (path === '/v1/staff/banned') {
     return {
       banned: [
-        { id: 'mock000009', name: 'Gloomfang', handle: 'Gloomfang', bannedUntil: nowSeconds + 6 * DAY, banForever: false, banReason: 'Spam in World chat', bannedBy: { id: 'mock000001', name: 'Mock Aedra' }, bannedAt: nowSeconds - DAY, banAdmin: true },
+        { id: 'mock000009', name: 'Gloomfang', handle: 'Gloomfang', bannedUntil: nowSeconds + 6 * DAY, banForever: false, banReason: 'Spam in World chat', bannedBy: { id: 'mock000001', name: 'Mock Admin' }, bannedAt: nowSeconds - DAY, banAdmin: true },
       ],
       next: null,
       sort: 'urgent',
@@ -48,11 +48,11 @@ export function moderationMockData(path, body, nowSeconds) {
     return {
       target: body.target,
       name: 'Mock player',
-      notes: [{ id: 2, at: nowSeconds - DAY, by: 'mock000001', byName: 'Mock Aedra', text: 'Warned in person about trade spam.' }],
+      notes: [{ id: 2, at: nowSeconds - DAY, by: 'mock000001', byName: 'Mock Admin', text: 'Warned in person about trade spam.' }],
       next: null,
     };
   }
-  if (path === '/v1/staff/notes/add') return { ok: true, note: { id: 3, at: nowSeconds, by: 'mock000001', byName: 'Mock Aedra', text: body.text } };
+  if (path === '/v1/staff/notes/add') return { ok: true, note: { id: 3, at: nowSeconds, by: 'mock000001', byName: 'Mock Admin', text: body.text } };
   if (path === '/v1/staff/chat') {
     return {
       target: body.target,
@@ -63,13 +63,13 @@ export function moderationMockData(path, body, nowSeconds) {
       frozen: null,
       lines: [
         { id: 2, at: nowSeconds - 60, staff: false, text: 'Hello? What did I do?' },
-        { id: 1, at: nowSeconds - 120, staff: true, text: 'Hi, a quick word about the trade channel.', by: 'Mock Aedra' },
+        { id: 1, at: nowSeconds - 120, staff: true, text: 'Hi, a quick word about the trade channel.', by: 'Mock Admin' },
       ],
       next: null,
     };
   }
   if (path === '/v1/staff/talk') return { ok: true, target: body.target, name: 'Mock player', why: 'talk', playerIn: false };
-  if (path === '/v1/staff/chat-send') return { ok: true, target: body.target, line: { id: 3, at: nowSeconds, staff: true, text: body.text, by: 'Mock Aedra' }, live: true };
+  if (path === '/v1/staff/chat-send') return { ok: true, target: body.target, line: { id: 3, at: nowSeconds, staff: true, text: body.text, by: 'Mock Admin' }, live: true };
   if (path === '/v1/staff/chat-close') return { ok: true, target: body.target };
   if (path === '/v1/staff/message') {
     return { ok: true, message: { id: 'mock-message-1', at: nowSeconds, target: body.target, text: body.text, state: 'delivered', label: 'Delivered', okAt: null } };

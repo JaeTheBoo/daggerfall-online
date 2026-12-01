@@ -43,8 +43,8 @@ test("a row's detail is one short line, the telling keys first, and its whole JS
 });
 
 test('a row names who acted, what, to whom and how it ended', () => {
-  const view = auditRowView({ id: 7, at: NOW_SECONDS, actor: 's1', actorName: 'Mock Aedra', role: 'admin', act: 'mute', target: 'a1', detail: { name: 'Sela', minutes: 60 }, outcome: 'ok' });
-  assert.equal(view.who, 'Mock Aedra');
+  const view = auditRowView({ id: 7, at: NOW_SECONDS, actor: 's1', actorName: 'Mock Admin', role: 'admin', act: 'mute', target: 'a1', detail: { name: 'Sela', minutes: 60 }, outcome: 'ok' });
+  assert.equal(view.who, 'Mock Admin');
   assert.equal(view.role, 'Admin');
   assert.equal(view.act, 'Mute');
   assert.equal(view.rawAct, 'mute');

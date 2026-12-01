@@ -1,7 +1,7 @@
 // The Events tab: the world's staff events and every other world event on the Tamriel map with their timers, an event's
-// details (End and Call mini boss for a staff event), and the kinds an Aedra can start, each with its options, a town to
+// details (End and Call mini boss for a staff event), and the kinds an Admin can start, each with its options, a town to
 // place it at (or a lane, for an Abyss Dungeon) and Start Event. Every act is the staff events route's, which the
-// service opens to an Aedra alone and writes in its audit log; the page only shows what the service answered.
+// service opens to an Admin alone and writes in its audit log; the page only shows what the service answered.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { createMap } from './mapView.js';
@@ -539,7 +539,7 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
     mock = data?.mock?.() ? createEventsMock(now) : null;
     fill(
       el,
-      h('div', { class: 'notice' }, h('span', { text: `Staff: ${door.data.handle}. Starting and ending events is for an Aedra, and each act is written in the staff audit log.` })),
+      h('div', { class: 'notice' }, h('span', { text: `Staff: ${door.data.handle}. Starting and ending events is for an Admin, and each act is written in the staff audit log.` })),
       h(
         'div',
         { class: 'eventsgrid' },

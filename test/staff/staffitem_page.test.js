@@ -163,7 +163,7 @@ test('the words a gift and a refusal say', () => {
   assert.match(giveDoneWords({ piece: { name: 'Ebony Longsword' }, live: true }, 'Sela'), /title screen/);
   assert.match(itemRefusalWords('staff-item-unlawful'), /item law/);
   assert.match(itemRefusalWords('discord-again'), /Discord/);
-  assert.equal(itemRefusalWords('staff-admin'), 'Only an Aedra can do this.');
+  assert.equal(itemRefusalWords('staff-admin'), 'Only an Admin can do this.');
   assert.equal(itemRefusalWords('something-new'), 'The service refused: something-new.');
 });
 
