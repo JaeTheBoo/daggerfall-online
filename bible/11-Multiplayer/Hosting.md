@@ -32,6 +32,9 @@ a new build at the beta, swaps it in and serves it. `grant-key.sh` gives the VPS
 key. `secret-door.sh` lets a workflow send the box the Discord client secret. Both boxes write their configs with
 `betaConfigs.mjs`.
 
+**Backups** of the box's state go to the CI box every 15 minutes and before each deploy (`infra/backup/`,
+`Backups.md`).
+
 **One box** runs the whole beta when `beta-stack.sh` has no `VAULT_AT`. The account service then runs beside the
 relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`)
 go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `beta-page.sh` writes the
@@ -590,8 +593,6 @@ character, and a malformed frame's close writes no line.
 
 ## Open
 
-- There are no backups. A lost VPS loses every beta account and character at rest, and a lost dedicated box loses
-  the relay's rooms and what the homes have not committed.
 - The account store is one thread. Past about 900 heartbeats a second on the dedicated box, it is the ceiling. The
   VPS's ceiling is not measured.
 - The bots share the VPS's cores with the account service, so a big bot run measures them together.

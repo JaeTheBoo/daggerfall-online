@@ -2,7 +2,8 @@
 
 One dedicated server runs nearly all of the repository's CI jobs. It is an OVH RISE-1 (6 cores, 12 threads, 32 GB) on
 Ubuntu 24.04, in a different data centre from the game server. The scripts in `infra/ci/` set it up and are safe to
-run again. Players never meet it: it checks changes before they ship. The beta's state has no backup.
+run again. Players never meet it: it checks changes before they ship. It also keeps the game server's backups, set up
+by `infra/backup/backup-store.sh` (`Backups.md`).
 
 ## Runners
 
