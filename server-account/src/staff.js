@@ -69,7 +69,7 @@ import { staffOrder, staffOrderKeys, ORDER_PATH, ORDER_KEY_ROUTES } from './staf
 import { staffDiscordDoor, STAFF_DISCORD_ROUTES } from './staffDiscordDoor.js';   // the staff site's own sign-in through Discord   // an order signed outside the panel, and the keys that sign it
 import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
-import { discordLoginOf, discordGate } from './discordLogin.js';
+import { discordLoginOf, discordGate, STAFF_DISCORD_FRESH_S } from './discordLogin.js';
 
 /** The header a staff session rides in - never `authorization`, which is the game's. */
 export const STAFF_SESSION_HEADER = 'x-staff-session';
@@ -168,15 +168,12 @@ export const STAFF_STATUS = Object.freeze({
   'discord-state': 404, 'discord-declined': 403, 'discord-member': 403, 'discord-role': 403, 'discord-down': 502,
 });
 
-/** How long Discord's word on a staff member's role stands before a staff door asks Discord again, s. A role taken
- *  away in Discord shuts every staff door within it, where the game itself asks once a day. */
-export const STAFF_DISCORD_FRESH_S = 15 * 60;
-
 /**
  * Where Discord is the only way in (discordLogin.js), whether this staff member's own account may act: null, or the
  * game's own refusal (`discord-only`, `discord-again`). The staff doors take no game session, so the game's door never
- * asks this for them: each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S. A word renewed
- * here is written onto `player` too (its `discord_admin`), so the request that renewed it reads the role anew.
+ * asks this for them: each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S (discordLogin.js).
+ * A word renewed here is written onto `player` too (its `discord_admin`), so the request that renewed it reads the role
+ * anew.
  * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number }} player
  */
 export async function staffDiscordRefusal(ctx, env, player) {

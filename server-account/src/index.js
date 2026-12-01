@@ -387,7 +387,7 @@ import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GU
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
 import { FEED_MAX_BYTES, FEED_SIG_HEADER } from '../../src/net/safety/chatFeed.js';   // SAFE5: the relay's feed of public lines
-import { discordLoginOf, discordLoginDoor, discordGate, claimAccount, DISCORD_CLAIM_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
+import { discordLoginOf, discordLoginDoor, discordGate, claimAccount, namesRefusedAtRegister, DISCORD_CLAIM_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
 import { heartbeat } from './heartbeat.js';   // SCALE4c: one request for a tab's three clocks
 import { ADMIT_ROUTES, admitWait } from './admit.js';   // ADMIT-LINE: the sign-in line
 export { AdmitGate } from './admit.js';   // ADMIT-LINE: the line's Durable Object (wrangler.toml binds it from this module)
@@ -2765,7 +2765,7 @@ const service = {
         // where it becomes the account the request means.
         const refused = legalRefusal(body);
         if (refused) return no(refused.error, 400, origin);
-        const r = await register(ctx, who.player.id, { handle: body.handle, password: body.password, legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
+        const r = await register(ctx, who.player.id, { handle: body.handle, password: body.password, refusedNames: namesRefusedAtRegister(env), legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
         return r.error ? no(r.error, 400, origin) : json(r, 200, origin);
       }
 

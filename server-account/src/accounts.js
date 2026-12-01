@@ -911,21 +911,22 @@ export async function clearRate({ db }, key) {
  *
  * Returns `{ recoveryCode }` - THE ONLY TIME IT IS EVER READABLE.
  *
- * RECOVERY-SET: a build that has the set asks for one (`set: true`) and
- * is answered `{ recoveryCodes }`, eight. A build from before it asks for
- * nothing and is minted the one code it can show (AUDIT RECOVERY-SET A2:
- * the first cut minted it eight and showed it the first, so its player
- * held one code of eight and, after one recovery, none).
+ * RECOVERY-SET: a build that has the set asks for one (`set: true`) and is answered `{ recoveryCodes }`, eight. A build
+ * from before it asks for nothing and is minted the one code it can show (AUDIT RECOVERY-SET A2: the first cut minted
+ * it eight and showed it the first, so its player held one code of eight and, after one recovery, none).
  *
  * TERMS1: `legal` is the agreement ticked on the form that named it,
  * which the route has already required (`legalRefusal`) - written with
  * the name, so an account made before the boxes existed carries one from
  * the moment it registers. It never ERASES one: a caller that passes
  * none leaves the row's own.
+ *
+ * `refusedNames` (lowercased, discordLogin.js namesRefusedAtRegister) are answered `handle-taken`.
  */
-export async function register({ db, subtle, rand, nowS }, playerId, { handle, password, legal = null, set = false }) {
+export async function register({ db, subtle, rand, nowS }, playerId, { handle, password, legal = null, set = false, refusedNames = new Set() }) {
   const hRefusal = handleRefusal(handle);
   if (hRefusal) return { error: `handle-${hRefusal}` };
+  if (refusedNames.has(handle.toLowerCase())) return { error: 'handle-taken' };
   const pRefusal = passwordRefusal(password);
   if (pRefusal) return { error: `password-${pRefusal}` };
 

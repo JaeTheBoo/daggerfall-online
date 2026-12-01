@@ -2,7 +2,7 @@
   {
     "name": "DF-gate-never-renews",
     "file": "server-account/src/discordLogin.js",
-    "old": "  return (await discordRenew(ctx, cfg, playerId, outbound)) ? null : { error: 'discord-again' };",
+    "old": "  return (await discordRenew(ctx, word, playerId, outbound)) ? null : { error: 'discord-again' };",
     "new": "  return { error: 'discord-again' };",
     "tests": [
       "test/server/discordrenew.test.js"
@@ -228,5 +228,45 @@
       "test/server/discordrenew.test.js"
     ],
     "note": "The cursor stays locked to the game and the card's button cannot be pressed."
+  },
+  {
+    "name": "DF-staff-word-a-day",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  const word = holdsStaffPower ? { ...cfg, freshS: Math.min(cfg.freshS, STAFF_DISCORD_FRESH_S) } : cfg;",
+    "new": "  const word = cfg;",
+    "tests": [
+      "test/server/discordadminword.test.js"
+    ],
+    "note": "An Admin Discord dropped stays an Admin in the game for up to a day, and cannot be muted or banned meanwhile."
+  },
+  {
+    "name": "DF-refusal-keeps-admin-word",
+    "file": "server-account/src/discordLogin.js",
+    "old": "    await db.batch([adminWordTakenBack, letGo]);",
+    "new": "    await letGo.run();",
+    "tests": [
+      "test/server/discordadminword.test.js"
+    ],
+    "note": "A renewal Discord refuses leaves the admin word standing, for any realm that stops being Discord-only to read."
+  },
+  {
+    "name": "DF-admin-word-any-realm",
+    "file": "server-account/src/titles.js",
+    "old": "  env?.DISCORD_LOGIN === 'only' &&\n  player?.discord_admin === 1 &&",
+    "new": "  player?.discord_admin === 1 &&",
+    "tests": [
+      "test/server/discordadminword.test.js"
+    ],
+    "note": "Under on, a stored admin word nothing asks again makes an Admin of an old session."
+  },
+  {
+    "name": "DF-register-takes-listed",
+    "file": "server-account/src/accounts.js",
+    "old": "  if (refusedNames.has(handle.toLowerCase())) return { error: 'handle-taken' };\n",
+    "new": "",
+    "tests": [
+      "test/server/discordadminword.test.js"
+    ],
+    "note": "Where Discord is the only way in, an account with no name registers a name a config list holds."
   }
 ]
