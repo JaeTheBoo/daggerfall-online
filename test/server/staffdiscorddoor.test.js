@@ -91,9 +91,9 @@ test("an Admin's sign-in comes back to the staff page with a pass, and that pass
   const logins = t.database.prepare("SELECT detail FROM staff_audit WHERE act = 'login' ORDER BY id").all();
   assert.deepEqual(logins.map((row) => JSON.parse(String(row.detail)).door), ['discord', 'discord']);
 
-  // the key row's word is no Ed25519 key: the extension's sign-in finds it and refuses it
+  // the extension's sign-in is shut where Discord is the only way in, so the key row opens nothing by it either
   const extension = await staffCall(t.service, '/v1/staff/login', { handle: t.handle, password: 'a good long one', pub: discordDoorKeyOf(t.signedIn.id, lc), ts: nowSeconds(), sig: 'A'.repeat(86) });
-  assert.deepEqual([extension.status, extension.body], [401, { error: 'staff-login' }]);
+  assert.deepEqual([extension.status, extension.body], [403, { error: 'discord-only' }]);
 });
 
 test('a sign-in each side began is taken by that side alone', async () => {
