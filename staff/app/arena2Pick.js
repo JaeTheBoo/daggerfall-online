@@ -64,10 +64,10 @@ export function keepMapFiles(idb, bytes) {
 
 /**
  * A button that asks for the ARENA2 folder and keeps the map's files from it, then calls `onKept`. `say` shows a
- * line when the folder lacks a file or the browser keeps nothing.
- * @param {{ onKept: () => void, say: (words: string) => void, idb?: IDBFactory }} deps
+ * line when the folder lacks a file or the browser keeps nothing. `words` is the button's own label.
+ * @param {{ onKept: () => void, say: (words: string) => void, idb?: IDBFactory, words?: string }} deps
  */
-export function arena2Button({ onKept, say, idb = globalThis.indexedDB }) {
+export function arena2Button({ onKept, say, idb = globalThis.indexedDB, words = 'Choose ARENA2 folder' }) {
   const input = h('input', { type: 'file', webkitdirectory: true, multiple: true, hidden: true });
   input.addEventListener('change', async () => {
     const { found, missing } = mapFilesOf(/** @type {any} */ (input).files ?? []);
@@ -83,6 +83,6 @@ export function arena2Button({ onKept, say, idb = globalThis.indexedDB }) {
     }
     onKept();
   });
-  const button = h('button', { class: 'btn', type: 'button', onclick: () => /** @type {any} */ (input).click() }, 'Choose ARENA2 folder');
+  const button = h('button', { class: 'btn', type: 'button', title: 'The game files the map and the town lists read. They stay in this browser.', onclick: () => /** @type {any} */ (input).click() }, words);
   return h('span', { class: 'arena2pick' }, button, input);
 }

@@ -15,6 +15,7 @@ import { createStaffDoor, discordReturnOf } from './staffDoor.js';
 import { signInLine } from './signInGate.js';
 import { actionsMockAnswer } from './actionsMock.js';
 import { createToaster } from './toast.js';
+import { arena2Button } from './arena2Pick.js';
 
 /** The tabs, in order. A tab is a name and a maker; another staff tool is one more row here. */
 const TABS = [
@@ -119,6 +120,8 @@ async function boot() {
       h('span', { class: 'grow' }),
       data.mock() ? h('span', { class: 'badge mock', title: 'These numbers are made up. No server was asked.' }, 'MOCK DATA') : null,
       status,
+      // every tab reads the kept files when it opens, so the page loads again to read the new ones
+      arena2Button({ words: 'Set ARENA2 folder', onKept: () => globalThis.location.reload(), say: (words) => setStatus(words, true) }),
       h('button', { class: 'btn', type: 'button', onclick: () => live?.refresh?.() }, 'Refresh'),
     ),
     view,

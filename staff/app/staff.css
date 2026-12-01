@@ -36,6 +36,9 @@ button { cursor: pointer; user-select: none; }
 .tab { border: 0; background: none; padding: 0 12px; color: var(--dim); border-bottom: 2px solid transparent; white-space: nowrap; }
 .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--focus); }
 .bar .grow { flex: 1; }
+.bar .btn, .bar .badge, .bar h1 { flex: none; white-space: nowrap; }
+.bar .tabs { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.bar .status { min-width: 0; }
 .badge { padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; }
 .badge.mock { background: #4a3a10; color: #ffd166; }
 .status { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

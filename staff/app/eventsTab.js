@@ -557,7 +557,7 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
     renderOptions();
     renderPlace();
     towns = [...(await loadBayTowns()), ...pastBayCities()];
-    if (!towns.some((town) => !town.past)) setStatus('The Bay\'s towns come from the game. Choose your ARENA2 folder on the map to search them.', true);
+    if (!towns.some((town) => !town.past)) setStatus('The Bay\'s towns come from the game. Use Set ARENA2 folder, at the top, to search them.', true);
     await load();
     startTimers();
   }

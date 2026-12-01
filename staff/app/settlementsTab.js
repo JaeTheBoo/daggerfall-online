@@ -134,7 +134,7 @@ export function createSettlementsTab({
     bayPlaces = towns.filter((town) => Number.isSafeInteger(town?.mapId)).map(placeOfBayTown);
     townsLine.textContent = bayPlaces.length
       ? `${bayPlaces.length.toLocaleString('en-US')} Bay towns from MAPS.BSA. A town past the Bay is found once a player opens its board.`
-      : "No MAPS.BSA here, so only towns a player has opened a board in are found. Choose the ARENA2 folder on the Events tab's map for the Bay's towns.";
+      : "No MAPS.BSA here, so only towns a player has opened a board in are found. Use Set ARENA2 folder, at the top, for the Bay's towns.";
     if (searchBox.value.trim()) drawSuggestions();
   }
 
