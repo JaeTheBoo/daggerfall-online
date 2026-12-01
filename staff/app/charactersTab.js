@@ -1,8 +1,8 @@
 // The Characters tab: the realm's characters in play now (the rest behind a toggle) under the watchlist and the struck
-// and banned accounts, and one character's page - a direct chat while they play, its record, its trends, the acts an
-// Admin can take on it and its account, the account's staff notes, and every piece it owns with Hold, Release and
-// Revoke. It reads and acts through the tab's staff session (staffDoor.js); the service checks each act for an Admin
-// and writes it in the staff audit log, and the page shows its answer.
+// and banned accounts, and one character's page - a direct chat while they play, its record, its trends, the acts the
+// member can take on it and its account, the account's staff notes, and every piece it owns with Hold, Release and
+// Revoke. Each card, fact and act stands only where the member's grants name it (staffDoor.js `may`), so the page
+// never asks a door the service would refuse. The service checks each act and writes it in the staff audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { placeWords } from './worldFrame.js';
@@ -12,7 +12,7 @@ import { createStruckBannedCard, createWatchlistCard, createDirectChatCard, crea
 import { RENAME_KINDS, RENAME_MAX, renameBody, moderationRefusalWords } from './moderationModel.js';
 import {
   MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, actedWords, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
-  wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs,
+  wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs, memberWords,
 } from './actionsModel.js';
 
 /** The words on each act's button. */
@@ -46,16 +46,19 @@ const minuteWords = (minutes) => (minutes < 60 ? `${minutes} min` : minutes < 14
  */
 export function createCharactersTab({ staff, setStatus, toast = () => null, now = () => Date.now() }) {
   const el = h('div', { class: 'page characters' }, quiet('Opening your staff session.'));
+  const may = (/** @type {string} */ grant) => staff.may(grant);
   // World chat at the top of both views: read while the tab is open, a red line said from it
-  const chat = createChatBox({ staff, setStatus });
+  const chat = may('world-chat') ? createChatBox({ staff, setStatus, canSayRed: may('red-line') }) : null;
   // a name in the watchlist or the struck and banned lists finds that account's characters
   const findAccount = (name) => {
     searchBox.value = name;
     showList();
     loadList();
   };
-  const watchlist = createWatchlistCard({ staff, setStatus, onFind: findAccount });
-  const struckBanned = createStruckBannedCard({ staff, setStatus, toast, onFind: findAccount });
+  const watchlist = may('watchlist') ? createWatchlistCard({ staff, setStatus, onFind: findAccount }) : null;
+  const struckBanned = may('struck') || may('banned')
+    ? createStruckBannedCard({ staff, setStatus, toast, onFind: findAccount, showStruck: may('struck'), showBanned: may('banned'), canUnban: may('unban') })
+    : null;
   const messageWatch = createMessageWatch({ staff, setStatus, toast });
   /** The direct chat the character page shows, read while it is shown. */
   let directChat = null;
@@ -175,24 +178,28 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
   function showList() {
     shownId = null;
     stopDirectChat();
-    fill(el, notice(), chat.el, watchlist.el, struckBanned.el, listCard);
-    watchlist.start();
-    struckBanned.load();
+    fill(el, notice(), chat?.el ?? null, watchlist?.el ?? null, struckBanned?.el ?? null, listCard);
+    watchlist?.start();
+    struckBanned?.load();
   }
+
+  /** A door's answer, or a refusal never asked of the service where the member's grants do not open the door. */
+  const callIf = (/** @type {string} */ grant, /** @type {string} */ path, body = {}) =>
+    (may(grant) ? staff.call(path, body) : Promise.resolve({ ok: false, error: 'staff-grant' }));
 
   async function showCharacter(id, { quietly = false } = {}) {
     shownId = id;
-    watchlist.stop();
-    if (!quietly) fill(el, notice(), chat.el, h('p', { class: 'quiet', text: 'Reading the character.' }));
+    watchlist?.stop();
+    if (!quietly) fill(el, notice(), chat?.el ?? null, h('p', { class: 'quiet', text: 'Reading the character.' }));
     const [record, items, trends, watched] = await Promise.all([
       staff.call('/v1/staff/character', { id }),
-      staff.call('/v1/staff/character/items', { id }),
-      staff.call('/v1/staff/character/trends', { id, days: trendDays }),
-      staff.call('/v1/staff/watch'),
+      callIf('items', '/v1/staff/character/items', { id }),
+      callIf('trends', '/v1/staff/character/trends', { id, days: trendDays }),
+      callIf('watchlist', '/v1/staff/watch'),
     ]);
     if (shownId !== id) return;
     if (!record.ok) {
-      fill(el, notice(), chat.el, backButton(), quiet(refusalWords(record.error)));
+      fill(el, notice(), chat?.el ?? null, backButton(), quiet(refusalWords(record.error)));
       return;
     }
     const account = record.data.account;
@@ -200,26 +207,26 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     // the direct chat stands while the player is online (a frozen player is held in the game), and keeps its lines
     // across a re-read of the page
     const online = account.online === true || record.data.standing?.frozenUntil > nowSeconds();
-    if (!online) stopDirectChat();
+    if (!online || !may('direct-chat')) stopDirectChat();
     else if (!directChat || directChat.target !== account.id) {
       stopDirectChat();
       directChat = { target: account.id, ...createDirectChatCard({ staff, setStatus, target: account.id, name: account.name }) };
       directChat.start();
     }
-    const notes = createNotesCard({ staff, setStatus, toast, target: account.id });
-    notes.load();
+    const notes = may('staff-notes') ? createNotesCard({ staff, setStatus, toast, target: account.id, canAdd: may('add-note') }) : null;
+    notes?.load();
     fill(
       detailView,
       h('div', { class: 'head' }, backButton(), h('h2', { class: 'title', text: record.data.character.name })),
       directChat?.el ?? null,
       factsCard(record.data),
-      trendsCard(id, trends),
+      may('trends') ? trendsCard(id, trends) : null,
       actionsCard(id, record.data, { watching }),
-      notes.el,
-      itemsCard(id, items),
+      notes?.el ?? null,
+      may('items') ? itemsCard(id, items) : null,
       tip,
     );
-    fill(el, notice(), chat.el, detailView);
+    fill(el, notice(), chat?.el ?? null, detailView);
   }
 
   const backButton = () => h('button', { class: 'btn', type: 'button', onclick: () => showList() }, 'Back to characters');
@@ -229,6 +236,16 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     const fact = (term, ...value) => [h('dt', { text: term }), h('dd', null, ...value)];
     const levels = [character.claimedLevel != null ? `${character.claimedLevel} by its save` : null, character.trustedLevel != null ? `${character.trustedLevel} as the judge trusts` : null]
       .filter(Boolean).join(', ');
+    // the basic record every member who reads the list sees: owner, last online, playing, location, level and created
+    const basic = [
+      ...fact('Owner', `${record.account.name}`, h('small', { text: ` ${record.account.id}` })),
+      ...fact('Last online', record.account.online ? 'online now' : whenWords(record.account.lastOnline) || 'never'),
+      ...fact('Playing', character.playing ? 'yes, in play now' : 'no'),
+      ...fact('Location', locationWords(record.location, placeWords), record.location?.key ? h('small', { text: ` ${record.location.key}` }) : ''),
+      ...fact('Level', levels || '-'),
+      ...fact('Created', whenWords(character.createdAt) || '-'),
+    ];
+    if (!may('full-record') || record.limited) return card('Record', [], h('dl', { class: 'facts' }, ...basic));
     const standing = standingWords(record.standing, nowSeconds());
     return card(
       'Record',
@@ -236,13 +253,8 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
       h(
         'dl',
         { class: 'facts' },
-        ...fact('Owner', `${record.account.name}`, h('small', { text: ` ${record.account.id}` })),
-        ...fact('Last online', record.account.online ? 'online now' : whenWords(record.account.lastOnline) || 'never'),
-        ...fact('Playing', character.playing ? 'yes, in play now' : 'no'),
-        ...fact('Location', locationWords(record.location, placeWords), record.location?.key ? h('small', { text: ` ${record.location.key}` }) : ''),
-        ...fact('Level', levels || '-'),
+        ...basic,
         ...fact('Class and race', [character.className, character.race].filter(Boolean).join(', ') || '-'),
-        ...fact('Created', whenWords(character.createdAt) || '-'),
         ...fact('Last saved', whenWords(character.savedAt) || '-'),
         ...fact('Gold', record.gold ? `${wholeWords(record.gold.purse)} in the purse, ${wholeWords(record.gold.banks)} in banks` : 'no save to read'),
         ...fact('Wealth', `${wholeWords(character.wealth)} gold, as the judge counts it`),
@@ -402,9 +414,10 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
       watch: async () => acted(await staff.call('/v1/staff/watch/add', { target }), `${record.account.name} is on your watchlist.`),
       unwatch: async () => acted(await staff.call('/v1/staff/watch/remove', { target }), `${record.account.name} is off your watchlist.`),
     };
-    const buttons = characterActs(record, nowSeconds(), { watched: watching }).map((act) =>
+    const buttons = characterActs(record, nowSeconds(), { watched: watching, may }).map((act) =>
       h('button', { class: `btn${HEAVY_ACTS.has(act) ? ' danger' : ''}`, type: 'button', onclick: () => forms[act]() }, ACT_WORDS[act]),
     );
+    if (!buttons.length) return null;
     return card('Actions', [h('span', { class: 'dim', text: 'Each one is checked by the service and written in the audit log.' })], h('div', { class: 'acts' }, ...buttons), slot);
   }
 
@@ -416,12 +429,12 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
       class: 'btn', type: 'button',
       onclick: async () => {
         await staff.signOut();
-        chat.stop();
+        chat?.stop();
         opened = false;
         fill(el, h('p', { class: 'gate-line', role: 'status', text: 'Signed out of staff. Open this tab again to sign back in.' }));
       },
     }, 'Sign out of staff');
-    return h('div', { class: 'notice' }, h('span', { text: `Staff: ${who?.handle ?? '?'}, Admin. Every act here is written in the staff audit log. ` }), signOut);
+    return h('div', { class: 'notice' }, h('span', { text: `Staff: ${who?.handle ?? '?'}, ${memberWords(who)}. Every act here is written in the staff audit log. ` }), signOut);
   }
 
   function shut(gate) {
@@ -433,9 +446,9 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
 
   async function start() {
     if (opened) {
-      chat.start();
+      chat?.start();
       if (shownId) directChat?.start();
-      else watchlist.start();
+      else watchlist?.start();
       return;
     }
     const door = await staff.open();
@@ -446,20 +459,20 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     }
     opened = true;
     showList();
-    chat.start();
+    chat?.start();
     await loadList();
   }
 
   /** The list view read again: its cards and the characters. */
-  const refreshList = () => Promise.all([struckBanned.load(), watchlist.load(), loadList()]);
+  const refreshList = () => Promise.all([struckBanned?.load(), watchlist?.load(), loadList()]);
 
   return {
     el,
     start,
     refresh: () => (!opened ? start() : shownId ? showCharacter(shownId, { quietly: true }) : refreshList()),
     stop() {
-      chat.stop();
-      watchlist.stop();
+      chat?.stop();
+      watchlist?.stop();
       stopDirectChat();
     },
   };

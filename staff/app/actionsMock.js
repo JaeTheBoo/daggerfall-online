@@ -4,6 +4,7 @@ import { reportsMockData } from './reportsMock.js';
 import { settlementsMockData } from './settlementsMock.js';
 import { itemMockData } from './itemMock.js';
 import { moderationMockData } from './moderationMock.js';
+import { STAFF_GRANTS } from '../../src/net/staffGrants.js';
 
 /** Each other tab's own made-up answers, asked before this file's. */
 const TAB_MOCKS = Object.freeze([reportsMockData, settlementsMockData, itemMockData, moderationMockData]);
@@ -51,7 +52,7 @@ const pieces = () => [
 
 function mockData(path, body, nowSeconds) {
   if (path === '/v1/staff/me') {
-    return { session: 'mock-staff-session', role: 'admin', handle: 'Mock Admin', owner: false, expiresAt: nowSeconds + 8 * HOUR };
+    return { session: 'mock-staff-session', role: 'admin', positions: [], grants: [...STAFF_GRANTS], handle: 'Mock Admin', owner: false, expiresAt: nowSeconds + 8 * HOUR };
   }
   if (path === '/v1/staff/characters') {
     const word = typeof body.q === 'string' ? body.q.trim().toLowerCase() : '';

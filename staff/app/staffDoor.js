@@ -1,7 +1,8 @@
 // The staff site's staff session. It is opened by the site's own Discord sign-in: the browser goes to Discord and
 // comes back to this page with a one-time pass, which the service trades for a staff session. The session is kept in
 // the tab's own session storage, so it ends with the tab, and is sent as `x-staff-session` on each staff request. No
-// game sign-in opens it. The service asks the role again on every request; this module only carries the token.
+// game sign-in opens it. The service asks the role again on every request; this module only carries the token and
+// what the service last said the session may use (its grants, src/net/staffGrants.js), so the page draws only that.
 
 /** The service's Discord sign-in for the staff site (server-account/src/staffDiscordDoor.js) and its header. */
 export const DISCORD_START_PATH = '/v1/staff/discord/start';
@@ -16,6 +17,8 @@ export const DISCORD_PENDING_KEY = 'dagger.staff.discord';
  *  past which a request would wait on Discord. */
 export const STAFF_RENEW_PATH = '/v1/staff/renew';
 export const STAFF_RENEW_EVERY_MS = 5 * 60_000;
+
+import { STAFF_GRANTS } from '../../src/net/staffGrants.js';
 
 const base64url = (/** @type {Uint8Array} */ bytes) => globalThis.btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -140,10 +143,26 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
     const answer = await postJson({ fetch, base }, DISCORD_FINISH_PATH, { state, verifier: pending.verifier, pass });
     if (!answer.ok) return answer;
     if (answer.data.pending || typeof answer.data.session !== 'string') return { ok: false, error: 'discord-state', status: 404 };
-    const { session, role, handle, owner, expiresAt } = answer.data;
-    keep({ session, role, handle, owner: !!owner, expiresAt });
+    const { session, expiresAt } = answer.data;
+    keep({ session, expiresAt, ...memberOf(answer.data) });
     return { ok: true, data: held };
   }
+
+  /**
+   * Who the service says this session's member is now, kept with the session: a role or a position may have
+   * changed since sign-in. Answers `{ ok, data }`, or the refusal (`auth` where the tab must sign in again).
+   */
+  async function refreshWho() {
+    const mocked = mockAnswer('/v1/staff/me', {});
+    if (mocked) return open();
+    const answer = await call('/v1/staff/me');
+    if (!answer.ok) return answer;
+    keep({ ...held, ...memberOf(answer.data) });
+    return { ok: true, data: held };
+  }
+
+  /** Whether the session's member may see or use a part the grant names: an Admin every part, anyone else their grants. @param {string} grant */
+  const may = (grant) => !!held && (held.role === 'admin' || (Array.isArray(held.grants) && held.grants.includes(grant)));
 
   /** One staff request with the tab's session. One the service has ended is forgotten, and the tab signs in again. */
   async function call(/** @type {string} */ path, body = {}) {
@@ -177,5 +196,19 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
     if (session && !mockAnswer('/v1/staff/logout', {})) await postJson({ fetch, base, headers: { [STAFF_SESSION_HEADER]: session } }, '/v1/staff/logout', {});
   }
 
-  return { open, begin, collect, call, signOut, keepRenewed, signedIn: fresh, session: () => (fresh() ? held.session : null), who: () => held };
+  return { open, begin, collect, call, refreshWho, may, signOut, keepRenewed, signedIn: fresh, session: () => (fresh() ? held.session : null), who: () => held };
+}
+
+/**
+ * The member a session answer names, as the tab keeps it: the role, the positions, the grants (only the ones the
+ * page knows), the handle and whether an owner. @param {any} said
+ */
+function memberOf(said) {
+  return {
+    role: said?.role,
+    positions: Array.isArray(said?.positions) ? said.positions.filter((position) => typeof position === 'string') : [],
+    grants: Array.isArray(said?.grants) ? said.grants.filter((grant) => STAFF_GRANTS.includes(grant)) : null,
+    handle: said?.handle,
+    owner: !!said?.owner,
+  };
 }

@@ -46,14 +46,25 @@ export const BETA_DISCORD = Object.freeze({
   // The roles whose holders are the game's admins on the beta (titles.js discordAdmin): Project Lead and Lead
   // Developer. Aedra still gets in, as a player with no admin powers.
   admins: Object.freeze(['1565712600707375134', '1567392274487189655']),
-  // Project Lead, Lead Developer, Aedra, Moderator and QA tester, then the Patreon tiers: Immortal, Hierophant,
-  // Herald, Disciple, Supporter
+  // The staff page's positions and the role that holds each (server-account/src/staffAccess.js): each opens only the
+  // parts of the staff page src/net/staffGrants.js names for it, and no power in the game.
+  staff: Object.freeze({
+    manager: '1571995731068190811',
+    moderator: '1351551224893276281',
+    events: '1568469240808349856',
+    developer: '1566699142665732226',
+  }),
+  // Project Lead, Lead Developer, Aedra, Moderator, QA tester, Manager, Event Team and Developer, then the Patreon
+  // tiers: Immortal, Hierophant, Herald, Disciple, Supporter
   roles: Object.freeze([
     '1565712600707375134',
     '1567392274487189655',
     '1347304895283200081',
     '1351551224893276281',
     '1567308118713565245',
+    '1571995731068190811',
+    '1568469240808349856',
+    '1566699142665732226',
     '1556112775644717066',
     '1554271758117249104',
     '1555058727873290321',
@@ -147,14 +158,16 @@ export const BETA_SIGN_IN_MODES = Object.freeze(['only', 'on']);
 
 /**
  * The config lines that make Discord the beta's way in, the only one unless `mode` is `on`, or none while no
- * application is named.
- * @param {{ clientId: string, guild: string, roles: readonly string[], admins?: readonly string[] }} [discord] @param {string} [mode]
+ * application is named. `staff` names each staff page position's role (DISCORD_STAFF_ROLES, `position:role` pairs).
+ * @param {{ clientId: string, guild: string, roles: readonly string[], admins?: readonly string[], staff?: Readonly<Record<string, string>> }} [discord] @param {string} [mode]
  */
 export function betaDiscordVars(discord = BETA_DISCORD, mode = 'only') {
   if (!discord.clientId) return [];
+  const staffPairs = Object.entries(discord.staff ?? {}).map(([position, role]) => `${position}:${role}`);
   return [`DISCORD_LOGIN = "${mode}"`, `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`, `DISCORD_LOGIN_PAGE = "${BETA_DISCORD_PAGE}"`,
     `STAFF_DISCORD_PAGE = "${BETA_STAFF_PAGE}"`,
-    ...(discord.admins?.length ? [`DISCORD_ADMIN_ROLES = "${discord.admins.join(',')}"`] : [])];
+    ...(discord.admins?.length ? [`DISCORD_ADMIN_ROLES = "${discord.admins.join(',')}"`] : []),
+    ...(staffPairs.length ? [`DISCORD_STAFF_ROLES = "${staffPairs.join(',')}"`] : [])];
 }
 
 /**

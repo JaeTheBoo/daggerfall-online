@@ -1,13 +1,15 @@
 // The staff page's chat box: World chat's recent lines, read again every CHAT_POLL_MS, and a box that says a red line
 // to everyone online, as the game's own /red does, once its sender confirms the line. It reads and sends through the
-// tab's staff session; the service checks the Admin and writes the red line in its audit log.
+// tab's staff session; the service checks the member and writes the red line in its audit log. A member whose grants
+// hold no red line reads World chat only, and the box to say one is left out.
 import { h, fill } from './dom.js';
 import { CHAT_POLL_MS, RED_TEXT_MAX, chatRefusalWords, redTextFault, chatLineView, chatPrint, redConfirmWords } from './chatModel.js';
 
 /**
- * @param {{ staff: ReturnType<typeof import('./staffDoor.js').createStaffDoor>, setStatus: (words: string, warn?: boolean) => void, pollMs?: number }} deps
+ * @param {{ staff: ReturnType<typeof import('./staffDoor.js').createStaffDoor>, setStatus: (words: string, warn?: boolean) => void, pollMs?: number,
+ *   canSayRed?: boolean }} deps
  */
-export function createChatBox({ staff, setStatus, pollMs = CHAT_POLL_MS }) {
+export function createChatBox({ staff, setStatus, pollMs = CHAT_POLL_MS, canSayRed = true }) {
   const lines = h('div', { class: 'chatlines', role: 'log', 'aria-live': 'polite' }, h('p', { class: 'quiet', text: 'Reading World chat.' }));
   const input = h('input', { type: 'text', maxlength: String(RED_TEXT_MAX), placeholder: 'A red line to everyone online', 'aria-label': 'A red line to everyone online' });
   const send = h('button', { class: 'btn danger', type: 'submit' }, 'Send in red');
@@ -18,7 +20,7 @@ export function createChatBox({ staff, setStatus, pollMs = CHAT_POLL_MS }) {
     'section',
     { class: 'card chatbox' },
     h('header', null, h('h2', { text: 'World chat' }), state),
-    h('div', { class: 'body' }, lines, form, confirmSlot),
+    h('div', { class: 'body' }, lines, ...(canSayRed ? [form, confirmSlot] : [])),
   );
   let timer = 0;
   let shownPrint = '';

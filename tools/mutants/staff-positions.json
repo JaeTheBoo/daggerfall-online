@@ -1,0 +1,142 @@
+[
+  {
+    "name": "STAFF-POSITIONS-every-door-open",
+    "file": "server-account/src/staff.js",
+    "old": "    if (!staffGrantOpens(who.grants, path, body)) {",
+    "new": "    if (false) {",
+    "why": "a position's member opens every staff door, the audit log and Settings among them",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-refusal-unwritten",
+    "file": "server-account/src/staff.js",
+    "old": "      await auditStatement(ctx.db, ctx.nowS, { actor: who.player, role: who.auditRole, act: 'refused', detail: { path, need: 'grant' }, keyId: who.keyId, outcome: 'denied' }).run();",
+    "new": "",
+    "why": "a position's member knocking at a door its grants do not open leaves no trace in the audit log",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-record-uncut",
+    "file": "server-account/src/staff.js",
+    "old": "    return answerForGrants(grants, path, await staffDispatch(ctx, env, path, body, who));",
+    "new": "    return staffDispatch(ctx, env, path, body, who);",
+    "why": "a Moderator and the Event Team read a character's whole record: its gold, wealth, silver and strikes",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-moderator-acts-as-admin",
+    "file": "server-account/src/staffAccess.js",
+    "old": "  const asAdmin = !CASE_ROUTES.includes(path) || who.grants.includes('reports');",
+    "new": "  const asAdmin = true;",
+    "why": "a Moderator's ban is laid as an Admin's, which no Moderator may lift",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-a-lift-is-a-mute",
+    "file": "server-account/src/staffAccess.js",
+    "old": "  if (path === '/v1/staff/mute') return [body?.minutes === 0 ? 'unmute' : 'mute'];",
+    "new": "  if (path === '/v1/staff/mute') return ['mute'];",
+    "why": "a Moderator lifts a mute through the Mute door though no grant of theirs names Lift mute",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-an-unnamed-door-open",
+    "file": "server-account/src/staffAccess.js",
+    "old": "  return Object.hasOwn(DOOR_GRANTS, path) ? [DOOR_GRANTS[/** @type {keyof typeof DOOR_GRANTS} */ (path)]] : [];",
+    "new": "  return Object.hasOwn(DOOR_GRANTS, path) ? [DOOR_GRANTS[/** @type {keyof typeof DOOR_GRANTS} */ (path)]] : ['characters'];",
+    "why": "a door the table never named, one added later, opens to every position that reads the list",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-read-off-discord-only",
+    "file": "server-account/src/staffAccess.js",
+    "old": "  if (env?.DISCORD_LOGIN !== 'only' || typeof player?.handle !== 'string'",
+    "new": "  if (typeof player?.handle !== 'string'",
+    "why": "a stored position counts where nothing asks Discord again, so a role taken away outlives itself",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-cut-member-keeps-position",
+    "file": "server-account/src/staffAccess.js",
+    "old": " || !player.handle || staffSuspended(player)) return [];",
+    "new": " || !player.handle) return [];",
+    "why": "a staff member an owner cut off still opens the staff site through a position",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-door-shut-to-positions",
+    "file": "server-account/src/staffAccess.js",
+    "old": "  return positions.length ? { role: 'staff', positions, grants: grantsOfPositions(positions) } : null;",
+    "new": "  return null;",
+    "why": "a Manager, Moderator, Event Team member or Developer cannot sign in to the staff site",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-every-role-a-position",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  const staff = held.filter((r) => cfg.staffRoles.includes(r)).join(',');",
+    "new": "  const staff = cfg.staffRoles.join(',');",
+    "why": "every member Discord lets in holds every position, whatever roles they hold",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-word-not-taken-back",
+    "file": "server-account/src/discordLogin.js",
+    "old": "\"UPDATE players SET discord_admin = 0, discord_staff = '' WHERE id = ?1",
+    "new": "\"UPDATE players SET discord_admin = 0 WHERE id = ?1",
+    "why": "a member Discord no longer lets in keeps the stored position after Discord refused the token",
+    "tests": [
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-page-offers-every-act",
+    "file": "staff/app/actionsModel.js",
+    "old": "  return acts.filter((act) => may(ACT_GRANTS[/** @type {keyof typeof ACT_GRANTS} */ (act)]));",
+    "new": "  return acts;",
+    "why": "the page offers a Moderator Unban, Remove gold and Message, which the service refuses",
+    "tests": [
+      "test/staff/staffpositions_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-page-may-anything",
+    "file": "staff/app/staffDoor.js",
+    "old": "  const may = (grant) => !!held && (held.role === 'admin' || (Array.isArray(held.grants) && held.grants.includes(grant)));",
+    "new": "  const may = (grant) => !!held;",
+    "why": "the page shows every tab and card to every member, and asks doors the service refuses",
+    "tests": [
+      "test/staff/staffpositions_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-POSITIONS-page-keeps-unknown-grants",
+    "file": "staff/app/staffDoor.js",
+    "old": "    grants: Array.isArray(said?.grants) ? said.grants.filter((grant) => STAFF_GRANTS.includes(grant)) : null,",
+    "new": "    grants: Array.isArray(said?.grants) ? said.grants : null,",
+    "why": "a word the page does not know is kept as a grant",
+    "tests": [
+      "test/staff/staffpositions_page.test.js"
+    ]
+  }
+]
