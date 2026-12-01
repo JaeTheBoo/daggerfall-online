@@ -274,6 +274,14 @@ echo "== the relay's judge"
 # before it stops or restarts any unit.
 sudo -u dfo -H bash -c "cd $APP && node infra/beta/relayPreflight.mjs --toml server/wrangler.beta.toml --env-file $BETA/secrets/relay.env --judge 127.0.0.1:$GS_JUDGE_PORT"
 
+echo "== a backup before the deploy"
+# The restarts below run the database's migrations and may move the relay's rooms, so a box that backs up
+# (backup-client.sh install) takes a snapshot first, named by this commit, and a failed one stops the deploy here.
+# BACKUP_SKIP=1 deploys without one, for when the store cannot be reached.
+if [ -f /etc/dfo-backup/client.env ] && [ "${BACKUP_SKIP:-}" != 1 ]; then
+  bash "$APP/infra/backup/backup-client.sh" deploy "$(sudo -u dfo git -C "$APP" rev-parse HEAD)"
+fi
+
 echo "== the development-mode units go"
 # wrangler dev's relay and its cron timers held the same ports and files the new units take.
 systemctl disable --now dfo-beta-relay.service dfo-beta-cron-minute.timer dfo-beta-cron-hour.timer >/dev/null 2>&1 || true

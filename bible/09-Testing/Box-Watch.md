@@ -53,7 +53,8 @@ The rules fire for a box whose metrics cannot be read, a stalled `dfo-ops-units`
 that starts at boot but is not running. They fire for more than 3 restarts in 15 minutes, and an endpoint that does
 not answer. They fire for a disk or memory under 10% free, a RAID array missing a disk, and a drive that says it is
 failing. They fire for a drive past 80% of its rated writes, or one that failed a read or a write. They fire for a box
-that has waited 6 hours for a reboot, and an alert Alertmanager could not send.
+that has waited 6 hours for a reboot, and an alert Alertmanager could not send. They fire for a game server backup
+missing for 30 minutes, and a backup upkeep that is late (`Backups.md`).
 
 - **Sent once.** Both boxes raise every alert, since each reads both. The two Alertmanagers form one cluster over
   mutual TLS, with the boxes' own certificates, and the cluster sends each alert once. That needs the same labels
