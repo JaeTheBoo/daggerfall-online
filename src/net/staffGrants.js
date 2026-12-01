@@ -25,12 +25,13 @@ const EVERY_CHARACTERS_GRANT = Object.freeze([
  *  and a character's basic record with its staff notes. */
 const CHARACTERS_READING = Object.freeze(['characters', 'world-chat', 'watchlist', 'struck', 'banned', 'staff-notes']);
 
-/** The positions, by the key DISCORD_STAFF_ROLES names them with: their words and their grants. */
+/** The positions, by the key DISCORD_STAFF_ROLES names them with, and their grants. The page names them in words
+ *  (staff/app/actionsModel.js POSITION_WORDS). */
 export const STAFF_POSITIONS = Object.freeze({
-  manager: Object.freeze({ words: 'Manager', grants: Object.freeze(['metrics', 'events', 'reports', 'settlements', ...EVERY_CHARACTERS_GRANT]) }),
-  developer: Object.freeze({ words: 'Developer', grants: Object.freeze(['metrics', 'events', 'reports', 'settlements', ...EVERY_CHARACTERS_GRANT]) }),
-  moderator: Object.freeze({ words: 'Moderator', grants: Object.freeze(['metrics', ...CHARACTERS_READING, 'mute', 'ban', 'rename', 'freeze', 'sign-out']) }),
-  events: Object.freeze({ words: 'Event Team', grants: Object.freeze(['metrics', 'events', ...CHARACTERS_READING, 'sign-out']) }),
+  manager: Object.freeze({ grants: Object.freeze(['metrics', 'events', 'reports', 'settlements', ...EVERY_CHARACTERS_GRANT]) }),
+  developer: Object.freeze({ grants: Object.freeze(['metrics', 'events', 'reports', 'settlements', ...EVERY_CHARACTERS_GRANT]) }),
+  moderator: Object.freeze({ grants: Object.freeze(['metrics', ...CHARACTERS_READING, 'mute', 'ban', 'rename', 'freeze', 'sign-out']) }),
+  events: Object.freeze({ grants: Object.freeze(['metrics', 'events', ...CHARACTERS_READING, 'sign-out']) }),
 });
 
 /** Whether a word is a position's key. @param {unknown} key @returns {key is keyof typeof STAFF_POSITIONS} */
@@ -43,11 +44,4 @@ export const isStaffPosition = (key) => typeof key === 'string' && Object.hasOwn
 export function grantsOfPositions(positions) {
   const held = new Set(positions.filter(isStaffPosition).flatMap((key) => STAFF_POSITIONS[key].grants));
   return STAFF_GRANTS.filter((grant) => held.has(grant));
-}
-
-/** A member's role in words, as the page and the audit log say it: Admin, or a position's words (a Moderator's
- *  included). Any other word is shown as it is. @param {unknown} role */
-export function staffRoleWords(role) {
-  if (role === 'admin') return 'Admin';
-  return isStaffPosition(role) ? STAFF_POSITIONS[role].words : String(role ?? '');
 }

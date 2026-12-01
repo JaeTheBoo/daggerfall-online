@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { standService } from '../accountDb.mjs';
 import { seatRealm } from '../realmSeat.mjs';
 import { standInDiscord, gameSignIn, staffSignIn, staffCall, DISCORD_ONLY, DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE } from '../discordStandIn.mjs';
-import { STAFF_GRANTS, STAFF_POSITIONS, grantsOfPositions, staffRoleWords, isStaffPosition } from '../../src/net/staffGrants.js';
+import { STAFF_GRANTS, STAFF_POSITIONS, grantsOfPositions, isStaffPosition } from '../../src/net/staffGrants.js';
 import { grantsOpening, staffGrantOpens, actAsGranted, answerForGrants, staffPositionsOf } from '../../server-account/src/staffAccess.js';
 import { staffRolesOf, discordLoginOf } from '../../server-account/src/discordLogin.js';
 import { STAFF_ACT_FRESH_S } from '../../server-account/src/staff.js';
@@ -71,7 +71,6 @@ test("the grants' table: every position names known grants, Manager and Develope
   assert.deepEqual(grantsOfPositions(['events', 'moderator']), grantsOfPositions(['moderator', 'events']), 'two positions hold both their grants');
   assert.ok(grantsOfPositions(['events', 'moderator']).includes('events') && grantsOfPositions(['events', 'moderator']).includes('ban'));
   assert.deepEqual(grantsOfPositions(['owner', 'admin', '']), [], 'a word that is no position grants nothing');
-  assert.deepEqual(['admin', 'manager', 'moderator', 'events', 'developer'].map(staffRoleWords), ['Admin', 'Manager', 'Moderator', 'Event Team', 'Developer']);
 });
 
 test('every door the table names is a staff door, opened by a grant there is, and a door it does not name is shut', () => {
