@@ -35,6 +35,8 @@ test('the page\'s modules reach the game\'s code only for small, pure things', (
     'formats/pakFile.js', 'formats/mapsTables.js', 'ui/ink/mapLines.js', 'world/tamriel/tamrielBootRecord.js', 'world/tamriel/tamrielLand.js',
     'ui/tamrielTracedLines.js', 'formats/politicRegion.js', 'formats/bsaFile.js', 'net/staffEvent/staffEventLaw.js',
     'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
+    // Tamriel traced from the chosen ARENA2 folder, by the game's own tracer and readers
+    'ui/tamrielTrace.js', 'formats/imgFile.js', 'formats/dfPalette.js',
   ]);
   for (const file of APP.filter((f) => f.endsWith('.js'))) {
     for (const [, from] of read(`staff/app/${file}`).matchAll(/from\s+'([^']+)'/g)) {
@@ -51,6 +53,8 @@ test('and every game module the page reaches stays light: the map\'s shared modu
     'ui/tamrielTracedLines.js', 'world/segment.js', 'world/tamriel/tamrielBootRecord.js', 'world/tamriel/tamrielFrame.js',
     'world/tamriel/tamrielGeography.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js',
     'formats/bsaFile.js', 'net/staffEvent/staffEventLaw.js', 'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
+    'ui/tamrielTrace.js', 'ui/paletteSea.js', 'formats/imgFile.js', 'formats/baseImageFile.js', 'formats/dfPalette.js', 'systems/races.js',
+    'systems/armorMaterials.js',
   ]);
   const seen = new Set();
   const waiting = APP.filter((f) => f.endsWith('.js')).map((f) => new URL(`../../staff/app/${f}`, import.meta.url));

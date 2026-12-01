@@ -48,6 +48,7 @@
 // anyway. Any smoothing here would be an invented geography.
 import { RACE_TEMPLATES } from '../systems/races.js';
 import { labelPoint } from './ink/mapLines.js';
+import { seaIndices } from './paletteSea.js'; // the water's palette entries, shared with Tamriel's trace
 import { raceDisplayName } from '../systems/talk/talkSession.js'; // L10N3d: RaceTemplate.Name, read in the player's language
 
 /** The picker's own dimensions. Named MAP_ and not PICKER_: the
@@ -181,19 +182,7 @@ function traceMask(inside, w, h) {
 
 export { labelPoint };
 
-/** Which palette entries the painting uses for water. Blue-dominant
- *  by a clear margin, so a brown river bank does not qualify - the
- *  test is on the PALETTE, once, not on 64,000 pixels. */
-export function seaIndices(palette) {
-  // TAMRIEL3: the held map's trace of the picture reads the sea the same way
-  const sea = new Uint8Array(256);
-  if (!palette) return sea;
-  for (let i = 0; i < 256; i++) {
-    const [r, g, b] = palette(i);
-    if (b > r + 8 && b > g + 8) sea[i] = 1;
-  }
-  return sea;
-}
+export { seaIndices };
 
 /**
  * The largest inland patch that belongs to no homeland - see

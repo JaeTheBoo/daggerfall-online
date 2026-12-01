@@ -1,16 +1,16 @@
 // The world map: Tamriel as the player's game draws it, the events as dots and the rooms as hotspots laid over it,
 // with zoom and pan. The land past the Bay is the game's own trace and the Bay is the game's own data, both read from
-// this browser (continent.js, bayLand.js), the Bay's from the ARENA2 folder an Admin chose for this site where the
-// game's own copy is not readable; until then the authored shape stands, a sketch. The land is redrawn only when the view moves; the dots keep their size on the
-// screen at every zoom, and dots that would sit on one another are gathered into one with a count. A tab may lay its own
-// markers over it and ask where a click on bare map falls (onPlace); the Metrics tab does neither.
+// this browser (continent.js, bayLand.js), or made from the ARENA2 folder an Admin chose for this site where the game's
+// own copy is not readable; until then the authored shape stands, a sketch. The land is redrawn only when the view
+// moves; the dots keep their size on the screen at every zoom, and dots that would sit on one another are gathered into
+// one with a count. A tab may lay its own markers over it and ask where a click on bare map falls (onPlace).
 import d3 from './d3.js';
 import { h } from './dom.js';
 import { PICTURE, worldToPicture, pictureToWorld, bayRect, landRings, borderRuns, mapNames } from './worldFrame.js';
 import { bayToPicture } from '../../src/world/tamriel/tamrielFrame.js';
 import { loadBayLand, landPicture } from './bayLand.js';
 import { arena2Button } from './arena2Pick.js';
-import { readKeptTrace, continentInk, toPicture } from './continent.js';
+import { continentDrawing, toPicture } from './continent.js';
 import { clusterPoints, fanOffsets, FAN_MOST, eventRadius, roomRadius, tickHeat, roomView, roomLate, hasPlace, eventCount, whoWords, fmtCount } from './model.js';
 import { kindColour, kindWords, kindGravity, KIND_ORDER } from './kinds.js';
 
@@ -79,8 +79,7 @@ export function createMap({ onPick, onPlace = null }) {
     say();
     later();
   });
-  readKeptTrace()
-    .then((trace) => (trace ? continentInk(trace) : null))
+  continentDrawing()
     .then((ink) => {
       if (!ink) return;
       continentLayer.selectAll('*').remove();
@@ -127,10 +126,10 @@ export function createMap({ onPick, onPlace = null }) {
         : baySketch
           ? 'The coast inside the Bay is a sketch. Choose your ARENA2 folder to draw the real one.'
           : continentSketch
-            ? 'The land past the Bay is a sketch.'
+            ? 'The land past the Bay is a sketch. Choose your ARENA2 folder to draw it.'
             : '';
     noteWords.textContent = hint || sketch;
-    picker.hidden = !baySketch;
+    picker.hidden = !baySketch && !continentSketch;
   };
   const hintFor = (words) => {
     hint = words;

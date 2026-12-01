@@ -1,13 +1,20 @@
 // The land past the Bay as the player's game draws it. The game traces Tamriel from the player's own map pictures
-// and keeps the trace in this browser (world/tamriel/tamrielBootCache.js); the page reads that record and draws the
-// coast, the province borders and the names with the held map's own functions (ui/tamrielTracedLines.js). Without a
-// kept trace the page draws the authored shape, and says it is a sketch.
+// and keeps the trace in its site's browser store (world/tamriel/tamrielBootCache.js). The staff site stands on its
+// own address and cannot read that store, so there it traces the same pictures from the ARENA2 folder an Admin chose
+// (arena2Pick.js), with the game's own tracer. It draws the coast, the province borders and the names with the held
+// map's own functions (ui/tamrielTracedLines.js). With neither, it draws the authored shape and says it is a sketch.
 import { BOOT_DB, BOOT_STORE, TRACE_KEY_PATTERN, traceOfRecord } from '../../src/world/tamriel/tamrielBootRecord.js';
 import { setTamrielTrace, provinceKeyAt } from '../../src/world/tamriel/tamrielLand.js';
 import { bayToPicture, BAY_W, BAY_H } from '../../src/world/tamriel/tamrielFrame.js';
 import { provinceByKey, CITIES, SEAS } from '../../src/world/tamriel/tamrielGeography.js';
 import { tracedLineSteps, clipOutsideRect, dropEdgeRuns, placeCity } from '../../src/ui/tamrielTracedLines.js';
+import { traceTamrielPicture, paletteReader } from '../../src/ui/tamrielTrace.js';
+import { ImgFile } from '../../src/formats/imgFile.js';
+import { DFPalette } from '../../src/formats/dfPalette.js';
 import { bayRect } from './worldFrame.js';
+import { browserFiles } from './bayLand.js';
+import { CONTINENT_FILES } from './arena2Pick.js';
+import { isLocalHost } from './session.js';
 
 /** The Bay's own map in map pixels: the continent's lines stop at its edge, where the Bay's own data takes over. */
 const BAY_BOX = Object.freeze({ x0: 0, y0: 0, x1: BAY_W, y1: BAY_H });
@@ -69,10 +76,64 @@ export function readKeptTrace(idb = globalThis.indexedDB) {
   });
 }
 
-/** The page's idle time, a slice at a time; a timer where the browser has no idle callback. */
-const idleScheduler = (run) => (typeof globalThis.requestIdleCallback === 'function' ? globalThis.requestIdleCallback(run) : setTimeout(() => run(null), 0));
+/**
+ * Tamriel traced from the game's own pictures, as the game traces it (ui/tamrielTrace.js preloadTamrielTrace): the
+ * painting read on its own palette, the provinces from the picker, the Niben opened to the sea. The game's relief and
+ * fit are left off: the map draws only the land and the provinces. Null when a file is missing or the two pictures
+ * do not share a grid. @param {Map<string, Uint8Array|null>} files
+ */
+export function traceOfPictures(files) {
+  const [paintingName, pickerName, paletteName] = CONTINENT_FILES;
+  const paintingBytes = files.get(paintingName);
+  const pickerBytes = files.get(pickerName);
+  const paletteBytes = files.get(paletteName);
+  if (!paintingBytes || !pickerBytes || !paletteBytes) return null;
+  try {
+    const painting = new ImgFile();
+    const picker = new ImgFile();
+    const palette = new DFPalette();
+    if (!painting.load(paintingBytes, paintingName) || !picker.load(pickerBytes, pickerName) || !palette.load(paletteBytes, paletteName)) return null;
+    return traceTamrielPicture(picker.getDFBitmap(), painting.getDFBitmap(), paletteReader(palette), { niben: true });
+  } catch {
+    return null;
+  }
+}
 
-/** How many of the walk's steps one slice of idle time takes at most, as the held map's idle job does. */
+/**
+ * Tamriel traced from the pictures in this browser: the game's own copy, else the ARENA2 folder chosen for this site,
+ * else a developer's own server on their machine. Null where none holds them.
+ */
+export async function traceOfChosenFiles({ idb = globalThis.indexedDB, fetch = globalThis.fetch, location = globalThis.location } = {}) {
+  const files = await browserFiles(idb, [...CONTINENT_FILES]);
+  if (CONTINENT_FILES.some((name) => !files.get(name)) && isLocalHost(location?.hostname)) {
+    for (const name of CONTINENT_FILES) {
+      if (files.get(name)) continue;
+      try {
+        const response = await fetch(`/arena2/${name}`);
+        if (response.ok) files.set(name, new Uint8Array(await response.arrayBuffer()));
+      } catch {
+        files.set(name, null);
+      }
+    }
+  }
+  return traceOfPictures(files);
+}
+
+/** The continent's trace for the map: the one the game kept where this page can read it, else one traced here. */
+export async function continentTrace(deps = {}) {
+  return (await readKeptTrace(deps.idb ?? globalThis.indexedDB)) ?? traceOfChosenFiles(deps);
+}
+
+/** The continent inked once a page load, shared by every map on it; null where there is no trace. */
+let drawing = null;
+/** The continent's ink for a map: made the first time a map asks, and the same for the next. */
+export const continentDrawing = () => (drawing ??= continentTrace().then((trace) => (trace ? continentInk(trace) : null)));
+
+/** A slice at a time on the page's timers. The whole walk is some 60 ms of work, but a page that polls and draws is
+ *  seldom idle, so slices waiting for the browser's idle time came seconds late. */
+const sliceScheduler = (run) => setTimeout(() => run(null), 0);
+
+/** How many of the walk's steps one slice takes at most, as the held map's idle job does. */
 export const STEPS_A_SLICE = 24;
 
 /** A generator walked to its end a slice of idle time at a time. @param {Generator<any, any, any>} steps */
@@ -118,7 +179,7 @@ function onBay([x, y]) {
  * trace is installed, so every place the page names past the Bay is named from it too.
  * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
  */
-export async function continentInk(trace, { schedule = idleScheduler } = {}) {
+export async function continentInk(trace, { schedule = sliceScheduler } = {}) {
   setTamrielTrace(trace);
   const lines = await walkIdle(tracedLineSteps(trace), schedule);
   const closed = (chain) => chain.length > 2 && chain[0].x === chain[chain.length - 1].x && chain[0].y === chain[chain.length - 1].y;

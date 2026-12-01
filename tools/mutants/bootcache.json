@@ -110,7 +110,7 @@
   {
     "name": "BOOT-CACHE-the-kept-trace-unread",
     "file": "src/ui/tamrielTrace.js",
-    "old": "  if (kept && key) return keepsFits(kept, store, key);",
+    "old": "  if (kept && key) return keepsFits(kept, store, key, bootCache);",
     "new": "",
     "tests": [
       "test/world/bootcache.test.js"
