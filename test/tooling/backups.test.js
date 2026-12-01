@@ -2,7 +2,9 @@
 // place the saves sit and the order a deploy stops things in. These tests fail when one side moves without the other.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -48,7 +50,11 @@ test('backups: a deploy takes its snapshot after the checks that can stop it and
   const snapshotLine = lines.findIndex((line) => line.includes('infra/backup/backup-client.sh" deploy'));
   assert.ok(snapshotLine > 0, 'the stack takes a snapshot named by the commit it deploys');
   const judgeLine = lines.findIndex((line) => line.includes('relayPreflight.mjs'));
-  const firstStop = lines.findIndex((line) => /^\s*systemctl (stop|restart|disable)/.test(line));
+  // The settings door stops first so no save lands while the run edits the env files. It writes no state.
+  const stopsOnlyTheSettingsDoor = (line) => /^\s*systemctl stop dfo-beta-settings\s*(>|$)/.test(line);
+  const firstStop = lines.findIndex(
+    (line) => /^\s*systemctl (stop|restart|disable)/.test(line) && !stopsOnlyTheSettingsDoor(line),
+  );
   const roomMove = lines.findIndex((line) => line.includes('relayMigrate.mjs'));
   assert.ok(judgeLine < snapshotLine, "a deploy the judge's check stops takes no snapshot");
   assert.ok(snapshotLine < firstStop, 'the snapshot comes before any unit stops');
@@ -84,7 +90,34 @@ test("backups: the watch calls a backup late only after two of the timer's runs 
   assert.match(upkeep, /dfo_backup_upkeep_success_seconds\{kind=/, 'the upkeep writes the metric its alert reads');
 });
 
-test('backups: the scripts parse', { skip: spawnSync('bash', ['--version']).status !== 0 && 'no bash here' }, () => {
+const bashMissing = spawnSync('bash', ['--version']).status !== 0 && 'no bash here';
+
+test('backups: a state with more paths than a pipe holds still reads as a state to back up', { skip: bashMissing }, () => {
+  const stateDirectory = mkdtempSync(join(tmpdir(), 'backup-state-'));
+  try {
+    const roomDirectory = join(stateDirectory, 'relay', 'p0', 'daggerfall-online-Room');
+    mkdirSync(roomDirectory, { recursive: true });
+    // about 300 KB of paths, several times a pipe's buffer, as the relay's rooms make on a live box
+    for (let room = 0; room < 3000; room += 1) {
+      writeFileSync(join(roomDirectory, `${room.toString(16).padStart(64, '0')}.sqlite`), '');
+    }
+    const clientPath = fileURLToPath(new URL('../../infra/backup/backup-client.sh', import.meta.url));
+    const check = 'source "$1"; STATE_DIRECTORY=$2; if state_has_databases; then echo found; else echo none; fi';
+    const checked = spawnSync('bash', ['-c', check, '_', clientPath, stateDirectory], { encoding: 'utf8' });
+    assert.equal(checked.stdout.trim(), 'found', checked.stderr);
+  } finally {
+    rmSync(stateDirectory, { recursive: true, force: true });
+  }
+});
+
+test('backups: a backup and a restore each wait for the run before them', () => {
+  const body = (name) => new RegExp(`^${name}\\(\\) \\{\\n([\\s\\S]*?)\\n\\}`, 'm').exec(client)?.[1] ?? '';
+  assert.match(body('take_backup_lock'), /flock /, 'the lock is a file lock the kernel drops when a run dies');
+  assert.match(body('run_backup'), /take_backup_lock/, 'a backup waits for the one before it');
+  assert.match(body('restore_snapshot'), /take_backup_lock[\s\S]*systemctl stop/, 'no backup runs during a restore');
+});
+
+test('backups: the scripts parse', { skip: bashMissing }, () => {
   for (const script of ['backup-client.sh', 'backup-store.sh', 'backup-upkeep.sh']) {
     const path = fileURLToPath(new URL(`../../infra/backup/${script}`, import.meta.url));
     const result = spawnSync('bash', ['-n', path], { encoding: 'utf8' });

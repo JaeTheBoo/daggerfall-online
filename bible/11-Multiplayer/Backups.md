@@ -26,7 +26,13 @@ encrypts each snapshot before it leaves the box.
 `dfo-backup.timer` runs `backup-client.sh run`. It copies the account database first, then the index of the saves,
 and only then reads the saves. A character's older save is dropped only minutes after a newer one, so each save the
 database's copy names is in the same snapshot. Each copy must pass `PRAGMA quick_check`. A 4 GB account database
-takes about 15 seconds to copy and check.
+takes about 15 seconds to copy and check. The first backup sends the whole state: 20 GB took 17 minutes between the
+boxes, at about 14 MiB/s. After that a run takes about 30 seconds and sends only what changed.
+
+One run goes at a time, under a lock in `/var/lib/dfo-backup`. A deploy's backup waits for the timer's run to end,
+and a restore holds the timer off until the new state is in place. Two runs at once would write the same copies, and
+restic could read a copy halfway through a rewrite. Enabling the timer starts a run at once, so the install's own
+first backup waits for it too.
 
 ### Before each deploy
 
@@ -85,6 +91,7 @@ sudo bash /srv/dfo/app/infra/backup/backup-client.sh restore <snapshot>
 
 The restore checks each database before it touches the game. Then it stops the game, moves the state aside to
 `state.before-restore-<time>`, puts the snapshot's state in place and starts the game. A box with keys keeps its own.
+A restore comes down far faster than a backup goes up: the 4 GB account database took 29 seconds, at about 145 MiB/s.
 
 **On a new box:**
 
