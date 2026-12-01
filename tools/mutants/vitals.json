@@ -611,8 +611,8 @@
   {
     "name": "POOLS-heal-spell-points-not-credited",
     "file": "game-server/src/seatVitals.js",
-    "old": "      if (isHealSpellPoints(e)) this._poolCredit(L.m,",
-    "new": "      if (false) this._poolCredit(L.m,",
+    "old": "isHealSpellPoints(effect) ? 'm'",
+    "new": "false ? 'm'",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -945,7 +945,7 @@
   {
     "name": "POOLS-gained-piece-not-credited-meanwhile",
     "file": "game-server/src/seatVitals.js",
-    "old": "        this.waiting.add(L);\n        this._usedGive(L, ti, 1, nowMs);\n",
+    "old": "        this.waiting.add(L);\n        this._usedGive(L, ti, nowMs);\n",
     "new": "        this.waiting.add(L);\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
@@ -963,8 +963,8 @@
   {
     "name": "POOLS-unheld-use-never-taken-back",
     "file": "game-server/src/seatVitals.js",
-    "old": "        this._poolSend(L, seat, which, cut);\n      }\n      return false;\n",
-    "new": "      }\n      return false;\n",
+    "old": "      this._usedUnheld(L, seat, u.ti);\n      this._takeBack(L, seat, itemGift(u.ti, L.m.max, L.f.max));\n",
+    "new": "      this._usedUnheld(L, seat, u.ti);\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]

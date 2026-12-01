@@ -102,10 +102,9 @@ const journeyKeptOf = (v) => {
 };
 
 /**
- * The held clock: `minutes` held, `seconds` held live, and the marks, each null until its first time: `raise` and
- * `train` read `minutes`, `night` reads `seconds`. `at`, `tn` and `tl` are the home's sequences, `pr` the pace, `ts`
- * the sessions, `ro` a refused raise's uses, `ma` the money acts, `dx` the crossing, `fx` the fleet carried into the
- * server's record (systems/fleetCarried.js), `jv` the last journey, `lo` the last loiter.
+ * The held clock: `minutes` held, `seconds` held live, and marks null until first set (`raise` and `train` read
+ * `minutes`, `night` reads `seconds`). `at`, `tn`, `tl`: the home's sequences; `pr` the pace; `ts` the sessions; `ro`
+ * a refused raise's uses; `ma` money acts; `dx` a crossing; `fx` fleet carried; `jv` last journey; `lo` last loiter.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null, lo?: number,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
  *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} Held
