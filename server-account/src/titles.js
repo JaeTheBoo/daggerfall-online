@@ -399,10 +399,12 @@ export const holdsTier = (title, player, env) =>
 /**
  * Whether Discord's word makes this account a developer. The config names Discord's admin roles
  * (DISCORD_ADMIN_ROLES), and the account held one at its last sign-in through Discord (discordLogin.js, which
- * writes `discord_admin` at each). Where Discord is the only way in, that word is read again each day. A config
- * that names no such role reads the column as nothing, and an Admin cut off is none by this road either.
+ * writes `discord_admin` at each). It counts only where Discord is the only way in, the one place that word is read
+ * again within STAFF_DISCORD_FRESH_S: elsewhere a stored word could outlive the role. A config that names no such
+ * role reads the column as nothing, and an Admin cut off is none by this road either.
  */
 export const discordAdmin = (player, env) =>
+  env?.DISCORD_LOGIN === 'only' &&
   player?.discord_admin === 1 &&
   !!player.handle &&
   !staffSuspended(player) &&

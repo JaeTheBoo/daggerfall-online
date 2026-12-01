@@ -57,7 +57,7 @@ export const RESTART_SETTINGS = Object.freeze([
     ]),
     words: 'How players sign in.',
     unset: 'Discord sign-in is off, and guest and password sign-in are open.',
-    locked: 'Under on, an Aedra who signs in again stops being an Aedra, so only a redeploy changes this.',
+    locked: 'Under on, no Discord role makes an Admin, so only a redeploy changes this.',
   },
   {
     name: 'OWN_MODE',

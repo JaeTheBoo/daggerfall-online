@@ -28,6 +28,9 @@ export const DISCORD_LOGIN_ROUTES = new Set([DISCORD_START_PATH, DISCORD_CALLBAC
 export const DISCORD_LOGIN_LIFE_S = 600;
 /** How long Discord's word on a role stands before the account is sent to ask again, s. A var may set another. */
 export const DISCORD_FRESH_S = 86_400;
+/** How long Discord's word stands for an account that holds a staff power of its own, s: in the game and at every
+ *  staff door. Such an account can mute, ban and change the realm, so a role taken away in Discord ends it within this. */
+export const STAFF_DISCORD_FRESH_S = 15 * 60;
 /** How long Discord has to answer one call, ms. */
 const DISCORD_ASK_MS = 10_000;
 /** How long a kept refresh token may lie unused before the player signs in again, s. */
@@ -215,6 +218,16 @@ async function nameAccount(ctx, id, name, listed) {
       if (!/UNIQUE|constraint/i.test(String(/** @type {any} */ (e)?.message ?? e))) throw e;
     }
   }
+}
+
+/**
+ * The names an account may not register for itself (accounts.js register), lowercased. Where Discord is the only way
+ * in, every name a config list holds (listedHandles), as nameAccount never gives one either. Elsewhere none, since a
+ * player a list names registers that name themselves.
+ * @param {any} env
+ */
+export function namesRefusedAtRegister(env) {
+  return discordLoginOf(env)?.only ? listedHandles(env) : new Set();
 }
 
 /** A sign-in begun: a state kept with the page's challenge, what it ticked and Discord's proof, and Discord's link for it. */
@@ -494,26 +507,31 @@ async function tiedOnLive(db, playerId, discordId) {
 }
 
 /**
- * Whether an account may act where Discord is the only way in (`cfg.only`): null, or the refusal. `discord-only` for
- * an account no Discord account stands behind, `discord-again` for one whose role was last read too long ago and that
- * the service could not renew (discordRenew): no token kept, the role gone, or Discord not answering.
+ * Whether an account may act where Discord is the only way in (`cfg.only`): null, `discord-only` (no Discord account
+ * behind it) or `discord-again` (its word too old and not renewed: no token, the role gone, Discord silent). Too old
+ * is a day, or STAFF_DISCORD_FRESH_S for an account with a staff power of its own (Discord's admin word, `staff_mod`).
  * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx
  * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId
  * @param {(url: string, init?: any) => Promise<any>} [outbound]
  */
 export async function discordGate(ctx, cfg, playerId, outbound = (u, init) => globalThis.fetch(u, init)) {
   const { db, nowS } = ctx;
-  const link = await db.prepare('SELECT checked_at FROM discord_signins WHERE player = ?').bind(playerId).first();
+  const link = await db
+    .prepare('SELECT link.checked_at, player.discord_admin, player.staff_mod FROM discord_signins AS link LEFT JOIN players AS player ON player.id = link.player WHERE link.player = ?')
+    .bind(playerId)
+    .first();
   if (!link) return { error: 'discord-only' };
-  if (link.checked_at + cfg.freshS >= nowS) return null;
-  return (await discordRenew(ctx, cfg, playerId, outbound)) ? null : { error: 'discord-again' };
+  const holdsStaffPower = link.discord_admin === 1 || link.staff_mod === 1;
+  const word = holdsStaffPower ? { ...cfg, freshS: Math.min(cfg.freshS, STAFF_DISCORD_FRESH_S) } : cfg;
+  if (link.checked_at + word.freshS >= nowS) return null;
+  return (await discordRenew(ctx, word, playerId, outbound)) ? null : { error: 'discord-again' };
 }
 
 /**
  * Discord's word on a stale link asked again with the kept refresh token: true where the player still holds a role
  * that gets in (the link fresh again, its name and admin word written as a sign-in writes them). One request at a time
- * spends the token, which Discord replaces at each use; another waits for the outcome. A role, a member or a token
- * gone lets the token go; Discord not answering keeps it and holds the next try off a minute.
+ * spends the token, which Discord replaces at each use; another waits for the outcome. A role, member or token gone
+ * lets the token and the admin word go; Discord not answering keeps the token and holds the next try off a minute.
  * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx
  * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId @param {(url: string, init?: any) => Promise<any>} outbound
  */
@@ -531,8 +549,9 @@ export async function discordRenew(ctx, cfg, playerId, outbound) {
     .run();
   if (!took?.meta?.changes) return renewedMeanwhile(read, cfg, nowS);
   // the claim's own write: a sign-in that landed meanwhile let the claim go, and its fresher word stands
-  const settle = (/** @type {string} */ set, /** @type {any[]} */ args) =>
-    db.prepare(`UPDATE discord_signins SET ${set}, renewing_at = NULL WHERE player = ? AND renewing_at = ?`).bind(...args, playerId, nowS).run();
+  const settleStatement = (/** @type {string} */ set, /** @type {any[]} */ args) =>
+    db.prepare(`UPDATE discord_signins SET ${set}, renewing_at = NULL WHERE player = ? AND renewing_at = ?`).bind(...args, playerId, nowS);
+  const settle = (/** @type {string} */ set, /** @type {any[]} */ args) => settleStatement(set, args).run();
   const kept = await openWith(cfg.keepKey, KEEP_SALT, KEEP_KIND, row.refresh, ctx);
   if (!kept || kept.p !== String(row.discord_id) || typeof kept.r !== 'string') {
     await settle('refresh = NULL', []);
@@ -543,7 +562,17 @@ export async function discordRenew(ctx, cfg, playerId, outbound) {
     const down = 'error' in word && word.error === 'discord-down';
     const same = down && word.refresh === kept.r;
     const sealed = same ? row.refresh : down ? await sealRefresh(ctx, cfg, String(row.discord_id), word.refresh) : null;
-    await settle('refresh = ?, renew_after = ?', [sealed, down ? nowS + DISCORD_RENEW_RETRY_S : null]);
+    const letGo = settleStatement('refresh = ?, renew_after = ?', [sealed, down ? nowS + DISCORD_RENEW_RETRY_S : null]);
+    if (down) {
+      await letGo.run();
+      return false;
+    }
+    // Discord's no takes its admin word back with the token, so no stored word outlives the role it stood for. It is
+    // asked first, while this renewal still holds the link: a sign-in that landed meanwhile keeps the word it wrote
+    const adminWordTakenBack = db
+      .prepare('UPDATE players SET discord_admin = 0 WHERE id = ?1 AND EXISTS (SELECT 1 FROM discord_signins WHERE player = ?1 AND renewing_at = ?2)')
+      .bind(playerId, nowS);
+    await db.batch([adminWordTakenBack, letGo]);
     return false;
   }
   const sealed = await sealRefresh(ctx, cfg, word.id, word.refresh);

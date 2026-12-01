@@ -109,7 +109,7 @@ function mockGroups() {
           where: 'account service',
           restart: { servers: ['account service'], words: 'Sign-in and saving stop for up to a minute, and this page reloads.' },
           editable: false,
-          locked: 'Under on, an Aedra who signs in again stops being an Aedra, so only a redeploy changes this.',
+          locked: 'Under on, no Discord role makes an Admin, so only a redeploy changes this.',
         },
         {
           system: 'restart',

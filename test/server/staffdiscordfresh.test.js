@@ -1,4 +1,4 @@
-// A staff member's Discord role read again within STAFF_DISCORD_FRESH_S (server-account/src/staff.js
+// A staff member's Discord role read again within STAFF_DISCORD_FRESH_S (server-account/src/discordLogin.js, staff.js
 // staffDiscordRefusal), on the real service over a stand-in Discord (test/discordStandIn.mjs): a staff session whose
 // word is older asks Discord with the kept refresh token, a role still held plays on, and a role taken away is refused
 // on that same request. The staff site's sign-in reads Discord anew, and signing out everywhere ends the staff sessions.
@@ -6,7 +6,7 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService } from '../accountDb.mjs';
-import { STAFF_DISCORD_FRESH_S } from '../../server-account/src/staff.js';
+import { STAFF_DISCORD_FRESH_S } from '../../server-account/src/discordLogin.js';
 import { standInDiscord, gameSignIn, staffSignIn, staffCall, DISCORD_ONLY, DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE } from '../discordStandIn.mjs';
 
 const stood = standInDiscord();

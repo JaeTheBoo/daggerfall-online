@@ -33,7 +33,8 @@ the route answers 503, writes nothing, and no checkpoint reads a grant.
 - *Registered*: `/v1/auth/register` with a handle and a password. A handle starts with a letter, up to 24 characters,
   no spaces (`src/net/handleShape.js` `HANDLE_RE`), never an email address (`handleLooksLikeEmail`), and passes the name
   filter. A password is `PASSWORD_MIN`..`PASSWORD_MAX` (8 to 200), stored as PBKDF2-SHA256
-  (`server-account/src/password.js`).
+  (`server-account/src/password.js`). Where Discord is the only way in, a name any config list holds is answered
+  `handle-taken` (`discordLogin.js` `namesRefusedAtRegister`).
 - *Recovery*: a set of `RECOVERY_SET_SIZE` (8) codes, each spent alone, only their hashes kept. A new set comes from the
   profile behind the password and one current code (`/v1/auth/recover` uses a code).
 - *Sessions*: one per device, idle out after a year (`SESSION_IDLE_S`). Logins are rate limited (`LOGIN_MAX` per
@@ -144,12 +145,19 @@ nothing without Discord, such as `staff_mod` copied with live's data.
 reader, builder or approver, and no order. A new account takes its name from Discord, so anyone with a tester role
 could take a listed name nobody holds. A power there comes from Discord's admin role (`DISCORD_ADMIN_ROLES`) or the
 account's own `staff_mod`. A title that is only worn still comes from its list. A new account never takes a name any
-list names (`listedHandles`); it takes the name with two digits instead.
+list names (`listedHandles`), neither from Discord nor by registering; it takes the name with two digits instead.
 
-**Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day:
-past that the service asks Discord again with the kept token, as the game does when its day is up. A role taken away
-in Discord refuses the very request that learned it (`staff-session`), and the staff site's sign-in reads Discord's
-word anew each time. Signing out everywhere (`closeAllSessions`) ends the account's staff sessions with its game ones.
+**Discord's admin role counts only there.** `players.discord_admin` keeps Discord's word at the last sign-in or
+renewal, and `titles.js` `discordAdmin` reads it only where Discord is the only way in. Under `on` or off, nothing
+asks Discord again, so the stored word makes nobody an Admin. A renewal Discord refuses (the role or the member gone,
+the token taken back) sets it to 0 along with dropping the token.
+
+**Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day,
+and so does the game for an account with a staff power of its own, `discord_admin` or `staff_mod`
+(`discordGate`). Past that the service asks Discord again with the kept token, as the game does when its day is up.
+A role taken away in Discord refuses the very request that learned it (`staff-session`), and the staff site's
+sign-in reads Discord's word anew each time. Signing out everywhere (`closeAllSessions`) ends the account's staff
+sessions with its game ones.
 
 The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord
 sends the player back to `/v1/auth/discord/callback`, where the service spends the code, reads who they are and, where

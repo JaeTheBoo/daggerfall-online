@@ -155,7 +155,7 @@ test("the staff's measure: two tellers of a minute add, a room told twice sums i
   }
 });
 
-test("the staff's measure: the reads are an Admin's alone, by a staff session on every request: none signed out, none for a Moderator, none by a game session, by either road to an Admin", async () => {
+test("the staff's measure: the reads are an Admin's alone, by a staff session on every request: none signed out, none for a Moderator, none by a game session, and none by a stored Discord word where Discord is not the only way in", async () => {
   const s = await stand({ DISCORD_ADMIN_ROLES: ADMIN_ROLE, MODERATOR_HANDLES: 'Tom' });
   try {
     const boss = await s.admin('Boss');
@@ -182,13 +182,10 @@ test("the staff's measure: the reads are an Admin's alone, by a staff session on
     const before = idle();
     assert.equal((await s.get('/v1/metrics/now', boss.staff)).status, 200);
     assert.deepEqual(idle(), before, 'a read touches no session');
-    // Discord's word makes one, and its loss unmakes her at the next request
+    // Discord's stored word makes no Admin where Discord is not the only way in, since nothing reads it again there
     assert.equal((await ownerStaffSession(s, 'Ada')).status, 401, 'Discord has said nothing of her yet');
     s.raw.prepare('UPDATE players SET discord_admin = 1 WHERE id = ?').run(ada.id);
-    const adaSession = (await ownerStaffSession(s, 'Ada')).body.session;
-    assert.equal((await s.get('/v1/metrics/now', adaSession)).status, 200);
-    s.raw.prepare('UPDATE players SET discord_admin = 0 WHERE id = ?').run(ada.id);
-    assert.deepEqual((await s.get('/v1/metrics/now', adaSession)).body, { error: 'staff-session' });
+    assert.equal((await ownerStaffSession(s, 'Ada')).status, 401, 'nor does a word Discord gave before');
     // the browser's question before a read with a staff session: the header is let through
     const pre = await worker.fetch(new Request('https://accounts.invalid/v1/metrics/now', { method: 'OPTIONS' }), s.env);
     assert.equal(pre.status, 204);
