@@ -147,8 +147,8 @@
   {
     "name": "RID2-held-no-piece",
     "file": "src/systems/sigil/sigilBroker.js",
-    "old": "        addItem(items(), it);\n      } else if",
-    "new": "        void it;\n      } else if",
+    "old": "        addItem(items(), it);\n",
+    "new": "        void it;\n",
     "tests": [
       "test/systems/fb1024_embersowed.test.js"
     ]

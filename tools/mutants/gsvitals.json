@@ -200,8 +200,8 @@
   {
     "name": "GSVIT-heal-spell-unseen",
     "file": "game-server/src/seatVitals.js",
-    "old": "      else if (isHealHealth(e)) this._credit(L, most, nowMs);",
-    "new": "      else if (isHealHealth(e)) this._credit(L, 0, nowMs);",
+    "old": "isHealHealth(effect) ? 'h'",
+    "new": "false ? 'h'",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]
@@ -479,7 +479,7 @@
   {
     "name": "GSVIT-own-heal-uncounted",
     "file": "game-server/src/spells.js",
-    "old": "    if (spell.rangeType === 0) {\n      this.room.vitals.healCast(seat, spell, level, seat, nowMs);",
+    "old": "    if (spell.rangeType === 0) {\n      this.room.vitals.healCast(seat, spell, level, seat, nowMs, !!how.ahead);",
     "new": "    if (spell.rangeType === 0) {",
     "tests": [
       "test/server/gameserver_vitals.test.js"
