@@ -47,7 +47,8 @@ export const BETA_DISCORD = Object.freeze({
   // Developer. Aedra still gets in, as a player with no admin powers.
   admins: Object.freeze(['1565712600707375134', '1567392274487189655']),
   // The staff page's positions and the role that holds each (server-account/src/staffAccess.js): each opens only the
-  // parts of the staff page src/net/staffGrants.js names for it, and no power in the game.
+  // parts of the staff page src/net/staffGrants.js names for it. In the game, Moderator moderates and Event Team is
+  // Dungeon Master (server-account/src/titles.js holdsDiscordPosition).
   staff: Object.freeze({
     manager: '1571995731068190811',
     moderator: '1351551224893276281',

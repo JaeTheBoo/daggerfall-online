@@ -1,10 +1,10 @@
 // @ts-check
-// The staff page's positions: Discord roles that open parts of the staff page and nothing else (DISCORD_STAFF_ROLES,
+// The staff page's positions: Discord roles that open parts of the staff page (DISCORD_STAFF_ROLES,
 // src/net/staffGrants.js STAFF_POSITIONS). A member who holds one signs in on the staff site's Discord door as an
 // Admin does. Each request is let through only where one of their grants names its door (staffGrantOpens): every
 // door the table does not name is refused, so a new door stays shut until it is named. Inside a door it lets
 // through, the door's own checks see the member as a Moderator on the reports' doors unless they hold Reports, and
-// as an Admin on the rest (actAsGranted). No position gives a power in the game.
+// as an Admin on the rest (actAsGranted). The game reads two of the roles itself (titles.js holdsDiscordPosition).
 import { STAFF_GRANTS, grantsOfPositions } from '../../src/net/staffGrants.js';
 import { isDeveloper, staffSuspended, GRANTED_MODERATOR } from './titles.js';
 import { staffRolesOf } from './discordLogin.js';
