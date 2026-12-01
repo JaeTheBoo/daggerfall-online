@@ -22,8 +22,8 @@
  {
   "name": "LOITER-skills-ready-on-the-pages-word",
   "file": "src/systems/advancement.js",
-  "old": "  if (heldWaitMs('raise') > 0) return 0;",
-  "new": "",
+  "old": "  if (!night && (skillCheckWait(entity, now) > 0 || heldWaitMs('raise') > 0)) return 0;",
+  "new": "  if (!night && skillCheckWait(entity, now) > 0) return 0;",
   "tests": [
    "test/systems/skillsready_home.test.js"
   ],

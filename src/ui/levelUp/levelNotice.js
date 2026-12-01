@@ -73,8 +73,7 @@ import { buttonText } from '../../systems/controlsConfig.js'; // GetButtonText -
 // four more places to forget it. The module is a leaf here: it imports
 // systems/skills.js and a faction constant, and nothing in ui/.
 import { playerEntity } from '../../characters/playerEntity.js';
-import { countReadyToImprove } from '../../systems/advancement.js'; // SKILL-TICK: the standing skills line
-import { ownMinutes } from '../../systems/worldTick.js'; // AUDIT SUGGESTIONS-1019 L3-1: the character's own clock, the skill check's gate (read at a call, never at load)
+import { skillsRestRaises } from '../../systems/restRaise.js'; // SKILL-TICK: the skills a rest now raises, as the Stats page says it
 import { openLevelUpWindow } from './levelUpOpener.js'; // LV3: the strip's level row is a button now
 import { noteFirstUse } from '../../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
 
@@ -544,8 +543,8 @@ function rowNode(doc, r) {
  * compare rather than a fresh DOM sixty times over.
  */
 export const levelOwed = (e = playerEntity) => !!e?.readyToLevelUp;
-/** SKILL-TICK: how many skills the next pass would raise - what the strip's standing skills line counts. */
-export const skillsImprovable = (e = playerEntity) => countReadyToImprove(e, { now: ownMinutes() }); // AUDIT SUGGESTIONS-1019 L3-1/L3-4: on the gate's clock, building nothing
+/** SKILL-TICK: how many skills a rest now raises - what the Skills ready tile counts. */
+export const skillsImprovable = (e = playerEntity) => skillsRestRaises(e);
 
 export function drawLevelNotices({
   owed = levelOwed(),
