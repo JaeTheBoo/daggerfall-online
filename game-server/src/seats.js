@@ -446,6 +446,8 @@ export function seatLeave(rooms, seat, nowMs, log) {
   const foes = rooms.get(seat.roomKey)?.foes;
   // a led foe is its page's to move: with its seat gone it is nobody's
   foes?.ledLeft(seat, (rooms.get(seat.roomKey)?.players.size ?? 0) <= 1);
+  // a cast still waiting on its record is judged now: the leave line counts it, and the count carries no heal it was refused
+  foes?.spells?.waits?.left(seat, foes.nowMs);
   // the wards the server judged on the seat go with its character to the room it sits in next
   foes?.spells?.magic?.park(seat, foes.wallMs());
   // and so does its count: health, pools, death, what a foe's spell left on it and its timed guards (vitalsCarry.js)
