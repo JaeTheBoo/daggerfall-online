@@ -236,8 +236,9 @@ page sends. So waiting, moving a clock or practising rolls nothing again.
 one to twelve. They pass on the held clock (`heldLoitered`), so the raise's gate and training's count them, as
 DFU's clock does; the night's wait is live time, which no loiter moves. A loiter takes real seconds to play, so one told sooner after the
 last than its hours could have run answers `soon` and moves nothing (`loiterHeldOpen`). The answer tells the
-waits anew. The page shows Skills ready only while the home's raise wait is over (`advancement.js`
-`countReadyToImprove`), and a raise the wait holds says how long is left (`raiseAct.js`).
+waits anew. The page shows Skills ready while a rest would raise them: the home's raise wait is over, or a night is
+open, since a night moves the held clock eight hours past it (`src/systems/restRaise.js`). The Stats page's line reads
+the same answer, and a raise the wait holds says how long is left (`raiseAct.js`).
 
 **A paid session** is a money act. The judge prices it as the hall's window does: DFU's 100 a level for a member and
 400 for a stranger, times the chapter's band, or Refined Training's cost when the room's rules hold it. `x` asks the

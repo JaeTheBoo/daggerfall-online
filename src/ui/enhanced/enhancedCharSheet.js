@@ -73,6 +73,7 @@
 
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
 import { skillAdvanceProgress } from '../../systems/advancement.js'; // SKILL-TICK: the uses toward each skill's next point
+import { withRestRaise } from '../../systems/restRaise.js';
 import {
   SKILLS,
   SKILL_NAMES,
@@ -196,7 +197,8 @@ export function sheetModel(entity) {
     skillReal: (id) => realSkillValue(e, id),
     skillText: (id) => skillValueText(e, id),
     // SKILL-TICK: where each skill stands against the next pass's raise (systems/advancement.js skillAdvanceProgress)
-    progress: (id, now = null) => skillAdvanceProgress(e, id, { now }), // AUDIT SUGGESTIONS-1019 L3-1: `now` the character's own clock, for the gate
+    // `now` the character's own clock, for the gate; and what a rest does about it, as the Skills ready tile reads it
+    progress: (id, now = null) => withRestRaise(skillAdvanceProgress(e, id, { now }), e, now),
     mentor: mentorPartyNote(e), // automatic: said only while mentoring, or beside a mentor (MENTOR2)
     // ARENA2: the arena's title and record (systems/arena/arenaLadder.js) - null until a bout has been fought on its sand
     arena: arenaSheetLine(e.arenaLadder, e.arenaLeague),

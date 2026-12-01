@@ -5521,8 +5521,12 @@ export function skillTickText(p) {
   // AUDIT SUGGESTIONS-1019 L3-3: a 100 a mastery is still open to is not at its limit, and a locked skill above 95 is not "at 95"
   if (p.held === 'master') return t('pause.skills.tickMaster', 'At 100 - master it to climb further');
   if (p.held === 'lock') return t('pause.skills.tickLock', 'Held while a primary skill is at 100 - uses are not kept');
+  // a wait holds it, but a rest now sleeps a night online, which passes both waits; a trip does not (systems/restRaise.js)
+  if (p.ready && p.byNight) return t('pause.skills.tickReadyNight', 'Ready - rest to raise it');
   // AUDIT SUGGESTIONS-1019 L3-1: ready, but the gate shut - a rest or a journey before it opens raises nothing
   if (p.ready && p.wait > 0) return t('pause.skills.tickReadyLater', 'Ready - a rest or a trip raises it once {hours, plural, one {# more hour has} other {# more hours have}} passed', { hours: Math.ceil(p.wait / 60) });
+  // the home's raise wait holds it, and no night is open yet to pass it
+  if (p.ready && p.homeWait > 0) return t('pause.skills.tickReadyHome', 'Ready - a rest can raise it in {minutes, plural, one {# minute} other {# minutes}}', { minutes: p.homeWait });
   if (p.ready) return t('pause.skills.tickReady', 'Ready - rest or travel to raise it');
   return t('pause.skills.tick', '{have} / {need} uses to the next point', { have: p.have, need: p.need });
 }

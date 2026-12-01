@@ -364,12 +364,13 @@ function lockedBy(entity, i) {
   }
   return false;
 }
-/** SKILL-TICK: how many skills the next pass would raise, building nothing (the HUD asks every frame - AUDIT
- *  SUGGESTIONS-1019 L3-4); 0 before chargen is done and while the gate is shut (`now` given). */
-export function countReadyToImprove(entity, { now = null } = {}) {
-  if (!entity?.chargenDone || !Array.isArray(entity.skillUses) || skillCheckWait(entity, now) > 0) return 0;
-  // a character its home plays is ready when the home says so: while the home's raise wait runs, none is
-  if (heldWaitMs('raise') > 0) return 0;
+/** SKILL-TICK: how many skills a rest now would raise, building nothing (the HUD asks every frame - AUDIT
+ *  SUGGESTIONS-1019 L3-4); 0 before chargen is done. A rest runs the pass once two waits are over: the gate on the
+ *  character's clock (`now` given) and, for a character its home plays, the home's raise wait. `night` says a rest
+ *  now sleeps a night online, which moves both clocks eight hours, past both waits (systems/restRaise.js). */
+export function countReadyToImprove(entity, { now = null, night = false } = {}) {
+  if (!entity?.chargenDone || !Array.isArray(entity.skillUses)) return 0;
+  if (!night && (skillCheckWait(entity, now) > 0 || heldWaitMs('raise') > 0)) return 0;
   let n = 0;
   for (let i = 0; i < entity.skillUses.length; i++) if (skillAdvanceProgress(entity, i).ready) n++;
   return n;
