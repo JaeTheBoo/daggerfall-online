@@ -1,8 +1,7 @@
 // The Audit log tab's view models: one audit row in words - when, who, what they did, to whom, how it ended and a short
 // line of its details - and the filters a search sends. Pure: nothing here touches the document, the network or the
 // clock. The rows are the service's own (server-account/src/staff.js /v1/staff/audit).
-import { whenWords, refusalWords } from './actionsModel.js';
-import { staffRoleWords } from '../../src/net/staffGrants.js';
+import { whenWords, refusalWords, staffRoleWords } from './actionsModel.js';
 
 /** The longest detail line a row shows; the whole detail is its hover. */
 export const DETAIL_WORDS_MAX = 120;

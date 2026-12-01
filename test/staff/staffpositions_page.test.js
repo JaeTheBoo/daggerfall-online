@@ -3,10 +3,10 @@
 // notice and the audit log say a position in words (memberWords, auditModel.js roleWords).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { characterActs, characterLine, memberWords, ACT_GRANTS } from '../../staff/app/actionsModel.js';
+import { characterActs, characterLine, memberWords, staffRoleWords, ACT_GRANTS, POSITION_WORDS } from '../../staff/app/actionsModel.js';
 import { roleWords } from '../../staff/app/auditModel.js';
 import { createStaffDoor } from '../../staff/app/staffDoor.js';
-import { STAFF_GRANTS, grantsOfPositions } from '../../src/net/staffGrants.js';
+import { STAFF_GRANTS, STAFF_POSITIONS, grantsOfPositions } from '../../src/net/staffGrants.js';
 
 const NOW_SECONDS = 1_800_000_000;
 
@@ -71,6 +71,8 @@ test("a character's acts are only those the member's grants hold", () => {
 });
 
 test('a position in words: the notice names the positions, and the audit log reads a row of several', () => {
+  assert.deepEqual(Object.keys(POSITION_WORDS).sort(), Object.keys(STAFF_POSITIONS).sort(), 'every position has its words');
+  assert.deepEqual(['admin', 'manager', 'moderator', 'events', 'developer'].map(staffRoleWords), ['Admin', 'Manager', 'Moderator', 'Event Team', 'Developer']);
   assert.equal(memberWords({ role: 'admin', positions: [] }), 'Admin');
   assert.equal(memberWords({ role: 'staff', positions: ['moderator', 'events'] }), 'Moderator, Event Team');
   assert.equal(memberWords({ role: 'staff', positions: ['developer'] }), 'Developer');

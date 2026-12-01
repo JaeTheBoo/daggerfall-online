@@ -1,7 +1,6 @@
 // The staff tabs' view models: what a character's row and record say, which acts its buttons offer, what a piece's
 // hover card reads, and the words a refusal shows. Pure: nothing here touches the document, the network or the clock.
 // The service decides every act again, so an act shown here that the service refuses is answered with its own word.
-import { STAFF_POSITIONS, staffRoleWords } from '../../src/net/staffGrants.js';
 
 /** The mute lengths offered, in minutes, the freeze lengths, and the ban lengths, in days (0 is for good). */
 export const MUTE_MINUTES = Object.freeze([15, 60, 240, 1440, 10080]);
@@ -235,9 +234,19 @@ export function trendGraphs(trends) {
   ];
 }
 
+/** Each staff position in words, by its key (src/net/staffGrants.js STAFF_POSITIONS). */
+export const POSITION_WORDS = Object.freeze({ manager: 'Manager', moderator: 'Moderator', events: 'Event Team', developer: 'Developer' });
+
+/** A member's role in words, as the page and the audit log say it: Admin, or a position's words (a Moderator's
+ *  included). Any other word is shown as it is. @param {unknown} role */
+export function staffRoleWords(role) {
+  if (role === 'admin') return 'Admin';
+  return typeof role === 'string' && Object.hasOwn(POSITION_WORDS, role) ? POSITION_WORDS[/** @type {keyof typeof POSITION_WORDS} */ (role)] : String(role ?? '');
+}
+
 /** The member's role in words, as the Characters tab's notice says it: Admin, or their positions' words. @param {any} who */
 export function memberWords(who) {
   if (who?.role === 'admin') return 'Admin';
-  const positions = (who?.positions ?? []).filter((position) => Object.hasOwn(STAFF_POSITIONS, position));
+  const positions = (who?.positions ?? []).filter((position) => Object.hasOwn(POSITION_WORDS, position));
   return positions.length ? positions.map(staffRoleWords).join(', ') : staffRoleWords(who?.role);
 }
