@@ -135,9 +135,7 @@ test('the door lets in an Admin alone: no account is made, and a player, a Moder
 
   const moderator = await stand([DISCORD_PLAYER_ROLE]);
   moderator.database.prepare('UPDATE players SET staff_mod = 1 WHERE id = ?').run(moderator.signedIn.id);
-  assert.deepEqual(Object.values(await moderator.signIn()).slice(0, 2), [403, { error: 'staff-admin' }], 'a Moderator is no Admin');
-  const refusedRow = moderator.database.prepare("SELECT detail, outcome FROM staff_audit WHERE act = 'login-refused'").get();
-  assert.deepEqual([JSON.parse(String(refusedRow?.detail)).why, refusedRow?.outcome], ['discord-door-moderator', 'denied']);
+  assert.deepEqual(Object.values(await moderator.signIn()).slice(0, 2), [401, { error: 'staff-login' }], 'a Moderator by staff_mod is no staff member here');
   assert.equal(moderator.database.prepare('SELECT COUNT(*) AS n FROM staff_sessions').get().n, 0);
 
   const left = await stand();

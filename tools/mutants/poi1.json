@@ -57,8 +57,8 @@
   {
     "name": "POI1-a-builder-an-approver",
     "file": "server-account/src/poi.js",
-    "old": "  const approver = powerList(env, 'APPROVER_HANDLES').has(h);",
-    "new": "  const approver = powerList(env, 'APPROVER_HANDLES').has(h) || powerList(env, 'BUILDER_HANDLES').has(h);",
+    "old": "  const approver = discordAdmin(player, env) || powerList(env, 'APPROVER_HANDLES').has(h);",
+    "new": "  const approver = discordAdmin(player, env) || powerList(env, 'APPROVER_HANDLES').has(h) || powerList(env, 'BUILDER_HANDLES').has(h);",
     "tests": [
       "test/poi/poi1_store.test.js"
     ]

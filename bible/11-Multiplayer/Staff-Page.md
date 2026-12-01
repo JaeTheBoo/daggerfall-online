@@ -194,7 +194,8 @@ of staff ends the session at the service.
 ## Staff positions
 
 **What a position is.** A Discord role the config names as one (`DISCORD_STAFF_ROLES`, `position:roleId` pairs). It
-opens parts of the staff page and gives no power in the game. One table says what each position may see and do
+opens parts of the staff page. Two are powers in the game as well: `moderator` moderates and `events` is Dungeon
+Master (`titles.js` `holdsDiscordPosition`). One table says what each position may see and do
 (`src/net/staffGrants.js`): the service reads it to let a request through, and the page to draw only what the session
 may use. A part no grant names is shut. Each position's role must also be one that gets in (`DISCORD_LOGIN_ROLES`).
 
