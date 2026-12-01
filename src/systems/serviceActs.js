@@ -23,6 +23,7 @@ import { sharedClassicMinutes } from '../net/wire.js';
 import { actPlaceOf } from './actPlace.js';
 import { orderHomeRegion } from './travel/journeyAct.js';
 import { rentalDecision, findRentedRoom } from './tavern.js';
+import { LAYOUT_MODS, LAYOUT_MOD_VERSIONS, layoutStampOf, layoutStampOfMapId, stampLayout } from './layoutPins.js';
 import { skillValue, SKILLS } from './skills.js';
 import { liveStat } from './statMods.js';
 import { weatherFlags } from '../world/weather.js';
@@ -227,8 +228,13 @@ function tavernSeat(place) {
   if (!m) return null;
   // no building's key is 0: the first building of a town's first block is keyed the tag's own size (talkTopics.js
   // BUILDING_KEY_0), so under a tag it reads as nothing left over
-  const key = Number(m[2]) % LAYOUT_TAG;
-  return { mapId: Number(m[1]), buildingKey: key === 0 ? LAYOUT_TAG : key };
+  const roomKey = Number(m[2]);
+  const buildingKey = roomKey % LAYOUT_TAG || LAYOUT_TAG;
+  // the tag's bits name the town mods the page stood the building in, one bit each in LAYOUT_MODS' order
+  const tag = (roomKey - buildingKey) / LAYOUT_TAG;
+  const vendors = LAYOUT_MODS.filter((_, bit) => tag & (1 << bit));
+  const layout = layoutStampOf(vendors, (vendor) => LAYOUT_MOD_VERSIONS[vendor]);
+  return { mapId: Number(m[1]), buildingKey, layout };
 }
 /** The character's own clock as the save last held it. @param {any} entity */
 const ownOf = (entity) => (Number.isFinite(entity.lastGameMinutes) ? Math.floor(entity.lastGameMinutes) : 0);
@@ -302,7 +308,10 @@ function rentRoomRule(entity, a) {
   } else {
     const name = place?.name ?? '';
     const bed = bedOf(place, seededRolls(`rentRoom:${a.r ?? ''}`));
-    rooms.push({ name, mapId: a.m, buildingKey: a.b, allocatedBedIndex: bed, expiryMinutes: own + span, nights: a.d, heldEnd: held + span });
+    const fresh = { name, mapId: a.m, buildingKey: a.b, allocatedBedIndex: bed, expiryMinutes: own + span, nights: a.d, heldEnd: held + span };
+    // the layout the inn stood in, as tavern.js rentRoom stamps it: unstamped, the page reads the room as rented in
+    // Daggerfall's own town and finds it at every inn of a town the town mods lay out
+    rooms.push(stampLayout(fresh, seat ? seat.layout : layoutStampOfMapId(a.m)));
   }
   entity.rentedRooms = rooms;
   entity.rewardBook = counted(entity, 'rentRoom');

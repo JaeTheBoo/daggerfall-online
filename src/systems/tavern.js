@@ -10,7 +10,7 @@
 import { HOLIDAYS, getHolidayId } from './holidays.js';
 import { calculateTradePrice, essentialPrice } from './shopStock.js'; // ESSENTIALS-HALF: online, a room and a meal cost half
 import { dayOfYear } from './gameDate.js';
-import { interiorSceneName, addPermanentScene, removePermanentScene } from './sceneCache.js'; // P1: the rented room's own scene
+import { interiorSceneName, addPermanentScene, removePermanentScene, containsPermanentScene } from './sceneCache.js'; // P1: the rented room's own scene
 import { localizedText, localizedStrings } from './textManager.js'; // L10N3d: the tavern's words
 import { stampLayout, layoutStampOfMapId, recordStands } from './layoutPins.js'; // WD3: a room keeps the layout its inn was rented in
 
@@ -142,6 +142,15 @@ export const findRentedRoom = (rooms, mapId, buildingKey, inn = true) =>
   // key alone
   (inn ? rooms.find((r) => r.mapId === mapId && !recordStands(r)) : null) ??
   null;
+
+/**
+ * Whether the player has a bed at this inn: a room of its town and this inn's own interior held for it, the two
+ * things the rest law asks (systems/rest/restSession.js canRest). A room whose town now stands in another layout is
+ * found at every inn of the town, but only the inns it was rented at hold a bed, so the room alone is not enough.
+ * @returns {boolean}
+ */
+export const bedHeldHere = (room, sceneCache, mapId, buildingKey) =>
+  !!room && !!sceneCache && containsPermanentScene(sceneCache, interiorSceneName(mapId, buildingKey));
 
 /** The days a live rental still has to run (:180-185), floored at 0 -
  *  DFU clamps a negative rather than letting an expired room CREDIT

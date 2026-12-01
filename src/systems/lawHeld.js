@@ -9,6 +9,7 @@ import { actThroughHome, actAskingText, doAct } from './realmActs.js';
 import { raisePeopleForAnswer } from './court.js';
 import { standingOf, liftBanishment, grantGrace, noteWarning } from './standing.js';
 import { lineBox } from './serviceAsk.js';
+import { wherePixelArgs } from './practiceDoor.js';
 
 /** Whether the law's acts are the home's now. */
 export const lawAskHeld = () => groupHeld('law') && actThroughHome();
@@ -27,7 +28,7 @@ const peopleBack = (entity, region, cr) => raisePeopleForAnswer(entity, region, 
  * @param {{ ownNow: () => number, paid: (fine: number) => void, said: (text: string) => void }} o
  */
 export function heldFine(entity, region, { ownNow, paid, said }) {
-  return doAct(entity, 'lawFine', {}, { half: none }).then((r) => {
+  return doAct(entity, 'lawFine', wherePixelArgs(), { half: none }).then((r) => {
     const cr = recordOf(r, 'fined');
     if (!cr) return said(r?.text ?? '');
     peopleBack(entity, region, cr);
@@ -67,7 +68,7 @@ export function heldTemple(entity, k, region, { answer, ownNow, told }) {
  * @param {number} region @param {{ ownNow: () => number, warned: () => void, tried: () => void }} o
  */
 export function heldWarning(entity, region, { ownNow, warned, tried }) {
-  return doAct(entity, 'arrest', { wa: 1 }, { half: none }).then((r) => {
+  return doAct(entity, 'arrest', { wa: 1, ...wherePixelArgs() }, { half: none }).then((r) => {
     if (!(r?.ok && r.cr?.o === 'warned')) return tried();
     noteWarning(entity, region, ownNow());
     warned();

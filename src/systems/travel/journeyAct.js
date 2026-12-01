@@ -4,7 +4,7 @@
 // the world cell the relay told. The fare is the travel window's own (ui/travel/travelPopUp.js refresh): Daggerfall's
 // time and cost, the Temple of Akatosh's blessing, a knight's free rooms and ship, the room's Travel Options scale and
 // the online half; or Immersive Travel's driver's and captain's. A wagon rider the home vouched for rides free.
-import { actPlaceOf } from '../actPlace.js';
+import { actPlaceOf, SEAT_TRAILS } from '../actPlace.js';
 import { calculateTravelTime, calculateTripCost } from './travel.js';
 import { guildFastTravel, orderOf } from '../guild/guildVariants.js';
 import { freeShipTravel, freeTavernRooms } from '../guild/guildServices.js';
@@ -40,9 +40,7 @@ export function setJourneyGround(g) {
  *  the page's own run. @param {number} factionId */
 export const orderHomeRegion = (factionId) => (ground?.orderRegion ? ground.orderRegion(factionId) : undefined);
 
-/** The answer to a journey whose origin stands outside the road cell the home holds: a code the page asks again on
- *  (actKinds.js ACT_ASK_AGAIN), after it has said its place. */
-export const SEAT_TRAILS = 'again';
+export { SEAT_TRAILS };
 
 const yes = (/** @type {string} */ text, /** @type {number} */ minutes) => ({ ok: true, text, minutes });
 const no = (/** @type {string} */ text) => ({ ok: false, text });

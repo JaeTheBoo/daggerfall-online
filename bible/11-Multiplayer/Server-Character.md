@@ -551,9 +551,15 @@ outside the cell the home holds. The page asks again after about 1, 2 and 4 seco
 A forged origin is asked again and never paid.
 
 **The seat an act needs.** Each act with a place names its seat (`actKinds.js` `SEAT_OF`): a ship a town, training, the spell acts, a donation
-and a room a building, a summoning a building or a dungeon, a journey and its fare given back any seat. With no seat told the home answers
-`again`, and with none of its kind `seat`. The page says "You must be there to do that." The home hands the judge
-the room it read as `at` and strikes the page's own. A seat left while the judge runs makes the act ask again.
+and a room a building, a summoning a building or a dungeon, a journey and its fare given back any seat. The watch's
+acts (the arrest, the plea, the fine) take a street: a town, a building, or the road's cell, since the world seats
+a town's street in a cell. With no seat told the home answers `again`, and with none of its kind `seat`. The page
+says "You must be there to do that." The home hands the judge the room it read as `at` and strikes the page's own.
+A seat left while the judge runs makes the act ask again.
+
+**A street act on the road's cell** names the page's map pixel (`o`, from the pose the relay reads the cell from),
+as a journey does. A cell spans many towns and often two regions, so the judge reads the place and region under that
+pixel (`actPlace.js` `actStreetPlaceOf`). A pixel outside the seated cell is answered `again`.
 
 **What the judge reads of a building** (`game-server/src/judgePlaces.js` `buildingOf`). A building in a town laid
 out from its classic blocks gives its type from its block, and the Order of the Raven's block is a guild hall. Its
@@ -2210,15 +2216,21 @@ receipt) is also a line in `npc_roll_given`. The home lays each line on its save
 the commit that holds it lets it go.
 
 **The law held.** Under `law:server` the legal standing (`legalRep`) is the server's. The home keeps a law book on
-the held clock (`lb`, `src/net/realm/lawBook.js`, `server/src/homeLaw.js`): the crime the server saw, with the town
-seat it was done at. A graver crime takes a lighter one's place. A theft the stock caught is the home's own sight. A
-townsperson's pocket that failed, a door's bash it noticed, a blow on a watchman the game server holds and his death
-are the game server's `crime` events (`game-server/src/seatCrimes.js`). A crime clears at a release, on a journey, and when the character
-sits down in another place. A crime on the road is none.
+the held clock (`lb`, `src/net/realm/lawBook.js`, `server/src/homeLaw.js`): the crime the server saw, with the street
+seat it was done at (a building, or the road's cell a town's street stands in). A graver crime takes a lighter one's
+place. A theft the stock caught is the home's own sight. A townsperson's pocket that failed, a door's bash it
+noticed, a blow on a watchman the game server holds and his death are the game server's `crime` events
+(`game-server/src/seatCrimes.js`).
+
+**Where a crime is kept.** A crime clears at a release, on a journey, and when the character sits down in another
+town's building, a dungeon or another cell. A building and a cell do not part a crime: one done indoors moves to the
+street's cell when the character walks out, and the judge tries a street's crime in a building whose town stands in
+that cell. The home cannot tell a town's street from the road in the same cell. The page asks the court only for a
+crime it holds, so a crime on the open road is never tried.
 
 **The court held.** The court is two judged money acts (`src/systems/courtActs.js`). `arrest` charges the crime kept,
 or a Criminal Conspiracy for a name below -10, and rolls the court and a guild's rescue on the home's seed. The trial
-is kept in the book. `plea` rolls the plea on the held skills and standing, takes the fine from the home's purse, and
+is kept in the book with the region its court sat in, so its plea and the home's sentence read that region. `plea` rolls the plea on the held skills and standing, takes the fine from the home's purse, and
 puts the days and the release's four hours on the held clock. Every exit but an execution refills the live seat (the
 judge's gift `fill`, `game-server/src/judgedGifts.js` `judgedFill`). The page's courtroom asks both and shows the
 answer (`src/scenes/courtHeld.js`). A refusal ends the trial with nothing done, and the page's crime with it.
@@ -2304,7 +2316,8 @@ alone, and a stack carries no id, so its mark is the page's word.
 - `server/src/homeActs.js` - the home's ask of the judge, and its gate of acts a minute.
 - `server/src/homeLaw.js`, `src/net/realm/lawBook.js` - the law book; `src/systems/courtActs.js` - the court's acts;
   `game-server/src/seatCrimes.js` - the crimes the game server sees; `src/scenes/courtHeld.js` - the page's courtroom.
-  `test/server/homecourt.test.js`, `test/scenes/courtheld.test.js`, `test/tooling/playtour_court.test.js`.
+  `test/server/homecourt.test.js`, `test/server/homecourt_street.test.js`, `test/scenes/courtheld.test.js`,
+  `test/tooling/playtour_court.test.js`.
 - `src/systems/guildActs.js` - the guilds' rules on the judge: the join, the review, a success's, a line's, an
   ending's and a raid's regard. `game-server/src/questRegard.js` - which regard a script's line or an ending gives.
   `server/src/raidRegard.js` - a raid's cleanse told to its earners' homes. `server/src/homeRoll.js` and

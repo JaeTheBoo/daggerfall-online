@@ -49,6 +49,7 @@ import {
   tavernMenuPrice,
   removeExpiredRooms,
   findRentedRoom,
+  bedHeldHere,
   roomRemainingHours,
   rentalDecision,
   rentRoom,
@@ -393,13 +394,14 @@ function mainButtons() {
  *  own panel carries no innkeeper line at all, just the four buttons)
  *  rather than a borrowed piece of law, so it stays out of
  *  systems/tavern.js and lives beside the one other place this port
- *  invents flavour text (systems/gravestoneLore.js). Named after
- *  whichever room the player is already standing in, the one thing
- *  about this tavern that is actually true of it. */
+ *  invents flavour text (systems/gravestoneLore.js). It welcomes the
+ *  player back only where they have a bed, by the rest law's own test,
+ *  so the innkeeper never promises a room the bed then refuses. */
 function greeting() {
   const name = deps.buildingName?.() || 'the tavern';
   const { room } = currentRoom();
-  return room ? `Welcome back to ${name}. Your room is still yours.` : `Welcome to ${name}. What can I get you?`;
+  const bedHere = bedHeldHere(room, deps.sceneCache?.(), deps.mapId(), deps.buildingKey());
+  return bedHere ? `Welcome back to ${name}. Your room is still yours.` : `Welcome to ${name}. What can I get you?`;
 }
 
 function roomForm() {

@@ -76,8 +76,9 @@ export function composeMaps(maps) {
 const regionOk = (r) => (Number.isSafeInteger(r) && /** @type {number} */ (r) >= 0 && /** @type {number} */ (r) < REGIONS ? /** @type {number} */ (r) : null);
 
 /**
- * The reader over `files` (its maps composed already): `placeOf(room)` an ActPlace or null, and the ground a journey
- * reads. @param {{ maps: any, blocks?: any, factions?: any, bytes?: (name: string) => Uint8Array }} files
+ * The reader over `files` (its maps composed already): `placeOf(room)` an ActPlace or null, the ground a journey
+ * reads, and a map pixel's region (`regionAt` the wild's 0 off the regions, `pixelRegion` null).
+ * @param {{ maps: any, blocks?: any, factions?: any, bytes?: (name: string) => Uint8Array }} files
  */
 export function createJudgePlaces({ maps, blocks = null, factions = null, bytes = undefined }) {
   // a pack-laid building and a made town's are typed as the game server's room types them
@@ -169,7 +170,9 @@ export function createJudgePlaces({ maps, blocks = null, factions = null, bytes 
     placeRegionAt: (x, y) => (inBay(x, y) ? regionOfPixel.get(worldPixelKey(x, y)) ?? 0 : 0),
     orderRegion: (factionId) => regionOk(factions?.factionDict?.get(factionId)?.region),
   };
-  return { placeOf, ground, regionAt };
+  /** The region map pixel (x, y) stands in, or null off the regions (the sea). @param {number} x @param {number} y */
+  const pixelRegion = (x, y) => regionOk(maps.getRegionIndexAt(x, y));
+  return { placeOf, ground, regionAt, pixelRegion };
 }
 
 /**
@@ -199,7 +202,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   earnedGround(files, arena2);
   composeMaps(files.maps);
   const places = createJudgePlaces(files);
-  setActPlaces(places.placeOf);
+  // a street act on the road's cell reads its region at the page's pixel, as the page's own court reads it
+  setActPlaces(places.placeOf, places.pixelRegion);
   // what a place's own shelves, cupboards and searchable things are, for its stock (stockPlaces.js)
   setStockFiles(files);
   setJourneyGround(places.ground);

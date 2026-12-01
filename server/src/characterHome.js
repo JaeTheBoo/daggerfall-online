@@ -52,7 +52,7 @@ import {
   countGold,
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
-import { seatRoomOk, cellSeatOk, seatFor, journeySeat, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
+import { seatRoomOk, cellSeatOk, seatFor, seatHoldingPixel, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { raidRegionOfKey, raidsGiven, clockRaided } from './raidRegard.js';
 import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
@@ -2784,7 +2784,7 @@ export class Character {
       // an act with a place needs a seat there; until the relay told one, the page asks again
       const seated = SEATED_KINDS.includes(m.k);
       if (seated && !h.owned?.rooms?.length) return no('again');
-      const at = !seated ? null : m.k === 'journey' ? journeySeat(h.owned.rooms, m.a?.o) : seatFor(h.owned.rooms, SEAT_OF[m.k]);
+      const at = !seated ? null : m.k === 'journey' || SEAT_OF[m.k] === 'street' ? seatHoldingPixel(h.owned.rooms, m.a?.o, SEAT_OF[m.k]) : seatFor(h.owned.rooms, SEAT_OF[m.k]);
       if (seated && !at) return no('seat');
       // the judge reads every use the home heard
       await this._foldKept(h);

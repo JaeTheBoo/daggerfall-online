@@ -6063,8 +6063,7 @@ export function createWorldModes(host) {
           buttons: 'YesNo',
           onYes: () => {
             joinGuild(memberships, guild, ownDate(), store);   // RR1: the store, for a mod's join floor
-            let welcome = new GuildServiceWindow(_welcomeHooks(guild, rows, () => welcome));  welcome = enhancedWindow(welcome, 'guild');   // PORT4: the enhanced skin's face; the classic window unchanged
-            mountServiceWindow(welcome);
+            mountServiceWindow(_welcomeWindow(guild, rows));
           },
         };
       },
@@ -6742,16 +6741,14 @@ export function createWorldModes(host) {
     return flow;
   }
 
-  /** ConfirmJoinGuild's welcome box (:527-541): a fresh click-anywhere
-   *  box over the popup, which the port shows as its own one-box
-   *  window since the popup underneath has already closed. */
-  const _welcomeHooks = (guild, rows, self) => ({
-    member: () => true,
-    service: () => null,
-    rows,
-    steps: () => [{ textId: guild.text.welcome, clickAnywhere: true, closesWindow: true }],
-    onClose: () => closeSpellWindow(self()),
-  });
+  /** ConfirmJoinGuild's welcome box (DaggerfallGuildServicePopupWindow.cs:535-538): one plain click-anywhere
+   *  message box. The popup has already closed (:502), so no guild panel stands behind the welcome. The rows
+   *  are read after the join, so %lev names the new rank. */
+  const _welcomeWindow = (guild, rows) => {
+    let welcomeWindow = null;
+    welcomeWindow = new ServiceFlowWindow([{ rows: rows(guild.text.welcome) }], { onClose: () => closeSpellWindow(welcomeWindow) });
+    return welcomeWindow;
+  };
 
   // ---- R1/D7: THE REPAIR SERVICE. R1 shipped it over the
   // keyed-window idiom and said what that cost: transactions concluded

@@ -176,10 +176,11 @@ const seedOk = (v) => v === undefined || sessionSeed(v);
 
 /** The court's words the home writes on an act where it holds the legal standing (systems/courtActs.js): `lh` 1, the
  *  crime kept `c` and its seat `cs`, `w` 1 for a watchman fallen, the trial `t`, the seed `r`; and the page's `v` 1
- *  when the character yielded, and `wa` 1 when the watch would warn; the book's maps by region and the world's minute
- *  `wn` (lawBook.js LAW_MAPS). @param {any} a */
+ *  when the character yielded, `wa` 1 when the watch would warn, and `o` the map pixel it stands on in the road's cell;
+ *  the book's maps by region and the world's minute `wn` (lawBook.js LAW_MAPS). @param {any} a */
 const lawSaid = (a) =>
   (a.lh === undefined || a.lh === 1) &&
+  (a.o === undefined || worldPair(a.o)) &&
   (a.c === undefined || lawCrimeOk(a.c)) &&
   (a.cs === undefined || lawSeatOk(a.cs)) &&
   (a.w === undefined || a.w === 1) &&
@@ -446,9 +447,10 @@ export const goldKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].gold 
 export const homeKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].home === true;
 /**
  * Where each act with a place is asked, by the seats the relay told the home (server/src/homeSeats.js seatFor): `town`
- * a town or a building in one, `building` a building, `indoors` a building or a dungeon, `any` a place or the road's
- * world cell. The home hands the judge the seat it read (`at`), never the page's word for it.
- * @type {Readonly<Record<string, 'town' | 'building' | 'indoors' | 'any'>>}
+ * a town or a building in one, `building` a building, `indoors` a building or a dungeon, `street` a town, a building
+ * or the road's world cell, `any` a place or the road's world cell. The home hands the judge the seat it read (`at`),
+ * never the page's word for it. A town's street is a world cell, so the watch's acts take `street`.
+ * @type {Readonly<Record<string, 'town' | 'building' | 'indoors' | 'street' | 'any'>>}
  */
 export const SEAT_OF = Object.freeze({
   shipBuy: 'town',
@@ -484,9 +486,9 @@ export const SEAT_OF = Object.freeze({
   taskDrop: 'any',
   guildJoin: 'building',
   guildReview: 'building',
-  arrest: 'town',
-  plea: 'town',
-  lawFine: 'town',
+  arrest: 'street',
+  plea: 'street',
+  lawFine: 'street',
   penance: 'building',
   pardon: 'building',
   rentRoom: 'building',
@@ -510,6 +512,9 @@ export const SEAT_OF = Object.freeze({
 });
 /** The acts whose seat the home checks. */
 export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));
+/** Whether act `k` may be seated in the road's cell: the page says its place to the relay before it asks, and names
+ *  the map pixel it stands on (`o`), as a cell spans many places. @param {string} k */
+export const cellSeated = (k) => SEAT_OF[k] === 'any' || SEAT_OF[k] === 'street';
 /** The longest frame act `k` may send. @param {string} k */
 export const actFrameMax = (k) => (Object.hasOwn(ACT_KINDS, k) ? (ACT_KINDS[k].frame ?? ACT_FRAME_MAX) : ACT_FRAME_MAX);
 /** The acts whose answer the page writes before it shows anything: their words are made from what the answer moved. */
