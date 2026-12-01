@@ -1,6 +1,6 @@
 # The staff page
 
-The staff page is `/staff/` on a site of its own, `staff.beta.daggerfalljs.dev` on the beta (`staff/index.html`,
+The staff page is the root of a site of its own, `staff.beta.daggerfalljs.dev` on the beta (`staff/index.html`,
 `staff/app/`). It reads the account service the game's page reads, with a staff session its own Discord sign-in
 opens. It has four tabs: Metrics, Events, Characters and Settings. It is staff work: no player patch notes describe
 it. The service's side of the metrics is `Staff-Metrics-Service.md`.
@@ -86,7 +86,7 @@ lately comes first, 25 a page, paged by `lastAt:id` as the Banned list is. Moder
 
 **Why a site of its own.** A script on the game's pages could read a staff session kept beside them. On its own site
 the staff page shares nothing with the game: no game session opens it, and none of the game's scripts runs there.
-The game's site sends `/staff/` on to the staff site (`Hosting.md`).
+The game's `/staff/` sends a browser on to the staff site (`Hosting.md`).
 
 **Signing in** (`server-account/src/staffDiscordDoor.js`, `discordLogin.js` `staffDiscordSignIn`). The page sends
 `POST /v1/staff/discord/start { challenge }` and keeps the state and its verifier in the tab. Discord sends the

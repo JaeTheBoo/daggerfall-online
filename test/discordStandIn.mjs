@@ -9,7 +9,7 @@ export const DISCORD_GUILD = '900000000000000001';
 export const DISCORD_PLAYER_ROLE = '900000000000000011';
 export const DISCORD_ADMIN_ROLE = '900000000000000013';
 export const SERVICE_BASE = 'https://accounts.invalid';
-export const STAFF_PAGE = 'https://staff.invalid/staff/';
+export const STAFF_PAGE = 'https://staff.invalid/';
 
 /** The service's config where Discord is the one way in, with the game's return page and the staff site's page. */
 export const DISCORD_ONLY = Object.freeze({

@@ -121,7 +121,7 @@ test("the page's step writes its script into a folder only root opens, never a f
     for (let run = 0; run < 2; run++) assert.equal(spawnSync(process.execPath, [join(dir, 'inject.mjs'), dir], { encoding: 'utf8' }).status, 0);
     const staff = readFileSync(join(dir, 'staff', 'index.html'), 'utf8');
     assert.equal(staff.split('<script data-beta').length - 1, 1, 'one tag after two runs');
-    assert.match(staff, /<script data-beta src="\/staff\/beta\.js"><\/script>/, 'a file, so the policy runs no inline script');
+    assert.match(staff, /<script data-beta src="\/beta\.js"><\/script>/, 'a file, so the policy runs no inline script, at the staff site\'s root');
     assert.match(readFileSync(join(dir, 'staff', 'beta.js'), 'utf8'), /localStorage\.setItem\('dagger\.account\.service','https:\/\/beta-accounts\.daggerfalljs\.dev'\)/);
     assert.equal(readFileSync(join(dir, 'play', 'index.html'), 'utf8').split('<script data-beta>').length - 1, 1, "the game's tag once too");
     assert.match(readFileSync(join(dir, 'discord', 'index.html'), 'utf8'), /<script data-beta>[^<]*beta-accounts.daggerfalljs.dev/, "the sign-in's return page is told the beta's service");
@@ -138,11 +138,13 @@ test('the staff page stands on its own site, with a policy that runs only its ow
   assert.deepEqual(parts['frame-ancestors'], ["'none'"]);
   assert.deepEqual([parts['object-src'], parts['base-uri']], [["'none'"], ["'none'"]]);
   const site = page.slice(page.indexOf('cat > /etc/caddy/sites/page.caddy <<EOF\n'), page.indexOf('\nEOF\n', page.indexOf('cat > /etc/caddy/sites/page.caddy')));
-  assert.equal(/^STAFF_SITE=(\S+)$/m.exec(page)?.[1], new URL(BETA_STAFF_PAGE).hostname, "the site the service's sign-in sends a browser back to");
-  assert.ok(site.includes('\t@staff path /staff /staff/*\n\tredir @staff https://$STAFF_SITE{uri} 308\n'), "the game's site sends the staff page on");
+  assert.equal(`https://${/^STAFF_SITE=(\S+)$/m.exec(page)?.[1]}/`, BETA_STAFF_PAGE, "the site's root is the page the service's sign-in sends a browser back to");
+  assert.ok(site.includes('\t@staff path /staff /staff/*\n\tredir @staff https://$STAFF_SITE/ 308\n'), "the game's site sends the staff page on");
   const staffSite = site.slice(site.indexOf('$STAFF_SITE {\n'));
   assert.ok(staffSite.startsWith('$STAFF_SITE {\n\theader {\n\t\tContent-Security-Policy "$STAFF_POLICY"\n\t\tX-Frame-Options DENY\n'), 'on every answer of the staff site');
-  assert.ok(staffSite.includes('\t@served path /staff /staff/* /assets/*\n\thandle @served {\n'), 'the staff page and the build\'s shared files');
+  assert.ok(staffSite.includes('\trewrite / /staff/index.html\n\trewrite /beta.js /staff/beta.js\n'), 'the page and its beta word at the root');
+  assert.ok(staffSite.includes('\t@old path /staff /staff/*\n\tredir @old / 308\n'), 'its old address goes to the root');
+  assert.ok(staffSite.includes('\t@served path /staff/index.html /staff/beta.js /assets/*\n\thandle @served {\n'), 'the staff page and the build\'s shared files');
   assert.ok(staffSite.includes('\thandle {\n\t\trespond 404\n'), 'and nothing else of the game');
   assert.equal(site.slice(0, site.indexOf('$STAFF_SITE {\n')).includes('Content-Security-Policy'), false, "the game's own site is untouched");
 });

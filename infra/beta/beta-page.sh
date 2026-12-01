@@ -65,11 +65,12 @@ const put = (to, what) => {
 };
 put(file, tag);
 // The staff page reads the same account service. It stands on its own site, where no game page tells it, so it is
-// told too; a build from before the page has none. Its word is a file, since the page's policy runs no inline script.
+// told too; a build from before the page has none. Its word is a file, since the page's policy runs no inline script,
+// served at the staff site's /beta.js.
 const staff = `${process.argv[2]}/staff/index.html`;
 if (existsSync(staff)) {
   writeFileSync(`${process.argv[2]}/staff/beta.js`, "try{localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev')}catch(e){}\n");
-  put(staff, '<script data-beta src="/staff/beta.js"></script>');
+  put(staff, '<script data-beta src="/beta.js"></script>');
 }
 // The Discord sign-in's return page collects a sign-in from the same service, so it is told too.
 const discord = `${process.argv[2]}/discord/index.html`;
@@ -95,13 +96,13 @@ mkdir -p "$CLIENT"
 mkdir -p /etc/caddy/sites
 # The staff tools stand on a site of their own, so no script of the game's pages runs beside them or reads what they
 # keep. The staff site runs only its own scripts, talks to itself and the beta's account service alone, and is never
-# shown inside another page. It serves the staff page and the build's shared files, nothing else of the game.
+# shown inside another page. The staff page is its root; it serves that and the build's shared files, nothing else.
 STAFF_SITE=staff.beta.daggerfalljs.dev
 STAFF_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://beta-accounts.daggerfalljs.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 cat > /etc/caddy/sites/page.caddy <<EOF
 beta.daggerfalljs.dev {
 	@staff path /staff /staff/*
-	redir @staff https://$STAFF_SITE{uri} 308
+	redir @staff https://$STAFF_SITE/ 308
 	handle_path /client/* {
 		root * $CLIENT
 		header /latest.yml Cache-Control no-cache
@@ -121,10 +122,13 @@ $STAFF_SITE {
 		Referrer-Policy no-referrer
 		Strict-Transport-Security max-age=31536000
 	}
-	@page path /staff /staff/*
+	@old path /staff /staff/*
+	redir @old / 308
+	@page path / /beta.js
 	header @page Cache-Control no-cache
-	redir / /staff/ 308
-	@served path /staff /staff/* /assets/*
+	rewrite / /staff/index.html
+	rewrite /beta.js /staff/beta.js
+	@served path /staff/index.html /staff/beta.js /assets/*
 	handle @served {
 		root * $WWW
 		encode zstd gzip

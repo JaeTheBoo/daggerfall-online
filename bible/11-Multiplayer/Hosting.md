@@ -38,15 +38,15 @@ go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites
 page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
 `beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`, a worktree with
 its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page
-answers at `beta.daggerfalljs.dev`, and the staff page at `staff.beta.daggerfalljs.dev/staff/`, once those names
-point at the box.
+answers at `beta.daggerfalljs.dev`, and the staff page at `staff.beta.daggerfalljs.dev`, once those names point at
+the box.
 
-**The staff site.** `beta-page.sh` serves the staff page on its own site (`STAFF_SITE`): `/staff/` and the
-build's `/assets/`, nothing else, and `/` goes to `/staff/`. The game's site sends `/staff/` there. Every answer
+**The staff site.** `beta-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
+build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
 carries a policy of its own (`STAFF_POLICY`): only the site's own scripts run, it talks to itself and
 `beta-accounts` alone, and no page may frame it. It also says no referrer and no sniffing, and the page is never
 cached. The game's pages keep their headers as they were. The beta's word for the staff page is the file
-`/staff/beta.js`, since the policy runs no inline script. The script that writes it runs from
+`/beta.js`, since the policy runs no inline script. The script that writes it runs from
 a folder `mktemp -d` makes, never a fixed path under `/tmp`.
 
 **Names from live.** `betaConfigs.mjs` blanks every staff, Discord and Patreon list in live's config, so no live

@@ -63,7 +63,7 @@ export const BETA_DISCORD_REDIRECT = 'https://beta-accounts.daggerfalljs.dev/v1/
 export const BETA_DISCORD_PAGE = 'https://beta.daggerfalljs.dev/discord/';
 /** The staff site's page, on its own host so no script of the game's pages runs beside it: its Discord sign-in
  *  comes back here (server-account/src/staffDiscordDoor.js). */
-export const BETA_STAFF_PAGE = 'https://staff.beta.daggerfalljs.dev/staff/';
+export const BETA_STAFF_PAGE = 'https://staff.beta.daggerfalljs.dev/';
 
 /** The most developers the beta names for itself. */
 export const BETA_DEVELOPERS_MAX = 4;
