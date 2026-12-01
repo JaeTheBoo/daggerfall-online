@@ -4,7 +4,7 @@
 // order of their own kind (net/identityToken.js mintRelayCfgOrder, server/src/relaySettings.js); the realm's budget and
 // progression lines are this service's own rows (budget.js, progress.js); the status tiles' limits are staffStatus.js's.
 // A last group holds the settings read at start (restartSettings.js): saved through the box's settings door, which
-// restarts the servers that read them, only when the page says its Aedra accepted the restart. Every read and every
+// restarts the servers that read them, only when the page says its Admin accepted the restart. Every read and every
 // change is an Admin's alone, asked here as well as at the game door, since the panel's own sessions reach these too.
 import { pushLaw } from './sanctions.js';
 import { signingKey } from './signing.js';
@@ -70,7 +70,7 @@ async function refusedSave(audit, system, key, error, more = {}) {
 
 /**
  * Saves a setting read at start through the box's settings door, which restarts the servers that read it. The page
- * sends `restart: true` only once its Aedra accepted the warning, and a signed order never restarts a server. The
+ * sends `restart: true` only once its Admin accepted the warning, and a signed order never restarts a server. The
  * save's row is written before the door is asked, with the value before it; one the door refused or never answered
  * gets a second row, `config-set-unsaid`. `value` null hands the setting back to the deploy's word.
  * @param {any} env @param {unknown} key @param {any} body @param {{ player: any, via?: string }} who

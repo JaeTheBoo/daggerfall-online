@@ -1,6 +1,6 @@
 // The Settings tab: every setting the servers take, grouped by where it is kept, each with an input, Save, and the
 // lines under it that say what it controls and what each value does. It reads and saves through the tab's staff session
-// (staffDoor.js); the service lets an Aedra alone read or save, checks each value by its setting's own law, and writes
+// (staffDoor.js); the service lets an Admin alone read or save, checks each value by its setting's own law, and writes
 // each change in the audit log. A setting read at start asks first, since saving it restarts the servers that read it.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
@@ -169,9 +169,9 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
 
   async function start() {
     if (opened) return;
-    const door = mock ? { ok: true, data: { handle: 'Mock Aedra', role: 'admin' } } : await staff.open();
-    // the service refuses every settings door to anyone but an Aedra; the page asks nothing of it for anyone else
-    const gate = door?.ok && door.data?.role !== 'admin' ? 'not-aedra' : doorGate(door);
+    const door = mock ? { ok: true, data: { handle: 'Mock Admin', role: 'admin' } } : await staff.open();
+    // the service refuses every settings door to anyone but an Admin; the page asks nothing of it for anyone else
+    const gate = door?.ok && door.data?.role !== 'admin' ? 'not-admin' : doorGate(door);
     if (gate !== 'open') {
       fill(el, gate === 'signin'
         ? signInLine(staff)
@@ -181,7 +181,7 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
     opened = true;
     fill(
       el,
-      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Settings change the servers. Only an Aedra may read or save them, and each change is written in the staff audit log.`),
+      h('div', { class: 'notice' }, `Staff: ${door.data.handle}. Settings change the servers. Only an Admin may read or save them, and each change is written in the staff audit log.`),
       groupsEl,
     );
     await load();

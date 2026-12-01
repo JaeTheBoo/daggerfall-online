@@ -24,7 +24,7 @@ test("a red line holds chat's own bound, a refusal reads as words, and a read th
   assert.equal(redTextFault(` ${'x'.repeat(RED_TEXT_MAX)} `), '');
   assert.equal(chatRefusalWords('rate'), 'Wait a few seconds between red lines.');
   assert.equal(chatRefusalWords('chat-relay'), 'The relay did not answer. Try again in a moment.');
-  assert.equal(chatRefusalWords('staff-admin'), 'Only an Aedra can do this.', "the tab's own words for every other");
+  assert.equal(chatRefusalWords('staff-admin'), 'Only an Admin can do this.', "the tab's own words for every other");
   const lines = [{ at: 1, text: 'a' }, { at: 2, text: 'b' }];
   assert.equal(chatPrint(lines), chatPrint([...lines]));
   assert.notEqual(chatPrint(lines), chatPrint([...lines, { at: 3, text: 'c' }]));

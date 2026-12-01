@@ -39,8 +39,8 @@ test('where Discord is the only way in, no handle list grants a power, and a wor
   assert.deepEqual(powersOf({ ...LISTED, DISCORD_LOGIN: 'only' }), {
     developer: false, moderator: false, owner: false, dungeonMaster: false, shadowFang: false, reader: false, poi: { builder: false, approver: false }, order: false, lists: 0, primarch: true,
   });
-  const aedra = { handle: 'Mob', discord_admin: 1 };
-  assert.equal(isDeveloper(aedra, { ...LISTED, ...DISCORD_ONLY }), true, "Discord's admin role still makes an Admin");
+  const discordAdmin = { handle: 'Mob', discord_admin: 1 };
+  assert.equal(isDeveloper(discordAdmin, { ...LISTED, ...DISCORD_ONLY }), true, "Discord's admin role still makes an Admin");
   assert.equal(canModerate({ handle: 'Mob', staff_mod: 1 }, { ...LISTED, ...DISCORD_ONLY }), true, 'and an account an Admin made a Moderator moderates');
 });
 

@@ -1,6 +1,6 @@
 // The world map: Tamriel as the player's game draws it, the events as dots and the rooms as hotspots laid over it,
 // with zoom and pan. The land past the Bay is the game's own trace and the Bay is the game's own data, both read from
-// this browser (continent.js, bayLand.js), the Bay's from the ARENA2 folder an Aedra chose for this site where the
+// this browser (continent.js, bayLand.js), the Bay's from the ARENA2 folder an Admin chose for this site where the
 // game's own copy is not readable; until then the authored shape stands, a sketch. The land is redrawn only when the view moves; the dots keep their size on the
 // screen at every zoom, and dots that would sit on one another are gathered into one with a count. A tab may lay its own
 // markers over it and ask where a click on bare map falls (onPlace); the Metrics tab does neither.
@@ -116,7 +116,7 @@ export function createMap({ onPick, onPlace = null }) {
 
   const base = ([px, py]) => [px * s0 + ox, py * s0 + oy];
   const screen = (pic) => T.apply(base(pic));
-  // the Bay's real land and towns from the ARENA2 folder an Aedra chooses; the page loads again to read them
+  // the Bay's real land and towns from the ARENA2 folder an Admin chooses; the page loads again to read them
   const picker = arena2Button({ onKept: () => globalThis.location.reload(), say: (words) => hintFor(words) });
   const noteWords = h('span');
   note.append(noteWords, picker);

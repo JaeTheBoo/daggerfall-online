@@ -43,10 +43,14 @@ export function tideEnv(toml) {
 export const BETA_DISCORD = Object.freeze({
   clientId: '1575983851778342912',
   guild: '1345035007164678226',
-  // The role whose holders are the game's admins on the beta (titles.js discordAdmin): Aedra, the server's admins.
-  admins: Object.freeze(['1347304895283200081']),
-  // Aedra, Moderator and QA tester, then the Patreon tiers: Immortal, Hierophant, Herald, Disciple, Supporter
+  // The roles whose holders are the game's admins on the beta (titles.js discordAdmin): Project Lead and Lead
+  // Developer. Aedra still gets in, as a player with no admin powers.
+  admins: Object.freeze(['1565712600707375134', '1567392274487189655']),
+  // Project Lead, Lead Developer, Aedra, Moderator and QA tester, then the Patreon tiers: Immortal, Hierophant,
+  // Herald, Disciple, Supporter
   roles: Object.freeze([
+    '1565712600707375134',
+    '1567392274487189655',
     '1347304895283200081',
     '1351551224893276281',
     '1567308118713565245',

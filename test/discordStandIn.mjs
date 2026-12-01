@@ -5,7 +5,7 @@ import { DISCORD_TOKEN, DISCORD_API } from '../server-account/src/discordLogin.j
 import { ACCEPTED } from '../src/net/legalLaw.js';
 
 export const DISCORD_GUILD = '900000000000000001';
-/** The role that lets a player in, and the role that makes an Admin (on the beta, Aedra). */
+/** The role that lets a player in, and the role that makes an Admin (on the beta, Project Lead or Lead Developer). */
 export const DISCORD_PLAYER_ROLE = '900000000000000011';
 export const DISCORD_ADMIN_ROLE = '900000000000000013';
 export const SERVICE_BASE = 'https://accounts.invalid';

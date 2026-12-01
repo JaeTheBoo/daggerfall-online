@@ -33,9 +33,9 @@ async function stand(/** @type {Record<string, string>} */ extra = {}) {
 
 test("in the game, an Admin's Discord word stands fifteen minutes and a player's a day: a role taken away ends the Admin within them", async () => {
   const { service, database, age, accountRow, mintToken } = await stand();
-  person('aedra', [DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE]);
+  person('lead', [DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE]);
   person('tester', [DISCORD_PLAYER_ROLE]);
-  const admin = await gameSignIn(service, discord, 'aedra');
+  const admin = await gameSignIn(service, discord, 'lead');
   const player = await gameSignIn(service, discord, 'tester');
   assert.equal(isDeveloper(accountRow(admin.id), service.env), true);
 
@@ -48,7 +48,7 @@ test("in the game, an Admin's Discord word stands fifteen minutes and a player's
   assert.equal((await mintToken(admin.secret)).status, 200, 'the role still held');
   assert.equal(discord.refreshes, before + 1, "an Admin's word is asked again");
 
-  discord.people.aedra.roles = [DISCORD_PLAYER_ROLE];
+  discord.people.lead.roles = [DISCORD_PLAYER_ROLE];
   age(admin.id);
   assert.equal((await mintToken(admin.secret)).status, 200, 'a player still');
   assert.equal(accountRow(admin.id).discord_admin, 0);

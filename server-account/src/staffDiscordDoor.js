@@ -1,9 +1,9 @@
 // @ts-check
-// The staff site's way in. An Admin (on the beta, the Discord role Aedra) signs in through Discord on the staff site
-// itself (discordLogin.js staffDiscordSignIn), and the one-time pass the browser came back to that site with opens a
-// staff session. No game session opens it, so nothing a script reads on the game's own pages trades for one. The
-// session rides a key row of its own that holds no public key, so no extension signature opens it, and an owner who
-// forgets that key shuts this door for the account as a forgotten extension key stays shut.
+// The staff site's way in. An Admin (on the beta, the Discord role Project Lead or Lead Developer) signs in through
+// Discord on the staff site itself (discordLogin.js staffDiscordSignIn), and the one-time pass the browser came back
+// to that site with opens a staff session. No game session opens it, so nothing a script reads on the game's own
+// pages trades for one. The session rides a key row of its own that holds no public key, so no extension signature
+// opens it, and an owner who forgets that key shuts this door for the account as a forgotten extension key stays shut.
 import { staffRole, openStaff, refused, DISCORD_DOOR_KEY_PREFIX } from './staff.js';
 import { isBanned } from './sanctions.js';
 import { claudeHandle } from './claudeStaff.js';

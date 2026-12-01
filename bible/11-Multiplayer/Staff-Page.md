@@ -8,8 +8,8 @@ it. The service's side of the metrics is `Staff-Metrics-Service.md`.
 ## How it works
 
 **Who gets in.** With no staff session in the tab, the page shows one line and Sign in with Discord (below). Signed
-in, it asks `GET /v1/metrics/now` with that session. An Admin (on the beta, the Discord role Aedra) gets every tab.
-A service that keeps no metrics leaves the other tabs.
+in, it asks `GET /v1/metrics/now` with that session. An Admin (on the beta, the Discord role Project Lead or Lead
+Developer) gets every tab. A service that keeps no metrics leaves the other tabs.
 
 **The Metrics tab's tiles.** Each tile reads the newest settled minute (`staff/app/metricsTab.js`, `model.js`).
 
@@ -174,7 +174,7 @@ that value does, the one in force marked, then what it does unset (`valueLines`)
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/beta/settingsDoor.mjs`), which restarts the servers that read it |
 
 **Saving.** `POST /v1/staff/config/set { system, key, value }` is an Admin's alone, asked in the route as well as at
-sign-in, for every group. The page asks nothing of the service unless its session is an Aedra's. A value is
+sign-in, for every group. The page asks nothing of the service unless its session is an Admin's. A value is
 checked by its setting's own law. Every save is written in the staff audit log: `config-set`, or a limit's own
 `limit-set`, and a refused save as a failed `config-set` with why. A relay or restart save's row is written before the
 far side is asked; one it refused or never answered gets a second row, `config-set-unsaid`. A relay setting the hub
@@ -190,7 +190,7 @@ word. While the door restarts, the group reads `restarting` and stays read only.
 until the service answers and the restarts are done.
 
 **What stays read only.** A box without the door, a door that does not answer, and two locked settings stay read
-only, each saying why: `DISCORD_LOGIN` could shut the Aedra out of this page, and the relay's config follows
+only, each saying why: `DISCORD_LOGIN` could shut the Admin out of this page, and the relay's config follows
 `GS_FOES` only at a deploy.
 
 **The relay's order** is `{o:'rcfg', s, rw, rk?, rv?}` (`src/net/identityToken.js` `mintRelayCfgOrder`). `look`

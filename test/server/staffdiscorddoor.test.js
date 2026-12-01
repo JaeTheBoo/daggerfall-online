@@ -1,7 +1,7 @@
 // The staff site's own sign-in through Discord (server-account/src/staffDiscordDoor.js, discordLogin.js
 // staffDiscordSignIn), on the real Worker over a stand-in Discord (test/discordStandIn.mjs): no path unless Discord is
 // the only way in and the staff page is named, the browser sent back to the staff page with a one-time pass that alone
-// opens the session, a sign-in each side began taken only by that side, an Aedra alone let in, the door's key row no key
+// opens the session, a sign-in each side began taken only by that side, an Admin alone let in, the door's key row no key
 // for the extension, a forgotten key staying shut, and the game door's sessions gone.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +26,7 @@ let codes = 0;
 /** The service where Discord is the only way in, and a Discord account (`roles`) signed in to the game once. */
 async function stand(/** @type {string[]} */ roles = [DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE], extra = {}) {
   const service = await standService({ ...DISCORD_ONLY, ...extra });
-  const code = `aedra${++codes}`;
+  const code = `lead${++codes}`;
   const who = person(code, roles);
   const signedIn = await gameSignIn(service, discord, code);
   const database = service.env.DB._raw;
@@ -48,7 +48,7 @@ test("the staff site's sign-in is no path unless Discord is the only way in, rea
   assert.deepEqual((await staffCall(service, '/v1/staff/discord/start', { challenge: 'short' })).body, { error: 'body' });
 });
 
-test("an Aedra's sign-in comes back to the staff page with a pass, and that pass alone opens a staff session", async () => {
+test("an Admin's sign-in comes back to the staff page with a pass, and that pass alone opens a staff session", async () => {
   const t = await stand();
   const verifier = freshVerifier();
   const begun = await staffCall(t.service, '/v1/staff/discord/start', { challenge: await hashed(verifier) });
@@ -120,7 +120,7 @@ test('a sign-in each side began is taken by that side alone', async () => {
   assert.equal((await staffCall(t.service, '/v1/staff/discord/finish', { state: begun.state, verifier: staffVerifier, pass: staffPass })).status, 200);
 });
 
-test('the door lets in an Aedra alone: no account is made, and a player, a Moderator, one off the server and a banned Aedra are refused', async () => {
+test('the door lets in an Admin alone: no account is made, and a player, a Moderator, one off the server and a banned Admin are refused', async () => {
   // a Discord account that never signed in to the game
   const service = await standService(DISCORD_ONLY);
   person('stranger', [DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE]);
@@ -135,7 +135,7 @@ test('the door lets in an Aedra alone: no account is made, and a player, a Moder
 
   const moderator = await stand([DISCORD_PLAYER_ROLE]);
   moderator.database.prepare('UPDATE players SET staff_mod = 1 WHERE id = ?').run(moderator.signedIn.id);
-  assert.deepEqual(Object.values(await moderator.signIn()).slice(0, 2), [403, { error: 'staff-admin' }], 'a Moderator is no Aedra');
+  assert.deepEqual(Object.values(await moderator.signIn()).slice(0, 2), [403, { error: 'staff-admin' }], 'a Moderator is no Admin');
   const refusedRow = moderator.database.prepare("SELECT detail, outcome FROM staff_audit WHERE act = 'login-refused'").get();
   assert.deepEqual([JSON.parse(String(refusedRow?.detail)).why, refusedRow?.outcome], ['discord-door-moderator', 'denied']);
   assert.equal(moderator.database.prepare('SELECT COUNT(*) AS n FROM staff_sessions').get().n, 0);
@@ -149,7 +149,7 @@ test('the door lets in an Aedra alone: no account is made, and a player, a Moder
   assert.deepEqual(Object.values(await banned.signIn()).slice(0, 2), [401, { error: 'staff-login' }]);
 });
 
-test("a forgotten door key stays shut, an Aedra Discord no longer names is off, and the game door's sessions open nothing", async () => {
+test("a forgotten door key stays shut, an Admin Discord no longer names is off, and the game door's sessions open nothing", async () => {
   const t = await stand();
   const opened = (await t.signIn()).body;
   const forgotten = await staffCall(t.service, '/v1/staff/key/forget', { id: opened.keyId }, opened.session);

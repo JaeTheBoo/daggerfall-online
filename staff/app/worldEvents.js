@@ -203,7 +203,7 @@ export function worldMarker(row) {
   return { id: `w:${row.id}`, x: row.x, y: row.y, label: row.title, colour: worldColour(row.kind), live: true, tip: [row.where, row.timer.words] };
 }
 
-/** The lanes an Aedra may raise an Abyss Dungeon on, from the hub's own list: `{ lane, words, standing }`. @param {any} world */
+/** The lanes an Admin may raise an Abyss Dungeon on, from the hub's own list: `{ lane, words, standing }`. @param {any} world */
 export const abyssLanes = (world) => (world?.abyss ?? []).map((abyss) => ({ lane: abyss.lane, words: laneWords(abyss.lane), standing: abyss.phase !== 'gone' }));
 
 /** The regions a lane's Abyss Dungeon may be asked to rise in: the census's pick, its great cities, then its own. */

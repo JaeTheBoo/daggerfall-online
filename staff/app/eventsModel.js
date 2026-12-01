@@ -25,7 +25,7 @@ import { familyOfEvent, invasionWaveOf } from '../../src/net/staffEvent/toyboxEv
 import { INVASION_FAMILIES, INVASION_WAVES } from '../../src/systems/toybox/toyboxLaw.js';
 import { KIND_NAME } from './monsterKinds.js';
 
-/** The kinds of event an Aedra may start here, in the list's order. */
+/** The kinds of event an Admin may start here, in the list's order. */
 export const START_KINDS = Object.freeze([
   { key: 'staff', words: 'Staff event', about: 'Packs of monsters you choose, a kill meter and a mini boss.' },
   { key: 'invasion', words: 'Invasion', about: 'Ten waves of one monster family, then their lord. It begins ten minutes after it is started.' },
@@ -94,7 +94,7 @@ export function durationWords(milliseconds) {
 export function eventTimer(ev, nowMs) {
   const begins = staffEventGo(ev);
   if (nowMs < begins) return { phase: 'waiting', milliseconds: begins - nowMs, words: `begins in ${durationWords(begins - nowMs)}` };
-  if (!(ev.ue > 0)) return { phase: 'endless', milliseconds: 0, words: 'runs until an Aedra ends it' };
+  if (!(ev.ue > 0)) return { phase: 'endless', milliseconds: 0, words: 'runs until an Admin ends it' };
   const left = ev.ue - nowMs;
   if (left <= 0) return { phase: 'over', milliseconds: 0, words: 'its time is up' };
   return { phase: 'running', milliseconds: left, words: `${durationWords(left)} left` };

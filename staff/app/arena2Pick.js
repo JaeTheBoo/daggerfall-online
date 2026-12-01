@@ -1,5 +1,5 @@
 // The game's own files for the staff site's map. The site stands on its own address, so the copy the game keeps in a
-// browser is not readable here. An Aedra chooses their ARENA2 folder once, and the four files the map reads are kept
+// browser is not readable here. An Admin chooses their ARENA2 folder once, and the four files the map reads are kept
 // in this site's own store in the browser (bayLand.js reads them there). The files never leave the browser.
 import { h } from './dom.js';
 

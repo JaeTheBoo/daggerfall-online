@@ -39,7 +39,7 @@ const pieces = () => [
 
 function mockData(path, body, nowSeconds) {
   if (path === '/v1/staff/me') {
-    return { session: 'mock-staff-session', role: 'admin', handle: 'Mock Aedra', owner: false, expiresAt: nowSeconds + 8 * HOUR };
+    return { session: 'mock-staff-session', role: 'admin', handle: 'Mock Admin', owner: false, expiresAt: nowSeconds + 8 * HOUR };
   }
   if (path === '/v1/staff/characters') {
     const word = typeof body.q === 'string' ? body.q.trim().toLowerCase() : '';
@@ -81,7 +81,7 @@ function mockData(path, body, nowSeconds) {
       saved: true,
       playing: character.playing,
       items: pieces(),
-      held: [{ evidence: 'mock-evidence-1', name: 'Daedric Helm', key: 'mock-key-9', note: 'Seen copied in the trade log', by: 'Mock Aedra', at: nowSeconds - 2 * HOUR }],
+      held: [{ evidence: 'mock-evidence-1', name: 'Daedric Helm', key: 'mock-key-9', note: 'Seen copied in the trade log', by: 'Mock Admin', at: nowSeconds - 2 * HOUR }],
     };
   }
   if (path === '/v1/staff/item/revoke' && body.confirm !== true) {

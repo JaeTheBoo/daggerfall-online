@@ -42,7 +42,7 @@ function service(script) {
 }
 
 test('the refusals read as plain words, and a word the page does not know is shown as the service said it', () => {
-  assert.equal(refusalWords('staff-admin'), 'Only an Aedra can do this.');
+  assert.equal(refusalWords('staff-admin'), 'Only an Admin can do this.');
   assert.equal(refusalWords('no-gold'), 'The purse holds no gold.');
   assert.equal(refusalWords('marks-none'), 'The account holds no silver.');
   assert.equal(refusalWords('made-up-word'), 'The service refused: made-up-word.');
@@ -50,7 +50,7 @@ test('the refusals read as plain words, and a word the page does not know is sho
   assert.equal(doorGate({ ok: true }), 'open');
   assert.equal(doorGate({ ok: false, error: 'auth', status: 401 }), 'signin');
   assert.equal(doorGate({ ok: false, error: 'staff-login', status: 401 }), 'not-staff');
-  assert.equal(doorGate({ ok: false, error: 'staff-admin', status: 403 }), 'not-aedra');
+  assert.equal(doorGate({ ok: false, error: 'staff-admin', status: 403 }), 'not-admin');
   assert.equal(doorGate({ ok: false, error: 'not-found', status: 404 }), 'no-door');
   assert.equal(doorGate({ ok: false, error: 'offline' }), 'offline');
   assert.equal(doorGate({ ok: false, error: 'rate', status: 429 }), 'error');
