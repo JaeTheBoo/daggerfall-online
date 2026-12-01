@@ -28,7 +28,7 @@ const readArena = (name) => new Uint8Array(readFileSync(join(/** @type {string} 
 
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;
-const DAGGERFALL = { name: 'Daggerfall', region: 17, regionName: 'Daggerfall', loc: 1231, px: 207, py: 213, kind: 'city' };
+const DAGGERFALL = { name: 'Daggerfall', region: 17, regionName: 'Daggerfall', loc: 1231, mapId: 1291010263, px: 207, py: 213, kind: 'city' };
 const DAGGERFALL_HAMLET = { name: 'Daggerford', region: 17, regionName: 'Daggerfall', loc: 40, px: 210, py: 216, kind: 'hamlet' };
 const WAYREST = { name: 'Wayrest', region: 23, regionName: 'Wayrest', loc: 601, px: 859, py: 244, kind: 'city' };
 

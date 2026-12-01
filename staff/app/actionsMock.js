@@ -1,5 +1,12 @@
 // Made-up answers for the staff tabs, in the shapes the staff routes answer, for a page asked to show made-up numbers
 // (`?mock=1`, or a developer's own machine with no service). An act answers as done and changes nothing.
+import { reportsMockData } from './reportsMock.js';
+import { settlementsMockData } from './settlementsMock.js';
+import { itemMockData } from './itemMock.js';
+import { moderationMockData } from './moderationMock.js';
+
+/** Each other tab's own made-up answers, asked before this file's. */
+const TAB_MOCKS = Object.freeze([reportsMockData, settlementsMockData, itemMockData, moderationMockData]);
 
 const HOUR = 3600;
 const DAY = 24 * HOUR;
@@ -8,7 +15,12 @@ const DAY = 24 * HOUR;
 export function actionsMockAnswer(path, body = {}, nowMs = Date.now()) {
   if (path.startsWith('/v1/staff/chat/')) return chatMockAnswer(path, body, nowMs);
   const nowSeconds = Math.floor(nowMs / 1000);
-  const data = mockData(path, body, nowSeconds);
+  let data = null;
+  for (const tabMock of TAB_MOCKS) {
+    data = tabMock(path, body, nowSeconds);
+    if (data) break;
+  }
+  data ??= mockData(path, body, nowSeconds);
   return data ? { ok: true, data, status: 200 } : { ok: false, error: 'not-found', status: 404 };
 }
 

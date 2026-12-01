@@ -1,12 +1,17 @@
 // The game's own files for the staff site's map. The site stands on its own address, so the copy the game keeps in a
-// browser is not readable here. An Admin chooses their ARENA2 folder once, and the four files the map reads are kept
-// in this site's own store in the browser (bayLand.js reads them there). The files never leave the browser.
+// browser is not readable here. An Admin chooses their ARENA2 folder once, and the files the map reads are kept in
+// this site's own store in the browser: the Bay's four (bayLand.js) and the three Tamriel is traced from
+// (continent.js). The files never leave the browser.
 import { h } from './dom.js';
 
 /** This site's own store in the browser, and the files of the game's data the map reads from it. */
 export const STAFF_DB = 'dfo-staff';
 export const STAFF_FILE_STORE = 'arena2';
-export const MAP_FILES = Object.freeze(['MAPS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 'POLITIC.PAK']);
+/** The Bay's own: its towns, land, climates and regions. */
+export const BAY_FILES = Object.freeze(['MAPS.BSA', 'WOODS.WLD', 'CLIMATE.PAK', 'POLITIC.PAK']);
+/** Tamriel's painting, its provinces' picker and the painting's palette, as the game traces the continent from them. */
+export const CONTINENT_FILES = Object.freeze(['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL']);
+export const MAP_FILES = Object.freeze([...BAY_FILES, ...CONTINENT_FILES]);
 
 /**
  * The map's files among those a folder pick gave, by name whatever its case: `found` each name's file, and `missing`
@@ -64,10 +69,10 @@ export function keepMapFiles(idb, bytes) {
 
 /**
  * A button that asks for the ARENA2 folder and keeps the map's files from it, then calls `onKept`. `say` shows a
- * line when the folder lacks a file or the browser keeps nothing.
- * @param {{ onKept: () => void, say: (words: string) => void, idb?: IDBFactory }} deps
+ * line when the folder lacks a file or the browser keeps nothing. `words` is the button's own label.
+ * @param {{ onKept: () => void, say: (words: string) => void, idb?: IDBFactory, words?: string }} deps
  */
-export function arena2Button({ onKept, say, idb = globalThis.indexedDB }) {
+export function arena2Button({ onKept, say, idb = globalThis.indexedDB, words = 'Choose ARENA2 folder' }) {
   const input = h('input', { type: 'file', webkitdirectory: true, multiple: true, hidden: true });
   input.addEventListener('change', async () => {
     const { found, missing } = mapFilesOf(/** @type {any} */ (input).files ?? []);
@@ -83,6 +88,6 @@ export function arena2Button({ onKept, say, idb = globalThis.indexedDB }) {
     }
     onKept();
   });
-  const button = h('button', { class: 'btn', type: 'button', onclick: () => /** @type {any} */ (input).click() }, 'Choose ARENA2 folder');
+  const button = h('button', { class: 'btn', type: 'button', title: 'The game files the map and the town lists read. They stay in this browser.', onclick: () => /** @type {any} */ (input).click() }, words);
   return h('span', { class: 'arena2pick' }, button, input);
 }

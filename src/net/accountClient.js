@@ -2536,6 +2536,8 @@ export function accountBoard({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);   // AUDIT 28 N6: a read or a pin that hangs is given up, never wedged
   return {
     read: (map) => post('/v1/board/read', { map }),
+    // the town's name and map pixel as this game knows them, so staff can find its board by name
+    place: ({ map, name, px, py }) => post('/v1/board/place', { map, name, px, py }),
     pin: ({ map, subject, body, days, button = null, character = null }, rid) => post('/v1/board/pin', { map, subject, body, days, button, character, rid }),
     takeDown: (id) => post('/v1/board/take-down', { id }),
     report: (id) => post('/v1/board/report', { id }),

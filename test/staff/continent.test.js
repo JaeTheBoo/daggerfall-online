@@ -7,7 +7,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { readKeptTrace, continentInk, toPicture } from '../../staff/app/continent.js';
 import { bayRect, placeWords, pictureToWorld } from '../../staff/app/worldFrame.js';
-import { landOfWoods, bayRegions } from '../../staff/app/bayLand.js';
+import { landOfWoods, bayRegions, GAME_DB } from '../../staff/app/bayLand.js';
 import { BOOT_DB, BOOT_STORE, BOOT_CACHE_VERSION, traceSum } from '../../src/world/tamriel/tamrielBootRecord.js';
 import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { provinceByKey } from '../../src/world/tamriel/tamrielGeography.js';
@@ -218,4 +218,40 @@ test("the page's region rule is MapsFile's, for every value POLITIC.PAK can hold
     assert.equal(regionOfPolitic(politicIndex), regionOfMapsFile(politicIndex), `politic value ${politicIndex}`);
   }
   assert.deepEqual([regionOfPolitic(64), regionOfPolitic(233), regionOfPolitic(3)], [31, 16, 0], 'the sea coast, the bad value, out of range');
+});
+
+test("the staff site traces Tamriel from the chosen folder as the game does: the same land and the same provinces", { skip: realSkip }, async () => {
+  const { traceOfPictures, continentTrace } = await import('../../staff/app/continent.js');
+  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
+  const { DFPalette } = await import('../../src/formats/dfPalette.js');
+  const { keepMapFiles, CONTINENT_FILES } = await import('../../staff/app/arena2Pick.js');
+  const { memoryIdb } = await import('../memoryIdb.mjs');
+  const files = new Map(CONTINENT_FILES.map((name) => [name, readArena(name)]));
+  const mine = traceOfPictures(files);
+  const artPalette = new DFPalette();
+  artPalette.load(readArena('ART_PAL.COL'), 'ART_PAL.COL');
+  const games = await preloadTamrielTrace({ fetchBytes: async (name) => readArena(name), palette: artPalette, relief: false, indexedDBRef: null });
+  assert.deepEqual([mine.w, mine.h], [games.w, games.h]);
+  assert.ok(mine.land.some(Boolean), 'there is land');
+  assert.deepEqual(mine.land, games.land, "the game's own land");
+  assert.deepEqual(mine.province, games.province, "the game's own provinces");
+  assert.equal(traceOfPictures(new Map([...files, ['MAP.PAL', null]])), null, 'a missing file is no trace');
+
+  // kept by the picker in the site's own store, the map finds them where the game's own trace is not readable: on the
+  // staff site the game's own stores are another site's, so opening them fails
+  const staffSite = (inner) => ({
+    open: (name) => {
+      if (name !== BOOT_DB && name !== GAME_DB) return inner.open(name);
+      const request = {};
+      setTimeout(() => request.onerror?.(), 0);
+      return request;
+    },
+  });
+  const idb = memoryIdb();
+  await keepMapFiles(idb, new Map([...files].map(([name, bytes]) => [name, bytes.slice().buffer])));
+  const found = await continentTrace({ idb: staffSite(idb), location: { hostname: 'staff.beta.daggerfalljs.dev' } });
+  assert.deepEqual(found?.land, games.land);
+  const nothingChosen = memoryIdb();
+  await keepMapFiles(nothingChosen, new Map());
+  assert.equal(await continentTrace({ idb: staffSite(nothingChosen), location: { hostname: 'staff.beta.daggerfalljs.dev' } }), null, 'nothing chosen: the sketch');
 });

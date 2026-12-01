@@ -9,6 +9,7 @@ import {
 } from '../../staff/app/actionsModel.js';
 import {
   createStaffDoor, keptSession, discordReturnOf, DISCORD_START_PATH, DISCORD_FINISH_PATH, DISCORD_PENDING_KEY, STAFF_SESSION_HEADER, STAFF_TOKEN_KEY,
+  STAFF_RENEW_PATH, STAFF_RENEW_EVERY_MS,
 } from '../../staff/app/staffDoor.js';
 import { actionsMockAnswer } from '../../staff/app/actionsMock.js';
 import { MUTE_MAX_MIN } from '../../src/net/moderation.js';
@@ -58,9 +59,9 @@ test('the refusals read as plain words, and a word the page does not know is sho
 
 test("a character's acts: Unban, Lift mute, Unfreeze and Lift trade hold only while they stand, their opposites only while they do not", () => {
   const free = { standing: {}, character: { held: null } };
-  assert.deepEqual(characterActs(free, NOW_SECONDS), ['ban', 'mute', 'freeze', 'message', 'signout', 'tradehold', 'gold', 'silver']);
+  assert.deepEqual(characterActs(free, NOW_SECONDS), ['ban', 'mute', 'freeze', 'message', 'signout', 'tradehold', 'gold', 'silver', 'rename', 'watch']);
   const bound = { standing: { bannedUntil: NOW_SECONDS + 60, mutedUntil: NOW_SECONDS + 60, frozenUntil: NOW_SECONDS + 60 }, character: { held: 'staff' } };
-  assert.deepEqual(characterActs(bound, NOW_SECONDS), ['unban', 'unmute', 'unfreeze', 'message', 'signout', 'unhold', 'gold', 'silver']);
+  assert.deepEqual(characterActs(bound, NOW_SECONDS, { watched: true }), ['unban', 'unmute', 'unfreeze', 'message', 'signout', 'unhold', 'gold', 'silver', 'rename', 'unwatch']);
   const lapsed = { standing: { bannedUntil: NOW_SECONDS - 1, mutedUntil: NOW_SECONDS - 1, frozenUntil: NOW_SECONDS }, character: {} };
   assert.deepEqual(characterActs(lapsed, NOW_SECONDS).slice(0, 3), ['ban', 'mute', 'freeze'], 'a lapsed sanction stands no more');
   assert.equal(standingWords({ bannedUntil: NOW_SECONDS + 60, banForever: true }, NOW_SECONDS), 'banned for good');
@@ -194,6 +195,28 @@ test('a session the service ended is forgotten and the tab signs in again; one p
   assert.equal(asked[0].headers[STAFF_SESSION_HEADER], 'fresh');
   assert.equal(keptSession(fresh), null);
   assert.equal(leaving.who(), null);
+});
+
+test("the open page asks the service to renew Discord's word every few minutes, as a poll, and only while it holds a session", async () => {
+  const kept = { session: 'renewing', role: 'admin', handle: 'Chief', expiresAt: NOW_SECONDS + 3600 };
+  const { asked, fetch } = service([{ status: 200, body: { ok: true } }]);
+  let clock = NOW_SECONDS * 1000;
+  const door = createStaffDoor({ fetch, base: '', tabStorage: tabStore({ [STAFF_TOKEN_KEY]: JSON.stringify(kept) }), now: () => clock });
+  let tick = null;
+  let every = 0;
+  let stopped = false;
+  const stop = door.keepRenewed({ repeat: (run, ms) => { tick = run; every = ms; return 'timer'; }, stopRepeat: (timer) => { stopped = timer === 'timer'; } });
+  assert.equal(every, STAFF_RENEW_EVERY_MS);
+  assert.ok(STAFF_RENEW_EVERY_MS <= 5 * 60_000, 'often enough that the ten-minute renewal comes before the fifteen');
+  tick();
+  await new Promise((settled) => setTimeout(settled, 0));
+  assert.deepEqual([asked[0].url, asked[0].body, asked[0].headers[STAFF_SESSION_HEADER]], [STAFF_RENEW_PATH, { poll: true }, 'renewing']);
+  clock = (NOW_SECONDS + 3601) * 1000;
+  tick();
+  await new Promise((settled) => setTimeout(settled, 0));
+  assert.equal(asked.length, 1, 'a session past its life asks nothing');
+  stop();
+  assert.equal(stopped, true);
 });
 
 test('made-up answers stand in for the list, a record, its trends and pieces, and every act, and ask no service', async () => {

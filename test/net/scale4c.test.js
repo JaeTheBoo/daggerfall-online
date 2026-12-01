@@ -394,7 +394,7 @@ test('SCALE4c D: the world host makes ONE heartbeat on the device\'s session, th
   assert.match(w, /startPlayClock\(\{\s*beat: \(\) => heartbeat\.beat\(\),\s*visible: \(\) => globalThis\.document\?\.visibilityState !== 'hidden',/);
   assert.equal((w.match(/startPlayClock\(/g) ?? []).length, 1, 'one play clock');
   assert.doesNotMatch(w, /accountPlayBeat/, 'no knock past the heartbeat');
-  assert.match(w, /if \(noticeBook\) heartbeat\.add\('board', noticeBook\.heartbeatPart\(\(\) => townPanel\.boardTown\(FRAME_LIVE_MS\)\)\);/);   // PIN MOVED (AUDIT FB1029g P3): the town panel's frame stamps the town
+  assert.match(w, /if \(noticeBook\) heartbeat\.add\('board', noticeBook\.heartbeatPart\(\(\) => townPanel\.boardTown\(FRAME_LIVE_MS\), townPanel\.boardPlaceReader\(FRAME_LIVE_MS\)\)\);/);   // PIN MOVED (AUDIT FB1029g P3): the town panel's frame stamps the town
   assert.match(w, /heartbeat\.add\('mail', whileLive\(mail\.heartbeatPart\(\), \(\) => performance\.now\(\) - _mailFrameAt < FRAME_LIVE_MS\)\);/);
   assert.doesNotMatch(w, /mail\??\.poll\(/, 'the lane no longer looks at the box itself');
   // PIN MOVED (AUDIT FB1029g P3): the town is stamped by the town panel's frame - above the modal gate, so in a town's
@@ -406,7 +406,7 @@ test('SCALE4c D: the world host makes ONE heartbeat on the device\'s session, th
   const host = src('src/scenes/townPanelHost.js');
   assert.match(host, /const STAMP_MS = 1000;/);
   assert.match(host, /const now = host\.now \?\? \(\(\) => performance\.now\(\)\);/);
-  assert.match(host, /const town = here\(\);\s*if \(!stamp \|\| t - stamp\.at >= STAMP_MS\) stamp = \{ mapId: town \? town\.mapId : null, at: t \};\s*if \(!host\.doc && typeof document === 'undefined'\) return;/, 'stamped before the page is asked: headless too');
+  assert.match(host, /const town = here\(\);\s*if \(!stamp \|\| t - stamp\.at >= STAMP_MS\) stamp = \{ mapId: town \? town\.mapId : null, town, at: t \};\s*if \(!host\.doc && typeof document === 'undefined'\) return;/, 'stamped before the page is asked: headless too');
   const live = Number(w.match(/const FRAME_LIVE_MS = (\d+);/)?.[1]);
   assert.ok(live > 1000 && live <= 5000, `FRAME_LIVE_MS ${live}: past the stamp's second, and a stilled frame's parts drop out within seconds`);
   // ...and driven: the town read while its frames run, none a live window after they stop

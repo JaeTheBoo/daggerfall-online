@@ -11,6 +11,11 @@ export const STAFF_SESSION_HEADER = 'x-staff-session';
 export const STAFF_TOKEN_KEY = 'dagger.staff.session';
 /** Where the tab keeps a sign-in under way, while the browser is at Discord: its state and its verifier. */
 export const DISCORD_PENDING_KEY = 'dagger.staff.discord';
+/** The service's renewal of Discord's word on the role (server-account/src/staff.js STAFF_RENEW_PATH), and how often
+ *  the open page asks it. The service asks Discord once the word is ten minutes old, so it never reaches the fifteen
+ *  past which a request would wait on Discord. */
+export const STAFF_RENEW_PATH = '/v1/staff/renew';
+export const STAFF_RENEW_EVERY_MS = 5 * 60_000;
 
 const base64url = (/** @type {Uint8Array} */ bytes) => globalThis.btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
@@ -153,6 +158,18 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
     return answer;
   }
 
+  /**
+   * Asks the service to renew Discord's word every `every` ms while this tab holds a session, as a poll, so the
+   * renewal never keeps an idle session awake. Answers the function that stops it.
+   * @param {{ every?: number, repeat?: (run: () => void, ms: number) => any, stopRepeat?: (timer: any) => void }} [timers]
+   */
+  function keepRenewed({ every = STAFF_RENEW_EVERY_MS, repeat = (run, ms) => setInterval(run, ms), stopRepeat = (timer) => clearInterval(timer) } = {}) {
+    const timer = repeat(() => {
+      if (fresh()) call(STAFF_RENEW_PATH, { poll: true });
+    }, every);
+    return () => stopRepeat(timer);
+  }
+
   /** Ends this tab's staff session at the service and forgets it here. */
   async function signOut() {
     const session = held?.session;
@@ -160,5 +177,5 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
     if (session && !mockAnswer('/v1/staff/logout', {})) await postJson({ fetch, base, headers: { [STAFF_SESSION_HEADER]: session } }, '/v1/staff/logout', {});
   }
 
-  return { open, begin, collect, call, signOut, signedIn: fresh, session: () => (fresh() ? held.session : null), who: () => held };
+  return { open, begin, collect, call, signOut, keepRenewed, signedIn: fresh, session: () => (fresh() ? held.session : null), who: () => held };
 }

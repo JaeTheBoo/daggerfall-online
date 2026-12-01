@@ -63,7 +63,7 @@
   {
     "name": "AFB-PANEL-P3-the-town-unstamped",
     "file": "src/scenes/townPanelHost.js",
-    "old": "      if (!stamp || t - stamp.at >= STAMP_MS) stamp = { mapId: town ? town.mapId : null, at: t };",
+    "old": "      if (!stamp || t - stamp.at >= STAMP_MS) stamp = { mapId: town ? town.mapId : null, town, at: t };",
     "new": "",
     "tests": [
       "test/net/scale4c.test.js"

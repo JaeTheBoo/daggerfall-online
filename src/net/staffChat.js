@@ -128,7 +128,7 @@ export function createStaffChat({ log, read, send, nudge, onFrozen, me = () => '
           log.push(
             STAFF_TAB,
             l.staff
-              ? { id: 'staff', name: staffNameText(), text: l.text, at: l.at * 1000 }
+              ? { id: 'staff', name: staffNameText(), text: l.text, at: l.at * 1000, staff: true }
               : { id: 'me', name: me(), text: l.text, at: l.at * 1000, mine: true },
           );
         }

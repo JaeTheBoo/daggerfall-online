@@ -128,7 +128,9 @@ realm character the service pays the gold into the record's Empire account in th
 
 **The Notice Board.** Every rumour board in a town is one board for that town. It holds up to 30 player notes and 20
 server notices. An account may have three notes pinned (1, 3 or 7 days); three reports from established accounts hide
-a note until a moderator decides. The board also opens the Work tab and the Market.
+a note until a moderator decides. A note a moderator removes is kept 30 days for staff to read. The game names a
+town's board to the service once a page, by its name and map pixel, so the staff page can find it (`Staff-Page.md`,
+The Settlements tab). The board also opens the Work tab and the Market.
 
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
 three an account a day. Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that

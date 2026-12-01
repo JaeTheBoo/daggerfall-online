@@ -85,6 +85,7 @@ export const GUILD_BOARD_WORDS = Object.freeze({
 });
 const guildRefusal = (e) => GUILD_BOARD_WORDS[e] ?? accountRefusalText(e);
 
+/** @typedef {{ mapId: number, name: string, px: number, py: number }} BoardPlace a town's board: its map id, name and pixel */
 /** A request id: `n` and fifteen of base 36, from the handed-in randomness (crypto's by default). */
 export function mintNoticeRid(rand = (b) => globalThis.crypto.getRandomValues(b)) {
   const b = new Uint8Array(15);
@@ -203,7 +204,7 @@ export function createNoticeBook({
    * @param {() => (number|null)} townMap
    * @returns {import('./heartbeat.js').HeartbeatPart}
    */
-  function heartbeatPart(townMap) {
+  function heartbeatPart(townMap, /** @type {() => (BoardPlace|null)} */ townPlace = () => null) {
     /** @type {{ map: number, e: any, settle: (v: any) => void, at: number } | null} */
     let asking = null;
     const ready = (/** @type {number} */ t, /** @type {number} */ early) => {
@@ -242,6 +243,8 @@ export function createNoticeBook({
           e.at = a.at;
           e.error = null;
           a.settle({ board: e.board, error: null, stale: false });
+          const place = townPlace();
+          if (place?.mapId === a.map) namePlace(place);
           return;
         }
         if (SHUT.includes(r?.error)) {
@@ -253,6 +256,22 @@ export function createNoticeBook({
         a.settle({ board: e.board, error: e.error, stale: !!e.board });
       },
     };
+  }
+
+  /** The towns this page has named to the service, by map id: each once a page, and again after a lost answer. */
+  const named = new Set();
+  /**
+   * A town's board named to the service by the name and pixel this game gives it, so staff can find the board by name.
+   * The heartbeat's part names the town its first answered board stands in (`townPlace`). Nothing waits on it.
+   * @param {BoardPlace} place
+   */
+  function namePlace(place) {
+    if (typeof door.place !== 'function' || !boardKeyOk(place?.mapId) || named.has(place.mapId)) return;
+    named.add(place.mapId);
+    const lost = () => named.delete(place.mapId);
+    Promise.resolve(door.place({ map: place.mapId, name: place.name, px: place.px, py: place.py })).then((answer) => {
+      if (!answer?.ok && RETRY.includes(answer?.error)) lost();
+    }, lost);
   }
 
   /** What a read would show without asking: the cached board, or null. */

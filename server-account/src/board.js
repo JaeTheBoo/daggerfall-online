@@ -50,6 +50,7 @@ import { guildActorOf, guildPowersOfRow } from './guilds.js';
 import { heraldryOfRow } from './halls.js';   // GUILD1e: a recruitment note's guild's banner
 import { guildMay } from '../../src/net/guild/guildLaw.js';
 import { maskText } from '../../src/net/nameFilter.js';   // TEXT-F1: a note kept before the filter, starred as it is read
+import { keepRemovedNote } from './boardPlaces.js';
 import {
   NOTES_LIVE_MAX, NOTE_DAY_S, BOARD_NOTES_SHOWN, BOARD_NOTICES_SHOWN, NOTES_PINNED_MAX, BOARD_OPS_MAX, BOARD_WINDOW_S,
   NOTE_REPORTS_HIDE, NOTE_ID_RE, BOARD_RID_RE, boardSwitchOf, boardKeyOk, noteWords, noticeWords,
@@ -248,12 +249,14 @@ export async function reportNote({ db, nowS }, reader, env, id) {
   return { ok: true, id };
 }
 
-/** A MODERATOR'S WORD on a note: `remove` (the row goes, its reports with it) or `restore` (reports no longer hide it). */
-export async function moderateNote({ db }, mod, env, id, act) {
+/** A MODERATOR'S WORD on a note: `remove` (the row goes, its reports with it, and a copy is kept 30 days for staff -
+ *  boardPlaces.js keepRemovedNote, which lets the copies past their days go in the same batch) or `restore` (reports
+ *  no longer hide it). */
+export async function moderateNote({ db, nowS }, mod, env, id, act) {
   if (!canModerate(mod, env)) return { error: 'not-moderator' };
   if (typeof id !== 'string' || !NOTE_ID_RE.test(id)) return { error: 'no-note' };
   const r = act === 'remove'
-    ? await db.prepare('DELETE FROM board_notes WHERE id = ?').bind(id).run()
+    ? (await db.batch([...keepRemovedNote(db, id, mod, displayName(mod), nowS), db.prepare('DELETE FROM board_notes WHERE id = ?').bind(id)])).at(-1)
     : act === 'restore'
       ? await db.prepare('UPDATE board_notes SET hidden = 2 WHERE id = ?').bind(id).run()
       : null;
