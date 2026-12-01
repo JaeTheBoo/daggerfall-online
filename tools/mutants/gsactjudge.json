@@ -101,8 +101,8 @@
   {
     "name": "GSACTJUDGE-beta-key-printed",
     "file": "infra/beta/beta-stack.sh",
-    "old": "printf 'GS_JUDGE_KEY=%s\\n' \"$(openssl rand -hex 32)\" >> \"$BETA/secrets/relay.env\"; }",
-    "new": "printf 'GS_JUDGE_KEY=%s\\n' \"$(openssl rand -hex 32)\" | tee -a \"$BETA/secrets/relay.env\"; }",
+    "old": "printf 'GS_JUDGE_KEY=%s\\n' \"$(openssl rand -hex 32)\" >> \"$REALM_DIR/secrets/relay.env\"; }",
+    "new": "printf 'GS_JUDGE_KEY=%s\\n' \"$(openssl rand -hex 32)\" | tee -a \"$REALM_DIR/secrets/relay.env\"; }",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]

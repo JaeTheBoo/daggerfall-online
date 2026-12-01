@@ -1,0 +1,154 @@
+// A box serves one realm, the beta or live, and the same stack scripts stand up either. realms.mjs is the one table of
+// their names, realm.sh reads and guards the box's record of its realm, and every script that runs from a copy
+// outside the checkout reads the same record. Live keeps the Discord bot and Patreon the beta blanks, and lets any
+// member of the server in.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { REALMS, REALM_HOSTS, DEFAULT_REALM, realmOf, realmShellLines } from '../../infra/beta/realms.mjs';
+import { betaAccountToml, betaRelayToml, discordAddressesOf, gameServerUrlOf, BETA_DISCORD } from '../../infra/beta/betaConfigs.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
+const posix = (path) => path.replace(/\\/g, '/');
+const RECORD_READ = '$(cat /srv/dfo/realm 2>/dev/null || echo beta)';
+/** A script's or config's text with its comment lines left out. */
+const uncommented = (text) => text.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n');
+/** A config's value for one name, or null for a name it does not set. */
+const valueOf = (toml, name) => new RegExp(`^${name} = "([^"\\n]*)"$`, 'm').exec(toml)?.[1] ?? null;
+
+test('the realms are the beta and live, the beta when none is named, and a word that is no realm starts nothing', () => {
+  assert.deepEqual([...REALMS], ['beta', 'live']);
+  assert.equal(DEFAULT_REALM, 'beta');
+  assert.deepEqual([realmOf(undefined), realmOf(''), realmOf(' live ')], ['beta', 'beta', 'live']);
+  for (const bad of ['prod', 'Live', 'beta2']) assert.throws(() => realmOf(bad), /REALM is beta or live/);
+});
+
+test("each realm has its own folders, units and names, and no name is two realms'", () => {
+  for (const realm of REALMS) {
+    const lines = Object.fromEntries(realmShellLines(realm).map((line) => [line.slice(0, line.indexOf('=')), line.slice(line.indexOf('=') + 1)]));
+    assert.equal(lines.REALM_DIR, `/srv/dfo/${realm}`);
+    assert.equal(lines.REALM_UNIT, `dfo-${realm}`);
+    assert.equal(lines.REALM_CONFIG, `wrangler.${realm}.toml`);
+    assert.equal(lines.REALM_GRANT_AUDIENCE, realm, 'a grant signed for one realm opens in no other');
+    assert.equal(lines.ACCOUNTS_HOST, REALM_HOSTS[realm].accounts);
+    assert.equal(lines.GAME_SERVER_HOST, REALM_HOSTS[realm].gameServer);
+  }
+  const names = REALMS.flatMap((realm) => {
+    const hosts = REALM_HOSTS[realm];
+    return [hosts.page, ...hosts.pageAliases, hosts.accounts, hosts.relay, hosts.gameServer, hosts.staff];
+  });
+  assert.equal(new Set(names).size, names.length);
+  assert.deepEqual(REALM_HOSTS.live, { page: 'daggerfalljs.dev', pageAliases: ['www.daggerfalljs.dev'], accounts: 'accounts.daggerfalljs.dev', relay: 'relay.daggerfalljs.dev', gameServer: 'gs.daggerfalljs.dev', staff: 'staff.daggerfalljs.dev' });
+});
+
+test("realm.sh takes the box's recorded realm, the beta with none, and stops a run that names the other one", () => {
+  const dir = posix(mkdtempSync(join(tmpdir(), 'realm-')));
+  const record = `${dir}/realm`;
+  const sourced = read('infra/beta/realm.sh');
+  assert.ok(sourced.includes('REALM_RECORD=/srv/dfo/realm\n'), 'the record the stack writes');
+  writeFileSync(`${dir}/realm.sh`, sourced.replace('REALM_RECORD=/srv/dfo/realm\n', `REALM_RECORD=${record}\n`));
+  const run = (named, held) => {
+    rmSync(record, { force: true });
+    if (held) writeFileSync(record, `${held}\n`);
+    const env = { ...process.env, APP: posix(root) };
+    delete env.REALM;
+    if (named !== undefined) env.REALM = named;
+    const r = spawnSync('bash', ['-c', `set -euo pipefail\n. "$1"\nprintf '%s %s %s' "$REALM" "$REALM_DIR" "$ACCOUNTS_HOST"`, 'bash', `${dir}/realm.sh`], { encoding: 'utf8', env });
+    return { status: r.status, out: r.stdout.trim() };
+  };
+  try {
+    assert.deepEqual(run(undefined, null), { status: 0, out: 'beta /srv/dfo/beta beta-accounts.daggerfalljs.dev' }, 'no record, none named: the beta');
+    assert.deepEqual(run(undefined, 'live'), { status: 0, out: 'live /srv/dfo/live accounts.daggerfalljs.dev' }, 'none named: the recorded one');
+    assert.deepEqual(run('live', null), { status: 0, out: 'live /srv/dfo/live accounts.daggerfalljs.dev' }, 'a new box takes the one named');
+    assert.deepEqual(run('live', 'live'), { status: 0, out: 'live /srv/dfo/live accounts.daggerfalljs.dev' });
+    const other = run('live', 'beta');
+    assert.equal(other.status, 1, 'the other realm: stopped');
+    assert.match(other.out, /this box serves the beta realm, not live: take it off with realm-retire\.sh first/);
+    assert.equal(run('prod', null).status, 1, 'no such realm');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the stacks record their realm once their checks pass and before they write a key, and every script run from a copy reads that record', () => {
+  const stack = read('infra/beta/beta-stack.sh');
+  const lines = stack.split('\n');
+  const sourced = lines.indexOf('. "$APP/infra/beta/realm.sh"');
+  const recorded = lines.indexOf('printf \'%s\\n\' "$REALM" > "$REALM_RECORD"');
+  assert.ok(sourced > 0 && sourced < lines.findIndex((line) => line.startsWith('RELAY_PROCS=')), 'the realm is read first');
+  assert.ok(recorded > lines.findIndex((line) => line.includes('the account service runs across the line')), 'after the checks that can stop the run');
+  assert.ok(recorded < lines.indexOf('echo "== keys and configs"'), 'before any key is written');
+  assert.ok(read('infra/beta/vault-stack.sh').includes('printf \'%s\\n\' "$REALM" > "$REALM_RECORD"'), 'the VPS records its realm too');
+  for (const copy of ['infra/backup/backup-client.sh', 'infra/live-move/live-swap.sh', 'infra/beta/secret-door.sh', 'infra/beta/grant-key.sh', 'infra/ops/ops-box.sh']) {
+    assert.ok(read(copy).includes(RECORD_READ), `${copy} reads the record`);
+    assert.doesNotMatch(uncommented(read(copy)), /\/srv\/dfo\/beta\/(state|secrets)|dfo-beta-(gs|accounts|relay)/, `${copy} names no realm's folder or unit of its own`);
+  }
+});
+
+test("live's account config keeps the Discord bot and Patreon, lets any member of the server in and names live's own addresses; the beta's is as it was", () => {
+  const cloudflare = read('server-account/wrangler.toml');
+  const live = betaAccountToml(cloudflare, { realm: 'live' });
+  const beta = betaAccountToml(cloudflare);
+  assert.equal(uncommented(live).includes('workers.dev'), false, "no Cloudflare address is left in live's");
+  assert.equal(valueOf(live, 'GS_GRANT_AUDIENCE'), 'live');
+  assert.equal(valueOf(beta, 'GS_GRANT_AUDIENCE'), 'beta');
+  for (const name of ['DISCORD_MOD_CHANNEL', 'DISCORD_PUBLIC_KEY', 'DISCORD_MODERATORS', 'DISCORD_INVITE_URL', 'PATREON_CLIENT_ID', 'PATREON_TIERS']) {
+    assert.equal(valueOf(live, name), valueOf(cloudflare, name), `live keeps ${name}`);
+    assert.equal(valueOf(beta, name), '', `the beta blanks ${name}`);
+  }
+  assert.deepEqual([valueOf(live, 'DISCORD_LOGIN'), valueOf(live, 'DISCORD_LOGIN_ROLES'), valueOf(live, 'DISCORD_LOGIN_ANY_MEMBER')], ['only', '', 'on'], 'any member gets in');
+  assert.deepEqual([valueOf(beta, 'DISCORD_LOGIN_ROLES'), valueOf(beta, 'DISCORD_LOGIN_ANY_MEMBER')], [BETA_DISCORD.roles.join(','), null], 'the beta keeps its roles');
+  assert.equal(valueOf(live, 'DISCORD_ADMIN_ROLES'), BETA_DISCORD.admins.join(','), 'the same admins');
+  const addresses = discordAddressesOf('live');
+  assert.deepEqual([valueOf(live, 'DISCORD_LOGIN_REDIRECT'), valueOf(live, 'DISCORD_LOGIN_PAGE'), valueOf(live, 'STAFF_DISCORD_PAGE')], [addresses.redirect, addresses.page, addresses.staffPage]);
+  assert.equal(addresses.redirect, 'https://accounts.daggerfalljs.dev/v1/auth/discord/callback');
+  for (const list of ['OWNER_HANDLES', 'OWNER_KEYS', 'MODERATOR_HANDLES', 'DEVELOPER_HANDLES', 'REPORT_READER_HANDLES', 'CLAUDE_ORDER_HANDLES']) assert.equal(valueOf(live, list), '', `no staff list on live either: ${list}`);
+});
+
+test("live's relay config keeps the Discord roles its events ping and sends the dungeons to live's own game server", () => {
+  const cloudflare = read('server/wrangler.toml');
+  const live = betaRelayToml(cloudflare, 'PUBKEY', { realm: 'live' });
+  assert.equal(uncommented(live).includes('workers.dev'), false);
+  assert.equal(valueOf(live, 'GATE_DISCORD_ROLE'), valueOf(cloudflare, 'GATE_DISCORD_ROLE'));
+  assert.equal(valueOf(betaRelayToml(cloudflare, 'PUBKEY'), 'GATE_DISCORD_ROLE'), '', 'the beta pings no live role');
+  assert.equal(valueOf(live, 'GAME_SERVER_FOES'), gameServerUrlOf('live'));
+  assert.equal(valueOf(live, 'MOD_FEED_URL'), `https://${REALM_HOSTS.live.accounts}/v1/mod/feed`);
+});
+
+test('realm-retire.sh takes off only the realm it is named, and only the one the box serves, before it touches anything', () => {
+  const retire = read('infra/beta/realm-retire.sh');
+  const dir = posix(mkdtempSync(join(tmpdir(), 'retire-')));
+  const record = `${dir}/realm`;
+  // the checks alone: everything from the backup on is cut, so a check that lets a slip through reaches the marker
+  const checks = retire.slice(0, retire.indexOf('echo "== a backup')).replace('REALM_RECORD=/srv/dfo/realm\n', `REALM_RECORD=${record}\n`).replaceAll('/srv/dfo/$said', `${dir}/$said`);
+  writeFileSync(`${dir}/checks.sh`, `${checks}\necho passed\n`);
+  const run = (named, held) => {
+    rmSync(record, { force: true });
+    if (held) writeFileSync(record, `${held}\n`);
+    const r = spawnSync('bash', [`${dir}/checks.sh`, ...(named ? [named] : [])], { encoding: 'utf8' });
+    return { status: r.status, out: r.stdout.trim() };
+  };
+  try {
+    mkdirSync(`${dir}/beta`);
+    assert.deepEqual(run(undefined, 'beta'), { status: 1, out: 'name the realm to take off: beta or live' });
+    assert.deepEqual(run('live', 'beta'), { status: 1, out: 'this box serves the beta realm, not live: nothing changed' });
+    assert.deepEqual(run('live', null), { status: 1, out: 'this box serves the beta realm, not live: nothing changed' }, 'no record: the beta');
+    assert.deepEqual(run('beta', 'live'), { status: 1, out: 'this box serves the live realm, not beta: nothing changed' });
+    assert.equal(run('beta', 'beta').out, 'passed');
+    assert.equal(run('beta', null).out, 'passed', 'no record: the beta, which it may take off');
+    rmSync(`${dir}/beta`, { recursive: true });
+    assert.equal(run('beta', 'beta').status, 1, 'a realm with no folder here: nothing changed');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  const lines = retire.split('\n');
+  const backup = lines.findIndex((line) => line.includes('infra/backup/backup-client.sh" keep "retire-$said"'));
+  assert.ok(backup > 0 && backup < lines.findIndex((line) => line.startsWith('systemctl disable')), 'the snapshot comes before any unit stops');
+  assert.equal(lines.at(-3), 'rm -f "$REALM_RECORD"', 'the record goes last, so a run that stops halfway still names the realm');
+  assert.doesNotMatch(retire, /rm -rf "?\/srv\/dfo\/\$said"?/, "the realm's folder stays");
+});

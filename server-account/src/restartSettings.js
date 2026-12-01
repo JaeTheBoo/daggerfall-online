@@ -17,8 +17,9 @@ export const SETTINGS_DOOR_KEY_VAR = 'SETTINGS_DOOR_KEY';
 /** How long the account service waits for the door's answer. */
 export const SETTINGS_DOOR_MS = 5_000;
 
-/** Each server a setting's save restarts: its systemd unit on the box, and its name on the page. */
-export const RESTART_UNITS = Object.freeze({ gs: 'dfo-beta-gs.service', relay: 'dfo-beta-relay.target', accounts: 'dfo-beta-accounts.service' });
+/** Each server a setting's save restarts: its systemd unit's name after the realm's prefix (`dfo-beta`, `dfo-live`),
+ *  and its name on the page. */
+export const RESTART_UNITS = Object.freeze({ gs: 'gs.service', relay: 'relay.target', accounts: 'accounts.service' });
 export const SERVER_NAMES = Object.freeze({ gs: 'game server', relay: 'relay', accounts: 'account service' });
 /** What a restart of each server does to the players online. */
 const RESTART_COST = Object.freeze({
@@ -52,7 +53,7 @@ export const RESTART_SETTINGS = Object.freeze([
     files: ['account.env'],
     units: ['accounts'],
     ...words([
-      ['only', "Discord is the one way in, for a player with one of the beta's roles. Guest and password sign-in are refused."],
+      ['only', 'Discord is the one way in: any member of the server on live, a member with a beta role on the beta. Guest and password sign-in are refused.'],
       ['on', 'Discord sign-in sits beside guest and password sign-in. No role is checked.'],
     ]),
     words: 'How players sign in.',

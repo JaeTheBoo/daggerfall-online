@@ -9,8 +9,11 @@
 #   ssh debian@GAME_SERVER sudo bash /srv/dfo/app/infra/backup/backup-client.sh install
 set -euo pipefail
 CONFIG_DIRECTORY=/etc/dfo-backup
-BETA_DIRECTORY=/srv/dfo/beta
-STATE_DIRECTORY=$BETA_DIRECTORY/state
+# The realm the box serves (infra/beta/realm.sh records it; a box with no record serves the beta), read at each run so
+# a box that changes realm backs up the new one's folder and stops its units.
+REALM=$(cat /srv/dfo/realm 2>/dev/null || echo beta)
+REALM_DIRECTORY=/srv/dfo/$REALM
+STATE_DIRECTORY=$REALM_DIRECTORY/state
 WORK_DIRECTORY=/var/lib/dfo-backup
 STAGE_DIRECTORY=$WORK_DIRECTORY/stage
 TEXTFILE_DIRECTORY=/var/lib/prometheus/node-exporter
@@ -22,7 +25,7 @@ TOOLS_DIRECTORY=/usr/local/lib/dfo-backup/$SQLITE_TOOLS
 # are the saves read. A save is dropped only minutes after a newer one, so each save the copy names is still there.
 FIRST_DATABASES=(v3/d1 v3/r2)
 # Taken as they are: small, and written only by a deploy. The checkout and ARENA2 come back from git and fetch-data.sh.
-KEPT_PATHS=("$BETA_DIRECTORY/secrets" "$BETA_DIRECTORY/relay.conf" /etc/caddy /var/lib/caddy /etc/dfo-ops)
+KEPT_PATHS=("$REALM_DIRECTORY/secrets" "$REALM_DIRECTORY/relay.conf" /etc/caddy /var/lib/caddy /etc/dfo-ops)
 # The box's SSH host keys, which the Discord secret's workflow pins, and the keys whose other half GitHub holds: the
 # secret door's and the checkout's deploy key. A new box that takes them back needs no change on GitHub.
 IDENTITY_PATHS=(/var/lib/dfodoor/.ssh /srv/dfo/.ssh)
@@ -32,7 +35,7 @@ WATCH_PATHS=(/var/lib/prometheus/alertmanager)
 # Written while the box runs, so each is copied by SQLite like the state's databases, never read as a plain file.
 SIDE_DATABASES=(/var/lib/grafana/grafana.db)
 SIDE_STAGE_DIRECTORY=$STAGE_DIRECTORY/side
-GAME_SERVICES=(dfo-beta-relay.target dfo-beta-accounts dfo-beta-gs)
+GAME_SERVICES=("dfo-$REALM-relay.target" "dfo-$REALM-accounts" "dfo-$REALM-gs")
 
 fail() {
   echo "$*" >&2
@@ -306,10 +309,10 @@ restore_snapshot() {
   fi
   mv "$restored_state" "$STATE_DIRECTORY"
   chown -R dfo:dfo "$STATE_DIRECTORY"
-  if [ ! -e "$BETA_DIRECTORY/secrets" ]; then
-    mv "$restore_directory$BETA_DIRECTORY/secrets" "$BETA_DIRECTORY/secrets"
-    mv "$restore_directory$BETA_DIRECTORY/relay.conf" "$BETA_DIRECTORY/relay.conf"
-    chown -R dfo:dfo "$BETA_DIRECTORY/secrets" "$BETA_DIRECTORY/relay.conf"
+  if [ ! -e "$REALM_DIRECTORY/secrets" ]; then
+    mv "$restore_directory$REALM_DIRECTORY/secrets" "$REALM_DIRECTORY/secrets"
+    mv "$restore_directory$REALM_DIRECTORY/relay.conf" "$REALM_DIRECTORY/relay.conf"
+    chown -R dfo:dfo "$REALM_DIRECTORY/secrets" "$REALM_DIRECTORY/relay.conf"
   fi
 
   echo "== starting the game"

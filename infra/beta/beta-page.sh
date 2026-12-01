@@ -1,20 +1,22 @@
 #!/bin/bash
-# Points a build of the page at the beta, puts it where the page is served, and serves it. It runs on the box that
-# serves the page: the VPS, or the one box that runs the whole beta (beta-stack.sh with no VAULT_AT).
+# Points a build of the page at the box's realm (realm.sh), puts it where the page is served, and serves it. It runs
+# on the box that serves the page: the VPS, or the one box that runs a whole realm (beta-stack.sh with no VAULT_AT).
 #   beta-page.sh <directory>   serves the build in that directory
 #   beta-page.sh --build       builds this box's checkout first, so the page is the commit its services run
-#   beta-page.sh               points the page already served at the beta again
-# The page never points at live, since the build is changed before it is served.
+#   beta-page.sh               points the page already served at the realm again
+# The page never points at Cloudflare, since the build is changed before it is served.
 set -euo pipefail
-WWW=/var/www/dfo-beta
 APP=/srv/dfo/app
+# shellcheck source=infra/beta/realm.sh
+. "$APP/infra/beta/realm.sh"
+WWW=$REALM_WWW
 BUILD=/srv/dfo/page-build
 CADDYFILE=/etc/caddy/Caddyfile
 NEW=${1:-$WWW}
 
 # On one box the Caddyfile is beta-stack.sh's. One that does not gather sites/ yet is never replaced, since that
-# would drop the beta's services, so the run stops before it changes anything.
-if ! grep -qx 'import sites/\*.caddy' "$CADDYFILE" 2>/dev/null && grep -q '^beta-relay\.daggerfalljs\.dev ' "$CADDYFILE" 2>/dev/null; then
+# would drop the realm's services, so the run stops before it changes anything.
+if ! grep -qx 'import sites/\*.caddy' "$CADDYFILE" 2>/dev/null && grep -qxF "$RELAY_HOST {" "$CADDYFILE" 2>/dev/null; then
   echo "$CADDYFILE is beta-stack.sh's and gathers no sites yet: run beta-stack.sh again first"
   exit 1
 fi
@@ -48,12 +50,15 @@ INJECT=$(mktemp -d)
 cat > "$INJECT/beta-inject.mjs" <<'NODE'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const file = `${process.argv[2]}/play/index.html`;
+const accounts = `https://${process.env.ACCOUNTS_HOST}`;
+const relay = `wss://${process.env.RELAY_HOST}`;
+const gameServer = `wss://${process.env.GAME_SERVER_HOST}`;
 // charhome=1 keeps the character in its home on the relay. A tester turns it off with charhome=0.
 const tag = `<script data-beta>(function(){try{
-localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev');
+localStorage.setItem('dagger.account.service','${accounts}');
 var q=new URLSearchParams(location.search),c=false;
-if(q.get('server')!=='wss://beta-relay.daggerfalljs.dev'){q.set('server','wss://beta-relay.daggerfalljs.dev');c=true}
-if(!q.get('gs')){q.set('gs','wss://beta-gs.daggerfalljs.dev');c=true}
+if(q.get('server')!=='${relay}'){q.set('server','${relay}');c=true}
+if(!q.get('gs')){q.set('gs','${gameServer}');c=true}
 if(!q.get('charhome')){q.set('charhome','1');c=true}
 if(c)history.replaceState(null,'',location.pathname+'?'+q+location.hash);
 }catch(e){}})();</script>`;
@@ -69,14 +74,14 @@ put(file, tag);
 // served at the staff site's /beta.js.
 const staff = `${process.argv[2]}/staff/index.html`;
 if (existsSync(staff)) {
-  writeFileSync(`${process.argv[2]}/staff/beta.js`, "try{localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev')}catch(e){}\n");
+  writeFileSync(`${process.argv[2]}/staff/beta.js`, `try{localStorage.setItem('dagger.account.service','${accounts}')}catch(e){}\n`);
   put(staff, '<script data-beta src="/beta.js"></script>');
 }
 // The Discord sign-in's return page collects a sign-in from the same service, so it is told too.
 const discord = `${process.argv[2]}/discord/index.html`;
-if (existsSync(discord)) put(discord, `<script data-beta>(function(){try{localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev');}catch(e){}})();</script>`);
+if (existsSync(discord)) put(discord, `<script data-beta>(function(){try{localStorage.setItem('dagger.account.service','${accounts}');}catch(e){}})();</script>`);
 NODE
-node "$INJECT/beta-inject.mjs" "$NEW"
+ACCOUNTS_HOST=$ACCOUNTS_HOST RELAY_HOST=$RELAY_HOST GAME_SERVER_HOST=$GAME_SERVER_HOST node "$INJECT/beta-inject.mjs" "$NEW"
 rm -rf "$INJECT"
 chown -R root:root "$NEW"
 chmod -R a+rX "$NEW"
@@ -89,18 +94,22 @@ fi
 
 # The desktop app's own files (its installer and the update word its copies read, app/ptr.builder.json) are kept
 # beside the page, in a folder no new build replaces. The update word is never served stale.
-CLIENT=/var/www/dfo-beta-client
+CLIENT=$REALM_CLIENT
 mkdir -p "$CLIENT"
 
 # Each part writes its own site, and the Caddyfile gathers them: on the VPS it does nothing else.
 mkdir -p /etc/caddy/sites
 # The staff tools stand on a site of their own, so no script of the game's pages runs beside them or reads what they
-# keep. The staff site runs only its own scripts, talks to itself and the beta's account service alone, and is never
+# keep. The staff site runs only its own scripts, talks to itself and the realm's account service alone, and is never
 # shown inside another page. The staff page is its root; it serves that and the build's shared files, nothing else.
-STAFF_SITE=staff.beta.daggerfalljs.dev
-STAFF_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://beta-accounts.daggerfalljs.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+STAFF_SITE=$STAFF_HOST
+STAFF_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://$ACCOUNTS_HOST; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+# A name that only sends a browser on to the page, such as live's www, keeps the path it was asked.
+ALIAS_SITES=""
+for alias in $PAGE_ALIASES; do ALIAS_SITES+=$(printf '%s {\n\tredir https://%s{uri} 308\n}\n' "$alias" "$PAGE_HOST"); done
 cat > /etc/caddy/sites/page.caddy <<EOF
-beta.daggerfalljs.dev {
+$ALIAS_SITES
+$PAGE_HOST {
 	@staff path /staff /staff/*
 	redir @staff https://$STAFF_SITE/ 308
 	handle_path /client/* {

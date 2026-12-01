@@ -1,9 +1,8 @@
 # Hosting on our own boxes
 
 How the relay, the account service and the game server run on machines we rent, outside Cloudflare. The beta runs
-this way now. Live moves here only if a 2,000-player bot test shows it performs (the owner). Players meet this page's
-work as the beta's addresses: `beta.daggerfalljs.dev` for the page, `beta-relay`, `beta-accounts` and `beta-gs` for
-the services.
+this way now, and live runs the same way once it leaves Cloudflare. Players meet this page's work as each realm's
+addresses: `beta.daggerfalljs.dev` for the beta's page, `beta-relay`, `beta-accounts` and `beta-gs` for its services.
 
 ## How it works
 
@@ -26,9 +25,9 @@ dedicated box's Caddy sends across the line. Caddy starts after the line, since 
 the `dfo` user, the firewall, fail2ban and a GitHub deploy key. `box-tune.sh` raises the kernel's limits for
 thousands of sockets and paces them with BBR. `box-link.sh` makes the line, run on each box. `vault-stack.sh` makes
 the VPS's account service: its config, its unit and its site on the line. `beta-stack.sh` makes the dedicated box's
-services: keys, the beta's configs, the relay's rooms laid out for its count, the units and Caddy. With
+services: keys, the realm's configs, the relay's rooms laid out for its count, the units and Caddy. With
 `VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `beta-page.sh` points
-a new build at the beta, swaps it in and serves it. `grant-key.sh` gives the VPS the game server's grant
+a new build at the realm, swaps it in and serves it. `grant-key.sh` gives the VPS the game server's grant
 key. `secret-door.sh` lets a workflow send the box the Discord client secret. Both boxes write their configs with
 `betaConfigs.mjs`.
 
@@ -36,20 +35,32 @@ key. `secret-door.sh` lets a workflow send the box the Discord client secret. Bo
 `Backups.md`). **Live's accounts and saves** come off Cloudflare onto the box with `infra/live-move/`
 (`Live-Move.md`).
 
-**One box** runs the whole beta when `beta-stack.sh` has no `VAULT_AT`. The account service then runs beside the
+**Realms.** A box serves one realm: the beta or live. `REALM` (`beta` or `live`) names it on the stack's first run,
+which records it in `/srv/dfo/realm`. A later run that names none keeps it, and one that names the other stops, since
+two realms would share the box's ports. A box with no record serves the beta. `realm-retire.sh <realm>` takes a
+realm off a box: a kept snapshot first (`retire-<realm>`), then its units, its sudo rule and its sites, and the
+record last. Its folder stays, for a restore on another box. Each realm has its own folder (`/srv/dfo/<realm>`),
+units (`dfo-<realm>-*`), configs (`wrangler.<realm>.toml`) and served folders. The scripts that run from a copy, such
+as the backup client and the secret door, read the record each time.
+
+**Each realm's names** are in `realms.mjs`, the one table of them. The beta's are `beta.daggerfalljs.dev`,
+`beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`, `accounts`, `relay`, `gs` and
+`staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked. Each box's watch probes
+both realms' public names, wherever DNS points them.
+
+**One box** runs a whole realm when `beta-stack.sh` has no `VAULT_AT`. The account service then runs beside the
 relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`)
 go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `beta-page.sh` writes the
 page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
 `beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`, a worktree with
 its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page
-answers at `beta.daggerfalljs.dev`, and the staff page at `staff.beta.daggerfalljs.dev`, once those names point at
-the box.
+and the staff page answer at the realm's names once those point at the box.
 
 **The staff site.** `beta-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
-carries a policy of its own (`STAFF_POLICY`): only the site's own scripts run, it talks to itself and
-`beta-accounts` alone, and no page may frame it. It also says no referrer and no sniffing, and the page is never
-cached. The game's pages keep their headers as they were. The beta's word for the staff page is the file
+carries a policy of its own (`STAFF_POLICY`): only the site's own scripts run, it talks to itself and the realm's
+account service alone, and no page may frame it. It also says no referrer and no sniffing, and the page is never
+cached. The game's pages keep their headers as they were. The realm's word for the staff page is the file
 `/beta.js`, since the policy runs no inline script. The script that writes it runs from
 a folder `mktemp -d` makes, never a fixed path under `/tmp`.
 
@@ -64,10 +75,15 @@ leaves the rest to the game server's main thread, Caddy and the system. At 2,000
 cores; at 800, the relay used about 3. The VPS's 18 cores hold the account service's store and 8 workers, the page
 and the bots.
 
-**The beta is apart from live** by generated `wrangler.beta.toml` files, kept out of git. They hold the beta's own
-identity keys and addresses. Every staff and title list is blank, and Discord and Patreon are off. A live staff list
-left in would make whoever registers that name first staff. The beta's account config names the staff site's page,
-`STAFF_DISCORD_PAGE`, where its Discord sign-in comes back (`Staff-Page.md`).
+**Each realm is apart from Cloudflare** by generated `wrangler.<realm>.toml` files, kept out of git. They hold the
+realm's own identity keys and addresses. Every staff list is blank in both, since Discord's roles make the staff: a
+Cloudflare staff list left in would make whoever registers that name first staff. Each account config names the
+staff site's page, `STAFF_DISCORD_PAGE`, where its Discord sign-in comes back (`Staff-Page.md`).
+
+**Live and the beta differ** in what they keep of Cloudflare's config. The beta blanks the Discord bot's and
+Patreon's settings and the Discord roles its events ping, so it never speaks in live's server; live keeps them. The
+beta lets in the holders of its roles. Live lets in any member of the Discord server (`DISCORD_LOGIN_ANY_MEMBER`).
+Both name the same admin roles. Each game server signs its grants for its own realm, so a grant opens in no other.
 
 ### The relay
 

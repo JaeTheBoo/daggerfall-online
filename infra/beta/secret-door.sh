@@ -1,6 +1,7 @@
 #!/bin/bash
-# The door the beta-discord-secret workflow puts the beta's Discord client secret through. Run it as root on the box
-# that runs the account service, with DOOR_KEY set to the workflow key's public half. Safe to run again.
+# The door the beta-discord-secret workflow puts the Discord client secret through, into the account service of the
+# realm the box serves (realm.sh). Run it as root on the box that runs the account service, with DOOR_KEY set to the
+# workflow key's public half. Safe to run again.
 # The key opens one root command and nothing else: no shell, no forwarding. The command reads the secret from its
 # input, writes it into the account service's secrets file, restarts the service, and never prints the secret.
 set -euo pipefail
@@ -13,9 +14,11 @@ echo "== the command"
 # Root owns it, outside the checkout: the dfo user owns the checkout, and must not change what root runs.
 cat > "$PUT.new" <<'PUT'
 #!/bin/bash
-# Reads the beta's Discord client secret from its input into the account service's secrets file, then restarts it.
+# Reads the Discord client secret from its input into the secrets file of the account service of the realm the box
+# serves (a box with no record serves the beta), then restarts it.
 set -euo pipefail
-ENV_FILE=/srv/dfo/beta/secrets/account.env
+REALM=$(cat /srv/dfo/realm 2>/dev/null || echo beta)
+ENV_FILE=/srv/dfo/$REALM/secrets/account.env
 secret=
 IFS= read -r -t 10 secret || true
 secret=${secret%$'\r'}
@@ -27,8 +30,8 @@ printf 'DISCORD_CLIENT_SECRET=%s\n' "$secret" >> "$tmp"
 chown dfo:dfo "$tmp"
 chmod 600 "$tmp"
 mv "$tmp" "$ENV_FILE"
-systemctl restart dfo-beta-accounts
-echo "the secret is in place, and the account service is $(systemctl is-active dfo-beta-accounts)"
+systemctl restart "dfo-$REALM-accounts"
+echo "the secret is in place, and the $REALM account service is $(systemctl is-active "dfo-$REALM-accounts")"
 PUT
 chown root:root "$PUT.new"
 chmod 755 "$PUT.new"

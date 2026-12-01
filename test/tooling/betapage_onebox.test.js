@@ -8,7 +8,8 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, mkdirSync
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { BETA_STAFF_PAGE } from '../../infra/beta/betaConfigs.mjs';
+import { discordAddressesOf } from '../../infra/beta/betaConfigs.mjs';
+import { REALMS, REALM_HOSTS } from '../../infra/beta/realms.mjs';
 
 const read = (file) => readFileSync(new URL(`../../infra/beta/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const stack = read('beta-stack.sh');
@@ -34,22 +35,25 @@ test("one box: the page's script stops before it changes anything while the Cadd
   assert.ok(from < page.indexOf('if [ "$NEW" = --build ]') && from < page.indexOf('mv "$NEW" "$WWW"'), 'the check comes before the build and the swap');
   const dir = mkdtempSync(join(tmpdir(), 'caddy-'));
   const file = posix(join(dir, 'Caddyfile'));
-  const run = (held) => {
-    if (held === null) rmSync(file, { force: true });
-    else writeFileSync(file, held);
-    const r = spawnSync('bash', ['-c', `set -euo pipefail\nCADDYFILE="$1"\n${guard}\n${gather}\n`, 'bash', file], { encoding: 'utf8' });
-    return { status: r.status, out: r.stdout, held: existsSync(file) ? readFileSync(file, 'utf8') : null };
-  };
   try {
-    const stackFile = 'beta-accounts.daggerfalljs.dev {\n}\n\nbeta-relay.daggerfalljs.dev {\n}\n';
-    const refused = run(stackFile);
-    assert.equal(refused.status, 1, "the stack's, gathering nothing yet: stopped");
-    assert.match(refused.out, /run beta-stack\.sh again first/);
-    assert.equal(refused.held, stackFile, 'and left as it was');
-    assert.deepEqual(run(`${stackFile}\n${GATHER}\n`), { status: 0, out: '', held: `${stackFile}\n${GATHER}\n` }, "the stack's, gathering them: kept");
-    assert.deepEqual(run(`${GATHER}\n`), { status: 0, out: '', held: `${GATHER}\n` }, "the VPS's: kept");
-    assert.deepEqual(run('beta.daggerfalljs.dev {\n}\n'), { status: 0, out: '', held: `${GATHER}\n` }, "the page's own from before sites/: replaced");
-    assert.deepEqual(run(null), { status: 0, out: '', held: `${GATHER}\n` }, 'none yet: made');
+    for (const realm of REALMS) {
+      const hosts = REALM_HOSTS[realm];
+      const run = (held) => {
+        if (held === null) rmSync(file, { force: true });
+        else writeFileSync(file, held);
+        const r = spawnSync('bash', ['-c', `set -euo pipefail\nCADDYFILE="$1"; RELAY_HOST="$2"\n${guard}\n${gather}\n`, 'bash', file, hosts.relay], { encoding: 'utf8' });
+        return { status: r.status, out: r.stdout, held: existsSync(file) ? readFileSync(file, 'utf8') : null };
+      };
+      const stackFile = `${hosts.accounts} {\n}\n\n${hosts.relay} {\n}\n`;
+      const refused = run(stackFile);
+      assert.equal(refused.status, 1, `the ${realm} stack's, gathering nothing yet: stopped`);
+      assert.match(refused.out, /run beta-stack\.sh again first/);
+      assert.equal(refused.held, stackFile, 'and left as it was');
+      assert.deepEqual(run(`${stackFile}\n${GATHER}\n`), { status: 0, out: '', held: `${stackFile}\n${GATHER}\n` }, "the stack's, gathering them: kept");
+      assert.deepEqual(run(`${GATHER}\n`), { status: 0, out: '', held: `${GATHER}\n` }, "the VPS's: kept");
+      assert.deepEqual(run(`${hosts.page} {\n}\n`), { status: 0, out: '', held: `${GATHER}\n` }, "the page's own from before sites/: replaced");
+      assert.deepEqual(run(null), { status: 0, out: '', held: `${GATHER}\n` }, 'none yet: made');
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -118,13 +122,20 @@ test("the page's step writes its script into a folder only root opens, never a f
     writeFileSync(join(dir, 'play', 'index.html'), '<html><head><title>play</title></head></html>');
     writeFileSync(join(dir, 'staff', 'index.html'), '<html><head><title>staff</title></head></html>');
     writeFileSync(join(dir, 'inject.mjs'), script);
-    for (let run = 0; run < 2; run++) assert.equal(spawnSync(process.execPath, [join(dir, 'inject.mjs'), dir], { encoding: 'utf8' }).status, 0);
-    const staff = readFileSync(join(dir, 'staff', 'index.html'), 'utf8');
-    assert.equal(staff.split('<script data-beta').length - 1, 1, 'one tag after two runs');
-    assert.match(staff, /<script data-beta src="\/beta\.js"><\/script>/, 'a file, so the policy runs no inline script, at the staff site\'s root');
-    assert.match(readFileSync(join(dir, 'staff', 'beta.js'), 'utf8'), /localStorage\.setItem\('dagger\.account\.service','https:\/\/beta-accounts\.daggerfalljs\.dev'\)/);
-    assert.equal(readFileSync(join(dir, 'play', 'index.html'), 'utf8').split('<script data-beta>').length - 1, 1, "the game's tag once too");
-    assert.match(readFileSync(join(dir, 'discord', 'index.html'), 'utf8'), /<script data-beta>[^<]*beta-accounts.daggerfalljs.dev/, "the sign-in's return page is told the beta's service");
+    assert.ok(page.includes('ACCOUNTS_HOST=$ACCOUNTS_HOST RELAY_HOST=$RELAY_HOST GAME_SERVER_HOST=$GAME_SERVER_HOST node "$INJECT/beta-inject.mjs" "$NEW"\n'), "the script hears the realm's names");
+    for (const realm of REALMS) {
+      const hosts = REALM_HOSTS[realm];
+      const env = { ...process.env, ACCOUNTS_HOST: hosts.accounts, RELAY_HOST: hosts.relay, GAME_SERVER_HOST: hosts.gameServer };
+      for (let run = 0; run < 2; run++) assert.equal(spawnSync(process.execPath, [join(dir, 'inject.mjs'), dir], { encoding: 'utf8', env }).status, 0);
+      const staff = readFileSync(join(dir, 'staff', 'index.html'), 'utf8');
+      assert.equal(staff.split('<script data-beta').length - 1, 1, 'one tag after two runs');
+      assert.match(staff, /<script data-beta src="\/beta\.js"><\/script>/, 'a file, so the policy runs no inline script, at the staff site\'s root');
+      assert.equal(readFileSync(join(dir, 'staff', 'beta.js'), 'utf8'), `try{localStorage.setItem('dagger.account.service','https://${hosts.accounts}')}catch(e){}\n`, `the ${realm} service`);
+      const play = readFileSync(join(dir, 'play', 'index.html'), 'utf8');
+      assert.equal(play.split('<script data-beta>').length - 1, 1, "the game's tag once too");
+      assert.ok(play.includes(`q.set('server','wss://${hosts.relay}')`) && play.includes(`q.set('gs','wss://${hosts.gameServer}')`), `the ${realm} relay and game server`);
+      assert.ok(readFileSync(join(dir, 'discord', 'index.html'), 'utf8').includes(`localStorage.setItem('dagger.account.service','https://${hosts.accounts}')`), "the sign-in's return page is told the realm's service");
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -134,11 +145,12 @@ test('the staff page stands on its own site, with a policy that runs only its ow
   const policy = /^STAFF_POLICY="([^"]+)"$/m.exec(page)?.[1] ?? '';
   const parts = Object.fromEntries(policy.split(';').map((part) => part.trim().split(/\s+/)).map(([name, ...values]) => [name, values]));
   assert.deepEqual(parts['script-src'], ["'self'"], 'no inline or outside script');
-  assert.deepEqual(parts['connect-src'], ["'self'", 'https://beta-accounts.daggerfalljs.dev']);
+  assert.deepEqual(parts['connect-src'], ["'self'", 'https://$ACCOUNTS_HOST'], "the realm's own account service");
   assert.deepEqual(parts['frame-ancestors'], ["'none'"]);
   assert.deepEqual([parts['object-src'], parts['base-uri']], [["'none'"], ["'none'"]]);
   const site = page.slice(page.indexOf('cat > /etc/caddy/sites/page.caddy <<EOF\n'), page.indexOf('\nEOF\n', page.indexOf('cat > /etc/caddy/sites/page.caddy')));
-  assert.equal(`https://${/^STAFF_SITE=(\S+)$/m.exec(page)?.[1]}/`, BETA_STAFF_PAGE, "the site's root is the page the service's sign-in sends a browser back to");
+  assert.ok(page.split('\n').includes('STAFF_SITE=$STAFF_HOST'), "the realm's staff site");
+  for (const realm of REALMS) assert.equal(`https://${REALM_HOSTS[realm].staff}/`, discordAddressesOf(realm).staffPage, `the ${realm} site's root is the page the service's sign-in sends a browser back to`);
   assert.ok(site.includes('\t@staff path /staff /staff/*\n\tredir @staff https://$STAFF_SITE/ 308\n'), "the game's site sends the staff page on");
   const staffSite = site.slice(site.indexOf('$STAFF_SITE {\n'));
   assert.ok(staffSite.startsWith('$STAFF_SITE {\n\theader {\n\t\tContent-Security-Policy "$STAFF_POLICY"\n\t\tX-Frame-Options DENY\n'), 'on every answer of the staff site');
@@ -147,4 +159,18 @@ test('the staff page stands on its own site, with a policy that runs only its ow
   assert.ok(staffSite.includes('\t@served path /staff/index.html /staff/beta.js /assets/*\n\thandle @served {\n'), 'the staff page and the build\'s shared files');
   assert.ok(staffSite.includes('\thandle {\n\t\trespond 404\n'), 'and nothing else of the game');
   assert.equal(site.slice(0, site.indexOf('$STAFF_SITE {\n')).includes('Content-Security-Policy'), false, "the game's own site is untouched");
+});
+
+test("a name that only sends a browser on to the realm's page keeps the path it was asked, and the beta has none", () => {
+  const loop = page.split('\n').find((line) => line.startsWith('for alias in $PAGE_ALIASES; do'));
+  assert.ok(loop, 'each alias gets a site of its own');
+  assert.ok(page.includes('cat > /etc/caddy/sites/page.caddy <<EOF\n$ALIAS_SITES\n$PAGE_HOST {\n'), 'written beside the page');
+  const sites = (realm) => {
+    const hosts = REALM_HOSTS[realm];
+    const r = spawnSync('bash', ['-c', `set -euo pipefail\nPAGE_HOST="$1"; PAGE_ALIASES="$2"; ALIAS_SITES=""\n${loop}\nprintf '%s' "$ALIAS_SITES"`, 'bash', hosts.page, hosts.pageAliases.join(' ')], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout;
+  };
+  assert.equal(sites('live'), 'www.daggerfalljs.dev {\n\tredir https://daggerfalljs.dev{uri} 308\n}', "live's www goes to the page");
+  assert.equal(sites('beta'), '', 'the beta has no other name');
 });

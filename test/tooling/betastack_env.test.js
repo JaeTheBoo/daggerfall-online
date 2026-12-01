@@ -48,25 +48,25 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
   // what a rise with no reason meets is the game server's alone to read: unset unless said, written only when named
   assert.ok(script.split('\n').includes('GS_RISE=${GS_RISE:-}'));
   assert.ok(script.split('\n').includes("case \"$GS_RISE\" in '' | log | refuse) ;; *) echo \"GS_RISE is log or refuse, not $GS_RISE\"; exit 1 ;; esac"));
-  assert.match(body, /if \[ -n "\$GS_RISE" \]; then\n\s*sed -i '\/\^GS_RISE=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_RISE=%s\\n' "\$GS_RISE" >> "\$BETA\/secrets\/gs\.env"\nfi/);
+  assert.match(body, /if \[ -n "\$GS_RISE" \]; then\n\s*sed -i '\/\^GS_RISE=\/d' "\$REALM_DIR\/secrets\/gs\.env"\n\s*printf 'GS_RISE=%s\\n' "\$GS_RISE" >> "\$REALM_DIR\/secrets\/gs\.env"\nfi/);
   assert.ok(script.split('\n').includes("case \"$GS_HELD_SWINGS\" in '' | page | log | server) ;; *) echo \"GS_HELD_SWINGS is page, log or server, not $GS_HELD_SWINGS\"; exit 1 ;; esac"));
-  assert.match(body, /if \[ -n "\$GS_HELD_SWINGS" \]; then\n\s*sed -i '\/\^GS_HELD_SWINGS=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_HELD_SWINGS=%s\\n' "\$GS_HELD_SWINGS" >> "\$BETA\/secrets\/gs\.env"\nfi/);
+  assert.match(body, /if \[ -n "\$GS_HELD_SWINGS" \]; then\n\s*sed -i '\/\^GS_HELD_SWINGS=\/d' "\$REALM_DIR\/secrets\/gs\.env"\n\s*printf 'GS_HELD_SWINGS=%s\\n' "\$GS_HELD_SWINGS" >> "\$REALM_DIR\/secrets\/gs\.env"\nfi/);
   // who lands a foe's spell is the game server's alone to read, written only when the caller names it
   assert.ok(script.split('\n').includes("case \"$GS_FOE_SPELLS\" in '' | page | server) ;; *) echo \"GS_FOE_SPELLS is page or server, not $GS_FOE_SPELLS\"; exit 1 ;; esac"));
-  assert.match(body, /if \[ -n "\$GS_FOE_SPELLS" \]; then\n\s*sed -i '\/\^GS_FOE_SPELLS=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_FOE_SPELLS=%s\\n' "\$GS_FOE_SPELLS" >> "\$BETA\/secrets\/gs\.env"\nfi/);
+  assert.match(body, /if \[ -n "\$GS_FOE_SPELLS" \]; then\n\s*sed -i '\/\^GS_FOE_SPELLS=\/d' "\$REALM_DIR\/secrets\/gs\.env"\n\s*printf 'GS_FOE_SPELLS=%s\\n' "\$GS_FOE_SPELLS" >> "\$REALM_DIR\/secrets\/gs\.env"\nfi/);
   // the reach is one word the relay and the game server both read, so a named one is written for both
   assert.ok(script.split('\n').includes("case \"$GS_REACH\" in '' | bay | dungeons | indoors | all) ;; *) echo \"GS_REACH is bay, dungeons, indoors or all, not $GS_REACH\"; exit 1 ;; esac"));
-  assert.match(body, /if \[ -n "\$GS_REACH" \]; then\n\s*sed -i '\/\^GS_REACH=\/d' "\$BETA\/secrets\/relay\.env" "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_REACH=%s\\n' "\$GS_REACH" >> "\$BETA\/secrets\/relay\.env"\n\s*printf 'GS_REACH=%s\\n' "\$GS_REACH" >> "\$BETA\/secrets\/gs\.env"\nfi/);
+  assert.match(body, /if \[ -n "\$GS_REACH" \]; then\n\s*sed -i '\/\^GS_REACH=\/d' "\$REALM_DIR\/secrets\/relay\.env" "\$REALM_DIR\/secrets\/gs\.env"\n\s*printf 'GS_REACH=%s\\n' "\$GS_REACH" >> "\$REALM_DIR\/secrets\/relay\.env"\n\s*printf 'GS_REACH=%s\\n' "\$GS_REACH" >> "\$REALM_DIR\/secrets\/gs\.env"\nfi/);
   assert.ok(script.split('\n').includes("case \"$MOVES\" in '' | log | on | off) ;; *) echo \"MOVES is log, on or off, not $MOVES\"; exit 1 ;; esac"));
-  assert.match(body, /if \[ -n "\$MOVES" \]; then\n\s*sed -i '\/\^MOVES=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'MOVES=%s\\n' "\$MOVES" >> "\$BETA\/secrets\/relay\.env"\nfi/);
+  assert.match(body, /if \[ -n "\$MOVES" \]; then\n\s*sed -i '\/\^MOVES=\/d' "\$REALM_DIR\/secrets\/relay\.env"\n\s*printf 'MOVES=%s\\n' "\$MOVES" >> "\$REALM_DIR\/secrets\/relay\.env"\nfi/);
   // who credits a world event's kills is the relay's to read, written only when the caller names a mode
   assert.ok(handed.has('EVENT_KILLS'), 'the step hears EVENT_KILLS');
   assert.ok(script.split('\n').includes('EVENT_KILLS=${EVENT_KILLS:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$EVENT_KILLS\" in '' | page | log | server) ;; *) echo \"EVENT_KILLS is page, log or server, not $EVENT_KILLS\"; exit 1 ;; esac"));
-  assert.match(body, /if \[ -n "\$EVENT_KILLS" \]; then\n\s*sed -i '\/\^EVENT_KILLS=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'EVENT_KILLS=%s\\n' "\$EVENT_KILLS" >> "\$BETA\/secrets\/relay\.env"\nfi/);
+  assert.match(body, /if \[ -n "\$EVENT_KILLS" \]; then\n\s*sed -i '\/\^EVENT_KILLS=\/d' "\$REALM_DIR\/secrets\/relay\.env"\n\s*printf 'EVENT_KILLS=%s\\n' "\$EVENT_KILLS" >> "\$REALM_DIR\/secrets\/relay\.env"\nfi/);
   // the claims setting is written only when the caller names one of its three values, so a later run keeps it
   assert.ok(script.split('\n').includes("case \"$CLAIMS\" in '' | log | on | off) ;; *) echo \"CLAIMS is log, on or off, not $CLAIMS\"; exit 1 ;; esac"));
-  assert.match(body, /if \[ -n "\$CLAIMS" \]; then\n\s*sed -i '\/\^CLAIMS=\/d' "\$BETA\/secrets\/relay\.env"\n\s*printf 'CLAIMS=%s\\n' "\$CLAIMS" >> "\$BETA\/secrets\/relay\.env"\nfi/);
+  assert.match(body, /if \[ -n "\$CLAIMS" \]; then\n\s*sed -i '\/\^CLAIMS=\/d' "\$REALM_DIR\/secrets\/relay\.env"\n\s*printf 'CLAIMS=%s\\n' "\$CLAIMS" >> "\$REALM_DIR\/secrets\/relay\.env"\nfi/);
 });
 
 test('beta stack: whether a marked foe must show the relay’s spawn grant is written only when the caller names it, and the key to read one by is worked out from the relay’s own on every run', () => {
@@ -75,14 +75,14 @@ test('beta stack: whether a marked foe must show the relay’s spawn grant is wr
   const body = step[2].replace(/^\s*#.*$/gm, '');
   assert.ok(script.split('\n').includes('GS_GRANTS=${GS_GRANTS:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$GS_GRANTS\" in '' | off | log | on) ;; *) echo \"GS_GRANTS is off, log or on, not $GS_GRANTS\"; exit 1 ;; esac"));
-  assert.match(body, /if \[ -n "\$GS_GRANTS" \]; then\n\s*sed -i '\/\^GS_GRANTS=\/d' "\$BETA\/secrets\/gs\.env"\n\s*printf 'GS_GRANTS=%s\\n' "\$GS_GRANTS" >> "\$BETA\/secrets\/gs\.env"\nfi/);
+  assert.match(body, /if \[ -n "\$GS_GRANTS" \]; then\n\s*sed -i '\/\^GS_GRANTS=\/d' "\$REALM_DIR\/secrets\/gs\.env"\n\s*printf 'GS_GRANTS=%s\\n' "\$GS_GRANTS" >> "\$REALM_DIR\/secrets\/gs\.env"\nfi/);
   // the key: the last run's line goes, and the new one is the public half of the relay's receipt key, piped and never printed
   const lines = step[2].split('\n');
   const write = lines.findIndex((l) => l.startsWith("printf 'GS_SPAWN_KEY=%s\\n' "));
   assert.ok(write > 0, 'the config step writes the key');
-  assert.equal(lines[write], `printf 'GS_SPAWN_KEY=%s\\n' "$(grep '^GATE_SIGNING_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2- | node tools/gatePublicKey.mjs)" >> "$BETA/secrets/gs.env"`);
-  assert.equal(lines[write - 1], `sed -i '/^GS_SPAWN_KEY=/d' "$BETA/secrets/gs.env"`, 'in place of the last run’s');
-  assert.ok(write > lines.findIndex((l) => l.includes('> "$BETA/secrets/gs.env"')), 'after the file is made');
+  assert.equal(lines[write], `printf 'GS_SPAWN_KEY=%s\\n' "$(grep '^GATE_SIGNING_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2- | node tools/gatePublicKey.mjs)" >> "$REALM_DIR/secrets/gs.env"`);
+  assert.equal(lines[write - 1], `sed -i '/^GS_SPAWN_KEY=/d' "$REALM_DIR/secrets/gs.env"`, 'in place of the last run’s');
+  assert.ok(write > lines.findIndex((l) => l.includes('> "$REALM_DIR/secrets/gs.env"')), 'after the file is made');
   assert.equal(script.split('\n').filter((l) => l.includes('GS_SPAWN_KEY') && !l.trim().startsWith('#')).length, 2, 'the key is named nowhere else');
 
   // the tool gives the public half the mint printed beside the private one, and nothing for text that is no key
@@ -105,7 +105,7 @@ test('beta stack: the placement law is the game server’s alone to read, unset 
   assert.ok(script.split('\n').includes('GS_PLACES=${GS_PLACES:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$GS_PLACES\" in '' | log | on) ;; *) echo \"GS_PLACES is log or on, not $GS_PLACES\"; exit 1 ;; esac"));
   const write = script.split('\n').filter((l) => l.includes('GS_PLACES') && l.includes('gs.env'));
-  assert.deepEqual(write, [`  sudo -u dfo -H env GS_PLACES="$GS_PLACES" bash -euo pipefail -c 'sed -i "/^GS_PLACES=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_PLACES=%s\\n" "$GS_PLACES" >> /srv/dfo/beta/secrets/gs.env'`]);
+  assert.deepEqual(write, [`  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" GS_PLACES="$GS_PLACES" bash -euo pipefail -c 'sed -i "/^GS_PLACES=/d" "$F"; printf "GS_PLACES=%s\\n" "$GS_PLACES" >> "$F"'`]);
   assert.ok(script.includes(`if [ -n "$GS_PLACES" ]; then\n${write[0]}\nfi`), 'only when named');
   // the game server reads the law by that name alone: its folder of place files is GS_PLACE_FILES
   const gs = readFileSync(new URL('../../game-server/src/gameServer.js', import.meta.url), 'utf8');
@@ -117,7 +117,7 @@ test('beta stack: the cell pace law is the game server’s alone to read, unset 
   assert.ok(script.split('\n').includes('GS_CELL_PACE=${GS_CELL_PACE:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$GS_CELL_PACE\" in '' | journey | log | own) ;; *) echo \"GS_CELL_PACE is journey, log or own, not $GS_CELL_PACE\"; exit 1 ;; esac"));
   const write = script.split('\n').filter((l) => l.includes('GS_CELL_PACE') && l.includes('gs.env'));
-  assert.deepEqual(write, [`  sudo -u dfo -H env GS_CELL_PACE="$GS_CELL_PACE" bash -euo pipefail -c 'sed -i "/^GS_CELL_PACE=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_CELL_PACE=%s\\n" "$GS_CELL_PACE" >> /srv/dfo/beta/secrets/gs.env'`]);
+  assert.deepEqual(write, [`  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" GS_CELL_PACE="$GS_CELL_PACE" bash -euo pipefail -c 'sed -i "/^GS_CELL_PACE=/d" "$F"; printf "GS_CELL_PACE=%s\\n" "$GS_CELL_PACE" >> "$F"'`]);
   assert.ok(script.includes(`if [ -n "$GS_CELL_PACE" ]; then\n${write[0]}\nfi`), 'only when named');
   // the script names the game server's own laws, and the default stays journey
   assert.deepEqual([...CELL_PACE_LAWS], ['journey', 'log', 'own']);
@@ -128,7 +128,7 @@ test('beta stack: the cell pace law is the game server’s alone to read, unset 
 const lawRun = (text, from, sets, dir) => {
   const END = 'done <<< "$LAWS"';
   const block = from.map((at) => text.slice(text.indexOf(at), text.indexOf(END, text.indexOf(at)) + END.length)).join('\n');
-  const head = `set -euo pipefail\nsudo() { shift 3; "$@"; }\nBETA="$1"\n${sets.map(([k, v]) => `${k}='${v}'`).join('\n')}\n`;
+  const head = `set -euo pipefail\nsudo() { shift 3; "$@"; }\nREALM_DIR="$1"\n${sets.map(([k, v]) => `${k}='${v}'`).join('\n')}\n`;
   return spawnSync('bash', ['-c', `${head}${block}\n`, 'bash', dir], { encoding: 'utf8' });
 };
 
@@ -191,7 +191,7 @@ test("the VPS stack: the hand-over law and the lost spoils' sender reach the ser
     rmSync(dir, { recursive: true, force: true });
   }
   assert.deepEqual([lostByHome({ LOST_SPOILS: 'home' }), lostByHome({ LOST_SPOILS: 'page' }), lostByHome({})], [true, false, false]);
-  assert.ok(vs.indexOf('LAWS="HANDOVER') < vs.indexOf('chown -R dfo:dfo "$APP" "$BETA"'), 'written before the files are owned and shut again');
+  assert.ok(vs.indexOf('LAWS="HANDOVER') < vs.indexOf('chown -R dfo:dfo "$APP" "$REALM_DIR"'), 'written before the files are owned and shut again');
 });
 
 test("the stacks: the staff's measure is one word for the three sides, off or on: the box's stack writes it into the relay's and the game server's files, and the service's while the service runs on the box; across the line the VPS's stack writes the service's; a run that names none keeps each (mutant: one box's service never hears it)", () => {
@@ -234,29 +234,29 @@ test("beta stack: the judge's key is minted into the relay's file where it has n
   const lines = step.split('\n');
   const mint = lines.find((l) => l.includes("printf 'GS_JUDGE_KEY=%s\\n'"));
   assert.ok(mint, 'the config step mints the key');
-  assert.ok(mint.startsWith(`grep -q '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" || {`), 'only where the relay has none');
-  assert.ok(mint.endsWith(`printf 'GS_JUDGE_KEY=%s\\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"; }`), 'from 32 random bytes, into the file');
-  const copy = lines.indexOf(`grep '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"`);
+  assert.ok(mint.startsWith(`grep -q '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" || {`), 'only where the relay has none');
+  assert.ok(mint.endsWith(`printf 'GS_JUDGE_KEY=%s\\n' "$(openssl rand -hex 32)" >> "$REALM_DIR/secrets/relay.env"; }`), 'from 32 random bytes, into the file');
+  const copy = lines.indexOf(`grep '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.env"`);
   assert.ok(copy > lines.indexOf(mint), "the game server's copy is the relay's");
-  assert.equal(lines[copy - 1], `sed -i '/^GS_JUDGE_KEY=/d' "$BETA/secrets/gs.env"`, 'and written again on every run');
+  assert.equal(lines[copy - 1], `sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/gs.env"`, 'and written again on every run');
   const named = script.split('\n').filter((l) => l.includes('GS_JUDGE_KEY') && !l.trim().startsWith('#'));
   assert.equal(named.length, 3, 'the key is named nowhere else');
   for (const l of named)
     for (const cmd of l.split(/;|\|\||\{|\}/).map((c) => c.trim()).filter(Boolean))
-      if (!/^(grep -q|sed -i) /.test(cmd)) assert.match(cmd, />> "\$BETA\/secrets\/(relay|gs)\.env"$/, `never printed: ${cmd}`);
+      if (!/^(grep -q|sed -i) /.test(cmd)) assert.match(cmd, />> "\$REALM_DIR\/secrets\/(relay|gs)\.env"$/, `never printed: ${cmd}`);
 
   assert.ok(script.split('\n').includes('GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}'));
-  assert.ok(script.includes(`printf 'RELAY_PROCS=%s\\nRELAY_ACCOUNTS=127.0.0.1:8787\\nRELAY_JUDGE=127.0.0.1:%s\\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$BETA/relay.conf"`));
-  assert.match(script, /EnvironmentFile=\$BETA\/relay\.conf\n[^\n]*\nExecStartPre=\/usr\/local\/bin\/node infra\/relay\/relayConfig\.mjs /, 'the relay writes its config hearing RELAY_JUDGE');
-  const gs = script.slice(script.indexOf('cat > /etc/systemd/system/dfo-beta-gs.service <<EOF'));
+  assert.ok(script.includes(`printf 'RELAY_PROCS=%s\\nRELAY_ACCOUNTS=127.0.0.1:8787\\nRELAY_JUDGE=127.0.0.1:%s\\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$REALM_DIR/relay.conf"`));
+  assert.match(script, /EnvironmentFile=\$REALM_DIR\/relay\.conf\n[^\n]*\nExecStartPre=\/usr\/local\/bin\/node infra\/relay\/relayConfig\.mjs /, 'the relay writes its config hearing RELAY_JUDGE');
+  const gs = script.slice(script.indexOf('cat > /etc/systemd/system/$REALM_UNIT-gs.service <<EOF'));
   const unit = gs.slice(0, gs.indexOf('\nEOF\n')).split('\n');
-  assert.ok(unit.includes('Environment=GS_JUDGE_PORT=$GS_JUDGE_PORT') && unit.includes('EnvironmentFile=$BETA/secrets/gs.env'), 'the game server judges on that port, with the key from its file');
+  assert.ok(unit.includes('Environment=GS_JUDGE_PORT=$GS_JUDGE_PORT') && unit.includes('EnvironmentFile=$REALM_DIR/secrets/gs.env'), 'the game server judges on that port, with the key from its file');
 });
 
 test("the VPS stack: its config step is handed the homes' door, refuse unless the caller says measure, and the config writes it", () => {
   const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-refuse}'), 'refuse unless said');
-  const at = vs.indexOf("sudo -u dfo -H env HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" DISCORD_LOGIN=\"$DISCORD_LOGIN\" OWN_MODE=\"$OWN_MODE\" EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'");
+  const at = vs.indexOf("sudo -u dfo -H env REALM=\"$REALM\" REALM_DIR=\"$REALM_DIR\" HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" DISCORD_LOGIN=\"$DISCORD_LOGIN\" OWN_MODE=\"$OWN_MODE\" EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'");
   assert.ok(at > 0, 'the step is handed HOME_DOOR, the beta\'s own developers, how its players sign in, the own mode and the events\' kills');
   // the own mode the box's relay reads reaches the service too, page unless the deploy names it
   assert.ok(vs.split('\n').includes('OWN_MODE=${OWN_MODE:-page}'), 'page unless said');
@@ -290,7 +290,7 @@ test("the VPS stack: the world events' kills reach the service as the relay keep
   const last = 'EVENT_KILLS=${EVENT_KILLS:-page}';
   const block = vs.slice(from, vs.indexOf(last) + last.length);
   const dir = mkdtempSync(join(tmpdir(), 'ek-')).replace(/\\/g, '/');
-  const run = (named) => spawnSync('bash', ['-c', `BETA="$1"; EVENT_KILLS="$2"\n${block}\nprintf '%s' "$EVENT_KILLS"`, 'bash', dir, named], { encoding: 'utf8' }).stdout;
+  const run = (named) => spawnSync('bash', ['-c', `REALM_DIR="$1"; EVENT_KILLS="$2"\n${block}\nprintf '%s' "$EVENT_KILLS"`, 'bash', dir, named], { encoding: 'utf8' }).stdout;
   try {
     assert.equal(run(''), 'page', 'never named: page');
     assert.equal(run('server'), 'server');
@@ -332,12 +332,12 @@ test("beta stack: the judge's Tide reads the Season and the seats as the account
   assert.equal(ran.stdout, tideEnv(account).map((l) => `${l}\n`).join(''));
 
   const lines = script.slice(script.indexOf("<<'AS_DFO'\n"), script.indexOf('\nAS_DFO\n')).split('\n');
-  const write = lines.indexOf('node infra/beta/betaConfigs.mjs --tide >> "$BETA/secrets/gs.env"');
+  const write = lines.indexOf('node infra/beta/betaConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"');
   assert.ok(write > 0, "the config step writes them into the game server's file");
-  assert.equal(lines[write - 1], `sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$BETA/secrets/gs.env"`, 'in place of the last run\'s');
-  assert.ok(write > lines.findIndex((l) => l.includes("> \"$BETA/secrets/gs.env\"")), 'after the file is made');
-  const unit = script.slice(script.indexOf('cat > /etc/systemd/system/dfo-beta-gs.service <<EOF'));
-  assert.ok(unit.slice(0, unit.indexOf('\nEOF\n')).split('\n').includes('EnvironmentFile=$BETA/secrets/gs.env'), 'which the game server starts with');
+  assert.equal(lines[write - 1], `sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$REALM_DIR/secrets/gs.env"`, 'in place of the last run\'s');
+  assert.ok(write > lines.findIndex((l) => l.includes("> \"$REALM_DIR/secrets/gs.env\"")), 'after the file is made');
+  const unit = script.slice(script.indexOf('cat > /etc/systemd/system/$REALM_UNIT-gs.service <<EOF'));
+  assert.ok(unit.slice(0, unit.indexOf('\nEOF\n')).split('\n').includes('EnvironmentFile=$REALM_DIR/secrets/gs.env'), 'which the game server starts with');
 });
 
 test("the beta's own developers: no live name is staff on the beta, and the beta names its own in one list, by the stack's word", () => {
@@ -397,10 +397,10 @@ test("beta stack: the front believes a bot's own address from each load box the 
 test('beta stack: whether a restart of the game server forgets nothing is written into its file only when the caller names it, and the game server keeps it under the feeds\' folder', () => {
   assert.ok(script.split('\n').includes('GS_MEMORY=${GS_MEMORY:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$GS_MEMORY\" in '' | off | on) ;; *) echo \"GS_MEMORY is off or on, not $GS_MEMORY\"; exit 1 ;; esac"));
-  assert.match(script, /\nif \[ -n "\$GS_MEMORY" \]; then\n {2}sudo -u dfo -H env GS_MEMORY="\$GS_MEMORY" bash -euo pipefail -c 'sed -i "\/\^GS_MEMORY=\/d" \/srv\/dfo\/beta\/secrets\/gs\.env; printf "GS_MEMORY=%s\\n" "\$GS_MEMORY" >> \/srv\/dfo\/beta\/secrets\/gs\.env'\nfi\n/);
+  assert.match(script, /\nif \[ -n "\$GS_MEMORY" \]; then\n {2}sudo -u dfo -H env F="\$REALM_DIR\/secrets\/gs\.env" GS_MEMORY="\$GS_MEMORY" bash -euo pipefail -c 'sed -i "\/\^GS_MEMORY=\/d" "\$F"; printf "GS_MEMORY=%s\\n" "\$GS_MEMORY" >> "\$F"'\nfi\n/);
   // the game server's unit names the folder its memory goes under, and reads its file for the word
-  assert.ok(script.split('\n').includes('Environment=GS_FEED_DIR=$BETA/state/gs-feed'));
-  assert.ok(script.split('\n').includes('EnvironmentFile=$BETA/secrets/gs.env'));
+  assert.ok(script.split('\n').includes('Environment=GS_FEED_DIR=$REALM_DIR/state/gs-feed'));
+  assert.ok(script.split('\n').includes('EnvironmentFile=$REALM_DIR/secrets/gs.env'));
 });
 
 test("beta stack: the build a game server seats pages of is this checkout's commit, said again on every run while the gate is on, and kept as the file holds it when the caller names nothing", () => {
@@ -408,16 +408,16 @@ test("beta stack: the build a game server seats pages of is this checkout's comm
   assert.ok(script.split('\n').includes("case \"$PAGE_GATE\" in '' | off | on) ;; *) echo \"PAGE_GATE is off or on, not $PAGE_GATE\"; exit 1 ;; esac"));
   const line = script.split('\n').filter((l) => l.includes('GS_BUILD') && l.includes('gs.env'));
   assert.equal(line.length, 1);
-  assert.ok(line[0].startsWith(`sudo -u dfo -H env PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c '`), 'run as dfo on every run, handed the caller’s word');
+  assert.ok(line[0].startsWith(`sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c '`), 'run as dfo on every run, handed the caller’s word');
   const root = fileURLToPath(new URL('../../', import.meta.url));
   const head = spawnSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
   const dir = mkdtempSync(join(tmpdir(), 'gsbuild-'));
   try {
     const file = join(dir, 'gs.env').replace(/\\/g, '/');
-    const body = line[0].slice(line[0].indexOf(" -c '") + 5, -1).replaceAll('/srv/dfo/beta/secrets/gs.env', file).replaceAll('/srv/dfo/app', root.replace(/\\/g, '/'));
+    const body = line[0].slice(line[0].indexOf(" -c '") + 5, -1).replaceAll('/srv/dfo/app', root.replace(/\\/g, '/'));
     const run = (named, held) => {
       writeFileSync(file, held);
-      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', body], { encoding: 'utf8', env: { ...process.env, PAGE_GATE: named } });
+      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', body], { encoding: 'utf8', env: { ...process.env, F: file, PAGE_GATE: named } });
       assert.equal(r.status, 0, r.stderr);
       return readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     };
@@ -442,7 +442,7 @@ test("beta stack: the homes' switch keeps what the relay's file holds, which the
     const run = (named, held) => {
       spawnSync('mkdir', ['-p', `${dir}/secrets`]);
       writeFileSync(file, held);
-      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', block], { encoding: 'utf8', env: { ...process.env, BETA: dir, CHAR_HOME: named } });
+      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', block], { encoding: 'utf8', env: { ...process.env, REALM_DIR: dir, CHAR_HOME: named } });
       assert.equal(r.status, 0, r.stderr);
       return readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     };
@@ -459,20 +459,20 @@ test("beta stack: a named GS_VITALS, OWN_MODE or EVENT_KILLS is written into the
   assert.ok(lines.includes('GS_VITALS_SAID=${GS_VITALS:-}'));
   assert.ok(lines.includes("case \"$GS_VITALS_SAID\" in '' | measure | enforce | all) ;; *) echo \"GS_VITALS is measure, enforce or all, not $GS_VITALS_SAID\"; exit 1 ;; esac"));
   assert.ok(lines.indexOf('OWN_MODE_SAID=${OWN_MODE:-}') < lines.indexOf('OWN_MODE=${OWN_MODE:-page}'), "said before the default fills it");
-  assert.match(script, /if \[ -n "\$GS_VITALS_SAID" \]; then\n\s*sudo -u dfo -H env V="\$GS_VITALS_SAID" bash -euo pipefail -c 'sed -i "\/\^GS_VITALS=\/d" \/srv\/dfo\/beta\/secrets\/gs\.env; printf "GS_VITALS=%s\\n" "\$V" >> \/srv\/dfo\/beta\/secrets\/gs\.env'\nfi/);
-  assert.match(script, /if \[ -z "\$VAULT_AT" \]; then\n\s*for said in "OWN_MODE=\$OWN_MODE_SAID" "EVENT_KILLS=\$EVENT_KILLS"; do\n\s*\[ -n "\$\{said#\*=\}" \] \|\| continue\n\s*sudo -u dfo -H env N="\$\{said%%=\*\}" V="\$\{said#\*=\}" F="\$BETA\/secrets\/account\.env"/);
+  assert.match(script, /if \[ -n "\$GS_VITALS_SAID" \]; then\n\s*sudo -u dfo -H env F="\$REALM_DIR\/secrets\/gs\.env" V="\$GS_VITALS_SAID" bash -euo pipefail -c 'sed -i "\/\^GS_VITALS=\/d" "\$F"; printf "GS_VITALS=%s\\n" "\$V" >> "\$F"'\nfi/);
+  assert.match(script, /if \[ -z "\$VAULT_AT" \]; then\n\s*for said in "OWN_MODE=\$OWN_MODE_SAID" "EVENT_KILLS=\$EVENT_KILLS"; do\n\s*\[ -n "\$\{said#\*=\}" \] \|\| continue\n\s*sudo -u dfo -H env N="\$\{said%%=\*\}" V="\$\{said#\*=\}" F="\$REALM_DIR\/secrets\/account\.env"/);
 });
 
 test("beta stack: the staff page's settings door runs as dfo beside the account service, which reaches it by a key in its own file, and dfo may restart the three units it names and nothing else", () => {
-  const rule = /printf '(dfo ALL=\(root\) NOPASSWD: [^\n]*)\\n' > "\$door_rule"\nvisudo -cqf "\$door_rule"\ninstall -m 440 -o root -g root "\$door_rule" \/etc\/sudoers\.d\/dfo-beta-settings\n/.exec(script)?.[1];
+  const rule = /printf '(dfo ALL=\(root\) NOPASSWD: [^\n]*)\\n' "\$REALM_UNIT" "\$REALM_UNIT" "\$REALM_UNIT" > "\$door_rule"\nvisudo -cqf "\$door_rule"\ninstall -m 440 -o root -g root "\$door_rule" \/etc\/sudoers\.d\/\$REALM_UNIT-settings\n/.exec(script)?.[1];
   assert.ok(rule, 'the rule is checked by visudo before it is laid');
-  assert.deepEqual(rule.slice(rule.indexOf(':') + 2).split(', '), Object.values(RESTART_UNITS).map((unit) => `/usr/bin/systemctl restart ${unit}`), "the door's units, each restarted, nothing else");
-  const unit = /cat > \/etc\/systemd\/system\/dfo-beta-settings\.service <<EOF\n([\s\S]*?)\nEOF\n/.exec(script)?.[1] ?? '';
-  for (const line of ['User=dfo', 'Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT', 'Environment=SETTINGS_DOOR_DIR=$BETA/secrets', 'ExecStart=/usr/local/bin/node infra/beta/settingsDoor.mjs']) assert.ok(unit.split('\n').includes(line), line);
+  assert.deepEqual(rule.slice(rule.indexOf(':') + 2).split(', '), Object.values(RESTART_UNITS).map((unit) => `/usr/bin/systemctl restart %s-${unit}`), "the door's units, each restarted, nothing else");
+  const unit = /cat > \/etc\/systemd\/system\/\$REALM_UNIT-settings\.service <<EOF\n([\s\S]*?)\nEOF\n/.exec(script)?.[1] ?? '';
+  for (const line of ['User=dfo', 'Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT', 'Environment=SETTINGS_DOOR_DIR=$REALM_DIR/secrets', 'ExecStart=/usr/local/bin/node infra/beta/settingsDoor.mjs']) assert.ok(unit.split('\n').includes(line), line);
   assert.ok(script.split('\n').includes('Environment=ACCOUNT_SETTINGS_DOOR_URL=http://127.0.0.1:$SETTINGS_DOOR_PORT'), 'the account service is told where');
-  assert.ok(script.split('\n').includes('LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo dfo-beta-accounts dfo-beta-settings)'), 'started beside it, and only where it runs');
-  const stop = script.indexOf('systemctl stop dfo-beta-settings >/dev/null 2>&1 || true');
+  assert.ok(script.split('\n').includes('LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo $REALM_UNIT-accounts $REALM_UNIT-settings)'), 'started beside it, and only where it runs');
+  const stop = script.indexOf('systemctl stop $REALM_UNIT-settings >/dev/null 2>&1 || true');
   assert.ok(stop > 0 && stop < script.indexOf("bash -euo pipefail <<'AS_DFO'"), 'stopped before the run edits the files it writes');
-  assert.match(script, /systemctl disable --now dfo-beta-accounts dfo-beta-settings [^\n]*\n\s*rm -f [^\n]*dfo-beta-settings\.service \/etc\/sudoers\.d\/dfo-beta-settings\n/, 'across the line, the door and its rule go');
-  assert.match(script, /if \[ -f "\$BETA\/secrets\/account\.env" \] && ! grep -q '\^SETTINGS_DOOR_KEY=\.' "\$BETA\/secrets\/account\.env"; then\n\s*printf 'SETTINGS_DOOR_KEY=%s\\n' "\$\(openssl rand -hex 32\)" >> "\$BETA\/secrets\/account\.env"\nfi/, 'the key minted once, into the service\'s file');
+  assert.match(script, /systemctl disable --now \$REALM_UNIT-accounts \$REALM_UNIT-settings [^\n]*\n\s*rm -f [^\n]*\$REALM_UNIT-settings\.service \/etc\/sudoers\.d\/\$REALM_UNIT-settings\n/, 'across the line, the door and its rule go');
+  assert.match(script, /if \[ -f "\$REALM_DIR\/secrets\/account\.env" \] && ! grep -q '\^SETTINGS_DOOR_KEY=\.' "\$REALM_DIR\/secrets\/account\.env"; then\n\s*printf 'SETTINGS_DOOR_KEY=%s\\n' "\$\(openssl rand -hex 32\)" >> "\$REALM_DIR\/secrets\/account\.env"\nfi/, 'the key minted once, into the service\'s file');
 });

@@ -60,7 +60,7 @@ test("a look reads each setting from its first file, and a save writes every fil
   assert.equal(door.ask('/look').body.restarting, true, 'a look says the restarts still run');
   assert.equal(door.ask('/set', { name: 'GS_VITALS', value: 'all' }).body.error, 'config-busy');
   await door.settle();
-  assert.deepEqual(door.restarted, [RESTART_UNITS.gs, RESTART_UNITS.relay, RESTART_UNITS.accounts], 'the account service, which asked, last');
+  assert.deepEqual(door.restarted, [`dfo-beta-${RESTART_UNITS.gs}`, `dfo-beta-${RESTART_UNITS.relay}`, `dfo-beta-${RESTART_UNITS.accounts}`], 'the account service, which asked, last');
   assert.equal(door.ask('/look').body.restarting, false);
   assert.equal(door.ask('/set', { name: 'GS_VITALS', value: 'all' }).status, 200, 'free again once the restarts are done');
   door.drop();
@@ -94,4 +94,23 @@ test('the door refuses what the law refuses, a locked setting, and a box missing
   assert.doesNotMatch(door.file('relay.env'), /GS_REACH/, 'nor the other written');
   assert.deepEqual(door.restarted, []);
   door.drop();
+});
+
+test("the door restarts its realm's own units, the beta's where none is named", async () => {
+  for (const [unitPrefix, expected] of [[undefined, 'dfo-beta'], ['dfo-live', 'dfo-live']]) {
+    const dir = mkdtempSync(join(tmpdir(), 'door-realm-'));
+    try {
+      writeFileSync(join(dir, 'account.env'), `SETTINGS_DOOR_KEY=${KEY}\n`);
+      writeFileSync(join(dir, 'relay.env'), '');
+      writeFileSync(join(dir, 'gs.env'), '');
+      const restarted = [];
+      const waiting = [];
+      const answer = createSettingsDoor({ dir, key: KEY, unitPrefix, restart: async (unit) => { restarted.push(unit); }, later: (work) => waiting.push(work), log: () => {} });
+      assert.equal(answer({ method: 'POST', path: '/set', key: KEY, body: { name: 'STAFF_METRICS', value: 'on' } }).status, 200);
+      while (waiting.length) await waiting.shift()();
+      assert.deepEqual(restarted, [`${expected}-gs.service`, `${expected}-relay.target`, `${expected}-accounts.service`]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
 });

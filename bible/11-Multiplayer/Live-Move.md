@@ -45,7 +45,8 @@ Then it writes `/srv/dfo/live-r2/finished`.
 
 ### The swap
 
-`live-swap.sh` refuses unless the last pass ran after the last database read. A box that backs up first takes a
+`live-swap.sh` loads the copies into the state of the realm the box serves (`Hosting.md`), and stops and starts
+that realm's units. It refuses unless the last pass ran after the last database read. A box that backs up first takes a
 snapshot named `before-live-swap`, which the upkeep never thins (`Backups.md`). A box without backups keeps a
 tarball of its state in `/root/predeploy`. Then the swap stops the game and runs `loadLiveCopy.mjs`:
 

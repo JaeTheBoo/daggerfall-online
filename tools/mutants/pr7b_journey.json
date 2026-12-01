@@ -185,7 +185,7 @@
   {
     "name": "PR7B-TIDE-the-game-server-unheard",
     "file": "infra/beta/beta-stack.sh",
-    "old": "node infra/beta/betaConfigs.mjs --tide >> \"$BETA/secrets/gs.env\"",
+    "old": "node infra/beta/betaConfigs.mjs --tide >> \"$REALM_DIR/secrets/gs.env\"",
     "new": ":",
     "tests": ["test/tooling/betastack_env.test.js"],
     "why": "the judge counts no Season, so a Storm Season's voyage costs less than the window quotes"
@@ -193,7 +193,7 @@
   {
     "name": "PR7B-TIDE-the-old-lines-kept",
     "file": "infra/beta/beta-stack.sh",
-    "old": "sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' \"$BETA/secrets/gs.env\"",
+    "old": "sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' \"$REALM_DIR/secrets/gs.env\"",
     "new": ":",
     "tests": ["test/tooling/betastack_env.test.js"],
     "why": "each run adds the settings again, and a setting the config dropped stays in the file"

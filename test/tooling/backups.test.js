@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { REALMS, realmShellLines } from '../../infra/beta/realms.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const stack = read('infra/beta/beta-stack.sh');
@@ -25,6 +26,17 @@ function shellValue(script, name, depth = 0) {
   });
 }
 
+/** The client as it runs on a box that serves `realm`: the record's word in place of reading it. */
+function clientFor(realm) {
+  const read = /^REALM=\$\(cat (\S+) 2>\/dev\/null \|\| echo beta\)$/m.exec(client);
+  assert.ok(read, 'the client reads the realm from the record, a box with none serving the beta');
+  assert.equal(read[1], shellValue(readFileSync(new URL('../../infra/beta/realm.sh', import.meta.url), 'utf8'), 'REALM_RECORD'), 'the record the stack writes');
+  return client.replace(read[0], `REALM=${realm}`);
+}
+
+/** The folder realms.mjs names for a realm's state and secrets, as the stack reads it. */
+const realmDirectoryOf = (realm) => realmShellLines(realm).find((line) => line.startsWith('REALM_DIR=')).slice('REALM_DIR='.length);
+
 /** The words of a shell array on its own line, such as KEPT_PATHS=("$A/b" /etc/c), with variables filled in. */
 function shellArray(script, name) {
   const line = new RegExp(`^${name}=\\((.*)\\)$`, 'm').exec(script);
@@ -35,14 +47,19 @@ function shellArray(script, name) {
 }
 
 test('backups: every file and folder the stack keeps under its own folder is in each snapshot', () => {
-  const betaDirectory = shellValue(stack, 'BETA');
-  assert.equal(shellValue(client, 'BETA_DIRECTORY'), betaDirectory, 'the client backs up the folder the stack writes');
   // run is written again on every deploy; state.before-procs is a one-time copy taken before the rooms first moved
   const remade = new Set(['run', 'state.before-procs']);
-  const written = new Set([...stack.matchAll(/\$BETA\/([A-Za-z0-9._-]+)/g)].map((match) => match[1]));
-  const kept = new Set([shellValue(client, 'STATE_DIRECTORY'), ...shellArray(client, 'KEPT_PATHS')]);
-  const missing = [...written].filter((name) => !remade.has(name) && !kept.has(`${betaDirectory}/${name}`));
-  assert.deepEqual(missing, [], 'the stack writes these under its folder and no snapshot holds them');
+  const written = new Set([...stack.matchAll(/\$REALM_DIR\/([A-Za-z0-9._-]+)/g)].map((match) => match[1]));
+  assert.ok(written.has('secrets') && written.has('state'), 'the stack writes under the realm\'s folder');
+  for (const realm of REALMS) {
+    const realmDirectory = realmDirectoryOf(realm);
+    const realmClient = clientFor(realm);
+    assert.equal(shellValue(realmClient, 'REALM_DIRECTORY'), realmDirectory, `the client backs up the folder the stack writes for ${realm}`);
+    const kept = new Set([shellValue(realmClient, 'STATE_DIRECTORY'), ...shellArray(realmClient, 'KEPT_PATHS')]);
+    const missing = [...written].filter((name) => !remade.has(name) && !kept.has(`${realmDirectory}/${name}`));
+    assert.deepEqual(missing, [], `the stack writes these under the ${realm} folder and no snapshot holds them`);
+    assert.deepEqual(shellArray(realmClient, 'GAME_SERVICES'), [`dfo-${realm}-relay.target`, `dfo-${realm}-accounts`, `dfo-${realm}-gs`], "a restore stops the realm's own units");
+  }
 });
 
 test('backups: a deploy takes its snapshot after the checks that can stop it and before it stops a unit or moves a room', () => {
@@ -51,7 +68,7 @@ test('backups: a deploy takes its snapshot after the checks that can stop it and
   assert.ok(snapshotLine > 0, 'the stack takes a snapshot named by the commit it deploys');
   const judgeLine = lines.findIndex((line) => line.includes('relayPreflight.mjs'));
   // The settings door stops first so no save lands while the run edits the env files. It writes no state.
-  const stopsOnlyTheSettingsDoor = (line) => /^\s*systemctl stop dfo-beta-settings\s*(>|$)/.test(line);
+  const stopsOnlyTheSettingsDoor = (line) => /^\s*systemctl stop \$REALM_UNIT-settings\s*(>|$)/.test(line);
   const firstStop = lines.findIndex(
     (line) => /^\s*systemctl (stop|restart|disable)/.test(line) && !stopsOnlyTheSettingsDoor(line),
   );
@@ -64,10 +81,13 @@ test('backups: a deploy takes its snapshot after the checks that can stop it and
 
 test("backups: the account database is copied first, then the saves' index, and the upkeep reads the saves where the client keeps them", () => {
   assert.deepEqual(shellArray(client, 'FIRST_DATABASES'), ['v3/d1', 'v3/r2']);
-  const stateDirectory = shellValue(client, 'STATE_DIRECTORY');
-  assert.equal(shellValue(upkeep, 'STATE_DIRECTORY'), stateDirectory, 'the upkeep looks inside the same state');
+  // the upkeep finds the realm's state among a snapshot's own paths, so it follows a box that changes realm
+  const statePath = /select\(test\("([^"]+)"\)\)/.exec(upkeep)?.[1];
+  assert.ok(statePath, "the upkeep reads the state folder from the snapshot's paths");
+  for (const realm of REALMS) assert.match(shellValue(clientFor(realm), 'STATE_DIRECTORY'), new RegExp(statePath), `the ${realm} state`);
+  assert.doesNotMatch(`${shellValue(client, 'STAGE_DIRECTORY')}/state`, new RegExp(statePath), "the stage's copies are never taken for it");
   assert.ok(
-    shellValue(upkeep, 'SAVE_BLOBS_DIRECTORY').startsWith(`${stateDirectory}/v3/r2/`),
+    shellValue(upkeep, 'SAVE_BLOBS_PATH').startsWith('v3/r2/'),
     'the saves sit beside their index, which the client copies before it reads them',
   );
 });

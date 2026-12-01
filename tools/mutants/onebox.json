@@ -42,7 +42,7 @@
   {
     "name": "ONEBOX-the-stacks-caddyfile-replaced",
     "file": "infra/beta/beta-page.sh",
-    "old": "&& grep -q '^beta-relay\\.daggerfalljs\\.dev ' \"$CADDYFILE\" 2>/dev/null; then",
+    "old": "&& grep -qxF \"$RELAY_HOST {\" \"$CADDYFILE\" 2>/dev/null; then",
     "new": "&& false; then",
     "tests": [
       "test/tooling/betapage_onebox.test.js"

@@ -3,9 +3,10 @@
 // account service reaches it on 127.0.0.1 through its SETTINGS_DOOR binding, with the shared key from account.env.
 // It checks the setting and its value by the account service's own law (restartSettings.js), writes the value into
 // each env file that holds it, answers, then restarts the units that read it. Run as dfo, which owns those files; the
-// restarts go through sudo, which lets dfo restart those three units alone (beta-stack.sh writes the rule).
+// restarts go through sudo, which lets dfo restart those three units alone (beta-stack.sh writes the rule). The units
+// are the box's realm's: SETTINGS_DOOR_UNIT_PREFIX names them (realm.sh's REALM_UNIT).
 //
-//   SETTINGS_DOOR_PORT=8792 SETTINGS_DOOR_DIR=/srv/dfo/beta/secrets node infra/beta/settingsDoor.mjs
+//   SETTINGS_DOOR_PORT=8792 SETTINGS_DOOR_DIR=/srv/dfo/beta/secrets SETTINGS_DOOR_UNIT_PREFIX=dfo-beta node infra/beta/settingsDoor.mjs
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { readFileSync, renameSync, existsSync, openSync, writeSync, fsyncSync, closeSync, rmSync } from 'node:fs';
@@ -18,6 +19,8 @@ import { RESTART_SETTINGS, RESTART_UNITS, restartValueRefusal, SETTINGS_DOOR_HEA
 /** The door's own port on 127.0.0.1, and the folder of the env files it writes. */
 export const DOOR_PORT = 8792;
 export const DOOR_DIR = '/srv/dfo/beta/secrets';
+/** The start of the units' names the door restarts, a box with no realm named being the beta's. */
+export const DOOR_UNIT_PREFIX = 'dfo-beta';
 /** How long the door waits after its answer before it restarts, so the account service hears the answer first. */
 export const RESTART_AFTER_MS = 1_500;
 /** The largest body the door reads. */
@@ -52,10 +55,11 @@ export function envValueOf(text, name) {
 }
 
 /**
- * The door's handler, apart from the network and the system, so a test can drive it.
- * @param {{ dir: string, key: string, restart: (unit: string) => Promise<void>, later?: (work: () => void) => void, log?: (line: string) => void }} deps
+ * The door's handler, apart from the network and the system, so a test can drive it. `unitPrefix` starts the names of
+ * the units it restarts, the realm's own.
+ * @param {{ dir: string, key: string, restart: (unit: string) => Promise<void>, unitPrefix?: string, later?: (work: () => void) => void, log?: (line: string) => void }} deps
  */
-export function createSettingsDoor({ dir, key, restart, later = (work) => setTimeout(work, RESTART_AFTER_MS), log = (line) => console.info(line) }) {
+export function createSettingsDoor({ dir, key, restart, unitPrefix = DOOR_UNIT_PREFIX, later = (work) => setTimeout(work, RESTART_AFTER_MS), log = (line) => console.info(line) }) {
   let restarting = false;
   const read = (file) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8') : '');
   /**
@@ -111,7 +115,7 @@ export function createSettingsDoor({ dir, key, restart, later = (work) => setTim
       log(`[settings] ${setting.name} was not written: ${/** @type {any} */ (e)?.message ?? e}`);
       return { status: 500, body: { ok: false, error: 'config-door' } };
     }
-    const units = setting.units.map((unit) => RESTART_UNITS[unit]);
+    const units = setting.units.map((unit) => `${unitPrefix}-${RESTART_UNITS[unit]}`);
     log(`[settings] ${setting.name}=${value ?? "(the deploy's word)"} by ${String(body.by ?? '?').slice(0, 40)}; restarting ${units.join(', ')}`);
     restarting = true;
     later(async () => {
@@ -135,7 +139,7 @@ export function createSettingsDoor({ dir, key, restart, later = (work) => setTim
   };
 }
 
-/** Restarts one unit through sudo, which lets dfo restart the beta's three units and nothing else. @param {string} unit */
+/** Restarts one unit through sudo, which lets dfo restart the realm's three units and nothing else. @param {string} unit */
 const systemRestart = (unit) =>
   new Promise((done, fail) => {
     execFile('sudo', ['-n', '/usr/bin/systemctl', 'restart', unit], { timeout: 120_000 }, (error) => (error ? fail(error) : done(undefined)));
@@ -149,7 +153,8 @@ if (isMain(import.meta.url)) {
     console.error(`no ${SETTINGS_DOOR_KEY_VAR} in ${join(dir, 'account.env')}: the door stays shut`);
     process.exit(1);
   }
-  const answer = createSettingsDoor({ dir, key, restart: systemRestart });
+  const unitPrefix = process.env.SETTINGS_DOOR_UNIT_PREFIX || DOOR_UNIT_PREFIX;
+  const answer = createSettingsDoor({ dir, key, restart: systemRestart, unitPrefix });
   createServer((request, response) => {
     let size = 0;
     const parts = [];

@@ -6,7 +6,10 @@ set -euo pipefail
 # shellcheck source=infra/live-move/live-common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/live-common.sh"
 APP_DIRECTORY=$(cd "$LIVE_MOVE_DIRECTORY/../.." && pwd)
-STATE_DIRECTORY=/srv/dfo/beta/state
+# The realm the box serves (infra/beta/realm.sh; a box with no record serves the beta) takes the copy into its state.
+REALM=$(cat /srv/dfo/realm 2>/dev/null || echo beta)
+STATE_DIRECTORY=/srv/dfo/$REALM/state
+GAME_UNIT=dfo-$REALM
 ACCOUNT_HEALTH=http://127.0.0.1:8801/v1/health
 
 [ -f "$LIVE_DATABASE.done" ] || fail "the database copy has not finished: run live-d1-copy.sh"
@@ -25,21 +28,21 @@ else
   echo "the state as it was: $kept_state"
 fi
 
-echo "stopping the game"
-systemctl stop dfo-beta-relay.target dfo-beta-gs dfo-beta-accounts
+echo "stopping the $REALM realm's game"
+systemctl stop $GAME_UNIT-relay.target $GAME_UNIT-gs $GAME_UNIT-accounts
 node "$LIVE_MOVE_DIRECTORY/loadLiveCopy.mjs" "$LIVE_DATABASE" "$LIVE_SAVES" "$STATE_DIRECTORY" "$wrangler_entry"
 chown -R dfo:dfo "$STATE_DIRECTORY"
 
 echo "starting the account service (its migrations run first)"
-systemctl start dfo-beta-accounts
+systemctl start $GAME_UNIT-accounts
 for _ in $(seq 1 300); do
   if curl -fsS -m 5 "$ACCOUNT_HEALTH" > /dev/null; then break; fi
   sleep 2
 done
 if ! curl -fsS -m 5 "$ACCOUNT_HEALTH" > /dev/null; then
-  journalctl -u dfo-beta-accounts -n 40 --no-pager
+  journalctl -u $GAME_UNIT-accounts -n 40 --no-pager
   fail "the account service did not come up"
 fi
-systemctl start dfo-beta-gs dfo-beta-relay.target
+systemctl start $GAME_UNIT-gs $GAME_UNIT-relay.target
 sleep 5
-systemctl is-active dfo-beta-accounts dfo-beta-gs dfo-beta-relay.target
+systemctl is-active $GAME_UNIT-accounts $GAME_UNIT-gs $GAME_UNIT-relay.target

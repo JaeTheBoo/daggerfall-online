@@ -62,7 +62,7 @@
   {
     "name": "STAFF-DISCORD-DOOR-beta-unnamed",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "    `STAFF_DISCORD_PAGE = \"${BETA_STAFF_PAGE}\"`,\n",
+    "old": "    `STAFF_DISCORD_PAGE = \"${addresses.staffPage}\"`,\n",
     "new": "",
     "why": "the beta's config names no staff page, so its staff site has no way in",
     "tests": [
