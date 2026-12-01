@@ -33,7 +33,8 @@ key. `secret-door.sh` lets a workflow send the box the Discord client secret. Bo
 `betaConfigs.mjs`.
 
 **Backups** of the box's state go to the CI box every 15 minutes and before each deploy (`infra/backup/`,
-`Backups.md`).
+`Backups.md`). **Live's accounts and saves** come off Cloudflare onto the box with `infra/live-move/`
+(`Live-Move.md`).
 
 **One box** runs the whole beta when `beta-stack.sh` has no `VAULT_AT`. The account service then runs beside the
 relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`)

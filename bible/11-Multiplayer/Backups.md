@@ -15,7 +15,12 @@ Players meet this page's work only when a box is lost: the game comes back as it
 - **The saves and the state's other files**, read as they are. A save never changes once written, so each snapshot
   sends only the new ones.
 - **The keys and configs**: `secrets/`, `relay.conf`, Caddy's config and certificates, the watch's `/etc/dfo-ops`
-  and the `dfo-*` units.
+  and Alertmanager's silences, and the `dfo-*` units.
+- **The box's identity**: its SSH host keys, which the `beta-discord-secret` workflow pins, and the keys whose other
+  half GitHub holds: the secret door's (`/var/lib/dfodoor/.ssh`) and the checkout's deploy key (`/srv/dfo/.ssh`).
+  A new box that takes them back needs no change on GitHub.
+- **Grafana's database**, copied with SQLite's own backup into `/var/lib/dfo-backup/stage/side`. Grafana writes it
+  while the box runs, so it is never read as a plain file.
 - **Not kept**: the checkout and ARENA2, since git and `tools/fetch-data.sh` bring them back, and the metrics and logs.
 
 `backup-client.sh` pins SQLite's own tools by version and hash, since Debian's SQLite has no `sqlite3_rsync`. restic
@@ -66,6 +71,9 @@ thins them. It runs at the lowest CPU priority, beside the CI runners.
 | Before a deploy, tagged `predeploy` | The last 10 |
 | Any other tag | Until removed by hand |
 
+To keep a snapshot past these times, take it with `backup-client.sh keep NAME`. It is tagged `kept` and NAME, and
+the upkeep never thins either tag. The live move keeps the state it replaces this way (`Live-Move.md`).
+
 A deleted account stays in the snapshots for up to 12 months.
 
 ### The watch
@@ -100,7 +108,10 @@ A restore comes down far faster than a backup goes up: the 4 GB account database
 3. Run `backup-client.sh restore <snapshot>`. A box with no keys takes the snapshot's, so the players' sign-ins and the
    homes' seals still hold.
 4. Run `beta-stack.sh` with the box's counts. It keeps the keys and the state it finds, and starts the game.
-5. Caddy's and the watch's files from the snapshot are in the restore folder it names. `ops-box.sh` makes the watch.
+5. The rest of the snapshot is in the restore folder it names: Caddy's and the watch's files, Grafana's database
+   under `var/lib/dfo-backup/stage/side`, and the box's identity. Put the SSH host keys back in `/etc/ssh` and
+   restart `ssh`, so the workflow's pinned key still matches. Put the two `.ssh` folders back, owned by their
+   users. `ops-box.sh` makes the watch.
 
 ## Setting it up
 
