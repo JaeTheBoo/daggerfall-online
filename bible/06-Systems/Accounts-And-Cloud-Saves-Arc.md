@@ -133,6 +133,11 @@ it the one way in, for a Discord account that holds one of `DISCORD_LOGIN_ROLES`
 guest, password and recovery sign-ins are refused, and an account acts only while Discord's word on its role is under
 a day old (`discord-again` sends it to ask again). Unset, the service is as it was.
 
+**Any member.** With `DISCORD_LOGIN_ANY_MEMBER = "on"` beside `"only"`, any member of the server gets in, and no role
+list is needed. A member still in the server's screening is refused as a non-member (`discord-member`). Each renewal
+asks again, so a member who left the server is refused at the next one. An Admin still comes from
+`DISCORD_ADMIN_ROLES` alone. Any other word leaves the role list deciding.
+
 **The Staff Panel.** The panel's doors (`server-account/src/staff.js`) take no game session, so each one asks the
 same check itself (`staffDiscordRefusal`). Where Discord is the only way in, a staff member signs in to the panel,
 enrols a key and acts there only while their own account passes it. The refusal is `discord-only` or
