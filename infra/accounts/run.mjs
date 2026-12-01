@@ -15,7 +15,7 @@ import { createRequire } from 'node:module';
 import { connect } from 'node:net';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { cronFires, parseEnvFile, planOf, soloConfig, storeConfig, storePorts, workerConfig, CTL_BASE, CTL_KEY_VAR, PORT_BASE, RELAY_URL, STORE_PORT } from './layout.mjs';
+import { cronFires, hostPort, parseEnvFile, planOf, soloConfig, storeConfig, storePorts, workerConfig, CTL_BASE, CTL_KEY_VAR, PORT_BASE, RELAY_URL, STORE_PORT } from './layout.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const APP = resolve(HERE, '..', '..');
@@ -34,7 +34,8 @@ const PASS_ENV = ['PATH', 'SYSTEMROOT', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', '
 /**
  * The settings, from the environment. Every path resolves against the app's root. The names: ACCOUNT_PROCS,
  * ACCOUNT_LAYOUT (store or solo), ACCOUNT_CONFIG, ACCOUNT_STATE, ACCOUNT_RUN_DIR, ACCOUNT_ENV_FILE, ACCOUNT_PORT_BASE,
- * ACCOUNT_CTL_BASE, ACCOUNT_STORE_PORT, ACCOUNTS_RELAY_URL, ACCOUNT_CRONS (off), ACCOUNT_MIGRATE (on), ACCOUNT_SERVER_DIR.
+ * ACCOUNT_CTL_BASE, ACCOUNT_STORE_PORT, ACCOUNTS_RELAY_URL, ACCOUNT_CRONS (off), ACCOUNT_MIGRATE (on), ACCOUNT_SERVER_DIR,
+ * ACCOUNT_SETTINGS_DOOR_URL (the box's settings door, bound as SETTINGS_DOOR; none unless named).
  * @param {NodeJS.ProcessEnv} [env]
  */
 export function settingsOf(env = process.env) {
@@ -59,7 +60,22 @@ export function settingsOf(env = process.env) {
     crons: env.ACCOUNT_CRONS !== 'off',
     migrate: env.ACCOUNT_MIGRATE === 'on',
     server: at(env.ACCOUNT_SERVER_DIR, 'server'),
+    settingsDoor: env.ACCOUNT_SETTINGS_DOOR_URL || null,
   };
+}
+
+/** The settings door's service, bound as SETTINGS_DOOR (server-account/src/restartSettings.js). */
+export const SETTINGS_DOOR_SERVICE = 'dfo-settings-door';
+
+/**
+ * The plan with the box's settings door bound as SETTINGS_DOOR when the box names one: the Worker reaches it as it
+ * reaches the relay, through a service binding, since its own fetch reaches public addresses alone.
+ * @param {ReturnType<typeof planOf>} plan @param {string|null} door
+ */
+export function withSettingsDoor(plan, door) {
+  if (!door) return plan;
+  hostPort(door);
+  return { ...plan, services: { ...plan.services, SETTINGS_DOOR: SETTINGS_DOOR_SERVICE } };
 }
 
 /** Where the pinned wrangler, miniflare and workerd live: server/'s own install. @param {string} serverDir */
@@ -124,7 +140,7 @@ export async function prepare(s, secrets) {
   const wrangler = await import(pathToFileURL(tools.wranglerApi).href);
   const config = wrangler.unstable_readConfig({ config: s.config });
   const { workerOptions } = wrangler.unstable_getMiniflareWorkerOptions(config);
-  const plan = planOf(workerOptions, config, Object.keys(secrets));
+  const plan = withSettingsDoor(planOf(workerOptions, config, Object.keys(secrets)), s.settingsDoor);
   // workerd opens each disk directory and never makes one, as miniflare does before it starts
   const kinds = { d1: plan.d1, r2: plan.r2, do: plan.objects };
   for (const [dir, bound] of Object.entries(kinds)) if (Object.keys(bound).length) mkdirSync(join(s.state, 'v3', dir), { recursive: true });
@@ -136,7 +152,7 @@ export async function prepare(s, secrets) {
     bundle: bundled,
     ...Object.fromEntries(Object.entries(tools.modules).map(([k, p]) => [k, read(p)])),
   };
-  const services = Object.fromEntries(Object.values(plan.services).map((name) => [name, s.relay]));
+  const services = Object.fromEntries(Object.values(plan.services).map((name) => [name, name === SETTINGS_DOOR_SERVICE ? String(s.settingsDoor) : s.relay]));
   const { serializeConfig } = await import(pathToFileURL(tools.miniflare).href);
   const files = {};
   const write = (/** @type {string} */ name, /** @type {any} */ cfg) => {

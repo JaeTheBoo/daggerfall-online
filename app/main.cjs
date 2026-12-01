@@ -2247,6 +2247,27 @@ ipcMain.on('dagger:restart-for-update', (e) => {
 });
 ipcMain.on('dagger:relock', (e) => { e.sender.executeJavaScript('globalThis.__daggerRelock?.()', true).catch(() => {}); });
 
+// The game's own Discord sign-in (src/ui/accountFlow.js): the system browser is sent back to a loopback listener
+// (lib/discordBack.cjs), which only this process can open. One at a time, for the game's own window alone; a newer
+// sign-in lets the older one go.
+let gameDiscordBack = null;
+const fromGame = (e) => !!gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents;
+ipcMain.handle('dagger:discord-back-open', async (e) => {
+  if (!fromGame(e)) return null;
+  gameDiscordBack?.close();
+  const { listenForDiscord } = require('./lib/discordBack.cjs');
+  gameDiscordBack = await listenForDiscord();
+  return gameDiscordBack.back;
+});
+ipcMain.handle('dagger:discord-back-wait', async (e, state) => {
+  if (!fromGame(e) || !gameDiscordBack) return null;
+  const listener = gameDiscordBack;
+  listener.expect(String(state ?? ''));
+  const got = await listener.received;
+  if (gameDiscordBack === listener) gameDiscordBack = null;
+  return got;
+});
+
 app.whenReady().then(() => {
   if (!isSingleInstance) return;   // quitting; do not raise a window on the way out
   // a realm entered through its website shows the site's entrance at once: no launcher, no bundled page

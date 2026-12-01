@@ -378,8 +378,7 @@ import { blocksOf, blockAccount, unblockAccount, fileReport, agreeConduct, condu
 import { strikesLook, isBanned } from './sanctions.js';   // SAFE4: the record, the ladder and the ban
 import { freezeRefusal, frozenAnswer, playerStaffChat, isFrozen, STAFF_CHAT_ROUTES, STAFF_CHAT_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE: the freeze gate and the player's staff chat
 import { discordLinkAnswer } from './discordLink.js';   // the one Discord link the site, the legal pages and the launcher open
-import { staffRoute, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
-import { staffGameDoor, gameDoorOpen, STAFF_GAME_DOOR_PATH } from './staffGameDoor.js';
+import { staffRoute, staffAdminOf, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
 import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: the game's two doors
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
 import { HIDDEN_SEEN_PATH, HIDDEN_SEEN_MAX_BYTES, HIDDEN_SEEN_SIG_HEADER } from '../../src/net/hiddenSeen.js';
@@ -404,7 +403,6 @@ import { gsChapterSheet, GS_CHAPTERS_STATUS } from './gsChapters.js';
 import { GS_CHAPTERS_PATH, GS_CHAPTERS_SIG_HEADER, GS_CHAPTERS_MAX_BYTES } from '../../src/net/gsChaptersLaw.js';
 import { metricsOn, takeGsMetrics, metricsRead } from './staffMetrics.js';   // the staff's measure: the servers' two doors in, the admins' reads out
 import { GS_METRICS_PATH, GS_METRICS_SIG_HEADER, VAULT_METRICS_PATH, METRICS_MAX_BYTES } from '../../src/net/gsMetricsLaw.js';
-import { isDeveloper } from './titles.js';
 import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
 import { VAULT_PATHS, VAULT_BODY_MAX, VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
 import { VAULT_FALL_PATH } from './fallSnap.js';   // and file a fall's snapshot
@@ -929,11 +927,8 @@ const service = {
     const logoPath = guildLogoPathOf(path);   // GUILD-LOGO: a guild's logo, by its id
     // the staff's measure is a set of paths only while it is on: off, each is as unknown as any other
     const metricPath = METRIC_ROUTES.has(path) && metricsOn(env);
-    // and the staff page's game door (staffGameDoor.js) is one only while it is open
-    const gameDoorPath = path === STAFF_GAME_DOOR_PATH && gameDoorOpen(env);
-    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !metricPath && !gameDoorPath) return no('not-found', 404, origin);
+    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !metricPath) return no('not-found', 404, origin);
     if (metricPath && METRIC_READ_ROUTES.has(path) && request.method !== 'GET') return no('method', 405, origin);
-    if (gameDoorPath && request.method !== 'POST') return no('method', 405, origin);
 
     if (!env.DB) return no('no-database', 503, origin);
     // ADMIT-LINE (admit.js): A SIGN-IN TAKES ITS PLACE IN THE LINE before it costs the database a statement - the open
@@ -1083,6 +1078,15 @@ const service = {
         return json(await discordInteraction({ ...ctx, bucket: env.SAVES, self: url.origin }, env, interaction, typeof exec?.waitUntil === 'function' ? { later: (p) => exec.waitUntil(p) } : {}), 200, origin);   // a logo set from Discord: its picture into R2, its address the service's own
       }
 
+      // The staff's measure, read on the staff site (staffMetrics.js): an Admin's staff session, asked as every staff door
+      // asks it. No game session reads it, so nothing that runs on the game's own pages does.
+      if (metricPath && METRIC_READ_ROUTES.has(path)) {
+        const asked = await staffAdminOf(ctx, env, request.headers.get(STAFF_SESSION_HEADER));
+        if ('error' in asked) return no(asked.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (asked.error)] ?? 400, origin);
+        const r = await metricsRead(ctx, path, url.searchParams);
+        return 'error' in r ? no(r.error, 400, origin) : json(r, 200, origin);
+      }
+
       // STAFF-PANEL1 (staff.js): THE STAFF PANEL'S DOORS. None takes a game session - a game secret opens no staff door and a
       // staff token no game door - so they are answered here, before the ladder resolves one.
       if (STAFF_ROUTES.has(path)) {
@@ -1163,6 +1167,8 @@ const service = {
       // Sign-in through Discord (discordLogin.js): its doors carry no session, and one of them is a page a player reads.
       if (DISCORD_LOGIN_ROUTES.has(path)) {
         const r = await discordLoginDoor(ctx, env, { path, method: request.method, url, ip: request.headers.get('cf-connecting-ip') || 'unknown', readBody: () => readBody(request), outbound: (u, init) => globalThis.fetch(u, init) });
+        // the callback sends the browser on to the game's return page, its pass in the fragment, which no server reads
+        if ('location' in r) return new Response(null, { status: r.status, headers: { location: r.location, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
         return 'html' in r ? patreonHtml(r.html, r.status) : json(r.body, r.status, origin);
       }
 
@@ -1334,21 +1340,6 @@ const service = {
       // ACCT-RATE-MEM: counted in the isolate's memory - a D1 upsert here made every read a write (accounts.js).
       if (overAccountRate(who.player.id, nowS, ACCOUNT_MAX, ACCOUNT_WINDOW_S)) {
         return no('rate', 429, origin);
-      }
-
-      // The staff page's door on the beta (staffGameDoor.js): this account's own session, past every gate above, opens a
-      // staff session for an account the staff lists already name
-      if (gameDoorPath) {
-        const r = await staffGameDoor(ctx, env, who.player);
-        return 'error' in r ? no(r.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
-      }
-
-      // The staff's measure, read (staffMetrics.js): an admin's alone, asked of the account's own session on every
-      // request. The Staff Panel's session would shut out an account Discord alone signs in.
-      if (METRIC_READ_ROUTES.has(path)) {
-        if (!isDeveloper(who.player, env)) return no('staff-admin', 403, origin);
-        const r = await metricsRead(ctx, path, url.searchParams);
-        return 'error' in r ? no(r.error, 400, origin) : json(r, 200, origin);
       }
 
       // INT16 (bible/06-Systems/Integrity-Arc.md section 7): A PROGRESSION CLAIM IS ITS SEAT'S - Renown, a raid's cleanse, a

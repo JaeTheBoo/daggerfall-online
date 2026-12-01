@@ -28,6 +28,22 @@ export const staffEventIdOf = (key) => (typeof key === 'string' && STAFF_EVENT_K
 
 /** The events live at once (the hub's book). */
 export const STAFF_EVENTS_MAX = 4;
+
+/** An Abyss Dungeon an Admin raises now (server/src/staffWorld.js): a lane, and a region on it. The census's pick, as
+ *  the hub's own director picks, unless one is named; -1 the lane's great cities. */
+export const ABYSS_BY_CENSUS = -2;
+/** The world's lanes and regions as the shape bounds them (net/wire.js SITE_EVENT_LANES, REGION_NAMES - the hub holds
+ *  each lane and region to its own law); this file imports nothing. */
+const ABYSS_LANES = 10;
+const ABYSS_REGIONS = 71;
+/** An Abyss request's shape `{ ln, rg }` - the sevent order's `ev` when its `op` is `abyss` - or null. @param {any} ask */
+export function staffAbyssAsk(ask) {
+  if (!ask || typeof ask !== 'object' || Object.keys(ask).some((key) => key !== 'ln' && key !== 'rg')) return null;
+  const { ln: lane, rg: region } = ask;
+  if (!Number.isSafeInteger(lane) || lane < 0 || lane >= ABYSS_LANES) return null;
+  if (!Number.isSafeInteger(region) || region < ABYSS_BY_CENSUS || region >= ABYSS_REGIONS) return null;
+  return { ln: lane, rg: region };
+}
 /** The kinds one event may mix. */
 export const STAFF_EVENT_KINDS_MAX = 12;
 /** A kind's number: MobileTypes' (0-42 the monsters, 128-145 the classes) and any an expansion registers past them

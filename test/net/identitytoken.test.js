@@ -339,7 +339,7 @@ test('ACC1a: PURE, and both ends can import it', async () => {
   // with the wire's badge (net/wire.js badged)
   // PIN MOVED (STOREFRONT): and effectLaw.js's kit for the effects claim (`fx`) - it imports nothing; the relay bundles it
   // with the wire's badge
-  assert.deepEqual(imports, ['./staffEvent/staffEventLaw.js', './wire.js', './guild/guildLaw.js', './heraldryLaw.js', './siege/siegeRef.js', './armoryLaw.js', './effectLaw.js', './houseLaw.js', './homeLaw.js'], 'a new import here is a new file in the relay\'s bundle');
+  assert.deepEqual(imports, ['./staffEvent/staffEventLaw.js', './wire.js', './relayCfg.js', './guild/guildLaw.js', './heraldryLaw.js', './siege/siegeRef.js', './armoryLaw.js', './effectLaw.js', './houseLaw.js', './homeLaw.js'], 'a new import here is a new file in the relay\'s bundle');
 });
 
 // ═══ ACC1d: THE TRIPWIRE FIRED, AND THIS IS WHAT REPLACED IT ═══════

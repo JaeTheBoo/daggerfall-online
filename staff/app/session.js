@@ -1,24 +1,11 @@
-// The account's session and the service's address, read as the game's page reads them (net/accountClient.js
-// storedSession, serviceBase and call). That module's imports weigh about 800 kB bundled, so this page holds the
-// three small reads itself; test/staff/session.test.js holds each to the game's own function.
+// The service's address, read as the game's page reads it (net/accountClient.js serviceBase), and one read made with
+// the tab's staff session. That module's imports weigh about 800 kB bundled, so this page holds its small reads
+// itself; test/staff/session.test.js holds the address to the game's own function.
 
-/** Where the game keeps the session and the service's address on a device. */
-export const SESSION_KEY = 'dagger.account.session';
+/** Where a device keeps the service's address. */
 export const SERVICE_KEY = 'dagger.account.service';
 /** The service a device with no address kept talks to. */
 export const DEFAULT_ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
-
-/** The session this device signed in with, or null. A shape, not a truth: only the service says whether it holds. */
-export function sessionOf(storage) {
-  try {
-    const raw = storage?.getItem?.(SESSION_KEY);
-    if (!raw) return null;
-    const v = JSON.parse(raw);
-    return typeof v?.secret === 'string' && v.secret ? v : null;
-  } catch {
-    return null;
-  }
-}
 
 /** The account service this device talks to. */
 export function serviceOf(storage) {
@@ -47,14 +34,15 @@ export function localServiceOf(location) {
 }
 
 /**
- * One signed-in read of the service: a GET whose only credential is the session's secret in the Authorization
- * header. Answers `{ ok: true, data }` or `{ ok: false, error, status }`; a request that could not be made is
+ * One staff read of the service: a GET whose only credential is the tab's staff session in its own header, never
+ * the address. Answers `{ ok: true, data }` or `{ ok: false, error, status }`; a request that could not be made is
  * `offline`. Never throws.
- * @param {{ fetch: typeof fetch, base: string, secret?: string | null }} io @param {string} path
+ * @param {{ fetch: typeof fetch, base: string, staff?: string | null }} io @param {string} path
  */
-export async function ask({ fetch, base, secret = null }, path) {
+export async function ask({ fetch, base, staff = null }, path) {
+  /** @type {Record<string, string>} */
   const headers = { accept: 'application/json' };
-  if (secret) headers.authorization = `Bearer ${secret}`;
+  if (staff) headers['x-staff-session'] = staff;
   let res;
   try {
     res = await fetch(`${base}${path}`, { method: 'GET', headers, body: undefined });

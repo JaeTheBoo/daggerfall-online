@@ -39,7 +39,7 @@ import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a 
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct256'; // acct256: the staff page's game door, shut unless STAFF_GAME_DOOR is on (staffGameDoor.js), and the struck list (staffCases.js /v1/staff/struck). No migration. acct255: an account made through Discord links one live account, once, and never one another Discord account is tied to, here or on live (discordLogin.js claimAccount). No migration. acct254: a player signed in through Discord takes an account by its name and password (discordLogin.js claimAccount). No migration. acct253: main's account work beside the vault's, past both branches' numbers, and the Discord sign-in in its own table, discord_signins (migration 0227; discordLogin.js). acct247: a character home claims the week's Panoply piece the account bought for the character it proves it into (panoplyServed.js, /v1/vault/panoply). Migration 0226. Deploy in either order with the relay: a relay that meets an older service refuses the piece as before.
+export const ACCOUNT_VERSION = 'acct261'; // acct261: a Discord sign-in names a way back and is collected with its one-time pass alone, never by the address it came back from; where Discord is the only way in, no handle list grants a power (titles.js powerList) and a new account never takes a listed name (listedHandles); one Discord account tries ten claims an hour (DISCORD_CLAIM_TRIES). Migration 0229 keeps no address. Deploy in either order with the page. acct260: a Discord sign-in is collected only with a one-time pass the service hands the browser Discord sent back, on the game's return page (DISCORD_LOGIN_PAGE) or the desktop app's loopback address (discordLogin.js, migration 0229); a staff door reads Discord's word on the role again within 15 minutes (staff.js STAFF_DISCORD_FRESH_S), signing out everywhere ends the staff sessions, and the staff audit and Settings fixes; the staff page signs in through Discord on its own site (STAFF_DISCORD_PAGE, staffDiscordDoor.js) and reads the measure with its staff session (staff.js staffAdminOf), and no game session opens a staff door. Deploy with the page: a page from before collects no Discord sign-in and opens no staff session. acct259: the staff page's Settings: an Aedra reads every runtime setting and saves the relay's (the rcfg order), the realm budget and progress lines (one setter beside the developers' routes) and the status limits (staffConfig.js /v1/staff/config and /v1/staff/config/set). Needs relay world354 for the rcfg order. No migration. acct258: a staff act on a character in play sends its game to the title screen (liveMove.js, the svcmove order), the staff page's red line and World chat (staffChat.js), the world block and the Abyss start on the staff events (staffEvents.js), and a Characters search that lists every character it names. Needs relay world353 for the three new orders. No migration. acct257: the staff page's game door for Aedra alone (Admins; staff.js refuses its session at once when the account is no Admin), the toybox op on /v1/staff/event (staffEvents.js, toyboxStaging.js), and the Characters routes: the list, a record, its trends and items, hold, release and revoke, and removing gold and Marks (staffCharacters.js, staffRealm.js). Migration 0228. acct256: the staff page's game door, shut unless STAFF_GAME_DOOR is on (staffGameDoor.js), and the struck list (staffCases.js /v1/staff/struck). No migration. acct255: an account made through Discord links one live account, once, and never one another Discord account is tied to, here or on live (discordLogin.js claimAccount). No migration. acct254: a player signed in through Discord takes an account by its name and password (discordLogin.js claimAccount). No migration. acct253: main's account work beside the vault's, past both branches' numbers, and the Discord sign-in in its own table, discord_signins (migration 0227; discordLogin.js). acct247: a character home claims the week's Panoply piece the account bought for the character it proves it into (panoplyServed.js, /v1/vault/panoply). Migration 0226. Deploy in either order with the relay: a relay that meets an older service refuses the piece as before.
 // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
 // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.
@@ -834,6 +834,8 @@ export const ROUTES = new Set([
   '/v1/mod/dismiss',
   // STAFF-PANEL1: the staff panel's doors (staff.js) - its own sign-in and session, never a game session (STAFF_ROUTES)
   '/v1/staff/login',
+  '/v1/staff/discord/start',   // the staff site's own sign-in through Discord (staffDiscordDoor.js)
+  '/v1/staff/discord/finish',
   '/v1/staff/enroll',
   '/v1/staff/me',
   '/v1/staff/logout',
@@ -909,6 +911,23 @@ export const ROUTES = new Set([
   // STAFF-GIVE: Add an item - the item list, and one piece minted and given (staffGive.js)
   '/v1/staff/item/catalogue',
   '/v1/staff/item/give',
+  // the staff page's Characters tab: a piece held until Release, released, revoked for good (staffRealm.js); the
+  // characters, one's record, trends and pieces, its purse lowered and its account's silver taken (staffCharacters.js)
+  '/v1/staff/item/hold',
+  '/v1/staff/item/release',
+  '/v1/staff/item/revoke',
+  '/v1/staff/characters',
+  // the staff page's chat box: World chat's recent lines, and a red line to everyone online - Admins' (staffChat.js)
+  '/v1/staff/chat/world',
+  '/v1/staff/chat/red',
+  // the staff page's Settings: every setting the servers take at run time, read and changed, Admins' (staffConfig.js)
+  '/v1/staff/config',
+  '/v1/staff/config/set',
+  '/v1/staff/character',
+  '/v1/staff/character/trends',
+  '/v1/staff/character/items',
+  '/v1/staff/character/gold',
+  '/v1/staff/marks/remove',
   // STAFF-PANEL4-CENSUS: the item and gold census (a kind found, its count and holders, its jumps) and the contested pieces
   // (the list, one piece's trail, a trail check recorded) - Admin only (staffCensus.js)
   '/v1/staff/census/find',

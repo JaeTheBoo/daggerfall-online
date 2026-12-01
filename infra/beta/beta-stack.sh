@@ -15,22 +15,32 @@ GS_WORKERS=${GS_WORKERS:-24}
 # death at 0; measure only logs, for a local check.
 GS_ENFORCE=${GS_ENFORCE:-1}
 GS_FOES=${GS_FOES:-1}
+# A GS_VITALS the staff page saved stands in the game server's file over the unit's (settingsDoor.mjs), so one the
+# caller names is written there too.
+GS_VITALS_SAID=${GS_VITALS:-}
+case "$GS_VITALS_SAID" in '' | measure | enforce | all) ;; *) echo "GS_VITALS is measure, enforce or all, not $GS_VITALS_SAID"; exit 1 ;; esac
 GS_VITALS=${GS_VITALS:-enforce}
 # GS_CHARACTERS=load holds each realm character that joins in the game server's memory, read from the database
 # through the account service's door (game-server/src/live/characterHost.js). Nothing is saved from it yet.
 GS_CHARACTERS=${GS_CHARACTERS:-load}
 # The game server's judge of the realm acts listens on 127.0.0.1 at this port, and the relay's homes ask it there.
 GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}
+# The staff page's settings door listens on 127.0.0.1 at this port while the account service runs here.
+SETTINGS_DOOR_PORT=${SETTINGS_DOOR_PORT:-8792}
 # The load bots' box, or several with commas between. Its requests that carry the load key name their own address
 # (tools/loadFleet.mjs). This box's own address is one when a part of a fleet runs here.
 LOAD_FROM=${LOAD_FROM:-}
 # The account service across the line, host:port, or empty to run it here. LINK_SELF is this box on the line.
 VAULT_AT=${VAULT_AT:-}
 LINK_SELF=${LINK_SELF:-10.66.0.1}
-# A realm character lives in its home on the relay, and the home saves it to the account service's vault.
-CHAR_HOME=${CHAR_HOME:-on}
+# A realm character lives in its home on the relay, and the home saves it to the account service's vault. Left unset,
+# the relay's file keeps what it holds, which the staff page may have saved; with none there, on.
+CHAR_HOME=${CHAR_HOME:-}
+case "$CHAR_HOME" in '' | on | off) ;; *) echo "CHAR_HOME is on or off, not $CHAR_HOME"; exit 1 ;; esac
 # Each value group's mode in the homes (src/net/realm/ownedFields.js): page commits the page's save, and measure also
-# logs where it differs from the server's copy. A developer's `/relay ownMode` at the hub stands over it.
+# logs where it differs from the server's copy. A developer's `/relay ownMode` at the hub stands over it. The account
+# service's own copy the staff page saved stands in its file, so one the caller names is written there too.
+OWN_MODE_SAID=${OWN_MODE:-}
 OWN_MODE=${OWN_MODE:-page}
 # How the homes hold gold and pieces (src/net/realm/claimBook.js, pieceBook.js): log counts what each rule would say
 # and takes nothing, on holds them, off answers none. Left unset, the relay's file keeps what it holds.
@@ -129,6 +139,11 @@ if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secre
 fi
 
 echo "== keys and configs"
+# The settings door writes the env files this run edits, so it is stopped while the run edits them: no save lands
+# between the run's own edits. However the run ends, the door is started again, so a run that stops early leaves it
+# as it found it.
+systemctl stop dfo-beta-settings >/dev/null 2>&1 || true
+trap 'systemctl start dfo-beta-settings >/dev/null 2>&1 || true' EXIT
 sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" EVENT_KILLS="$EVENT_KILLS" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" GS_RISE="$GS_RISE" GS_GRANTS="$GS_GRANTS" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 BETA=/srv/dfo/beta
@@ -187,8 +202,17 @@ fi
 sed -i '/^GS_GRANT_PUBLIC_KEY=/d; /^GS_GRANT_AUDIENCE=/d' "$BETA/secrets/relay.env"
 grep '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/gs.env" >> "$BETA/secrets/relay.env"
 printf 'GS_GRANT_AUDIENCE=beta\n' >> "$BETA/secrets/relay.env"
-sed -i '/^CHAR_HOME=/d; /^OWN_MODE=/d' "$BETA/secrets/relay.env"
-printf 'CHAR_HOME=%s\nOWN_MODE=%s\n' "$CHAR_HOME" "$OWN_MODE" >> "$BETA/secrets/relay.env"
+sed -i '/^OWN_MODE=/d' "$BETA/secrets/relay.env"
+printf 'OWN_MODE=%s\n' "$OWN_MODE" >> "$BETA/secrets/relay.env"
+# the homes' switch moves only when the caller names it, so a deploy keeps what the staff page saved; a new file is on
+if [ -n "$CHAR_HOME" ] || ! grep -q '^CHAR_HOME=' "$BETA/secrets/relay.env"; then
+  sed -i '/^CHAR_HOME=/d' "$BETA/secrets/relay.env"
+  printf 'CHAR_HOME=%s\n' "${CHAR_HOME:-on}" >> "$BETA/secrets/relay.env"
+fi
+# The staff page's settings door hears the account service by this key (settingsDoor.mjs), kept in the service's file.
+if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^SETTINGS_DOOR_KEY=.' "$BETA/secrets/account.env"; then
+  printf 'SETTINGS_DOOR_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/account.env"
+fi
 # the claims and moves settings move only when the caller names one, so a deploy that says nothing keeps them
 if [ -n "$CLAIMS" ]; then
   sed -i '/^CLAIMS=/d' "$BETA/secrets/relay.env"
@@ -266,6 +290,17 @@ while read -r name file takes; do
     sudo -u dfo -H env N="$name" V="$said" F="$BETA/secrets/$file" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
   fi
 done <<< "$LAWS"
+# A setting the staff page saved stands in its file over the deploy's config or unit (settingsDoor.mjs), so one the
+# caller names is written into that file too and is the one that runs.
+if [ -n "$GS_VITALS_SAID" ]; then
+  sudo -u dfo -H env V="$GS_VITALS_SAID" bash -euo pipefail -c 'sed -i "/^GS_VITALS=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_VITALS=%s\n" "$V" >> /srv/dfo/beta/secrets/gs.env'
+fi
+if [ -z "$VAULT_AT" ]; then
+  for said in "OWN_MODE=$OWN_MODE_SAID" "EVENT_KILLS=$EVENT_KILLS"; do
+    [ -n "${said#*=}" ] || continue
+    sudo -u dfo -H env N="${said%%=*}" V="${said#*=}" F="$BETA/secrets/account.env" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
+  done
+fi
 # GS_BUILD is the game server's alone to read: the commit it runs, said as dfo, which owns the checkout
 sudo -u dfo -H env PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c 'f=/srv/dfo/beta/secrets/gs.env; on=$PAGE_GATE; if [ -z "$on" ]; then if grep -q "^GS_BUILD=" "$f"; then on=on; else on=off; fi; fi; sed -i "/^GS_BUILD=/d" "$f"; if [ "$on" = on ]; then printf "GS_BUILD=%s\n" "$(git -C /srv/dfo/app rev-parse HEAD)" >> "$f"; fi'
 
@@ -305,10 +340,38 @@ chown dfo:dfo "$BETA/relay.conf"
 
 echo "== services"
 if [ -n "$VAULT_AT" ]; then
-  # The account service runs on the VPS now, so its unit here goes and never starts again beside it.
-  systemctl disable --now dfo-beta-accounts >/dev/null 2>&1 || true
-  rm -f /etc/systemd/system/dfo-beta-accounts.service
+  # The account service runs on the VPS now, so its unit here goes and never starts again beside it, and the settings
+  # door, which only it asks, goes with it.
+  systemctl disable --now dfo-beta-accounts dfo-beta-settings >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/dfo-beta-accounts.service /etc/systemd/system/dfo-beta-settings.service /etc/sudoers.d/dfo-beta-settings
 else
+# The staff page's settings door (settingsDoor.mjs) writes a setting read at start into its file and restarts the units
+# that read it. dfo may restart those three units through sudo, and nothing else. A rule visudo refuses is never laid.
+door_rule=$(mktemp)
+printf 'dfo ALL=(root) NOPASSWD: /usr/bin/systemctl restart dfo-beta-gs.service, /usr/bin/systemctl restart dfo-beta-relay.target, /usr/bin/systemctl restart dfo-beta-accounts.service\n' > "$door_rule"
+visudo -cqf "$door_rule"
+install -m 440 -o root -g root "$door_rule" /etc/sudoers.d/dfo-beta-settings
+rm -f "$door_rule"
+cat > /etc/systemd/system/dfo-beta-settings.service <<EOF
+[Unit]
+Description=Daggerfall Online beta: the staff page's settings door
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=dfo
+WorkingDirectory=$APP
+Environment=NODE_ENV=production
+Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT
+Environment=SETTINGS_DOOR_DIR=$BETA/secrets
+ExecStart=/usr/local/bin/node infra/beta/settingsDoor.mjs
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
 # The account service's supervisor reads its secrets and hands them to its worker processes alone.
 cat > /etc/systemd/system/dfo-beta-accounts.service <<EOF
 [Unit]
@@ -328,6 +391,7 @@ Environment=ACCOUNT_RUN_DIR=$BETA/run/accounts
 Environment=ACCOUNT_ENV_FILE=$BETA/secrets/account.env
 Environment=ACCOUNTS_RELAY_URL=http://127.0.0.1:8400
 Environment=ACCOUNT_MIGRATE=on
+Environment=ACCOUNT_SETTINGS_DOOR_URL=http://127.0.0.1:$SETTINGS_DOOR_PORT
 ExecStart=/usr/local/bin/node infra/accounts/run.mjs
 KillMode=control-group
 TimeoutStopSec=20
@@ -410,7 +474,8 @@ for u in /etc/systemd/system/dfo-beta-relay.target.wants/dfo-beta-relay@*.servic
   [ "$n" -lt "$RELAY_PROCS" ] || systemctl disable --now "dfo-beta-relay@$n.service" >/dev/null 2>&1
 done
 for n in $(seq 0 $((RELAY_PROCS - 1))); do systemctl enable "dfo-beta-relay@$n.service" >/dev/null 2>&1; done
-LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo dfo-beta-accounts)
+# the settings door runs beside the account service, which alone asks it
+LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo dfo-beta-accounts dfo-beta-settings)
 systemctl enable dfo-beta-relay.target $LOCAL_ACCOUNTS dfo-beta-gs >/dev/null 2>&1
 systemctl restart $LOCAL_ACCOUNTS dfo-beta-gs
 # Every relay process is PartOf the target, so this restarts them all.

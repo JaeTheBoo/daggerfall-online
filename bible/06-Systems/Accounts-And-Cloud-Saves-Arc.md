@@ -136,13 +136,35 @@ a day old (`discord-again` sends it to ask again). Unset, the service is as it w
 same check itself (`staffDiscordRefusal`). Where Discord is the only way in, a staff member signs in to the panel,
 enrols a key and acts there only while their own account passes it. The refusal is `discord-only` or
 `discord-again`, and it comes only after the password and the key are right. Signing out stays open. An order from
-outside the panel (`staffOrder.js`) is refused with its usual one word, `staff-login`. A staff role alone opens
+outside the panel (`staffOrder.js`) never runs there, since its list is a handle list. A staff role alone opens
 nothing without Discord, such as `staff_mod` copied with live's data.
+
+**No handle grants a power.** Where Discord is the only way in, no handle list in the config grants a power
+(`titles.js` `powerList`): no Developer, owner or Moderator, no Dungeon Master or Shadow Fang command, no report
+reader, builder or approver, and no order. A new account takes its name from Discord, so anyone with a tester role
+could take a listed name nobody holds. A power there comes from Discord's admin role (`DISCORD_ADMIN_ROLES`) or the
+account's own `staff_mod`. A title that is only worn still comes from its list. A new account never takes a name any
+list names (`listedHandles`); it takes the name with two digits instead.
+
+**Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day:
+past that the service asks Discord again with the kept token, as the game does when its day is up. A role taken away
+in Discord refuses the very request that learned it (`staff-session`), and the staff site's sign-in reads Discord's
+word anew each time. Signing out everywhere (`closeAllSessions`) ends the account's staff sessions with its game ones.
 
 The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord
 sends the player back to `/v1/auth/discord/callback`, where the service spends the code, reads who they are and, where
-a role decides, their roles. The page then collects its session at `/v1/auth/discord/finish` with the word. A state
-seen in a link opens nothing without it. Discord's access token is used once and never kept.
+a role decides, their roles. Discord's access token is used once and never kept.
+
+**Who collects it.** A sign-in is collected only by the one who began it, so a link one person began and sent to
+another signs in nobody. Every start names a way back (`back`): the callback sends that same browser on there with a
+one-time pass, kept as its hash in `discord_logins.pass` (migration 0229), and only the pass collects it. `page` is the game's own return page (`DISCORD_LOGIN_PAGE`, `discord/index.html`, `src/net/discordReturn.js`),
+which collects the session with the pass and the word the game page left on the device. The desktop app names a
+loopback address instead (`http://127.0.0.1:<port>/discord` alone), and the pass rides its query (`Desktop-App.md`).
+No other address is taken, so the pass never goes to whoever began a sign-in.
+
+**No way back is no sign-in.** A start that names no way back is refused (`body`). The service answers every site,
+so a web page in the player's own browser could start one and collect it there. A callback whose way back the config
+no longer names spends nothing and shows "This sign-in ran out". A wrong pass opens nothing and spends nothing.
 
 **Renewing the role's word.** Where a role decides, the service keeps the refresh token Discord gives at each sign-in,
 sealed under its own key (`IDENTITY_PRIVATE_KEY`, `server-account/src/sealed.js`). When the word goes stale, the next call renews
@@ -167,7 +189,8 @@ beta. Its row in `discord_signins` moves onto that account for good, and both ac
 account left behind keeps its rows but has no way in. An account with a password is linked already and is refused
 `claim-linked`. One tied to another Discord account already is refused `claim-taken`: one that account signs in to
 here, or one live tied to it (main's `discord_links`, copied with live's data). The password spends sign-in's own
-allowance, and both refusals come only after it is right.
+allowance, and both refusals come only after it is right. One Discord account tries ten claims an hour
+(`DISCORD_CLAIM_TRIES`), whichever names it tries, so one password tried across many names stops there.
 
 Where Discord is the only way in, the signed-in card of an account made through Discord offers "Link live account"
 (the `claim` stage of `ui/accountFlow.js`). It asks for the name and password as signing in does. A linked account has

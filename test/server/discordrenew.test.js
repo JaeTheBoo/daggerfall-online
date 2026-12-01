@@ -13,6 +13,7 @@ import { AccountFlow } from '../../src/ui/accountFlow.js';
 import { accountCard } from '../../src/ui/enhanced/enhancedAccount.js';
 import { discordAgainPrompt, DISCORD_AGAIN_QUIET_MS } from '../../src/ui/discordAgainPrompt.js';
 import { accountTokenMinter, keepSession, storedSession, onDiscordAgain, call, SERVICE_KEY } from '../../src/net/accountClient.js';
+import { collectReturn, finishAt } from '../../src/net/discordReturn.js';
 
 const GUILD = '900000000000000001';
 const QA = '900000000000000011';
@@ -27,6 +28,7 @@ const ON = Object.freeze({
   DISCORD_LOGIN_ROLES: `${QA}, ${ADMIN}`,
   DISCORD_ADMIN_ROLES: ADMIN,
   DISCORD_LOGIN_REDIRECT: `${BASE}/v1/auth/discord/callback`,
+  DISCORD_LOGIN_PAGE: 'https://game.invalid/discord/',
 });
 
 /**
@@ -87,14 +89,15 @@ after(() => {
 const b64url = (/** @type {Uint8Array} */ b) => Buffer.from(b).toString('base64url');
 const hashed = async (/** @type {string} */ word) => b64url(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(word))));
 const nowS = () => Math.floor(Date.now() / 1000);
+const passOf = (/** @type {Response} */ res) => new URLSearchParams(new URL(res.headers.get('location') ?? 'https://none.invalid/').hash.slice(1)).get('pass');
 
 /** One sign-in as a page makes it: started, Discord's way back followed as `code`, collected. */
 async function signIn(/** @type {any} */ S, /** @type {string} */ code, { ticked = true } = {}) {
   const verifier = b64url(globalThis.crypto.getRandomValues(new Uint8Array(32)));
-  const { state, url } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), ...(ticked ? ACCEPTED : {}) })).body;
+  const { state, url } = (await S.call('/v1/auth/discord/start', { challenge: await hashed(verifier), back: 'page', ...(ticked ? ACCEPTED : {}) })).body;
   discord.sent[code] = new URL(url).searchParams.get('code_challenge');
-  await S.fetch(`${BASE}/v1/auth/discord/callback?state=${state}&code=${code}`);
-  return (await S.call('/v1/auth/discord/finish', { state, verifier, label: 'test' })).body;
+  const pass = passOf(await S.fetch(`${BASE}/v1/auth/discord/callback?state=${state}&code=${code}`));
+  return (await S.call('/v1/auth/discord/finish', { state, verifier, label: 'test', pass })).body;
 }
 const link = (/** @type {any} */ S, /** @type {string} */ id) => S.env.DB._raw.prepare('SELECT * FROM discord_signins WHERE player = ?').get(id);
 const stale = (/** @type {any} */ S, /** @type {string} */ id) => S.env.DB._raw.prepare('UPDATE discord_signins SET checked_at = checked_at - ? WHERE player = ?').run(DISCORD_FRESH_S + 60, id);
@@ -285,7 +288,9 @@ test("in play, a refusal the service could not renew opens the sign-in card over
     assert.equal(await flow.discordSignIn(), true);
     assert.equal(flow.stage, 'discord');
     discord.sent.kim = new URL(flow.discordLink).searchParams.get('code_challenge');
-    await S.fetch(`${BASE}/v1/auth/discord/callback?state=${new URL(flow.discordLink).searchParams.get('state')}&code=kim`);
+    const res = await S.fetch(`${BASE}/v1/auth/discord/callback?state=${new URL(flow.discordLink).searchParams.get('state')}&code=kim`);
+    // the game's return page, on this same device, collects it with the pass Discord's way back sent on
+    await collectReturn({ storage, hash: new URL(res.headers.get('location') ?? '').hash, nowMs: Date.now(), finish: (body) => finishAt((u, i) => S.fetch(u, i), BASE, body) });
     waits.shift()?.();
     for (let i = 0; i < 500 && prompt.shown; i++) await new Promise((r) => setImmediate(r));
     assert.equal(prompt.shown, false, 'the card closed once signed in');

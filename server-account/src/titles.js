@@ -230,15 +230,27 @@ export const SPROUT_S = 14 * 24 * 60 * 60;
  *  a live database at three in the morning. Case-folded on the way in,
  *  because `handle_lc` is what uniqueness is really on. */
 export function developerHandles(env) {
-  return handleList(env?.DEVELOPER_HANDLES);
+  return powerList(env, 'DEVELOPER_HANDLES');
 }
 
 /** MOD1: the moderators, the same way and for the same reason. Mac
  *  names them; a deploy grants them; taking a handle off revokes the
  *  glyph and the commands on that player's next token and next call. */
 export function moderatorHandles(env) {
-  return handleList(env?.MODERATOR_HANDLES);
+  return powerList(env, 'MODERATOR_HANDLES');
 }
+
+/**
+ * Whether a handle on a config list may grant a power: staff roles, the staff's commands, reading reports, building.
+ * Where Discord is the only way in, it may not. A new account there takes its name from Discord, so anyone with a
+ * tester role could take a listed name that nobody holds. There, a power comes from Discord's role
+ * (DISCORD_ADMIN_ROLES) or from the account itself (`staff_mod`). A title that is only worn still comes from its list.
+ * @param {any} env
+ */
+export const handleListsGrantPower = (env) => env?.DISCORD_LOGIN !== 'only';
+
+/** A config list of handles that grants a power: read as handleList reads it, or empty where handles grant none. */
+export const powerList = (/** @type {any} */ env, /** @type {string} */ name) => (handleListsGrantPower(env) ? handleList(env?.[name]) : new Set());
 
 /** One reading of a comma list of handles, so the two lists cannot
  *  come to disagree about case or spaces. PRIVATE-REPORT: exported, the
@@ -251,6 +263,23 @@ export function handleList(raw) {
       .map((h) => h.trim().toLowerCase())
       .filter(Boolean),
   );
+}
+
+/** EVERY HANDLE A ROLE OR TITLE LIST NAMES - any `*_HANDLES` the config holds (here, staff.js OWNER_HANDLES), and the
+ *  handles DISCORD_MODERATORS and OWNER_KEYS bind - folded as the lists fold them (design doc, Weak spots: "Rename can hand
+ *  out power, because role lists are handles"). @param {any} env */
+export function listedHandles(env) {
+  const out = new Set();
+  for (const [k, v] of Object.entries(env ?? {})) {
+    if (k.endsWith('_HANDLES')) for (const h of handleList(v)) out.add(h);
+    if (k === 'DISCORD_MODERATORS' || k === 'OWNER_KEYS') {
+      for (const pair of String(v ?? '').split(',')) {
+        const h = pair.split(':')[k === 'OWNER_KEYS' ? 0 : 1]?.trim().toLowerCase();
+        if (h) out.add(h);
+      }
+    }
+  }
+  return out;
 }
 
 /** ═══ TITLE-N (2026-09-24, Mac) ═══════════════════════════════════
@@ -351,6 +380,10 @@ export const TIER_AURA = Object.freeze({
  *  next token's glyphs all read it at once. @param {any} player */
 export const staffSuspended = (player) => player?.staff_suspended === 1;
 
+/** A title's own list. One whose glyph opens the staff's commands grants a power, so it is a power list. */
+export const tierList = (/** @type {keyof typeof TIER_LISTS} */ title, /** @type {any} */ env) =>
+  STAFF_GLYPHS.includes(TIER_GLYPH[title]) ? powerList(env, TIER_LISTS[title]) : handleList(env?.[TIER_LISTS[title]]);
+
 /** Does this player hold that list's title? A guest holds none, for the developer's reason. PATREON-LINK (2026-10-01,
  *  Mac: "having to manually hand out titles ... its really hard to keep up with it"): AND a Patreon tier's title is held
  *  by the pledge too - the account's linked Patreon membership, read against PATREON_TIERS (patreon.js) - so a patron
@@ -360,7 +393,7 @@ export const holdsTier = (title, player, env) =>
   !!player.handle &&
   Object.hasOwn(TIER_LISTS, title) &&
   !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&
-  (handleList(env?.[TIER_LISTS[title]]).has(player.handle.toLowerCase()) ||
+  (tierList(title, env).has(player.handle.toLowerCase()) ||
     patreonTitlesOf(player, env).includes(title));
 
 /**

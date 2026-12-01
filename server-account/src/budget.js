@@ -116,6 +116,23 @@ export const forgetBudgetConfig = (/** @type {any} */ db) => {
   const key = keyOf(db);
   if (key) kept.delete(key);
 };
+/**
+ * STAFF'S BUDGET SET, the one write both doors make (the developers' /v1/mod/realm-budget and the staff page's
+ * settings): the line checked by budgetConfigOf, kept under `by` (a handle), and read again here at once. Answers the
+ * config kept and the row it replaced (`was`, null when none stood), or null for a line the law does not read.
+ * @param {any} db @param {unknown} value @param {number} nowS @param {string|null} by
+ */
+export async function setBudgetConfig(db, value, nowS, by) {
+  const config = budgetConfigOf(value);
+  if (!config) return null;
+  const was = await budgetRead(db).first();
+  await db
+    .prepare("INSERT INTO realm_config (key, value, at, by) VALUES ('budget', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by")
+    .bind(JSON.stringify(config), nowS, by)
+    .run();
+  forgetBudgetConfig(db);
+  return { config, was: was?.value ?? null };
+}
 /** The band a level plays in: the first whose top it does not pass, else the last. */
 export const bandOf = (/** @type {{ bands: readonly any[] }} */ config, /** @type {number} */ level) =>
   config.bands.find((b) => level <= b.upTo) ?? config.bands[config.bands.length - 1];

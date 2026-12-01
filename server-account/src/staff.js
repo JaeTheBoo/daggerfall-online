@@ -10,10 +10,10 @@
 //    private half never leaves it; the service keeps the public half (staff_keys) and checks a signature over the
 //    handle and the second it was made (staffWords). A signature works once (`last_ts`) and only within STAFF_SIG_S
 //    of the service's clock.
-// 3. The role lists the service already keeps, asked fresh on every request (titles.js): Admin is DEVELOPER_HANDLES,
-//    Moderator anyone canModerate lets in. A handle off a list is off
-//    the panel at its next click. An Admin may also add and remove Moderators from the panel: `players.staff_mod`, bound to the account, beside MODERATOR_HANDLES - the
-//    config's own stay the config's, and the panel removes only the ones it added.
+// 3. The roles, asked fresh on every request (titles.js): Admin is a developer, Moderator anyone canModerate lets in.
+//    Where Discord is the only way in, no handle list grants a role (titles.js powerList): Admin is Discord's admin role.
+//    An Admin may also add and remove Moderators from the panel: `players.staff_mod`, bound to the account, beside
+//    MODERATOR_HANDLES - the config's own stay the config's, and the panel removes only the ones it added.
 // A key is bound to the account AND the handle it was registered under, so a rename that hands a listed handle to
 // another account (0134) hands it no way in. A key forgotten or cut is REVOKED, never deleted: its row stays, so it never
 // signs in again and its spent seconds stay spent - an owner's config key too, which the config cannot bring back.
@@ -43,13 +43,16 @@
 // write than a wrong one - a clock to guess a password by, from as many addresses as an attacker holds.
 import { verifyPassword, mintRecoveryCode, canonicalCode } from './password.js';
 import { mintId, mintSecret, hashSecret, displayName, overRate, clearRate, overAccountRate } from './accounts.js';
-import { isDeveloper, canModerate, handleList, developerHandles, moderatorHandles, staffSuspended, TIER_LISTS, MOD_TIERS } from './titles.js';
+import { isDeveloper, canModerate, developerHandles, moderatorHandles, powerList, staffSuspended, tierList, MOD_TIERS } from './titles.js';
 import { isBanned, pushLaw, staffCutOrder } from './sanctions.js';
 import { staffCases, CASE_ROUTES } from './staffCases.js';
 import { staffDesk, DESK_ROUTES } from './staffDesk.js';   // STAFF-PANEL3-DESK: notes, the watchlist, your settings, and the Admins' notice, scorecard and reported notes
 import { staffPlayers, PLAYER_ROUTES } from './staffPlayers.js';
 import { staffStatus, STATUS_ROUTES } from './staffStatus.js';   // STAFF-PANEL6-STATUS: server status, its limits, Home
 import { staffRealm, REALM_ROUTES } from './staffRealm.js';
+import { staffCharacters, CHARACTER_ROUTES } from './staffCharacters.js';   // the staff page's Characters tab: Admins'
+import { staffChat, CHAT_ROUTES, CHAT_STATUS } from './staffChat.js';
+import { staffConfig, CONFIG_ROUTES, CONFIG_STATUS } from './staffConfig.js';   // the staff page's Settings: every setting the servers take at run time - Admins'   // the staff page's chat box: World chat read, a red line said - Admins'
 import { staffCensus, CENSUS_ROUTES } from './staffCensus.js';   // STAFF-PANEL4-CENSUS: the item and gold census, the contested pieces
 import { staffEconomy, ECON_ROUTES } from './staffEconomy.js';   // STAFF-PANEL3-ECON: market and trades, node activity, economy
 import { staffFollow, FOLLOW_ROUTES } from './staffFollow.js';   // STAFF-PANEL5-FOLLOW: a follow token, minted and written down
@@ -62,13 +65,21 @@ import { staffHidden, HIDDEN_ROUTES, hiddenEnd, hiddenSubOf } from './staffHidde
 import { signingKey } from './signing.js';
 import { mintHideOrder, ID_RE } from '../../src/net/identityToken.js';   // STAFF-PANEL5-CUT-FIX: a cut's hide orders
 import { staffClaude, CLAUDE_ROUTES } from './staffClaude.js';   // Claude's suggestions
-import { staffOrder, staffOrderKeys, ORDER_PATH, ORDER_KEY_ROUTES } from './staffOrder.js';   // an order signed outside the panel, and the keys that sign it
+import { staffOrder, staffOrderKeys, ORDER_PATH, ORDER_KEY_ROUTES } from './staffOrder.js';
+import { staffDiscordDoor, STAFF_DISCORD_ROUTES } from './staffDiscordDoor.js';   // the staff site's own sign-in through Discord   // an order signed outside the panel, and the keys that sign it
 import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
 import { discordLoginOf, discordGate } from './discordLogin.js';
 
 /** The header a staff session rides in - never `authorization`, which is the game's. */
 export const STAFF_SESSION_HEADER = 'x-staff-session';
+/** The `pub` of a key row the staff site's Discord sign-in made (staffDiscordDoor.js): no key, so no signature opens it. */
+export const DISCORD_DOOR_KEY_PREFIX = 'discord-door:';
+/** The game door's, retired: a game session opened staff sessions on these rows, and none of them stands now. */
+const RETIRED_DOOR_KEY_PREFIX = 'game-door:';
+const keyOf = (/** @type {any} */ row) => (typeof row?.k_pub === 'string' ? row.k_pub : '');
+/** Whether a session rides the Discord door's key row: such a session is an Admin's alone, asked on every request. */
+const doorSession = (/** @type {any} */ row) => keyOf(row).startsWith(DISCORD_DOOR_KEY_PREFIX);
 /** A session dies after this long without a staff member's own act (a poll does not count - `poll: true`). */
 export const STAFF_IDLE_S = 30 * 60;
 /** ...and this long after it opened, acts or not. */
@@ -124,6 +135,8 @@ export const STAFF_STATUS = Object.freeze({
   seq: 409, 'mend-not-negative': 409, 'mend-moved': 409, 'repair-ticket': 409, 'no-data': 409, 'no-storage': 503, 'market-gone': 409, 'bad-listing': 400,
   'staff-note': 400, 'staff-reason': 400, 'staff-remove-pending': 409, 'staff-no-piece': 409, 'staff-trail': 409, 'staff-evidence': 404, 'staff-evidence-gone': 409,
   'no-dupes': 409,   // STAFF-PURGE-DUPES: this character has no copy marks to destroy
+  // the Characters tab (staffCharacters.js): an amount out of bounds, a purse with no gold, an account with no silver
+  'bad-amount': 400, 'no-gold': 409, 'marks-none': 409, 'marks-moved': 409,
   // STAFF-SET-BANK (net/repairLaw.js applyBankSet): a record that keeps no Empire account, and a bank not the total staff read
   'bank-none': 409, 'bank-moved': 409,
   // GUILD-LETTER-FIX (net/repairLaw.js applyGuildLetter): a member already, the initiation quest still held, a letter on
@@ -146,20 +159,37 @@ export const STAFF_STATUS = Object.freeze({
   // Claude (staffClaude.js): a suggestion already decided, or not there; an order key refused (staffOrder.js)
   'no-suggestion': 404, 'suggestion-decided': 409, 'order-keys-full': 409, 'order-key-bad': 400,
   ...EVENT_STATUS,   // STAFF-EVENT (staffEvents.js): an event the law refuses, a full book, one ended, a relay that did not answer
+  ...CHAT_STATUS,
+  ...CONFIG_STATUS,   // the staff page's Settings (staffConfig.js): a setting no group names, a value its law will not read, a relay that did not answer   // the staff page's chat box (staffChat.js): words that are none or too many, a relay that did not take the order
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
   // where Discord is the only way in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
   'discord-only': 403, 'discord-again': 403,
+  // the staff site's Discord sign-in (staffDiscordDoor.js): Discord's own words, and a sign-in that ran out
+  'discord-state': 404, 'discord-declined': 403, 'discord-member': 403, 'discord-role': 403, 'discord-down': 502,
 });
+
+/** How long Discord's word on a staff member's role stands before a staff door asks Discord again, s. A role taken
+ *  away in Discord shuts every staff door within it, where the game itself asks once a day. */
+export const STAFF_DISCORD_FRESH_S = 15 * 60;
 
 /**
  * Where Discord is the only way in (discordLogin.js), whether this staff member's own account may act: null, or the
  * game's own refusal (`discord-only`, `discord-again`). The staff doors take no game session, so the game's door never
- * asks this for them: each staff door asks it here.
- * @param {any} ctx @param {any} env @param {{ id: string }} player
+ * asks this for them: each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S. A word renewed
+ * here is written onto `player` too (its `discord_admin`), so the request that renewed it reads the role anew.
+ * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number }} player
  */
 export async function staffDiscordRefusal(ctx, env, player) {
   const discord = discordLoginOf(env);
-  return discord?.only ? discordGate(ctx, discord, player.id) : null;
+  if (!discord?.only) return null;
+  const staffWord = { ...discord, freshS: Math.min(discord.freshS, STAFF_DISCORD_FRESH_S) };
+  const link = await ctx.db.prepare('SELECT checked_at FROM discord_signins WHERE player = ?').bind(player.id).first();
+  if (link && link.checked_at + staffWord.freshS >= ctx.nowS) return null;
+  const refusal = await discordGate(ctx, staffWord, player.id);
+  if (refusal) return refusal;
+  const now = await (ctx.primary ?? ctx.db).prepare('SELECT discord_admin FROM players WHERE id = ?').bind(player.id).first();
+  player.discord_admin = now?.discord_admin ?? 0;
+  return null;
 }
 
 const enc = new TextEncoder();
@@ -175,7 +205,7 @@ export function staffRole(player, env) {
   return canModerate(player, env) ? 'moderator' : null;
 }
 /** An owner: staff, and on OWNER_HANDLES. @param {any} player @param {any} env */
-export const isOwner = (player, env) => !!staffRole(player, env) && handleList(env?.OWNER_HANDLES).has(String(player.handle).toLowerCase());
+export const isOwner = (player, env) => !!staffRole(player, env) && powerList(env, 'OWNER_HANDLES').has(String(player.handle).toLowerCase());
 
 /** OWNER_KEYS, read: `handle:publicKey` pairs, the key raw Ed25519 in base64url. @param {any} env */
 export function ownerKeys(env) {
@@ -192,7 +222,7 @@ export const configKey = (player, env, pub) => typeof pub === 'string' && isOwne
 /** Every handle a role list names - the team an owner manages. @param {any} env */
 function staffHandles(env) {
   const all = new Set([...developerHandles(env), ...moderatorHandles(env)]);
-  for (const t of MOD_TIERS) for (const h of handleList(env?.[TIER_LISTS[/** @type {keyof typeof TIER_LISTS} */ (t)]])) all.add(h);
+  for (const t of MOD_TIERS) for (const h of tierList(/** @type {any} */ (t), env)) all.add(h);
   return [...all];
 }
 
@@ -386,7 +416,7 @@ export async function staffSession(ctx, env, token, { act = true } = {}) {
       .bind(nowS, hash, nowS - STAFF_TOUCH_S, nowS - STAFF_IDLE_S).run()]);
   if (!row) return null;
   const role = staffRole(row, env);
-  if (!role || row.s_expires <= nowS || row.s_act + STAFF_IDLE_S <= nowS || !row.k_handle || row.k_handle !== row.handle_lc || (row.k_cfg && !configKey(row, env, row.k_pub)) || isBanned(row, nowS)) {
+  if (!role || (doorSession(row) && role !== 'admin') || keyOf(row).startsWith(RETIRED_DOOR_KEY_PREFIX) || row.s_expires <= nowS || row.s_act + STAFF_IDLE_S <= nowS || !row.k_handle || row.k_handle !== row.handle_lc || (row.k_cfg && !configKey(row, env, row.k_pub)) || isBanned(row, nowS)) {
     // STAFF-PANEL5-HIDDEN-R2: its hidden sockets stay hidden, its game is minted nothing (staffHidden.js LAPSED_SQL), and
     // a cut or a removal finds them in the audit log (cutPush) - every other delete of a session row is the same
     await db.prepare('DELETE FROM staff_sessions WHERE token_hash = ?').bind(hash).run();
@@ -405,16 +435,46 @@ export async function staffSession(ctx, env, token, { act = true } = {}) {
 export async function staffRoute(ctx, env, path, body, { ip, token }) {
   if (path === '/v1/staff/login') return staffLogin(ctx, env, body, ip);
   if (path === '/v1/staff/enroll') return staffEnroll(ctx, env, body, ip);
+  if (STAFF_DISCORD_ROUTES.includes(path)) return staffDiscordDoor(ctx, env, path, body, ip);
   if (path === ORDER_PATH) return staffOrder(ctx, env, body, ip, (/** @type {any} */ who, /** @type {string} */ doorPath, /** @type {any} */ b) => staffDispatch(ctx, env, doorPath, b, who));
   const who = await staffSession(ctx, env, token, { act: body.poll !== true });
   if (!who) return { error: 'staff-session' };
   // as the game's sign-out does, the panel's stays open to a member Discord refuses
   if (path !== '/v1/staff/logout') {
-    const discordNo = await staffDiscordRefusal(ctx, env, who.player);
-    if (discordNo) return discordNo;
+    const gone = await staffStillHeld(ctx, env, who);
+    if (gone) return gone;
   }
   if (ORDER_KEY_ROUTES.includes(path)) return staffOrderKeys(ctx, env, path, body, who);
   return staffDispatch(ctx, env, path, body, who);
+}
+
+/**
+ * Discord's word asked again where it is the only way in, and the role read after it: null, with `who.role` and
+ * `who.owner` set anew, or the refusal. A word just renewed may have taken the role away, so this request is refused.
+ * @param {any} ctx @param {any} env @param {any} who a live staff session (staffSession)
+ */
+async function staffStillHeld(ctx, env, who) {
+  const discordNo = await staffDiscordRefusal(ctx, env, who.player);
+  if (discordNo) return discordNo;
+  const role = staffRole(who.player, env);
+  if (!role || (doorSession(who.player) && role !== 'admin')) return { error: 'staff-session' };
+  who.role = role;
+  who.owner = isOwner(who.player, env);
+  return null;
+}
+
+/**
+ * An Admin's live staff session, for a read the staff site makes beside the staff doors (the staff's measure,
+ * staffMetrics.js): `{ who }`, or the refusal a staff door gives (STAFF_STATUS its status). A read keeps no session
+ * awake: the Metrics tab reads again on its own, which is no member at work.
+ * @param {any} ctx @param {any} env @param {string|null} token
+ */
+export async function staffAdminOf(ctx, env, token) {
+  const who = await staffSession(ctx, env, token, { act: false });
+  if (!who) return { error: 'staff-session' };
+  const gone = await staffStillHeld(ctx, env, who);
+  if (gone) return gone;
+  return who.role === 'admin' ? { who } : { error: 'staff-admin' };
 }
 
 /**
@@ -464,6 +524,9 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (DESK_ROUTES.includes(path)) return staffDesk(ctx, env, path, body, who, audit);   // STAFF-PANEL3-DESK (staffDesk.js): each door checks its role
   if (PLAYER_ROUTES.includes(path)) return staffPlayers(ctx, env, path, body, who, audit);   // STAFF-PANEL3-PLAYERS: search, profile, devices, rename - Admins'
   if (STATUS_ROUTES.includes(path)) return staffStatus(ctx, env, path, body, who, audit);   // STAFF-PANEL6-STATUS (staffStatus.js)
+  if (CHARACTER_ROUTES.includes(path)) return staffCharacters(ctx, env, path, body, who, audit);
+  if (CHAT_ROUTES.includes(path)) return staffChat(ctx, env, path, body, who, audit);
+  if (CONFIG_ROUTES.includes(path)) return staffConfig(ctx, env, path, body, who, audit);
   if (REALM_ROUTES.includes(path)) return staffRealm(ctx, env, path, body, who, audit);   // STAFF-PANEL3-REALM: trade holds, rollbacks, fixes, gains, removals - Admins'
   if (CENSUS_ROUTES.includes(path)) return staffCensus(ctx, env, path, body, who, audit);   // STAFF-PANEL4-CENSUS: Admin only
   if (ECON_ROUTES.includes(path)) return staffEconomy(ctx, env, path, body, who, audit);   // STAFF-PANEL3-ECON: an Admin's alone

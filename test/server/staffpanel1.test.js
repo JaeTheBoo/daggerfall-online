@@ -82,8 +82,10 @@ test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is b
     '/v1/staff/ban', '/v1/staff/case', '/v1/staff/cases', '/v1/staff/claim', '/v1/staff/dismiss', '/v1/staff/mute', '/v1/staff/release', '/v1/staff/strikes', '/v1/staff/unban',
     // STAFF-BANNED: the Banned tab (staffCases.js)
     '/v1/staff/banned',
-    // every account with a strike standing (staffCases.js); the game door is no staff route: it takes the game's session
+    // every account with a strike standing (staffCases.js)
     '/v1/staff/struck',
+    // the staff site's own sign-in through Discord (staffDiscordDoor.js)
+    '/v1/staff/discord/start', '/v1/staff/discord/finish',
     // STAFF-PANEL3-DESK: notes, the watchlist, your settings, the notice, the scorecard, the reported notes and listings (staffDesk.js)
     '/v1/staff/notes', '/v1/staff/notes/add', '/v1/staff/watch', '/v1/staff/watch/add', '/v1/staff/watch/remove', '/v1/staff/watch/events',
     '/v1/staff/settings', '/v1/staff/settings/save', '/v1/staff/notice', '/v1/staff/ai-score', '/v1/staff/board/reported', '/v1/staff/board/moderate',
@@ -98,6 +100,13 @@ test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is b
     '/v1/staff/evidence/return',
     // STAFF-GIVE: Add an item (staffGive.js)
     '/v1/staff/item/catalogue', '/v1/staff/item/give',
+    // the staff page's Characters tab: Hold, Release and Revoke (staffRealm.js), and its reads and acts (staffCharacters.js)
+    '/v1/staff/item/hold', '/v1/staff/item/release', '/v1/staff/item/revoke', '/v1/staff/characters', '/v1/staff/character',
+    '/v1/staff/character/trends', '/v1/staff/character/items', '/v1/staff/character/gold', '/v1/staff/marks/remove',
+    // the staff page's chat box: World chat read and a red line said (staffChat.js)
+    '/v1/staff/chat/world', '/v1/staff/chat/red',
+    // the staff page's Settings (staffConfig.js)
+    '/v1/staff/config', '/v1/staff/config/set',
     // STAFF-PANEL4-CENSUS: the census and the contested pieces (staffCensus.js)
     '/v1/staff/census/find', '/v1/staff/census', '/v1/staff/census/jumps', '/v1/staff/contested', '/v1/staff/contested/piece', '/v1/staff/contested/trail',
     // STAFF-PANEL3-ECON: the economy (staffEconomy.js)

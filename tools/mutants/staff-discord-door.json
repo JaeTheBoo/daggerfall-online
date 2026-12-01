@@ -1,0 +1,182 @@
+[
+  {
+    "name": "STAFF-DISCORD-DOOR-open-without-page",
+    "file": "server-account/src/discordLogin.js",
+    "old": "if (!cfg?.only || !cfg.ready || !PAGE_RE.test(cfg.staffPage) || cfg.staffPage === cfg.page) return { error: 'not-found' };",
+    "new": "if (!cfg?.only || !cfg.ready) return { error: 'not-found' };",
+    "why": "the staff sign-in opens where no staff page is named, and sends the browser nowhere",
+    "tests": [
+      "test/server/staffdiscorddoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-DOOR-sides-crossed",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if ((row.back === cfg.staffPage && !!cfg.staffPage) !== staff) return gone;",
+    "new": "  if (false) return gone;",
+    "why": "a game sign-in opens a staff session, and a staff one a game session",
+    "tests": [
+      "test/server/staffdiscorddoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-DOOR-any-account",
+    "file": "server-account/src/staffDiscordDoor.js",
+    "old": "  if (!role) return { error: 'staff-login' };",
+    "new": "  if (false) return { error: 'staff-login' };",
+    "why": "an account on no staff list is answered as a Moderator",
+    "tests": [
+      "test/server/staffdiscorddoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-DOOR-moderator-in",
+    "file": "server-account/src/staffDiscordDoor.js",
+    "old": "  if (role !== 'admin') {",
+    "new": "  if (false) {",
+    "why": "a Moderator, no Aedra, opens a staff session on the staff site",
+    "tests": [
+      "test/server/staffdiscorddoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-DOOR-forgotten-key-back",
+    "file": "server-account/src/staffDiscordDoor.js",
+    "old": " AND handle_lc = ?3 AND revoked_at IS NULL')",
+    "new": " AND handle_lc = ?3')",
+    "why": "a door key an owner forgot opens the door again",
+    "tests": [
+      "test/server/staffdiscorddoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-DOOR-retired-session-stands",
+    "file": "server-account/src/staff.js",
+    "old": " || keyOf(row).startsWith(RETIRED_DOOR_KEY_PREFIX)",
+    "new": "",
+    "why": "a session the game door opened before it was retired still acts",
+    "tests": [
+      "test/server/staffdiscorddoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-DISCORD-DOOR-beta-unnamed",
+    "file": "infra/beta/betaConfigs.mjs",
+    "old": "    `STAFF_DISCORD_PAGE = \"${BETA_STAFF_PAGE}\"`,\n",
+    "new": "",
+    "why": "the beta's config names no staff page, so its staff site has no way in",
+    "tests": [
+      "test/server/staffdiscorddoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-METRICS-moderator-reads",
+    "file": "server-account/src/staff.js",
+    "old": "  return who.role === 'admin' ? { who } : { error: 'staff-admin' };",
+    "new": "  return { who };",
+    "why": "a Moderator's staff session reads the measure",
+    "tests": [
+      "test/server/staffmetrics_service.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-METRICS-read-keeps-awake",
+    "file": "server-account/src/staff.js",
+    "old": "  const who = await staffSession(ctx, env, token, { act: false });",
+    "new": "  const who = await staffSession(ctx, env, token);",
+    "why": "the Metrics tab, open and unread, keeps its staff session awake for good",
+    "tests": [
+      "test/server/staffmetrics_service.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-pass-from-another-tab",
+    "file": "staff/app/staffDoor.js",
+    "old": "    if (!pending || pending.state !== state || typeof pending.verifier !== 'string')",
+    "new": "    if (!pending || typeof pending.verifier !== 'string')",
+    "why": "a way back this tab did not begin is sent to the service",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-stale-session-sent",
+    "file": "staff/app/staffDoor.js",
+    "old": "    if (!fresh()) return SIGNED_OUT;\n",
+    "new": "",
+    "why": "a session past its life is sent instead of asking the member to sign in",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-read-as-game",
+    "file": "staff/app/session.js",
+    "old": "  if (staff) headers['x-staff-session'] = staff;",
+    "new": "  if (staff) headers.authorization = `Bearer ${staff}`;",
+    "why": "a Metrics read carries its session as a game sign-in",
+    "tests": [
+      "test/staff/session.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-folder-case",
+    "file": "staff/app/arena2Pick.js",
+    "old": "    const name = String(file?.name ?? '').toUpperCase();",
+    "new": "    const name = String(file?.name ?? '');",
+    "why": "a folder whose files are named in lower case gives the map nothing",
+    "tests": [
+      "test/staff/arena2pick.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-STRUCK-voided-counted",
+    "file": "server-account/src/staffCases.js",
+    "old": "AND at > ?1 AND void_at IS NULL GROUP BY target",
+    "new": "AND at > ?1 GROUP BY target",
+    "why": "a voided strike lists its account",
+    "tests": [
+      "test/server/staffstruck.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-STRUCK-window-ignored",
+    "file": "server-account/src/staffCases.js",
+    "old": ".bind(nowS - STRIKE_WINDOW_S, CASES_PAGE + 1, ...(after",
+    "new": ".bind(0, CASES_PAGE + 1, ...(after",
+    "why": "a strike past its window still lists its account",
+    "tests": [
+      "test/server/staffstruck.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-STRUCK-page-repeats",
+    "file": "server-account/src/staffCases.js",
+    "old": "${after ? 'WHERE (s.last_at, s.target) < (?3, ?4)' : ''}",
+    "new": "${after ? '' : ''}",
+    "why": "every page of the struck list is the first",
+    "tests": [
+      "test/server/staffstruck.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-players-never-quiet",
+    "file": "staff/app/model.js",
+    "old": "  if (nowMs - lastHomeMs > PLAYERS_FRESH_MS) return 0;",
+    "new": "  if (false) return 0;",
+    "why": "players stay online on the page for half an hour after the homes went quiet",
+    "tests": [
+      "test/staff/model.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PAGE-ended-session-kept",
+    "file": "staff/app/staffDoor.js",
+    "old": "if (!answer.ok && answer.error === 'staff-session') {",
+    "new": "if (false) {",
+    "why": "a session the service ended stays kept, and the tab is never asked to sign in again",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  }
+]

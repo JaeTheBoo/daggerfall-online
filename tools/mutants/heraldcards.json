@@ -127,7 +127,7 @@
   },
   {
     "name": "HERALD-CARDS-a-thread-setting-kept-unchecked",
-    "file": "server/src/index.js",
+    "file": "server/src/relaySettings.js",
     "old": "return heraldThread(v) === null ? `${k} is a Discord thread's id",
     "new": "return false ? `${k} is a Discord thread's id",
     "tests": [

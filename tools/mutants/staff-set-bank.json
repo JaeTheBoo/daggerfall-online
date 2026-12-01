@@ -132,8 +132,8 @@
   {
     "name": "STAFF-SET-BANK-the-act-unwired",
     "file": "server-account/src/review.js",
-    "old": "  if (act === 'bank') return bankAct(ctx, row, by, note, body); // STAFF-SET-BANK\n  if (act === 'letter') return letterAct(ctx, row, by, note, body); // GUILD-LETTER-FIX",
-    "new": "  if (act === 'letter') return letterAct(ctx, row, by, note, body); // GUILD-LETTER-FIX",
+    "old": "  if (act === 'bank') return told(await bankAct(ctx, row, by, note, body)); // STAFF-SET-BANK\n  if (act === 'letter') return told(await letterAct(ctx, row, by, note, body)); // GUILD-LETTER-FIX",
+    "new": "  if (act === 'letter') return told(await letterAct(ctx, row, by, note, body)); // GUILD-LETTER-FIX",
     "why": "the review's bank act is reached",
     "tests": [
       "test/server/staffsetbank.test.js"

@@ -68,8 +68,7 @@ import {
 } from './realm.js';
 import {
   budgetConfig,
-  budgetConfigOf,
-  forgetBudgetConfig,
+  setBudgetConfig,
   BUDGET_DEFAULT,
   FAUCET_KINDS,
   faucetStatement,
@@ -88,9 +87,10 @@ import {
 } from '../../src/net/repairLaw.js'; // SUMMON-REPAIR: the repair's law, the tool's too; PURSE-MEND: the mend's; STAFF-SET-BANK: the bank set's
 import { lawSigOf } from './verdict.js'; // PURSE-MEND: the signature the purse's finding stands under
 import { isHandleShaped } from '../../src/net/handleShape.js'; // SUMMON-REPAIR: an account named by its handle
+import { tellServiceMove } from './liveMove.js';
 import { wealthOf, goldOf } from './judge.js'; // STAFF-SET-BANK: and a bank's gold as the judge counts it
 import { grantsMeasure } from './grants.js'; // GRANT2: the spawn grants' measure (bible/11-Multiplayer/Spawn-Grants.md section 12)
-import { progressConfig, progressConfigOf, forgetProgressConfig, PROGRESS_LINE, PROGRESS_STREAMS } from './progress.js'; // INT17: the progression claims' line
+import { progressConfig, setProgressConfig, PROGRESS_LINE, PROGRESS_STREAMS } from './progress.js'; // INT17: the progression claims' line
 import { REALM_LETTER_TEMPLATE } from '../../src/net/realm/realmGoldLaw.js'; // HACKED-GOLD: a trade's letters, at their worth
 
 /** How long the judge's findings are kept (the hourly sweep, cron.js). */
@@ -226,32 +226,12 @@ export async function reviewAct(ctx, player, env, act, body = {}) {
     return { characters: results };
   }
   if (act === 'budget') {
-    if (body.set !== undefined) {
-      const config = budgetConfigOf(body.set);
-      if (!config) return { error: 'body' };
-      await db
-        .prepare(
-          "INSERT INTO realm_config (key, value, at, by) VALUES ('budget', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
-        )
-        .bind(JSON.stringify(config), nowS, by)
-        .run();
-      forgetBudgetConfig(db);
-    }
+    if (body.set !== undefined && !(await setBudgetConfig(db, body.set, nowS, by))) return { error: 'body' };
     return measure(db, nowS, Number.isSafeInteger(body.days) && body.days >= 1 && body.days <= 30 ? body.days : 7);
   }
   if (act === 'progress') {
     // INT17: the progression claims' line - read, and written by a developer (MEASURE first: the owner, "Measure first")
-    if (body.set !== undefined) {
-      const config = progressConfigOf(body.set);
-      if (!config) return { error: 'body' };
-      await db
-        .prepare(
-          "INSERT INTO realm_config (key, value, at, by) VALUES ('progress', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
-        )
-        .bind(JSON.stringify(config), nowS, by)
-        .run();
-      forgetProgressConfig(db);
-    }
+    if (body.set !== undefined && !(await setProgressConfig(db, body.set, nowS, by))) return { error: 'body' };
     return progressMeasure(
       db,
       nowS,
@@ -378,10 +358,17 @@ export async function reviewAct(ctx, player, env, act, body = {}) {
     ]);
     return { ok: true };
   }
-  if (act === 'repair') return repairAct(ctx, row, by, note, body);
-  if (act === 'mend') return mendAct(ctx, row, by, note, body); // PURSE-MEND
-  if (act === 'bank') return bankAct(ctx, row, by, note, body); // STAFF-SET-BANK
-  if (act === 'letter') return letterAct(ctx, row, by, note, body); // GUILD-LETTER-FIX
+  // an act that moved a playing character's record ends its game at once, so its home holds no save from before it
+  // (liveMove.js); an answer repeated from a ticket already spent moved nothing and tells nobody. `live` is said only
+  // when a game was sent to the title screen, so every other answer reads as it always did
+  const told = async (/** @type {any} */ answer) => {
+    if (!answer || 'error' in answer || answer.repeat === true || !Number.isSafeInteger(answer.seq)) return answer;
+    return (await tellServiceMove(ctx, env, row, answer.seq)) ? { ...answer, live: true } : answer;
+  };
+  if (act === 'repair') return told(await repairAct(ctx, row, by, note, body));
+  if (act === 'mend') return told(await mendAct(ctx, row, by, note, body)); // PURSE-MEND
+  if (act === 'bank') return told(await bankAct(ctx, row, by, note, body)); // STAFF-SET-BANK
+  if (act === 'letter') return told(await letterAct(ctx, row, by, note, body)); // GUILD-LETTER-FIX
   if (act === 'rollback') {
     if (row.dead_at != null) return { error: 'dead' };
     if (!row.clean_obj || !bucket) return { error: 'no-clean' };
@@ -410,7 +397,7 @@ export async function reviewAct(ctx, player, env, act, body = {}) {
     if (!moved.meta.changes) return { error: 'no-clean' };
     await staffFinding(db, row, nowS, { act: 'rollback', by, note, from: row.seq, to: row.clean_seq }).run();
     await dropObjects(bucket, [row.prev === row.clean_obj ? null : row.prev]); // the save before the one rolled away: nothing names it now
-    return { ok: true, seq: row.seq + 1 };
+    return told({ ok: true, seq: row.seq + 1 });
   }
   return { error: 'body' };
 }

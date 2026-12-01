@@ -43,7 +43,9 @@ AS_DFO
   cp -a "$BUILD/dist" "$NEW"
 fi
 
-cat > /tmp/beta-inject.mjs <<'NODE'
+# The step's script lives in a folder only root can open, so no other user can write it before node runs it as root.
+INJECT=$(mktemp -d)
+cat > "$INJECT/beta-inject.mjs" <<'NODE'
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const file = `${process.argv[2]}/play/index.html`;
 // charhome=1 keeps the character in its home on the relay. A tester turns it off with charhome=0.
@@ -57,21 +59,25 @@ if(c)history.replaceState(null,'',location.pathname+'?'+q+location.hash);
 }catch(e){}})();</script>`;
 const put = (to, what) => {
   let html = readFileSync(to, 'utf8');
-  html = html.replace(/<script data-beta>[\s\S]*?<\/script>/, '');
+  html = html.replace(/<script data-beta[^>]*>[\s\S]*?<\/script>\n?/, '');
   if (!/<head[^>]*>/i.test(html)) throw new Error('no head in the page');
   writeFileSync(to, html.replace(/<head[^>]*>/i, (h) => `${h}\n${what}`));
 };
 put(file, tag);
-// The staff page reads the same account service. It is opened without the game's page first, so it is told too;
-// a build from before the page has none.
+// The staff page reads the same account service. It stands on its own site, where no game page tells it, so it is
+// told too; a build from before the page has none. Its word is a file, since the page's policy runs no inline script,
+// served at the staff site's /beta.js.
 const staff = `${process.argv[2]}/staff/index.html`;
-const staffTag = `<script data-beta>(function(){try{
-localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev');
-}catch(e){}})();</script>`;
-if (existsSync(staff)) put(staff, staffTag);
+if (existsSync(staff)) {
+  writeFileSync(`${process.argv[2]}/staff/beta.js`, "try{localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev')}catch(e){}\n");
+  put(staff, '<script data-beta src="/beta.js"></script>');
+}
+// The Discord sign-in's return page collects a sign-in from the same service, so it is told too.
+const discord = `${process.argv[2]}/discord/index.html`;
+if (existsSync(discord)) put(discord, `<script data-beta>(function(){try{localStorage.setItem('dagger.account.service','https://beta-accounts.daggerfalljs.dev');}catch(e){}})();</script>`);
 NODE
-node /tmp/beta-inject.mjs "$NEW"
-rm -f /tmp/beta-inject.mjs
+node "$INJECT/beta-inject.mjs" "$NEW"
+rm -rf "$INJECT"
 chown -R root:root "$NEW"
 chmod -R a+rX "$NEW"
 if [ "$NEW" != "$WWW" ]; then
@@ -88,8 +94,15 @@ mkdir -p "$CLIENT"
 
 # Each part writes its own site, and the Caddyfile gathers them: on the VPS it does nothing else.
 mkdir -p /etc/caddy/sites
+# The staff tools stand on a site of their own, so no script of the game's pages runs beside them or reads what they
+# keep. The staff site runs only its own scripts, talks to itself and the beta's account service alone, and is never
+# shown inside another page. The staff page is its root; it serves that and the build's shared files, nothing else.
+STAFF_SITE=staff.beta.daggerfalljs.dev
+STAFF_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://beta-accounts.daggerfalljs.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 cat > /etc/caddy/sites/page.caddy <<EOF
 beta.daggerfalljs.dev {
+	@staff path /staff /staff/*
+	redir @staff https://$STAFF_SITE/ 308
 	handle_path /client/* {
 		root * $CLIENT
 		header /latest.yml Cache-Control no-cache
@@ -99,6 +112,30 @@ beta.daggerfalljs.dev {
 		root * $WWW
 		encode zstd gzip
 		file_server
+	}
+}
+$STAFF_SITE {
+	header {
+		Content-Security-Policy "$STAFF_POLICY"
+		X-Frame-Options DENY
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Strict-Transport-Security max-age=31536000
+	}
+	@old path /staff /staff/*
+	redir @old / 308
+	@page path / /beta.js
+	header @page Cache-Control no-cache
+	rewrite / /staff/index.html
+	rewrite /beta.js /staff/beta.js
+	@served path /staff/index.html /staff/beta.js /assets/*
+	handle @served {
+		root * $WWW
+		encode zstd gzip
+		file_server
+	}
+	handle {
+		respond 404
 	}
 }
 EOF

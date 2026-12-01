@@ -20,6 +20,9 @@ import { displayName } from './accounts.js';
 import { pushLaw } from './sanctions.js';
 import { signingKey } from './signing.js';
 import { mintStaffEventOrder } from '../../src/net/identityToken.js';
+import { stageToyboxEvent, DEV_EVENT_ACT } from './toyboxStaging.js';
+import { confirmedSeats } from './townSeats.js';
+import { staffAbyssAsk } from '../../src/net/staffEvent/staffEventLaw.js';
 import {
   validStaffEvent,
   staffEventFault,
@@ -44,7 +47,15 @@ export const EVENT_STATUS = Object.freeze({
   'event-gone': 404,
   'event-relay': 503,
   'event-live': 409,
+  'event-relay-old': 409,
+  // an Abyss Dungeon raised now: one stands on that lane already, or the lane or region is not one it may rise in
+  'event-abyss-standing': 409,
+  'event-abyss-lane': 400,
+  'event-abyss-region': 400,
 });
+
+/** The seats' battles the Events tab lists: those not yet over that start within this long, seconds. */
+export const SEAT_BATTLES_AHEAD_S = 7 * 24 * 3600;
 
 /** An event's id: ten of [a-z0-9], from the service's randomness. @param {(b: Uint8Array) => void} rand */
 export function mintEventId(rand) {
@@ -182,7 +193,7 @@ export async function staffEvents(ctx, env, path, body, who, audit) {
         said = s;
       },
     ); // a refusal's body too: the hub's why
-    return { took, l: said?.l ?? null, why: said?.why ?? null, bd: Array.isArray(said?.bd) ? said.bd : [] };
+    return { took, l: said?.l ?? null, why: said?.why ?? null, bd: Array.isArray(said?.bd) ? said.bd : [], w: said?.w ?? null };
   };
   /** The rows the book no longer names, ended there; the ones it names, their meter kept. @param {Map<string, any>} book */
   const settle = async (book, boards = []) => {
@@ -241,6 +252,9 @@ export async function staffEvents(ctx, env, path, body, who, audit) {
       next: rows.length > STAFF_EVENTS_PAGE ? page.at(-1).n : null,
       relay: before ? null : !!said?.took,
       max: STAFF_EVENTS_MAX,
+      // the world's other events, the hub's (server/src/staffWorld.js), and the seats' battles, this service's own
+      world: before ? null : (said?.w ?? null),
+      seats: before ? null : await seatBattles(db, nowS),
     };
   }
   if (path !== '/v1/staff/event') return { error: 'not-found' };
@@ -285,6 +299,32 @@ export async function staffEvents(ctx, env, path, body, who, audit) {
     return { ok: true, event: shown(row, book.get(id)) };
   }
 
+  if (body.op === 'toybox') {
+    // AN INVASION OR A DRAGON ATTACK from the staff page: the toybox's own staging (devEvents.js), an Admin's alone as
+    // every door here is, its audit row on this session's key
+    const made = await stageToyboxEvent(ctx, env, me, { kind: body.kind, city: body.city, family: body.family }, (detail, outcome = 'ok') =>
+      audit(DEV_EVENT_ACT, null, detail, { outcome }),
+    );
+    if ('error' in made) return made;
+    const row = await db.prepare('SELECT rowid AS n, * FROM staff_events WHERE id = ?').bind(made.event.id).first();
+    return { ok: true, event: row ? shown(row, null) : null };
+  }
+
+  if (body.op === 'abyss') {
+    // AN ABYSS DUNGEON RAISED NOW on a lane with none standing (server/src/staffWorld.js raiseAbyss), an Admin's alone as
+    // every door here is; its audit row says the lane and region asked, and the hub's refusal when it refused
+    const asked = staffAbyssAsk({ ln: body.lane, rg: body.region });
+    if (!asked) return { error: 'event-abyss-lane' };
+    const said = await ask({ op: 'abyss', ev: asked });
+    if (!said.took) {
+      const why = typeof said.why === 'string' && /^abyss-(standing|lane|region)$/.test(said.why) ? `event-${said.why}` : 'event-relay';
+      await audit('abyss-start', null, { lane: asked.ln, region: asked.rg, error: why }, { outcome: 'failed' }).run();
+      return { error: why };
+    }
+    await audit('abyss-start', null, { lane: asked.ln, region: asked.rg }).run();
+    return { ok: true, world: said.w };
+  }
+
   if (body.op === 'clear') {
     // EVENT-CLEAR: the history alone - the hub is not asked, a live or starting row is never taken
     const all = body.all === 1;
@@ -326,4 +366,38 @@ export async function staffEvents(ctx, env, path, body, who, audit) {
     return { ok: true, event: shown(now, book.get(body.id)) };
   }
   return { error: 'body' };
+}
+
+/**
+ * The seats' battles not yet over that start within SEAT_BATTLES_AHEAD_S - sieges, tourneys and revolts - each with its
+ * seat's name, region and pixel as the witnesses confirmed them (townSeats.js confirmedSeats). A seat no longer confirmed
+ * is listed with no place.
+ * @param {any} db @param {number} nowS
+ */
+export async function seatBattles(db, nowS) {
+  const rows =
+    (
+      await db
+        .prepare(
+          "SELECT week, key, kind, tier, starts_at, ends_at, state FROM town_seat_battles WHERE state = 'scheduled' AND ends_at > ?1 AND starts_at < ?2 ORDER BY starts_at LIMIT 64",
+        )
+        .bind(nowS, nowS + SEAT_BATTLES_AHEAD_S)
+        .all()
+    )?.results ?? [];
+  if (!rows.length) return [];
+  const seats = await confirmedSeats(db, nowS);
+  return rows.map((row) => {
+    const seat = seats.get(Number(row.key));
+    return {
+      key: Number(row.key),
+      kind: row.kind,
+      tier: row.tier,
+      startsAt: row.starts_at,
+      endsAt: row.ends_at,
+      name: seat?.name ?? null,
+      region: seat?.region ?? null,
+      px: seat ? seat.pixel[0] : null,
+      py: seat ? seat.pixel[1] : null,
+    };
+  });
 }

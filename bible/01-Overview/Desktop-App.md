@@ -238,9 +238,9 @@ A realm with no entrance is played through the shell, in three parts.
   once, and any other file once a build, named by the page's build tag. So the copy plays the build the realm's
   servers seat. With the host away, what is kept is served.
 - **The launcher** is the website's entrance (`app/launcher/ptr.html`): the realm's name over one Discord button.
-  `app/lib/realmSignIn.cjs` begins the sign-in, opens Discord in the player's browser, and asks the realm's account
-  service for the session until Discord answers. The session is kept in the shell's file store, where the game reads
-  it. Play is not heard before the sign-in.
+  `app/lib/realmSignIn.cjs` begins the sign-in and opens Discord in the player's browser, which comes back to the
+  launcher with a one-time pass (below). The session is kept in the shell's file store, where the game reads it. Play
+  is not heard before the sign-in.
 - **Addresses.** The shell writes the realm's account service where the game keeps it, and loads the play page told
   the realm's relay and game server.
 - **Packing.** `npm run dist:ptr` in `app/`, with no game built first. It runs `node scripts/ptrShell.mjs`, which
@@ -248,6 +248,12 @@ A realm with no entrance is played through the shell, in three parts.
   and then `electron-builder --config ptr.builder.json`, which packs that copy and never the source. A packed
   app's files can be read by anyone who holds the installer, so they carry no comments. `DAGGER_REALM=ptr` runs an
   unpacked shell as the realm's copy.
+
+**The way back from Discord.** The account service sends the browser back to a loopback address the app listens on
+(`app/lib/discordBack.cjs`, RFC 8252), with a one-time pass the launcher collects the session with. The game's own
+sign-in card does the same through the shell (`daggerShell.discordBack`), since a page cannot listen on a port. A
+loopback address names the computer that finished Discord's page, so a sign-in begun elsewhere sends its pass to
+nobody who began it.
 
 ## Rules
 

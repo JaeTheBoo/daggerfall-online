@@ -69,7 +69,11 @@ test("the beta deploy checks the relay with the relay's own files and judge addr
   const at = lines.findIndex((l) => !l.trim().startsWith('#') && l.includes('infra/beta/relayPreflight.mjs'));
   assert.ok(at > 0, 'the deploy runs the check');
   assert.ok(at > lines.indexOf('AS_DFO'), 'once the config step has written the keys and the toml');
-  const unit = lines.findIndex((l) => !l.trim().startsWith('#') && /\bsystemctl\b/.test(l));
+  // the staff page's settings door is stopped while the run edits the files it writes, and its trap starts it again
+  // however the run ends, so a check that stops the run leaves it as it was too
+  const doorStop = lines.indexOf('systemctl stop dfo-beta-settings >/dev/null 2>&1 || true');
+  assert.equal(lines[doorStop + 1], "trap 'systemctl start dfo-beta-settings >/dev/null 2>&1 || true' EXIT", 'the door is put back however the run ends');
+  const unit = lines.findIndex((l, i) => !l.trim().startsWith('#') && /\bsystemctl\b/.test(l) && i !== doorStop && i !== doorStop + 1);
   assert.ok(unit > at, 'before the first unit is stopped or started');
   const check = lines[at];
   assert.ok(check.startsWith('sudo -u dfo -H bash -c "cd $APP && node '), "as the beta's user, from the repository's root");

@@ -495,9 +495,9 @@
   },
   {
     "name": "EGDUR-any-drain-word-taken",
-    "file": "server/src/index.js",
-    "old": "return v === 'on' || v === 'off' ? null : 'egDrain is on",
-    "new": "return v != null ? null : 'egDrain is on",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (k === 'egDrain') return onOrOff(k, v,",
+    "new": "  if (k === 'egDrain') return v != null ? null : onOrOff(k, v,",
     "tests": [
       "test/net/eliteGates/egdur_relay.test.js"
     ]

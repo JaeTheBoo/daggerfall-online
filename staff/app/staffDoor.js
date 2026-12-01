@@ -1,13 +1,33 @@
-// The Actions tab's staff session. It is opened at the service's game door with this browser's game sign-in, kept
-// in the tab's own session storage so it ends with the tab, and sent as `x-staff-session` on each staff request.
-// A session the service has ended is opened again once, so a member who idled past its 30 minutes is not stopped.
-// The service asks the role again on every request; this module only carries the token.
+// The staff site's staff session. It is opened by the site's own Discord sign-in: the browser goes to Discord and
+// comes back to this page with a one-time pass, which the service trades for a staff session. The session is kept in
+// the tab's own session storage, so it ends with the tab, and is sent as `x-staff-session` on each staff request. No
+// game sign-in opens it. The service asks the role again on every request; this module only carries the token.
 
-/** The service's game door (server-account/src/staffGameDoor.js) and the header a staff request carries. */
-export const GAME_DOOR_PATH = '/v1/staff/game-door';
+/** The service's Discord sign-in for the staff site (server-account/src/staffDiscordDoor.js) and its header. */
+export const DISCORD_START_PATH = '/v1/staff/discord/start';
+export const DISCORD_FINISH_PATH = '/v1/staff/discord/finish';
 export const STAFF_SESSION_HEADER = 'x-staff-session';
 /** Where the tab keeps its staff session: session storage, so a closed tab forgets it. */
 export const STAFF_TOKEN_KEY = 'dagger.staff.session';
+/** Where the tab keeps a sign-in under way, while the browser is at Discord: its state and its verifier. */
+export const DISCORD_PENDING_KEY = 'dagger.staff.discord';
+
+const base64url = (/** @type {Uint8Array} */ bytes) => globalThis.btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+/** A PKCE pair: a random verifier the tab keeps, and its SHA-256 the service is told. @param {Crypto} [crypto] */
+export async function pkcePair(crypto = globalThis.crypto) {
+  const verifier = base64url(crypto.getRandomValues(new Uint8Array(32)));
+  const challenge = base64url(new Uint8Array(await crypto.subtle.digest('SHA-256', new globalThis.TextEncoder().encode(verifier))));
+  return { verifier, challenge };
+}
+
+/** The state and pass Discord's way back put in this page's fragment, or null. @param {string} hash */
+export function discordReturnOf(hash) {
+  const said = new URLSearchParams(String(hash ?? '').replace(/^#/, ''));
+  const state = said.get('state');
+  const pass = said.get('pass');
+  return state && pass ? { state, pass } : null;
+}
 
 /**
  * One POST of JSON to the service. Answers `{ ok: true, data, status }` or `{ ok: false, error, status }`; a request
@@ -36,71 +56,99 @@ export async function postJson({ fetch, base, headers = {} }, path, body) {
   return { ok: true, data, status: response.status };
 }
 
-/** The staff session a tab kept, or null. A shape, not a truth: only the service says whether it holds. */
-export function keptSession(tabStorage) {
+/** A JSON record a tab kept under `key`, or null. A shape, not a truth. @param {any} tabStorage @param {string} key */
+function keptRecord(tabStorage, key) {
   try {
-    const kept = JSON.parse(tabStorage?.getItem?.(STAFF_TOKEN_KEY) ?? 'null');
-    return typeof kept?.session === 'string' && kept.session ? kept : null;
+    const kept = JSON.parse(tabStorage?.getItem?.(key) ?? 'null');
+    return kept && typeof kept === 'object' ? kept : null;
   } catch {
     return null;
   }
 }
 
+/** The staff session a tab kept, or null. Only the service says whether it holds. @param {any} tabStorage */
+export function keptSession(tabStorage) {
+  const kept = keptRecord(tabStorage, STAFF_TOKEN_KEY);
+  return typeof kept?.session === 'string' && kept.session ? kept : null;
+}
+
+/** The answer for a tab that holds no staff session the service still holds: sign in again. */
+const SIGNED_OUT = Object.freeze({ ok: false, error: 'auth', status: 401 });
+
 /**
  * The tab's door to the staff routes.
  * @param {{
  *   fetch: typeof fetch, base: string, tabStorage: any,
- *   gameSession: () => ({ secret: string } | null),
- *   now?: () => number,
+ *   go?: (url: string) => void, crypto?: Crypto, now?: () => number,
  *   mockAnswer?: (path: string, body: any) => any,
- * }} deps `mockAnswer` answers for the service while the page shows made-up numbers, and null otherwise
+ * }} deps `go` sends the browser to Discord; `mockAnswer` answers for the service while the page shows made-up
+ * numbers, and null otherwise
  */
-export function createStaffDoor({ fetch, base, tabStorage, gameSession, now = () => Date.now(), mockAnswer = () => null }) {
+export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalThis.location.assign(url), crypto = globalThis.crypto, now = () => Date.now(), mockAnswer = () => null }) {
   let held = keptSession(tabStorage);
 
-  const keep = (session) => {
-    held = session;
+  const store = (/** @type {string} */ key, /** @type {any} */ value) => {
     try {
-      if (session) tabStorage?.setItem?.(STAFF_TOKEN_KEY, JSON.stringify(session));
-      else tabStorage?.removeItem?.(STAFF_TOKEN_KEY);
+      if (value) tabStorage?.setItem?.(key, JSON.stringify(value));
+      else tabStorage?.removeItem?.(key);
     } catch {
-      // a tab that keeps nothing asks the door again on its next request
+      // a tab that keeps nothing signs in again on its next load
     }
   };
+  const keep = (/** @type {any} */ session) => {
+    held = session;
+    store(STAFF_TOKEN_KEY, session);
+  };
+  const fresh = () => !!held && Number.isFinite(held.expiresAt) && held.expiresAt * 1000 > now();
 
-  /** The game door, asked with the game's own session. */
+  /** The session the tab holds, as the tabs ask for it: `{ ok, data }`, or `auth` where the tab must sign in. */
   async function open() {
-    const mocked = mockAnswer(GAME_DOOR_PATH, {});
+    const mocked = mockAnswer('/v1/staff/me', {});
     if (mocked) {
       keep(mocked.data);
       return { ok: true, data: held };
     }
-    const game = gameSession();
-    if (!game?.secret) return { ok: false, error: 'auth', status: 401 };
-    const answer = await postJson({ fetch, base, headers: { authorization: `Bearer ${game.secret}` } }, GAME_DOOR_PATH, {});
+    return fresh() ? { ok: true, data: held } : SIGNED_OUT;
+  }
+
+  /** Discord's sign-in begun: the state and verifier kept in the tab, and the browser sent on to Discord. */
+  async function begin() {
+    const { verifier, challenge } = await pkcePair(crypto);
+    const answer = await postJson({ fetch, base }, DISCORD_START_PATH, { challenge });
     if (!answer.ok) return answer;
+    const { state, url } = answer.data;
+    if (typeof state !== 'string' || typeof url !== 'string' || !url.startsWith('https://')) return { ok: false, error: 'server' };
+    store(DISCORD_PENDING_KEY, { state, verifier });
+    go(url);
+    return { ok: true, data: null };
+  }
+
+  /**
+   * The sign-in Discord sent this tab back from, finished once: the staff session kept. The tab's pending record is
+   * spent first, so a reload never sends the pass again.
+   * @param {{ state: string, pass: string }} back
+   */
+  async function collect({ state, pass }) {
+    const pending = keptRecord(tabStorage, DISCORD_PENDING_KEY);
+    store(DISCORD_PENDING_KEY, null);
+    if (!pending || pending.state !== state || typeof pending.verifier !== 'string') return { ok: false, error: 'discord-state', status: 404 };
+    const answer = await postJson({ fetch, base }, DISCORD_FINISH_PATH, { state, verifier: pending.verifier, pass });
+    if (!answer.ok) return answer;
+    if (answer.data.pending || typeof answer.data.session !== 'string') return { ok: false, error: 'discord-state', status: 404 };
     const { session, role, handle, owner, expiresAt } = answer.data;
     keep({ session, role, handle, owner: !!owner, expiresAt });
     return { ok: true, data: held };
   }
 
-  const fresh = () => !!held && Number.isFinite(held.expiresAt) && held.expiresAt * 1000 > now();
-
-  /** One staff request, the session opened first when the tab holds none that is still within its life. */
-  async function call(path, body = {}) {
+  /** One staff request with the tab's session. One the service has ended is forgotten, and the tab signs in again. */
+  async function call(/** @type {string} */ path, body = {}) {
     const mocked = mockAnswer(path, body);
     if (mocked) return mocked;
-    if (!fresh()) {
-      const opened = await open();
-      if (!opened.ok) return opened;
-    }
-    const send = () => postJson({ fetch, base, headers: { [STAFF_SESSION_HEADER]: held.session } }, path, body);
-    let answer = await send();
+    if (!fresh()) return SIGNED_OUT;
+    const answer = await postJson({ fetch, base, headers: { [STAFF_SESSION_HEADER]: held.session } }, path, body);
     if (!answer.ok && answer.error === 'staff-session') {
       keep(null);
-      const opened = await open();
-      if (!opened.ok) return opened;
-      answer = await send();
+      return SIGNED_OUT;
     }
     return answer;
   }
@@ -112,5 +160,5 @@ export function createStaffDoor({ fetch, base, tabStorage, gameSession, now = ()
     if (session && !mockAnswer('/v1/staff/logout', {})) await postJson({ fetch, base, headers: { [STAFF_SESSION_HEADER]: session } }, '/v1/staff/logout', {});
   }
 
-  return { open, call, signOut, who: () => held };
+  return { open, begin, collect, call, signOut, signedIn: fresh, session: () => (fresh() ? held.session : null), who: () => held };
 }

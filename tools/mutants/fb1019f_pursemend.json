@@ -56,8 +56,8 @@
   {
     "name": "PURSE-MEND-the-act-unwired",
     "file": "server-account/src/review.js",
-    "old": "  if (act === 'mend') return mendAct(ctx, row, by, note, body); // PURSE-MEND\n  if (act === 'bank') return bankAct(ctx, row, by, note, body); // STAFF-SET-BANK",
-    "new": "  if (act === 'bank') return bankAct(ctx, row, by, note, body); // STAFF-SET-BANK",
+    "old": "  if (act === 'mend') return told(await mendAct(ctx, row, by, note, body)); // PURSE-MEND\n  if (act === 'bank') return told(await bankAct(ctx, row, by, note, body)); // STAFF-SET-BANK",
+    "new": "  if (act === 'bank') return told(await bankAct(ctx, row, by, note, body)); // STAFF-SET-BANK",
     "tests": [
       "test/net/fb1019f_pursemend.test.js"
     ]

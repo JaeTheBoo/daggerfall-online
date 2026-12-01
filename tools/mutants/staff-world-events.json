@@ -1,0 +1,132 @@
+[
+  {
+    "name": "STAFF-WORLD-abyss-over-a-standing-one",
+    "file": "server/src/staffWorld.js",
+    "old": "  if (current && sdPhase(current, now) !== 'gone') return { ok: false, why: 'standing' };\n",
+    "new": "",
+    "why": "a second Hollow is raised over one that stands, said as the wrong refusal",
+    "tests": [
+      "test/server/staffworld_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-abyss-townless",
+    "file": "src/net/superDungeon/sdLaw.js",
+    "old": "|| TOWNLESS.has(region)) return null;",
+    "new": ") return null;",
+    "why": "a Hollow rises in a region with no town to rise by",
+    "tests": [
+      "test/server/staffworld_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-abyss-bad-shape",
+    "file": "server/src/staffEvents.js",
+    "old": "if (!ask) return { ok: false, why: 'abyss-lane' };",
+    "new": "if (!ask) return { ok: false, why: 'abyss-region' };",
+    "why": "a shape the law refuses is said as a region",
+    "tests": [
+      "test/server/staffworld_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-order-carries-an-id",
+    "file": "src/net/identityToken.js",
+    "old": "if (c.op === 'abyss') return c.ei === undefined && staffAbyssAsk(c.ev) !== null;",
+    "new": "if (c.op === 'abyss') return staffAbyssAsk(c.ev) !== null;",
+    "why": "an Abyss order carries an event id it has no use for",
+    "tests": [
+      "test/server/staffworld_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-door-drops-the-world",
+    "file": "server/src/index.js",
+    "old": "{ l: said.l, w: said.w ?? null }",
+    "new": "{ l: said.l }",
+    "why": "the law door drops the hub's world",
+    "tests": [
+      "test/server/staffworld_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-service-drops-the-world",
+    "file": "server-account/src/staffEvents.js",
+    "old": "world: before ? null : (said?.w ?? null),",
+    "new": "world: null,",
+    "why": "the page never hears the hub's world",
+    "tests": [
+      "test/server/staffworld_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-abyss-refusal-unsaid",
+    "file": "server-account/src/staffEvents.js",
+    "old": "/^abyss-(standing|lane|region)$/.test(said.why) ? `event-${said.why}` : 'event-relay'",
+    "new": "'event-relay'",
+    "why": "the hub's reason a Hollow was refused is said as the relay's silence",
+    "tests": [
+      "test/server/staffworld_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-battles-over-listed",
+    "file": "server-account/src/staffEvents.js",
+    "old": "state = 'scheduled' AND ends_at > ?1 AND starts_at < ?2",
+    "new": "state = 'scheduled' AND starts_at < ?2",
+    "why": "a battle long over is listed",
+    "tests": [
+      "test/server/staffworld_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-page-gate-seals-late",
+    "file": "staff/app/worldEvents.js",
+    "old": "if (nowMs < gate.sealAt) return { phase: 'open'",
+    "new": "if (nowMs <= gate.sealAt) return { phase: 'open'",
+    "why": "a gate reads open at its seal's own instant",
+    "tests": [
+      "test/staff/staffworld_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-page-ketch-departs-late",
+    "file": "staff/app/worldEvents.js",
+    "old": "if (nowMs < ketch.departAt) return { phase: 'docked'",
+    "new": "if (nowMs <= ketch.departAt) return { phase: 'docked'",
+    "why": "a ketch reads docked at her law's departure",
+    "tests": [
+      "test/staff/staffworld_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-page-dragon-before-landing",
+    "file": "staff/app/worldEvents.js",
+    "old": "Number.isFinite(dragon?.landAt) && dragon.landAt <= nowMs",
+    "new": "Number.isFinite(dragon?.landAt)",
+    "why": "a dragon the hub said early is shown before it lands",
+    "tests": [
+      "test/staff/staffworld_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-page-placeless-marker",
+    "file": "staff/app/worldEvents.js",
+    "old": "if (!Number.isFinite(row.x) || !Number.isFinite(row.y)) return null;",
+    "new": "if (false) return null;",
+    "why": "an event with no place gets a marker anyway",
+    "tests": [
+      "test/staff/staffworld_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-WORLD-page-resting-lanes-each",
+    "file": "staff/app/worldEvents.js",
+    "old": "const resting = (world?.abyss ?? []).filter((abyss) => abyss.phase === 'gone');",
+    "new": "const resting = [];",
+    "why": "the lanes at rest are not said at all",
+    "tests": [
+      "test/staff/staffworld_page.test.js"
+    ]
+  }
+]

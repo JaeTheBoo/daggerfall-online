@@ -153,6 +153,23 @@ export const forgetProgressConfig = (/** @type {any} */ db) => {
   const key = keyOf(db);
   if (key) kept.delete(key);
 };
+/**
+ * STAFF'S PROGRESSION LINE SET, the one write both doors make (the developers' /v1/mod/realm-progress and the staff
+ * page's settings): the line checked by progressConfigOf, kept under `by` (a handle), and read again here at once.
+ * Answers the config kept and the row it replaced (`was`, null when none stood), or null for a line the law does not read.
+ * @param {any} db @param {unknown} value @param {number} nowS @param {string|null} by
+ */
+export async function setProgressConfig(db, value, nowS, by) {
+  const config = progressConfigOf(value);
+  if (!config) return null;
+  const was = await db.prepare("SELECT value FROM realm_config WHERE key = 'progress'").first();
+  await db
+    .prepare("INSERT INTO realm_config (key, value, at, by) VALUES ('progress', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by")
+    .bind(JSON.stringify(config), nowS, by)
+    .run();
+  forgetProgressConfig(db);
+  return { config, was: was?.value ?? null };
+}
 
 /**
  * INT16: THE SEAT A CLAIM IS ASKED OF - the account's realm character holding its lease, alive. Answers null when it may

@@ -44,10 +44,11 @@ same numbers. A year of one key by the hour is under nine thousand rows.
 **The sweep.** The hour's cron runs `sweepMetrics` inside its `staff-chat` job, so no job's share of a firing shrinks: the final hours rolled up, then each
 table's rows past their keep, 5,000 rows a statement, within the job's share of the firing.
 
-**Who reads.** The reads take the account's own session, `Authorization: Bearer <secret>`, as `GET /v1/account`
-does. No session answers 401 `auth`. An account that is not a developer (`titles.js` `isDeveloper`) answers 403
-`staff-admin`. On the beta the Discord role Aedra makes one. It is asked on every request, behind the account's
-rate limit, with the service's usual CORS headers. A banned or frozen account is refused as on any door.
+**Who reads.** The reads take an Admin's staff session, `x-staff-session`, as the staff doors do (`staff.js`
+`staffAdminOf`). No session, or one the service no longer holds, answers 401 `staff-session`. A Moderator's answers
+403 `staff-admin`. On the beta the Discord role Aedra makes an Admin, and Discord's word is asked again as at every
+staff door. A game session reads nothing here, so no script on the game's pages does. The answers carry the
+service's usual CORS headers.
 
 **The reads.** All are `GET` and answer JSON. `from` and `to` are in ms; unnamed, the span is the last hour.
 
@@ -87,7 +88,8 @@ points), `kinds`, `filter`, `limit` or `before`.
 **The fake feed.** `tools/metricsFake.mjs` posts made-up batches through the two real doors: players rising and
 falling, a tick spike with a crowded room, gold, loot and a scatter of events at real rooms. The seed and the
 minute alone decide a batch, so a minute told again is known. With `--stand` it stands a local account service with
-the measure on, an admin and a plain account, and hours of older minutes written straight into its database.
+the measure on, an admin and a plain account, and hours of older minutes written straight into its database. The
+admin is the stand's owner, and its staff session is in `metrics-dev.json`.
 
 ```sh
 node tools/metricsFake.mjs --stand --history 48

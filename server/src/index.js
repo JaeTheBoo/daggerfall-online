@@ -183,9 +183,10 @@ import { followNoted, withoutRoom, followHello, followJoined, followLeft, follow
 import { FOLLOW_INTERNAL_SAY } from '../../src/net/staffFollow.js';
 import { RESTART_PATH, RESTART_INTERNAL, restartDoor, restartInternal } from './restartNotice.js';
 import { takeStaffMessage } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: a staff message's nudge, to one account's own hub sockets
+import { takeStaffChatLaw, staffChatAtDoor, keepWorldLine, isStaffChatKind } from './staffChat.js';   // the staff page's red line and its read of World chat
 import { cellDoor, cellCall, nodeHeard, cellLevelOf, coverOf, inCover, junkOutsideCover, atCover, cellsWelcome } from './cellNodes.js';   // COST-2: a cell's node, the directory, the node an object is told; part two: a call that names a cell, through the tree
 import { cellDoors, cellTell, cellDoorShut, isCellDirectory, cellPlanAlarm } from './cellMoves.js';   // COST-2 part two: the tree moves - the directory's and a node's doors, the counts, the cell door, the directory's alarm
-import { isCoarseNode, cellSeedOf } from '../../src/net/cellTree.js';   // COST-2: a coarse node is the Worker's name for an object, never a page's room; part two: the cellSeed setting read
+import { isCoarseNode } from '../../src/net/cellTree.js';   // COST-2: a coarse node is the Worker's name for an object, never a page's room; part two: the cellSeed setting read
 import { staffNetFrame, staffNetClosed, staffFoesSeen, staffFoesStripped, staffReactAsk, staffReactPose, staffLeft } from './staffFeeds.js';   // STAFF-PANEL5-FEEDS: the Staff Panel's counts - network bursts, monsters, an encounter's reaction (off until their URLs are set)
 import { hiddenMay, hiddenAsked, seatsTaken, hiddenSeats, hiddenHello, hiddenPose, hiddenLapse, hiddenEntered, isHidden } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff spectator, named by nobody
 import { ghostFrame, ghostHello, ghostHides } from './staffGhost.js';   // the toybox's ghost: seen by developers and moderators alone
@@ -283,7 +284,6 @@ import { applyCrystalHit, applyHostHit, applyHeal, healRef, earnedBy, receiptPor
 import { mintReceipt, importReceiptKey, readReceipt, RECEIPT_TTL_S } from '../../src/net/gate/gateReceipt.js';
 import { titheReceipted } from './gateTithe.js';   // a Tithe-Imp's tithe carries the relay's receipt, for the home to roll
 import { bodyConfig, bodyStruck, bodySaid, bodyHealed, bodyLife, bodyCensus, bodyMeasure, bodyOut, bodyDown, bodyTellOwed, HULL_REFLOAT, BODY_TRAIL_MS, BODY_TRAIL_MAX } from '../../src/net/bossBody.js';   // INT11: the body counted
-import { BODY_DEFAULT, BODY_LINE_MAX } from '../../src/net/bossBody.js';   // AUDIT SCALE II R1-4: a relay setting's line, refused past it in words
 import { GATE_SEAM, SD_SEAM, SERPENT_SEAM } from '../../src/net/bossSeam.js';   // EG-H3 (EG3): THE BOSS SEAM - the Warden, the Brass Remnant and the Sea Serpent born, joined, struck, stepped, said, judged (INT11-INT13) and paid through one contract
 // SERPENT1 (2026-10-04, Mac: "a new world event that requires players with a ship to meet up and take on a large scale
 // sea serpent in the ocean"): FOUR FILES JOIN THE BUNDLE - net/serpent/serpentLaw.js (the day's window - it imports wire.js and
@@ -364,7 +364,7 @@ import { NEW_VOICE_GAP_MS, SAFE_LAW_PATH } from './relay.js';   // SAFE6: a new 
 import { mintStamp, stampTabOf, PUBLIC_TABS } from '../../src/net/safety/chatStamp.js';   // SAFE2: the relay's stamp on every line it relays
 import { sealFeed, FEED_SIG_HEADER, FEED_BATCH, FEED_WAIT_MS, FEED_POST_MS } from '../../src/net/safety/chatFeed.js';   // SAFE5: the reviewer's feed
 import { flushAtDrain } from './drainWindows.js';   // COST-1: a drained room leaves nothing armed
-import { grantGate, grantModeOf, GRANT_MODES, GRANT_CFG_TTL_MS, validGrantAsk, grantMintGate, grantMarksFor, signGrant, grantBucketIdle, GRANT_TTL_MS, GRANT_SKEW_MS, GRANT_TALLY_MS, grantRenewed, grantCarried, grantHanded, grantSignedHere, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS, grantKindRolled, grantMarksAllow, GRANT_GATE_KEY, grantGateKept, grantGateOf } from '../../src/net/grantLaw.js';   // GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md); AUDIT TESA III E2-1: its gate kept across a sleep; GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md)
+import { grantGate, grantModeOf, GRANT_CFG_TTL_MS, validGrantAsk, grantMintGate, grantMarksFor, signGrant, grantBucketIdle, GRANT_TTL_MS, GRANT_SKEW_MS, GRANT_TALLY_MS, grantRenewed, grantCarried, grantHanded, grantSignedHere, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS, grantKindRolled, grantMarksAllow, GRANT_GATE_KEY, grantGateKept, grantGateOf } from '../../src/net/grantLaw.js';   // GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md); AUDIT TESA III E2-1: its gate kept across a sleep; GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md)
 import { newGrantMeasure, foldGrantAsk, foldGrantTally, grantMeasureBatch, sealGrantMeasure, GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_POST_MS, GRANT_RELAY_READER, grantMeasureDue } from '../../src/net/grantMeasure.js';   // GRANT2: and its measure, to the service
 import { foeStatsRefusal } from '../../src/net/foeBounds.js';   // FOE-BOUNDS: the most health a streamed foe can legally have (GRANT9's strip reads it)
 import { gsRunsLayout, layoutBlow, withoutLayout, memoryWithoutLayout, gsWelcomeField, gsPassFor, gsPassAgain } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
@@ -446,10 +446,11 @@ import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journ
 import { PORTAL_OPENED_PATH, PORTAL_THROUGH_PATH, portalHubInternal } from './portalRing.js';
 import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
 import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
+import { serviceMoveTaken } from './staffMove.js';   // a staff act on a character in play: its home lets it go
 import { tellSeat, tellCell, tellFall, seatSaid } from './homeSeats.js';   // a realm character's home hears where it sits, the road's cell too, and its falls
 import { watchStep } from './stepWatch.js';   // and how fast it moves, counted
 import { tellRaidRegard, raidRegardOwed } from './raidRegard.js';   // and the raids it helped cleanse, so the home gives their regard
-import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';   // the homes' modes, a setting the hub takes
+import { setRelayCfg, isRelayCfgKind, takeRelayCfgLaw, relayCfgAtDoor } from './relaySettings.js';   // the relay's settings: the one walk that keeps one, and the staff page's order
 import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
 import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   // a world event's kills, told by the game server
 import { eventKillsMode } from './eventKillsMode.js';
@@ -508,39 +509,11 @@ const riteHelpersBy = (r, d, site) => {
 };
 /** A kept rite record's shape (a cell's ledger or the hub's day): `{ d, c: { 'px,py': circle } }`. */
 const riteRecordOk = (v) => !!v && typeof v === 'object' && Number.isSafeInteger(v.d) && !!v.c && typeof v.c === 'object' && !Array.isArray(v.c);
-/** AUDIT SCALE II R1-4: WHY THE HUB REFUSES A RELAY SETTING (null: it takes it) - by its consumers' own law, so a setting
- *  answered as now in force is one they run. The hub kept any string of RELAY_CFG_VALUE_MAX and said it was in force,
- *  and each consumer fell back without a word: a role pasted as Discord's mention (`<@&...>`) left the herald pinging
- *  no role (heraldRole), and a BOSS_BODY missing a part's `perS` switched the count's enforcement off (bodyConfig's
- *  default whole). A role is heraldRole's (a Discord id); the line is bodyConfig's and no other - JSON whose every key
- *  is one it reads (a misspelt `enforce` it would ignore), and that it reads as a line rather than as its default.
- *  The words go back in the hub's answer (`error`), which /relay shows its developer. */
-const BODY_KEYS = ['enforce', 'body', 'hull'], BODY_LINE_KEYS = ['depth', 'perS'];
 /** GROUND-GATE (Field-Bugs-2026-10-17f): the words a build on an older ground is refused with - the error frame's, which
  *  every build shows as its own (net/online.js), so the copy that cannot know why is told what to do. */
 const GROUND_OLD_WORDS = 'This copy of the game is older than the world online. Update it to play online: reload the page, or download the latest desktop release.';
 /** FOE-BOUNDS: the most stripped records the relay remembers it has counted - a cell's whole stream over a window. */
 const GRANT_STRIPS_SEEN_MAX = 4096;
-const relayCfgRefusal = (k, v) => {
-  if (k === 'egDrain') return v === 'on' || v === 'off' ? null : 'egDrain is on (the Spire\'s road shut - no new breach) or off';   // EG-H2 (Elite-Gates.md section 22): THE DRAIN
-  if (k === 'groundGate') return v === 'on' || v === 'off' ? null : 'groundGate is on (a ground room refuses a build on an older ground) or off';   // GROUND-GATE (Field-Bugs-2026-10-17f)
-  if (k === 'grantMode') return GRANT_MODES.includes(v) ? null : `grantMode is ${GRANT_MODES.join(', ')} - the spawn grants measure, enforce, or are off`;   // GRANT2 (Spawn-Grants.md section 12)
-  if (k === 'grantRoll') return v === 'on' || v === 'off' ? null : 'grantRoll is on (an encounter\'s grant rolls its species from its seed) or off';   // GRANT8 (Spawn-Grants.md section 16)
-  if (k === 'grantStrip') return v === 'on' || v === 'off' ? null : 'grantStrip is on (the relay drops a foe record its grant does not stand) or off';   // GRANT9 (Spawn-Grants.md section 16)
-  if (k === 'grantDoor') return v === 'on' || v === 'off' ? null : 'grantDoor is on (a foes room refuses a build that does not stand on spawn grants) or off';   // GRANT-DOOR (Spawn-Grants.md section 20)
-  if (k === 'cellSeed') return cellSeedOf(v) === undefined ? 'cellSeed is off (the cell tree fixed at L0) or the level the directory seeds it at, 1 to 4 (2: 64-pixel cells)' : null;   // COST-2 part two (net/cellTree.js)
-  if (k === 'leaseDoor') return v === 'on' || v === 'off' ? null : 'leaseDoor is on (a lease room refuses a build that hands on no lease, and hears a socket in nothing but its ping while it holds no live lease) or off';   // LEASE1 (net/roomLease.js)
-  if (k === 'sdCollapse') return v === 'on' || v === 'off' ? null : 'sdCollapse is on (the first party to break the Hour collapses the Abyss Dungeon for all) or off';   // SD-PARTY
-  if (k === 'lootDoor') return v === 'on' || v === 'off' ? null : 'lootDoor is on (a loot room refuses a build that reads less loot than this relay) or off';   // LOOT-DOOR (AUDIT HORIZONTAL B7)
-  if (k === 'ownMode') return ownModeRefusal(v);
-  if (Object.values(HERALD_FAMILIES).some((f) => f.thread === k)) return heraldThread(v) === null ? `${k} is a Discord thread's id, 15 to 21 digits - not its name or its link` : null;   // HERALD-CARDS
-  if (k !== 'bossBody') return heraldRole(v) === null ? `${k} is a Discord role's id, 15 to 21 digits - not its name or its mention` : null;
-  let o = null;
-  try { o = JSON.parse(v); } catch { /* refused below */ }
-  const known = (x, keys) => !!x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).every((key) => keys.includes(key));
-  const ok = known(o, BODY_KEYS) && ['body', 'hull'].every((part) => o[part] === undefined || known(o[part], BODY_LINE_KEYS)) && bodyConfig(v) !== BODY_DEFAULT;
-  return ok ? null : `bossBody is JSON {enforce, body: {depth, perS}, hull: {depth, perS}}, each part whole, each number 0 to ${BODY_LINE_MAX}`;
-};
 
 /** SD3: how long a realm keeps the hub's answer of its record before it asks again (a hello storm asks once), how soon a
  *  hub beat that failed tries again, and how many region channels the census asks at once (each with its own deadline,
@@ -650,8 +623,11 @@ async function lawDoor(request, env) {
   try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { body = null; }
   const order = body?.order;
   if (typeof order !== 'string' || !order || order.length > 1024) return json({ error: 'bad law' }, 400);
+  // the staff page's red line and its read of World chat (staffChat.js): checked there, answered by the hub
+  if (isRelayCfgKind(lawKindOf(order))) return relayCfgAtDoor(order, { key: await lawKeyOf(env), hub: rooms.get(rooms.idFromName(SOCIAL_ROOM)), path: SAFE_INTERNAL_LAW, timeoutMs: ROOM_CALL_MS * 4 });   // the staff page's relay settings (relaySettings.js)
+  if (isStaffChatKind(lawKindOf(order))) return staffChatAtDoor(order, { key: await lawKeyOf(env), hub: rooms.get(rooms.idFromName(SOCIAL_ROOM)), path: SAFE_INTERNAL_LAW, timeoutMs: ROOM_CALL_MS * 4 });
   const kind = lawKindOf(order);
-  if (kind !== 'ban' && kind !== 'mute' && kind !== 'smsg' && kind !== 'staffcut' && kind !== 'hide' && kind !== 'sevent' && !STAFF_ORDER_KINDS.includes(kind)) return json({ error: 'bad law' }, 403);   // no verify spent on what is no mute, ban, staff message (STAFF-PANEL5-MESSAGE), staff cut (STAFF-PANEL2-FIX) a hidden mark's lapse (STAFF-PANEL5-HIDDEN, the hub's `hiddenLapse`), a freeze or a staff line's nudge (STAFF-PANEL5-FREEZE)
+  if (kind !== 'svcmove' && kind !== 'ban' && kind !== 'mute' && kind !== 'smsg' && kind !== 'staffcut' && kind !== 'hide' && kind !== 'sevent' && !STAFF_ORDER_KINDS.includes(kind)) return json({ error: 'bad law' }, 403);   // no verify spent on what is no mute, ban, staff message (STAFF-PANEL5-MESSAGE), staff cut (STAFF-PANEL2-FIX) a hidden mark's lapse (STAFF-PANEL5-HIDDEN, the hub's `hiddenLapse`), a freeze or a staff line's nudge (STAFF-PANEL5-FREEZE)
   const key = await lawKeyOf(env);
   if (!key) return json({ error: 'unavailable' }, 503);
   const nowS = Math.floor(Date.now() / 1000);
@@ -659,7 +635,9 @@ async function lawDoor(request, env) {
   if (!r.ok) return json({ error: 'bad law' }, 403);
   const sig = order.slice(order.lastIndexOf('.') + 1);
   for (const [k, e] of lawSeen) { if (e > nowS) break; lawSeen.delete(k); }   // from the oldest, stopping at the first still good (`_spent`'s walk)
-  if (lawSeen.has(sig) && kind !== 'sevent') return json({ ok: true });   // the hub took this very order already - a replay wakes nothing (STAFF-EVENT: a staff event's is asked again - its answer is the book)
+  if (lawSeen.has(sig) && kind !== 'sevent') return json({ ok: true });
+  // a staff move is its character's home's, never the hub's (staffMove.js); a replay finds no older checkout to let go
+  if (kind === 'svcmove') return json({ ok: true, ...(await serviceMoveTaken(env, r.claims)) });   // the hub took this very order already - a replay wakes nothing (STAFF-EVENT: a staff event's is asked again - its answer is the book)
   try {
     const res = await rooms.get(rooms.idFromName(SOCIAL_ROOM)).fetch(new Request(`https://relay.internal${SAFE_INTERNAL_LAW}`, { method: 'POST', body: JSON.stringify({ order }), signal: AbortSignal.timeout(ROOM_CALL_MS * 4) }));
     if (!res?.ok) return json({ error: 'unavailable' }, 503);
@@ -667,7 +645,7 @@ async function lawDoor(request, env) {
     if (said?.ok !== true) return json({ ok: false, error: 'not taken', ...(kind === 'sevent' ? { why: said?.why ?? null, l: said?.l ?? null } : {}) }, 409);
     if (lawSeen.size >= LAW_SEEN_MAX) lawSeen.delete(lawSeen.keys().next().value);
     lawSeen.set(sig, r.claims.e);
-    return json({ ok: true, ...(kind === 'smsg' ? { n: said.n, old: said.old } : {}), ...(kind === 'sevent' ? { l: said.l } : {}) });   // STAFF-EVENT: the book, with each event's meter   // STAFF-PANEL5-MESSAGE: the hub's own count, for the panel's Delivered
+    return json({ ok: true, ...(kind === 'smsg' ? { n: said.n, old: said.old } : {}), ...(kind === 'sevent' ? { l: said.l, w: said.w ?? null } : {}) });   // STAFF-EVENT: the book, with each event's meter, and the world's other events (staffWorld.js)   // STAFF-PANEL5-MESSAGE: the hub's own count, for the panel's Delivered
   } catch (e) { console.warn('[law] the hub', e?.message ?? e); return json({ error: 'unavailable' }, 503); }
 }
 /** AUDIT SAFE RELAY-10: the orders this isolate handed the hub and the hub took - signature -> when the order expires,
@@ -3043,6 +3021,7 @@ export class Room {
     const out = JSON.stringify(frame);
     const chat = isChatRoom(a.key);
     if (chat && !S && frame.t === 'chat') this._feedLine(a, ch, frame);   // SAFE5: a public line, for the reviewer's feed
+    if (chat && !S && frame.t === 'chat' && isSocialRoom(a.key)) keepWorldLine(this, { at: frame.at, name: frame.name, sub: frame.sub, text: frame.text });   // World's recent lines, kept for the staff page (staffChat.js)
     // SCALE5c: the bus's line to everyone - one entry a shard (`_vsendAll`), and its own sockets walked, never its shards'
     if (chat && !S && this._vper.size) { this._vsendAll(out); for (const [other, b] of this._reals()) if (b.id) this._send(other, out); return; }
     for (const [other, b] of this._all()) {   // SCALE5a: in place, as the join's
@@ -3139,6 +3118,8 @@ export class Room {
   async _lawInternal(request) {
     let body = null;
     try { body = await request.json(); } catch { body = null; }
+    if (isRelayCfgKind(lawKindOf(body?.order))) return json(await takeRelayCfgLaw(this, body.order, Date.now()));   // the staff page's relay settings (relaySettings.js)
+    if (isStaffChatKind(lawKindOf(body?.order))) return json(await takeStaffChatLaw(this, body.order, Date.now()));   // the staff page's chat box (staffChat.js)
     if (lawKindOf(body?.order) === 'hide') { const ok = await hiddenLapse(this, body.order, Date.now()); await this._reap(); return json({ ok }); }   // STAFF-PANEL5-HIDDEN: a hidden mark's lapse - its sockets closed, never shown
     if (lawKindOf(body?.order) === 'smsg') return json(await takeStaffMessage(this, body.order, Date.now()));   // STAFF-PANEL5-MESSAGE (staffMessage.js)
     if (lawKindOf(body?.order) === 'sevent') return json(await takeStaffEventLaw(this, body.order, Date.now()));   // STAFF-EVENT (staffEvents.js)
@@ -4775,14 +4756,7 @@ export class Room {
       if (!this._spend(ws, now, (b, t) => tokenGate(b, t, 1, 4), 'cfgbucket', 'cfgdrops', 'too many settings')) return;
       if (!isSocialRoom(a.key)) { this._junk(ws); return; }
       if (!mayRelayCfg(a.glyphs)) { this._send(ws, JSON.stringify({ t: 'cfg', k: m.k, error: 'only a developer may change the relay\'s settings' })); return; }
-      const no = m.v === null ? null : relayCfgRefusal(m.k, m.v);   // AUDIT SCALE II R1-4: by its consumers' law, or refused in words - nothing kept
-      if (no) { this._send(ws, JSON.stringify({ t: 'cfg', k: m.k, error: no })); return; }
-      const cfg = { ...(await this._relayCfgOf()) };
-      if (m.v === null) delete cfg[m.k]; else cfg[m.k] = m.v;
-      await this.state.storage.put('relaycfg', cfg);
-      this._cfgKept(cfg, m.k);
-      console.info('[cfg] set', m.k, m.v === null ? '(the var)' : m.v);
-      this._send(ws, JSON.stringify({ t: 'cfg', k: m.k, v: relayCfgValue(cfg, this.env, m.k) ?? '' }));
+      this._send(ws, JSON.stringify({ t: 'cfg', ...(await setRelayCfg(this, m.k, m.v)) }));   // refused in words, or kept (relaySettings.js)
       return;
     }
     if (m.t === 'social') {
@@ -5059,6 +5033,7 @@ export class Room {
       // can send.
       const said = JSON.stringify({ t: 'red', text: m.text, at: now });
       for (const [other, b] of [...this._all()]) if (b.id) this._send(other, said);   // everyone in this room, the sender included - that is the receipt
+      if (isSocialRoom(a.key)) keepWorldLine(this, { at: now, text: m.text, red: true });   // a /red line kept among World's, for the staff page (staffChat.js)
     }
     if (m.t === 'narrate') {
       // ═══ TITLE-N — THE DUNGEON MASTER SPEAKING ═════════════════════

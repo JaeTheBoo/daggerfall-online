@@ -1,8 +1,8 @@
 // The beta's own wrangler configs, made from the live ones: the beta's addresses, and every staff, Discord and Patreon
-// list blank, so no live name is staff on the beta. Run from the repository's root. It always writes the account
-// service's, which takes only grants signed for the beta; `--relay <identity public key>` writes the relay's too,
-// which believes tokens signed by that key. `--tide` writes no config: it prints the realm's Season and seats settings
-// for the game server's file.
+// list blank but the title lists, so no live name is staff on the beta. Run from the repository's root. It always
+// writes the account service's, which takes only grants signed for the beta; `--relay <identity public key>` writes
+// the relay's too, which believes tokens signed by that key. `--tide` writes no config: it prints the realm's Season
+// and seats settings for the game server's file.
 // The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then. The
 // game server counts a seat's skill uses only in the rooms it serves, so a run whose relay and game server disagree on
 // that stops before it deploys (servedRoomsWrong).
@@ -59,6 +59,11 @@ export const BETA_DISCORD = Object.freeze({
 });
 /** Where Discord sends a player back: the beta account service's own door. */
 export const BETA_DISCORD_REDIRECT = 'https://beta-accounts.daggerfalljs.dev/v1/auth/discord/callback';
+/** Where the account service then sends the browser on: the game's return page, which collects the sign-in. */
+export const BETA_DISCORD_PAGE = 'https://beta.daggerfalljs.dev/discord/';
+/** The staff site's page, on its own host so no script of the game's pages runs beside it: its Discord sign-in
+ *  comes back here (server-account/src/staffDiscordDoor.js). */
+export const BETA_STAFF_PAGE = 'https://staff.beta.daggerfalljs.dev/';
 
 /** The most developers the beta names for itself. */
 export const BETA_DEVELOPERS_MAX = 4;
@@ -78,8 +83,33 @@ export function betaDevelopersOf(word) {
 }
 
 /**
+ * The name lists the beta keeps from live: each gives its players a title, a glyph or an aura, and nothing they may do.
+ * The beta holds live's players, so they wear what they wear on live. Every other name list stays blank, the Dungeon
+ * Master's and the Shadow Fang's too, since their glyphs carry powers (/dm, a quiet teleport, a pull). A list added
+ * later is blank until it is named here.
+ */
+export const BETA_TITLE_LISTS = Object.freeze([
+  'FOUNDER_HANDLES',
+  'HOURS_FIRST_HANDLES',
+  'EG_FIRST_HANDLES',
+  'FIRST_WYRM_RIDER_HANDLES',
+  'DISCIPLE_HANDLES',
+  'APOSTLE_HANDLES',
+  'HERALD_HANDLES',
+  'HIEROPHANT_HANDLES',
+  'PENITENT_HANDLES',
+  'AEGIS_HANDLES',
+  'PRIMARCH_HANDLES',
+  'CRYSTAL_FIST_HANDLES',
+  'WIKIMAID_HANDLES',
+  'NIRNROOT_SAGE_HANDLES',
+  'COLDHARBOUR_HANDLES',
+  'WORLD_TURTLE_HANDLES',
+]);
+
+/**
  * The beta account service's config from the live one's text: the beta's addresses, every staff, Discord and Patreon
- * list blank, the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
+ * list blank but the title lists (BETA_TITLE_LISTS), the beta's audience for the game server's grants (src/net/gsGrantLaw.js), so a batch signed for the
  * beta opens nowhere else, and the homes' door (HOME_DOOR, src/net/realm/vaultWire.js HOME_DOOR_MODES).
  * With a Discord application named, Discord is the beta's only way in (betaDiscordVars). `developers` are the beta's
  * own (betaDevelopersOf): the one staff list the beta holds, and none of its names is the live service's word.
@@ -93,20 +123,15 @@ export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn
   if (!OWN_MODE_TEXT.test(ownMode)) throw new Error(`OWN_MODE is words of a-z, 0-9 and : , _ . -, not ${ownMode}`);
   if (!EVENT_KILLS_MODES.includes(eventKills)) throw new Error(`EVENT_KILLS is ${EVENT_KILLS_MODES.join(', ')}, not ${eventKills}`);
   let a = toBeta(toml);
-  a = blank(a, /^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm);
+  a = a.replace(/^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm, (line, name) => (BETA_TITLE_LISTS.includes(name) ? line : `${name} = ""`));
   a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
   a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
   if (developers.length) {
     if (!/^DEVELOPER_HANDLES = ""$/m.test(a)) throw new Error('the account config has no DEVELOPER_HANDLES line to name the beta\'s developers on');
     a = a.replace(/^DEVELOPER_HANDLES = ""$/m, `DEVELOPER_HANDLES = "${developers.join(',')}"`);
   }
-  // the staff page's game door is the beta's alone: a live config that names it is a mistake to stop on, never to copy
-  if (/^STAFF_GAME_DOOR\s*=/m.test(a)) throw new Error("the live account config sets STAFF_GAME_DOOR: the staff page's game door is the beta's alone");
-  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, `OWN_MODE = "${ownMode}"`, `EVENT_KILLS = "${eventKills}"`, STAFF_GAME_DOOR_LINE, ...betaDiscordVars(BETA_DISCORD, signIn)].join('\n'));
+  return a.replace(/^\[vars\]$/m, ['[vars]', 'GS_GRANT_AUDIENCE = "beta"', `HOME_DOOR = "${door}"`, `OWN_MODE = "${ownMode}"`, `EVENT_KILLS = "${eventKills}"`, ...betaDiscordVars(BETA_DISCORD, signIn)].join('\n'));
 }
-/** The staff page's game door, open on the beta (server-account/src/staffGameDoor.js): an account the staff lists
- *  name opens a staff session from its game sign-in, so the page can act on strikes, bans and copied pieces. */
-export const STAFF_GAME_DOOR_LINE = 'STAFF_GAME_DOOR = "on"';
 /** An own mode's text, as the deploy's settings allow it (deploy-beta.sh): the service reads it as the homes do. */
 const OWN_MODE_TEXT = /^[a-z0-9:,_.-]{1,96}$/;
 /** The world events' kill modes, as the relay reads them (src/net/eventKillLaw.js eventKillsModeOf). */
@@ -123,7 +148,8 @@ export const BETA_SIGN_IN_MODES = Object.freeze(['only', 'on']);
  */
 export function betaDiscordVars(discord = BETA_DISCORD, mode = 'only') {
   if (!discord.clientId) return [];
-  return [`DISCORD_LOGIN = "${mode}"`, `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`,
+  return [`DISCORD_LOGIN = "${mode}"`, `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, `DISCORD_LOGIN_ROLES = "${discord.roles.join(',')}"`, `DISCORD_LOGIN_REDIRECT = "${BETA_DISCORD_REDIRECT}"`, `DISCORD_LOGIN_PAGE = "${BETA_DISCORD_PAGE}"`,
+    `STAFF_DISCORD_PAGE = "${BETA_STAFF_PAGE}"`,
     ...(discord.admins?.length ? [`DISCORD_ADMIN_ROLES = "${discord.admins.join(',')}"`] : [])];
 }
 

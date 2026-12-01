@@ -1,11 +1,13 @@
 // @ts-check
-// Sign-in through Discord. The page asks for a link (start), Discord sends the player back here (callback), and the
-// page that asked collects its session (finish). The account is an ordinary one, named after its Discord name.
+// Sign-in through Discord. The page asks for a link (start), Discord sends the player back here (callback) and on to
+// the way back the start named with a one-time pass, and the page that asked collects its session with it (finish).
+// The account is named after its Discord name.
 // DISCORD_LOGIN = "on" adds it beside the other ways in. "only" makes it the one way in, for a Discord account that
 // holds one of the roles the config names: every other way is refused, and an account acts only while Discord's
 // word on its role is fresh. Gone stale, the service asks Discord again itself with the refresh token Discord gave,
 // kept sealed under the service's own key; Discord's access token is used once and never kept.
 import { createGuest, openSession, displayName, accountKind, handleRefusal, legalRefusal, overRate, clearRate } from './accounts.js';
+import { listedHandles } from './titles.js';
 import { verifyPassword } from './password.js';
 import { patreonPage } from './patreon.js';
 import { isBanned } from './sanctions.js';
@@ -43,6 +45,12 @@ const SNOWFLAKE_RE = /^\d{15,22}$/;
 const STATE_RE = /^[A-Za-z0-9_-]{32}$/;
 const CHALLENGE_RE = /^[A-Za-z0-9_-]{43}$/;
 const VERIFIER_RE = /^[A-Za-z0-9_-]{32,128}$/;
+const PASS_RE = /^[A-Za-z0-9_-]{32}$/;
+/** A return page's address: https, or this machine's own for a local run. */
+const PAGE_RE = /^(https:\/\/[^\s#]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/[^\s#]*)$/;
+/** The desktop app's loopback address (RFC 8252): it always names the computer that finished Discord's page, so a
+ *  sign-in begun elsewhere sends the pass to no one who began it. */
+const BACK_RE = /^http:\/\/127\.0\.0\.1:\d{2,5}\/discord$/;
 
 const b64url = (/** @type {Uint8Array} */ bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 /** A random word of `n` bytes, and the hash of a word, each as text a link carries. */
@@ -69,6 +77,10 @@ export function discordLoginOf(env) {
     secret: String(env.DISCORD_CLIENT_SECRET ?? ''),
     guild: String(env.DISCORD_LOGIN_GUILD ?? ''),
     redirect: String(env.DISCORD_LOGIN_REDIRECT ?? ''),
+    // the game's return page, where a sign-in is collected: the one place the callback sends a browser on to
+    page: String(env.DISCORD_LOGIN_PAGE ?? ''),
+    // the staff site's own page (STAFF_DISCORD_PAGE): a sign-in begun there goes back there, and opens staff alone
+    staffPage: String(env.STAFF_DISCORD_PAGE ?? ''),
     roles,
     // the roles whose holder is an admin of the game here (DISCORD_ADMIN_ROLES, titles.js discordAdmin): none, no one
     admins: rolesOf(env.DISCORD_ADMIN_ROLES),
@@ -80,13 +92,8 @@ export function discordLoginOf(env) {
   return { ...c, only, ready: asked && (!only || (SNOWFLAKE_RE.test(c.guild) && roles.length > 0)) };
 }
 
-/** The page a player reads when Discord sends them back: by how it went. */
+/** The page a player reads when Discord's way back goes nowhere: the sign-in ran out, too many tries, or none is set up. */
 export const DISCORD_PAGES = Object.freeze({
-  ok: { heading: 'Signed in', lines: ['You can close this tab and go back to the game.'] },
-  'discord-declined': { heading: 'Not signed in', lines: ['Discord was not given leave. Go back to the game to try again.'] },
-  'discord-member': { heading: 'Not on the server', lines: ['This Discord account is not a member of the Daggerfall Online server.'] },
-  'discord-role': { heading: 'No tester role', lines: ['This Discord account has no role that opens the beta.'] },
-  'discord-down': { heading: 'Discord did not answer', lines: ['Go back to the game and try again in a moment.'] },
   ran: { heading: 'This sign-in ran out', lines: ['Go back to the game and start again.'] },
   rate: { heading: 'Too many tries', lines: ['Wait a minute, then go back to the game and start again.'] },
   unset: { heading: 'Sign-in is not set up', lines: ['Discord sign-in is not switched on yet. Ask the developers.'] },
@@ -193,9 +200,14 @@ export function handlesFrom(/** @type {string} */ name, /** @type {(b: Uint8Arra
   return [base, ...[...b].map((n) => `${base}${String(n % 100).padStart(2, '0')}`)].filter((h) => handleRefusal(h) === null);
 }
 
-/** A new account named after its Discord name, where a name is free. A name taken is tried with digits; none free, it keeps its generated one. */
-async function nameAccount(/** @type {any} */ ctx, /** @type {string} */ id, /** @type {string} */ name) {
+/**
+ * A new account named after its Discord name, where a name is free. A name taken is tried with digits; none free, it
+ * keeps its generated one. A name on a config list is never taken, since anyone can call themselves anything in Discord.
+ * @param {any} ctx @param {string} id @param {string} name @param {Set<string>} listed listedHandles' answer
+ */
+async function nameAccount(ctx, id, name, listed) {
   for (const handle of handlesFrom(name, ctx.rand)) {
+    if (listed.has(handle.toLowerCase())) continue;
     try {
       const wrote = await ctx.db.prepare('UPDATE players SET handle = ?, handle_lc = ?, registered_at = ? WHERE id = ? AND handle IS NULL').bind(handle, handle.toLowerCase(), ctx.nowS, id).run();
       if (wrote?.meta?.changes) return;
@@ -208,13 +220,28 @@ async function nameAccount(/** @type {any} */ ctx, /** @type {string} */ id, /**
 /** A sign-in begun: a state kept with the page's challenge, what it ticked and Discord's proof, and Discord's link for it. */
 async function start(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<typeof discordLoginOf>>} */ cfg, /** @type {any} */ body) {
   const challenge = String(body?.challenge ?? '');
-  if (!CHALLENGE_RE.test(challenge)) return { status: 400, body: { error: 'body' } };
+  // where the browser goes back to: the game's own return page (`page`, the one the config names) or the desktop app's
+  // loopback address. Never an address a caller names, or the pass would go to whoever named it. Never nowhere either:
+  // a sign-in no pass collects would be collected by any web page that asked from the player's own browser
+  const asked = String(body?.back ?? '');
+  const back = asked === 'page' ? (PAGE_RE.test(cfg.page) ? cfg.page : null) : BACK_RE.test(asked) ? asked : null;
+  if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };
   const legal = legalRefusal(body) ? null : { terms: body.terms, privacy: body.privacy };
+  return begin(ctx, cfg, challenge, back, legal);
+}
+
+/**
+ * A sign-in begun: a state kept with the page's challenge, its way back, what it ticked and Discord's proof, and
+ * Discord's link for it.
+ * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} challenge
+ * @param {string} back @param {{ terms: string, privacy: string } | null} legal
+ */
+async function begin(ctx, cfg, challenge, back, legal) {
   const state = wordOf(ctx.rand, 24);
   const proof = wordOf(ctx.rand, 32);
   await ctx.db.batch([
     ctx.db.prepare('DELETE FROM discord_logins WHERE created_at < ?').bind(ctx.nowS - DISCORD_LOGIN_LIFE_S),
-    ctx.db.prepare('INSERT INTO discord_logins (state, challenge, proof, created_at, terms, privacy) VALUES (?, ?, ?, ?, ?, ?)').bind(state, challenge, proof, ctx.nowS, legal?.terms ?? null, legal?.privacy ?? null),
+    ctx.db.prepare('INSERT INTO discord_logins (state, challenge, proof, created_at, terms, privacy, back) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(state, challenge, proof, ctx.nowS, legal?.terms ?? null, legal?.privacy ?? null, back),
   ]);
   const q = new URLSearchParams({
     client_id: cfg.clientId,
@@ -229,49 +256,53 @@ async function start(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<t
   return { status: 200, body: { state, url: `${DISCORD_AUTHORIZE}?${q}` } };
 }
 
-/** Discord sent the player back: its word on them is kept against the state, and the player reads how it went. */
-async function callback(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<typeof discordLoginOf>>} */ cfg, /** @type {URL} */ url, /** @type {any} */ outbound) {
+/**
+ * Discord sent the player back: its word on them is kept against the state, and the browser is sent on to the way back
+ * the start named with a one-time pass, so only that browser ever holds it.
+ * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {URL} url @param {any} outbound
+ * @returns {Promise<{ status: number, location: string } | { status: number, page: any }>}
+ */
+async function callback(ctx, cfg, url, outbound) {
   const state = url.searchParams.get('state') ?? '';
   const open = STATE_RE.test(state)
-    ? await ctx.db.prepare('SELECT proof FROM discord_logins WHERE state = ? AND outcome IS NULL AND created_at >= ?').bind(state, ctx.nowS - DISCORD_LOGIN_LIFE_S).first()
+    ? await ctx.db.prepare('SELECT proof, back FROM discord_logins WHERE state = ? AND outcome IS NULL AND created_at >= ?').bind(state, ctx.nowS - DISCORD_LOGIN_LIFE_S).first()
     : null;
-  if (!open) return { status: 400, page: DISCORD_PAGES.ran };
-  const settle = async (/** @type {string} */ outcome, /** @type {{ id: string, name: string, admin?: boolean, refresh?: string | null } | null} */ who = null) =>
-    ctx.db
-      .prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ?, admin = ?, refresh = ? WHERE state = ? AND outcome IS NULL')
-      .bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, who?.admin ? 1 : 0, who ? await sealRefresh(ctx, cfg, who.id, who.refresh) : null, state)
+  const ours = (/** @type {string} */ page) => open?.back === page && PAGE_RE.test(page);
+  const way = typeof open?.back === 'string' && (BACK_RE.test(open.back) || ours(cfg.page) || ours(cfg.staffPage)) ? open.back : null;
+  // a way back the config no longer names leaves nobody to collect it, so Discord's code is never spent
+  if (!open || !way) return { status: 400, page: DISCORD_PAGES.ran };
+  const pass = wordOf(ctx.rand, 24);
+  // the return page reads the pass from the fragment, which no server sees; the app's loopback listener needs the query
+  const said = new URLSearchParams({ state, pass });
+  const location = BACK_RE.test(way) ? `${way}?${said}` : `${way}#${said}`;
+  const settle = async (/** @type {string} */ outcome, /** @type {{ id: string, name: string, admin?: boolean, refresh?: string | null } | null} */ who = null) => {
+    await ctx.db
+      .prepare('UPDATE discord_logins SET outcome = ?, discord_id = ?, name = ?, checked_at = ?, admin = ?, refresh = ?, pass = ? WHERE state = ? AND outcome IS NULL')
+      .bind(outcome, who?.id ?? null, who?.name ?? null, ctx.nowS, who?.admin ? 1 : 0, who ? await sealRefresh(ctx, cfg, who.id, who.refresh) : null,
+        await hashOf(pass, ctx.subtle), state)
       .run();
+    return { status: 303, location };
+  };
   const code = url.searchParams.get('code');
-  if (!code || url.searchParams.has('error')) {
-    await settle('discord-declined');
-    return { status: 200, page: DISCORD_PAGES['discord-declined'] };
-  }
+  if (!code || url.searchParams.has('error')) return settle('discord-declined');
   const who = await discordWord(outbound, cfg, code, String(open.proof));
-  if ('error' in who) {
-    await settle(who.error);
-    return { status: who.error === 'discord-down' ? 502 : 403, page: DISCORD_PAGES[/** @type {'discord-down'} */ (who.error)] };
-  }
-  await settle('ok', who);
-  return { status: 200, page: DISCORD_PAGES.ok };
+  return 'error' in who ? settle(who.error) : settle('ok', who);
 }
 
 /**
- * The page that began the sign-in collects it, proving itself by the word its challenge was made from. `pending`
- * until Discord has answered; then one session, once: for the account that Discord account already stands behind,
- * or a new one where the page ticked the documents (`discord-terms` where it did not).
+ * The page that began the sign-in collects it, proving itself by the word its challenge was made from, and by the pass
+ * the callback gave the browser Discord sent back. `pending` until Discord has answered; then one session, once: for
+ * the account that Discord account already stands behind, or a new one where the page ticked the documents
+ * (`discord-terms` where it did not). A wrong pass spends nothing, so a try from elsewhere ends no sign-in.
+ * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {any} body
+ * @param {Set<string>} listed the names a new account never takes (listedHandles)
  */
-async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
+async function finish(ctx, cfg, body, listed) {
   const { db, nowS } = ctx;
-  const state = String(body?.state ?? '');
-  const verifier = String(body?.verifier ?? '');
-  if (!STATE_RE.test(state) || !VERIFIER_RE.test(verifier)) return { status: 400, body: { error: 'body' } };
+  const taken = await take(ctx, cfg, body, false);
+  if (!('row' in taken)) return taken;
+  const { row } = taken;
   const gone = { status: 404, body: { error: 'discord-state' } };
-  const row = await db.prepare('SELECT * FROM discord_logins WHERE state = ?').bind(state).first();
-  if (!row || row.created_at < nowS - DISCORD_LOGIN_LIFE_S || row.challenge !== (await hashOf(verifier, ctx.subtle))) return gone;
-  if (row.outcome == null) return { status: 200, body: { pending: true } };
-  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();
-  if (!took?.meta?.changes) return gone;
-  if (row.outcome !== 'ok') return { status: 403, body: { error: String(row.outcome) } };
   const label = typeof body.label === 'string' ? body.label : null;
   const linked = () => db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(row.discord_id).first();
   // Discord's word on the admins' roles, as of this sign-in: a role taken away is gone at the next one
@@ -289,7 +320,7 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
       link = await linked();
     }
     if (!link) {
-      await nameAccount(ctx, made.id, String(row.name ?? ''));
+      await nameAccount(ctx, made.id, String(row.name ?? ''), listed);
       await adminSaid(made.id);
       const player = await db.prepare('SELECT * FROM players WHERE id = ?').bind(made.id).first();
       return { status: 200, body: { id: made.id, name: displayName(player), kind: accountKind(player), sessionId: made.sessionId, secret: made.secret } };
@@ -298,16 +329,80 @@ async function finish(/** @type {any} */ ctx, /** @type {any} */ body) {
   const player = await db.prepare('SELECT * FROM players WHERE id = ?').bind(link.player).first();
   if (!player) return gone;
   if (isBanned(player, nowS)) return { status: 403, body: bannedAnswer(player) };
-  // a sign-in is Discord's word anew: the token it gave replaces any kept, and a renewal under way or held off is let go
-  await db.prepare('UPDATE discord_signins SET name = ?, checked_at = ?, refresh = ?, renewing_at = NULL, renew_after = NULL WHERE player = ?').bind(row.name, row.checked_at, row.refresh ?? null, player.id).run();
-  await adminSaid(player.id);
+  await wordAnew(db, row, player.id);
   const session = await openSession(ctx, player.id, label);
   return { status: 200, body: { id: player.id, name: displayName(player), kind: accountKind(player), ...session } };
 }
 
 /**
- * The sign-in's three doors. Answers `{ status, body }` for the page's two calls and `{ status, html }` for the page
- * a player reads. `readBody` reads a JSON body; `outbound` reaches Discord.
+ * A sign-in is Discord's word anew: the name, the role and the token it gave replace any kept, and a renewal under way
+ * or held off is let go. @param {any} db @param {any} row @param {string} playerId
+ */
+async function wordAnew(db, row, playerId) {
+  await db.batch([
+    db.prepare('UPDATE discord_signins SET name = ?, checked_at = ?, refresh = ?, renewing_at = NULL, renew_after = NULL WHERE player = ?').bind(row.name, row.checked_at, row.refresh ?? null, playerId),
+    db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(row.admin ? 1 : 0, playerId),
+  ]);
+}
+
+/**
+ * A finished sign-in taken, once, by the page that began it: `{ row }`, or the answer that refuses it. The page proves
+ * itself by the word its challenge was made from, and by the pass the callback gave the browser Discord sent back.
+ * `staff` takes only a sign-in the staff page began, and the game's finish never takes one. A wrong pass spends nothing.
+ * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {any} body @param {boolean} staff
+ * @returns {Promise<{ row: any } | { status: number, body: any }>}
+ */
+async function take(ctx, cfg, body, staff) {
+  const { db, nowS } = ctx;
+  const state = String(body?.state ?? '');
+  const verifier = String(body?.verifier ?? '');
+  const pass = body?.pass == null ? '' : String(body.pass);
+  if (!STATE_RE.test(state) || !VERIFIER_RE.test(verifier) || (pass && !PASS_RE.test(pass))) return { status: 400, body: { error: 'body' } };
+  const gone = { status: 404, body: { error: 'discord-state' } };
+  const row = await db.prepare('SELECT * FROM discord_logins WHERE state = ?').bind(state).first();
+  if (!row || row.created_at < nowS - DISCORD_LOGIN_LIFE_S || row.challenge !== (await hashOf(verifier, ctx.subtle))) return gone;
+  if ((row.back === cfg.staffPage && !!cfg.staffPage) !== staff) return gone;
+  if (row.outcome == null) return { status: 200, body: { pending: true } };
+  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;
+  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();
+  if (!took?.meta?.changes) return gone;
+  if (row.outcome !== 'ok') return { status: 403, body: { error: String(row.outcome) } };
+  return { row };
+}
+
+/** The staff site's own sign-in through Discord: its start and its finish (staff.js answers them before any session). */
+export const STAFF_DISCORD_START_PATH = '/v1/staff/discord/start';
+export const STAFF_DISCORD_FINISH_PATH = '/v1/staff/discord/finish';
+
+/**
+ * The staff site's Discord sign-in, where Discord is the only way in and the config names the staff page. Start answers
+ * `{ state, url }`, the browser going back to the staff page with the pass; finish answers `{ player }`, the account
+ * that Discord account stands behind with Discord's word on its role read anew, for staff.js to open a staff session
+ * for an Admin alone. No account is made here, and a sign-in the game began is never taken. Else `{ error }`.
+ * @param {any} ctx @param {any} env @param {string} path @param {any} body @param {string} ip
+ */
+export async function staffDiscordSignIn(ctx, env, path, body, ip) {
+  const cfg = discordLoginOf(env);
+  // never the game's return page, so where a sign-in comes back says which side began it
+  if (!cfg?.only || !cfg.ready || !PAGE_RE.test(cfg.staffPage) || cfg.staffPage === cfg.page) return { error: 'not-found' };
+  if (path === STAFF_DISCORD_START_PATH) {
+    const challenge = String(body?.challenge ?? '');
+    if (!CHALLENGE_RE.test(challenge)) return { error: 'body' };
+    if (await overRate(ctx, `ip:${ip}`, 60)) return { error: 'rate' };
+    return (await begin(ctx, cfg, challenge, cfg.staffPage, null)).body;
+  }
+  const taken = await take(ctx, cfg, body, true);
+  if (!('row' in taken)) return taken.body?.pending ? { pending: true } : { error: String(taken.body?.error ?? 'discord-state') };
+  const link = await ctx.db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(taken.row.discord_id).first();
+  if (!link) return { error: 'staff-login' };
+  await wordAnew(ctx.db, taken.row, link.player);
+  const player = await (ctx.primary ?? ctx.db).prepare('SELECT * FROM players WHERE id = ?').bind(link.player).first();
+  return player ? { player } : { error: 'staff-login' };
+}
+
+/**
+ * The sign-in's three doors. Answers `{ status, body }` for the page's two calls, `{ status, location }` where the
+ * callback sends the browser on to the return page, and `{ status, html }` for a page a player reads. `readBody` reads a JSON body; `outbound` reaches Discord.
  * @param {any} ctx @param {any} env
  * @param {{ path: string, method: string, url: URL, ip: string, readBody: () => Promise<any>, outbound: (url: string, init?: any) => Promise<any> }} at
  */
@@ -321,19 +416,24 @@ export async function discordLoginDoor(ctx, env, { path, method, url, ip, readBo
     if (method !== 'GET') return { status: 405, body: { error: 'method' } };
     if (!cfg.ready) return page({ status: 503, page: DISCORD_PAGES.unset });
     if (await overRate(ctx, `ip:${ip}`, 60)) return page({ status: 429, page: DISCORD_PAGES.rate });
-    return page(await callback(ctx, cfg, url, outbound));
+    const back = await callback(ctx, cfg, url, outbound);
+    return 'location' in back ? back : page(back);
   }
   if (method !== 'POST') return { status: 405, body: { error: 'method' } };
   if (!cfg.ready) return { status: 503, body: { error: 'server' } };
   const body = await readBody();
   if (!body) return { status: 400, body: { error: 'body' } };
-  if (path === DISCORD_FINISH_PATH) return finish(ctx, body);
+  if (path === DISCORD_FINISH_PATH) return finish(ctx, cfg, body, listedHandles(env));
   if (await overRate(ctx, `ip:${ip}`, 60)) return { status: 429, body: { error: 'rate' } };
   return start(ctx, cfg, body);
 }
 
 /** The path a player signed in through Discord brings an account of their own to, by its name and password. */
 export const DISCORD_CLAIM_PATH = '/v1/account/claim';
+/** Claims one Discord account may try in an hour. A player claims their own account once; one password tried across
+ *  many names is stopped here, where each name's own limit does not see it. */
+export const DISCORD_CLAIM_TRIES = 10;
+export const DISCORD_CLAIM_WINDOW_S = 3600;
 
 /**
  * An account made through Discord, with no password, links an account that has one, such as one copied from live:
@@ -351,6 +451,7 @@ export async function claimAccount(ctx, env, player, body) {
   if (await overRate(ctx, `login:${lc}`)) return { status: 429, body: { error: 'rate' } };
   const mine = await db.prepare('SELECT discord_id FROM discord_signins WHERE player = ?').bind(player.id).first();
   if (!mine) return { status: 403, body: { error: 'discord-only' } };
+  if (await overRate(ctx, `claim:${mine.discord_id}`, DISCORD_CLAIM_TRIES, DISCORD_CLAIM_WINDOW_S)) return { status: 429, body: { error: 'rate' } };
   if (/** @type {any} */ (player).password) return { status: 409, body: { error: 'claim-linked' } };
   const target = await db.prepare('SELECT * FROM players WHERE handle_lc = ?').bind(lc).first();
   // the derivation runs for a name nobody holds too, so the clock does not tell which names exist

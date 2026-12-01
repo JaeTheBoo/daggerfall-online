@@ -211,9 +211,9 @@
   },
   {
     "name": "GROUND-GATE-hub-takes-any",
-    "file": "server/src/index.js",
-    "old": "  if (k === 'groundGate') return v === 'on' || v === 'off' ? null :",
-    "new": "  if (k === 'groundGate') return v ? null :",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (k === 'groundGate') return onOrOff(k, v,",
+    "new": "  if (k === 'groundGate') return v ? null : onOrOff(k, v,",
     "tests": [
       "test/net/fb1017f_groundgate.test.js"
     ],

@@ -120,8 +120,9 @@
 // and node 22 - and in none of the shared globals lists, because this
 // is the first module in src/net/ to need it.
 
-import { validStaffEvent, STAFF_EVENT_ID_RE } from './staffEvent/staffEventLaw.js'; // STAFF-EVENT: a staff event order's event
-import { sanitizeName, NAME_MAX, streamsFoes } from './wire.js';
+import { validStaffEvent, STAFF_EVENT_ID_RE, staffAbyssAsk } from './staffEvent/staffEventLaw.js'; // STAFF-EVENT: a staff event order's event
+import { sanitizeName, NAME_MAX, streamsFoes, CHAT_MAX } from './wire.js';
+import { RELAY_CFG_KEYS, RELAY_CFG_VALUE_MAX } from './relayCfg.js'; // the staff page's relay settings order names a setting the relay knows
 import { GUILD_ID_RE, GUILD_TAG_RE, GUILD_MEMBER_RE } from './guild/guildLaw.js'; // GUILD1c: a guild rides the token - the law's own three shapes
 import { ribbonClaimOk } from './heraldryLaw.js'; // SEASON1 part two: a Season's banner ribbon - heraldryLaw.js imports nothing, so the worker's graph stays flat
 import { worksOf } from './siege/siegeRef.js'; // SEAT2b part two (b): a siege's works on its pass - siegeRef.js imports nothing
@@ -915,8 +916,11 @@ export const ORDER_KINDS = Object.freeze([
   'hide',
   'freeze',
   'staffline',
+  'svcmove',
   'sevent',
+  'schat',
   'yard',
+  'rcfg',
 ]); // YARD-CELL YC2: a yard's cell moved to a version, the service's word for every page online (bible/11-Multiplayer/Yard-Cells.md section 3.6)   // STAFF-PANEL5-MESSAGE: a staff message stored for account `s` (`mi` its id) - the hub nudges that account's own sockets   // SAFE4: a ban - its end, the service's word that the account may no longer play   // EG-PLAY: an Elite Breach's open and a member's admission   // QUEST-HOME: a town's homes moved, the service's word for every page online   // INT9: a fall's drop, the service's word on what it took   // CARDS10: a ranked seat's deck, vouched for   // GUILD1c: a character's guild now, and a member or a guild gone   // SEAT2a: a battle's pass   // STAFF-PANEL2-FIX: a staff member cut off, the service's word that the account's sockets close   // STAFF-PANEL5-HIDDEN: a hidden staff subject's mark ended (Show myself, the staff session's end) - its sockets closed, never shown   // STAFF-PANEL5-FREEZE: a staff freeze - its end, the service's word that the account may only look around - and a staff line's nudge, the service's word that a staff chat thread has a new line
 /** An order lives a minute - long enough to be carried to every room
  *  the moderator holds, short enough that a leaked one is stale before
@@ -1079,18 +1083,85 @@ export function orderValid(c) {
       return false;
     if (!Number.isSafeInteger(c[staffField]) || c[staffField] < (c.o === 'freeze' ? 0 : 1)) return false;
   } else if (c.fz !== undefined || c.sl !== undefined) return false;
+  // The staff page's chat order is `{o:'schat', s, cw, tx?, i, e}` - staff member `s` saying a red line `tx` to everyone
+  // (`cw` say) or reading World chat's recent lines (`look`) - and carries nothing else; no other kind carries `cw` or `tx`
+  if (c.o !== STAFF_CHAT_KIND && (c.cw !== undefined || c.tx !== undefined)) return false;
+  if (c.o === STAFF_CHAT_KIND && !staffChatOrderValid(c)) return false;
   // STAFF-EVENT: a staff event's order is `{o:'sevent', s, op, ev?, ei?, i, e}` - staff member `s` staging an event (`op`
-  // start, `ev` the event whole), ending one (`end`), calling its boss (`boss`) or reading the book (`look`), `ei` the
-  // event's id - and carries nothing else; no other kind carries `op`, `ev` or `ei`
+  // start, `ev` the event whole), ending one (`end`), calling its boss (`boss`), reading the book (`look`) or raising an
+  // Abyss Dungeon now (`abyss`, `ev` its lane and region), `ei` the event's id - and carries nothing else; no other kind
+  // carries `op`, `ev` or `ei`
   if (c.o !== 'sevent' && (c.op !== undefined || c.ev !== undefined || c.ei !== undefined)) return false;
   if (c.o === 'sevent' && !staffEventOrderValid(c)) return false;
   // YARD-CELL YC2: a yard order is `{o:'yard', s, m, c, v, i, e}` and carries nothing else; no other kind carries `m`, `c` or `v`
   if (c.o !== 'yard' && (c.m !== undefined || c.c !== undefined || c.v !== undefined)) return false;
   if (c.o === 'yard' && !yardOrderValid(c)) return false;
+  // a service move is `{o:'svcmove', s, ci, sq, i, e}` and carries nothing else; no other kind carries `ci` or `sq`
+  if (c.o !== 'svcmove' && (c.ci !== undefined || c.sq !== undefined)) return false;
+  if (c.o === 'svcmove' && !serviceMoveOrderValid(c)) return false;
+  // the staff page's relay settings order is `{o:'rcfg', s, rw, rk?, rv?, i, e}` (relayCfgOrderValid); no other kind
+  // carries `rw`, `rk` or `rv`
+  if (c.o !== RELAY_CFG_KIND && (c.rw !== undefined || c.rk !== undefined || c.rv !== undefined)) return false;
+  if (c.o === RELAY_CFG_KIND && !relayCfgOrderValid(c)) return false;
   if (!Number.isSafeInteger(c.i) || !Number.isSafeInteger(c.e)) return false;
   if (c.e <= c.i || c.e - c.i > ORDER_TTL_S) return false;
   return true;
 }
+/** The staff page's chat order (server/src/staffChat.js): its kind, its keys, and the bound on its words. The
+ *  relay's law door takes an order of at most 1024 characters, so a red line is bounded by its UTF-8 bytes as well as by
+ *  chat's own CHAT_MAX characters: 240 characters past ASCII would otherwise carry the order past the door. */
+export const STAFF_CHAT_KIND = 'schat';
+export const STAFF_CHAT_TEXT_BYTES = 480;
+const STAFF_CHAT_ORDER_KEYS = Object.freeze(['o', 's', 'cw', 'tx', 'i', 'e']);
+/** Whether a red line's words fit a staff chat order: some words, at most CHAT_MAX characters, and at most
+ *  STAFF_CHAT_TEXT_BYTES as the order's JSON carries them (a quote or a backslash is two bytes there). */
+export function staffChatTextOk(words) {
+  if (typeof words !== 'string' || !words.trim() || words.length > CHAT_MAX) return false;
+  return enc.encode(JSON.stringify(words)).length - 2 <= STAFF_CHAT_TEXT_BYTES;
+}
+function staffChatOrderValid(c) {
+  if (Object.keys(c).some((k) => !STAFF_CHAT_ORDER_KEYS.includes(k))) return false;
+  if (c.cw === 'say') return staffChatTextOk(c.tx);
+  return c.cw === 'look' && c.tx === undefined;
+}
+/** MINT A STAFF CHAT ORDER - staff member `s` says red line `tx` to everyone online (`cw` say), or reads World
+ *  chat's recent lines (`look`). The account service pushes it through the Worker's law door to the hub, which keeps the
+ *  lines; never carried by a client. */
+export async function mintStaffChatOrder({ s, cw, tx }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
+  if (!Number.isSafeInteger(nowS)) throw new TypeError('mintStaffChatOrder needs an integer epoch-seconds clock');
+  const claims = { o: STAFF_CHAT_KIND, s, cw, ...(tx !== undefined ? { tx } : {}), i: nowS, e: nowS + ttlS };
+  if (!orderValid(claims)) throw new TypeError('mintStaffChatOrder refused an order it could not verify');
+  return sealClaims(claims, privateKey, subtle);
+}
+
+/** The staff page's relay settings order (server/src/relaySettings.js): staff member `s` reading every setting the hub
+ *  holds (`rw` look) or setting one (`rw` set, `rk` the setting, `rv` its value, or null to hand it back to its var).
+ *  The law door takes an order of at most 1024 characters, so a value is bounded by its bytes in the order's JSON as
+ *  well as by the setting's own RELAY_CFG_VALUE_MAX characters. */
+export const RELAY_CFG_KIND = 'rcfg';
+export const RELAY_CFG_ORDER_VALUE_BYTES = 400;
+const RELAY_CFG_ORDER_KEYS = Object.freeze(['o', 's', 'rw', 'rk', 'rv', 'i', 'e']);
+/** Whether a value fits a relay settings order: null (back to the var), or words within both bounds. @param {unknown} value */
+export function relayCfgOrderValueOk(value) {
+  if (value === null) return true;
+  if (typeof value !== 'string' || !value.trim() || value.length > RELAY_CFG_VALUE_MAX) return false;
+  return enc.encode(JSON.stringify(value)).length - 2 <= RELAY_CFG_ORDER_VALUE_BYTES;
+}
+function relayCfgOrderValid(c) {
+  if (Object.keys(c).some((k) => !RELAY_CFG_ORDER_KEYS.includes(k))) return false;
+  if (c.rw === 'look') return c.rk === undefined && c.rv === undefined;
+  return c.rw === 'set' && RELAY_CFG_KEYS.includes(c.rk) && relayCfgOrderValueOk(c.rv);
+}
+/** MINT A RELAY SETTINGS ORDER - staff member `s` reads the relay's settings (`rw` look) or sets setting `rk` to `rv`
+ *  (`rw` set; null hands it back to its var). The account service pushes it through the Worker's law door to the hub;
+ *  never carried by a client. */
+export async function mintRelayCfgOrder({ s, rw, rk, rv }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
+  if (!Number.isSafeInteger(nowS)) throw new TypeError('mintRelayCfgOrder needs an integer epoch-seconds clock');
+  const claims = { o: RELAY_CFG_KIND, s, rw, ...(rk !== undefined ? { rk } : {}), ...(rv !== undefined ? { rv } : {}), i: nowS, e: nowS + ttlS };
+  if (!orderValid(claims)) throw new TypeError('mintRelayCfgOrder refused an order it could not verify');
+  return sealClaims(claims, privateKey, subtle);
+}
+
 /** STAFF-EVENT: a staff event order's own fields (net/staffEvent/staffEventLaw.js). */
 const SEVENT_ORDER_KEYS = Object.freeze(['o', 's', 'op', 'ev', 'ei', 'i', 'e']);
 function staffEventOrderValid(c) {
@@ -1098,6 +1169,7 @@ function staffEventOrderValid(c) {
   if (c.op === 'start') return c.ei === undefined && validStaffEvent(c.ev) !== null;
   if (c.op === 'end' || c.op === 'boss')
     return c.ev === undefined && typeof c.ei === 'string' && STAFF_EVENT_ID_RE.test(c.ei);
+  if (c.op === 'abyss') return c.ei === undefined && staffAbyssAsk(c.ev) !== null;
   return c.op === 'look' && c.ev === undefined && c.ei === undefined;
 }
 
@@ -1575,6 +1647,31 @@ export async function mintStaffLineOrder({ s, sl }, privateKey, { subtle, nowS, 
   if (!Number.isSafeInteger(nowS)) throw new TypeError('mintStaffLineOrder needs an integer epoch-seconds clock');
   const claims = { o: 'staffline', s, sl, i: nowS, e: nowS + ttlS };
   if (!orderValid(claims)) throw new TypeError('mintStaffLineOrder refused an order it could not verify');
+  return sealClaims(claims, privateKey, subtle);
+}
+
+/** A service move order's every key. */
+const SERVICE_MOVE_ORDER_KEYS = Object.freeze(['o', 's', 'ci', 'sq', 'i', 'e']);
+/** Whether a claim set is a service move's: an account, one of its realm characters, and the record's new sequence. */
+function serviceMoveOrderValid(c) {
+  return (
+    Object.keys(c).every((key) => SERVICE_MOVE_ORDER_KEYS.includes(key)) &&
+    typeof c.s === 'string' &&
+    c.s.length > 0 &&
+    typeof c.ci === 'string' &&
+    REALM_CHARACTER_RE.test(c.ci) &&
+    Number.isSafeInteger(c.sq) &&
+    c.sq > 0
+  );
+}
+/** MINT A SERVICE MOVE ORDER - staff moved account `s`'s realm character `ci` to record sequence `sq` while it may be
+ *  in play (a hold, a removal, a release, a purge, gold taken). The account service pushes it to the relay's law door,
+ *  which hands it to the character's home (server/src/staffMove.js): a home holding an older checkout of it lets the
+ *  character go, and its page goes to the title screen. Never carried by a client. */
+export async function mintServiceMoveOrder({ s, ci, sq }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
+  if (!Number.isSafeInteger(nowS)) throw new TypeError('mintServiceMoveOrder needs an integer epoch-seconds clock');
+  const claims = { o: 'svcmove', s, ci, sq, i: nowS, e: nowS + ttlS };
+  if (!orderValid(claims)) throw new TypeError('mintServiceMoveOrder refused an order it could not verify');
   return sealClaims(claims, privateKey, subtle);
 }
 

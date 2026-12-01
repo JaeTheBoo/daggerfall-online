@@ -412,7 +412,11 @@ export async function closeSession({ db }, sessionId) {
 
 /** Revoke EVERY session - the separate, explicit act. */
 export async function closeAllSessions({ db }, playerId) {
-  const r = await db.prepare('DELETE FROM sessions WHERE player_id = ?').bind(playerId).run();
+  // the staff sessions too: one a stolen game session opened at the staff page's door ends with the rest
+  const [r] = await db.batch([
+    db.prepare('DELETE FROM sessions WHERE player_id = ?').bind(playerId),
+    db.prepare('DELETE FROM staff_sessions WHERE player_id = ?').bind(playerId),
+  ]);
   return { revoked: r?.meta?.changes ?? 0 };
 }
 
