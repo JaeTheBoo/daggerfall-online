@@ -24,8 +24,6 @@ export const RENAME_KINDS = Object.freeze([
 
 /** The refusals these cards meet, in plain words. Any other word is the Characters tab's own (refusalWords). */
 const MODERATION_REFUSALS = Object.freeze({
-  'discord-again': 'Discord did not confirm your role. Sign in again.',
-  'discord-only': 'Your account has no Discord sign-in, so it cannot act here.',
   'note-text': `Write a note of 1 to ${NOTE_MAX} characters.`,
   'watch-full': 'Your watchlist is full. Take someone off it first.',
   'not-watched': 'That player is not on your watchlist.',

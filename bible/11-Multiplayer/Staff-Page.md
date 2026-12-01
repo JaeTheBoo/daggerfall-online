@@ -166,9 +166,16 @@ account no game account stands behind get `staff-login`: the door makes no accou
 through. Every staff door asks Discord again once its word is 15 minutes old (`STAFF_DISCORD_FRESH_S`), and so does
 the game for an account with a staff power.
 
-**Each act asks Discord.** An act asks Discord's word on the role as it runs (`staff.js` `staffActs`,
-`STAFF_ACT_FRESH_S`): any door `STAFF_READ_ROUTES` does not name, and a preview only once it is confirmed. Discord
-not confirming the role refuses the act (`discord-again`, or `staff-session` when the role is gone).
+**Each act asks Discord.** An act runs on Discord's word on the role at most a minute old (`staff.js` `staffActs`,
+`STAFF_ACT_FRESH_S`): any door `STAFF_READ_ROUTES` does not name, and a preview only once it is confirmed. A minute,
+because Discord stops answering a member's roles for a while when asked a few times in a few seconds. A role gone
+refuses the act (`staff-session`). Discord not answering refuses it as `discord-wait`: the token is kept and asked
+again after a minute, and the page says to try again, not to sign in.
+
+**The open page renews the word.** Every `STAFF_RENEW_EVERY_MS` (5 minutes) while it holds a session, the page asks
+`/v1/staff/renew` as a poll (`staffDoor.js` `keepRenewed`). The service renews Discord's word with the kept token once
+it is `STAFF_RENEW_AT_S` (10 minutes) old, so it never reaches the 15 past which a request waits on Discord. The poll
+keeps no idle session awake: 30 minutes with no act still end it.
 
 **Its key row.** The session rides a `staff_keys` row labelled `Discord sign-in (staff site)`. Its `pub` is
 `discord-door:<account>:<handle>`, which is no key, so no extension signature opens it. An owner who forgets that key

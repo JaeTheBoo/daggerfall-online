@@ -114,11 +114,16 @@ export const STAFF_AUDIT_KEEP_S = 30 * 24 * 60 * 60;
  *  (a review of the PR: every read, and every page of one, was a row). */
 export const STAFF_READ_ROW_S = 10 * 60;
 
-/** How old Discord's word on the role may be when an act runs: an act reads it anew unless it was read this second. */
-export const STAFF_ACT_FRESH_S = 0;
+/** How old Discord's word on the role may be when an act runs. A minute, so a run of acts asks Discord once: asked
+ *  for a member's roles a few times in a few seconds, Discord stops answering for a while. */
+export const STAFF_ACT_FRESH_S = 60;
+/** The staff page's own renewal (STAFF_RENEW_PATH, every few minutes while it is open): Discord's word is asked again
+ *  once it is this old, so it never reaches STAFF_DISCORD_FRESH_S while the page is open. */
+export const STAFF_RENEW_PATH = '/v1/staff/renew';
+export const STAFF_RENEW_AT_S = 10 * 60;
 /** The staff doors that only read. Every other door acts, and an act asks Discord's word on the role first. */
 export const STAFF_READ_ROUTES = Object.freeze(new Set([
-  '/v1/staff/me', '/v1/staff/keys', '/v1/staff/team', '/v1/staff/mods', '/v1/staff/audit',
+  STAFF_RENEW_PATH, '/v1/staff/me', '/v1/staff/keys', '/v1/staff/team', '/v1/staff/mods', '/v1/staff/audit',
   '/v1/staff/cases', '/v1/staff/case', '/v1/staff/strikes', '/v1/staff/struck', '/v1/staff/banned',
   '/v1/staff/notes', '/v1/staff/watch', '/v1/staff/watch/events', '/v1/staff/settings', '/v1/staff/ai-score',
   '/v1/staff/board/reported', '/v1/staff/market/reported', '/v1/staff/players', '/v1/staff/player', '/v1/staff/player/devices',
@@ -191,6 +196,7 @@ export const STAFF_STATUS = Object.freeze({
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
   // where Discord is the only way in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
   'discord-only': 403, 'discord-again': 403,
+  'discord-wait': 503,   // Discord did not answer the renewal (a rate limit, an outage): the kept token waits a minute
   'bad-board': 400,   // the staff page's Settlements (staffSettlement.js): no town's board has that map id
   // the staff site's Discord sign-in (staffDiscordDoor.js): Discord's own words, and a sign-in that ran out
   'discord-state': 404, 'discord-declined': 403, 'discord-member': 403, 'discord-role': 403, 'discord-down': 502,
@@ -198,19 +204,25 @@ export const STAFF_STATUS = Object.freeze({
 
 /**
  * Where Discord is the only way in (discordLogin.js), whether this staff member's own account may act: null, or the
- * game's own refusal (`discord-only`, `discord-again`). The staff doors take no game session, so the game's door never
- * asks this for them: each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S (discordLogin.js).
- * A word renewed here is written onto `player` too (its `discord_admin`), so the request that renewed it reads the role
- * anew. An act (`act`) holds the word to STAFF_ACT_FRESH_S instead, so Discord confirms the role as the act runs.
- * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number }} player @param {{ act?: boolean }} [how]
+ * game's own refusal (`discord-only`, `discord-again`), or `discord-wait` where Discord did not answer and the kept
+ * token waits to be asked again. Each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S; an
+ * act (`act`) to STAFF_ACT_FRESH_S, and the page's renewal to its own `freshS`. A word renewed here is written onto
+ * `player` too (its `discord_admin`), so the request that renewed it reads the role anew.
+ * @param {any} ctx @param {any} env @param {{ id: string, discord_admin?: number }} player @param {{ act?: boolean, freshS?: number }} [how]
  */
-export async function staffDiscordRefusal(ctx, env, player, { act = false } = {}) {
+export async function staffDiscordRefusal(ctx, env, player, { act = false, freshS = undefined } = {}) {
   const discord = discordLoginOf(env);
   if (!discord?.only) return null;
-  const staffWord = { ...discord, freshS: Math.min(discord.freshS, act ? STAFF_ACT_FRESH_S : STAFF_DISCORD_FRESH_S) };
+  const held = freshS ?? (act ? STAFF_ACT_FRESH_S : STAFF_DISCORD_FRESH_S);
+  const staffWord = { ...discord, freshS: Math.min(discord.freshS, held) };
   const link = await ctx.db.prepare('SELECT checked_at FROM discord_signins WHERE player = ?').bind(player.id).first();
   if (link && link.checked_at + staffWord.freshS >= ctx.nowS) return null;
   const refusal = await discordGate(ctx, staffWord, player.id);
+  if (refusal?.error === 'discord-again') {
+    // a token still kept, held off after Discord did not answer, is a wait; a token gone is a sign-in again
+    const kept = await (ctx.primary ?? ctx.db).prepare('SELECT refresh IS NOT NULL AS kept, renew_after FROM discord_signins WHERE player = ?').bind(player.id).first();
+    if (kept?.kept === 1 && Number(kept.renew_after) > ctx.nowS) return { error: 'discord-wait' };
+  }
   if (refusal) return refusal;
   const now = await (ctx.primary ?? ctx.db).prepare('SELECT discord_admin FROM players WHERE id = ?').bind(player.id).first();
   player.discord_admin = now?.discord_admin ?? 0;
@@ -466,7 +478,7 @@ export async function staffRoute(ctx, env, path, body, { ip, token }) {
   if (!who) return { error: 'staff-session' };
   // as the game's sign-out does, the panel's stays open to a member Discord refuses
   if (path !== '/v1/staff/logout') {
-    const gone = await staffStillHeld(ctx, env, who, { act: staffActs(path, body) });
+    const gone = await staffStillHeld(ctx, env, who, path === STAFF_RENEW_PATH ? { freshS: STAFF_RENEW_AT_S } : { act: staffActs(path, body) });
     if (gone) return gone;
   }
   if (ORDER_KEY_ROUTES.includes(path)) return staffOrderKeys(ctx, env, path, body, who);
@@ -516,6 +528,8 @@ export async function staffDispatch(ctx, env, path, body, who) {
   /** A role's door refused this member: written down (a review of the PR: a Moderator trying an owner's page left no trace). */
   const denied = async (/** @type {string} */ error) => { await audit('refused', null, { path, need: error === 'staff-admin' ? 'admin' : 'owner' }, { outcome: 'denied' }).run(); return { error }; };
 
+  // the page's renewal: staffStillHeld asked Discord where its word was STAFF_RENEW_AT_S old; nothing else to do
+  if (path === STAFF_RENEW_PATH) return { ok: true };
   if (path === '/v1/staff/me') {
     return { handle: me.handle, role: who.role, owner: who.owner, idleS: STAFF_IDLE_S, idleAt: who.idleAt, expiresAt: who.expiresAt, keyId: who.keyId };
   }

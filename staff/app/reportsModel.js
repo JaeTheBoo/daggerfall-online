@@ -25,8 +25,6 @@ const REPORT_REFUSALS = Object.freeze({
   'not-moderator': 'Only staff can do this.',
   'bad-minutes': 'Pick a mute length.',
   'bad-days': 'Pick a ban length.',
-  'discord-again': 'Discord did not confirm your role. Sign in again.',
-  'discord-only': 'Your account has no Discord sign-in. Sign in again.',
 });
 
 /** A refusal's words on this tab, or the staff tabs' own. @param {unknown} error */

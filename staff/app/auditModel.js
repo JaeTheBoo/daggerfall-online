@@ -67,7 +67,6 @@ const DETAIL_FIRST = Object.freeze(['name', 'minutes', 'days', 'reason', 'error'
 /** The audit route's own refusals, and the Discord check a staff door asks. */
 const AUDIT_REFUSALS = Object.freeze({
   'staff-owner': 'Only an owner can read the audit log on this service.',
-  'discord-again': 'Discord did not confirm your role. Sign in again.',
 });
 
 /** A refusal's words on this tab, or the staff tabs' own. @param {unknown} error */

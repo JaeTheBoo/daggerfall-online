@@ -71,7 +71,7 @@ test('More reads before the last row, only after a full page', () => {
 
 test("the audit route's refusals have words, and the rest fall back", () => {
   assert.notEqual(auditRefusalWords('staff-owner'), refusalWords('staff-owner'));
-  assert.notEqual(auditRefusalWords('discord-again'), refusalWords('discord-again'));
+  assert.equal(auditRefusalWords('discord-wait'), 'Discord did not answer. Try again in a minute.', "the Discord check's words are the page's own");
   assert.equal(auditRefusalWords('rate'), refusalWords('rate'));
 });
 

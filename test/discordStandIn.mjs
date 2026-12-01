@@ -42,6 +42,8 @@ export function standInDiscord() {
     sent: /** @type {Record<string, string>} */ ({}),
     refreshes: 0,
     n: 0,
+    /** True: Discord answers a member's roles with 429, as it does when asked too often. */
+    busy: false,
   };
   const grant = (/** @type {string} */ code) => {
     const n = ++discord.n;
@@ -70,6 +72,7 @@ export function standInDiscord() {
     if (!who) return new Response('{}', { status: 401 });
     if (url === `${DISCORD_API}/users/@me`) return Response.json({ id: who.id, username: who.username, global_name: who.name });
     if (url === `${DISCORD_API}/users/@me/guilds/${DISCORD_GUILD}/member`) {
+      if (discord.busy) return Response.json({ message: 'You are being rate limited.', retry_after: 30 }, { status: 429 });
       return Response.json({ user: { id: who.id, username: who.username, global_name: who.name }, nick: null, roles: who.roles });
     }
     throw new Error(`the stand-in Discord was asked ${url}`);

@@ -64,6 +64,9 @@ const REFUSALS = Object.freeze({
   'config-busy': 'The servers are restarting. Try again in a minute.',
   'config-order': 'Settings that restart the servers are saved from the staff page alone.',
   offline: 'The account service did not answer.',
+  'discord-again': 'Discord did not confirm your role. Sign in again.',
+  'discord-wait': 'Discord did not answer. Try again in a minute.',
+  'discord-only': 'Your account has no Discord sign-in, so it cannot act here.',
   body: 'The request was not complete.',
 });
 

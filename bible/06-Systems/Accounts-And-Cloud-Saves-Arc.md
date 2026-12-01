@@ -157,7 +157,8 @@ the token taken back) sets it to 0 along with dropping the token.
 and so does the game for an account with a staff power of its own, `discord_admin` or `staff_mod`
 (`discordGate`). Past that the service asks Discord again with the kept token, as the game does when its day is up.
 A role taken away in Discord refuses the very request that learned it (`staff-session`), and the staff site's
-sign-in reads Discord's word anew each time. A staff act asks it anew as the act runs (`staff.js` `staffActs`). Signing out everywhere (`closeAllSessions`) ends the account's staff
+sign-in reads Discord's word anew each time. A staff act takes it at most a minute old (`staff.js` `staffActs`), and
+the open staff page renews it every five minutes (`Staff-Page.md`, The open page renews the word). Signing out everywhere (`closeAllSessions`) ends the account's staff
 sessions with its game ones.
 
 The page keeps a random word and sends its hash to `/v1/auth/discord/start`, which answers Discord's link. Discord

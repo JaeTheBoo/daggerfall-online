@@ -106,7 +106,8 @@ test("Mute offers the usual lengths and picks the ladder's next one, added where
 });
 
 test("the cases routes' refusals have words, the Discord check's too, and the rest fall back", () => {
-  for (const error of ['no-case', 'staff-claimed', 'staff-one-case', 'case-closed', 'case-acted', 'discord-again']) {
+  assert.equal(reportsRefusalWords('discord-again'), 'Discord did not confirm your role. Sign in again.');
+  for (const error of ['no-case', 'staff-claimed', 'staff-one-case', 'case-closed', 'case-acted']) {
     assert.notEqual(reportsRefusalWords(error), refusalWords(error), `${error} has words of its own`);
   }
   assert.equal(reportsRefusalWords('rate'), refusalWords('rate'));

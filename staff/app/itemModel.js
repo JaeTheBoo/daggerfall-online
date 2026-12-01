@@ -45,8 +45,6 @@ const ITEM_REFUSALS = Object.freeze({
   'staff-note': 'Write a note.',
   seq: 'The character changed since the preview. Preview again.',
   dead: 'That character is dead.',
-  'discord-again': 'Discord did not confirm your role. Sign in again.',
-  'discord-only': 'Your account has no Discord sign-in. Sign in again.',
 });
 
 /** A refusal's words for this tab. @param {unknown} error */

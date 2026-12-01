@@ -78,6 +78,8 @@ async function boot() {
     fill(root, signInLine(staff, refused));
     return;
   }
+  // Discord's word on the role renewed while the page is open, so no request waits on Discord and no sign-in is asked
+  if (!data.mock()) staff.keepRenewed();
   let live = null;
   const shut = (gate) => {
     live?.stop?.();

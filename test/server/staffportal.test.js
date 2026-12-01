@@ -6,7 +6,9 @@ import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { standService } from '../accountDb.mjs';
-import { staffActs, STAFF_READ_ROUTES } from '../../server-account/src/staff.js';
+import { staffActs, STAFF_READ_ROUTES, STAFF_ACT_FRESH_S, STAFF_RENEW_AT_S, STAFF_RENEW_PATH } from '../../server-account/src/staff.js';
+import { STAFF_DISCORD_FRESH_S } from '../../server-account/src/discordLogin.js';
+import { STAFF_RENEW_PATH as PAGE_RENEW_PATH } from '../../staff/app/staffDoor.js';
 import { REMOVED_NOTE_KEEP_S, BOARD_PLACE_NAME_MAX, boardPlaceName } from '../../server-account/src/boardPlaces.js';
 import { SETTLEMENT_ROUTES } from '../../server-account/src/staffSettlement.js';
 import { standInDiscord, gameSignIn, staffSignIn, staffCall, DISCORD_ONLY, DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE } from '../discordStandIn.mjs';
@@ -45,19 +47,49 @@ test('which staff requests act: every door no read list names, a preview only on
   for (const path of SETTLEMENT_ROUTES) assert.ok(STAFF_READ_ROUTES.has(path), `${path} only reads`);
 });
 
-test('an act asks Discord for the role as it runs, a read keeps the fifteen minutes, and a role taken away refuses the act', async () => {
+test('an act asks Discord for the role once its word is a minute old, a read keeps the fifteen minutes, and a role taken away refuses the act', async () => {
   const t = await stand('ada', 'abe');
+  const note = (text) => t.staff('/v1/staff/notes/add', { target: t.player.id, text });
   t.older(5);
   const before = discord.refreshes;
   assert.equal((await t.staff('/v1/staff/watch')).status, 200);
   assert.equal(discord.refreshes, before, 'a read inside the fifteen minutes asks Discord nothing');
-  const noted = await t.staff('/v1/staff/notes/add', { target: t.player.id, text: 'Warned about trade spam.' });
+  assert.equal((await note('Warned about trade spam.')).status, 200);
+  assert.equal(discord.refreshes, before, 'an act inside the minute asks Discord nothing: a run of acts asks it once');
+  t.older(STAFF_ACT_FRESH_S + 1);
+  const noted = await note('Seen again.');
   assert.equal(noted.status, 200, JSON.stringify(noted.body));
-  assert.equal(discord.refreshes, before + 1, 'the act asked Discord with the kept token');
+  assert.equal(discord.refreshes, before + 1, 'past the minute the act asked Discord with the kept token');
   t.admin.roles = [DISCORD_PLAYER_ROLE];
-  t.older(5);
-  assert.deepEqual(Object.values(await t.staff('/v1/staff/notes/add', { target: t.player.id, text: 'Again.' })), [401, { error: 'staff-session' }]);
-  assert.equal(t.database.prepare("SELECT COUNT(*) AS n FROM staff_notes WHERE target = ?").get(t.player.id).n, 1, 'the refused act wrote nothing');
+  t.older(STAFF_ACT_FRESH_S + 1);
+  assert.deepEqual(Object.values(await note('Again.')), [401, { error: 'staff-session' }]);
+  assert.equal(t.database.prepare("SELECT COUNT(*) AS n FROM staff_notes WHERE target = ?").get(t.player.id).n, 2, 'the refused act wrote nothing');
+});
+
+test("the open page renews Discord's word before the fifteen minutes run out, so no sign-in is asked; a busy Discord is a wait", async () => {
+  assert.equal(PAGE_RENEW_PATH, STAFF_RENEW_PATH);
+  assert.ok(STAFF_RENEW_AT_S < STAFF_DISCORD_FRESH_S && STAFF_READ_ROUTES.has(STAFF_RENEW_PATH));
+  const t = await stand('ivy', 'ike');
+  const before = discord.refreshes;
+  assert.deepEqual(Object.values(await t.staff(STAFF_RENEW_PATH, { poll: true })), [200, { ok: true }]);
+  assert.equal(discord.refreshes, before, 'a word younger than ten minutes is left as it is');
+  t.older(STAFF_RENEW_AT_S + 1);
+  assert.equal((await t.staff(STAFF_RENEW_PATH, { poll: true })).status, 200);
+  assert.equal(discord.refreshes, before + 1, 'past ten minutes the kept token renews it');
+  // a whole hour of the page open: the word never reaches fifteen minutes, and every read stands
+  for (let tick = 0; tick < 12; tick++) {
+    t.older(5 * 60);
+    assert.equal((await t.staff(STAFF_RENEW_PATH, { poll: true })).status, 200);
+    assert.equal((await t.staff('/v1/staff/watch')).status, 200, `minute ${(tick + 1) * 5}`);
+  }
+  // Discord answering a member's roles with 429: the act waits, and the token is kept for the next ask
+  discord.busy = true;
+  t.older(STAFF_ACT_FRESH_S + 1);
+  assert.deepEqual(Object.values(await t.staff('/v1/staff/notes/add', { target: t.player.id, text: 'Busy.' })), [503, { error: 'discord-wait' }]);
+  assert.equal(t.database.prepare('SELECT refresh IS NOT NULL AS kept FROM discord_signins WHERE player = ?').get(t.adminAccount.id).kept, 1, 'the token is kept');
+  discord.busy = false;
+  t.database.prepare('UPDATE discord_signins SET renew_after = 0 WHERE player = ?').run(t.adminAccount.id);
+  assert.equal((await t.staff('/v1/staff/notes/add', { target: t.player.id, text: 'Free again.' })).status, 200, 'and the next ask after the wait passes');
 });
 
 test('the audit log is an Admin\'s, the owners\' doors stay shut, and no door adds a Moderator', async () => {

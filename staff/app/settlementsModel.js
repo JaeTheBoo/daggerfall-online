@@ -29,7 +29,6 @@ const SETTLEMENT_REFUSALS = Object.freeze({
   'staff-reason': 'Pick a reason.',
   'staff-note': 'Write a note.',
   'staff-trail': "This piece's trail needs checking first.",
-  'discord-again': 'Discord did not confirm your role. Sign in again.',
   'no-listing': 'That listing is no longer on the market.',
   'bad-board': 'That is not a settlement the service knows.',
 });
