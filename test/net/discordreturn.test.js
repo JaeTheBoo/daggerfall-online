@@ -85,3 +85,12 @@ test('a Discord account new here: the page leaves the pass for the game page, wh
   await collectReturn({ storage, hash: HASH, nowMs: 2_000, finish: async () => ({ ok: false, error: 'discord-role' }) });
   assert.deepEqual(takeDone(storage, STATE), { ok: false, error: 'discord-role' });
 });
+
+test('a link refused because that Discord account is paired with another account says so on the page Discord sent the player back to', async () => {
+  const storage = memory();
+  keepPending(storage, STATE, 'v'.repeat(43), 1_000);
+  const said = await collectReturn({ storage, hash: HASH, nowMs: 2_000, finish: async () => ({ ok: false, error: 'discord-taken' }) });
+  assert.deepEqual(said, { said: 'taken' });
+  assert.equal(RETURN_WORDS.taken(), 'Discord already paired with account');
+  assert.deepEqual(takeDone(storage, STATE), { ok: false, error: 'discord-taken' }, 'and the game card hears the same refusal');
+});

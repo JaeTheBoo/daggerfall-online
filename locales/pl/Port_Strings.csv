@@ -27,7 +27,6 @@ account.card.blurb.discord,"Otwórz Discord i wyraź tam zgodę. Potem wróć: t
 account.card.blurb.password,"Wszystkie inne urządzenia zostaną wylogowane."
 account.card.blurb.recover,"To wyloguje wszystkie urządzenia, łącznie z tym."
 account.card.characters,"Postacie"
-account.card.discordTick,"Pierwszy raz tutaj? Zaznacz oba pola, a potem zaloguj się przez Discord."
 account.card.duels,"Pojedynki"
 account.card.duelsWon,"{percent}% wygranych pojedynków"
 account.card.gates,"Zamknięte wyłomy"

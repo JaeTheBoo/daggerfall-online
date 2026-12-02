@@ -205,5 +205,6 @@ test("the game's card links Discord: Link Discord, Discord's link, and the profi
   await collectReturn({ storage: /** @type {any} */ (storage), hash: new URL(backAgain.headers.get('location') ?? '').hash, nowMs: Date.now(), finish: (body) => finishAt((u, i) => service.fetch(u, i), SERVICE_BASE, body) });
   waits.shift()?.();
   await until(() => flow.stage === 'in' && !!flow.error);
-  assert.match(flow.error, /another game account/);
+  assert.equal(flow.error, 'Discord already paired with account', 'a Discord account another account holds is refused, and said so');
+  assert.equal(flow.discordCard?.linked, false, 'and nothing is linked');
 });

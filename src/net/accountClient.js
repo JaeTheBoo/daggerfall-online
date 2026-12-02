@@ -1044,7 +1044,7 @@ const REFUSAL_WORDS = {
   'claim-taken': () => t('account.refusal.claimTaken', 'That live account is tied to another Discord account already.'),
   'claim-linked': () => t('account.refusal.claimLinked', 'This account is linked to its live account already.'),
   'discord-terms': () => t('account.refusal.discordTerms', 'This Discord account is new here. Tick the boxes to make its game account.'),
-  'discord-taken': () => t('account.refusal.discordTaken', 'That Discord account signs in to another game account already.'),
+  'discord-taken': () => t('account.refusal.discordTaken', 'Discord already paired with account'),
   'discord-linked': () => t('account.refusal.discordLinked', 'This account has a Discord account linked already.'),
 };
 /** AUDIT SAFE CLIENT-2 (2026-10-17): THE SERVICE'S LAST WORD ON A BAN - `{ until, reason }` off the newest `banned`

@@ -479,6 +479,11 @@
   "tr": "27e56d052f54",
   "by": "claude-in-session"
  },
+ "account.discordReturn.taken": {
+  "en": "7e2cee60db51",
+  "tr": "ded6d43f9259",
+  "by": "claude-in-session"
+ },
  "account.field.code": {
   "en": "3cb5fd8e47c4",
   "tr": "acbc73044ab5",
@@ -1950,8 +1955,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.discordTaken": {
-  "en": "94e805214543",
-  "tr": "92667f15c7db",
+  "en": "7e2cee60db51",
+  "tr": "ded6d43f9259",
   "by": "claude-in-session"
  },
  "account.refusal.discordTerms": {
@@ -4732,6 +4737,11 @@
  "account.title.peddler": {
   "en": "6f04bdef6cf8",
   "tr": "1879be8f8917",
+  "by": "claude-in-session"
+ },
+ "account.title.prototype": {
+  "en": "1b6ef6313614",
+  "tr": "1b6ef6313614",
   "by": "claude-in-session"
  },
  "account.title.trader": {
@@ -10082,6 +10092,11 @@
  "coll.how.protector": {
   "en": "737b268a98fe",
   "tr": "7132f04b5010",
+  "by": "claude-in-session"
+ },
+ "coll.how.qatester": {
+  "en": "60d54042fa3e",
+  "tr": "cfdd52dacd14",
   "by": "claude-in-session"
  },
  "coll.how.questline": {

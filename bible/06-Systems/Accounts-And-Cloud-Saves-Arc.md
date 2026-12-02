@@ -149,7 +149,8 @@ card ("Link Discord", `ui/enhanced/enhancedAccount.js` `discordRow`; `/v1/accoun
 (`discord_logins.link_player`, migration 0233). Discord's answer is collected the same way, by the same pass. Its
 finish writes the account's `discord_signins` row and opens no session (`linkFinish`). From then on, Sign in with
 Discord opens that account. It is refused `discord-linked` where the account has a Discord account already,
-`discord-taken` where that Discord account signs in to another account, and `claim-taken` where live tied the
+`discord-taken` ("Discord already paired with account", here and on the return page) where that Discord account
+signs in to another account, and `claim-taken` where live tied the
 account to another Discord account. The row then shows the Discord name.
 
 **Any member.** With `DISCORD_LOGIN_ANY_MEMBER = "on"` beside `"only"`, any member of the server gets in, and no role

@@ -21,6 +21,7 @@ export const RETURN_WORDS = Object.freeze({
   ok: () => t('account.discordReturn.ok', 'Signed in. You can close this tab and go back to the game.'),
   linked: () => t('account.discordReturn.linked', 'Discord is linked. You can close this tab and go back to the game.'),
   create: () => t('account.discordReturn.create', 'This Discord account has no game account yet. Go back to the game to create one.'),
+  taken: () => t('account.discordReturn.taken', 'Discord already paired with account'),
   elsewhere: () => t('account.discordReturn.elsewhere', 'This sign-in was not started in this browser, so nothing was signed in. If you did not start it, ignore it.'),
   bad: () => t('account.discordReturn.bad', 'This page only finishes a sign-in Discord sends you back from. Go back to the game and sign in there.'),
   error: () => t('account.discordReturn.error', 'The sign-in did not finish. Go back to the game to see why and try again.'),
@@ -79,7 +80,8 @@ export async function collectReturn({ storage, hash, nowMs, finish }) {
   const kept = answer?.ok ? { ok: true, data: answer.data } : { ok: false, error: answer?.error ?? 'server', ...asked };
   storage.removeItem(DISCORD_PENDING_KEY);
   storage.setItem(DISCORD_DONE_KEY, JSON.stringify({ state: back.state, answer: kept, at: nowMs }));
-  return { said: answer?.ok ? (answer.data?.linked === true ? 'linked' : 'ok') : answer?.error === 'discord-terms' ? 'create' : 'error' };
+  const refused = answer?.error === 'discord-terms' ? 'create' : answer?.error === 'discord-taken' ? 'taken' : 'error';
+  return { said: answer?.ok ? (answer.data?.linked === true ? 'linked' : 'ok') : refused };
 }
 
 /**
