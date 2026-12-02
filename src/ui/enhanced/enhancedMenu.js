@@ -655,7 +655,7 @@ function ensureCloud() {
   cloudList(io).then((r) => {
     if (!r.ok) return;
     cloudCards = r.saves;
-    if (cloudWhy?.error === 'stale') cloudWhy = null;   // 0927b: the list it said had changed is here - the line reads it
+    if (cloudWhy?.error === 'backup-changed') cloudWhy = null;   // 0927b: the list it said had changed is here - the line reads it
     render();
   }).catch(() => {});
 }
@@ -862,7 +862,7 @@ function runCloud(save, call, act = 'push') {
     // the sentence at paint time, so a refusal held over a repaint
     // cannot drift out of step with the one table that owns it.
     // a STALE refusal (0927b B2) is the listing's fault, so it is asked again too
-    if (r.ok || r.error === 'stale') { cloudAsked = false; ensureCloud(); }
+    if (r.ok || r.error === 'backup-changed') { cloudAsked = false; ensureCloud(); }
     if (!r.ok) cloudWhy = { slot, key: save?.key, error: r.error, act };
     render();
   }).catch(() => { cloudBusy = null; render(); });

@@ -734,7 +734,7 @@
   "src/net/reconnectWave.js": 5,
   "src/net/relayCfg.js": 4,
   "src/net/remotePlayers.js": 167,
-  "src/net/renown.js": 125,
+  "src/net/renown.js": 124,
   "src/net/renownTracker.js": 101,
   "src/net/repairLaw.js": 49,
   "src/net/reportLaw.js": 1,

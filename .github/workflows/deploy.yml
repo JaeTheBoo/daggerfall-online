@@ -351,6 +351,7 @@ jobs:
 
   deploy:
     needs: [verify, site, box]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.site.result == 'success' && needs.box.result == 'success' }}
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     environment:
       name: github-pages
