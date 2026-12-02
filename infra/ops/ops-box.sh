@@ -8,6 +8,13 @@
 #   discord  reads a Discord webhook URL, typed (run it with ssh -t) or piped, and sends the alerts there
 #   sudo BOX_NAME=game-server PEER_NAME=ci-box PEER_IP=<ci box> PUBLIC_NAME=watch.<domain> GITHUB_USERS=<login> \
 #     bash ops/ops-box.sh
+
+# A leaf is a box the two read without being their peer, such as the beta's own box. It runs node_exporter, the
+# collectors and Alloy alone, so its figures, logs and alerts are in both boxes' watch.
+#   watch NAME IP    reads the leaf's certificate on stdin, then reads its figures and takes its logs
+#   unwatch NAME     stops reading the leaf and closes its door
+#   leaf             on the leaf: sets it up, from BOX_NAME and WATCHER_IPS (the two boxes, with commas between)
+#   leaf-trust IP    on the leaf: reads that watcher's certificate on stdin, then sends it the logs
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 # needrestart would restart services whose libraries an install touched, and a restarted runner loses its job.
@@ -19,6 +26,10 @@ LOKI_MAJOR=3
 ALLOY_MAJOR=1
 OPS_DIRECTORY=/etc/dfo-ops
 TLS_DIRECTORY=$OPS_DIRECTORY/tls
+# On a watcher, one folder a leaf, named as the dashboards show it, with its address and certificate. On a leaf, one
+# certificate a watcher, named by its address.
+LEAF_DIRECTORY=$OPS_DIRECTORY/leaves
+WATCHER_DIRECTORY=$TLS_DIRECTORY/watchers
 BOX_SETTINGS=$OPS_DIRECTORY/box.env
 GITHUB_SETTINGS=$OPS_DIRECTORY/grafana-github.env
 DISCORD_WEBHOOK_FILE=$OPS_DIRECTORY/discord-webhook
@@ -56,17 +67,35 @@ peer_trusted() {
   [ -s "$TLS_DIRECTORY/peer-cert.pem" ]
 }
 
+# Prints "name address" for each leaf this box watches.
+watched_leaves() {
+  local leaf_folder
+  for leaf_folder in "$LEAF_DIRECTORY"/*/; do
+    if [ -s "$leaf_folder/cert.pem" ] && [ -s "$leaf_folder/ip" ]; then
+      echo "$(basename "$leaf_folder") $(cat "$leaf_folder/ip")"
+    fi
+  done
+}
+
+# Succeeds when a unit starts at boot.
+unit_enabled() {
+  systemctl is-enabled --quiet "$1" 2>/dev/null
+}
+
 # Prints the probes of the beta's services on this box, read on the box itself: each relay process, the account
-# service and the game server. A box without the beta prints none.
+# service and the game server, each while its unit starts at boot. A box whose beta moved away keeps its files with
+# the units off, and asks nothing of it.
 local_http_probes() {
   [ -f "$BETA_DIRECTORY/relay.conf" ] || return 0
   local relay_processes process_number
   relay_processes=$(sed -n 's/^RELAY_PROCS=//p' "$BETA_DIRECTORY/relay.conf")
   for process_number in $(seq 0 $((${relay_processes:-0} - 1))); do
-    echo "http://127.0.0.1:$((8400 + process_number))/health|relay process $process_number"
+    if unit_enabled "dfo-beta-relay@$process_number"; then
+      echo "http://127.0.0.1:$((8400 + process_number))/health|relay process $process_number"
+    fi
   done
-  echo 'http://127.0.0.1:8787/v1/health|account service'
-  echo 'http://127.0.0.1:8790/health|game server'
+  if unit_enabled dfo-beta-accounts; then echo 'http://127.0.0.1:8787/v1/health|account service'; fi
+  if unit_enabled dfo-beta-gs; then echo 'http://127.0.0.1:8790/health|game server'; fi
 }
 
 # Prints a scrape job that has the blackbox exporter probe each "target|service|reach" line on stdin.
@@ -137,6 +166,17 @@ EOF
         labels: {box: '$PEER_NAME'}
 EOF
     fi
+    # Both boxes read each leaf under the same labels, so the cluster sends its alerts once.
+    watched_leaves | while read -r leaf_name leaf_ip; do
+      cat <<EOF
+  - job_name: node-$leaf_name
+    scheme: https
+    tls_config: {ca_file: '$LEAF_DIRECTORY/$leaf_name/cert.pem'}
+    static_configs:
+      - targets: ['$leaf_ip:$EXPORTER_PORT']
+        labels: {box: '$leaf_name'}
+EOF
+    done
     {
       for probe in "${PUBLIC_HTTP_PROBES[@]}"; do echo "$probe|public"; done
       local_http_probes | while IFS= read -r probe; do echo "$probe|local"; done
@@ -357,20 +397,93 @@ EOF
   rm -f "$next_file"
 }
 
-# Writes Caddy's door for the peer's logs. Only a client that holds the peer's own key gets in, and it may only add
-# logs. Until the peer is trusted, there is no door.
+# Writes a leaf's Alloy config: it reads the leaf's journal once for each watcher it trusts, and sends each line to
+# that watcher's log door. A watcher that is down holds back only its own copy, as between the two boxes.
+write_leaf_alloy_config() {
+  local next_file self_labels watcher_certificate watcher_ip component
+  next_file=$(mktemp)
+  self_labels="{box = \"$BOX_NAME\", job = \"journal\"}"
+  cat > "$next_file" <<EOF
+// Written by infra/ops/ops-box.sh on each run: change the script, not this file.
+logging {
+  level = "warn"
+}
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "unit"
+  }
+
+  rule {
+    source_labels = ["__journal_priority_keyword"]
+    target_label  = "level"
+  }
+
+  rule {
+    source_labels = ["__journal_syslog_identifier"]
+    target_label  = "program"
+  }
+}
+EOF
+  for watcher_certificate in "$WATCHER_DIRECTORY"/*.pem; do
+    [ -s "$watcher_certificate" ] || continue
+    watcher_ip=$(basename "$watcher_certificate" .pem)
+    component=watcher_${watcher_ip//./_}
+    cat >> "$next_file" <<EOF
+
+loki.source.journal "to_$component" {
+  max_age       = "12h"
+  relabel_rules = loki.relabel.journal.rules
+  labels        = $self_labels
+  forward_to    = [loki.write.$component.receiver]
+}
+
+loki.write "$component" {
+  endpoint {
+    url                 = "https://$watcher_ip:$LOKI_PEER_PORT/loki/api/v1/push"
+    max_backoff_retries = 300
+
+    tls_config {
+      ca_file   = "$watcher_certificate"
+      cert_file = "$TLS_DIRECTORY/cert.pem"
+      key_file  = "$TLS_DIRECTORY/key.pem"
+    }
+  }
+}
+EOF
+  done
+  if ! alloy fmt "$next_file" >/dev/null 2>&1; then
+    alloy fmt "$next_file" || true
+    rm -f "$next_file"
+    echo "the new alloy config does not check: the one in use is kept"
+    exit 1
+  fi
+  install -m 644 "$next_file" "$OPS_DIRECTORY/alloy.alloy"
+  rm -f "$next_file"
+}
+
+# Writes Caddy's door for the logs of the peer and of each leaf. Only a client that holds one of their own keys gets
+# in, and it may only add logs. Until one of them is trusted, there is no door.
 write_peer_logs_site() {
-  if ! peer_trusted; then
+  local trusted_certificates=() leaf_name
+  if peer_trusted; then trusted_certificates+=("$TLS_DIRECTORY/peer-cert.pem"); fi
+  while read -r leaf_name _; do
+    trusted_certificates+=("$LEAF_DIRECTORY/$leaf_name/cert.pem")
+  done < <(watched_leaves)
+  if [ ${#trusted_certificates[@]} = 0 ]; then
     rm -f "$CADDY_DIRECTORY/dfo-ops/logs.caddy"
     return 0
   fi
   cat > "$CADDY_DIRECTORY/dfo-ops/logs.caddy" <<EOF
-# Written by infra/ops/ops-box.sh: the peer's Alloy sends its logs here, and nothing else gets through.
+# Written by infra/ops/ops-box.sh: the peer's and the leaves' Alloy send their logs here, and nothing else gets through.
 https://:$LOKI_PEER_PORT {
 	tls $TLS_DIRECTORY/cert.pem $TLS_DIRECTORY/key.pem {
 		client_auth {
 			mode require_and_verify
-			trust_pool file $TLS_DIRECTORY/peer-cert.pem
+			trust_pool file ${trusted_certificates[*]}
 		}
 	}
 	handle /loki/api/v1/push {
@@ -389,7 +502,7 @@ EOF
 write_main_caddy() {
   {
     echo "# Caddy starts here, as infra/ops/ops-box.sh sets it. The beta's deploy owns the Caddyfile, the watch dfo-ops/."
-    if peer_trusted; then
+    if [ -f "$CADDY_DIRECTORY/dfo-ops/logs.caddy" ]; then
       printf '{\n\tservers :%s {\n\t\tstrict_sni_host insecure_off\n\t}\n}\n' "$LOKI_PEER_PORT"
     fi
     echo "import $CADDY_DIRECTORY/Caddyfile"
@@ -446,10 +559,271 @@ show_alertmanager_cluster() {
     jq -r '"alertmanager: cluster \(.cluster.status // "off"), \(.cluster.peers // [] | length) members"'
 }
 
+# Adds Grafana Labs' archive for Grafana, Loki and Alloy, each held to its major version, and lets the box's
+# automatic upgrades take their updates.
+add_grafana_archive() {
+  install -d -m 755 /etc/apt/keyrings
+  if [ ! -s /etc/apt/keyrings/grafana.asc ]; then
+    curl -fsSL -o /etc/apt/keyrings/grafana.asc https://apt.grafana.com/gpg.key
+  fi
+  echo 'deb [signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main' > /etc/apt/sources.list.d/grafana.list
+  printf 'Package: %s\nPin: version %s.*\nPin-Priority: 990\n\n' grafana "$GRAFANA_MAJOR" loki "$LOKI_MAJOR" \
+    alloy "$ALLOY_MAJOR" > /etc/apt/preferences.d/dfo-ops-grafana
+  echo 'Unattended-Upgrade::Origins-Pattern { "site=apt.grafana.com"; };' > /etc/apt/apt.conf.d/52dfo-ops-grafana
+}
+
+# Makes this box's certificate once, and lets the users named, as setfacl names them, read its key. A box that reads
+# this box's metrics does so over TLS with it, and trusts it by copy. The same pair lets the two Alertmanagers and
+# the log doors know each other.
+write_certificate() {
+  local key_readers=$1
+  if [ ! -s "$TLS_DIRECTORY/cert.pem" ]; then
+    install -d -m 755 "$TLS_DIRECTORY"
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/CN=$(hostname -f)" \
+      -addext "subjectAltName=IP:$public_ip,IP:127.0.0.1" -keyout "$TLS_DIRECTORY/key.pem" \
+      -out "$TLS_DIRECTORY/cert.pem" 2>/dev/null
+  fi
+  chown root:prometheus "$TLS_DIRECTORY/key.pem"
+  chmod 640 "$TLS_DIRECTORY/key.pem"
+  chmod 644 "$TLS_DIRECTORY/cert.pem"
+  setfacl -m "$key_readers" "$TLS_DIRECTORY/key.pem"
+  openssl x509 -in "$TLS_DIRECTORY/cert.pem" -noout -ext subjectAltName | tail -n 1
+}
+
+# Writes node_exporter's flags and the units of the two collectors that add the game's figures, dfo-ops-units and
+# dfo-ops-database. A drop-in sets the flags, so the package's own files stay untouched.
+write_collector_services() {
+  printf 'tls_server_config:\n  cert_file: %s\n  key_file: %s\n' "$TLS_DIRECTORY/cert.pem" "$TLS_DIRECTORY/key.pem" \
+    > "$OPS_DIRECTORY/node-exporter-web.yml"
+  install -m 755 "$script_dir/ops-units.sh" /usr/local/sbin/dfo-ops-units
+  install -m 755 "$script_dir/ops-database.sh" /usr/local/sbin/dfo-ops-database
+  install -d -m 755 "$TEXTFILE_DIRECTORY"
+  install -d /etc/systemd/system/prometheus-node-exporter.service.d
+  cat > /etc/systemd/system/prometheus-node-exporter.service.d/dfo-ops.conf <<EOF
+[Service]
+ExecStart=
+ExecStart=/usr/bin/prometheus-node-exporter --web.config.file=$OPS_DIRECTORY/node-exporter-web.yml \
+  --web.listen-address=:$EXPORTER_PORT --collector.systemd --collector.systemd.enable-restarts-metrics \
+  --collector.systemd.enable-start-time-metrics --collector.textfile.directory=$TEXTFILE_DIRECTORY
+EOF
+  cat > /etc/systemd/system/dfo-ops-units.service <<EOF
+[Unit]
+Description=Daggerfall Online watch: this box's services and listening ports, for node_exporter
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/sbin/dfo-ops-units
+Restart=always
+RestartSec=10
+Nice=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=$TEXTFILE_DIRECTORY
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  # It may read the game's state and the backup's copy, and write only its own figures. On a box without the game it
+  # writes only the time it last ran. A box without the backup's copy writes the sizes only.
+  cat > /etc/systemd/system/dfo-ops-database.service <<EOF
+[Unit]
+Description=Daggerfall Online watch: the game server's databases, for node_exporter
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/sbin/dfo-ops-database
+Restart=always
+RestartSec=10
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=$TEXTFILE_DIRECTORY
+
+[Install]
+WantedBy=multi-user.target
+EOF
+}
+
+# Writes Alloy's flags in a drop-in, so the package's own files stay untouched.
+write_alloy_service() {
+  install -d /etc/systemd/system/alloy.service.d
+  cat > /etc/systemd/system/alloy.service.d/dfo-ops.conf <<EOF
+[Service]
+ExecStart=
+ExecStart=/usr/bin/alloy run --disable-reporting --server.http.listen-addr=$ALLOY_ADDRESS \
+  --storage.path=/var/lib/alloy/data $OPS_DIRECTORY/alloy.alloy
+EOF
+}
+
+# Stops a command that changes a Prometheus, an Alertmanager or a Grafana, none of which a leaf runs.
+refuse_on_leaf() {
+  if [ "${BOX_ROLE:-}" = leaf ]; then
+    echo "this box is a leaf: run $command_name on a box that watches it"
+    exit 1
+  fi
+}
+
+# Has Prometheus read the leaves this box now watches, and Caddy's log door let in their logs.
+apply_leaves() {
+  write_prometheus_config
+  write_peer_logs_site
+  write_main_caddy
+  check_caddy_config
+  systemctl restart prometheus
+  systemctl reload caddy
+  wait_for "http://$PROMETHEUS_ADDRESS/-/ready" 60
+  show_targets
+}
+
+# A leaf's name is the dashboards' box and its Prometheus job's last part, beside node-self and node-peer.
+leaf_name_ok() {
+  [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [ "$1" != self ] && [ "$1" != peer ]
+}
+
+if [ "$command_name" = watch ]; then
+  [ -f "$BOX_SETTINGS" ] || { echo "run setup on this box first"; exit 1; }
+  # shellcheck source=/dev/null
+  . "$BOX_SETTINGS"
+  refuse_on_leaf
+  leaf_name=${2:-}
+  leaf_ip=${3:-}
+  if ! leaf_name_ok "$leaf_name" || [ "$leaf_name" = "$BOX_NAME" ] || [ "$leaf_name" = "$PEER_NAME" ]; then
+    echo "watch NAME IP: NAME is lowercase letters, digits and dashes, and no box this one watches already"
+    exit 1
+  fi
+  [[ "$leaf_ip" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || { echo "watch NAME IP: IP is the leaf's IPv4 address"; exit 1; }
+  leaf_certificate=$(mktemp)
+  cat > "$leaf_certificate"
+  openssl x509 -in "$leaf_certificate" -noout -subject -ext subjectAltName -enddate ||
+    { echo "stdin is not a certificate: nothing changed"; rm -f "$leaf_certificate"; exit 1; }
+  # Prometheus reads the leaf by its address, and checks the certificate against it.
+  if ! openssl x509 -in "$leaf_certificate" -noout -checkip "$leaf_ip" | grep -q 'does match'; then
+    echo "the certificate does not name $leaf_ip: nothing changed"
+    rm -f "$leaf_certificate"
+    exit 1
+  fi
+  install -d -m 755 "$LEAF_DIRECTORY/$leaf_name"
+  install -m 644 "$leaf_certificate" "$LEAF_DIRECTORY/$leaf_name/cert.pem"
+  rm -f "$leaf_certificate"
+  echo "$leaf_ip" > "$LEAF_DIRECTORY/$leaf_name/ip"
+  ufw allow from "$leaf_ip" to any port "$LOKI_PEER_PORT" proto tcp comment "dfo-ops: $leaf_name sends logs" >/dev/null
+  apply_leaves
+  exit 0
+fi
+
+if [ "$command_name" = unwatch ]; then
+  [ -f "$BOX_SETTINGS" ] || { echo "run setup on this box first"; exit 1; }
+  # shellcheck source=/dev/null
+  . "$BOX_SETTINGS"
+  refuse_on_leaf
+  leaf_name=${2:-}
+  if ! leaf_name_ok "$leaf_name" || [ ! -d "$LEAF_DIRECTORY/$leaf_name" ]; then
+    echo "unwatch NAME: this box watches no leaf named '$leaf_name'"
+    exit 1
+  fi
+  leaf_ip=$(cat "$LEAF_DIRECTORY/$leaf_name/ip" 2>/dev/null || true)
+  rm -rf "${LEAF_DIRECTORY:?}/$leaf_name"
+  if [ -n "$leaf_ip" ]; then
+    ufw delete allow from "$leaf_ip" to any port "$LOKI_PEER_PORT" proto tcp >/dev/null || true
+  fi
+  apply_leaves
+  exit 0
+fi
+
+# The leaf's own setup. Its node_exporter answers the watchers alone, and Alloy sends its journal to each watcher
+# that leaf-trust named. It runs no Prometheus, Alertmanager, Loki or Grafana, and adds no site to Caddy.
+if [ "$command_name" = leaf ]; then
+  : "${BOX_NAME:?set BOX_NAME: this box as the dashboards name it, such as beta-box}"
+  : "${WATCHER_IPS:?set WATCHER_IPS: the boxes that watch this one, the only addresses that may read its metrics}"
+  leaf_name_ok "$BOX_NAME" || { echo "BOX_NAME is lowercase letters, digits and dashes: $BOX_NAME"; exit 1; }
+  [[ "$WATCHER_IPS" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}(,[0-9]{1,3}(\.[0-9]{1,3}){3})*$ ]] ||
+    { echo "WATCHER_IPS is IPv4 addresses with commas between: $WATCHER_IPS"; exit 1; }
+  install -d -m 755 "$OPS_DIRECTORY"
+  printf 'BOX_ROLE=leaf\nBOX_NAME=%q\nWATCHER_IPS=%q\n' "$BOX_NAME" "$WATCHER_IPS" > "$BOX_SETTINGS"
+
+  echo "== packages"
+  add_grafana_archive
+  apt-get update -qq
+  # A leaf's drives are its host's to watch, so its collectors read its updates and whether it waits for a reboot.
+  apt-get -y -qq install --no-install-recommends prometheus-node-exporter prometheus-node-exporter-collectors \
+    moreutils alloy acl jq curl openssl ufw ca-certificates sqlite3 >/dev/null
+  for package_name in prometheus-node-exporter alloy; do
+    printf '%s %s\n' "$package_name" "$(dpkg-query -W -f '${Version}' "$package_name")"
+  done | paste -sd ',' | sed 's/,/, /g'
+
+  echo "== certificate"
+  # node_exporter reads the key as prometheus, and Alloy shows it at each watcher's log door.
+  write_certificate u:alloy:r
+
+  echo "== services"
+  write_collector_services
+  write_leaf_alloy_config
+  write_alloy_service
+  leaf_services=(dfo-ops-units dfo-ops-database prometheus-node-exporter alloy)
+  systemctl daemon-reload
+  systemctl enable "${leaf_services[@]}" >/dev/null 2>&1
+  systemctl enable --now prometheus-node-exporter-apt.timer >/dev/null 2>&1
+  systemctl reset-failed "${leaf_services[@]}" 2>/dev/null || true
+  systemctl restart "${leaf_services[@]}"
+
+  echo "== firewall"
+  IFS=',' read -r -a watcher_ips <<< "$WATCHER_IPS"
+  for watcher_ip in "${watcher_ips[@]}"; do
+    ufw allow from "$watcher_ip" to any port "$EXPORTER_PORT" proto tcp comment 'dfo-ops: a watcher reads metrics' >/dev/null
+  done
+  [ "$(ufw status | grep -c "^$EXPORTER_PORT/tcp ")" -ge "${#watcher_ips[@]}" ] ||
+    { echo "the firewall is missing a rule"; exit 1; }
+
+  echo "== checks"
+  wait_for "http://$ALLOY_ADDRESS/-/ready" 60
+  curl -fsS --cacert "$TLS_DIRECTORY/cert.pem" "https://127.0.0.1:$EXPORTER_PORT/metrics" | grep -c '^node_' |
+    sed 's/$/ node figures over TLS/'
+  systemctl is-active "${leaf_services[@]}" | paste -sd ' '
+  echo "this box's certificate, for each watcher's watch: $TLS_DIRECTORY/cert.pem"
+  for watcher_ip in "${watcher_ips[@]}"; do
+    [ -s "$WATCHER_DIRECTORY/$watcher_ip.pem" ] ||
+      echo "the logs go to $watcher_ip once its certificate is piped into: sudo bash ops/ops-box.sh leaf-trust $watcher_ip"
+  done
+  echo "== done"
+  exit 0
+fi
+
+if [ "$command_name" = leaf-trust ]; then
+  [ -f "$BOX_SETTINGS" ] || { echo "run leaf on this box first"; exit 1; }
+  # shellcheck source=/dev/null
+  . "$BOX_SETTINGS"
+  [ "${BOX_ROLE:-}" = leaf ] || { echo "leaf-trust runs on a leaf: a watcher trusts its peer with trust"; exit 1; }
+  watcher_ip=${2:-}
+  [[ ",$WATCHER_IPS," == *",$watcher_ip,"* && -n "$watcher_ip" ]] ||
+    { echo "leaf-trust IP: IP is one of WATCHER_IPS ($WATCHER_IPS)"; exit 1; }
+  watcher_certificate=$(mktemp)
+  cat > "$watcher_certificate"
+  openssl x509 -in "$watcher_certificate" -noout -subject -ext subjectAltName -enddate ||
+    { echo "stdin is not a certificate: nothing changed"; rm -f "$watcher_certificate"; exit 1; }
+  # Alloy reaches the watcher's door by its address, and checks the certificate against it.
+  if ! openssl x509 -in "$watcher_certificate" -noout -checkip "$watcher_ip" | grep -q 'does match'; then
+    echo "the certificate does not name $watcher_ip: nothing changed"
+    rm -f "$watcher_certificate"
+    exit 1
+  fi
+  install -D -m 644 "$watcher_certificate" "$WATCHER_DIRECTORY/$watcher_ip.pem"
+  rm -f "$watcher_certificate"
+  write_leaf_alloy_config
+  systemctl restart alloy
+  wait_for "http://$ALLOY_ADDRESS/-/ready" 60
+  echo "the logs go to $watcher_ip"
+  exit 0
+fi
+
 if [ "$command_name" = trust ]; then
   [ -f "$BOX_SETTINGS" ] || { echo "run setup on this box first"; exit 1; }
   # shellcheck source=/dev/null
   . "$BOX_SETTINGS"
+  refuse_on_leaf
   peer_certificate=$(mktemp)
   cat > "$peer_certificate"
   openssl x509 -in "$peer_certificate" -noout -subject -ext subjectAltName -enddate ||
@@ -478,6 +852,7 @@ if [ "$command_name" = github ]; then
   [ -f "$BOX_SETTINGS" ] || { echo "run setup on this box first"; exit 1; }
   # shellcheck source=/dev/null
   . "$BOX_SETTINGS"
+  refuse_on_leaf
   [ -t 0 ] || { echo "run it with ssh -t, so it can ask in the terminal"; exit 1; }
   echo "The GitHub OAuth app for https://$PUBLIC_NAME, with the callback URL https://$PUBLIC_NAME/login/github"
   read -r -p "Client ID: " client_id
@@ -509,6 +884,7 @@ if [ "$command_name" = discord ]; then
   [ -f "$BOX_SETTINGS" ] || { echo "run setup on this box first"; exit 1; }
   # shellcheck source=/dev/null
   . "$BOX_SETTINGS"
+  refuse_on_leaf
   webhook_url=''
   if [ -t 0 ]; then
     read -r -s -p "Discord webhook URL (not shown): " webhook_url
@@ -535,7 +911,8 @@ if [ "$command_name" = discord ]; then
   fi
   exit 0
 fi
-[ "$command_name" = setup ] || { echo "unknown command: $command_name (setup, trust, github or discord)"; exit 1; }
+[ "$command_name" = setup ] ||
+  { echo "unknown command: $command_name (setup, trust, github, discord, watch, unwatch, leaf or leaf-trust)"; exit 1; }
 
 : "${BOX_NAME:?set BOX_NAME: this box as the dashboards name it, such as game-server}"
 : "${PEER_NAME:?set PEER_NAME: the other box as the dashboards name it, such as ci-box}"
@@ -549,14 +926,7 @@ printf 'BOX_NAME=%q\nPEER_NAME=%q\nPEER_IP=%q\nPUBLIC_NAME=%q\nGITHUB_USERS=%q\n
   "$BOX_NAME" "$PEER_NAME" "$PEER_IP" "$PUBLIC_NAME" "$GITHUB_USERS" > "$BOX_SETTINGS"
 
 echo "== packages"
-install -d -m 755 /etc/apt/keyrings
-if [ ! -s /etc/apt/keyrings/grafana.asc ]; then
-  curl -fsSL -o /etc/apt/keyrings/grafana.asc https://apt.grafana.com/gpg.key
-fi
-echo 'deb [signed-by=/etc/apt/keyrings/grafana.asc] https://apt.grafana.com stable main' > /etc/apt/sources.list.d/grafana.list
-printf 'Package: %s\nPin: version %s.*\nPin-Priority: 990\n\n' grafana "$GRAFANA_MAJOR" loki "$LOKI_MAJOR" \
-  alloy "$ALLOY_MAJOR" > /etc/apt/preferences.d/dfo-ops-grafana
-echo 'Unattended-Upgrade::Origins-Pattern { "site=apt.grafana.com"; };' > /etc/apt/apt.conf.d/52dfo-ops-grafana
+add_grafana_archive
 # Caddy comes from the same source as the game server's own. A Caddy already there is left as it is: an upgrade
 # restarts it, and on the game server it carries the beta's players too.
 if ! command -v caddy >/dev/null; then
@@ -579,24 +949,10 @@ for package_name in prometheus prometheus-node-exporter prometheus-alertmanager 
 done | paste -sd ',' | sed 's/,/, /g'
 
 echo "== certificate"
-# The peer reads this box's metrics over TLS with this certificate, which it trusts by copy. The same pair lets the
-# two Alertmanagers and the two log doors know each other.
-if [ ! -s "$TLS_DIRECTORY/cert.pem" ]; then
-  install -d -m 755 "$TLS_DIRECTORY"
-  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -days 3650 -subj "/CN=$(hostname -f)" \
-    -addext "subjectAltName=IP:$public_ip,IP:127.0.0.1" -keyout "$TLS_DIRECTORY/key.pem" \
-    -out "$TLS_DIRECTORY/cert.pem" 2>/dev/null
-fi
-chown root:prometheus "$TLS_DIRECTORY/key.pem"
-chmod 640 "$TLS_DIRECTORY/key.pem"
-chmod 644 "$TLS_DIRECTORY/cert.pem"
 # node_exporter and Alertmanager read the key as prometheus. Caddy shows it at the log door, and Alloy at the peer's.
-setfacl -m u:caddy:r,u:alloy:r "$TLS_DIRECTORY/key.pem"
-openssl x509 -in "$TLS_DIRECTORY/cert.pem" -noout -ext subjectAltName | tail -n 1
+write_certificate u:caddy:r,u:alloy:r
 
 echo "== configuration"
-printf 'tls_server_config:\n  cert_file: %s\n  key_file: %s\n' "$TLS_DIRECTORY/cert.pem" "$TLS_DIRECTORY/key.pem" \
-  > "$OPS_DIRECTORY/node-exporter-web.yml"
 install -m 644 "$script_dir/rules.yml" "$OPS_DIRECTORY/rules.yml"
 install -m 644 "$script_dir/blackbox.yml" "$OPS_DIRECTORY/blackbox.yml"
 install -m 644 "$script_dir"/dashboards/*.json "$OPS_DIRECTORY/dashboards/"
@@ -651,9 +1007,7 @@ providers:
 EOF
 
 echo "== services"
-install -m 755 "$script_dir/ops-units.sh" /usr/local/sbin/dfo-ops-units
-install -m 755 "$script_dir/ops-database.sh" /usr/local/sbin/dfo-ops-database
-install -d -m 755 "$TEXTFILE_DIRECTORY"
+write_collector_services
 # Drop-ins set each service's flags, so the packages' own files stay untouched and upgrade without a question.
 install -d /etc/systemd/system/prometheus.service.d /etc/systemd/system/prometheus-node-exporter.service.d \
   /etc/systemd/system/prometheus-blackbox-exporter.service.d /etc/systemd/system/grafana-server.service.d \
@@ -664,13 +1018,6 @@ ExecStart=
 ExecStart=/usr/bin/prometheus --config.file=$OPS_DIRECTORY/prometheus.yml --storage.tsdb.path=/var/lib/prometheus/metrics2/ \
   --storage.tsdb.retention.time=$RETENTION_TIME --storage.tsdb.retention.size=$RETENTION_SIZE \
   --web.listen-address=$PROMETHEUS_ADDRESS
-EOF
-cat > /etc/systemd/system/prometheus-node-exporter.service.d/dfo-ops.conf <<EOF
-[Service]
-ExecStart=
-ExecStart=/usr/bin/prometheus-node-exporter --web.config.file=$OPS_DIRECTORY/node-exporter-web.yml \
-  --web.listen-address=:$EXPORTER_PORT --collector.systemd --collector.systemd.enable-restarts-metrics \
-  --collector.systemd.enable-start-time-metrics --collector.textfile.directory=$TEXTFILE_DIRECTORY
 EOF
 cat > /etc/systemd/system/prometheus-blackbox-exporter.service.d/dfo-ops.conf <<EOF
 [Service]
@@ -684,12 +1031,7 @@ cat > /etc/systemd/system/loki.service.d/dfo-ops.conf <<EOF
 ExecStart=
 ExecStart=/usr/bin/loki -config.file=$OPS_DIRECTORY/loki.yml
 EOF
-cat > /etc/systemd/system/alloy.service.d/dfo-ops.conf <<EOF
-[Service]
-ExecStart=
-ExecStart=/usr/bin/alloy run --disable-reporting --server.http.listen-addr=$ALLOY_ADDRESS \
-  --storage.path=/var/lib/alloy/data $OPS_DIRECTORY/alloy.alloy
-EOF
+write_alloy_service
 # Grafana answers on this box alone, and Caddy serves it at PUBLIC_NAME. Every page needs a sign-in. GitHub vouches for
 # who someone is, and only the logins in GITHUB_USERS get a role; Grafana turns away anyone without one. The admin
 # login stays as the way in when GitHub is down. Grafana's own metrics page is off, as it would face the world.
@@ -720,46 +1062,6 @@ Environment=GF_ANALYTICS_CHECK_FOR_UPDATES=false
 Environment=GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false
 Environment=GF_NEWS_NEWS_FEED_ENABLED=false
 Environment=GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=$OPS_DIRECTORY/dashboards/boxes.json
-EOF
-cat > /etc/systemd/system/dfo-ops-units.service <<EOF
-[Unit]
-Description=Daggerfall Online watch: this box's services and listening ports, for node_exporter
-After=network-online.target
-
-[Service]
-ExecStart=/usr/local/sbin/dfo-ops-units
-Restart=always
-RestartSec=10
-Nice=5
-NoNewPrivileges=yes
-PrivateTmp=yes
-ProtectHome=read-only
-ProtectSystem=strict
-ReadWritePaths=$TEXTFILE_DIRECTORY
-
-[Install]
-WantedBy=multi-user.target
-EOF
-# It may read the game's state and the backup's copy, and write only its own figures. On a box without the game it
-# writes only the time it last ran.
-cat > /etc/systemd/system/dfo-ops-database.service <<EOF
-[Unit]
-Description=Daggerfall Online watch: the game server's databases, for node_exporter
-After=network-online.target
-
-[Service]
-ExecStart=/usr/local/sbin/dfo-ops-database
-Restart=always
-RestartSec=10
-Nice=10
-NoNewPrivileges=yes
-PrivateTmp=yes
-ProtectHome=read-only
-ProtectSystem=strict
-ReadWritePaths=$TEXTFILE_DIRECTORY
-
-[Install]
-WantedBy=multi-user.target
 EOF
 watch_services=(dfo-ops-units dfo-ops-database prometheus-node-exporter prometheus-blackbox-exporter prometheus
   prometheus-alertmanager loki alloy grafana-server)
