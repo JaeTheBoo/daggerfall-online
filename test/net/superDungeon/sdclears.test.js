@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { d1 } from '../../accountDb.mjs';
+import { standInDoor } from '../../operationDoor.mjs';
 import { createGuest } from '../../../server-account/src/accounts.js';
 import { claimSd, sdHonoursRoll } from '../../../server-account/src/sds.js';
 import { mintSdReceipt } from '../../../src/net/superDungeon/sdReceipt.js';
@@ -118,7 +119,7 @@ function runBlock(yml, stepName) {
   return lines.join('\n');
 }
 
-test('SD-CLEARS the workflow: run by hand only, its one input read once as environment, the tool\'s statements in the deploy\'s queue, writing nothing; its steps, run here as the runner runs them over D1\'s own answer, list the Hollows broken and name the one asked, and fail when nothing is found (mutants: the input spliced into a run line; an empty answer passing)', () => {
+test('SD-CLEARS the workflow: run by hand only, its one input read once as environment, a queue of its own, writing nothing; the slot checked by the tool before the box is asked; its steps, run here as the runner runs them over live\'s operation door, ask for the list and the names with the slot by name, list the Hollows broken and name the one asked, and fail when nothing is found (mutants: the input spliced into a run line; an empty answer passing)', () => {
   const wf = src('.github/workflows/sd-clears.yml');
   const on = /\non:\n([\s\S]*?)\n\S/.exec(wf)?.[1] ?? '';
   assert.match(on, /^ {2}workflow_dispatch:/);
@@ -128,38 +129,34 @@ test('SD-CLEARS the workflow: run by hand only, its one input read once as envir
   assert.match(wf, /\n {6}SLOT: \$\{\{ inputs\.slot \}\}\n/);
   assert.match(wf, /\nconcurrency:\n {2}group: sd-clears\n {2}cancel-in-progress: false\n/);
   assert.match(wf, /\npermissions:\n {2}contents: read\n/);
-  assert.doesNotMatch(wf, /d1 create|migrations apply|wrangler deploy|--file/, 'it creates, migrates, deploys and runs no file of its own');
+  assert.doesNotMatch(wf, /wrangler|CLOUDFLARE|d1 create|migrations apply/, 'nothing of Cloudflare');
+  assert.equal(wf.match(/\n {10}DOOR_KEY: \$\{\{ secrets\.LIVE_OPERATION_SSH_KEY \}\}\n/g)?.length, 2, 'the door\'s key on the two steps that ask the door');
 
-  // THE STEPS, run by bash over a wrangler that answers as D1 does (the list's rows, or the names')
+  // THE STEPS, run by bash over a stand-in door that answers as the box does (the list's rows, or the names')
   const dir = mkdtempSync(join(tmpdir(), 'sdclears-'));
-  const fake = join(dir, 'wrangler');
-  writeFileSync(fake, '#!/usr/bin/env bash\ncase "$*" in *"GROUP BY slot"*) cat "$FAKE_DIR/list.json";; *) cat "$FAKE_DIR/names.json";; esac\n');
-  chmodSync(fake, 0o755);
-  const d1Answer = (r) => JSON.stringify([{ results: r, success: true, meta: {} }]);
+  const door = standInDoor(dir);
   const run = (step, { slot = '', list = [], names = [] } = {}) => {
-    writeFileSync(join(dir, 'list.json'), d1Answer(list));
-    writeFileSync(join(dir, 'names.json'), d1Answer(names));
+    door.answer('list', list);
+    door.answer('names', names);
+    door.clear();
     const summary = join(dir, `summary-${Math.random()}`);
     writeFileSync(summary, '');
     const r = spawnSync('bash', ['-c', runBlock(wf, step)], {
       cwd: fileURLToPath(ROOT),
-      env: { PATH: process.env.PATH, WRANGLER: fake, FAKE_DIR: dir, DB_NAME: 'daggerfall-accounts', RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: summary, SLOT: slot },
+      env: { ...door.environment, RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: summary, SLOT: slot },
       encoding: 'utf8',
     });
-    return { ...r, summary: readFileSync(summary, 'utf8') };
+    return { ...r, summary: readFileSync(summary, 'utf8'), requests: door.requests() };
   };
 
-  let r = run('Write the statements');
-  assert.equal(r.status, 0, r.stderr);
-  assert.equal(readFileSync(join(dir, 'list.sql'), 'utf8'), `${listSql()}\n`);
-  assert.equal(readFileSync(join(dir, 'names.sql'), 'utf8'), `${namesSql()}\n`, 'no slot: the first broken');
-  assert.equal(run('Write the statements', { slot: '2' }).status, 0);
-  assert.equal(readFileSync(join(dir, 'names.sql'), 'utf8'), `${namesSql(2)}\n`);
-  assert.notEqual(run('Write the statements', { slot: '1; DROP TABLE sd_kills' }).status, 0, 'a bad slot stops the run before the database is asked');
-  assert.notEqual(run('Write the statements', { slot: '$(touch pwned)' }).status, 0);
+  assert.equal(run('Check the inputs').status, 0, 'no slot: the first broken');
+  assert.equal(run('Check the inputs', { slot: '2' }).status, 0);
+  assert.notEqual(run('Check the inputs', { slot: '1; DROP TABLE sd_kills' }).status, 0, 'a bad slot stops the run before the box is asked');
+  assert.notEqual(run('Check the inputs', { slot: '$(touch pwned)' }).status, 0);
 
-  r = run('Read the clears', { list: [{ slot: 1, fighters: 3, first_at: T0 + 30 }, { slot: 2, fighters: 1, first_at: T0 + 9000 }] });
+  let r = run('Read the clears', { list: [{ slot: 1, fighters: 3, first_at: T0 + 30 }, { slot: 2, fighters: 1, first_at: T0 + 9000 }] });
   assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.requests, [['sd-clears list']], 'the list takes no input');
   assert.match(r.summary, /\*\*Abyss Dungeons broken\*\*/);
   assert.match(r.summary, /\| 1 \| 3 \| 2027-01-15T08:00:30Z \|/);
   assert.match(r.summary, /\| 2 \| 1 \| 2027-01-15T10:30:00Z \|/);
@@ -172,11 +169,13 @@ test('SD-CLEARS the workflow: run by hand only, its one input read once as envir
     { slot: 1, name: 'Vex', earned: 'dealt', lv: 30, title: 1, aura: 0, at: T0 + 60 },
   ] });
   assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.requests, [['sd-clears names', 'SLOT=']], 'an empty slot is sent as empty: the first broken');
   assert.match(r.summary, /\*\*Slot 1: 2 accounts\*\*/);
   assert.match(r.summary, /\| Bram \| stood \| 12 \|  \| yes \| 2027-01-15T08:00:30Z \|/);
   assert.match(r.summary, /\| Vex \| dealt \| 30 \| yes \|  \| 2027-01-15T08:01:00Z \|/);
   assert.match(r.stdout, /\| Bram \|/, 'the names in the log as well');
   r = run('Read the names', { slot: '9', names: [] });
   assert.equal(r.status, 1, 'a slot nobody claimed fails the run');
+  assert.deepEqual(r.requests, [['sd-clears names', 'SLOT=9']]);
   assert.match(r.stdout, /::error::no claim names slot 9/);
 });

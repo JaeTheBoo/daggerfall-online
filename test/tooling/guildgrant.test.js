@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { standService, d1 } from '../accountDb.mjs';
+import { standInDoor } from '../operationDoor.mjs';
 import { grantSql, lookSql, grantGold, GRANT_BY } from '../../tools/grantGuildGold.mjs';
 import { GUILD_LEDGER_WORDS } from '../../src/ui/socialPanel.js';
 import { GUILD_TREASURY_MAX, GUILD_RANK_NAMES } from '../../src/net/guild/guildLaw.js';
@@ -111,7 +112,7 @@ function runBlock(yml, stepName) {
   return lines.join('\n');
 }
 
-test('GUILD-GRANT the workflow: run by hand only, its inputs read once each as environment, the tool\'s statements in the deploy\'s queue, the award behind apply alone, and a run that finds no guild or changes none fails - its steps run here as the runner runs them, over D1\'s own answer (mutants: an input spliced into a run line; a missing guild passing; an award that changed none passing; the award run on a dry run)', () => {
+test('GUILD-GRANT the workflow: run by hand only, its inputs read once each as environment, a queue of its own, the inputs checked by the tool before the box is asked, each step through live\'s operation door with its inputs by name, the award behind apply alone, and a run that finds no guild or changes none fails - its steps run here as the runner runs them, over the door\'s answer (mutants: an input spliced into a run line; a missing guild passing; an award that changed none passing; the award run on a dry run; the gold not sent)', () => {
   const wf = src('.github/workflows/guild-grant.yml');
   const on = /\non:\n([\s\S]*?)\n\S/.exec(wf)?.[1] ?? '';
   assert.match(on, /^ {2}workflow_dispatch:/);
@@ -119,42 +120,40 @@ test('GUILD-GRANT the workflow: run by hand only, its inputs read once each as e
   assert.match(on, /\n {6}apply:\n(?: {8}.*\n)*? {8}default: false\n/, 'a dry run unless asked');
   assert.equal(wf.match(/\$\{\{ inputs\./g)?.length, 3, 'the three inputs, each read once');
   assert.match(wf, /\n {6}GUILD: \$\{\{ inputs\.guild \}\}\n {6}GOLD: \$\{\{ inputs\.gold \}\}\n {6}APPLY: \$\{\{ inputs\.apply \}\}\n/);
-  assert.match(wf, /\nconcurrency:\n {2}group: account-deploy\n {2}cancel-in-progress: false\n/);
+  assert.match(wf, /\nconcurrency:\n {2}group: guild-grant\n {2}cancel-in-progress: false\n/);
   assert.match(wf, /\npermissions:\n {2}contents: read\n/);
-  assert.doesNotMatch(wf, /d1 create|migrations apply|wrangler deploy/, 'it creates, migrates and deploys nothing');
+  assert.doesNotMatch(wf, /wrangler|CLOUDFLARE|d1 create|migrations apply/, 'nothing of Cloudflare');
+  assert.equal(wf.match(/\n {10}DOOR_KEY: \$\{\{ secrets\.LIVE_OPERATION_SSH_KEY \}\}\n/g)?.length, 2, 'the door\'s key on the two steps that ask the door, never the job\'s');
   assert.equal(wf.match(/if: env\.APPLY == 'true'\n/g)?.length, 1);
   assert.match(wf, /- name: Award the gold\n {8}if: env\.APPLY == 'true'\n/, 'the award, and the award alone, behind apply');
 
-  // THE STEPS, run by bash over a wrangler that answers as D1 does (the look's rows, then the award's)
+  // THE STEPS, run by bash over a stand-in door that answers as the box does (the look's rows, then the award's)
   const dir = mkdtempSync(join(tmpdir(), 'guildgrant-'));
-  const fake = join(dir, 'wrangler');
-  writeFileSync(fake, '#!/usr/bin/env bash\ncase "$*" in *"UPDATE guilds"*) cat "$FAKE_DIR/grant.json";; *) cat "$FAKE_DIR/look.json";; esac\n');
-  chmodSync(fake, 0o755);
-  const d1Answer = (rows) => JSON.stringify([{ results: rows, success: true, meta: {} }]);
+  const door = standInDoor(dir);
   const run = (step, { guild = 'empire of tamriel', gold = '1600000', apply = 'false', look = [], grant = [] } = {}) => {
-    writeFileSync(join(dir, 'look.json'), d1Answer(look));
-    writeFileSync(join(dir, 'grant.json'), d1Answer(grant));
+    door.answer('look', look);
+    door.answer('grant', grant);
+    door.clear();
     const summary = join(dir, `summary-${Math.random()}`);
     writeFileSync(summary, '');
     const r = spawnSync('bash', ['-c', runBlock(wf, step)], {
       cwd: fileURLToPath(ROOT),
-      env: { PATH: process.env.PATH, WRANGLER: fake, FAKE_DIR: dir, DB_NAME: 'daggerfall-accounts', RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: summary, GUILD: guild, GOLD: gold, APPLY: apply },
+      env: { ...door.environment, RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: summary, GUILD: guild, GOLD: gold, APPLY: apply },
       encoding: 'utf8',
     });
-    return { ...r, summary: readFileSync(summary, 'utf8') };
+    return { ...r, summary: readFileSync(summary, 'utf8'), requests: door.requests() };
   };
 
-  let r = run('Write the statements');
+  let r = run('Check the inputs');
   assert.equal(r.status, 0, r.stderr);
-  assert.equal(readFileSync(join(dir, 'look.sql'), 'utf8'), `${lookSql('empire of tamriel')}\n`);
-  assert.equal(readFileSync(join(dir, 'grant.sql'), 'utf8'), `${grantSql('empire of tamriel', '1600000')}\n`);
-  assert.notEqual(run('Write the statements', { gold: '1,600,000' }).status, 0, 'a bad award stops the run before the database is asked');
-  assert.notEqual(run('Write the statements', { guild: '$(touch pwned)' }).status, 0);
-  assert.equal(run('Write the statements').status, 0, 'the good statements again - a refused step ends a real run here');
+  assert.notEqual(run('Check the inputs', { gold: '1,600,000' }).status, 0, 'a bad award stops the run before the box is asked');
+  assert.notEqual(run('Check the inputs', { guild: '$(touch pwned)' }).status, 0);
 
   const eot = { name: 'Empire of Tamriel', tag: 'EOT', treasury: 100_000, realm_gold: 60_000, members: 12 };
   r = run('Read the guild', { look: [eot] });
   assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.requests, [['guild-grant look', 'GUILD=empire of tamriel']], 'the look, with the name sent by name');
+  assert.ok(door.logins()[0].endsWith('dfooperation@live.example'), 'the door\'s own account on live\'s box');
   assert.match(r.summary, /\*\*Empire of Tamriel \[EOT\]\*\*, 12 members/);
   assert.match(r.summary, /\| treasury \| 100000 \| 1700000 \|/);
   assert.match(r.summary, /\| buys a hall \| 60000 \| 1660000 \|/);
@@ -166,6 +165,7 @@ test('GUILD-GRANT the workflow: run by hand only, its inputs read once each as e
 
   r = run('Award the gold', { apply: 'true', grant: [{ name: 'Empire of Tamriel', tag: 'EOT', treasury: 1_700_000, realm_gold: 1_660_000 }] });
   assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.requests, [['guild-grant grant', 'GUILD=empire of tamriel', 'GOLD=1600000']], 'the award, with the name and the gold');
   assert.match(r.summary, /\*\*Awarded\.\*\* Empire of Tamriel \[EOT\] now holds 1700000 gold, 1660000 of it able to buy a hall\./);
   r = run('Award the gold', { apply: 'true', grant: [] });
   assert.equal(r.status, 1, 'an award that changed no guild fails the run');

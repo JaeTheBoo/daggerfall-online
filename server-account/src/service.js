@@ -441,8 +441,8 @@ export const saveKey = (playerId, characterId, saveName, part) =>
  *  bound somebody raises by accident. */
 export const SAVE_MAX_BYTES = 4 * 1024 * 1024;
 
-/** RESTORE (2026-09-29): the switch the history restore throws for its minute - MAINTENANCE = "1", a var only its own
- *  deploy sets (.github/workflows/realm-restore.yml); every call but the open reads (health, keys, the Discord link) is then refused 503. */
+/** The switch thrown while the database is restored: MAINTENANCE = "1", set by a deploy and never by the config. Every
+ *  call but the open reads (health, keys, the Discord link) is then refused 503. */
 export const maintaining = (/** @type {any} */ env) => env?.MAINTENANCE === '1';
 export const SHOT_MAX_BYTES = 256 * 1024;
 /** Slots per ACCOUNT. An account at this bound is refused; its oldest
