@@ -19030,8 +19030,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     beat: () => heartbeat.beat(),
     visible: () => globalThis.document?.visibilityState !== 'hidden',
   });
-  // the town's board, read where and while the town panel's frame finds the player in a town (AUDIT FB1029g P3: indoors too)
-  if (noticeBook) heartbeat.add('board', noticeBook.heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS), townPanel.boardPlaceReader(FRAME_LIVE_MS)));
   /** QUEST-PARTY (2026-09-26, Mac: "Party shares them"): THE PARTY'S LAW FOR A POOL'S QUEST FOES - one home for the
    *  open air's pool (onlineStart) and each building's (worldModes' interior pool, QUEST-PARTY phase 3b). A quest shared
    *  with the party streams its foes to the party, a member stands a party peer's, a peer's blow and a quest foe's hunt
@@ -25585,6 +25583,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     openBounty: (town) => bountyHost?.openBoard(town) ?? false,
     anchor: classicCompassAnchor,   // AUDIT FB1029g P6, P13: on the classic skin, the compass's corner
   });
+  // the town's board, read where and while the town panel's frame finds the player in a town (AUDIT FB1029g P3: indoors too)
+  if (noticeBook) heartbeat.add('board', noticeBook.heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS), townPanel.boardPlaceReader(FRAME_LIVE_MS)));
   const partyMarkers = () => (social?.others() ?? [])
     .filter((m) => !!m.p)
     .map((m) => ({
