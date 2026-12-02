@@ -198,5 +198,55 @@
     "tests": [
       "test/tooling/settingsdoor.test.js"
     ]
+  },
+  {
+    "name": "STAFF-SETTINGS-shown-secret-sent",
+    "file": "server-account/src/shownSettings.js",
+    "old": "...(setting.secret ? { secret: true, value: null, isSet: value === null ? null : value !== '' } : { value }),",
+    "new": "...{ value },",
+    "why": "a secret's value goes to the page",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-supervisor-read-from-the-worker",
+    "file": "server-account/src/shownSettings.js",
+    "old": "setting.servers[0] === 'accounts' && !setting.supervisor",
+    "new": "setting.servers[0] === 'accounts'",
+    "why": "the supervisor's settings read from the Worker, which never holds them",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-shown-saved",
+    "file": "server-account/src/staffConfig.js",
+    "old": "if (system === 'shown') return refusedSave(audit, system, key, 'config-locked');",
+    "new": "if (system === 'shown') return { ok: true, system, key, value: body.value };",
+    "why": "a shown setting reads as saved",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-door-sends-a-secret",
+    "file": "infra/beta/settingsDoor.mjs",
+    "old": "return [setting.name, setting.secret ? { set: !!value } : { value }];",
+    "new": "return [setting.name, { value }];",
+    "why": "the door sends a secret's value",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-door-hides-undescribed-names",
+    "file": "infra/beta/settingsDoor.mjs",
+    "old": ".filter((name) => !DESCRIBED.has(name))",
+    "new": ".filter(() => false)",
+    "why": "a name no list describes never reaches the page",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
   }
 ]

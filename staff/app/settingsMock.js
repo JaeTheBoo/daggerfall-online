@@ -18,6 +18,32 @@ const switchSetting = (key, value, held, words, on, off) => ({
   editable: true,
 });
 
+/** What a made-up secret says it takes. */
+const SECRET_VALUES = 'A secret. The page shows only whether it is set.';
+
+/** A made-up group of settings the page only shows. */
+const shownGroup = (server, serverName, state, settings) => ({
+  id: `shown-${server}`,
+  title: `Read only: ${serverName}`,
+  state,
+  note: 'The servers read these at start. This page shows them and cannot change them: a redeploy does.',
+  settings,
+});
+
+/** A made-up setting the page only shows: no input, no button. */
+const shownSetting = (key, where, value, words, values, unset) => ({
+  system: 'shown',
+  key,
+  kind: 'text',
+  words,
+  values,
+  options: [],
+  unset,
+  where,
+  value,
+  editable: false,
+});
+
 /** A fresh set of made-up settings. */
 function mockGroups() {
   return [
@@ -134,6 +160,17 @@ function mockGroups() {
         },
       ],
     },
+    shownGroup('accounts', 'account service', 'ok', [
+      shownSetting('ACCOUNT_PROCS', 'account service', '2', 'How many worker processes serve the account service.', 'a whole number from 1, such as 8.', 'One worker.'),
+      { ...shownSetting('ANTHROPIC_API_KEY', 'account service', null, 'The key the chat reviewer and Claude as staff call the AI with.', SECRET_VALUES, 'Nothing calls the AI.'), secret: true, isSet: true },
+    ]),
+    shownGroup('relay', 'relay', 'ok', [
+      shownSetting('RELAY_PROCS', 'relay', '10', 'How many relay processes the box runs. Each holds its share of the rooms.', 'a whole number from 1, such as 16.', 'One process.'),
+    ]),
+    shownGroup('gs', 'game server', 'unread', [
+      shownSetting('GS_WORKERS', 'game server', null, 'How many room workers the game server runs.', 'a whole number from 1, such as 24.', 'One worker.'),
+      { ...shownSetting('GS_SOMETHING_NEW', 'game server', null, 'Set on this box, but not described here yet. Its value stays hidden, since it may be a secret.', '', ''), secret: true, isSet: true },
+    ]),
   ];
 }
 
