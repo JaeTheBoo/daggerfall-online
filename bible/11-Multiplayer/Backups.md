@@ -82,6 +82,10 @@ Each box's `dfo-backup` metrics feed two alerts (`Box-Watch.md`). `BackupLate` f
 store for 30 minutes, two missed runs. `BackupUpkeepLate` fires when the daily upkeep has not finished for 26 hours,
 or the weekly one for 8 days. A run that fails on either box is `ServiceFailed`.
 
+The watch's Database dashboard reads the account database's copy in the stage, between runs and under the backup's
+lock, so the live database is never opened for it. A change to the stage's path or its lock moves `ops-database.sh`
+with it, and `test/tooling/opsdatabase.test.js` fails until it does.
+
 ### The password
 
 restic's password is in `/srv/backup/secrets/restic-password` on the CI box and in `/etc/dfo-backup/` on the game

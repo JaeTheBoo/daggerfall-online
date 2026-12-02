@@ -2,8 +2,8 @@
 # Writes this box's services and listening ports for node_exporter's textfile collector, every INTERVAL_SECONDS.
 # node_exporter knows a service's state, but not what it costs or which ports it holds. ops-box.sh installs this as
 # /usr/local/sbin/dfo-ops-units and runs it as dfo-ops-units.service. It runs as root, since only root may see which
-# process owns another user's socket.
-#   dfo-ops-units          writes the file again and again
+# process owns another user's socket, or what another user's process reads from and writes to disk.
+#   dfo-ops-units         writes the file again and again
 #   dfo-ops-units --once   writes it once and prints it
 set -uo pipefail
 OUTPUT_DIRECTORY=${OUTPUT_DIRECTORY:-/var/lib/prometheus/node-exporter}
@@ -34,12 +34,29 @@ write_units() {
   [ "${#unit_names[@]}" -gt 0 ] || return 0
   # systemctl show prints one block a service, its properties as key=value lines and a blank line after. The text
   # format wants each metric's lines together, so each metric gathers its lines and all are printed at the end.
-  systemctl show "${unit_names[@]}" --property=Id,ActiveState,UnitFileState,Type,NRestarts,CPUUsageNSec,MemoryCurrent |
+  systemctl show "${unit_names[@]}" --property=Id,ActiveState,UnitFileState,Type,NRestarts,CPUUsageNSec,MemoryCurrent,ControlGroup |
     awk -F= '
       # A unit name may hold a backslash, from systemd escaping a path, but never a double quote.
       function escape(value) { gsub(/\\/, "&&", value); return value }
       # systemd says "[not set]" or the largest 64-bit number when it does not account for a value.
       function measured(value) { return value ~ /^[0-9]+$/ && value != "18446744073709551615" }
+      # Adds up what the processes in a control group have read from and written to disk since each started. The
+      # box keeps no disk count for each service. A process that ends takes its share with it, which Prometheus
+      # reads as a counter starting again.
+      function disk_use(control_group,    processes_file, process_id, io_file, line, found) {
+        disk_read = 0; disk_written = 0; found = 0
+        processes_file = "/sys/fs/cgroup" control_group "/cgroup.procs"
+        while ((getline process_id < processes_file) > 0) {
+          io_file = "/proc/" process_id "/io"
+          while ((getline line < io_file) > 0) {
+            if (line ~ /^read_bytes: /) { disk_read += substr(line, 13); found = 1 }
+            if (line ~ /^write_bytes: /) disk_written += substr(line, 14)
+          }
+          close(io_file)
+        }
+        close(processes_file)
+        return found
+      }
       function flush() {
         if (id == "") return
         unit = "unit=\"" escape(id) "\""
@@ -48,7 +65,11 @@ write_units() {
         if (measured(cpu)) cpu_lines = cpu_lines sprintf("dfo_unit_cpu_seconds_total{%s} %.3f\n", unit, cpu / 1e9)
         if (measured(memory)) memory_lines = memory_lines sprintf("dfo_unit_memory_bytes{%s} %s\n", unit, memory)
         if (measured(restarts)) restart_lines = restart_lines sprintf("dfo_unit_restarts_total{%s} %s\n", unit, restarts)
-        id = ""; active = ""; enabled = ""; kind = ""; cpu = ""; memory = ""; restarts = ""
+        if (control_group != "" && disk_use(control_group)) {
+          read_lines = read_lines sprintf("dfo_unit_read_bytes_total{%s} %.0f\n", unit, disk_read)
+          written_lines = written_lines sprintf("dfo_unit_written_bytes_total{%s} %.0f\n", unit, disk_written)
+        }
+        id = ""; active = ""; enabled = ""; kind = ""; cpu = ""; memory = ""; restarts = ""; control_group = ""
       }
       function family(name, kind_of_metric, help, lines) {
         printf "# HELP %s %s\n# TYPE %s %s\n%s", name, help, name, kind_of_metric, lines
@@ -61,6 +82,7 @@ write_units() {
       $1 == "NRestarts" { restarts = $2 }
       $1 == "CPUUsageNSec" { cpu = $2 }
       $1 == "MemoryCurrent" { memory = $2 }
+      $1 == "ControlGroup" { control_group = $2 }
       END {
         flush()
         family("dfo_unit_info", "gauge", "A watched service: whether it starts at boot, and its kind (oneshot runs and ends).", info_lines)
@@ -68,6 +90,8 @@ write_units() {
         family("dfo_unit_cpu_seconds_total", "counter", "CPU time the service has used since it started.", cpu_lines)
         family("dfo_unit_memory_bytes", "gauge", "Memory the service holds now.", memory_lines)
         family("dfo_unit_restarts_total", "counter", "Times systemd restarted the service by itself.", restart_lines)
+        family("dfo_unit_read_bytes_total", "counter", "Bytes the service has read from disk, not from memory.", read_lines)
+        family("dfo_unit_written_bytes_total", "counter", "Bytes the service has had written to disk.", written_lines)
       }
     '
 }
