@@ -221,6 +221,9 @@ export const TITLE_TEXT = Object.freeze({
     return t('account.title.marketmagnate', 'Market Magnate');
   },
   // the ranks' titles, a tier each: granted no longer, drawn while a token carries one
+  get prototype() {
+    return t('account.title.prototype', 'The Prototype');
+  }, // held by Discord's QA Testers
 });
 
 /** WB9g (2026-09-30, Mac: "an animated burning ground aura that circles the ground where your character stands"): AN
@@ -454,6 +457,15 @@ export const TIDE_TEAL = Object.freeze([0.165, 0.631, 0.596, 1]); // #2aa198
 export const TIDE_PEARL = Object.freeze([0.949, 0.984, 1, 1]); // #f2fbff
 export const VEIL_PALE = Object.freeze([0.725, 0.784, 1, 1]); // #b9c8ff
 export const VEIL_WHITE = Object.freeze([0.914, 0.933, 1, 1]); // #e9eeff
+/** THE PROTOTYPE: black letters edged and lit in white, over a storm with blue lightning arcing through it - the
+ *  letters, their edge, the storm's dark and its night, and an arc's blue, its light and its white core. */
+export const PROTOTYPE_INK = Object.freeze([0, 0, 0, 1]); // #000000
+export const PROTOTYPE_EDGE = Object.freeze([1, 1, 1, 1]); // #ffffff
+export const STORM_DEEP = Object.freeze([0.02, 0.031, 0.075, 1]); // #050813
+export const STORM_NIGHT = Object.freeze([0.051, 0.098, 0.208, 1]); // #0d1935
+export const ARC_BLUE = Object.freeze([0.118, 0.373, 1, 1]); // #1e5fff
+export const ARC_LIGHT = Object.freeze([0.4, 0.69, 1, 1]); // #66b0ff
+export const ARC_CORE = Object.freeze([0.902, 0.965, 1, 1]); // #e6f6ff
 export const WAX_RED = Object.freeze([0.541, 0.122, 0.094, 1]); // #8a1f18
 export const WAX_DEEP = Object.freeze([0.353, 0.071, 0.055, 1]); // #5a120e
 export const WAX_GLOW = Object.freeze([0.91, 0.455, 0.29, 1]); // #e8744a
@@ -648,6 +660,7 @@ export const TITLE_RGBA = Object.freeze({
   peddler: Object.freeze([0.694, 0.388, 0.094, 1]), // #b16318
   trader: Object.freeze([0.682, 0.776, 0.706, 1]), // #aec6b4
   marketmagnate: Object.freeze([0.988, 0.576, 0.671, 1]), // #fc93ab - the ranks' one colours, where no gradient is drawn: each tier's metal, 40 from every title's
+  prototype: PROTOTYPE_INK, // its black letters, over the plate and on a face with no plate
 });
 
 /** SHADOW-FANG: A TITLE DRAWN AS A GRADIENT - its stops, RGBA 0..1, left
@@ -681,6 +694,7 @@ export const TITLE_GRADIENT = Object.freeze({
   livinglegend: Object.freeze([RANK_GOLD_DEEP, RANK_GOLD, RANK_GOLD_LIGHT]),
   trader: Object.freeze([RANK_SILVER_DEEP, RANK_MARKET_SILVER, RANK_SILVER_LIGHT]),
   marketmagnate: Object.freeze([RANK_GOLD_DEEP, RANK_MARKET_GOLD, RANK_GOLD_LIGHT]), // Silver and Gold, from the tier's deep into its light
+  prototype: Object.freeze([PROTOTYPE_INK, PROTOTYPE_INK]), // black throughout, so a face with no plate draws its white edge under it
 });
 
 /** PENITENT: THE EDGE A GRADIENT TITLE WEARS, where it is not the title's
@@ -702,6 +716,7 @@ export const TITLE_EDGE = Object.freeze({
   coldharbour: Object.freeze([0, 0, 0, 1]), // BLOOD-OF-COLDHARBOUR: its lavender end is light - edged in black, as the Nirnroot Sage's
   worldturtle: Object.freeze([0, 0, 0, 1]), // its lilac end is light - edged in black
   veilcourier: Object.freeze([0, 0, 0, 1]), // its Veil end is pale - edged in black
+  prototype: PROTOTYPE_EDGE, // its letters are black - edged in white
   genesis: Object.freeze([0, 0, 0, 1]), // SHOP: its heart end is pale - edged in black
   // STOREFRONT: each has a pale stop - edged in black
   ...Object.fromEntries(
@@ -818,6 +833,22 @@ export const TITLE_FLAME = Object.freeze({
     tips: ramp4([TIDE_DEEP, TIDE_GLASS, TIDE_LIGHT, TIDE_FOAM]),
     ink: '#03181b',
     glow: rgb3(TIDE_GLASS),
+  }),
+  // The Prototype's: a storm behind black letters, blue lightning arcing through it and off the word, the letters
+  // edged and lit in white
+  prototype: plate({
+    style: 'lightning',
+    w: 320, // the whole word on one tile, so no arc is seen twice across it
+    frames: 32,
+    seconds: 2.4,
+    seed: 83,
+    tongues: 12,
+    embers: 24,
+    haze: Object.freeze([...STORM_DEEP.slice(0, 3), 0.86]),
+    root: ramp4([STORM_DEEP, STORM_NIGHT, ARC_BLUE, ARC_LIGHT]),
+    tips: ramp4([ARC_BLUE, ARC_LIGHT, ARC_CORE, PROTOTYPE_EDGE]),
+    ink: '#ffffff',
+    glow: rgb3(PROTOTYPE_EDGE),
   }),
 });
 

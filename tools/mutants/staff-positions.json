@@ -102,8 +102,8 @@
   {
     "name": "STAFF-POSITIONS-word-not-taken-back",
     "file": "server-account/src/discordLogin.js",
-    "old": "\"UPDATE players SET discord_admin = 0, discord_staff = '' WHERE id = ?1",
-    "new": "\"UPDATE players SET discord_admin = 0 WHERE id = ?1",
+    "old": "\"UPDATE players SET discord_admin = 0, discord_staff = '', discord_tester = 0 WHERE id = ?1",
+    "new": "\"UPDATE players SET discord_admin = 0, discord_tester = 0 WHERE id = ?1",
     "why": "a member Discord no longer lets in keeps the stored position after Discord refused the token",
     "tests": [
       "test/server/staffpositions.test.js"

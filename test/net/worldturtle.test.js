@@ -39,7 +39,7 @@ const green = (c) => c[1] > c[0] * 1.5 && c[1] > c[2] * 1.5;
 const violet = (c) => c[2] > c[0] && c[0] > c[1];
 
 test('World Turtle vocabulary: the title, the glyph and the aura each join their closed list last, in words and on the account card; the title jade into violet into lilac, edged in black, its one colour apart from every other title', () => {
-  assert.equal(TITLES.at(-8), 'worldturtle');
+  assert.equal(TITLES.at(-9), 'worldturtle');
   assert.equal(GLYPHS.at(-8), 'worldturtle');
   assert.equal(AURAS.at(-3), 'worldshell');
   assert.equal(TITLE_TEXT.worldturtle, 'World Turtle');

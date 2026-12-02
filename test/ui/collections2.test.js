@@ -156,7 +156,7 @@ const CATALOGUE = {
   'icon:redmountain': 'shop store', 'icon:hourglass': 'shop store', 'icon:sanguinerose': 'shop store', 'icon:whitegold': 'shop store',
   'armory:insigniaarmlet': 'guild open', 'icon:guildcrest': 'guild open', 'armory:crystalspurs': 'account retired' /* THANKS-POST (PIN MOVED): the update's gift */,   // GUILD-SHOP (PIN MOVED): the guild shop's armlet and crest, any member's for silver
   // the Courier's Cabinet's, closed and kept by those who hold them; the ranks' words, given out by nothing
-  'title:veilcourier': 'discord retired', 'aura:eltherictide': 'discord retired', 'aura:veilwake': 'discord retired',
+  'title:veilcourier': 'discord retired', 'title:prototype': 'staff staff', 'aura:eltherictide': 'discord retired', 'aura:veilwake': 'discord retired',
   'title:wayfarer': 'ranks dormant', 'title:pathfinder': 'ranks dormant', 'title:livinglegend': 'ranks dormant', 'title:peddler': 'ranks dormant', 'title:trader': 'ranks dormant', 'title:marketmagnate': 'ranks dormant',
   'glyph:compassbronze': 'ranks dormant', 'glyph:compasssilver': 'ranks dormant', 'glyph:compassgold': 'ranks dormant', 'glyph:coinbronze': 'ranks dormant', 'glyph:coinsilver': 'ranks dormant', 'glyph:coingold': 'ranks dormant',
   'glyph:waxseal': 'discord retired', 'icon:courier': 'discord retired', 'icon:tidecompass': 'discord retired',
