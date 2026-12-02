@@ -264,7 +264,6 @@ test("in play, a refusal the service could not renew opens the sign-in card over
   const kept = new Map([[SERVICE_KEY, BASE]]);
   const storage = { getItem: (/** @type {string} */ k) => kept.get(k) ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => kept.set(k, v), removeItem: (/** @type {string} */ k) => kept.delete(k) };
   keepSession(storage, kim);
-  storage.setItem('dagger.account.discord', '1');   // this device has signed in through Discord before
   const fetch = (/** @type {any} */ u, /** @type {any} */ i) => S.fetch(u, i);
   let clock = 1_000_000;
   const minter = accountTokenMinter({ fetch, storage, now: () => clock });

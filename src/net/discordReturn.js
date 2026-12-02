@@ -19,6 +19,9 @@ const WORD_RE = /^[A-Za-z0-9_-]{32}$/;
 /** What the return page says, by how the sign-in went, in the player's language. */
 export const RETURN_WORDS = Object.freeze({
   ok: () => t('account.discordReturn.ok', 'Signed in. You can close this tab and go back to the game.'),
+  linked: () => t('account.discordReturn.linked', 'Discord is linked. You can close this tab and go back to the game.'),
+  create: () => t('account.discordReturn.create', 'This Discord account has no game account yet. Go back to the game to create one.'),
+  taken: () => t('account.discordReturn.taken', 'Discord already paired with account'),
   elsewhere: () => t('account.discordReturn.elsewhere', 'This sign-in was not started in this browser, so nothing was signed in. If you did not start it, ignore it.'),
   bad: () => t('account.discordReturn.bad', 'This page only finishes a sign-in Discord sends you back from. Go back to the game and sign in there.'),
   error: () => t('account.discordReturn.error', 'The sign-in did not finish. Go back to the game to see why and try again.'),
@@ -72,10 +75,13 @@ export async function collectReturn({ storage, hash, nowMs, finish }) {
   const mine = pending?.state === back.state && typeof pending?.verifier === 'string' && nowMs - Number(pending.at) <= DISCORD_PENDING_MS;
   if (!mine) return { said: 'elsewhere' };
   const answer = await finish({ state: back.state, verifier: pending.verifier, pass: back.pass });
-  const kept = answer?.ok ? { ok: true, data: answer.data } : { ok: false, error: answer?.error ?? 'server' };
+  // a Discord account new here: the service keeps the sign-in for the ticks, and the game card finishes it with this pass
+  const asked = answer?.error === 'discord-terms' ? { pass: back.pass } : {};
+  const kept = answer?.ok ? { ok: true, data: answer.data } : { ok: false, error: answer?.error ?? 'server', ...asked };
   storage.removeItem(DISCORD_PENDING_KEY);
   storage.setItem(DISCORD_DONE_KEY, JSON.stringify({ state: back.state, answer: kept, at: nowMs }));
-  return { said: kept.ok ? 'ok' : 'error' };
+  const refused = answer?.error === 'discord-terms' ? 'create' : answer?.error === 'discord-taken' ? 'taken' : 'error';
+  return { said: answer?.ok ? (answer.data?.linked === true ? 'linked' : 'ok') : refused };
 }
 
 /**

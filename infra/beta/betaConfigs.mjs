@@ -143,12 +143,12 @@ export const BETA_TITLE_LISTS = Object.freeze([
  * (HOME_DOOR, src/net/realm/vaultWire.js). Live keeps Cloudflare's lists, which grant no power where Discord is the
  * only way in (titles.js powerList) but keep their names from a new account. The beta blanks every staff list but the
  * title lists (BETA_TITLE_LISTS) and the Discord bot's and Patreon's settings. With a Discord application named,
- * Discord is the only way in (betaDiscordVars). `developers` are the beta's own (betaDevelopersOf). `ownMode` is the
+ * Discord signs players in (betaDiscordVars). `developers` are the beta's own (betaDevelopersOf). `ownMode` is the
  * relay's own `OWN_MODE`, so the service reads the skills' mode the homes read (renownServed.js). `eventKills` is the
  * relay's own `EVENT_KILLS`: at `server` the service pays a Maul only on the relay's proof.
  * @param {string} toml @param {{ door?: string, developers?: string[], signIn?: string, ownMode?: string, eventKills?: string, realm?: keyof typeof REALM_HOSTS }} [opts]
  */
-export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page', eventKills = 'page', realm = 'beta' } = {}) {
+export function betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {}) {
   realmOf(realm);
   if (!HOME_DOOR_MODES.includes(door)) throw new Error(`HOME_DOOR is ${HOME_DOOR_MODES.join(' or ')}, not ${door}`);
   if (!BETA_SIGN_IN_MODES.includes(signIn)) throw new Error(`DISCORD_LOGIN is ${BETA_SIGN_IN_MODES.join(' or ')}, not ${signIn}`);
@@ -174,15 +174,19 @@ const OWN_MODE_TEXT = /^[a-z0-9:,_.-]{1,96}$/;
 /** The world events' kill modes, as the relay reads them (src/net/eventKillLaw.js eventKillsModeOf). */
 const EVENT_KILLS_MODES = ['page', 'log', 'server'];
 
-/** How the beta's players sign in: `only`, Discord is the one way in; `on`, a guest may sign in beside it. `on`
- *  is for the hours of a load test, whose bots are guests, and a stack run that does not name it is `only` again. */
+/** How a realm's players sign in: `only`, Discord is the one way in; `on`, Discord sits beside the password and a
+ *  guest, for any Discord account. Live is `on`. The beta is `only`, and `on` for the hours of a load test, whose bots
+ *  are guests: a stack run that does not name it is `only` again. */
 export const BETA_SIGN_IN_MODES = Object.freeze(['only', 'on']);
+
+/** A realm's own way in, where a stack run names none: `on` for live, `only` for the beta. @param {string} realm */
+export const signInOf = (realm) => (realm === 'live' ? 'on' : 'only');
 
 /**
  * The config lines that make Discord a realm's way in, the only one unless `mode` is `on`, or none while no
- * application is named. The beta lets in the holders of its roles; live lets in any member of the server
- * (DISCORD_LOGIN_ANY_MEMBER), since every player signs in there. The admins' and the testers' roles are the same in
- * both. `staff` names each staff page position's role (DISCORD_STAFF_ROLES, `position:role` pairs).
+ * application is named. Where it is the only way in, the beta lets in the holders of its roles and live any member of
+ * the server (DISCORD_LOGIN_ANY_MEMBER). Beside the password any Discord account gets in. The admins' and the testers'
+ * roles are the same in both. `staff` names each staff page position's role (DISCORD_STAFF_ROLES, `position:role` pairs).
  * @param {{ clientId: string, guild: string, roles: readonly string[], admins?: readonly string[], staff?: Readonly<Record<string, string>>, testers?: readonly string[] }} [discord] @param {string} [mode]
  * @param {keyof typeof REALM_HOSTS} [realm]
  */
@@ -240,17 +244,18 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
   const realm = realmOf(process.env.REALM);
   const door = process.env.HOME_DOOR || 'refuse';
   const developers = betaDevelopersOf(process.env.BETA_DEVELOPERS);
-  const signIn = process.env.DISCORD_LOGIN || 'only';
+  const signIn = process.env.DISCORD_LOGIN || signInOf(realm);
   const ownMode = process.env.OWN_MODE || 'page';
   const eventKills = process.env.EVENT_KILLS || 'page';
   const a = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'), { door, developers, signIn, ownMode, eventKills, realm });
   writeFileSync(`server-account/wrangler.${realm}.toml`, a);
   console.log(`-- the ${realm} realm; the homes' door: ${door}; own mode: ${ownMode}; event kills: ${eventKills}`);
-  const way = signIn === 'only' ? 'Discord only' : 'Discord, AND ANY GUEST beside it (a load test\'s setting: run the stack again without it)';
-  const who = realm === 'live' ? 'any member of the server gets in' : `${BETA_DISCORD.roles.length} roles get in`;
+  const loadTest = realm === 'beta' && signIn === 'on';
+  const way = signIn === 'only' ? 'Discord only' : `Discord beside the password, AND ANY GUEST${loadTest ? " (a load test's setting: run the stack again without it)" : ''}`;
+  const who = signIn === 'on' ? 'any Discord account gets in' : realm === 'live' ? 'any member of the server gets in' : `${BETA_DISCORD.roles.length} roles get in`;
   console.log(`-- sign-in: ${BETA_DISCORD.clientId ? `${way}, ${who}` : 'as before, no Discord application named'}`);
   console.log(`-- the Discord bot and Patreon: ${realm === 'live' ? "on, as Cloudflare's config names them" : 'off'}`);
-  if (realm === 'live') console.log("-- staff lists: Cloudflare's, kept; they grant no power where Discord is the only way in");
+  if (realm === 'live') console.log("-- staff lists: Cloudflare's, kept; they grant no power where Discord signs players in");
   const staff = a.match(/^(?:OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES) = (?!""$).*$/gm);
   let left = live(a);
 

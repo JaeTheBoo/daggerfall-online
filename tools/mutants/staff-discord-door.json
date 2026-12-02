@@ -2,8 +2,8 @@
   {
     "name": "STAFF-DISCORD-DOOR-open-without-page",
     "file": "server-account/src/discordLogin.js",
-    "old": "if (!cfg?.only || !cfg.ready || !PAGE_RE.test(cfg.staffPage) || cfg.staffPage === cfg.page) return { error: 'not-found' };",
-    "new": "if (!cfg?.only || !cfg.ready) return { error: 'not-found' };",
+    "old": "if (!cfg?.ready || !cfg.rolesRead || !PAGE_RE.test(cfg.staffPage) || cfg.staffPage === cfg.page) return { error: 'not-found' };",
+    "new": "if (!cfg?.ready || !cfg.rolesRead) return { error: 'not-found' };",
     "why": "the staff sign-in opens where no staff page is named, and sends the browser nowhere",
     "tests": [
       "test/server/staffdiscorddoor.test.js"

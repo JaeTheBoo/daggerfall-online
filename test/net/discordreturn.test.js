@@ -72,3 +72,25 @@ test('the page takes the fragment off its address before it asks anything, and s
   assert.deepEqual(order, ['replace /discord/', 'ask https://accounts.invalid/v1/auth/discord/finish']);
   assert.equal(line.textContent, RETURN_WORDS.ok());
 });
+
+test('a Discord account new here: the page leaves the pass for the game page, which asks for the boxes and makes the account, and says to go back', async () => {
+  const storage = memory();
+  keepPending(storage, STATE, 'v'.repeat(43), 1_000);
+  const said = await collectReturn({ storage, hash: HASH, nowMs: 2_000, finish: async () => ({ ok: false, error: 'discord-terms' }) });
+  assert.deepEqual(said, { said: 'create' });
+  assert.deepEqual(takeDone(storage, STATE), { ok: false, error: 'discord-terms', pass: PASS }, 'the held sign-in is finished on the game page');
+  assert.match(RETURN_WORDS.create(), /go back to the game to create one/i);
+  // any other refusal keeps no pass
+  keepPending(storage, STATE, 'v'.repeat(43), 1_000);
+  await collectReturn({ storage, hash: HASH, nowMs: 2_000, finish: async () => ({ ok: false, error: 'discord-role' }) });
+  assert.deepEqual(takeDone(storage, STATE), { ok: false, error: 'discord-role' });
+});
+
+test('a link refused because that Discord account is paired with another account says so on the page Discord sent the player back to', async () => {
+  const storage = memory();
+  keepPending(storage, STATE, 'v'.repeat(43), 1_000);
+  const said = await collectReturn({ storage, hash: HASH, nowMs: 2_000, finish: async () => ({ ok: false, error: 'discord-taken' }) });
+  assert.deepEqual(said, { said: 'taken' });
+  assert.equal(RETURN_WORDS.taken(), 'Discord already paired with account');
+  assert.deepEqual(takeDone(storage, STATE), { ok: false, error: 'discord-taken' }, 'and the game card hears the same refusal');
+});

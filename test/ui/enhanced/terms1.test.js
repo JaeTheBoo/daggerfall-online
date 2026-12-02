@@ -229,7 +229,7 @@ const filled = (flow) => {
   flow.set('handle', 'Nystul'); flow.set('password', 'a good long one'); flow.set('confirm', 'a good long one');
 };
 
-test('TERMS1: only registering asks, and every box it asks for names a document and where to read it (new accounts only)', () => {
+test('TERMS1: only making an account asks, and every box it asks for names a document and where to read it (new accounts only)', () => {
   assert.deepEqual(AGREEMENTS.register, ['terms', 'privacy'], 'the Terms of Service, then the Privacy Policy');
   for (const [stage, keys] of Object.entries(AGREEMENTS)) {
     assert.ok(STAGES.includes(stage), `${stage} asks for boxes and is not a stage`);

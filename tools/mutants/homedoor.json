@@ -292,8 +292,8 @@
   {
     "name": "HOMEDOOR-config-measures-unsaid",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page', eventKills = 'page', realm = 'beta' } = {})",
-    "new": "betaAccountToml(toml, { door = 'measure', developers = [], signIn = 'only', ownMode = 'page', eventKills = 'page', realm = 'beta' } = {})",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
+    "new": "betaAccountToml(toml, { door = 'measure', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]
@@ -346,8 +346,8 @@
   {
     "name": "SIGNIN-the-config-lets-guests-in-unsaid",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page', eventKills = 'page', realm = 'beta' } = {})",
-    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'on', ownMode = 'page', eventKills = 'page', realm = 'beta' } = {})",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
+    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = 'on', ownMode = 'page', eventKills = 'page' } = {})",
     "tests": [
       "test/server/discordlogin.test.js"
     ]
@@ -382,7 +382,7 @@
   {
     "name": "SIGNIN-the-stack-lets-guests-in-unsaid",
     "file": "infra/beta/vault-stack.sh",
-    "old": "DISCORD_LOGIN=${DISCORD_LOGIN:-only}\n",
+    "old": "DISCORD_LOGIN=${DISCORD_LOGIN:-$([ \"$REALM\" = live ] && echo on || echo only)}\n",
     "new": "DISCORD_LOGIN=${DISCORD_LOGIN:-on}\n",
     "tests": [
       "test/tooling/betastack_env.test.js"
@@ -409,8 +409,8 @@
   {
     "name": "OWNMODE-the-config-serves-skills-unsaid",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page', eventKills = 'page', realm = 'beta' } = {})",
-    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'skills:server', eventKills = 'page', realm = 'beta' } = {})",
+    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
+    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'skills:server', eventKills = 'page' } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]

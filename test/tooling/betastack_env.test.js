@@ -45,6 +45,11 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
     'names the step reads but neither sets nor is handed',
   );
   for (const v of ['CHAR_HOME', 'OWN_MODE', 'GS_FOES', 'CLAIMS', 'MOVES', 'GS_REACH', 'GS_FOE_SPELLS', 'GS_HELD_SWINGS', 'GS_RISE']) assert.ok(handed.has(v), `the step hears ${v}`);
+  // the sign-in reaches the config this box's account service runs with: the realm's own unless named, and never kept
+  assert.ok(handed.has('DISCORD_LOGIN'), 'the step hears DISCORD_LOGIN');
+  assert.ok(script.split('\n').includes('DISCORD_LOGIN=${DISCORD_LOGIN:-}'), "the realm's own unless the caller says");
+  assert.ok(script.split('\n').includes("case \"$DISCORD_LOGIN\" in '' | only | on) ;; *) echo \"DISCORD_LOGIN is only or on, not $DISCORD_LOGIN\"; exit 1 ;; esac"));
+  assert.equal(/DISCORD_LOGIN.*>|>.*DISCORD_LOGIN/.test(script.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n')), false, 'never kept for the next run');
   // what a rise with no reason meets is the game server's alone to read: unset unless said, written only when named
   assert.ok(script.split('\n').includes('GS_RISE=${GS_RISE:-}'));
   assert.ok(script.split('\n').includes("case \"$GS_RISE\" in '' | log | refuse) ;; *) echo \"GS_RISE is log or refuse, not $GS_RISE\"; exit 1 ;; esac"));
@@ -260,8 +265,9 @@ test("the VPS stack: its config step is handed the homes' door, refuse unless th
   assert.ok(at > 0, 'the step is handed HOME_DOOR, the beta\'s own developers, how its players sign in, the own mode and the events\' kills');
   // the own mode the box's relay reads reaches the service too, page unless the deploy names it
   assert.ok(vs.split('\n').includes('OWN_MODE=${OWN_MODE:-page}'), 'page unless said');
-  // the sign-in is Discord alone unless a run says otherwise, and no file keeps what a run said
-  assert.ok(vs.split('\n').includes('DISCORD_LOGIN=${DISCORD_LOGIN:-only}'), 'Discord only unless said');
+  // the sign-in is the realm's own unless a run says otherwise (live's beside the password, the beta's Discord alone),
+  // and no file keeps what a run said
+  assert.ok(vs.split('\n').includes('DISCORD_LOGIN=${DISCORD_LOGIN:-$([ "$REALM" = live ] && echo on || echo only)}'), "the realm's own unless said");
   assert.equal(/DISCORD_LOGIN.*>|>.*DISCORD_LOGIN|KEPT.*DISCORD_LOGIN/.test(vs.split('\n').filter((l) => !l.startsWith('#')).join('\n')), false, 'never kept for the next run');
   const step = vs.slice(at);
   assert.ok(step.slice(0, step.indexOf('\nAS_DFO\n')).includes('node infra/beta/betaConfigs.mjs'), 'and writes the config with it');

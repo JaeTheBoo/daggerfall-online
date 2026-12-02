@@ -13,10 +13,10 @@ LINK_SELF=${LINK_SELF:-10.66.0.2}
 RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
 # The homes' door: refuse refuses what goes around a character's home, measure logs it (src/net/realm/vaultWire.js).
 HOME_DOOR=${HOME_DOOR:-refuse}
-# The beta's sign-in (betaConfigs.mjs BETA_SIGN_IN_MODES). only: Discord is the one way in. on: a guest may sign in
-# beside it, for the hours of a load test, whose bots are guests, on the owner's word alone. It is never kept: a
-# run that does not name it is only again.
-DISCORD_LOGIN=${DISCORD_LOGIN:-only}
+# The realm's sign-in (betaConfigs.mjs BETA_SIGN_IN_MODES). Live is on: Discord beside the password. The beta is only:
+# Discord is the one way in, and on lets a guest in beside it, for the hours of a load test, whose bots are guests, on
+# the owner's word alone. It is never kept: a run that does not name it takes the realm's own again.
+DISCORD_LOGIN=${DISCORD_LOGIN:-$([ "$REALM" = live ] && echo on || echo only)}
 # The own mode, the relay's OWN_MODE on the box (beta-stack.sh): the service reads the skills' mode from it as the homes
 # do (server-account/src/renownServed.js), so the deploy names it to both. page when unnamed, as the box's.
 OWN_MODE=${OWN_MODE:-page}

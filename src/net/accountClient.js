@@ -1044,6 +1044,8 @@ const REFUSAL_WORDS = {
   'claim-taken': () => t('account.refusal.claimTaken', 'That live account is tied to another Discord account already.'),
   'claim-linked': () => t('account.refusal.claimLinked', 'This account is linked to its live account already.'),
   'discord-terms': () => t('account.refusal.discordTerms', 'This Discord account is new here. Tick the boxes to make its game account.'),
+  'discord-taken': () => t('account.refusal.discordTaken', 'Discord already paired with account'),
+  'discord-linked': () => t('account.refusal.discordLinked', 'This account has a Discord account linked already.'),
 };
 /** AUDIT SAFE CLIENT-2 (2026-10-17): THE SERVICE'S LAST WORD ON A BAN - `{ until, reason }` off the newest `banned`
  *  refusal any door answered (`call`), or null. The service refuses a banned account on every door but signing out
@@ -1380,8 +1382,14 @@ export const discordWays = (io) => call({ ...io, secret: null }, '/v1/auth/disco
 /** A Discord sign-in begun: `{ state, url }`. `challenge` is the hash of a word this device alone holds; `back` is where
  *  the browser is sent back to: `page`, the game's return page, or the desktop app's loopback address. */
 export const discordStart = (io, challenge, accepted = null, back = null) => call({ ...io, secret: null }, '/v1/auth/discord/start', { challenge, ...(back ? { back } : {}), ...legalFields(accepted) });
-/** The sign-in collected with that word and the pass the browser came back with: a session as a sign-in answers one. */
-export const discordFinish = (io, state, verifier, label = null, pass = null) => call({ ...io, secret: null }, '/v1/auth/discord/finish', { state, verifier, label, ...(pass ? { pass } : {}) });
+/** The sign-in collected with that word and the pass the browser came back with: a session as a sign-in answers one,
+ *  or, for a link (discordLinkStart), `{ linked: true, name }` and no session. A Discord account new here is refused
+ *  `discord-terms` until `accepted`, the documents ticked, rides the same finish. */
+export const discordFinish = (io, state, verifier, label = null, pass = null, accepted = null) =>
+  call({ ...io, secret: null }, '/v1/auth/discord/finish', { state, verifier, label, ...(pass ? { pass } : {}), ...legalFields(accepted) });
+/** A Discord account linked to the account signed in now, begun: `{ state, url }`, collected as a sign-in is
+ *  (discordFinish). `challenge` and `back` as discordStart takes them. */
+export const discordLinkStart = (io, challenge, back) => call(io, '/v1/account/discord/link', { challenge, back });
 
 /** Fill in a handle and a password on the guest row THIS SESSION
  *  already owns - an upgrade in place, never a new account. Answers

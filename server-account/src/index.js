@@ -388,7 +388,7 @@ import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GU
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
 import { FEED_MAX_BYTES, FEED_SIG_HEADER } from '../../src/net/safety/chatFeed.js';   // SAFE5: the relay's feed of public lines
-import { discordLoginOf, discordLoginDoor, discordGate, claimAccount, namesRefusedAtRegister, DISCORD_CLAIM_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
+import { discordLoginOf, discordLoginDoor, discordGate, discordWordKept, claimAccount, namesRefusedAtRegister, linkDiscordStart, discordCardOf, DISCORD_CLAIM_PATH, DISCORD_LINK_START_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
 import { heartbeat } from './heartbeat.js';   // SCALE4c: one request for a tab's three clocks
 import { ADMIT_ROUTES, admitWait } from './admit.js';   // ADMIT-LINE: the sign-in line
 export { AdmitGate } from './admit.js';   // ADMIT-LINE: the line's Durable Object (wrangler.toml binds it from this module)
@@ -1290,10 +1290,12 @@ const service = {
       const hot = passRoute(path, request.method) ? await passKey(env, subtle) : null;
       const who = (hot && await readPass(hot, request.headers.get(SESSION_PASS_HEADER), secret, nowS, subtle)) || await resolveSession(ctx, secret);
       if (!who) return no('auth', 401, origin);
-      // where Discord is the only way in, an account acts only while Discord's word on its role is fresh; it may still sign out
-      const discordOnly = path !== '/v1/auth/logout' ? discordLoginOf(env) : null;
-      const discordNo = discordOnly?.only ? await discordGate(ctx, discordOnly, who.player.id) : null;
+      // where Discord is the only way in, an account acts only while Discord's word on its role is fresh; it may still sign
+      // out. Beside the password, a word gone stale and not renewed takes back only the powers its roles gave
+      const discordWay = path !== '/v1/auth/logout' ? discordLoginOf(env) : null;
+      const discordNo = discordWay?.only ? await discordGate(ctx, discordWay, who.player.id) : null;
       if (discordNo) return json(discordNo, 403, origin);
+      if (discordWay && !discordWay.only) await discordWordKept(ctx, discordWay, who.player);
       // SAFE4: A BANNED ACCOUNT ACTS IN NOTHING - no token (so no room), no save, no trade - and is told until when, and why,
       // on every door; it may still sign out
       // STAFF-PANEL5-FREEZE (staffFreeze.js; design doc Weak spots: "Freeze blocks only some routes"): ONE FREEZE GATE BESIDE
@@ -1550,12 +1552,13 @@ const service = {
         // service's config and clock, which is why it alone takes env.
         // AURA-FAST: every read below is its own and asks D1 in the same breath - one after another they were some twenty
         // round trips, and the account card and the Collections page waited on all of them in turn
-        const [duels, gates, raids, serpents, dragons, sds, stars, ketch, renown, marks, worn, purse, devices, patreon, shop, pass, aurum] = await Promise.all([
+        const [duels, gates, raids, serpents, dragons, sds, stars, ketch, renown, marks, worn, purse, devices, patreon, shop, pass, aurum, discord] = await Promise.all([
           duelRecordOf(ctx, who.player.id), gateRecordOf(ctx, who.player.id), raidRecordOf(ctx, who.player.id), serpentRecordOf(ctx, who.player.id),
           dragonRecordOf(ctx, who.player.id), sdRecordOf(ctx, who.player.id), starRecordOf(ctx, who.player.id), ketchRecordOf(ctx, who.player.id),
           renownTracksOf(ctx, who.player.id), marksCardOf(ctx, who.player, env), withSeatTitles(ctx, who.player, env), insigniaPurse(ctx, who.player),
           devicesOf(ctx, who.player.id), patreonCardOf(who.player, env, { subtle, rand, nowS, origin: url.origin }),
           shopCardOf(who.player, env, { subtle, rand, nowS, origin: url.origin }), passOf(ctx, who.player, env), aurumCardOf(ctx, who.player, env),
+          discordCardOf(ctx, env, who.player),
         ]);
         return json({
           // DUEL1: and the duelling record, counted off the results (the profile card's K/D); WB5b: and the gates closed
@@ -1571,6 +1574,7 @@ const service = {
           shop,   // SHOP: the wares, what is held, and a Buy link each
           pass: 'error' in pass ? null : pass,   // STOREFRONT: the season's card - a guest's, or none, null
           aurum,   // AURUM: the balance, the day's wares, the week's deeds - a guest's null
+          discord,   // the card's Discord row: whether Discord signs in here, the Discord account linked, or null
         }, 200, origin);
       }
 
@@ -2775,6 +2779,11 @@ const service = {
 
       if (path === DISCORD_CLAIM_PATH && request.method === 'POST') {
         const r = await claimAccount(ctx, env, who.player, body);
+        return json(r.body, r.status, origin);
+      }
+
+      if (path === DISCORD_LINK_START_PATH && request.method === 'POST') {
+        const r = await linkDiscordStart(ctx, env, who.player, body, request.headers.get('cf-connecting-ip') || 'unknown');
         return json(r.body, r.status, origin);
       }
 

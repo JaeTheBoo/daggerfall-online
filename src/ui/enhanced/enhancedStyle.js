@@ -1139,8 +1139,6 @@ img.fit { image-rendering: pixelated; }   /* AUDIT UI A1: a fitted picture drawn
 .card p.meta.acctwhy.bad { color: #e0906f; }
 .card p.meta.acctwhy.good { color: var(--verdigris); }
 .card p.meta.acctwhy:empty { display: none; }
-/* What a player new to Discord sign-in must do first, over the boxes it is about, in the brass a button leads with. */
-.card p.meta.accthint { margin: 4px 0 12px; font-size: 15px; color: var(--brass); }
 /* Discord's mark on a button that leads there, cut from the button's own colour so it wears the skin's brass. */
 .act.discord::before {
   content: ''; display: inline-block; width: 1.35em; height: 1.02em; margin-right: 0.6em; vertical-align: -0.16em;
@@ -1284,8 +1282,7 @@ ${effectInkCss()}
 .card a.act { display: inline-flex; align-items: center; text-decoration: none; }
 .card .acctpatreon .acctwearrow { align-items: center; }
 .card .acctpatreonstate { display: inline-flex; align-items: center; font-size: 12.5px; color: var(--dim); }
-/* The Discord PDA's row: the link state quiet as the patron's, and a live code drawn large and spaced so it reads at a
-   glance when typed into Discord on another device. */
+/* The Discord row: the Discord account linked, quiet as the patron's, or Link Discord in Discord's mark. */
 .card .acctdiscord .acctwearrow { align-items: center; }
 .card .acctdiscordstate { display: inline-flex; align-items: center; font-size: 12.5px; color: var(--dim); }
 .card .acctdiscordcode { display: inline-flex; align-items: center; font: 600 18px/1.2 ui-monospace, monospace; letter-spacing: 0.12em; user-select: all; }

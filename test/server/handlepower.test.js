@@ -30,15 +30,17 @@ const powersOf = (/** @type {any} */ env) => {
   };
 };
 
-test('where Discord is the only way in, no handle list grants a power, and a worn title still comes from its list', () => {
+test('where Discord signs players in, alone or beside the password, no handle list grants a power, and a worn title still comes from its list', () => {
   const live = powersOf({ ...LISTED });
   assert.deepEqual(live, {
     developer: true, moderator: true, owner: true, dungeonMaster: true, shadowFang: true, reader: true, poi: { builder: true, approver: true }, order: true, lists: 2, primarch: true,
-  }, 'live, where Discord is not the only way in, reads its lists as ever');
-  assert.deepEqual(powersOf({ ...LISTED, DISCORD_LOGIN: 'on' }), live, 'Discord beside the other ways in changes nothing');
-  assert.deepEqual(powersOf({ ...LISTED, DISCORD_LOGIN: 'only' }), {
+  }, 'a realm Discord signs nobody in reads its lists as ever');
+  const none = {
     developer: false, moderator: false, owner: false, dungeonMaster: false, shadowFang: false, reader: false, poi: { builder: false, approver: false }, order: false, lists: 0, primarch: true,
-  });
+  };
+  assert.deepEqual(powersOf({ ...LISTED, DISCORD_LOGIN: 'only' }), none);
+  // beside the password a stranger may register a listed name nobody holds, so a list grants nothing there either
+  assert.deepEqual(powersOf({ ...LISTED, DISCORD_LOGIN: 'on' }), none, 'Discord beside the password: no list grants a power');
   const discordAdmin = { handle: 'Mob', discord_admin: 1 };
   assert.equal(isDeveloper(discordAdmin, { ...LISTED, ...DISCORD_ONLY }), true, "Discord's admin role still makes an Admin");
   assert.equal(canModerate({ handle: 'Mob', staff_mod: 1 }, { ...LISTED, ...DISCORD_ONLY }), true, 'and an account an Admin made a Moderator moderates');

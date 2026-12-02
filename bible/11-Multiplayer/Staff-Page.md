@@ -184,8 +184,8 @@ browser to the service's callback, which sends it on to `STAFF_DISCORD_PAGE` wit
 the fragment. The page forgets the fragment and sends `POST /v1/staff/discord/finish { state, verifier, pass }`
 once. A sign-in the game began is never taken here, and one begun here never opens a game session.
 
-**Who it lets in.** The door is a path only where Discord is the only way in, its settings are whole and
-`STAFF_DISCORD_PAGE` is an https page; else it answers 404. Each sign-in reads Discord's word on the role anew. An
+**Who it lets in.** The door is a path only where Discord signs players in and its roles are read, its settings are
+whole and `STAFF_DISCORD_PAGE` is an https page; else it answers 404. Each sign-in reads Discord's word on the role anew. An
 Admin (`staff.js` `staffRole`; here Discord's admin role alone, since no handle list grants a role), or a member who
 holds a staff position, gets an ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator no position
 names gets `staff-admin`, written down as a refused sign-in. An account no list names, a banned one, the suggestions account and a Discord
@@ -218,7 +218,8 @@ of staff ends the session at the service.
 **What a position is.** A Discord role the config names as one (`DISCORD_STAFF_ROLES`, `position:roleId` pairs). It
 opens parts of the staff page and gives no power in the game. One table says what each position may see and do
 (`src/net/staffGrants.js`): the service reads it to let a request through, and the page to draw only what the session
-may use. A part no grant names is shut. Each position's role must also be one that gets in (`DISCORD_LOGIN_ROLES`).
+may use. A part no grant names is shut. Where Discord is the only way in, each position's role must also be one
+that gets in (`DISCORD_LOGIN_ROLES`).
 
 | Position | Its grants |
 |---|---|
@@ -243,7 +244,7 @@ Moderator's, never an Admin's. Every audit row names the positions, such as `mod
 **Where Discord's word is kept.** Each sign-in and renewal through Discord writes the position roles the account
 holds to `players.discord_staff` (migration 0231), as it writes `discord_admin`. A renewal Discord refuses clears
 both. The positions are read from that column against the config's pairs, so a pair moved to another role counts at
-once. The column counts only where Discord is the only way in.
+once. The column counts only where Discord signs players in.
 
 ## The Events tab
 

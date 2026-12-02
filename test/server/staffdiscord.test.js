@@ -137,10 +137,11 @@ test('an order key the order list allowed runs nothing once Discord is the only 
   assert.equal(JSON.parse(written.detail).why, 'order-role', 'and it is written down, as a valid signature refused is');
 });
 
-test('where Discord is not the only way in, the panel signs in as it always has', async () => {
+test('where Discord signs nobody in, the panel signs in as it always has; beside the password, a handle list opens it no more than where Discord is the only way in', async () => {
   const t = await stand({ discordOnly: false });
-  assert.equal((await t.login('SirMcMobdon', t.ownerKey)).status, 200, 'live: no Discord account needed');
+  assert.equal((await t.login('SirMcMobdon', t.ownerKey)).status, 200, 'no Discord account needed');
   const alongside = await stand({ discordOnly: false });
   Object.assign(alongside.service.env, DISCORD_ONLY, { DISCORD_LOGIN: 'on' });
-  assert.equal((await alongside.login('SirMcMobdon', alongside.ownerKey)).status, 200, 'Discord beside the other ways in');
+  const refused = await alongside.login('SirMcMobdon', alongside.ownerKey);
+  assert.notEqual(refused.status, 200, `Discord beside the password: ${JSON.stringify(refused.body)}`);
 });

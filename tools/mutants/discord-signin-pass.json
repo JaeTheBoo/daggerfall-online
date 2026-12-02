@@ -12,8 +12,8 @@
   {
     "name": "SIGNIN-PASS-guess-spends",
     "file": "server-account/src/discordLogin.js",
-    "old": "  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;\n  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();",
-    "new": "  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();\n  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;",
+    "old": "  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;\n  const held = row.outcome === 'ok' ? await hold(row) : null;\n  if (held) return held;\n  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();",
+    "new": "  const held = row.outcome === 'ok' ? await hold(row) : null;\n  if (held) return held;\n  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();\n  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;",
     "why": "a sign-in is collected without its pass or from another address",
     "tests": [
       "test/server/discordlogin.test.js",
@@ -63,8 +63,8 @@
   {
     "name": "SIGNIN-NOWHERE-begun",
     "file": "server-account/src/discordLogin.js",
-    "old": "if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };",
-    "new": "if (!CHALLENGE_RE.test(challenge) || back === undefined) return { status: 400, body: { error: 'body' } };",
+    "old": "  if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };\n  const legal",
+    "new": "  if (!CHALLENGE_RE.test(challenge) || back === undefined) return { status: 400, body: { error: 'body' } };\n  const legal",
     "why": "a sign-in that names no way back is begun, and any web page in the player's browser collects it",
     "tests": [
       "test/server/discordlogin.test.js"

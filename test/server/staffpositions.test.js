@@ -122,13 +122,14 @@ test("a character's record cut to the basic facts without full-record, and the s
   assert.deepEqual(answerForGrants([], '/v1/staff/character', { error: 'no-realm-character' }), { error: 'no-realm-character' });
 });
 
-test('DISCORD_STAFF_ROLES read: a known position and a Discord id each, anything else left out; positions count only where Discord is the only way in', () => {
+test('DISCORD_STAFF_ROLES read: a known position and a Discord id each, anything else left out; positions count only where Discord signs players in', () => {
   assert.deepEqual([...staffRolesOf({ DISCORD_STAFF_ROLES: STAFF_ROLES }).entries()], Object.entries(ROLES).map(([position, role]) => [role, position]));
   assert.deepEqual([...staffRolesOf({ DISCORD_STAFF_ROLES: 'owner:900000000000000021, manager:12, :900000000000000022,events' }).entries()], []);
   assert.deepEqual(discordLoginOf(WITH_POSITIONS)?.staffRoles, Object.values(ROLES));
   const held = { handle: 'Mo', discord_staff: `${ROLES.moderator},${ROLES.events},900000000000000099` };
   assert.deepEqual(staffPositionsOf(held, WITH_POSITIONS), ['moderator', 'events']);
-  assert.deepEqual(staffPositionsOf(held, { ...WITH_POSITIONS, DISCORD_LOGIN: 'on' }), [], 'a stored word is never read again where Discord is not the only way in');
+  assert.deepEqual(staffPositionsOf(held, { ...WITH_POSITIONS, DISCORD_LOGIN: 'on' }), ['moderator', 'events'], 'beside the password, the word is asked again too');
+  assert.deepEqual(staffPositionsOf(held, { ...WITH_POSITIONS, DISCORD_LOGIN: undefined }), [], 'a stored word is never read again where Discord signs nobody in');
   assert.deepEqual(staffPositionsOf({ ...held, staff_suspended: 1 }, WITH_POSITIONS), [], 'a member cut off holds none');
   assert.deepEqual(staffPositionsOf({ ...held, handle: null }, WITH_POSITIONS), []);
 });

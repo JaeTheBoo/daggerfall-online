@@ -27,7 +27,6 @@ account.card.blurb.discord,"Öppna Discord och säg ja där. Kom sedan tillbaka:
 account.card.blurb.password,"Alla andra enheter loggas ut."
 account.card.blurb.recover,"Det här loggar ut alla enheter, även den här."
 account.card.characters,"Rollfigurer"
-account.card.discordTick,"Första gången här? Kryssa i båda rutorna och logga sedan in med Discord."
 account.card.duels,"Dueller"
 account.card.duelsWon,"{percent}% av duellerna vunna"
 account.card.gates,"Rämnor stängda"

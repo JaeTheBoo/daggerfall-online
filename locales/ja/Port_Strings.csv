@@ -27,7 +27,6 @@ account.card.blurb.discord,"Discordを開いて許可してください。その
 account.card.blurb.password,"他のすべての端末はサインアウトされます。"
 account.card.blurb.recover,"この端末を含むすべての端末がサインアウトされます。"
 account.card.characters,"キャラクター"
-account.card.discordTick,"初めてですか？両方のチェックを入れてから、Discordでサインインしてください。"
 account.card.duels,"決闘"
 account.card.duelsWon,"決闘の勝率 {percent}%"
 account.card.gates,"閉じた裂け目"
