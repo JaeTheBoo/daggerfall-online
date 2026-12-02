@@ -6,8 +6,9 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createSettingsDoor, envWithValue, envValueOf } from '../../infra/beta/settingsDoor.mjs';
+import { createSettingsDoor, envWithValue, envValueOf, envPairsOf, unitEnvironmentOf, RELAY_TOML } from '../../infra/beta/settingsDoor.mjs';
 import { RESTART_SETTINGS, RESTART_UNITS } from '../../server-account/src/restartSettings.js';
+import { SHOWN_SETTINGS } from '../../server-account/src/shownSettings.js';
 
 const KEY = 'k'.repeat(64);
 
@@ -18,7 +19,8 @@ function standDoor() {
   writeFileSync(join(dir, 'gs.env'), 'GS_PORT=8790\nSTAFF_METRICS=on\n');
   const restarted = [];
   const waiting = [];
-  const answer = createSettingsDoor({ dir, key: KEY, restart: async (unit) => { restarted.push(unit); }, later: (work) => waiting.push(work), log: () => {} });
+  // no unit, relay.conf or Worker config here: the look reads the env files alone
+  const answer = createSettingsDoor({ dir, key: KEY, restart: async (unit) => { restarted.push(unit); }, later: (work) => waiting.push(work), log: () => {}, unitDir: join(dir, 'units'), appDir: join(dir, 'app'), confDir: join(dir, 'conf') });
   const ask = (path, body = {}, key = KEY, method = 'POST') => answer({ method, path, key, body });
   const settle = async () => {
     while (waiting.length) await waiting.shift()();
@@ -64,6 +66,64 @@ test("a look reads each setting from its first file, and a save writes every fil
   assert.equal(door.ask('/look').body.restarting, false);
   assert.equal(door.ask('/set', { name: 'GS_VITALS', value: 'all' }).status, 200, 'free again once the restarts are done');
   door.drop();
+});
+
+/** Values a secret holds in these tests: none may ever be in a look. */
+const SECRET_VALUES = ['gate-signing-secret-value', 'grant-secret-value', 'unlisted-secret-value', 'vault-secret-value'];
+
+/** A box as beta-stack.sh lays it out: the env files, relay.conf beside them, the units, and the checkout's Worker configs. */
+function standBox() {
+  const root = mkdtempSync(join(tmpdir(), 'dfo-settings-box-'));
+  const dir = join(root, 'secrets');
+  const unitDir = join(root, 'units');
+  const appDir = join(root, 'app');
+  for (const folder of [dir, unitDir, join(appDir, 'server')]) mkdirSync(folder, { recursive: true });
+  writeFileSync(join(dir, 'account.env'), `SETTINGS_DOOR_KEY=${KEY}\nVAULT_KEY=${SECRET_VALUES[3]}\n`);
+  writeFileSync(join(dir, 'relay.env'), `GATE_SIGNING_KEY=${SECRET_VALUES[0]}\nIDENTITY_MAX_TTL_S=120\nSOMETHING_NEW=${SECRET_VALUES[2]}\n`);
+  writeFileSync(join(dir, 'gs.env'), 'GS_PORT=8790\nGS_GRANT_KEY=\n');
+  writeFileSync(join(root, 'relay.conf'), 'RELAY_PROCS=10\nRELAY_ACCOUNTS=127.0.0.1:8787\n');
+  writeFileSync(join(unitDir, RESTART_UNITS.gs), '[Service]\nEnvironmentFile=/srv/dfo/beta/secrets/gs.env\nEnvironment=NODE_ENV=production\nEnvironment=GS_PORT=1\nEnvironment=GS_HOST=127.0.0.1\nEnvironment=GS_FOES=1\nEnvironment=GS_VITALS=enforce\n');
+  writeFileSync(join(unitDir, RESTART_UNITS.accounts), '[Service]\nEnvironment=ACCOUNT_PROCS=2\nEnvironment=WRANGLER_SEND_METRICS=false\n');
+  writeFileSync(join(appDir, RELAY_TOML), 'name = "relay"\ncompatibility_date = "2026-01-01"\n[vars]\nIDENTITY_MAX_TTL_S = "300"\nCELL_SPLIT_AT = "150"\nREGION_SHARDS = ""\nTOML_ONLY = "x"\n');
+  const answer = createSettingsDoor({ dir, key: KEY, restart: async () => {}, later: () => {}, log: () => {}, unitDir, appDir });
+  return { dir, ask: (path, body = {}) => answer({ method: 'POST', path, key: KEY, body }), drop: () => rmSync(root, { recursive: true, force: true }) };
+}
+
+test("a unit's Environment lines and an env file's lines are read as systemd and the servers read them", () => {
+  const unit = unitEnvironmentOf('[Service]\nEnvironment=A=1\nEnvironment="B=two words"\nEnvironment=C=x=y\nEnvironmentFile=/x\n# Environment=D=4\n');
+  assert.deepEqual([...unit], [['A', '1'], ['B', 'two words'], ['C', 'x=y']]);
+  assert.deepEqual([...envPairsOf('A=1\n# B=2\nexport C="three"\nA=4\n')], [['A', '4'], ['C', 'three']], 'the last line wins');
+});
+
+test("a look reads each shown setting as its first server runs it, its env file over the box's lines over its Worker config, and never a secret's value", () => {
+  const box = standBox();
+  const look = box.ask('/look').body;
+  assert.deepEqual(Object.keys(look.shown), SHOWN_SETTINGS.map((setting) => setting.name));
+  const shown = (name) => look.shown[name];
+  assert.deepEqual(shown('IDENTITY_MAX_TTL_S'), { value: '120' }, 'the env file over the Worker config');
+  assert.deepEqual(shown('CELL_SPLIT_AT'), { value: '150' }, "the relay's Worker config");
+  assert.deepEqual(shown('RELAY_PROCS'), { value: '10' }, 'relay.conf');
+  assert.deepEqual(shown('GS_PORT'), { value: '8790' }, "the game server's file over its unit");
+  assert.deepEqual(shown('GS_HOST'), { value: '127.0.0.1' }, "the game server's unit");
+  assert.deepEqual(shown('ACCOUNT_PROCS'), { value: '2' }, "the account service's unit");
+  assert.deepEqual(shown('GS_WORKERS'), { value: null }, 'nothing sets it');
+  assert.deepEqual([shown('GATE_SIGNING_KEY'), shown('GS_GRANT_KEY')], [{ set: true }, { set: false }], 'a secret only as set or not; an empty line is unset');
+  for (const setting of SHOWN_SETTINGS.filter((each) => each.secret)) assert.deepEqual(Object.keys(shown(setting.name)), ['set'], setting.name);
+  assert.deepEqual([look.deploy.GS_FOES, look.deploy.GS_VITALS, look.deploy.REGION_SHARDS, look.values.GS_FOES], ['1', 'enforce', '', null], "the deploy's value under the file");
+  assert.deepEqual(look.unlisted, [{ name: 'SOMETHING_NEW', server: 'relay' }], 'a name no list describes, without its value; a tool switch and a Worker config name are no such name');
+  const said = JSON.stringify(look);
+  for (const secret of [...SECRET_VALUES, KEY]) assert.equal(said.includes(secret), false, 'no secret leaves the box');
+  box.drop();
+});
+
+test('the door saves no shown setting: no file is written and nothing restarts', () => {
+  const box = standBox();
+  const before = readFileSync(join(box.dir, 'relay.env'), 'utf8');
+  assert.deepEqual(box.ask('/set', { name: 'RELAY_PROCS', value: '4' }).body, { ok: false, error: 'config-key' });
+  assert.deepEqual(box.ask('/set', { name: 'GATE_SIGNING_KEY', value: 'x' }).body, { ok: false, error: 'config-key' });
+  assert.equal(readFileSync(join(box.dir, 'relay.env'), 'utf8'), before);
+  assert.equal(box.ask('/look').body.restarting, false);
+  box.drop();
 });
 
 test('a write that fails changes none of the files a setting lives in, leaves nothing beside them, and restarts nothing', async () => {

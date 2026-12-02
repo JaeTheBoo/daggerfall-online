@@ -10,11 +10,13 @@ export function groupStateWords(group) {
   if (group?.state === 'missing') return 'The relay did not answer, so its settings cannot be read or changed now.';
   if (group?.state === 'old') return 'The relay is a version behind and cannot read these settings yet.';
   if (group?.state === 'restarting') return 'The servers are restarting for the last save. These settings can change again once they are back.';
+  if (group?.state === 'unread') return "The box's settings door did not answer, or this box has none, so these values cannot be read here.";
   return '';
 }
 
 /** Where a setting's value comes from, in words. @param {any} setting */
 export function heldWords(setting) {
+  if (setting?.system === 'shown') return `${setting.where}, read at start`;
   if (setting?.system === 'restart') {
     const from = setting.held ? "set in the box's file" : "from the deploy's config";
     return `${from}, read at start`;
@@ -27,9 +29,14 @@ export function heldWords(setting) {
   return setting?.system === 'limits' ? 'no limit' : 'the first setting';
 }
 
-/** A setting's value shown as a line. @param {any} setting */
+/** What a shown setting's value says while this page cannot read it. */
+export const NOT_READ_WORDS = 'not readable here';
+
+/** A setting's value shown as a line. A secret says only whether it is set. @param {any} setting */
 export function valueWords(setting) {
   const value = setting?.value;
+  if (setting?.secret) return setting.isSet === true ? 'set (hidden)' : setting.isSet === false ? 'unset' : NOT_READ_WORDS;
+  if (setting?.system === 'shown' && value === null) return NOT_READ_WORDS;
   if (setting?.kind === 'limit') return `amber ${value?.amber ?? '-'}, red ${value?.red ?? '-'}`;
   if (value == null || value === '') return 'unset';
   return typeof value === 'string' ? value : JSON.stringify(value);
@@ -133,10 +140,34 @@ const ONE_WORD_KINDS = Object.freeze(['switch', 'choice']);
  */
 export function valueLines(setting) {
   const options = Array.isArray(setting?.options) ? setting.options : [];
-  const now = ONE_WORD_KINDS.includes(setting?.kind) || setting?.restart ? String(setting?.value ?? '') : null;
+  const now = currentWord(setting);
   const lines = options.map((option) => ({ value: String(option.value), words: String(option.words), current: now !== null && now === String(option.value) }));
   if (setting?.unset) lines.push({ value: 'unset', words: String(setting.unset), current: now === '' });
   return lines;
+}
+
+/**
+ * The word that stands now, for marking its line: a one-word setting's value, a restart or shown setting's value, ''
+ * for unset, or null where no line can be marked (free text, a secret that is set, a value this page cannot read).
+ * @param {any} setting
+ */
+function currentWord(setting) {
+  if (setting?.system === 'shown') {
+    if (setting.secret) return setting.isSet === false ? '' : null;
+    return typeof setting.value === 'string' ? setting.value : null;
+  }
+  return ONE_WORD_KINDS.includes(setting?.kind) || setting?.restart ? String(setting?.value ?? '') : null;
+}
+
+/**
+ * The line under a setting that says what values it takes, or '': a secret says why its value is hidden, and a
+ * setting of a few words shows them in its own lines instead.
+ * @param {any} setting
+ */
+export function valuesLine(setting) {
+  if (!setting?.values) return '';
+  if (setting.secret) return setting.values;
+  return setting.kind === 'switch' || setting.kind === 'choice' ? '' : `Valid: ${setting.values}`;
 }
 
 /** How long the tab asks for the settings again after a restart: a try every five seconds for three minutes. */

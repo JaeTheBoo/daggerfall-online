@@ -3,7 +3,8 @@
 // account service reaches it on 127.0.0.1 through its SETTINGS_DOOR binding, with the shared key from account.env.
 // It checks the setting and its value by the account service's own law (restartSettings.js), writes the value into
 // each env file that holds it, answers, then restarts the units that read it. Run as dfo, which owns those files; the
-// restarts go through sudo, which lets dfo restart those three units alone (beta-stack.sh writes the rule).
+// restarts go through sudo, which lets dfo restart those three units alone (beta-stack.sh writes the rule). Its look
+// also reads what the page only shows (shownSettings.js), and sends no secret's value.
 //
 //   SETTINGS_DOOR_PORT=8792 SETTINGS_DOOR_DIR=/srv/dfo/beta/secrets node infra/beta/settingsDoor.mjs
 import { createServer } from 'node:http';
@@ -14,10 +15,23 @@ import { TextEncoder } from 'node:util';
 import { isMain } from '../../tools/lib/isMain.mjs';
 import { timingSafeEqual } from '../../server-account/src/password.js';
 import { RESTART_SETTINGS, RESTART_UNITS, restartValueRefusal, SETTINGS_DOOR_HEADER, SETTINGS_DOOR_KEY_VAR } from '../../server-account/src/restartSettings.js';
+import { SHOWN_SETTINGS, NOT_SETTINGS } from '../../server-account/src/shownSettings.js';
+import { RELAY_CFG_VARS } from '../../src/net/relayCfg.js';
+import { wranglerConfig } from '../relay/relayConfig.mjs';
 
 /** The door's own port on 127.0.0.1, and the folder of the env files it writes. */
 export const DOOR_PORT = 8792;
 export const DOOR_DIR = '/srv/dfo/beta/secrets';
+/**
+ * Where the box's units are, and the relay's Worker config the stack writes in the checkout. The account service
+ * reads its own config's values itself, so the door reads only its env file and its supervisor's unit.
+ */
+export const UNIT_DIR = '/etc/systemd/system';
+export const RELAY_TOML = 'server/wrangler.beta.toml';
+/** The server whose env file each is. */
+const SERVER_OF_FILE = Object.freeze({ 'account.env': 'accounts', 'relay.env': 'relay', 'gs.env': 'gs' });
+/** Every name some list on the page describes, or knows is no setting. */
+const DESCRIBED = new Set([...RESTART_SETTINGS.map((setting) => setting.name), ...SHOWN_SETTINGS.map((setting) => setting.name), ...Object.values(RELAY_CFG_VARS), ...NOT_SETTINGS]);
 /** How long the door waits after its answer before it restarts, so the account service hears the answer first. */
 export const RESTART_AFTER_MS = 1_500;
 /** The largest body the door reads. */
@@ -38,26 +52,70 @@ export function envWithValue(text, name, value) {
   return [...kept, ...(value === null ? [] : [`${name}=${value}`]), ''].join('\n');
 }
 
-/** The value `name` holds in an env file's text, or null when no line sets it. @param {string} text @param {string} name */
-export function envValueOf(text, name) {
-  let found = null;
+/** Each name an env file's text sets and its value, the last line winning, one pair of quotes off. @param {string} text */
+export function envPairsOf(text) {
+  const pairs = new Map();
   for (const line of String(text ?? '').split(/\r?\n/)) {
-    const match = new RegExp(`^\\s*(?:export\\s+)?${name}\\s*=(.*)$`).exec(line);
-    if (match && !line.trim().startsWith('#')) {
-      const value = match[1].trim();
-      found = /^(["']).*\1$/.test(value) ? value.slice(1, -1) : value;
-    }
+    const match = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)$/.exec(line);
+    if (!match) continue;
+    const value = match[2].trim();
+    pairs.set(match[1], /^(["']).*\1$/.test(value) ? value.slice(1, -1) : value);
   }
-  return found;
+  return pairs;
+}
+
+/** The value `name` holds in an env file's text, or null when no line sets it. @param {string} text @param {string} name */
+export const envValueOf = (text, name) => envPairsOf(text).get(name) ?? null;
+
+/**
+ * Each name a systemd unit's text sets on an Environment line and its value, one pair a line as beta-stack.sh
+ * writes them. The unit's env files stand over these, as systemd lets them.
+ * @param {string} text
+ */
+export function unitEnvironmentOf(text) {
+  const pairs = new Map();
+  for (const line of String(text ?? '').split(/\r?\n/)) {
+    const match = /^\s*Environment=(.*)$/.exec(line);
+    if (!match) continue;
+    const assignment = match[1].trim().replace(/^"(.*)"$/, '$1');
+    const equals = assignment.indexOf('=');
+    if (equals > 0) pairs.set(assignment.slice(0, equals), assignment.slice(equals + 1));
+  }
+  return pairs;
+}
+
+/** A Worker config's [vars], each as text, or none where the relay's own reader refuses the file. @param {string} text */
+function tomlVarsOf(text) {
+  if (!text) return new Map();
+  try {
+    return new Map(Object.entries(wranglerConfig(text).vars).map(([name, value]) => [name, typeof value === 'string' ? value : JSON.stringify(value)]));
+  } catch {
+    return new Map();
+  }
 }
 
 /**
- * The door's handler, apart from the network and the system, so a test can drive it.
- * @param {{ dir: string, key: string, restart: (unit: string) => Promise<void>, later?: (work: () => void) => void, log?: (line: string) => void }} deps
+ * The door's handler, apart from the network and the system, so a test can drive it. `unitDir`, `appDir` (the
+ * checkout the stack writes the relay's Worker config in) and `confDir` (relay.conf's folder) are where its look
+ * reads the values under the env files.
+ * @param {{ dir: string, key: string, restart: (unit: string) => Promise<void>, later?: (work: () => void) => void, log?: (line: string) => void,
+ *   unitDir?: string, appDir?: string, confDir?: string }} deps
  */
-export function createSettingsDoor({ dir, key, restart, later = (work) => setTimeout(work, RESTART_AFTER_MS), log = (line) => console.info(line) }) {
+export function createSettingsDoor({ dir, key, restart, later = (work) => setTimeout(work, RESTART_AFTER_MS), log = (line) => console.info(line), unitDir = UNIT_DIR, appDir = process.cwd(), confDir = join(dir, '..') }) {
   let restarting = false;
-  const read = (file) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8') : '');
+  const readAt = (/** @type {string} */ path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
+  const read = (/** @type {string} */ file) => readAt(join(dir, file));
+  /**
+   * Each server's values on the box as it reads them now: its env file over the box's own lines (its unit's
+   * Environment lines, or relay.conf) over the relay's Worker config [vars].
+   */
+  const sourcesOf = () => ({
+    accounts: { file: envPairsOf(read('account.env')), box: unitEnvironmentOf(readAt(join(unitDir, RESTART_UNITS.accounts))), toml: new Map() },
+    relay: { file: envPairsOf(read('relay.env')), box: envPairsOf(readAt(join(confDir, 'relay.conf'))), toml: tomlVarsOf(readAt(join(appDir, RELAY_TOML))) },
+    gs: { file: envPairsOf(read('gs.env')), box: unitEnvironmentOf(readAt(join(unitDir, RESTART_UNITS.gs))), toml: new Map() },
+  });
+  /** The value a server runs `name` with under its env file, or null. @param {{ box: Map<string, string>, toml: Map<string, string> }} sources @param {string} name */
+  const underFile = (sources, name) => sources.box.get(name) ?? sources.toml.get(name) ?? null;
   /**
    * Each file's new text, written in full and synced beside it before any is renamed over its file, so a failed write
    * changes none of them and a power cut leaves each whole. A setting several files hold moves in all or in none.
@@ -85,12 +143,33 @@ export function createSettingsDoor({ dir, key, restart, later = (work) => setTim
   };
   const keyOk = (got) => key.length > 0 && typeof got === 'string' && timingSafeEqual(encoder.encode(got), encoder.encode(key));
 
-  /** Every setting's value as its first file holds it, and whether the last save's restarts are still running. */
-  const look = () => ({
-    ok: true,
-    restarting,
-    values: Object.fromEntries(RESTART_SETTINGS.filter((setting) => setting.files.length).map((setting) => [setting.name, envValueOf(read(setting.files[0]), setting.name)])),
-  });
+  /**
+   * Whether the last save's restarts still run, and what the page reads: each restart setting as its first file holds
+   * it (`values`) and the deploy's value under that file (`deploy`); each shown setting as its first server runs it, a
+   * secret only as set or not (`shown`); and each name the box's files and units set that no list describes, without
+   * its value (`unlisted`).
+   */
+  const look = () => {
+    const sources = sourcesOf();
+    const withFile = RESTART_SETTINGS.filter((setting) => setting.files.length);
+    const serverOf = (/** @type {string} */ file) => sources[/** @type {keyof typeof sources} */ (SERVER_OF_FILE[/** @type {keyof typeof SERVER_OF_FILE} */ (file)])];
+    return {
+      ok: true,
+      restarting,
+      values: Object.fromEntries(withFile.map((setting) => [setting.name, serverOf(setting.files[0]).file.get(setting.name) ?? null])),
+      deploy: Object.fromEntries(withFile.map((setting) => [setting.name, underFile(serverOf(setting.files[0]), setting.name)])),
+      shown: Object.fromEntries(
+        SHOWN_SETTINGS.map((setting) => {
+          const serverSources = sources[setting.servers[0]];
+          const value = serverSources.file.get(setting.name) ?? underFile(serverSources, setting.name);
+          return [setting.name, setting.secret ? { set: !!value } : { value }];
+        }),
+      ),
+      unlisted: Object.entries(sources).flatMap(([server, { file, box }]) =>
+        [...new Set([...file.keys(), ...box.keys()])].filter((name) => !DESCRIBED.has(name)).sort().map((name) => ({ name, server })),
+      ),
+    };
+  };
 
   /**
    * Writes one setting into each of its files, or takes it out of them (`value` null: back to the deploy's word),

@@ -243,6 +243,13 @@ the deploy's config and the units' own `Environment=` lines. A run that names `G
 the page saved also stands over `wrangler.toml`, so a later change there reaches the beta only once the page hands
 the setting back to the deploy's word. Across the line the door and its rule are removed.
 
+**What the door reads for the page.** Its look reads every value as the server that reads it runs it. The env
+file stands over the box's own lines: the unit's `Environment=` lines for the game server and the account service's
+supervisor, `relay.conf` for the relay. The relay's stand over the Worker config the stack writes in the checkout
+(`server/wrangler.beta.toml`). The account service reads its own config's values itself. For a secret the door
+answers only whether it is set.
+A name the files or units set that no list on the page describes is answered by name alone, never its value.
+
 **The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
 service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run
 restarts the account service. The service logs each tab's join and save that goes around a home, refused, or let

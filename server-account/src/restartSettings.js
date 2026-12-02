@@ -7,9 +7,7 @@
 
 import { ownModeRefusal } from '../../src/net/realm/ownedFields.js';
 import { regionsSharded } from '../../src/net/hubShards.js';
-
-/** Values with what each does, as the page lists them. @param {Array<[string, string]>} pairs */
-const optionsOf = (pairs) => pairs.map(([value, words]) => ({ value, words }));
+import { optionsOf, onOff, choiceOf } from './settingShapes.js';
 
 /** The header the account service hands the door its key in, and the account.env name the key is kept under. */
 export const SETTINGS_DOOR_HEADER = 'x-dfo-settings-door';
@@ -33,10 +31,6 @@ const RESTART_COST = Object.freeze({
  *   options: Array<{ value: string, words: string }>, unset: string, locked?: string }} RestartSetting
  */
 
-/** An on-or-off setting. @param {string} on @param {string} off */
-const onOff = (on, off) => ({ kind: /** @type {'choice'} */ ('choice'), choices: ['on', 'off'], values: 'on or off', options: optionsOf([['on', on], ['off', off]]) });
-/** A setting of a few words, each with what it does. @param {Array<[string, string]>} pairs */
-const words = (pairs) => ({ kind: /** @type {'choice'} */ ('choice'), choices: pairs.map(([value]) => value), values: pairs.map(([value]) => value).join(', '), options: optionsOf(pairs) });
 /** Whether a REGION_SHARDS value is `all` or distinct region numbers the hub splits (hubShards.js regionsSharded). @param {string} value */
 const regionListOk = (value) => {
   if (value === 'all') return true;
@@ -56,7 +50,7 @@ const aheadMetresOk = (value) => /^\d(\.\d{1,2})?$/.test(value) && Number(value)
  * Admin counts as one (titles.js isDeveloper).
  * @param {string} on what on gives @param {string} off what off shuts
  */
-const featureSwitch = (on, off) => words([
+const featureSwitch = (on, off) => choiceOf([
   ['off', off],
   ['dev', 'Only developers and Admins have it.'],
   ['on', on],
@@ -73,7 +67,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'DISCORD_LOGIN',
     ...ACCOUNT_ONLY,
-    ...words([
+    ...choiceOf([
       ['only', "Discord is the one way in, for a player with one of the beta's roles. Guest and password sign-in are refused."],
       ['on', 'Discord sign-in sits beside guest and password sign-in. No role is checked.'],
     ]),
@@ -98,7 +92,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'EVENT_KILLS',
     ...ACCOUNT_ONLY,
-    ...words([
+    ...choiceOf([
       ['page', "The page's word is credited."],
       ['log', "The page's word is credited, and where the game server's kills differ is logged."],
       ['server', "A Maul is paid only on the relay's proof. With the relay's eventKills not server, every Maul claim is refused."],
@@ -109,7 +103,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'HOME_DOOR',
     ...ACCOUNT_ONLY,
-    ...words([
+    ...choiceOf([
       ['refuse', 'Such a save is refused.'],
       ['measure', 'Such a save is logged and let through.'],
     ]),
@@ -119,7 +113,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'LOST_SPOILS',
     ...ACCOUNT_ONLY,
-    ...words([
+    ...choiceOf([
       ['page', "The player's page sends them."],
       ['home', "The character's home sends the proved pieces, and the page's own send is refused. With the relay's claims off, nobody sends them."],
     ]),
@@ -138,7 +132,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'MOD_AI',
     ...ACCOUNT_ONLY,
-    ...words([
+    ...choiceOf([
       ['off', 'It reads nothing.'],
       ['shadow', 'Its verdicts show beside each case, and nothing is acted on.'],
       ['on', 'It also mutes for half an hour on its most severe, most confident verdicts.'],
@@ -221,7 +215,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'REALM_CUSTOMS',
     ...ACCOUNT_ONLY,
-    ...words([
+    ...choiceOf([
       ['open', 'An offline character may come into the realm.'],
       ['closed', 'No offline character comes in. Characters already in stay.'],
     ]),
@@ -322,7 +316,7 @@ export const RESTART_SETTINGS = Object.freeze([
     where: 'relay and account service',
     files: ['relay.env', 'account.env'],
     units: ['relay', 'accounts'],
-    ...words([
+    ...choiceOf([
       ['off', 'Nothing is checked.'],
       ['log', 'Such a move is counted, not refused.'],
       ['on', 'Such a move is refused.'],
@@ -335,7 +329,7 @@ export const RESTART_SETTINGS = Object.freeze([
     where: 'relay',
     files: ['relay.env'],
     units: ['relay'],
-    ...words([
+    ...choiceOf([
       ['refuse', 'It is refused.'],
       ['keep', 'It is taken in, marked unproved, and the log says why. Gear, gold and anything past the game\'s bounds are still refused.'],
     ]),
@@ -360,7 +354,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_FOES',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['1', "The game server runs each dungeon's monsters."],
       ['0', "The players' pages run them."],
     ]),
@@ -373,7 +367,7 @@ export const RESTART_SETTINGS = Object.freeze([
     where: 'relay and game server',
     files: ['relay.env', 'gs.env'],
     units: ['gs', 'relay'],
-    ...words([
+    ...choiceOf([
       ['bay', "The Bay's public dungeons only."],
       ['dungeons', 'Private instances and whole public rooms too.'],
       ['indoors', 'Buildings too.'],
@@ -385,7 +379,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_VITALS',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['measure', 'Health is counted and logged. Nothing is cut.'],
       ['enforce', 'A rise it cannot account for is cut, and a death is called at 0.'],
       ['all', 'As enforce, and magicka and fatigue are cut too.'],
@@ -396,7 +390,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_FOE_SPELLS',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['page', "The player's page lands it."],
       ['server', 'The game server lands it on its own copy of the player.'],
     ]),
@@ -406,7 +400,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_HELD_SWINGS',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['page', "A held foe swings when the player's page says."],
       ['log', 'As page, and the game server counts the blows it would swing.'],
       ['server', 'The game server swings a foe in reach that its page has kept from fighting too long.'],
@@ -417,7 +411,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_RISE',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['log', 'The player rises, and the log says so.'],
       ['refuse', 'The player stays dead.'],
     ]),
@@ -427,7 +421,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_GRANTS',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['off', 'No grant is asked for.'],
       ['log', 'Nothing is refused, and the log says what on would refuse.'],
       ['on', 'A marked foe the grant does not stand is refused.'],
@@ -438,7 +432,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_DECLARED',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['log', 'It stands, and the log names each one.'],
       ['refuse', "It stands only where the game server backs it. A fall and a quest's own kill still stand."],
     ]),
@@ -448,7 +442,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_STAND_FAR',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['refuse', "It is not stood, and stays the page's own."],
       ['log', "It is stood, so its fight and its loot are the game server's, and the log says how far off it was."],
     ]),
@@ -458,7 +452,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_PLACES',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['log', 'It stands by spending a few banked jumps, and the log says so.'],
       ['on', 'It is flagged as a warp, and the body is put back while GS_ENFORCE is 1.'],
     ]),
@@ -468,7 +462,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_CELL_PACE',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['journey', "Up to the character's fastest carrier at a journey's top pace, whether a journey runs or not."],
       ['log', 'As journey, and the log says what own would hold.'],
       ['own', "The character's own pace on what carries it, and a journey's pace only while one runs."],
@@ -486,7 +480,7 @@ export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'GS_EVENT_ASKS',
     ...GAME_SERVER_ONLY,
-    ...words([
+    ...choiceOf([
       ['page', "Any event's tag is taken."],
       ['log', 'Any tag is taken, and the log names one the event never rolled.'],
       ['server', 'A tag is taken only for the place, time, wave and kind the event rolled.'],
