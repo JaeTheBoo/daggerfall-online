@@ -12,6 +12,7 @@ import { isMain } from '../../../tools/lib/isMain.mjs';
 import { grantKeyOf } from '../../../server-account/src/gsGrants.js';
 import { gsGrantAudienceOf } from '../../../src/net/gsGrantLaw.js';
 import { openGsStore, GS_STORE_SIG_HEADER } from '../../../src/net/gsStoreLaw.js';
+import { FORWARDED_PROTO_HEADER } from '../layout.mjs';
 import { openDatabase } from './database.mjs';
 import { storeDoor, STORE_PATHS } from './storeDoor.mjs';
 import { objectFolder } from './objects.mjs';
@@ -111,6 +112,16 @@ export function hostEnv(s, { vars = serviceVars(s), ask = ownLine(vars) } = {}) 
   return { env, db, sink, store };
 }
 
+/**
+ * The address a request came in at, with the browser's scheme: Caddy asks this process over plain http and names the
+ * scheme in X-Forwarded-Proto, as it does for the workerd workers (layout.mjs). Anything but `https` there is http.
+ * @param {import('node:http').IncomingMessage} req
+ */
+function requestUrlOf(req) {
+  const scheme = req.headers[FORWARDED_PROTO_HEADER.toLowerCase()] === 'https' ? 'https' : 'http';
+  return `${scheme}://${req.headers.host || 'accounts'}${req.url}`;
+}
+
 /** One request answered: by the store's door where the path is its own, else by the service. `later` holds what an answer leaves running. */
 async function answer(/** @type {import('node:http').IncomingMessage} */ req, /** @type {import('node:http').ServerResponse} */ res, /** @type {any} */ env, /** @type {any} */ later, /** @type {any} */ store = null) {
   const method = req.method ?? 'GET';
@@ -119,7 +130,7 @@ async function answer(/** @type {import('node:http').IncomingMessage} */ req, /*
   const bodied = method !== 'GET' && method !== 'HEAD';
   /** @type {any} */
   const init = bodied ? { method, headers, body: Readable.toWeb(req), duplex: 'half' } : { method, headers };
-  const request = new Request(`http://${req.headers.host || 'accounts'}${req.url}`, init);
+  const request = new Request(requestUrlOf(req), init);
   const own = store && STORE_PATHS.has(String(req.url).split('?')[0]) ? await storeDoor(store, request) : null;
   const response = own ?? (await worker.fetch(request, env, later));
   const bytes = response.body ? Buffer.from(await response.arrayBuffer()) : Buffer.alloc(0);

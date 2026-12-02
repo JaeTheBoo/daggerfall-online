@@ -30,6 +30,11 @@ export const RELAY_URL = 'http://127.0.0.1:8788';
  *  process talks to another, not over HTTP/1.1. A read lost on the way is asked again (storeHop.js). */
 export const STORE_CAPNP_HOST = 'dfo-accounts-store';
 const STORE_HTTP = Object.freeze({ capnpConnectHost: STORE_CAPNP_HOST });
+/** Caddy ends TLS and asks a worker over plain http, naming the browser's scheme in this header. Read on the public
+ *  socket, it makes the addresses the service builds from its own (a Patreon return, a logo's) https at the realm's
+ *  name. Patreon refuses a return address it does not hold exactly. */
+export const FORWARDED_PROTO_HEADER = 'X-Forwarded-Proto';
+const PUBLIC_HTTP = Object.freeze({ forwardedProtoHeader: FORWARDED_PROTO_HEADER });
 
 /**
  * What one Worker's wrangler config binds, in the shape the configs below read.
@@ -230,7 +235,7 @@ function workerBindings(/** @type {Plan} */ plan, /** @type {{ local: boolean }}
 function workerSockets(/** @type {{ port?: number, ctl?: number, host?: string }} */ at) {
   const host = at.host ?? '127.0.0.1';
   return [
-    { name: 'http', address: `${host}:${at.port ?? PORT_BASE + 1}`, http: {}, service: { name: 'accounts' } },
+    { name: 'http', address: `${host}:${at.port ?? PORT_BASE + 1}`, http: PUBLIC_HTTP, service: { name: 'accounts' } },
     { name: 'ctl', address: `${host}:${at.ctl ?? CTL_BASE + 1}`, http: {}, service: { name: 'accounts', props: { json: JSON.stringify(CTL_PROPS) } } },
   ];
 }

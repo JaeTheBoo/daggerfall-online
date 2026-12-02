@@ -192,6 +192,12 @@ up, and skips a cron that is still running. It fires through the worker's contro
 port and needs a key made at each start. `run.mjs fire "<cron>"` fires one by hand. `METRICS` points stay in each
 worker; `run.mjs metrics` sums them by route.
 
+**The service's own address.** Caddy ends TLS and asks a worker over plain http, and it names the browser's scheme
+in `X-Forwarded-Proto`. Each worker's public socket reads that header (`FORWARDED_PROTO_HEADER` in `layout.mjs`), and
+so does the Node host below. So the addresses the service builds from the request are `https://` at the realm's
+name: the Patreon return and a guild logo's address. A request with no such header is http. Patreon refuses a
+return it does not hold exactly, so live's Patreon client lists `https://accounts.daggerfalljs.dev/v1/patreon/callback`.
+
 **Plain Node on one database.** `vault-stack.sh` runs `infra/accounts/node/serve.mjs` unless it is told
 `ACCOUNT_HOST=workerd`, and the sections above describe that older way. It is `ACCOUNT_PROCS` Node processes of the same service code, each with the one SQLite file
 `$BETA/data/game.sqlite` open, and the saved objects as files under their keys in `$BETA/data/objects`. There is no

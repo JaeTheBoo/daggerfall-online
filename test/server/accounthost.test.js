@@ -188,6 +188,30 @@ test('the service answers over the web on the file, and a second process on it k
   await two.stop();
 });
 
+test("the service's own addresses take the browser's scheme from Caddy's header: the Patreon return is https behind it (mutants: the header unread; any word taken)", async () => {
+  const s = settingsOf({ ACCOUNT_DATA: tmp() });
+  prepare(s);
+  const vars = { ...(await testVars()), PATREON_CLIENT_ID: 'patreon-client', PATREON_CLIENT_SECRET: 'patreon-secret' };
+  const host = await listen(hostEnv(s, { vars }), { port: 0 });
+  try {
+    const call = callerAt(host.port);
+    const guest = await call('/v1/auth/guest', { body: { ...ACCEPTED } });
+    const secret = guest.json.secret;
+    assert.equal((await call('/v1/auth/register', { secret, body: { handle: 'Patron', password: 'a good long one', ...ACCEPTED } })).status, 200);
+    const patreonReturnFor = async (/** @type {Record<string, string>} */ headers) => {
+      const account = await call('/v1/account', { method: 'GET', secret, headers });
+      assert.equal(account.status, 200);
+      return new URL(account.json.patreon.link).searchParams.get('redirect_uri');
+    };
+    const callbackAt = `127.0.0.1:${host.port}/v1/patreon/callback`;
+    assert.equal(await patreonReturnFor({ 'x-forwarded-proto': 'https' }), `https://${callbackAt}`, 'behind Caddy');
+    assert.equal(await patreonReturnFor({}), `http://${callbackAt}`, 'asked directly');
+    assert.equal(await patreonReturnFor({ 'x-forwarded-proto': 'ftp' }), `http://${callbackAt}`, 'any other word is http');
+  } finally {
+    await host.stop();
+  }
+});
+
 test('the supervisor runs its processes on one file, with one sign-in line, and fires a schedule', async () => {
   const dir = tmp();
   const vars = await testVars();
