@@ -4,7 +4,8 @@ Both boxes, the game server and the CI box, run the same watch. Prometheus keeps
 Grafana shows both, and Alertmanager sends the alerts to Discord. Each box keeps itself and the other, so when one box
 is down the other still shows it. Each box's Grafana is a web page behind GitHub sign-in: `watch.daggerfalljs.dev` on
 the game server and `ci-watch.daggerfalljs.dev` on the CI box. The scripts in `infra/ops/` set it up and are safe to
-run again. Players never meet it.
+run again. Players never meet it. A third box, the beta's, is a leaf: both boxes read it and send its alerts, and
+it shows itself at `watch.beta.daggerfalljs.dev` (A box the watch reads, below).
 
 ## What runs on each box
 
@@ -20,7 +21,7 @@ run again. Players never meet it.
   dashboard" below.
 - **The blackbox exporter** asks endpoints whether they answer (`infra/ops/blackbox.yml`). Both boxes ask the beta's
   public names as players reach them, wherever DNS points. The game server also asks each relay process, the account
-  service and the game server on the box itself.
+  service and the game server on the box itself, while its unit starts at boot.
 - **Prometheus** reads all of it every 15 seconds, keeps 90 days or 10 GB, and evaluates the alerts in
   `infra/ops/rules.yml`.
 - **Alertmanager** gets the alerts and posts them to a Discord channel.
@@ -33,7 +34,7 @@ run again. Players never meet it.
 Prometheus, the blackbox exporter, Alertmanager's page, Loki, Alloy and Grafana answer on 127.0.0.1 alone. The
 packages' own files are untouched: systemd drop-ins named `dfo-ops.conf` set each service's flags, and the configs
 are in `/etc/dfo-ops/`. The firewall opens three ports to the other box alone: 9100 for its metrics, 9094 for the
-Alertmanager cluster and 3101 for its logs.
+Alertmanager cluster and 3101 for its logs. It opens 3101 to each leaf as well.
 
 **Caddy's config.** The beta's deploy writes `/etc/caddy/Caddyfile` whole. So Caddy starts from
 `/etc/caddy/main.caddy`, which imports the Caddyfile and the watch's sites in `/etc/caddy/dfo-ops/`. The deploy needs
@@ -105,10 +106,46 @@ and the level. Grafana's Explore, with the Loki source, searches every line of b
 - **When a box is down.** Each Loki has its own reader, so the other box's Loki keeps its lines. The reader for the
   box that is down waits where it stopped, for up to a day, and sends what it missed when the box is back.
 
+## A box the watch reads
+
+**A leaf** is a box both boxes read without being their peer, such as the beta's own box, `beta-box`. It runs
+node_exporter, the collectors' update and reboot check, `dfo-ops-units`, `dfo-ops-database` and Alloy. It runs no
+Alertmanager, since the two boxes send its alerts. Its drives are its host's to watch.
+
+**A leaf's own view.** With `PUBLIC_NAME` and `GITHUB_USERS`, a leaf also keeps its figures and logs in a Prometheus
+and a Loki of its own, and shows them on its own Grafana at that name, behind GitHub sign-in. The beta's box does,
+at `watch.beta.daggerfalljs.dev`. Its Prometheus evaluates the same rules, so its dashboard shows what fires, but it
+sends nothing. It also asks each of the beta's services on the box. The view costs the box about 0.8 GB.
+
+- **Its figures.** Port 9100 answers the two boxes alone, over TLS with the leaf's own certificate. Each box reads it
+  as the job `node-<name>`, so its alerts lose which box read them, and the cluster sends each once.
+- **Its logs.** Alloy reads the journal once for each box and sends each line to that box's log door on 3101, which
+  lets in the leaf's own key.
+- **Its services.** Each box asks the beta's public names, wherever they point. Only the leaf's own view asks its
+  relay processes one by one, but a stopped or failed unit raises its alert at both boxes.
+- **A box whose realm left.** Its realm's units are off at boot, and the next run of `setup`, `trust` or `watch` drops
+  their probes, so the stopped copy raises no alert.
+
+On the leaf, `leaf` sets it up from `BOX_NAME` and `WATCHER_IPS`, with `PUBLIC_NAME` and `GITHUB_USERS` for its view,
+and `leaf-trust IP` takes a box's certificate. Its view signs in as a box's does, with an OAuth app of its own and
+`github`. On each box, `watch NAME IP` takes the leaf's certificate, and `unwatch NAME` stops reading it.
+
+```
+scp -r infra/ops debian@LEAF:
+ssh debian@LEAF "sudo BOX_NAME=beta-box WATCHER_IPS=<game server>,<CI box> PUBLIC_NAME=watch.beta.daggerfalljs.dev \
+  GITHUB_USERS=<login> bash ops/ops-box.sh leaf"
+ssh debian@LEAF cat /etc/dfo-ops/tls/cert.pem | ssh debian@GAME_SERVER sudo bash ops/ops-box.sh watch beta-box <leaf>
+ssh debian@LEAF cat /etc/dfo-ops/tls/cert.pem | ssh ubuntu@CI_BOX sudo bash ops/ops-box.sh watch beta-box <leaf>
+ssh debian@GAME_SERVER cat /etc/dfo-ops/tls/cert.pem | ssh debian@LEAF sudo bash ops/ops-box.sh leaf-trust <game server>
+ssh ubuntu@CI_BOX cat /etc/dfo-ops/tls/cert.pem | ssh debian@LEAF sudo bash ops/ops-box.sh leaf-trust <CI box>
+ssh -t debian@LEAF sudo bash ops/ops-box.sh github
+ssh debian@LEAF sudo bash ops/box-upkeep.sh
+```
+
 ## Upkeep
 
-`infra/ops/box-upkeep.sh` keeps each box easy to look after. Run it as root, with sudo from an account that signs in
-by key.
+`infra/ops/box-upkeep.sh` keeps each box easy to look after, a leaf too. Run it as root, with sudo from an account
+that signs in by key.
 
 - **Tools for an incident**: `lsof`, `strace`, `sar`, `tmux`, `mtr`, `iotop` and `ncdu`.
 - **Upgrades that take effect.** Upgrades install on their own each day. needrestart then restarts each service still
