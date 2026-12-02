@@ -139,7 +139,8 @@ export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn
   if (!EVENT_KILLS_MODES.includes(eventKills)) throw new Error(`EVENT_KILLS is ${EVENT_KILLS_MODES.join(', ')}, not ${eventKills}`);
   let a = toBeta(toml);
   a = a.replace(/^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm, (line, name) => (BETA_TITLE_LISTS.includes(name) ? line : `${name} = ""`));
-  a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS|INVITE_URL)) = ".*"$/gm);
+  // The server's invite stays (DISCORD_INVITE_URL): it grants nothing, and the page's /discord link asks for it.
+  a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS)) = ".*"$/gm);
   a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
   if (developers.length) {
     if (!/^DEVELOPER_HANDLES = ""$/m.test(a)) throw new Error('the account config has no DEVELOPER_HANDLES line to name the beta\'s developers on');

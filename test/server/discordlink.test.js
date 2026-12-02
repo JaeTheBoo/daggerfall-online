@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const { liveDiscordInvite, ACCOUNT_SERVICE, DISCORD_URL_ROUTE, DISCORD_INVITE_SHAPE } = require('../../app/lib/discordInvite.cjs');
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
-const INVITE = 'https://discord.com/invite/dfo-online';
+const INVITE = 'https://discord.gg/JkFkvFaJUk';
 const BUILT_IN = 'https://discord.com/invite/built-in';
 const SITE_LINK = `${DEFAULT_ACCOUNT_SERVICE}${DISCORD_LINK_PATH}`;
 
