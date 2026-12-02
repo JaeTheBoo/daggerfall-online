@@ -1643,7 +1643,7 @@ const LAUNCHER_LINKS = Object.freeze({
   gog: 'https://www.gog.com/game/the_elder_scrolls_chapter_ii_daggerfall',
   site: 'https://daggerfalljs.dev/',
   // the invite opened when the account service gives none (lib/discordInvite.cjs)
-  discord: 'https://discord.com/invite/dfo-online',
+  discord: 'https://discord.gg/JkFkvFaJUk',
   // the landing page's own link for the game files a Mac player can get (L5-3)
   zip: 'https://forums.dfworkshop.net/viewtopic.php?t=2360',
   ...(REALM ? REALM.links : {}),
