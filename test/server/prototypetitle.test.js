@@ -10,8 +10,9 @@ import { discordLoginOf, DISCORD_FRESH_S } from '../../server-account/src/discor
 import { discordTester, titlesHeld, TESTER_TITLE } from '../../server-account/src/titles.js';
 import { verifyToken, TITLES } from '../../src/net/identityToken.js';
 import { betaDiscordVars, BETA_DISCORD } from '../../infra/beta/betaConfigs.mjs';
-import { TITLE_TEXT, TITLE_RGBA, TITLE_GRADIENT, TITLE_EDGE, TITLE_FLAME, titleBadge, titlePaint } from '../../src/ui/playerBadge.js';
+import { TITLE_TEXT, TITLE_RGBA, TITLE_GRADIENT, TITLE_EDGE, TITLE_FLAME, titleBadge, titlePaint, cssRgba } from '../../src/ui/playerBadge.js';
 import { PLATE_PAINTERS, flameSheetPixels } from '../../src/ui/titleFlame.js';
+import { TRAVEL_VIEW_TITLE_EDGE, travelTitleEdge } from '../../src/ui/travel/travelViewHud.js';
 import { WARDROBE } from '../../src/ui/collections/wardrobeCatalogue.js';
 import { standInDiscord, gameSignIn, DISCORD_ONLY, DISCORD_PLAYER_ROLE } from '../discordStandIn.mjs';
 
@@ -119,6 +120,19 @@ test('the game draws The Prototype as black letters edged and lit in white, on a
   assert.deepEqual(TITLE_GRADIENT.prototype.map((stop) => [...stop]), [[0, 0, 0, 1], [0, 0, 0, 1]]);
   assert.deepEqual([...TITLE_EDGE.prototype], [1, 1, 1, 1]);
   assert.deepEqual({ src: WARDROBE.title.prototype.src, avail: WARDROBE.title.prototype.avail }, { src: 'staff', avail: 'staff' });
+});
+
+test('the travel view edges The Prototype in white, and every other gradient title in its own colour', () => {
+  assert.deepEqual([...TRAVEL_VIEW_TITLE_EDGE], ['prototype']);
+  const prototype = titleBadge({ title: 'prototype' });
+  assert.ok(prototype);
+  assert.equal(travelTitleEdge(prototype), cssRgba(TITLE_EDGE.prototype), 'white, so the black letters show on the map');
+  const others = Object.keys(TITLE_GRADIENT).filter((title) => title !== 'prototype');
+  assert.ok(others.includes('penitent'), 'a title whose TITLE_EDGE is black is among them');
+  for (const title of others) {
+    const badge = titleBadge({ title });
+    if (badge) assert.equal(travelTitleEdge(badge), cssRgba(badge.rgba), title);
+  }
 });
 
 test('the lightning plate: an arc of blue-white light on every frame, a new shape on each, the same sheet every time', () => {

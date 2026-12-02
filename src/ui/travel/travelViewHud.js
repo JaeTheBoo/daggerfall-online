@@ -1169,6 +1169,12 @@ const badgeArms = (b) => (guildTagText(b?.gt) && armsOf ? heraldryOf(armsOf(b.gt
 function badgeParts(b) {
   return { lv: renownText(b?.lv), gt: guildTagText(b?.gt), title: titleBadge(b), glyphs: glyphBadges(b), rb: ribbonColours(b?.rb), arms: badgeArms(b) };
 }
+/** The gradient titles this view edges in their TITLE_EDGE (playerBadge.js). Every other one is edged in its own
+ *  colour here. The Prototype's letters are black, so an edge of their own colour would not show on the map. */
+export const TRAVEL_VIEW_TITLE_EDGE = Object.freeze(['prototype']);
+/** A gradient title's edge colour on this view, as CSS: its TITLE_EDGE where the list above names it, else its own. */
+export const travelTitleEdge = (/** @type {NonNullable<ReturnType<typeof titleBadge>>} */ title) =>
+  cssRgba(TRAVEL_VIEW_TITLE_EDGE.includes(title.key) ? title.edge : title.rgba);
 /** Its key in the sprite cache and the frame's picture - H4: its tag's heraldry too, so new arms make a new sprite. */
 const badgeKey = (b) => {
   if (!b) return '';
@@ -1229,11 +1235,10 @@ function badgeSprite(doc, m, size, party, dpr, bk = badgeKey(m.badge)) {
     const tx = (w - titleW) / 2;
     if (P.title.gradient && typeof x.createLinearGradient === 'function') {
       // AUDIT NAMES N1-2: the DOM face's paint (titlePaint, AUDIT A4/A5) - no blurred shadow, which drowned the black
-      // half on dark ground ("Sh" unseen); an EDGE outside the letters instead, a pixel of the title's edge colour right
-      // and below and a black one under that, and the gradient over them. The edge is the title's own colour unless
-      // it names another (playerBadge.js TITLE_EDGE), as on the DOM face and the classic face
+      // half on dark ground ("Sh" unseen); an EDGE outside the letters instead, a pixel of the title's own colour right
+      // and below and a black one under that, and the gradient over them (travelTitleEdge)
       x.shadowBlur = 0; x.shadowOffsetY = 0;
-      const edge = cssRgba(P.title.edge ?? P.title.rgba) ?? N.name;
+      const edge = travelTitleEdge(P.title) ?? N.name;
       x.fillStyle = '#000'; x.fillText(P.title.text, tx, 3);
       x.fillStyle = edge; x.fillText(P.title.text, tx + 1, 1); x.fillText(P.title.text, tx, 2);
       const gr = x.createLinearGradient(tx, 0, tx + titleW, 0);
