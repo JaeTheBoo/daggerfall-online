@@ -47,7 +47,7 @@ table's rows past their keep, 5,000 rows a statement, within the job's share of 
 **Who reads.** The reads take a staff session that holds Metrics, `x-staff-session`, as the staff doors do
 (`staff.js` `staffGrantOf`): an Admin's, or a staff position's that names it (`Staff-Page.md`, Staff positions). No
 session, or one the service no longer holds, answers 401 `staff-session`. A position without Metrics answers 403
-`staff-grant`, and a Moderator no position names 403 `staff-admin`. On the beta the Discord roles Project Lead and
+`staff-grant`. Where Discord is not the only way in, a Moderator no position names gets 403 `staff-admin`. On the beta the Discord roles Project Lead and
 Lead Developer make an Admin, and Discord's word is asked again as at every staff door. A game session reads nothing here, so no script on the game's pages does.
 The answers carry the service's usual CORS headers.
 

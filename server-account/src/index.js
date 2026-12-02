@@ -1295,7 +1295,7 @@ const service = {
       if (!who) return no('auth', 401, origin);
       // where Discord is the only way in, an account acts only while Discord's word on its role is fresh; it may still sign out
       const discordOnly = path !== '/v1/auth/logout' ? discordLoginOf(env) : null;
-      const discordNo = discordOnly?.only ? await discordGate(ctx, discordOnly, who.player.id) : null;
+      const discordNo = discordOnly?.only ? await discordGate(ctx, discordOnly, who.player) : null;
       if (discordNo) return json(discordNo, 403, origin);
       // SAFE4: A BANNED ACCOUNT ACTS IN NOTHING - no token (so no room), no save, no trade - and is told until when, and why,
       // on every door; it may still sign out

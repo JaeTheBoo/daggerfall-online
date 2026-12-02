@@ -91,9 +91,9 @@ test("an Admin's sign-in comes back to the staff page with a pass, and that pass
   const logins = t.database.prepare("SELECT detail FROM staff_audit WHERE act = 'login' ORDER BY id").all();
   assert.deepEqual(logins.map((row) => JSON.parse(String(row.detail)).door), ['discord', 'discord']);
 
-  // the key row's word is no Ed25519 key: the extension's sign-in finds it and refuses it
+  // the extension's sign-in is shut where Discord is the only way in, so the key row opens nothing by it either
   const extension = await staffCall(t.service, '/v1/staff/login', { handle: t.handle, password: 'a good long one', pub: discordDoorKeyOf(t.signedIn.id, lc), ts: nowSeconds(), sig: 'A'.repeat(86) });
-  assert.deepEqual([extension.status, extension.body], [401, { error: 'staff-login' }]);
+  assert.deepEqual([extension.status, extension.body], [403, { error: 'discord-only' }]);
 });
 
 test('a sign-in each side began is taken by that side alone', async () => {
@@ -135,9 +135,7 @@ test('the door lets in an Admin alone: no account is made, and a player, a Moder
 
   const moderator = await stand([DISCORD_PLAYER_ROLE]);
   moderator.database.prepare('UPDATE players SET staff_mod = 1 WHERE id = ?').run(moderator.signedIn.id);
-  assert.deepEqual(Object.values(await moderator.signIn()).slice(0, 2), [403, { error: 'staff-admin' }], 'a Moderator is no Admin');
-  const refusedRow = moderator.database.prepare("SELECT detail, outcome FROM staff_audit WHERE act = 'login-refused'").get();
-  assert.deepEqual([JSON.parse(String(refusedRow?.detail)).why, refusedRow?.outcome], ['discord-door-moderator', 'denied']);
+  assert.deepEqual(Object.values(await moderator.signIn()).slice(0, 2), [401, { error: 'staff-login' }], 'a Moderator by staff_mod is no staff member here');
   assert.equal(moderator.database.prepare('SELECT COUNT(*) AS n FROM staff_sessions').get().n, 0);
 
   const left = await stand();

@@ -1,16 +1,16 @@
 // @ts-check
-// AN ORDER FROM OUTSIDE THE PANEL: a member on CLAUDE_ORDER_HANDLES enrols a public key from their own signed-in panel
+// AN ORDER FROM OUTSIDE THE PANEL: a member who may order (onList) enrols a public key from their own signed-in panel
 // session (/v1/staff/order-key/add), and a request signed by it (POST /v1/staff/order) runs one panel door as that member.
 // No password is stored and no session outlives the request. The door is run by the same dispatcher a panel session uses
 // (staff.js staffDispatch): every role, owner, claim and rate check is unchanged, and every audit row carries via.
 // Sign-in, key, invite, owner-key and order-key doors are refused here. The signature covers the handle, the second and a
 // hash of the path and body: dfo-staff:v1:order:<handle>:<ts>:<sha256 hex of path, a newline and the body as canonical JSON>.
-// Where Discord is the only way in, no order runs: CLAUDE_ORDER_HANDLES is a handle list, which grants nothing there.
+// Where Discord is the only way in, Discord's admin role orders, and each order asks Discord's word first.
 import { mintId, overRate, clearRate } from './accounts.js';
-import { powerList } from './titles.js';
+import { powerList, discordAdmin } from './titles.js';
 import { isBanned } from './sanctions.js';
 import { STAFF_ROUTES } from './service.js';
-import { staffRole, refused, auditStatement, STAFF_IP_MAX, STAFF_TRY_MAX, STAFF_TRY_WINDOW_S, STAFF_SIG_S } from './staff.js';
+import { staffRole, refused, auditStatement, staffDiscordRefusal, STAFF_IP_MAX, STAFF_TRY_MAX, STAFF_TRY_WINDOW_S, STAFF_SIG_S } from './staff.js';
 import { HIDDEN_ROUTES } from './staffHidden.js';
 import { FOLLOW_ROUTES } from './staffFollow.js';
 
@@ -44,7 +44,9 @@ const b64 = (/** @type {unknown} */ text) => {
   if (typeof text !== 'string' || !/^[\w-]+$/.test(text)) return null;
   try { return Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), (char) => char.charCodeAt(0)); } catch { return null; }
 };
-const onList = (/** @type {any} */ env, /** @type {any} */ player) => typeof player?.handle === 'string' && powerList(env, 'CLAUDE_ORDER_HANDLES').has(player.handle.toLowerCase());
+/** Whether a member may order: a handle CLAUDE_ORDER_HANDLES names, or Discord's admin role where the list grants nothing. */
+const onList = (/** @type {any} */ env, /** @type {any} */ player) =>
+  typeof player?.handle === 'string' && (discordAdmin(player, env) || powerList(env, 'CLAUDE_ORDER_HANDLES').has(player.handle.toLowerCase()));
 
 /**
  * POST /v1/staff/order { handle, ts, path, body, sig } - the door's answer, or `{ error }`. A refusal is the one word
@@ -58,7 +60,7 @@ export async function staffOrder(ctx, env, body, address, dispatch) {
   if (await overRate(ctx, `staffip:${address}`, STAFF_IP_MAX, STAFF_TRY_WINDOW_S)) return { error: 'rate' };
   if (handleLower && (await overRate(ctx, `stafftry:${handleLower}:${address}`, STAFF_TRY_MAX, STAFF_TRY_WINDOW_S))) return { error: 'rate' };
   const player = handleLower ? await db.prepare('SELECT * FROM players WHERE handle_lc = ?').bind(handleLower).first() : null;
-  const role = player ? staffRole(player, env) : null;
+  let role = player ? staffRole(player, env) : null;
   const keys = player ? (await db.prepare('SELECT * FROM staff_order_keys WHERE player_id = ? AND handle_lc = ? AND revoked_at IS NULL').bind(player.id, handleLower).all())?.results ?? [] : [];
   const sig = b64(body.sig);
   let key = null;
@@ -72,7 +74,11 @@ export async function staffOrder(ctx, env, body, address, dispatch) {
     }
   }
   if (!key) return refused(ctx, player, role, null);
-  // a valid signature: from here a refusal is written down
+  // a valid signature: from here a refusal is written down. Discord's word is asked first, and the role read after it,
+  // so a role Discord took away refuses this very order
+  const discordRefusal = await staffDiscordRefusal(ctx, env, player, { act: true });
+  if (discordRefusal) return discordRefusal;
+  role = staffRole(player, env);
   if (!role || !onList(env, player) || isBanned(player, nowS)) return refused(ctx, player, role, 'order-role');
   if (FORBIDDEN.has(body.path) || !STAFF_ROUTES.has(body.path)) return refused(ctx, player, role, 'order-path');
   // the second taken in the statement that checks it is newer - a signature replayed, or two racing, one gets in

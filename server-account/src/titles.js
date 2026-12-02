@@ -131,6 +131,7 @@ import { EFFECT_SLOTS, effectKeys, effectOf, effectKitHeld } from '../../src/net
 import { PASS_ALL_GRANTS, passItemsOf, passKeysOf } from '../../src/net/battlePassLaw.js'; // STOREFRONT, PASS-PANELS: the Battle Pass's items bought
 import { giftPiecesOf } from '../../src/net/giftLaw.js'; // THANKS-POST: the update's gift, its armory piece
 import { SEAL_WARES, discordHeld } from '../../src/net/discordShopLaw.js'; // the Courier's Cabinet's wares, bought with Seals
+import { isStaffPosition } from '../../src/net/staffGrants.js'; // the staff page's positions, which DISCORD_STAFF_ROLES names
 
 /** THE FOUNDER CUTOFF, and it is a date rather than a count because
  *  "all current players" is a statement about a MOMENT. Everyone who
@@ -387,14 +388,16 @@ export const tierList = (/** @type {keyof typeof TIER_LISTS} */ title, /** @type
 /** Does this player hold that list's title? A guest holds none, for the developer's reason. PATREON-LINK (2026-10-01,
  *  Mac: "having to manually hand out titles ... its really hard to keep up with it"): AND a Patreon tier's title is held
  *  by the pledge too - the account's linked Patreon membership, read against PATREON_TIERS (patreon.js) - so a patron
- *  needs no line here, and the lists stay for the titles Mac grants by name. */
+ *  needs no line here, and the lists stay for the titles Mac grants by name. A title TIER_POSITIONS names is also held
+ *  by its position's Discord role where Discord is the only way in (holdsDiscordPosition). */
 export const holdsTier = (title, player, env) =>
   typeof player?.handle === 'string' &&
   !!player.handle &&
   Object.hasOwn(TIER_LISTS, title) &&
   !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&
   (tierList(title, env).has(player.handle.toLowerCase()) ||
-    patreonTitlesOf(player, env).includes(title));
+    patreonTitlesOf(player, env).includes(title) ||
+    (Object.hasOwn(TIER_POSITIONS, title) && holdsDiscordPosition(player, env, TIER_POSITIONS[/** @type {keyof typeof TIER_POSITIONS} */ (title)])));
 
 /**
  * Whether Discord's word makes this account a developer. The config names Discord's admin roles
@@ -422,14 +425,58 @@ const developerListed = (player, env) =>
 /** A developer: one the config lists by handle, or one Discord's word makes (discordAdmin). */
 export const isDeveloper = (player, env) => developerListed(player, env) || discordAdmin(player, env);
 
-/** MOD1: is this player a moderator? A guest cannot be, for the same
- *  reason a guest cannot be a developer. STAFF-PANEL1: listed, or added by an Admin from the staff panel
- *  (`staff_mod`, migration 0144) - the account's, so a rename keeps it and a listed handle is never needed. */
+/** A Discord id, as a role's is written. */
+const DISCORD_ID_RE = /^\d{15,22}$/;
+
+/**
+ * DISCORD_STAFF_ROLES read: `position:roleId` pairs, comma-separated, as a Map of each Discord role to the staff page
+ * position it holds (src/net/staffGrants.js STAFF_POSITIONS). A pair whose position is no position, or whose role is
+ * no Discord id, is left out. @param {any} env @returns {Map<string, string>}
+ */
+export function staffRolesOf(env) {
+  const positionOfRole = new Map();
+  for (const pair of String(env?.DISCORD_STAFF_ROLES ?? '').split(',')) {
+    const [position, role] = pair.split(':').map((part) => part.trim());
+    if (isStaffPosition(position) && DISCORD_ID_RE.test(role ?? '')) positionOfRole.set(role, position);
+  }
+  return positionOfRole;
+}
+
+/** The staff positions (DISCORD_STAFF_ROLES) whose Discord role is a power in the game where Discord is the only way
+ *  in: the Moderator role moderates (isModerator), and the Event Team role holds the Dungeon Master title (holdsTier). */
+export const MODERATOR_POSITION = 'moderator';
+export const DUNGEON_MASTER_POSITION = 'events';
+/** Each title a position's Discord role holds, beside the title's own list. */
+const TIER_POSITIONS = Object.freeze({ dungeonmaster: DUNGEON_MASTER_POSITION });
+
+/**
+ * Whether Discord's word says this account holds the role the config names for a staff position: the roles it held at
+ * its last sign-in or renewal (`players.discord_staff`), read against DISCORD_STAFF_ROLES as the config names them now
+ * (staffRolesOf). Counted only where Discord is the only way in, which asks that word again within
+ * STAFF_DISCORD_FRESH_S. None for a guest or a member cut off.
+ * @param {any} player @param {any} env @param {string} position
+ */
+export function holdsDiscordPosition(player, env, position) {
+  if (env?.DISCORD_LOGIN !== 'only' || typeof position !== 'string' || !position) return false;
+  if (typeof player?.handle !== 'string' || !player.handle || staffSuspended(player)) return false;
+  const positionOfRole = staffRolesOf(env);
+  return String(player.discord_staff ?? '').split(',').some((role) => positionOfRole.get(role.trim()) === position);
+}
+
+/** Set on one request's copy of an account by a staff page door its grants opened (staffAccess.js actAsGranted), so the
+ *  door's own moderator checks pass. No database row or request body can carry a Symbol, so nothing else claims it. */
+export const GRANTED_MODERATOR = Symbol('a staff page grant acts as a moderator');
+
+/** Is this player a moderator? A guest cannot be, for the same reason a guest cannot be a developer. Where Discord is the
+ *  only way in, Discord's Moderator role decides, or a staff page grant for one request: no list and no `staff_mod`
+ *  counts there. Elsewhere, listed, or added by an Admin from the staff panel (`staff_mod`, migration 0144). */
 export const isModerator = (player, env) =>
   typeof player?.handle === 'string' &&
   !!player.handle &&
   !staffSuspended(player) &&
-  (moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);
+  (env?.DISCORD_LOGIN === 'only'
+    ? player[GRANTED_MODERATOR] === true || holdsDiscordPosition(player, env, MODERATOR_POSITION)
+    : moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);
 
 /** SHADOW-FANG-MOD (2026-10-19, Mac: "Give the shadow fang title mod perms including ban"): THE TITLES THAT MODERATE -
  *  their holders may do everything canModerate opens (mute, ban, unban, strikes, the reports' queue, a case's buttons),

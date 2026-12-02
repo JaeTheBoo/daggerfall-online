@@ -7,13 +7,12 @@
 // word on its role is fresh. Gone stale, the service asks Discord again itself with the refresh token Discord gave,
 // kept sealed under the service's own key; Discord's access token is used once and never kept.
 import { createGuest, openSession, displayName, accountKind, handleRefusal, legalRefusal, overRate, clearRate } from './accounts.js';
-import { listedHandles } from './titles.js';
+import { listedHandles, staffRolesOf } from './titles.js';
 import { verifyPassword } from './password.js';
 import { patreonPage } from './patreon.js';
 import { isBanned } from './sanctions.js';
 import { bannedAnswer } from './safety.js';
 import { sealWith, openWith } from './sealed.js';
-import { isStaffPosition } from '../../src/net/staffGrants.js';
 
 export const DISCORD_AUTHORIZE = 'https://discord.com/oauth2/authorize';
 export const DISCORD_TOKEN = 'https://discord.com/api/oauth2/token';
@@ -24,6 +23,8 @@ export const DISCORD_SCOPE_ROLES = 'identify guilds.members.read';
 export const DISCORD_START_PATH = '/v1/auth/discord/start';
 export const DISCORD_CALLBACK_PATH = '/v1/auth/discord/callback';
 export const DISCORD_FINISH_PATH = '/v1/auth/discord/finish';
+// read beside the other role lists in titles.js, which the game's own checks share
+export { staffRolesOf };
 export const DISCORD_LOGIN_ROUTES = new Set([DISCORD_START_PATH, DISCORD_CALLBACK_PATH, DISCORD_FINISH_PATH]);
 /** How long a sign-in under way may take, s. */
 export const DISCORD_LOGIN_LIFE_S = 600;
@@ -96,20 +97,6 @@ export function discordLoginOf(env) {
   };
   const asked = SNOWFLAKE_RE.test(c.clientId) && c.redirect.startsWith('https://');
   return { ...c, only, ready: asked && (!only || (SNOWFLAKE_RE.test(c.guild) && roles.length > 0)) };
-}
-
-/**
- * DISCORD_STAFF_ROLES read: `position:roleId` pairs, comma-separated, as a Map of each Discord role to the staff page
- * position it holds (src/net/staffGrants.js STAFF_POSITIONS). A pair whose position is no position, or whose role is
- * no Discord id, is left out. @param {any} env @returns {Map<string, string>}
- */
-export function staffRolesOf(env) {
-  const positionOfRole = new Map();
-  for (const pair of String(env?.DISCORD_STAFF_ROLES ?? '').split(',')) {
-    const [position, role] = pair.split(':').map((part) => part.trim());
-    if (isStaffPosition(position) && SNOWFLAKE_RE.test(role ?? '')) positionOfRole.set(role, position);
-  }
-  return positionOfRole;
 }
 
 /** The page a player reads when Discord's way back goes nowhere: the sign-in ran out, too many tries, or none is set up. */
@@ -535,24 +522,30 @@ async function tiedOnLive(db, playerId, discordId) {
 }
 
 /**
- * Whether an account may act where Discord is the only way in (`cfg.only`): null, `discord-only` (no Discord account
- * behind it) or `discord-again` (its word too old and not renewed: no token, the role gone, Discord silent). Too old
- * is a day, or STAFF_DISCORD_FRESH_S for an account with a staff power of its own (Discord's admin word, `staff_mod`).
- * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx
- * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} playerId
- * @param {(url: string, init?: any) => Promise<any>} [outbound]
+ * Whether an account may act where Discord is the only way in: null, `discord-only` (no Discord account behind it) or
+ * `discord-again` (its word too old and not renewed). Too old is a day, or STAFF_DISCORD_FRESH_S for a staff power
+ * (Discord's admin word, or a position's role). A word renewed here is written onto `account`, the row the request
+ * acts as, so it acts on Discord's answer and never on the roles held before it asked.
+ * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
+ * @param {{ id: string, discord_admin?: number, discord_staff?: string }} account @param {(url: string, init?: any) => Promise<any>} [outbound]
  */
-export async function discordGate(ctx, cfg, playerId, outbound = (u, init) => globalThis.fetch(u, init)) {
+export async function discordGate(ctx, cfg, account, outbound = (u, init) => globalThis.fetch(u, init)) {
   const { db, nowS } = ctx;
+  const playerId = account.id;
   const link = await db
-    .prepare('SELECT link.checked_at, player.discord_admin, player.staff_mod FROM discord_signins AS link LEFT JOIN players AS player ON player.id = link.player WHERE link.player = ?')
+    .prepare('SELECT link.checked_at, player.discord_admin, player.discord_staff FROM discord_signins AS link LEFT JOIN players AS player ON player.id = link.player WHERE link.player = ?')
     .bind(playerId)
     .first();
   if (!link) return { error: 'discord-only' };
-  const holdsStaffPower = link.discord_admin === 1 || link.staff_mod === 1;
+  // a staff position's role is a power too (titles.js holdsDiscordPosition); `staff_mod` is none here
+  const holdsStaffPower = link.discord_admin === 1 || String(link.discord_staff ?? '') !== '';
   const word = holdsStaffPower ? { ...cfg, freshS: Math.min(cfg.freshS, STAFF_DISCORD_FRESH_S) } : cfg;
   if (link.checked_at + word.freshS >= nowS) return null;
-  return (await discordRenew(ctx, word, playerId, outbound)) ? null : { error: 'discord-again' };
+  if (!(await discordRenew(ctx, word, playerId, outbound))) return { error: 'discord-again' };
+  const renewed = await (ctx.primary ?? db).prepare('SELECT discord_admin, discord_staff FROM players WHERE id = ?').bind(playerId).first();
+  account.discord_admin = renewed?.discord_admin ?? 0;
+  account.discord_staff = renewed?.discord_staff ?? '';
+  return null;
 }
 
 /**

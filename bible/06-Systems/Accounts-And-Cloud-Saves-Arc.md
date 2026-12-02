@@ -134,29 +134,31 @@ guest, password and recovery sign-ins are refused, and an account acts only whil
 a day old (`discord-again` sends it to ask again). Unset, the service is as it was.
 
 **The Staff Panel.** The panel's doors (`server-account/src/staff.js`) take no game session, so each one asks the
-same check itself (`staffDiscordRefusal`). Where Discord is the only way in, a staff member signs in to the panel,
-enrols a key and acts there only while their own account passes it. The refusal is `discord-only` or
-`discord-again`, and it comes only after the password and the key are right. Signing out stays open. An order from
-outside the panel (`staffOrder.js`) never runs there, since its list is a handle list. A staff role alone opens
-nothing without Discord, such as `staff_mod` copied with live's data.
+same check itself (`staffDiscordRefusal`). Where Discord is the only way in, the password doors (`/v1/staff/login`,
+`/v1/staff/enroll`) answer `discord-only` to every try (`passwordDoorsShut`): a staff session comes from the staff
+site's Discord door alone (`Staff-Page.md`). A session from before acts only while its member holds a Discord role
+and passes the check. Signing out stays open. An order from outside the panel (`staffOrder.js`) runs for Discord's
+admin role alone, and asks the check first, since no session stands behind it.
 
-**No handle grants a power.** Where Discord is the only way in, no handle list in the config grants a power
-(`titles.js` `powerList`): no Developer, owner or Moderator, no Dungeon Master or Shadow Fang command, no report
-reader, builder or approver, and no order. A new account takes its name from Discord, so anyone with a tester role
-could take a listed name nobody holds. A power there comes from Discord's admin role (`DISCORD_ADMIN_ROLES`) or the
-account's own `staff_mod`, which no door adds any more. A title that is only worn still comes from its list.
-A new account never takes a name any
-list names (`listedHandles`), neither from Discord nor by registering; it takes the name with two digits instead.
+**Every power is a Discord role.** Where Discord is the only way in, no handle list in the config grants a power
+(`titles.js` `powerList`), and neither does an account's own `staff_mod`, such as one copied from live. A new
+account takes its name from Discord, so anyone with a tester role could take a listed name nobody holds. Discord's
+admin role (`DISCORD_ADMIN_ROLES`) is the developer, and also reads private reports, builds and approves POIs, and
+orders. The staff position `moderator` (`DISCORD_STAFF_ROLES`) moderates in the game, and `events` holds the
+Dungeon Master title and its commands (`holdsDiscordPosition`). No one holds the owner's doors or Shadow Fang there.
+A title that is only worn still comes from its list. A new account never takes a name any list names
+(`listedHandles`), neither from Discord nor by registering; it takes the name with two digits instead.
 
 **Discord's admin role counts only there.** `players.discord_admin` keeps Discord's word at the last sign-in or
 renewal, and `titles.js` `discordAdmin` reads it only where Discord is the only way in. Under `on` or off, nothing
 asks Discord again, so the stored word makes nobody an Admin. A renewal Discord refuses (the role or the member gone,
 the token taken back) sets it to 0 along with dropping the token. `players.discord_staff` keeps the staff page's
-position roles the same way (`Staff-Page.md`, Staff positions); they open parts of the staff page and no power here.
+position roles the same way (`Staff-Page.md`, Staff positions); the two above are also powers in the game.
 
 **Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day,
-and so does the game for an account with a staff power of its own, `discord_admin` or `staff_mod`
-(`discordGate`). Past that the service asks Discord again with the kept token, as the game does when its day is up.
+and so does the game for an account with a staff power of its own, `discord_admin` or a position's role
+(`discordGate`). Past that the service asks Discord again with the kept token, as the game does when its day is up,
+and the request that asked acts on the answer.
 A role taken away in Discord refuses the very request that learned it (`staff-session`), and the staff site's
 sign-in reads Discord's word anew each time. A staff act takes it at most a minute old (`staff.js` `staffActs`), and
 the open staff page renews it every five minutes (`Staff-Page.md`, The open page renews the word). Signing out everywhere (`closeAllSessions`) ends the account's staff

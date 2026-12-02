@@ -12,6 +12,7 @@ import { standInDiscord, gameSignIn, staffSignIn, staffCall, DISCORD_ONLY, DISCO
 import { STAFF_GRANTS, STAFF_POSITIONS, grantsOfPositions, isStaffPosition } from '../../src/net/staffGrants.js';
 import { grantsOpening, staffGrantOpens, actAsGranted, answerForGrants, staffPositionsOf } from '../../server-account/src/staffAccess.js';
 import { staffRolesOf, discordLoginOf } from '../../server-account/src/discordLogin.js';
+import { canModerate, GRANTED_MODERATOR } from '../../server-account/src/titles.js';
 import { STAFF_ACT_FRESH_S } from '../../server-account/src/staff.js';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import { BETA_DISCORD, betaDiscordVars } from '../../infra/beta/betaConfigs.mjs';
@@ -90,7 +91,8 @@ test('every door the table names is a staff door, opened by a grant there is, an
 test("a Moderator acts as one on the reports' doors and as an Admin on the rest; Reports makes an Admin of the reports' doors too", () => {
   const moderator = { player: { id: 'p', handle: 'Mo', staff_mod: 0, discord_admin: 0 }, role: 'staff', grants: grantsOfPositions(['moderator']) };
   actAsGranted(moderator, '/v1/staff/mute');
-  assert.deepEqual([moderator.role, moderator.player.staff_mod, moderator.player.discord_admin], ['moderator', 1, 0]);
+  assert.deepEqual([moderator.role, moderator.player.staff_mod, moderator.player[GRANTED_MODERATOR], moderator.player.discord_admin], ['moderator', 1, true, 0]);
+  assert.equal(canModerate(moderator.player, WITH_POSITIONS), true, 'a moderator for this request, where staff_mod alone is none');
   const renamer = { player: { id: 'p', handle: 'Mo' }, role: 'staff', grants: grantsOfPositions(['moderator']) };
   actAsGranted(renamer, '/v1/staff/player/rename');
   assert.deepEqual([renamer.role, renamer.player.discord_admin], ['admin', 1]);
