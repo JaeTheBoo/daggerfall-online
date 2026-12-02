@@ -65,7 +65,7 @@ test('AUDIT WORLD6a B1: the price is not the wire\'s - a landed item\'s value is
   const forged = { templateIndex: 120, group: 'Weapons', material: 9, value: 0, name: 'Dai-Katana' };   // Daedric, priced at nothing
   const out = validLootItem(forged);
   assert.ok(out && out.value === itemBaseValue(forged) && out.value > 1000, `a Daedric weapon lands at its own price (${out?.value}), not for two gold`);
-  // HACKED-GOLD holds an honest price under the item law's ceiling, and the relay this file stands up registers the law
+  // an honest price stands under the item law's ceiling, and the relay this file stands up registers the law
   const enchanted = itemBaseValue({ templateIndex: 120, group: 'Weapons' }) * 50;
   assert.equal(validLootItem({ templateIndex: 120, group: 'Weapons', value: enchanted }).value, enchanted, 'an honest value above the floor stands (an enchantment\'s worth)');
   assert.equal(validLootItem({ templateIndex: 120, group: 'Weapons' }).value, itemBaseValue({ templateIndex: 120, group: 'Weapons' }), 'no value: the template\'s');
