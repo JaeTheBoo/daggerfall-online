@@ -9,8 +9,8 @@
 #   sudo BOX_NAME=game-server PEER_NAME=ci-box PEER_IP=<ci box> PUBLIC_NAME=watch.<domain> GITHUB_USERS=<login> \
 #     bash ops/ops-box.sh
 
-# A leaf is a box the two read without being their peer, such as the beta's own box. It runs node_exporter, the
-# collectors and Alloy alone, so its figures, logs and alerts are in both boxes' watch.
+# A leaf is a box the two read without being their peer, such as the beta's own box. Its figures, logs and alerts
+# are in both boxes' watch. With PUBLIC_NAME and GITHUB_USERS it also shows itself on a Grafana of its own.
 #   watch NAME IP    reads the leaf's certificate on stdin, then reads its figures and takes its logs
 #   unwatch NAME     stops reading the leaf and closes its door
 #   leaf             on the leaf: sets it up, from BOX_NAME and WATCHER_IPS (the two boxes, with commas between)
@@ -32,6 +32,7 @@ LEAF_DIRECTORY=$OPS_DIRECTORY/leaves
 WATCHER_DIRECTORY=$TLS_DIRECTORY/watchers
 BOX_SETTINGS=$OPS_DIRECTORY/box.env
 GITHUB_SETTINGS=$OPS_DIRECTORY/grafana-github.env
+GRAFANA_PASSWORD_FILE=$OPS_DIRECTORY/grafana-admin-password
 DISCORD_WEBHOOK_FILE=$OPS_DIRECTORY/discord-webhook
 CADDY_DIRECTORY=/etc/caddy
 TEXTFILE_DIRECTORY=/var/lib/prometheus/node-exporter
@@ -132,6 +133,10 @@ global:
   evaluation_interval: 15s
 rule_files:
   - $OPS_DIRECTORY/rules.yml
+EOF
+    # A leaf's own Prometheus shows its alerts on its dashboards and sends none: the watch boxes send them.
+    if [ "${BOX_ROLE:-}" != leaf ]; then
+      cat <<EOF
 alerting:
   alert_relabel_configs:
     - {source_labels: [job], regex: 'node-.*', target_label: job, replacement: node}
@@ -140,15 +145,24 @@ alerting:
   alertmanagers:
     - static_configs:
         - targets: ['$ALERTMANAGER_ADDRESS']
+EOF
+    fi
+    cat <<EOF
 scrape_configs:
   - job_name: prometheus
     static_configs:
       - targets: ['$PROMETHEUS_ADDRESS']
         labels: {box: '$BOX_NAME'}
+EOF
+    if [ "${BOX_ROLE:-}" != leaf ]; then
+      cat <<EOF
   - job_name: alertmanager
     static_configs:
       - targets: ['$ALERTMANAGER_ADDRESS']
         labels: {box: '$BOX_NAME'}
+EOF
+    fi
+    cat <<EOF
   - job_name: node-self
     scheme: https
     tls_config: {ca_file: '$TLS_DIRECTORY/cert.pem'}
@@ -266,6 +280,8 @@ EOF
 # come in through Caddy's door (write_peer_logs_site). After the peer was down, it sends hours of logs at once, so
 # the rate it may send at is well above the default.
 write_loki_config() {
+  # Loki's package makes loki a user without a group of its own.
+  install -d -m 700 -o loki "$LOKI_DIRECTORY"
   local next_file
   next_file=$(mktemp)
   cat > "$next_file" <<EOF
@@ -428,6 +444,24 @@ loki.relabel "journal" {
   }
 }
 EOF
+  # A leaf with a view of its own (PUBLIC_NAME) keeps its logs in its own Loki too.
+  if [ -n "${PUBLIC_NAME:-}" ]; then
+    cat >> "$next_file" <<EOF
+
+loki.source.journal "to_self" {
+  max_age       = "12h"
+  relabel_rules = loki.relabel.journal.rules
+  labels        = $self_labels
+  forward_to    = [loki.write.self.receiver]
+}
+
+loki.write "self" {
+  endpoint {
+    url = "http://$LOKI_ADDRESS/loki/api/v1/push"
+  }
+}
+EOF
+  fi
   for watcher_certificate in "$WATCHER_DIRECTORY"/*.pem; do
     [ -s "$watcher_certificate" ] || continue
     watcher_ip=$(basename "$watcher_certificate" .pem)
@@ -684,6 +718,194 @@ leaf_name_ok() {
   [[ "$1" =~ ^[a-z0-9][a-z0-9-]*$ ]] && [ "$1" != self ] && [ "$1" != peer ]
 }
 
+# Caddy comes from the same source as the game server's own. A Caddy already there is left as it is: an upgrade
+# restarts it, and on the game server it carries the beta's players too.
+install_caddy_if_missing() {
+  if ! command -v caddy >/dev/null; then
+    curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key |
+      gpg --batch --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt > /etc/apt/sources.list.d/caddy-stable.list
+    chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
+    apt-get update -qq
+    apt-get -y -qq install caddy >/dev/null
+  fi
+}
+
+# Puts the rules, the blackbox exporter's modules and the dashboards from this folder where the watch reads them.
+install_watch_files() {
+  install -d -m 755 "$OPS_DIRECTORY/dashboards"
+  install -m 644 "$script_dir/rules.yml" "$OPS_DIRECTORY/rules.yml"
+  install -m 644 "$script_dir/blackbox.yml" "$OPS_DIRECTORY/blackbox.yml"
+  install -m 644 "$script_dir"/dashboards/*.json "$OPS_DIRECTORY/dashboards/"
+  promtool check rules "$OPS_DIRECTORY/rules.yml" | grep -E 'SUCCESS|FAILED'
+}
+
+# Writes Grafana's sources, dashboards and flags, and its admin password once. Grafana answers on this box alone, and
+# Caddy serves it at PUBLIC_NAME. Every page needs a sign-in. GitHub vouches for who someone is, and only the logins
+# in GITHUB_USERS get a role; Grafana turns away anyone without one. The admin login stays as the way in when GitHub
+# is down. Grafana's own metrics page is off, as it would face the world.
+write_grafana_settings() {
+  local github_logins='' github_login_list github_login
+  if [ ! -s "$GRAFANA_PASSWORD_FILE" ]; then
+    (umask 077 && openssl rand -hex 16 | tr -d '\n' > "$GRAFANA_PASSWORD_FILE")
+  fi
+  chown root:root "$GRAFANA_PASSWORD_FILE"
+  chmod 600 "$GRAFANA_PASSWORD_FILE"
+  if [ -f "$GITHUB_SETTINGS" ]; then
+    chown root:root "$GITHUB_SETTINGS"
+    chmod 600 "$GITHUB_SETTINGS"
+  fi
+  cat > /etc/grafana/provisioning/datasources/dfo-ops.yaml <<EOF
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    uid: dfo-prometheus
+    type: prometheus
+    access: proxy
+    url: http://$PROMETHEUS_ADDRESS
+    isDefault: true
+    editable: false
+  - name: Loki
+    uid: dfo-loki
+    type: loki
+    access: proxy
+    url: http://$LOKI_ADDRESS
+    editable: false
+EOF
+  cat > /etc/grafana/provisioning/dashboards/dfo-ops.yaml <<EOF
+apiVersion: 1
+providers:
+  - name: dfo-ops
+    folder: Daggerfall Online
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: $OPS_DIRECTORY/dashboards
+EOF
+  IFS=',' read -r -a github_login_list <<< "$GITHUB_USERS"
+  for github_login in "${github_login_list[@]}"; do
+    github_logins="${github_logins:+$github_logins, }'$github_login'"
+  done
+  install -d /etc/systemd/system/grafana-server.service.d
+  cat > /etc/systemd/system/grafana-server.service.d/dfo-ops.conf <<EOF
+[Service]
+EnvironmentFile=-$GITHUB_SETTINGS
+Environment=GF_SERVER_HTTP_ADDR=127.0.0.1
+Environment=GF_SERVER_HTTP_PORT=$GRAFANA_PORT
+Environment=GF_SERVER_DOMAIN=$PUBLIC_NAME
+Environment=GF_SERVER_ROOT_URL=https://$PUBLIC_NAME/
+Environment=GF_SECURITY_COOKIE_SECURE=true
+Environment=GF_AUTH_ANONYMOUS_ENABLED=false
+Environment=GF_AUTH_ANONYMOUS_HIDE_VERSION=true
+Environment=GF_USERS_ALLOW_SIGN_UP=false
+Environment=GF_AUTH_GITHUB_ALLOW_SIGN_UP=true
+Environment=GF_AUTH_GITHUB_SCOPES=user:email,read:org
+Environment="GF_AUTH_GITHUB_ROLE_ATTRIBUTE_PATH=contains([$github_logins], login) && 'GrafanaAdmin' || ''"
+Environment=GF_AUTH_GITHUB_ROLE_ATTRIBUTE_STRICT=true
+Environment=GF_AUTH_GITHUB_ALLOW_ASSIGN_GRAFANA_ADMIN=true
+Environment=GF_METRICS_ENABLED=false
+Environment=GF_ANALYTICS_REPORTING_ENABLED=false
+Environment=GF_ANALYTICS_CHECK_FOR_UPDATES=false
+Environment=GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false
+Environment=GF_NEWS_NEWS_FEED_ENABLED=false
+Environment=GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=$OPS_DIRECTORY/dashboards/boxes.json
+EOF
+}
+
+# Writes the flags of Prometheus, the blackbox exporter and Loki. Drop-ins set each service's flags, so the packages'
+# own files stay untouched and upgrade without a question.
+write_view_services() {
+  install -d /etc/systemd/system/prometheus.service.d /etc/systemd/system/prometheus-blackbox-exporter.service.d \
+    /etc/systemd/system/loki.service.d
+  cat > /etc/systemd/system/prometheus.service.d/dfo-ops.conf <<EOF
+[Service]
+ExecStart=
+ExecStart=/usr/bin/prometheus --config.file=$OPS_DIRECTORY/prometheus.yml --storage.tsdb.path=/var/lib/prometheus/metrics2/ \
+  --storage.tsdb.retention.time=$RETENTION_TIME --storage.tsdb.retention.size=$RETENTION_SIZE \
+  --web.listen-address=$PROMETHEUS_ADDRESS
+EOF
+  cat > /etc/systemd/system/prometheus-blackbox-exporter.service.d/dfo-ops.conf <<EOF
+[Service]
+ExecStart=
+ExecStart=/usr/bin/prometheus-blackbox-exporter --config.file=$OPS_DIRECTORY/blackbox.yml \
+  --web.listen-address=$BLACKBOX_ADDRESS
+EOF
+  cat > /etc/systemd/system/loki.service.d/dfo-ops.conf <<EOF
+[Service]
+ExecStart=
+ExecStart=/usr/bin/loki -config.file=$OPS_DIRECTORY/loki.yml
+EOF
+}
+
+# Serves Grafana at PUBLIC_NAME through Caddy. The beta's deploy writes the Caddyfile whole. So Caddy starts from
+# main.caddy, which imports the Caddyfile and the watch's own sites from dfo-ops/: the deploy needs no change, and
+# cannot drop a site.
+serve_grafana() {
+  local caddy_drop_in_next
+  install -d -m 755 "$CADDY_DIRECTORY/dfo-ops"
+  if [ ! -d "$BETA_DIRECTORY" ]; then
+    echo '# This box serves the watch alone. Its sites are in dfo-ops/, which main.caddy imports.' > "$CADDY_DIRECTORY/Caddyfile"
+  fi
+  cat > "$CADDY_DIRECTORY/dfo-ops/watch.caddy" <<EOF
+# Written by infra/ops/ops-box.sh: the watch's Grafana, which asks for its own sign-in.
+$PUBLIC_NAME {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:$GRAFANA_PORT
+}
+EOF
+  write_peer_logs_site
+  write_main_caddy
+  check_caddy_config
+  install -d /etc/systemd/system/caddy.service.d
+  caddy_drop_in_next=$(mktemp)
+  cat > "$caddy_drop_in_next" <<EOF
+[Service]
+ExecStart=
+ExecStart=/usr/bin/caddy run --environ --config $CADDY_DIRECTORY/main.caddy --adapter caddyfile
+ExecReload=
+ExecReload=/usr/bin/caddy reload --config $CADDY_DIRECTORY/main.caddy --adapter caddyfile --force
+EOF
+  # A new start line needs a restart, which drops every open connection; otherwise a reload keeps them.
+  if cmp -s "$caddy_drop_in_next" /etc/systemd/system/caddy.service.d/dfo-ops.conf; then
+    rm -f "$caddy_drop_in_next"
+    systemctl enable caddy >/dev/null 2>&1
+    systemctl reload caddy
+  else
+    install -m 644 "$caddy_drop_in_next" /etc/systemd/system/caddy.service.d/dfo-ops.conf
+    rm -f "$caddy_drop_in_next"
+    systemctl daemon-reload
+    systemctl enable caddy >/dev/null 2>&1
+    systemctl restart caddy
+  fi
+  systemctl is-active caddy
+}
+
+# Grafana makes its admin with the password "admin", whatever its settings say, so the script sets the file's.
+set_grafana_admin_password() {
+  if [ "$(curl -s -o /dev/null -w '%{http_code}' -u "admin:$(cat "$GRAFANA_PASSWORD_FILE")" \
+    "http://127.0.0.1:$GRAFANA_PORT/api/user")" != 200 ]; then
+    (cd /usr/share/grafana && runuser -u grafana -- grafana cli --homepath /usr/share/grafana \
+      --config /etc/grafana/grafana.ini admin reset-admin-password --password-from-stdin < "$GRAFANA_PASSWORD_FILE" >/dev/null)
+    [ "$(curl -s -o /dev/null -w '%{http_code}' -u "admin:$(cat "$GRAFANA_PASSWORD_FILE")" \
+      "http://127.0.0.1:$GRAFANA_PORT/api/user")" = 200 ] || { echo "grafana's admin password could not be set"; exit 1; }
+    echo "grafana's admin password set from $GRAFANA_PASSWORD_FILE"
+  fi
+}
+
+# Says where PUBLIC_NAME points and whether Grafana answers there, and what sign-in still needs.
+show_public_name() {
+  local resolved_ip
+  resolved_ip=$(getent ahostsv4 "$PUBLIC_NAME" | awk 'NR == 1 { print $1 }' || true)
+  if [ "$resolved_ip" != "$public_ip" ]; then
+    echo "$PUBLIC_NAME points to '${resolved_ip:-nothing}': add an A record for $public_ip, then sudo systemctl reload caddy"
+  elif wait_for "https://$PUBLIC_NAME/api/health" 90; then
+    echo "grafana: https://$PUBLIC_NAME/"
+  fi
+  [ -s "$GITHUB_SETTINGS" ] || echo "GitHub sign-in is off until: ssh -t ${SUDO_USER:-root}@$public_ip sudo bash ops/ops-box.sh github"
+}
+
 if [ "$command_name" = watch ]; then
   [ -f "$BOX_SETTINGS" ] || { echo "run setup on this box first"; exit 1; }
   # shellcheck source=/dev/null
@@ -735,23 +957,40 @@ if [ "$command_name" = unwatch ]; then
 fi
 
 # The leaf's own setup. Its node_exporter answers the watchers alone, and Alloy sends its journal to each watcher
-# that leaf-trust named. It runs no Prometheus, Alertmanager, Loki or Grafana, and adds no site to Caddy.
+# that leaf-trust named. It runs no Alertmanager: the watch boxes send its alerts. With PUBLIC_NAME and GITHUB_USERS
+# it also keeps its own figures and logs in a Prometheus and a Loki of its own, and shows them at PUBLIC_NAME.
 if [ "$command_name" = leaf ]; then
   : "${BOX_NAME:?set BOX_NAME: this box as the dashboards name it, such as beta-box}"
   : "${WATCHER_IPS:?set WATCHER_IPS: the boxes that watch this one, the only addresses that may read its metrics}"
   leaf_name_ok "$BOX_NAME" || { echo "BOX_NAME is lowercase letters, digits and dashes: $BOX_NAME"; exit 1; }
   [[ "$WATCHER_IPS" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}(,[0-9]{1,3}(\.[0-9]{1,3}){3})*$ ]] ||
     { echo "WATCHER_IPS is IPv4 addresses with commas between: $WATCHER_IPS"; exit 1; }
+  PUBLIC_NAME=${PUBLIC_NAME:-}
+  GITHUB_USERS=${GITHUB_USERS:-}
+  if [ -n "$PUBLIC_NAME" ] || [ -n "$GITHUB_USERS" ]; then
+    [[ "$PUBLIC_NAME" =~ ^[a-z0-9.-]+$ ]] || { echo "PUBLIC_NAME is not a host name: '$PUBLIC_NAME'"; exit 1; }
+    [[ "$GITHUB_USERS" =~ ^[A-Za-z0-9-]+(,[A-Za-z0-9-]+)*$ ]] ||
+      { echo "GITHUB_USERS is not logins with commas: '$GITHUB_USERS'"; exit 1; }
+  fi
+  BOX_ROLE=leaf
   install -d -m 755 "$OPS_DIRECTORY"
-  printf 'BOX_ROLE=leaf\nBOX_NAME=%q\nWATCHER_IPS=%q\n' "$BOX_NAME" "$WATCHER_IPS" > "$BOX_SETTINGS"
+  printf 'BOX_ROLE=leaf\nBOX_NAME=%q\nWATCHER_IPS=%q\nPUBLIC_NAME=%q\nGITHUB_USERS=%q\n' \
+    "$BOX_NAME" "$WATCHER_IPS" "$PUBLIC_NAME" "$GITHUB_USERS" > "$BOX_SETTINGS"
+  leaf_services=(dfo-ops-units dfo-ops-database prometheus-node-exporter alloy)
+  view_packages=()
+  if [ -n "$PUBLIC_NAME" ]; then
+    leaf_services+=(prometheus-blackbox-exporter prometheus loki grafana-server)
+    view_packages=(prometheus prometheus-blackbox-exporter grafana loki)
+  fi
 
   echo "== packages"
   add_grafana_archive
+  if [ -n "$PUBLIC_NAME" ]; then install_caddy_if_missing; fi
   apt-get update -qq
   # A leaf's drives are its host's to watch, so its collectors read its updates and whether it waits for a reboot.
   apt-get -y -qq install --no-install-recommends prometheus-node-exporter prometheus-node-exporter-collectors \
-    moreutils alloy acl jq curl openssl ufw ca-certificates sqlite3 >/dev/null
-  for package_name in prometheus-node-exporter alloy; do
+    moreutils alloy acl jq curl openssl ufw ca-certificates sqlite3 "${view_packages[@]}" >/dev/null
+  for package_name in prometheus-node-exporter alloy "${view_packages[@]}"; do
     printf '%s %s\n' "$package_name" "$(dpkg-query -W -f '${Version}' "$package_name")"
   done | paste -sd ',' | sed 's/,/, /g'
 
@@ -763,18 +1002,32 @@ if [ "$command_name" = leaf ]; then
   write_collector_services
   write_leaf_alloy_config
   write_alloy_service
-  leaf_services=(dfo-ops-units dfo-ops-database prometheus-node-exporter alloy)
+  if [ -n "$PUBLIC_NAME" ]; then
+    install_watch_files
+    write_prometheus_config
+    write_loki_config
+    write_grafana_settings
+    write_view_services
+  fi
   systemctl daemon-reload
   systemctl enable "${leaf_services[@]}" >/dev/null 2>&1
   systemctl enable --now prometheus-node-exporter-apt.timer >/dev/null 2>&1
   systemctl reset-failed "${leaf_services[@]}" 2>/dev/null || true
   systemctl restart "${leaf_services[@]}"
+  if [ -n "$PUBLIC_NAME" ]; then
+    echo "== caddy"
+    serve_grafana
+  fi
 
   echo "== firewall"
   IFS=',' read -r -a watcher_ips <<< "$WATCHER_IPS"
   for watcher_ip in "${watcher_ips[@]}"; do
     ufw allow from "$watcher_ip" to any port "$EXPORTER_PORT" proto tcp comment 'dfo-ops: a watcher reads metrics' >/dev/null
   done
+  if [ -n "$PUBLIC_NAME" ]; then
+    ufw allow 80/tcp >/dev/null
+    ufw allow 443/tcp >/dev/null
+  fi
   [ "$(ufw status | grep -c "^$EXPORTER_PORT/tcp ")" -ge "${#watcher_ips[@]}" ] ||
     { echo "the firewall is missing a rule"; exit 1; }
 
@@ -782,12 +1035,24 @@ if [ "$command_name" = leaf ]; then
   wait_for "http://$ALLOY_ADDRESS/-/ready" 60
   curl -fsS --cacert "$TLS_DIRECTORY/cert.pem" "https://127.0.0.1:$EXPORTER_PORT/metrics" | grep -c '^node_' |
     sed 's/$/ node figures over TLS/'
+  if [ -n "$PUBLIC_NAME" ]; then
+    wait_for "http://$PROMETHEUS_ADDRESS/-/ready" 60
+    # Loki says it is ready about 15 seconds after it starts, once its ingester has joined its ring.
+    wait_for "http://$LOKI_ADDRESS/ready" 120
+    wait_for "http://127.0.0.1:$GRAFANA_PORT/api/health" 120
+    set_grafana_admin_password
+    show_targets
+  fi
   systemctl is-active "${leaf_services[@]}" | paste -sd ' '
   echo "this box's certificate, for each watcher's watch: $TLS_DIRECTORY/cert.pem"
   for watcher_ip in "${watcher_ips[@]}"; do
     [ -s "$WATCHER_DIRECTORY/$watcher_ip.pem" ] ||
       echo "the logs go to $watcher_ip once its certificate is piped into: sudo bash ops/ops-box.sh leaf-trust $watcher_ip"
   done
+  if [ -n "$PUBLIC_NAME" ]; then
+    show_public_name
+    echo "grafana's admin password, for /login?disableAutoLogin when GitHub is down: sudo cat $GRAFANA_PASSWORD_FILE"
+  fi
   echo "== done"
   exit 0
 fi
@@ -852,7 +1117,11 @@ if [ "$command_name" = github ]; then
   [ -f "$BOX_SETTINGS" ] || { echo "run setup on this box first"; exit 1; }
   # shellcheck source=/dev/null
   . "$BOX_SETTINGS"
-  refuse_on_leaf
+  # A leaf shows a Grafana of its own only when its setup named PUBLIC_NAME.
+  if [ "${BOX_ROLE:-}" = leaf ] && [ -z "${PUBLIC_NAME:-}" ]; then
+    echo "this leaf shows no Grafana of its own: run leaf with PUBLIC_NAME and GITHUB_USERS first"
+    exit 1
+  fi
   [ -t 0 ] || { echo "run it with ssh -t, so it can ask in the terminal"; exit 1; }
   echo "The GitHub OAuth app for https://$PUBLIC_NAME, with the callback URL https://$PUBLIC_NAME/login/github"
   read -r -p "Client ID: " client_id
@@ -927,16 +1196,7 @@ printf 'BOX_NAME=%q\nPEER_NAME=%q\nPEER_IP=%q\nPUBLIC_NAME=%q\nGITHUB_USERS=%q\n
 
 echo "== packages"
 add_grafana_archive
-# Caddy comes from the same source as the game server's own. A Caddy already there is left as it is: an upgrade
-# restarts it, and on the game server it carries the beta's players too.
-if ! command -v caddy >/dev/null; then
-  curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/gpg.key |
-    gpg --batch --yes --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
-  curl -1sLf https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt > /etc/apt/sources.list.d/caddy-stable.list
-  chmod o+r /usr/share/keyrings/caddy-stable-archive-keyring.gpg /etc/apt/sources.list.d/caddy-stable.list
-  apt-get update -qq
-  apt-get -y -qq install caddy >/dev/null
-fi
+install_caddy_if_missing
 apt-get update -qq
 # The collectors add each drive's health and wear, and whether the box waits for a reboot. sponge, from moreutils,
 # writes their files whole. sqlite3 reads the game's account store for dfo-ops-database.
@@ -953,116 +1213,22 @@ echo "== certificate"
 write_certificate u:caddy:r,u:alloy:r
 
 echo "== configuration"
-install -m 644 "$script_dir/rules.yml" "$OPS_DIRECTORY/rules.yml"
-install -m 644 "$script_dir/blackbox.yml" "$OPS_DIRECTORY/blackbox.yml"
-install -m 644 "$script_dir"/dashboards/*.json "$OPS_DIRECTORY/dashboards/"
-promtool check rules "$OPS_DIRECTORY/rules.yml" | grep -E 'SUCCESS|FAILED'
+install_watch_files
 write_prometheus_config
 write_alertmanager_config
-# Loki's package makes loki a user without a group of its own.
-install -d -m 700 -o loki "$LOKI_DIRECTORY"
 write_loki_config
 write_alloy_config
-grafana_password_file=$OPS_DIRECTORY/grafana-admin-password
-if [ ! -s "$grafana_password_file" ]; then
-  (umask 077 && openssl rand -hex 16 | tr -d '\n' > "$grafana_password_file")
-fi
-chown root:root "$grafana_password_file"
-chmod 600 "$grafana_password_file"
-if [ -f "$GITHUB_SETTINGS" ]; then
-  chown root:root "$GITHUB_SETTINGS"
-  chmod 600 "$GITHUB_SETTINGS"
-fi
+write_grafana_settings
 if [ -f "$DISCORD_WEBHOOK_FILE" ]; then
   chown root:prometheus "$DISCORD_WEBHOOK_FILE"
   chmod 640 "$DISCORD_WEBHOOK_FILE"
 fi
-cat > /etc/grafana/provisioning/datasources/dfo-ops.yaml <<EOF
-apiVersion: 1
-datasources:
-  - name: Prometheus
-    uid: dfo-prometheus
-    type: prometheus
-    access: proxy
-    url: http://$PROMETHEUS_ADDRESS
-    isDefault: true
-    editable: false
-  - name: Loki
-    uid: dfo-loki
-    type: loki
-    access: proxy
-    url: http://$LOKI_ADDRESS
-    editable: false
-EOF
-cat > /etc/grafana/provisioning/dashboards/dfo-ops.yaml <<EOF
-apiVersion: 1
-providers:
-  - name: dfo-ops
-    folder: Daggerfall Online
-    type: file
-    disableDeletion: true
-    allowUiUpdates: false
-    options:
-      path: $OPS_DIRECTORY/dashboards
-EOF
 
 echo "== services"
 write_collector_services
-# Drop-ins set each service's flags, so the packages' own files stay untouched and upgrade without a question.
-install -d /etc/systemd/system/prometheus.service.d /etc/systemd/system/prometheus-node-exporter.service.d \
-  /etc/systemd/system/prometheus-blackbox-exporter.service.d /etc/systemd/system/grafana-server.service.d \
-  /etc/systemd/system/loki.service.d /etc/systemd/system/alloy.service.d
-cat > /etc/systemd/system/prometheus.service.d/dfo-ops.conf <<EOF
-[Service]
-ExecStart=
-ExecStart=/usr/bin/prometheus --config.file=$OPS_DIRECTORY/prometheus.yml --storage.tsdb.path=/var/lib/prometheus/metrics2/ \
-  --storage.tsdb.retention.time=$RETENTION_TIME --storage.tsdb.retention.size=$RETENTION_SIZE \
-  --web.listen-address=$PROMETHEUS_ADDRESS
-EOF
-cat > /etc/systemd/system/prometheus-blackbox-exporter.service.d/dfo-ops.conf <<EOF
-[Service]
-ExecStart=
-ExecStart=/usr/bin/prometheus-blackbox-exporter --config.file=$OPS_DIRECTORY/blackbox.yml \
-  --web.listen-address=$BLACKBOX_ADDRESS
-EOF
+write_view_services
 write_alertmanager_service
-cat > /etc/systemd/system/loki.service.d/dfo-ops.conf <<EOF
-[Service]
-ExecStart=
-ExecStart=/usr/bin/loki -config.file=$OPS_DIRECTORY/loki.yml
-EOF
 write_alloy_service
-# Grafana answers on this box alone, and Caddy serves it at PUBLIC_NAME. Every page needs a sign-in. GitHub vouches for
-# who someone is, and only the logins in GITHUB_USERS get a role; Grafana turns away anyone without one. The admin
-# login stays as the way in when GitHub is down. Grafana's own metrics page is off, as it would face the world.
-github_logins=''
-IFS=',' read -r -a github_login_list <<< "$GITHUB_USERS"
-for github_login in "${github_login_list[@]}"; do
-  github_logins="${github_logins:+$github_logins, }'$github_login'"
-done
-cat > /etc/systemd/system/grafana-server.service.d/dfo-ops.conf <<EOF
-[Service]
-EnvironmentFile=-$GITHUB_SETTINGS
-Environment=GF_SERVER_HTTP_ADDR=127.0.0.1
-Environment=GF_SERVER_HTTP_PORT=$GRAFANA_PORT
-Environment=GF_SERVER_DOMAIN=$PUBLIC_NAME
-Environment=GF_SERVER_ROOT_URL=https://$PUBLIC_NAME/
-Environment=GF_SECURITY_COOKIE_SECURE=true
-Environment=GF_AUTH_ANONYMOUS_ENABLED=false
-Environment=GF_AUTH_ANONYMOUS_HIDE_VERSION=true
-Environment=GF_USERS_ALLOW_SIGN_UP=false
-Environment=GF_AUTH_GITHUB_ALLOW_SIGN_UP=true
-Environment=GF_AUTH_GITHUB_SCOPES=user:email,read:org
-Environment="GF_AUTH_GITHUB_ROLE_ATTRIBUTE_PATH=contains([$github_logins], login) && 'GrafanaAdmin' || ''"
-Environment=GF_AUTH_GITHUB_ROLE_ATTRIBUTE_STRICT=true
-Environment=GF_AUTH_GITHUB_ALLOW_ASSIGN_GRAFANA_ADMIN=true
-Environment=GF_METRICS_ENABLED=false
-Environment=GF_ANALYTICS_REPORTING_ENABLED=false
-Environment=GF_ANALYTICS_CHECK_FOR_UPDATES=false
-Environment=GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES=false
-Environment=GF_NEWS_NEWS_FEED_ENABLED=false
-Environment=GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=$OPS_DIRECTORY/dashboards/boxes.json
-EOF
 watch_services=(dfo-ops-units dfo-ops-database prometheus-node-exporter prometheus-blackbox-exporter prometheus
   prometheus-alertmanager loki alloy grafana-server)
 collector_timers=(prometheus-node-exporter-apt.timer prometheus-node-exporter-smartmon.timer
@@ -1076,45 +1242,7 @@ systemctl reset-failed "${watch_services[@]}" 2>/dev/null || true
 systemctl restart "${watch_services[@]}"
 
 echo "== caddy"
-# The beta's deploy writes the Caddyfile whole. So Caddy starts from main.caddy, which imports the Caddyfile and the
-# watch's own sites from dfo-ops/: the deploy needs no change, and cannot drop a site.
-install -d -m 755 "$CADDY_DIRECTORY/dfo-ops"
-if [ ! -d "$BETA_DIRECTORY" ]; then
-  echo '# This box serves the watch alone. Its sites are in dfo-ops/, which main.caddy imports.' > "$CADDY_DIRECTORY/Caddyfile"
-fi
-cat > "$CADDY_DIRECTORY/dfo-ops/watch.caddy" <<EOF
-# Written by infra/ops/ops-box.sh: the watch's Grafana, which asks for its own sign-in.
-$PUBLIC_NAME {
-	encode zstd gzip
-	header Strict-Transport-Security "max-age=31536000"
-	reverse_proxy 127.0.0.1:$GRAFANA_PORT
-}
-EOF
-write_peer_logs_site
-write_main_caddy
-check_caddy_config
-install -d /etc/systemd/system/caddy.service.d
-caddy_drop_in_next=$(mktemp)
-cat > "$caddy_drop_in_next" <<EOF
-[Service]
-ExecStart=
-ExecStart=/usr/bin/caddy run --environ --config $CADDY_DIRECTORY/main.caddy --adapter caddyfile
-ExecReload=
-ExecReload=/usr/bin/caddy reload --config $CADDY_DIRECTORY/main.caddy --adapter caddyfile --force
-EOF
-# A new start line needs a restart, which drops every open connection; otherwise a reload keeps them.
-if cmp -s "$caddy_drop_in_next" /etc/systemd/system/caddy.service.d/dfo-ops.conf; then
-  rm -f "$caddy_drop_in_next"
-  systemctl enable caddy >/dev/null 2>&1
-  systemctl reload caddy
-else
-  install -m 644 "$caddy_drop_in_next" /etc/systemd/system/caddy.service.d/dfo-ops.conf
-  rm -f "$caddy_drop_in_next"
-  systemctl daemon-reload
-  systemctl enable caddy >/dev/null 2>&1
-  systemctl restart caddy
-fi
-systemctl is-active caddy
+serve_grafana
 
 echo "== firewall"
 ufw allow from "$PEER_IP" to any port "$EXPORTER_PORT" proto tcp comment 'dfo-ops: the peer reads metrics' >/dev/null
@@ -1133,15 +1261,7 @@ wait_for "http://$ALLOY_ADDRESS/-/ready" 60
 # Loki says it is ready about 15 seconds after it starts, once its ingester has joined its ring.
 wait_for "http://$LOKI_ADDRESS/ready" 120
 wait_for "http://127.0.0.1:$GRAFANA_PORT/api/health" 120
-# Grafana makes its admin with the password "admin", whatever its settings say, so the script sets the file's.
-if [ "$(curl -s -o /dev/null -w '%{http_code}' -u "admin:$(cat "$grafana_password_file")" \
-  "http://127.0.0.1:$GRAFANA_PORT/api/user")" != 200 ]; then
-  (cd /usr/share/grafana && runuser -u grafana -- grafana cli --homepath /usr/share/grafana \
-    --config /etc/grafana/grafana.ini admin reset-admin-password --password-from-stdin < "$grafana_password_file" >/dev/null)
-  [ "$(curl -s -o /dev/null -w '%{http_code}' -u "admin:$(cat "$grafana_password_file")" \
-    "http://127.0.0.1:$GRAFANA_PORT/api/user")" = 200 ] || { echo "grafana's admin password could not be set"; exit 1; }
-  echo "grafana's admin password set from $grafana_password_file"
-fi
+set_grafana_admin_password
 systemctl is-active "${watch_services[@]}" | paste -sd ' '
 show_targets
 show_alertmanager_cluster
@@ -1149,14 +1269,8 @@ if ! peer_trusted; then
   echo "the peer is not trusted yet: pipe its certificate into this script's trust to trade figures, logs and alerts"
 fi
 echo "this box's certificate, for the peer's trust: $TLS_DIRECTORY/cert.pem"
-resolved_ip=$(getent ahostsv4 "$PUBLIC_NAME" | awk 'NR == 1 { print $1 }' || true)
-if [ "$resolved_ip" != "$public_ip" ]; then
-  echo "$PUBLIC_NAME points to '${resolved_ip:-nothing}': add an A record for $public_ip, then sudo systemctl reload caddy"
-elif wait_for "https://$PUBLIC_NAME/api/health" 90; then
-  echo "grafana: https://$PUBLIC_NAME/"
-fi
-[ -s "$GITHUB_SETTINGS" ] || echo "GitHub sign-in is off until: ssh -t ${SUDO_USER:-root}@$public_ip sudo bash ops/ops-box.sh github"
+show_public_name
 [ -s "$DISCORD_WEBHOOK_FILE" ] ||
   echo "alerts stay on the box until: ssh -t ${SUDO_USER:-root}@$public_ip sudo bash ops/ops-box.sh discord"
-echo "grafana's admin password, for /login?disableAutoLogin when GitHub is down: sudo cat $grafana_password_file"
+echo "grafana's admin password, for /login?disableAutoLogin when GitHub is down: sudo cat $GRAFANA_PASSWORD_FILE"
 echo "== done"

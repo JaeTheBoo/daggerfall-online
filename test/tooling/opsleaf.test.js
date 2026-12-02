@@ -1,5 +1,5 @@
 // The watch's leaves (infra/ops/ops-box.sh): a box the two watch boxes read without being their peer. These tests
-// fail when a leaf's figures or logs stop reaching both boxes under the same labels, when a leaf runs a watch of its
+// fail when a leaf's figures or logs stop reaching both boxes under the same labels, when a leaf sends alerts of its
 // own, or when a box whose beta moved away still probes the beta's stopped services.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -100,22 +100,57 @@ test('watch leaves: both boxes read a leaf under the labels the alerts fold toge
   assert.match(watch, /-checkip "\$leaf_ip"/);
 });
 
-test('watch leaves: a leaf runs no watch of its own, and its metrics answer its watchers alone', () => {
+test('watch leaves: a leaf sends no alert of its own, and its metrics answer its watchers alone', () => {
   const leaf = commandBranch('leaf');
   const packages = /apt-get -y -qq install([\s\S]*?)>\/dev\/null/.exec(leaf)?.[1] ?? '';
   const installs = (name) => new RegExp(`(^|\\s)${name}(\\s|$)`).test(packages);
   for (const name of ['prometheus-node-exporter', 'alloy']) assert.ok(installs(name), name);
-  for (const name of ['prometheus', 'prometheus-alertmanager', 'prometheus-blackbox-exporter', 'grafana', 'loki', 'caddy']) {
-    assert.ok(!installs(name), `a leaf installs no ${name}`);
+  for (const name of ['prometheus', 'prometheus-blackbox-exporter', 'grafana', 'loki']) {
+    assert.ok(!installs(name), `a leaf installs ${name} only for a view of its own`);
   }
+  // The view's packages, services and site come only with PUBLIC_NAME.
+  assert.match(
+    leaf,
+    /if \[ -n "\$PUBLIC_NAME" \]; then\n {4}leaf_services\+=\(prometheus-blackbox-exporter prometheus loki grafana-server\)\n {4}view_packages=\(prometheus prometheus-blackbox-exporter grafana loki\)\n/,
+  );
+  assert.match(leaf, /if \[ -n "\$PUBLIC_NAME" \]; then\n {4}echo "== caddy"\n {4}serve_grafana\n/);
+  // The watch boxes' cluster sends a leaf's alerts once: a leaf of its own would send them twice.
+  assert.doesNotMatch(leaf, /alertmanager/i);
   assert.match(leaf, /ufw allow from "\$watcher_ip" to any port "\$EXPORTER_PORT"/);
   assert.doesNotMatch(leaf, /ufw allow "?\$EXPORTER_PORT/);
-  assert.doesNotMatch(leaf, /write_main_caddy|watch\.caddy|grafana-server/);
   assert.match(leaf, /^ {2}write_collector_services$/m, 'a leaf runs the collectors the watch boxes run');
   assert.match(leaf, /^ {2}leaf_services=\(dfo-ops-units dfo-ops-database prometheus-node-exporter alloy\)$/m);
-  for (const name of ['trust', 'github', 'discord', 'watch', 'unwatch']) {
+  for (const name of ['trust', 'discord', 'watch', 'unwatch']) {
     assert.match(commandBranch(name), /^ {2}refuse_on_leaf$/m, `${name} refuses a leaf`);
   }
+  assert.match(commandBranch('github'), /if \[ "\$\{BOX_ROLE:-\}" = leaf \] && \[ -z "\$\{PUBLIC_NAME:-\}" \]; then/);
+});
+
+test("watch leaves: a leaf's own Prometheus shows its alerts and sends none", { skip: bashMissing }, () => {
+  const config = (role) =>
+    runFunctions(
+      ['peer_trusted', 'watched_leaves', 'unit_enabled', 'local_http_probes', 'write_probe_job', 'write_prometheus_config'],
+      [
+        `BOX_ROLE=${role}`,
+        'BOX_NAME=beta-box OPS_DIRECTORY=/etc/dfo-ops TLS_DIRECTORY=/none/tls LEAF_DIRECTORY=/none/leaves',
+        'BETA_DIRECTORY=/none/beta EXPORTER_PORT=9100 PROMETHEUS_ADDRESS=127.0.0.1:9090',
+        'ALERTMANAGER_ADDRESS=127.0.0.1:9093 BLACKBOX_ADDRESS=127.0.0.1:9115',
+        "PUBLIC_HTTP_PROBES=('https://beta.example/|beta page') PUBLIC_TLS_PROBES=('gs.example:443|beta game server')",
+        // The config is checked and installed by tools the test stands in for: the check passes, the install prints it.
+        'promtool() { return 0; }',
+        'install() { cat "$3"; }',
+      ].join('\n'),
+      'write_prometheus_config',
+    );
+  const leaf = config('leaf');
+  assert.equal(leaf.status, 0, leaf.stderr);
+  assert.match(leaf.stdout, /^rule_files:\n {2}- \/etc\/dfo-ops\/rules\.yml$/m);
+  assert.match(leaf.stdout, /job_name: node-self/);
+  assert.doesNotMatch(leaf.stdout, /alerting:|alertmanager/);
+  const watchBox = config('');
+  assert.equal(watchBox.status, 0, watchBox.stderr);
+  assert.match(watchBox.stdout, /^alerting:\n {2}alert_relabel_configs:/m);
+  assert.match(watchBox.stdout, /job_name: alertmanager/);
 });
 
 test("watch leaves: a leaf's Alloy sends its journal to each watcher's door, under that watcher's certificate", () => {
@@ -123,6 +158,8 @@ test("watch leaves: a leaf's Alloy sends its journal to each watcher's door, und
   assert.match(alloy, /for watcher_certificate in "\$WATCHER_DIRECTORY"\/\*\.pem; do/);
   assert.match(alloy, /url += "https:\/\/\$watcher_ip:\$LOKI_PEER_PORT\/loki\/api\/v1\/push"/);
   assert.match(alloy, /ca_file += "\$watcher_certificate"/);
-  assert.doesNotMatch(alloy, /LOKI_ADDRESS/, 'a leaf keeps no Loki of its own');
+  // Its own Loki takes the lines only on a leaf with a view of its own.
+  assert.match(alloy, /if \[ -n "\$\{PUBLIC_NAME:-\}" \]; then\n {4}cat >> "\$next_file" <<EOF\n\nloki\.source\.journal "to_self"/);
+  assert.equal(alloy.match(/LOKI_ADDRESS/g)?.length, 1);
   assert.match(commandBranch('leaf-trust'), /-checkip "\$watcher_ip"/);
 });

@@ -4,8 +4,8 @@ Both boxes, the game server and the CI box, run the same watch. Prometheus keeps
 Grafana shows both, and Alertmanager sends the alerts to Discord. Each box keeps itself and the other, so when one box
 is down the other still shows it. Each box's Grafana is a web page behind GitHub sign-in: `watch.daggerfalljs.dev` on
 the game server and `ci-watch.daggerfalljs.dev` on the CI box. The scripts in `infra/ops/` set it up and are safe to
-run again. Players never meet it. A third box, the beta's, is a leaf: both boxes read it, and it runs no watch of
-its own (A box the watch reads, below).
+run again. Players never meet it. A third box, the beta's, is a leaf: both boxes read it and send its alerts, and
+it shows itself at `watch.beta.daggerfalljs.dev` (A box the watch reads, below).
 
 ## What runs on each box
 
@@ -110,34 +110,42 @@ and the level. Grafana's Explore, with the Loki source, searches every line of b
 
 **A leaf** is a box both boxes read without being their peer, such as the beta's own box, `beta-box`. It runs
 node_exporter, the collectors' update and reboot check, `dfo-ops-units`, `dfo-ops-database` and Alloy. It runs no
-Prometheus, Alertmanager, Loki or Grafana, and adds no site to Caddy. Its drives are its host's to watch.
+Alertmanager, since the two boxes send its alerts. Its drives are its host's to watch.
+
+**A leaf's own view.** With `PUBLIC_NAME` and `GITHUB_USERS`, a leaf also keeps its figures and logs in a Prometheus
+and a Loki of its own, and shows them on its own Grafana at that name, behind GitHub sign-in. The beta's box does,
+at `watch.beta.daggerfalljs.dev`. Its Prometheus evaluates the same rules, so its dashboard shows what fires, but it
+sends nothing. It also asks each of the beta's services on the box. The view costs the box about 0.8 GB.
 
 - **Its figures.** Port 9100 answers the two boxes alone, over TLS with the leaf's own certificate. Each box reads it
   as the job `node-<name>`, so its alerts lose which box read them, and the cluster sends each once.
 - **Its logs.** Alloy reads the journal once for each box and sends each line to that box's log door on 3101, which
   lets in the leaf's own key.
-- **Its services.** Each box asks the beta's public names, wherever they point. Nothing asks a leaf's relay
-  processes one by one, but a stopped or failed unit still raises its alert.
+- **Its services.** Each box asks the beta's public names, wherever they point. Only the leaf's own view asks its
+  relay processes one by one, but a stopped or failed unit raises its alert at both boxes.
 - **A box whose beta left.** Its beta's units are off at boot, and the next run of `setup`, `trust` or `watch` drops
   their probes, so the stopped copy raises no alert.
 
-On the leaf, `leaf` sets it up from `BOX_NAME` and `WATCHER_IPS`, and `leaf-trust IP` takes a box's certificate. On
-each box, `watch NAME IP` takes the leaf's certificate, and `unwatch NAME` stops reading it.
+On the leaf, `leaf` sets it up from `BOX_NAME` and `WATCHER_IPS`, with `PUBLIC_NAME` and `GITHUB_USERS` for its view,
+and `leaf-trust IP` takes a box's certificate. Its view signs in as a box's does, with an OAuth app of its own and
+`github`. On each box, `watch NAME IP` takes the leaf's certificate, and `unwatch NAME` stops reading it.
 
 ```
 scp -r infra/ops debian@LEAF:
-ssh debian@LEAF "sudo BOX_NAME=beta-box WATCHER_IPS=<game server>,<CI box> bash ops/ops-box.sh leaf"
+ssh debian@LEAF "sudo BOX_NAME=beta-box WATCHER_IPS=<game server>,<CI box> PUBLIC_NAME=watch.beta.daggerfalljs.dev \
+  GITHUB_USERS=<login> bash ops/ops-box.sh leaf"
 ssh debian@LEAF cat /etc/dfo-ops/tls/cert.pem | ssh debian@GAME_SERVER sudo bash ops/ops-box.sh watch beta-box <leaf>
 ssh debian@LEAF cat /etc/dfo-ops/tls/cert.pem | ssh ubuntu@CI_BOX sudo bash ops/ops-box.sh watch beta-box <leaf>
 ssh debian@GAME_SERVER cat /etc/dfo-ops/tls/cert.pem | ssh debian@LEAF sudo bash ops/ops-box.sh leaf-trust <game server>
 ssh ubuntu@CI_BOX cat /etc/dfo-ops/tls/cert.pem | ssh debian@LEAF sudo bash ops/ops-box.sh leaf-trust <CI box>
+ssh -t debian@LEAF sudo bash ops/ops-box.sh github
 ssh debian@LEAF sudo bash ops/box-upkeep.sh
 ```
 
 ## Upkeep
 
-`infra/ops/box-upkeep.sh` keeps each box easy to look after, a leaf too. Run it as root, with sudo from an account that signs in
-by key.
+`infra/ops/box-upkeep.sh` keeps each box easy to look after, a leaf too. Run it as root, with sudo from an account
+that signs in by key.
 
 - **Tools for an incident**: `lsof`, `strace`, `sar`, `tmux`, `mtr`, `iotop` and `ncdu`.
 - **Upgrades that take effect.** Upgrades install on their own each day. needrestart then restarts each service still
