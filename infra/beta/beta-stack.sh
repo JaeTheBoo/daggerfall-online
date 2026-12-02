@@ -601,3 +601,10 @@ if [ "$g" != 200 ]; then
   echo "== FAILED: the game server's room workers were not all up within two minutes: ${gs:-no answer}" >&2
   exit 1
 fi
+
+# Live's bot answers at the realm's accounts name, as Cloudflare's deploy points it each time. The services are up
+# whatever Discord says, so a refusal is only reported: Discord refuses until that name points at this box.
+if [ "$REALM" = live ] && [ -z "$VAULT_AT" ]; then
+  echo "== the Discord bot"
+  bash "$APP/infra/beta/discord-point.sh" || echo "== Discord was not pointed at $ACCOUNTS_HOST: run discord-point.sh once it answers here"
+fi

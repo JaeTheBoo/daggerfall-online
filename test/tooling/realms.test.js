@@ -1,7 +1,7 @@
 // A box serves one realm, the beta or live, and the same stack scripts stand up either. realms.mjs is the one table of
 // their names, realm.sh reads and guards the box's record of its realm, and every script that runs from a copy
-// outside the checkout reads the same record. Live keeps the Discord bot and Patreon the beta blanks, and lets any
-// member of the server in.
+// outside the checkout reads the same record. Live keeps every setting of Cloudflare's configs, at live's addresses,
+// and lets any member of the server in.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -90,32 +90,63 @@ test('the stacks record their realm once their checks pass and before they write
   }
 });
 
-test("live's account config keeps the Discord bot and Patreon, lets any member of the server in and names live's own addresses; the beta's is as it was", () => {
+/** Every `NAME = value` line a config sets, in order, comments left out. */
+const settingsOf = (toml) => [...uncommented(toml).matchAll(/^([A-Z][A-Z_0-9]*) = (.*)$/gm)].map((m) => [m[1], m[2]]);
+/** Cloudflare's addresses in a value, as live's config names them. */
+const atLive = (value) =>
+  value
+    .replaceAll('https://daggerfall-accounts.mackcothran.workers.dev', `https://${REALM_HOSTS.live.accounts}`)
+    .replaceAll('https://daggerfall-online.mackcothran.workers.dev', `https://${REALM_HOSTS.live.relay}`);
+
+/**
+ * That live's config holds every setting Cloudflare's does, at Cloudflare's value with live's addresses, and sets no
+ * name twice. `own` names the settings the box sets for itself.
+ */
+function holdsEverySetting(cloudflare, live, own = []) {
+  const ours = settingsOf(live);
+  const names = ours.map(([name]) => name);
+  assert.deepEqual(names.filter((name, at) => names.indexOf(name) !== at), [], 'no setting is named twice');
+  const kept = new Map(ours);
+  let compared = 0;
+  for (const [name, value] of settingsOf(cloudflare)) {
+    if (own.includes(name)) continue;
+    assert.equal(kept.get(name), atLive(value), `live keeps ${name}`);
+    compared++;
+  }
+  assert.ok(compared > 15, `the comparison read the settings (${compared})`);
+  assert.equal(uncommented(live).includes('workers.dev'), false, "no Cloudflare address is left in live's");
+}
+
+test("live's account config keeps every setting Cloudflare's holds, the staff lists too, and lets any member of the server in at live's own addresses", () => {
   const cloudflare = read('server-account/wrangler.toml');
   const live = betaAccountToml(cloudflare, { realm: 'live' });
   const beta = betaAccountToml(cloudflare);
-  assert.equal(uncommented(live).includes('workers.dev'), false, "no Cloudflare address is left in live's");
+  holdsEverySetting(cloudflare, live);
   assert.equal(valueOf(live, 'GS_GRANT_AUDIENCE'), 'live');
   assert.equal(valueOf(beta, 'GS_GRANT_AUDIENCE'), 'beta');
-  for (const name of ['DISCORD_MOD_CHANNEL', 'DISCORD_PUBLIC_KEY', 'DISCORD_MODERATORS', 'DISCORD_INVITE_URL', 'PATREON_CLIENT_ID', 'PATREON_TIERS']) {
-    assert.equal(valueOf(live, name), valueOf(cloudflare, name), `live keeps ${name}`);
+  assert.ok(valueOf(cloudflare, 'MODERATOR_HANDLES'), "Cloudflare's config names moderators, so keeping them is read");
+  for (const name of ['DISCORD_MOD_CHANNEL', 'DISCORD_PUBLIC_KEY', 'DISCORD_MODERATORS', 'PATREON_CLIENT_ID', 'PATREON_TIERS', 'MODERATOR_HANDLES', 'OWNER_KEYS', 'DUNGEON_MASTER_HANDLES']) {
     assert.equal(valueOf(beta, name), '', `the beta blanks ${name}`);
   }
+  assert.equal(valueOf(beta, 'DISCORD_INVITE_URL'), valueOf(cloudflare, 'DISCORD_INVITE_URL'), 'the beta keeps the invite');
+  assert.equal(valueOf(beta, 'FOUNDER_HANDLES'), valueOf(cloudflare, 'FOUNDER_HANDLES'), 'the beta keeps the title lists');
   assert.deepEqual([valueOf(live, 'DISCORD_LOGIN'), valueOf(live, 'DISCORD_LOGIN_ROLES'), valueOf(live, 'DISCORD_LOGIN_ANY_MEMBER')], ['only', '', 'on'], 'any member gets in');
   assert.deepEqual([valueOf(beta, 'DISCORD_LOGIN_ROLES'), valueOf(beta, 'DISCORD_LOGIN_ANY_MEMBER')], [BETA_DISCORD.roles.join(','), null], 'the beta keeps its roles');
   assert.equal(valueOf(live, 'DISCORD_ADMIN_ROLES'), BETA_DISCORD.admins.join(','), 'the same admins');
   const addresses = discordAddressesOf('live');
   assert.deepEqual([valueOf(live, 'DISCORD_LOGIN_REDIRECT'), valueOf(live, 'DISCORD_LOGIN_PAGE'), valueOf(live, 'STAFF_DISCORD_PAGE')], [addresses.redirect, addresses.page, addresses.staffPage]);
   assert.equal(addresses.redirect, 'https://accounts.daggerfalljs.dev/v1/auth/discord/callback');
-  for (const list of ['OWNER_HANDLES', 'OWNER_KEYS', 'MODERATOR_HANDLES', 'DEVELOPER_HANDLES', 'REPORT_READER_HANDLES', 'CLAUDE_ORDER_HANDLES']) assert.equal(valueOf(live, list), '', `no staff list on live either: ${list}`);
+  assert.throws(() => betaAccountToml(cloudflare, { realm: 'live', developers: ['someone'] }), /live keeps Cloudflare's DEVELOPER_HANDLES/);
 });
 
-test("live's relay config keeps the Discord roles its events ping and sends the dungeons to live's own game server", () => {
+test("live's relay config keeps every setting Cloudflare's holds, the boss count's line too, and sends the dungeons to live's own game server", () => {
   const cloudflare = read('server/wrangler.toml');
   const live = betaRelayToml(cloudflare, 'PUBKEY', { realm: 'live' });
-  assert.equal(uncommented(live).includes('workers.dev'), false);
-  assert.equal(valueOf(live, 'GATE_DISCORD_ROLE'), valueOf(cloudflare, 'GATE_DISCORD_ROLE'));
-  assert.equal(valueOf(betaRelayToml(cloudflare, 'PUBKEY'), 'GATE_DISCORD_ROLE'), '', 'the beta pings no live role');
+  const beta = betaRelayToml(cloudflare, 'PUBKEY');
+  holdsEverySetting(cloudflare, live, ['IDENTITY_PUBLIC_KEY']);
+  assert.equal(valueOf(live, 'IDENTITY_PUBLIC_KEY'), 'PUBKEY', "the box's own key");
+  assert.equal(valueOf(beta, 'GATE_DISCORD_ROLE'), '', 'the beta pings no live role');
+  assert.match(beta, /^BOSS_BODY = ".*enforce.*"$/m, 'the beta counts bodies');
   assert.equal(valueOf(live, 'GAME_SERVER_FOES'), gameServerUrlOf('live'));
   assert.equal(valueOf(live, 'MOD_FEED_URL'), `https://${REALM_HOSTS.live.accounts}/v1/mod/feed`);
 });

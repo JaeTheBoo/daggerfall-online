@@ -1,9 +1,9 @@
-// A realm's own wrangler configs (REALM, beta or live: realms.mjs), made from Cloudflare's: the realm's addresses, and
-// every staff list blank but the title lists, as Discord's roles make the staff. The beta blanks the Discord bot's and
-// Patreon's settings too, so it never speaks in live's server; live keeps them. Run from the repository's root. It
-// always writes the account service's, which takes only grants signed for its realm; `--relay <identity public key>`
-// writes the relay's too, which believes tokens signed by that key. `--tide` writes no config: it prints the realm's
-// Season and seats settings for the game server's file.
+// A realm's own wrangler configs (REALM, beta or live: realms.mjs), made from Cloudflare's with the realm's addresses.
+// Live keeps every other setting Cloudflare's config holds. The beta blanks every staff list but the title lists, and
+// the Discord bot's and Patreon's settings, so no live name is staff there and it never speaks in live's server. Run
+// from the repository's root. It always writes the account service's, which takes only grants signed for its realm;
+// `--relay <identity public key>` writes the relay's too, which believes tokens signed by that key. `--tide` writes no
+// config: it prints the realm's Season and seats settings for the game server's file.
 // The relay leaves the dungeons' foes to the game server only under GS_FOES=1, as the server runs them only then. The
 // game server counts a seat's skill uses only in the rooms it serves, so a run whose relay and game server disagree on
 // that stops before it deploys (servedRoomsWrong).
@@ -19,7 +19,7 @@ const toRealm = (s, realm) =>
     .replaceAll('https://daggerfall-accounts.mackcothran.workers.dev', `https://${REALM_HOSTS[realm].accounts}`)
     .replaceAll('https://daggerfall-online.mackcothran.workers.dev', `https://${REALM_HOSTS[realm].relay}`);
 const live = (s) => s.split('\n').filter((l) => !/^\s*#/.test(l) && l.includes('workers.dev')).length;
-/** The boss fights' body count with enforce on, at the first line (net/bossBody.js BODY_DEFAULT). */
+/** The beta's boss fights' body count, enforce on at the first line (net/bossBody.js BODY_DEFAULT). */
 const BETA_BOSS_BODY = '{"enforce":true,"body":{"depth":1,"perS":0.05},"hull":{"depth":0.15,"perS":0.012}}';
 /** A realm's game server, as a page joins it. @param {keyof typeof REALM_HOSTS} realm */
 export const gameServerUrlOf = (realm) => `wss://${REALM_HOSTS[realmOf(realm)].gameServer}`;
@@ -135,14 +135,14 @@ export const BETA_TITLE_LISTS = Object.freeze([
 ]);
 
 /**
- * A realm's account service config from Cloudflare's text: the realm's addresses, every staff list blank but the
- * title lists (BETA_TITLE_LISTS), the realm's audience for the game server's grants (src/net/gsGrantLaw.js), so a
- * batch signed for one realm opens in no other, and the homes' door (HOME_DOOR, src/net/realm/vaultWire.js).
- * The beta also blanks the Discord bot's and Patreon's settings; live keeps them. With a Discord application named,
- * Discord is the only way in (betaDiscordVars). `developers` are the realm's own (betaDevelopersOf), and none of its
- * names is Cloudflare's word. `ownMode` is the relay's own `OWN_MODE`, so the service reads the skills' mode the homes
- * read (renownServed.js). `eventKills` is the relay's own `EVENT_KILLS`: at `server` the service pays a Maul only on
- * the relay's proof.
+ * A realm's account service config from Cloudflare's text: the realm's addresses, the realm's audience for the game
+ * server's grants (src/net/gsGrantLaw.js), so a batch signed for one realm opens in no other, and the homes' door
+ * (HOME_DOOR, src/net/realm/vaultWire.js). Live keeps Cloudflare's lists, which grant no power where Discord is the
+ * only way in (titles.js powerList) but keep their names from a new account. The beta blanks every staff list but the
+ * title lists (BETA_TITLE_LISTS) and the Discord bot's and Patreon's settings. With a Discord application named,
+ * Discord is the only way in (betaDiscordVars). `developers` are the beta's own (betaDevelopersOf). `ownMode` is the
+ * relay's own `OWN_MODE`, so the service reads the skills' mode the homes read (renownServed.js). `eventKills` is the
+ * relay's own `EVENT_KILLS`: at `server` the service pays a Maul only on the relay's proof.
  * @param {string} toml @param {{ door?: string, developers?: string[], signIn?: string, ownMode?: string, eventKills?: string, realm?: keyof typeof REALM_HOSTS }} [opts]
  */
 export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn = 'only', ownMode = 'page', eventKills = 'page', realm = 'beta' } = {}) {
@@ -151,10 +151,11 @@ export function betaAccountToml(toml, { door = 'refuse', developers = [], signIn
   if (!BETA_SIGN_IN_MODES.includes(signIn)) throw new Error(`DISCORD_LOGIN is ${BETA_SIGN_IN_MODES.join(' or ')}, not ${signIn}`);
   if (!OWN_MODE_TEXT.test(ownMode)) throw new Error(`OWN_MODE is words of a-z, 0-9 and : , _ . -, not ${ownMode}`);
   if (!EVENT_KILLS_MODES.includes(eventKills)) throw new Error(`EVENT_KILLS is ${EVENT_KILLS_MODES.join(', ')}, not ${eventKills}`);
+  if (realm === 'live' && developers.length) throw new Error('BETA_DEVELOPERS names the beta\'s developers: live keeps Cloudflare\'s DEVELOPER_HANDLES');
   let a = toRealm(toml, realm);
-  a = a.replace(/^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm, (line, name) => (BETA_TITLE_LISTS.includes(name) ? line : `${name} = ""`));
   // The server's invite stays in both (DISCORD_INVITE_URL): it grants nothing, and the page's /discord link asks for it.
   if (realm === 'beta') {
+    a = a.replace(/^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm, (line, name) => (BETA_TITLE_LISTS.includes(name) ? line : `${name} = ""`));
     a = blank(a, /^(DISCORD_(?:MOD_CHANNEL|PUBLIC_KEY|MODERATORS)) = ".*"$/gm);
     a = blank(a, /^(PATREON_(?:CLIENT_ID|TIERS|CAMPAIGN_ID)) = ".*"$/gm);
   }
@@ -196,15 +197,18 @@ export function betaDiscordVars(discord = BETA_DISCORD, mode = 'only', realm = '
 /**
  * A realm's relay config from Cloudflare's text. `pub` is the identity public key it believes; `gsFoes` says the
  * realm's game server runs the dungeons' foes, so the relay hosts no layout foe on a client (server/src/gsDungeons.js).
- * The beta blanks the Discord roles and threads its events would ping; live keeps them.
+ * Live keeps Cloudflare's settings. The beta blanks the Discord roles and threads its events would ping, and counts
+ * bodies: a boss's blow the relay lands is a fall there. Live keeps Cloudflare's BOSS_BODY line, and a developer sets
+ * the count at run time (`/relay bossBody`), as on Cloudflare.
  * @param {string} toml @param {string} pub @param {{ gsFoes?: boolean, realm?: keyof typeof REALM_HOSTS }} [opts]
  */
 export function betaRelayToml(toml, pub, { gsFoes = true, realm = 'beta' } = {}) {
   let r = toRealm(toml, realmOf(realm));
-  if (realm === 'beta') r = blank(r, /^([A-Z_]*_DISCORD_(?:ROLE|THREAD)) = ".*"$/gm);
+  if (realm === 'beta') {
+    r = blank(r, /^([A-Z_]*_DISCORD_(?:ROLE|THREAD)) = ".*"$/gm);
+    r = r.replace(/^BOSS_BODY = ".*"$/m, `BOSS_BODY = ${JSON.stringify(BETA_BOSS_BODY)}`);
+  }
   r = r.replace(/^IDENTITY_PUBLIC_KEY = ".*"$/m, `IDENTITY_PUBLIC_KEY = "${pub}"`);
-  // The box counts bodies: a boss's blow the relay lands is a fall there (Cloudflare's line stays the hub's to set).
-  r = r.replace(/^BOSS_BODY = ".*"$/m, `BOSS_BODY = ${JSON.stringify(BETA_BOSS_BODY)}`);
   if (gsFoes) r = r.replace(/^\[vars\]$/m, `[vars]\nGAME_SERVER_FOES = "${gameServerUrlOf(realm)}"`);
   return r;
 }
@@ -242,6 +246,7 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
   const who = realm === 'live' ? 'any member of the server gets in' : `${BETA_DISCORD.roles.length} roles get in`;
   console.log(`-- sign-in: ${BETA_DISCORD.clientId ? `${way}, ${who}` : 'as before, no Discord application named'}`);
   console.log(`-- the Discord bot and Patreon: ${realm === 'live' ? "on, as Cloudflare's config names them" : 'off'}`);
+  if (realm === 'live') console.log("-- staff lists: Cloudflare's, kept; they grant no power where Discord is the only way in");
   const staff = a.match(/^(?:OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES) = (?!""$).*$/gm);
   let left = live(a);
 
@@ -259,6 +264,6 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
     left += live(r);
   }
   console.log(`-- Cloudflare addresses left in the ${realm} configs: ${left}`);
-  // the realm's own developers are one of those lines; any other is a name Cloudflare's config left in
-  console.log(`-- staff handles left: ${(staff?.length ?? 0) - (developers.length ? 1 : 0)}; the realm's own developers: ${developers.length}`);
+  // the beta's own developers are one of those lines; any other is a name Cloudflare's config left in
+  if (realm === 'beta') console.log(`-- staff handles left: ${(staff?.length ?? 0) - (developers.length ? 1 : 0)}; the beta's own developers: ${developers.length}`);
 }
