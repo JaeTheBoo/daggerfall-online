@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   planOf, storePorts, storeConfig, workerConfig, soloConfig, hostPort, cronFires, parseEnvFile,
-  CTL_KEY_VAR, STORE_CAPNP_HOST, D1_OBJECT, R2_OBJECT,
+  CTL_KEY_VAR, STORE_CAPNP_HOST, D1_OBJECT, R2_OBJECT, FORWARDED_PROTO_HEADER,
 } from '../../infra/accounts/layout.mjs';
 import { settingsOf, envsOf, mergeMetrics, quantileMs, jobsLine, withSettingsDoor, SETTINGS_DOOR_SERVICE } from '../../infra/accounts/run.mjs';
 import hop, { readsOnly } from '../../infra/accounts/storeHop.js';
@@ -99,6 +99,16 @@ test('one process binds the store\'s services directly, as wrangler dev does', (
   assert.deepEqual(worker.durableObjectStorage, { localDisk: 'do-disk' });
   assert.equal(byName(cfg.services, 'do-disk').disk.path, '/s/v3/do');
   assert.equal(byName(cfg.services, 'objects'), undefined);
+});
+
+test("the public socket takes the browser's scheme from the header Caddy sets, in every layout (mutant: the header dropped)", () => {
+  const services = { 'daggerfall-online': 'http://127.0.0.1:8788' };
+  const layouts = { workers: workerConfig(plan(), { services }, SRC), solo: soloConfig(plan(), { state: '/s', services }, SRC) };
+  for (const [layout, config] of Object.entries(layouts)) {
+    const publicSocket = byName(config.sockets, 'http');
+    assert.equal(publicSocket.http.forwardedProtoHeader, FORWARDED_PROTO_HEADER, `${layout}: the public socket`);
+  }
+  assert.equal(FORWARDED_PROTO_HEADER.toLowerCase(), 'x-forwarded-proto', "the header Caddy's reverse_proxy sets");
 });
 
 test("the box's settings door is bound as SETTINGS_DOOR only where the box names it, and reached at its own address", () => {

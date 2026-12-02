@@ -1,0 +1,29 @@
+[
+  {
+    "name": "HTTPS-ORIGIN-the-header-dropped",
+    "file": "infra/accounts/layout.mjs",
+    "old": "http: PUBLIC_HTTP, service: { name: 'accounts' } }",
+    "new": "http: {}, service: { name: 'accounts' } }",
+    "tests": [
+      "test/tooling/accountprocs.test.js"
+    ]
+  },
+  {
+    "name": "HTTPS-ORIGIN-the-header-unread",
+    "file": "infra/accounts/node/host.mjs",
+    "old": "const scheme = req.headers[FORWARDED_PROTO_HEADER.toLowerCase()] === 'https' ? 'https' : 'http';",
+    "new": "const scheme = 'http';",
+    "tests": [
+      "test/server/accounthost.test.js"
+    ]
+  },
+  {
+    "name": "HTTPS-ORIGIN-any-word-taken",
+    "file": "infra/accounts/node/host.mjs",
+    "old": "req.headers[FORWARDED_PROTO_HEADER.toLowerCase()] === 'https' ? 'https' : 'http'",
+    "new": "req.headers[FORWARDED_PROTO_HEADER.toLowerCase()] ? 'https' : 'http'",
+    "tests": [
+      "test/server/accounthost.test.js"
+    ]
+  }
+]
