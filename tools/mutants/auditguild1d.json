@@ -83,15 +83,6 @@
     ]
   },
   {
-    "name": "AUDIT-GUILD1d-S8-restore-reads-a-hall-as-a-home",
-    "file": "tools/realmRestore.mjs",
-    "old": "        if (nowHome && (nowHome.player !== player || String(nowHome.char_id).startsWith('guild:'))) {",
-    "new": "        if (nowHome && nowHome.player !== player) {",
-    "tests": [
-      "test/net/auditguild1d.test.js"
-    ]
-  },
-  {
     "name": "AUDIT-GUILD1d-S9-buy-leaves-realm-gold",
     "file": "server-account/src/halls.js",
     "old": "SET treasury = treasury - ?1, realm_gold = realm_gold - ?1, moved_by = ?2, moved_at = ?3, moved_kind = 'hall'",

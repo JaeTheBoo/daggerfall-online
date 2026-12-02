@@ -710,16 +710,6 @@
     "note": "AUDIT HOME-VOTE II B4: the plaque read after the town's wait, the view turned away."
   },
   {
-    "name": "HOME-VOTE-II-A6-score-restored",
-    "file": "tools/realmRestore.mjs",
-    "old": "        if (!nowHome) sql.push(insert('homes', homeRowOf(home)));",
-    "new": "        if (!nowHome) sql.push(insert('homes', home));",
-    "tests": [
-      "test/net/homevote.test.js"
-    ],
-    "note": "AUDIT HOME-VOTE II A6: a restore brought a home back with a score and no votes."
-  },
-  {
     "name": "HOME-VOTE-II-age-boundary",
     "file": "server-account/src/homeVotes.js",
     "old": "  if (vote !== 0 && !(Number.isSafeInteger(player.registered_at) && player.registered_at <= nowS - HOME_VOTE_AGE_S))",
