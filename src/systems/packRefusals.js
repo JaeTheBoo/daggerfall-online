@@ -4,21 +4,23 @@
 // screen. A piece the home refuses is never gone with no word.
 import { hudText } from './notify.js';
 import { itemLongName } from './item/itemInfo.js';
+import { t } from './textManager.js';
 
-/** Why the home refused a piece, as the player reads it. A reason not named here reads as `source`. */
+/** Why the home refused a piece, as the player reads it, in their language when it is read. A reason not named here
+ *  reads as `source`. */
 export const REFUSED_WHY = Object.freeze({
-  law: 'The game does not make a piece like it.',
-  gold: 'You did not have the gold it costs.',
-  gone: 'It had already left your pack.',
-  changed: 'It changed after you put it down.',
-  source: 'The server does not know where it came from.',
-  wait: 'Its owner never let it go.',
-  kept: 'It comes back when the quest step that gives it is done.',
-  save: 'The server has no record of it in your pack.',
-  broker: 'The Broker does not sell it today.',
-  embers: 'The server holds no record of the embers it cost.',
-  spent: 'The server gave it once already.',
-  panoply: 'The server holds no record that this character bought it this week.',
+  get law() { return t('realm.pack.why.law', 'The game does not make a piece like it.'); },
+  get gold() { return t('realm.pack.why.gold', 'You did not have the gold it costs.'); },
+  get gone() { return t('realm.pack.why.gone', 'It had already left your pack.'); },
+  get changed() { return t('realm.pack.why.changed', 'It changed after you put it down.'); },
+  get source() { return t('realm.pack.why.source', 'The server does not know where it came from.'); },
+  get wait() { return t('realm.pack.why.wait', 'Its owner never let it go.'); },
+  get kept() { return t('realm.pack.why.kept', 'It comes back when the quest step that gives it is done.'); },
+  get save() { return t('realm.pack.why.save', 'The server has no record of it in your pack.'); },
+  get broker() { return t('realm.pack.why.broker', 'The Broker does not sell it today.'); },
+  get embers() { return t('realm.pack.why.embers', 'The server holds no record of the embers it cost.'); },
+  get spent() { return t('realm.pack.why.spent', 'The server gave it once already.'); },
+  get panoply() { return t('realm.pack.why.panoply', 'The server holds no record that this character bought it this week.'); },
 });
 
 /** A piece's name as the inventory shows it, or its own field's. @param {any} it */
@@ -29,7 +31,7 @@ function nameOf(it) {
   } catch {
     // a record the names cannot read is named by its own field
   }
-  return typeof it?.name === 'string' && it.name.trim() ? it.name : 'a piece';
+  return typeof it?.name === 'string' && it.name.trim() ? it.name : t('realm.pack.aPiece', 'a piece');
 }
 
 /**
@@ -43,8 +45,9 @@ export function refusedLine(refused) {
   const why = Object.hasOwn(REFUSED_WHY, first.no) ? REFUSED_WHY[/** @type {keyof typeof REFUSED_WHY} */ (first.no)] : REFUSED_WHY.source;
   const what = first.n > 1 ? `${nameOf(first.it)} (${first.n})` : nameOf(first.it);
   const more = gone.length - 1;
-  const and = more === 0 ? '' : more === 1 ? ' and one more piece' : ` and ${more} more pieces`;
-  return `The server took back ${what}${and}. ${why}`;
+  return more === 0
+    ? t('realm.pack.tookBack', 'The server took back {what}. {why}', { what, why })
+    : t('realm.pack.tookBackMore', 'The server took back {what} {more, plural, one {and one more piece} other {and # more pieces}}. {why}', { what, more, why });
 }
 
 /**
@@ -57,8 +60,9 @@ export function unsoldLine(back) {
   const one = kept[0];
   const what = one.n > 1 ? `${nameOf(one.it)} (${one.n})` : nameOf(one.it);
   const more = kept.length - 1;
-  const and = more === 0 ? '' : more === 1 ? ' and one more piece' : ` and ${more} more pieces`;
-  return `The counter could not buy ${what}${and}. ${more === 0 && one.n === 1 ? 'It is' : 'They are'} back in your pack.`;
+  return more === 0
+    ? t('realm.pack.unsold', 'The counter could not buy {what}. {single, select, yes {It is} other {They are}} back in your pack.', { what, single: one.n === 1 ? 'yes' : 'no' })
+    : t('realm.pack.unsoldMore', 'The counter could not buy {what} {more, plural, one {and one more piece} other {and # more pieces}}. They are back in your pack.', { what, more });
 }
 
 /** Tells the player the line for sold pieces put back, if there is one. @param {{ it: any, n: number }[]} back */

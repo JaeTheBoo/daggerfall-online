@@ -38,6 +38,7 @@ const ROUTED = {
   'src/characters/nameHelper.js': 1,
   'src/combat/formulas.js': 2,
   'src/combat/weapon/weaponRig.js': 3,
+  'src/net/gsLootLane.js': 1,   // the game server's too-far refusal, DFU's own youAreTooFarAway
   'src/player/activate.js': 2,
   'src/player/climbing.js': 1,
   'src/player/interactionMode.js': 5,

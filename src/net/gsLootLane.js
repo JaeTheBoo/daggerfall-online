@@ -5,23 +5,30 @@
 // roll of this player's own bonus waits here until the room's loot next composes the container, and so do the ids
 // of the pieces it granted. The server's own list of each container is kept here too: the room's loot shows that
 // list and rolls none of its own. A new welcome opens a new lane, so what this page asked the last one is asked again.
+import { t, localizedText } from '../systems/textManager.js';
 
 /** The most granted pieces' ids the lane holds; the oldest goes first. */
 export const GS_LOOT_UIDS_KEPT = 256;
 /** What a player reads when the server refused a take, by the server's reason: where the player stands, a list
  *  that changed under the take, a piece of its own that is spent, a body the room holds no more. Any other
  *  reason reads as the room's own refusal does. */
-export const GS_REFUSED_TEXT = new Map([
-  ['far', 'You are too far away...'],
-  ['wall', 'You cannot reach that from here.'],
-  ['placed', 'Wait a moment, then take it again.'],
-  ['dead', 'You cannot take that now.'],
-  ['unread', 'Wait a moment, then take it again.'],
-  ['stale', 'This has changed. Close it and open it again.'],
-  ['skew', 'This has changed. Close it and open it again.'],
-  ['bonus', 'That piece is no longer here for you.'],
-  ['unborn', 'There is nothing left to take here.'],
-]);
+const GS_REFUSED_WORDS = Object.freeze({
+  far: () => localizedText('youAreTooFarAway', 'You are too far away...'),
+  wall: () => t('gs.loot.refused.wall', 'You cannot reach that from here.'),
+  placed: () => t('gs.loot.refused.wait', 'Wait a moment, then take it again.'),
+  dead: () => t('gs.loot.refused.dead', 'You cannot take that now.'),
+  unread: () => t('gs.loot.refused.wait', 'Wait a moment, then take it again.'),
+  stale: () => t('gs.loot.refused.changed', 'This has changed. Close it and open it again.'),
+  skew: () => t('gs.loot.refused.changed', 'This has changed. Close it and open it again.'),
+  bonus: () => t('gs.loot.refused.bonus', 'That piece is no longer here for you.'),
+  unborn: () => t('gs.loot.refused.empty', 'There is nothing left to take here.'),
+});
+/** Read as a map of the reasons: each line in the player's language at the moment it is read. */
+export const GS_REFUSED_TEXT = Object.freeze({
+  get: (/** @type {string} */ why) =>
+    Object.hasOwn(GS_REFUSED_WORDS, why) ? GS_REFUSED_WORDS[/** @type {keyof typeof GS_REFUSED_WORDS} */ (why)]() : undefined,
+  values: () => Object.values(GS_REFUSED_WORDS).map((read) => read()),
+});
 /** The least time between two asks for one container's bonus, and the most asks one generation of it gets. The
  *  server answers no open it refused (out of reach, or a body it does not trust yet), so a later open asks again. */
 export const GS_BONUS_ASK_MS = 2000;

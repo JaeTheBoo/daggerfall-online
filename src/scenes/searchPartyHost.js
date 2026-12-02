@@ -46,7 +46,7 @@ import { playerEntity } from '../characters/playerEntity.js';
 import { randomEpitaph } from '../systems/gravestoneLore.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { searchAsks, searchToldOf } from '../systems/stockLists.js';
-import { SEARCH_AWAY_TEXT } from './searchRoom.js';
+import { searchAwayText } from './searchRoom.js';
 import { silverFindAt } from '../systems/silverFinds.js';
 import { worldMinutes, sharedClockOn } from '../systems/worldTick.js';
 import { isCellRoom } from '../net/wire.js';
@@ -166,7 +166,7 @@ export function createSearchParty(host) {
         key,
         source,
         () => activateGrave(g, mode),
-        () => setMidScreenText(SEARCH_AWAY_TEXT),
+        () => setMidScreenText(searchAwayText()),
       )
     )
       return true;

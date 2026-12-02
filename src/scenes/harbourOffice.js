@@ -566,17 +566,19 @@ export function createHarbourOffice(deps) {
       return { ok: true, text: `You have marked this cache already: ${site.words}.` };
     if (L.wasRaised?.(site.id))
       return { ok: true, text: `This cache was raised long ago. The chart is worth no more than its parchment.` }; // AUDIT CAPTAIN'S SEA B8: the same chart, read again, paid again
-    if (!L.markChart(site)) return { ok: false, text: 'Your charts are full of marks. Raise a cache first.' };
+    if (!L.markChart(site)) return { ok: false, text: chartsFullText() };
     return {
       ok: true,
       text: `You mark the chart's cache on your own charts: ${site.words}. Sail there and your lookout will find it.`,
     };
   }
+  /** What the player reads when every chart already holds a mark. */
+  const chartsFullText = () => t('sea.chart.full', 'Your charts are full of marks. Raise a cache first.');
   /** A chart read by the home's act, its site marked on the yes; either answer said. */
   async function readHeld(item, site) {
     const known = L.charts().some((c) => c.id === site.id) || L.wasRaised?.(site.id);
     if (!known && L.charts().length >= CHARTS_MAX)
-      return deps.mid?.('Your charts are full of marks. Raise a cache first.', 4);
+      return deps.mid?.(chartsFullText(), 4);
     const r = await chartReadHeld(item);
     deps.mid?.(r.ok ? chartMarked(site).text : r.text, 5);
   }
