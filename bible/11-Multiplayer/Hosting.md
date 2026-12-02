@@ -47,6 +47,15 @@ between trials (`relay-hold.sh`), and the others wait with it. `RELAY_FORCE=1`, 
 by hand, restarts the relay at once and voids each breach opened before it. `RESTART=all` restarts every service. A
 count or mode the box runs with stays unless the caller names another.
 
+**Hand-run operations.** Four workflows run by hand read or change live's account database: `account-recovery`,
+`guild-grant`, `server-post` and `sd-clears`. Each step goes through the box's operation door (`operation-door.sh`
+makes it; the key is `LIVE_OPERATION_SSH_KEY`). The workflow sends the step's name and its inputs as `NAME=value`
+lines (`operation-call.sh`), never SQL. The door's one command lets in only a step `operations.mjs` names, with the
+inputs that step reads, each once and on one line. It waits out a running deploy, then runs `operations.mjs` as dfo
+with nothing else in its environment. That runs the step's tested tool from the deployed checkout and sends the
+statement to the account store's own D1 port, the one the service's workers reach the database by. The answer prints
+as `wrangler d1 execute --json` printed it, so each workflow's summary reads it unchanged.
+
 **Backups** of the box's state go to the CI box every 15 minutes and before each deploy (`infra/backup/`,
 `Backups.md`). **Live's accounts and saves** come off Cloudflare onto the box with `infra/live-move/`
 (`Live-Move.md`).

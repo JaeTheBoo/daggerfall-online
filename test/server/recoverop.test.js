@@ -141,18 +141,18 @@ test('RECOVER-OP: the tool refuses anything that is not a username or not a hash
   assert.ok(await verifyPassword(codeForHashing(printed), printedHash, { subtle }), 'the printed code opens the printed hash');
 });
 
-test('RECOVER-OP the workflow: run by hand only, its inputs reach the scripts as environment and never spliced into a run line, the statement is the tool\'s, the deploy\'s queue, and a run that changed no row fails', () => {
+test('RECOVER-OP the workflow: run by hand only, its inputs reach the scripts as environment and never spliced into a run line, the tool checks them before the box is asked, the step goes through live\'s operation door with both by name, a queue of its own, and a run that changed no row fails', () => {
   const wf = src('.github/workflows/account-recovery.yml');
   const on = /\non:\n([\s\S]*?)\n\S/.exec(wf)?.[1] ?? '';
   assert.match(on, /^ {2}workflow_dispatch:/);
   assert.doesNotMatch(on, /push:|pull_request|schedule:/);
   assert.equal(wf.match(/\$\{\{ inputs\./g)?.length, 2, 'the two inputs, each read once');
   assert.match(wf, /\n {6}HANDLE: \$\{\{ inputs\.handle \}\}\n {6}HASH: \$\{\{ inputs\.hash \}\}\n/);
-  assert.match(wf, /node tools\/reissueRecoveryCode\.mjs --sql "\$HANDLE" "\$HASH" > "\$RUNNER_TEMP\/reissue\.sql"/);
-  assert.match(wf, /\nconcurrency:\n {2}group: account-deploy\n {2}cancel-in-progress: false\n/);
+  assert.match(wf, /node tools\/reissueRecoveryCode\.mjs --sql "\$HANDLE" "\$HASH" > \/dev\/null/);
+  assert.match(wf, /\nconcurrency:\n {2}group: account-recovery\n {2}cancel-in-progress: false\n/);
   assert.match(wf, /\npermissions:\n {2}contents: read\n/);
-  assert.doesNotMatch(wf, /d1 create|migrations apply/, 'it creates and migrates nothing');
-  assert.match(wf, /d1 execute "\$DB_NAME" --remote --json --command "\$\(cat "\$RUNNER_TEMP\/reissue\.sql"\)"/);
+  assert.doesNotMatch(wf, /wrangler|CLOUDFLARE|d1 create|migrations apply/, 'nothing of Cloudflare');
+  assert.match(wf, /\n {10}DOOR_KEY: \$\{\{ secrets\.LIVE_OPERATION_SSH_KEY \}\}\n {8}run: \|\n {10}set -euo pipefail\n {10}out=\$\(bash infra\/beta\/operation-call\.sh account-recovery reissue HANDLE HASH\)\n/);
   assert.match(wf, /if \[ "\$n" != "1" \]; then\n\s+echo "::error::no registered account is named \$HANDLE - nothing was changed"\n\s+exit 1/);
   assert.match(wf, /never the code itself/);
 });

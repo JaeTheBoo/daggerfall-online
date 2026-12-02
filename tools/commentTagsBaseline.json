@@ -7036,7 +7036,7 @@
  "test/tooling/rel8_updates.test.js": 2,
  "test/tooling/relwin1.test.js": 2,
  "test/tooling/selfswap.test.js": 1,
- "test/tooling/serverpost_send.test.js": 3,
+ "test/tooling/serverpost_send.test.js": 2,
  "test/tooling/ships2_bake.test.js": 1,
  "test/tooling/ste_notes.test.js": 1,
  "test/tooling/storecache.test.js": 1,

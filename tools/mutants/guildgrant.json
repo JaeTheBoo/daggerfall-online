@@ -108,5 +108,15 @@
       "test/tooling/guildgrant.test.js"
     ],
     "note": "The dry run would write the award."
+  },
+  {
+    "name": "GUILDGRANT-the-gold-not-sent",
+    "file": ".github/workflows/guild-grant.yml",
+    "old": "operation-call.sh guild-grant grant GUILD GOLD)",
+    "new": "operation-call.sh guild-grant grant GUILD)",
+    "tests": [
+      "test/tooling/guildgrant.test.js",
+      "test/tooling/operationdoor.test.js"
+    ]
   }
 ]
