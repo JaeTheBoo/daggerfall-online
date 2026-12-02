@@ -70,19 +70,19 @@ export function runHeldCourt(d) {
       raiseRepForSentence(d.entity, court);
       heldStandingBack(d.entity, court);
       d.release({ reposition: false });
-      d.box(new ChoiceWindow({ lines: d.lines(cr.x, 'Your guild has arranged your release.', court) }));
+      d.box(new ChoiceWindow({ lines: d.lines(cr.x, t('court.held.released', 'Your guild has arranged your release.'), court) }));
       return;
     }
     const plea = (/** @type {number} */ p) => d.step(() => plead(d, court, p));
     d.box(new ChoiceWindow({
-      lines: [d.macros(d.text(TEXT_COURT_START, 'You stand accused. How do you plead?')[0] ?? '', court)],
+      lines: [d.macros(d.text(TEXT_COURT_START, t('court.held.accused', 'You stand accused. How do you plead?'))[0] ?? '', court)],
       options: [
-        { code: 'KeyG', label: 'G - guilty', action: plea(PLEAS.guilty) },
-        { code: 'KeyN', label: 'N - not guilty', action: d.step(() => d.box(new ChoiceWindow({
-          lines: d.text(TEXT_HOW_CONVINCE, 'How will you convince the court?'),
+        { code: 'KeyG', label: t('court.held.pleaGuilty', 'G - guilty'), action: plea(PLEAS.guilty) },
+        { code: 'KeyN', label: t('court.held.notGuilty', 'N - not guilty'), action: d.step(() => d.box(new ChoiceWindow({
+          lines: d.text(TEXT_HOW_CONVINCE, t('court.held.convince', 'How will you convince the court?')),
           options: [
-            { code: 'KeyD', label: 'D - debate (Etiquette)', action: plea(PLEAS.debate) },
-            { code: 'KeyL', label: 'L - lie (Streetwise)', action: plea(PLEAS.lie) },
+            { code: 'KeyD', label: t('court.held.pleaDebate', 'D - debate (Etiquette)'), action: plea(PLEAS.debate) },
+            { code: 'KeyL', label: t('court.held.pleaLie', 'L - lie (Streetwise)'), action: plea(PLEAS.lie) },
           ],
         }))) },
       ],
@@ -141,12 +141,12 @@ function plead(d, court, p) {
       raiseRepForSentence(d.entity, court, { acquitted: true });
       heldStandingBack(d.entity, court);
       d.release();
-      d.box(new ChoiceWindow({ lines: d.lines(TEXT_FREE_TO_GO, 'The court finds you not guilty. You are free to go.', court) }));
+      d.box(new ChoiceWindow({ lines: d.lines(TEXT_FREE_TO_GO, t('court.held.free', 'The court finds you not guilty. You are free to go.'), court) }));
       return;
     }
     const result = v.o === 'prison' ? { outcome: 'prison', days: v.d } : { outcome: v.o };
     if (v.o === 'banished') return banishedHeld(d, result, court, v.bu);
     if (p === PLEAS.guilty) return d.finish(result, court);
-    d.box(new ChoiceWindow({ lines: d.lines(TEXT_FOUND_GUILTY, 'The court finds you guilty.', court) }), d.step(() => d.finish(result, court)));
+    d.box(new ChoiceWindow({ lines: d.lines(TEXT_FOUND_GUILTY, t('court.held.guilty', 'The court finds you guilty.'), court) }), d.step(() => d.finish(result, court)));
   }));
 }

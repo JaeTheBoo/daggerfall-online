@@ -10634,6 +10634,51 @@
   "tr": "369b767b96fe",
   "by": "claude-in-session"
  },
+ "court.held.accused": {
+  "en": "9e0570bf14b3",
+  "tr": "bd59911056e5",
+  "by": "claude-in-session"
+ },
+ "court.held.convince": {
+  "en": "f82c10c0040c",
+  "tr": "93ffc47cf53c",
+  "by": "claude-in-session"
+ },
+ "court.held.free": {
+  "en": "2984104f5c40",
+  "tr": "bb02f31199d3",
+  "by": "claude-in-session"
+ },
+ "court.held.guilty": {
+  "en": "8324bb52bde8",
+  "tr": "3af75c970cb2",
+  "by": "claude-in-session"
+ },
+ "court.held.notGuilty": {
+  "en": "336bee40263c",
+  "tr": "2f0f2ddff014",
+  "by": "claude-in-session"
+ },
+ "court.held.pleaDebate": {
+  "en": "563d5a20b195",
+  "tr": "b768b3f5a7c4",
+  "by": "claude-in-session"
+ },
+ "court.held.pleaGuilty": {
+  "en": "52509fe4ccdc",
+  "tr": "1319dc6e82e3",
+  "by": "claude-in-session"
+ },
+ "court.held.pleaLie": {
+  "en": "23807fdd6576",
+  "tr": "0edfb50d512a",
+  "by": "claude-in-session"
+ },
+ "court.held.released": {
+  "en": "8f98dc4249da",
+  "tr": "d1417b61187e",
+  "by": "claude-in-session"
+ },
  "credits.ambientText.terms": {
   "en": "9a9906c28b67",
   "tr": "08460a9cc16e",
@@ -16324,6 +16369,11 @@
   "tr": "f07753b7c308",
   "by": "claude-in-session"
  },
+ "gfx.boot.preparing": {
+  "en": "e2fe817450f9",
+  "tr": "0988ffa925ef",
+  "by": "claude-in-session"
+ },
  "gfx.fix.button": {
   "en": "69086bb69eff",
   "tr": "4ad05ed0ae45",
@@ -17047,6 +17097,56 @@
  "gs.calm.line": {
   "en": "11497386c74f",
   "tr": "3ada3d91fd6a",
+  "by": "claude-in-session"
+ },
+ "gs.loot.refused.bonus": {
+  "en": "51cb322e54a3",
+  "tr": "8e2668b34c02",
+  "by": "claude-in-session"
+ },
+ "gs.loot.refused.changed": {
+  "en": "3a09cbae63a4",
+  "tr": "2b708edae68f",
+  "by": "claude-in-session"
+ },
+ "gs.loot.refused.dead": {
+  "en": "d93f0ac6ca46",
+  "tr": "85aa430fc83f",
+  "by": "claude-in-session"
+ },
+ "gs.loot.refused.empty": {
+  "en": "c8d337555911",
+  "tr": "3c745d15aba9",
+  "by": "claude-in-session"
+ },
+ "gs.loot.refused.wait": {
+  "en": "00d6465844cc",
+  "tr": "eff540fa36c7",
+  "by": "claude-in-session"
+ },
+ "gs.loot.refused.wall": {
+  "en": "82b0421991a9",
+  "tr": "e81962262089",
+  "by": "claude-in-session"
+ },
+ "gs.magic.refused": {
+  "en": "9b080d6175dc",
+  "tr": "ec5735557e47",
+  "by": "claude-in-session"
+ },
+ "gs.words.blowRefused": {
+  "en": "ab72f9ce8c13",
+  "tr": "dd6ae969624f",
+  "by": "claude-in-session"
+ },
+ "gs.words.bodyAway": {
+  "en": "1b3eb405512e",
+  "tr": "f120d588db68",
+  "by": "claude-in-session"
+ },
+ "gs.words.unservedBody": {
+  "en": "5933de6c4775",
+  "tr": "ebe073d736e4",
   "by": "claude-in-session"
  },
  "guild.act.notMember": {
@@ -28399,6 +28499,11 @@
   "tr": "4eed3629fe66",
   "by": "claude-in-session"
  },
+ "naval.cache.hauled": {
+  "en": "7b949c0ae8e1",
+  "tr": "12988a2b9bd1",
+  "by": "claude-in-session"
+ },
  "naval.class.fishingSkiff": {
   "en": "7038dbd7a355",
   "tr": "0b5f2893190d",
@@ -28617,6 +28722,16 @@
  "naval.deck.unknown": {
   "en": "b3de5b2ab831",
   "tr": "1c5aa3142de1",
+  "by": "claude-in-session"
+ },
+ "naval.delivery.refused": {
+  "en": "03fb90b61186",
+  "tr": "bb3a180a7b54",
+  "by": "claude-in-session"
+ },
+ "naval.delivery.stowed": {
+  "en": "074467909947",
+  "tr": "2232473805ec",
   "by": "claude-in-session"
  },
  "naval.figurehead.apply": {
@@ -29702,6 +29817,11 @@
  "net.online.waitingAccount": {
   "en": "f66a6e147e2c",
   "tr": "09897c665024",
+  "by": "claude-in-session"
+ },
+ "net.restart.soon": {
+  "en": "49fe0010b183",
+  "tr": "27158f94645a",
   "by": "claude-in-session"
  },
  "net.safety.actBan": {
@@ -39094,14 +39214,114 @@
   "tr": "9ce3bd4224c8",
   "by": "claude-in-session"
  },
+ "realm.pack.aPiece": {
+  "en": "dc47a3fbca06",
+  "tr": "fec17870c975",
+  "by": "claude-in-session"
+ },
+ "realm.pack.tookBack": {
+  "en": "0fc9b21e5d53",
+  "tr": "7182e002c778",
+  "by": "claude-in-session"
+ },
+ "realm.pack.tookBackMore": {
+  "en": "a41d8caccff7",
+  "tr": "527bfec40fd3",
+  "by": "claude-in-session"
+ },
+ "realm.pack.unsold": {
+  "en": "97264c2c13aa",
+  "tr": "d9e5e42019ca",
+  "by": "claude-in-session"
+ },
+ "realm.pack.unsoldMore": {
+  "en": "59828c2fd1eb",
+  "tr": "8b68a99443b7",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.broker": {
+  "en": "ad87a8b5a1a4",
+  "tr": "a06da41967a3",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.changed": {
+  "en": "2419189dc79d",
+  "tr": "b2e71b96b950",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.embers": {
+  "en": "14e356e2ceff",
+  "tr": "b63de7b25eb1",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.gold": {
+  "en": "51becc3c8be5",
+  "tr": "0b618b8583f2",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.gone": {
+  "en": "f9b9428e5806",
+  "tr": "6216b4a357b3",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.kept": {
+  "en": "5a2d0aac7f8a",
+  "tr": "f82689268d33",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.law": {
+  "en": "b38f28b5ed83",
+  "tr": "84b917ddb023",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.panoply": {
+  "en": "cae798ddd598",
+  "tr": "930f777de41a",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.save": {
+  "en": "77d54fca98b5",
+  "tr": "aa5b2647c3bf",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.source": {
+  "en": "f4ea512d831e",
+  "tr": "7d0eae489d8e",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.spent": {
+  "en": "1fcd51eec1f5",
+  "tr": "2eadd7641656",
+  "by": "claude-in-session"
+ },
+ "realm.pack.why.wait": {
+  "en": "a0b73c793afa",
+  "tr": "529c963ef53f",
+  "by": "claude-in-session"
+ },
  "realm.private": {
   "en": "40c5934fafa7",
   "tr": "f7e1caca1c95",
   "by": "claude-in-session"
  },
+ "realm.raise.nextRest": {
+  "en": "223551841d97",
+  "tr": "d5d485fcc7df",
+  "by": "claude-in-session"
+ },
+ "realm.raise.wait": {
+  "en": "9dcace736425",
+  "tr": "f71adbb58dc0",
+  "by": "claude-in-session"
+ },
  "realm.roll.stopped": {
   "en": "a642f33d01cd",
   "tr": "ad2a7fe2e7b2",
+  "by": "claude-in-session"
+ },
+ "realm.search.away": {
+  "en": "8ebe009d7fff",
+  "tr": "ad6038e5dc09",
   "by": "claude-in-session"
  },
  "realm.service.cheap": {
@@ -44202,6 +44422,11 @@
  "shop.terms": {
   "en": "0c8a9a95e21a",
   "tr": "5627e1f9adf9",
+  "by": "claude-in-session"
+ },
+ "shop.theft.unheard": {
+  "en": "43121f148484",
+  "tr": "1537a4250a3f",
   "by": "claude-in-session"
  },
  "shop.tier.exclusive": {

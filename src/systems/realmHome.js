@@ -87,7 +87,7 @@ export function stampedText(/** @type {string} */ text, /** @type {string} */ ma
   return typeof text === 'string' && text.startsWith('{') && text.endsWith('}') ? `${text.slice(0, -1)},${tag}}` : text;
 }
 /** A stamp's word, `<mark>.<count>`, read back as `{ mark, n }`, or null. */
-export function stampOf(/** @type {unknown} */ word) {
+function stampOf(/** @type {unknown} */ word) {
   const m = typeof word === 'string' ? STAMP_RE.exec(word) : null;
   return m ? { mark: m[1], n: Number(m[2]) } : null;
 }

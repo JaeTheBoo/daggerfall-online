@@ -8,6 +8,7 @@
 // never a frame. Without the extension nothing is started: a link queued ahead would hold the next GL read.
 import { parallelCompile, startPrograms, startedDone } from './glProgram.js';
 import { idleTurn } from './idleTurn.js';
+import { t } from '../systems/textManager.js';
 import { EL_LANE, enhancedLightingOn, syncLightingLane } from './enhancedLighting.js';
 import { airOn, airPassPrograms, airVolLinear } from './airPass.js';
 import {
@@ -198,7 +199,7 @@ export async function laneWhenBuilt(
     startPrograms(gl, reads);
     const from = clock();
     for (let waited = false; !startedDone(gl, reads) && clock() - from < LANE_WAIT_MS; waited = true) {
-      if (!waited) told?.('preparing the graphics');
+      if (!waited) told?.(t('gfx.boot.preparing', 'preparing the graphics'));
       await wait();
     }
   }

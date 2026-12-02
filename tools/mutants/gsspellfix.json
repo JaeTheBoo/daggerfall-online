@@ -407,8 +407,8 @@
   {
     "name": "GSSF-a-silenced-cast-said-to-fizzle",
     "file": "src/scenes/gsMagicHost.js",
-    "old": "      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : SPELL_REFUSED_TEXT);\n",
-    "new": "      if (v.no) setMidScreenText(SPELL_REFUSED_TEXT);\n",
+    "old": "      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : spellRefusedText());\n",
+    "new": "      if (v.no) setMidScreenText(spellRefusedText());\n",
     "tests": [
       "test/server/gameserver_silencedline.test.js"
     ]
@@ -416,7 +416,7 @@
   {
     "name": "GSSF-every-refused-cast-said-silenced",
     "file": "src/scenes/gsMagicHost.js",
-    "old": "      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : SPELL_REFUSED_TEXT);\n",
+    "old": "      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : spellRefusedText());\n",
     "new": "      if (v.no) setMidScreenText(silencedText());\n",
     "tests": [
       "test/server/gameserver_silencedline.test.js"

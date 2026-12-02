@@ -10,8 +10,11 @@ import { Parser } from '../../src/systems/quest/parser.js';
 import { setQuestHome, questMintLaid } from '../../src/systems/questHome.js';
 import { questAskOf } from '../../server/src/homeQuests.js';
 import { QUEST_FILES, questSource, loadTables } from '../qlSources.mjs';
+import { magicWithoutFiles } from '../magicStandIn.mjs';
 
 const judgeCtx = await judgeSetup({ arena2: process.env.ARENA2_PATH });
+// an artifact is minted off MAGIC.DEF: with no game files, DFU's own table stands in for it
+magicWithoutFiles();
 const judged = (/** @type {any} */ body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), judgeCtx).body;
 const SEED = '00000000000000aa';
 const ask = (s, more = {}) => ({ k: QUEST_ROLL_KIND, s, sd: SEED, n: 3, lv: 7, f: 0, rp: 1000, ...more });

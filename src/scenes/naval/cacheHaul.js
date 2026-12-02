@@ -4,10 +4,15 @@
 // and lays the lots in the pack (scenes/seaHeld.js), and nothing is rolled here; else the lots are the page's own.
 import { CACHE_LOTS } from '../../systems/naval/seaActs.js';
 import { STRONGBOX_KEY, STRONGBOX_RARITY_TIER } from '../../systems/naval/navalPlunder.js';
+import { t } from '../../systems/textManager.js';
 
 /** The haul's words. @param {number} gold @param {number} things @param {boolean} swim @param {boolean} over */
 const hauledWords = (gold, things, swim, over) =>
-  `You ${swim ? 'drag' : 'haul'} up the cache: ${gold ? `${gold} gold and ` : ''}${things} ${things === 1 ? 'thing' : 'things'}${over ? ' (more than you can carry)' : ''}.`;
+  t(
+    'naval.cache.hauled',
+    'You {swim, select, yes {drag} other {haul}} up the cache: {paid, select, yes {{gold} gold and } other {}}{things, plural, one {# thing} other {# things}}{over, select, yes { (more than you can carry)} other {}}.',
+    { swim: swim ? 'yes' : 'no', paid: gold ? 'yes' : 'no', gold, things, over: over ? 'yes' : 'no' },
+  );
 
 /**
  * The cache of site `site` hauled: `deps` the naval host's (`hold`, `captain`, `say`), `give(items)` its items into the

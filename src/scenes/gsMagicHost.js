@@ -17,6 +17,7 @@ import { allyCastable } from '../systems/allyCast.js';
 import { spellKey, carriedPart, usedPart, readGsGain, readGsSpell, readGsFx, GS_BOOK_MAX, GS_CAST_N_MAX, GS_GIFT_MATES_MAX, GS_CAST_ON_MAX } from '../net/gsWire.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { targetAimPoint } from '../characters/enemy/enemyTargets.js';
+import { t } from '../systems/textManager.js';
 import { CAPSULE_HEIGHT } from '../player/motor.js';
 
 /**
@@ -39,6 +40,7 @@ export function castOneShot(foe, spell, magic, at, playerFeet, playerHeight) {
 
 /** What a player reads when the server refused a cast: it lands nothing, and its magicka is given back. */
 export const SPELL_REFUSED_TEXT = 'Your spell fizzles.';
+export const spellRefusedText = () => t('gs.magic.refused', SPELL_REFUSED_TEXT);
 /** The casts whose cost this page keeps until the server's word of each comes. */
 export const SERVED_COSTS_KEPT = 32;
 
@@ -259,7 +261,7 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
         if (owed) entity.magicka = Math.max(0, Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) - owed));
       }
       // a cast the server refused for a silence it holds says the silence, as the page's own gate does
-      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : SPELL_REFUSED_TEXT);
+      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : spellRefusedText());
       return true;
     },
     /** The last cast whose verdict this page applied, 0 for none. */

@@ -7,13 +7,14 @@ import { stockAskOf } from '../net/realm/stockBook.js';
 import { stockOriginOf, stockSession } from './stockLists.js';
 import { serverCounts } from './practiceDoor.js';
 import { packRead, PACK_WATCH_MS } from './packWatch.js';
+import { t } from './textManager.js';
 import { SKILLS } from './skills.js';
 
 /** How many times a cupboard's theft is asked while its pieces have not reached the home yet. */
 export const THEFT_TRIES = 3;
 
 /** What a thief who got no answer from the server is told: nothing moved. */
-export const theftUnheardText = () => 'You hesitate, and take nothing.';
+export const theftUnheardText = () => t('shop.theft.unheard', 'You hesitate, and take nothing.');
 
 /** Whether the server judges a theft of `basket`. @param {any[]} basket */
 export function theftServed(basket) {
