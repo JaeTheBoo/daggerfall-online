@@ -130,8 +130,11 @@ test('TIME1 the tool: tools/skyCutover.mjs lists the aligned instants, and says 
   assert.ok(next > SWITCH.fromMs && near(skyLawOf([...SKY_SEGMENTS, { fromMs: next, minutesPerMs: RATE48 }]).minutesAt(next), skyClassicMinutes(next)), 'the new row: after the last, no jump where it starts');
 });
 
-test('TIME1 the bundles: the relay never reaches the sky (RELAY_VERSION is not moved by it); the account service does, through the professions\' day, and its deploy filter names it', () => {
-  assert.ok(!graph('server/src/index.js').includes('src/net/skyLaw.js'), 'the relay bundles no sky');
+test('TIME1 the bundles: the relay reaches the sky only through its homes\' laws (a node\'s day, a road\'s pace), never the wire; the account service does, through the professions\' day, and its deploy filter names it', () => {
+  // The homes judge a node's day and a road's pace on the sky's own clock, so a change to the sky moves RELAY_VERSION.
+  const relay = graph('server/src/index.js');
+  const skyReaders = relay.filter((file) => /\.m?js$/.test(file) && /from '[^']*skyLaw\.js'/.test(rd(file))).sort();
+  assert.deepEqual(skyReaders, ['src/net/nodeLaw.js', 'src/net/realm/roadLaw.js'], 'the relay reaches the sky through the homes\' two laws alone');
   assert.ok(graph('server-account/src/index.js').includes('src/net/skyLaw.js'), 'the account service bundles it (nodeLaw.js dayDate)');
   assert.match(rd('.github/workflows/account-deploy.yml'), /- "src\/net\/skyLaw\.js"/);
   assert.doesNotMatch(rd('src/net/wire.js'), /skyLaw|SKY_SEGMENTS/, "the wire's bytes are the relay's: the sky is not in them");
