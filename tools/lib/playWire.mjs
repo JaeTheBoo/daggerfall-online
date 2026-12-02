@@ -26,7 +26,8 @@ export const botName = (n, persona) => `${BOT_NAME_PREFIX} ${persona.slice(0, 1)
 const LOOK = Object.freeze({ race: 'Breton', gender: 'female', faceIndex: 1, items: [] });
 
 /** A piece as one short line: what a forger changes, for the journal and the cheats' checks. @param {any} it */
-export const pieceLine = (it) => `${it?.uid ?? '-'}:${it?.group}/${it?.templateIndex}${it?.material != null ? ` m${it.material}` : ''}${(it?.enchantments ?? []).length ? ` e${it.enchantments.length}` : ''} c${it?.currentCondition ?? '-'}/${it?.maxCondition ?? '-'}${(it?.stackCount ?? 1) > 1 ? ` x${it.stackCount}` : ''}`;
+export const pieceLine = (it) =>
+  `${it?.uid ?? '-'}:${it?.group}/${it?.templateIndex}${it?.material != null ? ` m${it.material}` : ''}${(it?.enchantments ?? []).length ? ` e${it.enchantments.length}` : ''} c${it?.currentCondition ?? '-'}/${it?.maxCondition ?? '-'}${(it?.stackCount ?? 1) > 1 ? ` x${it.stackCount}` : ''}`;
 
 /**
  * One bot's character on the wire. `targets` are the stack's addresses, `journal(row)` keeps a row, `ids` the bot's
@@ -62,7 +63,16 @@ export class WireChar {
 
   /** A row on the journal for this bot. @param {Record<string, unknown>} row */
   note(row) {
-    this.journal(journalSafe({ at: Date.now(), bot: this.n, persona: this.persona, ch: this.id, ...(this.cheat ? { cheat: this.cheat } : {}), ...row }));
+    this.journal(
+      journalSafe({
+        at: Date.now(),
+        bot: this.n,
+        persona: this.persona,
+        ch: this.id,
+        ...(this.cheat ? { cheat: this.cheat } : {}),
+        ...row,
+      }),
+    );
   }
 
   /** A call timed and journaled: `kind` the act's kind, `sent` what went (no secret), `call` the call. */
@@ -76,8 +86,18 @@ export class WireChar {
     }
     const ms = Date.now() - t0;
     // a sign-up's or a boot's answer holds the guest's secret or the whole save: only whether it went is kept
-    const said = quiet ? { ok: answer?.ok !== false && answer?.error == null, ...(answer?.error ? { error: answer.error } : {}) } : shortAnswer(answer);
-    this.note({ t: 'act', kind, sent, answer: said, verdict: answerVerdict(kind, quiet ? said : answer, sent), ms, ...more });
+    const said = quiet
+      ? { ok: answer?.ok !== false && answer?.error == null, ...(answer?.error ? { error: answer.error } : {}) }
+      : shortAnswer(answer);
+    this.note({
+      t: 'act',
+      kind,
+      sent,
+      answer: said,
+      verdict: answerVerdict(kind, quiet ? said : answer, sent),
+      ms,
+      ...more,
+    });
     return answer;
   }
 
@@ -96,7 +116,15 @@ export class WireChar {
     const c = await this.timed('realmCreate', { name: this.name }, () => realmCreate(this.io, this.name, null));
     if (!c?.ok) throw new Error(`no realm character (${c?.error})`);
     this.id = c.data.id;
-    const rs = createRealmSession({ io: this.io, id: c.data.id, lease: c.data.lease, seq: c.data.seq ?? 0, gzip: c.data.gzip === true, hidden: () => false, watchHidden: () => {} });
+    const rs = createRealmSession({
+      io: this.io,
+      id: c.data.id,
+      lease: c.data.lease,
+      seq: c.data.seq ?? 0,
+      gzip: c.data.gzip === true,
+      hidden: () => false,
+      watchHidden: () => {},
+    });
     const first = await this.timed('firstSave', {}, () => rs.checkpoint(firstSave(c.data.id)));
     if (!first?.ok) throw new Error(`the first save did not land (${first?.error})`);
   }
@@ -113,19 +141,29 @@ export class WireChar {
           if (typeof e.data !== 'string' || !e.data.startsWith('{"t":"rolled"')) return;
           try {
             const f = JSON.parse(e.data);
-            if (Number.isSafeInteger(f.qy) && Number.isSafeInteger(f.pa)) wire.terms = { qy: f.qy, pa: f.pa, seat: f.seat };
-          } catch { /* not a frame */ }
+            if (Number.isSafeInteger(f.qy) && Number.isSafeInteger(f.pa))
+              wire.terms = { qy: f.qy, pa: f.pa, seat: f.seat };
+          } catch {
+            /* not a frame */
+          }
         });
       }
     };
-    const boot = await this.timed('homeBoot', {}, () => openHomeBoot({ io: this.io, id: this.id, relay: this.targets.relay, WS: HomeWS }), true);
+    const boot = await this.timed(
+      'homeBoot',
+      {},
+      () => openHomeBoot({ io: this.io, id: this.id, relay: this.targets.relay, WS: HomeWS }),
+      true,
+    );
     if (!boot?.ok) throw new Error(`no home (${boot?.error})`);
     this.save = boot.snap;
     this.claims = boot.claims;
     // the quests' seed and next roll the home said at hello, which a page takes its quests on
     this.qs = boot.qs ?? null;
     // the page's character is restored from the home's save: its pools are the save's, as the server counts them
-    if (this.entity) for (const k of ['health', 'maxHealth', 'magicka', 'maxMagicka', 'fatigue']) if (Number.isFinite(this.save?.[k])) this.entity[k] = this.save[k];
+    if (this.entity)
+      for (const k of ['health', 'maxHealth', 'magicka', 'maxMagicka', 'fatigue'])
+        if (Number.isFinite(this.save?.[k])) this.entity[k] = this.save[k];
     this.lost = null;
     const onLost = (/** @type {any} */ why) => {
       this.lost = why;
@@ -139,7 +177,13 @@ export class WireChar {
       if (ch?.x || ch?.b) placePieces(this.save, ch);
       if (ch?.a) piecesLaidIn(this.save, ch);
       if (ch?.m) servedPiecesAdded(this.save, ch);
-      this.note({ t: 'told', kind: 'change', c: ch?.c ?? 0, p: ch?.p ?? 0, pieces: !!(ch?.x || ch?.b || ch?.a || ch?.m) });
+      this.note({
+        t: 'told',
+        kind: 'change',
+        c: ch?.c ?? 0,
+        p: ch?.p ?? 0,
+        pieces: !!(ch?.x || ch?.b || ch?.a || ch?.m),
+      });
     };
     s.onSentenced = (f) => {
       this.note({ t: 'told', kind: 'sentenced' });
@@ -166,7 +210,17 @@ export class WireChar {
   enter(room, pose = this.pose) {
     this.pose = { ...pose };
     if (!this.presence) {
-      this.presence = new OnlineSession({ url: this.targets.relay, name: this.name, look: LOOK, id: this.rid, secret: this.rsecret, mintToken: this.minter, WebSocketImpl: this.RelayWS, wave: reconnectWave(), wire2: true });
+      this.presence = new OnlineSession({
+        url: this.targets.relay,
+        name: this.name,
+        look: LOOK,
+        id: this.rid,
+        secret: this.rsecret,
+        mintToken: this.minter,
+        WebSocketImpl: this.RelayWS,
+        wave: reconnectWave(),
+        wire2: true,
+      });
     }
     const was = this.room;
     this.room = room;
@@ -190,7 +244,13 @@ export class WireChar {
   /** `o.mayWait`: an honest claim the server may hold for a cause not yet come; `o.mayRefuse`: one it may refuse. */
   gain(cs, sp = 0, o = {}) {
     const claims = cs.map((x) => ({ i: x.i ?? this.nextId(), ...x }));
-    return this.timed('gain', { cs: claims.map((x) => ({ k: x.k, c: x.c, key: x.key })), sp }, () => this.home.gain(claims, sp), false, mayOf(o));
+    return this.timed(
+      'gain',
+      { cs: claims.map((x) => ({ k: x.k, c: x.c, key: x.key })), sp },
+      () => this.home.gain(claims, sp),
+      false,
+      mayOf(o),
+    );
   }
 
   /**
@@ -236,7 +296,9 @@ export class WireChar {
   checkpoint(patch = {}) {
     Object.assign(this.save, patch);
     const text = JSON.stringify(this.save);
-    return this.timed('checkpoint', { gold: this.gold(), items: this.items().length, bytes: text.length }, () => this.home.checkpoint(text));
+    return this.timed('checkpoint', { gold: this.gold(), items: this.items().length, bytes: text.length }, () =>
+      this.home.checkpoint(text),
+    );
   }
 
   /** The page goes: its last save and the home's bye, and its room left, as the title's exit (world.js) goes. */
@@ -244,7 +306,9 @@ export class WireChar {
     if (this.home) await this.checkpoint();
     try {
       this.presence?.leave();
-    } catch { /* gone */ }
+    } catch {
+      /* gone */
+    }
     this.presence = null;
     this.room = null;
     if (!this.home) return;
@@ -256,7 +320,11 @@ export class WireChar {
   /** The page reloads: it leaves, boots again, and the save it holds is the home's own. Answers that save. */
   async relog() {
     const gold = this.gold();
-    const uids = new Set(this.items().map((p) => p.uid).filter(Boolean));
+    const uids = new Set(
+      this.items()
+        .map((p) => p.uid)
+        .filter(Boolean),
+    );
     const room = this.room;
     await this.leave();
     await this.boot();
@@ -266,16 +334,30 @@ export class WireChar {
       await new Promise((r) => setTimeout(r, 1500));
     }
     // what the page held as it went is what the home hands back: an honest page's gold and pieces all come back
-    const back = new Set(this.items().map((p) => p.uid).filter(Boolean));
+    const back = new Set(
+      this.items()
+        .map((p) => p.uid)
+        .filter(Boolean),
+    );
     const missing = [...uids].filter((u) => !back.has(u));
-    this.note({ t: 'expect', what: 'the purse and the pieces kept through a reload', ok: this.gold() === gold && missing.length === 0, found: `gold ${gold} then ${this.gold()}; ${missing.length} of ${uids.size} pieces missing` });
+    this.note({
+      t: 'expect',
+      what: 'the purse and the pieces kept through a reload',
+      ok: this.gold() === gold && missing.length === 0,
+      found: `gold ${gold} then ${this.gold()}; ${missing.length} of ${uids.size} pieces missing`,
+    });
     return this.save;
   }
 }
 
 /** What a pack frame carries, short: counts of each list and the arrivals' kinds. @param {any} f */
 function packSummary(f) {
-  return { as: (f.as ?? []).map((a) => ({ k: a.k, at: a.at, it: pieceLine(a.it) })), of: (f.of ?? []).length, us: (f.us ?? []).length, ws: (f.ws ?? []).length };
+  return {
+    as: (f.as ?? []).map((a) => ({ k: a.k, at: a.at, it: pieceLine(a.it) })),
+    of: (f.of ?? []).length,
+    us: (f.us ?? []).length,
+    ws: (f.ws ?? []).length,
+  };
 }
 
 /** A row's word that the server may answer an honest ask with a refusal or a hold. @param {any} o */

@@ -214,8 +214,8 @@
   {
     "name": "BOSS-TRAITS-the-dungeon-elite-bare",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "    if (e.elite) entity.elite = true;\n    eliteTraits(entity, e.eliteSeed);\n",
-    "new": "    if (e.elite) entity.elite = true;\n",
+    "old": "    eliteTraits(entity, e.eliteSeed);\n    return;",
+    "new": "    return;",
     "tests": [
       "test/scenes/bosstraits_hosts.test.js",
       "test/systems/sd4a_super.test.js"

@@ -30,7 +30,9 @@ export function sheetSliceOf(entity) {
     .slice(0, SHEET_WORN_MAX)
     .map((/** @type {any} */ it) => /** @type {[string, number]} */ ([it.uid, it.equipSlot]));
   // a marker of what a game server holds on the body is that room's, and no part of the sheet
-  const fx = (Array.isArray(entity?.activeEffects) ? entity.activeEffects : []).filter((/** @type {any} */ a) => record(a) && a.served !== true).slice(0, SHEET_FX_MAX);
+  const fx = (Array.isArray(entity?.activeEffects) ? entity.activeEffects : [])
+    .filter((/** @type {any} */ a) => record(a) && a.served !== true)
+    .slice(0, SHEET_FX_MAX);
   return { worn, fx };
 }
 
@@ -57,7 +59,8 @@ export function wornPairsOk(worn) {
 
 /** Whether `worn` is a worn set a game server judged: the pairs, and no slot twice either. @param {unknown} worn */
 export const wornListOk = (worn) =>
-  wornPairsOk(worn) && new Set(/** @type {any[]} */ (worn).map((w) => w[1])).size === /** @type {any[]} */ (worn).length;
+  wornPairsOk(worn) &&
+  new Set(/** @type {any[]} */ (worn).map((w) => w[1])).size === /** @type {any[]} */ (worn).length;
 
 /**
  * `save` with worn set `worn` laid on it, in place: each piece of the pack that carries an id is worn in the slot the

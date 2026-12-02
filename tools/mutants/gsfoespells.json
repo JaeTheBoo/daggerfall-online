@@ -587,8 +587,8 @@
   {
     "name": "GSFS-page-the-home-hears-a-marker",
     "file": "src/net/realm/sheetSlice.js",
-    "old": ".filter((/** @type {any} */ a) => record(a) && a.served !== true)",
-    "new": ".filter(record)",
+    "old": "  const fx = (Array.isArray(entity?.activeEffects) ? entity.activeEffects : [])\n    .filter((/** @type {any} */ a) => record(a) && a.served !== true)\n    .slice(0, SHEET_FX_MAX);",
+    "new": "  const fx = (Array.isArray(entity?.activeEffects) ? entity.activeEffects : []).filter(record).slice(0, SHEET_FX_MAX);",
     "tests": [
       "test/server/gameserver_foespells_page.test.js"
     ]
@@ -1064,8 +1064,8 @@
   {
     "name": "GSFS-a-rider-on-any-spell",
     "file": "src/systems/arcanePowers.js",
-    "old": "if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine || spell.rangeType !== 0) return null;",
-    "new": "if (mine !== 'hierophant') return null;",
+    "old": "  if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine || spell.rangeType !== 0) return null;",
+    "new": "  if (mine !== 'hierophant') return null;",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]
@@ -1073,8 +1073,8 @@
   {
     "name": "GSFS-a-rider-on-a-cast-at-another",
     "file": "src/systems/arcanePowers.js",
-    "old": "|| spell.path !== mine || spell.rangeType !== 0) return null;",
-    "new": "|| spell.path !== mine) return null;",
+    "old": "  if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine || spell.rangeType !== 0) return null;",
+    "new": "  if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine) return null;",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]

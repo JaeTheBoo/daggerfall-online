@@ -11,7 +11,15 @@ import { createWeapon, MATERIALS_BY_MODIFIER } from '../../combat/enemyEquipment
 import { PIECE_FREE_FIELDS } from './pieceBook.js';
 
 /** The escort's terms: a day's base and a level's more, a foe's pay, the most foes, a merchant's cycle, the paces. */
-export const ROAD_ESCORT = Object.freeze({ day: 60, level: 15, fight: 100, foes: 6, cycleDays: 7, calendarMpm: 1.3 / 0.2, walkMpm: 1.3 });
+export const ROAD_ESCORT = Object.freeze({
+  day: 60,
+  level: 15,
+  fight: 100,
+  foes: 6,
+  cycleDays: 7,
+  calendarMpm: 1.3 / 0.2,
+  walkMpm: 1.3,
+});
 
 /**
  * The most an escort pays a character of `level`: every day of a merchant's whole cycle walked, and a fight's most foes.
@@ -27,26 +35,94 @@ export function escortMost(level, nowMs = Date.now()) {
 /** The most coin a caravan counter's purse holds: its quality's (300 a quality) at quality 20. */
 export const COUNTER_PURSE_MOST = 300 * 20;
 /** The groups a General Store's or a Pawn Shop's shelf stocks, and the most of one stack (else one). */
-export const COUNTER_GROUPS = Object.freeze(['Armor', 'Books', 'Gems', 'Jewellery', 'MensClothing', 'Paintings', 'ReligiousItems', 'UselessItems1', 'UselessItems2', 'Weapons', 'WomensClothing']);
+export const COUNTER_GROUPS = Object.freeze([
+  'Armor',
+  'Books',
+  'Gems',
+  'Jewellery',
+  'MensClothing',
+  'Paintings',
+  'ReligiousItems',
+  'UselessItems1',
+  'UselessItems2',
+  'Weapons',
+  'WomensClothing',
+]);
 export const COUNTER_STACK_MOST = Object.freeze({ Weapons: 120, UselessItems2: 99, UselessItems1: 3, Books: 5 });
 /** A shelf's Potion of Healing's worth (healingSupply.js mintHealingPotion). */
 export const COUNTER_POTION_WORTH = 50;
 /** A regular magic item's uses, and each power (`type.param`) at its worth. */
 export const COUNTER_MAGIC_USES = 1500;
 export const COUNTER_MAGIC = Object.freeze({
-  '0.23': 1530, '1.83': 1200, '0.33': 1020, '0.36': 3030, '0.5': 250, '0.19': 1740, '0.18': 900, '0.15': 1020, '6.1': 1000,
-  '0.7': 480, '10.7': 900, '1.41': 170, '9.-1': 1500, '0.40': 130, '0.37': 240, '0.17': 1040, '0.8': 380, '0.29': 1020,
-  '0.28': 2290, '0.4': 330, '0.14': 470, '0.20': 1420, '0.31': 760, '0.25': 840, '0.64': 360, '1.82': 1020, '0.10': 50,
-  '1.84': 1200, '1.85': 1200, '1.86': 1200, '1.87': 1200, '1.88': 1200, '1.89': 1200, '2.55': 4230, '0.35': 2140,
+  '0.23': 1530,
+  '1.83': 1200,
+  '0.33': 1020,
+  '0.36': 3030,
+  '0.5': 250,
+  '0.19': 1740,
+  '0.18': 900,
+  '0.15': 1020,
+  '6.1': 1000,
+  '0.7': 480,
+  '10.7': 900,
+  '1.41': 170,
+  '9.-1': 1500,
+  '0.40': 130,
+  '0.37': 240,
+  '0.17': 1040,
+  '0.8': 380,
+  '0.29': 1020,
+  '0.28': 2290,
+  '0.4': 330,
+  '0.14': 470,
+  '0.20': 1420,
+  '0.31': 760,
+  '0.25': 840,
+  '0.64': 360,
+  '1.82': 1020,
+  '0.10': 50,
+  '1.84': 1200,
+  '1.85': 1200,
+  '1.86': 1200,
+  '1.87': 1200,
+  '1.88': 1200,
+  '1.89': 1200,
+  '2.55': 4230,
+  '0.35': 2140,
   '2.50': 1620,
 });
 /** The fields a shelf's piece is minted with, and its place on a caravan's shelf (caravanDoor.js WARE_KEY). */
-const SHELF_FIELDS = new Set(['group', 'templateIndex', 'name', 'value', 'material', 'variant', 'dye', 'flags', 'message', 'minDamage', 'maxDamage', 'maxCondition', 'currentCondition', 'potionRecipeKey', 'worldTextureRecord', 'stackCount', 'magic', 'enchantments', 'water', 'rriVariant', 'weightInKg', '_lwWare']);
+const SHELF_FIELDS = new Set([
+  'group',
+  'templateIndex',
+  'name',
+  'value',
+  'material',
+  'variant',
+  'dye',
+  'flags',
+  'message',
+  'minDamage',
+  'maxDamage',
+  'maxCondition',
+  'currentCondition',
+  'potionRecipeKey',
+  'worldTextureRecord',
+  'stackCount',
+  'magic',
+  'enchantments',
+  'water',
+  'rriVariant',
+  'weightInKg',
+  '_lwWare',
+]);
 const PLATE = 0x0200;
 
 /** The most of one stack of `it` a counter stocks: a weapon's only where it is ammunition. @param {any} it */
 export const counterStackMost = (it) =>
-  it?.group === 'Weapons' && !isAmmunition(it) ? 1 : (/** @type {Record<string, number>} */ (COUNTER_STACK_MOST)[it?.group] ?? 1);
+  it?.group === 'Weapons' && !isAmmunition(it)
+    ? 1
+    : /** @type {Record<string, number>} */ (COUNTER_STACK_MOST[it?.group] ?? 1);
 
 /** The best metal a shelf's RandomMaterial gives at `level`: its whole roll spent down the table. @param {number} level */
 export function metalMost(level) {
@@ -69,9 +145,13 @@ export function counterRefusal(it, level) {
   if (!Number.isSafeInteger(n) || n < 1 || n > counterStackMost(it)) return 'stack';
   const metal = metalMost(level);
   const mat = it.material ?? 0;
-  if (it.group === 'Weapons' && !isAmmunition(it) && !(Number.isSafeInteger(mat) && mat >= 0 && mat <= metal)) return 'metal';
+  if (it.group === 'Weapons' && !isAmmunition(it) && !(Number.isSafeInteger(mat) && mat >= 0 && mat <= metal))
+    return 'metal';
   if (it.group === 'Armor' && !(mat === 0 || mat === 0x0100 || (mat >= PLATE && mat - PLATE <= metal))) return 'metal';
-  const base = it.group === 'Weapons' ? createWeapon(it.templateIndex, mat, () => 0) : { group: it.group, templateIndex: it.templateIndex, material: mat, variant: it.variant ?? 0 };
+  const base =
+    it.group === 'Weapons'
+      ? createWeapon(it.templateIndex, mat, () => 0)
+      : { group: it.group, templateIndex: it.templateIndex, material: mat, variant: it.variant ?? 0 };
   const made = mintCondition(setItemFields(base));
   for (const f of ['minDamage', 'maxDamage']) if (it[f] != null && it[f] !== made[f]) return 'mint';
   const magic = it.magic === true || it.enchantments != null;
@@ -81,7 +161,9 @@ export function counterRefusal(it, level) {
   if (!Number.isFinite(it.value) || it.value < 0) return 'worth';
   if (magic) {
     const powers = Array.isArray(it.enchantments) && it.enchantments.length === 1 ? it.enchantments : null;
-    const worth = powers ? /** @type {Record<string, number>} */ (COUNTER_MAGIC)[`${powers[0]?.type}.${powers[0]?.param}`] : undefined;
+    const worth = powers
+      ? /** @type {Record<string, number>} */ (COUNTER_MAGIC)[`${powers[0]?.type}.${powers[0]?.param}`]
+      : undefined;
     return worth != null && it.magic === true && it.value === worth ? null : 'magic';
   }
   const worth = it.group === 'UselessItems1' ? COUNTER_POTION_WORTH : made.value;

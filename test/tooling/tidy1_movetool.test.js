@@ -340,7 +340,7 @@ test('AUDIT TIDY TOOL-7..TOOL-9: the command line refuses the relay, a rename, a
   const dir = mkdtempSync(join(tmpdir(), 'tidy-cli-'));
   try {
     const put = (p, s) => { mkdirSync(join(dir, dirname(p)), { recursive: true }); writeFileSync(join(dir, p), s); };
-    for (const f of ['tools/moveModule.mjs', 'tools/lib/isMain.mjs', 'test/importGraph.mjs']) put(f, rd(f));
+    for (const f of ['tools/moveModule.mjs', 'tools/lib/isMain.mjs', 'tools/lib/importGraph.mjs', 'test/importGraph.mjs']) put(f, rd(f));
     symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'));
     put('.gitignore', 'node_modules\nplan.json\n');
     put('server/src/index.js', "import { w } from '../../src/net/wire.js';\nexport default w;\n");

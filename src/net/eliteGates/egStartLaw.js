@@ -9,7 +9,7 @@
 //   THE WAGER (section 18): up to three decrees of the company's choosing, from three different families, for the whole
 //     breach - a wagered breach ranks on the Depths alone.
 //
-// A LEAF, importing nothing: the account Worker bundles it (.github/workflows/account-deploy.yml lists it), and the
+// A LEAF, importing nothing: the account Worker bundles it, and the
 // hall law (net/eliteGates/egLaw.js, with its generator) stays out of that bundle. The decrees' families are copied here by number
 // and HELD EQUAL to net/eliteGates/egLaw.js EG_DECREES by test/net/eliteGates/egarch_law.test.js (the arc's law for a copied table: section 29).
 //

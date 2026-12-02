@@ -1,7 +1,8 @@
 // @ts-check
 // A restart the realm's servers say is coming (server/src/restartNotice.js): the hub's frame `{ t: 'restart', s }`,
 // `s` the seconds until it. The game's link hands it here (net/online.js); whoever saves the character listens
-// (systems/online/onlineCheckpointClock.js), so the page saves at once and says so. A leaf, with no imports.
+// (systems/online/onlineCheckpointClock.js), so the page saves at once and says so. A leaf of the text core alone.
+import { t } from '../systems/textManager.js';
 
 /** The least and the most seconds a restart is told ahead. */
 export const RESTART_SECONDS_MIN = 5;
@@ -11,7 +12,7 @@ export const restartSecondsOk = (s) => Number.isSafeInteger(s) && /** @type {num
 /** The line a player reads. @param {number} s */
 export const restartSoonText = (s) => {
   const m = Math.max(1, Math.round(s / 60));
-  return `The server restarts in about ${m} ${m === 1 ? 'minute' : 'minutes'}. Your game is saved now. You can sign in again after the restart.`;
+  return t('net.restart.soon', 'The server restarts in about {minutes, plural, one {# minute} other {# minutes}}. Your game is saved now. You can sign in again after the restart.', { minutes: m });
 };
 
 /** @type {((s: number) => void) | null} */

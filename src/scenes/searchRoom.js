@@ -30,6 +30,7 @@ import { validLootList } from '../systems/loot/loot.js';
 import { isRoomWord, validRoomWord } from '../systems/roomLoot.js';
 import { peerHanded } from '../systems/peerWord.js';
 import { NAME_MAX, sanitizeName } from '../net/wire.js';   // AUDIT GRAVE-PARTY G5: a searching character's name is a name the wire would carry
+import { t } from '../systems/textManager.js';
 
 /** The most strangers' words one client keeps (each about one object, by one searcher), the oldest out first - and the
  *  most about any one object. They ride the room's memory this client publishes (WORLD_FRAME_MAX, 512 KB a dungeon), so
@@ -43,6 +44,7 @@ export const SEARCH_FOREIGN_BYTES = 4096;
 /** @param {{ respawnDue: (t: unknown, now: number|null) => boolean, wallNow: () => number|null }} host */
 /** What a player reads when the realm did not answer what a search turned up. */
 export const SEARCH_AWAY_TEXT = 'The realm did not answer. Search again in a moment.';
+export const searchAwayText = () => t('realm.search.away', SEARCH_AWAY_TEXT);
 
 export function createSearchRoom(host) {
   /** `${canon}|${searcher}` -> { rec, from } - the words this client heard and did not land (a stranger's search) */
@@ -127,7 +129,7 @@ export function createSearchRoom(host) {
     const key = searchKey(locationKey, sb.key);
     if (searchCooldownLeft(key, now) > 0 || (sb.lock > 0 && !isPicked(key))) return false;
     const source = /** @type {{ k: 'search', i: number, sk: string, gy?: 1 }} */ ({ k: 'search', i, sk: sb.kind, ...(graveyard ? { gy: 1 } : {}) });
-    return searchAsks(key, source, () => again(i, mode), () => setMidScreenText(SEARCH_AWAY_TEXT));
+    return searchAsks(key, source, () => again(i, mode), () => setMidScreenText(searchAwayText()));
   }
   /** The server's word of `sb`'s search for its outcome's roll (searchables.js rollSearchOutcome), or nothing. */
   function outcomeOf(sb, locationKey, graveyard = false) {

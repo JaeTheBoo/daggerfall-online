@@ -444,7 +444,9 @@ export function pathLanded({
 export function signatureSelfWard(caster, spell) {
   const mine = awakePathId(caster);
   if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine || spell.rangeType !== 0) return null;
-  return selfBundle(spellName('hierophant'), 22, 255, N.sanctify.rounds, { chance: Math.round(mentorScaled(caster, N.sanctify.chance)) });
+  return selfBundle(spellName('hierophant'), 22, 255, N.sanctify.rounds, {
+    chance: Math.round(mentorScaled(caster, N.sanctify.chance)),
+  });
 }
 /** A signature self-cast's rider: the Warden's guard, the Wardwright's ward, the Hierophant's Spell Resistance. */
 function selfRider(id, caster, spell, r, now) {

@@ -332,7 +332,7 @@
   {
     "name": "STAFF-PANEL3-REALM-putback-state-unchecked",
     "file": "server-account/src/staffRealm.js",
-    "old": "    if (ev.state !== 'kept' || ev.until <= nowS)\n      return said(act, ev.player, detail, { error: 'staff-evidence-gone' });",
+    "old": "    if (ev.state !== 'kept' || ev.until <= nowS) return said(act, ev.player, detail, { error: 'staff-evidence-gone' });",
     "new": "    if (false) return said(act, ev.player, detail, { error: 'staff-evidence-gone' });",
     "why": "a removal put back twice or past its 30 days",
     "tests": [
@@ -522,8 +522,8 @@
   {
     "name": "STAFF-PANEL3-REALM-FIX-take-copy-unrecorded",
     "file": "server-account/src/staffRealm.js",
-    "old": "              copy: !!own,\n              ...(mode === 'hold'",
-    "new": "              copy: false,\n              ...(mode === 'hold'",
+    "old": "              copy: !!own,",
+    "new": "              copy: false,",
     "why": "the removal never says the record carried its own copy mark",
     "tests": [
       "test/server/staffpanel3realm.test.js"
@@ -532,8 +532,8 @@
   {
     "name": "STAFF-PANEL3-REALM-FIX-take-seized-unrecorded",
     "file": "server-account/src/staffRealm.js",
-    "old": "              seized: !uid || uid.char_id === row.id,\n              copy: !!own,",
-    "new": "              seized: false,\n              copy: !!own,",
+    "old": "              seized: !uid || uid.char_id === row.id,",
+    "new": "              seized: false,",
     "why": "the removal never says it took the record's own row",
     "tests": [
       "test/server/staffpanel3realm.test.js"
@@ -612,8 +612,8 @@
   {
     "name": "STAFF-PANEL3-REALM-FIX-take-early-unaudited",
     "file": "server-account/src/staffRealm.js",
-    "old": "    const early = (/** @type {string} */ error) =>\n      acting",
-    "new": "    const early = (/** @type {string} */ error) =>\n      false",
+    "old": "      acting",
+    "new": "      false",
     "why": "a confirmed removal refused early leaves no row",
     "tests": [
       "test/server/staffpanel3realm.test.js"

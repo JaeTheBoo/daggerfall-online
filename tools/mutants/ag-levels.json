@@ -424,8 +424,8 @@
   {
     "name": "LV-standing-merge-page",
     "file": "src/net/realm/saveOwners.js",
-    "old": "&& standingHeld()) take = allRepsOver(page, have);",
-    "new": "&& standingHeld()) take = page;",
+    "old": "    else if (key === 'factionRep' && HELD_PAGE.has(key) && standingHeld()) take = allRepsOver(page, have);",
+    "new": "    else if (key === 'factionRep' && HELD_PAGE.has(key) && standingHeld()) take = page;",
     "tests": [
       "test/server/levels_standing.test.js"
     ]
@@ -433,8 +433,8 @@
   {
     "name": "LV-standing-never-held",
     "file": "src/net/realm/heldGroups.js",
-    "old": "holdStanding(held.has('guilds') && held.has('standing'));",
-    "new": "holdStanding(false);",
+    "old": "  holdStanding(held.has('guilds') && held.has('standing'));",
+    "new": "  holdStanding(false);",
     "tests": [
       "test/server/levels_standing.test.js"
     ]
@@ -460,8 +460,8 @@
   {
     "name": "LV-standing-sd-dropped",
     "file": "src/net/realm/heldClock.js",
-    "old": "  if (count(o.sd) && /** @type {number} */ (o.sd) > 0) /** @type {any} */ (out).sd = /** @type {number} */ (o.sd);\n",
-    "new": "\n",
+    "old": "  if (count(o.sd) && /** @type {number} */ (o.sd) > 0) /** @type {any} */ (out).sd = /** @type {number} */ (o.sd);",
+    "new": "",
     "tests": [
       "test/server/levels_standing.test.js",
       "test/net/heldclock.test.js"

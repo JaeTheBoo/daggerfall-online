@@ -86,7 +86,7 @@ const SEAL_SALT = 'daggerfall-accounts shop';
 const enc = new TextEncoder();
 const dec = new TextDecoder();
 
-/** The shop takes payments while both Stripe secrets are on the Worker (the deploy puts them, account-deploy.yml). */
+/** The shop takes payments while both Stripe secrets are set (live-secrets.yml puts them on live's box). */
 export const shopOn = (/** @type {any} */ env) =>
   typeof env?.STRIPE_SECRET_KEY === 'string' &&
   !!env.STRIPE_SECRET_KEY &&

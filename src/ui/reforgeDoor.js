@@ -87,7 +87,10 @@ export function createReforgeOverlay(deps) {
     // LOOT-GATE: the Imbue on the host's own payer, unless the host hands its own (the hosts do not grow)
     mount: ({ mountReforgeWindow }) => {
       // where acts go through a home each press is the realm's craft, never the page's own roll (item/craftAsk.js)
-      view = mountReforgeWindow(host, { ...craftDoorPresses({ imbue: (it) => imbuePiece(it, deps.payer()), ...deps }), onExit: close });
+      view = mountReforgeWindow(host, {
+        ...craftDoorPresses({ imbue: (it) => imbuePiece(it, deps.payer()), ...deps }),
+        onExit: close,
+      });
     },
     alive: () => !fired,
     host,

@@ -235,9 +235,11 @@ const codexFound = (id) => foundDay('legendary', id) != null;
 /** The found Legendaries a Rare may take the power of, by this character's codex (lootImprint.js). */
 export const imprintChoices = (item, found = codexFound) => imprintChoicesOf(item, found);
 /** Why a Rare may not take that record's power now, or null (lootImprint.js imprintRefusalOf). */
-export const imprintRefusal = (item, recordId, player, found = codexFound) => imprintRefusalOf(item, recordId, player, found);
+export const imprintRefusal = (item, recordId, player, found = codexFound) =>
+  imprintRefusalOf(item, recordId, player, found);
 /** THE IMPRINT, MADE: paid, the power taken (lootImprint.js imprintPieceOf). */
-export const imprintPiece = (item, recordId, player, found = codexFound) => imprintPieceOf(item, recordId, player, found);
+export const imprintPiece = (item, recordId, player, found = codexFound) =>
+  imprintPieceOf(item, recordId, player, found);
 
 /** Tests only: the codex emptied (and the backfill flag down). */
 export function _resetCodexForTests() {

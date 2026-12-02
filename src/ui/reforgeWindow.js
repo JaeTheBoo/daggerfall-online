@@ -75,7 +75,7 @@ import { brokerSkinCss, BROKER_SKIN_STYLE_ID, refusePress } from './brokerWindow
 import { techniqueDetail } from '../systems/loot/lootRarity.js'; // AUDIT TECH1: a technique line's "what a press does", as the card says it
 import { REFORGE_CSS } from './enhanced/enhancedPlusStyle.js'; // AUDIT LOOT F6: the window's own rules, beside the Broker's sheet
 import { isEnhancedPlus } from '../systems/uiSkin.js';
-import { craftSettled } from '../systems/item/craftDoor.js';   // a press the realm answers later
+import { craftSettled } from '../systems/item/craftDoor.js'; // a press the realm answers later
 import { t } from '../systems/textManager.js'; // REFORGE-REPLACE: the Reforge's new words in the player's language; LOOT-GATE: the Imbue's, read when they are said
 
 /** @param {string} tag @param {string|null} [cls] @param {string|null} [text] */
@@ -690,12 +690,17 @@ export function mountReforgeWindow(host, deps) {
         return;
       }
       asking = null;
-      const salvaged = (/** @type {number} */ n, /** @type {number} */ got, /** @type {string | null} */ text = null) => {
+      const salvaged = (
+        /** @type {number} */ n,
+        /** @type {number} */ got,
+        /** @type {string | null} */ text = null,
+      ) => {
         say(n > 0, n ? SALVAGED_EVERY(n, got) : (text ?? 'Nothing to salvage.'));
         render();
       };
-      const all = /** @type {any} */ (deps).salvageAll;   // the realm breaks them in parts (systems/item/craftAsk.js salvageAsk)
-      if (all) return void craftSettled(all(magics), (/** @type {any} */ r) => salvaged(r.count ?? 0, r.shards ?? 0, r.text));
+      const all = /** @type {any} */ (deps).salvageAll; // the realm breaks them in parts (systems/item/craftAsk.js salvageAsk)
+      if (all)
+        return void craftSettled(all(magics), (/** @type {any} */ r) => salvaged(r.count ?? 0, r.shards ?? 0, r.text));
       let n = 0,
         got = 0;
       for (const it of magics) {
@@ -912,7 +917,8 @@ export function mountReforgeWindow(host, deps) {
     card.append(el('h3', null, nameOf(it)));
     const ul = el('ul', 'rarity');
     ul.append(el('li', null, tierLabel(it)));
-    const fail = (done) => say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? done.text ?? 'The Reforge will not take that.');
+    const fail = (done) =>
+      say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? done.text ?? 'The Reforge will not take that.');
     socketsOf(it).forEach((gem, at) => {
       if (gem === SOCKET_EMPTY) return;
       const li = el('li', 'socket-gem', `${GEM_NAMES[gem]}: ${affixLabel(/** @type {any} */ (gemLine(it, gem)))}`);
@@ -1101,7 +1107,9 @@ export function mountReforgeWindow(host, deps) {
           else
             say(
               false,
-              REFORGE_REFUSALS[done.reason ?? ''] ?? done.text ?? t('reforge.imbue.refused', 'The guild will not imbue that.'),
+              REFORGE_REFUSALS[done.reason ?? ''] ??
+                done.text ??
+                t('reforge.imbue.refused', 'The guild will not imbue that.'),
             );
           render();
         });

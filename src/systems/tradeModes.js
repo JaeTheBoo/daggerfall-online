@@ -55,7 +55,7 @@
 
 import { calculateCost, calculateTradePrice, essentialPrice } from './shopStock.js'; // ESSENTIALS-HALF: online, a potion costs half
 import { GOLD_PIECE_WEIGHT_KG } from './inventory.js';
-import { itemIsIdentified } from './item/itemKnown.js';   // a leaf, so the character's home reads it without this window
+import { itemIsIdentified } from './item/itemKnown.js'; // a leaf, so the character's home reads it without this window
 import { calculateItemRepairCost, repairRefusal } from './repairService.js';
 import { itemValueOf, conditionPercentage, isAmmunition } from './item/itemTemplates.js';
 import { plateMetal } from './armorMaterials.js'; // DAEDRIC-SALE: a plate piece's metal, one decode

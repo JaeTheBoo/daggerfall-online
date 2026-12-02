@@ -148,7 +148,8 @@ against its power, and the item law's findings. A piece the law finds is never g
 
 `staff/app/auditTab.js`, `auditModel.js`. `/v1/staff/audit { act?, target?, actor?, before? }`, 50 a page, newest
 first: each row's time, act in plain words, target, who acted and their role, outcome, and a short detail line. It is
-an Admin's door (`staff.js` `auditPage`); the team, invites and cuts stay an owner's.
+an Admin's door (`staff.js` `auditPage`), which a signed order never opens (`staff-owner`, as in `Claude-Staff.md`);
+the team, invites and cuts stay an owner's.
 
 ## The staff site's sign-in
 

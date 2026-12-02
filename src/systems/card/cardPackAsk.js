@@ -24,7 +24,9 @@ export function buyPackAsked(entity, { quality, skills = {} }) {
   if (!packsServed()) return buyCardPack(entity, { quality, skills });
   const price = cardPackPrice(quality, skills);
   const q = Math.max(0, Math.min(20, Math.round(Number(quality) || 0)));
-  return askCraft(entity, 'cardPackBuy', { q }).then((out) => (out.ok ? { ok: true, price } : { ok: false, price, text: out.text }));
+  return askCraft(entity, 'cardPackBuy', { q }).then((out) =>
+    out.ok ? { ok: true, price } : { ok: false, price, text: out.text },
+  );
 }
 
 /** `fn` on a buy's answer, at once where the page bought it itself. @param {any} r @param {(r: any) => void} fn */
@@ -43,7 +45,9 @@ const cardsOf = (pc) => [
 function openAsked(_item, collection, opts) {
   const entity = opts?.entity;
   if (!packsServed() || !entity) return null;
-  const w = Object.keys(CRAFT_LISTS).find((k) => entity[CRAFT_LISTS[/** @type {keyof typeof CRAFT_LISTS} */ (k)]] === collection);
+  const w = Object.keys(CRAFT_LISTS).find(
+    (k) => entity[CRAFT_LISTS[/** @type {keyof typeof CRAFT_LISTS} */ (k)]] === collection,
+  );
   if (!w) return null;
   askCraft(entity, 'cardPackOpen', { w })
     .then((out) => popupMessage(out.ok ? packOpenedText(cardsOf(out.pc)) : out.text))

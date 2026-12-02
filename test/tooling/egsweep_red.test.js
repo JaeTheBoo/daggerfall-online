@@ -1,6 +1,6 @@
 // EG-SWEEP-RED (2026-10-19; bible/11-Multiplayer/Elite-Gates.md section 31's EG-SWEEP-RED record): THE FOUR COURSES THE 500-SEED
 // SWEEP DID NOT CROSS before world219's deploy. EG-PERFECT's spec law 10 (#1030) merged green on the pull request's 25 seeds a
-// band, and the relay's deploy (relay-deploy.yml, 500 seeds a band - section 10.5 "The sweep") refused it three times over the
+// band, and the relay's deploy (500 seeds a band - section 10.5 "The sweep") refused it three times over the
 // same four: seed 342's Hall 37 and seed 464's Hall 47 in band 1, seed 140's Hall 76 and seed 500's Hall 77 in band 3. One was
 // the game's: two Gust span links laid one after the other were blown as one run, on the first's line stretched to the second's
 // height - a bridge 12 m over the first course blown sideways, and the second course never blown at all. Three were the pilot's:

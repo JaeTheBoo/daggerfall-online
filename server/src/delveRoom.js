@@ -150,7 +150,17 @@ export function delveWordFor(P, site, rec, acct, now, bb = false) {
     pa: led && Object.hasOwn(led.a, acct) ? 1 : 0,
   };
   const or = led?.kind === 'litany' && led.p === DP.show ? { or: [...led.order] } : {}; // the order while it is shown, never after
-  return { t: 'dv', k: 'dl', ph: P.h, i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me, ...(bb ? { bb: 1 } : {}) }; // `ph`: the state's own `h` is its pieces' health
+  return {
+    t: 'dv',
+    k: 'dl',
+    ph: P.h,
+    i: site.i,
+    ...rest,
+    ...or,
+    rs: restLeft(rec, site, now),
+    me,
+    ...(bb ? { bb: 1 } : {}),
+  }; // `ph`: the state's own `h` is its pieces' health
 }
 /** An event to the wire: no account named in it (the win's earners stay the room's). */
 const eventWire = (e) => {
@@ -280,7 +290,9 @@ export async function delveFrame(room, ws, a, m, now) {
     } else if (m.k === 'a') out = foldDelveAct(led, site, acct, { a: DELVE_ACTS[m.a], j: m.j }, { ...ctx, pose });
     else if (m.k === 'x')
       // under BOSS_BLOWS the game server rolls it (delveBlows.js); else the page's number, as before
-      out = (await delveBlowAsked(room, site, rec, a, acct, m, { ...ctx, pose })) ?? foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose });
+      out =
+        (await delveBlowAsked(room, site, rec, a, acct, m, { ...ctx, pose })) ??
+        foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose });
     if (out.length) {
       ev.push(...out);
       moved = true;
@@ -367,7 +379,11 @@ async function openShare(room, P, ws, site, rec, acct, now, w) {
 async function shareReceipt(room, P, site, acct, now, w) {
   try {
     const key = typeof room._receiptKeyOf === 'function' ? await room._receiptKeyOf() : null;
-    return await mintDelveReceipt({ w, h: P.h, n: site.i, s: acct, c: seedOf(), t: site.tier === 'elite' ? 1 : 0 }, key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000) });
+    return await mintDelveReceipt(
+      { w, h: P.h, n: site.i, s: acct, c: seedOf(), t: site.tier === 'elite' ? 1 : 0 },
+      key,
+      { subtle: crypto.subtle, nowS: Math.floor(now / 1000) },
+    );
   } catch (e) {
     console.warn('[dv] vault receipt refused', /** @type {any} */ (e)?.message ?? e);
     return null;

@@ -18,7 +18,13 @@ import { setChapterSheet, chapterSheetWire } from '../../src/systems/chapterAct.
 import { createActPool } from '../../game-server/src/actPool.js';
 
 /** The settings a PTR with every switch on runs: the home's, the relay's and the account service's. */
-export const PTR = Object.freeze({ claims: 'on', ownMode: 'skills:server,guilds:server,fleet:server,law:server,standing:server', moves: 'on', eventKills: 'server', stockLaw: 'all' });
+export const PTR = Object.freeze({
+  claims: 'on',
+  ownMode: 'skills:server,guilds:server,fleet:server,law:server,standing:server',
+  moves: 'on',
+  eventKills: 'server',
+  stockLaw: 'all',
+});
 /** The same PTR whose homes keep what nothing proves (UNPROVED `keep`), with the hand-over gate that goes with it. */
 export const PTR_KEEP = Object.freeze({ ...PTR, unproved: 'keep', handOver: 'on' });
 /** @type {typeof PTR & { unproved?: string, handOver?: string }} the settings a realm opens on where none are said */
@@ -54,7 +60,11 @@ function listen() {
 }
 
 /** The lines the homes logged of character `id` since mark `from` (`said.lines.length` then). */
-export const gainsOf = (/** @type {string} */ id, from = 0) => said.lines.slice(from).filter((l) => l.startsWith('gains: ') && l.includes(` ${id} `)).map((l) => l.replace(` ${id} `, ' '));
+export const gainsOf = (/** @type {string} */ id, from = 0) =>
+  said.lines
+    .slice(from)
+    .filter((l) => l.startsWith('gains: ') && l.includes(` ${id} `))
+    .map((l) => l.replace(` ${id} `, ' '));
 /** Every line the homes and the judge logged of character `id` since mark `from`. */
 export const saidOf = (/** @type {string} */ id, from = 0) => said.lines.slice(from).filter((l) => l.includes(id));
 export const linesNow = () => said.lines.length;
@@ -63,7 +73,10 @@ const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 const settle = async () => {
   for (let n = 0; n < 40; n++) await new Promise((r) => setImmediate(r));
 };
-const NAMES = 'Ada Bryn Cael Dara Eryk Fenn Gale Hale Isla Jory Kell Lira Mael Nyla Orin Pell Quin Rhea Sorn Tali Ulla Vane Wren Xara Yori Zane'.split(' ');
+const NAMES =
+  'Ada Bryn Cael Dara Eryk Fenn Gale Hale Isla Jory Kell Lira Mael Nyla Orin Pell Quin Rhea Sorn Tali Ulla Vane Wren Xara Yori Zane'.split(
+    ' ',
+  );
 
 /** The judge's threads every realm of a process asks with `judge: 'thread'`, started once. */
 let pool = /** @type {any} */ (null);
@@ -97,12 +110,18 @@ export async function openRealm({ arena2, settings = standing, judge = 'here' })
   const judgeCtx = thread ? null : await judgeSetup({ arena2 });
   // the judge's thread holds the sheet the game server pulled: the Chapters shut, every hall at its classic price
   setChapterSheet(SHEET);
-  const stock = createStock({ run: thread ? (bytes) => thread.run(bytes) : async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
+  const stock = createStock({
+    run: thread
+      ? (bytes) => thread.run(bytes)
+      : async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))),
+  });
   /** @type {any} the first home: every later one stands beside it */
   let first = null;
   let made = 0;
   const realm = {
-    arena2, settings, stock,
+    arena2,
+    settings,
+    stock,
     /** every judge ask, by its kind, for a scenario that must know the judge was asked */
     asks: /** @type {any[]} */ ([]),
     /**
@@ -111,16 +130,38 @@ export async function openRealm({ arena2, settings = standing, judge = 'here' })
      * `save` is a whole save to stand it on instead, as a stage's bot holds it (playStage.mjs saveOf).
      * @param {{ kind?: string | null, level?: number, gold?: number, items?: any[], more?: Record<string, unknown>, name?: string, save?: any }} [o]
      */
-    async character({ kind = 'fighter', level = 10, gold = 10_000, items = [], more = {}, name = NAMES[made % NAMES.length] + (made >= NAMES.length ? NAMES[Math.floor(made / NAMES.length) % NAMES.length].toLowerCase() : ''), save: given = null } = {}) {
+    async character({
+      kind = 'fighter',
+      level = 10,
+      gold = 10_000,
+      items = [],
+      more = {},
+      name = NAMES[made % NAMES.length] +
+        (made >= NAMES.length ? NAMES[Math.floor(made / NAMES.length) % NAMES.length].toLowerCase() : ''),
+      save: given = null,
+    } = {}) {
       made++;
-      const save = given ? structuredClone(given) : JSON.parse(await characterSave(arena2, { name, kind, level, health: kind ? 400 : 300 }));
-      const whole = { ...save, goldPieces: gold, items: [...(save.items ?? []), ...items.map((it) => structuredClone(it))], ...more };
+      const save = given
+        ? structuredClone(given)
+        : JSON.parse(await characterSave(arena2, { name, kind, level, health: kind ? 400 : 300 }));
+      const whole = {
+        ...save,
+        goldPieces: gold,
+        items: [...(save.items ?? []), ...items.map((it) => structuredClone(it))],
+        ...more,
+      };
       const H = await standHome(settings.claims, whole, first ? { beside: first, name } : { name });
       if (!first) {
         first = H;
         realm.S = H.S;
         realm.env = H.env;
-        Object.assign(H.env, { OWN_MODE: settings.ownMode, MOVES: settings.moves, EVENT_KILLS: settings.eventKills, STOCK_LAW: settings.stockLaw, GS_JUDGE_KEY: 'k'.repeat(40) });
+        Object.assign(H.env, {
+          OWN_MODE: settings.ownMode,
+          MOVES: settings.moves,
+          EVENT_KILLS: settings.eventKills,
+          STOCK_LAW: settings.stockLaw,
+          GS_JUDGE_KEY: 'k'.repeat(40),
+        });
         Object.assign(H.S.env, { OWN_MODE: settings.ownMode, EVENT_KILLS: settings.eventKills });
         if (settings.unproved) H.env.UNPROVED = settings.unproved;
         if (settings.handOver) H.env.HANDOVER = H.S.env.HANDOVER = settings.handOver;
@@ -167,7 +208,10 @@ function characterOf(realm, H) {
   let claim = 0;
   const mark = linesNow();
   const c = {
-    H, realm, id: H.a.character, name: H.a.handle ?? null,
+    H,
+    realm,
+    id: H.a.character,
+    name: H.a.handle ?? null,
     /** A fresh claim or arrival id, as the page mints them. */
     nextId: () => U(++claim + 0x1000),
     /** The gold the home counts now: the coin its save holds, what waits with it, less what it paid out. */
@@ -235,7 +279,10 @@ function characterOf(realm, H) {
      */
     async told(/** @type {any[]} */ evs, producer = 'aa00bb11cc22dd33') {
       c.seq = c.seq ?? 0;
-      return H.home._events(producer, evs.map((ev) => ({ ...ev, s: ++c.seq, ci: c.id })));
+      return H.home._events(
+        producer,
+        evs.map((ev) => ({ ...ev, s: ++c.seq, ci: c.id })),
+      );
     },
     /**
      * The record the vault holds after the home commits it, as an act's lend does: what a trade, the market or a
@@ -244,7 +291,12 @@ function characterOf(realm, H) {
     async lent() {
       const ln = ++n + 9000;
       await H.home.webSocketMessage(H.ws, JSON.stringify({ t: 'lend', n: ln }));
-      for (let k = 0; k < 40 && !H.ws.all('lent').some((f) => f.n === ln) && !H.ws.all('no').some((f) => f.n === ln); k++) await settle();
+      for (
+        let k = 0;
+        k < 40 && !H.ws.all('lent').some((f) => f.n === ln) && !H.ws.all('no').some((f) => f.n === ln);
+        k++
+      )
+        await settle();
       const lent = H.ws.all('lent').find((f) => f.n === ln);
       if (!lent) return null;
       return { n: ln, lease: lent.lease, seq: lent.seq, record: recordOf(H.S.env, c.id) };
@@ -257,7 +309,20 @@ function characterOf(realm, H) {
     /** What the home holds of the character, for a scenario's before and after. */
     held() {
       const s = c.save();
-      return { gold: c.gold(), saveGold: countGold(s).c, items: (s.items ?? []).length, prints: (s.items ?? []).map(pieceLine), skills: [...(s.skills ?? [])], uses: [...(s.skillUses ?? [])], level: s.level, stats: { ...(s.stats ?? {}) }, maxHealth: s.maxHealth, factionRep: structuredClone(s.factionRep ?? null), guilds: structuredClone(s.guildMemberships ?? null), flags: { ...(H.home.held.flags ?? {}) } };
+      return {
+        gold: c.gold(),
+        saveGold: countGold(s).c,
+        items: (s.items ?? []).length,
+        prints: (s.items ?? []).map(pieceLine),
+        skills: [...(s.skills ?? [])],
+        uses: [...(s.skillUses ?? [])],
+        level: s.level,
+        stats: { ...(s.stats ?? {}) },
+        maxHealth: s.maxHealth,
+        factionRep: structuredClone(s.factionRep ?? null),
+        guilds: structuredClone(s.guildMemberships ?? null),
+        flags: { ...(H.home.held.flags ?? {}) },
+      };
     },
   };
   return c;

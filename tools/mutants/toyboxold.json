@@ -38,8 +38,8 @@
   {
     "name": "TOYBOX-OLD-everyone-hears",
     "file": "server/src/staffEvents.js",
-    "old": "  attachment?.tb === 1 ? book : book.filter((event) => !isToyboxEvent(event));",
-    "new": "  book;",
+    "old": "export const bookFor = (attachment, book) =>\n  attachment?.tb === 1 ? book : book.filter((event) => !isToyboxEvent(event));",
+    "new": "export const bookFor = (attachment, book) => book;",
     "tests": [
       "test/server/toyboxold_relay.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "TOYBOX-OLD-nobody-hears",
     "file": "server/src/staffEvents.js",
-    "old": "  attachment?.tb === 1 ? book : book.filter((event) => !isToyboxEvent(event));",
-    "new": "  book.filter((event) => !isToyboxEvent(event));",
+    "old": "export const bookFor = (attachment, book) =>\n  attachment?.tb === 1 ? book : book.filter((event) => !isToyboxEvent(event));",
+    "new": "export const bookFor = (attachment, book) => book.filter((event) => !isToyboxEvent(event));",
     "tests": [
       "test/server/toyboxold_relay.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "TOYBOX-OLD-fan-ignores-socket",
     "file": "server/src/staffEvents.js",
-    "old": "room._send(ws, attachment.tb === 1 ? whole : older);",
-    "new": "room._send(ws, whole);",
+    "old": "  for (const [ws, attachment] of [...room._all()])\n    if (attachment.id) room._send(ws, attachment.tb === 1 ? whole : older);",
+    "new": "  for (const [ws, attachment] of [...room._all()]) if (attachment.id) room._send(ws, whole);",
     "tests": [
       "test/server/toyboxold_relay.test.js"
     ]

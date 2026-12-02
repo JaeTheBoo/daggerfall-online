@@ -210,8 +210,8 @@
   {
     "name": "SHELVES-delve-receipt-unminted",
     "file": "server/src/delveRoom.js",
-    "old": "const r = ok ? await shareReceipt(room, P, site, acct, now, w) : null;",
-    "new": "const r = null;",
+    "old": "  const r = ok ? await shareReceipt(room, P, site, acct, now, w) : null;",
+    "new": "  const r = null;",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]

@@ -161,7 +161,8 @@ export function renownAnswer(data, sent, said = null) {
   const order = typeof data?.order === 'string' && data.order ? data.order : null;
   const announce = level !== null && data?.rose === true && (said === null || level > said) ? level : null;
   // a report the service credits nothing for because the Renown is the game server's (`served`) is not capped either
-  const capped = Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.repeat && !data?.served;
+  const capped =
+    Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.repeat && !data?.served;
   const xp = Number.isSafeInteger(data?.xp) && data.xp >= 0 ? data.xp : null;
   const room = Number.isSafeInteger(data?.room) && data.room >= 0 ? data.room : null; // SCALE4h: what the hour still takes
   return { level, order, announce, capped, xp, room };

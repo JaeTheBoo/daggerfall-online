@@ -21,7 +21,8 @@ import { itemEnchantments, repairsObjectsTarget, ENCHANTMENT_TYPES } from '../..
 /** The most pieces one used piece is told to have mended: a Varla Stone mends every enchanted piece worn. */
 export const MEND_ON_MAX = 16;
 
-const useless = (/** @type {any} */ p, /** @type {number} */ t) => p?.group === 'UselessItems2' && p.templateIndex === t;
+const useless = (/** @type {any} */ p, /** @type {number} */ t) =>
+  p?.group === 'UselessItems2' && p.templateIndex === t;
 
 /**
  * What each used piece mends: `by` whether a piece is that cause, `to` the wear it mends piece `t` to from `have`
@@ -46,12 +47,16 @@ const CAUSES = Object.freeze([
     // the bottle's whole fill, never more than its template holds, and only into a lantern
     to: (oil, t, have) =>
       useless(t, TEMPLATES.Lantern)
-        ? Math.min(t.maxCondition, have + Math.min(oil.currentCondition ?? 0, templateByIndex(TEMPLATES.Oil)?.hitPoints ?? 0))
+        ? Math.min(
+            t.maxCondition,
+            have + Math.min(oil.currentCondition ?? 0, templateByIndex(TEMPLATES.Oil)?.hitPoints ?? 0),
+          )
         : null,
   },
   {
     by: (p) => p?.group === REST_ITEM_GROUP && p.templateIndex === REST_ITEM.Firewood,
-    to: (_, t, have) => (isCampfireKit(t) ? Math.min(CAMPFIRE_USES, t.maxCondition ?? CAMPFIRE_USES, have + FIREWOOD_NIGHTS) : null),
+    to: (_, t, have) =>
+      isCampfireKit(t) ? Math.min(CAMPFIRE_USES, t.maxCondition ?? CAMPFIRE_USES, have + FIREWOOD_NIGHTS) : null,
   },
   {
     by: (p) => isWagonKitItem(p),
@@ -120,7 +125,11 @@ export function mendCaused(book, o, hands) {
  *  @param {Map<string, any>} pieces */
 export function ringWorn(pieces) {
   for (const it of pieces.values())
-    if (it?.equipSlot != null && (it.currentCondition ?? 1) > 0 && (itemEnchantments(it) ?? []).some((e) => e.type === ENCHANTMENT_TYPES.RepairsObjects))
+    if (
+      it?.equipSlot != null &&
+      (it.currentCondition ?? 1) > 0 &&
+      (itemEnchantments(it) ?? []).some((e) => e.type === ENCHANTMENT_TYPES.RepairsObjects)
+    )
       return true;
   return false;
 }
@@ -134,6 +143,11 @@ export function ringWorn(pieces) {
 export function ringMended(book, worn, was, [uid, c]) {
   if (!worn || !was || typeof was !== 'object' || !wearOk(c) || !(c <= was.maxCondition)) return book;
   const have = toldOf(book, uid) ?? was.currentCondition;
-  if (!wearOk(have) || !(c > have) || !repairsObjectsTarget([{ ...was, currentCondition: have }], { allowMagicRepairs: true })) return book;
+  if (
+    !wearOk(have) ||
+    !(c > have) ||
+    !repairsObjectsTarget([{ ...was, currentCondition: have }], { allowMagicRepairs: true })
+  )
+    return book;
   return mendsAdded(pieceBookOf(book) ?? {}, [[uid, c]]);
 }

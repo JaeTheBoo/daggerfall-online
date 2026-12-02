@@ -65,9 +65,11 @@ test('WORLD6a: the real Room keeps a building\'s memory and hands it to the next
 });
 
 /** A bare interior context: two shelves (one opened, one never), one cupboard, and an action graph that records. */
+// Each record a template in a group it stands in: the relay this file stands up loads the item law, which registers
+// itself on the wire's door as the game's boot does, and a record with no group is no item there.
 const ctxOf = () => {
   const ctx = {
-    shelves: [{ items: [{ name: 'Dagger', templateIndex: 1 }, { name: 'Bread', templateIndex: 2 }], stockedDate: 12 }, { items: null, stockedDate: 0 }],
+    shelves: [{ items: [{ name: 'Dagger', group: 'Gems', templateIndex: 1 }, { name: 'Bread', group: 'Gems', templateIndex: 2 }], stockedDate: 12 }, { items: null, stockedDate: 0 }],
     containers: [{ items: null, stockedDate: 0 }],
     actions: {
       records: [{ key: 'door:0', state: 'start', t: 0, failedSkillLevel: 7 }, { key: 'door:1', state: 'end', t: 1, lock: 3 }],
@@ -85,9 +87,9 @@ test('WORLD6a: the pure half - the vocabulary is the cache\'s own keys, one spel
   for (const k of ['shelf:00', 'shelf:1e1', 'loot:0', 'corpse:1', 'droppedLoot:0', 'shelf:', 'shelf:123456', 3]) assert.equal(interiorLootKeyOf(k), null, String(k));
   const ctx = ctxOf();
   assert.equal(interiorLootTarget(ctx, 'shelf:1'), ctx.shelves[1]); assert.equal(interiorLootTarget(ctx, 'container:0'), ctx.containers[0]); assert.equal(interiorLootTarget(ctx, 'shelf:9'), null);
-  assert.deepEqual(interiorLootRecords(ctx, ['shelf:0', 'shelf:1', 'container:0', 'loot:0']), [{ k: 'shelf:0', r: [{ name: 'Dagger', templateIndex: 1 }, { name: 'Bread', templateIndex: 2 }], d: 12 }], 'the opened shelf alone (the mint copies; the projection is the reader\'s)');
+  assert.deepEqual(interiorLootRecords(ctx, ['shelf:0', 'shelf:1', 'container:0', 'loot:0']), [{ k: 'shelf:0', r: [{ name: 'Dagger', group: 'Gems', templateIndex: 1 }, { name: 'Bread', group: 'Gems', templateIndex: 2 }], d: 12 }], 'the opened shelf alone (the mint copies; the projection is the reader\'s)');
   assert.notEqual(interiorLootRecords(ctx, ['shelf:0'])[0].r[0], ctx.shelves[0].items[0], 'copies, not the live objects');
-  ctx.shelves[0].items = Array.from({ length: LOOT_LIST_MAX + 1 }, () => ({ name: 'x', templateIndex: 6 }));
+  ctx.shelves[0].items = Array.from({ length: LOOT_LIST_MAX + 1 }, () => ({ name: 'x', group: 'Gems', templateIndex: 6 }));
   const tooBig = new Set();
   const warned = [];
   const warn = console.warn; console.warn = (m) => warned.push(String(m));
@@ -100,14 +102,14 @@ test('WORLD6a: the pure half - the room\'s word lands IN PLACE on an opened cont
   const live = ctx.shelves[0].items;
   const seen = new Set();
   const n = applyInteriorLoot(ctx, [
-    { k: 'shelf:0', r: [{ name: 'Bread', templateIndex: 2 }], d: 20 },
-    { k: 'shelf:1', r: [{ name: 'Robe', templateIndex: 3 }, { name: 'Boots', templateIndex: 4 }], d: 20 },
+    { k: 'shelf:0', r: [{ name: 'Bread', group: 'Gems', templateIndex: 2 }], d: 20 },
+    { k: 'shelf:1', r: [{ name: 'Robe', group: 'Gems', templateIndex: 3 }, { name: 'Boots', group: 'Gems', templateIndex: 4 }], d: 20 },
     { k: 'container:0', r: [], d: 21 },
     { k: 'loot:0', r: [] }, { k: 'shelf:7', r: [] }, { k: 'shelf:0', r: 'x' },
   ], { seen });
   assert.equal(n, 3);
-  assert.equal(ctx.shelves[0].items, live, 'the same array'); assert.deepEqual(bare(live), [{ name: 'Bread', templateIndex: 2 }]); assert.equal(ctx.shelves[0].stockedDate, 20);
-  assert.deepEqual(bare(ctx.shelves[1].items), [{ name: 'Robe', templateIndex: 3 }, { name: 'Boots', templateIndex: 4 }], 'never opened here: the room\'s list, whole'); assert.equal(ctx.shelves[1].stockedDate, 20);
+  assert.equal(ctx.shelves[0].items, live, 'the same array'); assert.deepEqual(bare(live), [{ name: 'Bread', group: 'Gems', templateIndex: 2 }]); assert.equal(ctx.shelves[0].stockedDate, 20);
+  assert.deepEqual(bare(ctx.shelves[1].items), [{ name: 'Robe', group: 'Gems', templateIndex: 3 }, { name: 'Boots', group: 'Gems', templateIndex: 4 }], 'never opened here: the room\'s list, whole'); assert.equal(ctx.shelves[1].stockedDate, 20);
   assert.deepEqual(ctx.containers[0].items, [], 'an emptied cupboard is empty here too'); assert.equal(ctx.containers[0].stockedDate, 21);
   assert.deepEqual([...seen].sort(), ['container:0', 'shelf:0', 'shelf:1'], 'the room has spoken about these');
   const before = [...ctx.shelves[0].items];
@@ -119,9 +121,9 @@ test('WORLD6a: the pure half - the memory is the opened containers the room know
   const ctx = ctxOf();
   const seen = new Set(['shelf:0']);
   const shared = composeInteriorShared(ctx, { locationKey: 'interior:m5.9', stamp: 'me', seen });
-  assert.deepEqual(shared, { locationKey: 'interior:m5.9', stamp: 'me', world: { loot: [{ k: 'shelf:0', r: [{ name: 'Dagger', templateIndex: 1 }, { name: 'Bread', templateIndex: 2 }], d: 12 }], actions: [{ key: 'door:0', state: 'start', t: 0 }, { key: 'door:1', state: 'end', t: 1, lock: 3 }] } }, 'the picker\'s latch stays home (AUDIT WORLD3 B1); the never-opened shelf and the cupboard are not the room\'s');
+  assert.deepEqual(shared, { locationKey: 'interior:m5.9', stamp: 'me', world: { loot: [{ k: 'shelf:0', r: [{ name: 'Dagger', group: 'Gems', templateIndex: 1 }, { name: 'Bread', group: 'Gems', templateIndex: 2 }], d: 12 }], actions: [{ key: 'door:0', state: 'start', t: 0 }, { key: 'door:1', state: 'end', t: 1, lock: 3 }] } }, 'the picker\'s latch stays home (AUDIT WORLD3 B1); the never-opened shelf and the cupboard are not the room\'s');
   assert.equal(composeInteriorShared(ctx, { locationKey: null, stamp: 'me' }), null, 'no key, no memory');
-  const joiner = ctxOf(); joiner.shelves[0].items = [{ name: 'Own roll', templateIndex: 5 }]; joiner.shelves[0].stockedDate = 3;
+  const joiner = ctxOf(); joiner.shelves[0].items = [{ name: 'Own roll', group: 'Gems', templateIndex: 5 }]; joiner.shelves[0].stockedDate = 3;
   const jseen = new Set();
   const opts = { locationKey: 'interior:m5.9', stamp: 'them', seen: jseen };
   assert.equal(applyInteriorShared(joiner, { ...shared, locationKey: 'interior:m5.10' }, opts), false, 'another building\'s');
@@ -129,9 +131,9 @@ test('WORLD6a: the pure half - the memory is the opened containers the room know
   assert.equal(applyInteriorShared(joiner, { ...shared, world: { ...shared.world, actions: [...shared.world.actions, { key: 'door:2', state: 'end', t: 'x' }, null] } }, opts), true);
   assert.deepEqual(joiner.actions.restored, [{ key: 'door:0', state: 'start', t: 0 }, { key: 'door:1', state: 'end', t: 1, lock: 3 }], 'RESTORED (where the doors stand as I walk in), projected - the bad tween and the null dropped (AUDIT WORLD3 A2)');
   assert.deepEqual(joiner.actions.applied, [], 'not heard as a swing');
-  assert.deepEqual(bare(joiner.shelves[0].items), [{ name: 'Dagger', templateIndex: 1 }, { name: 'Bread', templateIndex: 2 }]); assert.equal(joiner.shelves[0].stockedDate, 12);
+  assert.deepEqual(bare(joiner.shelves[0].items), [{ name: 'Dagger', group: 'Gems', templateIndex: 1 }, { name: 'Bread', group: 'Gems', templateIndex: 2 }]); assert.equal(joiner.shelves[0].stockedDate, 12);
   assert.deepEqual([...jseen], ['shelf:0']);
-  assert.deepEqual(interiorActionRecords(ctx, ['door:1', 'shelf:0', 'shelf:1', 'nope'], { locationKey: 'interior:m5.9' }), { k: 'interior:m5.9', a: [{ key: 'door:1', state: 'end', t: 1, lock: 3 }], l: [{ k: 'shelf:0', r: [{ name: 'Dagger', templateIndex: 1 }, { name: 'Bread', templateIndex: 2 }], d: 12 }] });
+  assert.deepEqual(interiorActionRecords(ctx, ['door:1', 'shelf:0', 'shelf:1', 'nope'], { locationKey: 'interior:m5.9' }), { k: 'interior:m5.9', a: [{ key: 'door:1', state: 'end', t: 1, lock: 3 }], l: [{ k: 'shelf:0', r: [{ name: 'Dagger', group: 'Gems', templateIndex: 1 }, { name: 'Bread', group: 'Gems', templateIndex: 2 }], d: 12 }] });
   assert.equal(interiorActionRecords(ctx, ['shelf:1'], { locationKey: 'interior:m5.9' }), null, 'nothing to say');
   assert.equal(interiorActionRecords(ctx, [], { locationKey: 'interior:m5.9' }), null);
 });

@@ -102,8 +102,8 @@
   {
     "name": "GROUNDCONF-fill-unwired",
     "file": "server-account/src/cron.js",
-    "old": "      if (!(await groundFilled(ctx.db))) return fillGroundStep(ctx.db);\n",
-    "new": "",
+    "old": "      if (!(await groundFilled(ctx.db))) return fillGroundStep(ctx.db);\n      const day = utcDay(ctx.nowS);",
+    "new": "      const day = utcDay(ctx.nowS);",
     "tests": [
       "test/server/ground_confirmed.test.js"
     ],

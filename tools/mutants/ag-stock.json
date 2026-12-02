@@ -2,8 +2,8 @@
   {
     "name": "STOCK-prize-kind-unknown",
     "file": "src/net/realm/claimBook.js",
-    "old": "prize: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },",
-    "new": "prizeX: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },",
+    "old": "  prize: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },",
+    "new": "  prizeX: { cap: (lv) => 100_000 + 50_000 * lv, life: null, soft: true },",
     "tests": [
       "test/server/seaprize_played.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "STOCK-cache-any-sum",
     "file": "src/net/realm/claimBook.js",
-    "old": "cache: { cap: (lv, claim) => cacheGoldOf(claim?.key, lv),",
-    "new": "cache: { cap: (lv) => 100_000 + 50_000 * lv,",
+    "old": "  cache: { cap: (lv, claim) => cacheGoldOf(claim?.key, lv), life: 0, soft: true },",
+    "new": "  cache: { cap: (lv) => 100_000 + 50_000 * lv, life: 0, soft: true },",
     "tests": [
       "test/server/seaprize_played.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "STOCK-cache-twice",
     "file": "src/net/realm/claimBook.js",
-    "old": "cacheGoldOf(claim?.key, lv), life: 0,",
-    "new": "cacheGoldOf(claim?.key, lv), life: null,",
+    "old": "  cache: { cap: (lv, claim) => cacheGoldOf(claim?.key, lv), life: 0, soft: true },",
+    "new": "  cache: { cap: (lv, claim) => cacheGoldOf(claim?.key, lv), life: null, soft: true },",
     "tests": [
       "test/server/seaprize_played.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "STOCK-prizes-word-empty",
     "file": "src/net/realm/stockBook.js",
-    "old": "prizes: ['prize', 'cache']",
-    "new": "prizes: []",
+    "old": "export const STOCK_LAW_BARE = Object.freeze({\n  takes: ['take'],\n  wagers: ['wager'],\n  sea: ['sea'],\n  prizes: ['prize', 'cache'],\n});",
+    "new": "export const STOCK_LAW_BARE = Object.freeze({ takes: ['take'], wagers: ['wager'], sea: ['sea'], prizes: [] });",
     "tests": [
       "test/server/seaprize_played.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "STOCK-cache-credit-keyless",
     "file": "src/scenes/harbourOffice.js",
-    "old": "deps.credit?.(g, { kind: 'cache', key: `${CHART_SITE}${c.seed >>> 0}` });",
-    "new": "deps.credit?.(g, 'cache');",
+    "old": "    deps.credit?.(g, { kind: 'cache', key: `${CHART_SITE}${c.seed >>> 0}` });",
+    "new": "    deps.credit?.(g, 'cache');",
     "tests": [
       "test/server/seaprize_played.test.js"
     ]
@@ -139,8 +139,8 @@
   {
     "name": "STOCK-office-crew-sold-unasked",
     "file": "src/scenes/harbourOffice.js",
-    "old": "if (held > 0) return yardCrewSell(",
-    "new": "if (false) return yardCrewSell(",
+    "old": "    if (held > 0)",
+    "new": "    if (false)",
     "tests": [
       "test/server/seasales_played.test.js"
     ]
@@ -148,8 +148,8 @@
   {
     "name": "STOCK-office-crew-rest-trade",
     "file": "src/scenes/harbourOffice.js",
-    "old": "if (men > held) deps.credit?.((men - held) * r.buy, seaKindOf(uid));",
-    "new": "if (men > held) deps.credit?.((men - held) * r.buy, 'trade');",
+    "old": "    if (men > held) deps.credit?.((men - held) * r.buy, seaKindOf(uid));",
+    "new": "    if (men > held) deps.credit?.((men - held) * r.buy, 'trade');",
     "tests": [
       "test/server/seasales_played.test.js"
     ]
@@ -157,8 +157,8 @@
   {
     "name": "STOCK-office-crew-bought-unasked",
     "file": "src/scenes/harbourOffice.js",
-    "old": "if (yardCrewRecorded(uid)) return yardCrewBuy(",
-    "new": "if (false) return yardCrewBuy(",
+    "old": "    if (yardCrewRecorded(uid))",
+    "new": "    if (false)",
     "tests": [
       "test/server/seasales_played.test.js"
     ]
@@ -166,8 +166,8 @@
   {
     "name": "STOCK-office-isle-goods-off-acts",
     "file": "src/scenes/harbourOffice.js",
-    "old": "if (yardHeld()) return yardCargoBuy(",
-    "new": "if (yardHeld() && !port.ether) return yardCargoBuy(",
+    "old": "    // where the server holds the fleet a good is bought by its act into the record, its gold the home's change\n    if (yardHeld())",
+    "new": "    // where the server holds the fleet a good is bought by its act into the record, its gold the home's change\n    if (yardHeld() && !port.ether)",
     "tests": [
       "test/server/seasales_played.test.js"
     ]
@@ -230,8 +230,8 @@
   {
     "name": "SEA-office-chart-page",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    if (chartsHeld()) {\n      void readHeld(item, site);",
-    "new": "    if (false) {\n      void readHeld(item, site);",
+    "old": "    // where a home holds the character it takes the chart off the pack, and the cache is marked on its yes\n    if (chartsHeld()) {",
+    "new": "    // where a home holds the character it takes the chart off the pack, and the cache is marked on its yes\n    if (false) {",
     "tests": [
       "test/server/seacharts_played.test.js"
     ]
@@ -320,8 +320,8 @@
   {
     "name": "JOB-office-paid-by-page",
     "file": "src/scenes/harbourOffice.js",
-    "old": "ended: (/** @type {any} */ r) => told(r, false) });",
-    "new": "ended: (/** @type {any} */ r) => told(r, true) });",
+    "old": "    ended: (/** @type {any} */ r) => told(r, false),",
+    "new": "    ended: (/** @type {any} */ r) => told(r, true),",
     "tests": [
       "test/server/seajobs_played.test.js"
     ]
@@ -565,8 +565,8 @@
   {
     "name": "FIGHT-law-unbounded",
     "file": "src/net/realm/saveOwners.js",
-    "old": "&& whole(v[11], 0, 0xffffffff) && whole(v[0], 0, 0xffffffff) && whole(v[1], 0, 63)",
-    "new": "&& whole(v[11], 0, 0xffffffff) && whole(v[0], 0, 0xffffffff) && whole(v[1], 0, 99)",
+    "old": "  whole(v[1], 0, 63) &&",
+    "new": "  whole(v[1], 0, 99) &&",
     "tests": [
       "test/server/seafight_played.test.js"
     ]
@@ -709,8 +709,8 @@
   {
     "name": "FIGHT-legend-law-unbounded",
     "file": "src/net/realm/saveOwners.js",
-    "old": "whole(v[0], 0, 15) && whole(v[1], 0, 100_000_000)",
-    "new": "whole(v[0], 0, 99) && whole(v[1], 0, 100_000_000)",
+    "old": "const legendRow = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], 0, 15) && whole(v[1], 0, 100_000_000);",
+    "new": "const legendRow = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], 0, 99) && whole(v[1], 0, 100_000_000);",
     "tests": [
       "test/server/seafight_played.test.js"
     ]
@@ -718,8 +718,8 @@
   {
     "name": "FIGHT-legend-law-twice",
     "file": "src/net/realm/saveOwners.js",
-    "old": " && new Set(v.l.map((/** @type {any[]} */ r) => r[0])).size === v.l.length",
-    "new": "",
+    "old": "    (v.l === undefined ||\n      (Array.isArray(v.l) &&\n        v.l.length <= 16 &&\n        v.l.every(legendRow) &&\n        new Set(v.l.map((/** @type {any[]} */ r) => r[0])).size === v.l.length)) &&",
+    "new": "    (v.l === undefined || (Array.isArray(v.l) && v.l.length <= 16 && v.l.every(legendRow))) &&",
     "tests": [
       "test/server/seafight_played.test.js"
     ]
@@ -727,8 +727,8 @@
   {
     "name": "FIGHT-copy-drops-legends",
     "file": "src/net/realm/saveOwners.js",
-    "old": "  ...(Array.isArray(v?.l) ? { l: v.l.filter((/** @type {unknown} */ r) => Array.isArray(r)).map((/** @type {any[]} */ r) => [...r]) } : {}),\n",
-    "new": "",
+    "old": "  ...(Array.isArray(v?.l)\n    ? { l: v.l.filter((/** @type {unknown} */ r) => Array.isArray(r)).map((/** @type {any[]} */ r) => [...r]) }\n    : {}),\n  ...(Array.isArray(v?.c)",
+    "new": "  ...(Array.isArray(v?.c)",
     "tests": [
       "test/server/seafight_played.test.js"
     ]
@@ -925,8 +925,8 @@
   {
     "name": "CHART-read-silent",
     "file": "src/scenes/harbourOffice.js",
-    "old": "return { ok: false, text: t('sea.chart.reading', 'You study the chart.') };",
-    "new": "return { ok: false, text: '' };",
+    "old": "      return { ok: false, text: t('sea.chart.reading', 'You study the chart.') };",
+    "new": "      return { ok: false, text: '' };",
     "tests": [
       "test/server/seacharts_played.test.js"
     ]

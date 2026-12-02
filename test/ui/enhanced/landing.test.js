@@ -35,7 +35,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const landing = read('index.html');
 const game = read('play/index.html');
 /** The account service's Discord link (server-account/src/discordLink.js), held to its parts in test/server/discordlink.test.js. */
-const DISCORD_LINK = 'https://daggerfall-accounts.mackcothran.workers.dev/v1/discord';
+const DISCORD_LINK = 'https://accounts.daggerfalljs.dev/v1/discord';
 
 // ── THE TWO DOCUMENTS ─────────────────────────────────────────────
 test('U60: the root document is a page about the game, and the game is at /play/', () => {

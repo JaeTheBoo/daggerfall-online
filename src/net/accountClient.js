@@ -82,10 +82,10 @@ import { tradeHeldSaid } from './realm/realmTradeLaw.js';   // RPT1026-MARKET HO
 import { MINT_VERSION } from './productRecord.js';   // AUDIT FB1026d C3: a craft asks its record be stamped with the version this build mints
 
 /** WHERE THE SERVICE IS. Its own constant beside the relay's
- *  DEFAULT_SERVER (net/online.js), because they are two Workers and
+ *  DEFAULT_SERVER (net/online.js), because they are two services and
  *  ACC0's whole argument is that they deploy apart - a player pointing
  *  at a test relay has not moved their account. */
-export const DEFAULT_ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
+export const DEFAULT_ACCOUNT_SERVICE = 'https://accounts.daggerfalljs.dev';
 /** The account service on a private server - none (`.invalid` never resolves, RFC 2606). */
 export const PRIVATE_NO_SERVICE = 'https://private.invalid';
 
@@ -177,6 +177,8 @@ const REFUSAL_WORDS = {
   rate: () => t('account.refusal.rate', 'Too many attempts. Wait a few minutes and try again.'),
   auth: () => t('account.refusal.auth', 'You have been signed out. Sign in again.'),
   'no-signing-key': () => t('account.refusal.noSigningKey', 'The account service cannot confirm accounts right now. Try again later.'),
+  'no-identity-key': () => t('account.refusal.noIdentityKey', 'The account service cannot confirm sign-ins right now. Try again later.'),
+  token: () => t('account.refusal.token', 'Your sign-in could not be confirmed. Sign in again.'),
   // EG-PLAY: an Elite Breach's refusals (server-account/src/eg.js)
   rq: () => t('account.refusal.rq', 'The Spire could not read that request. Try again.'),
   unproven: () => t('account.refusal.unproven', 'The Spire opens only to those who have closed a Dagon\'s Breach.'),
@@ -318,6 +320,8 @@ const REFUSAL_WORDS = {
   'lost-no-kill': () => t('account.refusal.lostNoKill', 'The Lost and Found has no word of that fight yet.'),
   'lost-spent': () => t('account.refusal.lostSpent', 'Those spoils were left too long ago for the Lost and Found to take.'),
   'lost-full': () => t('account.refusal.lostFull', 'Your mailbox holds too many unclaimed spoils. Claim some first.'),
+  'lost-not-there': () => t('account.refusal.lostNotThere', 'Those spoils are not in your mailbox yet. Try again in a moment.'),
+  'lost-home': () => t('account.refusal.lostHome', 'The Lost and Found sends these spoils itself. Nothing was sent from here.'),
   // PRIVATE-REPORT, a player's private report to the developers (server-account/src/reports.js, net/reportLaw.js)
   'report-needs-account': () => t('account.refusal.reportNeedsAccount', 'Private reports need a username and a password, so the developers can follow up with you. Give this account one, then send it.'),
   'report-kind': () => t('account.refusal.reportKind', 'Choose what kind of problem this is.'),
@@ -559,6 +563,7 @@ const REFUSAL_WORDS = {
   'own-note': () => t('account.refusal.ownNote', 'That note is your own.'),
   'bad-act': () => t('account.refusal.badAct', 'That could not be done.'),
   'board-rate': () => t('account.refusal.boardRate', 'You have pinned too many notes this hour. Try again later.'),
+  'bad-place': () => t('account.refusal.badPlace', 'That notice board could not be found. Try again at the board itself.'),
   'board-ops-rate': () => t('account.refusal.boardOpsRate', 'You have done too much at the boards this hour. Try again later.'),   // AUDIT 28 N14: a take-down's and a report's
   // PROF1: the professions (server-account/src/professions.js)
   'prof-need-account': () => t('account.refusal.profNeedAccount', 'The Stores are kept for registered accounts. Add a username to gather.'),
@@ -825,6 +830,8 @@ const REFUSAL_WORDS = {
   'too-many-characters': () => t('account.refusal.tooManyCharacters', 'You have as many online characters as an account may hold. Delete one to make room.'),
   'no-realm-character': () => t('account.refusal.noRealmCharacter', 'That online character is not on this account.'),
   lease: () => t('account.refusal.lease', 'This character is now being played in another tab or on another device.'),
+  stale: () => t('account.refusal.stale', 'This character was opened somewhere else. Load it again to go on.'),
+  others: () => t('account.refusal.others', 'Another of your characters is still being saved. Wait a moment and try again.'),
   seq: () => t('account.refusal.seq', 'This character was saved from somewhere else in the meantime. Rejoin to carry on.'),
   // the character's home: a record its judge could not read, even with the page's own fields left out
   unbooted: () => t('account.refusal.unbooted', 'The realm cannot read this character\'s record, so you cannot play it. Ask the developers on Discord.'),
@@ -864,6 +871,7 @@ const REFUSAL_WORDS = {
   'wed-already': () => t('account.refusal.wedAlready', 'You are wed already.'),
   'wed-partner': () => t('account.refusal.wedPartner', 'They cannot marry now. They are already married, belong to no house, or are no longer the one who stood with you.'),   // AUDIT LEGACY III O1
   'lineage-too-large': () => t('account.refusal.lineageTooLarge', 'Your family\'s record has grown past what the realm keeps for one family.'),   // AUDIT LEGACY III O2/P1
+  'lineage-parents': () => t('account.refusal.lineageParents', 'The family record of this heir could not be read. Ask the staff on Discord for help.'),
   'wed-spent': () => t('account.refusal.wedSpent', 'That wedding was not yours to answer.'),
   // REZ-BLOODLINE AUDIT R1 (server-account/src/legacy.js realmRaise): a party's Resurrect the realm will not take back
   'not-dead': () => t('account.refusal.notDead', 'The realm holds no death of that character to take back.'),
@@ -1029,6 +1037,7 @@ const REFUSAL_WORDS = {
   'discord-again': () => t('account.refusal.discordAgain', 'Sign in with Discord again to keep playing.'),
   'discord-declined': () => t('account.refusal.discordDeclined', 'Discord was not given leave, so nobody was signed in.'),
   'discord-member': () => t('account.refusal.discordMember', 'That Discord account is not on the Daggerfall Online server.'),
+  'staff-login': () => t('account.refusal.staffLogin', 'That Discord account has no game account here. Sign in to the game with Discord first.'),
   'discord-role': () => t('account.refusal.discordRole', 'That Discord account has no role that opens this realm.'),
   'discord-down': () => t('account.refusal.discordDown', 'Discord did not answer. Try again in a moment.'),
   'discord-state': () => t('account.refusal.discordState', 'That sign-in ran out. Start again.'),

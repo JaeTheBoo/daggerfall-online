@@ -766,7 +766,7 @@ export function createStarfallHost(host) {
   function masterOf(S, f, M) {
     S.master = f;
     S.masterStood = true;
-    f.eventChief = true;   // its fall is the star's: named so on its ask (gsEventTag.js)
+    f.eventChief = true; // its fall is the star's: named so on its ask (gsEventTag.js)
     if (f.entity) {
       f.entity.eventFoe = true;
       f.entity.name = M.name();
@@ -954,7 +954,7 @@ export function createStarfallHost(host) {
       S.wc = 0;
       S.waveFoes.clear();
       for (const f of S.handed) if (!f.dead) S.waveFoes.add(f); // AUDIT STARFALL C1: handed to me in it - the wave's own
-      for (const f of S.waveFoes) f.eventTag = starKillTag(S.site, L.w);   // and its kills this wave's
+      for (const f of S.waveFoes) f.eventTag = starKillTag(S.site, L.w); // and its kills this wave's
       S.handed.clear();
       const careers = starWaveFoes(S.site.n, S.site.k, L.w, Math.max(0, L.wz - L.kn - S.waveFoes.size), L.b);
       stand(S, careers, starStandPlaces(S.site.n, S.site.k, L.w, careers.length), S.sites.base, (f) =>

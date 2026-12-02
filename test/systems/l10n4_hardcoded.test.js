@@ -15,6 +15,7 @@ import { hardcodedCounts, hardcodedStrings, isProse } from '../../tools/l10nHard
  *  PR #800) was built beside the localization arc and met this ratchet at its merge with main: its files' words are counted
  *  here as it arrived - English until a slice routes them through t() (Elite-Gates.md section 31, EG-L10N owed). */
 const HARDCODED = {
+  'src/formats/worldData/packAheadClient.js': 2,   // the packs' worker's two warnings - console lines through the client's injected logger, as tamrielRoadsClient.js's
   'src/ai/nav/navClient.js': 1,
   'src/characters/atronachs.js': 4,
   'src/characters/beasts.js': 7,
@@ -85,7 +86,7 @@ const HARDCODED = {
   'src/main.js': 6,
   'src/net/accountClient.js': 14,
   'src/net/arena/arenaBrain.js': 2,
-  'src/net/arena/arenaLaw.js': 28,
+  'src/net/arena/arenaLaw.js': 29,   // +1, the pvp shut refusal beside the table's others: the law imports nothing (the relay, the account service and the game read it alike), so its words are owed with the rest of its table
   'src/net/armoryLaw.js': 17,   // the Tidebound line's five; THANKS-POST: and the Crystal Spurs'; GUILD-SHOP: and the Insignia Armlet's (armory.test.js holds every piece's service name to its client words). ARMORY: ARMORY_NAME - the pieces' names and the Eternal set's in the service's English (the shop's receipt, the account's letters); the client says them through ui/armoryText.js, a pin holding the two equal
   'src/net/effectLaw.js': 11,   // STOREFRONT: EFFECTS' names - the kill effects', portal skins' and mount looks' in the service's English (the shop's receipt); the client says them through ui/effectText.js, a pin holding the two equal
   'src/net/bagLaw.js': 26,
@@ -101,6 +102,8 @@ const HARDCODED = {
   'src/net/eliteGates/egAnnals.js': 57,
   'src/net/eliteGates/egAscent.js': 15,   // THE ASCENT - THE ROOMS AND THE WAYS (LAW 9): THE ROUTE PLANNER's refusals and THE ROUTE'S SANITY's (egAscentWhy's and egAscentSane's `why` - no program stands, the way's height, a stair too steep, the main way crossing itself) - read by a test and the lab, never said to a player, kept as egSpanLaw.js's are
   'src/net/eliteGates/egBrain.js': 10,
+  'src/net/eventKillLaw.js': 1,   // the log's line when the page and the game server counted a place's kills apart - a developer's, never a player's
+  'src/net/pageBuild.js': 1,   // the close reason a game server gives a page of another build - a word on the wire; the page reads the close's code and loads the new build
   'src/net/eliteGates/egFeats.js': 19,
   'src/net/eliteGates/egFragLaw.js': 85,
   'src/net/eliteGates/egHerald.js': 21,   // HERALD-CARDS: +7, the cards' titles, field names and moments - the Discord channel's English, as every herald post is (the relay sets no locale); AUDIT EG V (a2, L8-7): +1, a deeper breach's start on the herald's Redoubt posts (', from Redoubt N') - the Discord channel's English, as every herald post is
@@ -140,7 +143,7 @@ const HARDCODED = {
   'src/net/ketch/ketchDeck.js': 1,   // KETCH: the Gallery's hammers' blow name ('Gallery Hammer') - a blow's `nm`, the relay's record on the wire (egBlowOf), never said by the page
   'src/net/ketch/ketchHerald.js': 15,   // KETCH: the Sky-Ketch's three cards - their titles, pings, texts, field names and values - the Discord channel's English, as every herald post is (the relay sets no locale)
   'src/net/ketch/ketchLaw.js': 4,   // KETCH: the door's four refusals (KT_TEXT.refuse - ketchAdmits' answers, the relay's own words on a socket's close); the page says each in the player's language, key for key (systems/ketch/ketchWords.js ketchRefusal)
-  'src/net/ketch/ketchWarden.js': 6,   // KETCH: the Tonal Warden's blows' names (KW_BLOWS - Steam Lash, Tonal Ring, its wave, the Discord, the Keel-Song, the turn west) - each a blow's `nm`, the relay's record on the wire (egBlowOf); the page names a blow by its key (systems/ketch/ketchWords.js ketchBlowName)
+  'src/net/ketch/ketchWarden.js': 7,   // KETCH: the Tonal Warden's blows' names (KW_BLOWS - Steam Lash, Tonal Ring, its wave, the Discord, the Keel-Song, the turn west) - each a blow's `nm`, the relay's record on the wire (egBlowOf); the page names a blow by its key (systems/ketch/ketchWords.js ketchBlowName); and the key her traits are rolled on (KW_TRAITS_KEY), never her shown name
   'src/net/mail.js': 3,
   'src/net/marketBook.js': 1,
   'src/net/marketLaw.js': 12,
@@ -155,7 +158,9 @@ const HARDCODED = {
   'src/net/postLaw.js': 1,
   'src/net/professionLaw.js': 112,   // FIELD BUGS 2026-10-20h DEX-HIDES: the Wolf Pelt's, the Boar Hide's and the Mudcrab Chitin's names - an item's canonical name is its row's, as the ten hides' are
   'src/net/raid/raidClaims.js': 5,
-  'src/net/realm/ownedFields.js': 1,   // the hub's ownMode refusal - a developer's words at the hub, never a player's
+  'src/net/realm/ownedFields.js': 2,   // the hub's two ownMode refusals - a developer's words at the hub, never a player's
+  'src/net/realm/pieceBook.js': 14,   // why the home kept a piece unproved, in words for the home's log - a developer's, never a player's
+  'src/net/realm/questBook.js': 3,   // what a quest step still wants, in words for the home's log - never a player's
   'src/net/realm/realmGoldLaw.js': 1,
   'src/net/realm/realmTradeLaw.js': 20,   // RPT1026-MARKET HOLD-SAID: -1, the law's named hold's words through t() (realm.held.lawNamed)
   'src/net/recipeLaw.js': 110,   // SMITH-RRI: the Light Flail's name - a recipe's canonical product name, as the Battle Axe's and the War Axe's are
@@ -310,22 +315,29 @@ const HARDCODED = {
   'src/scenes/gate/gateHost.js': 7,
   'src/scenes/gate/gatePool.js': 4,
   'src/scenes/gatherHost.js': 10,
-  'src/scenes/harbourOffice.js': 35,
+  'src/scenes/harbourOffice.js': 34,
+  // the game server's hosts: their `[gs]` lines through the page's injected logger, and the gs_place command's help and
+  // answers - a developer's words, who saves a room's walls for the game server, never a player's
+  'src/scenes/gsFileCheck.js': 1,
+  'src/scenes/gsFoesHost.js': 1,
+  'src/scenes/gsLedHost.js': 1,
+  'src/scenes/gsLootHost.js': 1,
+  'src/scenes/gsShadowHost.js': 17,
   'src/scenes/herbHost.js': 9,
   'src/scenes/hideouts.js': 2,
   'src/scenes/homeYards.js': 7,
   'src/scenes/horseCartPool.js': 7,
-  'src/scenes/hostCombat.js': 2,
   'src/scenes/hostMagic.js': 7,
   'src/scenes/huntHost.js': 10,
   'src/scenes/iliacTableGame.js': 59,
   'src/scenes/interior.js': 1,
   'src/scenes/legacyHost.js': 66,
   'src/scenes/livingWorld/livingRoads.js': 3,
+  'src/scenes/livingWorld/livingWarm.js': 1,   // a warning through the living world's injected logger, which the scan reads as prose (it exempts `console.*` alone)
   'src/scenes/marketPiecesHost.js': 4,   // BAY-LEFT-SEA (HOST-SPLIT): the market's pieces' words, moved verbatim out of world.js
   'src/scenes/merchantYardsHost.js': 2,
   'src/scenes/mineHost.js': 13,
-  'src/scenes/naval/navalHost.js': 136,
+  'src/scenes/naval/navalHost.js': 133,
   'src/scenes/oceanHolesAbyss.js': 3,
   'src/scenes/oceanHolesHost.js': 7,
   'src/scenes/portHost.js': 21,
@@ -358,7 +370,7 @@ const HARDCODED = {
   'src/scenes/vendorHost.js': 7,   // VENDOR-LOST: the home traders' words, moved verbatim out of world.js
   'src/scenes/world.js': 276,   // HOST-SPLIT TEST-PRESET: -3, the test room's words moved verbatim to scenes/testPresetHost.js. HOST-SPLIT PROFESSIONS: -35, the professions' words moved verbatim to scenes/professionsHost.js. ZONE-BANK (FIELD BUGS 2026-10-30b): -1, the zone bank's refusal through zoneSafe.js's t(). ZONE-HOMES: -1, the zone's house refusal through zoneSafe.js's t(). SHARED-HEALTH: -2, the battles' readouts print no 'Your vitality' line (my own health is my bar). THE SIXTH MERGE OF MAIN INTO #1184: MENTOR2 (main's): -1, mentoring's end through mentorText.js's t(). THE FOURTH MERGE OF MAIN INTO #1184: 319 measured on the merged host (RPT1026-MARKET's Collect through t() on main). BAY-LEFT-SEA: -4, the market's pieces' words moved verbatim to scenes/marketPiecesHost.js (HOST-SPLIT). TESA x MAIN (the merge of main into TESA, AUDIT RELEASE R3): 325 measured - TESA's -6 (the quick save's words moved whole to scenes/worldQuickSave.js) on main's 331. VENDOR-LOST: -7, the home traders' words moved verbatim to vendorHost.js; QUEST-AUDIT III SHARE-WORDS: -4, the share's lines through questShare.js's t(); AUDIT QA3: -2, the sender's (shareSentLine); STAFF-PANEL5-FOLLOW-FIX: -1 already at the relay base (ec3d522d61), written down; FB1020c ONE-SAVE: the kept words moved to the Stores page (BAG_PAGE_WORDS.kept); CABIN-FOES: Transport > Ship's helm refusal read off CABIN_REFUSAL; AUDIT SEA VENTURES C6: -1, /unstuck's outdoor refusal read off the zone's words; SEASON-BOOK: -1, /mail's refusal read off chatCommands.js pauseCommandRefusal (344 at the merge of main #1161: both -1s stand)
   'src/scenes/worldModes.js': 78,   // NOTICE-PANEL: 82 -> 80, the board's two plaque words out with its press; the merge of main: 79, main's set-down line gone to scenes/arrivalSetDown.js, through t(); 78, the summoning's price to scenes/summonAsk.js, through t()
-  'src/systems/aetheric.js': 168,   // SEA-SET: +17, the Eltheric Tidemail's nine names and lore, as the Weave's - the records' own data, minted onto the item; WITCH1: the Wyrd's Raiment's nine pieces, each its name and its affixes' names (+18) - an item's canonical name, as every Aetheric set's; STAR7: +18, the Starspun Weave's nine names and lore - the records' own data, minted onto the item, never read at load
+  'src/systems/aetheric.js': 181,   // +13, the Realm Defender's lore and the pieces' gear names, minted onto the item as every set's; SEA-SET: +17, the Eltheric Tidemail's nine names and lore, as the Weave's - the records' own data, minted onto the item; WITCH1: the Wyrd's Raiment's nine pieces, each its name and its affixes' names (+18) - an item's canonical name, as every Aetheric set's; STAR7: +18, the Starspun Weave's nine names and lore - the records' own data, minted onto the item, never read at load
   'src/systems/alchemyItems.js': 3,
   'src/systems/allyCast.js': 5,
   'src/systems/answerPipeline.js': 1,
@@ -647,6 +659,7 @@ const HARDCODED = {
   'src/ui/chatPanel.js': 18,
   'src/ui/classicLootPanel.js': 1,
   'src/ui/companionRoster.js': 17,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
+  'src/ui/combatFeelReadout.js': 3,   // the ?perf=combat readout's measures - a developer's, never a player's
   'src/ui/credits.js': 84,
   'src/ui/cursor.js': 1,
   'src/ui/deathScreen.js': 2,

@@ -4,84 +4,108 @@
     "file": "src/systems/serviceActs.js",
     "old": "  const day = serviceEventDay(minute);",
     "new": "  const day = serviceSkyDay(minute);",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-bed-floor-of-one-dropped",
     "file": "src/systems/serviceActs.js",
     "old": "  return Math.floor(rolls() * Math.max(1, whole(beds) ? beds : 1));",
     "new": "  return Math.floor(rolls() * beds);",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-tavern-beds-unread",
     "file": "src/systems/serviceActs.js",
     "old": "  return Math.floor(rolls() * Math.max(1, whole(beds) ? beds : 1));",
     "new": "  return Math.floor(rolls() * 1);",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-count-unadvanced",
     "file": "src/systems/serviceActs.js",
     "old": "  book.n[x] = (whole(book.n[x]) ? book.n[x] : 0) + 1;",
     "new": "  book.n[x] = whole(book.n[x]) ? book.n[x] : 0;",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-falls-rule-takes-the-page",
     "file": "src/net/realm/saveOwners.js",
     "old": "    else if (rule === 'falls' && fallsWithin(have, page)) take = page;",
     "new": "    else if (rule === 'falls') take = page;",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-falls-end-unweighed",
     "file": "src/net/realm/saveOwners.js",
     "old": "  if (!finite(p.expiryMinutes) || !finite(h.expiryMinutes) || p.expiryMinutes > h.expiryMinutes) return false;",
     "new": "  if (!finite(p.expiryMinutes) || !finite(h.expiryMinutes)) return false;",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-held-end-dropped",
     "file": "src/systems/serviceActs.js",
     "old": "expiryMinutes: own + span, nights: a.d, heldEnd: held + span };",
     "new": "expiryMinutes: own + span, nights: a.d };",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-renewal-from-now",
     "file": "src/systems/serviceActs.js",
     "old": "    room.expiryMinutes = Math.max(Number(room.expiryMinutes), own) + span;",
     "new": "    room.expiryMinutes = own + span;",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-room-by-the-event-day",
     "file": "src/systems/serviceActs.js",
     "old": "      date: { dayOfYear: serviceSkyDay() },",
     "new": "      date: { dayOfYear: serviceEventDay() },",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-seat-unread",
     "file": "src/systems/serviceActs.js",
     "old": "  if (place && (!seat || seat.mapId !== a.m >>> 0 || seat.buildingKey !== a.b)) return refused();",
     "new": "",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-knight-rank-unread",
     "file": "src/systems/serviceActs.js",
     "old": "  if ((m.rank ?? -1) >= KNIGHT_FREE_RANK) return true;",
     "new": "",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-knight-region-on-the-page's-word",
     "file": "src/systems/serviceActs.js",
     "old": "  const home = place ? orderHomeRegion(order.factionId) : undefined;",
     "new": "  const home = undefined;",
-    "tests": ["test/systems/serviceacts.test.js"],
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ],
     "why": "a forged `k` frees a knight's room in any region"
   },
   {
@@ -89,7 +113,9 @@
     "file": "src/systems/serviceActs.js",
     "old": "home != null && home === place.regionIndex;",
     "new": "home != null;",
-    "tests": ["test/systems/serviceacts.test.js"],
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ],
     "why": "a knight's room is free in every region once his order has one"
   },
   {
@@ -97,7 +123,9 @@
     "file": "src/systems/serviceActs.js",
     "old": "home != null && home === place.regionIndex;",
     "new": "false;",
-    "tests": ["test/systems/serviceacts.test.js"],
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ],
     "why": "a knight at home in his order's region pays for his room"
   },
   {
@@ -105,118 +133,152 @@
     "file": "src/systems/serviceActs.js",
     "old": "      ...weatherAtSeat(place, minute),",
     "new": "      ...weatherAtSeat(null, minute),",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-met-prince-unread-from-the-book",
     "file": "src/systems/serviceActs.js",
     "old": "        Object.hasOwn(book.k, metKey(DAEDRA.findIndex((p) => p.factionId === fid))),",
     "new": "        false,",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-donation-roll-unseeded",
     "file": "src/systems/serviceActs.js",
     "old": "  book.a.d = Math.floor(seededRolls(`donate:${a.r ?? ''}`)() * 100);",
     "new": "  book.a.d = 0;",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-summoning-window-pays",
     "file": "src/scenes/summonAsk.js",
     "old": "  if (servicesThroughHome()) return summonOnline(entity, s, called);",
     "new": "",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-offer-bits-unsent",
     "file": "src/scenes/summonAsk.js",
     "old": "  const q = (named ? 1 : 0) | (sheo ? 2 : 0);",
     "new": "  const q = 0;",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-coven-draw-written-online",
     "file": "src/scenes/summonAsk.js",
     "old": "  if (!servicesThroughHome()) return daedraForSummoner({ ...o, state: entity });",
     "new": "  return daedraForSummoner({ ...o, state: entity });",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-an-unread-building-refuses-a-room",
     "file": "src/systems/serviceActs.js",
     "old": "  if (place?.building && place.building.type !== SERVICE_BUILDINGS.tavern) return refused();",
     "new": "  if (place && place.building?.type !== SERVICE_BUILDINGS.tavern) return refused();",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-room-type-unread",
     "file": "src/systems/serviceActs.js",
     "old": "  if (place?.building && place.building.type !== SERVICE_BUILDINGS.tavern) return refused();",
     "new": "",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-an-unread-building-refuses-a-gift",
     "file": "src/systems/serviceActs.js",
     "old": "  if (place && (place.kind !== 'interior' || (place.building && place.building.type !== SERVICE_BUILDINGS.temple))) return refused();",
     "new": "  if (place && (place.kind !== 'interior' || place.building?.type !== SERVICE_BUILDINGS.temple)) return refused();",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-an-unread-building-refuses-a-summoning",
     "file": "src/systems/serviceActs.js",
     "old": "  if (!b) return 'named';",
     "new": "  if (!b) return null;",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-an-unread-guild-refuses-a-summoning",
     "file": "src/systems/serviceActs.js",
     "old": "  return hall && (b.factionId == null || b.factionId === a.t) ? 'named' : null;",
     "new": "  return hall && b.factionId === a.t ? 'named' : null;",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-page-quality-unread",
     "file": "src/systems/serviceActs.js",
     "old": "      quality: whole(place?.building?.quality) ? place.building.quality : whole(a.q) ? a.q : 0,",
     "new": "      quality: whole(place?.building?.quality) ? place.building.quality : 0,",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-room-quality-unshaped",
     "file": "src/net/realm/actKinds.js",
-    "old": "      (a.q === undefined || whole(a.q, 0, QUALITY_MAX)) &&",
-    "new": "",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "old": "      (a.q === undefined || whole(a.q, 0, QUALITY_MAX)) &&\n      (a.h === undefined || whole(a.h, 0, MINUTES_MOST)) &&",
+    "new": "      (a.h === undefined || whole(a.h, 0, MINUTES_MOST)) &&",
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-room-quality-unsent",
     "file": "src/systems/serviceAsk.js",
     "old": "  return askService(entity, 'rentRoom', { m, b, d, q, k: free ? 1 : 0 }, {",
     "new": "  return askService(entity, 'rentRoom', { m, b, d, k: free ? 1 : 0 }, {",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "SERVICES-the-window-quality-unsent",
     "file": "src/ui/tavernWindow.js",
     "old": "      q: h.quality?.() ?? 0,\n      free,",
     "new": "      free,",
-    "tests": ["test/systems/serviceacts.test.js"]
+    "tests": [
+      "test/systems/serviceacts.test.js"
+    ]
   },
   {
     "name": "JUDGE-PLACES-the-named-guild-from-the-block",
     "file": "game-server/src/judgePlaces.js",
     "old": "    return { type, quality: null, factionId: null };",
     "new": "    return { type, quality: b.quality, factionId: b.factionId };",
-    "tests": ["test/server/gameserver_judgeplaces.test.js"]
+    "tests": [
+      "test/server/gameserver_judgeplaces.test.js"
+    ]
   },
   {
     "name": "JUDGE-PLACES-the-raven-unread",
     "file": "game-server/src/judgePlaces.js",
     "old": "    const type = head.otherNames?.[record] === RAVEN_HALL ? SERVICE_BUILDINGS.guildHall : b.buildingType;",
     "new": "    const type = b.buildingType;",
-    "tests": ["test/server/gameserver_judgeplaces.test.js"]
+    "tests": [
+      "test/server/gameserver_judgeplaces.test.js"
+    ]
   }
 ]

@@ -19,6 +19,7 @@ import { heldOf } from '../../src/net/realm/heldClock.js';
 import { stacks, stackKeyOf, keptWhy, gearPiece } from '../../src/net/realm/pieceBook.js';
 import { questKeyOf } from '../../src/net/realm/questBook.js';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { magicWithoutFiles } from '../magicStandIn.mjs';
 import { handOverGate, unprovedKeptOf } from '../../src/net/realm/handOverLaw.js';
 import { itemLog, pieceTold, offerNamed, ITEM_LINES_MAX, PIECE_TOLD_MAX } from '../../server/src/homeItemLog.js';
 import { standHome } from '../homeHarness.mjs';
@@ -163,6 +164,7 @@ test('unproved kept: the letter of a quest the home never took is kept and named
 
 test('unproved kept: under the key of a quest taken, a plain piece the judge never minted is kept, and the magic piece forged is refused all the same (mutants: the wait of a quest left standing)', async (t) => {
   const judgeCtx = await judgeSetup({ arena2: process.env.ARENA2_PATH });
+  magicWithoutFiles();
   const judged = (/** @type {any} */ env) => Object.assign(env, { GS_JUDGE_KEY: 'k'.repeat(40), JUDGE: { fetch: async (/** @type {Request} */ req) => Response.json(judgeBody(new Uint8Array(await req.arrayBuffer()), judgeCtx).body) } });
   const key = questKeyOf('M0B00Y16', 0, '_magic_');
   const played = async (/** @type {any} */ A) => {

@@ -867,8 +867,8 @@
   {
     "name": "GSVIT-arcane-rolls-its-own",
     "file": "src/systems/arcanePowers.js",
-    "old": "doorRoll(ARCANE_POWERS, _rand)",
-    "new": "_rand()",
+    "old": "  if (!(doorRoll(ARCANE_POWERS, _rand) < mentorPowerScale(entity) / N.foresight.oneIn)) return false;",
+    "new": "  if (!(_rand() < mentorPowerScale(entity) / N.foresight.oneIn)) return false;",
     "tests": [
       "test/server/gameserver_guards.test.js"
     ]

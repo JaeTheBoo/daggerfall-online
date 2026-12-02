@@ -276,7 +276,11 @@ export function createSiegeSession({
     blow(to, { w, m, d, r, way = null, off = false }) {
       // the swing's way and the off hand go with it: the game server rolls a blow on one of the relay's own fighters
       const sw = r === SIEGE_HIT.Melee ? GS_SWING_WAYS.indexOf(way) : -1;
-      return !!s && api.isFoe(to) && online.sendSiege({ k: 'blow', to, w, m, d, r, ...(sw >= 0 ? { sw } : {}), ...(off ? { oh: 1 } : {}) });
+      return (
+        !!s &&
+        api.isFoe(to) &&
+        online.sendSiege({ k: 'blow', to, w, m, d, r, ...(sw >= 0 ? { sw } : {}), ...(off ? { oh: 1 } : {}) })
+      );
     },
     /** A cast on a peer - a harmful one on a foe, a heal on a side-mate. */
     cast(to, d, heal = false, el = null, spell = null, book = null) {
@@ -284,7 +288,8 @@ export function createSiegeSession({
       // no heal reaches one of the relay's own fighters; a cast on one names its spell in `book` (bossBlowLaw.js `sp`),
       // so the game server rolls it as it rolls a cast on any other body the relay runs
       const sp = bookSpellName(spell, book);
-      if (isSiegeNpcId(to)) return !heal && api.isFoe(to) && online.sendSiege({ k: 'cast', to, d, h: 0, ...(sp ? { sp } : {}) });
+      if (isSiegeNpcId(to))
+        return !heal && api.isFoe(to) && online.sendSiege({ k: 'cast', to, d, h: 0, ...(sp ? { sp } : {}) });
       const f = s.state.roll[to];
       if (!f || (heal ? f.side !== s.side : !api.isFoe(to))) return false;
       return online.sendSiege({ k: 'cast', to, d, h: heal ? 1 : 0, ...(Number.isInteger(el) ? { el } : {}) }); // PVP-WARD: the spell's element

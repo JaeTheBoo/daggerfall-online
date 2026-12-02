@@ -154,19 +154,3 @@ test('SCALE4d the wealth budget\'s config is kept by the binding, never by the P
   assert.equal(t3.n, 1, 'a staff change forgets it for every request');
 });
 
-test('AUDIT SCALE4d D5: the deploy turns the database\'s read replication ON - after the migrations, before the Worker; a PUT of mode auto to the database the deploy resolved, with the deploy\'s own token; a refusal a warning, never a stop (mutants: the mode disabled; the step a GET)', () => {
-  const wf = readFileSync(new URL('../../.github/workflows/account-deploy.yml', import.meta.url), 'utf8');
-  const names = [...wf.matchAll(/^      - name: (.+)$/gm)].map((m) => m[1]);
-  const at = (re) => names.findIndex((n) => re.test(n));
-  const step = at(/^Turn on the database's read replicas$/);
-  assert.ok(step > at(/^Apply migrations$/) && at(/^Apply migrations$/) >= 0, 'after the migrations');
-  assert.ok(step < at(/^Deploy/), 'and before the Worker that reads through it');
-  const body = wf.split(/\n      - name: /).find((x) => x.startsWith("Turn on the database's read replicas"));
-  const live = body.split('\n').filter((l) => !/^\s*#/.test(l)).join('\n');
-  assert.match(live, /-X PUT \\\n\s*"https:\/\/api\.cloudflare\.com\/client\/v4\/accounts\/\$acct\/d1\/database\/\$\{\{ steps\.d1\.outputs\.id \}\}"/, 'a PUT to the database the deploy resolved');
-  assert.match(live, /-d '\{"read_replication":\{"mode":"auto"\}\}'/, 'mode auto');
-  assert.match(live, /Authorization: Bearer \$CLOUDFLARE_API_TOKEN/);
-  assert.match(live, /set -uo pipefail/, 'no -e: a refusal cannot stop the deploy');
-  assert.match(live, /::warning::/);
-  assert.equal(/\bexit [1-9]/.test(live), false, 'and nothing in it stops one');
-});

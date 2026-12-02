@@ -110,8 +110,8 @@
   {
     "name": "FORAGE3-13-a-pile-past-the-table-raises",
     "file": "src/systems/loot/loot.js",
-    "old": "  if (lootTableKey !== '-')\n    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters, roller });",
-    "new": "  if (lootTableKey) raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters, roller });",
+    "old": "  if (lootTableKey !== '-')",
+    "new": "  if (lootTableKey)",
     "tests": [
       "test/systems/foraging/forage3_loot.test.js"
     ]

@@ -161,8 +161,8 @@ threads, against a local stack or a running one, with bodies on the game server 
 
 ## Rules
 
-- **Relay deploys are batched** into as few as possible: each drops every player. The relay deploys at the merge
-  (`relay-deploy.yml`), and its version is `src/net/wire.js` `RELAY_VERSION`. A runtime setting is not a deploy: the
+- **Relay deploys are batched** into as few as possible: each drops every player. The relay restarts at the merge
+  that moves it (`Hosting.md`, What a deploy restarts), and its version is `src/net/wire.js` `RELAY_VERSION`. A runtime setting is not a deploy: the
   relay's settings are read at run time and set from the hub with `/relay` (`src/net/relayCfg.js` `RELAY_CFG_VARS`), or
   from the staff page's Settings tab (`Staff-Page.md`). Either way a value is taken only by its consumers' own law
   (`server/src/relaySettings.js` `relayCfgRefusal`): `claims` and `moves` take log, on or off, `eventKills` and
@@ -181,15 +181,6 @@ threads, against a local stack or a running one, with bodies on the game server 
   `World-Bosses.md`).
 - **The account service answers an overload as `server` 503**, never a new word, so every client asks again as it
   already does (`src/net/busyLaw.js` `busyAnswer`).
-- **The deploy outlasts an overloaded database**: `account-deploy.yml` asks `migrations apply` again for up to 5.5
-  minutes on D1's overload words alone.
-
-## The account Worker's placement
-
-The account Worker runs beside its database's primary, by name: `server-account/wrangler.toml` sets
-`[placement] region = "aws:us-west-1"`, never Smart Placement, which ran it an ocean away from the primary. Every
-account deploy reports, after its health check, where the Worker answers from (`cf-placement`), what one statement
-costs it there, and where D1 says its primary is (`account-deploy.yml`; `test/bible/d1near.test.js`).
 
 ## Code and tests
 
@@ -210,7 +201,6 @@ costs it there, and where D1 says its primary is (`account-deploy.yml`; `test/bi
 - `test/net/fb1021_foesfirst.test.js`, `test/net/fb1021b_foeshold.test.js` - the foes budget and hold
 - `test/net/scale2c.test.js`, `test/net/busy_gate.test.js`, `test/server/scale4g.test.js`, `test/server/sessionsign.test.js` - reconnect spread, busy gate, replicas, the pass
 - `test/net/sleepcost.test.js`, `test/server/cost1_drain.test.js` - what a sleeping room costs, the drain
-- `test/tooling/scale4e.test.js`, `test/bible/d1near.test.js` - the account deploy's retry and placement report
 - `test/ui/fb1031_witness.test.js` - the tiles' laying and read
 
 ## Open

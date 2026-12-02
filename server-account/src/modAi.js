@@ -31,8 +31,8 @@
 //     overloaded, misconfigured) is given back: only an answer is spent. The day's tokens are counted beside its calls,
 //     so the cache's reads and the bill can be seen.
 //
-// THE CALL is the Messages API over fetch - not the SDK, because the account Worker deploys from the tree without an
-// install (`npx wrangler`, account-deploy.yml): a dependency would need a deploy step of its own. One request, the
+// THE CALL is the Messages API over fetch - not the SDK, because the account Worker bundles the tree's own modules
+// alone (test/server/accountdeploy.test.js IMPORT-GRAPH1). One request, the
 // system prompt cached (it is the same every call), effort low, the answer a JSON schema - with room for a full batch's
 // verdicts and the model's thinking, which Haiku counts inside max_tokens (AUDIT SAFE AI-4).
 // ═══════════════════════════════════════════════════════════════════

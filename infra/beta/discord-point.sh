@@ -1,7 +1,7 @@
 #!/bin/bash
-# Points the Discord bot's application at the account service of the realm this box serves, as Cloudflare's account
-# deploy does: its Interactions Endpoint URL, the bot's commands in the moderators' server, and a check of the bot's
-# permissions there (tools/discordModCommands.mjs --setup). Only live runs the bot. Discord asks the service before it
+# Points the Discord bot's application at the account service of the realm this box serves: its Interactions Endpoint
+# URL, the bot's commands in the moderators' server, and a check of the bot's permissions there
+# (tools/discordModCommands.mjs --setup). Only live runs the bot. Discord asks the service before it
 # keeps the URL, so this works once the realm's accounts name points at this box. beta-stack.sh runs it after each
 # live deploy; run it by hand after the DNS change or after live-secrets puts a new token.
 #   sudo bash /srv/dfo/app/infra/beta/discord-point.sh

@@ -2632,7 +2632,8 @@ export function createEgFight({
       return true;
     },
     hostHit({ i, d, r, how = null, tick = false } = /** @type {any} */ ({})) {
-      if (!Number.isInteger(i) || !(Math.round(d) >= 1 || bossServed()) || !Object.values(HIT_KINDS).includes(r)) return false;
+      if (!Number.isInteger(i) || !(Math.round(d) >= 1 || bossServed()) || !Object.values(HIT_KINDS).includes(r))
+        return false;
       const E = link.state(),
         b = E.fight.bodies.find((q) => q.i === i);
       if (!b || (drawn.get(i)?.target ?? crystalSlots.get(i)?.target)?.entity?.warded) return false; // FIELD BUGS 2026-10-18f TURNED-BLOW: a blow the relay will refuse is never sent, nor flashes it

@@ -295,8 +295,8 @@
   {
     "name": "SET-OWED-an-heir-asks-no-grant",
     "file": "src/scenes/grantHost.js",
-    "old": "    owing.owe(f);\n    owing.ask(f, 'kept');",
-    "new": "    owing.owe(f);",
+    "old": "    owing.ask(f, 'kept');\n  }",
+    "new": "  }",
     "tests": [
       "test/scenes/settings_grants.test.js"
     ]
@@ -403,8 +403,8 @@
   {
     "name": "SETTINGS3-star-kill-of-any-wave",
     "file": "src/net/starfall/starfallLaw.js",
-    "old": "led.p === P_WAVE && w === led.w && led.kn < led.wz",
-    "new": "led.p === P_WAVE && led.kn < led.wz",
+    "old": "  if (!chief && led.p === P_WAVE && w === led.w && led.kn < led.wz) {",
+    "new": "  if (!chief && led.p === P_WAVE && led.kn < led.wz) {",
     "tests": [
       "test/server/settings_starkills.test.js"
     ]
@@ -412,8 +412,8 @@
   {
     "name": "SETTINGS3-star-word-deaths-counted",
     "file": "src/net/starfall/starfallLaw.js",
-    "old": "({ ...w, kn: 0, mf: led?.sm === 1 ? 1 : 0 })",
-    "new": "({ ...w, mf: led?.sm === 1 ? 1 : 0 })",
+    "old": "export const starWordUnderServer = (w, led) => ({ ...w, kn: 0, mf: led?.sm === 1 ? 1 : 0 });",
+    "new": "export const starWordUnderServer = (w, led) => ({ ...w, mf: led?.sm === 1 ? 1 : 0 });",
     "tests": [
       "test/server/settings_starkills.test.js"
     ]
@@ -511,8 +511,8 @@
   {
     "name": "SETTINGS3-rite-faithful-untagged",
     "file": "src/scenes/riteHost.js",
-    "old": "    f.eventTag = riteKillTag(C.day, C.px, C.py);",
-    "new": "    void riteKillTag;",
+    "old": "    f.eventTag = riteKillTag(C.day, C.px, C.py); // the game server tells the circle's cell each one it kills (riteKills.js)",
+    "new": "    void riteKillTag; // the game server tells the circle's cell each one it kills (riteKills.js)",
     "tests": [
       "test/server/settings_ritekills.test.js"
     ]
@@ -538,8 +538,8 @@
   {
     "name": "SETTINGS3-delve-word-captain-counted",
     "file": "src/net/delve/delveLaw.js",
-    "old": "({ ...w, kn: 0, cf: led?.sc === 1 ? 1 : 0 })",
-    "new": "({ ...w, kn: 0 })",
+    "old": "export const delveWordUnderServer = (w, led) => ({ ...w, kn: 0, cf: led?.sc === 1 ? 1 : 0 });",
+    "new": "export const delveWordUnderServer = (w, led) => ({ ...w, kn: 0 });",
     "tests": [
       "test/server/settings_delvekills.test.js"
     ]

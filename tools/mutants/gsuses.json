@@ -1546,7 +1546,7 @@
   {
     "name": "GSUSES-home-relay-undrawn",
     "file": "src/net/realm/ownUses.js",
-    "old": "    const got = Array.isArray(ev.c) ? drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK) : 0;",
+    "old": "    const got = Array.isArray(ev.c)\n      ? drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK)\n      : 0;",
     "new": "    const got = Array.isArray(ev.c) ? ev.c.length : 0;",
     "tests": [
       "test/net/ownuses.test.js"
@@ -1636,8 +1636,8 @@
   {
     "name": "GSUSES-marks-credit-skill",
     "file": "src/net/realm/ownSeats.js",
-    "old": "skills.has(x[0])",
-    "new": "Number.isSafeInteger(x[0])",
+    "old": "    (/** @type {unknown} */ x) => Array.isArray(x) && x.length === 2 && skills.has(x[0]) && whole(x[1], LEVEL_MAX),",
+    "new": "    (/** @type {unknown} */ x) =>\n      Array.isArray(x) && x.length === 2 && Number.isSafeInteger(x[0]) && whole(x[1], LEVEL_MAX),",
     "tests": [
       "test/net/ownuses.test.js"
     ]
@@ -1645,8 +1645,8 @@
   {
     "name": "GSUSES-marks-credit-time",
     "file": "src/net/realm/ownSeats.js",
-    "old": "  ev.m !== undefined &&",
-    "new": "",
+    "old": "  ev.m !== undefined &&\n  Array.isArray(ev[key]) &&",
+    "new": "  Array.isArray(ev[key]) &&",
     "tests": [
       "test/net/ownuses.test.js"
     ]
@@ -1654,8 +1654,8 @@
   {
     "name": "GSUSES-marks-credits-unbounded",
     "file": "src/net/realm/ownSeats.js",
-    "old": "  ev[key].length <= REFEREE_CREDITS_MAX &&",
-    "new": "",
+    "old": "  ev[key].length <= REFEREE_CREDITS_MAX &&\n  ev[key].every(",
+    "new": "  ev[key].every(",
     "tests": [
       "test/net/ownuses.test.js"
     ]
@@ -1663,8 +1663,8 @@
   {
     "name": "GSUSES-marks-relay-untimed",
     "file": "src/net/realm/ownSeats.js",
-    "old": "((ev.n === undefined && ev.r !== 1) || !whole(ev.m))",
-    "new": "(ev.n === undefined || !whole(ev.m))",
+    "old": "  if (ev.m !== undefined && ((ev.n === undefined && ev.r !== 1) || !whole(ev.m))) return false;",
+    "new": "  if (ev.m !== undefined && (ev.n === undefined || !whole(ev.m))) return false;",
     "tests": [
       "test/net/ownuses.test.js",
       "test/server/refereecredit.test.js"
@@ -2384,8 +2384,8 @@
   {
     "name": "GSUSES-pupil-kept-on-leave",
     "file": "src/net/realm/ownSeats.js",
-    "old": "      o.pupil = null;",
-    "new": "",
+    "old": "      o.pupil = null;\n    } else if (o.prev?.n === ev.n) o.prev = null;",
+    "new": "    } else if (o.prev?.n === ev.n) o.prev = null;",
     "tests": [
       "test/net/ownseats.test.js"
     ]
@@ -3533,8 +3533,8 @@
   {
     "name": "GSUSES-pace-always-again",
     "file": "tools/lib/gsCheatScenarios.mjs",
-    "old": "    if (sure && spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;",
-    "new": "",
+    "old": "    if (sure && spans[spans.length - 1] < SWING_FLOOR_S * 1000) break;\n  }",
+    "new": "  }",
     "tests": [
       "test/server/gscheatpace.test.js"
     ]
@@ -3551,8 +3551,8 @@
   {
     "name": "GSUSES-pace-again-unrested",
     "file": "tools/lib/gsCheatScenarios.mjs",
-    "old": "    if (round) await sleep(SWING_FLOOR_S * 1000 * SWING_CREDIT_BANK + 200);",
-    "new": "",
+    "old": "    if (round) await sleep(SWING_FLOOR_S * 1000 * SWING_CREDIT_BANK + 200);\n    if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000))) break;",
+    "new": "    if (!(await bot.until(() => inReach(bot, ctx, bot.foes.get(pick.r.i)), 3000))) break;",
     "tests": [
       "test/server/gscheatpace.test.js"
     ]
@@ -3560,8 +3560,8 @@
   {
     "name": "GSUSES-pace-span-unwrapped",
     "file": "tools/lib/gsCheatScenarios.mjs",
-    "old": "  a == null || b == null ? Infinity : (((b - a) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD;",
-    "new": "  a == null || b == null ? Infinity : b - a;",
+    "old": "export const tmSpan = (a, b) =>\n  a == null || b == null ? Infinity : (((b - a) % OWNER_TM_MOD) + OWNER_TM_MOD) % OWNER_TM_MOD;",
+    "new": "export const tmSpan = (a, b) => (a == null || b == null ? Infinity : b - a);",
     "tests": [
       "test/server/gscheatpace.test.js"
     ]
@@ -3606,8 +3606,8 @@
   {
     "name": "GSUSES-quiet-drops-marks",
     "file": "src/net/realm/ownSeats.js",
-    "old": "SEAT_QUIET_MS) return false;\n  o.pupil = null;",
-    "new": "SEAT_QUIET_MS) return false;\n  o.pupil = null;\n  o.seat = null;\n  o.prev = null;",
+    "old": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;\n  o.pupil = null;\n  return true;\n}",
+    "new": "  if (!o?.pupil || !o.seat || nowMs - (o.heard ?? 0) <= SEAT_QUIET_MS) return false;\n  o.pupil = null;\n  o.seat = null;\n  o.prev = null;\n  return true;\n}",
     "tests": [
       "test/net/ownseats.test.js"
     ]
@@ -3624,8 +3624,8 @@
   {
     "name": "GSUSES-read-keeps-pupil",
     "file": "src/net/realm/ownSeats.js",
-    "old": "  o.seat = { n, at };\n  o.pupil = null;",
-    "new": "  o.seat = { n, at };",
+    "old": "  o.seat = { n, at };\n  o.pupil = null;\n  return true;",
+    "new": "  o.seat = { n, at };\n  return true;",
     "tests": [
       "test/net/ownseats.test.js",
       "test/server/charhome_events.test.js"
@@ -3671,8 +3671,8 @@
   {
     "name": "GSUSES-pupil-unheard",
     "file": "src/net/realm/ownSeats.js",
-    "old": "    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };\n    o.heard = nowMs;",
-    "new": "    o.pupil = { pl: ev.pl, ml: ev.ml, at: nowMs };",
+    "old": "    o.heard = nowMs;\n    return false;",
+    "new": "    return false;",
     "tests": [
       "test/net/ownseats.test.js"
     ]

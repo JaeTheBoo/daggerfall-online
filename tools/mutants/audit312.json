@@ -43,8 +43,8 @@
   {
     "name": "A312-5-the-listing-is-patched-rather-than-asked",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    if (r.ok || r.error === 'stale') { cloudAsked = false; ensureCloud(); }",
-    "new": "    if (r.ok || r.error === 'stale') { ensureCloud(); }",
+    "old": "    if (r.ok || r.error === 'backup-changed') { cloudAsked = false; ensureCloud(); }",
+    "new": "    if (r.ok || r.error === 'backup-changed') { ensureCloud(); }",
     "tests": [
       "test/ui/savetile.test.js"
     ],

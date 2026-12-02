@@ -7,17 +7,37 @@
 // left of the same roll. The book rides the held clock as `sb`, so it goes where the save goes. Pure.
 import { keyOf } from './claimBook.js';
 import { printOf, stacks, stackKeyOf, countOf } from './pieceBook.js';
-import { SPOIL_POOLS, SPOIL_EARNED, SPOIL_RECEIPT_MAX, SPOIL_SLOTS_MAX, SPOIL_LEVEL_MOST, SPOIL_OPEN_MAX, SPOIL_DONE_MAX, spoilBookOf } from './spoilBookShape.js';
+import {
+  SPOIL_POOLS,
+  SPOIL_EARNED,
+  SPOIL_RECEIPT_MAX,
+  SPOIL_SLOTS_MAX,
+  SPOIL_LEVEL_MOST,
+  SPOIL_OPEN_MAX,
+  SPOIL_DONE_MAX,
+  spoilBookOf,
+} from './spoilBookShape.js';
 import { killDayAt, killRowsLive, killRowsHeard, killRowsSpent } from './spoilKills.js';
 import { SITE_POOLS, siteTermsOk } from './siteTerms.js';
 
-export { SPOIL_ROLL_KIND, SPOIL_POOLS, SPOIL_EARNED, SPOIL_RECEIPT_MAX, SPOIL_OPEN_MAX, SPOIL_DONE_MAX, SPOIL_SLOTS_MAX, SPOIL_LEVEL_MOST, SPOIL_KILL_ROWS_MAX, SPOIL_KILL_MARK, spoilBookOf } from './spoilBookShape.js';
+export {
+  SPOIL_ROLL_KIND,
+  SPOIL_POOLS,
+  SPOIL_EARNED,
+  SPOIL_RECEIPT_MAX,
+  SPOIL_OPEN_MAX,
+  SPOIL_DONE_MAX,
+  SPOIL_SLOTS_MAX,
+  SPOIL_LEVEL_MOST,
+  SPOIL_KILL_ROWS_MAX,
+  SPOIL_KILL_MARK,
+  spoilBookOf,
+} from './spoilBookShape.js';
 
 /** @typedef {import('./spoilBookShape.js').SpoilSlot} SpoilSlot */
 /** @typedef {import('./spoilBookShape.js').SpoilBook} SpoilBook */
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
 const record = (/** @type {unknown} */ v) => !!v && typeof v === 'object' && !Array.isArray(v);
-
 
 /** A receipt's id in the book: its pool and its signed body, hashed. @param {string} pool @param {string} receipt */
 export const spoilIdOf = (pool, receipt) => keyOf('spoil', `${pool}\n${String(receipt).split('.')[1] ?? ''}`);
@@ -38,7 +58,8 @@ export const spoilFrameOk = (m) =>
 /** The most a hint of an earned pool names. */
 const HINT_MOST = 1_000_000;
 /** What the page knows of an earned reward, its word to be checked: whole numbers, a few of them. @param {unknown} w */
-const hintsOk = (w) => record(w) && Object.keys(w).length <= 4 && Object.values(w).every((v) => count(v) && v <= HINT_MOST);
+const hintsOk = (w) =>
+  record(w) && Object.keys(w).length <= 4 && Object.values(w).every((v) => count(v) && v <= HINT_MOST);
 
 /**
  * What a pool's roll is asked by, from the receipt's own claims: the seed, the most level it allows (null for none)
@@ -50,7 +71,12 @@ export function spoilTermsOf(pool, c, page = {}) {
   if (!record(c) || !Number.isSafeInteger(c.c)) return null;
   const cap = Number.isSafeInteger(c.l) && c.l >= 1 ? Math.min(c.l, SPOIL_LEVEL_MOST) : null;
   const seed = c.c >>> 0;
-  if (pool === 'gate') return { seed, cap, terms: { x: c.x, ...(c.r === 1 ? { r: 1 } : {}), ...(Number.isInteger(c.p) && c.p > 0 ? { p: c.p } : {}) } };
+  if (pool === 'gate')
+    return {
+      seed,
+      cap,
+      terms: { x: c.x, ...(c.r === 1 ? { r: 1 } : {}), ...(Number.isInteger(c.p) && c.p > 0 ? { p: c.p } : {}) },
+    };
   if (pool === 'raid') return { seed, cap, terms: { y: c.y, hd: page.hd === 1 ? 1 : 0 } };
   if (pool === 'staff') return { seed, cap, terms: { r: c.r } };
   if (pool === 'dragon' || pool === 'serpent') return { seed, cap, terms: { x: c.x } };
@@ -63,14 +89,18 @@ export function spoilTermsOf(pool, c, page = {}) {
 }
 
 /** The level a roll is made at: the home's, never past what the receipt allows. @param {number} held @param {number | null} cap */
-export const spoilLevelOf = (held, cap) => Math.max(1, Math.min(Math.floor(Number(held) || 1), cap ?? SPOIL_LEVEL_MOST, SPOIL_LEVEL_MOST));
+export const spoilLevelOf = (held, cap) =>
+  Math.max(1, Math.min(Math.floor(Number(held) || 1), cap ?? SPOIL_LEVEL_MOST, SPOIL_LEVEL_MOST));
 
 /** The slots of a rolled list, in its order. @param {any[]} list @returns {SpoilSlot[]} */
 export function spoilSlotsOf(list) {
   return list.slice(0, SPOIL_SLOTS_MAX).map((p) => {
-    if (p?.kind === 'gold') return Number.isSafeInteger(p.gold) && p.gold > 0 ? /** @type {SpoilSlot} */ (['g', p.gold]) : 0;
+    if (p?.kind === 'gold')
+      return Number.isSafeInteger(p.gold) && p.gold > 0 ? /** @type {SpoilSlot} */ (['g', p.gold]) : 0;
     if (p?.kind !== 'item' || !record(p.item)) return 0;
-    return stacks(p.item) ? /** @type {SpoilSlot} */ ([`s:${stackKeyOf(p.item)}`, countOf(p.item)]) : /** @type {SpoilSlot} */ ([`p:${printOf(p.item)}`, 1]);
+    return stacks(p.item)
+      ? /** @type {SpoilSlot} */ ([`s:${stackKeyOf(p.item)}`, countOf(p.item)])
+      : /** @type {SpoilSlot} */ ([`p:${printOf(p.item)}`, 1]);
   });
 }
 
@@ -88,9 +118,23 @@ export function spoilsTidied(book, nowS) {
   const b = spoilBookOf(book) ?? {};
   const open = (b.o ?? []).filter((e) => e[1] > nowS);
   const empty = open.filter((e) => e[3].every((s) => s === 0));
-  const done = [...(b.d ?? []).filter((e) => e[1] > nowS), ...empty.map((e) => /** @type {[string, number]} */ ([e[0], e[1]]))];
+  const done = [
+    ...(b.d ?? []).filter((e) => e[1] > nowS),
+    ...empty.map((e) => /** @type {[string, number]} */ ([e[0], e[1]])),
+  ];
   const kills = killRowsLive(b.k ?? [], killDayAt(nowS * 1000));
-  return spoilBookOf({ o: open.filter((e) => !empty.includes(e)), d: done, k: kills, tp: b.tp, er: b.er, rc: b.rc, st: sitesOpen(b.st, open.filter((e) => !empty.includes(e))) });
+  return spoilBookOf({
+    o: open.filter((e) => !empty.includes(e)),
+    d: done,
+    k: kills,
+    tp: b.tp,
+    er: b.er,
+    rc: b.rc,
+    st: sitesOpen(
+      b.st,
+      open.filter((e) => !empty.includes(e)),
+    ),
+  });
 }
 
 /**
@@ -131,7 +175,10 @@ export function spoilTaken(book, { id, until, level, slots }, nowS) {
   const open = [...(b.o ?? []), /** @type {[string, number, number, SpoilSlot[]]} */ ([id, until, level, slots])];
   const over = open.slice(0, Math.max(0, open.length - SPOIL_OPEN_MAX));
   const done = [...(b.d ?? []), ...over.map((e) => /** @type {[string, number]} */ ([e[0], e[1]]))];
-  return spoilsTidied({ o: open.slice(-SPOIL_OPEN_MAX), d: done, k: b.k, tp: b.tp, er: b.er, rc: b.rc, st: b.st }, nowS);
+  return spoilsTidied(
+    { o: open.slice(-SPOIL_OPEN_MAX), d: done, k: b.k, tp: b.tp, er: b.er, rc: b.rc, st: b.st },
+    nowS,
+  );
 }
 
 /** The key a page claims a roll's gold by: the receipt's id and the slot's place. @param {string} id @param {number} i */
@@ -146,7 +193,13 @@ export const SPOIL_TOLD = Object.freeze(['fate', 'unit']);
  */
 export function spoilShown(list, entry) {
   const [id, , , slots] = entry;
-  return list.slice(0, SPOIL_SLOTS_MAX).flatMap((p, i) => (slots[i] === 0 && !SPOIL_TOLD.includes(p?.kind) ? [] : [p?.kind === 'gold' ? { ...p, key: spoilGoldKey(id, i) } : p]));
+  return list
+    .slice(0, SPOIL_SLOTS_MAX)
+    .flatMap((p, i) =>
+      slots[i] === 0 && !SPOIL_TOLD.includes(p?.kind)
+        ? []
+        : [p?.kind === 'gold' ? { ...p, key: spoilGoldKey(id, i) } : p],
+    );
 }
 
 /**

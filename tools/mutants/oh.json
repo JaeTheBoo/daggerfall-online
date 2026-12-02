@@ -525,8 +525,8 @@
   {
     "name": "OH-E-seducer-taken",
     "file": "src/world/oceanHoles.js",
-    "old": "|| type === MOBILE_TYPES.DaedraSeducer || !flag2",
-    "new": "|| !flag2",
+    "old": "    type === MOBILE_TYPES.DaedraSeducer ||\n    !flag2 ||",
+    "new": "    !flag2 ||",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
@@ -534,8 +534,8 @@
   {
     "name": "OH-E-glow-taken",
     "file": "src/world/oceanHoles.js",
-    "old": "|| !flag2 || row?.noShadow || row?.glowColor) return null;",
-    "new": "|| !flag2) return null;",
+    "old": "    !flag2 ||\n    row?.noShadow ||\n    row?.glowColor",
+    "new": "    !flag2",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
@@ -951,8 +951,8 @@
   {
     "name": "OH-F-B3-pile-untagged",
     "file": "src/systems/loot/loot.js",
-    "old": "  if (lootTableKey !== '-')\n    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters, roller });",
-    "new": "  if (lootTableKey !== '-') raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, quarters, roller });",
+    "old": "    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters, roller });",
+    "new": "    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, quarters, roller });",
     "tests": [
       "test/scenes/oh_abyss.test.js",
       "test/systems/rri2_realism.test.js"

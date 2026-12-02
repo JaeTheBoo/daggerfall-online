@@ -918,7 +918,8 @@ export async function runLocal({
   // here is told it as a placement it ordered (game-server/src/placeCause.js grant), which stands under GS_PLACES=on.
   // A cheat's own move is never a placement: a jump the batch replays, a take, a blow, a claim.
   const hand = (/** @type {string} */ rid, /** @type {number[]} */ pos) => {
-    for (const r of gs.rooms?.rooms?.values() ?? []) for (const seat of r.players.values()) if (seat.rid === rid) seat.shadow?.causes?.grant(pos, performance.now());
+    for (const r of gs.rooms?.rooms?.values() ?? [])
+      for (const seat of r.players.values()) if (seat.rid === rid) seat.shadow?.causes?.grant(pos, performance.now());
   };
   try {
     const room = { key: dungeon, ...(await roomOf(arena2, dungeon)) };

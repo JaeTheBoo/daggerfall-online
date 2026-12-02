@@ -232,7 +232,8 @@ const say = (line) => {
 /** THE ONE READ: every set MY entity wears, as `id -> [tier 1's numbers | null, tier 2's, tier 3's]` - awake tiers only;
  *  null for anyone but me, or while sets sleep. */
 export function awakeTiersOf(entity) {
-  if (_servedRenown != null && servedRecord(entity)) return tierMap(wornSets(entity, _servedRenown, true, { text: false }));
+  if (_servedRenown != null && servedRecord(entity))
+    return tierMap(wornSets(entity, _servedRenown, true, { text: false }));
   if (!entity?.isPlayer || entity.peer || !setsAwake()) return null;
   const out = new Map();
   for (const st of wornSets(entity, undefined, undefined, { text: false }))

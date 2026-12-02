@@ -47,8 +47,8 @@
   {
     "name": "COURT-book-not-carried",
     "file": "src/net/realm/heldClock.js",
-    "old": "  const lb = lawBookOf(o.lb);\n",
-    "new": "  const lb = null;\n",
+    "old": "  const lb = lawBookOf(o.lb);",
+    "new": "  const lb = null;",
     "tests": [
       "test/server/homecourt.test.js"
     ]
@@ -111,8 +111,8 @@
   {
     "name": "COURT-lighter-crime-replaces",
     "file": "src/net/realm/lawBook.js",
-    "old": "  const graver = b.c === undefined || LAW_CRIMES.indexOf(crime) > LAW_CRIMES.indexOf(b.c);\n",
-    "new": "  const graver = true;\n",
+    "old": "  const graver = b.c === undefined || LAW_CRIMES.indexOf(crime) > LAW_CRIMES.indexOf(b.c);",
+    "new": "  const graver = true;",
     "tests": [
       "test/server/homecourt.test.js",
       "test/tooling/playtour_court.test.js"
@@ -130,8 +130,8 @@
   {
     "name": "COURT-standing-not-held",
     "file": "src/net/realm/ownedFields.js",
-    "old": "  law: Object.freeze(['legalRep']),\n",
-    "new": "",
+    "old": "  law: Object.freeze(['legalRep']),\n  // every faction's regard beside the guilds' hold, which holds the field (standingReps.js): no field of its own",
+    "new": "  // every faction's regard beside the guilds' hold, which holds the field (standingReps.js): no field of its own",
     "tests": [
       "test/server/homecourt.test.js"
     ]
@@ -301,8 +301,8 @@
   {
     "name": "COURT-good-name-drifts",
     "file": "src/net/realm/lawBook.js",
-    "old": "[k, v < 0 ? v + Math.min(steps, -v) : v]",
-    "new": "[k, v < 0 ? v + Math.min(steps, -v) : v - steps]",
+    "old": "  return Object.fromEntries(Object.entries(rep).map(([k, v]) => [k, v < 0 ? v + Math.min(steps, -v) : v]));",
+    "new": "  return Object.fromEntries(Object.entries(rep).map(([k, v]) => [k, v < 0 ? v + Math.min(steps, -v) : v - steps]));",
     "tests": [
       "test/server/homelaw.test.js"
     ]
@@ -328,8 +328,8 @@
   {
     "name": "COURT-page-fine-taken",
     "file": "src/scenes/standingHost.js",
-    "old": "                if (lawAskHeld()) return heldFine(playerEntity, region, { ownNow, paid: (f) => townTalk.say?.(paidLine(f)), said: (w) => townTalk.say?.(w) });\n",
-    "new": "",
+    "old": "                if (lawAskHeld())\n                  return heldFine(playerEntity, region, {\n                    ownNow,\n                    paid: (f) => townTalk.say?.(paidLine(f)),\n                    said: (w) => townTalk.say?.(w),\n                  });\n                deductGold(playerEntity, fine);",
+    "new": "                deductGold(playerEntity, fine);",
     "tests": [
       "test/systems/lawheld.test.js"
     ]
@@ -400,8 +400,8 @@
   {
     "name": "COURT-trial-cleared-on-leaving",
     "file": "src/net/realm/lawBook.js",
-    "old": "  for (const k of ['c', 's', 'w']) delete kept[k];\n",
-    "new": "  for (const k of ['c', 's', 'w', 't']) delete kept[k];\n",
+    "old": "  for (const k of ['c', 's', 'w']) delete kept[k];",
+    "new": "  for (const k of ['c', 's', 'w', 't']) delete kept[k];",
     "tests": [
       "test/server/homesentence.test.js"
     ]
@@ -418,8 +418,8 @@
   {
     "name": "COURT-sentence-in-its-town",
     "file": "src/net/realm/lawBook.js",
-    "old": "export const lawTrialLeaves = (book, room) => !!book?.t && seatPlaceOf(room) !== seatPlaceOf(book.t.s);\n",
-    "new": "export const lawTrialLeaves = (book, room) => !!book?.t;\n",
+    "old": "export const lawTrialLeaves = (book, room) => !!book?.t && seatPlaceOf(room) !== seatPlaceOf(book.t.s);",
+    "new": "export const lawTrialLeaves = (book, room) => !!book?.t;",
     "tests": [
       "test/server/homesentence.test.js"
     ]
@@ -598,8 +598,8 @@
   {
     "name": "COURT-quest-count-not-kept",
     "file": "src/net/realm/questLegal.js",
-    "old": "  withTake(book, take, (t) => ({ ...t, lg: [...(t.lg ?? []).filter((e) => e[0] !== v), [v, questLegalGiven(t, v) + 1]] }));\n",
-    "new": "  withTake(book, take, (t) => t);\n",
+    "old": "export const questLegalCounted = (book, take, v) =>\n  withTake(book, take, (t) => ({\n    ...t,\n    lg: [...(t.lg ?? []).filter((e) => e[0] !== v), [v, questLegalGiven(t, v) + 1]],\n  }));",
+    "new": "export const questLegalCounted = (book, take, v) => withTake(book, take, (t) => t);",
     "tests": [
       "test/server/homelegal.test.js"
     ]
@@ -607,8 +607,8 @@
   {
     "name": "COURT-quest-kept-not-cleared",
     "file": "src/net/realm/questLegal.js",
-    "old": "    delete t.lk;\n",
-    "new": "",
+    "old": "    delete t.lk;\n    b = withTake(b, take, () => t);",
+    "new": "    b = withTake(b, take, () => t);",
     "tests": [
       "test/server/homelegal.test.js"
     ]
@@ -670,8 +670,8 @@
   {
     "name": "COURT-stolen-mark-cleared",
     "file": "src/net/realm/pieceBook.js",
-    "old": "      if (mine?.stolen === true && record(list[i]) && list[i].stolen !== true) list[i].stolen = true;\n",
-    "new": "",
+    "old": "      if (mine?.stolen === true && record(list[i]) && list[i].stolen !== true) list[i].stolen = true;\n      seen.add(id);",
+    "new": "      seen.add(id);",
     "tests": [
       "test/server/homeseized.test.js"
     ]
@@ -796,8 +796,8 @@
   {
     "name": "COURT-breaking-in-not-kept",
     "file": "src/net/realm/lawBook.js",
-    "old": "export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRIMES.Attempted_Breaking_And_Entering, CRIMES.Breaking_And_Entering, CRIMES.Assault, CRIMES.Murder]);\n",
-    "new": "export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRIMES.Assault, CRIMES.Murder]);\n",
+    "old": "export const LAW_CRIMES = Object.freeze([\n  CRIMES.Pickpocketing,\n  CRIMES.Theft,\n  CRIMES.Attempted_Breaking_And_Entering,\n  CRIMES.Breaking_And_Entering,\n  CRIMES.Assault,\n  CRIMES.Murder,\n]);",
+    "new": "export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRIMES.Assault, CRIMES.Murder]);",
     "tests": [
       "test/server/doorbash.test.js"
     ]

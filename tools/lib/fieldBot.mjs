@@ -19,11 +19,19 @@ export const FIELD = Object.freeze({ leashM: 60, pastEdgeM: 25 });
 /** Flat ground `FIELD_GROUND_M` round the origin, at height 0. */
 export function flatGround(reach = FIELD_GROUND_M) {
   const r = reach;
-  return colliderOfPlace({ v: 1, room: 'dungeon:m1', buckets: [{ key: 'ground', tris: [-r, 0, -r, r, 0, -r, r, 0, r, -r, 0, -r, r, 0, r, -r, 0, r] }] });
+  return colliderOfPlace({
+    v: 1,
+    room: 'dungeon:m1',
+    buckets: [{ key: 'ground', tris: [-r, 0, -r, r, 0, -r, r, 0, r, -r, 0, -r, r, 0, r, -r, 0, r] }],
+  });
 }
 
 /** A map pixel's middle in the world's metres, x east and z north, as the relay's poses count them. */
-export const metresOfPixel = (px, py) => [((px + 0.5) * PIXEL_UNITS) / UNITS_PER_M, 0, ((499 - py + 0.5) * PIXEL_UNITS) / UNITS_PER_M];
+export const metresOfPixel = (px, py) => [
+  ((px + 0.5) * PIXEL_UNITS) / UNITS_PER_M,
+  0,
+  ((499 - py + 0.5) * PIXEL_UNITS) / UNITS_PER_M,
+];
 
 /** The map pixel a point told in the map's units stands in, as the relay counts pixels (wire.js cellRoomOfWire). */
 export const pixelOfWire = (w) => ({ px: Math.floor(w[0] / PIXEL_UNITS), py: 499 - Math.floor(w[2] / PIXEL_UNITS) });
@@ -83,12 +91,29 @@ export class FieldWalker extends Walker {
  * presence on the relay, whose room the shadow host follows: `roomNow()` answers the cell the body stands in, for
  * the fleet to join as the body crosses an edge. `entity` is the bot's character, whose health the seat reports.
  */
-export function startFieldBody({ home, edge = null, stats, mover, url, session, WebSocketImpl, entity = null, rand = Math.random, now }) {
+export function startFieldBody({
+  home,
+  edge = null,
+  stats,
+  mover,
+  url,
+  session,
+  WebSocketImpl,
+  entity = null,
+  rand = Math.random,
+  now,
+}) {
   const motor = new PlayerMotor(flatGround(), stats);
   const walker = new FieldWalker({ home, edge, motor, mover, rand });
   const toWorld = (p) => [(home[0] + p[0]) * UNITS_PER_M, p[1], (home[2] + p[2]) * UNITS_PER_M];
   const clock = now ? { now } : {};
-  const host = createGsShadowHost(motor, session, { mode: 'exterior' }, { url, WebSocketImpl, log: () => {}, ...(entity ? { entity } : {}), ...clock }, toWorld);
+  const host = createGsShadowHost(
+    motor,
+    session,
+    { mode: 'exterior' },
+    { url, WebSocketImpl, log: () => {}, ...(entity ? { entity } : {}), ...clock },
+    toWorld,
+  );
   motor.spawn(0, 0, 0);
   const wire = () => toWorld(motor.pos);
   return {

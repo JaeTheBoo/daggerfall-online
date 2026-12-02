@@ -12,7 +12,6 @@ import { spawnSync } from 'node:child_process';
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const door = read('infra/beta/secret-door.sh');
 const workflows = { beta: read('.github/workflows/beta-discord-secret.yml'), live: read('.github/workflows/live-secrets.yml') };
-const accountDeploy = read('.github/workflows/account-deploy.yml');
 const commandPath = /^PUT=(\S+)$/m.exec(door)?.[1];
 const commandScript = door.slice(door.indexOf("<<'PUT'\n") + "<<'PUT'\n".length, door.indexOf('\nPUT\n'));
 /** The names a bash array line of the command lists. */
@@ -36,10 +35,8 @@ test('the command: a secret is written to the file and printed nowhere, and ever
   assert.deepEqual(arrayOf('EVERY_REALM'), ['DISCORD_CLIENT_SECRET']);
 });
 
-test('the secrets live takes are the ones the account deploy puts on Cloudflare', () => {
-  const put = new Set([...accountDeploy.matchAll(/^\s+([A-Z_]+): \$\{\{ secrets\.([A-Z_]+) \}\}$/gm)].filter((m) => m[1] === m[2]).map((m) => m[1]));
-  put.delete('CLOUDFLARE_API_TOKEN');
-  assert.deepEqual([...put].sort(), [...LIVE_ONLY].sort());
+test('the secrets live takes are the six Cloudflare\'s Worker held: the Discord bot\'s token, Patreon\'s two, Stripe\'s two and the reviewer\'s key', () => {
+  assert.deepEqual([...LIVE_ONLY].sort(), ['ANTHROPIC_API_KEY', 'DISCORD_BOT_TOKEN', 'PATREON_CLIENT_SECRET', 'PATREON_WEBHOOK_SECRET', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']);
 });
 
 test('the workflows: run by hand, each logs in as the door\'s account with the box\'s host key checked, runs no action, and echoes no secret', () => {

@@ -37,7 +37,7 @@
 // every stat they had and gain the skill beside it - a skill line buys to-hit alone, which PCAAO clamps at 97 from about
 // 65 (the arc's own section 2), so a stat traded for one was a stat lost to every fighter past it.
 //
-// PURE and import-free: the account Worker bundles it (account-deploy.yml's path filter) and the client draws it. The
+// PURE and import-free: the account Worker bundles it and the client draws it. The
 // table is BUILT once at import from the authored spec below - deterministic, no randomness - and frozen.
 // ═══════════════════════════════════════════════════════════════════
 

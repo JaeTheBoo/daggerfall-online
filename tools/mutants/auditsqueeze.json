@@ -34,14 +34,5 @@
     "tests": [
       "test/player/squeeze1.test.js"
     ]
-  },
-  {
-    "name": "ASQ-S3-a-reset-ends-the-step",
-    "file": ".github/workflows/account-deploy.yml",
-    "old": "-d \"{\\\"secret\\\":\\\"$secret\\\",\\\"receipt\\\":\\\"r1.deploy.smoke\\\"}\" || true",
-    "new": "-d \"{\\\"secret\\\":\\\"$secret\\\",\\\"receipt\\\":\\\"r1.deploy.smoke\\\"}\"",
-    "tests": [
-      "test/server/accountdeploy.test.js"
-    ]
   }
 ]
