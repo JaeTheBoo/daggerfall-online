@@ -577,8 +577,7 @@ export function createHarbourOffice(deps) {
   /** A chart read by the home's act, its site marked on the yes; either answer said. */
   async function readHeld(item, site) {
     const known = L.charts().some((c) => c.id === site.id) || L.wasRaised?.(site.id);
-    if (!known && L.charts().length >= CHARTS_MAX)
-      return deps.mid?.(chartsFullText(), 4);
+    if (!known && L.charts().length >= CHARTS_MAX) return deps.mid?.(chartsFullText(), 4);
     const r = await chartReadHeld(item);
     deps.mid?.(r.ok ? chartMarked(site).text : r.text, 5);
   }
