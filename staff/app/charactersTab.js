@@ -13,6 +13,7 @@ import { RENAME_KINDS, RENAME_MAX, renameBody, moderationRefusalWords } from './
 import {
   MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, actedWords, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
   wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs, memberWords,
+  transferWords,
 } from './actionsModel.js';
 
 /** The words on each act's button. */
@@ -30,11 +31,12 @@ const ACT_WORDS = Object.freeze({
   gold: 'Remove gold',
   silver: 'Remove silver',
   rename: 'Rename',
+  transfer: 'Transfer',
   watch: 'Watch',
   unwatch: 'Stop watching',
 });
 /** The acts that take something from a player, drawn red. */
-const HEAVY_ACTS = new Set(['ban', 'freeze', 'gold', 'silver']);
+const HEAVY_ACTS = new Set(['ban', 'freeze', 'gold', 'silver', 'transfer']);
 
 const randomBytes = () => globalThis.crypto.getRandomValues(new Uint8Array(16));
 const quiet = (words) => h('p', { class: 'quiet', text: words });
@@ -411,6 +413,19 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
           return acted(await staff.call('/v1/staff/player/rename', asked.body), `Renamed ${was} to ${asked.body.to}.`);
         }, [h('p', { class: 'dim', text: 'For a name that breaks the rules. Staff and title names cannot change here.' })]);
       },
+      transfer: () => openForm(slot, [textField('To account', 'Account name or id', 64)], 'Look', async (values) => {
+        if (!values['To account']) {
+          setStatus(refusalWords('no-player'), true);
+          return false;
+        }
+        const look = await staff.call('/v1/staff/character/transfer', { id, to: values['To account'] });
+        if (!look.ok) {
+          setStatus(moderationRefusalWords(look.error), true);
+          return false;
+        }
+        transferForm(id, look.data, slot);
+        return false;
+      }, [h('p', { class: 'dim', text: 'Moves the character with its homes, goods and history. Silver stays with its account.' })]),
       watch: async () => acted(await staff.call('/v1/staff/watch/add', { target }), `${record.account.name} is on your watchlist.`),
       unwatch: async () => acted(await staff.call('/v1/staff/watch/remove', { target }), `${record.account.name} is off your watchlist.`),
     };
@@ -419,6 +434,26 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     );
     if (!buttons.length) return null;
     return card('Actions', [h('span', { class: 'dim', text: 'Each one is checked by the service and written in the audit log.' })], h('div', { class: 'acts' }, ...buttons), slot);
+  }
+
+  /** A Transfer's second step: what the service said it would do, then Confirm with a note, or only why it cannot. */
+  function transferForm(id, preview, slot) {
+    const words = transferWords(preview);
+    const said = [h('p', { text: words.summary }), h('p', { class: 'dim', text: words.room }), h('p', { class: 'dim', text: words.rows })];
+    if (preview.character?.playing) said.push(h('p', { class: 'warning', text: 'In play now: the transfer ends their session.' }));
+    if (preview.refusals?.length) {
+      const reasons = preview.refusals.map((word) => h('p', { class: 'warning', text: moderationRefusalWords(word) }));
+      fill(slot, ...said, ...reasons, h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Close'));
+      return;
+    }
+    openForm(slot, [textField('Note', 'Why it moves')], `Transfer to ${preview.to.name}`, async (values) => {
+      if (!values.Note) {
+        setStatus(refusalWords('staff-note'), true);
+        return false;
+      }
+      const answer = await staff.call('/v1/staff/character/transfer', { id, to: preview.to.id, seq: preview.character.seq, note: values.Note, confirm: true });
+      return acted(answer, `${preview.character.name} now belongs to ${preview.to.name}.`);
+    }, said);
   }
 
   // ═══ THE TAB ═══

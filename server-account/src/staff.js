@@ -51,6 +51,7 @@ import { staffPlayers, PLAYER_ROUTES } from './staffPlayers.js';
 import { staffStatus, STATUS_ROUTES } from './staffStatus.js';   // STAFF-PANEL6-STATUS: server status, its limits, Home
 import { staffRealm, REALM_ROUTES } from './staffRealm.js';
 import { staffCharacters, CHARACTER_ROUTES } from './staffCharacters.js';   // the staff page's Characters tab: Admins'
+import { staffCharacterTransfer, CHARACTER_TRANSFER_ROUTES } from './staffCharacterTransfer.js';
 import { staffChat, CHAT_ROUTES, CHAT_STATUS } from './staffChat.js';
 import { staffConfig, CONFIG_ROUTES, CONFIG_STATUS } from './staffConfig.js';   // the staff page's Settings: every setting the servers take at run time - Admins'   // the staff page's chat box: World chat read, a red line said - Admins'
 import { staffCensus, CENSUS_ROUTES } from './staffCensus.js';   // STAFF-PANEL4-CENSUS: the item and gold census, the contested pieces
@@ -154,7 +155,7 @@ export const STAFF_READ_ROUTES = Object.freeze(new Set([
 ]));
 /** The doors that only show their act until it is sent with `confirm: true`. */
 const STAFF_PREVIEW_ROUTES = Object.freeze(new Set(['/v1/staff/rollback', '/v1/staff/item/purge-dupes', '/v1/staff/item/take',
-  '/v1/staff/item/revoke', '/v1/staff/item/give']));
+  '/v1/staff/item/revoke', '/v1/staff/item/give', '/v1/staff/character/transfer']));
 /**
  * Whether a staff request acts, so Discord must confirm the role as it runs. A door no list names acts, so a new door
  * is checked until it is listed as a read. @param {string} path @param {any} body
@@ -186,6 +187,10 @@ export const STAFF_STATUS = Object.freeze({
   'no-dupes': 409,   // STAFF-PURGE-DUPES: this character has no copy marks to destroy
   // the Characters tab (staffCharacters.js): an amount out of bounds, a purse with no gold, an account with no silver
   'bad-amount': 400, 'no-gold': 409, 'marks-none': 409, 'marks-moved': 409,
+  // a character's Transfer (staffCharacterTransfer.js): each reason it waits or cannot move to that account
+  'transfer-same': 409, 'transfer-guest': 409, 'transfer-banned': 409, 'too-many-characters': 409, 'transfer-lineage': 409,
+  'transfer-origin': 409, 'transfer-union': 409, 'trade-open': 409, 'realm-market-open': 409, 'home-vendor-stocked': 409,
+  'home-offer-open': 409, 'cards-held': 409, 'transfer-conflict': 409,
   // STAFF-SET-BANK (net/repairLaw.js applyBankSet): a record that keeps no Empire account, and a bank not the total staff read
   'bank-none': 409, 'bank-moved': 409,
   // GUILD-LETTER-FIX (net/repairLaw.js applyGuildLetter): a member already, the initiation quest still held, a letter on
@@ -610,6 +615,7 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (PLAYER_ROUTES.includes(path)) return staffPlayers(ctx, env, path, body, who, audit);   // STAFF-PANEL3-PLAYERS: search, profile, devices, rename - Admins'
   if (STATUS_ROUTES.includes(path)) return staffStatus(ctx, env, path, body, who, audit);   // STAFF-PANEL6-STATUS (staffStatus.js)
   if (CHARACTER_ROUTES.includes(path)) return staffCharacters(ctx, env, path, body, who, audit);
+  if (CHARACTER_TRANSFER_ROUTES.includes(path)) return staffCharacterTransfer(ctx, env, path, body, who, audit);
   if (CHAT_ROUTES.includes(path)) return staffChat(ctx, env, path, body, who, audit);
   if (CONFIG_ROUTES.includes(path)) return staffConfig(ctx, env, path, body, who, audit);
   if (REALM_ROUTES.includes(path)) return staffRealm(ctx, env, path, body, who, audit);   // STAFF-PANEL3-REALM: trade holds, rollbacks, fixes, gains, removals - Admins'

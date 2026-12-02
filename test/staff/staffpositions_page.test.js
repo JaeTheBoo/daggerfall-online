@@ -64,7 +64,7 @@ test("a character's acts are only those the member's grants hold", () => {
   const actsOf = (positions) => characterActs(record, NOW_SECONDS, { may: (grant) => grantsOfPositions(positions).includes(grant) });
   assert.deepEqual(actsOf(['moderator']), ['ban', 'mute', 'freeze', 'signout', 'rename', 'watch']);
   assert.deepEqual(actsOf(['events']), ['signout', 'watch']);
-  assert.deepEqual(actsOf(['manager']), characterActs(record, NOW_SECONDS), 'full access offers every act');
+  assert.deepEqual(actsOf(['manager']), characterActs(record, NOW_SECONDS).filter((act) => act !== 'transfer'), "full access offers every act but Transfer, an Admin's alone");
   const banned = { ...record, standing: { ...record.standing, bannedUntil: NOW_SECONDS + 60 } };
   assert.deepEqual(characterActs(banned, NOW_SECONDS, { may: (grant) => grantsOfPositions(['moderator']).includes(grant) }).slice(0, 2), ['mute', 'freeze'], 'no Unban for a Moderator');
   for (const grant of Object.values(ACT_GRANTS)) assert.ok(STAFF_GRANTS.includes(grant), grant);

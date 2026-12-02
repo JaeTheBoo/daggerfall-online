@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import {
   refusalWords, doorGate, standingWords, holdWords, clickId, countWords, characterLine, locationWords, characterActs,
   itemCardLines, trendGraphs, MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX,
-  TRAIL_FINDINGS, trailNeeded, actedWords,
+  TRAIL_FINDINGS, trailNeeded, actedWords, transferWords,
 } from '../../staff/app/actionsModel.js';
+import { TRANSFER_REFUSALS } from '../../server-account/src/staffCharacterTransfer.js';
 import {
   createStaffDoor, keptSession, discordReturnOf, DISCORD_START_PATH, DISCORD_FINISH_PATH, DISCORD_PENDING_KEY, STAFF_SESSION_HEADER, STAFF_TOKEN_KEY,
   STAFF_RENEW_PATH, STAFF_RENEW_EVERY_MS,
@@ -57,11 +58,22 @@ test('the refusals read as plain words, and a word the page does not know is sho
   assert.equal(doorGate({ ok: false, error: 'rate', status: 429 }), 'error');
 });
 
+test("a Transfer's preview in words: who moves where, the new account's room, the rows the most first; every refusal has its own words", () => {
+  const preview = actionsMockAnswer('/v1/staff/character/transfer', { id: 'r00000000000000000003', to: 'Newhome' }).data;
+  const words = transferWords(preview);
+  assert.equal(words.summary, 'Orvald moves from Orvald to Newhome.');
+  assert.equal(words.room, 'Newhome holds 2 characters of 6.');
+  assert.equal(words.rows, '23 rows move with it: item_uids 14, prof_stores 6, guild_members 1, homes 1, renown_tracks 1.');
+  assert.equal(transferWords({ ...preview, moves: {}, total: 0 }).rows, 'No other row moves with it.');
+  assert.deepEqual(actionsMockAnswer('/v1/staff/character/transfer', { id: 'r00000000000000000005', to: 'Newhome' }).data.refusals, ['dead'], 'the made-up dead character cannot move');
+  for (const word of [...TRANSFER_REFUSALS, 'transfer-conflict', 'no-storage']) assert.doesNotMatch(refusalWords(word), /^The service refused/, word);
+});
+
 test("a character's acts: Unban, Lift mute, Unfreeze and Lift trade hold only while they stand, their opposites only while they do not", () => {
   const free = { standing: {}, character: { held: null } };
-  assert.deepEqual(characterActs(free, NOW_SECONDS), ['ban', 'mute', 'freeze', 'message', 'signout', 'tradehold', 'gold', 'silver', 'rename', 'watch']);
+  assert.deepEqual(characterActs(free, NOW_SECONDS), ['ban', 'mute', 'freeze', 'message', 'signout', 'tradehold', 'gold', 'silver', 'rename', 'transfer', 'watch']);
   const bound = { standing: { bannedUntil: NOW_SECONDS + 60, mutedUntil: NOW_SECONDS + 60, frozenUntil: NOW_SECONDS + 60 }, character: { held: 'staff' } };
-  assert.deepEqual(characterActs(bound, NOW_SECONDS, { watched: true }), ['unban', 'unmute', 'unfreeze', 'message', 'signout', 'unhold', 'gold', 'silver', 'rename', 'unwatch']);
+  assert.deepEqual(characterActs(bound, NOW_SECONDS, { watched: true }), ['unban', 'unmute', 'unfreeze', 'message', 'signout', 'unhold', 'gold', 'silver', 'rename', 'transfer', 'unwatch']);
   const lapsed = { standing: { bannedUntil: NOW_SECONDS - 1, mutedUntil: NOW_SECONDS - 1, frozenUntil: NOW_SECONDS }, character: {} };
   assert.deepEqual(characterActs(lapsed, NOW_SECONDS).slice(0, 3), ['ban', 'mute', 'freeze'], 'a lapsed sanction stands no more');
   assert.equal(standingWords({ bannedUntil: NOW_SECONDS + 60, banForever: true }, NOW_SECONDS), 'banned for good');

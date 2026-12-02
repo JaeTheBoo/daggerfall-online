@@ -69,6 +69,20 @@ const REFUSALS = Object.freeze({
   'discord-wait': 'Discord did not answer. Try again in a minute.',
   'discord-only': 'Your account has no Discord sign-in, so it cannot act here.',
   body: 'The request was not complete.',
+  'no-storage': 'The service has no save storage, so it cannot do this.',
+  'transfer-same': 'The character is already on that account.',
+  'transfer-guest': 'That account is a guest account. Pick an account with a name.',
+  'transfer-banned': 'That account is banned.',
+  'too-many-characters': 'That account already holds as many characters as it may.',
+  'transfer-lineage': 'The character belongs to a family line, so it stays with its account.',
+  'transfer-origin': 'That account already holds a character brought online from the same offline save.',
+  'transfer-union': 'The character is wed to a character of that account.',
+  'trade-open': 'The character has a trade waiting. Try again when it ends.',
+  'realm-market-open': 'The character has open market business: a listing, bid or order, or goods to collect.',
+  'home-vendor-stocked': 'Goods stand for sale at a trader in its home. They come down first.',
+  'home-offer-open': 'Its home is offered to another player. The offer must end first.',
+  'cards-held': 'A card table still holds its stake.',
+  'transfer-conflict': 'A record on that account clashes with one that would move. Ask a developer.',
 });
 
 /** The words said when an act is done: and, where the player was in play, that their game went to the title screen
@@ -168,7 +182,7 @@ export function locationWords(location, placeWordsOf) {
 export const ACT_GRANTS = Object.freeze({
   ban: 'ban', unban: 'unban', mute: 'mute', unmute: 'unmute', freeze: 'freeze', unfreeze: 'unfreeze', message: 'message',
   signout: 'sign-out', tradehold: 'trade-hold', unhold: 'trade-hold', gold: 'remove-gold', silver: 'remove-silver',
-  rename: 'rename', watch: 'watchlist', unwatch: 'watchlist',
+  rename: 'rename', transfer: 'transfer-character', watch: 'watchlist', unwatch: 'watchlist',
 });
 
 /**
@@ -185,8 +199,22 @@ export function characterActs(record, nowSeconds, { watched = false, may = () =>
   acts.push(standing.frozenUntil > nowSeconds ? 'unfreeze' : 'freeze');
   acts.push('message', 'signout');
   acts.push(record?.character?.held ? 'unhold' : 'tradehold');
-  acts.push('gold', 'silver', 'rename', watched ? 'unwatch' : 'watch');
+  acts.push('gold', 'silver', 'rename', 'transfer', watched ? 'unwatch' : 'watch');
   return acts.filter((act) => may(ACT_GRANTS[/** @type {keyof typeof ACT_GRANTS} */ (act)]));
+}
+
+/**
+ * What a Transfer's preview says: who moves where, the new account's room, and the rows that move with the
+ * character, the most first. @param {any} preview the door's answer without `confirm`
+ */
+export function transferWords(preview) {
+  const moves = Object.entries(preview?.moves ?? {}).sort((first, second) => second[1] - first[1] || (first[0] < second[0] ? -1 : 1));
+  const to = preview?.to ?? {};
+  return {
+    summary: `${preview?.character?.name ?? 'The character'} moves from ${preview?.from?.name ?? preview?.from?.id ?? '?'} to ${to.name ?? '?'}.`,
+    room: `${to.name ?? 'That account'} holds ${countWords(Number(to.characters) || 0, 'character')} of ${to.most ?? '?'}.`,
+    rows: moves.length ? `${countWords(preview.total, 'row')} move with it: ${moves.map(([table, count]) => `${table} ${wholeWords(count)}`).join(', ')}.` : 'No other row moves with it.',
+  };
 }
 
 /**

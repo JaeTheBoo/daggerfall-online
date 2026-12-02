@@ -206,7 +206,7 @@ test('the Event Team opens Events, reads the basic record and signs a player out
   }
 });
 
-test('a Manager and a Developer read the whole Characters tab, Reports and Settlements, and are shut out of Create Item, the audit log and Settings', async () => {
+test('a Manager and a Developer read the whole Characters tab, Reports and Settlements, and are shut out of Transfer, Create Item, the audit log and Settings', async () => {
   const t = await stand({ max: [ROLES.manager], dev: [ROLES.developer] });
   for (const code of ['max', 'dev']) {
     const record = await t.staff(code, '/v1/staff/character', { id: t.character });
@@ -216,7 +216,7 @@ test('a Manager and a Developer read the whole Characters tab, Reports and Settl
       const answer = await t.staff(code, path, { id: t.character, target: t.player.id, q: 'a' });
       assert.equal(answer.status, 200, `${code} ${path}: ${JSON.stringify(answer.body)}`);
     }
-    for (const path of ['/v1/staff/item/catalogue', '/v1/staff/audit', '/v1/staff/config']) {
+    for (const path of ['/v1/staff/character/transfer', '/v1/staff/item/catalogue', '/v1/staff/audit', '/v1/staff/config']) {
       assert.deepEqual(Object.values(await t.staff(code, path, {})), [403, { error: 'staff-grant' }], `${code} ${path}`);
     }
   }
