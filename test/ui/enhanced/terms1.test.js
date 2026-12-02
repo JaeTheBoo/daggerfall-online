@@ -229,7 +229,7 @@ const filled = (flow) => {
   flow.set('handle', 'Nystul'); flow.set('password', 'a good long one'); flow.set('confirm', 'a good long one');
 };
 
-test('TERMS1: the signed-out card and registering ask, and every box asked for names a document and where to read it', () => {
+test('TERMS1: only making an account asks, and every box it asks for names a document and where to read it (new accounts only)', () => {
   assert.deepEqual(AGREEMENTS.register, ['terms', 'privacy'], 'the Terms of Service, then the Privacy Policy');
   for (const [stage, keys] of Object.entries(AGREEMENTS)) {
     assert.ok(STAGES.includes(stage), `${stage} asks for boxes and is not a stage`);
@@ -238,8 +238,7 @@ test('TERMS1: the signed-out card and registering ask, and every box asked for n
       assert.ok(LOCAL_REFUSALS[`${k}-unticked`], `'${k}' left unticked has no sentence`);
     }
   }
-  assert.deepEqual(Object.keys(AGREEMENTS), ['out', 'discordNew', 'register'], 'the signed-out card asks before any way in; recovering and changing a password ask nothing - those accounts exist; a Discord account new here makes one');
-  assert.deepEqual(AGREEMENTS.out, ['terms', 'privacy']);
+  assert.deepEqual(Object.keys(AGREEMENTS), ['discordNew', 'register'], 'signing in, recovering and changing a password ask nothing - those accounts exist; a Discord account new here makes one');
   assert.equal(AGREEMENT_SPEC.terms.url, TERMS_URL);
   assert.equal(AGREEMENT_SPEC.privacy.url, PRIVACY_URL);
   assert.equal(AGREEMENT_SPEC.terms.label, DOCS.terms.title);

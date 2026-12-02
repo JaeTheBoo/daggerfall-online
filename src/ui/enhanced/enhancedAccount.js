@@ -178,14 +178,19 @@ export const STAGE_COPY = Object.freeze({   // L10N4: the words are getters, rea
   discord: {
     get tag() { return accountTag(); },
     get title() { return t('account.card.act.discord', 'Sign in with Discord'); },
-    get blurb() { return t('account.card.blurb.discord', 'Open Discord and say yes there. Then come back: this card signs you in by itself.'); },
+    get blurb() { return t('account.card.blurb.discord', "Say yes on Discord's page. Then come back: this card signs you in by itself."); },
   },
-  discordNew: { get tag() { return accountTag(); }, get title() { return t('account.card.act.createAccount', 'Create account'); }, blurb: '' },
+  // Discord has answered for a Discord account no game account stands behind: the boxes, then its account
+  discordNew: {
+    get tag() { return accountTag(); },
+    get title() { return t('account.card.title.discordNew', 'Create an account'); },
+    get blurb() { return t('account.card.blurb.discordNew', 'You are about to create a new account tied to this Discord account.'); },
+  },
   // a Discord account linked to this one: its link up and its answer waited for
   discordLink: {
     get tag() { return accountTag(); },
     get title() { return t('account.discord.link', 'Link Discord'); },
-    get blurb() { return t('account.card.blurb.discordLink', 'Open Discord and say yes there. Then come back: this card links it by itself.'); },
+    get blurb() { return t('account.card.blurb.discordLink', "Say yes on Discord's page. Then come back: this card links it by itself."); },
   },
   claim: {
     get tag() { return accountTag(); },
@@ -203,7 +208,7 @@ export const STAGE_ACTS = Object.freeze({   // L10N4: the button's word a getter
   recover: { get submit() { return t('account.card.act.setPassword', 'Set a new password'); }, back: 'login' },
   password: { get submit() { return t('account.card.act.changePassword', 'Change password'); }, back: 'in' },
   codes: { get submit() { return t('account.card.act.makeCodes', 'Make new codes'); }, back: 'in' },   // RECOVERY-SET
-  discordNew: { get submit() { return t('account.card.act.discord', 'Sign in with Discord'); }, back: 'out' },
+  discordNew: { get submit() { return t('account.card.act.createWithDiscord', 'Create account with Discord'); }, back: 'out' },
   claim: { get submit() { return t('account.card.act.signIn', 'Sign in'); }, back: 'in' },
 });
 
@@ -728,11 +733,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     for (const key of FIELDS[stage] ?? []) root.append(field(key));
 
     // ── TERMS1: THE BOXES, under the fields and over the button ──────
-    // the signed-out card's come first: every way in it offers is pressed only once both are ticked
-    if (stage === 'discordNew') root.append(el('p', 'meta accthint', t('account.card.discordTick', 'First time here? Tick both boxes, then sign in with Discord.')));
     for (const key of AGREEMENTS[stage] ?? []) root.append(agreement(key));
-    const waysShut = stage === 'out' && !(typeof flow.ticked === 'function' ? flow.ticked('out') : true);
-    if (waysShut) root.append(el('p', 'meta accthint', t('account.card.tickFirst', 'Tick both boxes to go on.')));
 
     // ── WHAT WENT WRONG, OR WHAT WENT RIGHT ─────────────────────────
     // Two lines rather than one with a colour swap: a refusal and a
@@ -746,13 +747,12 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     const acts = el('div', 'acts');
     const busy = flow.busy;
     if (stage === 'out') {
-      const shut = busy || waysShut;
       // a realm Discord alone opens offers nothing else
       if (!flow.discord?.only) {
-        acts.append(act(t('account.card.act.createAccount', 'Create account'), () => flow.go('register'), { primary: true, disabled: shut, key: 'register' }));   // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
-        acts.append(act(t('account.card.act.signIn', 'Sign in'), () => flow.go('login'), { disabled: shut, key: 'login' }));
+        acts.append(act(t('account.card.act.createAccount', 'Create account'), () => flow.go('register'), { primary: true, disabled: busy, key: 'register' }));   // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
+        acts.append(act(t('account.card.act.signIn', 'Sign in'), () => flow.go('login'), { disabled: busy, key: 'login' }));
       }
-      if (flow.discord?.on) acts.append(discordAct(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { primary: !!flow.discord.only, disabled: shut, key: 'discord' })));
+      if (flow.discord?.on) acts.append(discordAct(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { primary: !!flow.discord.only, disabled: busy, key: 'discord' })));
     } else if (stage === 'discord' || stage === 'discordLink') {
       // the link is in hand, so the press itself opens it: a new tab on the web, the system browser from the desktop app
       const link = typeof flow.discordLink === 'string' && flow.discordLink.startsWith('https://discord.com/') ? flow.discordLink : null;
@@ -784,7 +784,9 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       // nothing to press yet
     } else {
       const spec = STAGE_ACTS[stage];
-      const submit = act(busy ? t('account.card.act.working', 'Working…') : spec.submit, () => flow.submit(), { primary: true, disabled: busy, key: 'submit' });
+      // a Discord account's new account is made only once both its boxes are ticked
+      const unticked = stage === 'discordNew' && !(typeof flow.ticked === 'function' && flow.ticked('discordNew'));
+      const submit = act(busy ? t('account.card.act.working', 'Working…') : spec.submit, () => flow.submit(), { primary: true, disabled: busy || unticked, key: 'submit' });
       acts.append(stage === 'discordNew' ? discordAct(submit) : submit);
       acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(spec.back), { disabled: busy, key: 'back' }));
       if (stage === 'login') {

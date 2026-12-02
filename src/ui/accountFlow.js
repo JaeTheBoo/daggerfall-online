@@ -198,14 +198,13 @@ export const FIELD_SPEC = Object.freeze({
  *  players before creating an account". Walked by the renderer as FIELDS
  *  is, so a stage cannot ask for a box the card does not draw.
  *
- *  THE SIGNED-OUT CARD ASKS FIRST: every way in it offers waits for both
- *  boxes (`ticked`), and Create account takes the ticks on with it.
- *  Registering asks from inside a session too (a guest naming itself).
- *  The service asks the same question of both routes that make an account
- *  (server-account/src/accounts.js `legalRefusal`), so a client that
- *  skipped the boxes would still make nothing. */
+ *  ONLY MAKING AN ACCOUNT ASKS: registering, and a Discord account new
+ *  here (`discordNew`, asked once Discord has answered). An account that
+ *  exists is not asked again on signing in (new accounts only, the
+ *  request's own answer). The service asks the same question of every
+ *  route that makes one (server-account/src/accounts.js `legalRefusal`),
+ *  so a client that skipped the boxes would still make nothing. */
 export const AGREEMENTS = Object.freeze({
-  out: ['terms', 'privacy'],
   discordNew: ['terms', 'privacy'],
   register: ['terms', 'privacy'],
 });
@@ -351,6 +350,9 @@ export function AccountFlow({
     /** the account card's Discord row as the service answers it - `{ only, linked, name }` - or null (nobody signed in,
      *  Discord off, or a service before it), which draws no row */
     discordCard: /** @type {any} */ (null),
+    /** a Discord sign-in the service holds for a Discord account new here, until its boxes are ticked: `{ state,
+     *  verifier, pass }`, in memory only, gone with the stage */
+    discordHeld: /** @type {{ state: string, verifier: string, pass: string } | null} */ (null),
   };
 
   const changed = () => {
@@ -365,17 +367,18 @@ export function AccountFlow({
   /** Move, clearing what belonged to the stage being left. The values
    *  are WIPED on every move, which is the point: a password left in a
    *  field is a password left in the DOM. */
-  function go(stage, { error = '', note = '', agreed = {} } = {}) {
+  function go(stage, { error = '', note = '' } = {}) {
     self.stage = stage;
     self.error = error;
     self.note = note;
     self.values = {};
-    self.agreed = agreed;
+    self.agreed = {};
     if (stage !== 'code') {
       self.recoveryCodes = null;
       self.codesFor = '';
     }
     if (!DISCORD_WAITS.includes(stage)) self.discordLink = null;
+    if (stage !== 'discordNew') self.discordHeld = null;
     changed();
   }
 
@@ -456,9 +459,9 @@ export function AccountFlow({
    * only its hash, and hands its pass only to the browser Discord sends back. On the web that is the game's return page
    * (net/discordReturn.js), which finds the word kept on this device. In the desktop app it is a loopback address the
    * app listens on (`daggerShell.discordBack`, app/lib/discordBack.cjs), and this card collects the answer itself.
-   * @param {{ terms: string, privacy: string } | null} accepted @param {boolean} [linking]
+   * @param {{ terms: string, privacy: string } | null} accepted @param {boolean} [linking] @param {any} [tab] tabForDiscord's
    */
-  async function beginDiscord(accepted, linking = false) {
+  async function beginDiscord(accepted, linking = false, tab = null) {
     const verifier = b64url(random(new Uint8Array(32)));
     const hashed = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
     const challenge = b64url(new Uint8Array(hashed));
@@ -481,8 +484,36 @@ export function AccountFlow({
     go(linking ? 'discordLink' : 'discord');
     self.discordLink = link;
     changed();
-    (loopback ? collectFromShell(shellBack, state, verifier, link) : collectDiscord(state, link)).catch(() => {});
+    showDiscord(link, tab, !!loopback);
+    (loopback ? collectFromShell(shellBack, state, verifier, link) : collectDiscord(state, verifier, link)).catch(() => {});
     return true;
+  }
+
+  /**
+   * A tab for Discord's page, opened at the press itself, before anything is awaited: a browser lets a page open one
+   * only from a press. The desktop app hands Discord's address to the system browser instead (app/main.cjs), so it
+   * opens none here. Null where none opened: the card's Open Discord button stands in.
+   */
+  function tabForDiscord() {
+    if (typeof (/** @type {any} */ (globalThis).daggerShell?.discordBack?.open) === 'function') return null;
+    try {
+      const tab = /** @type {any} */ (globalThis).open?.('', '_blank') ?? null;
+      if (tab) tab.opener = null;
+      return tab;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Discord's page shown at once: in the tab the press opened, or, in the desktop app, in the system browser. */
+  function showDiscord(/** @type {string} */ link, /** @type {any} */ tab, /** @type {boolean} */ desktop) {
+    if (!link.startsWith('https://discord.com/')) return void tab?.close?.();
+    try {
+      if (tab) tab.location.href = link;
+      else if (desktop) /** @type {any} */ (globalThis).open?.(link, '_blank', 'noopener');
+    } catch {
+      /* the tab was closed meanwhile: Open Discord stands in */
+    }
   }
 
   /** Whether the card still waits for the sign-in or link its link began. @param {string} link */
@@ -492,9 +523,11 @@ export function AccountFlow({
 
   /**
    * The sign-in's or the link's answer, whichever way it came: a session kept and the card in, the link said on the
-   * profile, or the refusal said where the player came from. @param {any} r
+   * profile, a Discord account new here asked for its boxes (the service holds its sign-in, `held`, for them), or the
+   * refusal said where the player came from.
+   * @param {any} r @param {{ state: string, verifier: string, pass: string } | null} [held]
    */
-  async function settleDiscord(r) {
+  async function settleDiscord(r, held = null) {
     if (r?.ok && r.data?.linked === true) {
       self.discordLink = null;
       await self.start();
@@ -510,21 +543,23 @@ export function AccountFlow({
       await self.start();
       return;
     }
-    if (r?.error === 'discord-terms') {
-      go('discordNew', { error: accountRefusalText('discord-terms') });
+    if (r?.error === 'discord-terms' && held?.pass) {
+      go('discordNew');
+      self.discordHeld = held;
+      changed();
       return;
     }
     go(leftFrom(), { error: accountRefusalText(r?.ok ? 'server' : (r?.error ?? 'server')) });
   }
 
   /** Looks for the return page's answer until it comes, the player has left the stage, or the sign-in has run out. */
-  async function collectDiscord(/** @type {string} */ state, /** @type {string} */ link) {
+  async function collectDiscord(/** @type {string} */ state, /** @type {string} */ verifier, /** @type {string} */ link) {
     const until = now() + DISCORD_WAIT_MS;
     while (awaitingDiscord(link) && now() < until) {
       await wait(DISCORD_POLL_MS);
       if (!awaitingDiscord(link)) return;
-      const r = takeDone(/** @type {any} */ (storage), state);
-      if (r) return settleDiscord(r);
+      const r = /** @type {any} */ (takeDone(/** @type {any} */ (storage), state));
+      if (r) return settleDiscord(r, typeof r.pass === 'string' ? { state, verifier, pass: r.pass } : null);
     }
     if (awaitingDiscord(link)) go(leftFrom(), { error: accountRefusalText('discord-state') });
   }
@@ -538,38 +573,45 @@ export function AccountFlow({
     const got = await shellBack.wait(state).catch(() => null);
     if (!awaitingDiscord(link)) return;
     if (!got || got.state !== state) return void go(leftFrom(), { error: accountRefusalText('discord-state') });
-    const r = await discordFinish(io, state, verifier, null, String(got.pass ?? ''));
-    if (awaitingDiscord(link)) await settleDiscord(r);
+    const pass = String(got.pass ?? '');
+    const r = await discordFinish(io, state, verifier, null, pass);
+    if (awaitingDiscord(link)) await settleDiscord(r, { state, verifier, pass });
   }
 
   /**
-   * The card's Discord button: one press is one sign-in begun, once both boxes on the signed-out card are ticked. The
-   * ticks ride the sign-in, so a Discord account new here is made its game account in one visit to Discord.
+   * The card's Discord button: one press is one sign-in begun, Discord's page opened at once. A Discord account new
+   * here is asked for its boxes once Discord has answered (`discordNew`), and its account made with the same sign-in.
    */
   self.discordSignIn = async () => {
     if (self.busy) return false;
-    const bad = localRefusal([], AGREEMENTS.out);
-    if (bad) return refuse(bad);
-    return pressDiscord(() => beginDiscord(ACCEPTED));
+    const tab = tabForDiscord();
+    return pressDiscord(() => beginDiscord(null, false, tab), tab);
   };
 
   /** The profile's Link Discord: Discord is asked to link its account to this one, so it signs this one in next time. */
   self.linkDiscord = async () => {
     if (self.busy || self.stage !== 'in') return false;
-    return pressDiscord(() => beginDiscord(null, true));
+    const tab = tabForDiscord();
+    return pressDiscord(() => beginDiscord(null, true, tab), tab);
   };
 
-  /** One press that asks Discord: the card busy until the link is up or refused. @param {() => Promise<boolean>} begin */
-  async function pressDiscord(begin) {
+  /**
+   * One press that asks Discord: the card busy until the link is up or refused, and the press's tab closed if it is.
+   * @param {() => Promise<boolean>} begin @param {any} tab
+   */
+  async function pressDiscord(begin, tab) {
     self.busy = true;
     self.error = '';
     self.note = '';
     changed();
+    let begun = false;
     try {
-      return await begin();
+      begun = await begin();
+      return begun;
     } catch {
       return refuse(accountRefusalText('offline'));
     } finally {
+      if (!begun) tab?.close?.();
       self.busy = false;
       changed();
     }
@@ -602,17 +644,16 @@ export function AccountFlow({
   self.agree = (key, on) => {
     self.agreed[key] = on === true;
     self.error = '';
-    changed(); // the signed-out card's buttons wait on the ticks
+    changed(); // Create account with Discord waits on the ticks
   };
 
-  /** Whether every box a stage asks for is ticked: the signed-out card's ways in are pressed only then. */
+  /** Whether every box a stage asks for is ticked: Create account with Discord is pressed only then. */
   self.ticked = (stage = self.stage) =>
     (AGREEMENTS[/** @type {keyof typeof AGREEMENTS} */ (stage)] ?? []).every((key) => self.agreed[key] === true);
 
   self.go = (stage) => {
     if (self.busy) return; // a cancel mid-flight would strand the call
-    // Create account takes the signed-out card's ticks on with it: the player ticked them on the card in front of them
-    go(stage, self.stage === 'out' && stage === 'register' ? { agreed: { ...self.agreed } } : {});
+    go(stage);
   };
 
   /** Boot: if this device has a session, say who it belongs to. A
@@ -1381,11 +1422,16 @@ export function AccountFlow({
     return true;
   }
 
-  /** A Discord account new here: its boxes ticked, Discord is asked again, and this time the account is made. */
+  /** A Discord account new here: its boxes ticked, the sign-in the service holds is finished with them, and its account
+   *  made, with no second visit to Discord. */
   async function doDiscordNew() {
     const bad = localRefusal([], AGREEMENTS.discordNew);
     if (bad) return refuse(bad);
-    return beginDiscord(ACCEPTED);
+    const held = self.discordHeld;
+    if (!held) return refuse(accountRefusalText('discord-state'));
+    const r = await discordFinish(io, held.state, held.verifier, null, held.pass, ACCEPTED);
+    await settleDiscord(r);
+    return self.stage === 'in';
   }
 
   async function doLogin() {

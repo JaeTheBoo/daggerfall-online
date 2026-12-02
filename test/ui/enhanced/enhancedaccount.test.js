@@ -309,7 +309,7 @@ test('LINK-LIVE: where Discord is the only way in (the beta), an account made th
 /** The card's button made for act `key` (enhancedAccount.js `act`), or undefined. */
 const actOf = (card, key) => card.root.all.find((n) => n.tag === 'button' && n.acctKey === `act:${key}`);
 
-test('the signed-out card: both boxes over every way in, each way greyed out until both are ticked', () => {
+test('the signed-out card: no boxes, and every way in it offers is pressable at once', () => {
   for (const [why, discord, ways] of [
     ['Discord beside the password (live)', { on: true, only: false }, ['register', 'login', 'discord']],
     ['Discord the only way in (the beta)', { on: true, only: true }, ['discord']],
@@ -319,37 +319,35 @@ test('the signed-out card: both boxes over every way in, each way greyed out unt
     flow.discord = discord;
     flow.stage = 'out';
     card.paint();
-    const boxes = card.root.all.filter((n) => n.tag === 'input' && n.type === 'checkbox');
-    assert.equal(boxes.length, 2, `${why}: the Terms of Service and the Privacy Policy`);
-    assert.ok(boxes.every((box) => !box.checked), `${why}: drawn unticked`);
+    assert.equal(card.root.all.filter((n) => n.tag === 'input' && n.type === 'checkbox').length, 0, `${why}: no boxes`);
     for (const key of ['register', 'login', 'discord']) assert.equal(!!actOf(card, key), ways.includes(key), `${why}: ${key}`);
-    for (const key of ways) assert.equal(actOf(card, key).disabled, true, `${why}: ${key} greyed out before the ticks`);
-    assert.ok(card.root.text.includes('Tick both boxes to go on.'), `${why}: and says why`);
-
-    flow.agree('terms', true);
-    card.paint();
-    for (const key of ways) assert.equal(actOf(card, key).disabled, true, `${why}: ${key} still greyed out with one box`);
-    flow.agree('privacy', true);
-    card.paint();
-    for (const key of ways) assert.equal(actOf(card, key).disabled, false, `${why}: ${key} pressable with both`);
-    assert.equal(card.root.text.includes('Tick both boxes to go on.'), false, `${why}: the line goes with the reason`);
+    for (const key of ways) assert.equal(actOf(card, key).disabled, false, `${why}: ${key} pressable`);
     if (ways.includes('discord')) assert.equal(actOf(card, 'discord').className.includes('primary'), discord.only, `${why}: Discord leads only where it is alone`);
   }
 });
 
-test("Create account takes the signed-out card's ticks on with it; Sign in and Back leave them", () => {
-  const { flow } = build();
-  flow.stage = 'out';
+test('a Discord account new here: Create an account, its two boxes, Create account with Discord once both are ticked, Back and Close', () => {
+  const flow = AccountFlow({ io: { fetch: async () => { throw new Error('no network in this test'); } }, storage: storage() });
+  const card = accountCard(fakeDoc(), flow, { onClose: () => {} });
+  flow.stage = 'discordNew';
+  flow.discordHeld = { state: 's', verifier: 'v', pass: 'p' };
+  card.paint();
+  assert.ok(card.root.text.includes('Create an account'));
+  assert.ok(card.root.text.includes('You are about to create a new account tied to this Discord account.'));
+  assert.equal(card.root.all.filter((n) => n.tag === 'input' && n.type === 'checkbox').length, 2, 'the Terms of Service and the Privacy Policy');
+  const create = () => actOf(card, 'submit');
+  assert.ok(create().text.includes('Create account with Discord'));
+  assert.ok(create().className.includes('discord'), "in Discord's mark");
+  assert.equal(create().disabled, true, 'greyed out before the ticks');
   flow.agree('terms', true);
+  card.paint();
+  assert.equal(create().disabled, true, 'and with one');
   flow.agree('privacy', true);
-  flow.go('register');
-  assert.deepEqual([flow.stage, flow.ticked()], ['register', true], 'the boxes on the form come ticked as the player ticked them');
-  flow.go('out');
-  assert.deepEqual([flow.stage, flow.ticked()], ['out', false], 'back on the signed-out card, ticked again');
-  flow.agree('terms', true);
-  flow.agree('privacy', true);
-  flow.go('login');
-  assert.deepEqual(flow.agreed, {}, 'signing in carries nothing');
+  card.paint();
+  assert.equal(create().disabled, false, 'pressable with both');
+  assert.ok(actOf(card, 'close'), 'Close');
+  actOf(card, 'back').onclick();
+  assert.deepEqual([flow.stage, flow.discordHeld], ['out', null], 'Back to the signed-out card, the held sign-in let go');
 });
 
 test("the profile's Discord row, under Patreon's: Link Discord, or the Discord account linked, and none where Discord signs nobody in", () => {

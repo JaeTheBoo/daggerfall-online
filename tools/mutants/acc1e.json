@@ -62,8 +62,8 @@
   {
     "name": "ACC1e-7-a-password-outlives-the-stage-that-asked-for-it",
     "file": "src/ui/accountFlow.js",
-    "old": "    self.note = note;\n    self.values = {};\n    self.agreed = agreed;",
-    "new": "    self.note = note;\n    self.agreed = agreed;",
+    "old": "    self.note = note;\n    self.values = {};\n    self.agreed = {};",
+    "new": "    self.note = note;\n    self.agreed = {};",
     "tests": [
       "test/server/accountflow.test.js"
     ],

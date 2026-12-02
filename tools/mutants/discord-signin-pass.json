@@ -12,8 +12,8 @@
   {
     "name": "SIGNIN-PASS-guess-spends",
     "file": "server-account/src/discordLogin.js",
-    "old": "  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;\n  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();",
-    "new": "  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();\n  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;",
+    "old": "  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;\n  const held = row.outcome === 'ok' ? await hold(row) : null;\n  if (held) return held;\n  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();",
+    "new": "  const held = row.outcome === 'ok' ? await hold(row) : null;\n  if (held) return held;\n  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();\n  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;",
     "why": "a sign-in is collected without its pass or from another address",
     "tests": [
       "test/server/discordlogin.test.js",

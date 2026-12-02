@@ -1383,8 +1383,10 @@ export const discordWays = (io) => call({ ...io, secret: null }, '/v1/auth/disco
  *  the browser is sent back to: `page`, the game's return page, or the desktop app's loopback address. */
 export const discordStart = (io, challenge, accepted = null, back = null) => call({ ...io, secret: null }, '/v1/auth/discord/start', { challenge, ...(back ? { back } : {}), ...legalFields(accepted) });
 /** The sign-in collected with that word and the pass the browser came back with: a session as a sign-in answers one,
- *  or, for a link (discordLinkStart), `{ linked: true, name }` and no session. */
-export const discordFinish = (io, state, verifier, label = null, pass = null) => call({ ...io, secret: null }, '/v1/auth/discord/finish', { state, verifier, label, ...(pass ? { pass } : {}) });
+ *  or, for a link (discordLinkStart), `{ linked: true, name }` and no session. A Discord account new here is refused
+ *  `discord-terms` until `accepted`, the documents ticked, rides the same finish. */
+export const discordFinish = (io, state, verifier, label = null, pass = null, accepted = null) =>
+  call({ ...io, secret: null }, '/v1/auth/discord/finish', { state, verifier, label, ...(pass ? { pass } : {}), ...legalFields(accepted) });
 /** A Discord account linked to the account signed in now, begun: `{ state, url }`, collected as a sign-in is
  *  (discordFinish). `challenge` and `back` as discordStart takes them. */
 export const discordLinkStart = (io, challenge, back) => call(io, '/v1/account/discord/link', { challenge, back });

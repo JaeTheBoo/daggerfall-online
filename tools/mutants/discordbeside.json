@@ -50,26 +50,6 @@
     ]
   },
   {
-    "name": "BESIDE-ways-open-unticked",
-    "file": "src/ui/enhanced/enhancedAccount.js",
-    "old": "    const waysShut = stage === 'out' && !(typeof flow.ticked === 'function' ? flow.ticked('out') : true);",
-    "new": "    const waysShut = false;",
-    "why": "the signed-out card's ways in are pressable before both boxes are ticked",
-    "tests": [
-      "test/ui/enhanced/enhancedaccount.test.js"
-    ]
-  },
-  {
-    "name": "BESIDE-discord-unticked",
-    "file": "src/ui/accountFlow.js",
-    "old": "    const bad = localRefusal([], AGREEMENTS.out);\n    if (bad) return refuse(bad);\n    return pressDiscord(",
-    "new": "    return pressDiscord(",
-    "why": "a Discord sign-in begins with the boxes unticked",
-    "tests": [
-      "test/server/discordlogin.test.js"
-    ]
-  },
-  {
     "name": "BESIDE-claim-button-on-live",
     "file": "src/ui/enhanced/enhancedAccount.js",
     "old": "        else if (flow.discordCard?.only) acts.append(",
@@ -87,6 +67,37 @@
     "why": "a link that names no way back, or one a caller names, is begun, and the pass goes to whoever named it",
     "tests": [
       "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-held-sign-in-spent",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  const held = row.outcome === 'ok' ? await hold(row) : null;\n  if (held) return held;\n",
+    "new": "",
+    "why": "a Discord account new here is refused its boxes and its sign-in spent, so it must visit Discord again",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-new-account-unticked",
+    "file": "src/ui/enhanced/enhancedAccount.js",
+    "old": "      const unticked = stage === 'discordNew' && !(typeof flow.ticked === 'function' && flow.ticked('discordNew'));",
+    "new": "      const unticked = false;",
+    "why": "Create account with Discord is pressable before both boxes are ticked",
+    "tests": [
+      "test/ui/enhanced/enhancedaccount.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-held-pass-dropped",
+    "file": "src/net/discordReturn.js",
+    "old": "  const asked = answer?.error === 'discord-terms' ? { pass: back.pass } : {};",
+    "new": "  const asked = {};",
+    "why": "the return page keeps no pass, so the game page cannot finish the held sign-in",
+    "tests": [
+      "test/net/discordreturn.test.js",
+      "test/server/discordlogin.test.js"
     ]
   }
 ]

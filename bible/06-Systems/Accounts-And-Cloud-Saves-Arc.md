@@ -48,8 +48,8 @@ the route answers 503, writes nothing, and no checkpoint reads a grant.
   missing or failing limiter refuses no one. The relay's service binding carries no address and is not counted. The
   first per-isolate refusal each window logs `[rate] address over its ceiling` with the address.
 - *Terms*: a new account ticks the Terms of Service and the Privacy Policy (`terms/index.html`, `privacy/index.html`)
-  before it exists. The signed-out card asks first: Create account, Sign in and Sign in with Discord stay greyed out
-  until both boxes are ticked (`ui/accountFlow.js` `AGREEMENTS.out`, `ticked`), and the ticks go on to Create account.
+  before it exists: on the register form, or, for a Discord account new here, on the card's Create an account step
+  once Discord has answered (`ui/accountFlow.js` `AGREEMENTS`). Signing in asks nothing.
 
 **The name the room reads** (`NAME_AS`): the account's, or the realm character's, the player's choice on the profile
 card; the mint signs it.
@@ -99,8 +99,8 @@ customs is open: while it is closed, the service refuses the grant (`customs-clo
 - The account's name is used online (Mac), or the character's by the player's choice (Mac).
 - Usernames are never email addresses (the owner).
 - Recovery: a set of codes in the profile; a new set needs the password and one code (Mac).
-- Terms and Privacy are ticked before an account exists (Mac), and on the signed-out card before any way in is
-  pressed (the owner).
+- Terms and Privacy are ticked before an account exists; existing accounts are not asked (Mac). A Discord sign-in
+  goes straight to Discord, and asks for them only to make a new account (the owner).
 - Renown sits on top of Daggerfall's level, each character's own; every source pays three quarters (Mac).
 - Online is the realm's; the Online pane is the save tiles (Mac).
 - The Cloudflare credential is not rotated (Mac); it stays in the repository's secrets, never in a file or a command
@@ -221,7 +221,13 @@ Discord again to keep playing." It opens none over the menu's own account card. 
 card's sign-in replaces it, so the next token mint goes on with the new one.
 
 An account made through Discord is an ordinary one, named after its Discord name, with no password. A new one is made only after the
-documents are ticked. `discord_signins` holds each account's Discord account. The beta's values are in
+documents are ticked. `discord_signins` holds each account's Discord account.
+
+**A new Discord account.** Sign in with Discord opens Discord's page at the press, ticking nothing. Where no game
+account stands behind the Discord account and nothing was ticked, the finish answers `discord-terms` and keeps the
+sign-in (`take`'s `hold`). The return page leaves its pass for the game card, and the card shows Create an account
+(`discordNew`): the two boxes, then Create account with Discord, which finishes the same sign-in with the ticks. No
+second visit to Discord is needed, the sign-in's ten minutes still bound it, and a wrong pass or word spends nothing. The beta's values are in
 `infra/beta/betaConfigs.mjs`. Its application keeps a secret, `DISCORD_CLIENT_SECRET` in the secrets file
 (`Hosting.md`, The Discord client secret). Without it, or with a wrong one, Discord refuses every sign-in.
 

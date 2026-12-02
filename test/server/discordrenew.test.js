@@ -301,11 +301,8 @@ test("in play, a refusal the service could not renew opens the sign-in card over
     assert.equal(await minter('cell:3'), null);
     assert.equal(doc.body.children.length, 1);
 
-    // the player ticks the boxes, presses the button and says yes on Discord: the card signs itself in and goes
+    // the player presses the button and says yes on Discord: the card signs itself in and goes
     const flow = prompt.flow;
-    assert.equal(await flow.discordSignIn(), false, 'the signed-out card asks for the ticks first');
-    flow.agree('terms', true);
-    flow.agree('privacy', true);
     assert.equal(await flow.discordSignIn(), true);
     assert.equal(flow.stage, 'discord');
     discord.sent.kim = new URL(flow.discordLink).searchParams.get('code_challenge');

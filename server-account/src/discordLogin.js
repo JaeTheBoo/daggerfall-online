@@ -345,29 +345,37 @@ async function callback(ctx, cfg, url, outbound) {
 }
 
 /**
- * The page that began the sign-in collects it, proving itself by the word its challenge was made from, and by the pass
+ * The page that began the sign-in collects it, proving itself by the word its challenge was made from and by the pass
  * the callback gave the browser Discord sent back. `pending` until Discord has answered; then one session, once: for
- * the account that Discord account stands behind, or a new one where the page ticked the documents (`discord-terms`
- * where it did not). A link links instead (linkFinish). A wrong pass spends nothing, so a try from elsewhere ends none.
+ * the account that Discord account stands behind, or a new one once the documents are ticked, at the start or here.
+ * With none ticked it is `discord-terms`, the sign-in kept for them. A link links instead (linkFinish).
  * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {any} body
  * @param {Set<string>} listed the names a new account never takes (listedHandles)
  */
 async function finish(ctx, cfg, body, listed) {
   const { db, nowS } = ctx;
-  const taken = await take(ctx, cfg, body, false);
+  const linkedTo = (/** @type {string} */ discordId) => db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(discordId).first();
+  const tickedHere = legalRefusal(body) ? null : { terms: body.terms, privacy: body.privacy };
+  const ticked = (/** @type {any} */ row) => (row.terms && row.privacy ? { terms: row.terms, privacy: row.privacy } : tickedHere);
+  const taken = await take(ctx, cfg, body, false, async (row) => {
+    if (row.link_player || ticked(row) || (await linkedTo(row.discord_id))) return null;
+    // documents sent but refused (an old version) are said so; none sent are asked for
+    return { status: 403, body: { error: body?.terms || body?.privacy ? String(legalRefusal(body)?.error ?? 'discord-terms') : 'discord-terms' } };
+  });
   if (!('row' in taken)) return taken;
   const { row } = taken;
   if (row.link_player) return linkFinish(ctx, row);
   const gone = { status: 404, body: { error: 'discord-state' } };
   const label = typeof body.label === 'string' ? body.label : null;
-  const linked = () => db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(row.discord_id).first();
+  const linked = () => linkedTo(row.discord_id);
   // Discord's word on the admins', the staff positions' and the testers' roles, as of this sign-in: a role taken away is
   // gone at the next one
   const adminSaid = (/** @type {string} */ id) => roleWordStatement(db, row, id).run();
   let link = await linked();
   if (!link) {
-    if (!row.terms || !row.privacy) return { status: 403, body: { error: 'discord-terms' } };
-    const made = await createGuest(ctx, { deviceLabel: label, legal: { terms: row.terms, privacy: row.privacy } });
+    const legal = ticked(row);
+    if (!legal) return { status: 403, body: { error: 'discord-terms' } };
+    const made = await createGuest(ctx, { deviceLabel: label, legal });
     try {
       await db.prepare('INSERT INTO discord_signins (player, discord_id, name, checked_at, refresh) VALUES (?, ?, ?, ?, ?)').bind(made.id, row.discord_id, row.name, row.checked_at, row.refresh ?? null).run();
     } catch (e) {
@@ -485,11 +493,12 @@ const roleWordStatement = (db, word, playerId) =>
 /**
  * A finished sign-in taken, once, by the page that began it: `{ row }`, or the answer that refuses it. The page proves
  * itself by the word its challenge was made from, and by the pass the callback gave the browser Discord sent back.
- * `staff` takes only a sign-in the staff page began, and the game's finish never takes one. A wrong pass spends nothing.
+ * `staff` takes only a sign-in the staff page began, and the game's finish never takes one. A wrong pass spends nothing,
+ * nor does an answer `hold` gives for Discord's yes. @param {(row: any) => Promise<{ status: number, body: any } | null>} [hold]
  * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {any} body @param {boolean} staff
  * @returns {Promise<{ row: any } | { status: number, body: any }>}
  */
-async function take(ctx, cfg, body, staff) {
+async function take(ctx, cfg, body, staff, hold = async () => null) {
   const { db, nowS } = ctx;
   const state = String(body?.state ?? '');
   const verifier = String(body?.verifier ?? '');
@@ -501,6 +510,8 @@ async function take(ctx, cfg, body, staff) {
   if ((row.back === cfg.staffPage && !!cfg.staffPage) !== staff) return gone;
   if (row.outcome == null) return { status: 200, body: { pending: true } };
   if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;
+  const held = row.outcome === 'ok' ? await hold(row) : null;
+  if (held) return held;
   const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();
   if (!took?.meta?.changes) return gone;
   if (row.outcome !== 'ok') return { status: 403, body: { error: String(row.outcome) } };

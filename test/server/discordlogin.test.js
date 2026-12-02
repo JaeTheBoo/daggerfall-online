@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 
 import { standService, T0 } from '../accountDb.mjs';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
-import { DISCORD_TOKEN, DISCORD_API, DISCORD_AUTHORIZE, DISCORD_FRESH_S, discordLoginOf, handlesFrom } from '../../server-account/src/discordLogin.js';
+import { DISCORD_TOKEN, DISCORD_API, DISCORD_AUTHORIZE, DISCORD_FRESH_S, DISCORD_LOGIN_LIFE_S, discordLoginOf, handlesFrom } from '../../server-account/src/discordLogin.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
 import { betaAccountToml, betaDiscordVars, BETA_DISCORD, BETA_DISCORD_REDIRECT, BETA_SIGN_IN_MODES } from '../../infra/beta/betaConfigs.mjs';
 import { varsOf } from '../../infra/accounts/node/settings.mjs';
@@ -389,7 +389,7 @@ function cardOn(/** @type {any} */ S) {
   return { flow, storage, until, followed, ask: () => waits.shift()?.(), waits };
 }
 
-test("the game's card: one press, Discord's link, and the card signs itself in once the documents are ticked", async () => {
+test("the game's card: one press goes to Discord, and a Discord account new here is asked for its boxes once Discord has answered", async () => {
   const S = await standService(ON);
   discord.people.eve = { id: '800000000000000009', username: 'eve', name: 'Eve', roles: [QA] };
   const { flow, storage, until, followed, ask, waits } = cardOn(S);
@@ -397,22 +397,34 @@ test("the game's card: one press, Discord's link, and the card signs itself in o
   assert.equal(flow.stage, 'out', 'the card is up before the service is asked anything');
   flow.learnWays();
   await until(() => flow.discord.only);
-  assert.equal(flow.ticked('out'), false);
-  assert.equal(await flow.discordSignIn(), false, 'the boxes are ticked before anything is asked');
-  assert.match(flow.error, /Terms of Service/);
-  assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_logins').get().n, 0);
-  flow.agree('terms', true);
-  flow.agree('privacy', true);
-  assert.equal(flow.ticked('out'), true);
-  assert.equal(await flow.discordSignIn(), true);
+  assert.equal(await flow.discordSignIn(), true, 'no box is asked before Discord');
   assert.equal(flow.stage, 'discord');
   assert.ok(flow.discordLink.startsWith(`${DISCORD_AUTHORIZE}?`));
+  const returned = await followed('eve');
+  assert.equal(returned.said, 'create', 'the return page sends the player back to the game to make the account');
+  ask();
+  await until(() => flow.stage === 'discordNew');
+  assert.equal(flow.error, '');
+  assert.ok(flow.discordHeld?.pass, 'the sign-in the service holds, for the boxes');
+  assert.equal(S.env.DB._raw.prepare("SELECT COUNT(*) AS n FROM discord_signins WHERE name = 'Eve'").get().n, 0, 'nothing made yet');
+  assert.equal(await flow.submit(), false, 'nothing is made without the boxes');
+  flow.agree('terms', true);
+  flow.agree('privacy', true);
+  assert.equal(await flow.submit(), true, 'Create account with Discord, with no second visit to Discord');
+  assert.equal(flow.stage, 'in');
+  assert.deepEqual([flow.account.handle, flow.account.kind, flow.account.recoveryLeft], ['Eve', 'linked', null]);
+  assert.deepEqual(flow.discordCard, { only: true, linked: true, name: 'Eve' }, "the profile's Discord row");
+  assert.equal(typeof storedSession(storage)?.secret, 'string');
+  const kept = S.env.DB._raw.prepare('SELECT terms_version, privacy_version FROM players WHERE handle = ?').get('Eve');
+  assert.deepEqual([kept.terms_version, kept.privacy_version], [ACCEPTED.terms, ACCEPTED.privacy], 'and the account keeps what was ticked');
+
+  // signed in again, an account Discord already stands behind asks nothing
+  await flow.signOut(false);
+  assert.equal(await flow.discordSignIn(), true);
   await followed('eve');
   ask();
   await until(() => flow.stage === 'in');
-  assert.deepEqual([flow.account.handle, flow.account.kind, flow.account.recoveryLeft], ['Eve', 'linked', null], 'in after one visit to Discord');
-  assert.deepEqual(flow.discordCard, { only: true, linked: true, name: 'Eve' }, "the profile's Discord row");
-  assert.equal(typeof storedSession(storage)?.secret, 'string');
+  assert.equal(flow.account.handle, 'Eve');
 
   // Discord's word gone stale: the card's next read signs it out and offers Discord again
   S.env.DB._raw.prepare('UPDATE discord_signins SET checked_at = 0').run();
@@ -422,9 +434,6 @@ test("the game's card: one press, Discord's link, and the card signs itself in o
   assert.equal(storedSession(storage), null);
 
   // a player who backs out is not asked after
-  assert.equal(await flow.discordSignIn(), false, 'the signed-out card asks for the ticks every time');
-  flow.agree('terms', true);
-  flow.agree('privacy', true);
   assert.equal(await flow.discordSignIn(), true);
   flow.go('out');
   const before = S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_logins').get().n;
@@ -452,31 +461,42 @@ test("the beta's config names Discord as its only way in once an application is 
   for (const bad of ['off', '', 'ONLY', 'none']) assert.throws(() => betaAccountToml('[vars]\n', { signIn: bad }), /DISCORD_LOGIN is only or on, not/, bad);
 });
 
-test('a sign-in the service holds no ticks for, for a Discord account the realm does not know: the card asks for the ticks, then makes it', async () => {
+test('a new Discord account\'s sign-in is held for its boxes: its own pass and word finish it with them, once, within its life', async () => {
   const S = await standService(ON);
   discord.people.ned = { id: '800000000000000011', username: 'ned', name: 'Ned', roles: [QA] };
-  const { flow, until, followed, ask } = cardOn(S);
-  flow.learnWays();
-  await until(() => flow.discord.only);
-  flow.agree('terms', true);
-  flow.agree('privacy', true);
-  assert.equal(await flow.discordSignIn(), true);
-  // as a start from a page that sent none: the service makes no account for it
-  S.env.DB._raw.prepare('UPDATE discord_logins SET terms = NULL, privacy = NULL').run();
-  await followed('ned');
-  ask();
-  await until(() => flow.stage !== 'discord');
-  assert.equal(flow.stage, 'discordNew');
-  assert.match(flow.error, /new here/);
-  assert.equal(await flow.submit(), false, 'and nothing is made without them');
-  flow.agree('terms', true);
-  flow.agree('privacy', true);
-  assert.equal(await flow.submit(), true);
-  await followed('ned');
-  ask();
-  await until(() => flow.stage === 'in');
-  assert.equal(flow.account.handle, 'Ned');
+  const { started, pass, finish } = await heldSignIn(S, 'ned');
+  assert.deepEqual(Object.values(await finish({})), [403, { error: 'discord-terms' }], 'asked for the boxes');
+  assert.deepEqual(Object.values(await finish({})), [403, { error: 'discord-terms' }], 'and asked again: the sign-in is kept');
+  assert.deepEqual(Object.values(await finish({ pass: `${pass.slice(1)}A`, ...ACCEPTED })), [404, { error: 'discord-state' }], 'never with another pass');
+  assert.deepEqual(Object.values(await finish({ verifier: freshVerifierOf(), ...ACCEPTED })), [404, { error: 'discord-state' }], 'nor another word');
+  assert.deepEqual(Object.values(await finish({ terms: '2000-01-01', privacy: '2000-01-01' })), [403, { error: 'terms-stale' }], 'old documents are said so');
+  const made = await finish({ ...ACCEPTED });
+  assert.equal(made.status, 200, JSON.stringify(made.body));
+  assert.equal(typeof made.body.secret, 'string');
+  assert.deepEqual(Object.values(await finish({ ...ACCEPTED })), [404, { error: 'discord-state' }], 'once');
+  assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM discord_signins WHERE discord_id = ?').get('800000000000000011').n, 1);
+
+  // a held sign-in runs out with the sign-in's own life
+  discord.people.old = { id: '800000000000000012', username: 'old', name: 'Old', roles: [QA] };
+  const late = await heldSignIn(S, 'old');
+  assert.equal((await late.finish({})).body.error, 'discord-terms');
+  S.env.DB._raw.prepare('UPDATE discord_logins SET created_at = created_at - ? WHERE state = ?').run(DISCORD_LOGIN_LIFE_S + 1, late.started.state);
+  assert.deepEqual(Object.values(await late.finish({ ...ACCEPTED })), [404, { error: 'discord-state' }]);
+  assert.ok(started.state);
 });
+
+/** A sign-in begun with no boxes ticked and answered by Discord for `code`: its state, pass and a finish that sends more. */
+async function heldSignIn(/** @type {any} */ S, /** @type {string} */ code) {
+  const verifier = freshVerifierOf();
+  const challenge = Buffer.from(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))).toString('base64url');
+  const started = (await S.call('/v1/auth/discord/start', { challenge, back: 'page' })).body;
+  discord.sent[code] = new URL(started.url).searchParams.get('code_challenge') ?? '';
+  const back = await S.fetch(`https://accounts.invalid/v1/auth/discord/callback?state=${started.state}&code=${code}`);
+  const pass = new URLSearchParams(new URL(back.headers.get('location') ?? 'https://none.invalid/').hash.slice(1)).get('pass') ?? '';
+  const finish = (/** @type {any} */ more) => S.call('/v1/auth/discord/finish', { state: started.state, verifier, pass, ...more });
+  return { started, pass, finish };
+}
+const freshVerifierOf = () => Buffer.from(globalThis.crypto.getRandomValues(new Uint8Array(32))).toString('base64url');
 
 test('a Discord name becomes a username the game takes, or Tester', () => {
   const rand = (/** @type {Uint8Array} */ b) => b.fill(5);
@@ -592,12 +612,13 @@ test("the game's card: signed in through Discord, a player uses a live account b
   await flow.start();
   flow.learnWays();
   await until(() => flow.discord.only);
-  flow.agree('terms', true);
-  flow.agree('privacy', true);
   assert.equal(await flow.discordSignIn(), true);
   await followed('cara');
   ask();
-  await until(() => flow.stage === 'in');
+  await until(() => flow.stage === 'discordNew');
+  flow.agree('terms', true);
+  flow.agree('privacy', true);
+  assert.equal(await flow.submit(), true);
   assert.equal(flow.account.handle, 'Cara');
 
   flow.go('claim');
