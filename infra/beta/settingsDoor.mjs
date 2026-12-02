@@ -3,10 +3,13 @@
 // account service reaches it on 127.0.0.1 through its SETTINGS_DOOR binding, with the shared key from account.env.
 // It checks the setting and its value by the account service's own law (restartSettings.js), writes the value into
 // each env file that holds it, answers, then restarts the units that read it. Run as dfo, which owns those files; the
-// restarts go through sudo, which lets dfo restart those three units alone (beta-stack.sh writes the rule). Its look
-// also reads what the page only shows (shownSettings.js), and sends no secret's value.
+// restarts go through sudo, which lets dfo restart those three units alone (beta-stack.sh writes the rule). The units
+// are the box's realm's: SETTINGS_DOOR_UNIT_PREFIX names them (realm.sh's REALM_UNIT), and SETTINGS_DOOR_RELAY_TOML
+// the realm's relay config. Its look also reads what the page only shows (shownSettings.js), and sends no secret's
+// value.
 //
-//   SETTINGS_DOOR_PORT=8792 SETTINGS_DOOR_DIR=/srv/dfo/beta/secrets node infra/beta/settingsDoor.mjs
+//   SETTINGS_DOOR_PORT=8792 SETTINGS_DOOR_DIR=/srv/dfo/beta/secrets SETTINGS_DOOR_UNIT_PREFIX=dfo-beta \
+//     SETTINGS_DOOR_RELAY_TOML=server/wrangler.beta.toml node infra/beta/settingsDoor.mjs
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { readFileSync, renameSync, existsSync, openSync, writeSync, fsyncSync, closeSync, rmSync } from 'node:fs';
@@ -22,9 +25,12 @@ import { wranglerConfig } from '../relay/relayConfig.mjs';
 /** The door's own port on 127.0.0.1, and the folder of the env files it writes. */
 export const DOOR_PORT = 8792;
 export const DOOR_DIR = '/srv/dfo/beta/secrets';
+/** The start of the units' names the door restarts and reads, a box with no realm named being the beta's. */
+export const DOOR_UNIT_PREFIX = 'dfo-beta';
 /**
- * Where the box's units are, and the relay's Worker config the stack writes in the checkout. The account service
- * reads its own config's values itself, so the door reads only its env file and its supervisor's unit.
+ * Where the box's units are, and the relay's Worker config the stack writes in the checkout (the beta's, unless the
+ * stack names its realm's). The account service reads its own config's values itself, so the door reads only its env
+ * file and its supervisor's unit.
  */
 export const UNIT_DIR = '/etc/systemd/system';
 export const RELAY_TOML = 'server/wrangler.beta.toml';
@@ -95,13 +101,14 @@ function tomlVarsOf(text) {
 }
 
 /**
- * The door's handler, apart from the network and the system, so a test can drive it. `unitDir`, `appDir` (the
- * checkout the stack writes the relay's Worker config in) and `confDir` (relay.conf's folder) are where its look
- * reads the values under the env files.
- * @param {{ dir: string, key: string, restart: (unit: string) => Promise<void>, later?: (work: () => void) => void, log?: (line: string) => void,
- *   unitDir?: string, appDir?: string, confDir?: string }} deps
+ * The door's handler, apart from the network and the system, so a test can drive it. `unitPrefix` starts the names of
+ * the units it restarts and reads, the realm's own. `unitDir`, `appDir` (the checkout the stack writes the relay's
+ * Worker config in), `relayToml` (that config, in the checkout) and `confDir` (relay.conf's folder) are where its
+ * look reads the values under the env files.
+ * @param {{ dir: string, key: string, restart: (unit: string) => Promise<void>, unitPrefix?: string, later?: (work: () => void) => void,
+ *   log?: (line: string) => void, unitDir?: string, appDir?: string, relayToml?: string, confDir?: string }} deps
  */
-export function createSettingsDoor({ dir, key, restart, later = (work) => setTimeout(work, RESTART_AFTER_MS), log = (line) => console.info(line), unitDir = UNIT_DIR, appDir = process.cwd(), confDir = join(dir, '..') }) {
+export function createSettingsDoor({ dir, key, restart, unitPrefix = DOOR_UNIT_PREFIX, later = (work) => setTimeout(work, RESTART_AFTER_MS), log = (line) => console.info(line), unitDir = UNIT_DIR, appDir = process.cwd(), relayToml = RELAY_TOML, confDir = join(dir, '..') }) {
   let restarting = false;
   const readAt = (/** @type {string} */ path) => (existsSync(path) ? readFileSync(path, 'utf8') : '');
   const read = (/** @type {string} */ file) => readAt(join(dir, file));
@@ -110,9 +117,9 @@ export function createSettingsDoor({ dir, key, restart, later = (work) => setTim
    * Environment lines, or relay.conf) over the relay's Worker config [vars].
    */
   const sourcesOf = () => ({
-    accounts: { file: envPairsOf(read('account.env')), box: unitEnvironmentOf(readAt(join(unitDir, RESTART_UNITS.accounts))), toml: new Map() },
-    relay: { file: envPairsOf(read('relay.env')), box: envPairsOf(readAt(join(confDir, 'relay.conf'))), toml: tomlVarsOf(readAt(join(appDir, RELAY_TOML))) },
-    gs: { file: envPairsOf(read('gs.env')), box: unitEnvironmentOf(readAt(join(unitDir, RESTART_UNITS.gs))), toml: new Map() },
+    accounts: { file: envPairsOf(read('account.env')), box: unitEnvironmentOf(readAt(join(unitDir, `${unitPrefix}-${RESTART_UNITS.accounts}`))), toml: new Map() },
+    relay: { file: envPairsOf(read('relay.env')), box: envPairsOf(readAt(join(confDir, 'relay.conf'))), toml: tomlVarsOf(readAt(join(appDir, relayToml))) },
+    gs: { file: envPairsOf(read('gs.env')), box: unitEnvironmentOf(readAt(join(unitDir, `${unitPrefix}-${RESTART_UNITS.gs}`))), toml: new Map() },
   });
   /** The value a server runs `name` with under its env file, or null. @param {{ box: Map<string, string>, toml: Map<string, string> }} sources @param {string} name */
   const underFile = (sources, name) => sources.box.get(name) ?? sources.toml.get(name) ?? null;
@@ -190,7 +197,7 @@ export function createSettingsDoor({ dir, key, restart, later = (work) => setTim
       log(`[settings] ${setting.name} was not written: ${/** @type {any} */ (e)?.message ?? e}`);
       return { status: 500, body: { ok: false, error: 'config-door' } };
     }
-    const units = setting.units.map((unit) => RESTART_UNITS[unit]);
+    const units = setting.units.map((unit) => `${unitPrefix}-${RESTART_UNITS[unit]}`);
     log(`[settings] ${setting.name}=${value ?? "(the deploy's word)"} by ${String(body.by ?? '?').slice(0, 40)}; restarting ${units.join(', ')}`);
     restarting = true;
     later(async () => {
@@ -214,7 +221,7 @@ export function createSettingsDoor({ dir, key, restart, later = (work) => setTim
   };
 }
 
-/** Restarts one unit through sudo, which lets dfo restart the beta's three units and nothing else. @param {string} unit */
+/** Restarts one unit through sudo, which lets dfo restart the realm's three units and nothing else. @param {string} unit */
 const systemRestart = (unit) =>
   new Promise((done, fail) => {
     execFile('sudo', ['-n', '/usr/bin/systemctl', 'restart', unit], { timeout: 120_000 }, (error) => (error ? fail(error) : done(undefined)));
@@ -228,7 +235,9 @@ if (isMain(import.meta.url)) {
     console.error(`no ${SETTINGS_DOOR_KEY_VAR} in ${join(dir, 'account.env')}: the door stays shut`);
     process.exit(1);
   }
-  const answer = createSettingsDoor({ dir, key, restart: systemRestart });
+  const unitPrefix = process.env.SETTINGS_DOOR_UNIT_PREFIX || DOOR_UNIT_PREFIX;
+  const relayToml = process.env.SETTINGS_DOOR_RELAY_TOML || RELAY_TOML;
+  const answer = createSettingsDoor({ dir, key, restart: systemRestart, unitPrefix, relayToml });
   createServer((request, response) => {
     let size = 0;
     const parts = [];

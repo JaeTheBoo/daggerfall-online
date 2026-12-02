@@ -37,14 +37,20 @@ GRAFANA_PORT=3000
 RETENTION_TIME=90d
 RETENTION_SIZE=10GB
 LOG_RETENTION=720h
-BETA_DIRECTORY=/srv/dfo/beta
-# The beta's public names, as players reach them: "target|service". They follow DNS to whichever box serves them.
+# The realm this box serves (infra/beta/realm.sh records it; a box with no record serves the beta), whose services
+# the watch asks on the box itself.
+REALM_DIRECTORY=/srv/dfo/$(cat /srv/dfo/realm 2>/dev/null || echo beta)
+# Both realms' public names, as players reach them: "target|service". They follow DNS to whichever box serves them,
+# so each box's watch asks after live and the beta wherever they run.
 PUBLIC_HTTP_PROBES=(
+  'https://daggerfalljs.dev/|live page'
+  'https://relay.daggerfalljs.dev/health|live relay'
+  'https://accounts.daggerfalljs.dev/v1/health|live accounts'
   'https://beta.daggerfalljs.dev/|beta page'
   'https://beta-relay.daggerfalljs.dev/health|beta relay'
   'https://beta-accounts.daggerfalljs.dev/v1/health|beta accounts'
 )
-PUBLIC_TLS_PROBES=('beta-gs.daggerfalljs.dev:443|beta game server')
+PUBLIC_TLS_PROBES=('gs.daggerfalljs.dev:443|live game server' 'beta-gs.daggerfalljs.dev:443|beta game server')
 
 [ "$(id -u)" = 0 ] || { echo "run it as root"; exit 1; }
 command_name=${1:-setup}
@@ -56,12 +62,12 @@ peer_trusted() {
   [ -s "$TLS_DIRECTORY/peer-cert.pem" ]
 }
 
-# Prints the probes of the beta's services on this box, read on the box itself: each relay process, the account
-# service and the game server. A box without the beta prints none.
+# Prints the probes of the realm's services on this box, read on the box itself: each relay process, the account
+# service and the game server. A box that serves no realm prints none.
 local_http_probes() {
-  [ -f "$BETA_DIRECTORY/relay.conf" ] || return 0
+  [ -f "$REALM_DIRECTORY/relay.conf" ] || return 0
   local relay_processes process_number
-  relay_processes=$(sed -n 's/^RELAY_PROCS=//p' "$BETA_DIRECTORY/relay.conf")
+  relay_processes=$(sed -n 's/^RELAY_PROCS=//p' "$REALM_DIRECTORY/relay.conf")
   for process_number in $(seq 0 $((${relay_processes:-0} - 1))); do
     echo "http://127.0.0.1:$((8400 + process_number))/health|relay process $process_number"
   done
@@ -774,10 +780,10 @@ systemctl reset-failed "${watch_services[@]}" 2>/dev/null || true
 systemctl restart "${watch_services[@]}"
 
 echo "== caddy"
-# The beta's deploy writes the Caddyfile whole. So Caddy starts from main.caddy, which imports the Caddyfile and the
+# The realm's deploy writes the Caddyfile whole. So Caddy starts from main.caddy, which imports the Caddyfile and the
 # watch's own sites from dfo-ops/: the deploy needs no change, and cannot drop a site.
 install -d -m 755 "$CADDY_DIRECTORY/dfo-ops"
-if [ ! -d "$BETA_DIRECTORY" ]; then
+if [ ! -d "$REALM_DIRECTORY" ]; then
   echo '# This box serves the watch alone. Its sites are in dfo-ops/, which main.caddy imports.' > "$CADDY_DIRECTORY/Caddyfile"
 fi
 cat > "$CADDY_DIRECTORY/dfo-ops/watch.caddy" <<EOF

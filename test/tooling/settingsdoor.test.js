@@ -62,7 +62,7 @@ test("a look reads each setting from its first file, and a save writes every fil
   assert.equal(door.ask('/look').body.restarting, true, 'a look says the restarts still run');
   assert.equal(door.ask('/set', { name: 'GS_VITALS', value: 'all' }).body.error, 'config-busy');
   await door.settle();
-  assert.deepEqual(door.restarted, [RESTART_UNITS.gs, RESTART_UNITS.relay, RESTART_UNITS.accounts], 'the account service, which asked, last');
+  assert.deepEqual(door.restarted, [`dfo-beta-${RESTART_UNITS.gs}`, `dfo-beta-${RESTART_UNITS.relay}`, `dfo-beta-${RESTART_UNITS.accounts}`], 'the account service, which asked, last');
   assert.equal(door.ask('/look').body.restarting, false);
   assert.equal(door.ask('/set', { name: 'GS_VITALS', value: 'all' }).status, 200, 'free again once the restarts are done');
   door.drop();
@@ -82,8 +82,8 @@ function standBox() {
   writeFileSync(join(dir, 'relay.env'), `GATE_SIGNING_KEY=${SECRET_VALUES[0]}\nIDENTITY_MAX_TTL_S=120\nSOMETHING_NEW=${SECRET_VALUES[2]}\n`);
   writeFileSync(join(dir, 'gs.env'), 'GS_PORT=8790\nGS_GRANT_KEY=\n');
   writeFileSync(join(root, 'relay.conf'), 'RELAY_PROCS=10\nRELAY_ACCOUNTS=127.0.0.1:8787\n');
-  writeFileSync(join(unitDir, RESTART_UNITS.gs), '[Service]\nEnvironmentFile=/srv/dfo/beta/secrets/gs.env\nEnvironment=NODE_ENV=production\nEnvironment=GS_PORT=1\nEnvironment=GS_HOST=127.0.0.1\nEnvironment=GS_FOES=1\nEnvironment=GS_VITALS=enforce\n');
-  writeFileSync(join(unitDir, RESTART_UNITS.accounts), '[Service]\nEnvironment=ACCOUNT_PROCS=2\nEnvironment=WRANGLER_SEND_METRICS=false\n');
+  writeFileSync(join(unitDir, `dfo-beta-${RESTART_UNITS.gs}`), '[Service]\nEnvironmentFile=/srv/dfo/beta/secrets/gs.env\nEnvironment=NODE_ENV=production\nEnvironment=GS_PORT=1\nEnvironment=GS_HOST=127.0.0.1\nEnvironment=GS_FOES=1\nEnvironment=GS_VITALS=enforce\n');
+  writeFileSync(join(unitDir, `dfo-beta-${RESTART_UNITS.accounts}`), '[Service]\nEnvironment=ACCOUNT_PROCS=2\nEnvironment=WRANGLER_SEND_METRICS=false\n');
   writeFileSync(join(appDir, RELAY_TOML), 'name = "relay"\ncompatibility_date = "2026-01-01"\n[vars]\nIDENTITY_MAX_TTL_S = "300"\nCELL_SPLIT_AT = "150"\nREGION_SHARDS = ""\nTOML_ONLY = "x"\n');
   const answer = createSettingsDoor({ dir, key: KEY, restart: async () => {}, later: () => {}, log: () => {}, unitDir, appDir });
   return { dir, ask: (path, body = {}) => answer({ method: 'POST', path, key: KEY, body }), drop: () => rmSync(root, { recursive: true, force: true }) };
@@ -154,4 +154,23 @@ test('the door refuses what the law refuses, a locked setting, and a box missing
   assert.doesNotMatch(door.file('relay.env'), /GS_REACH/, 'nor the other written');
   assert.deepEqual(door.restarted, []);
   door.drop();
+});
+
+test("the door restarts its realm's own units, the beta's where none is named", async () => {
+  for (const [unitPrefix, expected] of [[undefined, 'dfo-beta'], ['dfo-live', 'dfo-live']]) {
+    const dir = mkdtempSync(join(tmpdir(), 'door-realm-'));
+    try {
+      writeFileSync(join(dir, 'account.env'), `SETTINGS_DOOR_KEY=${KEY}\n`);
+      writeFileSync(join(dir, 'relay.env'), '');
+      writeFileSync(join(dir, 'gs.env'), '');
+      const restarted = [];
+      const waiting = [];
+      const answer = createSettingsDoor({ dir, key: KEY, unitPrefix, restart: async (unit) => { restarted.push(unit); }, later: (work) => waiting.push(work), log: () => {} });
+      assert.equal(answer({ method: 'POST', path: '/set', key: KEY, body: { name: 'STAFF_METRICS', value: 'on' } }).status, 200);
+      while (waiting.length) await waiting.shift()();
+      assert.deepEqual(restarted, [`${expected}-gs.service`, `${expected}-relay.target`, `${expected}-accounts.service`]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
 });

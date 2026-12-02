@@ -2,7 +2,7 @@
 // The account service's name lists and its Discord and Patreon settings, in the words the staff page's Settings tab
 // shows beside each read-only row. The page cannot change them, so each says what it controls and what an empty one
 // leaves.
-import { textOf, secretOf } from './settingShapes.js';
+import { choiceOf, textOf, secretOf } from './settingShapes.js';
 
 /** @typedef {import('./settingShapes.js').ShownSetting} ShownSetting */
 
@@ -181,6 +181,16 @@ export const ACCOUNT_ROLES_SHOWN = Object.freeze([
     unset: 'Those links answer that there is no invite, and the Staff tab shows none.',
   },
   {
+    name: 'DISCORD_LOGIN_ANY_MEMBER',
+    servers: ['accounts'],
+    ...choiceOf([
+      ['on', "Where Discord is the only way in, any member of the server gets in, and no role is needed. A member still in the server's screening is refused."],
+      ['off', 'The roles in DISCORD_LOGIN_ROLES decide who gets in.'],
+    ]),
+    words: 'Whether any member of the Discord server may sign in, or only a player who holds one of its roles. Live is on.',
+    unset: 'The same as off.',
+  },
+  {
     name: 'DISCORD_LOGIN_FRESH_S',
     servers: ['accounts'],
     ...textOf('a whole number of seconds from 1, such as 86400. Anything else counts as a day.', [
@@ -216,7 +226,7 @@ export const ACCOUNT_ROLES_SHOWN = Object.freeze([
     servers: ['accounts'],
     ...textOf('Discord role ids separated by commas.'),
     words: 'Where Discord is the only way in, a player must hold one of these roles in the server to get in. A role taken away ends their way in when Discord is next asked.',
-    unset: 'Where Discord is the only way in, nobody gets in. Under DISCORD_LOGIN on it is not read.',
+    unset: 'Where Discord is the only way in, nobody gets in, unless DISCORD_LOGIN_ANY_MEMBER is on. Under DISCORD_LOGIN on it is not read.',
   },
   {
     name: 'DISCORD_MODERATORS',

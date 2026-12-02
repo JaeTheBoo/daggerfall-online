@@ -361,7 +361,7 @@
     {
       "type": "table",
       "title": "Endpoints",
-      "description": "Public: the beta's names as players reach them, wherever DNS points. Local: the game server's services, asked on the game server itself.",
+      "description": "Public: live's and the beta's names as players reach them, wherever DNS points. Local: the game server's services, asked on the game server itself.",
       "gridPos": {
         "h": 10,
         "w": 24,

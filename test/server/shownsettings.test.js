@@ -68,7 +68,7 @@ function namesTheServersRead() {
   for (const file of serverCode) for (const match of read(file).matchAll(/['"]([A-Z][A-Z0-9_]*_HANDLES)['"]/g)) names.add(match[1]);
   for (const match of read('server/src/cellMoves.js').matchAll(/['"](CELL_[A-Z0-9_]+)['"]/g)) names.add(match[1]);
   const stack = read('infra/beta/beta-stack.sh');
-  for (const unit of ['dfo-beta-gs.service', 'dfo-beta-accounts.service']) for (const name of unitNames(stack, unit)) names.add(name);
+  for (const unit of ['$REALM_UNIT-gs.service', '$REALM_UNIT-accounts.service']) for (const name of unitNames(stack, unit)) names.add(name);
   // the env files' and relay.conf's lines the stack prints, and the laws it writes into them
   for (const line of stack.split('\n').filter((each) => /printf '/.test(each) && /secrets\/|relay\.conf/.test(each))) {
     for (const match of line.matchAll(/(?:printf '|\\n)([A-Z][A-Z0-9_]+)=/g)) names.add(match[1]);

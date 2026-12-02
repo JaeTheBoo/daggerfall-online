@@ -32,7 +32,8 @@ export const freshVerifier = () => base64url(globalThis.crypto.getRandomValues(n
 
 /**
  * Stand Discord in for the global fetch until `restore()`. `people[code]` is who signs in with that code:
- * `{ id, username, name, roles }`; `person(code, roles)` adds one.
+ * `{ id, username, name, roles }`, with `left` for one off the server and `pending` for one still in its screening;
+ * `person(code, roles)` adds one.
  */
 export function standInDiscord() {
   const discord = {
@@ -73,7 +74,8 @@ export function standInDiscord() {
     if (url === `${DISCORD_API}/users/@me`) return Response.json({ id: who.id, username: who.username, global_name: who.name });
     if (url === `${DISCORD_API}/users/@me/guilds/${DISCORD_GUILD}/member`) {
       if (discord.busy) return Response.json({ message: 'You are being rate limited.', retry_after: 30 }, { status: 429 });
-      return Response.json({ user: { id: who.id, username: who.username, global_name: who.name }, nick: null, roles: who.roles });
+      if (who.left) return new Response('{}', { status: 404 });
+      return Response.json({ user: { id: who.id, username: who.username, global_name: who.name }, nick: null, roles: who.roles, pending: who.pending === true });
     }
     throw new Error(`the stand-in Discord was asked ${url}`);
   };

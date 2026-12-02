@@ -56,8 +56,8 @@ function standDoor(service, door) {
   writeFileSync(join(dir, 'account.env'), `IDENTITY_PRIVATE_KEY=${BOX_SECRETS.identity}\nSETTINGS_DOOR_KEY=${DOOR_KEY}\n`);
   writeFileSync(join(dir, 'relay.env'), `CHAR_HOME=on\nOWN_MODE=page\nGATE_SIGNING_KEY=${BOX_SECRETS.gate}\nMYSTERY_LINE=${BOX_SECRETS.mystery}\n`);
   writeFileSync(join(dir, 'gs.env'), `GS_PORT=8790\nGS_PASS_KEY=${BOX_SECRETS.pass}\n`);
-  writeFileSync(join(unitDir, RESTART_UNITS.gs), 'Environment=GS_FOES=1\nEnvironment=GS_WORKERS=24\n');
-  writeFileSync(join(unitDir, RESTART_UNITS.accounts), 'Environment=ACCOUNT_PROCS=2\n');
+  writeFileSync(join(unitDir, `dfo-beta-${RESTART_UNITS.gs}`), 'Environment=GS_FOES=1\nEnvironment=GS_WORKERS=24\n');
+  writeFileSync(join(unitDir, `dfo-beta-${RESTART_UNITS.accounts}`), 'Environment=ACCOUNT_PROCS=2\n');
   const restarted = [];
   const waiting = [];
   const answer = createSettingsDoor({ dir, key: DOOR_KEY, restart: async (unit) => { restarted.push(unit); }, later: (work) => waiting.push(work), log: () => {}, unitDir, appDir: join(dir, 'app'), confDir: join(dir, 'conf') });
