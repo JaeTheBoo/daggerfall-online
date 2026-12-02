@@ -20,6 +20,15 @@ groups:
         annotations:
           summary: "{{ $labels.box }}: dfo-ops-units has not written its services and ports for over two minutes."
 
+      - alert: DatabaseWatchStalled
+        # It writes each minute. Reading the account store's copy takes seconds, so five minutes is a stuck read.
+        expr: time() - dfo_database_written_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: dfo-ops-database has not written the database figures for over five minutes."
+
       - alert: ServiceFailed
         expr: node_systemd_unit_state{state="failed"} == 1
         for: 1m
