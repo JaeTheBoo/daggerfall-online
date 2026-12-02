@@ -99,10 +99,15 @@ mkdir -p /etc/caddy/sites
 # shown inside another page. The staff page is its root; it serves that and the build's shared files, nothing else.
 STAFF_SITE=staff.beta.daggerfalljs.dev
 STAFF_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://beta-accounts.daggerfalljs.dev; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+# The Discord link to hand out is the page's /discord. It sends the browser to the account service's link, so the
+# invite stays one setting (DISCORD_INVITE_URL). A 302, since a browser keeps a 301 after the invite changes. Only the
+# bare path: /discord/ is the Discord sign-in's return page.
+DISCORD_LINK=https://beta-accounts.daggerfalljs.dev/v1/discord
 cat > /etc/caddy/sites/page.caddy <<EOF
 beta.daggerfalljs.dev {
 	@staff path /staff /staff/*
 	redir @staff https://$STAFF_SITE/ 308
+	redir /discord $DISCORD_LINK 302
 	handle_path /client/* {
 		root * $CLIENT
 		header /latest.yml Cache-Control no-cache
