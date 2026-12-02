@@ -5,7 +5,7 @@
 /** Where a device keeps the service's address. */
 export const SERVICE_KEY = 'dagger.account.service';
 /** The service a device with no address kept talks to. */
-export const DEFAULT_ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
+export const DEFAULT_ACCOUNT_SERVICE = 'https://accounts.daggerfalljs.dev';
 
 /** The account service this device talks to. */
 export function serviceOf(storage) {

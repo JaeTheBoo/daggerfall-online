@@ -82,10 +82,10 @@ import { tradeHeldSaid } from './realm/realmTradeLaw.js';   // RPT1026-MARKET HO
 import { MINT_VERSION } from './productRecord.js';   // AUDIT FB1026d C3: a craft asks its record be stamped with the version this build mints
 
 /** WHERE THE SERVICE IS. Its own constant beside the relay's
- *  DEFAULT_SERVER (net/online.js), because they are two Workers and
+ *  DEFAULT_SERVER (net/online.js), because they are two services and
  *  ACC0's whole argument is that they deploy apart - a player pointing
  *  at a test relay has not moved their account. */
-export const DEFAULT_ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
+export const DEFAULT_ACCOUNT_SERVICE = 'https://accounts.daggerfalljs.dev';
 /** The account service on a private server - none (`.invalid` never resolves, RFC 2606). */
 export const PRIVATE_NO_SERVICE = 'https://private.invalid';
 

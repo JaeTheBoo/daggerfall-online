@@ -274,8 +274,8 @@
   {
     "name": "BR5-relay-address-moved",
     "file": "src/net/online.js",
-    "old": "export const DEFAULT_SERVER = 'wss://daggerfall-online.mackcothran.workers.dev';",
-    "new": "export const DEFAULT_SERVER = 'wss://dfo-online.mackcothran.workers.dev';",
+    "old": "export const DEFAULT_SERVER = 'wss://relay.daggerfalljs.dev';",
+    "new": "export const DEFAULT_SERVER = 'wss://relay.daggerfallonline.dev';",
     "tests": [
       "test/ui/brand.test.js"
     ],
