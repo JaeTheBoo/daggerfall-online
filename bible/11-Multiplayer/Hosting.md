@@ -234,8 +234,9 @@ changes none. A run of the stack stops it while it edits the same files, and sta
 
 **A saved setting and a deploy.** A line the door wrote stands over
 the deploy's config and the units' own `Environment=` lines. A run that names `GS_VITALS`, `OWN_MODE` or
-`EVENT_KILLS` writes it into the same file, so the deploy's word is the one that runs. Across the line the door and
-its rule are removed.
+`EVENT_KILLS` writes it into the same file, so the deploy's word is the one that runs. An account service setting
+the page saved also stands over `wrangler.toml`, so a later change there reaches the beta only once the page hands
+the setting back to the deploy's word. Across the line the door and its rule are removed.
 
 **The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
 service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run
