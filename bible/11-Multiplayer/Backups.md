@@ -8,8 +8,9 @@ Players meet this page's work only when a box is lost: the game comes back as it
 
 ### What a snapshot holds
 
-- **Every database** under `/srv/dfo/beta/state`: the account database, the index of the saves, the relay's rooms and
-  the rest. `sqlite3_rsync` keeps a copy of each in `/var/lib/dfo-backup/stage`. It writes only the pages that
+- **Every database** under the state of the realm the box serves, `/srv/dfo/<realm>/state` (`Hosting.md`): the
+  account database, the index of the saves, the relay's rooms and the rest. The client reads the realm from the box's
+  record at each run, and the upkeep reads the state's folder from each snapshot's own paths. `sqlite3_rsync` keeps a copy of each in `/var/lib/dfo-backup/stage`. It writes only the pages that
   changed, and it gives a whole copy of one moment while the services write. A plain file copy could catch half a
   write.
 - **The saves and the state's other files**, read as they are. A save never changes once written, so each snapshot
@@ -72,7 +73,8 @@ thins them. It runs at the lowest CPU priority, beside the CI runners.
 | Any other tag | Until removed by hand |
 
 To keep a snapshot past these times, take it with `backup-client.sh keep NAME`. It is tagged `kept` and NAME, and
-the upkeep never thins either tag. The live move keeps the state it replaces this way (`Live-Move.md`).
+the upkeep never thins either tag. The live move keeps the state it replaces this way (`Live-Move.md`), and
+`realm-retire.sh` keeps a realm's state before it takes the realm off a box (`retire-<realm>`).
 
 A deleted account stays in the snapshots for up to 12 months.
 

@@ -10,6 +10,7 @@ import { checkForLevelUp } from './advancement.js';
 import { milestoneAt, SKILL_SOFT_CAP } from './skillSoftcap.js';
 import { ACT_NOT_KEPT } from '../net/realm/actKinds.js';
 import { heldWaitMs } from './heldWaits.js';
+import { t } from './textManager.js';
 import { hudText } from './notify.js';
 
 /** @typedef {(entity: any, minutes?: number, rolls?: () => number, onLevelUp?: ((e: any) => unknown) | null,
@@ -52,7 +53,9 @@ const notKept = (why) => why === 'offline' || (typeof why === 'string' && ACT_NO
 /** The line for a raise the home's wait holds, by the minutes the home told are left. @param {number} ms */
 export const raiseWaitLine = (ms) => {
   const m = Math.ceil(Math.max(0, ms) / 60_000);
-  return m > 0 ? `Your skills can rise again in about ${m} ${m === 1 ? 'minute' : 'minutes'}. What you earned is kept.` : 'Your skills can rise at your next rest. What you earned is kept.';
+  return m > 0
+    ? t('realm.raise.wait', 'Your skills can rise again in about {minutes, plural, one {# minute} other {# minutes}}. What you earned is kept.', { minutes: m })
+    : t('realm.raise.nextRest', 'Your skills can rise at your next rest. What you earned is kept.');
 };
 function raiseWaitSaid() {
   try {

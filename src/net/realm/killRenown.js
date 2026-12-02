@@ -19,7 +19,8 @@ export function killRenownOk(ev) {
 
 /** The Renown a kill event pays: the foe's level, the party and the region (-1 for none), or null for a death no blow
  *  of the seat's made. @param {any} ev */
-export const killRenownOf = (ev) => (ev?.k === 'kill' && ev.nb !== 1 ? { l: ev.l, p: ev.p ?? 1, g: ev.rg ?? KILL_REGION_NONE } : null);
+export const killRenownOf = (ev) =>
+  ev?.k === 'kill' && ev.nb !== 1 ? { l: ev.l, p: ev.p ?? 1, g: ev.rg ?? KILL_REGION_NONE } : null;
 
 /** A kill's region where none was known. */
 export const KILL_REGION_NONE = -1;
@@ -31,4 +32,6 @@ export const killRegionsOk = (g, n) =>
 /** A telling's parties as the vault takes them: one for each kill's level, each 1 to a party's most. @param {unknown} p @param {number} n */
 export const killPartiesOk = (p, n) =>
   p === undefined ||
-  (Array.isArray(p) && p.length === n && p.every((v) => Number.isSafeInteger(v) && v >= 1 && v <= RENOWN_PARTY_COUNT_MAX));
+  (Array.isArray(p) &&
+    p.length === n &&
+    p.every((v) => Number.isSafeInteger(v) && v >= 1 && v <= RENOWN_PARTY_COUNT_MAX));

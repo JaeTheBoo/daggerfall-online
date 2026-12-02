@@ -253,7 +253,7 @@ test('BR4: what the rebrand deliberately did NOT touch, and why', () => {
   // spelling. The Discord invite is one setting on the account service,
   // and every Discord link goes through it (server-account/src/discordLink.js).
   assert.ok(read('index.html').includes('https://www.patreon.com/c/dfenhanced'), 'the Patreon page is where it is');
-  assert.match(read('server-account/wrangler.toml'), /^DISCORD_INVITE_URL = "https:\/\/discord\.com\/invite\/dfo-online"$/m, 'and so is the Discord');
+  assert.match(read('server-account/wrangler.toml'), /^DISCORD_INVITE_URL = "https:\/\/discord\.gg\/JkFkvFaJUk"$/m, 'and so is the Discord');
   // The desktop shell's install identity and storage root, as BR1 left them.
   assert.match(read('app/package.json'), /"appId": "dev\.daggerfalljs\.app"/, 'an update installs over the copy that is there');
   assert.match(read('app/main.cjs'), /app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), 'Daggerfall JavaScript'\)\)/,
@@ -410,19 +410,17 @@ test('AUDIT BR5: the drawn words no producer exports - the profession pages, the
 });
 
 test('BR5: the keys other systems hold keep their spelling, and what moving each would break', () => {
-  // Pinned as deliberately unchanged, as BR1 pinned the repository and the
-  // domain: each is a name another system holds, and each moves with that
-  // system or not at all. Mac weighed them (2026-10-11): the domain and the
-  // servers can move together behind a new domain, a migration of its own.
-  assert.match(read('src/net/online.js'), /export const DEFAULT_SERVER = 'wss:\/\/daggerfall-online\.mackcothran\.workers\.dev';/,
+  // Pinned as deliberately unchanged: each is a name another system holds, and each moves with that system or not at
+  // all. The servers' addresses are live's own names (infra/beta/realms.mjs). A copy of the game dials the ones it was
+  // built with, so they move only with a release that carries new ones.
+  assert.match(read('src/net/online.js'), /export const DEFAULT_SERVER = 'wss:\/\/relay\.daggerfalljs\.dev';/,
     'the relay\'s address - every client of every version dials it; it moves with a new hostname, not a commit');
-  assert.match(read('src/net/accountClient.js'), /export const DEFAULT_ACCOUNT_SERVICE = 'https:\/\/daggerfall-accounts\.mackcothran\.workers\.dev';/,
+  assert.match(read('src/net/accountClient.js'), /export const DEFAULT_ACCOUNT_SERVICE = 'https:\/\/accounts\.daggerfalljs\.dev';/,
     'the account service\'s - the same');
-  assert.match(read('server/wrangler.toml'), /^name = "daggerfall-online"$/m, 'the relay Worker\'s name IS its hostname');
+  assert.match(read('server/wrangler.toml'), /^name = "daggerfall-online"$/m, 'the relay Worker\'s name - the box keeps its rooms\' files under it');
   // PIN MOVED (SHOP): the sealing moved to sealed.js, shared with the shop - the salt is still Patreon's own constant
   assert.match(read('server-account/src/patreon.js'), /const PATREON_SEAL_SALT = 'daggerfall-accounts patreon-link';/,
     'a key-derivation salt - change it and every linked Patreon\'s stored secret stops opening');
-  assert.match(read('.github/workflows/account-deploy.yml'), /DB_NAME: daggerfall-accounts/, 'the D1 database, by its name');
   assert.equal(JSON.parse(read('app/package.json')).name, 'daggerfall-js-app', 'the shell\'s package, and the User-Agent GitHub\'s API sees');
   assert.match(read('src/systems/modSettings.js'), /const STORE_KEY = 'dfjs-mod-settings';/, 'a live localStorage key, as BR1 pinned it');
   // AUDIT BR5: the names a copy built before the rename downloads by - it asks releases/latest/download/<name> for

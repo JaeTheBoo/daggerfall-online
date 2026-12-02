@@ -29,6 +29,9 @@ const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const at = (px, pz) => ({ x: px * PIXEL_UNITS + 10, y: 0, z: pz * PIXEL_UNITS + 10, yaw: 0, pitch: 0, mv: 0 });
 const ofType = (ws, t) => ws.sent.filter((m) => m.t === t);
 const ITEM = { group: 'Weapons', templateIndex: 131, name: 'Arrow', material: 0, stackCount: 3, value: 1 };
+// A gem as the item law reads a record, a template in a group it stands in: the relay this file stands up loads the law,
+// which registers itself on the wire's door as the game's boot does, so these pins run the projection the game runs.
+const GEM = Object.freeze({ group: 'Gems', templateIndex: 1 });
 
 test('WORLD4: a container\'s list off the wire is projected and clamped - an EMPTY list is the commonest word a room says and is valid; an item needs a templateIndex a template could carry; the copy is a COPY, its strings bounded, its breadth and depth bounded, its non-finite numbers dropped; anything else is refused whole', () => {
   assert.deepEqual(validLootList([]), [], 'emptied - the word the room says most');
@@ -41,21 +44,21 @@ test('WORLD4: a container\'s list off the wire is projected and clamped - an EMP
   assert.equal(validLootList([{ templateIndex: 1.5 }]), null); assert.equal(validLootList([{ templateIndex: -1 }]), null);
   assert.equal(validLootList([{ templateIndex: 70000 }]), null, 'nor one no template could carry');
   assert.equal(validLootList([ITEM, null]), null, 'one bad entry refuses the list');
-  assert.equal(validLootList(new Array(LOOT_LIST_MAX + 1).fill({ templateIndex: 1 })), null, `at most ${LOOT_LIST_MAX} items`);
-  assert.equal(validLootList(new Array(LOOT_LIST_MAX).fill({ templateIndex: 1 })).length, LOOT_LIST_MAX, 'and exactly that many is fine');
+  assert.equal(validLootList(new Array(LOOT_LIST_MAX + 1).fill(GEM)), null, `at most ${LOOT_LIST_MAX} items`);
+  assert.equal(validLootList(new Array(LOOT_LIST_MAX).fill(GEM)).length, LOOT_LIST_MAX, 'and exactly that many is fine');
   // the clamp inside one item
-  assert.equal(validLootItem({ templateIndex: 1, name: 'x'.repeat(LOOT_STR_MAX + 200) }).name.length, LOOT_STR_MAX, 'a string is bounded, not refused');
-  assert.equal(validLootItem({ templateIndex: 1, value: NaN }).value, itemBaseValue({ templateIndex: 1 }), 'a non-finite value is the template\'s own (AUDIT WORLD6a B1: the price is never the wire\'s to lower)');
-  assert.equal(validLootItem({ templateIndex: 1, value: Infinity }).value, itemBaseValue({ templateIndex: 1 }));
-  assert.equal('f' in validLootItem({ templateIndex: 1, f: () => 1 }), false, 'a function is not an item field');
-  const wide = { templateIndex: 1 }; for (let i = 0; i < LOOT_ITEM_KEYS_MAX + 2; i++) wide[`k${i}`] = 1;
+  assert.equal(validLootItem({ ...GEM, name: 'x'.repeat(LOOT_STR_MAX + 200) }).name.length, LOOT_STR_MAX, 'a string is bounded, not refused');
+  assert.equal(validLootItem({ ...GEM, value: NaN }).value, itemBaseValue(GEM), 'a non-finite value is the template\'s own (AUDIT WORLD6a B1: the price is never the wire\'s to lower)');
+  assert.equal(validLootItem({ ...GEM, value: Infinity }).value, itemBaseValue(GEM));
+  assert.equal('f' in validLootItem({ ...GEM, f: () => 1 }), false, 'a function is not an item field');
+  const wide = { ...GEM }; for (let i = 0; i < LOOT_ITEM_KEYS_MAX + 2; i++) wide[`k${i}`] = 1;
   assert.equal(validLootItem(wide), null, `at most ${LOOT_ITEM_KEYS_MAX} fields`);
   // an enchantment list is depth 2 and must survive whole
-  const magic = { templateIndex: 200, group: 'Weapons', enchantments: [{ type: 1, param: 2 }, { type: 3, param: 4 }] };
+  const magic = { templateIndex: 120, group: 'Weapons', magic: true, enchantments: [{ type: 0, param: 23 }] };   // a longsword of DFU's "Silent %it" row
   assert.deepEqual(validLootItem(magic), { ...magic, value: itemBaseValue(magic) }, 'a magic item keeps its enchantments (and takes the template\'s value where it carried none)');
-  const deep = validLootItem({ templateIndex: 1, a: { b: { c: { d: { e: 1 } } } } });
+  const deep = validLootItem({ ...GEM, a: { b: { c: { d: { e: 1 } } } } });
   assert.ok(deep && !JSON.stringify(deep).includes('"e"'), `nesting past ${LOOT_DEPTH_MAX} is dropped, the item kept`);
-  assert.equal(validLootItem(JSON.parse('{"templateIndex":1,"__proto__":{"polluted":1}}')), null, 'and a prototype key is not a field');
+  assert.equal(validLootItem(JSON.parse('{"group":"Gems","templateIndex":1,"__proto__":{"polluted":1}}')), null, 'and a prototype key is not a field');
   assert.equal(({}).polluted, undefined);
 });
 

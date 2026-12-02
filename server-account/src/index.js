@@ -904,12 +904,9 @@ const service = {
     const discordLink = discordLinkAnswer(path, request.method, env, origin);
     if (discordLink) return discordLink;
 
-    // RESTORE (2026-09-29, Mac: "I want people to get their stuff back"): HELD FOR MAINTENANCE. The history restore
-    // (.github/workflows/realm-restore.yml) rewinds the database for a minute to read what was lost, and puts it back;
-    // anything written in between would vanish with the rewind. So the job deploys this Worker with MAINTENANCE = "1"
-    // first, and every call but those above is refused for that minute - 503, which a playing tab's checkpoint waits
-    // out and sends again (systems/realmSaves.js), never a write that is silently lost. The job's own last step deploys
-    // it again without the switch; any deploy does.
+    // HELD FOR MAINTENANCE. A database restore rewinds the rows under the service, and anything written meanwhile would
+    // vanish with the rewind. So while MAINTENANCE = "1" every call but those above is refused - 503, which a playing
+    // tab's checkpoint waits out and sends again (systems/realmSaves.js), never a write that is silently lost.
     if (maintaining(env)) return no('maintenance', 503, origin);
 
     // A PATH NOBODY SERVES IS A 404, and it is answered HERE - before
@@ -1085,7 +1082,7 @@ const service = {
         const asked = await staffGrantOf(ctx, env, request.headers.get(STAFF_SESSION_HEADER), 'metrics');
         if ('error' in asked) return no(asked.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (asked.error)] ?? 400, origin);
         const r = await metricsRead(ctx, path, url.searchParams);
-        return 'error' in r ? no(r.error, 400, origin) : json(r, 200, origin);
+        return 'error' in r ? no(r.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
       // STAFF-PANEL1 (staff.js): THE STAFF PANEL'S DOORS. None takes a game session - a game secret opens no staff door and a

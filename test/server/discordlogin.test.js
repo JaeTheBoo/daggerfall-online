@@ -57,13 +57,17 @@ globalThis.fetch = async (u, init) => {
   if (!who) return new Response('{}', { status: 401 });
   if (url === `${DISCORD_API}/users/@me`) return Response.json({ id: who.id, username: who.username, global_name: who.name });
   if (url === `${DISCORD_API}/users/@me/guilds/${GUILD}/member`) {
-    return who.roles ? Response.json({ user: { id: who.id, username: who.username, global_name: who.name }, nick: null, roles: who.roles }) : new Response('{}', { status: 404 });
+    const member = { user: { id: who.id, username: who.username, global_name: who.name }, nick: null, roles: who.roles, pending: who.pending === true };
+    return who.roles ? Response.json(member) : new Response('{}', { status: 404 });
   }
   throw new Error(`the stand-in Discord was asked ${url}`);
 };
 after(() => {
   globalThis.fetch = realFetch;
 });
+
+/** The config where any member of the server gets in, with no role list. */
+const ANY_MEMBER = Object.freeze({ ...ON, DISCORD_LOGIN_ROLES: '', DISCORD_LOGIN_ANY_MEMBER: 'on' });
 
 const b64url = (/** @type {Uint8Array} */ b) => Buffer.from(b).toString('base64url');
 const hashed = async (/** @type {string} */ word) => b64url(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(word))));
@@ -289,6 +293,50 @@ test('no role, not a member, a refusal on Discord, and Discord down: each is tol
   discord.down = false;
   assert.deepEqual([down.back.status, down.finished.body.error], [303, 'discord-down']);
   assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n, 0, 'no account was made');
+});
+
+test('open to every member: a member with no role signs in, and one still in screening or off the server is refused', async () => {
+  const S = await standService(ANY_MEMBER);
+  assert.equal(discordLoginOf(S.env)?.ready, true, 'no role list is needed');
+  discord.people.plain = { id: '800000000000000031', username: 'plain', name: 'Plain', roles: [] };
+  discord.people.screened = { id: '800000000000000032', username: 'screened', name: 'Screened', roles: [], pending: true };
+  discord.people.outsider = { id: '800000000000000033', username: 'outsider', name: 'Outsider', roles: null };
+  const made = await signIn(S, 'plain', { ticked: true });
+  assert.deepEqual([made.finished.status, made.finished.body.name], [200, 'Plain']);
+  assert.equal((await account(S, made.finished.body.secret)).status, 200);
+  for (const code of ['screened', 'outsider']) {
+    const refused = await signIn(S, code, { ticked: true });
+    assert.deepEqual([refused.finished.status, refused.finished.body.error], [403, 'discord-member'], code);
+  }
+  assert.equal(S.env.DB._raw.prepare('SELECT COUNT(*) AS n FROM players').get().n, 1, 'only the member was made an account');
+  // past the server's screening, the same Discord account gets in
+  discord.people.screened.pending = false;
+  assert.equal((await signIn(S, 'screened', { ticked: true })).finished.status, 200);
+});
+
+test('the setting opens a realm with no role list only where it is on and Discord is the one way in', () => {
+  const noRoles = { ...ON, DISCORD_LOGIN_ROLES: '' };
+  assert.deepEqual([discordLoginOf(ANY_MEMBER)?.ready, discordLoginOf(ANY_MEMBER)?.anyMember], [true, true]);
+  for (const word of [undefined, '', 'off', 'yes', 'ON']) {
+    const settings = discordLoginOf({ ...noRoles, DISCORD_LOGIN_ANY_MEMBER: word });
+    assert.deepEqual([settings?.ready, settings?.anyMember], [false, false], String(word));
+  }
+  assert.deepEqual([discordLoginOf(ON)?.ready, discordLoginOf(ON)?.anyMember], [true, false], 'a role list alone is as it was');
+  assert.equal(discordLoginOf({ ...ANY_MEMBER, DISCORD_LOGIN: 'on' })?.anyMember, false, 'beside the other ways in, no role is asked anyway');
+  assert.equal(discordLoginOf({ ...ANY_MEMBER, DISCORD_LOGIN_GUILD: '' })?.ready, false, 'a server is still needed');
+});
+
+test('open to every member, a role list is not asked, and only an admins\' role makes an admin', async () => {
+  const ADMIN = '900000000000000013';
+  const S = await standService({ ...ANY_MEMBER, DISCORD_LOGIN_ROLES: QA, DISCORD_ADMIN_ROLES: ADMIN });
+  const row = (/** @type {string} */ id) => S.env.DB._raw.prepare('SELECT * FROM players WHERE id = ?').get(id);
+  discord.people.una = { id: '800000000000000034', username: 'una', name: 'Una', roles: [OTHER] };
+  discord.people.ari = { id: '800000000000000035', username: 'ari', name: 'Ari', roles: [ADMIN] };
+  const una = (await signIn(S, 'una', { ticked: true })).finished;
+  const ari = (await signIn(S, 'ari', { ticked: true })).finished;
+  assert.deepEqual([una.status, ari.status], [200, 200], 'a member outside the role list gets in');
+  assert.deepEqual([row(una.body.id).discord_admin, isDeveloper(row(una.body.id), S.env)], [0, false]);
+  assert.deepEqual([row(ari.body.id).discord_admin, isDeveloper(row(ari.body.id), S.env)], [1, true]);
 });
 
 test("Discord's word goes stale: the account is sent to ask again, and a role taken away keeps it out", async () => {

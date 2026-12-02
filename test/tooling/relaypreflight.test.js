@@ -71,15 +71,15 @@ test("the beta deploy checks the relay with the relay's own files and judge addr
   assert.ok(at > lines.indexOf('AS_DFO'), 'once the config step has written the keys and the toml');
   // the staff page's settings door is stopped while the run edits the files it writes, and its trap starts it again
   // however the run ends, so a check that stops the run leaves it as it was too
-  const doorStop = lines.indexOf('systemctl stop dfo-beta-settings >/dev/null 2>&1 || true');
-  assert.equal(lines[doorStop + 1], "trap 'systemctl start dfo-beta-settings >/dev/null 2>&1 || true' EXIT", 'the door is put back however the run ends');
+  const doorStop = lines.indexOf('systemctl stop $REALM_UNIT-settings >/dev/null 2>&1 || true');
+  assert.equal(lines[doorStop + 1], "trap 'systemctl start $REALM_UNIT-settings >/dev/null 2>&1 || true' EXIT", 'the door is put back however the run ends');
   const unit = lines.findIndex((l, i) => !l.trim().startsWith('#') && /\bsystemctl\b/.test(l) && i !== doorStop && i !== doorStop + 1);
   assert.ok(unit > at, 'before the first unit is stopped or started');
   const check = lines[at];
   assert.ok(check.startsWith('sudo -u dfo -H bash -c "cd $APP && node '), "as the beta's user, from the repository's root");
   const pre = lines.find((l) => l.startsWith('ExecStartPre=/usr/local/bin/node infra/relay/relayConfig.mjs '));
-  assert.ok(pre?.includes(' --toml server/wrangler.beta.toml --env-file $BETA/secrets/relay.env'), "the relay's units read these files");
-  assert.ok(check.includes(' --toml server/wrangler.beta.toml --env-file $BETA/secrets/relay.env '), 'and the check reads the same');
-  assert.ok(script.includes(`RELAY_JUDGE=127.0.0.1:%s\\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$BETA/relay.conf"`), "relay.conf's judge");
+  assert.ok(pre?.includes(' --toml server/$REALM_CONFIG --env-file $REALM_DIR/secrets/relay.env'), "the relay's units read these files");
+  assert.ok(check.includes(' --toml server/$REALM_CONFIG --env-file $REALM_DIR/secrets/relay.env '), 'and the check reads the same');
+  assert.ok(script.includes(`RELAY_JUDGE=127.0.0.1:%s\\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$REALM_DIR/relay.conf"`), "relay.conf's judge");
   assert.ok(check.endsWith(' --judge 127.0.0.1:$GS_JUDGE_PORT"'), 'and the check asks of the same address');
 });

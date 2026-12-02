@@ -16,13 +16,20 @@
 // No IndexedDB, a blocked one, a store that fails: the boot builds as it always did, and keeps nothing.
 // ═══════════════════════════════════════════════════════════════════
 import { idbStore } from '../roadsCache.js';
-import { BOOT_CACHE_VERSION, BOOT_DB as DB, BOOT_STORE as STORE, fnv32, traceKey, traceSum as sumOf, traceOfRecord } from './tamrielBootRecord.js';
+import {
+  BOOT_CACHE_VERSION,
+  BOOT_DB as DB,
+  BOOT_STORE as STORE,
+  fnv32,
+  traceKey,
+  traceSum as sumOf,
+  traceOfRecord,
+} from './tamrielBootRecord.js';
 
 export { BOOT_CACHE_VERSION, fnv32, traceKey };
 
 /** The store, or null where there is no IndexedDB. @param {any} [indexedDBRef] */
 export const bootStore = (indexedDBRef = globalThis.indexedDB) => idbStore(indexedDBRef, { db: DB, store: STORE });
-
 
 /** The kept trace for `key`, or null - a record that does not answer to its key, its sizes or its checksum is none.
  *  @param {any} store @param {string} key */

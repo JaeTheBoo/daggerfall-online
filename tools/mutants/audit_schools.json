@@ -416,8 +416,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-M4-aegis-on-a-save",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0)\n        acts.onMe(\n          'battlemage',",
-    "new": "      acts.onMe(\n          'battlemage',",
+    "old": "      if (landed > 0)\n        acts.onMe(\n          'battlemage',\n          Math.max(\n            1,\n            Math.round(\n              k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n            ),\n          ),\n        );",
+    "new": "      acts.onMe(\n        'battlemage',\n        Math.max(\n          1,\n          Math.round(k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100))),\n        ),\n      );",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]

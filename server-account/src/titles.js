@@ -250,7 +250,8 @@ export function moderatorHandles(env) {
 export const handleListsGrantPower = (env) => env?.DISCORD_LOGIN !== 'only';
 
 /** A config list of handles that grants a power: read as handleList reads it, or empty where handles grant none. */
-export const powerList = (/** @type {any} */ env, /** @type {string} */ name) => (handleListsGrantPower(env) ? handleList(env?.[name]) : new Set());
+export const powerList = (/** @type {any} */ env, /** @type {string} */ name) =>
+  handleListsGrantPower(env) ? handleList(env?.[name]) : new Set();
 
 /** One reading of a comma list of handles, so the two lists cannot
  *  come to disagree about case or spaces. PRIVATE-REPORT: exported, the
@@ -393,8 +394,7 @@ export const holdsTier = (title, player, env) =>
   !!player.handle &&
   Object.hasOwn(TIER_LISTS, title) &&
   !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&
-  (tierList(title, env).has(player.handle.toLowerCase()) ||
-    patreonTitlesOf(player, env).includes(title));
+  (tierList(title, env).has(player.handle.toLowerCase()) || patreonTitlesOf(player, env).includes(title));
 
 /**
  * Whether Discord's word makes this account a developer. The config names Discord's admin roles
@@ -409,6 +409,20 @@ export const discordAdmin = (player, env) =>
   !!player.handle &&
   !staffSuspended(player) &&
   /\d{15,22}/.test(String(env?.DISCORD_ADMIN_ROLES ?? ''));
+
+/** The title Discord's QA Testers hold (net/identityToken.js TITLES's spelling). */
+export const TESTER_TITLE = 'prototype';
+/**
+ * Whether Discord's word makes this account a QA Tester, who holds The Prototype. The config names Discord's tester
+ * roles (DISCORD_TESTER_ROLES), and the account held one at its last sign-in or renewal through Discord (discordLogin.js
+ * writes `discord_tester` at each). As for discordAdmin, it counts only where Discord is the only way in, the one place
+ * that word is asked again. A config that names no such role reads the column as nothing.
+ */
+export const discordTester = (player, env) =>
+  env?.DISCORD_LOGIN === 'only' &&
+  player?.discord_tester === 1 &&
+  !!player.handle &&
+  /\d{15,22}/.test(String(env?.DISCORD_TESTER_ROLES ?? ''));
 
 /** Is this player one of them? A handle a guest does not have cannot
  *  be in any list, so a guest is never a developer - which is right:
@@ -506,6 +520,7 @@ export function titlesHeld(player, env) {
   if (!held.includes('founder') && isNamedFounder(player, env)) held.push('founder'); // FOUNDER5: or by name
   if (isDeveloper(player, env)) held.push('developer');
   if (isModerator(player, env)) held.push('moderator'); // held only while they moderate, as the shield is
+  if (discordTester(player, env)) held.push(TESTER_TITLE); // held only while Discord says they test
   for (const t of Object.keys(TIER_LISTS)) if (holdsTier(t, player, env)) held.push(t); // TITLE-N
   // WB9g: AND THE BROKER'S - a title bought with Sigil Stones, held because the sale is recorded on the row (0037). A
   // guest row cannot buy one (accounts.js buyInsignia refuses it), so none is ever read off one.

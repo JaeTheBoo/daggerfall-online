@@ -3,9 +3,9 @@
 // controls, and changed one at a time. The relay's settings are its hub's (net/relayCfg.js), read and set with a signed
 // order of their own kind (net/identityToken.js mintRelayCfgOrder, server/src/relaySettings.js); the realm's budget and
 // progression lines are this service's own rows (budget.js, progress.js); the status tiles' limits are staffStatus.js's.
-// A last group holds the settings read at start (restartSettings.js): saved through the box's settings door, which
-// restarts the servers that read them, only when the page says its Admin accepted the restart. Every read and every
-// change is an Admin's alone, asked here as well as at the game door, since the panel's own sessions reach these too.
+// Settings read at start (restartSettings.js) are saved through the box's settings door, which restarts the servers
+// that read them, only once the page's Admin accepted the restart; the rest the servers read are shown, never saved
+// (shownSettings.js). Every read and change is an Admin's alone, asked here as well as at the game door.
 import { pushLaw } from './sanctions.js';
 import { signingKey } from './signing.js';
 import { mintRelayCfgOrder, relayCfgOrderValueOk } from '../../src/net/identityToken.js';
@@ -15,6 +15,7 @@ import { budgetConfig, setBudgetConfig, BUDGET_DEFAULT } from './budget.js';
 import { progressConfig, setProgressConfig, PROGRESS_LINE } from './progress.js';
 import { staffStatus, limitsOf, STATUS_METRICS } from './staffStatus.js';
 import { RESTART_SETTINGS, restartValueRefusal, restartOf, askSettingsDoor, settingsDoorBound } from './restartSettings.js';
+import { shownGroupsOf } from './shownSettings.js';
 
 export const CONFIG_ROUTES = Object.freeze(['/v1/staff/config', '/v1/staff/config/set']);
 /**
@@ -33,12 +34,14 @@ const DOOR_RESTARTING = 'The servers are restarting for the last save.';
 
 /**
  * A restart setting as the page reads it: the value its first file on the box holds, else, for the account service's
- * own, the value it runs with. Saving restarts the servers `restart` names.
+ * own, the value it runs with, else the deploy's value under the file. Saving restarts the servers `restart` names.
  * @param {import('./restartSettings.js').RestartSetting} setting @param {any} env @param {boolean} bound @param {any} door
  */
 const restartSettingOf = (setting, env, bound, door) => {
   const fromFile = typeof door?.values?.[setting.name] === 'string' ? door.values[setting.name] : null;
-  const running = setting.units.includes('accounts') && typeof env?.[setting.name] === 'string' ? env[setting.name] : '';
+  const ownValue = setting.units.includes('accounts') && typeof env?.[setting.name] === 'string' ? env[setting.name] : null;
+  const fromDeploy = typeof door?.deploy?.[setting.name] === 'string' ? door.deploy[setting.name] : null;
+  const running = ownValue ?? fromDeploy ?? '';
   const locked = setting.locked ?? (!bound ? NO_DOOR : door?.ok !== true ? DOOR_SILENT : door.restarting === true ? DOOR_RESTARTING : null);
   return {
     system: 'restart',
@@ -175,6 +178,7 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
           }),
         },
         { id: 'restart', title: 'Needs a restart', state: door?.restarting === true ? 'restarting' : 'ok', settings: RESTART_SETTINGS.map((setting) => restartSettingOf(setting, env, bound, door)) },
+        ...shownGroupsOf(env, door),
       ],
     };
   }
@@ -214,6 +218,8 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
       return { ok: true, system, key, value: { amber: answer.amber, red: answer.red } };
     }
     if (system === 'restart') return setRestartSetting(env, key, body, who, audit);
+    // a shown setting has no setter here or at the box's door: only a redeploy changes it
+    if (system === 'shown') return refusedSave(audit, system, key, 'config-locked');
     return refusedSave(audit, String(system ?? '').slice(0, 16), key, 'config-key');
   }
   return { error: 'not-found' };

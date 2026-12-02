@@ -351,10 +351,6 @@ test('DECOR1 the client\'s door: every call rides the one session as a Bearer he
     assert.equal(typeof REFUSALS[w], 'string', `${w} has its sentence`);
   }
   assert.match(REFUSALS['decor-cap'], /This room holds as many pieces as it can/);   // PIN MOVED (DECOR-ROOMY, FIELD BUGS 2026-10-29f): each room has its own cap, which the bar says
-  const wf = src('.github/workflows/account-deploy.yml');
-  assert.match(wf, /- "src\/net\/decorLaw\.js"/);
-  assert.match(wf, /\$base\/v1\/homes\/decor"/);
-  assert.match(wf, /grep -q '"homes-need-account"' \/tmp\/place\.json/);
 });
 
 test('DECOR1 the catalogue - "Everything Daggerfall furnishes": every interior PROP model and flat Daggerfall lays out in its town blocks, counted, the editor\'s markers, the ladder and non-props left out; kinds by the game\'s own sets (beds, shop shelves, house containers, the flat archives), names the game\'s where it has them (containers, beds, the lights of TEXTURE.210) and otherwise the kind numbered in id order; a container holds things and a light carries Daggerfall\'s own light by default; the panel\'s filters - kinds, words, size, holds-things, gives-light - and its sorts (mutants: a marker kept, the ladder kept, a non-prop kept, the count, a container not storage, the light\'s default lost, the numbering, a filter unread)', () => {

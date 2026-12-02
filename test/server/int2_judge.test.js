@@ -252,6 +252,8 @@ test('INT5/INT6: the service\'s own writes are WITNESSED, the next judgement cha
   assert.deepEqual([after.obj, after.held, after.strikes, after.wealth], [cleanKey, null, 0, 800], 'the clean save is the record, the hold lifted');
   assert.equal(s.raw.prepare('SELECT bytes FROM realm_characters WHERE id = ?').get(R.id).bytes, s.env.SAVES._map.get(cleanKey).byteLength, 'its size the clean save\'s (AUDIT INT: the rolled-away one\'s stood)');
   assert.equal(s.raw.prepare('SELECT lease FROM realm_characters WHERE id = ?').get(R.id).lease, null, 'the seat taken from the tab - the next join loads it');
+  const moved = s.raw.prepare('SELECT seq, svc_seq FROM realm_characters WHERE id = ?').get(R.id);
+  assert.equal(moved.svc_seq, moved.seq, 'a service move: a page\'s device copy from before it never plays over it');
   assert.deepEqual(s.findings(R.id).at(-1).detail, { act: 'rollback', by: 'mac', note: 'the gem-daggers', from: 7, to: 4 });
   assert.equal((await s.call('/v1/mod/realm-hold', { id: R.id, note: 'watching' }, mac.secret)).status, 200);
   assert.equal(s.row(R.id).held, 'staff');

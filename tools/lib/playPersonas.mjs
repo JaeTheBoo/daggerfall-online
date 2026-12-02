@@ -22,14 +22,46 @@ export const botSeed = (seed, n) => (Math.imul(seed ^ 0x9e3779b9, 2654435761) + 
  * before any by weight; `goals` the weights after. A goal's name is a play of playGoals.mjs or playRoads.mjs.
  */
 export const PERSONAS = Object.freeze({
-  trader: { what: "buys and sells at one town's shops, banks its gold, has a smith mend its blade, fights and quests for things to sell and gold, and comes back later", first: ['shopBuy'], goals: { shopBuy: 3, shopSell: 3, bank: 1, repair: 1, delve: 2, quest: 1, relog: 1 } },
-  delver: { what: 'enters a dungeon, fights held foes with its blade, loots the bodies, takes blows, dies and rises, leaves and saves', first: ['delve'], goals: { delve: 6, shopSell: 1, relog: 1 } },
-  quester: { what: 'takes a quest at a tavern, logs out mid-quest now and then, slays its foe in a dungeon, returns to the questor and is paid', first: ['quest'], goals: { quest: 5, shopSell: 1, relog: 1 } },
-  traveller: { what: "travels between towns by the travel window, strolls, enters buildings, and walks the open road over a cell's edge", first: ['journey', 'road'], goals: { journey: 4, road: 2, relog: 1 } },
-  captain: { what: "saves for the cheapest hull at a port's yard by quests, delves and sales, buys her, and keeps her through a reload", first: ['captain'], goals: { captain: 3, shopSell: 2, bank: 1, relog: 1 } },
-  raider: { what: "joins Dagon's Breach where a lane's gate stands open and strikes the Warden with its blade; it plays no way out of the court", first: ['raid'], goals: { raid: 4, relog: 1 } },
-  guildsman: { what: 'joins the Fighters Guild at its hall and trains there; lifts a piece off a counter, and if caught is arrested and pleads', first: ['guild'], goals: { guild: 2, crime: 3, relog: 1 } },
-  pair: { what: 'two characters who put a piece and gold down for each other in one room and take them up', first: ['handOver'], goals: { handOver: 3, shopBuy: 1, relog: 1 } },
+  trader: {
+    what: "buys and sells at one town's shops, banks its gold, has a smith mend its blade, fights and quests for things to sell and gold, and comes back later",
+    first: ['shopBuy'],
+    goals: { shopBuy: 3, shopSell: 3, bank: 1, repair: 1, delve: 2, quest: 1, relog: 1 },
+  },
+  delver: {
+    what: 'enters a dungeon, fights held foes with its blade, loots the bodies, takes blows, dies and rises, leaves and saves',
+    first: ['delve'],
+    goals: { delve: 6, shopSell: 1, relog: 1 },
+  },
+  quester: {
+    what: 'takes a quest at a tavern, logs out mid-quest now and then, slays its foe in a dungeon, returns to the questor and is paid',
+    first: ['quest'],
+    goals: { quest: 5, shopSell: 1, relog: 1 },
+  },
+  traveller: {
+    what: "travels between towns by the travel window, strolls, enters buildings, and walks the open road over a cell's edge",
+    first: ['journey', 'road'],
+    goals: { journey: 4, road: 2, relog: 1 },
+  },
+  captain: {
+    what: "saves for the cheapest hull at a port's yard by quests, delves and sales, buys her, and keeps her through a reload",
+    first: ['captain'],
+    goals: { captain: 3, shopSell: 2, bank: 1, relog: 1 },
+  },
+  raider: {
+    what: "joins Dagon's Breach where a lane's gate stands open and strikes the Warden with its blade; it plays no way out of the court",
+    first: ['raid'],
+    goals: { raid: 4, relog: 1 },
+  },
+  guildsman: {
+    what: 'joins the Fighters Guild at its hall and trains there; lifts a piece off a counter, and if caught is arrested and pleads',
+    first: ['guild'],
+    goals: { guild: 2, crime: 3, relog: 1 },
+  },
+  pair: {
+    what: 'two characters who put a piece and gold down for each other in one room and take them up',
+    first: ['handOver'],
+    goals: { handOver: 3, shopBuy: 1, relog: 1 },
+  },
 });
 
 /**

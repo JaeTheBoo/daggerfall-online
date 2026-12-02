@@ -5,6 +5,8 @@
 // own level, the same receipt twice, another account's receipt or a forged one is refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
 import { standHome } from '../homeHarness.mjs';
 import { mintReceipt } from '../../src/net/gate/gateReceipt.js';
@@ -386,10 +388,13 @@ let told = 0;
 const kills = (/** @type {any} */ P, /** @type {number} */ t, n = 1, o = {}) =>
   P.H.home._events('gs', Array.from({ length: n }, () => ({ s: ++told, ci: P.H.home.held.id, k: 'kill', t, l: 5, ...o })));
 
-/** The land's own wild about a town, as the page's board reads it off its composed maps (scenes/world.js). */
-const pageMaps = composeMaps(judgePlaceFiles(String(process.env.ARENA2_PATH)).maps);
-pageMaps.getFaunaBand = faunaBandAt;
-const wildAt = bountyLandWild(pageMaps);
+/** The land's own wild about a town, as the page's board reads it off its composed maps (scenes/world.js). The boards'
+ *  tests read the game's files and wait for them; the rest of the file runs without. */
+const ARENA2 = process.env.ARENA2_PATH;
+const skipWithoutFiles = !ARENA2 || !existsSync(join(ARENA2, 'MAPS.BSA')) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const pageMaps = skipWithoutFiles ? null : composeMaps(judgePlaceFiles(String(ARENA2)).maps);
+if (pageMaps) pageMaps.getFaunaBand = faunaBandAt;
+const wildAt = pageMaps ? bountyLandWild(pageMaps) : () => null;
 
 /** A bounty board on today's game day at `level`: its host over the page's own entity, and a posting of one group. */
 function boardOf(/** @type {any} */ P, level = 5, /** @type {any} */ more = {}) {
@@ -427,7 +432,7 @@ function boardOf(/** @type {any} */ P, level = 5, /** @type {any} */ more = {}) 
   return { host, board: () => board, p, day, town, pool, said, fell };
 }
 
-test("a board's bounty played under claims on: the server's kills earn it, and the page keeps the board's purse and the server's piece (mutants: no kill is asked; the purse is the page's; the piece is the page's)", async (t) => {
+test("a board's bounty played under claims on: the server's kills earn it, and the page keeps the board's purse and the server's piece (mutants: no kill is asked; the purse is the page's; the piece is the page's)", { skip: skipWithoutFiles }, async (t) => {
   t.after(after);
   const P = await stand('on', { level: 5 });
   const B = boardOf(P);
@@ -451,7 +456,7 @@ test("a board's bounty played under claims on: the server's kills earn it, and t
   assert.equal((spoilBookHeld(P.H.home.held)?.k ?? []).length, 0);
 });
 
-test("a board's bounty, cheated under claims on: a bigger purse, a bounty no kill earned, the same hunt twice, a level above its own, a lapsed day and a pack it does not have are refused (mutants: the purse is not held to the posting's; the hunt pays twice; the level is not checked; the day is not checked; no kill is asked)", async (t) => {
+test("a board's bounty, cheated under claims on: a bigger purse, a bounty no kill earned, the same hunt twice, a level above its own, a lapsed day and a pack it does not have are refused (mutants: the purse is not held to the posting's; the hunt pays twice; the level is not checked; the day is not checked; no kill is asked)", { skip: skipWithoutFiles }, async (t) => {
   t.after(after);
   const P = await stand('on', { level: 5 });
   const B = boardOf(P);
@@ -498,7 +503,7 @@ test("a board's bounty, cheated under claims on: a bigger purse, a bounty no kil
   assert.equal(P.purse(), had + p.gold);
 });
 
-test("a board's bounty no kill of the hunter's earned pays nothing under claims on, and is the page's own under claims log (mutants: on pays the page's word; log refuses)", async (t) => {
+test("a board's bounty no kill of the hunter's earned pays nothing under claims on, and is the page's own under claims log (mutants: on pays the page's word; log refuses)", { skip: skipWithoutFiles }, async (t) => {
   t.after(after);
   const P = await stand('on', { level: 5 });
   const B = boardOf(P);
@@ -525,7 +530,7 @@ test("a board's bounty no kill of the hunter's earned pays nothing under claims 
   assert.equal(L.H.home.held.flags?.['log-bounty-earned'], 1);
 });
 
-test("a board's bounty asked before its kill reached the home, played under claims on: the home keeps the page's one ask and answers it when the game server's kill comes, the board's purse paid (mutants: the ask is refused or left unanswered; the page must ask again)", async (t) => {
+test("a board's bounty asked before its kill reached the home, played under claims on: the home keeps the page's one ask and answers it when the game server's kill comes, the board's purse paid (mutants: the ask is refused or left unanswered; the page must ask again)", { skip: skipWithoutFiles }, async (t) => {
   t.after(after);
   const P = await stand('on', { level: 5 });
   const B = boardOf(P);
@@ -546,7 +551,7 @@ test("a board's bounty asked before its kill reached the home, played under clai
   assert.ok(P.H.ws.all('packed').flatMap((f) => f.rs).every((x) => !x.no));
 });
 
-test("a board's bounty whose kill was followed by a hundred other kills before its turn-in, played under claims on: the kill is kept and the bounty paid (mutant: the home keeps its last 64 kills)", async (t) => {
+test("a board's bounty whose kill was followed by a hundred other kills before its turn-in, played under claims on: the kill is kept and the bounty paid (mutant: the home keeps its last 64 kills)", { skip: skipWithoutFiles }, async (t) => {
   t.after(after);
   const P = await stand('on', { level: 5 });
   const B = boardOf(P);
@@ -580,7 +585,7 @@ test("the kills a home keeps go only by the boards' own law: a bounty's kill onc
   assert.deepEqual(kept(day + 2 * GAME_DAYS_PER_WEEK + 1), []);
 });
 
-test("the judge's word on the kills: a bounty is earned by its posting's own beast from the day before the posting's on, never by another beast or a mark's kill; a mark by its week's own kill (mutants: the beast is the page's; an old kill earns a new posting; a mark's kill earns a bounty; last week's mark kill pays this week's)", () => {
+test("the judge's word on the kills: a bounty is earned by its posting's own beast from the day before the posting's on, never by another beast or a mark's kill; a mark by its week's own kill (mutants: the beast is the page's; an old kill earns a new posting; a mark's kill earns a bounty; last week's mark kill pays this week's)", { skip: skipWithoutFiles }, () => {
   const now = Date.now();
   const nowS = Math.floor(now / 1000);
   const day = huntGameDayAt(now);
@@ -728,7 +733,7 @@ async function claimRaw(/** @type {any} */ H, /** @type {any} */ c) {
   return H.ws.frames.find((/** @type {any} */ g) => g.t === 'gained' && g.q === q)?.rs?.map((/** @type {any} */ x) => x.c);
 }
 
-test("a party's bounty played under claims on: one mate lands every killing blow, the other stood in the fight and struck none; both held the posting and both are paid the board's purse, each once, the mate's one ask, made before the kill, answered when the game server's word came (mutants: a mate beside is told nothing; the feed drops it; the home does not hear it)", async (t) => {
+test("a party's bounty played under claims on: one mate lands every killing blow, the other stood in the fight and struck none; both held the posting and both are paid the board's purse, each once, the mate's one ask, made before the kill, answered when the game server's word came (mutants: a mate beside is told nothing; the feed drops it; the home does not hear it)", { skip: skipWithoutFiles }, async (t) => {
   t.after(after);
   const K = await standHome('on', { level: 5 }, { name: 'Bran' });
   const P = await stand('on', { level: 5 }, { beside: K });
@@ -781,7 +786,7 @@ function postingOfBeast(/** @type {number} */ t, /** @type {string} */ not, leve
   return null;
 }
 
-test("a party's bounty, cheated under claims on: a character in no party with the killer, one who joined after the kill, one far off, one in another cell, a mate of one side only and a kill of another beast earn nothing; a forged assist from the page's side is refused at the door; one mate's kill pays one posting once (mutants: the party, the reach, the cell or one side's kin not asked; the beast not matched; a row spent twice)", async (t) => {
+test("a party's bounty, cheated under claims on: a character in no party with the killer, one who joined after the kill, one far off, one in another cell, a mate of one side only and a kill of another beast earn nothing; a forged assist from the page's side is refused at the door; one mate's kill pays one posting once (mutants: the party, the reach, the cell or one side's kin not asked; the beast not matched; a row spent twice)", { skip: skipWithoutFiles }, async (t) => {
   t.after(after);
   const K = await standHome('on', { level: 5 }, { name: 'Bran' });
   const P = await stand('on', { level: 5 }, { beside: K });

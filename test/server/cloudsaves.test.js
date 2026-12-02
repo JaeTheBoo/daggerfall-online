@@ -978,7 +978,7 @@ test('FIELD 2026-09-27: what a restore never removes - the backup\'s own save, a
   putLocal(tab, 0, { dateAndTime: { gameTime: 500, realTime: 7 } }, { data: blob(500) });
   assert.equal((await pushSlot(io, tab, 0)).ok, true);
   const stale = await pullSlot(io, pc, card, { replaces: stamp(0, 1000, 1) });
-  assert.deepEqual(stale, { ok: false, error: 'stale' });
+  assert.deepEqual(stale, { ok: false, error: 'backup-changed' });
   assert.deepEqual(slotsIn(pc).map((x) => x.key), [0], 'kept, and nothing mislabelled arrived');
 
   // A FAILED DOWNLOAD REMOVES NOTHING: the backup gone from the service between the listing and the press
@@ -1019,7 +1019,7 @@ test('FIELD 2026-09-27: the menu names a newer backup and asks twice before eith
   // a RESTORE's refusal is its one copy's - a twin under the same slot is not offered a one-press restore over itself
   assert.match(menu, /error: cloudWhy\?\.slot === slot && \(cloudWhy\.act !== 'restore' \|\| cloudWhy\.key === save\.key\) \? cloudWhy\.error : null,/);
   // a STALE refusal is answered by the fresh listing, and no refusal outlives its visit
-  assert.match(menu, /if \(cloudWhy\?\.error === 'stale'\) cloudWhy = null;/);
+  assert.match(menu, /if \(cloudWhy\?\.error === 'backup-changed'\) cloudWhy = null;/);
   assert.match(menu.slice(menu.indexOf('export function mountEnhancedMenu')), /^\s*cloudWhy = null;/m);
   for (const [fn, act] of [['backUp', 'push'], ['removeBackup', 'delete'], ['restoreBackup', 'restore'], ['download', 'download']]) {
     const body = menu.slice(menu.indexOf(`function ${fn}(`), menu.indexOf('\n}', menu.indexOf(`function ${fn}(`)));

@@ -638,7 +638,11 @@ export function createRiteHost({
     const mark = (/** @type {any[]} */ got) => {
       if (C.pile?.items === got) C.snap = got.map((it) => [it, it.stackCount ?? 1]);
     };
-    C.pile = loot.seed(stockPile(RITE_STOCK, [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls), [p[0], p[1] + 0.6, p[2]], `${C.px},${C.py}`); // dies with its pixel
+    C.pile = loot.seed(
+      stockPile(RITE_STOCK, [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls),
+      [p[0], p[1] + 0.6, p[2]],
+      `${C.px},${C.py}`,
+    ); // dies with its pixel
     C.snap = (C.pile?.items ?? NONE).map((it) => [it, it.stackCount ?? 1]);
   }
 

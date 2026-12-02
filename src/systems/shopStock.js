@@ -56,7 +56,7 @@ import {
 } from './item/itemTemplates.js'; // MAC-N1: SetItem's name + value, the one export
 import { customItemsForGroup } from './item/itemTemplates.js'; // AUDIT-RR F3: GetCustomItemsForGroup - the shelf's second loop (DaggerfallLoot.cs:255-287); FORAGE1: every mod's, from its one home
 import { createRandomBook, createShelfBook } from './books.js'; // B1; A2: CreateRandomBook whole, priced off the book FILE
-import { randomizeArmorVariant } from './item/armorVariant.js';   // a leaf, so a conjured piece is minted without the shop
+import { randomizeArmorVariant } from './item/armorVariant.js'; // a leaf, so a conjured piece is minted without the shop
 import { CLOTHING_DYES } from '../characters/dyes.js';
 import { BUILDING_TYPES } from '../world/buildingNames.js';
 import { MINUTES_PER_DAY, dayOfYear } from './gameDate.js'; // X6: the soul-gem stock's daily seed; A2: CreateStockedDate's day term

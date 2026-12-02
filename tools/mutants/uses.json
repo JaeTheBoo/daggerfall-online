@@ -282,8 +282,8 @@
   {
     "name": "US-layout-foe-unnamed",
     "file": "src/player/mobileEnemyActivate.js",
-    "old": "  const named = deedServed() ? deedFoeOf(foe) : null;",
-    "new": "  const named = deedServed() && Number.isInteger(foe._gs) ? deedFoeOf(foe) : null;",
+    "old": "  const named = deedServed() ? deedFoeOf(foe) : null; // the server's name for the foe, as a served blow names it",
+    "new": "  const named = deedServed() && Number.isInteger(foe._gs) ? deedFoeOf(foe) : null; // the server's name for the foe, as a served blow names it",
     "tests": [
       "test/net/gsdeedlaw.test.js"
     ]
@@ -403,8 +403,8 @@
   {
     "name": "US-theft-any-list",
     "file": "src/net/realm/theftLaw.js",
-    "old": "(a.at === undefined || at.test(a.at))",
-    "new": "true",
+    "old": "    m.ps.every((/** @type {any} */ a) => stockAskOk(a) && a.pay === undefined && (a.at === undefined || at.test(a.at)))",
+    "new": "    m.ps.every((/** @type {any} */ a) => stockAskOk(a) && a.pay === undefined && true)",
     "tests": [
       "test/server/homethefts.test.js"
     ]
@@ -412,8 +412,8 @@
   {
     "name": "US-theft-pays",
     "file": "src/net/realm/theftLaw.js",
-    "old": "stockAskOk(a) && a.pay === undefined &&",
-    "new": "stockAskOk(a) &&",
+    "old": "    m.ps.every((/** @type {any} */ a) => stockAskOk(a) && a.pay === undefined && (a.at === undefined || at.test(a.at)))",
+    "new": "    m.ps.every((/** @type {any} */ a) => stockAskOk(a) && (a.at === undefined || at.test(a.at)))",
     "tests": [
       "test/server/homethefts.test.js"
     ]
@@ -740,8 +740,8 @@
   {
     "name": "US-counter-told-not-read",
     "file": "src/net/realm/pieceBook.js",
-    "old": "  if (rose && counterMend(was)) return",
-    "new": "  if (rose && false) return",
+    "old": "  if (rose && counterMend(was))\n    return { book: pieceBookOf(b), ok: false, have: /** @type {number} */ (have), why: 'mend' };",
+    "new": "  if (rose && false) return { book: pieceBookOf(b), ok: false, have: /** @type {number} */ (have), why: 'mend' };",
     "tests": [
       "test/server/homemends.test.js"
     ]
@@ -758,8 +758,8 @@
   {
     "name": "US-counter-any-mode",
     "file": "src/net/realm/pieceBook.js",
-    "old": "const counterMend = (piece) => skillsAllHeld() && record(piece)",
-    "new": "const counterMend = (piece) => record(piece)",
+    "old": "const counterMend = (piece) => skillsAllHeld() && record(piece) && piece.repairData != null;",
+    "new": "const counterMend = (piece) => record(piece) && piece.repairData != null;",
     "tests": [
       "test/server/homemends.test.js"
     ]
@@ -912,8 +912,8 @@
   {
     "name": "US-yard-buy-paid-on-page",
     "file": "src/scenes/shipyardHost.js",
-    "old": "      if (yardHeld()) return yardBuy(hull).then(",
-    "new": "      if (false) return yardBuy(hull).then(",
+    "old": "      // where the server holds the fleet she is bought by its act: her number the home's, her gold its change\n      if (yardHeld())",
+    "new": "      // where the server holds the fleet she is bought by its act: her number the home's, her gold its change\n      if (false)",
     "tests": [
       "test/server/homefleet.test.js"
     ]
@@ -939,8 +939,8 @@
   {
     "name": "US-yard-cargo-buy-paid-on-page",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    if (yardHeld()) return yardCargoBuy(",
-    "new": "    if (false) return yardCargoBuy(",
+    "old": "    if (yardHeld())\n      return yardCargoBuy(port, id, k, r.sell).then((x) => (x.ok ? stowedHeld(port, day, hold, r, id, k) : x));",
+    "new": "    if (false) return yardCargoBuy(port, id, k, r.sell).then((x) => (x.ok ? stowedHeld(port, day, hold, r, id, k) : x));",
     "tests": [
       "test/server/homefleet.test.js"
     ]
@@ -948,8 +948,8 @@
   {
     "name": "US-yard-cargo-record-not-asked",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    if (yardHeld() && held > 0) return yardCargoSell(",
-    "new": "    if (false) return yardCargoSell(",
+    "old": "    if (yardHeld() && held > 0)",
+    "new": "    if (false)",
     "tests": [
       "test/server/homefleet.test.js"
     ]
@@ -1011,7 +1011,7 @@
   {
     "name": "US-guild-held-set-not-kept",
     "file": "src/net/realm/actKinds.js",
-    "old": "  if (Object.keys(s).every((key) => keys.includes(key) && (heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))) return s;",
+    "old": "  if (\n    Object.keys(s).every(\n      (key) => keys.includes(key) && (heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || slotField(key)),\n    )\n  )\n    return s;",
     "new": "  if (false) return s;",
     "tests": [
       "test/server/homeguilds.test.js"
@@ -1128,7 +1128,7 @@
   {
     "name": "US-guild-standing-not-kept",
     "file": "src/net/realm/actKinds.js",
-    "old": "  if (k === STANDING_KIND) return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep') ? s : null;",
+    "old": "  if (k === STANDING_KIND)\n    return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep') ? s : null;",
     "new": "  if (k === STANDING_KIND) return null;",
     "tests": [
       "test/server/homeguilds.test.js"
@@ -1209,8 +1209,8 @@
   {
     "name": "US-yard-yard-not-shown",
     "file": "src/scenes/shipyardHost.js",
-    "old": "    // the home's record is the word: a ship of it lacking here is shown first\n    yardShown();",
-    "new": "    // the home's record is the word: a ship of it lacking here is shown first",
+    "old": "    yardShown();\n    const f = fleet();",
+    "new": "    const f = fleet();",
     "tests": [
       "test/server/homefleet.test.js"
     ]
@@ -1614,8 +1614,8 @@
   {
     "name": "US-roll-mark-not-held",
     "file": "src/net/realm/heldClock.js",
-    "old": "  if (count(o.rg) && /** @type {number} */ (o.rg) > 0) /** @type {any} */ (out).rg = /** @type {number} */ (o.rg);\n",
-    "new": "",
+    "old": "  if (count(o.rg) && /** @type {number} */ (o.rg) > 0) /** @type {any} */ (out).rg = /** @type {number} */ (o.rg);\n  // the world's minute the held regard last drifted to (standingReps.js)",
+    "new": "  // the world's minute the held regard last drifted to (standingReps.js)",
     "tests": [
       "test/server/homeroll.test.js"
     ]
@@ -1632,8 +1632,8 @@
   {
     "name": "US-roll-page-writes-held",
     "file": "src/net/npcRollTracker.js",
-    "old": "      if (groupHeld('guilds')) return;\n",
-    "new": "",
+    "old": "      if (groupHeld('guilds')) return;\n      const store = entityOf()?.factionRep;",
+    "new": "      const store = entityOf()?.factionRep;",
     "tests": [
       "test/server/homeroll.test.js"
     ]
@@ -1668,8 +1668,8 @@
   {
     "name": "US-roll-given-receipt-none",
     "file": "server-account/src/npcReceipts.js",
-    "old": "      ...(rollServed(env) ? [...new Set(credits.map((c) => c.faction))].map",
-    "new": "      ...(false ? [...new Set(credits.map((c) => c.faction))].map",
+    "old": "      ...(rollServed(env)",
+    "new": "      ...(false",
     "tests": [
       "test/net/chap2b_receipts.test.js"
     ]
@@ -1677,8 +1677,8 @@
   {
     "name": "US-roll-given-receipt-page",
     "file": "server-account/src/npcReceipts.js",
-    "old": "      ...(rollServed(env) ? [...new Set(credits.map((c) => c.faction))].map",
-    "new": "      ...(true ? [...new Set(credits.map((c) => c.faction))].map",
+    "old": "      ...(rollServed(env)",
+    "new": "      ...(true",
     "tests": [
       "test/net/chap2b_receipts.test.js"
     ]
@@ -1713,8 +1713,8 @@
   {
     "name": "US-initiation-steps-unread",
     "file": "src/net/realm/questBook.js",
-    "old": "every((sym) => questStepsDone(take, sym, rooms))",
-    "new": "every(() => true)",
+    "old": "  return take.st\n    ? Object.keys(take.st).every((sym) => questStepsDone(take, sym, rooms))\n    : questStepsDone(take, '*', rooms);",
+    "new": "  return take.st ? Object.keys(take.st).every(() => true) : questStepsDone(take, '*', rooms);",
     "tests": [
       "test/server/homeinitiation.test.js"
     ]
@@ -1751,8 +1751,8 @@
   {
     "name": "US-standing-keeps-any-field",
     "file": "src/net/realm/actKinds.js",
-    "old": "Object.keys(s).every((key) => key === 'factionRep' || key === 'guildMemberships') ? s : null",
-    "new": "true ? s : null",
+    "old": "    return heldPageField('factionRep') &&\n      Object.keys(s).every((key) => key === 'factionRep' || key === 'guildMemberships')\n      ? s\n      : null;",
+    "new": "    return heldPageField('factionRep') && true ? s : null;",
     "tests": [
       "test/server/homeinitiation.test.js"
     ]
@@ -1814,8 +1814,8 @@
   {
     "name": "US-raid-record-unread",
     "file": "src/net/realm/heldClock.js",
-    "old": "if (rd.length) /** @type {any} */ (out).rd = rd;",
-    "new": "if (rd.length) void rd;",
+    "old": "  if (rd.length) /** @type {any} */ (out).rd = rd;",
+    "new": "  if (rd.length) void rd;",
     "tests": [
       "test/server/homeraidkept.test.js"
     ]
@@ -1913,8 +1913,8 @@
   {
     "name": "US-pocket-level-term",
     "file": "src/net/realm/pocketLaw.js",
-    "old": "(lv == null ? 0 : 5 * (level - lv))",
-    "new": "0",
+    "old": "export const pocketChance = (pp, level, lv) => Math.max(5, Math.min(95, pp + (lv == null ? 0 : 5 * (level - lv))));",
+    "new": "export const pocketChance = (pp, level, lv) => Math.max(5, Math.min(95, pp + 0));",
     "tests": [
       "test/server/homepocket.test.js"
     ]
@@ -1922,8 +1922,8 @@
   {
     "name": "US-pocket-nothing-arm",
     "file": "src/net/realm/pocketLaw.js",
-    "old": "< POCKET_NOTHING) return { ok: true, g: 0 };",
-    "new": "< 0) return { ok: true, g: 0 };",
+    "old": "  if (Math.floor(rolls() * 100) < POCKET_NOTHING) return { ok: true, g: 0 };",
+    "new": "  if (Math.floor(rolls() * 100) < 0) return { ok: true, g: 0 };",
     "tests": [
       "test/server/homepocket.test.js"
     ]
@@ -1931,8 +1931,8 @@
   {
     "name": "US-pocket-frame-level",
     "file": "src/net/realm/pocketLaw.js",
-    "old": "m.lv >= 1 && m.lv <= FOE_LEVEL_MAX",
-    "new": "m.lv >= 0",
+    "old": "  (m.lv === undefined || (Number.isSafeInteger(m.lv) && m.lv >= 1 && m.lv <= FOE_LEVEL_MAX));",
+    "new": "  (m.lv === undefined || (Number.isSafeInteger(m.lv) && m.lv >= 0));",
     "tests": [
       "test/server/homepocket.test.js"
     ]
@@ -1940,8 +1940,8 @@
   {
     "name": "US-pocket-page-rolls-own",
     "file": "src/player/mobileEnemyActivate.js",
-    "old": "if (pocketHeld()) {",
-    "new": "if (false) {",
+    "old": "  if (pocketHeld()) {",
+    "new": "  if (false) {",
     "tests": [
       "test/systems/pockethome.test.js"
     ]

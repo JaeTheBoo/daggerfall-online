@@ -123,7 +123,7 @@ sends nothing. It also asks each of the beta's services on the box. The view cos
   lets in the leaf's own key.
 - **Its services.** Each box asks the beta's public names, wherever they point. Only the leaf's own view asks its
   relay processes one by one, but a stopped or failed unit raises its alert at both boxes.
-- **A box whose beta left.** Its beta's units are off at boot, and the next run of `setup`, `trust` or `watch` drops
+- **A box whose realm left.** Its realm's units are off at boot, and the next run of `setup`, `trust` or `watch` drops
   their probes, so the stopped copy raises no alert.
 
 On the leaf, `leaf` sets it up from `BOX_NAME` and `WATCHER_IPS`, with `PUBLIC_NAME` and `GITHUB_USERS` for its view,

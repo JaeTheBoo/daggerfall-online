@@ -149,6 +149,19 @@ test('the door lets in an Admin alone: no account is made, and a player, a Moder
   assert.deepEqual(Object.values(await banned.signIn()).slice(0, 2), [401, { error: 'staff-login' }]);
 });
 
+test('open to every member, the door still lets in an Admin alone, and refuses one who left the server', async () => {
+  const anyMember = { DISCORD_LOGIN_ROLES: '', DISCORD_LOGIN_ANY_MEMBER: 'on' };
+  const admin = await stand([DISCORD_ADMIN_ROLE], anyMember);
+  const opened = await admin.signIn();
+  assert.deepEqual([opened.status, opened.body.role], [200, 'admin'], JSON.stringify(opened.body));
+  const player = await stand([], anyMember);
+  assert.equal(typeof player.signedIn?.id, 'string', 'a member with no role plays the game');
+  assert.deepEqual(Object.values(await player.signIn()).slice(0, 2), [401, { error: 'staff-login' }], 'and is no Admin');
+  const left = await stand([DISCORD_ADMIN_ROLE], anyMember);
+  left.who.left = true;
+  assert.deepEqual(Object.values(await left.signIn()).slice(0, 2), [403, { error: 'discord-member' }], "Discord's own word");
+});
+
 test("a forgotten door key stays shut, an Admin Discord no longer names is off, and the game door's sessions open nothing", async () => {
   const t = await stand();
   const opened = (await t.signIn()).body;

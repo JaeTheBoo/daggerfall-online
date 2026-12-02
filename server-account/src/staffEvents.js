@@ -193,7 +193,13 @@ export async function staffEvents(ctx, env, path, body, who, audit) {
         said = s;
       },
     ); // a refusal's body too: the hub's why
-    return { took, l: said?.l ?? null, why: said?.why ?? null, bd: Array.isArray(said?.bd) ? said.bd : [], w: said?.w ?? null };
+    return {
+      took,
+      l: said?.l ?? null,
+      why: said?.why ?? null,
+      bd: Array.isArray(said?.bd) ? said.bd : [],
+      w: said?.w ?? null,
+    };
   };
   /** The rows the book no longer names, ended there; the ones it names, their meter kept. @param {Map<string, any>} book */
   const settle = async (book, boards = []) => {
@@ -302,8 +308,12 @@ export async function staffEvents(ctx, env, path, body, who, audit) {
   if (body.op === 'toybox') {
     // AN INVASION OR A DRAGON ATTACK from the staff page: the toybox's own staging (devEvents.js), an Admin's alone as
     // every door here is, its audit row on this session's key
-    const made = await stageToyboxEvent(ctx, env, me, { kind: body.kind, city: body.city, family: body.family }, (detail, outcome = 'ok') =>
-      audit(DEV_EVENT_ACT, null, detail, { outcome }),
+    const made = await stageToyboxEvent(
+      ctx,
+      env,
+      me,
+      { kind: body.kind, city: body.city, family: body.family },
+      (detail, outcome = 'ok') => audit(DEV_EVENT_ACT, null, detail, { outcome }),
     );
     if ('error' in made) return made;
     const row = await db.prepare('SELECT rowid AS n, * FROM staff_events WHERE id = ?').bind(made.event.id).first();
@@ -317,7 +327,10 @@ export async function staffEvents(ctx, env, path, body, who, audit) {
     if (!asked) return { error: 'event-abyss-lane' };
     const said = await ask({ op: 'abyss', ev: asked });
     if (!said.took) {
-      const why = typeof said.why === 'string' && /^abyss-(standing|lane|region)$/.test(said.why) ? `event-${said.why}` : 'event-relay';
+      const why =
+        typeof said.why === 'string' && /^abyss-(standing|lane|region)$/.test(said.why)
+          ? `event-${said.why}`
+          : 'event-relay';
       await audit('abyss-start', null, { lane: asked.ln, region: asked.rg, error: why }, { outcome: 'failed' }).run();
       return { error: why };
     }

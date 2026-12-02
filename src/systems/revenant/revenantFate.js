@@ -50,14 +50,7 @@ import { companionsWithYou, COMPANION_SLOTS } from '../companionSlots.js';
 import { enemyDisplayName } from '../../characters/enemy/enemyBasics.js';
 import { DISSOLVE_EMBER, DISSOLVE_ARCANE } from '../dissolve.js';
 import { clearPlayerHarm } from '../harmMark.js'; // AUDIT (2026-10-02): a beaten one's harm is no one's death
-import {
-  willMatters,
-  willBroken,
-  LAST_STAND_RANK,
-  LAST_STAND_ROAR,
-  PHASE_TWO,
-  phaseTwo,
-} from './revenantFeud.js'; // RVN3: the will (bible/12-Enhanced-AI/Feud-Arc.md 14.2); RVN4: the last stand (15)
+import { willMatters, willBroken, LAST_STAND_RANK, LAST_STAND_ROAR, PHASE_TWO, phaseTwo } from './revenantFeud.js'; // RVN3: the will (bible/12-Enhanced-AI/Feud-Arc.md 14.2); RVN4: the last stand (15)
 import { endCraft, DREAD } from './revenantUnquiet.js'; // UNQUIET (Revenants.md section 46): a flight's craft put down; the Dread's two stands
 import { standHealth } from './revenantSheet.js'; // a last stand's refill: one rule with the game server's copy
 import { t } from '../textManager.js'; // AUDIT UNQUIET: the slip's words through the text core

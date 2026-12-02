@@ -359,5 +359,15 @@
       "test/tooling/serverpost_send.test.js"
     ],
     "note": "TAMRIEL-POST: applied again, it would send again (the batch index refuses the copy - the statement must not fail)"
+  },
+  {
+    "name": "SERVERPOST-the-words-not-sent",
+    "file": ".github/workflows/server-post.yml",
+    "old": "operation-call.sh server-post send HANDLES BATCH ITEM SUBJECT MESSAGE)",
+    "new": "operation-call.sh server-post send HANDLES BATCH ITEM SUBJECT)",
+    "tests": [
+      "test/tooling/serverpost_send.test.js",
+      "test/tooling/operationdoor.test.js"
+    ]
   }
 ]

@@ -225,8 +225,7 @@ test('AUDIT GUILD1d S9: the guards no pin held - the buy takes realm_gold with t
   }
 });
 
-test('AUDIT GUILD1d S8 + R5: the restore reads a hall as its guild\'s, never a home bought again; the guild\'s Drakes ledger calls a heraldry changed a heraldry, never a deposit, and the tab says so (mutants: the restore\'s guard; the kind; the words)', async (t) => {
-  assert.match(src('tools/realmRestore.mjs'), /if \(nowHome && \(nowHome\.player !== player \|\| String\(nowHome\.char_id\)\.startsWith\('guild:'\)\)\) \{/);
+test('AUDIT GUILD1d R5: the guild\'s Drakes ledger calls a heraldry changed a heraldry, never a deposit, and the tab says so (mutants: the kind; the words)', async (t) => {
   t.mock.method(Date, 'now', () => T0 * 1000);
   const { svc, gm, view } = await stood({ marks: true, hall: false });
   await svc.call('/v1/guilds/heraldry', { character: gm.character, heraldry: WOLF }, gm.secret);

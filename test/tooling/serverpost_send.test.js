@@ -19,6 +19,7 @@ import { portalStones, isPortalStone } from '../../src/systems/gate/gateSpoils.j
 import { postBoxOf } from '../../server-account/src/post.js';
 import { POST_SENDER, POST_BODY_MAX, POST_SUBJECT_MAX } from '../../src/net/postLaw.js';
 import { mintHourlock, mintGilded, HOURLOCK_GUN_ERA, validGildedMarks } from '../../src/systems/gilded.js';
+import { standInDoor } from '../operationDoor.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const src = (p) => readFileSync(new URL(p, ROOT), 'utf8');
@@ -162,7 +163,7 @@ function runBlock(yml, stepName) {
   return lines.join('\n');
 }
 
-test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its inputs read once each as environment, the item a choice of the tool\'s names, the deploy\'s queue, nothing created or deployed; its steps, run here over D1\'s own answer, write the tool\'s statements, refuse a bad input before the database is asked, fail a name that finds nobody, summarise who holds it, and send only with apply (mutants: an input spliced into a run line; a missing name passing; the send on a dry run)', () => {
+test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its inputs read once each as environment, the item a choice of the tool\'s names, a queue of its own, nothing of Cloudflare; its steps, run here over live\'s operation door, refuse a bad input before the box is asked, send each step\'s inputs by name, fail a name that finds nobody, summarise who holds it, and send only with apply (mutants: an input spliced into a run line; a missing name passing; the send on a dry run; the words not sent)', () => {
   const wf = src('.github/workflows/server-post.yml');
   const on = /\non:\n([\s\S]*?)\n\S/.exec(wf)?.[1] ?? '';
   assert.match(on, /^ {2}workflow_dispatch:/);
@@ -173,60 +174,59 @@ test('SERVER-POST the workflow: run by hand only, a dry run unless asked, its in
   assert.match(wf, /\n {6}HANDLES: \$\{\{ inputs\.handles \}\}\n {6}BATCH: \$\{\{ inputs\.batch \}\}\n {6}ITEM: \$\{\{ inputs\.item \}\}\n {6}SUBJECT: \$\{\{ inputs\.subject \}\}\n {6}MESSAGE: \$\{\{ inputs\.message \}\}\n {6}APPLY: \$\{\{ inputs\.apply \}\}\n/);
   assert.match(wf, /\nconcurrency:\n {2}group: server-post\n {2}cancel-in-progress: false\n/);
   assert.match(wf, /\npermissions:\n {2}contents: read\n/);
-  assert.doesNotMatch(wf, /d1 create|migrations apply|wrangler deploy|--file/, 'it creates, migrates and deploys nothing');
+  assert.doesNotMatch(wf, /wrangler|CLOUDFLARE|d1 create|migrations apply/, 'nothing of Cloudflare');
+  assert.equal(wf.match(/\n {10}DOOR_KEY: \$\{\{ secrets\.LIVE_OPERATION_SSH_KEY \}\}\n/g)?.length, 2, 'the door\'s key on the two steps that ask the door');
   assert.equal(wf.match(/if: env\.APPLY == 'true'\n/g)?.length, 1);
   assert.match(wf, /- name: Send the post\n {8}if: env\.APPLY == 'true'\n/);
   assert.deepEqual(Object.keys(POST_ITEMS), ['none', 'hourlock'], 'the choice list is the tool\'s');
 
   const dir = mkdtempSync(join(tmpdir(), 'serverpost-'));
-  const fake = join(dir, 'wrangler');
-  // D1's answer only to the remote database, as JSON - a local or bare read is no answer (AUDIT SERVER-POST)
-  writeFileSync(fake, '#!/usr/bin/env bash\ncase "$*" in *"--remote --json"*) ;; *) echo "not remote json" >&2; exit 9;; esac\ncase "$*" in *"INSERT OR IGNORE"*) cat "$FAKE_DIR/send.json";; *) cat "$FAKE_DIR/look.json";; esac\n');
-  chmodSync(fake, 0o755);
-  const d1Answer = (r) => JSON.stringify([{ results: r, success: true, meta: {} }]);
+  const door = standInDoor(dir);
   const run = (step, { handles = 'Duck,Terra', batch = 'gift-one', item = 'hourlock', subject = "Hour's First", message = 'For you.', apply = 'false', look = [], send = [] } = {}) => {
-    writeFileSync(join(dir, 'look.json'), d1Answer(look));
-    writeFileSync(join(dir, 'send.json'), d1Answer(send));
+    door.answer('look', look);
+    door.answer('send', send);
+    door.clear();
     const summary = join(dir, `summary-${Math.random()}`);
     writeFileSync(summary, '');
     const r = spawnSync('bash', ['-c', runBlock(wf, step)], {
       cwd: fileURLToPath(ROOT),
-      env: { PATH: process.env.PATH, WRANGLER: fake, FAKE_DIR: dir, DB_NAME: 'daggerfall-accounts', RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: summary,
+      env: { ...door.environment, RUNNER_TEMP: dir, GITHUB_STEP_SUMMARY: summary,
         HANDLES: handles, BATCH: batch, ITEM: item, SUBJECT: subject, MESSAGE: message, APPLY: apply },
       encoding: 'utf8',
     });
-    return { ...r, summary: readFileSync(summary, 'utf8') };
+    return { ...r, summary: readFileSync(summary, 'utf8'), requests: door.requests() };
   };
 
-  let r = run('Write the statements');
+  let r = run('Check the inputs');
   assert.equal(r.status, 0, r.stderr);
   assert.equal(readFileSync(join(dir, 'names.txt'), 'utf8'), 'duck\nterra\n');
-  assert.equal(readFileSync(join(dir, 'look.sql'), 'utf8'), `${lookSql('Duck,Terra', 'gift-one')}\n`);
-  assert.equal(readFileSync(join(dir, 'send.sql'), 'utf8'), `${sendSql({ handles: 'Duck,Terra', batch: 'gift-one', item: 'hourlock', subject: "Hour's First", body: 'For you.' })}\n`);
   assert.deepEqual(JSON.parse(readFileSync(join(dir, 'words.json'), 'utf8')), { subject: "Hour's First", body: 'For you.' }, 'the words as they will be sent');
+  assert.deepEqual(r.requests, [], 'the check asks the box nothing');
   for (const bad of [{ item: 'sword' }, { handles: '$(touch pwned)' }, { batch: 'Not A Name' }, { subject: '' }]) {
-    assert.notEqual(run('Write the statements', bad).status, 0, `a bad input stops the run before the database is asked: ${JSON.stringify(bad)}`);
+    assert.notEqual(run('Check the inputs', bad).status, 0, `a bad input stops the run before the box is asked: ${JSON.stringify(bad)}`);
   }
-  assert.equal(run('Write the statements').status, 0, 'the good statements again');
+  assert.equal(run('Check the inputs').status, 0, 'the good inputs again');
 
   const found = [{ handle: 'Duck', handle_lc: 'duck', sent: 0 }, { handle: 'Terra', handle_lc: 'terra', sent: 1 }];
   r = run('Read the recipients', { look: found });
   assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.requests, [['server-post look', 'HANDLES=Duck,Terra', 'BATCH=gift-one']], 'the look, with the names and the send\'s name');
   assert.match(r.summary, /^Send \*\*gift-one\*\*, holding: hourlock\n\nSubject: Hour's First\n\n````text\nFor you\.\n````\n/, 'the send, and its words as they will be sent, in a block of their own');
   assert.match(r.summary, /\| Duck \|  \|/);
   assert.match(r.summary, /\| Terra \| yes \|/);
   assert.match(r.summary, /A dry run: nothing was sent/);
   assert.doesNotMatch(run('Read the recipients', { look: found, apply: 'true' }).summary, /A dry run/);
-  run('Write the statements', { message: 'Line one.\\nLine two.' });
+  run('Check the inputs', { message: 'Line one.\\nLine two.' });
   r = run('Read the recipients', { look: [{ handle: 'a|b', handle_lc: 'duck', sent: 0 }, found[1]] });
   assert.match(r.summary, /````text\nLine one\.\nLine two\.\n````/, '\\n a line');
   assert.match(r.summary, /\| a\\\|b \|  \|/, 'a `|` in a name cannot break its row');
-  run('Write the statements');
+  run('Check the inputs');
   r = run('Read the recipients', { look: [found[0]] });
   assert.equal(r.status, 1, 'a name that finds nobody fails the run');
   assert.match(r.stdout, /::error::no registered account is named terra - nothing was sent/);
 
   r = run('Send the post', { apply: 'true', send: [{ id: 'a'.repeat(24), to_id: 'p-duck' }] });
   assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(r.requests, [['server-post send', 'HANDLES=Duck,Terra', 'BATCH=gift-one', 'ITEM=hourlock', "SUBJECT=Hour's First", 'MESSAGE=For you.']], 'the send, with every input by name');
   assert.match(r.summary, /\*\*Sent\.\*\* 1 of 2 players were sent it now; the rest already held it\./);
 });

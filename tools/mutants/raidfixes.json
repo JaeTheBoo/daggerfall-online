@@ -29,8 +29,8 @@
   {
     "name": "RAID-star-the-pages-level-believed",
     "file": "src/net/starfall/starfallLaw.js",
-    "old": "signed >= 1 ? Math.min(said, signed) : said);",
-    "new": "signed >= 1 ? said : said);",
+    "old": "export const starLevelBound = (said, signed) =>\n  Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed) : said;",
+    "new": "export const starLevelBound = (said, signed) => (Number.isSafeInteger(signed) && signed >= 1 ? said : said);",
     "tests": [
       "test/net/starfall/starlevel.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "RAID-star-a-lower-word-raised",
     "file": "src/net/starfall/starfallLaw.js",
-    "old": "signed >= 1 ? Math.min(said, signed) : said);",
-    "new": "signed >= 1 ? signed : said);",
+    "old": "export const starLevelBound = (said, signed) =>\n  Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed) : said;",
+    "new": "export const starLevelBound = (said, signed) => (Number.isSafeInteger(signed) && signed >= 1 ? signed : said);",
     "tests": [
       "test/net/starfall/starlevel.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "RAID-star-a-level-of-nothing-bounds",
     "file": "src/net/starfall/starfallLaw.js",
-    "old": "Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed)",
-    "new": "Number.isSafeInteger(signed) && signed >= 0 ? Math.min(said, signed)",
+    "old": "  Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed) : said;",
+    "new": "  Number.isSafeInteger(signed) && signed >= 0 ? Math.min(said, signed) : said;",
     "tests": [
       "test/net/starfall/starlevel.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "RAID-star-any-number-bounds",
     "file": "src/net/starfall/starfallLaw.js",
-    "old": "(Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed)",
-    "new": "(signed >= 1 ? Math.min(said, signed)",
+    "old": "export const starLevelBound = (said, signed) =>\n  Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed) : said;",
+    "new": "export const starLevelBound = (said, signed) => (signed >= 1 ? Math.min(said, signed) : said);",
     "tests": [
       "test/net/starfall/starlevel.test.js"
     ]

@@ -578,7 +578,7 @@
   {
     "name": "GSGRANT-the-last-runs-key-kept",
     "file": "infra/beta/beta-stack.sh",
-    "old": "sed -i '/^GS_SPAWN_KEY=/d' \"$BETA/secrets/gs.env\"\n",
+    "old": "sed -i '/^GS_SPAWN_KEY=/d' \"$REALM_DIR/secrets/gs.env\"\n",
     "new": "",
     "tests": [
       "test/tooling/betastack_env.test.js"
@@ -587,8 +587,8 @@
   {
     "name": "GSGRANT-the-key-read-from-the-wrong-line",
     "file": "infra/beta/beta-stack.sh",
-    "old": "grep '^GATE_SIGNING_KEY=' \"$BETA/secrets/relay.env\" | cut",
-    "new": "grep '^IDENTITY_PUBLIC_KEY=' \"$BETA/secrets/relay.env\" | cut",
+    "old": "grep '^GATE_SIGNING_KEY=' \"$REALM_DIR/secrets/relay.env\" | cut",
+    "new": "grep '^IDENTITY_PUBLIC_KEY=' \"$REALM_DIR/secrets/relay.env\" | cut",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]

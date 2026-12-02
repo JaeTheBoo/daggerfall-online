@@ -152,8 +152,8 @@
   {
     "name": "SCALE4b-lodes-every-minute",
     "file": "server-account/src/cron.js",
-    "old": "      const day = utcDay(ctx.nowS);\n      if (lodesPicked === day) return 0;\n",
-    "new": "      const day = utcDay(ctx.nowS);\n",
+    "old": "      if (lodesPicked === day) return 0;\n      const kept = (await lodeDayKept(ctx.db, day)) && (await tilesDayLaid(ctx.db, day));",
+    "new": "      const kept = (await lodeDayKept(ctx.db, day)) && (await tilesDayLaid(ctx.db, day));",
     "tests": [
       "test/server/scale4b.test.js"
     ],

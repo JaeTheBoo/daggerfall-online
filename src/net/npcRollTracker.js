@@ -193,8 +193,13 @@ export const rollDoorLent = (io, borrow) => ({
   ...io,
   read: (/** @type {string} */ character, /** @type {unknown} */ _lease, /** @type {any} */ seed = null) =>
     borrow((at) => io.read(character, at.lease, seed)),
-  claim: (/** @type {string} */ character, /** @type {unknown} */ _lease, /** @type {string} */ rid, /** @type {any} */ deltas, /** @type {any} */ members) =>
-    borrow((at) => io.claim(character, at.lease, rid, deltas, members)),
+  claim: (
+    /** @type {string} */ character,
+    /** @type {unknown} */ _lease,
+    /** @type {string} */ rid,
+    /** @type {any} */ deltas,
+    /** @type {any} */ members,
+  ) => borrow((at) => io.claim(character, at.lease, rid, deltas, members)),
 });
 
 /**

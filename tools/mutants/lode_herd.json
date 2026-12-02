@@ -12,8 +12,8 @@
   {
     "name": "LODEHERD-spacing-dropped",
     "file": "server-account/src/cron.js",
-    "old": "      if (!kept && Math.floor((ctx.nowS % 86400) / 60) % LODE_CLOCK_EVERY_MIN !== 0) return 0;\n",
-    "new": "",
+    "old": "      if (!kept && Math.floor((ctx.nowS % 86400) / 60) % LODE_CLOCK_EVERY_MIN !== 0) return 0;\n      const lodes = await motherlodesOf(ctx, day, { clock: true }); // only the clock picks the day",
+    "new": "      const lodes = await motherlodesOf(ctx, day, { clock: true }); // only the clock picks the day",
     "tests": [
       "test/server/lode_herd.test.js"
     ],

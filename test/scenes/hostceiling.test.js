@@ -16,7 +16,7 @@
 // - IT GATES A CHANGE, NEVER A DEPLOY. Every open pull request is measured
 //   against the base it last saw, so two that each fit can land together and
 //   overflow; on the push that deploys them that is no reason to hold the
-//   deploy (deploy.yml and relay-deploy.yml run the suite). The ceiling holds
+//   deploy (deploy.yml runs the suite). The ceiling holds
 //   on a pull request (GITHUB_EVENT_NAME pull_request*) and on a contributor's
 //   own machine (no GITHUB_EVENT_NAME) - an overflow on main is the next pull
 //   request's to fix, by moving code out or by a raise with its reason.

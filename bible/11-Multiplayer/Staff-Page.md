@@ -148,7 +148,8 @@ against its power, and the item law's findings. A piece the law finds is never g
 
 `staff/app/auditTab.js`, `auditModel.js`. `/v1/staff/audit { act?, target?, actor?, before? }`, 50 a page, newest
 first: each row's time, act in plain words, target, who acted and their role, outcome, and a short detail line. It is
-an Admin's door (`staff.js` `auditPage`); the team, invites and cuts stay an owner's.
+an Admin's door (`staff.js` `auditPage`), which a signed order never opens (`staff-owner`, as in `Claude-Staff.md`);
+the team, invites and cuts stay an owner's.
 
 ## The staff site's sign-in
 
@@ -273,10 +274,11 @@ records `tools/mutants/staff-world-events.json`.
 ## The Settings tab
 
 **What it shows** (`staff/app/settingsTab.js`, its model `settingsModel.js`). `POST /v1/staff/config`
-(`server-account/src/staffConfig.js`) answers four groups. Each setting comes with its value, where that value comes
-from, and the input it takes. Under each row the page shows what it controls, then a line for each value saying what
-that value does, the one in force marked, then what it does unset (`valueLines`). The words are the service's:
-`server-account/src/staffSettingDocs.js` for the relay, the realm and the limits, `restartSettings.js` for the rest.
+(`server-account/src/staffConfig.js`) answers four groups it changes and three it only shows. Each setting comes with
+its value, where that value comes from, and the input it takes. Under each row the page shows what it controls, then a
+line for each value saying what that value does, the one in force marked, then what it does unset (`valueLines`). The
+words are the service's: `server-account/src/staffSettingDocs.js` for the relay, the realm and the limits,
+`restartSettings.js` for the settings read at start, and the `shown*.js` lists for the rest.
 
 | Group | Kept by | Changed by |
 |---|---|---|
@@ -284,6 +286,22 @@ that value does, the one in force marked, then what it does unset (`valueLines`)
 | Realm | `realm_config` rows `budget` and `progress` | `setBudgetConfig` and `setProgressConfig`, which the developers' realm doors use too |
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/beta/settingsDoor.mjs`), which restarts the servers that read it |
+| Read only: account service, relay, game server | the same files, units and configs, read at start | nothing on the page: a redeploy |
+
+**What the read-only groups hold** (`server-account/src/shownSettings.js`). Every other value the three servers read
+from their environment: addresses, ports, process counts, folders, keys, the staff and title lists, Discord, Patreon
+and the shop. Each sits in the group of the server that reads it first, with its value as that server runs it. The
+account service reads its own; the box's settings door reads the rest (`Hosting.md`). A row has no input and no
+button, and the service refuses a save to one (`config-locked`).
+
+**Secrets stay on the box.** A secret's row says only set, unset, or not readable here. The service never puts its
+value in an answer, and the door never sends it. A name set on the box that no list describes still gets a row, with
+its value hidden, since it may be a secret. Without a door, the relay's and the game server's groups read
+`unread`.
+
+**Every name is listed.** `shownsettings.test.js` holds each name the servers read, their Worker configs hold or
+`beta-stack.sh` sets to some list on the tab, or to `NOT_SETTINGS` (a binding or a tool's switch). A name added
+later fails it until it is described.
 
 **What needs a restart holds.** The account service's switches: how players sign in, the value groups' modes, the
 chat reviewer and Claude as staff with their daily calls, the sign-in line's pace, customs, the census backfill, the
@@ -311,7 +329,8 @@ until the service answers and the restarts are done.
 
 **What stays read only.** A box without the door, a door that does not answer, and two locked settings stay read
 only, each saying why: `DISCORD_LOGIN` could shut the Admin out of this page, and the relay's config follows
-`GS_FOES` only at a deploy.
+`GS_FOES` only at a deploy. A setting no file on the box holds shows the deploy's value under the file, such as
+`GS_FOES` from the game server's unit.
 
 **The relay's order** is `{o:'rcfg', s, rw, rk?, rv?}` (`src/net/identityToken.js` `mintRelayCfgOrder`). `look`
 answers each setting the hub holds and the var beneath it. `set` keeps one through `setRelayCfg`, the walk the
@@ -326,8 +345,8 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 
 `staffconfig.test.js` holds the Settings routes, the real settings door behind them included,
 `relaysettings_relay.test.js` the relay's order and its refusals, `staffsettings_page.test.js` the tab's view models,
-`settingsdoor.test.js` the door's key, files and restarts, and `restartsettings_law.test.js` each restart setting's
-values against its server's reader. `staffdiscorddoor.test.js` holds the sign-in, and
+`settingsdoor.test.js` the door's key, files, restarts and look, `restartsettings_law.test.js` each restart setting's
+values against its server's reader, and `shownsettings.test.js` that every name is listed. `staffdiscorddoor.test.js` holds the sign-in, and
 `staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
 Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`

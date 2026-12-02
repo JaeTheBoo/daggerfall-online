@@ -19030,8 +19030,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     beat: () => heartbeat.beat(),
     visible: () => globalThis.document?.visibilityState !== 'hidden',
   });
-  // the town's board, read where and while the town panel's frame finds the player in a town (AUDIT FB1029g P3: indoors too)
-  if (noticeBook) heartbeat.add('board', noticeBook.heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS), townPanel.boardPlaceReader(FRAME_LIVE_MS)));
   /** QUEST-PARTY (2026-09-26, Mac: "Party shares them"): THE PARTY'S LAW FOR A POOL'S QUEST FOES - one home for the
    *  open air's pool (onlineStart) and each building's (worldModes' interior pool, QUEST-PARTY phase 3b). A quest shared
    *  with the party streams its foes to the party, a member stands a party peer's, a peer's blow and a quest foe's hunt
@@ -25585,6 +25583,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     openBounty: (town) => bountyHost?.openBoard(town) ?? false,
     anchor: classicCompassAnchor,   // AUDIT FB1029g P6, P13: on the classic skin, the compass's corner
   });
+  // the town's board, read where and while the town panel's frame finds the player in a town (AUDIT FB1029g P3: indoors too)
+  if (noticeBook) heartbeat.add('board', noticeBook.heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS), townPanel.boardPlaceReader(FRAME_LIVE_MS)));
   const partyMarkers = () => (social?.others() ?? [])
     .filter((m) => !!m.p)
     .map((m) => ({
@@ -28030,8 +28030,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       return { ...d, regionIndex: dfLoc.regionIndex, townMapId: (dfLoc.mapTableData?.mapId ?? 0) >>> 0, townBlocks: homeTownBlocks(dfLoc), ...townTalk.doorTownOf(dfLoc, d) };   // HOME1: the town the DOOR is in keys its home, not the one under the player; HOME-PRICE: and its size prices it; IC-PROPS: and its own name, its book and its town's name - the door's town's, never the player's (a neighbouring slice of the Imperial City)
     },
   });
-  startGsShadowHost(player, () => online, modes, undefined, campToWire);   // ?gs=, or the game server the relay names: it shadows this motor's movement and the level's doors, and in a cell it says where the body stands in the world's frame
   wireOwnerClock([exteriorFoes, cityGuards], modes, () => online?.status === 'open' && online.othersHere > 0);   // OWNER-CLOCK (scenes/ownerCatchUp.js): while anyone else is in my room (on the street the 16-pixel cell, wider than the 3 pixels my foes frames are fanned across) the street's foes take my clamped frame in FOE-CATCHUP's steps - my player's pace, never past it - and every step of mine is marked on the clock my foes frames carry; HOST-CLOCK: the watch with them (its brains already ran on the street's clock), the mode machine's frames the catch-up's, and a building's and a dungeon's foes through the same page's catch-up from their own hosts
+  startGsShadowHost(player, () => online, modes, undefined, campToWire);   // ?gs=, or the game server the relay names: it shadows this motor's movement and the level's doors, and in a cell it says where the body stands in the world's frame
   // AT2: AMBIENT TEXT CLAIMS ITS HOST. The mod is one GameObject made
   // at load and never destroyed (systems/ambientText.js), so the slot
   // holds STATE - the pace and the no-repeat index - across every door

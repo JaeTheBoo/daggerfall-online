@@ -1,983 +1,983 @@
 [
- {
-  "name": "ALLIES-any-seat-swings-anothers-foe",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (!f?.led || f.dead || f.asker !== (seat.account ?? seat)) return null;",
-  "new": "  if (!f?.led || f.dead) return null;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-body-swings",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (!f?.led || f.dead || f.asker",
-  "new": "  if (!f?.led || f.asker",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-foe-not-held-swings",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (!f?.led || f.dead || f.asker",
-  "new": "  if (!f || f.dead || f.asker",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-body-is-struck",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (!t || t.dead || t === f || !strikes(f, t, on, shaft)) return null;",
-  "new": "  if (!t || t === f || !strikes(f, t, on, shaft)) return null;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-shaft-meets-its-own-archer",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (!t || t.dead || t === f || !strikes(f, t, on, shaft)) return null;",
-  "new": "  if (!t || t.dead || !strikes(f, t, on, shaft)) return null;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-one-side-fights-itself",
-  "file": "game-server/src/heldBlows.js",
-  "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
-  "new": ": t.led);",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-stray-shaft-is-refused",
-  "file": "game-server/src/heldBlows.js",
-  "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
-  "new": ": t.led && heldSide(t) !== heldSide(f));",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-paralysed-foe-swings",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-foe-with-no-bow-looses",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (shaft && !hasBowAttack(ENEMY_BASICS[f.t])) return null;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-swing-with-no-wait",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (!take(bank, nowMs, 1 / LED_SWING_S, 1)) return null;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-one-wait-for-every-target",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  let bank = (f.ledBanks ??= new WeakMap()).get(t);\n  if (!bank) f.ledBanks.set(t, (bank",
-  "new": "  let bank = (f.ledBanks ??= new WeakMap()).get(f);\n  if (!bank) f.ledBanks.set(f, (bank",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-clock-not-told-of-the-swing",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  f.ledSwungMs = nowMs;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-swing-not-counted-for-puppets",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  f.a = bumpAtkCount(f.a, false);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-reach-read-from-the-seats-body",
-  "file": "game-server/src/heldBlows.js",
-  "old": ": ledReaches(f, t.ai.feet))) maul.far = 1;",
-  "new": ": ledReaches(f, seat.shadow.motor.pos))) maul.far = 1;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-shaft-held-to-a-blades-reach",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (!(shaft ? shaftReaches(f, t) : ledReaches(f, t.ai.feet))) maul.far = 1;",
-  "new": "  if (!ledReaches(f, t.ai.feet)) maul.far = 1;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-blade-as-long-as-a-shaft",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (!(shaft ? shaftReaches(f, t) : ledReaches(f, t.ai.feet))) maul.far = 1;",
-  "new": "  if (!shaftReaches(f, t)) maul.far = 1;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-shaft-flies-any-distance",
-  "file": "game-server/src/heldBlows.js",
-  "old": "export const HELD_SHAFT_M = 70;",
-  "new": "export const HELD_SHAFT_M = 7000;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-every-blow-is-the-askers",
-  "file": "game-server/src/heldBlows.js",
-  "old": "    const by = heldAlly(f) && !heldAlly(t) ? seat : null;",
-  "new": "    const by = seat;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-no-blow-is-the-askers",
-  "file": "game-server/src/heldBlows.js",
-  "old": "    const by = heldAlly(f) && !heldAlly(t) ? seat : null;",
-  "new": "    const by = null;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-stray-shaft-into-an-ally-is-the-askers",
-  "file": "game-server/src/heldBlows.js",
-  "old": "    const by = heldAlly(f) && !heldAlly(t) ? seat : null;",
-  "new": "    const by = heldAlly(f) ? seat : null;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-shaft-rolled-as-a-blade",
-  "file": "game-server/src/heldBlows.js",
-  "old": "    const weapon = shaft ? f.entity.weapon : chooseEnemyWeapon(",
-  "new": "    const weapon = chooseEnemyWeapon(",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-blade-kept-on-a-foe-it-cannot-bite",
-  "file": "game-server/src/heldBlows.js",
-  "old": "chooseEnemyWeapon(dropWeaponIfTargetImmune(f.entity.weapon, t.entity), ENEMY_BASICS[f.t]);",
-  "new": "chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-shaft-landed-as-a-blade",
-  "file": "game-server/src/heldBlows.js",
-  "old": "{ kind: shaft ? 'arrow' : 'melee', weapon }",
-  "new": "{ kind: 'melee', weapon }",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-blade-landed-as-a-shaft",
-  "file": "game-server/src/heldBlows.js",
-  "old": "{ kind: shaft ? 'arrow' : 'melee', weapon }",
-  "new": "{ kind: 'arrow', weapon }",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-dose-never-laid",
-  "file": "game-server/src/heldBlows.js",
-  "old": "    if (dose != null) room._dose(t, by, dose);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-page-never-answered",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  seat.send?.(maul);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-side-of-a-foe-with-no-team",
-  "file": "game-server/src/heldBlows.js",
-  "old": "const NO_TEAM = 'PlayerEnemy';",
-  "new": "const NO_TEAM = 'PlayerAlly';",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-blow-rolled-on-the-swingers-own-sheet",
-  "file": "game-server/src/heldBlows.js",
-  "old": "room.blowRoll(f, t.entity, weapon, {",
-  "new": "room.blowRoll(f, f.entity, weapon, {",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-target-not-held-is-struck",
-  "file": "game-server/src/heldBlows.js",
-  "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
-  "new": ": shaft || heldSide(t) !== heldSide(f));",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-allies-and-foes-share-one-most",
-  "file": "game-server/src/heldBlows.js",
-  "old": "&& !(f.dead && f.told) && heldAlly(f) === ally) n++;",
-  "new": "&& !(f.dead && f.told)) n++;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ask-being-built-is-not-counted",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  let n = rest.building.get(who) ?? 0;",
-  "new": "  let n = 0;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-every-askers-foes-counted",
-  "file": "game-server/src/heldBlows.js",
-  "old": "if (f.asker === who && !(f.dead && f.told) && heldAlly",
-  "new": "if (!(f.dead && f.told) && heldAlly",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-told-body-still-counted",
-  "file": "game-server/src/heldBlows.js",
-  "old": "if (f.asker === who && !(f.dead && f.told) && heldAlly",
-  "new": "if (f.asker === who && heldAlly",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-room-counts-allies-with-foes",
-  "file": "game-server/src/restEncounters.js",
-  "old": "heldOnSide(this, who, ask.ally === true) - apart >= this.askedMost;",
-  "new": "this.held(who) - apart >= this.askedMost;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-keeps-the-streets-marks",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  delete record.street;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-built-as-a-foe",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  record.ally = true;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-allys-level-dropped",
-  "file": "game-server/src/heldBlows.js",
-  "old": "  if (ask.level != null) record.allyLevel = ask.level;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-room-swings-at-the-seat",
-  "file": "game-server/src/foes.js",
-  "old": "    if (swing.at != null) return heldSwingAt(this, seat, swing, nowMs);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-at-its-askers-level",
-  "file": "game-server/src/foes.js",
-  "old": "    if (e.ally) playerLevel = allyLevelOf(e.allyLevel, playerLevel);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-on-its-kinds-side",
-  "file": "game-server/src/foes.js",
-  "old": "    if (e.ally) wearAllyTeam(entity);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-another-seat-strikes-an-ally",
-  "file": "game-server/src/foes.js",
-  "old": "    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-allys-asker-cannot-strike-it",
-  "file": "game-server/src/foes.js",
-  "old": "    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);",
-  "new": "    if (heldAlly(f)) return this._refuse(s);",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-roll-on-other-dice",
-  "file": "game-server/src/foes.js",
-  "old": "return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon, rolls: this.rolls });",
-  "new": "return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon });",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-roll-with-no-weapon",
-  "file": "game-server/src/foes.js",
-  "old": "return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon, rolls: this.rolls });",
-  "new": "return calculateAttackDamage(f.entity, sheet, { ...hooks, rolls: this.rolls });",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-roll-with-no-riders",
-  "file": "game-server/src/foes.js",
-  "old": "return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon, rolls: this.rolls });",
-  "new": "return calculateAttackDamage(f.entity, sheet, { weapon, rolls: this.rolls });",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-blow-at-a-seat-rolled-apart",
-  "file": "game-server/src/foes.js",
-  "old": "        this.blowRoll(f, seat.sheet, weapon, {",
-  "new": "        calculateAttackDamage(f.entity, seat.sheet, {\n          weapon,\n          rolls: this.rolls,",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-ask-never-makes-an-ally",
-  "file": "game-server/src/restEncounters.js",
-  "old": "    if (ask.ally) allyRecord(record, ask);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-carried-foe-stands-for-an-allys-ask",
-  "file": "game-server/src/restEncounters.js",
-  "old": "  if ((carried.rec?.ally === true) !== (ask.ally === true)) return false;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-swings-target-unread",
-  "file": "src/net/gsWire.js",
-  "old": "  if (frame?.at != null) return readGsSwingAt(frame);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-swing-at-itself-read",
-  "file": "src/net/gsWire.js",
-  "old": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n  if (frame.sh",
-  "new": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at)) return null;\n  if (frame.sh",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-swing-at-no-number-read",
-  "file": "src/net/gsWire.js",
-  "old": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n  if (frame.sh",
-  "new": "  if (!encounterNumber(frame.i) || frame.at === frame.i) return null;\n  if (frame.sh",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-any-shaft-word-read",
-  "file": "src/net/gsWire.js",
-  "old": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n  if (frame.sh != null && frame.sh !== 1) return null;\n",
-  "new": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-shaft-read-as-a-blade",
-  "file": "src/net/gsWire.js",
-  "old": "{ i: frame.i, at: frame.at, ...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };",
-  "new": "{ i: frame.i, at: frame.at };",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-maul-on-itself-read",
-  "file": "src/net/gsWire.js",
-  "old": "  if (!frame || !encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;",
-  "new": "  if (!frame || !encounterNumber(frame.i) || !encounterNumber(frame.at)) return null;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-mauls-damage-unbounded",
-  "file": "src/net/gsWire.js",
-  "old": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };",
-  "new": "{ i: frame.i, at: frame.at, d: frame.d, far: frame.far === 1 };",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-negative-maul-read",
-  "file": "src/net/gsWire.js",
-  "old": "  if (!(finite(frame.d) && frame.d >= 0)) return null;\n  return { i: frame.i, at: frame.at,",
-  "new": "  if (!finite(frame.d)) return null;\n  return { i: frame.i, at: frame.at,",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-far-maul-read-as-a-hit",
-  "file": "src/net/gsWire.js",
-  "old": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };",
-  "new": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: false };",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-allys-mark-unread",
-  "file": "src/net/gsWire.js",
-  "old": "  if (frame.al != null) return readGsStandAlly(frame);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-any-ally-word-read",
-  "file": "src/net/gsWire.js",
-  "old": "  if (frame.al !== 1 || frame.ld !== 1 ||",
-  "new": "  if (frame.ld !== 1 ||",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-not-led-read",
-  "file": "src/net/gsWire.js",
-  "old": "  if (frame.al !== 1 || frame.ld !== 1 ||",
-  "new": "  if (frame.al !== 1 ||",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-of-the-wilds-read",
-  "file": "src/net/gsWire.js",
-  "old": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
-  "new": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'cy']);",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-elite-ally-read",
-  "file": "src/net/gsWire.js",
-  "old": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
-  "new": "const NOT_AN_ALLYS = Object.freeze(['bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-any-quest-word-on-an-ally-read",
-  "file": "src/net/gsWire.js",
-  "old": "  if (frame.q != null && frame.q !== 1) return null;\n  if (frame.lv",
-  "new": "  if (frame.lv",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-allys-level-past-the-most-read",
-  "file": "src/net/gsWire.js",
-  "old": "frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX)) return null;",
-  "new": "frame.lv >= 1)) return null;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-of-no-level-read",
-  "file": "src/net/gsWire.js",
-  "old": "frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX)) return null;",
-  "new": "frame.lv <= FOE_LEVEL_MAX)) return null;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-on-one-team-only",
-  "file": "src/systems/dungeon/foeMarks.js",
-  "old": "  entity.mobileTeam = 'PlayerAlly';\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-allys-level-past-its-askers",
-  "file": "src/systems/dungeon/foeMarks.js",
-  "old": "? Math.min(/** @type {number} */ (named), askers) : askers;",
-  "new": "? /** @type {number} */ (named) : askers;",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-of-level-nought",
-  "file": "src/systems/dungeon/foeMarks.js",
-  "old": "(named) >= 1 ? Math.min(",
-  "new": "(named) >= 0 ? Math.min(",
-  "tests": [
-   "test/server/gameserver_heldallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-companion-asked-as-an-ally",
-  "file": "src/scenes/gsAllies.js",
-  "old": "  if (f.companion != null) return false;",
-  "new": "  if (f.companion != null && f.puppet) return false;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-dungeons-ally-asked",
-  "file": "src/scenes/gsAllies.js",
-  "old": "  if (f.companion != null) return false;",
-  "new": "  if (f.companion != null || f._loose != null) return false;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-sworn-revenant-asked-as-an-ally",
-  "file": "src/scenes/gsAllies.js",
-  "old": "  return !(e.revenant || e.bout ||",
-  "new": "  return !(e.bout ||",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-of-the-wilds-asked",
-  "file": "src/scenes/gsLedHost.js",
-  "old": "...(pool.wild?.(f) && !isAlly(f) ? { wl: 1 } : {})",
-  "new": "...(pool.wild?.(f) ? { wl: 1 } : {})",
-  "tests": [
-   "test/scenes/gsturnedallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-allys-level-unbounded",
-  "file": "src/scenes/gsAllies.js",
-  "old": "{ lv: Math.max(1, Math.min(FOE_LEVEL_MAX, f.builtLevel)) }",
-  "new": "{ lv: f.builtLevel }",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-broken-level-named",
-  "file": "src/scenes/gsAllies.js",
-  "old": "  const level = Number.isInteger(f.builtLevel) ?",
-  "new": "  const level = f.builtLevel != null ?",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-quests-ally-not-named-one",
-  "file": "src/scenes/gsAllies.js",
-  "old": "  return { al: 1, ...level, ...(questFoe(f) ? { q: 1 } : {}) };",
-  "new": "  return { al: 1, ...level };",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-stays-the-pages-own",
-  "file": "src/scenes/gsLedHost.js",
-  "old": "  if (isAlly(f)) return allyKind(f);\n",
-  "new": "",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-ally-asked-as-a-foe",
-  "file": "src/scenes/gsLedHost.js",
-  "old": "  if (isAlly(f)) return allyMarks(f);\n",
-  "new": "",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-held-foes-blow-is-told",
-  "file": "src/scenes/gsLedHost.js",
-  "old": "      if (mauls.rolled(f, striker)) return true;\n",
-  "new": "",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-shaft-dropped-at-the-door",
-  "file": "src/scenes/gsLedHost.js",
-  "old": "      if (mauls.ask(f, target, hitEffects, shaft)) return true;",
-  "new": "      if (mauls.ask(f, target, hitEffects, null)) return true;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-verdict-played-with-no-room",
-  "file": "src/scenes/gsLedHost.js",
-  "old": "    maul: (frame) => here() && mauls.verdict(frame),",
-  "new": "    maul: (frame) => mauls.verdict(frame),",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-maul-frame-unheard",
-  "file": "src/scenes/gsShadowHost.js",
-  "old": "        else if (frame.t === 'maul') led.maul(frame);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_alliespage.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-puppet-asks-for-its-blow",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "held(f) && f._gsOwn === true && !f.dead && held(target) && !target.dead;",
-  "new": "held(f) && !f.dead && held(target) && !target.dead;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-blow-at-a-foe-not-held-is-asked",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "held(f) && f._gsOwn === true && !f.dead && held(target) && !target.dead;",
-  "new": "held(f) && f._gsOwn === true && !f.dead && !target.dead;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-blow-of-a-foe-not-held-is-asked",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "!!f && !!target && f !== target && held(f) && f._gsOwn === true",
-  "new": "!!f && !!target && f !== target && f._gsOwn === true",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-blow-at-a-body-is-asked",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "held(f) && f._gsOwn === true && !f.dead && held(target) && !target.dead;",
-  "new": "held(f) && f._gsOwn === true && !f.dead && held(target);",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-body-asks-for-its-blow",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "held(f) && f._gsOwn === true && !f.dead && held(target) && !target.dead;",
-  "new": "held(f) && f._gsOwn === true && held(target) && !target.dead;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-foe-asks-for-a-blow-at-itself",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "!!f && !!target && f !== target && held(f)",
-  "new": "!!f && !!target && held(f)",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-frame-that-never-left-is-the-pages-roll",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "      send({ t: 'swing', i: f._gs, ...struck, ...(shaft ? { sh: 1 } : {}) });\n      return true;",
-  "new": "      return send({ t: 'swing', i: f._gs, ...struck, ...(shaft ? { sh: 1 } : {}) });",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-shaft-asked-as-a-blade",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "...struck, ...(shaft ? { sh: 1 } : {}) });",
-  "new": "...struck });",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-old-ask-kept-for-ever",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "if (nowMs - kept.at > MAUL_KEPT_MS || asked.size >= MAULS_KEPT) asked.delete(key);",
-  "new": "if (asked.size >= MAULS_KEPT) asked.delete(key);",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-asks-kept-without-end",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "if (nowMs - kept.at > MAUL_KEPT_MS || asked.size >= MAULS_KEPT) asked.delete(key);",
-  "new": "if (nowMs - kept.at > MAUL_KEPT_MS) asked.delete(key);",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-puppets-blow-is-not-told",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "!!striker && held(striker) && striker._gsOwn === true && held(target),",
-  "new": "!!striker && held(striker) && held(target),",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-blow-by-a-foe-not-held-is-not-told",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "!!striker && held(striker) && striker._gsOwn === true && held(target),",
-  "new": "!!striker && striker._gsOwn === true && held(target),",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-asks-terms-kept-for-two-verdicts",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "      if (key) asked.delete(key);\n",
-  "new": "",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-verdict-on-a-body-plays",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "      if (!f?.ai || !target?.ai || f.dead || target.dead) return false;",
-  "new": "      if (!f?.ai || !target?.ai || f.dead) return false;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-far-blow-plays-as-a-hit",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "      if (maul.far) audio.play3d(",
-  "new": "      if (false) audio.play3d(",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-pages-own-roll-in-the-verdict",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "          calculateAttackDamage: () => maul.d,\n",
-  "new": "",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-puppet-takes-the-number-here",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "dealDamage: (struck, d) => struck._gsOwn === true && struck._gsPool?.land(",
-  "new": "dealDamage: (struck, d) => struck._gsPool?.land(",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-number-lands-as-the-players-blow",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "{ fromPlayer: false, striker: f }),",
-  "new": "{ fromPlayer: true, striker: f }),",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-blood-on-no-stage",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "          hitEffects: kept?.hitEffects ?? mine?._gsPool?.hitEffects ?? null,\n",
-  "new": "",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-terms-outlive-the-room",
-  "file": "src/scenes/gsMaulHost.js",
-  "old": "    forget: () => asked.clear(),",
-  "new": "    forget: () => {},",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-encounters-pool-rolls-a-held-blow",
-  "file": "src/scenes/exteriorFoes.js",
-  "old": "        if (_foeTarget && !_led?.maul(f, _foeTarget, hitEffects)) {",
-  "new": "        if (_foeTarget) {",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-an-asked-blow-also-swung-at-the-player",
-  "file": "src/scenes/exteriorFoes.js",
-  "old": "        else if (!_foeTarget) resolveFoeMeleeVsPlayer(f, playerFeet);",
-  "new": "        else resolveFoeMeleeVsPlayer(f, playerFeet);",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-encounters-pool-rolls-a-held-shaft",
-  "file": "src/scenes/exteriorFoes.js",
-  "old": " || _led?.maul(f, target, hitEffects, m)) return;",
-  "new": ") return;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-encounters-pool-tells-a-held-foes-blow",
-  "file": "src/scenes/exteriorFoes.js",
-  "old": "_led?.told(f, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;",
-  "new": "_led?.told(f, kind, damage, null, { fromPlayer, peer, round }) === true) damage = 0;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-verdict-lands-as-the-players-blow",
-  "file": "src/scenes/exteriorFoes.js",
-  "old": "    land: ledLand,",
-  "new": "    land: (f, d) => ledLand(f, d),",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-watch-rolls-a-held-blow",
-  "file": "src/scenes/cityGuards.js",
-  "old": "        if (_foeTarget && !_led?.maul(g, _foeTarget, hitEffects)) {",
-  "new": "        if (_foeTarget) {",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-a-watchmans-asked-blow-also-swung-at-the-player",
-  "file": "src/scenes/cityGuards.js",
-  "old": "        if (_foeTarget || _led?.swing(g)) continue;",
-  "new": "        if (_led?.swing(g)) continue;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- },
- {
-  "name": "ALLIES-the-watch-tells-a-held-foes-blow",
-  "file": "src/scenes/cityGuards.js",
-  "old": "_led?.told(g, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;",
-  "new": "_led?.told(g, kind, damage, null, { fromPlayer, peer, round }) === true) damage = 0;",
-  "tests": [
-   "test/scenes/gsallies.test.js"
-  ]
- }
+  {
+    "name": "ALLIES-any-seat-swings-anothers-foe",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (!f?.led || f.dead || f.asker !== (seat.account ?? seat)) return null;",
+    "new": "  if (!f?.led || f.dead) return null;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-body-swings",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (!f?.led || f.dead || f.asker",
+    "new": "  if (!f?.led || f.asker",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-foe-not-held-swings",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (!f?.led || f.dead || f.asker",
+    "new": "  if (!f || f.dead || f.asker",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-body-is-struck",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (!t || t.dead || t === f || !strikes(f, t, on, shaft)) return null;",
+    "new": "  if (!t || t === f || !strikes(f, t, on, shaft)) return null;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-shaft-meets-its-own-archer",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (!t || t.dead || t === f || !strikes(f, t, on, shaft)) return null;",
+    "new": "  if (!t || t.dead || !strikes(f, t, on, shaft)) return null;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-one-side-fights-itself",
+    "file": "game-server/src/heldBlows.js",
+    "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
+    "new": ": t.led);",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-stray-shaft-is-refused",
+    "file": "game-server/src/heldBlows.js",
+    "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
+    "new": ": t.led && heldSide(t) !== heldSide(f));",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-paralysed-foe-swings",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-foe-with-no-bow-looses",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (shaft && !hasBowAttack(ENEMY_BASICS[f.t])) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-swing-with-no-wait",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (!take(bank, nowMs, 1 / LED_SWING_S, 1)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-one-wait-for-every-target",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  let bank = (f.ledBanks ??= new WeakMap()).get(t);\n  if (!bank) f.ledBanks.set(t, (bank",
+    "new": "  let bank = (f.ledBanks ??= new WeakMap()).get(f);\n  if (!bank) f.ledBanks.set(f, (bank",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-clock-not-told-of-the-swing",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  f.ledSwungMs = nowMs;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-swing-not-counted-for-puppets",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  f.a = bumpAtkCount(f.a, false);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-reach-read-from-the-seats-body",
+    "file": "game-server/src/heldBlows.js",
+    "old": ": ledReaches(f, t.ai.feet))) maul.far = 1;",
+    "new": ": ledReaches(f, seat.shadow.motor.pos))) maul.far = 1;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-shaft-held-to-a-blades-reach",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (!(shaft ? shaftReaches(f, t) : ledReaches(f, t.ai.feet))) maul.far = 1;",
+    "new": "  if (!ledReaches(f, t.ai.feet)) maul.far = 1;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-blade-as-long-as-a-shaft",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (!(shaft ? shaftReaches(f, t) : ledReaches(f, t.ai.feet))) maul.far = 1;",
+    "new": "  if (!shaftReaches(f, t)) maul.far = 1;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-shaft-flies-any-distance",
+    "file": "game-server/src/heldBlows.js",
+    "old": "export const HELD_SHAFT_M = 70;",
+    "new": "export const HELD_SHAFT_M = 7000;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-every-blow-is-the-askers",
+    "file": "game-server/src/heldBlows.js",
+    "old": "    const by = heldAlly(f) && !heldAlly(t) ? seat : null;",
+    "new": "    const by = seat;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-no-blow-is-the-askers",
+    "file": "game-server/src/heldBlows.js",
+    "old": "    const by = heldAlly(f) && !heldAlly(t) ? seat : null;",
+    "new": "    const by = null;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-stray-shaft-into-an-ally-is-the-askers",
+    "file": "game-server/src/heldBlows.js",
+    "old": "    const by = heldAlly(f) && !heldAlly(t) ? seat : null;",
+    "new": "    const by = heldAlly(f) ? seat : null;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-shaft-rolled-as-a-blade",
+    "file": "game-server/src/heldBlows.js",
+    "old": "    const weapon = shaft ? f.entity.weapon : chooseEnemyWeapon(",
+    "new": "    const weapon = chooseEnemyWeapon(",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-blade-kept-on-a-foe-it-cannot-bite",
+    "file": "game-server/src/heldBlows.js",
+    "old": "chooseEnemyWeapon(dropWeaponIfTargetImmune(f.entity.weapon, t.entity), ENEMY_BASICS[f.t]);",
+    "new": "chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.t]);",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-shaft-landed-as-a-blade",
+    "file": "game-server/src/heldBlows.js",
+    "old": "{ kind: shaft ? 'arrow' : 'melee', weapon }",
+    "new": "{ kind: 'melee', weapon }",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-blade-landed-as-a-shaft",
+    "file": "game-server/src/heldBlows.js",
+    "old": "{ kind: shaft ? 'arrow' : 'melee', weapon }",
+    "new": "{ kind: 'arrow', weapon }",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-dose-never-laid",
+    "file": "game-server/src/heldBlows.js",
+    "old": "    if (dose != null) room._dose(t, by, dose);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-page-never-answered",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  seat.send?.(maul);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-side-of-a-foe-with-no-team",
+    "file": "game-server/src/heldBlows.js",
+    "old": "const NO_TEAM = 'PlayerEnemy';",
+    "new": "const NO_TEAM = 'PlayerAlly';",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-blow-rolled-on-the-swingers-own-sheet",
+    "file": "game-server/src/heldBlows.js",
+    "old": "room.blowRoll(f, t.entity, weapon, {",
+    "new": "room.blowRoll(f, f.entity, weapon, {",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-target-not-held-is-struck",
+    "file": "game-server/src/heldBlows.js",
+    "old": ": t.led && (shaft || heldSide(t) !== heldSide(f)));",
+    "new": ": shaft || heldSide(t) !== heldSide(f));",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-allies-and-foes-share-one-most",
+    "file": "game-server/src/heldBlows.js",
+    "old": "&& !(f.dead && f.told) && heldAlly(f) === ally) n++;",
+    "new": "&& !(f.dead && f.told)) n++;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ask-being-built-is-not-counted",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  let n = rest.building.get(who) ?? 0;",
+    "new": "  let n = 0;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-every-askers-foes-counted",
+    "file": "game-server/src/heldBlows.js",
+    "old": "if (f.asker === who && !(f.dead && f.told) && heldAlly",
+    "new": "if (!(f.dead && f.told) && heldAlly",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-told-body-still-counted",
+    "file": "game-server/src/heldBlows.js",
+    "old": "if (f.asker === who && !(f.dead && f.told) && heldAlly",
+    "new": "if (f.asker === who && heldAlly",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-room-counts-allies-with-foes",
+    "file": "game-server/src/restEncounters.js",
+    "old": "heldOnSide(this, who, ask.ally === true) - apart >= this.askedMost;",
+    "new": "this.held(who) - apart >= this.askedMost;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-keeps-the-streets-marks",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  delete record.street;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-built-as-a-foe",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  record.ally = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-allys-level-dropped",
+    "file": "game-server/src/heldBlows.js",
+    "old": "  if (ask.level != null) record.allyLevel = ask.level;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-room-swings-at-the-seat",
+    "file": "game-server/src/foes.js",
+    "old": "    if (swing.at != null) return heldSwingAt(this, seat, swing, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-at-its-askers-level",
+    "file": "game-server/src/foes.js",
+    "old": "    if (e.ally) playerLevel = allyLevelOf(e.allyLevel, playerLevel);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-on-its-kinds-side",
+    "file": "game-server/src/foes.js",
+    "old": "    if (e.ally) wearAllyTeam(entity);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-another-seat-strikes-an-ally",
+    "file": "game-server/src/foes.js",
+    "old": "    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-allys-asker-cannot-strike-it",
+    "file": "game-server/src/foes.js",
+    "old": "    if (heldAlly(f) && f.asker !== (seat.account ?? seat)) return this._refuse(s);",
+    "new": "    if (heldAlly(f)) return this._refuse(s);",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-roll-on-other-dice",
+    "file": "game-server/src/foes.js",
+    "old": "return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon, rolls: this.rolls });",
+    "new": "return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon });",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-roll-with-no-weapon",
+    "file": "game-server/src/foes.js",
+    "old": "return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon, rolls: this.rolls });",
+    "new": "return calculateAttackDamage(f.entity, sheet, { ...hooks, rolls: this.rolls });",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-roll-with-no-riders",
+    "file": "game-server/src/foes.js",
+    "old": "return calculateAttackDamage(f.entity, sheet, { ...hooks, weapon, rolls: this.rolls });",
+    "new": "return calculateAttackDamage(f.entity, sheet, { weapon, rolls: this.rolls });",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-blow-at-a-seat-rolled-apart",
+    "file": "game-server/src/foes.js",
+    "old": "        this.blowRoll(f, seat.sheet, weapon, {",
+    "new": "        calculateAttackDamage(f.entity, seat.sheet, {\n          weapon,\n          rolls: this.rolls,",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-ask-never-makes-an-ally",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (ask.ally) allyRecord(record, ask);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-carried-foe-stands-for-an-allys-ask",
+    "file": "game-server/src/restEncounters.js",
+    "old": "  if ((carried.rec?.ally === true) !== (ask.ally === true)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-swings-target-unread",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame?.at != null) return readGsSwingAt(frame);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-swing-at-itself-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n  if (frame.sh",
+    "new": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at)) return null;\n  if (frame.sh",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-swing-at-no-number-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n  if (frame.sh",
+    "new": "  if (!encounterNumber(frame.i) || frame.at === frame.i) return null;\n  if (frame.sh",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-any-shaft-word-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n  if (frame.sh != null && frame.sh !== 1) return null;\n",
+    "new": "  if (!encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;\n",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-shaft-read-as-a-blade",
+    "file": "src/net/gsWire.js",
+    "old": "{ i: frame.i, at: frame.at, ...(frame.sh === 1 ? { shaft: /** @type {true} */ (true) } : {}) };",
+    "new": "{ i: frame.i, at: frame.at };",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-maul-on-itself-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!frame || !encounterNumber(frame.i) || !encounterNumber(frame.at) || frame.at === frame.i) return null;",
+    "new": "  if (!frame || !encounterNumber(frame.i) || !encounterNumber(frame.at)) return null;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-mauls-damage-unbounded",
+    "file": "src/net/gsWire.js",
+    "old": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };",
+    "new": "{ i: frame.i, at: frame.at, d: frame.d, far: frame.far === 1 };",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-negative-maul-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (!(finite(frame.d) && frame.d >= 0)) return null;\n  return { i: frame.i, at: frame.at,",
+    "new": "  if (!finite(frame.d)) return null;\n  return { i: frame.i, at: frame.at,",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-far-maul-read-as-a-hit",
+    "file": "src/net/gsWire.js",
+    "old": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: frame.far === 1 };",
+    "new": "{ i: frame.i, at: frame.at, d: Math.min(GS_HIT_DMG_MAX, frame.d), far: false };",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-allys-mark-unread",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.al != null) return readGsStandAlly(frame);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-any-ally-word-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.al !== 1 || frame.ld !== 1 ||",
+    "new": "  if (frame.ld !== 1 ||",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-not-led-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.al !== 1 || frame.ld !== 1 ||",
+    "new": "  if (frame.al !== 1 ||",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-of-the-wilds-read",
+    "file": "src/net/gsWire.js",
+    "old": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
+    "new": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'cy']);",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-elite-ally-read",
+    "file": "src/net/gsWire.js",
+    "old": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
+    "new": "const NOT_AN_ALLYS = Object.freeze(['bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-any-quest-word-on-an-ally-read",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.q != null && frame.q !== 1) return null;\n  if (frame.lv",
+    "new": "  if (frame.lv",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-allys-level-past-the-most-read",
+    "file": "src/net/gsWire.js",
+    "old": "frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX)) return null;",
+    "new": "frame.lv >= 1)) return null;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-of-no-level-read",
+    "file": "src/net/gsWire.js",
+    "old": "frame.lv >= 1 && frame.lv <= FOE_LEVEL_MAX)) return null;",
+    "new": "frame.lv <= FOE_LEVEL_MAX)) return null;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-on-one-team-only",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  entity.mobileTeam = 'PlayerAlly';\n}",
+    "new": "}",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-allys-level-past-its-askers",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  Number.isInteger(named) && /** @type {number} */ (named) >= 1\n    ? Math.min(/** @type {number} */ (named), askers)\n    : askers;",
+    "new": "  Number.isInteger(named) && /** @type {number} */ (named) >= 1 ? /** @type {number} */ (named) : askers;",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-of-level-nought",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  Number.isInteger(named) && /** @type {number} */ (named) >= 1",
+    "new": "  Number.isInteger(named) && /** @type {number} */ (named) >= 0",
+    "tests": [
+      "test/server/gameserver_heldallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-companion-asked-as-an-ally",
+    "file": "src/scenes/gsAllies.js",
+    "old": "  if (f.companion != null) return false;",
+    "new": "  if (f.companion != null && f.puppet) return false;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-dungeons-ally-asked",
+    "file": "src/scenes/gsAllies.js",
+    "old": "  if (f.companion != null) return false;",
+    "new": "  if (f.companion != null || f._loose != null) return false;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-sworn-revenant-asked-as-an-ally",
+    "file": "src/scenes/gsAllies.js",
+    "old": "  return !(e.revenant || e.bout ||",
+    "new": "  return !(e.bout ||",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-of-the-wilds-asked",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "...(pool.wild?.(f) && !isAlly(f) ? { wl: 1 } : {})",
+    "new": "...(pool.wild?.(f) ? { wl: 1 } : {})",
+    "tests": [
+      "test/scenes/gsturnedallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-allys-level-unbounded",
+    "file": "src/scenes/gsAllies.js",
+    "old": "{ lv: Math.max(1, Math.min(FOE_LEVEL_MAX, f.builtLevel)) }",
+    "new": "{ lv: f.builtLevel }",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-broken-level-named",
+    "file": "src/scenes/gsAllies.js",
+    "old": "  const level = Number.isInteger(f.builtLevel) ?",
+    "new": "  const level = f.builtLevel != null ?",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-quests-ally-not-named-one",
+    "file": "src/scenes/gsAllies.js",
+    "old": "  return { al: 1, ...level, ...(questFoe(f) ? { q: 1 } : {}) };",
+    "new": "  return { al: 1, ...level };",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-stays-the-pages-own",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "  if (isAlly(f)) return allyKind(f);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-ally-asked-as-a-foe",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "  if (isAlly(f)) return allyMarks(f);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-held-foes-blow-is-told",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (mauls.rolled(f, striker)) return true;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-shaft-dropped-at-the-door",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (mauls.ask(f, target, hitEffects, shaft)) return true;",
+    "new": "      if (mauls.ask(f, target, hitEffects, null)) return true;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-verdict-played-with-no-room",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "    maul: (frame) => here() && mauls.verdict(frame),",
+    "new": "    maul: (frame) => mauls.verdict(frame),",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-maul-frame-unheard",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "        else if (frame.t === 'maul') led.maul(frame);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_alliespage.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-puppet-asks-for-its-blow",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "held(f) && f._gsOwn === true && !f.dead && held(target) && !target.dead;",
+    "new": "held(f) && !f.dead && held(target) && !target.dead;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-blow-at-a-foe-not-held-is-asked",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "held(f) && f._gsOwn === true && !f.dead && held(target) && !target.dead;",
+    "new": "held(f) && f._gsOwn === true && !f.dead && !target.dead;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-blow-of-a-foe-not-held-is-asked",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "!!f && !!target && f !== target && held(f) && f._gsOwn === true",
+    "new": "!!f && !!target && f !== target && f._gsOwn === true",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-blow-at-a-body-is-asked",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "held(f) && f._gsOwn === true && !f.dead && held(target) && !target.dead;",
+    "new": "held(f) && f._gsOwn === true && !f.dead && held(target);",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-body-asks-for-its-blow",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "held(f) && f._gsOwn === true && !f.dead && held(target) && !target.dead;",
+    "new": "held(f) && f._gsOwn === true && held(target) && !target.dead;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-foe-asks-for-a-blow-at-itself",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "!!f && !!target && f !== target && held(f)",
+    "new": "!!f && !!target && held(f)",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-frame-that-never-left-is-the-pages-roll",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "      send({ t: 'swing', i: f._gs, ...struck, ...(shaft ? { sh: 1 } : {}) });\n      return true;",
+    "new": "      return send({ t: 'swing', i: f._gs, ...struck, ...(shaft ? { sh: 1 } : {}) });",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-shaft-asked-as-a-blade",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "...struck, ...(shaft ? { sh: 1 } : {}) });",
+    "new": "...struck });",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-old-ask-kept-for-ever",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "if (nowMs - kept.at > MAUL_KEPT_MS || asked.size >= MAULS_KEPT) asked.delete(key);",
+    "new": "if (asked.size >= MAULS_KEPT) asked.delete(key);",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-asks-kept-without-end",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "if (nowMs - kept.at > MAUL_KEPT_MS || asked.size >= MAULS_KEPT) asked.delete(key);",
+    "new": "if (nowMs - kept.at > MAUL_KEPT_MS) asked.delete(key);",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-puppets-blow-is-not-told",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "!!striker && held(striker) && striker._gsOwn === true && held(target),",
+    "new": "!!striker && held(striker) && held(target),",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-blow-by-a-foe-not-held-is-not-told",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "!!striker && held(striker) && striker._gsOwn === true && held(target),",
+    "new": "!!striker && striker._gsOwn === true && held(target),",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-asks-terms-kept-for-two-verdicts",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "      if (key) asked.delete(key);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-verdict-on-a-body-plays",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "      if (!f?.ai || !target?.ai || f.dead || target.dead) return false;",
+    "new": "      if (!f?.ai || !target?.ai || f.dead) return false;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-far-blow-plays-as-a-hit",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "      if (maul.far) audio.play3d(",
+    "new": "      if (false) audio.play3d(",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-pages-own-roll-in-the-verdict",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "          calculateAttackDamage: () => maul.d,\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-puppet-takes-the-number-here",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "dealDamage: (struck, d) => struck._gsOwn === true && struck._gsPool?.land(",
+    "new": "dealDamage: (struck, d) => struck._gsPool?.land(",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-number-lands-as-the-players-blow",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "{ fromPlayer: false, striker: f }),",
+    "new": "{ fromPlayer: true, striker: f }),",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-blood-on-no-stage",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "          hitEffects: kept?.hitEffects ?? mine?._gsPool?.hitEffects ?? null,\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-terms-outlive-the-room",
+    "file": "src/scenes/gsMaulHost.js",
+    "old": "    forget: () => asked.clear(),",
+    "new": "    forget: () => {},",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-encounters-pool-rolls-a-held-blow",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "        if (_foeTarget && !_led?.maul(f, _foeTarget, hitEffects)) {",
+    "new": "        if (_foeTarget) {",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-an-asked-blow-also-swung-at-the-player",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "        else if (!_foeTarget) resolveFoeMeleeVsPlayer(f, playerFeet);",
+    "new": "        else resolveFoeMeleeVsPlayer(f, playerFeet);",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-encounters-pool-rolls-a-held-shaft",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": " || _led?.maul(f, target, hitEffects, m)) return;",
+    "new": ") return;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-encounters-pool-tells-a-held-foes-blow",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "_led?.told(f, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;",
+    "new": "_led?.told(f, kind, damage, null, { fromPlayer, peer, round }) === true) damage = 0;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-verdict-lands-as-the-players-blow",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "    land: ledLand,",
+    "new": "    land: (f, d) => ledLand(f, d),",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-watch-rolls-a-held-blow",
+    "file": "src/scenes/cityGuards.js",
+    "old": "        if (_foeTarget && !_led?.maul(g, _foeTarget, hitEffects)) {",
+    "new": "        if (_foeTarget) {",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-a-watchmans-asked-blow-also-swung-at-the-player",
+    "file": "src/scenes/cityGuards.js",
+    "old": "        if (_foeTarget || _led?.swing(g)) continue;",
+    "new": "        if (_led?.swing(g)) continue;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  },
+  {
+    "name": "ALLIES-the-watch-tells-a-held-foes-blow",
+    "file": "src/scenes/cityGuards.js",
+    "old": "_led?.told(g, kind, damage, striker, { fromPlayer, peer, round }) === true) damage = 0;",
+    "new": "_led?.told(g, kind, damage, null, { fromPlayer, peer, round }) === true) damage = 0;",
+    "tests": [
+      "test/scenes/gsallies.test.js"
+    ]
+  }
 ]

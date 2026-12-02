@@ -332,7 +332,8 @@ export function createShipyardHost(deps) {
       if (it.templateIndex !== BOAT_DEED_TEMPLATE && deps.canCarry && !deps.canCarry(it))
         return said(false, SHIPYARD_TEXT.heavy(it.name));
       // where the server holds the fleet she is bought by its act: her number the home's, her gold its change
-      if (yardHeld()) return yardBuy(hull).then((r) => (r.ok ? boughtHeld(site, shipyardItem(hull, r.uid)) : said(false, r.text)));
+      if (yardHeld())
+        return yardBuy(hull).then((r) => (r.ok ? boughtHeld(site, shipyardItem(hull, r.uid)) : said(false, r.text)));
       deps.pay?.(price);
       if (it.templateIndex === BOAT_DEED_TEMPLATE) {
         const rec = titleDeed(it, { port: site?.townName ? { name: site.townName } : null });
@@ -368,7 +369,11 @@ export function createShipyardHost(deps) {
       const share = s.row.status?.maxHull > 0 ? s.row.status.hull / s.row.status.maxHull : 1;
       if (yardRecorded(uid) && !yardSold.has(uid)) {
         const fromBefore = yardFromBefore(uid);
-        return yardSell(uid, share).then((r) => (r.ok ? soldByHome(uid, () => soldWith(uid, cabin, () => act(site, verb, a, b)), fromBefore) : said(false, r.text)));
+        return yardSell(uid, share).then((r) =>
+          r.ok
+            ? soldByHome(uid, () => soldWith(uid, cabin, () => act(site, verb, a, b)), fromBefore)
+            : said(false, r.text),
+        );
       }
       // AUDIT SHIPYARDS L1-1: a placing armed with her deed or her parts (Bring her here with no berth, her parts Used) is
       // let go first - its click would stand her again off the item the sale spends, a ship sold twice

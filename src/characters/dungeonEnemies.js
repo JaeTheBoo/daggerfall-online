@@ -296,7 +296,8 @@ export function expandEliteEnemies(
  * @param {{ raycast: (from: number[], dir: number[], dist: number) => number }} collider
  */
 export const eliteCopyRays = (collider) => ({
-  clearance: (/** @type {number[]} */ from, /** @type {number[]} */ dir, /** @type {number} */ dist) => collider.raycast([from[0], from[1] + 0.9, from[2]], dir, dist),
+  clearance: (/** @type {number[]} */ from, /** @type {number[]} */ dir, /** @type {number} */ dist) =>
+    collider.raycast([from[0], from[1] + 0.9, from[2]], dir, dist),
   floor: (/** @type {number[]} */ at) => {
     const d = collider.raycast([at[0], at[1] + 1, at[2]], [0, -1, 0], 3);
     return Number.isFinite(d) ? at[1] + 1 - d : null;

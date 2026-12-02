@@ -36,7 +36,8 @@ export const packHaggleOf = (entity) => ({
 function packBuyRule(entity, a) {
   const place = actPlaceOf(a);
   const b = place ? place.building : null;
-  if (place === false || (place && (place.kind !== 'interior' || (b && b.type !== SERVICE_BUILDINGS.tavern)))) return refused();
+  if (place === false || (place && (place.kind !== 'interior' || (b && b.type !== SERVICE_BUILDINGS.tavern))))
+    return refused();
   const quality = Number.isSafeInteger(b?.quality) ? /** @type {number} */ (b?.quality) : a.q;
   return buyCardPack(entity, { quality, skills: packHaggleOf(entity) }).ok ? DONE : poor();
 }

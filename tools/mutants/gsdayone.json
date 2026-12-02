@@ -282,8 +282,8 @@
   {
     "name": "DAYONE-body-an-unserved-body-says-the-plain-line",
     "file": "src/scenes/corpseMarker.js",
-    "old": "    if (entry.entity?._gsUnserved) {\n      say(GS_UNSERVED_BODY_TEXT);",
-    "new": "    if (entry.entity?._gsUnserved === 0) {\n      say(GS_UNSERVED_BODY_TEXT);",
+    "old": "    if (entry.entity?._gsUnserved) {\n      say(gsUnservedBodyText());",
+    "new": "    if (entry.entity?._gsUnserved === 0) {\n      say(gsUnservedBodyText());",
     "tests": [
       "test/scenes/gsledasks.test.js"
     ]
@@ -562,8 +562,8 @@
   {
     "name": "DAYONE-page-every-refusal-said",
     "file": "src/scenes/gsBlowHost.js",
-    "old": "  if (refusals++ === 0) setMidScreenText(GS_BLOW_REFUSED_TEXT);",
-    "new": "  setMidScreenText(GS_BLOW_REFUSED_TEXT);",
+    "old": "  if (refusals++ === 0) setMidScreenText(gsBlowRefusedText());",
+    "new": "  setMidScreenText(gsBlowRefusedText());",
     "tests": [
       "test/scenes/gsblow.test.js"
     ]
@@ -571,7 +571,7 @@
   {
     "name": "DAYONE-page-bonus-refusal-unworded",
     "file": "src/net/gsLootLane.js",
-    "old": "  ['bonus', 'That piece is no longer here for you.'],",
+    "old": "  bonus: () => t('gs.loot.refused.bonus', 'That piece is no longer here for you.'),",
     "new": "",
     "tests": [
       "test/scenes/gslootlist.test.js"

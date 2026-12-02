@@ -1,32 +1,56 @@
 #!/bin/bash
-# The beta's relay and game server on the dedicated box, and its account service here too unless VAULT_AT names the
-# one across the line (vault-stack.sh on the VPS, over box-link.sh). Safe to run again: keys and data stay.
-# The counts split the box's 64 threads: the game server's room workers, the relay's processes and, when it runs
+# A realm's relay and game server on this box, and its account service here too unless VAULT_AT names the one across
+# the line (vault-stack.sh on the VPS, over box-link.sh). REALM is beta or live (realm.sh); a box serves one, and a
+# re-run that names none keeps it. Safe to run again: keys and data stay.
+# The counts split the box's threads: the game server's room workers, the relay's processes and, when it runs
 # here, the account service's workers, with the rest left to the game server's main thread, Caddy and the OS.
 set -euo pipefail
 APP=/srv/dfo/app
-BETA=/srv/dfo/beta
-RELAY_PROCS=${RELAY_PROCS:-16}
-ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
-GS_WORKERS=${GS_WORKERS:-24}
-# The beta judges: the shadow puts a flagged body back and the game server runs each dungeon's foes. Both are on
-# unless the caller says otherwise, so a re-run keeps them. The relay's config follows GS_FOES (betaConfigs.mjs).
+# shellcheck source=infra/beta/realm.sh
+. "$APP/infra/beta/realm.sh"
+UNITS=/etc/systemd/system
+# A count or mode the box already runs with stands unless the caller names another, so a run that names nothing (the
+# deploy door's, deploy-door.sh) moves none of them. The value is read from the realm's relay.conf or its units.
+kept() { # name, file, the value when the file holds none
+  local found
+  found=$(sed -n "s/^\(Environment=\)\{0,1\}$1=//p" "$2" 2>/dev/null | tail -1)
+  printf '%s' "${found:-$3}"
+}
+RELAY_PROCS=${RELAY_PROCS:-$(kept RELAY_PROCS "$REALM_DIR/relay.conf" 16)}
+ACCOUNT_PROCS=${ACCOUNT_PROCS:-$(kept ACCOUNT_PROCS "$UNITS/$REALM_UNIT-accounts.service" 8)}
+GS_WORKERS=${GS_WORKERS:-$(kept GS_WORKERS "$UNITS/$REALM_UNIT-gs.service" 24)}
+# The realm judges: the shadow puts a flagged body back and the game server runs each dungeon's foes. Both are on
+# unless the caller says otherwise. The relay's config follows GS_FOES (betaConfigs.mjs).
 # GS_VITALS is how those dungeons count a player's health: enforce cuts a rise it cannot account for and calls a
 # death at 0; measure only logs, for a local check.
-GS_ENFORCE=${GS_ENFORCE:-1}
-GS_FOES=${GS_FOES:-1}
+GS_ENFORCE=${GS_ENFORCE:-$(kept GS_ENFORCE "$UNITS/$REALM_UNIT-gs.service" 1)}
+GS_FOES=${GS_FOES:-$(kept GS_FOES "$UNITS/$REALM_UNIT-gs.service" 1)}
 # A GS_VITALS the staff page saved stands in the game server's file over the unit's (settingsDoor.mjs), so one the
 # caller names is written there too.
 GS_VITALS_SAID=${GS_VITALS:-}
 case "$GS_VITALS_SAID" in '' | measure | enforce | all) ;; *) echo "GS_VITALS is measure, enforce or all, not $GS_VITALS_SAID"; exit 1 ;; esac
-GS_VITALS=${GS_VITALS:-enforce}
+GS_VITALS=${GS_VITALS:-$(kept GS_VITALS "$UNITS/$REALM_UNIT-gs.service" enforce)}
 # GS_CHARACTERS=load holds each realm character that joins in the game server's memory, read from the database
 # through the account service's door (game-server/src/live/characterHost.js). Nothing is saved from it yet.
-GS_CHARACTERS=${GS_CHARACTERS:-load}
+GS_CHARACTERS=${GS_CHARACTERS:-$(kept GS_CHARACTERS "$UNITS/$REALM_UNIT-gs.service" load)}
 # The game server's judge of the realm acts listens on 127.0.0.1 at this port, and the relay's homes ask it there.
-GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}
+GS_JUDGE_PORT=${GS_JUDGE_PORT:-$(kept GS_JUDGE_PORT "$UNITS/$REALM_UNIT-gs.service" 8791)}
 # The staff page's settings door listens on 127.0.0.1 at this port while the account service runs here.
-SETTINGS_DOOR_PORT=${SETTINGS_DOOR_PORT:-8792}
+SETTINGS_DOOR_PORT=${SETTINGS_DOOR_PORT:-$(kept SETTINGS_DOOR_PORT "$UNITS/$REALM_UNIT-settings.service" 8792)}
+for name in RELAY_PROCS ACCOUNT_PROCS GS_WORKERS GS_JUDGE_PORT SETTINGS_DOOR_PORT; do
+  [[ "${!name}" =~ ^[1-9][0-9]{0,4}$ ]] || { echo "$name is a whole number, not ${!name}"; exit 1; }
+done
+case "$GS_ENFORCE:$GS_FOES" in [01]:[01]) ;; *) echo "GS_ENFORCE and GS_FOES are 0 or 1, not $GS_ENFORCE and $GS_FOES"; exit 1 ;; esac
+case "$GS_VITALS" in measure | enforce | all) ;; *) echo "GS_VITALS is measure, enforce or all, not $GS_VITALS"; exit 1 ;; esac
+[[ "$GS_CHARACTERS" =~ ^[a-z]+$ ]] || { echo "GS_CHARACTERS is one word, not $GS_CHARACTERS"; exit 1; }
+# Which services this run restarts. changed restarts only one whose code (runningCode.mjs) or start settings moved, or
+# that is not running: the relay's restart drops every player, and the game server's stops its judge until its room
+# workers are up. all restarts every one. RELAY_FORCE=1 restarts the relay at once, through a live siege or a breach in
+# a trial, and stamps it so each breach opened before the stamp is voided as its room wakes (egDurable.js).
+RESTART=${RESTART:-changed}
+case "$RESTART" in changed | all) ;; *) echo "RESTART is changed or all, not $RESTART"; exit 1 ;; esac
+RELAY_FORCE=${RELAY_FORCE:-}
+case "$RELAY_FORCE" in '' | 1) ;; *) echo "RELAY_FORCE is 1 or unset, not $RELAY_FORCE"; exit 1 ;; esac
 # The load bots' box, or several with commas between. Its requests that carry the load key name their own address
 # (tools/loadFleet.mjs). This box's own address is one when a part of a fleet runs here.
 LOAD_FROM=${LOAD_FROM:-}
@@ -133,152 +157,172 @@ PAGE_GATE=${PAGE_GATE:-}
 case "$PAGE_GATE" in '' | off | on) ;; *) echo "PAGE_GATE is off or on, not $PAGE_GATE"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
 # Keys made here and no account file left: the account service moved across the line, and its data with it.
-if [ -z "$VAULT_AT" ] && [ -f "$BETA/secrets/relay.env" ] && [ ! -f "$BETA/secrets/account.env" ]; then
+if [ -z "$VAULT_AT" ] && [ -f "$REALM_DIR/secrets/relay.env" ] && [ ! -f "$REALM_DIR/secrets/account.env" ]; then
   echo "the account service runs across the line: set VAULT_AT=10.66.0.2:8787"
   exit 1
 fi
+# The box serves this realm from now on, and a run that names none keeps it.
+echo "== the $REALM realm"
+install -d -m 755 /srv/dfo
+printf '%s\n' "$REALM" > "$REALM_RECORD"
+
+# The files each service reads as it starts, beside its code, so a run that changes one restarts that service.
+started_with() { # service
+  case $1 in
+    relay) printf '%s\n' "$REALM_DIR/relay.conf" "$REALM_DIR/secrets/relay.env" "$APP/server/$REALM_CONFIG" "$UNITS/$REALM_UNIT-relay@.service" ;;
+    accounts) printf '%s\n' "$REALM_DIR/secrets/account.env" "$APP/server-account/$REALM_CONFIG" "$UNITS/$REALM_UNIT-accounts.service" ;;
+    gs) printf '%s\n' "$REALM_DIR/secrets/gs.env" "$UNITS/$REALM_UNIT-gs.service" ;;
+  esac
+}
+# One print of those files: each line after its file's name, sorted, since a run deletes and appends its own lines,
+# which moves them without changing what they say. A comment or a blank line is no setting.
+settings_print() { # service
+  local file
+  for file in $(started_with "$1"); do [ ! -f "$file" ] || sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' -e "s|^|$file |" "$file"; done | LC_ALL=C sort | sha256sum | cut -d' ' -f1
+}
+declare -A SETTINGS_BEFORE=()
+for service in relay accounts gs; do SETTINGS_BEFORE[$service]=$(settings_print "$service"); done
 
 echo "== keys and configs"
 # The settings door writes the env files this run edits, so it is stopped while the run edits them: no save lands
 # between the run's own edits. However the run ends, the door is started again, so a run that stops early leaves it
 # as it found it.
-systemctl stop dfo-beta-settings >/dev/null 2>&1 || true
-trap 'systemctl start dfo-beta-settings >/dev/null 2>&1 || true' EXIT
-sudo -u dfo -H env CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" EVENT_KILLS="$EVENT_KILLS" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" GS_RISE="$GS_RISE" GS_GRANTS="$GS_GRANTS" bash -euo pipefail <<'AS_DFO'
+systemctl stop $REALM_UNIT-settings >/dev/null 2>&1 || true
+trap 'systemctl start $REALM_UNIT-settings >/dev/null 2>&1 || true' EXIT
+sudo -u dfo -H env REALM="$REALM" REALM_DIR="$REALM_DIR" REALM_CONFIG="$REALM_CONFIG" REALM_GRANT_AUDIENCE="$REALM_GRANT_AUDIENCE" CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" EVENT_KILLS="$EVENT_KILLS" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" GS_RISE="$GS_RISE" GS_GRANTS="$GS_GRANTS" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
-BETA=/srv/dfo/beta
 cd "$APP"
-mkdir -p "$BETA/state" "$BETA/secrets" "$BETA/run"
-chmod 700 "$BETA/secrets"
+mkdir -p "$REALM_DIR/state" "$REALM_DIR/secrets" "$REALM_DIR/run"
+chmod 700 "$REALM_DIR/secrets"
 umask 077
 # The relay's file is the one that stays on this box, so it says whether the keys were made.
-if [ ! -f "$BETA/secrets/relay.env" ]; then
+if [ ! -f "$REALM_DIR/secrets/relay.env" ]; then
   mapfile -t id < <(node tools/mintIdentityKeys.mjs --pipe)
   mapfile -t gate < <(node tools/mintGateKeys.mjs --pipe)
-  printf 'IDENTITY_PRIVATE_KEY=%s\nIDENTITY_PUBLIC_KEY=%s\nGATE_PUBLIC_KEY=%s\n' "${id[0]}" "${id[1]}" "${gate[1]}" > "$BETA/secrets/account.env"
-  printf 'IDENTITY_PUBLIC_KEY=%s\nGATE_SIGNING_KEY=%s\n' "${id[1]}" "${gate[0]}" > "$BETA/secrets/relay.env"
-  printf 'IDENTITY_PUBLIC_KEY=%s\nGS_ACCOUNT_URL=http://127.0.0.1:8787\nGS_PORT=8790\nARENA2_PATH=/srv/dfo/dfdata/arena2\n' "${id[1]}" > "$BETA/secrets/gs.env"
+  printf 'IDENTITY_PRIVATE_KEY=%s\nIDENTITY_PUBLIC_KEY=%s\nGATE_PUBLIC_KEY=%s\n' "${id[0]}" "${id[1]}" "${gate[1]}" > "$REALM_DIR/secrets/account.env"
+  printf 'IDENTITY_PUBLIC_KEY=%s\nGATE_SIGNING_KEY=%s\n' "${id[1]}" "${gate[0]}" > "$REALM_DIR/secrets/relay.env"
+  printf 'IDENTITY_PUBLIC_KEY=%s\nGS_ACCOUNT_URL=http://127.0.0.1:8787\nGS_PORT=8790\nARENA2_PATH=/srv/dfo/dfdata/arena2\n' "${id[1]}" > "$REALM_DIR/secrets/gs.env"
 fi
 # The relay's processes prove themselves to each other with this key.
-grep -q '^RELAY_PEER_KEY=' "$BETA/secrets/relay.env" || printf 'RELAY_PEER_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"
+grep -q '^RELAY_PEER_KEY=' "$REALM_DIR/secrets/relay.env" || printf 'RELAY_PEER_KEY=%s\n' "$(openssl rand -hex 32)" >> "$REALM_DIR/secrets/relay.env"
 # The homes prove themselves to the vault with this key. The account service needs the same one.
-grep -q '^VAULT_KEY=' "$BETA/secrets/relay.env" || printf 'VAULT_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"
-if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^VAULT_KEY=' "$BETA/secrets/account.env"; then
-  grep '^VAULT_KEY=' "$BETA/secrets/relay.env" >> "$BETA/secrets/account.env"
+grep -q '^VAULT_KEY=' "$REALM_DIR/secrets/relay.env" || printf 'VAULT_KEY=%s\n' "$(openssl rand -hex 32)" >> "$REALM_DIR/secrets/relay.env"
+if [ -f "$REALM_DIR/secrets/account.env" ] && ! grep -q '^VAULT_KEY=' "$REALM_DIR/secrets/account.env"; then
+  grep '^VAULT_KEY=' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/account.env"
 fi
 # The relay seals each player's relay id for the game server with this key (src/net/gsPass.js), and the game server
 # opens it with the same one. The game server's copy is written again from the relay's on every run.
-grep -q '^GS_PASS_KEY=.' "$BETA/secrets/relay.env" || { sed -i '/^GS_PASS_KEY=/d' "$BETA/secrets/relay.env"; printf 'GS_PASS_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"; }
-sed -i '/^GS_PASS_KEY=/d' "$BETA/secrets/gs.env"
-grep '^GS_PASS_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"
+grep -q '^GS_PASS_KEY=.' "$REALM_DIR/secrets/relay.env" || { sed -i '/^GS_PASS_KEY=/d' "$REALM_DIR/secrets/relay.env"; printf 'GS_PASS_KEY=%s\n' "$(openssl rand -hex 32)" >> "$REALM_DIR/secrets/relay.env"; }
+sed -i '/^GS_PASS_KEY=/d' "$REALM_DIR/secrets/gs.env"
+grep '^GS_PASS_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.env"
 # The relay's homes ask the game server's judge of the realm acts with this key, and the judge hears nothing without
 # it. The game server's copy is written again from the relay's on every run.
-grep -q '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" || { sed -i '/^GS_JUDGE_KEY=/d' "$BETA/secrets/relay.env"; printf 'GS_JUDGE_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/relay.env"; }
-sed -i '/^GS_JUDGE_KEY=/d' "$BETA/secrets/gs.env"
-grep '^GS_JUDGE_KEY=.' "$BETA/secrets/relay.env" >> "$BETA/secrets/gs.env"
+grep -q '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" || { sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/relay.env"; printf 'GS_JUDGE_KEY=%s\n' "$(openssl rand -hex 32)" >> "$REALM_DIR/secrets/relay.env"; }
+sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/gs.env"
+grep '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.env"
 # The judge prices a voyage by the sea's Tide, which turns on the Season and the seats. Both are settings in the
 # account service's config, and the game server's copy is written again from it on every run.
-sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$BETA/secrets/gs.env"
-node infra/beta/betaConfigs.mjs --tide >> "$BETA/secrets/gs.env"
+sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$REALM_DIR/secrets/gs.env"
+node infra/beta/betaConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"
 # The game server signs what its rooms grant with this key, and the account service checks it with the public half.
 # Across the line the half goes to the VPS through grant-key.sh, never through a file elsewhere. A pair is made
 # again only where no private half stands, and a mint that fails stops the run with nothing written.
-if ! grep -q '^GS_GRANT_KEY=.' "$BETA/secrets/gs.env"; then
+if ! grep -q '^GS_GRANT_KEY=.' "$REALM_DIR/secrets/gs.env"; then
   mapfile -t grant < <(node tools/mintGateKeys.mjs --pipe)
   if [ -z "${grant[0]:-}" ] || [ -z "${grant[1]:-}" ]; then
     echo "the game server's grant key was not minted: nothing written"
     exit 1
   fi
-  sed -i '/^GS_GRANT_KEY=/d; /^GS_GRANT_PUBLIC_KEY=/d' "$BETA/secrets/gs.env"
-  printf 'GS_GRANT_KEY=%s\nGS_GRANT_PUBLIC_KEY=%s\n' "${grant[0]}" "${grant[1]}" >> "$BETA/secrets/gs.env"
-  if [ -f "$BETA/secrets/account.env" ]; then sed -i '/^GS_GRANT_PUBLIC_KEY=/d' "$BETA/secrets/account.env"; fi
+  sed -i '/^GS_GRANT_KEY=/d; /^GS_GRANT_PUBLIC_KEY=/d' "$REALM_DIR/secrets/gs.env"
+  printf 'GS_GRANT_KEY=%s\nGS_GRANT_PUBLIC_KEY=%s\n' "${grant[0]}" "${grant[1]}" >> "$REALM_DIR/secrets/gs.env"
+  if [ -f "$REALM_DIR/secrets/account.env" ]; then sed -i '/^GS_GRANT_PUBLIC_KEY=/d' "$REALM_DIR/secrets/account.env"; fi
 fi
-if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/account.env"; then
-  sed -i '/^GS_GRANT_PUBLIC_KEY=/d' "$BETA/secrets/account.env"
-  grep '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/gs.env" >> "$BETA/secrets/account.env"
+if [ -f "$REALM_DIR/secrets/account.env" ] && ! grep -q '^GS_GRANT_PUBLIC_KEY=.' "$REALM_DIR/secrets/account.env"; then
+  sed -i '/^GS_GRANT_PUBLIC_KEY=/d' "$REALM_DIR/secrets/account.env"
+  grep '^GS_GRANT_PUBLIC_KEY=.' "$REALM_DIR/secrets/gs.env" >> "$REALM_DIR/secrets/account.env"
 fi
 # The relay's homes check what the game server decides for them (src/net/gsEvLaw.js) with the same public half, signed
-# for the beta. Both are written again from the game server's on every run.
-sed -i '/^GS_GRANT_PUBLIC_KEY=/d; /^GS_GRANT_AUDIENCE=/d' "$BETA/secrets/relay.env"
-grep '^GS_GRANT_PUBLIC_KEY=.' "$BETA/secrets/gs.env" >> "$BETA/secrets/relay.env"
-printf 'GS_GRANT_AUDIENCE=beta\n' >> "$BETA/secrets/relay.env"
-sed -i '/^OWN_MODE=/d' "$BETA/secrets/relay.env"
-printf 'OWN_MODE=%s\n' "$OWN_MODE" >> "$BETA/secrets/relay.env"
+# for this realm. Both are written again from the game server's on every run.
+sed -i '/^GS_GRANT_PUBLIC_KEY=/d; /^GS_GRANT_AUDIENCE=/d' "$REALM_DIR/secrets/relay.env"
+grep '^GS_GRANT_PUBLIC_KEY=.' "$REALM_DIR/secrets/gs.env" >> "$REALM_DIR/secrets/relay.env"
+printf 'GS_GRANT_AUDIENCE=%s\n' "$REALM_GRANT_AUDIENCE" >> "$REALM_DIR/secrets/relay.env"
+sed -i '/^OWN_MODE=/d' "$REALM_DIR/secrets/relay.env"
+printf 'OWN_MODE=%s\n' "$OWN_MODE" >> "$REALM_DIR/secrets/relay.env"
 # the homes' switch moves only when the caller names it, so a deploy keeps what the staff page saved; a new file is on
-if [ -n "$CHAR_HOME" ] || ! grep -q '^CHAR_HOME=' "$BETA/secrets/relay.env"; then
-  sed -i '/^CHAR_HOME=/d' "$BETA/secrets/relay.env"
-  printf 'CHAR_HOME=%s\n' "${CHAR_HOME:-on}" >> "$BETA/secrets/relay.env"
+if [ -n "$CHAR_HOME" ] || ! grep -q '^CHAR_HOME=' "$REALM_DIR/secrets/relay.env"; then
+  sed -i '/^CHAR_HOME=/d' "$REALM_DIR/secrets/relay.env"
+  printf 'CHAR_HOME=%s\n' "${CHAR_HOME:-on}" >> "$REALM_DIR/secrets/relay.env"
 fi
 # The staff page's settings door hears the account service by this key (settingsDoor.mjs), kept in the service's file.
-if [ -f "$BETA/secrets/account.env" ] && ! grep -q '^SETTINGS_DOOR_KEY=.' "$BETA/secrets/account.env"; then
-  printf 'SETTINGS_DOOR_KEY=%s\n' "$(openssl rand -hex 32)" >> "$BETA/secrets/account.env"
+if [ -f "$REALM_DIR/secrets/account.env" ] && ! grep -q '^SETTINGS_DOOR_KEY=.' "$REALM_DIR/secrets/account.env"; then
+  printf 'SETTINGS_DOOR_KEY=%s\n' "$(openssl rand -hex 32)" >> "$REALM_DIR/secrets/account.env"
 fi
 # the claims and moves settings move only when the caller names one, so a deploy that says nothing keeps them
 if [ -n "$CLAIMS" ]; then
-  sed -i '/^CLAIMS=/d' "$BETA/secrets/relay.env"
-  printf 'CLAIMS=%s\n' "$CLAIMS" >> "$BETA/secrets/relay.env"
+  sed -i '/^CLAIMS=/d' "$REALM_DIR/secrets/relay.env"
+  printf 'CLAIMS=%s\n' "$CLAIMS" >> "$REALM_DIR/secrets/relay.env"
 fi
 if [ -n "$MOVES" ]; then
-  sed -i '/^MOVES=/d' "$BETA/secrets/relay.env"
-  printf 'MOVES=%s\n' "$MOVES" >> "$BETA/secrets/relay.env"
+  sed -i '/^MOVES=/d' "$REALM_DIR/secrets/relay.env"
+  printf 'MOVES=%s\n' "$MOVES" >> "$REALM_DIR/secrets/relay.env"
 fi
 if [ -n "$EVENT_KILLS" ]; then
-  sed -i '/^EVENT_KILLS=/d' "$BETA/secrets/relay.env"
-  printf 'EVENT_KILLS=%s\n' "$EVENT_KILLS" >> "$BETA/secrets/relay.env"
+  sed -i '/^EVENT_KILLS=/d' "$REALM_DIR/secrets/relay.env"
+  printf 'EVENT_KILLS=%s\n' "$EVENT_KILLS" >> "$REALM_DIR/secrets/relay.env"
 fi
 # the reach is one word for the relay and the game server, written for both or for neither
 if [ -n "$GS_REACH" ]; then
-  sed -i '/^GS_REACH=/d' "$BETA/secrets/relay.env" "$BETA/secrets/gs.env"
-  printf 'GS_REACH=%s\n' "$GS_REACH" >> "$BETA/secrets/relay.env"
-  printf 'GS_REACH=%s\n' "$GS_REACH" >> "$BETA/secrets/gs.env"
+  sed -i '/^GS_REACH=/d' "$REALM_DIR/secrets/relay.env" "$REALM_DIR/secrets/gs.env"
+  printf 'GS_REACH=%s\n' "$GS_REACH" >> "$REALM_DIR/secrets/relay.env"
+  printf 'GS_REACH=%s\n' "$GS_REACH" >> "$REALM_DIR/secrets/gs.env"
 fi
 if [ -n "$GS_FOE_SPELLS" ]; then
-  sed -i '/^GS_FOE_SPELLS=/d' "$BETA/secrets/gs.env"
-  printf 'GS_FOE_SPELLS=%s\n' "$GS_FOE_SPELLS" >> "$BETA/secrets/gs.env"
+  sed -i '/^GS_FOE_SPELLS=/d' "$REALM_DIR/secrets/gs.env"
+  printf 'GS_FOE_SPELLS=%s\n' "$GS_FOE_SPELLS" >> "$REALM_DIR/secrets/gs.env"
 fi
 if [ -n "$GS_HELD_SWINGS" ]; then
-  sed -i '/^GS_HELD_SWINGS=/d' "$BETA/secrets/gs.env"
-  printf 'GS_HELD_SWINGS=%s\n' "$GS_HELD_SWINGS" >> "$BETA/secrets/gs.env"
+  sed -i '/^GS_HELD_SWINGS=/d' "$REALM_DIR/secrets/gs.env"
+  printf 'GS_HELD_SWINGS=%s\n' "$GS_HELD_SWINGS" >> "$REALM_DIR/secrets/gs.env"
 fi
 if [ -n "$GS_RISE" ]; then
-  sed -i '/^GS_RISE=/d' "$BETA/secrets/gs.env"
-  printf 'GS_RISE=%s\n' "$GS_RISE" >> "$BETA/secrets/gs.env"
+  sed -i '/^GS_RISE=/d' "$REALM_DIR/secrets/gs.env"
+  printf 'GS_RISE=%s\n' "$GS_RISE" >> "$REALM_DIR/secrets/gs.env"
 fi
 if [ -n "$GS_GRANTS" ]; then
-  sed -i '/^GS_GRANTS=/d' "$BETA/secrets/gs.env"
-  printf 'GS_GRANTS=%s\n' "$GS_GRANTS" >> "$BETA/secrets/gs.env"
+  sed -i '/^GS_GRANTS=/d' "$REALM_DIR/secrets/gs.env"
+  printf 'GS_GRANTS=%s\n' "$GS_GRANTS" >> "$REALM_DIR/secrets/gs.env"
 fi
 # The game server reads a spawn's grant with the public half of the relay's receipt key. It is worked out from the
 # relay's own key on every run and never printed. A key that cannot be read leaves the value empty, and the game
 # server then asks for no grant and says so as it starts.
-sed -i '/^GS_SPAWN_KEY=/d' "$BETA/secrets/gs.env"
-printf 'GS_SPAWN_KEY=%s\n' "$(grep '^GATE_SIGNING_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2- | node tools/gatePublicKey.mjs)" >> "$BETA/secrets/gs.env"
-node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$BETA/secrets/relay.env" | cut -d= -f2-)"
-grep -qx 'wrangler.beta.toml' .git/info/exclude || echo 'wrangler.beta.toml' >> .git/info/exclude
+sed -i '/^GS_SPAWN_KEY=/d' "$REALM_DIR/secrets/gs.env"
+printf 'GS_SPAWN_KEY=%s\n' "$(grep '^GATE_SIGNING_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2- | node tools/gatePublicKey.mjs)" >> "$REALM_DIR/secrets/gs.env"
+node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2-)"
+grep -qx "$REALM_CONFIG" .git/info/exclude || echo "$REALM_CONFIG" >> .git/info/exclude
 AS_DFO
 # GS_DECLARED is the game server's alone to read, written as dfo only when the caller names it
 if [ -n "$GS_DECLARED" ]; then
-  sudo -u dfo -H env GS_DECLARED="$GS_DECLARED" bash -euo pipefail -c 'sed -i "/^GS_DECLARED=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_DECLARED=%s\n" "$GS_DECLARED" >> /srv/dfo/beta/secrets/gs.env'
+  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" GS_DECLARED="$GS_DECLARED" bash -euo pipefail -c 'sed -i "/^GS_DECLARED=/d" "$F"; printf "GS_DECLARED=%s\n" "$GS_DECLARED" >> "$F"'
 fi
 # GS_MEMORY is the game server's alone to read, written the same way
 if [ -n "$GS_MEMORY" ]; then
-  sudo -u dfo -H env GS_MEMORY="$GS_MEMORY" bash -euo pipefail -c 'sed -i "/^GS_MEMORY=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_MEMORY=%s\n" "$GS_MEMORY" >> /srv/dfo/beta/secrets/gs.env'
+  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" GS_MEMORY="$GS_MEMORY" bash -euo pipefail -c 'sed -i "/^GS_MEMORY=/d" "$F"; printf "GS_MEMORY=%s\n" "$GS_MEMORY" >> "$F"'
 fi
 # GS_PLACES is the game server's alone to read, written as dfo only when the caller names it
 if [ -n "$GS_PLACES" ]; then
-  sudo -u dfo -H env GS_PLACES="$GS_PLACES" bash -euo pipefail -c 'sed -i "/^GS_PLACES=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_PLACES=%s\n" "$GS_PLACES" >> /srv/dfo/beta/secrets/gs.env'
+  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" GS_PLACES="$GS_PLACES" bash -euo pipefail -c 'sed -i "/^GS_PLACES=/d" "$F"; printf "GS_PLACES=%s\n" "$GS_PLACES" >> "$F"'
 fi
 # GS_CELL_PACE is the game server's alone to read, written the same way
 if [ -n "$GS_CELL_PACE" ]; then
-  sudo -u dfo -H env GS_CELL_PACE="$GS_CELL_PACE" bash -euo pipefail -c 'sed -i "/^GS_CELL_PACE=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_CELL_PACE=%s\n" "$GS_CELL_PACE" >> /srv/dfo/beta/secrets/gs.env'
+  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" GS_CELL_PACE="$GS_CELL_PACE" bash -euo pipefail -c 'sed -i "/^GS_CELL_PACE=/d" "$F"; printf "GS_CELL_PACE=%s\n" "$GS_CELL_PACE" >> "$F"'
 fi
 # GS_STAND_FAR is the game server's alone to read, written the same way
 if [ -n "$GS_STAND_FAR" ]; then
-  sudo -u dfo -H env GS_STAND_FAR="$GS_STAND_FAR" bash -euo pipefail -c 'sed -i "/^GS_STAND_FAR=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_STAND_FAR=%s\n" "$GS_STAND_FAR" >> /srv/dfo/beta/secrets/gs.env'
+  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" GS_STAND_FAR="$GS_STAND_FAR" bash -euo pipefail -c 'sed -i "/^GS_STAND_FAR=/d" "$F"; printf "GS_STAND_FAR=%s\n" "$GS_STAND_FAR" >> "$F"'
 fi
 # GS_AHEAD_M is the game server's alone to read, written the same way
 if [ -n "$GS_AHEAD_M" ]; then
-  sudo -u dfo -H env GS_AHEAD_M="$GS_AHEAD_M" bash -euo pipefail -c 'sed -i "/^GS_AHEAD_M=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_AHEAD_M=%s\n" "$GS_AHEAD_M" >> /srv/dfo/beta/secrets/gs.env'
+  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" GS_AHEAD_M="$GS_AHEAD_M" bash -euo pipefail -c 'sed -i "/^GS_AHEAD_M=/d" "$F"; printf "GS_AHEAD_M=%s\n" "$GS_AHEAD_M" >> "$F"'
 fi
 # Each law the caller names is written as dfo into the file of the side that reads it, and stays for later runs.
 # The account service's file is this box's only while the service runs here: across the line, vault-stack.sh names
@@ -287,27 +331,27 @@ while read -r name file takes; do
   said=${!name:-}
   [ "$file" != account.env ] || [ -z "${VAULT_AT:-}" ] || continue
   if [ -n "$said" ]; then
-    sudo -u dfo -H env N="$name" V="$said" F="$BETA/secrets/$file" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
+    sudo -u dfo -H env N="$name" V="$said" F="$REALM_DIR/secrets/$file" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
   fi
 done <<< "$LAWS"
 # A setting the staff page saved stands in its file over the deploy's config or unit (settingsDoor.mjs), so one the
 # caller names is written into that file too and is the one that runs.
 if [ -n "$GS_VITALS_SAID" ]; then
-  sudo -u dfo -H env V="$GS_VITALS_SAID" bash -euo pipefail -c 'sed -i "/^GS_VITALS=/d" /srv/dfo/beta/secrets/gs.env; printf "GS_VITALS=%s\n" "$V" >> /srv/dfo/beta/secrets/gs.env'
+  sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" V="$GS_VITALS_SAID" bash -euo pipefail -c 'sed -i "/^GS_VITALS=/d" "$F"; printf "GS_VITALS=%s\n" "$V" >> "$F"'
 fi
 if [ -z "$VAULT_AT" ]; then
   for said in "OWN_MODE=$OWN_MODE_SAID" "EVENT_KILLS=$EVENT_KILLS"; do
     [ -n "${said#*=}" ] || continue
-    sudo -u dfo -H env N="${said%%=*}" V="${said#*=}" F="$BETA/secrets/account.env" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
+    sudo -u dfo -H env N="${said%%=*}" V="${said#*=}" F="$REALM_DIR/secrets/account.env" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
   done
 fi
 # GS_BUILD is the game server's alone to read: the commit it runs, said as dfo, which owns the checkout
-sudo -u dfo -H env PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c 'f=/srv/dfo/beta/secrets/gs.env; on=$PAGE_GATE; if [ -z "$on" ]; then if grep -q "^GS_BUILD=" "$f"; then on=on; else on=off; fi; fi; sed -i "/^GS_BUILD=/d" "$f"; if [ "$on" = on ]; then printf "GS_BUILD=%s\n" "$(git -C /srv/dfo/app rev-parse HEAD)" >> "$f"; fi'
+sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c 'f="$F"; on=$PAGE_GATE; if [ -z "$on" ]; then if grep -q "^GS_BUILD=" "$f"; then on=on; else on=off; fi; fi; sed -i "/^GS_BUILD=/d" "$f"; if [ "$on" = on ]; then printf "GS_BUILD=%s\n" "$(git -C /srv/dfo/app rev-parse HEAD)" >> "$f"; fi'
 
 echo "== the relay's judge"
 # A relay whose homes are on with no judge to ask refuses every act and boots no record, so the run stops here,
 # before it stops or restarts any unit.
-sudo -u dfo -H bash -c "cd $APP && node infra/beta/relayPreflight.mjs --toml server/wrangler.beta.toml --env-file $BETA/secrets/relay.env --judge 127.0.0.1:$GS_JUDGE_PORT"
+sudo -u dfo -H bash -c "cd $APP && node infra/beta/relayPreflight.mjs --toml server/$REALM_CONFIG --env-file $REALM_DIR/secrets/relay.env --judge 127.0.0.1:$GS_JUDGE_PORT"
 
 echo "== a backup before the deploy"
 # The restarts below run the database's migrations and may move the relay's rooms, so a box that backs up
@@ -319,42 +363,42 @@ fi
 
 echo "== the development-mode units go"
 # wrangler dev's relay and its cron timers held the same ports and files the new units take.
-systemctl disable --now dfo-beta-relay.service dfo-beta-cron-minute.timer dfo-beta-cron-hour.timer >/dev/null 2>&1 || true
-rm -f /etc/systemd/system/dfo-beta-relay.service /etc/systemd/system/dfo-beta-cron-{minute,hour}.{service,timer}
+systemctl disable --now $REALM_UNIT-relay.service $REALM_UNIT-cron-minute.timer $REALM_UNIT-cron-hour.timer >/dev/null 2>&1 || true
+rm -f /etc/systemd/system/$REALM_UNIT-relay.service /etc/systemd/system/$REALM_UNIT-cron-{minute,hour}.{service,timer}
 
 echo "== the relay's rooms, laid out by process"
 # A room's owner is its id modulo the count, so the rooms move once from wrangler dev's one directory, and
 # again whenever the count changes. The copy before the first move is taken with nothing writing the state.
 migrate() { sudo -u dfo -H bash -c "cd $APP && node infra/relay/relayMigrate.mjs $*"; }
-laid=$(sed -n 's/.*"procs": *\([0-9]*\).*/\1/p' "$BETA/state/relay/layout.json" 2>/dev/null || true)
-if [ -z "$laid" ] && [ -d "$BETA/state/v3/do/daggerfall-online-Room" ]; then
-  systemctl stop dfo-beta-accounts dfo-beta-gs 2>/dev/null || true
-  [ -d "$BETA/state.before-procs" ] || cp -a "$BETA/state" "$BETA/state.before-procs"
-  migrate --from "$BETA/state/v3/do/daggerfall-online-Room" --to "$BETA/state/relay" --procs "$RELAY_PROCS"
+laid=$(sed -n 's/.*"procs": *\([0-9]*\).*/\1/p' "$REALM_DIR/state/relay/layout.json" 2>/dev/null || true)
+if [ -z "$laid" ] && [ -d "$REALM_DIR/state/v3/do/daggerfall-online-Room" ]; then
+  systemctl stop $REALM_UNIT-accounts $REALM_UNIT-gs 2>/dev/null || true
+  [ -d "$REALM_DIR/state.before-procs" ] || cp -a "$REALM_DIR/state" "$REALM_DIR/state.before-procs"
+  migrate --from "$REALM_DIR/state/v3/do/daggerfall-online-Room" --to "$REALM_DIR/state/relay" --procs "$RELAY_PROCS"
 elif [ -n "$laid" ] && [ "$laid" != "$RELAY_PROCS" ]; then
-  systemctl stop dfo-beta-relay.target
-  migrate --to "$BETA/state/relay" --procs "$RELAY_PROCS"
+  systemctl stop $REALM_UNIT-relay.target
+  migrate --to "$REALM_DIR/state/relay" --procs "$RELAY_PROCS"
 fi
-printf 'RELAY_PROCS=%s\nRELAY_ACCOUNTS=127.0.0.1:8787\nRELAY_JUDGE=127.0.0.1:%s\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$BETA/relay.conf"
-chown dfo:dfo "$BETA/relay.conf"
+printf 'RELAY_PROCS=%s\nRELAY_ACCOUNTS=127.0.0.1:8787\nRELAY_JUDGE=127.0.0.1:%s\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$REALM_DIR/relay.conf"
+chown dfo:dfo "$REALM_DIR/relay.conf"
 
 echo "== services"
 if [ -n "$VAULT_AT" ]; then
   # The account service runs on the VPS now, so its unit here goes and never starts again beside it, and the settings
   # door, which only it asks, goes with it.
-  systemctl disable --now dfo-beta-accounts dfo-beta-settings >/dev/null 2>&1 || true
-  rm -f /etc/systemd/system/dfo-beta-accounts.service /etc/systemd/system/dfo-beta-settings.service /etc/sudoers.d/dfo-beta-settings
+  systemctl disable --now $REALM_UNIT-accounts $REALM_UNIT-settings >/dev/null 2>&1 || true
+  rm -f /etc/systemd/system/$REALM_UNIT-accounts.service /etc/systemd/system/$REALM_UNIT-settings.service /etc/sudoers.d/$REALM_UNIT-settings
 else
 # The staff page's settings door (settingsDoor.mjs) writes a setting read at start into its file and restarts the units
 # that read it. dfo may restart those three units through sudo, and nothing else. A rule visudo refuses is never laid.
 door_rule=$(mktemp)
-printf 'dfo ALL=(root) NOPASSWD: /usr/bin/systemctl restart dfo-beta-gs.service, /usr/bin/systemctl restart dfo-beta-relay.target, /usr/bin/systemctl restart dfo-beta-accounts.service\n' > "$door_rule"
+printf 'dfo ALL=(root) NOPASSWD: /usr/bin/systemctl restart %s-gs.service, /usr/bin/systemctl restart %s-relay.target, /usr/bin/systemctl restart %s-accounts.service\n' "$REALM_UNIT" "$REALM_UNIT" "$REALM_UNIT" > "$door_rule"
 visudo -cqf "$door_rule"
-install -m 440 -o root -g root "$door_rule" /etc/sudoers.d/dfo-beta-settings
+install -m 440 -o root -g root "$door_rule" /etc/sudoers.d/$REALM_UNIT-settings
 rm -f "$door_rule"
-cat > /etc/systemd/system/dfo-beta-settings.service <<EOF
+cat > /etc/systemd/system/$REALM_UNIT-settings.service <<EOF
 [Unit]
-Description=Daggerfall Online beta: the staff page's settings door
+Description=Daggerfall Online $REALM: the staff page's settings door
 After=network-online.target
 Wants=network-online.target
 
@@ -363,7 +407,9 @@ User=dfo
 WorkingDirectory=$APP
 Environment=NODE_ENV=production
 Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT
-Environment=SETTINGS_DOOR_DIR=$BETA/secrets
+Environment=SETTINGS_DOOR_DIR=$REALM_DIR/secrets
+Environment=SETTINGS_DOOR_UNIT_PREFIX=$REALM_UNIT
+Environment=SETTINGS_DOOR_RELAY_TOML=server/$REALM_CONFIG
 ExecStart=/usr/local/bin/node infra/beta/settingsDoor.mjs
 Restart=always
 RestartSec=3
@@ -373,9 +419,9 @@ WantedBy=multi-user.target
 EOF
 
 # The account service's supervisor reads its secrets and hands them to its worker processes alone.
-cat > /etc/systemd/system/dfo-beta-accounts.service <<EOF
+cat > /etc/systemd/system/$REALM_UNIT-accounts.service <<EOF
 [Unit]
-Description=Daggerfall Online beta: the account service, a store and $ACCOUNT_PROCS workers
+Description=Daggerfall Online $REALM: the account service, a store and $ACCOUNT_PROCS workers
 After=network-online.target
 Wants=network-online.target
 
@@ -385,10 +431,10 @@ WorkingDirectory=$APP
 Environment=WRANGLER_SEND_METRICS=false
 Environment=NODE_ENV=production
 Environment=ACCOUNT_PROCS=$ACCOUNT_PROCS
-Environment=ACCOUNT_CONFIG=server-account/wrangler.beta.toml
-Environment=ACCOUNT_STATE=$BETA/state
-Environment=ACCOUNT_RUN_DIR=$BETA/run/accounts
-Environment=ACCOUNT_ENV_FILE=$BETA/secrets/account.env
+Environment=ACCOUNT_CONFIG=server-account/$REALM_CONFIG
+Environment=ACCOUNT_STATE=$REALM_DIR/state
+Environment=ACCOUNT_RUN_DIR=$REALM_DIR/run/accounts
+Environment=ACCOUNT_ENV_FILE=$REALM_DIR/secrets/account.env
 Environment=ACCOUNTS_RELAY_URL=http://127.0.0.1:8400
 Environment=ACCOUNT_MIGRATE=on
 Environment=ACCOUNT_SETTINGS_DOOR_URL=http://127.0.0.1:$SETTINGS_DOOR_PORT
@@ -405,46 +451,46 @@ EOF
 fi
 
 # One unit a relay process, so each restarts alone and keeps its own log.
-cat > /etc/systemd/system/dfo-beta-relay@.service <<EOF
+cat > /etc/systemd/system/$REALM_UNIT-relay@.service <<EOF
 [Unit]
-Description=Daggerfall Online beta: relay process %i
+Description=Daggerfall Online $REALM: relay process %i
 After=network-online.target
 Wants=network-online.target
-PartOf=dfo-beta-relay.target
+PartOf=$REALM_UNIT-relay.target
 
 [Service]
 User=dfo
 WorkingDirectory=$APP
-EnvironmentFile=$BETA/relay.conf
-EnvironmentFile=$BETA/secrets/relay.env
-ExecStartPre=/usr/local/bin/node infra/relay/relayConfig.mjs --proc %i --out $BETA/run/relay --state $BETA/state/relay --toml server/wrangler.beta.toml --env-file $BETA/secrets/relay.env
-ExecStart=$WORKERD serve $BETA/run/relay/p%i/relay.capnp
+EnvironmentFile=$REALM_DIR/relay.conf
+EnvironmentFile=$REALM_DIR/secrets/relay.env
+ExecStartPre=/usr/local/bin/node infra/relay/relayConfig.mjs --proc %i --out $REALM_DIR/run/relay --state $REALM_DIR/state/relay --toml server/$REALM_CONFIG --env-file $REALM_DIR/secrets/relay.env
+ExecStart=$WORKERD serve $REALM_DIR/run/relay/p%i/relay.capnp
 Restart=always
 RestartSec=2
 TimeoutStopSec=5
 LimitNOFILE=200000
 
 [Install]
-WantedBy=dfo-beta-relay.target
+WantedBy=$REALM_UNIT-relay.target
 EOF
-cat > /etc/systemd/system/dfo-beta-relay.target <<'EOF'
+cat > /etc/systemd/system/$REALM_UNIT-relay.target <<EOF
 [Unit]
-Description=Daggerfall Online beta: every relay process
+Description=Daggerfall Online $REALM: every relay process
 
 [Install]
 WantedBy=multi-user.target
 EOF
 
-cat > /etc/systemd/system/dfo-beta-gs.service <<EOF
+cat > /etc/systemd/system/$REALM_UNIT-gs.service <<EOF
 [Unit]
-Description=Daggerfall Online beta: the game server, $GS_WORKERS room workers
+Description=Daggerfall Online $REALM: the game server, $GS_WORKERS room workers
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 User=dfo
 WorkingDirectory=$APP
-EnvironmentFile=$BETA/secrets/gs.env
+EnvironmentFile=$REALM_DIR/secrets/gs.env
 Environment=NODE_ENV=production
 Environment=GS_WORKERS=$GS_WORKERS
 Environment=GS_HOST=127.0.0.1
@@ -453,9 +499,9 @@ Environment=GS_ENFORCE=$GS_ENFORCE
 Environment=GS_FOES=$GS_FOES
 Environment=GS_VITALS=$GS_VITALS
 Environment=GS_CHARACTERS=$GS_CHARACTERS
-Environment=GS_GRANT_AUDIENCE=beta
+Environment=GS_GRANT_AUDIENCE=$REALM_GRANT_AUDIENCE
 Environment=GS_HOME_URL=http://127.0.0.1:8400
-Environment=GS_FEED_DIR=$BETA/state/gs-feed
+Environment=GS_FEED_DIR=$REALM_DIR/state/gs-feed
 ExecStart=/usr/local/bin/node game-server/src/gameServer.js
 Restart=always
 RestartSec=3
@@ -468,18 +514,79 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-for u in /etc/systemd/system/dfo-beta-relay.target.wants/dfo-beta-relay@*.service; do
+for u in /etc/systemd/system/$REALM_UNIT-relay.target.wants/$REALM_UNIT-relay@*.service; do
   [ -e "$u" ] || continue
   n=${u##*@}; n=${n%.service}
-  [ "$n" -lt "$RELAY_PROCS" ] || systemctl disable --now "dfo-beta-relay@$n.service" >/dev/null 2>&1
+  [ "$n" -lt "$RELAY_PROCS" ] || systemctl disable --now "$REALM_UNIT-relay@$n.service" >/dev/null 2>&1
 done
-for n in $(seq 0 $((RELAY_PROCS - 1))); do systemctl enable "dfo-beta-relay@$n.service" >/dev/null 2>&1; done
+for n in $(seq 0 $((RELAY_PROCS - 1))); do systemctl enable "$REALM_UNIT-relay@$n.service" >/dev/null 2>&1; done
 # the settings door runs beside the account service, which alone asks it
-LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo dfo-beta-accounts dfo-beta-settings)
-systemctl enable dfo-beta-relay.target $LOCAL_ACCOUNTS dfo-beta-gs >/dev/null 2>&1
-systemctl restart $LOCAL_ACCOUNTS dfo-beta-gs
+LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo $REALM_UNIT-accounts $REALM_UNIT-settings)
+systemctl enable $REALM_UNIT-relay.target $LOCAL_ACCOUNTS $REALM_UNIT-gs >/dev/null 2>&1
+
+echo "== what restarts"
+# Each service's code as this checkout holds it, against the record of what it last started with.
+RUNNING_DIR=$REALM_DIR/running
+install -d -m 755 -o root -g root "$RUNNING_DIR"
+declare -A RUNNING_NOW=()
+while read -r service fingerprint; do RUNNING_NOW[$service]=$fingerprint; done < <(sudo -u dfo -H bash -c "cd $APP && node infra/beta/runningCode.mjs")
+units_of() { # service
+  case $1 in
+    relay) for n in $(seq 0 $((RELAY_PROCS - 1))); do printf '%s\n' "$REALM_UNIT-relay@$n.service"; done ;;
+    accounts) printf '%s\n' "$REALM_UNIT-accounts.service" ;;
+    gs) printf '%s\n' "$REALM_UNIT-gs.service" ;;
+  esac
+}
+every_unit_active() { # service
+  local unit
+  for unit in $(units_of "$1"); do systemctl is-active --quiet "$unit" || return 1; done
+}
+RESTARTING=()
+for service in relay accounts gs; do
+  [ "$service" != accounts ] || [ -z "$VAULT_AT" ] || continue
+  why=
+  if [ "$RESTART" = all ]; then
+    why="RESTART=all"
+  elif [ "$service" = relay ] && [ "$RELAY_FORCE" = 1 ]; then
+    why="RELAY_FORCE=1"
+  elif ! every_unit_active "$service"; then
+    why="it is not running"
+  elif [ "${RUNNING_NOW[$service]:-unknown}" = unknown ]; then
+    why="what it runs cannot be told"
+  elif [ "$(cat "$RUNNING_DIR/$service" 2>/dev/null)" != "${RUNNING_NOW[$service]}" ]; then
+    why="its code changed"
+  elif [ "${SETTINGS_BEFORE[$service]}" != "$(settings_print "$service")" ]; then
+    why="its settings changed"
+  fi
+  if [ -n "$why" ]; then
+    RESTARTING+=("$service")
+    echo "$service restarts: $why"
+  else
+    echo "$service keeps running: neither its code nor its settings changed"
+  fi
+done
+restarting() { [[ " ${RESTARTING[*]} " == *" $1 "* ]]; }
+# Every edit is in, so the staff page's door may save again, through a wait below too.
+[ -n "$VAULT_AT" ] || systemctl start $REALM_UNIT-settings
+
+# A relay that serves players restarts once no siege is live and every breach stands between trials (relay-hold.sh),
+# and the others wait with it, so the account service never signs ahead of the relay that checks it. RELAY_FORCE=1
+# skips the wait, and its stamp voids each breach opened before it. An unforced restart takes an old stamp off.
+relay_stamp() { # the stamp's moment in milliseconds, or nothing to take it off
+  sudo -u dfo -H env F="$REALM_DIR/secrets/relay.env" V="$1" bash -euo pipefail -c 'sed -i "/^EG_VOID_BEFORE=/d" "$F"; [ -z "$V" ] || printf "EG_VOID_BEFORE=%s\n" "$V" >> "$F"'
+}
+if restarting relay; then
+  if [ "$RELAY_FORCE" = 1 ]; then
+    relay_stamp "$(date +%s%3N)"
+  else
+    relay_stamp ''
+    if systemctl is-active --quiet $(units_of relay); then APP=$APP bash "$APP/infra/beta/relay-hold.sh"; fi
+  fi
+fi
+if restarting accounts; then systemctl restart $REALM_UNIT-accounts; fi
+if restarting gs; then systemctl restart $REALM_UNIT-gs; fi
 # Every relay process is PartOf the target, so this restarts them all.
-systemctl restart dfo-beta-relay.target
+if restarting relay; then systemctl restart $REALM_UNIT-relay.target; fi
 
 echo "== caddy"
 upstreams() { # first port, count
@@ -501,7 +608,7 @@ if [ -n "$VAULT_AT" ]; then
 fi
 # A request names its own address only from LOAD_FROM with the load key; every other is set to its peer's.
 # Caddy reads the key from its own environment, so the key is never in the Caddyfile.
-LOAD_ENV=$BETA/secrets/load.env
+LOAD_ENV=$REALM_DIR/secrets/load.env
 OWN_ADDRESS="request_header X-DFO-Load-Ip {remote_host}"
 if [ -n "$LOAD_FROM" ]; then
   [ -f "$LOAD_ENV" ] || (umask 077 && printf 'DFO_LOAD_KEY=%s\n' "$(openssl rand -hex 32)" > "$LOAD_ENV")
@@ -520,7 +627,7 @@ cat > /etc/caddy/Caddyfile <<EOF
 	respond @runtime 404
 }
 
-beta-accounts.daggerfalljs.dev {
+$ACCOUNTS_HOST {
 	import runtime_closed
 	$OWN_ADDRESS
 	reverse_proxy$ACCOUNTS {
@@ -544,7 +651,7 @@ http://:8787 {
 	}
 }
 
-beta-relay.daggerfalljs.dev {
+$RELAY_HOST {
 	import runtime_closed
 	reverse_proxy$RELAYS {
 		lb_policy least_conn
@@ -554,7 +661,7 @@ beta-relay.daggerfalljs.dev {
 	}
 }
 
-beta-gs.daggerfalljs.dev {
+$GAME_SERVER_HOST {
 	reverse_proxy 127.0.0.1:8790
 }
 
@@ -568,17 +675,20 @@ mkdir -p /etc/caddy/sites
 systemctl reload caddy
 
 echo "== waiting for the services"
+relay_processes_up() {
+  local n count=0
+  for n in $(seq 0 $((RELAY_PROCS - 1))); do
+    [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$((8400 + n))/health" || true)" != 200 ] || count=$((count + 1))
+  done
+  echo "$count"
+}
 for i in $(seq 1 90); do
   a=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:8787/v1/health || true)
-  r=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:8400/health || true)
-  [ "$a" = 200 ] && [ "$r" = 200 ] && break
+  up=$(relay_processes_up)
+  [ "$a" = 200 ] && [ "$up" = "$RELAY_PROCS" ] && break
   sleep 2
 done
-up=0
-for n in $(seq 0 $((RELAY_PROCS - 1))); do
-  [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$((8400 + n))/health" || true)" = 200 ] && up=$((up + 1))
-done
-echo "accounts $a, relay $r, relay processes up $up of $RELAY_PROCS"
+echo "accounts $a, relay processes up $up of $RELAY_PROCS"
 # The game server says on 127.0.0.1 how many of its room workers are up (game-server/src/health.js), 200 once all are.
 g=000
 gs=
@@ -589,9 +699,23 @@ for i in $(seq 1 60); do
   sleep 2
 done
 echo "game server: ${gs:-no answer}"
-systemctl is-active $LOCAL_ACCOUNTS dfo-beta-gs caddy
-journalctl -u dfo-beta-gs -n 3 --no-pager | cut -c1-150
+systemctl is-active $LOCAL_ACCOUNTS $REALM_UNIT-gs caddy
+journalctl -u $REALM_UNIT-gs -n 3 --no-pager | cut -c1-150
 if [ "$g" != 200 ]; then
   echo "== FAILED: the game server's room workers were not all up within two minutes: ${gs:-no answer}" >&2
   exit 1
+fi
+if [ "$a" != 200 ] || [ "$up" != "$RELAY_PROCS" ]; then
+  echo "== FAILED: the account service answered $a, and $up of $RELAY_PROCS relay processes were up, within three minutes" >&2
+  exit 1
+fi
+# What each restarted service runs now, for the next run to measure against. A start that failed above leaves its
+# record as it was, so the next run restarts it again.
+for service in "${RESTARTING[@]}"; do printf '%s\n' "${RUNNING_NOW[$service]:-unknown}" > "$RUNNING_DIR/$service"; done
+
+# Live's bot answers at the realm's accounts name, as Cloudflare's deploy points it each time. The services are up
+# whatever Discord says, so a refusal is only reported: Discord refuses until that name points at this box.
+if [ "$REALM" = live ] && [ -z "$VAULT_AT" ]; then
+  echo "== the Discord bot"
+  bash "$APP/infra/beta/discord-point.sh" || echo "== Discord was not pointed at $ACCOUNTS_HOST: run discord-point.sh once it answers here"
 fi

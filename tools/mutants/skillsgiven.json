@@ -185,8 +185,8 @@
   {
     "name": "SKG-21-a-served-answer-read-as-capped",
     "file": "src/net/renownTracker.js",
-    "old": "&& !data?.repeat && !data?.served;",
-    "new": "&& !data?.repeat;",
+    "old": "  const capped =\n    Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.repeat && !data?.served;",
+    "new": "  const capped = Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.repeat;",
     "tests": [
       "test/server/homerenown.test.js"
     ]

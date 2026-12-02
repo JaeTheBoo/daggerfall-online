@@ -50,9 +50,8 @@
 // beside the name, so nobody's level over their head is their own word
 // about themselves.
 //
-// PURE, and both ends import it: the account Worker bundles this file
-// (account-deploy.yml's path filter is held to its import graph), and
-// the client reads the same numbers. No clock, no DOM, no network.
+// PURE, and both ends import it: the account Worker bundles this file,
+// and the client reads the same numbers. No clock, no DOM, no network.
 // ═══════════════════════════════════════════════════════════════════
 
 import { RENOWN_MAX } from './identityToken.js';

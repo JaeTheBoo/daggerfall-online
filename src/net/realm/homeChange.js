@@ -70,7 +70,11 @@ export function changeValid(ch) {
     return false;
   return (
     // pieces the home laid on its own word (questKeptPieces.js piecesLaidIn): a piece by its id, a stack by its count
-    (ch.a === undefined || piecesPart(ch.a, (it) => record(it) && (idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0)))) &&
+    (ch.a === undefined ||
+      piecesPart(
+        ch.a,
+        (it) => record(it) && (idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0)),
+      )) &&
     (ch.x === undefined || piecesPart(ch.x, idOk)) &&
     (ch.b === undefined || piecesPart(ch.b, (it) => record(it) && idOk(it.uid))) &&
     (ch.m === undefined || piecesPart(ch.m, (it) => record(it) && idOk(it.uid))) &&

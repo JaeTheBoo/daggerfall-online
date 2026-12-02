@@ -19,7 +19,11 @@ export const theftKindOk = (k) => typeof k === 'string' && Object.hasOwn(THEFT_A
 export function theftFrameOk(m) {
   if (!m || typeof m !== 'object' || !theftKindOk(m.k) || !Array.isArray(m.ps)) return false;
   const at = THEFT_AT[m.k];
-  return m.ps.length > 0 && m.ps.length <= STOCK_ASKS_MAX && m.ps.every((/** @type {any} */ a) => stockAskOk(a) && a.pay === undefined && (a.at === undefined || at.test(a.at)));
+  return (
+    m.ps.length > 0 &&
+    m.ps.length <= STOCK_ASKS_MAX &&
+    m.ps.every((/** @type {any} */ a) => stockAskOk(a) && a.pay === undefined && (a.at === undefined || at.test(a.at)))
+  );
 }
 
 /** Whether `name` is a list a theft of kind `k` takes from, as the stock keys its lists (`shelf|seat|...`). @param {'shop' | 'house'} k @param {string} name */

@@ -12,7 +12,8 @@ import { t } from '../textManager.js';
 
 const no = (/** @type {string} */ text) => ({ ok: false, text });
 const refusedText = () => t('realm.act.refused', 'The realm refused this change. Try again later.');
-const unheldText = () => t('realm.service.unheld', 'The realm does not hold one of those pieces yet. Try again in a moment.');
+const unheldText = () =>
+  t('realm.service.unheld', 'The realm does not hold one of those pieces yet. Try again in a moment.');
 const cheapText = () => t('realm.service.cheap', 'The realm refused that price for this work.');
 const poorText = () => t('realm.service.poor', 'You do not have enough gold.');
 

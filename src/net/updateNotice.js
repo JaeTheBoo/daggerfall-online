@@ -9,9 +9,8 @@
 // different rhythms, and a notice that knew only one of them would be
 // wrong about the other:
 //
-//   THE RELAY (`server/`, a Cloudflare Worker + Durable Objects). Since
-//   SRV-N/CI it is deployed by `.github/workflows/relay-deploy.yml` on
-//   every push to main, but only when RELAY_VERSION has moved - so it
+//   THE RELAY (`server/`, a Worker with Durable Objects on live's box).
+//   A deploy restarts it only when RELAY_VERSION has moved - so it
 //   moves rarely, on the merges that change the relay's own law. When
 //   it does, every Durable Object restarts and every socket in the game
 //   drops at once. That is a SERVER RESTART in

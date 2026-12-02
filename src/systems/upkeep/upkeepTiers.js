@@ -35,7 +35,7 @@
 //
 // A LEAF: no imports, so the prefs shelf's load (uiPrefs.js), the switch and the laws read it without a cycle.
 // The shelf is on the entry's static path (test/render/boot2.test.js holds this a leaf there) and in the account Worker's
-// bundle (.github/workflows/account-deploy.yml names this file, test/server/accountdeploy.test.js's walk).
+// bundle (test/server/accountdeploy.test.js's walk).
 
 export const HORSE_CARE_OFF = 'off';
 /** The tiers in the Features bar's order - the gentlest first after Off, as Climates & Calories'. */

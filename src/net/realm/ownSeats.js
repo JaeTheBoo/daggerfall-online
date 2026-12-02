@@ -73,8 +73,7 @@ const creditsValid = (ev, key = 'c', skills = CREDIT_SKILLS) =>
   ev[key].length >= 1 &&
   ev[key].length <= REFEREE_CREDITS_MAX &&
   ev[key].every(
-    (/** @type {unknown} */ x) =>
-      Array.isArray(x) && x.length === 2 && skills.has(x[0]) && whole(x[1], LEVEL_MAX),
+    (/** @type {unknown} */ x) => Array.isArray(x) && x.length === 2 && skills.has(x[0]) && whole(x[1], LEVEL_MAX),
   );
 
 /** Whether a join, a leave or a pupil state is one: a seat's nonce, or the levels of the pupil and its mentor (0: none). @param {any} ev */

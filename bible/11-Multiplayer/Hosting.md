@@ -1,9 +1,8 @@
 # Hosting on our own boxes
 
 How the relay, the account service and the game server run on machines we rent, outside Cloudflare. The beta runs
-this way now. Live moves here only if a 2,000-player bot test shows it performs (the owner). Players meet this page's
-work as the beta's addresses: `beta.daggerfalljs.dev` for the page, `beta-relay`, `beta-accounts` and `beta-gs` for
-the services.
+this way now, and live runs the same way once it leaves Cloudflare. Players meet this page's work as each realm's
+addresses: `beta.daggerfalljs.dev` for the beta's page, `beta-relay`, `beta-accounts` and `beta-gs` for its services.
 
 ## How it works
 
@@ -22,52 +21,113 @@ Caddy at `10.66.0.2:8787` spreads the account service's workers. The dedicated b
 its relay processes. The relay and the game server still reach the account service at `127.0.0.1:8787`, which the
 dedicated box's Caddy sends across the line. Caddy starts after the line, since it binds sites to it.
 
-**Setup** is eight scripts, each safe to run again (`infra/beta/`). `box-base.sh` makes a box: packages, Node, Caddy,
+**Setup** is the scripts in `infra/beta/`, each safe to run again. `box-base.sh` makes a box: packages, Node, Caddy,
 the `dfo` user, the firewall, fail2ban and a GitHub deploy key. `box-tune.sh` raises the kernel's limits for
 thousands of sockets and paces them with BBR. `box-link.sh` makes the line, run on each box. `vault-stack.sh` makes
 the VPS's account service: its config, its unit and its site on the line. `beta-stack.sh` makes the dedicated box's
-services: keys, the beta's configs, the relay's rooms laid out for its count, the units and Caddy. With
+services: keys, the realm's configs, the relay's rooms laid out for its count, the units and Caddy. With
 `VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `beta-page.sh` points
-a new build at the beta, swaps it in and serves it. `grant-key.sh` gives the VPS the game server's grant
-key. `secret-door.sh` lets a workflow send the box the Discord client secret. Both boxes write their configs with
-`betaConfigs.mjs`.
+a new build at the realm, swaps it in and serves it. `grant-key.sh` gives the VPS the game server's grant
+key. `secret-door.sh` lets a workflow send the box the account service's secrets. Both boxes write their configs
+with `betaConfigs.mjs`.
+
+**Deploying live.** A push to main deploys live through `deploy.yml`: the verify, then the box job, which sends the
+commit through the box's deploy door (`deploy-door.sh` makes it; the key is `LIVE_DEPLOY_SSH_KEY`). Its one command takes
+only a commit of main that is not older than the box runs, on a clean checkout. It checks the commit out, runs
+`npm ci` where a lock file moved, then `beta-stack.sh` and `beta-page.sh --build`. The deploy runs as the unit
+`dfo-deploy`, so a cancelled run never stops it halfway, and a second deploy waits for the first. Then the job reads
+live's versions from its public names, and the site is published. A commit that moves `RELAY_VERSION` is swept with
+500 seeds a band first.
+
+**What a deploy restarts.** `beta-stack.sh` restarts a service only when its code or its start settings moved, or it
+is not running. `runningCode.mjs` names the files each service runs: what its entries import, its data and the lock
+files. The stack records each service's fingerprint once every service answers, so a start that failed is restarted
+by the next run. A relay restart drops every player, so it waits until no siege is live and every Elite Breach stands
+between trials (`relay-hold.sh`), and the others wait with it. `RELAY_FORCE=1`, or `force` on a run of `deploy.yml`
+by hand, restarts the relay at once and voids each breach opened before it. `RESTART=all` restarts every service. A
+count or mode the box runs with stays unless the caller names another.
+
+**Hand-run operations.** Four workflows run by hand read or change live's account database: `account-recovery`,
+`guild-grant`, `server-post` and `sd-clears`. Each step goes through the box's operation door (`operation-door.sh`
+makes it; the key is `LIVE_OPERATION_SSH_KEY`). The workflow sends the step's name and its inputs as `NAME=value`
+lines (`operation-call.sh`), never SQL. The door's one command lets in only a step `operations.mjs` names, with the
+inputs that step reads, each once and on one line. It waits out a running deploy, then runs `operations.mjs` as dfo
+with nothing else in its environment. That runs the step's tested tool from the deployed checkout and sends the
+statement to the account store's own D1 port, the one the service's workers reach the database by. The answer prints
+as `wrangler d1 execute --json` printed it, so each workflow's summary reads it unchanged.
 
 **Backups** of the box's state go to the CI box every 15 minutes and before each deploy (`infra/backup/`,
 `Backups.md`). **Live's accounts and saves** come off Cloudflare onto the box with `infra/live-move/`
 (`Live-Move.md`).
 
-**One box** runs the whole beta when `beta-stack.sh` has no `VAULT_AT`. The account service then runs beside the
+**Realms.** A box serves one realm: the beta or live. `REALM` (`beta` or `live`) names it on the stack's first run,
+which records it in `/srv/dfo/realm`. A later run that names none keeps it, and one that names the other stops, since
+two realms would share the box's ports. A box with no record serves the beta. `realm-retire.sh <realm>` takes a
+realm off a box: a kept snapshot first (`retire-<realm>`), then its units, its sudo rule and its sites, and the
+record last. Its folder stays, for a restore on another box. Each realm has its own folder (`/srv/dfo/<realm>`),
+units (`dfo-<realm>-*`), configs (`wrangler.<realm>.toml`) and served folders. The scripts that run from a copy, such
+as the backup client and the secret door, read the record each time.
+
+**Each realm's names** are in `realms.mjs`, the one table of them. The beta's are `beta.daggerfalljs.dev`,
+`beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`, `accounts`, `relay`, `gs` and
+`staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked. Each box's watch probes
+both realms' public names, wherever DNS points them.
+
+**One box** runs a whole realm when `beta-stack.sh` has no `VAULT_AT`. The account service then runs beside the
 relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`)
 go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `beta-page.sh` writes the
 page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
 `beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`, a worktree with
 its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page
-answers at `beta.daggerfalljs.dev`, and the staff page at `staff.beta.daggerfalljs.dev`, once those names point at
-the box.
+and the staff page answer at the realm's names once those point at the box.
 
 **The staff site.** `beta-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
-carries a policy of its own (`STAFF_POLICY`): only the site's own scripts run, it talks to itself and
-`beta-accounts` alone, and no page may frame it. It also says no referrer and no sniffing, and the page is never
-cached. The game's pages keep their headers as they were. The beta's word for the staff page is the file
+carries a policy of its own (`STAFF_POLICY`): only the site's own scripts run, it talks to itself and the realm's
+account service alone, and no page may frame it. It also says no referrer and no sniffing, and the page is never
+cached. The game's pages keep their headers as they were. The realm's word for the staff page is the file
 `/beta.js`, since the policy runs no inline script. The script that writes it runs from
 a folder `mktemp -d` makes, never a fixed path under `/tmp`.
 
-**Names from live.** `betaConfigs.mjs` blanks every staff, Discord and Patreon list in live's config, so no live
-name is staff on the beta. The title lists stay (`BETA_TITLE_LISTS`), since the beta holds live's players. Each
+**The Discord link.** The link to hand out is the page's `/discord`. Caddy sends it with a 302 to the account
+service's `/v1/discord`, which sends it on to `DISCORD_INVITE_URL` (`server-account/src/discordLink.js`). So a new
+invite is that one setting, and a link already handed out follows it. A 301 would not, since a browser keeps one.
+Only the bare path redirects: `/discord/` is the Discord sign-in's return page.
+
+**Names from live.** For the beta, `betaConfigs.mjs` blanks every staff, Discord and Patreon list in Cloudflare's
+config, so no live name is staff on the beta. The title lists stay (`BETA_TITLE_LISTS`), since the beta holds live's players. Each
 gives its players a title, a glyph or an aura, and nothing they may do. The Dungeon Master's and the Shadow Fang's
 lists stay blank, since their glyphs open staff commands. A list live's config gains later is blank on the beta
-until it is named there.
+until it is named there. The server's Discord invite stays, since it grants nothing.
 
 **The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
 leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
 cores; at 800, the relay used about 3. The VPS's 18 cores hold the account service's store and 8 workers, the page
 and the bots.
 
-**The beta is apart from live** by generated `wrangler.beta.toml` files, kept out of git. They hold the beta's own
-identity keys and addresses. Every staff and title list is blank, and Discord and Patreon are off. A live staff list
-left in would make whoever registers that name first staff. The beta's account config names the staff site's page,
-`STAFF_DISCORD_PAGE`, where its Discord sign-in comes back (`Staff-Page.md`).
+**Each realm is apart from Cloudflare** by generated `wrangler.<realm>.toml` files, kept out of git. They hold the
+realm's own identity keys and addresses. Where Discord is the only way in, a staff list grants no power
+(`titles.js` `powerList`): Discord's roles make the staff. A name a list holds is still one a new account never
+takes. Each account config names the staff site's page, `STAFF_DISCORD_PAGE`, where its Discord sign-in comes back
+(`Staff-Page.md`).
+
+**Live keeps every setting** of Cloudflare's two configs at Cloudflare's value: the staff lists, the Discord bot,
+Patreon, the shop, the Discord roles its events ping and the boss fights' `BOSS_BODY` line. Only the addresses
+change, to live's own. The beta blanks the staff lists but the title lists, the bot's and Patreon's settings and
+those roles, so it never speaks in live's server, and it counts boss fights' bodies. The beta lets in the holders of
+its roles. Live lets in any member of the Discord server (`DISCORD_LOGIN_ANY_MEMBER`). Both name the same admin
+roles. Each game server signs its grants for its own realm, so a grant opens in no other.
+
+**Live's secrets** are the ones Cloudflare's account deploy puts on the Worker: the Discord bot's token, Patreon's
+two, Stripe's two and `ANTHROPIC_API_KEY`. The `live-secrets` workflow, run by hand, sends them with the Discord
+client secret through the box's door (The Discord client secret, below). It finds the box by `LIVE_BOX_HOST` and
+`LIVE_BOX_HOST_KEY`, and logs in with `LIVE_DOOR_SSH_KEY`, a key of live's own. A secret the repository does not hold
+is left as the box has it. The door takes those six only on a box that serves live.
+
+**Live's Discord bot** answers at `https://accounts.daggerfalljs.dev/v1/discord/interactions`. `discord-point.sh`
+points the bot's application there and writes its commands, as Cloudflare's deploy does each time
+(`tools/discordModCommands.mjs --setup`). `beta-stack.sh` runs it after each live deploy. Discord asks the service
+before it keeps the address, so it is refused until live's names point at the box. Then run it by hand once.
 
 ### The relay
 
@@ -216,13 +276,14 @@ refuses a guest, a password and a recovery code (`server-account/src/discordLogi
 sign in beside Discord. That is for the hours of a load test, whose bots are guests, on the owner's word. No
 file keeps it: the next run that does not name it writes `only` again, and the run says which it wrote.
 
-**The Discord client secret.** The beta's Discord application keeps a secret, and the account service reads it as
+**The Discord client secret.** The realms' Discord application keeps a secret, and the account service reads it as
 `DISCORD_CLIENT_SECRET` from `secrets/account.env`. Without it, or with a wrong one, Discord refuses every sign-in.
 The repository's secret of the same name is the one copy. The `beta-discord-secret` workflow, run by hand, sends it
 to the box over SSH as `dfodoor`, the account `secret-door.sh` makes. That account's key runs one root command, which
 writes the secret into the file and restarts the account service. The workflow finds the box by the repository's
 variables `BETA_BOX_HOST` and `BETA_BOX_HOST_KEY`, and logs in with the secret `BETA_DOOR_SSH_KEY`. Run it after the
-application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too.
+application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too. The
+command reads `NAME=value` lines, and a bare line is this secret. One line it cannot take changes nothing.
 
 **The staff page's settings door.** While the account service runs on the box, `beta-stack.sh` also runs
 `dfo-beta-settings` (`infra/beta/settingsDoor.mjs`) as dfo on `127.0.0.1:8792`. The account service reaches it
@@ -237,6 +298,13 @@ the deploy's config and the units' own `Environment=` lines. A run that names `G
 `EVENT_KILLS` writes it into the same file, so the deploy's word is the one that runs. An account service setting
 the page saved also stands over `wrangler.toml`, so a later change there reaches the beta only once the page hands
 the setting back to the deploy's word. Across the line the door and its rule are removed.
+
+**What the door reads for the page.** Its look reads every value as the server that reads it runs it. The env
+file stands over the box's own lines: the unit's `Environment=` lines for the game server and the account service's
+supervisor, `relay.conf` for the relay. The relay's stand over the Worker config the stack writes in the checkout
+(`server/wrangler.beta.toml`). The account service reads its own config's values itself. For a secret the door
+answers only whether it is set.
+A name the files or units set that no list on the page describes is answered by name alone, never its value.
 
 **The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
 service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run
@@ -317,8 +385,9 @@ ended as it stands. Then the feeds send what they hold. The beta's unit gives th
 foes when its first seat is welcomed, steps them in the room's tick and judges each melee blow a seat claims. It
 rolls each foe's melee blow at the seat it hunts, too. The castle's 103 foes cost about 0.25 ms a tick on the dev
 machine. Without the flag the clients run the foes. The
-beta runs them: `beta-stack.sh` sets `GS_FOES=1` and `GS_ENFORCE=1` unless its caller says otherwise, and
-`betaConfigs.mjs` writes the relay's `BOSS_BODY` line with enforce on, so a boss's blow the count lands is a fall.
+realms run them: `beta-stack.sh` sets `GS_FOES=1` and `GS_ENFORCE=1` unless its caller says otherwise. The beta's
+relay config has the `BOSS_BODY` line with enforce on, so a boss's blow the count lands is a fall. Live keeps
+Cloudflare's line.
 `GS_VITALS` is how those dungeons count a player's health: `enforce`, the script's default, cuts what it cannot
 account for and calls a death at 0, and `measure` only logs (`Server-Combat.md`, A seat's vitals).
 

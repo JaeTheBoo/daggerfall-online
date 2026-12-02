@@ -82,6 +82,34 @@ const HOMONYMS = new Map([
   ['levelOf', "the captain's tree's level of a star (systems/naval/captainTree.js) vs a tile's zoom level on the held map past the Bay (ui/tamrielTiles.js)"],
   // SEA PATHS: a hull's mooring reach in metres (systems/naval/shipLife.js) vs a town fabric's open/shut reach flood (world/urban/townFabric.js).
   ['reachOf', "a hull's mooring reach in metres (systems/naval/shipLife.js) vs a town fabric's open/shut reach flood (world/urban/townFabric.js)"],
+  // The realm's homes and the game server: names each folder took for its own thing, none a DFU member.
+  ['ACT_KINDS', "the realm's judged act kinds and the keys each writes (net/realm/actKinds.js) vs a questline's act names by the kind they count as (systems/questlines/qlActs.js)"],
+  ['CRAFT_KINDS', "a craft writ's kind by the guild track it trains (net/craftWritLaw.js) vs the realm's craft act kinds (net/realm/actKinds.js)"],
+  ['GIFTS', "the gifts the account service gives and what each holds (net/giftLaw.js) vs the save's mark for each gift kind (net/realm/giftBook.js)"],
+  ['HOME_RETRY_MS', "a character home's vault commit tried again (net/realm/charHome.js) vs a town's homes asked again (systems/online/onlineHomes.js)"],
+  ['HOME_RETRY_MAX_MS', "the longest wait of a character home's vault commit (net/realm/charHome.js) vs of a town's homes ask (systems/online/onlineHomes.js)"],
+  ['PLACEMENTS', "the motor's placement calls the game server's shadow watches (scenes/gsShadowHost.js) vs the windmills' block placements (world/windmillMesh.js)"],
+  ['askService', "a counter's service asked of the realm with its price and lot (systems/counterServiceAsk.js) vs a service act asked and answered (systems/serviceAsk.js)"],
+  ['carriedBy', "whether a pose rode its carrier at its pace (net/realm/paceLaw.js) vs the point a moving platform carries between two poses (player/moverBody.js)"],
+  ['heldOf', "a held clock read off the wire (net/realm/heldClock.js) vs how many of a material a character holds (systems/materialsBag.js)"],
+  ['isAlly', "two FACTION.TXT records named allies (formats/factionFile.js) vs a body the game server says is the player's ally (scenes/gsAllies.js)"],
+  ['markedFoe', "whether a foe carries a grant's mark (scenes/grantOwed.js) vs the foe the No Escape set marked now (systems/sigil/sigilSetPowers.js)"],
+  ['questEnded', "a quest book with a quest ended (net/realm/questBook.js) vs whether a guided behaviour's quest has ended (systems/quest/questGuidance.js)"],
+  ['spreadOf', "the percentiles of a combat feel's samples (net/combatFeel.js) vs the points a stats screen moved (systems/statSpread.js)"],
+  ['stepAt', "a missile's step written into a kept record (ai/cover.js) vs a Drift step's top at a moment (net/eliteGates/egSpanLaw.js)"],
+  ['wearVerdict', "the home's verdict on a worn piece's wear (net/realm/pieceBook.js) vs the verdict on what a character wears (systems/wearLaw.js)"],
+  ['wornPieces', "the pieces a character's equip table wears (systems/loot/lootPowers.js) vs the pieces a worn list names (systems/wearLaw.js)"],
+  ['piecesOf', "a save's pieces by id (net/realm/pieceBook.js) vs how many pieces a list holds, a stack its own count (systems/stolenGoods.js)"],
+  ['poseIn', "a blow's pose on the Ketch Warden's bridge (net/ketch/ketchWarden.js) vs in the Hour's arena (net/superDungeon/sdRemnant.js)"],
+  ['wearOk', "a market listing's wear, 1 to 1,000 (net/marketLaw.js) vs a wear a frame or a book may say, 0 to its most (net/realm/pieceBookShape.js)"],
+  ['lineOf', "the vault line that commits a character (net/realm/charHome.js) vs a polyline's length along its points (scenes/wagon/wagonWardenShow.js)"],
+  ['levelOwed', "whether a character's sums owe a level below the cap (systems/levelUpAct.js) vs the ready-to-level latch the notice reads (ui/levelUp/levelNotice.js)"],
+  ['RETRY_MS', "the game server shadow's next token mint (scenes/gsShadowHost.js) vs a tutorial offered again (ui/tutorialPopup.js)"],
+  // The realm home host's doors keep the shape of the ones they wrap, so a caller takes either: a home character's
+  // boot, session and roll go through its home, anyone else's through the realm's own.
+  ['openRealmBoot', "the realm home host's boot door (scenes/realmHomeHost.js) vs the realm's own boot it wraps (systems/realmSaves.js)"],
+  ['createRealmSession', "the realm home host's session door (scenes/realmHomeHost.js) vs the realm's own session it wraps (systems/realmSaves.js)"],
+  ['createRollTracker', "the realm home host's roll door (scenes/realmHomeHost.js) vs the roll tracker it wraps (net/npcRollTracker.js)"],
 ]);
 
 test('audit24 wave24: no symbol is DECLARED in two modules without a reason', async () => {
@@ -193,6 +221,8 @@ test('audit24 wave24: the duplicate-declaration count does not grow', () => {
   // where main's deploy had gone red on it), the same deliberate edit: groundAt and groundHit, two things each, recorded
   // in HOMONYMS above. 47 at the merge of main into TESA (the Arena arc), the same deliberate edit: regionOf, arenaStanding
   // and levelOf, two things each, recorded in HOMONYMS above. 48 at SEA PATHS: reachOf, two things, recorded in HOMONYMS above.
+  // 73 with the realm's homes and the game server, the same deliberate edit: twenty-five names, two things each, recorded
+  // in HOMONYMS above (two more took their export off, read in their own module alone).
   const files = walk('src/');
   const decl = new Map();
   for (const f of files) {
@@ -203,8 +233,8 @@ test('audit24 wave24: the duplicate-declaration count does not grow', () => {
     }
   }
   const dupes = [...decl.entries()].filter(([, v]) => v.size > 1);
-  assert.ok(dupes.length <= 48,
-    `${dupes.length} symbols are declared in more than one module (the ratchet is 48):\n  `
+  assert.ok(dupes.length <= 73,
+    `${dupes.length} symbols are declared in more than one module (the ratchet is 73):\n  `
     + dupes.map(([n, v]) => `${n}  ${[...v].join(' ')}`).join('\n  '));
 });
 

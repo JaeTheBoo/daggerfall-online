@@ -11,7 +11,7 @@ export const SLICES = Object.freeze({
   crafts: 'page-rolled crafts',
   court: 'crimes the server saw, the arrest and the court',
   places: 'where a building is read: by its classic block or a town pack',
-  made: 'the account service\'s products, mends',
+  made: "the account service's products, mends",
   shelves: 'containers, prices, wagers',
   levels: 'skills, levels, Renown',
   declared: 'fights',
@@ -24,7 +24,8 @@ export const SLICES = Object.freeze({
 });
 
 /** A home's line with each run of one word said once and counted: sixteen `cap`s are `cap x16`. */
-export const squeeze = (/** @type {string} */ line) => line.replace(/\b(\w+)(?: \1\b)+/g, (run, w) => `${w} x${run.split(' ').length}`);
+export const squeeze = (/** @type {string} */ line) =>
+  line.replace(/\b(\w+)(?: \1\b)+/g, (run, w) => `${w} x${run.split(' ').length}`);
 
 /**
  * Runs `scenarios` (each `{ id, slice, side, what, run(ctx) }`) one after another on `ctx`. Answers a row each:
@@ -40,9 +41,26 @@ export async function runAll(scenarios, ctx, { only = null, said = () => {} } = 
     try {
       row = await s.run(ctx);
     } catch (e) {
-      row = { verdict: 'error', kept: '-', note: String(/** @type {any} */ (e)?.stack ?? e).split('\n').slice(0, 3).join(' | ') };
+      row = {
+        verdict: 'error',
+        kept: '-',
+        note: String(/** @type {any} */ (e)?.stack ?? e)
+          .split('\n')
+          .slice(0, 3)
+          .join(' | '),
+      };
     }
-    const out = { id: s.id, side: s.side, slice: s.slice, what: s.what, verdict: row.verdict, kept: row.kept ?? '-', note: row.note ?? '', gains: [...new Set((row.gains ?? []).map(squeeze))].slice(0, 6), ms: Math.round(performance.now() - t0) };
+    const out = {
+      id: s.id,
+      side: s.side,
+      slice: s.slice,
+      what: s.what,
+      verdict: row.verdict,
+      kept: row.kept ?? '-',
+      note: row.note ?? '',
+      gains: [...new Set((row.gains ?? []).map(squeeze))].slice(0, 6),
+      ms: Math.round(performance.now() - t0),
+    };
     rows.push(out);
     said(out);
   }
@@ -50,7 +68,8 @@ export async function runAll(scenarios, ctx, { only = null, said = () => {} } = 
 }
 
 /** A row as one line of a run's output. */
-export const rowLine = (/** @type {any} */ r) => `${r.side === 'cheat' ? 'CHEAT ' : 'HONEST'} ${r.verdict.padEnd(15)} ${r.slice.padEnd(8)} ${r.id.padEnd(24)} ${r.kept}${r.gains.length ? `  [${r.gains.join(' | ')}]` : ''}`;
+export const rowLine = (/** @type {any} */ r) =>
+  `${r.side === 'cheat' ? 'CHEAT ' : 'HONEST'} ${r.verdict.padEnd(15)} ${r.slice.padEnd(8)} ${r.id.padEnd(24)} ${r.kept}${r.gains.length ? `  [${r.gains.join(' | ')}]` : ''}`;
 
 /** The bad rows first: cheats that succeeded, then honest play refused, each by slice. */
 export function summaryOf(/** @type {any[]} */ rows) {
@@ -70,7 +89,9 @@ export function summaryOf(/** @type {any[]} */ rows) {
     honest: honest.length,
     kept: honest.filter((r) => r.verdict === 'kept').length,
     wronged: by(honest.filter((r) => r.verdict === 'wrongly refused')),
-    gaps: rows.filter((r) => r.verdict === 'gap' || r.verdict === 'error').map((r) => `${r.id} (${r.verdict}): ${r.note}`),
+    gaps: rows
+      .filter((r) => r.verdict === 'gap' || r.verdict === 'error')
+      .map((r) => `${r.id} (${r.verdict}): ${r.note}`),
   };
 }
 

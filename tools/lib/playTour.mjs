@@ -29,8 +29,13 @@ export const seconds = (at) => ((at - 100_000) / 1000).toFixed(2);
 /** What a bot did and heard, for a failed scenario's message and a traced run. */
 export function story(stage, bot) {
   const seat = stage.seat(bot);
-  const claims = count(bot.claims, (c) => (c.verdict ? (c.verdict.granted > 0 ? 'granted' : `refused:${c.verdict.refused ?? 0}`) : c.lost ? 'lost' : 'no word'));
-  const casts = [...bot.casts.values()].map((c) => `${c.spell.name}${c.gift ? `>${c.gift}` : ''}${c.verdict ? (c.verdict.no ? ':refused' : `:${c.blows.length}`) : ':no word'}`);
+  const claims = count(bot.claims, (c) =>
+    c.verdict ? (c.verdict.granted > 0 ? 'granted' : `refused:${c.verdict.refused ?? 0}`) : c.lost ? 'lost' : 'no word',
+  );
+  const casts = [...bot.casts.values()].map(
+    (c) =>
+      `${c.spell.name}${c.gift ? `>${c.gift}` : ''}${c.verdict ? (c.verdict.no ? ':refused' : `:${c.blows.length}`) : ':no word'}`,
+  );
   // each kind of line once, its numbers left out, so a long run's story stays a story
   const lines = [...new Set(stage.linesOf(bot).map((l) => l.replace(/-?\d+(\.\d+)?/g, 'N')))];
   return [
@@ -40,8 +45,17 @@ export function story(stage, bot) {
     `  skips ${JSON.stringify(bot.skips)}`,
     `  verdicts ${JSON.stringify(count(bot.verdicts, (v) => `${v.kind}${v.no ? ':refused' : v.d > 0 ? ':hit' : ':miss'}`))}`,
     `  harms ${JSON.stringify(count(bot.harms, (h) => `${h.how}${h.arrow ? ':arrow' : ''}${h.held ? (h.asked ? ':asked' : ':unasked') : ''}`))}`,
-    `  foe spells ${bot.harms.filter((h) => h.sp != null).map((h) => `${seconds(h.at)}s sp${h.sp} dmg${h.dmg} o${h.sv?.o} ${JSON.stringify(h.sv?.fx ?? null)}`).join('; ')}`,
-    `  claims ${JSON.stringify(claims)}; held foes ${bot.held.size}: ${[...bot.held.values()].slice(-6).map((h) => `${h.key ?? `ask ${h.n}`}${h.dead ? ' dead' : ''}${h.gone ? ' gone' : ''}${h.lost != null ? ' lost' : ''} pieces ${h.pieces}`).join(', ')}`,
+    `  foe spells ${bot.harms
+      .filter((h) => h.sp != null)
+      .map((h) => `${seconds(h.at)}s sp${h.sp} dmg${h.dmg} o${h.sv?.o} ${JSON.stringify(h.sv?.fx ?? null)}`)
+      .join('; ')}`,
+    `  claims ${JSON.stringify(claims)}; held foes ${bot.held.size}: ${[...bot.held.values()]
+      .slice(-6)
+      .map(
+        (h) =>
+          `${h.key ?? `ask ${h.n}`}${h.dead ? ' dead' : ''}${h.gone ? ' gone' : ''}${h.lost != null ? ' lost' : ''} pieces ${h.pieces}`,
+      )
+      .join(', ')}`,
     `  casts ${casts.length}: ${casts.slice(-12).join(', ')}`,
     `  server lines (${lines.length}): ${lines.slice(0, 12).join(' | ') || 'none'}`,
   ].join('\n');
@@ -56,13 +70,19 @@ export function honest(t, stage, { but = [], allow = [] } = {}) {
   const left = stage.violations.filter((v) => !but.includes(v.kind));
   if (TRACE || left.length) for (const bot of stage.bots) t.diagnostic(story(stage, bot));
   if (TRACE) t.diagnostic(`server log:\n${stage.lines.map((l) => `[${seconds(l.at)}] ${l.line}`).join('\n')}`);
-  assert.equal(left.length, 0, `${left.length} breaches:\n${left.map((v) => `[${seconds(v.at)} s] ${v.kind}${v.bot ? ` (${v.bot})` : ''}: ${v.detail}`).join('\n')}\n${stage.bots.map((b) => story(stage, b)).join('\n')}`);
+  assert.equal(
+    left.length,
+    0,
+    `${left.length} breaches:\n${left.map((v) => `[${seconds(v.at)} s] ${v.kind}${v.bot ? ` (${v.bot})` : ''}: ${v.detail}`).join('\n')}\n${stage.bots.map((b) => story(stage, b)).join('\n')}`,
+  );
 }
 
 /** The breaches a scenario's end finds, as lines, where the scenario itself reports them and does not fail on them. */
 export function breaches(stage, { but = [], allow = [] } = {}) {
   stage.audit({ allow });
-  return stage.violations.filter((v) => !but.includes(v.kind)).map((v) => `[${seconds(v.at)} s] ${v.kind}${v.bot ? ` (${v.bot})` : ''}: ${v.detail}`);
+  return stage.violations
+    .filter((v) => !but.includes(v.kind))
+    .map((v) => `[${seconds(v.at)} s] ${v.kind}${v.bot ? ` (${v.bot})` : ''}: ${v.detail}`);
 }
 
 /** The body is placed beside a foe as a Recall would place it: `metres` off, on a floor, the foe in sight. */
@@ -120,7 +140,8 @@ export async function loots(stage, bot, canon, feet) {
 }
 
 /** A claim as a line: what it asked for and what came of it. */
-export const claimLine = (c) => `${c.k} ${JSON.stringify(c.place)} x${c.n}: ${c.verdict ? (c.verdict.granted > 0 ? `granted ${c.verdict.granted}` : `refused (${c.verdict.refused ?? 'no reason said'})`) : 'no verdict'}`;
+export const claimLine = (c) =>
+  `${c.k} ${JSON.stringify(c.place)} x${c.n}: ${c.verdict ? (c.verdict.granted > 0 ? `granted ${c.verdict.granted}` : `refused (${c.verdict.refused ?? 'no reason said'})`) : 'no verdict'}`;
 
 /**
  * The bot stands a foe of species `m` on `at` for the server to hold, and the scenario waits until the server

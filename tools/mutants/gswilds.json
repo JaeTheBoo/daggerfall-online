@@ -1,256 +1,256 @@
 [
- {
-  "name": "GSWILDS-a-towns-ground-is-scaled",
-  "file": "game-server/src/wilds.js",
-  "old": "  if (!wild) return null;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-ground-is-the-pages-word",
-  "file": "game-server/src/wilds.js",
-  "old": "  const wild = ground == null ? ask.wild === true : !ground;\n",
-  "new": "  const wild = ask.wild === true;\n",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-past-the-bay-is-all-wilderness",
-  "file": "game-server/src/wilds.js",
-  "old": "  const wild = ground == null ? ask.wild === true : !ground;\n",
-  "new": "  const wild = !ground;\n",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-bays-map-is-read-past-the-bay",
-  "file": "game-server/src/wilds.js",
-  "old": "  if (!inBay(px, py)) return null;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-a-whole-pixel-is-a-towns-ground",
-  "file": "game-server/src/wilds.js",
-  "old": "isInLocationRect(x, z, locationWorldRect(location, px, py)) : false;",
-  "new": "true : false;",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-it-is-always-day",
-  "file": "game-server/src/wilds.js",
-  "old": "night: isNight(skyClassicMinutes(wallMs)) };",
-  "new": "night: false };",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-hours-share-is-the-days",
-  "file": "game-server/src/wilds.js",
-  "old": "wildernessShare(terms.night)",
-  "new": "wildernessShare(false)",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-place-is-no-place",
-  "file": "game-server/src/wilds.js",
-  "old": "placeVeteran(wildernessThreat(terms.night))",
-  "new": "0",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-build-wears-no-scaling",
-  "file": "src/systems/dungeon/foeMarks.js",
-  "old": "  applyProgressionScaling(entity, e?.scaling ?? null);\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-ask-is-given-no-terms",
-  "file": "game-server/src/restEncounters.js",
-  "old": "    const wilds = led ? wildsTermsOf(this.room.level, seat, ask, this.room.loot.clock()) : null;\n",
-  "new": "    const wilds = null;\n",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-a-cell-holds-no-map",
-  "file": "game-server/src/levels.js",
-  "old": ", arena2: files.arena2 ?? null, maps: files.maps ?? null };\n}\n",
-  "new": ", arena2: files.arena2 ?? null, maps: null };\n}\n",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-page-names-no-wilderness",
-  "file": "src/scenes/gsLedHost.js",
-  "old": "...(pool.wild?.(f) && !isAlly(f) ? { wl: 1 } : {}) };",
-  "new": "};",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-pool-knows-no-wilds",
-  "file": "src/scenes/exteriorFoes.js",
-  "old": "    wild: (f) => !!f.entity?.progression,",
-  "new": "    wild: () => false,",
-  "tests": [
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-wire-takes-any-word-of-the-wilds",
-  "file": "src/net/gsWire.js",
-  "old": "  if ([frame.z, frame.q, frame.wl, frame.cy].some((v) => v != null && v !== 1)) return null;\n",
-  "new": "  if ([frame.z, frame.q, frame.cy].some((v) => v != null && v !== 1)) return null;\n",
-  "tests": [
-   "test/server/gameserver_asked.test.js"
-  ]
- },
- {
-  "name": "GSWILDS-the-wire-drops-the-word-of-the-wilds",
-  "file": "src/net/gsWire.js",
-  "old": ", ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy",
-  "new": ", ...(frame.cy",
-  "tests": [
-   "test/server/gameserver_asked.test.js",
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-a-record-that-names-its-level-is-scaled",
-  "file": "game-server/src/foes.js",
-  "old": "    if (!asTold && e.level == null) {\n",
-  "new": "    if (!asTold) {\n",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-a-led-foe-is-scaled-as-a-dungeons",
-  "file": "game-server/src/foes.js",
-  "old": "    if (!asTold && e.level == null) {\n",
-  "new": "    if (e.level == null) {\n",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-a-rests-encounter-is-the-seats",
-  "file": "game-server/src/foes.js",
-  "old": "const who = e.encounter || !this.scaleFor ? null : e.allied",
-  "new": "const who = !this.scaleFor ? null : e.allied",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-an-ally-answers-the-hero",
-  "file": "game-server/src/foes.js",
-  "old": "e.allied ? { ...this.scaleFor, hero: null } : this.scaleFor;",
-  "new": "this.scaleFor;",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-the-room-stands-for-no-seat",
-  "file": "game-server/src/foes.js",
-  "old": "    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
-  "new": "",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-the-last-seat-in-is-the-rooms",
-  "file": "game-server/src/foes.js",
-  "old": "    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
-  "new": "    this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-the-welcome-names-no-seat",
-  "file": "game-server/src/seats.js",
-  "old": "room.foes.stand(seat.level, seat).catch(",
-  "new": "room.foes.stand(seat.level).catch(",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-no-hero-is-answered",
-  "file": "game-server/src/seatChallenge.js",
-  "old": "hero: threat.damage > 1 || threat.health > 1 ? threat : null };",
-  "new": "hero: null };",
-  "tests": [
-   "test/server/gameserver_challenge.test.js",
-   "test/server/gameserver_cellpage.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-renown-pays-nothing",
-  "file": "game-server/src/seatChallenge.js",
-  "old": "tally?._mentor ? null : (seat?.renown ?? null)",
-  "new": "null",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-the-build-reads-no-hero",
-  "file": "game-server/src/seatChallenge.js",
-  "old": "terms.place, who?.hero ?? null);",
-  "new": "terms.place, null);",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-the-build-reads-no-standing",
-  "file": "game-server/src/seatChallenge.js",
-  "old": "progressionScaling(who?.standing ?? null, who ? terms.share : 0,",
-  "new": "progressionScaling(null, who ? terms.share : 0,",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-the-dungeon-has-no-share",
-  "file": "game-server/src/seatChallenge.js",
-  "old": "who ? terms.share : 0,",
-  "new": "0,",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- },
- {
-  "name": "GSSCALE-the-place-is-no-place",
-  "file": "game-server/src/seatChallenge.js",
-  "old": "terms.place, who?.hero ?? null);",
-  "new": "0, who?.hero ?? null);",
-  "tests": [
-   "test/server/gameserver_challenge.test.js"
-  ]
- }
+  {
+    "name": "GSWILDS-a-towns-ground-is-scaled",
+    "file": "game-server/src/wilds.js",
+    "old": "  if (!wild) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-ground-is-the-pages-word",
+    "file": "game-server/src/wilds.js",
+    "old": "  const wild = ground == null ? ask.wild === true : !ground;\n",
+    "new": "  const wild = ask.wild === true;\n",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-past-the-bay-is-all-wilderness",
+    "file": "game-server/src/wilds.js",
+    "old": "  const wild = ground == null ? ask.wild === true : !ground;\n",
+    "new": "  const wild = !ground;\n",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-bays-map-is-read-past-the-bay",
+    "file": "game-server/src/wilds.js",
+    "old": "  if (!inBay(px, py)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-a-whole-pixel-is-a-towns-ground",
+    "file": "game-server/src/wilds.js",
+    "old": "isInLocationRect(x, z, locationWorldRect(location, px, py)) : false;",
+    "new": "true : false;",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-it-is-always-day",
+    "file": "game-server/src/wilds.js",
+    "old": "night: isNight(skyClassicMinutes(wallMs)) };",
+    "new": "night: false };",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-hours-share-is-the-days",
+    "file": "game-server/src/wilds.js",
+    "old": "wildernessShare(terms.night)",
+    "new": "wildernessShare(false)",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-place-is-no-place",
+    "file": "game-server/src/wilds.js",
+    "old": "placeVeteran(wildernessThreat(terms.night))",
+    "new": "0",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-build-wears-no-scaling",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  applyProgressionScaling(entity, e?.scaling ?? null);\n  if (!elite) applyChampion(entity, e?.champion);",
+    "new": "  if (!elite) applyChampion(entity, e?.champion);",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-ask-is-given-no-terms",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    const wilds = led ? wildsTermsOf(this.room.level, seat, ask, this.room.loot.clock()) : null;\n",
+    "new": "    const wilds = null;\n",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-a-cell-holds-no-map",
+    "file": "game-server/src/levels.js",
+    "old": ", arena2: files.arena2 ?? null, maps: files.maps ?? null };\n}\n",
+    "new": ", arena2: files.arena2 ?? null, maps: null };\n}\n",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-page-names-no-wilderness",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "...(pool.wild?.(f) && !isAlly(f) ? { wl: 1 } : {}) };",
+    "new": "};",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-pool-knows-no-wilds",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "    wild: (f) => !!f.entity?.progression,",
+    "new": "    wild: () => false,",
+    "tests": [
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-wire-takes-any-word-of-the-wilds",
+    "file": "src/net/gsWire.js",
+    "old": "  if ([frame.z, frame.q, frame.wl, frame.cy].some((v) => v != null && v !== 1)) return null;\n",
+    "new": "  if ([frame.z, frame.q, frame.cy].some((v) => v != null && v !== 1)) return null;\n",
+    "tests": [
+      "test/server/gameserver_asked.test.js"
+    ]
+  },
+  {
+    "name": "GSWILDS-the-wire-drops-the-word-of-the-wilds",
+    "file": "src/net/gsWire.js",
+    "old": ", ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy",
+    "new": ", ...(frame.cy",
+    "tests": [
+      "test/server/gameserver_asked.test.js",
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-a-record-that-names-its-level-is-scaled",
+    "file": "game-server/src/foes.js",
+    "old": "    if (!asTold && e.level == null) {\n",
+    "new": "    if (!asTold) {\n",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-a-led-foe-is-scaled-as-a-dungeons",
+    "file": "game-server/src/foes.js",
+    "old": "    if (!asTold && e.level == null) {\n",
+    "new": "    if (e.level == null) {\n",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-a-rests-encounter-is-the-seats",
+    "file": "game-server/src/foes.js",
+    "old": "const who = e.encounter || !this.scaleFor ? null : e.allied",
+    "new": "const who = !this.scaleFor ? null : e.allied",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-an-ally-answers-the-hero",
+    "file": "game-server/src/foes.js",
+    "old": "e.allied ? { ...this.scaleFor, hero: null } : this.scaleFor;",
+    "new": "this.scaleFor;",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-the-room-stands-for-no-seat",
+    "file": "game-server/src/foes.js",
+    "old": "    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-the-last-seat-in-is-the-rooms",
+    "file": "game-server/src/foes.js",
+    "old": "    if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
+    "new": "    this.scaleFor = seat ? seatScaleOf(seat) : null;\n",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-the-welcome-names-no-seat",
+    "file": "game-server/src/seats.js",
+    "old": "room.foes.stand(seat.level, seat).catch(",
+    "new": "room.foes.stand(seat.level).catch(",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-no-hero-is-answered",
+    "file": "game-server/src/seatChallenge.js",
+    "old": "hero: threat.damage > 1 || threat.health > 1 ? threat : null };",
+    "new": "hero: null };",
+    "tests": [
+      "test/server/gameserver_challenge.test.js",
+      "test/server/gameserver_cellpage.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-renown-pays-nothing",
+    "file": "game-server/src/seatChallenge.js",
+    "old": "tally?._mentor ? null : (seat?.renown ?? null)",
+    "new": "null",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-the-build-reads-no-hero",
+    "file": "game-server/src/seatChallenge.js",
+    "old": "terms.place, who?.hero ?? null);",
+    "new": "terms.place, null);",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-the-build-reads-no-standing",
+    "file": "game-server/src/seatChallenge.js",
+    "old": "progressionScaling(who?.standing ?? null, who ? terms.share : 0,",
+    "new": "progressionScaling(null, who ? terms.share : 0,",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-the-dungeon-has-no-share",
+    "file": "game-server/src/seatChallenge.js",
+    "old": "who ? terms.share : 0,",
+    "new": "0,",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  },
+  {
+    "name": "GSSCALE-the-place-is-no-place",
+    "file": "game-server/src/seatChallenge.js",
+    "old": "terms.place, who?.hero ?? null);",
+    "new": "0, who?.hero ?? null);",
+    "tests": [
+      "test/server/gameserver_challenge.test.js"
+    ]
+  }
 ]

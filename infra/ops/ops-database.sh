@@ -10,9 +10,11 @@ TEXTFILE_DIRECTORY=/var/lib/prometheus/node-exporter
 FILES_OUTPUT_FILE=$TEXTFILE_DIRECTORY/dfo_database.prom
 CONTENTS_OUTPUT_FILE=$TEXTFILE_DIRECTORY/dfo_database_contents.prom
 INTERVAL_SECONDS=60
-# The folders of infra/backup/backup-client.sh: the state it backs up, its copy of that state, and its lock.
-BETA_DIRECTORY=/srv/dfo/beta
-STATE_DIRECTORY=$BETA_DIRECTORY/state
+# The folders of infra/backup/backup-client.sh: the state it backs up, its copy of that state, and its lock. The
+# state is the realm's the box serves (infra/beta/realm.sh records it; a box with no record serves the beta).
+REALM=$(cat /srv/dfo/realm 2>/dev/null || echo beta)
+REALM_DIRECTORY=/srv/dfo/$REALM
+STATE_DIRECTORY=$REALM_DIRECTORY/state
 WORK_DIRECTORY=/var/lib/dfo-backup
 STAGE_DIRECTORY=$WORK_DIRECTORY/stage
 BACKUP_LOCK_FILE=$WORK_DIRECTORY/lock
@@ -188,6 +190,8 @@ if [ "${1:-}" = --once ]; then
   exit "$status"
 fi
 while true; do
+  # A box that now serves another realm starts again, to read that realm's folder.
+  [ "$(cat /srv/dfo/realm 2>/dev/null || echo beta)" = "$REALM" ] || exec "$0" "$@"
   write_once || echo "could not write the database figures to $TEXTFILE_DIRECTORY"
   sleep "$INTERVAL_SECONDS"
 done

@@ -54,8 +54,8 @@ on:
   push:
     tags:
       - 'app-v*'
-  # A merge to main is released once deploy.yml has passed on it. That run verified the commit and published the site
-  # from it, so the release builds the same commit and does not verify it again. A deploy run by hand cuts no release.
+  # A merge to main is released once deploy.yml has passed on it. That run verified the commit, deployed live's box and
+  # published the site from it, so the release builds the same commit and does not verify it again. A deploy run by hand cuts no release.
   workflow_run:
     workflows: [deploy]
     types: [completed]

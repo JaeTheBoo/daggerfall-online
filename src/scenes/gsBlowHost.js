@@ -18,7 +18,7 @@ import { bloodCentre } from './hitEffects.js';
 import { playerWeaponHitEntity } from '../systems/worldTick.js';
 import { zeroDamageHitSound, playFoeVoice, enemyPainVoice } from './hostCombat.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
-import { GS_BLOW_REFUSED_TEXT } from '../systems/gsWords.js';
+import { gsBlowRefusedText } from '../systems/gsWords.js';
 import { gsSwingTerms } from '../net/gsSwingTerms.js';
 
 /** How long a swing waits for its verdict before it is forgotten: a frame the wire lost answers nothing. */
@@ -200,7 +200,7 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
  * reads one line for the first of each run, until a blow is judged again.
  */
 function refusedBlow() {
-  if (refusals++ === 0) setMidScreenText(GS_BLOW_REFUSED_TEXT);
+  if (refusals++ === 0) setMidScreenText(gsBlowRefusedText());
   return true;
 }
 

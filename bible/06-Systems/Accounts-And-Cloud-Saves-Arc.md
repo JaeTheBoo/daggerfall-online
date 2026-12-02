@@ -133,6 +133,11 @@ it the one way in, for a Discord account that holds one of `DISCORD_LOGIN_ROLES`
 guest, password and recovery sign-ins are refused, and an account acts only while Discord's word on its role is under
 a day old (`discord-again` sends it to ask again). Unset, the service is as it was.
 
+**Any member.** With `DISCORD_LOGIN_ANY_MEMBER = "on"` beside `"only"`, any member of the server gets in, and no role
+list is needed. A member still in the server's screening is refused as a non-member (`discord-member`). Each renewal
+asks again, so a member who left the server is refused at the next one. An Admin still comes from
+`DISCORD_ADMIN_ROLES` alone. Any other word leaves the role list deciding.
+
 **The Staff Panel.** The panel's doors (`server-account/src/staff.js`) take no game session, so each one asks the
 same check itself (`staffDiscordRefusal`). Where Discord is the only way in, a staff member signs in to the panel,
 enrols a key and acts there only while their own account passes it. The refusal is `discord-only` or
@@ -153,6 +158,13 @@ renewal, and `titles.js` `discordAdmin` reads it only where Discord is the only 
 asks Discord again, so the stored word makes nobody an Admin. A renewal Discord refuses (the role or the member gone,
 the token taken back) sets it to 0 along with dropping the token. `players.discord_staff` keeps the staff page's
 position roles the same way (`Staff-Page.md`, Staff positions); they open parts of the staff page and no power here.
+
+**The QA Testers' title.** `players.discord_tester` keeps Discord's word on the tester roles (`DISCORD_TESTER_ROLES`)
+the same way: written at each sign-in and renewal, and set to 0 by a renewal Discord refuses. Where Discord is the
+only way in, a holder holds the title The Prototype (`titles.js` `discordTester`). It is a title only and gives no
+power. A role taken away ends it at the next renewal, within a day. Beta and live both name the QA Tester role
+(`infra/beta/betaConfigs.mjs` `BETA_DISCORD.testers`). The title's plate is a storm with blue lightning arcing
+through it, behind black letters edged in white (`src/ui/titleFlame.js` `paintLightning`).
 
 **Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day,
 and so does the game for an account with a staff power of its own, `discord_admin` or `staff_mod`

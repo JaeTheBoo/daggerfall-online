@@ -355,7 +355,13 @@ The binding handle is invalid. of sworn one uid=197610(Mcdoodle) gid=197121 grou
 const errandAdopt = (id, at) => (s, due, pl, v) =>
   revenantCompanionUpdate(_player, id, (c) => {
     if (c.state !== 'errand' || c.errand?.at !== at) return;
-    c.errand = { ...c.errand, hid: s, due, ...(errandPlace(pl) ? { place: pl } : {}), ...(isVenture(v) ? { venture: v } : {}) };
+    c.errand = {
+      ...c.errand,
+      hid: s,
+      due,
+      ...(errandPlace(pl) ? { place: pl } : {}),
+      ...(isVenture(v) ? { venture: v } : {}),
+    };
   });
 /** RECALLED before its errand is done: back at once with nothing, and worn from the road - resting a rest's length
  *  (AUDIT RVN F8: a recall that cost nothing re-rolled an errand's seed for free). Answers whether it was abroad. */

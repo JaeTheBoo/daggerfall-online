@@ -1,0 +1,110 @@
+[
+  {
+    "name": "BOX-DEPLOY-a-service-restarted-that-did-not-move",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "    why=\"its code changed\"",
+    "new": "    why=\"its code changed\"; RESTARTING+=(gs)",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-an-old-stamp-kept",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "    relay_stamp ''\n",
+    "new": "    true\n",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-the-relay-not-held",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "if systemctl is-active --quiet $(units_of relay); then APP=$APP bash \"$APP/infra/beta/relay-hold.sh\"; fi",
+    "new": "true",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-the-counts-not-kept",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "RELAY_PROCS=${RELAY_PROCS:-$(kept RELAY_PROCS \"$REALM_DIR/relay.conf\" 16)}",
+    "new": "RELAY_PROCS=${RELAY_PROCS:-16}",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-loose-commit-taken",
+    "file": "infra/beta/deploy-door.sh",
+    "old": "^([0-9a-f]{40})( force)?$",
+    "new": "^([0-9a-fA-F]{12,40})( force)?",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-dirty-checkout-deployed",
+    "file": "infra/beta/deploy-door.sh",
+    "old": "if [ -n \"$(as_dfo status --porcelain --untracked-files=no)\" ]; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-an-older-commit-deployed",
+    "file": "infra/beta/deploy-door.sh",
+    "old": "if [ -n \"$deployed\" ] && [ \"$deployed\" != \"$commit\" ] && as_dfo merge-base --is-ancestor \"$commit\" \"$deployed\" 2>/dev/null; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-short-trial-hold",
+    "file": "infra/beta/relay-hold.sh",
+    "old": "if [ \"$tries\" -ge 80 ]; then",
+    "new": "if [ \"$tries\" -ge 8 ]; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-run-time-import-trusted",
+    "file": "infra/beta/runningCode.mjs",
+    "old": "fingerprint: dynamic.length > 0 ? 'unknown' : hash.digest('hex')",
+    "new": "fingerprint: hash.digest('hex')",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-the-sweep-not-waited-for",
+    "file": ".github/workflows/deploy.yml",
+    "old": "needs.verify.result == 'success' && needs.relay.result == 'success' && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped')",
+    "new": "needs.verify.result == 'success'",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-comment-counted-as-a-setting",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' -e \"s|^|$file |\" \"$file\"",
+    "new": "sed -e \"s|^|$file |\" \"$file\"",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-moved-line-counted-as-a-change",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "done | LC_ALL=C sort | sha256sum",
+    "new": "done | sha256sum",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  }
+]

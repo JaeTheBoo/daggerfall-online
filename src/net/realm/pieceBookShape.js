@@ -40,11 +40,28 @@ export const SERVED_TAG_RE = /^(g|h|s:[0-9a-z]{1,11}\.\d{1,2})$/;
  * @typedef {{ sr?: [string, any, number][], pm?: [string, string, string, number, number][] }} Served
  */
 const servedOf = (/** @type {Record<string, unknown>} */ o, /** @type {any} */ out) => {
-  const sr = (Array.isArray(o.sr) ? o.sr : []).filter((e) => Array.isArray(e) && e.length === 3 && typeof e[0] === 'string' && SERVED_TAG_RE.test(e[0]) && record(e[1]) && Number.isSafeInteger(e[2]) && e[2] > 0);
+  const sr = (Array.isArray(o.sr) ? o.sr : []).filter(
+    (e) =>
+      Array.isArray(e) &&
+      e.length === 3 &&
+      typeof e[0] === 'string' &&
+      SERVED_TAG_RE.test(e[0]) &&
+      record(e[1]) &&
+      Number.isSafeInteger(e[2]) &&
+      e[2] > 0,
+  );
   if (sr.length) out.sr = sr.slice(-SERVED_KEPT_MAX).map((e) => [e[0], e[1], e[2]]);
   const mark = (/** @type {any} */ e) =>
-    Array.isArray(e) && e.length === 5 && typeof e[0] === 'string' && SERVED_TAG_RE.test(e[0]) && typeof e[1] === 'string' && (e[1] === '' || PIECE_UID_RE.test(e[1])) &&
-    typeof e[2] === 'string' && e[2].length <= 16 && (e[3] === 0 || e[3] === 1) && (e[4] === -1 || wearOk(e[4]));
+    Array.isArray(e) &&
+    e.length === 5 &&
+    typeof e[0] === 'string' &&
+    SERVED_TAG_RE.test(e[0]) &&
+    typeof e[1] === 'string' &&
+    (e[1] === '' || PIECE_UID_RE.test(e[1])) &&
+    typeof e[2] === 'string' &&
+    e[2].length <= 16 &&
+    (e[3] === 0 || e[3] === 1) &&
+    (e[4] === -1 || wearOk(e[4]));
   const pm = (Array.isArray(o.pm) ? o.pm : []).filter(mark);
   if (pm.length) out.pm = pm.slice(-PIECE_MARKS_MAX).map((e) => [e[0], e[1], e[2], e[3], e[4]]);
 };
@@ -100,7 +117,9 @@ export function pieceBookOf(v) {
     ? o.gv.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)).slice(-OFFERED_MAX)
     : [];
   if (gv.length) out.gv = [...gv];
-  const un = Array.isArray(o.un) ? [...new Set(o.un.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)))].slice(-UNPROVED_MAX) : [];
+  const un = Array.isArray(o.un)
+    ? [...new Set(o.un.filter((u) => typeof u === 'string' && PIECE_UID_RE.test(u)))].slice(-UNPROVED_MAX)
+    : [];
   if (un.length) out.un = un;
   for (const k of ['sk', 'uk', 'os', 'on', 'uc']) {
     const t = tally(o[k]);
@@ -134,14 +153,27 @@ export function pieceBookOf(v) {
   /** @type {Map<string, [string, number, number]>} */
   const wr = new Map();
   for (const e of Array.isArray(o.wr) ? o.wr : []) {
-    if (!Array.isArray(e) || e.length !== 3 || typeof e[0] !== 'string' || !PIECE_UID_RE.test(e[0]) || !wearOk(e[1]) || !whole(e[2])) continue;
+    if (
+      !Array.isArray(e) ||
+      e.length !== 3 ||
+      typeof e[0] !== 'string' ||
+      !PIECE_UID_RE.test(e[0]) ||
+      !wearOk(e[1]) ||
+      !whole(e[2])
+    )
+      continue;
     wr.delete(e[0]);
     wr.set(e[0], [e[0], e[1], e[2]]);
   }
   if (wr.size) out.wr = [...wr.values()].slice(-WORN_MAX);
   // the mends a repair act paid for (pieceBook.js mendsPaid): a piece's id and the wear it may rise to, once
   const rp = Array.isArray(o.rp)
-    ? o.rp.filter((e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && PIECE_UID_RE.test(e[0]) && wearOk(e[1])).slice(-MENDS_PAID_MAX)
+    ? o.rp
+        .filter(
+          (e) =>
+            Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && PIECE_UID_RE.test(e[0]) && wearOk(e[1]),
+        )
+        .slice(-MENDS_PAID_MAX)
     : [];
   if (rp.length) out.rp = rp.map((e) => [e[0], e[1]]);
   servedOf(o, out);

@@ -15,6 +15,7 @@ import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTr
 import { relayUrl } from '../net/wire.js';
 import { DEFAULT_SERVER } from '../net/online.js';
 import { getPref } from '../systems/uiPrefs.js';
+import { pageParam } from '../systems/pageQuery.js';
 import { setLoadingLine, loadingLineNow } from '../ui/loadingScreen.js';
 import { t } from '../systems/textManager.js';
 import { playerEntity } from '../characters/playerEntity.js';
@@ -50,13 +51,16 @@ import { servedPiecesAdded } from '../net/realm/servedPieceLaw.js';
 /** The page's switch: `?charhome=1` on the boot's address boots through the home first. The beta's page sets it
  *  beside its relay. */
 export const CHAR_HOME_PARAM = 'charhome';
-export const charHomeOn = (/** @type {URLSearchParams} */ params) => params?.get?.(CHAR_HOME_PARAM) === '1';
+export const charHomeOn = (/** @type {BootParams} */ params) => params?.get?.(CHAR_HOME_PARAM) === '1';
 
 /** The relay this page plays on, as the world's sessions name it. */
-export const realmRelayOf = (/** @type {URLSearchParams} */ params) =>
+export const realmRelayOf = (/** @type {BootParams} */ params) =>
   relayUrl(params.get('server') || getPref('onlineServer') || DEFAULT_SERVER);
 
-const bootParams = () => new URLSearchParams(globalThis.location?.search ?? '');
+/** What the boot reads its switch and its relay from: the page's query, or a URLSearchParams a caller hands it.
+ *  @typedef {{ get: (name: string) => string | null }} BootParams */
+/** @returns {BootParams} */
+const bootParams = () => ({ get: (name) => pageParam(name) });
 
 /** The home boots this page made, by the lease each answers, until the world asks for its session; then the sessions,
  *  by the same name, for the Roll. A home's boot names its lease after the page, so no join's lease is ever one. */
@@ -102,7 +106,7 @@ export const bootWords = {
  * `home(o)`, the session over its open socket. While its token waits in the sign-in line, the boot says so (`words`),
  * then gives the screen back. A boot the hand-off made says so (`handed`).
  * @param {{ io: any, id: string }} at
- * @param {{ params?: URLSearchParams, WS?: any, words?: { now: () => any, say: (text: string) => void, back: (was: any) => void }, tab?: any }} [o]
+ * @param {{ params?: BootParams, WS?: any, words?: { now: () => any, say: (text: string) => void, back: (was: any) => void }, tab?: any }} [o]
  */
 export async function openRealmBoot({ io, id }, { params = bootParams(), WS = globalThis.WebSocket, words = bootWords, tab = tabStorage() } = {}) {
   const handed = takeHanded(tab, id);

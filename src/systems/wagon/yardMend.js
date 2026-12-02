@@ -10,7 +10,8 @@ import { mendWagon } from './wagonUpkeep.js';
 import { PIECE_UID_RE } from '../../net/realm/pieceBookShape.js';
 import { t } from '../textManager.js';
 
-const unheldText = () => t('realm.service.unheld', 'The realm does not hold one of those pieces yet. Try again in a moment.');
+const unheldText = () =>
+  t('realm.service.unheld', 'The realm does not hold one of those pieces yet. Try again in a moment.');
 
 /**
  * Wagon `w` mended whole for `price`, then `after()`. Answers `{ ok, text }`: through a home, the realm's word.

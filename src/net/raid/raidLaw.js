@@ -224,11 +224,13 @@ function tupleHash(/** @type {unknown[]} */ parts) {
   return h >>> 0;
 }
 /** A raid's kind off its key, its start, its target and its party. @param {string} key @param {number} st @param {number} tg @param {number} ty */
-export const raidKindOfTuple = (key, st, tg, ty) => RAID_KIND_ORDER[tupleHash(['raid-kind', key, st, tg, ty]) % RAID_KIND_ORDER.length];
+export const raidKindOfTuple = (key, st, tg, ty) =>
+  RAID_KIND_ORDER[tupleHash(['raid-kind', key, st, tg, ty]) % RAID_KIND_ORDER.length];
 /** A Standard's raid (`defend`) needs this many deaths for each its count holds. */
 export const RAID_DEFEND_KILLS_X = 3;
 /** Whether a raid's `deaths`-th death is on its count: every one, or a Standard's every third. @param {{ key: string, st: number, tg: number, ty: number }} led @param {number} deaths */
-export const raidDeathCounts = (led, deaths) => raidKindOfTuple(led.key, led.st, led.tg, led.ty) !== 'defend' || deaths % RAID_DEFEND_KILLS_X === 0;
+export const raidDeathCounts = (led, deaths) =>
+  raidKindOfTuple(led.key, led.st, led.tg, led.ty) !== 'defend' || deaths % RAID_DEFEND_KILLS_X === 0;
 
 /**
  * The kinds each party stands (systems/raidingParties.js chooseRaider, systems/raidKinds.js RAID_LEADER_KINDS -

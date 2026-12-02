@@ -140,35 +140,5 @@
       "test/net/acc1dclient.test.js"
     ],
     "note": "The hub is where a name is READ. An unsigned name in chat is exactly the impersonation this arc exists to make visible. The arena merge (re-aimed by content): the arena hall's link has its own - aimed at the channel link's by the line after it."
-  },
-  {
-    "name": "ACC1d-15-the-relay-deploys-with-an-unchecked-key",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "          if [ \"$want\" != \"$got\" ]; then\n            echo \"::error::the relay's IDENTITY_PUBLIC_KEY is not the one the account service publishes - every identity token would be refused\"\n            exit 1\n          fi",
-    "new": "          :",
-    "tests": [
-      "test/server/relaydeploy.test.js"
-    ],
-    "note": "bible ACC1d D2: the key is a second copy of a fact the service publishes, and a stale one fails in the worst possible way - every hello refused as a bad signature with nothing saying why. The deploy is where that is free to catch."
-  },
-  {
-    "name": "ACC1d-16-an-account-outage-blocks-the-relays-deploy",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "            echo \"::warning::/v1/pubkey did not answer - the relay's key could not be checked against it\"\n            exit 0",
-    "new": "            echo \"::error::/v1/pubkey did not answer - the relay's key could not be checked against it\"\n            exit 1",
-    "tests": [
-      "test/server/relaydeploy.test.js"
-    ],
-    "note": "A service that does not answer is not a mismatch. Refusing the relay's deploy over a SECOND Worker being slow is the exact coupling D1 and D2 both refused."
-  },
-  {
-    "name": "ACC1d-17-a-freshly-minted-pair-strands-the-relay",
-    "file": ".github/workflows/account-deploy.yml",
-    "old": "          if [ \"$want\" != \"$key\" ]; then",
-    "new": "          if false; then",
-    "tests": [
-      "test/server/accountdeploy.test.js"
-    ],
-    "note": "The deploy that can MINT a new pair is the one whose green run would leave the relay's configured copy wrong. Checking anywhere else is checking after the damage."
   }
 ]

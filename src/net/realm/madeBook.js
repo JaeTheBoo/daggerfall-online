@@ -13,7 +13,8 @@ export const MADE_ID_RE = /^[0-9a-f]{16}(\.[0-2])?$/;
 /** @typedef {{ f?: number, s?: [string, number][] }} MadeBook `f` the floor (epoch seconds), `s` each good and its word's time */
 
 const time = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
-const entry = (/** @type {unknown} */ e) => Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && MADE_ID_RE.test(e[0]) && time(e[1]);
+const entry = (/** @type {unknown} */ e) =>
+  Array.isArray(e) && e.length === 2 && typeof e[0] === 'string' && MADE_ID_RE.test(e[0]) && time(e[1]);
 
 /** `v` as a made book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {MadeBook | null} */
 export function madeBookOf(v) {

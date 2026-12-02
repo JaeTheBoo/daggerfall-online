@@ -28,11 +28,22 @@ import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 import { noteSavedPlaces } from './placeCause.js';
 import { noteBoats } from './cellPace.js';
 
-/** The folds that register themselves on import; the client loads them all before a save is read. */
-const FOLDS = ['arcanePowers', 'eliteGates/spireVestiges', 'firmamentPowers', 'legacy/heirloom', 'loot/lootPowers', 'loot/lootRarity', 'martialPowers', 'revenant/revenant', 'sigil/sigilSetPowers'];
+/** The folds that register themselves on import; the client loads them all before a save is read. Each is named in a
+ *  literal import(), so a walk of the game server's imports (infra/beta/runningCode.mjs) finds every one. */
+const FOLDS = [
+  () => import('../../src/systems/arcanePowers.js'),
+  () => import('../../src/systems/eliteGates/spireVestiges.js'),
+  () => import('../../src/systems/firmamentPowers.js'),
+  () => import('../../src/systems/legacy/heirloom.js'),
+  () => import('../../src/systems/loot/lootPowers.js'),
+  () => import('../../src/systems/loot/lootRarity.js'),
+  () => import('../../src/systems/martialPowers.js'),
+  () => import('../../src/systems/revenant/revenant.js'),
+  () => import('../../src/systems/sigil/sigilSetPowers.js'),
+];
 let folds = null;
 /** Every fold loaded, once a thread. */
-export const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((m) => import(`../../src/systems/${m}.js`))));
+export const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((load) => load())));
 
 /** How far past its record a client's claim may go before it is held there: five points of each skill. */
 export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025 });

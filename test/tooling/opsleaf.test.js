@@ -1,6 +1,6 @@
 // The watch's leaves (infra/ops/ops-box.sh): a box the two watch boxes read without being their peer. These tests
 // fail when a leaf's figures or logs stop reaching both boxes under the same labels, when a leaf sends alerts of its
-// own, or when a box whose beta moved away still probes the beta's stopped services.
+// own, or when a box whose realm moved away still probes the realm's stopped services.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
@@ -33,24 +33,25 @@ function runFunctions(names, setup, call) {
   return spawnSync('bash', ['-c', [setup, ...names.map(functionText), call].join('\n')], { encoding: 'utf8' });
 }
 
-test('watch leaves: a box probes only the beta services that still start at boot', { skip: bashMissing }, () => {
+test("watch leaves: a box probes only its realm's services that still start at boot", { skip: bashMissing }, () => {
   const folder = mkdtempSync(join(tmpdir(), 'opsleaf-'));
   try {
     writeFileSync(join(folder, 'relay.conf'), 'RELAY_PROCS=3\n');
     const probes = (enabled) =>
       runFunctions(
         ['unit_enabled', 'local_http_probes'],
-        `BETA_DIRECTORY='${folder}'\nsystemctl() { case " ${enabled} " in *" $3 "*) return 0 ;; *) return 1 ;; esac; }`,
+        `REALM_DIRECTORY='${folder}' REALM_UNIT=dfo-live\nsystemctl() { case " ${enabled} " in *" $3 "*) return 0 ;; *) return 1 ;; esac; }`,
         'set -euo pipefail\nlocal_http_probes',
       );
-    const running = probes('dfo-beta-relay@0 dfo-beta-relay@1 dfo-beta-relay@2 dfo-beta-accounts dfo-beta-gs');
+    const running = probes('dfo-live-relay@0 dfo-live-relay@1 dfo-live-relay@2 dfo-live-accounts dfo-live-gs');
     assert.equal(running.status, 0, running.stderr);
     assert.deepEqual(
       running.stdout.trim().split('\n').map((line) => line.split('|')[1]),
       ['relay process 0', 'relay process 1', 'relay process 2', 'account service', 'game server'],
     );
+    assert.equal(probes('dfo-beta-relay@0 dfo-beta-accounts dfo-beta-gs').stdout, '', "another realm's units are not this box's");
     const moved = probes('');
-    assert.equal(moved.status, 0, 'a box whose beta moved away still writes its config');
+    assert.equal(moved.status, 0, 'a box whose realm moved away still writes its config');
     assert.equal(moved.stdout, '');
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -133,7 +134,7 @@ test("watch leaves: a leaf's own Prometheus shows its alerts and sends none", { 
       [
         `BOX_ROLE=${role}`,
         'BOX_NAME=beta-box OPS_DIRECTORY=/etc/dfo-ops TLS_DIRECTORY=/none/tls LEAF_DIRECTORY=/none/leaves',
-        'BETA_DIRECTORY=/none/beta EXPORTER_PORT=9100 PROMETHEUS_ADDRESS=127.0.0.1:9090',
+        'REALM_DIRECTORY=/none/beta REALM_UNIT=dfo-beta EXPORTER_PORT=9100 PROMETHEUS_ADDRESS=127.0.0.1:9090',
         'ALERTMANAGER_ADDRESS=127.0.0.1:9093 BLACKBOX_ADDRESS=127.0.0.1:9115',
         "PUBLIC_HTTP_PROBES=('https://beta.example/|beta page') PUBLIC_TLS_PROBES=('gs.example:443|beta game server')",
         // The config is checked and installed by tools the test stands in for: the check passes, the install prints it.
