@@ -175,10 +175,10 @@ started_with() { # service
   esac
 }
 # One print of those files: each line after its file's name, sorted, since a run deletes and appends its own lines,
-# which moves them without changing what they say.
+# which moves them without changing what they say. A comment or a blank line is no setting.
 settings_print() { # service
   local file
-  for file in $(started_with "$1"); do [ ! -f "$file" ] || sed "s|^|$file |" "$file"; done | LC_ALL=C sort | sha256sum | cut -d' ' -f1
+  for file in $(started_with "$1"); do [ ! -f "$file" ] || sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' -e "s|^|$file |" "$file"; done | LC_ALL=C sort | sha256sum | cut -d' ' -f1
 }
 declare -A SETTINGS_BEFORE=()
 for service in relay accounts gs; do SETTINGS_BEFORE[$service]=$(settings_print "$service"); done

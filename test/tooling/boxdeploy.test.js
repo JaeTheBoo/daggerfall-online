@@ -360,6 +360,24 @@ test('the stack restarts a service only when its code or start settings moved, i
   });
 });
 
+test('a service\'s start settings print the same when the run only moved its lines or a comment changed, and differently when a value did', { skip: bashMissing }, () => {
+  const functions = /\nstarted_with\(\) \{[\s\S]*?\n\}\n/.exec(stack)?.[0] + /\nsettings_print\(\) \{[\s\S]*?\n\}\n/.exec(stack)?.[0];
+  onMadeUpBox((box) => {
+    mkdirSync(`${box}/realm/secrets`, { recursive: true });
+    const printWith = (relayEnv, conf = 'RELAY_PROCS=2\n') => {
+      writeFileSync(`${box}/realm/secrets/relay.env`, relayEnv);
+      writeFileSync(`${box}/realm/relay.conf`, conf);
+      return runBash(`set -euo pipefail\nREALM_DIR=${box}/realm APP=${box}/app UNITS=${box}/units REALM_UNIT=dfo-live REALM_CONFIG=wrangler.live.toml\n${functions}settings_print relay`, {}, box).out.trim();
+    };
+    const base = printWith('CHAR_HOME=on\nOWN_MODE=page\n');
+    assert.match(base, /^[0-9a-f]{64}$/);
+    assert.equal(printWith('OWN_MODE=page\nCHAR_HOME=on\n'), base, 'a line deleted and appended again');
+    assert.equal(printWith('# the homes\nCHAR_HOME=on\n\nOWN_MODE=page\n'), base, 'a comment and a blank line');
+    assert.notEqual(printWith('CHAR_HOME=off\nOWN_MODE=page\n'), base, 'a value');
+    assert.notEqual(printWith('CHAR_HOME=on\nOWN_MODE=page\n', 'RELAY_PROCS=3\n'), base, 'another file the relay starts with');
+  });
+});
+
 test('the stack records what a service runs only after every service answered, so a failed start is restarted by the next run', () => {
   const record = stack.indexOf('for service in "${RESTARTING[@]}"; do printf \'%s\\n\' "${RUNNING_NOW[$service]:-unknown}" > "$RUNNING_DIR/$service"; done');
   assert.ok(record > 0);

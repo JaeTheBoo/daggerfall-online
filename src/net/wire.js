@@ -6559,7 +6559,7 @@ export const serpentGate = (bucket, nowMs) => tokenGate(bucket, nowMs, SERPENT_H
  *  client says none to it - the sighting and the omen run all the same; the serpent is not drawn. AUDIT 2 XC2
  *  (2026-10-06): and the first whose brain is this client's law - SERPENT3's (world173: no leap, the ships fighting it
  *  counted, the coil's winding said ahead). It was SERPENT1's world165: on a release day the site deploys before the
- *  relay (relay-deploy.yml waits out a live siege), and this client fought the older brain - a lone galleon with a rowboat
+ *  relay (a relay restart waits out a live siege), and this client fought the older brain - a lone galleon with a rowboat
  *  by was "a pair" again, and a coil was drawn up to 57 m from the body the relay judged. The relay refuses an older game
  *  (SERPENT_BRAIN_MIN); this is the client's half of that law. */
 export const SERPENT_RELAY_MIN = 173;

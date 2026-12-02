@@ -356,7 +356,7 @@ export const bookmarkOf = (/** @type {any} */ session) => {
  *  isolate keeps beside its database stays one store for every request. A binding with no sessions (an older runtime, a
  *  harness's fake) is answered as it stands: the primary, as before. A write in a session goes to the primary - a
  *  replica takes none - and the session's later reads see it. Until the database's read replication is turned on
- *  (account-deploy.yml) every statement of a session is the primary's anyway. */
+ *  every statement of a session is the primary's anyway. */
 export function replicaDb(/** @type {any} */ db, constraint = REPLICA_CONSTRAINT) {
   const open = db?.withSession;
   if (typeof open !== 'function') return db;

@@ -88,5 +88,23 @@
     "tests": [
       "test/tooling/boxdeploy.test.js"
     ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-comment-counted-as-a-setting",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' -e \"s|^|$file |\" \"$file\"",
+    "new": "sed -e \"s|^|$file |\" \"$file\"",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-moved-line-counted-as-a-change",
+    "file": "infra/beta/beta-stack.sh",
+    "old": "done | LC_ALL=C sort | sha256sum",
+    "new": "done | sha256sum",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
   }
 ]
