@@ -1,0 +1,29 @@
+[
+  {
+    "name": "STRAY-SLOT-load-keeps-a-slot-that-is-not-there",
+    "file": "src/systems/equip.js",
+    "old": "if (!isEquipTableSlot(it.equipSlot) || slots[it.equipSlot])",
+    "new": "if (slots[it.equipSlot])",
+    "tests": [
+      "test/systems/strayequipslot.test.js"
+    ]
+  },
+  {
+    "name": "STRAY-SLOT-save-writes-a-slot-that-is-not-there",
+    "file": "src/systems/save/save.js",
+    "old": "if (copy.equipSlot != null && !isEquipTableSlot(copy.equipSlot)) delete copy.equipSlot;",
+    "new": "",
+    "tests": [
+      "test/systems/strayequipslot.test.js"
+    ]
+  },
+  {
+    "name": "STRAY-SLOT-none-is-a-slot",
+    "file": "src/systems/equip.js",
+    "old": ".filter((slot) => slot !== EQUIP_SLOTS.None)",
+    "new": "",
+    "tests": [
+      "test/systems/strayequipslot.test.js"
+    ]
+  }
+]
