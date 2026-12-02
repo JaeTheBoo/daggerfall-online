@@ -370,6 +370,7 @@ Environment=NODE_ENV=production
 Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT
 Environment=SETTINGS_DOOR_DIR=$REALM_DIR/secrets
 Environment=SETTINGS_DOOR_UNIT_PREFIX=$REALM_UNIT
+Environment=SETTINGS_DOOR_RELAY_TOML=server/$REALM_CONFIG
 ExecStart=/usr/local/bin/node infra/beta/settingsDoor.mjs
 Restart=always
 RestartSec=3

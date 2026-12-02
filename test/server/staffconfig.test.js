@@ -5,14 +5,15 @@
 // written in the audit log, a restart setting saved only on the page's yes, and a Moderator refused each door.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { standService } from '../accountDb.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
 import { CONFIG_ROUTES, staffConfig } from '../../server-account/src/staffConfig.js';
 import { RELAY_SETTING_DOCS } from '../../server-account/src/staffSettingDocs.js';
-import { RESTART_SETTINGS, SETTINGS_DOOR_HEADER } from '../../server-account/src/restartSettings.js';
+import { RESTART_SETTINGS, RESTART_UNITS, SETTINGS_DOOR_HEADER } from '../../server-account/src/restartSettings.js';
+import { SHOWN_SETTINGS, SHOWN_NOTE, UNLISTED_WORDS } from '../../server-account/src/shownSettings.js';
 import { createSettingsDoor } from '../../infra/beta/settingsDoor.mjs';
 import { STATUS_METRICS } from '../../server-account/src/staffStatus.js';
 import { BUDGET_DEFAULT } from '../../server-account/src/budget.js';
@@ -41,6 +42,8 @@ async function extensionKey() {
 
 /** The door's key in these tests. */
 const DOOR_KEY = 'a'.repeat(64);
+/** Secrets the box's files hold in these tests: none may ever be in an answer. */
+const BOX_SECRETS = Object.freeze({ identity: 'identity-secret-value', gate: 'gate-secret-value', mystery: 'mystery-secret-value', pass: 'pass-secret-value' });
 
 /**
  * The box's settings door on a folder of env files of its own, bound as the account service binds it: `door` 'ok',
@@ -48,12 +51,16 @@ const DOOR_KEY = 'a'.repeat(64);
  */
 function standDoor(service, door) {
   const dir = mkdtempSync(join(tmpdir(), 'dfo-door-'));
-  writeFileSync(join(dir, 'account.env'), `IDENTITY_PRIVATE_KEY=kept\nSETTINGS_DOOR_KEY=${DOOR_KEY}\n`);
-  writeFileSync(join(dir, 'relay.env'), 'CHAR_HOME=on\nOWN_MODE=page\n');
-  writeFileSync(join(dir, 'gs.env'), 'GS_PORT=8790\n');
+  const unitDir = join(dir, 'units');
+  mkdirSync(unitDir);
+  writeFileSync(join(dir, 'account.env'), `IDENTITY_PRIVATE_KEY=${BOX_SECRETS.identity}\nSETTINGS_DOOR_KEY=${DOOR_KEY}\n`);
+  writeFileSync(join(dir, 'relay.env'), `CHAR_HOME=on\nOWN_MODE=page\nGATE_SIGNING_KEY=${BOX_SECRETS.gate}\nMYSTERY_LINE=${BOX_SECRETS.mystery}\n`);
+  writeFileSync(join(dir, 'gs.env'), `GS_PORT=8790\nGS_PASS_KEY=${BOX_SECRETS.pass}\n`);
+  writeFileSync(join(unitDir, `dfo-beta-${RESTART_UNITS.gs}`), 'Environment=GS_FOES=1\nEnvironment=GS_WORKERS=24\n');
+  writeFileSync(join(unitDir, `dfo-beta-${RESTART_UNITS.accounts}`), 'Environment=ACCOUNT_PROCS=2\n');
   const restarted = [];
   const waiting = [];
-  const answer = createSettingsDoor({ dir, key: DOOR_KEY, restart: async (unit) => { restarted.push(unit); }, later: (work) => waiting.push(work), log: () => {} });
+  const answer = createSettingsDoor({ dir, key: DOOR_KEY, restart: async (unit) => { restarted.push(unit); }, later: (work) => waiting.push(work), log: () => {}, unitDir, appDir: join(dir, 'app'), confDir: join(dir, 'conf') });
   const settle = async () => {
     while (waiting.length) await waiting.shift()();
   };
@@ -123,7 +130,7 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   const service = await stand();
   const read = await service.admin('/v1/staff/config');
   assert.equal(read.status, 200, JSON.stringify(read.body));
-  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['limits', 'ok'], ['restart', 'ok']]);
+  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
   const relay = groupOf(read, 'relay').settings;
   assert.deepEqual(relay.map((setting) => setting.key), [...RELAY_CFG_KEYS], 'every relay setting, in the law\'s order');
   assert.ok(relay.every((setting) => setting.words && setting.values && setting.kind && setting.unset), 'each with its words, its values, its input and what it does unset');
@@ -149,6 +156,8 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   assert.deepEqual([home.value, home.held, home.restart.servers], ['on', true, ['relay']], "a relay setting read from the box's file");
   assert.deepEqual(restart.filter((setting) => !setting.editable).map((setting) => setting.key), ['DISCORD_LOGIN', 'GS_FOES'], 'locked, each saying why');
   assert.ok(restart.filter((setting) => !setting.editable).every((setting) => /redeploy/.test(setting.locked)));
+  const foes = restart.find((setting) => setting.key === 'GS_FOES');
+  assert.deepEqual([foes.value, foes.held], ['1', false], "a locked setting shows the deploy's value from the game server's unit");
   assert.equal(service.audits('config-read').length, 1);
 });
 
@@ -163,6 +172,53 @@ test('with no settings door bound, or one that does not answer, every restart se
   }
 });
 
+test("every other setting the servers read is shown with what it does and the value it runs with, a secret only as set or not, and none can be changed", async () => {
+  const service = await stand();
+  service.env.ANTHROPIC_API_KEY = 'anthropic-secret-value';
+  const read = await service.admin('/v1/staff/config');
+  const shownGroups = read.body.groups.filter((group) => group.id.startsWith('shown-'));
+  assert.ok(shownGroups.every((group) => group.note === SHOWN_NOTE));
+  const rows = shownGroups.flatMap((group) => group.settings);
+  const described = rows.filter((row) => row.words !== UNLISTED_WORDS);
+  assert.deepEqual(described.map((row) => row.key), SHOWN_SETTINGS.map((setting) => setting.name), "each list's settings, in its server's group");
+  assert.ok(rows.every((row) => row.system === 'shown' && row.editable === false && row.words && row.where), 'each read only, with what it does and which servers read it');
+  const row = (key) => rows.find((each) => each.key === key);
+  assert.equal(row('DEVELOPER_HANDLES').value, 'SirMcMobdon', "the account service's own value, from its config");
+  assert.equal(row('ACCOUNT_PROCS').value, '2', "the supervisor's, from the box's unit");
+  assert.equal(row('GS_WORKERS').value, '24', "the game server's, from its unit");
+  assert.equal(row('GS_PORT').value, '8790', "the game server's, from its file");
+  assert.equal(row('RELAY_PROCS').value, '', 'nothing on the box sets it');
+  assert.deepEqual(['ANTHROPIC_API_KEY', 'IDENTITY_PRIVATE_KEY', 'STRIPE_SECRET_KEY', 'GATE_SIGNING_KEY', 'GS_PASS_KEY', 'GS_GRANT_KEY'].map((key) => [key, row(key).isSet, row(key).value]), [
+    ['ANTHROPIC_API_KEY', true, null], ['IDENTITY_PRIVATE_KEY', true, null], ['STRIPE_SECRET_KEY', false, null], ['GATE_SIGNING_KEY', true, null], ['GS_PASS_KEY', true, null], ['GS_GRANT_KEY', false, null],
+  ]);
+  const mystery = row('MYSTERY_LINE');
+  assert.deepEqual([mystery.words, mystery.secret, mystery.value, mystery.where], [UNLISTED_WORDS, true, null, 'relay'], 'a line no list describes is shown, its value hidden');
+  assert.equal(shownGroups.find((group) => group.id === 'shown-relay').settings.at(-1).key, 'MYSTERY_LINE');
+  const said = JSON.stringify(read.body);
+  for (const secret of [...Object.values(BOX_SECRETS), 'anthropic-secret-value', service.env.IDENTITY_PRIVATE_KEY, DOOR_KEY]) assert.equal(said.includes(secret), false, 'no secret leaves the service');
+
+  const relayFile = service.file('relay.env');
+  for (const body of [{ system: 'shown', key: 'RELAY_PROCS', value: '4' }, { system: 'shown', key: 'GATE_SIGNING_KEY', value: 'x', restart: true }, { system: 'restart', key: 'RELAY_PROCS', value: '4', restart: true }]) {
+    const set = await service.admin('/v1/staff/config/set', body);
+    assert.deepEqual(set.body, { error: body.system === 'shown' ? 'config-locked' : 'config-key' }, JSON.stringify(body));
+  }
+  assert.equal(service.file('relay.env'), relayFile, 'no file is written');
+  await service.box.settle();
+  assert.deepEqual(service.box.restarted, [], 'nothing restarts');
+  assert.deepEqual(service.audits('config-set').map((audit) => [audit.detail.system, audit.detail.error, audit.outcome]), [['shown', 'config-locked', 'failed'], ['shown', 'config-locked', 'failed'], ['restart', 'config-key', 'failed']]);
+});
+
+test("with no settings door, the relay's and the game server's shown values cannot be read, and the account service's own still are", async () => {
+  const service = await stand({ door: 'none' });
+  const groups = (await service.admin('/v1/staff/config')).body.groups;
+  assert.deepEqual(groups.filter((group) => group.id.startsWith('shown-')).map((group) => [group.id, group.state]), [['shown-accounts', 'ok'], ['shown-relay', 'unread'], ['shown-gs', 'unread']]);
+  const rows = groups.flatMap((group) => group.settings).filter((row) => row.system === 'shown');
+  const row = (key) => rows.find((each) => each.key === key);
+  assert.deepEqual([row('DEVELOPER_HANDLES').value, row('IDENTITY_PRIVATE_KEY').isSet], ['SirMcMobdon', true], 'its own config');
+  assert.deepEqual([row('ACCOUNT_PROCS').value, row('GS_WORKERS').value, row('GATE_SIGNING_KEY').isSet], [null, null, null], 'only the box could say');
+  assert.equal(rows.some((each) => each.key === 'MYSTERY_LINE'), false);
+});
+
 test("a restart setting is saved only on the page's yes: the door writes each of its files, then restarts the servers that read it, and the save is audited with what stood before", async () => {
   const service = await stand();
   const unasked = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'HANDOVER', value: 'log' });
@@ -170,8 +226,8 @@ test("a restart setting is saved only on the page's yes: the door writes each of
   assert.doesNotMatch(service.file('relay.env'), /HANDOVER/);
   const set = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'HANDOVER', value: 'log', restart: true });
   assert.deepEqual([set.status, set.body], [200, { ok: true, system: 'restart', key: 'HANDOVER', value: 'log', restarting: ['relay', 'accounts'] }]);
-  assert.equal(service.file('relay.env'), 'CHAR_HOME=on\nOWN_MODE=page\nHANDOVER=log\n', 'every other line kept');
-  assert.equal(service.file('account.env'), `IDENTITY_PRIVATE_KEY=kept\nSETTINGS_DOOR_KEY=${DOOR_KEY}\nHANDOVER=log\n`, "both sides' files");
+  assert.equal(service.file('relay.env'), `CHAR_HOME=on\nOWN_MODE=page\nGATE_SIGNING_KEY=${BOX_SECRETS.gate}\nMYSTERY_LINE=${BOX_SECRETS.mystery}\nHANDOVER=log\n`, 'every other line kept');
+  assert.equal(service.file('account.env'), `IDENTITY_PRIVATE_KEY=${BOX_SECRETS.identity}\nSETTINGS_DOOR_KEY=${DOOR_KEY}\nHANDOVER=log\n`, "both sides' files");
   const busy = await service.admin('/v1/staff/config/set', { system: 'restart', key: 'GS_REACH', value: 'dungeons', restart: true });
   assert.deepEqual(busy.body, { error: 'config-busy' }, 'one restart at a time');
   assert.deepEqual(service.box.restarted, [], 'the restart waits for the answer');

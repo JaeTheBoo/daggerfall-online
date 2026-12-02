@@ -2,11 +2,12 @@
 // lines under it that say what it controls and what each value does. It reads and saves through the tab's staff session
 // (staffDoor.js); the service lets an Admin alone read or save, checks each value by its setting's own law, and writes
 // each change in the audit log. A setting read at start asks first, since saving it restarts the servers that read it.
+// A shown setting draws its value as words, with no input and no button: nothing on the page can change it.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { doorGate, refusalWords, GATE_WORDS } from './actionsModel.js';
 import {
-  INPUT_OF_KIND, groupStateWords, heldWords, valueWords, draftOf, draftChanged, valueFromDraft, saveable, savedWords, valueLines, restartWarning, backToVarWarning, restartedWords, restartsRunning, RESTART_WAIT,
+  INPUT_OF_KIND, groupStateWords, heldWords, valueWords, draftOf, draftChanged, valueFromDraft, saveable, savedWords, valueLines, valuesLine, restartWarning, backToVarWarning, restartedWords, restartsRunning, RESTART_WAIT,
 } from './settingsModel.js';
 import { createSettingsMock } from './settingsMock.js';
 
@@ -89,7 +90,7 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
       lines.length
         ? h('ul', { class: 'settingvalues' }, ...lines.map((line) => h('li', { class: line.current ? 'current' : '' }, h('b', { class: 'mono', text: line.value }), ` ${line.words}`)))
         : null,
-      setting.values && setting.kind !== 'switch' && setting.kind !== 'choice' ? h('p', { class: 'dim', text: `Valid: ${setting.values}` }) : null,
+      valuesLine(setting) ? h('p', { class: 'dim', text: valuesLine(setting) }) : null,
       !setting.editable && setting.locked ? h('p', { class: 'notice', text: setting.locked }) : null,
     );
   }
@@ -151,7 +152,13 @@ export function createSettingsTab({ data, staff, setStatus, wait = (ms) => new P
       'section',
       { class: 'card' },
       h('header', null, h('h2', { text: group.title }), h('span', { class: 'dim', text: `${group.settings.length} ${group.settings.length === 1 ? 'setting' : 'settings'}` })),
-      h('div', { class: 'body' }, stateWords ? h('p', { class: 'notice', text: stateWords }) : null, ...group.settings.map((setting) => settingRow(setting))),
+      h(
+        'div',
+        { class: 'body' },
+        group.note ? h('p', { class: 'dim', text: group.note }) : null,
+        stateWords ? h('p', { class: 'notice', text: stateWords }) : null,
+        ...group.settings.map((setting) => settingRow(setting)),
+      ),
     );
   }
 
