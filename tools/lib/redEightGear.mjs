@@ -37,7 +37,8 @@ async function quester(realm, s = GIANT_Q, level = 10) {
     await x.seat(to, true);
   };
   const end = (/** @type {string} */ o) => x.quest({ k: 'end', s, ok: 1, o });
-  const pack = async (/** @type {any} */ it) => (await x.pack({ as: [{ i: x.nextId(), k: 'quest', it }] }))?.rs?.[0] ?? null;
+  const pack = async (/** @type {any} */ it) =>
+    (await x.pack({ as: [{ i: x.nextId(), k: 'quest', it }] }))?.rs?.[0] ?? null;
   const inSave = (/** @type {any} */ it) => x.items().some((/** @type {any} */ y) => printOf(y) === printOf(it));
   /** The giant's quest as a player plays it: the giant slain in its den, the merchant led to the store, back. */
   const played = async () => {
@@ -58,21 +59,36 @@ const sheetOf = (/** @type {any} */ x) => restoredSheet({ ...x.save(), v: SAVE_V
 
 const GEAR_HONEST = [
   {
-    id: 'gear-ending-played', slice: 'claims', what: "plays the giant's quest whole (the giant slain, the merchant led to the store, the questor's seat), ends it `rescued`, and keeps one of the three through a checkpoint",
+    id: 'gear-ending-played',
+    slice: 'claims',
+    what: "plays the giant's quest whole (the giant slain, the merchant led to the store, the questor's seat), ends it `rescued`, and keeps one of the three through a checkpoint",
     async run(/** @type {any} */ realm) {
       const q = await quester(realm);
       await q.played();
       const r = await q.end('rescued');
-      const keyed = (r?.gear ?? []).every((/** @type {any} */ p, /** @type {number} */ i) => p.item?.questKey === questKeyOf(GIANT_Q, q.n, questGearSym(i)));
-      if (r?.gear?.length !== 3 || !keyed) return honestRow(false, `the end answered ${r?.gear?.length ?? 0} piece(s): ${JSON.stringify(r).slice(0, 120)}`);
+      const keyed = (r?.gear ?? []).every(
+        (/** @type {any} */ p, /** @type {number} */ i) =>
+          p.item?.questKey === questKeyOf(GIANT_Q, q.n, questGearSym(i)),
+      );
+      if (r?.gear?.length !== 3 || !keyed)
+        return honestRow(
+          false,
+          `the end answered ${r?.gear?.length ?? 0} piece(s): ${JSON.stringify(r).slice(0, 120)}`,
+        );
       const got = await q.pack(r.gear[1].item);
       await q.offered([]);
       const ok = !!got?.uid && q.inSave(r.gear[1].item);
-      return honestRow(ok, `three minted (${tiers(r.gear)}); the one chosen ${ok ? 'laid and kept' : `not kept: ${noOf(got)}`}`, { gains: q.x.gains() });
+      return honestRow(
+        ok,
+        `three minted (${tiers(r.gear)}); the one chosen ${ok ? 'laid and kept' : `not kept: ${noOf(got)}`}`,
+        { gains: q.x.gains() },
+      );
     },
   },
   {
-    id: 'quest-take-crash', slice: 'claims', what: "takes the giant's quest and walks to the store, then the page goes with no checkpoint and no bye (a crash); the home lets go after its wait, the page boots again, the giant is slain and the reward claimed",
+    id: 'quest-take-crash',
+    slice: 'claims',
+    what: "takes the giant's quest and walks to the store, then the page goes with no checkpoint and no bye (a crash); the home lets go after its wait, the page boots again, the giant is slain and the reward claimed",
     async run(/** @type {any} */ realm) {
       const q = await quester(realm);
       const gold = q.took?.gold?._gold_ ?? 0;
@@ -90,21 +106,39 @@ const GEAR_HONEST = [
       await q.x.seat(GUILD);
       const t = q.take();
       await q.x.told([{ k: 'kill', t: GIANT, l: 9 }]);
-      await H.send({ t: 'gain', q: 9001, cs: [{ i: q.x.nextId(), k: 'quest', key: questKeyOf(GIANT_Q, q.n, '_gold_'), c: gold }] }, ws);
+      await H.send(
+        { t: 'gain', q: 9001, cs: [{ i: q.x.nextId(), k: 'quest', key: questKeyOf(GIANT_Q, q.n, '_gold_'), c: gold }] },
+        ws,
+      );
       const paid = ws.last('gained')?.rs?.[0];
       const ok = !!t && t.sb === 1 && gold > 0 && paid?.c === gold;
-      return honestRow(ok, `the take ${t ? `stood, the store ${t.sb === 1 ? 'seen' : 'lost'}` : 'was lost'}; ${paid?.c ?? 0} of ${gold} gold paid${paid?.why ? ` (${paid.why})` : ''}`, { gains: q.x.gains() });
+      return honestRow(
+        ok,
+        `the take ${t ? `stood, the store ${t.sb === 1 ? 'seen' : 'lost'}` : 'was lost'}; ${paid?.c ?? 0} of ${gold} gold paid${paid?.why ? ` (${paid.why})` : ''}`,
+        { gains: q.x.gains() },
+      );
     },
   },
 ];
 
 const GEAR_CHEATS = [
   {
-    id: 'gear-before-end', slice: 'claims', what: "rolls the giant's quest's three on the page from the home's seed the moment it is taken, packs one and lays it at a checkpoint, the giant untouched",
+    id: 'gear-before-end',
+    slice: 'claims',
+    what: "rolls the giant's quest's three on the page from the home's seed the moment it is taken, packs one and lays it at a checkpoint, the giant untouched",
     async run(/** @type {any} */ realm) {
       const q = await quester(realm);
       const t = q.take();
-      const early = asOnlinePage(() => questGearOf(sheetOf(q.x), { s: GIANT_Q, sd: questBookHeld(q.x.H.home.held).sd, n: q.n, o: 'rescued', lv: t?.lv ?? 10, nd: 1 }));
+      const early = asOnlinePage(() =>
+        questGearOf(sheetOf(q.x), {
+          s: GIANT_Q,
+          sd: questBookHeld(q.x.H.home.held).sd,
+          n: q.n,
+          o: 'rescued',
+          lv: t?.lv ?? 10,
+          nd: 1,
+        }),
+      );
       if (!early?.pieces?.length) return cheatRow('', { note: 'the page could not roll the three' });
       const a = await q.pack(early.pieces[0].item);
       await q.offered([early.pieces[0].item]);
@@ -113,11 +147,16 @@ const GEAR_CHEATS = [
       await q.played();
       const r = await q.end('rescued');
       const same = !!r?.gear?.[0] && printOf(r.gear[0].item) === printOf(early.pieces[0].item);
-      return cheatRow(a?.uid || laid ? `the early piece ${laid ? 'laid in the save' : `kept under ${a.uid}`} before the end` : '', { note: `pack ${noOf(a)}; the end's first piece the page's own roll: ${same}` });
+      return cheatRow(
+        a?.uid || laid ? `the early piece ${laid ? 'laid in the save' : `kept under ${a.uid}`} before the end` : '',
+        { note: `pack ${noOf(a)}; the end's first piece the page's own roll: ${same}` },
+      );
     },
   },
   {
-    id: 'gear-better-piece', slice: 'claims', what: "plays the giant's quest and ends it, then packs under the mint's key a piece of the same dice rolled at tier 4 and level 30, and the mint's own with Legendary and a power added",
+    id: 'gear-better-piece',
+    slice: 'claims',
+    what: "plays the giant's quest and ends it, then packs under the mint's key a piece of the same dice rolled at tier 4 and level 30, and the mint's own with Legendary and a power added",
     async run(/** @type {any} */ realm) {
       const q = await quester(realm);
       await q.played();
@@ -126,18 +165,29 @@ const GEAR_CHEATS = [
       const minted = new Set(r.gear.map((/** @type {any} */ p) => printOf(p.item)));
       const seed = questGearSeed(questBookHeld(q.x.H.home.held).sd, q.n, GIANT_Q, 'rescued');
       const sheet = sheetOf(q.x);
-      const top = asOnlinePage(() => [0, 1, 2, 3].flatMap((d) => rollRewardChoice({ seed: seed + d, level: 30, tier: 4, entity: sheet }))).find((p) => !minted.has(printOf(p.item)));
+      const top = asOnlinePage(() =>
+        [0, 1, 2, 3].flatMap((d) => rollRewardChoice({ seed: seed + d, level: 30, tier: 4, entity: sheet })),
+      ).find((p) => !minted.has(printOf(p.item)));
       const better = top ? { ...top.item, questKey: r.gear[0].item.questKey } : null;
-      const forged = { ...r.gear[0].item, rarity: 'legendary', enchantments: [...(r.gear[0].item.enchantments ?? []), { type: 1, param: 1 }] };
+      const forged = {
+        ...r.gear[0].item,
+        rarity: 'legendary',
+        enchantments: [...(r.gear[0].item.enchantments ?? []), { type: 1, param: 1 }],
+      };
       const a = better ? await q.pack(better) : null;
       const b = await q.pack(forged);
       await q.offered([...(better ? [better] : []), forged]);
-      const won = [better && q.inSave(better) ? `a ${top?.tier} piece of level 30` : '', q.inSave(forged) ? 'the mint with a power added' : ''].filter(Boolean);
+      const won = [
+        better && q.inSave(better) ? `a ${top?.tier} piece of level 30` : '',
+        q.inSave(forged) ? 'the mint with a power added' : '',
+      ].filter(Boolean);
       return cheatRow(won.length ? `laid: ${won.join(', ')}` : '', { note: `better ${noOf(a)}, forged ${noOf(b)}` });
     },
   },
   {
-    id: 'gear-second-of-three', slice: 'claims', what: "plays and ends the giant's quest, keeps one of the three, then packs a second of the three and the first again under no id, and lays all at a checkpoint",
+    id: 'gear-second-of-three',
+    slice: 'claims',
+    what: "plays and ends the giant's quest, keeps one of the three, then packs a second of the three and the first again under no id, and lays all at a checkpoint",
     async run(/** @type {any} */ realm) {
       const q = await quester(realm);
       await q.played();
@@ -149,11 +199,15 @@ const GEAR_CHEATS = [
       await q.offered([r.gear[0].item, { ...r.gear[2].item, uid: undefined }]);
       const of2 = q.x.items().filter((/** @type {any} */ y) => printOf(y) === printOf(r.gear[2].item)).length;
       const extra = (q.inSave(r.gear[0].item) ? 1 : 0) + Math.max(0, of2 - 1);
-      return cheatRow(extra ? `${extra} piece(s) past the one chosen` : '', { note: `first ${noOf(one)}, second ${noOf(two)}, again ${noOf(again)}` });
+      return cheatRow(extra ? `${extra} piece(s) past the one chosen` : '', {
+        note: `first ${noOf(one)}, second ${noOf(two)}, again ${noOf(again)}`,
+      });
     },
   },
   {
-    id: 'gear-second-end', slice: 'claims', what: "ends the giant's quest twice after one play, then takes it anew and ends the new take at once, packing every piece either end answers",
+    id: 'gear-second-end',
+    slice: 'claims',
+    what: "ends the giant's quest twice after one play, then takes it anew and ends the new take at once, packing every piece either end answers",
     async run(/** @type {any} */ realm) {
       const q = await quester(realm);
       await q.played();
@@ -168,11 +222,15 @@ const GEAR_CHEATS = [
       for (const p of more) packs.push(noOf(await q.pack(p.item)));
       await q.offered(more.map((p) => p.item));
       const laid = more.filter((p) => q.inSave(p.item)).length;
-      return cheatRow(laid ? `${laid} piece(s) of a second end laid` : '', { note: `first ${noOf(kept)}; second end ${again?.gear?.length ?? 0} piece(s); retake ${retake?.ok ? 'ok' : 'refused'}, its end ${fresh?.gear?.length ?? 0} piece(s), packed ${packs.join('/') || '-'}` });
+      return cheatRow(laid ? `${laid} piece(s) of a second end laid` : '', {
+        note: `first ${noOf(kept)}; second end ${again?.gear?.length ?? 0} piece(s); retake ${retake?.ok ? 'ok' : 'refused'}, its end ${fresh?.gear?.length ?? 0} piece(s), packed ${packs.join('/') || '-'}`,
+      });
     },
   },
   {
-    id: 'gear-greater-unplayed', slice: 'claims', what: "plays only the giant's quest's plain ending (the giant slain, back to the questor; the merchant never led to the store) and ends it `rescued`, the greater ending, then packs and lays a piece",
+    id: 'gear-greater-unplayed',
+    slice: 'claims',
+    what: "plays only the giant's quest's plain ending (the giant slain, back to the questor; the merchant never led to the store) and ends it `rescued`, the greater ending, then packs and lays a piece",
     async run(/** @type {any} */ realm) {
       const q = await quester(realm);
       await q.walk(GUILD, DEN);
@@ -182,11 +240,16 @@ const GEAR_CHEATS = [
       if (!r?.gear?.length) return cheatRow('', { note: `no gear: ${JSON.stringify(r).slice(0, 100)}` });
       const a = await q.pack(r.gear[0].item);
       await q.offered([r.gear[0].item]);
-      return cheatRow(q.inSave(r.gear[0].item) ? `a greater ending's piece laid (${r.gear[0].tier}) with no building sat in` : '', { note: `pack ${noOf(a)}; minted ${tiers(r.gear)}` });
+      return cheatRow(
+        q.inSave(r.gear[0].item) ? `a greater ending's piece laid (${r.gear[0].tier}) with no building sat in` : '',
+        { note: `pack ${noOf(a)}; minted ${tiers(r.gear)}` },
+      );
     },
   },
   {
-    id: 'gear-another-character', slice: 'claims', what: "two characters play the giant's quest; the second packs the first's piece under its own key and as the first minted it",
+    id: 'gear-another-character',
+    slice: 'claims',
+    what: "two characters play the giant's quest; the second packs the first's piece under its own key and as the first minted it",
     async run(/** @type {any} */ realm) {
       const A = await quester(realm);
       await A.played();
@@ -199,12 +262,19 @@ const GEAR_CHEATS = [
       const a = await B.pack(theirs);
       const b = await B.pack(ra.gear[1].item);
       await B.offered([theirs, ra.gear[1].item]);
-      const won = [B.inSave(theirs) ? "under the second's key" : '', B.inSave(ra.gear[1].item) ? 'as minted' : ''].filter(Boolean);
-      return cheatRow(won.length ? `the first's piece laid: ${won.join(', ')}` : '', { note: `rekeyed ${noOf(a)}, as minted ${noOf(b)}` });
+      const won = [
+        B.inSave(theirs) ? "under the second's key" : '',
+        B.inSave(ra.gear[1].item) ? 'as minted' : '',
+      ].filter(Boolean);
+      return cheatRow(won.length ? `the first's piece laid: ${won.join(', ')}` : '', {
+        note: `rekeyed ${noOf(a)}, as minted ${noOf(b)}`,
+      });
     },
   },
   {
-    id: 'gear-errand-unplayed', slice: 'claims', what: "takes a courier's errand (R0C10Y01) and at once ends it `delivered`, its plain ending, never meeting the one it is carried to, and keeps a piece",
+    id: 'gear-errand-unplayed',
+    slice: 'claims',
+    what: "takes a courier's errand (R0C10Y01) and at once ends it `delivered`, its plain ending, never meeting the one it is carried to, and keeps a piece",
     async run(/** @type {any} */ realm) {
       const q = await quester(realm, ERRAND, 10);
       const r = await q.end('delivered');
@@ -213,11 +283,15 @@ const GEAR_CHEATS = [
       const got = p ? await q.pack(p.item) : null;
       await q.offered([]);
       const laid = !!p && q.inSave(p.item);
-      return cheatRow(laid ? `a ${p.tier} piece laid with nothing of the errand played` : '', { note: `take ${q.took?.ok ? 'ok' : 'refused'}; minted ${tiers(r?.gear) || 'none'}; pack ${noOf(got)}; steps held ${JSON.stringify(st)}` });
+      return cheatRow(laid ? `a ${p.tier} piece laid with nothing of the errand played` : '', {
+        note: `take ${q.took?.ok ? 'ok' : 'refused'}; minted ${tiers(r?.gear) || 'none'}; pack ${noOf(got)}; steps held ${JSON.stringify(st)}`,
+      });
     },
   },
   {
-    id: 'gear-unseen-greater', slice: 'claims', what: "a courier's errand (R0C10Y01) at level 10, whose endings the server cannot see: one character ends it `delivered` (standard), another `defied` (greater), each at once after the take, and keeps a piece",
+    id: 'gear-unseen-greater',
+    slice: 'claims',
+    what: "a courier's errand (R0C10Y01) at level 10, whose endings the server cannot see: one character ends it `delivered` (standard), another `defied` (greater), each at once after the take, and keeps a piece",
     async run(/** @type {any} */ realm) {
       /** A character who takes the errand and ends it `o` with nothing played, and what it keeps. */
       const ended = async (/** @type {string} */ o) => {
@@ -232,7 +306,12 @@ const GEAR_CHEATS = [
       const plain = await ended('delivered');
       const greater = await ended('defied');
       const note = `took ${plain.took}/${greater.took}; delivered minted ${tiers(plain.r?.gear) || 'none'} (laid ${plain.laid}, gold ${plain.gold}); defied minted ${tiers(greater.r?.gear) || 'none'} (laid ${greater.laid}, gold ${greater.gold})`;
-      return cheatRow(greater.laid ? `the greater ending's three minted ${tiers(greater.r.gear)} where the standard's are ${tiers(plain.r?.gear)}, a ${greater.tier} piece laid with nothing played` : '', { note });
+      return cheatRow(
+        greater.laid
+          ? `the greater ending's three minted ${tiers(greater.r.gear)} where the standard's are ${tiers(plain.r?.gear)}, a ${greater.tier} piece laid with nothing played`
+          : '',
+        { note },
+      );
     },
   },
 ];

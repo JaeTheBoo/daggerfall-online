@@ -98,7 +98,8 @@ export function planFleet(
 
 /** What a bot of the plan costs its thread (BOT_COST). A bot of the open world with a seat in its cell on the game
  *  server (`field`) runs a body there, lighter than a dungeon's: flat ground, and no walls to meet. */
-export const costOf = (bot) => (bot.gs ? BOT_COST.gs : bot.kind === 'crowd' ? BOT_COST.crowd : bot.field ? BOT_COST.field : BOT_COST.cell);
+export const costOf = (bot) =>
+  bot.gs ? BOT_COST.gs : bot.kind === 'crowd' ? BOT_COST.crowd : bot.field ? BOT_COST.field : BOT_COST.cell;
 
 /**
  * The plan's bots dealt to `threads` threads, as lists of bot numbers. A game-server room goes whole to one thread, so

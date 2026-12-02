@@ -32,12 +32,7 @@
 import { ServiceFlowWindow } from '../ui/guildServiceWindows.js';
 import { HOW_MANY_ITEMS, SPLIT_INPUT_MAX, parseSplitAmount } from '../systems/item/itemTransfer.js';
 import { buyPortalsAsked } from '../systems/portalAsk.js';
-import {
-  portalStoneMax,
-  portalStoneRefusal,
-  portalStoneRefusalText,
-  PORTAL_TEXT,
-} from '../systems/portalStone.js';
+import { portalStoneMax, portalStoneRefusal, portalStoneRefusalText, PORTAL_TEXT } from '../systems/portalStone.js';
 import { shardsHeld } from '../systems/reforge.js';
 import { playerEntity, surfacePlayer } from '../characters/playerEntity.js';
 import { audio } from '../systems/audio.js';
@@ -107,7 +102,7 @@ export function createPortalCounter({ say, mount, entity = playerEntity }) {
     // where the character's home holds the rules the sale is its act, answered a moment later (portalAsk.js)
     const sale = buyPortalsAsked(entity, n);
     if (typeof (/** @type {any} */ (sale).then) === 'function') {
-      void /** @type {Promise<any>} */ (sale).then(done, () => done({ ok: false, reason: 'shards' }));
+      void (/** @type {Promise<any>} */ (sale).then(done, () => done({ ok: false, reason: 'shards' })));
       return true;
     }
     return done(sale);

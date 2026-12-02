@@ -95,8 +95,8 @@
   {
     "name": "EVENTS-a-death-no-blow-gave-on-the-characters-kills",
     "file": "src/net/realm/ownedFields.js",
-    "old": "own.seen.kills += ev.nb === 1 ? 0 : 1;",
-    "new": "own.seen.kills += 1;",
+    "old": "  if (ev.k === 'kill') own.seen.kills += ev.nb === 1 ? 0 : 1;",
+    "new": "  if (ev.k === 'kill') own.seen.kills += 1;",
     "tests": [
       "test/net/eventkill_law.test.js"
     ]
@@ -152,8 +152,8 @@
   {
     "name": "EVENTS-the-staff-logs-count-past-the-total",
     "file": "server/src/staffEvents.js",
-    "old": "if (part === 'pack' && eventTally(led).n < e.n) eventTally(led).n++;",
-    "new": "if (part === 'pack') eventTally(led).n++;",
+    "old": "    if (part === 'pack' && eventTally(led).n < e.n) eventTally(led).n++;",
+    "new": "    if (part === 'pack') eventTally(led).n++;",
     "tests": [
       "test/server/eventkills_relay.test.js"
     ]
@@ -161,8 +161,8 @@
   {
     "name": "EVENTS-a-raid-counts-a-foe-its-party-never-stands",
     "file": "src/net/raid/raidLaw.js",
-    "old": "if (led.cl || !raidPartyKind(led.ty, kill.t)) return { credited: 0 };",
-    "new": "if (led.cl) return { credited: 0 };",
+    "old": "  if (led.cl || !raidPartyKind(led.ty, kill.t)) return { credited: 0 };",
+    "new": "  if (led.cl) return { credited: 0 };",
     "tests": [
       "test/net/eventkill_law.test.js",
       "test/server/raidkills_relay.test.js"
@@ -171,8 +171,8 @@
   {
     "name": "EVENTS-a-standards-raid-counts-every-death",
     "file": "src/net/raid/raidLaw.js",
-    "old": "if (!raidDeathCounts(led, led.fd)) return { credited: 0 };",
-    "new": "if (false) return { credited: 0 };",
+    "old": "  if (!raidDeathCounts(led, led.fd)) return { credited: 0 };",
+    "new": "  if (false) return { credited: 0 };",
     "tests": [
       "test/net/eventkill_law.test.js"
     ]
@@ -180,8 +180,8 @@
   {
     "name": "EVENTS-a-raid-word-credits-under-server",
     "file": "src/net/raid/raidLaw.js",
-    "old": "({ ...w, n: 0, s: 0 })",
-    "new": "({ ...w })",
+    "old": "export const raidWordUnderServer = (w) => ({ ...w, n: 0, s: 0 });",
+    "new": "export const raidWordUnderServer = (w) => ({ ...w });",
     "tests": [
       "test/net/eventkill_law.test.js",
       "test/server/raidkills_relay.test.js"

@@ -32,11 +32,10 @@ meet it directly: it is what keeps a change from reaching them broken.
   The course sweep runs only when the change touches a file it imports or its workflows. A change to a file every test
   leans on runs everything. Main's verify, which gates every deploy and release, runs every test file and the sweep.
   So a test the choice misses turns main red, not its pull request (`test/tooling/prcheck.test.js`).
-- **One verify a merge.** `deploy.yml` verifies main's head before it publishes the site, and that is a merge's only
-  verify. `release-desktop.yml` releases the commit once that run passed. `account-deploy.yml` and `relay-deploy.yml`
-  wait for its verify through `.github/workflows/reuse-verify.yml` and reuse it (`test/tooling/oneverify.test.js`). The
-  relay also sweeps 500 seeds a band, beside the wait. A release from a tag or a dispatch, a deploy run by hand, and a
-  deploy whose `deploy.yml` run ended without verifying its commit each verify their own commit.
+- **One verify a merge.** `deploy.yml` verifies main's head, then deploys it to live's box and publishes the site, and
+  that is a merge's only verify (`test/tooling/oneverify.test.js`). A commit that moves the relay is swept with 500
+  seeds a band beside it. `release-desktop.yml` releases the commit once that run passed. A release from a tag or a
+  dispatch verifies its own commit.
 - **The nightly sweep.** `eg-sweep.yml` sweeps main's head at 500 seeds a band every night. The seeds are fixed, so a
   commit that passed them passes again. A sweep of 500 seeds or more that passes marks its commit in the Actions cache,
   and the nightly skips a marked commit (`test/tooling/sweepmark.test.js`). A red sweep leaves no mark, so a red commit

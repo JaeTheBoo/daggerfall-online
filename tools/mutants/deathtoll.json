@@ -2,8 +2,8 @@
   {
     "name": "DEATHTOLL-tenth-rounds-up",
     "file": "src/net/realm/deathToll.js",
-    "old": "return Math.floor(g / DEATH_GOLD_DIVISOR);",
-    "new": "return Math.ceil(g / DEATH_GOLD_DIVISOR);",
+    "old": "  return Math.floor(g / DEATH_GOLD_DIVISOR);",
+    "new": "  return Math.ceil(g / DEATH_GOLD_DIVISOR);",
     "tests": [
       "test/server/deathtoll.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "DEATHTOLL-waiting-coin-out",
     "file": "src/net/realm/deathToll.js",
-    "old": "+ count(waiting) - count(paid)",
-    "new": "- count(waiting) - count(paid)",
+    "old": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) + count(waiting) - count(paid));",
+    "new": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) - count(waiting) - count(paid));",
     "tests": [
       "test/server/deathtoll.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "DEATHTOLL-paid-out-in",
     "file": "src/net/realm/deathToll.js",
-    "old": "+ count(waiting) - count(paid)",
-    "new": "+ count(waiting) + count(paid)",
+    "old": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) + count(waiting) - count(paid));",
+    "new": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) + count(waiting) + count(paid));",
     "tests": [
       "test/server/deathtoll.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "DEATHTOLL-purse-below-nothing",
     "file": "src/net/realm/deathToll.js",
-    "old": "Math.max(0, count(save?.goldPieces) + count(waiting) - count(paid))",
-    "new": "(count(save?.goldPieces) + count(waiting) - count(paid))",
+    "old": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) + count(waiting) - count(paid));",
+    "new": "export const heldPurse = (save, waiting, paid) => count(save?.goldPieces) + count(waiting) - count(paid);",
     "tests": [
       "test/server/deathtoll.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "DEATHTOLL-casual-pays",
     "file": "src/net/realm/deathToll.js",
-    "old": "(isCasual(save) ? 0 :",
-    "new": "(false ? 0 :",
+    "old": "export const deathTollOf = (save, purse) => (isCasual(save) ? 0 : Math.min(GOLD_CHANGE_MOST, deathGoldLoss(purse)));",
+    "new": "export const deathTollOf = (save, purse) => (false ? 0 : Math.min(GOLD_CHANGE_MOST, deathGoldLoss(purse)));",
     "tests": [
       "test/server/deathtoll.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "DEATHTOLL-past-one-change",
     "file": "src/net/realm/deathToll.js",
-    "old": "Math.min(GOLD_CHANGE_MOST, deathGoldLoss(purse))",
-    "new": "deathGoldLoss(purse)",
+    "old": "export const deathTollOf = (save, purse) => (isCasual(save) ? 0 : Math.min(GOLD_CHANGE_MOST, deathGoldLoss(purse)));",
+    "new": "export const deathTollOf = (save, purse) => (isCasual(save) ? 0 : deathGoldLoss(purse));",
     "tests": [
       "test/server/deathtoll.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "DEATHTOLL-toll-any-coin",
     "file": "src/net/realm/deathToll.js",
-    "old": "count(ch?.dl) && ch.c === -ch.dl",
-    "new": "count(ch?.dl)",
+    "old": "export const tollTold = (ch) => (count(ch?.dl) && ch.c === -ch.dl ? ch.dl : 0);",
+    "new": "export const tollTold = (ch) => (count(ch?.dl) ? ch.dl : 0);",
     "tests": [
       "test/server/deathtoll.test.js"
     ]
@@ -65,8 +65,8 @@
   {
     "name": "DEATHTOLL-refund-any-coin",
     "file": "src/net/realm/deathToll.js",
-    "old": "count(ch?.dr) && ch.c === ch.dr",
-    "new": "count(ch?.dr)",
+    "old": "export const refundTold = (ch) => (count(ch?.dr) && ch.c === ch.dr ? ch.dr : 0);",
+    "new": "export const refundTold = (ch) => (count(ch?.dr) ? ch.dr : 0);",
     "tests": [
       "test/server/deathtoll.test.js"
     ]
@@ -396,8 +396,8 @@
   {
     "name": "DEATHTOLL-raise-no-event",
     "file": "src/net/realm/ownedFields.js",
-    "old": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside', 'spent']);",
-    "new": "...SEAT_EVENT_KINDS, 'wear', 'beside', 'spent']);",
+    "old": "  'raised',\n  'beside',",
+    "new": "  'beside',",
     "tests": [
       "test/server/deathtoll.test.js"
     ]

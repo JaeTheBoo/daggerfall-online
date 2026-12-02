@@ -346,7 +346,7 @@
     "name": "EGZR-stacks-unsent",
     "file": "src/scenes/eliteGates/egFight.js",
     "old": "      if (!terms || !sendHit({ i, q, d: dmg, r, ...terms })) return false;",
-    "new": "      if (!terms) return false; sendHit({ i, q, d: dmg, r, ...terms });",
+    "new": "      if (!terms) return false;\n      sendHit({ i, q, d: dmg, r, ...terms });",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],

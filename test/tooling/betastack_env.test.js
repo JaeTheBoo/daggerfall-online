@@ -245,7 +245,7 @@ test("beta stack: the judge's key is minted into the relay's file where it has n
     for (const cmd of l.split(/;|\|\||\{|\}/).map((c) => c.trim()).filter(Boolean))
       if (!/^(grep -q|sed -i) /.test(cmd)) assert.match(cmd, />> "\$REALM_DIR\/secrets\/(relay|gs)\.env"$/, `never printed: ${cmd}`);
 
-  assert.ok(script.split('\n').includes('GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}'));
+  assert.ok(script.split('\n').includes('GS_JUDGE_PORT=${GS_JUDGE_PORT:-$(kept GS_JUDGE_PORT "$UNITS/$REALM_UNIT-gs.service" 8791)}'), 'the port the box runs with, 8791 on a new one');
   assert.ok(script.includes(`printf 'RELAY_PROCS=%s\\nRELAY_ACCOUNTS=127.0.0.1:8787\\nRELAY_JUDGE=127.0.0.1:%s\\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$REALM_DIR/relay.conf"`));
   assert.match(script, /EnvironmentFile=\$REALM_DIR\/relay\.conf\n[^\n]*\nExecStartPre=\/usr\/local\/bin\/node infra\/relay\/relayConfig\.mjs /, 'the relay writes its config hearing RELAY_JUDGE');
   const gs = script.slice(script.indexOf('cat > /etc/systemd/system/$REALM_UNIT-gs.service <<EOF'));
@@ -313,7 +313,7 @@ test("beta stack: a seat's counted uses stand on served rooms, so the relay name
   assert.deepEqual(servedRoomsWrong(elsewhere, live, { gsFoes: true }), ['GS_FOES=1, but the relay sends the dungeons to wss://elsewhere.invalid']);
   const liveServed = live.replace(/^\[vars\]\r?$/m, '[vars]\nGAME_SERVER_FOES = "wss://x.invalid"');
   assert.deepEqual(servedRoomsWrong(served, liveServed, { gsFoes: true }), ['the live relay sends the dungeons to a game server']);
-  assert.match(script, /^GS_FOES=\$\{GS_FOES:-1\}$/m, 'the stack serves the rooms unless the caller says otherwise');
+  assert.match(script, /^GS_FOES=\$\{GS_FOES:-\$\(kept GS_FOES "\$UNITS\/\$REALM_UNIT-gs\.service" 1\)\}$/m, 'the stack serves the rooms unless the caller or the box says otherwise');
   assert.match(script, /^set -e/m, 'and stops where the config step throws');
 });
 

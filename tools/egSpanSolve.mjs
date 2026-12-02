@@ -26,7 +26,7 @@
 //         fails the run, naming its seed, hall, road and step; the exit code says so.
 //
 // CI runs 25 seeds a band on every pull request (.github/workflows/eg-sweep.yml, called by verify.yml), 500 nightly, and
-// 500 again before every relay deploy (relay-deploy.yml).
+// 500 again before a deploy that moves live's relay (deploy.yml).
 //
 // SWEEP-FAST (2026-10-19, Mac: "Yes" - a relay deploy took an hour, ~53 minutes of it one band's 500 seeds):
 // `--part <p>/<k>` sweeps the p-th of k parts of the band's seeds - every k-th seed of the list from its p-th (sweepPart),

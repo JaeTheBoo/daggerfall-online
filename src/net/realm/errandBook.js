@@ -53,12 +53,17 @@ export function errandCalled(book, rid) {
   const b = spoilBookOf(book) ?? {};
   const row = errandAbroad(b, rid);
   if (!row) return { book: spoilBookOf(b), ok: false };
-  const rc = [...(b.rc ?? []).filter((e) => e[0] !== rid), /** @type {[string, number]} */ ([rid, row[4]])].slice(-ERRAND_ROWS_MAX);
+  const rc = [...(b.rc ?? []).filter((e) => e[0] !== rid), /** @type {[string, number]} */ ([rid, row[4]])].slice(
+    -ERRAND_ROWS_MAX,
+  );
   return { book: spoilBookOf({ ...b, er: (b.er ?? []).filter((e) => e !== row), rc }), ok: true };
 }
 
 /** `book` with errand `eid`'s haul rolled at `rank` and `odds`. @param {SpoilBook | null} book @param {string} eid @param {number} rank @param {number} odds */
 export function errandRolled(book, eid, rank, odds) {
   const b = spoilBookOf(book) ?? {};
-  return spoilBookOf({ ...b, er: (b.er ?? []).map((e) => (e[0] === eid ? /** @type {ErrandRow} */ ([...e.slice(0, 7), [rank, odds]]) : e)) });
+  return spoilBookOf({
+    ...b,
+    er: (b.er ?? []).map((e) => (e[0] === eid ? /** @type {ErrandRow} */ ([...e.slice(0, 7), [rank, odds]]) : e)),
+  });
 }

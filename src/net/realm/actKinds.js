@@ -71,7 +71,11 @@ const goldOk = (/** @type {unknown} */ v) => whole(v, 1, BANK_GOLD_MOST);
 /** The most pieces one paid service names (systems/tradeActs.js): what fits a frame. */
 export const SERVICE_PIECES_MOST = 16;
 /** A service's pieces: 1 to SERVICE_PIECES_MOST ids, as the home writes them. @param {unknown} v */
-const pieceIds = (v) => Array.isArray(v) && v.length >= 1 && v.length <= SERVICE_PIECES_MOST && v.every((u) => typeof u === 'string' && PIECE_UID_RE.test(u));
+const pieceIds = (v) =>
+  Array.isArray(v) &&
+  v.length >= 1 &&
+  v.length <= SERVICE_PIECES_MOST &&
+  v.every((u) => typeof u === 'string' && PIECE_UID_RE.test(u));
 /** A port flag: 1 a port town, 0 or none not. @param {unknown} v */
 const flag = (v) => v === undefined || v === 0 || v === 1;
 /** A ship's number as Come Sail Away mints one: a whole number past 0. @param {unknown} v */
@@ -81,7 +85,11 @@ const CARGO_DEAL_MOST = 10_000;
 const CARGO_PRICE_MOST = 1_000_000;
 /** A dealing at the exchange: a good, its count, its price a unit, and the port's key (its map pixel). @param {any} a */
 const cargoAsk = (a) =>
-  pathWord(a?.g) && whole(a.n, 1, CARGO_DEAL_MOST) && whole(a.p, 1, CARGO_PRICE_MOST) && typeof a.k === 'string' && /^-?\d{1,5},-?\d{1,5}$/.test(a.k);
+  pathWord(a?.g) &&
+  whole(a.n, 1, CARGO_DEAL_MOST) &&
+  whole(a.p, 1, CARGO_PRICE_MOST) &&
+  typeof a.k === 'string' &&
+  /^-?\d{1,5},-?\d{1,5}$/.test(a.k);
 /** The most minutes a journey's answer may put on the held clock: the longest walk over the world (two bounds of
  *  pixels), at most 512 minutes a pixel. */
 export const JOURNEY_MINUTES_MOST = 2 * 8192 * 512;
@@ -120,20 +128,40 @@ const socketOk = (v) => v === undefined || whole(v, 0, CRAFT_SOCKETS_MOST);
  *  its answer (net/realm/craftBook.js). @param {(a: any) => boolean} ok */
 const craft = (ok) => money([], (a) => seedOk(a?.r) && ok(a), ACT_FRAME_MAX);
 /** An enchant's piece: a single by its id, or one of a stack by the stack's key (pieceBook.js stackKeyOf). @param {any} a */
-const enchantPiece = (a) => (a?.k === undefined ? uidOk(a?.u) : a.u === undefined && typeof a.k === 'string' && /^[0-9a-z]{1,16}$/.test(a.k));
+const enchantPiece = (a) =>
+  a?.k === undefined ? uidOk(a?.u) : a.u === undefined && typeof a.k === 'string' && /^[0-9a-z]{1,16}$/.test(a.k);
 /** An enchant's picks as the Item Maker took them: `[effect, setting, list]`, list 0 the powers and 1 the side effects,
  *  no more than the item holds (enchanting.js MAX_ENCHANTMENTS and the one it keeps past it). @param {unknown} v */
 const enchantPicks = (v) =>
-  Array.isArray(v) && v.length >= 1 && v.length <= 11 &&
-  v.every((e) => Array.isArray(e) && e.length === 3 && typeof e[0] === 'string' && /^[A-Za-z]{1,32}$/.test(e[0]) && whole(e[1], -1, 999) && (e[2] === 0 || e[2] === 1));
+  Array.isArray(v) &&
+  v.length >= 1 &&
+  v.length <= 11 &&
+  v.every(
+    (e) =>
+      Array.isArray(e) &&
+      e.length === 3 &&
+      typeof e[0] === 'string' &&
+      /^[A-Za-z]{1,32}$/.test(e[0]) &&
+      whole(e[1], -1, 999) &&
+      (e[2] === 0 || e[2] === 1),
+  );
 /** The name the maker gives a piece (itemMakerWindow.js MAX_ITEM_NAME), with no control letters. @param {unknown} v */
 const makerName = (v) => v === undefined || (typeof v === 'string' && /^[^\u0000-\u001f\u007f]{1,31}$/.test(v));
 /** An enchanter's share off the gold, as the ranks give it (net/alchemyLaw.js enchantDiscountPct). @param {unknown} v */
 const enchantShare = (v) => v === undefined || v === 10 || v === 15 || v === 20 || v === 25;
 /** A cauldron as the potion maker walks it: `[template, group]` a unit, no more than it holds (potions.js CAULDRON_CAPACITY). @param {unknown} v */
 const cauldronOk = (v) =>
-  Array.isArray(v) && v.length >= 1 && v.length <= 8 &&
-  v.every((e) => Array.isArray(e) && e.length === 2 && whole(e[0], 0, 0xffff) && typeof e[1] === 'string' && /^[A-Za-z0-9]{1,32}$/.test(e[1]));
+  Array.isArray(v) &&
+  v.length >= 1 &&
+  v.length <= 8 &&
+  v.every(
+    (e) =>
+      Array.isArray(e) &&
+      e.length === 2 &&
+      whole(e[0], 0, 0xffff) &&
+      typeof e[1] === 'string' &&
+      /^[A-Za-z0-9]{1,32}$/.test(e[1]),
+  );
 /** A room whose decor the record pays back: a deed's house or the ship's cabin, a boat's cabin or the caravan
  *  (sceneCache.js interiorSceneName, sailingCabin.js cabinSceneName, caravanRoom.js CARAVAN_SCENE_NAME). */
 export const DECOR_ROOM_RE =
@@ -331,7 +359,10 @@ export const ACT_KINDS = Object.freeze({
     ['daedraSummonDay', 'daedraSummonIndex', 'rewardBook'],
     (a) => whole(a?.t, 0, FACTION_ID_MOST) && whole(a.d, 0, PRINCES - 1) && whole(a.q, 0, 3) && seedOk(a.r),
   ),
-  donate: money(['rewardBook', 'factionRep'], (a) => goldOk(a?.g) && seedOk(a.r) && (a.v === undefined || whole(a.v, 0, 100_000))),
+  donate: money(
+    ['rewardBook', 'factionRep'],
+    (a) => goldOk(a?.g) && seedOk(a.r) && (a.v === undefined || whole(a.v, 0, 100_000)),
+  ),
   rentRoom: money(
     ['rentedRooms', 'rewardBook'],
     (a) =>
@@ -377,28 +408,74 @@ export const ACT_KINDS = Object.freeze({
   cacheRaise: money(['yardCharts'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff), ACT_FRAME_MAX),
   // a delivery off a harbour's board (systems/naval/seaActs.js): taken as offer `o` to port `t` for `p`, paid at that
   // port, or given up
-  jobTake: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && typeof a.t === 'string' && /^-?\d{1,5},-?\d{1,5}$/.test(a.t) && whole(a.p, 5, 1_000_000)),
+  jobTake: money(
+    ['yardJobs'],
+    (a) =>
+      typeof a?.o === 'string' &&
+      JOB_ID_RE.test(a.o) &&
+      typeof a.t === 'string' &&
+      /^-?\d{1,5},-?\d{1,5}$/.test(a.t) &&
+      whole(a.p, 5, 1_000_000),
+  ),
   jobDone: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
   jobDrop: money(['yardJobs'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
   // a sea fight the server counts (systems/naval/seaFight.js): ship seed `s` of class `c` met at map pixel `x`, `y` in
   // waters `w`; balls of volley `v` from ship `u`'s side `d` loaded `l`, their zones `z` and the stars `p`; her hold
   // taken, and her cask `n` hauled: the last three on the home's seed `r`
-  seaMeet: money(['seaFights'], (a) => whole(a?.s, 0, 0xffffffff) && whole(a.c, 0, 63) && worldPixelOk(a.x) && worldPixelOk(a.y) && whole(a.w, 0, 15)),
-  seaShot: money(['seaFights'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff) && shipNumber(a.u) && whole(a.d, 0, 3) && whole(a.l, 0, 3) && whole(a.v, 0, 0xffffffff) && Array.isArray(a.z) && a.z.length >= 1 && a.z.length <= 8 && a.z.every((/** @type {unknown} */ z) => whole(z, 0, 2)) && Array.isArray(a.p) && a.p.length === 4 && a.p.every((/** @type {unknown} */ n) => typeof n === 'number' && Number.isFinite(n)), ACT_FRAME_MAX),
+  seaMeet: money(
+    ['seaFights'],
+    (a) =>
+      whole(a?.s, 0, 0xffffffff) && whole(a.c, 0, 63) && worldPixelOk(a.x) && worldPixelOk(a.y) && whole(a.w, 0, 15),
+  ),
+  seaShot: money(
+    ['seaFights'],
+    (a) =>
+      seedOk(a?.r) &&
+      whole(a.s, 0, 0xffffffff) &&
+      shipNumber(a.u) &&
+      whole(a.d, 0, 3) &&
+      whole(a.l, 0, 3) &&
+      whole(a.v, 0, 0xffffffff) &&
+      Array.isArray(a.z) &&
+      a.z.length >= 1 &&
+      a.z.length <= 8 &&
+      a.z.every((/** @type {unknown} */ z) => whole(z, 0, 2)) &&
+      Array.isArray(a.p) &&
+      a.p.length === 4 &&
+      a.p.every((/** @type {unknown} */ n) => typeof n === 'number' && Number.isFinite(n)),
+    ACT_FRAME_MAX,
+  ),
   seaTake: money(['seaFights'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff), ACT_FRAME_MAX),
   seaCask: money(['seaFights'], (a) => seedOk(a?.r) && whole(a.s, 0, 0xffffffff) && whole(a.n, 0, 3), ACT_FRAME_MAX),
   seaClaim: money(['seaFights', 'yardShips'], (a) => whole(a?.s, 0, 0xffffffff) && shipNumber(a.u)),
-  taskTake: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && whole(a.k, 0, 3) && whole(a.p, 0, 1_000_000) && whole(a.d, 1, 5) && whole(a.x, -100_000, 100_000) && whole(a.y, -100_000, 100_000) && whole(a.c, -1, 63)),
+  taskTake: money(
+    ['seaFights'],
+    (a) =>
+      typeof a?.o === 'string' &&
+      JOB_ID_RE.test(a.o) &&
+      whole(a.k, 0, 3) &&
+      whole(a.p, 0, 1_000_000) &&
+      whole(a.d, 1, 5) &&
+      whole(a.x, -100_000, 100_000) &&
+      whole(a.y, -100_000, 100_000) &&
+      whole(a.c, -1, 63),
+  ),
   taskStudy: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o) && whole(a.s, 0, 0xffffffff)),
   taskHaul: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
   taskDrop: money(['seaFights'], (a) => typeof a?.o === 'string' && JOB_ID_RE.test(a.o)),
   // a guild's walk-in join where the server holds the guilds (systems/guildActs.js): `f` the guild's faction
-  guildJoin: Object.freeze({ keys: Object.freeze(['guildMemberships', 'factionRep']), ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000) }),
+  guildJoin: Object.freeze({
+    keys: Object.freeze(['guildMemberships', 'factionRep']),
+    ok: (/** @type {any} */ a) => whole(a?.f, 0, 100_000),
+  }),
   // its rank review at the hall: `c` the page's ceiling, `w` a promotion unwaited, `o` what the Roll owes the guild
   guildReview: Object.freeze({
     keys: Object.freeze(['guildMemberships', 'factionRep']),
     ok: (/** @type {any} */ a) =>
-      whole(a?.f, 0, 100_000) && (a.c === undefined || whole(a.c, 0, 9)) && (a.w === 0 || a.w === 1) && (a.o === undefined || whole(a.o, 0, 200)),
+      whole(a?.f, 0, 100_000) &&
+      (a.c === undefined || whole(a.c, 0, 9)) &&
+      (a.w === 0 || a.w === 1) &&
+      (a.o === undefined || whole(a.o, 0, 200)),
   }),
   // the crafts the page once rolled: `u` the piece by its id (a salvage's pieces), `x` a line or a socket, `g` a gem,
   // `t` and `w` a fletching's wood by its template and the list it lies in
@@ -412,10 +489,24 @@ export const ACT_KINDS = Object.freeze({
   salvage: craft((a) => pieceIds(a?.u)),
   fletch: craft((a) => whole(a?.t, 0, 0xffff) && (a.w === 'i' || a.w === 'w' || a.w === 'b')),
   // the Item Maker's enchant: the piece, the picks, a new name, the rank's share off and the page's classic minute
-  enchant: craft((a) => enchantPiece(a) && enchantPicks(a.e) && makerName(a.nm) && enchantShare(a.d) && (a.m === undefined || whole(a.m, 0, 2 ** 40))),
+  enchant: craft(
+    (a) =>
+      enchantPiece(a) &&
+      enchantPicks(a.e) &&
+      makerName(a.nm) &&
+      enchantShare(a.d) &&
+      (a.m === undefined || whole(a.m, 0, 2 ** 40)),
+  ),
   // the classic potion maker's mix, its cauldron; a raw food cooked at a fire, by its template, group, stage and list
   potionMix: craft((a) => cauldronOk(a?.c)),
-  cook: craft((a) => whole(a?.t, 0, 0xffff) && typeof a.g === 'string' && /^[A-Za-z0-9]{1,32}$/.test(a.g) && whole(a.s, 0, 9) && (a.w === 'i' || a.w === 'b')),
+  cook: craft(
+    (a) =>
+      whole(a?.t, 0, 0xffff) &&
+      typeof a.g === 'string' &&
+      /^[A-Za-z0-9]{1,32}$/.test(a.g) &&
+      whole(a.s, 0, 9) &&
+      (a.w === 'i' || a.w === 'b'),
+  ),
   // the Codex's imprint: the Rare by its id, `x` the found Legendary whose power it takes
   imprint: craft((a) => uidOk(a?.u) && typeof a.x === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(a.x)),
   // a card pack bought at a tavern, `q` the counter's quality; a pack opened off a list (systems/card/cardPackActs.js)
@@ -433,7 +524,29 @@ export const ACT_KINDS = Object.freeze({
   pardon: money(['legalRep'], (a) => lawSaid(a), ACT_FRAME_MAX),
 });
 /** The crafts: their pieces move in the judge's answer (`pc`), which the home lays on its save at once. */
-export const CRAFT_KINDS = Object.freeze(['hone', 'reforge', 'imbue', 'gemSet', 'gemUnset', 'gemExtract', 'curseLift', 'salvage', 'fletch', 'enchant', 'chartRead', 'cacheRaise', 'seaShot', 'seaTake', 'seaCask', 'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen', 'portalBuy']);
+export const CRAFT_KINDS = Object.freeze([
+  'hone',
+  'reforge',
+  'imbue',
+  'gemSet',
+  'gemUnset',
+  'gemExtract',
+  'curseLift',
+  'salvage',
+  'fletch',
+  'enchant',
+  'chartRead',
+  'cacheRaise',
+  'seaShot',
+  'seaTake',
+  'seaCask',
+  'potionMix',
+  'cook',
+  'imprint',
+  'cardPackBuy',
+  'cardPackOpen',
+  'portalBuy',
+]);
 /** Whether act `k` is a craft. @param {string} k */
 export const craftKind = (k) => CRAFT_KINDS.includes(k);
 /** Whether act `k`'s answer carries the pieces it moved: a craft's, and a counter's identification, whose pieces are
@@ -573,7 +686,11 @@ const GROUP_FIELDS = Object.freeze(Object.values(OWN_HELD_GROUPS).flat());
 /** `set` without a group's page field the home holds not now: the judge's word on it is let go. @param {unknown} set */
 const heldOnly = (set) =>
   set && typeof set === 'object' && !Array.isArray(set)
-    ? Object.fromEntries(Object.entries(set).filter(([key]) => heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || !GROUP_FIELDS.includes(key)))
+    ? Object.fromEntries(
+        Object.entries(set).filter(
+          ([key]) => heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || !GROUP_FIELDS.includes(key),
+        ),
+      )
     : set;
 /**
  * The fields of a judge's answer that act `k` may change, or null when the answer names another or holds a value
@@ -594,15 +711,26 @@ function keptOf(k, s) {
   if (k === BOOT_KIND)
     return Object.fromEntries(Object.entries(s).filter(([key]) => ruleOf(key) === 'act' || ruleOf(key) === 'book'));
   // an initiation's join the home asks the judge of keeps the memberships beside the faction store (guildActs.js)
-  if (k === STANDING_KIND && heldPageField('guildMemberships') && s.guildMemberships !== undefined) return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep' || key === 'guildMemberships') ? s : null;
+  if (k === STANDING_KIND && heldPageField('guildMemberships') && s.guildMemberships !== undefined)
+    return heldPageField('factionRep') &&
+      Object.keys(s).every((key) => key === 'factionRep' || key === 'guildMemberships')
+      ? s
+      : null;
   // a regard the home asks the judge of itself keeps the faction store alone, where the guilds are held
-  if (k === STANDING_KIND) return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep') ? s : null;
+  if (k === STANDING_KIND)
+    return heldPageField('factionRep') && Object.keys(s).every((key) => key === 'factionRep') ? s : null;
   // and one of the legal standing keeps it alone, where the law is held
-  if (k === LEGAL_KIND) return heldPageField('legalRep') && Object.keys(s).every((key) => key === 'legalRep') ? s : null;
+  if (k === LEGAL_KIND)
+    return heldPageField('legalRep') && Object.keys(s).every((key) => key === 'legalRep') ? s : null;
   if (!Object.hasOwn(ACT_KINDS, k)) return null;
   const keys = ACT_KINDS[k].keys;
   // a held group's page fields are the server's while it holds them (saveOwners.js holdPageFields)
-  if (Object.keys(s).every((key) => keys.includes(key) && (heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))) return s;
+  if (
+    Object.keys(s).every(
+      (key) => keys.includes(key) && (heldPageField(key) || Object.hasOwn(SERVER_FIELDS, key) || slotField(key)),
+    )
+  )
+    return s;
   return Object.keys(s).every((key) => keys.includes(key) && (Object.hasOwn(SERVER_FIELDS, key) || slotField(key)))
     ? s
     : null;

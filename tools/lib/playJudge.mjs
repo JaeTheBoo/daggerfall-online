@@ -4,11 +4,13 @@
 // run file never holds a key, a token, a secret or a password.
 
 /** Field names a journal row never carries, whatever nests them. */
-const SECRET_FIELD = /^(secret|asecret|psecret|rsecret|tok|token|key|loadKey|password|lease|authorization|pass|sig|vaultKey|sessionId|session)$/i;
+const SECRET_FIELD =
+  /^(secret|asecret|psecret|rsecret|tok|token|key|loadKey|password|lease|authorization|pass|sig|vaultKey|sessionId|session)$/i;
 
 /** `row` with every secret-named field taken out, at any depth, and long strings cut. @param {any} row @returns {any} */
 export function journalSafe(row, depth = 0) {
-  if (row == null || typeof row !== 'object') return typeof row === 'string' && row.length > 300 ? `${row.slice(0, 297)}...` : row;
+  if (row == null || typeof row !== 'object')
+    return typeof row === 'string' && row.length > 300 ? `${row.slice(0, 297)}...` : row;
   if (depth > 6) return '{..}';
   if (Array.isArray(row)) return row.slice(0, 40).map((v) => journalSafe(v, depth + 1));
   const out = /** @type {Record<string, unknown>} */ ({});
@@ -68,7 +70,8 @@ export const CHAR_ID_RE = /\br[0-9a-f]{20}\b/g;
 /** A log line's watched words: `watch-` flags, and the game server's own flags by name. */
 const WATCH_RE = /\bwatch-[a-z0-9-]+/g;
 const FLAG_RE = /\bflag(?:ged)?[: ]+([a-z][a-z-]{2,30})/;
-const ERROR_RE = /\b(uncaught|unhandled|exception|TypeError|ReferenceError|RangeError|SyntaxError|ECONNRESET|EADDRINUSE|crash(?:ed)?|fatal)\b/i;
+const ERROR_RE =
+  /\b(uncaught|unhandled|exception|TypeError|ReferenceError|RangeError|SyntaxError|ECONNRESET|EADDRINUSE|crash(?:ed)?|fatal)\b/i;
 
 /**
  * A server's log line as the judge reads it: `[ms, side, text]` (a local run's own), or a plain line (journalctl -o cat
@@ -97,10 +100,11 @@ export function spreadOfMs(ms) {
 export function judgeRun(rows, lines) {
   const logs = lines.map(readLogLine);
   const byChar = new Map();
-  for (const l of logs) for (const id of l.text.match(CHAR_ID_RE) ?? []) {
-    if (!byChar.has(id)) byChar.set(id, []);
-    byChar.get(id).push(l);
-  }
+  for (const l of logs)
+    for (const id of l.text.match(CHAR_ID_RE) ?? []) {
+      if (!byChar.has(id)) byChar.set(id, []);
+      byChar.get(id).push(l);
+    }
   const near = (/** @type {any} */ row) => {
     const own = byChar.get(row.ch) ?? [];
     const timed = own.filter((l) => l.at == null || Math.abs(l.at - row.at) < 15_000);
@@ -111,7 +115,8 @@ export function judgeRun(rows, lines) {
   const afterCheat = [];
   /** What the server counted where a bot can only read it after the fact: reported, never a verdict. */
   const notes = [];
-  const refusal = (/** @type {any} */ r, /** @type {any} */ h) => (r.persona === 'cheater' ? afterCheat : honestRefused).push(h);
+  const refusal = (/** @type {any} */ r, /** @type {any} */ h) =>
+    (r.persona === 'cheater' ? afterCheat : honestRefused).push(h);
   const timings = /** @type {Record<string, number[]>} */ ({});
   const acts = /** @type {Record<string, Record<string, number>>} */ ({});
   const errors = [];
@@ -123,15 +128,45 @@ export function judgeRun(rows, lines) {
       (timings[r.kind] ??= []).push(r.ms);
       const p = (acts[r.persona] ??= {});
       p[r.kind] = (p[r.kind] ?? 0) + 1;
-      if (r.verdict === 'none') errors.push({ bot: r.bot, persona: r.persona, what: `${r.kind}: no answer (${r.answer?.why ?? r.answer?.error ?? '?'})`, at: r.at });
+      if (r.verdict === 'none')
+        errors.push({
+          bot: r.bot,
+          persona: r.persona,
+          what: `${r.kind}: no answer (${r.answer?.why ?? r.answer?.error ?? '?'})`,
+          at: r.at,
+        });
       if (!r.cheat && (r.verdict === 'refused' || r.verdict === 'cut') && !r.mayRefuse)
-        refusal(r, { bot: r.bot, persona: r.persona, ch: r.ch, act: r.kind, sent: r.sent, said: r.answer, verdict: r.verdict, log: near(r) });
+        refusal(r, {
+          bot: r.bot,
+          persona: r.persona,
+          ch: r.ch,
+          act: r.kind,
+          sent: r.sent,
+          said: r.answer,
+          verdict: r.verdict,
+          log: near(r),
+        });
     } else if (r.t === 'expect' && !r.cheat && !r.ok) {
       expects.push(r);
-      refusal(r, { bot: r.bot, persona: r.persona, ch: r.ch, act: r.what, sent: null, said: r.found, verdict: 'not kept', log: near(r) });
+      refusal(r, {
+        bot: r.bot,
+        persona: r.persona,
+        ch: r.ch,
+        act: r.what,
+        sent: null,
+        said: r.found,
+        verdict: 'not kept',
+        log: near(r),
+      });
     } else if (r.t === 'note') notes.push(r);
     else if (r.t === 'cheat') cheats.push(r);
-    else if (r.t === 'error' || r.t === 'lost') errors.push({ bot: r.bot, persona: r.persona, what: r.t === 'lost' ? `the home session was lost: ${r.why}` : r.error, at: r.at });
+    else if (r.t === 'error' || r.t === 'lost')
+      errors.push({
+        bot: r.bot,
+        persona: r.persona,
+        what: r.t === 'lost' ? `the home session was lost: ${r.why}` : r.error,
+        at: r.at,
+      });
     else if (r.t === 'flag') flagsSeen[`gs flag ${r.why}`] = (flagsSeen[`gs flag ${r.why}`] ?? 0) + (r.n ?? 1);
   }
   const through = cheats.filter((c) => c.kept === true);
@@ -167,10 +202,18 @@ export function reportLines(j) {
   const out = [];
   const total = Object.values(j.acts).reduce((s, p) => s + Object.values(p).reduce((a, b) => a + b, 0), 0);
   out.push(`== ${j.bots} bots, ${total} acts`);
-  for (const [p, kinds] of Object.entries(j.acts).sort()) out.push(`   ${p}: ${Object.values(kinds).reduce((a, b) => a + b, 0)} acts (${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')})`);
+  for (const [p, kinds] of Object.entries(j.acts).sort())
+    out.push(
+      `   ${p}: ${Object.values(kinds).reduce((a, b) => a + b, 0)} acts (${Object.entries(kinds)
+        .sort((a, b) => b[1] - a[1])
+        .map(([k, n]) => `${k} ${n}`)
+        .join(', ')})`,
+    );
   out.push(`== HONEST REFUSED: ${j.honestRefused.length} (each a suspected anti-cheat fault)`);
   for (const h of j.honestRefused) {
-    out.push(`   bot ${h.bot} (${h.persona}) ${h.act} ${h.verdict}: sent ${JSON.stringify(h.sent ?? null).slice(0, 200)}; said ${JSON.stringify(h.said ?? null).slice(0, 240)}`);
+    out.push(
+      `   bot ${h.bot} (${h.persona}) ${h.act} ${h.verdict}: sent ${JSON.stringify(h.sent ?? null).slice(0, 200)}; said ${JSON.stringify(h.said ?? null).slice(0, 240)}`,
+    );
     for (const l of h.log) out.push(`      log: ${l}`);
   }
   out.push(`== A CHEATER'S HONEST GOALS REFUSED, after a cheat: ${j.afterCheat.length}`);
@@ -183,9 +226,12 @@ export function reportLines(j) {
   out.push(`== NOTES (what the server counted, not a verdict): ${j.notes.length}`);
   for (const n of j.notes) out.push(`   bot ${n.bot} ${n.what}: ${n.found}`);
   out.push(`== CHEATS THAT GOT THROUGH: ${j.through.length} (each a hole)`);
-  for (const c of j.through) out.push(`   bot ${c.bot} ${c.family}/${c.id}: tried ${c.tried}; kept ${c.gained}${c.how ? ` (${c.how})` : ''}`);
+  for (const c of j.through)
+    out.push(`   bot ${c.bot} ${c.family}/${c.id}: tried ${c.tried}; kept ${c.gained}${c.how ? ` (${c.how})` : ''}`);
   const fams = Object.entries(j.refusedBy).sort();
-  out.push(`== CHEATS REFUSED: ${fams.reduce((s, [, f]) => s + f.refused, 0)} of ${fams.reduce((s, [, f]) => s + f.refused + f.through, 0)}`);
+  out.push(
+    `== CHEATS REFUSED: ${fams.reduce((s, [, f]) => s + f.refused, 0)} of ${fams.reduce((s, [, f]) => s + f.refused + f.through, 0)}`,
+  );
   for (const [fam, f] of fams) out.push(`   ${fam}: ${f.refused} refused, ${f.through} through`);
   const w = Object.entries(j.watched).sort((a, b) => b[1] - a[1]);
   out.push(`== WATCHED: ${w.length} kinds`);
@@ -195,6 +241,7 @@ export function reportLines(j) {
   for (const e of j.errors) errs.set(e.what, (errs.get(e.what) ?? 0) + 1);
   for (const [what, n] of [...errs].sort((a, b) => b[1] - a[1]).slice(0, 40)) out.push(`   ${n} x ${what}`);
   out.push('== TIMINGS (ms: median, 95th, worst)');
-  for (const [k, t] of Object.entries(j.timings).sort()) out.push(`   ${k.padEnd(22)} n ${String(t.n).padStart(5)}  ${t.p50} / ${t.p95} / ${t.max}`);
+  for (const [k, t] of Object.entries(j.timings).sort())
+    out.push(`   ${k.padEnd(22)} n ${String(t.n).padStart(5)}  ${t.p50} / ${t.p95} / ${t.max}`);
   return out;
 }

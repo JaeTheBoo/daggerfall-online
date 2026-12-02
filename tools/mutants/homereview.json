@@ -407,8 +407,8 @@
   {
     "name": "HOMEREVIEW-DECOR-room-unread",
     "file": "src/net/realm/actKinds.js",
-    "old": "(a) => decorRoom(a?.w) && decorRows(a.p)",
-    "new": "(a) => typeof a?.w === 'string' && decorRows(a.p)",
+    "old": "  decorPay: money(['bankAccounts', 'sceneDecorPaid'], (a) => decorRoom(a?.w) && decorRows(a.p), ACT_FRAME_MAX),",
+    "new": "  decorPay: money(['bankAccounts', 'sceneDecorPaid'], (a) => typeof a?.w === 'string' && decorRows(a.p), ACT_FRAME_MAX),",
     "tests": [
       "test/systems/pr7a_decor_acts.test.js"
     ]
@@ -659,8 +659,8 @@
   {
     "name": "HOMEREVIEW-SALE-the-yard-sells-on-a-refusal",
     "file": "src/scenes/shipyardHost.js",
-    "old": "(r.ok ? soldWith(uid, r.gold, () => act(site, verb, a, b)) : said(false, r.text))",
-    "new": "soldWith(uid, r.gold, () => act(site, verb, a, b))",
+    "old": "      if (back)\n        return back.then((r) => (r.ok ? soldWith(uid, r.gold, () => act(site, verb, a, b)) : said(false, r.text)));",
+    "new": "      if (back) return back.then((r) => soldWith(uid, r.gold, () => act(site, verb, a, b)));",
     "tests": [
       "test/systems/pr7a_decor_acts.test.js"
     ]

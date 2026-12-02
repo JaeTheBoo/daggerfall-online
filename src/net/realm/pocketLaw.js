@@ -36,6 +36,7 @@ export function pocketRolled(pp, level, lv, rolls) {
 /** The home's answer to a pocket: the roll, or a refusal. Null when it is none. @param {any} f */
 export function readPocketAnswer(f) {
   if (!f || typeof f !== 'object' || f.t !== 'pocketed' || !Number.isSafeInteger(f.q)) return null;
-  if (f.ok === true && typeof f.got === 'boolean' && Number.isSafeInteger(f.g) && f.g >= 0 && f.g <= 6) return { q: f.q, ok: true, got: f.got, g: f.g };
+  if (f.ok === true && typeof f.got === 'boolean' && Number.isSafeInteger(f.g) && f.g >= 0 && f.g <= 6)
+    return { q: f.q, ok: true, got: f.got, g: f.g };
   return { q: f.q, ok: false, why: typeof f.why === 'string' ? f.why : 'refused' };
 }

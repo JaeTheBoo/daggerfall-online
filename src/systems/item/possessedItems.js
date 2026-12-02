@@ -47,7 +47,8 @@ export function standingHolders(save) {
   // where the player stands, and each place the scene cache keeps for its return
   for (const place of [save?.world, ...arrayOf(save?.sceneCache?.scenes)]) {
     const pl = /** @type {any} */ (place);
-    for (const rec of [...arrayOf(pl?.camps), ...arrayOf(pl?.outerCamps)]) if (piece(rec?.gear)) out.push([rec, 'gear']);
+    for (const rec of [...arrayOf(pl?.camps), ...arrayOf(pl?.outerCamps)])
+      if (piece(rec?.gear)) out.push([rec, 'gear']);
     for (const rec of arrayOf(pl?.droppedTorches)) if (piece(rec?.piece)) out.push([rec, 'piece']);
   }
   return out;

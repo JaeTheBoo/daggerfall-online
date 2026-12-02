@@ -503,14 +503,11 @@ export function AccountFlow({
       go('discordNew', { error: accountRefusalText('discord-terms') });
       return;
     }
-    go('out', { error: accountRefusalText(r?.ok ? 'server' : r?.error ?? 'server') });
+    go('out', { error: accountRefusalText(r?.ok ? 'server' : (r?.error ?? 'server')) });
   }
 
   /** Looks for the return page's answer until it comes, the player has left the stage, or the sign-in has run out. */
-  async function collectDiscord(
-    /** @type {string} */ state,
-    /** @type {string} */ link,
-  ) {
+  async function collectDiscord(/** @type {string} */ state, /** @type {string} */ link) {
     const until = now() + DISCORD_WAIT_MS;
     while (awaitingDiscord(link) && now() < until) {
       await wait(DISCORD_POLL_MS);

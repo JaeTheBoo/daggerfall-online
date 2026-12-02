@@ -70,7 +70,7 @@ import { setEnchantmentEffectDoors } from './enchantments.js'; // AUDIT 63 F14: 
 import { localizedStrings, localizedText } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 import { DISH_STAMINA_KIND } from './cookItems.js'; // AUDIT PROF-541 K6: the Orchard Tart's stamina, a dish the player may end as the others
 import { DWARVEN_DRAGON_ID } from '../characters/dwarvenDragonId.js'; // DWARVEN-DRAGON: a clockwork has no soul to trap
-import { fillEmptyTrap, SOUL_TRAP_TEMPLATE } from './soulTraps.js';   // the gem's pick, a leaf the character's home reads
+import { fillEmptyTrap, SOUL_TRAP_TEMPLATE } from './soulTraps.js'; // the gem's pick, a leaf the character's home reads
 
 /** The ten, with the classic key DFU registers and which of the three
  *  cost axes each supports. `chance` and `duration` cost pairs are

@@ -42,8 +42,8 @@
   {
     "name": "STAFF-CHAT-order-bytes-unbounded",
     "file": "src/net/identityToken.js",
-    "old": "return enc.encode(JSON.stringify(words)).length - 2 <= STAFF_CHAT_TEXT_BYTES;",
-    "new": "return true;",
+    "old": "  return enc.encode(JSON.stringify(words)).length - 2 <= STAFF_CHAT_TEXT_BYTES;",
+    "new": "  return true;",
     "why": "a line past the bytes the law door carries is minted and refused at the door",
     "tests": [
       "test/net/staffchat_relay.test.js"

@@ -362,15 +362,33 @@ export const ABYSS_DESTROY = 'destroy';
  * with replacement allowed `{ type, wasHumanoid }` for one made of the deep's, or null to leave it. `foe` reads its
  * current type (`mobileType`), `isClass`, `loadID`, `questSpawn` and `demo`; `roster` is the deep's kinds.
  */
-export function abyssEnemyVerdict(foe, pitX, pitY, roster, { allowReplacement = true, aquaticOnly = false, rowOf = enemyRow } = {}) {
+export function abyssEnemyVerdict(
+  foe,
+  pitX,
+  pitY,
+  roster,
+  { allowReplacement = true, aquaticOnly = false, rowOf = enemyRow } = {},
+) {
   const type = foe.mobileType;
   if (isFlameEnemy(type)) return ABYSS_DESTROY;
   if (!allowReplacement) return null;
   const row = rowOf(type);
   const flag = foe.isClass && type >= 128 && type <= 146; // the mod's own range: a custom class (384-398) is a monster to it
-  const flag2 = flag ? row?.behaviour === BEHAVIOUR.General || row?.behaviour === BEHAVIOUR.Guard : row?.behaviour === BEHAVIOUR.General;
-  if (!foe.loadID || foe.questSpawn || !foe.demo || (!aquaticOnly && roster.includes(type))
-    || (aquaticOnly && row?.behaviour === BEHAVIOUR.Aquatic) || type === MOBILE_TYPES.DaedraSeducer || !flag2 || row?.noShadow || row?.glowColor) return null;
+  const flag2 = flag
+    ? row?.behaviour === BEHAVIOUR.General || row?.behaviour === BEHAVIOUR.Guard
+    : row?.behaviour === BEHAVIOUR.General;
+  if (
+    !foe.loadID ||
+    foe.questSpawn ||
+    !foe.demo ||
+    (!aquaticOnly && roster.includes(type)) ||
+    (aquaticOnly && row?.behaviour === BEHAVIOUR.Aquatic) ||
+    type === MOBILE_TYPES.DaedraSeducer ||
+    !flag2 ||
+    row?.noShadow ||
+    row?.glowColor
+  )
+    return null;
   const num = enemyHash(pitX, pitY, foe.loadID);
   if (!aquaticOnly && !flag && num % 3 !== 0) return null;
   const hash = aquaticOnly || flag ? num : Math.floor(num / 3);
@@ -386,7 +404,8 @@ export function abyssEnemyVerdict(foe, pitX, pitY, roster, { allowReplacement = 
 export function ensureAbyssAquaticQuota(foes, pitX, pitY, roster, replace, rowOf = enemyRow) {
   const alive = (f) => f.entity && !f.dead && (f.entity.health ?? 0) > 0 && !isFlameEnemy(f.mobileType);
   const aquatic = (f) => rowOf(f.mobileType)?.behaviour === BEHAVIOUR.Aquatic;
-  let num = 0, num2 = 0;
+  let num = 0,
+    num2 = 0;
   for (const f of foes()) {
     if (!alive(f)) continue;
     num++;
@@ -605,7 +624,11 @@ export function tryFindTemplate(mapPixelX, mapPixelY, maps, siteLinkCount, isMai
  * `baseLocationCount(r)` and `location(r, i)`.
  */
 export function onlineAbyssTemplate(pitX, pitY, maps) {
-  const rows = { regionCount: maps.regionCount, locationCount: (r) => maps.baseLocationCount(r), location: (r, i) => maps.location(r, i) };
+  const rows = {
+    regionCount: maps.regionCount,
+    locationCount: (r) => maps.baseLocationCount(r),
+    location: (r, i) => maps.location(r, i),
+  };
   return tryFindTemplate(pitX, pitY, rows, () => 0, isMainStoryDungeon);
 }
 
@@ -639,9 +662,16 @@ export function abyssWaterLevel(startY, maxMeshTopY, dungeonY) {
  * placement matrix, the highest. A MeshRenderer's world bounds are the transformed box's, not the vertices'.
  */
 export function boundsTopY(positions, m) {
-  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
+  let x0 = Infinity,
+    y0 = Infinity,
+    z0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity,
+    z1 = -Infinity;
   for (let i = 0; i + 2 < positions.length; i += 3) {
-    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
+    const x = positions[i],
+      y = positions[i + 1],
+      z = positions[i + 2];
     if (x < x0) x0 = x;
     if (x > x1) x1 = x;
     if (y < y0) y0 = y;
@@ -651,7 +681,8 @@ export function boundsTopY(positions, m) {
   }
   if (!(x1 >= x0)) return -Infinity;
   let top = -Infinity;
-  for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) top = Math.max(top, m[1] * x + m[5] * y + m[9] * z + m[13]);
+  for (const x of [x0, x1])
+    for (const y of [y0, y1]) for (const z of [z0, z1]) top = Math.max(top, m[1] * x + m[5] * y + m[9] * z + m[13]);
   return top;
 }
 

@@ -30,8 +30,13 @@ const listOk = (/** @type {unknown} */ v, /** @type {(e: any) => boolean} */ ok)
 export const craftAnswerOk = (pc) => {
   const p = /** @type {any} */ (pc);
   if (!record(p) || Object.keys(p).some((k) => !['x', 'b', 'n', 's'].includes(k))) return false;
-  if (!listOk(p.x, (u) => typeof u === 'string' && PIECE_UID_RE.test(u)) || (p.x && new Set(p.x).size !== p.x.length)) return false;
-  if (!listOk(p.b, (it) => pieceOk(it) && !!uidOf(it) && !stacks(it)) || !listOk(p.n, (it) => pieceOk(it) && !stacks(it))) return false;
+  if (!listOk(p.x, (u) => typeof u === 'string' && PIECE_UID_RE.test(u)) || (p.x && new Set(p.x).size !== p.x.length))
+    return false;
+  if (
+    !listOk(p.b, (it) => pieceOk(it) && !!uidOf(it) && !stacks(it)) ||
+    !listOk(p.n, (it) => pieceOk(it) && !stacks(it))
+  )
+    return false;
   return listOk(
     p.s,
     (e) =>
@@ -141,7 +146,13 @@ export function craftMoved(before, target) {
     if (!d) continue;
     const [at, key] = [k.slice(0, 1), k.slice(2)];
     if (d < 0) s.push([key, d, at]);
-    else s.push([key, d, at, { ...bare(roseOf(before.counts.get(k)?.pr, /** @type {any} */ (now.counts.get(k)).pr)), stackCount: 1 }]);
+    else
+      s.push([
+        key,
+        d,
+        at,
+        { ...bare(roseOf(before.counts.get(k)?.pr, /** @type {any} */ (now.counts.get(k)).pr)), stackCount: 1 },
+      ]);
   }
   if (x.length) pc.x = x;
   if (b.length) pc.b = b;
@@ -162,7 +173,8 @@ function standing(target, uid) {
 /** How many of stacking kind `key` list `at` of `target` holds. @param {any} target @param {string} key @param {string} at */
 const heldOf = (target, key, at) =>
   (target?.[CRAFT_LISTS[/** @type {keyof typeof CRAFT_LISTS} */ (at)]] ?? []).reduce(
-    (/** @type {number} */ n, /** @type {any} */ it) => n + (pieceOk(it) && stacks(it) && stackKeyOf(it) === key ? countOf(it) : 0),
+    (/** @type {number} */ n, /** @type {any} */ it) =>
+      n + (pieceOk(it) && stacks(it) && stackKeyOf(it) === key ? countOf(it) : 0),
     0,
   );
 
@@ -177,7 +189,8 @@ const heldOf = (target, key, at) =>
 export function craftLaid(target, pc, { mint = null, strict = false } = {}) {
   if (!record(target) || !craftAnswerOk(pc)) return null;
   if (strict) {
-    for (const uid of [...(pc.x ?? []), ...(pc.b ?? []).map((it) => /** @type {string} */ (uidOf(it)))]) if (!standing(target, uid)) return null;
+    for (const uid of [...(pc.x ?? []), ...(pc.b ?? []).map((it) => /** @type {string} */ (uidOf(it)))])
+      if (!standing(target, uid)) return null;
     for (const [key, d, at] of pc.s ?? []) if (d < 0 && heldOf(target, key, at) < -d) return null;
   }
   for (const uid of pc.x ?? []) {
@@ -210,7 +223,14 @@ export function craftLaid(target, pc, { mint = null, strict = false } = {}) {
     const list = target[name];
     if (d > 0) {
       const row = { ...bare(rec), stackCount: d };
-      const same = list.find((/** @type {any} */ x) => pieceOk(x) && stacks(x) && stackKeyOf(x) === key && printOf(x) === printOf(row) && !!x.questItem === !!row.questItem);
+      const same = list.find(
+        (/** @type {any} */ x) =>
+          pieceOk(x) &&
+          stacks(x) &&
+          stackKeyOf(x) === key &&
+          printOf(x) === printOf(row) &&
+          !!x.questItem === !!row.questItem,
+      );
       if (same) same.stackCount = countOf(same) + d;
       else list.push(row);
       continue;
@@ -220,7 +240,13 @@ export function craftLaid(target, pc, { mint = null, strict = false } = {}) {
     for (const pass of [true, false])
       for (let i = list.length - 1; i >= 0 && owed > 0; i--) {
         const it = list[i];
-        if (!pieceOk(it) || !stacks(it) || stackKeyOf(it) !== key || (pass && (it.locked === true || it.equipSlot != null))) continue;
+        if (
+          !pieceOk(it) ||
+          !stacks(it) ||
+          stackKeyOf(it) !== key ||
+          (pass && (it.locked === true || it.equipSlot != null))
+        )
+          continue;
         const have = countOf(it);
         if (have <= owed) {
           list.splice(i, 1);
@@ -231,5 +257,10 @@ export function craftLaid(target, pc, { mint = null, strict = false } = {}) {
         }
       }
   }
-  return { ...(pc.x ? { x: [...pc.x] } : {}), ...(pc.b ? { b: pc.b.map(bare) } : {}), ...(made.length ? { n: made } : {}), ...(pc.s ? { s: pc.s.map((e) => /** @type {any} */ ([...e])) } : {}) };
+  return {
+    ...(pc.x ? { x: [...pc.x] } : {}),
+    ...(pc.b ? { b: pc.b.map(bare) } : {}),
+    ...(made.length ? { n: made } : {}),
+    ...(pc.s ? { s: pc.s.map((e) => /** @type {any} */ ([...e])) } : {}),
+  };
 }

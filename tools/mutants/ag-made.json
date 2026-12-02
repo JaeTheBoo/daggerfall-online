@@ -137,8 +137,8 @@
   {
     "name": "MADE-16-a-copy-of-a-heard-piece-taken",
     "file": "src/net/realm/pieceBook.js",
-    "old": "    !pageIds.has(uid) && !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));",
-    "new": "    !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));",
+    "old": "  const takenNotHeard = (/** @type {string} */ uid) =>\n    !pageIds.has(uid) && !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));",
+    "new": "  const takenNotHeard = (/** @type {string} */ uid) => !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));",
     "tests": [
       "test/server/charhome_made.test.js"
     ]
@@ -173,8 +173,8 @@
   {
     "name": "MEND-4-the-kit-past-its-ceiling",
     "file": "src/net/realm/mendLaw.js",
-    "old": "            Math.floor(t.maxCondition * kitReach(kit)),",
-    "new": "            Infinity,",
+    "old": "        ? Math.min(\n            Math.floor(t.maxCondition * kitReach(kit)),\n            have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n          )",
+    "new": "        ? Math.min(Infinity, have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)))",
     "tests": [
       "test/server/charhome_mends.test.js"
     ]
@@ -209,8 +209,8 @@
   {
     "name": "MEND-8-the-oil-its-own-fill",
     "file": "src/net/realm/mendLaw.js",
-    "old": "Math.min(oil.currentCondition ?? 0, templateByIndex(TEMPLATES.Oil)?.hitPoints ?? 0)",
-    "new": "(oil.currentCondition ?? 0)",
+    "old": "      useless(t, TEMPLATES.Lantern)\n        ? Math.min(\n            t.maxCondition,\n            have + Math.min(oil.currentCondition ?? 0, templateByIndex(TEMPLATES.Oil)?.hitPoints ?? 0),\n          )\n        : null,",
+    "new": "      useless(t, TEMPLATES.Lantern) ? Math.min(t.maxCondition, have + (oil.currentCondition ?? 0)) : null,",
     "tests": [
       "test/server/charhome_mends.test.js"
     ]
@@ -218,8 +218,8 @@
   {
     "name": "MEND-9-the-ring-read-unworn",
     "file": "src/net/realm/mendLaw.js",
-    "old": "    if (it?.equipSlot != null && (it.currentCondition ?? 1) > 0 &&",
-    "new": "    if ((it.currentCondition ?? 1) > 0 &&",
+    "old": "      it?.equipSlot != null &&\n      (it.currentCondition ?? 1) > 0 &&",
+    "new": "      (it.currentCondition ?? 1) > 0 &&",
     "tests": [
       "test/server/charhome_mends.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "MEND-10-the-kit-step-unbound",
     "file": "src/net/realm/mendLaw.js",
-    "old": "            have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),",
-    "new": "            Infinity,",
+    "old": "        ? Math.min(\n            Math.floor(t.maxCondition * kitReach(kit)),\n            have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n          )",
+    "new": "        ? Math.min(Math.floor(t.maxCondition * kitReach(kit)), Infinity)",
     "tests": [
       "test/server/charhome_mends.test.js"
     ]
@@ -245,8 +245,8 @@
   {
     "name": "MEND-12-a-stack-of-another-kind",
     "file": "src/net/realm/mendLaw.js",
-    "old": "o.it && stacks(o.it) && stackKeyOf(o.it) === o.key ? o.it : null",
-    "new": "o.it ?? null",
+    "old": "  const used = single ? hands.by.get(o.uid) : o.it && stacks(o.it) && stackKeyOf(o.it) === o.key ? o.it : null;",
+    "new": "  const used = single ? hands.by.get(o.uid) : (o.it ?? null);",
     "tests": [
       "test/server/charhome_mends.test.js"
     ]
@@ -299,8 +299,8 @@
   {
     "name": "YARD-2-the-floor-unread",
     "file": "src/systems/wagon/wagonMendAct.js",
-    "old": "  if (a.g < floor) return no(cheapText());\n",
-    "new": "",
+    "old": "  if (a.g < floor) return no(cheapText());\n  if (totalGoldAmount(entity) < a.g) return no(poorText());",
+    "new": "  if (totalGoldAmount(entity) < a.g) return no(poorText());",
     "tests": [
       "test/server/charhome_yardmend.test.js"
     ]
@@ -308,8 +308,8 @@
   {
     "name": "YARD-3-the-wagon-unchecked",
     "file": "src/systems/wagon/wagonMendAct.js",
-    "old": "  const floor = isWagonItem(w) ? mendPrice(w) : 0;\n",
-    "new": "  const floor = mendPrice({ ...w, templateIndex: 93 });\n",
+    "old": "  const floor = isWagonItem(w) ? mendPrice(w) : 0;",
+    "new": "  const floor = mendPrice({ ...w, templateIndex: 93 });",
     "tests": [
       "test/server/charhome_yardmend.test.js"
     ]
@@ -317,8 +317,8 @@
   {
     "name": "YARD-4-the-gold-unchecked",
     "file": "src/systems/wagon/wagonMendAct.js",
-    "old": "  if (totalGoldAmount(entity) < a.g) return no(poorText());\n",
-    "new": "",
+    "old": "  if (totalGoldAmount(entity) < a.g) return no(poorText());\n  deductGold(entity, a.g);",
+    "new": "  deductGold(entity, a.g);",
     "tests": [
       "test/server/charhome_yardmend.test.js"
     ]
@@ -326,8 +326,8 @@
   {
     "name": "YARD-5-the-page-pays-itself",
     "file": "src/systems/wagon/yardMend.js",
-    "old": "  if (!actThroughHome() || !deathHomeHeld()) {\n",
-    "new": "  if (true) {\n",
+    "old": "  if (!actThroughHome() || !deathHomeHeld()) {",
+    "new": "  if (true) {",
     "tests": [
       "test/server/charhome_yardmend.test.js"
     ]
@@ -335,8 +335,8 @@
   {
     "name": "YARD-6-a-dungeon-yard",
     "file": "src/net/realm/actKinds.js",
-    "old": "  wagonMend: 'town',\n",
-    "new": "  wagonMend: 'any',\n",
+    "old": "  wagonMend: 'town',",
+    "new": "  wagonMend: 'any',",
     "tests": [
       "test/server/charhome_yardmend.test.js"
     ]
@@ -416,7 +416,7 @@
   {
     "name": "ROW27-1-any-building-a-tavern",
     "file": "src/systems/card/cardPackActs.js",
-    "old": "  if (place === false || (place && (place.kind !== 'interior' || (b && b.type !== SERVICE_BUILDINGS.tavern)))) return refused();",
+    "old": "  if (place === false || (place && (place.kind !== 'interior' || (b && b.type !== SERVICE_BUILDINGS.tavern))))\n    return refused();",
     "new": "  if (place === false) return refused();",
     "tests": [
       "test/server/charhome_cardpacks.test.js"
@@ -425,8 +425,8 @@
   {
     "name": "ROW27-2-the-opening-the-pages-draw",
     "file": "src/systems/card/cardPackActs.js",
-    "old": "  if (!sessionSeed(a?.r)) return refused();\n",
-    "new": "",
+    "old": "  if (!sessionSeed(a?.r)) return refused();\n  const list = entity?.[CRAFT_LISTS[/** @type {keyof typeof CRAFT_LISTS} */ (a.w)]];",
+    "new": "  const list = entity?.[CRAFT_LISTS[/** @type {keyof typeof CRAFT_LISTS} */ (a.w)]];",
     "tests": [
       "test/server/charhome_cardpacks.test.js"
     ]
@@ -434,8 +434,8 @@
   {
     "name": "ROW27-3-the-packs-no-craft-act",
     "file": "src/net/realm/actKinds.js",
-    "old": "'cook', 'imprint', 'cardPackBuy', 'cardPackOpen', 'portalBuy']);",
-    "new": "'cook', 'imprint']);",
+    "old": "  'cardPackBuy',\n  'cardPackOpen',\n  'portalBuy',\n]);",
+    "new": "]);",
     "tests": [
       "test/server/charhome_cardpacks.test.js"
     ]
@@ -479,8 +479,8 @@
   {
     "name": "STACKPOWER-1-no-power-rule",
     "file": "src/net/realm/pieceBook.js",
-    "old": "  const relaid = stackPowersKept(paged, held, b, { on, room, say, out, served });\n",
-    "new": "  const relaid = 0;\n",
+    "old": "  const relaid = stackPowersKept(paged, held, b, { on, room, say, out, served });",
+    "new": "  const relaid = 0;",
     "tests": [
       "test/server/charhome_stackpower.test.js"
     ]
@@ -515,8 +515,8 @@
   {
     "name": "STACKPOWER-5-the-room-a-powers",
     "file": "src/net/realm/pieceBook.js",
-    "old": "Math.max(room[k] ?? 0, n - (heldKey",
-    "new": "Math.max(0, n - (heldKey",
+    "old": "      on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),",
+    "new": "      on ? 0 : Math.max(0, Math.max(0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),",
     "tests": [
       "test/net/piecebook.test.js",
       "test/server/charhome_stackpower.test.js",
@@ -526,8 +526,8 @@
   {
     "name": "STACKPOWER-6-a-counted-rise-a-powers",
     "file": "src/net/realm/pieceBook.js",
-    "old": "n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0))]));",
-    "new": "0) - (given.get(k) ?? 0))]));",
+    "old": "    [...pageKey].map(([k, n]) => [\n      k,\n      on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),\n    ]),",
+    "new": "    [...pageKey].map(([k, n]) => [k, on ? 0 : Math.max(0, Math.max(room[k] ?? 0, 0) - (given.get(k) ?? 0))]),",
     "tests": [
       "test/net/piecebook.test.js",
       "test/server/charhome_stackpower.test.js"
@@ -545,8 +545,8 @@
   {
     "name": "STACKPOWER-8-units-past-cut-not-laid",
     "file": "src/net/realm/pieceBook.js",
-    "old": "    if (laid.length) paged.items.push(...laid);",
-    "new": "",
+    "old": "    if (laid.length) paged.items.push(...laid);\n  }",
+    "new": "  }",
     "tests": [
       "test/server/charhome_stackpower.test.js"
     ]
@@ -563,8 +563,8 @@
   {
     "name": "STACKPOWER-10-the-put-downs-power-unnoted",
     "file": "src/net/realm/pieceBook.js",
-    "old": "  if (power && saved > 0) put.ot",
-    "new": "  if (false) put.ot",
+    "old": "  if (power && saved > 0) put.ot = { ...(put.ot ?? {}), [power]: (put.ot?.[power] ?? 0) + saved };",
+    "new": "  if (false) put.ot = { ...(put.ot ?? {}), [power]: (put.ot?.[power] ?? 0) + saved };",
     "tests": [
       "test/server/charhome_stackpower.test.js"
     ]
@@ -572,8 +572,8 @@
   {
     "name": "STACKPOWER-11-the-book-drops-the-power",
     "file": "src/net/realm/pieceBookShape.js",
-    "old": "  if (ot.length) out.ot = Object.fromEntries(ot);\n",
-    "new": "",
+    "old": "  if (ot.length) out.ot = Object.fromEntries(ot);\n  // what was bought at a counter: `bt` a piece's id and what it cost, `bk` a stacking kind's count and cost",
+    "new": "  // what was bought at a counter: `bt` a piece's id and what it cost, `bk` a stacking kind's count and cost",
     "tests": [
       "test/server/charhome_stackpower.test.js"
     ]

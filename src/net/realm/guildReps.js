@@ -6,7 +6,11 @@
 import { GUILD_FACTION_IDS, DIVINES, ORDERS } from '../../systems/guild/guildFactions.js';
 
 /** The factions whose regard the server holds where it holds the guilds. */
-export const GUILD_REP_FACTIONS = Object.freeze([...Object.values(GUILD_FACTION_IDS), ...Object.values(DIVINES), ...Object.values(ORDERS)]);
+export const GUILD_REP_FACTIONS = Object.freeze([
+  ...Object.values(GUILD_FACTION_IDS),
+  ...Object.values(DIVINES),
+  ...Object.values(ORDERS),
+]);
 const HELD = new Set(GUILD_REP_FACTIONS);
 
 /** A store's saved shape (save.js snapshotFactionRep): its ids and their regard, one to one. @param {unknown} v */
@@ -24,7 +28,8 @@ export function guildRepsOver(base, from) {
   const b = /** @type {any} */ (base);
   const f = /** @type {any} */ (from);
   const theirs = new Map();
-  for (let i = 0; i < f.ids.length; i++) if (HELD.has(f.ids[i]) && Number.isSafeInteger(f.rep[i])) theirs.set(f.ids[i], f.rep[i]);
+  for (let i = 0; i < f.ids.length; i++)
+    if (HELD.has(f.ids[i]) && Number.isSafeInteger(f.rep[i])) theirs.set(f.ids[i], f.rep[i]);
   let rep = null;
   for (let i = 0; i < b.ids.length; i++) {
     if (!theirs.has(b.ids[i]) || theirs.get(b.ids[i]) === b.rep[i]) continue;

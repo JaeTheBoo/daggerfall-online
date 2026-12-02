@@ -18,7 +18,8 @@ export function questPieceKept(book, it, uid) {
   const b = questBookOf(book);
   const k = questKeyParts(it?.questKey);
   const take = k ? (b?.t ?? []).find((t) => t.s === k.s && t.n === k.n) : null;
-  if (!b || !k || !take || !(take.p ?? []).some(([sym, p]) => sym === k.sym && p === printOf(it))) return { book: b, uid: null };
+  if (!b || !k || !take || !(take.p ?? []).some(([sym, p]) => sym === k.sym && p === printOf(it)))
+    return { book: b, uid: null };
   const was = (take.kq ?? []).find(([sym]) => sym === k.sym);
   if (was) return { book: b, uid: /** @type {string} */ (was[1].uid) };
   // an ending's gear is one piece of its choice: another already kept is the one chosen
@@ -47,7 +48,10 @@ export function questStackKept(book, it, n) {
   if (!b || !k || !take || !minted || !(n > 0)) return { book: b, kept: false };
   if ((take.ks ?? []).some(([sym]) => sym === k.sym)) return { book: b, kept: true };
   // never more of it than the judge minted
-  const ks = [...(take.ks ?? []), /** @type {[string, any, number]} */ ([k.sym, { ...it, stackCount: 1 }, Math.min(n, minted[2])])];
+  const ks = [
+    ...(take.ks ?? []),
+    /** @type {[string, any, number]} */ ([k.sym, { ...it, stackCount: 1 }, Math.min(n, minted[2])]),
+  ];
   return { book: questBookOf({ ...b, t: (b.t ?? []).map((t) => (t === take ? { ...t, ks } : t)) }), kept: true };
 }
 
@@ -84,10 +88,15 @@ export function piecesLaidIn(target, ch) {
   const a = all.filter((it) => record(it) && typeof it.uid === 'string' && PIECE_UID_RE.test(it.uid));
   const rows = all.filter((it) => record(it) && it.uid === undefined && stacks(it) && countOf(it) > 0);
   if ((!a.length && !rows.length) || !record(target)) return 0;
-  const lists = [target.items, target.wagonItems, target.bagItems, target.furnishings, target.otherItems].filter(Array.isArray);
+  const lists = [target.items, target.wagonItems, target.bagItems, target.furnishings, target.otherItems].filter(
+    Array.isArray,
+  );
   if (!Array.isArray(target.items)) target.items = [];
   for (const it of rows) {
-    const like = target.items.find((/** @type {any} */ x) => record(x) && stacks(x) && printOf(x) === printOf(it) && !!x.questItem === !!it.questItem);
+    const like = target.items.find(
+      (/** @type {any} */ x) =>
+        record(x) && stacks(x) && printOf(x) === printOf(it) && !!x.questItem === !!it.questItem,
+    );
     if (like) like.stackCount = countOf(like) + countOf(it);
     else target.items.push({ ...it, stackCount: countOf(it) });
   }

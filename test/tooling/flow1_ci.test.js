@@ -70,7 +70,7 @@ test('FLOW1 the workflows: verify.yml is the one check - lint and the types, eve
   assert.match(d, /\n {2}main:\n[\s\S]*?ref: main\n[\s\S]*?sha=\$\(git rev-parse HEAD\)/, 'main\'s head, pinned once');
   assert.match(d, /\n {2}verify:\n {4}needs: main\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.main\.outputs\.sha \}\}\n {6}build: false/);
   assert.match(d, /\n {2}site:\n {4}needs: main[\s\S]*?Checkout production\n[\s\S]*?ref: \$\{\{ needs\.main\.outputs\.sha \}\}[\s\S]*?run: npm run build\n {8}working-directory: production/);
-  assert.match(d, /\n {2}deploy:\n {4}needs: \[verify, site\]\n[\s\S]*?uses: actions\/deploy-pages@v4/);
+  assert.match(d, /\n {2}deploy:\n {4}needs: \[verify, site, box\]\n[\s\S]*?uses: actions\/deploy-pages@v4/);
   assert.equal((d.match(/ref: main/g) ?? []).length, 1, 'only the pin reads main - every other job the commit it pinned');
   assert.equal((d.match(/actions\/deploy-pages/g) ?? []).length, 1);
   // REL-FAST (2026-10-15, Mac: "Yes, thats insanely slow" - a release spent 27.4 of its 33 minutes on `npm run check` in

@@ -174,7 +174,7 @@
   {
     "name": "AUDIT0927B-B2-arrival-never-checked",
     "file": "src/systems/cloudSaves.js",
-    "old": "  if (replaces != null && Number.isFinite(cloudCard.gameTime) && minuteOf(data.text) !== cloudCard.gameTime)\n    return { ok: false, error: 'stale' };\n  const shot = await ask(io, slotPath(characterId, saveName, 'shot'));",
+    "old": "  if (replaces != null && Number.isFinite(cloudCard.gameTime) && minuteOf(data.text) !== cloudCard.gameTime)\n    return { ok: false, error: 'backup-changed' };\n  const shot = await ask(io, slotPath(characterId, saveName, 'shot'));",
     "new": "  const shot = await ask(io, slotPath(characterId, saveName, 'shot'));",
     "tests": [
       "test/server/cloudsaves.test.js"
@@ -183,7 +183,7 @@
   {
     "name": "AUDIT0927B-B2-stale-listing-kept",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    if (r.ok || r.error === 'stale') { cloudAsked = false; ensureCloud(); }",
+    "old": "    if (r.ok || r.error === 'backup-changed') { cloudAsked = false; ensureCloud(); }",
     "new": "    if (r.ok) { cloudAsked = false; ensureCloud(); }",
     "tests": [
       "test/ui/savetile.test.js"
@@ -273,7 +273,7 @@
   {
     "name": "AUDIT0927B-stale-refusal-sticks",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    if (cloudWhy?.error === 'stale') cloudWhy = null;   // 0927b: the list it said had changed is here - the line reads it\n",
+    "old": "    if (cloudWhy?.error === 'backup-changed') cloudWhy = null;   // 0927b: the list it said had changed is here - the line reads it\n",
     "new": "",
     "tests": [
       "test/server/cloudsaves.test.js"

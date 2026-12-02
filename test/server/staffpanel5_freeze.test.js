@@ -16,8 +16,10 @@ import {
 } from '../../server-account/src/staffFreeze.js';
 import { ROUTES, STAFF_ROUTES, OPEN_ROUTES, PATREON_OPEN_ROUTES, SAFE_OPEN_ROUTES } from '../../server-account/src/service.js';
 import { SHOP_OPEN_ROUTES } from '../../server-account/src/shop.js';   // SHOP: a sealed ticket's doors and Stripe's signed word - no game session
-import { VAULT_PATHS, VAULT_ENCHANT_PATH, VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js';
+import { VAULT_PATHS, VAULT_ENCHANT_PATH, VAULT_ESTATE_PATH, VAULT_EG_PATH, VAULT_PANOPLY_PATH } from '../../src/net/realm/vaultWire.js';
 import { VAULT_FALL_PATH } from '../../server-account/src/fallSnap.js';
+import { DISCORD_LINK_PATH, DISCORD_URL_PATH } from '../../server-account/src/discordLink.js';
+import { GS_SEAT_PATH } from '../../server-account/src/gsSeat.js';
 import { MINUTE_JOBS, HOUR_JOBS, runCron, CRON_MINUTE } from '../../server-account/src/cron.js';
 import { verifyOrder, tokenBodyOf } from '../../src/net/identityToken.js';
 import { mintWildReceipt } from '../../src/net/wild/wildReceipt.js';
@@ -207,7 +209,9 @@ test('STAFF-PANEL5-FREEZE: ONE GATE - A MODDED CLIENT that ignores the freeze sc
     // the doors that take no game session at all: a stranger's, the self-proving, and the public reads answered before one
     // PIN MOVED (SHOP): the shop's doors are self-proving, as Patreon's - a sealed ticket or Stripe's signature, never a session
     const selfProving = new Set([...OPEN_ROUTES, ...PATREON_OPEN_ROUTES, ...SAFE_OPEN_ROUTES, ...SHOP_OPEN_ROUTES, '/v1/auth/register', '/v1/pubkey', '/v1/relaykey', '/v1/mod/grant-feed', '/v1/gs/grant', '/v1/gs/chapters', '/v1/mod/reaction-feed', '/v1/mod/hidden-seen', '/v1/auth/discord/start', '/v1/auth/discord/callback', '/v1/auth/discord/finish', '/v1/homes/yards', '/v1/homes/yards/cells', '/v1/seats/sieges/live',
-      ...VAULT_PATHS, VAULT_FALL_PATH, VAULT_ENCHANT_PATH, VAULT_ESTATE_PATH]);   // the vault's doors: a character home's, behind the service's key
+      ...VAULT_PATHS, VAULT_FALL_PATH, VAULT_ENCHANT_PATH, VAULT_ESTATE_PATH, VAULT_EG_PATH, VAULT_PANOPLY_PATH,   // the vault's doors: a character home's, behind the service's key
+      GS_SEAT_PATH,   // the game server's read of a seat, proved by the player's identity token
+      DISCORD_LINK_PATH, DISCORD_URL_PATH]);   // the Discord invite, answered before any credential so a frozen player can reach staff
     const shut = [...ROUTES].filter((r) => !r.startsWith('/v1/staff/') && !selfProving.has(r) && !FREEZE_ALLOWED.includes(r));
     assert.ok(shut.length > 100, `every game door (${shut.length})`);
     for (const r of ['/v1/market/buy', '/v1/market/list', '/v1/market/bid', '/v1/realm/trade', '/v1/realm/die', '/v1/wild/fall', '/v1/heartbeat', '/v1/account/played']) assert.ok(shut.includes(r), r);

@@ -7,10 +7,9 @@
 // Prints and keeps nothing. NOTHING IS EVER WRITTEN TO DISK, and
 // test/net/gate/wb5b_gate_claim.test.js reads this file to keep it that way.
 //
-// GATE-KEYS (2026-09-26): THE ACCOUNT DEPLOY RUNS THIS, ONCE. Its step
-// "Mint the gate receipt pair" (.github/workflows/account-deploy.yml)
-// reads --pipe and puts both halves as Worker secrets whenever either is
-// missing, so nobody has to; by hand it is the same two `secret put`s.
+// GATE-KEYS: THE BOX'S STACK RUNS THIS, ONCE. beta-stack.sh reads --pipe
+// and writes each half into the secrets file of the side that reads it
+// when the box holds none, so nobody has to.
 //
 //   GATE_SIGNING_KEY  the RELAY's secret, base64 PKCS8 - the key a kill
 //                     receipt is signed with (src/net/gate/gateReceipt.js).

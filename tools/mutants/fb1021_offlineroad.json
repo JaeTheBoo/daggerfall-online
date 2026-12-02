@@ -29,8 +29,8 @@
   {
     "name": "OFFLINE-ROAD-the-due-unkept",
     "file": "src/systems/revenant/revenantErrands.js",
-    "old": "    ...(Number.isInteger(e.due) ? { due: e.due } : {}),\n    ...(typeof e.hid",
-    "new": "    ...(typeof e.hid",
+    "old": "    ...(Number.isInteger(e.due) ? { due: e.due } : {}),\n    ...(typeof e.hid === 'string' && /^[0-9a-z]{1,11}$/.test(e.hid) ? { hid: e.hid } : {}),",
+    "new": "    ...(typeof e.hid === 'string' && /^[0-9a-z]{1,11}$/.test(e.hid) ? { hid: e.hid } : {}),",
     "tests": [
       "test/systems/revenant/fb1021_offlineroad.test.js"
     ]

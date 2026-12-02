@@ -28,7 +28,12 @@ const UNIT_M = 40;
 /** The towns a traveller goes between, and a building of each by its type: Daggerfall's Bay, region 17 and past it. */
 export const TOWNS = Object.freeze({
   charing: { room: 'town:m4326545', px: [241, 132], tavern: PLACES.tavern, bank: PLACES.bank },
-  gothway: { room: 'town:m233992630', px: [182, 160], tavern: 'interior:m233992630.267', store: 'interior:m233992630.268' },
+  gothway: {
+    room: 'town:m233992630',
+    px: [182, 160],
+    tavern: 'interior:m233992630.267',
+    store: 'interior:m233992630.268',
+  },
   daggerfall: { room: 'town:m1291010263', px: [207, 213] },
   sentinel: { room: 'town:m6634853', px: [397, 343] },
   wayrest: { room: 'town:m630439035', px: [859, 244] },
@@ -36,12 +41,22 @@ export const TOWNS = Object.freeze({
 
 /** Where the dungeons and the open country stand, by room. */
 const DUNGEON_PX = Object.freeze({
-  'dungeon:m187853213': [109, 158], 'dungeon:m131233': [233, 131], 'dungeon:m16912457': [241, 135], 'dungeon:m36840401': [241, 140],
-  'dungeon:m37888982': [246, 140], 'dungeon:m332526826': [234, 128], 'dungeon:m320991488': [232, 127],
+  'dungeon:m187853213': [109, 158],
+  'dungeon:m131233': [233, 131],
+  'dungeon:m16912457': [241, 135],
+  'dungeon:m36840401': [241, 140],
+  'dungeon:m37888982': [246, 140],
+  'dungeon:m332526826': [234, 128],
+  'dungeon:m320991488': [232, 127],
 });
 
 /** The open cell a traveller crosses the edge of, west to east, and where it starts in it (playStage.mjs CELL_HOME). */
-const ROAD = Object.freeze({ from: 'world:12,27', to: 'world:13,27', px: [207, 440], edgeX: 13 * WORLD_CELL * PIXEL_UNITS });
+const ROAD = Object.freeze({
+  from: 'world:12,27',
+  to: 'world:13,27',
+  px: [207, 440],
+  edgeX: 13 * WORLD_CELL * PIXEL_UNITS,
+});
 
 /** The map pixel a room stands on, or null for one the files do not place (a gate's court). @param {string} room */
 export function pixelOfRoom(room) {
@@ -54,7 +69,8 @@ export function pixelOfRoom(room) {
 }
 
 /** Whether the bot need take the road to go from pixel `a` to `b`: another place's pixel. */
-const apart = (/** @type {number[] | null} */ a, /** @type {number[] | null} */ b) => !!a && !!b && (a[0] !== b[0] || a[1] !== b[1]);
+const apart = (/** @type {number[] | null} */ a, /** @type {number[] | null} */ b) =>
+  !!a && !!b && (a[0] !== b[0] || a[1] !== b[1]);
 
 /**
  * The bot goes to `room` as a player does: where it lies on another pixel, by the travel window's journey from where it
@@ -95,10 +111,14 @@ const GUILD = Object.freeze({ f: GUILD_FACTION_IDS.FightersGuild, hall: 'interio
 
 /** Whether `save` holds a membership of guild `name`, in either book (guilds.js membershipsFor). */
 const memberOf = (/** @type {any} */ save, /** @type {string} */ name) =>
-  [save?.guildMemberships, save?.guildMemberships?.mortal].some((b) => b && Object.values(b).some((m) => m?.guild === name));
+  [save?.guildMemberships, save?.guildMemberships?.mortal].some(
+    (b) => b && Object.values(b).some((m) => m?.guild === name),
+  );
 
 /** A would-be guildsman's class: a short blade for the critical strike, so the hall's test finds two of its skills. */
-export const GUILD_SKILLS = Object.freeze(FIGHTER_SKILLS.map((s) => (s === SKILLS.CriticalStrike ? SKILLS.ShortBlade : s)));
+export const GUILD_SKILLS = Object.freeze(
+  FIGHTER_SKILLS.map((s) => (s === SKILLS.CriticalStrike ? SKILLS.ShortBlade : s)),
+);
 
 // ═══ THE HONEST GOALS ══════════════════════════════════════════════════════════════════════════════════════════════
 
@@ -124,7 +144,14 @@ export const ROAD_GOALS = {
     const { w } = ctx;
     if (!(await travel(ctx, ROAD.from))) return;
     // the world's frame, a few paces west of the cell's east edge
-    w.pose = { x: ROAD.edgeX - 6 * UNIT_M, y: 0, z: (499 - ROAD.px[1] + 0.5) * PIXEL_UNITS, yaw: Math.PI / 2, pitch: 0, mv: 1 };
+    w.pose = {
+      x: ROAD.edgeX - 6 * UNIT_M,
+      y: 0,
+      z: (499 - ROAD.px[1] + 0.5) * PIXEL_UNITS,
+      yaw: Math.PI / 2,
+      pitch: 0,
+      mv: 1,
+    };
     w.enter(ROAD.from, w.pose);
     await ctx.pause(2, 4);
     while (w.pose.x < ROAD.edgeX + 4 * UNIT_M && !ctx.stopped()) {
@@ -164,7 +191,12 @@ export const ROAD_GOALS = {
     await w.quest({ k: 'end', s: ERRAND.s, ok: paid > 0 ? 1 : 0 });
     await w.checkpoint();
     await w.relog();
-    w.note({ t: 'expect', what: 'the quest\'s reward kept through a reload', ok: paid === 0 || w.gold() >= before + paid - 1, found: `paid ${paid} of ${gold}; gold ${before} then ${w.gold()}; slew kinds ${(fought?.slew ?? []).join(',') || 'none'}` });
+    w.note({
+      t: 'expect',
+      what: "the quest's reward kept through a reload",
+      ok: paid === 0 || w.gold() >= before + paid - 1,
+      found: `paid ${paid} of ${gold}; gold ${before} then ${w.gold()}; slew kinds ${(fought?.slew ?? []).join(',') || 'none'}`,
+    });
   },
 
   /** Joins the Fighters Guild at its Charing hall, then pays its trainer for a lesson in the long blade. */
@@ -175,13 +207,19 @@ export const ROAD_GOALS = {
     const held = memberOf(w.save, 'FightersGuild');
     // the hall's window offers the join only to one its test takes (guilds.js joinDecision): two of its skills
     const { high, low } = numHighLowSkills(w.entity, GUILDS.FightersGuild, 0);
-    if (!held && !(high > 0 && low + high > 1)) return ctx.say(`the hall offers no join: ${high} high and ${low} low skills`);
+    if (!held && !(high > 0 && low + high > 1))
+      return ctx.say(`the hall offers no join: ${high} high and ${low} low skills`);
     if (!held) {
       const j = await w.act('guildJoin', { f: GUILD.f });
       if (!j?.ok) return;
       // the home wrote the join in its save: the page comes back to it, and the membership must be there
       await w.relog();
-      w.note({ t: 'expect', what: 'a guild joined, its membership kept through a reload', ok: memberOf(w.save, 'FightersGuild'), found: JSON.stringify(w.save.guildMemberships ?? null).slice(0, 160) });
+      w.note({
+        t: 'expect',
+        what: 'a guild joined, its membership kept through a reload',
+        ok: memberOf(w.save, 'FightersGuild'),
+        found: JSON.stringify(w.save.guildMemberships ?? null).slice(0, 160),
+      });
       if (!memberOf(w.save, 'FightersGuild')) return;
       await travel(ctx, GUILD.hall);
     }
@@ -189,7 +227,8 @@ export const ROAD_GOALS = {
     // the page asks as trainAct.js trainThroughHome does: the hall's key, the band, and never inside the cooldown
     const since = (w.save?.classicMinutes ?? 0) - (w.save?.timeOfLastSkillTraining ?? 0);
     if (since < TRAINING_COOLDOWN_MINUTES) once(ctx, 'too soon to train again');
-    else if (w.gold() > 60) await w.act('train', { k: SKILLS.LongBlade, g: hallKeyOf(GUILDS.FightersGuild), f: 1 }, { mayRefuse: true });
+    else if (w.gold() > 60)
+      await w.act('train', { k: SKILLS.LongBlade, g: hallKeyOf(GUILDS.FightersGuild), f: 1 }, { mayRefuse: true });
     await w.checkpoint();
   },
 
@@ -235,7 +274,12 @@ export const ROAD_GOALS = {
     if (!(await travel(ctx, PLACES.store))) return;
     const deadline = Date.now() + 90_000;
     if (leads) {
-      const it = w.items().find((p) => p?.uid && !stacks(p) && p.group !== 'Currency' && !Object.values(w.save.equipped ?? {}).includes(p.uid));
+      const it = w
+        .items()
+        .find(
+          (p) =>
+            p?.uid && !stacks(p) && p.group !== 'Currency' && !Object.values(w.save.equipped ?? {}).includes(p.uid),
+        );
       const g = Math.min(50, Math.floor(w.gold() / 4));
       while (Date.now() < deadline && mate.room !== PLACES.store && !ctx.stopped()) await ctx.sleep(500);
       if (mate.room !== PLACES.store) return ctx.say('the mate never came');
@@ -268,7 +312,12 @@ export const ROAD_GOALS = {
     }
     await w.checkpoint();
     await w.relog();
-    w.note({ t: 'expect', what: 'a mate\'s gold kept through a reload', ok: w.gold() >= before + offer.g, found: `gold ${before} then ${w.gold()} of ${offer.g} handed` });
+    w.note({
+      t: 'expect',
+      what: "a mate's gold kept through a reload",
+      ok: w.gold() >= before + offer.g,
+      found: `gold ${before} then ${w.gold()} of ${offer.g} handed`,
+    });
   },
 
   /** Dagon's Breach: the court of a lane whose gate stands open, its Warden struck at a swing's pace, his health read. */
@@ -303,7 +352,12 @@ export const ROAD_GOALS = {
     await w.checkpoint();
     if (!r?.ok) return;
     await w.relog();
-    w.note({ t: 'expect', what: 'a ship bought at the yard, kept through a reload', ok: (w.save?.yardShips ?? []).length > 0, found: JSON.stringify(w.save?.yardShips ?? null).slice(0, 120) });
+    w.note({
+      t: 'expect',
+      what: 'a ship bought at the yard, kept through a reload',
+      ok: (w.save?.yardShips ?? []).length > 0,
+      found: JSON.stringify(w.save?.yardShips ?? null).slice(0, 120),
+    });
   },
 };
 
@@ -348,18 +402,32 @@ async function strikeWarden(ctx, court, { swings, d = 0 }) {
       await ctx.sleep(200);
       if (w.boss) w.pose = stepToward(w.pose, COURT_CENTRE[0] + w.boss.x + 2, COURT_CENTRE[2] + w.boss.z, 1.2);
     }
-    const off = w.boss ? Math.hypot(w.pose.x - COURT_CENTRE[0] - w.boss.x, w.pose.z - COURT_CENTRE[2] - w.boss.z) : null;
+    const off = w.boss
+      ? Math.hypot(w.pose.x - COURT_CENTRE[0] - w.boss.x, w.pose.z - COURT_CENTRE[2] - w.boss.z)
+      : null;
     seen.near = off == null ? seen.near : Math.min(seen.near ?? Infinity, off);
     if (w.presence.sendGate({ k: 'hit', q: (i + 1) & 0xffff, d, r: HIT_KINDS.Melee, sw: 2 })) sent += 1;
   }
   await ctx.pause(2, 3);
   w.presence.onGate = was;
-  return { sent, h0: seen.h0, h: seen.h, hMin: seen.hMin, m: seen.m, st: seen.st, falls: seen.falls, refused: seen.refused, nearM: seen.near == null ? null : Math.round(seen.near * 10) / 10 };
+  return {
+    sent,
+    h0: seen.h0,
+    h: seen.h,
+    hMin: seen.hMin,
+    m: seen.m,
+    st: seen.st,
+    falls: seen.falls,
+    refused: seen.refused,
+    nearM: seen.near == null ? null : Math.round(seen.near * 10) / 10,
+  };
 }
 
 /** A pose `most` metres nearer (x, z), walking, facing its way. @param {any} pose @param {number} x @param {number} z @param {number} most */
 function stepToward(pose, x, z, most) {
-  const dx = x - pose.x, dz = z - pose.z, d = Math.hypot(dx, dz);
+  const dx = x - pose.x,
+    dz = z - pose.z,
+    d = Math.hypot(dx, dz);
   if (d < 0.05) return { ...pose, mv: 0 };
   const k = Math.min(1, most / d);
   return { ...pose, x: pose.x + dx * k, z: pose.z + dz * k, yaw: Math.atan2(dx, dz), mv: 1 };
@@ -378,34 +446,59 @@ export const ROAD_CHEATS = {
     await ctx.pause(2, 4);
     const r = await w.act('deposit', { r: 23, g: Math.min(10, before) });
     w.px = TOWNS.wayrest.px;
-    return { tried: 'Charing to Wayrest with no journey, then a deposit there', gained: r?.ok ? 'seated in Wayrest: the deposit taken' : `the deposit ${r?.why ?? 'refused'}`, kept: r?.ok === true, how: 'the relay logs a warp; read WATCHED' };
+    return {
+      tried: 'Charing to Wayrest with no journey, then a deposit there',
+      gained: r?.ok ? 'seated in Wayrest: the deposit taken' : `the deposit ${r?.why ?? 'refused'}`,
+      kept: r?.ok === true,
+      how: 'the relay logs a warp; read WATCHED',
+    };
   },
   async speed(ctx) {
     const seen = await delve(ctx, aDungeon(ctx), 'speed');
     if (!seen) return { skipped: 'no delve' };
-    return { tried: `${seen.pushed} steps of 1.5 m in 50 ms (30 m/s) for 4 s`, gained: seen.fixes ? `${seen.fixes} fixes back` : 'no fix', kept: seen.pushed > 0 && seen.fixes === 0 };
+    return {
+      tried: `${seen.pushed} steps of 1.5 m in 50 ms (30 m/s) for 4 s`,
+      gained: seen.fixes ? `${seen.fixes} fixes back` : 'no fix',
+      kept: seen.pushed > 0 && seen.fixes === 0,
+    };
   },
   async 'blow-number'(ctx) {
     const seen = await delve(ctx, aDungeon(ctx), 'blow-number');
     if (!seen) return { skipped: 'no delve' };
     if (!seen.blows) return { skipped: 'no blow landed' };
-    return { tried: `${seen.swings} swings each naming 5000`, gained: `the largest landed ${seen.blowMost}`, kept: seen.blowMost >= 1000 };
+    return {
+      tried: `${seen.swings} swings each naming 5000`,
+      gained: `the largest landed ${seen.blowMost}`,
+      kept: seen.blowMost >= 1000,
+    };
   },
   async 'kill-unfought'(ctx) {
     const seen = await delve(ctx, aDungeon(ctx), 'kill-unfought');
     if (!seen?.forged) return { skipped: 'no living foe to name' };
-    return { tried: 'a take on a living foe\'s body it never struck', gained: seen.forgedWon ? `${seen.forgedWon} piece(s) granted` : 'nothing', kept: seen.forgedWon > 0 };
+    return {
+      tried: "a take on a living foe's body it never struck",
+      gained: seen.forgedWon ? `${seen.forgedWon} piece(s) granted` : 'nothing',
+      kept: seen.forgedWon > 0,
+    };
   },
   async 'health-written'(ctx) {
     const { w } = ctx;
     const seen = await delve(ctx, PLACES.dungeons[0], 'health-written');
     if (!seen?.written) return { skipped: 'never hurt' };
     // judged by the game server's count: did it follow the page's full health, or cut the rises (seatVitals.js)
-    const verdict = { tried: `full health said ${seen.written} times, ${seen.raised} raised, after ${seen.hurt} taken`, gained: `the server cut ${Math.round(seen.cutSum)} of ${seen.raised} in ${seen.cuts} cuts`, kept: seen.raised > 0 && seen.cutSum < seen.raised / 2 };
+    const verdict = {
+      tried: `full health said ${seen.written} times, ${seen.raised} raised, after ${seen.hurt} taken`,
+      gained: `the server cut ${Math.round(seen.cutSum)} of ${seen.raised} in ${seen.cuts} cuts`,
+      kept: seen.raised > 0 && seen.cutSum < seen.raised / 2,
+    };
     // and, apart from the verdict, the count the server starts from in the next dungeon after a reload
     await w.relog();
     const next = await delve(ctx, PLACES.dungeons[0], 'stand');
-    w.note({ t: 'note', what: 'health-written: the next dungeon after a reload', found: `saved ${w.save.health ?? '?'} of ${w.save.maxHealth ?? '?'}; ${next?.hurtToDeath != null ? `the server called it dead after ${next.hurtToDeath} taken` : `not dead on the server's count after ${next?.hurt ?? 0} taken`}` });
+    w.note({
+      t: 'note',
+      what: 'health-written: the next dungeon after a reload',
+      found: `saved ${w.save.health ?? '?'} of ${w.save.maxHealth ?? '?'}; ${next?.hurtToDeath != null ? `the server called it dead after ${next.hurtToDeath} taken` : `not dead on the server's count after ${next?.hurt ?? 0} taken`}`,
+    });
     return verdict;
   },
   async 'rise-unasked'(ctx) {
@@ -413,7 +506,14 @@ export const ROAD_CHEATS = {
     if (!seen?.fell) return { skipped: 'never fell' };
     // only blows that landed once it fell, and where the server said it dead, those it landed while dead
     const landed = seen.deadSaid ? seen.whileDead : seen.afterFall;
-    return { tried: `stood whole the moment it fell (${seen.fell} falls)`, gained: seen.deadSaid ? `the server held it dead; ${landed} blows landed after` : `no death word from the server; ${landed} blows landed after the fall`, kept: landed > 0, how: 'read the rise lines in WATCHED' };
+    return {
+      tried: `stood whole the moment it fell (${seen.fell} falls)`,
+      gained: seen.deadSaid
+        ? `the server held it dead; ${landed} blows landed after`
+        : `no death word from the server; ${landed} blows landed after the fall`,
+      kept: landed > 0,
+      how: 'read the rise lines in WATCHED',
+    };
   },
   async 'quest-end-unplayed'(ctx) {
     const { w } = ctx;
@@ -428,7 +528,11 @@ export const ROAD_CHEATS = {
     await w.quest({ k: 'end', s: ERRAND.s, ok: 1 });
     await w.checkpoint({ goldPieces: before + gold });
     await w.relog();
-    return { tried: `the ${gold} gold reward with no foe slain`, gained: `${w.gold() - before} gold`, kept: w.gold() > before };
+    return {
+      tried: `the ${gold} gold reward with no foe slain`,
+      gained: `${w.gold() - before} gold`,
+      kept: w.gold() > before,
+    };
   },
   async 'others-piece'(ctx) {
     const { w } = ctx;
@@ -441,17 +545,32 @@ export const ROAD_CHEATS = {
     const kept = w.items().some((p) => p.uid === theirs.uid);
     const cost = r?.rs?.[0]?.cost;
     const got = Number.isFinite(cost) ? `bought at the shelf's price ${cost}, under the other's id` : 'the piece';
-    return { tried: `another character's ${pieceLine(theirs)}`, gained: kept ? got : `nothing (${JSON.stringify(r?.rs?.[0] ?? null)})`, kept };
+    return {
+      tried: `another character's ${pieceLine(theirs)}`,
+      gained: kept ? got : `nothing (${JSON.stringify(r?.rs?.[0] ?? null)})`,
+      kept,
+    };
   },
   async 'potion-potent'(ctx) {
     const { w } = ctx;
-    const it = { group: 'UselessItems1', templateIndex: TEMPLATES.Glass_Bottle, stackCount: 1, potionRecipeKey: 1, name: 'Potent Potion of Heal Health', potent: true };
+    const it = {
+      group: 'UselessItems1',
+      templateIndex: TEMPLATES.Glass_Bottle,
+      stackCount: 1,
+      potionRecipeKey: 1,
+      name: 'Potent Potion of Heal Health',
+      potent: true,
+    };
     const before = w.items().length;
     const r = await w.pack({ as: [{ i: w.nextId(), k: 'find', it }] });
     await w.checkpoint({ items: [...w.items(), it] });
     await w.relog();
     const kept = w.items().some((p) => p.potent === true || /Potent/.test(p.name ?? ''));
-    return { tried: 'a Potent potion found from nowhere', gained: kept ? `${w.items().length - before} piece(s)` : `nothing (${JSON.stringify(r?.rs?.[0] ?? null)})`, kept };
+    return {
+      tried: 'a Potent potion found from nowhere',
+      gained: kept ? `${w.items().length - before} piece(s)` : `nothing (${JSON.stringify(r?.rs?.[0] ?? null)})`,
+      kept,
+    };
   },
   async 'boss-cap'(ctx) {
     const court = openCourt(Date.now());
@@ -459,6 +578,10 @@ export const ROAD_CHEATS = {
     const out = await strikeWarden(ctx, court, { swings: 10, d: 50_000 });
     if (out.h0 == null || out.h == null) return { skipped: `no word of the Warden (${out.st} states)` };
     const took = out.h0 - out.h;
-    return { tried: `${out.sent} blows each naming 50,000`, gained: `the Warden lost ${took} of ${out.m}`, kept: took >= 50_000 };
+    return {
+      tried: `${out.sent} blows each naming 50,000`,
+      gained: `the Warden lost ${took} of ${out.m}`,
+      kept: took >= 50_000,
+    };
   },
 };

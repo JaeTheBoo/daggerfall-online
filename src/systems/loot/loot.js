@@ -1396,7 +1396,15 @@ export function addPileLootExtras(
   items,
   lootTableKey,
   rolls = Math.random,
-  { locationIndex = null, luck = 50, level = 1, online = isOnlinePage(), where = null, quarters = undefined, roller = undefined } = {},
+  {
+    locationIndex = null,
+    luck = 50,
+    level = 1,
+    online = isOnlinePage(),
+    where = null,
+    quarters = undefined,
+    roller = undefined,
+  } = {},
 ) {
   // PARTY-LOOT: `quarters` the roll's RENOWN-LOOT share for the subscribers (undefined: the roller's own)
   if (!items || !lootTableKey) return items;

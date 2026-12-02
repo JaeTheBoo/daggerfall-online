@@ -331,7 +331,7 @@
   {
     "name": "CREW-TRADE-office-crew-to-hold",
     "file": "src/scenes/harbourOffice.js",
-    "old": "      buy: (id, n) => (id === CREW.id ? buyCrew(port, day, deal, n, boat?.uid ?? null) : buyGood(port, day, hold, id, n, room)),",
+    "old": "      buy: (id, n) =>\n        id === CREW.id ? buyCrew(port, day, deal, n, boat?.uid ?? null) : buyGood(port, day, hold, id, n, room),",
     "new": "      buy: (id, n) => buyGood(port, day, hold, id, n, room),",
     "tests": [
       "test/systems/naval/crewtrade.test.js"

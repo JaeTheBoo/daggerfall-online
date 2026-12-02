@@ -952,8 +952,8 @@
   {
     "name": "PORTAL-BULK-count-unbounded",
     "file": "src/scenes/portalCounter.js",
-    "old": "const n = parseSplitAmount(text, max);",
-    "new": "const n = parseSplitAmount(text, Infinity);",
+    "old": "      const n = parseSplitAmount(text, max);",
+    "new": "      const n = parseSplitAmount(text, Infinity);",
     "tests": [
       "test/systems/portal1_stone.test.js"
     ]
@@ -961,8 +961,8 @@
   {
     "name": "PORTAL-BULK-one-stone-asks-the-field",
     "file": "src/scenes/portalCounter.js",
-    "old": "new ServiceFlowWindow([max === 1 ? offer(1) : count(max)])",
-    "new": "new ServiceFlowWindow([count(max)])",
+    "old": "    const flow = new ServiceFlowWindow([max === 1 ? offer(1) : count(max)]);",
+    "new": "    const flow = new ServiceFlowWindow([count(max)]);",
     "tests": [
       "test/systems/portal1_stone.test.js"
     ]
@@ -980,7 +980,7 @@
     "name": "PORTAL-BULK-no-buys",
     "file": "src/scenes/portalCounter.js",
     "old": "    onNo: () => null,",
-    "new": "    onNo: () => { buy(n); return null; },",
+    "new": "    onNo: () => {\n      buy(n);\n      return null;\n    },",
     "tests": [
       "test/systems/portal1_stone.test.js"
     ]
@@ -988,8 +988,8 @@
   {
     "name": "PORTAL-BULK-bought-said-as-one",
     "file": "src/scenes/portalCounter.js",
-    "old": "    say(PORTAL_TEXT.bought(n));",
-    "new": "    say(PORTAL_TEXT.bought(1));",
+    "old": "      say(PORTAL_TEXT.bought(n));",
+    "new": "      say(PORTAL_TEXT.bought(1));",
     "tests": [
       "test/systems/portal1_stone.test.js"
     ]

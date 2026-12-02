@@ -65,7 +65,7 @@ import { lootRarityOn, bestRarity, RARITIES } from '../systems/loot/lootRarity.j
 import { CORPSE_ACTIVATION_DISTANCE, RAY_DISTANCE } from '../player/activate.js';
 import { enemyDisplayName, ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
 import { FlatAnim, isAnimatedFlat } from '../render/flatAnimation.js'; // AUDIT DEX B3: a corpse of more than one frame animates, as DFU's billboard does
-import { GS_UNSERVED_BODY_TEXT, GS_BODY_AWAY_TEXT } from '../systems/gsWords.js';
+import { gsUnservedBodyText, gsBodyAwayText } from '../systems/gsWords.js';
 import { localizedText, getLocalizedEnemyName } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the enemy's name
 import { silverFindAt } from '../systems/silverFinds.js'; // SILVER-FINDS: a body opened holds silver now and then
 
@@ -509,13 +509,13 @@ function corpsePrelude(entry, playerEntity, say) {
   if (!items?.length) {
     // a body whose list the server keeps in the room behind says where to search it from, and stays a target
     if (entry.entity?._gsAway) {
-      say(GS_BODY_AWAY_TEXT);
+      say(gsBodyAwayText());
       return 0;
     }
     entry.corpseDisabled = true;
     // a body the game server rolled no list for says so, where it holds no piece of its quest's either
     if (entry.entity?._gsUnserved) {
-      say(GS_UNSERVED_BODY_TEXT);
+      say(gsUnservedBodyText());
       return 0;
     }
     say(localizedText('theBodyHasNoTreasure', 'The body has no treasure.'));

@@ -6,6 +6,7 @@
 // row ends it on the page with no coin of the page's. A wreck, a term run out or a contract given up drops it.
 import { seaHeld, jobTakeHeld, jobDoneHeld, jobDropHeld, jobState } from '../seaHeld.js';
 import { takeContract } from '../../systems/naval/harbourBoard.js';
+import { t } from '../../systems/textManager.js';
 import { createHeldTasks } from './heldTasks.js';
 
 /** The longest a refused hand-over waits before the next berth asks it again (ms); the first wait is HAND_WAIT_MS. */
@@ -30,18 +31,20 @@ export function createHeldDeliveries(deps) {
   /** Contract `c` ended on the page as its berth at its port ends it: the record paid it. @param {any} c */
   const ended = (c) => deps.ended?.(L.contractEvent({ type: 'berth', port: c.to?.key, boat: c.boat }));
 
+  /** What the player reads when the harbour office kept the cargo back. */
+  const refusedText = () => t('naval.delivery.refused', 'The harbormaster will not give it to you.');
   /** Offer `o` taken by the act, a delivery into `boat`'s hold: `{ ok, text }`. @param {any} o @param {any} boat */
   async function take(o, boat) {
     if (o.kind !== 'delivery') return tasks.take(o);
     const r = await jobTakeHeld(o.id, o.to.key, o.pay);
-    if (!r.ok) return { ok: false, text: r.text || 'The harbormaster will not give it to you.' };
+    if (!r.ok) return { ok: false, text: r.text || refusedText() };
     const c = takeContract(o, { now: Math.floor(Number(deps.now?.()) || 0), boat: `held:${o.id}` });
     c.held = boat.uid;
     if (!L.holdContract(c)) {
       void jobDropHeld(o.id);
-      return { ok: false, text: 'The harbormaster will not give it to you.' };
+      return { ok: false, text: refusedText() };
     }
-    return { ok: true, text: `The cargo is stowed in your hold. ${deps.days?.(o.days) ?? o.days} to ${o.to.name}.` };
+    return { ok: true, text: t('naval.delivery.stowed', 'The cargo is stowed in your hold. {days} to {port}.', { days: deps.days?.(o.days) ?? o.days, port: o.to.name }) };
   }
 
   /** Contract `c` handed over by the act: ended when the record pays it, kept, or asked again at a later berth. @param {any} c */

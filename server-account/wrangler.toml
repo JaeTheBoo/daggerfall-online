@@ -15,34 +15,14 @@
 # Mac (2026-09-21): "The token provided allows you to take this on
 # yourself. I am not needed at all."
 #
-# `.github/workflows/account-deploy.yml` does all four steps on every
-# push to main that touches this service, with the Cloudflare API token
-# read from `secrets.CLOUDFLARE_API_TOKEN`, where it already lives for
-# the relay. NOBODY TYPES A CREDENTIAL ANYWHERE. Every step is
-# idempotent, so the job is safe to re-run and a deploy that failed is
-# retried by the next push instead of silently staying stale:
-#
-#   1. Create the database if it is not there, then read its id back
-#      out of Cloudflare and write it into this file's copy IN THE
-#      RUNNER. The id below is a sentinel on purpose - see the binding.
-#   2. `wrangler d1 migrations apply`, which keeps its own
-#      `d1_migrations` table and so applies each file exactly once, in
-#      order. That is why it replaced a pair of `d1 execute --file`
-#      lines: 0002 is NOT idempotent (`ALTER TABLE ADD COLUMN` has no
-#      IF NOT EXISTS), and "remember to run each one once" is not a
-#      property, it is a hope. Now the tool remembers.
-#   3. Mint the signing pair, but ONLY IF THERE IS NOT ONE ALREADY -
-#      re-minting invalidates every token in flight. Both halves go in
-#      from a pipe; neither is echoed, written to a file, or put on a
-#      command line.
-#   4. Deploy, then verify /v1/health names this deploy - a wrangler
-#      exit code of 0 over an unchanged Worker is a green deploy that
-#      did not happen.
-#
-# A DEPLOY HERE DROPS NOBODY. That is the entire point of the split:
-# this Worker holds no sockets, so it can be fixed at any hour - which
-# is also why this one may fire on a path filter where the relay's
-# deploy may not.
+# Every push to main reaches live's box (deploy.yml, infra/beta/deploy-door.sh),
+# and NOBODY TYPES A CREDENTIAL ANYWHERE. The box's stack (beta-stack.sh) makes
+# this realm's own copy of this file (betaConfigs.mjs), mints the signing pair
+# ONLY IF THERE IS NOT ONE ALREADY - minting again signs out every token in
+# flight - and restarts the service only when its code or settings moved. The
+# service applies the migrations as it starts (`d1_migrations` keeps each
+# applied once), and the run then reads /v1/health until it names this
+# version. This service holds no sockets, so its restart drops nobody.
 name = "daggerfall-accounts"
 main = "src/index.js"
 compatibility_date = "2026-09-01"
@@ -87,10 +67,7 @@ dataset = "daggerfall_accounts"
 # California, central to western North America: a player pays one trip to
 # it, and each statement after that costs D1's own time and a short hop.
 # D1 placed the primary when the database was made and does not currently
-# move it. Every deploy reads, and says, where D1 says its primary answered
-# from, where the Worker runs, and what a statement costs it there
-# (account-deploy.yml, "Report where the account Worker runs"): a primary
-# not near this region is the cue to change this line.
+# move it.
 [placement]
 region = "aws:us-west-1"
 
@@ -108,13 +85,12 @@ crons = ["* * * * *", "41 * * * *"]
 [vars]
 # Answered by /health so a deploy that did not happen cannot look like
 # one that did. Kept in step with ACCOUNT_VERSION in src/service.js.
-ACCOUNT_VERSION = "acct268"
+ACCOUNT_VERSION = "acct269"
 # WB5b: THE RELAY'S PUBLIC HALF, GATE_PUBLIC_KEY - the key an Oblivion
 # Gate's kill receipts verify with (src/net/gate/gateReceipt.js) - is NOT a
-# var here. GATE-KEYS (2026-09-26): the account deploy mints the pair
-# once (.github/workflows/account-deploy.yml, "Mint the gate receipt
-# pair") and puts this half as a SECRET on this Worker, the private one,
-# GATE_SIGNING_KEY, on the relay's. A key that can only verify hides
+# var here. GATE-KEYS (2026-09-26): the box's stack mints the pair once
+# (beta-stack.sh) and writes this half into this service's secrets file,
+# the private one, GATE_SIGNING_KEY, into the relay's. A key that can only verify hides
 # nothing, but a var is rewritten from this file by every deploy, the
 # job cannot commit one, and Cloudflare refuses a secret the name of a
 # bound var - so no line here may name it. WB5b's empty var sat here
@@ -375,7 +351,7 @@ PASS_OPEN = "on"
 AURUM_OPEN = "on"
 # CHAP4c (Chapters-Arc 6): THE CHAPTERS' TITLES - a seat's Master, officer and Former Master signed on the token - by
 # this switch, "on" or anything else for off. Shipped OFF: the relay must carry the five ids first (RELAY_VERSION
-# world183, which relay-deploy.yml deploys on the merge to main - AUDIT CHAP4 R2; CHAP6e's High Master and Season
+# world183 - AUDIT CHAP4 R2; CHAP6e's High Master and Season
 # Master beside the three, AUDIT CHAP5 R1) - a token with a title the relay does not know is refused at the hello, so
 # turning this on before that relay is live keeps every seated player who wears one out of the world. world183 live
 # first, then "on".
@@ -478,9 +454,9 @@ WORLD_TURTLE_HANDLES = "Eterna"
 # PATREON_CLIENT_ID is the Patreon API client's id - not a secret (it is in
 # every authorize URL). Mac's client (2026-10-01). The card offers no link
 # until the deploy has put the client's secret beside it - empty here is
-# off too. The two secrets are NOT here and must never be: the deploy puts
-# PATREON_CLIENT_SECRET and PATREON_WEBHOOK_SECRET from the repository's
-# own secrets (.github/workflows/account-deploy.yml), as it puts the keys.
+# off too. The two secrets are NOT here and must never be: live-secrets.yml
+# puts PATREON_CLIENT_SECRET and PATREON_WEBHOOK_SECRET from the repository's
+# own secrets on live's box.
 PATREON_CLIENT_ID = "xyF8_xJg78YwVgT0xRhs6uhPVeAdOzJu7_dcpaGqvqH-5DNdbLp-gugahtfgH-Ui"
 # Which Patreon tier grants which title: "<tier id>:<title>", comma-
 # separated, the titles disciple, apostle, herald and hierophant. A tier's id is
@@ -507,9 +483,9 @@ PATREON_CAMPAIGN_ID = ""
 # Shop.md): WHAT THE SHOP SELLS NOW - ware ids (src/net/shopLaw.js
 # SHOP_WARES), comma-separated. Every ware is pre-alpha only and "sold until
 # I dictate to remove it": take its id off and its sale ends on the next
-# deploy; those who bought it keep it. The shop takes payments only once the
-# deploy has put STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET from the
-# repository's own secrets (.github/workflows/account-deploy.yml).
+# deploy; those who bought it keep it. The shop takes payments only once
+# live-secrets.yml has put STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET from
+# the repository's own secrets on live's box.
 # ARMORY (2026-10-28, bible/04-Characters/Aura-Armory.md): and the Aura Armory's Eternal line, a piece a slot.
 # STOREFRONT (2026-10-29, bible/06-Systems/Storefront.md): and the sheet's wares - the kill effects, portal skins, mount
 # looks, name visuals and bundles. PASS-PANELS: the Battle Pass is no ware - its tracks are bought with Aurum.

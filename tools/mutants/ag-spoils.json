@@ -362,7 +362,7 @@
   {
     "name": "EARNED-13-a-bountys-kill-goes-early",
     "file": "src/net/realm/spoilKills.js",
-    "old": "  (r[1] & KILL_MARK) !== 0 ? today <= r[2] + 2 * GAME_DAYS_PER_WEEK : today <= r[2] + EARNED_DAYS_AHEAD + EARNED_DAYS_BACK;",
+    "old": "  (r[1] & KILL_MARK) !== 0\n    ? today <= r[2] + 2 * GAME_DAYS_PER_WEEK\n    : today <= r[2] + EARNED_DAYS_AHEAD + EARNED_DAYS_BACK;",
     "new": "  (r[1] & KILL_MARK) !== 0 ? today <= r[2] + 2 * GAME_DAYS_PER_WEEK : today <= r[2] + EARNED_DAYS_BACK;",
     "tests": [
       "test/tooling/playtour_spoils.test.js"
@@ -372,7 +372,7 @@
   {
     "name": "EARNED-14-a-marks-kill-goes-early",
     "file": "src/net/realm/spoilKills.js",
-    "old": "  (r[1] & KILL_MARK) !== 0 ? today <= r[2] + 2 * GAME_DAYS_PER_WEEK : today <= r[2] + EARNED_DAYS_AHEAD + EARNED_DAYS_BACK;",
+    "old": "  (r[1] & KILL_MARK) !== 0\n    ? today <= r[2] + 2 * GAME_DAYS_PER_WEEK\n    : today <= r[2] + EARNED_DAYS_AHEAD + EARNED_DAYS_BACK;",
     "new": "  (r[1] & KILL_MARK) !== 0 ? today <= r[2] + GAME_DAYS_PER_WEEK : today <= r[2] + EARNED_DAYS_AHEAD + EARNED_DAYS_BACK;",
     "tests": [
       "test/tooling/playtour_spoils.test.js"
@@ -660,8 +660,8 @@
   {
     "name": "PARTY-9-beside-is-no-event",
     "file": "src/net/realm/ownedFields.js",
-    "old": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside', 'spent']);",
-    "new": "...SEAT_EVENT_KINDS, 'wear', 'raised', 'spent']);",
+    "old": "  'beside',\n  'spent',",
+    "new": "  'spent',",
     "tests": [
       "test/server/gameserver_killrenown.test.js",
       "test/tooling/playtour_spoils.test.js"
@@ -761,8 +761,8 @@
   {
     "name": "TITHE-3-the-tithe-is-no-pool",
     "file": "src/net/realm/spoilBookShape.js",
-    "old": "'mark', 'eg', 'tithe', 'delve', 'errand', 'hideout', 'remains']);",
-    "new": "'mark', 'eg', 'delve', 'errand', 'hideout', 'remains']);",
+    "old": "  'tithe',\n  'delve',",
+    "new": "  'delve',",
     "tests": [
       "test/tooling/playtour_spoils_tithe.test.js"
     ],
@@ -861,7 +861,7 @@
   {
     "name": "ERRAND-6-a-recall-draws-anew",
     "file": "src/net/realm/errandBook.js",
-    "old": "  const rc = [...(b.rc ?? []).filter((e) => e[0] !== rid), /** @type {[string, number]} */ ([rid, row[4]])].slice(-ERRAND_ROWS_MAX);",
+    "old": "  const rc = [...(b.rc ?? []).filter((e) => e[0] !== rid), /** @type {[string, number]} */ ([rid, row[4]])].slice(\n    -ERRAND_ROWS_MAX,\n  );",
     "new": "  const rc = b.rc ?? [];",
     "tests": [
       "test/server/errand_played.test.js"
@@ -871,8 +871,8 @@
   {
     "name": "ERRAND-7-the-fate-untold",
     "file": "src/net/realm/spoilBook.js",
-    "old": "slots[i] === 0 && !SPOIL_TOLD.includes(p?.kind) ? []",
-    "new": "slots[i] === 0 ? []",
+    "old": "    .flatMap((p, i) =>\n      slots[i] === 0 && !SPOIL_TOLD.includes(p?.kind)\n        ? []\n        : [p?.kind === 'gold' ? { ...p, key: spoilGoldKey(id, i) } : p],\n    );",
+    "new": "    .flatMap((p, i) => (slots[i] === 0 ? [] : [p?.kind === 'gold' ? { ...p, key: spoilGoldKey(id, i) } : p]));",
     "tests": [
       "test/server/errand_played.test.js"
     ],
@@ -891,8 +891,8 @@
   {
     "name": "ERRAND-9-the-gold-claimed-bare",
     "file": "src/systems/revenant/revenantErrands.js",
-    "old": "key: typeof haul.key === 'string' ? haul.key : 'errand'",
-    "new": "key: 'errand'",
+    "old": "  if (haul.gold > 0)\n    addGoldPieces(player, haul.gold, { kind: 'deed', key: typeof haul.key === 'string' ? haul.key : 'errand' });",
+    "new": "  if (haul.gold > 0) addGoldPieces(player, haul.gold, { kind: 'deed', key: 'errand' });",
     "tests": [
       "test/server/errand_played.test.js"
     ],
@@ -921,8 +921,8 @@
   {
     "name": "WATCH-1-the-escort-held-strict",
     "file": "src/net/realm/claimBook.js",
-    "old": "export const CLAIM_WATCHED = Object.freeze({ escort: 'watch-escort-pay', ",
-    "new": "export const CLAIM_WATCHED = Object.freeze({ ",
+    "old": "  escort: 'watch-escort-pay',\n  counter: 'watch-caravan-counter',",
+    "new": "  counter: 'watch-caravan-counter',",
     "tests": [
       "test/server/living_watched.test.js"
     ],
@@ -1001,8 +1001,8 @@
   {
     "name": "WATCH-9-the-road-price-the-homes",
     "file": "src/systems/tradeModes.js",
-    "old": "    if (paid && !ROAD_BOUGHT.has(it)) it[COUNTER_PAID_MARK]",
-    "new": "    if (paid) it[COUNTER_PAID_MARK]",
+    "old": "    if (paid && !ROAD_BOUGHT.has(it)) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));",
+    "new": "    if (paid) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));",
     "tests": [
       "test/server/living_watched.test.js"
     ],
@@ -1051,8 +1051,8 @@
   {
     "name": "SITE-4-the-terms-unread",
     "file": "src/net/realm/siteTerms.js",
-    "old": "  if (pool === 'hideout') return keys.length === 1 &&",
-    "new": "  if (pool === 'hideout') return true ||",
+    "old": "    return (\n      keys.length === 1 &&\n      Array.isArray(t.rb) &&\n      t.rb.length >= 1 &&\n      t.rb.length <= SITE_ROBBED_MAX &&\n      t.rb.every(robbedOk)\n    );",
+    "new": "    return true || (Array.isArray(t.rb) && t.rb.length >= 1 && t.rb.length <= SITE_ROBBED_MAX && t.rb.every(robbedOk));",
     "tests": [
       "test/server/living_watched.test.js"
     ],
@@ -1167,8 +1167,8 @@
   {
     "name": "ROAD-7-the-group-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": "  if (!COUNTER_GROUPS.includes(it.group) || ",
-    "new": "  if (",
+    "old": "  if (!COUNTER_GROUPS.includes(it.group) || !Number.isSafeInteger(it.templateIndex)) return 'group';",
+    "new": "  if (!Number.isSafeInteger(it.templateIndex)) return 'group';",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1178,8 +1178,8 @@
   {
     "name": "ROAD-8-the-fields-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": "  for (const k of Object.keys(it)) if (!SHELF_FIELDS.has(k) && !PIECE_FREE_FIELDS.has(k)) return 'field';\n",
-    "new": "",
+    "old": "  for (const k of Object.keys(it)) if (!SHELF_FIELDS.has(k) && !PIECE_FREE_FIELDS.has(k)) return 'field';\n  const n = it.stackCount ?? 1;",
+    "new": "  const n = it.stackCount ?? 1;",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1189,8 +1189,8 @@
   {
     "name": "ROAD-9-the-shelf-stack-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": " || n > counterStackMost(it)) return 'stack';",
-    "new": ") return 'stack';",
+    "old": "  if (!Number.isSafeInteger(n) || n < 1 || n > counterStackMost(it)) return 'stack';",
+    "new": "  if (!Number.isSafeInteger(n) || n < 1) return 'stack';",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1200,8 +1200,8 @@
   {
     "name": "ROAD-10-the-blade-metal-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": " && mat <= metal)) return 'metal';",
-    "new": ")) return 'metal';",
+    "old": "  if (it.group === 'Weapons' && !isAmmunition(it) && !(Number.isSafeInteger(mat) && mat >= 0 && mat <= metal))\n    return 'metal';",
+    "new": "  if (it.group === 'Weapons' && !isAmmunition(it) && !(Number.isSafeInteger(mat) && mat >= 0)) return 'metal';",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1211,8 +1211,8 @@
   {
     "name": "ROAD-11-the-plate-metal-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": "(mat >= PLATE && mat - PLATE <= metal)",
-    "new": "mat >= PLATE",
+    "old": "  if (it.group === 'Armor' && !(mat === 0 || mat === 0x0100 || (mat >= PLATE && mat - PLATE <= metal))) return 'metal';",
+    "new": "  if (it.group === 'Armor' && !(mat === 0 || mat === 0x0100 || mat >= PLATE)) return 'metal';",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1222,8 +1222,8 @@
   {
     "name": "ROAD-12-the-damage-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": "  for (const f of ['minDamage', 'maxDamage']) if (it[f] != null && it[f] !== made[f]) return 'mint';\n",
-    "new": "",
+    "old": "  for (const f of ['minDamage', 'maxDamage']) if (it[f] != null && it[f] !== made[f]) return 'mint';\n  const magic = it.magic === true || it.enchantments != null;",
+    "new": "  const magic = it.magic === true || it.enchantments != null;",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1233,8 +1233,8 @@
   {
     "name": "ROAD-13-the-uses-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": "  if (uses != null && it.maxCondition !== uses) return 'mint';\n",
-    "new": "",
+    "old": "  if (uses != null && it.maxCondition !== uses) return 'mint';\n  if (it.currentCondition != null && !(it.currentCondition >= 0 && it.currentCondition <= (uses ?? 0))) return 'mint';",
+    "new": "  if (it.currentCondition != null && !(it.currentCondition >= 0 && it.currentCondition <= (uses ?? 0))) return 'mint';",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1244,8 +1244,8 @@
   {
     "name": "ROAD-14-the-wear-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": "  if (it.currentCondition != null && !(it.currentCondition >= 0 && it.currentCondition <= (uses ?? 0))) return 'mint';\n",
-    "new": "",
+    "old": "  if (it.currentCondition != null && !(it.currentCondition >= 0 && it.currentCondition <= (uses ?? 0))) return 'mint';\n  if (!Number.isFinite(it.value) || it.value < 0) return 'worth';",
+    "new": "  if (!Number.isFinite(it.value) || it.value < 0) return 'worth';",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1266,8 +1266,8 @@
   {
     "name": "ROAD-16-the-magic-worth-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": "it.value === worth ? null : 'magic'",
-    "new": "it.value >= 0 ? null : 'magic'",
+    "old": "    return worth != null && it.magic === true && it.value === worth ? null : 'magic';",
+    "new": "    return worth != null && it.magic === true && it.value >= 0 ? null : 'magic';",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1277,8 +1277,8 @@
   {
     "name": "ROAD-17-the-metal-walk-moved",
     "file": "src/net/realm/roadLaw.js",
-    "old": "lm * (lm >= 0 ? 2 : 4) + 255));",
-    "new": "lm * (lm >= 0 ? 2 : 4) + 256));",
+    "old": "  let left = Math.max(0, Math.min(256, lm * (lm >= 0 ? 2 : 4) + 255));",
+    "new": "  let left = Math.max(0, Math.min(256, lm * (lm >= 0 ? 2 : 4) + 256));",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1288,8 +1288,8 @@
   {
     "name": "ROAD-18-the-cycle-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": "E.cycleDays * Math.max(1, E.calendarMpm / Math.max(0.1, mpm))",
-    "new": "E.cycleDays",
+    "old": "  const days = Math.max(2, Math.round(E.cycleDays * Math.max(1, E.calendarMpm / Math.max(0.1, mpm))));",
+    "new": "  const days = Math.max(2, Math.round(E.cycleDays));",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1299,8 +1299,8 @@
   {
     "name": "ROAD-19-the-foes-unread",
     "file": "src/net/realm/roadLaw.js",
-    "old": " + E.fight * E.foes;",
-    "new": ";",
+    "old": "  return days * (E.day + E.level * Math.max(1, level | 0)) + E.fight * E.foes;",
+    "new": "  return days * (E.day + E.level * Math.max(1, level | 0));",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1310,8 +1310,8 @@
   {
     "name": "ROAD-20-the-potion-worth",
     "file": "src/net/realm/roadLaw.js",
-    "old": "it.group === 'UselessItems1' ? COUNTER_POTION_WORTH : made.value",
-    "new": "made.value",
+    "old": "  const worth = it.group === 'UselessItems1' ? COUNTER_POTION_WORTH : made.value;",
+    "new": "  const worth = made.value;",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1343,8 +1343,8 @@
   {
     "name": "ROAD-23-the-qualities-unbounded",
     "file": "src/net/realm/siteTerms.js",
-    "old": "whole(r[0], SITE_QUALITY[0], SITE_QUALITY[1])",
-    "new": "whole(r[0], 1, 20)",
+    "old": "  Array.isArray(r) && r.length === 2 && whole(r[0], SITE_QUALITY[0], SITE_QUALITY[1]) && (r[1] === 0 || r[1] === 1);",
+    "new": "  Array.isArray(r) && r.length === 2 && whole(r[0], 1, 20) && (r[1] === 0 || r[1] === 1);",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"
@@ -1354,8 +1354,8 @@
   {
     "name": "ROAD-24-the-classes-unbounded",
     "file": "src/net/realm/siteTerms.js",
-    "old": "whole(t.c, SITE_CLASSES[0], SITE_CLASSES[1])",
-    "new": "whole(t.c, 0, 0xffff)",
+    "old": "    whole(t.c, SITE_CLASSES[0], SITE_CLASSES[1]) &&",
+    "new": "    whole(t.c, 0, 0xffff) &&",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"

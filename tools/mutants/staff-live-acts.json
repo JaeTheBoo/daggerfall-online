@@ -22,8 +22,8 @@
   {
     "name": "LIVE-ACTS-sequence-zero",
     "file": "src/net/identityToken.js",
-    "old": "    Number.isSafeInteger(c.sq) &&\n    c.sq > 0",
-    "new": "    Number.isSafeInteger(c.sq) &&\n    c.sq >= 0",
+    "old": "    c.sq > 0",
+    "new": "    c.sq >= 0",
     "why": "an order names a record sequence no record holds",
     "tests": [
       "test/server/stafflivemove.test.js"
@@ -92,8 +92,8 @@
   {
     "name": "LIVE-ACTS-take-silent",
     "file": "server-account/src/staffRealm.js",
-    "old": "leaves their pack and body at once (liveMove.js)\n    const live = await tellServiceMove(ctx, env, row, prep.seq);",
-    "new": "leaves their pack and body at once (liveMove.js)\n    const live = false;",
+    "old": "    // a player in play goes to the title screen, so the piece leaves their pack and body at once (liveMove.js)\n    const live = await tellServiceMove(ctx, env, row, prep.seq);",
+    "new": "    // a player in play goes to the title screen, so the piece leaves their pack and body at once (liveMove.js)\n    const live = false;",
     "why": "a hold, a removal or a revoke leaves the piece in the playing player's pack",
     "tests": [
       "test/server/stafflivemove.test.js"
@@ -102,8 +102,8 @@
   {
     "name": "LIVE-ACTS-release-silent",
     "file": "server-account/src/staffRealm.js",
-    "old": "is back in their pack at once (liveMove.js)\n    const live = await tellServiceMove(ctx, env, row, prep.seq);",
-    "new": "is back in their pack at once (liveMove.js)\n    const live = false;",
+    "old": "    // a player in play goes to the title screen, so the piece is back in their pack at once (liveMove.js)\n    const live = await tellServiceMove(ctx, env, row, prep.seq);",
+    "new": "    // a player in play goes to the title screen, so the piece is back in their pack at once (liveMove.js)\n    const live = false;",
     "why": "a released piece stays out of the playing player's pack",
     "tests": [
       "test/server/stafflivemove.test.js"
@@ -142,8 +142,8 @@
   {
     "name": "STAFF-LIVE-gift-tells-nobody",
     "file": "server-account/src/staffRealm.js",
-    "old": "    const live = await tellServiceMove(ctx, env, row, prep.seq);\n    return { ok: true, seq: prep.seq, piece: g.item,",
-    "new": "    const live = false;\n    return { ok: true, seq: prep.seq, piece: g.item,",
+    "old": "    await dropObjects(c.bucket, [prep.prev]);\n    const live = await tellServiceMove(ctx, env, row, prep.seq);",
+    "new": "    await dropObjects(c.bucket, [prep.prev]);\n    const live = false;",
     "why": "a gift to a character in play waits for its home to commit over it",
     "tests": [
       "test/server/stafflivemove.test.js"
@@ -162,8 +162,8 @@
   {
     "name": "STAFF-LIVE-repeat-tells-again",
     "file": "server-account/src/review.js",
-    "old": "if (!answer || 'error' in answer || answer.repeat === true || !Number.isSafeInteger(answer.seq)) return answer;",
-    "new": "if (!answer || 'error' in answer || !Number.isSafeInteger(answer.seq)) return answer;",
+    "old": "    if (!answer || 'error' in answer || answer.repeat === true || !Number.isSafeInteger(answer.seq)) return answer;",
+    "new": "    if (!answer || 'error' in answer || !Number.isSafeInteger(answer.seq)) return answer;",
     "why": "a spent ticket asked again sends a game to the title screen for nothing",
     "tests": [
       "test/server/stafflivemove.test.js"

@@ -227,8 +227,8 @@
   {
     "name": "CRAFTS2-imprint-not-laid-at-the-home",
     "file": "src/net/realm/actKinds.js",
-    "old": "'potionMix', 'cook', 'imprint', 'cardPackBuy', 'cardPackOpen', 'portalBuy']);",
-    "new": "'potionMix', 'cook', 'cardPackBuy', 'cardPackOpen', 'portalBuy']);",
+    "old": "  'imprint',\n  'cardPackBuy',",
+    "new": "  'cardPackBuy',",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]
@@ -596,7 +596,7 @@
   {
     "name": "CRAFTS5-idfy-subset",
     "file": "src/net/realm/servedPieceLaw.js",
-    "old": "  if (ev.k === 'idfy') return uids(ev.u) && Array.isArray(ev.y) && ev.y.every((u) => ev.u.includes(u)) && new Set(ev.y).size === ev.y.length;",
+    "old": "  if (ev.k === 'idfy')\n    return (\n      uids(ev.u) && Array.isArray(ev.y) && ev.y.every((u) => ev.u.includes(u)) && new Set(ev.y).size === ev.y.length\n    );",
     "new": "  if (ev.k === 'idfy') return uids(ev.u) && Array.isArray(ev.y) && new Set(ev.y).size === ev.y.length;",
     "tests": [
       "test/server/homeidentified.test.js"

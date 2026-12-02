@@ -342,7 +342,12 @@ export function refereeBlow(
  * blow the referee refuses is never rolled. Pure: it spends no bucket.
  * @param {any} by @param {any} to @param {{ from?: any, at?: any, held?: any, r?: number, wa?: any }} o @param {number} now
  */
-export function siegeBlowReaches(by, to, { from = null, at = null, held = null, r = SIEGE_HIT.Melee, wa = null } = {}, now) {
+export function siegeBlowReaches(
+  by,
+  to,
+  { from = null, at = null, held = null, r = SIEGE_HIT.Melee, wa = null } = {},
+  now,
+) {
   if (!by || !to || by === to || by.down || to.down || now < to.safeTo || !held || !from || !at) return false;
   const shaft = r === SIEGE_HIT.Shaft;
   if (siegeIsBow(held.w) !== shaft || (shaft && armsOk(wa) && wa[1] !== 1)) return false;

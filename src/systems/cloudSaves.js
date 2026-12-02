@@ -94,7 +94,7 @@ export const CLOUD_REFUSALS = Object.freeze({
   'no-room': 'There is no room on this device for that save.',
   // The pre-merge audit (0927b B2): a RESTORE found the backup changed since the list was drawn - another device backed
   // up between the listing and the press. Nothing was replaced; the list is asked again.
-  'stale': 'Your backup changed since this list was drawn. Look again before restoring.',
+  'backup-changed': 'Your backup changed since this list was drawn. Look again before restoring.',
 });
 
 /** A sentence for anything either end can refuse with. */
@@ -309,7 +309,7 @@ export async function pullSlot(io, storage, cloudCard, { replaces = null } = {})
   // another device's push between the two would have the older copy replaced by a save that is not the newer one, filed
   // under the card's minute. (A Download keeps ACC2c's arrival as it was - nothing is removed there.)
   if (replaces != null && Number.isFinite(cloudCard.gameTime) && minuteOf(data.text) !== cloudCard.gameTime)
-    return { ok: false, error: 'stale' };
+    return { ok: false, error: 'backup-changed' };
   const shot = await ask(io, slotPath(characterId, saveName, 'shot'));
 
   const info = {

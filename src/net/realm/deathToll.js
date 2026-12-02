@@ -16,7 +16,8 @@ export function deathGoldLoss(/** @type {unknown} */ gold) {
   return Math.floor(g / DEATH_GOLD_DIVISOR);
 }
 
-const count = (/** @type {unknown} */ v) => (Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 ? /** @type {number} */ (v) : 0);
+const count = (/** @type {unknown} */ v) =>
+  Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 ? /** @type {number} */ (v) : 0;
 
 /**
  * The purse a home holds: the save's, with the coin that waits to be folded in (`waiting`) and less the gold paid

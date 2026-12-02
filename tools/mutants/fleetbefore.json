@@ -158,8 +158,8 @@
   {
     "name": "FLEETBEFORE-the-carrack-paid-on-the-page",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    if (yardHeld())\n      return yardCarrack().then(",
-    "new": "    if (false)\n      return yardCarrack().then(",
+    "old": "    };\n    if (yardHeld())",
+    "new": "    };\n    if (false)",
     "tests": [
       "test/server/homefleet.test.js"
     ]

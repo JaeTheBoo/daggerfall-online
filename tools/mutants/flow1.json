@@ -47,8 +47,8 @@
   {
     "name": "FLOW1-the-deploy-before-the-verification",
     "file": ".github/workflows/deploy.yml",
-    "old": "    needs: [verify, site]",
-    "new": "    needs: [site]",
+    "old": "    needs: [verify, site, box]",
+    "new": "    needs: [site, box]",
     "tests": [
       "test/tooling/flow1_ci.test.js"
     ]

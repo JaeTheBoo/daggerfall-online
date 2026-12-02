@@ -2,8 +2,8 @@
   {
     "name": "STAFF-EVENTS-TAB-toybox-audit-as-start",
     "file": "server-account/src/staffEvents.js",
-    "old": "      audit(DEV_EVENT_ACT, null, detail, { outcome }),",
-    "new": "      audit('event-start', null, detail, { outcome }),",
+    "old": "      (detail, outcome = 'ok') => audit(DEV_EVENT_ACT, null, detail, { outcome }),",
+    "new": "      (detail, outcome = 'ok') => audit('event-start', null, detail, { outcome }),",
     "why": "the page's invasions are written down as a staff event's start, not the toybox's",
     "tests": [
       "test/server/staffeventtoybox.test.js"
@@ -12,8 +12,8 @@
   {
     "name": "STAFF-EVENTS-TAB-toybox-family-dropped",
     "file": "server-account/src/staffEvents.js",
-    "old": "{ kind: body.kind, city: body.city, family: body.family }",
-    "new": "{ kind: body.kind, city: body.city }",
+    "old": "    const made = await stageToyboxEvent(\n      ctx,\n      env,\n      me,\n      { kind: body.kind, city: body.city, family: body.family },\n      (detail, outcome = 'ok') => audit(DEV_EVENT_ACT, null, detail, { outcome }),",
+    "new": "    const made = await stageToyboxEvent(ctx, env, me, { kind: body.kind, city: body.city }, (detail, outcome = 'ok') =>\n      audit(DEV_EVENT_ACT, null, detail, { outcome }),",
     "why": "an invasion from the page loses its family and is refused",
     "tests": [
       "test/server/staffeventtoybox.test.js"

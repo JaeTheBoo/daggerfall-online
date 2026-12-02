@@ -72,4 +72,7 @@ export function mergeLife(parts) {
 }
 
 /** A step's lives in a line. */
-export const lifeLine = (m) => (m ? `${m.bots} bots' health follows the server: ${m.harms} blows taken for ${m.hurt}, ${m.deaths} deaths, ${m.rises} rises` : '');
+export const lifeLine = (m) =>
+  m
+    ? `${m.bots} bots' health follows the server: ${m.harms} blows taken for ${m.hurt}, ${m.deaths} deaths, ${m.rises} rises`
+    : '';

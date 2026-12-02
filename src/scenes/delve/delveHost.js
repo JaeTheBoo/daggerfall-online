@@ -1084,7 +1084,9 @@ export function createDelveHost({
       const rolled = servedNow();
       if (!run?.led || down() || !lastFeet || !(d > 0 || rolled)) return false;
       // where the game server rolls it, a miss goes too, with its swing's terms or its spell named; one unnamed, not at all
-      const terms = rolled ? blowTerms(kind, Math.max(0, Math.round(d)), kind === HIT_KINDS.Melee && weapon ? bossHow(weapon) : null) : {};
+      const terms = rolled
+        ? blowTerms(kind, Math.max(0, Math.round(d)), kind === HIT_KINDS.Melee && weapon ? bossHow(weapon) : null)
+        : {};
       if (online() && terms)
         return sendDelveWord({
           k: 'x',

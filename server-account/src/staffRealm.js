@@ -689,8 +689,7 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     if (!ev || (releasing && parse(ev.detail)?.hold !== true)) return { error: 'staff-evidence' };
     const detail = { evidence: ev.id, kind: ev.kind, char: ev.char_id, note };
     if (!note) return said(act, ev.player, detail, { error: 'staff-note' });
-    if (ev.state !== 'kept' || ev.until <= nowS)
-      return said(act, ev.player, detail, { error: 'staff-evidence-gone' });
+    if (ev.state !== 'kept' || ev.until <= nowS) return said(act, ev.player, detail, { error: 'staff-evidence-gone' });
     const back = db
       .prepare(
         "UPDATE staff_evidence SET state = 'returned', returned_at = ?2, returned_by = ?3 WHERE id = ?1 AND state = 'kept' AND until > ?2",
@@ -1302,7 +1301,17 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     await dropObjects(c.bucket, [seized.prev]);
     const lifted = keep ? await liftedOf(db, row.id, lifts) : []; // AUDIT FB1025i F2: what the batch lifted, read after it
     const live = await tellServiceMove(ctx, env, row, seq);
-    return { ok: true, seq, dupes: keys.length, held, hidden, bins, ...(keep ? { keep, extra, lifted } : {}), playing: false, live };
+    return {
+      ok: true,
+      seq,
+      dupes: keys.length,
+      held,
+      hidden,
+      bins,
+      ...(keep ? { keep, extra, lifted } : {}),
+      playing: false,
+      live,
+    };
   }
 
   /**
@@ -1398,7 +1407,8 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     if (!reason) return said(act, row.player, detail, { error: 'staff-reason' });
     if (!note) return said(act, row.player, detail, { error: 'staff-note' });
     if (body.seq !== row.seq) return said(act, row.player, detail, { error: 'seq' }); // the record moved since staff looked
-    if (mode !== 'hold' && trailRefused(contested, dupes, row.id)) return said(act, row.player, detail, { error: 'staff-trail' });
+    if (mode !== 'hold' && trailRefused(contested, dupes, row.id))
+      return said(act, row.player, detail, { error: 'staff-trail' });
     const want = JSON.stringify(piece);
     const where = /** @type {[number, number]} */ (at);
     const prep = await seizeRealmRecord(
@@ -1463,7 +1473,16 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
             nowS,
             until,
           ),
-        staffFinding(db, row, nowS, { act: mode === 'take' ? 'take' : mode, by, note, reason, evidence: eid, key, from: row.seq, to: prep.seq }),
+        staffFinding(db, row, nowS, {
+          act: mode === 'take' ? 'take' : mode,
+          by,
+          note,
+          reason,
+          evidence: eid,
+          key,
+          from: row.seq,
+          to: prep.seq,
+        }),
         audit(act, row.player, { ...detail, evidence: eid }),
       ]);
     } catch {
@@ -1473,6 +1492,13 @@ export async function staffRealm(ctx, env, path, body, who, audit) {
     await dropObjects(c.bucket, [prep.prev]);
     // a player in play goes to the title screen, so the piece leaves their pack and body at once (liveMove.js)
     const live = await tellServiceMove(ctx, env, row, prep.seq);
-    return { ok: true, evidence: eid, until: mode === 'take' ? until : null, seq: prep.seq, playing: playing(row), live };
+    return {
+      ok: true,
+      evidence: eid,
+      until: mode === 'take' ? until : null,
+      seq: prep.seq,
+      playing: playing(row),
+      live,
+    };
   }
 }

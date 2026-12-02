@@ -216,6 +216,10 @@ export const STAFF_STATUS = Object.freeze({
   'discord-wait': 503,   // Discord did not answer the renewal (a rate limit, an outage): the kept token waits a minute
   'staff-grant': 403,   // a staff position's member at a door none of their grants opens (staffAccess.js)
   'bad-board': 400,   // the staff page's Settlements (staffSettlement.js): no town's board has that map id
+  // the staff's measure (staffMetrics.js): a read's span, step, keys, size, kinds, filter, page or cursor refused, and a
+  // home's batch refused at the vault's door, which vault.js VAULT_STATUS answers the same
+  span: 400, step: 400, keys: 400, 'too-many-points': 400, 'too-many-keys': 400, kinds: 400, filter: 400, limit: 400,
+  before: 400, 'metrics-shape': 400,
   // the staff site's Discord sign-in (staffDiscordDoor.js): Discord's own words, and a sign-in that ran out
   'discord-state': 404, 'discord-declined': 403, 'discord-member': 403, 'discord-role': 403, 'discord-down': 502,
 });
@@ -653,7 +657,11 @@ export async function staffDispatch(ctx, env, path, body, who) {
     return { ok: true, handle: target.handle };
   }
 
-  if (path === '/v1/staff/audit') return who.role === 'admin' ? auditPage(db, body, audit) : denied('staff-admin');
+  // An Admin's read, and never an order's: like the owners' doors below, the audit log stays with a live panel session.
+  if (path === '/v1/staff/audit') {
+    if (who.via) return denied('staff-owner');
+    return who.role === 'admin' ? auditPage(db, body, audit) : denied('staff-admin');
+  }
 
   // ═══ THE OWNERS' DOORS ═══
   if (!who.owner) return denied('staff-owner');

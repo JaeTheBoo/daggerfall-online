@@ -571,7 +571,7 @@ function egTrailHeld(k, now) {
   return tr;
 }
 /** EG-H2 (Elite-Gates.md section 22): THE SPIRE'S LIVE BREACHES, asked of the hub - `/v1/eg/live`, public, read by the relay
- *  deploy's hold and drain (.github/workflows/relay-deploy.yml): how many breaches live, whether every one stands between
+ *  restart's hold and drain (infra/beta/relay-hold.sh): how many breaches live, whether every one stands between
  *  trials, the spec laws they were opened under, the longest's last word, and whether the road is shut. It names no
  *  breach. A hub that does not answer is said so (503) - never "none live". */
 async function egLiveAsk(rooms) {
@@ -9464,7 +9464,7 @@ export class Room {
     if (B.end && !B.tomb) { B.tomb = 1; await this._egDoneWrite(B.ez, B.end, null, now); }
     await this.state.storage.put(EG_KEY, B);
   }
-  /** EG-ZA: THE FORCE VOID's stamp - the ms a `force` relay deploy set (`EG_VOID_BEFORE`, .github/workflows/relay-deploy.yml),
+  /** EG-ZA: THE FORCE VOID's stamp - the ms a `force` relay restart set (`EG_VOID_BEFORE`, infra/beta/beta-stack.sh),
    *  0 for none. */
   _egVoidBefore() { const v = Number(this.env?.EG_VOID_BEFORE); return Number.isSafeInteger(v) && v > 0 ? v : 0; }
   /** EG-ZA: the room's tombstone (`egdone` - net/eliteGates/egDurable.js egDoneWith), the instance's, else storage's; null for none. */

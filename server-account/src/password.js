@@ -80,8 +80,7 @@
  * So the lesson is one rung further out than F2's: LOCAL WORKERD IS
  * NOT CLOUDFLARE. A probe in workerd proves the code runs; it does not
  * prove the platform will allow it. The only thing that could have
- * caught this is a request to the DEPLOYED Worker, which is now what
- * `.github/workflows/account-deploy.yml` makes after every deploy.
+ * caught this is a request to the DEPLOYED Worker.
  *
  * ═══ WHAT THIS COSTS, SAID PLAINLY ════════════════════════════════
  *

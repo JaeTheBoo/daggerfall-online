@@ -29,8 +29,8 @@
   {
     "name": "THANKS-POST-the-hold-unread",
     "file": "server-account/src/titles.js",
-    "old": "    ...giftPiecesOf(player),\n    ...cabinetKeys(player, 'armory'),\n  ]); // GUILD-SHOP: the Insignia Armlet; THANKS-POST: a gift's pieces",
-    "new": "    ...cabinetKeys(player, 'armory'),\n  ]); // GUILD-SHOP: the Insignia Armlet; THANKS-POST: a gift's pieces",
+    "old": "    ...giftPiecesOf(player),\n    ...cabinetKeys(player, 'armory'),",
+    "new": "    ...cabinetKeys(player, 'armory'),",
     "tests": [
       "test/server/thanks_post.test.js"
     ],

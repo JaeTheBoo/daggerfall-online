@@ -13,7 +13,8 @@ const held = new Set();
 /** The groups held now, each one OWN_HELD_GROUPS names: their page fields become the server's. @param {unknown} names */
 export function holdGroups(names) {
   held.clear();
-  for (const g of Array.isArray(names) ? names : []) if (typeof g === 'string' && Object.hasOwn(OWN_HELD_GROUPS, g)) held.add(g);
+  for (const g of Array.isArray(names) ? names : [])
+    if (typeof g === 'string' && Object.hasOwn(OWN_HELD_GROUPS, g)) held.add(g);
   holdPageFields([...held].flatMap((g) => OWN_HELD_GROUPS[/** @type {keyof typeof OWN_HELD_GROUPS} */ (g)]));
   holdStanding(held.has('guilds') && held.has('standing'));
 }

@@ -81,24 +81,6 @@
     ]
   },
   {
-    "name": "SL-the-step-red-as-shipped",
-    "file": ".github/workflows/account-deploy.yml",
-    "old": "          if out=$(node tools/stripeMethods.mjs 2> \"$err\"); then code=0; else code=$?; fi\n",
-    "new": "          out=$(node tools/stripeMethods.mjs 2> \"$err\")\n          code=$?\n",
-    "tests": [
-      "test/server/shoplocal.test.js"
-    ]
-  },
-  {
-    "name": "SL-the-tool-unlisted",
-    "file": ".github/workflows/account-deploy.yml",
-    "old": "      - \"tools/stripeMethods.mjs\"\n",
-    "new": "",
-    "tests": [
-      "test/server/shoplocal.test.js"
-    ]
-  },
-  {
     "name": "SL-the-echoed-key-said",
     "file": "tools/stripeMethods.mjs",
     "old": "    .replace(/\\b(?:sk|rk|pk)_(?:live|test)_\\S*/g, '[the key]')\n    .replace(/\\s+/g, ' ')",
@@ -112,6 +94,15 @@
     "file": "tools/stripeMethods.mjs",
     "old": "    if (r.ok) turned.add(m);\n    else refused.set(m, said(r.body));",
     "new": "    if (!r.ok) refused.set(m, said(r.body));",
+    "tests": [
+      "test/server/shoplocal.test.js"
+    ]
+  },
+  {
+    "name": "SL-the-step-red-as-shipped",
+    "file": ".github/workflows/deploy.yml",
+    "old": "          if out=$(node tools/stripeMethods.mjs 2> \"$err\"); then code=0; else code=$?; fi\n",
+    "new": "          out=$(node tools/stripeMethods.mjs 2> \"$err\")\n          code=$?\n",
     "tests": [
       "test/server/shoplocal.test.js"
     ]

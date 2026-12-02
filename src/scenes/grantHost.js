@@ -251,20 +251,27 @@ export function createGrantHost({
   function memberFor(kind) {
     if (!(open() || unsaid()) || !Object.hasOwn(GRANT_KINDS, kind)) return null;
     // the promise names its kind, so a stand it fails can ask that kind again (owed)
-    return Object.assign(new Promise((resolve) => {
-      const q = queue.get(kind);
-      if (q) {
-        q.push(resolve);
-        return;
-      }
-      queue.set(kind, [resolve]);
-      void Promise.resolve().then(() => flush(kind)); // at this turn's end: every stand of the turn asked
-    }), { kind });
+    return Object.assign(
+      new Promise((resolve) => {
+        const q = queue.get(kind);
+        if (q) {
+          q.push(resolve);
+          return;
+        }
+        queue.set(kind, [resolve]);
+        void Promise.resolve().then(() => flush(kind)); // at this turn's end: every stand of the turn asked
+      }),
+      { kind },
+    );
   }
   /** One member of `kind`, asked alone and waited for longer than a stand waits: `{ gr, i }`, `{ refused }` or null. */
   const mintOne = (/** @type {string} */ kind) =>
     ask({ k: 'mint', kind, n: 1 }, GRANT_OWED_WAIT_MS).then((a) =>
-      a?.k === 'ok' && grantPixelReadBack(a.gr, worldOk()) ? { gr: { ...a.gr, _members: 0 }, i: 0 } : a?.k === 'no' ? { refused: a.r } : null,
+      a?.k === 'ok' && grantPixelReadBack(a.gr, worldOk())
+        ? { gr: { ...a.gr, _members: 0 }, i: 0 }
+        : a?.k === 'no'
+          ? { refused: a.r }
+          : null,
     );
   const owing = createGrantOwed({ mint: mintOne, stood: (gr, i, f) => stood(gr, i, f), live: () => !!open() });
   /** A stand whose member did not come (`asked`, the promise memberFor gave it): one is owed it. An encounter's grant

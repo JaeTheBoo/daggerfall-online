@@ -5,14 +5,12 @@
 # host's snapshot of the place in the object's storage; the save stays
 # on the player's machine.
 #
-# THE DEPLOY IS AUTOMATIC, and has been since SRV-N/CI (PR #209):
-# `.github/workflows/relay-deploy.yml` runs on EVERY PUSH TO MAIN. It
-# reads RELAY_VERSION out of src/net/wire.js, asks the live /health, and
-# deploys only when the two differ - then POLLS /health until it names
-# the version the run built, because a wrangler exit code of 0 over an
-# unchanged Worker is a green deploy that did not happen. The token
-# lives in the repo's secrets, so nobody has to hold it, and a
-# workflow_dispatch forces a run.
+# THE DEPLOY IS AUTOMATIC: every push to main reaches live's box
+# (deploy.yml, infra/beta/deploy-door.sh), and the box restarts the
+# relay only when its code moved, which RELAY_VERSION in src/net/wire.js
+# names (infra/beta/beta-stack.sh). The run then reads /health until it
+# names that version. A run of deploy.yml by hand with `force` restarts
+# the relay at once.
 #
 # ═══ AND A DEPLOY DROPS EVERY CONNECTED PLAYER ════════════════════
 # Every Durable Object restarts and every socket in the game closes at
@@ -37,8 +35,8 @@ workers_dev = true
 # A VAR AND NOT A SECRET, deliberately: a public key can verify and
 # cannot mint, so there is nothing here to hide. The account service
 # publishes the same value at /v1/pubkey and that copy is the
-# authority; this one is the relay's, and `account-deploy.yml` checks
-# the two against each other, because a mismatch means every verify
+# authority; this one is the relay's, and the box's stack writes both
+# from the one pair it mints (beta-stack.sh), because a mismatch means every verify
 # fails silently - the worst failure mode this seam has and the
 # easiest one to catch at deploy time.
 #
@@ -257,10 +255,8 @@ BOSS_BODY = ""
 # with (src/net/gate/gateReceipt.js) - and, since RAID3 (2026-09-27), a
 # town raid's receipts (src/net/raid/raidReceipt.js, `w1`: the version is
 # inside the signed bytes, so neither passes as the other). GATE-KEYS
-# (2026-09-26): the ACCOUNT deploy mints the pair once and puts it here
-# (.github/workflows/account-deploy.yml, "Mint the gate receipt pair") -
-# that one `secret put` redeploys this Worker and drops every player
-# once. Its public half is the account service's to hold (WB5), which is
+# (2026-09-26): the box's stack mints the pair once and writes it into
+# the relay's secrets file (infra/beta/beta-stack.sh). Its public half is the account service's to hold (WB5), which is
 # the only party that honours a receipt. A relay WITHOUT it still runs the fight and
 # the spoils: the receipts go out unsigned, the players' loot rolls the
 # same, and the account service declines to record the kill.

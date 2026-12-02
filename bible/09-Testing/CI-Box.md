@@ -18,9 +18,8 @@ next job on that runner meets.
 - **Six deploy runners.** `deploy1` to `deploy6`, with the label `dfo-deploy`, take every job that holds a secret or
   builds what ships. They never take a pull request's code, so nothing a pull request leaves on a runner meets a
   secret. Each may use any CPU, and as much memory as a check runner: the site's build is the check runners' build.
-- **Why six.** Many deploy jobs hold a runner while they wait for another job. Both `reuse-verify.yml` waits wait for
-  `deploy.yml`'s `verified` job. The site's deploy waits for the account service's deploy, which waits for the relay's.
-  The job being waited for needs a runner too. So there are more deploy runners than jobs that can wait at once.
+- **Why six.** A deploy job can hold a runner a long time: `deploy.yml`'s box job waits while live's box holds the
+  relay for a siege or a breach's trial, and the site waits for the box. The job being waited for needs a runner too. So there are more deploy runners than jobs that can wait at once.
 - **Out of memory.** A job that runs out of memory fails on its own. Its runner stays up, and a runner that exits comes
   back by itself.
 - **Which jobs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, `check.yml`'s `check` and
@@ -33,7 +32,7 @@ next job on that runner meets.
   also fails when a workflow that can run code from outside main has a job on a deploy runner. Only main, a release
   tag, a run by hand, or `pull_request_target` running main's own code may reach a deploy runner.
 - **Tools as GitHub's runners have them.** The box installs `gh` and Node 22 for every runner. Some jobs call them
-  without installing them first: the desktop release's `version` and `publish`, and `reuse-verify.yml`'s wait. The
+  without installing them first: the desktop release's `version` and `publish`. The
   test fails when such a job is on the box and `ci-box.sh` does not install the tool.
 - **What stays on GitHub.** The desktop release's Windows and macOS legs need those systems. Its Linux leg runs on a
   deploy runner.

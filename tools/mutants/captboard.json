@@ -452,8 +452,8 @@
   {
     "name": "OFFICE-cargo-no-boat",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    if (o.kind === 'delivery' && boat?.uid == null)\n      return { ok: false, text: 'A cargo needs a ship of your own to carry it.' };\n    // where the server holds the fleet a cargo is booked by its act",
-    "new": "    // where the server holds the fleet a cargo is booked by its act",
+    "old": "    if (o.kind === 'delivery' && boat?.uid == null)\n      return { ok: false, text: 'A cargo needs a ship of your own to carry it.' };\n    // where the server holds the fleet a cargo is booked by its act, and paid by the home at its port",
+    "new": "    // where the server holds the fleet a cargo is booked by its act, and paid by the home at its port",
     "tests": [
       "test/systems/naval/captboard.test.js"
     ]
