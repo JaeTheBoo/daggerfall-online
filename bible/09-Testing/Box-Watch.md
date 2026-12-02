@@ -12,9 +12,12 @@ run again. Players never meet it.
   timer. It answers on port 9100 over TLS, and the firewall opens that port to the other box alone.
 - **The collectors** (`prometheus-node-exporter-collectors`) add each drive's own health check, its wear, temperature
   and failed reads and writes, and whether the box waits for a reboot. Their timers write files for node_exporter.
-- **dfo-ops-units** (`infra/ops/ops-units.sh`) adds what node_exporter lacks: each watched service's CPU time, memory
-  and restarts, and every listening socket with the program and the service that own it. It writes them for
-  node_exporter's textfile collector every 15 seconds. It runs as root, since only root may see who owns a socket.
+- **dfo-ops-units** (`infra/ops/ops-units.sh`) adds what node_exporter lacks: each watched service's CPU time, memory,
+  disk reads and writes and restarts, and every listening socket with the program and the service that own it. It
+  writes them for node_exporter's textfile collector every 15 seconds. It runs as root, since only root may see who
+  owns a socket or what another user's process reads and writes.
+- **dfo-ops-database** (`infra/ops/ops-database.sh`) adds the game's databases, each minute. See "The Database
+  dashboard" below.
 - **The blackbox exporter** asks endpoints whether they answer (`infra/ops/blackbox.yml`). Both boxes ask the beta's
   public names as players reach them, wherever DNS points. The game server also asks each relay process, the account
   service and the game server on the box itself.
@@ -23,7 +26,8 @@ run again. Players never meet it.
 - **Alertmanager** gets the alerts and posts them to a Discord channel.
 - **Alloy** reads the box's systemd journal and sends each line to both boxes' Loki.
 - **Loki** keeps the logs of both boxes for 30 days.
-- **Grafana** shows the Boxes dashboard (`infra/ops/dashboards/boxes.json`) as its home page, and both boxes' logs.
+- **Grafana** shows the Boxes dashboard (`infra/ops/dashboards/boxes.json`) as its home page, the Database dashboard
+  (`database.json`) beside it, and both boxes' logs. Each dashboard links to the other at its top.
 - **Caddy** serves Grafana at the box's public name, with a certificate from Let's Encrypt.
 
 Prometheus, the blackbox exporter, Alertmanager's page, Loki, Alloy and Grafana answer on 127.0.0.1 alone. The
@@ -35,7 +39,7 @@ Alertmanager cluster and 3101 for its logs.
 `/etc/caddy/main.caddy`, which imports the Caddyfile and the watch's sites in `/etc/caddy/dfo-ops/`. The deploy needs
 no change, and its reload keeps the watch's sites. On the CI box the Caddyfile holds only a comment.
 
-## The dashboard
+## The Boxes dashboard
 
 - **Both boxes.** Each box's state, CPU, memory, disk, load and time since boot. The alerts that fire. Every
   endpoint, up or down, with its answer time.
@@ -47,9 +51,32 @@ no change, and its reload keeps the watch's sites. On the CI box the Caddyfile h
 The watched services are the game's (`dfo-*`), the CI runners, Caddy, fail2ban and the watch itself. A oneshot
 service, such as a collector's, shows as stopped between its runs.
 
+## The Database dashboard
+
+The game server's account store is one SQLite file, which miniflare keeps for the account service under the state.
+The dashboard shows it in three parts. The Box menu lists only a box with the game's state.
+
+- **The account store.** Its size, the free pages inside it, its growth in a day, its rows, and the time since its
+  last write. Its size over time, beside the part that holds data. The account service's disk reads and writes, CPU,
+  memory, and the time its health check takes.
+- **Tables.** Each table's rows and bytes, its indexes apart, and what each gained in a day. The largest tables over
+  time, and the tables that gain the most rows each hour.
+- **Every store.** Each store of the state, such as the saves' index and the relay's rooms, with its databases and
+  their bytes. A relay room keeps a database while it is open.
+
+**Where the figures come from.** The sizes are the files' own, read each minute. The free space and the tables come
+from the backup's copy of the store (`Backups.md`), read once for each new copy. So they are up to 15 minutes old,
+and the "Table age" tile gives their age. A reader on the live store would share its locks with the account
+service. The collector reads the copy between backups, under the backup's lock, and SQLite reads it as a file that
+never changes. A box with no backup shows the sizes only. Reading the copy takes about 3 seconds for a 4 GB store.
+
+**Disk use.** The box counts no disk reads or writes for each service. `dfo-ops-units` adds up each process's own
+count, so a process that ends takes its share away, and Prometheus reads that as a new count.
+
 ## Alerts
 
-The rules fire for a box whose metrics cannot be read, a stalled `dfo-ops-units`, a failed service, and a service
+The rules fire for a box whose metrics cannot be read, a stalled `dfo-ops-units` or `dfo-ops-database`, a failed
+service, and a service
 that starts at boot but is not running. They fire for more than 3 restarts in 15 minutes, and an endpoint that does
 not answer. They fire for a disk or memory under 10% free, a RAID array missing a disk, and a drive that says it is
 failing. They fire for a drive past 80% of its rated writes, or one that failed a read or a write. They fire for a box
@@ -104,8 +131,8 @@ away. GitHub's two-factor login guards the page.
 - **The OAuth apps.** Each box has its own GitHub OAuth app, since an app allows one callback host. The app's client
   secret is in `/etc/dfo-ops/grafana-github.env`, readable by root alone, and reaches Grafana as its environment.
 - **Grafana's own metrics page is off**, since it would face the world, and the health page names no version.
-- **The dashboard** is provisioned from the repository, so Grafana cannot save an edit to it: change `boxes.json` and
-  run the setup again.
+- **The dashboards** are provisioned from the repository, so Grafana cannot save an edit to them: change their files
+  in `infra/ops/dashboards/` and run the setup again.
 
 ## Setting it up again
 
@@ -154,3 +181,5 @@ ssh ubuntu@CI_BOX sudo bash ops/box-upkeep.sh
   server's 10-second report need a small adapter.
 - When both boxes are down, nothing tells anyone. A check off OVH that expects a heartbeat would.
 - Each box asks its own endpoints, so the game server's local services show on its own Grafana alone.
+- The account store's queries are not in it: how many, how long each takes, and the rows each reads and writes. The
+  account service would have to count them.

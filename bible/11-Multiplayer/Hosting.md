@@ -64,11 +64,16 @@ cached. The game's pages keep their headers as they were. The realm's word for t
 `/beta.js`, since the policy runs no inline script. The script that writes it runs from
 a folder `mktemp -d` makes, never a fixed path under `/tmp`.
 
+**The Discord link.** The link to hand out is the page's `/discord`. Caddy sends it with a 302 to the account
+service's `/v1/discord`, which sends it on to `DISCORD_INVITE_URL` (`server-account/src/discordLink.js`). So a new
+invite is that one setting, and a link already handed out follows it. A 301 would not, since a browser keeps one.
+Only the bare path redirects: `/discord/` is the Discord sign-in's return page.
+
 **Names from live.** `betaConfigs.mjs` blanks every staff, Discord and Patreon list in live's config, so no live
 name is staff on the beta. The title lists stay (`BETA_TITLE_LISTS`), since the beta holds live's players. Each
 gives its players a title, a glyph or an aura, and nothing they may do. The Dungeon Master's and the Shadow Fang's
 lists stay blank, since their glyphs open staff commands. A list live's config gains later is blank on the beta
-until it is named there.
+until it is named there. The server's Discord invite stays, since it grants nothing.
 
 **The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
 leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
@@ -250,8 +255,9 @@ changes none. A run of the stack stops it while it edits the same files, and sta
 
 **A saved setting and a deploy.** A line the door wrote stands over
 the deploy's config and the units' own `Environment=` lines. A run that names `GS_VITALS`, `OWN_MODE` or
-`EVENT_KILLS` writes it into the same file, so the deploy's word is the one that runs. Across the line the door and
-its rule are removed.
+`EVENT_KILLS` writes it into the same file, so the deploy's word is the one that runs. An account service setting
+the page saved also stands over `wrangler.toml`, so a later change there reaches the beta only once the page hands
+the setting back to the deploy's word. Across the line the door and its rule are removed.
 
 **The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
 service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run

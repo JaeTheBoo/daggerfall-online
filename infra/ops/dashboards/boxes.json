@@ -15,6 +15,18 @@
   "version": 1,
   "editable": false,
   "graphTooltip": 1,
+  "links": [
+    {
+      "title": "Dashboards",
+      "type": "dashboards",
+      "tags": [
+        "dfo"
+      ],
+      "asDropdown": false,
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
   "templating": {
     "list": [
       {

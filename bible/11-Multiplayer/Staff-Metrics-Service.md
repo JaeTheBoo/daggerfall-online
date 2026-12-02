@@ -44,10 +44,11 @@ same numbers. A year of one key by the hour is under nine thousand rows.
 **The sweep.** The hour's cron runs `sweepMetrics` inside its `staff-chat` job, so no job's share of a firing shrinks: the final hours rolled up, then each
 table's rows past their keep, 5,000 rows a statement, within the job's share of the firing.
 
-**Who reads.** The reads take an Admin's staff session, `x-staff-session`, as the staff doors do (`staff.js`
-`staffAdminOf`). No session, or one the service no longer holds, answers 401 `staff-session`. A Moderator's answers
-403 `staff-admin`. On the beta the Discord roles Project Lead and Lead Developer make an Admin, and Discord's word
-is asked again as at every staff door. A game session reads nothing here, so no script on the game's pages does.
+**Who reads.** The reads take a staff session that holds Metrics, `x-staff-session`, as the staff doors do
+(`staff.js` `staffGrantOf`): an Admin's, or a staff position's that names it (`Staff-Page.md`, Staff positions). No
+session, or one the service no longer holds, answers 401 `staff-session`. A position without Metrics answers 403
+`staff-grant`, and a Moderator no position names 403 `staff-admin`. On the beta the Discord roles Project Lead and
+Lead Developer make an Admin, and Discord's word is asked again as at every staff door. A game session reads nothing here, so no script on the game's pages does.
 The answers carry the service's usual CORS headers.
 
 **The reads.** All are `GET` and answer JSON. `from` and `to` are in ms; unnamed, the span is the last hour.

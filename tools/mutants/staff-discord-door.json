@@ -32,9 +32,9 @@
   {
     "name": "STAFF-DISCORD-DOOR-moderator-in",
     "file": "server-account/src/staffDiscordDoor.js",
-    "old": "  if (role !== 'admin') {",
-    "new": "  if (false) {",
-    "why": "a Moderator, no Aedra, opens a staff session on the staff site",
+    "old": "  const access = staffDoorAccess(player, env);",
+    "new": "  const access = staffDoorAccess(player, env) ?? { role: 'staff', positions: [], grants: [] };",
+    "why": "a Moderator no position names opens a staff session on the staff site",
     "tests": [
       "test/server/staffdiscorddoor.test.js"
     ]
@@ -72,9 +72,9 @@
   {
     "name": "STAFF-METRICS-moderator-reads",
     "file": "server-account/src/staff.js",
-    "old": "  return who.role === 'admin' ? { who } : { error: 'staff-admin' };",
+    "old": "  return who.grants?.includes(grant) ? { who } : { error: who.role === 'staff' ? 'staff-grant' : 'staff-admin' };",
     "new": "  return { who };",
-    "why": "a Moderator's staff session reads the measure",
+    "why": "a Moderator, or a position without Metrics, reads the measure",
     "tests": [
       "test/server/staffmetrics_service.test.js"
     ]

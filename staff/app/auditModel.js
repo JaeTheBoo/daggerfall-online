@@ -1,7 +1,7 @@
 // The Audit log tab's view models: one audit row in words - when, who, what they did, to whom, how it ended and a short
 // line of its details - and the filters a search sends. Pure: nothing here touches the document, the network or the
 // clock. The rows are the service's own (server-account/src/staff.js /v1/staff/audit).
-import { whenWords, refusalWords } from './actionsModel.js';
+import { whenWords, refusalWords, staffRoleWords } from './actionsModel.js';
 
 /** The longest detail line a row shows; the whole detail is its hover. */
 export const DETAIL_WORDS_MAX = 120;
@@ -57,8 +57,6 @@ const ACT_WORDS = Object.freeze({
   logout: 'Signed out of staff',
   refused: 'Refused at a door',
 });
-/** A role in words. */
-const ROLE_WORDS = Object.freeze({ admin: 'Admin', moderator: 'Moderator', player: 'Player' });
 /** An outcome in words, and its class on the row. */
 const OUTCOME_WORDS = Object.freeze({ ok: 'done', denied: 'denied', failed: 'failed' });
 /** The details most worth a glance, in the order a row shows them. */
@@ -84,8 +82,9 @@ export function actWords(act) {
   return word || '?';
 }
 
-/** A role in words. @param {unknown} role */
-export const roleWords = (role) => ROLE_WORDS[/** @type {keyof typeof ROLE_WORDS} */ (role)] ?? String(role ?? '');
+/** A role in words: Admin, a staff position's words, several positions' comma-separated, or Player. @param {unknown} role */
+export const roleWords = (role) =>
+  (role === 'player' ? 'Player' : String(role ?? '').split(',').map((word) => staffRoleWords(word.trim())).join(', '));
 
 /** An outcome's word, also the row's class: `ok`, `denied` or `failed`. @param {unknown} outcome */
 export const outcomeOf = (outcome) => (outcome === 'denied' || outcome === 'failed' ? outcome : 'ok');

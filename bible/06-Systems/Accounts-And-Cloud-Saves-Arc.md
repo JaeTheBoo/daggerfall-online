@@ -151,7 +151,8 @@ list names (`listedHandles`), neither from Discord nor by registering; it takes 
 **Discord's admin role counts only there.** `players.discord_admin` keeps Discord's word at the last sign-in or
 renewal, and `titles.js` `discordAdmin` reads it only where Discord is the only way in. Under `on` or off, nothing
 asks Discord again, so the stored word makes nobody an Admin. A renewal Discord refuses (the role or the member gone,
-the token taken back) sets it to 0 along with dropping the token.
+the token taken back) sets it to 0 along with dropping the token. `players.discord_staff` keeps the staff page's
+position roles the same way (`Staff-Page.md`, Staff positions); they open parts of the staff page and no power here.
 
 **Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day,
 and so does the game for an account with a staff power of its own, `discord_admin` or `staff_mod`

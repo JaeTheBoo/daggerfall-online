@@ -9,8 +9,9 @@ A toast (`staff/app/toast.js`) says each act done, and stays up when the member 
 ## How it works
 
 **Who gets in.** With no staff session in the tab, the page shows one line and Sign in with Discord (below). Signed
-in, it asks `GET /v1/metrics/now` with that session. An Admin (on the beta, the Discord role Project Lead or Lead
-Developer) gets every tab. A service that keeps no metrics leaves the other tabs.
+in, it asks `/v1/staff/me` who the member is now, and shows only the tabs their grants name (Staff positions,
+below). An Admin (on the beta, the Discord role Project Lead or Lead Developer) gets every tab. A member who holds
+Metrics also asks `GET /v1/metrics/now`. A service that keeps no metrics leaves the other tabs.
 
 **The Metrics tab's tiles.** Each tile reads the newest settled minute (`staff/app/metricsTab.js`, `model.js`).
 
@@ -58,7 +59,8 @@ member's watchlist and the struck and banned accounts (below). A character's pag
 | Items | `/v1/staff/character/items` | every piece in every list, named, with its hover card, and the pieces on hold |
 
 The list is `/v1/staff/characters { inactive?, q?, from? }`, 50 a page, on migration 0228's two indexes: the seated by
-their seat, the rest by their last save. Silver is the account's Marks, so its graph and its removal are the account's.
+their seat, the rest by their last save. Silver is the account's Marks, so its graph and its removal are the account's. Each card, fact and act above stands
+only where the member's grants name it, and the page never asks a door they lack.
 
 **Hold, Release and Revoke** are Remove's own walk (`staffRealm.js`). Hold takes the piece out of the save, so it is
 unequipped, and keeps it until Release (`HOLD_KEPT_UNTIL`, which no sweep reaches). Release puts it back unequipped,
@@ -70,15 +72,17 @@ showed and writes it through `/v1/staff/contested/trail` before it revokes.
 **Remove gold and Remove silver** (`staffCharacters.js`). Remove gold lowers the purse through the record's own write,
 never below nothing, and writes a finding. Remove silver writes one `staff-remove` line to the Marks ledger: what the
 balance held of the ask when read, taken only while it still does (`marks-moved` otherwise). Every door here is an
-Admin's, asked on each request, and writes its audit row in the batch that makes the change. An act on a
+Admin's or a full-access position's, asked on each request, and writes its audit row in the batch that makes the
+change. An act on a
 character in play sends its player to the title screen at once, so their game holds the record as the act left it
 (`Character-Home.md`, A staff act lets the character go at once). The answer's `live` says so, and the page says it.
 
 **The chat box** (`staff/app/chatBox.js`, `chatModel.js`) sits at the top of both of the tab's views. It reads World
 chat's recent lines every `CHAT_POLL_MS` (6 s) through `/v1/staff/chat/world`, sent as a poll so it never keeps an idle
 session alive. Send in red, or Enter, first shows the line as everyone will read it; a second press says it through
-`/v1/staff/chat/red` to everyone online, red and with no name, as the game's own /red does. Both doors are an Admin's,
-asked in the route (`server-account/src/staffChat.js`). A line too long is refused, never cut. Only World chat shows:
+`/v1/staff/chat/red` to everyone online, red and with no name, as the game's own /red does. Both doors are an
+Admin's, asked in the route (`server-account/src/staffChat.js`), or a position's whose grants name them. Without
+`red-line` the box reads World chat only. A line too long is refused, never cut. Only World chat shows:
 every other channel is a room the hub never hears.
 
 **A red line's audit row**, its words included, is written before it goes out, and the same statement keeps the
@@ -160,8 +164,9 @@ once. A sign-in the game began is never taken here, and one begun here never ope
 
 **Who it lets in.** The door is a path only where Discord is the only way in, its settings are whole and
 `STAFF_DISCORD_PAGE` is an https page; else it answers 404. Each sign-in reads Discord's word on the role anew. An
-Admin (`staff.js` `staffRole`; here Discord's admin role alone, since no handle list grants a role) gets an ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator gets
-`staff-admin`, written down as a refused sign-in. An account no list names, a banned one, the suggestions account and a Discord
+Admin (`staff.js` `staffRole`; here Discord's admin role alone, since no handle list grants a role), or a member who
+holds a staff position, gets an ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator no position
+names gets `staff-admin`, written down as a refused sign-in. An account no list names, a banned one, the suggestions account and a Discord
 account no game account stands behind get `staff-login`: the door makes no account. Discord's own refusals pass
 through. Every staff door asks Discord again once its word is 15 minutes old (`STAFF_DISCORD_FRESH_S`), and so does
 the game for an account with a staff power.
@@ -180,11 +185,43 @@ keeps no idle session awake: 30 minutes with no act still end it.
 **Its key row.** The session rides a `staff_keys` row labelled `Discord sign-in (staff site)`. Its `pub` is
 `discord-door:<account>:<handle>`, which is no key, so no extension signature opens it. An owner who forgets that key
 shuts the door for that account and handle for good. `staffSession` refuses a door session the moment its account
-is no Admin, and any session on a `game-door:` key row.
+is no Admin and holds no position, and any session on a `game-door:` key row.
 
 **The page's side** (`staff/app/staffDoor.js`) keeps the token in the tab's session storage, so a closed tab forgets
 it. A request the service answers `staff-session` forgets it, and the page asks the member to sign in again. Sign out
 of staff ends the session at the service.
+
+## Staff positions
+
+**What a position is.** A Discord role the config names as one (`DISCORD_STAFF_ROLES`, `position:roleId` pairs). It
+opens parts of the staff page and gives no power in the game. One table says what each position may see and do
+(`src/net/staffGrants.js`): the service reads it to let a request through, and the page to draw only what the session
+may use. A part no grant names is shut. Each position's role must also be one that gets in (`DISCORD_LOGIN_ROLES`).
+
+| Position | Its grants |
+|---|---|
+| Manager, Developer | Metrics, Events, Reports, Settlements, and the whole Characters tab |
+| Moderator | Metrics; World chat (read), Watchlist, Struck, Banned, the list; a character's basic record and staff notes; Mute, Ban, Rename, Freeze, Sign out |
+| Event Team | Metrics, Events; the Moderator's Characters cards and facts; Sign out |
+
+**The basic record** is a character's owner, last online, playing, location, level and created. Without
+`full-record` the service cuts the record to these, and the list to each character's name, level, account, playing
+and created (`staffAccess.js` `answerForGrants`). The standing it keeps is only what the member's own acts ask
+about, such as a ban's end for Ban. Watch and Stop watching come with the watchlist, since they change only the
+member's own list. Unban, Lift mute, Unfreeze, Send in red, Add a note and Direct chat each need their own grant.
+
+**How a request is let through** (`staff.js` `staffRoute`). A position's session opens `/v1/staff/me`, the renewal
+and signing out, and every other door only where one of its grants names it (`staffAccess.js` `grantsOpening`). A
+door the table does not name is shut, so a door added later stays shut to every position until it is named. A
+refusal answers 403 `staff-grant` and writes a denied `refused` row. Inside a door let through, the door's own
+checks see the member as a Moderator on the reports' doors (`staffCases.js`) unless they hold Reports, and as an
+Admin on the rest (`actAsGranted`), on a copy of the account that is never written back. So a Moderator's Ban is a
+Moderator's, never an Admin's. Every audit row names the positions, such as `moderator`.
+
+**Where Discord's word is kept.** Each sign-in and renewal through Discord writes the position roles the account
+holds to `players.discord_staff` (migration 0231), as it writes `discord_admin`. A renewal Discord refuses clears
+both. The positions are read from that column against the config's pairs, so a pair moved to another role counts at
+once. The column counts only where Discord is the only way in.
 
 ## The Events tab
 
@@ -248,6 +285,14 @@ that value does, the one in force marked, then what it does unset (`valueLines`)
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/beta/settingsDoor.mjs`), which restarts the servers that read it |
 
+**What needs a restart holds.** The account service's switches: how players sign in, the value groups' modes, the
+chat reviewer and Claude as staff with their daily calls, the sign-in line's pace, customs, the census backfill, the
+towns, and each feature opened off, dev or on. The relay's: the homes, the hand-over law, what a home keeps unproved
+and the chat shards. The game server's: who runs a dungeon's monsters, a foe's spells and a held foe's swings, how far
+its rooms reach, the health count and its bank, rises, spawn grants, a page's own numbers, far stands, placements, the
+cell pace, its room memory, event asks and the movement leeway. The game server stops its start on a value it cannot
+read, so each value the page offers is held to its server's own reader.
+
 **Saving.** `POST /v1/staff/config/set { system, key, value }` is an Admin's alone, asked in the route as well as at
 sign-in, for every group. The page asks nothing of the service unless its session is an Admin's. A value is
 checked by its setting's own law. Every save is written in the staff audit log: `config-set`, or a limit's own
@@ -281,7 +326,8 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 
 `staffconfig.test.js` holds the Settings routes, the real settings door behind them included,
 `relaysettings_relay.test.js` the relay's order and its refusals, `staffsettings_page.test.js` the tab's view models,
-and `settingsdoor.test.js` the door's key, files and restarts. `staffdiscorddoor.test.js` holds the sign-in, and
+`settingsdoor.test.js` the door's key, files and restarts, and `restartsettings_law.test.js` each restart setting's
+values against its server's reader. `staffdiscorddoor.test.js` holds the sign-in, and
 `staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
 Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
@@ -289,7 +335,8 @@ holds the map's reads, its lines and its names, and `arena2pick.test.js` the cho
 `tools/mutants/staff-discord-door.json` and
 `tools/mutants/staff-characters.json` and `tools/mutants/staff-settings.json`.
 
-`staffportal.test.js` holds the per-act Discord check, the audit log's Admin door, the town naming and the
-Settlements doors; `boardplace_client.test.js` the game's naming and the pink staff line. The page's tabs are held by
+`staffpositions.test.js` holds the positions: their table, the door, the grant gate, the cut record and a role
+taken away, and `staffpositions_page.test.js` the page's side. `staffportal.test.js` holds the per-act Discord check,
+the audit log's Admin door, the town naming and the Settlements doors; `boardplace_client.test.js` the game's naming and the pink staff line. The page's tabs are held by
 `staffmoderation_page.test.js`, `staffreports_page.test.js`, `staffaudit_page.test.js`,
 `staffsettlements_page.test.js` and `staffitem_page.test.js`.

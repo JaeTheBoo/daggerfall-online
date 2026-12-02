@@ -132,7 +132,7 @@
   {
     "name": "DF-admin-word-not-renewed",
     "file": "server-account/src/discordLogin.js",
-    "old": "  await db.prepare('UPDATE players SET discord_admin = ? WHERE id = ?').bind(word.admin ? 1 : 0, playerId).run();",
+    "old": "  await roleWordStatement(db, word, playerId).run();",
     "new": "",
     "tests": [
       "test/server/discordrenew.test.js"

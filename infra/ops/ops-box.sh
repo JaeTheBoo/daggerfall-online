@@ -575,10 +575,10 @@ if ! command -v caddy >/dev/null; then
 fi
 apt-get update -qq
 # The collectors add each drive's health and wear, and whether the box waits for a reboot. sponge, from moreutils,
-# writes their files whole.
+# writes their files whole. sqlite3 reads the game's account store for dfo-ops-database.
 apt-get -y -qq install --no-install-recommends prometheus prometheus-node-exporter prometheus-blackbox-exporter \
   prometheus-alertmanager prometheus-node-exporter-collectors smartmontools nvme-cli moreutils grafana loki alloy \
-  acl jq curl openssl ufw ca-certificates >/dev/null
+  acl jq curl openssl ufw ca-certificates sqlite3 >/dev/null
 rm -rf /var/cache/dfo-ops
 for package_name in prometheus prometheus-node-exporter prometheus-alertmanager grafana loki alloy caddy; do
   printf '%s %s\n' "$package_name" "$(dpkg-query -W -f '${Version}' "$package_name")"
@@ -658,6 +658,7 @@ EOF
 
 echo "== services"
 install -m 755 "$script_dir/ops-units.sh" /usr/local/sbin/dfo-ops-units
+install -m 755 "$script_dir/ops-database.sh" /usr/local/sbin/dfo-ops-database
 install -d -m 755 "$TEXTFILE_DIRECTORY"
 # Drop-ins set each service's flags, so the packages' own files stay untouched and upgrade without a question.
 install -d /etc/systemd/system/prometheus.service.d /etc/systemd/system/prometheus-node-exporter.service.d \
@@ -745,8 +746,29 @@ ReadWritePaths=$TEXTFILE_DIRECTORY
 [Install]
 WantedBy=multi-user.target
 EOF
-watch_services=(dfo-ops-units prometheus-node-exporter prometheus-blackbox-exporter prometheus prometheus-alertmanager
-  loki alloy grafana-server)
+# It may read the game's state and the backup's copy, and write only its own figures. On a box without the game it
+# writes only the time it last ran.
+cat > /etc/systemd/system/dfo-ops-database.service <<EOF
+[Unit]
+Description=Daggerfall Online watch: the game server's databases, for node_exporter
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/sbin/dfo-ops-database
+Restart=always
+RestartSec=10
+Nice=10
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only
+ProtectSystem=strict
+ReadWritePaths=$TEXTFILE_DIRECTORY
+
+[Install]
+WantedBy=multi-user.target
+EOF
+watch_services=(dfo-ops-units dfo-ops-database prometheus-node-exporter prometheus-blackbox-exporter prometheus
+  prometheus-alertmanager loki alloy grafana-server)
 collector_timers=(prometheus-node-exporter-apt.timer prometheus-node-exporter-smartmon.timer
   prometheus-node-exporter-nvme.timer)
 systemctl daemon-reload

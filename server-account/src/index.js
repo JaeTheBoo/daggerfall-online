@@ -379,7 +379,7 @@ import { blocksOf, blockAccount, unblockAccount, fileReport, agreeConduct, condu
 import { strikesLook, isBanned } from './sanctions.js';   // SAFE4: the record, the ladder and the ban
 import { freezeRefusal, frozenAnswer, playerStaffChat, isFrozen, STAFF_CHAT_ROUTES, STAFF_CHAT_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE: the freeze gate and the player's staff chat
 import { discordLinkAnswer } from './discordLink.js';   // the one Discord link the site, the legal pages and the launcher open
-import { staffRoute, staffAdminOf, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
+import { staffRoute, staffGrantOf, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
 import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: the game's two doors
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
 import { HIDDEN_SEEN_PATH, HIDDEN_SEEN_MAX_BYTES, HIDDEN_SEEN_SIG_HEADER } from '../../src/net/hiddenSeen.js';
@@ -1079,10 +1079,10 @@ const service = {
         return json(await discordInteraction({ ...ctx, bucket: env.SAVES, self: url.origin }, env, interaction, typeof exec?.waitUntil === 'function' ? { later: (p) => exec.waitUntil(p) } : {}), 200, origin);   // a logo set from Discord: its picture into R2, its address the service's own
       }
 
-      // The staff's measure, read on the staff site (staffMetrics.js): an Admin's staff session, asked as every staff door
-      // asks it. No game session reads it, so nothing that runs on the game's own pages does.
+      // The staff's measure, read on the staff site (staffMetrics.js): a staff session holding Metrics (an Admin's, or a
+      // position's: staffAccess.js), asked as every staff door asks it. No game session reads it.
       if (metricPath && METRIC_READ_ROUTES.has(path)) {
-        const asked = await staffAdminOf(ctx, env, request.headers.get(STAFF_SESSION_HEADER));
+        const asked = await staffGrantOf(ctx, env, request.headers.get(STAFF_SESSION_HEADER), 'metrics');
         if ('error' in asked) return no(asked.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (asked.error)] ?? 400, origin);
         const r = await metricsRead(ctx, path, url.searchParams);
         return 'error' in r ? no(r.error, 400, origin) : json(r, 200, origin);

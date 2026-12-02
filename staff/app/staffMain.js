@@ -1,6 +1,7 @@
-// The staff site's entry: take the sign-in Discord sent this tab back with, or offer one; then ask the service once,
-// show its refusal as one plain line or the page behind it, and hold the tabs. The service decides who may read; the
-// page only shows what it was told. A service that keeps no metrics still leaves the other tabs.
+// The staff site's entry: take the sign-in Discord sent this tab back with, or offer one; then ask the service who the
+// member is, show its refusal as one plain line or the page behind it, and hold the tabs the member's grants name
+// (src/net/staffGrants.js). The service decides who may read; the page only shows what it was told. A service that
+// keeps no metrics still leaves the other tabs.
 import { h, fill } from './dom.js';
 import { createData, gateOf } from './data.js';
 import { createMetricsTab } from './metricsTab.js';
@@ -17,7 +18,8 @@ import { actionsMockAnswer } from './actionsMock.js';
 import { createToaster } from './toast.js';
 import { arena2Button } from './arena2Pick.js';
 
-/** The tabs, in order. A tab is a name and a maker; another staff tool is one more row here. */
+/** The tabs, in order. A tab is a name, a maker and the grant that shows it, which is its own key; another staff tool
+ *  is one more row here and one more grant in src/net/staffGrants.js. */
 const TABS = [
   { key: 'metrics', words: 'Metrics', make: createMetricsTab },
   { key: 'events', words: 'Events', make: createEventsTab },
@@ -38,6 +40,7 @@ function gateLine(gate, staff) {
     staff: 'This page is for staff.',
     none: 'This service keeps no metrics yet.',
     offline: 'The account service did not answer. Try again in a moment.',
+    'no-tabs': 'Your staff role opens no part of this page yet.',
   };
   return h('p', { class: 'gate-line', role: 'status', text: words[gate] ?? 'The account service refused this page. Try again in a moment.' });
 }
@@ -86,12 +89,25 @@ async function boot() {
     live = null;
     fill(root, gateLine(gate, staff));
   };
-  const gate = gateOf(await data.get('/v1/metrics/now'));
-  if (gate !== 'open' && !STAFF_TABS_STILL_OPEN.has(gate)) {
-    shut(gate);
+  // who the member is now: the grants decide the tabs, and a request for a tab not shown is never made
+  const member = await staff.refreshWho();
+  if (!member.ok) {
+    shut(gateOf(member));
     return;
   }
-  const tabs = gate === 'open' ? TABS : TABS.filter((tab) => tab.key !== 'metrics');
+  let tabs = TABS.filter((tab) => staff.may(tab.key));
+  if (staff.may('metrics')) {
+    const gate = gateOf(await data.get('/v1/metrics/now'));
+    if (gate !== 'open' && !STAFF_TABS_STILL_OPEN.has(gate)) {
+      shut(gate);
+      return;
+    }
+    if (gate !== 'open') tabs = tabs.filter((tab) => tab.key !== 'metrics');
+  }
+  if (!tabs.length) {
+    shut('no-tabs');
+    return;
+  }
 
   const status = h('span', { class: 'status', role: 'status' });
   const setStatus = (words, warn = false) => {
