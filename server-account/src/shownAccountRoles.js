@@ -262,6 +262,13 @@ export const ACCOUNT_ROLES_SHOWN = Object.freeze([
     unset: 'Nobody holds a position. Only Admins sign in on the staff site through Discord.',
   },
   {
+    name: 'DISCORD_TESTER_ROLES',
+    servers: ['accounts'],
+    ...textOf('Discord role ids separated by commas.'),
+    words: 'Where Discord is the only way in, a player holding one of these roles holds the title The Prototype. A role taken away in Discord ends it within a day.',
+    unset: 'No Discord role gives The Prototype.',
+  },
+  {
     name: 'STAFF_DISCORD_PAGE',
     servers: ['accounts'],
     ...textOf('an https address, not the same as DISCORD_LOGIN_PAGE.'),

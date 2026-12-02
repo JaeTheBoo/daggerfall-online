@@ -145,8 +145,7 @@ what the Empire would not lend now (`11-Multiplayer/Server-Character.md`, Gold, 
   creator makes passing it
 - `test/server/firstsaveid.test.js` - a first save naming its own character
 - `test/net/realmdoor.test.js` - the door at the servers
-- `test/net/realm_gzip.test.js`, `test/server/rescuesave.test.js`, `test/net/realm_restore.test.js` - packed saves,
-  the rescue copy, restoring lost homes
+- `test/net/realm_gzip.test.js`, `test/server/rescuesave.test.js` - packed saves, the rescue copy
 - `test/systems/realm_copy_mark.test.js` - the offline copy's mark
 
 ## Open

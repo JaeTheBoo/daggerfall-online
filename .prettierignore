@@ -2822,7 +2822,6 @@
 !/tools/curatedPlacements.mjs
 !/tools/customClassProbe.mjs
 !/tools/customsPass.mjs
-!/tools/d1Load.mjs
 !/tools/daggerfallArenaExtract.mjs
 !/tools/deadlandsProbe.mjs
 !/tools/deedProbe.mjs
@@ -2836,7 +2835,6 @@
 !/tools/discordModCommands.mjs
 !/tools/diverseWeaponsExtract.mjs
 !/tools/diverseWeaponsIndex.mjs
-!/tools/doActive.mjs
 !/tools/dragonTelegraphProbe.mjs
 !/tools/drapeClip.mjs
 !/tools/droppedLootProbe.mjs
@@ -3154,19 +3152,15 @@
 !/tools/realGpu/*.js
 !/tools/realGpu/*.mjs
 !/tools/realWindowsProbe.mjs
-!/tools/realmRestore.mjs
 !/tools/realmReview.mjs
-!/tools/realmRollback.mjs
 !/tools/realmSavesProbe.mjs
 !/tools/redMountainProbe.mjs
 !/tools/regenOpenFlags.mjs
 !/tools/reissueRecoveryCode.mjs
 !/tools/relayHubBench.mjs
-!/tools/relayLoad.mjs
 !/tools/relayPoseBench.mjs
 !/tools/renownBarProbe.mjs
 !/tools/restProbe.mjs
-!/tools/reviveRealmCharacter.mjs
 !/tools/riteProbe.mjs
 !/tools/rmbrpHills.mjs
 !/tools/roadGuardProof.mjs

@@ -61,7 +61,7 @@ const TAU = Math.PI * 2;
 // ── THE TITLES ────────────────────────────────────────────────────────
 
 test('STOREFRONT the titles: each its English words (the shop\'s own where it sells it), a colour 40 or more from every other title\'s, a gradient edged in black for the classic face; the five plates and no more, each its painter, its letters edged in its own ink and lit in its own glow (mutants: a colour shared; a plate\'s style no painter has; the Genesis ink on another plate)', () => {
-  assert.deepEqual(TITLES.slice(-16, -10) /* PIN MOVED (BLOOD-OF-COLDHARBOUR): Blood of Coldharbour joined the list last */, NEW_TITLES);
+  assert.deepEqual(TITLES.slice(-17, -11) /* PIN MOVED (BLOOD-OF-COLDHARBOUR): Blood of Coldharbour joined the list last */, NEW_TITLES);
   assert.deepEqual(NEW_TITLES.map((k) => TITLE_TEXT[k]), ['Dawnbringer', 'Voidwalker', 'Eternal Champion', 'Tremor-Born', 'Heart-Waker', 'Echo of Numidium']);
   for (const k of ['dawnbringer', 'voidwalker', 'eternalchampion']) assert.equal(SHOP_WARE_NAME[`title:${k}`], TITLE_TEXT[k], `${k}: the receipt's word is the badge's`);
   for (const k of NEW_TITLES) {
@@ -72,7 +72,7 @@ test('STOREFRONT the titles: each its English words (the shop\'s own where it se
   assert.deepEqual(NEW_TITLES.filter((k) => titleBadge({ title: k }).flame), PLATES, 'the name visuals and the pass\'s two on plates, Tremor-Born in its gradient');
   assert.deepEqual(PLATES.map((k) => TITLE_FLAME[k].style), ['rays', 'void', 'fire', 'pulse', 'gears']);
   assert.equal(TITLE_FLAME.genesis.style, 'fire');
-  assert.deepEqual(Object.keys(PLATE_PAINTERS).sort(), ['fire', 'gears', 'pulse', 'rays', 'void'], 'one painter a style');
+  assert.deepEqual(Object.keys(PLATE_PAINTERS).sort(), ['fire', 'gears', 'lightning', 'pulse', 'rays', 'void'], 'one painter a style'); // The Prototype's lightning beside the storefront's five
   for (const [k, spec] of Object.entries(TITLE_FLAME)) assert.ok(Object.hasOwn(PLATE_PAINTERS, spec.style), `${k}: a painter for its style`);
   const inks = Object.values(TITLE_FLAME).map((s) => s.ink);
   assert.equal(new Set(inks).size, inks.length, 'each plate its own ink');

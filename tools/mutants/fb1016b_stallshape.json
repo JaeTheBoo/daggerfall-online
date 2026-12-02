@@ -256,41 +256,5 @@
     "tests": [
       "test/world/fb1016b_stallshape.test.js"
     ]
-  },
-  {
-    "name": "YARD-RESEAT-AUDIT-restore-writes-the-snapshot",
-    "file": "tools/realmRestore.mjs",
-    "old": "          sql.push(insert('home_decor', back.row));",
-    "new": "          sql.push(insert('home_decor', p));",
-    "tests": [
-      "test/world/fb1016b_stallshape.test.js"
-    ]
-  },
-  {
-    "name": "YARD-RESEAT-AUDIT-restore-marked-twice",
-    "file": "tools/yardReseat.mjs",
-    "old": "  if (\n    !place ||\n    typeof place !== 'object' ||\n    place.reseat != null ||\n    !Array.isArray(place.pos) ||\n    !Array.isArray(place.rot)\n  )\n    return kept;",
-    "new": "  if (!place || typeof place !== 'object' || !Array.isArray(place.pos) || !Array.isArray(place.rot)) return kept;",
-    "tests": [
-      "test/world/fb1016b_stallshape.test.js"
-    ]
-  },
-  {
-    "name": "YARD-RESEAT-AUDIT-restore-rooms-too",
-    "file": "tools/yardReseat.mjs",
-    "old": "  if (row.yard !== 1) return kept;\n  let place;",
-    "new": "  let place;",
-    "tests": [
-      "test/world/fb1016b_stallshape.test.js"
-    ]
-  },
-  {
-    "name": "YARD-RESEAT-AUDIT-restore-since-moved",
-    "file": "tools/yardReseat.mjs",
-    "old": "  if (!before) return { row, reseated: false, unsure: true };\n  return { row: { ...row, place: JSON.stringify(reseatPlace(place, reseat)) }, reseated: true, unsure: false };",
-    "new": "  return { row: { ...row, place: JSON.stringify(reseatPlace(place, reseat)) }, reseated: true, unsure: false };",
-    "tests": [
-      "test/world/fb1016b_stallshape.test.js"
-    ]
   }
 ]

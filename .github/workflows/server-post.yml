@@ -1,8 +1,6 @@
 name: Server post
 
-# SERVER-POST (2026-10-08, Mac: "Let's develop an ingame server mailbox that goes next to the hourglass in the pause
-# menu. It should show notifications whenever players have a message. First use is to utilize it for players being
-# granted items.") - A MESSAGE FROM THE DEVELOPERS TO NAMED ACCOUNTS, WITH AN ITEM IN IT IF YOU LIKE. Nothing a player
+# A MESSAGE FROM THE DEVELOPERS TO NAMED ACCOUNTS, WITH AN ITEM IN IT IF YOU LIKE. Nothing a player
 # can do writes the server's post (server-account/src/post.js), so a send is written here, by hand, from the Actions tab:
 #
 #   1. with apply off (the default): a DRY RUN. The run's summary names the accounts the names found and whether each
@@ -12,7 +10,8 @@ name: Server post
 #
 # The item is NAMED, never typed: tools/sendServerPost.mjs mints it with the game's own code (POST_ITEMS - the Hourlock
 # as its drop mints it). Each player claims it from the mailbox beside the hourglass into the online character they
-# are playing.
+# are playing. Live's box runs each step through its operation door (infra/beta/operation-door.sh), with the
+# tool's statement.
 
 on:
   workflow_dispatch:
@@ -50,9 +49,7 @@ on:
 permissions:
   contents: read
 
-# One send at a time. AUDIT SERVER-POST: ITS OWN GROUP, never the deploy's - a group keeps ONE pending run, and a send
-# dispatched while a deploy waited behind another would have cancelled that deploy. Beside a migration it is harmless: it
-# only inserts into server_post, and before 0093 lays the table it fails with nothing written.
+# One send at a time, in its own group. The box waits out a deploy before it runs a step.
 concurrency:
   group: server-post
   cancel-in-progress: false
@@ -60,15 +57,15 @@ concurrency:
 jobs:
   send:
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 45
     defaults:
       run:
         shell: bash
     env:
-      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      DB_NAME: daggerfall-accounts
-      WRANGLER: npx --yes wrangler@4
+      BOX_HOST: ${{ vars.LIVE_BOX_HOST }}
+      BOX_HOST_KEY: ${{ vars.LIVE_BOX_HOST_KEY }}
       # The inputs reach the scripts as ENVIRONMENT, never pasted into them: an input spliced into a `run:` line is a
-      # shell command anybody who can start the run can type (account-recovery.yml's law).
+      # shell command anybody who can start the run can type.
       HANDLES: ${{ inputs.handles }}
       BATCH: ${{ inputs.batch }}
       ITEM: ${{ inputs.item }}
@@ -82,54 +79,30 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Refuse to start without a token
-        run: |
-          if [ -z "${CLOUDFLARE_API_TOKEN}" ]; then
-            echo "::error::secrets.CLOUDFLARE_API_TOKEN is not set for this repository - nothing else in this job can work"
-            exit 1
-          fi
-
-      # The tool checks every input and mints the item - the statements are the tested ones (test/tooling/serverpost_send.test.js),
-      # not ones written again here.
-      - name: Write the statements
+      # The tool checks every input here as well, so a bad input stops the run before the box is asked, and writes the
+      # names and the words the summary shows. The box writes the statements with its own copy of the same tool
+      # (test/tooling/serverpost_send.test.js).
+      - name: Check the inputs
         run: |
           set -euo pipefail
           node tools/sendServerPost.mjs --names "$HANDLES" > "$RUNNER_TEMP/names.txt"
-          node tools/sendServerPost.mjs --look "$HANDLES" "$BATCH" > "$RUNNER_TEMP/look.sql"
+          node tools/sendServerPost.mjs --look "$HANDLES" "$BATCH" > /dev/null
           node tools/sendServerPost.mjs --words "$SUBJECT" "$MESSAGE" > "$RUNNER_TEMP/words.json"
-          node tools/sendServerPost.mjs --sql "$HANDLES" "$BATCH" "$ITEM" "$SUBJECT" "$MESSAGE" > "$RUNNER_TEMP/send.sql"
-
-      # The deploy's own resolution (account-deploy.yml), read-only: this job never creates a database.
-      - name: Resolve the database id into the runner's copy of the config
-        run: |
-          set -euo pipefail
-          id=$($WRANGLER d1 list --json | jq -r --arg n "$DB_NAME" 'map(select(.name == $n)) | .[0].uuid // .[0].id // empty')
-          if [ -z "$id" ]; then
-            echo "::error::there is no database named $DB_NAME"
-            exit 1
-          fi
-          echo "::add-mask::$id"
-          toml=server-account/wrangler.toml
-          sentinel='resolved-by-account-deploy-workflow'
-          grep -q "$sentinel" "$toml" || { echo "::error::$toml no longer carries the sentinel"; exit 1; }
-          sed -i "s|\"$sentinel\"|\"$id\"|" "$toml"
-          if grep -q "$sentinel" "$toml"; then
-            echo "::error::the sentinel survived the substitution"
-            exit 1
-          fi
+          node tools/sendServerPost.mjs --sql "$HANDLES" "$BATCH" "$ITEM" "$SUBJECT" "$MESSAGE" > /dev/null
 
       - name: Read the recipients
-        working-directory: server-account
+        env:
+          DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$($WRANGLER d1 execute "$DB_NAME" --remote --json --command "$(cat "$RUNNER_TEMP/look.sql")")
+          out=$(bash infra/beta/operation-call.sh server-post look HANDLES BATCH)
           rows=$(echo "$out" | jq -c '[.[] | (.results // [])[]]')
           missing=$(jq -R -s -c --argjson rows "$rows" 'split("\n") | map(select(length > 0)) - ($rows | map(.handle_lc))' "$RUNNER_TEMP/names.txt")
           if [ "$(echo "$missing" | jq -r 'length')" != "0" ]; then
             echo "::error::no registered account is named $(echo "$missing" | jq -r 'join(", ")') - nothing was sent"
             exit 1
           fi
-          # AUDIT SERVER-POST: the words as they will be sent (checked and trimmed by the tool, \n a line), in a block of their
+          # The words as they will be sent (checked and trimmed by the tool, \n a line), in a block of their
           # own; a handle's `|` escaped, so it cannot break its row
           jq -r --arg batch "$BATCH" --arg item "$ITEM" '"Send **\($batch)**, holding: \($item)", "", "Subject: \(.subject)", "", "````text", .body, "````", ""' "$RUNNER_TEMP/words.json" >> "$GITHUB_STEP_SUMMARY"
           echo "$rows" | jq -r '"| player | already sent |", "|---|---|", (.[] | "| \(.handle | gsub("[|]"; "\\|")) | \(if .sent > 0 then "yes" else "" end) |"), ""' >> "$GITHUB_STEP_SUMMARY"
@@ -140,10 +113,11 @@ jobs:
       # RETURNING names the pieces the statement wrote; a player who already holds this send is skipped, never sent twice.
       - name: Send the post
         if: env.APPLY == 'true'
-        working-directory: server-account
+        env:
+          DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$($WRANGLER d1 execute "$DB_NAME" --remote --json --command "$(cat "$RUNNER_TEMP/send.sql")")
+          out=$(bash infra/beta/operation-call.sh server-post send HANDLES BATCH ITEM SUBJECT MESSAGE)
           sent=$(echo "$out" | jq -r '[.[] | (.results // [])[]] | length')
           named=$(grep -c . "$RUNNER_TEMP/names.txt")
           echo "**Sent.** $sent of $named players were sent it now; the rest already held it." | tee -a "$GITHUB_STEP_SUMMARY"
