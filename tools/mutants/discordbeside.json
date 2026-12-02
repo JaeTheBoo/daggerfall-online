@@ -1,0 +1,92 @@
+[
+  {
+    "name": "BESIDE-stale-word-stands",
+    "file": "server-account/src/index.js",
+    "old": "      if (discordWay && !discordWay.only) await discordWordKept(ctx, discordWay, who.player);\n",
+    "new": "",
+    "why": "beside the password, an admin word Discord no longer stands by still makes an Admin",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-claim-on-live",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (!discordLoginOf(env)?.only) return { status: 404, body: { error: 'not-found' } };",
+    "new": "  if (!discordLoginOf(env)) return { status: 404, body: { error: 'not-found' } };",
+    "why": "the live-account claim opens on live, where the account signs in with its password",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-off-server-refused",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (offServer && cfg.only) return { error: 'discord-member' };",
+    "new": "  if (offServer) return { error: 'discord-member' };",
+    "why": "beside the password, a Discord account off the server cannot sign in or link",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-link-signs-in",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (row.link_player) return linkFinish(ctx, row);\n",
+    "new": "",
+    "why": "a link's answer is taken as a sign-in: it opens a session and links nothing",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-lists-grant-power",
+    "file": "server-account/src/titles.js",
+    "old": "export const discordGivesPowers = (env) => env?.DISCORD_LOGIN === 'only' || env?.DISCORD_LOGIN === 'on';",
+    "new": "export const discordGivesPowers = (env) => env?.DISCORD_LOGIN === 'only';",
+    "why": "beside the password, a handle list makes staff again, and a stranger may register a listed name",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-ways-open-unticked",
+    "file": "src/ui/enhanced/enhancedAccount.js",
+    "old": "    const waysShut = stage === 'out' && !(typeof flow.ticked === 'function' ? flow.ticked('out') : true);",
+    "new": "    const waysShut = false;",
+    "why": "the signed-out card's ways in are pressable before both boxes are ticked",
+    "tests": [
+      "test/ui/enhanced/enhancedaccount.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-discord-unticked",
+    "file": "src/ui/accountFlow.js",
+    "old": "    const bad = localRefusal([], AGREEMENTS.out);\n    if (bad) return refuse(bad);\n    return pressDiscord(",
+    "new": "    return pressDiscord(",
+    "why": "a Discord sign-in begins with the boxes unticked",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-claim-button-on-live",
+    "file": "src/ui/enhanced/enhancedAccount.js",
+    "old": "        else if (flow.discordCard?.only) acts.append(",
+    "new": "        else if (flow.discordCard) acts.append(",
+    "why": "live's card offers Link live account",
+    "tests": [
+      "test/ui/enhanced/enhancedaccount.test.js"
+    ]
+  },
+  {
+    "name": "BESIDE-link-begun-nowhere",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };\n  if (await overRate(",
+    "new": "  if (!CHALLENGE_RE.test(challenge) || back === undefined) return { status: 400, body: { error: 'body' } };\n  if (await overRate(",
+    "why": "a link that names no way back, or one a caller names, is begun, and the pass goes to whoever named it",
+    "tests": [
+      "test/server/discordbeside.test.js"
+    ]
+  }
+]

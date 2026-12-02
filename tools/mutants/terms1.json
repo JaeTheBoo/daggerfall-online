@@ -152,7 +152,7 @@
   {
     "name": "TERMS1-ticks-carried-across-a-move",
     "file": "src/ui/accountFlow.js",
-    "old": "    self.agreed = {};\n    if (stage !== 'code') {",
+    "old": "    self.agreed = agreed;\n    if (stage !== 'code') {",
     "new": "    if (stage !== 'code') {",
     "tests": [
       "test/ui/enhanced/terms1.test.js"

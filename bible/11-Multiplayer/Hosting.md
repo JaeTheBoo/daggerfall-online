@@ -106,7 +106,7 @@ cores; at 800, the relay used about 3. The VPS's 18 cores hold the account servi
 and the bots.
 
 **Each realm is apart from Cloudflare** by generated `wrangler.<realm>.toml` files, kept out of git. They hold the
-realm's own identity keys and addresses. Where Discord is the only way in, a staff list grants no power
+realm's own identity keys and addresses. Where Discord signs players in, a staff list grants no power
 (`titles.js` `powerList`): Discord's roles make the staff. A name a list holds is still one a new account never
 takes. Each account config names the staff site's page, `STAFF_DISCORD_PAGE`, where its Discord sign-in comes back
 (`Staff-Page.md`).
@@ -115,8 +115,8 @@ takes. Each account config names the staff site's page, `STAFF_DISCORD_PAGE`, wh
 Patreon, the shop, the Discord roles its events ping and the boss fights' `BOSS_BODY` line. Only the addresses
 change, to live's own. The beta blanks the staff lists but the title lists, the bot's and Patreon's settings and
 those roles, so it never speaks in live's server, and it counts boss fights' bodies. The beta lets in the holders of
-its roles. Live lets in any member of the Discord server (`DISCORD_LOGIN_ANY_MEMBER`). Both name the same admin
-roles. Each game server signs its grants for its own realm, so a grant opens in no other.
+its roles. Live puts Discord beside the password, for any Discord account (`DISCORD_LOGIN = "on"`). Both name the
+same admin roles. Each game server signs its grants for its own realm, so a grant opens in no other.
 
 **Live's secrets** are the ones Cloudflare's account deploy puts on the Worker: the Discord bot's token, Patreon's
 two, Stripe's two and `ANTHROPIC_API_KEY`. The `live-secrets` workflow, run by hand, sends them with the Discord
@@ -270,11 +270,12 @@ to the account service's config (`betaConfigs.mjs`), which reads the skills' mod
 `page` stands until one is named. At `server` the relay signs each striker of a fallen Brass Colossus a proof, and
 the service pays the Resonant Maul only on it, so the two are always set together.
 
-**The beta's sign-in.** `vault-stack.sh` hands `DISCORD_LOGIN` to `betaConfigs.mjs` the same way: `only` unless
-the caller says `on` (`BETA_SIGN_IN_MODES`). Under `only` Discord is the one way in, and the account service
-refuses a guest, a password and a recovery code (`server-account/src/discordLogin.js`). Under `on` a guest may
-sign in beside Discord. That is for the hours of a load test, whose bots are guests, on the owner's word. No
-file keeps it: the next run that does not name it writes `only` again, and the run says which it wrote.
+**A realm's sign-in.** `vault-stack.sh` hands `DISCORD_LOGIN` to `betaConfigs.mjs` the same way, as does
+`beta-stack.sh` where the account service runs on the box: the realm's own unless the caller names one (`signInOf`, `BETA_SIGN_IN_MODES`). Live is `on`: Discord beside the password and the
+guest, for any Discord account. The beta is `only`: Discord is the one way in, and the account service refuses a
+guest, a password and a recovery code (`server-account/src/discordLogin.js`). The beta runs `on` for the hours of a
+load test, whose bots are guests, on the owner's word. No file keeps it: the next run that does not name it writes the
+realm's own again, and the run says which it wrote.
 
 **The Discord client secret.** The realms' Discord application keeps a secret, and the account service reads it as
 `DISCORD_CLIENT_SECRET` from `secrets/account.env`. Without it, or with a wrong one, Discord refuses every sign-in.

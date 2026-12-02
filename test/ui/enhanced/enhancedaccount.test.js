@@ -287,14 +287,14 @@ test('ACC1e: the card brings no design language of its own', () => {
   for (const stage of Object.keys(STAGE_ACTS)) assert.ok(STAGES.includes(stage));
 });
 
-test('LINK-LIVE: where Discord is the only way in, an account made through Discord offers Link live account, and a linked one does not', () => {
+test('LINK-LIVE: where Discord is the only way in (the beta), an account made through Discord offers Link live account, and a linked one does not', () => {
   for (const [why, account, only, shows] of [
     ['made through Discord, no password', { name: 'Cara', handle: 'Cara', kind: 'linked', recoveryLeft: null }, true, true],
     ['linked: a password, so recovery codes', { name: 'Cardhand', handle: 'Cardhand', kind: 'linked', recoveryLeft: 8 }, true, false],
-    ['a realm with other ways in', { name: 'Cara', handle: 'Cara', kind: 'linked', recoveryLeft: null }, false, false],
+    ['Discord beside the password (live)', { name: 'Cara', handle: 'Cara', kind: 'linked', recoveryLeft: null }, false, false],
   ]) {
     const { flow, card } = build();
-    flow.discord = { on: true, only };
+    flow.discordCard = { only, linked: true, name: account.name };
     flow.stage = 'in';
     flow.account = account;
     card.paint();
@@ -304,4 +304,89 @@ test('LINK-LIVE: where Discord is the only way in, an account made through Disco
   flow.stage = 'claim';
   card.paint();
   assert.ok(['Username', 'Password', 'Sign in'].every((w) => card.root.text.includes(w)), 'it asks as signing in does');
+});
+
+/** The card's button made for act `key` (enhancedAccount.js `act`), or undefined. */
+const actOf = (card, key) => card.root.all.find((n) => n.tag === 'button' && n.acctKey === `act:${key}`);
+
+test('the signed-out card: both boxes over every way in, each way greyed out until both are ticked', () => {
+  for (const [why, discord, ways] of [
+    ['Discord beside the password (live)', { on: true, only: false }, ['register', 'login', 'discord']],
+    ['Discord the only way in (the beta)', { on: true, only: true }, ['discord']],
+    ['no Discord', { on: false, only: false }, ['register', 'login']],
+  ]) {
+    const { flow, card } = build();
+    flow.discord = discord;
+    flow.stage = 'out';
+    card.paint();
+    const boxes = card.root.all.filter((n) => n.tag === 'input' && n.type === 'checkbox');
+    assert.equal(boxes.length, 2, `${why}: the Terms of Service and the Privacy Policy`);
+    assert.ok(boxes.every((box) => !box.checked), `${why}: drawn unticked`);
+    for (const key of ['register', 'login', 'discord']) assert.equal(!!actOf(card, key), ways.includes(key), `${why}: ${key}`);
+    for (const key of ways) assert.equal(actOf(card, key).disabled, true, `${why}: ${key} greyed out before the ticks`);
+    assert.ok(card.root.text.includes('Tick both boxes to go on.'), `${why}: and says why`);
+
+    flow.agree('terms', true);
+    card.paint();
+    for (const key of ways) assert.equal(actOf(card, key).disabled, true, `${why}: ${key} still greyed out with one box`);
+    flow.agree('privacy', true);
+    card.paint();
+    for (const key of ways) assert.equal(actOf(card, key).disabled, false, `${why}: ${key} pressable with both`);
+    assert.equal(card.root.text.includes('Tick both boxes to go on.'), false, `${why}: the line goes with the reason`);
+    if (ways.includes('discord')) assert.equal(actOf(card, 'discord').className.includes('primary'), discord.only, `${why}: Discord leads only where it is alone`);
+  }
+});
+
+test("Create account takes the signed-out card's ticks on with it; Sign in and Back leave them", () => {
+  const { flow } = build();
+  flow.stage = 'out';
+  flow.agree('terms', true);
+  flow.agree('privacy', true);
+  flow.go('register');
+  assert.deepEqual([flow.stage, flow.ticked()], ['register', true], 'the boxes on the form come ticked as the player ticked them');
+  flow.go('out');
+  assert.deepEqual([flow.stage, flow.ticked()], ['out', false], 'back on the signed-out card, ticked again');
+  flow.agree('terms', true);
+  flow.agree('privacy', true);
+  flow.go('login');
+  assert.deepEqual(flow.agreed, {}, 'signing in carries nothing');
+});
+
+test("the profile's Discord row, under Patreon's: Link Discord, or the Discord account linked, and none where Discord signs nobody in", () => {
+  const account = { name: 'Nystul', handle: 'Nystul', kind: 'linked', recoveryLeft: 8 };
+  for (const [why, discordCard, link, said] of [
+    ['not linked', { only: false, linked: false, name: null }, true, null],
+    ['linked', { only: false, linked: true, name: 'nystul_dc' }, false, 'Linked - nystul_dc'],
+    ['no Discord sign-in here', null, false, null],
+  ]) {
+    const { flow, card } = build();
+    flow.stage = 'in';
+    flow.account = account;
+    flow.discordCard = discordCard;
+    card.paint();
+    assert.equal(classesOf(card).some((c) => c.split(' ').includes('acctdiscord')), !!discordCard, `${why}: the row`);
+    const button = actOf(card, 'discord:link');
+    assert.equal(!!button, link, `${why}: Link Discord`);
+    if (button) assert.ok(button.className.includes('discord'), "in Discord's mark");
+    if (said) assert.ok(card.root.text.includes(said), `${why}: ${said}`);
+  }
+  const { flow, card } = build();
+  flow.stage = 'in';
+  flow.account = { name: 'Mithriil Stormaire', kind: 'guest' };
+  flow.discordCard = { only: false, linked: false, name: null };
+  card.paint();
+  assert.equal(actOf(card, 'discord:link'), undefined, 'a guest links nothing');
+});
+
+test("the link's own stage: Open Discord with the link in hand, and Back to the profile, not the signed-out card", () => {
+  const { flow, card } = build();
+  flow.account = { name: 'Nystul', handle: 'Nystul', kind: 'linked' };
+  flow.stage = 'discordLink';
+  flow.discordLink = 'https://discord.com/oauth2/authorize?state=x';
+  card.paint();
+  assert.ok(card.root.text.includes('Link Discord'), 'its heading');
+  assert.ok(card.root.text.includes('this card links it by itself'), 'and what to do');
+  assert.equal(actOf(card, 'discord-open').disabled, false);
+  actOf(card, 'back').onclick();
+  assert.equal(flow.stage, 'in');
 });

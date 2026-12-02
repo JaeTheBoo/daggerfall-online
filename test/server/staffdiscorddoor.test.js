@@ -34,14 +34,16 @@ async function stand(/** @type {string[]} */ roles = [DISCORD_PLAYER_ROLE, DISCO
   return { service, code, who, signedIn, handle, database, signIn: (how = {}) => staffSignIn(service, discord, code, how) };
 }
 
-test("the staff site's sign-in is no path unless Discord is the only way in, ready, and a staff page of its own named", async () => {
+test("the staff site's sign-in is no path unless Discord signs players in with its roles read, ready, and a staff page of its own named", async () => {
   assert.ok(STAFF_ROUTES.has('/v1/staff/discord/start') && STAFF_ROUTES.has('/v1/staff/discord/finish'));
-  const shut = [{ DISCORD_LOGIN: 'on' }, { STAFF_DISCORD_PAGE: '' }, { STAFF_DISCORD_PAGE: 'http://staff.example/staff/' }, { DISCORD_LOGIN_GUILD: '' }, { STAFF_DISCORD_PAGE: DISCORD_ONLY.DISCORD_LOGIN_PAGE }];
+  const shut = [{ DISCORD_LOGIN: '' }, { DISCORD_LOGIN: 'on', DISCORD_LOGIN_GUILD: '' }, { STAFF_DISCORD_PAGE: '' }, { STAFF_DISCORD_PAGE: 'http://staff.example/staff/' }, { DISCORD_LOGIN_GUILD: '' }, { STAFF_DISCORD_PAGE: DISCORD_ONLY.DISCORD_LOGIN_PAGE }];
   for (const extra of shut) {
     const service = await standService({ ...DISCORD_ONLY, ...extra });
     const begun = await staffCall(service, '/v1/staff/discord/start', { challenge: await hashed(freshVerifier()) });
     assert.deepEqual([begun.status, begun.body], [404, { error: 'not-found' }], JSON.stringify(extra));
   }
+  const beside = await standService({ ...DISCORD_ONLY, DISCORD_LOGIN: 'on' });
+  assert.equal((await staffCall(beside, '/v1/staff/discord/start', { challenge: await hashed(freshVerifier()) })).status, 200, 'beside the password, a path');
   const service = await standService(DISCORD_ONLY);
   const gameDoor = await service.call('/v1/staff/game-door', {});
   assert.deepEqual([gameDoor.status, gameDoor.body], [404, { error: 'not-found' }], 'the game door is gone');

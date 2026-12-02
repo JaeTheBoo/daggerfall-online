@@ -21,7 +21,7 @@ test('the listener is on 127.0.0.1, hears its own sign-in alone, hands over its 
   assert.equal((await visit(`state=${STATE}&pass=short`)).status, 404, 'a pass of the wrong shape is no pass');
   const came = await visit(`state=${STATE}&pass=${PASS}`);
   assert.equal(came.status, 200);
-  assert.match(await came.text(), /Signed in/);
+  assert.match(await came.text(), /Discord has answered/);   // a sign-in's or a link's: the card says which
   assert.deepEqual(await listener.received, { state: STATE, pass: PASS });
   await assert.rejects(visit(`state=${STATE}&pass=${PASS}`), 'the listener closes once it has its answer');
 });

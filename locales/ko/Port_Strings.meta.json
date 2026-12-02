@@ -174,6 +174,11 @@
   "tr": "966ea6dcd828",
   "by": "claude-in-session"
  },
+ "account.card.blurb.discordLink": {
+  "en": "86b266b185e8",
+  "tr": "e5899454b3da",
+  "by": "claude-in-session"
+ },
  "account.card.blurb.password": {
   "en": "10e05214b2b9",
   "tr": "044545f09af3",
@@ -334,6 +339,11 @@
   "tr": "e1789a1e13bc",
   "by": "claude-in-session"
  },
+ "account.card.tickFirst": {
+  "en": "a58f16099a4d",
+  "tr": "4a3606afee6c",
+  "by": "claude-in-session"
+ },
  "account.card.title.code": {
   "en": "781e39b27338",
   "tr": "bd6e20c17500",
@@ -419,6 +429,21 @@
   "tr": "f891a7cb362f",
   "by": "claude-in-session"
  },
+ "account.discord.link": {
+  "en": "efcea7fc25e2",
+  "tr": "3aa51654f3d8",
+  "by": "claude-in-session"
+ },
+ "account.discord.linked": {
+  "en": "a089f600e3d2",
+  "tr": "ca3372f3bce7",
+  "by": "claude-in-session"
+ },
+ "account.discord.linkedAs": {
+  "en": "b972d3ae1b2a",
+  "tr": "0400911655bb",
+  "by": "claude-in-session"
+ },
  "account.discordReturn.bad": {
   "en": "2e683fea2e18",
   "tr": "1f6e96d0745a",
@@ -432,6 +457,11 @@
  "account.discordReturn.error": {
   "en": "307bf251094e",
   "tr": "7074c0177169",
+  "by": "claude-in-session"
+ },
+ "account.discordReturn.linked": {
+  "en": "3ddc07a1826a",
+  "tr": "1e515f3cffeb",
   "by": "claude-in-session"
  },
  "account.discordReturn.ok": {
@@ -507,6 +537,11 @@
  "account.flow.claimed": {
   "en": "7d9c40c08a82",
   "tr": "524e47ef7c01",
+  "by": "claude-in-session"
+ },
+ "account.flow.discordLinked": {
+  "en": "2956bc3338fa",
+  "tr": "b2b7d76d1518",
   "by": "claude-in-session"
  },
  "account.flow.effectRemoved": {
@@ -1879,6 +1914,11 @@
   "tr": "4d0bd71a19ea",
   "by": "claude-in-session"
  },
+ "account.refusal.discordLinked": {
+  "en": "cf1088dfa7ac",
+  "tr": "3adf64d0f345",
+  "by": "claude-in-session"
+ },
  "account.refusal.discordMember": {
   "en": "fe6c5d76a3da",
   "tr": "4e48f2c1d073",
@@ -1897,6 +1937,11 @@
  "account.refusal.discordState": {
   "en": "aae9ec7fd9c0",
   "tr": "8da529ed5b7b",
+  "by": "claude-in-session"
+ },
+ "account.refusal.discordTaken": {
+  "en": "94e805214543",
+  "tr": "ef8b1ac58d4d",
   "by": "claude-in-session"
  },
  "account.refusal.discordTerms": {

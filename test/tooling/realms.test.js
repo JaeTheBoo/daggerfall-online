@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { REALMS, REALM_HOSTS, DEFAULT_REALM, realmOf, realmShellLines } from '../../infra/beta/realms.mjs';
-import { betaAccountToml, betaRelayToml, discordAddressesOf, gameServerUrlOf, BETA_DISCORD } from '../../infra/beta/betaConfigs.mjs';
+import { betaAccountToml, betaRelayToml, discordAddressesOf, gameServerUrlOf, signInOf, BETA_DISCORD } from '../../infra/beta/betaConfigs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
@@ -117,7 +117,7 @@ function holdsEverySetting(cloudflare, live, own = []) {
   assert.equal(uncommented(live).includes('workers.dev'), false, "no Cloudflare address is left in live's");
 }
 
-test("live's account config keeps every setting Cloudflare's holds, the staff lists too, and lets any member of the server in at live's own addresses", () => {
+test("live's account config keeps every setting Cloudflare's holds, the staff lists too, and puts Discord beside the password at live's own addresses", () => {
   const cloudflare = read('server-account/wrangler.toml');
   const live = betaAccountToml(cloudflare, { realm: 'live' });
   const beta = betaAccountToml(cloudflare);
@@ -130,8 +130,10 @@ test("live's account config keeps every setting Cloudflare's holds, the staff li
   }
   assert.equal(valueOf(beta, 'DISCORD_INVITE_URL'), valueOf(cloudflare, 'DISCORD_INVITE_URL'), 'the beta keeps the invite');
   assert.equal(valueOf(beta, 'FOUNDER_HANDLES'), valueOf(cloudflare, 'FOUNDER_HANDLES'), 'the beta keeps the title lists');
-  assert.deepEqual([valueOf(live, 'DISCORD_LOGIN'), valueOf(live, 'DISCORD_LOGIN_ROLES'), valueOf(live, 'DISCORD_LOGIN_ANY_MEMBER')], ['only', '', 'on'], 'any member gets in');
-  assert.deepEqual([valueOf(beta, 'DISCORD_LOGIN_ROLES'), valueOf(beta, 'DISCORD_LOGIN_ANY_MEMBER')], [BETA_DISCORD.roles.join(','), null], 'the beta keeps its roles');
+  assert.deepEqual([valueOf(live, 'DISCORD_LOGIN'), valueOf(live, 'DISCORD_LOGIN_ROLES'), valueOf(live, 'DISCORD_LOGIN_ANY_MEMBER')], ['on', '', 'on'], 'Discord beside the password; any member, were it the only way in');
+  assert.deepEqual([valueOf(beta, 'DISCORD_LOGIN'), valueOf(beta, 'DISCORD_LOGIN_ROLES'), valueOf(beta, 'DISCORD_LOGIN_ANY_MEMBER')], ['only', BETA_DISCORD.roles.join(','), null], 'the beta keeps Discord alone, and its roles');
+  assert.equal(valueOf(betaAccountToml(cloudflare, { realm: 'live', signIn: 'only' }), 'DISCORD_LOGIN'), 'only', 'a run that names a way in is taken at its word');
+  assert.deepEqual([signInOf('live'), signInOf('beta')], ['on', 'only']);
   assert.equal(valueOf(live, 'DISCORD_ADMIN_ROLES'), BETA_DISCORD.admins.join(','), 'the same admins');
   const addresses = discordAddressesOf('live');
   assert.deepEqual([valueOf(live, 'DISCORD_LOGIN_REDIRECT'), valueOf(live, 'DISCORD_LOGIN_PAGE'), valueOf(live, 'STAFF_DISCORD_PAGE')], [addresses.redirect, addresses.page, addresses.staffPage]);

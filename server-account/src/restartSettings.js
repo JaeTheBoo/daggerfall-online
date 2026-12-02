@@ -69,12 +69,12 @@ export const RESTART_SETTINGS = Object.freeze([
     name: 'DISCORD_LOGIN',
     ...ACCOUNT_ONLY,
     ...choiceOf([
-      ['only', 'Discord is the one way in: any member of the server on live, a member with a beta role on the beta. Guest and password sign-in are refused.'],
-      ['on', 'Discord sign-in sits beside guest and password sign-in. No role is checked.'],
+      ['only', 'Discord is the one way in, for a member with a beta role. Guest and password sign-in are refused.'],
+      ['on', "Discord sign-in sits beside guest and password sign-in, for any Discord account. The server's roles give staff powers and The Prototype, and let nobody in. Live is on."],
     ]),
     words: 'How players sign in.',
     unset: 'Discord sign-in is off, and guest and password sign-in are open.',
-    locked: 'Under on, no Discord role makes an Admin, so only a redeploy changes this.',
+    locked: "Each realm's deploy sets its way in, so only a redeploy changes this.",
   },
   {
     name: 'OWN_MODE',

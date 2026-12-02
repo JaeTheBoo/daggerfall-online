@@ -11,9 +11,9 @@
 //    handle and the second it was made (staffWords). A signature works once (`last_ts`) and only within STAFF_SIG_S
 //    of the service's clock.
 // 3. The roles, asked fresh on every request (titles.js): Admin is a developer, Moderator anyone canModerate lets in.
-//    Where Discord is the only way in, no handle list grants a role (titles.js powerList): Admin is Discord's admin role.
+//    Where Discord signs players in, no handle list grants a role (titles.js powerList): Admin is Discord's admin role.
 //    An Admin may also remove a Moderator the panel once added (`players.staff_mod`), never one the config names, and
-//    adds none: Moderators are to come from a Discord role. Where Discord is the only way in, each act asks the role anew.
+//    adds none: Moderators are to come from a Discord role. Where Discord signs players in, each act asks the role anew.
 // A key is bound to the account AND the handle it was registered under, so a rename that hands a listed handle to
 // another account (0134) hands it no way in. A key forgotten or cut is REVOKED, never deleted: its row stays, so it never
 // signs in again and its spent seconds stay spent - an owner's config key too, which the config cannot bring back.
@@ -216,7 +216,7 @@ export const STAFF_STATUS = Object.freeze({
   ...CHAT_STATUS,
   ...CONFIG_STATUS,   // the staff page's Settings (staffConfig.js): a setting no group names, a value its law will not read, a relay that did not answer   // the staff page's chat box (staffChat.js): words that are none or too many, a relay that did not take the order
   ...FREEZE_STATUS,   // STAFF-PANEL5-FREEZE (staffFreeze.js): a freeze's and the staff chat's own words
-  // where Discord is the only way in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
+  // where Discord signs players in (staffDiscordRefusal): no Discord account behind the member, or its word gone stale
   'discord-only': 403, 'discord-again': 403,
   'discord-wait': 503,   // Discord did not answer the renewal (a rate limit, an outage): the kept token waits a minute
   'staff-grant': 403,   // a staff position's member at a door none of their grants opens (staffAccess.js)
@@ -230,7 +230,7 @@ export const STAFF_STATUS = Object.freeze({
 });
 
 /**
- * Where Discord is the only way in (discordLogin.js), whether this staff member's own account may act: null, or the
+ * Where Discord signs players in (discordLogin.js), whether this staff member's own account may act: null, or the
  * game's own refusal (`discord-only`, `discord-again`), or `discord-wait` where Discord did not answer and the kept
  * token waits to be asked again. Each staff door asks it here, holding Discord's word to STAFF_DISCORD_FRESH_S; an
  * act (`act`) to STAFF_ACT_FRESH_S, and the page's renewal to its own `freshS`. A word renewed here is written onto
@@ -239,7 +239,7 @@ export const STAFF_STATUS = Object.freeze({
  */
 export async function staffDiscordRefusal(ctx, env, player, { act = false, freshS = undefined } = {}) {
   const discord = discordLoginOf(env);
-  if (!discord?.only) return null;
+  if (!discord) return null;
   const held = freshS ?? (act ? STAFF_ACT_FRESH_S : STAFF_DISCORD_FRESH_S);
   const staffWord = { ...discord, freshS: Math.min(discord.freshS, held) };
   const link = await ctx.db.prepare('SELECT checked_at FROM discord_signins WHERE player = ?').bind(player.id).first();
@@ -501,7 +501,7 @@ export async function staffSession(ctx, env, token, { act = true } = {}) {
 
 /**
  * THE STAFF DOORS, one entry: the two open ones by password and key, the rest behind a live staff session. Where
- * Discord is the only way in, every door but signing out also asks staffDiscordRefusal.
+ * Discord signs players in, every door but signing out also asks staffDiscordRefusal.
  * Answers the route's body, or `{ error }` (STAFF_STATUS its status).
  * @param {any} ctx @param {any} env @param {string} path @param {any} body @param {{ ip: string, token: string|null }} req
  */
@@ -534,7 +534,7 @@ export async function staffRoute(ctx, env, path, body, { ip, token }) {
 }
 
 /**
- * Discord's word asked again where it is the only way in, and the role read after it: null, with `who.role`, its
+ * Discord's word asked again where Discord signs players in, and the role read after it: null, with `who.role`, its
  * positions and grants, and `who.owner` set anew, or the refusal. A word just renewed may have taken the role away,
  * so this request is refused.
  * @param {any} ctx @param {any} env @param {any} who a live staff session (staffSession) @param {{ act?: boolean }} [how]

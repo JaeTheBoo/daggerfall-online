@@ -91,10 +91,11 @@ test('the role taken away in Discord takes the title away at the next renewal, a
   assert.equal(accountRow(gone.id).discord_tester, 0, 'the word goes with the role');
 });
 
-test('the stored word gives the title only where Discord is the only way in and the config names a tester role', () => {
+test('the stored word gives the title only where Discord signs players in and the config names a tester role', () => {
   const row = { handle: 'Tester', discord_tester: 1 };
   assert.equal(discordTester(row, TESTERS_NAMED), true);
-  assert.equal(discordTester(row, { ...TESTERS_NAMED, DISCORD_LOGIN: 'on' }), false, 'nothing asks Discord again there');
+  assert.equal(discordTester(row, { ...TESTERS_NAMED, DISCORD_LOGIN: 'on' }), true, 'beside the password, the word is asked again too');
+  assert.equal(discordTester(row, { ...TESTERS_NAMED, DISCORD_LOGIN: undefined }), false, 'where Discord signs nobody in, nothing asks it again');
   assert.equal(discordTester(row, DISCORD_ONLY), false, 'no tester role named');
   assert.equal(discordTester({ ...row, discord_tester: 0 }, TESTERS_NAMED), false);
   assert.equal(discordTester({ ...row, handle: null }, TESTERS_NAMED), false, 'a guest row is nobody');

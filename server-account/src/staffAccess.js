@@ -6,18 +6,18 @@
 // through, the door's own checks see the member as a Moderator on the reports' doors unless they hold Reports, and
 // as an Admin on the rest (actAsGranted). No position gives a power in the game.
 import { STAFF_GRANTS, grantsOfPositions } from '../../src/net/staffGrants.js';
-import { isDeveloper, staffSuspended } from './titles.js';
+import { isDeveloper, staffSuspended, discordGivesPowers } from './titles.js';
 import { staffRolesOf } from './discordLogin.js';
 import { CASE_ROUTES } from './staffCases.js';
 
 /**
- * The positions an account holds: where Discord is the only way in, those whose roles Discord said it held at its last
+ * The positions an account holds: where Discord signs players in, those whose roles Discord said it held at its last
  * sign-in or renewal (`players.discord_staff`, migration 0231), as the config names them now. None for an account
  * with no handle, or one cut off.
  * @param {any} player @param {any} env @returns {string[]}
  */
 export function staffPositionsOf(player, env) {
-  if (env?.DISCORD_LOGIN !== 'only' || typeof player?.handle !== 'string' || !player.handle || staffSuspended(player)) return [];
+  if (!discordGivesPowers(env) || typeof player?.handle !== 'string' || !player.handle || staffSuspended(player)) return [];
   const positionOfRole = staffRolesOf(env);
   const heldRoles = String(player.discord_staff ?? '').split(',');
   return [...new Set(heldRoles.map((role) => positionOfRole.get(role.trim())).filter((position) => typeof position === 'string'))];

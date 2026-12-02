@@ -38,7 +38,7 @@ function listenForDiscord({ waitMs = BACK_WAIT_MS, createServer = http.createSer
       const pass = url.searchParams.get('pass') ?? '';
       const ours = !over && request.method === 'GET' && url.pathname === BACK_PATH && !!expected && state === expected && WORD_RE.test(pass);
       response.writeHead(ours ? 200 : 404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' });
-      response.end(pageOf(ours ? 'Signed in. You can close this tab and go back to Daggerfall Online.' : 'There is no sign-in to finish here.'));
+      response.end(pageOf(ours ? 'Discord has answered. You can close this tab and go back to Daggerfall Online.' : 'There is no sign-in to finish here.'));
       if (ours) end({ state, pass });
     });
     /** @param {{ state: string, pass: string } | null} value */

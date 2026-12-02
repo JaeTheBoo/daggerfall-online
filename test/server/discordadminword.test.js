@@ -1,7 +1,7 @@
 // Discord's word on an account's staff power, on the real service over a stand-in Discord (test/discordStandIn.mjs).
 // In the game, an account with a staff power of its own asks Discord again within STAFF_DISCORD_FRESH_S
 // (server-account/src/discordLogin.js discordGate), not once a day. Discord's no takes the admin word back, and that
-// word makes an Admin only where Discord is the only way in (titles.js discordAdmin). There, an account may not
+// word makes an Admin only where Discord signs players in (titles.js discordAdmin). There, an account may not
 // register a name a config list holds (discordLogin.js namesRefusedAtRegister).
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -62,7 +62,7 @@ test("in the game, an Admin's Discord word stands fifteen minutes and a player's
   assert.equal(discord.refreshes, asked + 1);
 });
 
-test("Discord's no takes the admin word back, and where Discord is not the only way in no stored word makes an Admin", async () => {
+test("Discord's no takes the admin word back; beside the password a stale word refuses nothing and makes no Admin", async () => {
   const { service, database, age, accountRow, mintToken } = await stand();
   person('dropped', [DISCORD_PLAYER_ROLE, DISCORD_ADMIN_ROLE]);
   const dropped = await gameSignIn(service, discord, 'dropped');
@@ -73,14 +73,17 @@ test("Discord's no takes the admin word back, and where Discord is not the only 
   assert.deepEqual(Object.values(await mintToken(dropped.secret)), [403, { error: 'discord-again' }]);
   assert.equal(accountRow(dropped.id).discord_admin, 0, 'the word goes with the role');
 
-  // a word kept from before, and the realm set to Discord beside the other ways in: the old session is no Admin there
+  // a word kept from before, and the realm set to Discord beside the password: the account acts, and its stale word,
+  // which no token renews, is taken back before the request reads it
   database.prepare('UPDATE players SET discord_admin = 1 WHERE id = ?').run(dropped.id);
   service.env.DISCORD_LOGIN = 'on';
   const response = await service.fetch(`${SERVICE_BASE}/v1/account`, { headers: { authorization: `Bearer ${dropped.secret}` } });
-  assert.equal(response.status, 200);
+  assert.equal(response.status, 200, 'beside the password a stale word refuses nothing');
   assert.equal(JSON.stringify(await response.json()).includes('developer'), false);
-  assert.equal(isDeveloper(accountRow(dropped.id), service.env), false);
-  assert.equal(isDeveloper(accountRow(dropped.id), { ...service.env, DISCORD_LOGIN: 'only' }), true, 'where Discord is the only way in, the same word counts');
+  assert.equal(accountRow(dropped.id).discord_admin, 0, 'the stale word is taken back');
+  const heldWord = { ...accountRow(dropped.id), discord_admin: 1 };
+  assert.equal(isDeveloper(heldWord, service.env), true, 'beside the password a word Discord still stands by counts');
+  assert.equal(isDeveloper(heldWord, { ...service.env, DISCORD_LOGIN: undefined }), false, 'where Discord signs nobody in, no stored word makes an Admin');
 });
 
 test('where Discord is the only way in, an account may not register a name a list holds; elsewhere a listed player registers their own', async () => {

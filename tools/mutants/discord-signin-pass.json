@@ -63,8 +63,8 @@
   {
     "name": "SIGNIN-NOWHERE-begun",
     "file": "server-account/src/discordLogin.js",
-    "old": "if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };",
-    "new": "if (!CHALLENGE_RE.test(challenge) || back === undefined) return { status: 400, body: { error: 'body' } };",
+    "old": "  if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };\n  const legal",
+    "new": "  if (!CHALLENGE_RE.test(challenge) || back === undefined) return { status: 400, body: { error: 'body' } };\n  const legal",
     "why": "a sign-in that names no way back is begun, and any web page in the player's browser collects it",
     "tests": [
       "test/server/discordlogin.test.js"

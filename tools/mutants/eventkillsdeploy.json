@@ -2,8 +2,8 @@
   {
     "name": "EVENTKILLS-the-config-pays-on-no-proof-unsaid",
     "file": "infra/beta/betaConfigs.mjs",
-    "old": "ownMode = 'page', eventKills = 'page', realm = 'beta' } = {})",
-    "new": "ownMode = 'page', eventKills = 'server', realm = 'beta' } = {})",
+    "old": "ownMode = 'page', eventKills = 'page' } = {})",
+    "new": "ownMode = 'page', eventKills = 'server' } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]

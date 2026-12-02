@@ -187,7 +187,7 @@ export const ACCOUNT_ROLES_SHOWN = Object.freeze([
       ['on', "Where Discord is the only way in, any member of the server gets in, and no role is needed. A member still in the server's screening is refused."],
       ['off', 'The roles in DISCORD_LOGIN_ROLES decide who gets in.'],
     ]),
-    words: 'Whether any member of the Discord server may sign in, or only a player who holds one of its roles. Live is on.',
+    words: 'Where Discord is the only way in: whether any member of the Discord server gets in, or only a holder of its roles.',
     unset: 'The same as off.',
   },
   {
@@ -197,15 +197,15 @@ export const ACCOUNT_ROLES_SHOWN = Object.freeze([
       ['86400', 'Discord is asked again once a day.'],
       ['3600', 'Discord is asked again each hour.'],
     ]),
-    words: "How long Discord's word on a player's role stands before the service asks Discord again. It acts only where Discord is the only way in. An Admin or moderator is asked at least every 15 minutes.",
+    words: "How long Discord's word on a player's role stands before the service asks Discord again. An Admin or moderator is asked at least every 15 minutes. Beside the password, a word not renewed takes back only the role's powers.",
     unset: 'A day.',
   },
   {
     name: 'DISCORD_LOGIN_GUILD',
     servers: ['accounts'],
     ...textOf('a Discord server id.'),
-    words: 'The Discord server whose roles decide who gets in, where Discord is the only way in.',
-    unset: 'Where Discord is the only way in, nobody gets in. Under DISCORD_LOGIN on it is not read.',
+    words: "The Discord server whose roles give staff powers and The Prototype. Where Discord is the only way in, its roles also decide who gets in.",
+    unset: 'Where Discord is the only way in, nobody gets in. Under DISCORD_LOGIN on, Discord signs players in, and no role gives a power.',
   },
   {
     name: 'DISCORD_LOGIN_PAGE',
@@ -226,7 +226,7 @@ export const ACCOUNT_ROLES_SHOWN = Object.freeze([
     servers: ['accounts'],
     ...textOf('Discord role ids separated by commas.'),
     words: 'Where Discord is the only way in, a player must hold one of these roles in the server to get in. A role taken away ends their way in when Discord is next asked.',
-    unset: 'Where Discord is the only way in, nobody gets in, unless DISCORD_LOGIN_ANY_MEMBER is on. Under DISCORD_LOGIN on it is not read.',
+    unset: 'Where Discord is the only way in, nobody gets in, unless DISCORD_LOGIN_ANY_MEMBER is on. Under DISCORD_LOGIN on, it is not read.',
   },
   {
     name: 'DISCORD_MODERATORS',

@@ -79,6 +79,11 @@ case "$MOVES" in '' | log | on | off) ;; *) echo "MOVES is log, on or off, not $
 # keeps what it holds; with none there, page.
 EVENT_KILLS=${EVENT_KILLS:-}
 case "$EVENT_KILLS" in '' | page | log | server) ;; *) echo "EVENT_KILLS is page, log or server, not $EVENT_KILLS"; exit 1 ;; esac
+# How the realm's players sign in, where its account service runs on this box (betaConfigs.mjs BETA_SIGN_IN_MODES):
+# only, Discord is the one way in; on, Discord beside the password. Left unset, the realm's own: live on, the beta
+# only. No file keeps it, so a run that does not name it writes the realm's own again.
+DISCORD_LOGIN=${DISCORD_LOGIN:-}
+case "$DISCORD_LOGIN" in '' | only | on) ;; *) echo "DISCORD_LOGIN is only or on, not $DISCORD_LOGIN"; exit 1 ;; esac
 # How far the game server's rooms go past the Bay's public dungeons (src/net/gsReach.js): dungeons adds private
 # instances, indoors buildings, all the open world's cells. The relay and the game server read the one word. Left
 # unset, their files keep what they hold; with none there, bay.
@@ -189,7 +194,7 @@ echo "== keys and configs"
 # as it found it.
 systemctl stop $REALM_UNIT-settings >/dev/null 2>&1 || true
 trap 'systemctl start $REALM_UNIT-settings >/dev/null 2>&1 || true' EXIT
-sudo -u dfo -H env REALM="$REALM" REALM_DIR="$REALM_DIR" REALM_CONFIG="$REALM_CONFIG" REALM_GRANT_AUDIENCE="$REALM_GRANT_AUDIENCE" CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" EVENT_KILLS="$EVENT_KILLS" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" GS_RISE="$GS_RISE" GS_GRANTS="$GS_GRANTS" bash -euo pipefail <<'AS_DFO'
+sudo -u dfo -H env REALM="$REALM" REALM_DIR="$REALM_DIR" REALM_CONFIG="$REALM_CONFIG" REALM_GRANT_AUDIENCE="$REALM_GRANT_AUDIENCE" CHAR_HOME="$CHAR_HOME" GS_FOES="$GS_FOES" OWN_MODE="$OWN_MODE" CLAIMS="$CLAIMS" MOVES="$MOVES" EVENT_KILLS="$EVENT_KILLS" DISCORD_LOGIN="$DISCORD_LOGIN" GS_REACH="$GS_REACH" GS_FOE_SPELLS="$GS_FOE_SPELLS" GS_HELD_SWINGS="$GS_HELD_SWINGS" GS_RISE="$GS_RISE" GS_GRANTS="$GS_GRANTS" bash -euo pipefail <<'AS_DFO'
 APP=/srv/dfo/app
 cd "$APP"
 mkdir -p "$REALM_DIR/state" "$REALM_DIR/secrets" "$REALM_DIR/run"

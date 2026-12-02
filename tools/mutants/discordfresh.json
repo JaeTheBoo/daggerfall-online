@@ -232,8 +232,8 @@
   {
     "name": "DF-staff-word-a-day",
     "file": "server-account/src/discordLogin.js",
-    "old": "  const word = holdsStaffPower ? { ...cfg, freshS: Math.min(cfg.freshS, STAFF_DISCORD_FRESH_S) } : cfg;",
-    "new": "  const word = cfg;",
+    "old": "  return holdsStaffPower ? { ...cfg, freshS: Math.min(cfg.freshS, STAFF_DISCORD_FRESH_S) } : cfg;",
+    "new": "  return cfg;",
     "tests": [
       "test/server/discordadminword.test.js"
     ],
@@ -252,7 +252,7 @@
   {
     "name": "DF-admin-word-any-realm",
     "file": "server-account/src/titles.js",
-    "old": "  env?.DISCORD_LOGIN === 'only' &&\n  player?.discord_admin === 1 &&",
+    "old": "  discordGivesPowers(env) &&\n  player?.discord_admin === 1 &&",
     "new": "  player?.discord_admin === 1 &&",
     "tests": [
       "test/server/discordadminword.test.js"

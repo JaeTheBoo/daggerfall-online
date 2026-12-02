@@ -1,11 +1,11 @@
 // @ts-check
 // Sign-in through Discord. The page asks for a link (start), Discord sends the player back here (callback) and on to
 // the way back the start named with a one-time pass, and the page that asked collects its session with it (finish).
-// The account is named after its Discord name.
-// DISCORD_LOGIN = "on" adds it beside the other ways in. "only" makes it the one way in, for a Discord account that
-// holds one of the roles the config names: every other way is refused, and an account acts only while Discord's
-// word on its role is fresh. Gone stale, the service asks Discord again itself with the refresh token Discord gave,
-// kept sealed under the service's own key; Discord's access token is used once and never kept.
+// The account is named after its Discord name; a signed-in account may link one instead (linkDiscordStart).
+// DISCORD_LOGIN = "on" puts it beside the password, for any Discord account: roles give powers, never a way in.
+// "only" makes it the one way in, for a holder of a role the config names: every other way is refused, and an account
+// acts only while Discord's word on its role is fresh. Gone stale, the service asks Discord again with the refresh
+// token Discord gave, sealed under the service's own key; Discord's access token is used once and never kept.
 import { createGuest, openSession, displayName, accountKind, handleRefusal, legalRefusal, overRate, clearRate } from './accounts.js';
 import { listedHandles } from './titles.js';
 import { verifyPassword } from './password.js';
@@ -67,9 +67,10 @@ const hashOf = async (/** @type {string} */ word, /** @type {SubtleCrypto} */ su
 
 /**
  * The sign-in's settings, or null where it is off. `only` says Discord is the one way in and a role decides, or,
- * with `anyMember` (DISCORD_LOGIN_ANY_MEMBER = "on"), membership of the server alone. `ready` is false while a setting
- * is missing: Discord then signs nobody in, and an `only` realm is closed, never open. The application's secret is
- * sent where there is one; a public application has none. @param {any} env
+ * with `anyMember` (DISCORD_LOGIN_ANY_MEMBER = "on"), membership of the server alone. Beside the password, any Discord
+ * account gets in, and `rolesRead` says whether the server's roles are asked, for powers alone. `ready` is false while
+ * a setting is missing: Discord then signs nobody in, and an `only` realm is closed, never open. The application's
+ * secret is sent where there is one; a public application has none. @param {any} env
  */
 export function discordLoginOf(env) {
   const only = env?.DISCORD_LOGIN === 'only';
@@ -101,7 +102,8 @@ export function discordLoginOf(env) {
     keepKey: String(env.IDENTITY_PRIVATE_KEY ?? ''),
   };
   const asked = SNOWFLAKE_RE.test(c.clientId) && c.redirect.startsWith('https://');
-  return { ...c, only, ready: asked && (!only || (SNOWFLAKE_RE.test(c.guild) && (roles.length > 0 || anyMember))) };
+  const rolesRead = SNOWFLAKE_RE.test(c.guild);
+  return { ...c, only, rolesRead, ready: asked && (!only || (rolesRead && (roles.length > 0 || anyMember))) };
 }
 
 /**
@@ -130,7 +132,7 @@ const within = () => ({ signal: AbortSignal.timeout(DISCORD_ASK_MS) });
 const refreshOf = (/** @type {any} */ got) => (typeof got?.refresh_token === 'string' && got.refresh_token && got.refresh_token.length <= 512 ? got.refresh_token : null);
 
 /**
- * What Discord says of the player who came back with `code`: `{ id, name }` (where a role decides, also `admin`, an
+ * What Discord says of the player who came back with `code`: `{ id, name }` (where the roles are read, also `admin`, an
  * admins' role held, `staff`, the staff positions' roles held, `tester`, a tester's role held, and `refresh`, Discord's
  * refresh token or null), else `{ error }`: `discord-down` (it refused or did not answer) and, where a role decides,
  * `discord-member` (not on the server) and `discord-role` (no such role). `proof` is the hash's word sent with the link.
@@ -147,7 +149,7 @@ export async function discordWord(outbound, cfg, code, proof) {
     const token = got?.access_token;
     if (typeof token !== 'string' || !token) return { error: 'discord-down' };
     const as = { headers: { authorization: `Bearer ${token}` } };
-    if (!cfg.only) {
+    if (!cfg.rolesRead) {
       const me = await outbound(`${DISCORD_API}/users/@me`, { ...as, ...within() });
       const user = me.ok ? await me.json() : null;
       if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
@@ -163,17 +165,18 @@ export async function discordWord(outbound, cfg, code, proof) {
 /**
  * Discord's word on the player's role in the server the config names, read with the player's own access token (the
  * scope `guilds.members.read`): `{ id, name, admin, staff, tester }`, or `{ error }` as discordWord says it. `staff` is
- * the staff positions' roles held, comma-separated (DISCORD_STAFF_ROLES), or empty. Where any member gets in
- * (`cfg.anyMember`), no role is asked, and a member still in the server's screening is no member yet.
+ * the staff positions' roles held (DISCORD_STAFF_ROLES), or empty. Where any member gets in (`cfg.anyMember`), no role
+ * is asked, and one still in screening is no member yet. Beside the password, a player off the server holds none.
  * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
  * @param {string} token
  */
 async function roleWord(outbound, cfg, token) {
   const as = { headers: { authorization: `Bearer ${token}` } };
   const asked = await outbound(`${DISCORD_API}/users/@me/guilds/${cfg.guild}/member`, { ...as, ...within() });
-  if (asked.status === 404) return { error: 'discord-member' };
-  if (!asked.ok) return { error: 'discord-down' };
-  const member = await asked.json();
+  const offServer = asked.status === 404;
+  if (offServer && cfg.only) return { error: 'discord-member' };
+  if (!asked.ok && !offServer) return { error: 'discord-down' };
+  const member = offServer ? null : await asked.json();
   let user = member?.user;
   if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) {
     const me = await outbound(`${DISCORD_API}/users/@me`, { ...as, ...within() });
@@ -181,8 +184,8 @@ async function roleWord(outbound, cfg, token) {
   }
   if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
   const held = Array.isArray(member?.roles) ? member.roles.map(String) : [];
-  if (cfg.anyMember && member?.pending === true) return { error: 'discord-member' };
-  if (!cfg.anyMember && !held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
+  if (cfg.only && cfg.anyMember && member?.pending === true) return { error: 'discord-member' };
+  if (cfg.only && !cfg.anyMember && !held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
   const admin = held.some((r) => cfg.admins.includes(r));
   // the staff page's positions held, kept as their role ids so a position moved to another role in the config is read anew
   const staff = held.filter((r) => cfg.staffRoles.includes(r)).join(',');
@@ -250,23 +253,31 @@ async function nameAccount(ctx, id, name, listed) {
 }
 
 /**
- * The names an account may not register for itself (accounts.js register), lowercased. Where Discord is the only way
- * in, every name a config list holds (listedHandles), as nameAccount never gives one either. Elsewhere none, since a
- * player a list names registers that name themselves.
+ * The names an account may not register for itself (accounts.js register), lowercased. Wherever Discord signs players
+ * in, every name a config list holds (listedHandles), as nameAccount never gives one either: a list grants no power
+ * there, and a stranger must not wear a listed name's title. Elsewhere none, since a player a list names registers
+ * that name themselves.
  * @param {any} env
  */
 export function namesRefusedAtRegister(env) {
-  return discordLoginOf(env)?.only ? listedHandles(env) : new Set();
+  return discordLoginOf(env) ? listedHandles(env) : new Set();
+}
+
+/**
+ * Where the browser goes back to: the game's own return page (`page`, the one the config names) or the desktop app's
+ * loopback address. Never an address a caller names, or the pass would go to whoever named it. Never nowhere either:
+ * a sign-in no pass collects would be collected by any web page that asked from the player's own browser.
+ * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {any} body @returns {string | null}
+ */
+function backOf(cfg, body) {
+  const asked = String(body?.back ?? '');
+  return asked === 'page' ? (PAGE_RE.test(cfg.page) ? cfg.page : null) : BACK_RE.test(asked) ? asked : null;
 }
 
 /** A sign-in begun: a state kept with the page's challenge, what it ticked and Discord's proof, and Discord's link for it. */
 async function start(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<typeof discordLoginOf>>} */ cfg, /** @type {any} */ body) {
   const challenge = String(body?.challenge ?? '');
-  // where the browser goes back to: the game's own return page (`page`, the one the config names) or the desktop app's
-  // loopback address. Never an address a caller names, or the pass would go to whoever named it. Never nowhere either:
-  // a sign-in no pass collects would be collected by any web page that asked from the player's own browser
-  const asked = String(body?.back ?? '');
-  const back = asked === 'page' ? (PAGE_RE.test(cfg.page) ? cfg.page : null) : BACK_RE.test(asked) ? asked : null;
+  const back = backOf(cfg, body);
   if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };
   const legal = legalRefusal(body) ? null : { terms: body.terms, privacy: body.privacy };
   return begin(ctx, cfg, challenge, back, legal);
@@ -274,22 +285,24 @@ async function start(/** @type {any} */ ctx, /** @type {NonNullable<ReturnType<t
 
 /**
  * A sign-in begun: a state kept with the page's challenge, its way back, what it ticked and Discord's proof, and
- * Discord's link for it.
+ * Discord's link for it. `linkFor` names the account a link adds this Discord account to (linkDiscordStart), else null.
  * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {string} challenge
- * @param {string} back @param {{ terms: string, privacy: string } | null} legal
+ * @param {string} back @param {{ terms: string, privacy: string } | null} legal @param {string | null} [linkFor]
  */
-async function begin(ctx, cfg, challenge, back, legal) {
+async function begin(ctx, cfg, challenge, back, legal, linkFor = null) {
   const state = wordOf(ctx.rand, 24);
   const proof = wordOf(ctx.rand, 32);
   await ctx.db.batch([
     ctx.db.prepare('DELETE FROM discord_logins WHERE created_at < ?').bind(ctx.nowS - DISCORD_LOGIN_LIFE_S),
-    ctx.db.prepare('INSERT INTO discord_logins (state, challenge, proof, created_at, terms, privacy, back) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(state, challenge, proof, ctx.nowS, legal?.terms ?? null, legal?.privacy ?? null, back),
+    ctx.db
+      .prepare('INSERT INTO discord_logins (state, challenge, proof, created_at, terms, privacy, back, link_player) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(state, challenge, proof, ctx.nowS, legal?.terms ?? null, legal?.privacy ?? null, back, linkFor),
   ]);
   const q = new URLSearchParams({
     client_id: cfg.clientId,
     response_type: 'code',
     redirect_uri: cfg.redirect,
-    scope: cfg.only ? DISCORD_SCOPE_ROLES : DISCORD_SCOPE_WHO,
+    scope: cfg.rolesRead ? DISCORD_SCOPE_ROLES : DISCORD_SCOPE_WHO,
     state,
     code_challenge: await hashOf(proof, ctx.subtle),
     code_challenge_method: 'S256',
@@ -334,8 +347,8 @@ async function callback(ctx, cfg, url, outbound) {
 /**
  * The page that began the sign-in collects it, proving itself by the word its challenge was made from, and by the pass
  * the callback gave the browser Discord sent back. `pending` until Discord has answered; then one session, once: for
- * the account that Discord account already stands behind, or a new one where the page ticked the documents
- * (`discord-terms` where it did not). A wrong pass spends nothing, so a try from elsewhere ends no sign-in.
+ * the account that Discord account stands behind, or a new one where the page ticked the documents (`discord-terms`
+ * where it did not). A link links instead (linkFinish). A wrong pass spends nothing, so a try from elsewhere ends none.
  * @param {any} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {any} body
  * @param {Set<string>} listed the names a new account never takes (listedHandles)
  */
@@ -344,6 +357,7 @@ async function finish(ctx, cfg, body, listed) {
   const taken = await take(ctx, cfg, body, false);
   if (!('row' in taken)) return taken;
   const { row } = taken;
+  if (row.link_player) return linkFinish(ctx, row);
   const gone = { status: 404, body: { error: 'discord-state' } };
   const label = typeof body.label === 'string' ? body.label : null;
   const linked = () => db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(row.discord_id).first();
@@ -375,6 +389,76 @@ async function finish(ctx, cfg, body, listed) {
   await wordAnew(db, row, player.id);
   const session = await openSession(ctx, player.id, label);
   return { status: 200, body: { id: player.id, name: displayName(player), kind: accountKind(player), ...session } };
+}
+
+/** The path a signed-in player begins linking a Discord account from, so Discord signs them in next time. */
+export const DISCORD_LINK_START_PATH = '/v1/account/discord/link';
+
+/**
+ * The account card's Discord row (/v1/account's `discord`): `{ only, linked, name }` where Discord signs players in,
+ * else null. `only` says Discord is the one way in, `linked` whether a Discord account signs in to this one, and
+ * `name` that Discord account's name as its last sign-in gave it, or null.
+ * @param {any} ctx @param {any} env @param {{ id: string }} player
+ */
+export async function discordCardOf(ctx, env, player) {
+  const cfg = discordLoginOf(env);
+  if (!cfg?.ready) return null;
+  const link = await ctx.db.prepare('SELECT name FROM discord_signins WHERE player = ?').bind(player.id).first();
+  return { only: cfg.only, linked: !!link, name: link ? String(link.name ?? '') : null };
+}
+
+/**
+ * A Discord account linked to the account signed in now, begun: a sign-in's start, its state naming the account it
+ * links. Discord's answer is collected as a sign-in's is (finish), and links instead of opening a session. Answers
+ * `{ status, body }`: `{ state, url }`, or `discord-linked` where this account has a Discord account already.
+ * @param {any} ctx @param {any} env @param {{ id: string }} player the account signed in now
+ * @param {any} body `{ challenge, back }` as a sign-in's start takes them @param {string} ip
+ */
+export async function linkDiscordStart(ctx, env, player, body, ip) {
+  const cfg = discordLoginOf(env);
+  if (!cfg) return { status: 404, body: { error: 'not-found' } };
+  if (!cfg.ready) return { status: 503, body: { error: 'server' } };
+  const challenge = String(body?.challenge ?? '');
+  const back = backOf(cfg, body);
+  if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };
+  if (await overRate(ctx, `ip:${ip}`, 60)) return { status: 429, body: { error: 'rate' } };
+  const mine = await ctx.db.prepare('SELECT 1 AS held FROM discord_signins WHERE player = ?').bind(player.id).first();
+  if (mine) return { status: 409, body: { error: 'discord-linked' } };
+  return begin(ctx, cfg, challenge, back, null, player.id);
+}
+
+/**
+ * A link's Discord answer, taken: from now on that Discord account signs in to the account that began the link.
+ * Refused where it signs in to another account (`discord-taken`), where this account has a Discord account now
+ * (`discord-linked`), or where live tied this account to another Discord account (`claim-taken`). Answers
+ * `{ linked: true, name }`, Discord's name, and opens no session: the account that asked is signed in already.
+ * @param {any} ctx @param {any} row the taken sign-in
+ */
+async function linkFinish(ctx, row) {
+  const { db, nowS } = ctx;
+  const player = await db.prepare('SELECT * FROM players WHERE id = ?').bind(row.link_player).first();
+  if (!player) return { status: 404, body: { error: 'discord-state' } };
+  if (isBanned(player, nowS)) return { status: 403, body: bannedAnswer(player) };
+  const linked = { status: 200, body: { linked: true, name: String(row.name ?? '') } };
+  const holderOf = async () => (await db.prepare('SELECT player FROM discord_signins WHERE discord_id = ?').bind(row.discord_id).first())?.player ?? null;
+  const holder = await holderOf();
+  if (holder === player.id) {
+    await wordAnew(db, row, player.id);
+    return linked;
+  }
+  if (holder) return { status: 409, body: { error: 'discord-taken' } };
+  if (await tiedOnLive(db, player.id, row.discord_id)) return { status: 409, body: { error: 'claim-taken' } };
+  try {
+    await db.prepare('INSERT INTO discord_signins (player, discord_id, name, checked_at, refresh) VALUES (?, ?, ?, ?, ?)').bind(player.id, row.discord_id, row.name, row.checked_at, row.refresh ?? null).run();
+  } catch (e) {
+    if (!/UNIQUE|constraint/i.test(String(/** @type {any} */ (e)?.message ?? e))) throw e;
+    // another request linked meanwhile: the Discord account to someone else, or this account to another Discord account
+    const holderNow = await holderOf();
+    if (holderNow === player.id) return linked;
+    return { status: 409, body: { error: holderNow === null ? 'discord-linked' : 'discord-taken' } };
+  }
+  await roleWordStatement(db, row, player.id).run();
+  return linked;
 }
 
 /**
@@ -428,7 +512,7 @@ export const STAFF_DISCORD_START_PATH = '/v1/staff/discord/start';
 export const STAFF_DISCORD_FINISH_PATH = '/v1/staff/discord/finish';
 
 /**
- * The staff site's Discord sign-in, where Discord is the only way in and the config names the staff page. Start answers
+ * The staff site's Discord sign-in, where the server's roles are read and the config names the staff page. Start answers
  * `{ state, url }`, the browser going back to the staff page with the pass; finish answers `{ player }`, the account
  * that Discord account stands behind with Discord's word on its role read anew, for staff.js to open a staff session
  * for an Admin alone. No account is made here, and a sign-in the game began is never taken. Else `{ error }`.
@@ -436,8 +520,9 @@ export const STAFF_DISCORD_FINISH_PATH = '/v1/staff/discord/finish';
  */
 export async function staffDiscordSignIn(ctx, env, path, body, ip) {
   const cfg = discordLoginOf(env);
-  // never the game's return page, so where a sign-in comes back says which side began it
-  if (!cfg?.only || !cfg.ready || !PAGE_RE.test(cfg.staffPage) || cfg.staffPage === cfg.page) return { error: 'not-found' };
+  // never the game's return page, so where a sign-in comes back says which side began it; and never without the roles,
+  // the one place a staff power comes from
+  if (!cfg?.ready || !cfg.rolesRead || !PAGE_RE.test(cfg.staffPage) || cfg.staffPage === cfg.page) return { error: 'not-found' };
   if (path === STAFF_DISCORD_START_PATH) {
     const challenge = String(body?.challenge ?? '');
     if (!CHALLENGE_RE.test(challenge)) return { error: 'body' };
@@ -489,15 +574,15 @@ export const DISCORD_CLAIM_TRIES = 10;
 export const DISCORD_CLAIM_WINDOW_S = 3600;
 
 /**
- * An account made through Discord, with no password, links an account that has one, such as one copied from live:
- * the Discord sign-in moves onto it for good, both are signed out everywhere, and the one left has no way in. An
- * account with a password is linked already (`claim-linked`). The password spends sign-in's allowance. `claim-taken`
- * where another Discord account is tied to it, here or on live. Answers `{ status, body }`, a session for the one linked.
+ * Where Discord is the only way in, an account made through Discord, with no password, links one that has one, such as
+ * one copied from live: the Discord sign-in moves onto it for good, both are signed out everywhere, and the one left has
+ * no way in. An account with a password is linked already (`claim-linked`). The password spends sign-in's allowance.
+ * `claim-taken` where another Discord account is tied to it, here or on live. Answers `{ status, body }`, a session.
  * @param {{ db: any, subtle: SubtleCrypto, rand: any, nowS: number }} ctx @param {any} env
  * @param {{ id: string }} player the account signed in now @param {any} body `{ handle, password, label }`
  */
 export async function claimAccount(ctx, env, player, body) {
-  if (!discordLoginOf(env)) return { status: 404, body: { error: 'not-found' } };
+  if (!discordLoginOf(env)?.only) return { status: 404, body: { error: 'not-found' } };
   const { db, subtle, nowS } = ctx;
   const lc = String(body?.handle ?? '').toLowerCase();
   if (!lc || typeof body?.password !== 'string') return { status: 400, body: { error: 'body' } };
@@ -547,6 +632,16 @@ async function tiedOnLive(db, playerId, discordId) {
 }
 
 /**
+ * The settings Discord's word on an account is held to: a day (`cfg.freshS`), or STAFF_DISCORD_FRESH_S for an account
+ * with a staff power of its own, Discord's admin word or `staff_mod`.
+ * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {{ discord_admin?: unknown, staff_mod?: unknown }} link
+ */
+function wordHeldFor(cfg, link) {
+  const holdsStaffPower = link.discord_admin === 1 || link.staff_mod === 1;
+  return holdsStaffPower ? { ...cfg, freshS: Math.min(cfg.freshS, STAFF_DISCORD_FRESH_S) } : cfg;
+}
+
+/**
  * Whether an account may act where Discord is the only way in (`cfg.only`): null, `discord-only` (no Discord account
  * behind it) or `discord-again` (its word too old and not renewed: no token, the role gone, Discord silent). Too old
  * is a day, or STAFF_DISCORD_FRESH_S for an account with a staff power of its own (Discord's admin word, `staff_mod`).
@@ -561,15 +656,48 @@ export async function discordGate(ctx, cfg, playerId, outbound = (u, init) => gl
     .bind(playerId)
     .first();
   if (!link) return { error: 'discord-only' };
-  const holdsStaffPower = link.discord_admin === 1 || link.staff_mod === 1;
-  const word = holdsStaffPower ? { ...cfg, freshS: Math.min(cfg.freshS, STAFF_DISCORD_FRESH_S) } : cfg;
+  const word = wordHeldFor(cfg, link);
   if (link.checked_at + word.freshS >= nowS) return null;
   return (await discordRenew(ctx, word, playerId, outbound)) ? null : { error: 'discord-again' };
 }
 
 /**
- * Discord's word on a stale link asked again with the kept refresh token: true where the player still holds a role
- * that gets in (the link fresh again, its name and admin word written as a sign-in writes them). One request at a time
+ * Beside the password (not `cfg.only`), Discord's word opens no door, and only gives the powers its roles hold. A word
+ * too old is renewed as discordGate renews it. Not renewed (no token, Discord's no, Discord silent), the account still
+ * acts, its admin, staff and tester word taken back until a sign-in or renewal says it again; `player` is told too.
+ * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx
+ * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg @param {any} player the account signed in now
+ * @param {(url: string, init?: any) => Promise<any>} [outbound]
+ */
+export async function discordWordKept(ctx, cfg, player, outbound = (u, init) => globalThis.fetch(u, init)) {
+  const { db, nowS } = ctx;
+  const link = await db
+    .prepare('SELECT link.checked_at, player.discord_admin, player.discord_staff, player.discord_tester, player.staff_mod FROM discord_signins AS link JOIN players AS player ON player.id = link.player WHERE link.player = ?')
+    .bind(player.id)
+    .first();
+  if (!link) return;
+  const word = wordHeldFor(cfg, link);
+  if (link.checked_at + word.freshS >= nowS) return;
+  const writer = ctx.primary ?? db;
+  if (await discordRenew(ctx, word, player.id, outbound)) {
+    const renewed = await writer.prepare('SELECT discord_admin, discord_staff, discord_tester FROM players WHERE id = ?').bind(player.id).first();
+    Object.assign(player, { discord_admin: renewed?.discord_admin ?? 0, discord_staff: renewed?.discord_staff ?? '', discord_tester: renewed?.discord_tester ?? 0 });
+    return;
+  }
+  const heldWord = link.discord_admin === 1 || !!link.discord_staff || link.discord_tester === 1;
+  // only while the link is still stale, so a sign-in that landed meanwhile keeps the word it wrote
+  if (heldWord) {
+    await writer
+      .prepare("UPDATE players SET discord_admin = 0, discord_staff = '', discord_tester = 0 WHERE id = ?1 AND EXISTS (SELECT 1 FROM discord_signins WHERE player = ?1 AND checked_at + ?2 < ?3)")
+      .bind(player.id, word.freshS, nowS)
+      .run();
+  }
+  Object.assign(player, { discord_admin: 0, discord_staff: '', discord_tester: 0 });
+}
+
+/**
+ * Discord's word on a stale link asked again with the kept refresh token: true where the player still gets in (the
+ * link fresh again, its name and admin word written as a sign-in writes them). One request at a time
  * spends the token, which Discord replaces at each use; another waits for the outcome. A role, member or token gone
  * lets the token and the admin word go; Discord not answering keeps the token and holds the next try off a minute.
  * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx

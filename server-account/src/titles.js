@@ -241,13 +241,20 @@ export function moderatorHandles(env) {
 }
 
 /**
+ * Whether Discord signs players in here (DISCORD_LOGIN "only", or "on" beside the password): there, a power comes from
+ * Discord's roles, read again at each sign-in and renewal (discordLogin.js), never from a config list of handles.
+ * @param {any} env
+ */
+export const discordGivesPowers = (env) => env?.DISCORD_LOGIN === 'only' || env?.DISCORD_LOGIN === 'on';
+
+/**
  * Whether a handle on a config list may grant a power: staff roles, the staff's commands, reading reports, building.
- * Where Discord is the only way in, it may not. A new account there takes its name from Discord, so anyone with a
- * tester role could take a listed name that nobody holds. There, a power comes from Discord's role
+ * Where Discord signs players in, it may not. A new account there takes its name from Discord or its own choice, so a
+ * stranger could take a listed name that nobody holds. There, a power comes from Discord's role
  * (DISCORD_ADMIN_ROLES) or from the account itself (`staff_mod`). A title that is only worn still comes from its list.
  * @param {any} env
  */
-export const handleListsGrantPower = (env) => env?.DISCORD_LOGIN !== 'only';
+export const handleListsGrantPower = (env) => !discordGivesPowers(env);
 
 /** A config list of handles that grants a power: read as handleList reads it, or empty where handles grant none. */
 export const powerList = (/** @type {any} */ env, /** @type {string} */ name) =>
@@ -399,12 +406,12 @@ export const holdsTier = (title, player, env) =>
 /**
  * Whether Discord's word makes this account a developer. The config names Discord's admin roles
  * (DISCORD_ADMIN_ROLES), and the account held one at its last sign-in through Discord (discordLogin.js, which
- * writes `discord_admin` at each). It counts only where Discord is the only way in, the one place that word is read
+ * writes `discord_admin` at each). It counts only where Discord signs players in, the one place that word is read
  * again within STAFF_DISCORD_FRESH_S: elsewhere a stored word could outlive the role. A config that names no such
  * role reads the column as nothing, and an Admin cut off is none by this road either.
  */
 export const discordAdmin = (player, env) =>
-  env?.DISCORD_LOGIN === 'only' &&
+  discordGivesPowers(env) &&
   player?.discord_admin === 1 &&
   !!player.handle &&
   !staffSuspended(player) &&
@@ -415,11 +422,11 @@ export const TESTER_TITLE = 'prototype';
 /**
  * Whether Discord's word makes this account a QA Tester, who holds The Prototype. The config names Discord's tester
  * roles (DISCORD_TESTER_ROLES), and the account held one at its last sign-in or renewal through Discord (discordLogin.js
- * writes `discord_tester` at each). As for discordAdmin, it counts only where Discord is the only way in, the one place
+ * writes `discord_tester` at each). As for discordAdmin, it counts only where Discord signs players in, the one place
  * that word is asked again. A config that names no such role reads the column as nothing.
  */
 export const discordTester = (player, env) =>
-  env?.DISCORD_LOGIN === 'only' &&
+  discordGivesPowers(env) &&
   player?.discord_tester === 1 &&
   !!player.handle &&
   /\d{15,22}/.test(String(env?.DISCORD_TESTER_ROLES ?? ''));

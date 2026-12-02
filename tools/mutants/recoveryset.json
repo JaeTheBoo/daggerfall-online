@@ -210,8 +210,8 @@
   {
     "name": "RS-the-stage-gone",
     "file": "src/ui/accountFlow.js",
-    "old": "  'codes', // RECOVERY-SET: a new set of recovery codes, behind the password\n]);",
-    "new": "]);",
+    "old": "  'codes', // RECOVERY-SET: a new set of recovery codes, behind the password\n  'discordLink',",
+    "new": "  'discordLink',",
     "tests": [
       "test/server/recoveryset.test.js"
     ]

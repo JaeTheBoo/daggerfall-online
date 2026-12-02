@@ -2,7 +2,7 @@
   {
     "name": "HANDLE-POWER-lists-stand",
     "file": "server-account/src/titles.js",
-    "old": "export const handleListsGrantPower = (env) => env?.DISCORD_LOGIN !== 'only';",
+    "old": "export const handleListsGrantPower = (env) => !discordGivesPowers(env);",
     "new": "export const handleListsGrantPower = (env) => true;",
     "why": "where Discord is the only way in, a handle on a config list makes its holder staff",
     "tests": [
