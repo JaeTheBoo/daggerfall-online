@@ -159,6 +159,13 @@ asks Discord again, so the stored word makes nobody an Admin. A renewal Discord 
 the token taken back) sets it to 0 along with dropping the token. `players.discord_staff` keeps the staff page's
 position roles the same way (`Staff-Page.md`, Staff positions); they open parts of the staff page and no power here.
 
+**The QA Testers' title.** `players.discord_tester` keeps Discord's word on the tester roles (`DISCORD_TESTER_ROLES`)
+the same way: written at each sign-in and renewal, and set to 0 by a renewal Discord refuses. Where Discord is the
+only way in, a holder holds the title The Prototype (`titles.js` `discordTester`). It is a title only and gives no
+power. A role taken away ends it at the next renewal, within a day. Beta and live both name the QA Tester role
+(`infra/beta/betaConfigs.mjs` `BETA_DISCORD.testers`). The title's plate is a storm with blue lightning arcing
+through it, behind black letters edged in white (`src/ui/titleFlame.js` `paintLightning`).
+
 **Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day,
 and so does the game for an account with a staff power of its own, `discord_admin` or `staff_mod`
 (`discordGate`). Past that the service asks Discord again with the kept token, as the game does when its day is up.

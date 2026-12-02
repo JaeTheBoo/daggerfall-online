@@ -293,6 +293,8 @@ const redoubt = (/** @type {keyof typeof REDOUBT_OF} */ k) => () =>
   t('coll.how.redoubt', 'Take Redoubt {n} or a deeper one in the Elite Breach (a Rehearsal does not count).', {
     n: REDOUBT_OF[k],
   });
+const qaTester = () =>
+  t('coll.how.qatester', 'The game’s QA Testers, while they hold the QA Tester role on the Discord server.');
 const hoursFirst = () => t('coll.how.hoursfirst', 'Granted by name to the first company to break an Abyss Dungeon.');
 const spireFirst = () => t('coll.how.spirefirst', 'Granted by name to the first company to take Redoubt 10.');
 const arenaTop = () =>
@@ -372,6 +374,7 @@ export const WARDROBE = Object.freeze({
     developer: E('staff', 'staff', developer, { with: ['aura:seraphwings', 'glyph:dev'] }),
     moderator: E('staff', 'staff', moderator, { with: ['glyph:mod'] }),
     dungeonmaster: E('staff', 'staff', dungeonMaster, { with: ['glyph:dm'] }),
+    prototype: E('staff', 'staff', qaTester),
     disciple: E('patrons', 'patron', patron('disciple'), { with: ['glyph:disciple'] }),
     apostle: E('patrons', 'dormant', apostle, { with: ['glyph:apostle'] }),
     hierophant: E('patrons', 'patron', patron('hierophant'), { with: ['glyph:hierophant'] }),

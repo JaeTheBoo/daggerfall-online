@@ -1229,10 +1229,11 @@ function badgeSprite(doc, m, size, party, dpr, bk = badgeKey(m.badge)) {
     const tx = (w - titleW) / 2;
     if (P.title.gradient && typeof x.createLinearGradient === 'function') {
       // AUDIT NAMES N1-2: the DOM face's paint (titlePaint, AUDIT A4/A5) - no blurred shadow, which drowned the black
-      // half on dark ground ("Sh" unseen); an EDGE outside the letters instead, a pixel of the title's own colour right
-      // and below and a black one under that, and the gradient over them
+      // half on dark ground ("Sh" unseen); an EDGE outside the letters instead, a pixel of the title's edge colour right
+      // and below and a black one under that, and the gradient over them. The edge is the title's own colour unless
+      // it names another (playerBadge.js TITLE_EDGE), as on the DOM face and the classic face
       x.shadowBlur = 0; x.shadowOffsetY = 0;
-      const edge = cssRgba(P.title.rgba) ?? N.name;
+      const edge = cssRgba(P.title.edge ?? P.title.rgba) ?? N.name;
       x.fillStyle = '#000'; x.fillText(P.title.text, tx, 3);
       x.fillStyle = edge; x.fillText(P.title.text, tx + 1, 1); x.fillText(P.title.text, tx, 2);
       const gr = x.createLinearGradient(tx, 0, tx + titleW, 0);

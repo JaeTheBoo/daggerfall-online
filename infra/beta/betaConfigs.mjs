@@ -59,6 +59,9 @@ export const BETA_DISCORD = Object.freeze({
     events: '1568469240808349856',
     developer: '1566699142665732226',
   }),
+  // The QA Tester role: its holders hold the title The Prototype (server-account/src/titles.js discordTester), and no
+  // power in the game.
+  testers: Object.freeze(['1567308118713565245']),
   // Project Lead, Lead Developer, Aedra, Moderator, QA tester, Manager, Event Team and Developer, then the Patreon
   // tiers: Immortal, Hierophant, Herald, Disciple, Supporter
   roles: Object.freeze([
@@ -178,9 +181,9 @@ export const BETA_SIGN_IN_MODES = Object.freeze(['only', 'on']);
 /**
  * The config lines that make Discord a realm's way in, the only one unless `mode` is `on`, or none while no
  * application is named. The beta lets in the holders of its roles; live lets in any member of the server
- * (DISCORD_LOGIN_ANY_MEMBER), since every player signs in there. The admins' roles are the same in both. `staff`
- * names each staff page position's role (DISCORD_STAFF_ROLES, `position:role` pairs).
- * @param {{ clientId: string, guild: string, roles: readonly string[], admins?: readonly string[], staff?: Readonly<Record<string, string>> }} [discord] @param {string} [mode]
+ * (DISCORD_LOGIN_ANY_MEMBER), since every player signs in there. The admins' and the testers' roles are the same in
+ * both. `staff` names each staff page position's role (DISCORD_STAFF_ROLES, `position:role` pairs).
+ * @param {{ clientId: string, guild: string, roles: readonly string[], admins?: readonly string[], staff?: Readonly<Record<string, string>>, testers?: readonly string[] }} [discord] @param {string} [mode]
  * @param {keyof typeof REALM_HOSTS} [realm]
  */
 export function betaDiscordVars(discord = BETA_DISCORD, mode = 'only', realm = 'beta') {
@@ -191,7 +194,8 @@ export function betaDiscordVars(discord = BETA_DISCORD, mode = 'only', realm = '
   return [`DISCORD_LOGIN = "${mode}"`, `DISCORD_CLIENT_ID = "${discord.clientId}"`, `DISCORD_LOGIN_GUILD = "${discord.guild}"`, ...entry, `DISCORD_LOGIN_REDIRECT = "${addresses.redirect}"`, `DISCORD_LOGIN_PAGE = "${addresses.page}"`,
     `STAFF_DISCORD_PAGE = "${addresses.staffPage}"`,
     ...(discord.admins?.length ? [`DISCORD_ADMIN_ROLES = "${discord.admins.join(',')}"`] : []),
-    ...(staffPairs.length ? [`DISCORD_STAFF_ROLES = "${staffPairs.join(',')}"`] : [])];
+    ...(staffPairs.length ? [`DISCORD_STAFF_ROLES = "${staffPairs.join(',')}"`] : []),
+    ...(discord.testers?.length ? [`DISCORD_TESTER_ROLES = "${discord.testers.join(',')}"`] : [])];
 }
 
 /**

@@ -410,6 +410,20 @@ export const discordAdmin = (player, env) =>
   !staffSuspended(player) &&
   /\d{15,22}/.test(String(env?.DISCORD_ADMIN_ROLES ?? ''));
 
+/** The title Discord's QA Testers hold (net/identityToken.js TITLES's spelling). */
+export const TESTER_TITLE = 'prototype';
+/**
+ * Whether Discord's word makes this account a QA Tester, who holds The Prototype. The config names Discord's tester
+ * roles (DISCORD_TESTER_ROLES), and the account held one at its last sign-in or renewal through Discord (discordLogin.js
+ * writes `discord_tester` at each). As for discordAdmin, it counts only where Discord is the only way in, the one place
+ * that word is asked again. A config that names no such role reads the column as nothing.
+ */
+export const discordTester = (player, env) =>
+  env?.DISCORD_LOGIN === 'only' &&
+  player?.discord_tester === 1 &&
+  !!player.handle &&
+  /\d{15,22}/.test(String(env?.DISCORD_TESTER_ROLES ?? ''));
+
 /** Is this player one of them? A handle a guest does not have cannot
  *  be in any list, so a guest is never a developer - which is right:
  *  the list names people, and a guest row is a device. */
@@ -506,6 +520,7 @@ export function titlesHeld(player, env) {
   if (!held.includes('founder') && isNamedFounder(player, env)) held.push('founder'); // FOUNDER5: or by name
   if (isDeveloper(player, env)) held.push('developer');
   if (isModerator(player, env)) held.push('moderator'); // held only while they moderate, as the shield is
+  if (discordTester(player, env)) held.push(TESTER_TITLE); // held only while Discord says they test
   for (const t of Object.keys(TIER_LISTS)) if (holdsTier(t, player, env)) held.push(t); // TITLE-N
   // WB9g: AND THE BROKER'S - a title bought with Sigil Stones, held because the sale is recorded on the row (0037). A
   // guest row cannot buy one (accounts.js buyInsignia refuses it), so none is ever read off one.
