@@ -285,6 +285,14 @@ that value does, the one in force marked, then what it does unset (`valueLines`)
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/beta/settingsDoor.mjs`), which restarts the servers that read it |
 
+**What needs a restart holds.** The account service's switches: how players sign in, the value groups' modes, the
+chat reviewer and Claude as staff with their daily calls, the sign-in line's pace, customs, the census backfill, the
+towns, and each feature opened off, dev or on. The relay's: the homes, the hand-over law, what a home keeps unproved
+and the chat shards. The game server's: who runs a dungeon's monsters, a foe's spells and a held foe's swings, how far
+its rooms reach, the health count and its bank, rises, spawn grants, a page's own numbers, far stands, placements, the
+cell pace, its room memory, event asks and the movement leeway. The game server stops its start on a value it cannot
+read, so each value the page offers is held to its server's own reader.
+
 **Saving.** `POST /v1/staff/config/set { system, key, value }` is an Admin's alone, asked in the route as well as at
 sign-in, for every group. The page asks nothing of the service unless its session is an Admin's. A value is
 checked by its setting's own law. Every save is written in the staff audit log: `config-set`, or a limit's own
@@ -318,7 +326,8 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 
 `staffconfig.test.js` holds the Settings routes, the real settings door behind them included,
 `relaysettings_relay.test.js` the relay's order and its refusals, `staffsettings_page.test.js` the tab's view models,
-and `settingsdoor.test.js` the door's key, files and restarts. `staffdiscorddoor.test.js` holds the sign-in, and
+`settingsdoor.test.js` the door's key, files and restarts, and `restartsettings_law.test.js` each restart setting's
+values against its server's reader. `staffdiscorddoor.test.js` holds the sign-in, and
 `staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
 Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`

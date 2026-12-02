@@ -43,14 +43,36 @@ const regionListOk = (value) => {
   const parts = value.split(',');
   return parts.every((part) => /^\d{1,2}$/.test(part)) && new Set(parts).size === parts.length && regionsSharded(value).size === parts.length;
 };
+/** A check for a whole number of at most `digits` digits and no less than `least`. @param {number} least @param {number} digits */
+const wholeNumberFrom = (least, digits) => (/** @type {string} */ value) => new RegExp(`^\\d{1,${digits}}$`).test(value) && Number(value) >= least;
+/**
+ * Whether a GS_AHEAD_M value is metres the game server starts with: 0.5 to 3 (game-server/src/shadow.js aheadFromEnv).
+ * A plain decimal of two places at most, so a form such as 1e0 or 0x1, which Number also reads, is refused.
+ * @param {string} value
+ */
+const aheadMetresOk = (value) => /^\d(\.\d{1,2})?$/.test(value) && Number(value) >= 0.5 && Number(value) <= 3;
+/**
+ * A feature the account service opens by a switch: off, dev or on. At dev only the developers have it, and a Discord
+ * Admin counts as one (titles.js isDeveloper).
+ * @param {string} on what on gives @param {string} off what off shuts
+ */
+const featureSwitch = (on, off) => words([
+  ['off', off],
+  ['dev', 'Only developers and Admins have it.'],
+  ['on', on],
+]);
+/** The unset words of a setting the account service's own config sets, which stands while the box's file holds none. @param {string} fallback */
+const deployConfigOr = (fallback) => `What the deploy's config says, else ${fallback}`;
+/** The account service's own settings, each in its file alone and read by it alone. */
+const ACCOUNT_ONLY = Object.freeze({ where: 'account service', files: ['account.env'], units: /** @type {Array<keyof typeof RESTART_UNITS>} */ (['accounts']) });
+/** The game server's own settings. */
+const GAME_SERVER_ONLY = Object.freeze({ where: 'game server', files: ['gs.env'], units: /** @type {Array<keyof typeof RESTART_UNITS>} */ (['gs']) });
 
 /** Every setting read at start alone, in the order the page lists them. @type {readonly RestartSetting[]} */
 export const RESTART_SETTINGS = Object.freeze([
   {
     name: 'DISCORD_LOGIN',
-    where: 'account service',
-    files: ['account.env'],
-    units: ['accounts'],
+    ...ACCOUNT_ONLY,
     ...words([
       ['only', "Discord is the one way in, for a player with one of the beta's roles. Guest and password sign-in are refused."],
       ['on', 'Discord sign-in sits beside guest and password sign-in. No role is checked.'],
@@ -61,9 +83,7 @@ export const RESTART_SETTINGS = Object.freeze([
   },
   {
     name: 'OWN_MODE',
-    where: 'account service',
-    files: ['account.env'],
-    units: ['accounts'],
+    ...ACCOUNT_ONLY,
     kind: 'text',
     check: (value) => ownModeRefusal(value) === null,
     words: "The account service's copy of how the homes save each value group. It must agree with the relay's ownMode: change both.",
@@ -77,9 +97,7 @@ export const RESTART_SETTINGS = Object.freeze([
   },
   {
     name: 'EVENT_KILLS',
-    where: 'account service',
-    files: ['account.env'],
-    units: ['accounts'],
+    ...ACCOUNT_ONLY,
     ...words([
       ['page', "The page's word is credited."],
       ['log', "The page's word is credited, and where the game server's kills differ is logged."],
@@ -90,9 +108,7 @@ export const RESTART_SETTINGS = Object.freeze([
   },
   {
     name: 'HOME_DOOR',
-    where: 'account service',
-    files: ['account.env'],
-    units: ['accounts'],
+    ...ACCOUNT_ONLY,
     ...words([
       ['refuse', 'Such a save is refused.'],
       ['measure', 'Such a save is logged and let through.'],
@@ -102,9 +118,7 @@ export const RESTART_SETTINGS = Object.freeze([
   },
   {
     name: 'LOST_SPOILS',
-    where: 'account service',
-    files: ['account.env'],
-    units: ['accounts'],
+    ...ACCOUNT_ONLY,
     ...words([
       ['page', "The player's page sends them."],
       ['home', "The character's home sends the proved pieces, and the page's own send is refused. With the relay's claims off, nobody sends them."],
@@ -123,16 +137,173 @@ export const RESTART_SETTINGS = Object.freeze([
   },
   {
     name: 'MOD_AI',
-    where: 'account service',
-    files: ['account.env'],
-    units: ['accounts'],
+    ...ACCOUNT_ONLY,
     ...words([
       ['off', 'It reads nothing.'],
       ['shadow', 'Its verdicts show beside each case, and nothing is acted on.'],
       ['on', 'It also mutes for half an hour on its most severe, most confident verdicts.'],
     ]),
     words: "The chat reviewer, which reads public chat for moderation. Without an API key in the box's file it reads nothing.",
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'MOD_AI_DAILY_MAX',
+    ...ACCOUNT_ONLY,
+    kind: 'text',
+    check: wholeNumberFrom(0, 6),
+    words: 'How many calls the chat reviewer may make a UTC day. Public chat stops at three quarters of them, so reports always have the rest.',
+    values: 'a whole number from 0, such as 1500.',
+    options: optionsOf([
+      ['1500', 'Up to 1,500 calls a day.'],
+      ['0', 'No calls, so the reviewer reads nothing.'],
+    ]),
+    unset: deployConfigOr('1,500 a day.'),
+  },
+  {
+    name: 'CLAUDE_STAFF',
+    ...ACCOUNT_ONLY,
+    ...onOff("It reads the feeds and writes its suggestions. Without an API key in the box's file it reads nothing.", 'It reads nothing and calls nothing.'),
+    words: 'Claude as a staff member: it reads the stored feeds and suggests acts for staff to accept or dismiss. It never acts itself.',
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'CLAUDE_STAFF_DAILY_MAX',
+    ...ACCOUNT_ONLY,
+    kind: 'text',
+    check: wholeNumberFrom(0, 6),
+    words: 'How many calls Claude as staff may make a UTC day.',
+    values: 'a whole number from 0, such as 200.',
+    options: optionsOf([
+      ['200', 'Up to 200 calls a day.'],
+      ['0', 'No calls, so it suggests nothing.'],
+    ]),
+    unset: deployConfigOr('200 a day.'),
+  },
+  {
+    name: 'CLAUDE_STAFF_QUIET_MIN',
+    ...ACCOUNT_ONLY,
+    kind: 'text',
+    check: wholeNumberFrom(0, 6),
+    words: 'Below this many players online, Claude as staff reads the feeds every two hours instead of every fifteen minutes.',
+    values: 'a whole number from 0, such as 50.',
+    options: optionsOf([
+      ['50', 'Under 50 players online, it reads every two hours.'],
+      ['0', 'It always reads every fifteen minutes.'],
+    ]),
+    unset: deployConfigOr('50.'),
+  },
+  {
+    name: 'ADMIT_RATE',
+    ...ACCOUNT_ONLY,
+    kind: 'text',
+    check: wholeNumberFrom(1, 7),
+    words: 'How many players a second the sign-in line lets in. The rest wait their turn, so a wave of sign-ins after a restart does not overload the database.',
+    values: 'a whole number from 1, such as 5.',
+    options: optionsOf([
+      ['5', '5 a second.'],
+      ['20', '20 a second: shorter waits, and more load on the database.'],
+    ]),
+    unset: '5 a second.',
+  },
+  {
+    name: 'ADMIT_BURST',
+    ...ACCOUNT_ONLY,
+    kind: 'text',
+    check: wholeNumberFrom(1, 7),
+    words: 'How many players the sign-in line lets in at once while nobody waits, before its pace a second takes over.',
+    values: 'a whole number from 1, such as 25.',
+    options: optionsOf([
+      ['25', '25 at once.'],
+      ['100', '100 at once: a short rush passes with no wait, and the database takes it all.'],
+    ]),
+    unset: '25 at once.',
+  },
+  {
+    name: 'REALM_CUSTOMS',
+    ...ACCOUNT_ONLY,
+    ...words([
+      ['open', 'An offline character may come into the realm.'],
+      ['closed', 'No offline character comes in. Characters already in stay.'],
+    ]),
+    words: 'Whether customs lets an offline character into the realm.',
+    unset: 'The same as closed.',
+  },
+  {
+    name: 'CENSUS_BACKFILL',
+    ...ACCOUNT_ONLY,
+    ...onOff('Each character with no tally yet is counted from its stored record, once, between 07:00 and 11:00 UTC.', 'A character is counted only when it saves online.'),
+    words: 'Whether the item and gold census also counts the characters that have not saved online since it began.',
     unset: 'The same as off.',
+  },
+  {
+    name: 'MARKS_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch('Everyone may earn and spend Marks.', 'Nobody earns or spends Marks.'),
+    words: "Marks, the realm's currency.",
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'BOARD_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch('Everyone reads and pins on the Notice Board.', "Everyone has Daggerfall's own rumour board."),
+    words: 'The Notice Board. Its Work and Market tabs also need PROFESSIONS_OPEN and MARKS_OPEN.',
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'PROFESSIONS_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch('Everyone has the professions, and new writs are posted each day.', 'Nobody has the professions.'),
+    words: 'The professions: gathering, storing and filling Court writs. New writs are posted each day only under on.',
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'CHAPTERS_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch("The service keeps everyone's guild standing.", "Guild standing stays the save's. Nothing settles and no hall writ is posted."),
+    words: "The Chapters: a guild's standing kept by the service, the halls' writs and the weekly Turning.",
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'FIRMAMENT_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch('Everyone plans and pays for their tree.', 'Nobody has the Firmament.'),
+    words: 'The Firmament, the passive tree for everything a character does online.',
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'QUESTLINES_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch("Everyone's claims are paid.", 'Every claim is refused. The lines still move in the game.'),
+    words: "Whether the service pays a questline's rewards: its title, held for good, and the Covens' Hoard's Weir Key.",
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'FESTIVAL_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch('Open to everyone in its days.', 'Nothing is found, sold or set out. Every count is kept.'),
+    words: "The Witches' Festival: its finds, the Wyrd Sisters' sales and the Hearth Offerings. Outside its own days it is shut whatever this says.",
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'PASS_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch('Everyone has the Battle Pass.', 'Nobody has the Battle Pass.'),
+    words: 'The Battle Pass: its finds, its tracks and the items bought on it.',
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'AURUM_OPEN',
+    ...ACCOUNT_ONLY,
+    ...featureSwitch('Everyone may buy the daily wares for Aurum.', 'Nothing is bought for Aurum. What is held is kept.'),
+    words: 'Aurum and its daily wares. Aurum is never sold for money.',
+    unset: deployConfigOr('off.'),
+  },
+  {
+    name: 'TOWNS_OPEN',
+    ...ACCOUNT_ONLY,
+    ...onOff('Towns count what their players do.', "The towns' doors are shut and nothing is counted. Sales and raids still go through."),
+    words: "The towns' economy: a town's footsteps, trade and raids counted toward its players' share, and the regions' daily clock.",
+    unset: 'The same as on.',
   },
   {
     name: 'CHAR_HOME',
@@ -160,6 +331,18 @@ export const RESTART_SETTINGS = Object.freeze([
     unset: 'The same as off.',
   },
   {
+    name: 'UNPROVED',
+    where: 'relay',
+    files: ['relay.env'],
+    units: ['relay'],
+    ...words([
+      ['refuse', 'It is refused.'],
+      ['keep', 'It is taken in, marked unproved, and the log says why. Gear, gold and anything past the game\'s bounds are still refused.'],
+    ]),
+    words: "What a character's home does with a piece, a count or a change its rules would refuse. It acts only while the relay's claims are on.",
+    unset: 'The same as refuse.',
+  },
+  {
     name: 'REGION_SHARDS',
     where: 'relay',
     files: ['relay.env'],
@@ -176,9 +359,7 @@ export const RESTART_SETTINGS = Object.freeze([
   },
   {
     name: 'GS_FOES',
-    where: 'game server',
-    files: ['gs.env'],
-    units: ['gs'],
+    ...GAME_SERVER_ONLY,
     ...words([
       ['1', "The game server runs each dungeon's monsters."],
       ['0', "The players' pages run them."],
@@ -203,9 +384,7 @@ export const RESTART_SETTINGS = Object.freeze([
   },
   {
     name: 'GS_VITALS',
-    where: 'game server',
-    files: ['gs.env'],
-    units: ['gs'],
+    ...GAME_SERVER_ONLY,
     ...words([
       ['measure', 'Health is counted and logged. Nothing is cut.'],
       ['enforce', 'A rise it cannot account for is cut, and a death is called at 0.'],
@@ -213,6 +392,127 @@ export const RESTART_SETTINGS = Object.freeze([
     ]),
     words: "How the game server's dungeons count a player's health. It acts only where the game server runs the monsters.",
     unset: "The deploy's word: enforce unless it named another.",
+  },
+  {
+    name: 'GS_FOE_SPELLS',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['page', "The player's page lands it."],
+      ['server', 'The game server lands it on its own copy of the player.'],
+    ]),
+    words: "Who lands a foe's spell on a player in a dungeon the game server runs.",
+    unset: 'The same as page.',
+  },
+  {
+    name: 'GS_HELD_SWINGS',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['page', "A held foe swings when the player's page says."],
+      ['log', 'As page, and the game server counts the blows it would swing.'],
+      ['server', 'The game server swings a foe in reach that its page has kept from fighting too long.'],
+    ]),
+    words: "Who makes a held foe swing at a player. A held foe stands in open country or a town: the page moves it, and the game server keeps its health and loot.",
+    unset: 'The same as page.',
+  },
+  {
+    name: 'GS_RISE',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['log', 'The player rises, and the log says so.'],
+      ['refuse', 'The player stays dead.'],
+    ]),
+    words: 'What a dead player rising in place meets when the game server heard no reason for it, such as a Resurrect. It acts only under GS_VITALS enforce or all.',
+    unset: 'The same as log.',
+  },
+  {
+    name: 'GS_GRANTS',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['off', 'No grant is asked for.'],
+      ['log', 'Nothing is refused, and the log says what on would refuse.'],
+      ['on', 'A marked foe the grant does not stand is refused.'],
+    ]),
+    words: "Whether a foe a page asks the game server to stand as an elite, a champion, a leader or a mini boss needs the relay's spawn grant. Its marks decide its loot.",
+    unset: 'The same as off.',
+  },
+  {
+    name: 'GS_DECLARED',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['log', 'It stands, and the log names each one.'],
+      ['refuse', "It stands only where the game server backs it. A fall and a quest's own kill still stand."],
+    ]),
+    words: "What a damage number the player's page names on a held foe meets.",
+    unset: 'The same as log.',
+  },
+  {
+    name: 'GS_STAND_FAR',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['refuse', "It is not stood, and stays the page's own."],
+      ['log', "It is stood, so its fight and its loot are the game server's, and the log says how far off it was."],
+    ]),
+    words: 'What a foe a page asks the game server to stand more than 250 metres from the player meets.',
+    unset: 'The same as refuse.',
+  },
+  {
+    name: 'GS_PLACES',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['log', 'It stands by spending a few banked jumps, and the log says so.'],
+      ['on', 'It is flagged as a warp, and the body is put back while GS_ENFORCE is 1.'],
+    ]),
+    words: "What a body placed with no cause the game server knows meets. A cause is a door, a teleporter, a Recall, a respawn or a staff member's word.",
+    unset: 'The same as log.',
+  },
+  {
+    name: 'GS_CELL_PACE',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['journey', "Up to the character's fastest carrier at a journey's top pace, whether a journey runs or not."],
+      ['log', 'As journey, and the log says what own would hold.'],
+      ['own', "The character's own pace on what carries it, and a journey's pace only while one runs."],
+    ]),
+    words: "How fast a player's body may move in an outdoor cell the game server runs.",
+    unset: 'The same as journey.',
+  },
+  {
+    name: 'GS_MEMORY',
+    ...GAME_SERVER_ONLY,
+    ...onOff('They are kept on disk, so a restart or a crash forgets none.', 'They are kept in memory alone, so a restart forgets them.'),
+    words: "Whether the game server keeps its dungeons' dead and loot, its characters' carried items and its shops' stock on disk.",
+    unset: 'The same as off.',
+  },
+  {
+    name: 'GS_EVENT_ASKS',
+    ...GAME_SERVER_ONLY,
+    ...words([
+      ['page', "Any event's tag is taken."],
+      ['log', 'Any tag is taken, and the log names one the event never rolled.'],
+      ['server', 'A tag is taken only for the place, time, wave and kind the event rolled.'],
+    ]),
+    words: "What a page's ask for a world event's foe meets: a fallen star's, a rite's or a Brass Colossus's. That foe's kill counts for the event.",
+    unset: 'The same as page.',
+  },
+  {
+    name: 'GS_VIT_BANK',
+    ...GAME_SERVER_ONLY,
+    ...onOff("A quarter of each count's most is kept as credit, which pays any rise and refills at a steady rate.", 'No credit: only a cause the game server knows raises a count, and a heal stops at full.'),
+    words: "Whether the game server's count of a player's health, magicka and fatigue keeps a credit for rises it cannot explain.",
+    unset: 'The same as on.',
+  },
+  {
+    name: 'GS_AHEAD_M',
+    ...GAME_SERVER_ONLY,
+    kind: 'text',
+    check: aheadMetresOk,
+    words: "How far a player's body may run ahead of the game server's replay before it is flagged, in metres a second. A page and the server part on stairs and ledges.",
+    values: 'a number of metres from 0.5 to 3, such as 1.5.',
+    options: optionsOf([
+      ['0.5', 'The strictest: a body put back on stairs is a player pulled back mid-step.'],
+      ['3', 'The loosest the game server takes.'],
+    ]),
+    unset: 'The same as 0.5.',
   },
 ]);
 
