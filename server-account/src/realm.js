@@ -1583,7 +1583,7 @@ export const REALM_MARKET_OPEN_SQL = `SELECT
 
 /** A character's objects: the ones its row names, and anything else under its prefix a lost write left. Best effort -
  *  an object that will not go is not a reason to keep the row. */
-async function dropCharacterObjects(
+export async function dropCharacterObjects(
   /** @type {any} */ bucket,
   /** @type {string} */ playerId,
   /** @type {string} */ id,

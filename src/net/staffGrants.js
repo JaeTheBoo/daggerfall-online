@@ -13,9 +13,11 @@ export const STAFF_GRANTS = Object.freeze([
   'full-record', 'trends', 'items', 'staff-notes', 'add-note', 'direct-chat',
   // the acts on a character and its account
   'ban', 'unban', 'mute', 'unmute', 'freeze', 'unfreeze', 'message', 'sign-out', 'trade-hold', 'remove-gold', 'remove-silver', 'rename',
+  // a character moved to another account: no position holds it, so it is an Admin's
+  'transfer-character',
 ]);
 
-/** Full access to the Characters tab: every card, every fact and every act there. */
+/** Full access to the Characters tab: every card, every fact and every act there but Transfer. */
 const EVERY_CHARACTERS_GRANT = Object.freeze([
   'characters', 'world-chat', 'red-line', 'watchlist', 'struck', 'banned',
   'full-record', 'trends', 'items', 'staff-notes', 'add-note', 'direct-chat',

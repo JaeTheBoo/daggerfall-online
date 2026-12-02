@@ -103,6 +103,8 @@ test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is b
     // the staff page's Characters tab: Hold, Release and Revoke (staffRealm.js), and its reads and acts (staffCharacters.js)
     '/v1/staff/item/hold', '/v1/staff/item/release', '/v1/staff/item/revoke', '/v1/staff/characters', '/v1/staff/character',
     '/v1/staff/character/trends', '/v1/staff/character/items', '/v1/staff/character/gold', '/v1/staff/marks/remove',
+    // a character moved to another account (staffCharacterTransfer.js)
+    '/v1/staff/character/transfer',
     // the staff page's chat box: World chat read and a red line said (staffChat.js)
     '/v1/staff/chat/world', '/v1/staff/chat/red',
     // the staff page's Settlements: a town found by name, and its board and market (staffSettlement.js)

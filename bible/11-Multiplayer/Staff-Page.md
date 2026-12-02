@@ -54,7 +54,7 @@ member's watchlist and the struck and banned accounts (below). A character's pag
 | Direct chat | `/v1/staff/chat` and the thread's doors | while the player is online: lines only they read |
 | Record | `/v1/staff/character` | owner, last online, playing, place, levels, class and race, gold, wealth, renown, the account's silver, strikes, standing, trade hold |
 | Trends | `/v1/staff/character/trends` | gold and level by hour (the character's), renown by hour and silver by day (the account's), up to 30 days |
-| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Rename, Watch |
+| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Rename, Transfer, Watch |
 | Staff notes | `/v1/staff/notes`, `notes/add` | the account's staff notes, and Add |
 | Items | `/v1/staff/character/items` | every piece in every list, named, with its hover card, and the pieces on hold |
 
@@ -111,6 +111,27 @@ thread every `DIRECT_CHAT_POLL_MS` (5 s) as a poll, and Close chat ends a thread
 
 **Rename** (`/v1/staff/player/rename`) changes the character's name or the account's handle. The service refuses a
 name the game does not take, one another account holds, and any staff or title name.
+
+**Transfer** (`/v1/staff/character/transfer`, `staffCharacterTransfer.js`) moves a realm character to another
+account. Staff name the account by name or id. The door first answers a preview without changing anything: both
+accounts, the new account's room, every reason it would refuse, and the rows that would move, by table. Confirm sends
+`confirm: true`, the record's `seq` staff looked at, and a note. Only an Admin holds its grant, `transfer-character`.
+
+**What moves.** The character's saves are copied into the new account's folder first, because deleting an account
+walks its folder. Then one batch moves the character's row and every row in `TRANSFER_MOVES`, each a pair of an
+account column and a character column. These cover its homes, guild place, Renown, professions and Stores, pieces,
+standing, sea and wild records, and its history. A crafted piece it carries becomes the new account's in `products`.
+Its homes, rooms, guild place and notes show the new account's name (`TRANSFER_NAMES`); a guild hall keeps its
+guild's.
+
+**What stays.** The account's silver, its offline characters, and its records for a day, a week or a season stay
+with the old account (`TRANSFER_STAYS`): serpents, stars, raids, town seats, chapter backing, writs. The old
+account's Discord card forgets the character. A character in play goes to the title screen.
+
+**When it waits or refuses.** The transfer waits for open market business, a card stake, a waiting trade, a home
+offer, and goods at a trader in its homes. The service refuses a guest or banned account, one with no room, the same
+account, a dead character, one of a family line, one never saved, a union with the new account, and a customs
+character the new account already holds. A test holds every migration's tables to the two lists.
 
 ## The Reports tab
 
@@ -201,7 +222,7 @@ may use. A part no grant names is shut. Each position's role must also be one th
 
 | Position | Its grants |
 |---|---|
-| Manager, Developer | Metrics, Events, Reports, Settlements, and the whole Characters tab |
+| Manager, Developer | Metrics, Events, Reports, Settlements, and the whole Characters tab but Transfer |
 | Moderator | Metrics; World chat (read), Watchlist, Struck, Banned, the list; a character's basic record and staff notes; Mute, Ban, Rename, Freeze, Sign out |
 | Event Team | Metrics, Events; the Moderator's Characters cards and facts; Sign out |
 

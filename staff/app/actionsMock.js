@@ -101,6 +101,17 @@ function mockData(path, body, nowSeconds) {
     const piece = pieces().find((item) => item.li === body.at?.[0] && item.i === body.at?.[1]) ?? pieces()[0];
     return { character: { id: body.id, name: character.name, account: character.account }, seq: 12, at: body.at, piece: { name: piece.name }, key: piece.key, worth: piece.worth, contested: !!piece.locked, trail: null, playing: character.playing };
   }
+  if (path === '/v1/staff/character/transfer' && body.confirm !== true) {
+    return {
+      preview: true,
+      character: { id: character.id, name: character.name, seq: character.seq, playing: character.playing },
+      from: character.account,
+      to: { id: 'mock000009', name: typeof body.to === 'string' && body.to ? body.to : 'Mock Account', characters: 2, most: 6 },
+      refusals: character.dead ? ['dead'] : [],
+      moves: { homes: 1, item_uids: 14, prof_stores: 6, renown_tracks: 1, guild_members: 1 },
+      total: 23,
+    };
+  }
   if (path.startsWith('/v1/staff/')) return { ok: true };
   return null;
 }
