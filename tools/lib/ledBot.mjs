@@ -37,7 +37,34 @@ export const LED_FIGHT = Object.freeze({
   kinds: Object.freeze([0, 3, 6]),
 });
 
-const tallyOf = () => ({ asks: 0, stood: 0, refused: 0, reports: 0, swings: 0, verdicts: 0, landed: 0, blowsRefused: 0, foeSwings: 0, harms: 0, hurt: 0, kills: 0, lists: 0, empty: 0, claims: 0, granted: 0, claimsRefused: 0, gone: 0, rooms: 0, carried: 0, carryKept: 0, carryLost: 0, bodiesAsked: 0, bodiesLaid: 0, deaths: 0, rises: 0 });
+const tallyOf = () => ({
+  asks: 0,
+  stood: 0,
+  refused: 0,
+  reports: 0,
+  swings: 0,
+  verdicts: 0,
+  landed: 0,
+  blowsRefused: 0,
+  foeSwings: 0,
+  harms: 0,
+  hurt: 0,
+  kills: 0,
+  lists: 0,
+  empty: 0,
+  claims: 0,
+  granted: 0,
+  claimsRefused: 0,
+  gone: 0,
+  rooms: 0,
+  carried: 0,
+  carryKept: 0,
+  carryLost: 0,
+  bodiesAsked: 0,
+  bodiesLaid: 0,
+  deaths: 0,
+  rises: 0,
+});
 
 /**
  * One fighter's mind. `rid` is its relay id, the name the server's stream gives an asker. `wild` marks a foe of the
@@ -190,13 +217,39 @@ export class LedBrain {
       const a = this.rand() * Math.PI * 2;
       const quest = n % F.questEvery === 0;
       const elite = !quest && n % F.eliteEvery === 0;
-      f = this.foe = { n, m: F.kinds[n % F.kinds.length], at: [pos[0] + Math.sin(a) * F.standM, pos[1], pos[2] + Math.cos(a) * F.standM], quest, elite, scale: elite ? 3 : 1, i: null, askAt: atMs, askedAt: null, tries: 0, health: null, dead: false, diedAt: null, word: null, pieces: null, claim: null, claims: 0, carried: null, movedAt: atMs };
+      f = this.foe = {
+        n,
+        m: F.kinds[n % F.kinds.length],
+        at: [pos[0] + Math.sin(a) * F.standM, pos[1], pos[2] + Math.cos(a) * F.standM],
+        quest,
+        elite,
+        scale: elite ? 3 : 1,
+        i: null,
+        askAt: atMs,
+        askedAt: null,
+        tries: 0,
+        health: null,
+        dead: false,
+        diedAt: null,
+        word: null,
+        pieces: null,
+        claim: null,
+        claims: 0,
+        carried: null,
+        movedAt: atMs,
+      };
     }
     // the ask, and again in each new room: a body it carries is asked for as one
     if (f.i == null) {
       if (f.askedAt != null || atMs < f.askAt) return;
-      const marks = { ...(f.elite ? { z: 1, bt: 0 } : {}), ...(f.quest ? { q: 1 } : {}), ...(this.wild ? { wl: 1 } : {}) };
-      const frame = f.dead ? { t: 'stand', n: f.n, m: f.m, p: f.at, ld: 1, cy: 1 } : { t: 'stand', n: f.n, m: f.m, p: f.at, y: 0, g: 0, ld: 1, ...marks };
+      const marks = {
+        ...(f.elite ? { z: 1, bt: 0 } : {}),
+        ...(f.quest ? { q: 1 } : {}),
+        ...(this.wild ? { wl: 1 } : {}),
+      };
+      const frame = f.dead
+        ? { t: 'stand', n: f.n, m: f.m, p: f.at, ld: 1, cy: 1 }
+        : { t: 'stand', n: f.n, m: f.m, p: f.at, y: 0, g: 0, ld: 1, ...marks };
       // noted before it goes, as each frame below is: an answer that comes at once must find what it answers
       f.askedAt = atMs;
       if (!send(frame)) return void (f.askedAt = null);
@@ -218,7 +271,8 @@ export class LedBrain {
     f.at[1] = pos[1];
     if (atMs - this.reportedAt >= F.reportMs) {
       this.reportedAt = atMs;
-      if (send({ t: 'led', f: [[f.i, f.at[0], f.at[1], f.at[2], Math.atan2(dx, dz)]].slice(0, GS_LED_MAX) })) this.tally.reports += 1;
+      if (send({ t: 'led', f: [[f.i, f.at[0], f.at[1], f.at[2], Math.atan2(dx, dz)]].slice(0, GS_LED_MAX) }))
+        this.tally.reports += 1;
     }
     if (far - step > F.nearM + 1.2) return;
     if (atMs >= this.nextSwingAt) {
@@ -260,7 +314,12 @@ export class LedBrain {
     const id = `${this.rid}:${Math.floor(atMs).toString(36)}:${f.n}:${f.claims}`;
     const terms = { k: word.k, g: word.g, lv: word.lv, ...(word.n > 1 ? { n: word.n } : {}), tm: word.tm };
     f.claim = { id, at: atMs };
-    if (send({ t: 'claim', w: { ...terms, ...(word.h !== undefined ? { h: word.h } : {}), q: [{ id, p: place, n: 1, tm: 0 }] } })) {
+    if (
+      send({
+        t: 'claim',
+        w: { ...terms, ...(word.h !== undefined ? { h: word.h } : {}), q: [{ id, p: place, n: 1, tm: 0 }] },
+      })
+    ) {
       f.claims += 1;
       this.tally.claims += 1;
     } else f.claim = null;

@@ -546,7 +546,8 @@ export const HOUR_JOBS = Object.freeze([
   [
     'staff-chat',
     async (ctx, env) =>
-      (Number(await rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)) || 0) + (Number(await sweepMetrics(ctx, env)) || 0),
+      (Number(await rounds(() => sweepStaffChat(ctx.db, ctx.nowS, SWEEP_ROWS), SWEEP_ROWS, ctx.budget)) || 0) +
+      (Number(await sweepMetrics(ctx, env)) || 0),
   ],
 ]);
 

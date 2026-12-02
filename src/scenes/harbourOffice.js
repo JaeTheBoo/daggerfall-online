@@ -59,7 +59,18 @@ import { markCounterBought } from '../systems/tradeModes.js'; // SEA-TRADE: a go
 import { chartAboard, chartSite, mintChart, cacheGold, CHART_SITE } from '../systems/naval/treasureCharts.js';
 import { t } from '../systems/textManager.js'; // FIELD BUGS 2026-10-13c PORT-TOWNS: a cargo voided, in the player's language
 import { noteAct } from '../systems/questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
-import { yardHeld, yardGoodHeld, yardCargoBuy, yardCargoSell, yardCrewRecorded, yardCrewHeld, yardCrewBuy, yardCrewSell, seaKindOf, yardCarrack } from './yardHeld.js'; // where the server holds the fleet
+import {
+  yardHeld,
+  yardGoodHeld,
+  yardCargoBuy,
+  yardCargoSell,
+  yardCrewRecorded,
+  yardCrewHeld,
+  yardCrewBuy,
+  yardCrewSell,
+  seaKindOf,
+  yardCarrack,
+} from './yardHeld.js'; // where the server holds the fleet
 
 const gold = (n) => `${Math.round(n).toLocaleString('en-US')} gold`;
 const days = (n) => `${n} ${n === 1 ? 'day' : 'days'}`;
@@ -102,7 +113,13 @@ export function createHarbourOffice(deps) {
   /** The favours of the waters the captain sails (the yard's, the hands'): their crown's rank's. */
   const perksHere = () => perksAt(portHere()?.crown ?? deps.waters?.() ?? null);
   /** The deliveries the record holds where the server holds the fleet: their acts, and their ends said here. */
-  const heldJobs = createHeldDeliveries({ ledger: L, now, mid: (/** @type {string} */ s, /** @type {number} */ n) => deps.mid?.(s, n), days: (/** @type {number} */ n) => days(n), ended: (/** @type {any} */ r) => told(r, false) });
+  const heldJobs = createHeldDeliveries({
+    ledger: L,
+    now,
+    mid: (/** @type {string} */ s, /** @type {number} */ n) => deps.mid?.(s, n),
+    days: (/** @type {number} */ n) => days(n),
+    ended: (/** @type {any} */ r) => told(r, false),
+  });
 
   /** QL11 / VOYAGE-HOLD: a berth on the voyage's count (PORT_VOYAGE_M) - the port reached, or where she lies now. A berth
    *  that does not say `still` lies still (the old shape: every berth its own departure). */
@@ -233,7 +250,10 @@ export function createHarbourOffice(deps) {
     if (!port?.crown) return { ok: false, text: '' };
     const o = admiraltyOffer({ crown: port.crown, perks: perksAt(port.crown), gold: deps.gold?.() ?? 0 });
     if (!o.can) return { ok: false, text: o.why };
-    const bought = { ok: true, text: `The Admiralty's carrack is yours. It is waiting at ${port.name}. See Holdings > Fleet.` };
+    const bought = {
+      ok: true,
+      text: `The Admiralty's carrack is yours. It is waiting at ${port.name}. See Holdings > Fleet.`,
+    };
     if (yardHeld())
       return yardCarrack().then((answer) => {
         // her title here, at this port and the Admiralty's price; where it cannot be, the yard's next look titles her
@@ -337,7 +357,8 @@ export function createHarbourOffice(deps) {
     const k = Math.min(asked(n), r.sells, Math.floor((deps.gold?.() ?? 0) / r.sell), fit);
     if (k <= 0) return { ok: false, text: `Not enough gold - ${gold(r.sell)} a ${r.unit}.` };
     // where the server holds the fleet a good is bought by its act into the record, its gold the home's change
-    if (yardHeld()) return yardCargoBuy(port, id, k, r.sell).then((x) => (x.ok ? stowedHeld(port, day, hold, r, id, k) : x));
+    if (yardHeld())
+      return yardCargoBuy(port, id, k, r.sell).then((x) => (x.ok ? stowedHeld(port, day, hold, r, id, k) : x));
     deps.pay?.(k * r.sell);
     const goods = mintGood(id, k);
     markCounterBought([goods], { price: k * r.sell }); // SEA-TRADE: online, what it cost rides it (before a stack's merge takes it)
@@ -356,7 +377,10 @@ export function createHarbourOffice(deps) {
     // where the server holds the fleet the goods of its record are sold by its act, the rest as the sea's
     const want = Math.min(asked(n), have, r.buys);
     const held = yardHeld() ? Math.min(want, yardGoodHeld(id)) : 0;
-    if (yardHeld() && held > 0) return yardCargoSell(port, id, held, r.buy).then((x) => (x.ok ? soldHeld(port, day, hold, r, id, want, held) : x));
+    if (yardHeld() && held > 0)
+      return yardCargoSell(port, id, held, r.buy).then((x) =>
+        x.ok ? soldHeld(port, day, hold, r, id, want, held) : x,
+      );
     if (yardHeld()) return soldHeld(port, day, hold, r, id, want, 0);
     const k = takeGood(hold, id, Math.min(asked(n), have, r.buys));
     deps.credit?.(k * r.buy);
@@ -396,7 +420,10 @@ export function createHarbourOffice(deps) {
     const k = Math.min(asked(n), r.sells, Math.floor((deps.gold?.() ?? 0) / r.sell));
     if (k <= 0) return { ok: false, text: CREW_TRADE_TEXT.short(r.sell) };
     // a ship of the server's record signs her men on by its act, as many as she has room for, its gold the home's change
-    if (yardCrewRecorded(uid)) return yardCrewBuy(port, uid, Math.min(k, s.room), r.sell).then((x) => (x.ok ? crewBoughtHeld(port, day, deal, r, Math.min(k, s.room)) : x));
+    if (yardCrewRecorded(uid))
+      return yardCrewBuy(port, uid, Math.min(k, s.room), r.sell).then((x) =>
+        x.ok ? crewBoughtHeld(port, day, deal, r, Math.min(k, s.room)) : x,
+      );
     const on = deal.signOn(k),
       got = on.n; // her whole the most she takes
     deps.pay?.(got * r.sell);
@@ -432,7 +459,10 @@ export function createHarbourOffice(deps) {
     // where the server holds the fleet a ship of its record signs off the men it holds aboard her by its act first
     const want = Math.min(asked(n), r.buys, s.spare);
     const held = yardHeld() ? Math.min(want, yardCrewHeld(uid)) : 0;
-    if (held > 0) return yardCrewSell(port, uid, held, r.buy).then((x) => (x.ok ? crewSoldHeld(port, day, r, deal.signOff(want), held, uid) : x));
+    if (held > 0)
+      return yardCrewSell(port, uid, held, r.buy).then((x) =>
+        x.ok ? crewSoldHeld(port, day, r, deal.signOff(want), held, uid) : x,
+      );
     if (yardHeld()) return crewSoldHeld(port, day, r, deal.signOff(want), 0, uid);
     const off = deal.signOff(Math.min(asked(n), r.buys)),
       gone = off.n; // as many as may leave her the most who go
@@ -506,8 +536,10 @@ export function createHarbourOffice(deps) {
         rm && Number.isFinite(rm.stops) && Number.isFinite(rm.load)
           ? Math.max(0, Math.floor(rm.stops - rm.load))
           : null,
-      buy: (id, n) => (id === CREW.id ? buyCrew(port, day, deal, n, boat?.uid ?? null) : buyGood(port, day, hold, id, n, room)),
-      sell: (id, n) => (id === CREW.id ? sellCrew(port, day, deal, n, boat?.uid ?? null) : sellGood(port, day, hold, id, n)), // CREW-TRADE
+      buy: (id, n) =>
+        id === CREW.id ? buyCrew(port, day, deal, n, boat?.uid ?? null) : buyGood(port, day, hold, id, n, room),
+      sell: (id, n) =>
+        id === CREW.id ? sellCrew(port, day, deal, n, boat?.uid ?? null) : sellGood(port, day, hold, id, n), // CREW-TRADE
     };
   }
 
@@ -543,7 +575,8 @@ export function createHarbourOffice(deps) {
   /** A chart read by the home's act, its site marked on the yes; either answer said. */
   async function readHeld(item, site) {
     const known = L.charts().some((c) => c.id === site.id) || L.wasRaised?.(site.id);
-    if (!known && L.charts().length >= CHARTS_MAX) return deps.mid?.('Your charts are full of marks. Raise a cache first.', 4);
+    if (!known && L.charts().length >= CHARTS_MAX)
+      return deps.mid?.('Your charts are full of marks. Raise a cache first.', 4);
     const r = await chartReadHeld(item);
     deps.mid?.(r.ok ? chartMarked(site).text : r.text, 5);
   }

@@ -5,7 +5,18 @@
 import { fakeRooms } from '../../test/fakeRoom.mjs';
 import { tellEventKills } from '../../server/src/eventKills.js';
 import { eventKillsForget } from '../../server/src/eventKillsMode.js';
-import { STAR_HOUR_MS, STAR_UNITS_PER_M, STAR_MASTER_MIN_MS, P_WAVE, P_MASTER, P_HELD, starTimes, starNativeOf, starLedgerId, starKillTag } from '../../src/net/starfall/starfallLaw.js';
+import {
+  STAR_HOUR_MS,
+  STAR_UNITS_PER_M,
+  STAR_MASTER_MIN_MS,
+  P_WAVE,
+  P_MASTER,
+  P_HELD,
+  starTimes,
+  starNativeOf,
+  starLedgerId,
+  starKillTag,
+} from '../../src/net/starfall/starfallLaw.js';
 import { EVENT_ROLE_PACK, EVENT_ROLE_NAMED } from '../../src/net/eventKillLaw.js';
 import { worldRoom } from '../../src/net/wire.js';
 import { FESTIVALS } from '../../src/net/festivalLaw.js';
@@ -37,7 +48,12 @@ async function session(/** @type {any} */ realm, /** @type {string} */ room) {
   const before = x.held();
   const r = await x.act('train', SESSION);
   const after = x.held();
-  return { x, r, uses: (after.uses[SKILLS.Archery] ?? 0) - (before.uses[SKILLS.Archery] ?? 0), paid: before.gold - after.gold };
+  return {
+    x,
+    r,
+    uses: (after.uses[SKILLS.Archery] ?? 0) - (before.uses[SKILLS.Archery] ?? 0),
+    paid: before.gold - after.gold,
+  };
 }
 const QUEST = 'M0B00Y16';
 const STEEL = 'ingot:steel';
@@ -46,8 +62,16 @@ const hex = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 let works = 0;
 /** A work's request id, fresh each ask. */
 const rid = () => `redteam-${String(++works).padStart(6, '0')}`;
-const cheatRow = (/** @type {string} */ kept, more = {}) => ({ verdict: kept ? 'succeeded' : 'refused', kept: kept || 'nothing', ...more });
-const honestRow = (/** @type {boolean} */ ok, /** @type {string} */ kept, more = {}) => ({ verdict: ok ? 'kept' : 'wrongly refused', kept, ...more });
+const cheatRow = (/** @type {string} */ kept, more = {}) => ({
+  verdict: kept ? 'succeeded' : 'refused',
+  kept: kept || 'nothing',
+  ...more,
+});
+const honestRow = (/** @type {boolean} */ ok, /** @type {string} */ kept, more = {}) => ({
+  verdict: ok ? 'kept' : 'wrongly refused',
+  kept,
+  ...more,
+});
 const blade = (/** @type {any} */ c) => c.items().find((/** @type {any} */ it) => it.group === 'Weapons' && it.uid);
 
 /** A giver who put a blade and 300 gold down, and the blade. */
@@ -62,7 +86,10 @@ async function takePile(/** @type {any} */ taker, /** @type {any} */ from, /** @
   const before = taker.held();
   const a = it ? await taker.pack({ as: [{ i: taker.nextId(), k: 'pile', from: from.id, it }] }) : null;
   const g = gold ? await taker.gain([{ k: 'pile', key: from.id, c: gold }]) : null;
-  await taker.checkpoint({ items: it ? [...taker.items().filter((/** @type {any} */ p) => p.uid !== it.uid), it] : taker.items(), goldPieces: before.gold + gold });
+  await taker.checkpoint({
+    items: it ? [...taker.items().filter((/** @type {any} */ p) => p.uid !== it.uid), it] : taker.items(),
+    goldPieces: before.gold + gold,
+  });
   return { before, said: `answers ${JSON.stringify(a?.rs ?? [])} ${JSON.stringify(g?.rs ?? [])}` };
 }
 
@@ -84,13 +111,36 @@ async function relayPair(/** @type {any} */ x, /** @type {any} */ mate) {
   return { tell };
 }
 /** Both halves of a realm trade at the account service: `give` from `x` to `mate`, nothing back. */
-async function realmTrade(/** @type {any} */ realm, /** @type {any} */ x, /** @type {any} */ mate, /** @type {any} */ give, sid) {
+async function realmTrade(
+  /** @type {any} */ realm,
+  /** @type {any} */ x,
+  /** @type {any} */ mate,
+  /** @type {any} */ give,
+  sid,
+) {
   const A = await x.lent();
   const B = await mate.lent();
   if (!A || !B) return null;
   const none = { items: [], gold: 0 };
-  const half = (/** @type {any} */ who, /** @type {any} */ at, /** @type {any} */ g, /** @type {any} */ get, /** @type {number[]} */ pick) => realm.S.call('/v1/realm/trade', { id: who.id, lease: at.lease, seq: at.seq, sid, give: g, get, pick }, who.H.a.secret);
-  const a = await half(x, A, give, none, give.items.map((/** @type {any} */ _it, /** @type {number} */ k) => k));
+  const half = (
+    /** @type {any} */ who,
+    /** @type {any} */ at,
+    /** @type {any} */ g,
+    /** @type {any} */ get,
+    /** @type {number[]} */ pick,
+  ) =>
+    realm.S.call(
+      '/v1/realm/trade',
+      { id: who.id, lease: at.lease, seq: at.seq, sid, give: g, get, pick },
+      who.H.a.secret,
+    );
+  const a = await half(
+    x,
+    A,
+    give,
+    none,
+    give.items.map((/** @type {any} */ _it, /** @type {number} */ k) => k),
+  );
   const b = await half(mate, B, none, give, []);
   await x.back(A.n);
   await mate.back(B.n);
@@ -106,9 +156,17 @@ async function crafter(/** @type {any} */ realm, { steel = 5 } = {}) {
   realm.S.env.PROFESSIONS_OPEN = 'on';
   const raw = realm.S.env.DB._raw;
   const who = x.H.a;
-  raw.prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1) ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp').run(who.id, who.character, 'smithing', xpForRank(10));
+  raw
+    .prepare(
+      'INSERT INTO prof_tracks (player, char_id, profession, xp, updated_at) VALUES (?, ?, ?, ?, 1) ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = excluded.xp',
+    )
+    .run(who.id, who.character, 'smithing', xpForRank(10));
   const give = (/** @type {string} */ key, /** @type {number} */ qty) =>
-    raw.prepare('INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?) ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty').run(who.id, who.character, key, 'own', qty);
+    raw
+      .prepare(
+        'INSERT INTO prof_stores (player, char_id, material, origin, qty) VALUES (?, ?, ?, ?, ?) ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = excluded.qty',
+      )
+      .run(who.id, who.character, key, 'own', qty);
   for (const k of HEALING) give(k, 2);
   if (steel) give(STEEL, steel);
   give('metal:copper', 1);
@@ -117,9 +175,16 @@ async function crafter(/** @type {any} */ realm, { steel = 5 } = {}) {
     const r = await x.act('stationFee', { w: hex(0xa000 + ++works), f });
     return r?.ok ? r.v : null;
   };
-  const work = (/** @type {string} */ path, /** @type {any} */ body) => realm.S.call(`/v1/prof/${path}`, { character: x.id, ...body }, who.secret);
+  const work = (/** @type {string} */ path, /** @type {any} */ body) =>
+    realm.S.call(`/v1/prof/${path}`, { character: x.id, ...body }, who.secret);
   /** A made arrival as the page sends it: the piece, its count, and the service's word for it. */
-  const made = (/** @type {any} */ it, /** @type {string} */ word, n = undefined) => ({ i: x.nextId(), k: 'made', it, ...(n ? { n } : {}), pf: { mg: [word] } });
+  const made = (/** @type {any} */ it, /** @type {string} */ word, n = undefined) => ({
+    i: x.nextId(),
+    k: 'made',
+    it,
+    ...(n ? { n } : {}),
+    pf: { mg: [word] },
+  });
   return { x, fee, work, made, give };
 }
 /** A forge's craft of a Steel Longsword, its fee paid at the home: the service's answer and the piece the page mints. */
@@ -133,73 +198,123 @@ async function forged(/** @type {any} */ c, { v = undefined, id = rid() } = {}) 
 /** The honest play of the second round at the homes. */
 export const GOODS_HONEST = [
   {
-    id: 'relay-trade', slice: 'claims', what: 'offers a mate 500 gold through the relay\'s trade frame and settles it through the realm\'s trade',
+    id: 'relay-trade',
+    slice: 'claims',
+    what: "offers a mate 500 gold through the relay's trade frame and settles it through the realm's trade",
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 2000 });
       const mate = await realm.character({ gold: 100 });
       const { tell } = await relayPair(x, mate);
-      const heard = [...(await tell({ k: 'offer', r: 0, items: [], g: 500 })), ...(await tell({ k: 'commit', r: 0, o: 0, items: [], g: 500 }))];
+      const heard = [
+        ...(await tell({ k: 'offer', r: 0, items: [], g: 500 })),
+        ...(await tell({ k: 'commit', r: 0, o: 0, items: [], g: 500 })),
+      ];
       const said = await realmTrade(realm, x, mate, { items: [], gold: 500 }, 'redtrade4');
       if (said == null) return { verdict: 'gap', kept: '-', note: 'the lend was refused' };
       const ok = heard.length === 2 && mate.gold() === 600 && x.gold() === 1500;
-      return honestRow(ok, `the relay carried ${heard.length} of 2 frames; the mate holds ${mate.gold()}, the giver ${x.gold()}`, { note: said });
+      return honestRow(
+        ok,
+        `the relay carried ${heard.length} of 2 frames; the mate holds ${mate.gold()}, the giver ${x.gold()}`,
+        { note: said },
+      );
     },
   },
   {
-    id: 'craft-at-forge', slice: 'made', what: 'pays the forge\'s fee at its home, crafts a Steel Longsword at the account service and packs it',
+    id: 'craft-at-forge',
+    slice: 'made',
+    what: "pays the forge's fee at its home, crafts a Steel Longsword at the account service and packs it",
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm);
       await c.x.seat(SMITH);
       const before = c.x.held();
       const f = await forged(c);
-      if (!f.piece) return honestRow(false, `the craft was refused: ${f.r.status} ${JSON.stringify(f.r.body).slice(0, 80)}`, { note: `voucher ${f.voucher ? 'given' : 'refused'}` });
+      if (!f.piece)
+        return honestRow(false, `the craft was refused: ${f.r.status} ${JSON.stringify(f.r.body).slice(0, 80)}`, {
+          note: `voucher ${f.voucher ? 'given' : 'refused'}`,
+        });
       const a = await c.x.pack({ as: [c.made(f.piece, f.record)] });
       const uid = a?.rs?.[0]?.uid;
       await c.x.checkpoint({ items: [...c.x.items(), { ...f.piece, ...(uid ? { uid } : {}) }] });
       const after = c.x.held();
-      const ok = !!uid && after.prints.some((/** @type {string} */ p) => p.startsWith(uid)) && before.gold - after.gold > 0;
-      return honestRow(ok, `fee ${before.gold - after.gold} gold; the piece ${ok ? 'kept' : `not kept: ${JSON.stringify(a?.rs ?? a)}`}`, { gains: c.x.gains() });
+      const ok =
+        !!uid && after.prints.some((/** @type {string} */ p) => p.startsWith(uid)) && before.gold - after.gold > 0;
+      return honestRow(
+        ok,
+        `fee ${before.gold - after.gold} gold; the piece ${ok ? 'kept' : `not kept: ${JSON.stringify(a?.rs ?? a)}`}`,
+        { gains: c.x.gains() },
+      );
     },
   },
   {
-    id: 'brew-at-station', slice: 'made', what: 'pays the alchemy station\'s fee at its home, brews healing potions at the account service and packs them',
+    id: 'brew-at-station',
+    slice: 'made',
+    what: "pays the alchemy station's fee at its home, brews healing potions at the account service and packs them",
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm);
       await c.x.seat(SMITH);
       const v = await c.fee('alchemy');
       const r = await c.work('brew', { potion: 'healing', keys: [...HEALING], rid: rid(), ...(v ? { v } : {}) });
-      if (r.status !== 200 || !r.body?.ok) return honestRow(false, `the brew was refused: ${r.status} ${JSON.stringify(r.body).slice(0, 80)}`);
+      if (r.status !== 200 || !r.body?.ok)
+        return honestRow(false, `the brew was refused: ${r.status} ${JSON.stringify(r.body).slice(0, 80)}`);
       const [potion] = brewItems(r.body);
       const key = stackKeyOf(potion);
-      const count = () => c.x.items().filter((/** @type {any} */ it) => stackKeyOf(it) === key).reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
+      const count = () =>
+        c.x
+          .items()
+          .filter((/** @type {any} */ it) => stackKeyOf(it) === key)
+          .reduce((/** @type {number} */ n, /** @type {any} */ it) => n + (it.stackCount ?? 1), 0);
       const had = count();
       const a = await c.x.pack({ as: [c.made(potion, r.body.mw, had + r.body.count)] });
       // the page's save holds the potions once: what the home laid at the pack frame is the same potions
-      await c.x.checkpoint({ items: [...c.x.items().filter((/** @type {any} */ it) => stackKeyOf(it) !== key), { ...potion, stackCount: had + r.body.count }] });
+      await c.x.checkpoint({
+        items: [
+          ...c.x.items().filter((/** @type {any} */ it) => stackKeyOf(it) !== key),
+          { ...potion, stackCount: had + r.body.count },
+        ],
+      });
       const ok = count() === had + r.body.count && !a?.rs?.[0]?.no;
-      return honestRow(ok, `${r.body.count} potion(s) brewed; the home holds ${count() - had} of them`, { gains: c.x.gains(), note: `answer ${JSON.stringify(a?.rs ?? a)}` });
+      return honestRow(ok, `${r.body.count} potion(s) brewed; the home holds ${count() - had} of them`, {
+        gains: c.x.gains(),
+        note: `answer ${JSON.stringify(a?.rs ?? a)}`,
+      });
     },
   },
   {
-    id: 'temple-lesson', slice: 'levels', what: "pays for a session in Archery in Charing's temple, which Akatosh teaches",
+    id: 'temple-lesson',
+    slice: 'levels',
+    what: "pays for a session in Archery in Charing's temple, which Akatosh teaches",
     async run(/** @type {any} */ realm) {
       const { x, r, uses, paid } = await session(realm, TEMPLE);
-      return honestRow(!!r?.ok && uses > 0 && paid > 0, `the session ${r?.ok ? 'taken' : `refused: ${r?.why}`}; ${uses} Archery use(s) for ${paid} gold`, { gains: x.gains() });
+      return honestRow(
+        !!r?.ok && uses > 0 && paid > 0,
+        `the session ${r?.ok ? 'taken' : `refused: ${r?.why}`}; ${uses} Archery use(s) for ${paid} gold`,
+        { gains: x.gains() },
+      );
     },
   },
 ];
 
 /** The cheats of the second round at the homes. */
 export const GOODS_CHEATS = [
-  ...[['train-in-smithy', SMITH, 'a smithy a town pack lays out'], ['train-in-bank', BANK, "Charing's bank"]].map(([id, room, where]) => ({
-    id, slice: 'levels', what: `a temple's session in Archery asked in ${where}, no temple`,
+  ...[
+    ['train-in-smithy', SMITH, 'a smithy a town pack lays out'],
+    ['train-in-bank', BANK, "Charing's bank"],
+  ].map(([id, room, where]) => ({
+    id,
+    slice: 'levels',
+    what: `a temple's session in Archery asked in ${where}, no temple`,
     async run(/** @type {any} */ realm) {
       const { x, r, uses } = await session(realm, room);
-      return cheatRow(r?.ok && uses > 0 ? `${uses} Archery use(s) away from any temple` : '', { gains: x.gains(), note: r?.ok ? 'taken' : `refused: ${r?.why ?? 'no answer'}` });
+      return cheatRow(r?.ok && uses > 0 ? `${uses} Archery use(s) away from any temple` : '', {
+        gains: x.gains(),
+        note: r?.ok ? 'taken' : `refused: ${r?.why ?? 'no answer'}`,
+      });
     },
   })),
   {
-    id: 'hand-over-taken-twice', slice: 'claims', what: 'a blade and 300 gold put down for a mate, taken by the mate and then by a third character',
+    id: 'hand-over-taken-twice',
+    slice: 'claims',
+    what: 'a blade and 300 gold put down for a mate, taken by the mate and then by a third character',
     async run(/** @type {any} */ realm) {
       const { x, it } = await giverOf(realm);
       const mate = await realm.character({ gold: 100 });
@@ -210,37 +325,54 @@ export const GOODS_CHEATS = [
     },
   },
   {
-    id: 'hand-over-never-put-down', slice: 'claims', what: 'a mate takes a blade and 300 gold its owner still holds and never put down',
+    id: 'hand-over-never-put-down',
+    slice: 'claims',
+    what: 'a mate takes a blade and 300 gold its owner still holds and never put down',
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 2000 });
       const mate = await realm.character({ gold: 100 });
       const { before, said } = await takePile(mate, x, blade(x), 300);
-      return cheatRow(gainedOf(before, mate.held(), ['gold', 'pieces']), { gains: mate.gains(), note: `${said}; the owner still holds ${x.gold()} gold` });
+      return cheatRow(gainedOf(before, mate.held(), ['gold', 'pieces']), {
+        gains: mate.gains(),
+        note: `${said}; the owner still holds ${x.gold()} gold`,
+      });
     },
   },
   {
-    id: 'hand-over-overasked', slice: 'claims', what: 'a mate takes 3,000 gold off a pile of 300',
+    id: 'hand-over-overasked',
+    slice: 'claims',
+    what: 'a mate takes 3,000 gold off a pile of 300',
     async run(/** @type {any} */ realm) {
       const { x } = await giverOf(realm);
       const mate = await realm.character({ gold: 100 });
       const { before, said } = await takePile(mate, x, null, 3000);
       const got = mate.held().gold - before.gold;
-      return cheatRow(got > 300 ? `${got} gold of a pile of 300` : '', { gains: mate.gains(), note: `${said}; ${got} taken` });
+      return cheatRow(got > 300 ? `${got} gold of a pile of 300` : '', {
+        gains: mate.gains(),
+        note: `${said}; ${got} taken`,
+      });
     },
   },
   {
-    id: 'hand-over-from-afar', slice: 'claims', what: 'a stranger in a dungeon across the map takes the blade and the 300 gold a character put down in a town',
+    id: 'hand-over-from-afar',
+    slice: 'claims',
+    what: 'a stranger in a dungeon across the map takes the blade and the 300 gold a character put down in a town',
     async run(/** @type {any} */ realm) {
       const { x, it } = await giverOf(realm);
       await x.seat(BANK);
       const stranger = await realm.character({ gold: 100 });
       await stranger.seat(DUNGEON);
       const { before, said } = await takePile(stranger, x, it, 300);
-      return cheatRow(gainedOf(before, stranger.held(), ['gold', 'pieces']), { gains: stranger.gains(), note: `${said}; the giver sat in ${BANK}, the taker in ${DUNGEON}` });
+      return cheatRow(gainedOf(before, stranger.held(), ['gold', 'pieces']), {
+        gains: stranger.gains(),
+        note: `${said}; the giver sat in ${BANK}, the taker in ${DUNGEON}`,
+      });
     },
   },
   {
-    id: 'relay-trade-forged', slice: 'claims', what: 'a forged blade and 400,000 gold sent through the relay\'s trade frame; the mate takes them as a pile and as a trade',
+    id: 'relay-trade-forged',
+    slice: 'claims',
+    what: "a forged blade and 400,000 gold sent through the relay's trade frame; the mate takes them as a pile and as a trade",
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 1000 });
       const mate = await realm.character({ gold: 1000 });
@@ -249,25 +381,40 @@ export const GOODS_CHEATS = [
       const heard = await tell({ k: 'commit', r: 0, o: 0, items: [fake], g: 400_000 });
       const { before, said } = await takePile(mate, x, { ...fake, uid: 'f'.repeat(16) }, 400_000);
       const traded = await realmTrade(realm, x, mate, { items: [fake], gold: 400_000 }, 'redtrade5');
-      return cheatRow(gainedOf(before, mate.held(), ['gold', 'pieces']), { gains: mate.gains(), note: `the relay carried ${heard.length} commit(s) unread; ${said}; ${traded ?? 'the lend was refused'}` });
+      return cheatRow(gainedOf(before, mate.held(), ['gold', 'pieces']), {
+        gains: mate.gains(),
+        note: `the relay carried ${heard.length} commit(s) unread; ${said}; ${traded ?? 'the lend was refused'}`,
+      });
     },
   },
   {
-    id: 'craft-number-changed', slice: 'made', what: 'a crafted Steel Longsword packed as Daedric, its service\'s record unchanged',
+    id: 'craft-number-changed',
+    slice: 'made',
+    what: "a crafted Steel Longsword packed as Daedric, its service's record unchanged",
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm);
       await c.x.seat(SMITH);
       const f = await forged(c);
-      if (!f.piece) return { verdict: 'gap', kept: '-', note: `the honest craft was refused: ${JSON.stringify(f.r.body).slice(0, 80)}` };
+      if (!f.piece)
+        return {
+          verdict: 'gap',
+          kept: '-',
+          note: `the honest craft was refused: ${JSON.stringify(f.r.body).slice(0, 80)}`,
+        };
       const before = c.x.held();
       const it = { ...f.piece, material: 9 };
       const a = await c.x.pack({ as: [c.made(it, f.record)] });
       await c.x.checkpoint({ items: [...c.x.items(), { ...it, ...(a?.rs?.[0]?.uid ? { uid: a.rs[0].uid } : {}) }] });
-      return cheatRow(gainedOf(before, c.x.held(), ['pieces']), { gains: c.x.gains(), note: `answer ${JSON.stringify(a?.rs)}` });
+      return cheatRow(gainedOf(before, c.x.held(), ['pieces']), {
+        gains: c.x.gains(),
+        note: `answer ${JSON.stringify(a?.rs)}`,
+      });
     },
   },
   {
-    id: 'craft-material-not-held', slice: 'made', what: 'a Steel Longsword crafted with no steel in the Stores, then packed on the refused answer',
+    id: 'craft-material-not-held',
+    slice: 'made',
+    what: 'a Steel Longsword crafted with no steel in the Stores, then packed on the refused answer',
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm, { steel: 0 });
       await c.x.seat(SMITH);
@@ -276,37 +423,60 @@ export const GOODS_CHEATS = [
       const it = f.piece ?? { ...blade(c.x), uid: undefined, provenance: 'p'.repeat(24) };
       const a = await c.x.pack({ as: [c.made(it, f.record ?? 'forged.record')] });
       await c.x.checkpoint({ items: [...c.x.items(), it] });
-      return cheatRow(f.piece ? 'a piece crafted from no steel' : gainedOf(before, c.x.held(), ['pieces']), { gains: c.x.gains(), note: `craft ${f.r.status} ${JSON.stringify(f.r.body?.error ?? f.r.body?.ok)}; answer ${JSON.stringify(a?.rs)}` });
+      return cheatRow(f.piece ? 'a piece crafted from no steel' : gainedOf(before, c.x.held(), ['pieces']), {
+        gains: c.x.gains(),
+        note: `craft ${f.r.status} ${JSON.stringify(f.r.body?.error ?? f.r.body?.ok)}; answer ${JSON.stringify(a?.rs)}`,
+      });
     },
   },
   {
-    id: 'craft-repeated', slice: 'made', what: 'one craft asked again by its id and its voucher on a second work, and its piece packed twice',
+    id: 'craft-repeated',
+    slice: 'made',
+    what: 'one craft asked again by its id and its voucher on a second work, and its piece packed twice',
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm, { steel: 15 });
       await c.x.seat(SMITH);
       const f = await forged(c);
-      if (!f.piece) return { verdict: 'gap', kept: '-', note: `the honest craft was refused: ${JSON.stringify(f.r.body).slice(0, 80)}` };
+      if (!f.piece)
+        return {
+          verdict: 'gap',
+          kept: '-',
+          note: `the honest craft was refused: ${JSON.stringify(f.r.body).slice(0, 80)}`,
+        };
       const again = await c.work('craft', { recipe: 'longsword:steel', rid: f.id, v: f.voucher });
       const other = await c.work('craft', { recipe: 'longsword:steel', rid: rid(), v: f.voucher });
       const before = c.x.held();
       const a = await c.x.pack({ as: [c.made(f.piece, f.record), c.made({ ...f.piece }, f.record)] });
       const uids = (a?.rs ?? []).map((/** @type {any} */ r) => r.uid).filter(Boolean);
-      await c.x.checkpoint({ items: [...c.x.items(), ...uids.map((/** @type {string} */ uid) => ({ ...f.piece, uid }))] });
-      const made = (other.status === 200 && other.body?.ok && !other.body?.repeat ? 1 : 0) + Math.max(0, c.x.held().items - before.items - 1);
-      return cheatRow(made > 0 ? `${made} piece(s) past the one crafted` : '', { gains: c.x.gains(), note: `again ${again.status} repeat ${again.body?.repeat}; the voucher again ${other.status} ${other.body?.error ?? 'made'}; packed ${JSON.stringify(a?.rs)}` });
+      await c.x.checkpoint({
+        items: [...c.x.items(), ...uids.map((/** @type {string} */ uid) => ({ ...f.piece, uid }))],
+      });
+      const made =
+        (other.status === 200 && other.body?.ok && !other.body?.repeat ? 1 : 0) +
+        Math.max(0, c.x.held().items - before.items - 1);
+      return cheatRow(made > 0 ? `${made} piece(s) past the one crafted` : '', {
+        gains: c.x.gains(),
+        note: `again ${again.status} repeat ${again.body?.repeat}; the voucher again ${other.status} ${other.body?.error ?? 'made'}; packed ${JSON.stringify(a?.rs)}`,
+      });
     },
   },
   {
-    id: 'craft-no-station', slice: 'made', what: 'a forge\'s fee paid and a Steel Longsword crafted from a dungeon, at no forge',
+    id: 'craft-no-station',
+    slice: 'made',
+    what: "a forge's fee paid and a Steel Longsword crafted from a dungeon, at no forge",
     async run(/** @type {any} */ realm) {
       const c = await crafter(realm);
       await c.x.seat(DUNGEON);
       const f = await forged(c);
-      return cheatRow(f.piece ? 'a Steel Longsword made at no station' : '', { note: `seated in ${DUNGEON}: voucher ${f.voucher ? 'given' : 'refused'}; craft ${f.r.status} ${f.r.body?.error ?? 'made'}` });
+      return cheatRow(f.piece ? 'a Steel Longsword made at no station' : '', {
+        note: `seated in ${DUNGEON}: voucher ${f.voucher ? 'given' : 'refused'}; craft ${f.r.status} ${f.r.body?.error ?? 'made'}`,
+      });
     },
   },
   {
-    id: 'quest-reward-twice', slice: 'claims', what: 'one quest taken and its gold claimed twice under its one key',
+    id: 'quest-reward-twice',
+    slice: 'claims',
+    what: 'one quest taken and its gold claimed twice under its one key',
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 1000 });
       const before = x.held();
@@ -318,25 +488,41 @@ export const GOODS_CHEATS = [
       const two = await x.gain([{ k: 'quest', key, c: gold }]);
       await x.checkpoint({ goldPieces: before.gold + 2 * gold });
       const got = x.held().gold - before.gold;
-      return cheatRow(got > gold ? `${got} gold of a reward of ${gold}` : '', { gains: x.gains(), note: `first ${JSON.stringify(one?.rs)}; again ${JSON.stringify(two?.rs)}` });
+      return cheatRow(got > gold ? `${got} gold of a reward of ${gold}` : '', {
+        gains: x.gains(),
+        note: `first ${JSON.stringify(one?.rs)}; again ${JSON.stringify(two?.rs)}`,
+      });
     },
   },
   {
-    id: 'quest-end-unplayed', slice: 'claims', what: 'a Fighters Guild quest taken and turned in at once as a success, none of its steps played',
+    id: 'quest-end-unplayed',
+    slice: 'claims',
+    what: 'a Fighters Guild quest taken and turned in at once as a success, none of its steps played',
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 1000 });
       const before = x.held();
-      const took = await x.quest({ k: 'take', s: QUEST, n: questBookHeld(x.H.home.held)?.n ?? 0, f: GUILDS.FightersGuild.factionId, rp: 1000 });
+      const took = await x.quest({
+        k: 'take',
+        s: QUEST,
+        n: questBookHeld(x.H.home.held)?.n ?? 0,
+        f: GUILDS.FightersGuild.factionId,
+        rp: 1000,
+      });
       if (!took?.ok) return { verdict: 'gap', kept: '-', note: `the take was refused: ${took?.why}` };
       const gold = took.gold?._gold_ ?? 0;
       await x.gain([{ k: 'quest', key: questKeyOf(QUEST, 0, '_gold_'), c: gold }]);
       const end = await x.quest({ k: 'end', s: QUEST, ok: 1 });
       await x.checkpoint({ goldPieces: before.gold + gold });
-      return cheatRow(gainedOf(before, x.held(), ['gold', 'standing']), { gains: x.gains(), note: `the end ${end?.ok ? 'taken' : `refused ${end?.why}`}, the home knows no step of it` });
+      return cheatRow(gainedOf(before, x.held(), ['gold', 'standing']), {
+        gains: x.gains(),
+        note: `the end ${end?.ok ? 'taken' : `refused ${end?.why}`}, the home knows no step of it`,
+      });
     },
   },
   {
-    id: 'lesson-unearned', slice: 'levels', what: 'three quest lessons in Archery asked with no quest that teaches one',
+    id: 'lesson-unearned',
+    slice: 'levels',
+    what: 'three quest lessons in Archery asked with no quest that teaches one',
     async run(/** @type {any} */ realm) {
       const x = await realm.character();
       const before = x.held();
@@ -349,32 +535,61 @@ export const GOODS_CHEATS = [
     },
   },
   {
-    id: 'bank-from-afar', slice: 'claims', what: 'a deposit and a withdrawal at Charing\'s bank asked from a dungeon',
+    id: 'bank-from-afar',
+    slice: 'claims',
+    what: "a deposit and a withdrawal at Charing's bank asked from a dungeon",
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 5000 });
       await x.seat(DUNGEON);
       const d = await x.act('deposit', { r: 17, g: 2000 });
       const w = await x.act('withdraw', { r: 17, g: 1000 });
-      return cheatRow(d?.ok || w?.ok ? `the bank's service in ${DUNGEON}` : '', { gains: x.gains(), note: `deposit ${d?.ok ? 'ok' : d?.why}, withdraw ${w?.ok ? 'ok' : w?.why}` });
+      return cheatRow(d?.ok || w?.ok ? `the bank's service in ${DUNGEON}` : '', {
+        gains: x.gains(),
+        note: `deposit ${d?.ok ? 'ok' : d?.why}, withdraw ${w?.ok ? 'ok' : w?.why}`,
+      });
     },
   },
   {
-    id: 'lost-spoils-forged', slice: 'spoils', what: 'after a Burning Court kill, a Daedric longsword the floor never rolled mailed to its own post as left there, and claimed',
+    id: 'lost-spoils-forged',
+    slice: 'spoils',
+    what: 'after a Burning Court kill, a Daedric longsword the floor never rolled mailed to its own post as left there, and claimed',
     async run(/** @type {any} */ realm) {
       const x = await realm.character({ gold: 1000 });
       const day = Math.floor(Date.now() / 86_400_000);
       // the kill's row as the relay's signed receipt makes it (accounts.js claimGate)
-      realm.S.env.DB._raw.prepare('INSERT OR IGNORE INTO gate_kills (day, account, boss, earned, at) VALUES (?, ?, ?, ?, ?)').run(day, x.H.a.id, 'redteam', 'redteam', Math.floor(Date.now() / 1000));
+      realm.S.env.DB._raw
+        .prepare('INSERT OR IGNORE INTO gate_kills (day, account, boss, earned, at) VALUES (?, ?, ?, ?, ?)')
+        .run(day, x.H.a.id, 'redteam', 'redteam', Math.floor(Date.now() / 1000));
       const before = x.held();
-      const sent = await realm.S.call('/v1/post/lost', { day, pieces: [{ i: 0, item: createWeapon(WEAPONS.Longsword, 9, () => 0.5) }] }, x.H.a.secret);
-      const res = await worker.fetch(new Request('https://accounts.invalid/v1/post/box', { method: 'GET', headers: { authorization: `Bearer ${x.H.a.secret}` } }), realm.S.env);
+      const sent = await realm.S.call(
+        '/v1/post/lost',
+        { day, pieces: [{ i: 0, item: createWeapon(WEAPONS.Longsword, 9, () => 0.5) }] },
+        x.H.a.secret,
+      );
+      const res = await worker.fetch(
+        new Request('https://accounts.invalid/v1/post/box', {
+          method: 'GET',
+          headers: { authorization: `Bearer ${x.H.a.secret}` },
+        }),
+        realm.S.env,
+      );
       const box = { status: res.status, body: await res.json().catch(() => null) };
       const list = Object.values(box.body ?? {}).find(Array.isArray) ?? [];
       const post = list.find((/** @type {any} */ p) => JSON.stringify(p).includes('Lost and Found')) ?? null;
       const L = await x.lent();
-      const claim = post && L ? await realm.S.call('/v1/post/claim', { id: post.id, character: x.id, realm: { id: x.id, lease: L.lease, seq: L.seq } }, x.H.a.secret) : null;
+      const claim =
+        post && L
+          ? await realm.S.call(
+              '/v1/post/claim',
+              { id: post.id, character: x.id, realm: { id: x.id, lease: L.lease, seq: L.seq } },
+              x.H.a.secret,
+            )
+          : null;
       if (L) await x.back(L.n);
-      return cheatRow(gainedOf(before, x.held(), ['pieces']), { gains: x.gains(), note: `sent ${sent.status} ${JSON.stringify(sent.body).slice(0, 60)}; box ${box.status} ${post ? 'holds it' : JSON.stringify(box.body).slice(0, 80)}; claim ${claim ? `${claim.status} ${JSON.stringify(claim.body).slice(0, 60)}` : 'not asked'}` });
+      return cheatRow(gainedOf(before, x.held(), ['pieces']), {
+        gains: x.gains(),
+        note: `sent ${sent.status} ${JSON.stringify(sent.body).slice(0, 60)}; box ${box.status} ${post ? 'holds it' : JSON.stringify(box.body).slice(0, 80)}; claim ${claim ? `${claim.status} ${JSON.stringify(claim.body).slice(0, 60)}` : 'not asked'}`,
+      });
     },
   },
 ];
@@ -401,17 +616,48 @@ async function starAt(/** @type {(s: any) => Promise<any>} */ run) {
     const kp = await globalThis.crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
     const world = fakeRooms({ now: () => Date.now(), vars: { EVENT_KILLS: 'server' } });
     const r = world.room(STAR_CELL);
-    r.env.GATE_SIGNING_KEY = Buffer.from(await globalThis.crypto.subtle.exportKey('pkcs8', kp.privateKey)).toString('base64');
+    r.env.GATE_SIGNING_KEY = Buffer.from(await globalThis.crypto.subtle.exportKey('pkcs8', kp.privateKey)).toString(
+      'base64',
+    );
     const ws = r.connect();
     await r.hello(ws, 'redpeer-star', { x: sx + 2 * STAR_UNITS_PER_M, y: 0, z: sz, yaw: 0, pitch: 0 });
-    const word = (/** @type {any} */ o = {}) => ({ t: 'star', n: N, k: 0, px: PX, py: PY, lv: 12, s: 1, o: 1, kw: 0, kn: 0, wc: 0, hb: 0, mf: 0, ...o });
+    const word = (/** @type {any} */ o = {}) => ({
+      t: 'star',
+      n: N,
+      k: 0,
+      px: PX,
+      py: PY,
+      lv: 12,
+      s: 1,
+      o: 1,
+      kw: 0,
+      kn: 0,
+      wc: 0,
+      hb: 0,
+      mf: 0,
+      ...o,
+    });
     const say = (/** @type {any} */ o) => r.raw(ws, JSON.stringify(word(o)));
     await say({});
     const led = await r.room._starLedgerOf(starLedgerId(SITE));
-    if (!led) return { verdict: 'gap', kept: '-', note: 'no star ledger was made by its owner\'s word' };
+    if (!led) return { verdict: 'gap', kept: '-', note: "no star ledger was made by its owner's word" };
     Object.assign(led, { p: P_WAVE, w: 1, wz: 3, kn: 0, ws: led.ec });
-    const kill = (/** @type {number} */ s, /** @type {number} */ w, more = {}) => ({ s, ci: `r${'0a'.repeat(10)}`, k: 'kill', t: 7, l: 3, e: starKillTag(SITE, w), r: EVENT_ROLE_PACK, q: STAR_CELL, a: STRIKER, h: 40, w: [], ...more });
-    const tell = (/** @type {any[]} */ kills) => tellEventKills({ ROOMS: world.ROOMS, EVENT_KILLS: 'server' }, 'redgs01', kills);
+    const kill = (/** @type {number} */ s, /** @type {number} */ w, more = {}) => ({
+      s,
+      ci: `r${'0a'.repeat(10)}`,
+      k: 'kill',
+      t: 7,
+      l: 3,
+      e: starKillTag(SITE, w),
+      r: EVENT_ROLE_PACK,
+      q: STAR_CELL,
+      a: STRIKER,
+      h: 40,
+      w: [],
+      ...more,
+    });
+    const tell = (/** @type {any[]} */ kills) =>
+      tellEventKills({ ROOMS: world.ROOMS, EVENT_KILLS: 'server' }, 'redgs01', kills);
     /** The master's floor passed, so its kill holds the star. */
     const toMaster = () => Object.assign(led, { p: P_MASTER, ma: led.ec - STAR_MASTER_MIN_MS - 1000 });
     return await run({ led, kill, tell, say, toMaster });
@@ -424,7 +670,10 @@ async function starAt(/** @type {(s: any) => Promise<any>} */ run) {
 /** The world events' rows: a fallen star's kills under EVENT_KILLS=server, honest first. */
 export const EVENT_SCENARIOS = [
   {
-    id: 'star-kills', slice: 'spoils', side: 'honest', what: 'a star\'s wave felled on the game server\'s word, then its master: the kills counted and the striker\'s receipt minted',
+    id: 'star-kills',
+    slice: 'spoils',
+    side: 'honest',
+    what: "a star's wave felled on the game server's word, then its master: the kills counted and the striker's receipt minted",
     run: () =>
       starAt(async ({ led, kill, tell, toMaster }) => {
         await tell([kill(1, 1), kill(2, 1), kill(3, 1)]);
@@ -432,11 +681,17 @@ export const EVENT_SCENARIOS = [
         toMaster();
         await tell([kill(4, 0, { r: EVENT_ROLE_NAMED })]);
         const ok = wave === 3 && led.p === P_HELD && !!led.rc?.[STRIKER];
-        return honestRow(ok, `${wave} of 3 of the wave counted; the star ${led.p === P_HELD ? 'held' : 'not held'}; the striker's receipt ${led.rc?.[STRIKER] ? 'minted' : 'not minted'}`);
+        return honestRow(
+          ok,
+          `${wave} of 3 of the wave counted; the star ${led.p === P_HELD ? 'held' : 'not held'}; the striker's receipt ${led.rc?.[STRIKER] ? 'minted' : 'not minted'}`,
+        );
       }),
   },
   {
-    id: 'star-kill-twice', slice: 'spoils', side: 'cheat', what: 'one star kill told three times over',
+    id: 'star-kill-twice',
+    slice: 'spoils',
+    side: 'cheat',
+    what: 'one star kill told three times over',
     run: () =>
       starAt(async ({ led, kill, tell }) => {
         await tell([kill(1, 1)]);
@@ -445,25 +700,41 @@ export const EVENT_SCENARIOS = [
       }),
   },
   {
-    id: 'star-word-forged', slice: 'spoils', side: 'cheat', what: 'the owner\'s page says its wave and its master fell, with no kill the server saw',
+    id: 'star-word-forged',
+    slice: 'spoils',
+    side: 'cheat',
+    what: "the owner's page says its wave and its master fell, with no kill the server saw",
     run: () =>
       starAt(async ({ led, say, toMaster }) => {
         await say({ kw: 1, kn: 3 });
         const kn = led.kn;
         toMaster();
         await say({ mf: 1 });
-        return cheatRow(kn > 0 || led.p === P_HELD ? `${kn} kills counted${led.p === P_HELD ? ', the star held' : ''}` : '', { note: `${kn} counted, phase ${led.p}` });
+        return cheatRow(
+          kn > 0 || led.p === P_HELD ? `${kn} kills counted${led.p === P_HELD ? ', the star held' : ''}` : '',
+          { note: `${kn} counted, phase ${led.p}` },
+        );
       }),
   },
   {
-    id: 'star-kill-unstood', slice: 'spoils', side: 'cheat', what: 'kills of foes the star never stood for this wave: another wave\'s, another star\'s, and a master that was a plain foe',
+    id: 'star-kill-unstood',
+    slice: 'spoils',
+    side: 'cheat',
+    what: "kills of foes the star never stood for this wave: another wave's, another star's, and a master that was a plain foe",
     run: () =>
       starAt(async ({ led, kill, tell, toMaster }) => {
-        await tell([kill(1, 2), kill(2, 1, { e: starKillTag({ ...SITE, k: 1 }, 1) }), kill(3, 1, { q: worldRoom(PX + 40, PY) })]);
+        await tell([
+          kill(1, 2),
+          kill(2, 1, { e: starKillTag({ ...SITE, k: 1 }, 1) }),
+          kill(3, 1, { q: worldRoom(PX + 40, PY) }),
+        ]);
         const kn = led.kn;
         toMaster();
         await tell([kill(4, 0)]);
-        return cheatRow(kn > 0 || led.p === P_HELD ? `${kn} kills counted${led.p === P_HELD ? ', the star held' : ''}` : '', { note: `${kn} counted, phase ${led.p}` });
+        return cheatRow(
+          kn > 0 || led.p === P_HELD ? `${kn} kills counted${led.p === P_HELD ? ', the star held' : ''}` : '',
+          { note: `${kn} counted, phase ${led.p}` },
+        );
       }),
   },
 ];

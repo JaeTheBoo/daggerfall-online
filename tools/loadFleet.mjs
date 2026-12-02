@@ -134,13 +134,34 @@ export const FLEET_KNOBS = Object.freeze({
   fight: [0, '1: a game-server bot walks to the foes it sees, swings in reach at its pace and takes from its kills'],
   feel: [0, '1: each game-server bot measures the combat feel, said and kept each step'],
   dungeons: ['', 'the dungeon rooms the dungeon share plays in, as dungeon:m1,dungeon:m2 (none: spread over the Bay)'],
-  cells: [0, '1: a bot of a town or the open country takes a seat in its cell on the game server too, as a page does where the server reaches the open world'],
-  led: [0, '1: a fighter stands foes for the server to hold, leads them, fights them by the server\'s rolls and claims their bodies (outdoors, in buildings, loose in dungeons)'],
-  runners: [0.5, 'with --cells: the share of the open country\'s fighters that walk back and forth over the edge of their cell'],
-  reborn: [0, '1: each kept guest is given a new character, born as this run bears one, and that one is kept (an account holds six)'],
-  part: ['', 'the bots this run plays of the whole plan, by a shuffle of their numbers: 0/5 a fifth, 1,2,3,4/5 the rest (a fleet on two machines)'],
-  sync: [0, 'with --part: the second of the clock the first step joins at, so every part joins, plays and reports together (0: each step when it is ready)'],
-  'sync-gap': [120, 'with --sync: seconds from a step\'s end to the next step\'s joins, the time a part has to set its next bots up'],
+  cells: [
+    0,
+    '1: a bot of a town or the open country takes a seat in its cell on the game server too, as a page does where the server reaches the open world',
+  ],
+  led: [
+    0,
+    "1: a fighter stands foes for the server to hold, leads them, fights them by the server's rolls and claims their bodies (outdoors, in buildings, loose in dungeons)",
+  ],
+  runners: [
+    0.5,
+    "with --cells: the share of the open country's fighters that walk back and forth over the edge of their cell",
+  ],
+  reborn: [
+    0,
+    '1: each kept guest is given a new character, born as this run bears one, and that one is kept (an account holds six)',
+  ],
+  part: [
+    '',
+    'the bots this run plays of the whole plan, by a shuffle of their numbers: 0/5 a fifth, 1,2,3,4/5 the rest (a fleet on two machines)',
+  ],
+  sync: [
+    0,
+    'with --part: the second of the clock the first step joins at, so every part joins, plays and reports together (0: each step when it is ready)',
+  ],
+  'sync-gap': [
+    120,
+    "with --sync: seconds from a step's end to the next step's joins, the time a part has to set its next bots up",
+  ],
 });
 
 const ADDRESS = Object.freeze({
@@ -176,7 +197,8 @@ export function parseFleetArgs(argv) {
   for (const k of ['chat-every', 'save-kb', 'welcome-wait'])
     if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);
   if (out.wire !== 1 && out.wire !== 2) throw new Error('--wire is 1 or 2');
-  for (const k of ['fight', 'feel', 'cells', 'led', 'reborn']) if (out[k] !== 0 && out[k] !== 1) throw new Error(`--${k} is 0 or 1`);
+  for (const k of ['fight', 'feel', 'cells', 'led', 'reborn'])
+    if (out[k] !== 0 && out[k] !== 1) throw new Error(`--${k} is 0 or 1`);
   out.partOf = partOf(out.part);
   if (!(out.sync >= 0) || !(out['sync-gap'] >= 0)) throw new Error('--sync and --sync-gap cannot be negative');
   if (!(out.runners >= 0 && out.runners <= 1)) throw new Error('--runners is a share, 0 to 1');
@@ -356,9 +378,7 @@ export class BotThread {
     // A run that bears its bots anew keeps the guest and makes it a character of this run's birth
     const born = this.o.reborn === 1 ? null : (rec?.realm ?? null);
     if (born && this.o.home === 1) {
-      const home = await homeSessionOf({ io, id: born, relayUrl: this.targets.relay, WS: this.WS }).catch(
-        () => null,
-      );
+      const home = await homeSessionOf({ io, id: born, relayUrl: this.targets.relay, WS: this.WS }).catch(() => null);
       if (home) {
         bot.realm = { id: born, session: home, io };
         bot.minter = accountTokenMinter({ fetch: bot.fetch, storage: bot.storage, character: () => bot.realm.id });
@@ -450,7 +470,8 @@ export class BotThread {
     const leads = ledOf(bot, this.o);
     // a body whose health the server counts keeps it as a page does: every blow off it, death and the rise
     if ((bot.field && !level) || (level && this.o.led)) bot.life = new BotLife({ entity: bot.entity });
-    if (leads) bot.led = new LedBrain({ rid: bot.id, wild: bot.kind === 'country', entity: bot.entity, life: bot.life });
+    if (leads)
+      bot.led = new LedBrain({ rid: bot.id, wild: bot.kind === 'country', entity: bot.entity, life: bot.life });
     if (bot.field && !level) {
       const at = fieldHome(bot, this.o);
       bot.body = startFieldBody({
@@ -665,7 +686,14 @@ export class BotThread {
       loopMaxMs: this.loop.max / 1e6,
       feel: this.o.feel ? feelOfFighters(this.bots.filter((b) => b.fightBot).map((b) => b.fightBot)) : null,
       life: this.o.led || this.o.cells ? lifeFigures(this.bots.filter((b) => b.life).map((b) => b.life)) : null,
-      led: this.o.led || this.o.cells ? { ...ledFigures(this.bots.filter((b) => b.led).map((b) => b.led)), field: all.filter((b) => b.body?.field).length, crossings: all.reduce((s, b) => s + (b.crossings ?? 0), 0) } : null,
+      led:
+        this.o.led || this.o.cells
+          ? {
+              ...ledFigures(this.bots.filter((b) => b.led).map((b) => b.led)),
+              field: all.filter((b) => b.body?.field).length,
+              crossings: all.reduce((s, b) => s + (b.crossings ?? 0), 0),
+            }
+          : null,
     };
   }
 
@@ -856,7 +884,16 @@ async function main(o) {
       .map(([k, n]) => `${k} ${n}`)
       .join(', ')}), ${o.partOf ? `this part ${mine.length} of them, ` : ''}${threads} threads`,
   );
-  const clockOf = o.sync > 0 ? syncSchedule(o.ramp, { at: o.sync, rate: o.rate, welcomeWait: o['welcome-wait'], hold: o.hold, gap: o['sync-gap'] }) : null;
+  const clockOf =
+    o.sync > 0
+      ? syncSchedule(o.ramp, {
+          at: o.sync,
+          rate: o.rate,
+          welcomeWait: o['welcome-wait'],
+          hold: o.hold,
+          gap: o['sync-gap'],
+        })
+      : null;
 
   const out = { knobs: { ...o, ramp: undefined, roomShares: undefined }, started: new Date().toISOString(), steps: [] };
   const state = o.remote ? null : mkdtempSync(join(tmpdir(), 'dfo-fleet-'));
@@ -965,8 +1002,11 @@ async function main(o) {
       const due = clockOf?.[k] ?? null;
       const late = due ? Math.max(0, Date.now() + 1000 - due.joinAt) : 0;
       const startAt = due ? due.joinAt + late : Date.now() + 1000;
-      if (late > 0) say(`== step ${step}: LATE by ${Math.round(late / 1000)} s: its bots were not set up by the clock's second`);
-      say(`== step ${step}: ${own(step) - own(from)} bots join at ${o.rate} a second${due ? `, from ${clock(startAt)} UTC` : ''}`);
+      if (late > 0)
+        say(`== step ${step}: LATE by ${Math.round(late / 1000)} s: its bots were not set up by the clock's second`);
+      say(
+        `== step ${step}: ${own(step) - own(from)} bots join at ${o.rate} a second${due ? `, from ${clock(startAt)} UTC` : ''}`,
+      );
       await all('connect', from, step, startAt, o.rate);
       // a part's last bot may join before the whole step's last: the clock's play begins when every part's has
       const waitUntil = due ? due.holdAt + late : Date.now() + o['welcome-wait'] * 1000;

@@ -255,8 +255,8 @@
   {
     "name": "SET3-a-bow-cleaving",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (!(damage > 0) || !weapon || target?.warded || ranged(weapon)) return;\n  const v = tierOf(attacker, 'ruhn', 1);",
-    "new": "  if (!(damage > 0) || !weapon || target?.warded) return;\n  const v = tierOf(attacker, 'ruhn', 1);",
+    "old": "  if (!(damage > 0) || !weapon || target?.warded || ranged(weapon)) return;",
+    "new": "  if (!(damage > 0) || !weapon || target?.warded) return;",
     "tests": [
       "test/systems/set3_powers.test.js"
     ],

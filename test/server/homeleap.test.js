@@ -2,6 +2,7 @@
 // real judge: where a character stands is kept, a landing nothing explains is counted as a warp, and a journey, a
 // portal a stone opened, an anchor and a death each explain one. Nothing is refused or pulled back.
 import { test } from 'node:test';
+import { existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { watchStep } from '../../server/src/stepWatch.js';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
@@ -21,7 +22,10 @@ import { standHome, skew } from '../homeHarness.mjs';
 const settle = async () => {
   for (let n = 0; n < 60; n++) await new Promise((r) => setImmediate(r));
 };
-const judgeCtx = await judgeSetup({ arena2: process.env.ARENA2_PATH });
+// A place room stands at the pixel MAPS.BSA gives, so the test of that reads the game's files and waits for them.
+const ARENA2 = process.env.ARENA2_PATH;
+const skipWithoutFiles = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+const judgeCtx = await judgeSetup({ arena2: ARENA2 });
 const judged = (/** @type {any} */ body) => judgeBody(new TextEncoder().encode(JSON.stringify(body)), judgeCtx).body;
 /** The real judge behind a home's environment, as the relay reaches the game server's. */
 const withJudge = (/** @type {any} */ env) =>
@@ -92,9 +96,9 @@ test('leap ledger: a room\'s first pose, a body\'s place as it moves and a decla
   assert.deepEqual(page.held.lp.s, [560, 350]);
 });
 
-test('leap ledger: a place room stands at the pixel the game\'s files give it, asked of the judge once', async () => {
+test('leap ledger: a place room stands at the pixel the game\'s files give it, asked of the judge once', { skip: skipWithoutFiles }, async () => {
   _placesForgotten();
-  const { maps } = judgePlaceFiles(String(process.env.ARENA2_PATH));
+  const { maps } = judgePlaceFiles(String(ARENA2));
   const place = (region, index) => {
     const row = maps.getRegion(region).mapTable[index];
     const p = longitudeLatitudeToMapPixel(row.longitude, row.latitude);

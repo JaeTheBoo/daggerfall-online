@@ -25,9 +25,18 @@ export const BIRTH_SKILLS = Object.freeze([0, 1, 2, 3, 4, SKILLS.Thaumaturgy, 6,
 /** A fighting class's twelve, for a bot that must land its blows: a long blade, dodging and the critical strike first.
  *  The class above knows no weapon, and a newborn of it lands one swing in thirty on a bat. */
 export const FIGHTER_SKILLS = Object.freeze([
-  SKILLS.LongBlade, SKILLS.Dodging, SKILLS.CriticalStrike,
-  SKILLS.Running, SKILLS.Medical, SKILLS.Swimming,
-  SKILLS.Jumping, SKILLS.Climbing, SKILLS.Stealth, SKILLS.Streetwise, SKILLS.Etiquette, SKILLS.Mercantile,
+  SKILLS.LongBlade,
+  SKILLS.Dodging,
+  SKILLS.CriticalStrike,
+  SKILLS.Running,
+  SKILLS.Medical,
+  SKILLS.Swimming,
+  SKILLS.Jumping,
+  SKILLS.Climbing,
+  SKILLS.Stealth,
+  SKILLS.Streetwise,
+  SKILLS.Etiquette,
+  SKILLS.Mercantile,
 ]);
 const CLASS_NAME = 'Wayfarer';
 const HIT_POINTS = 25;

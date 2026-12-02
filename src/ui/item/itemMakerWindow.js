@@ -570,7 +570,8 @@ export class ItemMakerWindow {
    *  clears as its own enchant does; a refusal says the realm's words. */
   _enchantAsked(realm, d) {
     const piece = this.selected;
-    const name = this.itemName && this.itemName !== shownItemName(piece) && !makerKeepsName(piece) ? this.itemName : undefined;
+    const name =
+      this.itemName && this.itemName !== shownItemName(piece) && !makerKeepsName(piece) ? this.itemName : undefined;
     realm.enchant(piece, this._picks(), { name, discount: this.goldDiscountPct() }).then((r) => {
       if (!r.ok) return void this._say(r.text);
       audio.playOneShot(SOUND.MakeItem, 1);

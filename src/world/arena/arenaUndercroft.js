@@ -206,7 +206,19 @@ const CHAINED_LOAD_ID = 0x55430100;
  * @param {any[]} layoutEnemies
  */
 export function undercroftFoes(hall, layoutEnemies) {
-  const beasts = hall.beasts.map((b, i) => ({ x: b.x, y: b.y, z: b.z, mobileType: b.mobileType, fixed: true, reaction: 'passive', gender: 'unspecified', spawnDistanceType: 0, loadID: CHAINED_LOAD_ID + i, blockIndex: -1, arenaChained: i }));
+  const beasts = hall.beasts.map((b, i) => ({
+    x: b.x,
+    y: b.y,
+    z: b.z,
+    mobileType: b.mobileType,
+    fixed: true,
+    reaction: 'passive',
+    gender: 'unspecified',
+    spawnDistanceType: 0,
+    loadID: CHAINED_LOAD_ID + i,
+    blockIndex: -1,
+    arenaChained: i,
+  }));
   return [...beasts, ...deepFoesOf(layoutEnemies, hall.deep)];
 }
 
@@ -222,7 +234,10 @@ export const PIT_RING_SLACK_M = 2;
 export function inPitRing(hall, feet) {
   const p = hall?.pit;
   if (!p || !feet) return false;
-  return Math.hypot(feet[0] - p[0], feet[2] - p[2]) <= PIT_RING_R + PIT_RING_SLACK_M && Math.abs(feet[1] - p[1]) <= PIT_RING_R;
+  return (
+    Math.hypot(feet[0] - p[0], feet[2] - p[2]) <= PIT_RING_R + PIT_RING_SLACK_M &&
+    Math.abs(feet[1] - p[1]) <= PIT_RING_R
+  );
 }
 
 /** UNDERCROFT-DEEP: whether `feet` (the dungeon's frame) stand within the hall's reach - UNDERCROFT_DEEP_M of the stair

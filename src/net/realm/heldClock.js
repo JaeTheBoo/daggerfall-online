@@ -189,7 +189,9 @@ function sequencesOf(o) {
   // the world's minute the held regard last drifted to (standingReps.js)
   if (count(o.sd) && /** @type {number} */ (o.sd) > 0) /** @type {any} */ (out).sd = /** @type {number} */ (o.sd);
   // the raids whose regard the home gave, so a cleanse told again gives none (server/src/raidRegard.js)
-  const rd = Array.isArray(o.rd) ? o.rd.filter((k) => typeof k === 'string' && RAID_KEY_RE.test(k)).slice(-RAIDS_HELD) : [];
+  const rd = Array.isArray(o.rd)
+    ? o.rd.filter((k) => typeof k === 'string' && RAID_KEY_RE.test(k)).slice(-RAIDS_HELD)
+    : [];
   if (rd.length) /** @type {any} */ (out).rd = rd;
   if (Array.isArray(o.ro) && o.ro.length === SKILL_COUNT && o.ro.every(count))
     out.ro = [.../** @type {number[]} */ (o.ro)];
@@ -237,7 +239,12 @@ export const HELD_LOITER_HOURS_MOST = 12;
 export const HELD_LOITER_SECONDS_PER_HOUR = 1.25;
 /** Whether `m` is a loiter a page tells: whole hours, one to the most. @param {any} m */
 export const loiterFrameOk = (m) =>
-  !!m && typeof m === 'object' && Number.isSafeInteger(m.h) && m.h >= 1 && m.h <= HELD_LOITER_HOURS_MOST && (m.q === undefined || Number.isSafeInteger(m.q));
+  !!m &&
+  typeof m === 'object' &&
+  Number.isSafeInteger(m.h) &&
+  m.h >= 1 &&
+  m.h <= HELD_LOITER_HOURS_MOST &&
+  (m.q === undefined || Number.isSafeInteger(m.q));
 /** Whether live time enough has passed since the last loiter taken for one of `hours` to have run on a page: a
  *  loiter takes that long to play, so a page that plays one is never refused. @param {Held} held @param {number} hours */
 export const loiterHeldOpen = (held, hours) =>

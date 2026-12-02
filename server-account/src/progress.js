@@ -164,7 +164,9 @@ export async function setProgressConfig(db, value, nowS, by) {
   if (!config) return null;
   const was = await db.prepare("SELECT value FROM realm_config WHERE key = 'progress'").first();
   await db
-    .prepare("INSERT INTO realm_config (key, value, at, by) VALUES ('progress', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by")
+    .prepare(
+      "INSERT INTO realm_config (key, value, at, by) VALUES ('progress', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
+    )
     .bind(JSON.stringify(config), nowS, by)
     .run();
   forgetProgressConfig(db);

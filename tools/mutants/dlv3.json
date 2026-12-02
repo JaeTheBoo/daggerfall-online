@@ -661,8 +661,8 @@
   {
     "name": "DLV3-room-blow-pose-unread",
     "file": "server/src/delveRoom.js",
-    "old": "?? foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose });",
-    "new": "?? foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose: [site.x, site.y, site.z] });",
+    "old": "        foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose });",
+    "new": "        foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose: [site.x, site.y, site.z] });",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]
@@ -995,8 +995,8 @@
   {
     "name": "DLV3-host-blow-at-home",
     "file": "src/scenes/delve/delveHost.js",
-    "old": "      if (online() && terms)\n        return sendDelveWord({",
-    "new": "      if (false)\n        return sendDelveWord({",
+    "old": "      if (online() && terms)",
+    "new": "      if (false)",
     "tests": [
       "test/scenes/delve/dlv3_online.test.js"
     ]
@@ -1346,8 +1346,8 @@
   {
     "name": "DLV3-room-plan-unnamed",
     "file": "server/src/delveRoom.js",
-    "old": "  return { t: 'dv', k: 'dl', ph: P.h, i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me, ...(bb ? { bb: 1 } : {}) };",
-    "new": "  return { t: 'dv', k: 'dl', i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me, ...(bb ? { bb: 1 } : {}) };",
+    "old": "  return {\n    t: 'dv',\n    k: 'dl',\n    ph: P.h,\n    i: site.i,\n    ...rest,\n    ...or,\n    rs: restLeft(rec, site, now),\n    me,\n    ...(bb ? { bb: 1 } : {}),\n  }; // `ph`: the state's own `h` is its pieces' health",
+    "new": "  return { t: 'dv', k: 'dl', i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me, ...(bb ? { bb: 1 } : {}) }; // `ph`: the state's own `h` is its pieces' health",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]

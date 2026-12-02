@@ -123,15 +123,39 @@ function takeOf(v) {
     )
     .slice(0, QUEST_ITEMS_MAX);
   const r = (Array.isArray(o.r) ? o.r : [])
-    .filter((e) => Array.isArray(e) && e.length === 3 && QUEST_SYMBOL_RE.test(e[0]) && regardOk(e[1]) && within(e[2], 1000))
+    .filter(
+      (e) => Array.isArray(e) && e.length === 3 && QUEST_SYMBOL_RE.test(e[0]) && regardOk(e[1]) && within(e[2], 1000),
+    )
     .slice(0, QUEST_ITEMS_MAX);
   // a script's `legal repute` lines given by amount and how often, and the gains kept for the take's steps (questLegal.js)
-  const lg = (Array.isArray(o.lg) ? o.lg : []).filter((e) => Array.isArray(e) && e.length === 2 && legalOk(e[0]) && within(e[1], 1000)).slice(0, QUEST_ITEMS_MAX);
+  const lg = (Array.isArray(o.lg) ? o.lg : [])
+    .filter((e) => Array.isArray(e) && e.length === 2 && legalOk(e[0]) && within(e[1], 1000))
+    .slice(0, QUEST_ITEMS_MAX);
   // what each minted piece arrives with, as the judge made it: whether it is known, and its wear
   const pk = (Array.isArray(o.pk) ? o.pk : [])
-    .filter((e) => Array.isArray(e) && e.length === 3 && NAME_RE.test(e[0]) && (e[1] === 0 || e[1] === 1) && Number.isSafeInteger(e[2]) && e[2] >= -1 && e[2] <= 1_000_000)
+    .filter(
+      (e) =>
+        Array.isArray(e) &&
+        e.length === 3 &&
+        NAME_RE.test(e[0]) &&
+        (e[1] === 0 || e[1] === 1) &&
+        Number.isSafeInteger(e[2]) &&
+        e[2] >= -1 &&
+        e[2] <= 1_000_000,
+    )
     .slice(0, QUEST_ITEMS_MAX);
-  const lk = (Array.isArray(o.lk) ? o.lk : []).filter((e) => Array.isArray(e) && e.length === 2 && legalOk(e[0]) && e[0] > 0 && typeof e[1] === 'string' && e[1].length > 0 && e[1].length <= ROOM_MAX).slice(0, QUEST_ITEMS_MAX);
+  const lk = (Array.isArray(o.lk) ? o.lk : [])
+    .filter(
+      (e) =>
+        Array.isArray(e) &&
+        e.length === 2 &&
+        legalOk(e[0]) &&
+        e[0] > 0 &&
+        typeof e[1] === 'string' &&
+        e[1].length > 0 &&
+        e[1].length <= ROOM_MAX,
+    )
+    .slice(0, QUEST_ITEMS_MAX);
   return {
     s: o.s,
     n: o.n,
@@ -164,20 +188,45 @@ function takeOf(v) {
  *  @param {unknown} v @returns {[string, any][]} */
 const keptPiecesOf = (v) =>
   (Array.isArray(v) ? v : [])
-    .filter((e) => Array.isArray(e) && e.length === 2 && NAME_RE.test(e[0]) && record(e[1]) && KEPT_ID_RE.test(e[1].uid) && typeof e[1].questKey === 'string')
+    .filter(
+      (e) =>
+        Array.isArray(e) &&
+        e.length === 2 &&
+        NAME_RE.test(e[0]) &&
+        record(e[1]) &&
+        KEPT_ID_RE.test(e[1].uid) &&
+        typeof e[1].questKey === 'string',
+    )
     .slice(0, QUEST_ITEMS_MAX)
     .map((e) => /** @type {[string, any]} */ ([e[0], e[1]]));
 /** `v` as the stacks a take keeps for its steps (questKeptPieces.js): symbol, the stack's record, how many.
  *  @param {unknown} v @returns {[string, any, number][]} */
 const keptStacksOf = (v) =>
   (Array.isArray(v) ? v : [])
-    .filter((e) => Array.isArray(e) && e.length === 3 && NAME_RE.test(e[0]) && record(e[1]) && typeof e[1].questKey === 'string' && within(e[2], 65_535) && e[2] > 0)
+    .filter(
+      (e) =>
+        Array.isArray(e) &&
+        e.length === 3 &&
+        NAME_RE.test(e[0]) &&
+        record(e[1]) &&
+        typeof e[1].questKey === 'string' &&
+        within(e[2], 65_535) &&
+        e[2] > 0,
+    )
     .slice(0, QUEST_ITEMS_MAX)
     .map((e) => /** @type {[string, any, number]} */ ([e[0], e[1], e[2]]));
 /** `v` as the gold claims a take keeps for its steps (questKept.js): id, reward, coin. @param {unknown} v @returns {[string, string, number][]} */
 const keptOf = (v) =>
   (Array.isArray(v) ? v : [])
-    .filter((e) => Array.isArray(e) && e.length === 3 && KEPT_ID_RE.test(e[0]) && (e[1] === '*' || NAME_RE.test(e[1])) && within(e[2], 1_000_000_000) && e[2] > 0)
+    .filter(
+      (e) =>
+        Array.isArray(e) &&
+        e.length === 3 &&
+        KEPT_ID_RE.test(e[0]) &&
+        (e[1] === '*' || NAME_RE.test(e[1])) &&
+        within(e[2], 1_000_000_000) &&
+        e[2] > 0,
+    )
     .slice(0, QUEST_ITEMS_MAX + 1)
     .map((e) => /** @type {[string, string, number]} */ ([e[0], e[1], e[2]]));
 const KEPT_ID_RE = /^[0-9a-f]{16}$/;
@@ -193,7 +242,12 @@ export function stepsOf(v) {
   if (!Array.isArray(v) || v.length === 0 || v.length > STEPS_TERMS_MAX) return null;
   const terms = [];
   for (const t of v) {
-    if (!Array.isArray(t) || t.length > STEPS_ATOMS_MAX || !t.every((a) => typeof a === 'string' && STEP_ATOM_RE.test(a))) return null;
+    if (
+      !Array.isArray(t) ||
+      t.length > STEPS_ATOMS_MAX ||
+      !t.every((a) => typeof a === 'string' && STEP_ATOM_RE.test(a))
+    )
+      return null;
     terms.push([...t]);
   }
   return terms;
@@ -211,7 +265,8 @@ function stepsBookOf(v) {
   return Object.keys(out).length ? out : null;
 }
 /** `v` as the foe kinds a take keeps: distinct, each a kind's id. @param {unknown} v @returns {number[]} */
-const foesOf = (v) => [...new Set((Array.isArray(v) ? v : []).filter((t) => within(t, 65_535)))].slice(0, QUEST_FOES_MAX);
+const foesOf = (v) =>
+  [...new Set((Array.isArray(v) ? v : []).filter((t) => within(t, 65_535)))].slice(0, QUEST_FOES_MAX);
 /**
  * The book: seed `sd`, next roll `n`, takes `t`, ended keys `dn`, `ad`, the scripts whose named piece was taken `nm`,
  * the endings whose gear was paid on the page's word alone `eg` (`script|ending`, questWatchedPaid).
@@ -242,9 +297,13 @@ export function questBookOf(v) {
     .filter((k) => typeof k === 'string' && k.length <= 64)
     .slice(-QUEST_DONE_MAX);
   if (dn.length) out.dn = [...dn];
-  const nm = [...new Set((Array.isArray(o.nm) ? o.nm : []).filter((s) => typeof s === 'string' && NAME_RE.test(s)))].slice(-QUEST_NAMED_MAX);
+  const nm = [
+    ...new Set((Array.isArray(o.nm) ? o.nm : []).filter((s) => typeof s === 'string' && NAME_RE.test(s))),
+  ].slice(-QUEST_NAMED_MAX);
   if (nm.length) out.nm = nm;
-  const eg = [...new Set((Array.isArray(o.eg) ? o.eg : []).filter((k) => typeof k === 'string' && WATCHED_RE.test(k)))].slice(-QUEST_WATCHED_MAX);
+  const eg = [
+    ...new Set((Array.isArray(o.eg) ? o.eg : []).filter((k) => typeof k === 'string' && WATCHED_RE.test(k))),
+  ].slice(-QUEST_WATCHED_MAX);
   if (eg.length) out.eg = eg;
   return Object.keys(out).length ? out : null;
 }
@@ -276,7 +335,9 @@ export const questFrameOk = (m) =>
   record(m) &&
   count(m.q) &&
   NAME_RE.test(m.s) &&
-  ((m.k === 'end' && (m.ok === undefined || m.ok === 0 || m.ok === 1) && (m.o === undefined || QUEST_OUTCOME_RE.test(m.o))) ||
+  ((m.k === 'end' &&
+    (m.ok === undefined || m.ok === 0 || m.ok === 1) &&
+    (m.o === undefined || QUEST_OUTCOME_RE.test(m.o))) ||
     (m.k === 'rep' && QUEST_SYMBOL_RE.test(m.p) && regardOk(m.v) && within(m.f, 1_000_000) && m.f > 0) ||
     (m.k === 'law' && legalOk(m.v)) ||
     (m.k === 'take' &&
@@ -308,11 +369,23 @@ export function takeRefused(book, s, n) {
  * @param {{ s: string, n: number, at: number, gold?: Record<string, number>, prints?: Record<string, [string, number, number?, number?]>, f?: number, foes?: number[], steps?: unknown, room?: string | null, lv?: number }} take
  * @returns {QuestBook}
  */
-export function questTaken(book, { s, n, at, gold = {}, prints = {}, f = 0, foes = [], steps = null, room = null, lv = 0 }) {
+export function questTaken(
+  book,
+  { s, n, at, gold = {}, prints = {}, f = 0, foes = [], steps = null, room = null, lv = 0 },
+) {
   const b = questBookOf(book) ?? {};
   // the kinds a kill counts for: those the steps name, or where they name none the foes the script declares
   const st = stepsBookOf(steps);
-  const named = st ? [...new Set(Object.values(st).flat(2).filter((a) => a.startsWith('k')).map((a) => Number(a.slice(1))))] : foes;
+  const named = st
+    ? [
+        ...new Set(
+          Object.values(st)
+            .flat(2)
+            .filter((a) => a.startsWith('k'))
+            .map((a) => Number(a.slice(1))),
+        ),
+      ]
+    : foes;
   const t = takeOf({
     s,
     n,
@@ -369,9 +442,10 @@ export function questStepsWanted(take, sym, rooms) {
   const kt = take.kt ?? [];
   if (!take.st) return `a kill of one of ${JSON.stringify(take.fo ?? [])}, has ${JSON.stringify(kt)}`;
   const terms = sym === '*' ? Object.values(take.st).flat(1) : (take.st[sym] ?? []);
-  const missing = terms
-    .map((term) => term.filter((a) => !questStepsDone({ ...take, st: { x: [[a]] } }, 'x', rooms)))
-    .sort((a, b) => a.length - b.length)[0] ?? [];
+  const missing =
+    terms
+      .map((term) => term.filter((a) => !questStepsDone({ ...take, st: { x: [[a]] } }, 'x', rooms)))
+      .sort((a, b) => a.length - b.length)[0] ?? [];
   const said = missing.map((a) => (a === 'q' ? `q (took in ${take.tr}, sits in ${JSON.stringify(rooms)})` : a));
   return `${said.join(' and ') || 'nothing'}; kills held ${JSON.stringify(kt)}`;
 }
@@ -385,7 +459,9 @@ export const GUILD_INITIATIONS = Object.freeze(['O0A0AL00', 'L0A01L00']);
  */
 export function questStepsAllDone(take, rooms) {
   if (!take) return false;
-  return take.st ? Object.keys(take.st).every((sym) => questStepsDone(take, sym, rooms)) : questStepsDone(take, '*', rooms);
+  return take.st
+    ? Object.keys(take.st).every((sym) => questStepsDone(take, sym, rooms))
+    : questStepsDone(take, '*', rooms);
 }
 /**
  * `book` after the game server told a kill of foe kind `t`: the oldest take that counts a kill of that kind and has
@@ -395,7 +471,10 @@ export function questKilled(book, t) {
   const b = questBookOf(book);
   const at = (b?.t ?? []).findIndex((take) => (take.fo ?? []).includes(t) && !(take.kt ?? []).includes(t));
   if (!b || at < 0) return b;
-  return questBookOf({ ...b, t: (b.t ?? []).map((take, i) => (i === at ? { ...take, kt: [...(take.kt ?? []), t] } : take)) });
+  return questBookOf({
+    ...b,
+    t: (b.t ?? []).map((take, i) => (i === at ? { ...take, kt: [...(take.kt ?? []), t] } : take)),
+  });
 }
 /**
  * `book` after the relay seated the character in `room`: each open take marks another building than its own seat,
@@ -500,11 +579,27 @@ export function questWon(book, s, { prints, named, steps, rooms, wonGold = false
   const seated = seatedAt(rooms, take.tr);
   // and what the record already holds goes: a kill, a building or a dungeon sat in stay held
   const now = (/** @type {string} */ a) =>
-    a.startsWith('i:') || (a === 'q' && seated) || (a === 'b' && take.sb === 1) || (a === 'r' && take.so === 1) || (a === 'd' && take.sd === 1) || (a.startsWith('k') && (take.kt ?? []).includes(Number(a.slice(1))));
-  const left = terms.filter((term) => term.every((a) => !a.startsWith('i:') || packed(a))).map((term) => term.filter((a) => !now(a)));
-  const syms = Object.keys(prints).filter((sym) => NAME_RE.test(sym)).slice(0, QUEST_ITEMS_MAX);
+    a.startsWith('i:') ||
+    (a === 'q' && seated) ||
+    (a === 'b' && take.sb === 1) ||
+    (a === 'r' && take.so === 1) ||
+    (a === 'd' && take.sd === 1) ||
+    (a.startsWith('k') && (take.kt ?? []).includes(Number(a.slice(1))));
+  const left = terms
+    .filter((term) => term.every((a) => !a.startsWith('i:') || packed(a)))
+    .map((term) => term.filter((a) => !now(a)));
+  const syms = Object.keys(prints)
+    .filter((sym) => NAME_RE.test(sym))
+    .slice(0, QUEST_ITEMS_MAX);
   if (!left.length || !syms.length) return null;
-  const kinds = [...new Set(left.flat().filter((a) => a.startsWith('k')).map((a) => Number(a.slice(1))))];
+  const kinds = [
+    ...new Set(
+      left
+        .flat()
+        .filter((a) => a.startsWith('k'))
+        .map((a) => Number(a.slice(1))),
+    ),
+  ];
   const gold = goldKept(take, rooms);
   const won = takeOf({
     s: take.s,
@@ -521,10 +616,18 @@ export function questWon(book, s, { prints, named, steps, rooms, wonGold = false
     sd: take.sd,
     st: { ...(wonGold && gold ? gold.st : {}), ...Object.fromEntries(syms.map((sym) => [sym, left])) },
     p: syms.map((sym) => [sym, prints[sym][0], 1]),
-    pk: syms.map((sym) => [sym, prints[sym][2] === 1 ? 1 : 0, Number.isSafeInteger(prints[sym][3]) ? prints[sym][3] : -1]),
+    pk: syms.map((sym) => [
+      sym,
+      prints[sym][2] === 1 ? 1 : 0,
+      Number.isSafeInteger(prints[sym][3]) ? prints[sym][3] : -1,
+    ]),
   });
   if (!won) return null;
-  return questBookOf({ ...b, t: (b.t ?? []).map((x) => (x === take ? won : x)), dn: [...(b.dn ?? []), doneKey(take.s, take.n)].slice(-QUEST_DONE_MAX) });
+  return questBookOf({
+    ...b,
+    t: (b.t ?? []).map((x) => (x === take ? won : x)),
+    dn: [...(b.dn ?? []), doneKey(take.s, take.n)].slice(-QUEST_DONE_MAX),
+  });
 }
 
 /** The most endings a book keeps as paid on the page's word: far more than the scripts that have such an ending. */
@@ -536,7 +639,8 @@ const WATCHED_RE = /^[\w$-]{1,48}\|[\w-]{1,48}$/;
 export const questWatchedFree = (book, s, o) => !(questBookOf(book)?.eg ?? []).includes(`${s}|${o}`);
 /** `book` with ending `o` of script `s` paid on the page's word. @param {QuestBook | null} book @param {string} s
  *  @param {string} o @returns {QuestBook | null} */
-export const questWatchedPaid = (book, s, o) => questBookOf({ ...book, eg: [...(questBookOf(book)?.eg ?? []), `${s}|${o}`] });
+export const questWatchedPaid = (book, s, o) =>
+  questBookOf({ ...book, eg: [...(questBookOf(book)?.eg ?? []), `${s}|${o}`] });
 
 /** Whether an ending of script `s` may bear its name: its named piece was never taken, nor waits in an ended take.
  *  @param {QuestBook | null} book @param {string} s */
@@ -564,7 +668,10 @@ export function questRegarded(book, s, t, v) {
   const take = openOf(b?.t, s);
   if (!b || !take) return b;
   const n = questRegardGiven(take, t, v) + 1;
-  const r = [...(take.r ?? []).filter((e) => e[0] !== t || e[1] !== v), /** @type {[string, number, number]} */ ([t, v, n])];
+  const r = [
+    ...(take.r ?? []).filter((e) => e[0] !== t || e[1] !== v),
+    /** @type {[string, number, number]} */ ([t, v, n]),
+  ];
   return questBookOf({ ...b, t: (b.t ?? []).map((x) => (x === take ? { ...take, r } : x)) });
 }
 /**
@@ -594,7 +701,23 @@ export function questEnded(book, s, { won = false, rooms = [] } = {}) {
   const take = openOf(b?.t, s);
   if (!b || !take) return b;
   const gold = won ? goldKept(take, rooms) : null;
-  const after = gold ? takeOf({ s: take.s, n: take.n, at: take.at, w: 1, g: gold.g, kc: gold.kc, st: gold.st, fo: take.fo, kt: take.kt, tr: take.tr, sb: take.sb, so: take.so, sd: take.sd }) : null;
+  const after = gold
+    ? takeOf({
+        s: take.s,
+        n: take.n,
+        at: take.at,
+        w: 1,
+        g: gold.g,
+        kc: gold.kc,
+        st: gold.st,
+        fo: take.fo,
+        kt: take.kt,
+        tr: take.tr,
+        sb: take.sb,
+        so: take.so,
+        sd: take.sd,
+      })
+    : null;
   return questBookOf({
     ...b,
     t: (b.t ?? []).flatMap((t) => (t !== take ? [t] : after ? [after] : [])),

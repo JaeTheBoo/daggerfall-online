@@ -5,12 +5,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { magicWithoutFiles } from '../magicStandIn.mjs';
 import { questBookHeld } from '../../server/src/homeQuests.js';
 import { questKeyOf } from '../../src/net/realm/questBook.js';
 import { countGold } from '../../src/net/realm/homeChange.js';
 import { standHome, skew } from '../homeHarness.mjs';
 
 const judgeCtx = await judgeSetup({ arena2: process.env.ARENA2_PATH });
+
+magicWithoutFiles();
 const withJudge = (/** @type {any} */ env) =>
   Object.assign(env, {
     GS_JUDGE_KEY: 'k'.repeat(40),

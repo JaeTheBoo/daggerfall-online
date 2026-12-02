@@ -11,7 +11,14 @@ export const GIFT_KIND = 'gift';
 export const GIFT_GROUP = 'UselessItems2';
 /** The templates of the gifts' pieces (walletItem.js, iliacItems.js, cardWorthLaw.js, lockpickRow.js, gateSpoils.js),
  *  pinned by test. */
-export const GIFT_TEMPLATES = Object.freeze({ wallet: 580, binder: 582, card: 581, picks: 584, stones: 572, book: 577 });
+export const GIFT_TEMPLATES = Object.freeze({
+  wallet: 580,
+  binder: 582,
+  card: 581,
+  picks: 584,
+  stones: 572,
+  book: 577,
+});
 /** How many stones and picks a gift is (gateSpoils.js PORTAL_GIFT_STONES, lockpickItem.js LOCKPICK_KIT). */
 export const GIFT_STONES = 10;
 export const GIFT_PICKS = 5;
@@ -50,7 +57,9 @@ export const GIFT_LOCKPICKING = 13;
 /** Whether a class holds Lockpicking at all (lockpickItem.js careerPicksLocks). @param {any} save */
 const picksLocks = (save) => {
   const c = save?.career;
-  return !!c && [c.primarySkills, c.majorSkills, c.minorSkills].some((l) => Array.isArray(l) && l.includes(GIFT_LOCKPICKING));
+  return (
+    !!c && [c.primarySkills, c.majorSkills, c.minorSkills].some((l) => Array.isArray(l) && l.includes(GIFT_LOCKPICKING))
+  );
 };
 
 /**
@@ -63,7 +72,8 @@ export function giftPieceOf(name, it, save) {
   const t = it.templateIndex;
   if (name === 'wallet' || name === 'book') return t === GIFT_TEMPLATES[name] ? { id: `gift:${name}` } : null;
   if (name === 'stones') return t === GIFT_TEMPLATES.stones ? { id: 'gift:stones', n: GIFT_STONES } : null;
-  if (name === 'picks') return t === GIFT_TEMPLATES.picks && picksLocks(save) ? { id: 'gift:picks', n: GIFT_PICKS } : null;
+  if (name === 'picks')
+    return t === GIFT_TEMPLATES.picks && picksLocks(save) ? { id: 'gift:picks', n: GIFT_PICKS } : null;
   // the binder is the binder and its starter deck's cards, each kind of card a stack of its own
   if (t === GIFT_TEMPLATES.binder) return { id: 'gift:binder' };
   const n = t === GIFT_TEMPLATES.card && typeof it.card === 'string' ? DECK.get(it.card) : undefined;

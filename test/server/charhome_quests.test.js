@@ -4,11 +4,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { judgeSetup, judgeBody } from '../../game-server/src/actVerdict.js';
+import { magicWithoutFiles } from '../magicStandIn.mjs';
 import { questBookHeld } from '../../server/src/homeQuests.js';
 import { questKeyOf, questGoldLeft, QUEST_OLD, QUEST_SEED_RE, QUEST_ROLL_KIND } from '../../src/net/realm/questBook.js';
 import { standHome } from '../homeHarness.mjs';
 
 const judgeCtx = await judgeSetup({ arena2: process.env.ARENA2_PATH });
+
+magicWithoutFiles();
 /** The real judge behind a home's environment; `asks` keeps what it was asked. */
 const withJudge = (/** @type {any} */ env, /** @type {any[]} */ asks = []) =>
   Object.assign(env, {

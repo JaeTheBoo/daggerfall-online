@@ -13,8 +13,8 @@
   {
     "name": "STREET-court-seated-in-a-town",
     "file": "src/net/realm/actKinds.js",
-    "old": "  arrest: 'street',\n",
-    "new": "  arrest: 'town',\n",
+    "old": "  arrest: 'street',",
+    "new": "  arrest: 'town',",
     "tests": [
       "test/server/homecourt_street.test.js"
     ],
@@ -33,8 +33,8 @@
   {
     "name": "STREET-pixel-unread-by-the-frame",
     "file": "src/net/realm/actKinds.js",
-    "old": "  (a.o === undefined || worldPair(a.o)) &&\n",
-    "new": "",
+    "old": "  (a.o === undefined || worldPair(a.o)) &&\n  (a.c === undefined || lawCrimeOk(a.c)) &&",
+    "new": "  (a.c === undefined || lawCrimeOk(a.c)) &&",
     "tests": [
       "test/server/homecourt_street.test.js"
     ],
@@ -63,8 +63,8 @@
   {
     "name": "STREET-cell-not-a-crime-seat",
     "file": "src/net/realm/lawBook.js",
-    "old": "|world:-?\\d{1,3},-?\\d{1,3})$/;",
-    "new": ")$/;",
+    "old": "const SEAT_RE = /^(?:(?:town|interior):m\\d{1,10}(?:\\.[\\w~-]{1,40})?|world:-?\\d{1,3},-?\\d{1,3})$/;",
+    "new": "const SEAT_RE = /^(?:(?:town|interior):m\\d{1,10}(?:\\.[\\w~-]{1,40})?)$/;",
     "tests": [
       "test/server/homecourt_street.test.js"
     ],
@@ -73,8 +73,8 @@
   {
     "name": "STREET-building-and-cell-part-a-crime",
     "file": "src/net/realm/lawBook.js",
-    "old": "  !!book?.s && !streetAndPlace(book.s, room) && seatPlaceOf(room) !== seatPlaceOf(book.s);\n",
-    "new": "  !!book?.s && seatPlaceOf(room) !== seatPlaceOf(book.s);\n",
+    "old": "export const lawSeatLeaves = (book, room) =>\n  !!book?.s && !streetAndPlace(book.s, room) && seatPlaceOf(room) !== seatPlaceOf(book.s);",
+    "new": "export const lawSeatLeaves = (book, room) => !!book?.s && seatPlaceOf(room) !== seatPlaceOf(book.s);",
     "tests": [
       "test/server/homecourt_street.test.js"
     ],
@@ -83,8 +83,8 @@
   {
     "name": "STREET-trial-region-unread",
     "file": "src/net/realm/lawBook.js",
-    "old": "...(t.rg !== undefined ? { rg: t.rg } : {})",
-    "new": "",
+    "old": "  return ok\n    ? { n: t.n, c: t.c, s: t.s, y: t.y, f: t.f, d: t.d, fr: t.fr, ...(t.rg !== undefined ? { rg: t.rg } : {}) }\n    : null;",
+    "new": "  return ok ? { n: t.n, c: t.c, s: t.s, y: t.y, f: t.f, d: t.d, fr: t.fr } : null;",
     "tests": [
       "test/server/homecourt_street.test.js"
     ],

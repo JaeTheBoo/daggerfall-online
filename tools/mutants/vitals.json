@@ -819,8 +819,8 @@
   {
     "name": "BAND-bot-applies-no-fatigue-cut",
     "file": "tools/lib/playBot.mjs",
-    "old": "    if (this.entity.health > 0 && down.cf > 0) this.entity.fatigue = Math.max(0, this.entity.fatigue - down.cf);\n",
-    "new": "",
+    "old": "    if (this.entity.health > 0 && down.cf > 0) this.entity.fatigue = Math.max(0, this.entity.fatigue - down.cf);\n  }",
+    "new": "  }",
     "tests": [
       "test/tooling/playpools.test.js"
     ]

@@ -382,8 +382,8 @@
   {
     "name": "STAFF-PANEL3-PLAYERS-lists-developers-only",
     "file": "server-account/src/titles.js",
-    "old": "if (k.endsWith('_HANDLES'))",
-    "new": "if (k === 'DEVELOPER_HANDLES')",
+    "old": "    if (k.endsWith('_HANDLES')) for (const h of handleList(v)) out.add(h);",
+    "new": "    if (k === 'DEVELOPER_HANDLES') for (const h of handleList(v)) out.add(h);",
     "why": "a title list's handle not refused",
     "tests": [
       "test/server/staffpanel3players.test.js"
@@ -392,8 +392,8 @@
   {
     "name": "STAFF-PANEL3-PLAYERS-owner-keys-wrong-half",
     "file": "server-account/src/titles.js",
-    "old": "k === 'OWNER_KEYS' ? 0 : 1",
-    "new": "1",
+    "old": "        const h = pair.split(':')[k === 'OWNER_KEYS' ? 0 : 1]?.trim().toLowerCase();",
+    "new": "        const h = pair.split(':')[1]?.trim().toLowerCase();",
     "why": "an owner key read by its key, not its handle",
     "tests": [
       "test/server/staffpanel3players.test.js"

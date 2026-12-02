@@ -45,7 +45,12 @@ export const OWN_HELD_GROUPS = Object.freeze({
 export function heldGroupsOf(text) {
   const words = String(text ?? '')
     .split(',')
-    .map((w) => w.split(':').map((x) => x.trim()).join(':'));
+    .map((w) =>
+      w
+        .split(':')
+        .map((x) => x.trim())
+        .join(':'),
+    );
   return Object.keys(OWN_HELD_GROUPS).filter((g) => words.includes(`${g}:server`));
 }
 /** Whether `w` is a held group's word: `group:server` or `group:page`. @param {string} w */
@@ -59,7 +64,18 @@ const heldWord = (w) => {
  *  its death took (deathToll.js). A mate's kill the seat stood in the fight of (`beside`) moves none either: it earns
  *  the bounty and the mark it holds (server/src/homeEarned.js). A piece's wear a big boss's cast spent (`spent`: its
  *  id, its record's wear and the wear left) moves none: its home holds it as told wear (pieceBook.js wearSpent). */
-export const OWN_EVENT_KINDS = Object.freeze(['crime', 'loot', 'use', 'kill', 'death', ...SEAT_EVENT_KINDS, 'wear', 'raised', 'beside', 'spent']);
+export const OWN_EVENT_KINDS = Object.freeze([
+  'crime',
+  'loot',
+  'use',
+  'kill',
+  'death',
+  ...SEAT_EVENT_KINDS,
+  'wear',
+  'raised',
+  'beside',
+  'spent',
+]);
 /** The most differences one comparison lists in a group; past it the group says how many more. */
 export const OWN_DIFF_MAX = 64;
 /**
@@ -220,7 +236,8 @@ export function ownEventValid(ev) {
   // the set the seat wears now, by its pieces' ids, and the seat that wore it
   if (ev.k === 'wear') return wornListOk(ev.worn) && seatNonceOk(ev.n);
   // a piece's wear a boss's cast spent: only ever a fall from its record's
-  if (ev.k === 'spent') return typeof ev.u === 'string' && PIECE_UID_RE.test(ev.u) && whole(ev.c) && whole(ev.w) && ev.w < ev.c;
+  if (ev.k === 'spent')
+    return typeof ev.u === 'string' && PIECE_UID_RE.test(ev.u) && whole(ev.c) && whole(ev.w) && ev.w < ev.c;
   // a crime the game server saw the seat do (lawBook.js), and 1 when a watchman fell to it
   if (ev.k === 'crime') return lawCrimeOk(ev.c) && (ev.w === undefined || ev.w === 1);
   return true;
@@ -371,13 +388,17 @@ export function ownGroupsApart(held, copy) {
  */
 export function ownModeRefusal(text) {
   // a held group's words are read by heldGroupsOf, and the rest as the copy's groups
-  const own = String(text ?? '').split(',').filter((w) => !heldWord(w));
+  const own = String(text ?? '')
+    .split(',')
+    .filter((w) => !heldWord(w));
   if (own.length < String(text ?? '').split(',').length) text = own.join(',') || 'page';
   const words = String(text ?? '')
     .split(',')
     .map((w) => w.split(':').map((x) => x.trim()));
   // `server` only where the server keeps a count of its own, and never for every group at once
-  const unheld = words.some(([g, m]) => (m === undefined ? g === 'server' : m === 'server' && !OWN_SERVER_GROUPS.includes(g)));
+  const unheld = words.some(([g, m]) =>
+    m === undefined ? g === 'server' : m === 'server' && !OWN_SERVER_GROUPS.includes(g),
+  );
   if (unheld) return `ownMode's server is for ${OWN_SERVER_GROUPS.join(', ')} alone, as group:server`;
   const known = words.every(([g, m, ...rest]) =>
     rest.length ? false : m === undefined ? OWN_MODES.includes(g) : OWN_GROUPS.includes(g) && OWN_MODES.includes(m),

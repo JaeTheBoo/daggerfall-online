@@ -357,8 +357,8 @@
   {
     "name": "SCHOOLS3-the-shield-uncapped",
     "file": "src/systems/arcanePowers.js",
-    "old": "            Math.round(\n              k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n            ),",
-    "new": "            Math.round(k * landed * N.aegisBolt.times),",
+    "old": "      if (landed > 0)\n        acts.onMe(\n          'battlemage',\n          Math.max(\n            1,\n            Math.round(\n              k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n            ),\n          ),\n        );",
+    "new": "      if (landed > 0) acts.onMe('battlemage', Math.max(1, Math.round(k * landed * N.aegisBolt.times)));",
     "tests": [
       "test/systems/schools_arcane.test.js"
     ]

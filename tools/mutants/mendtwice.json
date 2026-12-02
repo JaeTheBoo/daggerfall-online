@@ -1,12 +1,12 @@
 [
- {
-  "name": "MEND-second-bottle-from-the-wear-told",
-  "file": "src/net/realm/mendLaw.js",
-  "old": "    const have = paid !== null && wearOk(told) && paid > told ? paid : told;\n",
-  "new": "    const have = told;\n",
-  "tests": [
-   "test/server/charhome_mends.test.js"
-  ],
-  "why": "two bottles of oil poured before a save count as one, the lantern is set back, and both bottles are lost"
- }
+  {
+    "name": "MEND-second-bottle-from-the-wear-told",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "    const have = paid !== null && wearOk(told) && paid > told ? paid : told;",
+    "new": "    const have = told;",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ],
+    "why": "two bottles of oil poured before a save count as one, the lantern is set back, and both bottles are lost"
+  }
 ]

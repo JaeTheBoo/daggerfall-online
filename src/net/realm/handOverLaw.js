@@ -18,12 +18,15 @@ export const unprovedKeptOf = (env) => env?.UNPROVED === 'keep';
 /** How strict the gate is, as the process's own setting says: `on`, `log`, or `off`. @param {any} env */
 export const handOverModeOf = (env) => (env?.HANDOVER === 'on' || env?.HANDOVER === 'log' ? env.HANDOVER : 'off');
 
-const whole = (/** @type {unknown} */ v) => (Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 ? /** @type {number} */ (v) : 0);
+const whole = (/** @type {unknown} */ v) =>
+  Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 ? /** @type {number} */ (v) : 0;
 
 /** The gold a save holds that could be handed on: coin, letters and its accounts at the banks. @param {any} save */
 export function goldTotalOf(save) {
   const g = countGold(save);
-  const banks = Array.isArray(save?.bankAccounts) ? save.bankAccounts.reduce((/** @type {number} */ s, /** @type {any} */ a) => s + whole(a?.accountGold), 0) : 0;
+  const banks = Array.isArray(save?.bankAccounts)
+    ? save.bankAccounts.reduce((/** @type {number} */ s, /** @type {any} */ a) => s + whole(a?.accountGold), 0)
+    : 0;
   return g.c + g.p + banks;
 }
 
@@ -48,7 +51,8 @@ export function handOverGate(save) {
   return (after) => {
     const now = piecesOf(after);
     for (const uid of un) if (was.by.has(uid) && !now.by.has(uid)) return 'piece-unproved';
-    for (const [k, n] of uc) if ((now.counts.get(k) ?? 0) < Math.min(whole(n), was.counts.get(k) ?? 0)) return 'piece-unproved';
+    for (const [k, n] of uc)
+      if ((now.counts.get(k) ?? 0) < Math.min(whole(n), was.counts.get(k) ?? 0)) return 'piece-unproved';
     const left = goldTotalOf(after);
     return left < gold && left < ov ? 'gold-unproved' : null;
   };

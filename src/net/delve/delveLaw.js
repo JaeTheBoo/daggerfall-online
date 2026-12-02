@@ -818,7 +818,8 @@ export function breakSpots(site, led) {
 export function delvePieceReaches(led, site, acct, hit, ctx) {
   const pose = ctx.pose;
   if (led.p === DP.won || !ctx.party || !led.a[acct] || !ctx.inWard || !posed(pose)) return false;
-  if (!((led.kind === 'wellsprings' && led.p === DP.spring) || (led.kind === 'seals' && led.p === DP.work))) return false;
+  if (!((led.kind === 'wellsprings' && led.p === DP.spring) || (led.kind === 'seals' && led.p === DP.work)))
+    return false;
   const q = Number.isInteger(hit.j) ? breakSpots(site, led)[hit.j] : null;
   if (!q || !(led.hp[hit.j] > 0)) return false;
   const body = led.kind === 'seals' ? SEAL_R : SPRING_R;

@@ -83,8 +83,8 @@
   {
     "name": "SPECIAL-any-number-a-leader",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;\n",
-    "new": "  const leader = elite && e.leader ? e.leader : 0;\n",
+    "old": "  const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;",
+    "new": "  const leader = elite && e.leader ? e.leader : 0;",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -92,8 +92,8 @@
   {
     "name": "SPECIAL-a-leader-that-is-no-elite",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;\n",
-    "new": "  const leader = e?.leader === 1 || e?.leader === 2 ? e.leader : 0;\n",
+    "old": "  const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;",
+    "new": "  const leader = e?.leader === 1 || e?.leader === 2 ? e.leader : 0;",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "SPECIAL-the-colossus-worn-as-a-leader",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  if (leader === 2) promoteColossus(entity, { loot: false });\n  else if (leader) promoteRaidLeader(entity, { loot: false });\n",
-    "new": "  if (leader) promoteRaidLeader(entity, { loot: false });\n",
+    "old": "  if (leader === 2) promoteColossus(entity, { loot: false });\n  else if (leader) promoteRaidLeader(entity, { loot: false });",
+    "new": "  if (leader) promoteRaidLeader(entity, { loot: false });",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -110,8 +110,8 @@
   {
     "name": "SPECIAL-a-leader-uncrowned",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  else if (leader) promoteRaidLeader(entity, { loot: false });\n",
-    "new": "",
+    "old": "  else if (leader) promoteRaidLeader(entity, { loot: false });\n  if (elite || e?.traits > 0)",
+    "new": "  if (elite || e?.traits > 0)",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -119,8 +119,8 @@
   {
     "name": "SPECIAL-a-leaders-drop-worn",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  else if (leader) promoteRaidLeader(entity, { loot: false });\n",
-    "new": "  else if (leader) promoteRaidLeader(entity);\n",
+    "old": "  else if (leader) promoteRaidLeader(entity, { loot: false });",
+    "new": "  else if (leader) promoteRaidLeader(entity);",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "SPECIAL-the-colossus-drop-worn",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  if (leader === 2) promoteColossus(entity, { loot: false });\n",
-    "new": "  if (leader === 2) promoteColossus(entity);\n",
+    "old": "  if (leader === 2) promoteColossus(entity, { loot: false });",
+    "new": "  if (leader === 2) promoteColossus(entity);",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "SPECIAL-a-leaders-traits-an-elites",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "bossTraitsMost(leader > 0, leader === 2)",
-    "new": "bossTraitsMost(false)",
+    "old": "  if (elite || e?.traits > 0)\n    giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0, leader === 2)));",
+    "new": "  if (elite || e?.traits > 0) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(false)));",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "SPECIAL-the-colossus-traits-a-leaders",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "bossTraitsMost(leader > 0, leader === 2)",
-    "new": "bossTraitsMost(leader > 0)",
+    "old": "  if (elite || e?.traits > 0)\n    giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0, leader === 2)));",
+    "new": "  if (elite || e?.traits > 0) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0)));",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "SPECIAL-a-boss-unworn",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });\n",
-    "new": "",
+    "old": "  if (e?.boss && entity)\n    promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });\n  // a body that took the name as it stood wears the name's stamp alone, on its kind's own sheet",
+    "new": "  // a body that took the name as it stood wears the name's stamp alone, on its kind's own sheet",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -164,8 +164,8 @@
   {
     "name": "SPECIAL-a-boss-under-its-kinds-health",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });\n",
-    "new": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: e.boss.hp, loot: false });\n",
+    "old": "  if (e?.boss && entity)\n    promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });",
+    "new": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: e.boss.hp, loot: false });",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]
@@ -173,8 +173,8 @@
   {
     "name": "SPECIAL-a-boss-drop-worn",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });\n",
-    "new": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp) });\n",
+    "old": "  if (e?.boss && entity)\n    promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });",
+    "new": "  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp) });",
     "tests": [
       "test/server/gameserver_special.test.js"
     ]

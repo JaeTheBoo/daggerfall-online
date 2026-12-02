@@ -145,8 +145,8 @@
   {
     "name": "EQUIP-two-pieces-in-one-slot",
     "file": "src/net/realm/sheetSlice.js",
-    "old": "  wornPairsOk(worn) && new Set(/** @type {any[]} */ (worn).map((w) => w[1])).size === /** @type {any[]} */ (worn).length;",
-    "new": "  wornPairsOk(worn);",
+    "old": "export const wornListOk = (worn) =>\n  wornPairsOk(worn) &&\n  new Set(/** @type {any[]} */ (worn).map((w) => w[1])).size === /** @type {any[]} */ (worn).length;",
+    "new": "export const wornListOk = (worn) => wornPairsOk(worn);",
     "tests": [
       "test/systems/wearlaw.test.js"
     ]

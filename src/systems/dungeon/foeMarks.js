@@ -67,7 +67,9 @@ export const namedFoeLevelOf = (/** @type {number} */ named, /** @type {number} 
 
 /** The level an ally stands at: the one its maker named where that is lower than its asker's, never higher. */
 export const allyLevelOf = (/** @type {number|null|undefined} */ named, /** @type {number} */ askers) =>
-  Number.isInteger(named) && /** @type {number} */ (named) >= 1 ? Math.min(/** @type {number} */ (named), askers) : askers;
+  Number.isInteger(named) && /** @type {number} */ (named) >= 1
+    ? Math.min(/** @type {number} */ (named), askers)
+    : askers;
 
 /**
  * Puts a street or building foe's marks, and no loot, on the foe the game server built for its page's ask, as that
@@ -83,12 +85,15 @@ export function wearStreetMarks(entity, e) {
   const leader = elite && (e.leader === 1 || e.leader === 2) ? e.leader : 0;
   if (leader === 2) promoteColossus(entity, { loot: false });
   else if (leader) promoteRaidLeader(entity, { loot: false });
-  if (elite || e?.traits > 0) giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0, leader === 2)));
+  if (elite || e?.traits > 0)
+    giveBossTraits(entity, bossTraitsOfMask(e.traits ?? 0, bossTraitsMost(leader > 0, leader === 2)));
   // the wilds' scaling stands between an elite's mark and a champion's, as the street's build has it
   applyProgressionScaling(entity, e?.scaling ?? null);
   if (!elite) applyChampion(entity, e?.champion);
-  if (e?.boss && entity) promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });
+  if (e?.boss && entity)
+    promoteStaffBoss(entity, { hp: Math.max(Math.round(entity.maxHealth) || 1, e.boss.hp), loot: false });
   // a body that took the name as it stood wears the name's stamp alone, on its kind's own sheet
   if (e?.revenant && entity) (e.revenant.named === true ? stampRevenant : standRevenant)(entity, e.revenant);
-  if (entity && Number.isInteger(e?.side) && MOBILE_TEAMS[e.side] && MOBILE_TEAMS[e.side] !== 'PlayerAlly') entity.team = MOBILE_TEAMS[e.side];
+  if (entity && Number.isInteger(e?.side) && MOBILE_TEAMS[e.side] && MOBILE_TEAMS[e.side] !== 'PlayerAlly')
+    entity.team = MOBILE_TEAMS[e.side];
 }

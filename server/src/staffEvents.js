@@ -221,7 +221,9 @@ export async function takeStaffEventOrder(room, c, now) {
     const ask = staffAbyssAsk(c.ev);
     if (!ask) return { ok: false, why: 'abyss-lane' };
     const raised = await raiseAbyss(room, ask, now);
-    return raised.ok ? { ok: true, l: lookOf(room), w: await worldLook(room, now) } : { ok: false, why: `abyss-${raised.why}`, l: lookOf(room) };
+    return raised.ok
+      ? { ok: true, l: lookOf(room), w: await worldLook(room, now) }
+      : { ok: false, why: `abyss-${raised.why}`, l: lookOf(room) };
   }
   // look - THE REWARD: and the boards kept, by event; and the world's other events (staffWorld.js)
   return { ok: true, l: lookOf(room), bd: [...room._sevBoards], w: await worldLook(room, now) };

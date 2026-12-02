@@ -82,8 +82,8 @@
   {
     "name": "STAFF-CHARACTERS-hold-lapses",
     "file": "server-account/src/staffRealm.js",
-    "old": "const until = mode === 'hold' ? HOLD_KEPT_UNTIL : mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
-    "new": "const until = mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
+    "old": "    const until = mode === 'hold' ? HOLD_KEPT_UNTIL : mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
+    "new": "    const until = mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
     "why": "a hold is swept after 30 days and its piece lost",
     "tests": [
       "test/server/staffcharacters.test.js"
@@ -92,8 +92,8 @@
   {
     "name": "STAFF-CHARACTERS-revoke-kept",
     "file": "server-account/src/staffRealm.js",
-    "old": "const until = mode === 'hold' ? HOLD_KEPT_UNTIL : mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
-    "new": "const until = mode === 'hold' ? HOLD_KEPT_UNTIL : nowS + EVIDENCE_KEEP_S;",
+    "old": "    const until = mode === 'hold' ? HOLD_KEPT_UNTIL : mode === 'revoke' ? nowS : nowS + EVIDENCE_KEEP_S;",
+    "new": "    const until = mode === 'hold' ? HOLD_KEPT_UNTIL : nowS + EVIDENCE_KEEP_S;",
     "why": "a revoked piece can be put back",
     "tests": [
       "test/server/staffcharacters.test.js"
@@ -102,8 +102,8 @@
   {
     "name": "STAFF-CHARACTERS-revoke-unpreviewed",
     "file": "server-account/src/staffRealm.js",
-    "old": "const acting = mode === 'hold' || body.confirm === true;",
-    "new": "const acting = mode !== 'take' || body.confirm === true;",
+    "old": "    const acting = mode === 'hold' || body.confirm === true;",
+    "new": "    const acting = mode !== 'take' || body.confirm === true;",
     "why": "a revoke acts before staff saw the piece",
     "tests": [
       "test/server/staffcharacters.test.js"
@@ -112,7 +112,7 @@
   {
     "name": "STAFF-CHARACTERS-release-equipped",
     "file": "server-account/src/staffRealm.js",
-    "old": "if (releasing && piece && typeof piece === 'object') delete piece.equipSlot;",
+    "old": "    if (releasing && piece && typeof piece === 'object') delete piece.equipSlot;",
     "new": "",
     "why": "a released piece comes back equipped",
     "tests": [
@@ -122,8 +122,8 @@
   {
     "name": "STAFF-CHARACTERS-release-any-removal",
     "file": "server-account/src/staffRealm.js",
-    "old": "if (!ev || (releasing && parse(ev.detail)?.hold !== true)) return { error: 'staff-evidence' };",
-    "new": "if (!ev) return { error: 'staff-evidence' };",
+    "old": "    if (!ev || (releasing && parse(ev.detail)?.hold !== true)) return { error: 'staff-evidence' };",
+    "new": "    if (!ev) return { error: 'staff-evidence' };",
     "why": "Release puts back a piece no hold kept",
     "tests": [
       "test/server/staffcharacters.test.js"

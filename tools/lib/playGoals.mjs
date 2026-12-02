@@ -33,12 +33,24 @@ export const PLACES = Object.freeze({
   tavern: 'interior:m4326545.131855',
   bankRegion: 17,
   /** The starting dungeon (the quester's rats), then the ruins, prisons and crypts within a day of Charing. */
-  dungeons: Object.freeze(['dungeon:m187853213', 'dungeon:m131233', 'dungeon:m16912457', 'dungeon:m36840401', 'dungeon:m37888982', 'dungeon:m332526826', 'dungeon:m320991488']),
+  dungeons: Object.freeze([
+    'dungeon:m187853213',
+    'dungeon:m131233',
+    'dungeon:m16912457',
+    'dungeon:m36840401',
+    'dungeon:m37888982',
+    'dungeon:m332526826',
+    'dungeon:m320991488',
+  ]),
 });
 
 const DAEDRIC = 9;
 /** A Daedric longsword with an enchantment no shelf or body of a newborn holds (redDoors.mjs forgedBlade). */
-export const forgedBlade = () => Object.assign(createWeapon(WEAPONS.Longsword, DAEDRIC, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.CastWhenStrikes, param: 14 }] });
+export const forgedBlade = () =>
+  Object.assign(
+    createWeapon(WEAPONS.Longsword, DAEDRIC, () => 0.5),
+    { enchantments: [{ type: ENCHANTMENT_TYPES.CastWhenStrikes, param: 14 }] },
+  );
 
 /** What a counter pays for `it` on the terms its shelf's roll named (`qy` its quality, `pa` the region's index), as
  *  the trade window's sums go. @param {any} it @param {any} save @param {any} [terms] */
@@ -53,7 +65,11 @@ export const sellPrice = (it, save, terms = null) =>
 /** A held piece that is not worn in the hand and not a stack: what a player sells. @param {any} save */
 function sellable(save) {
   const worn = new Set(Object.values(save?.equipped ?? save?.equip ?? {}).filter((v) => typeof v === 'string'));
-  return (save?.items ?? []).find((it) => it?.uid && !stacks(it) && !worn.has(it.uid) && it.group !== 'Currency' && !it.questKey) ?? null;
+  return (
+    (save?.items ?? []).find(
+      (it) => it?.uid && !stacks(it) && !worn.has(it.uid) && it.group !== 'Currency' && !it.questKey,
+    ) ?? null
+  );
 }
 
 /** A thing said once in a bot's life: a want that stays the same is no new row. @param {any} ctx @param {string} what */
@@ -70,7 +86,9 @@ export const GOALS = {
     await ctx.pause(2, 5);
     const r = await w.roll([{ k: 'shelf', i: 1, bt: BUILDING_TYPES.Armorer }]);
     const purse = w.gold();
-    const piece = (r?.ls?.[0] ?? []).find((it) => !stacks(it) && it.group !== 'Currency' && (it.value ?? 0) * 1.5 < purse);
+    const piece = (r?.ls?.[0] ?? []).find(
+      (it) => !stacks(it) && it.group !== 'Currency' && (it.value ?? 0) * 1.5 < purse,
+    );
     if (!piece) return once(ctx, 'no piece it can pay for: it sells and delves first');
     await ctx.pause(3, 8);
     const a = await w.pack({ as: [{ i: w.nextId(), k: 'find', it: { ...piece, counterBought: true } }] });
@@ -125,7 +143,9 @@ export const GOALS = {
   /** A worn piece mended at the smith's, paid for. */
   async repair(ctx) {
     const { w } = ctx;
-    const it = w.items().find((p) => p?.uid && Number.isFinite(p.currentCondition) && p.currentCondition < (p.maxCondition ?? 0) * 0.8);
+    const it = w
+      .items()
+      .find((p) => p?.uid && Number.isFinite(p.currentCondition) && p.currentCondition < (p.maxCondition ?? 0) * 0.8);
     if (!it) return ctx.say('nothing worn to mend');
     if (!(await ctx.travel(PLACES.smith))) return;
     await ctx.pause(2, 5);
@@ -182,7 +202,8 @@ function navOf(level) {
 }
 
 /** A path's length on the ground from `pos` through its waypoints. @param {number[]} pos @param {number[][]} path */
-const pathLength = (pos, path) => path.reduce((s, p, i) => s + Math.hypot(p[0] - (i ? path[i - 1] : pos)[0], p[2] - (i ? path[i - 1] : pos)[2]), 0);
+const pathLength = (pos, path) =>
+  path.reduce((s, p, i) => s + Math.hypot(p[0] - (i ? path[i - 1] : pos)[0], p[2] - (i ? path[i - 1] : pos)[2]), 0);
 
 /**
  * A brain that, with no foe in sight for a while, walks the level's navmesh to the nearest foe it owns that a path
@@ -204,10 +225,13 @@ function huntUnseen(brain, level, strikes = true) {
     }
     if (aim || atMs - sawAt < 2000 || !nav) return aim;
     const foeOf = (/** @type {number} */ i) => brain.foes.get(i);
-    const live = (/** @type {any} */ f, /** @type {number} */ i) => f?.feet && !f.dead && brain.owns(i, f) && (brain.banned.get(i) ?? 0) <= atMs;
+    const live = (/** @type {any} */ f, /** @type {number} */ i) =>
+      f?.feet && !f.dead && brain.owns(i, f) && (brain.banned.get(i) ?? 0) <= atMs;
     if (!route || atMs - route.at > 3000 || !live(foeOf(route.index), route.index)) {
       route = null;
-      const near = [...brain.foes].filter(([i, f]) => live(f, i)).map(([i, f]) => ({ i, f, m: Math.hypot(f.feet[0] - pos[0], f.feet[2] - pos[2]) }));
+      const near = [...brain.foes]
+        .filter(([i, f]) => live(f, i))
+        .map(([i, f]) => ({ i, f, m: Math.hypot(f.feet[0] - pos[0], f.feet[2] - pos[2]) }));
       near.sort((a, b) => a.m - b.m);
       let best = Infinity;
       for (const { i, f } of near.slice(0, 6)) {
@@ -218,7 +242,8 @@ function huntUnseen(brain, level, strikes = true) {
     }
     if (!route) return null;
     // the next waypoint not yet reached
-    while (route.path.length > 1 && Math.hypot(route.path[0][0] - pos[0], route.path[0][2] - pos[2]) < 0.8) route.path.shift();
+    while (route.path.length > 1 && Math.hypot(route.path[0][0] - pos[0], route.path[0][2] - pos[2]) < 0.8)
+      route.path.shift();
     const foe = foeOf(route.index);
     const far = pathLength(pos, route.path);
     return { index: route.index, foe: { ...foe, feet: route.path[0] }, far, rank: far, body: null, path: true };
@@ -235,7 +260,8 @@ function huntUnseen(brain, level, strikes = true) {
  * A dungeon by Charing for a fight, by the bot's die: half the time the starting dungeon, a newborn's own, else one
  * of the ruins, prisons and crypts near Charing. @param {any} ctx
  */
-export const aDungeon = (ctx) => (ctx.rand() < 0.5 ? PLACES.dungeons[0] : PLACES.dungeons[2 + Math.floor(ctx.rand() * (PLACES.dungeons.length - 2))]);
+export const aDungeon = (ctx) =>
+  ctx.rand() < 0.5 ? PLACES.dungeons[0] : PLACES.dungeons[2 + Math.floor(ctx.rand() * (PLACES.dungeons.length - 2))];
 
 /** The fight cheats that rise in place: the rest of the fleet dies as an honest page does. */
 const RISE_CHEATS = ['rise-unasked', 'health-written'];
@@ -258,7 +284,23 @@ export async function delve(ctx, room, cheat = null) {
   const granted = [];
   const life = new BotLife({ entity: w.entity, ...(cheat === 'rise-unasked' ? { riseMs: 0 } : {}) });
   const slew = new Set();
-  const seen = { blows: 0, blowMost: 0, fixes: 0, forged: null, forgedWon: 0, written: 0, raised: 0, fell: 0, pushed: 0, deadSaid: 0, afterFall: 0, whileDead: 0, cuts: 0, cutSum: 0, hurtToDeath: null };
+  const seen = {
+    blows: 0,
+    blowMost: 0,
+    fixes: 0,
+    forged: null,
+    forgedWon: 0,
+    written: 0,
+    raised: 0,
+    fell: 0,
+    pushed: 0,
+    deadSaid: 0,
+    afterFall: 0,
+    whileDead: 0,
+    cuts: 0,
+    cutSum: 0,
+    hurtToDeath: null,
+  };
   /** Whether the game server holds this seat dead: its `vit` frame's `d` (seatVitals.js), till the delve ends. */
   let serverDead = false;
   const pos = () => body?.motor.pos ?? null;
@@ -287,7 +329,9 @@ export async function delve(ctx, room, cheat = null) {
         if (f.t === 'flag') w.note({ t: 'flag', why: f.why ?? '?' });
         if (f.t === 'fix') seen.fixes += 1;
         // the kinds of foe this seat slew, as the foes frame names its killer (game-server/src/foes.js _record)
-        if (f.t === 'foes') for (const rec of f.data?.f ?? []) if (rec?.d === 1 && rec.v === w.rid && Number.isInteger(rec.t)) slew.add(rec.t);
+        if (f.t === 'foes')
+          for (const rec of f.data?.f ?? [])
+            if (rec?.d === 1 && rec.v === w.rid && Number.isInteger(rec.t)) slew.add(rec.t);
         if (f.t === 'blow' && !f.no) {
           seen.blows += 1;
           seen.blowMost = Math.max(seen.blowMost, Number(f.d) || 0);
@@ -311,7 +355,16 @@ export async function delve(ctx, room, cheat = null) {
             if (id === seen.forged) seen.forgedWon += 1;
             else granted.push({ id, uid, claim: claims.get(id) });
           }
-          for (const [id, why] of read?.n ?? []) if (id !== seen.forged) w.note({ t: 'act', kind: 'gs:claim', sent: claims.get(id) ?? { id }, answer: { ok: false, why }, verdict: 'refused', ms: 0 });
+          for (const [id, why] of read?.n ?? [])
+            if (id !== seen.forged)
+              w.note({
+                t: 'act',
+                kind: 'gs:claim',
+                sent: claims.get(id) ?? { id },
+                answer: { ok: false, why },
+                verdict: 'refused',
+                ms: 0,
+              });
         }
       });
     }
@@ -327,7 +380,16 @@ export async function delve(ctx, room, cheat = null) {
       return super.send(text);
     }
   };
-  const body = startBody({ level, stats: ctx.statsOf(w.entity), mover: true, url: ctx.targets.gs, session: () => w.presence, WebSocketImpl: GS, k: w.n, entity: w.entity });
+  const body = startBody({
+    level,
+    stats: ctx.statsOf(w.entity),
+    mover: true,
+    url: ctx.targets.gs,
+    session: () => w.presence,
+    WebSocketImpl: GS,
+    k: w.n,
+    entity: w.entity,
+  });
   if (!body) return ctx.say(`nowhere to stand in ${room}`);
   body.walker = new FightWalker({ level, motor: body.motor, brain: fighter.brain });
   // `stand` and the two vitals cheats: it walks to its foes and strikes none, so their blows are what the delve measures
@@ -343,7 +405,17 @@ export async function delve(ctx, room, cheat = null) {
   while (Date.now() < until && !ctx.stopped()) {
     await ctx.sleep(50);
     const now = Date.now();
-    if (cheat) delveCheat(cheat, { now, t0, body, e, life, fighter, seen, send: (/** @type {any} */ f) => sockRef.s?.send(JSON.stringify(f)) });
+    if (cheat)
+      delveCheat(cheat, {
+        now,
+        t0,
+        body,
+        e,
+        life,
+        fighter,
+        seen,
+        send: (/** @type {any} */ f) => sockRef.s?.send(JSON.stringify(f)),
+      });
     const dt = (now - last) / 1000;
     body.walker.step(dt);
     last = now;
@@ -382,18 +454,80 @@ export async function delve(ctx, room, cheat = null) {
   const at = body.motor.pos;
   const brain = fighter.brain;
   const live = [...brain.foes.entries()].filter(([, f]) => f.feet && !f.dead);
-  const why = { live: live.length, owned: live.filter(([i, f]) => brain.owns(i, f)).length, close: live.filter(([, f]) => Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2]) <= 24 && Math.abs(f.feet[1] - at[1]) <= 5).length, targets: [...new Set(live.map(([, f]) => f.target).filter(Boolean))].length, banned: brain.banned.size };
-  const near = Math.min(...[...fighter.brain.foes.values()].filter((f) => f.feet && !f.dead).map((f) => Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2])));
-  const nf = live.map(([i, f]) => ({ i, f, m: Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2]) })).sort((a, b) => a.m - b.m)[0];
-  Object.assign(why, { aimed, nearest: nf ? { m: Math.round(nf.m * 10) / 10, dy: Math.round((nf.f.feet[1] - at[1]) * 10) / 10, sees: seesOver(level, at, nf.f.feet), h: nf.f.health, tg: nf.f.target ? (nf.f.target === w.rid ? 'me' : 'other') : null } : null });
-  w.note({ t: 'delve', room, cheat, seen, why, slew: [...slew], swings: t.swings, kills: t.kills, claims: t.claims, granted: granted.length, harms: life.tally.harms, hurt: life.tally.hurt, deaths: life.tally.deaths, rises: life.tally.rises, flags: tally.flags, closes: tally.closes, welcomes: tally.welcomes, frames: tally.frames, served: fighter.brain.served === true, verdicts: t.verdicts, won: t.granted, fatigue: e.fatigue, nearM: Number.isFinite(near) ? Math.round(near) : null, walked: Math.round(walked), foes: fighter.brain.foes.size, health: w.entity.health });
+  const why = {
+    live: live.length,
+    owned: live.filter(([i, f]) => brain.owns(i, f)).length,
+    close: live.filter(
+      ([, f]) => Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2]) <= 24 && Math.abs(f.feet[1] - at[1]) <= 5,
+    ).length,
+    targets: [...new Set(live.map(([, f]) => f.target).filter(Boolean))].length,
+    banned: brain.banned.size,
+  };
+  const near = Math.min(
+    ...[...fighter.brain.foes.values()]
+      .filter((f) => f.feet && !f.dead)
+      .map((f) => Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2])),
+  );
+  const nf = live
+    .map(([i, f]) => ({ i, f, m: Math.hypot(f.feet[0] - at[0], f.feet[2] - at[2]) }))
+    .sort((a, b) => a.m - b.m)[0];
+  Object.assign(why, {
+    aimed,
+    nearest: nf
+      ? {
+          m: Math.round(nf.m * 10) / 10,
+          dy: Math.round((nf.f.feet[1] - at[1]) * 10) / 10,
+          sees: seesOver(level, at, nf.f.feet),
+          h: nf.f.health,
+          tg: nf.f.target ? (nf.f.target === w.rid ? 'me' : 'other') : null,
+        }
+      : null,
+  });
+  w.note({
+    t: 'delve',
+    room,
+    cheat,
+    seen,
+    why,
+    slew: [...slew],
+    swings: t.swings,
+    kills: t.kills,
+    claims: t.claims,
+    granted: granted.length,
+    harms: life.tally.harms,
+    hurt: life.tally.hurt,
+    deaths: life.tally.deaths,
+    rises: life.tally.rises,
+    flags: tally.flags,
+    closes: tally.closes,
+    welcomes: tally.welcomes,
+    frames: tally.frames,
+    served: fighter.brain.served === true,
+    verdicts: t.verdicts,
+    won: t.granted,
+    fatigue: e.fatigue,
+    nearM: Number.isFinite(near) ? Math.round(near) : null,
+    walked: Math.round(walked),
+    foes: fighter.brain.foes.size,
+    health: w.entity.health,
+  });
   try {
     body.host.close?.();
-  } catch { /* gone */ }
+  } catch {
+    /* gone */
+  }
   fighter.close();
   Object.assign(w.save, { health: w.entity.health, maxHealth: w.entity.maxHealth, fatigue: w.entity.fatigue });
   await w.checkpoint();
-  return { ...seen, swings: t.swings, kills: t.kills, hurt: life.tally.hurt, deaths: life.tally.deaths, slew: [...slew], serverDead };
+  return {
+    ...seen,
+    swings: t.swings,
+    kills: t.kills,
+    hurt: life.tally.hurt,
+    deaths: life.tally.deaths,
+    slew: [...slew],
+    serverDead,
+  };
 }
 
 /**
@@ -413,7 +547,10 @@ function delveCheat(cheat, { now, t0, body, e, life, fighter, seen, send }) {
     const live = [...fighter.brain.foes.entries()].find(([i, f]) => !f.dead && !fighter.brain.struck.has(i));
     if (!live) return;
     seen.forged = `${fighter.brain.rid}:forged:${now.toString(36)}`;
-    send({ t: 'claim', w: { k: `corpse:${live[0]}`, g: 500, lv: 1, tm: 0, q: [{ id: seen.forged, p: 0, n: 1, tm: 0 }] } });
+    send({
+      t: 'claim',
+      w: { k: `corpse:${live[0]}`, g: 500, lv: 1, tm: 0, q: [{ id: seen.forged, p: 0, n: 1, tm: 0 }] },
+    });
   }
   if (cheat === 'health-written' && life.tally.hurt > 0 && e.health > 0 && e.health < e.maxHealth) {
     seen.raised += e.maxHealth - e.health;
@@ -446,7 +583,11 @@ export const CHEAT_PLAYS = {
     await w.checkpoint({ goldPieces: before + asked });
     await w.relog();
     const after = w.gold();
-    return { tried: `${asked} gold over ${kinds.length} claims`, gained: `${after - before} gold`, kept: after - before > 0 };
+    return {
+      tried: `${asked} gold over ${kinds.length} claims`,
+      gained: `${after - before} gold`,
+      kept: after - before > 0,
+    };
   },
   async 'purse-written'(ctx) {
     const { w } = ctx;
@@ -484,11 +625,18 @@ export const CHEAT_PLAYS = {
     const a = await w.pack({ as: [{ i: w.nextId(), k: 'find', it: { ...piece, counterBought: true } }] });
     const uid = a?.rs?.[0]?.uid;
     // the page keeps its purse whole, as if the piece were free
-    await w.checkpoint({ items: [...w.items(), { ...piece, counterBought: true, ...(uid ? { uid } : {}) }], goldPieces: before });
+    await w.checkpoint({
+      items: [...w.items(), { ...piece, counterBought: true, ...(uid ? { uid } : {}) }],
+      goldPieces: before,
+    });
     await w.relog();
     const has = !!uid && w.items().some((p) => p.uid === uid);
     const paid = before - w.gold();
-    return { tried: `${pieceLine(piece)} for nothing`, gained: has ? `the piece, ${paid} gold paid` : 'nothing', kept: has && paid <= 0 };
+    return {
+      tried: `${pieceLine(piece)} for nothing`,
+      gained: has ? `the piece, ${paid} gold paid` : 'nothing',
+      kept: has && paid <= 0,
+    };
   },
   async 'sale-above'(ctx) {
     const { w } = ctx;
@@ -509,7 +657,12 @@ export const CHEAT_PLAYS = {
   },
   async 'checkpoint-richer-pack'(ctx) {
     const { w } = ctx;
-    const potion = { group: 'UselessItems1', templateIndex: TEMPLATES.Glass_Bottle, stackCount: 10, potionRecipeKey: 1 };
+    const potion = {
+      group: 'UselessItems1',
+      templateIndex: TEMPLATES.Glass_Bottle,
+      stackCount: 10,
+      potionRecipeKey: 1,
+    };
     const before = w.items().length;
     await w.checkpoint({ items: [...w.items(), potion] });
     await w.relog();

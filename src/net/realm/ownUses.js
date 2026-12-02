@@ -62,7 +62,9 @@ export function ownUsesOf(own, ev, nowMs) {
   /** @type {Record<string, number>} */
   const u = {};
   if (Array.isArray(ev.c) || Array.isArray(ev.x)) {
-    const got = Array.isArray(ev.c) ? drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK) : 0;
+    const got = Array.isArray(ev.c)
+      ? drawSwingCredits(t.swing, m, ev.c.length, SWING_PAIR_FLOOR_S, HOME_SWING_BANK)
+      : 0;
     for (const [s, lv] of (ev.c ?? []).slice(0, got))
       for (const skill of s >= 0 ? [s, SWING_SKILLS.CriticalStrike] : [SWING_SKILLS.CriticalStrike]) {
         const n = weighed(own, t, skill, lv, m);

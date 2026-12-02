@@ -37,14 +37,16 @@
 
 import { CLIMATES, LOCATION_TYPES } from '../../formats/mapsFile.js';
 import { CLASSIC_ARGB, argbChannels } from '../town/townQuarters.js'; // VENDOR-HOUSES: classic's shop blue, the trader's house's fill
+import { isWaterPixel, buildMarkerModel, traceChains, TREELINE_BYTE, SNOWLINE_BYTE } from '../overworldModel.js';
 import {
-  isWaterPixel,
-  buildMarkerModel,
-  traceChains,
-  TREELINE_BYTE,
-  SNOWLINE_BYTE,
-} from '../overworldModel.js';
-import { simplifyChain, boundarySegments, linkSegments, roundCorners, inkChain, borderChains, regionCentroids } from './mapLines.js';
+  simplifyChain,
+  boundarySegments,
+  linkSegments,
+  roundCorners,
+  inkChain,
+  borderChains,
+  regionCentroids,
+} from './mapLines.js';
 import { getPixelColorIndex, FILTER_SRC } from '../travel/travelMapWindow.js'; // MAP-KEY: the classic's filter law and its four buttons, asked of - never copied
 import { GATE_RING_CSS, GATE_FILL_CSS } from '../gate/gateMapMark.js'; // WB1: the Oblivion Gate's ring, in the omen's own colours
 import { SERPENT_MAP_INK } from '../serpentMapMark.js'; // SERPENT1: the sea serpent's ring, in the sea's colours
@@ -442,7 +444,6 @@ export function penSolid(style) {
   const m = /^rgba\(\s*([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)\s*\)$/.exec(style);
   return m ? { solid: `rgb(${m[1]}, ${m[2]}, ${m[3]})`, alpha: Number(m[4]) } : { solid: style, alpha: 1 };
 }
-
 
 /** The high ground: every land pixel over the treeline, and whether
  *  it is over the snowline - the painter thins these by band. */

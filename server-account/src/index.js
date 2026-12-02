@@ -1085,7 +1085,7 @@ const service = {
         const asked = await staffGrantOf(ctx, env, request.headers.get(STAFF_SESSION_HEADER), 'metrics');
         if ('error' in asked) return no(asked.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (asked.error)] ?? 400, origin);
         const r = await metricsRead(ctx, path, url.searchParams);
-        return 'error' in r ? no(r.error, 400, origin) : json(r, 200, origin);
+        return 'error' in r ? no(r.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
       // STAFF-PANEL1 (staff.js): THE STAFF PANEL'S DOORS. None takes a game session - a game secret opens no staff door and a

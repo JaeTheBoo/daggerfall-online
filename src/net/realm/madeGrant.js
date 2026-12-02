@@ -50,10 +50,21 @@ export function madeGoodOk(w, g) {
   const stuff = g.length === 3 && g[0] === 'stuff' && named(g[1]) && int(g[2], 1, 1000);
   if (w === 'stores') return stuff;
   if (w === 'haul')
-    return stuff || (g.length === 3 && g[0] === 'fish' && typeof g[1] === 'string' && HAUL_KEY.test(g[1]) && int(g[2], 0, 255)) || (g.length === 2 && g[0] === 'mount' && named(g[1]));
+    return (
+      stuff ||
+      (g.length === 3 && g[0] === 'fish' && typeof g[1] === 'string' && HAUL_KEY.test(g[1]) && int(g[2], 0, 255)) ||
+      (g.length === 2 && g[0] === 'mount' && named(g[1]))
+    );
   if (w === 'temper')
-    return g.length === 4 && g[0] === 'temper' && named(g[1]) && int(g[2], 0, 4) && (g[3] === null || (typeof g[3] === 'string' && PROVENANCE.test(g[3])));
-  if (w === 'reforge') return g.length === 4 && g[0] === 'reforge' && named(g[1]) && int(g[2], 0, 64) && int(g[3], 0, 0xffffffff);
+    return (
+      g.length === 4 &&
+      g[0] === 'temper' &&
+      named(g[1]) &&
+      int(g[2], 0, 4) &&
+      (g[3] === null || (typeof g[3] === 'string' && PROVENANCE.test(g[3])))
+    );
+  if (w === 'reforge')
+    return g.length === 4 && g[0] === 'reforge' && named(g[1]) && int(g[2], 0, 64) && int(g[3], 0, 0xffffffff);
   return false;
 }
 
@@ -213,7 +224,13 @@ export function madeVerdict(book, heard, like, { nowS, one }) {
 export function madeWorn(book, was, it, n) {
   const b = pieceBookOf(book) ?? {};
   const uid = it?.uid;
-  if (typeof uid !== 'string' || !was || !(was.maxCondition > 0) || !wearOk(it.currentCondition) || !(it.maxCondition > 0))
+  if (
+    typeof uid !== 'string' ||
+    !was ||
+    !(was.maxCondition > 0) ||
+    !wearOk(it.currentCondition) ||
+    !(it.maxCondition > 0)
+  )
     return pieceBookOf(b);
   const told = (b.wr ?? []).find(([u]) => u === uid);
   const have = told ? told[1] : wearOk(was.currentCondition) ? was.currentCondition : null;

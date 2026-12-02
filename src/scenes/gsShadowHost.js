@@ -40,19 +40,14 @@ import { setGsPullSay } from './gsStaffPull.js';
 import { createMarkTell } from './gsMarkTell.js';
 import { createTripTell } from './gsTripTell.js';
 import { createGsRenownUp } from '../net/gsRenownUp.js';
+import { pageParam } from '../systems/pageQuery.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
 /** The motor's own ways of placing or pushing the body: each one re-anchors the server. */
 export const PLACEMENTS = Object.freeze(['spawn', 'pinFeet', 'carryBy', 'offsetOrigin', 'restoreFall', 'blowPush', 'blowKnockDown', 'techniqueLaunch']);
 
-const pageGs = () => {
-  try {
-    return new URLSearchParams(globalThis.location?.search ?? '').get('gs');
-  } catch {
-    return null;
-  }
-};
+const pageGs = () => pageParam('gs');
 
 /** The jump boost of the body's own skill and abilities, without a Jump spell: what the hello claims. */
 export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? JUMP_SPELL_MULTIPLIER : 0) : 1);
