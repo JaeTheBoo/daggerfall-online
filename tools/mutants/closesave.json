@@ -270,7 +270,7 @@
     "old": "          ' svc_seq = seq + 1,' +",
     "new": "          '' +",
     "tests": [
-      "test/tooling/realm_rollback.test.js"
+      "test/server/int2_judge.test.js"
     ]
   },
   {

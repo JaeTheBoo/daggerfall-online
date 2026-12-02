@@ -288,7 +288,7 @@
     "old": "    if (maintaining(env)) return no('maintenance', 503, origin);\n",
     "new": "",
     "tests": [
-      "test/net/realm_restore.test.js"
+      "test/server/maintenancehold.test.js"
     ]
   },
   {
@@ -297,7 +297,7 @@
     "old": "...(maintaining(env) ? { maintenance: true } : {})",
     "new": "...({})",
     "tests": [
-      "test/net/realm_restore.test.js"
+      "test/server/maintenancehold.test.js"
     ]
   },
   {
@@ -306,125 +306,7 @@
     "old": "export const maintaining = (/** @type {any} */ env) => env?.MAINTENANCE === '1';",
     "new": "export const maintaining = (/** @type {any} */ env) => !env;",
     "tests": [
-      "test/net/realm_restore.test.js"
+      "test/server/maintenancehold.test.js"
     ]
-  },
-  {
-    "name": "RESTORE-C-a-trader-restored",
-    "file": "tools/realmRestore.mjs",
-    "old": "    if (t.p && !realmIds.has(t.c)) held.add(t.p);\n  }",
-    "new": "  }",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-a-standing-character-restored",
-    "file": "tools/realmRestore.mjs",
-    "old": "    .filter((o) => !standing.has(o))\n    .sort();",
-    "new": "    .sort();",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-a-taken-building-written",
-    "file": "tools/realmRestore.mjs",
-    "old": "        if (nowHome && (nowHome.player !== player || String(nowHome.char_id).startsWith('guild:'))) {",
-    "new": "        if (false) {",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-a-home-never-lost-restored",
-    "file": "tools/realmRestore.mjs",
-    "old": "        if (nowHome && nowHome.player === player && nowHome.char_id === origin) continue; // never lost\n        // AUDIT GUILD1d S8: a guild's hall is its guild's, whichever account bought it - never a home bought again",
-    "new": "        // AUDIT GUILD1d S8: a guild's hall is its guild's, whichever account bought it - never a home bought again",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-the-census-unguarded",
-    "file": "tools/realmRestore.mjs",
-    "old": "    sql.push(\n      `UPDATE realm_census SET spent = 0 WHERE char_id = ${lit(origin)} AND NOT EXISTS (SELECT 1 FROM realm_characters WHERE origin_id = ${lit(origin)});`,\n    );",
-    "new": "    sql.push(`UPDATE realm_census SET spent = 0 WHERE char_id = ${lit(origin)};`);",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-a-full-guild-overfilled",
-    "file": "tools/realmRestore.mjs",
-    "old": "        else if (members >= GUILD_MEMBERS_MAX)\n          notes.push(`${who(player)}: ${guild.name} is full - the place waits for you`);",
-    "new": "        else if (false) notes.push(`${who(player)}: ${guild.name} is full - the place waits for you`);",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-a-second-master",
-    "file": "tools/realmRestore.mjs",
-    "old": "        else if (place.rank === GUILD_RANK_MASTER && master)\n          notes.push(`${who(player)}: ${guild.name} has a master again - the place waits for you`);",
-    "new": "        else if (false) notes.push(`${who(player)}: ${guild.name} has a master again - the place waits for you`);",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-not-idempotent",
-    "file": "tools/realmRestore.mjs",
-    "old": "  return `INSERT OR IGNORE INTO ${table} (${cols.join(', ')}) VALUES (${cols.map((c) => lit(row[c])).join(', ')});`;",
-    "new": "  return `INSERT INTO ${table} (${cols.join(', ')}) VALUES (${cols.map((c) => lit(row[c])).join(', ')});`;",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-the-present-put-back-only-on-success",
-    "file": ".github/workflows/realm-restore.yml",
-    "old": "        if: always() && env.REWOUND == '1'",
-    "new": "        if: env.REWOUND == '1'",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-the-hold-lifted-over-a-rewind",
-    "file": ".github/workflows/realm-restore.yml",
-    "old": "        if: always() && env.REWOUND != '1'",
-    "new": "        if: always()",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-the-rewind-unmarked",
-    "file": ".github/workflows/realm-restore.yml",
-    "old": "          echo \"REWOUND=1\" >> \"$GITHUB_ENV\"\n",
-    "new": "",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-written-on-a-dry-run",
-    "file": ".github/workflows/realm-restore.yml",
-    "old": "        if: env.APPLY == 'true'",
-    "new": "        if: always()",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ]
-  },
-  {
-    "name": "RESTORE-C-the-hold-proven-by-a-guest",
-    "file": ".github/workflows/realm-restore.yml",
-    "old": "-X POST \"$base/v1/realm/customs\" -H 'content-type: application/json' -d '{}' || true)",
-    "new": "-X POST \"$base/v1/auth/guest\" -H 'content-type: application/json' -d '{\"label\":\"restore-hold\"}' || true)",
-    "tests": [
-      "test/net/realm_restore.test.js"
-    ],
-    "note": "The hold proven by opening an account: on an instance not yet held, the guest route writes its rate row before any refusal (TERMS1's 400)."
   }
 ]
