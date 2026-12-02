@@ -126,6 +126,7 @@ test('PERF-URL: no door parses the query on its own - src/ reads the query only 
     ['src/systems/legacy/places.js', /const p = new URLSearchParams\(search\);/, 'LEGACY1: birthSearch and loadSearch BUILD a search, as realmBootSearch does'],
     ['src/systems/renderScale.js', /if \(_door === undefined\) _door = renderScaleOf\(new URLSearchParams\(globalThis\.location\?\.search \?\? ''\)\.get\('(\w+)'\)\);/, 'a latch, once a page (test/systems/perfscale.test.js: "read once")'],
     ['src/systems/weather/weatherSim.js', /UrlDoor \?\?= new URLSearchParams\(globalThis\.location\?\.search \?\? ''\)\.get\('(\w+)'\)/, 'four latches, once a page (test/render/clockArc.test.js: "read once")'],
+    ['src/net/discordReturn.js', /const said = new URLSearchParams\(String\(hash \?\? ''\)\.replace\(\/\^#\/, ''\)\);/, 'the Discord return page’s fragment, never the query: the pass rides the hash so no server sees it'],
   ];
   const offenders = [];
   const latched = [];
@@ -143,7 +144,7 @@ test('PERF-URL: no door parses the query on its own - src/ reads the query only 
     }
   }
   assert.deepEqual(offenders, [], 'a door that reads the query on its own - read it through systems/pageQuery.js (pageParam / pageHas)');
-  assert.equal(allowed, 10, 'the allowed sites are all still there - one each, places.js\u2019s two and weatherSim\u2019s four (a stale allowance is a hole in the sweep)');
+  assert.equal(allowed, 11, 'the allowed sites are all still there - one each, places.js\u2019s two and weatherSim\u2019s four (a stale allowance is a hole in the sweep)');
   // AUDIT PERF-URL A5: WHY A LATCH IS SAFE, HELD RATHER THAN SAID. The first cut claimed the boot's publish "runs before
   // any of them is asked" - unverified. What is true: the publish (onlineLane.js publishBootParams) writes main.js's
   // own params, which start from the page's search and edit only the boot's door keys (BOOT_DOOR_KEYS) and, online,
