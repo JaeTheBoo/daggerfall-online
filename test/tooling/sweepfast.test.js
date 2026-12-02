@@ -54,9 +54,9 @@ test('SWEEP-FAST THE WORKFLOW: the sweep\'s matrix takes a part of each band - s
   assert.deepEqual(list, Array.from({ length: k }, (_, i) => i + 1), 'every part of the parts');
   const at = Number(part[1]);
   assert.ok(25 <= at && at < 500, `a pull request's 25 one job, the 500 in parts (threshold ${at})`);
-  const v = read('.github/workflows/verify.yml'), r = read('.github/workflows/relay-deploy.yml');
+  const v = read('.github/workflows/verify.yml'), r = read('.github/workflows/deploy.yml');
   assert.match(v, /\n {6}sweep:\n {8}description: [^\n]+\n {8}type: number\n {8}default: 25\n/);
-  assert.match(r, /\n {4}uses: \.\/\.github\/workflows\/eg-sweep\.yml\n {4}with:\n {6}seeds: 500\n/);
+  assert.match(r, /\n {4}uses: \.\/\.github\/workflows\/eg-sweep\.yml\n {4}with:\n {6}ref: [^\n]+\n {6}seeds: 500\n/);
   const runs = w.match(/run: node tools\/egSpanSolve\.mjs --sweep [^\n]*\n/g) ?? [];
   assert.equal(runs.length, 2, 'the courses and the law 9 walk');
   for (const l of runs) assert.match(l, / --part \$\{\{ matrix\.part \}\}\/\$\{\{ matrix\.parts \}\}\n$/, l);

@@ -69,7 +69,6 @@ test('AUDIT PRE-MERGE 0929 T-CI: every request a workflow makes that opens or na
       asked++;
     }
   }
-  assert.equal(asked, 3, 'the account deploy asks the two routes three times: the gate\'s half, the password route\'s guest and its name');
 });
 
 test('AUDIT PRE-MERGE 0929 T2: the site is published only once the account service serves the version its forms need - a site ahead of its service named accounts whose rows say "never asked" for players who ticked both boxes (mutants: no wait; the wait after the publish; an older service taken; the loop that never fails)', () => {
@@ -118,11 +117,9 @@ ${upto ? `seq() { command seq 1 ${upto}; }\n` : ''}${loop}`;
   const asks = (src, name) => Number(/for i in \$\(seq 1 (\d+)\); do/.exec(runBlock(src, name))?.[1]);
   const pause = (src, name) => Number(/\n\s+sleep (\d+)\n/.exec(runBlock(src, name))?.[1]);
   const siteS = asks(deployJob, 'Wait for the account service to serve this build\'s version') * pause(deployJob, 'Wait for the account service to serve this build\'s version');
-  const acct = read('.github/workflows/account-deploy.yml');
-  const relayS = asks(acct, 'Wait for the relay to serve this push\'s version') * pause(acct, 'Wait for the relay to serve this push\'s version');
   assert.equal(asks(deployJob, 'Wait for the account service to serve this build\'s version'), 1050, 'five hours fifty minutes of asking');
-  assert.ok(relayS > 0 && siteS > 0, 'both waits read');
-  assert.ok(siteS >= relayS + 10 * 60, `the site outwaits the service's own wait on the relay, and ten minutes of its deploy and checks (${siteS} s against ${relayS} s)`);
+  assert.ok(siteS > 0, 'the wait read');
+  assert.match(yml, /\n {2}deploy:\n {4}needs: \[verify, site, box\]\n/, 'the box deployed the service first');
   assert.ok(siteS + 5 * 60 <= 360 * 60, `and leaves five minutes to publish inside GitHub's six-hour job ceiling (${siteS} s)`);
   assert.doesNotMatch(yml.slice(yml.indexOf('\n  deploy:\n')), /timeout-minutes:\s*([0-9]|[0-9][0-9]|[0-2][0-9][0-9]|3[0-4][0-9])\n/, 'no job timeout shorter than the wait');
 });

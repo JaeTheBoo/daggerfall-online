@@ -1,52 +1,5 @@
 [
   {
-    "name": "ONE-VERIFY-any-verified-job",
-    "file": ".github/workflows/reuse-verify.yml",
-    "old": "select(.name == \\\"verified $GITHUB_SHA\\\" and .conclusion == \\\"success\\\")",
-    "new": "select(.conclusion == \\\"success\\\")",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ],
-    "note": "A passed verify of another commit would stand in for this one."
-  },
-  {
-    "name": "ONE-VERIFY-an-ended-run-reused",
-    "file": ".github/workflows/reuse-verify.yml",
-    "old": "[ \"$status\" != completed ] || answer false",
-    "new": "[ \"$status\" != completed ] || answer true",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ],
-    "note": "A deploy run cancelled before its verify finished would let the service deploy unverified."
-  },
-  {
-    "name": "ONE-VERIFY-a-hand-run-reusing",
-    "file": ".github/workflows/reuse-verify.yml",
-    "old": "[ \"$GITHUB_EVENT_NAME\" = push ] || answer false \"a run by hand verifies its own commit\"",
-    "new": ":",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ]
-  },
-  {
-    "name": "ONE-VERIFY-the-job-named-without-its-commit",
-    "file": ".github/workflows/deploy.yml",
-    "old": "    name: verified ${{ needs.main.outputs.sha }}\n",
-    "new": "    name: verified\n",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ]
-  },
-  {
-    "name": "ONE-VERIFY-before-the-verify-passed",
-    "file": ".github/workflows/deploy.yml",
-    "old": "    needs: [main, verify]\n    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}\n",
-    "new": "    needs: [main]\n    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}\n",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ]
-  },
-  {
     "name": "ONE-VERIFY-a-failed-deploy-released",
     "file": ".github/workflows/release-desktop.yml",
     "old": "(github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')",
@@ -75,71 +28,22 @@
     ]
   },
   {
-    "name": "ONE-VERIFY-the-output-read-from-another-step",
-    "file": ".github/workflows/reuse-verify.yml",
-    "old": "        value: ${{ jobs.wait.outputs.verified }}\n",
-    "new": "        value: ${{ jobs.wait.outputs.reused }}\n",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ],
-    "note": "Every deploy would read nothing reused and verify again."
-  },
-  {
-    "name": "ONE-VERIFY-the-account-deploy-never-verifying",
-    "file": ".github/workflows/account-deploy.yml",
-    "old": "    if: needs.verified.outputs.reused != 'true'\n",
-    "new": "    if: needs.verified.outputs.reused == 'never'\n",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ],
-    "note": "With nothing to reuse, the service would deploy a commit nothing verified."
-  },
-  {
-    "name": "ONE-VERIFY-the-relay-waiting-on-a-push-that-deploys-nothing",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "    needs: drift\n    if: needs.drift.outputs.deploying == 'true'\n    permissions:\n",
-    "new": "    needs: drift\n    permissions:\n",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ],
-    "note": "Every push to main would hold a runner while deploy.yml verifies."
-  },
-  {
-    "name": "ONE-VERIFY-the-relay-verifying-only-when-reused",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "&& needs.verified.outputs.reused != 'true'",
-    "new": "&& needs.verified.outputs.reused == 'true'",
+    "name": "ONE-VERIFY-the-verify-of-another-commit",
+    "file": ".github/workflows/deploy.yml",
+    "old": "      ref: ${{ needs.main.outputs.sha }}\n      build: false",
+    "new": "      build: false",
     "tests": [
       "test/tooling/oneverify.test.js"
     ]
   },
   {
-    "name": "ONE-VERIFY-the-relay-sweep-waiting-for-the-wait",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "    needs: drift\n    if: needs.drift.outputs.deploying == 'true'\n    uses: ./.github/workflows/eg-sweep.yml\n",
-    "new": "    needs: [drift, verified]\n    if: needs.drift.outputs.deploying == 'true'\n    uses: ./.github/workflows/eg-sweep.yml\n",
+    "name": "ONE-VERIFY-the-box-before-the-verify",
+    "file": ".github/workflows/deploy.yml",
+    "old": "    needs: [main, verify, relay, sweep]",
+    "new": "    needs: [main, relay, sweep]",
     "tests": [
-      "test/tooling/oneverify.test.js"
-    ],
-    "note": "The deploy would wait for the verify and then the sweep, one after the other."
-  },
-  {
-    "name": "ONE-VERIFY-a-relay-deploy-over-a-failed-wait",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "(needs.verified.result == 'success' && needs.sweep.result",
-    "new": "(needs.sweep.result",
-    "tests": [
-      "test/tooling/oneverify.test.js"
-    ],
-    "note": "A wait that failed skips the own verify too, so nothing would have verified the commit."
-  },
-  {
-    "name": "ONE-VERIFY-a-relay-deploy-over-a-red-sweep",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "needs.sweep.result == 'success' && (needs.verify",
-    "new": "(needs.verify",
-    "tests": [
-      "test/tooling/oneverify.test.js"
+      "test/tooling/oneverify.test.js",
+      "test/tooling/boxdeploy.test.js"
     ]
   }
 ]

@@ -38,7 +38,7 @@ EOF
 
 echo "== gh and node"
 # GitHub's own runners carry both, and some jobs call them without installing them first: the desktop release's
-# version and publish jobs, and reuse-verify's wait. Without gh, that wait fails quietly and verifies again.
+# version and publish jobs.
 installed_gh=$(gh --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true)
 if [ "$installed_gh" != "$GH_VERSION" ]; then
   download_directory=$(mktemp -d)

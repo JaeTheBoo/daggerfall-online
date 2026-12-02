@@ -7,7 +7,7 @@
 // Discord is code here. Every command the bot has is in DISCORD_COMMANDS, and the account deploy writes the WHOLE list
 // to the moderators' server on every deploy (tools/discordModCommands.mjs --setup, Discord's bulk overwrite): a command
 // added here appears there, one taken out is gone there, and one made by hand in the Developer Portal is written over.
-// It lives under server-account/ so a change to it deploys the service (account-deploy.yml's path filter), and
+// It lives under server-account/ beside the service that answers it, and
 // discord.js reads it (its usage text is built from the declared subcommands), so the declaration and its handler ship
 // together; test/server/discord_setup.test.js drives every declared command and subcommand through the service and
 // holds each to a handler.

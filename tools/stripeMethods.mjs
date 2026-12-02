@@ -1,7 +1,7 @@
 // SHOP-LOCAL (bible/06-Systems/Shop.md): THE SHOP'S WAYS TO PAY, SET BY THE DEPLOY. The checkout lists no payment method,
 // so Stripe offers what the account's default configuration has on. This turns shop.js SHOP_PAY_METHODS on there, one
 // request each so a method Stripe will not give this account is said and the rest still land, then reads back which are
-// active. A method already on is not asked again. account-deploy.yml runs it:
+// active. A method already on is not asked again. deploy.yml runs it after each deploy of live:
 //
 //   STRIPE_SECRET_KEY=... node tools/stripeMethods.mjs    the summary's Markdown lines; exit 1 if nothing could be read
 //

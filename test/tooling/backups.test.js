@@ -47,8 +47,9 @@ function shellArray(script, name) {
 }
 
 test('backups: every file and folder the stack keeps under its own folder is in each snapshot', () => {
-  // run is written again on every deploy; state.before-procs is a one-time copy taken before the rooms first moved
-  const remade = new Set(['run', 'state.before-procs']);
+  // run is written again on every deploy, and running's records each time a service restarts (a missing record only
+  // restarts it); state.before-procs is a one-time copy taken before the rooms first moved
+  const remade = new Set(['run', 'running', 'state.before-procs']);
   const written = new Set([...stack.matchAll(/\$REALM_DIR\/([A-Za-z0-9._-]+)/g)].map((match) => match[1]));
   assert.ok(written.has('secrets') && written.has('state'), 'the stack writes under the realm\'s folder');
   for (const realm of REALMS) {

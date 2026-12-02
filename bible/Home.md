@@ -132,7 +132,7 @@ number.
 
 ## Deploy
 
-Production is GitHub Pages via `.github/workflows/deploy.yml`, gated on CI's `verify`. Builds contain no game data.
+Production is live's box and GitHub Pages via `.github/workflows/deploy.yml`, gated on CI's `verify`. Builds contain no game data.
 At runtime `src/scenes/dataSource.js` resolves files from memory, then IndexedDB, then `./arena2/`. On the deployed
 site a boot overlay asks once for the player's ARENA2 folder and keeps it in IndexedDB.
 

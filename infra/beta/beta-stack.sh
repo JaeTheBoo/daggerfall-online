@@ -8,27 +8,49 @@ set -euo pipefail
 APP=/srv/dfo/app
 # shellcheck source=infra/beta/realm.sh
 . "$APP/infra/beta/realm.sh"
-RELAY_PROCS=${RELAY_PROCS:-16}
-ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
-GS_WORKERS=${GS_WORKERS:-24}
+UNITS=/etc/systemd/system
+# A count or mode the box already runs with stands unless the caller names another, so a run that names nothing (the
+# deploy door's, deploy-door.sh) moves none of them. The value is read from the realm's relay.conf or its units.
+kept() { # name, file, the value when the file holds none
+  local found
+  found=$(sed -n "s/^\(Environment=\)\{0,1\}$1=//p" "$2" 2>/dev/null | tail -1)
+  printf '%s' "${found:-$3}"
+}
+RELAY_PROCS=${RELAY_PROCS:-$(kept RELAY_PROCS "$REALM_DIR/relay.conf" 16)}
+ACCOUNT_PROCS=${ACCOUNT_PROCS:-$(kept ACCOUNT_PROCS "$UNITS/$REALM_UNIT-accounts.service" 8)}
+GS_WORKERS=${GS_WORKERS:-$(kept GS_WORKERS "$UNITS/$REALM_UNIT-gs.service" 24)}
 # The realm judges: the shadow puts a flagged body back and the game server runs each dungeon's foes. Both are on
-# unless the caller says otherwise, so a re-run keeps them. The relay's config follows GS_FOES (betaConfigs.mjs).
+# unless the caller says otherwise. The relay's config follows GS_FOES (betaConfigs.mjs).
 # GS_VITALS is how those dungeons count a player's health: enforce cuts a rise it cannot account for and calls a
 # death at 0; measure only logs, for a local check.
-GS_ENFORCE=${GS_ENFORCE:-1}
-GS_FOES=${GS_FOES:-1}
+GS_ENFORCE=${GS_ENFORCE:-$(kept GS_ENFORCE "$UNITS/$REALM_UNIT-gs.service" 1)}
+GS_FOES=${GS_FOES:-$(kept GS_FOES "$UNITS/$REALM_UNIT-gs.service" 1)}
 # A GS_VITALS the staff page saved stands in the game server's file over the unit's (settingsDoor.mjs), so one the
 # caller names is written there too.
 GS_VITALS_SAID=${GS_VITALS:-}
 case "$GS_VITALS_SAID" in '' | measure | enforce | all) ;; *) echo "GS_VITALS is measure, enforce or all, not $GS_VITALS_SAID"; exit 1 ;; esac
-GS_VITALS=${GS_VITALS:-enforce}
+GS_VITALS=${GS_VITALS:-$(kept GS_VITALS "$UNITS/$REALM_UNIT-gs.service" enforce)}
 # GS_CHARACTERS=load holds each realm character that joins in the game server's memory, read from the database
 # through the account service's door (game-server/src/live/characterHost.js). Nothing is saved from it yet.
-GS_CHARACTERS=${GS_CHARACTERS:-load}
+GS_CHARACTERS=${GS_CHARACTERS:-$(kept GS_CHARACTERS "$UNITS/$REALM_UNIT-gs.service" load)}
 # The game server's judge of the realm acts listens on 127.0.0.1 at this port, and the relay's homes ask it there.
-GS_JUDGE_PORT=${GS_JUDGE_PORT:-8791}
+GS_JUDGE_PORT=${GS_JUDGE_PORT:-$(kept GS_JUDGE_PORT "$UNITS/$REALM_UNIT-gs.service" 8791)}
 # The staff page's settings door listens on 127.0.0.1 at this port while the account service runs here.
-SETTINGS_DOOR_PORT=${SETTINGS_DOOR_PORT:-8792}
+SETTINGS_DOOR_PORT=${SETTINGS_DOOR_PORT:-$(kept SETTINGS_DOOR_PORT "$UNITS/$REALM_UNIT-settings.service" 8792)}
+for name in RELAY_PROCS ACCOUNT_PROCS GS_WORKERS GS_JUDGE_PORT SETTINGS_DOOR_PORT; do
+  [[ "${!name}" =~ ^[1-9][0-9]{0,4}$ ]] || { echo "$name is a whole number, not ${!name}"; exit 1; }
+done
+case "$GS_ENFORCE:$GS_FOES" in [01]:[01]) ;; *) echo "GS_ENFORCE and GS_FOES are 0 or 1, not $GS_ENFORCE and $GS_FOES"; exit 1 ;; esac
+case "$GS_VITALS" in measure | enforce | all) ;; *) echo "GS_VITALS is measure, enforce or all, not $GS_VITALS"; exit 1 ;; esac
+[[ "$GS_CHARACTERS" =~ ^[a-z]+$ ]] || { echo "GS_CHARACTERS is one word, not $GS_CHARACTERS"; exit 1; }
+# Which services this run restarts. changed restarts only one whose code (runningCode.mjs) or start settings moved, or
+# that is not running: the relay's restart drops every player, and the game server's stops its judge until its room
+# workers are up. all restarts every one. RELAY_FORCE=1 restarts the relay at once, through a live siege or a breach in
+# a trial, and stamps it so each breach opened before the stamp is voided as its room wakes (egDurable.js).
+RESTART=${RESTART:-changed}
+case "$RESTART" in changed | all) ;; *) echo "RESTART is changed or all, not $RESTART"; exit 1 ;; esac
+RELAY_FORCE=${RELAY_FORCE:-}
+case "$RELAY_FORCE" in '' | 1) ;; *) echo "RELAY_FORCE is 1 or unset, not $RELAY_FORCE"; exit 1 ;; esac
 # The load bots' box, or several with commas between. Its requests that carry the load key name their own address
 # (tools/loadFleet.mjs). This box's own address is one when a part of a fleet runs here.
 LOAD_FROM=${LOAD_FROM:-}
@@ -143,6 +165,23 @@ fi
 echo "== the $REALM realm"
 install -d -m 755 /srv/dfo
 printf '%s\n' "$REALM" > "$REALM_RECORD"
+
+# The files each service reads as it starts, beside its code, so a run that changes one restarts that service.
+started_with() { # service
+  case $1 in
+    relay) printf '%s\n' "$REALM_DIR/relay.conf" "$REALM_DIR/secrets/relay.env" "$APP/server/$REALM_CONFIG" "$UNITS/$REALM_UNIT-relay@.service" ;;
+    accounts) printf '%s\n' "$REALM_DIR/secrets/account.env" "$APP/server-account/$REALM_CONFIG" "$UNITS/$REALM_UNIT-accounts.service" ;;
+    gs) printf '%s\n' "$REALM_DIR/secrets/gs.env" "$UNITS/$REALM_UNIT-gs.service" ;;
+  esac
+}
+# One print of those files: each line after its file's name, sorted, since a run deletes and appends its own lines,
+# which moves them without changing what they say.
+settings_print() { # service
+  local file
+  for file in $(started_with "$1"); do [ ! -f "$file" ] || sed "s|^|$file |" "$file"; done | LC_ALL=C sort | sha256sum | cut -d' ' -f1
+}
+declare -A SETTINGS_BEFORE=()
+for service in relay accounts gs; do SETTINGS_BEFORE[$service]=$(settings_print "$service"); done
 
 echo "== keys and configs"
 # The settings door writes the env files this run edits, so it is stopped while the run edits them: no save lands
@@ -484,9 +523,70 @@ for n in $(seq 0 $((RELAY_PROCS - 1))); do systemctl enable "$REALM_UNIT-relay@$
 # the settings door runs beside the account service, which alone asks it
 LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo $REALM_UNIT-accounts $REALM_UNIT-settings)
 systemctl enable $REALM_UNIT-relay.target $LOCAL_ACCOUNTS $REALM_UNIT-gs >/dev/null 2>&1
-systemctl restart $LOCAL_ACCOUNTS $REALM_UNIT-gs
+
+echo "== what restarts"
+# Each service's code as this checkout holds it, against the record of what it last started with.
+RUNNING_DIR=$REALM_DIR/running
+install -d -m 755 -o root -g root "$RUNNING_DIR"
+declare -A RUNNING_NOW=()
+while read -r service fingerprint; do RUNNING_NOW[$service]=$fingerprint; done < <(sudo -u dfo -H bash -c "cd $APP && node infra/beta/runningCode.mjs")
+units_of() { # service
+  case $1 in
+    relay) for n in $(seq 0 $((RELAY_PROCS - 1))); do printf '%s\n' "$REALM_UNIT-relay@$n.service"; done ;;
+    accounts) printf '%s\n' "$REALM_UNIT-accounts.service" ;;
+    gs) printf '%s\n' "$REALM_UNIT-gs.service" ;;
+  esac
+}
+every_unit_active() { # service
+  local unit
+  for unit in $(units_of "$1"); do systemctl is-active --quiet "$unit" || return 1; done
+}
+RESTARTING=()
+for service in relay accounts gs; do
+  [ "$service" != accounts ] || [ -z "$VAULT_AT" ] || continue
+  why=
+  if [ "$RESTART" = all ]; then
+    why="RESTART=all"
+  elif [ "$service" = relay ] && [ "$RELAY_FORCE" = 1 ]; then
+    why="RELAY_FORCE=1"
+  elif ! every_unit_active "$service"; then
+    why="it is not running"
+  elif [ "${RUNNING_NOW[$service]:-unknown}" = unknown ]; then
+    why="what it runs cannot be told"
+  elif [ "$(cat "$RUNNING_DIR/$service" 2>/dev/null)" != "${RUNNING_NOW[$service]}" ]; then
+    why="its code changed"
+  elif [ "${SETTINGS_BEFORE[$service]}" != "$(settings_print "$service")" ]; then
+    why="its settings changed"
+  fi
+  if [ -n "$why" ]; then
+    RESTARTING+=("$service")
+    echo "$service restarts: $why"
+  else
+    echo "$service keeps running: neither its code nor its settings changed"
+  fi
+done
+restarting() { [[ " ${RESTARTING[*]} " == *" $1 "* ]]; }
+# Every edit is in, so the staff page's door may save again, through a wait below too.
+[ -n "$VAULT_AT" ] || systemctl start $REALM_UNIT-settings
+
+# A relay that serves players restarts once no siege is live and every breach stands between trials (relay-hold.sh),
+# and the others wait with it, so the account service never signs ahead of the relay that checks it. RELAY_FORCE=1
+# skips the wait, and its stamp voids each breach opened before it. An unforced restart takes an old stamp off.
+relay_stamp() { # the stamp's moment in milliseconds, or nothing to take it off
+  sudo -u dfo -H env F="$REALM_DIR/secrets/relay.env" V="$1" bash -euo pipefail -c 'sed -i "/^EG_VOID_BEFORE=/d" "$F"; [ -z "$V" ] || printf "EG_VOID_BEFORE=%s\n" "$V" >> "$F"'
+}
+if restarting relay; then
+  if [ "$RELAY_FORCE" = 1 ]; then
+    relay_stamp "$(date +%s%3N)"
+  else
+    relay_stamp ''
+    if systemctl is-active --quiet $(units_of relay); then APP=$APP bash "$APP/infra/beta/relay-hold.sh"; fi
+  fi
+fi
+if restarting accounts; then systemctl restart $REALM_UNIT-accounts; fi
+if restarting gs; then systemctl restart $REALM_UNIT-gs; fi
 # Every relay process is PartOf the target, so this restarts them all.
-systemctl restart $REALM_UNIT-relay.target
+if restarting relay; then systemctl restart $REALM_UNIT-relay.target; fi
 
 echo "== caddy"
 upstreams() { # first port, count
@@ -575,17 +675,20 @@ mkdir -p /etc/caddy/sites
 systemctl reload caddy
 
 echo "== waiting for the services"
+relay_processes_up() {
+  local n count=0
+  for n in $(seq 0 $((RELAY_PROCS - 1))); do
+    [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$((8400 + n))/health" || true)" != 200 ] || count=$((count + 1))
+  done
+  echo "$count"
+}
 for i in $(seq 1 90); do
   a=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:8787/v1/health || true)
-  r=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://127.0.0.1:8400/health || true)
-  [ "$a" = 200 ] && [ "$r" = 200 ] && break
+  up=$(relay_processes_up)
+  [ "$a" = 200 ] && [ "$up" = "$RELAY_PROCS" ] && break
   sleep 2
 done
-up=0
-for n in $(seq 0 $((RELAY_PROCS - 1))); do
-  [ "$(curl -s -o /dev/null -m 2 -w '%{http_code}' "http://127.0.0.1:$((8400 + n))/health" || true)" = 200 ] && up=$((up + 1))
-done
-echo "accounts $a, relay $r, relay processes up $up of $RELAY_PROCS"
+echo "accounts $a, relay processes up $up of $RELAY_PROCS"
 # The game server says on 127.0.0.1 how many of its room workers are up (game-server/src/health.js), 200 once all are.
 g=000
 gs=
@@ -602,6 +705,13 @@ if [ "$g" != 200 ]; then
   echo "== FAILED: the game server's room workers were not all up within two minutes: ${gs:-no answer}" >&2
   exit 1
 fi
+if [ "$a" != 200 ] || [ "$up" != "$RELAY_PROCS" ]; then
+  echo "== FAILED: the account service answered $a, and $up of $RELAY_PROCS relay processes were up, within three minutes" >&2
+  exit 1
+fi
+# What each restarted service runs now, for the next run to measure against. A start that failed above leaves its
+# record as it was, so the next run restarts it again.
+for service in "${RESTARTING[@]}"; do printf '%s\n' "${RUNNING_NOW[$service]:-unknown}" > "$RUNNING_DIR/$service"; done
 
 # Live's bot answers at the realm's accounts name, as Cloudflare's deploy points it each time. The services are up
 # whatever Discord says, so a refusal is only reported: Discord refuses until that name points at this box.

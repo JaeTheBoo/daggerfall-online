@@ -10,13 +10,13 @@
 #   - 25 before every deploy, and on a pull request whose change can move the sweep: verify.yml calls this with its own
 #     `sweep` input, 25 by default, and the law pin's four golden seeds beside them;
 #   - 500 nightly (the schedule below, or a dispatch), skipped when main's head already passed 500 (`swept`);
-#   - 500 before every relay deploy: relay-deploy.yml calls this beside its verify.
+#   - 500 before a deploy that moves live's relay: deploy.yml calls this beside its verify.
 # The four bands run at once beside the test shards - so the sweep adds no time to verify's longest leg.
 #
 # SWEEP-FAST (2026-10-19, Mac: "Yes"): A BAND IN PARTS. Measured on CI on 2026-10-19 (about a second of motor a course -
 # the 182 ms it was measured at is long gone): a band's 25 seeds take 2.5 to 3 minutes; its 500 took 27 to 53 minutes in
-# one job, and every relay deploy that moved the relay waited about an hour on it (54, 70, 54 minutes) with the account
-# service's and the site's deploys waiting behind it. Past a hundred seeds a band now runs in SIX PARTS at once (`part`,
+# one job, and every deploy that moved the relay waited about an hour on it (54, 70, 54 minutes) with live's box and
+# the site waiting behind it. Past a hundred seeds a band now runs in SIX PARTS at once (`part`,
 # tools/egSpanSolve.mjs --part p/k: every sixth seed of the band's list from the part's own, the golden ones among them -
 # each seed swept by exactly one part), ~84 seeds and ~9 minutes a job; a pull request's 25 stay one job a band.
 #
@@ -111,7 +111,7 @@ jobs:
         run: node tools/egSpanSolve.mjs --sweep --law9 --band ${{ matrix.band }} --seeds 25 --golden --part ${{ matrix.part }}/${{ matrix.parts }}
 
   # Every band passed 500 seeds or more on this commit: the mark the nightly looks for. A pull request's 25 leave none.
-  # A relay deploy's sweep skips `swept`, which would skip this job too unless its `if:` names the status itself.
+  # A deploy's sweep skips `swept`, which would skip this job too unless its `if:` names the status itself.
   mark:
     name: mark this commit swept at 500 seeds
     needs: sweep

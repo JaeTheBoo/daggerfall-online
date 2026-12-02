@@ -4,7 +4,7 @@
 // on the land past the Bay (the grade, the height, the shore, a ford, the land's grain) and the land it is read off. The
 // builder (world/road/roadNetwork.js) takes it as its `terrain` - landForRoutes' answer, its own `step` - and never
 // imports it: the Bay's build is the Bay's dials alone, and the account Worker, which bundles the builder, carries none
-// of this (.github/workflows/account-deploy.yml).
+// of this.
 // ═══════════════════════════════════════════════════════════════════
 import { DIR_DELTA, MAP_W as MAP_WIDTH } from './roadNetwork.js';
 

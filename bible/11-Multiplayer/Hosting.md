@@ -31,6 +31,22 @@ a new build at the realm, swaps it in and serves it. `grant-key.sh` gives the VP
 key. `secret-door.sh` lets a workflow send the box the account service's secrets. Both boxes write their configs
 with `betaConfigs.mjs`.
 
+**Deploying live.** A push to main deploys live through `deploy.yml`: the verify, then the box job, which sends the
+commit through the box's deploy door (`deploy-door.sh` makes it; the key is `LIVE_DEPLOY_SSH_KEY`). Its one command takes
+only a commit of main that is not older than the box runs, on a clean checkout. It checks the commit out, runs
+`npm ci` where a lock file moved, then `beta-stack.sh` and `beta-page.sh --build`. The deploy runs as the unit
+`dfo-deploy`, so a cancelled run never stops it halfway, and a second deploy waits for the first. Then the job reads
+live's versions from its public names, and the site is published. A commit that moves `RELAY_VERSION` is swept with
+500 seeds a band first.
+
+**What a deploy restarts.** `beta-stack.sh` restarts a service only when its code or its start settings moved, or it
+is not running. `runningCode.mjs` names the files each service runs: what its entries import, its data and the lock
+files. The stack records each service's fingerprint once every service answers, so a start that failed is restarted
+by the next run. A relay restart drops every player, so it waits until no siege is live and every Elite Breach stands
+between trials (`relay-hold.sh`), and the others wait with it. `RELAY_FORCE=1`, or `force` on a run of `deploy.yml`
+by hand, restarts the relay at once and voids each breach opened before it. `RESTART=all` restarts every service. A
+count or mode the box runs with stays unless the caller names another.
+
 **Backups** of the box's state go to the CI box every 15 minutes and before each deploy (`infra/backup/`,
 `Backups.md`). **Live's accounts and saves** come off Cloudflare onto the box with `infra/live-move/`
 (`Live-Move.md`).
