@@ -78,7 +78,8 @@ globalThis.fetch = async (u, init) => {
   if (!who) return new Response('{}', { status: 401 });
   if (url === `${DISCORD_API}/users/@me`) return Response.json({ id: who.id, username: who.username, global_name: who.name });
   if (url === `${DISCORD_API}/users/@me/guilds/${GUILD}/member`) {
-    return who.roles ? Response.json({ user: { id: who.id, username: who.username, global_name: who.name }, nick: null, roles: who.roles }) : new Response('{}', { status: 404 });
+    const member = { user: { id: who.id, username: who.username, global_name: who.name }, nick: null, roles: who.roles, pending: who.pending === true };
+    return who.roles ? Response.json(member) : new Response('{}', { status: 404 });
   }
   throw new Error(`the stand-in Discord was asked ${url}`);
 };
@@ -164,6 +165,24 @@ test('a stale link whose role is gone, or whose member left the server, is refus
   assert.equal(back.id, ann.id);
   assert.ok(link(S, ann.id).refresh);
   assert.equal((await mint(S, back.secret)).status, 200);
+});
+
+test('open to every member, a stale link renews while its member stays, and one who left the server or went back into screening is refused', async () => {
+  const S = await standService({ ...ON, DISCORD_LOGIN_ROLES: '', DISCORD_LOGIN_ANY_MEMBER: 'on' });
+  discord.people.ev = { id: '800000000000000121', username: 'ev', name: 'Ev', roles: [] };
+  discord.people.fy = { id: '800000000000000122', username: 'fy', name: 'Fy', roles: [] };
+  discord.people.gu = { id: '800000000000000123', username: 'gu', name: 'Gu', roles: [] };
+  const [ev, fy, gu] = [await signIn(S, 'ev'), await signIn(S, 'fy'), await signIn(S, 'gu')];
+  stale(S, ev.id);
+  assert.equal((await mint(S, ev.secret)).status, 200, 'a member with no role renews');
+  discord.people.fy.roles = null;
+  discord.people.gu.pending = true;
+  for (const who of [fy, gu]) {
+    stale(S, who.id);
+    const refused = await account(S, who.secret);
+    assert.deepEqual([refused.status, refused.body.error], [403, 'discord-again']);
+    assert.equal(link(S, who.id).refresh, null, 'the token goes with the membership');
+  }
 });
 
 test('Discord refusing the kept token lets it go; Discord not answering keeps it and holds the next try off a minute', async () => {

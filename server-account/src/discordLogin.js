@@ -66,12 +66,15 @@ const wordOf = (/** @type {(b: Uint8Array) => void} */ rand, /** @type {number} 
 const hashOf = async (/** @type {string} */ word, /** @type {SubtleCrypto} */ subtle) => b64url(new Uint8Array(await subtle.digest('SHA-256', new TextEncoder().encode(word))));
 
 /**
- * The sign-in's settings, or null where it is off. `only` says Discord is the one way in and a role decides.
- * `ready` is false while a setting is missing: Discord then signs nobody in, and an `only` realm is closed, never
- * open. The application's secret is sent where there is one; a public application has none. @param {any} env
+ * The sign-in's settings, or null where it is off. `only` says Discord is the one way in and a role decides, or,
+ * with `anyMember` (DISCORD_LOGIN_ANY_MEMBER = "on"), membership of the server alone. `ready` is false while a setting
+ * is missing: Discord then signs nobody in, and an `only` realm is closed, never open. The application's secret is
+ * sent where there is one; a public application has none. @param {any} env
  */
 export function discordLoginOf(env) {
   const only = env?.DISCORD_LOGIN === 'only';
+  // a realm open to every player of the server lets in any member who has passed its screening, so it needs no role
+  const anyMember = only && env?.DISCORD_LOGIN_ANY_MEMBER === 'on';
   if (!only && env?.DISCORD_LOGIN !== 'on') return null;
   const rolesOf = (/** @type {unknown} */ list) => String(list ?? '').split(',').map((r) => r.trim()).filter((r) => SNOWFLAKE_RE.test(r));
   const roles = rolesOf(env.DISCORD_LOGIN_ROLES);
@@ -86,6 +89,7 @@ export function discordLoginOf(env) {
     // the staff site's own page (STAFF_DISCORD_PAGE): a sign-in begun there goes back there, and opens staff alone
     staffPage: String(env.STAFF_DISCORD_PAGE ?? ''),
     roles,
+    anyMember,
     // the roles whose holder is an admin of the game here (DISCORD_ADMIN_ROLES, titles.js discordAdmin): none, no one
     admins: rolesOf(env.DISCORD_ADMIN_ROLES),
     // the roles that hold a staff page position (DISCORD_STAFF_ROLES, staffAccess.js): none, no one
@@ -95,7 +99,7 @@ export function discordLoginOf(env) {
     keepKey: String(env.IDENTITY_PRIVATE_KEY ?? ''),
   };
   const asked = SNOWFLAKE_RE.test(c.clientId) && c.redirect.startsWith('https://');
-  return { ...c, only, ready: asked && (!only || (SNOWFLAKE_RE.test(c.guild) && roles.length > 0)) };
+  return { ...c, only, ready: asked && (!only || (SNOWFLAKE_RE.test(c.guild) && (roles.length > 0 || anyMember))) };
 }
 
 /**
@@ -157,7 +161,8 @@ export async function discordWord(outbound, cfg, code, proof) {
 /**
  * Discord's word on the player's role in the server the config names, read with the player's own access token (the
  * scope `guilds.members.read`): `{ id, name, admin, staff }`, or `{ error }` as discordWord says it. `staff` is the
- * staff positions' roles held, comma-separated (DISCORD_STAFF_ROLES), or empty.
+ * staff positions' roles held, comma-separated (DISCORD_STAFF_ROLES), or empty. Where any member gets in
+ * (`cfg.anyMember`), no role is asked, and a member still in the server's screening is no member yet.
  * @param {(url: string, init?: any) => Promise<any>} outbound @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
  * @param {string} token
  */
@@ -174,7 +179,8 @@ async function roleWord(outbound, cfg, token) {
   }
   if (!SNOWFLAKE_RE.test(String(user?.id ?? ''))) return { error: 'discord-down' };
   const held = Array.isArray(member?.roles) ? member.roles.map(String) : [];
-  if (!held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
+  if (cfg.anyMember && member?.pending === true) return { error: 'discord-member' };
+  if (!cfg.anyMember && !held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
   const admin = held.some((r) => cfg.admins.includes(r));
   // the staff page's positions held, kept as their role ids so a position moved to another role in the config is read anew
   const staff = held.filter((r) => cfg.staffRoles.includes(r)).join(',');
