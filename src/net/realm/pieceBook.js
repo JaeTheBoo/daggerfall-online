@@ -26,7 +26,15 @@ import {
 import { MENDS_PAID_MAX, UNPROVED_MAX } from './pieceBookShape.js';
 import { skillsAllHeld } from './saveOwners.js';
 import { splitStack } from '../../systems/inventory.js';
-import { isFood, foodName, waterskinName, TEMPLATE as NEEDS_ITEM, SURVIVAL_GROUP, FOOD_STAGE, WATERSKIN_CAPACITY_KG } from '../../systems/survival/food.js';
+import {
+  isFood,
+  foodName,
+  waterskinName,
+  TEMPLATE as NEEDS_ITEM,
+  SURVIVAL_GROUP,
+  FOOD_STAGE,
+  WATERSKIN_CAPACITY_KG,
+} from '../../systems/survival/food.js';
 
 export { PIECE_UID_RE, ARRIVALS_MAX, ACCEPTED_MAX, AWAY_MAX, STACK_ROOMS_MAX, pieceBookOf };
 /** The most pieces one frame tells the wear of. */
@@ -140,10 +148,15 @@ export const stackPowerOf = (it) =>
 /** An arrival as a log line names it: what the page calls the piece, its template and its count, in plain letters.
  *  @param {{ it: any, n?: number }} a */
 export const arrivalNamed = (a) =>
-  `${String(a.it?.name ?? a.it?.group ?? '?').replace(/[^\w '-]/g, '').slice(0, 40)} #${Number.isSafeInteger(a.it?.templateIndex) ? a.it.templateIndex : '?'}${a.n ? ` x${a.n}` : ''}`;
+  `${String(a.it?.name ?? a.it?.group ?? '?')
+    .replace(/[^\w '-]/g, '')
+    .slice(0, 40)} #${Number.isSafeInteger(a.it?.templateIndex) ? a.it.templateIndex : '?'}${a.n ? ` x${a.n}` : ''}`;
 /** The origin a refused arrival named, for the log: its kind and the list it says it came off, or that it named
  *  none. @param {{ k?: unknown, at?: unknown }} a */
-export const arrivalOrigin = (a) => `${String(a?.k ?? '?').replace(/[^\w-]/g, '').slice(0, 16)} off ${typeof a?.at === 'string' ? a.at.replace(/[^\w:.,~-]/g, '').slice(0, 40) : 'no list'}`;
+export const arrivalOrigin = (a) =>
+  `${String(a?.k ?? '?')
+    .replace(/[^\w-]/g, '')
+    .slice(0, 16)} off ${typeof a?.at === 'string' ? a.at.replace(/[^\w:.,~-]/g, '').slice(0, 40) : 'no list'}`;
 /**
  * Whether `it` is gear: a weapon that is no ammunition, armour, any piece enchanted or rolled with a rarity,
  * affixes, sockets or a sigil, or a gem that holds a soul, which enchants one. Where a home keeps what nothing
@@ -176,15 +189,25 @@ const KEPT_WHY = Object.freeze({
 });
 /** Why the rules would refuse what a home kept unproved, by the word its rule said (`said`: an arrival's kind where
  *  no source was found), in words for the log's reader. @param {string} said */
-export const keptWhy = (said) => (Object.hasOwn(KEPT_WHY, said) ? KEPT_WHY[/** @type {keyof typeof KEPT_WHY} */ (said)] : 'no grant, list, stock or quest of the server gave it');
+export const keptWhy = (said) =>
+  Object.hasOwn(KEPT_WHY, said)
+    ? KEPT_WHY[/** @type {keyof typeof KEPT_WHY} */ (said)]
+    : 'no grant, list, stock or quest of the server gave it';
 
 /**
  * A piece's change of power as a log line names it: the piece, and each field that differs, as the home holds it
  * and as the page has it, a few at most. @param {any} was @param {any} now
  */
 export function powerNamed(was, now) {
-  const short = (/** @type {unknown} */ v) => (v === undefined ? 'none' : JSON.stringify(v).replace(/[^\w .:,\[\]{}"'-]/g, '').slice(0, 28));
-  const keys = [...new Set([...Object.keys(was ?? {}), ...Object.keys(now ?? {})])].filter((k) => k !== 'uid' && JSON.stringify(was?.[k]) !== JSON.stringify(now?.[k]));
+  const short = (/** @type {unknown} */ v) =>
+    v === undefined
+      ? 'none'
+      : JSON.stringify(v)
+          .replace(/[^\w .:,\[\]{}"'-]/g, '')
+          .slice(0, 28);
+  const keys = [...new Set([...Object.keys(was ?? {}), ...Object.keys(now ?? {})])].filter(
+    (k) => k !== 'uid' && JSON.stringify(was?.[k]) !== JSON.stringify(now?.[k]),
+  );
   const said = keys.slice(0, 5).map((k) => `${k} ${short(was?.[k])} to ${short(now?.[k])}`);
   return `${arrivalNamed({ it: now ?? was })} changed ${said.join('; ') || 'nothing read'}${keys.length > 5 ? ` and ${keys.length - 5} more` : ''}`;
 }
@@ -211,7 +234,15 @@ export function printOf(it) {
  * it spoils, with the name, the picture and the worth that go with the stage and the day its rot is counted from;
  * a waterskin's water as it is drunk from and filled, and its name.
  */
-const NEEDS_FIELDS = Object.freeze(['foodStage', 'rotDay', 'value', 'name', 'worldTextureArchive', 'worldTextureRecord', 'water']);
+const NEEDS_FIELDS = Object.freeze([
+  'foodStage',
+  'rotDay',
+  'value',
+  'name',
+  'worldTextureArchive',
+  'worldTextureRecord',
+  'water',
+]);
 const whole = (/** @type {unknown} */ v) => (Number.isFinite(v) ? /** @type {number} */ (v) : 0);
 /**
  * Whether `now` is `was` as the needs alone move it: a food no fresher and worth no more, named as its stage names
@@ -227,8 +258,20 @@ export function needsMoved(was, now) {
     return c;
   };
   if (printOf(bare(was)) !== printOf(bare(now)) || whole(now.value) > whole(was.value)) return false;
-  if (skin) return now.foodStage === was.foodStage && now.rotDay === was.rotDay && whole(now.water) >= 0 && whole(now.water) <= WATERSKIN_CAPACITY_KG && now.name === waterskinName(now);
-  if (now.water !== was.water || whole(now.foodStage) < whole(was.foodStage) || whole(now.foodStage) > FOOD_STAGE.Putrid) return false;
+  if (skin)
+    return (
+      now.foodStage === was.foodStage &&
+      now.rotDay === was.rotDay &&
+      whole(now.water) >= 0 &&
+      whole(now.water) <= WATERSKIN_CAPACITY_KG &&
+      now.name === waterskinName(now)
+    );
+  if (
+    now.water !== was.water ||
+    whole(now.foodStage) < whole(was.foodStage) ||
+    whole(now.foodStage) > FOOD_STAGE.Putrid
+  )
+    return false;
   if (Number.isFinite(was.rotDay) && now.rotDay !== was.rotDay) return false;
   return now.name === was.name || now.name === foodName(now);
 }
@@ -338,7 +381,11 @@ export function unheardPieceOf(book, item, holds) {
  * @param {{ held: ReturnType<typeof piecesOf>, granted?: ReadonlySet<string>, stocked?: ReadonlySet<string>, fresh?: ReadonlySet<string>, lawful: (it: any) => boolean, mint: () => string, log?: boolean, late?: boolean }} at `late`: a grant's word may yet come, so an arrival nothing proves answers `wait`; `fresh`: the arrivals a shelf proved, new pieces whose ids the home mints
  * @returns {{ book: PieceBook | null, uid?: string, most?: number, has?: true, no?: string, why?: string }}
  */
-export function arrivalVerdict(book, a, { held, granted = new Set(), stocked = new Set(), fresh = new Set(), lawful, mint, log = false, late = false }) {
+export function arrivalVerdict(
+  book,
+  a,
+  { held, granted = new Set(), stocked = new Set(), fresh = new Set(), lawful, mint, log = false, late = false },
+) {
   const b = pieceBookOf(book) ?? {};
   const done = () => pieceBookOf(b);
   const kind = Object.hasOwn(PIECE_KINDS, a.k) ? PIECE_KINDS[a.k] : null;
@@ -461,7 +508,10 @@ export function soldUnproved(book, what, room) {
   const n = Number.isSafeInteger(what.n) ? /** @type {number} */ (what.n) : 0;
   const marked = typeof what.key === 'string' ? Math.min(n, b.uc?.[what.key] ?? 0) : 0;
   if (!(marked > 0)) return { book: pieceBookOf(b), over: 0 };
-  b.uc = { ...b.uc, [/** @type {string} */ (what.key)]: /** @type {number} */ (b.uc?.[/** @type {string} */ (what.key)]) - marked };
+  b.uc = {
+    ...b.uc,
+    [/** @type {string} */ (what.key)]: /** @type {number} */ (b.uc?.[/** @type {string} */ (what.key)]) - marked,
+  };
   return { book: pieceBookOf(b), over: Math.floor((room * marked) / n) };
 }
 
@@ -552,7 +602,11 @@ export function fieldsFilled(was, now) {
   } catch {
     return false;
   }
-  const whole = { ...was, ...(was.name === undefined && set?.name !== undefined ? { name: set.name } : {}), ...(was.value === undefined && set?.value !== undefined ? { value: set.value } : {}) };
+  const whole = {
+    ...was,
+    ...(was.name === undefined && set?.name !== undefined ? { name: set.name } : {}),
+    ...(was.value === undefined && set?.value !== undefined ? { value: set.value } : {}),
+  };
   return printOf(whole) === printOf(now);
 }
 
@@ -592,12 +646,17 @@ export function wearVerdict(book, was, [uid, c], n, { log = false } = {}) {
   const rose = have != null && c > have;
   // a mend a repair act paid for explains one rise; a piece left at a counter rises by no other, where skills are held
   if (rose && mendSpent(b, uid, c)) {
-    b.wr = [...(b.wr ?? []).filter(([u]) => u !== uid), /** @type {[string, number, number]} */ ([uid, c, n])].slice(-WORN_MAX);
+    b.wr = [...(b.wr ?? []).filter(([u]) => u !== uid), /** @type {[string, number, number]} */ ([uid, c, n])].slice(
+      -WORN_MAX,
+    );
     return { book: pieceBookOf(b), ok: true };
   }
-  if (rose && counterMend(was)) return { book: pieceBookOf(b), ok: false, have: /** @type {number} */ (have), why: 'mend' };
+  if (rose && counterMend(was))
+    return { book: pieceBookOf(b), ok: false, have: /** @type {number} */ (have), why: 'mend' };
   if (rose && !log) return { book: pieceBookOf(b), ok: false, have: /** @type {number} */ (have) };
-  b.wr = [...(b.wr ?? []).filter(([u]) => u !== uid), /** @type {[string, number, number]} */ ([uid, c, n])].slice(-WORN_MAX);
+  b.wr = [...(b.wr ?? []).filter(([u]) => u !== uid), /** @type {[string, number, number]} */ ([uid, c, n])].slice(
+    -WORN_MAX,
+  );
   return { book: pieceBookOf(b), ok: true, ...(rose ? { why: 'wear' } : {}) };
 }
 
@@ -616,7 +675,9 @@ export function wearSpent(book, was, { u, c, w }) {
   if (have == null || have > c || w >= have) return pieceBookOf(b);
   // as told before the page's first save: the server cannot know which save the cast came after, so it is never laid
   // over a page's save, only held against one
-  b.wr = [...(b.wr ?? []).filter(([id]) => id !== u), /** @type {[string, number, number]} */ ([u, w, 0])].slice(-WORN_MAX);
+  b.wr = [...(b.wr ?? []).filter(([id]) => id !== u), /** @type {[string, number, number]} */ ([u, w, 0])].slice(
+    -WORN_MAX,
+  );
   return pieceBookOf(b);
 }
 
@@ -676,7 +737,8 @@ function mendSpent(b, uid, c) {
  *  the repair act is how it mends, and a rise no act paid for is the page's word. @param {any} piece */
 const counterMend = (piece) => skillsAllHeld() && record(piece) && piece.repairData != null;
 /** Whether `now` has more wear left than `was`: a rise, which only the home's own word explains. @param {any} was @param {any} now */
-const wearRose = (was, now) => wearOk(was?.currentCondition) && wearOk(now?.currentCondition) && now.currentCondition > was.currentCondition;
+const wearRose = (was, now) =>
+  wearOk(was?.currentCondition) && wearOk(now?.currentCondition) && now.currentCondition > was.currentCondition;
 
 /**
  * A page's save kept to what the home holds, in place (`held` its save, `book` its piece book, `arrived` the pieces
@@ -686,7 +748,12 @@ const wearRose = (was, now) => wearOk(was?.currentCondition) && wearOk(now?.curr
  * back (wearLaid). Where it only watches, each is counted. Answers the book, `said` by rule, `named`, `dropped`, `back`.
  * @param {any} paged @param {any} held @param {PieceBook | null} book @param {{ on: boolean, mint: () => string, arrived?: ReadonlyMap<string, any>, since?: number, served?: ReadonlyMap<string, { it: any, n: number }[]>, loose?: ((it: any) => boolean) | null }} at `loose`: where it watches, only a piece this takes is watched; any other is held to the rules
  */
-export function packSettled(paged, held, book, { on, mint, arrived = new Map(), since = Infinity, served = new Map(), loose = null }) {
+export function packSettled(
+  paged,
+  held,
+  book,
+  { on, mint, arrived = new Map(), since = Infinity, served = new Map(), loose = null },
+) {
   const b = pieceBookOf(book) ?? {};
   const holds = (/** @type {any} */ it) => on || (!!loose && !loose(it));
   wearLaid(held, b);
@@ -711,8 +778,10 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
     // where only some pieces are watched, the reader is told which the rules held all the same
     const held = !on && (holds(it) || (!!mine && holds(mine))) ? ' (held to the rules)' : '';
     if (held) strict[k] = (strict[k] ?? 0) + 1;
-    if (named.length < SETTLE_NAMED_MAX) named.push(`${k} ${arrivalNamed({ it, ...(stacks(it) ? { n: countOf(it) } : {}) })}${held}`);
-    if (details.length < SETTLE_DETAILS_MAX) details.push({ k, it: { ...it }, mine: record(mine) ? { ...mine } : null, held: on || held !== '' });
+    if (named.length < SETTLE_NAMED_MAX)
+      named.push(`${k} ${arrivalNamed({ it, ...(stacks(it) ? { n: countOf(it) } : {}) })}${held}`);
+    if (details.length < SETTLE_DETAILS_MAX)
+      details.push({ k, it: { ...it }, mine: record(mine) ? { ...mine } : null, held: on || held !== '' });
   };
   /** @type {string[]} */
   const dropped = [];
@@ -729,7 +798,12 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   const swap = new Map();
   // a crafted piece the home took under an id the page never heard stands here with no id, and the piece taken not at
   // all: it is that piece, under that id, and stays unheard until a save holds the id (unheardPieceOf)
-  const pageIds = new Set([...possessedItemLists(paged, { crossed: true })].flat().map(uidOf).filter((uid) => uid !== null));
+  const pageIds = new Set(
+    [...possessedItemLists(paged, { crossed: true })]
+      .flat()
+      .map(uidOf)
+      .filter((uid) => uid !== null),
+  );
   /** @type {Set<string>} the ids this save's pieces took as unheard pieces */
   const unheard = new Set();
   const takenNotHeard = (/** @type {string} */ uid) =>
@@ -846,7 +920,9 @@ export function packSettled(paged, held, book, { on, mint, arrived = new Map(), 
   b.of = [...offered];
   // a mark goes with what the save no longer holds and nobody holds offered
   b.un = (b.un ?? []).filter((u) => seen.has(u) || offered.has(u));
-  b.uc = Object.fromEntries(Object.entries(b.uc ?? {}).map(([k, n]) => [k, Math.min(n, (counts.get(k) ?? 0) + (b.os?.[k] ?? 0))]));
+  b.uc = Object.fromEntries(
+    Object.entries(b.uc ?? {}).map(([k, n]) => [k, Math.min(n, (counts.get(k) ?? 0) + (b.os?.[k] ?? 0))]),
+  );
   delete b.wr;
   // a piece taken under an id the page has not heard stays taken so: its next ask is answered with that id
   const stillUnheard = (b.ar ?? []).filter(([uid]) => unheard.has(uid));
@@ -877,11 +953,28 @@ function splitOf(it) {
 /** What a stack row holds as the page's own: where it lies and the player's marks on it. Its wear, its name, a
  *  counter's marks and all else are the record's, so a save that sets one sets nothing. @param {string} k */
 const stackOwn = (k) =>
-  ['uid', 'stackCount', 'equipSlot', 'acquired', 'locked', 'junk', 'appearance', 'glowSet', 'wagonLook', 'wagonEntry'].includes(k) ||
+  [
+    'uid',
+    'stackCount',
+    'equipSlot',
+    'acquired',
+    'locked',
+    'junk',
+    'appearance',
+    'glowSet',
+    'wagonLook',
+    'wagonEntry',
+  ].includes(k) ||
   (k.startsWith('time') && k !== 'timeForItemToDisappear');
 /** A record as text whatever the order of its fields. @param {any} it */
-const rowText = (it) => JSON.stringify(Object.keys(it).sort().map((k) => [k, it[k]]));
-const wearIn = (/** @type {any} */ it) => (typeof it?.currentCondition === 'number' && Number.isFinite(it.currentCondition) ? it.currentCondition : null);
+const rowText = (it) =>
+  JSON.stringify(
+    Object.keys(it)
+      .sort()
+      .map((k) => [k, it[k]]),
+  );
+const wearIn = (/** @type {any} */ it) =>
+  typeof it?.currentCondition === 'number' && Number.isFinite(it.currentCondition) ? it.currentCondition : null;
 /** `it` laid over, in place, as `like` (a record the home holds) with `n` of it: the page's own fields stay; its wear
  *  only where it fell, a stolen mark where it set one; its name where `names` has it.
  *  @param {any} it @param {any} like @param {number} n @param {ReadonlySet<unknown>} [names] */
@@ -969,7 +1062,12 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
   const left = new Map([...have].map(([p, e]) => [p, e.n]));
   // where it only watches, the room it gave a kind and a rise its count rule spoke of are no power's; where it holds
   // the rules, room no record stands for is no power at all: what the server made is a record it holds
-  const blind = new Map([...pageKey].map(([k, n]) => [k, on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0))]));
+  const blind = new Map(
+    [...pageKey].map(([k, n]) => [
+      k,
+      on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),
+    ]),
+  );
   /** @type {{ it: any, list: any[], k: string, x: number }[]} */
   const over = [];
   for (const r of rows) {
@@ -986,7 +1084,8 @@ function stackPowersKept(paged, held, b, { on, room, say, out, served = new Map(
       else unprovedCount(b, r.k, n);
     } else if (s) {
       // its power the home's: the fields no key covers are the record's too; a wear risen or a name given is said
-      if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name)) say('stack-row', r.it, s.rec);
+      if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name))
+        say('stack-row', r.it, s.rec);
       const was = rowText(r.it);
       if (on) heldLaid(r.it, s.rec, n, s.names);
       if (rowText(r.it) !== was) relaid++;

@@ -645,7 +645,7 @@
   {
     "name": "SEAT2b2c-session-npc-heal",
     "file": "src/net/siege/siegeSession.js",
-    "old": "      if (isSiegeNpcId(to)) return !heal && api.isFoe(to) && online.sendSiege({ k: 'cast', to, d, h: 0, ...(sp ? { sp } : {}) });",
+    "old": "      if (isSiegeNpcId(to))\n        return !heal && api.isFoe(to) && online.sendSiege({ k: 'cast', to, d, h: 0, ...(sp ? { sp } : {}) });",
     "new": "      if (isSiegeNpcId(to)) return api.isFoe(to) && online.sendSiege({ k: 'cast', to, d, h: 0, ...(sp ? { sp } : {}) });",
     "tests": [
       "test/net/siege/seat2b_guards_client.test.js"

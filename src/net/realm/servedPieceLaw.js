@@ -26,13 +26,21 @@ export function servedPieceValid(ev) {
   if (!ev || typeof ev !== 'object' || !SERVED_PIECE_KINDS.includes(ev.k)) return false;
   if (ev.k === 'soul') return whole(ev.t) && ev.t <= SOUL_KIND_MAX && (ev.ok === 0 || ev.ok === 1);
   if (ev.k === 'conj') return whole(ev.x) && ev.x < CREATE_ITEM_ROWS.length && whole(ev.r);
-  if (ev.k === 'idfy') return uids(ev.u) && Array.isArray(ev.y) && ev.y.every((u) => ev.u.includes(u)) && new Set(ev.y).size === ev.y.length;
+  if (ev.k === 'idfy')
+    return (
+      uids(ev.u) && Array.isArray(ev.y) && ev.y.every((u) => ev.u.includes(u)) && new Set(ev.y).size === ev.y.length
+    );
   return false;
 }
 
 const UID_RE = /^[0-9a-f]{16}$/;
 /** Piece ids, 1 to IDENTIFY_PIECES_MOST of them, each once. @param {unknown} u */
-const uids = (u) => Array.isArray(u) && u.length >= 1 && u.length <= IDENTIFY_PIECES_MOST && new Set(u).size === u.length && u.every((x) => typeof x === 'string' && UID_RE.test(x));
+const uids = (u) =>
+  Array.isArray(u) &&
+  u.length >= 1 &&
+  u.length <= IDENTIFY_PIECES_MOST &&
+  new Set(u).size === u.length &&
+  u.every((x) => typeof x === 'string' && UID_RE.test(x));
 
 /**
  * The pieces a change adds (`m`) put in `target`'s pack, in place: each the home minted, by its id, once. Answers how

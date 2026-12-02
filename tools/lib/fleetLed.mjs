@@ -32,7 +32,7 @@ export function fieldHome(bot, o) {
   const a = share(bot.n, 0.7548776662466927) * Math.PI * 2;
   const d = Math.sqrt(share(bot.n, 0.5698402909980532)) * r;
   const home = [mid[0] + Math.sin(a) * d, 0, mid[2] + Math.cos(a) * d];
-  const runner = bot.kind === 'country' && bot.fighter && share(bot.n, 0.3247179572447460) < (o.runners ?? 0);
+  const runner = bot.kind === 'country' && bot.fighter && share(bot.n, 0.324717957244746) < (o.runners ?? 0);
   if (!runner) return { home, edge: null };
   const edge = nearestEdge(home);
   // inside its own cell, a few strides from the edge: the side its place's middle is on
@@ -43,7 +43,12 @@ export function fieldHome(bot, o) {
 /** A list of waits as its count and its spread: the harness's percentile takes a share, 0 to 1. */
 function spread(list) {
   if (!list.length) return { n: 0, p50: null, p99: null, max: null };
-  return { n: list.length, p50: Math.round(percentile(list, 0.5)), p99: Math.round(percentile(list, 0.99)), max: Math.round(Math.max(...list)) };
+  return {
+    n: list.length,
+    p50: Math.round(percentile(list, 0.5)),
+    p99: Math.round(percentile(list, 0.99)),
+    max: Math.round(Math.max(...list)),
+  };
 }
 
 /** The threads' led figures as one: every count summed, each wait's spread in milliseconds. */

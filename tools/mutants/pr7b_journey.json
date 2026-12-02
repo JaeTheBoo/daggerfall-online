@@ -81,42 +81,54 @@
     "file": "src/net/realm/heldClock.js",
     "old": "  return { ...held, minutes: held.minutes + n, raise: on(held.raise), train: on(held.train) };",
     "new": "  return { ...held, minutes: held.minutes + n, raise: on(held.raise) };",
-    "tests": ["test/net/heldclock.test.js"]
+    "tests": [
+      "test/net/heldclock.test.js"
+    ]
   },
   {
     "name": "JOURNEY-the-raise-mark-left-behind",
     "file": "src/net/realm/heldClock.js",
     "old": "  return { ...held, minutes: held.minutes + n, raise: on(held.raise), train: on(held.train) };",
     "new": "  return { ...held, minutes: held.minutes + n, train: on(held.train) };",
-    "tests": ["test/net/heldclock.test.js"]
+    "tests": [
+      "test/net/heldclock.test.js"
+    ]
   },
   {
     "name": "JOURNEY-an-unset-mark-set",
     "file": "src/net/realm/heldClock.js",
     "old": "  const on = (/** @type {number | null} */ mark) => (mark == null ? null : mark + n);",
     "new": "  const on = (/** @type {number | null} */ mark) => (mark ?? 0) + n;",
-    "tests": ["test/net/heldclock.test.js"]
+    "tests": [
+      "test/net/heldclock.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-twice",
     "file": "server/src/journeyBack.js",
     "old": "if (!j || j.r === 1 || !(j.c || j.p)",
     "new": "if (!j || !(j.c || j.p)",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-the-seat-unread",
     "file": "server/src/journeyBack.js",
     "old": "if (!rooms.includes(j.s)) return { ok: false, why: 'again' };",
     "new": "if (false) return { ok: false, why: 'again' };",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-past-a-later-act",
     "file": "server/src/journeyBack.js",
     "old": "  if (held?.ma?.at(-1)?.i !== j.i) return { ok: false, why: 'back' };",
     "new": "",
-    "tests": ["test/server/charhome_journeyback.test.js"],
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ],
     "why": "a room or a loan taken on the trip's minutes would keep them after the fare came back"
   },
   {
@@ -124,70 +136,90 @@
     "file": "server/src/journeyBack.js",
     "old": " || now - j.t > JOURNEY_BACK_MS) return",
     "new": ") return",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-a-free-journey-paid-back",
     "file": "server/src/journeyBack.js",
     "old": " || !(j.c || j.p) ||",
     "new": " ||",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-the-minutes-kept",
     "file": "src/net/realm/heldClock.js",
-    "old": "minutes: Math.max(0, held.minutes - j.m),",
-    "new": "minutes: held.minutes,",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "old": "    minutes: Math.max(0, held.minutes - j.m),",
+    "new": "    minutes: held.minutes,",
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-the-marks-kept",
     "file": "src/net/realm/heldClock.js",
-    "old": "raise: off(held.raise),\n    train: off(held.train),",
-    "new": "raise: held.raise,\n    train: held.train,",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "old": "    raise: off(held.raise),\n    train: off(held.train),",
+    "new": "    raise: held.raise,\n    train: held.train,",
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-a-seatless-journey-kept",
     "file": "src/net/realm/heldClock.js",
-    "old": "    e.s.length > 0 &&\n",
-    "new": "",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "old": "    e.s.length > 0 &&\n    e.s.length <= 64 &&",
+    "new": "    e.s.length <= 64 &&",
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-no-journey-kept",
     "file": "server/src/characterHome.js",
     "old": "next.held = h.heldClock = heldJourneyKept(heldJourneyed(next.held, /** @type {number} */ (r.hm)), m.a.i, gold, /** @type {number} */ (r.hm), String(job.at), Date.now());",
     "new": "next.held = h.heldClock = heldJourneyed(next.held, /** @type {number} */ (r.hm));",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-not-marked-given-back",
     "file": "server/src/characterHome.js",
     "old": "m.k === 'journeyBack' ? heldJourneyBack(next.held) : stationKeptMark",
     "new": "m.k === 'journeyBack' ? next.held : stationKeptMark",
-    "tests": ["test/server/charhome_journeyback.test.js"]
+    "tests": [
+      "test/server/charhome_journeyback.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-the-page-asks-nothing",
     "file": "src/scenes/journeyFares.js",
     "old": "doAct(entity, 'journeyBack', {}).then(",
     "new": "Promise.resolve({ ok: false }).then(",
-    "tests": ["test/systems/travel/journeyact.test.js"]
+    "tests": [
+      "test/systems/travel/journeyact.test.js"
+    ]
   },
   {
     "name": "PR7B-JOURNEY-BACK-the-host-unwired",
     "file": "src/scenes/world.js",
     "old": "journeyFares.back(fare, PARTY_ARRIVAL_TEXT.returned);",
     "new": "townTalk.say(PARTY_ARRIVAL_TEXT.returned);",
-    "tests": ["test/systems/partyArrivalTransaction.test.js"]
+    "tests": [
+      "test/systems/partyArrivalTransaction.test.js"
+    ]
   },
   {
     "name": "PR7B-TIDE-the-game-server-unheard",
     "file": "infra/beta/beta-stack.sh",
     "old": "node infra/beta/betaConfigs.mjs --tide >> \"$REALM_DIR/secrets/gs.env\"",
     "new": ":",
-    "tests": ["test/tooling/betastack_env.test.js"],
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ],
     "why": "the judge counts no Season, so a Storm Season's voyage costs less than the window quotes"
   },
   {
@@ -195,7 +227,9 @@
     "file": "infra/beta/beta-stack.sh",
     "old": "sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' \"$REALM_DIR/secrets/gs.env\"",
     "new": ":",
-    "tests": ["test/tooling/betastack_env.test.js"],
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ],
     "why": "each run adds the settings again, and a setting the config dropped stays in the file"
   },
   {
@@ -203,7 +237,9 @@
     "file": "infra/beta/betaConfigs.mjs",
     "old": "Object.freeze(['SEASON_ZERO_WEEK', 'SEATS_OPEN'])",
     "new": "Object.freeze(['SEASON_ZERO_WEEK'])",
-    "tests": ["test/tooling/betastack_env.test.js"],
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ],
     "why": "the judge's seats read shut: no Tide"
   },
   {
@@ -211,7 +247,9 @@
     "file": "infra/beta/betaConfigs.mjs",
     "old": "new RegExp(`^${name} = ",
     "new": "new RegExp(`${name} = ",
-    "tests": ["test/tooling/betastack_env.test.js"],
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ],
     "why": "a setting the config comments out is handed to the judge"
   },
   {
@@ -219,7 +257,9 @@
     "file": "infra/beta/betaConfigs.mjs",
     "old": "process.stdout.write(lines.map((l) => `${l}\\n`).join(''));",
     "new": "process.stdout.write(lines.join(''));",
-    "tests": ["test/tooling/betastack_env.test.js"],
+    "tests": [
+      "test/tooling/betastack_env.test.js"
+    ],
     "why": "the file holds one line with both settings in it"
   }
 ]

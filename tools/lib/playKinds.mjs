@@ -19,7 +19,18 @@ import { resurrectionSpell } from '../../src/systems/resurrect.js';
 import { lawfulBirth } from './lawfulBirth.mjs';
 
 /** The stock spells the tour casts, by their place in SPELLS.STD. */
-export const SPELL = Object.freeze({ wizardsFire: 7, shock: 8, freeAction: 10, fireball: 14, silence: 23, fireStorm: 25, medusasGaze: 35, spellResistance: 39, paralysis: 50, heal: 64 });
+export const SPELL = Object.freeze({
+  wizardsFire: 7,
+  shock: 8,
+  freeAction: 10,
+  fireball: 14,
+  silence: 23,
+  fireStorm: 25,
+  medusasGaze: 35,
+  spellResistance: 39,
+  paralysis: 50,
+  heal: 64,
+});
 
 /** The recipe of the potion named `name` (systems/potionRecipes.js). */
 export const recipeOf = (name) => potionRecipeKey(POTION_RECIPES.find((r) => r.name === name).ingredients);
@@ -32,7 +43,20 @@ const S = SKILLS;
 export const KINDS = Object.freeze({
   fighter: {
     className: 'Knight',
-    twelve: [S.LongBlade, S.Dodging, S.CriticalStrike, S.Running, S.Medical, S.BluntWeapon, S.Jumping, S.Climbing, S.Swimming, S.Streetwise, S.Etiquette, S.Mercantile],
+    twelve: [
+      S.LongBlade,
+      S.Dodging,
+      S.CriticalStrike,
+      S.Running,
+      S.Medical,
+      S.BluntWeapon,
+      S.Jumping,
+      S.Climbing,
+      S.Swimming,
+      S.Streetwise,
+      S.Etiquette,
+      S.Mercantile,
+    ],
     magery: 'intInSpellPoints',
     stats: { strength: 85, endurance: 80, agility: 70, speed: 65 },
     health: 320,
@@ -41,20 +65,63 @@ export const KINDS = Object.freeze({
   },
   ranger: {
     className: 'Ranger',
-    twelve: [S.Archery, S.ShortBlade, S.Dodging, S.Running, S.Stealth, S.CriticalStrike, S.Jumping, S.Climbing, S.Swimming, S.Medical, S.Backstabbing, S.Streetwise],
+    twelve: [
+      S.Archery,
+      S.ShortBlade,
+      S.Dodging,
+      S.Running,
+      S.Stealth,
+      S.CriticalStrike,
+      S.Jumping,
+      S.Climbing,
+      S.Swimming,
+      S.Medical,
+      S.Backstabbing,
+      S.Streetwise,
+    ],
     magery: 'intInSpellPoints',
     stats: { agility: 88, speed: 80, strength: 65, endurance: 62 },
     health: 240,
     spells: [],
-    kit: { blade: 'Shortsword', armour: 'leather', bow: true, arrows: 300, volley: true, potions: { healing: 3, freeAction: 1 } },
+    kit: {
+      blade: 'Shortsword',
+      armour: 'leather',
+      bow: true,
+      arrows: 300,
+      volley: true,
+      potions: { healing: 3, freeAction: 1 },
+    },
   },
   mage: {
     className: 'Mage',
-    twelve: [S.Destruction, S.Mysticism, S.Restoration, S.Alteration, S.Thaumaturgy, S.Illusion, S.ShortBlade, S.Dodging, S.Medical, S.Running, S.Etiquette, S.Mercantile],
+    twelve: [
+      S.Destruction,
+      S.Mysticism,
+      S.Restoration,
+      S.Alteration,
+      S.Thaumaturgy,
+      S.Illusion,
+      S.ShortBlade,
+      S.Dodging,
+      S.Medical,
+      S.Running,
+      S.Etiquette,
+      S.Mercantile,
+    ],
     magery: 'intInSpellPoints3',
     stats: { intelligence: 100, willpower: 85, speed: 60, agility: 55 },
     health: 170,
-    spells: [SPELL.shock, SPELL.wizardsFire, SPELL.fireball, SPELL.fireStorm, SPELL.spellResistance, SPELL.heal, SPELL.paralysis, SPELL.silence, SPELL.freeAction],
+    spells: [
+      SPELL.shock,
+      SPELL.wizardsFire,
+      SPELL.fireball,
+      SPELL.fireStorm,
+      SPELL.spellResistance,
+      SPELL.heal,
+      SPELL.paralysis,
+      SPELL.silence,
+      SPELL.freeAction,
+    ],
     kit: { blade: 'Dagger', potions: { healing: 2, restorePower: 3 } },
   },
 });
@@ -62,7 +129,10 @@ export const KINDS = Object.freeze({
 /** A skill of a level-ten character, by where its class ranks it. */
 const SKILL_AT = Object.freeze({ primary: 78, major: 62, minor: 45, other: 14 });
 const ARMOUR = Object.freeze({
-  chain: [ARMOR_MATERIAL.Chain, ['Cuirass', 'Greaves', 'Helm', 'Boots', 'Gauntlets', 'Left_Pauldron', 'Right_Pauldron']],
+  chain: [
+    ARMOR_MATERIAL.Chain,
+    ['Cuirass', 'Greaves', 'Helm', 'Boots', 'Gauntlets', 'Left_Pauldron', 'Right_Pauldron'],
+  ],
   leather: [ARMOR_MATERIAL.Leather, ['Cuirass', 'Greaves', 'Helm', 'Boots']],
 });
 
@@ -72,27 +142,54 @@ const ARMOUR = Object.freeze({
  * more for its pack (`potions` by recipe name, `arrows`, `ring`: a worn piece, made by the stage).
  * @param {{ spellsByIndex: Map<number, any> }} files @param {keyof typeof KINDS} kind
  */
-export function kindEntity({ spellsByIndex }, kind, { name, level = 10, health = null, spells = [], resurrect = false, magic = null, kit = {} } = {}) {
+export function kindEntity(
+  { spellsByIndex },
+  kind,
+  { name, level = 10, health = null, spells = [], resurrect = false, magic = null, kit = {} } = {},
+) {
   const K = KINDS[kind];
   if (!K) throw new Error(`no such kind: ${kind}`);
   // the shared entity's equip table holds functions once anything has read it: each character builds its own
   const blank = { ...playerEntity };
   delete blank.equip;
   const e = Object.assign(Object.create(Object.getPrototypeOf(playerEntity)), structuredClone(blank));
-  Object.assign(e, structuredClone(lawfulBirth({ skills: K.twelve, name: K.className })), { name, level, magicka: 1_000_000 });
+  Object.assign(e, structuredClone(lawfulBirth({ skills: K.twelve, name: K.className })), {
+    name,
+    level,
+    magicka: 1_000_000,
+  });
   const picks = [{ primary: 'increasedMagery', secondary: K.magery }];
   const attributes = Object.fromEntries(STAT_KEYS_ORDER.map((k) => [k, STAT_DEFAULT]));
-  e.career = parseCareerData(buildCustomCareer({ name: K.className, hp: 25, skills: [...K.twelve], stats: attributes, points: difficultyPoints(25, advDisAdjustment(picks[0].primary, picks[0].secondary)) }), picks);
+  e.career = parseCareerData(
+    buildCustomCareer({
+      name: K.className,
+      hp: 25,
+      skills: [...K.twelve],
+      stats: attributes,
+      points: difficultyPoints(25, advDisAdjustment(picks[0].primary, picks[0].secondary)),
+    }),
+    picks,
+  );
   Object.assign(e.stats, K.stats);
   e.maxHealth = e.health = health ?? K.health;
-  const rank = (id) => (K.twelve.indexOf(id) < 0 ? 'other' : K.twelve.indexOf(id) < 3 ? 'primary' : K.twelve.indexOf(id) < 6 ? 'major' : 'minor');
+  const rank = (id) =>
+    K.twelve.indexOf(id) < 0
+      ? 'other'
+      : K.twelve.indexOf(id) < 3
+        ? 'primary'
+        : K.twelve.indexOf(id) < 6
+          ? 'major'
+          : 'minor';
   e.skills = Array.from({ length: SKILL_COUNT }, (_, id) => SKILL_AT[rank(id)]);
-  if (magic != null) for (const id of [S.Destruction, S.Restoration, S.Illusion, S.Alteration, S.Thaumaturgy, S.Mysticism]) e.skills[id] = magic;
+  if (magic != null)
+    for (const id of [S.Destruction, S.Restoration, S.Illusion, S.Alteration, S.Thaumaturgy, S.Mysticism])
+      e.skills[id] = magic;
   e.spells = [...new Set([...K.spells, ...spells])].map((i) => spellsByIndex.get(i)).filter(Boolean);
   if (resurrect) e.spells.push(resurrectionSpell());
   const blade = createWeapon(WEAPONS[K.kit.blade], 2, () => 0.5);
   // a blade that carries a technique's line, as a rolled blade of its tier may (`kit.technique` names it)
-  if (kit.technique) Object.assign(blade, { rarity: 'rare', affixes: [{ id: 'technique', param: kit.technique, value: 1 }] });
+  if (kit.technique)
+    Object.assign(blade, { rarity: 'rare', affixes: [{ id: 'technique', param: kit.technique, value: 1 }] });
   e.items = [blade];
   equipItem(e, blade, EQUIP_SLOTS.RightHand);
   const [material, pieces] = ARMOUR[K.kit.armour] ?? [0, []];
@@ -113,16 +210,35 @@ export function kindEntity({ spellsByIndex }, kind, { name, level = 10, health =
     e.items.push(bow);
   }
   const arrows = kit.arrows ?? K.kit.arrows;
-  if (arrows) e.items.push(Object.assign(createWeapon(WEAPONS.Arrow, 0, () => 0.5), { stackCount: arrows }));
-  for (const [potion, n] of Object.entries({ ...K.kit.potions, ...kit.potions })) if (n > 0) e.items.push({ group: 'UselessItems1', templateIndex: TEMPLATES.Glass_Bottle, stackCount: n, potionRecipeKey: recipeOf(potion) });
+  if (arrows)
+    e.items.push(
+      Object.assign(
+        createWeapon(WEAPONS.Arrow, 0, () => 0.5),
+        { stackCount: arrows },
+      ),
+    );
+  for (const [potion, n] of Object.entries({ ...K.kit.potions, ...kit.potions }))
+    if (n > 0)
+      e.items.push({
+        group: 'UselessItems1',
+        templateIndex: TEMPLATES.Glass_Bottle,
+        stackCount: n,
+        potionRecipeKey: recipeOf(potion),
+      });
   return e;
 }
 
 /** A kind's entity as its save's text. */
-export const kindSaveOf = (e, modData = null) => JSON.stringify(snapshotPlayer(e, { classicMinutes: e.classicMinutes, ...(modData ? { modData } : {}) }));
+export const kindSaveOf = (e, modData = null) =>
+  JSON.stringify(snapshotPlayer(e, { classicMinutes: e.classicMinutes, ...(modData ? { modData } : {}) }));
 
 /** The foe the bot fights: `of` names it or picks it, or it is the nearest hostile one in sight on the bot's floor. */
-const targetOf = (b, of) => (typeof of === 'string' ? of : typeof of === 'function' ? of(b) : (b.hostile((key) => b.sees(key) && Math.abs(b.feetOf(key)[1] - b.at()[1]) < 2.5)[0] ?? null));
+const targetOf = (b, of) =>
+  typeof of === 'string'
+    ? of
+    : typeof of === 'function'
+      ? of(b)
+      : (b.hostile((key) => b.sees(key) && Math.abs(b.feetOf(key)[1] - b.at()[1]) < 2.5)[0] ?? null);
 
 /** A bottle when the bot is hurt past `share` of its health, one in three seconds at the most. */
 function drinksWhenHurt(b, now, share = 0.45) {
@@ -150,56 +266,66 @@ function drinksWhenHeld(b, now, did) {
  * it walks into touch once it has cast two of each from afar, as a mage does at a foe a mate holds off.
  */
 export const PLAYS = Object.freeze({
-  fighter: (of = null, did = {}) => (b, now) => {
-    const k = targetOf(b, of);
-    drinksWhenHurt(b, now);
-    drinksWhenHeld(b, now, did);
-    if (!k || b.feetOf(k) == null) return void (b.goal = null);
-    const far = b.farOf(k);
-    b.goal = far > b.play.meleeM - 0.3 ? b.feetOf(k) : null;
-    if (far <= b.play.meleeM && b.swingAt(k, now)) did.swing = (did.swing ?? 0) + 1;
-  },
-  ranger: (of = null, did = {}, { keep = 9 } = {}) => (b, now) => {
-    const k = targetOf(b, of);
-    drinksWhenHurt(b, now);
-    drinksWhenHeld(b, now, did);
-    if (!k || b.feetOf(k) == null) return void (b.goal = null);
-    const far = b.farOf(k);
-    const feet = b.feetOf(k);
-    const here = b.at();
-    // it backs off a foe inside its range, straight away from it, and stands once it has its distance
-    if (far < keep - 2 && far > 1e-3 && b.cell) b.goal = [here[0] + ((here[0] - feet[0]) / far) * 4, here[1], here[2] + ((here[2] - feet[2]) / far) * 4];
-    else b.goal = null;
-    if (far <= b.play.meleeM) {
-      if (b.swingAt(k, now)) did.swing = (did.swing ?? 0) + 1;
-    } else if (b.volleys && !b.pageFlies && b.volleyAt(k, now)) did.volley = (did.volley ?? 0) + 1;
-    else if (b.shootAt(k, now)) did.shot = (did.shot ?? 0) + 1;
-  },
-  mage: (of = null, did = {}, { holds = true, ward = true, closes = false } = {}) => (b, now) => {
-    const k = targetOf(b, of);
-    const e = b.entity;
-    const cast = (name, at = k) => {
-      if (!b.cast(b.spell(SPELL[name]), at, now)) return false;
-      did[name] = (did[name] ?? 0) + 1;
-      return true;
-    };
-    drinksWhenHurt(b, now, 0.3);
-    if (e.magicka < 40 && now - (b.pouredAt ?? -Infinity) > 3000 && b.drink(recipeOf('restorePower'), 'magicka')) b.pouredAt = now;
-    // paralysis stops no cast: its own Free Action lets it go
-    if (b.paralysed && cast('freeAction', null)) return;
-    if (ward && !did.spellResistance && cast('spellResistance', null)) return;
-    if (e.health < e.maxHealth * 0.5 && cast('heal', null)) return;
-    if (!k || b.feetOf(k) == null) return void (b.goal = null);
-    const far = b.farOf(k);
-    b.goal = null;
-    if (far <= b.play.touchM) {
-      // a hold costs most of a pool: it is cast once, and only with enough left to fight on
-      if (holds && !did.paralysis && e.magicka >= b.costOf(b.spell(SPELL.paralysis)) + 60 && cast('paralysis')) return;
-      if ((did.shock ?? 0) <= (did.fireStorm ?? 0) ? cast('shock') : cast('fireStorm')) return;
-      // nothing left to cast with, or silenced: the dagger
-      if ((b.silenced || b.costOf(b.spell(SPELL.shock)) > e.magicka) && b.swingAt(k, now)) did.swing = (did.swing ?? 0) + 1;
-    } else if (far > 4 && !(closes && (did.wizardsFire ?? 0) >= 2 && (did.fireball ?? 0) >= 2)) {
-      if ((did.wizardsFire ?? 0) <= (did.fireball ?? 0) ? cast('wizardsFire') : cast('fireball')) return;
-    } else b.goal = b.feetOf(k);
-  },
+  fighter:
+    (of = null, did = {}) =>
+    (b, now) => {
+      const k = targetOf(b, of);
+      drinksWhenHurt(b, now);
+      drinksWhenHeld(b, now, did);
+      if (!k || b.feetOf(k) == null) return void (b.goal = null);
+      const far = b.farOf(k);
+      b.goal = far > b.play.meleeM - 0.3 ? b.feetOf(k) : null;
+      if (far <= b.play.meleeM && b.swingAt(k, now)) did.swing = (did.swing ?? 0) + 1;
+    },
+  ranger:
+    (of = null, did = {}, { keep = 9 } = {}) =>
+    (b, now) => {
+      const k = targetOf(b, of);
+      drinksWhenHurt(b, now);
+      drinksWhenHeld(b, now, did);
+      if (!k || b.feetOf(k) == null) return void (b.goal = null);
+      const far = b.farOf(k);
+      const feet = b.feetOf(k);
+      const here = b.at();
+      // it backs off a foe inside its range, straight away from it, and stands once it has its distance
+      if (far < keep - 2 && far > 1e-3 && b.cell)
+        b.goal = [here[0] + ((here[0] - feet[0]) / far) * 4, here[1], here[2] + ((here[2] - feet[2]) / far) * 4];
+      else b.goal = null;
+      if (far <= b.play.meleeM) {
+        if (b.swingAt(k, now)) did.swing = (did.swing ?? 0) + 1;
+      } else if (b.volleys && !b.pageFlies && b.volleyAt(k, now)) did.volley = (did.volley ?? 0) + 1;
+      else if (b.shootAt(k, now)) did.shot = (did.shot ?? 0) + 1;
+    },
+  mage:
+    (of = null, did = {}, { holds = true, ward = true, closes = false } = {}) =>
+    (b, now) => {
+      const k = targetOf(b, of);
+      const e = b.entity;
+      const cast = (name, at = k) => {
+        if (!b.cast(b.spell(SPELL[name]), at, now)) return false;
+        did[name] = (did[name] ?? 0) + 1;
+        return true;
+      };
+      drinksWhenHurt(b, now, 0.3);
+      if (e.magicka < 40 && now - (b.pouredAt ?? -Infinity) > 3000 && b.drink(recipeOf('restorePower'), 'magicka'))
+        b.pouredAt = now;
+      // paralysis stops no cast: its own Free Action lets it go
+      if (b.paralysed && cast('freeAction', null)) return;
+      if (ward && !did.spellResistance && cast('spellResistance', null)) return;
+      if (e.health < e.maxHealth * 0.5 && cast('heal', null)) return;
+      if (!k || b.feetOf(k) == null) return void (b.goal = null);
+      const far = b.farOf(k);
+      b.goal = null;
+      if (far <= b.play.touchM) {
+        // a hold costs most of a pool: it is cast once, and only with enough left to fight on
+        if (holds && !did.paralysis && e.magicka >= b.costOf(b.spell(SPELL.paralysis)) + 60 && cast('paralysis'))
+          return;
+        if ((did.shock ?? 0) <= (did.fireStorm ?? 0) ? cast('shock') : cast('fireStorm')) return;
+        // nothing left to cast with, or silenced: the dagger
+        if ((b.silenced || b.costOf(b.spell(SPELL.shock)) > e.magicka) && b.swingAt(k, now))
+          did.swing = (did.swing ?? 0) + 1;
+      } else if (far > 4 && !(closes && (did.wizardsFire ?? 0) >= 2 && (did.fireball ?? 0) >= 2)) {
+        if ((did.wizardsFire ?? 0) <= (did.fireball ?? 0) ? cast('wizardsFire') : cast('fireball')) return;
+      } else b.goal = b.feetOf(k);
+    },
 });

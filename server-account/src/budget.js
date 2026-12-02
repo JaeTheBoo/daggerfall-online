@@ -127,7 +127,9 @@ export async function setBudgetConfig(db, value, nowS, by) {
   if (!config) return null;
   const was = await budgetRead(db).first();
   await db
-    .prepare("INSERT INTO realm_config (key, value, at, by) VALUES ('budget', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by")
+    .prepare(
+      "INSERT INTO realm_config (key, value, at, by) VALUES ('budget', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
+    )
     .bind(JSON.stringify(config), nowS, by)
     .run();
   forgetBudgetConfig(db);

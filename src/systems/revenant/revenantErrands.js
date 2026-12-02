@@ -412,7 +412,8 @@ export function deliverHaul(player, haul) {
   if (!player || !haul) return haul;
   // keyed as an errand's, so it is never paid out of a Tribute's gold (server/src/homeSpoils.js); a haul the home
   // rolled is claimed by its own slot's key
-  if (haul.gold > 0) addGoldPieces(player, haul.gold, { kind: 'deed', key: typeof haul.key === 'string' ? haul.key : 'errand' });
+  if (haul.gold > 0)
+    addGoldPieces(player, haul.gold, { kind: 'deed', key: typeof haul.key === 'string' ? haul.key : 'errand' });
   player.items ??= [];
   for (const it of haul.items ?? []) addItem(player.items, it);
   for (const [key, n] of haul.units ?? []) {

@@ -552,14 +552,25 @@ export async function standServices(o, state) {
   const [gatePriv, gatePub] = gate.stdout.split('\n');
   // with homes on, the relay's homes and the vault share a throwaway key, and the relay reaches the vault here
   const vaultKey = o.home === 1 ? randomBytes(32).toString('hex') : '';
-  const homeEnv = vaultKey ? { CHAR_HOME: 'on', VAULT_KEY: vaultKey, VAULT_URL: `http://127.0.0.1:${accountPort}` } : {};
-  const envLines = (/** @type {Record<string, string>} */ e) => Object.entries(e).map(([k, v]) => `${k}=${v}\n`).join('');
+  const homeEnv = vaultKey
+    ? { CHAR_HOME: 'on', VAULT_KEY: vaultKey, VAULT_URL: `http://127.0.0.1:${accountPort}` }
+    : {};
+  const envLines = (/** @type {Record<string, string>} */ e) =>
+    Object.entries(e)
+      .map(([k, v]) => `${k}=${v}\n`)
+      .join('');
   const acctEnv = join(state, 'account.env');
-  writeFileSync(acctEnv, `IDENTITY_PRIVATE_KEY=${priv}\nIDENTITY_PUBLIC_KEY=${pub}\nGATE_PUBLIC_KEY=${gatePub}\n${vaultKey ? `VAULT_KEY=${vaultKey}\n` : ''}`, {
+  writeFileSync(
+    acctEnv,
+    `IDENTITY_PRIVATE_KEY=${priv}\nIDENTITY_PUBLIC_KEY=${pub}\nGATE_PUBLIC_KEY=${gatePub}\n${vaultKey ? `VAULT_KEY=${vaultKey}\n` : ''}`,
+    {
+      mode: 0o600,
+    },
+  );
+  const relayEnv = join(state, 'relay.env');
+  writeFileSync(relayEnv, `IDENTITY_PUBLIC_KEY=${pub}\nGATE_SIGNING_KEY=${gatePriv}\n${envLines(homeEnv)}`, {
     mode: 0o600,
   });
-  const relayEnv = join(state, 'relay.env');
-  writeFileSync(relayEnv, `IDENTITY_PUBLIC_KEY=${pub}\nGATE_SIGNING_KEY=${gatePriv}\n${envLines(homeEnv)}`, { mode: 0o600 });
 
   console.log("== the account database: every migration, through wrangler's ledger");
   const [mb, ma] = wrangler(['d1', 'migrations', 'apply', 'daggerfall-accounts', '--local', '--persist-to', state]);
@@ -827,7 +838,8 @@ export async function setUp(bot, o, ctx = null) {
     JSON.stringify({ name: bot.name, level: 1, goldPieces: 100, items: [], ...BIRTH, characterId: c.data.id }),
   ); // BIRTH-SKILL (#1484); a first save names its own character
   if (!first?.ok) throw new Error(`bot ${bot.n}: the first save did not land (${first?.error})`);
-  const session = o.home === 1 && ctx ? await homeSessionOf({ io, id: c.data.id, relayUrl: ctx.relayUrl, WS: ctx.WS }) : rs;
+  const session =
+    o.home === 1 && ctx ? await homeSessionOf({ io, id: c.data.id, relayUrl: ctx.relayUrl, WS: ctx.WS }) : rs;
   bot.realm = { id: c.data.id, session };
   bot.minter = accountTokenMinter({ fetch: bot.fetch, storage: bot.storage, character: () => bot.realm.id });
   return bot;

@@ -66,13 +66,7 @@ import {
   dropIfUnnamed,
   mustChange,
 } from './realm.js';
-import {
-  budgetConfig,
-  setBudgetConfig,
-  BUDGET_DEFAULT,
-  FAUCET_KINDS,
-  faucetStatement,
-} from './budget.js'; // AUDIT LW-II-2 S6: and the service's own faucets; SUMMON-REPAIR: a refund is one
+import { budgetConfig, setBudgetConfig, BUDGET_DEFAULT, FAUCET_KINDS, faucetStatement } from './budget.js'; // AUDIT LW-II-2 S6: and the service's own faucets; SUMMON-REPAIR: a refund is one
 import {
   repairOf,
   applyRepair,

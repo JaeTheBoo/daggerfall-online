@@ -1,42 +1,42 @@
 [
- {
-  "name": "QUESTEND-gear-hook-gone",
-  "file": "src/systems/quest/machine.js",
-  "old": "questGear: (q, answer) => this.deps.questGear?.(q, answer),",
-  "new": "questGear: () => null,",
-  "tests": [
-   "test/systems/questlines/ql_gearmachine.test.js"
-  ],
-  "why": "the home's ending gear never reaches the questlines, so no choice of three is offered"
- },
- {
-  "name": "QUESTEND-copy-not-the-hall",
-  "file": "src/net/realm/questBook.js",
-  "old": "export const seatedAt = (rooms, tr) => !tr || rooms.some((r) => publicRoom(r) === publicRoom(tr));",
-  "new": "export const seatedAt = (rooms, tr) => !tr || rooms.includes(tr);",
-  "tests": [
-   "test/server/claims_questend.test.js"
-  ],
-  "why": "a questor's hall entered as a private copy is not its seat, so its gold is kept for ever"
- },
- {
-  "name": "QUESTEND-won-gold-dropped",
-  "file": "src/net/realm/questBook.js",
-  "old": "  const gold = won ? goldKept(take, rooms) : null;",
-  "new": "  const gold = null;",
-  "tests": [
-   "test/server/claims_questend.test.js"
-  ],
-  "why": "a reward claimed after its quest's end, as a page claims it, pays nothing"
- },
- {
-  "name": "QUESTEND-unproved-gold-kept",
-  "file": "src/net/realm/questBook.js",
-  "old": "paid === 0 && questStepsDone(take, sym, rooms));",
-  "new": "paid === 0);",
-  "tests": [
-   "test/server/claims_questend.test.js"
-  ],
-  "why": "gold stands through an end its steps never proved, and a kill after the end pays it"
- }
+  {
+    "name": "QUESTEND-gear-hook-gone",
+    "file": "src/systems/quest/machine.js",
+    "old": "questGear: (q, answer) => this.deps.questGear?.(q, answer),",
+    "new": "questGear: () => null,",
+    "tests": [
+      "test/systems/questlines/ql_gearmachine.test.js"
+    ],
+    "why": "the home's ending gear never reaches the questlines, so no choice of three is offered"
+  },
+  {
+    "name": "QUESTEND-copy-not-the-hall",
+    "file": "src/net/realm/questBook.js",
+    "old": "export const seatedAt = (rooms, tr) => !tr || rooms.some((r) => publicRoom(r) === publicRoom(tr));",
+    "new": "export const seatedAt = (rooms, tr) => !tr || rooms.includes(tr);",
+    "tests": [
+      "test/server/claims_questend.test.js"
+    ],
+    "why": "a questor's hall entered as a private copy is not its seat, so its gold is kept for ever"
+  },
+  {
+    "name": "QUESTEND-won-gold-dropped",
+    "file": "src/net/realm/questBook.js",
+    "old": "  const gold = won ? goldKept(take, rooms) : null;",
+    "new": "  const gold = null;",
+    "tests": [
+      "test/server/claims_questend.test.js"
+    ],
+    "why": "a reward claimed after its quest's end, as a page claims it, pays nothing"
+  },
+  {
+    "name": "QUESTEND-unproved-gold-kept",
+    "file": "src/net/realm/questBook.js",
+    "old": "  const g = (take.g ?? []).filter(([sym, , paid]) => paid === 0 && questStepsDone(take, sym, rooms));",
+    "new": "  const g = (take.g ?? []).filter(([sym, , paid]) => paid === 0);",
+    "tests": [
+      "test/server/claims_questend.test.js"
+    ],
+    "why": "gold stands through an end its steps never proved, and a kill after the end pays it"
+  }
 ]

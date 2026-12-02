@@ -272,8 +272,8 @@
   {
     "name": "GSSHEET-4-the-field-is-the-page-s-again",
     "file": "src/net/realm/saveOwners.js",
-    "old": "  'maxMagicka',\n  'modData',",
-    "new": "  'maxMagicka',\n  'minMetalToHit',\n  'modData',",
+    "old": "  'modData',",
+    "new": "  'minMetalToHit',\n  'modData',",
     "tests": [
       "test/server/gameserver_metal.test.js",
       "test/net/saveowners.test.js"

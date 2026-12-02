@@ -53,8 +53,8 @@
   {
     "name": "CARD-word-unkept",
     "file": "src/ui/accountFlow.js",
-    "old": "        keepPending(/** @type {any} */ (storage), state, verifier, now());",
-    "new": "",
+    "old": "        keepPending(/** @type {any} */ (storage), state, verifier, now());\n      } catch {",
+    "new": "      } catch {",
     "why": "the return page finds no word to collect the card's sign-in with",
     "tests": [
       "test/server/discordlogin.test.js"

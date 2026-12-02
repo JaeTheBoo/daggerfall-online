@@ -369,8 +369,8 @@
   {
     "name": "HOME-RI-not-copied",
     "file": "src/net/identityToken.js",
-    "old": "  if (who?.ri !== undefined) claims.ri = who.ri;\n",
-    "new": "",
+    "old": "  if (who?.ri !== undefined) claims.ri = who.ri;\n  if (who?.ci !== undefined) claims.ci = who.ci; // AUDIT LEGACY III O1: only with the realm's yes - a 0, or none named, the bytes as before",
+    "new": "  if (who?.ci !== undefined) claims.ci = who.ci; // AUDIT LEGACY III O1: only with the realm's yes - a 0, or none named, the bytes as before",
     "tests": [
       "test/server/charhome_actor.test.js"
     ]

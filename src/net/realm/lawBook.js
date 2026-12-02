@@ -12,7 +12,14 @@ import { isCellRoom } from '../wire.js';
 /** The crimes the server sees, the lightest first by the court's base penalty (court.js BASE_PENALTY): a graver one
  *  takes the place of the one kept, a lighter one does not. A door's bash (seatBash.js) is the two breakings in.
  *  @type {readonly number[]} */
-export const LAW_CRIMES = Object.freeze([CRIMES.Pickpocketing, CRIMES.Theft, CRIMES.Attempted_Breaking_And_Entering, CRIMES.Breaking_And_Entering, CRIMES.Assault, CRIMES.Murder]);
+export const LAW_CRIMES = Object.freeze([
+  CRIMES.Pickpocketing,
+  CRIMES.Theft,
+  CRIMES.Attempted_Breaking_And_Entering,
+  CRIMES.Breaking_And_Entering,
+  CRIMES.Assault,
+  CRIMES.Murder,
+]);
 /** The crimes a court may try: the ones the server sees, and the watch's own charge on a name it knows.
  *  @type {readonly number[]} */
 export const TRIED_CRIMES = Object.freeze([...LAW_CRIMES, CRIMES.Criminal_Conspiracy]);
@@ -35,11 +42,18 @@ export const LAW_MAPS = Object.freeze(['bn', 'pd', 'pn', 'wr']);
 const regionKeyOk = (/** @type {string} */ k) => String(Number(k)) === k && Number(k) >= 0 && Number(k) < REGIONS;
 /** Whether `v` is such a map: each region named once, each with a whole number above 0. @param {unknown} v */
 const lawMapOk = (v) =>
-  !!v && typeof v === 'object' && !Array.isArray(v) && Object.entries(v).every(([k, n]) => regionKeyOk(k) && count(n) && n > 0);
+  !!v &&
+  typeof v === 'object' &&
+  !Array.isArray(v) &&
+  Object.entries(v).every(([k, n]) => regionKeyOk(k) && count(n) && n > 0);
 /** `v` as such a map, a fresh copy, or null when it is none or names none. @param {unknown} v @returns {Record<string, number> | null} */
-export const lawMapOf = (v) => (lawMapOk(v) && Object.keys(/** @type {object} */ (v)).length ? { .../** @type {Record<string, number>} */ (v) } : null);
+export const lawMapOf = (v) =>
+  lawMapOk(v) && Object.keys(/** @type {object} */ (v)).length
+    ? { .../** @type {Record<string, number>} */ (v) }
+    : null;
 /** Whether every map and the world's minute `wn` an act carries has its shape. @param {any} a */
-export const lawMapsOk = (a) => LAW_MAPS.every((k) => a?.[k] === undefined || lawMapOk(a[k])) && (a?.wn === undefined || count(a.wn));
+export const lawMapsOk = (a) =>
+  LAW_MAPS.every((k) => a?.[k] === undefined || lawMapOk(a[k])) && (a?.wn === undefined || count(a.wn));
 
 /**
  * The book: `c` the crime on record and `s` the seat it was done at (both left out for none), `w` 1 when a watchman
@@ -72,7 +86,9 @@ export function lawTrialOf(v) {
     Number.isSafeInteger(t.fr) &&
     Math.abs(t.fr) <= REP_MOST &&
     (t.rg === undefined || (count(t.rg) && t.rg < REGIONS));
-  return ok ? { n: t.n, c: t.c, s: t.s, y: t.y, f: t.f, d: t.d, fr: t.fr, ...(t.rg !== undefined ? { rg: t.rg } : {}) } : null;
+  return ok
+    ? { n: t.n, c: t.c, s: t.s, y: t.y, f: t.f, d: t.d, fr: t.fr, ...(t.rg !== undefined ? { rg: t.rg } : {}) }
+    : null;
 }
 
 /** `v` as a law book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {LawBook | null} */
@@ -81,7 +97,8 @@ export function lawBookOf(v) {
   if (!b || typeof b !== 'object' || Array.isArray(b)) return null;
   /** @type {LawBook} */
   const out = {};
-  if (lawCrimeOk(b.c) && lawSeatOk(b.s)) Object.assign(out, { c: b.c, s: b.s }, b.w === 1 ? { w: /** @type {1} */ (1) } : {});
+  if (lawCrimeOk(b.c) && lawSeatOk(b.s))
+    Object.assign(out, { c: b.c, s: b.s }, b.w === 1 ? { w: /** @type {1} */ (1) } : {});
   if (count(b.n) && b.n > 0) out.n = b.n;
   const t = lawTrialOf(b.t);
   if (t) out.t = t;

@@ -28,7 +28,9 @@ const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type
 
 /** Whether row `r` may still earn a reward on game day `today`. @param {KillRow} r @param {number} today */
 export const killRowLive = (r, today) =>
-  (r[1] & KILL_MARK) !== 0 ? today <= r[2] + 2 * GAME_DAYS_PER_WEEK : today <= r[2] + EARNED_DAYS_AHEAD + EARNED_DAYS_BACK;
+  (r[1] & KILL_MARK) !== 0
+    ? today <= r[2] + 2 * GAME_DAYS_PER_WEEK
+    : today <= r[2] + EARNED_DAYS_AHEAD + EARNED_DAYS_BACK;
 
 /** `rows` with those no reward can still be earned by on game day `today` gone. @param {KillRow[]} rows @param {number} today */
 export const killRowsLive = (rows, today) => rows.filter((r) => killRowLive(r, today));
@@ -41,7 +43,10 @@ export const killRowsLive = (rows, today) => rows.filter((r) => killRowLive(r, t
  */
 export function killRowsHeard(rows, kills, ms) {
   const day = killDayAt(ms);
-  const out = killRowsLive(rows.map((r) => /** @type {KillRow} */ ([...r])), day);
+  const out = killRowsLive(
+    rows.map((r) => /** @type {KillRow} */ ([...r])),
+    day,
+  );
   for (const ev of kills) {
     if (!count(ev?.t) || !bountyNames(ev.t)) continue;
     const flags = ev.hm === 1 ? KILL_MARK : 0;

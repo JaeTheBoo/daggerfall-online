@@ -835,9 +835,9 @@ export const ROUTES = new Set([
   '/v1/mod/dismiss',
   // STAFF-PANEL1: the staff panel's doors (staff.js) - its own sign-in and session, never a game session (STAFF_ROUTES)
   '/v1/staff/login',
-  '/v1/staff/discord/start',   // the staff site's own sign-in through Discord (staffDiscordDoor.js)
+  '/v1/staff/discord/start', // the staff site's own sign-in through Discord (staffDiscordDoor.js)
   '/v1/staff/discord/finish',
-  '/v1/staff/renew',   // the staff page's renewal of Discord's word, every few minutes while it is open (staff.js)
+  '/v1/staff/renew', // the staff page's renewal of Discord's word, every few minutes while it is open (staff.js)
   '/v1/staff/enroll',
   '/v1/staff/me',
   '/v1/staff/logout',

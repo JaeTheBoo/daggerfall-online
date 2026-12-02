@@ -205,15 +205,38 @@ export function activateMobileEnemy(
   // a foe the game server holds has its pocket rolled there (systems/deedDoor.js): the page shows the server's roll
   const named = deedServed() ? deedFoeOf(foe) : null; // the server's name for the foe, as a served blow names it
   if (named) {
-    void askPocket({ foe: named.i, xs: named.xs }).then((told) => told && pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), { modal, hud, makeEnemiesHostile, playerFeet }));
+    void askPocket({ foe: named.i, xs: named.xs }).then(
+      (told) =>
+        told &&
+        pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), {
+          modal,
+          hud,
+          makeEnemiesHostile,
+          playerFeet,
+        }),
+    );
     return true;
   }
   // where the server counts Pickpocket and the game server rolls none of this foe's, the home rolls it (pocketHome.js)
   if (pocketHeld()) {
-    void askHomePocket({ foe: entity }).then((told) => told && pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), { modal, hud, makeEnemiesHostile, playerFeet }));
+    void askHomePocket({ foe: entity }).then(
+      (told) =>
+        told &&
+        pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), {
+          modal,
+          hud,
+          makeEnemiesHostile,
+          playerFeet,
+        }),
+    );
     return true;
   }
-  return pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText }), { modal, hud, makeEnemiesHostile, playerFeet }); // :838 -> :1611
+  return pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText }), {
+    modal,
+    hud,
+    makeEnemiesHostile,
+    playerFeet,
+  }); // :838 -> :1611
 }
 
 /** What a pocket picked from foe `foe` comes to (`r`, talk.js pickpocket): the line, and a failure's turn on the player. */

@@ -267,8 +267,8 @@
   {
     "name": "CLOSESAVE-rollback-no-service-move",
     "file": "server-account/src/review.js",
-    "old": "' svc_seq = seq + 1,' +",
-    "new": "'' +",
+    "old": "          ' svc_seq = seq + 1,' +",
+    "new": "          '' +",
     "tests": [
       "test/tooling/realm_rollback.test.js"
     ]

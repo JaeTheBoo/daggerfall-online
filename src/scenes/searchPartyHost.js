@@ -156,8 +156,20 @@ export function createSearchParty(host) {
     } // GRAVE-PARTY: and by whom, a partymate's
     // where a server stocks, what the stone gives up is the server's word: the press waits for it, and is made again
     const stone = Number(g.key);
-    const source = Number.isInteger(stone) && stone >= 0 ? /** @type {const} */ ({ k: 'search', i: stone, sk: 'tombstone', gy: 1 }) : null;
-    if (source && searchAsks(key, source, () => activateGrave(g, mode), () => setMidScreenText(SEARCH_AWAY_TEXT))) return true;
+    const source =
+      Number.isInteger(stone) && stone >= 0
+        ? /** @type {const} */ ({ k: 'search', i: stone, sk: 'tombstone', gy: 1 })
+        : null;
+    if (
+      source &&
+      searchAsks(
+        key,
+        source,
+        () => activateGrave(g, mode),
+        () => setMidScreenText(SEARCH_AWAY_TEXT),
+      )
+    )
+      return true;
     const told = searchToldOf(key);
     markSearched(key, now);
     // the server's find is the searcher's own, so it locks no stone for the party: each of them searches for itself

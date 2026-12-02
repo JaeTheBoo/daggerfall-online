@@ -311,14 +311,31 @@ export function startOf(level, k = 0) {
  * files, its updates sent by the client's shadow host through `WebSocketImpl` to `url`. `session()` is the bot's
  * presence on the relay in the same room, whose minter signs the hello. Null for a level with nowhere to stand.
  */
-export function startBody({ level, stats, mover, url, session, WebSocketImpl, rand = Math.random, k = 0, now, entity = null }) {
+export function startBody({
+  level,
+  stats,
+  mover,
+  url,
+  session,
+  WebSocketImpl,
+  rand = Math.random,
+  k = 0,
+  now,
+  entity = null,
+}) {
   const at = startOf(level, k);
   if (!at) return null;
   const motor = new PlayerMotor(level.collider, stats);
   const walker = new Walker({ level, motor, mover, rand });
   const clock = now ? { now } : {};
   // with its character the seat reports health as a page does: without it the server seats it apart from the foes
-  const host = createGsShadowHost(motor, session, modesOf(level), { url, WebSocketImpl, log: () => {}, ...(entity ? { entity } : {}), ...clock });
+  const host = createGsShadowHost(motor, session, modesOf(level), {
+    url,
+    WebSocketImpl,
+    log: () => {},
+    ...(entity ? { entity } : {}),
+    ...clock,
+  });
   motor.spawn(at[0], at[1], at[2]);
   return { motor, walker, host };
 }

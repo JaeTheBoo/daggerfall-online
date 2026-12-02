@@ -250,7 +250,8 @@ export function moderatorHandles(env) {
 export const handleListsGrantPower = (env) => env?.DISCORD_LOGIN !== 'only';
 
 /** A config list of handles that grants a power: read as handleList reads it, or empty where handles grant none. */
-export const powerList = (/** @type {any} */ env, /** @type {string} */ name) => (handleListsGrantPower(env) ? handleList(env?.[name]) : new Set());
+export const powerList = (/** @type {any} */ env, /** @type {string} */ name) =>
+  handleListsGrantPower(env) ? handleList(env?.[name]) : new Set();
 
 /** One reading of a comma list of handles, so the two lists cannot
  *  come to disagree about case or spaces. PRIVATE-REPORT: exported, the
@@ -393,8 +394,7 @@ export const holdsTier = (title, player, env) =>
   !!player.handle &&
   Object.hasOwn(TIER_LISTS, title) &&
   !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&
-  (tierList(title, env).has(player.handle.toLowerCase()) ||
-    patreonTitlesOf(player, env).includes(title));
+  (tierList(title, env).has(player.handle.toLowerCase()) || patreonTitlesOf(player, env).includes(title));
 
 /**
  * Whether Discord's word makes this account a developer. The config names Discord's admin roles

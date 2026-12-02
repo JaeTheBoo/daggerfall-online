@@ -1157,7 +1157,15 @@ function relayCfgOrderValid(c) {
  *  never carried by a client. */
 export async function mintRelayCfgOrder({ s, rw, rk, rv }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
   if (!Number.isSafeInteger(nowS)) throw new TypeError('mintRelayCfgOrder needs an integer epoch-seconds clock');
-  const claims = { o: RELAY_CFG_KIND, s, rw, ...(rk !== undefined ? { rk } : {}), ...(rv !== undefined ? { rv } : {}), i: nowS, e: nowS + ttlS };
+  const claims = {
+    o: RELAY_CFG_KIND,
+    s,
+    rw,
+    ...(rk !== undefined ? { rk } : {}),
+    ...(rv !== undefined ? { rv } : {}),
+    i: nowS,
+    e: nowS + ttlS,
+  };
   if (!orderValid(claims)) throw new TypeError('mintRelayCfgOrder refused an order it could not verify');
   return sealClaims(claims, privateKey, subtle);
 }

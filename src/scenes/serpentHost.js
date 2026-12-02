@@ -284,7 +284,14 @@ export function createSerpentHost(deps) {
       const all = [...vs.values()];
       const now = all.slice(0, BOSS_GUN_VOLLEYS_MAX);
       const d = now.reduce((n, g) => n + g.d, 0);
-      const word = { k: 'hit', d: Math.min(5000, Math.round(d * 100) / 100), z, h: BOSS_KINDS.Gun, gn: now.map((g) => g.g), gp: now[now.length - 1].p };
+      const word = {
+        k: 'hit',
+        d: Math.min(5000, Math.round(d * 100) / 100),
+        z,
+        h: BOSS_KINDS.Gun,
+        gn: now.map((g) => g.g),
+        gp: now[now.length - 1].p,
+      };
       const left = deps.online?.send?.(word, cell) ? all.slice(BOSS_GUN_VOLLEYS_MAX) : all;
       if (left.length) kept.set(z, new Map(left.map((g) => [g.g.slice(0, 4).join(':'), g])));
     }
@@ -695,7 +702,11 @@ export function createSerpentHost(deps) {
       if (rolled) {
         const dmg = Math.max(0, Math.min(5000, Math.round(d * 100) / 100)),
           terms = blowTerms(r, dmg);
-        if (terms) deps.online?.send?.({ k: 'hit', d: dmg, z, r: 1, h: r, ...terms }, cellRoomOfWire(live.sw.site.sx, live.sw.site.sz));
+        if (terms)
+          deps.online?.send?.(
+            { k: 'hit', d: dmg, z, r: 1, h: r, ...terms },
+            cellRoomOfWire(live.sw.site.sx, live.sw.site.sz),
+          );
       } else {
         if (!handPending.size) handAt = live.t;
         handPending.set(z, (handPending.get(z) ?? 0) + d);

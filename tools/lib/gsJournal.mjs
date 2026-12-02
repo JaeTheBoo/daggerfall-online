@@ -39,8 +39,16 @@ const SEAT_LINES = [
   ],
   ['sheetLate', /^sheet: (.+)'s record came after the welcome and is its sheet now$/, () => ({})],
   ['passRefused', /^pass: (.+) in (\S+) showed a pass the relay did not seal for it$/, () => ({})],
-  ['passHeld', /^pass: (.+) in (\S+) showed no pass the relay sealed for this room: out of the fight and its loot until one opens$/, () => ({})],
-  ['passOpened', /^pass: (.+) in (\S+) opened its pass (\d+) ms after its welcome: in the fight$/, (m) => ({ ms: +m[3] })],
+  [
+    'passHeld',
+    /^pass: (.+) in (\S+) showed no pass the relay sealed for this room: out of the fight and its loot until one opens$/,
+    () => ({}),
+  ],
+  [
+    'passOpened',
+    /^pass: (.+) in (\S+) opened its pass (\d+) ms after its welcome: in the fight$/,
+    (m) => ({ ms: +m[3] }),
+  ],
   ['idTaken', /^seat: (.+) in (\S+) named (\S+), which another seat answers to: named nobody$/, (m) => ({ id: m[3] })],
   [
     'allyRefused',
@@ -75,7 +83,11 @@ const SEAT_LINES = [
   ['rejoinedDead', /^vitals: (.+) in (\S+) joined again after its death, at (\d+) health$/, (m) => ({ health: +m[3] })],
   ['wouldDie', /^vitals: (.+) in (\S+) would have died \((.*)\)$/, (m) => ({ why: m[3] })],
   ['died', /^vitals: (.+) in (\S+) died on the server's count \((.*)\)$/, (m) => ({ why: m[3] })],
-  ['fell', /^vitals: (.+) in (\S+) fell \((.*?)\): the count at (-?\d+) of (\d+); (.*)$/, (m) => ({ why: m[3], count: +m[4], max: +m[5], blows: m[6] })],
+  [
+    'fell',
+    /^vitals: (.+) in (\S+) fell \((.*?)\): the count at (-?\d+) of (\d+); (.*)$/,
+    (m) => ({ why: m[3], count: +m[4], max: +m[5], blows: m[6] }),
+  ],
   [
     'doorPast',
     /^vitals: (.+) in (\S+) claimed its door kept (\d+) health( and a death save)? past what its record reaches$/,

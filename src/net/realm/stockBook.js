@@ -74,9 +74,17 @@ export function stockSourceOk(s) {
   const kind = STOCK_KINDS[/** @type {keyof typeof STOCK_KINDS} */ (s.k)];
   if (!whole(s.i, 0, kind.most - 1)) return false;
   // a search names the kind of thing searched, and whether it lies in a graveyard; it stands in no building
-  if (s.k === 'search') return typeof s.sk === 'string' && SEARCH_KIND_RE.test(s.sk) && (s.gy === undefined || s.gy === 1) && s.bt === undefined;
+  if (s.k === 'search')
+    return (
+      typeof s.sk === 'string' && SEARCH_KIND_RE.test(s.sk) && (s.gy === undefined || s.gy === 1) && s.bt === undefined
+    );
   if (s.k === 'treasure')
-    return only(s, ['k', 'i', 'bt', 'lt', 'f']) && whole(s.bt, 0, TYPE_MOST) && (s.lt === undefined || whole(s.lt, 0, LOCATION_TYPE_MOST)) && (s.f === undefined || whole(s.f, 0, FACTION_MOST));
+    return (
+      only(s, ['k', 'i', 'bt', 'lt', 'f']) &&
+      whole(s.bt, 0, TYPE_MOST) &&
+      (s.lt === undefined || whole(s.lt, 0, LOCATION_TYPE_MOST)) &&
+      (s.f === undefined || whole(s.f, 0, FACTION_MOST))
+    );
   if (s.k === 'camp') return only(s, ['k', 'i', 'b']) && (s.b === undefined || s.b === 1);
   if (s.k === 'rite') return only(s, ['k', 'i']);
   if (!whole(s.bt, 0, TYPE_MOST)) return false;
@@ -158,9 +166,11 @@ export const stockAtOk = (at) => {
 /** Whether the list `at` names gives its pieces up alone: no other list is looked in for them. @param {string} at */
 export const stockAtAlone = (at) => stockKindOf(at.split(':')[0])?.alone === true;
 /** Whether `tn` is a town's map id, as an arrival names the town of a yard's piece. @param {unknown} tn */
-export const stockTownOk = (tn) => Number.isSafeInteger(tn) && /** @type {number} */ (tn) >= 0 && /** @type {number} */ (tn) <= 0xffffffff;
+export const stockTownOk = (tn) =>
+  Number.isSafeInteger(tn) && /** @type {number} */ (tn) >= 0 && /** @type {number} */ (tn) <= 0xffffffff;
 /** The yard's index an ask names with its town (`at` `yard:0`, `tn`), or -1: the Stable 0, the Wagon Yard 1. @param {any} a */
-export const yardAskOf = (a) => (typeof a?.at === 'string' && /^yard:[01]$/.test(a.at) && stockTownOk(a.tn) ? Number(a.at.slice(5)) : -1);
+export const yardAskOf = (a) =>
+  typeof a?.at === 'string' && /^yard:[01]$/.test(a.at) && stockTownOk(a.tn) ? Number(a.at.slice(5)) : -1;
 /** Whether the list `at` names is asked wherever the character sits. @param {string} at */
 export const stockAtWide = (at) => stockKindOf(at.split(':')[0])?.wide === true;
 /** Whether `a` is an ask a list can be searched for; `at` is the list to look in first. @param {any} a */
@@ -252,7 +262,12 @@ export function stockTaken(e, ask) {
  */
 export const STOCK_LAW_WORDS = Object.freeze(['takes', 'sales', 'buys', 'wagers', 'sea', 'prizes']);
 /** The claim kinds each word refuses where no list or record proves them. */
-export const STOCK_LAW_BARE = Object.freeze({ takes: ['take'], wagers: ['wager'], sea: ['sea'], prizes: ['prize', 'cache'] });
+export const STOCK_LAW_BARE = Object.freeze({
+  takes: ['take'],
+  wagers: ['wager'],
+  sea: ['sea'],
+  prizes: ['prize', 'cache'],
+});
 /** The words of the law `text` names. @param {unknown} text @returns {Set<string>} */
 export function stockLawOf(text) {
   const words = String(text ?? '')

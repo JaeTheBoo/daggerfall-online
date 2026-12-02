@@ -306,7 +306,8 @@ export function openCardPack(/** @type {any} */ item, /** @type {any[]} */ colle
 // call from worldTick would run inside an import cycle (court.js and shopStock.js reach worldTick) before this body did.
 registerItemUseHandler(
   CARD_PACK_TEMPLATE,
-  (item, collection, opts = {}) => packOpener?.(item, collection, opts) ?? openCardPack(item, collection, { rolls: opts.rolls ?? Math.random }),
+  (item, collection, opts = {}) =>
+    packOpener?.(item, collection, opts) ?? openCardPack(item, collection, { rolls: opts.rolls ?? Math.random }),
 );
 registerEnemyDeathHandler(CARD_DROP_HANDLER, (entity, opts = {}) => {
   dropFoeCard(entity, opts);

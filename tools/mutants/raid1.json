@@ -29,8 +29,8 @@
   {
     "name": "RAID1-roll-town-not-struck-off",
     "file": "src/net/raid/raidLaw.js",
-    "old": "    g.towns.splice(j, 1);\n",
-    "new": "",
+    "old": "    g.towns.splice(j, 1);\n    if (g.towns.length === 0) lists.splice(i, 1);",
+    "new": "    if (g.towns.length === 0) lists.splice(i, 1);",
     "tests": [
       "test/systems/raid1_raidingParties.test.js",
       "test/systems/raidroll.test.js"
@@ -39,8 +39,8 @@
   {
     "name": "RAID1-roll-emptied-region-kept",
     "file": "src/net/raid/raidLaw.js",
-    "old": "    if (g.towns.length === 0) lists.splice(i, 1);\n",
-    "new": "",
+    "old": "    if (g.towns.length === 0) lists.splice(i, 1);\n    const st = day * RAID_DAY_MINUTES + rangeInt(0, RAID_START_LAST + 1, random);",
+    "new": "    const st = day * RAID_DAY_MINUTES + rangeInt(0, RAID_START_LAST + 1, random);",
     "tests": [
       "test/systems/raid1_raidingParties.test.js",
       "test/systems/raidroll.test.js"
@@ -78,8 +78,8 @@
   {
     "name": "RAID1-roll-target-to-24",
     "file": "src/net/raid/raidLaw.js",
-    "old": "    const tg = rangeInt(RAID_TARGET_MIN, RAID_TARGET_MAX + 1, random);\n    out.push(",
-    "new": "    const tg = rangeInt(RAID_TARGET_MIN, RAID_TARGET_MAX, random);\n    out.push(",
+    "old": "    const ty = parties[rangeInt(0, parties.length, random)]; // WW6: the lane's parties - the Bay's three are rangeInt(0, RAID_TYPES)'s own draw\n    const tg = rangeInt(RAID_TARGET_MIN, RAID_TARGET_MAX + 1, random);",
+    "new": "    const ty = parties[rangeInt(0, parties.length, random)]; // WW6: the lane's parties - the Bay's three are rangeInt(0, RAID_TYPES)'s own draw\n    const tg = rangeInt(RAID_TARGET_MIN, RAID_TARGET_MAX, random);",
     "tests": [
       "test/systems/raid1_raidingParties.test.js",
       "test/systems/raidroll.test.js"
@@ -88,8 +88,8 @@
   {
     "name": "RAID1-pace-three-hours",
     "file": "src/net/raid/raidLaw.js",
-    "old": "* RAID_GAME_DAY_HOURS) / RAID_REGION_HOURS);",
-    "new": "* RAID_GAME_DAY_HOURS) / 3);",
+    "old": "export const raidsPerDay = (regionCount) =>\n  Math.round((Math.max(0, regionCount | 0) * RAID_GAME_DAY_HOURS) / RAID_REGION_HOURS);",
+    "new": "export const raidsPerDay = (regionCount) => Math.round((Math.max(0, regionCount | 0) * RAID_GAME_DAY_HOURS) / 3);",
     "tests": [
       "test/systems/raid1_raidingParties.test.js",
       "test/systems/raidroll.test.js"
@@ -461,8 +461,8 @@
   {
     "name": "RAID1-fix5-the-stamp-unread",
     "file": "src/net/renownTracker.js",
-    "old": "  return e ? e.at : null;\n",
-    "new": "  return null;\n",
+    "old": "  return e ? e.at : null;",
+    "new": "  return null;",
     "tests": [
       "test/systems/raid1_raidingParties.test.js"
     ]

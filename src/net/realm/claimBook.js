@@ -47,7 +47,11 @@ export const CLAIM_KINDS = Object.freeze({
   // nothing, and where it only watches it is paid whole and flagged
   misc: { cap: () => 0, life: null },
   // a quest's gold: what its take still holds (questBook.js), which claimsWorked reads off the home's own book
-  quest: { cap: (_lv, claim) => (Number.isSafeInteger(claim?.left) && claim.left > 0 ? claim.left : 0), life: null, held: true },
+  quest: {
+    cap: (_lv, claim) => (Number.isSafeInteger(claim?.left) && claim.left > 0 ? claim.left : 0),
+    life: null,
+    held: true,
+  },
   // a bounty's, a contract's and a spoil's gold: what a receipt's roll holds (homeSpoils.js spoilsClaimed)
   bounty: { cap: () => CLAIM_COIN_MOST, life: 86_400, held: true },
   contract: { cap: () => CLAIM_COIN_MOST, life: null, held: true },
@@ -78,9 +82,17 @@ export const CLAIM_KINDS = Object.freeze({
  * a fallen resident's remains lie (what they hold is the server's roll). No server holds the living world's trips, so
  * nothing else stands behind them. Delete a name and its kind is refused where the home holds the rules.
  */
-export const CLAIM_WATCHED = Object.freeze({ escort: 'watch-escort-pay', counter: 'watch-caravan-counter', hideout: 'watch-hideout-site', remains: 'watch-remains-site' });
+export const CLAIM_WATCHED = Object.freeze({
+  escort: 'watch-escort-pay',
+  counter: 'watch-caravan-counter',
+  hideout: 'watch-hideout-site',
+  remains: 'watch-remains-site',
+});
 /** The name a watched kind is counted and logged by, or null where the kind is held strict. @param {unknown} kind */
-export const watchedAs = (kind) => (typeof kind === 'string' && Object.hasOwn(CLAIM_WATCHED, kind) ? /** @type {Record<string, string>} */ (CLAIM_WATCHED)[kind] : null);
+export const watchedAs = (kind) =>
+  typeof kind === 'string' && Object.hasOwn(CLAIM_WATCHED, kind)
+    ? /** @type {Record<string, string>} */ (CLAIM_WATCHED)[kind]
+    : null;
 
 /** The most coin every gain together pays in an hour of held play at `level`. @param {number} level */
 export const hourCeiling = (level) => 100_000 + 50_000 * Math.max(1, Math.floor(Number(level) || 1));
@@ -352,7 +364,13 @@ export function flagsLess(flags, sent) {
  * @param {any} held @param {unknown} flags @param {{ i: string, k: string, key?: string, c: number }[]} claims
  * @param {{ level: number, log?: boolean, waited?: ReadonlySet<string>, rooms?: readonly string[] }} at @param {typeof CLAIM_KINDS} [kinds]
  */
-export function claimsWorked(held, flags, claims, { level, log = false, waited = new Set(), rooms = [] }, kinds = CLAIM_KINDS) {
+export function claimsWorked(
+  held,
+  flags,
+  claims,
+  { level, log = false, waited = new Set(), rooms = [] },
+  kinds = CLAIM_KINDS,
+) {
   let book = claimBookOf(held?.cb);
   let quests = questBookOf(held?.qb);
   let out = flagsOf(flags);

@@ -112,8 +112,8 @@
   {
     "name": "PAGEBUILD-the-bots-name-no-build",
     "file": "tools/lib/playBot.mjs",
-    "old": "bt: this.build",
-    "new": "bt: undefined",
+    "old": "      bt: this.build,",
+    "new": "      bt: undefined,",
     "tests": [
       "test/tooling/playpagebuild.test.js"
     ]

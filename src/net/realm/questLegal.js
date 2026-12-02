@@ -20,11 +20,15 @@ const withTake = (book, take, fn) => {
 
 /** `book` with the line of `v` of take `take` given once more. @param {QuestBook | null} book @param {Take} take @param {number} v */
 export const questLegalCounted = (book, take, v) =>
-  withTake(book, take, (t) => ({ ...t, lg: [...(t.lg ?? []).filter((e) => e[0] !== v), [v, questLegalGiven(t, v) + 1]] }));
+  withTake(book, take, (t) => ({
+    ...t,
+    lg: [...(t.lg ?? []).filter((e) => e[0] !== v), [v, questLegalGiven(t, v) + 1]],
+  }));
 
 /** `book` with a gain of `v`, asked at seat `seat`, kept on take `take` for its steps. @param {QuestBook | null} book
  *  @param {Take} take @param {number} v @param {string} seat */
-export const questLegalKept = (book, take, v, seat) => withTake(book, take, (t) => ({ ...t, lk: [...(t.lk ?? []), [v, seat]] }));
+export const questLegalKept = (book, take, v, seat) =>
+  withTake(book, take, (t) => ({ ...t, lk: [...(t.lk ?? []), [v, seat]] }));
 
 /**
  * The gains kept on `book` whose take's steps the server now holds, the character seated in `rooms`: each with its

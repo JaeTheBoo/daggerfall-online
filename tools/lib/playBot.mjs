@@ -6,7 +6,31 @@
 // frame it heard and sent. A scenario gives it orders each tick through `brain`; what an honest page would not do
 // (a swing while paralysed, a cast it cannot pay) it skips, and counts the skip.
 import { PlayerMotor, EYE_HEIGHT, CAPSULE_HEIGHT } from '../../src/player/motor.js';
-import { encodeFrame, spellKey, carriedPart, usedPart, readFix, readGsHarm, readGsFx, readGsVitDown, readGsBlow, readGsSpell, readGsGain, readGsLoot, readGsClaim, readGsCast, readGsShot, GS_VIT_REPORT_MS, GS_RISE_SAY_MS, GS_LINGER, GS_LED_MAX, GS_CAST_N_MAX, GS_SHOT_ID_MAX, GS_CAST_ON_MAX, ACT_RECORDS_MAX } from '../../src/net/gsWire.js';
+import {
+  encodeFrame,
+  spellKey,
+  carriedPart,
+  usedPart,
+  readFix,
+  readGsHarm,
+  readGsFx,
+  readGsVitDown,
+  readGsBlow,
+  readGsSpell,
+  readGsGain,
+  readGsLoot,
+  readGsClaim,
+  readGsCast,
+  readGsShot,
+  GS_VIT_REPORT_MS,
+  GS_RISE_SAY_MS,
+  GS_LINGER,
+  GS_LED_MAX,
+  GS_CAST_N_MAX,
+  GS_SHOT_ID_MAX,
+  GS_CAST_ON_MAX,
+  ACT_RECORDS_MAX,
+} from '../../src/net/gsWire.js';
 import { pieceCount } from '../../src/systems/roomLoot.js';
 import { TECHNIQUES } from '../../src/combat/technique/techniqueRoster.js';
 import { allyCastable } from '../../src/systems/allyCast.js';
@@ -20,7 +44,14 @@ import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate } from 
 import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
-import { MISSILE_SPEED, ARROW_FLIGHT_SPEED, TOUCH_RANGE, EXPLOSION_RADIUS, rollMagnitude, pickTouchTarget } from '../../src/systems/spellcast.js';
+import {
+  MISSILE_SPEED,
+  ARROW_FLIGHT_SPEED,
+  TOUCH_RANGE,
+  EXPLOSION_RADIUS,
+  rollMagnitude,
+  pickTouchTarget,
+} from '../../src/systems/spellcast.js';
 import { isHealHealth, isHealSpellPoints } from '../../src/systems/effects.js';
 import { potionBundle } from '../../src/systems/potions.js';
 import { RESURRECT_HEALTH_PCT } from '../../src/systems/resurrect.js';
@@ -66,7 +97,18 @@ export const PLAY = Object.freeze({
 
 const SILENCED = GS_LINGER.silenced;
 const PARALYSED = GS_LINGER.paralyze;
-const STILL = Object.freeze({ forward: 0, strafe: 0, run: false, autoRun: false, back: false, sneak: false, jump: false, up: false, down: false, crouch: false });
+const STILL = Object.freeze({
+  forward: 0,
+  strafe: 0,
+  run: false,
+  autoRun: false,
+  back: false,
+  sneak: false,
+  jump: false,
+  up: false,
+  down: false,
+  crouch: false,
+});
 const cm = (v) => Math.round(v * 100) / 100;
 const mm = (v) => Math.round(v * 1000) / 1000;
 const tenThousandth = (v) => Math.round(v * 1e4) / 1e4;
@@ -98,7 +140,20 @@ export class PlayBot {
    *   where the motor's origin stands in the world's metres. `pageCopy` answers what a page knows of a foe from
    *   its own copy of it: its height and the scale of its blows.
    */
-  constructor({ name, account, rid, entity, ground, stats, home = [0, 0, 0], cell = false, turn = null, rand = seededRolls(), pageCopy = () => null, play = PLAY }) {
+  constructor({
+    name,
+    account,
+    rid,
+    entity,
+    ground,
+    stats,
+    home = [0, 0, 0],
+    cell = false,
+    turn = null,
+    rand = seededRolls(),
+    pageCopy = () => null,
+    play = PLAY,
+  }) {
     Object.assign(this, { name, account, rid, entity, ground, stats, home, cell, turn, rand, pageCopy, play });
     this.motor = new PlayerMotor(ground.collider, stats);
     this.send = () => false;
@@ -239,7 +294,22 @@ export class PlayBot {
     const o = this.anchor && this.turn ? { o: this.turn } : {};
     // a bot that sheathes its weapon says so, as a page does for a language check (gsWire.js `h`)
     const h = this.sheathed === true ? { h: 1 } : {};
-    this._say({ t: 'in', f: this.frames, j: this.jumps, p: this.at(), w, free: this.free, anchor: this.anchor, ...a, ...o, ...h, ...(this.fixN ? { n: this.fixN } : {}) }, now);
+    this._say(
+      {
+        t: 'in',
+        f: this.frames,
+        j: this.jumps,
+        p: this.at(),
+        w,
+        free: this.free,
+        anchor: this.anchor,
+        ...a,
+        ...o,
+        ...h,
+        ...(this.fixN ? { n: this.fixN } : {}),
+      },
+      now,
+    );
     this.frames = [];
     this.jumps = [];
     this.free = false;
@@ -275,7 +345,17 @@ export class PlayBot {
   // ─── health, magicka and fatigue ──────────────────────────────────────────────────────────────────────────────
 
   _vitals() {
-    this.vit = { n: 0, w: 0, sentAt: -Infinity, last: '', fell: false, roseAt: -Infinity, drunk: [], poured: [], sent: 0 };
+    this.vit = {
+      n: 0,
+      w: 0,
+      sentAt: -Infinity,
+      last: '',
+      fell: false,
+      roseAt: -Infinity,
+      drunk: [],
+      poured: [],
+      sent: 0,
+    };
     this.alive = this.entity.health > 0;
     this.diedAt = null;
     this.deaths = [];
@@ -364,7 +444,9 @@ export class PlayBot {
     // what the bottle heals lands on the page; its wards are the server's to hold, by the report's word
     const bundle = potionBundle(recipe);
     if (bundle) this._selfLand(bundle);
-    this.vit.drunk.push(kind === 'health' ? DECLARE.hpPotion : kind === 'magicka' ? DECLARE.mpPotion : DECLARE.otherPotion);
+    this.vit.drunk.push(
+      kind === 'health' ? DECLARE.hpPotion : kind === 'magicka' ? DECLARE.mpPotion : DECLARE.otherPotion,
+    );
     this.vit.poured.push(recipe);
     return true;
   }
@@ -385,7 +467,20 @@ export class PlayBot {
     v.n++;
     const told = v.drunk.splice(0);
     const bottles = v.poured.splice(0);
-    this._say({ t: 'vit', n: v.n, w: v.w, ...say, cv: this.castSeen, ...(told.length ? { u: told } : {}), ...(bottles.length ? { p: bottles } : {}), ...(rising ? { rz: 1 } : {}), ...(this.outOwed ? { x: 1 } : {}) }, now);
+    this._say(
+      {
+        t: 'vit',
+        n: v.n,
+        w: v.w,
+        ...say,
+        cv: this.castSeen,
+        ...(told.length ? { u: told } : {}),
+        ...(bottles.length ? { p: bottles } : {}),
+        ...(rising ? { rz: 1 } : {}),
+        ...(this.outOwed ? { x: 1 } : {}),
+      },
+      now,
+    );
     if (rising) this.riseOwed = false;
     this.outOwed = false;
     v.last = rising ? '' : key;
@@ -397,7 +492,14 @@ export class PlayBot {
   /** The bot's vitals as a report says them: whole numbers. */
   _vitNow() {
     const e = this.entity;
-    return { h: whole(e.health), hm: whole(e.maxHealth), m: whole(e.magicka), mm: whole(e.maxMagicka), f: whole(e.fatigue), fm: whole(maxFatigue(e)) };
+    return {
+      h: whole(e.health),
+      hm: whole(e.maxHealth),
+      m: whole(e.magicka),
+      mm: whole(e.maxMagicka),
+      f: whole(e.fatigue),
+      fm: whole(maxFatigue(e)),
+    };
   }
 
   _vitKey(say) {
@@ -455,7 +557,8 @@ export class PlayBot {
     this._newRoom(now);
     // the doors and platforms of the page's own copy go up at the welcome, as the shadow host sends them
     const records = this.ground.actions?.collectSaveData?.() ?? [];
-    for (let i = 0; i < records.length; i += ACT_RECORDS_MAX) this._say({ t: 'act', a: records.slice(i, i + ACT_RECORDS_MAX) }, now);
+    for (let i = 0; i < records.length; i += ACT_RECORDS_MAX)
+      this._say({ t: 'act', a: records.slice(i, i + ACT_RECORDS_MAX) }, now);
     // a new server holds what the page wears from its welcome: the worn set goes up afresh (scenes/gsWearHost.js)
     this.wornSent = null;
     this.wearOwed = null;
@@ -475,12 +578,23 @@ export class PlayBot {
     this.lootBonus = new Map();
     // the server trusts where a body stands a second after its first word: no hand acts and nothing is taken before
     this.placedAt = now;
-    for (const list of [this.swings, this.shots, this.casts]) for (const x of list.values()) if (!x.verdict) x.lost ??= now;
+    for (const list of [this.swings, this.shots, this.casts])
+      for (const x of list.values()) if (!x.verdict) x.lost ??= now;
     for (const c of this.claims) if (!c.verdict) c.lost ??= now;
     this.heldById = new Map();
     for (const h of this.held.values()) {
       if (h.gone) continue;
-      Object.assign(h, { i: null, key: null, askedAt: null, askAt: now, tries: 0, fx: [], swingAsked: null, pieces: null, lost: null });
+      Object.assign(h, {
+        i: null,
+        key: null,
+        askedAt: null,
+        askAt: now,
+        tries: 0,
+        fx: [],
+        swingAsked: null,
+        pieces: null,
+        lost: null,
+      });
       (h.rooms ??= []).push({ at: now, room: this.room, dead: h.dead });
     }
   }
@@ -491,7 +605,7 @@ export class PlayBot {
     if (!harm) return void this.unread.push({ at: now, f: frame });
     const key = foeKey(harm.i, harm.xs);
     const foe = this.foes.get(key) ?? null;
-    const mine = harm.xs ? this.heldById.get(harm.i) ?? null : null;
+    const mine = harm.xs ? (this.heldById.get(harm.i) ?? null) : null;
     const before = this.entity.health;
     let took = 0;
     let how = 'landed';
@@ -506,12 +620,32 @@ export class PlayBot {
     } else if (harm.sp != null) how = 'a spell left to the page';
     else if (harm.bk != null) how = 'its own spell turned back';
     else if (harm.far) how = 'far';
-    else took = this._hurt(foeDamageScaled({ damageScale: this.pageCopy(key)?.scale ?? 1 }, harm.dmg), now, `a blow of ${key}`);
+    else
+      took = this._hurt(
+        foeDamageScaled({ damageScale: this.pageCopy(key)?.scale ?? 1 }, harm.dmg),
+        now,
+        `a blow of ${key}`,
+      );
     if (how === 'dropped') this.dropped++;
     if (Number.isSafeInteger(harm.w) && harm.w > this.vit.w) this.vit.w = harm.w;
     const asked = mine?.swingAsked != null && now - mine.swingAsked <= 1500;
     if (mine) mine.swingAsked = null;
-    this.harms.push({ at: now, key, how, dmg: harm.dmg, took, before, after: this.entity.health, w: harm.w ?? null, sv: harm.sv ?? null, sp: harm.sp ?? null, far: harm.far, arrow: !!harm.arrow, held: !!mine, asked: !!asked });
+    this.harms.push({
+      at: now,
+      key,
+      how,
+      dmg: harm.dmg,
+      took,
+      before,
+      after: this.entity.health,
+      w: harm.w ?? null,
+      sv: harm.sv ?? null,
+      sp: harm.sp ?? null,
+      far: harm.far,
+      arrow: !!harm.arrow,
+      held: !!mine,
+      asked: !!asked,
+    });
   }
 
   /** A round the server ran on what a foe's spell left: what it took, and what lingers now. */
@@ -600,7 +734,21 @@ export class PlayBot {
       if (!Number.isInteger(r?.i)) return;
       const key = foeKey(r.i, xs);
       const was = this.foes.get(key) ?? {};
-      const rec = { ...was, i: r.i, xs, t: r.t, feet: r.f, h: r.h, d: r.d === 1, pc: r.pc === 1, fx: Array.isArray(r.fx) ? r.fx : [], c: r.c, s: r.s, g: r.g, at: now };
+      const rec = {
+        ...was,
+        i: r.i,
+        xs,
+        t: r.t,
+        feet: r.f,
+        h: r.h,
+        d: r.d === 1,
+        pc: r.pc === 1,
+        fx: Array.isArray(r.fx) ? r.fx : [],
+        c: r.c,
+        s: r.s,
+        g: r.g,
+        at: now,
+      };
       if (Number.isFinite(r.k)) rec.k = r.k;
       if (r.ld === 1) Object.assign(rec, { ld: true, an: r.an, ao: r.ao });
       if (r.d === 1 && !was.d) rec.diedAt = now;
@@ -709,7 +857,8 @@ export class PlayBot {
     if (this.paralysed) return this._skip('swing: paralysed');
     if (this._justPlaced(now)) return this._skip('swing: just placed');
     if (now - this.lastSwing < this.play.swingMs) return this._skip('swing: pace');
-    if (this.farOf(key) > this.play.meleeM || this.reachOf(key) > WEAPON_REACH - 0.3) return this._skip('swing: out of reach');
+    if (this.farOf(key) > this.play.meleeM || this.reachOf(key) > WEAPON_REACH - 0.3)
+      return this._skip('swing: out of reach');
     // a page's swing lands on a foe its eye sees: none goes at one behind a wall
     if (!this.sees(key)) return this._skip('swing: no sight');
     this.lastSwing = now;
@@ -717,16 +866,27 @@ export class PlayBot {
     this.entity.fatigue = Math.max(0, this.entity.fatigue - SWING_FATIGUE_COST);
     const q = (this.swingQ = (this.swingQ % 0xffff) + 1);
     this.swings.set(q, { key, at: now, verdict: null });
-    return this._say({ t: 'hit', i: f.i, ...(key[0] === 'x' ? { xs: 1 } : {}), kind: 'melee', dmg: 0, q, ...terms }, now);
+    return this._say(
+      { t: 'hit', i: f.i, ...(key[0] === 'x' ? { xs: 1 } : {}), kind: 'melee', dmg: 0, q, ...terms },
+      now,
+    );
   }
 
   /** The bow the bot holds and the arrows left in its pack. */
   get bow() {
-    return this.entity.items?.find((it) => it?.group === 'Weapons' && (it.templateIndex === 129 || it.templateIndex === 130)) ?? null;
+    return (
+      this.entity.items?.find(
+        (it) => it?.group === 'Weapons' && (it.templateIndex === 129 || it.templateIndex === 130),
+      ) ?? null
+    );
   }
 
   get quiver() {
-    return this.entity.items?.find((it) => it?.group === 'Weapons' && it.templateIndex === 131 && (it.stackCount ?? 1) > 0) ?? null;
+    return (
+      this.entity.items?.find(
+        (it) => it?.group === 'Weapons' && it.templateIndex === 131 && (it.stackCount ?? 1) > 0,
+      ) ?? null
+    );
   }
 
   /**
@@ -751,20 +911,30 @@ export class PlayBot {
     const n = (this.shotN = (this.shotN % GS_SHOT_ID_MAX) + 1);
     const eye = this.eye();
     const from = [eye[0] + dir[0] * 0.3, eye[1] + dir[1] * 0.3 - 0.1, eye[2] + dir[2] * 0.3];
-    const frame = { t: 'shot', n, o: from.map(mm), d: dir.map(tenThousandth), dr: this.play.drawMs, w: [bow.templateIndex, bow.material ?? 0] };
+    const frame = {
+      t: 'shot',
+      n,
+      o: from.map(mm),
+      d: dir.map(tenThousandth),
+      dr: this.play.drawMs,
+      w: [bow.templateIndex, bow.material ?? 0],
+    };
     const held = this.pageFlies ? this._ledFoe(key) : null;
     this.shots.set(n, { key, at: now, on: !!held, verdict: null, sent: !held });
     if (!held) return this._say(frame, now);
     // the page's own shaft flies to the foe; where it meets it, the server is told which, from where the shaft is
     const mid = this.middleOf(key);
     const flight = (Math.hypot(mid[0] - eye[0], mid[1] - eye[1], mid[2] - eye[2]) / ARROW_FLIGHT_SPEED) * 1000;
-    this.later.push({ at: now + flight, run: (then) => {
-      const shot = this.shots.get(n);
-      if (held.dead || held.i == null) return void (shot.missed = true);
-      shot.sent = true;
-      shot.sentAt = then;
-      this._say({ ...frame, o: this.middleOf(key).map(mm), on: held.i }, then);
-    } });
+    this.later.push({
+      at: now + flight,
+      run: (then) => {
+        const shot = this.shots.get(n);
+        if (held.dead || held.i == null) return void (shot.missed = true);
+        shot.sent = true;
+        shot.sentAt = then;
+        this._say({ ...frame, o: this.middleOf(key).map(mm), on: held.i }, then);
+      },
+    });
     return true;
   }
 
@@ -796,14 +966,30 @@ export class PlayBot {
     const f = at ? (this.foes.get(at) ?? this._heldByKey(at)) : null;
     const held = at && this.pageFlies ? this._ledFoe(at) : null;
     if (at && (!f || f.d || f.dead || f.i == null)) return this._skip('cast: no such foe');
-    if (at && range === 1 && (this.farOf(at) > this.play.touchM || this.reachOf(at) > TOUCH_RANGE)) return this._skip('cast: out of touch');
-    if (at && range === 3 && (this.farOf(at) > this.play.areaM || this.reachOf(at) > this.play.areaM)) return this._skip('cast: out of the area');
+    if (at && range === 1 && (this.farOf(at) > this.play.touchM || this.reachOf(at) > TOUCH_RANGE))
+      return this._skip('cast: out of touch');
+    if (at && range === 3 && (this.farOf(at) > this.play.areaM || this.reachOf(at) > this.play.areaM))
+      return this._skip('cast: out of the area');
     if (at && (range === 1 || range === 3) && !this.sees(at)) return this._skip('cast: no sight');
     this.lastCast = now;
     if (at) this.face(at);
     this.entity.magicka -= cost;
     const ahead = [Math.sin(this.yaw), 0, Math.cos(this.yaw)];
-    const note = { spell, k, at, range, cost, began: now, sent: null, n: null, verdict: null, blows: [], held: !!held, whiff: !at, self: range === 0 };
+    const note = {
+      spell,
+      k,
+      at,
+      range,
+      cost,
+      began: now,
+      sent: null,
+      n: null,
+      verdict: null,
+      blows: [],
+      held: !!held,
+      whiff: !at,
+      self: range === 0,
+    };
     const go = (then, more = {}, eye = true) => {
       const n = (this.castN = (this.castN + 1) % (GS_CAST_N_MAX + 1));
       note.n = n;
@@ -814,18 +1000,38 @@ export class PlayBot {
       const gone = at && (f.d || f.dead);
       const dir = (at && !gone ? this.aimAt(at) : null) ?? ahead;
       // a touch meets the foe the page's own pick finds down the aim, or nobody
-      if (at && range === 1 && (gone || !pickTouchTarget(this.eye(), dir, [{ dead: false, ai: { feet: this.feetOf(at), height: this._copy(at).height } }]))) note.whiff = true;
-      const frame = { t: 'cast', n, k, h: spellKey(spell), ...(eye ? { e: this.eye().map(cm) } : {}), d: (eye ? dir : [0, 0, 1]).map(tenThousandth), ...more, ...carriedPart(spell) };
+      if (
+        at &&
+        range === 1 &&
+        (gone ||
+          !pickTouchTarget(this.eye(), dir, [
+            { dead: false, ai: { feet: this.feetOf(at), height: this._copy(at).height } },
+          ]))
+      )
+        note.whiff = true;
+      const frame = {
+        t: 'cast',
+        n,
+        k,
+        h: spellKey(spell),
+        ...(eye ? { e: this.eye().map(cm) } : {}),
+        d: (eye ? dir : [0, 0, 1]).map(tenThousandth),
+        ...more,
+        ...carriedPart(spell),
+      };
       return this._say(frame, then);
     };
     if (opts.raise) return go(now, { o: 1, rz: 1 });
     const release = now + this.play.releaseMs;
     if (range === 0) {
       // a self cast lands on the page: a heal is the page's own roll, and the server credits the spell's most
-      this.later.push({ at: release, run: (then) => {
-        this._selfLand(spell);
-        go(then);
-      } });
+      this.later.push({
+        at: release,
+        run: (then) => {
+          this._selfLand(spell);
+          go(then);
+        },
+      });
       return true;
     }
     if ((range === 2 || range === 4) && this.pageFlies) {
@@ -834,11 +1040,18 @@ export class PlayBot {
       const mid = this.middleOf(at);
       const eye = this.eye();
       const flight = (Math.hypot(mid[0] - eye[0], mid[1] - eye[1], mid[2] - eye[2]) / MISSILE_SPEED) * 1000;
-      this.later.push({ at: release + flight, run: (then) => {
-        const on = (opts.on ?? [at]).map((key) => this._ledFoe(key)).filter((h) => h && !h.dead && h.i != null).map((h) => h.i).slice(0, GS_CAST_ON_MAX);
-        if (!on.length) return void (note.missed = true);
-        go(then, { on }, false);
-      } });
+      this.later.push({
+        at: release + flight,
+        run: (then) => {
+          const on = (opts.on ?? [at])
+            .map((key) => this._ledFoe(key))
+            .filter((h) => h && !h.dead && h.i != null)
+            .map((h) => h.i)
+            .slice(0, GS_CAST_ON_MAX);
+          if (!on.length) return void (note.missed = true);
+          go(then, { on }, false);
+        },
+      });
       return true;
     }
     // a touch that met a body the server does not run says so; a held foe is one the server lands on
@@ -859,14 +1072,32 @@ export class PlayBot {
     if (now - this.lastCast < this.play.castMs) return this._skip('cast: pace');
     this.lastCast = now;
     this.face(key);
-    const note = { spell, k: -1, at: key, range: spell.rangeType, cost: 0, began: now, sent: null, n: null, verdict: null, blows: [], held: true, whiff: false, self: false, item: true };
-    this.later.push({ at: now + this.play.releaseMs, run: (then) => {
-      if (held.dead || held.i == null) return void (note.missed = true);
-      const n = (this.castN = (this.castN + 1) % (GS_CAST_N_MAX + 1));
-      Object.assign(note, { n, sent: then });
-      this.casts.set(n, note);
-      this._say({ t: 'cast', n, h: spellKey(spell), d: [0, 0, 1], on: [held.i], it }, then);
-    } });
+    const note = {
+      spell,
+      k: -1,
+      at: key,
+      range: spell.rangeType,
+      cost: 0,
+      began: now,
+      sent: null,
+      n: null,
+      verdict: null,
+      blows: [],
+      held: true,
+      whiff: false,
+      self: false,
+      item: true,
+    };
+    this.later.push({
+      at: now + this.play.releaseMs,
+      run: (then) => {
+        if (held.dead || held.i == null) return void (note.missed = true);
+        const n = (this.castN = (this.castN + 1) % (GS_CAST_N_MAX + 1));
+        Object.assign(note, { n, sent: then });
+        this.casts.set(n, note);
+        this._say({ t: 'cast', n, h: spellKey(spell), d: [0, 0, 1], on: [held.i], it }, then);
+      },
+    });
     return true;
   }
 
@@ -874,8 +1105,10 @@ export class PlayBot {
   _selfLand(spell) {
     const e = this.entity;
     for (const fx of spell.effects ?? []) {
-      if (fx && isHealHealth(fx)) e.health = Math.min(e.maxHealth, e.health + rollMagnitude(fx, castingLevel(e), this.rand));
-      if (fx && isHealSpellPoints(fx)) e.magicka = Math.min(e.maxMagicka, e.magicka + rollMagnitude(fx, castingLevel(e), this.rand));
+      if (fx && isHealHealth(fx))
+        e.health = Math.min(e.maxHealth, e.health + rollMagnitude(fx, castingLevel(e), this.rand));
+      if (fx && isHealSpellPoints(fx))
+        e.magicka = Math.min(e.maxMagicka, e.magicka + rollMagnitude(fx, castingLevel(e), this.rand));
     }
   }
 
@@ -986,7 +1219,32 @@ export class PlayBot {
    */
   standHeld({ m, at, wild = this.cell, leads = 'come', asks = true, marks = {} }, now) {
     const n = ++this.heldSeq;
-    const h = { n, m, at: [...at], i: null, key: null, dead: false, health: null, max: null, fx: [], leads, asks, wild, marks, askAt: now, askedAt: null, tries: 0, movedAt: now, nextSwing: 0, swingAsked: null, refusals: [], word: null, pieces: null, claimed: 0, gone: false };
+    const h = {
+      n,
+      m,
+      at: [...at],
+      i: null,
+      key: null,
+      dead: false,
+      health: null,
+      max: null,
+      fx: [],
+      leads,
+      asks,
+      wild,
+      marks,
+      askAt: now,
+      askedAt: null,
+      tries: 0,
+      movedAt: now,
+      nextSwing: 0,
+      swingAsked: null,
+      refusals: [],
+      word: null,
+      pieces: null,
+      claimed: 0,
+      gone: false,
+    };
     this.held.set(n, h);
     return h;
   }
@@ -1049,7 +1307,22 @@ export class PlayBot {
         // a marked foe stands on its relay's grant, signed once a room as the relay carries it (the stage's grantFor)
         if (this.grantFor && h.grantRoom !== this.room) [h.grant, h.grantRoom] = [this.grantFor(h.marks), this.room];
         if (h.dead) this._say({ t: 'stand', n: h.n, m: h.m, p: h.at, ld: 1, cy: 1 }, now);
-        else this._say({ t: 'stand', ...(h.grant ?? {}), n: h.n, m: h.m, p: h.at, y: 0, g: 0, ld: 1, ...h.marks, ...(h.wild ? { wl: 1 } : {}) }, now);
+        else
+          this._say(
+            {
+              t: 'stand',
+              ...(h.grant ?? {}),
+              n: h.n,
+              m: h.m,
+              p: h.at,
+              y: 0,
+              g: 0,
+              ld: 1,
+              ...h.marks,
+              ...(h.wild ? { wl: 1 } : {}),
+            },
+            now,
+          );
         continue;
       }
       if (h.dead) continue;
@@ -1116,10 +1389,27 @@ export class PlayBot {
     let place = 0;
     while (taken.has(place)) place++;
     const id = `${this.rid}:${Math.floor(now).toString(36)}:${this.claims.length}`;
-    const w = { k: word.k, g: word.g, lv: word.lv, ...(word.n > 1 ? { n: word.n } : {}), tm: word.tm, ...(word.h !== undefined ? { h: word.h } : {}), q: [{ id, p: place, n: 1, tm: 0 }] };
+    const w = {
+      k: word.k,
+      g: word.g,
+      lv: word.lv,
+      ...(word.n > 1 ? { n: word.n } : {}),
+      tm: word.tm,
+      ...(word.h !== undefined ? { h: word.h } : {}),
+      q: [{ id, p: place, n: 1, tm: 0 }],
+    };
     // a claim the wire's own reader would refuse closes the socket: none goes that it does not read
     if (!readGsClaim({ w })) return this._skip('claim: a word the wire does not read');
-    this.claims.push({ id, k, at: now, alive: this.alive, place: { p: place }, n: 1, verdict: null, frame: { t: 'claim', w } });
+    this.claims.push({
+      id,
+      k,
+      at: now,
+      alive: this.alive,
+      place: { p: place },
+      n: 1,
+      verdict: null,
+      frame: { t: 'claim', w },
+    });
     return this._say({ t: 'claim', w }, now);
   }
 
@@ -1141,7 +1431,15 @@ export class PlayBot {
     const id = `${this.rid}:${Math.floor(now).toString(36)}:${this.claims.length}`;
     const bonus = 'bp' in place ? this.lootBonus.get(k) : null;
     const one = { id, ...place, n, tm: 0, ...(bonus?.h ? { bh: bonus.h } : {}) };
-    const w = { k, g: word.g, lv: word.lv, ...(word.n > 1 ? { n: word.n } : {}), tm: word.tm, ...(list?.h ? { h: list.h } : {}), ...('bp' in place ? { bq: [one] } : { q: [one] }) };
+    const w = {
+      k,
+      g: word.g,
+      lv: word.lv,
+      ...(word.n > 1 ? { n: word.n } : {}),
+      tm: word.tm,
+      ...(list?.h ? { h: list.h } : {}),
+      ...('bp' in place ? { bq: [one] } : { q: [one] }),
+    };
     if (!readGsClaim({ w })) return this._skip('claim: a word the wire does not read');
     this.claimedPlaces.add(mark);
     this.claims.push({ id, k, at: now, alive: this.alive, place, n, verdict: null, frame: { t: 'claim', w } });
@@ -1213,21 +1511,48 @@ export class PlayBot {
     if (flat(this.at(), mate.at()) > this.play.touchM) return this._skip('gift: out of touch');
     this.lastCast = now;
     this.entity.magicka -= cost;
-    const note = { spell, k, at: null, range: spell.rangeType, cost, began: now, sent: null, n: null, verdict: null, blows: [], held: false, whiff: false, self: false, gift: mate.name };
-    this.later.push({ at: now + this.play.releaseMs, run: (then) => {
-      const n = (this.castN = (this.castN + 1) % (GS_CAST_N_MAX + 1));
-      Object.assign(note, { n, sent: then });
-      this.casts.set(n, note);
-      this.costs.set(n, cost);
-      const eye = this.eye();
-      const to = mate.at();
-      const dir = unit([to[0] - eye[0], to[1] + 1 - eye[1], to[2] - eye[2]]);
-      const frame = { t: 'cast', n, k, h: spellKey(spell), e: eye.map(cm), d: dir.map(tenThousandth), a: mate.rid, ...carriedPart(spell) };
-      if (!readGsCast(frame)) return void this._skip('gift: a frame the wire does not read');
-      this._say(frame, then);
-      this.gifts.push({ at: then, n, to: mate.name, spell: spell.name });
-      mate.gifted(spell, castingLevel(this.entity));
-    } });
+    const note = {
+      spell,
+      k,
+      at: null,
+      range: spell.rangeType,
+      cost,
+      began: now,
+      sent: null,
+      n: null,
+      verdict: null,
+      blows: [],
+      held: false,
+      whiff: false,
+      self: false,
+      gift: mate.name,
+    };
+    this.later.push({
+      at: now + this.play.releaseMs,
+      run: (then) => {
+        const n = (this.castN = (this.castN + 1) % (GS_CAST_N_MAX + 1));
+        Object.assign(note, { n, sent: then });
+        this.casts.set(n, note);
+        this.costs.set(n, cost);
+        const eye = this.eye();
+        const to = mate.at();
+        const dir = unit([to[0] - eye[0], to[1] + 1 - eye[1], to[2] - eye[2]]);
+        const frame = {
+          t: 'cast',
+          n,
+          k,
+          h: spellKey(spell),
+          e: eye.map(cm),
+          d: dir.map(tenThousandth),
+          a: mate.rid,
+          ...carriedPart(spell),
+        };
+        if (!readGsCast(frame)) return void this._skip('gift: a frame the wire does not read');
+        this._say(frame, then);
+        this.gifts.push({ at: then, n, to: mate.name, spell: spell.name });
+        mate.gifted(spell, castingLevel(this.entity));
+      },
+    });
     return true;
   }
 
@@ -1235,14 +1560,28 @@ export class PlayBot {
   gifted(spell, level) {
     if (!this.alive) return;
     const e = this.entity;
-    for (const fx of spell.effects ?? []) if (fx && isHealHealth(fx)) e.health = Math.min(e.maxHealth, e.health + rollMagnitude(fx, level, this.rand));
+    for (const fx of spell.effects ?? [])
+      if (fx && isHealHealth(fx)) e.health = Math.min(e.maxHealth, e.health + rollMagnitude(fx, level, this.rand));
   }
 
   /** The bot's rest was broken: its page asks the room for the encounter, of the species its own roll named. */
   restAsk(species, band, now) {
     if (!this.alive) return this._skip('rest: dead');
     this.rests.push({ at: now, t: species });
-    return this._say({ t: 'rest', rs: { t: species, lo: band.minDistance, hi: band.maxDistance, v: band.lineOfSightCheck ? 1 : 0, f: this.at().map(cm), y: this.yaw } }, now);
+    return this._say(
+      {
+        t: 'rest',
+        rs: {
+          t: species,
+          lo: band.minDistance,
+          hi: band.maxDistance,
+          v: band.lineOfSightCheck ? 1 : 0,
+          f: this.at().map(cm),
+          y: this.yaw,
+        },
+      },
+      now,
+    );
   }
 
   /** Whether the bot's bow carries a Volley's line. */
@@ -1272,9 +1611,30 @@ export class PlayBot {
     const floor = floorLanding(this.ground.collider, [feet[0], feet[1] + 0.2, feet[2]]) ?? feet;
     const down = [floor[0] - eye[0], floor[1] + 0.3 - eye[1], floor[2] - eye[2]];
     const reach = Math.hypot(down[0], down[1], down[2]);
-    if (this.ground.collider.raycast(eye, down.map((v) => v / reach), reach) < reach) return this._skip('volley: its ground out of sight');
+    if (
+      this.ground.collider.raycast(
+        eye,
+        down.map((v) => v / reach),
+        reach,
+      ) < reach
+    )
+      return this._skip('volley: its ground out of sight');
     const n = (this.shotN = (this.shotN % GS_SHOT_ID_MAX) + 1);
-    const frame = { t: 'shot', n, o: eye.map(mm), d: dir.map(tenThousandth), dr: 0, w: [bow.templateIndex, bow.material ?? 0], tc: { i: 'volley', c: [floor[0], floor[1], floor[2]].map(mm), n: rule.arrows, r: Math.round(this.rand() * 1000) / 1000, m: 0 } };
+    const frame = {
+      t: 'shot',
+      n,
+      o: eye.map(mm),
+      d: dir.map(tenThousandth),
+      dr: 0,
+      w: [bow.templateIndex, bow.material ?? 0],
+      tc: {
+        i: 'volley',
+        c: [floor[0], floor[1], floor[2]].map(mm),
+        n: rule.arrows,
+        r: Math.round(this.rand() * 1000) / 1000,
+        m: 0,
+      },
+    };
     if (!readGsShot(frame)) return this._skip('volley: a frame the wire does not read');
     this.lastShot = this.volleyAt_ = now;
     this.face(key);
@@ -1296,19 +1656,38 @@ export class PlayBot {
       if (!x.verdict && due(x)) out.push(`swing ${q} at ${x.key} had no verdict`);
       // a swing at a foe that fell as it was swung is refused by no fault; one at a foe that stood is
       const fell = this.foes.get(x.key)?.diedAt ?? this._heldByKey(x.key)?.diedAt ?? null;
-      if (x.verdict?.no && !x.lost && !(fell != null && fell <= x.verdict.at + 500)) out.push(`swing ${q} at ${x.key} was refused while the foe stood`);
+      if (x.verdict?.no && !x.lost && !(fell != null && fell <= x.verdict.at + 500))
+        out.push(`swing ${q} at ${x.key} was refused while the foe stood`);
     }
-    for (const [n, x] of this.shots) if (x.on && x.sent && !x.verdict && due(x, x.sentAt)) out.push(`shaft ${n} that met held foe ${x.key} had no verdict`);
+    for (const [n, x] of this.shots)
+      if (x.on && x.sent && !x.verdict && due(x, x.sentAt))
+        out.push(`shaft ${n} that met held foe ${x.key} had no verdict`);
     // a worn set waits at most WEAR_WAIT_MS on its record before the server answers it
-    if (this.open && this.wearOwed && now - this.wearOwed.at >= WEAR_WAIT_MS + graceMs) out.push(`worn set ${this.wearOwed.q} had no answer`);
+    if (this.open && this.wearOwed && now - this.wearOwed.at >= WEAR_WAIT_MS + graceMs)
+      out.push(`worn set ${this.wearOwed.q} had no answer`);
     for (const [n, c] of this.casts) {
       if (!c.verdict && due(c, c.sent)) out.push(`cast ${n} (${c.spell.name}) had no word`);
       if (c.verdict?.no && !c.lost) out.push(`cast ${n} (${c.spell.name}) was refused`);
-      for (const x of c.blows) if (x.no) out.push(`cast ${n} (${c.spell.name}) at ${x.key} came back with no landing`);
-      else if (c.verdict && !c.verdict.no && c.at && !c.whiff && !c.missed && !c.blows.length && c.range !== 2 && c.range !== 4 && due(c, c.sent)) out.push(`cast ${n} (${c.spell.name}) at ${c.at} was taken and landed on nothing`);
+      for (const x of c.blows)
+        if (x.no) out.push(`cast ${n} (${c.spell.name}) at ${x.key} came back with no landing`);
+        else if (
+          c.verdict &&
+          !c.verdict.no &&
+          c.at &&
+          !c.whiff &&
+          !c.missed &&
+          !c.blows.length &&
+          c.range !== 2 &&
+          c.range !== 4 &&
+          due(c, c.sent)
+        )
+          out.push(`cast ${n} (${c.spell.name}) at ${c.at} was taken and landed on nothing`);
     }
-    for (const c of this.claims) if (!c.verdict && c.alive && due(c)) out.push(`claim ${c.id} on ${c.k} had no verdict`);
-    for (const h of this.held.values()) if (h.dead && !h.gone && h.i != null && h.lost == null && h.pieces == null && due(h, h.diedAt)) out.push(`held foe ${h.key} lies dead with no list`);
+    for (const c of this.claims)
+      if (!c.verdict && c.alive && due(c)) out.push(`claim ${c.id} on ${c.k} had no verdict`);
+    for (const h of this.held.values())
+      if (h.dead && !h.gone && h.i != null && h.lost == null && h.pieces == null && due(h, h.diedAt))
+        out.push(`held foe ${h.key} lies dead with no list`);
     return out;
   }
 
@@ -1331,7 +1710,17 @@ export class PlayBot {
     this.room = room;
     const s = this.stats;
     const sheet = gsSheetOf(this.entity);
-    return { t: 'hello', tok, room, id: this.rid, stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) }, ...(sheet ? { sheet } : {}), ...(this.pass ? { pass: this.pass } : {}), vt: 1, bt: this.build };
+    return {
+      t: 'hello',
+      tok,
+      room,
+      id: this.rid,
+      stats: { speed: s.speed, running: s.running, swimming: s.swimming, jump: jumpBase(this.motor) },
+      ...(sheet ? { sheet } : {}),
+      ...(this.pass ? { pass: this.pass } : {}),
+      vt: 1,
+      bt: this.build,
+    };
   }
 
   /** One tick of `ms`: what was set for later, the scenario's orders, the body, the held foes and the report. */

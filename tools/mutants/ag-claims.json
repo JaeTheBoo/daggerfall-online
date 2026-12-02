@@ -48,8 +48,8 @@
   {
     "name": "AGC-6-one-kill-is-every-takes",
     "file": "src/net/realm/questBook.js",
-    "old": "  return questBookOf({ ...b, t: (b.t ?? []).map((take, i) => (i === at ? { ...take, kt: [...(take.kt ?? []), t] } : take)) });",
-    "new": "  return questBookOf({ ...b, t: (b.t ?? []).map((take) => ((take.fo ?? []).includes(t) ? { ...take, kt: [...(take.kt ?? []), t] } : take)) });",
+    "old": "    t: (b.t ?? []).map((take, i) => (i === at ? { ...take, kt: [...(take.kt ?? []), t] } : take)),",
+    "new": "    t: (b.t ?? []).map((take) => ((take.fo ?? []).includes(t) ? { ...take, kt: [...(take.kt ?? []), t] } : take)),",
     "tests": [
       "test/net/questbook.test.js"
     ]
@@ -167,8 +167,8 @@
   {
     "name": "AGC-19-a-deposit-asks-no-seat",
     "file": "src/net/realm/actKinds.js",
-    "old": "  deposit: 'building',\n",
-    "new": "",
+    "old": "  deposit: 'building',\n  withdraw: 'building',",
+    "new": "  withdraw: 'building',",
     "tests": [
       "test/server/claims_bank.test.js"
     ]
@@ -203,8 +203,8 @@
   {
     "name": "AGC-23-the-questors-own-hall-is-another-building",
     "file": "src/net/realm/questBook.js",
-    "old": "if (publicRoom(take.tr) === publicRoom(room)) return take;",
-    "new": "if (false) return take;",
+    "old": "    if (publicRoom(take.tr) === publicRoom(room)) return take;",
+    "new": "    if (false) return take;",
     "tests": [
       "test/net/questbook.test.js"
     ]
@@ -212,8 +212,8 @@
   {
     "name": "AGC-24-a-quest-claim-early-is-never-kept",
     "file": "src/net/realm/claimBook.js",
-    "old": "const kept = log ? null : questClaimKept(quests, asked);",
-    "new": "const kept = null;",
+    "old": "      const kept = log ? null : questClaimKept(quests, asked);",
+    "new": "      const kept = null;",
     "tests": [
       "test/server/claims_quests.test.js",
       "test/net/questbook.test.js"
@@ -222,8 +222,8 @@
   {
     "name": "AGC-25-log-keeps-a-quest-claim",
     "file": "src/net/realm/claimBook.js",
-    "old": "log ? null : questClaimKept",
-    "new": "questClaimKept",
+    "old": "      const kept = log ? null : questClaimKept(quests, asked);",
+    "new": "      const kept = questClaimKept(quests, asked);",
     "tests": [
       "test/server/claims_quests.test.js",
       "test/net/questbook.test.js"
@@ -289,8 +289,8 @@
   {
     "name": "AGC-32-the-take-drops-its-kept-claims",
     "file": "src/net/realm/questBook.js",
-    "old": "    ...(keptOf(o.kc).length ? { kc: keptOf(o.kc) } : {}),\n",
-    "new": "",
+    "old": "    ...(keptOf(o.kc).length ? { kc: keptOf(o.kc) } : {}),\n    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),",
+    "new": "    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),",
     "tests": [
       "test/server/claims_quests.test.js",
       "test/net/questbook.test.js"
@@ -434,8 +434,8 @@
   {
     "name": "AGC-48-a-kept-pieces-print-unchecked",
     "file": "src/net/realm/questKeptPieces.js",
-    "old": "!(take.p ?? []).some(([sym, p]) => sym === k.sym && p === printOf(it))",
-    "new": "!(take.p ?? []).some(([sym]) => sym === k.sym)",
+    "old": "  if (!b || !k || !take || !(take.p ?? []).some(([sym, p]) => sym === k.sym && p === printOf(it)))\n    return { book: b, uid: null };",
+    "new": "  if (!b || !k || !take || !(take.p ?? []).some(([sym]) => sym === k.sym)) return { book: b, uid: null };",
     "tests": [
       "test/server/claims_questpieces.test.js"
     ]
@@ -443,8 +443,8 @@
   {
     "name": "AGC-49-a-piece-asked-twice-two-ids",
     "file": "src/net/realm/questKeptPieces.js",
-    "old": "  if (was) return { book: b, uid: /** @type {string} */ (was[1].uid) };\n",
-    "new": "",
+    "old": "  if (was) return { book: b, uid: /** @type {string} */ (was[1].uid) };\n  // an ending's gear is one piece of its choice: another already kept is the one chosen",
+    "new": "  // an ending's gear is one piece of its choice: another already kept is the one chosen",
     "tests": [
       "test/server/claims_questpieces.test.js"
     ]
@@ -470,8 +470,8 @@
   {
     "name": "AGC-52-the-take-drops-its-kept-pieces",
     "file": "src/net/realm/questBook.js",
-    "old": "    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),\n",
-    "new": "",
+    "old": "    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),\n    ...(keptStacksOf(o.ks).length ? { ks: keptStacksOf(o.ks) } : {}),",
+    "new": "    ...(keptStacksOf(o.ks).length ? { ks: keptStacksOf(o.ks) } : {}),",
     "tests": [
       "test/server/claims_questpieces.test.js"
     ]
@@ -488,7 +488,7 @@
   {
     "name": "AGC-54-a-laid-change-is-no-change",
     "file": "src/net/realm/homeChange.js",
-    "old": "    (ch.a === undefined || piecesPart(ch.a, (it) => record(it) && (idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0)))) &&",
+    "old": "    (ch.a === undefined ||\n      piecesPart(\n        ch.a,\n        (it) => record(it) && (idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0)),\n      )) &&",
     "new": "    ch.a === undefined &&",
     "tests": [
       "test/server/claims_questpieces.test.js"
@@ -635,8 +635,8 @@
   {
     "name": "AGC-70-a-stack-change-is-no-change",
     "file": "src/net/realm/homeChange.js",
-    "old": "(idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0))",
-    "new": "idOk(it.uid)",
+    "old": "    (ch.a === undefined ||\n      piecesPart(\n        ch.a,\n        (it) => record(it) && (idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0)),\n      )) &&",
+    "new": "    (ch.a === undefined || piecesPart(ch.a, (it) => record(it) && idOk(it.uid))) &&",
     "tests": [
       "test/server/claims_queststacks.test.js"
     ]
@@ -853,8 +853,8 @@
   {
     "name": "AGC-94-room-with-no-record-a-power",
     "file": "src/net/realm/pieceBook.js",
-    "old": "on ? 0 : Math.max(0,",
-    "new": "Math.max(0,",
+    "old": "      on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),",
+    "new": "      Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),",
     "tests": [
       "test/server/charhome_stackpower.test.js",
       "test/net/piecebook.test.js"
@@ -1042,7 +1042,7 @@
   {
     "name": "AGC-112-grant-marks-outlive-the-checkpoint",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if (b.pm) b.pm = b.pm.filter((e) => e[0] !== 'g');",
+    "old": "  if (b.pm) b.pm = b.pm.filter((e) => e[0] !== 'g');",
     "new": "",
     "tests": [
       "test/server/claims_servedkept.test.js",
@@ -1052,8 +1052,8 @@
   {
     "name": "AGC-113-a-record-of-any-tag-read",
     "file": "src/net/realm/pieceBookShape.js",
-    "old": "typeof e[0] === 'string' && SERVED_TAG_RE.test(e[0]) && record(e[1])",
-    "new": "typeof e[0] === 'string' && record(e[1])",
+    "old": "      SERVED_TAG_RE.test(e[0]) &&\n      record(e[1]) &&",
+    "new": "      record(e[1]) &&",
     "tests": [
       "test/server/claims_servedkept.test.js"
     ]
@@ -1154,8 +1154,8 @@
   {
     "name": "AGC-125-any-building-far",
     "file": "src/net/realm/questBook.js",
-    "old": "const far = !!townOf(room) && townOf(room) !== townOf(take.tr ?? '');",
-    "new": "const far = !!townOf(room);",
+    "old": "    const far = !!townOf(room) && townOf(room) !== townOf(take.tr ?? '');",
+    "new": "    const far = !!townOf(room);",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
@@ -1163,8 +1163,8 @@
   {
     "name": "AGC-126-the-far-step-held-by-any-building",
     "file": "src/net/realm/questBook.js",
-    "old": "(a === 'r' && take.so === 1)",
-    "new": "(a === 'r' && take.sb === 1)",
+    "old": "    (a === 'r' && take.so === 1) ||",
+    "new": "    (a === 'r' && take.sb === 1) ||",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
@@ -1208,8 +1208,8 @@
   {
     "name": "AGC-134-a-kept-piece-laid-on-any-building",
     "file": "src/net/realm/questBook.js",
-    "old": "a === 'r' ? take.so === 1",
-    "new": "a === 'r' ? take.sb === 1",
+    "old": "    return a === 'b' ? take.sb === 1 : a === 'r' ? take.so === 1 : a === 'd' ? take.sd === 1 : true;",
+    "new": "    return a === 'b' ? take.sb === 1 : a === 'r' ? take.sb === 1 : a === 'd' ? take.sd === 1 : true;",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
@@ -1217,8 +1217,8 @@
   {
     "name": "AGC-135-a-stack-of-the-homes-make-kept-as-the-page-saved-it",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if (on) heldLaid(r.it, s.rec, n, s.names);",
-    "new": "if (on && false) heldLaid(r.it, s.rec, n, s.names);",
+    "old": "      if (on) heldLaid(r.it, s.rec, n, s.names);",
+    "new": "      if (on && false) heldLaid(r.it, s.rec, n, s.names);",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1226,8 +1226,8 @@
   {
     "name": "AGC-136-a-stack-row-keeps-a-wear-risen",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if (had !== null && now !== null && now < had) it.currentCondition = now;",
-    "new": "if (had !== null && now !== null && now > -1) it.currentCondition = now;",
+    "old": "  if (had !== null && now !== null && now < had) it.currentCondition = now;",
+    "new": "  if (had !== null && now !== null && now > -1) it.currentCondition = now;",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1235,8 +1235,8 @@
   {
     "name": "AGC-137-a-stolen-mark-dropped",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if (was.stolen === true) it.stolen = true;",
-    "new": "if (was.stolen === 7) it.stolen = true;",
+    "old": "  if (was.stolen === true) it.stolen = true;",
+    "new": "  if (was.stolen === 7) it.stolen = true;",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1244,8 +1244,8 @@
   {
     "name": "AGC-138-a-stack-row-keeps-any-name",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if (names.has(was.name)) it.name = was.name;",
-    "new": "if (true) it.name = was.name;",
+    "old": "  if (names.has(was.name)) it.name = was.name;",
+    "new": "  if (true) it.name = was.name;",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1253,8 +1253,8 @@
   {
     "name": "AGC-139-the-quiet-lay-leaves-the-pages-text",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if (rowText(r.it) !== was) relaid++;",
-    "new": "if (false) relaid++;",
+    "old": "      if (rowText(r.it) !== was) relaid++;",
+    "new": "      if (false) relaid++;",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1262,8 +1262,8 @@
   {
     "name": "AGC-140-a-stacks-slot-not-the-pages",
     "file": "src/net/realm/pieceBook.js",
-    "old": "['uid', 'stackCount', 'equipSlot', 'acquired',",
-    "new": "['uid', 'stackCount', 'acquired',",
+    "old": "  [\n    'uid',\n    'stackCount',\n    'equipSlot',\n    'acquired',\n    'locked',\n    'junk',\n    'appearance',\n    'glowSet',\n    'wagonLook',\n    'wagonEntry',\n  ].includes(k) ||",
+    "new": "  ['uid', 'stackCount', 'acquired', 'locked', 'junk', 'appearance', 'glowSet', 'wagonLook', 'wagonEntry'].includes(k) ||",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1271,8 +1271,8 @@
   {
     "name": "AGC-141-the-most-worn-record-of-a-shape",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if ((wearIn(r) ?? -Infinity) > (wearIn(s.rec) ?? -Infinity)) s.rec = r;",
-    "new": "if ((wearIn(r) ?? -Infinity) < (wearIn(s.rec) ?? -Infinity)) s.rec = r;",
+    "old": "      if ((wearIn(r) ?? -Infinity) > (wearIn(s.rec) ?? -Infinity)) s.rec = r;",
+    "new": "      if ((wearIn(r) ?? -Infinity) < (wearIn(s.rec) ?? -Infinity)) s.rec = r;",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1280,8 +1280,8 @@
   {
     "name": "AGC-142-a-wear-risen-unsaid",
     "file": "src/net/realm/pieceBook.js",
-    "old": "if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name)) say('stack-row', r.it, s.rec);",
-    "new": "if (!s.names.has(r.it.name)) say('stack-row', r.it, s.rec);",
+    "old": "      if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name))\n        say('stack-row', r.it, s.rec);",
+    "new": "      if (!s.names.has(r.it.name)) say('stack-row', r.it, s.rec);",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1289,8 +1289,8 @@
   {
     "name": "AGC-143-a-split-no-shape-of-the-homes",
     "file": "src/net/realm/pieceBook.js",
-    "old": "for (const r of [it, splitOf(it)]) {",
-    "new": "for (const r of [it]) {",
+    "old": "    for (const r of [it, splitOf(it)]) {",
+    "new": "    for (const r of [it]) {",
     "tests": [
       "test/server/claims_stackrow.test.js"
     ]
@@ -1451,7 +1451,7 @@
   {
     "name": "AGC-163-the-mark-not-in-the-book",
     "file": "src/net/realm/questBook.js",
-    "old": "if (eg.length) out.eg = eg;",
+    "old": "  if (eg.length) out.eg = eg;",
     "new": "",
     "tests": [
       "test/server/claims_gearseen.test.js"
@@ -1460,8 +1460,8 @@
   {
     "name": "AGC-164-the-mark-uncut",
     "file": "src/net/realm/questBook.js",
-    "old": ".slice(-QUEST_WATCHED_MAX);",
-    "new": ";",
+    "old": "  const eg = [\n    ...new Set((Array.isArray(o.eg) ? o.eg : []).filter((k) => typeof k === 'string' && WATCHED_RE.test(k))),\n  ].slice(-QUEST_WATCHED_MAX);",
+    "new": "  const eg = [...new Set((Array.isArray(o.eg) ? o.eg : []).filter((k) => typeof k === 'string' && WATCHED_RE.test(k)))];",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
@@ -1469,8 +1469,8 @@
   {
     "name": "AGC-165-the-mark-by-script-alone",
     "file": "src/net/realm/questBook.js",
-    "old": ".includes(`${s}|${o}`);",
-    "new": ".some((k) => k.startsWith(`${s}|`));",
+    "old": "export const questWatchedFree = (book, s, o) => !(questBookOf(book)?.eg ?? []).includes(`${s}|${o}`);",
+    "new": "export const questWatchedFree = (book, s, o) => !(questBookOf(book)?.eg ?? []).some((k) => k.startsWith(`${s}|`));",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]
@@ -1496,8 +1496,8 @@
   {
     "name": "AGC-168-the-held-atom-refused",
     "file": "src/net/realm/questBook.js",
-    "old": "|h:\\d{1,3}\\.\\d{1,5}\\.\\d{1,5})$/;",
-    "new": ")$/;",
+    "old": "export const STEP_ATOM_RE = /^(k\\d{1,5}|q|b|r|d|i:[\\w$.-]{1,48}|h:\\d{1,3}\\.\\d{1,5}\\.\\d{1,5})$/;",
+    "new": "export const STEP_ATOM_RE = /^(k\\d{1,5}|q|b|r|d|i:[\\w$.-]{1,48})$/;",
     "tests": [
       "test/server/claims_gearseen.test.js"
     ]

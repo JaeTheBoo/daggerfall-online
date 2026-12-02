@@ -22,8 +22,8 @@
   {
     "name": "STAFF-WORLD-abyss-bad-shape",
     "file": "server/src/staffEvents.js",
-    "old": "if (!ask) return { ok: false, why: 'abyss-lane' };",
-    "new": "if (!ask) return { ok: false, why: 'abyss-region' };",
+    "old": "    if (!ask) return { ok: false, why: 'abyss-lane' };",
+    "new": "    if (!ask) return { ok: false, why: 'abyss-region' };",
     "why": "a shape the law refuses is said as a region",
     "tests": [
       "test/server/staffworld_relay.test.js"
@@ -32,8 +32,8 @@
   {
     "name": "STAFF-WORLD-order-carries-an-id",
     "file": "src/net/identityToken.js",
-    "old": "if (c.op === 'abyss') return c.ei === undefined && staffAbyssAsk(c.ev) !== null;",
-    "new": "if (c.op === 'abyss') return staffAbyssAsk(c.ev) !== null;",
+    "old": "  if (c.op === 'abyss') return c.ei === undefined && staffAbyssAsk(c.ev) !== null;",
+    "new": "  if (c.op === 'abyss') return staffAbyssAsk(c.ev) !== null;",
     "why": "an Abyss order carries an event id it has no use for",
     "tests": [
       "test/server/staffworld_relay.test.js"
@@ -52,8 +52,8 @@
   {
     "name": "STAFF-WORLD-service-drops-the-world",
     "file": "server-account/src/staffEvents.js",
-    "old": "world: before ? null : (said?.w ?? null),",
-    "new": "world: null,",
+    "old": "      world: before ? null : (said?.w ?? null),",
+    "new": "      world: null,",
     "why": "the page never hears the hub's world",
     "tests": [
       "test/server/staffworld_relay.test.js"
@@ -62,8 +62,8 @@
   {
     "name": "STAFF-WORLD-abyss-refusal-unsaid",
     "file": "server-account/src/staffEvents.js",
-    "old": "/^abyss-(standing|lane|region)$/.test(said.why) ? `event-${said.why}` : 'event-relay'",
-    "new": "'event-relay'",
+    "old": "      const why =\n        typeof said.why === 'string' && /^abyss-(standing|lane|region)$/.test(said.why)\n          ? `event-${said.why}`\n          : 'event-relay';",
+    "new": "      const why = typeof said.why === 'string' && 'event-relay';",
     "why": "the hub's reason a Hollow was refused is said as the relay's silence",
     "tests": [
       "test/server/staffworld_relay.test.js"
@@ -72,8 +72,8 @@
   {
     "name": "STAFF-WORLD-battles-over-listed",
     "file": "server-account/src/staffEvents.js",
-    "old": "state = 'scheduled' AND ends_at > ?1 AND starts_at < ?2",
-    "new": "state = 'scheduled' AND starts_at < ?2",
+    "old": "          \"SELECT week, key, kind, tier, starts_at, ends_at, state FROM town_seat_battles WHERE state = 'scheduled' AND ends_at > ?1 AND starts_at < ?2 ORDER BY starts_at LIMIT 64\",",
+    "new": "          \"SELECT week, key, kind, tier, starts_at, ends_at, state FROM town_seat_battles WHERE state = 'scheduled' AND starts_at < ?2 ORDER BY starts_at LIMIT 64\",",
     "why": "a battle long over is listed",
     "tests": [
       "test/server/staffworld_relay.test.js"

@@ -82,8 +82,8 @@
   {
     "name": "AFB-STAR-F3-stand-unstamped",
     "file": "src/scenes/starfall/starfallHost.js",
-    "old": "          eventFoe: site === S.sites.m,\n          // the master's elite is the star's word",
-    "new": "          // the master's elite is the star's word",
+    "old": "          eventFoe: site === S.sites.m,\n          // the master's elite is the star's word, not a roll: it asks its own shape's kind (`kept`), whose marks the",
+    "new": "          // the master's elite is the star's word, not a roll: it asks its own shape's kind (`kept`), whose marks the",
     "tests": [
       "test/scenes/starfall/star5_host.test.js"
     ],

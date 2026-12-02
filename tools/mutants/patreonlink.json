@@ -32,7 +32,7 @@
   {
     "name": "PL-pledge-not-read",
     "file": "server-account/src/titles.js",
-    "old": "  (tierList(title, env).has(player.handle.toLowerCase()) ||\n    patreonTitlesOf(player, env).includes(title));",
+    "old": "  (tierList(title, env).has(player.handle.toLowerCase()) || patreonTitlesOf(player, env).includes(title));",
     "new": "  tierList(title, env).has(player.handle.toLowerCase());",
     "tests": [
       "test/server/patreon_link.test.js"
