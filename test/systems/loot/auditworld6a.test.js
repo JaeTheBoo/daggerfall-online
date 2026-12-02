@@ -36,7 +36,7 @@ const rd = (p) => readFileSync(new URL('../../../' + p, import.meta.url), 'utf8'
 const at = (px, pz) => ({ x: px * PIXEL_UNITS + 10, y: 0, z: pz * PIXEL_UNITS + 10, yaw: 0, pitch: 0, mv: 0 });
 const quiet = (fn) => { const info = console.info, warn = console.warn; console.info = () => {}; console.warn = () => {}; try { return fn(); } finally { console.info = info; console.warn = warn; } };
 const ctxOf = () => ({
-  shelves: [{ items: [{ name: 'Dagger', templateIndex: 1 }], stockedDate: 12 }, { items: null, stockedDate: 0 }],
+  shelves: [{ items: [{ name: 'Dagger', group: 'Gems', templateIndex: 1 }], stockedDate: 12 }, { items: null, stockedDate: 0 }],
   containers: [{ items: null, stockedDate: 0 }],
   actions: { records: [{ key: 'door:0', state: 'end', t: 1, failedSkillLevel: 3 }], restored: [], collectSaveData() { return this.records.map((r) => ({ ...r })); }, restoreSaveData(l) { this.restored.push(...l); }, applyRemote(l) { return l.length; } },
 });
@@ -65,11 +65,13 @@ test('AUDIT WORLD6a B1: the price is not the wire\'s - a landed item\'s value is
   const forged = { templateIndex: 120, group: 'Weapons', material: 9, value: 0, name: 'Dai-Katana' };   // Daedric, priced at nothing
   const out = validLootItem(forged);
   assert.ok(out && out.value === itemBaseValue(forged) && out.value > 1000, `a Daedric weapon lands at its own price (${out?.value}), not for two gold`);
-  assert.equal(validLootItem({ templateIndex: 120, value: 999999 }).value, 999999, 'an honest value above the floor stands (an enchantment\'s worth)');
-  assert.equal(validLootItem({ templateIndex: 120 }).value, itemBaseValue({ templateIndex: 120 }), 'no value: the template\'s');
+  // HACKED-GOLD holds an honest price under the item law's ceiling, and the relay this file stands up registers the law
+  const enchanted = itemBaseValue({ templateIndex: 120, group: 'Weapons' }) * 50;
+  assert.equal(validLootItem({ templateIndex: 120, group: 'Weapons', value: enchanted }).value, enchanted, 'an honest value above the floor stands (an enchantment\'s worth)');
+  assert.equal(validLootItem({ templateIndex: 120, group: 'Weapons' }).value, itemBaseValue({ templateIndex: 120, group: 'Weapons' }), 'no value: the template\'s');
   const unknown = [65535, 60000].find((i) => !templateByIndex(i));
-  assert.equal(validLootItem({ templateIndex: unknown }), null, 'a template the port does not have is not an item');
-  assert.equal(validLootList([{ templateIndex: 1 }, { templateIndex: unknown }]), null, 'one refuses the list');
+  assert.equal(validLootItem({ group: 'Weapons', templateIndex: unknown }), null, 'a template the port does not have is not an item');
+  assert.equal(validLootList([{ group: 'Gems', templateIndex: 1 }, { group: 'Gems', templateIndex: unknown }]), null, 'one refuses the list');
 });
 
 test('AUDIT WORLD6a A2/B2/A3: the stocked day is projected like the list - refused whole past tomorrow, when not a number, or negative; landed no earlier than the day the shelf already had; a frozen shelf cannot be sold to a client', () => {
@@ -81,7 +83,7 @@ test('AUDIT WORLD6a A2/B2/A3: the stocked day is projected like the list - refus
   for (const d of ['20', NaN, -1, today + 2, Infinity]) assert.equal(applyInteriorLoot(ctx, [{ k: 'shelf:1', r: [], d }], { seen, today }), 0, `d=${d} refused`);
   assert.equal(applyInteriorLoot(ctx, [{ k: 'shelf:1', r: [], d: today + 1 }], { seen, today }), 1, 'tomorrow is a clock a day off, not the future');
   assert.equal(ctx.shelves[1].stockedDate, today + 1);
-  assert.equal(applyInteriorLoot(ctx, [{ k: 'shelf:1', r: [{ templateIndex: 1 }], d: today - 5 }], { seen, today }), 1, 'a stale close lands its list...');
+  assert.equal(applyInteriorLoot(ctx, [{ k: 'shelf:1', r: [{ group: 'Gems', templateIndex: 1 }], d: today - 5 }], { seen, today }), 1, 'a stale close lands its list...');
   assert.equal(ctx.shelves[1].stockedDate, today + 1, '...but never moves the day backwards - the new day\'s roll is not un-restocked');
   assert.equal(needsRestock(ctx.shelves[1], today), false);
   assert.equal(applyInteriorLoot(ctx, [{ k: 'shelf:0', r: [], d: 20.9 }], { seen }), 1, 'without a today (a test\'s bare context) the bound is the number\'s shape alone');
