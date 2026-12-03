@@ -132,7 +132,7 @@
   {
     "name": "AUDIT-OL-D1-a-strangers-find-unjudged",
     "file": "src/scenes/roomLootHost.js",
-    "old": "return host._authority ? judgeStrangerFind(canon, w, rec, from) : 0; }",
+    "old": "return findJudge() ? judgeStrangerFind(canon, w, rec, from) : 0; }",
     "new": "return 0; }",
     "tests": [
       "test/systems/searchfindloot.test.js"
@@ -177,8 +177,8 @@
   {
     "name": "AUDIT-OL-find-an-older-first-word-is-a-diff",
     "file": "src/scenes/roomLootHost.js",
-    "old": "if (!prev || from == null || !host._authority",
-    "new": "if (from == null || !host._authority",
+    "old": "if (!prev || from == null || !findJudge()",
+    "new": "if (from == null || !findJudge()",
     "tests": [
       "test/systems/searchfindloot.test.js"
     ]
@@ -217,6 +217,24 @@
     "new": "for (let i = 0; i < 1; i += ROOM_ANSWERS_KEPT) {\n      const rec = roomStateWord(canon,",
     "tests": [
       "test/systems/partyloot.test.js"
+    ]
+  },
+  {
+    "name": "GS-FIND-the-seat-never-judges-a-find",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "return host._authority || (seat != null && seat === opts.selfId?.());",
+    "new": "return host._authority;",
+    "tests": [
+      "test/systems/searchfindloot.test.js"
+    ]
+  },
+  {
+    "name": "GS-FIND-a-seat-taken-judges-nothing-left",
+    "file": "src/scenes/roomLootHost.js",
+    "old": "if (judging && !findSeated) for",
+    "new": "if (false) for",
+    "tests": [
+      "test/systems/searchfindloot.test.js"
     ]
   }
 ]
