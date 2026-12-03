@@ -469,11 +469,13 @@ export function AccountFlow({
     const loopback = typeof shellBack?.open === 'function' ? await shellBack.open().catch(() => null) : null;
     // `page`: the service sends the browser back to the game's own return page, which it names itself
     const back = loopback ?? 'page';
-    const r = linking ? await ask(() => discordLinkStart(door(), challenge, back)) : await discordStart(io, challenge, accepted, back);
-    if (!r) return false; // `auth` already landed on `out`
-    if (!r.ok) return refuse(accountRefusalText(r.error));
-    const link = String(r.data?.url ?? '');
-    const state = String(r.data?.state ?? '');
+    const started = linking
+      ? await ask(() => discordLinkStart(door(), challenge, back))
+      : await discordStart(io, challenge, accepted, back);
+    if (!started) return false; // `auth` already landed on `out`
+    if (!started.ok) return refuse(accountRefusalText(started.error));
+    const link = String(started.data?.url ?? '');
+    const state = String(started.data?.state ?? '');
     if (!loopback) {
       try {
         keepPending(/** @type {any} */ (storage), state, verifier, now());
@@ -485,7 +487,9 @@ export function AccountFlow({
     self.discordLink = link;
     changed();
     showDiscord(link, tab, !!loopback);
-    (loopback ? collectFromShell(shellBack, state, verifier, link) : collectDiscord(state, verifier, link)).catch(() => {});
+    (loopback ? collectFromShell(shellBack, state, verifier, link) : collectDiscord(state, verifier, link)).catch(
+      () => {},
+    );
     return true;
   }
 
@@ -525,10 +529,10 @@ export function AccountFlow({
    * The sign-in's or the link's answer, whichever way it came: a session kept and the card in, the link said on the
    * profile, a Discord account new here asked for its boxes (the service holds its sign-in, `held`, for them), or the
    * refusal said where the player came from.
-   * @param {any} r @param {{ state: string, verifier: string, pass: string } | null} [held]
+   * @param {any} answer @param {{ state: string, verifier: string, pass: string } | null} [held]
    */
-  async function settleDiscord(r, held = null) {
-    if (r?.ok && r.data?.linked === true) {
+  async function settleDiscord(answer, held = null) {
+    if (answer?.ok && answer.data?.linked === true) {
       self.discordLink = null;
       await self.start();
       if (self.stage === 'in' && !self.error) {
@@ -537,29 +541,34 @@ export function AccountFlow({
       }
       return;
     }
-    if (r?.ok && typeof r.data?.secret === 'string') {
-      keepSession(storage, r.data);
+    if (answer?.ok && typeof answer.data?.secret === 'string') {
+      keepSession(storage, answer.data);
       self.discordLink = null;
       await self.start();
       return;
     }
-    if (r?.error === 'discord-terms' && held?.pass) {
+    if (answer?.error === 'discord-terms' && held?.pass) {
       go('discordNew');
       self.discordHeld = held;
       changed();
       return;
     }
-    go(leftFrom(), { error: accountRefusalText(r?.ok ? 'server' : (r?.error ?? 'server')) });
+    go(leftFrom(), { error: accountRefusalText(answer?.ok ? 'server' : (answer?.error ?? 'server')) });
   }
 
   /** Looks for the return page's answer until it comes, the player has left the stage, or the sign-in has run out. */
-  async function collectDiscord(/** @type {string} */ state, /** @type {string} */ verifier, /** @type {string} */ link) {
+  async function collectDiscord(
+    /** @type {string} */ state,
+    /** @type {string} */ verifier,
+    /** @type {string} */ link,
+  ) {
     const until = now() + DISCORD_WAIT_MS;
     while (awaitingDiscord(link) && now() < until) {
       await wait(DISCORD_POLL_MS);
       if (!awaitingDiscord(link)) return;
-      const r = /** @type {any} */ (takeDone(/** @type {any} */ (storage), state));
-      if (r) return settleDiscord(r, typeof r.pass === 'string' ? { state, verifier, pass: r.pass } : null);
+      const taken = /** @type {any} */ (takeDone(/** @type {any} */ (storage), state));
+      if (taken)
+        return settleDiscord(taken, typeof taken.pass === 'string' ? { state, verifier, pass: taken.pass } : null);
     }
     if (awaitingDiscord(link)) go(leftFrom(), { error: accountRefusalText('discord-state') });
   }
@@ -574,8 +583,8 @@ export function AccountFlow({
     if (!awaitingDiscord(link)) return;
     if (!got || got.state !== state) return void go(leftFrom(), { error: accountRefusalText('discord-state') });
     const pass = String(got.pass ?? '');
-    const r = await discordFinish(io, state, verifier, null, pass);
-    if (awaitingDiscord(link)) await settleDiscord(r, { state, verifier, pass });
+    const answer = await discordFinish(io, state, verifier, null, pass);
+    if (awaitingDiscord(link)) await settleDiscord(answer, { state, verifier, pass });
   }
 
   /**
@@ -1429,8 +1438,8 @@ export function AccountFlow({
     if (bad) return refuse(bad);
     const held = self.discordHeld;
     if (!held) return refuse(accountRefusalText('discord-state'));
-    const r = await discordFinish(io, held.state, held.verifier, null, held.pass, ACCEPTED);
-    await settleDiscord(r);
+    const answer = await discordFinish(io, held.state, held.verifier, null, held.pass, ACCEPTED);
+    await settleDiscord(answer);
     return self.stage === 'in';
   }
 

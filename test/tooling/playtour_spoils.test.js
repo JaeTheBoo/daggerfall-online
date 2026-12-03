@@ -292,14 +292,16 @@ test("spoils played, a frame that cannot wait: nothing shows while the home is a
   const r = await MINT.gate(P.player);
   const local = () => gateSpoilsList(0x5eed01, 30, { x: 'dealt' });
   assert.equal(spoilsNow('gate', r, local), undefined);
-  await settle();
+  // by the clock: the home's answer is signed and checked, which a loaded runner stretches past a count of turns; a
+  // receipt is asked once, so asking again while it waits sends nothing more
+  assert.equal(await until(() => typeof spoilsNow('gate', r, local) === 'function'), true, "the home's answer came");
   const roll = spoilsNow('gate', r, local);
   assert.equal(typeof roll, 'function');
   assert.deepEqual(roll().map((p) => p.gold ?? printOf(p.item)), gateSpoilsList(0x5eed01, 1, { x: 'dealt' }).map((p) => p.gold ?? printOf(p.item)));
   // a receipt the home refuses shows nothing at all, never the page's own
   const theirs = await MINT.gate('someone-else-entirely');
   spoilsNow('gate', theirs, local);
-  await settle();
+  assert.equal(await until(() => spoilsNow('gate', theirs, local) !== undefined), true, "the home's refusal came");
   assert.equal(spoilsNow('gate', theirs, local), null);
 });
 

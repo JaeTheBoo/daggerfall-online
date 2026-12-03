@@ -1385,11 +1385,11 @@ export const discordStart = (io, challenge, accepted = null, back = null) => cal
 /** The sign-in collected with that word and the pass the browser came back with: a session as a sign-in answers one,
  *  or, for a link (discordLinkStart), `{ linked: true, name }` and no session. A Discord account new here is refused
  *  `discord-terms` until `accepted`, the documents ticked, rides the same finish. */
-export const discordFinish = (io, state, verifier, label = null, pass = null, accepted = null) =>
-  call({ ...io, secret: null }, '/v1/auth/discord/finish', { state, verifier, label, ...(pass ? { pass } : {}), ...legalFields(accepted) });
+export const discordFinish = (service, state, verifier, label = null, pass = null, accepted = null) =>
+  call({ ...service, secret: null }, '/v1/auth/discord/finish', { state, verifier, label, ...(pass ? { pass } : {}), ...legalFields(accepted) });
 /** A Discord account linked to the account signed in now, begun: `{ state, url }`, collected as a sign-in is
  *  (discordFinish). `challenge` and `back` as discordStart takes them. */
-export const discordLinkStart = (io, challenge, back) => call(io, '/v1/account/discord/link', { challenge, back });
+export const discordLinkStart = (service, challenge, back) => call(service, '/v1/account/discord/link', { challenge, back });
 
 /** Fill in a handle and a password on the guest row THIS SESSION
  *  already owns - an upgrade in place, never a new account. Answers
