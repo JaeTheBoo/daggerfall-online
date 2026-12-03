@@ -1,4 +1,4 @@
-// The game server's backups (infra/backup/) stand on the stack's own layout: the folders beta-stack.sh writes, the
+// The game server's backups (infra/backup/) stand on the stack's own layout: the folders realm-stack.sh writes, the
 // place the saves sit and the order a deploy stops things in. These tests fail when one side moves without the other.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,10 +7,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { REALMS, realmShellLines } from '../../infra/beta/realms.mjs';
+import { REALMS, realmShellLines } from '../../infra/realm/realms.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const stack = read('infra/beta/beta-stack.sh');
+const stack = read('infra/realm/realm-stack.sh');
 const client = read('infra/backup/backup-client.sh');
 const store = read('infra/backup/backup-store.sh');
 const upkeep = read('infra/backup/backup-upkeep.sh');
@@ -30,7 +30,7 @@ function shellValue(script, name, depth = 0) {
 function clientFor(realm) {
   const read = /^REALM=\$\(cat (\S+) 2>\/dev\/null \|\| echo beta\)$/m.exec(client);
   assert.ok(read, 'the client reads the realm from the record, a box with none serving the beta');
-  assert.equal(read[1], shellValue(readFileSync(new URL('../../infra/beta/realm.sh', import.meta.url), 'utf8'), 'REALM_RECORD'), 'the record the stack writes');
+  assert.equal(read[1], shellValue(readFileSync(new URL('../../infra/realm/realm.sh', import.meta.url), 'utf8'), 'REALM_RECORD'), 'the record the stack writes');
   return client.replace(read[0], `REALM=${realm}`);
 }
 
@@ -151,8 +151,8 @@ const functionBody = (script, name) =>
   new RegExp(`^${name}\\(\\) \\{\\n([\\s\\S]*?)\\n\\}`, 'm').exec(script)?.[1] ?? '';
 
 test("backups: each snapshot holds the box's SSH identity and the keys whose other half GitHub holds", () => {
-  const secretDoor = read('infra/beta/secret-door.sh');
-  const boxBase = read('infra/beta/box-base.sh');
+  const secretDoor = read('infra/realm/secret-door.sh');
+  const boxBase = read('infra/realm/box-base.sh');
   const identity = shellArray(client, 'IDENTITY_PATHS');
   const doorHome = `/var/lib/${shellValue(secretDoor, 'DOOR_USER')}`;
   assert.match(secretDoor, /--home-dir "\/var\/lib\/\$DOOR_USER"/, "secret-door.sh gives its user that home");

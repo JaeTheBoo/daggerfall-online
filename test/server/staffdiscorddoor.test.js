@@ -9,7 +9,7 @@ import { standService } from '../accountDb.mjs';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import { DISCORD_DOOR_KEY_LABEL, discordDoorKeyOf } from '../../server-account/src/staffDiscordDoor.js';
 import { hashSecret } from '../../server-account/src/accounts.js';
-import { realmAccountToml, BETA_STAFF_PAGE } from '../../infra/beta/realmConfigs.mjs';
+import { realmAccountToml, BETA_STAFF_PAGE } from '../../infra/realm/realmConfigs.mjs';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import {
   standInDiscord, gameSignIn, staffSignIn, staffCall, hashed, freshVerifier,

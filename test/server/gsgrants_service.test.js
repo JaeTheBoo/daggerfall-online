@@ -37,7 +37,7 @@ import { ROUTES } from '../../server-account/src/service.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { applyRarity, RARITY_HOME, RARITY_HOMED_FROM } from '../../src/systems/loot/lootRarity.js';
 import { createGrantFeed } from '../../game-server/src/grantFeed.js';
-import { realmAccountToml } from '../../infra/beta/realmConfigs.mjs';
+import { realmAccountToml } from '../../infra/realm/realmConfigs.mjs';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { VAULT_KEY_HEADER, VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH } from '../../src/net/realm/vaultWire.js';
 

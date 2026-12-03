@@ -6,8 +6,8 @@
 # Safe to run again: keys and data stay.
 set -euo pipefail
 APP=/srv/dfo/app
-# shellcheck source=infra/beta/realm.sh
-. "$APP/infra/beta/realm.sh"
+# shellcheck source=infra/realm/realm.sh
+. "$APP/infra/realm/realm.sh"
 ACCOUNT_PROCS=${ACCOUNT_PROCS:-8}
 LINK_SELF=${LINK_SELF:-10.66.0.2}
 RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
@@ -17,7 +17,7 @@ HOME_DOOR=${HOME_DOOR:-refuse}
 # Discord is the one way in, and on lets a guest in beside it, for the hours of a load test, whose bots are guests, on
 # the owner's word alone. It is never kept: a run that does not name it takes the realm's own again.
 DISCORD_LOGIN=${DISCORD_LOGIN:-$([ "$REALM" = live ] && echo on || echo only)}
-# The own mode, the relay's OWN_MODE on the box (beta-stack.sh): the service reads the skills' mode from it as the homes
+# The own mode, the relay's OWN_MODE on the box (realm-stack.sh): the service reads the skills' mode from it as the homes
 # do (server-account/src/renownServed.js), so the deploy names it to both. page when unnamed, as the box's.
 OWN_MODE=${OWN_MODE:-page}
 # The beta's own developers: handles the beta's accounts hold, in lower case, named on the owner's word alone
@@ -30,7 +30,7 @@ if [ -n "$BETA_DEVELOPERS" ]; then
 elif [ -f "$DEVELOPERS_KEPT" ]; then
   BETA_DEVELOPERS=$(head -n 1 "$DEVELOPERS_KEPT")
 fi
-# The world events' kills, the relay's EVENT_KILLS on the box (beta-stack.sh): at server the service pays a Resonant
+# The world events' kills, the relay's EVENT_KILLS on the box (realm-stack.sh): at server the service pays a Resonant
 # Maul only on the relay's proof of the strike (server-account/src/seasonClaim.js). One name in the deploy sets both
 # and both keep it, so the service never asks for a proof the relay does not sign. page when never named.
 EVENT_KILLS=${EVENT_KILLS:-}
@@ -89,7 +89,7 @@ if [ "$(cat server/node_modules/.dfo-lock 2>/dev/null)" != "$lock" ]; then
   (cd server && npm ci --no-audit --no-fund --loglevel=error)
   echo "$lock" > server/node_modules/.dfo-lock
 fi
-node infra/beta/realmConfigs.mjs
+node infra/realm/realmConfigs.mjs
 AS_DFO
 
 if [ "$ACCOUNT_HOST" = node ] && [ ! -f "$REALM_DIR/data/game.sqlite" ] && [ -d "$REALM_DIR/state/v3/d1" ]; then

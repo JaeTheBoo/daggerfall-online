@@ -120,20 +120,20 @@
   },
   {
     "name": "PAGEBUILD-the-stack-names-no-commit",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "if [ \"$on\" = on ]; then printf \"GS_BUILD=%s\\n\"",
     "new": "if [ \"$on\" = no ]; then printf \"GS_BUILD=%s\\n\"",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "PAGEBUILD-an-unnamed-run-forgets-the-gate",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "if grep -q \"^GS_BUILD=\" \"$f\"; then on=on; else on=off; fi;",
     "new": "on=off;",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   }
 ]

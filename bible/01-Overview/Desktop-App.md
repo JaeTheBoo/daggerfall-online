@@ -44,7 +44,7 @@ build.
 
 `.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, for
 a pushed `app-v*` tag, or for a dispatch with `release_tag`. A merge is released only when the client moved since the
-newest release on main's line, whose tag this repository keeps (`infra/beta/deployParts.mjs`). A dispatch with no tag builds artifacts only, with
+newest release on main's line, whose tag this repository keeps (`infra/realm/deployParts.mjs`). A dispatch with no tag builds artifacts only, with
 `publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
@@ -223,7 +223,7 @@ launcher is raised, and the three parts below are not used.
 **Its own updates.** The game is the site's and is always the newest. The app itself is an installer alone, with a
 version of its own (`app/ptr.builder.json` `extraMetadata.version`), and updates from the realm's own web server:
 the build's feed is `https://www.daggerfallonline.com/client`, the realm's site, which passes the address on to a
-folder the beta's page server hands out beside the page (`infra/beta/beta-page.sh`), never the main app's releases. `app/lib/realmUpdate.cjs` asks the feed as the
+folder the beta's page server hands out beside the page (`infra/realm/realm-page.sh`), never the main app's releases. `app/lib/realmUpdate.cjs` asks the feed as the
 app starts and every half hour, downloads a newer version behind the game, asks once to restart into it, and
 installs it when the app closes either way. A new version is published by putting the installer, its block map
 and `latest.yml` in that folder.

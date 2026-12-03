@@ -9,7 +9,7 @@
 // The token is read from the environment and never printed.
 //
 // DISCORD-SETUP (2026-10-17, Mac: "Can you set the discord end up for me"): THE WHOLE DISCORD END, FROM THE TOKEN ALONE -
-// what live's box runs after each deploy (infra/beta/discord-point.sh), so the bot's token never leaves the account
+// what live's box runs after each deploy (infra/realm/discord-point.sh), so the bot's token never leaves the account
 // service's own secrets and no id is typed twice:
 //
 //   DISCORD_BOT_TOKEN=... DISCORD_MOD_CHANNEL=<channel id> DISCORD_PUBLIC_KEY=<hex> DISCORD_INTERACTIONS_URL=<url> \

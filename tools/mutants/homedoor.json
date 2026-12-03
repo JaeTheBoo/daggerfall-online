@@ -255,47 +255,47 @@
   },
   {
     "name": "HOMEDOOR-config-door-measure",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "HOME_DOOR = \"${door}\"",
     "new": "HOME_DOOR = \"measure\"",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "HOMEDOOR-config-any-word",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "if (!HOME_DOOR_MODES.includes(door)) throw",
     "new": "if (false) throw",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "HOMEDOOR-stack-door-unhanded",
-    "file": "infra/beta/vault-stack.sh",
+    "file": "infra/realm/vault-stack.sh",
     "old": "REALM_DIR=\"$REALM_DIR\" HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS",
     "new": "REALM_DIR=\"$REALM_DIR\" BETA_DEVELOPERS",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "HOMEDOOR-stack-measures-unsaid",
-    "file": "infra/beta/vault-stack.sh",
+    "file": "infra/realm/vault-stack.sh",
     "old": "HOME_DOOR=${HOME_DOOR:-refuse}",
     "new": "HOME_DOOR=${HOME_DOOR:-measure}",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "HOMEDOOR-config-measures-unsaid",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
     "new": "realmAccountToml(toml, { door = 'measure', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
@@ -345,7 +345,7 @@
   },
   {
     "name": "SIGNIN-the-config-lets-guests-in-unsaid",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
     "new": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = 'on', ownMode = 'page', eventKills = 'page' } = {})",
     "tests": [
@@ -354,7 +354,7 @@
   },
   {
     "name": "SIGNIN-any-word-is-a-mode",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "  if (!SIGN_IN_MODES.includes(signIn)) throw new Error(`DISCORD_LOGIN is ${SIGN_IN_MODES.join(' or ')}, not ${signIn}`);\n",
     "new": "",
     "tests": [
@@ -363,7 +363,7 @@
   },
   {
     "name": "SIGNIN-the-config-writes-only-whatever-is-said",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "...realmDiscordVars(REALM_DISCORD, signIn, realm)].join('\\n'));",
     "new": "...realmDiscordVars(REALM_DISCORD, undefined, realm)].join('\\n'));",
     "tests": [
@@ -372,7 +372,7 @@
   },
   {
     "name": "SIGNIN-the-lines-say-only-whatever-the-mode",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "  return [`DISCORD_LOGIN = \"${mode}\"`,",
     "new": "  return ['DISCORD_LOGIN = \"only\"',",
     "tests": [
@@ -381,38 +381,38 @@
   },
   {
     "name": "SIGNIN-the-stack-lets-guests-in-unsaid",
-    "file": "infra/beta/vault-stack.sh",
+    "file": "infra/realm/vault-stack.sh",
     "old": "DISCORD_LOGIN=${DISCORD_LOGIN:-$([ \"$REALM\" = live ] && echo on || echo only)}\n",
     "new": "DISCORD_LOGIN=${DISCORD_LOGIN:-on}\n",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "SIGNIN-the-step-is-not-handed-the-mode",
-    "file": "infra/beta/vault-stack.sh",
+    "file": "infra/realm/vault-stack.sh",
     "old": " DISCORD_LOGIN=\"$DISCORD_LOGIN\" OWN_MODE=\"$OWN_MODE\" EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'\n",
     "new": " OWN_MODE=\"$OWN_MODE\" EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'\n",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "OWNMODE-the-service-is-not-handed-the-mode",
-    "file": "infra/beta/vault-stack.sh",
+    "file": "infra/realm/vault-stack.sh",
     "old": " OWN_MODE=\"$OWN_MODE\" EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'\n",
     "new": " EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'\n",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "OWNMODE-the-config-serves-skills-unsaid",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
     "new": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'skills:server', eventKills = 'page' } = {})",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   }
 ]

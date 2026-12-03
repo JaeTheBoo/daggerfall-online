@@ -1,4 +1,4 @@
-// infra/beta/grant-key.sh, dry run: the game server's public half written into a keys file of the test's own, with
+// infra/realm/grant-key.sh, dry run: the game server's public half written into a keys file of the test's own, with
 // chown and systemctl stood in for. A new half replaces the old and keeps every other line; the same half changes
 // nothing; a line that is no key, a file it cannot read and a file that is not there each stop it with nothing changed.
 import { test } from 'node:test';
@@ -8,7 +8,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSyn
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
-const SCRIPT = resolve('infra/beta/grant-key.sh');
+const SCRIPT = resolve('infra/realm/grant-key.sh');
 const bash = spawnSync('bash', ['-c', 'command -v grep'], { encoding: 'utf8' });
 const realGrep = bash.status === 0 ? bash.stdout.trim() : '';
 const skip = process.platform === 'win32' || !realGrep ? 'needs bash' : false;

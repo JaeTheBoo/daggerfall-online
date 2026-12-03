@@ -550,47 +550,47 @@
   },
   {
     "name": "GSGRANT-the-step-unhanded-the-setting",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": " GS_GRANTS=\"$GS_GRANTS\" bash -euo pipefail",
     "new": " bash -euo pipefail",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "GSGRANT-the-setting-written-unasked",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "if [ -n \"$GS_GRANTS\" ]; then",
     "new": "if true; then",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "GSGRANT-the-setting-takes-any-word-on-the-stack",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "case \"$GS_GRANTS\" in '' | off | log | on) ;;",
     "new": "case \"$GS_GRANTS\" in *) ;;",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "GSGRANT-the-last-runs-key-kept",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "sed -i '/^GS_SPAWN_KEY=/d' \"$REALM_DIR/secrets/gs.env\"\n",
     "new": "",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "GSGRANT-the-key-read-from-the-wrong-line",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "grep '^GATE_SIGNING_KEY=' \"$REALM_DIR/secrets/relay.env\" | cut",
     "new": "grep '^IDENTITY_PUBLIC_KEY=' \"$REALM_DIR/secrets/relay.env\" | cut",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
@@ -599,7 +599,7 @@
     "old": "    return jwk.kty === 'OKP' && jwk.crv === 'Ed25519' && typeof jwk.x === 'string' ? jwk.x : '';\n",
     "new": "    return text;\n",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
@@ -608,7 +608,7 @@
     "old": "  } catch {\n    return '';\n  }\n",
     "new": "  } catch (e) {\n    throw e;\n  }\n",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   }
 ]

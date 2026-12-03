@@ -547,7 +547,7 @@ death, and `measure` only counts and logs. `all` is `enforce`, and cuts magicka 
 the server’s start (`vitalsFromEnv`).
 `GS_ENFORCE` is apart: it makes the server the authority on where a body stands.
 
-**Where it is set.** The beta sets `GS_VITALS` in `infra/beta/beta-stack.sh`, `enforce` unless its caller says
+**Where it is set.** The beta sets `GS_VITALS` in `infra/realm/realm-stack.sh`, `enforce` unless its caller says
 otherwise, and writes it into the game server's unit file. A server started with it unset enforces too
 (`vitalsFromEnv`). `measure` is for a local check: an honest player's leave line names no rise past the credit and
 no claim past the record (Measuring, below).
@@ -2813,7 +2813,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   piece, never the record's word; a blow's end of them; the carry over a room's edge.
 - `test/tooling/playtour_senses.test.js` - a cast, a bottle and a ring of Invisibility by a dungeon foe, played.
 - `test/server/gameserver_declared.test.js` - why a page tells a number, the wire's reading of it, `GS_DECLARED`'s two
-  modes, what `refuse` backs (`ledTold.js`) and the beta stack's writing of it. `test/tooling/playtour_declared.test.js`
+  modes, what `refuse` backs (`ledTold.js`) and the realm stack's writing of it. `test/tooling/playtour_declared.test.js`
   plays both modes on a held orc. `test/tooling/playtour_refuse.test.js` plays `refuse`: the three kinds, a party
   of two, a held ally, a wand's missile and the Ring of Namira fell held orcs, and a page that tells numbers is
   refused. `test/scenes/gstold.test.js` - what the page sends for a number it resolved on a held foe.

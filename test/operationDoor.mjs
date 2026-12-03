@@ -1,5 +1,5 @@
-// A stand-in for live's operation door (infra/beta/operation-door.sh), for the tests that run a hand-run workflow's
-// steps: an `ssh` first on the PATH that records what infra/beta/operation-call.sh sent it, and answers each step with
+// A stand-in for live's operation door (infra/realm/operation-door.sh), for the tests that run a hand-run workflow's
+// steps: an `ssh` first on the PATH that records what infra/realm/operation-call.sh sent it, and answers each step with
 // the rows the test gave it, as the box prints the store's answer.
 import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';

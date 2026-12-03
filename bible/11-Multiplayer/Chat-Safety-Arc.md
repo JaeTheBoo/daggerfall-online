@@ -72,7 +72,7 @@ interaction's signature is checked over the exact bytes.
 
 The bot's commands are declared once in `server-account/src/discordCommands.js` (`DISCORD_COMMANDS`); its cards and
 answers are `server-account/src/discord.js`; its channel and moderators are `server-account/wrangler.toml`. Live's box
-(`infra/beta/discord-point.sh`, after each deploy, `tools/discordModCommands.mjs --setup`) sets the Interactions
+(`infra/realm/discord-point.sh`, after each deploy, `tools/discordModCommands.mjs --setup`) sets the Interactions
 Endpoint URL, overwrites the whole command list and checks the bot's permissions in the channel, saying what is
 missing. Change Discord by changing those files and merging. A person still makes the application,
 invites the bot, grants its roles and rotates its token (`DISCORD_BOT_TOKEN`). With none of it set, cases still gather

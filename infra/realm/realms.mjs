@@ -66,7 +66,7 @@ export function realmShellLines(realm) {
 if (isMain(import.meta.url)) {
   const at = process.argv.indexOf('--shell');
   if (at < 0) {
-    console.error('usage: node infra/beta/realms.mjs --shell <beta|live>');
+    console.error('usage: node infra/realm/realms.mjs --shell <beta|live>');
     process.exit(2);
   }
   process.stdout.write(`${realmShellLines(realmOf(process.argv[at + 1])).join('\n')}\n`);

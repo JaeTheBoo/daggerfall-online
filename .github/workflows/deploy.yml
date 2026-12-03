@@ -2,11 +2,11 @@
 #
 # Every job verifies, deploys or publishes ONE commit, main's head as the run began (the `main` job pins it), once
 # verify.yml's parallel jobs passed on it. Live's box takes the commit through its deploy door
-# (infra/beta/deploy-door.sh), which restarts only the services whose code or settings moved (beta-stack.sh). A commit
+# (infra/realm/deploy-door.sh), which restarts only the services whose code or settings moved (realm-stack.sh). A commit
 # that moves the relay is swept with 500 seeds a band first, since the relay draws the Elite Breach's halls. The site
 # is published once the box serves the commit, and the desktop release follows a run that passed (release-desktop.yml).
 #
-# Each run deploys only the parts its files moved since the last run that passed (infra/beta/deployParts.mjs): the
+# Each run deploys only the parts its files moved since the last run that passed (infra/realm/deployParts.mjs): the
 # client (the site, the box's page and the desktop release) or the server (the box's services). The box job runs for
 # either, since the box serves the page too, and restarts only the services whose files moved. A run by hand deploys
 # both parts. The verify runs on every merge all the same.
@@ -108,7 +108,7 @@ jobs:
             from=
           fi
           echo "the last run that passed deployed ${from:-nothing this run can find}"
-          node infra/beta/deployParts.mjs "$from" >> "$GITHUB_OUTPUT"
+          node infra/realm/deployParts.mjs "$from" >> "$GITHUB_OUTPUT"
 
   verify:
     needs: main
@@ -118,7 +118,7 @@ jobs:
       build: false
 
   # Whether this commit moves live's relay: the RELAY_VERSION it carries against the one the relay serves. The names
-  # are live's from infra/beta/realms.mjs, the one table of them.
+  # are live's from infra/realm/realms.mjs, the one table of them.
   relay:
     needs: main
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
@@ -134,7 +134,7 @@ jobs:
       - id: moving
         run: |
           set -euo pipefail
-          eval "$(node infra/beta/realms.mjs --shell live)"
+          eval "$(node infra/realm/realms.mjs --shell live)"
           carried=$(grep -oP "^export const RELAY_VERSION = '\K[^']+" src/net/wire.js || true)
           serving=$(curl -fsS --max-time 15 "https://$RELAY_HOST/health" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
           if [ -n "$carried" ] && [ "$carried" != "$serving" ]; then echo "moving=true" >> "$GITHUB_OUTPUT"; else echo "moving=false" >> "$GITHUB_OUTPUT"; fi
@@ -154,7 +154,7 @@ jobs:
   # deploys a commit of main and restarts only what moved, waiting out a siege or a breach's trial before the relay
   # unless `force`. The deploy runs as a unit of its own there, so a cancelled run never stops one halfway. Then live
   # must serve this commit's versions, and the shop's ways to pay are set as they are on every deploy. It runs when
-  # either part moved: the box builds its page only when the client moved (beta-page.sh).
+  # either part moved: the box builds its page only when the client moved (realm-page.sh).
   box:
     needs: [main, verify, relay, sweep, parts]
     if: ${{ !cancelled() && needs.verify.result == 'success' && needs.relay.result == 'success' && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped') && needs.parts.result == 'success' && (needs.parts.outputs.client == 'true' || needs.parts.outputs.server == 'true') }}
@@ -196,7 +196,7 @@ jobs:
       - name: Live serves this commit's versions
         run: |
           set -euo pipefail
-          eval "$(node infra/beta/realms.mjs --shell live)"
+          eval "$(node infra/realm/realms.mjs --shell live)"
           number() { printf '%s' "$1" | grep -oE '[0-9]+$' || echo -1; }
           check() { # what, carried, serving
             if [ -z "$3" ] || [ "$(number "$3")" -lt "$(number "$2")" ]; then echo "::error::live's $1 serves '${3:-nothing}', not $2"; exit 1; fi

@@ -21,33 +21,40 @@ Caddy at `10.66.0.2:8787` spreads the account service's workers. The dedicated b
 its relay processes. The relay and the game server still reach the account service at `127.0.0.1:8787`, which the
 dedicated box's Caddy sends across the line. Caddy starts after the line, since it binds sites to it.
 
-**Setup** is the scripts in `infra/beta/`, each safe to run again. `box-base.sh` makes a box: packages, Node, Caddy,
+**Setup** is the scripts in `infra/realm/`, each safe to run again. `box-base.sh` makes a box: packages, Node, Caddy,
 the `dfo` user, the firewall, fail2ban and a GitHub deploy key. `box-tune.sh` raises the kernel's limits for
 thousands of sockets and paces them with BBR. `box-link.sh` makes the line, run on each box. `vault-stack.sh` makes
-the VPS's account service: its config, its unit and its site on the line. `beta-stack.sh` makes the dedicated box's
+the VPS's account service: its config, its unit and its site on the line. `realm-stack.sh` makes the dedicated box's
 services: keys, the realm's configs, the relay's rooms laid out for its count, the units and Caddy. With
-`VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `beta-page.sh` points
+`VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `realm-page.sh` points
 a new build at the realm, swaps it in and serves it. `grant-key.sh` gives the VPS the game server's grant
 key. `secret-door.sh` lets a workflow send the box the account service's secrets. Both boxes write their configs
 with `realmConfigs.mjs`.
 
 **Deploying live.** A push to main deploys live through `deploy.yml`: the verify, then the box job, which sends the
 commit through the box's deploy door (`deploy-door.sh` makes it; the key is `LIVE_DEPLOY_SSH_KEY`). Its one command takes
-only a commit of main that is not older than the box runs, on a clean checkout. It checks the commit out, runs
-`npm ci` where a lock file moved, then `beta-stack.sh` and `beta-page.sh --build`. The deploy runs as the unit
-`dfo-deploy`, so a cancelled run never stops it halfway, and a second deploy waits for the first. Then the job reads
-live's versions from its public names, and the site is published. A commit that moves `RELAY_VERSION` is swept with
-500 seeds a band first.
+only a commit of main that is not older than the box runs, on a clean checkout, that carries `realm-stack.sh`. It checks
+the commit out, runs `npm ci` where a lock file moved, then `realm-stack.sh` and `realm-page.sh --build`. The deploy runs
+as the unit `dfo-deploy`, so a cancelled run never stops it halfway, and a second deploy waits for the first. Then the
+job reads live's versions from its public names, and the site is published. A commit that moves `RELAY_VERSION` is
+swept with 500 seeds a band first.
+
+**Deploying the beta.** The `beta-deploy` workflow deploys a branch to the beta, by hand only. Anyone who can run
+workflows types the branch's name in the Actions tab, and may tick `force` to restart the relay at once. The run pins
+the branch's head and sends it, with the branch, through the beta box's door. That door is `deploy-door.sh` run with
+`BRANCH='*'`, and its key is `BETA_DEPLOY_SSH_KEY`. It deploys as live's does, but takes any branch, and goes back as
+readily as on. The run then checks that the beta serves the branch's own versions. The beta's data stays as newer code
+left it, so an older branch may not read all of it. One beta deploy runs at a time.
 
 **What a deploy carries.** A merge deploys only the parts its files moved since the last run of `deploy.yml` that
-passed (`infra/beta/deployParts.mjs`). The client is the page, the GitHub Pages site and the desktop release. The
+passed (`infra/realm/deployParts.mjs`). The client is the page, the GitHub Pages site and the desktop release. The
 server is the box's services and scripts. A module in `src/` that a service imports moves both. A file nothing is
 built from, such as the bible or a test, moves neither. A path the script cannot place moves the client. The box job
 runs for either part, since the box serves the page too. The site is built only when the client moved, and
 `release-desktop.yml` cuts a release only when the client moved since the newest release. A run by hand deploys both
 parts. The landing page's count of tests waits for the next client deploy.
 
-**What a deploy restarts.** `beta-stack.sh` restarts a service only when its code or its start settings moved, or it
+**What a deploy restarts.** `realm-stack.sh` restarts a service only when its code or its start settings moved, or it
 is not running. `runningCode.mjs` names the files each service runs: what its entries import, its data and the lock
 files. The stack records each service's fingerprint once every service answers, so a start that failed is restarted
 by the next run. A relay restart drops every player, so it waits until no siege is live and every Elite Breach stands
@@ -81,24 +88,24 @@ as the backup client and the secret door, read the record each time.
 `staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked. Each box's watch probes
 both realms' public names, wherever DNS points them.
 
-**One box** runs a whole realm when `beta-stack.sh` has no `VAULT_AT`. The account service then runs beside the
+**One box** runs a whole realm when `realm-stack.sh` has no `VAULT_AT`. The account service then runs beside the
 relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`)
-go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `beta-page.sh` writes the
+go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `realm-page.sh` writes the
 page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
 The page and the staff page answer at the realm's names once those point at the box.
 
-**The box's page.** `beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`,
+**The box's page.** `realm-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`,
 a worktree with its own packages, and serves it, so the services' checkout is never touched. It keeps the served page
 instead when no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The
 commit the served page was built from is recorded in `$REALM_DIR/running/page`. Delete it to have the next deploy
 build the page again.
 
-**The staff site.** `beta-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
+**The staff site.** `realm-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
 carries a policy of its own (`STAFF_POLICY`): only the site's own scripts run, it talks to itself and the realm's
 account service alone, and no page may frame it. It also says no referrer and no sniffing, and the page is never
 cached. The game's pages keep their headers as they were. The realm's word for the staff page is the file
-`/beta.js`, since the policy runs no inline script. The script that writes it runs from
+`/realm.js`, since the policy runs no inline script. The script that writes it runs from
 a folder `mktemp -d` makes, never a fixed path under `/tmp`.
 
 **The Discord link.** The link to hand out is the page's `/discord`. Caddy sends it with a 302 to the account
@@ -112,7 +119,7 @@ gives its players a title, a glyph or an aura, and nothing they may do. The Dung
 lists stay blank, since their glyphs open staff commands. A list live's config gains later is blank on the beta
 until it is named there. The server's Discord invite stays, since it grants nothing.
 
-**The box's threads are split** by `beta-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
+**The box's threads are split** by `realm-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
 leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
 cores; at 800, the relay used about 3. The VPS's 18 cores hold the account service's store and 8 workers, the page
 and the bots.
@@ -138,7 +145,7 @@ is left as the box has it. The door takes those six only on a box that serves li
 
 **Live's Discord bot** answers at `https://accounts.daggerfalljs.dev/v1/discord/interactions`. `discord-point.sh`
 points the bot's application there and writes its commands, as Cloudflare's deploy does each time
-(`tools/discordModCommands.mjs --setup`). `beta-stack.sh` runs it after each live deploy. Discord asks the service
+(`tools/discordModCommands.mjs --setup`). `realm-stack.sh` runs it after each live deploy. Discord asks the service
 before it keeps the address, so it is refused until live's names point at the box. Then run it by hand once.
 
 ### The relay
@@ -167,7 +174,7 @@ count and splits the alarms, with every relay process stopped.
 
 **Characters' homes.** Behind a switch, the relay also runs a `Character` object a realm character and the vault
 lines that commit them (`Character-Home.md`). Each is a namespace of its own, owned and reached across the processes
-as the rooms are. A peer's door names the namespace it opens. The beta runs them: `beta-stack.sh` puts `CHAR_HOME=on`
+as the rooms are. A peer's door names the namespace it opens. The beta runs them: `realm-stack.sh` puts `CHAR_HOME=on`
 and `VAULT_KEY` in the relay's env file, and the account service holds the same key. A later run keeps the file's
 `CHAR_HOME`, which the staff page may have saved, unless the caller names one. The beta's page adds
 `charhome=1` to its address unless a tester sets `charhome=0`. That page joins first, and goes to its home when the
@@ -221,7 +228,7 @@ do. It uses nothing of wrangler, miniflare or workerd.
 
 **The client's address.** The sign-in line and the address buckets key on `CF-Connecting-IP`. Nothing sets it but
 the dedicated box's Caddy, so it must set it to the client's address on every request. The VPS's Caddy keeps it, and
-only the dedicated box can reach that Caddy. Only the load bots' box, `LOAD_FROM` in `beta-stack.sh`, may name
+only the dedicated box can reach that Caddy. Only the load bots' box, `LOAD_FROM` in `realm-stack.sh`, may name
 others: its requests that carry the key in `secrets/load.env` give their own address in `X-DFO-Load-Ip`. Caddy reads
 the key from its environment, so it is never in the Caddyfile.
 
@@ -230,13 +237,13 @@ are made on the dedicated box, where the relay and the game server keep their pu
 makes them. The app is a `git archive` copy with `npm ci` run in `server/`; the root's install holds nothing it needs.
 
 **The grant key.** The game server signs the loot it grants with `GS_GRANT_KEY`, and the account service checks the
-signature with `GS_GRANT_PUBLIC_KEY`. `beta-stack.sh` makes the pair in `gs.env` when it has no private half, and stops
+signature with `GS_GRANT_PUBLIC_KEY`. `realm-stack.sh` makes the pair in `gs.env` when it has no private half, and stops
 with nothing written if the mint fails. It runs the game server with the realm's name as `GS_GRANT_AUDIENCE`, and
 `realmConfigs.mjs` gives the realm's account service the same audience, so a batch signed for one realm opens in no other. The public half
 goes to the VPS through one ssh pipe, so it is never in a file between the boxes or shown on a screen:
 
 ```sh
-ssh BOX "grep '^GS_GRANT_PUBLIC_KEY=' /srv/dfo/beta/secrets/gs.env" | ssh VPS bash /srv/dfo/app/infra/beta/grant-key.sh
+ssh BOX "grep '^GS_GRANT_PUBLIC_KEY=' /srv/dfo/beta/secrets/gs.env" | ssh VPS bash /srv/dfo/app/infra/realm/grant-key.sh
 ```
 
 `grant-key.sh` writes the half into `account.env` and restarts the account service. A keys file it cannot read stops
@@ -244,13 +251,13 @@ it with nothing changed. Until it runs, the service refuses each batch, the game
 again, and saves are judged as if no grant was sent.
 
 **The pass key.** The relay vouches for each player's relay id to the game server with `GS_PASS_KEY`, 32 bytes as
-hex (`Server-Combat.md`, The seat's relay id). `beta-stack.sh` makes it in `relay.env` when there is none and writes
+hex (`Server-Combat.md`, The seat's relay id). `realm-stack.sh` makes it in `relay.env` when there is none and writes
 the game server's copy into `gs.env` from it on every run, so the two never differ. Neither file leaves the dedicated
 box. A game server whose key is not 32 bytes as hex stops at its start. A relay with such a key logs it once and
 seals no pass, so the game server names no seat.
 
 **The judge key.** The relay's homes ask the game server's judge of the realm acts with `GS_JUDGE_KEY`, 32 bytes as
-hex (`Server-Character.md`, The judge). `beta-stack.sh` makes it in `relay.env` when there is none and writes the
+hex (`Server-Character.md`, The judge). `realm-stack.sh` makes it in `relay.env` when there is none and writes the
 game server's copy into `gs.env` from it on every run, as it does the pass key. The judge listens on `127.0.0.1` at
 `GS_JUDGE_PORT`, 8791 unless the caller says otherwise. The script writes the same address into `relay.conf` as
 `RELAY_JUDGE`, and each relay process binds `JUDGE` to it. A game server whose key is shorter than 32 characters stops
@@ -258,12 +265,12 @@ at its start. A relay process whose homes are on with no judge to ask does not s
 (`relayConfig.mjs` `startRefusal`) writes nothing and exits 1 unless `GS_JUDGE_KEY` is set with `RELAY_JUDGE`,
 `--judge` or `GS_JUDGE_URL`, and the journal says which is missing. The homes' switch itself needs no judge.
 
-**The deploy's check.** Before it stops any unit, `beta-stack.sh` checks the relay it will start
-(`infra/beta/relayPreflight.mjs`): with the homes on and no judge key or no judge to ask, it stops there and names what
+**The deploy's check.** Before it stops any unit, `realm-stack.sh` checks the relay it will start
+(`infra/realm/relayPreflight.mjs`): with the homes on and no judge key or no judge to ask, it stops there and names what
 is missing, never a value.
 
 **The homes' events.** The relay's homes check the game server's events (`Server-Character.md`) with the grant key's
-public half. On every run, `beta-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
+public half. On every run, `realm-stack.sh` writes `GS_GRANT_PUBLIC_KEY` from `gs.env` and `GS_GRANT_AUDIENCE=beta`
 into `relay.env`, so the relay never holds an older half. It runs the game server with
 `GS_HOME_URL=http://127.0.0.1:8400`, the first relay process, and `GS_FEED_DIR=/srv/dfo/beta/state/gs-feed`, where
 both feeds keep their queues. A relay without the key answers `gs-closed`, and the game server keeps the events and
@@ -274,7 +281,7 @@ tries again. The game server reads its seats' records from the homes at the same
 journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
 ```
 
-**The homes' modes.** `beta-stack.sh` writes `OWN_MODE` into `relay.env` on every run, `page` unless the caller
+**The homes' modes.** `realm-stack.sh` writes `OWN_MODE` into `relay.env` on every run, `page` unless the caller
 says otherwise. A run with `OWN_MODE=measure` starts the homes' measure, and its restart drops the players online. A
 developer's `/relay ownMode` at the hub stands over it with no restart. `vault-stack.sh` hands the same `OWN_MODE`
 to the account service's config (`realmConfigs.mjs`), which reads the skills' mode from it as the homes do. A
@@ -283,13 +290,13 @@ to the account service's config (`realmConfigs.mjs`), which reads the skills' mo
 **The arena's bouts between players.** `ARENA_PVP` on the relay (`arenaPvp`): `queue` shuts the hall's matchmaking,
 `closed` that and private sessions; unset, every bout runs. The ladder and the exhibitions are not touched.
 
-**The world events' kills.** One `EVENT_KILLS` in the deploy reaches both machines: `beta-stack.sh` writes it into
+**The world events' kills.** One `EVENT_KILLS` in the deploy reaches both machines: `realm-stack.sh` writes it into
 `relay.env` and `vault-stack.sh` into the account service's config. Each keeps it for the runs that name none, and
 `page` stands until one is named. At `server` the relay signs each striker of a fallen Brass Colossus a proof, and
 the service pays the Resonant Maul only on it, so the two are always set together.
 
 **A realm's sign-in.** `vault-stack.sh` hands `DISCORD_LOGIN` to `realmConfigs.mjs` the same way, as does
-`beta-stack.sh` where the account service runs on the box: the realm's own unless the caller names one (`signInOf`, `SIGN_IN_MODES`). Live is `on`: Discord beside the password and the
+`realm-stack.sh` where the account service runs on the box: the realm's own unless the caller names one (`signInOf`, `SIGN_IN_MODES`). Live is `on`: Discord beside the password and the
 guest, for any Discord account. The beta is `only`: Discord is the one way in, and the account service refuses a
 guest, a password and a recovery code (`server-account/src/discordLogin.js`). The beta runs `on` for the hours of a
 load test, whose bots are guests, on the owner's word. No file keeps it: the next run that does not name it writes the
@@ -304,8 +311,8 @@ variables `BETA_BOX_HOST` and `BETA_BOX_HOST_KEY`, and logs in with the secret `
 application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too. The
 command reads `NAME=value` lines, and a bare line is this secret. One line it cannot take changes nothing.
 
-**The staff page's settings door.** While the account service runs on the box, `beta-stack.sh` also runs
-`dfo-beta-settings` (`infra/beta/settingsDoor.mjs`) as dfo on `127.0.0.1:8792`. The account service reaches it
+**The staff page's settings door.** While the account service runs on the box, `realm-stack.sh` also runs
+`dfo-beta-settings` (`infra/realm/settingsDoor.mjs`) as dfo on `127.0.0.1:8792`. The account service reaches it
 through its `SETTINGS_DOOR` binding (`ACCOUNT_SETTINGS_DOOR_URL`), with `SETTINGS_DOOR_KEY` from `account.env`,
 which the run mints once. The door writes a setting read at start into each env file that holds it, answers, then
 restarts the units that read it. It stages every file it changes, synced, before it renames any, so a failed write
@@ -389,7 +396,7 @@ Each is said once a while where it is made, so a flood of flags never hides a fa
 **Its health** (`game-server/src/health.js`). The game server answers `/health` to its own machine alone:
 `{ ok, up, of }`, its room workers up of how many, 200 once all are and 503 until then. A worker is up once its
 loop has started and said so. An ask that Caddy hands on from the world names its sender, and is answered 404, as
-any other path. After a restart `beta-stack.sh` waits up to two minutes for a 200 and prints the answer. A stack
+any other path. After a restart `realm-stack.sh` waits up to two minutes for a 200 and prints the answer. A stack
 whose workers are not all up by then fails loudly, with exit 1.
 
 **A stop loses no seat's last word** (`gameServer.js` `close`, `pool.js` `close`). On SIGTERM the main thread closes
@@ -404,7 +411,7 @@ ended as it stands. Then the feeds send what they hold. The beta's unit gives th
 foes when its first seat is welcomed, steps them in the room's tick and judges each melee blow a seat claims. It
 rolls each foe's melee blow at the seat it hunts, too. The castle's 103 foes cost about 0.25 ms a tick on the dev
 machine. Without the flag the clients run the foes. The
-realms run them: `beta-stack.sh` sets `GS_FOES=1` and `GS_ENFORCE=1` unless its caller says otherwise. The beta's
+realms run them: `realm-stack.sh` sets `GS_FOES=1` and `GS_ENFORCE=1` unless its caller says otherwise. The beta's
 relay config has the `BOSS_BODY` line with enforce on, so a boss's blow the count lands is a fall. Live keeps
 Cloudflare's line.
 `GS_VITALS` is how those dungeons count a player's health: `enforce`, the script's default, cuts what it cannot
@@ -435,10 +442,10 @@ game server reads two: `GS_EVENT_ASKS` (`page`, `log` or `server`) and `GS_VIT_B
 written as `dfo` into the file of the side that reads it and stays there; a run that names none keeps each file.
 
 The account service reads `HANDOVER` too, and `LOST_SPOILS` (`page` or `home`). `vault-stack.sh` writes a named one
-into the service's own file, whose names stand over its config's. On one box, `beta-stack.sh` writes it there. The deploy hands both scripts the same names, so
+into the service's own file, whose names stand over its config's. On one box, `realm-stack.sh` writes it there. The deploy hands both scripts the same names, so
 one word sets the relay's homes and the service together.
 
-**The staff's measure.** `STAFF_METRICS` (`off` or `on`) is one word for three sides. `beta-stack.sh` writes a named
+**The staff's measure.** `STAFF_METRICS` (`off` or `on`) is one word for three sides. `realm-stack.sh` writes a named
 one into the relay's file and the game server's, and into the account service's when the service runs on the box.
 Across the line, `vault-stack.sh` writes the service's. On, the homes and the game server count and tell the service
 once a minute, and the service keeps it and serves it to its admins (`Staff-Metrics-Service.md`). Never named, no

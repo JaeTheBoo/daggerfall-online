@@ -1,4 +1,4 @@
-// The one-box beta's settings door (infra/beta/settingsDoor.mjs): it hears nothing without the account service's key,
+// A one-box realm's settings door (infra/realm/settingsDoor.mjs): it hears nothing without the account service's key,
 // reads each setting from its first file, writes a value into every file that holds the setting and keeps every other
 // line, refuses what the law refuses and a box missing a file, and restarts only after it answered, one save at a time.
 import { test } from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createSettingsDoor, envWithValue, envValueOf, envPairsOf, unitEnvironmentOf, RELAY_TOML } from '../../infra/beta/settingsDoor.mjs';
+import { createSettingsDoor, envWithValue, envValueOf, envPairsOf, unitEnvironmentOf, RELAY_TOML } from '../../infra/realm/settingsDoor.mjs';
 import { RESTART_SETTINGS, RESTART_UNITS } from '../../server-account/src/restartSettings.js';
 import { SHOWN_SETTINGS } from '../../server-account/src/shownSettings.js';
 
@@ -71,7 +71,7 @@ test("a look reads each setting from its first file, and a save writes every fil
 /** Values a secret holds in these tests: none may ever be in a look. */
 const SECRET_VALUES = ['gate-signing-secret-value', 'grant-secret-value', 'unlisted-secret-value', 'vault-secret-value'];
 
-/** A box as beta-stack.sh lays it out: the env files, relay.conf beside them, the units, and the checkout's Worker configs. */
+/** A box as realm-stack.sh lays it out: the env files, relay.conf beside them, the units, and the checkout's Worker configs. */
 function standBox() {
   const root = mkdtempSync(join(tmpdir(), 'dfo-settings-box-'));
   const dir = join(root, 'secrets');

@@ -29,7 +29,7 @@ import { noteSavedPlaces } from './placeCause.js';
 import { noteBoats } from './cellPace.js';
 
 /** The folds that register themselves on import; the client loads them all before a save is read. Each is named in a
- *  literal import(), so a walk of the game server's imports (infra/beta/runningCode.mjs) finds every one. */
+ *  literal import(), so a walk of the game server's imports (infra/realm/runningCode.mjs) finds every one. */
 const FOLDS = [
   () => import('../../src/systems/arcanePowers.js'),
   () => import('../../src/systems/eliteGates/spireVestiges.js'),

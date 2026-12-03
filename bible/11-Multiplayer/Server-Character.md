@@ -375,8 +375,8 @@ realm answered.
 
 **No judge, no homes.** Homes that are on ask the judge for every act and every record they boot, and with no judge
 they refuse them all. The judge is `GS_JUDGE_KEY` with a `JUDGE` binding (`RELAY_JUDGE`) or `GS_JUDGE_URL`. The
-beta's deploy (`infra/beta/beta-stack.sh`) checks the relay it is about to start, before it stops or restarts any
-unit (`infra/beta/relayPreflight.mjs`). With the homes on and no judge to ask, it stops there and names what is
+beta's deploy (`infra/realm/realm-stack.sh`) checks the relay it is about to start, before it stops or restarts any
+unit (`infra/realm/relayPreflight.mjs`). With the homes on and no judge to ask, it stops there and names what is
 missing, never a value. The homes' own switch never needs the judge.
 
 **The tile.** The home writes a checkpoint's summary with the level, the class's name and the race of the save it
@@ -1029,7 +1029,7 @@ at the next checkpoint. Only the raise act turns uses into a skill. For the page
 and the measure compares its uses with the server's. It leaves out Stealth and the languages, which
 only the server counts in a served room (`OWN_UNMEASURED_USES`). The counts stand on served rooms: the relay's
 `GAME_SERVER_FOES` must send the dungeons to this server, and the beta's deploy stops when the two disagree
-(`infra/beta/realmConfigs.mjs` `servedRoomsWrong`).
+(`infra/realm/realmConfigs.mjs` `servedRoomsWrong`).
 
 **The cost.** Each event costs O(1): a swing, a jump and a credit take one bucket, a held use one entry, and a note of
 the foe is kept in place. The relay's referees write each fighter's home at most once a `REFEREE_SEND_MS`, 5 s. The
@@ -1205,7 +1205,7 @@ the vault files them in `claim_flags` in the same batch that moves the row, by a
 **The setting.** The relay setting `claims` (`CLAIMS` beneath it) is `on`, `log` or unset. Unset, the home answers
 `off`. Under `log` it pays every claim whole and counts what each rule would have said, as `log-` and the rule's
 name. On the beta, the stack writes `CLAIMS` into the relay's file when its caller names a value, and a run that
-names none keeps what the file holds (`infra/beta/beta-stack.sh`).
+names none keeps what the file holds (`infra/realm/realm-stack.sh`).
 
 **A proof.** A claim, an arrival or a change of a piece's power may carry the server's proof of it, `pf`, of at
 most 2,048 characters (`src/net/realm/proofBook.js`). Its kind picks its prover (`server/src/homeProofs.js`
@@ -2298,7 +2298,7 @@ alone, and a stack carries no id, so its mark is the page's word.
 - The judge: `GS_JUDGE_KEY` opens it on the game server, at `GS_JUDGE_PORT` with `GS_JUDGE_WORKERS` threads. The
   relay's `RELAY_JUDGE` (`relayConfig.mjs --judge`) binds `JUDGE` to it, and the relay's env file holds the same key.
   With no key there is no judge, and a relay with no address has no `JUDGE`.
-  `infra/beta/beta-stack.sh` mints the key into both env files and never prints it.
+  `infra/realm/realm-stack.sh` mints the key into both env files and never prints it.
 - The relay's `stockLaw` (`STOCK_LAW`): the stock's law past what the stock proves, `takes`, `sales`, `buys`,
   `wagers`, `sea` and `prizes`, or `all`. Unset, none holds (A place's stock).
 - The relay's `STAFF_METRICS`: `on` has the homes tell the account service their measure each minute (The staff's

@@ -51,7 +51,7 @@
   },
   {
     "name": "SETTINGS-DOOR-staged-left",
-    "file": "infra/beta/settingsDoor.mjs",
+    "file": "infra/realm/settingsDoor.mjs",
     "old": "      for (const path of staged) rmSync(`${path}.door`, { force: true });",
     "new": "",
     "why": "a failed write leaves its staged copies beside the files",

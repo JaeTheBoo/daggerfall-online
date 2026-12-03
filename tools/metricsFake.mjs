@@ -366,7 +366,7 @@ function keyPair(tool) {
  * @param {{ state: string, port: number, developer: string, say?: (line: string) => void }} o
  */
 export async function standMetricsService({ state, port, developer, ownerKey = '', say = () => {} }) {
-  const { realmAccountToml } = await import('../infra/beta/realmConfigs.mjs');
+  const { realmAccountToml } = await import('../infra/realm/realmConfigs.mjs');
   const { localToml } = await import('./lib/playStack.mjs');
   const { killTree } = await import('./lib/wranglerLaunch.mjs');
   mkdirSync(state, { recursive: true });

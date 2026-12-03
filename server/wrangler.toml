@@ -6,9 +6,9 @@
 # on the player's machine.
 #
 # THE DEPLOY IS AUTOMATIC: every push to main reaches live's box
-# (deploy.yml, infra/beta/deploy-door.sh), and the box restarts the
+# (deploy.yml, infra/realm/deploy-door.sh), and the box restarts the
 # relay only when its code moved, which RELAY_VERSION in src/net/wire.js
-# names (infra/beta/beta-stack.sh). The run then reads /health until it
+# names (infra/realm/realm-stack.sh). The run then reads /health until it
 # names that version. A run of deploy.yml by hand with `force` restarts
 # the relay at once.
 #
@@ -36,7 +36,7 @@ workers_dev = true
 # cannot mint, so there is nothing here to hide. The account service
 # publishes the same value at /v1/pubkey and that copy is the
 # authority; this one is the relay's, and the box's stack writes both
-# from the one pair it mints (beta-stack.sh), because a mismatch means every verify
+# from the one pair it mints (realm-stack.sh), because a mismatch means every verify
 # fails silently - the worst failure mode this seam has and the
 # easiest one to catch at deploy time.
 #
@@ -256,7 +256,7 @@ BOSS_BODY = ""
 # town raid's receipts (src/net/raid/raidReceipt.js, `w1`: the version is
 # inside the signed bytes, so neither passes as the other). GATE-KEYS
 # (2026-09-26): the box's stack mints the pair once and writes it into
-# the relay's secrets file (infra/beta/beta-stack.sh). Its public half is the account service's to hold (WB5), which is
+# the relay's secrets file (infra/realm/realm-stack.sh). Its public half is the account service's to hold (WB5), which is
 # the only party that honours a receipt. A relay WITHOUT it still runs the fight and
 # the spoils: the receipts go out unsigned, the players' loot rolls the
 # same, and the account service declines to record the kill.

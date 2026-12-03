@@ -61,7 +61,7 @@
   },
   {
     "name": "STAFF-DISCORD-DOOR-beta-unnamed",
-    "file": "infra/beta/realmConfigs.mjs",
+    "file": "infra/realm/realmConfigs.mjs",
     "old": "    `STAFF_DISCORD_PAGE = \"${addresses.staffPage}\"`,\n",
     "new": "",
     "why": "the beta's config names no staff page, so its staff site has no way in",

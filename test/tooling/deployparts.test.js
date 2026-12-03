@@ -1,4 +1,4 @@
-// A deploy skips a part none of whose files moved (infra/beta/deployParts.mjs): the client (the site, the box's page and
+// A deploy skips a part none of whose files moved (infra/realm/deployParts.mjs): the client (the site, the box's page and
 // the desktop release) or the server (the box's services). These hold where each changed path falls, that the walk
 // runs on this checkout, and how the workflows and the box act on its answer. A skipped part must never be a guess, so
 // a path nothing places moves the client, and a commit nothing can read moves both.
@@ -9,15 +9,15 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { inClientFolders, pageCommitAfter, partModules, partsMoved, partsOfPath } from '../../infra/beta/deployParts.mjs';
-import { commitFiles } from '../../infra/beta/runningCode.mjs';
+import { inClientFolders, pageCommitAfter, partModules, partsMoved, partsOfPath } from '../../infra/realm/deployParts.mjs';
+import { commitFiles } from '../../infra/realm/runningCode.mjs';
 import { jobIf, jobNeeds, runsIf } from '../workflowIf.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const DEPLOY = read('.github/workflows/deploy.yml');
 const RELEASE = read('.github/workflows/release-desktop.yml');
-const PAGE = read('infra/beta/beta-page.sh');
+const PAGE = read('infra/realm/realm-page.sh');
 const bashMissing = spawnSync('bash', ['--version']).status !== 0 && 'no bash here';
 const passed = { result: 'success' };
 
@@ -89,7 +89,7 @@ test('a changed path moves the client unless it lies where the client is never b
     '.github/workflows/release-desktop.yml': 'client',
     'server-account/src/shop.js': 'server',
     'server-account/migrations/0233_discord_link_player.sql': 'server',
-    'infra/beta/beta-stack.sh': 'server',
+    'infra/realm/realm-stack.sh': 'server',
     'game-server/src/gameServer.js': 'server',
     'server/wrangler.live.toml': 'server',
     'tools/stripeMethods.mjs': 'server',
@@ -108,7 +108,7 @@ test('a changed path moves the client unless it lies where the client is never b
 
 test('the paths a change moves each part with, and none for a part none of them reach', () => {
   const modules = madeUpModules({ server: ['src/net/wire.js'] });
-  assert.deepEqual(partsMoved(['bible/Home.md', 'src/ui/menu.js', 'infra/beta/realm.sh'], modules), { client: ['src/ui/menu.js'], server: ['infra/beta/realm.sh'] });
+  assert.deepEqual(partsMoved(['bible/Home.md', 'src/ui/menu.js', 'infra/realm/realm.sh'], modules), { client: ['src/ui/menu.js'], server: ['infra/realm/realm.sh'] });
   assert.deepEqual(partsMoved(['src/net/wire.js'], modules), { client: ['src/net/wire.js'], server: ['src/net/wire.js'] });
   assert.deepEqual(partsMoved(['test/net/wire.test.js', 'bible/Home.md'], modules), { client: [], server: [] });
   assert.deepEqual(partsMoved([], modules), { client: [], server: [] });
@@ -127,7 +127,7 @@ test('on this checkout the client reaches the relay it carries and the build\'s 
 });
 
 test('the command says client= and server= for the files changed since a commit, both for a commit it cannot read, and names the page\'s commit after a deploy', () => {
-  const command = (...args) => spawnSync(process.execPath, ['infra/beta/deployParts.mjs', ...args], { cwd: ROOT, encoding: 'utf8' });
+  const command = (...args) => spawnSync(process.execPath, ['infra/realm/deployParts.mjs', ...args], { cwd: ROOT, encoding: 'utf8' });
   const head = spawnSync('git', ['-C', ROOT, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
   assert.equal(command(head).stdout, 'client=false\nserver=false\n', 'nothing changed');
   for (const unread of ['', 'f'.repeat(40), 'main; echo moved']) {
@@ -190,13 +190,13 @@ test('deploy.yml: the parts step deploys both by hand, passes the last run that 
     assert.equal(pushed.status, 0, pushed.out);
     assert.deepEqual(pushed.calls, [
       'gh api repos/owner/game/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1 --jq .workflow_runs[0].head_sha // ""',
-      `node infra/beta/deployParts.mjs ${'c'.repeat(40)}`,
+      `node infra/realm/deployParts.mjs ${'c'.repeat(40)}`,
     ]);
     assert.equal(pushed.output, 'client=true\nserver=false\n', 'the classifier\'s answer');
     const unread = run({ GH_FAILS: '1' });
     assert.equal(unread.status, 0, unread.out);
     assert.match(unread.out, /::warning::the last run that passed could not be read: both parts deploy/);
-    assert.equal(unread.calls[1], 'node infra/beta/deployParts.mjs ', 'no commit: the classifier moves both');
+    assert.equal(unread.calls[1], 'node infra/realm/deployParts.mjs ', 'no commit: the classifier moves both');
   });
 });
 
@@ -233,7 +233,7 @@ test('release-desktop.yml: the client step compares with the newest release tag 
     commitTagged('first', null);
     const none = run('workflow_run');
     assert.equal(none.status, 0, none.out);
-    assert.deepEqual(none.calls, ['node infra/beta/deployParts.mjs '], 'no release yet: every part moves');
+    assert.deepEqual(none.calls, ['node infra/realm/deployParts.mjs '], 'no release yet: every part moves');
     commitTagged('released', 'app-v0.1.5');
     const newest = commitTagged('released again', 'app-v0.1.10');
     git('checkout', '-q', '-b', 'hotfix');
@@ -242,7 +242,7 @@ test('release-desktop.yml: the client step compares with the newest release tag 
     commitTagged('a merge since', null);
     const merged = run('workflow_run');
     assert.equal(merged.status, 0, merged.out);
-    assert.deepEqual(merged.calls, [`node infra/beta/deployParts.mjs ${newest}`], 'the newest by number on the line: 10 after 5, the hotfix off it left out');
+    assert.deepEqual(merged.calls, [`node infra/realm/deployParts.mjs ${newest}`], 'the newest by number on the line: 10 after 5, the hotfix off it left out');
     assert.equal(merged.output, 'moved=false\n', 'the classifier\'s word for the client');
     const tagged = run('push');
     assert.deepEqual(tagged.calls, []);
@@ -295,7 +295,7 @@ test('the page: what the served page is built from is recorded after a build, fo
 });
 
 test('realm.sh: the page after a deploy is asked of the classifier with the served page\'s commit, or with none when no page is served', { skip: bashMissing }, () => {
-  const sourced = read('infra/beta/realm.sh');
+  const sourced = read('infra/realm/realm.sh');
   assert.ok(sourced.includes('REALM_PAGE_RECORD=$REALM_DIR/running/page\n'), 'beside the services\' records');
   const helper = /\nrealm_page_after\(\) \{[\s\S]*?\n\}\n/.exec(sourced)?.[0];
   assert.ok(helper, 'the helper');
@@ -314,8 +314,8 @@ test('realm.sh: the page after a deploy is asked of the classifier with the serv
       ].join('\n');
       return runBash(`${standIns}\n${helper}realm_page_after\n`, {}, folder).calls;
     };
-    assert.deepEqual(asked({ recorded: 'b'.repeat(40), pageThere: true }), [`node infra/beta/deployParts.mjs --page-after ${'b'.repeat(40)}`]);
-    assert.deepEqual(asked({ recorded: 'b'.repeat(40), pageThere: false }), ['node infra/beta/deployParts.mjs --page-after '], 'no page served');
-    assert.deepEqual(asked({ recorded: '', pageThere: true }), ['node infra/beta/deployParts.mjs --page-after '], 'nothing recorded');
+    assert.deepEqual(asked({ recorded: 'b'.repeat(40), pageThere: true }), [`node infra/realm/deployParts.mjs --page-after ${'b'.repeat(40)}`]);
+    assert.deepEqual(asked({ recorded: 'b'.repeat(40), pageThere: false }), ['node infra/realm/deployParts.mjs --page-after '], 'no page served');
+    assert.deepEqual(asked({ recorded: '', pageThere: true }), ['node infra/realm/deployParts.mjs --page-after '], 'nothing recorded');
   });
 });
