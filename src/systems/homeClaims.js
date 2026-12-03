@@ -16,3 +16,6 @@ export function setHomeClaims(session, claims) {
 
 /** Whether the home the page plays through refuses what it cannot prove. */
 export const homeClaimsOn = () => mode === 'on' && held != null && !held.lost;
+
+/** Whether the home gives every single piece an id (`on` or `log`). Under `off` it gives none, so no act can name one. */
+export const homeNamesPieces = () => mode !== 'off' && held != null && !held.lost;

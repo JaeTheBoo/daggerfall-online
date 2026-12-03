@@ -1,19 +1,25 @@
 # Hosting on our own boxes
 
-How the relay, the account service and the game server run on machines we rent, outside Cloudflare. The beta runs
-this way now, and live runs the same way once it leaves Cloudflare. Players meet this page's work as each realm's
-addresses: `beta.daggerfalljs.dev` for the beta's page, `beta-relay`, `beta-accounts` and `beta-gs` for its services.
+How the relay, the account service and the game server run on machines we rent, outside Cloudflare. Both realms run
+this way. Players meet this page's work as each realm's addresses: `daggerfalljs.dev` for live's page, with `relay`,
+`accounts` and `gs` for its services, and `beta.daggerfalljs.dev`, `beta-relay`, `beta-accounts` and `beta-gs` for
+the beta's.
 
 ## How it works
 
 ### The boxes
 
-**The dedicated box** runs the relay, with the characters' homes, and the game server. **The VPS** runs the account
-service with its database, saves, vault and crons. It also serves the built page and runs the load bots. Caddy on the
-dedicated box terminates TLS for the three service names, spreads each over its processes, and closes the runtime's
-own routes (`/__*`, `/cdn-cgi/*`). It sends `beta-accounts` across the line to the VPS. Each service is a systemd unit
-that restarts itself: one unit a relay process under `dfo-beta-relay.target`, the game server, and on the VPS the
-account service's supervisor.
+**Live runs on one box:** the relay, with the characters' homes, the game server, and the account service with its
+database, saves, vault and crons. The relay and the game server reach the account service at `127.0.0.1:8787` on the
+same box. Live's deploy runs `realm-stack.sh` with no `VAULT_AT`, so it stands up all three (`Live-Move.md`). The
+rest of this section is the beta's.
+
+**The beta's dedicated box** runs the relay, with the characters' homes, and the game server. **The beta's VPS** runs
+the account service with its database, saves, vault and crons. It also serves the built page and runs the load bots.
+Caddy on the dedicated box terminates TLS for the three service names, spreads each over its processes, and closes the
+runtime's own routes (`/__*`, `/cdn-cgi/*`). It sends `beta-accounts` across the line to the VPS. Each service is a
+systemd unit that restarts itself: one unit a relay process under `dfo-beta-relay.target`, the game server, and on the
+VPS the account service's supervisor.
 
 **The line** between the boxes is WireGuard (`box-link.sh`): `wg0`, with the dedicated box at `10.66.0.1` and the VPS
 at `10.66.0.2`. Its UDP port 51820 answers only the other box. Over the line each box answers one port. The VPS's
@@ -126,10 +132,11 @@ gives its players a title, a glyph or an aura, and nothing they may do. The Dung
 lists stay blank, since their glyphs open staff commands. A list live's config gains later is blank on the beta
 until it is named there. The server's Discord invite stays, since it grants nothing.
 
-**The box's threads are split** by `realm-stack.sh`'s counts: 24 game server room workers and 16 relay processes. That
-leaves the rest to the game server's main thread, Caddy and the system. At 2,000 bots the game server used about 4
-cores; at 800, the relay used about 3. The VPS's 18 cores hold the account service's store and 8 workers, the page
-and the bots.
+**The box's threads are split** by `realm-stack.sh`'s counts, which a deploy keeps. The beta's dedicated box runs 24
+game server room workers and 16 relay processes. That leaves the rest to the game server's main thread, Caddy and the
+system. At 2,000 bots the game server used about 4 cores; at 800, the relay used about 3. The beta's VPS's 18 cores
+hold the account service's store and 8 workers, the page and the bots. Live's one box was stood up with 12 game server
+workers, 10 relay processes and 4 account service workers, so the three services share its cores (`Live-Move.md`).
 
 **Each realm is apart from Cloudflare** by generated `wrangler.<realm>.toml` files, kept out of git. They hold the
 realm's own identity keys and addresses. Where Discord signs players in, a staff list grants no power
