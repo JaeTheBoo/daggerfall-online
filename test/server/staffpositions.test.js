@@ -14,7 +14,7 @@ import { grantsOpening, staffGrantOpens, actAsGranted, answerForGrants, staffPos
 import { staffRolesOf, discordLoginOf } from '../../server-account/src/discordLogin.js';
 import { STAFF_ACT_FRESH_S } from '../../server-account/src/staff.js';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
-import { BETA_DISCORD, betaDiscordVars } from '../../infra/beta/betaConfigs.mjs';
+import { REALM_DISCORD, realmDiscordVars } from '../../infra/beta/realmConfigs.mjs';
 
 const stood = standInDiscord();
 after(() => stood.restore());
@@ -135,17 +135,17 @@ test('DISCORD_STAFF_ROLES read: a known position and a Discord id each, anything
 });
 
 test("the beta's config names the four positions' roles, each among the roles that get in", () => {
-  assert.deepEqual({ ...BETA_DISCORD.staff }, {
+  assert.deepEqual({ ...REALM_DISCORD.staff }, {
     manager: '1571995731068190811',
     moderator: '1351551224893276281',
     events: '1568469240808349856',
     developer: '1566699142665732226',
   });
-  for (const role of Object.values(BETA_DISCORD.staff)) assert.ok(BETA_DISCORD.roles.includes(role), `${role} gets in`);
-  const line = betaDiscordVars().find((written) => written.startsWith('DISCORD_STAFF_ROLES'));
+  for (const role of Object.values(REALM_DISCORD.staff)) assert.ok(REALM_DISCORD.betaEntryRoles.includes(role), `${role} gets in`);
+  const line = realmDiscordVars().find((written) => written.startsWith('DISCORD_STAFF_ROLES'));
   const value = /^DISCORD_STAFF_ROLES = "(.*)"$/.exec(line ?? '')?.[1];
   assert.deepEqual([...staffRolesOf({ DISCORD_STAFF_ROLES: value }).values()].sort(), ['developer', 'events', 'manager', 'moderator']);
-  assert.equal(betaDiscordVars({ clientId: '900000000000000002', guild: '900000000000000001', roles: [DISCORD_PLAYER_ROLE] }).some((written) => written.startsWith('DISCORD_STAFF_ROLES')), false);
+  assert.equal(realmDiscordVars({ clientId: '900000000000000002', guild: '900000000000000001', betaEntryRoles: [DISCORD_PLAYER_ROLE] }).some((written) => written.startsWith('DISCORD_STAFF_ROLES')), false);
 });
 
 test("a Moderator signs in on the staff site and opens only a Moderator's doors; every other is refused and written down", async () => {

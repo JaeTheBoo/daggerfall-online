@@ -7,7 +7,7 @@ import { standService, T0 } from '../accountDb.mjs';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { DISCORD_TOKEN, DISCORD_API, DISCORD_AUTHORIZE, DISCORD_FRESH_S, DISCORD_LOGIN_LIFE_S, discordLoginOf, handlesFrom } from '../../server-account/src/discordLogin.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
-import { betaAccountToml, betaDiscordVars, BETA_DISCORD, BETA_DISCORD_REDIRECT, BETA_SIGN_IN_MODES } from '../../infra/beta/betaConfigs.mjs';
+import { realmAccountToml, realmDiscordVars, REALM_DISCORD, BETA_DISCORD_REDIRECT, SIGN_IN_MODES } from '../../infra/beta/realmConfigs.mjs';
 import { varsOf } from '../../infra/accounts/node/settings.mjs';
 import { isDeveloper, discordAdmin } from '../../server-account/src/titles.js';
 import { storedSession } from '../../src/net/accountClient.js';
@@ -443,22 +443,22 @@ test("the game's card: one press goes to Discord, and a Discord account new here
 });
 
 test("the beta's config names Discord as its only way in once an application is named, and not before", () => {
-  assert.deepEqual(betaDiscordVars({ clientId: '', guild: '', roles: [] }), []);
-  const named = betaDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA, STAFF] });
+  assert.deepEqual(realmDiscordVars({ clientId: '', guild: '', betaEntryRoles: [] }), []);
+  const named = realmDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, betaEntryRoles: [QA, STAFF] });
   const vars = varsOf(['[vars]', ...named].join('\n'));
   // the beta's own config carries the lines of the application it names, and nothing of Discord's while it names none
-  const beta = varsOf(betaAccountToml('[vars]\nX = "1"\n'));
-  assert.equal(beta.DISCORD_LOGIN, BETA_DISCORD.clientId ? 'only' : undefined);
+  const beta = varsOf(realmAccountToml('[vars]\nX = "1"\n'));
+  assert.equal(beta.DISCORD_LOGIN, REALM_DISCORD.clientId ? 'only' : undefined);
   assert.equal(beta.X, '1');
   assert.equal(vars.DISCORD_LOGIN_REDIRECT, BETA_DISCORD_REDIRECT);
   const cfg = discordLoginOf(vars);
   assert.deepEqual([cfg?.only, cfg?.ready, cfg?.roles], [true, true, [QA, STAFF]]);
   // for a load test's hours a guest may sign in beside Discord: said by name, and nothing else is a mode
-  assert.deepEqual(BETA_SIGN_IN_MODES, ['only', 'on']);
-  const beside = discordLoginOf(varsOf(['[vars]', ...betaDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA, STAFF] }, 'on')].join('\n')));
+  assert.deepEqual(SIGN_IN_MODES, ['only', 'on']);
+  const beside = discordLoginOf(varsOf(['[vars]', ...realmDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, betaEntryRoles: [QA, STAFF] }, 'on')].join('\n')));
   assert.deepEqual([beside?.only, beside?.ready, beside?.roles], [false, true, [QA, STAFF]]);
-  assert.equal(varsOf(betaAccountToml('[vars]\nX = "1"\n', { signIn: 'on' })).DISCORD_LOGIN, BETA_DISCORD.clientId ? 'on' : undefined);
-  for (const bad of ['off', '', 'ONLY', 'none']) assert.throws(() => betaAccountToml('[vars]\n', { signIn: bad }), /DISCORD_LOGIN is only or on, not/, bad);
+  assert.equal(varsOf(realmAccountToml('[vars]\nX = "1"\n', { signIn: 'on' })).DISCORD_LOGIN, REALM_DISCORD.clientId ? 'on' : undefined);
+  for (const bad of ['off', '', 'ONLY', 'none']) assert.throws(() => realmAccountToml('[vars]\n', { signIn: bad }), /DISCORD_LOGIN is only or on, not/, bad);
 });
 
 test('a new Discord account\'s sign-in is held for its boxes: its own pass and word finish it with them, once, within its life', async () => {
@@ -542,14 +542,14 @@ test("the beta's config names Project Lead and Lead Developer as the roles whose
   const projectLead = '1565712600707375134';
   const leadDeveloper = '1567392274487189655';
   const aedra = '1347304895283200081';
-  assert.deepEqual(BETA_DISCORD.admins, [projectLead, leadDeveloper]);
-  assert.ok(BETA_DISCORD.admins.every((role) => BETA_DISCORD.roles.includes(role)), 'an admin is one who gets in');
-  assert.ok(BETA_DISCORD.roles.includes(aedra) && !BETA_DISCORD.admins.includes(aedra), 'Aedra gets in, with no admin powers');
-  const vars = varsOf(['[vars]', ...betaDiscordVars()].join('\n'));
-  assert.equal(vars.DISCORD_ADMIN_ROLES, BETA_DISCORD.admins.join(','));
-  assert.deepEqual(discordLoginOf(vars)?.admins, [...BETA_DISCORD.admins]);
+  assert.deepEqual(REALM_DISCORD.admins, [projectLead, leadDeveloper]);
+  assert.ok(REALM_DISCORD.admins.every((role) => REALM_DISCORD.betaEntryRoles.includes(role)), 'an admin is one who gets in');
+  assert.ok(REALM_DISCORD.betaEntryRoles.includes(aedra) && !REALM_DISCORD.admins.includes(aedra), 'Aedra gets in, with no admin powers');
+  const vars = varsOf(['[vars]', ...realmDiscordVars()].join('\n'));
+  assert.equal(vars.DISCORD_ADMIN_ROLES, REALM_DISCORD.admins.join(','));
+  assert.deepEqual(discordLoginOf(vars)?.admins, [...REALM_DISCORD.admins]);
   // a Discord application with no admins named writes no such line
-  assert.equal(betaDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, roles: [QA] }).some((l) => l.startsWith('DISCORD_ADMIN_ROLES')), false);
+  assert.equal(realmDiscordVars({ clientId: ON.DISCORD_CLIENT_ID, guild: GUILD, betaEntryRoles: [QA] }).some((l) => l.startsWith('DISCORD_ADMIN_ROLES')), false);
 });
 
 test('signed in through Discord, a player takes an account that has a password, and the account they leave closes', async () => {

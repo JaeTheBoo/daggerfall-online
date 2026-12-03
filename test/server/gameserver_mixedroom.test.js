@@ -25,7 +25,7 @@ import { gsAddressOf, GS_ADDRESS_MAX } from '../../src/net/gsAddress.js';
 import { gsDungeonRoom, gsRunsLayout, gsFoesAddress, layoutBlow, withoutLayout, memoryWithoutLayout, gsPassFor, MAPS_LANE_MAX } from '../../server/src/gsDungeons.js';
 import { SPAWN_BAY_LANE, ABYSS_BAY_LANE } from '../../src/net/madeDungeonIds.js';
 import { importGsPassKey, openGsPass, gsPassExpiry, GS_PASS_ASK_MS, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
-import { betaRelayToml, servedRoomsWrong, BETA_GS } from '../../infra/beta/betaConfigs.mjs';
+import { realmRelayToml, servedRoomsWrong, BETA_GS } from '../../infra/beta/realmConfigs.mjs';
 import { REALM_HOSTS } from '../../infra/beta/realms.mjs';
 import { wranglerConfig } from '../../infra/relay/relayConfig.mjs';
 import { spawnedMapId, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
@@ -449,19 +449,19 @@ test('mixed room: the beta\'s relay config sets the switch and the live one does
   const live = read('server/wrangler.toml');
   assert.equal(wranglerConfig(live).vars.GAME_SERVER_FOES, undefined, 'live names no game server');
   assert.equal(gsFoesAddress(wranglerConfig(live).vars), null);
-  const beta = wranglerConfig(betaRelayToml(live, 'PUBKEY'));
+  const beta = wranglerConfig(realmRelayToml(live, 'PUBKEY'));
   assert.equal(beta.vars.GAME_SERVER_FOES, BETA_GS);
   assert.equal(gsFoesAddress(beta.vars), BETA_GS);
   assert.equal(beta.vars.IDENTITY_PUBLIC_KEY, 'PUBKEY');
   assert.match(beta.vars.BOSS_BODY, /"enforce":true/, 'the boss count stays on');
-  assert.equal(wranglerConfig(betaRelayToml(live, 'PUBKEY', { gsFoes: false })).vars.GAME_SERVER_FOES, undefined, 'GS_FOES=0 sets none');
+  assert.equal(wranglerConfig(realmRelayToml(live, 'PUBKEY', { gsFoes: false })).vars.GAME_SERVER_FOES, undefined, 'GS_FOES=0 sets none');
   const page = read('infra/beta/beta-page.sh');
   assert.ok(page.includes("const gameServer = `wss://${process.env.GAME_SERVER_HOST}`;") && page.includes("if(!q.get('gs')){q.set('gs','${gameServer}');c=true}"), 'the page adds its realm\'s game server');
   assert.equal(BETA_GS, `wss://${REALM_HOSTS.beta.gameServer}`, 'the address is the one the beta page adds');
-  const liveRealm = wranglerConfig(betaRelayToml(live, 'PUBKEY', { realm: 'live' }));
+  const liveRealm = wranglerConfig(realmRelayToml(live, 'PUBKEY', { realm: 'live' }));
   assert.equal(liveRealm.vars.GAME_SERVER_FOES, `wss://${REALM_HOSTS.live.gameServer}`, "live on the box sends the dungeons to its own game server");
-  assert.deepEqual(servedRoomsWrong(betaRelayToml(live, 'PUBKEY', { realm: 'live' }), live, { gsFoes: true, realm: 'live' }), [], 'and the check holds it to that one');
-  assert.equal(servedRoomsWrong(betaRelayToml(live, 'PUBKEY'), live, { gsFoes: true, realm: 'live' }).length, 1, "a live relay sending them to the beta's is wrong");
+  assert.deepEqual(servedRoomsWrong(realmRelayToml(live, 'PUBKEY', { realm: 'live' }), live, { gsFoes: true, realm: 'live' }), [], 'and the check holds it to that one');
+  assert.equal(servedRoomsWrong(realmRelayToml(live, 'PUBKEY'), live, { gsFoes: true, realm: 'live' }).length, 1, "a live relay sending them to the beta's is wrong");
   assert.match(read('infra/beta/beta-stack.sh'), /sudo -u dfo -H env [^\n]*\bGS_FOES="\$GS_FOES" [^\n]*bash -euo pipefail <<'AS_DFO'/, 'the config step hears GS_FOES');
 });
 
@@ -472,7 +472,7 @@ test('mixed room: the beta\'s config step sets the relay\'s switch only under GS
     mkdirSync(join(dir, sub));
     copyFileSync(fileURLToPath(new URL(`../../${sub}/wrangler.toml`, import.meta.url)), join(dir, sub, 'wrangler.toml'));
   }
-  const script = fileURLToPath(new URL('../../infra/beta/betaConfigs.mjs', import.meta.url));
+  const script = fileURLToPath(new URL('../../infra/beta/realmConfigs.mjs', import.meta.url));
   for (const [value, on] of [['1', true], [undefined, false], ['0', false], ['', false], ['true', false], ['yes', false]]) {
     const env = { ...process.env };
     delete env.GS_FOES;

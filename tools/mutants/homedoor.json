@@ -255,7 +255,7 @@
   },
   {
     "name": "HOMEDOOR-config-door-measure",
-    "file": "infra/beta/betaConfigs.mjs",
+    "file": "infra/beta/realmConfigs.mjs",
     "old": "HOME_DOOR = \"${door}\"",
     "new": "HOME_DOOR = \"measure\"",
     "tests": [
@@ -264,7 +264,7 @@
   },
   {
     "name": "HOMEDOOR-config-any-word",
-    "file": "infra/beta/betaConfigs.mjs",
+    "file": "infra/beta/realmConfigs.mjs",
     "old": "if (!HOME_DOOR_MODES.includes(door)) throw",
     "new": "if (false) throw",
     "tests": [
@@ -291,9 +291,9 @@
   },
   {
     "name": "HOMEDOOR-config-measures-unsaid",
-    "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
-    "new": "betaAccountToml(toml, { door = 'measure', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
+    "file": "infra/beta/realmConfigs.mjs",
+    "old": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
+    "new": "realmAccountToml(toml, { door = 'measure', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]
@@ -345,17 +345,17 @@
   },
   {
     "name": "SIGNIN-the-config-lets-guests-in-unsaid",
-    "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
-    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = 'on', ownMode = 'page', eventKills = 'page' } = {})",
+    "file": "infra/beta/realmConfigs.mjs",
+    "old": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
+    "new": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = 'on', ownMode = 'page', eventKills = 'page' } = {})",
     "tests": [
       "test/server/discordlogin.test.js"
     ]
   },
   {
     "name": "SIGNIN-any-word-is-a-mode",
-    "file": "infra/beta/betaConfigs.mjs",
-    "old": "  if (!BETA_SIGN_IN_MODES.includes(signIn)) throw new Error(`DISCORD_LOGIN is ${BETA_SIGN_IN_MODES.join(' or ')}, not ${signIn}`);\n",
+    "file": "infra/beta/realmConfigs.mjs",
+    "old": "  if (!SIGN_IN_MODES.includes(signIn)) throw new Error(`DISCORD_LOGIN is ${SIGN_IN_MODES.join(' or ')}, not ${signIn}`);\n",
     "new": "",
     "tests": [
       "test/server/discordlogin.test.js"
@@ -363,16 +363,16 @@
   },
   {
     "name": "SIGNIN-the-config-writes-only-whatever-is-said",
-    "file": "infra/beta/betaConfigs.mjs",
-    "old": "...betaDiscordVars(BETA_DISCORD, signIn, realm)].join('\\n'));",
-    "new": "...betaDiscordVars(BETA_DISCORD, undefined, realm)].join('\\n'));",
+    "file": "infra/beta/realmConfigs.mjs",
+    "old": "...realmDiscordVars(REALM_DISCORD, signIn, realm)].join('\\n'));",
+    "new": "...realmDiscordVars(REALM_DISCORD, undefined, realm)].join('\\n'));",
     "tests": [
       "test/server/discordlogin.test.js"
     ]
   },
   {
     "name": "SIGNIN-the-lines-say-only-whatever-the-mode",
-    "file": "infra/beta/betaConfigs.mjs",
+    "file": "infra/beta/realmConfigs.mjs",
     "old": "  return [`DISCORD_LOGIN = \"${mode}\"`,",
     "new": "  return ['DISCORD_LOGIN = \"only\"',",
     "tests": [
@@ -408,9 +408,9 @@
   },
   {
     "name": "OWNMODE-the-config-serves-skills-unsaid",
-    "file": "infra/beta/betaConfigs.mjs",
-    "old": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
-    "new": "betaAccountToml(toml, { door = 'refuse', developers = [], realm = 'beta', signIn = signInOf(realm), ownMode = 'skills:server', eventKills = 'page' } = {})",
+    "file": "infra/beta/realmConfigs.mjs",
+    "old": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'page', eventKills = 'page' } = {})",
+    "new": "realmAccountToml(toml, { door = 'refuse', developers = [], realm = DEFAULT_REALM, signIn = signInOf(realm), ownMode = 'skills:server', eventKills = 'page' } = {})",
     "tests": [
       "test/tooling/betastack_env.test.js"
     ]

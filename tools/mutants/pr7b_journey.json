@@ -215,7 +215,7 @@
   {
     "name": "PR7B-TIDE-the-game-server-unheard",
     "file": "infra/beta/beta-stack.sh",
-    "old": "node infra/beta/betaConfigs.mjs --tide >> \"$REALM_DIR/secrets/gs.env\"",
+    "old": "node infra/beta/realmConfigs.mjs --tide >> \"$REALM_DIR/secrets/gs.env\"",
     "new": ":",
     "tests": [
       "test/tooling/betastack_env.test.js"
@@ -234,7 +234,7 @@
   },
   {
     "name": "PR7B-TIDE-the-seats-unread",
-    "file": "infra/beta/betaConfigs.mjs",
+    "file": "infra/beta/realmConfigs.mjs",
     "old": "Object.freeze(['SEASON_ZERO_WEEK', 'SEATS_OPEN'])",
     "new": "Object.freeze(['SEASON_ZERO_WEEK'])",
     "tests": [
@@ -244,7 +244,7 @@
   },
   {
     "name": "PR7B-TIDE-a-commented-line-read",
-    "file": "infra/beta/betaConfigs.mjs",
+    "file": "infra/beta/realmConfigs.mjs",
     "old": "new RegExp(`^${name} = ",
     "new": "new RegExp(`${name} = ",
     "tests": [
@@ -254,8 +254,8 @@
   },
   {
     "name": "PR7B-TIDE-the-lines-run-together",
-    "file": "infra/beta/betaConfigs.mjs",
-    "old": "process.stdout.write(lines.map((l) => `${l}\\n`).join(''));",
+    "file": "infra/beta/realmConfigs.mjs",
+    "old": "process.stdout.write(lines.map((line) => `${line}\\n`).join(''));",
     "new": "process.stdout.write(lines.join(''));",
     "tests": [
       "test/tooling/betastack_env.test.js"

@@ -19,7 +19,7 @@ import { handOverModeOf, unprovedKeptOf } from '../../src/net/realm/handOverLaw.
 import { lostByHome } from '../../server-account/src/lostSpoils.js';
 import { metricsOn } from '../../server-account/src/staffMetrics.js';
 import { METRICS_MODES, metricsFromEnv } from '../../src/net/metricsLaw.js';
-import { betaAccountToml, betaRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, BETA_TITLE_LISTS, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/betaConfigs.mjs';
+import { realmAccountToml, realmRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, BETA_TITLE_LISTS, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/realmConfigs.mjs';
 import { TIER_LISTS, TIER_GLYPH } from '../../server-account/src/titles.js';
 import { STAFF_GLYPHS } from '../../src/net/staffCommands.js';
 import { RESTART_UNITS } from '../../server-account/src/restartSettings.js';
@@ -270,14 +270,14 @@ test("the VPS stack: its config step is handed the homes' door, refuse unless th
   assert.ok(vs.split('\n').includes('DISCORD_LOGIN=${DISCORD_LOGIN:-$([ "$REALM" = live ] && echo on || echo only)}'), "the realm's own unless said");
   assert.equal(/DISCORD_LOGIN.*>|>.*DISCORD_LOGIN|KEPT.*DISCORD_LOGIN/.test(vs.split('\n').filter((l) => !l.startsWith('#')).join('\n')), false, 'never kept for the next run');
   const step = vs.slice(at);
-  assert.ok(step.slice(0, step.indexOf('\nAS_DFO\n')).includes('node infra/beta/betaConfigs.mjs'), 'and writes the config with it');
+  assert.ok(step.slice(0, step.indexOf('\nAS_DFO\n')).includes('node infra/beta/realmConfigs.mjs'), 'and writes the config with it');
   const toml = '[vars]\nX = "1"\n';
-  assert.ok(betaAccountToml(toml).split('\n').includes('HOME_DOOR = "refuse"'));
-  assert.ok(betaAccountToml(toml, { door: 'measure' }).split('\n').includes('HOME_DOOR = "measure"'));
-  assert.throws(() => betaAccountToml(toml, { door: 'on' }), /HOME_DOOR is refuse or measure, not on/);
-  assert.ok(betaAccountToml(toml).split('\n').includes('OWN_MODE = "page"'));
-  assert.ok(betaAccountToml(toml, { ownMode: 'skills:server' }).split('\n').includes('OWN_MODE = "skills:server"'));
-  assert.throws(() => betaAccountToml(toml, { ownMode: 'skills:server"\nX = "2' }), /OWN_MODE is/);
+  assert.ok(realmAccountToml(toml).split('\n').includes('HOME_DOOR = "refuse"'));
+  assert.ok(realmAccountToml(toml, { door: 'measure' }).split('\n').includes('HOME_DOOR = "measure"'));
+  assert.throws(() => realmAccountToml(toml, { door: 'on' }), /HOME_DOOR is refuse or measure, not on/);
+  assert.ok(realmAccountToml(toml).split('\n').includes('OWN_MODE = "page"'));
+  assert.ok(realmAccountToml(toml, { ownMode: 'skills:server' }).split('\n').includes('OWN_MODE = "skills:server"'));
+  assert.throws(() => realmAccountToml(toml, { ownMode: 'skills:server"\nX = "2' }), /OWN_MODE is/);
 });
 
 test("the VPS stack: the world events' kills reach the service as the relay keeps them, named once for both and kept", () => {
@@ -288,9 +288,9 @@ test("the VPS stack: the world events' kills reach the service as the relay keep
   // the box's stack keeps its own the same way: written when named, left as it was when not
   assert.match(script, /if \[ -n "\$EVENT_KILLS" \]; then\n\s*sed -i '\/\^EVENT_KILLS=\/d'/);
   const toml = '[vars]\nX = "1"\n';
-  assert.ok(betaAccountToml(toml).split('\n').includes('EVENT_KILLS = "page"'));
-  for (const m of ['log', 'server']) assert.ok(betaAccountToml(toml, { eventKills: m }).split('\n').includes(`EVENT_KILLS = "${m}"`), m);
-  assert.throws(() => betaAccountToml(toml, { eventKills: 'on' }), /EVENT_KILLS is page, log, server, not on/);
+  assert.ok(realmAccountToml(toml).split('\n').includes('EVENT_KILLS = "page"'));
+  for (const m of ['log', 'server']) assert.ok(realmAccountToml(toml, { eventKills: m }).split('\n').includes(`EVENT_KILLS = "${m}"`), m);
+  assert.throws(() => realmAccountToml(toml, { eventKills: 'on' }), /EVENT_KILLS is page, log, server, not on/);
   // run as the stack runs it: a kept mode stands when a later deploy names none
   const from = vs.indexOf('EVENT_KILLS=${EVENT_KILLS:-}');
   const last = 'EVENT_KILLS=${EVENT_KILLS:-page}';
@@ -309,8 +309,8 @@ test("the VPS stack: the world events' kills reach the service as the relay keep
 
 test("beta stack: a seat's counted uses stand on served rooms, so the relay names the beta's game server exactly under GS_FOES=1, and the live relay none", () => {
   const live = readFileSync(new URL('../../server/wrangler.toml', import.meta.url), 'utf8');
-  const served = betaRelayToml(live, 'PUB');
-  const unserved = betaRelayToml(live, 'PUB', { gsFoes: false });
+  const served = realmRelayToml(live, 'PUB');
+  const unserved = realmRelayToml(live, 'PUB', { gsFoes: false });
   assert.deepEqual(servedRoomsWrong(served, live, { gsFoes: true }), []);
   assert.deepEqual(servedRoomsWrong(unserved, live, { gsFoes: false }), []);
   assert.deepEqual(servedRoomsWrong(unserved, live, { gsFoes: true }), ['GS_FOES=1, but the relay sends the dungeons to no game server']);
@@ -318,7 +318,7 @@ test("beta stack: a seat's counted uses stand on served rooms, so the relay name
   const elsewhere = served.replace(BETA_GS, 'wss://elsewhere.invalid');
   assert.deepEqual(servedRoomsWrong(elsewhere, live, { gsFoes: true }), ['GS_FOES=1, but the relay sends the dungeons to wss://elsewhere.invalid']);
   const liveServed = live.replace(/^\[vars\]\r?$/m, '[vars]\nGAME_SERVER_FOES = "wss://x.invalid"');
-  assert.deepEqual(servedRoomsWrong(served, liveServed, { gsFoes: true }), ['the live relay sends the dungeons to a game server']);
+  assert.deepEqual(servedRoomsWrong(served, liveServed, { gsFoes: true }), ["Cloudflare's relay sends the dungeons to a game server"]);
   assert.match(script, /^GS_FOES=\$\{GS_FOES:-\$\(kept GS_FOES "\$UNITS\/\$REALM_UNIT-gs\.service" 1\)\}$/m, 'the stack serves the rooms unless the caller or the box says otherwise');
   assert.match(script, /^set -e/m, 'and stops where the config step throws');
 });
@@ -328,17 +328,17 @@ test("beta stack: the judge's Tide reads the Season and the seats as the account
   assert.deepEqual(tideEnv('[vars]\n# SEATS_OPEN = "on"\nSEASON_ZERO_WEEK = ""\n'), ['SEASON_ZERO_WEEK='], 'a name the config does not set is left out, and an empty one stays empty');
   const account = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8');
   assert.equal(tideEnv(account).length, TIDE_VARS.length, 'the live config sets both');
-  assert.deepEqual(tideEnv(betaAccountToml(account)), tideEnv(account), "the beta's account service hears the same");
+  assert.deepEqual(tideEnv(realmAccountToml(account)), tideEnv(account), "the beta's account service hears the same");
   const judge = readFileSync(new URL('../../game-server/src/judgePlaces.js', import.meta.url), 'utf8');
   for (const v of TIDE_VARS) assert.ok(judge.includes(`env?.${v}`), `the judge reads ${v}`);
 
   // the tool's own run prints those lines and nothing else, from the repository's root
-  const ran = spawnSync(process.execPath, ['infra/beta/betaConfigs.mjs', '--tide'], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8' });
+  const ran = spawnSync(process.execPath, ['infra/beta/realmConfigs.mjs', '--tide'], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8' });
   assert.equal(ran.status, 0, ran.stderr);
   assert.equal(ran.stdout, tideEnv(account).map((l) => `${l}\n`).join(''));
 
   const lines = script.slice(script.indexOf("<<'AS_DFO'\n"), script.indexOf('\nAS_DFO\n')).split('\n');
-  const write = lines.indexOf('node infra/beta/betaConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"');
+  const write = lines.indexOf('node infra/beta/realmConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"');
   assert.ok(write > 0, "the config step writes them into the game server's file");
   assert.equal(lines[write - 1], `sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$REALM_DIR/secrets/gs.env"`, 'in place of the last run\'s');
   assert.ok(write > lines.findIndex((l) => l.includes("> \"$REALM_DIR/secrets/gs.env\"")), 'after the file is made');
@@ -349,14 +349,14 @@ test("beta stack: the judge's Tide reads the Season and the seats as the account
 test("the beta's own developers: no live name is staff on the beta, and the beta names its own in one list, by the stack's word", () => {
   const live = '[vars]\nDEVELOPER_HANDLES = "Alpha,Bravo"\nOWNER_HANDLES = "Alpha"\nMODERATOR_HANDLES = "Charlie"\n';
   // said nothing: every staff list is blank, as it was
-  const blank = betaAccountToml(live);
+  const blank = realmAccountToml(live);
   for (const line of ['DEVELOPER_HANDLES = ""', 'OWNER_HANDLES = ""', 'MODERATOR_HANDLES = ""']) assert.ok(blank.split('\n').includes(line), line);
   // named: the developers' list alone holds the beta's names, and no live name comes back with them
-  const named = betaAccountToml(live, { developers: ['delta', 'echo_2'] });
+  const named = realmAccountToml(live, { developers: ['delta', 'echo_2'] });
   assert.ok(named.split('\n').includes('DEVELOPER_HANDLES = "delta,echo_2"'));
   assert.ok(named.split('\n').includes('OWNER_HANDLES = ""') && named.split('\n').includes('MODERATOR_HANDLES = ""'));
   assert.equal(/Alpha|Bravo|Charlie/.test(named), false, 'no live name is left');
-  assert.throws(() => betaAccountToml('[vars]\nX = "1"\n', { developers: ['delta'] }), /no DEVELOPER_HANDLES line/);
+  assert.throws(() => realmAccountToml('[vars]\nX = "1"\n', { developers: ['delta'] }), /no DEVELOPER_HANDLES line/);
   // the stack's word: lower-case handles, comma-separated, a few at most, or none
   assert.deepEqual(betaDevelopersOf('delta'), ['delta']);
   assert.deepEqual(betaDevelopersOf('delta,echo_2,fox-trot,g.h'), ['delta', 'echo_2', 'fox-trot', 'g.h']);
@@ -373,7 +373,7 @@ test("the beta's own developers: no live name is staff on the beta, and the beta
 
 test("the beta keeps live's title lists, so live's players wear them there, and every other name list is blank", () => {
   const live = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  const beta = betaAccountToml(live).split('\n');
+  const beta = realmAccountToml(live).split('\n');
   const lists = [...live.matchAll(/^([A-Z_0-9]*(?:HANDLES|OWNER_KEYS)) = ".*"$/gm)].map(([line, name]) => ({ line, name }));
   for (const name of BETA_TITLE_LISTS) assert.ok(lists.some((list) => list.name === name), `${name} is a list live's config names`);
   for (const { line, name } of lists) {
@@ -385,7 +385,7 @@ test("the beta keeps live's title lists, so live's players wear them there, and 
   for (const name of BETA_TITLE_LISTS) assert.equal(STAFF_GLYPHS.includes(glyphOfList[name]), false, `${name} carries no staff glyph`);
   for (const name of ['DUNGEON_MASTER_HANDLES', 'SHADOW_FANG_HANDLES', 'DEVELOPER_HANDLES', 'MODERATOR_HANDLES', 'OWNER_KEYS']) assert.ok(beta.includes(`${name} = ""`), name);
   // a list live's config gains later is blank on the beta until it is named a title list
-  assert.ok(betaAccountToml('[vars]\nNEWCOMER_HANDLES = "Alpha"\n').split('\n').includes('NEWCOMER_HANDLES = ""'));
+  assert.ok(realmAccountToml('[vars]\nNEWCOMER_HANDLES = "Alpha"\n').split('\n').includes('NEWCOMER_HANDLES = ""'));
 });
 
 test("beta stack: the front believes a bot's own address from each load box the caller names, commas between them", () => {

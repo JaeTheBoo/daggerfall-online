@@ -366,7 +366,7 @@ function keyPair(tool) {
  * @param {{ state: string, port: number, developer: string, say?: (line: string) => void }} o
  */
 export async function standMetricsService({ state, port, developer, ownerKey = '', say = () => {} }) {
-  const { betaAccountToml } = await import('../infra/beta/betaConfigs.mjs');
+  const { realmAccountToml } = await import('../infra/beta/realmConfigs.mjs');
   const { localToml } = await import('./lib/playStack.mjs');
   const { killTree } = await import('./lib/wranglerLaunch.mjs');
   mkdirSync(state, { recursive: true });
@@ -376,7 +376,7 @@ export async function standMetricsService({ state, port, developer, ownerKey = '
   const grant = keyPair('mintGateKeys.mjs');
   const vaultKey = randomBytes(32).toString('hex');
   const toml = localToml(
-    betaAccountToml(readFileSync(join(ROOT, 'server-account/wrangler.toml'), 'utf8'), {
+    realmAccountToml(readFileSync(join(ROOT, 'server-account/wrangler.toml'), 'utf8'), {
       signIn: 'on',
       developers: [developer],
     }),

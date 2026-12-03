@@ -37,7 +37,7 @@ import { ROUTES } from '../../server-account/src/service.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { applyRarity, RARITY_HOME, RARITY_HOMED_FROM } from '../../src/systems/loot/lootRarity.js';
 import { createGrantFeed } from '../../game-server/src/grantFeed.js';
-import { betaAccountToml } from '../../infra/beta/betaConfigs.mjs';
+import { realmAccountToml } from '../../infra/beta/realmConfigs.mjs';
 import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { VAULT_KEY_HEADER, VAULT_CHECKOUT_PATH, VAULT_COMMIT_PATH } from '../../src/net/realm/vaultWire.js';
 
@@ -270,7 +270,7 @@ test('gs grants: the door - a signed batch written once and a batch sent again w
 });
 
 test('gs grants: the audience - the beta\'s config names its own, and a beta service takes only what is signed for it', async () => {
-  const toml = betaAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'));
+  const toml = realmAccountToml(readFileSync('server-account/wrangler.toml', 'utf8'));
   assert.match(toml, /^\[vars\]\nGS_GRANT_AUDIENCE = "beta"$/m);
   assert.equal(gsGrantAudienceOf({}), 'live');
   assert.equal(gsGrantAudienceOf({ GS_GRANT_AUDIENCE: 'beta' }), 'beta');

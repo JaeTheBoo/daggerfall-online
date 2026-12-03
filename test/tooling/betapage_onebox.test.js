@@ -8,7 +8,7 @@ import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, mkdirSync
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { discordAddressesOf } from '../../infra/beta/betaConfigs.mjs';
+import { discordAddressesOf } from '../../infra/beta/realmConfigs.mjs';
 import { REALMS, REALM_HOSTS } from '../../infra/beta/realms.mjs';
 
 const read = (file) => readFileSync(new URL(`../../infra/beta/${file}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');

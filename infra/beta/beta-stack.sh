@@ -20,7 +20,7 @@ RELAY_PROCS=${RELAY_PROCS:-$(kept RELAY_PROCS "$REALM_DIR/relay.conf" 16)}
 ACCOUNT_PROCS=${ACCOUNT_PROCS:-$(kept ACCOUNT_PROCS "$UNITS/$REALM_UNIT-accounts.service" 8)}
 GS_WORKERS=${GS_WORKERS:-$(kept GS_WORKERS "$UNITS/$REALM_UNIT-gs.service" 24)}
 # The realm judges: the shadow puts a flagged body back and the game server runs each dungeon's foes. Both are on
-# unless the caller says otherwise. The relay's config follows GS_FOES (betaConfigs.mjs).
+# unless the caller says otherwise. The relay's config follows GS_FOES (realmConfigs.mjs).
 # GS_VITALS is how those dungeons count a player's health: enforce cuts a rise it cannot account for and calls a
 # death at 0; measure only logs, for a local check.
 GS_ENFORCE=${GS_ENFORCE:-$(kept GS_ENFORCE "$UNITS/$REALM_UNIT-gs.service" 1)}
@@ -79,7 +79,7 @@ case "$MOVES" in '' | log | on | off) ;; *) echo "MOVES is log, on or off, not $
 # keeps what it holds; with none there, page.
 EVENT_KILLS=${EVENT_KILLS:-}
 case "$EVENT_KILLS" in '' | page | log | server) ;; *) echo "EVENT_KILLS is page, log or server, not $EVENT_KILLS"; exit 1 ;; esac
-# How the realm's players sign in, where its account service runs on this box (betaConfigs.mjs BETA_SIGN_IN_MODES):
+# How the realm's players sign in, where its account service runs on this box (realmConfigs.mjs SIGN_IN_MODES):
 # only, Discord is the one way in; on, Discord beside the password. Left unset, the realm's own: live on, the beta
 # only. No file keeps it, so a run that does not name it writes the realm's own again.
 DISCORD_LOGIN=${DISCORD_LOGIN:-}
@@ -228,7 +228,7 @@ grep '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.
 # The judge prices a voyage by the sea's Tide, which turns on the Season and the seats. Both are settings in the
 # account service's config, and the game server's copy is written again from it on every run.
 sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$REALM_DIR/secrets/gs.env"
-node infra/beta/betaConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"
+node infra/beta/realmConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"
 # The game server signs what its rooms grant with this key, and the account service checks it with the public half.
 # Across the line the half goes to the VPS through grant-key.sh, never through a file elsewhere. A pair is made
 # again only where no private half stands, and a mint that fails stops the run with nothing written.
@@ -302,7 +302,7 @@ fi
 # server then asks for no grant and says so as it starts.
 sed -i '/^GS_SPAWN_KEY=/d' "$REALM_DIR/secrets/gs.env"
 printf 'GS_SPAWN_KEY=%s\n' "$(grep '^GATE_SIGNING_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2- | node tools/gatePublicKey.mjs)" >> "$REALM_DIR/secrets/gs.env"
-node infra/beta/betaConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2-)"
+node infra/beta/realmConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2-)"
 grep -qx "$REALM_CONFIG" .git/info/exclude || echo "$REALM_CONFIG" >> .git/info/exclude
 AS_DFO
 # GS_DECLARED is the game server's alone to read, written as dfo only when the caller names it
