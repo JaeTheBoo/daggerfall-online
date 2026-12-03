@@ -191,8 +191,8 @@
   {
     "name": "AG-CRAFTS-door-presses",
     "file": "src/systems/item/craftDoor.js",
-    "old": "export const craftDoorPresses = (deps) => (_door && _door.served() ? _door.presses(deps) : deps);",
-    "new": "export const craftDoorPresses = (deps) => deps;",
+    "old": "export const craftDoorPresses = (deps, piece) => (_door && _door.served(piece) ? _door.presses(deps) : deps);",
+    "new": "export const craftDoorPresses = (deps, piece) => deps;",
     "tests": [
       "test/server/homecrafts.test.js"
     ]
@@ -245,8 +245,8 @@
   {
     "name": "CRAFTS2-imprint-press-on-the-page",
     "file": "src/systems/item/craftAsk.js",
-    "old": "      ? { imprint: (/** @type {any} */ item, /** @type {string} */ id) => pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) }",
-    "new": "      ? {}",
+    "old": "            named(item) ? pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) : deps.imprint(item, id),",
+    "new": "            deps.imprint(item, id),",
     "tests": [
       "test/server/homeheldcrafts.test.js"
     ]

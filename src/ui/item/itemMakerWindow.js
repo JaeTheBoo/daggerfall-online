@@ -534,7 +534,8 @@ export class ItemMakerWindow {
       return;
     }
     const owner = this.hooks.player ?? this.hooks.entity;
-    const realm = craftDoorPresses({ payer: () => owner, enchant: null });
+    // a piece the realm cannot name is enchanted here, as offline (item/craftAsk.js craftServed)
+    const realm = craftDoorPresses({ payer: () => owner, enchant: null }, this.selected);
     if (realm.enchant) return void this._enchantAsked(realm, d);
     // DeductGoldAmount, which spends letters of credit as well as the
     // purse - the one deduction seam (court.js).

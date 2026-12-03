@@ -1,0 +1,65 @@
+[
+  {
+    "name": "CRAFTS-UNNAMED-imbue-never-on-page",
+    "file": "src/systems/item/craftAsk.js",
+    "old": "      if (!named(item)) return own('imbue', (it) => imbuePiece(it, who()))(item);",
+    "new": "      if (!named(item) && false) return own('imbue', (it) => imbuePiece(it, who()))(item);",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS-UNNAMED-every-imbue-on-page",
+    "file": "src/systems/item/craftAsk.js",
+    "old": "      if (!named(item)) return own('imbue', (it) => imbuePiece(it, who()))(item);",
+    "new": "      return own('imbue', (it) => imbuePiece(it, who()))(item);",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS-UNNAMED-home-names-none",
+    "file": "src/systems/homeClaims.js",
+    "old": "export const homeNamesPieces = () => mode !== 'off' && held != null && !held.lost;",
+    "new": "export const homeNamesPieces = () => false;",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS-UNNAMED-salvage-none-on-page",
+    "file": "src/systems/item/craftAsk.js",
+    "old": "    all.filter((it) => !named(it)),",
+    "new": "    [],",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS-UNNAMED-served-ignores-piece",
+    "file": "src/systems/item/craftAsk.js",
+    "old": "export const craftServed = (piece) => actThroughHome() && (piece === undefined || stacks(piece) || named(piece));",
+    "new": "export const craftServed = (piece) => actThroughHome();",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS-UNNAMED-door-ignores-piece",
+    "file": "src/systems/item/craftDoor.js",
+    "old": "export const craftDoorPresses = (deps, piece) => (_door && _door.served(piece) ? _door.presses(deps) : deps);",
+    "new": "export const craftDoorPresses = (deps, piece) => (_door && _door.served() ? _door.presses(deps) : deps);",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS-UNNAMED-maker-piece-not-passed",
+    "file": "src/ui/item/itemMakerWindow.js",
+    "old": "    const realm = craftDoorPresses({ payer: () => owner, enchant: null }, this.selected);",
+    "new": "    const realm = craftDoorPresses({ payer: () => owner, enchant: null });",
+    "tests": [
+      "test/server/craftunnamed.test.js"
+    ]
+  }
+]

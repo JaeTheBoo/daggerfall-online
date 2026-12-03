@@ -763,9 +763,13 @@ piece must pass the item law. The home lets go of any arrival or change it recor
 or a count the answer names that the save no longer holds lays nothing, and the act answers `again`. The `did`
 carries `pc` as laid, and the page lays the same answer. So the next frame and checkpoint find the result held.
 
-**A piece with no id.** With `claims` off the home gives single pieces no id, so the judge cannot name them. It counts
-one as made only past as many of its record as the lists held before the rule ran (`craftMoved`). The pieces a craft
-never touched are not laid a second time, and an answer stays within its 32 pieces.
+**A piece with no id.** With `claims` off the home gives single pieces no id, so no act can name them. The page then
+works a craft on such a piece itself, as offline (`src/systems/homeClaims.js` `homeNamesPieces`): the Reforge's
+presses, the pack's gem and salvage presses, and the Item Maker's enchant. Under `off` a checkpoint takes the page's
+pack and purse as they come, so the result stands. A piece with an id is still asked of the realm. Under `on` or `log`
+a piece with no id waits for the id the home gives it. The judge counts a piece with no id as made only past as many
+of its record as the lists held before the rule ran (`craftMoved`). The pieces a craft never touched are not laid a
+second time, and an answer stays within its 32 pieces.
 
 **The enchant** takes the window's picks again as its pickers take them (`enchantPicked`). Each must be offered by its
 list's picker over the piece's kept rows and the picks before it, and a bound soul brings its forced rows from a gem

@@ -1,7 +1,8 @@
 // @ts-check
 // A craft asked of the realm where acts go through a home (itemActs.js): the craft's own refusal first, on what the
 // page holds, then the act; on its yes the home's answer is laid on what the character carries (craftBook.js
-// craftLaid), so the piece the page shows is the one the server made. Offline the craft's own function runs, as before.
+// craftLaid), so the piece the page shows is the one the server made. Offline the craft's own function runs, as before,
+// and so does a craft on a piece the realm cannot name: under `claims` off the home gives single pieces no id.
 // The Reforge's window and the pack's presses take these in place of the functions that rolled on the page.
 import { doAct, actThroughHome, actAskingText } from '../realmActs.js';
 import { craftLaid } from '../../net/realm/craftBook.js';
@@ -10,6 +11,7 @@ import { SERVICE_PIECES_MOST } from '../../net/realm/actKinds.js';
 import { notifyEquipChange, unequipItem } from '../equip.js';
 import { enchantNowMinutes } from '../enchantments.js';
 import { noteAct } from '../questlines/qlActs.js';
+import { homeNamesPieces } from '../homeClaims.js';
 import {
   reforgeRefusal,
   honeRefusal,
@@ -24,6 +26,13 @@ import {
   honePrice,
   salvageRefusal,
   salvageShards,
+  salvageMany,
+  honePiece,
+  reforgePiece,
+  imbuePiece,
+  setGemPiece,
+  unsetGemPiece,
+  extractGemPiece,
 } from '../reforge.js';
 import { socketGem } from '../loot/lootRarity.js';
 import { liftRefusal, liftPrice } from '../loot/lootCurse.js';
@@ -33,11 +42,14 @@ import { t } from '../textManager.js';
 import { audio } from '../audio.js';
 import { SOUND } from '../soundClips.js';
 
-/** Whether the crafts are the realm's now: acts go through a home. */
-export const craftServed = () => actThroughHome();
-
 const unnamedText = () => t('realm.service.unnamed', 'The realm does not hold one of those pieces yet. Try again in a moment.');
 const uidOk = (/** @type {any} */ it) => typeof it?.uid === 'string' && PIECE_UID_RE.test(it.uid);
+/** Whether the realm can name a single piece: by its id, or soon, where the home gives every piece one. @param {any} it */
+const named = (it) => uidOk(it) || homeNamesPieces();
+
+/** Whether the crafts are the realm's now: acts go through a home. With `piece`, whether the realm can name it: a stack
+ *  by its key, a single piece as `named` says. @param {any} [piece] */
+export const craftServed = (piece) => actThroughHome() && (piece === undefined || stacks(piece) || named(piece));
 
 /**
  * Craft `k` with arguments `a` asked of the realm for `entity`: on the yes, the pieces the home laid are laid on the
@@ -76,20 +88,28 @@ async function pressed(entity, k, item, a, why, after = () => ({})) {
 }
 
 /**
- * Pieces salvaged through the realm, in parts of SERVICE_PIECES_MOST, one after another. Answers `{ ok, count, shards,
- * refused }` as reforge.js salvageMany does, `text` the realm's words for a part it refused.
+ * Pieces salvaged through the realm, in parts of SERVICE_PIECES_MOST, one after another. A piece the realm cannot name
+ * is broken on the page, as offline. Answers `{ ok, count, shards, refused }` as reforge.js salvageMany does, `text`
+ * the realm's words for a part it refused.
  * @param {any} entity @param {any[]} pieces
  */
 export async function salvageAsk(entity, pieces) {
   const all = [...new Set(Array.isArray(pieces) ? pieces : [])];
+  const here = salvageMany(
+    all.filter((it) => !named(it)),
+    { items: entity?.items },
+  );
   /** @type {{ item: any, reason: string }[]} */
-  const refused = all.flatMap((it) => {
-    const why = salvageRefusal(it) ?? (uidOk(it) ? null : 'gone');
-    return why ? [{ item: it, reason: why }] : [];
-  });
-  const open = all.filter((it) => !refused.some((r) => r.item === it));
-  let count = 0;
-  let shards = 0;
+  const refused = [
+    ...here.refused,
+    ...all.flatMap((it) => {
+      const why = named(it) ? (salvageRefusal(it) ?? (uidOk(it) ? null : 'gone')) : null;
+      return why ? [{ item: it, reason: why }] : [];
+    }),
+  ];
+  const open = all.filter((it) => named(it) && !refused.some((r) => r.item === it));
+  let count = here.count;
+  let shards = here.shards;
   let text = '';
   for (let i = 0; i < open.length; i += SERVICE_PIECES_MOST) {
     const part = open.slice(i, i + SERVICE_PIECES_MOST);
@@ -118,9 +138,13 @@ export function craftPresses(deps) {
   const who = () => deps.payer?.() ?? null;
   const pressedBy = (/** @type {string} */ k, /** @type {any} */ item, /** @type {any} */ a, /** @type {string | null} */ why, /** @type {() => Record<string, unknown>} */ after = () => ({})) =>
     pressed(who(), k, item, a, why, after);
+  /** What runs on a piece the realm cannot name: the host's own press `k`, else the craft's own function `here`.
+   *  @param {string} k @param {(...args: any[]) => any} here @returns {(...args: any[]) => any} */
+  const own = (k, here) => (typeof deps[k] === 'function' ? deps[k] : here);
   return {
     ...deps,
     reforge: (/** @type {any} */ item, /** @type {number} */ line) => {
+      if (!named(item)) return own('reforge', (it, x) => reforgePiece(it, x, who()))(item, line);
       const price = reforgePrice(item);
       return pressedBy('reforge', item, { x: line }, reforgeRefusal(item, line, who()), () => {
         noteAct('piece-reforged');
@@ -128,24 +152,30 @@ export function craftPresses(deps) {
       });
     },
     hone: (/** @type {any} */ item, /** @type {number} */ line) => {
+      if (!named(item)) return own('hone', (it, x) => honePiece(it, x, who()))(item, line);
       const price = honePrice(item);
       return pressedBy('hone', item, { x: line }, honeRefusal(item, line, who()), () => ({ price }));
     },
     imbue: (/** @type {any} */ item) => {
+      if (!named(item)) return own('imbue', (it) => imbuePiece(it, who()))(item);
       const tier = imbueTarget(item);
       const price = imbuePrice(item);
       return pressedBy('imbue', item, {}, imbueRefusal(item, who()), () => ({ tier, price }));
     },
-    setGem: (/** @type {any} */ item, /** @type {string} */ gem, /** @type {number | null} */ at = null) =>
-      pressedBy('gemSet', item, { g: gem, ...(at == null ? {} : { x: at }) }, setGemRefusal(item, gem, who(), at), () => {
+    setGem: (/** @type {any} */ item, /** @type {string} */ gem, /** @type {number | null} */ at = null) => {
+      if (!named(item)) return own('setGem', (it, g, x) => setGemPiece(it, g, who(), x))(item, gem, at);
+      return pressedBy('gemSet', item, { g: gem, ...(at == null ? {} : { x: at }) }, setGemRefusal(item, gem, who(), at), () => {
         noteAct('gem-socketed');
         return {};
-      }),
+      });
+    },
     unsetGem: (/** @type {any} */ item, /** @type {number | null} */ at = null) => {
+      if (!named(item)) return own('unsetGem', (it, x) => unsetGemPiece(it, who(), x))(item, at);
       const gem = socketGem(item, at);
       return pressedBy('gemUnset', item, at == null ? {} : { x: at }, unsetGemRefusal(item, at), () => ({ gem }));
     },
     extractGem: (/** @type {any} */ item, /** @type {number | null} */ at = null) => {
+      if (!named(item)) return own('extractGem', (it, x) => extractGemPiece(it, who(), x))(item, at);
       const gem = socketGem(item, at);
       const price = extractPrice(item, at);
       return pressedBy('gemExtract', item, at == null ? {} : { x: at }, extractGemRefusal(item, who(), at), () => ({ gem, price }));
@@ -153,6 +183,7 @@ export function craftPresses(deps) {
     ...(deps.lift
       ? {
           lift: (/** @type {any} */ item) => {
+            if (!named(item)) return deps.lift(item);
             const price = liftPrice(item);
             return pressedBy('curseLift', item, {}, liftRefusal(item, who()), () => {
               audio.playOneShot(SOUND.GoldPieces, 1);
@@ -162,7 +193,10 @@ export function craftPresses(deps) {
         }
       : {}),
     ...(deps.imprint
-      ? { imprint: (/** @type {any} */ item, /** @type {string} */ id) => pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) }
+      ? {
+          imprint: (/** @type {any} */ item, /** @type {string} */ id) =>
+            named(item) ? pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) : deps.imprint(item, id),
+        }
       : {}),
     salvage: (/** @type {any} */ item) =>
       salvageAsk(who(), [item]).then((r) => (r.ok ? { ok: true, shards: r.shards } : { ok: false, reason: r.refused[0]?.reason === 'realm' ? undefined : r.refused[0]?.reason, text: r.text })),
