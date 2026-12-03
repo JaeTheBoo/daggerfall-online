@@ -85,11 +85,13 @@ both realms' public names, wherever DNS points them.
 relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`)
 go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `beta-page.sh` writes the
 page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
-`beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`, a worktree with
-its own packages, and serves it, so the services' checkout is never touched. It keeps the served page instead when
-no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The commit the
-served page was built from is recorded in `$REALM_DIR/running/page`; delete it to have the next deploy build the page
-again. The page and the staff page answer at the realm's names once those point at the box.
+The page and the staff page answer at the realm's names once those point at the box.
+
+**The box's page.** `beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`,
+a worktree with its own packages, and serves it, so the services' checkout is never touched. It keeps the served page
+instead when no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The
+commit the served page was built from is recorded in `$REALM_DIR/running/page`. Delete it to have the next deploy
+build the page again.
 
 **The staff site.** `beta-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
