@@ -69,7 +69,7 @@ export const ACCOUNT_SHOWN = Object.freeze([
     name: 'GATE_PUBLIC_KEY_BEFORE',
     servers: ['accounts'],
     ...textOf('a public key of 43 letters, digits, dashes and underscores.'),
-    words: "The relay's public key before its key changed. A signature the relay's key refuses is checked with it, so a receipt from before the change pays until it is too old.",
+    words: "The relay's public key before its key changed. A signature the relay's key refuses is checked with it. A receipt from before the change then pays until it is too old.",
     unset: "Only the relay's own key is believed.",
   },
   {
