@@ -78,17 +78,20 @@ async function gatePublicKeyBefore(env, subtle) {
  * `subtle` for one request, where a signature the realm's gate key refuses is asked again of the key before it. A
  * player keeps a receipt for up to its own week or month before claiming it, so one signed before the key changed is
  * still good until it ages out by its own law. Every other key and every other call is `subtle`'s own. With no key
- * before, this is `subtle` itself.
+ * before, this is `subtle` itself. It answers at once and reads the keys only on a refusal, so a request waits on
+ * nothing more than it did.
  * @param {{ GATE_PUBLIC_KEY?: string, GATE_PUBLIC_KEY_BEFORE?: string }} env @param {SubtleCrypto} subtle
- * @returns {Promise<SubtleCrypto>}
+ * @returns {SubtleCrypto}
  */
-export async function gateKeysSubtle(env, subtle) {
-  const before = await gatePublicKeyBefore(env, subtle);
-  if (!before) return subtle;
-  const current = await gatePublicKey(env, subtle);
+export function gateKeysSubtle(env, subtle) {
+  if (!String(env.GATE_PUBLIC_KEY_BEFORE ?? '')) return subtle;
   const verify = async (/** @type {any} */ algorithm, /** @type {CryptoKey} */ key, /** @type {BufferSource} */ signature, /** @type {BufferSource} */ data) => {
     const good = await subtle.verify(algorithm, key, signature, data);
-    return good || !current || key !== current ? good : subtle.verify(algorithm, before, signature, data);
+    if (good) return good;
+    const current = await gatePublicKey(env, subtle);
+    if (!current || key !== current) return good;
+    const before = await gatePublicKeyBefore(env, subtle);
+    return before ? subtle.verify(algorithm, before, signature, data) : good;
   };
   return new Proxy(subtle, {
     get(target, name) {

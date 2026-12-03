@@ -23,14 +23,14 @@ const receiptOf = (/** @type {CryptoKey} */ privateKey) =>
 test("with no key before, the request's subtle is the platform's own", async () => {
   _resetKeyForTests();
   const now = await relayKeys();
-  assert.equal(await gateKeysSubtle({ GATE_PUBLIC_KEY: now.publicText }, subtle), subtle);
+  assert.equal(gateKeysSubtle({ GATE_PUBLIC_KEY: now.publicText }, subtle), subtle);
 });
 
 test("a receipt the old relay signed is paid through the realm's gate key, and one no relay signed is not", async () => {
   _resetKeyForTests();
   const [now, before, stranger] = await Promise.all([relayKeys(), relayKeys(), relayKeys()]);
   const env = { GATE_PUBLIC_KEY: now.publicText, GATE_PUBLIC_KEY_BEFORE: before.publicText };
-  const requestSubtle = await gateKeysSubtle(env, subtle);
+  const requestSubtle = gateKeysSubtle(env, subtle);
   const gateKey = /** @type {CryptoKey} */ (await gatePublicKey(env, subtle));
   const verdict = async (/** @type {CryptoKey} */ signer, /** @type {SubtleCrypto} */ withSubtle) =>
     (await verifyReceipt(await receiptOf(signer), gateKey, { subtle: withSubtle, nowS })).ok;
@@ -53,5 +53,5 @@ test("live's config carries Cloudflare's relay key as the key before, and the be
   assert.match(LIVE_GATE_KEY_BEFORE, /^[A-Za-z0-9_-]{43}$/);
   assert.match(realmAccountToml(cloudflare, { realm: 'live' }), new RegExp(`^GATE_PUBLIC_KEY_BEFORE = "${LIVE_GATE_KEY_BEFORE}"$`, 'm'));
   assert.doesNotMatch(realmAccountToml(cloudflare, { realm: 'beta' }), /GATE_PUBLIC_KEY_BEFORE/);
-  assert.match(readFileSync(new URL('../../server-account/src/index.js', import.meta.url), 'utf8'), /\n {4}const subtle = await gateKeysSubtle\(env, crypto\.subtle\);/, "every route's subtle");
+  assert.match(readFileSync(new URL('../../server-account/src/index.js', import.meta.url), 'utf8'), /\n {4}const subtle = gateKeysSubtle\(env, crypto\.subtle\);/, "every route's subtle, waiting on nothing");
 });

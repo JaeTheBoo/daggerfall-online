@@ -842,7 +842,7 @@ const service = {
     return out;
   },
   async route(request, env, held = { session: null, said: { parts: '' }, pass: null }) {
-    const subtle = await gateKeysSubtle(env, crypto.subtle);   // a receipt signed before the relay's gate key changed is good for its own week
+    const subtle = gateKeysSubtle(env, crypto.subtle);   // a receipt signed before the relay's gate key changed is good for its own week
     const rand = (b) => crypto.getRandomValues(b);
     const nowS = Math.floor(Date.now() / 1000);
     const origin = env.ALLOWED_ORIGIN || '*';
