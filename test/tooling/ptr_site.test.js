@@ -13,7 +13,8 @@ const R = require('../../app/lib/realm.cjs');
 const S = require('../../app/lib/realmSite.cjs');
 const U = require('../../app/lib/realmUpdate.cjs');
 const rd = (/** @type {string} */ f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
-const PTR = R.realmOf({ env: { DAGGER_REALM: 'ptr' } });
+/** A realm that names an entrance, made up here: the app's own realms are signed in by their launchers (lib/realm.cjs). */
+const SITE = Object.freeze({ ...R.realmOf({ env: { DAGGER_REALM: 'ptr' } }), entrance: 'https://www.realm.example/enter/?to=play', siteHosts: Object.freeze(['www.realm.example', 'realm.example']) });
 const wait = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
 /** A stand-in for a page's contents: its window-open handler kept, its events raised by the test. */
@@ -33,7 +34,7 @@ function contentsOf() {
 }
 
 /** The realm's site over stand-ins: the main window's contents, the addresses handed to the browser, the tabs closed. */
-function stood(realm = PTR) {
+function stood(realm = SITE) {
   /** @type {string[]} */
   const browser = [];
   /** @type {any[]} */
@@ -68,24 +69,24 @@ function stood(realm = PTR) {
   return { site, main, win, browser, closed, loaded };
 }
 
-test('realm site: the PTR is entered by its website\'s entrance, which goes on to the game, and only the site\'s own pages are the window\'s', () => {
-  assert.equal(PTR.entrance, 'https://www.daggerfallonline.com/enter/?to=play');
-  assert.deepEqual([...PTR.siteHosts], ['www.daggerfallonline.com', 'daggerfallonline.com']);
-  assert.deepEqual(['https://www.daggerfallonline.com/play/', 'https://daggerfallonline.com/enter/', 'http://www.daggerfallonline.com/play/', 'https://discord.com/oauth2/authorize', 'https://www.daggerfallonline.com.evil.example/', 'file:///c:/x', 'javascript:1', ''].map((u) => S.sitePage(PTR, u)),
+test('realm site: a realm with an entrance is entered by it, the entrance goes on to the game, and only the site\'s own pages are the window\'s', () => {
+  assert.equal(SITE.entrance, 'https://www.realm.example/enter/?to=play');
+  assert.deepEqual([...SITE.siteHosts], ['www.realm.example', 'realm.example']);
+  assert.deepEqual(['https://www.realm.example/play/', 'https://realm.example/enter/', 'http://www.realm.example/play/', 'https://discord.com/oauth2/authorize', 'https://www.realm.example.evil.example/', 'file:///c:/x', 'javascript:1', ''].map((u) => S.sitePage(SITE, u)),
     [true, true, false, false, false, false, false, false]);
   assert.deepEqual(['', 'about:blank', 'https://discord.com/x', 'http://example.org/', 'file:///c:/x', 'javascript:1', 'dagger://game/x'].map(S.openVerdict), ['tab', 'tab', 'browser', 'no', 'no', 'no', 'no']);
-  assert.deepEqual(['https://www.daggerfallonline.com/home/', 'https://beta.daggerfalljs.dev/play/', 'file:///c:/x'].map((u) => S.navVerdict(PTR, u)), ['stay', 'browser', 'no']);
+  assert.deepEqual(['https://www.realm.example/home/', 'https://beta.daggerfalljs.dev/play/', 'file:///c:/x'].map((u) => S.navVerdict(SITE, u)), ['stay', 'browser', 'no']);
   // a developer's own server on this computer may stand in for a site, over http
   assert.deepEqual([S.hostOf('http://127.0.0.1:5173/'), S.hostOf('http://localhost/'), S.hostOf('http://192.168.1.4/')], ['127.0.0.1', 'localhost', null]);
 });
 
 test('realm site: the window opens the entrance with no bridge, stays on the site, and sends any other address to the player\'s browser (mutants: any address shown in the window)', () => {
   const { main, win, browser, loaded } = stood();
-  assert.deepEqual(loaded, [PTR.entrance]);
+  assert.deepEqual(loaded, [SITE.entrance]);
   assert.deepEqual([win.options.webPreferences.sandbox, win.options.webPreferences.contextIsolation, win.options.webPreferences.nodeIntegration, 'preload' in win.options.webPreferences], [true, true, false, false]);
-  assert.equal(win.options.title, PTR.product);
-  assert.equal(main.raise('will-navigate', 'https://www.daggerfallonline.com/play/'), false, 'on to the game');
-  assert.equal(main.raise('will-redirect', 'https://www.daggerfallonline.com/enter/?why=signed-out'), false);
+  assert.equal(win.options.title, SITE.product);
+  assert.equal(main.raise('will-navigate', 'https://www.realm.example/play/'), false, 'on to the game');
+  assert.equal(main.raise('will-redirect', 'https://www.realm.example/enter/?why=signed-out'), false);
   assert.equal(main.raise('will-navigate', 'https://example.org/somewhere'), true);
   assert.equal(main.raise('will-redirect', 'https://discord.com/oauth2/authorize?x=1'), true, 'Discord is never shown in the window');
   assert.equal(main.raise('will-navigate', 'file:///c:/secrets.txt'), true);
@@ -126,10 +127,10 @@ test('realm site: the blank tab a sign-in opens stays hidden, and the address it
 });
 
 test('realm site: the menu offers the renderer where there is a choice, marks the saved one, and a choice of the other is the only one heard', () => {
-  assert.deepEqual(S.menuOf(PTR, null).map((m) => m.label), [PTR.title], 'no Graphics entry where the platform has no choice');
+  assert.deepEqual(S.menuOf(SITE, null).map((m) => m.label), [SITE.title], 'no Graphics entry where the platform has no choice');
   /** @type {string[]} */
   const chosen = [];
-  const menu = (/** @type {boolean} */ vulkan) => S.menuOf(PTR, { vulkan, choose: (b) => void chosen.push(b) }).find((m) => m.label === 'Graphics')?.submenu ?? [];
+  const menu = (/** @type {boolean} */ vulkan) => S.menuOf(SITE, { vulkan, choose: (b) => void chosen.push(b) }).find((m) => m.label === 'Graphics')?.submenu ?? [];
   const [d3d, vulkan] = menu(false);
   assert.deepEqual([d3d.checked, vulkan.checked, d3d.type, /Vulkan/.test(vulkan.label)], [true, false, 'radio', true]);
   d3d.click();
@@ -155,7 +156,7 @@ test('realm update: an installed copy asks its own feed at the start and again l
     const up = U.createRealmUpdate({
       updaterOf: () => { seen.loaded += 1; return updater; },
       dialog: { showMessageBox: async (/** @type {any[]} */ ...a) => { seen.boxes.push(a.at(-1)); return { response: answer }; } },
-      product: PTR.product,
+      product: SITE.product,
       window: () => null,
       at,
       every: (fn, ms) => seen.timers.push([fn, ms]),
@@ -182,7 +183,7 @@ test('realm update: an installed copy asks its own feed at the start and again l
   updater.emit('update-downloaded', { version: '0.2.1' });
   await wait(5);
   assert.equal(seen.boxes.length, 1, 'asked once');
-  assert.deepEqual([seen.boxes[0].message, seen.boxes[0].buttons], [`${PTR.product} 0.2.1 is ready`, ['Restart now', 'Later']]);
+  assert.deepEqual([seen.boxes[0].message, seen.boxes[0].buttons], [`${SITE.product} 0.2.1 is ready`, ['Restart now', 'Later']]);
   assert.deepEqual(seen.installs, [], 'Later installs nothing now: the quit does');
   const yes = rig(INSTALLED, 0);
   yes.up.start();
@@ -198,10 +199,12 @@ test('realm site: the shell raises the site in place of the launcher, by seams t
   assert.match(main, /if \(!isSingleInstance\) return;[^\n]*\n\s*\/\/[^\n]*\n\s*if \(realmSite\) \{\n\s*realmSite\.open\(\);\n[\s\S]{0,900}?\n\s*return;\n\s*\}\n\s*protocol\.handle\('dagger', handleDagger\);/, 'and no launcher is raised');
   // the modules ask Electron for nothing themselves: every door is handed to them
   assert.equal(/require\(/.test(rd('app/lib/realmSite.cjs')) || /require\(/.test(rd('app/lib/realmUpdate.cjs')), false);
-  // the realm's own updater is started with the window, on the word the probes switch checks off with
-  assert.ok(main.includes("if (REALM && !REALM.entrance) process.env.DAGGER_NO_UPDATE_CHECK = '1';"));
-  assert.match(main, /realmSite\.open\(\);\n\s*\/\/[^\n]*\n\s*createRealmUpdate\(\{\n\s*updaterOf: \(\) => require\('electron-updater'\)\.autoUpdater,/);
-  assert.ok(main.includes("off: !!process.env.DAGGER_NO_UPDATE_CHECK },"));
+  // the realm's own updater is started with the window, on the word the probes switch checks off with, read before a
+  // realm's copy turns the main game's notice off
+  assert.ok(main.includes('const realmUpdatesOff = !!process.env.DAGGER_NO_UPDATE_CHECK;\nif (REALM) process.env.DAGGER_NO_UPDATE_CHECK = \'1\';'));
+  assert.match(main, /realmSite\.open\(\);\n\s*\/\/[^\n]*\n\s*startRealmUpdate\(\(\) => realmSite\.window\);/);
+  assert.match(main, /function startRealmUpdate\(windowOf\) \{\n\s*return createRealmUpdate\(\{\n\s*updaterOf: \(\) => require\('electron-updater'\)\.autoUpdater,/);
+  assert.ok(main.includes('off: realmUpdatesOff },'));
   // and the renderer's choice is the launcher's own door, with the launcher's own restart
   assert.match(main, /vulkan: backendOption\(root, BACKEND_LAUNCH\)\.chosen === 'vulkan',\n\s*choose: \(backend\) => \{\n\s*if \(!chooseBackend\(root, backend, \{ loadConfig, saveConfig \}\)\) return;\n\s*app\.relaunch\(\{ args: restartArgs\(process\.argv\) \}\);/);
   const pack = JSON.parse(rd('app/ptr.builder.json'));

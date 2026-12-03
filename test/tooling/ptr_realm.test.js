@@ -273,7 +273,9 @@ test('realm sign-in: Start again lets a wait go, and Sign out forgets the sessio
 
 test('realm: the shell wires a realm in by seams that leave the main app as it was', () => {
   const main = rd('app/main.cjs');
-  assert.match(main, /const REALM = realmOf\(\{ pkg: require\('\.\/package\.json'\) \}\);\n\/\/[^\n]*\nif \(REALM && !REALM\.entrance\) process\.env\.DAGGER_NO_UPDATE_CHECK = '1';/, 'a realm\'s copy asks the release host nothing');
+  assert.match(main, /const REALM = realmOf\(\{ pkg: require\('\.\/package\.json'\) \}\);\n(\/\/[^\n]*\n)+const realmUpdatesOff = !!process\.env\.DAGGER_NO_UPDATE_CHECK;\nif \(REALM\) process\.env\.DAGGER_NO_UPDATE_CHECK = '1';/, 'a realm\'s copy asks the release host nothing, and its own updater keeps the player\'s word');
+  // a copy with no entrance updates from its own feed too, beside its launcher
+  assert.match(main, /\n {2}if \(REALM\) startRealmUpdate\(\(\) => BrowserWindow\.getFocusedWindow\(\) \?\? BrowserWindow\.getAllWindows\(\)\[0\] \?\? null\);\n {2}const direct = directPlay\(/);
   assert.match(main, /if \(REALM && !process\.env\.DAGGER_USER_DATA\) app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), REALM\.userData\)\);/);
   assert.match(main, /const realmGame = REALM && isSingleInstance\n/);
   assert.match(main, /\n {2}if \(realmGame\) return realmGame\.respond\(rel\)\.then\(realmAnswer\);\n {2}const store = servingStore \?\? gameStore;/, 'after the player\'s own ARENA2 folder, before any bundled game');
@@ -294,8 +296,11 @@ test('realm: the shell wires a realm in by seams that leave the main app as it w
   assert.notEqual(pack.appId, live.appId);
   assert.notEqual(pack.productName, live.productName);
   // its updates come from a feed of its own: never the provider the main app's updater reads (ptr_site.test.js)
-  assert.deepEqual(pack.publish, [{ provider: 'generic', url: 'https://www.daggerfallonline.com/client' }], 'the realm\'s own site, where no release of the main app is');
-  assert.ok(R.realmOf({ env: { DAGGER_REALM: 'ptr' } }).siteHosts.includes(new URL(pack.publish[0].url).hostname), 'the address its players know');
+  assert.deepEqual(pack.publish, [{ provider: 'generic', url: 'https://beta.daggerfalljs.dev/client' }], 'the folder the realm\'s page server keeps beside its page, where no release of the main app is');
+  const ptr = R.realmOf({ env: { DAGGER_REALM: 'ptr' } });
+  assert.equal(new URL(pack.publish[0].url).origin, ptr.page, 'the host its game comes from');
+  // signed in by its launcher, through the shell's way back from Discord: no website stands between it and its realm
+  assert.deepEqual(['entrance' in ptr, 'siteHosts' in ptr, ptr.launcher, ptr.links.realmSite], [false, false, 'ptr.html', `${ptr.page}/`]);
   assert.notDeepEqual(pack.publish, live.publish);
   assert.ok(!pack.files.includes('dist/**') && !pack.files.includes('game-seed.json'));
   assert.deepEqual(pack.files.find((/** @type {any} */ f) => typeof f === 'object'), { from: '../src/net', to: 'lib', filter: ['legalLaw.js'] });

@@ -45,10 +45,24 @@ const { createRealmUpdate } = require('./lib/realmUpdate.cjs');
 // A copy packed for a test realm (lib/realm.cjs), or null: the main game. A realm's copy carries no game and asks the
 // release host nothing: its game is the one the realm's host serves, read at every start (lib/realmGame.cjs).
 const REALM = realmOf({ pkg: require('./package.json') });
-// (a realm entered through its website keeps the word free: its own updater reads it, lib/realmUpdate.cjs)
-if (REALM && !REALM.entrance) process.env.DAGGER_NO_UPDATE_CHECK = '1';
+// the player's own word on updates, read before a realm's copy turns off the main game's release notice: a realm's
+// copy updates from its own feed alone (startRealmUpdate)
+const realmUpdatesOff = !!process.env.DAGGER_NO_UPDATE_CHECK;
+if (REALM) process.env.DAGGER_NO_UPDATE_CHECK = '1';
 // A realm entered through its website: the one window is the site's, with no bridge and no launcher (lib/realmSite.cjs)
 const realmSite = REALM?.entrance ? createRealmSite({ realm: REALM, BrowserWindow, shell, dialog, session, Menu, app, graphics: () => realmGraphics() }) : null;
+/** A realm's copy's own updates, from the feed its build names (app/ptr.builder.json `publish`); `windowOf` gives the
+ *  window the restart question stands over. The main game never starts these. */
+function startRealmUpdate(windowOf) {
+  return createRealmUpdate({
+    updaterOf: () => require('electron-updater').autoUpdater,
+    dialog,
+    product: REALM.product,
+    window: windowOf,
+    at: { packaged: app.isPackaged, feed: fs.existsSync(path.join(process.resourcesPath, 'app-update.yml')), portable: !!process.env.PORTABLE_EXECUTABLE_DIR, off: realmUpdatesOff },
+    log: (line) => console.log(line),
+  }).start();
+}
 /** The realm's Graphics choice, on Windows: whether Vulkan is saved, and the door that saves a choice and restarts. */
 function realmGraphics() {
   if (process.platform !== 'win32') return null;
@@ -2274,14 +2288,7 @@ app.whenReady().then(() => {
   if (realmSite) {
     realmSite.open();
     // the app's own updates, from the realm's own feed; its game is the site's and needs none
-    createRealmUpdate({
-      updaterOf: () => require('electron-updater').autoUpdater,
-      dialog,
-      product: REALM.product,
-      window: () => realmSite.window,
-      at: { packaged: app.isPackaged, feed: fs.existsSync(path.join(process.resourcesPath, 'app-update.yml')), portable: !!process.env.PORTABLE_EXECUTABLE_DIR, off: !!process.env.DAGGER_NO_UPDATE_CHECK },
-      log: (line) => console.log(line),
-    }).start();
+    startRealmUpdate(() => realmSite.window);
     app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) realmSite.open(); });
     return;
   }
@@ -2301,6 +2308,8 @@ app.whenReady().then(() => {
   // check that installed on quit and told no one. DA10: and it waits for
   // Play, with the patch notes and the player's options.
   // DA12: `--play` (a game manager's, a couch's) goes past it, straight into the game, when there is nothing to ask.
+  // a realm's copy updates itself from its own feed; its game is the realm host's and needs none (lib/realmGame.cjs)
+  if (REALM) startRealmUpdate(() => BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null);
   const direct = directPlay(process.argv, loadConfig());
   if (direct === null) runLauncher();
   else runDirect(direct);
