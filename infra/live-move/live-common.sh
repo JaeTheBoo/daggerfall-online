@@ -10,6 +10,10 @@ LIVE_D1_DIRECTORY=/srv/dfo/live-d1
 LIVE_DATABASE=$LIVE_D1_DIRECTORY/live.sqlite
 LIVE_R2_DIRECTORY=/srv/dfo/live-r2
 LIVE_SAVES=$LIVE_R2_DIRECTORY/daggerfall-saves
+# The copy of the hub of Cloudflare's relay (hubExport.mjs), read through the door that relay is deployed with after the
+# freeze, and the relay it is read from.
+LIVE_HUB_DIRECTORY=/srv/dfo/live-hub
+LIVE_RELAY_ORIGIN=https://daggerfall-online.mackcothran.workers.dev
 
 fail() {
   echo "$*" >&2

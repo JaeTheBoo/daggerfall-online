@@ -43,6 +43,20 @@ therefore names some saves that are gone. `live-finish.sh` closes that gap just 
 
 Then it writes `/srv/dfo/live-r2/finished`.
 
+### The hub
+
+Cloudflare's relay keeps some of the game in its hub's storage alone: friend lists and requests, parties, the rewards
+the hub holds for players who were away, the Abyss Dungeons' slots, the staff events and the relay's settings. No
+Cloudflare API reads a Durable Object's storage, so the relay itself must answer.
+
+The branch `feature/cloudflare-hub-export` adds a read-only door to Cloudflare's relay (its `server/src/hubExport.js`).
+It answers the box's address alone (`HUB_EXPORT_FROM`), with the hub's keys 500 at a time. Each value travels in a
+tagged form that keeps maps, sets, bytes, dates and bigints (`infra/relay/hubCopy.js`). The branch is deployed by
+hand after the freeze and never merged. Its relay keeps world311, so live's pages are not told to update.
+
+`live-hub.sh` reads the whole hub into `/srv/dfo/live-hub` (`hubExport.mjs`). It logs how many keys of each kind it
+read, and the relay's settings.
+
 ### The swap
 
 `live-swap.sh` loads the copies into the state of the realm the box serves (`Hosting.md`), and stops and starts
@@ -58,19 +72,40 @@ tarball of its state in `/root/predeploy`. Then the swap stops the game and runs
 
 The account service starts first and runs the box's own migrations. The game server and the relays follow.
 
+Then the swap writes the hub's copy into the box's hub (`hubImport.mjs`), through a relay process's door and its key
+(`infra/relay/relayEntry.js`). It lays in each Abyss Dungeon lane's highest slot that live's database counted a kill
+on, so a new Hollow never takes an old one's number. A hub that serves accounts already is refused unless
+`HUB_FORCE=1`. The relays then start again, before any player comes, so the hub reads what it holds. The swap refuses
+to start without a whole copy of the hub unless `HUB_COPY=skip`, and then only the slots go in.
+
 ## Running it
 
+Before the freeze, if an Elite Breach is open on Cloudflare: `/relay egDrain on` in the game, and wait until
+`/v1/eg/live` on Cloudflare's relay says `"live":0`. A breach open at the switch keeps its Weir Keys. Then:
+
 ```
-sudo bash /srv/dfo/app/infra/live-move/live-d1-copy.sh   # hours; run it again to carry on
+# freeze Cloudflare (MAINTENANCE = "1"), then deploy the export door from a checkout of the branch:
+#   git checkout feature/cloudflare-hub-export && cd server && npm ci && npx wrangler deploy
+sudo bash /srv/dfo/app/infra/live-move/live-d1-copy.sh   # hours; after the freeze, read it all again
 sudo bash /srv/dfo/app/infra/live-move/live-r2-copy.sh
 sudo bash /srv/dfo/app/infra/live-move/live-finish.sh    # just before the swap
+sudo bash /srv/dfo/app/infra/live-move/live-hub.sh       # once the export door is on Cloudflare's relay
 sudo bash /srv/dfo/app/infra/live-move/live-swap.sh
 ```
 
-`test/tooling/livemove.test.js` runs each step against local SQLite files in place of live.
+A copy of the database read before the freeze carries on after the last row it holds. A row live rewrote after it was
+read stays stale, so after the freeze move `live.sqlite` aside and read again, about an hour.
+
+After the switch, delete `GATE_DISCORD_WEBHOOK` and `GATE_SIGNING_KEY` from Cloudflare's relay Worker. Its hub keeps
+running, and with the webhook it posts herald cards beside the box's.
+
+`test/tooling/livemove.test.js` runs each step against local SQLite files in place of live. `hubcopy.test.js` runs the
+hub's copy on stand-ins, and `test/server/hubimportbox.test.js` runs it into three real workerd processes.
 
 ## Open
 
 - Live keeps running while the scripts read it. A save made on live after the last pass stays on live.
 - The swap replaces the box's accounts with live's. What the box held before is only in the `before-live-swap`
   snapshot.
+- Only the hub is copied. The other rooms keep their storage on Cloudflare: a cell's cleared lairs and searched graves,
+  parked wagons, sieges, the arena's halls and the card tables start empty on the box.

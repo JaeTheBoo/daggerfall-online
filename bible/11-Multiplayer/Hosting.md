@@ -137,11 +137,12 @@ those roles, so it never speaks in live's server, and it counts boss fights' bod
 its roles. Live puts Discord beside the password, for any Discord account (`DISCORD_LOGIN = "on"`). Both name the
 same admin roles. Each game server signs its grants for its own realm, so a grant opens in no other.
 
-**Live's run-time relay settings.** A developer's `/relay` settings live in the hub's storage, which does not move
-to the box. Live's relay config therefore sets five of them as vars (`realmConfigs.mjs` `LIVE_RELAY_SETTINGS`). The
-lease door is on and the spawn grants are enforced, as live's hub held them. The three build doors (`grantDoor`,
-`lootDoor`, `groundGate`) are on, since the box serves one build. `grantRoll` and `grantStrip` stay off: the strip
-hid honest players' monsters. A setting a developer or the staff page's Settings tab sets later wins over its var.
+**Live's run-time relay settings.** A developer's `/relay` settings live in the hub's storage, which moves to the box
+only with the hub's copy (`Live-Move.md`). Live's relay config therefore also sets five of them as vars
+(`realmConfigs.mjs` `LIVE_RELAY_SETTINGS`). The lease door is on and the spawn grants are enforced, as live's hub held
+them. The three build doors (`grantDoor`, `lootDoor`, `groundGate`) are on, since the box serves one build.
+`grantRoll` and `grantStrip` stay off: the strip hid honest players' monsters. A setting the hub holds, from the copy,
+a developer or the staff page's Settings tab, wins over its var.
 
 **Live's secrets** are the ones Cloudflare's account deploy puts on the Worker: the Discord bot's token, Patreon's
 two, Stripe's two and `ANTHROPIC_API_KEY`. The `live-secrets` workflow, run by hand, sends them with the Discord
