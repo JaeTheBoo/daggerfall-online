@@ -192,6 +192,6 @@ test('DISCORD-SETUP: live\'s box runs it after each deploy, the token from the a
   assert.match(point, /\nrunuser -u dfo -- node tools\/discordModCommands\.mjs --setup\n/, 'the token in the environment alone');
   assert.doesNotMatch(point, /echo[^\n]*\$\{?DISCORD_BOT_TOKEN|--token/, 'never echoed, never an argument');
   const stack = readFileSync(new URL('../../infra/realm/realm-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-  assert.match(stack, /if \[ "\$REALM" = live \] && \[ -z "\$VAULT_AT" \]; then\n[^\n]*\n\s+bash "\$APP\/infra\/beta\/discord-point\.sh" \|\| echo/, 'after each live deploy, a refusal only reported');
+  assert.match(stack, /if \[ "\$REALM" = live \] && \[ -z "\$VAULT_AT" \]; then\n[^\n]*\n\s+bash "\$APP\/infra\/realm\/discord-point\.sh" \|\| echo/, 'after each live deploy, a refusal only reported');
   assert.ok(stack.indexOf('discord-point.sh') > stack.indexOf('== FAILED: the account service answered'), 'once every service answered');
 });

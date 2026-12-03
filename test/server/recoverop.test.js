@@ -152,7 +152,7 @@ test('RECOVER-OP the workflow: run by hand only, its inputs reach the scripts as
   assert.match(wf, /\nconcurrency:\n {2}group: account-recovery\n {2}cancel-in-progress: false\n/);
   assert.match(wf, /\npermissions:\n {2}contents: read\n/);
   assert.doesNotMatch(wf, /wrangler|CLOUDFLARE|d1 create|migrations apply/, 'nothing of Cloudflare');
-  assert.match(wf, /\n {10}DOOR_KEY: \$\{\{ secrets\.LIVE_OPERATION_SSH_KEY \}\}\n {8}run: \|\n {10}set -euo pipefail\n {10}out=\$\(bash infra\/beta\/operation-call\.sh account-recovery reissue HANDLE HASH\)\n/);
+  assert.match(wf, /\n {10}DOOR_KEY: \$\{\{ secrets\.LIVE_OPERATION_SSH_KEY \}\}\n {8}run: \|\n {10}set -euo pipefail\n {10}out=\$\(bash infra\/realm\/operation-call\.sh account-recovery reissue HANDLE HASH\)\n/);
   assert.match(wf, /if \[ "\$n" != "1" \]; then\n\s+echo "::error::no registered account is named \$HANDLE - nothing was changed"\n\s+exit 1/);
   assert.match(wf, /never the code itself/);
 });

@@ -245,7 +245,7 @@ test('every hand-run workflow that asks the door names a step the door knows and
   for (const name of workflows) {
     const text = read(`.github/workflows/${name}.yml`);
     assert.doesNotMatch(text, /CLOUDFLARE_API_TOKEN|wrangler/, `${name}.yml`);
-    const calls = [...text.matchAll(/bash infra\/beta\/operation-call\.sh ([a-z-]+) ([a-z]+)((?: [A-Z]+)*)\)/g)];
+    const calls = [...text.matchAll(/bash infra\/realm\/operation-call\.sh ([a-z-]+) ([a-z]+)((?: [A-Z]+)*)\)/g)];
     assert.ok(calls.length > 0, `${name}.yml asks the door`);
     for (const [, operation, step, names] of calls) {
       assert.equal(operation, name, `${name}.yml asks for its own operation`);
