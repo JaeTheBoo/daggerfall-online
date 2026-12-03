@@ -51,8 +51,11 @@ authors' edits over the player's own MAPS.BSA and BLOCKS.BSA (`02-Formats/World-
   value."; 34 of Arkay's standalone temples, whose mod layout has no house for a quest to seat anyone in, stay
   Daggerfall's own (`CURATED_CLASSIC`); the roadside taverns whose mod blocks hold no tavern keep Daggerfall's.
 - Untouched: dungeons, graveyards, poor homes, covens, cults and the two ship pixels.
-- Tamriel: the mods rebuild the Bay's towns only. The towns past the Bay are the port's own (`Urban-Fabric.md`,
-  `Town-Shapes.md`).
+- Tamriel: the mods rebuild the Bay's towns. The towns past the Bay are the port's own (`Urban-Fabric.md`,
+  `Town-Shapes.md`), but they are laid out from Daggerfall's blocks, so a pack that carries one of a town's blocks
+  changes that town too. Such a town has no location key and no pin. Its building rooms are keyed with each loaded pack
+  that carries a block of its grid (`layoutStampOfVisit`), and the judge reads the building under the same packs
+  (`game-server/src/madeBuildings.js`).
 
 ## Daggerfall Unity
 
@@ -69,6 +72,8 @@ the floor-checked interior landing and the curated classic towns.
 - `test/formats/worldData/wd3_pack.test.js` - the packs; with ARENA2 every file rebuilt exactly
 - `test/systems/wd3_door.test.js` - priority, the door, pinned towns, the loader
 - `test/systems/wd3_layoutPins.test.js` - stamps, pins, cached scenes and discoveries
+- `test/server/gameserver_madetownlayout.test.js` - with ARENA2, Alinor's Mages Guild under Beautiful Cities, keyed
+  by the page and read by the judge
 - `test/net/wd3_online.test.js` - the service's layouts and the room's switches
 - `test/world/wd3_standins.test.js` - every stand-in; with ARENA2 both packs' coverage
 - `test/world/fb1003c_citywall.test.js` - the city walls' corners
