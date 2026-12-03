@@ -310,7 +310,9 @@ test("in play, a refusal the service could not renew opens the sign-in card over
     // the game's return page, on this same device, collects it with the pass Discord's way back sent on
     await collectReturn({ storage, hash: new URL(res.headers.get('location') ?? '').hash, nowMs: Date.now(), finish: (body) => finishAt((u, i) => S.fetch(u, i), BASE, body) });
     waits.shift()?.();
-    for (let i = 0; i < 500 && prompt.shown; i++) await new Promise((r) => setImmediate(r));
+    // by the clock, not by turns: the sign-in's WebCrypto work outlasts any fixed count of turns on a loaded runner
+    const giveUpAt = Date.now() + 10_000;
+    while (prompt.shown && Date.now() < giveUpAt) await new Promise((resolve) => setTimeout(resolve, 5));
     assert.equal(prompt.shown, false, 'the card closed once signed in');
     assert.equal(doc.body.children.length, 0);
     const now = storedSession(storage);
