@@ -46,7 +46,8 @@ device's report. Context is kept in its shape only (update number, build hash, `
 
 - Readers are `REPORT_READER_HANDLES` in `server-account/wrangler.toml`, read at every call
   (`server-account/src/reports.js` `isReportReader`). Being a developer or moderator gives no access; every extra
-  reader is one more person who could use an exploit before it is fixed. An empty list is valid.
+  reader is one more person who could use an exploit before it is fixed. An empty list is valid. Where Discord
+  signs players in, the list grants nothing and Discord's admin role reads them.
 - Reports are never read in an Actions log: the repository and its workflow logs are public. Readers read in the game.
 - Bounds, shared by both ends (`src/net/reportLaw.js`): title `REPORT_SUBJECT_MIN`..`MAX` (3-80), words
   `REPORT_WORDS_MIN`..`MAX` (10-3,000), counted in code points. `REPORT_SEND_MAX` (5) an hour (`report-rate`, 429),

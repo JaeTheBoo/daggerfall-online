@@ -1293,7 +1293,7 @@ const service = {
       // where Discord is the only way in, an account acts only while Discord's word on its role is fresh; it may still sign
       // out. Beside the password, a word gone stale and not renewed takes back only the powers its roles gave
       const discordWay = path !== '/v1/auth/logout' ? discordLoginOf(env) : null;
-      const discordNo = discordWay?.only ? await discordGate(ctx, discordWay, who.player.id) : null;
+      const discordNo = discordWay?.only ? await discordGate(ctx, discordWay, who.player) : null;
       if (discordNo) return json(discordNo, 403, origin);
       if (discordWay && !discordWay.only) await discordWordKept(ctx, discordWay, who.player);
       // SAFE4: A BANNED ACCOUNT ACTS IN NOTHING - no token (so no room), no save, no trade - and is told until when, and why,

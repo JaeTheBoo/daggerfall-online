@@ -11,9 +11,9 @@
 //    handle and the second it was made (staffWords). A signature works once (`last_ts`) and only within STAFF_SIG_S
 //    of the service's clock.
 // 3. The roles, asked fresh on every request (titles.js): Admin is a developer, Moderator anyone canModerate lets in.
-//    Where Discord signs players in, no handle list grants a role (titles.js powerList): Admin is Discord's admin role.
-//    An Admin may also remove a Moderator the panel once added (`players.staff_mod`), never one the config names, and
-//    adds none: Moderators are to come from a Discord role. Where Discord signs players in, each act asks the role anew.
+//    Where Discord signs players in, every role is a Discord role (titles.js): no handle list and no `staff_mod`
+//    grants one, the password doors are shut (passwordDoorsShut), and each act asks the role anew.
+//    Elsewhere an Admin may remove a Moderator the panel once added (`players.staff_mod`), never one the config names.
 // A key is bound to the account AND the handle it was registered under, so a rename that hands a listed handle to
 // another account (0134) hands it no way in. A key forgotten or cut is REVOKED, never deleted: its row stays, so it never
 // signs in again and its spent seconds stay spent - an owner's config key too, which the config cannot bring back.
@@ -43,7 +43,7 @@
 // write than a wrong one - a clock to guess a password by, from as many addresses as an attacker holds.
 import { verifyPassword, mintRecoveryCode, canonicalCode } from './password.js';
 import { mintId, mintSecret, hashSecret, displayName, overRate, clearRate, overAccountRate } from './accounts.js';
-import { isDeveloper, canModerate, developerHandles, moderatorHandles, powerList, staffSuspended, tierList, MOD_TIERS } from './titles.js';
+import { isDeveloper, canModerate, developerHandles, moderatorHandles, powerList, staffSuspended, tierList, MOD_TIERS, discordGivesPowers } from './titles.js';
 import { isBanned, pushLaw, staffCutOrder } from './sanctions.js';
 import { staffCases, CASE_ROUTES } from './staffCases.js';
 import { staffDesk, DESK_ROUTES } from './staffDesk.js';   // STAFF-PANEL3-DESK: notes, the watchlist, your settings, and the Admins' notice, scorecard and reported notes
@@ -244,7 +244,7 @@ export async function staffDiscordRefusal(ctx, env, player, { act = false, fresh
   const staffWord = { ...discord, freshS: Math.min(discord.freshS, held) };
   const link = await ctx.db.prepare('SELECT checked_at FROM discord_signins WHERE player = ?').bind(player.id).first();
   if (link && link.checked_at + staffWord.freshS >= ctx.nowS) return null;
-  const refusal = await discordGate(ctx, staffWord, player.id);
+  const refusal = await discordGate(ctx, staffWord, player);
   if (refusal?.error === 'discord-again') {
     // a token still kept, held off after Discord did not answer, is a wait; a token gone is a sign-in again
     const kept = await (ctx.primary ?? ctx.db).prepare('SELECT refresh IS NOT NULL AS kept, renew_after FROM discord_signins WHERE player = ?').bind(player.id).first();
@@ -350,11 +350,18 @@ export async function refused(/** @type {any} */ ctx, /** @type {any} */ player,
 }
 
 /**
+ * Whether the password doors (login and enrol) are shut: where Discord signs players in, a staff session comes from
+ * the staff site's Discord door alone, so no password, copied key or account flag opens one. @param {any} env
+ */
+export const passwordDoorsShut = (env) => discordGivesPowers(env);
+
+/**
  * POST /v1/staff/login { handle, password, pub, ts, sig }
  *   -> { session, role, handle, owner, idleS, expiresAt, keyId }
  * `pub` the extension's public key, `sig` its signature over staffWords('login', handle, ts).
  */
 export async function staffLogin(ctx, env, /** @type {any} */ body, /** @type {string} */ ip) {
+  if (passwordDoorsShut(env)) return { error: 'discord-only' };
   const p = await passwordStep(ctx, env, body, ip);
   if ('error' in p) return p;
   const { player, role, lc, ok } = p;
@@ -393,6 +400,7 @@ export async function staffLogin(ctx, env, /** @type {any} */ body, /** @type {s
  * extension holds its private half - and a session opened. The invite is spent.
  */
 export async function staffEnroll(ctx, env, /** @type {any} */ body, /** @type {string} */ ip) {
+  if (passwordDoorsShut(env)) return { error: 'discord-only' };
   const p = await passwordStep(ctx, env, body, ip);
   if ('error' in p) return p;
   const { player, role, lc, ok } = p;

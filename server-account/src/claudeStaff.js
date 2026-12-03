@@ -12,7 +12,7 @@ import { claimHeldSql } from './safety.js';
 import { NET_REFUSED_HIGH } from './staffNet.js';
 import { monstersRanked } from './staffMonsters.js';
 import { reactionSummary, REACT_PATTERN } from './staffReactions.js';
-import { powerList } from './titles.js';
+import { powerList, discordAdmin } from './titles.js';
 import { PLAY_GRACE_S } from '../../src/net/playClock.js';
 
 export const CLAUDE_KINDS = Object.freeze(['report', 'bot-ring', 'net', 'monster', 'dupe', 'gains', 'hold', 'reactions']);
@@ -56,8 +56,10 @@ const whole = (/** @type {any} */ raw, /** @type {number} */ dflt) => {
 export const claudeDailyMax = (env) => whole(env?.CLAUDE_STAFF_DAILY_MAX, CLAUDE_DAILY_DEFAULT);
 /** @param {any} env */
 export const claudeQuietMin = (env) => whole(env?.CLAUDE_STAFF_QUIET_MIN, CLAUDE_QUIET_MIN_DEFAULT);
-/** Whether a handle is one the order list names (members who decide suggestions). @param {any} env @param {any} player */
-export const isClaudeOrder = (env, player) => typeof player?.handle === 'string' && powerList(env, 'CLAUDE_ORDER_HANDLES').has(player.handle.toLowerCase());
+/** Whether a member decides suggestions: a handle the order list names, or, where Discord signs players in and the
+ *  list grants nothing, Discord's admin role (titles.js discordAdmin). @param {any} env @param {any} player */
+export const isClaudeOrder = (env, player) =>
+  typeof player?.handle === 'string' && (discordAdmin(player, env) || powerList(env, 'CLAUDE_ORDER_HANDLES').has(player.handle.toLowerCase()));
 
 // ── THE BOT-RING QUERY: no model needed to find a candidate. All three signals, or none. ──
 /** How far back trades and harvests are read, s. */

@@ -2,7 +2,7 @@
   {
     "name": "DF-gate-never-renews",
     "file": "server-account/src/discordLogin.js",
-    "old": "  return (await discordRenew(ctx, word, playerId, outbound)) ? null : { error: 'discord-again' };",
+    "old": "  if (!(await discordRenew(ctx, word, playerId, outbound))) return { error: 'discord-again' };",
     "new": "  return { error: 'discord-again' };",
     "tests": [
       "test/server/discordrenew.test.js"

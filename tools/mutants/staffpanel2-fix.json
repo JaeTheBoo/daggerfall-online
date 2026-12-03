@@ -343,8 +343,8 @@
   {
     "name": "STAFF-PANEL2-FIX-mod-while-cut",
     "file": "server-account/src/titles.js",
-    "old": "  !staffSuspended(player) &&\n  (moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);",
-    "new": "  (moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);",
+    "old": "  !staffSuspended(player) &&\n  (env?.DISCORD_LOGIN === 'only'",
+    "new": "  (env?.DISCORD_LOGIN === 'only'",
     "why": "a Moderator cut off still moderates",
     "tests": [
       "test/server/staffpanel2fix.test.js"

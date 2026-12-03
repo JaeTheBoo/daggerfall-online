@@ -1,7 +1,8 @@
 // @ts-check
 // What each staff position may see and do on the staff page (DISCORD_STAFF_ROLES names each one's Discord role). An
 // Admin holds every grant. A part no grant of a position names is shut to it: the service refuses its doors
-// (server-account/src/staffAccess.js) and the page leaves it out (staff/app/staffMain.js). No grant is a game power.
+// (server-account/src/staffAccess.js) and the page leaves it out (staff/app/staffMain.js). The game never reads a
+// grant: where a position is a power there, it reads the role (server-account/src/titles.js holdsDiscordPosition).
 
 /** Every grant there is: the tabs, the Characters tab's cards, a character's page and the acts there, one each. */
 export const STAFF_GRANTS = Object.freeze([

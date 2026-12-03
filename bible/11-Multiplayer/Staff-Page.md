@@ -187,9 +187,9 @@ once. A sign-in the game began is never taken here, and one begun here never ope
 **Who it lets in.** The door is a path only where Discord signs players in and its roles are read, its settings are
 whole and `STAFF_DISCORD_PAGE` is an https page; else it answers 404. Each sign-in reads Discord's word on the role anew. An
 Admin (`staff.js` `staffRole`; here Discord's admin role alone, since no handle list grants a role), or a member who
-holds a staff position, gets an ordinary staff session: 30 minutes idle, 8 hours at most. A Moderator no position
-names gets `staff-admin`, written down as a refused sign-in. An account no list names, a banned one, the suggestions account and a Discord
-account no game account stands behind get `staff-login`: the door makes no account. Discord's own refusals pass
+holds a staff position, gets an ordinary staff session: 30 minutes idle, 8 hours at most. Here a Moderator is the
+Moderator role, which is a position, and `staff_mod` makes none. Anyone else, a banned account, the suggestions
+account and a Discord account no game account stands behind get `staff-login`: the door makes no account. Discord's own refusals pass
 through. Every staff door asks Discord again once its word is 15 minutes old (`STAFF_DISCORD_FRESH_S`), and so does
 the game for an account with a staff power.
 
@@ -216,7 +216,8 @@ of staff ends the session at the service.
 ## Staff positions
 
 **What a position is.** A Discord role the config names as one (`DISCORD_STAFF_ROLES`, `position:roleId` pairs). It
-opens parts of the staff page and gives no power in the game. One table says what each position may see and do
+opens parts of the staff page. Two are powers in the game as well: `moderator` moderates and `events` is Dungeon
+Master (`titles.js` `holdsDiscordPosition`). One table says what each position may see and do
 (`src/net/staffGrants.js`): the service reads it to let a request through, and the page to draw only what the session
 may use. A part no grant names is shut. Where Discord is the only way in, each position's role must also be one
 that gets in (`DISCORD_LOGIN_ROLES`).
