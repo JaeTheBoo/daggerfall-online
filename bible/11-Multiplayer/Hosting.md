@@ -149,6 +149,12 @@ client secret through the box's door (The Discord client secret, below). It find
 `LIVE_BOX_HOST_KEY`, and logs in with `LIVE_DOOR_SSH_KEY`, a key of live's own. A secret the repository does not hold
 is left as the box has it. The door takes those six only on a box that serves live.
 
+**The herald's webhook.** The relay posts every herald card through one Discord webhook, `GATE_DISCORD_WEBHOOK`, which
+Cloudflare kept on the relay's Worker. Without it the relay posts nothing. `live-secrets` sends it too, and the door
+writes it into the relay's secrets file, on live alone. The door does not restart the relay, since a restart drops
+every player. The relay reads the file at its next start, and the next deploy restarts it, since the file changed. The
+workflow's `restart_relay` box restarts it at once. The relay's other secret, `GATE_SIGNING_KEY`, is the box's own.
+
 **Live's Discord bot** answers at `https://accounts.daggerfalljs.dev/v1/discord/interactions`. `discord-point.sh`
 points the bot's application there and writes its commands, as Cloudflare's deploy does each time
 (`tools/discordModCommands.mjs --setup`). `realm-stack.sh` runs it after each live deploy. Discord asks the service

@@ -17,6 +17,7 @@ const commandScript = door.slice(door.indexOf("<<'PUT'\n") + "<<'PUT'\n".length,
 /** The names a bash array line of the command lists. */
 const arrayOf = (name) => (new RegExp(`^${name}=\\(([^)]*)\\)$`, 'm').exec(commandScript)?.[1] ?? '').split(' ').filter(Boolean);
 const LIVE_ONLY = arrayOf('LIVE_ONLY');
+const RELAY_LIVE_ONLY = arrayOf('RELAY_LIVE_ONLY');
 
 test('the door: its key runs one command with nothing else open, sudo lets the account run that command alone, and root owns the key line', () => {
   assert.ok(commandPath?.startsWith('/usr/local/sbin/'), 'the command lives outside the checkout the dfo user owns');
@@ -29,14 +30,16 @@ test('the door: its key runs one command with nothing else open, sudo lets the a
 test('the command: a secret is written to the file and printed nowhere, and every check comes before a write', () => {
   // `${!said[*]}` is the names alone; `${said[...]}`, `$value` and `$line` hold a secret
   const prints = commandScript.split('\n').filter((line) => /\b(?:echo|printf)\b[^;\n]*(?:\$\{said\[|\$\{?(?:value|line)\b)/.test(line));
-  assert.deepEqual(prints, [`  printf '%s=%s\\n' "$name" "\${said[$name]}" >> "$tmp"`]);
+  assert.deepEqual(prints, [`    printf '%s=%s\\n' "$name" "\${said[$name]}" >> "$tmp"`]);
   assert.ok(commandScript.lastIndexOf('nothing changed"; exit 1') < commandScript.indexOf('mktemp'), 'every check comes before a write');
-  assert.match(commandScript, /chmod 600 "\$tmp"\nmv "\$tmp" "\$ENV_FILE"/, 'the file is whole and private before it takes the old one\'s place');
+  assert.match(commandScript, /chmod 600 "\$tmp"\n {2}mv "\$tmp" "\$file"/, 'the file is whole and private before it takes the old one\'s place');
   assert.deepEqual(arrayOf('EVERY_REALM'), ['DISCORD_CLIENT_SECRET']);
 });
 
-test('the secrets live takes are the six Cloudflare\'s Worker held: the Discord bot\'s token, Patreon\'s two, Stripe\'s two and the reviewer\'s key', () => {
+test('the secrets live takes are the ones Cloudflare\'s Workers held that the box makes none of: the account service\'s six and the relay\'s herald webhook', () => {
   assert.deepEqual([...LIVE_ONLY].sort(), ['ANTHROPIC_API_KEY', 'DISCORD_BOT_TOKEN', 'PATREON_CLIENT_SECRET', 'PATREON_WEBHOOK_SECRET', 'STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']);
+  // the relay's other secret, GATE_SIGNING_KEY, and the account service's keys are the box's own (realm-stack.sh)
+  assert.deepEqual(RELAY_LIVE_ONLY, ['GATE_DISCORD_WEBHOOK']);
 });
 
 test('the workflows: run by hand, each logs in as the door\'s account with the box\'s host key checked, runs no action, and echoes no secret', () => {
@@ -52,25 +55,40 @@ test('the workflows: run by hand, each logs in as the door\'s account with the b
   assert.match(live, /BOX_HOST: \$\{\{ vars\.LIVE_BOX_HOST \}\}/, "live's own box");
   assert.match(live, /DOOR_KEY: \$\{\{ secrets\.LIVE_DOOR_SSH_KEY \}\}/, "live's own door key");
   const sent = /^\s+names=\(([^)]*)\)$/m.exec(live)?.[1].split(' ') ?? [];
-  assert.deepEqual(sent, [...arrayOf('EVERY_REALM'), ...LIVE_ONLY], 'it sends what the door takes');
+  assert.deepEqual(sent, [...arrayOf('EVERY_REALM'), ...LIVE_ONLY, ...RELAY_LIVE_ONLY], 'it sends what the door takes');
   for (const name of sent) assert.match(live, new RegExp(`^ {10}${name}: \\$\\{\\{ secrets\\.${name} \\}\\}$`, 'm'), name);
+  // the relay restarts only when asked, never by default: a restart drops every player
+  assert.match(live, /^ {6}restart_relay:\n {8}description: "[^"]*drops every player[^"]*"\n {8}type: boolean\n {8}default: false$/m);
+  assert.match(live, /if \[ "\$RESTART_RELAY" = true \]; then printf 'RESTART_RELAY=now\\n'; fi/);
 });
 
 const bashMissing = spawnSync('bash', ['--version']).status !== 0 && 'no bash here';
 
-/** Runs the command on a made-up box serving REALM, with INPUT on its input. */
-function runCommand(realm, input, start = 'KEPT=1\nDISCORD_CLIENT_SECRET=old-old-old-old-old\n') {
+/**
+ * Runs the command on a made-up box serving REALM, with INPUT on its input: `start` the account service's file,
+ * `relayStart` the relay's (none when null). Answers its exit, its words, both files after, and the units it restarted.
+ */
+function runCommand(realm, input, start = 'KEPT=1\nDISCORD_CLIENT_SECRET=old-old-old-old-old\n', relayStart = 'RELAY_PEER_KEY=peer\n') {
   const box = mkdtempSync(join(tmpdir(), 'secret-door-')).replace(/\\/g, '/');
   try {
     mkdirSync(`${box}/srv/dfo/${realm}/secrets`, { recursive: true });
     writeFileSync(`${box}/srv/dfo/realm`, `${realm}\n`);
     writeFileSync(`${box}/srv/dfo/${realm}/secrets/account.env`, start);
+    if (relayStart !== null) writeFileSync(`${box}/srv/dfo/${realm}/secrets/relay.env`, relayStart);
+    writeFileSync(`${box}/restarts`, '');
     // chown and systemctl stand in for the box's own, as functions the command calls before any program.
-    const standIns = 'chown() { :; }\nsystemctl() { if [ "$1" = is-active ]; then echo active; fi; }\n';
+    const standIns = `chown() { :; }\nsystemctl() { if [ "$1" = is-active ]; then echo active; else echo "$2" >> '${box}/restarts'; fi; }\n`;
     const script = commandScript.replace('set -euo pipefail\n', `set -euo pipefail\n${standIns}`).replaceAll('/srv/dfo/', `${box}/srv/dfo/`);
     writeFileSync(`${box}/put.sh`, script);
     const r = spawnSync('bash', [`${box}/put.sh`], { input, encoding: 'utf8' });
-    return { status: r.status, out: `${r.stdout}${r.stderr}`, file: readFileSync(`${box}/srv/dfo/${realm}/secrets/account.env`, 'utf8') };
+    const relayPath = `${box}/srv/dfo/${realm}/secrets/relay.env`;
+    return {
+      status: r.status,
+      out: `${r.stdout}${r.stderr}`,
+      file: readFileSync(`${box}/srv/dfo/${realm}/secrets/account.env`, 'utf8'),
+      relayFile: relayStart === null ? null : readFileSync(relayPath, 'utf8'),
+      restarts: readFileSync(`${box}/restarts`, 'utf8').split('\n').filter(Boolean),
+    };
   } finally {
     rmSync(box, { recursive: true, force: true });
   }
@@ -102,4 +120,41 @@ test("the command: live takes its secrets by name, keeps the file's other lines,
   const twice = runCommand('live', 'DISCORD_BOT_TOKEN=abcdefghijklmnopqrst\nDISCORD_BOT_TOKEN=abcdefghijklmnopqrsu\n');
   assert.match(twice.out, /DISCORD_BOT_TOKEN came twice: nothing changed/);
   assert.equal(runCommand('live', '').status, 1, 'nothing read, nothing changed');
+});
+
+test("the command: live takes the relay's herald webhook into the relay's file, restarts the relay only when asked, and the beta takes none", { skip: bashMissing }, () => {
+  const hook = 'https://discord.com/api/webhooks/123456789012345678/AbC-dEf_GhI-jkl';
+  // with a secret of the account service's: each file takes its own, and the account service restarts at once
+  const both = runCommand('live', `DISCORD_BOT_TOKEN=abcdefghijklmnopqrst\nGATE_DISCORD_WEBHOOK=${hook}\n`);
+  assert.equal(both.status, 0, both.out);
+  assert.equal(both.relayFile, `RELAY_PEER_KEY=peer\nGATE_DISCORD_WEBHOOK=${hook}\n`);
+  assert.doesNotMatch(both.file, /GATE_DISCORD_WEBHOOK/, "the webhook is the relay's alone");
+  assert.deepEqual(both.restarts, ['dfo-live-accounts'], 'the relay waits for its next start');
+  assert.match(both.out, /the live relay reads it at its next start/);
+  assert.doesNotMatch(both.out, /AbC-dEf|webhooks\/1/, 'the webhook is printed nowhere');
+  // alone, and asked to restart: the relay restarts, the account service does not
+  const now = runCommand('live', `GATE_DISCORD_WEBHOOK=${hook}\nRESTART_RELAY=now\n`, 'KEPT=1\n', `GATE_DISCORD_WEBHOOK=${hook.replace('AbC', 'Old')}\n`);
+  assert.equal(now.status, 0, now.out);
+  assert.equal(now.relayFile, `GATE_DISCORD_WEBHOOK=${hook}\n`, 'the old webhook is replaced, not doubled');
+  assert.equal(now.file, 'KEPT=1\n');
+  assert.deepEqual(now.restarts, ['dfo-live-relay.target']);
+  // refused, each changing nothing: a URL that is no Discord webhook, a restart with no webhook, a restart word not
+  // `now`, a box with no relay, and the beta
+  const refusals = [
+    ['live', 'GATE_DISCORD_WEBHOOK=https://example.com/api/webhooks/1/abc\n', /not a value its service gives/],
+    ['live', 'DISCORD_BOT_TOKEN=abcdefghijklmnopqrst\nRESTART_RELAY=now\n', /RESTART_RELAY=now came with no relay secret/],
+    ['live', `GATE_DISCORD_WEBHOOK=${hook}\nRESTART_RELAY=yes\n`, /RESTART_RELAY is now or absent/],
+    ['beta', `GATE_DISCORD_WEBHOOK=${hook}\n`, /the beta realm takes no GATE_DISCORD_WEBHOOK here/],
+    ['beta', 'abcdefghijklmnop_-QRST\nRESTART_RELAY=now\n', /the beta realm takes no RESTART_RELAY here/],
+  ];
+  for (const [realm, input, why] of refusals) {
+    const refused = runCommand(realm, input);
+    assert.equal(refused.status, 1, input);
+    assert.match(refused.out, why, input);
+    assert.deepEqual([refused.relayFile, refused.restarts], ['RELAY_PEER_KEY=peer\n', []], input);
+  }
+  const noRelay = runCommand('live', `GATE_DISCORD_WEBHOOK=${hook}\n`, 'KEPT=1\n', null);
+  assert.equal(noRelay.status, 1);
+  assert.match(noRelay.out, /the relay does not run on this box: nothing changed/);
+  assert.deepEqual(noRelay.restarts, []);
 });
