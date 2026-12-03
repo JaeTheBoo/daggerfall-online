@@ -134,7 +134,7 @@ test('deploy.yml: the box takes the commit after the verify, and after the 500-s
   assert.match(sweep, /if: needs\.relay\.outputs\.moving == 'true'\n/);
   assert.match(sweep, /uses: \.\/\.github\/workflows\/eg-sweep\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.main\.outputs\.sha \}\}\n {6}seeds: 500\n/);
   const box = job('box');
-  assert.match(box, /needs: \[main, verify, relay, sweep\]\n/);
+  assert.match(box, /needs: \[main, verify, relay, sweep, parts\]\n/);
   assert.ok(box.includes("needs.verify.result == 'success' && needs.relay.result == 'success' && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped')"), 'a verify that passed, and a sweep that passed or was not needed');
   assert.match(job('deploy'), /needs: \[verify, site, box\]\n/, 'the site is published once the box serves the commit');
   const release = read('.github/workflows/release-desktop.yml');

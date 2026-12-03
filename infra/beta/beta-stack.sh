@@ -155,9 +155,9 @@ while read -r name file takes; do
   said=${!name:-}
   [[ -z "$said" || "$said" =~ ^($takes)$ ]] || { echo "$name is $takes, not $said"; exit 1; }
 done <<< "$LAWS"
-# Whether the game server seats a page of the build it runs alone (game-server/src/pageGate.js): on names this
-# checkout's commit in GS_BUILD, again on every run while it is on, and off takes the name out, so a page of any build
-# is seated. Left unset, the game server's file keeps what it holds; with none there, off.
+# Whether the game server seats a page of one build alone (game-server/src/pageGate.js): on names the served page's
+# commit in GS_BUILD, again on every run while it is on, and off takes the name out, so a page of any build is seated.
+# Left unset, the game server's file keeps what it holds; with none there, off.
 PAGE_GATE=${PAGE_GATE:-}
 case "$PAGE_GATE" in '' | off | on) ;; *) echo "PAGE_GATE is off or on, not $PAGE_GATE"; exit 1 ;; esac
 WORKERD=$APP/server/node_modules/@cloudflare/workerd-linux-64/bin/workerd
@@ -350,8 +350,11 @@ if [ -z "$VAULT_AT" ]; then
     sudo -u dfo -H env N="${said%%=*}" V="${said#*=}" F="$REALM_DIR/secrets/account.env" bash -euo pipefail -c 'sed -i "/^$N=/d" "$F"; printf "%s=%s\n" "$N" "$V" >> "$F"' < /dev/null
   done
 fi
-# GS_BUILD is the game server's alone to read: the commit it runs, said as dfo, which owns the checkout
-sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c 'f="$F"; on=$PAGE_GATE; if [ -z "$on" ]; then if grep -q "^GS_BUILD=" "$f"; then on=on; else on=off; fi; fi; sed -i "/^GS_BUILD=/d" "$f"; if [ "$on" = on ]; then printf "GS_BUILD=%s\n" "$(git -C /srv/dfo/app rev-parse HEAD)" >> "$f"; fi'
+# The page's build the game server seats: the commit of the page the realm serves once this deploy is done, which keeps
+# the served page while no file a page is built from changed. Without an answer it is this checkout's commit.
+PAGE_COMMIT=$(realm_page_after) || PAGE_COMMIT=$(sudo -u dfo git -C "$APP" rev-parse HEAD)
+# GS_BUILD is the game server's alone to read, said as dfo, which owns the checkout
+sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" PAGE_GATE="$PAGE_GATE" PAGE_COMMIT="$PAGE_COMMIT" bash -euo pipefail -c 'f="$F"; on=$PAGE_GATE; if [ -z "$on" ]; then if grep -q "^GS_BUILD=" "$f"; then on=on; else on=off; fi; fi; sed -i "/^GS_BUILD=/d" "$f"; if [ "$on" = on ]; then printf "GS_BUILD=%s\n" "$PAGE_COMMIT" >> "$f"; fi'
 
 echo "== the relay's judge"
 # A relay whose homes are on with no judge to ask refuses every act and boots no record, so the run stops here,

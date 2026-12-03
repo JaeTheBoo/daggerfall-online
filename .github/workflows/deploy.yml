@@ -5,6 +5,12 @@
 # (infra/beta/deploy-door.sh), which restarts only the services whose code or settings moved (beta-stack.sh). A commit
 # that moves the relay is swept with 500 seeds a band first, since the relay draws the Elite Breach's halls. The site
 # is published once the box serves the commit, and the desktop release follows a run that passed (release-desktop.yml).
+#
+# Each run deploys only the parts its files moved since the last run that passed (infra/beta/deployParts.mjs): the
+# client (the site, the box's page and the desktop release) or the server (the box's services). The box job runs for
+# either, since the box serves the page too, and restarts only the services whose files moved. A run by hand deploys
+# both parts. The verify runs on every merge all the same.
+#
 # The exact-face-atlas experiment is built separately and mounted beneath
 # /preview/exact-face-atlas/ so it can be opened on a phone without merging
 # experimental rendering code into production.
@@ -54,6 +60,56 @@ jobs:
       - id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+  # Which parts this commit moves against the newest run that passed. Each part such a run skipped was the same at both
+  # ends, so what that run's commit holds is what live runs. With no run found or no commit read, both parts move.
+  parts:
+    needs: main
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      client: ${{ steps.parts.outputs.client }}
+      server: ${{ steps.parts.outputs.server }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.main.outputs.sha }}
+          fetch-depth: 0   # the commit the last run that passed deployed, to compare with
+          filter: blob:none   # every commit and tree, but only this commit's files
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the import graph's parser; restored only, so a cache made here never stands in for the verify's own
+      - name: Cached dependencies
+        id: deps
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Install dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+      - name: The parts this commit moves
+        id: parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+          if [ "$BY_HAND" = true ]; then
+            echo "a run by hand deploys both parts"
+            printf 'client=true\nserver=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! from=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""'); then
+            echo "::warning::the last run that passed could not be read: both parts deploy"
+            from=
+          fi
+          echo "the last run that passed deployed ${from:-nothing this run can find}"
+          node infra/beta/deployParts.mjs "$from" >> "$GITHUB_OUTPUT"
+
   verify:
     needs: main
     uses: ./.github/workflows/verify.yml
@@ -97,10 +153,11 @@ jobs:
   # Live's box takes the commit through its deploy door: the key in LIVE_DEPLOY_SSH_KEY runs that one command, which
   # deploys a commit of main and restarts only what moved, waiting out a siege or a breach's trial before the relay
   # unless `force`. The deploy runs as a unit of its own there, so a cancelled run never stops one halfway. Then live
-  # must serve this commit's versions, and the shop's ways to pay are set as they are on every deploy.
+  # must serve this commit's versions, and the shop's ways to pay are set as they are on every deploy. It runs when
+  # either part moved: the box builds its page only when the client moved (beta-page.sh).
   box:
-    needs: [main, verify, relay, sweep]
-    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.relay.result == 'success' && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped') }}
+    needs: [main, verify, relay, sweep, parts]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.relay.result == 'success' && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped') && needs.parts.result == 'success' && (needs.parts.outputs.client == 'true' || needs.parts.outputs.server == 'true') }}
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 360
     defaults:
@@ -185,8 +242,10 @@ jobs:
       ref: ${{ needs.main.outputs.sha }}
       planned: ${{ needs.verify.outputs.times }}
 
+  # the site and its previews, built only when the client moved
   site:
-    needs: main
+    needs: [main, parts]
+    if: needs.parts.outputs.client == 'true'
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       account_version: ${{ steps.account.outputs.version }}

@@ -39,6 +39,14 @@ only a commit of main that is not older than the box runs, on a clean checkout. 
 live's versions from its public names, and the site is published. A commit that moves `RELAY_VERSION` is swept with
 500 seeds a band first.
 
+**What a deploy carries.** A merge deploys only the parts its files moved since the last run of `deploy.yml` that
+passed (`infra/beta/deployParts.mjs`). The client is the page, the GitHub Pages site and the desktop release. The
+server is the box's services and scripts. A module in `src/` that a service imports moves both. A file nothing is
+built from, such as the bible or a test, moves neither. A path the script cannot place moves the client. The box job
+runs for either part, since the box serves the page too. The site is built only when the client moved, and
+`release-desktop.yml` cuts a release only when the client moved since the newest release. A run by hand deploys both
+parts. The landing page's count of tests waits for the next client deploy.
+
 **What a deploy restarts.** `beta-stack.sh` restarts a service only when its code or its start settings moved, or it
 is not running. `runningCode.mjs` names the files each service runs: what its entries import, its data and the lock
 files. The stack records each service's fingerprint once every service answers, so a start that failed is restarted
@@ -78,8 +86,10 @@ relay under `run.mjs`, and no line is made. The laws the service reads (`HANDOVE
 go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites/`, where `beta-page.sh` writes the
 page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
 `beta-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`, a worktree with
-its own packages, and serves it. So the page is the services' commit, and their checkout is never touched. The page
-and the staff page answer at the realm's names once those point at the box.
+its own packages, and serves it, so the services' checkout is never touched. It keeps the served page instead when
+no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The commit the
+served page was built from is recorded in `$REALM_DIR/running/page`; delete it to have the next deploy build the page
+again. The page and the staff page answer at the realm's names once those point at the box.
 
 **The staff site.** `beta-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
@@ -453,8 +463,9 @@ memory in `GS_FEED_DIR/rooms` (`Server-Combat.md`, The keep, and Carried over a 
 reads and writes none of it.
 
 **The page's build.** `PAGE_GATE` says whether the game server seats a page of the build it runs alone: `off` or
-`on`. Under `on` the script writes `GS_BUILD`, this checkout's commit, into the game server's file as `dfo` on every
-run, so each deploy names its own. With none there, `off`. A page names its build in its hello (`bt`, from
+`on`. Under `on` the script writes `GS_BUILD` into the game server's file as `dfo` on every run: the commit of the
+page the realm serves once the deploy is done (`realm_page_after`). A deploy that keeps the page keeps its build, so
+its players are still seated. With none there, `off`. A page names its build in its hello (`bt`, from
 `src/buildTag.js`). The game server closes a page of another build with 4005 before it reads the token, and logs
 each refused build once (`game-server/src/pageGate.js`). Back out with `off`.
 

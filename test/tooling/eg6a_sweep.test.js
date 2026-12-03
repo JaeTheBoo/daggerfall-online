@@ -102,7 +102,7 @@ test('EG6a THE SWEEP IN CI: verify.yml (every deploy, and a pull request that ca
   assert.match(w, /run: node tools\/egSpanSolve\.mjs --sweep --band \$\{\{ matrix\.band \}\} --seeds \$\{\{ inputs\.seeds \|\| 500 \}\} --golden --part \$\{\{ matrix\.part \}\}\/\$\{\{ matrix\.parts \}\}\n/, 'a scheduled run (no inputs) sweeps the nightly\'s 500');
   const r = read('.github/workflows/deploy.yml');
   assert.match(r, /\n {2}sweep:\n {4}needs: \[main, relay\]\n {4}if: needs\.relay\.outputs\.moving == 'true'\n {4}uses: \.\/\.github\/workflows\/eg-sweep\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.main\.outputs\.sha \}\}\n {6}seeds: 500\n/, '500 seeds a band before a relay deploy');
-  assert.match(r, /\n {2}box:\n {4}needs: \[main, verify, relay, sweep\]\n/, 'and live\'s box waits on it');
+  assert.match(r, /\n {2}box:\n {4}needs: \[main, verify, relay, sweep, parts\]\n/, 'and live\'s box waits on it');
 });
 
 test('EG6a THE SWEEP\'S HARD COURSES (found sweeping seeds 1 to 500 of every band): a Drum\'s widest roll and a gap of 3.19 m to a round island, the jump pressed at the edge (short of it the motor falls short); a vault\'s side lane laid across the gap before a step, landed on at the step\'s height; two Rails whose travels meet, the next stood on as it slides under (mutants: the jump pressed short of the edge; the side lane refused; the Rail jumped past)', () => {
