@@ -56,12 +56,12 @@ test('PROF12 law: THE ALCHEMIST\'S LADDER (DECIDED) - a potion\'s tier its DFU p
   assert.equal(potionById(7), null);
 });
 
-test('PROF12 law: THE APOTHECARIES\' SIXTEEN (4.5) - exactly the ingredients DFU\'s twenty need and no gathering yields, each DFU\'s own in its own group, at 4.5\'s price (a fifth of DFU\'s, rounded up - pinned to itemTemplates.json), its tier its price\'s, the Essences\' family; the counter sells them bought, and only them; never gathered (COUNTER_ONLY)', () => {
+test('PROF12 law: THE APOTHECARIES\' SEVENTEEN (4.5\'s sixteen, then DFU\'s Pearl, since the sea gives the Iridescent one) - exactly the ingredients DFU\'s twenty need and no gathering yields, each DFU\'s own in its own group, at 4.5\'s price (a fifth of DFU\'s, rounded up - pinned to itemTemplates.json), its tier its price\'s, the Essences\' family; the counter sells them bought, and only them; never gathered (COUNTER_ONLY)', () => {
   const needed = [...new Set(leaf.POTION_RECIPES.flatMap((r) => r.ingredients))].sort((a, b) => a - b);
   const gathered = (t) => PLANT_GROUP_TEMPLATES.p1.includes(t) || PLANT_GROUP_TEMPLATES.p2.includes(t) || ingredientKeys(t).some((k) => !k.startsWith('reagent:'));
-  assert.deepEqual(needed.filter((t) => !gathered(t)), REAGENTS.map((r) => r.templateIndex).sort((a, b) => a - b), 'the sixteen');
-  assert.equal(REAGENTS.length, 16);
-  assert.deepEqual(REAGENTS.map((r) => [r.templateIndex, r.value]), [[33, 5], [35, 18], [37, 40], [39, 12], [42, 4], [43, 2], [49, 8], [54, 40], [58, 1], [59, 5], [60, 2], [61, 4], [62, 6], [63, 3], [64, 4], [76, 3]], '4.5\'s prices, its order');
+  assert.deepEqual(needed.filter((t) => !gathered(t)), REAGENTS.map((r) => r.templateIndex).sort((a, b) => a - b), 'the seventeen');
+  assert.equal(REAGENTS.length, 17);
+  assert.deepEqual(REAGENTS.map((r) => [r.templateIndex, r.value]), [[33, 5], [35, 18], [37, 40], [39, 12], [42, 4], [43, 2], [49, 8], [54, 40], [58, 1], [59, 5], [60, 2], [61, 4], [62, 6], [63, 3], [64, 4], [76, 3], [77, 30]], '4.5\'s prices, its order, the Pearl last');
   for (const r of REAGENTS) {
     const t = tpl(r.templateIndex);
     assert.equal(r.value, Math.ceil(t.basePrice / 5), `${t.name}: a fifth of DFU's ${t.basePrice}`);
@@ -89,7 +89,7 @@ test('PROF12 law: THE CAULDRON - every ingredient of the twenty held in the Stor
   assert.deepEqual(ingredientKeys(14), ['p1:14']);
   assert.deepEqual(ingredientKeys(32), ['p2:32']);
   assert.deepEqual([ingredientKeys(65), ingredientKeys(3), ingredientKeys(77), ingredientKeys(56), ingredientKeys(42), ingredientKeys(999)],
-    [['metal:mercury'], ['gem:diamond'], ['gem:pearl'], ['part:tooth'], ['reagent:troll-blood'], []]);
+    [['metal:mercury'], ['gem:diamond'], ['reagent:pearl'], ['part:tooth'], ['reagent:troll-blood'], []]);
   assert.deepEqual([keyTemplate('p2:16'), keyTemplate('p1:32'), keyTemplate('metal:mercury'), keyTemplate('reagent:ivory'), keyTemplate('gem:siege'), keyTemplate(null)], [16, null, 65, 76, null, null]);
   const h = potionById('healing');
   const keys = ['p1:16', 'reagent:troll-blood', 'reagent:elixir-vitae', 'metal:mercury'];
@@ -185,7 +185,7 @@ test('PROF12 law: THE APOTHECARY\'S STEP for a dish (DECIDED: a dish takes no qu
 
 // ─── AUDIT PROF12 (2026-10-03): E1, E2, A3, E3 ───────────────────────
 
-test('AUDIT PROF12 E1 law: Arcane Essence has no pack form (NO_PACK_FORM) - it sold to any shop at 32 gold a unit; the Apothecaries\' sixteen beside it in the Essences\' family still withdraw', () => {
+test('AUDIT PROF12 E1 law: Arcane Essence has no pack form (NO_PACK_FORM) - it sold to any shop at 32 gold a unit; the Apothecaries\' reagents beside it in the Essences\' family still withdraw', () => {
   assert.deepEqual([...NO_PACK_FORM], ['work:ram', ARCANE_ESSENCE.key]);
   assert.equal(withdrawable('essence:arcane'), false);
   for (const r of REAGENTS) assert.equal(withdrawable(r.key), true, r.key);

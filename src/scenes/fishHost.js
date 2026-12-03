@@ -28,7 +28,7 @@
 //   species' own item, into the pack once.
 // ═══════════════════════════════════════════════════════════════════
 import { haulKey, parseNodeKey, schoolSpots, SCHOOLS_PER_PIXEL, SCHOOL_R, pixelKey } from '../net/nodeLaw.js';
-import { FISH_KEY, actBand, PEARL, storesFullIn, goneIn, fullWordsIn } from '../net/professionLaw.js';
+import { FISH_KEY, actBand, storesFullIn, goneIn, fullWordsIn } from '../net/professionLaw.js';
 import { goodsWhere } from '../net/bagLaw.js'; // BAG1: where the haul went
 import { createFishAct } from '../systems/fishAct.js';
 import { FT, attributeAverage } from '../systems/foraging/foragingLaw.js';
@@ -117,8 +117,8 @@ export function haulId(rand = Math.random) {
 // the species a haul names, the judge's too (world/haulSpecies.js)
 export { keyRng, speciesOfHaul };
 
-/** A haul's goods in one line (GATHER-SAID): the species named, as Raw Fish - "+2 Largemouth Bass, as Raw Fish, a Pearl
- *  and Slaughterfish Scales to your Stores". */
+/** A haul's goods in one line (GATHER-SAID): the species named, as Raw Fish - "+2 Largemouth Bass, as Raw Fish, an
+ *  Iridescent Pearl and Slaughterfish Scales to your Stores". */
 export function haulLine(d, species) {
   const n = Number(d.qty) || 1;
   // a fish's name is its plural too ("2 Largemouth Bass", "2 Mackerel"), as Raw Fish's is
@@ -126,7 +126,10 @@ export function haulLine(d, species) {
     ? `${n} ${species.itemName}, as ${materialCountLabel(FISH_KEY, n)}`
     : `${n} ${materialCountLabel(FISH_KEY, n)}`;
   const goods = [fish];
-  if (d.gem) goods.push(d.gem === PEARL.key ? 'a Pearl' : `a ${materialCountLabel(d.gem, 1)}`);
+  if (d.gem) {
+    const gem = materialCountLabel(d.gem, 1);
+    goods.push(`${/^[aeiou]/i.test(gem) ? 'an' : 'a'} ${gem}`);
+  }
   if (d.extra) goods.push(materialCountLabel(d.extra, Number(d.extraQty) || 1));
   const said = goods.length > 1 ? `${goods.slice(0, -1).join(', ')} and ${goods[goods.length - 1]}` : goods[0];
   return `+${said} ${goodsWhere(d)}`; // BAG1: the bag, the pack, or an older book's Stores

@@ -39,7 +39,7 @@ import {
 import { LOOSE_ORIGIN } from '../../src/net/bagLaw.js';
 
 /** Every key a Master's work of `r` spends, and how many of each: `{ key, in, cat }` - the recipe's goods (`in`) and the
- *  catalysts (`cat`), a key both ask (a Pearl jewel's Pearl) in one row. @param {any} r */
+ *  catalysts (`cat`), a key both ask (an Iridescent Pearl jewel's pearl) in one row. @param {any} r */
 export function masterSpends(r) {
   /** @type {Map<string, { key: string, in: number, cat: number }>} */
   const by = new Map();

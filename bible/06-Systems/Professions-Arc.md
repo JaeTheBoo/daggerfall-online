@@ -62,6 +62,12 @@ Put everything in and Your Stores over the station worked there. A station draws
 A unit the service never counted is **loose**: a station may use it, but nothing made from it reaches a writ, guild
 Stores or the market.
 
+**Two pearls.** A net hauled at sea on witnessed ground may bring an **Iridescent Pearl** (`src/net/professionLaw.js`
+`PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. The jeweller sets it,
+and a Master's work and a fort ask for it. DFU's **Pearl** is another item: the Apothecaries' counter sells it with the
+other reagents (`reagent:pearl`, 30 Marks), it has its own card under Essences, and Cure Poison takes it. The two never
+stack, and neither stands in for the other.
+
 **Stations.** A station is a shop counter (paid in gold), a station placed in the player's home or guild hall (free),
 or a caravan's station for its visitor:
 
@@ -114,10 +120,10 @@ doubled for each earlier reforge of that piece.
 
 **A Master's work.** A Master may make one Legendary piece a UTC day of a wearable kind. The crafter chooses its three
 lines (at most one that procs); the service rolls their values inside the Legendary band. It spends the recipe's goods
-plus 2 Heartwood, 3 Pearls and 10 Arcane Essence. A catalyst counts only if the character gathered it or bought it on
-the market with silver (`own` or `bought`, `src/net/masterLaw.js`). One traded, looted or bought with gold never counts,
-from the pack or the Stores. The Master box names how many such units the character holds (`masterNeeds` `walled`).
-A Pearl jewel's own Pearl is a good, not a catalyst, and may be any Pearl.
+plus 2 Heartwood, 3 Iridescent Pearls and 10 Arcane Essence. A catalyst counts only if the character gathered it or
+bought it on the market with silver (`own` or `bought`, `src/net/masterLaw.js`). One traded, looted or bought with gold
+never counts, from the pack or the Stores. The Master box names how many such units the character holds (`masterNeeds`
+`walled`). An Iridescent Pearl jewel's own pearl is a good, not a catalyst, and may be any Iridescent Pearl.
 
 **Marks.** Only the account service holds Marks, and it mints them only for acts a server witnessed: Court writs,
 crafting writs, gate, raid, serpent, Elite Breach and fallen-star receipts (together at most 150 a day), Siege
@@ -154,7 +160,8 @@ an outline, or both, by the Resource highlights setting.
   Crafts).
 - **Daggerfall's items first** (Mac). A material or product is DFU's own template wherever DFU has one; new templates
   only in the reserved range 600-699, registered by `src/systems/professions/profTemplates.js`. The tools are
-  Foraging's; the Skinning Knife (603) is the one tool added.
+  Foraging's; the Skinning Knife (603) is the one tool added. One material departs from DFU's template: Fishing's
+  Iridescent Pearl (679), kept apart from DFU's Pearl so a haul never stacks with the Pearl an Alchemist sells.
 - **The Stores are the server's.** Only the service's own harvests, crafts, purchases, writ returns, counters and
   spoils enter them; a pack item the service never counted never does (`src/net/bagLaw.js`).
 - **The nodes are the clock's; yields are the service's** (`src/net/nodeLaw.js` `NODE_SALT`).

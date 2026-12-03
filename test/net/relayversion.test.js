@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world358: '5fd6546716b7e248b8f3f748b66d405c7e708bd901038936a28f9e478503f131',   // world357's relay with only its comments changed: they name the box's scripts under infra/realm, and no deleted tool
+  world359: '9c499fb56290626f87b0a0a6aeada5e5d410efac3d92fa97f8d9ed1165f5beb1',   // world358's relay whose professions law names Fishing's find the Iridescent Pearl (679) and sells DFU's Pearl at the Apothecaries' counter
+  world358:'5fd6546716b7e248b8f3f748b66d405c7e708bd901038936a28f9e478503f131',   // world357's relay with only its comments changed: they name the box's scripts under infra/realm, and no deleted tool
   world357: '30d4ba52c83f4f246bf59dea318656bcb2040553a5519482731900f1cfeb1133',   // world356's relay, whose tokens may carry the title The Prototype (net/identityToken.js TITLES)
   world356: 'e82246691e49bc23a169d3c76ced5c3064812e8f49178f0226a82999a4393f9c',   // world355's relay with main's worn-mark law beside it (src/systems/equip.js), its listed folders laid out by the formatter, the restart notice through the text core (restartSoon.js), and its comments naming the box's deploy
   world355: '55e14fa67bb112fb64777a1106eedd6862799ff6a5ebf3e73146fd83ca8edb89',   // world353's relay with the staff page's three new doors and its Settings (world353 then world354 on its branch, renumbered past world353 at the merge): staff moves, the red line and the World ring, the world block and the Abyss start, and the relay settings read and set by a signed rcfg order

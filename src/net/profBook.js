@@ -970,7 +970,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
         // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
         if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0, ...(refined.length ? { refined } : {}) };
         // MASTER-ART: a Master's work's catalysts, the counted units alone. AUDIT HORIZONTAL B6: a key its goods ask too (a
-        // Pearl jewel's Pearl) held for both after, the goods' share loose or counted - as the service holds them (masterWork.js)
+        // Iridescent Pearl jewel's pearl) held for both after, the goods' share loose or counted - as the service holds them (masterWork.js)
         const lines = Array.isArray(master) ? master.filter((x) => typeof x === 'string') : null;
         const share = (/** @type {{ key: string }} */ k) => inputs.filter((i) => i.key === k.key).reduce((n, i) => n + i.n, 0);
         const cats = lines ? await book.ensureInStores(MASTER_CATALYSTS.map((k) => ({ key: k.key, n: k.n }))) : { ok: true };

@@ -105,8 +105,8 @@
   {
     "name": "PROF10-gem-word-lower",
     "file": "src/net/recipeLaw.js",
-    "old": "    ? (GRADED_GEMS.find((g) => g.key === key)?.name ?? key[4].toUpperCase() + key.slice(5))",
-    "new": "    ? (GRADED_GEMS.find((g) => g.key === key)?.name ?? key.slice(4))",
+    "old": "    ? ([PEARL, ...GRADED_GEMS].find((g) => g.key === key)?.name ?? key[4].toUpperCase() + key.slice(5))",
+    "new": "    ? ([PEARL, ...GRADED_GEMS].find((g) => g.key === key)?.name ?? key.slice(4))",
     "tests": [
       "test/net/prof10_law.test.js",
       "test/systems/prof10_client.test.js"

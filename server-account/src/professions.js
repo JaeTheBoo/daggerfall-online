@@ -688,7 +688,7 @@ export async function harvestNode(ctx, player, env, body = {}) {
   let xpTier = /** @type {number|null} */ (null);   // HERB-XP: the tier the XP is reckoned at, where it is not the node's
   if (isHaul) {
     // PROF8: THE NET - a haul's Raw Fish, worked at the rank's own tier (Mac: "XP follows your rank"); a full net x1.5
-    // (the act's bound); a school's fish; at sea on confirmed ground a Pearl and a Slaughterfish; a trophy anywhere
+    // (the act's bound); a school's fish; at sea on confirmed ground an Iridescent Pearl and a Slaughterfish; a trophy anywhere
     tier = haulTier(rank);
     const net = netOf(act);
     clean = net.clean;

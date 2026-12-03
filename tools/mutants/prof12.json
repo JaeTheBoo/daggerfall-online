@@ -77,8 +77,8 @@
   {
     "name": "PROF12-ingredient-no-reagents",
     "file": "src/net/professionLaw.js",
-    "old": "const DFU_ROWS = new Map([...METALS, ...GEMS, PEARL, ...PARTS, ...REAGENTS].map((m) => [m.templateIndex, m]));",
-    "new": "const DFU_ROWS = new Map([...METALS, ...GEMS, PEARL, ...PARTS].map((m) => [m.templateIndex, m]));",
+    "old": "const DFU_ROWS = new Map([...METALS, ...GEMS, ...PARTS, ...REAGENTS].map((m) => [m.templateIndex, m]));",
+    "new": "const DFU_ROWS = new Map([...METALS, ...GEMS, ...PARTS].map((m) => [m.templateIndex, m]));",
     "tests": [
       "test/systems/prof12_law.test.js",
       "test/net/prof12_service.test.js"
@@ -87,10 +87,11 @@
   {
     "name": "PROF12-ingredient-no-pearl",
     "file": "src/net/professionLaw.js",
-    "old": "const DFU_ROWS = new Map([...METALS, ...GEMS, PEARL, ...PARTS, ...REAGENTS].map((m) => [m.templateIndex, m]));",
-    "new": "const DFU_ROWS = new Map([...METALS, ...GEMS, ...PARTS, ...REAGENTS].map((m) => [m.templateIndex, m]));",
+    "old": "  reagent('reagent:pearl', 'MiscellaneousIngredients2', 77, 150, 30),\n]);",
+    "new": "]);",
     "tests": [
-      "test/systems/prof12_law.test.js"
+      "test/systems/prof12_law.test.js",
+      "test/systems/iridescentpearl.test.js"
     ]
   },
   {
@@ -536,8 +537,8 @@
   {
     "name": "PROF12-reagent-no-ivory",
     "file": "src/net/professionLaw.js",
-    "old": "  reagent('reagent:ivory', 'MiscellaneousIngredients2', 76, 13, 3),\n]);",
-    "new": "]);",
+    "old": "  reagent('reagent:ivory', 'MiscellaneousIngredients2', 76, 13, 3),\n  reagent('reagent:pearl'",
+    "new": "  reagent('reagent:pearl'",
     "tests": [
       "test/systems/prof12_law.test.js"
     ]
@@ -574,8 +575,8 @@
   {
     "name": "PROF12-reagents-gathered",
     "file": "src/net/professionLaw.js",
-    "old": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map((r) => r.key)]); // PROF12: the Apothecaries' sixteen, never gathered",
-    "new": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key]); // PROF12: the Apothecaries' sixteen, never gathered",
+    "old": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map((r) => r.key)]); // the Apothecaries' reagents, never gathered",
+    "new": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key]); // the Apothecaries' reagents, never gathered",
     "tests": [
       "test/systems/prof12_law.test.js",
       "test/net/prof12_service.test.js"

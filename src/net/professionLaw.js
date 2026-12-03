@@ -250,8 +250,8 @@ const OWN_CHOICES = Object.freeze({
       spec('netter', 'Netter', "A school's haul +2 fish, not +1."),
     ),
     100: pair(
-      spec('deep-sea', 'Deep-Sea', "The sea's Pearl and Slaughterfish chances x2."),
-      spec('pearl-diver', 'Pearl Diver', 'Pearl chance x3.'),
+      spec('deep-sea', 'Deep-Sea', 'Iridescent Pearl and Slaughterfish chances x2.'),
+      spec('pearl-diver', 'Pearl Diver', 'Iridescent Pearl chance x3.'),
     ),
   }),
   smithing: Object.freeze({
@@ -604,7 +604,7 @@ export const GEM_DFU_PRICES = Object.freeze({
   amber: 100,
 });
 /** DFU's eight gems (Gems, itemTemplatesData.js, 0..7 in GEM_IDS' order), each at its price's tier (Ruby 250, Emerald
- *  425, Sapphire 375, Diamond 500, Jade 10, Turquoise 50, Malachite 25, Amber 100). The Pearl is Fishing's (PEARL, PROF8). */
+ *  425, Sapphire 375, Diamond 500, Jade 10, Turquoise 50, Malachite 25, Amber 100). The Iridescent Pearl is Fishing's (PEARL). */
 export const GEMS = Object.freeze(
   GEM_IDS.map((kind, k) => dfu(`gem:${kind}`, 'gems', gemTierOfPrice(GEM_DFU_PRICES[kind]), 'Gems', k)),
 );
@@ -653,7 +653,7 @@ export const DAEDRA_HEART = dfu('part:daedra-heart', 'hides', gemTierOfPrice(500
 export const LOOSE_ONLY_KEYS = Object.freeze([...GRADED_GEMS, DAEDRA_HEART].map((g) => g.key));
 export const looseOnly = (key) => LOOSE_ONLY_KEYS.includes(key);
 /** CLOTH-GEMS: a gem's grade by its material key - 'chipped' to 'perfect' for the graded rows, 'plain' for DFU's eight and
- *  the Pearl (and the Siege-cracked Gem, which stands in for a plain one), null for anything else. */
+ *  the Iridescent Pearl (and the Siege-cracked Gem, which stands in for a plain one), null for anything else. */
 export const gemGradeOfKey = (key) =>
   typeof key !== 'string' || !key.startsWith('gem:') ? null : (gemGrade(key.slice('gem:'.length)) ?? 'plain');
 /** DFU's Diamond's picture (TEXTURE.254 record 3), the one the Siege-cracked Gem borrows. */
@@ -964,8 +964,13 @@ export const GROUND_WHERE_WORDS = Object.freeze({ town: 'not in a settlement' })
 
 /** The catch in the Stores: Raw Fish (FOOD_KEYS), tier 1, a Mark (5.2) - the species named in the toast alone. */
 export const FISH_KEY = 'food:fish';
-/** The sea's find: DFU's Pearl (MiscellaneousIngredients2, template 77; 150 gold, so tier 5 by its price's band). */
-export const PEARL = dfu('gem:pearl', 'gems', gemTierOfPrice(150), 'MiscellaneousIngredients2', 77);
+/** DFU's Pearl's picture (TEXTURE.254 record 6), the one the Iridescent Pearl borrows. */
+export const ICON_PEARL = Object.freeze([254, 6]);
+/** The sea's find, the Iridescent Pearl: tier 5 by DFU's Pearl's 150 gold, on that Pearl's picture. Departs from DFU's
+ *  Pearl (MiscellaneousIngredients2, template 77), which this find was: a haul is an item of its own, so it never stacks
+ *  with the Pearl an Alchemist sells and holds its own card in the Stores. DFU's Pearl is the Apothecaries' (REAGENTS),
+ *  and Cure Poison takes that one. The key stays `gem:pearl`, so the Stores, listings and recipes that hold it keep it. */
+export const PEARL = made('gem:pearl', 'gems', gemTierOfPrice(150), 679, 'Iridescent Pearl', ICON_PEARL, null);
 /** A Slaughterfish in the net: its scales (PROF7's hide), and its body the heaviest haul - a fish more. */
 export const SLAUGHTERFISH_SCALES = 'hide:slaughterfish';
 /** A haul's fish before the act (PROF0 6). */
@@ -980,8 +985,8 @@ export const SCHOOL_FISH = Object.freeze({ plain: 1, netter: 2 });
  *  are counted (the harvest row's `school`, migration 0176), never every haul - an honest angler's first school after forty
  *  plain hauls was refused its fish. */
 export const SCHOOL_HAULS_DAY = 40;
-/** The finds, a haul each (5.2): at sea, on ground the witnesses confirmed, a Pearl 1 in 50 (a Pearl Diver's x3, a
- *  Deep-Sea's x2) and a Slaughterfish 1 in 100 (a Deep-Sea's x2); a trophy 1 in 200 anywhere. */
+/** The finds, a haul each (5.2): at sea, on ground the witnesses confirmed, an Iridescent Pearl 1 in 50 (a Pearl Diver's
+ *  x3, a Deep-Sea's x2) and a Slaughterfish 1 in 100 (a Deep-Sea's x2); a trophy 1 in 200 anywhere. */
 export const FISH_CHANCE = Object.freeze({
   pearl: 1 / 50,
   slaughterfish: 1 / 100,
@@ -1036,12 +1041,12 @@ export const throwM = (s) => {
 /** DFU's Ectoplasm's picture (TEXTURE.254 record 39), the one Arcane Essence borrows (4.8: "DFU Ectoplasm, tinted"). */
 export const ICON_ECTOPLASM = Object.freeze([254, 39]);
 /**
- * THE APOTHECARIES' SIXTEEN (4.5: "the sixteen DFU ingredients that DFU's potion recipes need and no gathering route
+ * THE APOTHECARIES' SEVENTEEN (4.5: "the sixteen DFU ingredients that DFU's potion recipes need and no gathering route
  * yields (FACT, POTION_RECIPES) ... at a fifth of DFU's price in Marks, rounded up"): each DFU's own ingredient in its own
- * group (itemTemplatesData.js; withdrawn, DFU's item - profItems.js mintMaterialItem), in 4.5's order, `value` its counter
- * price - 4.5's own numbers, pinned equal to a fifth of itemTemplates.json's basePrice rounded up (test/systems/prof12_law.test.js)
- * - and its tier its price's, as a body's part is (gemTierOfPrice). The Stores' family the Essences': DECIDED, the
- * alchemist's and the enchanter's goods share one filter (8's "Essences"), no new one.
+ * group (itemTemplatesData.js; withdrawn, DFU's item - profItems.js mintMaterialItem), in 4.5's order, then DFU's Pearl,
+ * which no gathering yields since the sea's find is the Iridescent Pearl (PEARL). `value` its counter price, a fifth of
+ * itemTemplates.json's basePrice rounded up (pinned, test/systems/prof12_law.test.js); its tier its price's (gemTierOfPrice).
+ * The Stores' family the Essences': DECIDED, the alchemist's and the enchanter's goods share one filter, no new one.
  */
 const reagent = (key, group, templateIndex, price, value) =>
   Object.freeze({ ...dfu(key, 'essences', gemTierOfPrice(price), group, templateIndex), value });
@@ -1062,6 +1067,7 @@ export const REAGENTS = Object.freeze([
   reagent('reagent:nectar', 'MiscellaneousIngredients1', 63, 15, 3),
   reagent('reagent:ichor', 'MiscellaneousIngredients1', 64, 20, 4),
   reagent('reagent:ivory', 'MiscellaneousIngredients2', 76, 13, 3),
+  reagent('reagent:pearl', 'MiscellaneousIngredients2', 77, 150, 30),
 ]);
 /**
  * ARCANE ESSENCE (4.8: "680 | Arcane Essence | Stores | DFU Ectoplasm, tinted"): Disenchanting's yield (9.3), the Stores'
@@ -1110,24 +1116,25 @@ export const WEAVERS_STOCK = Object.freeze([
   Object.freeze({ key: LINEN.key, marks: 2, counter: 'weavers' }),
   Object.freeze({ key: WOOL.key, marks: 3, counter: 'weavers' }),
 ]);
-/** PROF12 (PROF0 4.5): the Apothecaries' counter on the Market tab beside the Weavers' - the sixteen at their own prices
+/** PROF12 (PROF0 4.5): the Apothecaries' counter on the Market tab beside the Weavers' - the reagents at their own prices
  *  (REAGENTS' `value`), straight into the Stores, bought, never own: a Marks sink, never a purse-gold purchase. Without it
  *  the brewing act could make none of the twenty potions. */
 export const APOTHECARY_STOCK = Object.freeze(
   REAGENTS.map((r) => Object.freeze({ key: r.key, marks: /** @type {number} */ (r.value), counter: 'apothecaries' })),
 );
 /** AUDIT 32 S1 (Mac, 2026-09-30: "Whatever you think is best"): THE GOODS A COUNTER SELLS WITHOUT END that S1 judges - 4.5's
- *  Linen and Wool, and the Apothecaries' sixteen, never gathered. A recipe made wholly of them earns its craft's XP, and its
+ *  Linen and Wool, and the Apothecaries' reagents, never gathered. A recipe made wholly of them earns its craft's XP, and its
  *  first-craft bonus only where its units are the character's own (recipeLaw firstCraftPays) - CLOTH-GEMS: the loom makes
  *  Linen and Wool of the world's goods now (WEAVE_RECIPES, SPIN_RECIPES), and S1 judges the units, never the material:
  *  the character's own cloth pays, the counter's (bought) never does. The smith's stock is not among them: every one of
  *  its goods is gathered too. A counter that sells what nothing gathers adds its goods here. */
-export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map((r) => r.key)]); // PROF12: the Apothecaries' sixteen, never gathered
-/** PROF12 (Professions-Arc 37): the Stores' rows that are DFU ingredients, by template - the metals, the gems, the sea's
- *  Pearl, a body's parts and the Apothecaries' sixteen (an herb is its group's - PLANT_GROUP_TEMPLATES). FIRST-BUDGET
+export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map((r) => r.key)]); // the Apothecaries' reagents, never gathered
+/** PROF12 (Professions-Arc 37): the Stores' rows that are DFU ingredients, by template - the metals, the gems, a body's
+ *  parts and the Apothecaries' reagents (an herb is its group's - PLANT_GROUP_TEMPLATES). The Iridescent Pearl is no DFU
+ *  ingredient: DFU's Pearl is the Apothecaries' (`reagent:pearl`). FIRST-BUDGET
  *  (Professions-Arc 52) moved these three here from alchemyLaw.js, which re-exports them: the Stores' keys are this law's,
  *  and recipeLaw.js reads them to count a brew's first-makes - it cannot import alchemyLaw.js, which imports it. */
-const DFU_ROWS = new Map([...METALS, ...GEMS, PEARL, ...PARTS, ...REAGENTS].map((m) => [m.templateIndex, m]));
+const DFU_ROWS = new Map([...METALS, ...GEMS, ...PARTS, ...REAGENTS].map((m) => [m.templateIndex, m]));
 /** THE STORES' KEYS A DFU INGREDIENT IS HELD UNDER: an herb its northern and its southern (`p1:16`, `p2:16`) where its
  *  plant grows in both of DFU's groups, every other ingredient its one row's. Empty for a template the Stores never hold. */
 export function ingredientKeys(templateIndex) {

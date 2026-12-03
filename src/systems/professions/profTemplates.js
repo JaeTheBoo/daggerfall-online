@@ -56,6 +56,7 @@ import {
   HIDE_TEMPLATES,
   SKINNING_KNIFE,
   SIEGE_GEM,
+  PEARL,
   MASONRY_TEMPLATES,
   ICON_LODESTONE,
   ESSENCE_TEMPLATES,
@@ -255,6 +256,33 @@ export const SIEGE_GEM_ROW = Object.freeze({
   stackable: true,
 });
 registerCustomTemplates([SIEGE_GEM_ROW]);
+
+// ─── THE IRIDESCENT PEARL (679) ───────────────────────────────────────
+/** Fishing's find: DFU's Pearl's weight, price and picture (itemTemplates.json MiscellaneousIngredients2 77: 0.25 kg, 150
+ *  gold, TEXTURE.254 record 6) on a template of its own, so it never stacks with the Pearl an Alchemist sells. No potion
+ *  takes it, and no shelf or pile mints one: the Stores are its one door. */
+export const PEARL_ROW = Object.freeze({
+  index: PEARL.templateIndex,
+  name: PEARL.name,
+  baseWeight: 0.25,
+  hitPoints: 50,
+  capacityOrTarget: 0,
+  basePrice: 150,
+  enchantmentPoints: 0,
+  rarity: 10,
+  variants: 0,
+  drawOrderOrEffect: 0,
+  isBluntWeapon: false,
+  isLiquid: false,
+  isOneHanded: false,
+  isIngredient: false,
+  worldTextureArchive: PEARL.icon[0],
+  worldTextureRecord: PEARL.icon[1],
+  playerTextureArchive: 0,
+  playerTextureRecord: 0,
+  stackable: true,
+});
+registerCustomTemplates([PEARL_ROW]);
 
 // ─── PROF11: MORTAR AND THE SCULPTOR'S FOUR (PROF0 4.5, 4.8, 9.3: 675, 696-699) ───
 /** Mortar's row: DECIDED 1 kg (a measure of it - ten from five Rough Stone and two metals) and 2 gold (the stone's own

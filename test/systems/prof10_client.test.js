@@ -427,7 +427,7 @@ test('PROF10 items: a piece is DFU\'s own jewellery - its template and group, it
   const superior = mintPiece({ recipe: 'amulet:gold:pearl', quality: 3, seed: 7 }, PROV);
   assert.equal(rarityEligible(jewelItem(recipeById('amulet:gold:pearl'))), true, 'DFU\'s jewellery takes Loot Rarity\'s roll');
   assert.equal(superior.rarity, 'magic');
-  assert.ok(superior.name.includes('Gold Pearl Amulet') && superior.name !== 'Gold Pearl Amulet', `a Magic roll's words about the piece's own name: ${superior.name}`);
+  assert.ok(superior.name.includes('Gold Iridescent Pearl Amulet') && superior.name !== 'Gold Iridescent Pearl Amulet', `a Magic roll's words about the piece's own name: ${superior.name}`);
   assert.equal(asMinted(superior), true);
   const mw = mintPiece({ recipe: 'torc:platinum', quality: MASTERWORK, seed: 7, maker: 'Silverthorn' }, PROV);
   assert.deepEqual([mw.rarity, mw.name, itemLongName(mw), mw.enchantmentPoints], ['rare', 'Platinum Torc', 'Silverthorn\'s Platinum Torc', Math.floor(templateByIndex(138).enchantmentPoints * 1.2)]);
