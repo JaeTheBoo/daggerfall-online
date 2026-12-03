@@ -233,25 +233,25 @@
     "old": "places: process.env.GS_PLACE_FILES || null,",
     "new": "places: process.env.GS_PLACES || null,",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "SET-PLACES-written-when-unnamed",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "if [ -n \"$GS_PLACES\" ]; then",
     "new": "if true; then",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {
     "name": "SET-PLACES-a-default-law",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "GS_PLACES=${GS_PLACES:-}",
     "new": "GS_PLACES=${GS_PLACES:-on}",
     "tests": [
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {

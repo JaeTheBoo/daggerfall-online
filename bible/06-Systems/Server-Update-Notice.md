@@ -57,7 +57,7 @@ a hostile relay cannot flood away the chat history (`CHAT_KEEP` lines).
 - `src/net/updateNotice.js` - both detectors and the notice text
 - `src/ui/updateScreen.js` - the warning and the reload screen
 - `src/systems/staleChunk.js` - reload on a deleted chunk
-- `infra/beta/beta-stack.sh` - the box's deploy, which restarts the relay only when its code moved
+- `infra/realm/realm-stack.sh` - the box's deploy, which restarts the relay only when its code moved
 - `test/net/srvn_updatenotice.test.js` - the detectors, the system line, the receiving gate
 - `test/ui/updatescreen.test.js` - the update screen and the switch
 - `test/relayVersion.mjs` - the monotonic version check

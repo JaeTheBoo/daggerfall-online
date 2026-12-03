@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-// The one-box beta's settings door: the staff page's way to change a setting the servers read only at start. The
+// A one-box realm's settings door: the staff page's way to change a setting the servers read only at start. The
 // account service reaches it on 127.0.0.1 through its SETTINGS_DOOR binding, with the shared key from account.env.
 // It checks the setting and its value by the account service's own law (restartSettings.js), writes the value into
 // each env file that holds it, answers, then restarts the units that read it. Run as dfo, which owns those files; the
-// restarts go through sudo, which lets dfo restart those three units alone (beta-stack.sh writes the rule). The units
+// restarts go through sudo, which lets dfo restart those three units alone (realm-stack.sh writes the rule). The units
 // are the box's realm's: SETTINGS_DOOR_UNIT_PREFIX names them (realm.sh's REALM_UNIT), and SETTINGS_DOOR_RELAY_TOML
 // the realm's relay config. Its look also reads what the page only shows (shownSettings.js), and sends no secret's
 // value.
 //
 //   SETTINGS_DOOR_PORT=8792 SETTINGS_DOOR_DIR=/srv/dfo/beta/secrets SETTINGS_DOOR_UNIT_PREFIX=dfo-beta \
-//     SETTINGS_DOOR_RELAY_TOML=server/wrangler.beta.toml node infra/beta/settingsDoor.mjs
+//     SETTINGS_DOOR_RELAY_TOML=server/wrangler.beta.toml node infra/realm/settingsDoor.mjs
 import { createServer } from 'node:http';
 import { execFile } from 'node:child_process';
 import { readFileSync, renameSync, existsSync, openSync, writeSync, fsyncSync, closeSync, rmSync } from 'node:fs';
@@ -74,7 +74,7 @@ export function envPairsOf(text) {
 export const envValueOf = (text, name) => envPairsOf(text).get(name) ?? null;
 
 /**
- * Each name a systemd unit's text sets on an Environment line and its value, one pair a line as beta-stack.sh
+ * Each name a systemd unit's text sets on an Environment line and its value, one pair a line as realm-stack.sh
  * writes them. The unit's env files stand over these, as systemd lets them.
  * @param {string} text
  */

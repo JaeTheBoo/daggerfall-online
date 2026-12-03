@@ -11,7 +11,7 @@ FILES_OUTPUT_FILE=$TEXTFILE_DIRECTORY/dfo_database.prom
 CONTENTS_OUTPUT_FILE=$TEXTFILE_DIRECTORY/dfo_database_contents.prom
 INTERVAL_SECONDS=60
 # The folders of infra/backup/backup-client.sh: the state it backs up, its copy of that state, and its lock. The
-# state is the realm's the box serves (infra/beta/realm.sh records it; a box with no record serves the beta).
+# state is the realm's the box serves (infra/realm/realm.sh records it; a box with no record serves the beta).
 REALM=$(cat /srv/dfo/realm 2>/dev/null || echo beta)
 REALM_DIRECTORY=/srv/dfo/$REALM
 STATE_DIRECTORY=$REALM_DIRECTORY/state

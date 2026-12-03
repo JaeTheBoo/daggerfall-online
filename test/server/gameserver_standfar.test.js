@@ -39,7 +39,7 @@ test('stand far: the law is refuse unless named, and log lets a spot past the re
   assert.equal(ledStandOff(body, near).far, false);
   assert.deepEqual([ledStandRefusal(body, far, 'refuse'), ledStandRefusal(body, far, 'log'), ledStandRefusal(body, near, 'refuse')], ['too far from the asker', null, null]);
   // the stack script takes the name, refuses any other word, and writes it for the game server only when named
-  const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8');
+  const script = readFileSync(new URL('../../infra/realm/realm-stack.sh', import.meta.url), 'utf8');
   assert.ok(script.split('\n').includes('GS_STAND_FAR=${GS_STAND_FAR:-}'), 'unset unless the caller says');
   assert.ok(script.includes("case \"$GS_STAND_FAR\" in '' | refuse | log) ;; *) echo \"GS_STAND_FAR is refuse or log, not $GS_STAND_FAR\"; exit 1 ;; esac"));
   const write = script.split('\n').filter((l) => l.includes('GS_STAND_FAR') && l.includes('gs.env'));

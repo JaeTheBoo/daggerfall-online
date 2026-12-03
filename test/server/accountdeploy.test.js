@@ -1,6 +1,6 @@
 // What the account service's deploy stands on, held where a test can hold it: the migrations' numbers, the tool that
 // mints its signing pair, the Worker's entrypoint and its bundle, and the import walk that says what a service runs
-// (infra/beta/runningCode.mjs). The deploy itself is the box's (beta-stack.sh, test/tooling/boxdeploy.test.js).
+// (infra/realm/runningCode.mjs). The deploy itself is the box's (realm-stack.sh, test/tooling/boxdeploy.test.js).
 // The two pins that matter most are the destructive ones: a pair minted again signs out every token in flight, and a
 // migration applied twice fails on its ALTER TABLE.
 import { test } from 'node:test';

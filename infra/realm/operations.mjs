@@ -2,7 +2,7 @@
 // tested tool that writes its statement and the inputs that tool takes. The statement goes to the account store's own
 // D1 port, the one the service's worker processes reach the database by, so nothing opens the database file beside the
 // service. The answer prints as `wrangler d1 execute --json` printed it, so a workflow reads it as it read D1's.
-//   node infra/beta/operations.mjs --realm REALM OPERATION STEP    the step's inputs come from the environment, by name
+//   node infra/realm/operations.mjs --realm REALM OPERATION STEP    the step's inputs come from the environment, by name
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tools/lib/isMain.mjs';
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-/** Where each realm's folder is on a box (beta-stack.sh REALM_DIR). */
+/** Where each realm's folder is on a box (realm-stack.sh REALM_DIR). */
 const REALMS_FOLDER = '/srv/dfo';
 /** How long the store may take over one step's statements. */
 const ANSWER_TIMEOUT_MS = 60_000;
@@ -184,7 +184,7 @@ function runToolHere(command) {
 if (isMain(import.meta.url)) {
   const [flag, realm, operation, step] = process.argv.slice(2);
   if (flag !== '--realm' || !realm || !operation || !step) {
-    console.error('usage: node infra/beta/operations.mjs --realm REALM OPERATION STEP');
+    console.error('usage: node infra/realm/operations.mjs --realm REALM OPERATION STEP');
     process.exit(2);
   }
   runStep({ realm, operation, step, environment: process.env })

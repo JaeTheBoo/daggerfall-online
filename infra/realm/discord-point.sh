@@ -2,13 +2,13 @@
 # Points the Discord bot's application at the account service of the realm this box serves: its Interactions Endpoint
 # URL, the bot's commands in the moderators' server, and a check of the bot's permissions there
 # (tools/discordModCommands.mjs --setup). Only live runs the bot. Discord asks the service before it
-# keeps the URL, so this works once the realm's accounts name points at this box. beta-stack.sh runs it after each
+# keeps the URL, so this works once the realm's accounts name points at this box. realm-stack.sh runs it after each
 # live deploy; run it by hand after the DNS change or after live-secrets puts a new token.
-#   sudo bash /srv/dfo/app/infra/beta/discord-point.sh
+#   sudo bash /srv/dfo/app/infra/realm/discord-point.sh
 set -euo pipefail
 APP=/srv/dfo/app
-# shellcheck source=infra/beta/realm.sh
-. "$APP/infra/beta/realm.sh"
+# shellcheck source=infra/realm/realm.sh
+. "$APP/infra/realm/realm.sh"
 [ "$REALM" = live ] || { echo "the $REALM realm runs no Discord bot: Discord is left as it is"; exit 0; }
 CONFIG=$APP/server-account/$REALM_CONFIG
 ENV_FILE=$REALM_DIR/secrets/account.env

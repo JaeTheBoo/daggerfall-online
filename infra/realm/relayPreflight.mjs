@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// The beta deploy's check of the relay before it stops or restarts any unit. A relay whose homes are on with no judge
+// A realm deploy's check of the relay before it stops or restarts any unit. A relay whose homes are on with no judge
 // to ask refuses every act and boots no record, so the deploy stops here instead. Run from the repository's root as
-// the beta's user, once the configs and keys are written:
+// the dfo user, once the configs and keys are written:
 //
-//   node infra/beta/relayPreflight.mjs --toml server/wrangler.beta.toml --env-file /srv/dfo/beta/secrets/relay.env \
+//   node infra/realm/relayPreflight.mjs --toml server/wrangler.beta.toml --env-file /srv/dfo/beta/secrets/relay.env \
 //     --judge 127.0.0.1:8791
 //
 // It reads the relay's settings as its units hand them on, and says names, never values.
@@ -32,7 +32,7 @@ export function envValues(text) {
 }
 
 /**
- * Why the beta's relay would not start, or null: its homes on (characterHome.js charHomesOn) with no judge to ask
+ * Why a realm's relay would not start, or null: its homes on (characterHome.js charHomesOn) with no judge to ask
  * (homeActs.js judgeOn). A relay process reads the toml's vars with the env file's names over them, and binds JUDGE
  * to `address`, relay.conf's RELAY_JUDGE, unless the env file names a RELAY_JUDGE of its own.
  * @param {string} toml @param {string} envText @param {string | null} address

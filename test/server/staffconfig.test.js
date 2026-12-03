@@ -1,6 +1,6 @@
 // The staff page's Settings (server-account/src/staffConfig.js), driven through the real Worker on the node:sqlite
 // database every account pin stands on (test/accountDb.mjs), the relay a fake binding that reads each order under the
-// service's own key and answers as the hub does, and the box's settings door the real one (infra/beta/settingsDoor.mjs)
+// service's own key and answers as the hub does, and the box's settings door the real one (infra/realm/settingsDoor.mjs)
 // on env files in a folder of its own: every group read by an Admin alone, each system's set checked by its own law and
 // written in the audit log, a restart setting saved only on the page's yes, and a Moderator refused each door.
 import { test } from 'node:test';
@@ -14,7 +14,7 @@ import { CONFIG_ROUTES, staffConfig } from '../../server-account/src/staffConfig
 import { RELAY_SETTING_DOCS } from '../../server-account/src/staffSettingDocs.js';
 import { RESTART_SETTINGS, RESTART_UNITS, SETTINGS_DOOR_HEADER } from '../../server-account/src/restartSettings.js';
 import { SHOWN_SETTINGS, SHOWN_NOTE, UNLISTED_WORDS } from '../../server-account/src/shownSettings.js';
-import { createSettingsDoor } from '../../infra/beta/settingsDoor.mjs';
+import { createSettingsDoor } from '../../infra/realm/settingsDoor.mjs';
 import { STATUS_METRICS } from '../../server-account/src/staffStatus.js';
 import { BUDGET_DEFAULT } from '../../server-account/src/budget.js';
 import { PROGRESS_LINE } from '../../server-account/src/progress.js';

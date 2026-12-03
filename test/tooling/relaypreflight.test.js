@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { envValues, relayStartRefusal } from '../../infra/beta/relayPreflight.mjs';
+import { envValues, relayStartRefusal } from '../../infra/realm/relayPreflight.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const TOML = 'name = "relay"\ncompatibility_date = "2026-01-01"\n\n[vars]\nOWN_MODE = "page"\n';
@@ -48,7 +48,7 @@ test("the relay's preflight run: a refusal exits 1 with its reason and no value;
     writeFileSync(toml, TOML);
     const run = (/** @type {string[]} */ lines) => {
       writeFileSync(file, env(lines));
-      const args = ['infra/beta/relayPreflight.mjs', '--toml', toml, '--env-file', file, '--judge', ADDRESS];
+      const args = ['infra/realm/relayPreflight.mjs', '--toml', toml, '--env-file', file, '--judge', ADDRESS];
       return spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
     };
     const refused = run(ON);
@@ -64,9 +64,9 @@ test("the relay's preflight run: a refusal exits 1 with its reason and no value;
 });
 
 test("the beta deploy checks the relay with the relay's own files and judge address, after the keys are written and before any unit stops or starts", () => {
-  const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const script = readFileSync(new URL('../../infra/realm/realm-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const lines = script.split('\n');
-  const at = lines.findIndex((l) => !l.trim().startsWith('#') && l.includes('infra/beta/relayPreflight.mjs'));
+  const at = lines.findIndex((l) => !l.trim().startsWith('#') && l.includes('infra/realm/relayPreflight.mjs'));
   assert.ok(at > 0, 'the deploy runs the check');
   assert.ok(at > lines.indexOf('AS_DFO'), 'once the config step has written the keys and the toml');
   // the staff page's settings door is stopped while the run edits the files it writes, and its trap starts it again

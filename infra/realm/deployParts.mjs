@@ -3,8 +3,8 @@
 // The client is the page every copy of the game loads, the desktop app and the private relay the game carries. The
 // server is the services a box runs and the box's own scripts. A path may move both. A path this file cannot place
 // moves the client, and a commit it cannot read moves both, so a skipped part is never a guess.
-//   node infra/beta/deployParts.mjs <commit>               client= and server=, for the files changed since it
-//   node infra/beta/deployParts.mjs --page-after <commit>  the commit the page is built from once this one deploys
+//   node infra/realm/deployParts.mjs <commit>               client= and server=, for the files changed since it
+//   node infra/realm/deployParts.mjs --page-after <commit>  the commit the page is built from once this one deploys
 // The other end is always the checked-out commit: its import graph says which shared modules each part reaches.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';

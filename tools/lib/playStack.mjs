@@ -1,4 +1,4 @@
-// The play fleet's local stack, stood as the beta stands its own (infra/beta/beta-stack.sh, vault-stack.sh): the account
+// The play fleet's local stack, stood as the beta stands its own (infra/realm/realm-stack.sh, vault-stack.sh): the account
 // service under plain Node over one database file (infra/accounts/node/serve.mjs), the relay in workerd
 // (infra/relay/relayRun.mjs), and the game server under Node (game-server/src/gameServer.js), each with the beta's
 // strict settings (handoff section 18) and throwaway keys that never leave the run's state folder. Every line any of
@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { startRelay } from '../../infra/relay/relayRun.mjs';
-import { realmAccountToml, realmRelayToml, tideEnv } from '../../infra/beta/realmConfigs.mjs';
+import { realmAccountToml, realmRelayToml, tideEnv } from '../../infra/realm/realmConfigs.mjs';
 import { gatePublicKeyOf } from '../gatePublicKey.mjs';
 import { killTree } from './wranglerLaunch.mjs';
 

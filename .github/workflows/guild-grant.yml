@@ -11,7 +11,7 @@ name: Guild gold grant
 # The award goes into the treasury AND the part of it that buys a hall (`realm_gold`), so the gold buys a hall and
 # comes back out to a realm character like any other; the guild's ledger says "The developers awarded the guild N".
 # A name that finds no guild, or an award that would take its treasury past the cap, fails the run and writes nothing.
-# Live's box runs each step through its operation door (infra/beta/operation-door.sh), with the tool's statement.
+# Live's box runs each step through its operation door (infra/realm/operation-door.sh), with the tool's statement.
 
 on:
   workflow_dispatch:
@@ -73,7 +73,7 @@ jobs:
           DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$(bash infra/beta/operation-call.sh guild-grant look GUILD)
+          out=$(bash infra/realm/operation-call.sh guild-grant look GUILD)
           rows=$(echo "$out" | jq -c '[.[] | (.results // [])[]]')
           if [ "$(echo "$rows" | jq -r 'length')" != "1" ]; then
             echo "::error::no guild is named $GUILD - nothing was changed"
@@ -95,7 +95,7 @@ jobs:
           DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$(bash infra/beta/operation-call.sh guild-grant grant GUILD GOLD)
+          out=$(bash infra/realm/operation-call.sh guild-grant grant GUILD GOLD)
           rows=$(echo "$out" | jq -c '[.[] | (.results // [])[]]')
           if [ "$(echo "$rows" | jq -r 'length')" != "1" ]; then
             echo "::error::the award changed no guild - $GUILD is gone, or $GOLD would take its treasury past the cap - nothing was changed"

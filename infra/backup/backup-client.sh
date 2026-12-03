@@ -2,14 +2,14 @@
 # The game server's backups into the CI box's append-only store (backup-store.sh), every 15 minutes. Run as root.
 #   install        reads the store's bundle on stdin and installs restic, SQLite's own tools and the timer
 #   run            takes one backup (the timer does this)
-#   deploy COMMIT  takes one before a deploy, named by the commit it deploys (beta-stack.sh does this)
+#   deploy COMMIT  takes one before a deploy, named by the commit it deploys (realm-stack.sh does this)
 #   keep NAME      takes one the upkeep never thins, tagged kept and NAME (live-swap.sh does this)
 #   restore ID     puts a snapshot's state back, and keeps the state it replaces beside it
 # ssh ubuntu@CI_BOX sudo cat /srv/backup/secrets/game-server.bundle |
 #   ssh debian@GAME_SERVER sudo bash /srv/dfo/app/infra/backup/backup-client.sh install
 set -euo pipefail
 CONFIG_DIRECTORY=/etc/dfo-backup
-# The realm the box serves (infra/beta/realm.sh records it; a box with no record serves the beta), read at each run so
+# The realm the box serves (infra/realm/realm.sh records it; a box with no record serves the beta), read at each run so
 # a box that changes realm backs up the new one's folder and stops its units.
 REALM=$(cat /srv/dfo/realm 2>/dev/null || echo beta)
 REALM_DIRECTORY=/srv/dfo/$REALM

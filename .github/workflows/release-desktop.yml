@@ -56,7 +56,7 @@ on:
       - 'app-v*'
   # A merge to main is released once deploy.yml has passed on it. That run verified the commit, deployed live's box and
   # published the site from it, so the release builds the same commit and does not verify it again. A deploy run by hand cuts no release.
-  # A merge is released only when the client moved since the newest release (infra/beta/deployParts.mjs).
+  # A merge is released only when the client moved since the newest release (infra/realm/deployParts.mjs).
   workflow_run:
     workflows: [deploy]
     types: [completed]
@@ -182,7 +182,7 @@ jobs:
           FROM=''
           if [[ "$LATEST" =~ ^app-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then FROM=$(git rev-parse --verify --quiet "refs/tags/$LATEST^{commit}" || true); fi
           echo "the newest release on main's line is ${LATEST:-none}, built from ${FROM:-no commit this clone holds}"
-          node infra/beta/deployParts.mjs "$FROM" | sed -n 's/^client=/moved=/p' >> "$GITHUB_OUTPUT"
+          node infra/realm/deployParts.mjs "$FROM" | sed -n 's/^client=/moved=/p' >> "$GITHUB_OUTPUT"
 
   # REL-FAST: the whole check before any leg packages - verify.yml's
   # parallel jobs, pinned to the commit the legs build. A main release

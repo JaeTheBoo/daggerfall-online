@@ -11,7 +11,7 @@ import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { encodeFrame, placeFileName, GS_FOES_MS } from '../../src/net/gsWire.js';
 import { importGsPassKey, sealGsPass, GS_PASS_FIELD, GS_PASS_ASK_MS, GS_PASS_RENEW_S, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { gsPassAgain } from '../../server/src/gsDungeons.js';
-import { BETA_GS } from '../../infra/beta/realmConfigs.mjs';
+import { BETA_GS } from '../../infra/realm/realmConfigs.mjs';
 import { createGsPassAsk, PASS_ASK_MAX_MS, PASS_ASK_SLACK_MS } from '../../src/scenes/gsPassAsk.js';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { Collider } from '../../src/player/collider.js';

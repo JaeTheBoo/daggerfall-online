@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 // The files each of a box's services runs, and one fingerprint of them, so a deploy restarts only the services whose
-// own files changed (beta-stack.sh). Restarting the relay drops every player, and restarting the game server stops
+// own files changed (realm-stack.sh). Restarting the relay drops every player, and restarting the game server stops
 // its judge until its room workers are up, so a merge that touched neither must restart neither.
 // A service's files are what its entries import (tools/lib/importGraph.mjs), the files it reads as data, and the lock
 // files, since a dependency can change any service. Each is taken as the checked-out commit holds it. A file the commit
 // does not hold, such as a generated one, is left out. An import() that names its module only at run time makes the
-// fingerprint `unknown`, which beta-stack.sh restarts on.
-//   node infra/beta/runningCode.mjs                 each service and its fingerprint, one a line
-//   node infra/beta/runningCode.mjs --list gs       the files behind one service's fingerprint
+// fingerprint `unknown`, which realm-stack.sh restarts on.
+//   node infra/realm/runningCode.mjs                 each service and its fingerprint, one a line
+//   node infra/realm/runningCode.mjs --list gs       the files behind one service's fingerprint
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';

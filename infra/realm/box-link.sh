@@ -1,5 +1,5 @@
 #!/bin/bash
-# The beta's private line between its two boxes: WireGuard on wg0, so the account service on the VPS and the relay and
+# A realm's private line between its two boxes: WireGuard on wg0, so the account service on the VPS and the relay and
 # game server on the dedicated box talk only through an encrypted line. Run it as root on each box. The first run makes
 # this box's key and prints its public half. Run it again with the other box's key to bring the line up.
 # Safe to run again: the key stays.

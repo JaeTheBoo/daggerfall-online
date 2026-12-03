@@ -24,7 +24,7 @@
 // THE KEY IS THE SERVICE'S OWN, DRAWN FOR THIS ALONE: HMAC-SHA-256 under a key HKDF draws from IDENTITY_PRIVATE_KEY's
 // bytes (info PASS_INFO), so no new secret is set, and a pass is never a relay token (another algorithm under another
 // key). The secret rides in the MAC, never in the pass: a pass without its secret is believed nowhere. The key outlives a
-// deploy (the box mints the pair once, beta-stack.sh), so a slice that changes what a pass claims changes PASS_INFO with it
+// deploy (the box mints the pair once, realm-stack.sh), so a slice that changes what a pass claims changes PASS_INFO with it
 // (E11) - no pass minted before it is believed after, nor after a rollback.
 
 /* global atob */

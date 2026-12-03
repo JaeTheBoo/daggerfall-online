@@ -342,9 +342,9 @@ test('EG-ZA THE FORCE VOID (section 22): a `force` relay deploy stamps the Worke
   });
   const L = { op: T0, end: null };
   assert.deepEqual([egForceVoided(L, T0 + 1), egForceVoided(L, T0), egForceVoided(L, 0), egForceVoided({ ...L, end: 'tear' }, T0 + 1)], [true, false, false, false]);
-  // the stamp is the box's: a forced deploy writes it into the relay's env file as the relay restarts (beta-stack.sh)
+  // the stamp is the box's: a forced deploy writes it into the relay's env file as the relay restarts (realm-stack.sh)
   assert.match(rd('.github/workflows/deploy.yml'), /FORCE: \$\{\{ github\.event\.inputs\.force \}\}/);
-  const stack = rd('infra/beta/beta-stack.sh');
+  const stack = rd('infra/realm/realm-stack.sh');
   assert.match(stack, /if \[ "\$RELAY_FORCE" = 1 \]; then\n\s+relay_stamp "\$\(date \+%s%3N\)"\n/);
   assert.match(stack, /printf "EG_VOID_BEFORE=%s\\n" "\$V" >> "\$F"/);
   assert.match(stack, /\n\s+else\n\s+relay_stamp ''\n/, 'the stamp on a force deploy alone: an unforced restart takes it off');

@@ -12,7 +12,7 @@ name: Account recovery
 # It writes `recovery_hash` on one registered account and nothing else: not
 # the password, not the sessions, not the saves. The CODE is never an input -
 # inputs show in the run's page - only its hash, which is no secret. Live's box
-# runs the step through its operation door (infra/beta/operation-door.sh).
+# runs the step through its operation door (infra/realm/operation-door.sh).
 
 on:
   workflow_dispatch:
@@ -71,7 +71,7 @@ jobs:
           DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$(bash infra/beta/operation-call.sh account-recovery reissue HANDLE HASH)
+          out=$(bash infra/realm/operation-call.sh account-recovery reissue HANDLE HASH)
           n=$(echo "$out" | jq -r '[.[] | (.results // [])[]] | length')
           if [ "$n" != "1" ]; then
             echo "::error::no registered account is named $HANDLE - nothing was changed"

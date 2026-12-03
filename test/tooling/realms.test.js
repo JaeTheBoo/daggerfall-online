@@ -9,8 +9,8 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { REALMS, REALM_HOSTS, DEFAULT_REALM, realmOf, realmShellLines } from '../../infra/beta/realms.mjs';
-import { realmAccountToml, realmRelayToml, discordAddressesOf, gameServerUrlOf, signInOf, REALM_DISCORD } from '../../infra/beta/realmConfigs.mjs';
+import { REALMS, REALM_HOSTS, DEFAULT_REALM, realmOf, realmShellLines } from '../../infra/realm/realms.mjs';
+import { realmAccountToml, realmRelayToml, discordAddressesOf, gameServerUrlOf, signInOf, REALM_DISCORD } from '../../infra/realm/realmConfigs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
@@ -49,7 +49,7 @@ test("each realm has its own folders, units and names, and no name is two realms
 test("realm.sh takes the box's recorded realm, the beta with none, and stops a run that names the other one", () => {
   const dir = posix(mkdtempSync(join(tmpdir(), 'realm-')));
   const record = `${dir}/realm`;
-  const sourced = read('infra/beta/realm.sh');
+  const sourced = read('infra/realm/realm.sh');
   assert.ok(sourced.includes('REALM_RECORD=/srv/dfo/realm\n'), 'the record the stack writes');
   writeFileSync(`${dir}/realm.sh`, sourced.replace('REALM_RECORD=/srv/dfo/realm\n', `REALM_RECORD=${record}\n`));
   const run = (named, held) => {
@@ -76,15 +76,15 @@ test("realm.sh takes the box's recorded realm, the beta with none, and stops a r
 });
 
 test('the stacks record their realm once their checks pass and before they write a key, and every script run from a copy reads that record', () => {
-  const stack = read('infra/beta/beta-stack.sh');
+  const stack = read('infra/realm/realm-stack.sh');
   const lines = stack.split('\n');
-  const sourced = lines.indexOf('. "$APP/infra/beta/realm.sh"');
+  const sourced = lines.indexOf('. "$APP/infra/realm/realm.sh"');
   const recorded = lines.indexOf('printf \'%s\\n\' "$REALM" > "$REALM_RECORD"');
   assert.ok(sourced > 0 && sourced < lines.findIndex((line) => line.startsWith('RELAY_PROCS=')), 'the realm is read first');
   assert.ok(recorded > lines.findIndex((line) => line.includes('the account service runs across the line')), 'after the checks that can stop the run');
   assert.ok(recorded < lines.indexOf('echo "== keys and configs"'), 'before any key is written');
-  assert.ok(read('infra/beta/vault-stack.sh').includes('printf \'%s\\n\' "$REALM" > "$REALM_RECORD"'), 'the VPS records its realm too');
-  for (const copy of ['infra/backup/backup-client.sh', 'infra/live-move/live-swap.sh', 'infra/beta/secret-door.sh', 'infra/beta/grant-key.sh', 'infra/ops/ops-box.sh']) {
+  assert.ok(read('infra/realm/vault-stack.sh').includes('printf \'%s\\n\' "$REALM" > "$REALM_RECORD"'), 'the VPS records its realm too');
+  for (const copy of ['infra/backup/backup-client.sh', 'infra/live-move/live-swap.sh', 'infra/realm/secret-door.sh', 'infra/realm/grant-key.sh', 'infra/ops/ops-box.sh']) {
     assert.ok(read(copy).includes(RECORD_READ), `${copy} reads the record`);
     assert.doesNotMatch(uncommented(read(copy)), /\/srv\/dfo\/beta\/(state|secrets)|dfo-beta-(gs|accounts|relay)/, `${copy} names no realm's folder or unit of its own`);
   }
@@ -154,7 +154,7 @@ test("live's relay config keeps every setting Cloudflare's holds, the boss count
 });
 
 test('realm-retire.sh takes off only the realm it is named, and only the one the box serves, before it touches anything', () => {
-  const retire = read('infra/beta/realm-retire.sh');
+  const retire = read('infra/realm/realm-retire.sh');
   const dir = posix(mkdtempSync(join(tmpdir(), 'retire-')));
   const record = `${dir}/realm`;
   // the checks alone: everything from the backup on is cut, so a check that lets a slip through reaches the marker

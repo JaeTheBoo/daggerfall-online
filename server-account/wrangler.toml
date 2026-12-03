@@ -15,8 +15,8 @@
 # Mac (2026-09-21): "The token provided allows you to take this on
 # yourself. I am not needed at all."
 #
-# Every push to main reaches live's box (deploy.yml, infra/beta/deploy-door.sh),
-# and NOBODY TYPES A CREDENTIAL ANYWHERE. The box's stack (beta-stack.sh) makes
+# Every push to main reaches live's box (deploy.yml, infra/realm/deploy-door.sh),
+# and NOBODY TYPES A CREDENTIAL ANYWHERE. The box's stack (realm-stack.sh) makes
 # this realm's own copy of this file (realmConfigs.mjs), mints the signing pair
 # ONLY IF THERE IS NOT ONE ALREADY - minting again signs out every token in
 # flight - and restarts the service only when its code or settings moved. The
@@ -89,7 +89,7 @@ ACCOUNT_VERSION = "acct273"
 # WB5b: THE RELAY'S PUBLIC HALF, GATE_PUBLIC_KEY - the key an Oblivion
 # Gate's kill receipts verify with (src/net/gate/gateReceipt.js) - is NOT a
 # var here. GATE-KEYS (2026-09-26): the box's stack mints the pair once
-# (beta-stack.sh) and writes this half into this service's secrets file,
+# (realm-stack.sh) and writes this half into this service's secrets file,
 # the private one, GATE_SIGNING_KEY, into the relay's. A key that can only verify hides
 # nothing, but a var is rewritten from this file by every deploy, the
 # job cannot commit one, and Cloudflare refuses a secret the name of a
