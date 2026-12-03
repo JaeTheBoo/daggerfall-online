@@ -222,6 +222,7 @@ test("live move: the load replaces the store's game tables with live's and keeps
   await inFolder(async (folder) => {
     const live = makeLive(join(folder, 'live.sqlite'));
     live.exec("CREATE TABLE sessions (id TEXT PRIMARY KEY, player TEXT); INSERT INTO sessions VALUES ('s', 'p');");
+    live.exec("CREATE TABLE staff_sessions (id TEXT PRIMARY KEY, player TEXT); INSERT INTO staff_sessions VALUES ('t', 'p');");
     live.close();
     const stateDirectory = join(folder, 'state');
     const databaseDirectory = join(stateDirectory, 'v3', 'd1', 'miniflare-D1DatabaseObject');
@@ -241,7 +242,7 @@ test("live move: the load replaces the store's game tables with live's and keeps
 
     const result = loadLiveDatabase({ stateDirectory, liveDatabasePath: join(folder, 'live.sqlite'), log: quiet });
     assert.equal(result.integrity, 'ok');
-    assert.equal(result.tableCount, 5, 'players, notes, pairs, events and sessions');
+    assert.equal(result.tableCount, 6, 'players, notes, pairs, events, sessions and staff_sessions');
     const loaded = new DatabaseSync(join(databaseDirectory, 'store.sqlite'));
     const original = new DatabaseSync(join(folder, 'live.sqlite'));
     for (const tableName of ['players', 'notes', 'events']) {
@@ -253,7 +254,9 @@ test("live move: the load replaces the store's game tables with live's and keeps
     }
     assert.deepEqual(loaded.prepare('SELECT key FROM _cf_KV').all().map((row) => row.key), ['workerd']);
     assert.equal(loaded.prepare("SELECT 1 FROM sqlite_master WHERE name LIKE 'beta_only%'").get(), undefined);
-    assert.equal(loaded.prepare('SELECT count(*) AS n FROM sessions').get().n, 0, 'every player signs in again');
+    // a player's session is kept, a guest's only way in; the old staff panel's are not
+    assert.deepEqual(tableContents(loaded, 'sessions'), tableContents(original, 'sessions'), 'every device stays signed in');
+    assert.equal(loaded.prepare('SELECT count(*) AS n FROM staff_sessions').get().n, 0, 'staff sign in again, with Discord');
     loaded.close();
     original.close();
 

@@ -94,6 +94,13 @@ go into its file on the box too. The stack's Caddyfile gathers `/etc/caddy/sites
 page's site, as on the VPS. The page's script stops rather than replace a Caddyfile of the stack's that does not.
 The page and the staff page answer at the realm's names once those point at the box.
 
+**Caddy reloads drop nobody.** Caddy closes the sockets it carries when its config reloads, and the box's unit
+reloads with `--force`. So the stack and the page reload Caddy only when its config changed (`realm.sh`
+`caddy_reload_if_changed`), and a page deploy changes none. The relay's and the game server's proxies keep a socket
+open for an hour through a reload that must happen (`stream_close_delay`). The internal site the relay and the game
+server call the account service on names no address, as Cloudflare's bindings named none, so the address limit
+counts players alone.
+
 **The box's page.** `realm-page.sh --build`, run after each pull, builds the box's own commit in `/srv/dfo/page-build`,
 a worktree with its own packages, and serves it, so the services' checkout is never touched. It keeps the served page
 instead when no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The

@@ -1,8 +1,8 @@
 # Live move
 
 How live's accounts and saves come off Cloudflare onto the game server. The scripts are in `infra/live-move/` and run
-as root on the box. Players meet this page's work once: after the swap they sign in again, and their characters and
-saves are as live had them.
+as root on the box. Players meet this page's work once: after the swap they are still signed in, and their characters
+and saves are as live had them.
 
 ## How it works
 
@@ -51,7 +51,8 @@ snapshot named `before-live-swap`, which the upkeep never thins (`Backups.md`). 
 tarball of its state in `/root/predeploy`. Then the swap stops the game and runs `loadLiveCopy.mjs`:
 
 - The store's account database keeps workerd's own tables. Every other table is replaced by live's, with its row ids
-  and its AUTOINCREMENT sequences. Live's sessions are emptied, so every player signs in again.
+  and its AUTOINCREMENT sequences. Players' sessions are kept, so every device stays signed in: a guest has no
+  other way in. The old staff panel's sessions are emptied, and staff sign in again with Discord.
 - Every copied object goes in through miniflare's own bucket code, into the files the store reads. Guild logos and
   map pictures keep their image type.
 - Every save a row names must be in the bucket. The log names any that are not.

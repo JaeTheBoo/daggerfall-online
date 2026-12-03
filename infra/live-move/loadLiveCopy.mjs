@@ -30,7 +30,8 @@ export function accountDatabasePath(stateDirectory) {
 
 /**
  * Replaces every game table of the store's account database with live's, in one transaction. Row ids are kept, and
- * so are the sequences of AUTOINCREMENT tables. Live's sessions are emptied: every player signs in again here.
+ * so are the sequences of AUTOINCREMENT tables. Players' sessions are kept: a guest has no other way in, and every
+ * device keeps its own. The old staff panel's sessions are emptied: staff sign in again, with Discord.
  * @returns {{ tableCount: number, rowCount: number, integrity: string }}
  */
 export function loadLiveDatabase({ stateDirectory, liveDatabasePath, log = logLine }) {
@@ -88,8 +89,8 @@ export function loadLiveDatabase({ stateDirectory, liveDatabasePath, log = logLi
   for (const kind of ['index', 'view', 'trigger']) {
     for (const entry of schema.filter((candidate) => candidate.type === kind)) store.exec(entry.sql);
   }
-  if (store.prepare("SELECT 1 FROM main.sqlite_master WHERE name = 'sessions'").get()) {
-    store.exec('DELETE FROM main.sessions');
+  if (store.prepare("SELECT 1 FROM main.sqlite_master WHERE name = 'staff_sessions'").get()) {
+    store.exec('DELETE FROM main.staff_sessions');
   }
   store.exec('COMMIT');
   store.exec('DETACH DATABASE live');

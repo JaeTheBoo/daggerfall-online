@@ -372,6 +372,7 @@ rows.
   not sent is lost. Under `refuse`, only a new character's first join does. A page in its home never joins as a tab.
 - A home's storage is one more copy of the save. A box lost before a commit loses up to 2 seconds of gold and items,
   and up to 3 minutes of the rest.
-- The address rate limit on main counts every route from one address. On a merge, the vault's routes must be left out
-  of it, or the relay's address is the limit for every home.
+- The address rate limit counts every route from one address. The box's internal site names no address for the
+  relay's and the game server's calls (`realm-stack.sh`), as Cloudflare's bindings named none, so no one address
+  limit counts every home's commit together.
 - Saves go plain between the home and the vault. Packing them comes with step e, when the hop leaves the box.

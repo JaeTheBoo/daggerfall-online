@@ -608,11 +608,14 @@ ACCOUNTS=$(upstreams 8801 "$ACCOUNT_PROCS")
 # its workers, so this box sends them all to one address, which must never be taken out. The account service
 # reaches the relay over the line at this box's line address.
 ACCOUNT_FAIL="fail_duration 10s"
+# How long a player's socket outlives a Caddy reload before it is closed: it ends sooner by itself, when the player
+# leaves or the relay restarts, so a config change drops nobody at once.
+STREAM_CLOSE_DELAY=1h
 RELAY_LINK=""
 if [ -n "$VAULT_AT" ]; then
   ACCOUNTS=" $VAULT_AT"
   ACCOUNT_FAIL=""
-  RELAY_LINK=$(printf 'http://:8400 {\n\tbind %s\n\treverse_proxy%s {\n\t\tlb_policy least_conn\n\t\tlb_try_duration 5s\n\t\thealth_uri /health\n\t\thealth_interval 5s\n\t}\n}' "$LINK_SELF" "$RELAYS")
+  RELAY_LINK=$(printf 'http://:8400 {\n\tbind %s\n\treverse_proxy%s {\n\t\tlb_policy least_conn\n\t\tlb_try_duration 5s\n\t\thealth_uri /health\n\t\thealth_interval 5s\n\t\tstream_close_delay %s\n\t}\n}' "$LINK_SELF" "$RELAYS" "$STREAM_CLOSE_DELAY")
 fi
 # A request names its own address only from LOAD_FROM with the load key; every other is set to its peer's.
 # Caddy reads the key from its own environment, so the key is never in the Caddyfile.
@@ -628,7 +631,9 @@ fi
 # The account service keys its sign-in line and address limits on CF-Connecting-IP, which only Caddy can set.
 # The 127.0.0.1:8787 site is how the relay and the game server reach the account service. It answers any host,
 # since the relay's binding names its own (https://vault for a home's commit), and a site named by its address
-# answers only that address.
+# answers only that address. It names no address: those calls are the realm's own, as Cloudflare's bindings were,
+# so no player's address limit counts every home's commit together.
+CADDY_BEFORE=$(caddy_said)
 cat > /etc/caddy/Caddyfile <<EOF
 (runtime_closed) {
 	@runtime path /__* /cdn-cgi/*
@@ -655,7 +660,7 @@ http://:8787 {
 	reverse_proxy$ACCOUNTS {
 		lb_policy least_conn
 		lb_try_duration 5s
-		header_up CF-Connecting-IP {remote_host}
+		header_up -CF-Connecting-IP
 	}
 }
 
@@ -666,11 +671,14 @@ $RELAY_HOST {
 		lb_try_duration 5s
 		health_uri /health
 		health_interval 5s
+		stream_close_delay $STREAM_CLOSE_DELAY
 	}
 }
 
 $GAME_SERVER_HOST {
-	reverse_proxy 127.0.0.1:8790
+	reverse_proxy 127.0.0.1:8790 {
+		stream_close_delay $STREAM_CLOSE_DELAY
+	}
 }
 
 $RELAY_LINK
@@ -680,7 +688,7 @@ import sites/*.caddy
 EOF
 mkdir -p /etc/caddy/sites
 (set -a &&{ [ ! -f "$LOAD_ENV" ] || . "$LOAD_ENV"; } && caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile 2>&1 | tail -1)
-systemctl reload caddy
+caddy_reload_if_changed "$CADDY_BEFORE"
 
 echo "== waiting for the services"
 relay_processes_up() {
