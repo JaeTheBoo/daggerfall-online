@@ -64,8 +64,11 @@ test('quest stacks, an honest page under claims on: kept off the page before the
   assert.equal(potsIn(JSON.parse(H.home.held.save).items), 0, 'not laid with no giant slain');
   await killed(GIANT);
   assert.equal(potsIn(JSON.parse(H.home.held.save).items), 3);
-  const told = H.ws.last('own');
-  assert.ok(changeValid(told), 'a change the page places');
+  // a kill may drop sheet music on the home's own dice, told after the quest's change: read the change with the stack
+  const told = H.ws
+    .all('own')
+    .findLast((/** @type {any} */ frame) => (frame.a ?? []).some((/** @type {any} */ it) => it?.potionRecipeKey === HEALING));
+  assert.ok(told && changeValid(told), 'a change the page places');
   const page = { items: [] };
   assert.equal(piecesLaidIn(page, told), 1);
   assert.equal(potsIn(page.items), 3);
