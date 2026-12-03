@@ -1,12 +1,12 @@
 // @ts-check
-// The staff page's positions: Discord roles that open parts of the staff page and nothing else (DISCORD_STAFF_ROLES,
+// The staff page's positions: Discord roles that open parts of the staff page (DISCORD_STAFF_ROLES,
 // src/net/staffGrants.js STAFF_POSITIONS). A member who holds one signs in on the staff site's Discord door as an
 // Admin does. Each request is let through only where one of their grants names its door (staffGrantOpens): every
 // door the table does not name is refused, so a new door stays shut until it is named. Inside a door it lets
 // through, the door's own checks see the member as a Moderator on the reports' doors unless they hold Reports, and
-// as an Admin on the rest (actAsGranted). No position gives a power in the game.
+// as an Admin on the rest (actAsGranted). The game reads two of the roles itself (titles.js holdsDiscordPosition).
 import { STAFF_GRANTS, grantsOfPositions } from '../../src/net/staffGrants.js';
-import { isDeveloper, staffSuspended, discordGivesPowers } from './titles.js';
+import { isDeveloper, staffSuspended, discordGivesPowers, GRANTED_MODERATOR } from './titles.js';
 import { staffRolesOf } from './discordLogin.js';
 import { CASE_ROUTES } from './staffCases.js';
 
@@ -107,13 +107,14 @@ export const staffGrantOpens = (grants, path, body) => grantsOpening(path, body)
 /**
  * A position's member made, for this one request, what the door's own checks ask for (titles.js canModerate,
  * isDeveloper, `who.role`): a Moderator on the reports' doors (staffCases.js) unless they hold Reports, else an
- * Admin. The account is a copy, never written back. Only a door staffGrantOpens let through reaches here.
+ * Admin. The account is a copy, never written back: GRANTED_MODERATOR makes it a moderator where Discord
+ * signs players in, where `staff_mod` is none. Only a door staffGrantOpens let through reaches here.
  * @param {{ player: any, role: string, grants: readonly string[] }} who @param {string} path
  */
 export function actAsGranted(who, path) {
   const asAdmin = !CASE_ROUTES.includes(path) || who.grants.includes('reports');
   who.role = asAdmin ? 'admin' : 'moderator';
-  who.player = { ...who.player, staff_mod: 1, discord_admin: asAdmin ? 1 : 0 };
+  who.player = { ...who.player, staff_mod: 1, [GRANTED_MODERATOR]: true, discord_admin: asAdmin ? 1 : 0 };
 }
 
 /**

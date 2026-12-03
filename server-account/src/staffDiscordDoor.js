@@ -28,8 +28,8 @@ export const discordDoorKeyOf = (playerId, handleLowercase) => `${DISCORD_DOOR_K
  * POST /v1/staff/discord/start `{ challenge }` -> `{ state, url }`; POST /v1/staff/discord/finish
  * `{ state, verifier, pass }` -> `{ pending }` until Discord answered, then /v1/staff/login's answer:
  * `{ session, role, positions, grants, handle, owner, idleS, expiresAt, keyId }`, `role` 'admin' or 'staff' (a
- * position's). Refusals: Discord's own words, `staff-admin` for a Moderator no position names, and `staff-login` for
- * no staff, a banned account, the suggestions account, no Discord sign-in behind it, or its door key forgotten.
+ * position's). Refusals: Discord's own words, `staff-admin` as a backstop (a Moderator here holds a position), and
+ * `staff-login` for no staff, a banned account, the suggestions account, no Discord sign-in, or its key forgotten.
  * @param {any} ctx @param {any} env @param {string} path @param {any} body @param {string} ip
  */
 export async function staffDiscordDoor(ctx, env, path, body, ip) {

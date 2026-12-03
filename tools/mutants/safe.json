@@ -188,8 +188,8 @@
   {
     "name": "SAFE8-a-discord-user-not-a-moderator-acting",
     "file": "server-account/src/discord.js",
-    "old": "  return row && canModerate(row, env) && !isBanned(row, nowS) && !isFrozen(row, nowS) ? row : null;",
-    "new": "  return row ?? null;",
+    "old": "  return row && canModerate(row, env) && !isBanned(row, nowS) && !isFrozen(row, nowS) ? row : null; // a frozen moderator acts in nothing, as in the game",
+    "new": "  return row ?? null; // a frozen moderator acts in nothing, as in the game",
     "tests": [
       "test/server/safe_review.test.js"
     ],

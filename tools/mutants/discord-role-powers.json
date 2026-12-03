@@ -1,0 +1,133 @@
+[
+  {
+    "name": "DISCORD-ROLE-POWERS-staff-mod-counted",
+    "file": "server-account/src/titles.js",
+    "old": "    ? player[GRANTED_MODERATOR] === true || holdsDiscordPosition(player, env, MODERATOR_POSITION)",
+    "new": "    ? player[GRANTED_MODERATOR] === true ||\n      holdsDiscordPosition(player, env, MODERATOR_POSITION) ||\n      player.staff_mod === 1",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-grant-unread",
+    "file": "server-account/src/titles.js",
+    "old": "    ? player[GRANTED_MODERATOR] === true || holdsDiscordPosition(player, env, MODERATOR_POSITION)",
+    "new": "    ? holdsDiscordPosition(player, env, MODERATOR_POSITION)",
+    "tests": [
+      "test/server/handlepower.test.js",
+      "test/server/staffpositions.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-moderator-role-unread",
+    "file": "server-account/src/titles.js",
+    "old": "    ? player[GRANTED_MODERATOR] === true || holdsDiscordPosition(player, env, MODERATOR_POSITION)",
+    "new": "    ? player[GRANTED_MODERATOR] === true",
+    "tests": [
+      "test/server/handlepower.test.js",
+      "test/server/discordadminword.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-position-while-cut",
+    "file": "server-account/src/titles.js",
+    "old": "  if (typeof player?.handle !== 'string' || !player.handle || staffSuspended(player)) return false;",
+    "new": "  if (typeof player?.handle !== 'string' || !player.handle) return false;",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ],
+    "equivalent": true,
+    "why": "Kept as a backstop for later callers: isModerator and holdsTier each refuse a member cut off before they ask."
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-position-read-without-discord",
+    "file": "server-account/src/titles.js",
+    "old": "  if (!discordGivesPowers(env) || typeof position !== 'string' || !position) return false;",
+    "new": "  if (typeof position !== 'string' || !position) return false;",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-dungeon-master-unread",
+    "file": "server-account/src/titles.js",
+    "old": "    (Object.hasOwn(TIER_POSITIONS, title) &&\n      holdsDiscordPosition(player, env, TIER_POSITIONS[/** @type {keyof typeof TIER_POSITIONS} */ (title)])));",
+    "new": "    (false && holdsDiscordPosition(player, env, TIER_POSITIONS[/** @type {keyof typeof TIER_POSITIONS} */ (title)])));",
+    "tests": [
+      "test/server/handlepower.test.js",
+      "test/server/discordadminword.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-password-doors-open",
+    "file": "server-account/src/staff.js",
+    "old": "export const passwordDoorsShut = (env) => discordGivesPowers(env);",
+    "new": "export const passwordDoorsShut = (env) => false;",
+    "tests": [
+      "test/server/staffdiscord.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-order-word-unasked",
+    "file": "server-account/src/staffOrder.js",
+    "old": "  if (discordRefusal) return discordRefusal;\n  role = staffRole(player, env);",
+    "new": "  role = staffRole(player, env);",
+    "tests": [
+      "test/server/staffdiscord.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-order-admin-unread",
+    "file": "server-account/src/staffOrder.js",
+    "old": "(discordAdmin(player, env) || powerList(env, 'CLAUDE_ORDER_HANDLES')",
+    "new": "(powerList(env, 'CLAUDE_ORDER_HANDLES')",
+    "tests": [
+      "test/server/staffdiscord.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-renewed-word-unread",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  account.discord_admin = renewed?.discord_admin ?? 0;\n  account.discord_staff = renewed?.discord_staff ?? '';\n",
+    "new": "",
+    "tests": [
+      "test/server/discordadminword.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-position-held-a-day",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  const holdsStaffPower = link.discord_admin === 1 || String(link.discord_staff ?? '') !== '';",
+    "new": "  const holdsStaffPower = link.discord_admin === 1;",
+    "tests": [
+      "test/server/discordadminword.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-poi-admin-unread",
+    "file": "server-account/src/poi.js",
+    "old": "  const approver = discordAdmin(player, env) || powerList(env, 'APPROVER_HANDLES').has(h);",
+    "new": "  const approver = powerList(env, 'APPROVER_HANDLES').has(h);",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-reports-admin-unread",
+    "file": "server-account/src/reports.js",
+    "old": "  (discordAdmin(player, env) || powerList(env, 'REPORT_READER_HANDLES')",
+    "new": "  (powerList(env, 'REPORT_READER_HANDLES')",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  },
+  {
+    "name": "DISCORD-ROLE-POWERS-suggestions-admin-unread",
+    "file": "server-account/src/claudeStaff.js",
+    "old": "(discordAdmin(player, env) || powerList(env, 'CLAUDE_ORDER_HANDLES')",
+    "new": "(powerList(env, 'CLAUDE_ORDER_HANDLES')",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  }
+]

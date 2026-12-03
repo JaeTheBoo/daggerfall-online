@@ -29,7 +29,7 @@
 // reports wait, unread, until a handle is written there.
 // ═══════════════════════════════════════════════════════════════════
 import { mintId, displayName, overRate } from './accounts.js';
-import { powerList } from './titles.js';
+import { powerList, discordAdmin } from './titles.js';
 import {
   reportWordsOf,
   reportContextOf,
@@ -44,11 +44,12 @@ import {
   REPORT_INBOX_PAGES,
 } from '../../src/net/reportLaw.js';
 
-/** Does this player read the reports? A guest holds no handle, so never. @param {any} player @param {any} env */
+/** Does this player read the reports? A guest holds no handle, so never. Where Discord signs players in, the list
+ *  grants nothing and Discord's admin role reads them (titles.js discordAdmin). @param {any} player @param {any} env */
 export const isReportReader = (player, env) =>
   typeof player?.handle === 'string' &&
   !!player.handle &&
-  powerList(env, 'REPORT_READER_HANDLES').has(player.handle.toLowerCase());
+  (discordAdmin(player, env) || powerList(env, 'REPORT_READER_HANDLES').has(player.handle.toLowerCase()));
 
 /** A row's head as its reporter's list shows it. */
 const headOf = (/** @type {any} */ row) => ({
