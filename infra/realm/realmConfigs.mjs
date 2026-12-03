@@ -217,17 +217,12 @@ export function realmDiscordVars(discord = REALM_DISCORD, mode = 'only', realm =
 }
 
 /**
- * Live's run-time relay settings (src/net/relayCfg.js) as vars. The hub keeps a developer's `/relay` settings in its
- * own storage, which does not move to the box, so the box starts from these. The first two are live's own, read off its
- * frames; the three doors turn away a build older than the relay's laws, and the box serves one build. `grantRoll` and
- * `grantStrip` stay off (unset): the strip hid honest players' monsters.
+ * Live's run-time relay settings (src/net/relayCfg.js) as vars, for a box whose hub starts without them. Live's hub
+ * holds the lease door on and no other setting, so every other one keeps its default, as on Cloudflare: the spawn
+ * grants measured, and the three build doors, `grantRoll` and `grantStrip` off. A setting the hub holds wins over its var.
  */
 export const LIVE_RELAY_SETTINGS = Object.freeze({
   LEASE_DOOR: 'on',
-  GRANT_MODE: 'enforce',
-  GRANT_DOOR: 'on',
-  LOOT_DOOR: 'on',
-  GROUND_GATE: 'on',
 });
 
 /** `config` with each of `settings` set: a line it holds takes the value, and one it lacks goes in under `[vars]`. */

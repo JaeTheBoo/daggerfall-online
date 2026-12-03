@@ -145,11 +145,11 @@ its roles. Live puts Discord beside the password, for any Discord account (`DISC
 same admin roles. Each game server signs its grants for its own realm, so a grant opens in no other.
 
 **Live's run-time relay settings.** A developer's `/relay` settings live in the hub's storage, which moves to the box
-only with the hub's copy (`Live-Move.md`). Live's relay config therefore also sets five of them as vars
-(`realmConfigs.mjs` `LIVE_RELAY_SETTINGS`). The lease door is on and the spawn grants are enforced, as live's hub held
-them. The three build doors (`grantDoor`, `lootDoor`, `groundGate`) are on, since the box serves one build.
-`grantRoll` and `grantStrip` stay off: the strip hid honest players' monsters. A setting the hub holds, from the copy,
-a developer or the staff page's Settings tab, wins over its var.
+only with the hub's copy (`Live-Move.md`). Live's relay config therefore also sets the one setting live's hub holds,
+the lease door, as a var (`realmConfigs.mjs` `LIVE_RELAY_SETTINGS`). Every other setting keeps its default, as on
+Cloudflare: the spawn grants are measured, and the three build doors (`grantDoor`, `lootDoor`, `groundGate`),
+`grantRoll` and `grantStrip` are off. A setting the hub holds, from the copy, a developer or the staff page's Settings
+tab, wins over its var.
 
 **Receipts from before the switch.** The box's relay signs with a gate key of its own (`realm-stack.sh`), and
 Cloudflare's private half cannot be read back. A player keeps a reward's receipt for up to its week, or a month for a
