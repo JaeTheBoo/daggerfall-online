@@ -1,8 +1,8 @@
 // Live's box deploys main through one door: deploy.yml's box job sends a commit to the command deploy-door.sh lays on
-// the box, which checks the commit out and runs the stack. The stack restarts only the services whose code
-// (runningCode.mjs) or start settings moved, and holds the relay for a siege or a breach's trial (relay-hold.sh). The
-// box cannot run here, so these read the scripts as text and run their parts on a made-up box, with stand-ins for its
-// programs.
+// the box, which checks the commit out and runs the stack. The beta's box has the same door for any branch, which
+// beta-deploy.yml sends by hand. The stack restarts only the services whose code (runningCode.mjs) or start settings
+// moved, and holds the relay for a siege or a breach's trial (relay-hold.sh). The box cannot run here, so these read
+// the scripts as text and run their parts on a made-up box, with stand-ins for its programs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -178,6 +178,102 @@ test('the box job sends the commit, and `force` after it when the run asks; with
   });
 });
 
+// ── BETA-DEPLOY.YML ─────────────────────────────────────────────────
+
+const betaWorkflow = read('.github/workflows/beta-deploy.yml');
+
+test('beta-deploy.yml runs only by hand, with the branch a required input that reaches its scripts as environment, one run at a time', () => {
+  const header = betaWorkflow.slice(0, betaWorkflow.indexOf('\njobs:\n'));
+  const onBlock = header.slice(header.indexOf('\non:\n') + '\non:\n'.length, header.indexOf('\npermissions:'));
+  const triggers = [...onBlock.matchAll(/^ {2}([a-z_]+):/gm)].map((found) => found[1]);
+  assert.deepEqual(triggers, ['workflow_dispatch'], 'never automatic');
+  assert.match(onBlock, /\n {6}branch:\n {8}description: [^\n]+\n {8}required: true\n {8}type: string\n/);
+  assert.match(onBlock, /\n {6}force:\n[^]*?type: boolean\n {8}default: false\n/);
+  const inputLines = betaWorkflow.split('\n').filter((line) => line.includes('${{ inputs.'));
+  assert.deepEqual(inputLines.map((line) => line.trim()), ['run-name: "beta-deploy: ${{ inputs.branch }}"', 'BRANCH: ${{ inputs.branch }}', 'FORCE: ${{ inputs.force }}'],
+    'an input pasted into a run line is a command anybody can type');
+  assert.match(header, /\nconcurrency:\n {2}group: beta-deploy\n {2}cancel-in-progress: false\n/);
+});
+
+test('beta-deploy.yml logs in as the door\'s account with the beta\'s host key checked, from a key of its own, and runs nothing of the branch', () => {
+  assert.ok(betaWorkflow.includes('"dfodeploy@$BOX_HOST"'));
+  assert.ok(betaWorkflow.includes('DOOR_KEY: ${{ secrets.BETA_DEPLOY_SSH_KEY }}'), 'a key of its own, not live\'s or the secret door\'s');
+  assert.ok(betaWorkflow.includes('BOX_HOST: ${{ vars.BETA_BOX_HOST }}') && betaWorkflow.includes('BOX_HOST_KEY: ${{ vars.BETA_BOX_HOST_KEY }}'));
+  assert.doesNotMatch(betaWorkflow, /LIVE_/, 'nothing of live\'s');
+  assert.ok(betaWorkflow.includes('-o StrictHostKeyChecking=yes') && betaWorkflow.includes('-o UserKnownHostsFile="$dir/known_hosts"'));
+  assert.doesNotMatch(betaWorkflow, /set -x|echo[^\n]*\$\{?DOOR_KEY/);
+  assert.equal(betaWorkflow.match(/uses: actions\/checkout@/g)?.length, 1);
+  assert.doesNotMatch(betaWorkflow, /\n\s+ref:/, 'the one checkout is the workflow\'s own commit, never the branch\'s');
+  const versions = runBlock(betaWorkflow, "The beta serves this commit's versions");
+  assert.ok(versions.includes('eval "$(node infra/realm/realms.mjs --shell beta)"'), 'the beta\'s names from the one table');
+  assert.ok(versions.includes("-H 'Accept: application/vnd.github.raw+json'"), 'the branch\'s files read as text');
+});
+
+test('beta-deploy.yml pins the branch\'s head; a name that is no branch\'s, or a branch the repository lacks, asks nothing more', { skip: bashMissing }, () => {
+  const head = runBlock(betaWorkflow, "The branch's head");
+  const standIn = `gh() { echo "gh $*" >> "$CALLS"; [ "$KNOWN" = 1 ] && echo ${'c'.repeat(40)}; }\n`;
+  onMadeUpBox((box) => {
+    const outputFile = `${box}/output`;
+    const run = (branch, known = '1') => {
+      writeFileSync(outputFile, '');
+      return runBash(standIn + head, { BRANCH: branch, KNOWN: known, GITHUB_OUTPUT: outputFile, GITHUB_REPOSITORY: 'owner/repo' }, box);
+    };
+    const found = run('feature/beta-try');
+    assert.equal(found.status, 0, found.out);
+    assert.deepEqual(found.calls, ['gh api repos/owner/repo/git/ref/heads/feature/beta-try --jq .object.sha']);
+    assert.equal(readFileSync(outputFile, 'utf8'), `commit=${'c'.repeat(40)}\n`);
+    for (const branch of ['', '-x', '.x', 'a..b', 'a b', 'x;reboot', 'feature/', 'x.lock']) {
+      const refused = run(branch);
+      assert.equal(refused.status, 1, JSON.stringify(branch));
+      assert.deepEqual(refused.calls, [], `${JSON.stringify(branch)} asks nothing`);
+      assert.match(refused.out, /the branch input is not a branch's name: nothing deployed/);
+    }
+    const unknown = run('feature/gone', '0');
+    assert.equal(unknown.status, 1);
+    assert.match(unknown.out, /no branch named feature\/gone: nothing deployed/);
+    assert.equal(readFileSync(outputFile, 'utf8'), '', 'no commit named');
+  });
+});
+
+test('beta-deploy.yml sends the commit and its branch, and `force` last when the run asks; with a name unset it sends nothing', { skip: bashMissing }, () => {
+  const script = runBlock(betaWorkflow, "Deploy the commit through the beta's door");
+  const standIn = 'ssh() { cat >> "$CALLS"; }\n';
+  onMadeUpBox((box) => {
+    const env = { DOOR_KEY: 'key', BOX_HOST: 'beta.invalid', BOX_HOST_KEY: 'ssh-ed25519 AAAA', COMMIT: 'a'.repeat(40), BRANCH: 'feature/beta-try' };
+    assert.deepEqual(runBash(standIn + script, { ...env, FORCE: 'false' }, box).calls, [`${'a'.repeat(40)} feature/beta-try`]);
+    assert.deepEqual(runBash(standIn + script, { ...env, FORCE: 'true' }, box).calls, [`${'a'.repeat(40)} feature/beta-try force`]);
+    const unset = runBash(standIn + script, { ...env, DOOR_KEY: '', FORCE: 'false' }, box);
+    assert.equal(unset.status, 1);
+    assert.deepEqual(unset.calls, []);
+    assert.match(unset.out, /DOOR_KEY is not set for this repository: nothing deployed/);
+  });
+});
+
+test('beta-deploy.yml passes once the beta serves the branch\'s own versions, never a later one, and says so in the summary; any other answer fails', { skip: bashMissing }, () => {
+  const script = runBlock(betaWorkflow, "The beta serves this commit's versions");
+  const standIns = [
+    'node() { printf "ACCOUNTS_HOST=accounts.invalid\\nRELAY_HOST=relay.invalid\\nPAGE_HOST=page.invalid\\n"; }',
+    "gh() { case \"$*\" in *service.js*) printf \"export const ACCOUNT_VERSION = 'acct9';\\n\" ;; *wire.js*) printf \"export const RELAY_VERSION = 'world9';\\n\" ;; esac; }",
+    'curl() { case "${@: -1}" in *accounts.invalid*) printf \'{"ok":true,"v":"%s"}\' "$ACCOUNTS_SERVE" ;; *) printf \'{"ok":true,"version":"%s"}\' "$RELAY_SERVE" ;; esac; }',
+  ].join('\n') + '\n';
+  onMadeUpBox((box) => {
+    const summary = `${box}/summary`;
+    const run = (accounts, relay) => {
+      writeFileSync(summary, '');
+      return runBash(standIns + script, { ACCOUNTS_SERVE: accounts, RELAY_SERVE: relay, COMMIT: 'a'.repeat(40), BRANCH: 'feature/beta-try', GITHUB_REPOSITORY: 'owner/repo', GITHUB_SERVER_URL: 'https://github.invalid', GITHUB_STEP_SUMMARY: summary }, box);
+    };
+    const served = run('acct9', 'world9');
+    assert.equal(served.status, 0, served.out);
+    assert.match(readFileSync(summary, 'utf8'), /^The beta runs `feature\/beta-try` at \[`a{11}`\]\(https:\/\/github\.invalid\/owner\/repo\/commit\/a{40}\): https:\/\/page\.invalid\n$/);
+    for (const [accounts, relay, said] of [['acct10', 'world9', /account service serves 'acct10', not acct9/], ['acct9', 'world10', /relay serves 'world10', not world9/], ['acct9', '', /relay serves 'nothing', not world9/]]) {
+      const failed = run(accounts, relay);
+      assert.equal(failed.status, 1, `${accounts} ${relay}`);
+      assert.match(failed.out, said);
+      assert.equal(readFileSync(summary, 'utf8'), '', 'no summary for a deploy that does not serve');
+    }
+  });
+});
+
 // ── THE DOOR ────────────────────────────────────────────────────────
 
 test('the door: its key runs one command with nothing else open, sudo lets the account run that command alone, and root owns the command and the key line', () => {
@@ -198,44 +294,78 @@ function doorOnBox(box, standIns) {
     .replaceAll('/srv/dfo/', `${box}/srv/`);
 }
 
+/** Writes the branch the made-up box follows, as deploy-door.sh does: a branch's name, or * for any. */
+function followBranch(box, branch) {
+  mkdirSync(`${box}/etc`, { recursive: true });
+  writeFileSync(`${box}/etc/branch`, `${branch}\n`);
+}
+
+const DOOR_FRONT_STAND_INS = [
+  'flock() { :; }',
+  'sleep() { :; }',
+  'journalctl() { :; }',
+  'systemctl() { return 1; }',
+  'systemd-run() { echo "systemd-run $*" >> "$CALLS"; return "${RESULT:-0}"; }',
+].join('\n') + '\n';
+const UNIT_START = 'systemd-run --wait --quiet --collect --unit dfo-deploy -p StandardOutput=journal -p StandardError=journal -- /usr/local/sbin/dfo-deploy --run';
+
 test('the door takes one line, a full commit id and `force` at most, and starts the deploy as a unit of its own that it follows to its end', { skip: bashMissing }, () => {
-  const standIns = [
-    'flock() { :; }',
-    'sleep() { :; }',
-    'journalctl() { :; }',
-    'systemctl() { return 1; }',
-    'systemd-run() { echo "systemd-run $*" >> "$CALLS"; return "${RESULT:-0}"; }',
-  ].join('\n') + '\n';
   onMadeUpBox((box) => {
-    const script = doorOnBox(box, standIns);
+    followBranch(box, 'main');
+    const script = doorOnBox(box, DOOR_FRONT_STAND_INS);
     const commit = 'b'.repeat(40);
-    for (const said of ['', 'main', `${commit.slice(0, 12)}`, `${commit} now`, `${commit};reboot`, `${commit.toUpperCase()}`]) {
+    for (const said of ['', 'main', `${commit.slice(0, 12)}`, `${commit} now`, `${commit};reboot`, `${commit.toUpperCase()}`, `${commit} main`]) {
       const refused = runBash(script, { INPUT: `${said}\n` }, box);
       assert.equal(refused.status, 1, JSON.stringify(said));
       assert.deepEqual(refused.calls, [], `${JSON.stringify(said)} starts nothing`);
     }
     const plain = runBash(script, { INPUT: `${commit}\n` }, box);
     assert.equal(plain.status, 0, plain.out);
-    assert.deepEqual(plain.calls, [`systemd-run --wait --quiet --collect --unit dfo-deploy -p StandardOutput=journal -p StandardError=journal -- /usr/local/sbin/dfo-deploy --run ${commit} plain`]);
-    assert.match(runBash(script, { INPUT: `${commit} force\n` }, box).calls[0], / --run b{40} force$/);
+    assert.deepEqual(plain.calls, [`${UNIT_START} ${commit} plain main`], 'the branch the box follows');
+    assert.match(runBash(script, { INPUT: `${commit} force\n` }, box).calls[0], / --run b{40} force main$/);
     assert.equal(runBash(script, { INPUT: `${commit}\n`, RESULT: '3' }, box).status, 3, 'the deploy\'s result is the door\'s');
   });
 });
 
-test('the deploy checks the commit out only when its branch holds it, it is not behind what the box runs and the checkout is clean; it runs npm ci where a lock moved, then the stack and the page', { skip: bashMissing }, () => {
-  const commit = 'd'.repeat(40);
-  const deploy = (options) => onMadeUpBox((box) => {
-    const result = runDeployOnBox(box, { commit, ...options });
+test('a door that follows any branch takes the commit, its branch and `force` last; a name git would read as an option, a pattern or no branch starts nothing', { skip: bashMissing }, () => {
+  onMadeUpBox((box) => {
+    followBranch(box, '*');
+    const script = doorOnBox(box, DOOR_FRONT_STAND_INS);
+    const commit = 'b'.repeat(40);
+    const refusedNames = ['-upload-pack=touch', '.hidden', 'a..b', 'feature/x.lock', 'feature//x', 'feature/', 'feature/.x', 'feature/*', 'x;reboot', 'a b', 'x force now'];
+    for (const said of [commit, `${commit} `, ...refusedNames.map((name) => `${commit} ${name}`)]) {
+      const refused = runBash(script, { INPUT: `${said}\n` }, box);
+      assert.equal(refused.status, 1, JSON.stringify(said));
+      assert.deepEqual(refused.calls, [], `${JSON.stringify(said)} starts nothing`);
+    }
+    const plain = runBash(script, { INPUT: `${commit} feature/beta-try\n` }, box);
+    assert.equal(plain.status, 0, plain.out);
+    assert.deepEqual(plain.calls, [`${UNIT_START} ${commit} plain feature/beta-try`]);
+    assert.match(runBash(script, { INPUT: `${commit} feature/beta-try force\n` }, box).calls[0], / --run b{40} force feature\/beta-try$/);
+    assert.match(runBash(script, { INPUT: `${commit} force\n` }, box).calls[0], / --run b{40} plain force$/, 'a branch named force');
+  });
+});
+
+/** A deploy's own part run on a made-up box, with what the box records it runs afterwards. */
+function deployOnMadeUpBox(options) {
+  return onMadeUpBox((box) => {
+    const result = runDeployOnBox(box, options);
     return { ...result, deployed: existsSync(`${box}/var/deployed`) ? readFileSync(`${box}/var/deployed`, 'utf8').trim() : '' };
   });
+}
+
+test('the deploy checks the commit out only when its branch holds it, it carries the realm stack, it is not behind what the box runs and the checkout is clean; it runs npm ci where a lock moved, then the stack and the page', { skip: bashMissing }, () => {
+  const commit = 'd'.repeat(40);
+  const deploy = (options) => deployOnMadeUpBox({ commit, ...options });
   const fresh = deploy({ locksMoved: '.' });
   assert.equal(fresh.status, 0, fresh.out);
-  assert.deepEqual(fresh.calls, ['git fetch --quiet origin main', `git checkout --quiet --detach ${commit}`, 'npm ci --no-audit --no-fund in .', 'stack RELAY_FORCE=', 'page --build']);
+  assert.deepEqual(fresh.calls, ['git fetch --quiet origin +refs/heads/main:refs/remotes/origin/main', `git checkout --quiet --detach ${commit}`, 'npm ci --no-audit --no-fund in .', 'stack RELAY_FORCE=', 'page --build']);
   assert.equal(fresh.deployed, commit, 'the box records what it runs once the page is built');
   const forced = deploy({ force: 'force', deployed: commit });
   assert.ok(forced.calls.includes('stack RELAY_FORCE=1'), 'force runs again over the same commit, and restarts the relay at once');
   for (const [why, options, said] of [
     ['not on its branch', { onBranch: false }, /is not on main: nothing deployed/],
+    ['no realm stack', { stackMissing: true }, /carries no infra\/realm\/realm-stack\.sh: nothing deployed/],
     ['behind the box', { deployed: 'e'.repeat(40), behind: true }, /which is past d{40}: nothing deployed/],
     ['a dirty checkout', { dirty: ' M infra/realm/realm-stack.sh\n' }, /changes of its own: nothing deployed/],
   ]) {
@@ -251,11 +381,30 @@ test('the deploy checks the commit out only when its branch holds it, it is not 
   assert.ok(!again.calls.some((call) => call.startsWith('stack')), 'a commit the box runs is not deployed twice');
 });
 
+test('a box that follows any branch fetches the branch the run named and goes back as readily as on; it still refuses a commit that branch does not hold or one with no realm stack', { skip: bashMissing }, () => {
+  const commit = 'd'.repeat(40);
+  const deploy = (options) => deployOnMadeUpBox({ commit, follows: '*', branch: 'feature/beta-try', ...options });
+  const back = deploy({ deployed: 'e'.repeat(40), behind: true });
+  assert.equal(back.status, 0, back.out);
+  assert.deepEqual(back.calls, ['git fetch --quiet origin +refs/heads/feature/beta-try:refs/remotes/origin/feature/beta-try', `git checkout --quiet --detach ${commit}`, 'stack RELAY_FORCE=', 'page --build']);
+  assert.equal(back.deployed, commit);
+  assert.match(back.out, /the beta realm runs d{40} of feature\/beta-try/);
+  for (const [why, options, said] of [
+    ['not on its branch', { onBranch: false }, /is not on feature\/beta-try: nothing deployed/],
+    ['no realm stack', { stackMissing: true }, /carries no infra\/realm\/realm-stack\.sh: nothing deployed/],
+  ]) {
+    const refused = deploy(options);
+    assert.equal(refused.status, 1, why);
+    assert.match(refused.out, said, why);
+    assert.ok(!refused.calls.some((call) => call.startsWith('git checkout') || call.startsWith('stack')), `${why}: nothing checked out or run`);
+  }
+});
+
 /** The deploy's own part of the door's command, run with `--run`, as the unit the door starts runs it. */
-function runDeployOnBox(box, { commit, force = 'plain', onBranch = true, deployed = '', behind = false, dirty = '', locksMoved = '' }) {
+function runDeployOnBox(box, { commit, force = 'plain', follows = 'main', branch = follows, onBranch = true, stackMissing = false, deployed = '', behind = false, dirty = '', locksMoved = '' }) {
   for (const folder of ['srv/app/infra/realm', 'etc', 'var']) mkdirSync(`${box}/${folder}`, { recursive: true });
-  writeFileSync(`${box}/srv/realm`, 'live\n');
-  writeFileSync(`${box}/etc/branch`, 'main\n');
+  writeFileSync(`${box}/srv/realm`, follows === '*' ? 'beta\n' : 'live\n');
+  followBranch(box, follows);
   if (deployed) writeFileSync(`${box}/var/deployed`, `${deployed}\n`);
   writeFileSync(`${box}/srv/app/infra/realm/realm-stack.sh`, 'echo "stack RELAY_FORCE=${RELAY_FORCE}" >> "$CALLS"\n');
   writeFileSync(`${box}/srv/app/infra/realm/realm-page.sh`, 'echo "page $*" >> "$CALLS"\n');
@@ -267,6 +416,7 @@ function runDeployOnBox(box, { commit, force = 'plain', onBranch = true, deploye
     '  case "$1" in',
     '    fetch | checkout) echo "git $*" >> "$CALLS" ;;',
     '    merge-base) if [ "${4#origin/}" != "$4" ]; then [ "$ON_BRANCH" = 1 ]; else [ "$BEHIND" = 1 ]; fi ;;',
+    '    cat-file) [ "$STACK_MISSING" != 1 ] ;;',
     '    status) printf "%s" "$DIRTY" ;;',
     `    rev-parse) echo ${'c'.repeat(40)} ;;`,
     '    diff) case " $LOCKS_MOVED " in *" ${6%/package-lock.json} "*) return 1 ;; *) return 0 ;; esac ;;',
@@ -274,8 +424,8 @@ function runDeployOnBox(box, { commit, force = 'plain', onBranch = true, deploye
     '}',
     'export -f sudo npm git',
   ].join('\n') + '\n';
-  const script = doorOnBox(box, standIns).replace('if [ "${1:-}" = --run ]; then', `set -- --run ${commit} ${force}\nif [ "\${1:-}" = --run ]; then`);
-  return runBash(script, { ON_BRANCH: onBranch ? '1' : '0', BEHIND: behind ? '1' : '0', DIRTY: dirty, LOCKS_MOVED: locksMoved }, box);
+  const script = doorOnBox(box, standIns).replace('if [ "${1:-}" = --run ]; then', `set -- --run ${commit} ${force} ${branch}\nif [ "\${1:-}" = --run ]; then`);
+  return runBash(script, { ON_BRANCH: onBranch ? '1' : '0', STACK_MISSING: stackMissing ? '1' : '0', BEHIND: behind ? '1' : '0', DIRTY: dirty, LOCKS_MOVED: locksMoved }, box);
 }
 
 // ── THE STACK ───────────────────────────────────────────────────────
