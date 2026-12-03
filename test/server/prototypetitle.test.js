@@ -9,7 +9,7 @@ import { standService } from '../accountDb.mjs';
 import { discordLoginOf, DISCORD_FRESH_S } from '../../server-account/src/discordLogin.js';
 import { discordTester, titlesHeld, TESTER_TITLE } from '../../server-account/src/titles.js';
 import { verifyToken, TITLES } from '../../src/net/identityToken.js';
-import { betaDiscordVars, BETA_DISCORD } from '../../infra/beta/betaConfigs.mjs';
+import { realmDiscordVars, REALM_DISCORD } from '../../infra/beta/realmConfigs.mjs';
 import { TITLE_TEXT, TITLE_RGBA, TITLE_GRADIENT, TITLE_EDGE, TITLE_FLAME, titleBadge, titlePaint, cssRgba } from '../../src/ui/playerBadge.js';
 import { PLATE_PAINTERS, flameSheetPixels } from '../../src/ui/titleFlame.js';
 import { TRAVEL_VIEW_TITLE_EDGE, travelTitleEdge } from '../../src/ui/travel/travelViewHud.js';
@@ -102,10 +102,10 @@ test('the stored word gives the title only where Discord signs players in and th
 });
 
 test("beta and live both name Discord's QA Tester role", () => {
-  assert.deepEqual([...BETA_DISCORD.testers], [QA_TESTER_ROLE]);
+  assert.deepEqual([...REALM_DISCORD.testers], [QA_TESTER_ROLE]);
   for (const realm of /** @type {const} */ (['beta', 'live']))
-    assert.ok(betaDiscordVars(BETA_DISCORD, 'only', realm).includes(`DISCORD_TESTER_ROLES = "${QA_TESTER_ROLE}"`), realm);
-  assert.ok(!betaDiscordVars({ ...BETA_DISCORD, testers: [] }, 'only', 'beta').some((line) => line.startsWith('DISCORD_TESTER_ROLES')));
+    assert.ok(realmDiscordVars(REALM_DISCORD, 'only', realm).includes(`DISCORD_TESTER_ROLES = "${QA_TESTER_ROLE}"`), realm);
+  assert.ok(!realmDiscordVars({ ...REALM_DISCORD, testers: [] }, 'only', 'beta').some((line) => line.startsWith('DISCORD_TESTER_ROLES')));
 });
 
 test('the game draws The Prototype as black letters edged and lit in white, on a plate of lightning', () => {

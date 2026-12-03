@@ -12,7 +12,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { startRelay } from '../../infra/relay/relayRun.mjs';
-import { betaAccountToml, betaRelayToml, tideEnv } from '../../infra/beta/betaConfigs.mjs';
+import { realmAccountToml, realmRelayToml, tideEnv } from '../../infra/beta/realmConfigs.mjs';
 import { gatePublicKeyOf } from '../gatePublicKey.mjs';
 import { killTree } from './wranglerLaunch.mjs';
 
@@ -145,7 +145,7 @@ export async function standStack({ state, base, arena2, build, workers = 2, onLi
 
   // the account service's config: the beta's (guests let in beside Discord, as a load test's hours run it), local
   const acctToml = localToml(
-    betaAccountToml(readFileSync(join(ROOT, 'server-account/wrangler.toml'), 'utf8'), {
+    realmAccountToml(readFileSync(join(ROOT, 'server-account/wrangler.toml'), 'utf8'), {
       signIn: 'on',
       ownMode: BETA_SETTINGS.relay.OWN_MODE,
       eventKills: BETA_SETTINGS.relay.EVENT_KILLS,
@@ -153,7 +153,7 @@ export async function standStack({ state, base, arena2, build, workers = 2, onLi
     at,
   );
   const relayToml = localToml(
-    betaRelayToml(readFileSync(join(ROOT, 'server/wrangler.toml'), 'utf8'), id.pub, { gsFoes: true }),
+    realmRelayToml(readFileSync(join(ROOT, 'server/wrangler.toml'), 'utf8'), id.pub, { gsFoes: true }),
     at,
   );
   if (acctToml.left || relayToml.left)

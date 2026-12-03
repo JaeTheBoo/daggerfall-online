@@ -17,7 +17,7 @@
 #
 # Every push to main reaches live's box (deploy.yml, infra/beta/deploy-door.sh),
 # and NOBODY TYPES A CREDENTIAL ANYWHERE. The box's stack (beta-stack.sh) makes
-# this realm's own copy of this file (betaConfigs.mjs), mints the signing pair
+# this realm's own copy of this file (realmConfigs.mjs), mints the signing pair
 # ONLY IF THERE IS NOT ONE ALREADY - minting again signs out every token in
 # flight - and restarts the service only when its code or settings moved. The
 # service applies the migrations as it starts (`d1_migrations` keeps each

@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { REALMS, REALM_HOSTS, DEFAULT_REALM, realmOf, realmShellLines } from '../../infra/beta/realms.mjs';
-import { betaAccountToml, betaRelayToml, discordAddressesOf, gameServerUrlOf, signInOf, BETA_DISCORD } from '../../infra/beta/betaConfigs.mjs';
+import { realmAccountToml, realmRelayToml, discordAddressesOf, gameServerUrlOf, signInOf, REALM_DISCORD } from '../../infra/beta/realmConfigs.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
@@ -119,8 +119,8 @@ function holdsEverySetting(cloudflare, live, own = []) {
 
 test("live's account config keeps every setting Cloudflare's holds, the staff lists too, and puts Discord beside the password at live's own addresses", () => {
   const cloudflare = read('server-account/wrangler.toml');
-  const live = betaAccountToml(cloudflare, { realm: 'live' });
-  const beta = betaAccountToml(cloudflare);
+  const live = realmAccountToml(cloudflare, { realm: 'live' });
+  const beta = realmAccountToml(cloudflare);
   holdsEverySetting(cloudflare, live);
   assert.equal(valueOf(live, 'GS_GRANT_AUDIENCE'), 'live');
   assert.equal(valueOf(beta, 'GS_GRANT_AUDIENCE'), 'beta');
@@ -131,20 +131,20 @@ test("live's account config keeps every setting Cloudflare's holds, the staff li
   assert.equal(valueOf(beta, 'DISCORD_INVITE_URL'), valueOf(cloudflare, 'DISCORD_INVITE_URL'), 'the beta keeps the invite');
   assert.equal(valueOf(beta, 'FOUNDER_HANDLES'), valueOf(cloudflare, 'FOUNDER_HANDLES'), 'the beta keeps the title lists');
   assert.deepEqual([valueOf(live, 'DISCORD_LOGIN'), valueOf(live, 'DISCORD_LOGIN_ROLES'), valueOf(live, 'DISCORD_LOGIN_ANY_MEMBER')], ['on', '', 'on'], 'Discord beside the password; any member, were it the only way in');
-  assert.deepEqual([valueOf(beta, 'DISCORD_LOGIN'), valueOf(beta, 'DISCORD_LOGIN_ROLES'), valueOf(beta, 'DISCORD_LOGIN_ANY_MEMBER')], ['only', BETA_DISCORD.roles.join(','), null], 'the beta keeps Discord alone, and its roles');
-  assert.equal(valueOf(betaAccountToml(cloudflare, { realm: 'live', signIn: 'only' }), 'DISCORD_LOGIN'), 'only', 'a run that names a way in is taken at its word');
+  assert.deepEqual([valueOf(beta, 'DISCORD_LOGIN'), valueOf(beta, 'DISCORD_LOGIN_ROLES'), valueOf(beta, 'DISCORD_LOGIN_ANY_MEMBER')], ['only', REALM_DISCORD.betaEntryRoles.join(','), null], 'the beta keeps Discord alone, and its roles');
+  assert.equal(valueOf(realmAccountToml(cloudflare, { realm: 'live', signIn: 'only' }), 'DISCORD_LOGIN'), 'only', 'a run that names a way in is taken at its word');
   assert.deepEqual([signInOf('live'), signInOf('beta')], ['on', 'only']);
-  assert.equal(valueOf(live, 'DISCORD_ADMIN_ROLES'), BETA_DISCORD.admins.join(','), 'the same admins');
+  assert.equal(valueOf(live, 'DISCORD_ADMIN_ROLES'), REALM_DISCORD.admins.join(','), 'the same admins');
   const addresses = discordAddressesOf('live');
   assert.deepEqual([valueOf(live, 'DISCORD_LOGIN_REDIRECT'), valueOf(live, 'DISCORD_LOGIN_PAGE'), valueOf(live, 'STAFF_DISCORD_PAGE')], [addresses.redirect, addresses.page, addresses.staffPage]);
   assert.equal(addresses.redirect, 'https://accounts.daggerfalljs.dev/v1/auth/discord/callback');
-  assert.throws(() => betaAccountToml(cloudflare, { realm: 'live', developers: ['someone'] }), /live keeps Cloudflare's DEVELOPER_HANDLES/);
+  assert.throws(() => realmAccountToml(cloudflare, { realm: 'live', developers: ['someone'] }), /live keeps Cloudflare's DEVELOPER_HANDLES/);
 });
 
 test("live's relay config keeps every setting Cloudflare's holds, the boss count's line too, and sends the dungeons to live's own game server", () => {
   const cloudflare = read('server/wrangler.toml');
-  const live = betaRelayToml(cloudflare, 'PUBKEY', { realm: 'live' });
-  const beta = betaRelayToml(cloudflare, 'PUBKEY');
+  const live = realmRelayToml(cloudflare, 'PUBKEY', { realm: 'live' });
+  const beta = realmRelayToml(cloudflare, 'PUBKEY');
   holdsEverySetting(cloudflare, live, ['IDENTITY_PUBLIC_KEY']);
   assert.equal(valueOf(live, 'IDENTITY_PUBLIC_KEY'), 'PUBKEY', "the box's own key");
   assert.equal(valueOf(beta, 'GATE_DISCORD_ROLE'), '', 'the beta pings no live role');

@@ -13,7 +13,7 @@ LINK_SELF=${LINK_SELF:-10.66.0.2}
 RELAY_AT=${RELAY_AT:-10.66.0.1:8400}
 # The homes' door: refuse refuses what goes around a character's home, measure logs it (src/net/realm/vaultWire.js).
 HOME_DOOR=${HOME_DOOR:-refuse}
-# The realm's sign-in (betaConfigs.mjs BETA_SIGN_IN_MODES). Live is on: Discord beside the password. The beta is only:
+# The realm's sign-in (realmConfigs.mjs SIGN_IN_MODES). Live is on: Discord beside the password. The beta is only:
 # Discord is the one way in, and on lets a guest in beside it, for the hours of a load test, whose bots are guests, on
 # the owner's word alone. It is never kept: a run that does not name it takes the realm's own again.
 DISCORD_LOGIN=${DISCORD_LOGIN:-$([ "$REALM" = live ] && echo on || echo only)}
@@ -21,7 +21,7 @@ DISCORD_LOGIN=${DISCORD_LOGIN:-$([ "$REALM" = live ] && echo on || echo only)}
 # do (server-account/src/renownServed.js), so the deploy names it to both. page when unnamed, as the box's.
 OWN_MODE=${OWN_MODE:-page}
 # The beta's own developers: handles the beta's accounts hold, in lower case, named on the owner's word alone
-# (betaConfigs.mjs betaDevelopersOf). No live name is staff here. A named list is kept for later runs; none clears it.
+# (realmConfigs.mjs betaDevelopersOf). No live name is staff here. A named list is kept for later runs; none clears it.
 BETA_DEVELOPERS=${BETA_DEVELOPERS:-}
 DEVELOPERS_KEPT=$REALM_DIR/state/beta-developers
 if [ -n "$BETA_DEVELOPERS" ]; then
@@ -89,7 +89,7 @@ if [ "$(cat server/node_modules/.dfo-lock 2>/dev/null)" != "$lock" ]; then
   (cd server && npm ci --no-audit --no-fund --loglevel=error)
   echo "$lock" > server/node_modules/.dfo-lock
 fi
-node infra/beta/betaConfigs.mjs
+node infra/beta/realmConfigs.mjs
 AS_DFO
 
 if [ "$ACCOUNT_HOST" = node ] && [ ! -f "$REALM_DIR/data/game.sqlite" ] && [ -d "$REALM_DIR/state/v3/d1" ]; then

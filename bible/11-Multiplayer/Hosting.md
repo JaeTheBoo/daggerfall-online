@@ -29,7 +29,7 @@ services: keys, the realm's configs, the relay's rooms laid out for its count, t
 `VAULT_AT=10.66.0.2:8787` it sends the account service across the line instead of running it. `beta-page.sh` points
 a new build at the realm, swaps it in and serves it. `grant-key.sh` gives the VPS the game server's grant
 key. `secret-door.sh` lets a workflow send the box the account service's secrets. Both boxes write their configs
-with `betaConfigs.mjs`.
+with `realmConfigs.mjs`.
 
 **Deploying live.** A push to main deploys live through `deploy.yml`: the verify, then the box job, which sends the
 commit through the box's deploy door (`deploy-door.sh` makes it; the key is `LIVE_DEPLOY_SSH_KEY`). Its one command takes
@@ -94,7 +94,7 @@ service's `/v1/discord`, which sends it on to `DISCORD_INVITE_URL` (`server-acco
 invite is that one setting, and a link already handed out follows it. A 301 would not, since a browser keeps one.
 Only the bare path redirects: `/discord/` is the Discord sign-in's return page.
 
-**Names from live.** For the beta, `betaConfigs.mjs` blanks every staff, Discord and Patreon list in Cloudflare's
+**Names from live.** For the beta, `realmConfigs.mjs` blanks every staff, Discord and Patreon list in Cloudflare's
 config, so no live name is staff on the beta. The title lists stay (`BETA_TITLE_LISTS`), since the beta holds live's players. Each
 gives its players a title, a glyph or an aura, and nothing they may do. The Dungeon Master's and the Shadow Fang's
 lists stay blank, since their glyphs open staff commands. A list live's config gains later is blank on the beta
@@ -219,8 +219,8 @@ makes them. The app is a `git archive` copy with `npm ci` run in `server/`; the 
 
 **The grant key.** The game server signs the loot it grants with `GS_GRANT_KEY`, and the account service checks the
 signature with `GS_GRANT_PUBLIC_KEY`. `beta-stack.sh` makes the pair in `gs.env` when it has no private half, and stops
-with nothing written if the mint fails. It runs the game server with `GS_GRANT_AUDIENCE=beta`, and `betaConfigs.mjs`
-gives the beta's account service the same audience, so a batch signed for the beta opens nowhere else. The public half
+with nothing written if the mint fails. It runs the game server with the realm's name as `GS_GRANT_AUDIENCE`, and
+`realmConfigs.mjs` gives the realm's account service the same audience, so a batch signed for one realm opens in no other. The public half
 goes to the VPS through one ssh pipe, so it is never in a file between the boxes or shown on a screen:
 
 ```sh
@@ -265,7 +265,7 @@ journalctl -u 'dfo-beta-relay@*' --since '-1h' -o cat | node tools/ownDigest.mjs
 **The homes' modes.** `beta-stack.sh` writes `OWN_MODE` into `relay.env` on every run, `page` unless the caller
 says otherwise. A run with `OWN_MODE=measure` starts the homes' measure, and its restart drops the players online. A
 developer's `/relay ownMode` at the hub stands over it with no restart. `vault-stack.sh` hands the same `OWN_MODE`
-to the account service's config (`betaConfigs.mjs`), which reads the skills' mode from it as the homes do. A
+to the account service's config (`realmConfigs.mjs`), which reads the skills' mode from it as the homes do. A
 `/relay` word does not reach the service, so the skills' mode is switched by the deploy alone.
 
 **The arena's bouts between players.** `ARENA_PVP` on the relay (`arenaPvp`): `queue` shuts the hall's matchmaking,
@@ -276,8 +276,8 @@ to the account service's config (`betaConfigs.mjs`), which reads the skills' mod
 `page` stands until one is named. At `server` the relay signs each striker of a fallen Brass Colossus a proof, and
 the service pays the Resonant Maul only on it, so the two are always set together.
 
-**A realm's sign-in.** `vault-stack.sh` hands `DISCORD_LOGIN` to `betaConfigs.mjs` the same way, as does
-`beta-stack.sh` where the account service runs on the box: the realm's own unless the caller names one (`signInOf`, `BETA_SIGN_IN_MODES`). Live is `on`: Discord beside the password and the
+**A realm's sign-in.** `vault-stack.sh` hands `DISCORD_LOGIN` to `realmConfigs.mjs` the same way, as does
+`beta-stack.sh` where the account service runs on the box: the realm's own unless the caller names one (`signInOf`, `SIGN_IN_MODES`). Live is `on`: Discord beside the password and the
 guest, for any Discord account. The beta is `only`: Discord is the one way in, and the account service refuses a
 guest, a password and a recovery code (`server-account/src/discordLogin.js`). The beta runs `on` for the hours of a
 load test, whose bots are guests, on the owner's word. No file keeps it: the next run that does not name it writes the
@@ -313,7 +313,7 @@ supervisor, `relay.conf` for the relay. The relay's stand over the Worker config
 answers only whether it is set.
 A name the files or units set that no list on the page describes is answered by name alone, never its value.
 
-**The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `betaConfigs.mjs`, which writes it into the account
+**The homes' door.** `vault-stack.sh` hands `HOME_DOOR` to `realmConfigs.mjs`, which writes it into the account
 service's config on every run: `refuse` unless the caller says `measure`. Any other word stops the run. The run
 restarts the account service. The service logs each tab's join and save that goes around a home, refused, or let
 through under `measure` (`Character-Home.md`, The homes' door). The relays log each device copy. The digest reads the service's journal on
@@ -463,9 +463,10 @@ whatever the auto-update switch says (`src/ui/updateScreen.js` `pageOutdated`). 
 build, and the deploy checks that it and the page's `build-tag` are both the commit. The tag is the page's own word:
 it keeps out an old page, not a changed one. The server's own rules answer a changed page.
 
-Under `GS_FOES=1`, as the server reads it, `betaConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
-server's public address (`BETA_GS`). The relay then hands no client the layout foes of a dungeon the server builds,
-and names the server in each welcome so every page joins it (`Server-Combat.md`). Live sets no `GAME_SERVER_FOES`.
+Under `GS_FOES=1`, as the server reads it, `realmConfigs.mjs` also writes the relay's `GAME_SERVER_FOES`, the
+realm's game server's public address (`gameServerUrlOf`). The relay then hands no client the layout foes of a dungeon
+the server builds, and names the server in each welcome so every page joins it (`Server-Combat.md`). Cloudflare's
+config sets no `GAME_SERVER_FOES`.
 
 Every 10 s each worker logs its rooms, seats, tick p50 and p99, how late its ticks began, how busy it was and its
 heap. The main thread logs its seats, its loop's delay and how busy it is. A worker logs at most 50 other lines a

@@ -16,7 +16,7 @@ const encoder = new TextEncoder();
 const PASSWORD = 'a good long one';
 const nowS = () => Math.floor(Date.now() / 1000);
 const base64url = (bytes) => Buffer.from(bytes).toString('base64url');
-/** The beta's sign-in, as betaConfigs.mjs writes it: Discord is the only way in. */
+/** The beta's sign-in, as realmConfigs.mjs writes it: Discord is the only way in. */
 const DISCORD_ONLY = Object.freeze({
   DISCORD_LOGIN: 'only',
   DISCORD_CLIENT_ID: '900000000000000002',

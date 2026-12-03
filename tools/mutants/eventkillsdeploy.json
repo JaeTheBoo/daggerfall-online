@@ -1,7 +1,7 @@
 [
   {
     "name": "EVENTKILLS-the-config-pays-on-no-proof-unsaid",
-    "file": "infra/beta/betaConfigs.mjs",
+    "file": "infra/beta/realmConfigs.mjs",
     "old": "ownMode = 'page', eventKills = 'page' } = {})",
     "new": "ownMode = 'page', eventKills = 'server' } = {})",
     "tests": [
@@ -10,7 +10,7 @@
   },
   {
     "name": "EVENTKILLS-the-config-writes-no-mode",
-    "file": "infra/beta/betaConfigs.mjs",
+    "file": "infra/beta/realmConfigs.mjs",
     "old": ", `EVENT_KILLS = \"${eventKills}\"`];",
     "new": "];",
     "tests": [
@@ -19,7 +19,7 @@
   },
   {
     "name": "EVENTKILLS-a-mode-of-no-kind-passes",
-    "file": "infra/beta/betaConfigs.mjs",
+    "file": "infra/beta/realmConfigs.mjs",
     "old": "  if (!EVENT_KILLS_MODES.includes(eventKills)) throw",
     "new": "  if (false) throw",
     "tests": [

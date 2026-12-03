@@ -9,7 +9,7 @@ import { standService } from '../accountDb.mjs';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import { DISCORD_DOOR_KEY_LABEL, discordDoorKeyOf } from '../../server-account/src/staffDiscordDoor.js';
 import { hashSecret } from '../../server-account/src/accounts.js';
-import { betaAccountToml, BETA_STAFF_PAGE } from '../../infra/beta/betaConfigs.mjs';
+import { realmAccountToml, BETA_STAFF_PAGE } from '../../infra/beta/realmConfigs.mjs';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import {
   standInDiscord, gameSignIn, staffSignIn, staffCall, hashed, freshVerifier,
@@ -195,7 +195,7 @@ test("a forgotten door key stays shut, an Admin Discord no longer names is off, 
 test("the beta's account config names the staff site's page, and no game door", () => {
   const liveToml = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8');
   assert.ok(!/^STAFF_DISCORD_PAGE\s*=/m.test(liveToml), 'live names no staff page yet');
-  const beta = betaAccountToml(liveToml);
+  const beta = realmAccountToml(liveToml);
   assert.match(beta, new RegExp(`^STAFF_DISCORD_PAGE = "${BETA_STAFF_PAGE.replace(/[./]/g, '\\$&')}"$`, 'm'));
   assert.equal(new URL(BETA_STAFF_PAGE).hostname, 'staff.beta.daggerfalljs.dev', 'its own host, beside no game page');
   assert.doesNotMatch(beta, /STAFF_GAME_DOOR/);

@@ -1029,7 +1029,7 @@ at the next checkpoint. Only the raise act turns uses into a skill. For the page
 and the measure compares its uses with the server's. It leaves out Stealth and the languages, which
 only the server counts in a served room (`OWN_UNMEASURED_USES`). The counts stand on served rooms: the relay's
 `GAME_SERVER_FOES` must send the dungeons to this server, and the beta's deploy stops when the two disagree
-(`infra/beta/betaConfigs.mjs` `servedRoomsWrong`).
+(`infra/beta/realmConfigs.mjs` `servedRoomsWrong`).
 
 **The cost.** Each event costs O(1): a swing, a jump and a credit take one bucket, a held use one entry, and a note of
 the foe is kept in place. The relay's referees write each fighter's home at most once a `REFEREE_SEND_MS`, 5 s. The
