@@ -16,6 +16,10 @@ ACCOUNT_HEALTH=http://127.0.0.1:8801/v1/health
 [ -f "$LIVE_R2_DIRECTORY/finished" ] || fail "the last pass has not run: run live-finish.sh"
 [ "$LIVE_R2_DIRECTORY/finished" -nt "$LIVE_DATABASE.done" ] ||
   fail "the database was read again after the last pass: run live-finish.sh"
+# The hub of Cloudflare's relay holds what no database does (live-hub.sh). HUB_COPY=skip swaps without it, and only the
+# Abyss Dungeons' slots go in, read off the database.
+[ -f "$LIVE_HUB_DIRECTORY/hub.done" ] || [ "${HUB_COPY:-}" = skip ] ||
+  fail "no copy of the hub: run live-hub.sh after the export door is on Cloudflare's relay, or HUB_COPY=skip"
 wrangler_entry=$(cd "$APP_DIRECTORY/server" && node -p "require.resolve('wrangler')")
 
 # Kept before anything stops, as a deploy's is: a box that cannot keep it stays up.
@@ -44,5 +48,10 @@ if ! curl -fsS -m 5 "$ACCOUNT_HEALTH" > /dev/null; then
   fail "the account service did not come up"
 fi
 systemctl start $GAME_UNIT-gs $GAME_UNIT-relay.target
+echo "carrying live's hub into the $REALM relay's"
+# A hub that serves accounts already is refused; HUB_FORCE=1 writes over it.
+node "$LIVE_MOVE_DIRECTORY/hubImport.mjs" "$LIVE_HUB_DIRECTORY" "$LIVE_DATABASE" "/srv/dfo/$REALM/secrets/relay.env" ${HUB_FORCE:+--force}
+# The hub reads what it holds once it wakes, so it starts again before any player comes.
+systemctl restart $GAME_UNIT-relay.target
 sleep 5
 systemctl is-active $GAME_UNIT-accounts $GAME_UNIT-gs $GAME_UNIT-relay.target

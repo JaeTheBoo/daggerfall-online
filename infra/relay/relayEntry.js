@@ -4,6 +4,8 @@
 // Only named exports a Worker may have live here: workerd reads each one as an entrypoint.
 import relay, { Room as RelayRoom, Character as RelayCharacter, VaultLine as RelayVaultLine } from '../../server/src/index.js';
 import { boxOf, crossRooms, roomDoor, doorNamespace, sameKey, PointLog, DOOR_PATH, METRICS_PATH, HEALTH_PATH, KEY_HEADER, DOOR_NAMESPACES } from './relayRooms.js';
+import { HUB_IMPORT_PATH, importHubEntries } from './hubCopy.js';
+import { SOCIAL_ROOM } from '../../src/net/wire.js';
 
 /** One log a process: every room in it writes here. */
 const points = new PointLog();
@@ -45,12 +47,31 @@ function doorAnswer(request, env, url) {
   }
   if (url.pathname === METRICS_PATH) return json({ proc: box.self, seq: points.seq, points: points.after(Number(url.searchParams.get('after')) || 0) });
   if (url.pathname === HEALTH_PATH) return json({ ok: true, proc: box.self, procs: box.procs });
+  if (url.pathname === HUB_IMPORT_PATH && request.method === 'POST') {
+    // to the hub, in whichever process holds it: a room's request keeps its address across the processes
+    const rooms = boxEnv(env).ROOMS;
+    return rooms.get(rooms.idFromName(SOCIAL_ROOM)).fetch(new Request(`https://relay.internal${HUB_IMPORT_PATH}`, { method: 'POST', body: request.body, headers: { 'content-type': 'application/json' }, duplex: 'half' }));
+  }
   return json({ error: 'not found' }, 404);
 }
 
 export class Room extends RelayRoom {
   constructor(/** @type {any} */ state, /** @type {any} */ env) {
     super(state, boxEnv(env));
+    this.boxState = state;
+  }
+
+  /** The live move's batch into the hub (hubCopy.js), reached only through the door above; every other request is the relay's. @param {Request} request */
+  async fetch(request) {
+    if (new URL(request.url).pathname !== HUB_IMPORT_PATH) return super.fetch(request);
+    let body = null;
+    try {
+      body = await request.json();
+    } catch {
+      return json({ error: 'body' }, 400);
+    }
+    const { status, answer } = await importHubEntries(this.boxState.storage, body);
+    return json(answer, status);
   }
 }
 
