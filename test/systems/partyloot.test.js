@@ -519,9 +519,12 @@ test('PARTY-LOOT, HOST ARBITRATES: a host that LEAVES mid-claim neither dupes no
   setPref('quickLoot', true);
   const r = room3();
   fall(r);
-  const key = KEYS.find((k) => baseRows(shown(r.B, k)).length >= 3);
+  // Pieces whose key no other piece in the list shares: the last check finds a piece by its key, and two gold stacks
+  // share one
+  const lonePieces = (list) => list.filter((it) => !RL.isPersonalLoot(it) && list.filter((other) => pieceKey(other) === pieceKey(it)).length === 1);
+  const key = KEYS.find((k) => lonePieces(shown(r.B, k)).length >= 3);
   assert.ok(key, 'a container with three pieces of the room\'s');
-  const [x, y, z] = shown(r.B, key).filter((it) => !RL.isPersonalLoot(it));
+  const [x, y, z] = lonePieces(shown(r.B, key));
   const n = (it) => RL.pieceCount(it);
   const b0 = { x: holding(r.B, x), y: holding(r.B, y), z: holding(r.B, z) }, c0 = { x: holding(r.C, x), y: holding(r.C, y) };
   // X: B's claim, answered by the host before it goes - granted, and said to everyone

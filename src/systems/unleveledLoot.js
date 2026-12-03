@@ -382,28 +382,38 @@ export function unlevelDroppedLoot(
     if (b.affinity === 'Daedra' && daedricDrops(r)) addDaedric(entity.items, id, rolls, level);
     else if (b.team === 'Orcs' && orcishDrops(r)) addOrcish(entity.items, id, rolls, level);
     luckMod = int(luckNow / 10); // the armour drop's override set it again - to the same raiser's Luck now
-    for (const item of entity.items) {
-      if (item.group !== 'Currency' || item.templateIndex !== GOLD_TEMPLATE) continue;
-      item.stackCount = int((item.stackCount ?? 0) / level);
-      if (item.stackCount < 1) item.stackCount = 1;
-      item.stackCount *= rangeInt(1, luckMod + 1, rolls);
-    }
+    unlevelCorpseGold(entity.items, level, luckNow, rolls);
   } finally {
     [_raiserLuck, _raiserLevel] = was;
   }
 }
+
+/**
+ * The mod's corpse gold alone: every gold stack in `items` divided by `level` (never under 1), then multiplied by
+ * `Range(1, luck's tenth + 1)` on `rolls`. Changes the stacks in place.
+ * @param {any[]} items @param {number} level @param {number} luck @param {() => number} [rolls]
+ */
+export function unlevelCorpseGold(items, level, luck, rolls = Math.random) {
+  const luckTenth = int(luck / 10);
+  for (const item of items) {
+    if (item.group !== 'Currency' || item.templateIndex !== GOLD_TEMPLATE) continue;
+    item.stackCount = int((item.stackCount ?? 0) / level);
+    if (item.stackCount < 1) item.stackCount = 1;
+    item.stackCount *= rangeInt(1, luckTenth + 1, rolls);
+  }
+}
+
+/** Whether a death's raise is a room's base roll that names its own level and Luck (scenes/roomBaseRoll.js). */
+const roomRaise = (opts) => !!opts?.room && Number.isFinite(opts.level) && Number.isFinite(opts.luck);
 
 // ── Awake ──────────────────────────────────────────────────────────
 /** One call per boot (systems/worldTick.js): the two FormulaHelper
  *  overrides, the dead third, the death handler. Each reads `Enabled`
  *  live and declines when off, so DFU's own rolls stand. */
 export function installUnleveledLoot({ read: r = null } = {}) {
-  // MO1 (2026-09-12): the mod is on by default now, so its arms can be
-  // asked before any world has handed in a player (a shelf minted at
-  // boot, a foe spawned in a host that never mounts the reader, every
-  // test that never did). DFU's PlayerEntity always exists; the port's
-  // reader may not, and the mod without a player is a null read of
-  // Luck and Level - so no player is no mod, and DFU's own roll stands.
+  // The mod is on by default, so its arms can be asked before any world has handed in a player (a shelf minted at
+  // boot, a foe spawned in a host that never mounts the reader, every test that never did). Without a player it would
+  // read no Luck and no level, so DFU's own roll stands.
   const on = () => unleveledLootEnabled(r) && player() != null;
   registerFormulaOverride('randomMaterial', (playerLevel, rolls = Math.random) =>
     on() ? unleveledRandomMaterial(rolls, matSwitchList(r)) : undefined,
@@ -414,8 +424,13 @@ export function installUnleveledLoot({ read: r = null } = {}) {
   registerFormulaOverride('modifyFoundLootItems', (lootItems) =>
     on() ? unleveledGoldLootPiles(lootItems) : undefined,
   ); // read nowhere, as in DFU 1.1.1
+  // A room's body rolled with no player is the game server's, which rolls every served dungeon body. The raise names
+  // the room's level and Luck, so the corpse's gold is divided as a page divides it. Only the gold: the metal drop and
+  // the materials stay Daggerfall Unity's there.
   registerEnemyDeathHandler(UNLEVELED_LOOT_VENDOR, (entity, opts) => {
     if (on()) unlevelDroppedLoot(entity, { ...opts, r });
+    else if (roomRaise(opts) && unleveledLootEnabled(r) && Array.isArray(entity?.items))
+      unlevelCorpseGold(entity.items, Math.max(1, opts.level | 0), opts.luck, opts.rolls ?? Math.random);
   });
   return true;
 }

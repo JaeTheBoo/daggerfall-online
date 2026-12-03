@@ -2160,7 +2160,7 @@
  "src/systems/uiPack.js": 2,
  "src/systems/uiPrefs.js": 97,
  "src/systems/uiSkin.js": 9,
- "src/systems/unleveledLoot.js": 16,
+ "src/systems/unleveledLoot.js": 15,
  "src/systems/unloadGuard.js": 3,
  "src/systems/upkeep/upkeepItemRows.js": 8,
  "src/systems/upkeep/upkeepRuntime.js": 28,
