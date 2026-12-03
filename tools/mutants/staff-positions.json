@@ -91,9 +91,9 @@
   },
   {
     "name": "STAFF-POSITIONS-every-role-a-position",
-    "file": "server-account/src/discordLogin.js",
-    "old": "  const staff = held.filter((r) => cfg.staffRoles.includes(r)).join(',');",
-    "new": "  const staff = cfg.staffRoles.join(',');",
+    "file": "server-account/src/titles.js",
+    "old": "    staff: held.filter((role) => lists.staffRoles.includes(role)).join(','),",
+    "new": "    staff: lists.staffRoles.join(','),",
     "why": "every member Discord lets in holds every position, whatever roles they hold",
     "tests": [
       "test/server/staffpositions.test.js"

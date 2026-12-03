@@ -16,11 +16,10 @@
 //     application's Ed25519 key; the signature (DISCORD_PUBLIC_KEY, the application's public key - not a secret) is
 //     checked over the exact bytes before anything is read, as the Patreon webhook's is.
 //
-// WHO MAY ACT IS THE GAME'S QUESTION. DISCORD_MODERATORS pairs a Discord user's id with a game handle
-// ("<discord id>:<handle>,..."), and an act is that account's act: it must moderate in the game now (titles.js
-// canModerate), and the record names the moderator's own account (sanctions.js). MOD1's law, through another door.
-// Where Discord signs players in, the game's powers are Discord's roles, and the bot reads them from the press itself
-// (withPressRoles): a role taken away is gone at the next press, whatever the account last stored.
+// WHO MAY ACT IS THE GAME'S QUESTION. DISCORD_MODERATORS pairs a Discord user's id with a game handle, and an act is
+// that account's act: it must moderate in the game now (titles.js canModerate), and the record names its account
+// (sanctions.js). Where Discord signs players in, the game's powers are Discord's roles, and the bot reads them from
+// the press itself (withPressRoles), so a role taken away is gone at the next press.
 //
 // A PRESS ACTS ONCE (AUDIT SAFE DISCORD-3): the case is claimed in the statement that marks it (`claimed_at`), so a
 // double click or two moderators at once act once, and the other is shown the card as it now stands. A button never
@@ -400,8 +399,15 @@ const say = (text) => {
 function withPressRoles(player, env, body) {
   const server = String(env?.DISCORD_LOGIN_GUILD ?? '');
   const inServer = server !== '' && String(body?.guild_id ?? '') === server && Array.isArray(body?.member?.roles);
-  const word = inServer ? heldRolesWord(discordRoleListsOf(env), body.member.roles.map(String)) : { admin: false, staff: '', tester: false };
-  return { ...player, discord_admin: word.admin ? 1 : 0, discord_staff: word.staff, discord_tester: word.tester ? 1 : 0 };
+  const word = inServer
+    ? heldRolesWord(discordRoleListsOf(env), body.member.roles.map(String))
+    : { admin: false, staff: '', tester: false };
+  return {
+    ...player,
+    discord_admin: word.admin ? 1 : 0,
+    discord_staff: word.staff,
+    discord_tester: word.tester ? 1 : 0,
+  };
 }
 
 /**

@@ -343,8 +343,8 @@
   {
     "name": "STAFF-PANEL2-FIX-mod-while-cut",
     "file": "server-account/src/titles.js",
-    "old": "  !staffSuspended(player) &&\n  (env?.DISCORD_LOGIN === 'only'",
-    "new": "  (env?.DISCORD_LOGIN === 'only'",
+    "old": "  !staffSuspended(player) &&\n  (discordGivesPowers(env)",
+    "new": "  (discordGivesPowers(env)",
     "why": "a Moderator cut off still moderates",
     "tests": [
       "test/server/staffpanel2fix.test.js"
@@ -353,8 +353,8 @@
   {
     "name": "STAFF-PANEL2-FIX-tier-while-cut",
     "file": "server-account/src/titles.js",
-    "old": "  !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&\n  (tierList(title, env).has(player.handle.toLowerCase()) || patreonTitlesOf(player, env).includes(title));",
-    "new": "  (tierList(title, env).has(player.handle.toLowerCase()) || patreonTitlesOf(player, env).includes(title));",
+    "old": "  !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&\n  (tierList(title, env).has(player.handle.toLowerCase()) ||",
+    "new": "  (tierList(title, env).has(player.handle.toLowerCase()) ||",
     "why": "the title that moderates held while cut off",
     "tests": [
       "test/server/staffpanel2fix.test.js"

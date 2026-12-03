@@ -637,10 +637,8 @@ function wordHeldFor(cfg, link) {
  * behind it) or `discord-again` (its word too old and not renewed: no token, the role gone, Discord silent). Too old
  * is a day, or STAFF_DISCORD_FRESH_S for a staff power (wordHeldFor). A word renewed here is written onto `account`,
  * the row the request acts as, so it acts on Discord's answer and never on the roles held before it asked.
- * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx
- * @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
- * @param {{ id: string, discord_admin?: number, discord_staff?: string }} account
- * @param {(url: string, init?: any) => Promise<any>} [outbound]
+ * @param {{ db: any, primary?: any, nowS: number, subtle: SubtleCrypto, rand: any }} ctx @param {NonNullable<ReturnType<typeof discordLoginOf>>} cfg
+ * @param {{ id: string, discord_admin?: number, discord_staff?: string }} account @param {(url: string, init?: any) => Promise<any>} [outbound]
  */
 export async function discordGate(ctx, cfg, account, outbound = (u, init) => globalThis.fetch(u, init)) {
   const { db, nowS } = ctx;

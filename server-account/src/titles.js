@@ -405,7 +405,8 @@ export const holdsTier = (title, player, env) =>
   !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&
   (tierList(title, env).has(player.handle.toLowerCase()) ||
     patreonTitlesOf(player, env).includes(title) ||
-    (Object.hasOwn(TIER_POSITIONS, title) && holdsDiscordPosition(player, env, TIER_POSITIONS[/** @type {keyof typeof TIER_POSITIONS} */ (title)])));
+    (Object.hasOwn(TIER_POSITIONS, title) &&
+      holdsDiscordPosition(player, env, TIER_POSITIONS[/** @type {keyof typeof TIER_POSITIONS} */ (title)])));
 
 /**
  * Whether Discord's word makes this account a developer. The config names Discord's admin roles
@@ -517,7 +518,9 @@ export function holdsDiscordPosition(player, env, position) {
   if (!discordGivesPowers(env) || typeof position !== 'string' || !position) return false;
   if (typeof player?.handle !== 'string' || !player.handle || staffSuspended(player)) return false;
   const positionOfRole = staffRolesOf(env);
-  return String(player.discord_staff ?? '').split(',').some((role) => positionOfRole.get(role.trim()) === position);
+  return String(player.discord_staff ?? '')
+    .split(',')
+    .some((role) => positionOfRole.get(role.trim()) === position);
 }
 
 /** Set on one request's copy of an account by a staff page door its grants opened (staffAccess.js actAsGranted), so the

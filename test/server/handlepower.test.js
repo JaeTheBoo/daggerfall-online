@@ -76,6 +76,8 @@ test('where Discord signs players in, alone or beside the password, each power a
     assert.deepEqual(powersOf(moved, { handle: 'Mo', discord_staff: MODERATOR_ROLE }), { ...NO_POWER, dungeonMaster: true }, `${way}: a role is read as the config names it now`);
   }
   assert.deepEqual(powersOf({ ...LISTED }, { handle: 'Mo', discord_staff: MODERATOR_ROLE, discord_admin: 1 }), { ...NO_POWER, lists: 2 }, 'where Discord signs nobody in no stored Discord word is a power, and the lists read as ever');
+  const positionsNamed = { ...LISTED, DISCORD_STAFF_ROLES: WITH_POSITIONS.DISCORD_STAFF_ROLES };
+  assert.deepEqual(powersOf(positionsNamed, { handle: 'Ev', discord_staff: EVENT_TEAM_ROLE }), { ...NO_POWER, lists: 2 }, 'nor a stored position, its roles named in the config');
 });
 
 test("a staff page grant makes one request's copy of an account a moderator, which nothing a player sends can claim", () => {

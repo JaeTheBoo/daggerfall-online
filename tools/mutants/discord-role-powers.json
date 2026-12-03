@@ -3,7 +3,7 @@
     "name": "DISCORD-ROLE-POWERS-staff-mod-counted",
     "file": "server-account/src/titles.js",
     "old": "    ? player[GRANTED_MODERATOR] === true || holdsDiscordPosition(player, env, MODERATOR_POSITION)",
-    "new": "    ? player[GRANTED_MODERATOR] === true || holdsDiscordPosition(player, env, MODERATOR_POSITION) || player.staff_mod === 1",
+    "new": "    ? player[GRANTED_MODERATOR] === true ||\n      holdsDiscordPosition(player, env, MODERATOR_POSITION) ||\n      player.staff_mod === 1",
     "tests": [
       "test/server/handlepower.test.js"
     ]
@@ -31,8 +31,8 @@
   {
     "name": "DISCORD-ROLE-POWERS-position-while-cut",
     "file": "server-account/src/titles.js",
-    "old": "  if (typeof player?.handle !== 'string' || !player.handle || staffSuspended(player)) return false;\n  const positionOfRole",
-    "new": "  if (typeof player?.handle !== 'string' || !player.handle) return false;\n  const positionOfRole",
+    "old": "  if (typeof player?.handle !== 'string' || !player.handle || staffSuspended(player)) return false;",
+    "new": "  if (typeof player?.handle !== 'string' || !player.handle) return false;",
     "tests": [
       "test/server/handlepower.test.js"
     ],
@@ -40,9 +40,9 @@
     "why": "Kept as a backstop for later callers: isModerator and holdsTier each refuse a member cut off before they ask."
   },
   {
-    "name": "DISCORD-ROLE-POWERS-position-read-on-live",
+    "name": "DISCORD-ROLE-POWERS-position-read-without-discord",
     "file": "server-account/src/titles.js",
-    "old": "  if (env?.DISCORD_LOGIN !== 'only' || typeof position !== 'string' || !position) return false;",
+    "old": "  if (!discordGivesPowers(env) || typeof position !== 'string' || !position) return false;",
     "new": "  if (typeof position !== 'string' || !position) return false;",
     "tests": [
       "test/server/handlepower.test.js"
@@ -51,8 +51,8 @@
   {
     "name": "DISCORD-ROLE-POWERS-dungeon-master-unread",
     "file": "server-account/src/titles.js",
-    "old": "(Object.hasOwn(TIER_POSITIONS, title) && holdsDiscordPosition(player, env, TIER_POSITIONS",
-    "new": "(false && holdsDiscordPosition(player, env, TIER_POSITIONS",
+    "old": "    (Object.hasOwn(TIER_POSITIONS, title) &&\n      holdsDiscordPosition(player, env, TIER_POSITIONS[/** @type {keyof typeof TIER_POSITIONS} */ (title)])));",
+    "new": "    (false && holdsDiscordPosition(player, env, TIER_POSITIONS[/** @type {keyof typeof TIER_POSITIONS} */ (title)])));",
     "tests": [
       "test/server/handlepower.test.js",
       "test/server/discordadminword.test.js"
@@ -61,7 +61,7 @@
   {
     "name": "DISCORD-ROLE-POWERS-password-doors-open",
     "file": "server-account/src/staff.js",
-    "old": "export const passwordDoorsShut = (env) => !!discordLoginOf(env)?.only;",
+    "old": "export const passwordDoorsShut = (env) => discordGivesPowers(env);",
     "new": "export const passwordDoorsShut = (env) => false;",
     "tests": [
       "test/server/staffdiscord.test.js"
