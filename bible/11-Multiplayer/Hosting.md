@@ -143,6 +143,13 @@ lease door is on and the spawn grants are enforced, as live's hub held them. The
 `lootDoor`, `groundGate`) are on, since the box serves one build. `grantRoll` and `grantStrip` stay off: the strip
 hid honest players' monsters. A setting a developer or the staff page's Settings tab sets later wins over its var.
 
+**Receipts from before the switch.** The box's relay signs with a gate key of its own (`realm-stack.sh`), and
+Cloudflare's private half cannot be read back. A player keeps a reward's receipt for up to its week, or a month for a
+card table's, before the service pays it. So live's account config names Cloudflare's public half as
+`GATE_PUBLIC_KEY_BEFORE` (`realmConfigs.mjs` `LIVE_GATE_KEY_BEFORE`, read from live's `/v1/relaykey`). A signature the
+gate key refuses is checked with it (`signing.js` `gateKeysSubtle`), and no other key ever falls back to it. Take the
+line out a month after the switch.
+
 **Live's secrets** are the ones Cloudflare's account deploy puts on the Worker: the Discord bot's token, Patreon's
 two, Stripe's two and `ANTHROPIC_API_KEY`. The `live-secrets` workflow, run by hand, sends them with the Discord
 client secret through the box's door (The Discord client secret, below). It finds the box by `LIVE_BOX_HOST` and
