@@ -84,7 +84,12 @@ async function gatePublicKeyBefore(env, subtle) {
  */
 export function gateKeysSubtle(env, subtle) {
   if (!String(env.GATE_PUBLIC_KEY_BEFORE ?? '')) return subtle;
-  const verify = async (/** @type {any} */ algorithm, /** @type {CryptoKey} */ key, /** @type {BufferSource} */ signature, /** @type {BufferSource} */ data) => {
+  const verify = async (
+    /** @type {any} */ algorithm,
+    /** @type {CryptoKey} */ key,
+    /** @type {BufferSource} */ signature,
+    /** @type {BufferSource} */ data,
+  ) => {
     const good = await subtle.verify(algorithm, key, signature, data);
     if (good) return good;
     const current = await gatePublicKey(env, subtle);
