@@ -208,11 +208,36 @@ export function realmDiscordVars(discord = REALM_DISCORD, mode = 'only', realm =
 }
 
 /**
+ * Live's run-time relay settings (src/net/relayCfg.js) as vars. The hub keeps a developer's `/relay` settings in its
+ * own storage, which does not move to the box, so the box starts from these. The first two are live's own, read off its
+ * frames; the three doors turn away a build older than the relay's laws, and the box serves one build. `grantRoll` and
+ * `grantStrip` stay off (unset): the strip hid honest players' monsters.
+ */
+export const LIVE_RELAY_SETTINGS = Object.freeze({
+  LEASE_DOOR: 'on',
+  GRANT_MODE: 'enforce',
+  GRANT_DOOR: 'on',
+  LOOT_DOOR: 'on',
+  GROUND_GATE: 'on',
+});
+
+/** `config` with each of `settings` set: a line it holds takes the value, and one it lacks goes in under `[vars]`. */
+function withSettings(/** @type {string} */ config, /** @type {Readonly<Record<string, string>>} */ settings) {
+  let result = config;
+  for (const [settingName, value] of Object.entries(settings)) {
+    const line = `${settingName} = ${JSON.stringify(value)}`;
+    const held = new RegExp(`^${settingName} = ".*"$`, 'm');
+    result = held.test(result) ? result.replace(held, line) : result.replace(/^\[vars\]$/m, `[vars]\n${line}`);
+  }
+  return result;
+}
+
+/**
  * A realm's relay config from Cloudflare's text. `identityPublicKey` is the key whose tokens it believes; `gsFoes`
  * says the realm's game server runs the dungeons' foes, so the relay hosts no layout foe on a client
- * (server/src/gsDungeons.js). Live keeps Cloudflare's settings. The beta blanks the Discord roles and threads its
- * events would ping, and counts bodies: a boss's blow the relay lands is a fall there. Live keeps Cloudflare's
- * BOSS_BODY line, and a developer sets the count at run time (`/relay bossBody`), as on Cloudflare.
+ * (server/src/gsDungeons.js). Live keeps Cloudflare's settings, and adds LIVE_RELAY_SETTINGS. The beta blanks the
+ * Discord roles and threads its events would ping, and counts bodies: a boss's blow the relay lands is a fall there.
+ * Live keeps Cloudflare's BOSS_BODY line, and a developer sets the count at run time (`/relay bossBody`), as on Cloudflare.
  * @param {string} toml @param {string} identityPublicKey @param {{ gsFoes?: boolean, realm?: keyof typeof REALM_HOSTS }} [opts]
  */
 export function realmRelayToml(toml, identityPublicKey, { gsFoes = true, realm = DEFAULT_REALM } = {}) {
@@ -221,6 +246,7 @@ export function realmRelayToml(toml, identityPublicKey, { gsFoes = true, realm =
     config = blank(config, /^([A-Z_]*_DISCORD_(?:ROLE|THREAD)) = ".*"$/gm);
     config = config.replace(/^BOSS_BODY = ".*"$/m, `BOSS_BODY = ${JSON.stringify(BETA_BOSS_BODY)}`);
   }
+  if (realm === 'live') config = withSettings(config, LIVE_RELAY_SETTINGS);
   config = config.replace(/^IDENTITY_PUBLIC_KEY = ".*"$/m, `IDENTITY_PUBLIC_KEY = "${identityPublicKey}"`);
   if (gsFoes) config = config.replace(/^\[vars\]$/m, `[vars]\nGAME_SERVER_FOES = "${gameServerUrlOf(realm)}"`);
   return config;
