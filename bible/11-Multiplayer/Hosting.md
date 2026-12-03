@@ -33,11 +33,18 @@ with `realmConfigs.mjs`.
 
 **Deploying live.** A push to main deploys live through `deploy.yml`: the verify, then the box job, which sends the
 commit through the box's deploy door (`deploy-door.sh` makes it; the key is `LIVE_DEPLOY_SSH_KEY`). Its one command takes
-only a commit of main that is not older than the box runs, on a clean checkout. It checks the commit out, runs
-`npm ci` where a lock file moved, then `realm-stack.sh` and `realm-page.sh --build`. The deploy runs as the unit
-`dfo-deploy`, so a cancelled run never stops it halfway, and a second deploy waits for the first. Then the job reads
-live's versions from its public names, and the site is published. A commit that moves `RELAY_VERSION` is swept with
-500 seeds a band first.
+only a commit of main that is not older than the box runs, on a clean checkout, that carries `realm-stack.sh`. It checks
+the commit out, runs `npm ci` where a lock file moved, then `realm-stack.sh` and `realm-page.sh --build`. The deploy runs
+as the unit `dfo-deploy`, so a cancelled run never stops it halfway, and a second deploy waits for the first. Then the
+job reads live's versions from its public names, and the site is published. A commit that moves `RELAY_VERSION` is
+swept with 500 seeds a band first.
+
+**Deploying the beta.** The `beta-deploy` workflow deploys a branch to the beta, by hand only. Anyone who can run
+workflows types the branch's name in the Actions tab, and may tick `force` to restart the relay at once. The run pins
+the branch's head and sends it, with the branch, through the beta box's door. That door is `deploy-door.sh` run with
+`BRANCH='*'`, and its key is `BETA_DEPLOY_SSH_KEY`. It deploys as live's does, but takes any branch, and goes back as
+readily as on. The run then checks that the beta serves the branch's own versions. The beta's data stays as newer code
+left it, so an older branch may not read all of it. One beta deploy runs at a time.
 
 **What a deploy carries.** A merge deploys only the parts its files moved since the last run of `deploy.yml` that
 passed (`infra/realm/deployParts.mjs`). The client is the page, the GitHub Pages site and the desktop release. The
