@@ -25,3 +25,18 @@ realm_page_after() {
   [ -d "$REALM_WWW" ] || built=
   sudo -u dfo -H env APP="$APP" BUILT="$built" bash -c 'cd "$APP" && node infra/realm/deployParts.mjs --page-after "$BUILT"'
 }
+
+# Caddy closes every WebSocket it carries when its config reloads, and the box's unit reloads with --force, so a run
+# that rewrote the same config would drop every player. A run reads caddy_said before it writes, and reloads only if
+# the config changed or Caddy is down. The proxies' stream_close_delay keeps a reload that must happen from dropping
+# anyone at once.
+caddy_said() {
+  find /etc/caddy -type f \( -name Caddyfile -o -name '*.caddy' \) -print0 2>/dev/null | sort -z | xargs -0 -r cat | sha256sum | cut -d' ' -f1
+}
+caddy_reload_if_changed() {
+  if [ "$(caddy_said)" = "$1" ] && systemctl is-active --quiet caddy; then
+    echo "caddy: its config is as it was, so it is not reloaded"
+  else
+    systemctl reload caddy
+  fi
+}

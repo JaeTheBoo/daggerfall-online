@@ -118,6 +118,7 @@ CLIENT=$REALM_CLIENT
 mkdir -p "$CLIENT"
 
 # Each part writes its own site, and the Caddyfile gathers them: on the VPS it does nothing else.
+CADDY_BEFORE=$(caddy_said)
 mkdir -p /etc/caddy/sites
 # The staff tools stand on a site of their own, so no script of the game's pages runs beside them or reads what they
 # keep. The staff site runs only its own scripts, talks to itself and the realm's account service alone, and is never
@@ -175,5 +176,5 @@ $STAFF_SITE {
 EOF
 grep -qx 'import sites/\*.caddy' "$CADDYFILE" 2>/dev/null || echo 'import sites/*.caddy' > "$CADDYFILE"
 caddy validate --config "$CADDYFILE" --adapter caddyfile 2>&1 | tail -1
-systemctl reload caddy
+caddy_reload_if_changed "$CADDY_BEFORE"
 systemctl is-active caddy
