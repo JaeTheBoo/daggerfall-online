@@ -183,7 +183,9 @@ its door keeps workerd's drain going.
 **Storage.** Each process keeps its rooms in its own directory, `state/relay/p<n>/daggerfall-online-Room/`: one sqlite
 file a room, named as `wrangler dev` names it, and its own alarm file. `layout.json` holds the count the files are laid
 out for, and a process refuses to start under another. `infra/relay/relayMigrate.mjs` lays the files out for a new
-count and splits the alarms, with every relay process stopped.
+count and splits the alarms, with every relay process stopped. It reads and checks every namespace before any file
+moves, so a refusal leaves the layout as it was. An alarm's time is in nanoseconds, past a JavaScript number's whole
+range, so it is read and written as a bigint.
 
 **Characters' homes.** Behind a switch, the relay also runs a `Character` object a realm character and the vault
 lines that commit them (`Character-Home.md`). Each is a namespace of its own, owned and reached across the processes

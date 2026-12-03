@@ -80,6 +80,15 @@ to start without a whole copy of the hub unless `HUB_COPY=skip`, and then only t
 
 ## Running it
 
+Live is stood up on the box first, empty, with the counts the beta ran on the same box: 10 relay processes (enough for
+about 2,500 players), 12 game server workers and 4 account service workers. `BACKUP_SKIP=1` is for this first run
+alone, since an empty realm has no database to back up.
+
+```
+sudo env REALM=live BACKUP_SKIP=1 RELAY_PROCS=10 GS_WORKERS=12 ACCOUNT_PROCS=4 bash /srv/dfo/app/infra/realm/realm-stack.sh
+sudo bash /srv/dfo/app/infra/realm/realm-page.sh --build
+```
+
 Before the freeze, if an Elite Breach is open on Cloudflare: `/relay egDrain on` in the game, and wait until
 `/v1/eg/live` on Cloudflare's relay says `"live":0`. A breach open at the switch keeps its Weir Keys. Then:
 

@@ -356,3 +356,69 @@ test("RELAY-PROCS a count change lays out every namespace the state holds - the 
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+/** Lays `ids` out under `to` for `procs` processes in the namespace `key`, each process's alarm file naming its own. */
+function laidNamespace(to, key, ids, procs, scheduledTime) {
+  for (const id of ids) {
+    const dir = join(to, `p${ownerOf(id, procs)}`, key);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${id}.sqlite`), key);
+  }
+  for (let n = 0; n < procs; n++) {
+    const dir = join(to, `p${n}`, key);
+    mkdirSync(dir, { recursive: true });
+    const db = new DatabaseSync(join(dir, ALARMS_FILE));
+    db.exec('CREATE TABLE _cf_ALARM (actor_id TEXT PRIMARY KEY, scheduled_time INTEGER, actor_name TEXT) WITHOUT ROWID');
+    for (const id of ids.filter((each) => ownerOf(each, procs) === n)) db.prepare('INSERT INTO _cf_ALARM VALUES (?, ?, ?)').run(id, scheduledTime, null);
+    db.close();
+  }
+}
+
+test("RELAY-PROCS a count change carries a home's alarm in nanoseconds, past a number's whole range, to the nanosecond (mutants: the alarms read as numbers, which node refuses past 2^53)", () => {
+  const root = mkdtempSync(join(tmpdir(), 'relaymig-'));
+  try {
+    const to = join(root, 'relay');
+    const key = 'daggerfall-online-Character';
+    const ids = Array.from({ length: 12 }, (_, i) => idOf(`home:${i}`));
+    const nanoseconds = 1_796_265_859_524_123_456n;
+    assert.ok(nanoseconds > BigInt(Number.MAX_SAFE_INTEGER));
+    laidNamespace(to, key, ids, 3, nanoseconds);
+    writeLayout(to, 3);
+    migrate({ to, procs: 2 });
+    const carried = [];
+    for (let n = 0; n < 2; n++) {
+      const db = new DatabaseSync(join(to, `p${n}`, key, ALARMS_FILE));
+      const rows = db.prepare('SELECT actor_id, scheduled_time FROM _cf_ALARM');
+      rows.setReadBigInts(true);
+      for (const row of rows.all()) carried.push([row.actor_id, row.scheduled_time, n]);
+      db.close();
+    }
+    assert.deepEqual(carried.map(([id]) => id).sort(), [...ids].sort(), 'every alarm, once');
+    for (const [id, time, n] of carried) {
+      assert.equal(time, nanoseconds, 'the same nanosecond');
+      assert.equal(ownerOf(String(id), 2), n, "in its new owner's alarm file");
+    }
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('RELAY-PROCS a count change reads and checks every namespace before any file moves: a refusal in the second leaves the first where it was (mutants: each namespace moved as soon as it is planned)', () => {
+  const root = mkdtempSync(join(tmpdir(), 'relaymig-'));
+  try {
+    const to = join(root, 'relay');
+    const ids = Array.from({ length: 12 }, (_, i) => idOf(`room:${i}`));
+    laidNamespace(to, 'daggerfall-online-Character', ids, 3, 1_800_000_000_000);
+    laidNamespace(to, 'daggerfall-online-Room', ids, 3, 1_800_000_000_000);
+    // one room stored twice in the second namespace: a stale copy the migration must refuse
+    const twice = ids[0];
+    const stale = join(to, `p${(ownerOf(twice, 3) + 1) % 3}`, 'daggerfall-online-Room', `${twice}.sqlite`);
+    writeFileSync(stale, 'stale');
+    writeLayout(to, 3);
+    assert.throws(() => migrate({ to, procs: 2 }), /is stored twice/);
+    for (const id of ids) assert.ok(existsSync(join(to, `p${ownerOf(id, 3)}`, 'daggerfall-online-Character', `${id}.sqlite`)), `home ${id} still at its owner for 3`);
+    assert.deepEqual(readLayout(to), { procs: 3 }, 'the count unwritten');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
