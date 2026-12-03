@@ -41,6 +41,7 @@ import { ITEM_TEMPLATES } from '../../src/characters/paperdoll/paperdoll.js';
 import { _resetForTests as resetPrefs } from '../../src/systems/uiPrefs.js';
 import * as RL from '../../src/systems/roomLoot.js';
 import { installRoleplayRealismItems } from '../../src/systems/roleplayRealismItems/rriInstall.js';
+import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
 
 installRoleplayRealismItems();   // the hosts' own install (scenes/shared.js): its weapons are among a search's finds
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -150,6 +151,7 @@ function actRoom() {
   const players = [], q = [], sent = [];
   return {
     players,
+    seat: null,   // the relay's seat when it has moved off the first player in
     sent,   // every act frame said, kept
     join(p) { players.push(p); },
     send(from, data) { const f = { from, data: clone(data) }; q.push(f); sent.push(f); return true; },
@@ -164,7 +166,7 @@ function actRoom() {
 }
 /** One player in the crypt: the host's doors over two coffins, their own dice, ledger and party lens. `host` is the
  *  dungeon's seat (WORLD2's _authority) - the first player in. */
-function player(net, acct, { party = PARTY, host = false } = {}) {
+function player(net, acct, { party = PARTY, host = false, gs = false } = {}) {
   const id = PLAYERS[acct].peer;
   const social = picture(new SocialState({ acct }), acct, party);
   createSearchParty({ social });
@@ -184,9 +186,9 @@ function player(net, acct, { party = PARTY, host = false } = {}) {
     searchables: [coffinAt(0), coffinAt(1)], lootPiles: [], foes: [], _layoutFoes: 0, _sharedById: new Map(),
     _lootSeen: new Set(), _lootUnreadable: new Set(), _lootAt: new Map(), _lootOpenKey: null, _lootTooBig: new Set(),
     _locationKey: ROOM, dfLocation: { name: 'The Tombs of Test', mapTableData: { mapId: 777, dungeonType: 18 } },
-    _authority: host, _foesFrom: host ? null : seat, _sharedStamp: `st-${acct}`, _deepCleared: new Set(), _deepFoeCleared: new Set(), _wildDungeon: false, _wildRing: null, _superTier: false,
+    _authority: host && !gs, _foesFrom: gs ? GS_FOE_OWNER : host ? null : seat, _sharedStamp: `st-${acct}`, _deepCleared: new Set(), _deepFoeCleared: new Set(), _wildDungeon: false, _wildRing: null, _superTier: false,
     playerEntity: entity, activeOverlay: null, _ctxDead: false, enemies: [], lootKey: null,
-    opts: { selfId: () => id, onActions: (data) => net.send(id, data), onLootClaimed: () => {}, party: () => [], partyLevels: () => [], roomHost: () => seat },
+    opts: { selfId: () => id, onActions: (data) => net.send(id, data), onLootClaimed: () => {}, party: () => [], partyLevels: () => [], roomHost: () => net.seat ?? seat },
     onlineRoom: () => true, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1, eliteLootOpts: () => ({}), rollPileItems: () => [],
     camps: { applyOwner: () => {}, activate: () => false }, roomEncounterAsked: () => false, actions: { applyRemote: () => 0 },
     droppedLoot: { physical: { owns: () => false }, pileFor: () => null, releaseEmptied: () => {} }, droppedTorches: { activate: () => false }, plaqueActionFor: () => null,
@@ -246,13 +248,14 @@ function windowOf(P) {
   w.close = () => { const win = w.cur; w.cur = null; win.done = true; P.state.activeOverlay = null; win.deps?.loot?.closed?.(); P.as(() => win.deps?.onClose?.()); };
   return w;
 }
-const crypt = ({ strangerHost = false } = {}) => {
+/** `gs`: the game server runs the dungeon's foes, so no client holds its authority (scenes/gsFoesHost.js). */
+const crypt = ({ strangerHost = false, gs = false } = {}) => {
   setSharedClock(() => sharedClassicMinutes(clock.t));
   const net = actRoom();
-  const eve = strangerHost ? player(net, 'acct-eve', { party: null, host: true }) : null;   // the dungeon's seat is a stranger to the party
-  const ann = player(net, 'acct-ann', { host: !strangerHost });
-  const bob = player(net, 'acct-bob');
-  const dan = player(net, 'acct-dan');
+  const eve = strangerHost ? player(net, 'acct-eve', { party: null, host: true, gs }) : null;   // the dungeon's seat is a stranger to the party
+  const ann = player(net, 'acct-ann', { host: !strangerHost, gs });
+  const bob = player(net, 'acct-bob', { gs });
+  const dan = player(net, 'acct-dan', { gs });
   return { net, ann, bob, dan, eve, all: [ann, bob, dan] };
 };
 /** Ann searches coffin 0 and finds; the party hears it; Ann's find window closes again. */
@@ -674,4 +677,72 @@ test('AUDIT OUTDOOR-LOOT D2 (a search that keeps the room\'s mint): a partymate 
   assert.ok(search(s.bob, 0, wb), 'Bob searches again (guard)'); wb.close(); s.net.flush();
   for (let k = 0; k < 3; k++) { clock.t += 2000; s.net.flush(); for (const p of s.all) p.as(() => p.h.roomClaimTick(clock.t)); s.net.flush(); }
   for (const p of s.all) assert.deepEqual(findDesc(p), s.theFind.map(desc), `D2: ${p.id}: the room's find stands whole`);
+});
+
+// ═══ GS-FIND - A FIND IN A DUNGEON THE GAME SERVER RUNS ═════════════════════════════════════════════════════════════
+// Where the game server runs the foes, no client holds the dungeon's authority, and the server judges every container but
+// a find (roomLootHost.js gsJudges). The relay's seat judges a find's claims there, or every take lapsed and came back.
+const lapsed = (P) => P.said.includes(RL.ROOM_LAPSED_TEXT());
+const nonGold = (it) => it.group !== 'Currency';
+/** The claims' ticks past ROOM_CLAIM_TIMEOUT_MS, the room's words landed between them. */
+function settleClaims(s, who) {
+  for (let k = 0; k < 4; k++) { clock.t += 2000; s.net.flush(); for (const p of who) p.as(() => p.h.roomClaimTick(clock.t)); s.net.flush(); }
+}
+
+test('GS-FIND: where the game server runs the foes, the searcher who holds the relay\'s seat keeps what it takes from its find', () => {
+  const s = crypt({ gs: true });
+  for (const p of s.all) assert.equal(p.state._authority, false, `${p.id}: no client steps the foes (guard)`);
+  const wa = windowOf(s.ann);
+  assert.ok(search(s.ann, 0, wa), 'Ann searches and finds (guard)');
+  assert.ok(wa.list().some(nonGold), 'a piece past the gold (guard)');
+  const X = wa.take(nonGold);
+  wa.close();
+  settleClaims(s, s.all);
+  assert.equal(lapsed(s.ann), false, 'GS-FIND: Ann\'s take lapsed - no client judged it, as no client holds the authority where the game server runs the foes');
+  assert.equal(holds(s.ann, X), 1, 'and Ann holds the piece');
+});
+
+test('GS-FIND: a partymate who is not the seat takes a piece of the party\'s find, and the seat grants it', () => {
+  const s = crypt({ gs: true });
+  const wa = windowOf(s.ann);
+  assert.ok(search(s.ann, 0, wa), 'Ann searches and finds (guard)');
+  wa.close(); s.net.flush();
+  const wb = windowOf(s.bob);
+  assert.ok(openFind(s.bob, 0, wb), 'Bob opens the party\'s find (guard)');
+  const X = wb.list().find(nonGold);
+  assert.ok(X, 'a piece past the gold (guard)');
+  const before = find(s.ann).filter((it) => alike(it, X)).length;
+  wb.take((it) => it === X);
+  wb.close();
+  settleClaims(s, s.all);
+  assert.equal(lapsed(s.bob), false, 'GS-FIND: Bob\'s claim lapsed - the seat never judged it');
+  assert.equal(holds(s.bob, X), 1, 'and Bob holds the piece');
+  for (const p of s.all) assert.equal(find(p).filter((it) => alike(it, X)).length, before - 1, `${p.id}: and it left the find, once`);
+});
+
+test('GS-FIND: the seat is a stranger to the party - it judges the find unseen, and the searcher keeps its take', () => {
+  const s = crypt({ gs: true, strangerHost: true });
+  const wa = windowOf(s.ann);
+  assert.ok(search(s.ann, 0, wa), 'Ann searches and finds (guard)');
+  const X = wa.take(nonGold);
+  wa.close();
+  settleClaims(s, [...s.all, s.eve]);
+  assert.equal(lapsed(s.ann), false, 'GS-FIND: Ann\'s take lapsed - the stranger seat never judged it');
+  assert.equal(holds(s.ann, X), 1, 'and Ann holds the piece');
+  assert.equal(find(s.eve).length, 0, 'and Eve is shown none of it');
+});
+
+test('GS-FIND: the relay\'s seat passes to a partymate while his claim on the find is in flight - he judges it as he takes the seat', () => {
+  const s = crypt({ gs: true });
+  const wa = windowOf(s.ann);
+  assert.ok(search(s.ann, 0, wa), 'Ann searches and finds (guard)');
+  wa.close(); s.net.flush();
+  const wb = windowOf(s.bob);
+  assert.ok(openFind(s.bob, 0, wb), 'Bob opens the party\'s find (guard)');
+  const X = wb.take(nonGold);
+  wb.close();
+  s.net.seat = s.bob.id;   // Ann leaves the seat before Bob's claim reaches her
+  settleClaims(s, s.all);
+  assert.equal(lapsed(s.bob), false, 'GS-FIND: Bob\'s own claim lapsed - the seat he took never judged what it inherited');
+  assert.equal(holds(s.bob, X), 1, 'and Bob holds the piece');
 });

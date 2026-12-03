@@ -80,8 +80,14 @@ export function createRoomLoot(host) {
   const gsOwns = () => !!gsLoot() || gsServed;
   /** Whether the game server judges a container's takes: all but a search's find, which stays the relay's. */
   const gsJudges = (canon) => !isCarried(canon) && gsOwns();
+  /** Whether this client judges a find's claims: it holds the dungeon's authority, or the relay's seat. Where the game
+   *  server runs the foes no client holds the authority (gsFoesHost.js), and the find is still the relay's to judge. */
+  const findJudge = () => { const seat = opts.roomHost?.() ?? null; return host._authority || (seat != null && seat === opts.selfId?.()); };
   /** Whether this client, as the room's host, judges a container's takes: never one the game server judges. */
-  const hostJudges = (canon) => host._authority && !gsJudges(canon);
+  const hostJudges = (canon) => (isCarried(canon) ? findJudge() : host._authority && !gsJudges(canon));
+  /** Whether this client judged the room's finds at the last claims' tick: a seat it takes with no change of authority
+   *  judges what the last seat left unanswered then. */
+  let findSeated = false;
   /** A layout foe's or a rest encounter's body's room key, or null (a quest spawn's, a summon's, a party member's own
    *  foe, a revenant's - RVN8's list holds a player's own pieces, so its body keeps WORLD4's word - and a foe a company
    *  of the living world left picked over, LW14, empty for every reader alike). */
@@ -340,7 +346,7 @@ export function createRoomLoot(host) {
     // dungeon's HOST goes on - it judges every find's claims, the searcher's party's or a stranger's, and shows none (GRAVE-PARTY: who
     // SEES, never who JUDGES) - a stranger's in a state of its own (AUDIT OUTDOOR-LOOT D1, judgeStrangerFind), never the room's
     const sees = !h.search || !!who || (same && _roomSees.has(canon));
-    if (!sees) { host.searchRoom.ours(canon, rec, from); return host._authority ? judgeStrangerFind(canon, w, rec, from) : 0; }
+    if (!sees) { host.searchRoom.ours(canon, rec, from); return findJudge() ? judgeStrangerFind(canon, w, rec, from) : 0; }
     if (h.search && !w.b && !st) return 0;   // terms with no base: UNBORN here until the base arrives
     // WHO SAYS WHAT (host arbitrates): the room's state - its takes, its stored pieces, its verdicts - is the HOST's word,
     // or the memory's (the host publishes it); a birth is anyone's (the mint's own law, roomTermsBeat); a claim and a put
@@ -349,7 +355,7 @@ export function createRoomLoot(host) {
     if (!roomHostSaid(from)) { w.x = []; w.c = []; w.y = []; if (!birth) { w.s = null; w.si = null; } }
     w.q = from == null ? [] : w.q.filter((cl) => claimOf(cl.id, from));
     w.a = from == null ? [] : w.a.filter((p) => claimOf(p.id, from));
-    if (h.search && sees && host._authority && !host.searchRoom.whose({}, from)) { w.q = []; w.a = []; }   // a find this host shows is its party's: a stranger's claim on it is not heard (a stranger never lands a find it was not told of)
+    if (h.search && sees && findJudge() && !host.searchRoom.whose({}, from)) { w.q = []; w.a = []; }   // a find this host shows is its party's: a stranger's claim on it is not heard (a stranger never lands a find it was not told of)
     const reask = hostJudges(canon) && same ? [...w.q, ...w.a].map((c) => c.id).filter((id) => st.answers.has(id)) : [];   // a claim already answered, asked AGAIN (its verdict was lost): answered from the ledger, never judged twice
     if (st && !same && !birth) {   // another mint, which loses to the one here
       if (hostJudges(canon) && (w.q.length || w.a.length)) { mergeRoomWord(st, w); roomJudge(canon, st); }   // its claims are on a base that is gone: refused
@@ -438,7 +444,7 @@ export function createRoomLoot(host) {
     if (!st || terms.g > st.terms.g) {   // a BIRTH: this client holds no find of the word's period (a NEWER period's search is a new find)
       return landRoomWord(canon, { k: canon, g: terms.g, lv: 1, n: 1, tm: -1, h: terms.h, b: items.map((it) => ({ ...it })), ...(Number.isFinite(rec.t) ? { t: rec.t } : {}), ...(rec.by ? { by: rec.by } : {}), ...(rec.bn ? { bn: rec.bn } : {}) }, from);
     }
-    if (!prev || from == null || !host._authority || !(who || (rec.by && rec.by === _roomSearcher.get(canon)?.by))) return 1;   // a baseline only - and only the host, for the searcher's own party, reads a diff
+    if (!prev || from == null || !findJudge() || !(who || (rec.by && rec.by === _roomSearcher.get(canon)?.by))) return 1;   // a baseline only - and only the host, for the searcher's own party, reads a diff
     const base = rollRoomBase(canon, st.terms);
     if (!base) return 0;
     const d = legacyDelta(prev, items);
@@ -755,6 +761,9 @@ export function createRoomLoot(host) {
   function roomClaimTick(nowMs) {
     host._roomNowMs = nowMs;
     if (!roomLootOn() || host._roomMintHold) return;
+    const judging = findJudge();
+    if (judging && !findSeated) for (const [canon, st] of [..._roomState]) if (isCarried(canon) && st.claims.size) roomJudge(canon, st, roomClaimOrder);
+    findSeated = judging;
     const lane = gsLoot();
     if (lane?.fresh.size) { for (const canon of lane.fresh) composeRoomContainer(canon); lane.fresh.clear(); }   // a bonus or a body's marks the game server sent, shown
     const due = new Set();

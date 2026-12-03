@@ -45,6 +45,10 @@ searcher's verified account and character name (`src/net/overworldLaw.js` `owFol
 party's stones (`src/scenes/searchPartyHost.js`). A stranger's search locks nothing of the player's. The headstone's find
 stays the searcher's own pile.
 
+**Taking from a find underground.** A take is a claim, first come first served, and the room's host grants it. Where
+the game server runs the dungeon's foes, no client steps them, and the relay's seat grants the find's claims
+(`src/scenes/roomLootHost.js` `findJudge`). A claim with no answer in four seconds goes back to the find.
+
 **The plain foe's loot** (`src/systems/foeLootCap.js`). A plain foe (no elite, champion, revenant, named or world-boss
 mark, and not a boss) drops at most 3 items, gold included (`PLAIN_FOE_LOOT_CAP`), or 5 in an Elite Dungeon
 (`ELITE_DUNGEON_FOE_LOOT_CAP`), capped at spawn and again after every death handler. Gold is folded into one stack and
@@ -72,6 +76,7 @@ level (`src/systems/eliteFoes.js` `eliteRareChance`).
 
 - `src/systems/searchables.js` - kinds, models, the roll, finds, locks, the five hours
 - `src/scenes/searchRoom.js`, `src/scenes/searchPartyHost.js` - the party's search underground and above
+- `src/scenes/roomLootHost.js` - who grants a take from a find underground
 - `src/net/overworldLaw.js` - the cell's headstone ledger
 - `src/systems/foeLootCap.js`, `src/systems/eliteFoes.js` - the plain foe's cap and ladder, the elite's Rare
 - `test/systems/search1_searchables.test.js`, `test/systems/searchfindloot.test.js`
