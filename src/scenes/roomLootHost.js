@@ -762,7 +762,7 @@ export function createRoomLoot(host) {
     host._roomNowMs = nowMs;
     if (!roomLootOn() || host._roomMintHold) return;
     const judging = findJudge();
-    if (judging && !findSeated) for (const [canon, st] of [..._roomState]) if (isCarried(canon) && st.claims.size) roomJudge(canon, st, roomClaimOrder);
+    if (judging && !findSeated) for (const [canon, state] of [..._roomState]) if (isCarried(canon) && state.claims.size) roomJudge(canon, state, roomClaimOrder);
     findSeated = judging;
     const lane = gsLoot();
     if (lane?.fresh.size) { for (const canon of lane.fresh) composeRoomContainer(canon); lane.fresh.clear(); }   // a bonus or a body's marks the game server sent, shown

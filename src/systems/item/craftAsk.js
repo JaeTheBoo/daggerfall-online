@@ -163,7 +163,7 @@ export function craftPresses(deps) {
       return pressedBy('imbue', item, {}, imbueRefusal(item, who()), () => ({ tier, price }));
     },
     setGem: (/** @type {any} */ item, /** @type {string} */ gem, /** @type {number | null} */ at = null) => {
-      if (!named(item)) return own('setGem', (it, g, x) => setGemPiece(it, g, who(), x))(item, gem, at);
+      if (!named(item)) return own('setGem', (it, gemKey, x) => setGemPiece(it, gemKey, who(), x))(item, gem, at);
       return pressedBy('gemSet', item, { g: gem, ...(at == null ? {} : { x: at }) }, setGemRefusal(item, gem, who(), at), () => {
         noteAct('gem-socketed');
         return {};
