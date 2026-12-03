@@ -1440,6 +1440,9 @@ page's lane (`asOnlinePage`). A body's champion and elite marks are the room's: 
 the layout (`mark`), and its foes stream says them to every client (The wire). A mark the foe does not wear is
 none (`markOf`).
 
+The server loads no player, so Unleveled Loot's arms stay off there, except one: a body's gold is divided by the
+terms' level and multiplied by the mod's Luck roll, as a page divides it (`bible/06-Systems/Unleveled-Loot.md`).
+
 **The list a client shows.** The list is the server's, and no client's roll of it is asked. A seat hears of a
 container with its base: the `s` of a `loot` frame, `[canon, g, pieces, h]`, ahead of the container's word or
 in its frame (`_introduce`, `_send`). A word for a container the seat has not been told at its terms waits with

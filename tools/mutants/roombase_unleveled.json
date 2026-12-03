@@ -1,0 +1,29 @@
+[
+  {
+    "name": "ROOMBASE-UNLEVELED-the-rooms-gold-left-whole",
+    "file": "src/systems/unleveledLoot.js",
+    "old": "    else if (roomRaise(opts) && unleveledLootEnabled(r) && Array.isArray(entity?.items))",
+    "new": "    else if (false && roomRaise(opts) && unleveledLootEnabled(r) && Array.isArray(entity?.items))",
+    "tests": [
+      "test/scenes/roombase_unleveled.test.js"
+    ]
+  },
+  {
+    "name": "ROOMBASE-UNLEVELED-the-metal-drop-rolled-too",
+    "file": "src/systems/unleveledLoot.js",
+    "old": "      unlevelCorpseGold(entity.items, Math.max(1, opts.level | 0), opts.luck, opts.rolls ?? Math.random);",
+    "new": "      unlevelDroppedLoot(entity, { ...opts, r });",
+    "tests": [
+      "test/scenes/roombase_unleveled.test.js"
+    ]
+  },
+  {
+    "name": "ROOMBASE-UNLEVELED-any-raise-with-no-player-divided",
+    "file": "src/systems/unleveledLoot.js",
+    "old": "const roomRaise = (opts) => !!opts?.room && Number.isFinite(opts.level) && Number.isFinite(opts.luck);",
+    "new": "const roomRaise = (opts) => Number.isFinite(opts?.level) && Number.isFinite(opts.luck);",
+    "tests": [
+      "test/scenes/roombase_unleveled.test.js"
+    ]
+  }
+]

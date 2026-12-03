@@ -14,8 +14,8 @@ It is on by default; its switches and `Enabled` are in the Mods pane. It is port
   quality, the wild by a small random. Armour (`armMatSelector`) uses the same roll for plate, chain or leather. Every
   loot pile, shop shelf and enemy loadout reads them through `src/combat/enemyEquipment.js`.
 - **The death handler** (`unlevelDroppedLoot`, `addDaedric`, `addOrcish`). A Daedra's or an Orc's corpse may take a
-  Daedric or Orcish weapon or piece at 30-75% condition, and its gold is scaled by Luck. It is raised through
-  `raiseEnemyDeath` at every kill.
+  Daedric or Orcish weapon or piece at 30-75% condition. Its gold is divided by the level, then multiplied by a roll
+  of `Range(1, Luck's tenth + 1)` (`unlevelCorpseGold`). It is raised through `raiseEnemyDeath` at every kill.
 - **`ModifyFoundLootItems`** (`unleveledGoldLootPiles`). Registered under DFU's name, which nothing reads, so it never
   runs, as in DFU.
 
@@ -26,6 +26,9 @@ in the Mods pane.
 ## Rules
 
 - All mods are on by default (Mac). The mod's arms do nothing without a player in a world: DFU's own roll stands.
+- **Room gold with no player.** The game server rolls every served dungeon body with no player loaded. When a room's
+  base raises a death (`room`, with the room's level and Luck), the handler still divides the corpse's gold
+  (`unlevelCorpseGold`). Only the gold: there, the metal drop and the materials stay DFU's (the owner's choice).
 - Kept bug for bug: the dungeon exit does not clear the remembered dungeon type; region and dungeon start at 0 until
   the first door; the Seducer always drops a weapon.
 - **METAL-RAMP** (Mac: "Level ramp"): a Daedric or Orcish drop below level 20 is that metal only on a draw of
@@ -52,6 +55,7 @@ Daedric source. Without the keep, every granted drop from level 20 would be Daed
 - `vendor/unleveledLoot/` - the manifest, modsettings and README
 - `test/systems/unleveledLoot.test.js` - the tables, the transitions, the corpse drops, the dead hook, the seams
 - `test/systems/daedricrare.test.js` - the Daedric keep and its Ebony
+- `test/scenes/roombase_unleveled.test.js` - a room's body with no player: its gold divided, nothing else moved
 
 ## Open
 
