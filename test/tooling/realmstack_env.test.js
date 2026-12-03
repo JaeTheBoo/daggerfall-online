@@ -409,26 +409,29 @@ test('realm stack: whether a restart of the game server forgets nothing is writt
   assert.ok(script.split('\n').includes('EnvironmentFile=$REALM_DIR/secrets/gs.env'));
 });
 
-test("realm stack: the build a game server seats pages of is this checkout's commit, said again on every run while the gate is on, and kept as the file holds it when the caller names nothing", () => {
+test("realm stack: the build a game server seats pages of is the commit of the page the realm serves after the deploy, said again on every run while the gate is on, and kept as the file holds it when the caller names nothing", () => {
   assert.ok(script.split('\n').includes('PAGE_GATE=${PAGE_GATE:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$PAGE_GATE\" in '' | off | on) ;; *) echo \"PAGE_GATE is off or on, not $PAGE_GATE\"; exit 1 ;; esac"));
   const line = script.split('\n').filter((l) => l.includes('GS_BUILD') && l.includes('gs.env'));
   assert.equal(line.length, 1);
-  assert.ok(line[0].startsWith(`sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" PAGE_GATE="$PAGE_GATE" bash -euo pipefail -c '`), 'run as dfo on every run, handed the caller’s word');
-  const root = fileURLToPath(new URL('../../', import.meta.url));
-  const head = spawnSync('git', ['-C', root, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  assert.ok(line[0].startsWith(`sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" PAGE_GATE="$PAGE_GATE" PAGE_COMMIT="$PAGE_COMMIT" bash -euo pipefail -c '`), 'run as dfo on every run, handed the caller’s word and the page’s commit');
+  // the page's script keeps the served page by the same answer, so the game server seats the page that is served
+  const pageCommitLine = 'PAGE_COMMIT=$(realm_page_after) || PAGE_COMMIT=$(sudo -u dfo git -C "$APP" rev-parse HEAD)';
+  assert.ok(script.split('\n').includes(pageCommitLine), "realm.sh's answer, or the checkout's commit when there is none");
+  assert.ok(script.indexOf(pageCommitLine) < script.indexOf(line[0]));
+  const pageCommit = 'a'.repeat(40);
   const dir = mkdtempSync(join(tmpdir(), 'gsbuild-'));
   try {
     const file = join(dir, 'gs.env').replace(/\\/g, '/');
-    const body = line[0].slice(line[0].indexOf(" -c '") + 5, -1).replaceAll('/srv/dfo/app', root.replace(/\\/g, '/'));
+    const body = line[0].slice(line[0].indexOf(" -c '") + 5, -1);
     const run = (named, held) => {
       writeFileSync(file, held);
-      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', body], { encoding: 'utf8', env: { ...process.env, F: file, PAGE_GATE: named } });
+      const r = spawnSync('bash', ['-euo', 'pipefail', '-c', body], { encoding: 'utf8', env: { ...process.env, F: file, PAGE_GATE: named, PAGE_COMMIT: pageCommit } });
       assert.equal(r.status, 0, r.stderr);
       return readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
     };
-    assert.equal(run('on', 'GS_PORT=8790\n'), `GS_PORT=8790\nGS_BUILD=${head}\n`, 'named on: the commit');
-    assert.equal(run('', 'GS_BUILD=3737574395aa\nGS_PORT=8790\n'), `GS_PORT=8790\nGS_BUILD=${head}\n`, 'unnamed while on: the commit of this run, not the last one’s');
+    assert.equal(run('on', 'GS_PORT=8790\n'), `GS_PORT=8790\nGS_BUILD=${pageCommit}\n`, "named on: the page's commit");
+    assert.equal(run('', 'GS_BUILD=3737574395aa\nGS_PORT=8790\n'), `GS_PORT=8790\nGS_BUILD=${pageCommit}\n`, 'unnamed while on: the page this run serves, not the last one’s');
     assert.equal(run('', 'GS_PORT=8790\n'), 'GS_PORT=8790\n', 'unnamed while off: still off');
     assert.equal(run('off', 'GS_BUILD=3737574395aa\nGS_PORT=8790\n'), 'GS_PORT=8790\n', 'named off: a page of any build');
   } finally {

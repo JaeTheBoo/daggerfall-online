@@ -39,8 +39,8 @@
   {
     "name": "ONE-VERIFY-the-box-before-the-verify",
     "file": ".github/workflows/deploy.yml",
-    "old": "    needs: [main, verify, relay, sweep]",
-    "new": "    needs: [main, relay, sweep]",
+    "old": "    needs: [main, verify, relay, sweep, parts]",
+    "new": "    needs: [main, relay, sweep, parts]",
     "tests": [
       "test/tooling/oneverify.test.js",
       "test/tooling/boxdeploy.test.js"

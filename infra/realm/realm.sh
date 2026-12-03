@@ -12,3 +12,16 @@ if [ -n "$REALM_RECORDED" ] && [ "$REALM_RECORDED" != "$REALM" ]; then
 fi
 REALM_LINES=$(node "$APP/infra/realm/realms.mjs" --shell "$REALM") || { echo "realms.mjs named no folders for $REALM"; exit 1; }
 eval "$REALM_LINES"
+
+# The commit the served page was built from, which realm-page.sh records beside the services' records. Deleting it has
+# the next deploy build the page again.
+REALM_PAGE_RECORD=$REALM_DIR/running/page
+# The commit the page is built from once a deploy of the checkout is done: the served one while no file a page is built
+# from changed since it was built (deployParts.mjs), else the checkout's. The page's script builds only then, and the
+# stack names this commit to the game server, so the two always agree.
+realm_page_after() {
+  local built
+  built=$(cat "$REALM_PAGE_RECORD" 2>/dev/null || true)
+  [ -d "$REALM_WWW" ] || built=
+  sudo -u dfo -H env APP="$APP" BUILT="$built" bash -c 'cd "$APP" && node infra/realm/deployParts.mjs --page-after "$BUILT"'
+}

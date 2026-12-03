@@ -2,7 +2,8 @@
 # Points a build of the page at the box's realm (realm.sh), puts it where the page is served, and serves it. It runs
 # on the box that serves the page: the VPS, or the one box that runs a whole realm (realm-stack.sh with no VAULT_AT).
 #   realm-page.sh <directory>   serves the build in that directory
-#   realm-page.sh --build       builds this box's checkout first, so the page is the commit its services run
+#   realm-page.sh --build       builds this box's checkout first, unless no file the page is built from changed since
+#                               the page it serves was built (realm_page_after): then it serves that page as it is
 #   realm-page.sh               points the page already served at the realm again
 # The page never points at Cloudflare, since the build is changed before it is served.
 set -euo pipefail
@@ -12,7 +13,9 @@ APP=/srv/dfo/app
 WWW=$REALM_WWW
 BUILD=/srv/dfo/page-build
 CADDYFILE=/etc/caddy/Caddyfile
+ASKED=${1:-}
 NEW=${1:-$WWW}
+PAGE_COMMIT=
 
 # On one box the Caddyfile is realm-stack.sh's. One that does not gather sites/ yet is never replaced, since that
 # would drop the realm's services, so the run stops before it changes anything.
@@ -21,8 +24,18 @@ if ! grep -qx 'import sites/\*.caddy' "$CADDYFILE" 2>/dev/null && grep -qxF "$RE
   exit 1
 fi
 
+# A deploy that moved only the services builds no page. The stack named the same commit to the game server.
+if [ "$NEW" = --build ]; then
+  page_after=$(realm_page_after) || page_after=
+  if [ -d "$WWW" ] && [ -n "$page_after" ] && [ "$page_after" = "$(cat "$REALM_PAGE_RECORD" 2>/dev/null || true)" ]; then
+    echo "== the page, kept: built from $page_after, and no file it is built from changed since"
+    NEW=$WWW
+  fi
+fi
+
 if [ "$NEW" = --build ]; then
   echo "== the page, built"
+  PAGE_COMMIT=$(sudo -u dfo -H git -C "$APP" rev-parse HEAD)
   # The build has a worktree and packages of its own, so the services' checkout and its packages stay as they are.
   # Its packages are installed again only when their lock changed.
   sudo -u dfo -H env APP="$APP" BUILD="$BUILD" bash -euo pipefail <<'AS_DFO'
@@ -90,6 +103,13 @@ if [ "$NEW" != "$WWW" ]; then
   [ ! -d "$WWW" ] || mv "$WWW" "$WWW.old"
   mv "$NEW" "$WWW"
   rm -rf "$WWW.old"
+fi
+# What the served page is built from: the checkout's commit after a build, and nothing known after a build handed in.
+if [ -n "$PAGE_COMMIT" ]; then
+  mkdir -p "${REALM_PAGE_RECORD%/*}"
+  printf '%s\n' "$PAGE_COMMIT" > "$REALM_PAGE_RECORD"
+elif [ -n "$ASKED" ] && [ "$ASKED" != --build ] && [ "$ASKED" != "$WWW" ]; then
+  rm -f "$REALM_PAGE_RECORD"
 fi
 
 # The desktop app's own files (its installer and the update word its copies read, app/ptr.builder.json) are kept
