@@ -49,14 +49,25 @@ export function roomFiles(dir) {
   return rooms;
 }
 
-/** The alarm rows of a namespace directory, its file left checkpointed. @param {string} dir */
+/**
+ * The alarm rows of a namespace directory, its file left checkpointed. workerd keeps an alarm's time in nanoseconds,
+ * past the largest whole number a JavaScript number holds, so every integer is read as a bigint and written back as
+ * one, the same to the nanosecond.
+ * @param {string} dir
+ */
 export function alarmsOf(dir) {
   const file = join(dir, ALARMS_FILE);
   if (!existsSync(file)) return [];
   const db = new DatabaseSync(file);
   try {
     const has = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = '_cf_ALARM'").get();
-    const rows = has ? db.prepare('SELECT * FROM _cf_ALARM').all() : [];
+    /** @type {Record<string, unknown>[]} */
+    let rows = [];
+    if (has) {
+      const alarmRows = db.prepare('SELECT * FROM _cf_ALARM');
+      alarmRows.setReadBigInts(true);
+      rows = alarmRows.all();
+    }
     db.exec('PRAGMA wal_checkpoint(TRUNCATE)');
     return rows.map((row) => ({ ...row }));
   } finally {
@@ -129,15 +140,17 @@ export function migrate({ from, to, procs, uniqueKey, move = false, dryRun = fal
   if (!(Number.isSafeInteger(procs) && procs >= 1)) throw new Error(`--procs must be a whole number from 1, not ${procs}`);
   const room = `daggerfall-online-${ROOM_CLASS}`;
   const keys = uniqueKey ? [uniqueKey] : from ? [basename(from)] : laidKeys(to).length ? laidKeys(to) : [room];
-  /** @type {Record<string, ReturnType<typeof planLayout>>} */
-  const plans = {};
-  for (const key of keys) plans[key] = layNamespace({ from, to, procs, key, move, dryRun, log });
-  if (!dryRun) writeLayout(to, procs);
-  return plans;
+  // every namespace is read and checked before any file moves, so a refusal leaves the whole layout as it was
+  const planned = keys.map((key) => planNamespace({ from, to, procs, key, move, log }));
+  if (!dryRun) {
+    for (const namespace of planned) layNamespace({ from, to, procs, ...namespace });
+    writeLayout(to, procs);
+  }
+  return /** @type {Record<string, ReturnType<typeof planLayout>>} */ (Object.fromEntries(planned.map((namespace) => [namespace.key, namespace.plan])));
 }
 
-/** One namespace's objects laid out for `procs`. @param {{ from?: string, to: string, procs: number, key: string, move: boolean, dryRun: boolean, log: (s: string) => void }} o */
-function layNamespace({ from, to, procs, key, move, dryRun, log }) {
+/** One namespace's plan for `procs`, read and checked, nothing written. @param {{ from?: string, to: string, procs: number, key: string, move: boolean, log: (s: string) => void }} o */
+function planNamespace({ from, to, procs, key, move, log }) {
   const laid = laidDirs(to, key);
   const sources = from ? [from, ...laid] : laid;
   for (const dir of sources) if (!statSync(dir).isDirectory()) throw new Error(`${dir} is not a directory`);
@@ -147,7 +160,14 @@ function layNamespace({ from, to, procs, key, move, dryRun, log }) {
   log(`${key}: ${plan.rooms} objects in ${sources.length} directories; ${plan.moves.length} to ${copy ? 'copy' : 'move'}; laid out for ${was?.procs ?? 'no count'} processes, now ${procs}`);
   for (let n = 0; n < procs; n++)
     log(`  p${n}: ${plan.moves.filter((m) => m.to === procDir(to, n, key)).length} rooms in, ${plan.alarms[n].length} alarms`);
-  if (dryRun) return plan;
+  return { key, plan, laid, sources, copy };
+}
+
+/**
+ * One namespace's objects laid out as planned.
+ * @param {{ from?: string, to: string, procs: number, key: string, plan: ReturnType<typeof planLayout>, laid: string[], sources: string[], copy: boolean }} o
+ */
+function layNamespace({ from, to, procs, key, plan, laid, sources, copy }) {
   const base = sources.map((dir) => join(dir, ALARMS_FILE)).find((file) => existsSync(file)) ?? null;
   for (let n = 0; n < procs; n++) mkdirSync(procDir(to, n, key), { recursive: true });
   // only wrangler dev's directory is copied from; a room already under `to` is moved, so it is never in two places
