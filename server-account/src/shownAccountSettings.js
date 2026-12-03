@@ -66,6 +66,13 @@ export const ACCOUNT_SHOWN = Object.freeze([
     unset: 'Every reward claimed on a relay receipt and every chat report is refused, and nothing else the relay signs is believed.',
   },
   {
+    name: 'GATE_PUBLIC_KEY_BEFORE',
+    servers: ['accounts'],
+    ...textOf('a public key of 43 letters, digits, dashes and underscores.'),
+    words: "The relay's public key before its key changed. A signature the relay's key refuses is checked with it. A receipt from before the change then pays until it is too old.",
+    unset: "Only the relay's own key is believed.",
+  },
+  {
     name: 'GS_GRANT_AUDIENCE',
     servers: ['accounts', 'relay', 'gs'],
     ...textOf('a name of up to 32 small letters, digits and dashes. Any other value stops every batch.', [

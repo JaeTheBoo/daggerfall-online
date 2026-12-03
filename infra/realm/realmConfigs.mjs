@@ -171,8 +171,17 @@ export function realmAccountToml(toml, { door = 'refuse', developers = [], realm
     config = config.replace(/^DEVELOPER_HANDLES = ""$/m, `DEVELOPER_HANDLES = "${developers.join(',')}"`);
   }
   const head = ['[vars]', `GS_GRANT_AUDIENCE = "${realm}"`, `HOME_DOOR = "${door}"`, `OWN_MODE = "${ownMode}"`, `EVENT_KILLS = "${eventKills}"`];
+  if (realm === 'live') head.push(`GATE_PUBLIC_KEY_BEFORE = "${LIVE_GATE_KEY_BEFORE}"`);
   return config.replace(/^\[vars\]$/m, [...head, ...realmDiscordVars(REALM_DISCORD, signIn, realm)].join('\n'));
 }
+/**
+ * Cloudflare's relay's public half (live's /v1/relaykey). It signed every receipt players held when live left
+ * Cloudflare. The box's relay signs with a key of its own, and Cloudflare's private half cannot be read back. So
+ * live's service checks a refused signature with this too (signing.js gateKeysSubtle). Take it out a month after the
+ * switch, when the longest-lived receipt has aged out.
+ */
+export const LIVE_GATE_KEY_BEFORE = 'BzyxWlavzFlEzRAUoZeklwk3IBc0scMVEYcFDHAT5ck';
+
 /** An own mode's text: the words the service reads as the homes do, and nothing that could end the config's line. */
 const OWN_MODE_TEXT = /^[a-z0-9:,_.-]{1,96}$/;
 /** The world events' kill modes, as the relay reads them (src/net/eventKillLaw.js eventKillsModeOf). */
