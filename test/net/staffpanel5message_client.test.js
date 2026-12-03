@@ -26,8 +26,12 @@ const subtle = globalThis.crypto.subtle;
 const ofType = (ws, t) => ws.sent.filter((m) => m.t === t);
 const nowS = () => Math.floor(Date.now() / 1000);
 const MI = 'msg-id-0000000001';
-/** Turns of the loop until `cond` holds (a call through the real Worker takes a few). */
-const until = async (cond, n = 500) => { for (let i = 0; i < n && !(await cond()); i++) await new Promise((r) => setImmediate(r)); };
+/** Waits until `cond` holds, up to `limitMs` by the clock: a call through the real Worker signs with WebCrypto, which a
+ *  loaded runner can stretch past any fixed count of turns. */
+const until = async (cond, limitMs = 10_000) => {
+  const giveUpAt = Date.now() + limitMs;
+  while (!(await cond()) && Date.now() < giveUpAt) await new Promise((resolve) => setTimeout(resolve, 5));
+};
 const quiet = async (fn) => { const keep = { info: console.info, warn: console.warn }; console.info = console.warn = () => {}; try { return await fn(); } finally { Object.assign(console, keep); } };
 
 /** The hub, its door, and a key the service and the relay share. */
@@ -335,7 +339,7 @@ test('STAFF-PANEL5-MESSAGE END TO END, offline: the panel sends Troll a message 
     const read = async () => (await staff('/v1/staff/messages', { target: troll.id }, chief.session)).messages[0];
     assert.equal((await read()).label, 'Delivered');
     shown[0].onOk();
-    await until(async () => (await read()).state === 'ok', 50);
+    await until(async () => (await read()).state === 'ok');
     assert.deepEqual([(await read()).state, (await read()).label], ['ok', 'they pressed OK']);
     // a player on a build from before the box
     const sylvia = await s.registered('Sylvia');

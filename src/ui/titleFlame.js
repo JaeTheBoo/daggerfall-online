@@ -419,7 +419,10 @@ function jaggedPath(
   for (let i = 0; i <= segments; i++) {
     const along = i / segments,
       off = offsets[i] + bow * 4 * along * (1 - along);
-    points.push({ x: from.x + (to.x - from.x) * along + acrossX * off, y: from.y + (to.y - from.y) * along + acrossY * off });
+    points.push({
+      x: from.x + (to.x - from.x) * along + acrossX * off,
+      y: from.y + (to.y - from.y) * along + acrossY * off,
+    });
   }
   return points;
 }
@@ -427,7 +430,7 @@ function jaggedPath(
 /** A path stroked as a run of soft dots of light `strength` strong, `spread` wide, wrapped round the strip. */
 function strokeLight(
   /** @type {any} */ spec,
-  /** @type {number} */ f,
+  /** @type {number} */ frame,
   /** @type {Uint8ClampedArray} */ data,
   /** @type {ReadonlyArray<{ x: number, y: number }>} */ points,
   /** @type {ArrayLike<number>} */ colour,
@@ -438,25 +441,34 @@ function strokeLight(
     const from = points[i - 1],
       to = points[i],
       steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 0.7));
-    for (let s = 0; s < steps; s++)
-      glowDot(spec, f, data, from.x + ((to.x - from.x) * s) / steps, from.y + ((to.y - from.y) * s) / steps, colour, strength, spread);
+    for (let step = 0; step < steps; step++)
+      glowDot(
+        spec,
+        frame,
+        data,
+        from.x + ((to.x - from.x) * step) / steps,
+        from.y + ((to.y - from.y) * step) / steps,
+        colour,
+        strength,
+        spread,
+      );
   }
 }
 
 /**
- * The arcs alight on frame `f`, planned for the whole loop off the plate's seed so the loop repeats: `tongues` times
+ * The arcs alight on `frame`, planned for the whole loop off the plate's seed so the loop repeats: `tongues` times
  * six, each alight one to three frames from its own start, its shape new each frame. A leap runs from the word's band
  * out to the plate's top or foot; a bridge jumps along the band's edge from one letter to another, bowed out; a span
  * runs through the word, seen between the letters. The first is alight on frame 0, for a plate that does not move.
  */
-function lightningArcs(/** @type {any} */ spec, /** @type {number} */ f) {
-  const { w, h, frames: n, seed, tongues } = spec,
-    H = h - GUTTER;
+function lightningArcs(/** @type {any} */ spec, /** @type {number} */ frame) {
+  const { w, h: plateHeight, frames: n, seed, tongues } = spec,
+    drawnHeight = plateHeight - GUTTER;
   const arcs = [];
   for (let arc = 0; arc < tongues * 6; arc++) {
     const start = arc === 0 ? 0 : Math.floor(hash2(arc, 1, seed) * n),
       life = arc === 0 ? 3 : 1 + Math.floor(hash2(arc, 2, seed) * 3),
-      age = (f - start + n) % n;
+      age = (frame - start + n) % n;
     if (age >= life) continue;
     const random = seededSequence(arc, age, seed);
     const strength = (age === 0 ? 1 : 0.7) * (0.75 + 0.25 * random());
@@ -464,8 +476,8 @@ function lightningArcs(/** @type {any} */ spec, /** @type {number} */ f) {
       x0 = hash2(arc, 4, seed) * w,
       above = hash2(arc, 5, seed) < 0.55;
     // the letters stand between a fifth and four fifths of the plate's height, its top at row 0
-    const bandEdge = above ? H * 0.24 : H * 0.76,
-      plateEdge = above ? 1 : H - 2;
+    const bandEdge = above ? drawnHeight * 0.24 : drawnHeight * 0.76,
+      plateEdge = above ? 1 : drawnHeight - 2;
     if (kind < 0.45) {
       const reach = (hash2(arc, 6, seed) * 2 - 1) * 12;
       const points = jaggedPath({ x: x0, y: bandEdge }, { x: x0 + reach, y: plateEdge }, 0, 0.6, true, random);
@@ -474,11 +486,19 @@ function lightningArcs(/** @type {any} */ spec, /** @type {number} */ f) {
       const across = (10 + hash2(arc, 6, seed) * 22) * (hash2(arc, 7, seed) < 0.5 ? -1 : 1);
       // a path's left is down the plate going right and up it going left: the bow points away from the letters
       const bow = Math.abs(bandEdge - plateEdge) * (0.6 + 0.3 * random()) * Math.sign(across) * (above ? -1 : 1);
-      arcs.push({ points: jaggedPath({ x: x0, y: bandEdge }, { x: x0 + across, y: bandEdge }, bow, 0.45, false, random), strength, end: null });
+      arcs.push({
+        points: jaggedPath({ x: x0, y: bandEdge }, { x: x0 + across, y: bandEdge }, bow, 0.45, false, random),
+        strength,
+        end: null,
+      });
     } else {
       const across = 30 + hash2(arc, 6, seed) * 40,
-        height = H * (0.4 + 0.2 * hash2(arc, 7, seed));
-      arcs.push({ points: jaggedPath({ x: x0, y: height }, { x: x0 + across, y: H - height }, 0, 0.5, false, random), strength, end: null });
+        height = drawnHeight * (0.4 + 0.2 * hash2(arc, 7, seed));
+      arcs.push({
+        points: jaggedPath({ x: x0, y: height }, { x: x0 + across, y: drawnHeight - height }, 0, 0.5, false, random),
+        strength,
+        end: null,
+      });
     }
   }
   return arcs;
@@ -487,34 +507,46 @@ function lightningArcs(/** @type {any} */ spec, /** @type {number} */ f) {
 /** THE LIGHTNING (The Prototype) - a storm, its clouds rolling slowly and lit as the lightning strikes, and arcs of
  *  blue light crackling through it and off the word (lightningArcs), with sparks flickering along the letters' edge.
  *  `root` the storm into the light it gives back, `tips` an arc's blue into its white core. */
-function paintLightning(/** @type {any} */ spec, /** @type {number} */ f, /** @type {Uint8ClampedArray} */ data) {
-  const { w, h, frames: n, seed, root, tips, embers: sparks, haze } = spec,
-    t = f / n,
-    H = h - GUTTER;
-  const arcs = lightningArcs(spec, f);
+function paintLightning(/** @type {any} */ spec, /** @type {number} */ frame, /** @type {Uint8ClampedArray} */ data) {
+  const { w, h: plateHeight, frames: n, seed, root, tips, embers: sparks, haze } = spec,
+    loopTime = frame / n,
+    drawnHeight = plateHeight - GUTTER;
+  const arcs = lightningArcs(spec, frame);
   const flash = Math.min(1, arcs.reduce((sum, arc) => sum + arc.strength, 0) * 0.3);
-  for (let y = 0; y < H; y++) {
-    const up = 1 - (y + 0.5) / H;
+  for (let y = 0; y < drawnHeight; y++) {
+    const up = 1 - (y + 0.5) / drawnHeight;
     for (let x = 0; x < w; x++) {
-      const u = (x + 0.5) / w,
-        at = ((f * h + y) * w + x) * 4;
+      const acrossPlate = (x + 0.5) / w,
+        at = ((frame * plateHeight + y) * w + x) * 4;
       // two octaves, each periodic round the strip and over the loop: a wide plate's ground in an idle moment
-      const cloud = 0.65 * noise(u * 8, up * 2 - t * 2, 8, 2, seed) + 0.35 * noise(u * 16, up * 4 - t * 4, 16, 4, seed + 5);
-      const c = ramp(root, 0.12 + 0.3 * cloud * cloud + 0.3 * flash * cloud);
-      data[at] = c[0] * 255;
-      data[at + 1] = c[1] * 255;
-      data[at + 2] = c[2] * 255;
+      const cloud =
+        0.65 * noise(acrossPlate * 8, up * 2 - loopTime * 2, 8, 2, seed) +
+        0.35 * noise(acrossPlate * 16, up * 4 - loopTime * 4, 16, 4, seed + 5);
+      const cloudColour = ramp(root, 0.12 + 0.3 * cloud * cloud + 0.3 * flash * cloud);
+      data[at] = cloudColour[0] * 255;
+      data[at + 1] = cloudColour[1] * 255;
+      data[at + 2] = cloudColour[2] * 255;
       data[at + 3] = haze[3] * 255;
     }
   }
   // every arc's blue halo first, then every white core over them, so no halo dims a core
-  for (const arc of arcs) strokeLight(spec, f, data, arc.points, tips[0], 0.24 * arc.strength, 3.6);
-  for (const arc of arcs) strokeLight(spec, f, data, arc.points, tips[2], 0.5 * arc.strength, 0.8);
-  for (const arc of arcs) if (arc.end) glowDot(spec, f, data, arc.end.x, arc.end.y, tips[3], 0.9 * arc.strength, 1.4);
+  for (const arc of arcs) strokeLight(spec, frame, data, arc.points, tips[0], 0.24 * arc.strength, 3.6);
+  for (const arc of arcs) strokeLight(spec, frame, data, arc.points, tips[2], 0.5 * arc.strength, 0.8);
+  for (const arc of arcs)
+    if (arc.end) glowDot(spec, frame, data, arc.end.x, arc.end.y, tips[3], 0.9 * arc.strength, 1.4);
   for (let spark = 0; spark < sparks; spark++) {
-    if (hash2(spark, f, seed + 17) > 0.3) continue;
+    if (hash2(spark, frame, seed + 17) > 0.3) continue;
     const above = hash2(spark, 2, seed) < 0.5;
-    glowDot(spec, f, data, hash2(spark, 1, seed) * w, above ? H * 0.22 : H * 0.78, tips[1], 0.6 + 0.4 * hash2(spark, f, seed + 23), 0.9);
+    glowDot(
+      spec,
+      frame,
+      data,
+      hash2(spark, 1, seed) * w,
+      above ? drawnHeight * 0.22 : drawnHeight * 0.78,
+      tips[1],
+      0.6 + 0.4 * hash2(spark, frame, seed + 23),
+      0.9,
+    );
   }
 }
 
