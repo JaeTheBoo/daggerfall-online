@@ -3,7 +3,7 @@ account.card.act.claim,"Прив'язати обліковий запис з о�
 account.card.act.discord,"Увійти через Discord"
 account.card.act.discordOpen,"Відкрити Discord"
 account.card.blurb.claim,"Увійдіть з ім'ям користувача та паролем свого облікового запису з основного сервера. Відтоді Discord входитиме в той обліковий запис, а не в цей."
-account.card.blurb.discord,"Відкрийте Discord і підтвердьте там. Потім поверніться: ця картка виконає вхід сама."
+account.card.blurb.discord,"Підтвердьте на сторінці Discord. Потім поверніться: ця картка виконає вхід сама."
 account.card.voyages,"Здійснено рейсів"
 account.flow.claimed,"Ваш обліковий запис з основного сервера прив'язано. Відтепер Discord входить у нього."
 account.glyph.waxseal,"Печатка Кур’єра"

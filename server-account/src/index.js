@@ -2783,8 +2783,8 @@ const service = {
       }
 
       if (path === DISCORD_LINK_START_PATH && request.method === 'POST') {
-        const r = await linkDiscordStart(ctx, env, who.player, body, request.headers.get('cf-connecting-ip') || 'unknown');
-        return json(r.body, r.status, origin);
+        const started = await linkDiscordStart(ctx, env, who.player, body, request.headers.get('cf-connecting-ip') || 'unknown');
+        return json(started.body, started.status, origin);
       }
 
       if (path === '/v1/account/recovery-codes' && request.method === 'POST') {
