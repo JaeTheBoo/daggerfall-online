@@ -10,7 +10,7 @@
   "publish": [
     {
       "provider": "generic",
-      "url": "https://www.daggerfallonline.com/client"
+      "url": "https://beta.daggerfalljs.dev/client"
     }
   ],
   "extraMetadata": {

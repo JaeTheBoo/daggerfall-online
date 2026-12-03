@@ -14,18 +14,16 @@ const REALMS = Object.freeze({
     userData: 'DFO Online PTR',
     /** The launcher's page, beside the main one (app/launcher/). */
     launcher: 'ptr.html',
-    /** The realm's website, where its players sign in: the app's window opens its entrance, which goes on to the
-     *  game once the player is signed in (lib/realmSite.cjs). The hosts are the only ones the window shows. */
-    entrance: 'https://www.daggerfallonline.com/enter/?to=play',
-    siteHosts: Object.freeze(['www.daggerfallonline.com', 'daggerfallonline.com']),
-    /** Where the realm's game is served, its account service, its relay and its game server. */
+    /** No `entrance`: the launcher signs the player in through the shell's way back from Discord (realmSignIn.cjs), a
+     *  one-time pass a website's window cannot collect. Where the realm's game is served, its account service, its
+     *  relay and its game server. */
     page: 'https://beta.daggerfalljs.dev',
     service: 'https://beta-accounts.daggerfalljs.dev',
     relay: 'wss://beta-relay.daggerfalljs.dev',
     gameServer: 'wss://beta-gs.daggerfalljs.dev',
     /** The links its launcher may open, by name. */
     links: Object.freeze({
-      realmSite: 'https://www.daggerfallonline.com/',
+      realmSite: 'https://beta.daggerfalljs.dev/',
       terms: 'https://daggerfalljs.dev/terms/',
       privacy: 'https://daggerfalljs.dev/privacy/',
     }),
