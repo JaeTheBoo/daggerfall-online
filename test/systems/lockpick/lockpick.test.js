@@ -202,7 +202,7 @@ test('LOCKPICK item: its row registered and known headless, a stack of steel and
   assert.equal(t.name, 'Lockpick'); assert.equal(t.stackable, true); assert.equal(t.weight, 0.05);
   assert.equal(t.worldTexArchive, LOCKPICK_ARCHIVE); assert.equal(LOCKPICK_ROW.worldTextureRecord, 0);
   assert.equal(lawTemplate(LOCKPICK_TEMPLATE)?.index, 584, 'the item law knows it');
-  assert.ok(src('src/systems/item/itemLaw.js').includes('STARGLASS_LAW_ROW, LOCKPICK_LAW_ROW]'), 'beside the registry from its leaf, as the service reads it');
+  assert.ok(src('src/systems/item/lawLeafRows.js').includes('    STARGLASS_LAW_ROW,\n    LOCKPICK_LAW_ROW,\n'), 'beside the registry from its leaf, as the service reads it');
   const it = lockpicks(3);
   assert.equal(isLockpick(it), true); assert.equal(it.group, 'UselessItems2'); assert.equal(it.stackCount, 3);
   assert.equal(isLockpick({ ...it, group: 'Gems' }), false);

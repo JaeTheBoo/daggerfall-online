@@ -13,7 +13,10 @@ import { findSerpentSite, sitePixelOfNative, openAround, pointAlong, SITE_LANE_M
 import { serpentTimes, isSerpentDay, serpentRing, SERPENT_RING_PIXELS, SERPENT_DIVE_MS, SERPENT_BRAIN_V, SERPENT_NATIVE_PER_M } from '../../src/net/serpent/serpentLaw.js';
 import { foldSerpent, createSerpentLink, SERPENT_STATE_EMPTY, SERPENT_NO_TEXT } from '../../src/net/serpent/serpentLink.js';
 import { mintSerpentReceipt } from '../../src/net/serpent/serpentReceipt.js';
-import { validSerpentOut, cellRoomOfWire, PIXEL_UNITS } from '../../src/net/wire.js';
+import { validSerpentOut, validSerpentIn, cellRoomOfWire, PIXEL_UNITS } from '../../src/net/wire.js';
+import { BOSS_KINDS } from '../../src/net/bossBlowLaw.js';
+import { SIDES, batteryOf } from '../../src/systems/naval/navalShips.js';
+import { createSeaFightsOf } from '../../src/scenes/naval/seaFightHeld.js';
 import { MODES_KEPT, SEG_N, MODE } from '../../src/net/serpent/serpentBody.js';
 import {
   newSerpentFight, joinSerpentFight, serpentStateOf, SERPENT_ATTACK_TABLE, CRUSH, GRIP, MAEL_R, MAEL_EYE_R, MAEL_GRIND, SPIT_FLIGHT_MS, RAM_V, ZONES, ADMIT_R,
@@ -391,6 +394,27 @@ test('SERPENT1 host: its exposed segments are the shots\' targets in the scene (
   R.hear({ k: 'atk', i: 8, a: SERPENT_ATTACK_TABLE.breach.id, at: R.at() + 500, x: 0, z: 0, yw: 0, tg: [[-300, 0]] });
   R.step(1000);
   assert.equal(R.strikes.length, 1);
+});
+
+test('SERPENT1 host: where the game server rolls my guns, each ball named as the sea\'s law names it (seaFightHeld.js named) goes in its volley, one word a zone, its kind a gun\'s and no sum of its own; a ball it cannot name goes nowhere (mutants: the volley unnamed; a ball unnamed sent as a sum; every ball a word)', () => {
+  const R = rig();
+  R.host.frame();
+  R.hear({ ...brainState(R.at()).st, bb: 1 });
+  R.step(3000);
+  const seg = segmentOfTarget(R.host.targets().at(-1).id);
+  const bat = batteryOf(2, 'starboard');
+  const fights = createSeaFightsOf({ say() {}, land() {}, at: () => null, stats: () => null, uidOf: (s) => Number(String(s).slice(String(s).indexOf(':') + 1)) });
+  const ball = fights.named({ type: 'ball', side: 'starboard', gun: bat.gun, shot: null, volley: 9, shooter: 'mine:5' });
+  assert.deepEqual(ball, { u: 5, d: SIDES.indexOf('starboard'), l: 0, v: 9, p: [1, 0, 0, 0] }, 'named as a volley of the sea');
+  assert.equal(fights.named({ type: 'ball', side: 'starboard', gun: bat.gun, volley: 9, shooter: 'peer:abc' }), null, 'a ball of no ship of mine');
+  for (let i = 0; i < 5; i++) R.host.struck(seg, 10, ball);
+  R.host.struck(seg, 99, null);
+  R.step(HIT_GATHER_MS);
+  const hits = R.sent.filter((w) => w.k === 'hit');
+  assert.deepEqual(hits.map((w) => [w.d, w.z, w.h, w.r, w.gn, w.gp]), [[50, ZONES.body, BOSS_KINDS.Gun, undefined, [[5, ball.d, 0, 9, 5]], [1, 0, 0, 0]]]);
+  assert.ok(validSerpentIn(hits[0]), 'the wire passes it');
+  // the naval host hands each ball of mine on it over named
+  assert.match(readFileSync(new URL('../../src/scenes/naval/navalHost.js', import.meta.url), 'utf8'), /deps\.serpent\?\.struck\?\.\(seg, hurt\.hull, fights\.named\(e\)\);/);
 });
 
 test('SERPENT1 host: THE COIL on my ship - inside its ring at the landing she is held (`held`, her place kept by the warp seam, gripped each second) until its word lets her go, a coil whose end is never heard lets her go COIL_LOST_MS past it, and one whose word never comes COIL_WORD_WAIT_MS after; out of it she slipped (`esc`); leaving forgets it all (mutants: held with no word; held for ever; the grip never struck)', () => {

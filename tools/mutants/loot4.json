@@ -146,7 +146,7 @@
   {
     "name": "LOOT4-a-peers-blow",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "const mine = (e) => !!e?.isPlayer && !e.peer;",
+    "old": "const mine = ownPowers;",
     "new": "const mine = (e) => !!e?.isPlayer;",
     "tests": [
       "test/systems/loot4_procs.test.js"
@@ -221,7 +221,7 @@
   {
     "name": "LOOT4-the-landed-hook-unread",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (before - after > 0)\n    for (const fn of _landed.values()) {\n      try {\n        fn(entity, blow.attacker, before - after);\n      } catch {\n        /* the loot is not the blow's problem */\n      }\n    } // LOOT4",
+    "old": "  if (before - after > 0)\n    for (const fn of _landed.values()) {\n      try {\n        fn(entity, blow.attacker, before - after, blow.served === true);\n      } catch {\n        /* the loot is not the blow's problem */\n      }\n    } // LOOT4",
     "new": "",
     "tests": [
       "test/systems/loot4_procs.test.js"
@@ -230,8 +230,8 @@
   {
     "name": "LOOT4-the-landed-hook-on-nothing",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (before - after > 0)\n    for (const fn of _landed.values()) {\n      try {\n        fn(entity, blow.attacker, before - after);\n      } catch {\n        /* the loot is not the blow's problem */\n      }\n    } // LOOT4",
-    "new": "  for (const fn of _landed.values()) {\n    try {\n      fn(entity, blow.attacker, before - after);\n    } catch {\n      /* the loot is not the blow's problem */\n    }\n  } // LOOT4",
+    "old": "  if (before - after > 0)\n    for (const fn of _landed.values()) {\n      try {\n        fn(entity, blow.attacker, before - after, blow.served === true);\n      } catch {\n        /* the loot is not the blow's problem */\n      }\n    } // LOOT4",
+    "new": "  for (const fn of _landed.values()) {\n    try {\n      fn(entity, blow.attacker, before - after, blow.served === true);\n    } catch {\n      /* the loot is not the blow's problem */\n    }\n  } // LOOT4",
     "tests": [
       "test/systems/loot4_procs.test.js"
     ]

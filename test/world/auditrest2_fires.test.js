@@ -73,20 +73,25 @@ function row(n, { castleAt = -1 } = {}) {
 // ---- the host's own statements, mounted (test/net/restsync.test.js's harness) ----
 const D = rd('src/scenes/dungeonContext.js');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
-function find(pred) {
+// the ask's checks and the placement's bounded search live in the module the host and the game server both import;
+// a name the host does not declare is read there, and mounted, so it sees this mount's placement and species
+const ENC = rd('src/systems/dungeon/roomEncounters.js');
+const ENC_AST = acorn.parse(ENC, { ecmaVersion: 'latest', sourceType: 'module' });
+function find(pred, ast = AST) {
   let hit = null;
   (function walk(n) {
     if (!n || typeof n.type !== 'string' || hit) return;
     if (pred(n)) { hit = n; return; }
     for (const k of Object.keys(n)) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); }
-  })(AST);
+  })(ast);
   return hit;
 }
 /** A function or a declaration's source, or '' where this tree has none (a name the fix adds: absent before it, the
  *  behaviour - not a missing name - is what fails). */
 const optional = (name) => {
-  const n = find((x) => (x.type === 'FunctionDeclaration' && x.id?.name === name) || (x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name)));
-  return n ? D.slice(n.start, n.end) : '';
+  const named = (x) => (x.type === 'FunctionDeclaration' && x.id?.name === name) || (x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name));
+  const n = find(named), e = n ? null : find(named, ENC_AST);
+  return n ? D.slice(n.start, n.end) : e ? ENC.slice(e.start, e.end) : '';
 };
 const propSrc = (decl, prop) => {
   const d = find((x) => x.type === 'VariableDeclarator' && x.id?.name === decl);
@@ -118,7 +123,7 @@ function joinerDoors({ col, feet = [2, 0, 0], fires = [[0, 0, 0]], wire = true, 
     _spawnEncounter: () => assert.fail('a joiner stands no foe of its own'),
   };
   const doors = mount(`
-    ${['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'ENCOUNTER_PLACE_ATTEMPTS', 'q2', 'q3', 'onlineRoom', 'encounterSpot', 'restEncounter', 'roomEncounterComing'].map(optional).join('\n')}
+    ${['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'ENCOUNTER_PLACE_ATTEMPTS', 'q2', 'q3', 'onlineRoom', 'restWarded', 'encounterSpotIn', 'encounterSpot', 'restEncounter', 'roomEncounterComing'].map(optional).join('\n')}
     let _restAskAt = null;
     ${optional('_restAskSentAt')}
     return { restEncounter, roomEncounterComing };
@@ -178,10 +183,17 @@ test('AUDIT REST II F1 (A1\'s latch, the joiner\'s): the ask breaks a night runn
 
 test('AUDIT REST II F1 by source: the host\'s stand and the joiner\'s ask read ONE placement (encounterSpot), the ward inside it', () => {
   const spot = optional('encounterSpot');
-  assert.match(spot, /spot = placeFoeFreely\(env, \{ minDistance, maxDistance, lineOfSightCheck \}\);\n      if \(spot && sharedClockOn\(\) && inFireWard\(dungeonFires, spot\)\) spot = null;/);
-  assert.match(optional('_spawnEncounter'), /const spot = \(asked && askedSpotStands\(asked, \{ minDistance, maxDistance \}, feet\)\) \|\| encounterSpot\(\{ minDistance, maxDistance, lineOfSightCheck \}, feet, yaw\);[^\n]*\n    if \(!spot\) return null;\n    ambushNight\(\);/);   // AUDIT III E1 re-aim: the joiner's spot first
+  assert.match(spot, /return encounterSpotIn\(env, \{ minDistance, maxDistance, lineOfSightCheck \}, restWarded\);/);
+  assert.match(optional('restWarded'), /const restWarded = \(p\) => sharedClockOn\(\) && inFireWard\(dungeonFires, p\);/, 'the ward online alone');
+  assert.match(optional('encounterSpotIn'), /for \(let i = 0; i < tries && !spot; i\+\+\) \{\n    spot = placeFoeFreely\(env, band\);\n    if \(spot && warded\(spot\)\) spot = null;/, 'the shared search wards its spot, bounded');
+  assert.match(optional('_spawnEncounter'), /const spot = \(asked && askedSpotStands\(asked, \{ minDistance, maxDistance \}, feet, \{ collider, occupied: entityOccupancy\(\(f\) => f\.ai\?\.feet, \(\) => foes, feet\), warded: restWarded \}\)\) \|\| encounterSpot\(\{ minDistance, maxDistance, lineOfSightCheck \}, feet, yaw\);[^\n]*\n    if \(!spot\) return null;\n    ambushNight\(\);/);
   assert.match(optional('restEncounter'), /const spot = encounterSpot\(hit, feet, _motorYaw\);\n    if \(!spot\) return null;[^\n]*\n/);   // AUDIT III E1 re-aim: the spot kept, for the ask
-  assert.equal((D.match(/placeFoeFreely\(env, \{ minDistance, maxDistance, lineOfSightCheck \}\)/g) ?? []).length, 1, 'one placement, not a copy');
+  assert.equal((D.match(/encounterSpotIn\(env/g) ?? []).length, 1, 'one placement, not a copy');
+  assert.equal((ENC.match(/placeFoeFreely\(env/g) ?? []).length, 1, 'and one search in the shared module');
+  const GS = rd('game-server/src/restEncounters.js');
+  assert.doesNotMatch(GS, /askedSpotStands|ask\.s\b/, 'the game server reads no client\'s spot');
+  assert.match(GS, /return encounterSpotIn\(env, REST_ARM, \(p\) => inFireWard\(fires, p\), REST_SEARCH_TRIES\);/, 'it searches by the host\'s search, round the body it believes');
+  assert.doesNotMatch(GS, /placeFoeFreely\(/, 'never a copy of it');
 });
 
 /** The host's half over the same collider - a joiner's ask answered by the context's own source; where its foe stands. */
@@ -195,7 +207,7 @@ function hostDoors({ col, fires = [[0, 0, 0]], foes = [] } = {}) {
     buildFoeAt: async (rec) => { stood.push([rec.x, rec.y, rec.z]); return { ai: {} }; },
   };
   const doors = mount(`
-    ${['REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'REST_ASK_SPOT_SLACK', 'HIT_POS_MAX', 'ENCOUNTER_PLACE_ATTEMPTS', 'onlineRoom', 'encounterSpot', 'askedSpotStands', '_spawnEncounter', '_askAt', 'roomEncounterAsked'].map(optional).join('\n')}
+    ${['REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'REST_ASK_SPOT_SLACK', 'REST_ASK_POS_MAX', 'HIT_POS_MAX', 'ENCOUNTER_PLACE_ATTEMPTS', 'point', 'readRestAsk', 'restAskDue', 'onlineRoom', 'restWarded', 'encounterSpotIn', 'encounterSpot', 'askedSpotStands', '_spawnEncounter', '_askAt', 'roomEncounterAsked'].map(optional).join('\n')}
     return { roomEncounterAsked };
   `, state);
   return { ...doors, stood };

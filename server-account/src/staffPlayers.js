@@ -28,7 +28,9 @@
 // migration 0151's indexes, and every list pages (`from`, answered `next`).
 import { displayName, devicesOf, closeAllSessions, handleRefusal, wornNameRefusal, isMuted } from './accounts.js';
 import { findAccount, strikesOf, isBanned } from './sanctions.js';
-import { canModerate, handleList } from './titles.js';
+import { canModerate, listedHandles } from './titles.js';
+
+export { listedHandles };
 import { REALM_ID_RE, REALM_PLAYING_S, realmSaveTextOf, realmNameOf, mustChange } from './realm.js';
 import { possessedItemLists, ledgerKeyOf } from './judge.js';
 import { receiptOf } from './review.js';
@@ -111,23 +113,6 @@ const lawStands = (c) => c?.law_sig != null && !lawExcused(c.law_excused, c.law_
 /** A stored law finding that names a piece - the item law's (its list and place), a craft's or a forged id's - is the
  *  Equipment tab's; the rest (the level, attributes, skills, gold: judge.js characterFindings) the Skills tab's. @param {any} f */
 export const isPieceFinding = (f) => f?.list != null || f?.code === 'provenance' || f?.code === 'uid';
-
-/** EVERY HANDLE A ROLE OR TITLE LIST NAMES - any `*_HANDLES` the config holds (titles.js, staff.js OWNER_HANDLES), and the
- *  handles DISCORD_MODERATORS and OWNER_KEYS bind - folded as the lists fold them (design doc, Weak spots: "Rename can hand
- *  out power, because role lists are handles"). @param {any} env */
-export function listedHandles(env) {
-  const out = new Set();
-  for (const [k, v] of Object.entries(env ?? {})) {
-    if (k.endsWith('_HANDLES')) for (const h of handleList(v)) out.add(h);
-    if (k === 'DISCORD_MODERATORS' || k === 'OWNER_KEYS') {
-      for (const pair of String(v ?? '').split(',')) {
-        const h = pair.split(':')[k === 'OWNER_KEYS' ? 0 : 1]?.trim().toLowerCase();
-        if (h) out.add(h);
-      }
-    }
-  }
-  return out;
-}
 
 /**
  * WHAT GOES FIRST ON A PROFILE - each tab's count of what is open, its level and the words that say why, and `first`, the
@@ -261,7 +246,7 @@ async function viewOf(bucket, c) {
 
 /** The law finding standing on a character - the last the judge wrote (one is written as its signature comes or changes,
  *  verdict.js) - as `{ seq, findings }`, or null. @param {any} db @param {any} c */
-async function lawOf(db, c) {
+export async function lawOf(db, c) {
   if (!lawStands(c)) return null;
   const f = await db.prepare("SELECT seq, detail FROM realm_findings WHERE char_id = ?1 AND kind = 'law' ORDER BY at DESC, id DESC LIMIT 1").bind(c.id).first();
   const d = parse(f?.detail);
@@ -270,7 +255,7 @@ async function lawOf(db, c) {
 
 /** The judge's piece findings laid on the rows they name - only when the finding was made of this very save (its list and
  *  place are that save's), never by a guess. And the pieces the ledger locked as copies, by their key. */
-function flagged(/** @type {any[]} */ rows, /** @type {{ seq: number, findings: any[] } | null} */ law, /** @type {number} */ seq, /** @type {Set<string>} */ locked) {
+export function flagged(/** @type {any[]} */ rows, /** @type {{ seq: number, findings: any[] } | null} */ law, /** @type {number} */ seq, /** @type {Set<string>} */ locked) {
   const at = new Map();
   if (law && law.seq === seq) for (const f of law.findings) if (f?.list != null) at.set(`${f.list}:${f.at}`, [...(at.get(`${f.list}:${f.at}`) ?? []), f.code]);
   return rows.map((r) => {
@@ -280,7 +265,7 @@ function flagged(/** @type {any[]} */ rows, /** @type {{ seq: number, findings: 
 }
 
 /** A character as a profile lists it. @param {any} c @param {number} nowS */
-function charView(c, nowS) {
+export function charView(c, nowS) {
   const s = parse(c.summary ?? 'null');
   return {
     id: c.id, name: c.name, level: num(s?.level) ?? c.level_seen ?? null, className: str(s?.className, 40), race: str(s?.race, 24),

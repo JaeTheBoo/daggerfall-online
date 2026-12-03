@@ -371,7 +371,7 @@ test('ROAD-F GS1: the whole guild chain goes through the door, not the interior 
     ['openWitchesCoven', 'function openWitchesCoven(', 'function openGuildService('],
     ['openGuildService', 'function openGuildService(', "/** U42: the CLASSIC spellbook in CAST mode"],
     ['openServiceFlow', 'function openServiceFlow(destination,', "/** ConfirmJoinGuild's welcome box"],
-    ['_welcomeHooks', 'const _welcomeHooks = (guild, rows, self)', '// ---- R1/D7: THE REPAIR SERVICE'],
+    ['_welcomeWindow', 'const _welcomeWindow = (guild, rows)', '// ---- R1/D7: THE REPAIR SERVICE'],
     ['the repair subtree', 'function openRepairService(ctx = {})', 'function showShelfList('],
   ];
   for (const [name, from, to] of spans) {

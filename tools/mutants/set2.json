@@ -65,7 +65,7 @@
   {
     "name": "SET2-the-modifier-never-applied",
     "file": "src/characters/playerEntity.js",
-    "old": "    dmg = playerDamageMods(entity, dmg);\n",
+    "old": "    dmg = playerDamageMods(entity, dmg, seen?.kept);\n",
     "new": "",
     "tests": [
       "test/systems/set2_seams.test.js"
@@ -164,8 +164,8 @@
   {
     "name": "SET2-a-hurt-not-mine",
     "file": "src/scenes/hostMagic.js",
-    "old": "foeSinks(t, true)?.hurt?.(Math.round(n), { fromPlayer: true });",
-    "new": "foeSinks(t, false)?.hurt?.(Math.round(n), { fromPlayer: false });",
+    "old": "foeSinks(t, true)?.hurt : null;\n      // a power's own blow is no cast of the player's that the server lands: a held foe's door tells it as the player's\n      if (!hurt) return;\n      toldPower(t);\n      hurt(Math.round(n), { fromPlayer: true });",
+    "new": "foeSinks(t, false)?.hurt : null;\n      // a power's own blow is no cast of the player's that the server lands: a held foe's door tells it as the player's\n      if (!hurt) return;\n      toldPower(t);\n      hurt(Math.round(n), { fromPlayer: false });",
     "tests": [
       "test/systems/set2_seams.test.js"
     ]

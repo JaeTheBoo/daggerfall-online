@@ -82,11 +82,13 @@ import { lawOf, createNotoriety, crownRegion, notorietyLevel, WITNESS_RANGE, KNI
 import { standingFor } from '../../systems/naval/captainLedger.js';   // CAPT-MARQUE: a rival's regard lost to a letter's prize
 import { SITE_REACH_PX } from '../../systems/naval/harbourBoard.js';   // CAPT-BOARD: a held contract's waters within this of me
 import { CHART_SITE } from '../../systems/naval/treasureCharts.js';   // CAPT-CHARTS: a chart's cache's site
+import { createSeaFights } from './seaFightHeld.js';   // a sea fight the server counts, where it holds the fleet
+import { cacheHauled } from './cacheHaul.js';   // CAPT-CHARTS: a chart's cache hauled, the home's act where it holds the fleet
 import { etherShipNames, etherFlagOf, ISLES_FLAG, legendOfClass, LEGEND_MEND_PER_S, LEGEND_MEND_QUIET_S, LEGEND_VEIL_K } from '../../systems/naval/etherShips.js';   // ETHER-SEA: the Eltheric Ocean's ships and its legends
 import { BANDS } from '../../world/ethericSea.js';   // ETHER-SEA: the waters' bands
 import { STRAND_SITE } from '../etherHost.js';   // ETHER-SEA: a wild isle's strand's site
 import { KNOW, falseFlagOf, merchantOfHull, glassReach, knowledgeOf, glassHolds, glassCard, coloursWords, unknownName, hullWord, GLASS_ZOOM, GLASS_ZOOM_MIN, GLASS_ZOOM_MAX, GLASS_STUDY_S, GLASS_STUDY_NEAR_S } from '../../systems/naval/shipKnowledge.js';   // SPYGLASS: what I know of a ship, and the glass
-import { drawHold, flotsamKeys, choiceEffect, choiceOffer, holdTier, CHOICES, prizeDeedValue, SALVAGE_LOT, isSalvage, salvageOf, STRONGBOX_KEY, STRONGBOX_RARITY_TIER } from '../../systems/naval/navalPlunder.js';
+import { drawHold, flotsamKeys, choiceEffect, choiceOffer, holdTier, CHOICES, prizeDeedValue, SALVAGE_LOT, isSalvage, salvageOf } from '../../systems/naval/navalPlunder.js';
 import { mintStores } from '../../systems/naval/navalStores.js';   // SALVAGE: a wreck's stores, minted as the yard's are
 import { mintDeed } from '../../systems/comeSailAway/comeSailAwayItems.js';   // SHIP-CLAIM: a claimed prize's deed, the shelf's own mint
 import { createPassageBerths } from './passageBerths.js';   // PASSAGE: a berth's ship to book, and her boat made the voyage's
@@ -341,7 +343,7 @@ export const STRAND_ALONGSIDE_M = 40;
 export const SITE_LOT = 'site:';
 export const isSiteLot = (lot) => typeof lot === 'string' && lot.startsWith(SITE_LOT);
 /** CAPT-CHARTS: a cache raised pays this many of a strongbox's lots. */
-export const CACHE_LOTS = 2;
+export { CACHE_LOTS } from '../../systems/naval/seaActs.js';
 export const SAIL_HO_RANGE = 900;
 export const SAIL_HO_GAP_S = 8;
 export const SAIL_HO_CHECK_S = 0.5;
@@ -1044,7 +1046,7 @@ export function createNavalHost(deps) {
       if (!isMine(e.shooter)) return;
       const hurt = { hull: gun.hull * (e.weight ?? 1) * (0.85 + 0.3 * random()), sail: 0, crew: 0 };   // GALLEON-WEIGHT: her battery's weight of metal
       if (e.type !== 'blast') gunsRefit(hurt, e.shooter);
-      deps.serpent?.struck?.(seg, hurt.hull);
+      deps.serpent?.struck?.(seg, hurt.hull, fights.named(e));   // named for the game server's roll where it rolls my guns
       return;
     }
     // SHIP-PVP: a ball of MINE on a stranger captain's ship in the open sea - its harm as it would strike a sea ship, my Guns
@@ -1075,6 +1077,7 @@ export function createNavalHost(deps) {
       if (byMe) tallies.men(e, shotMen(gun, zone) / SHIP_TOUGHNESS);   // CARD-CREW: as her stander will reckon them (AUDIT 2: her toughness's share - the tally counted the gun's men)
       return;
     }
+    if (fights.ball(target, e, zone, byMe)) return;   // the judge counts her fight where the server holds the fleet
     const men = target.ship.damage.crew;
     strike(target, hurt, byMe ? myId() : e.shooter, undefined, stray);
     if (byMe) tallies.men(e, men - target.ship.damage.crew);   // CARD-CREW (COMBAT-FEEL): the men my volley took
@@ -1267,7 +1270,7 @@ export function createNavalHost(deps) {
       const held = glassUp && glassOn === e.id ? glassHeld : 0;
       const struck = s.damage.state !== SHIP_STATES.afloat || !!s.boarded || !!e.prize;
       e.known = knowledgeOf(was, { dist, reach, held, revealed, struck });
-      if (was < KNOW.studied && e.known >= KNOW.studied && held > 0 && !struck) deps.captain?.event?.({ type: 'study', crown: watersCrown(), seed: e.ship.seed });   // CAPT-BOARD: the Admiralty's survey - AUDIT CAPTAIN'S SEA L6: each ship once, by her seed
+      if (was < KNOW.studied && e.known >= KNOW.studied && held > 0 && !struck) deps.captain?.event?.({ type: 'study', crown: watersCrown(), seed: e.ship.seed, ship: e });   // CAPT-BOARD: the Admiralty's survey - AUDIT CAPTAIN'S SEA L6: each ship once, by her seed
       const ff = engaged && !e.blackFlag ? falseFlagFor(e) : null;
       if (ff) {
         // her false colours struck and the black flag run up as she goes for her prey - said where her flag is seen: by
@@ -1527,6 +1530,7 @@ export function createNavalHost(deps) {
 
   // ── AUDIT NAV1 (the guns): my volley's tally (scenes/naval/navalTally.js) ───────────────────────────────────────
   const tallies = createVolleyTally({ clock: () => clock, onSea: (id) => sea.has(id) });
+  const fights = createSeaFights(deps, sea, strike, myId, where, (p) => sound(NAVAL_CLASSIC.splashSmall, p, 0.6));   // a sea fight the server counts
 
   // ── AUDIT NAV1 (the guns): the run-out - the tell before a broadside ────────────────────────────────────────────
   /** A battery of hers begins to run out: the trucks' rumble from her side (the glint is drawn while it is out). */
@@ -1700,6 +1704,7 @@ export function createNavalHost(deps) {
       sound(NAVAL_CLASSIC.splashSmall, e.point, 0.6);
       return;
     }
+    if (fights.cask(e)) return;   // a cask of a ship the judge sank: the home's roll
     const items = deps.hold?.(e.lot, holdTier(classById(e.from)) + (e.deep ? DEEP_TIER : 0)) ?? [];   // CAPT-WATERS: a deep ship's cask the richer
     if (e.id != null && stolenCasks.delete(e.id)) markStolen(items);   // STOLEN-GOODS AUDIT: a lawful ship's lot I sank her for
     if (items.length) { deps.board?.giveItems?.(items, boat ?? null); crewEvent(boat, 'plunder'); notePlunder(items); }   // SHIP-CREW: a hold filled; CAPT-LOG: the plunder hauled
@@ -1718,16 +1723,9 @@ export function createNavalHost(deps) {
     deps.say?.(r.text ? `${how}: ${r.text}` : `${how}. It is empty.`, 4);
     if (e.point) sound(NAVAL_CLASSIC.splashSmall, e.point, 0.6);
   }
-  /** CAPT-CHARTS: a chart's cache hauled up - two of a strongbox's lots and its gold, said; the chart off the captain's. */
+  /** CAPT-CHARTS: a chart's cache hauled up (cacheHaul.js), the chart off the captain's. */
   function pickCache(e, boat, swim) {
-    const items = [];
-    for (let i = 0; i < CACHE_LOTS; i++) for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);
-    // AUDIT CAPTAIN'S SEA B9: every lot of it kept - a pack that cannot carry it all is overladen, said (what it could not
-    // carry went down unsaid, the cache's mark struck off with it)
-    const r = items.length ? deps.board?.giveItems?.(items, boat ?? null, { force: true }) ?? null : null;
-    if (items.length) notePlunder(items);
-    const gold = deps.captain?.raiseCache?.(e.lot.slice(SITE_LOT.length)) ?? 0;
-    deps.say?.(`You ${swim ? 'drag' : 'haul'} up the cache: ${gold ? `${gold} gold and ` : ''}${items.length} ${items.length === 1 ? 'thing' : 'things'}${r?.over ? ' (more than you can carry)' : ''}.`, 5);
+    cacheHauled(e.lot.slice(SITE_LOT.length), deps, (items) => deps.board?.giveItems?.(items, boat ?? null, { force: true }), notePlunder, swim);
     if (e.point) sound(NAVAL_CLASSIC.splashSmall, e.point, 0.6);
   }
   /** SALVAGE: a sunk ship's wreckage hauled in - her stores and powder to the boat that sailed through it (a swimmer's to
@@ -3595,7 +3593,7 @@ export function createNavalHost(deps) {
     deps.mid?.(`${entry.ship.names?.name ?? 'It'} is yours!`, 3);
     if (yielded) deps.say?.('The rest of the enemy crew surrenders.', 3);
     // the prize: her hold drawn once (whoever opens it again finds what is left), the boat that took her
-    entry.prize = { hold: holdOf(entry.ship.cls, entry.ship.seed, (key, tier) => deps.hold?.(key, tier + (entry.deep ? DEEP_TIER : 0) + etherTier(entry)) ?? []), boat: b.boat ?? nearestBoat(entry.ship.pos), peerOrigin: b.peerOrigin ?? null, chosen: null, fate: null };   // CAPT-WATERS: a deep ship's hold the richer
+    entry.prize = { hold: holdOf(entry.ship.cls, entry.ship.seed, fights.lots(entry, (key, tier) => deps.hold?.(key, tier + (entry.deep ? DEEP_TIER : 0) + etherTier(entry)) ?? [])), boat: b.boat ?? nearestBoat(entry.ship.pos), peerOrigin: b.peerOrigin ?? null, chosen: null, fate: null };   // CAPT-WATERS: a deep ship's hold the richer
     entry.prize.drawn = drawnPlunder(entry.prize.hold);   // AUDIT CAPTAIN'S SEA L12: her own, counted once each as they leave her
     // STOLEN-GOODS AUDIT (2026-10-16, S4): A LAWFUL SHIP'S HOLD IS HER OWNER'S GOODS. Her boarding is Piracy (chargePlayer
     // above: navalLaw.js lawOf's 'board'), so what she carried is taken from someone else's keeping - marked as her hold
@@ -3817,7 +3815,7 @@ export function createNavalHost(deps) {
     let boat = null;
     try { boat = r.LaunchFromDeed(deed, pack, at, forwardOfYaw(s.yaw), deps.board.terrainAt?.(at)); } catch (err) { console.warn('[naval] a claimed prize would not be placed', err); }
     if (!boat) { const list = pack(), i = list.indexOf(deed); if (i >= 0) list.splice(i, 1); deps.board?.forgetDeed?.(deed); return false; }   // AUDIT HOLDINGS F8: and the ledger's record of her with it
-    pz.fate = 'claim';
+    pz.fate = fights.claimed(entry, deed);   // the record's ship where the server holds the fleet
     tallyPlunder(pz.drawn ?? []);   // AUDIT CAPTAIN'S SEA L12: every one of hers mine now - in my hands, or in her hold with her
     if (pz.hold.length) deps.board?.giveItems?.(pz.hold.splice(0), boat);
     const st = myBoatState(boat);

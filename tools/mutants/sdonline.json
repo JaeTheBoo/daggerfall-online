@@ -1,7 +1,7 @@
 [
   {
     "name": "SD-ONLINE-the-weights-flat",
-    "file": "src/world/smallerDungeons.js",
+    "file": "src/world/dungeonSizeDraw.js",
     "old": "    ['medium', 2],",
     "new": "    ['medium', 1],",
     "tests": [
@@ -11,9 +11,9 @@
   },
   {
     "name": "SD-ONLINE-unsalted",
-    "file": "src/world/smallerDungeons.js",
-    "old": "  let u = seededFirst(id ^ ONLINE_DUNGEON_SIZE_SALT) * total;",
-    "new": "  let u = seededFirst(id) * total;",
+    "file": "src/world/dungeonSizeDraw.js",
+    "old": "  let roll = seededFirst(id ^ ONLINE_DUNGEON_SIZE_SALT) * total;",
+    "new": "  let roll = seededFirst(id) * total;",
     "tests": [
       "test/systems/sdonline.test.js"
     ],
@@ -21,9 +21,9 @@
   },
   {
     "name": "SD-ONLINE-the-last-size-never-drawn",
-    "file": "src/world/smallerDungeons.js",
-    "old": "    if (u < w) return size;",
-    "new": "    if (u < w) return size === 'full' ? 'medium' : size;",
+    "file": "src/world/dungeonSizeDraw.js",
+    "old": "    if (roll < w) return size;",
+    "new": "    if (roll < w) return size === 'full' ? 'medium' : size;",
     "tests": [
       "test/systems/sdonline.test.js"
     ],

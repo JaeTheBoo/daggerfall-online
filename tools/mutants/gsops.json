@@ -1,0 +1,387 @@
+[
+  {
+    "name": "OPS-1-a-sockets-fault-is-not-heard",
+    "file": "game-server/src/gameServer.js",
+    "old": "    hearFaults(ws, () => named);",
+    "new": "    void hearFaults;",
+    "tests": [
+      "test/server/gameserver_socketfault.test.js"
+    ]
+  },
+  {
+    "name": "OPS-1-a-faulted-socket-is-not-ended",
+    "file": "game-server/src/socketFault.js",
+    "old": "      ws.terminate();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_socketfault.test.js"
+    ]
+  },
+  {
+    "name": "OPS-1-every-fault-is-logged",
+    "file": "game-server/src/socketFault.js",
+    "old": "      if (now - told.at >= FAULT_LOG_MS) {",
+    "new": "      if (now - told.at >= 0) {",
+    "tests": [
+      "test/server/gameserver_socketfault.test.js"
+    ]
+  },
+  {
+    "name": "OPS-1-a-faults-words-are-not-cut",
+    "file": "game-server/src/socketFault.js",
+    "old": "  return text.replace(/\\s+/g, ' ').slice(0, FAULT_WORDS_MAX);",
+    "new": "  return text.replace(/\\s+/g, ' ');",
+    "tests": [
+      "test/server/gameserver_socketfault.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-a-welcome-that-rejects-is-not-heard",
+    "file": "game-server/src/seats.js",
+    "old": "  seat.welcomed = seat.welcomed.catch((e) => welcomeFailed(seat, conn, e, log));",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-a-failed-welcome-leaves-its-socket-open",
+    "file": "game-server/src/threadFaults.js",
+    "old": "  conn.close(CLOSE_FAULT, 'welcome failed');",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-a-step-that-throws-ends-the-loop",
+    "file": "game-server/src/tick.js",
+    "old": "      faulted('step', e, t0);",
+    "new": "      throw e;",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-a-step-fault-said-every-tick",
+    "file": "game-server/src/tick.js",
+    "old": "    if (t0 - said[what] < FAULT_SAY_MS) return;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-2-no-kind-waits",
+    "file": "game-server/src/threadFaults.js",
+    "old": "    const told = said.get(kind) ?? { n: 0, at: -Infinity };",
+    "new": "    const told = said.get('') ?? { n: 0, at: -Infinity };",
+    "tests": [
+      "test/server/gameserver_threadfaults.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-seat-with-no-pass-is-not-held",
+    "file": "game-server/src/seats.js",
+    "old": "    holdUnpassed(seat, clock, log);",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_passgate.test.js",
+      "test/server/gameserver_relayid.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-later-pass-lets-nobody-in",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "      if (id) passOpened(seat, clock);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_passgate.test.js",
+      "test/server/gameserver_relayid.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-any-pass-lets-a-seat-in",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "      if (id) passOpened(seat, clock);",
+    "new": "      passOpened(seat, clock);",
+    "tests": [
+      "test/server/gameserver_passgate.test.js",
+      "test/server/gameserver_relayid.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-hellos-pass-is-not-counted",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  seat.passed = seat.rid != null;",
+    "new": "  seat.passed = false;",
+    "tests": [
+      "test/server/gameserver_passgate.test.js",
+      "test/server/gameserver_relayid.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-pass-forgets-what-held-the-seat",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  seat.unserved = held.was || seat.unreadOut === true;",
+    "new": "  seat.unserved = false;",
+    "tests": [
+      "test/server/gameserver_passgate.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-gone-seat-is-let-in",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  if (!held || seat.left) return;",
+    "new": "  if (!held) return;",
+    "tests": [
+      "test/server/gameserver_passgate.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-no-key-holds-every-seat",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  if (!seat.passOf || seat.passed || seat.unpassed) return;",
+    "new": "  if (seat.passed || seat.unpassed) return;",
+    "tests": [
+      "test/server/gameserver_passgate.test.js"
+    ]
+  },
+  {
+    "name": "OPS-3-a-pass-dies-as-its-renewal-starts",
+    "file": "src/net/gsPass.js",
+    "old": "export const GS_PASS_TTL_S = 7200;",
+    "new": "export const GS_PASS_TTL_S = 3600;",
+    "tests": [
+      "test/server/gameserver_passlife.test.js"
+    ]
+  },
+  {
+    "name": "OPS-8-a-building-past-the-bay-is-no-room",
+    "file": "game-server/src/interiors.js",
+    "old": "    .then((level) => level ?? openBuilding(files, roomKey, parts, foes));",
+    "new": "    .then((level) => level);",
+    "tests": [
+      "test/server/gameserver_pastbay.test.js",
+      "test/tooling/playtour_pastbay.test.js"
+    ]
+  },
+  {
+    "name": "OPS-8-a-bay-building-that-will-not-build-stands-open",
+    "file": "game-server/src/interiors.js",
+    "old": "  if (bayLocationOf(files.maps, parts.mapId)) return null;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pastbay.test.js"
+    ]
+  },
+  {
+    "name": "OPS-8-an-open-building-stands-no-foes",
+    "file": "game-server/src/interiors.js",
+    "old": "buildingFaction: made?.factionId ?? null, ...(foes ? foesPlace(files, parts) : {}) };",
+    "new": "buildingFaction: made?.factionId ?? null };",
+    "tests": [
+      "test/server/gameserver_pastbay.test.js",
+      "test/tooling/playtour_pastbay.test.js"
+    ]
+  },
+  {
+    "name": "OPS-8-a-building-is-wild-on-its-pages-word",
+    "file": "game-server/src/wilds.js",
+    "old": "  if (level?.location?.building) return null;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pastbay.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-the-world-is-told-the-health",
+    "file": "game-server/src/health.js",
+    "old": " && req.headers['x-forwarded-for'] === undefined && req.headers.forwarded === undefined;",
+    "new": ";",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-all-up-before-any-is-heard",
+    "file": "game-server/src/pool.js",
+    "old": "    health: () => ({ up: slots.filter((s) => s.worker && s.heard).length, of: count }),",
+    "new": "    health: () => ({ up: slots.filter((s) => s.worker).length, of: count }),",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-up-while-some-are-down",
+    "file": "game-server/src/health.js",
+    "old": "  const ok = up === of;",
+    "new": "  const ok = up > 0 || of === 0;",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-no-health-route",
+    "file": "game-server/src/gameServer.js",
+    "old": "    if (healthAsked(req)) return answerHealth(holder, res, build);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-4-a-worker-never-says-it-is-up",
+    "file": "game-server/src/roomWorker.js",
+    "old": "// an empty turn tells the main thread this loop stands, so it counts the worker up (pool.js health)\nsoon();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "OPS-9-a-stop-ends-the-workers-at-once",
+    "file": "game-server/src/pool.js",
+    "old": "      await Promise.all(slots.map(drain));",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_stop.test.js"
+    ]
+  },
+  {
+    "name": "OPS-9-a-drain-waits-for-nothing",
+    "file": "game-server/src/roomWorker.js",
+    "old": "      else if (kind === DRAIN) drained();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_stop.test.js"
+    ]
+  },
+  {
+    "name": "OPS-9-a-drain-waits-for-ever",
+    "file": "game-server/src/pool.js",
+    "old": "      const timer = setTimeout(resolve, drainMs);",
+    "new": "      const timer = null;",
+    "tests": [
+      "test/server/gameserver_stop.test.js"
+    ]
+  },
+  {
+    "name": "OPS-6-a-fault-line-waits-for-the-budget",
+    "file": "game-server/src/logBudget.js",
+    "old": "      if (FAULT_LINE.test(line)) return say(line);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_logbudget.test.js"
+    ]
+  },
+  {
+    "name": "OPS-6-a-players-word-makes-a-fault-line",
+    "file": "game-server/src/logBudget.js",
+    "old": "export const FAULT_LINE = /^(?:room",
+    "new": "export const FAULT_LINE = /(?:room",
+    "tests": [
+      "test/server/gameserver_logbudget.test.js"
+    ]
+  },
+  {
+    "name": "OPS-6-the-budget-never-comes-back",
+    "file": "game-server/src/logBudget.js",
+    "old": "      if (now - at >= 1000) {",
+    "new": "      if (now - at >= Infinity) {",
+    "tests": [
+      "test/server/gameserver_logbudget.test.js"
+    ]
+  },
+  {
+    "name": "OPS-5-a-throwing-room-is-stepped-for-ever",
+    "file": "game-server/src/rooms.js",
+    "old": "    if (room && fault.run >= ROOM_THROWS_MAX) return this._fail(key, room, e, nowMs);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_roomfail.test.js"
+    ]
+  },
+  {
+    "name": "OPS-5-a-good-step-ends-no-run",
+    "file": "game-server/src/rooms.js",
+    "old": "        if (fault) fault.run = 0;",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_roomfail.test.js",
+      "test/server/gameserver_foes.test.js"
+    ]
+  },
+  {
+    "name": "OPS-5-a-failed-rooms-seats-stay-open",
+    "file": "game-server/src/rooms.js",
+    "old": "      seat.close(CLOSE_ROOM_FAILED, 'room failed');",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_roomfail.test.js"
+    ]
+  },
+  {
+    "name": "OPS-5-a-failed-room-stands",
+    "file": "game-server/src/rooms.js",
+    "old": "    room.players.clear();\n    this.drop(key, room);",
+    "new": "    room.players.clear();",
+    "tests": [
+      "test/server/gameserver_roomfail.test.js"
+    ]
+  },
+  {
+    "name": "OPS-7-a-silent-socket-keeps-its-seat",
+    "file": "game-server/src/seatLag.js",
+    "old": "      ws.terminate();\n      return;",
+    "new": "      return;",
+    "tests": [
+      "test/server/gameserver_pongs.test.js"
+    ]
+  },
+  {
+    "name": "OPS-7-only-a-measured-pong-is-an-answer",
+    "file": "game-server/src/seatLag.js",
+    "old": "    heard = performance.now();\n    const ms",
+    "new": "    const ms",
+    "tests": [
+      "test/server/gameserver_pongs.test.js"
+    ]
+  },
+  {
+    "name": "OPS-7-a-stalled-line-is-ended-at-once",
+    "file": "game-server/src/seatLag.js",
+    "old": "export const PONG_DEAD_MS = 20 * LAG_PING_MS;",
+    "new": "export const PONG_DEAD_MS = 3 * LAG_PING_MS;",
+    "tests": [
+      "test/server/gameserver_pongs.test.js"
+    ]
+  },
+  {
+    "name": "OPS-SHEET-a-record-lifts-a-pass-hold",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    seat.unserved = !!seat.unpassed;\n",
+    "new": "    seat.unserved = false;\n",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "OPS-SHEET-a-pass-lifts-a-record-hold",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  seat.unserved = held.was || seat.unreadOut === true;\n",
+    "new": "  seat.unserved = held.was;\n",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "OPS-SHEET-the-record-hold-kept-as-before",
+    "file": "game-server/src/seatPassGate.js",
+    "old": "  seat.unpassed = { was: seat.unserved === true && seat.unreadOut !== true, at: clock() };\n",
+    "new": "  seat.unpassed = { was: seat.unserved === true, at: clock() };\n",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  }
+]

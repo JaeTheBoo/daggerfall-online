@@ -173,8 +173,8 @@
   {
     "name": "AUDIT-QL-REWARD-8-drop-unsaid",
     "file": "src/systems/questlines/qlLayer.js",
-    "old": "      for (const gone of dropped) ctx.onOfferDropped?.(gone);\n      if (dropped.includes(offer)) return null; // twelve named pieces wait: this one, naming none, is the one that goes",
-    "new": "      if (dropped.includes(offer)) return null; // twelve named pieces wait: this one, naming none, is the one that goes",
+    "old": "    for (const gone of dropped) ctx.onOfferDropped?.(gone);\n    if (dropped.includes(offer)) return null; // twelve named pieces wait: this one, naming none, is the one that goes",
+    "new": "    if (dropped.includes(offer)) return null; // twelve named pieces wait: this one, naming none, is the one that goes",
     "tests": [
       "test/systems/questlines/ql3_rewards.test.js"
     ]
@@ -366,8 +366,8 @@
   {
     "name": "AUDIT-QL-DOC-11-L3-offers-hoard",
     "file": "src/systems/questlines/qlLayer.js",
-    "old": "      const dropped = trimOffers(offers);",
-    "new": "      const dropped = [];",
+    "old": "    const dropped = trimOffers(offers);",
+    "new": "    const dropped = [];",
     "tests": [
       "test/systems/questlines/ql3_rewards.test.js"
     ]

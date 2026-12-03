@@ -13,6 +13,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadQuestTables } from '../../../src/systems/quest/tables.js';
+import { goldStack } from '../../../src/systems/inventory.js';
 import { QuestMachine, questNameIn } from '../../../src/systems/quest/machine.js';
 import { StartQuest } from '../../../src/systems/quest/actions.js';
 import { isMainQuestName } from '../../../src/systems/quest/questLists.js';
@@ -239,7 +240,8 @@ test('CURSE-SYNC executed: the curse\'s body offers its pile and answers a stran
   const hit = (f) => host.p.applyHit('bob-0002', { k: 'world:3,12', i: f.seq, dmg: 10000, kind: 'melee', p: [f.ai.feet[0] + 1, 0, f.ai.feet[2]], d: [1, 0, 0] });
   hit(g);
   own.entity.health = 0; host.p.damageFoe?.(own, 1);
-  for (const f of [g, own]) { assert.equal(f.dead, true); f.entity.items = [{ templateIndex: 0, itemGroup: 4, name: 'Gold', stackCount: 5 }]; }
+  // a pile as a producer mints it: the item law loads with the realm's acts and refuses a record no producer makes
+  for (const f of [g, own]) { assert.equal(f.dead, true); f.entity.items = [goldStack(5)]; }
   host.p.update(0.05, [160, 0, 160], [160, 1.6, 160], senses(host.pe));   // the peers read once a frame - the taker's reach
   const rec = host.p.foesFrame(true).f.find((r) => r.i === g.seq);
   assert.equal(rec?.d, 1, 'its body rides');

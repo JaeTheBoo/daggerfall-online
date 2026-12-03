@@ -24,6 +24,7 @@ import { asks, shut, trackView, trackRow, craftCapSql, renownAnswer, craftedBySq
 import { marksOpenFor, balanceOf } from './marks.js';
 import { prepareRealmRecord, realmActFirst, recordMovedOf, mustChange, dropObjects, dropIfUnnamed } from './realm.js';
 import { chaptersOpenFor } from './npcRoll.js';
+import { rollServed, rollGivenStatement } from './rollServed.js';
 import { renownHeldSql } from './renownTracks.js';
 import { utcDay, MARKS_MAX } from '../../src/net/marksLaw.js';
 import { RENOWN_XP_MAX, RENOWN_TRACKS_MAX } from '../../src/net/renown.js';
@@ -232,6 +233,12 @@ export async function deliverCraftWrit(ctx, player, env, { character, id, rid, r
         WHERE char_id = ?2 AND player = ?1 AND faction_id = (SELECT faction FROM craft_writs WHERE id = ?5 AND n = ?6)
           AND EXISTS (SELECT 1 FROM npc_roll_heads WHERE char_id = ?2 AND tag = ?6)`)
         .bind(player.id, character, HALL_WRIT_REP, MAX_REPUTATION, id, nonce),
+      // where the home holds the standing, the credit is a line its home takes too (rollServed.js)
+      ...(rollServed(env) ? [rollGivenStatement(db, {
+        source: `SELECT faction AS faction_id, ?6 AS amount FROM craft_writs WHERE id = ?4 AND n = ?5 AND EXISTS (SELECT 1 FROM npc_roll_heads WHERE char_id = ?2 AND tag = ?5)
+          AND EXISTS (SELECT 1 FROM npc_roll WHERE char_id = ?2 AND player = ?1 AND faction_id = craft_writs.faction)`,
+        binds: [player.id, character, nowS, id, nonce, HALL_WRIT_REP],
+      })] : []),
     ] : []),
   ];
   const before = Number((await db.prepare('SELECT xp FROM renown_tracks WHERE player = ?1 AND char_id = ?2').bind(player.id, character).first())?.xp ?? 0);

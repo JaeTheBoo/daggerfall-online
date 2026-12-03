@@ -33,8 +33,9 @@ test('ELITE x PSCALE1: an elite foe\'s blow on a party is elite\'s double, THEN 
   // the dungeon weighs a shared foe's weapon and arrow hit AROUND the blow the formula returned - elite's tail inside it
   const d = rd('src/scenes/dungeonContext.js');
   assert.match(d, /function _weighHit\(f, dmg\) \{ return f && _sharedFoe\(f\) \? partyFoeHits\(dmg, fightN\(f\), playerEntity\) : dmg; \}/);
-  assert.match(d, /const dmg = (?:blowScaled\(f\.ai, )?_weighHit\(f, foeDeps\.calculateAttackDamage\(f\.entity, foeDeps\.playerEntity, \{/, 'the melee hit');
-  assert.match(d, /const dmg = foeDeps && shooter \? _weighHit\(shooter, foeDeps\.calculateAttackDamage\(shooter\.entity, playerEntity, \{/, 'the arrow');
+  assert.match(d, /const rolled = \(served \? servedRoll\(served\) : foeDeps\)\.calculateAttackDamage\(f\.entity, foeDeps\.playerEntity, \{[\s\S]*?\n\s*\}\);\n\s*const dmg = served \? rolled : blowScaled\(f\.ai, _weighHit\(f, rolled\)\);/, 'the melee hit');
+  assert.match(rd('src/scenes/foeShaft.js'), /const dmg = served \? rolled : _weighHit\(shooter, rolled\);/, 'the arrow');
+  assert.match(d, /const _shaftDeps = \{ _weighHit, /, 'the arrow, weighed by the dungeon\'s own weight');
 });
 
 test('ELITE x PSCALE1: an elite foe fights a party with elite\'s doubled health AND the party\'s toughness; its copies are shared foes like its original', () => {
@@ -45,7 +46,7 @@ test('ELITE x PSCALE1: an elite foe fights a party with elite\'s doubled health 
   while (left > 0 && blows < 1000) { left -= partyFoeLoses(foe, 10, 4); blows++; }
   assert.equal(blows, Math.ceil((health * partyToughness(4)) / 10), 'four fighters take 2.5x the blows of the doubled pool');
   const d = rd('src/scenes/dungeonContext.js');
-  assert.match(d, /entity\.maxHealth = Math\.max\(1, Math\.round\(entity\.maxHealth \* ELITE_HEALTH_SCALE\)\);/);
+  assert.match(rd('src/systems/dungeon/foeMarks.js'), /entity\.maxHealth = Math\.max\(1, Math\.round\(entity\.maxHealth \* ELITE_HEALTH_SCALE\)\);/);
   assert.match(d, /foe\.entity\.health -= !bypassShield && !_whole && _sharedFoe\(foe\) \? partyFoeLoses\(foe, healthDamage, fightN\(foe\)\) : healthDamage;/);
   // the copies are the LAYOUT's: the expanded list is built before the load loop, and the layout's run is counted after it,
   // so every copy is `i < _layoutFoes` - shared, streamed by index, weighed by who fights it, the same on every client

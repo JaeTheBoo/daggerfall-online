@@ -1,9 +1,9 @@
-// SHADER-EASE CACHE-TURN (2026-10-29, the owner: the game locks up on load after each update, and clearing GPUCache,
-// GrShaderCache and ShaderCache cures it): each update changes the GLSL, so the cache GPU-CACHE sized to 128 MiB fills
-// with programs no page will link again - and Chromium reads every kept one into the GPU process at start. So when
-// the version played is not the one the cache was last turned for, the shell deletes the caches before Chromium opens
-// them (before ready, app/main.cjs) and records the version. Nothing here may stop a launch: a failure is logged, the
-// record left as it was so the next launch tries again, and the game starts on whatever is still there.
+// Chromium keeps the game's compiled shader programs in these caches under userData, up to the size the shell asks
+// for (app/main.cjs GPU_CACHE_KB). A program an update replaced stays there, and the engine reads what is kept at every
+// start. So when the caches together pass GPU_CACHE_TURN_BYTES the shell deletes them before Chromium opens them
+// (before ready, app/main.cjs), and that launch compiles afresh. An update alone clears nothing: most change no
+// shader, and a launch on kept programs waits half as long as one on none. Nothing here may stop a launch: a failure
+// is logged and the game starts on whatever is still there.
 'use strict';
 
 const nodeFs = require('node:fs');
@@ -17,24 +17,35 @@ const CACHE_DIRS = Object.freeze([
   'ShaderCache', 'GrShaderCache', 'GraphiteDawnCache', 'GPUPersistentCache',
   'DawnCache',
 ]);
-const RECORD_NAME = 'gpu-cache-turn.json';
+/** The size past which the caches are turned: half of what the shell lets the program cache grow to. One game's
+ *  programs are about 7 MB, so this is many updates' worth of replaced ones. */
+const GPU_CACHE_TURN_BYTES = 64 * 1024 * 1024;
 
-/** The version the cache was last turned for, or null: none recorded, or a record that does not read. */
-function recordedVersion(userData, fs = nodeFs) {
-  try {
-    const v = JSON.parse(fs.readFileSync(path.join(userData, RECORD_NAME), 'utf8'))?.version;
-    return typeof v === 'string' ? v : null;
-  } catch { return null; }
+/** The bytes of every file under `dir`; 0 for a folder that is not there or does not read. */
+function bytesUnder(dir, fs = nodeFs) {
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { return 0; }
+  let total = 0;
+  for (const e of entries) {
+    const p = path.join(dir, e.name);
+    try { total += e.isDirectory() ? bytesUnder(p, fs) : fs.statSync(p).size; } catch { /* gone meanwhile: nothing to count */ }
+  }
+  return total;
+}
+
+/** The caches' size together, in bytes. */
+function gpuCacheBytes(userData, fs = nodeFs) {
+  return CACHE_DIRS.reduce((total, name) => total + bytesUnder(path.join(userData, name), fs), 0);
 }
 
 /**
- * Turn the GPU caches over for `version`, when it is not the recorded one. Never throws.
- * @param {{ userData: string, version: string, fs?: typeof nodeFs, log?: (...a: any[]) => void }} opts
- * @returns {{ turned: boolean, from: string | null, failed: string[] }}
+ * Turn the GPU caches over when together they hold more than `limit` bytes. Never throws.
+ * @param {{ userData: string, limit?: number, fs?: typeof nodeFs, log?: (...a: any[]) => void }} opts
+ * @returns {{ turned: boolean, bytes: number, failed: string[] }}
  */
-function turnGpuCache({ userData, version, fs = nodeFs, log = console.warn }) {
-  const from = recordedVersion(userData, fs);
-  if (from === version) return { turned: false, from, failed: [] };
+function turnGpuCache({ userData, limit = GPU_CACHE_TURN_BYTES, fs = nodeFs, log = console.warn }) {
+  const bytes = gpuCacheBytes(userData, fs);
+  if (!(bytes > limit)) return { turned: false, bytes, failed: [] };
   const failed = [];
   for (const name of CACHE_DIRS) {
     try { fs.rmSync(path.join(userData, name), { recursive: true, force: true, maxRetries: 2, retryDelay: 100 }); } catch (err) {
@@ -42,12 +53,7 @@ function turnGpuCache({ userData, version, fs = nodeFs, log = console.warn }) {
       log(`[gpu] ${name} could not be cleared - the game starts with it:`, err?.message ?? err);
     }
   }
-  if (failed.length) return { turned: false, from, failed };
-  try {
-    fs.mkdirSync(userData, { recursive: true });
-    fs.writeFileSync(path.join(userData, RECORD_NAME), JSON.stringify({ version }));
-  } catch (err) { log('[gpu] the cache turn could not be recorded:', err?.message ?? err); }
-  return { turned: true, from, failed };
+  return { turned: failed.length === 0, bytes, failed };
 }
 
-module.exports = { CACHE_DIRS, RECORD_NAME, recordedVersion, turnGpuCache };
+module.exports = { CACHE_DIRS, GPU_CACHE_TURN_BYTES, gpuCacheBytes, turnGpuCache };

@@ -47,6 +47,7 @@ import { hudReticle } from './hud/hud.js';   // the reticle's own two terms, fro
 import { pickActivatableHit } from '../player/activate.js';
 import { getSeed, setSeed } from '../formats/dfRandom.js';   // CAT-MEOW: the readout keeps the classic stream
 import { frameMark } from '../systems/frameClock.js';   // AUDIT-WH P3: the frame in flight, so the gate's two terms are computed once in it
+import { createRate, RATE_HZ } from '../systems/frameRates.js';   // the host's race, taken at the hover's own rate
 import { resolveHover, frameSignature, plaqueWindow } from '../systems/worldHover.js';   // LOOT-SCROLL: the drawn window
 import { foldQuickLoot, quickLootRow, quickLootStats, resetQuickLoot, quickLootOn, plaqueVerbsWanted } from '../systems/quickLoot.js';
 import { decorPressFrame } from '../systems/decor/decorLook.js';   // RPT1026-WORLD DECOR-VERBS: the decorator's frame where no plaque is drawn
@@ -481,6 +482,29 @@ export function showWorldPlaque(frame, anchor = null) {
 }
 
 /**
+ * A host's `pick` runs its whole race (the bodies, the piles, the doors, the people): at a high frame rate, most of
+ * what the plaque costs. So the race runs RATE_HZ.hover times a second and its last hit stands between; the frame is
+ * still resolved, folded and drawn every frame from that hit, and the press runs its own race, as it always has. No
+ * hit stands longer than one turn of the rate: after a window, the first frame races. A `targets` list is read every
+ * frame: the dungeon's and the room's are short.
+ */
+const hoverTake = (() => {
+  const rate = createRate(RATE_HZ.hover);
+  let hit = null, fresh = true;
+  return {
+    /** A host torn down: no hit of its world is kept, and the next frame races. */
+    reset() { hit = null; fresh = true; },
+    /** The host's race, or its last hit's stand-in between turns; null for a host that hands none. */
+    kept(pick) {
+      if (!pick) return pick;
+      const due = rate.due(fresh);
+      fresh = false;
+      return due ? () => (hit = pick()) : () => hit;
+    },
+  };
+})();
+
+/**
  * THE SEAM - the one function a host calls, once a frame, where it
  * already draws its HUD.
  *
@@ -541,6 +565,7 @@ export function worldHoverFrame({
   // plaque's. In the dungeon this was an accident of scheduling - the
   // driver only ran with no overlay up - and an accident is not a law.
   if (cursorActive || !eye || !dir || !collider) { foldQuickLoot(null); setClassicLootFrame(null); if (dom) showWorldPlaque(null); return null; }
+  pick = hoverTake.kept(pick);
   // CONTAINED, COUNTED AND SAID - ONCRASH1's law, and a READOUT is a
   // stronger case for it than the wire frame that law was written for:
   // nothing this surface can compute is worth a dead game.
@@ -632,6 +657,7 @@ export function destroyWorldPlaque() {
   _winKey = null; _winFrom = 0;   // LOOT-SCROLL
   lastX = null;
   lastTop = null;
+  hoverTake.reset();
   _faults = 0;
   _faultSaid = false;
   _gateMark = null;

@@ -254,8 +254,8 @@
   {
     "name": "LOOT17-the-press-unwired",
     "file": "src/ui/reforgeWindow.js",
-    "old": "          const done = deps.hone?.(it, i) ?? { ok: false, reason: 'not' };",
-    "new": "          const done = { ok: false, reason: 'not' };",
+    "old": "          craftSettled(deps.hone?.(it, i) ?? { ok: false, reason: 'not' }, (done) => {",
+    "new": "          craftSettled({ ok: false, reason: 'not' }, (done) => {",
     "tests": [
       "test/systems/loot17_hone.test.js"
     ]

@@ -18,6 +18,7 @@
 // crafter's limit on the XP, every clock an argument.
 // ═══════════════════════════════════════════════════════════════════
 import { mintId, overRate } from './accounts.js';
+import { claimBatch } from './stationVouchers.js';
 import {
   asks, shut, trackView, trackRow, storeOf, seatStepsFor, workableSql, workStatements, workHeld,   // FB1020h ESSENCE-LOOSE: the Reforge a station's spend
   craftCapSql,   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
@@ -77,7 +78,7 @@ async function brewAnswer(db, player, row, nowS, extra = {}) {
  * left, AUDIT PROF12 A1), the XP in. The potions are the
  * client's to mint on the answer (DFU's own potion, potions.js's key; a Potent one carries its share).
  */
-export async function brewAtStation(ctx, player, env, { character, potion: id, keys, rid, seat = null } = {}) {
+export async function brewAtStation(ctx, player, env, { character, potion: id, keys, rid, seat = null } = {}, claim = null) {
   const { db, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -126,7 +127,9 @@ export async function brewAtStation(ctx, player, env, { character, potion: id, k
   // (workStatements). Kept as the brew's record; ANY-GOODS (FIELD BUGS 2026-10-26) - no crafting writ asks it any more:
   // every brew of the character's fills one
   const loose = `EXISTS (SELECT 1 FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND origin = '${LOOSE_ORIGIN}' AND qty > 0 AND material IN (${inputs.map((_, i) => `?${14 + 2 * i}`).join(', ')}))`;
+  const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_brews', at: nowS });   // a held character's fee (stationVouchers.js)
   await db.batch([
+    ...sv.first,
     // THE DECISION: every input held - and the XP what the track can take under the crafter's limit, the first brew's -
     // Provisioning's first-make share (FIRST-BUDGET, ?11)
     // laid on when the character has brewed none of the potion
@@ -135,7 +138,7 @@ export async function brewAtStation(ctx, player, env, { character, potion: id, k
         MAX(0, MIN(?10 + f * ?11, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = '${trackOf('alchemy')}'), 0))),
         f, ?12, ?13, CASE WHEN ${loose} THEN 0 ELSE 1 END
       FROM (SELECT CASE WHEN ?11 > 0 AND NOT EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND char_id = ?2 AND potion = ?4) THEN 1 ELSE 0 END AS f)
-      WHERE ${held.join(' AND ')}`).bind(...binds),   // AUDIT PROF-541 B6: `first` only where the first time pays (brewFirstPays), as smeltAtForge's
+      WHERE ${held.join(' AND ')}${sv.held}`).bind(...binds),   // AUDIT PROF-541 B6: `first` only where the first time pays (brewFirstPays), as smeltAtForge's
     // the unbruised herbs it reckoned, spent with it - AUDIT PROF12 A1: before the cauldron leaves, so the spends' clamp
     // (professions.js unbruisedClamp: never more than the own units still held) reads the count already lowered
     ...reckoned.map((u) => db.prepare(`UPDATE prof_unbruised SET qty = MAX(0, qty - ?4)
@@ -150,6 +153,7 @@ export async function brewAtStation(ctx, player, env, { character, potion: id, k
       SELECT ?1, ?2, '${trackOf('alchemy')}', MIN(${cap}, xp), ?4 FROM prof_brews WHERE player = ?1 AND rid = ?3 AND n = ?5
       ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = MAX(prof_tracks.xp, MIN(${cap}, prof_tracks.xp + excluded.xp)), updated_at = excluded.updated_at`)
       .bind(player.id, character, rid, nowS, nonce),
+    ...sv.last,
   ]);
   const made = await db.prepare('SELECT * FROM prof_brews WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
   if (made?.n === nonce) return brewAnswer(db, player, made, nowS);
@@ -198,7 +202,7 @@ async function disenchantAnswer(db, player, row, nowS, extra = {}) {
  * its own save's: a piece whose row a disenchant of THIS account took already is answered `prof-no-piece` with `why:
  * 'disenchanted'`, so a save that kept it past a lost answer lets it go.
  */
-export async function disenchantPiece(ctx, player, env, { character, provenance, rid, realm = null } = {}) {
+export async function disenchantPiece(ctx, player, env, { character, provenance, rid, realm = null } = {}, claim = null) {
   const { db, nowS, rand, bucket } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -237,8 +241,10 @@ export async function disenchantPiece(ctx, player, env, { character, provenance,
   if (prep?.error) return prep;
   const nonce = mintId(rand);
   const decided = 'EXISTS (SELECT 1 FROM prof_disenchants WHERE player = ?1 AND rid = ?2 AND n = ?3)';
+  const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_disenchants', at: nowS });   // a held character's fee (stationVouchers.js)
   const batch = [
     ...(prep ? prep.steps : []),
+    ...sv.first,
     // THE DECISION: the piece this account's, on no listing, no road and in no home, the Essence's room - and the XP what
     // the track can take under the crafter's limit
     db.prepare(`INSERT OR IGNORE INTO prof_disenchants (player, rid, char_id, provenance, recipe, points, essence, origin, xp, at, n)
@@ -248,7 +254,7 @@ export async function disenchantPiece(ctx, player, env, { character, provenance,
       WHERE EXISTS (SELECT 1 FROM products WHERE provenance = ?4 AND owner = ?1 AND listed = 0)
         AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE provenance = ?4 AND collected = 0)
         AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?4)
-        AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?12), 0) + ?7 <= ?13`)
+        AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?12), 0) + ?7 <= ?13${sv.held}`)
       .bind(player.id, character, rid, provenance, p.recipe, points, essence, origin, xp, nowS, nonce, ARCANE_ESSENCE.key, STORES_MAX),
     ...(prep ? [mustChange(db)] : []),   // AUDIT PROF-541 B2: no disenchant, no piece out of the record - the record's step rolls back with it
     // the piece gone
@@ -262,6 +268,7 @@ export async function disenchantPiece(ctx, player, env, { character, provenance,
       SELECT ?1, ?2, 'enchanting', MIN(${cap}, xp), ?4 FROM prof_disenchants WHERE player = ?1 AND rid = ?3 AND n = ?5
       ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = MAX(prof_tracks.xp, MIN(${cap}, prof_tracks.xp + excluded.xp)), updated_at = excluded.updated_at`)
       .bind(player.id, character, rid, nowS, nonce),
+    ...sv.last,
   ];
   if (!prep) await db.batch(batch);
   else {
@@ -309,7 +316,7 @@ async function reforgeAnswer(db, player, row, nowS, extra = {}) {
  * Guild's reforge is; the Essence is the bound.
  * DECIDED: no XP - the Essence's XP was its disenchanting's. Refused: the Essence short (`stores-short`, `stores-gold`).
  */
-export async function reforgeWithEssence(ctx, player, env, { character, tier, count = 0, rid } = {}) {
+export async function reforgeWithEssence(ctx, player, env, { character, tier, count = 0, rid } = {}, claim = null) {
   const { db, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -324,13 +331,16 @@ export async function reforgeWithEssence(ctx, player, env, { character, tier, co
   if (rank < REFORGE_RANK) return { error: 'prof-rank' };
   const seed = Math.floor(dice(rand) * 4294967296);
   const nonce = mintId(rand);
+  const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_reforges', at: nowS });   // a held character's fee (stationVouchers.js)
   await db.batch([
+    ...sv.first,
     // THE DECISION: the Essence held, never gold's units - FB1020h ESSENCE-LOOSE: a station's (workableSql), its loose too
     db.prepare(`INSERT OR IGNORE INTO prof_reforges (player, rid, char_id, tier, essence, seed, at, n)
-      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE ${workableSql('?1', '?2', '?9')} >= ?5`)
+      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE ${workableSql('?1', '?2', '?9')} >= ?5${sv.held}`)
       .bind(player.id, character, rid, tier, essence, seed, nowS, nonce, ARCANE_ESSENCE.key),
     // the Essence out, loose first, then bought - FB1020h ESSENCE-LOOSE: a station's spend (workStatements)
     ...workStatements(db, { player: player.id, character, materialSql: '?3', qtySql: '?4', guard: 'EXISTS (SELECT 1 FROM prof_reforges WHERE player = ?1 AND rid = ?5 AND n = ?6)', binds: [ARCANE_ESSENCE.key, essence, rid, nonce] }),
+    ...sv.last,
   ]);
   const made = await db.prepare('SELECT * FROM prof_reforges WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
   if (made?.n === nonce) return reforgeAnswer(db, player, made, nowS);

@@ -40,7 +40,7 @@ the next Dagon's Reckoning in the court's place, once.
 
 **The Tithe-Imp** (any night, unannounced). On one night in five, in his first or second phase, a gold Imp rises at the
 court's rim and flees. Caught within `TITHE_LIFE_MS`, every fighter who struck it gets the tithe - gold and a gem from
-the relay's seed, outside the receipt.
+the relay's seed, on a receipt of its own (`u1`) that the character home has the game server roll.
 
 **What it pays.** The receipt's `p` carries the night's portents as bits (the Captive only if freed;
 `RECEIPT_PORTENTS_MAX`). The spoils roll one more Magic-or-better piece for each bit, after every earlier draw

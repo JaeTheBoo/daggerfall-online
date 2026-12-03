@@ -23,11 +23,14 @@
 // hour and its 24 slots rode the room's memory for good. G5 - the word names its searching CHARACTER too (`bn`, the
 // session's issued name): the five hours are the account's, and another character of it is told whose search it was
 // (systems/searchables.js searchToldBy), no longer "You have already searched here." of an object it never touched.
-import { searchKinOf, searchAcctOfPeer, searchSelfAcct, searchSelfName, searchToldBy, SEARCH_ACCT_MAX, SEARCH_LOOT_MAX } from '../systems/searchables.js';
+import { searchKinOf, searchAcctOfPeer, searchSelfAcct, searchSelfName, searchToldBy, SEARCH_ACCT_MAX, SEARCH_LOOT_MAX, searchKey, searchCooldownLeft, isPicked } from '../systems/searchables.js';
+import { searchAsks, searchToldOf } from '../systems/stockLists.js';
+import { setMidScreenText } from '../ui/midScreenText.js';
 import { validLootList } from '../systems/loot/loot.js';
 import { isRoomWord, validRoomWord } from '../systems/roomLoot.js';
 import { peerHanded } from '../systems/peerWord.js';
 import { NAME_MAX, sanitizeName } from '../net/wire.js';   // AUDIT GRAVE-PARTY G5: a searching character's name is a name the wire would carry
+import { t } from '../systems/textManager.js';
 
 /** The most strangers' words one client keeps (each about one object, by one searcher), the oldest out first - and the
  *  most about any one object. They ride the room's memory this client publishes (WORLD_FRAME_MAX, 512 KB a dungeon), so
@@ -39,6 +42,10 @@ export const SEARCH_FOREIGN_PER_OBJECT = 4;
 export const SEARCH_FOREIGN_BYTES = 4096;
 
 /** @param {{ respawnDue: (t: unknown, now: number|null) => boolean, wallNow: () => number|null }} host */
+/** What a player reads when the realm did not answer what a search turned up. */
+export const SEARCH_AWAY_TEXT = 'The realm did not answer. Search again in a moment.';
+export const searchAwayText = () => t('realm.search.away', SEARCH_AWAY_TEXT);
+
 export function createSearchRoom(host) {
   /** `${canon}|${searcher}` -> { rec, from } - the words this client heard and did not land (a stranger's search) */
   const foreign = new Map();
@@ -107,5 +114,41 @@ export function createSearchRoom(host) {
   /** The strangers' words, for the room's memory this client publishes (every one still inside the room's hour) - but a find this
    *  client holds a state for (`judged(canon)`: its own party's) rides the memory as that state, one find an object. */
   function records(/** @type {(canon: string) => boolean} */ judged = () => false) { prune(); return [...foreign.values()].filter((e) => !judged(e.rec.k)).map((e) => ({ ...e.rec })); }
-  return { whose, ours, adopt, mine, fields, records };
+  /** The server's word of the search the press is acting out, between its outcome and its find. @type {{ o: string, items: any[] } | null} */
+  let told = null;
+  /** Whether the press now acting was the server's: its find is the searcher's own, and the room hears nothing of it. */
+  let served = false;
+  /**
+   * Whether a press on searchable `i` waits for the server's word of its search (stockLists.js searchAsks): a fresh
+   * search alone, of a thing not resting and not locked. `again(i, mode)` presses once more when the word came.
+   * @param {number} i @param {any} sb @param {string} mode @param {(i: number, mode: string) => unknown} again
+   * @param {string} locationKey @param {number} now @param {boolean} [graveyard]
+   */
+  function waits(i, sb, mode, again, locationKey, now, graveyard = false) {
+    if (!sb || mode === 'info') return false;
+    const key = searchKey(locationKey, sb.key);
+    if (searchCooldownLeft(key, now) > 0 || (sb.lock > 0 && !isPicked(key))) return false;
+    const source = /** @type {{ k: 'search', i: number, sk: string, gy?: 1 }} */ ({ k: 'search', i, sk: sb.kind, ...(graveyard ? { gy: 1 } : {}) });
+    return searchAsks(key, source, () => again(i, mode), () => setMidScreenText(searchAwayText()));
+  }
+  /** The server's word of `sb`'s search for its outcome's roll (searchables.js rollSearchOutcome), or nothing. */
+  function outcomeOf(sb, locationKey, graveyard = false) {
+    told = searchToldOf(searchKey(locationKey, sb.key));
+    served = !!told;
+    return told ? { graveyard, served: told } : graveyard ? { graveyard } : undefined;
+  }
+  /** The server's find of the search acted out, for its mint (searchables.js mintSearchFind), or null. */
+  function findOf() {
+    const items = told?.items ?? null;
+    told = null;
+    return items;
+  }
+  /** Whether the search just acted out was the server's, asked once: such a find is said to no room. */
+  function own() {
+    const was = served;
+    served = false;
+    told = null;
+    return was;
+  }
+  return { whose, ours, adopt, mine, fields, records, waits, outcomeOf, findOf, own };
 }

@@ -1,0 +1,1046 @@
+[
+  {
+    "name": "GSHELD-a-cells-eye-at-its-feet",
+    "file": "game-server/src/fieldBody.js",
+    "old": "        return [this.pos[0], this.pos[1] + EYE_HEIGHT, this.pos[2]];\n",
+    "new": "        return [this.pos[0], this.pos[1], this.pos[2]];\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-a-held-foes-hold-unsaid",
+    "file": "game-server/src/foes.js",
+    "old": "    if (fx.length) r.fx = fx;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-a-dead-foe-still-held",
+    "file": "game-server/src/foes.js",
+    "old": "const fx = f.led && !f.dead ? lingerList(e) : [];",
+    "new": "const fx = f.led ? lingerList(e) : [];",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-the-end-of-a-hold-untold",
+    "file": "game-server/src/foes.js",
+    "old": ",${r.fx ?? ''}${traited",
+    "new": "${traited",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-a-held-foe-swings-paralysed",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (f.entity.activeEffects?.length > 0 && entityIsParalyzed(f.entity)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-held-foe-lands-here-too",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": " || heldFor(foe, spell)),\n",
+    "new": "),\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-missile-held",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "spell?.rangeType === 1 || spell?.rangeType === 3;",
+    "new": "spell != null;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-an-area-about-the-caster-not-held",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "spell?.rangeType === 1 || spell?.rangeType === 3;",
+    "new": "spell?.rangeType === 1;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-any-foe-held",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "live() && near(spell) && ledHeld(foe);",
+    "new": "live() && near(spell);",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-touch-outdoors-unsent",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": " || (ledRoom() && near(spell)) || given(spell))) return false;\n",
+    "new": " || given(spell))) return false;\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-the-eye-in-the-pages-frame",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "e: at.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere",
+    "new": "e: eye.map(toCentimetres), d: dir.map(toTenThousandths), ...(elsewhere",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-buildings-frame-unread",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;",
+    "new": "return frame?.at ? p : null;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-cells-frame-unread",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "    if (frame?.to) return frame.to(p);\n    return frame?.at ? [p[0] - frame.at[0]",
+    "new": "    return frame?.at ? [p[0] - frame.at[0]",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-cast-with-no-frame",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : null;",
+    "new": "return frame?.at ? [p[0] - frame.at[0], p[1] - frame.at[1], p[2] - frame.at[2]] : p;",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-the-engine-not-told-the-spell",
+    "file": "src/scenes/hostMagic.js",
+    "old": "servedCasts()?.holds(foe, isPuppet, spell) || servedCasts()?.land?.(",
+    "new": "servedCasts()?.holds(foe, isPuppet) || servedCasts()?.land?.(",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-the-hold-unshown",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "        if (!f.puppet && !f.dead && f.entity) setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-freed-foe-stays-held",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "setServedLingering(f.entity, Array.isArray(r.fx) ? r.fx : []);",
+    "new": "if (Array.isArray(r.fx)) setServedLingering(f.entity, r.fx);",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-reach-unheard",
+    "file": "game-server/src/spells.js",
+    "old": "    if (cast.on) return { landed: this._reached(seat, s, spell, level, place, token, cast.on, m.pos) };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-a-touch-reaches",
+    "file": "game-server/src/spells.js",
+    "old": "    if (spell.rangeType !== 2 && spell.rangeType !== 4) return 0;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-one-target-strikes-all",
+    "file": "game-server/src/spells.js",
+    "old": "for (const i of spell.rangeType === 2 ? on.slice(0, 1) : on) {",
+    "new": "for (const i of on) {",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-a-dead-foe-struck",
+    "file": "game-server/src/spells.js",
+    "old": "if (!f?.led || f.dead || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
+    "new": "if (!f?.led || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-past-its-flight",
+    "file": "game-server/src/spells.js",
+    "old": "if (!f?.led || f.dead || far(f.ai.feet, from) > MISSILE_SPEED * MISSILE_LIFESPAN_S) continue;",
+    "new": "if (!f?.led || f.dead) continue;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-missile-a-blast-of-any-width",
+    "file": "game-server/src/spells.js",
+    "old": "      if (first && far(f.ai.feet, first) > REACHED_WIDTH_M) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-twice",
+    "file": "src/net/gsWire.js",
+    "old": " && new Set(on).size === on.length);",
+    "new": ");",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-of-none",
+    "file": "src/net/gsWire.js",
+    "old": "on.length >= 1 && on.length <= GS_CAST_ON_MAX",
+    "new": "on.length <= GS_CAST_ON_MAX",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-of-too-many",
+    "file": "src/net/gsWire.js",
+    "old": "on.length >= 1 && on.length <= GS_CAST_ON_MAX",
+    "new": "on.length >= 1",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-with-a-mate",
+    "file": "src/net/gsWire.js",
+    "old": "if (!reached || (on != null && (frame.a != null || frame.o != null || it))) return null;",
+    "new": "if (!reached) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-wire-reach-dropped",
+    "file": "src/net/gsWire.js",
+    "old": "  if (on != null) cast.on = on.slice();\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-missile-in-a-dungeon-told",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (!ledRoom() || !far || !ledHeld(foe) ||",
+    "new": "if (!far || !ledHeld(foe) ||",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-touch-told-as-a-missile",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (!ledRoom() || !far || !ledHeld(foe) ||",
+    "new": "if (!ledRoom() || !ledHeld(foe) ||",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-missile-at-any-foe-told",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (!ledRoom() || !far || !ledHeld(foe) ||",
+    "new": "if (!ledRoom() || !far ||",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-foe-named-twice",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "if (!on.includes(foe._gs) && on.length < GS_CAST_ON_MAX) on.push(foe._gs);",
+    "new": "if (on.length < GS_CAST_ON_MAX) on.push(foe._gs);",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-a-frame-a-landing",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "        reached.set(token, (on = []));\n",
+    "new": "        on = [];\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-page-the-reach-unsent",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "    const sent = send({ t: 'cast', n, h: keyOf(spell), d: [0, 0, 1], on, ...(it ? { it } : { k, ...carriedPart(spell) }) });\n",
+    "new": "    const sent = false;\n",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-runs-in-a-room-as-it-was",
+    "file": "game-server/src/ledFoes.js",
+    "old": "const seat = mode === 'page' || f.dead ||",
+    "new": "const seat = f.dead ||",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-a-caster",
+    "file": "game-server/src/ledFoes.js",
+    "old": "|| f.caster || f.ai.isHostile === false ? null",
+    "new": "|| f.ai.isHostile === false ? null",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-a-calm-foe",
+    "file": "game-server/src/ledFoes.js",
+    "old": "|| f.caster || f.ai.isHostile === false ? null",
+    "new": "|| f.caster ? null",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-at-a-seat-that-left",
+    "file": "game-server/src/ledFoes.js",
+    "old": "seat && !seat.left && seat.shadow?.anchored",
+    "new": "seat && seat.shadow?.anchored",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-at-a-seat-out-of-the-fight",
+    "file": "game-server/src/ledFoes.js",
+    "old": "seat.shadow?.anchored && !room.vitals.out(seat) ? seat.shadow.motor",
+    "new": "seat.shadow?.anchored ? seat.shadow.motor",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-swings-a-paralysed-foe",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (!m || held || !(near || struck)) {\n",
+    "new": "  if (!m || !(near || struck)) {\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-reach-as-wide-as-a-blow",
+    "file": "game-server/src/ledFoes.js",
+    "old": "<= LED_CLOCK_REACH_M && Math.abs(m.pos[1] - at[1]) <= LED_UP_M;",
+    "new": "<= LED_REACH_M && Math.abs(m.pos[1] - at[1]) <= LED_UP_M;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-blade-proves-reach-for-good",
+    "file": "game-server/src/ledFoes.js",
+    "old": "nowMs - (f.ledMeleeMs ?? -Infinity) <= LED_MELEE_MS;",
+    "new": "(f.ledMeleeMs ?? -Infinity) > -Infinity;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-blade-proves-nothing",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (!m || held || !(near || struck)) {\n",
+    "new": "  if (!m || held || !near) {\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-new-fight-on-the-old-wait",
+    "file": "game-server/src/ledFoes.js",
+    "old": "    f.ledSince = null;\n    return null;\n",
+    "new": "    return null;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-no-wait-at-all",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (nowMs - Math.max(f.ledSwungMs ?? -Infinity, f.ledSince.ms) < wait) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-busy-foe-swung",
+    "file": "game-server/src/ledFoes.js",
+    "old": "nowMs - Math.max(f.ledSwungMs ?? -Infinity, f.ledSince.ms) < wait",
+    "new": "nowMs - f.ledSince.ms < wait",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-waiting-foe-swung",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (nowMs - (room.ledStruck.get(seat) ?? -Infinity) < wait) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-log-mode-swings",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  if (mode !== 'server') return true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-no-grace",
+    "file": "game-server/src/ledFoes.js",
+    "old": "const wait = ledSlowestMs(seat) + LED_CLOCK_GRACE_MS;",
+    "new": "const wait = ledSlowestMs(seat);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-an-asked-swing-unmarked",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  f.ledSwungMs = nowMs;\n  f.ledAsked = { seat, ms: nowMs };\n",
+    "new": "  f.ledAsked = { seat, ms: nowMs };\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-an-asked-swing-starts-no-fight",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  f.ledSwungMs = nowMs;\n  f.ledAsked = { seat, ms: nowMs };\n",
+    "new": "  f.ledSwungMs = nowMs;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-an-asked-swing-holds-no-turn",
+    "file": "game-server/src/ledFoes.js",
+    "old": "  room.ledStruck?.set(seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-a-fight-that-never-ends",
+    "file": "game-server/src/ledFoes.js",
+    "old": "if (f.by && nowMs - f.byMs <= LED_FIGHT_MS) return f.by;",
+    "new": "if (f.by) return f.by;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-the-blade-unmarked",
+    "file": "game-server/src/foes.js",
+    "old": "    if (f.led) f.ledMeleeMs = nowMs;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-the-foes-never-clocked",
+    "file": "game-server/src/foes.js",
+    "old": "        ledClock(this, f, nowMs, this.heldSwings);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-any-word-for-the-setting",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (!HELD_SWING_MODES.includes(raw)) throw",
+    "new": "  if (false) throw",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-the-server-unless-told",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (raw == null || raw === '') return 'page';\n  if (!HELD_SWING_MODES.includes(raw))",
+    "new": "  if (raw == null || raw === '') return 'server';\n  if (!HELD_SWING_MODES.includes(raw))",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-clock-the-seat-not-told-the-setting",
+    "file": "game-server/src/seats.js",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
+    "new": "kept: room.kept, vitals, foeSpells, rise, bank });",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-flown-all-the-same",
+    "file": "game-server/src/shots.js",
+    "old": "    if (met) {\n      s.flown++;\n      this._strike({ ...data, summoned, ...pierce }, met);\n      return true;\n    }\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-unrolled",
+    "file": "game-server/src/shots.js",
+    "old": "      this._strike({ ...data, summoned, ...pierce }, met);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-judged-by-the-eye",
+    "file": "game-server/src/shots.js",
+    "old": "    } else if (!met) {\n",
+    "new": "    } else {\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-a-miss-flown-instead",
+    "file": "game-server/src/shots.js",
+    "old": "    if (shot.on != null && !met) return this._refuse(seat, s, 'a shaft that met no held foe');\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-at-a-dead-foe",
+    "file": "game-server/src/shots.js",
+    "old": "    if (foe.dead) this._verdict(data.seat, foe, 0, data.n);\n    else this._shotHit({ data }, 'foe', foe);",
+    "new": "    this._shotHit({ data }, 'foe', foe);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-past-its-flight",
+    "file": "game-server/src/shots.js",
+    "old": "return f?.led && near ? f : null;",
+    "new": "return f?.led ? f : null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-wire-with-a-fall",
+    "file": "src/net/gsWire.js",
+    "old": "(!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX || technique?.centre)) return null;",
+    "new": "(!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX)) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-wire-any-number",
+    "file": "src/net/gsWire.js",
+    "old": "(!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX || technique?.centre)) return null;",
+    "new": "(!count(frame.on) || technique?.centre)) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-wire-dropped",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.on != null) shot.on = frame.on;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-page-rolled-here-too",
+    "file": "src/combat/arrowFlight.js",
+    "old": "  if (served != null) return served;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-page-the-door-unasked",
+    "file": "src/combat/arrowFlight.js",
+    "old": "const served = shaftMetDoor ? shaftMetDoor(m, foe, { playerEntity, playerWeapon, hitEffects, onAttackFromPlayer }) : null;",
+    "new": "const served = null;",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-page-in-a-dungeon",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "const led = live && (modes?.mode === 'interior' || modes?.mode === 'exterior');",
+    "new": "const led = live;",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-page-with-no-server",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "const led = live && (modes?.mode === 'interior' || modes?.mode === 'exterior');",
+    "new": "const led = modes?.mode === 'interior' || modes?.mode === 'exterior';",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-page-at-any-foe",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs)) return null;",
+    "new": "if (!led || !Number.isInteger(foe._gs)) return null;",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-page-a-foe-with-no-number",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs)) return null;",
+    "new": "if (!led || !ledHeld(foe)) return null;",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-page-the-foe-unnamed",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": ", !!o.playerWeapon?.isOffHandItem?.(shaft.weapon), foe._gs);",
+    "new": ", !!o.playerWeapon?.isOffHandItem?.(shaft.weapon));",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-page-the-draw-unsaid",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "gsShotOf(shaft, o.playerWeapon?.lastDrawMs ?? 0, ++shots,",
+    "new": "gsShotOf(shaft, 0, ++shots,",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-shaft-wire-short-of-the-last-number",
+    "file": "src/net/gsWire.js",
+    "old": "(!count(frame.on) || frame.on > GS_LOOT_NUMBER_MAX || technique?.centre)) return null;",
+    "new": "(!count(frame.on) || frame.on >= GS_LOOT_NUMBER_MAX || technique?.centre)) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-cast-wire-any-number",
+    "file": "src/net/gsWire.js",
+    "old": "on.every((i) => count(i) && i <= GS_LOOT_NUMBER_MAX)",
+    "new": "on.every((i) => count(i))",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-cast-wire-short-of-the-last-number",
+    "file": "src/net/gsWire.js",
+    "old": "on.every((i) => count(i) && i <= GS_LOOT_NUMBER_MAX)",
+    "new": "on.every((i) => count(i) && i < GS_LOOT_NUMBER_MAX)",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-body-a-shaft-unanswered",
+    "file": "game-server/src/shots.js",
+    "old": "    if (foe.dead) this._verdict(data.seat, foe, 0, data.n);\n    else this._shotHit({ data }, 'foe', foe);",
+    "new": "    if (!foe.dead) this._shotHit({ data }, 'foe', foe);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-body-a-miss-told-as-a-hit",
+    "file": "game-server/src/shots.js",
+    "old": "this._verdict(data.seat, foe, 0, data.n);",
+    "new": "this._verdict(data.seat, foe, 1, data.n);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-body-the-miss-names-no-shot",
+    "file": "game-server/src/shots.js",
+    "old": "this._verdict(data.seat, foe, 0, data.n);",
+    "new": "this._verdict(data.seat, foe, 0);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-body-a-refusal-all-the-same",
+    "file": "game-server/src/shots.js",
+    "old": "    return f?.led && near ? f : null;",
+    "new": "    return f?.led && !f.dead && near ? f : null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-verdict-not-an-encounters",
+    "file": "game-server/src/shots.js",
+    "old": "    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d, ...(n != null ? { sh: n } : {}) });",
+    "new": "    seat.send?.({ t: 'blow', i: foe.i, d, ...(n != null ? { sh: n } : {}) });",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-verdict-of-a-hit-says-nought",
+    "file": "game-server/src/shots.js",
+    "old": "    this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n);\n",
+    "new": "    this._verdict(seat, foe, 0, n);\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-shaft-with-no-foe",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.on == null && technique?.volley != null) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-place-past-the-count",
+    "file": "src/net/gsWire.js",
+    "old": "!count(part.k) || part.k >= part.n) return null;",
+    "new": "!count(part.k) || part.k > part.n) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-volley-numbered-nought",
+    "file": "src/net/gsWire.js",
+    "old": "!count(part.v) || part.v < 1 || part.v > GS_SHOT_ID_MAX",
+    "new": "!count(part.v) || part.v > GS_SHOT_ID_MAX",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-any-number",
+    "file": "src/net/gsWire.js",
+    "old": "|| part.v < 1 || part.v > GS_SHOT_ID_MAX || !count(part.k)",
+    "new": "|| part.v < 1 || !count(part.k)",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-shaft-with-a-turn",
+    "file": "src/net/gsWire.js",
+    "old": "    if (part.r != null || !count(part.v)",
+    "new": "    if (!count(part.v)",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-disc-with-a-place",
+    "file": "src/net/gsWire.js",
+    "old": "  if (part.v != null || part.k != null) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-wire-a-piercing-shot-with-a-place",
+    "file": "src/net/gsWire.js",
+    "old": "part.m == null && part.k == null ? { id: part.i } : null;",
+    "new": "part.m == null ? { id: part.i } : null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-a-shaft-untold",
+    "file": "src/scenes/gsFoesHost.js",
+    "old": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs)) return null;",
+    "new": "if (!led || !ledHeld(foe) || !Number.isInteger(foe._gs) || shaft.technique?.fall) return null;",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-a-met-shaft-carries-the-disc",
+    "file": "src/scenes/gsShots.js",
+    "old": "  if (met) return { i: technique.id, v: fallNumber(fall), k: technique.place, n: fall.n, m: conjured };\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-every-volley-numbered-one",
+    "file": "src/scenes/gsShots.js",
+    "old": "fallNumbers.set(fall, (fallsTold = (fallsTold % GS_SHOT_ID_MAX) + 1));",
+    "new": "fallNumbers.set(fall, 1);",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-every-shaft-a-volley-of-its-own",
+    "file": "src/scenes/gsShots.js",
+    "old": "  if (!fallNumbers.has(fall)) fallNumbers.set(",
+    "new": "  fallNumbers.set(",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-the-foe-left-off-the-frame",
+    "file": "src/scenes/gsShots.js",
+    "old": "    ...(on != null ? { on } : {}),\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsshots_client.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-a-shaft-with-no-place",
+    "file": "src/combat/techniques.js",
+    "old": "fall: a.fall, place: q.place },",
+    "new": "fall: a.fall },",
+    "tests": [
+      "test/systems/tech1_runner.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-page-every-shaft-the-first",
+    "file": "src/combat/techniques.js",
+    "old": "summoned: !!conjured[i], place: i }));",
+    "new": "summoned: !!conjured[i], place: 0 }));",
+    "tests": [
+      "test/systems/tech1_runner.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-every-shaft-goes-at-once",
+    "file": "src/combat/technique/volleyFall.js",
+    "old": "tech.delay + (n > 1 ? (tech.spread * place) / (n - 1) : 0);",
+    "new": "tech.delay;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-lone-shaft-at-no-time",
+    "file": "src/combat/technique/volleyFall.js",
+    "old": "tech.delay + (n > 1 ? (tech.spread * place) / (n - 1) : 0);",
+    "new": "tech.delay + (tech.spread * place) / (n - 1);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-age-without-its-fall",
+    "file": "game-server/src/shots.js",
+    "old": "(volleyShaftAt(rule, fall.place, fall.shafts) + rule.height / ARROW_FLIGHT_SPEED) * 1000;",
+    "new": "volleyShaftAt(rule, fall.place, fall.shafts) * 1000;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-cooldown-from-the-shaft-not-the-loose",
+    "file": "game-server/src/shots.js",
+    "old": "    const loosedMs = fall && met ? nowMs - volleyAgeMs(technique.rule, fall) : nowMs;",
+    "new": "    const loosedMs = nowMs;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-shaft-is-no-technique-of-the-bow",
+    "file": "game-server/src/shots.js",
+    "old": "(claim.centre != null || claim.volley != null)) return null;",
+    "new": "(claim.centre != null)) return null;",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-open-past-its-cooldown",
+    "file": "game-server/src/shots.js",
+    "old": "s.volley?.v === fall.volley && nowMs < s.ready.get(s.volley.slot)) return",
+    "new": "s.volley?.v === fall.volley) return",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-another-volleys-shaft-rolled",
+    "file": "game-server/src/shots.js",
+    "old": "s.volley?.v === fall.volley && nowMs < s.ready.get(s.volley.slot)) return",
+    "new": "s.volley && nowMs < s.ready.get(s.volley.slot)) return",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-judged-by-a-disc-it-has-not",
+    "file": "game-server/src/shots.js",
+    "old": "      if (!met && !this._fallInReach(m, technique.rule, fall.centre))",
+    "new": "      if (!this._fallInReach(m, technique.rule, fall.centre))",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-flown-all-the-same",
+    "file": "game-server/src/shots.js",
+    "old": "    if (fall && met) {\n      this._volley(seat, s, bow, technique, fall, data, nowMs);\n      return this._volleyShaft(seat, s, fall.place, met, shot.n);\n    }\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-place-past-its-count",
+    "file": "game-server/src/shots.js",
+    "old": "    if (place >= open.rounds.length || (open.struck >> place) & 1) return",
+    "new": "    if ((open.struck >> place) & 1) return",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-place-rolled-twice",
+    "file": "game-server/src/shots.js",
+    "old": "    if (place >= open.rounds.length || (open.struck >> place) & 1) return",
+    "new": "    if (place >= open.rounds.length) return",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-place-not-marked",
+    "file": "game-server/src/shots.js",
+    "old": "    open.struck |= 1 << place;\n    s.flown++;\n",
+    "new": "    s.flown++;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-shaft-not-counted-flown",
+    "file": "game-server/src/shots.js",
+    "old": "    open.struck |= 1 << place;\n    s.flown++;\n",
+    "new": "    open.struck |= 1 << place;\n",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-every-shaft-named-as-the-first",
+    "file": "game-server/src/shots.js",
+    "old": "summoned: round !== 'real', round, n }, foe);",
+    "new": "summoned: round !== 'real', round }, foe);",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-shaft-at-a-whole-shots-weight",
+    "file": "game-server/src/shots.js",
+    "old": "data: { ...data, technique: { id: technique.id, mult: technique.mult, pierce: 1 } } };",
+    "new": "data: { ...data } };",
+    "tests": [
+      "test/server/gameserver_field.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-no-round-conjured",
+    "file": "game-server/src/shots.js",
+    "old": "rounds.push(this._spend(seat, s, bow, ((fall.conjured >> i) & 1) === 1));",
+    "new": "rounds.push(this._spend(seat, s, bow, false));",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-no-credit",
+    "file": "game-server/src/shots.js",
+    "old": "    this._credit(seat, s, bow, rounds.filter(Boolean).length, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  },
+  {
+    "name": "GSHELD-volley-a-use-for-a-round-not-paid",
+    "file": "game-server/src/shots.js",
+    "old": "rounds.filter(Boolean).length, nowMs);",
+    "new": "rounds.length, nowMs);",
+    "tests": [
+      "test/server/gameserver_rounds.test.js"
+    ]
+  }
+]

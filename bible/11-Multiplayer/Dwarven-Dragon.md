@@ -56,6 +56,16 @@ within `DRAGON_ENGAGE_R`, and melee only when it is grounded.
 It never strays past `DRAGON_ARENA_R` of its site. Threat picks its target as the gate's does; no blow more than
 `DRAGON_REPEAT_MAX` times running. At 66% and 33% it roars, is warded for `DRAGON_SHIELD_MS` and enters its next phase.
 
+**A fighter's level and body.** A fighter stands at the level its token signs; the page's word (`lv`) stands only
+where the token signs none. The cell counts each fighter's body (`src/net/bossBody.js`): it takes off each plain blow
+it judged landed, and believes a mend from the fighter's own word (`vt`, its body's share, said at `BODY_SAY_MS`) out
+of a budget. While the relay's `BOSS_BODY` line enforces the count, a fighter it has felled is told so, dies, and
+lands no blow.
+
+**Who rolls a blow.** Under the relay's `BOSS_BLOWS` `server` the game server rolls each blow on the striker's own
+record, and the dragon's law judges that number (Server-Combat, The Dwarven Dragon). Under `page` and `log` the
+page's number lands.
+
 **Its blows** (`DRAGON_BLOWS`). Each is a shape on the ground from the Spire's stamps
 (`src/net/eliteGates/egShape.js`), laid with its wind-up and judged on each player's own feet. A hit is a share of the
 struck player's maximum health; shock and fire take the player's saving throw.
@@ -171,13 +181,14 @@ Daggerfall has no other players, no world boss and no flying mount; none of this
 - `src/scenes/dragonHost.js`, `src/scenes/dragonKeepHost.js`, `src/scenes/dragonRewards.js` - the dragon on screen, the
   keep, the hoard
 - `server/src/dragonFights.js` - the relay's half: the tell, the budget, the fight, the receipts
+- `server/src/dragonBlows.js` - its blows rolled by the game server under `BOSS_BLOWS`
 - `server-account/src/dragons.js` - claim, hoard, tame
 - `src/systems/staffDragon.js`, `src/scenes/staffDragonHost.js` - the Admin's ride
 - `test/net/dragon/` - law, relay, client, claims, service, mount, keep, care, Aetherbright, hidden omens, audits
 - `test/net/dragon/dragoncell.test.js`, `dragonbudget.test.js`, `dragoneach.test.js` - the cell's tell, the budget, a
   kill a dragon
 - `test/net/dragonride_wire.test.js` - the ride's relay gate and pose law
-- `test/systems/toyboxdragon_local.test.js`, `test/server/dragon_called_relay.test.js` - a called dragon, offline and online
+- `test/server/bossblows_dragon.test.js` - its blows rolled by the game server: honest fighters, cheats, the count
 - `test/systems/travel/dragon6_flight.test.js` - the flown journey
 
 ## Open

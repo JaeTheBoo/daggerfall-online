@@ -85,8 +85,8 @@
   {
     "name": "STAR3-a-word-off-the-star-counted",
     "file": "server/src/index.js",
-    "old": "foldStarWord(led, acct, a.name ?? '', m, here, now)",
-    "new": "foldStarWord(led, acct, a.name ?? '', m, true, now)",
+    "old": "foldStarWord(led, acct, a.name ?? '', { ...m, lv: starLevelBound(m.lv, a.cl) }, here, now)",
+    "new": "foldStarWord(led, acct, a.name ?? '', { ...m, lv: starLevelBound(m.lv, a.cl) }, true, now)",
     "tests": [
       "test/net/starfall/star3_relay.test.js"
     ]

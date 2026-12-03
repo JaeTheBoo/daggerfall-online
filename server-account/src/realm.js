@@ -54,6 +54,9 @@ import {
   REALM_BIRTH_LEVEL,
   REALM_BIRTH_WEALTH_MAX,
 } from '../../src/net/realm/realmGoldLaw.js';
+import { birthMakeupRefusal, birthSkillsRefusal } from '../../src/net/realm/birthMakeup.js'; // a newborn's makeup is creation's, before the server keeps it
+import { birthClassRefusal } from '../../src/net/realm/birthClass.js'; // and so are its class, stats and maximum health
+import { birthBookRefusal } from '../../src/net/realm/birthBook.js'; // and its spellbook, the one creation hands its class
 import { birthSkillOk } from '../../src/systems/levelClimb.js'; // LEVEL-45: a birth's skill start is a real creation's (skills zeroed / start forged → no birth)
 import { cardWorthOf, cardPacksOf, customsCardAllowance, STARTER_DECK_WORTH } from '../../src/net/card/cardWorthLaw.js'; // CARDS9: the cards' customs - the client's law   // AUDIT REALM2 S1: the first save, measured as customs measures it
 import { ID_RE, armsIssuable } from '../../src/net/identityToken.js'; // CUSTOMS-PASS: an account named by its id; INT7: the arms' claim
@@ -66,10 +69,13 @@ import { lineageBirthRefusal, houseOn, endUnionsOf } from './legacy.js'; // LEGA
 import { wealthOf, ledgerPieces, classicCount, WEALTH_VERSION } from './judge.js'; // INT5: what the service's own writes move, witnessed; INT4: the pieces it moves
 import { seaSeasonSteps } from './seaSeason.js'; // SEA-SEASON: the sea's season figures, off a clean checkpoint
 import { piecesRefusal, ledgerMoves, releaseSteps, ledgerReads, leavingKeys } from './ledger.js'; // INT4: a piece the record may give, and the ledger moved with it; SAVE-BATCH: its reads in the checkpoint's first batch
+import { grantReads } from './gsGrants.js';
 import { budgetKept, budgetRead, budgetFrom } from './budget.js'; // SAVE-BATCH: and the budget's config, where the isolate kept none
 import { villainClamp } from '../../src/systems/wild/villainLaw.js'; // PVP-VILLAIN-KEEP: the meter the mint signs, held to its bounds
 import { mightOk } from '../../src/net/mightLaw.js'; // EG-MIGHT: the kit's might the mint signs, held to its bounds
 import { verdictOn } from './verdict.js'; // INT2-INT5: the verdict on every checkpoint, in the checkpoint's own batch
+import { handOverGate, handOverSaid } from '../../src/net/realm/handOverLaw.js'; // what a home took in on the page's word goes to nobody
+import { loanOwedOf } from './estateLoan.js'; // a character with an open loan repays it before it is deleted
 
 /** Realm characters an ACCOUNT may hold. A new one past it is refused; nothing is ever deleted to make room. */
 export const REALM_CHARACTERS_MAX = 6;
@@ -234,7 +240,9 @@ export async function realmMintFacts({ db }, /** @type {string} */ playerId, /**
     )
     .bind(id, playerId)
     .first();
-  if (!row || row.dead_at != null || row.lease == null) return none;
+  if (!row || row.dead_at != null) return none;
+  // alive but in no play: a home may check it out (the mint's `ri`), the world may not seat it
+  if (row.lease == null) return { ...none, idle: true };
   let summary = null;
   try {
     summary = row.summary ? JSON.parse(row.summary) : null;
@@ -388,6 +396,10 @@ const customsCarry = (
 const openPassOf = (/** @type {any} */ db, /** @type {string} */ playerId) =>
   db.prepare('SELECT id FROM realm_passes WHERE player = ? AND spent_at IS NULL').bind(playerId).first();
 
+/** Customs is closed: no offline character comes into the realm, by the door or by a first save under a customs row.
+ *  A deployment opens it only with REALM_CUSTOMS = 'open'. The code stays for the characters that crossed before. */
+export const customsOpenOf = (/** @type {any} */ env) => env?.REALM_CUSTOMS === 'open';
+
 /** CUSTOMS-PASS: is this character already in - its census spent on any account, or a realm character standing on it? */
 const originIn = async (/** @type {any} */ db, /** @type {string} */ originId) =>
   !!(await db
@@ -403,7 +415,7 @@ const originIn = async (/** @type {any} */ db, /** @type {string} */ originId) =
  * is), or a guest's two-word name when exactly one account without a handle wears it - the two never overlap
  * (net/handleShape.js) - or else by its id. A second grant is the same open pass; a revoke takes back an open one and
  * never a spent one, which is the record of whom it let in. Answers `{ ok, target, name, open, changed }` or `{ error }`:
- * 'not-developer', 'body', 'no-player', 'ambiguous' (two guests wear the name: name the account by its id).
+ * 'not-developer', 'body', 'customs-closed', 'no-player', 'ambiguous' (two guests wear the name: use its id).
  * @param {any} ctx @param {any} actor the caller's player row
  * @param {any} env @param {{ name?: unknown, account?: unknown, revoke?: unknown }} at
  */
@@ -411,6 +423,8 @@ export async function grantCustomsPass({ db, nowS }, actor, env, { name, account
   if (!isDeveloper(actor, env)) return { error: 'not-developer' };
   if ((name === undefined) === (account === undefined) || (revoke !== true && revoke !== false))
     return { error: 'body' };
+  // a pass works only while customs is open; a revoke still takes an unspent one back
+  if (!revoke && !customsOpenOf(env)) return { error: 'customs-closed' };
   let found;
   if (account !== undefined) {
     if (typeof account !== 'string' || !ID_RE.test(account)) return { error: 'body' };
@@ -489,11 +503,12 @@ export async function customsRefusal({ db }, playerId, originId) {
  * write, at one site; customsRefusal only names why it refused. A customs whose first save never landed (the door's PUT
  * lost on the way) is RESUMED - the same row, a new lease - rather than refused for good, which left the character
  * barred and its online life under a row nobody could play. Answers `{ id, lease, seq }` (`resumed` for the row taken
- * up again) or `{ error }`.
+ * up again) or `{ error }`: 'customs-closed' first, unless the deployment opened customs (customsOpenOf).
  * @param {any} ctx @param {string} playerId @param {{ origin: unknown, name: unknown, summary?: unknown }} at
  */
 export async function customsRealm(ctx, playerId, { origin, name, summary = null }) {
-  const { db, rand, nowS } = ctx;
+  const { db, rand, nowS, customsOpen = false } = ctx;
+  if (!customsOpen) return { error: 'customs-closed' };
   if (typeof origin !== 'string' || !ORIGIN_ID_RE.test(origin) || REALM_ID_RE.test(origin)) return { error: 'body' };
   const mine = await db
     .prepare('SELECT id, bytes FROM realm_characters WHERE player = ? AND origin_id = ?')
@@ -568,19 +583,26 @@ export async function customsRealm(ctx, playerId, { origin, name, summary = null
 /**
  * A JOIN: a new lease on the account's own character, taking it from any tab that held it and freeing the account's
  * others. Answers `{ id, lease, seq, bytes, origin }` - `bytes` 0 is a character whose first save never landed, `origin`
- * the offline id a customs character came from (null for one born online) - or `{ error }`.
- * @param {any} ctx @param {string} playerId @param {unknown} id
+ * the offline id a customs character came from (null for one born online) - or `{ error }`. `home`: the lease is a
+ * character home's (vault.js vaultCheckout), and a plain checkpoint under it is refused. `door` (vault.js homeDoorOf):
+ * a tab's join of a character with a save goes around its home, so it is logged, or refused with 'home'.
+ * @param {any} ctx @param {string} playerId @param {unknown} id @param {{ home?: boolean, door?: string | null }} [o]
  */
-export async function joinRealm({ db, rand, nowS }, playerId, id) {
+export async function joinRealm({ db, rand, nowS }, playerId, id, { home = false, door = null } = {}) {
   if (typeof id !== 'string' || !REALM_ID_RE.test(id)) return { error: 'body' };
+  const around = !home && door ? await homeBefore(db, playerId, id, nowS) : null;
+  if (around && door === 'refuse') {
+    console.log(`homes: ${id} join by a tab refused`);
+    return { error: 'home' };
+  }
   const lease = mintLease(rand);
   // INT5: and the account's played seconds as it takes the seat - the budget fills from here, never from the time the account
   // spent on another of its characters
   const took = await db
     .prepare(
-      'UPDATE realm_characters SET lease = ?3, lease_at = ?4, played_at = (SELECT played_s FROM players WHERE id = ?2) WHERE id = ?1 AND player = ?2 AND dead_at IS NULL',
+      'UPDATE realm_characters SET lease = ?3, lease_at = ?4, lease_epoch = lease_epoch + 1, lease_home = ?5, played_at = (SELECT played_s FROM players WHERE id = ?2) WHERE id = ?1 AND player = ?2 AND dead_at IS NULL',
     )
-    .bind(id, playerId, lease, nowS)
+    .bind(id, playerId, lease, nowS, home ? 1 : 0)
     .run();
   // LEGACY7: a tombstone is never joined again - an older save is never played past a death
   if (!took.meta.changes)
@@ -589,6 +611,10 @@ export async function joinRealm({ db, rand, nowS }, playerId, id) {
         ? 'dead'
         : 'no-realm-character',
     };
+  if (around)
+    console.log(
+      `homes: ${id} joined by a tab${around.heldFor == null ? '' : `, its home's lease taken after ${around.heldFor} s`}`,
+    );
   await freeOthers({ db }, playerId, id);
   const row = await db
     .prepare('SELECT seq, bytes, origin_id FROM realm_characters WHERE id = ? AND player = ?')
@@ -597,6 +623,24 @@ export async function joinRealm({ db, rand, nowS }, playerId, id) {
   // RESTORE: and the offline id a customs character came from - the playing tab gives back what customs once kept, off
   // that character's own save on its device (systems/realmCustoms.js reclaimFromDevice)
   return { id, lease, seq: row?.seq ?? 0, bytes: row?.bytes ?? 0, origin: row?.origin_id ?? null };
+}
+
+/** Before a tab's join: null for a character with no save yet, since its first save is judged as one. Else `heldFor`,
+ *  the seconds a home has held its lease, or null when no home holds it. */
+async function homeBefore(
+  /** @type {any} */ db,
+  /** @type {string} */ playerId,
+  /** @type {string} */ id,
+  /** @type {number} */ nowS,
+) {
+  const r = await db
+    .prepare(
+      'SELECT bytes, lease_home, lease IS NOT NULL AS leased, lease_at FROM realm_characters WHERE id = ? AND player = ? AND dead_at IS NULL',
+    )
+    .bind(id, playerId)
+    .first();
+  if (!r || !(r.bytes > 0)) return null;
+  return { heldFor: r.leased && r.lease_home ? Math.max(0, nowS - (Number(r.lease_at) || nowS)) : null };
 }
 
 /** REALM-GZIP: AN R2 OBJECT'S BYTES - the platform's reader when it has one (R2's own), its body when that is the bytes. */
@@ -622,31 +666,39 @@ export async function realmSaveTextOf(/** @type {any} */ object) {
  * Wealth is customs' own measure (net/realm/realmGoldLaw.js liquidWealthOf): the purse, the banks, and every gold-piece item
  * and letter of credit wherever it lies. A save that is no JSON object is neither. Answers null, or `{ error }`.
  * REALM-GZIP: it reads the save's TEXT, opened by the checkpoint - a packed first save is measured as a plain one, and
- * one that will not open (null) is no JSON object.
- * @param {string | null} text @param {{ origin_id?: string | null, summary?: string | null }} row
+ * one that will not open (null) is no JSON object. A newborn's class is creation's, or its realm parent's (`heir`).
+ * @param {string | null} text @param {{ id?: string, origin_id?: string | null, summary?: string | null }} row @param {{ customsOpen?: boolean, heir?: import('../../src/net/realm/birthClass.js').Heir | null }} [o]
  */
-export function firstSaveRefusal(text, row) {
+export function firstSaveRefusal(text, row, { customsOpen = false, heir = null } = {}) {
   let save = null;
   try {
     save = JSON.parse(text);
   } catch {
     save = null;
   }
-  const shaped = !!save && typeof save === 'object' && !Array.isArray(save);
+  // the level roll is seeded from the save's characterId, so a first save names its own row, never one the page picks
+  const shaped = !!save && typeof save === 'object' && !Array.isArray(save) && save.characterId === row.id && !!row.id;
   if (!row.origin_id) {
     // CARDS9: and no more cards than the binder's gift - the starter deck's worth (net/card/cardWorthLaw.js). AUDIT CARDS-6 A1:
     // and no sealed pack - chargen hands none, and the first save lands before the world is played
-    // LEVEL-45 / BIRTH-SKILL: the skill start, current sum, 3/3/6 career and 35 skills agree; only a Legacy person's
-    // Hearth may use the larger start ceiling
+    // LEVEL-45 / BIRTH-SKILL: the skill start, current sum, 3/3/6 career and 35 skills agree; only the Hearth of an heir
+    // of a realm parent may use the larger start ceiling. And the makeup is creation's: no mastery or path, reflexes,
+    // race and biography in creation's range, since the server keeps those fields from here on. Each skill is a roll's,
+    // with its clock and uses a newborn's
     return shaped &&
       save.level === REALM_BIRTH_LEVEL &&
-      birthSkillOk(save, { legacy: row.lineage_id != null }) &&
+      birthSkillOk(save, { legacy: heir != null }) &&
+      birthMakeupRefusal(save) == null &&
+      birthSkillsRefusal(save, { heir }) == null &&
+      birthClassRefusal(save, { heir }) == null &&
+      birthBookRefusal(save) == null &&
       liquidWealthOf(save) <= REALM_BIRTH_WEALTH_MAX &&
       cardWorthOf(save) <= STARTER_DECK_WORTH &&
       cardPacksOf(save) === 0
       ? null
       : { error: 'realm-birth' };
   }
+  if (!customsOpen) return { error: 'customs-closed' }; // while customs is closed, no customs row's first save lands
   let level = null;
   try {
     level = JSON.parse(row.summary ?? 'null')?.level ?? null;
@@ -659,11 +711,11 @@ export function firstSaveRefusal(text, row) {
   return cardWorthOf(save) <= customsCardAllowance(level) ? null : { error: 'customs-cards' };
 }
 
-/** INT2-INT6: the judge's columns on a character's row (migration 0096; AUTO-HOLD's timed hold, 0120; RPT1026-LEDGERLAW's
- *  `law_v`, 0178), as verdict.js reads them. */
+/** The judge's columns on a character's row, as verdict.js reads them: the verdict's own (migrations 0096, 0120 and
+ *  0178) and the charges a late grant pays back (0215). */
 export const JUDGE_COLUMNS =
   'judged_seq, held, held_at, strikes, review, wealth, witnessed, allowance, played_at, clean_obj, clean_seq,' +
-  ' dupes, judge_rev, svc_seq, level_seen, level_at, law_sig, law_excused, law_v, wealth_v, held_until, law_holds, law_at';
+  ' dupes, judge_rev, svc_seq, level_seen, level_at, law_sig, law_excused, law_v, wealth_v, held_until, law_holds, law_at, charges';
 
 /**
  * INT3: THE HOLD, AS A ROUTE ASKS IT - before any act that hands a realm character's value to another player (a market
@@ -747,36 +799,61 @@ export async function craftHoldOf(
  * so a tab whose last checkpoint landed but whose answer was lost can resync; the first save's own words
  * (firstSaveRefusal).
  * @param {any} ctx @param {string} playerId
- * @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown }} at @param {ArrayBuffer} body @param {number} bytes
+ * @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown, session?: string | null }} at @param {ArrayBuffer} body @param {number} bytes
  */
-export async function checkpointRealm(
-  { db, bucket, rand, nowS, firmOpen = false },
-  playerId,
-  { id, lease, seq, summary = null, session = null },
-  body,
-  bytes,
-) {
-  if (!bucket) return { error: 'no-storage' };
-  if (
-    !REALM_ID_RE.test(id) ||
-    typeof lease !== 'string' ||
-    !LEASE_RE.test(lease) ||
-    !Number.isSafeInteger(seq) ||
-    /** @type {number} */ (seq) < 1
-  )
-    return { error: 'body' };
+export async function checkpointRealm(ctx, playerId, { id, lease, seq, summary = null, session = null }, body, bytes) {
+  const { db } = ctx;
+  if (!ctx.bucket) return { error: 'no-storage' };
+  if (!checkpointAtOk({ id, lease, seq })) return { error: 'body' };
   // SAVE-BATCH (2026-10-16, the account database's primary at its ceiling of round trips - bible/11-Multiplayer/
   // Scale-Arc.md SAVE-BATCH): the record's row, the ledger's two reads of the character's own rows and (where this isolate
   // kept none) the budget's config, in ONE batch - each was a round trip of its own, and checkpoints were a third of the
   // primary's statements. One snapshot, read before anything is judged, as the reads were
   const keptConfig = budgetKept(db);
-  const [rowRes, mineRes, dupesRes, configRes] = await db.batch([
-    // SESSION-SIGN (AUDIT PLAN-1000 E3): and the session the save is asked under, and the account's ban, as they stand;
-    // STAFF-PANEL4-CENSUS: and the census's latest tally, so an unchanged one is written nowhere (staffCensus.js censusStep);
-    // AUDIT POTION-MIGHT A5: and the character's sky, which the kit's might reads (judge.js)
-    db
-      .prepare(
-        `SELECT seq, lease, obj, prev, origin_id, lineage_id, summary, dead_at, ${JUDGE_COLUMNS},
+  const grantsOn = ctx.grantsOn === true;
+  const reads = checkpointReads(db, playerId, /** @type {string} */ (id), session, grantsOn);
+  const res = await db.batch([...reads, ...(keptConfig ? [] : [budgetRead(db)])]);
+  const [rowRes, mineRes, dupesRes] = res;
+  const grantsRes = grantsOn ? res[3] : null;
+  const configRes = res[reads.length];
+  // PRIMARY-TRIPS audit: the config read is kept the moment it lands - kept after the save's opening and the baseline's
+  // R2 read, a staff edit's forgetting in between was undone by the older row, kept a minute more
+  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);
+  const read = { row: rowRes?.results?.[0] ?? null, mine: mineRes, dupes: dupesRes, grants: grantsRes, config };
+  const plan = await planCheckpoint(ctx, playerId, { id, lease, seq, summary, session }, body, bytes, read);
+  if ('error' in plan) return plan;
+  /** @type {any[] | null} */
+  let out = null;
+  try {
+    out = await db.batch(plan.steps);
+  } catch {
+    out = null;
+  }
+  return settleCheckpoint(ctx, playerId, plan, out, 'server');
+}
+
+/** Whether `at` names where a checkpoint lands: a realm id, a lease and a sequence of 1 or more. */
+export const checkpointAtOk = (/** @type {{ id: unknown, lease: unknown, seq: unknown }} */ { id, lease, seq }) =>
+  typeof id === 'string' &&
+  REALM_ID_RE.test(id) &&
+  typeof lease === 'string' &&
+  LEASE_RE.test(lease) &&
+  Number.isSafeInteger(seq) &&
+  /** @type {number} */ (seq) >= 1;
+
+/**
+ * A checkpoint's reads, for the batch that opens it: the record's row with the account's standing, then the ledger's
+ * two reads of the character's own rows, then its owed grants where the service checks them (`grantsOn`, gsGrants.js).
+ * `session` is the session the save is asked under (null for none). checkpointReadCount is how many.
+ * @param {any} db @param {string} playerId @param {string} id @param {string | null} session @param {boolean} [grantsOn]
+ */
+export const checkpointReads = (db, playerId, id, session, grantsOn = false) => [
+  // SESSION-SIGN (AUDIT PLAN-1000 E3): and the session the save is asked under, and the account's ban, as they stand;
+  // STAFF-PANEL4-CENSUS: and the census's latest tally, so an unchanged one is written nowhere (staffCensus.js censusStep);
+  // AUDIT POTION-MIGHT A5: and the character's sky, which the kit's might reads (judge.js)
+  db
+    .prepare(
+      `SELECT id, seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},
     (SELECT played_s FROM players p WHERE p.id = realm_characters.player) AS played_now,
     (SELECT banned_until FROM players p WHERE p.id = realm_characters.player) AS ban_until_now,
     (SELECT ban_reason FROM players p WHERE p.id = realm_characters.player) AS ban_reason_now,
@@ -786,15 +863,85 @@ export async function checkpointRealm(
     (SELECT tally FROM item_census c WHERE c.char_id = realm_characters.id) AS census_tally,
     (SELECT tree FROM firmament f WHERE f.player = realm_characters.player AND f.char_id = realm_characters.id) AS firm_tree
     FROM realm_characters WHERE id = ?1 AND player = ?2`,
-      )
-      .bind(id, playerId, session),
-    ...ledgerReads(db, id),
-    ...(keptConfig ? [] : [budgetRead(db)]),
-  ]);
-  // PRIMARY-TRIPS audit: the config read is kept the moment it lands - kept after the save's opening and the baseline's
-  // R2 read, a staff edit's forgetting in between was undone by the older row, kept a minute more
-  const config = keptConfig ?? budgetFrom(db, configRes?.results?.[0] ?? null);
-  const row = rowRes?.results?.[0] ?? null;
+    )
+    .bind(id, playerId, session),
+  ...ledgerReads(db, id),
+  ...(grantsOn ? [grantReads(db, id)] : []),
+];
+export const checkpointReadCount = (grantsOn = false) => (grantsOn ? 4 : 3);
+
+/** The parents of an heir its line's record names that are read, at most: a birth records the parent and their
+ *  spouse (src/systems/legacy/family.js addChild). */
+const HEIR_PARENTS_READ = 2;
+
+/**
+ * An heir's realm parent: of the first HEIR_PARENTS_READ parents its line's record names, the account's realm character
+ * bound to this line and that person, never one the record says played them. Answers that character's kept save's
+ * `{ career, careerIndex, stats, skills, swappedFrom }` (a tombstone keeps its save), null when none is bound, or
+ * `{ error: 'lineage-parents' }` when the record's parents are not whole numbers.
+ * @param {any} db @param {any} bucket @param {string} playerId @param {{ lineage_id?: unknown, person_id?: unknown }} row
+ * @returns {Promise<import('../../src/net/realm/birthClass.js').Heir | { error: string } | null>}
+ */
+export async function realmParentOf(db, bucket, playerId, row) {
+  if (row.lineage_id == null || row.person_id == null) return null;
+  const line = await db
+    .prepare('SELECT record FROM lineages WHERE player = ? AND id = ?')
+    .bind(playerId, row.lineage_id)
+    .first();
+  /** @type {any[]} */
+  let people = [];
+  try {
+    people = JSON.parse(line?.record ?? 'null')?.people ?? [];
+  } catch {
+    people = [];
+  }
+  if (!Array.isArray(people)) return null;
+  const parents = people.find((member) => member?.id === row.person_id)?.parents ?? [];
+  if (!Array.isArray(parents) || !parents.every((id) => Number.isSafeInteger(id) && id >= 0)) {
+    return { error: 'lineage-parents' };
+  }
+  for (const parentId of parents.slice(0, HEIR_PARENTS_READ)) {
+    const bound = await db
+      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')
+      .bind(playerId, row.lineage_id, parentId)
+      .first();
+    if (!bound?.obj) continue;
+    let save = null;
+    try {
+      save = JSON.parse(/** @type {string} */ (await realmSaveTextOf(await bucket.get(bound.obj))));
+    } catch {
+      save = null;
+    }
+    if (save && typeof save === 'object') {
+      return {
+        career: save.career,
+        careerIndex: save.careerIndex,
+        stats: save.stats,
+        skills: save.skills,
+        swappedFrom: save.swappedFrom,
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * A checkpoint judged and its object put, over what checkpointReads read and the budget's `config`. Answers the plan
+ * settleCheckpoint takes, whose `steps` move the row, or `{ error }`. A vault commit's `epoch` must stand with the lease.
+ * @param {any} ctx @param {string} playerId @param {{ id: string, lease: unknown, seq: unknown, summary?: unknown, session?: string | null, flags?: Record<string, number> | null }} at
+ * @param {ArrayBuffer | Uint8Array | string} body @param {number} bytes
+ * @param {{ row: any, mine: any, dupes: any, grants?: any, config: any }} read @param {number | null} [epoch]
+ * @returns {Promise<{ error: string, seq?: number, player?: any } | { steps: any[], key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }>}
+ */
+export async function planCheckpoint(
+  { db, bucket, rand, nowS, firmOpen = false, onKey = null, door = null, customsOpen = false },
+  playerId,
+  { id, lease, seq, summary = null, session = null, flags = null },
+  body,
+  bytes,
+  { row, mine, dupes, grants, config },
+  epoch = null,
+) {
   if (!row) return { error: 'no-realm-character' };
   // SESSION-SIGN (AUDIT PLAN-1000 E3; sessionPass.js): A SAVE IS A WRITE, AND ASKS ITS OWN SESSION AND THE BAN in the read it
   // already makes - a hot route believes a pass for its reads, and a session signed out, or an account banned, since its
@@ -807,13 +954,30 @@ export async function checkpointRealm(
   if (Number.isSafeInteger(row.frozen_until_now) && row.frozen_until_now > nowS)
     return { error: 'frozen', player: { frozen_until: row.frozen_until_now, frozen_reason: row.frozen_reason_now } };
   if (row.dead_at != null) return { error: 'dead' }; // LEGACY7: the tombstone - nothing of the dead is written again
-  if (row.lease !== lease) return { error: 'lease' };
+  if (row.lease !== lease || (epoch != null && row.lease_epoch !== epoch)) return { error: 'lease' };
+  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault
   if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs
+  const at = { id, lease: /** @type {string} */ (lease), seq: /** @type {number} */ (seq) };
+  // where homes run, a tab's save past the first goes around the character's home (homeDoorOf): refused, or logged
+  if (epoch == null && door && at.seq > 1) {
+    if (door === 'refuse') {
+      console.log(`homes: ${id} save by a tab refused at ${at.seq}`);
+      return { error: 'home' };
+    }
+    console.log(`homes: ${id} saved by a tab at ${at.seq}`);
+  }
+  const raw = typeof body === 'string' ? new TextEncoder().encode(body) : new Uint8Array(body);
   // REALM-GZIP: opened first, packed or not - INT2: EVERY checkpoint, never the first alone
-  const text = await saveTextOf(new Uint8Array(body), REALM_TEXT_MAX_BYTES);
-  if (seq === 1) {
-    // AUDIT REALM2 S1: a new character's, or customs' own - before a byte lands
-    const refused = firstSaveRefusal(text, row);
+  const text = await saveTextOf(raw, REALM_TEXT_MAX_BYTES);
+  if (at.seq === 1) {
+    // AUDIT REALM2 S1: a new character's, or customs' own - before a byte lands. The plain law is the stricter, so an
+    // heir's realm parent is read only for a newborn it refuses, and its allowances are that parent's alone
+    let refused = firstSaveRefusal(text, row, { customsOpen });
+    if (refused && !row.origin_id) {
+      const parent = await realmParentOf(db, bucket, playerId, row);
+      if (parent && 'error' in parent) return parent;
+      if (parent) refused = firstSaveRefusal(text, row, { customsOpen, heir: parent });
+    }
     if (refused) return refused;
   }
   let save = null;
@@ -831,51 +995,78 @@ export async function checkpointRealm(
   } catch {
     summaryNow = null;
   }
-  const key = mintObjectKey(rand, playerId, id, /** @type {number} */ (seq));
+  const key = mintObjectKey(rand, playerId, id, at.seq);
   // INT2-INT5: THE VERDICT, read BEFORE the object lands (AUDIT INT: a read that failed - D1's limit - after the put left
   // the object behind, a retry at a time), and written in the batch that moves the row - a checkpoint that loses its race
   // writes no verdict
   // ...over the baseline the first judgement reads - or, the wealth measure moved since the last (judge.js WEALTH_VERSION),
   // the stored record measured again under the new one
   const baseline = row.wealth == null || row.wealth_v !== WEALTH_VERSION ? await baselineOf(bucket, row, save) : null;
-  const known = { mine: mineRes, dupes: dupesRes, config };
   const v = await verdictOn(
-    { db, nowS, firmOpen },
-    { player: playerId, char: id, seq: /** @type {number} */ (seq), key },
+    { db, nowS, firmOpen, tab: epoch == null && door != null },
+    { player: playerId, char: id, seq: at.seq, key },
     row,
     save,
     summaryNow,
     baseline,
-    known,
+    { mine, dupes, grants, config },
   );
+  onKey?.(key); // a caller that hears the key can drop the object if the plan throws after the put
   await bucket.put(key, body);
+  const fenced = epoch != null ? ' AND lease_epoch = ?' : '';
+  const steps = [
+    db
+      .prepare(
+        `UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, prev = obj, lease_at = ?, summary = COALESCE(?, summary), updated_at = ? WHERE id = ? AND player = ? AND lease = ? AND seq = ?${fenced}`,
+      )
+      .bind(
+        at.seq,
+        bytes,
+        key,
+        nowS,
+        said,
+        nowS,
+        id,
+        playerId,
+        at.lease,
+        at.seq - 1,
+        ...(epoch != null ? [epoch] : []),
+      ),
+    mustChange(db),
+    ...v.steps,
+    // SEA-SEASON (seaSeason.js): a clean checkpoint's season figures - after the verdict's write, so a hold it lays counts
+    ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),
+  ];
+  // a home's flags (claimBook.js): the rules its gains met since its last commit, filed with the row's move
+  if (flags)
+    steps.push(
+      db
+        .prepare('INSERT INTO claim_flags (player, char_id, seq, at, detail) VALUES (?, ?, ?, ?, ?)')
+        .bind(playerId, id, at.seq, nowS, JSON.stringify(flags)),
+    );
+  return { steps, key, row, v, at };
+}
+
+/**
+ * After the batch that carried a planned checkpoint (planCheckpoint): `out` is the batch's answers from the plan's first
+ * step on, or null when it threw. Answers the checkpoint's `{ ok, seq, tradeHeld, locked }` or `{ error }`, and drops
+ * the objects nothing names any more. `unmoved` is the error when the batch threw and the record stands where it was:
+ * 'server', a word to try again, since an overloaded database throws. 'lease' would end every saving player's session.
+ * @param {any} ctx @param {string} playerId
+ * @param {{ key: string, row: any, v: any, at: { id: string, lease: string, seq: number } }} plan @param {any[] | null} out @param {string} [unmoved]
+ */
+export async function settleCheckpoint({ db, bucket }, playerId, { key, row, v, at }, out, unmoved = 'server') {
+  const { id, lease, seq } = at;
   /** @type {any} the judge's columns as they stand after the batch - the verdict's, or (its rev moved) the row's */
   let stood = null;
-  try {
-    const res = await db.batch([
-      db
-        .prepare(
-          'UPDATE realm_characters SET seq = ?, bytes = ?, obj = ?, prev = obj, lease_at = ?, summary = COALESCE(?, summary), updated_at = ? WHERE id = ? AND player = ? AND lease = ? AND seq = ?',
-        )
-        .bind(seq, bytes, key, nowS, said, nowS, id, playerId, lease, /** @type {number} */ (seq) - 1),
-      mustChange(db),
-      ...v.steps,
-      // SEA-SEASON (seaSeason.js): a clean checkpoint's season figures - after the verdict's write, so a hold it lays counts
-      ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),
-    ]);
-    if (res?.[2]?.meta?.changes === 1) stood = v.set;
-  } catch {
+  if (out) {
+    if (out[2]?.meta?.changes === 1) stood = v.set;
+  } else if (!(await dropIfUnnamed(db, bucket, playerId, id, key))) {
     // AUDIT REALM2 S3: a batch that threw may have landed - the object stays when the row names it
-    if (!(await dropIfUnnamed(db, bucket, playerId, id, key))) {
-      // AUDIT REALM2 S7: WHY IT DID NOT MOVE, read again - two checkpoints under one lease (a retry beside a slow one, the
-      // page's beside the timer's) race to one sequence, and the loser was told 'lease': "another tab has the character",
-      // and its tab ended the session. Its own write won; 'seq', with the service's, is the truth, and the tab resyncs.
-      // A record that did not move had its batch fail (an overloaded database throws): the tab keeps its save and sends
-      // it again, as for any 503. 'lease' would end the session of every player who saves during an overload.
-      return (
-        (await recordMovedOf(db, playerId, { id, lease, seq: /** @type {number} */ (seq) - 1 })) ?? { error: 'server' }
-      );
-    }
+    // AUDIT REALM2 S7: WHY IT DID NOT MOVE, read again - two checkpoints under one lease (a retry beside a slow one, the
+    // page's beside the timer's) race to one sequence, and the loser was told 'lease': "another tab has the character",
+    // and its tab ended the session. Its own write won; 'seq', with the service's, is the truth, and the tab resyncs.
+    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 }, { act: false })) ?? { error: unmoved };
   }
   // a verdict not written (staff acted between the read and the write, or the answer was lost): the row says what stands
   stood ??= (await db.prepare('SELECT held, clean_obj FROM realm_characters WHERE id = ?').bind(id).first()) ?? {
@@ -990,7 +1181,7 @@ export function realmAtOf(/** @type {any} */ v) {
  *   `escrow`: the pieces leaving in the service's hands (ledger.js ledgerMoves - true all, a Set those keys)
  */
 export async function prepareRealmRecord(
-  { db, bucket, rand, nowS },
+  { db, bucket, rand, nowS, handOver = 'off' },
   playerId,
   at,
   change,
@@ -999,12 +1190,12 @@ export async function prepareRealmRecord(
   if (!bucket) return { error: 'no-storage' };
   const row = await db
     .prepare(
-      'SELECT seq, lease, obj, prev, held, judged_seq, clean_obj FROM realm_characters WHERE id = ? AND player = ?',
+      'SELECT seq, lease, lease_home, obj, prev, held, judged_seq, clean_obj FROM realm_characters WHERE id = ? AND player = ?',
     )
     .bind(at.id, playerId)
     .first();
   if (!row) return { error: 'no-realm-character' };
-  if (!seize && row.lease !== at.lease) return { error: 'lease' }; // INT9: a seizure names no tab's lease (seizeRealmRecord)
+  if (!seize && row.lease !== at.lease) return leaseRefusal(row); // INT9: a seizure names no tab's lease (seizeRealmRecord)
   if (row.seq !== at.seq || !row.obj) return { error: 'seq', seq: row.seq };
   if (outbound) {
     const held = holdRefusal(row);
@@ -1021,8 +1212,12 @@ export async function prepareRealmRecord(
   const before = wealthOf(save);
   const piecesBefore = ledgerPieces(save);
   const classicBefore = outbound ? classicCount(save) : 0;
+  // a move that hands value on leaves what the home took in on the page's word (handOverLaw.js)
+  const gate = outbound && handOver !== 'off' ? handOverGate(save) : null;
   const refused = change(save);
   if (refused) return { error: refused };
+  const unproved = gate ? handOverSaid(gate(save), handOver, at.id) : null;
+  if (unproved) return { error: unproved };
   // a classic save's piece the realm keeps its character's (itemLaw.js classicPiece - "Keep all, can't sell")
   if (outbound && classicCount(save) < classicBefore) return { error: 'piece-legacy' };
   // INT4: a piece leaves a record only as its own - held by it, unclaimed, no copy (ledger.js piecesRefusal). A Set, never
@@ -1109,22 +1304,31 @@ export async function dropIfUnnamed(
   return false;
 }
 
-/** After a batch that carried a record's move failed: the record's own reason - 'lease' (another tab holds it) or
- *  'seq' with the service's sequence (it moved) - or null when it still stands where the tab said, and the act's own
- *  write was what failed. */
+/** After a batch that carried a record's move failed: the record's own reason - 'lease' (another tab holds it), 'reload'
+ *  for an act around the character's home (leaseRefusal), or 'seq' with the service's sequence (it moved) - or null
+ *  when it still stands where the tab said, and the act's own write was what failed. A checkpoint asks with `act`
+ *  false, since a home's commit reads 'lease' as its fence. */
 export async function recordMovedOf(
   /** @type {any} */ db,
   /** @type {string} */ playerId,
   /** @type {{ id: string, lease: string, seq: number }} */ at,
+  { act = true } = {},
 ) {
   const row = await db
-    .prepare('SELECT seq, lease FROM realm_characters WHERE id = ? AND player = ?')
+    .prepare('SELECT seq, lease, lease_home FROM realm_characters WHERE id = ? AND player = ?')
     .bind(at.id, playerId)
     .first();
   if (!row) return { error: 'no-realm-character' };
-  if (row.lease !== at.lease) return { error: 'lease' };
+  if (row.lease !== at.lease) return act ? leaseRefusal(row) : { error: 'lease' };
   return row.seq !== at.seq ? { error: 'seq', seq: row.seq } : null;
 }
+
+/** The word for an act whose lease is not the record's. While a character home holds the record, an act that does not
+ *  carry the home's lent lease comes from a page that went around its home: its game plays a record the home has moved
+ *  on from, so it is told to reload. Otherwise another tab or device holds the character. @param {any} row */
+export const leaseRefusal = (row) => ({
+  error: row?.lease != null && Number(row.lease_home) === 1 ? 'reload' : 'lease',
+});
 
 /**
  * THE REALM SIDE OF AN ACT, asked before the act: a realm character (its id the service's own shape - REALM_ID_RE,
@@ -1221,6 +1425,7 @@ export async function deleteRealm(
   )
     return { error: 'trade-held', held: row.held };
   if (row.origin_id && !(row.bytes > 0)) return undoCustoms({ db, bucket }, playerId, id, row.origin_id);
+  if (await openLoanOf(bucket, row.obj)) return { error: 'loan' };
   const master = await db
     .prepare(
       `SELECT (SELECT COUNT(*) FROM guild_members o WHERE o.guild_id = m.guild_id) AS n,
@@ -1316,6 +1521,7 @@ export async function deleteRealm(
     db.prepare('DELETE FROM npc_roll WHERE player = ? AND char_id = ?').bind(playerId, id), // CHAP1: its standing with the guilds (npcRoll.js)
     db.prepare('DELETE FROM npc_roll_heads WHERE player = ? AND char_id = ?').bind(playerId, id),
     db.prepare('DELETE FROM npc_rep_events WHERE player = ? AND char_id = ?').bind(playerId, id),
+    db.prepare('DELETE FROM npc_roll_given WHERE player = ? AND char_id = ?').bind(playerId, id), // and the credits its home had not taken
     db.prepare('DELETE FROM npc_receipt_credits WHERE player = ? AND char_id = ?').bind(playerId, id), // CHAP2b: and what its receipts gave
     db.prepare('DELETE FROM npc_chapter_seats WHERE account = ? AND char_id = ?').bind(playerId, id), // CHAP4a: and its seats (the Chronicle keeps their story)
     db.prepare('DELETE FROM realm_characters WHERE id = ? AND player = ?').bind(id, playerId),
@@ -1330,6 +1536,18 @@ export async function deleteRealm(
     ok: true,
     ...(towns.size ? { moved: [...towns].flatMap(([mapId, keys]) => homeMoved(mapId, [], keys)) } : {}),
   };
+}
+
+/** Whether the record a row names owes the bank: any account with a loan in it. The delete would take the debt away
+ *  with the character, so the player repays first. No storage, or a record that cannot be read, owes nothing here.
+ *  @param {any} bucket @param {string | null} obj */
+async function openLoanOf(bucket, obj) {
+  if (!bucket || !obj) return false;
+  try {
+    return loanOwedOf(JSON.parse(/** @type {string} */ (await realmSaveTextOf(await bucket.get(obj))))) > 0;
+  } catch {
+    return false;
+  }
 }
 
 /** HOME-RENT (2026-09-30): THE TENANCIES STILL RUNNING in a character's homes - a sale (homes.js) or the character's
@@ -1365,7 +1583,7 @@ export const REALM_MARKET_OPEN_SQL = `SELECT
 
 /** A character's objects: the ones its row names, and anything else under its prefix a lost write left. Best effort -
  *  an object that will not go is not a reason to keep the row. */
-async function dropCharacterObjects(
+export async function dropCharacterObjects(
   /** @type {any} */ bucket,
   /** @type {string} */ playerId,
   /** @type {string} */ id,

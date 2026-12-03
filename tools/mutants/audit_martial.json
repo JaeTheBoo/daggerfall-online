@@ -162,8 +162,8 @@
   },
   {
     "name": "AUDIT-MARTIAL-L3F1-no-mirror-written",
-    "file": "src/systems/save/save.js",
-    "old": "    if (snap.martialPath) snap.career.martialMirror = { path: snap.martialPath, of: snap.characterId };\n",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  if (save.martialPath) out.martialMirror = { path: save.martialPath, of: save.characterId };",
     "new": "",
     "tests": [
       "test/systems/audit_martial.test.js",
@@ -514,8 +514,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-martial-blow-at-player",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !foeOf(target)) return damage;",
-    "new": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer) return damage;",
+    "old": "  if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return damage;",
+    "new": "  if (!(damage > 0) || !ownPowers(attacker)) return damage;",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -534,8 +534,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-strike-on-player",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !foeOf(target)) return;",
-    "new": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer) return;",
+    "old": "  if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return;",
+    "new": "  if (!(damage > 0) || !ownPowers(attacker)) return;",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -854,8 +854,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-rain-no-token",
     "file": "src/combat/techniques.js",
-    "old": "    use: a.use,\n  };",
-    "new": "  };",
+    "old": "    use: a.use,\n    fall: {",
+    "new": "    fall: {",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -914,8 +914,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-ask-one-open-gets-ok-box",
     "file": "src/scenes/shared.js",
-    "old": "if (open.length > 1) ask(martialOpenRows(open, { growth: isEnhanced() })",
-    "new": "if (open.length > 0) ask(martialOpenRows(open, { growth: isEnhanced() })",
+    "old": "if (open.length > 1) { marked(); ask(martialOpenRows(open, { growth: isEnhanced() })",
+    "new": "if (open.length > 0) { marked(); ask(martialOpenRows(open, { growth: isEnhanced() })",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -925,8 +925,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-ask-yes-chooses-arcane",
     "file": "src/scenes/shared.js",
-    "old": "            () => { const r = chooseMartialPath(entity, martial.id);",
-    "new": "            () => { const r = choosePath(entity, martial.id);",
+    "old": "doAct(entity, 'martialPath', { id: martial.id })",
+    "new": "doAct(entity, 'arcanePath', { id: martial.id })",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -945,8 +945,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-sheet-yes-chooses-arcane",
     "file": "src/ui/charsheet.js",
-    "old": "      onYes: () => { const r = chooseMartialPath(e, p.id);",
-    "new": "      onYes: () => { const r = choosePath(e, p.id);",
+    "old": "this._act(e, 'martialPath', { id: p.id })",
+    "new": "this._act(e, 'arcanePath', { id: p.id })",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -1006,8 +1006,8 @@
   {
     "name": "AUDIT-MARTIAL-L5-card-choose-arcane",
     "file": "src/ui/growth/specGuide.js",
-    "old": "choose: chooseMartialPath,",
-    "new": "choose: choosePath,",
+    "old": "act: 'martialPath',",
+    "new": "act: 'arcanePath',",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -1089,8 +1089,8 @@
   {
     "name": "AUDIT-MARTIAL-MARTIAL1-the-ask-forgets-it-asked",
     "file": "src/scenes/shared.js",
-    "old": "        entity.martialPrompted = true;\n",
-    "new": "",
+    "old": "const marked = () => { entity.martialPrompted = true; };",
+    "new": "const marked = () => {};",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"

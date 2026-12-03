@@ -37,6 +37,16 @@ const tracked = (dir) => execFileSync('git', ['ls-files', '-z', dir], { cwd: roo
  *  that keeps the original silhouette answers yes. */
 const PUBLIC_ALLOWLIST = new Map([
   ['public/README.md', 'documentation'],
+  // The test realm's copy of the desktop app shows the website's entrance.
+  ['app/launcher/ptr-art/hero-back.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
+  ['app/launcher/ptr-art/hero-far.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
+  ['app/launcher/ptr-art/hero-glow.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
+  ['app/launcher/ptr-art/hero-mid.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
+  ['app/launcher/ptr-art/hero-near.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
+  ['app/launcher/ptr-art/hero-ship.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
+  ['app/launcher/ptr-art/hero-spark-a.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
+  ['app/launcher/ptr-art/hero-spark-b.png', "the Public Test Realm launcher's night over the bay, a layer of the website's entrance scene, drawn by the website's own scripts (its scripts/siteArtScenes.mjs) from shapes and a seeded scatter; no ARENA2 data"],
+  ['app/launcher/ptr-art/logo-mark.png', "the Public Test Realm launcher's wordmark: the owner's own picture as the website draws it (its scripts/siteArtLogo.mjs, from its src/assets/branding/dfo-wordmark.png), cut to its painted bounds and scaled to 640 x 216; no ARENA2 data"],
   // STUDIO1 (2026-10-17): the studio's guide and its roster - text, the port's own. Its pictures answer to the roster
   // (studioArt below), not to rows here.
   ['public/art/studio/README.md', "STUDIO1: the studio's guide for the game's artists - documentation"],

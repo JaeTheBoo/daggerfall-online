@@ -300,7 +300,8 @@ export function createPvpFlagHost(
     mask:
       (inner, social = null) =>
       (p) => {
-        const q = inner ? inner(p) : p;
+        const q0 = inner ? inner(p) : p;
+        const q = q0 && social?.isFriendPeer?.(p?.id) ? { ...q0, friend: true } : q0; // a friend's name is kept in a crowd (net/remotePlayers.js nearestNames)
         if (!p) return q; // AUDIT FB1029g R4: no board's point rides the names' pass now
         const k = skullOf(p.id),
           party = !!social?.isPartyPeer?.(p.id),

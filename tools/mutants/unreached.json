@@ -38,8 +38,8 @@
   {
     "name": "UNREACHED-tools-not-an-entry",
     "file": "tools/unreached.mjs",
-    "old": "export const ENTRY_DIRS = Object.freeze(['server', 'server-account', 'app', 'scripts', 'tools', 'public']);",
-    "new": "export const ENTRY_DIRS = Object.freeze(['server', 'server-account', 'app', 'scripts', 'public']);",
+    "old": "  'scripts',\n  'tools',\n  'public',",
+    "new": "  'scripts',\n  'public',",
     "tests": [
       "test/tooling/unreached.test.js"
     ]

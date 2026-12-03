@@ -29,7 +29,7 @@ import { isArenaUndercroft } from './arena/arenaCity.js'; // ARENA5: the fighter
 import { isEnhanced } from '../systems/uiSkin.js'; // DSIZE1: the medium size is the enhanced skin's
 import { getPref } from '../systems/uiPrefs.js'; // DSIZE1: ...and the player's ask (the `medium-dungeons` row)
 import { isOnlinePage } from '../systems/online/onlineLane.js'; // AUDIT DELVE E4 / SD-ONLINE: online the quest's stamp is the world's sizes
-import { seededFirst } from '../systems/wind/wind.js'; // SD-ONLINE: the port's one seeded die - a dungeon's online size, the same on every client
+import { ONLINE_DUNGEON_SIZES, ONLINE_DUNGEON_SIZE_SALT, onlineSizeOfId } from './dungeonSizeDraw.js'; // the online size's draw, which the relay makes too
 import { dungeonTier } from '../systems/dungeon/dungeonTier.js'; // AUDIT SD: a Hollow, by the one tier law
 import { curatedLocation, curatedSlot } from './dungeon/curatedSplice.js'; // DELVE II (AUDIT DLV5-6 H1): the curated block, in the location as built
 import { CURATED_RECORDS } from './dungeon/curatedRecords.js';
@@ -90,30 +90,13 @@ export const mediumDungeonsWanted = () => isEnhanced() && getPref(MEDIUM_DUNGEON
 /** SD-ONLINE: the quest freeze's value for "each dungeon at the size the online world gives it" (onlineDungeonSize) -
  *  appended past the medium size, as the medium size was past DFU's three, and read by an older build as neither. */
 export const ONLINE_DUNGEONS_STATE = 4;
-/** SD-ONLINE: the online world's sizes and their weights - small 1, medium 2, large (the whole dungeon) 1. */
-export const ONLINE_DUNGEON_SIZES = Object.freeze(
-  [
-    ['small', 1],
-    ['medium', 2],
-    ['full', 1],
-  ].map((r) => Object.freeze(r)),
-);
-/** SD-ONLINE: the draw's own salt, so a dungeon's size is not any other roll the port makes on its map id. */
-export const ONLINE_DUNGEON_SIZE_SALT = 0x5d1e5a2b;
-/** SD-ONLINE: THE SIZE THE ONLINE WORLD GIVES A DUNGEON - one draw of the port's seeded die on its map id and the
- *  salt, weighted by ONLINE_DUNGEON_SIZES: the same on every client, every visit, for good. `^` reads the id as its 32
- *  bits, so a map id read signed is the same dungeon as the unsigned one (AUDIT WORLD34 A1). The guards (the main
- *  story's, the undercroft's) are dungeonSizeFor's, not this: it answers for any map id. */
+/** The online world's sizes and their weights, and the draw's own salt (dungeonSizeDraw.js). */
+export { ONLINE_DUNGEON_SIZES, ONLINE_DUNGEON_SIZE_SALT };
+/** The size the online world gives a dungeon: one draw of the port's seeded die on its map id and the salt, the same
+ *  on every client, every visit, for good (dungeonSizeDraw.js onlineSizeOfId). The guards (the main story's, the
+ *  undercroft's) are dungeonSizeFor's, not this: it answers for any map id. */
 export function onlineDungeonSize(dfLocation) {
-  const id = dfLocation?.mapTableData?.mapId;
-  if (!Number.isFinite(id)) return 'full';
-  const total = ONLINE_DUNGEON_SIZES.reduce((sum, [, w]) => sum + w, 0);
-  let u = seededFirst(id ^ ONLINE_DUNGEON_SIZE_SALT) * total;
-  for (const [size, w] of ONLINE_DUNGEON_SIZES) {
-    if (u < w) return size;
-    u -= w;
-  }
-  return 'full';
+  return onlineSizeOfId(dfLocation?.mapTableData?.mapId);
 }
 /** SD-ONLINE: the prefs key of the `world-dungeon-sizes` Features row - offline, every dungeon at its online size. */
 export const WORLD_DUNGEON_SIZES_PREF = 'worldDungeonSizes';

@@ -933,9 +933,9 @@ test('WB12d the spoils: a receipt of the rite alone pays its ember and nothing e
   assert.equal(pool.state().pieces.length, plain.length + 1, 'spewed: an ember more');
   assert.equal(COURT_STRIKE_TEXT.spilledRite(), 'Your ember from the broken rite falls to the floor.');
   const court = read('src/scenes/gate/gateCourt.js');
-  assert.match(court, /spoils\.spew\(\{ day: s\.day, seed: claims\.c, level: spoilsLevel\(player\(\)\?\.level \?\? 1, claims\.l\), at, bearing, acct: claims\.s, keep, claims \}\)/);
+  assert.match(court, /spoils\.spew\(\{ day: s\.day, seed: claims\.c, level, at, bearing, acct: claims\.s, keep, claims, roll \}\)/);
   assert.match(court, /say\(claims\.x === 'rite' \? COURT_STRIKE_TEXT\.spilledRite\(\) : COURT_STRIKE_TEXT\.spilled\(\)\);/);
-  assert.match(read('src/scenes/world.js'), /spoilsPool\.grant\(\{ day: c\.d, seed: c\.c, level: spoilsLevel\(playerEntity\.level \?\? 1, c\.l\), acct: c\.s, claims: c, text: c\.x === 'rite' \? SPOILS_TEXT\.rite : SPOILS_TEXT\.granted \}\)/);
+  assert.match(read('src/scenes/world.js'), /servedGrant\(spoilsPool, 'gate', r, \{ day: c\.d, seed: c\.c, level: spoilsLevel\(playerEntity\.level \?\? 1, c\.l\), acct: c\.s, claims: c, text: c\.x === 'rite' \? SPOILS_TEXT\.rite : SPOILS_TEXT\.granted \}\)/);
 });
 
 test('WB12d the claim: a rite\'s own receipt is "Rite recorded." and closes no breach; refused its claims by a service from before acct62, it is kept for its week - for that refusal alone (mutants: let go; said a breach; kept on any refusal; the verdict blind to the receipt)', async () => {

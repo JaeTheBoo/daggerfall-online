@@ -24,7 +24,7 @@ import { layoutDungeon, isDungeonExitDoor } from '../world/dungeon/dungeonLayout
 import { isGateArena } from '../world/gate/gateArena.js';   // EG-H2: the court's refusals are the made level's law's (systems/madeLevel.js)
 import { isArenaFloor } from '../world/arena/arenaFloor.js';
 import { isArenaUndercroft } from '../world/arena/arenaCity.js';   // ARENA-FIX 4: the fighters' hall
-import { undercroftPopulation, chainTag, deepFoesOf, undercroftHallNear } from '../world/arena/arenaUndercroft.js';   // ARENA2: the arena floor's instance - what the sand will not allow
+import { undercroftPopulation, chainTag, undercroftFoes, undercroftHallNear } from '../world/arena/arenaUndercroft.js';   // ARENA2: the arena floor's instance - what the sand will not allow
 import { ARENA_TEXT } from '../systems/arena/arenaText.js';   // WB3b: the Burning Court - what the Deadlands will not allow
 import { dungeonFirePlan, colliderFireProbe, inFireWard, DUNGEON_FIRE_FLAT, fireLayoutInputs, isPalaceLayout } from '../world/dungeon/dungeonFires.js';   // REST3: the dungeon's own campfires
 import { standDungeonFlora } from '../world/dungeon/dungeonFlora.js';   // the seabed under a flooded block's water
@@ -143,8 +143,19 @@ import {
   tellCues,                        // TELL2: a telegraphed blow's three cues
   takeAimedShot, aimedDirection, aimedArrowMeta, aimedBlowInfo,   // TELL6d: the aimed shot's loose and its weight
   landBlowEffect,                  // TELL6e: what a landing does to the player
+  foeMeleeReaches,                 // the reach of a foe's swing, as the game server judges it too
+  playFoeVoice,                    // a foe's cry from its chest
 } from './hostCombat.js';   // AUDIT 18: the laws every host must share
 import { wildLootAfter } from './hostCombat.js';   // WILD1: the open zone's gold, after the chain
+import { GS_FOE_OWNER } from '../net/gsWire.js';
+import { calmPuppet, handBackCalm } from './gsCalm.js';
+import { servedRoll } from './gsFoesHost.js';
+import { castOneShot } from './gsMagicHost.js';
+import { foeShaftOnPlayer, gsRollsFoe, gsLandsShaft, drawnShaftStops } from './foeShaft.js';
+import { servedSwings, servedSwingHeld, servedShaftHit } from './gsBlowHost.js';
+import { toldFall, toldQuestKill } from './gsToldHost.js';
+import { createDungeonLed } from './gsDungeonLed.js';
+import { tellPlayerShot } from './gsShots.js';
 import { seededRolls, isRoomWord, roomEmptied } from '../systems/roomLoot.js';   // PARTY-LOOT: a room's container is one base list for everyone, and a bonus of each player's own; the host grants a take of it
 import { TELL } from '../ai/tells.js';   // TELL1: the breaking blow's shove
 import { createCharacter } from '../systems/chargen.js';
@@ -170,13 +181,11 @@ import { createDroppedLoot, droppedLootHooks, containerDropPos } from './dropped
 import { createPlayerMagic, CAST_PRESS, flightStop } from './hostMagic.js';   // M3: the ONE cast engine; AUDIT GROUND-BOLT C6: and its one flight law
 import { tallySkill, skillValue, SKILLS } from '../systems/skills.js';
 import { FALL_DAMAGE_THRESHOLD, FALL_HP_PER_METRE, CAPSULE_HEIGHT, EYE_HEIGHT, startRestGroundedCheck } from '../player/motor.js';   // the rest gate's grounded input, one home
-import { applyLevelUp } from '../systems/advancement.js';
 import { initVirtueLeveling, LEVELING_CLASSIC } from '../systems/oblivionLeveling.js';   // ORL1: the font-less creation path answers the question it could not ask
 import { tickPlayerMinutes, claimMagicRounds, runMagicRoundsFor, playerWeaponHitEntity } from '../systems/worldTick.js';   // AUDIT 18: the player tick every host shares; DISC10-D H1: OnWeaponHitEntity's one dispatcher
 import { mintSharedStamp, hitPoisonOf, hitSpellOf, hitSpellFields, HIT_ARROWS_MAX, wallMsForClassicMinutes, validFoeRecord, validSharedFoe, FOE_HEALTH_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX } from '../net/wire.js';   // AUDIT ONCRASH1 B4a/A3: the stream's door and the memory's, which this host had neither of   // WORLD8: the hour's respawn - DUNGEON-RESPAWN: the dungeon's own pace now (its respawnDue below), the wire's hour not imported (MAC-L1b: nothing shadowed)   // AUDIT WORLD6a B7: the memory's stamp, from the wire's one mint
-import { spendPoolLowest } from '../systems/chargen.js';
 import { doorSpellFor, consumeDoorSpell } from './shared.js';
-import { dungeonRespawnMs, dungeonRespawnDue } from '../systems/dungeon/dungeonRespawn.js';   // DUNGEON-RESPAWN: 20 minutes, an elite's 40   // PVPFIX: the armed Open spell on a crate's lock
+import { dungeonRespawnMsAt, dungeonRespawnDue, sweepRespawns, RESPAWN_SWEEP_S } from '../systems/dungeon/dungeonRespawn.js';   // DUNGEON-RESPAWN: 20 minutes, an elite's 40   // PVPFIX: the armed Open spell on a crate's lock
 import { triggerOpen, DOOR_SPELL_TEXT } from '../systems/mysticism.js';
 import { fetchBytes, ensureAudio, loadMagicRegistries, wireInfectionVideos, endRunToTitleMenu, exitToTitleMenu, sensesContext, wireDoorSpells, createDetectFeed, foeNearbyRecord, nearbyLootRecords, restFullyHealed, createRestDeps, fatigueLossMultiplierFor, realmSaveSink, playerFallDamage} from './shared.js';
 import { sayRealmSave } from '../systems/realmSaves.js';   // REALM P1.3: a save online lands in the realm; AUDIT REALM2 C2: said once it has
@@ -184,20 +193,24 @@ import { getNearbyObjects } from '../systems/nearbyObjects.js';   // X9: the dis
 import { preloadBookArt } from '../ui/bookReader.js'; import { makeOpenBookHook } from '../ui/bookDoor.js';   // B1; EB1: the reader's ONE door
 import { worldMinutes, skyMinutes, ownMinutes, setOwnMinutes, advanceOwnMinutes, sharedClockOn } from '../systems/worldTick.js';   // WORLD8: the relay's clock stamps a death and a take
 import { ListPickerWindow, listPickerArtLoaded, preloadListPickerArt } from '../ui/listPicker.js';   // X11b: the Create Item picker
-import { createItemLabels, grantCreatedItem, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { createItemLabels, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { conjurePicked } from '../systems/createItemAsk.js';   // a pick the game server's cast owes: the home mints it
+import { identifyCast } from '../systems/identifyAsk.js';   // the pass the game server's cast owes: it rolls, the home lays it
 import {
   missileArchive, MISSILE_SPEED, ARROW_FLIGHT_SPEED, missileReach,   // ROAD-H tail: the reach along the normalised direction; BAL-ARCHERY: a shaft's speed
   MISSILE_LIFESPAN_S, sweepFrom,   // AUDIT WALL-SHAFT W1
   missileHitsFoe, missileHitsCapsule, playerShotOrigin, PLAYER_BODY_RADIUS, dungeonMissileBodies,   // TRUNK-FOES: the bodies a flight strikes (AUDIT FB1031 F2: each missile its own)   // FIELD-GUN17: playerMuzzleOrigin - the gun's own barrel, where GetAimPosition speaks for the bow   // AUDIT 62 F21: the capsule contact test DFU spherecasts against   // ROAD-H H1c: GetAimPosition's player arrow arm (DaggerfallMissile.cs:540-550)   // AUDIT 65 CV-2: measured at the player's own controller radius
 } from '../systems/spellcast.js';
 import { silenceBlocksCast, attemptSoulTrap, peerSoulTrapOf, SOUL_TRAP_TEXT, dispelNearby, fillEmptyTrap, liveBundles, dispelBundle, dispellableBundles, DISPEL_MAGIC_TEXT } from '../systems/mysticism.js';   // S27; X5 the soul trap's kill intercept; DR1: X10's bundle picker, in this host too
+import { soulLeftToHome } from '../systems/soulHome.js';   // a held foe's soul: the home fills the gem, where it holds the rules
 import { preloadTradeArt } from '../ui/native/nativeTrade.js';   // DR1: X7's Identify window - the SPELL's, castable underground
 import { createTradeWindow, tradeDoorReady } from '../ui/tradeDoor.js';   // the enhanced/native fork, same law as ui/inventoryDoor.js
-import { identifySpellPass, identifiedTallyText, notEnoughSpellPointsText } from '../systems/tradeModes.js';   // DR1: DoModeAction's spell arm (:954-995)
+import { identifiedTallyText, notEnoughSpellPointsText } from '../systems/tradeModes.js';   // DR1: DoModeAction's spell arm (:954-995)
 import { isEquipped } from '../systems/equip.js';   // DR1: FilterLocalItems' `!item.IsEquipped` (:693); PARTY-LOOT: a claimed piece taken back off
 import { totalGoldAmount } from '../systems/court.js';   // DR1: the trade screen's gold strip - AUDIT 58: PlayerEntity.GetGoldAmount (:1313-1316), coins PLUS letters
 import { isAzurasStarEquipped, registerFoeDoor } from '../systems/artifactEffects.js';   // V3: the Star's kill capture; AUDIT PSCALE1 DOORS-2: Namira's reflection through this pool's door
 import { applySpell, hasActiveEffect, isEntityWaterWalking, entityIsParalyzed, maxFatigue, applyEnemyMotorEffectFlags, concealmentFlags, concealFlagsOfBits, isSoulTrapEffect } from '../systems/effects.js';   // A5: the enemy Levitate arm, the foe-target concealment closure + EntityConcealmentBehaviour's visual
+import { bossServed, bossSwing, servedMiss } from './gate/bossBlowTerms.js';   // whether the game server rolls my blows on the court's bodies; a swing's terms and a miss, out for it to roll
 import { createStandInSpell } from './gate/standInSpell.js';   // FIELD BUGS 2026-10-19f STAND-IN-WHOLE (HOST-SPLIT): my spell on a body the relay runs, its one door (AUDIT SCHOOLS L2 F4's telling with it)
 import { liveStat, killIfAnyLiveStatZero, clampFatigue } from '../systems/statMods.js';   // AUDIT C&C N5: SetFatigue's clamp
 import { breathStep } from '../systems/breath.js';
@@ -224,7 +237,8 @@ import { bindQuestFoeHost, placeFoeEnv, entityOccupancy, partyOnlyQuestShare } f
 import { puppetLead } from './puppetLead.js';   // DESYNC-ZERO: a moving puppet leads its last word
 import { appliedOwnerTm } from '../net/ownerClock.js';   // OWNER-CLOCK: and by its owner's clock, where the frame says it
 import { validQuestTags, questMarkerYields, QUEST_PUPPETS_MAX, validLooseSeqs, companionNames, PEER_REVENANT_PUPPETS_MAX } from './exteriorFoes.js';   // QUEST-PARTY phase 3c: the party's quest words and the marker's law, one home   // B1: quest foes ride this pool   // RE1: the placement ring's env over this host's collider
-import { placeFoeFreely, PLACE_FOE_DEFAULTS, sceneMarkerMover } from '../systems/quest/sceneMount.js';   // RE1: FoeSpawner.PlaceFoeFreely, the one home; AUDIT III E1: its numbers, a joiner's spot held to them; TOTEM-CAGE: GetDaggerfallMarker's motion
+import { placeFoeFreely, sceneMarkerMover } from '../systems/quest/sceneMount.js';   // RE1: FoeSpawner.PlaceFoeFreely, the one home; TOTEM-CAGE: GetDaggerfallMarker's motion
+import { REST_ASK_WAIT_MS, REST_ASK_GAP_MS, SHARED_FOES_MAX, XF_WHOLE, XF_STANDING, readRestAsk, restAskDue, askedSpotStands, encounterSpotIn } from '../systems/dungeon/roomEncounters.js';   // the rest's ask and the room's encounters, judged as the game server judges them
 import { dungeonQuestSpawnSpots } from '../systems/quest/place.js';   // FIELD BUGS 29h (BOUNTY-LAIR)
 import { fieldOfView } from '../ui/viewSettings.js';   // RE1: the ring needs the view cone the LOS arm avoids
 import { dungeonKey } from '../systems/song/songManager.js';
@@ -240,10 +254,9 @@ import { FOOTSTEP_VOLUME } from '../systems/footsteps.js';   // AUDIT 58: Player
 import { CLASSIC_UPDATE_INTERVAL } from '../characters/weaponStates.js';
 import { BUILD_TAG } from '../buildTag.js';
 import {
-  generateItems as generateLootItems, addPileLootExtras,   // AUDIT 24 (wave 43)
   validLootList, LOOT_LIST_MAX,   // WORLD4: a container's list off the wire, projected and clamped (AUDIT WORLD3 A2's law); AUDIT WORLD4 A2: and the cap the SENDER obeys too
   RANDOM_TREASURE_ARCHIVE, RANDOM_TREASURE_ICONS,
-  RANDOM_TREASURE_MARKER_RECORD, DUNGEON_LOOT_KEYS, shownSpellName,   // L10N3e: a spell's name as shown
+  DUNGEON_LOOT_KEYS, shownSpellName,   // L10N3e: a spell's name as shown
 } from '../systems/loot/loot.js';
 import { peerHanded, notCarried } from '../systems/peerWord.js';   // SS3: a bound piece in the room's containers, or on a body, never lands; HACKED-GOLD: nor a letter of credit (systems/peerWord.js)
 import { floorLanding, closestDoorTo, dungeonVoidRescue } from '../player/enterExit.js';   // DE1: TransitionDungeonInterior orients away from the door it came through; VOID-DUNGEON: the failsafe's record
@@ -251,16 +264,17 @@ import { trs, multiply, identity, UP_Y } from '../world/mat4.js';
 import { StaticBatchBuilder, keyResolver, SHADOW_CELL_SIZE } from '../render/staticBatch.js';   // PERF5: the level's static models as one mesh; LA-AUDIT A1: with its shadow cells
 import { Collider } from '../player/collider.js';
 import { ActionSystem } from '../world/actionSystem.js';
-import { collectDungeonEnemies, dungeonPlace, expandEliteEnemies, enemyHierarchyOrder } from '../characters/dungeonEnemies.js'; import { markDungeonChampions, applyChampion, championName } from '../systems/champions.js'; import { lootCrown } from './lootLines.js';   // LOOT7: the layout's champions; LOOT11: a find's line of light
+import { collectDungeonEnemies, dungeonPlace, expandEliteEnemies, enemyHierarchyOrder, layoutFoeYawDeg } from '../characters/dungeonEnemies.js'; import { markDungeonChampions, championName } from '../systems/champions.js'; import { lootCrown } from './lootLines.js';   // LOOT7: the layout's champions; LOOT11: a find's line of light
 import { isOnlinePage } from '../systems/online/onlineLane.js';   // ELITE FOES: online play only
 import { wildHallFoes } from '../systems/wild/wildDungeons.js';   // PVPDUNGEONS: a hall's high tiers
-import { isWildRegion, applyWildFoe, wildLootOpts, wildPileMore, wildMask, WILD_RINGS } from '../systems/wild/wildZone.js';   // WILD1: the open zone's dungeons (WILD2: by their ring)
+import { isWildRegion, applyWildFoe, wildPileMore, wildMask, WILD_RINGS } from '../systems/wild/wildZone.js';   // WILD1: the open zone's dungeons (WILD2: by their ring)
 import { wildRingAtPlace } from '../systems/wild/etherWild.js';
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';   // AUDIT TESA II Z8: the zone's own mask, where none is registered yet
 import { seaPileMore } from '../systems/sea/seaSpoils.js';   // SEA-SET: the deep's Tidemail, a ruin's pile's last roll   // WILD2: a place's ring by its map pixel - ETHER-WILD: an isle's ruin of the open sea by its band
-import { elitesAllowed, pickDungeonElites, promoteEliteFoe, grantEliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, eliteCorpseSize } from '../systems/eliteFoes.js';   // ELITE FOES: 3-4 champions in an Elite Dungeon
-import { ELITE_FOE_MULTIPLIER, ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE, ELITE_LOOT_DROP_MULT, ELITE_LOOT_QUALITY_MULT } from '../world/spawnedDungeons.js';   // ELITE: an elite spawn's foe count and strength
-import { superFoeLevel, scaleSuperFoe, SUPER_ELITE_FOES, SUPER_LOOT_OPTS, SUPER_LOOT_DROP_MULT, SUPER_LOOT_QUALITY_MULT, sdEndMarks, sdRiftPlace, sdReturnPlace, sdLandingPlace } from '../world/superDungeon/sdDungeon.js';   // SD4a: a Super dungeon's difficulty; SD4b: its end's place
+import { elitesAllowed, pickDungeonElites, grantEliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, eliteCorpseSize } from '../systems/eliteFoes.js';   // ELITE FOES: 3-4 champions in an Elite Dungeon
+import { ELITE_FOE_MULTIPLIER } from '../world/spawnedDungeons.js';   // ELITE: an elite spawn's foe count
+import { eliteCopyRays } from '../characters/dungeonEnemies.js';
+import { superFoeLevel, SUPER_ELITE_FOES, sdEndMarks, sdRiftPlace, sdReturnPlace, sdLandingPlace } from '../world/superDungeon/sdDungeon.js';   // SD4a: a Super dungeon's difficulty; SD4b: its end's place
 import { reachableEndOf, LAIR_WALK_WAIT_MS } from '../world/dungeon/dungeonEnd.js';   // SD4b: RVN7d's lair law, lifted - the lair's stand and a Super dungeon's end read one law
 import { createSdEnd, SD_HOME_TEXT, sdProbeOf } from './superDungeon/sdEnd.js';   // SD4b: a Super dungeon's Rift and Return; SD10: the Hour's way home
 import { createSdThrough } from './superDungeon/sdThrough.js';   // SD-THROUGH: the Way Through, beside me once the Rift is stepped through
@@ -277,11 +291,12 @@ import { KT_COURSE } from '../net/ketch/ketchDeck.js';   // KETCH: the Sailwalk'
 import { madeLevelOf, madeLevelRule, madeLevelSays } from '../systems/madeLevel.js';   // EG-H2 (Elite-Gates.md section 24): THE MADE LEVEL'S RULES - every refusal below asks the one law
 import { createEgSpan, egSpanCollider } from './eliteGates/egSpan.js';   // EG-PLAY: its spans' steps, ridden before the motor; AUDIT EG V (L6-10): the collider's doors they use
 import { realmToDungeon } from '../net/superDungeon/sdBrain.js';   // SD5a: the realm's frame
+import { wearDungeonMarks } from '../systems/dungeon/foeMarks.js';   // a layout foe's marks, the rule the game server's foes wear too
 import { dungeonTier } from '../systems/dungeon/dungeonTier.js';   // SD4a: the location's tier, the one law (TIER1)
 import { ENEMY_BASICS, enemyDisplayName, enemyEntityType, isClassEnemyId } from '../characters/enemy/enemyBasics.js';
 import { setupFoeLook } from '../characters/enemy/foeLook.js';   // DEX2: SetupDemoEnemy.cs:129-151, the mobile's renderer
 import { foeTitle } from '../systems/foeTitle.js';   // FOE-TITLE: what a revenant, a champion or an elite is called
-import { bossStrikeAt, bossTakeAt, eliteTraits, giveBossTraits, relayBossTraits, bossTraitWords, bossTraitsMetLine, bossClockS } from '../systems/bossTraits.js';   // BOSS-TRAITS: a hard foe's own rules
+import { bossStrikeAt, bossTakeAt, giveBossTraits, relayBossTraits, bossTraitWords, bossTraitsMetLine, bossClockS } from '../systems/bossTraits.js';   // BOSS-TRAITS: a hard foe's own rules
 import { traitWire, traitWireKey, readTraitWire, traitsAuthority, hostLordTraits, strikeTraits, traitsFrame } from './foeTraitsHost.js';   // AUDIT WORLD-EVENTS: the room's word on a copy's traits, the Spire's lords'
 import { revenantFleeStep, revenantFleeHealth, revenantDeed, revenantSlain, revenantSay, revenantFleeEvent, revenantCorneredEvent, revenantEscapeEvent, revenantSlainEvent, revenantUnbrokenEvent, revenantFlinch, revenantSignatureEvent, revenantById, applyRevenant, grantRevenantLoot, revenantForLair, releaseRevenantStand, revenantSpawnOptions, revenantTauntEvent, revenantWakeEvent, revenantToReturn, REVENANT_TAUNT_DISTANCE, revenantStale } from '../systems/revenant/revenant.js';   // RVN7d: a revenant in its lair, its taunt, its band, a rest's return
 import { revenantMayYield, beginYield, yieldStep, slipEvent, kneelPose, beginExecution, executionStep, finishExecution, beginSpare, spareDone, fateDissolve, fateModel, dropFateHeld, revenantWillHolds, beginTearAway, revenantLastStandDue, beginLastStand, roarStep, ownersWholeKill } from '../systems/revenant/revenantFate.js';   // REVENANT-FATE: beaten, it yields - kill it or spare it (the open world's law, one home); RVN-OWNERS-CHOICE: a whole blow closes it only as its owner's
@@ -342,12 +357,13 @@ const REMOTE_KILL = Object.freeze({ kind: 'remote' });
  *  the Burning clip, as it was. */
 const GATE_STRIKE_CAST = Object.freeze({ frost: SPELL_CAST_SOUND[1], poison: SPELL_CAST_SOUND[2], shock: SPELL_CAST_SOUND[3], magic: SPELL_CAST_SOUND[4] });   // SD18b: the Underking's Ending strikes in magic
 import { lootPile } from '../player/lootStack.js';   // LOOT-STACK: the pile under the reticle, as the loot window's tabs
-import { rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons, lootRarityOn } from '../systems/loot/lootRarity.js';   // LR1: the item ladder over every list this host mints (a foe's through hostCombat.spawnEnemyLoot, RF2); BAL3: its switch, the place's threat's
+import { dungeonRarityTier, dungeonFamily, stampWonWeapons, lootRarityOn } from '../systems/loot/lootRarity.js';   // LR1: the item ladder over every list this host mints (a foe's through hostCombat.spawnEnemyLoot, RF2); BAL3: its switch, the place's threat's
+import { eliteLootOptions, lootPileMarkers, lootPlace, rollPileLoot } from './roomBaseRoll.js';
 import { foeHitFlash, setBatchHitFlash, puppetHurtStep, setBatchGlint, prefersReducedMotion } from '../systems/hitFlash.js';   // HITFLASH1; TELL2: a wind-up's glint
 import { localizedText, getLocalizedLocationName, getLocalizedRegionName } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the place names shown
 import { createCoverIndex, isCoverFlat, coverProxy } from '../ai/cover.js';   // TACT1: billboards are cover
 import { flatBodies } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
-import { blowConnects, blowScaled } from '../ai/foeBlows.js';   // TACT4
+import { blowScaled } from '../ai/foeBlows.js';   // TACT4
 import { foeGlint, tacticsNow, beginRoar } from '../ai/tactics.js';   // TELL2: a wind-up's glint (bible/12-Enhanced-AI/Feud-Arc.md section 4.2); TELL8: the record's wind-up on the foes' clock; RVN4: a last stand's roar
 import { lastStandGlint, lastStandSize, pyreSpell, LAIR_GOLD, bandMembers, bandName, bandWord, BAND_SCATTER_S, BAND_SPACING, RALLY_KIN, feudWire, feudFromWire, puppetRevenantBlows, SIG } from '../systems/revenant/revenantFeud.js';   // RVN4: phase two's rim and size; RVN5: the pyre's blast; RVN7d: a lair's gold, its band; RVN13: the wire's feud fields; FEUD WIRE: a puppet's blows and signature
 import { feudRevealWeak, feudWeakBlow } from '../systems/feudLedger.js';   // RVN13: a joiner's blow of its weakness; AUDIT FEUD: and mine on the host's
@@ -361,7 +377,7 @@ import { takeOwed } from '../systems/playerDoor.js';   // FIELD BUGS 2026-10-12g
 import { createRoomLoot } from './roomLootHost.js';   // HOST-SPLIT
 import { createSearchRoom } from './searchRoom.js';   // GRAVE-PARTY: whose a searched object's word is - the searcher's party's, never a stranger's
 import { monsterVolume } from '../systems/monsterVolume.js';   // MONSTER-VOL: a monster's pain cry rides the Audio tab's Monster Volume
-import { isAbyssMapId } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean Hole's abyss, the Bay's or one past it - never a hall's or an Abyss Dungeon's id
+import { isAbyssMapId, boundsTopY } from '../world/oceanHoles.js';   // PITS-WORLD: an Ocean Hole's abyss, the Bay's or one past it - never a hall's or an Abyss Dungeon's id
 import { dungeonIdentity } from './dungeonIdentity.js';   // AUDIT TAMRIEL-WIDE C3: the professions' name for a dungeon, past the Bay too
 import { standAurumCache } from './aurumCacheHost.js';   // AURUM-CACHES: today's Aurum coffer, where this dungeon holds one
 import { bowShotAim, bowShotExtra } from '../ui/bowBloomRing.js';   // BOW-BLOOM: the player's bow shot inside its circle; BOW-FAST: its stacks
@@ -395,20 +411,6 @@ const HIT_POS_MAX = 1e6;
 // through the kill door. The exterior twin has carried this bound since WORLD6b (exteriorFoes.js:"_owners.delete(from)"); the dungeon
 // had none. Past anything a legal swing, shaft or blast can roll.
 const HIT_DMG_MAX = 10000;
-/** REST-SYNC: a joiner's ask is answered - or given up on - inside this long: its rest breaks once, at the next hour. */
-export const REST_ASK_WAIT_MS = 15000;
-/** REST-SYNC: one ask a player this often (a rest breaks at its first encounter; an honest client asks once a rest). */
-export const REST_ASK_GAP_MS = 20000;
-/** REST-SYNC: the widest band an ask may name - IntermittentEnemySpawn's dungeon arm is 20 (encounters.js). */
-export const REST_ASK_BAND_MAX = 64;
-/** AUDIT III E1: how far a joiner's spot may sit off what the placement could have found - the ask's 0.01 rounding of
- *  the feet and the spot, and a ray's grazing, never a room's worth. */
-export const REST_ASK_SPOT_SLACK = 0.05;
-/** REST-SYNC: the most shared encounters one frame carries (the standing first) - a rest spawns one; past any honest room. */
-export const SHARED_FOES_MAX = 32;
-/** REST-SYNC's `xf` on a full frame: every shared foe listed (XF_WHOLE), or - RPT1026-ITEMS BODY-CAP - every standing one,
- *  the cap having shed bodies past SHARED_FOES_MAX (XF_STANDING). An older build reads only XF_WHOLE. */
-export const XF_WHOLE = 1, XF_STANDING = 2;
 /** AUDIT FINAL F7: how long a death's record names the joiner whose blow it was (roomRecord's `v`) - two of the stream's
  *  full frames (net/online.js FOES_FULL_MS, 2000), so the one that heals a dropped delta carries it too. The name is for
  *  the joiner's own kill door, which hears the death once, as it lands; a corpse that named its striker for as long as it
@@ -437,26 +439,6 @@ const showsText = (pn) => pn?.action?.actionFlag === ACTION_FLAGS.ShowText || pn
 export const DUNGEON_WATER_COLOR = Object.freeze([1, 1, 1, 0.82]);
 
 /**
- * OH-D: Renderer.bounds.max.y of one placed model - the mesh's own local
- * box (Mesh.bounds, the vertices' extent), its eight corners through the
- * placement matrix, the highest (a MeshRenderer's world bounds are the
- * transformed box's, not the transformed vertices').
- */
-export function boundsTopY(positions, m) {
-  let x0 = Infinity, y0 = Infinity, z0 = Infinity, x1 = -Infinity, y1 = -Infinity, z1 = -Infinity;
-  for (let i = 0; i + 2 < positions.length; i += 3) {
-    const x = positions[i], y = positions[i + 1], z = positions[i + 2];
-    if (x < x0) x0 = x; if (x > x1) x1 = x;
-    if (y < y0) y0 = y; if (y > y1) y1 = y;
-    if (z < z0) z0 = z; if (z > z1) z1 = z;
-  }
-  if (!(x1 >= x0)) return -Infinity;
-  let top = -Infinity;
-  for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) top = Math.max(top, m[1] * x + m[5] * y + m[9] * z + m[13]);
-  return top;
-}
-
-/**
  * AUDIT PRE-MERGE 1003 W4: THE TABLE A LEVEL'S MODEL IS DRAWN BY. The level's own texture table (`remap`) is laid into its
  * shared `texRemap` for the model's pictures (WM3's one seam, world/texRemap.js remapSubMeshes) and the model is drawn and
  * merged through that map - but a CLIMATE-FREE model (world/customModels.js: the colosseum, in the floor's instance) wears
@@ -472,6 +454,11 @@ export async function levelModelRemap(id, subMeshes, texRemap, remap, deps) {
 
 /** The level's mesh asks to be drawn depth first from its shadow cells (render/depthPrepass.js). */
 const LEVEL_MESH = Object.freeze({ prepass: true });
+
+/** A dungeon vein's wall rays: their reach, the vein's distance off the face, the rays' height and the vein's lift. */
+const PROF_VEIN_WALL_M = 12, PROF_VEIN_OFF_M = 0.75, PROF_VEIN_CHEST_M = 0.9, PROF_VEIN_UP_M = 0;
+/** The rays read the dungeon's own mesh (its 'dungeon' bucket), never a door's or a platform's. */
+const PROF_VEIN_ONLY = Object.freeze({ only: Object.freeze(['dungeon']) });
 
 export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseType, opts = {}) {
   const { renderer, arch, getGpuMesh, cpuModels, getTexture, uploadRecord, uploadRecordFrame, palette, placeHold = null } = deps;   // FIELD BUGS 2026-10-04d PLACE-LRU: `placeHold` - the dungeon's hold on the shared caches (scenes/placeHolds.js), the three doors above its own; settled once built, released by destroy(). None from the standalone ?dungeon scene
@@ -1159,9 +1146,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // stands at the wall's foot, on the floor, 0.75 m out. It stood a third of a metre off the face and half a metre up,
   // its flats spread about that point, and the flats, which turn to the eye, went into the wall at any look but a near
   // square one (reasoned from the flats' sizes, not seen - no game data in the slice's tree).
-  const PROF_VEIN_WALL_M = 12, PROF_VEIN_OFF_M = 0.75, PROF_VEIN_CHEST_M = 0.9, PROF_VEIN_UP_M = 0;
-  /** AUDIT 29 C3: the rays read the dungeon's own mesh (its 'dungeon' bucket), never a door's or a platform's */
-  const PROF_VEIN_ONLY = Object.freeze({ only: Object.freeze(['dungeon']) });
   function profVeinWall(marker, bearing) {
     const list = _layoutEnemies;
     if (!list?.length || !collider) return null;
@@ -1195,20 +1179,16 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // The extras are pulled back from walls by a ray through this dungeon's own collider (every
   // peer has the same geometry, so every peer builds the same list - the foe frame's index law).
   // The ray starts at chest height so a step or a floor seam does not read as a wall.
-  // ARENA-FIX 4: the hall stands no random foe - only the beast tier's chained beasts, passive at their markers (the undercroft is the city's own keep, never an elite spawn); UNDERCROFT-DEEP: past the hall's reach the keep's own foes stand again (below)
-  const _hallBeasts = _undercroftHall ? _undercroftHall.beasts.map((b, i) => ({ x: b.x, y: b.y, z: b.z, mobileType: b.mobileType, fixed: true, reaction: 'passive', gender: 'unspecified', spawnDistanceType: 0, loadID: 0x55430100 + i, blockIndex: -1, arenaChained: i })) : null;
   /** @type {number[][] | null} LW6b: the dungeon's resting places, sounded once (restingSpots) */
   let _restingSpots = null;
   const enemies = dfLocation?.elite || _superTier   // SD4a: a Super dungeon stands the Elite's three at every marker
     ? expandEliteEnemies(_layoutEnemies, {
       copies: ELITE_FOE_MULTIPLIER,
-      clearance: (from, dir, dist) => collider.raycast([from[0], from[1] + 0.9, from[2]], dir, dist),
-      // DROPS-AUDIT ELITE-LEDGE: and the floor under a copy - a ray down from a metre over the marker's height, so a
-      // copy off a walkway's edge (or onto a crate) reads as another floor and turns to the next bearing
-      floor: (at) => { const d = collider.raycast([at[0], at[1] + 1, at[2]], [0, -1, 0], 3); return Number.isFinite(d) ? at[1] + 1 - d : null; },
+      // the clearance and the floor under a copy, the rays the game server places its copies by
+      ...eliteCopyRays(collider),
     })
-    : (_hallBeasts ? [..._hallBeasts, ...deepFoesOf(_layoutEnemies, _undercroftHall.deep)] : _layoutEnemies);   // UNDERCROFT-DEEP: and the deep cellars' foes, past the hall's reach
-  if (_superTier) for (const e of enemies) e.superTier = true;   // SD4a: each record says so - its own scale and loot (applyEliteScaling, eliteLootOpts), on every client alike
+    : (_undercroftHall ? undercroftFoes(_undercroftHall, _layoutEnemies) : _layoutEnemies);   // the hall's chained beasts, never a random foe, and past its reach the keep's own (the game server's list too)
+  if (_superTier) for (const e of enemies) e.superTier = true;   // SD4a: each record says so - its own scale and loot (wearDungeonMarks, eliteLootOpts), on every client alike
   if (!_undercroftHall) markDungeonChampions(enemies, dfLocation.dungeon.recordElement.header.locationId);   // ARENA-FIX 4: no champion among the chained beasts   // LOOT7: the layout's champions, a hash of the place and the marker - every client the same, no wire word
   // ELITE FOES: an Elite Dungeon holds 3 or 4 champions among its foes - a pure pick over the list every client builds,
   // seeded by the dungeon's own id, so every client marks the same records (systems/eliteFoes.js)
@@ -1284,8 +1264,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       openDoorsStep,   // C-slice: EnemyMotor.OpenDoors
       enemyLanguageSkill: formulas.enemyLanguageSkill,           // C-slice: pacification
       calculateEnemyPacification: formulas.calculateEnemyPacification,
-      meleeHitConnects: formulas.meleeHitConnects,
-      MELEE_HIT_YAW_DEG: formulas.MELEE_HIT_YAW_DEG,
       withinYaw,
       fetchBytes,
       floorLanding, EnemyAI, EnhancedEnemyAI, makeNavWorld, EnemyAttack, makeEnemyEntity, applyProgressionScaling, loadEnemyCareer, EnemyCaster, playerEntity,   // floorLanding/playerEntity/fetchBytes/generateItems ride the STATIC imports (audits 06c-06e); DEX1: one career door for both arms
@@ -1388,7 +1366,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // the cross-pool damage door another enemy's blow lands through.
     // `fromPlayer: false` - a monster's blow is not the player's
     // (DaggerfallEntityBehaviour.cs:203).
-    rec.hurtFromFoe = (dmg, dir, striker = null) => damageFoe(rec, dmg, null, dir ?? null, { fromPlayer: false, striker });   // AUDIT CC-E1: and whose blow
+    rec.hurtFromFoe = (dmg, dir, striker = null, kind = 'melee') => damageFoe(rec, dmg, null, dir ?? null, { fromPlayer: false, striker, kind });   // AUDIT CC-E1: and whose blow
     // A5 - SetupDemoEnemy.cs:191-195: "Add special behaviour for Daedra
     // Seducer mobiles", gated on the mobile ID and nothing else. The
     // component is added at SETUP, so every seducer carries its
@@ -1421,9 +1399,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  calculateAttackDamage reads `damageScale` at the tail, so every blow door - melee, bow,
    *  foe-on-foe - is covered). The record's `elite` rides `src`, so a respawn or a retype keeps it. */
   function eliteLootOpts(e) {
-    if (e?.superTier) return SUPER_LOOT_OPTS;   // SD4a: a Super dungeon's +50%
-    const base = e?.elite ? { lootDropMult: ELITE_LOOT_DROP_MULT, lootQualityMult: ELITE_LOOT_QUALITY_MULT } : {};
-    return _wildDungeon ? wildLootOpts(base, _wildRing) : base;   // WILD1: a dungeon of the open zone - twice the drops and the rarity's odds, over an elite's
+    return eliteLootOptions(e, _lootPlace);
   }
   /** MT-ii's law, at the build (AUDIT OH-F C4): SetupDemoEnemy.cs:85-86 overwrites the MobileEnemy STRUCT COPY
    *  before SetEnemy and EnemyEntity.cs:316 seeds Entity.Team from that copy - so BOTH per-instance fields turn and the
@@ -1448,10 +1424,12 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   const _wildDungeon = isOnlinePage() && _wildRingRaw > 0;
   // DUNGEON-RESPAWN (the owner: "normal dungeons outside the zone 20mins respawn timer ... elite dungeons 40 mins"): this
   // dungeon's own respawn time - each foe and each container on its own clock from when it fell or was emptied
-  const _respawnMs = dungeonRespawnMs({ elite: !!dfLocation?.elite, wild: _wildDungeon, superTier: _superTier });
+  const _respawnMs = dungeonRespawnMsAt(dfLocation, { wild: _wildDungeon });
   // (the wire's respawnDue in its place: the hour at this dungeon's own pace for every call below - MAC-L1b: the wire's is not imported, nothing shadowed)
   const respawnDue = (stamp, now) => dungeonRespawnDue(stamp, now, _respawnMs);
   const _wildRing = _wildDungeon ? (_wildRingRaw || WILD_RINGS) : 0;
+  /** Where this dungeon's piles and bodies roll their loot, the room's base and the player's own alike. */
+  const _lootPlace = lootPlace({ location: dfLocation, superTier: _superTier, wild: _wildDungeon, ring: _wildRing, deepCleared: _deepCleared });
   // BAL3 (bible/05-Combat/Balance-Arc.md section 5): THE PLACE SETS THE THREAT - this dungeon's own tier (the loot
   // ladder's grading of its kind, lootRarity.js DUNGEON_RARITY_TIER), read once at the build, every client alike; it
   // stands while the ladder does (read at each spawn) - the ladder off, DFU's own foes, as its champions and elites go
@@ -1472,20 +1450,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const scaling = progressionScaling(puppet ? null : combatStanding(foeDeps.playerEntity), share, foeShare(basics?.level ?? entity.level, entity.isClass), place, hero);
     foeDeps.applyProgressionScaling?.(entity, scaling);   // lazily loaded beside makeEnemyEntity; the dungeon's own deps (the import used `D`, which only the spawn builders below bind)
   }
-  function applyEliteScaling(entity, e) {
-    if (e?.eliteFoe && entity && promoteEliteFoe(entity, { eliteDungeon: !!e.elite, superDungeon: !!e.superTier, checkLevel: false })) { if (e.elite) entity.elite = true; eliteTraits(entity, e.eliteSeed); return; }   // BOSS-TRAITS: its trait off the pick's own seed - every client the same   // ELITE-FLOOR: the pick's own (by the kind's level, every client alike)   // ELITE FOES: 5x health, 3x damage - 7x / 4x in an Elite Dungeon, in place of its doubling
-    if (e?.superTier && entity) { scaleSuperFoe(entity); return void applyChampion(entity, e.champion); }   // SD4a: a Super dungeon's - x4 health, x2.5 damage, an Elite dungeon's marks at the least
-    if (!e?.elite || !entity) return void applyChampion(entity, e?.champion);   // LOOT7: a plain dungeon's champion (its loot reads the mark, so before it)
-    entity.maxHealth = Math.max(1, Math.round(entity.maxHealth * ELITE_HEALTH_SCALE));
-    entity.health = entity.maxHealth;
-    entity.healthMult = (entity.healthMult ?? 1) * ELITE_HEALTH_SCALE;   // TELL1: what was stood on the kind's own health (its poise)
-    entity.damageScale = ELITE_DAMAGE_SCALE;
-    entity.elite = true; applyChampion(entity, e.champion);   // LOOT7: an elite dungeon's champion - its scale on the elite's
-  }
   let _roomMintHold = 0;            // a restore lands the room's words before anything mints over them
   let _roomClaimN = 0;              // this context's claims, counted (roomClaimId)
   let _roomNowMs = 0;               // the frame's clock as the claims' tick last read it
-  const { _roomBase, _roomMine, _roomNextGen, _roomState, composeRoomContainer, forgetRoomContainer, holderList, isRoomBaseContainer, landRoomWord, letFindGo, lootBuiltOf, mintUnbornRoom, roomBaseHolder, roomBodyBorn, roomCanonOfFoe, roomClaimTick, roomGive, roomLootOn, roomRecordOf, roomSayNow, roomSettle, roomTakeSeat, roomUnborn, roomUnreadableText, searchFound, settleRoomBonus } = createRoomLoot({   // HOST-SPLIT: src/scenes/roomLootHost.js
+  const { _roomBase, _roomNextGen, _roomState, composeRoomContainer, forgetRoomContainer, holderList, isRoomBaseContainer, landRoomWord, letFindGo, lootBuiltOf, mintUnbornRoom, roomBaseHolder, roomBodyBorn, roomCanonOfFoe, roomClaimTick, roomLeave, roomLootOn, roomOpened, roomRecordOf, roomSayNow, roomSettle, roomTakeSeat, roomUnborn, roomUnreadableText, searchFound, settleRoomBonus } = createRoomLoot({   // HOST-SPLIT: src/scenes/roomLootHost.js
     _deepCleared, _deepFoeCleared, _sharedFoe, _wildDungeon, _wildRing, eliteLootOpts, fightN, foes, lootKeyOf,
     lootableBody, opts, respawnDue, rollPileItems, roomLootKey, searchHeard, searchables, settleLootFlat,
     dfLocation,   // SEA-SET: the place, whose piles of an isle's ruin roll the deep's Tidemail
@@ -1510,7 +1478,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     get onlineRoom() { return onlineRoom; },
     get searchRoom() { return searchRoom; },   // OUTDOOR-LOOT: whose a find's word is (const below)
   });
-  async function buildFoeAt(e, fallbackFlat = true, { at = -1, puppet = false, feetGiven = false } = {}) {   // DISC28-H: `feetGiven` - the position is already a motor's FEET (a streamed puppet), not a marker's sprite centre
+  async function buildFoeAt(e, fallbackFlat = true, { at = -1, puppet = false, feetGiven = false, keep = null } = {}) {   // DISC28-H: `feetGiven` - the position is already a motor's FEET (a streamed puppet), not a marker's sprite centre
     const basics = ENEMY_BASICS[e.mobileType];
     if (!basics) return;
     if (at >= 0 && !canStandFoe(e.mobileType)) return;   // AUDIT WORLD3 E3: a rebuild has a live record standing there - the flat fallback has nothing to draw and its flatGroups push is dead after the build
@@ -1527,8 +1495,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // AUDIT WORLD3 E4: the context died while this rebuild awaited its art (a stream frame can start one at any
       // moment, and destroy() has already walked the pool). Free what we minted rather than write a live VAO into an
       // array nothing will iterate again. `at >= 0` short-circuits the read, so the initial build - which runs long
-      // before _ctxDead is declared - never touches it.
-      if (_ctxDead) { if (rec.batch) { renderer.destroyBillboardBatch(rec.batch); rec.batch = null; } rec.dead = true; return; }
+      // before _ctxDead is declared - never touches it. A rebuild whose caller no longer wants it goes the same way:
+      // `keep` answers false for the old body (gsFoeMarks.js: the stream killed the foe while this awaited).
+      if (_ctxDead || keep?.(old) === false) { if (rec.batch) { renderer.destroyBillboardBatch(rec.batch); rec.batch = null; } rec.dead = true; return; }
       if (old.batch) { renderer.destroyBillboardBatch(old.batch); old.batch = null; }
       old.dead = true;
       dropCandidate(old);
@@ -1555,14 +1524,14 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
      try {
       const D = foeDeps;
       const pos = D.floorLanding(collider, [e.x, e.y + 0.2, e.z]);
-      const yawDeg = ((e.mobileType * 73 + Math.round(e.x + e.z)) % 8) * 45;   // deterministic facing, no engine PRNG (Ledger A rule)
+      const yawDeg = layoutFoeYawDeg(e);   // deterministic facing, no engine PRNG (Ledger A rule)
       const archive = e.gender === 'female' ? basics.femaleTexture : basics.maleTexture;
       const t = await getTexture(archive);
       const idleH = idleSpriteHeight(t);   // INCIDENT 2026-09-04: SetupDemoEnemy.cs:104 - the capsule reads the idle sprite
       if (!puppet) freeLodgedFeet(collider, pos, { height: enemyControllerHeight(idleH, basics.behaviour ?? 'General') });   // FIELD BUGS 2026-10-04d CRATE-FREE: a marker or a spot inside a crate's model stands the foe beside it, never in it (characters/foeSpacing.js)
       // E3a: the real entity - career from CLASS{ID-128}.CFG (DEX1: or a mod's), level = player level, HP/skills/LiveSpeed verbatim (SetEnemyCareer)
       const entity = D.makeEnemyEntity(e.mobileType, basics, await D.loadEnemyCareer(e.mobileType, D.fetchBytes), e.level ?? (_superTier ? superFoeLevel(effectiveLevel(D.playerEntity)) : effectiveLevel(D.playerEntity)));   // SOFTCAP1: a mentor's dungeon is built at the group's level; ARENA2: a bout fighter at its tier's; SD4a: a Super dungeon's class foe at its band
-      applyEliteScaling(entity, e); if (puppet) entity.unquiet = false;   // ELITE: double health, double damage; AUDIT UNQUIET: a puppet's mark is its owner's (each client drew its own)
+      wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;   // ELITE: double health, double damage; AUDIT UNQUIET: a puppet's mark is its owner's (each client drew its own)
       if (!puppet && e.level == null) applyProgressionScalingTo(entity, basics, { ally: !!e.allied });   // SOFTCAP1: tougher high-tier foes against skills past 100 (a puppet is its owner's build); ARENA2: never a bout fighter (the ladder is a fixed mountain)
       else if (puppet && e.level == null) applyProgressionScalingTo(entity, basics, { puppet: true, ally: !!e.allied });   // AUDIT BAL: a puppet stands at this place too - its blows on me as on its owner (BAL3)
       if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing });   // WILD1: a dungeon of the open zone - four times its health and its blows, over an elite's (every client builds the room's foes alike, so the maximum agrees)
@@ -1652,10 +1621,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // is the owner's feet already, and re-hanging it built the flyer half a sprite low. AUDIT DISC28 MO-4: both through
       // the anchor's one door (enemyAnchor.js flyerStandFeet), whose floor read is pinned on the real collider
       const pos = behaviour === 'Flying' ? flyerStandFeet(collider, [e.x, e.y, e.z], idleH, feetGiven) : D.floorLanding(collider, [e.x, e.y + 0.2, e.z]); if (!puppet) freeLodgedFeet(collider, pos, { height: enemyControllerHeight(idleH, behaviour), airborne: behaviour === 'Flying' });   // FIELD BUGS 2026-10-04d CRATE-FREE: the class arm's law, for a monster - a flyer freed at its own height
-      const yawDeg = ((e.mobileType * 73 + Math.round(e.x + e.z)) % 8) * 45;   // deterministic facing (Ledger A rule)
+      const yawDeg = layoutFoeYawDeg(e);   // deterministic facing (Ledger A rule)
       const career = await D.loadEnemyCareer(e.mobileType, D.fetchBytes);
       const entity = D.makeEnemyEntity(e.mobileType, basics, career, e.level ?? effectiveLevel(D.playerEntity));   // SOFTCAP1: a mentor's dungeon is built at the group's level; ARENA2: a bout fighter at its tier's
-      applyEliteScaling(entity, e); if (puppet) entity.unquiet = false;   // ELITE: double health, double damage; AUDIT UNQUIET: a puppet's mark is its owner's (each client drew its own)
+      wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;   // ELITE: double health, double damage; AUDIT UNQUIET: a puppet's mark is its owner's (each client drew its own)
       if (!puppet && e.level == null) applyProgressionScalingTo(entity, basics, { ally: !!e.allied });   // SOFTCAP1: tougher high-tier foes against skills past 100 (a puppet is its owner's build); ARENA2: never a bout fighter
       else if (puppet && e.level == null) applyProgressionScalingTo(entity, basics, { puppet: true, ally: !!e.allied });   // AUDIT BAL: a puppet stands at this place too - its blows on me as on its owner (BAL3)
       if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing });   // WILD1: a dungeon of the open zone - four times its health and its blows, over an elite's (every client builds the room's foes alike, so the maximum agrees)
@@ -1813,14 +1782,14 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // is raised (GameObjectHelper.cs:1286-1294's QuestSpawn, SetupDemoEnemy.cs:85-86's team), and a rebuild keeps them
     // ARENA2: a bout fighter (scenes/arena/arenaBouts.js) at its tier's `level`, carrying its `bout` from its first frame -
     // no loot (nobody dies on the sand to drop it), and never the room's (the instance is one player's)
-    const e = { mobileType, gender, x: position[0], y: position[1], z: position[2], spawnDistanceType: 0, ...(allied ? { allied: true } : {}), ...(questSpawn ? { questSpawn: true } : {}), ...(loadID != null ? { loadID } : {}), ...(Number.isFinite(level) ? { level } : {}), ...(eliteFoe ? { eliteFoe: true } : {}), ...(revenant ? { revenant, lairStand: !!lairStand, ...(turned ? { turned: true } : {}) } : {}) };   // RVN11c: a betrayer turned where it stood   // SEARCH1: a searched grave's elite - applyEliteScaling and grantEliteLoot read the record's mark; RVN7d: a revenant's record
+    const e = { mobileType, gender, x: position[0], y: position[1], z: position[2], spawnDistanceType: 0, ...(allied ? { allied: true } : {}), ...(questSpawn ? { questSpawn: true } : {}), ...(loadID != null ? { loadID } : {}), ...(Number.isFinite(level) ? { level } : {}), ...(eliteFoe ? { eliteFoe: true } : {}), ...(revenant ? { revenant, lairStand: !!lairStand, ...(turned ? { turned: true } : {}) } : {}) };   // RVN11c: a betrayer turned where it stood   // SEARCH1: a searched grave's elite - wearDungeonMarks and grantEliteLoot read the record's mark; RVN7d: a revenant's record
     // GRANT4 (Spawn-Grants section 14): a stand that rides the room's own lane stands on its grant - asked before the build,
     // and while the law enforces, none stands without one (a bout is the instance's own, and rides nothing)
     const ask = bout ? null : grants?.()?.memberFor(grantKindOf({ allied, questBehaviour: questSpawn, revenant, delve, loose: true })) ?? null, granted = ask ? await ask : null, gm = granted && 'gr' in granted ? granted : null;
     if (ask && !gm && grants?.()?.enforcing()) return null;
     const f = await buildFoeAt(e, false);
     if (!f) return null;
-    if (gm) grants?.()?.stood(gm.gr, gm.i, f);
+    grants?.()?.member(f, ask, gm);   // its grant's member on it, or owed it: asked again, and laid on it when it comes
     if (yawRad != null && f.ai) f.ai.yaw = yawRad;
     if (bout) { f.entity.bout = bout; f.entity.items = []; f._bout = true; return f; }
     f._loose = true;   // SUMMON-SYNC: a loose stand - it rides the room's own lane to everyone in the room (ownLoose)
@@ -2248,7 +2217,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // AUDIT 58: this is the SetHealth(0) door, not a damage source -
     // like hurtPlayer's bypassShield it must not be mitigated, or a
     // quest that removes a foe would be eaten by its own Shield.
-    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(f, f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT RENOWN1 GAME-6: SetHealth(0) is nobody's blow - it paid Renown as mine, and woke the area as my attack
+    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT RENOWN1 GAME-6: SetHealth(0) is nobody's blow - it paid Renown as mine, and woke the area as my attack
     spellsByIndex: () => spellsByIndex,
     foeSinks: (f) => foeSinks(f),
     rolls: Math.random,
@@ -2932,11 +2901,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // the same chain as the load loop, at the classic minimum distance
   // from the player (CreateFoeSpawner's placement compressed to the
   // eight compass points, floor-landed, nearest workable first).
-  /** RE1: DFU's spawner is a MonoBehaviour that retries every frame
-   *  for free; a bounded loop is the port's own call, so a spawn that
-   *  cannot find a spot in a sealed room does not spin. The same bound
-   *  the enchantment stander uses. */
-  const ENCOUNTER_PLACE_ATTEMPTS = 12;
+  /** A fire's ward, online alone: offline the fires are cooking and camp points, and the rest is DFU's. */
+  const restWarded = (p) => sharedClockOn() && inFireWard(dungeonFires, p);
   /** AUDIT REST II F1: THE SPOT A RESTING ENCOUNTER STANDS ON, ONE HOME - DFU's placement (PlaceFoeFreely, bounded at
    *  ENCOUNTER_PLACE_ATTEMPTS) round `feet` looking `yaw`, online never inside a fire's ward; null where none is found.
    *  The host stands its foe here (_spawnEncounter, below), and a joiner asks the host for one only where this finds a
@@ -2952,31 +2918,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       fovDegrees: fieldOfView() * 180 / Math.PI,   // fieldOfView() answers RADIANS
       isOccupied: entityOccupancy((f) => f.ai?.feet, () => foes, feet),
     });
-    let spot = null;
-    for (let i = 0; i < ENCOUNTER_PLACE_ATTEMPTS && !spot; i++) {
-      spot = placeFoeFreely(env, { minDistance, maxDistance, lineOfSightCheck });
-      if (spot && sharedClockOn() && inFireWard(dungeonFires, spot)) spot = null;   // AUDIT REST-PARTY C1: online alone - offline the fires are cooking and camp points and the rest is DFU's (Rest-Arc.md section 11, OPEN 8), its ambushes with it   // REST3: a placed fire's ward (OPEN 9) - no wandering spawn stands within 15 m; the next attempt
-    }
-    return spot;
-  }
-  /** AUDIT III E1: THE SPOT A JOINER'S PLACEMENT FOUND, STOOD WHERE IT HOLDS. F1 had the joiner run encounterSpot before
-   *  it asked, and the host ran it again - two trials of the same dice, so in a fire room 24-30 m across the joiner
-   *  asked where the host then stood nothing (its night broken for nothing, F1 again by chance) and kept quiet where the
-   *  host would have stood one. The ask carries the joiner's spot (`rs.s`) and the host stands its foe there - held to
-   *  what the placement asks of a spot it finds: inside the band round the feet, no wall between (the ring's own
-   *  ray), a floor its separation under it, open space (the collider and the room's foes), and online outside a fire's
-   *  ward. Null where it fails, and the host searches for itself as before. */
-  function askedSpotStands(s, { minDistance, maxDistance }, feet) {
-    const C = PLACE_FOE_DEFAULTS, e = REST_ASK_SPOT_SLACK;
-    const o = [feet[0], feet[1] + 0.9, feet[2]];
-    const dx = s[0] - o[0], dz = s[2] - o[2], d = Math.hypot(dx, dz);
-    if (!(d >= minDistance - e && d <= maxDistance + e) || d < e) return null;
-    if (collider.raycastHit(o, [dx / d, 0, dz / d], d).dist < d - e) return null;
-    if (!(Math.abs(collider.raycastHit(s, [0, -1, 0], C.maxFloorDistance).dist - C.separationDistance) <= e)) return null;
-    const p = { x: s[0], y: s[1], z: s[2] };
-    if (collider.sphereOverlaps(s, C.overlapSphereRadius) || entityOccupancy((f) => f.ai?.feet, () => foes, feet)(p, C.overlapSphereRadius)) return null;
-    if (sharedClockOn() && inFireWard(dungeonFires, p)) return null;
-    return p;
+    return encounterSpotIn(env, { minDistance, maxDistance, lineOfSightCheck }, restWarded);
   }
   /** RE1: the rest interruption, stood through DFU's own placement.
    *
@@ -2998,7 +2940,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   async function _spawnEncounter({ mobileType, minDistance, maxDistance, lineOfSightCheck }, { feet = lastPlayerFeet, yaw = _motorYaw, shared = false, asked = null, revenant = null, lairStand = false } = {}) {   // RVN7d: a rest's revenant (its record), found in its lair   // REST-SYNC: a joiner's feet when the host stands it by them; `shared` the room's; AUDIT III E1: `asked` the joiner's spot
     if (!feet || !foeDeps) return null;
     if (!ENEMY_BASICS[mobileType]) return null;
-    const spot = (asked && askedSpotStands(asked, { minDistance, maxDistance }, feet)) || encounterSpot({ minDistance, maxDistance, lineOfSightCheck }, feet, yaw);   // AUDIT REST II F1: the one placement, the joiner's ask's too; AUDIT III E1: the spot the joiner's found, where it holds
+    const spot = (asked && askedSpotStands(asked, { minDistance, maxDistance }, feet, { collider, occupied: entityOccupancy((f) => f.ai?.feet, () => foes, feet), warded: restWarded })) || encounterSpot({ minDistance, maxDistance, lineOfSightCheck }, feet, yaw);   // the spot the joiner's placement found, where it holds; else the one placement, the joiner's ask's too
     if (!spot) return null;
     ambushNight();   // AUDIT REST-PARTY A1: a night running now (restAct.js runRestNight) breaks at its next sub-tick - the foe stands after the awaits below
     // FinalizeFoe (FoeSpawner.cs:210-226): a flier hangs 1.5 above the
@@ -3071,21 +3013,14 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     _restAskAt = null;
     return true;
   }
-  /** REST-SYNC: the host's half of a joiner's ask - one a REST_ASK_GAP_MS a player, the species a foe, the band a rest's,
-   *  the feet inside the dungeon's reach; the encounter stood shared by those feet. */
+  /** The host's half of a joiner's ask, judged as the game server judges one (systems/dungeon/roomEncounters.js): the
+   *  ask a rest's, one a REST_ASK_GAP_MS a player; the encounter stood shared by the joiner's feet. */
   const _askAt = new Map();
   function roomEncounterAsked(id, rs) {
-    if (!_authority || !onlineRoom() || typeof id !== 'string' || !rs || typeof rs !== 'object' || Array.isArray(rs)) return false;
-    const t = rs.t, lo = rs.lo, hi = rs.hi;
-    if (!Number.isInteger(t) || !ENEMY_BASICS[t]) return false;
-    if (!(Number.isFinite(lo) && Number.isFinite(hi) && lo >= 0 && hi >= lo && hi <= REST_ASK_BAND_MAX)) return false;
-    const f = Array.isArray(rs.f) && rs.f.length === 3 && rs.f.every((v) => Number.isFinite(v) && Math.abs(v) <= HIT_POS_MAX) ? [rs.f[0], rs.f[1], rs.f[2]] : null;
-    if (!f) return false;
-    const now = Date.now();
-    if (now - (_askAt.get(id) ?? -Infinity) < REST_ASK_GAP_MS) return false;
-    _askAt.set(id, now);
-    const s = Array.isArray(rs.s) && rs.s.length === 3 && rs.s.every((v) => Number.isFinite(v) && Math.abs(v) <= HIT_POS_MAX) ? [rs.s[0], rs.s[1], rs.s[2]] : null;   // AUDIT III E1: the joiner's spot (a client a build behind sends none)
-    _spawnEncounter({ mobileType: t, minDistance: lo, maxDistance: hi, lineOfSightCheck: rs.v === 1 }, { feet: f, yaw: Number.isFinite(rs.y) ? rs.y : 0, shared: true, asked: s })
+    if (!_authority || !onlineRoom() || typeof id !== 'string') return false;
+    const ask = readRestAsk(rs);
+    if (!ask || !ENEMY_BASICS[ask.t] || !restAskDue(_askAt, id, Date.now())) return false;
+    _spawnEncounter({ mobileType: ask.t, minDistance: ask.lo, maxDistance: ask.hi, lineOfSightCheck: ask.v }, { feet: ask.f, yaw: ask.y, shared: true, asked: ask.s })
       .catch((e) => console.error('[online] a joiner\'s rest encounter could not stand:', e));
     return true;
   }
@@ -3499,12 +3434,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           surfacePlayer();
           return false;
         }
-        const pass = identifySpellPass(staged, chance, Math.random);
-        for (const it of pass.identified) it.isIdentified = true;
+        const pass = identifyCast(staged, chance);
         if (pass.spendMagicka) {
           playerEntity.magicka = Math.max(0, (playerEntity.magicka ?? 0) - cost);
         }
-        hudText.add(identifiedTallyText(pass.successCount, pass.total));
+        if (pass.said) hudText.add(identifiedTallyText(pass.successCount, pass.total));
         surfacePlayer();
         return true;
       },
@@ -3626,7 +3560,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         selectedIndex: lastCreateItemIndex(),   // the static (:29)
         onPick: (i) => {
           setLastCreateItemIndex(i);
-          const made = grantCreatedItem(playerEntity, i, {
+          const made = conjurePicked(playerEntity, i, {
             gender: playerEntity.gender ?? 'male',
             nowMinutes: Math.floor(classicMinutesRef.value),
             rounds: rounds ?? 0,
@@ -3931,7 +3865,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const pos = fromPlayer
       ? playerShotOrigin(from, dir, muzzle)   // AUDIT FIELD-GUN-MW F2: the one fork, so a world muzzle lands here too
       : [...from];
-    missiles.push({ arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}) });   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
+    const m = { arrow: true, flatArchive: orbArchiveFor(weapon), weapon, fromPlayer, shooterFoe, aimFoe, pos, dir: [...dir], age: 0, batch: null, draw: null, ...(extra ?? {}), ...(!fromPlayer && gsRollsFoe(shooterFoe, _foesFrom, isRoomFoe) ? { visual: true } : {}) };   // ROAD-H H1c: a PLAYER shaft leaves the BOW HAND - GetAimPosition (DaggerfallMissile.cs:540-550) offsets the camera position 0.11 DOWN the camera's own up and 0.15 to the hand (the other way under FPSWeapon.FlipHorizontal), and it runs INSIDE the missile in DFU (:471), so it runs here rather than at each host's loose; an ENEMY shaft arrives with its own origin already applied (enemyTargets.enemyArrowOrigin)
+    missiles.push(m);
+    if (fromPlayer) tellPlayerShot(m, playerWeapon.lastDrawMs, !!playerWeapon.isOffHandItem?.(weapon));   // the game server flies the shot too, while it runs the foes
   }
   // S16: the enemy cast - "enemies always cast ready spell instantly
   // once queued" (EntityEffectManager.Update): spend the S10 cost
@@ -4009,38 +3945,25 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  PLAYER's level and gender, the pile trio, the rarity roll at the dungeon's tier). */
   // PARTY-LOOT: every term of the roll is an argument - the player's own by default (offline, DFU's: the PLAYER's level
   // and gender, their Luck, their Renown, their finders, Math.random), the room's for a room's shared base (roomPileBase)
-  function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender, luck = liveStat(playerEntity, 'luck'), quarters = undefined, find = undefined } = {}) {
-    const elite = !!dfLocation?.elite;   // ELITE: the piles get the same +20% drops and +20% quality as the foes
-    const items = generateLootItems(lootKey, { level, gender }, rolls, _superTier ? { itemChanceScale: SUPER_LOOT_DROP_MULT } : elite ? { itemChanceScale: ELITE_LOOT_DROP_MULT } : {});   // SD4a: a Super dungeon's +50%
-    addPileLootExtras(items, lootKey, rolls, { locationIndex: dfLocation.mapTableData.dungeonType, luck, level, where: 'dungeon', quarters });   // FORAGE3: OnLootSpawned at the dungeon type's index; REALM P0.4: online, the level's gold divided back; AUDIT OH-F B3: the dungeon's own
-    rollLootRarity(items, { ...pileSource(dungeonRarityTier(dfLocation.mapTableData.dungeonType)), qualityMult: _superTier ? SUPER_LOOT_QUALITY_MULT : elite ? ELITE_LOOT_QUALITY_MULT : 1, family: dungeonFamily(dfLocation.mapTableData.dungeonType) }, { luck, rolls, find, level });   // LOOT-GATE: the roll's own level
-    stampWonWeapons(items, 1, { rolls });   // SIGIL1: a pile found online, its weapons' sigils rolled at the mint
-    return items;
+  function rollPileItems({ rolls = Math.random, level = effectiveLevel(playerEntity), gender = playerEntity.gender, luck = liveStat(playerEntity, 'luck'), quarters = undefined, find = undefined, roller = undefined } = {}) {
+    return rollPileLoot(_lootPlace, { rolls, level, gender, luck, quarters, find, roller });
   }
-  {
-    for (const [bi, b] of dungeon.blocks.entries()) {   // the PLACED blocks (layout + origins) - NOT the BlocksFile reader parameter (the S2 black-screen bug: 't is not iterable' at boot with real data)
-      for (const m of b.layout.markers) {
-        const isRandom = !m.archive && m.record === RANDOM_TREASURE_MARKER_RECORD;
-        const isFixed = m.archive === RANDOM_TREASURE_ARCHIVE;
-        if (!isRandom && !isFixed) continue;
-        // PARTY-LOOT: online, the picture a random pile wears is the room's too - drawn off its place in the room (every
-        // client builds the same piles in the same order), so no two players see two different bags on one marker
-        const iconRoll = isOnlinePage() ? seededRolls(`dungeon:${dfLocation?.dungeon?.recordElement?.header?.locationId ?? 'probe'}|loot:${lootPiles.length}|icon`) : Math.random;
-        const record = isFixed ? m.record : RANDOM_TREASURE_ICONS[Math.floor(iconRoll() * RANDOM_TREASURE_ICONS.length)];
-        // AUDIT 23 (items-1): LootTables.cs:229/:237 pass the PLAYER's gender; AUDIT 24 (wave 43): the PILE trio
-        // (LootTables.GenerateLoot:147-159); LR1: a pile rolls at its DUNGEON's tier - one home since WORLD8
-        // (rollPileItems), which the hour's respawn rolls again
-        // PARTY-LOOT: online a pile is the room's - its base, composed once its terms come - and until then it holds NOTHING
-        // (UNBORN), so no reader this player's own roll could reach (LOOT11's line of light, the save) finds one
-        const items = onlineRoom() ? [] : rollPileItems();
-        if (_wildDungeon && !onlineRoom()) wildPileMore(items, rollPileItems, _wildRing);   // WILD1: the open zone's ring - its share of a second roll
-        if (!onlineRoom()) seaPileMore(items, dfLocation);   // SEA-SET: an isle's ruin of the deep - the Tidemail's share, last
-        const stopKey = isRandom ? `${bi}:${m.position}` : null;   // LW14: a company's stop
-        if (stopKey && _deepCleared.has(stopKey)) items.length = 0;   // LW14: a pile a company passed, picked over
-        lootPiles.push({ pos: [m.x + b.originX, m.y, m.z + b.originZ], record, items, isFixed, batch: null });
-        if (stopKey) lootPiles[lootPiles.length - 1].stopKey = stopKey;
-      }
-    }
+  for (const { marker: m, pos, isFixed, stopKey } of lootPileMarkers(dungeon.blocks)) {
+    // PARTY-LOOT: online, the picture a random pile wears is the room's too - drawn off its place in the room (every
+    // client builds the same piles in the same order), so no two players see two different bags on one marker
+    const iconRoll = isOnlinePage() ? seededRolls(`dungeon:${dfLocation?.dungeon?.recordElement?.header?.locationId ?? 'probe'}|loot:${lootPiles.length}|icon`) : Math.random;
+    const record = isFixed ? m.record : RANDOM_TREASURE_ICONS[Math.floor(iconRoll() * RANDOM_TREASURE_ICONS.length)];
+    // AUDIT 23 (items-1): LootTables.cs:229/:237 pass the PLAYER's gender; AUDIT 24 (wave 43): the PILE trio
+    // (LootTables.GenerateLoot:147-159); LR1: a pile rolls at its DUNGEON's tier - one home since WORLD8
+    // (rollPileItems), which the hour's respawn rolls again
+    // PARTY-LOOT: online a pile is the room's - its base, composed once its terms come - and until then it holds NOTHING
+    // (UNBORN), so no reader this player's own roll could reach (LOOT11's line of light, the save) finds one
+    const items = onlineRoom() ? [] : rollPileItems();
+    if (_wildDungeon && !onlineRoom()) wildPileMore(items, rollPileItems, _wildRing);   // WILD1: the open zone's ring - its share of a second roll
+    if (!onlineRoom()) seaPileMore(items, dfLocation);   // SEA-SET: an isle's ruin of the deep - the Tidemail's share, last
+    if (stopKey && _deepCleared.has(stopKey)) items.length = 0;   // LW14: a pile a company passed, picked over
+    lootPiles.push({ pos, record, items, isFixed, batch: null });
+    if (stopKey) lootPiles[lootPiles.length - 1].stopKey = stopKey;
   }
 
   const flatAnims = new FlatAnimator();   // FA1
@@ -4408,7 +4331,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const b = sdRemnant ? sdRemnant.target() : opts.gateBoss?.() ?? null;   // SD8c: in the Hour, the Brass Remnant
     if (!b || !b.entity || !Array.isArray(b.feet) || !(b.height > 0) || !(b.radius > 0)) return null;
     b.entity.warded = !!b.warded;   // AUDIT SETS L4: his ward on his stand-in too - a blow it turns spends no set power (sigilSetPowers.js setBlow)
-    if (!b.entity.bossTraits && giveBossTraits(b.entity, relayBossTraits(b.entity.name, b.mobile), { own: false })) hudText.add(bossTraitsMetLine(b.entity.name ?? '', bossTraitWords(b.entity)));   // BOSS-TRAITS: the striker's traits on him, the same on every machine - said once
+    if (!b.entity.bossTraits && giveBossTraits(b.entity, relayBossTraits(b.entity.traitsKey ?? b.entity.name, b.mobile), { own: false })) hudText.add(bossTraitsMetLine(b.entity.name ?? '', bossTraitWords(b.entity)));   // BOSS-TRAITS: the striker's traits on him, the same on every machine - said once
     return {
       boss: true, dead: false, entity: b.entity, mobileType: b.mobile ?? null, warded: !!b.warded,
       ai: { feet: b.feet, yaw: b.yaw ?? 0, height: b.height, radius: b.radius, centreOffset: b.height / 2, isHostile: true },
@@ -4432,10 +4355,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return out;
   }
   /** A blow's number on a crystal, out to the relay through the court's door; answers whether it went. */
-  const landOnCrystal = (cr, damage, r) => { damage += takeOwed(cr.entity); return isDelveCrystal(cr.crystal) ? delve.hit(cr.crystal, damage, r) : sdRemnant ? sdRemnant.heartHit({ c: cr.crystal, d: damage, r }) : !!opts.onCrystalHit?.({ c: cr.crystal, d: damage, r }); };   // SD8c: a Heart's, to the realm; OPEN-HAND: and the follow-up the blow owes
+  const landOnCrystal = (cr, damage, r) => { damage += takeOwed(cr.entity); return isDelveCrystal(cr.crystal) ? delve.hit(cr.crystal, damage, r) : sdRemnant ? sdRemnant.heartHit(bossSwing({ c: cr.crystal, d: damage, r }, playerWeapon)) : !!opts.onCrystalHit?.(bossSwing({ c: cr.crystal, d: damage, r }, playerWeapon)); };   // SD8c: a Heart's, to the realm; OPEN-HAND: and the follow-up the blow owes
   /** A swing of mine that met a crystal: the glass rings (the court voices it - scenes/gate/gateCourt.js), the number out. */
   function swingOnCrystal(cr, damage) {
-    if (damage > 0) landOnCrystal(cr, damage, HIT_KINDS.Melee);
+    if (damage > 0 || bossServed()) landOnCrystal(cr, damage, HIT_KINDS.Melee);   // a miss too, where the game server rolls the swing whole
     playerWeaponHitEntity(playerEntity, cr.entity, { mobileType: null });
   }
   // ═══ WB11c: HIS HOST, MET ═════════════════════════════════════════════════════════════════════════════════════════
@@ -4459,7 +4382,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return out;
   }
   /** A blow's number on one of his host, out to the relay through the court's door; answers whether it went. */
-  const landOnHost = (hb, damage, r, tick = false) => { damage = (r === HIT_KINDS.Melee || r === HIT_KINDS.Shaft ? bossStrikeAt(hb.entity, damage, r === HIT_KINDS.Shaft ? 'arrow' : 'melee', r === HIT_KINDS.Melee ? playerWeapon.strikingWeapon : null, null, false, (n) => hurtPlayer(n)) : damage) + bossStrikeAt(hb.entity, takeOwed(hb.entity), 'melee', playerWeapon.strikingWeapon, null, false, null); return markHostStruck(hb, sdRemnant ? sdRemnant.echoHit({ i: hb.host, d: damage, r }) : !!opts.onHostHit?.({ i: hb.host, d: damage, r, tick })); };   // SD8c: an Echo's, to the realm; STAND-IN-BAR (AUDIT KETCH II): a blow that went marks it for the target bar; OPEN-HAND: and the follow-up the blow owes; AUDIT WORLD-EVENTS L5-4: a lord's traits on my swing and my shaft (a spell's claim is resisted in standInSpell.js onBody); L2-2: and the owed blow
+  const landOnHost = (hb, damage, r, tick = false) => { damage = (r === HIT_KINDS.Melee || r === HIT_KINDS.Shaft ? bossStrikeAt(hb.entity, damage, r === HIT_KINDS.Shaft ? 'arrow' : 'melee', r === HIT_KINDS.Melee ? playerWeapon.strikingWeapon : null, null, false, (n) => hurtPlayer(n)) : damage) + bossStrikeAt(hb.entity, takeOwed(hb.entity), 'melee', playerWeapon.strikingWeapon, null, false, null); return markHostStruck(hb, sdRemnant ? sdRemnant.echoHit(bossSwing({ i: hb.host, d: damage, r }, playerWeapon)) : !!opts.onHostHit?.(bossSwing({ i: hb.host, d: damage, r, tick }, playerWeapon))); };   // SD8c: an Echo's, to the realm; STAND-IN-BAR (AUDIT KETCH II): a blow that went marks it for the target bar; OPEN-HAND: and the follow-up the blow owes; AUDIT WORLD-EVENTS L5-4: a lord's traits on my swing and my shaft (a spell's claim is resisted in standInSpell.js onBody); L2-2: and the owed blow
   /** Its middle, where a blow on it sounds and splashes. */
   const hostChest = (hb) => [hb.ai.feet[0], hb.ai.feet[1] + hb.ai.centreOffset, hb.ai.feet[2]];
   /** A swing of mine that met one of his host (resolveHit's own verdict and number): a zero blow's parry as its mobile
@@ -4467,6 +4390,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   function swingOnHost(hb, damage, lookDir) {
     if (hb.entity.warded) wardTurns(hb);   // FIELD BUGS 2026-10-18f TURNED-BLOW: a blow its referee turns whole (the Spire's - scenes/eliteGates/egFight.js turnStandIn) rings off it as his ward does: no blood, nothing sent
     else if (damage <= 0) {
+      servedMiss(0, landOnHost, hb, HIT_KINDS.Melee);   // the game server rolls the swing whole: a miss here is its to roll
       const snd = zeroDamageHitSound({ weapon: playerWeapon.strikingWeapon, arrowHit: false, parrySounds: !!ENEMY_BASICS[hb.mobileType]?.parrySounds, roll: Math.random() });
       if (snd?.at === 'enemy') audio.play3d(snd.sound, hostChest(hb), 1.1, { maxDistance: 24 });
       else if (snd) audio.playOneShot(snd.sound, 1.1);
@@ -4529,13 +4453,14 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   function landOnBoss(boss, damage, r) {
     damage += bossStrikeAt(boss.entity, takeOwed(boss.entity), 'melee', playerWeapon.strikingWeapon, null, false, null);   // AUDIT WORLD-EVENTS L2-2: resisted as the swing it follows was; FIELD BUGS 2026-10-12g OPEN-HAND: Open Hand's second blow (Many Endings' echo) in the blow's one claim
     if (boss.warded) { wardTurns(boss); return false; }
-    return sdRemnant ? sdRemnant.hit({ d: damage, r }) : !!opts.onBossHit?.({ d: damage, r });   // SD8c: the Remnant's, to the realm
+    return sdRemnant ? sdRemnant.hit(bossSwing({ d: damage, r }, playerWeapon)) : !!opts.onBossHit?.(bossSwing({ d: damage, r }, playerWeapon));   // SD8c: the Remnant's, to the realm
   }
   /** A swing of mine that met him (resolveHit's own verdict and number): the ward's ring, a zero blow's parry - he parries
    *  as his mobile does - or the hit's sound and splash at him and the number out; OnWeaponHitEntity either way. */
   function swingOnBoss(boss, damage, lookDir) {
     if (boss.warded) wardTurns(boss);
     else if (damage <= 0) {
+      servedMiss(0, landOnBoss, boss, HIT_KINDS.Melee);   // the game server rolls the swing whole: a miss here is its to roll
       const snd = zeroDamageHitSound({ weapon: playerWeapon.strikingWeapon, arrowHit: false, parrySounds: !!ENEMY_BASICS[boss.mobileType]?.parrySounds, roll: Math.random() });
       if (snd?.at === 'enemy') audio.play3d(snd.sound, bossChest(boss), 1.1, { maxDistance: 24 });
       else if (snd) audio.playOneShot(snd.sound, 1.1);
@@ -4616,8 +4541,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const grunt = playerAttackGrunt(playerEntity, false, Math.random);   // explicit: this path's resolveHit rides Math.random too (no injected seam here)
     if (grunt && grunt.clip >= 0) audio.playOneShot(grunt.clip, 1, 1 + grunt.pitchLift);   // AUDIT 58: FPSWeapon.cs:316-319's lift
     { const v = lycanthropeAttackVoice(playerEntity, Math.random); if (v != null) audio.playOneShot(v, 1); }   // V4: OnWeaponHitEntity's transformed voice (10% attack / 20% bark)
-    for (const { foe, damage } of playerWeapon.resolveHit(live, playerEntity, canSee, Math.random, (f) => backstabChanceOf(playerEntity, !!f._backFacing, f), (l) => hudText.add(l),
-      (f, pt) => poisonFoe(f, pt))) {   // C2-slice (combat-11): the player's poisoned blade infects its victim; WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
+    for (const { foe, damage } of servedSwings(playerWeapon, [live, playerEntity, canSee, Math.random, (f) => backstabChanceOf(playerEntity, !!f._backFacing, f), (l) => hudText.add(l),
+      (f, pt) => poisonFoe(f, pt)], _foesFrom, isRoomFoe, foes, lookDir, hitEffects, hurtPlayer, _ecvT)) {   // a foe the game server rolls is reached and kept for its verdict (gsBlowHost.js)   // C2-slice (combat-11): the player's poisoned blade infects its victim; WORLD6b-iii(e): through the one poison door (a puppet's rides the hit)
       if (foe === boss) { hitEnemy = true; swingOnBoss(boss, damage, lookDir); continue; }   // WB4b: his own arm - nothing of a foe's door is his
       if (foe.crystal != null) { hitEnemy = true; swingOnCrystal(foe, damage); continue; }   // WB9c: a crystal's own - no blood, no foe's door
       if (foe.host != null) { hitEnemy = true; swingOnHost(foe, damage, lookDir); continue; }   // WB11c: one of his host's own - its blood, no foe's door
@@ -4632,7 +4557,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // WeaponManager.cs:609-615, the zero-damage arm. The old code
         // played :483's WALL pair (Hit2/Parry6), a branch DFU's own
         // comment marks "not in classic".
-        const snd = zeroDamageHitSound({
+        const snd = servedSwingHeld(foe) ? null : zeroDamageHitSound({   // a foe the game server rolls: its hit or miss sounds at the verdict
           weapon: playerWeapon.strikingWeapon, arrowHit: false,   // DISC10-E: :611's strikingWeapon - the hand's item, null for the beast's claws
           parrySounds: !!ENEMY_BASICS[foe.mobileType]?.parrySounds, roll: Math.random(),
         });
@@ -4660,8 +4585,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         bloodCentre(foe.ai.feet, foe.ai.height), null, bloodHit(damage, foe.entity, { fromPlayer: true, weapon: playerWeapon.strikingWeapon, swing: playerWeapon.machine?.state, forward: lookDir }));   // BLOOD1b: the blow drives the ladder, and only a PLAYER'S warhammer takes the heavy branch
       // C2-slice (combat-17): a damaged CLASS foe cries out 40% of
       // the time (heavyDamage = a quarter of max health in one hit).
-      const pain = enemyPainVoice(foe, damage);
-      if (pain && pain.clip >= 0) audio.play3d(pain.clip, [foe.ai.feet[0], foe.ai.feet[1] + 0.9, foe.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + pain.pitchLift });   // AUDIT 58: EnemySounds.cs:172-175
+      playFoeVoice(audio, foe, enemyPainVoice(foe, damage), monsterVolume);
       damageFoe(foe, damage, playerFeet, lookDir, { weapon: playerWeapon.strikingWeapon });   // C15: the attack ray knocks back; rigs also stagger (HurtFront/Back); TELL1: the blow's weapon weighs it on a wind-up's poise
       playerWeaponHitEntity(playerEntity, foe.entity, { mobileType: foe.mobileType });   // DISC10-D H1: OnWeaponHitEntity, after DecreaseHealth and HandleAttackFromSource (WeaponManager.cs:627-635) - every connect, the zero-damage one too
     }
@@ -4770,6 +4694,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     missiles.length = 0;
     _pendingCasts.length = 0;
   }
+  const _shaftDeps = { _weighHit, hurtPlayer, say: (l) => hudText.add(l), minutes: classicMinutesRef };   // a foe's shaft on me (foeShaft.js)
   function updateMissiles(dt, playerFeet, playerHeight = CAPSULE_HEIGHT) {
     while (_pendingCasts.length) { const c = _pendingCasts.shift(); fireCast(c.index, c.origin); }
     syncStuckArrowDraws(droppedLoot, dynamicDraws, _stuckDraws, stuckArrowMesh);   // STUCK-ARROWS: before the no-missile return - a stuck shaft outlives every flight
@@ -4842,7 +4767,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         if (m.draw && m.draw.object) m.draw.object.matrix = arrowMatrix(m);
         // SPELLFX1: A PEER'S SHAFT, DRAWN - it stops on me or a foe and applies nothing (their game dealt it)
         if (m.visual) {
-          if ((playerFeet && missileHitsCapsule(m.pos, playerFeet, playerHeight, PLAYER_BODY_RADIUS)) || foes.some((f) => !f.dead && missileHitsFoe(m.pos, f))) retireMissile(m);
+          if (drawnShaftStops(m, foes, playerFeet, playerHeight)) retireMissile(m);
           continue;
         }
         if (m.fromPlayer) {
@@ -4854,7 +4779,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           const boss = struckBy(gateBossBody()) ? null : gateBossBody();
           if (boss && missileHitsCapsule(m.pos, boss.ai.feet, boss.ai.height, boss.ai.radius, _from)) {
             if (boss.warded) { wardTurns(boss); reportPlayerAttack({ hit: true, damage: 0, target: boss.entity }); }   // AUDIT FB1018f L3-7: a shaft his ward turns says "Warded", as a swing's formula does on his stand-in (WB13d)
-            else playerArrowHitFoe(m, boss, { playerEntity, playerWeapon, playerFeet, audio, hitEffects, say: (l) => hudText.add(l), dealDamage: (t, d) => landOnBoss(boss, bossStrikeAt(boss.entity, d, 'arrow', null, null, false, (n) => hurtPlayer(n)), HIT_KINDS.Shaft) });   // BOSS-TRAITS: resisted, its thorns at me
+            else if (!(playerArrowHitFoe(m, boss, { playerEntity, playerWeapon, playerFeet, audio, hitEffects, say: (l) => hudText.add(l), dealDamage: (t, d) => landOnBoss(boss, bossStrikeAt(boss.entity, d, 'arrow', null, null, false, (n) => hurtPlayer(n)), HIT_KINDS.Shaft) }) > 0) && bossServed()) landOnBoss(boss, 0, HIT_KINDS.Shaft);   // BOSS-TRAITS: resisted, its thorns at me; a shaft that missed here is the game server's to roll where it rolls them
             if (!boss.warded && techniquePierces(m, boss)) continue;
             retireMissile(m);
             continue;
@@ -4871,7 +4796,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           const cr = gateCrystalBodies().find((q) => !struckBy(q) && missileHitsCapsule(m.pos, q.ai.feet, q.ai.height, q.ai.radius, _from));   // TECH1: a piercing shot flies on through a crystal it has struck (AUDIT TECH1: and meets the next one under it, overlapping)
           if (cr) {
             // AUDIT WB11 W2: no backstab - a crystal faces nowhere (its `yaw` 0 made every shaft from its -z side one)
-            playerArrowHitFoe(m, cr, { playerEntity, playerWeapon, playerFeet: null, audio, hitEffects: null, say: (l) => hudText.add(l), dealDamage: (t, d) => landOnCrystal(cr, d, HIT_KINDS.Shaft) });
+            servedMiss(playerArrowHitFoe(m, cr, { playerEntity, playerWeapon, playerFeet: null, audio, hitEffects: null, say: (l) => hudText.add(l), dealDamage: (t, d) => landOnCrystal(cr, d, HIT_KINDS.Shaft) }), landOnCrystal, cr, HIT_KINDS.Shaft);   // a shaft that missed here is the game server's to roll where it rolls them
             if (techniquePierces(m, cr)) continue;
             retireMissile(m);
             continue;
@@ -4882,7 +4807,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
             // AUDIT WB11 W2: no backstab, as no swing on one has (its `yaw` 0 is no facing - every shaft from its -z side was
             // a backstab, x3 and a Backstabbing use); W5: its blood laddered against its own whole (`bloodOf`)
             if (hb.entity.warded) { wardTurns(hb); reportPlayerAttack({ hit: true, damage: 0, target: hb.entity }); }   // FIELD BUGS 2026-10-18f TURNED-BLOW: a shaft its referee turns whole rings off it, as his ward turns one - AUDIT FB1018f L3-7: and says its word, as a swing's formula does on the same stand-in ("No footing", "Warded")
-            else playerArrowHitFoe(m, hb, { playerEntity, playerWeapon, playerFeet: null, audio, hitEffects, say: (l) => hudText.add(l), dealDamage: (t, d) => landOnHost(hb, d, HIT_KINDS.Shaft) });
+            else servedMiss(playerArrowHitFoe(m, hb, { playerEntity, playerWeapon, playerFeet: null, audio, hitEffects, say: (l) => hudText.add(l), dealDamage: (t, d) => landOnHost(hb, d, HIT_KINDS.Shaft) }), landOnHost, hb, HIT_KINDS.Shaft);   // and here
             if (!hb.entity.warded && techniquePierces(m, hb)) continue;
             retireMissile(m);
             continue;
@@ -4916,7 +4841,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
               // equipment-break line, the hit sound before the pain
               // voice, the recoverable Arrow - is that function's own
               // body now, verbatim.
-              playerArrowHitFoe(m, f, {
+              (gsLandsShaft(f, _foesFrom, isRoomFoe) ? servedShaftHit : playerArrowHitFoe)(m, f, {   // a foe the game server rolls: its shaft's hit plays at the verdict (gsBlowHost.js)
                 playerEntity, playerWeapon, playerFeet,
                 dealDamage: (t, d) => damageFoe(t, d, lastPlayerFeet, m.dir, { kind: 'arrow', weapon: m.weapon ?? null }),   // AUDIT FEUD 2: the bow (a metal weakness rides to the host)   // WORLD2: the kind rides the hit; C15: arrows knock along their flight; MT-iv: the player arm keys on the feet, so an arrow kill reverts a struck ally too
                 audio,
@@ -4966,11 +4891,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           }
           if (struckFoe && struckFoe === m.aimFoe) {
             const af = m.aimFoe;
-            if (m.shooterFoe && foeDeps) {
+            if (m.shooterFoe && foeDeps && !_dled?.maul(m.shooterFoe, af, m)) {   // a held foe's shaft at a foe is the server's to roll
               applyDamageToNonPlayer(m.shooterFoe, af, {
                 weapon: m.weapon, direction: m.dir, bowAttack: true, rolls: Math.random,
                 calculateAttackDamage: foeDeps.calculateAttackDamage,
-                dealDamage: (tt, d) => tt.hurtFromFoe?.(d, m.dir, m.shooterFoe ?? null),
+                dealDamage: (tt, d) => tt.hurtFromFoe?.(d, m.dir, m.shooterFoe ?? null, 'arrow'),
                 audio, hitEffects,
                 // AUDIT 58: FormulaHelper.cs:691-696 has NO player gate -
                 // a poisoned foe blade doses the foe it strikes, on DFU's
@@ -4988,42 +4913,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
             addItem(af.entity.items ??= [], bowDamageArrow());   // MAC-N1: minted, not a bare literal
             retireMissile(m);
           } else if (struckPlayer && !m.aimFoe) {
-            const shooter = m.shooterFoe;
-            // C2-slice (AUDIT 23 combat-10): an arrow reaching the
-            // player rides the same ApplyDamageToPlayer the melee
-            // swing does (BowDamage :141) - so the Dodging tally
-            // fires here too, hit roll or no.
-            tallySkill(playerEntity, SKILLS.Dodging, 1);
-            const dmg = foeDeps && shooter ? _weighHit(shooter, foeDeps.calculateAttackDamage(shooter.entity, playerEntity, {
-              weapon: m.weapon,   // AUDIT 18: target group derived from the entity (isPlayer -> Humanoid)
-              blowInfo: m.aimed ? aimedBlowInfo(m) : null,   // TELL6d: an aimed shot's x1.4
-              onInflictPoison: (att, tgt, pt) => inflictPoison(playerEntity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) }),   // S19b: poisoned arrows
-              say: (l) => hudText.add(l),   // C-slice
-            })) : 0;   // PSCALE1: an arrow as a blow is - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
-            hurtPlayer(dmg);
-            // AUDIT 24 (wave 46): an enemy ARROW reaches the player
-            // through BowDamage -> ApplyDamageToPlayer ->
-            // SendDamageToPlayer, exactly as a melee blow does - so it
-            // owes the same three things. This site did NONE of them:
-            // no hit sound (world.js's equivalent has always played
-            // one), no flash, no cry. The weapon is a bow, so it is
-            // PlayWeaponHitSound's family, NOT PlayArrowSound - which
-            // has no sender anywhere in the DFU tree and is dead.
-            if (dmg > 0) {
-              audio.playOneShot(hitSoundFor(m.weapon), PLAYER_HIT_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:330-344 - the blow that lands ON the player is volumeScale 1, not EnemySounds' 1.1
-              flashPlayerDamage(dmg);   // BA1: RemoveHealth carries the amount
-              playPlayerVoice(audio, playerPainVoice(playerEntity, dmg));
-            } else if (m.shooterFoe) {
-              // AUDIT 26 F053: ApplyDamageToPlayer's else arm rings
-              // PlayMissSound on the ENEMY's own source
-              // (EnemyAttack.cs:297-298) - the port's melee arm has
-              // this else and the arrow arm did not, so a dodged
-              // arrow was silent.
-              const sf = m.shooterFoe;
-              audio.play3d(enemyMissSound(m.weapon), [sf.ai.feet[0], sf.ai.feet[1] + 0.9, sf.ai.feet[2]], 1, { maxDistance: 16 });
-            }
-            addItem(playerEntity.items, bowDamageArrow());   // MAC-N1: minted, not a bare literal
-            surfacePlayer();
+            foeShaftOnPlayer(m, foeDeps, _shaftDeps);
             retireMissile(m);
           } else if (struckPlayer || struckFoe) {
             retireMissile(m);   // :669 refused the damage - the shaft is spent on the body it met, and no Arrow is recovered (:145-147 rides BowDamage, which never ran)
@@ -5120,8 +5010,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (p.cast != null) {
         // GRANT0 (bible/11-Multiplayer/Spawn-Grants.md section 8): a spell its kind casts at its owner's level (a copy is
         // built at MINE), never from a paralysed copy - the record named any spell in SPELLS.STD (the street's AUDIT WORLD6b-iii(a) B1/A4)
-        const sp = f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
-        if (sp) castEnemySpell(f, sp, true); else f._castPending = true;
+        // The game server lands its foes' spells by a `harm` frame (servedFoeBlow): its stream's cast is the one-shot, and a missile drawn.
+        const sp = !gsRollsFoe(f, _foesFrom, isRoomFoe) && f._pupMine && !entityIsParalyzed(f.entity) && enemySpellIndices(f.entity, f.streamedLevel ?? f.entity.level).includes(p.cast) ? (spellsByIndex?.get(p.cast) ?? null) : null;
+        if (sp) castEnemySpell(f, sp, true); else f._castPending = castOneShot(f, gsRollsFoe(f, _foesFrom, isRoomFoe) ? spellsByIndex?.get(p.cast) : null, magic, f._pupMine ? foeDeps?.PLAYER_TARGET : peerCandidate(f._pupTarget), lastPlayerFeet, lastPlayerHeight);
         p.cast = null;
       }
     } else { f.ai.moving = false; f.ai.hurtKnock = false; }
@@ -5442,6 +5333,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // through its owner, hunting every player there, handed at a door out or a death to the player nearest it, and gone
   // with an owner that left without a word (only a shared quest's orphan is adopted, the cell's law).
   let _ownSeq = 0, _ownFrameSeq = 0, _ownGen = 0;
+  // The loose stands the game server holds (scenes/gsDungeonLed.js): numbered on this lane, so a party member's page
+  // finds its puppet of one by the same number.
+  const _dled = createDungeonLed(foes, (f) => (f._ownSeq ??= ++_ownSeq), damageFoe, resolveFoeMelee, isRoomFoe, hitEffects);   // and the room's foes, which my held ally fights by the server's rolls
   /** GRANT4: the grants' host (scenes/grantHost.js) while a session is open, else null - the own lane's stands' grants.
    *  Called `grants?.()`: the own lane's source pins mount its doors alone, without it. */
   function grants() { return opts.grants?.() ?? null; }
@@ -5817,6 +5711,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const r = validFoeRecord(raw);
     if (!r) return;
     if (grants?.()?.statsRefused?.(f._ownFrom ?? _foesFrom, { ...r, t: r.t ?? f.mobileType, l: r.l ?? f.streamedLevel }, { lane: 'dungeon' })) return;   // FOE-BOUNDS (section 19): a host's word no builder could give is not applied - my copy stands as it was, never rescaled
+    calmPuppet(f, r, f._ownFrom ?? _foesFrom);   // a game server's word on a calm foe, on every puppet its accepted frames reach
     if (f._mwWire) applyWireLook(f, r);   // AUDIT MW-NPC II K3: a puppet's owner's seed (a layout copy's is its layout point's, every machine's)
     const p = f._pup ?? (f._pup = { feet: [f.ai.feet[0], f.ai.feet[1], f.ai.feet[2]], yaw: f.ai.yaw, moving: false, hurt: false, hurtUntil: 0, strike: null, a: null, target: null, c: null, cast: null });
     if (typeof r.g === 'string') p.target = r.g;   // WORLD3: whose blow this puppet's is
@@ -5852,8 +5747,9 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (r.d === 1 && !f.dead && r.v != null && r.v === (opts.selfId?.() ?? null)) sayEnemyDied((l) => hudText.add(l), f.mobileType, f.entity);
     // STRIKE-SHARED: MY SOUL TRAP WAS ON IT AS IT FELL - the soul is mine to roll for, into my own pack, as
     // EnemyEntity.AttemptSoulTrap rolls it at the kill (the gate court's own arm, WBX7), with no tether: the foe fell on
-    // its runner's machine. Once, and only on a foe I sent a trap to - the name alone fills no gem of mine unasked.
-    if (r.d === 1 && !f.dead && r.j !== undefined && f._trapSent && r.j === (opts.selfId?.() ?? null)) {
+    // its runner's machine. Once, and only on a foe I sent a trap to - the name alone fills no gem of mine unasked - or
+    // on a foe the game server runs, which rolls my trap there (`q` 100 or 0); where my home holds the rules, it fills the gem.
+    if (r.d === 1 && !f.dead && r.j !== undefined && (f._trapSent || (f._ownFrom ?? _foesFrom) === GS_FOE_OWNER) && r.j === (opts.selfId?.() ?? null) && !soulLeftToHome((f._ownFrom ?? _foesFrom) === GS_FOE_OWNER)) {
       f._trapSent = false;
       const res = attemptSoulTrap({ activeEffects: [{ kind: 'soulTrap', chance: r.q }] }, f.mobileType, playerEntity.items ?? [], Math.random());
       if (res.alert && SOUL_TRAP_TEXT[res.alert]) hudText.add(SOUL_TRAP_TEXT[res.alert]);
@@ -5942,8 +5838,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (dmg > 0) {
       audio.play3d(hitSoundFor(null), f.ai.feet, ENEMY_HIT_VOLUME, { maxDistance: 16 });
       hitEffects?.showBloodSplash(ENEMY_BASICS[f.mobileType]?.bloodIndex ?? 0, bloodCentre(f.ai.feet, f.ai.height), null, bloodHit(dmg, f.entity));   // BLOOD1b: a peer's blow is still a blow
-      const pain = enemyPainVoice(f, dmg);
-      if (pain && pain.clip >= 0) audio.play3d(pain.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + pain.pitchLift });
+      playFoeVoice(audio, f, enemyPainVoice(f, dmg), monsterVolume);
     }
     if (pt != null) inflictPoison(f.entity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) });   // WORLD6b-iii(e): the dose lands on the host's foe as FormulaHelper lands it - inside the blow, before the health moves, the foe's own saving throw rolled here; AUDIT WORLD6b-iii(e) A3: on the striker's word, whatever the number
     damageFoe(f, dmg, at, dir, { fromPlayer: true, peer: true, kind, peerId: id, whole: data.z === 1, ...(data.wc != null ? { wc: hitClassOf(data) } : {}) });   // AUDIT PSCALE1 DOORS-1: a joiner's kill is a kill; TELL8: its blow's class
@@ -6002,6 +5897,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         f._swingSeq = f.attack?.swingSeq ?? 0;
         if (f.mobile) { f.mobile.doMeleeDamage = false; f.mobile.shootArrow = false; }   // WORLD2 dropped unconsumed: no blow from a puppet's last frame on the first live one
         f._castPending = false;
+        handBackCalm(f, _foesFrom);
       }
       // AUDIT WORLD3 D3: the OFF direction forgot the motor's target, and nothing on a puppet ever writes it again -
       // so a stale PEER candidate sat in ai.target and updateMissiles minted a streamed cast's aimFoe from it, which
@@ -6236,7 +6132,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  this player's bonus settled beside it (never said). An OPEN says nothing: the base is every client's already, so
    *  WORLD4's claim has nothing to claim. Unborn, there is nothing to say. */
   function sayRoomWord(canon, claim) {
-    if (claim || !_roomState.has(canon) || _lootUnreadable.has(canon)) return false;
+    if (claim || !_roomState.has(canon) || _lootUnreadable.has(canon)) return claim && roomOpened(canon);   // an open asks the game server for this player's bonus, where it judges the room
     const h = roomBaseHolder(canon);
     if (h) settleRoomBonus(canon, holderList(h));
     roomSettle(canon);   // the takes and the puts since its last compose: judged here (the host's), claimed of the host (anyone else's)
@@ -6329,16 +6225,15 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     });
   }
   let _respawnSweptAt = -Infinity;
-  const RESPAWN_BURST = 4;   // AUDIT WORLD7/8 B9: rebuilds a sweep tick starts (each awaits its art and mints a batch)
   /** WORLD8: the sweep, once a second - the HOST rebuilds its layout's foes dead past the hour (the stream carries the
    *  rest); every client forgets the containers the room emptied past the hour and rolls its piles again. Offline the
    *  clock answers null and nothing is due (a save keeps its dead, DFU's own). */
   function respawnSweep(nowSeconds) {
-    if (nowSeconds - _respawnSweptAt < 1) return;
+    if (nowSeconds - _respawnSweptAt < RESPAWN_SWEEP_S) return;
     _respawnSweptAt = nowSeconds;
     const now = _wallNow();
     if (now == null) return;
-    if (_authority) { let n = 0; for (let i = 0; i < Math.min(_layoutFoes, foes.length) && n < RESPAWN_BURST; i++) { const f = foes[i]; if (f?.dead && respawnDue(f._diedAt, now) && respawnFoe(i)) n++; } }   // B9: a room cleared in one sitting comes back over a few seconds, not in one
+    if (_authority) sweepRespawns(foes, _layoutFoes, (foe) => respawnDue(foe._diedAt, now), respawnFoe);   // the game server stands its foes again by this same sweep (game-server/src/foes.js)
     for (const canon of [..._lootSeen]) {
       if (canon === _lootOpenKey) continue;   // a window I have open is mine until I close it (AUDIT WORLD4 C1); AUDIT WORLD7/8 C6: asked before the room's word is forgotten
       if (!respawnDue(_lootAt.get(canon), now)) continue;
@@ -6367,17 +6262,18 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  ever, so a build that cannot succeed on this machine must stop being asked. Cleared by a rebuild that lands. */
   const _retypeFails = new Map();
   const RETYPE_TRIES = 3;
-  async function retypeFoe(i, mobileType, gender = null, { anyFoe = false, at = null } = {}) {
+  async function retypeFoe(i, mobileType, gender = null, { anyFoe = false, at = null, ...build } = {}) {
     const f = foes[i];
     // AUDIT WORLD3 E3: the same guard buildFoeAt uses. ENEMY_BASICS[39] exists with maleTexture 0, so both build
     // branches skip it, the fallback flat runs, stand() is never called and the retry fires again on every frame of
     // the stream - pushing a dead entry into the build-time-only flatGroups map each time, for ever.
     // OH-E: `anyFoe` - There's a Hole in the Bottom of the Ocean's ApplyEnemySettings reaches a spawned foe too, and
-    // `at` stands the new body where the old one is (AlignToGround from its own place), not at its marker.
+    // `at` stands the new body where the old one is (AlignToGround from its own place), not at its marker. The rest
+    // goes to the build as it is, such as a `keep` that drops the new body (buildFoeAt's stand).
     if (!f || (!anyFoe && i >= _layoutFoes) || !f.src || _retyping.has(i) || !canStandFoe(mobileType)) return false;
     _retyping.add(i);
     try {
-      const rec = await buildFoeAt({ ...f.src, ...(at ?? {}), mobileType, gender: gender === 'female' || gender === 'male' ? gender : undefined }, true, { at: i });
+      const rec = await buildFoeAt({ ...f.src, ...(at ?? {}), mobileType, gender: gender === 'female' || gender === 'male' ? gender : undefined }, true, { ...build, at: i });
       const landed = !!rec && foes[i] === rec;
       // AUDIT RENOWN1 GAME-10: a LIVE foe stood again in another body (a joiner's copy rebuilt as the host's species) is
       // the same fight, and my blows on it still count; a dead one's rebuild (the stream's un-death, the hour's respawn)
@@ -6768,7 +6664,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     if (!striker || striker.dead || striker._ownFrom != null || isPuppetFoe(striker)) return null;
     const base = { dmg: Math.max(0, Math.round(Number(damage) || 0)), kind, ...(knockDir ? { d: [q3(knockDir[0]), q3(knockDir[1]), q3(knockDir[2])] } : {}) };
     if (foe.companion != null) return { ...base, fb: 1, ...(striker._ownSeq != null ? { sf: striker._ownSeq } : {}) };
-    if (striker.companion != null) return { ...base, al: 1, ...(striker._ownSeq != null ? { ac: striker._ownSeq } : {}) };
+    if (striker.companion != null) return { ...base, al: 1, ac: (striker._ownSeq ??= ++_ownSeq) };   // numbered at its first blow: a game server finds the companion by it
     return null;
   }
   /** AUDIT CC-E1: my companion's blow on the room's foe while another hosts it - to the host as an ally's (its foe turns on him). */
@@ -6912,6 +6808,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     // HandleAttackFromSource runs after it unconditionally (:630), so
     // a fully absorbed blow still knocks back and still turns the foe.
     damage = bossTakeAt(foe.entity, damage, _whole || bypassShield, bossClockS(), (l) => hudText.add(l), () => foeTitle(foe.entity, enemyDisplayName(foe.mobileType)) ?? '', { blow: fromPlayer || striker != null || kind !== 'melee', mine: fromPlayer });   // AUDIT WORLD-EVENTS L2-5 / L2-10   // BOSS-TRAITS: its curb, its ward, its wrath - where its health is
+    damage = _dled?.kept(foe, damage, kind, striker, fromPlayer, peer, round) ?? damage;   // a foe the game server holds takes only the server's numbers: this page's goes to the server
     const healthDamage = bypassShield ? damage : damageShieldPool(foe.entity, damage);
     // AUDIT PSCALE1 (Mac: "Whoever fights it"): every player's blow names a fighter - mine, and a joiner's through
     // applyHit - here where the host hears them all
@@ -6992,6 +6889,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       playRareDrop(audio, foe.ai.feet, foe.entity.items);   // LR3: the chime for a Rare or better on the body
       if (!_roomBody) stampWonWeapons(foe.entity.items, _sharedFoe(foe) ? fightN(foe) : 1);   // SIGIL1: the body's Magic+ weapons won online may carry a sigil; a bigger fight, better odds
       if (!_roomBody) raiseEnemyDeath(foe.entity, { luck: liveStat(playerEntity, 'luck'), by: foe._killedBy ?? null }); else egFindKill(foe.entity, foe._killedBy ?? null).catch(() => {});   // EG-E3: the striker the foes stream names (a joiner's kill is the joiner's find) - a room's body raises its death in the room's base, which the find never answers, so its kill asks here (PARTY-LOOT; systems/eliteGates/egFind.js); UL1: OnEnemyDeath (EnemyDeath.cs:139) - the kill, not the load's rewind. AUDIT VC6: the player's luck, which SURV2's food rolls against - this host keeps no loot stream of its own, so the roll stays Math.random as its spawn loot's is
+      _dled?.fell(foe);   // a loose stand the game server holds: its body's list is the server's, and never this page's roll
       return;
     }
     // C15 knockback (WeaponManager.WeaponDamage): WEAPON hits carry
@@ -7050,8 +6948,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   /** C2-slice (combat-17): the 20% enemy-class attack voice at the
    *  melee damage frame, whatever the outcome (MeleeDamage's tail). */
   function foeAttackVoice(f) {
-    const v = enemyAttackVoice(f);
-    if (v && v.clip >= 0) audio.play3d(v.clip, [f.ai.feet[0], f.ai.feet[1] + 0.9, f.ai.feet[2]], monsterVolume(), { maxDistance: 16, pitch: 1 + v.pitchLift });   // AUDIT 58: EnemySounds.cs:172-175
+    playFoeVoice(audio, f, enemyAttackVoice(f), monsterVolume);
   }
 
   /** MT-iv: MeleeDamage's TWO-ARM SPLIT (EnemyAttack.cs:199-209) -
@@ -7063,8 +6960,6 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   function resolveFoeMeleeVsFoe(f) {
     const t = f.ai.target;
     if (!foeDeps || !f.ai._armedTargeting || !t || foeDeps.isPlayerTarget(t)) return false;
-    const tf = t.ai.feet;
-    const fdx = tf[0] - f.ai.feet[0], fdz = tf[2] - f.ai.feet[2];
     // EnemyAttack.cs:191-194 - the metal drop runs BEFORE the reach
     // fork and before the weapon-vs-weaponless swap, so a Ghost or a
     // Lich takes the striker's hand-to-hand attack instead of the
@@ -7073,7 +6968,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const fwd = [Math.sin(f.ai.yaw), 0, Math.cos(f.ai.yaw)];   // transform.forward (:208)
     // AUDIT ARENA-LADDER: a telegraphed blow at a bout-mate (ai/tactics.js targetFeet) is decided by its shape and weighed
     // by it here, as at the player - its verdict spent on this swing, never left for a later one at me
-    if (blowConnects(f.ai, foeDeps.meleeHitConnects(f.ai._dist, f.ai.inSight, foeDeps.withinYaw(f.ai.yaw, fdx, fdz, foeDeps.MELEE_HIT_YAW_DEG)))) {
+    if (foeMeleeReaches(f.ai, t.ai.feet)) {
       applyDamageToNonPlayer(f, t, {
         weapon: wpn, direction: fwd, rolls: Math.random,
         calculateAttackDamage: foeDeps.calculateAttackDamage,
@@ -7092,17 +6987,19 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     return true;
   }
 
-  function resolveFoeMelee(f, playerFeet, { vsPlayer = false } = {}) {
-    if (!vsPlayer && resolveFoeMeleeVsFoe(f)) return;   // MT-iv: the ELSE arm is everything below
+  function resolveFoeMelee(f, playerFeet, { vsPlayer = false, served = null } = {}) {
+    if (!vsPlayer && (_dled?.maul(f, f.ai.target) || resolveFoeMeleeVsFoe(f))) return;   // MT-iv: the ELSE arm is everything below; a held foe's blow at a foe is asked of the server
     // WORLD3: a PEER target - the blow is the peer's to resolve (its puppet's damage frame, its own reach and stats);
     // here the swing's voice alone. vsPlayer: a puppet's blow at me, the player arm whatever the motor last held.
     if (!vsPlayer && f.ai.target?.isPeer) { foeAttackVoice(f); return; }
-    const hdx = playerFeet[0] - f.ai.feet[0], hdz = playerFeet[2] - f.ai.feet[2];
+    // The game server rolls the blows of the foes it streams: its `harm` frame lands each one here, as `served`.
+    if (vsPlayer && !served && f._ownFrom == null && _foesFrom === GS_FOE_OWNER) return;
+    if (!served && _dled?.swing(f)) return;   // a foe of the dungeon's own that the server holds: its blow at me is asked of the server, and lands as `served`
     // E4b: weapon vs weaponless per the DFU rule (EnemyAttack also
     // drops the weapon if the target is metal-immune to it - the
     // player has no minMetalToHit, so that gate is inert)
     const wpn = foeDeps.chooseEnemyWeapon(f.entity.weapon, ENEMY_BASICS[f.mobileType]);
-    if (!blowConnects(f.ai, foeDeps.meleeHitConnects(f.ai._dist, f.ai.inSight, foeDeps.withinYaw(f.ai.yaw, hdx, hdz, foeDeps.MELEE_HIT_YAW_DEG)))) {   // TACT4: a telegraphed blow's shape decides
+    if (served ? served.far : !foeMeleeReaches(f.ai, playerFeet)) {   // TACT4: a telegraphed blow's shape decides
       // C2-slice (combat-9): the out-of-reach whiff RINGS - the
       // else arm of MeleeDamage's reach fork plays the miss sound,
       // and the attack-voice roll still runs after the fork.
@@ -7116,7 +7013,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     tallySkill(foeDeps.playerEntity, SKILLS.Dodging, 1);
     // S18: the special-attack rider seam - monster weaponless hits
     // run OnMonsterHit per hit (disease/paralysis/fatigue)
-    const dmg = blowScaled(f.ai, _weighHit(f, foeDeps.calculateAttackDamage(f.entity, foeDeps.playerEntity, {   // TACT4: a telegraphed blow's weight
+    // A served blow's roll is the server's, its weight already on it; its riders go off here as the formula's would.
+    const rolled = (served ? servedRoll(served) : foeDeps).calculateAttackDamage(f.entity, foeDeps.playerEntity, {
       weapon: wpn,   // AUDIT 18: target group derived from the entity (isPlayer -> Humanoid)
       onMonsterHit: (att, tgt, hit) => onMonsterHit(att, tgt, hit, {
         currentDay: Math.floor(classicMinutesRef.value / MINUTES_PER_DAY), sinks: playerSinks,
@@ -7130,7 +7028,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // formulas clear the weapon's poison)
       onInflictPoison: (att, tgt, pt) => inflictPoison(foeDeps.playerEntity, pt, false, { currentMinute: Math.floor(classicMinutesRef.value) }),
       say: (l) => hudText.add(l),   // C-slice: equipment breaks speak
-    })));   // PSCALE1: harder for the players fighting it - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
+    });
+    const dmg = served ? rolled : blowScaled(f.ai, _weighHit(f, rolled));   // TACT4: a telegraphed blow's weight; PSCALE1: harder for the players fighting it - weighed once, so the flash and the cry below read what I took (AUDIT PSCALE1 DOORS-3)
     if (dmg > 0) audio.playOneShot(hitSoundFor(wpn), PLAYER_HIT_VOLUME);   // AUDIT 58: PlayerFootsteps.cs:330-344 - the blow that lands ON the player is volumeScale 1, not EnemySounds' 1.1
     // C2-slice (combat-9): a connected attack that LOST the roll
     // rings the miss sound too (ApplyDamageToPlayer's else arm).
@@ -7504,6 +7403,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     const _mobileBatches = [];   // C11: the frame's live sprite-mobile quads
     if (playerFeet) { lastPlayerFeet = [...playerFeet]; lastPlayerHeight = playerHeight; }
     if (sdEnd) sdEndFrame(playerFeet);   // SD4b: a Super dungeon's Rift and Return - stood, the Return's boss asked, the step
+    _dled.step(lastPlayerFeet);   // this dungeon's own foes are stepping: the door of those the game server holds
     if (_blockWaterOverride && playerFeet && blockAtXZ(playerFeet[0], playerFeet[2]) !== _blockWaterOverride.block) _blockWaterOverride = null;   // OH-D: a new block reads its own level   // ROAD-H H2: the enemy AoC blast reads the player's live capsule through castEnemySpell
     // ENHANCED AI 3b: ONE BAKE PER DUNGEON, off the frame, once the
     // player's feet are known - they are the anchor, the component the
@@ -7832,7 +7732,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
           audio.play3d(SOUND.FallDamage, [f.ai.feet[0], f.ai.feet[1], f.ai.feet[2]], 1, { maxDistance: 16 });
           // AUDIT 62 F20: the TRANSFORM (feet + centreOffset), per the note above.
           hitEffects?.showBloodSplash(0, f.ai._centre(), null, { ...bloodHit(dmg, f.entity), markIndex: ENEMY_BASICS[f.mobileType]?.bloodIndex ?? 0 });   // BLOOD1b: a fall bleeds by what it cost, like any other blow   // BLOOD1 AUDIT 3: the SPLASH is record 0 for everyone (EnemyMotor.cs:1403-1407's own literal), the MARK is the foe's own - a skeleton's fall stains nothing
-          damageFoe(f, dmg, null, null, { fromPlayer: false });   // F041: a fall is nobody's attack
+          // F041: a fall is nobody's attack; on a held loose stand it goes to the server as a fall, checked by the drop it saw
+          damageFoe(toldFall(f), dmg, null, null, { fromPlayer: false });
         }
       }
       // E-slice: EnemySenses:533-535 - a foe with the player IN SIGHT
@@ -8504,7 +8405,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   function activateSearchable(i, mode = 'grab') {
     const sb = searchables[i];
     if (!sb) return 0;
-    if (activeOverlay && !activeOverlay.done) return 1;
+    if ((activeOverlay && !activeOverlay.done) || searchRoom.waits(i, sb, mode, activateSearchable, searchLocationKey(), worldMinutes())) return 1;   // a fresh search waits for the server's word of it, where a server stocks
     const key = searchKey(searchLocationKey(), sb.key);
     searchRoom.adopt(i, (rec, from) => applyLoot([rec], from));   // GRAVE-PARTY: a word kept as a stranger's, now my party's (the party made since) - landed before anything is asked
     const open = sb.items.length > 0;   // a find still lying in it (mine, or a partymate's)
@@ -8537,12 +8438,12 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       }
     }
     markSearched(key, now);
-    const outcome = rollSearchOutcome();
+    const outcome = rollSearchOutcome(searchRoom.outcomeOf(sb, searchLocationKey()));
     const level = effectiveLevel(playerEntity);
     let find = [];
     if (outcome === 'loot') {
       const dt = dfLocation?.mapTableData?.dungeonType;
-      find = mintSearchFind(sb.kind, { level, gender: playerEntity.gender, tier: dungeonRarityTier(dt), family: dungeonFamily(dt), luck: liveStat(playerEntity, 'luck') });
+      find = mintSearchFind(sb.kind, { level, gender: playerEntity.gender, tier: dungeonRarityTier(dt), family: dungeonFamily(dt), luck: liveStat(playerEntity, 'luck') }, searchRoom.findOf());
     }
     sb.items.length = 0;
     sb.items.push(...find); Object.assign(sb, searchRoom.mine());   // in place: the room's holder; GRAVE-PARTY: and the search mine - AUDIT G5: my account and my character's name
@@ -9325,6 +9226,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     automapCommand(name) { return executeConsoleCommand(name, []); },
     enemies,
     foes,
+    rebuildFoe: (i, how) => retypeFoe(i, foes[i]?.mobileType, foes[i]?.gender ?? null, how),   // a layout foe stood again from its record: the game server's marks (gsFoeMarks.js), with its `keep`
     corpseAt: (f) => corpseAt(f),   // AUDIT 32 H3: where a body lies (Hunting's bodies)
     /** AUDIT 32 H8: a body's loot key (`corpse:<i>`, the ladder's own) while it may be searched - its loot target's test -
      *  or null. */
@@ -9609,7 +9511,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (madeLevelRule(_made, 'save') === 'refused') { if (!quiet) hudText.add(madeLevelSays(_made, 'save')); return false; }   // SD5a, EG-PLAY: nor the Hour nor the Spire - EG-H2: the law's
       if (isArenaFloor(dfLocation)) { if (!quiet) hudText.add(ARENA_TEXT.refuse.save); return false; }   // ARENA2: a made level no save re-enters
       const snap = snapshotPlayer(playerEntity, {
-        position: lastPlayerFeet, classicMinutes: classicMinutesRef.value,
+        // a whole minute, as the world host saves it: the home keeps a clock in whole minutes
+        position: lastPlayerFeet, classicMinutes: Math.floor(classicMinutesRef.value),
         readiedSpellIndex: magic.readiedIndex(),
         // AUDIT 25 B4: DFU saves quest + conversation WHEREVER the
         // player stands (SaveLoadManager.cs:1113-1121); this context
@@ -9805,7 +9708,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // CHARGEN WIZARD sitting on top of it - and playing through the
       // wizard runs finishChargen, overwriting the character that was
       // just loaded. The context mounts chargen at build time
-      // (dungeonContext.js:"AUDIT 29 C3: the rays") and dungeon.js calls quickLoad after,
+      // (dungeonContext.js:"chargenWindow = createChargenWindow") and dungeon.js calls quickLoad after,
       // so the wizard is ALWAYS up on this path.
       // NOTE: activeOverlay is cleared but chargenWindow is NOT nulled.
       // Later sites test `activeOverlay === chargenWindow`, and with
@@ -9923,6 +9826,19 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       if (!el) flashPlayerDamage(dmg);
       else shakePlayerDamage(dmg);
       playPlayerVoice(audio, playerPainVoice(playerEntity, dmg));
+    },
+    /** A foe's blow at me that the game server rolled (gsFoesHost.js), landed as a puppet's blow at me lands: once, on
+     *  a room foe the server streams (a layout foe, a surplus puppet past my layout, or a rest's encounter, `xs`). False
+     *  for a foe this dungeon does not hold, or holds dead, and for a blow at me dead: the server may still hold my body.
+     *  A shaft the server flew lands as a shaft does (foeShaft.js). A spell the server cast at me comes with its own
+     *  `land(foe, magic)`, which lands it through my cast engine. */
+    servedFoeBlow(harm, land = null) {
+      const foe = _foesFrom !== GS_FOE_OWNER ? null : harm.xs ? _sharedById.get(harm.i) : harm.i < _layoutFoes ? foes[harm.i] : _surplus.get(harm.i);
+      if (!foe || foe.dead || !(playerEntity.health > 0)) return false;
+      if (land) land(foe, magic);
+      else if (harm.arrow) foeShaftOnPlayer({ shooterFoe: foe, weapon: foe.entity.weapon }, foeDeps, _shaftDeps, harm);
+      else resolveFoeMelee(foe, lastPlayerFeet, { vsPlayer: true, served: harm });
+      return true;
     },
     // WORLD2: one simulation per room - the stream out and in, the hit in, the seat
     foesFrame,
@@ -10238,19 +10154,17 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         }
         else if (activeOverlay instanceof LevelUpScreen) {
           console.warn('[levelup] FONT art unavailable; applying headlessly');
-          applyLevelUp(playerEntity, (st, pool) => spendPoolLowest(st, Object.keys(st), pool));
+          activeOverlay.spendRemainingHeadless();   // its own confirm: online the server's level-up act
           surfacePlayer();
         }
-        // AUDIT 44 (a11): the classic lane levels ON THE SHEET now, so
-        // the font-less escape has to know that shape too - the sheet
-        // has already taken the Level++ and the health roll at mount
-        // and holds an UNSPENT pool. Dropping it silently would eat
-        // the points, which is the defect this arm exists to prevent.
+        // The classic lane levels ON THE SHEET, so the font-less escape
+        // has to know that shape too - the sheet holds an UNSPENT pool
+        // (offline it took the Level++ and the health roll at mount).
+        // Dropping it silently would eat the points, which is the
+        // defect this arm exists to prevent.
         else if (activeOverlay?.leveling) {
           console.warn('[levelup] FONT art unavailable; applying headlessly');
-          spendPoolLowest(activeOverlay.working, Object.keys(activeOverlay.working), activeOverlay.pool);
-          activeOverlay.pool = 0;
-          activeOverlay.input('confirm');   // CheckIfDoneLeveling writes the working stats home
+          activeOverlay.spendRemainingHeadless();   // lowest first, never past 100, then its close: online the server's level-up act
           surfacePlayer();
         }
         activeOverlay = null;
@@ -10676,6 +10590,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         // refuses to cycle a body's icon.
         const ct = corpseTextureOf(f);   // AUDIT DEX A1: the body's own picture, a female's where her row names one
         if (ct) lootHooks = { textureArchive: ct.archive, textureRecord: ct.record };
+        lootHooks = _dled?.windowOf(f, lootHooks) ?? lootHooks;   // the server's list is on this body: its window's takes are claimed of the server
       } else if (kind === 'srch') {
         source = searchables[i]?.items ?? null;   // SEARCH1: a searched object's find - the room's list
       } else if (kind.startsWith('droppedLoot')) {
@@ -10863,8 +10778,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       // is still warming cannot mint onto the orphan.
       droppedLoot.restorePiles(null);   // AUDIT FB1018 L3-2: the pool's own free (LOOT-FLATS' one way) - each pile dead, then out of the animator, then its batch
       droppedLoot.physical.destroy();   // PI1: and the items standing as themselves - their batches and their pictures
-      for (const m of _roomMine.values()) if (m.claim && !m.lapsed) roomGive(m.item, m.give);   // PARTY-LOOT: a claim still in flight leaves with its claimer - no verdict reaches a dungeon that is gone
-      _roomMine.clear();
+      roomLeave();   // a claim still in flight leaves with its claimer, unless the game server judges this room's takes
       portals.clear();   // COMPANION-PORTAL: the portals standing own a batch each and leave with the dungeon
       sdEnd?.clear();   // SD4b: the Rift and the Return, and the bell
       sdThrough?.clear();   // SD-THROUGH: the Way Through, and its bell

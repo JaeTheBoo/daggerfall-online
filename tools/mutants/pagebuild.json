@@ -1,0 +1,139 @@
+[
+  {
+    "name": "PAGEBUILD-no-build-seats-nobody",
+    "file": "src/net/pageBuild.js",
+    "old": "  if (!build) return true;",
+    "new": "  if (!build) return false;",
+    "tests": [
+      "test/scenes/pagebuild.test.js",
+      "test/tooling/playpagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-the-gate-seats-every-page",
+    "file": "src/net/pageBuild.js",
+    "old": "  return build.startsWith(t) || t.startsWith(build);",
+    "new": "  return true;",
+    "tests": [
+      "test/scenes/pagebuild.test.js",
+      "test/tooling/playpagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-a-longer-page-tag-is-of-another-build",
+    "file": "src/net/pageBuild.js",
+    "old": "  return build.startsWith(t) || t.startsWith(build);",
+    "new": "  return build.startsWith(t);",
+    "tests": [
+      "test/scenes/pagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-a-whole-commit-is-no-tag",
+    "file": "src/net/pageBuild.js",
+    "old": "/^[0-9a-f]{7,40}$/",
+    "new": "/^[0-9a-f]{7,12}$/",
+    "tests": [
+      "test/scenes/pagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-the-door-is-never-asked",
+    "file": "game-server/src/gameServer.js",
+    "old": "      if (!pageOk(m)) return close(CLOSE_OLD_PAGE, OLD_PAGE_WORD);",
+    "new": "      if (!pageOk(m) && false) return close(CLOSE_OLD_PAGE, OLD_PAGE_WORD);",
+    "tests": [
+      "test/tooling/playpagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-every-knock-is-logged",
+    "file": "game-server/src/pageGate.js",
+    "old": "    if (!told.has(tag) && told.size < PAGE_TAGS_TOLD_MAX) {",
+    "new": "    if (told.size < PAGE_TAGS_TOLD_MAX) {",
+    "tests": [
+      "test/tooling/playpagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-health-names-no-build",
+    "file": "game-server/src/health.js",
+    "old": "...(build ? { build } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/server/gameserver_health.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-the-page-names-no-build",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "...vitals.hello(), bt: BUILD_TAG }",
+    "new": "...vitals.hello() }",
+    "tests": [
+      "test/scenes/pagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-a-refusal-asks-the-site-nothing",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "        if (e?.code === CLOSE_OLD_PAGE) pageOutdated();",
+    "new": "        if (e?.code === CLOSE_OLD_PAGE) void 0;",
+    "tests": [
+      "test/scenes/pagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-the-same-build-reloads",
+    "file": "src/ui/updateScreen.js",
+    "old": "    if (!tag || tag === BUILD_TAG) return;",
+    "new": "    if (!tag) return;",
+    "tests": [
+      "test/scenes/pagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-every-knock-asks-the-site",
+    "file": "src/ui/updateScreen.js",
+    "old": "  if (now - _oldAskedAt < OLD_PAGE_ASK_MS) return false;",
+    "new": "  if (now - _oldAskedAt < 0) return false;",
+    "tests": [
+      "test/scenes/pagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-a-new-build-waits-for-the-switch",
+    "file": "src/ui/updateScreen.js",
+    "old": "    startForcedUpdate(_pollOpts ?? {});",
+    "new": "    void _pollOpts;",
+    "tests": [
+      "test/scenes/pagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-the-bots-name-no-build",
+    "file": "tools/lib/playBot.mjs",
+    "old": "      bt: this.build,",
+    "new": "      bt: undefined,",
+    "tests": [
+      "test/tooling/playpagebuild.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-the-stack-names-no-commit",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "if [ \"$on\" = on ]; then printf \"GS_BUILD=%s\\n\"",
+    "new": "if [ \"$on\" = no ]; then printf \"GS_BUILD=%s\\n\"",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "PAGEBUILD-an-unnamed-run-forgets-the-gate",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "if grep -q \"^GS_BUILD=\" \"$f\"; then on=on; else on=off; fi;",
+    "new": "on=off;",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  }
+]

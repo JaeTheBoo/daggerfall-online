@@ -79,7 +79,7 @@ import { EG_SPEC, EG_SEALED_MS, EG_GATHER_MS, EG_ARRIVE_MAX_MS, EG_CLOSING_FIGHT
 import { EG_LATE_HALLS, EG_LATE_ARRIVE_MS, EG_TOLL_STEP, EG_TOLL_QUARTERS, EG_TOLL_WAIVE_MS, EG_TOLL_KINDS } from './egLaw.js';   // EG-ZI: the late wake and the pull's toll (sections 7 and 10.6)
 import { egCountRedoubt, egRedoubtHold, egCountOver, EG_OPEN_ENDS } from './egLaw.js';   // AUDIT EG III (lane2 #1, #2): the count's one law, the good ends
 import { EG_ROLE, EG_FL, EG_GONE, EG_STATE_EVERY_MS, egFightNew, egFightBind, egCarry, egMovesOut, egHpOut, egBlowsStep, egHitBody, egGone, egHas, egSetFl, egBodiesOf, egBodyById, egHpTeam, egRaise, egWalk, egAim, egTethersOut, egMarksOut, egStruck, egMark, egUnmark, egMarkOf, egBodyAt } from './egBodies.js';
-import { egStruckOff } from './egBodies.js';   // FIELD BUGS 2026-10-18f TURNED-BLOW: a blow from off the fight ground, the one law
+import { egStruckOff, egBodyReaches } from './egBodies.js';   // FIELD BUGS 2026-10-18f TURNED-BLOW: a blow from off the fight ground, the one law
 import { EG_KIND, EG_LEGION_KINDS, EG_DIVER_WAIT_R, egIsleAhead, egAirY, egLegionStep, egLegionRaise, egWaveKinds, egWaveSize, egAddSlain, egSquad } from './egLegion.js';
 import { egLegionRoom, egLegionCapOf, egEscortOf, egLurkerWake } from './egLegion.js';   // AUDIT EG III: the room under the legion's cap, a champion's escort, a struck Lurker's wake
 import { egLegionSummon, egBinderBroken, egSpotted } from './egLegion.js';   // AUDIT EG IV: a summons held to the room, a Binder's raise broken, a Spotter's arrow
@@ -2065,6 +2065,19 @@ export function egBlow(B, sub, m, pose, now) {
   hostHits(B, F, spec, sub, mm, { r: m.r, q: m.q, bx, d: dm * mult }, b, got, p, now, here, out);   // EG-ZS: Bladestorm, Deadeye, Kindled Steel (AUDIT EG III: Sweeping Arc, Spillover)
   if (spec.kind === 'court') tallySays(F, out, said0);   // EG-E: a banner broken, a lord stunned - the feats count them
   return out;
+}
+/**
+ * Whether member `sub`'s blow `m` from `pose` would be heard now, by egBlow's law and spending nothing: a living member
+ * in a trial, posed in the hall, its fair trail unbroken, struck from the fight ground, no shield's front, and the body
+ * within reach (egBodyReaches). Asked before the game server rolls the blow, so a blow it refuses is never rolled.
+ */
+export function egBlowReaches(B, sub, m, pose, now) {
+  const mm = B.mem[sub], F = B.F;
+  if (!mm || !mm.in || !mm.alive || mm.home || B.sg !== 'trial' || !F || !pose) return false;
+  const spec = specOf(B), p = local(spec, { sub, sx: pose.sx, y: pose.y, z: pose.z, dead: false });
+  const body = p ? egBodyById(F, m.i) : null;
+  if (!body || egFairRefuses(fairOfMember(B, sub), now) || egStruckOff(egFightView(spec), body, p.x, p.y, p.z) || egShieldTurns(body, p.x, p.z)) return false;
+  return egBodyReaches(F, spec, m.i, m.r, p, now);
 }
 /**
  * EG-ZS (section 15; EG-ZR's "Not built") - THE HOST HITS a landed blow of member `sub`'s brings (`b` its target, `got` what

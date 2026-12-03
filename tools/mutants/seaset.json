@@ -244,9 +244,9 @@
   },
   {
     "name": "SEA-SET-seam-room-pile",
-    "file": "src/scenes/roomLootHost.js",
-    "old": "    seaPileMore(items, dfLocation, rolls);",
-    "new": "    seaPileMore(items, dfLocation);",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  seaPileMore(items, place.location, rolls);",
+    "new": "  seaPileMore(items, place.location);",
     "tests": [
       "test/systems/sea/seaset.test.js"
     ]

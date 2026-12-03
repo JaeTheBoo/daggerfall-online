@@ -42,8 +42,9 @@ build.
 
 ### Releases
 
-`.github/workflows/release-desktop.yml` cuts a release for every merge to main once `deploy.yml` has passed on it, for
-a pushed `app-v*` tag, or for a dispatch with `release_tag`. A dispatch with no tag builds artifacts only, with
+`.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, for
+a pushed `app-v*` tag, or for a dispatch with `release_tag`. A merge is released only when the client moved since the
+newest release on main's line, whose tag this repository keeps (`infra/realm/deployParts.mjs`). A dispatch with no tag builds artifacts only, with
 `publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
@@ -188,7 +189,9 @@ All Chromium switches go on before the app is ready.
 - **GPU.** `force_high_performance_gpu` picks the discrete GPU. `js-flags --max-semi-space-size=32` widens V8's young
   generation.
 - **Shader cache.** `gpu-disk-cache-size-kb` raises Chromium's program cache to 128 MiB (`GPU_CACHE_KB`).
-  `app/lib/gpuCacheTurn.cjs` deletes the GPU caches when the shell's or the game's version changes.
+  `app/lib/gpuCacheTurn.cjs` deletes the GPU caches before Chromium opens them when together they pass 64 MiB
+  (`GPU_CACHE_TURN_BYTES`, half the cap), never for an update alone: most updates change no shader, and a launch on
+  kept programs waits about half as long as one on none (`test/tooling/shaderease_cacheturn.test.js`).
 - **Vulkan** (Windows, opt-in): `graphicsBackend` on the `dagger.ui.v1` shelf, set in Settings or the launcher.
   `app/lib/graphicsBackend.cjs` `backendLaunch` adds `use-gl=angle`, `use-angle=vulkan` and `disable-gpu-sandbox`;
   `holdsVSync` keeps VSync on. `watchBackend` fails the launch on a software renderer, a page with no WebGL2 on
@@ -202,6 +205,43 @@ All Chromium switches go on before the app is ready.
   (`src/systems/buildBreather.js` `breathFrame`), so the boot runs behind another window.
 - **Crash trail.** `src/render/gpuTrail.js` samples the game context's live GPU objects and frame stats every 30 s.
   `app/lib/rendererGone.cjs` writes the last 20 into `crash.log` when the page or the GPU process stops.
+
+### A test realm's copy
+
+A build of the same shell packed for one test realm (`app/lib/realm.cjs`, `app/ptr.builder.json`). The Public Test
+Realm is the only one. It has its own name, app id and userData folder, so it installs beside the main app and shares
+no save, setting or session with it. It carries no game and asks the release host nothing.
+
+**Its own updates.** The game is the realm host's and is always the newest. The app itself is an installer alone,
+with a version of its own (`app/ptr.builder.json` `extraMetadata.version`). It updates from the folder the beta's
+page server hands out beside the page, `https://beta.daggerfalljs.dev/client` (`infra/realm/realm-page.sh`), never
+the main app's releases. `app/lib/realmUpdate.cjs` asks that feed as the app starts and every half hour. It
+downloads a newer version behind the game, asks once to restart into it, and installs it when the app closes either
+way. A new version is published by putting the installer, its block map and `latest.yml` in that folder.
+
+The Public Test Realm is played through the shell, in three parts.
+
+- **The game** comes from the realm's own host (`app/lib/realmGame.cjs`). The shell asks the host for each file the
+  page asks for and keeps it under `<userData>/Realm`. A page is asked for at every load, a file with a hashed name
+  once, and any other file once a build, named by the page's build tag. So the copy plays the build the realm's
+  servers seat. With the host away, what is kept is served.
+- **The launcher** is the website's entrance (`app/launcher/ptr.html`): the realm's name over one Discord button.
+  `app/lib/realmSignIn.cjs` begins the sign-in and opens Discord in the player's browser, which comes back to the
+  launcher with a one-time pass (below). The session is kept in the shell's file store, where the game reads it. Play
+  is not heard before the sign-in.
+- **Addresses.** The shell writes the realm's account service where the game keeps it, and loads the play page told
+  the realm's relay and game server.
+- **Packing.** `npm run dist:ptr` in `app/`, with no game built first. It runs `node scripts/ptrShell.mjs`, which
+  stages the shell into `app/stage-ptr/` with each script and style sheet minified and each page's comments out,
+  and then `electron-builder --config ptr.builder.json`, which packs that copy and never the source. A packed
+  app's files can be read by anyone who holds the installer, so they carry no comments. `DAGGER_REALM=ptr` runs an
+  unpacked shell as the realm's copy.
+
+**The way back from Discord.** The account service sends the browser back to a loopback address the app listens on
+(`app/lib/discordBack.cjs`, RFC 8252), with a one-time pass the launcher collects the session with. The game's own
+sign-in card does the same through the shell (`daggerShell.discordBack`), since a page cannot listen on a port. A
+loopback address names the computer that finished Discord's page, so a sign-in begun elsewhere sends its pass to
+nobody who began it.
 
 ## Rules
 
@@ -250,9 +290,18 @@ All Chromium switches go on before the app is ready.
   - the launcher, `--play`, detection
 - `test/tooling/gpubackend.test.js`, `test/tooling/shaderease_cacheturn.test.js`, `test/tooling/boot_hidden.test.js`,
   `test/render/gputrail.test.js` - graphics and boot
+- `app/lib/realm.cjs`, `app/lib/realmGame.cjs`, `app/lib/realmSignIn.cjs`, `app/launcher/ptr.html`,
+  `test/tooling/ptr_realm.test.js` - a test realm's copy
+- `app/lib/realmSite.cjs`, `app/lib/realmUpdate.cjs`, `test/tooling/ptr_site.test.js` - a realm entered through a
+  website (below), and a realm's own updates
 
 ## Open
 
 - Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app.
 - Vulkan: the blank-window box over a truly blank window and the backdrop flip are not checked on a Windows GPU.
-- The `OLD_DOWNLOAD_FILES` copies go once no copy or link is left to ask for them.
+- `LEGACY_DOWNLOAD_FILES` copies go once no copy older than the rename is left to ask for them.
+- The test realm's copy: a whole sign-in through its launcher and a session of play in it are not seen yet. Windows
+  is built; the macOS and Linux builds are not.
+- A realm entered through a website (`realmSite.cjs`): a realm that names an `entrance` gets one window on the site,
+  with every permission its pages ask for. No realm names one. A website's window cannot collect Discord's one-time
+  pass, since Discord's way back opens in the player's browser. The module and its tests stay until it is cut.

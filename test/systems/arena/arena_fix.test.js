@@ -13,7 +13,7 @@ import {
   STAIR_RISER_MAX, RAMP_BELOW, RAMP_LIFT, T_EPS, SINK_M,
 } from '../../../src/world/arena/arenaModel.js';
 import { arenaGroundTiles, arenaBlockJson, ARENA_PAVING, ARENA_PLAZA_FLATS, ARENA_PLAZA_MODELS, arenaGatePersonName, ARENA_GATE_PEOPLE, arenaDrawnModel } from '../../../src/world/arena/arenaCity.js';
-import { undercroftPopulation, chainTag, PIT_MASTER, HALL_KEEPER, UNDERCROFT_PEOPLE, UNDERCROFT_BEASTS, UNDERCROFT_FACTION, PIT_DUMMY, HALL_BRAZIER } from '../../../src/world/arena/arenaUndercroft.js';
+import { undercroftPopulation, undercroftFoes, chainTag, PIT_MASTER, HALL_KEEPER, UNDERCROFT_PEOPLE, UNDERCROFT_BEASTS, UNDERCROFT_FACTION, PIT_DUMMY, HALL_BRAZIER } from '../../../src/world/arena/arenaUndercroft.js';
 import { boutGate } from '../../../src/characters/enemy/enemyTargets.js';
 import { practiceBout, hallOfChampions, newArenaLadder, LADDER_TIERS } from '../../../src/systems/arena/arenaLadder.js';
 import { ARENA_TEXT } from '../../../src/systems/arena/arenaText.js';
@@ -234,8 +234,16 @@ test('ARENA-FIX 4: a chained beast - targets nobody, nobody targets it, and the 
   assert.equal(said, 1);
   const D = rd('src/scenes/dungeonContext.js');
   assert.match(D, /const _undercroftHall = isArenaUndercroft\(dfLocation\) \? undercroftPopulation\(dungeon\.blocks\) : null;/);
-  assert.match(D, /const _hallBeasts = _undercroftHall \? _undercroftHall\.beasts\.map\(/, 'no random foe at the hall\'s markers - the beasts alone (UNDERCROFT-DEEP, FIELD BUGS 2026-10-04e: the deep cellars past its reach stand the keep\'s own)');
-  assert.match(D, /: \(_hallBeasts \? \[\.\.\._hallBeasts, \.\.\.deepFoesOf\(_layoutEnemies, _undercroftHall\.deep\)\] : _layoutEnemies\);/, 'UNDERCROFT-DEEP: the beasts, and the deep cellars\' own foes');
+  // no random foe at the hall's markers, the beasts alone, and past its reach the keep's own: the shared list the
+  // game server stands too (world/arena/arenaUndercroft.js undercroftFoes)
+  assert.match(D, /: \(_undercroftHall \? undercroftFoes\(_undercroftHall, _layoutEnemies\) : _layoutEnemies\);/, 'the hall\'s list');
+  const h = undercroftPopulation(undercroftBlocks(60));
+  assert.ok(h.deep.length > 0 && h.beasts.length === UNDERCROFT_BEASTS.length, 'a hall with deep cellars past it');
+  const b0 = h.beasts[0];
+  const layout = [...h.deep.map((m, i) => ({ ...m, mobileType: 100 + i })), { x: b0.x, y: b0.y, z: b0.z, mobileType: 99 }];
+  const list = undercroftFoes(h, layout);
+  assert.deepEqual(list.slice(0, h.beasts.length).map((e) => [e.mobileType, e.reaction, e.arenaChained]), h.beasts.map((b, i) => [b.mobileType, 'passive', i]), 'the chained beasts first');
+  assert.deepEqual(list.slice(h.beasts.length), layout.slice(0, h.deep.length), 'then the deep cellars\' own foes, and none nearer the hall');
   assert.match(D, /const _layoutFoes = foes\.length;[^\n]*\n(?:\s*\/\/[^\n]*\n)*\s*for \(const f of foes\) \{\n\s*if \(f\.src\?\.arenaChained == null/, 'the chains tagged after the layout\'s run is measured');
   assert.match(D, /for \(let l = 0; l < n && !\(_undercroftHall && undercroftHallNear\(_undercroftHall, lastPlayerFeet\)\); l\+\+\) \{/, 'no rest broken in the hall (UNDERCROFT-DEEP: the deep cellars are a keep\'s)');
   assert.match(D, /if \(!_undercroftHall\) markDungeonChampions\(/);

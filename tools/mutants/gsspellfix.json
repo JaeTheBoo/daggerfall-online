@@ -1,0 +1,605 @@
+[
+  {
+    "name": "GSSF-a-gift-under-the-crosshair-told-in-a-dungeon-alone",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (!counts() || !spell || !eye || !dir || typeof id !== 'string') return false;\n",
+    "new": "      if (!served() || !spell || !eye || !dir || typeof id !== 'string') return false;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-mates-a-release-reached-told-in-a-dungeon-alone",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (!counts() || token?.served == null || !Array.isArray(ids)) return false;\n",
+    "new": "      if (!served() || token?.served == null || !Array.isArray(ids)) return false;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-gift-told-in-a-room-the-server-does-not-count",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "  const counts = () => served() || ledRoom();\n",
+    "new": "  const counts = () => true;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-thrown-gift-untold-in-a-cell",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": " || (ledRoom() && near(spell)) || given(spell))) return false;\n",
+    "new": " || (ledRoom() && near(spell)))) return false;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-any-thrown-spell-told-in-a-cell",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "  const given = (/** @type {any} */ spell) => ledRoom() && allyCastable(spell);\n",
+    "new": "  const given = (/** @type {any} */ spell) => ledRoom();\n",
+    "tests": [
+      "test/server/gameserver_buildingheal.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-told-gift-told-again-for-a-held-foe",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (token?.served != null) return true;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-gifts-eye-in-the-pages-frame",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      const at = inRoom(eye);\n      n = (n + 1) % (GS_CAST_N_MAX + 1);\n      return send({ t: 'cast', n, k, h: keyOf(spell), ...(at ? { e: at.map(toCentimetres) } : {})",
+    "new": "      const at = eye;\n      n = (n + 1) % (GS_CAST_N_MAX + 1);\n      return send({ t: 'cast', n, k, h: keyOf(spell), ...(at ? { e: at.map(toCentimetres) } : {})",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-no-bodies-in-a-room-with-no-foe",
+    "file": "game-server/src/foes.js",
+    "old": "    this.bodies = bodies;\n    // what lingers on a seat runs its rounds where no foe stands too: a hold it brought out of a dungeon ends on time\n    if (!this.foes.length && !this.rest.size) this.spells.magic?.step(nowMs);\n    if (!this.foes.length && !this.rest.size) return;\n",
+    "new": "    // what lingers on a seat runs its rounds where no foe stands too: a hold it brought out of a dungeon ends on time\n    if (!this.foes.length && !this.rest.size) this.spells.magic?.step(nowMs);\n    if (!this.foes.length && !this.rest.size) return;\n    this.bodies = bodies;\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-server-flies-a-missile-over-no-ground",
+    "file": "game-server/src/spells.js",
+    "old": "    if (!this.flight?.spell || !this._hasGround()) return { flew: false };\n",
+    "new": "    if (!this.flight?.spell) return { flew: false };\n",
+    "tests": [
+      "test/server/gameserver_mategift.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-no-room-has-ground",
+    "file": "game-server/src/spells.js",
+    "old": "    return this.room.level?.dungeon?.blocks?.length > 0;\n",
+    "new": "    return false;\n",
+    "tests": [
+      "test/server/gameserver_spells.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-served-spell-leaves-no-trace-at-the-door",
+    "file": "src/characters/playerEntity.js",
+    "old": "(_foeBlow() || _servedHurt) ? { kept: [] }",
+    "new": "(_foeBlow()) ? { kept: [] }",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-served-mark-never-set",
+    "file": "src/characters/playerEntity.js",
+    "old": "  _servedHurt = true;\n  try { return fn(); }",
+    "new": "  _servedHurt = false;\n  try { return fn(); }",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-served-mark-left-on",
+    "file": "src/characters/playerEntity.js",
+    "old": "finally { _servedHurt = was; }",
+    "new": "finally { _servedHurt = true; }",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-landing-untraced",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (landed.dmg > 0) withServedHurt(() => sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null }));\n",
+    "new": "  if (landed.dmg > 0) sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null });\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-round-untraced",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (round.dmg > 0) withServedHurt(() => sinks?.hurt?.(round.dmg, { round: true }));\n",
+    "new": "  if (round.dmg > 0) sinks?.hurt?.(round.dmg, { round: true });\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spells-blow-not-marked",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    blow.spell = spell === true;\n",
+    "new": "    blow.spell = false;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-every-blow-marked-a-spells",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    blow.spell = spell === true;\n",
+    "new": "    blow.spell = true;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-raises-the-reprieve",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (blow.spell) return;\n  const rep = book.sets.reprieve;\n",
+    "new": "  const rep = book.sets.reprieve;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-met-by-the-loots-blow-guards",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const L = blow.spell ? lootOfAnyHurt(book.loot) : book.loot;\n",
+    "new": "  const L = book.loot;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-blow-met-by-the-any-hurt-guards-alone",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const L = blow.spell ? lootOfAnyHurt(book.loot) : book.loot;\n",
+    "new": "  const L = lootOfAnyHurt(book.loot);\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-hexed",
+    "file": "game-server/src/seatGuards.js",
+    "old": "({ ...L, hex: null, bedrock: null,",
+    "new": "({ ...L, bedrock: null,",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-on-bedrock",
+    "file": "game-server/src/seatGuards.js",
+    "old": "hex: null, bedrock: null, bulwark: 0,",
+    "new": "hex: null, bulwark: 0,",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-on-the-bulwark",
+    "file": "game-server/src/seatGuards.js",
+    "old": "bedrock: null, bulwark: 0, dawn: 0,",
+    "new": "bedrock: null, dawn: 0,",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-turned-by-dawnward",
+    "file": "game-server/src/seatGuards.js",
+    "old": "bulwark: 0, dawn: 0, raven: 0 })",
+    "new": "bulwark: 0, raven: 0 })",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-turned-by-the-raven",
+    "file": "game-server/src/seatGuards.js",
+    "old": "dawn: 0, raven: 0 });",
+    "new": "dawn: 0 });",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-lightened-by-gearward",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const wound = !blow.spell && S.gear && ",
+    "new": "  const wound = S.gear && ",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-lightened-by-a-paths-guard",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (blow.spell) return 0;\n  if (code === GUARD.martial)",
+    "new": "  if (code === GUARD.martial)",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spell-evaded",
+    "file": "game-server/src/seatGuards.js",
+    "old": "      if (!blow.spell && rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;\n",
+    "new": "      if (rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;\n",
+    "tests": [
+      "test/server/gameserver_spellguards.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-chooser-reads-the-records-sheet",
+    "file": "game-server/src/spells.js",
+    "old": "    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;\n",
+    "new": "    const target = body.seat.sheet;\n",
+    "tests": [
+      "test/server/gameserver_foerecast.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-chooser-reads-a-target-no-room-holds",
+    "file": "game-server/src/spells.js",
+    "old": "    const target = this.magic ? this.magic.of(body.seat, this.room.nowMs).target : body.seat.sheet;\n",
+    "new": "    const target = this.magic ? Object.create(body.seat.sheet) : body.seat.sheet;\n",
+    "tests": [
+      "test/server/gameserver_foerecast.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-chooser-handed-the-sheet-all-the-same",
+    "file": "game-server/src/spells.js",
+    "old": "    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, target);\n",
+    "new": "    const dec = f.caster.update(dt, f.ai, f.attack, body.feet, body.seat.sheet);\n",
+    "tests": [
+      "test/server/gameserver_foerecast.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-rounds-half-point-rounded-up",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const whole = Math.floor((took.dmg ?? 0) + (M.part ?? 0));\n",
+    "new": "    const whole = Math.round((took.dmg ?? 0) + (M.part ?? 0));\n",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-rounds-fraction-dropped",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    M.part = (took.dmg ?? 0) + (M.part ?? 0) - whole;\n",
+    "new": "    M.part = 0;\n",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-frame-names-a-health-of-nought",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    took = { ...took, dmg: whole };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-page-refuses-a-health-of-nought",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word =",
+    "new": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg >= 1 && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word =",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-rounds-health-past-the-most",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word =",
+    "new": "  if (frame.dmg != null && !count(frame.dmg)) return null;\n  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word =",
+    "tests": [
+      "test/server/gameserver_fxround.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-absorbed-spell-gives-nothing-back",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    M.gave = Math.max(0, Math.floor((t.magicka ?? 0) - had));\n",
+    "new": "    M.gave = 0;\n",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-what-absorption-gave-read-twice",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const n = M?.gave ?? 0;\n    if (M) M.gave = 0;\n",
+    "new": "    const n = M?.gave ?? 0;\n",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-what-absorption-gave-not-sent",
+    "file": "game-server/src/spells.js",
+    "old": "    if (back > 0) this._gain(seat, { health: 0, fatigue: 0, magicka: back, rider: null, riderN: 0 });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-what-absorption-gave-sent-as-health",
+    "file": "game-server/src/spells.js",
+    "old": "this._gain(seat, { health: 0, fatigue: 0, magicka: back, rider: null, riderN: 0 });",
+    "new": "this._gain(seat, { health: back, fatigue: 0, magicka: 0, rider: null, riderN: 0 });",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-absorbed-landing-says-nothing",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (said(W.absorbed)) sinks?.say?.(localizedText('spellAbsorbed', 'Spell was absorbed.'));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-every-landing-says-absorbed",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (said(W.absorbed)) sinks?.say?.(",
+    "new": "  if (true) sinks?.say?.(",
+    "tests": [
+      "test/server/gameserver_absorbed.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-silence-begins-unsaid",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (!silent && marked(target, 'silenced')) sinks?.say?.(BUFF_START_TEXT.silenced);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-silence-that-stands-said-again",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (!silent && marked(target, 'silenced')) sinks?.say?.(",
+    "new": "  if (marked(target, 'silenced')) sinks?.say?.(",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-any-marker-read-as-a-silence",
+    "file": "src/systems/servedSpell.js",
+    "old": "isServedEffect(a) && a.kind === kind);",
+    "new": "isServedEffect(a));",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-silenced-cast-said-to-fizzle",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : spellRefusedText());\n",
+    "new": "      if (v.no) setMidScreenText(spellRefusedText());\n",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-every-refused-cast-said-silenced",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (v.no) setMidScreenText(silenceBlocksCast(entity) ? silencedText() : spellRefusedText());\n",
+    "new": "      if (v.no) setMidScreenText(silencedText());\n",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-silenced-refusal-says-nothing-of-what-lingers",
+    "file": "game-server/src/spells.js",
+    "old": "      this.magic.welcomed(seat);\n      return this._refuse(s, 'silenced');\n",
+    "new": "      return this._refuse(s, 'silenced');\n",
+    "tests": [
+      "test/server/gameserver_silencedline.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-hold-carried-as-a-ward",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "new": "    const goes = (/** @type {any} */ a) => !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-records-saved-ward-carried",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "new": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.ended && a.roundsRemaining > 0;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-ended-ward-carried",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "new": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && a.roundsRemaining > 0;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-spent-ward-carried",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended && a.roundsRemaining > 0;\n",
+    "new": "    const goes = (/** @type {any} */ a) => isWardEntry(a) && !a.saved && !a.ended;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-carried-ward-left-in-its-room-as-well",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    t.activeEffects = t.activeEffects.filter((/** @type {any} */ a) => !goes(a));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-carried-ward-with-no-time-on-it",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    carry.wards = t.activeEffects.filter(goes).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: wallMs }));",
+    "new": "    carry.wards = t.activeEffects.filter(goes).slice(0, WARDS_CARRIED).map((/** @type {any} */ a) => ({ ...a, at: 0 }));",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-seat-with-no-carries-loses-its-wards",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    const t = carry ? this.seats.get(keyOf(seat))?.target : null;\n",
+    "new": "    const t = this.seats.get(keyOf(seat))?.target;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-carried-wards-taken-twice",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (!wards.length) return 0;\n    carry.wards = null;\n",
+    "new": "    if (!wards.length) return 0;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-way-takes-no-rounds",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);",
+    "new": "const rounds = ward.roundsRemaining;",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-clock-gone-back-adds-rounds",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      const rounds = ward.roundsRemaining - Math.floor(Math.max(0, wallMs - at) / this.roundMs);",
+    "new": "      const rounds = ward.roundsRemaining - Math.floor((wallMs - at) / this.roundMs);",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-hold-arrives-from-the-carries",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n",
+    "new": "      if (!(rounds > 0)) continue;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-ward-run-out-on-the-way-arrives",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n",
+    "new": "      if (!isWardEntry(ward)) continue;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-arrived-ward-keeps-its-time",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n      t.activeEffects.push({ ...ward, roundsRemaining: rounds });",
+    "new": "      if (!isWardEntry(ward) || !(rounds > 0)) continue;\n      t.activeEffects.push({ ...ward, at, roundsRemaining: rounds });",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-arrived-ward-wakes-no-rounds",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (n) this._wake(nowMs);\n    return n;\n",
+    "new": "    return n;\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-seat-leaves-and-its-wards-stay",
+    "file": "game-server/src/seats.js",
+    "old": "  foes?.spells?.magic?.park(seat, foes.wallMs());\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-a-seat-arrives-and-its-wards-do-not",
+    "file": "game-server/src/seats.js",
+    "old": "    if (served) room.foes.spells?.magic?.arrive(seat, room.foes.wallMs(), clock());\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-wards-not-handed-to-another-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    wards: c.wards?.length ? c.wards : undefined,\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-an-empty-ward-list-handed-on",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    wards: c.wards?.length ? c.wards : undefined,\n",
+    "new": "    wards: c.wards ?? undefined,\n",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  },
+  {
+    "name": "GSSF-the-wards-not-taken-from-another-thread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  c.wards = Array.isArray(d.wards) ? d.wards : null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_wardcarry.test.js"
+    ]
+  }
+]

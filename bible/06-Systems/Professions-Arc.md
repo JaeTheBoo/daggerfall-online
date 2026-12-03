@@ -76,6 +76,26 @@ or a caravan's station for its visitor:
 | Enchanting | Mages Guild hall | disenchant, reforge |
 | Fire | any hearth or campfire | dishes |
 
+**A shop station's fee through the home.** While a home holds a realm character, the page asks the home for the fee
+before the work (`stationFee`, `src/scenes/stationFeeHost.js`). The home takes it from the coin first, then from the
+pack's letters of credit. It answers a voucher signed for that one work (`src/net/stationLaw.js`). The work carries
+the voucher, and the account service spends it in the work's own batch (`server-account/src/stationVouchers.js`). So
+one fee makes one work, and an ask again by its id pays nothing more. The service checks the voucher on the craft,
+brew, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
+dungeon, or from a street at any station but the joinery's workbench (`server/src/homeStationSeat.js`).
+
+**A refused work's fee.** A work the service does not make answers its signed refusal. The page asks the fee back
+with it (`stationRefund`), and the home gives it back once. A voucher a refused work held pays for no later work. A
+free station's work names its room, and the service makes it free only where its records hold that room
+(`11-Multiplayer/Server-Character.md`). A held character's work with neither word comes from an older page: the
+service answers `reload`, and nothing is made or paid. Offline, or against a service from before vouchers (its state
+has no `stations`), the page pays the fee itself on the work's answer.
+
+**What a work puts in the pack is the service's.** A brew, a withdrawal, a carried harvest, a temper and a reforge
+answer a word the service signs over what it made (`mw`, `server-account/src/madeWords.js`); a crafted piece's
+record is its word. The page sends the word to the home with the goods (`src/systems/madeWords.js`), and the home
+takes in only what it names, once (`11-Multiplayer/Server-Character.md`). A work asked again answers the same word.
+
 **Crafting.** The station lists patterns (Longsword, Cuirass, Ring...) and the player picks the material from what is
 held. If an input is missing, the station plans the refining chain from what is held and runs those works first
 (`chainPlan`), never down a tier. A craft rolls a quality (Crude, Standard, Fine, Superior, Masterwork) by the margin of
@@ -102,11 +122,15 @@ A Pearl jewel's own Pearl is a good, not a catalyst, and may be any Pearl.
 **Marks.** Only the account service holds Marks, and it mints them only for acts a server witnessed: Court writs,
 crafting writs, gate, raid, serpent, Elite Breach and fallen-star receipts (together at most 150 a day), Siege
 Honours, guild deeds, Motherlodes. Two small faucets are capped by the day instead of witnessed: a find while gathering
-and a find in loot. A Bank of the Empire counter buys Marks at 8 gold each, 300 a day; gold never buys Marks.
+and a find in loot. A Bank of the Empire counter buys Marks at 8 gold each, 300 a day; gold never buys Marks. For a
+realm character the service pays the gold into the record's Empire account in the same write as the burn
+(`server-account/src/marks.js` `exchangeMarks`), so a sale whose answer was lost is paid once.
 
 **The Notice Board.** Every rumour board in a town is one board for that town. It holds up to 30 player notes and 20
 server notices. An account may have three notes pinned (1, 3 or 7 days); three reports from established accounts hide
-a note until a moderator decides. The board also opens the Work tab and the Market.
+a note until a moderator decides. A note a moderator removes is kept 30 days for staff to read. The game names a
+town's board to the service once a page, by its name and map pixel, so the staff page can find it (`Staff-Page.md`,
+The Settlements tab). The board also opens the Work tab and the Market.
 
 **Writs.** Court writs ask a region's materials from the Stores and pay Marks (units x value x 1.2), XP and Renown,
 three an account a day. Crafting writs ask potions, dishes or Repair Kits the character made, from the guild that
@@ -125,7 +149,9 @@ an outline, or both, by the Resource highlights setting.
 ## Rules
 
 - **Online only; DFU's makers untouched** (Mac). The potion maker, spellmaker and item maker stay Daggerfall's; offline
-  play earns nothing toward a profession.
+  play earns nothing toward a profession. Where acts go through a home, the item maker's enchant and the potion
+  maker's classic mix are realm acts, run by the judge as the windows run them (`11-Multiplayer/Server-Character.md`,
+  Crafts).
 - **Daggerfall's items first** (Mac). A material or product is DFU's own template wherever DFU has one; new templates
   only in the reserved range 600-699, registered by `src/systems/professions/profTemplates.js`. The tools are
   Foraging's; the Skinning Knife (603) is the one tool added.
@@ -151,6 +177,10 @@ DFU has no crafting skill, no gathering and no player market. Its three makers (
 `DaggerfallSpellMakerWindow`, `DaggerfallItemMakerWindow`) are kept as they are, and Alchemy and Enchanting are layers
 beside them online. The professions are this game's own: online play needed a skill path the service can witness.
 
+DFU's `PlayerEntity.DeductGoldAmount` spends the purse alone when it covers the sum, else the letters of credit first. A station's
+fee through the home takes coin first, then letters (`feeSplit`), so a letter is broken only when the coin falls short.
+This is a departure.
+
 ## Code and tests
 
 - `src/net/professionLaw.js` - tracks, ranks, tiers, specialisations, materials, works, Court writs
@@ -168,6 +198,13 @@ beside them online. The professions are this game's own: online play needed a sk
 - `server-account/src/witnessTiles.js`, `src/net/witnessTileLaw.js`, `src/ui/witnessMapMark.js` - the witnessed ground's
   tiles, their law and the held map's wash
 - `server-account/src/professions.js`, `server-account/src/market.js`, `server-account/src/marks.js` - the service
+- `src/net/stationLaw.js`, `server/src/stationActs.js`, `server-account/src/stationVouchers.js`,
+  `src/scenes/stationFeeHost.js` - a station's fee, its voucher and its refund
+- `server-account/src/madeWords.js`, `src/net/realm/madeGrant.js`, `server/src/homeMade.js`,
+  `src/systems/madeWords.js`, `test/server/charhome_made.test.js`, `test/server/charhome_trophies.test.js` - the
+  service's word on what a work made, a harvest's trophy among it
+- `test/net/stationlaw.test.js`, `test/server/charhome_stations.test.js`, `test/server/pr7b_stations_service.test.js`,
+  `test/scenes/stationfees.test.js` - the fee law, the home's fee, the service's voucher, the page
 - `test/net/prof1_service.test.js` .. `test/net/prof12_service.test.js` - each profession's law and service
 - `test/net/craft1_chain.test.js` .. `test/net/craft5_consumables.test.js` - the chain, patterns, five crafts, temper,
   consumables
@@ -181,3 +218,4 @@ beside them online. The professions are this game's own: online play needed a sk
 ## Open
 
 - Couturier (two-colour dyes) and Saddler (a wagon upgrade) wait for their systems and cannot be chosen.
+- A fee paid for a work that never reaches the service, and is never asked again, stays paid.

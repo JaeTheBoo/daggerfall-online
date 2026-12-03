@@ -141,8 +141,8 @@
   {
     "name": "STRANDED-sweep-drops-a-missed-copy",
     "file": "src/systems/realmSaves.js",
-    "old": "    if (kept && kept.seq !== row.seq && !kept.missed) { forgetUnsent(storage, row.id); n++; }",
-    "new": "    if (kept && kept.seq !== row.seq) { forgetUnsent(storage, row.id); n++; }",
+    "old": "    if (kept && kept.seq !== row.seq && !kept.missed && !kept.base) { forgetUnsent(storage, row.id); n++; }",
+    "new": "    if (kept && kept.seq !== row.seq && !kept.base) { forgetUnsent(storage, row.id); n++; }",
     "tests": [
       "test/server/rescuesave.test.js"
     ]
@@ -150,7 +150,7 @@
   {
     "name": "STRANDED-sweep-keeps-an-ordinary-copy",
     "file": "src/systems/realmSaves.js",
-    "old": "    if (kept && kept.seq !== row.seq && !kept.missed) { forgetUnsent(storage, row.id); n++; }",
+    "old": "    if (kept && kept.seq !== row.seq && !kept.missed && !kept.base) { forgetUnsent(storage, row.id); n++; }",
     "new": "    if (false) { forgetUnsent(storage, row.id); n++; }",
     "tests": [
       "test/server/rescuesave.test.js"

@@ -83,7 +83,7 @@ test('AUDIT 23 combat-14: foes resolve before the environment; env is the no-ent
   const dc = src('src/scenes/dungeonContext.js');
   const fn = dc.slice(dc.indexOf('function resolvePlayerHit'), dc.indexOf('// S3b: the classic clock'));
   const envIdx = fn.indexOf('if (!hitEnemy && lookDir) envAttack');
-  const loopIdx = fn.indexOf('playerWeapon.resolveHit');
+  const loopIdx = fn.indexOf('servedSwings(playerWeapon');   // the foe loop: the weapon's resolveHit, through scenes/gsBlowHost.js
   assert.ok(loopIdx > 0 && envIdx > loopIdx, 'the env fallback sits after the foe loop');
   assert.equal(/Verbatim WeaponEnvDamage FIRST/.test(fn), false, 'the env-first claim is gone');
 });

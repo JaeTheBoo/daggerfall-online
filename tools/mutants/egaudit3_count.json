@@ -709,7 +709,7 @@
   {
     "name": "EGA3-count-host-grant-dropped",
     "file": "src/scenes/world.js",
-    "old": "      if (g) spoilsLock(() => sdSpoilsPool.grant({ day: g.day, acct: c.s, roll: g.roll, text: g.text })).catch((e) => console.warn('[eg] reliquaries', e?.message ?? e));\n",
+    "old": "      if (g) spoilsLock(() => servedGrant(sdSpoilsPool, 'eg', r, { day: g.day, acct: c.s, roll: g.roll, text: g.text })).catch((e) => console.warn('[eg] reliquaries', e?.message ?? e));\n",
     "new": "",
     "tests": [
       "test/net/eliteGates/egaudit3_count_spoils.test.js"
@@ -727,7 +727,7 @@
   {
     "name": "EGA3-count-client-end-unhanded",
     "file": "src/scenes/eliteGates/egClient.js",
-    "old": "openedHeard(c.b, a.data.rl.length); if (a.data.rl.length) paid?.(c, a.data); }",
+    "old": "openedHeard(c.b, a.data.rl.length); if (a.data.rl.length) paid?.(c, a.data, r); }",
     "new": "openedHeard(c.b, a.data.rl.length); }",
     "tests": [
       "test/net/eliteGates/egaudit3_count_spoils.test.js"

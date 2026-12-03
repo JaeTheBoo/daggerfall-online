@@ -120,7 +120,7 @@ test('F035/F041: the FALL arms - and MT-ii\'s foe-source door - pass fromPlayer 
   for (const f of files) {
     const s = src(f);
     // PIN MOVED (AUDIT CC-E1): the foe-source door now names the striking foe, `{ fromPlayer: false, striker }` - still sourceless
-    const hits = [...s.matchAll(/\{ fromPlayer: false(?:, striker)? \}/g)];
+    const hits = [...s.matchAll(/\{ fromPlayer: false(?:, striker)?(?:, kind)? \}/g)];
     // MT-ii gave the two EXTERIOR pools a SECOND sourceless caller:
     // `hurtFromFoe`, the cross-pool door another enemy's blow lands
     // through. Another enemy's blow is not the player's either, and
@@ -136,7 +136,8 @@ test('F035/F041: the FALL arms - and MT-ii\'s foe-source door - pass fromPlayer 
     falseCalls += hits.length;
     // every one of them is either the FALL arm or the foe-source door
     for (const h of hits) {
-      const before = s.slice(Math.max(0, h.index - 700), h.index);
+      // a held foe's fall is told to the server as a fall, and the arm says so above the call
+      const before = s.slice(Math.max(0, h.index - 1000), h.index);
       const line = s.slice(s.lastIndexOf('\n', h.index), h.index);
       assert.ok(before.includes('landedFall') || before.includes('hurtFromFoe') || line.includes('registerFoeDoor(entity'),
         `${f}: a sourceless call is the FALL arm, the foe-source door or the reflection's door`);
@@ -264,18 +265,19 @@ test('F052: a landed player arrow thuds and splashes, at the real impact point',
   assert.equal(log[log.length - 1][0], 'deal', 'the pool\'s damage door is last');
   // and the fourth host is a CALLER of this, not a fourth copy of it
   const d = src('scenes/dungeonContext.js');
-  assert.match(d, /playerArrowHitFoe\(m, f, \{/);
+  assert.match(d, /playerArrowHitFoe\)\(m, f, \{/);   // called, or the served shaft's door in its place for a foe the game server rolls
   assert.ok(!/showBloodSplash\([^)]*m\.pos/.test(d),
     'the arrow-tip splash is gone from the host (the impact FLASH still rides m.pos, and should - DoCollision flashes at the collider point)');
 });
 
 test('F053: a missed enemy arrow rings, like a missed enemy swing', () => {
   const d = src('scenes/dungeonContext.js');
+  const s = src('scenes/foeShaft.js');
   // the BRANCH, not just its body - a dead `else if (false)` would
   // keep the comment and the call while ringing nothing.
-  assert.ok(d.includes('} else if (m.shooterFoe) {'), 'the miss arm is live, and needs a shooter to sound from');
-  const arm = d.slice(d.indexOf('} else if (m.shooterFoe) {'));
-  assert.ok(arm.slice(0, 900).includes('audio.play3d(enemyMissSound(m.weapon),'),
+  assert.ok(s.includes('} else if (shaft.shooterFoe) {'), 'the miss arm is live, and needs a shooter to sound from');
+  const arm = s.slice(s.indexOf('} else if (shaft.shooterFoe) {'));
+  assert.ok(arm.slice(0, 900).includes('audio.play3d(enemyMissSound(shaft.weapon),'),
     'ApplyDamageToPlayer\'s else arm (:297-298), on the SHOOTER\'s source');
   // the melee arm has always had this else - the arrow arm did not
   assert.ok(d.includes('else audio.play3d(enemyMissSound(wpn),'), 'the melee twin still stands');

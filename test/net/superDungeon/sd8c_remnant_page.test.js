@@ -661,9 +661,9 @@ test('SD8c THE HOSTS, by source: the dungeon context makes the arena\'s set in t
   assert.match(D, /const b = sdRemnant \? sdRemnant\.target\(\) : opts\.gateBoss\?\.\(\) \?\? null;/);
   assert.match(D, /const list = sdRemnant \? sdRemnant\.heartTargets\(\) : dungeonCrystals\(opts\.gateCrystals\?\.\(\), delve\.breakables\(\)\);/);   // DELVE II (DLV4): outside the Hour, the court's and the encounters'
   assert.match(D, /const list = sdRemnant \? sdRemnant\.echoTargets\(\) : opts\.gateHost\?\.\(\) \?\? null;/);
-  assert.match(D, /return sdRemnant \? sdRemnant\.hit\(\{ d: damage, r \}\) : !!opts\.onBossHit\?\.\(\{ d: damage, r \}\);/);
-  assert.match(D, /sdRemnant \? sdRemnant\.heartHit\(\{ c: cr\.crystal, d: damage, r \}\)/);
-  assert.match(D, /sdRemnant \? sdRemnant\.echoHit\(\{ i: hb\.host, d: damage, r \}\)/);
+  assert.match(D, /return sdRemnant \? sdRemnant\.hit\(bossSwing\(\{ d: damage, r \}, playerWeapon\)\) : !!opts\.onBossHit\?\.\(bossSwing\(\{ d: damage, r \}, playerWeapon\)\);/);
+  assert.match(D, /sdRemnant \? sdRemnant\.heartHit\(bossSwing\(\{ c: cr\.crystal, d: damage, r \}, playerWeapon\)\)/);
+  assert.match(D, /sdRemnant \? sdRemnant\.echoHit\(bossSwing\(\{ i: hb\.host, d: damage, r \}, playerWeapon\)\)/);
   const M = read('src/scenes/worldModes.js');
   assert.match(M, /sdFight: \(\) => host\.sdFight\?\.\(\) \?\? null,/);
   assert.match(M, /sdFightIn: \(\) => !!host\.sdFightIn\?\.\(\),/);
@@ -680,8 +680,8 @@ test('SD8c THE HOSTS, by source: the dungeon context makes the arena\'s set in t
   assert.match(W, /sdBlow: \(k, f\) => !!online\?\.sendSdBlow\?\.\(k, f\),/);
   assert.match(W, /serpentAway\(!onlineOn\);[^\n]*sdFightAway\(\);/);
   const R = read('server/src/index.js');
-  assert.match(R, /this\._send\(ws, JSON\.stringify\(\{ t: 'sd', \.\.\.SD_SEAM\.stateOf\(f\), me: 1 \}\)\);/);   // PIN MOVED (EG-H3, EG3): through THE BOSS SEAM (net/bossSeam.js - the brain's own law, its frames byte for byte: test/net/eliteGates/egseam_law.test.js)
+  assert.match(R, /this\._send\(ws, JSON\.stringify\(\{ t: 'sd', \.\.\.SD_SEAM\.stateOf\(f\), me: 1, \.\.\.gateBlowsSaid\(this\) \}\)\);/);   // PIN MOVED (EG-H3, EG3): through THE BOSS SEAM (net/bossSeam.js - the brain's own law, its frames byte for byte: test/net/eliteGates/egseam_law.test.js)
   // PIN MOVED (COURT-WATCH, bible/11-Multiplayer/World-Bosses.md section 24): and the court's answer to an `in` that seats a fighter
-  assert.match(R, /this\._send\(ws, JSON\.stringify\(\{ t: 'gate', \.\.\.GATE_SEAM\.stateOf\(f\), me: 1 \}\)\);/);
+  assert.match(R, /this\._send\(ws, JSON\.stringify\(\{ t: 'gate', \.\.\.GATE_SEAM\.stateOf\(f\), me: 1, \.\.\.gateBlowsSaid\(this\) \}\)\);/);
   assert.equal((R.match(/me: 1/g) ?? []).length, 2, 'said in the two answers alone');
 });

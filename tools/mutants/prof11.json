@@ -1139,8 +1139,8 @@
   {
     "name": "PROF11-book-report-dropped",
     "file": "src/net/profBook.js",
-    "old": "door.smelt(c, recipe, count, m.id, clean === true)",
-    "new": "door.smelt(c, recipe, count, m.id)",
+    "old": "door.smelt(c, recipe, count, m.id, clean === true, ",
+    "new": "door.smelt(c, recipe, count, m.id, false, ",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]
@@ -1148,8 +1148,8 @@
   {
     "name": "PROF11-door-report-always",
     "file": "src/net/accountClient.js",
-    "old": "...(clean === true ? { clean: true } : {}) }),   // PROF2: the forge; PROF11",
-    "new": "clean }),   // PROF2: the forge; PROF11",
+    "old": "...(clean === true ? { clean: true } : {}), ...stationWord(st) }),   // PROF2: the forge; PROF11",
+    "new": "clean, ...stationWord(st) }),   // PROF2: the forge; PROF11",
     "tests": [
       "test/systems/prof11_client.test.js"
     ]

@@ -49,15 +49,23 @@ import {
   STAFF_EVENTS_MAX,
   STAFF_EVENT_TELL_MS,
   STAFF_EVENT_ID_RE,
+  staffEventIdOf,
+  staffKillPart,
+  foldStaffKill,
+  staffWordUnderServer,
   staffEventBegun,
   TB_DRAGON,
   TB_INVASION,
 } from '../../src/net/staffEvent/staffEventLaw.js';
+import { eventKillFresh, eventTally, eventDisagreement } from '../../src/net/eventKillLaw.js';
+import { eventKillsMode } from './eventKillsMode.js';
 import { isToyboxEvent } from '../../src/net/staffEvent/toyboxEvent.js';
 import { mintStaffReceipt } from '../../src/net/staffEvent/staffEventReceipt.js';
 import { SOCIAL_ROOM, worldRoom, mapPixelOfWire } from '../../src/net/wire.js';
 import { junkOutsideCover, cellCall } from './cellNodes.js'; // COST-2 (b): a word in a cell this socket covers, or junk; part two: the event's cell reached through the tree
 import { verifyOrder } from '../../src/net/identityToken.js';
+import { staffAbyssAsk } from '../../src/net/staffEvent/staffEventLaw.js';
+import { worldLook, raiseAbyss } from './staffWorld.js'; // the world's other events, and an Abyss Dungeon raised now
 
 /** The hub's book in storage: `{ l: StaffEvent[], b: [id, board][] }` - THE REWARD: `b` the boards of the last events whose boss fell. */
 export const STAFF_EVENTS_KEY = 'sevents';
@@ -74,8 +82,8 @@ export const SEV_BOOK_MISS_MS = 5_000;
 export const SEV_BOARDS_KEPT = 2 * STAFF_EVENTS_MAX;
 /** How long a hub or cell waits on the other, ms. */
 const CALL_MS = 3_000;
-/** The door's ops. */
-export const STAFF_EVENT_OPS = Object.freeze(['start', 'end', 'boss', 'look']);
+/** The door's ops. `abyss` raises an Abyss Dungeon now (staffWorld.js). */
+export const STAFF_EVENT_OPS = Object.freeze(['start', 'end', 'boss', 'look', 'abyss']);
 
 const json = (/** @type {any} */ o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
@@ -209,7 +217,16 @@ export async function takeStaffEventOrder(room, c, now) {
     await tellCell(room, e, { id: e.id, op: 'boss', fb: e.fb });
     return { ok: true, l: lookOf(room) };
   }
-  return { ok: true, l: lookOf(room), bd: [...room._sevBoards] }; // look - THE REWARD: and the boards kept, by event
+  if (c.op === 'abyss') {
+    const ask = staffAbyssAsk(c.ev);
+    if (!ask) return { ok: false, why: 'abyss-lane' };
+    const raised = await raiseAbyss(room, ask, now);
+    return raised.ok
+      ? { ok: true, l: lookOf(room), w: await worldLook(room, now) }
+      : { ok: false, why: `abyss-${raised.why}`, l: lookOf(room) };
+  }
+  // look - THE REWARD: and the boards kept, by event; and the world's other events (staffWorld.js)
+  return { ok: true, l: lookOf(room), bd: [...room._sevBoards], w: await worldLook(room, now) };
 }
 
 /**
@@ -360,16 +377,20 @@ function handReceipts(room, led) {
   }
   for (const [sub, { ws }] of newest) room._send(ws, JSON.stringify({ t: 'sev', k: 'rc', id: led.id, r: led.rc[sub] }));
 }
-/** The ledger kept, said to the place, and told to the hub (at once when its boss moved or it is done). THE REWARD: at
- *  the first boss's fall, paid before a word of it is said. @param {any} room @param {any} led @param {any} e @param {number} now @param {boolean} urgent */
-export async function keepStaffLedger(room, led, e, now, urgent) {
-  const paying = led.bk === 1 && !led.rw;
-  if (paying) await payReward(room, led, e, now);
+/** A ledger to storage. @param {any} room @param {any} led */
+async function store(room, led) {
   try {
     await room.state.storage.put(STAFF_LEDGER_PREFIX + led.id, led);
   } catch (err) {
     console.warn('[sev] ledger', /** @type {any} */ (err)?.message ?? err);
   }
+}
+/** The ledger kept, said to the place, and told to the hub (at once when its boss moved or it is done). THE REWARD: at
+ *  the first boss's fall, paid before a word of it is said. @param {any} room @param {any} led @param {any} e @param {number} now @param {boolean} urgent */
+export async function keepStaffLedger(room, led, e, now, urgent) {
+  const paying = led.bk === 1 && !led.rw;
+  if (paying) await payReward(room, led, e, now);
+  await store(room, led);
   const s = JSON.stringify({ t: 'sev', ...staffLedgerState(led) });
   for (const [ws, b] of [...room._all()]) if (b.id) room._send(ws, s);
   if (paying) {
@@ -415,16 +436,74 @@ export async function staffEventWord(room, ws, a, m, now) {
   const [px, py] = a.pose ? mapPixelOfWire(a.pose.x, a.pose.z) : [-1, -1];
   const acct = typeof a.sub === 'string' && a.sub ? a.sub : `id:${a.id}`;
   const called = staffBossCall(led, e);
+  // where the game server's kills are credited, a word says who is here and no death
+  const mode = await eventKillsMode(room.env, now);
+  const word = mode === 'server' ? staffWordUnderServer(m) : m;
   const r =
     px === m.px && py === m.py
-      ? foldStaffWord(led, e, acct, a.name ?? '', m, now)
+      ? foldStaffWord(led, e, acct, a.name ?? '', word, now)
       : { credited: 0, known: false, boss: false };
+  if (mode === 'log') staffKillsCompared(led, now);
   if (called || r.credited > 0 || r.boss) {
     await keepStaffLedger(room, led, e, now, called || r.boss);
     return;
   }
   room._send(ws, JSON.stringify({ t: 'sev', ...staffLedgerState(led) }));
   if (led.rc?.[acct]) room._send(ws, JSON.stringify({ t: 'sev', k: 'rc', id: led.id, r: led.rc[acct] })); // THE REWARD: mine again (a reconnect)
+}
+
+/** The places of a staff event's ledger where the page's word and the game server's kills are compared. */
+const STAFF_KILL_PLACES = Object.freeze([
+  { place: 'meter', page: (/** @type {any} */ led) => led.n, server: (/** @type {any} */ sk) => sk.n },
+  { place: 'mini boss falls', page: (/** @type {any} */ led) => led.bossN, server: (/** @type {any} */ sk) => sk.c },
+]);
+/** Under `log`: each place of the ledger where the page's credit and the game server's kills have stood apart is
+ *  logged, once an event and place (`final`: the event is over, so at once). @param {any} led @param {number} now */
+function staffKillsCompared(led, now, final = false) {
+  const sk = eventTally(led);
+  for (const { place, page, server } of STAFF_KILL_PLACES) {
+    const line = eventDisagreement(led, place, page(led), server(sk), now, final);
+    if (line) console.log(`[event kills] staff event ${led.id}: ${line}`);
+  }
+}
+
+/**
+ * THE GAME SERVER'S KILLS of an event's held foes, handed to the place's cell (eventKills.js): each one once, for
+ * an event the hub's book holds in cell `cell`. Under `server` a kill is the ledger's credit: the meter, its
+ * killer's count, the mini boss's fall; what moved is kept, said to the place and told to the hub as a word's is.
+ * Under `log` it is counted beside the page's credit and the two are compared. Answers how many it took.
+ * @param {any} room @param {string} cell @param {string} producer @param {any[]} kills @param {string} mode @param {number} now
+ */
+export async function staffEventKills(room, cell, producer, kills, mode, now) {
+  /** @type {Map<any, { e: any, moved: boolean, urgent: boolean }>} */
+  const touched = new Map();
+  let taken = 0;
+  for (const kill of kills) {
+    const id = staffEventIdOf(kill.e);
+    const e = id ? await eventOf(room, id, now) : null;
+    if (!e || worldRoom(e.px, e.py) !== cell) continue;
+    const led = await ledgerOf(room, e, now);
+    if (led.ended || !eventKillFresh(led, producer, kill)) continue;
+    taken++;
+    const t = touched.get(led) ?? { e, moved: false, urgent: false };
+    touched.set(led, t);
+    if (mode === 'server') {
+      const r = foldStaffKill(led, e, kill, now);
+      t.moved ||= r.credited > 0 || r.boss;
+      t.urgent ||= r.boss;
+      continue;
+    }
+    // counted as the meter would count them: never past the event's total
+    const part = staffKillPart(e, kill);
+    if (part === 'pack' && eventTally(led).n < e.n) eventTally(led).n++;
+    else if (part === 'boss') eventTally(led).c++;
+  }
+  for (const [led, t] of touched) {
+    if (t.moved) await keepStaffLedger(room, led, t.e, now, t.urgent);
+    else await store(room, led);
+    if (mode === 'log') staffKillsCompared(led, now);
+  }
+  return taken;
 }
 
 /** The hub telling this cell: staff called one more boss (`op` boss, `fb` the call), or the event ended. @param {any} room @param {Request} request */
@@ -440,6 +519,8 @@ export async function staffCallInternal(room, request) {
   if (body.op === 'end') {
     const led = room._sevLed?.get(body.id);
     if (led) led.ended = 1;
+    // the event is over: what the page's word and the game server's kills still differ by is said now
+    if (led && (await eventKillsMode(room.env, now)) === 'log') staffKillsCompared(led, now, true);
     room._sevCopy = null;
     try {
       await room.state.storage.delete(STAFF_LEDGER_PREFIX + body.id);

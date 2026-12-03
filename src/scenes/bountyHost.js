@@ -39,6 +39,7 @@ import { festivalBountyPaid } from '../systems/festival/festivalClient.js';   //
 import { passBountyPaid } from '../systems/pass/passClient.js';   // STOREFRONT: and a Battle Pass find
 import { longitudeLatitudeToMapPixel } from '../formats/mapsFile.js';
 import { createHuntersMark } from './huntersMark.js';   // HUNTERS-MARK: the hunter's rank and the week's named mark
+import { servedReward, rewardGold } from '../systems/spoilHome.js';
 
 /** THE PIXEL OF THE DUNGEON I AM IN, for a hunt underground (the host's `dungeonPixel`): the dungeon's OWN pixel - its
  *  location's map-table position - rather than the streamer's last pixel (frozen at the entrance underground, which is
@@ -367,22 +368,36 @@ export function createBountyHost(deps) {
     paidIds.set(posting.slotKey, id);
     packs.delete(id);
     const entity = deps.entity();
-    const item = mintBountyItem(posting.level, { rolls });
-    addGoldPieces(entity, posting.gold);
-    if (Array.isArray(entity?.items)) addItem(entity.items, item);
+    // the purse and the piece: the home's roll where it holds the rules, earned by the kills the game server saw
+    const local = () => [{ kind: 'gold', gold: posting.gold }, { kind: 'item', item: mintBountyItem(posting.level, { rolls }) }];
+    const said = { g: posting.gold, n: posting.count, b: posting.mobileType, u: posting.kind === 'dungeon' ? 1 : 0 };
+    const give = (/** @type {any} */ p) => {
+      if (p.kind === 'gold') addGoldPieces(entity, p.gold, rewardGold('bounty', p, id));
+      else if (p.item && Array.isArray(entity?.items)) addItem(entity.items, p.item);
+    };
+    const told = (/** @type {any[]} */ ls) => {
+      const gold = ls.reduce((n, p) => n + (p.kind === 'gold' ? p.gold : 0), 0);
+      const item = ls.find((p) => p.kind === 'item')?.item ?? null;
+      // a bounty the home refused gives nothing, as a receipt's refused spoils do
+      if (!gold && !item) return repaint();
+      const reward = bountyRewardRows(gold, item);
+      notices.push({
+        title: BOUNTY_REWARD_TITLE,
+        heading: posting.title,
+        story: rewardStory({ town: posting.town.name, gold, itemName: bountyItemName(item) }, Math.floor(rolls() * 1e9)),
+        byMate,
+        reward,
+      });
+      deps.say(`Bounty fulfilled: ${posting.title}. +${gold} gold, ${reward.item}.`);
+      repaint();
+    };
+    const ls = servedReward('bounty', id, local, { w: said }, give);
     // REP4 (Mac: "Earn it + faster drift" - regional contracts): the board's region thinks better of the hunter who
     // cleared its road - two points of its law (standing.js rewardContract), said by the law's own notice
     const region = deps.regionAt?.(posting.town.px, posting.town.py);
     if (Number.isInteger(region) && region >= 0 && entity) rewardContract(entity, region);
-    const reward = bountyRewardRows(posting.gold, item);
-    notices.push({
-      title: BOUNTY_REWARD_TITLE,
-      heading: posting.title,
-      story: rewardStory({ town: posting.town.name, gold: posting.gold, itemName: bountyItemName(item) }, Math.floor(rolls() * 1e9)),
-      byMate,
-      reward,
-    });
-    deps.say(`Bounty fulfilled: ${posting.title}. +${posting.gold} gold, ${reward.item}.`);
+    if (Array.isArray(ls)) told(ls);
+    else void ls.then(told);
     festivalBountyPaid();   // WITCH1: a Witches' Festival find (nothing while it is not live)
     passBountyPaid();   // STOREFRONT: a Battle Pass find (nothing while no season is open)
     hunt.cleared(id, Number.isInteger(region) ? region : null);   // HUNTERS-MARK: reported to the hunt's ledger, kept until answered

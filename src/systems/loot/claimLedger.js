@@ -22,7 +22,14 @@
 // The ask is latched here by body, counted, and a grant lands for an ask outstanding at any lateness inside
 // LEGACY_ASK_KEEP_MS - with the puppet or without it (a room change, a swept owner).
 // Pure but for the player's hands. Not a DFU member: Daggerfall has one player.
-import { liftPiece, givePiece, ROOM_CLAIM_TIMEOUT_MS, ROOM_TAKEN_TEXT, ROOM_CLAIMS_MAX } from '../roomLoot.js';
+import {
+  liftPiece,
+  givePiece,
+  putterOf,
+  ROOM_CLAIM_TIMEOUT_MS,
+  ROOM_TAKEN_TEXT,
+  ROOM_CLAIMS_MAX,
+} from '../roomLoot.js';
 import { addCarryClaims, pieceKg } from '../inventory.js'; // CARRY-CLAIMS: a claim's lifted piece weighs on the carry gate until its verdict
 
 /** How long a claim waits for its verdict: any verdict inside it lands, past it the claim is given up. */
@@ -160,7 +167,7 @@ export function createClaimLedger({
     c.done = true;
     const key = placeKey(c);
     if (g > 0) {
-      givePiece(entity, c.item, Math.min(g, c.give));
+      givePiece(entity, c.item, Math.min(g, c.give), putterOf(c.sp));
       won.add(key);
       while (won.size > ROOM_CLAIMS_MAX * 4) won.delete(/** @type {string} */ (won.values().next().value));
     } else if (!withdrawn && !won.has(key)) tell(ROOM_TAKEN_TEXT);
@@ -202,7 +209,7 @@ export function createClaimLedger({
     for (const c of claims.values()) {
       if (c.done || c.lapsed || (now !== null && now - c.at >= lapseMs) || !which(c)) continue;
       c.done = true;
-      givePiece(entity, c.item, c.give);
+      givePiece(entity, c.item, c.give, putterOf(c.sp));
       kept.push(c);
     }
     return kept;

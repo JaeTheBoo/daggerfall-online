@@ -91,6 +91,7 @@ import {
   SD_REM_HAND,
 } from './sdRemnantRig.js';
 import { bossStandIn, crystalStandIn, hostStandIn } from '../../world/gate/gateBoss.js';
+import { blowTerms, setBossServed } from '../gate/bossBlowTerms.js'; // who rolls my blows in the Hour, and what each carries out for it
 import { wordShare } from '../../combat/healthShare.js'; // FIELD BUGS 2026-10-18f RELAY-SHARE: a body's health's share, the realm's word
 
 /** The look the stand-ins wear for the formulas (characters/enemy/enemyBasics.js): an Iron Atronach's - a thing of metal. */
@@ -429,6 +430,8 @@ export function createSdRemnant({
 }) {
   /** @type {any[]|null} the dungeon's draws, as stood into */
   let draws = null;
+  const served = () => !!link()?.joined?.() && !!link()?.served?.();
+  setBossServed(served, 'sd'); // the realm's welcome says who rolls my blows here (bossBlowTerms.js)
   /** every mesh made, to free (SD17: each body's parts, the Hearts', the gears') */
   const meshes = [];
   let remDraw = null;
@@ -840,12 +843,13 @@ export function createSdRemnant({
     },
     /** A BLOW OF MINE MET THE REMNANT - `d` the formula's number on this machine, `r` its kind (net/gate/gateBrain.js
      *  HIT_KINDS): out as the wire's `hit` (whole points, my blow's number) while it can be struck. Answers whether it went. */
-    hit({ d, r } = /** @type {any} */ ({})) {
+    hit({ d, r, how = null } = /** @type {any} */ ({})) {
       const { L, s, t } = read();
       if (!L?.joined() || !remnantOpenAt(s, t) || !Object.values(HIT_KINDS).includes(r)) return false;
-      const dmg = Math.round(d);
-      if (!(dmg >= 1)) return false;
-      return !!sendBlow('hit', { q: blowQ('b'), d: dmg, r });
+      const dmg = Math.max(0, Math.round(d)),
+        terms = blowTerms(r, dmg, how);
+      if (!terms) return false;
+      return !!sendBlow('hit', { q: blowQ('b'), d: dmg, r, ...terms });
     },
     /** THE ECHOES AS BODIES MY BLOWS MEET (the host's seam) - each standing one: its number (the wire's `e`), its whole,
      *  its feet, its body (SD_ECHO), its stand-in; none outside the Dragon Break or a fight that counted me in. */
@@ -870,14 +874,15 @@ export function createSdRemnant({
       return out;
     },
     /** A BLOW OF MINE MET ECHO `i`: out as the wire's `ehit`. Answers whether it went. */
-    echoHit({ i, d, r } = /** @type {any} */ ({})) {
+    echoHit({ i, d, r, how = null } = /** @type {any} */ ({})) {
       const { L, s, t } = read();
       const E = Number.isInteger(i) ? s.ec?.[i] : null;
       if (!L?.joined() || s.ph !== 2 || !E || !(E.h > 0) || t < E.up || !Object.values(HIT_KINDS).includes(r))
         return false;
-      const dmg = Math.round(d);
-      if (!(dmg >= 1)) return false;
-      return !!sendBlow('ehit', { e: i, q: blowQ(`e${i}`), d: dmg, r });
+      const dmg = Math.max(0, Math.round(d)),
+        terms = blowTerms(r, dmg, how);
+      if (!terms) return false;
+      return !!sendBlow('ehit', { e: i, q: blowQ(`e${i}`), d: dmg, r, ...terms });
     },
     /** THE RESET'S HEARTS AS BODIES MY BLOWS MEET (the crystals' seam) - each standing one: its number (the wire's `c`),
      *  its foot, its body (SD_HEART), its stand-in; none but while they take blows. */
@@ -898,14 +903,15 @@ export function createSdRemnant({
       return out;
     },
     /** A BLOW OF MINE MET HEART `c`: out as the wire's `xhit`. Answers whether it went. */
-    heartHit({ c, d, r } = /** @type {any} */ ({})) {
+    heartHit({ c, d, r, how = null } = /** @type {any} */ ({})) {
       const { L, s, t } = read();
       const q = Number.isInteger(c) ? s.cx?.c[c] : null;
       if (!L?.joined() || !heartsOpenAt(s, t) || !q || !(q[2] > 0) || !Object.values(HIT_KINDS).includes(r))
         return false;
-      const dmg = Math.round(d);
-      if (!(dmg >= 1)) return false;
-      return !!sendBlow('xhit', { c, q: blowQ(`x${c}`), d: dmg, r });
+      const dmg = Math.max(0, Math.round(d)),
+        terms = blowTerms(r, dmg, how);
+      if (!terms) return false;
+      return !!sendBlow('xhit', { c, q: blowQ(`x${c}`), d: dmg, r, ...terms });
     },
     /**
      * SD-LOOK: THE HEARTS' LIGHT - each standing body's heart (its torso's turn carries it) a point light in its Ending's
@@ -955,6 +961,7 @@ export function createSdRemnant({
     },
     /** Gone with the dungeon: every mesh freed. */
     clear() {
+      setBossServed(null, 'sd', served); // out of the Hour: its word no longer says who rolls my blows
       for (const m of meshes) drop(m);
       meshes.length = 0;
       remDraw = null;

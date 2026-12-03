@@ -52,7 +52,7 @@ test('SKILL-TRADE THE PICKS: Take instead offers the other groups\' unmastered c
   assert.ok(names.slice(0, 35 - 12).every((n) => !n.includes('(')), 'the outsiders first, as before');
 });
 
-test('SKILL-TRADE THE ASK: the trade asks first - the price, both groups, a spent group\'s warning for the skill that leaves - and Yes trades them and says so (mutants: the swap\'s ask on a trade; the slots\' warning dropped)', () => {
+test('SKILL-TRADE THE ASK: the trade asks first - the price, both groups, a spent group\'s warning for the skill that leaves - and Yes trades them and says so (mutants: the swap\'s ask on a trade; the slots\' warning dropped)', async () => {
   const e = mage({ mastered: [MY, TH] });   // both major slots spent
   const { detail, asked } = page(e);
   const [, inn] = picks(detail);
@@ -65,6 +65,7 @@ test('SKILL-TRADE THE ASK: the trade asks first - the price, both groups, a spen
     'Your major mastery slots are spent, so Destruction could never be mastered.',
   ]);
   asked[0].yes();
+  await new Promise((r) => setImmediate(r));   // the act's answer comes as a promise
   assert.deepEqual([e.career.primarySkills, e.career.majorSkills], [[RE, AL, IL], [DE, MY, TH]]);
   assert.ok(texts(detail, 'px-master-note').includes('Restoration is now one of your primary skills, and Destruction one of your major skills.'));
 });
@@ -93,7 +94,7 @@ test('AUDIT SKILL-TRADE A1 THE LOCK\'S WORDS: a trade out of the primaries names
   assert.deepEqual(lockWarns(offline(RE), DE, RE), ['With Master Skills off, Restoration at 100 as a primary skill holds your other skills at 95.'], 'the trade the other way round says the same');
 });
 
-test('AUDIT SKILL-TRADE A3 A NEW START AFTER YES: a swap or trade done, both picks go back to the first of each list - the reverse trade is never left one Yes away (mutant: the picks kept)', () => {
+test('AUDIT SKILL-TRADE A3 A NEW START AFTER YES: a swap or trade done, both picks go back to the first of each list - the reverse trade is never left one Yes away (mutant: the picks kept)', async () => {
   const e = mage();
   e.goldPieces = 2 * SKILL_SWAP_GOLD;
   const { detail, asked } = page(e);
@@ -101,6 +102,7 @@ test('AUDIT SKILL-TRADE A3 A NEW START AFTER YES: a swap or trade done, both pic
   inn.value = String(RE); inn.onchange?.();
   pressSwap(detail).onclick();
   asked[0].yes();
+  await new Promise((r) => setImmediate(r));   // the act's answer comes as a promise
   const [o2, i2] = picks(detail);
   assert.equal(o2.children.find((o) => o.selected)?.value, String(e.career.primarySkills[0]));
   assert.equal(i2.children.find((o) => o.selected)?.value, i2.children[0].value);

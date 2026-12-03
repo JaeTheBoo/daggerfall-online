@@ -75,10 +75,12 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { request as httpRequest } from 'node:http';
+import { randomBytes } from 'node:crypto';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 
 import { isMain } from './lib/isMain.mjs';
 import { wranglerCommand, devSpawnOptions, killTree } from './lib/wranglerLaunch.mjs';
+import { startRelay as startRelayProcs } from '../infra/relay/relayRun.mjs';
 import { OnlineSession } from '../src/net/online.js';
 import {
   accountTokenMinter,
@@ -99,6 +101,8 @@ import { inboxCall, MAIL_POLL_MS, MailBox } from '../src/net/mail.js';
 import { createNoticeBook } from '../src/net/noticeBook.js';
 import { startPlayClock } from '../src/net/playClock.js';
 import { realmIo, realmCreate, createRealmSession } from '../src/systems/realmSaves.js';
+import { openHomeBoot } from '../src/systems/realmHome.js';
+import { CHAR_HOME_PREFIX } from '../src/net/realm/charHome.js';
 import { worldRoom, cellHaloFor, CHAT_WORLD_ROOM, chatRegionRoom, PIXEL_UNITS, POSE_TS_MOD } from '../src/net/wire.js';
 import { ACCEPTED } from '../src/net/legalLaw.js';
 import { PLAY_BEAT_S } from '../src/net/playClock.js';
@@ -112,16 +116,9 @@ import { MOTHERLODE_READ_MS } from '../src/net/motherlodeBook.js';
 import { PROF_CLOSED_RECHECK_MS } from '../src/net/profBook.js';
 import { utcDayOfMs } from '../src/net/nodeLaw.js';
 import { routeLabel } from '../server-account/src/metrics.js';
-import { ROLLED_START_MIN } from '../src/systems/levelClimb.js';
-/** BIRTH-SKILL (#1484): a first save the realm takes carries a creation's skills - the least one gives (test/realmSeat.mjs freshSave's). */
-const BIRTH = (() => {
-  const career = { primarySkills: [0, 1, 2], majorSkills: [3, 4, 5], minorSkills: [6, 7, 8, 9, 10, 11] };
-  const skills = new Array(35).fill(3);
-  for (const id of career.primarySkills) skills[id] = 30;
-  for (const id of career.majorSkills) skills[id] = 20;
-  for (const id of career.minorSkills) skills[id] = 14;
-  return { career, skills, startingLevelUpSkillSum: ROLLED_START_MIN, currentLevelUpSkillSum: ROLLED_START_MIN };
-})();
+import { lawfulBirth } from './lib/lawfulBirth.mjs';
+/** A first save the realm takes carries a newborn as creation makes one: its class, stats, vitals, skills and leveling. */
+export const BIRTH = lawfulBirth();
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** SCALE4c: the tab's one heartbeat (src/net/heartbeat.js), where the tree under test has it - its bots then keep the
@@ -159,6 +156,11 @@ export const KNOBS = Object.freeze({
     2,
     "the wire every socket offers: 2 the second (SCALE5b, batched poses and rosters - the game's own), 1 the first (a before-and-after)",
   ],
+  'relay-procs': [
+    0,
+    'the relay under wrangler dev (0), or as N workerd processes (infra/relay/relayRun.mjs), each socket sent to the next as Caddy sends them',
+  ],
+  home: [0, "1 plays each bot's realm character through its home on the relay, as a page with ?charhome=1 does"],
 });
 
 /** `--name value` / `--name=value` pairs over KNOBS' defaults, typed as the default is. Unknown names are refused. */
@@ -190,6 +192,8 @@ export function parseArgs(argv) {
   if (!(out['storm-at'] > 0 && out['storm-at'] < 1))
     throw new Error(`--storm-at is a share of the play, between 0 and 1, not ${out['storm-at']}`);
   if (out.wire !== 1 && out.wire !== 2) throw new Error(`--wire is 1 or 2, not ${out.wire}`); // AUDIT SCALE II L5
+  if (!Number.isSafeInteger(out['relay-procs']) || out['relay-procs'] < 0)
+    throw new Error(`--relay-procs takes a whole number from 0, not ${out['relay-procs']}`);
   for (const k of ['ramp', 'chat-every', 'save-kb']) if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);
   return out;
 }
@@ -279,7 +283,10 @@ export function tallySaid(tally, m, now, ws = null, room = null) {
   tally.saidByType[t] = (tally.saidByType[t] ?? 0) + 1;
   if (t === 'pose') {
     const ts = m.p?.ts;
-    if (Number.isSafeInteger(ts)) tally.poseMs.push(((now % POSE_TS_MOD) - ts + POSE_TS_MOD) % POSE_TS_MOD);
+    // a pose stamped by another machine's clock a hair ahead of this one reads as an age just under the stamp's
+    // whole turn: it is nothing, not four hours
+    const age = Number.isSafeInteger(ts) ? ((now % POSE_TS_MOD) - ts + POSE_TS_MOD) % POSE_TS_MOD : null;
+    if (age != null) tally.poseMs.push(age > POSE_TS_MOD / 2 ? 0 : age);
   } else if (t === 'welcome') {
     tally.onWelcome?.(ws, room);
   } else if (t === 'error') {
@@ -294,14 +301,24 @@ export function tallySaid(tally, m, now, ws = null, room = null) {
  *  AUDIT SCALE II L5: `inFrames`, `inBytes` and `inByType` are the frames on the wire - what a send costs the relay - and
  *  `saidByType` what they carried (tallySaid): the first wire's every pose was its own frame, the second's are batched,
  *  and its poses were counted as nothing - no pose ages at all - until this. */
-export function localWebSocket({ port, tally, Base = globalThis.WebSocket, now = () => Date.now() }) {
-  const allowed = `ws://127.0.0.1:${port}/room/`;
+export function localWebSocket({
+  port,
+  ports = null,
+  tally,
+  Base = globalThis.WebSocket,
+  now = () => Date.now(),
+  allowed = `ws://127.0.0.1:${port}/room/`,
+}) {
+  let next = 0;
+  // a character's home is the same relay's other door
+  const homes = allowed.replace(/\/room\/$/, CHAR_HOME_PREFIX);
   return class LoadSocket extends Base {
     constructor(url, protocols) {
-      if (!String(url).startsWith(allowed))
-        throw new Error(`the load harness reaches its own relay only - refused ${url}`);
-      super(url, protocols);
-      const room = String(url).slice(allowed.length);
+      const door = String(url).startsWith(allowed) ? '/room/' : String(url).startsWith(homes) ? CHAR_HOME_PREFIX : null;
+      if (!door) throw new Error(`the load harness reaches its own relay only - refused ${url}`);
+      const room = String(url).slice((door === '/room/' ? allowed : homes).length);
+      // the relay's processes take turns, a socket each, as Caddy hands them out
+      super(ports ? `ws://127.0.0.1:${ports[next++ % ports.length]}${door}${room}` : String(url), protocols);
       tally.opened += 1;
       this.addEventListener('message', (e) => {
         const text = typeof e.data === 'string' ? e.data : '';
@@ -502,8 +519,11 @@ function stopDev(p) {
     /* already gone */
   }
 }
+/** The relay's workerd processes, when --relay-procs runs them. */
+let relayProcs = null;
 export const stopAll = () => {
   for (const p of [...started]) stopDev(p);
+  for (const p of relayProcs?.children ?? []) p?.kill('SIGKILL'); // a workerd left to drain outlives the run
 };
 
 // ═══ THE SERVICES ══════════════════════════════════════════════════════════════════════════════════════════════════
@@ -511,7 +531,13 @@ export const stopAll = () => {
 export async function standServices(o, state) {
   const accountPort = o.port,
     relayPort = o.port + 1;
-  for (const port of [accountPort, relayPort]) {
+  const procs = o['relay-procs'] ?? 0;
+  const relayPorts = procs > 0 ? Array.from({ length: procs }, (_, n) => relayPort + n) : [relayPort];
+  // each process's door to the others, right after the public ports
+  const doorPorts = relayPorts.slice(0, procs).map((p) => p + procs);
+  // a bench on a shared box keeps the inspectors in its own ports (tools/loadFleet.mjs)
+  const inspectPort = o['inspect-port'] || accountPort + 100;
+  for (const port of [accountPort, ...relayPorts, ...doorPorts]) {
     if (await portHeld(port))
       throw new Error(
         `something already holds 127.0.0.1:${port} - stop it (an orphaned workerd: \`ps aux | grep workerd\`), or pass --port`,
@@ -524,12 +550,27 @@ export async function standServices(o, state) {
   // a zone fall, and the service honours its receipt only with the public half (else 'no-gate-key': no seizure, no gate claim)
   const gate = await run(process.execPath, [join(ROOT, 'tools/mintGateKeys.mjs'), '--pipe']);
   const [gatePriv, gatePub] = gate.stdout.split('\n');
+  // with homes on, the relay's homes and the vault share a throwaway key, and the relay reaches the vault here
+  const vaultKey = o.home === 1 ? randomBytes(32).toString('hex') : '';
+  const homeEnv = vaultKey
+    ? { CHAR_HOME: 'on', VAULT_KEY: vaultKey, VAULT_URL: `http://127.0.0.1:${accountPort}` }
+    : {};
+  const envLines = (/** @type {Record<string, string>} */ e) =>
+    Object.entries(e)
+      .map(([k, v]) => `${k}=${v}\n`)
+      .join('');
   const acctEnv = join(state, 'account.env');
-  writeFileSync(acctEnv, `IDENTITY_PRIVATE_KEY=${priv}\nIDENTITY_PUBLIC_KEY=${pub}\nGATE_PUBLIC_KEY=${gatePub}\n`, {
+  writeFileSync(
+    acctEnv,
+    `IDENTITY_PRIVATE_KEY=${priv}\nIDENTITY_PUBLIC_KEY=${pub}\nGATE_PUBLIC_KEY=${gatePub}\n${vaultKey ? `VAULT_KEY=${vaultKey}\n` : ''}`,
+    {
+      mode: 0o600,
+    },
+  );
+  const relayEnv = join(state, 'relay.env');
+  writeFileSync(relayEnv, `IDENTITY_PUBLIC_KEY=${pub}\nGATE_SIGNING_KEY=${gatePriv}\n${envLines(homeEnv)}`, {
     mode: 0o600,
   });
-  const relayEnv = join(state, 'relay.env');
-  writeFileSync(relayEnv, `IDENTITY_PUBLIC_KEY=${pub}\nGATE_SIGNING_KEY=${gatePriv}\n`, { mode: 0o600 });
 
   console.log("== the account database: every migration, through wrangler's ledger");
   const [mb, ma] = wrangler(['d1', 'migrations', 'apply', 'daggerfall-accounts', '--local', '--persist-to', state]);
@@ -551,7 +592,7 @@ export async function standServices(o, state) {
         '--ip',
         '127.0.0.1',
         '--inspector-port',
-        String(accountPort + 100),
+        String(inspectPort),
         '--env-file',
         acctEnv,
         '--test-scheduled',
@@ -573,20 +614,45 @@ export async function standServices(o, state) {
         '--ip',
         '127.0.0.1',
         '--inspector-port',
-        String(relayPort + 100),
+        String(inspectPort + 1),
         '--env-file',
         relayEnv,
       ],
       'relay',
     );
   console.log('== booting both Workers in workerd');
-  const svc = { accountPort, relayPort, account: account(), relay: relay(), restartRelay: null };
+  const svc = {
+    accountPort,
+    relayPort,
+    relayPorts,
+    account: account(),
+    relay: procs > 0 ? null : relay(),
+    restartRelay: null,
+    identityPublicKey: pub, // a game server beside the stack believes the tokens its relay does
+  };
   if (!(await healthy(accountPort, '/v1/health', 180)))
     throw new Error(`the account service never answered:\n${svc.account.log.slice(-2000)}`);
   // AUDIT SCALE C11: the private half read and the service up - it leaves the disk now, not at the run's end (the storm
   // restarts only the relay, whose file keeps the identity's public half and the gate's signing half for it, in the
   // run's own state directory, which the run removes)
   rmSync(acctEnv, { force: true });
+  if (procs > 0) {
+    relayProcs = await startRelayProcs({
+      procs,
+      state: join(state, 'relay'),
+      out: join(state, 'relay-run'),
+      env: { IDENTITY_PUBLIC_KEY: pub, GATE_SIGNING_KEY: gatePriv, ...homeEnv },
+      publicPort: relayPort,
+      doorPort: relayPort + procs,
+      accounts: `127.0.0.1:${accountPort}`,
+      toml: join(ROOT, 'server/wrangler.toml'),
+    });
+    svc.restartRelay = async () => {
+      await relayProcs.restart();
+      return true;
+    };
+    return svc;
+  }
   if (!(await healthy(relayPort, '/health', 180)))
     throw new Error(`the relay never answered:\n${svc.relay.log.slice(-2000)}`);
   svc.restartRelay = async () => {
@@ -712,9 +778,9 @@ export function makeBot(n, o, ctx) {
   return bot;
 }
 
-/** AUDIT SCALE II L3 (2026-10-11; Mac: "Lets do an audit on everything. Ensure perfection"): how many times a bot asks
- *  for its guest at the sign-in line before its setup fails - each after the wait the line told (ADMIT-LINE,
- *  server-account/src/admit.js: never under a second), so a bot stands in the line at least half a minute. */
+/** How many times a bot asks for its guest at the sign-in line before it takes the line's word. Each ask waits the
+ *  wait the line told (server-account/src/admit.js: never under a second), so a bot stands in the line at least half
+ *  a minute. Its home's token waits in the line as the page's does (realmHome.js mintHomeTokenInLine). */
 export const LINE_ASKS_MAX = 30;
 
 /** A BOT'S GUEST, THROUGH THE SIGN-IN LINE (AUDIT SCALE II L3). ADMIT-LINE lets a quiet line's burst in at once
@@ -734,7 +800,15 @@ export async function guestThroughLine(fetch, { asks = LINE_ASKS_MAX, wait = (ms
   }
 }
 
-export async function setUp(bot, o) {
+/** A bot's realm session over its character's home, as a page with homes on boots it: its token waits in the sign-in
+ *  line, the home checks the character out of the vault, and the bot's checkpoints go to the home. */
+export async function homeSessionOf({ io, id, relayUrl, WS, later = undefined }) {
+  const boot = await openHomeBoot({ io, id, relay: relayUrl, WS, later });
+  if (!boot.ok) throw new Error(`no home (${boot.error})`);
+  return boot.home({ hidden: () => false, watchHidden: () => {} });
+}
+
+export async function setUp(bot, o, ctx = null) {
   const io0 = { fetch: bot.fetch, base: LOAD_SERVICE };
   const made = await quietly(() => guestThroughLine(bot.fetch));
   if (!made?.secret) throw new Error(`bot ${bot.n}: no guest (${JSON.stringify(made)})`);
@@ -760,9 +834,13 @@ export async function setUp(bot, o) {
     hidden: () => false,
     watchHidden: () => {},
   });
-  const first = await rs.checkpoint(JSON.stringify({ name: bot.name, level: 1, goldPieces: 100, items: [], ...BIRTH })); // BIRTH-SKILL (#1484)
+  const first = await rs.checkpoint(
+    JSON.stringify({ name: bot.name, level: 1, goldPieces: 100, items: [], ...BIRTH, characterId: c.data.id }),
+  ); // BIRTH-SKILL (#1484); a first save names its own character
   if (!first?.ok) throw new Error(`bot ${bot.n}: the first save did not land (${first?.error})`);
-  bot.realm = { id: c.data.id, session: rs };
+  const session =
+    o.home === 1 && ctx ? await homeSessionOf({ io, id: c.data.id, relayUrl: ctx.relayUrl, WS: ctx.WS }) : rs;
+  bot.realm = { id: c.data.id, session };
   bot.minter = accountTokenMinter({ fetch: bot.fetch, storage: bot.storage, character: () => bot.realm.id });
   return bot;
 }
@@ -832,7 +910,10 @@ export function connect(bot, ctx, o) {
 
 /** The account calls a bot makes on its own clocks - each the client's own call, at the client's own constant. */
 export function accountClocks(bot, o) {
-  const io = () => ({ fetch: bot.fetch, base: LOAD_SERVICE, secret: bot.account.secret });
+  // a fleet's bot names its own service and writes its own save (tools/loadFleet.mjs); the harness's, these
+  const base = bot.base ?? LOAD_SERVICE;
+  const save = bot.saveText ?? ((at) => saveText(bot, o['save-kb'], at));
+  const io = () => ({ fetch: bot.fetch, base, secret: bot.account.secret });
   const dev = { fetch: bot.fetch, storage: bot.storage };
   const board = accountBoard(dev),
     homes = accountHomes(dev),
@@ -863,7 +944,7 @@ export function accountClocks(bot, o) {
     [
       'checkpoint',
       ONLINE_CHECKPOINT_MS,
-      () => bot.realm.session.idle(() => bot.realm.session.checkpoint(saveText(bot, o['save-kb'], Date.now()))),
+      () => bot.realm.session.idle(() => bot.realm.session.checkpoint(save(Date.now()))),
     ],
     ['yards', YARD_TOWN_TTL_MS, () => decor.yards(bot.mapId)],
     ['seats', SEAT_RED_READ_MS, () => seats.list()],
@@ -937,7 +1018,7 @@ export function reservoir(list, v, seen, max = POSE_SAMPLE_MAX) {
  * main thread's; a fleet only plays.
  */
 export class Fleet {
-  constructor({ o, accountPort, relayPort, runTag, from, to }) {
+  constructor({ o, accountPort, relayPort, relayPorts, runTag, from, to }) {
     this.o = o;
     this.relay = relayTally();
     this.poseSeen = 0;
@@ -956,7 +1037,7 @@ export class Fleet {
       relayUrl: `ws://127.0.0.1:${relayPort}`,
       account: accountTally(),
       runTag,
-      WS: localWebSocket({ port: relayPort, tally: relay }),
+      WS: localWebSocket({ port: relayPort, ports: relayPorts, tally: relay }),
       clock: () => Date.now() - t0,
       ownerOf: new WeakMap(),
       trace: o.trace === 1,
@@ -972,7 +1053,7 @@ export class Fleet {
   }
   async setUp() {
     for (let i = 0; i < this.bots.length; i += this.o.setup)
-      await Promise.all(this.bots.slice(i, i + this.o.setup).map((b) => setUp(b, this.o)));
+      await Promise.all(this.bots.slice(i, i + this.o.setup).map((b) => setUp(b, this.o, this.ctx)));
     return this.bots.length;
   }
   async connect(rampMs) {
@@ -1186,6 +1267,7 @@ async function main(o) {
         o,
         accountPort: svc.accountPort,
         relayPort: svc.relayPort,
+        relayPorts: svc.relayPorts,
         runTag,
         from: Math.floor((k * o.bots) / threads),
         to: Math.floor(((k + 1) * o.bots) / threads),
@@ -1267,6 +1349,7 @@ async function main(o) {
     console.warn = restore.warn;
     console.info = restore.info;
     for (const f of fleets) f.stop?.();
+    await relayProcs?.stop(); // its processes gone before their files are: Windows removes no open file
     stopAll();
     if (!o.keep) rmSync(state, { recursive: true, force: true });
     else console.log(`== the state is kept at ${state}`);

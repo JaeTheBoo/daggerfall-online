@@ -136,8 +136,8 @@
   },
   {
     "name": "RE-ENTRY-the-builders-champion",
-    "file": "src/scenes/roomLootHost.js",
-    "old": "      e.champion = e.eliteFoe ? undefined : championTraitFor(e, f.src?.champion)?.id;\n",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "    entity.champion = entity.eliteFoe ? undefined : championTraitFor(entity, src?.champion)?.id;\n",
     "new": "",
     "tests": [
       "test/scenes/rpt1026_items_reentry.test.js"

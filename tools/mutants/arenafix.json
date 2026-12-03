@@ -166,8 +166,8 @@
   {
     "name": "ARENAFIX-UNDERCROFT-FOES",
     "file": "src/scenes/dungeonContext.js",
-    "old": "  const _hallBeasts = _undercroftHall ? ",
-    "new": "  const _hallBeasts = false ? ",
+    "old": "    : (_undercroftHall ? undercroftFoes(_undercroftHall, _layoutEnemies) : _layoutEnemies);",
+    "new": "    : (false ? undercroftFoes(_undercroftHall, _layoutEnemies) : _layoutEnemies);",
     "tests": [
       "test/systems/arena/arena_fix.test.js"
     ]

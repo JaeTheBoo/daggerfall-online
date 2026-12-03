@@ -42,6 +42,15 @@ first (`stageAsks`): unaccepted stars are named once, and a second leave discard
 open the guide on their family. No Growth window opens while the classic level rollout stands. The classic level-up and
 pause window are DFU's.
 
+**Online, the server takes the level** (`06-Systems/Systems-Arc.md`). Every rollout shows the health the level lands
+at before the player confirms, and works it out again as points move Endurance. Ascend, or the classic sheet's close,
+asks the realm, and its yes shows the new level,
+health and points at once. A refusal names what was wrong. The window keeps it on screen and Ascend asks again, while
+Escape or Tab leaves with the level still owed. The classic sheet ends its rollout with the refusal's words, closes as
+any sheet does, and offers the level again at its next opening. The font-less escape spends what is left lowest first,
+never past 100, then asks the same way. The Oghma Infinium's 30 points take the same road, once a character: a second
+book, or one outside the pack, says why and opens no sheet.
+
 **Specialization reset** (`src/systems/specReset.js`). A held path is given up for `SPEC_RESET_GOLD` (200,000 gold a
 family, in `src/systems/arcanePaths.js`). It pays as the Firmament's respec does: coins, then letters of credit, and
 online the Empire's account. It clears the family's path and marks its one ask made; masteries and the other family
@@ -52,7 +61,8 @@ in one save; `career.arcaneMirror` keeps a reset path from coming back through a
 **Skill swap and trade** (`src/systems/skillSwap.js`, `SKILL_SWAP_GOLD` 100,000). A swap trades an unmastered class
 skill for a miscellaneous skill in the same group; a trade (`swapTradeChoices`) exchanges two unmastered class skills
 of different groups. Values stay, a mastered skill never leaves, and the career becomes the character's own copy, kept
-by an heir. A swap never moves the level: the level's skill sum must be made up by class skills before the next level
+by an heir. The swap keeps the lists it gives up (`swappedFrom`, `src/systems/skillSwapKept.js`, at most 32), so an
+heir recorded before it may still carry them. A swap never moves the level: the level's skill sum must be made up by class skills before the next level
 comes closer. The page (`drawSkillSwap`) sits under the paths and warns, not refuses, when a swap spends a group's last
 mastery slot.
 
@@ -74,7 +84,8 @@ DFU's pause window (`DaggerfallPauseOptionsWindow`) has no tabs, and its level-u
 (`DaggerfallCharacterSheetWindow`, which will not close with points unspent). DFU has no specializations, Firmament,
 captain or swaps. The level's points are still DFU's law (`applyLevelUp`, the bonus pool's draw). Departures: the tab
 itself; the level spent in a pane of the pause window; on the classic skin, a level can be spent on the Level page when
-another landing reaches the tab before the sheet opens.
+another landing reaches the tab before the sheet opens. Online, a level the realm refuses lets the rollout close with
+its points unspent, and the level waits for the next opening.
 
 ## Code and tests
 
@@ -83,6 +94,7 @@ another landing reaches the tab before the sheet opens.
 - `src/ui/growth/growthStage.js` - mounting, moving and full screen
 - `src/systems/specReset.js`, `src/systems/skillSwap.js` - the paid laws
 - `test/ui/growth/growth1_tab.test.js` - the tab, guide, stage, classic rows and leave asks
+- `test/server/levelup_flows.test.js` - the online level-up in both skins, refused, unanswered and font-less
 - `test/ui/growth/specreset.test.js` - the reset law, save and page
 - `test/systems/fb1019b_skillswap.test.js`, `test/systems/swapcycle.test.js`, `test/systems/skilltrade.test.js` - swap
   and trade laws

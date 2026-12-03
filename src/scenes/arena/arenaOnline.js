@@ -706,6 +706,7 @@ export function createArenaOnline(deps) {
    *  was not in, its join never said again). */
   const SESSION_ENDS = new Set([
     'closed',
+    'pvp shut',
     'ended',
     'removed',
     'no session',

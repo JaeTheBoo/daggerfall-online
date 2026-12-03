@@ -506,63 +506,63 @@
   },
   {
     "name": "OH-E-one-in-two",
-    "file": "src/scenes/oceanHolesAbyss.js",
-    "old": "    if (!aquaticOnly && !flag && num % 3 !== 0) return;",
-    "new": "    if (!aquaticOnly && !flag && num % 2 !== 0) return;",
+    "file": "src/world/oceanHoles.js",
+    "old": "  if (!aquaticOnly && !flag && num % 3 !== 0) return null;",
+    "new": "  if (!aquaticOnly && !flag && num % 2 !== 0) return null;",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
   },
   {
     "name": "OH-E-whole-hash-monster",
-    "file": "src/scenes/oceanHolesAbyss.js",
-    "old": "    const hash = aquaticOnly || flag ? num : Math.floor(num / 3);",
-    "new": "    const hash = num;",
+    "file": "src/world/oceanHoles.js",
+    "old": "  const hash = aquaticOnly || flag ? num : Math.floor(num / 3);",
+    "new": "  const hash = num;",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
   },
   {
     "name": "OH-E-seducer-taken",
-    "file": "src/scenes/oceanHolesAbyss.js",
-    "old": "|| type === MOBILE_TYPES.DaedraSeducer || !flag2",
-    "new": "|| !flag2",
+    "file": "src/world/oceanHoles.js",
+    "old": "    type === MOBILE_TYPES.DaedraSeducer ||\n    !flag2 ||",
+    "new": "    !flag2 ||",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
   },
   {
     "name": "OH-E-glow-taken",
-    "file": "src/scenes/oceanHolesAbyss.js",
-    "old": "|| !flag2 || row?.noShadow || row?.glowColor) return;",
-    "new": "|| !flag2) return;",
+    "file": "src/world/oceanHoles.js",
+    "old": "    !flag2 ||\n    row?.noShadow ||\n    row?.glowColor",
+    "new": "    !flag2",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
   },
   {
     "name": "OH-E-class-any-kind",
-    "file": "src/scenes/oceanHolesAbyss.js",
-    "old": "    const pick = tryPickUnderwaterEnemy(hash, flag && !aquaticOnly, aquaticOnly, underwaterEnemyTypes());",
-    "new": "    const pick = tryPickUnderwaterEnemy(hash, false, aquaticOnly, underwaterEnemyTypes());",
+    "file": "src/world/oceanHoles.js",
+    "old": "  const pick = tryPickUnderwaterEnemy(hash, flag && !aquaticOnly, aquaticOnly, roster, rowOf);",
+    "new": "  const pick = tryPickUnderwaterEnemy(hash, false, aquaticOnly, roster, rowOf);",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
   },
   {
     "name": "OH-E-quota-in-doubles",
-    "file": "src/scenes/oceanHolesAbyss.js",
-    "old": "    const num3 = Math.ceil(f32(num * MINIMUM_AQUATIC_ENEMY_FRACTION));",
-    "new": "    const num3 = Math.ceil(num * 0.3);",
+    "file": "src/world/oceanHoles.js",
+    "old": "  const num3 = Math.ceil(f32(num * MINIMUM_AQUATIC_ENEMY_FRACTION));",
+    "new": "  const num3 = Math.ceil(num * 0.3);",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
   },
   {
     "name": "OH-E-quota-humanoid-first",
-    "file": "src/scenes/oceanHolesAbyss.js",
-    "old": "        if ((j === 0 && wasHumanoid) || (j === 1 && !wasHumanoid)) continue;",
-    "new": "        if ((j === 1 && wasHumanoid) || (j === 0 && !wasHumanoid)) continue;",
+    "file": "src/world/oceanHoles.js",
+    "old": "      if ((j === 0 && wasHumanoid) || (j === 1 && !wasHumanoid)) continue;",
+    "new": "      if ((j === 1 && wasHumanoid) || (j === 0 && !wasHumanoid)) continue;",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
@@ -740,9 +740,9 @@
   },
   {
     "name": "OH-E-bonus-wrong-column",
-    "file": "src/scenes/ohLootHost.js",
-    "old": "    addBonusMagicLoot(lootMatrix(key).MI, items, () => {",
-    "new": "    addBonusMagicLoot(lootMatrix(key).WP, items, () => {",
+    "file": "src/systems/loot/abyssLoot.js",
+    "old": "  addBonusMagicLoot(lootMatrix(key).MI, items, () => {",
+    "new": "  addBonusMagicLoot(lootMatrix(key).WP, items, () => {",
     "tests": [
       "test/scenes/oh_abyss.test.js"
     ]
@@ -951,8 +951,8 @@
   {
     "name": "OH-F-B3-pile-untagged",
     "file": "src/systems/loot/loot.js",
-    "old": "  if (lootTableKey !== '-')\n    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters });",
-    "new": "  if (lootTableKey !== '-') raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, quarters });",
+    "old": "    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters, roller });",
+    "new": "    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, quarters, roller });",
     "tests": [
       "test/scenes/oh_abyss.test.js",
       "test/systems/rri2_realism.test.js"

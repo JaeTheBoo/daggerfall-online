@@ -87,6 +87,10 @@ export function etherPlaceRects(templates, rectOf) {
   };
   const rows = (list) =>
     (list ?? []).map((t) => {
+      // An isle's outline is drawn off the basis under the isle's own id (etherRectAt): where the reader can answer
+      // the basis alone, the template's own outline and the rect under it are never read, so they are not made.
+      const b = /** @type {any} */ (rectOf).basisOf?.(t);
+      if (b) return [0, 0, 0, 0, basisIndex(b)];
       const r = rectOf(t);
       return [r.xMin, r.xMax, r.yMin, r.yMax, basisIndex(r.shape?.basis ?? null)];
     });

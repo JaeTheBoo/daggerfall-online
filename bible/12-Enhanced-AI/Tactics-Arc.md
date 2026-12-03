@@ -38,7 +38,8 @@ the player alone, a foe's shaft the player and every foe but its shooter, the pl
 (14 m; a shooter within 51.2 m):
 - **Tokens.** One board per target: `MELEE_TOKENS` 2 and `RANGED_TOKENS` 2. A holder walks in and swings on DFU's
   clock, then hops back at most `RECOVER_HOP` (0.4 s) and holds its ground through the beat, and hands the token to
-  whoever waited longest. A foe waiting past `PATIENCE` (6 s) goes in regardless.
+  whoever waited longest. A foe waiting past `PATIENCE` (6 s) goes in regardless. On the game server a foe's
+  target always reads as the local player, so each seat has its own boards (`withTacticsScope`).
 - **The ring.** Waiting foes stand `RING_GAP` (1.5 m) outside their reach and circle slowly. A target who turns their
   back on a waiting foe, or walks up inside the ring's near edge, is open: it engages without a token.
 - **Backing off.** A quarter of its health lost inside 3 s: it holds a farther ring for 2 s, at most once in
@@ -60,7 +61,9 @@ The brain's clock is the foes' own time (`src/ai/tacticsClock.js`), so a paused 
 wind-up with its aim locked and the ground marked (`src/render/foeTelegraph.js`); the landing is judged where the
 target's feet stand. Families: beasts lunge; brutes slam and sweep; blades sweep and lunge; casters, the spectral,
 the small and the flying throw none. Shapes beyond these three, poise and what a landing does are Feud's. A wind-up
-rides the foe stream; online, each client judges its own feet. On the arena's sand a foe may wind up at a bout-mate.
+rides the foe stream; online, each client judges its own feet. The game server's foes wind up at the seat each
+hunts; the server judges it where its screen showed the landing (`Server-Combat.md`). On the arena's sand a foe may
+wind up at a bout-mate.
 
 **Anti-grief, always on, both lanes** (`src/characters/foeSpacing.js`).
 - Foes of different pools (the street's watch and encounters, a building's foes and the watch called in) push apart

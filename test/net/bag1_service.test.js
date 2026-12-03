@@ -180,7 +180,10 @@ test('BAG1 service: a withdrawal to a carrying client is counted as carried, eac
   assert.deepEqual((await s.call('/v1/stores/withdraw', { ...body, held: undefined }, mac.secret)).body, { error: 'bad-held' });
   const r = await s.call('/v1/stores/withdraw', body, mac.secret);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.deepEqual(r.body, {
+  // the service's signed word for the units goes with the answer (madeWords.js); the rest is the count
+  const { mw, ...told } = r.body;
+  assert.match(mw, /^m1\./);
+  assert.deepEqual(told, {
     ok: true, material: 'p1:19', qty: 4, store: { material: 'p1:19', own: 4, bought: 0 },
     carry: true, carried: { material: 'p1:19', own: 1, bought: 2, gold: 1 },
   });

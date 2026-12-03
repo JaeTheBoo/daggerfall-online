@@ -73,7 +73,7 @@ test('PVP-REWARD THE HOST AND THE WORDS: no worn offer at my death; my collect s
   const w = rd('src/scenes/world.js'), eh = rd('src/scenes/wildEscrowHost.js');
   assert.ok(!w.includes('wildFight.offerWorn('), 'no worn offer');
   assert.ok(eh.includes('free: entityMaxEncumbrance(playerEntity) - carriedWeight(playerEntity),\n          }'), 'my free weight');
-  assert.ok(eh.includes('if (isGoldPieces(item)) addGoldPieces(playerEntity, item.stackCount ?? 1);'), 'coin into the purse');
+  assert.ok(eh.includes("if (isGoldPieces(item)) addGoldPieces(playerEntity, item.stackCount ?? 1, 'told');"), 'coin into the purse');
   assert.equal(WILD_TEXT.policyGold(1200), 'All their gear was insured. You take 1,200 gold from one policy.');
   assert.equal(WILD_TEXT.policyLetter(1200), 'All their gear was insured. The coin was too heavy, so you take a letter of credit for 1,200 gold.');
   assert.equal(WILD_REF.pickMs, 10_000);

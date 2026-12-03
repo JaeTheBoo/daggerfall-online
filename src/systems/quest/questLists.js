@@ -261,11 +261,16 @@ export class QuestListsManager {
   }
 
   /** SelectQuest (:391-408): Random.Range over the pool; a compile
-   *  failure logs and answers null rather than throwing. */
+   *  failure logs rather than throwing. DFU draws once, so a quest that
+   *  cannot be placed where the player stands is no work at all. The
+   *  port draws on from the rest of the pool: a town with no such site
+   *  still gives the work it can, and null only when none compiles. */
   selectQuest(pool, factionId) {
-    if (pool && pool.length > 0) {
-      const roll = this.deps.rolls ?? Math.random;
-      const questData = pool[Math.floor(roll() * pool.length)];
+    if (!pool || pool.length === 0) return null;
+    const roll = this.deps.rolls ?? Math.random;
+    const left = [...pool];
+    while (left.length > 0) {
+      const [questData] = left.splice(Math.floor(roll() * left.length), 1);
       try {
         return this.loadQuest(questData, factionId);
       } catch (e) {

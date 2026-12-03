@@ -56,7 +56,7 @@ import {
 } from './item/itemTemplates.js'; // MAC-N1: SetItem's name + value, the one export
 import { customItemsForGroup } from './item/itemTemplates.js'; // AUDIT-RR F3: GetCustomItemsForGroup - the shelf's second loop (DaggerfallLoot.cs:255-287); FORAGE1: every mod's, from its one home
 import { createRandomBook, createShelfBook } from './books.js'; // B1; A2: CreateRandomBook whole, priced off the book FILE
-import { isLeather, isPlate } from './armorMaterials.js';
+import { randomizeArmorVariant } from './item/armorVariant.js'; // a leaf, so a conjured piece is minted without the shop
 import { CLOTHING_DYES } from '../characters/dyes.js';
 import { BUILDING_TYPES } from '../world/buildingNames.js';
 import { MINUTES_PER_DAY, dayOfYear } from './gameDate.js'; // X6: the soul-gem stock's daily seed; A2: CreateStockedDate's day term
@@ -191,6 +191,14 @@ const mintQuiver = (n) => mintCondition(setItemFields({ ...createWeapon(ARROW_TE
  *  a sale and the buy-back stood the quiver again. `buildingType` the counter's shop, null for any other shelf.
  *  Answers landSold's word: whether the piece is on the shelf. */
 export function landSoldAt(shelfItems, item, buildingType = null) {
+  const count = Math.max(1, Math.trunc(item?.stackCount ?? 1));
+  const landed = landSoldOn(shelfItems, item, buildingType);
+  // on a realm page the sale is the server's to settle: the piece leaves the seller's home, and its worth is the
+  // room the sale's gold is paid from (packWatch.js packSold)
+  packSold(item, count);
+  return landed;
+}
+function landSoldOn(shelfItems, item, buildingType) {
   if (endlessArrowsAt(buildingType) && isShelfArrow(item)) return false;
   return landSold(shelfItems, item);
 }
@@ -335,6 +343,8 @@ import {
   ENDLESS_RATIONS_STACK,
 } from './survival/items.js'; // SURV2: the general store's provisions shelf   // REST2: and online the Campfire alone, the arc Off
 import { sharedClockOn } from './worldTick.js';
+import { stockFor, stockStale } from './stockLists.js';
+import { packSold } from './packWatch.js';
 import { healingShelfCount, mintHealingPotion } from './healingSupply.js'; // POTION-COMMON: the shelf's Potions of Healing
 import { survivalOn } from './survival/switch.js'; // SURV2: the one switch
 import { conditionBasedPricesOn, conditionCostBase } from './roleplayRealismItems/rriRealism.js'; // RRI2: the CalculateCost override's condition arm
@@ -353,20 +363,7 @@ export { BOOK_TEMPLATE };
  *  applies at DRAW time; every range below is already inside the
  *  template's variant count, so SetVariant's out-of-range early-out
  *  can never fire here. */
-export function randomizeArmorVariant(templateIndex, material, rolls = Math.random) {
-  const range = (lo, hi) => lo + Math.floor(rolls() * (hi - lo)); // UnityEngine.Random.Range(int, int)
-  if (templateIndex === 102 && isPlate(material)) return range(1, 4); // Cuirass
-  if (templateIndex === 104) {
-    // Greaves
-    if (isLeather(material)) return range(0, 2);
-    if (isPlate(material)) return range(2, 6);
-    return 0;
-  }
-  if ((templateIndex === 105 || templateIndex === 106) && isPlate(material)) return range(1, 4); // Pauldrons
-  if (templateIndex === 108 && isPlate(material)) return range(1, 3); // Boots
-  if (templateIndex === 107) return range(0, ITEM_TEMPLATES[107]?.variants ?? 0); // Helm
-  return 0;
-}
+export { randomizeArmorVariant };
 
 /**
  * A2 - DaggerfallLoot.CreateStockedDate (:68-71), verbatim:
@@ -393,7 +390,7 @@ export const createStockedDate = (date) => (date?.year ?? 0) * 1000 + dayOfYear(
 
 /** PlayerActivate's own comparison (:882, :911), spelled once so the
  *  three activation arms in the host cannot drift apart. */
-export const needsRestock = (container, today) => (container?.stockedDate ?? 0) < today;
+export const needsRestock = (container, today) => (container?.stockedDate ?? 0) < today || stockStale(container);
 /** UXB1-O (2026-09-25, the UX backlog: "flag objects with generated loot ... 'your character' would know which ones
  *  have open lids"): this character has looked at THIS stock - opened (`openedOn`, stamped with the stock's own day
  *  when the window opens) and neither rolled again since nor due to be. The day's restock closes the lid again, as it
@@ -469,6 +466,9 @@ export function stockShopShelf(
   playerEntity = {},
   { rolls = Math.random, torchesFromItems = getBool('Enhancements', 'PlayerTorchFromItems'), shelfIndex = 0 } = {},
 ) {
+  // on a realm page a building's shelf is the server's (stockLists.js): the page rolls only on dice a caller hands it
+  const stocked = rolls === Math.random ? stockFor({ k: 'shelf', i: shelfIndex }) : null;
+  if (stocked) return stocked;
   const items = [];
   // DaggerfallUnityItem.ItemName is the TEMPLATE's name for every
   // plain item; AUDIT 18: the shelf minted rows with none, so the
@@ -1388,13 +1388,23 @@ export function stockSoulGems({ quality = 0, gameMinutes = 0 } = {}, { soulPoint
  *  from), and a fresh `mint()` otherwise - which it then becomes. The trade window buys out of that same array, so what
  *  was bought stays gone until the day turns. DFU mints on every open (below), which never runs out; the departure and
  *  why are scenes/worldModes.js guildShelf's. A null store keeps nothing and answers a fresh mint. */
+/** The stock a guild's Buy service names (net/realm/stockBook.js `guild`): soul gems, potions, magic items, and magic
+ *  items with the soul gems a rank opens; null for any other shelf. @param {unknown} service */
+export function guildSource(service) {
+  if (service === 'BuySoulgems') return { k: 'guild', i: 0 };
+  if (service === 'BuyPotions') return { k: 'guild', i: 1 };
+  const magic = typeof service === 'string' ? /^BuyMagicItems\|([01])\|/.exec(service) : null;
+  return magic ? { k: 'guild', i: 2 + Number(magic[1]) } : null;
+}
 export function dayShelf(store, service, gameMinutes, mint) {
   const today = stockDayIndex(gameMinutes);
   const kept = store?.[service];
   if (shelfStands(kept, today)) return kept;
   if (store)
     for (const k of Object.keys(store)) if (store[k]?.day !== today && !shelfStands(store[k], today)) delete store[k]; // AUDIT GUILD-SHELF A10: a past day's shelf is never shown again - it goes, and the save with it
-  const shelf = { day: today, items: mint() };
+  // on a realm page a guild's shelf is the server's, each character's own for the day (stockLists.js)
+  const source = guildSource(service);
+  const shelf = { day: today, items: (source && stockFor(source)) ?? mint() };
   _mintedThisSession.add(shelf);
   if (store) store[service] = shelf;
   return shelf;

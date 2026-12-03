@@ -345,8 +345,8 @@
   {
     "name": "EGZR-stacks-unsent",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "      if (!sendHit({ i, q, d: dmg, r })) return false;",
-    "new": "      sendHit({ i, q, d: dmg, r });",
+    "old": "      if (!terms || !sendHit({ i, q, d: dmg, r, ...terms })) return false;",
+    "new": "      if (!terms) return false;\n      sendHit({ i, q, d: dmg, r, ...terms });",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -375,8 +375,8 @@
   {
     "name": "EGZR-echo-roll-boundary",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "          echo = { q, on: v > 0 && rand() < v };",
-    "new": "          echo = { q, on: v > 0 && rand() <= v };",
+    "old": "          echo = { q, on: v > 0 && (bossServed() || rand() < v) };",
+    "new": "          echo = { q, on: v > 0 && (bossServed() || rand() <= v) };",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -385,8 +385,8 @@
   {
     "name": "EGZR-echo-full",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r });",
-    "new": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: Math.max(1, Math.round(dmg / 2)), r });",
+    "old": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r, ...terms });",
+    "new": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: Math.max(1, Math.round(dmg / 2)), r, ...terms });",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -395,8 +395,8 @@
   {
     "name": "EGZR-echo-same-number",
     "file": "src/scenes/eliteGates/egFight.js",
-    "old": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r });",
-    "new": "        if (echo.on) sendHit({ i, q, d: dmg, r });",
+    "old": "        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r, ...terms });",
+    "new": "        if (echo.on) sendHit({ i, q, d: dmg, r, ...terms });",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -876,7 +876,7 @@
   },
   {
     "name": "EGZR-blow-searing-any",
-    "file": "src/systems/eliteGates/spireVestiges.js",
+    "file": "src/net/eliteGates/egVestige.js",
     "old": "  if (r === HIT_KINDS.Melee) x += egVOf(vs, 'searing');",
     "new": "  x += egVOf(vs, 'searing');",
     "tests": [
@@ -886,7 +886,7 @@
   },
   {
     "name": "EGZR-blow-momentum-uncapped",
-    "file": "src/systems/eliteGates/spireVestiges.js",
+    "file": "src/net/eliteGates/egVestige.js",
     "old": "  x *= 1 + EG_MOMENTUM_STEP * Math.min(stacks, egVOf(vs, 'momentum'));",
     "new": "  x *= 1 + EG_MOMENTUM_STEP * stacks;",
     "tests": [
@@ -896,7 +896,7 @@
   },
   {
     "name": "EGZR-blow-overcharge-any",
-    "file": "src/systems/eliteGates/spireVestiges.js",
+    "file": "src/net/eliteGates/egVestige.js",
     "old": "  if (r === HIT_KINDS.Spell) x *= 1 + egVOf(vs, 'overcharge');",
     "new": "  x *= 1 + egVOf(vs, 'overcharge');",
     "tests": [
@@ -906,7 +906,7 @@
   },
   {
     "name": "EGZR-blow-bloodied-unread",
-    "file": "src/systems/eliteGates/spireVestiges.js",
+    "file": "src/net/eliteGates/egVestige.js",
     "old": "  if (low) x *= 1 + egVOf(vs, 'bloodied');",
     "new": "",
     "tests": [

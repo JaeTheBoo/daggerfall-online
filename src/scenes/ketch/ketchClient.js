@@ -118,6 +118,7 @@ import { tooFarAwayText } from '../../player/activate.js';
 import { ketchHudModel, wardenBarModel, drawKetchHud } from '../../ui/ketch/ketchHud.js';
 import { drawGateBossBar } from '../../ui/gate/gateBossBar.js';
 import { KT_RING_R } from '../../ui/ketch/ketchMapMark.js';
+import { spoilGold } from '../../systems/spoilHome.js';
 import { carryStep as ketchCarryStep, CARRY_LET_GO_MS as KT_LET_GO_MS } from '../../player/carryStep.js'; // THE HANDS FULL: the one law of every carry
 
 /** A carrier's pace on foot (a share of its own): the cell is heavy, and held in both hands. */
@@ -329,7 +330,7 @@ export function createKetchClient(deps) {
     return Number.isFinite(h?.dist) ? h : null;
   };
   const takeSpoil = (p) => {
-    if (p.kind === 'gold') addGoldPieces(entity, p.gold);
+    if (p.kind === 'gold') addGoldPieces(entity, p.gold, spoilGold(p));
     else if (p.item) addItem(entity.items, p.item);
   };
   const spoils = createSpoilsPool({
@@ -384,7 +385,7 @@ export function createKetchClient(deps) {
     nowS: () => Math.floor(now() / 1000),
     say,
     me,
-    paid: (c) => paid(c),
+    paid: (c, _d, r) => paid(c, r),
   });
   const fight = createKetchFight({
     renderer: deps.renderer,
@@ -711,8 +712,8 @@ export function createKetchClient(deps) {
     mid(KT_WORDS.lineTaken);
   }
   // ── the hold ──
-  function paid(c) {
-    if (c && Number.isSafeInteger(c.c)) shares.paid(c);
+  function paid(c, r) {
+    if (c && Number.isSafeInteger(c.c)) shares.paid(c, r);
   }
   function openChest() {
     const at = ketchChestMouth(),

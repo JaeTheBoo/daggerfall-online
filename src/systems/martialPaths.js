@@ -35,6 +35,7 @@ import { SKILLS, SKILL_NAMES } from './skills.js';
 import { masterSkillsActive, isMasteredSkill, masteredSkills, masterableCount } from './masterSkills.js';
 import { t, textRevision } from './textManager.js';
 import { SPEC_RESET_GOLD } from './arcanePaths.js'; // SPEC-RESET: one price for either family's reset
+import { ownPowers } from './ownPowers.js';
 
 const { LongBlade: LB, ShortBlade: SB, Axe: AX, BluntWeapon: BL, Archery: AR, HandToHand: HH } = SKILLS;
 
@@ -872,7 +873,7 @@ export function martialAboutRows(p) {
  *  skills mastered. What answers the technique key with a signature (a technique rides the formula, whose skills
  *  mentoring already lowers - as a loot line's does). */
 export function martialHeld(entity) {
-  if (!entity?.isPlayer || entity.peer) return null;
+  if (!ownPowers(entity)) return null;
   const p = martialPathOf(entity);
   // two reads, never a closure: the HUD's chip and the swing's pace ask it every frame (AUDIT TECH-FX's law)
   if (

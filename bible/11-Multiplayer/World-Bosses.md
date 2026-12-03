@@ -37,6 +37,18 @@ veil of fire (`src/ui/gate/gateVeil.js`).
 the gate (`src/net/gate/gateRite.js`). Breaking it pays each helper an extra Deadlands Ember when the breach closes, and
 a chest stands in their circle.
 
+**The rite's kills** (`server/src/riteKills.js`). Each of the faithful the page stands carries its circle's tag
+(`riteKillTag`), and the game server tells each kill to the circle's cell. Under the relay setting `eventKills` at
+`server`, the Summoner's kill (his kind) breaks the rite and the hub is told; the rest are counted by career, and once
+every one of the day's faithful has fallen the cage opens (`foldRiteKill`). The rite's breakers, whom the hub pays at
+the breach's kill, are the accounts the game server saw strike any of the faithful, each once; a word says nothing of
+who struck or fell (`riteWordUnderServer`). Under `log` the words break the rite and list its breakers, and the
+server's falls and strikers are counted beside them; a breaker the kills never named is logged once.
+
+**The rite's foes on the game server** (`game-server/src/eventAsks.js`). Under `GS_EVENT_ASKS=server` an ask with a
+rite's tag is held only while that circle stands (`riteStands`), in its pixel's cell, and for the Summoner or one of
+the day's faithful. Under `log` the refusal is only said; `page` holds any tag.
+
 **The court.** A dungeon location made in code (`src/world/gate/gateArena.js` `gateArenaLocation`): a disc of black
 flagstones over a sea of fire under the Deadlands sky (`src/render/deadlands.js`), on one shared clock. Rest, saving,
 travel, the automap and Mark are refused, and companions wait outside. Its room is `gate:<n>`, never a world room, so
@@ -61,6 +73,10 @@ Charge, Hellfire, Flame Nova, Crushing Leap, Meteor of Oblivion, Spokes of Dagon
 for a share of the struck player's own maximum health, judged on that player's machine. He turns phases at
 `PHASE_AT` (66%, 33%), shielded for `SHIELD_MS`. Aimed attacks favour the highest threat. He cannot be pacified.
 
+**A fighter's level.** The level a fighter's share and bucket stand on is the one its token signs (`cl`, the level
+the account service's judge trusts), in the court and in its copies. The page's own word (`lv` on `in`) stands only
+for a token that signs no level (`_gateFrame` in `server/src/index.js`).
+
 **Marks.** Each gate's Warden wears one aspect (Burning, Rime-Wrought, Storm-Crowned, Venom-Blooded) and
 `GATE_TRIALS_A_DAY` trials from nine, by the cycle `gateModsOf` (`src/net/gate/gateMods.js`). No two gates running
 share one. The Legion-Lord trial brings his host of Harriers, Sappers and Ward-Bearers (`src/scenes/gate/gateHost.js`).
@@ -68,6 +84,12 @@ The night's floor plan and portents are in `Breach-Portents.md`.
 
 **Death.** A player killed in the court is cast out before the gate, not to a temple, and may step back in while it
 is open. After the seal the court refuses them.
+
+**Who rolls a blow.** By default the relay lands the number each fighter's page rolled, held to its caps. Under the
+relay setting `BOSS_BLOWS` at `server`, the game server rolls each blow on the Warden, a crystal or one of his host on
+the character's own record, and the relay lands that number through the same caps. The game server then also counts
+his blows on the character, and its count's death is the fighter's fall in the court. `Server-Combat.md`, A big
+boss's blows, says how.
 
 **The kill and receipts.** At zero the court stamps the kill once. Each account that dealt `RECEIPT_SHARE` (2%) of its
 own share, or stood alive half the fight, or broke the rite, gets an `r1` receipt signed with the relay's
@@ -80,7 +102,8 @@ account service's `POST /v1/gate/claim` writes one `gate_kills` row a gate and a
 a Deadlands Ember (`SIGIL_STONE_TEMPLATE`), and last the Dragonfire Oath at `GATE_GILDED_CHANCE`. The pieces burst from
 his body and bounce to rest (`src/world/gate/gateSpew.js`); walking over one takes it. Pieces left on the floor go to
 the mailbox, or into the pack where post cannot go. A receipt that arrives outside the court is paid straight into the
-pack. The Sigil Broker trades in Deadlands Embers.
+pack. The Sigil Broker trades in Deadlands Embers. Where the character's home holds the rules, the server rolls
+them, at the level the home holds (`Server-Character.md`, Spoils), and the burst waits for its answer.
 
 ## Rules
 
@@ -117,7 +140,10 @@ Daggerfall's own Daedra Lord sprite at three times its size, and his sounds are 
 - `test/world/gate/wb2_gate.test.js`, `test/systems/gate/wb10a_gate_score.test.js` - the gate in the world, the score
 - `test/net/gate/gatecourts.test.js`, `test/net/gate/courtwatch.test.js` - courts and watchers
 - `test/net/gate/wb11_gate_host.test.js`, `test/net/gate/wb12d_rite_law.test.js` - his host, the rite
+- `server/src/riteKills.js`, `test/server/settings_ritekills.test.js` - the game server's kills of the faithful
+- `test/server/settings_ritestrikers.test.js`, `test/tooling/playtour_event_asks.test.js` - the breakers by the kills, the rite's asks
 - `test/net/gate/auditwb_relay.test.js`, `test/net/gate/auditwb_spoils.test.js` - the relay's fight, the spoils
+- `server/src/gateBlows.js`, `server/src/bossDoor.js`, `game-server/src/bossBlows.js`, `test/server/bossblows.test.js` - the blows the game server rolls
 
 ## Open
 

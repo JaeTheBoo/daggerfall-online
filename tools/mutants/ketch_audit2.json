@@ -364,8 +364,8 @@
   {
     "name": "KT2-the-host-return-unwrapped",
     "file": "src/scenes/dungeonContext.js",
-    "old": "return markHostStruck(hb, sdRemnant ? sdRemnant.echoHit({ i: hb.host, d: damage, r }) : !!opts.onHostHit?.({ i: hb.host, d: damage, r, tick })); };",
-    "new": "return sdRemnant ? sdRemnant.echoHit({ i: hb.host, d: damage, r }) : !!opts.onHostHit?.({ i: hb.host, d: damage, r, tick }); };",
+    "old": "return markHostStruck(hb, sdRemnant ? sdRemnant.echoHit(bossSwing({ i: hb.host, d: damage, r }, playerWeapon)) : !!opts.onHostHit?.(bossSwing({ i: hb.host, d: damage, r, tick }, playerWeapon))); };",
+    "new": "return sdRemnant ? sdRemnant.echoHit(bossSwing({ i: hb.host, d: damage, r }, playerWeapon)) : !!opts.onHostHit?.(bossSwing({ i: hb.host, d: damage, r, tick }, playerWeapon)); };",
     "note": "The dungeon host's blow on a host body marks nothing.",
     "tests": [
       "test/scenes/ketch_audit2_page.test.js"

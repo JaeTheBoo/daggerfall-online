@@ -17,7 +17,7 @@ import {
   WORLD_SET_IDS, SET_WEAPON_JOIN_IN, SIGIL_SETS, rollWorldSet, rollSetSigil, rollSetJoin, setRiseLine, drinkWorn,
   setSetsDueling, wornSets, _resetSigilSetsForTests,
 } from '../../src/systems/sigil/sigilSets.js';
-import { stampWonWeapons } from '../../src/systems/loot/lootRarity.js';
+import { stampWonWeapons, applyRarity } from '../../src/systems/loot/lootRarity.js';
 import '../../src/systems/sigil/sigilSetPowers.js';   // the powers' fold, registered at import - as world.js imports it
 import { computeEntityMods, entityStatMod } from '../../src/systems/entityMods.js';
 import { equipItem } from '../../src/systems/equip.js';
@@ -51,6 +51,7 @@ const counted = (fn) => { const c = { n: 0 }; c.rolls = () => { c.n++; return fn
 const player = () => ({ isPlayer: true, items: [], stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 }, skills: new Array(35).fill(30), level: 5, career: {}, health: 50, maxHealth: 50, activeEffects: [] });
 const BODY = [107, 106, 105, 102, 103, 104, 108];   // helm, right and left pauldron, cuirass, gauntlets, greaves, boots
 const XP = SIGIL_STAGES.map((s) => s.xp);
+const minted = (it, tier) => applyRarity(it, tier, () => 0.5);
 const piece = (templateIndex, set, xp = 0) => {
   const it = mintCondition({ group: 'Armor', templateIndex, material: ARMOR_MATERIAL.Steel, flags: 0 });
   it.rarity = 'rare';
@@ -98,10 +99,11 @@ test('SET4 the roll: a won piece of armour\'s set sigil by SIGIL1\'s own chance 
 test('SET4 the stamp: a list won online - every Magic-or-better piece of armour and every shield rolls a set sigil, a weapon\'s fresh sigil may join a set; never a Common piece, jewellery, clothing, a quest\'s piece, an artifact, one already marked; offline or with the ladder off, nothing; and SIGIL1\'s own draws are the ones they were, the set\'s after them (mutants: armour skipped; shields skipped; jewellery and clothing taken; a quest\'s piece taken; one marked twice; the join rolled inside the weapon pass; the join dropped)', () => {
   fresh();
   const list = () => [
-    { group: 'Weapons', templateIndex: 120, material: 0, rarity: 'magic', affixes: [] },          // 0 a Magic longsword
-    piece(107),                                                                                     // 1 a Rare helm
-    { ...piece(112), rarity: 'magic' },                                                             // 2 a Magic tower shield
-    { ...piece(102), rarity: 'legendary' },                                                         // 3 a Legendary cuirass
+    // the tiered pieces as the ladder mints them (the item law loads with the realm's acts and refuses any other)
+    minted({ group: 'Weapons', templateIndex: 120, material: 0 }, 'magic'),                         // 0 a Magic longsword
+    minted(piece(107), 'rare'),                                                                     // 1 a Rare helm
+    minted(piece(112), 'magic'),                                                                    // 2 a Magic tower shield
+    minted(piece(102), 'legendary'),                                                                // 3 a Legendary cuirass
     { ...piece(104), rarity: undefined },                                                           // 4 Common greaves
     { group: 'Jewellery', templateIndex: 133, rarity: 'rare' },                                     // 5 an amulet
     { group: 'MensClothing', templateIndex: 141, rarity: 'rare' },                                  // 6 a shirt

@@ -81,7 +81,7 @@ async function stand() {
     const io = realmIo({ fetch, storage });
     const made = (await realmCreate(io, handle)).data;
     // AUDIT REALM2 S1: the first save a new character's (the service reads it); the record the pins count from laid over it
-    assert.equal((await realmPut(io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: handle })))).ok, true);
+    assert.equal((await realmPut(io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ name: handle, characterId: made.id })))).ok, true);
     layRecord(env, made.id, save);
     return { id: g.id, io, door, char: made.id, lease: made.lease, homes: accountHomes({ fetch, storage }), decor: accountDecor({ fetch, storage }), at: (seq) => ({ id: made.id, lease: made.lease, seq }) };
   }

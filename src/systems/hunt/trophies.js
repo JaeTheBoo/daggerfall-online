@@ -95,18 +95,24 @@ export function giveTrophy(
   addItem((entity.items ??= []), item);
   return item;
 }
-/** HUNTERS-MARK: a trophy into the pack and the save told - the hosts' one door (`saved` the save's own soon). */
+/** HUNTERS-MARK: a trophy into the pack and the save told - the hosts' one door (`saved` the save's own soon). `told`
+ *  hears the piece as it is minted, before it goes in. */
 export function giveTrophySaved(
   /** @type {any} */ entity,
   /** @type {number} */ foe,
   /** @type {() => void} */ saved,
-  /** @type {{ nameIndex?: number|null }} */ o = {},
+  /** @type {{ nameIndex?: number|null, told?: (it: any) => void }} */ { told, ...o } = {},
 ) {
-  const item = giveTrophy(entity, foe, { ...o, day: Math.floor(Date.now() / 86_400_000) });
-  if (item) saved?.();
-  return !!item;
+  const item = mintTrophy(foe, { ...o, day: Math.floor(Date.now() / 86_400_000) });
+  if (!item || !entity) return false;
+  told?.(item);
+  addItem((entity.items ??= []), item);
+  saved?.();
+  return true;
 }
-/** The door a host hands the hunt's kind: `saveSoon` the save's; the entity the gather host's, at each trophy. */
+/** The door a host hands the hunt's kind: `saveSoon` the save's; the entity the gather host's, at each trophy; `told`
+ *  hears each trophy with the harvest's answer (`d`) that gave it. */
 export const trophyDoor =
-  (/** @type {{ changed: () => void }} */ saveSoon) => (/** @type {number} */ foe, /** @type {any} */ entity) =>
-    giveTrophySaved(entity, foe, () => saveSoon.changed());
+  (/** @type {{ changed: () => void }} */ saveSoon, /** @type {((it: any, d: any) => void) | null} */ told = null) =>
+  (/** @type {number} */ foe, /** @type {any} */ entity, /** @type {any} */ d = null) =>
+    giveTrophySaved(entity, foe, () => saveSoon.changed(), told ? { told: (it) => told(it, d) } : {});

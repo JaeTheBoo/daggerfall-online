@@ -92,8 +92,8 @@
   {
     "name": "WD3-STAMP-UNSORTED",
     "file": "src/systems/layoutPins.js",
-    "old": "  const list = [...vendors]\n    .filter((v) => LAYOUT_MODS.includes(v))\n    .sort()\n    .map((v) => `${v}@${_vendorVersion(v) || '?'}`);",
-    "new": "  const list = [...vendors].filter((v) => LAYOUT_MODS.includes(v)).map((v) => `${v}@${_vendorVersion(v) || '?'}`);",
+    "old": "  const list = [...vendors]\n    .filter((v) => LAYOUT_MODS.includes(v))\n    .sort()\n    .map((v) => `${v}@${versionOf(v) || '?'}`);",
+    "new": "  const list = [...vendors].filter((v) => LAYOUT_MODS.includes(v)).map((v) => `${v}@${versionOf(v) || '?'}`);",
     "tests": [
       "test/systems/wd3_layoutPins.test.js"
     ]

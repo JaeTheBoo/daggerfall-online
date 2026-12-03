@@ -1,0 +1,614 @@
+[
+  {
+    "name": "GSGRANT-a-plain-foe-needs-a-grant",
+    "file": "src/net/standGrant.js",
+    "old": "  if (!standMark(ask)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-marked-ask-with-no-grant-passes",
+    "file": "src/net/standGrant.js",
+    "old": "  if (!ask.grant) return 'none';\n",
+    "new": "  if (!ask.grant) return null;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-signature-unread",
+    "file": "src/net/standGrant.js",
+    "old": "  if (!signed(gr)) return 'unsigned';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-any-accounts-grant",
+    "file": "src/net/standGrant.js",
+    "old": "  const own = gr.a !== '' && gr.a === account;\n",
+    "new": "  const own = true;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-grant-of-no-account-is-everyones",
+    "file": "src/net/standGrant.js",
+    "old": "  const own = gr.a !== '' && gr.a === account;\n",
+    "new": "  const own = gr.a === account;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-relay-id-owns-a-grant-never-handed-on",
+    "file": "src/net/standGrant.js",
+    "old": "  const heir = gr.h >= 0 && gr.o === rid;\n",
+    "new": "  const heir = gr.o === rid;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-an-heir-is-nobody",
+    "file": "src/net/standGrant.js",
+    "old": "  const heir = gr.h >= 0 && gr.o === rid;\n",
+    "new": "  const heir = false;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-another-rooms-grant",
+    "file": "src/net/standGrant.js",
+    "old": "  if (gr.q !== room) return 'room';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-grant-never-runs-out",
+    "file": "src/net/standGrant.js",
+    "old": "  if (!(nowMs <= gr.x + GRANT_SKEW_MS)) return 'expired';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-no-slack-on-the-expiry",
+    "file": "src/net/standGrant.js",
+    "old": "nowMs <= gr.x + GRANT_SKEW_MS",
+    "new": "nowMs <= gr.x",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-member-past-the-grant",
+    "file": "src/net/standGrant.js",
+    "old": "  if (i >= gr.n || (gr.h >= 0 && i !== gr.h)) return 'member';\n",
+    "new": "  if (gr.h >= 0 && i !== gr.h) return 'member';\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-handed-grant-stands-every-member",
+    "file": "src/net/standGrant.js",
+    "old": "  if (i >= gr.n || (gr.h >= 0 && i !== gr.h)) return 'member';\n",
+    "new": "  if (i >= gr.n) return 'member';\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-leader-held-to-the-roll",
+    "file": "src/net/standGrant.js",
+    "old": "const believed = !!ask.leader || room.startsWith('dungeon:');",
+    "new": "const believed = room.startsWith('dungeon:');",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-dungeons-elite-held-to-the-roll",
+    "file": "src/net/standGrant.js",
+    "old": "const believed = !!ask.leader || room.startsWith('dungeon:');",
+    "new": "const believed = !!ask.leader;",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-every-mark-believed",
+    "file": "src/net/standGrant.js",
+    "old": "  if (!believed && !grantMarksAllow(gr, i, { z: ask.elite === true, cp: ask.champion ?? null })) return 'marks';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-champions-trait-unread",
+    "file": "src/net/standGrant.js",
+    "old": "{ z: ask.elite === true, cp: ask.champion ?? null }",
+    "new": "{ z: ask.elite === true, cp: null }",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-elites-mark-unread",
+    "file": "src/net/standGrant.js",
+    "old": "{ z: ask.elite === true, cp: ask.champion ?? null }",
+    "new": "{ z: false, cp: ask.champion ?? null }",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-mini-boss-is-plain",
+    "file": "src/net/standGrant.js",
+    "old": "  if (ask?.boss) return 'mini boss';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-leader-is-an-elite",
+    "file": "src/net/standGrant.js",
+    "old": "  if (ask?.leader) return 'leader';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-an-elite-is-plain",
+    "file": "src/net/standGrant.js",
+    "old": "  if (ask?.elite === true) return 'elite';\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-champion-is-plain",
+    "file": "src/net/standGrant.js",
+    "old": "  return ask?.champion != null ? 'champion' : null;\n",
+    "new": "  return null;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-page-shows-a-grant-given-up",
+    "file": "src/net/standGrant.js",
+    "old": "  if (!g || g._dead || typeof g.sg",
+    "new": "  if (!g || typeof g.sg",
+    "tests": [
+      "test/scenes/gsledgrant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-page-shows-an-unsigned-grant",
+    "file": "src/net/standGrant.js",
+    "old": "typeof g.sg !== 'string' || !Number.isSafeInteger(f._grantI)",
+    "new": "!Number.isSafeInteger(f._grantI)",
+    "tests": [
+      "test/scenes/gsledgrant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-page-shows-no-member",
+    "file": "src/net/standGrant.js",
+    "old": "  return { gr: wireGrant(g), gi: f._grantI };\n",
+    "new": "  return { gr: wireGrant(g) };\n",
+    "tests": [
+      "test/scenes/gsledgrant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-page-shows-a-member-below-nought",
+    "file": "src/net/standGrant.js",
+    "old": " || f._grantI < 0) return {};",
+    "new": ") return {};",
+    "tests": [
+      "test/scenes/gsledgrant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-reader-takes-an-unsigned-grant",
+    "file": "src/net/standGrant.js",
+    "old": "  if (!gr || typeof gr.sg !== 'string' || !Number.isSafeInteger(frame.gi)",
+    "new": "  if (!gr || !Number.isSafeInteger(frame.gi)",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-reader-takes-a-member-below-nought",
+    "file": "src/net/standGrant.js",
+    "old": " || frame.gi < 0) return null;",
+    "new": ") return null;",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-ask-shows-no-grant",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "{ t: 'stand', ...ledGrant(f), n,",
+    "new": "{ t: 'stand', n,",
+    "tests": [
+      "test/scenes/gsledgrant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-seat-drops-the-grant",
+    "file": "game-server/src/seats.js",
+    "old": "    if (grant) ask.grant = grant;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-gate-with-no-key-stands",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "  const live = pub && SPAWN_GRANT_MODES.includes(mode) ? mode : 'off';\n",
+    "new": "  const live = SPAWN_GRANT_MODES.includes(mode) ? mode : 'off';\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-gate-under-any-word",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "  const live = pub && SPAWN_GRANT_MODES.includes(mode) ? mode : 'off';\n",
+    "new": "  const live = pub ? mode : 'off';\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-setting-takes-any-word",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "  if (typeof raw !== 'string' || !SPAWN_GRANT_MODES.includes(raw)) throw",
+    "new": "  if (typeof raw !== 'string') throw",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-setting-stands-with-no-key",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "  if (typeof key === 'string' && spawnKeyOf(key)) return { mode: raw, key };\n",
+    "new": "  if (typeof key === 'string') return { mode: raw, key };\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-missing-key-unsaid",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "  log(`GS_GRANTS=${raw}, but GS_SPAWN_KEY is not the relay's public key: spawn grants are off`);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-any-signature-is-the-relays",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "ok = sig.length === 64 && verify(null, Buffer.from(text), /** @type {any} */ (pub), sig);",
+    "new": "ok = sig.length === 64;",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-verdict-kept-by-the-signature-alone",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    const k = `${text}|${gr.sg}`;\n",
+    "new": "    const k = `${gr.sg}`;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-member-stands-any-number",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    if (was && (was.n !== ask.n || was.dead)) return true;\n",
+    "new": "    if (was && was.dead) return true;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-dead-member-stands-again",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    if (was && (was.n !== ask.n || was.dead)) return true;\n",
+    "new": "    if (was && was.n !== ask.n) return true;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-death-forgotten-with-its-foe",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    if (was?.foe?.dead) Object.assign(was, { dead: true, foe: null });\n",
+    "new": "    if (was?.foe?.dead) return true;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-members-shared-between-accounts",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    const k = `${seat.account}|${gr.s}|${i}`;\n",
+    "new": "    const k = `${gr.s}|${i}`;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-members-told-apart-by-nothing",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    const k = `${seat.account}|${gr.s}|${i}`;\n",
+    "new": "    const k = `${seat.account}|${gr.s}`;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-oldest-member-kept",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    if (members.size > SPAWN_MEMBERS_MAX) members.delete(members.keys().next().value);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-member-asked-again-stays-old",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    members.delete(k);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-gate-never-off",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "      if (live === 'off') return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-plain-foes-member-counted",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    if (why || !standMark(ask)) return why;\n",
+    "new": "    if (why) return why;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-member-never-spent",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "    return spent(seat, ask) ? 'spent' : null;\n",
+    "new": "    return null;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-reason-uncounted",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "      mine.set(why, (mine.get(why) ?? 0) + 1);\n",
+    "new": "      mine.set(why, 1);\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-reason-logged-each-time",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "      if (mine.get(why) === 1) log(",
+    "new": "      log(",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-log-refuses",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "      const refuse = live === 'on';\n",
+    "new": "      const refuse = true;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-on-refuses-nothing",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "      if (!refuse) return null;\n",
+    "new": "      return null;\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-a-refusal-uncounted-on-the-room",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "      rest.refused++;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-foe-never-linked",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "      if (rec && built) built.then((f) => f && Object.assign(rec, { foe: f }), () => {});\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-leave-line-names-no-reason",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "      const all = [...mine].map(([why, n]) => `${n} ${why}`).join(', ');\n",
+    "new": "      const all = [...mine].map(([, n]) => `${n}`).join(', ');\n",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-clock-is-not-the-walls",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "nowMs: wallMs(), signed",
+    "new": "nowMs: 0, signed",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-seats-relay-id-unread",
+    "file": "game-server/src/spawnGrant.js",
+    "old": "account: seat.account, rid: seat.rid, room,",
+    "new": "account: seat.account, room,",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-stand-asks-no-gate",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (ungranted) return ungranted;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-room-hears-no-foe",
+    "file": "game-server/src/foes.js",
+    "old": "    this.spawnGrants.stood(ask, answer.stood);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-room-not-told-the-setting",
+    "file": "game-server/src/foes.js",
+    "old": "createSpawnGate({ ...spawnGrants, log })",
+    "new": "createSpawnGate({ log })",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-gate-logs-nowhere",
+    "file": "game-server/src/foes.js",
+    "old": "createSpawnGate({ ...spawnGrants, log })",
+    "new": "createSpawnGate({ ...spawnGrants })",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-leave-line-without-grants",
+    "file": "game-server/src/foes.js",
+    "old": "${this.spawnGrants.summary(seat)}",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-seat-not-told-the-setting",
+    "file": "game-server/src/seats.js",
+    "old": "new RoomFoes({ level, log, spawnGrants, onGrant:",
+    "new": "new RoomFoes({ level, log, onGrant:",
+    "tests": [
+      "test/server/gameserver_grant.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-step-unhanded-the-setting",
+    "file": "infra/realm/realm-stack.sh",
+    "old": " GS_GRANTS=\"$GS_GRANTS\" bash -euo pipefail",
+    "new": " bash -euo pipefail",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-setting-written-unasked",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "if [ -n \"$GS_GRANTS\" ]; then",
+    "new": "if true; then",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-setting-takes-any-word-on-the-stack",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "case \"$GS_GRANTS\" in '' | off | log | on) ;;",
+    "new": "case \"$GS_GRANTS\" in *) ;;",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-last-runs-key-kept",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "sed -i '/^GS_SPAWN_KEY=/d' \"$REALM_DIR/secrets/gs.env\"\n",
+    "new": "",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-key-read-from-the-wrong-line",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "grep '^GATE_SIGNING_KEY=' \"$REALM_DIR/secrets/relay.env\" | cut",
+    "new": "grep '^IDENTITY_PUBLIC_KEY=' \"$REALM_DIR/secrets/relay.env\" | cut",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-tool-prints-the-private-half",
+    "file": "tools/gatePublicKey.mjs",
+    "old": "    return jwk.kty === 'OKP' && jwk.crv === 'Ed25519' && typeof jwk.x === 'string' ? jwk.x : '';\n",
+    "new": "    return text;\n",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "GSGRANT-the-tool-throws-on-no-key",
+    "file": "tools/gatePublicKey.mjs",
+    "old": "  } catch {\n    return '';\n  }\n",
+    "new": "  } catch (e) {\n    throw e;\n  }\n",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  }
+]

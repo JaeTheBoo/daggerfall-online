@@ -30,17 +30,12 @@
 // switch decides that (off, the run ends, and nothing is taken).
 import { goldPiecesOf } from './inventory.js';
 import { isCasual } from './legacy/casual.js'; // CASUAL-LIFE: a Casual character's death takes nothing
+import { DEATH_GOLD_DIVISOR, deathGoldLoss, tollTold, refundTold } from '../net/realm/deathToll.js';
+import { popupMessage } from './notify.js';
+import { RESURRECT_TEXT } from './resurrect.js';
 
-/** AUDIT DEATH-TENTH: the share as a divisor - `g / 10` is exact for every whole purse, where `g * 0.1` rounds up past
- *  3 x 2^51 (0.1 is a hair over a tenth in binary) and charged a coin more than a tenth. */
-export const DEATH_GOLD_DIVISOR = 10;
+export { DEATH_GOLD_DIVISOR, deathGoldLoss };
 export const DEATH_GOLD_FRACTION = 1 / DEATH_GOLD_DIVISOR;
-
-/** What a purse of `gold` loses to a death. Any input that is not a usable count loses nothing. */
-export function deathGoldLoss(gold) {
-  const g = Number.isFinite(gold) ? Math.max(0, Math.floor(gold)) : 0;
-  return Math.floor(g / DEATH_GOLD_DIVISOR);
-}
 
 /**
  * AUDIT 28 B5: THE LOSS THE DEATH SCREEN SAID. The screen reads it once, as the player falls; the respawn takes THAT -
@@ -52,14 +47,73 @@ let _stated = null;
 /** The death screen's word - or null to withdraw it (a Resurrect). */
 export function stateDeathLoss(lost) {
   _stated = Number.isSafeInteger(lost) && lost >= 0 ? lost : null;
+  // a new death's screen: the home's toll that comes now is this death's, held for the screen and the respawn
+  if (_stated != null) _lateUntil = -Infinity;
+  // a rescue: the toll the home took stays taken until the home gives it back, and its give-back is said then
+  else _toll = null;
 }
-/** What the screen said, if it has spoken since the last respawn (a test's seam, and the Resurrect's line). */
-export const statedDeathLoss = () => _stated;
+/** What the screen said, if it has spoken since the last respawn (a test's seam, and the Resurrect's line). Where a
+ *  home holds the purse the page states nothing: only the home's give-back spares the toll. */
+export const statedDeathLoss = () => (_home != null ? null : _stated);
+
+/** How long after a respawn the home's toll, if it comes, is said as it comes rather than held for a screen. */
+export const DEATH_TOLL_LATE_MS = 30_000;
+/** The session of the home that holds the purse (realmHomeHost.js), or null: its toll is the death's cost, and the page
+ *  takes none. */
+let _home = /** @type {unknown} */ (null);
+/** What the home told it took for the death the page lies in, not yet said: null when it told none. */
+let _toll = /** @type {number | null} */ (null);
+/** Until when a toll that comes is said at once, since the respawn it was for came first. */
+let _lateUntil = -Infinity;
+const nowMs = () => globalThis.performance?.now?.() ?? Date.now();
+
+/** The home session that holds this page's purse, or null for none. @param {unknown} session */
+export function setDeathHome(session) {
+  _home = session ?? null;
+  _toll = null;
+  _lateUntil = -Infinity;
+}
+/** `session` has ended: a later session's word stands. @param {unknown} session */
+export function deathHomeLeft(session) {
+  if (_home != null && _home === session) setDeathHome(null);
+}
+/** Whether a home holds the purse, so a death costs what the home takes. */
+export const deathHomeHeld = () => _home != null;
+
+/** The respawn's word under a home: what it told it took, the purse untouched, and a toll still to come said as it comes. */
+function tollSpent() {
+  const lost = _toll ?? 0;
+  _lateUntil = _toll == null ? nowMs() + DEATH_TOLL_LATE_MS : -Infinity;
+  _toll = null;
+  _stated = null;
+  return lost;
+}
+
+/**
+ * A change the home told and the page placed (homeChange.js placeChange): a death's toll is held for the death screen
+ * and the respawn, or said at once when its respawn came first; a Resurrect's give-back is said as it comes.
+ * @param {any} ch @param {(text: string) => unknown} [say]
+ */
+export function deathChangeTold(ch, say = popupMessage) {
+  const took = tollTold(ch);
+  if (took && nowMs() < _lateUntil) {
+    _lateUntil = -Infinity;
+    say(deathPenaltyText(took));
+  } else if (took) _toll = (_toll ?? 0) + took;
+  const back = refundTold(ch);
+  if (!back) return;
+  _toll = null;
+  say(RESURRECT_TEXT.spared(back));
+}
+
+/** The loss a death screen shows: the page's own figure, or under a home what the home told it took (0 until it tells). @param {number} figure */
+export const deathLossShown = (figure) => (_home != null ? (_toll ?? 0) : figure);
 
 /** Takes the penalty off the player's purse - the loss the death screen said, if it spoke, else a tenth of the purse
  *  now - never more than the purse holds. Returns the gold lost (0 when there was none to take). */
 export function applyDeathPenalty(player) {
   if (!player) return 0;
+  if (_home != null) return tollSpent();
   if (isCasual(player)) {
     _stated = null;
     return 0;

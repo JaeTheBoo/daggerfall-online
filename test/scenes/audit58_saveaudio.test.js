@@ -64,8 +64,8 @@ test('AUDIT 58: every combat-voice play site spends the lift it was handed', () 
   // combatVoice/playerVoice) and consumed at thirteen. A site that
   // takes the voice object and plays only `.clip` is the defect.
   const SITES = [
-    ['src/scenes/hostCombat.js', 1],      // the ONE player seam, nine callers behind it
-    ['src/scenes/dungeonContext.js', 4],   // AUDIT WORLD2 B8: applyHit plays a peer's blow's pain on the host - the fourth site
+    ['src/scenes/hostCombat.js', 2],      // the player's seam and a dungeon foe's (playFoeVoice), each with callers behind it
+    ['src/scenes/dungeonContext.js', 1],   // AUDIT WORLD2 B8: its foes' cries go through playFoeVoice; one site of its own stays
     ['src/scenes/exteriorFoes.js', 6],   // WORLD6b: applyHit plays a peer's blow's pain at the owner - the fifth site; WORLD6b-ii: my foe's swing at a peer, the sixth
     ['src/scenes/cityGuards.js', 4],
     ['src/combat/arrowFlight.js', 1],
@@ -78,7 +78,7 @@ test('AUDIT 58: every combat-voice play site spends the lift it was handed', () 
     assert.equal(lifts.length, n, `${f}: ${lifts.length} voice sites carry the lift, expected ${n}`);
     total += lifts.length;
   }
-  assert.equal(total, 17, 'all seventeen');
+  assert.equal(total, 15, 'all fifteen');
   // ...and the vampire override arm keeps its hard 0, which is DFU's:
   // PlayAttackVoice lifts only in the `customSound == None` arm
   // (FPSWeapon.cs:313-320); :323 is a bare PlayOneShot at the source's
@@ -165,7 +165,7 @@ test('AUDIT 58: the blow that lands ON the player is PlayerFootsteps\' 1, not En
   // volume). It had one because it had one pool and no enemy archer.
   const players = [
     ['src/scenes/world.js', 5], ['src/scenes/exterior.js', 3],   // DUEL1: world.js's fourth - a duel opponent's blow that landed on me; WILD1: its fifth - a fair player's in the open zone (wildBlowIn)
-    ['src/scenes/worldModes.js', 3], ['src/scenes/dungeonContext.js', 2],
+    ['src/scenes/worldModes.js', 3], ['src/scenes/dungeonContext.js', 1], ['src/scenes/foeShaft.js', 1],   // the dungeon's enemy arrow lands through the shaft module
   ];
   for (const [f, n] of players) {
     const src = rd(f);

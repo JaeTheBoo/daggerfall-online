@@ -12,8 +12,8 @@
   {
     "name": "AUDITREST2-F1-the-placement-forgets-the-ward",
     "file": "src/scenes/dungeonContext.js",
-    "old": "sharedClockOn() && inFireWard(dungeonFires, spot)) spot = null;",
-    "new": "sharedClockOn() && inFireWard([], spot)) spot = null;",
+    "old": ", lineOfSightCheck }, restWarded);",
+    "new": ", lineOfSightCheck }, () => false);",
     "tests": [
       "test/world/auditrest2_fires.test.js"
     ]

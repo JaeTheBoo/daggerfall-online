@@ -280,11 +280,12 @@ test('AURA-SPLIT the auras\' looks: one program a look - the whole source with `
   r.draw(two, I, I, [0, 0, 0], 1);
   assert.equal(r.drawn, 0, 'compiling: no wearer drawn this frame');
   assert.equal(f.count('link?'), 0, 'and no read that waits');
-  // PIN MOVED (COMPILE-QUEUE, FIELD BUGS 2026-10-27b): the boot's start is a queue - a look asked for waits its turn
-  assert.equal(f.count('createProgram'), 1, 'never started beside the queue');
+  // PIN MOVED: no look is in the boot's queue any more (the 21 looks filled a browser's store of programs at every
+  // launch) - a look is started the first time it is asked for, beside the queue (test/scenes/auraherald.test.js)
+  assert.equal(f.count('createProgram'), 1 + 2, 'the two looks drawn each started their own program');
   while (turns.length) { f.finish(); turns.shift()(); await new Promise((res) => setImmediate(res)); }
   const started = f.count('createProgram');
-  assert.equal(started, playPrograms().length, 'every one started once');
+  assert.equal(started, playPrograms().length + 2, 'the queue\'s own, each once, and the two looks');
   r.draw(two, I, I, [0, 0, 0], 1);
   assert.equal(r.drawn, 2, 'both drawn the first frame after their programs are done');
   assert.equal(f.count('link?'), 2, 'one read a look, of a link already made');
@@ -292,8 +293,11 @@ test('AURA-SPLIT the auras\' looks: one program a look - the whole source with `
   const binds = f.count('useProgram');
   r.draw([{ at: [1, 0, 1] }, { at: [2, 0, 2] }], I, I, [0, 0, 0], 1);
   assert.equal(f.count('useProgram') - binds, 1, 'two wearers of one look: bound once');
+  for (const k of AURA_KINDS) r.programOf(k);   // every other look asked for: each started at that ask
+  assert.equal(f.count('createProgram'), started + AURA_KINDS.length - 2, 'a program a look, none twice');
+  f.finish();
   for (const k of AURA_KINDS) assert.ok(r.programOf(k), `look ${k} built`);
-  assert.equal(f.count('createProgram'), started, 'every look on its started program');
+  assert.equal(f.count('createProgram'), started + AURA_KINDS.length - 2, 'every look on its started program');
   const g = fakeGl({ parallel: false });
   assert.equal(startPlayPrograms(g.gl), false);
   const rg = new AuraRingRenderer(g.gl);

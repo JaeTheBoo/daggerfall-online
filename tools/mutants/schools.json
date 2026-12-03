@@ -56,7 +56,7 @@
   {
     "name": "SCHOOLS1-a-peers-wakes",
     "file": "src/systems/arcanePaths.js",
-    "old": "  if (!entity?.isPlayer || entity.peer) return null;",
+    "old": "  if (!ownPowers(entity)) return null;",
     "new": "  if (!entity?.isPlayer) return null;",
     "tests": [
       "test/systems/schools_arcane.test.js"
@@ -164,8 +164,8 @@
   {
     "name": "SCHOOLS2-in-a-duel",
     "file": "src/systems/spell/spellPower.js",
-    "old": "export const ownSpellOnSelf = (caster, target) =>\n  !!caster?.isPlayer && !caster.peer && caster === target && !sigilDueling();",
-    "new": "export const ownSpellOnSelf = (caster, target) => !!caster?.isPlayer && !caster.peer && caster === target;",
+    "old": "ownPowers(caster) && caster === target && !sigilDueling();",
+    "new": "ownPowers(caster) && caster === target;",
     "tests": [
       "test/systems/schools_arcane.test.js"
     ]
@@ -263,7 +263,7 @@
   {
     "name": "SCHOOLS3-siphon-heals-nothing",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0) healMine(caster, landed * N.siphonLife.share * k);\n      break;",
+    "old": "      if (landed > 0) acts.heal(caster, landed * N.siphonLife.share * k);\n      break;",
     "new": "      break;",
     "tests": [
       "test/systems/schools_arcane.test.js"
@@ -317,7 +317,7 @@
   {
     "name": "SCHOOLS3-the-refund-dropped",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0) manaMine(caster, paid * N.unravel.back * k); // AUDIT SCHOOLS L1 L2, L2 F7: of what the cast took\n      break;",
+    "old": "      if (landed > 0) acts.mana(caster, paid * N.unravel.back * k); // AUDIT SCHOOLS L1 L2, L2 F7: of what the cast took\n      break;",
     "new": "      break;",
     "tests": [
       "test/systems/schools_arcane.test.js"
@@ -326,7 +326,7 @@
   {
     "name": "SCHOOLS3-the-calm-refunds-nothing",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) manaMine(caster, paid * k);\n      break;",
+    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) acts.mana(caster, paid * k);\n      break;",
     "new": "      break;",
     "tests": [
       "test/systems/schools_arcane.test.js"
@@ -357,8 +357,8 @@
   {
     "name": "SCHOOLS3-the-shield-uncapped",
     "file": "src/systems/arcanePowers.js",
-    "old": "            magnitude: Math.max(\n              1,\n              Math.round(\n                k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n              ),\n            ),",
-    "new": "            magnitude: Math.max(1, Math.round(k * landed * N.aegisBolt.times)),",
+    "old": "      if (landed > 0)\n        acts.onMe(\n          'battlemage',\n          Math.max(\n            1,\n            Math.round(\n              k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n            ),\n          ),\n        );",
+    "new": "      if (landed > 0) acts.onMe('battlemage', Math.max(1, Math.round(k * landed * N.aegisBolt.times)));",
     "tests": [
       "test/systems/schools_arcane.test.js"
     ]
@@ -366,8 +366,8 @@
   {
     "name": "SCHOOLS3-the-chameleon-on-a-miss",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (r.paralyzed > 0) castOnMe(selfBundle(spellName('trickster'), 23, 0, N.fleetingHold.rounds));",
-    "new": "      castOnMe(selfBundle(spellName('trickster'), 23, 0, N.fleetingHold.rounds));",
+    "old": "      if (r.paralyzed > 0) acts.onMe('trickster');",
+    "new": "      acts.onMe('trickster');",
     "tests": [
       "test/systems/schools_arcane.test.js"
     ]
@@ -402,8 +402,8 @@
   {
     "name": "SCHOOLS3-lightbringer-burns-a-man",
     "file": "src/systems/arcanePowers.js",
-    "old": "        if (undeadOrDaedra(target) && target.health > 0) hurt(foe, Math.round(landed * N.dawnbolt.burn * k));",
-    "new": "        if (target.health > 0) hurt(foe, Math.round(landed * N.dawnbolt.burn * k));",
+    "old": "        if (undeadOrDaedra(target) && target.health > 0) acts.hurt(foe, Math.round(landed * N.dawnbolt.burn * k));",
+    "new": "        if (target.health > 0) acts.hurt(foe, Math.round(landed * N.dawnbolt.burn * k));",
     "tests": [
       "test/systems/schools_arcane.test.js"
     ]

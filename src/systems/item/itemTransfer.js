@@ -38,6 +38,8 @@
 // (X11b).
 // ═══════════════════════════════════════════════════════════════════
 
+import { coinTaken } from '../gainGate.js'; // a quest's reward coin, named by its key
+import { isOwnStorage } from '../ownStorage.js';
 import {
   addItem, canHoldAmount, effectiveUnitWeightInKg, totalWeight, isSummoned,
   splitStack, GOLD_PIECE_WEIGHT_KG, goldPiecesOf, addGoldPieces, isGoldPieces, tellTaken,
@@ -586,7 +588,8 @@ export function applyTransfer(item, plan, from, to, { entity = null, fromLocal =
     const at = from.indexOf(coin);
     if (at >= 0) from.splice(at, 1);
     takenFromKeeping(stolenFrom, item, coin);   // STOLEN-GOODS AUDIT S1: the owner's coin out of their keeping - the theft's basket counts a handful too; the purse it lands in is a number, and carries no mark
-    addGoldPieces(entity, coin.stackCount ?? 1);
+    // coin out of the character's own storage is its own, moved: the home counts both (ownStorage.js)
+    addGoldPieces(entity, coin.stackCount ?? 1, fromLocal || isOwnStorage(from) ? 'told' : coinTaken(coin, item));
     return null;
   }
   // STOLEN-GOODS AUDIT S1: each asked of the SOURCE (`item`), the record the owner's keeping knows - a split's half is new

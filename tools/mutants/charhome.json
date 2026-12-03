@@ -1,0 +1,378 @@
+[
+  {
+    "name": "VAULT-HOME-mark-unset",
+    "file": "server-account/src/realm.js",
+    "old": "    .bind(id, playerId, lease, nowS, home ? 1 : 0)",
+    "new": "    .bind(id, playerId, lease, nowS, 0)",
+    "tests": [
+      "test/server/vault_lease.test.js"
+    ],
+    "note": "a home's lease unmarked: a page checkpoints around its home"
+  },
+  {
+    "name": "VAULT-HOME-mark-kept-by-a-join",
+    "file": "server-account/src/realm.js",
+    "old": "    .bind(id, playerId, lease, nowS, home ? 1 : 0)",
+    "new": "    .bind(id, playerId, lease, nowS, 1)",
+    "tests": [
+      "test/server/vault_lease.test.js"
+    ],
+    "note": "a tab's own join marked as a home's: its checkpoints refused"
+  },
+  {
+    "name": "VAULT-HOME-refusal-gone",
+    "file": "server-account/src/realm.js",
+    "old": "  if (epoch == null && row.lease_home) return { error: 'home' }; // a home's lease: only the home commits, by the vault\n  if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs",
+    "new": "  if (seq !== row.seq + 1) return { error: 'seq', seq: row.seq }; // the service's own: a client whose last answer was lost resyncs",
+    "tests": [
+      "test/server/vault_lease.test.js"
+    ]
+  },
+  {
+    "name": "VAULT-PEEK-epoch-unasked",
+    "file": "server-account/src/vault.js",
+    "old": "'SELECT lease, rez_lease, dead_at, seq, svc_seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND lease_epoch = ?3',",
+    "new": "'SELECT lease, rez_lease, dead_at, seq, svc_seq, obj, summary FROM realm_characters WHERE id = ?1 AND player = ?2 AND ?3 = ?3',",
+    "tests": [
+      "test/server/vault_lease.test.js"
+    ]
+  },
+  {
+    "name": "VAULT-PEEK-held-death-lost",
+    "file": "server-account/src/vault.js",
+    "old": "  if (row.dead_at != null) return row.rez_lease === at.lease ? { id: at.id, seq: row.seq, dead: true } : { error: 'dead' };",
+    "new": "  if (row.dead_at != null) return { error: 'dead' };",
+    "tests": [
+      "test/server/vault_lease.test.js",
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "VAULT-GROUP-no-entry-alone",
+    "file": "server-account/src/vault.js",
+    "old": "    if (!out) {\n      try {\n        mine = await db.batch(plan.steps);",
+    "new": "    if (false) {\n      try {\n        mine = await db.batch(plan.steps);",
+    "tests": [
+      "test/server/vault_lease.test.js"
+    ],
+    "note": "one entry's guard refuses the group's batch, and every other entry is refused with it"
+  },
+  {
+    "name": "HOME-LEND-unflushed",
+    "file": "server/src/characterHome.js",
+    "old": "    for (let i = 0; i < 2 && this.held === h && h.dirty && !h.stuck; i++) await this._flush();\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LEND-over-an-unsent-save",
+    "file": "server/src/characterHome.js",
+    "old": "      if (h.dirty) {\n        h.lent = null;",
+    "new": "      if (false) {\n        h.lent = null;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LEND-checkpoint-taken-while-lent",
+    "file": "server/src/characterHome.js",
+    "old": "    if (h.lent || h.dead) return this._tellOne(ws, { t: 'no', why: h.dead ? 'dead' : 'held', n: m.n });",
+    "new": "    if (h.dead) return this._tellOne(ws, { t: 'no', why: 'dead', n: m.n });",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LEND-checkpoint-of-the-dead",
+    "file": "server/src/characterHome.js",
+    "old": "    if (h.lent || h.dead) return this._tellOne(ws, { t: 'no', why: h.dead ? 'dead' : 'held', n: m.n });",
+    "new": "    if (h.lent) return this._tellOne(ws, { t: 'no', why: 'held', n: m.n });",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LEND-record-not-read-again",
+    "file": "server/src/characterHome.js",
+    "old": "        h.save = r.save ?? null;\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LEND-never-taken-back",
+    "file": "server/src/characterHome.js",
+    "old": "    if (h.lent?.until != null && h.lent.until <= now) await this._takeBack(h);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LEND-hello-while-lent",
+    "file": "server/src/characterHome.js",
+    "old": "    if (this.held?.lent) return this._close(ws, CLOSE_TRY_AGAIN, 'lent');\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LEND-held-death-lost",
+    "file": "server/src/characterHome.js",
+    "old": "      Object.assign(h, { lent: null, seq: r.seq, dead: r.dead === true, dirty: false, due: null, stuck: null, unsure: false });",
+    "new": "      Object.assign(h, { lent: null, seq: r.seq, dead: false, dirty: false, due: null, stuck: null, unsure: false });",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-NS-every-request-in-rooms",
+    "file": "infra/relay/relayRooms.js",
+    "old": "  const binding = request.headers.get(NS_HEADER) ?? 'ROOMS';",
+    "new": "  const binding = 'ROOMS';",
+    "tests": [
+      "test/server/relaybox.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-MIGRATE-homes-left-behind",
+    "file": "infra/relay/relayMigrate.mjs",
+    "old": "  const keys = uniqueKey ? [uniqueKey] : from ? [basename(from)] : laidKeys(to).length ? laidKeys(to) : [room];",
+    "new": "  const keys = uniqueKey ? [uniqueKey] : from ? [basename(from)] : [room];",
+    "tests": [
+      "test/server/relaybox.test.js"
+    ]
+  },
+  {
+    "name": "HOME-JUDGE-left-out-of-the-print",
+    "file": "server/src/characterHome.js",
+    "old": "  return `${urgentPrintOf(save)}|${j.count}:${j.findings.map((f) => `${f.code}@${f.list ?? ''}.${f.at ?? ''}`).join(',')}`;",
+    "new": "  return `${urgentPrintOf(save)}|${j.count < 0 ? j.count : 0}`;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-FRAME-bound-on-a-part-alone",
+    "file": "src/net/realm/charHome.js",
+    "old": "export const HOME_FRAME_MAX = 2 * HOME_PART_CHARS + 4096;",
+    "new": "export const HOME_FRAME_MAX = HOME_PART_CHARS + 4096;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a part full of quotes is near twice its length as a frame, and the home refuses it"
+  },
+  {
+    "name": "HOME-COMMIT-out-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "      h.out = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a home that restarts with a commit out takes the vault one on as the record moved, and loses the character"
+  },
+  {
+    "name": "HOME-LINE-groups-sent-at-once",
+    "file": "server/src/characterHome.js",
+    "old": "      const p = Promise.all(before).then(() => this._sendGroup(group));",
+    "new": "      const p = this._sendGroup(group);",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a character's later commit races its earlier one to the vault"
+  },
+  {
+    "name": "HOME-RELEASE-not-looked-at-in-the-queue",
+    "file": "server/src/characterHome.js",
+    "old": "      if (this.held !== h || !this._mayGo(h)) return;",
+    "new": "      if (this.held !== h) return;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a reconnect since the alarm looked is let go under it"
+  },
+  {
+    "name": "HOME-LOAD-no-wait-after-a-restart",
+    "file": "server/src/characterHome.js",
+    "old": "    if (this.held.linger == null && !this._live()) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a home whose sockets went with a restart never lets the character go"
+  },
+  {
+    "name": "HOME-CK-bytes-left-to-the-vault",
+    "file": "server/src/characterHome.js",
+    "old": "    if (enc.encode(text).byteLength > REALM_TEXT_MAX_BYTES) return this._tellOne(ws, { t: 'no', why: 'too-large', n: m.n });\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a save past the vault's bound in bytes is kept and answered, and can never land"
+  },
+  {
+    "name": "HOME-LINE-group-refusal-copied-to-all",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!results && group.length > 1 && !VAULT_TRANSIENT.includes(r.error)) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "one bad entry's refusal of the group leaves every home in it stuck"
+  },
+  {
+    "name": "HOME-LINE-bytes-without-escaping",
+    "file": "server/src/characterHome.js",
+    "old": "      const n = (w.bytes ?? enc.encode(JSON.stringify(w.entry)).byteLength) + 1;",
+    "new": "      const n = enc.encode(w.entry.save).byteLength;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a group of saves full of quotes is past the vault's body bound as JSON"
+  },
+  {
+    "name": "HOME-REPLACED-still-said-hello",
+    "file": "server/src/characterHome.js",
+    "old": "      other.serializeAttachment({ ...(other.deserializeAttachment() ?? {}), hello: false, bye: false });\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a replaced socket's checkpoints are still taken until it closes"
+  },
+  {
+    "name": "HOME-SPENT-forgotten-on-a-restart",
+    "file": "server/src/characterHome.js",
+    "old": "    for (const [k, until] of spent) if (until > now) this.spent.set(k, until);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a token said once says hello again after a restart"
+  },
+  {
+    "name": "HOME-RETRY-kept-past-the-vault-one-on",
+    "file": "server/src/characterHome.js",
+    "old": "      h.due = Date.now();\n      this.retryMs = 0;\n",
+    "new": "      h.due = Date.now();\n",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RETRY-kept-past-a-refusal",
+    "file": "server/src/characterHome.js",
+    "old": "    h.due = null;\n    this.retryMs = 0;\n",
+    "new": "    h.due = null;\n",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-PARTS-refused-unanswered",
+    "file": "server/src/characterHome.js",
+    "old": "    if (text == null && reader.why) return this._tellOne(ws, { t: 'no', why: reader.why, n: m.n });\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "a stream the home cannot put together leaves the page waiting"
+  },
+  {
+    "name": "HOME-HELLO-raced-checkout-refused",
+    "file": "server/src/characterHome.js",
+    "old": "const CHECKOUT_AGAIN = [...VAULT_TRANSIENT, 'stale'];",
+    "new": "const CHECKOUT_AGAIN = [...VAULT_TRANSIENT];",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LETGO-others-not-asked",
+    "file": "server/src/characterHome.js",
+    "old": "    await this._askOthers(player, others);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ],
+    "note": "the forced checkout fences the other home, and its confirmed walk is lost"
+  },
+  {
+    "name": "HOME-LETGO-let-go-unsent",
+    "file": "server/src/characterHome.js",
+    "old": "    await this._sendWaiting(first.h);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-LETGO-keyless",
+    "file": "server/src/characterHome.js",
+    "old": "    if (!charHomesOn(this.env) || !sameKey(request.headers.get(VAULT_KEY_HEADER) ?? '', key))",
+    "new": "    if (!charHomesOn(this.env))",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-unsigned",
+    "file": "server-account/src/index.js",
+    "old": "...(!rc && facts.idle && body.home === true ? { ri: body.character } : {})",
+    "new": "...({})",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-signed-unasked",
+    "file": "server-account/src/index.js",
+    "old": "...(!rc && facts.idle && body.home === true ? { ri: body.character } : {})",
+    "new": "...(!rc && facts.idle ? { ri: body.character } : {})",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-for-the-dead",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!row || row.dead_at != null) return none;\n  // alive but in no play: a home may check it out (the mint's `ri`), the world may not seat it\n  if (row.lease == null) return { ...none, idle: true };",
+    "new": "  if (!row) return none;\n  if (row.lease == null) return { ...none, idle: true };\n  if (row.dead_at != null) return none;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-refused-at-the-hello",
+    "file": "src/net/realm/vaultWire.js",
+    "old": "  const id = claims?.rc === 1 ? claims.ci : claims?.ri;",
+    "new": "  const id = claims?.rc === 1 ? claims.ci : null;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-beside-the-realms-yes",
+    "file": "src/net/identityToken.js",
+    "old": "  if (c.ri !== undefined && !(c.rc === 0 && typeof c.ri === 'string' && REALM_CHARACTER_RE.test(c.ri))) return false;",
+    "new": "  if (c.ri !== undefined && !(typeof c.ri === 'string' && REALM_CHARACTER_RE.test(c.ri))) return false;",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  },
+  {
+    "name": "HOME-RI-not-copied",
+    "file": "src/net/identityToken.js",
+    "old": "  if (who?.ri !== undefined) claims.ri = who.ri;\n  if (who?.ci !== undefined) claims.ci = who.ci; // AUDIT LEGACY III O1: only with the realm's yes - a 0, or none named, the bytes as before",
+    "new": "  if (who?.ci !== undefined) claims.ci = who.ci; // AUDIT LEGACY III O1: only with the realm's yes - a 0, or none named, the bytes as before",
+    "tests": [
+      "test/server/charhome_actor.test.js"
+    ]
+  }
+]

@@ -113,7 +113,7 @@ function fakeDungeon(location, { foes = [], startY = 10, top = 30, log = [] } = 
  * region holding `template`, and worldModes' TransitionDungeonInterior as
  * enterAbyss: OnSetDungeon (awaited), the player inside, OnTransitionDungeonInterior.
  */
-function world({ template = loc(100, 100), foes = [], swimming = true, entrance = true, surface = 34, entranceTop = -150, enter = 'ok', settings = { dungeonVisualIntensity: 0.5, dungeonVisualDarkness: 0.5 } } = {}) {
+function world({ template = loc(100, 100), foes = [], swimming = true, entrance = true, surface = 34, entranceTop = -150, enter = 'ok', settings = { dungeonVisualIntensity: 0.5, dungeonVisualDarkness: 0.5 }, online = () => false, links = [], extra = [] } = {}) {
   const log = [];
   const pitCorner = mapPixelToWorldCoord(PIT.x, PIT.y);
   const gps = { x: pitCorner.x + 20000, z: pitCorner.y + 12000 };
@@ -121,11 +121,12 @@ function world({ template = loc(100, 100), foes = [], swimming = true, entrance 
   let live = null;   // PlayerEnterExit.Dungeon
   let time = 0;
   const w = { log, gps, P, template, dungeons: [], get live() { return live; }, set live(d) { live = d; }, tick: (s) => { time += s; }, pitShown: entrance };
-  const regions = [[template]];
+  const regions = [[template, ...extra]];
   const deps = {
     settings: () => settings,
-    maps: { regionCount: 1, locationCount: (r) => regions[r].length, location: (r, i) => regions[r][i] },
-    siteLinks: (siteType, mapId) => { w.siteAsked = [siteType, mapId]; return []; },
+    maps: { regionCount: 1, locationCount: (r) => regions[r].length, baseLocationCount: (r) => regions[r].length - extra.length, location: (r, i) => regions[r][i] },
+    siteLinks: (siteType, mapId) => { w.siteAsked = [siteType, mapId]; return links; },
+    online,
     isMainStoryDungeon: () => false,
     gps: {
       worldX: () => gps.x, worldZ: () => gps.z,
@@ -179,6 +180,23 @@ function world({ template = loc(100, 100), foes = [], swimming = true, entrance 
 const entries = (log, kind) => log.filter((e) => e[0] === kind);
 
 // ── the way down ─────────────────────────────────────────────────────────
+
+test('OH-D online: the template is the world\'s - a quest\'s site never turns it, and a row a mod adds moves no walk', async () => {
+  const offline = world({ links: [{ questUID: 1 }] });
+  assert.equal(await offline.abyss.tryEnterPit(PIT.x, PIT.y), false, 'offline a quest at the only template refuses it, as the mod does');
+  const w = world({ online: () => true, links: [{ questUID: 1 }] });
+  assert.equal(await w.abyss.tryEnterPit(PIT.x, PIT.y), true, 'online the same template is borrowed');
+  assert.equal(w.siteAsked, undefined, 'and no quest is asked');
+  assert.equal(w.clone.mapTableData.mapId, w.template.mapTableData.mapId);
+  // a mod's location added past the region's own rows: online the walk reads the game's rows alone
+  const extra = [loc(110, 110, { mapId: 6000, name: 'Added Cave' }), loc(120, 120, { mapId: 6001, name: 'Added Grotto' })];
+  const walked = world({ extra });
+  assert.equal(await walked.abyss.tryEnterPit(PIT.x, PIT.y), true);
+  assert.equal(walked.clone.mapTableData.mapId, 6000, 'offline the walk over three rows starts on an added one');
+  const moved = world({ online: () => true, extra });
+  assert.equal(await moved.abyss.tryEnterPit(PIT.x, PIT.y), true);
+  assert.equal(moved.clone.mapTableData.mapId, 5000, 'online the region\'s own row, not the added one');
+});
 
 test('OH-D TryEnterPit\'s gates, in the C#\'s order: a swimmer outside, a template found - else the refusal line', async () => {
   const dry = world({ swimming: false });
@@ -742,13 +760,17 @@ test('OH-E the loot events: EnemyEntity.OnLootSpawned carries the table key, the
   offT();
   assert.equal(t.length, 2);
   const ctx = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
-  assert.match(ctx, /addPileLootExtras\(items, lootKey, rolls, \{ locationIndex: dfLocation\.mapTableData\.dungeonType, luck, level, where: 'dungeon', quarters \}\);[^\n]*\n\s*rollLootRarity\(/, 'the dungeon\'s pile: the trio and the event, then the port\'s rarity roll');   // PIN MOVED (PARTY-LOOT): the roll's own terms
+  const pile = readFileSync(new URL('../../src/scenes/roomBaseRoll.js', import.meta.url), 'utf8');
+  assert.match(pile, /addPileLootExtras\(items, place\.lootKey, rolls, \{ locationIndex: type, luck, level, where: 'dungeon', quarters, roller \}\);[^\n]*\n(?:\s*const [^\n]*\n)*\s*rollLootRarity\(/, 'the dungeon\'s pile: the trio and the event, then the port\'s rarity roll');
   const src = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
   const lootHost = readFileSync(new URL('../../src/scenes/ohLootHost.js', import.meta.url), 'utf8');   // PIN MOVED (HOST-SPLIT, EVENT-RULES): out of the world host whole
   const body = lootHost.slice(lootHost.indexOf('const ohUpgrade = '), lootHost.indexOf('return () => { offTable(); offEnemy(); };'));
   assert.ok(body.includes('ohAbyss.shouldUpgradeLoot()'), 'ShouldUpgradeLoot gates both');
-  assert.ok(body.includes('addBonusMagicLoot(lootMatrix(key).MI, items'), 'the key\'s MI column');
-  assert.ok(body.indexOf('addBonusMagicLoot(') < body.indexOf('upgradeLoot('), 'AddBonusMagicLoot, then UpgradeLoot over the whole of Items');
+  assert.ok(body.includes('upgradeAbyssLoot(key, items, worn, rolls, roller)'), 'the abyss\'s one upgrade');
+  // the upgrade the game server's rolls share
+  const upgrade = readFileSync(new URL('../../src/systems/loot/abyssLoot.js', import.meta.url), 'utf8');
+  assert.ok(upgrade.includes('addBonusMagicLoot(lootMatrix(key).MI, items'), 'the key\'s MI column');
+  assert.ok(upgrade.indexOf('addBonusMagicLoot(') < upgrade.indexOf('upgradeLoot('), 'AddBonusMagicLoot, then UpgradeLoot over the whole of Items');
   assert.match(body, /tableLootSpawned\.add\(\(e\) => ohUpgrade\(e\.key, e\.items, \[\], e\.where, e\.rolls \?\? Math\.random, e\.roller \?\? player\(\)\)\)/);   // PIN MOVED (PARTY-LOOT): the raiser's dice and roller (a room's base rolls on the room's)
   assert.match(body, /enemyLootSpawned\.add\(\(e\) => ohUpgrade\(e\.lootTableKey, e\.items, e\.worn, e\.where, e\.rolls \?\? Math\.random, e\.roller \?\? player\(\)\)\)/);
   // AUDIT OH-F B3: the dungeon's rolls alone take the upgrade - the street's foes and guards roll during the build

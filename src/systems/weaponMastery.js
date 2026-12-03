@@ -33,6 +33,7 @@
 import { SKILLS, skillModOf } from './skills.js';
 import { SKILL_SOFT_CAP } from './skillSoftcap.js';
 import { isOnlinePage } from './online/onlineLane.js';
+import { ownPowers, servedRecord } from './ownPowers.js';
 import { sigilDueling } from './sigil/sigil.js';
 import { fightingClimb } from './spell/spellPower.js'; // MENTOR2: the climb fought with (CLIMB-PAST's one number, a point past 100 1%, is powerBlows.js's)
 import { registerWeaponBlowMod, registerWeaponRollAdd } from './entityMods.js';
@@ -61,8 +62,8 @@ export const blowSkillOf = (weapon) =>
 
 /** The effective points of `skill`'s CLIMB past 100 that pay for `entity` now (0 to 40): mine, online, the beast's
  *  claws too - MENTOR2: the mentored climb while mentoring. */
-export function weaponClimb(entity, skill, { online = isOnlinePage() } = {}) {
-  if (!online || !entity?.isPlayer || entity.peer || !Number.isInteger(skill)) return 0;
+export function weaponClimb(entity, skill, { online = isOnlinePage() || servedRecord(entity) } = {}) {
+  if (!online || !ownPowers(entity) || !Number.isInteger(skill)) return 0;
   const c = fightingClimb(entity, skill);
   return c > SKILL_SOFT_CAP ? c - SKILL_SOFT_CAP : 0;
 }
@@ -70,11 +71,10 @@ export function weaponClimb(entity, skill, { online = isOnlinePage() } = {}) {
 /** WEAPON-GEAR (2026-10-27; Martial-Specialisations.md section 4): the climb above reads the
  *  trained skill, so gear bought a weapon no damage while the fists' roll read it whole. So each point of gear on a
  *  weapon skill adds 0.44% to its blow, from the first point (GEAR-ADDS): the percent here, 0 to 320. Online, mine, never the fists. */
-export function weaponGearPct(entity, skill, { online = isOnlinePage() } = {}) {
+export function weaponGearPct(entity, skill, { online = isOnlinePage() || servedRecord(entity) } = {}) {
   if (
     !online ||
-    !entity?.isPlayer ||
-    entity.peer ||
+    !ownPowers(entity) ||
     entity._mentor ||
     entity.isInBeastForm ||
     !Number.isInteger(skill) ||
@@ -169,15 +169,7 @@ export function weaponGearAdd(attacker, weapon, target, rolls = Math.random) {
 
 /** THE BLOW: my blow at a foe, its skill past 100 - the fraction carried, never past the blow's whole. */
 export function weaponMasteryBlow(weapon, damage, attacker, target, info = null) {
-  if (
-    !(damage > 0) ||
-    !attacker?.isPlayer ||
-    attacker.peer ||
-    !target ||
-    target.isPlayer ||
-    target.warded ||
-    sigilDueling()
-  )
+  if (!(damage > 0) || !ownPowers(attacker) || !target || target.isPlayer || target.warded || sigilDueling())
     return damage;
   // The gear's roll is in the weapon's own roll now (weaponGearAdd), so the climb's percent rides over both
   const geared = damage;

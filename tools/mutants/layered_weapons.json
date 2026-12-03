@@ -462,8 +462,8 @@
   {
     "name": "LAYERED-WEAPONS-no-spread",
     "file": "src/player/eyeOfTheBeholder/layeredWeapon.js",
-    "old": "  const offs = spread > 0 ? [0, -spread, spread, -spread / 2, spread / 2] : [0];",
-    "new": "  const offs = [0];",
+    "old": "offs = offsOf(spread), on = offs.length;",
+    "new": "offs = NO_SPREAD, on = offs.length;",
     "tests": [
       "test/player/eyeOfTheBeholder/layered_weapons.test.js"
     ],

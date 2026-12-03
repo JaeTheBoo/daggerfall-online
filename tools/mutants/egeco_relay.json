@@ -694,9 +694,9 @@
   },
   {
     "name": "EGECO3-PL-room-raise-unmarked",
-    "file": "src/scenes/roomLootHost.js",
-    "old": "raiseEnemyDeath(e, { ...o, level: terms.lv, room: true });",
-    "new": "raiseEnemyDeath(e, { ...o, level: terms.lv });",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "raiseEnemyDeath(entity, { ...dice, level: terms.lv, room: true });",
+    "new": "raiseEnemyDeath(entity, { ...dice, level: terms.lv });",
     "tests": [
       "test/systems/eliteGates/egeco_find.test.js"
     ]

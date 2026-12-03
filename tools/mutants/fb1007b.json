@@ -104,7 +104,7 @@
   {
     "name": "FB1007B-PH1-OWN-READING",
     "file": "src/scenes/worldModes.js",
-    "old": "            const isPrivateersHold = isStartDungeon(dfLocation);",
+    "old": "            const isPrivateersHold = risesInStartDungeon(dfLocation, host.dungeonOnline?.() ?? false);",
     "new": "            const isPrivateersHold = false;",
     "tests": [
       "test/net/holdshared.test.js"

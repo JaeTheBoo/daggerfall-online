@@ -22,8 +22,8 @@
   {
     "name": "CHAIN-SEEN-a-reach-unnumbered",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  showFollowUp(n, word);\n  door.hurtFoe(f, n);",
-    "new": "  door.hurtFoe(f, n);",
+    "old": "  showFollowUp(n, word);\n  door.hurtFoe(f, n, word);",
+    "new": "  door.hurtFoe(f, n, word);",
     "tests": [
       "test/systems/fb1019f_chainseen.test.js"
     ],

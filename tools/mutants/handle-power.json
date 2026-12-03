@@ -1,0 +1,23 @@
+[
+  {
+    "name": "HANDLE-POWER-lists-stand",
+    "file": "server-account/src/titles.js",
+    "old": "export const handleListsGrantPower = (env) => !discordGivesPowers(env);",
+    "new": "export const handleListsGrantPower = (env) => true;",
+    "why": "where Discord is the only way in, a handle on a config list makes its holder staff",
+    "tests": [
+      "test/server/handlepower.test.js",
+      "test/server/staffdiscord.test.js"
+    ]
+  },
+  {
+    "name": "HANDLE-POWER-staff-title-by-list",
+    "file": "server-account/src/titles.js",
+    "old": "  STAFF_GLYPHS.includes(TIER_GLYPH[title]) ? powerList(env, TIER_LISTS[title]) : handleList(env?.[TIER_LISTS[title]]);",
+    "new": "  handleList(env?.[TIER_LISTS[title]]);",
+    "why": "a title whose glyph opens the staff's commands is held by its handle list where Discord is the only way in",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  }
+]

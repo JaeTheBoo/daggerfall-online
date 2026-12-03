@@ -128,8 +128,8 @@
   {
     "name": "AUDIT-EG-IV-net-again-marks-handed-on",
     "file": "src/scenes/eliteGates/egClient.js",
-    "old": "paid?.(c, a.data?.recorded ? a.data : { ...a.data, marks: null, deed: null });",
-    "new": "paid?.(c, a.data);",
+    "old": "paid?.(c, a.data?.recorded ? a.data : { ...a.data, marks: null, deed: null }, r);",
+    "new": "paid?.(c, a.data, r);",
     "tests": [
       "test/net/eliteGates/egaudit4_net_client.test.js"
     ]

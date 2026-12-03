@@ -77,11 +77,15 @@ async function stand(extra = {}) {
 test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is behind the game\'s session', async () => {
   for (const r of STAFF_ROUTES) assert.ok(ROUTES.has(r), r);
   assert.deepEqual([...STAFF_ROUTES].sort(), ['/v1/staff/audit', '/v1/staff/cut', '/v1/staff/enroll', '/v1/staff/invite', '/v1/staff/key/forget',
-    '/v1/staff/keys', '/v1/staff/login', '/v1/staff/logout', '/v1/staff/me', '/v1/staff/mod/add', '/v1/staff/mod/remove', '/v1/staff/mods', '/v1/staff/team',
+    '/v1/staff/keys', '/v1/staff/login', '/v1/staff/logout', '/v1/staff/me', '/v1/staff/mod/remove', '/v1/staff/renew', '/v1/staff/mods', '/v1/staff/team',
     // STAFF-PANEL2: the reports (staffCases.js)
     '/v1/staff/ban', '/v1/staff/case', '/v1/staff/cases', '/v1/staff/claim', '/v1/staff/dismiss', '/v1/staff/mute', '/v1/staff/release', '/v1/staff/strikes', '/v1/staff/unban',
     // STAFF-BANNED: the Banned tab (staffCases.js)
     '/v1/staff/banned',
+    // every account with a strike standing (staffCases.js)
+    '/v1/staff/struck',
+    // the staff site's own sign-in through Discord (staffDiscordDoor.js)
+    '/v1/staff/discord/start', '/v1/staff/discord/finish',
     // STAFF-PANEL3-DESK: notes, the watchlist, your settings, the notice, the scorecard, the reported notes and listings (staffDesk.js)
     '/v1/staff/notes', '/v1/staff/notes/add', '/v1/staff/watch', '/v1/staff/watch/add', '/v1/staff/watch/remove', '/v1/staff/watch/events',
     '/v1/staff/settings', '/v1/staff/settings/save', '/v1/staff/notice', '/v1/staff/ai-score', '/v1/staff/board/reported', '/v1/staff/board/moderate',
@@ -96,6 +100,17 @@ test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is b
     '/v1/staff/evidence/return',
     // STAFF-GIVE: Add an item (staffGive.js)
     '/v1/staff/item/catalogue', '/v1/staff/item/give',
+    // the staff page's Characters tab: Hold, Release and Revoke (staffRealm.js), and its reads and acts (staffCharacters.js)
+    '/v1/staff/item/hold', '/v1/staff/item/release', '/v1/staff/item/revoke', '/v1/staff/characters', '/v1/staff/character',
+    '/v1/staff/character/trends', '/v1/staff/character/items', '/v1/staff/character/gold', '/v1/staff/marks/remove',
+    // a character moved to another account (staffCharacterTransfer.js)
+    '/v1/staff/character/transfer',
+    // the staff page's chat box: World chat read and a red line said (staffChat.js)
+    '/v1/staff/chat/world', '/v1/staff/chat/red',
+    // the staff page's Settlements: a town found by name, and its board and market (staffSettlement.js)
+    '/v1/staff/settlement', '/v1/staff/settlement/find',
+    // the staff page's Settings (staffConfig.js)
+    '/v1/staff/config', '/v1/staff/config/set',
     // STAFF-PANEL4-CENSUS: the census and the contested pieces (staffCensus.js)
     '/v1/staff/census/find', '/v1/staff/census', '/v1/staff/census/jumps', '/v1/staff/contested', '/v1/staff/contested/piece', '/v1/staff/contested/trail',
     // STAFF-PANEL3-ECON: the economy (staffEconomy.js)
@@ -210,11 +225,13 @@ test('STAFF-PANEL1: an owner invites; the invite registers one extension once; M
   const fang = await s.invited('Fangy', me);
   assert.equal(fang.role, 'moderator', 'a Shadow Fang moderates, so is a Moderator here');
   assert.equal((await s.login('Fangy', mod.key)).status, 401);
-  // a Moderator is no owner: the team, invites, cuts and the audit log are refused
-  for (const path of ['/v1/staff/team', '/v1/staff/invite', '/v1/staff/cut', '/v1/staff/audit']) {
+  // a Moderator is no owner: the team, invites and cuts are refused; and the audit log is an Admin's
+  for (const path of ['/v1/staff/team', '/v1/staff/invite', '/v1/staff/cut']) {
     const r = await s.staff(path, { handle: 'Fangy' }, { token: mod.session });
     assert.deepEqual([r.status, r.body.error], [403, 'staff-owner'], path);
   }
+  const auditRead = await s.staff('/v1/staff/audit', {}, { token: mod.session });
+  assert.deepEqual([auditRead.status, auditRead.body.error], [403, 'staff-admin'], '/v1/staff/audit');
   const team = await s.staff('/v1/staff/team', {}, tok);
   const by = Object.fromEntries(team.body.team.map((m) => [m.handle, m]));
   assert.deepEqual([by.Asynian.role, by.Asynian.keys, by.SirMcMobdon.owner, by.Lattymoy], ['moderator', 1, true, undefined], 'Lattymoy has no account in this database');
@@ -497,14 +514,12 @@ test('STAFF-PANEL1: an Admin adds and removes Moderators from the panel - the ac
   const as = (path, body = {}, who = admin) => s.staff(path, body, { token: who.session });
   const row = () => s.raw.prepare('SELECT * FROM players WHERE id = ?').get(p1.id);
   assert.deepEqual([canModerate(row(), s.env), staffRole(row(), s.env)], [false, null]);
-  const add = await as('/v1/staff/mod/add', { handle: 'player1' });
-  assert.deepEqual([add.status, add.body], [200, { ok: true, handle: 'Player1' }]);
+  // no door adds a Moderator: Moderators are to come from a Discord role, and `staff_mod` stands until then
+  assert.equal((await as('/v1/staff/mod/add', { handle: 'player1' })).status, 404);
+  s.raw.prepare('UPDATE players SET staff_mod = 1 WHERE id = ?').run(p1.id);
   assert.deepEqual([canModerate(row(), s.env), staffRole(row(), s.env)], [true, 'moderator'], 'they moderate - mute, ban, the reports - and are a Moderator on the panel');
   assert.ok(glyphsOf(row(), s.env, nowS()).includes('mod'), 'and wear the shield, as a listed one does');
-  assert.deepEqual([(await as('/v1/staff/mod/add', { handle: 'Player1' })).body.error, (await as('/v1/staff/mod/add', { handle: 'Asynian' })).body.error, (await as('/v1/staff/mod/add', { handle: 'Roderic' })).body.error], ['staff-already', 'staff-already', 'staff-already'], 'twice is once; a listed Moderator and an Admin are staff already');
-  assert.deepEqual([(await as('/v1/staff/mod/add', { handle: 'Nobody' })).status, (await as('/v1/staff/mod/add', {})).body.error], [404, 'no-player']);
   s.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowS() + 3600, b1.id);
-  assert.equal((await as('/v1/staff/mod/add', { handle: 'Banned1' })).body.error, 'staff-banned');
   const list = await as('/v1/staff/mods');
   assert.deepEqual(list.body.mods.map((m) => m.handle), ['Player1']);
   assert.ok(list.body.config.includes('asynian') && !list.body.config.includes('roderic'), 'the config\'s Moderators named apart, its Admins not among them');
@@ -520,7 +535,7 @@ test('STAFF-PANEL1: an Admin adds and removes Moderators from the panel - the ac
   // a key the usual way: an owner's invite
   const mod = await s.invited('Player1', me);
   assert.equal(mod.role, 'moderator');
-  for (const path of ['/v1/staff/mods', '/v1/staff/mod/add', '/v1/staff/mod/remove']) {
+  for (const path of ['/v1/staff/mods', '/v1/staff/mod/remove']) {
     const r = await as(path, { handle: 'Player1' }, mod);
     assert.deepEqual([r.status, r.body.error], [403, 'staff-admin'], `a Moderator may not: ${path}`);
   }
@@ -537,6 +552,6 @@ test('STAFF-PANEL1: an Admin adds and removes Moderators from the panel - the ac
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM staff_keys WHERE player_id = ? AND revoked_at IS NULL').get(p1.id).n, 0);
   assert.equal((await as('/v1/staff/mod/remove', { handle: 'Player1' })).body.error, 'no-staff', 'twice is once');
   const acts = s.raw.prepare('SELECT act, target FROM staff_audit WHERE actor = ? ORDER BY id').all(admin.id ?? s.raw.prepare("SELECT id FROM players WHERE handle_lc = 'roderic'").get().id).map((a) => a.act);
-  assert.deepEqual(acts.filter((a) => a.startsWith('mod')), ['mod-add', 'mods-read', 'mod-remove'], 'every change and read a row');
-  assert.deepEqual(s.raw.prepare("SELECT outcome FROM staff_audit WHERE act LIKE 'mod-%' ORDER BY id").all().map((r) => r.outcome), ['ok', 'ok'], 'done, and said so');
+  assert.deepEqual(acts.filter((a) => a.startsWith('mod')), ['mods-read', 'mod-remove'], 'every change and read a row');
+  assert.deepEqual(s.raw.prepare("SELECT outcome FROM staff_audit WHERE act LIKE 'mod-%' ORDER BY id").all().map((r) => r.outcome), ['ok'], 'done, and said so');
 });

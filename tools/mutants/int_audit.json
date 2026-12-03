@@ -114,8 +114,8 @@
   {
     "name": "INTA-strike-a-checkpoint",
     "file": "server-account/src/verdict.js",
-    "old": "  const rising =\n    lawHolds > 0 &&\n    lawFindings.some((f) => f.code !== 'uid') &&\n    (row.law_sig == null || lawExcused(row.law_excused, row.law_sig, row.law_v));",
-    "new": "  const rising = lawHolds > 0 && lawFindings.some((f) => f.code !== 'uid');",
+    "old": "  const rising =\n    lawHolds > 0 &&\n    lawFindings.some((f) => !UNSTRUCK.has(f.code)) &&\n    (row.law_sig == null || lawExcused(row.law_excused, row.law_sig, row.law_v));",
+    "new": "  const rising = lawHolds > 0 && lawFindings.some((f) => !UNSTRUCK.has(f.code));",
     "tests": [
       "test/server/int2_judge.test.js"
     ]
@@ -168,8 +168,8 @@
   {
     "name": "INTA-the-craft-a-find",
     "file": "server-account/src/verdict.js",
-    "old": "  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth;",
-    "new": "  const gain = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0));",
+    "old": "  const rise = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - arrivedWorth - granted.worth;",
+    "new": "  const rise = judged.wealth - base - (first || rebased ? 0 : (row.witnessed ?? 0)) - granted.worth;",
     "tests": [
       "test/server/int5_budget.test.js"
     ]

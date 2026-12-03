@@ -30,6 +30,7 @@ import { effectsAlreadyOnTarget } from '../../systems/effects.js';
 // DoTouchSpell reads that answer as the last term of its condition, so the
 // gate belongs to the DECISION, not only to the executor below.
 import { silenceBlocksCast } from '../../systems/mysticism.js';
+import { servedFoeCasts } from '../../systems/servedCasts.js';
 
 // AUDIT 24 (wave 24): EnemyAttack.cs's two ranged bounds have one
 // home; this module declared them again. Wave 35 MOVED that home to
@@ -318,6 +319,8 @@ export function castEnemySpell(f, spell, {
     hitEffects?.showMagicSparkles(sparkleCentre(f.ai.feet, f.ai.height));
   }
   if (spell.rangeType === 0) {
+    // a held foe's spell on itself is a game server's to land on its copy: a heal alone lands nothing here
+    if (servedFoeCasts()?.self?.(f, spell)) return true;
     applySpell(spell, f.entity.level, f.entity, foeSinks(f), rolls, { entity: f.entity, sinks: foeSinks(f) });
     return true;
   }

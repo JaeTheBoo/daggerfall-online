@@ -72,6 +72,17 @@ before the relay's clock is heard.
   Heart stage, on the service's clock. A Legendary Dwarven warhammer: +30% damage, +12 Strength, +25 Blunt Weapon,
   Resist Shock while held, and Resonance, +40% against the season's constructs. It is unrolled: no warhammer roll lands
   on it. It is kept on the device from its mint until a save holds it, and asked again by its id if lost.
+- *The Maul on the game server's word* (`src/net/maulProof.js`, `server/src/colossusKills.js`). The page asks the game
+  server to hold its Colossus with the fissure's tag (`colossusKillTag`). Under the relay setting `eventKills` at
+  `server`, the game server's kill signs each account it saw strike it an `o1` proof, sent to that account's sockets in
+  the fissure's cell; the page asks the Maul with it, its ask's id the proof's own. Under the service's own
+  `EVENT_KILLS` at `server`, a new ask without a valid proof for its account and id is refused `proof` (403)
+  (`maulUnproved`). One kill pays each striker one Maul at most. The two settings are switched together.
+- *The Colossus only at its fissure* (`colossusOfKillTag`). A Colossus's kill is proof only when the game server told
+  it from the cell of the fissure its tag names; one told from any other cell signs nothing. Under the game server
+  setting `GS_EVENT_ASKS=server` (`game-server/src/eventAsks.js`) an ask with a Colossus's tag is held only in its
+  fissure's cell and for the Colossus's kind; `log` only says the refusal, `page` holds any tag. Tested in
+  `test/server/settings_colossusplace.test.js` and `test/tooling/playtour_event_asks.test.js`.
 
 **The window** (`src/ui/enhanced/enhancedPass.js`). The season's name, story, stages and today's finds against 100,
 then the two folio covers. A cover opens its folio page by page (arrows, dots, arrow keys, swipe), on the first page
@@ -108,4 +119,5 @@ spend. Under reduced motion pages change without turning.
 - `test/scenes/seasonaudit_world.test.js`, `test/scenes/storefront_audit2_world.test.js`,
   `test/world/gate/seasonclear.test.js`, `test/systems/pass/fissureroads.test.js` - the world
 - `test/server/seasonmaul_service.test.js` - the Maul's day
+- `test/server/settings_maulproof.test.js` - the Maul on the game server's word: the proof, the service, the page
 - `test/world/worldWide/season_tamriel.test.js` - fissures in every theatre

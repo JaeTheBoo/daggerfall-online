@@ -18,10 +18,10 @@
 //
 // ═══ WHY `--pipe` EXISTS, AND WHY IT EMITS BOTH HALVES AT ONCE ═════
 //
-// `.github/workflows/account-deploy.yml` mints the pair and pipes each
-// half STRAIGHT INTO `wrangler secret put`, so no person ever sees the
-// private one and no file ever holds it. Two things make that safe, and
-// both are properties of this tool rather than of the workflow:
+// realm-stack.sh mints the pair and pipes each half STRAIGHT INTO the
+// realm's secrets files, so no person ever sees the private one and no
+// log ever holds it. Two things make that safe, and both are properties
+// of this tool rather than of the stack:
 //
 //   1. THE OUTPUT IS BARE. A run that has to `grep` a key out of a
 //      banner puts the key in its own log the first time the banner

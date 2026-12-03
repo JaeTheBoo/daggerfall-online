@@ -26,6 +26,19 @@ export function stopShotTally() {
  *  LOST law, so the healers' refund stays the whole account of it. */
 export const shotTallyOpen = () => watching !== null;
 
+/** Who hears each real round as it leaves a pack: the pack watch, which tells the character's home the round went
+ *  out into the world, so the one picked back up is the character's own (packWatch.js packLoosed).
+ *  @type {((list: any[], round: any) => void) | null} */
+let loosedHeard = null;
+/** @param {((list: any[], round: any) => void) | null} fn */
+export function setShotLoosed(fn) {
+  loosedHeard = typeof fn === 'function' ? fn : null;
+}
+/** A real round, `round` its stack as it stood before the shot, left `list`. @param {any[] | null | undefined} list @param {any} round */
+export function noteLoosed(list, round) {
+  if (Array.isArray(list) && round) loosedHeard?.(list, round);
+}
+
 /** A real round of `template` spent from `list` - counted when `list` is the pack watched.
  *  @param {any[] | null | undefined} list @param {number} template */
 export function noteShot(list, template) {

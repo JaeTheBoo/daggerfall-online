@@ -57,7 +57,7 @@ export const THREAT_HIGH = 2;
  *  claimed high case may stand untouched by its holder before it sorts as if nobody held it. */
 export const HIGH_IDLE_S = 5 * 60;
 
-export const CASE_ROUTES = Object.freeze(['/v1/staff/cases', '/v1/staff/case', '/v1/staff/claim', '/v1/staff/release',
+export const CASE_ROUTES = Object.freeze(['/v1/staff/struck', '/v1/staff/cases', '/v1/staff/case', '/v1/staff/claim', '/v1/staff/release',
   '/v1/staff/strikes', '/v1/staff/mute', '/v1/staff/ban', '/v1/staff/unban', '/v1/staff/dismiss', '/v1/staff/banned']);   // STAFF-BANNED: the Banned tab
 
 const LEVELS = Object.freeze(['low', 'medium', 'high']);
@@ -205,6 +205,35 @@ export async function staffCases(ctx, env, path, body, who, audit) {
         bannedAt: r.banned_at || null, banAdmin: r.ban_admin === 1,
       })),
       next: rows.length > CASES_PAGE ? `${last[key]}:${last.id}` : null, sort,
+    };
+  }
+
+  // THE STRUCK: every account with a strike standing - a mute or a ban of the strike window, none voided, as strikesOf
+  // counts them - the one struck most lately first. Paged by a cursor (`from`, answered `next`: the last row's time and
+  // id), as the Banned list is. Each account's whole record is /v1/staff/strikes.
+  if (path === '/v1/staff/struck') {
+    if (!canModerate(me, env)) return { error: 'not-moderator' };
+    const after = typeof body.from === 'string' ? /^(\d{1,16}):([A-Za-z0-9_-]{4,40})$/.exec(body.from) : null;
+    // shortcut: the strike window's mutes and bans are grouped whole on each read - they number in the hundreds; give
+    // mod_actions an index on (kind, at) if they ever number in the tens of thousands
+    const [found] = await db.batch([db.prepare(`SELECT s.target, s.strikes, s.last_at, s.last_kind, p.handle, p.guest_name, p.muted_until, p.banned_until
+      FROM (SELECT target, COUNT(*) AS strikes, MAX(at) AS last_at,
+          (SELECT a2.kind FROM mod_actions a2 WHERE a2.target = a.target AND a2.kind IN ('mute', 'ban') AND a2.void_at IS NULL ORDER BY a2.at DESC, a2.id DESC LIMIT 1) AS last_kind
+        FROM mod_actions a WHERE kind IN ('mute', 'ban') AND at > ?1 AND void_at IS NULL GROUP BY target) s
+      JOIN players p ON p.id = s.target
+      ${after ? 'WHERE (s.last_at, s.target) < (?3, ?4)' : ''} ORDER BY s.last_at DESC, s.target DESC LIMIT ?2`)
+      .bind(nowS - STRIKE_WINDOW_S, CASES_PAGE + 1, ...(after ? [Number(after[1]), after[2]] : [])), audit('struck-read', null, null, { onceIn: 10 * 60 })]);
+    const struckRows = found?.results ?? [];
+    const shown = struckRows.slice(0, CASES_PAGE);
+    const lastShown = shown[shown.length - 1];
+    return {
+      players: shown.map((struck) => ({
+        id: struck.target, name: displayName(struck), handle: struck.handle ?? null, strikes: Number(struck.strikes), lastAt: struck.last_at, lastKind: struck.last_kind ?? null,
+        mutedUntil: struck.muted_until > nowS ? struck.muted_until : 0, bannedUntil: struck.banned_until > nowS ? struck.banned_until : 0,
+        banForever: struck.banned_until >= BAN_FOREVER,
+        next: Number(struck.strikes) >= LADDER_BAN_AT ? 'ban' : 'mute',
+      })),
+      next: struckRows.length > CASES_PAGE ? `${lastShown.last_at}:${lastShown.target}` : null,
     };
   }
 

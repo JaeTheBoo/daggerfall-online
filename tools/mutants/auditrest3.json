@@ -2,7 +2,7 @@
   {
     "name": "AUDITREST3-E1-the-host-searches-again",
     "file": "src/scenes/dungeonContext.js",
-    "old": "const spot = (asked && askedSpotStands(asked, { minDistance, maxDistance }, feet)) || encounterSpot({ minDistance, maxDistance, lineOfSightCheck }, feet, yaw);",
+    "old": "const spot = (asked && askedSpotStands(asked, { minDistance, maxDistance }, feet, { collider, occupied: entityOccupancy((f) => f.ai?.feet, () => foes, feet), warded: restWarded })) || encounterSpot({ minDistance, maxDistance, lineOfSightCheck }, feet, yaw);",
     "new": "const spot = encounterSpot({ minDistance, maxDistance, lineOfSightCheck }, feet, yaw);",
     "tests": [
       "test/world/auditrest2_fires.test.js"
@@ -21,7 +21,7 @@
   {
     "name": "AUDITREST3-E1-the-host-drops-the-spot",
     "file": "src/scenes/dungeonContext.js",
-    "old": "shared: true, asked: s })",
+    "old": "shared: true, asked: ask.s })",
     "new": "shared: true, asked: null })",
     "tests": [
       "test/world/auditrest2_fires.test.js"
@@ -29,17 +29,17 @@
   },
   {
     "name": "AUDITREST3-E1-any-distance",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "if (!(d >= minDistance - e && d <= maxDistance + e) || d < e) return null;",
-    "new": "if (d < e) return null;",
+    "file": "src/systems/dungeon/roomEncounters.js",
+    "old": "if (!(dist >= minDistance - slack && dist <= maxDistance + slack) || dist < slack) return null;",
+    "new": "if (dist < slack) return null;",
     "tests": [
       "test/world/auditrest2_fires.test.js"
     ]
   },
   {
     "name": "AUDITREST3-E1-through-walls",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (collider.raycastHit(o, [dx / d, 0, dz / d], d).dist < d - e) return null;\n",
+    "file": "src/systems/dungeon/roomEncounters.js",
+    "old": "  if (collider.raycastHit(origin, [dx / dist, 0, dz / dist], dist).dist < dist - slack) return null;\n",
     "new": "",
     "tests": [
       "test/world/auditrest2_fires.test.js"
@@ -47,8 +47,8 @@
   },
   {
     "name": "AUDITREST3-E1-floating",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (!(Math.abs(collider.raycastHit(s, [0, -1, 0], C.maxFloorDistance).dist - C.separationDistance) <= e)) return null;\n",
+    "file": "src/systems/dungeon/roomEncounters.js",
+    "old": "  if (!(Math.abs(floor - rules.separationDistance) <= slack)) return null;\n",
     "new": "",
     "tests": [
       "test/world/auditrest2_fires.test.js"
@@ -56,18 +56,18 @@
   },
   {
     "name": "AUDITREST3-E1-on-a-foe",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "if (collider.sphereOverlaps(s, C.overlapSphereRadius) || entityOccupancy((f) => f.ai?.feet, () => foes, feet)(p, C.overlapSphereRadius)) return null;",
-    "new": "if (collider.sphereOverlaps(s, C.overlapSphereRadius)) return null;",
+    "file": "src/systems/dungeon/roomEncounters.js",
+    "old": "if (collider.sphereOverlaps(spot, rules.overlapSphereRadius) || occupied(stand, rules.overlapSphereRadius))",
+    "new": "if (collider.sphereOverlaps(spot, rules.overlapSphereRadius))",
     "tests": [
       "test/world/auditrest2_fires.test.js"
     ]
   },
   {
     "name": "AUDITREST3-E1-in-the-ward",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "    if (sharedClockOn() && inFireWard(dungeonFires, p)) return null;\n    return p;",
-    "new": "    return p;",
+    "file": "src/systems/dungeon/roomEncounters.js",
+    "old": "  if (warded(stand)) return null;\n  return stand;",
+    "new": "  return stand;",
     "tests": [
       "test/world/auditrest2_fires.test.js"
     ]
@@ -214,7 +214,7 @@
   {
     "name": "AUDITREST3-C1-the-host-asks-no-debt",
     "file": "src/scenes/world.js",
-    "old": ", isNightStamp, () => nightDue(playerEntity, ownMinutes()))) continue;",
+    "old": ", isNightStamp, () => nightOpen(playerEntity, ownMinutes()))) continue;",
     "new": ", isNightStamp)) continue;",
     "tests": [
       "test/systems/auditrest3.test.js",

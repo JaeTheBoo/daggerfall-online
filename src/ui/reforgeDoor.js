@@ -10,6 +10,7 @@ import { mountEnhancedChunk } from './enhanced/enhancedChunk.js';
 import { registerOverlay } from './enhanced/enhancedOverlays.js';
 import { imbuePiece } from '../systems/reforge.js'; // LOOT-GATE: the Imbue, on the payer the host hands in
 import { noteFirstUse } from '../systems/tutorials.js'; // TUT1: the first touch of a system pops its tutorial page
+import { craftDoorPresses } from '../systems/item/craftDoor.js';
 
 /** The overlay standing now, or null. */
 let _open = null;
@@ -85,7 +86,11 @@ export function createReforgeOverlay(deps) {
     load: () => import('./reforgeWindow.js'),
     // LOOT-GATE: the Imbue on the host's own payer, unless the host hands its own (the hosts do not grow)
     mount: ({ mountReforgeWindow }) => {
-      view = mountReforgeWindow(host, { imbue: (it) => imbuePiece(it, deps.payer()), ...deps, onExit: close });
+      // where acts go through a home each press is the realm's craft, never the page's own roll (item/craftAsk.js)
+      view = mountReforgeWindow(host, {
+        ...craftDoorPresses({ imbue: (it) => imbuePiece(it, deps.payer()), ...deps }),
+        onExit: close,
+      });
     },
     alive: () => !fired,
     host,

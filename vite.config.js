@@ -307,6 +307,12 @@ export default defineConfig({
         // SKYRIM-FLORA: artist preview — biome ground + one sprite (catalog or uploaded PNG) as crossed cards / hang.
         // Folder entry so Pages serves `/2d-playground/` (floraPlaygroundAlias softens the bare path in dev).
         floraPlayground: '2d-playground/index.html',
+        // The staff page: the servers' metrics for the service's admins. A folder entry, so the build's host serves
+        // it at `/staff/` beside the game. The account service gates every read; the page holds no game data.
+        staff: 'staff/index.html',
+        // The Discord sign-in's return page (src/net/discordReturn.js): the account service sends the browser here,
+        // on the game's own site, to collect the sign-in the game page began.
+        discordReturn: 'discord/index.html',
       },
     },
   },

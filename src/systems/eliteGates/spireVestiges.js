@@ -130,21 +130,8 @@ export const spireHeld = () => _held;
  *  while it holds. */
 export const spireCrumbleWait = () => heldV('featherstep') + (_held?.ls ? EG_LONG_STEP_S : 0);
 
-/**
- * A BLOW OF THE HOLDER'S ON A SPIRE BODY (section 15's client Vestiges on a blow): `d` what the game's own law dealt, `r` its
- * kind (net/gate/gateBrain.js HIT_KINDS). Searing Edge's fire on a melee blow (whole: every body of the Spire is the relay's,
- * which keeps no element, and its stand-in takes fire whole), then Momentum's `stacks` on that body (its rank's cap at
- * most), Bloodied Fury while `low` (under half my health), Overcharge on a spell. Pure.
- * @param {number[][]} vs @param {number} d @param {number} r @param {{ stacks?: number, low?: boolean }} [o]
- */
-export function egHolderBlow(vs, d, r, { stacks = 0, low = false } = {}) {
-  let x = d;
-  if (r === HIT_KINDS.Melee) x += egVOf(vs, 'searing');
-  x *= 1 + EG_MOMENTUM_STEP * Math.min(stacks, egVOf(vs, 'momentum'));
-  if (low) x *= 1 + egVOf(vs, 'bloodied');
-  if (r === HIT_KINDS.Spell) x *= 1 + egVOf(vs, 'overcharge');
-  return x;
-}
+/** A blow of the holder's on a Spire body: its Vestiges on the number, the relay's law too (net/eliteGates/egVestige.js). */
+export { egHolderBlow } from '../../net/eliteGates/egVestige.js';
 
 // ── the doors ───────────────────────────────────────────────────────────────────────────────────────────────────────
 /** SPELLBANE: every element the resistance channel names, +its value (the saving throw - systems/spellcast.js). */

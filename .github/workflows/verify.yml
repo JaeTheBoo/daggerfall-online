@@ -1,7 +1,7 @@
 # THE ONE VERIFICATION, IN PARALLEL: lint and the types, the test suite in shards balanced by recorded times
 # (tools/testShards.mjs), the Elite Breach course sweep (eg-sweep.yml) and the build, as jobs that run at once. The pull
-# request's check (check.yml), the site's deploy (deploy.yml), the account and relay deploys and the desktop release's
-# gate all call it, so they cannot drift apart.
+# request's check (check.yml), main's deploy (deploy.yml) and the desktop release's gate all call it, so they cannot
+# drift apart.
 #
 # HOW MUCH IT RUNS. Main's verify, before every deploy and release, runs every test file in eight shards and sweeps the
 # courses. A pull request's check asks for `affected`: `plan` reads what the test merge commit changes and runs only the
@@ -31,7 +31,7 @@ on:
         type: boolean
         default: true
       sweep:
-        description: Seeds a band the course sweep crosses with the real motor (eg-sweep.yml) - 25 on a pull request, 500 before a relay deploy.
+        description: Seeds a band the course sweep crosses with the real motor (eg-sweep.yml) - 25 on a pull request, 500 before a deploy that moves live's relay.
         type: number
         default: 25
       sample:

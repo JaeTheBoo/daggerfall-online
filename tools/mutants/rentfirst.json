@@ -1,0 +1,23 @@
+[
+  {
+    "name": "RENTFIRST-key-one-short",
+    "file": "src/net/realm/actKinds.js",
+    "old": "export const BUILDING_KEY_MOST = 1 << 24;",
+    "new": "export const BUILDING_KEY_MOST = 0xffffff;",
+    "tests": [
+      "test/server/rent_firstbuilding.test.js"
+    ],
+    "why": "a room at the first building of a town's first block is refused as no frame, and the page says the realm did not answer"
+  },
+  {
+    "name": "RENTFIRST-seat-key-read-as-none",
+    "file": "src/systems/serviceActs.js",
+    "old": "const buildingKey = roomKey % LAYOUT_TAG || LAYOUT_TAG;",
+    "new": "const buildingKey = roomKey % LAYOUT_TAG;",
+    "tests": [
+      "test/server/rent_firstbuilding.test.js",
+      "test/systems/serviceacts.test.js"
+    ],
+    "why": "the judge reads the first building's seat as no building, and refuses its room"
+  }
+]

@@ -464,8 +464,10 @@ test('AUDIT 64 F15: FindClosestEnterMarker accepts Rest (199.4) as well as Enter
 
 test('AUDIT 64 F16: a 216 pile is centred on its marker; only the RANDOM pile is grounded', () => {
   const d = src('src/scenes/dungeonContext.js');
-  assert.ok(d.includes('lootPiles.push({ pos: [m.x + b.originX, m.y, m.z + b.originZ], record, items, isFixed, batch: null });'),
+  assert.ok(d.includes('lootPiles.push({ pos, record, items, isFixed, batch: null });'),
     'the flag survives onto the pile, which is its identity for the pickup box and the save re-mint');
+  assert.ok(src('src/scenes/roomBaseRoll.js').includes('const pos = [marker.x + block.originX, marker.y, marker.z + block.originZ];'),
+    'at the marker\'s own place in its block');
   // AssignFixedTreasure passes adjustPosition:false (RDBLayout.cs:427,
   // "use exact position"), so :1583-1584's -randomTreasureMarkerDim/2,
   // :1619-1620's AlignBillboardToGround and GameObjectHelper.cs:686-687's

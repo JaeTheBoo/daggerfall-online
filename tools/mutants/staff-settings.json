@@ -1,0 +1,252 @@
+[
+  {
+    "name": "STAFF-SETTINGS-moderator-in",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  if (who.role !== 'admin') {",
+    "new": "  if (false) {",
+    "why": "a Moderator reads and changes the servers' settings",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-relay-too-old-unsaid",
+    "file": "server-account/src/staffConfig.js",
+    "old": "said?.error === 'bad law' ? 'old' : 'missing'",
+    "new": "'missing'",
+    "why": "a relay a version behind reads as one that never answered",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-unread-relay-editable",
+    "file": "server-account/src/staffConfig.js",
+    "old": "editable: !!standing };",
+    "new": "editable: true };",
+    "why": "a relay setting nobody could read is offered for change",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-realm-value-unchecked",
+    "file": "server-account/src/staffConfig.js",
+    "old": "      if (!done) {",
+    "new": "      if (false) {",
+    "why": "a line the realm law refused is answered as saved",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-claims-any-word",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (k === 'claims') return oneOf(",
+    "new": "  if (k === 'claims') return v ? null : oneOf(",
+    "why": "claims keeps a word the homes read as off",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-stock-any-word",
+    "file": "server/src/relaySettings.js",
+    "old": "(words.length > 0 && words.every((word) => STOCK_LAW_WORDS.includes(word)))",
+    "new": "(words.length > 0)",
+    "why": "stockLaw keeps a word the stock's law does not know",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-arena-word-unknown",
+    "file": "server/src/relaySettings.js",
+    "old": "const ARENA_PVP_WORDS = ['open', 'queue', 'closed'];",
+    "new": "const ARENA_PVP_WORDS = ['open', 'queue', 'closed', 'shut'];",
+    "why": "arenaPvp keeps a word the hall reads as open",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-replay-taken",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (spent.has(signature)) return { ok: false, why: 'again' };",
+    "new": "  if (false) return { ok: false, why: 'again' };",
+    "why": "a set said twice is kept twice",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-sets-unbounded",
+    "file": "server/src/relaySettings.js",
+    "old": "  room._relayCfgSets = budget.bucket;\n  if (!budget.pass) return { ok: false, why: 'rate' };",
+    "new": "  room._relayCfgSets = budget.bucket;",
+    "why": "the page sets the relay as fast as it likes",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-look-names-a-setting",
+    "file": "src/net/identityToken.js",
+    "old": "  if (c.rw === 'look') return c.rk === undefined && c.rv === undefined;",
+    "new": "  if (c.rw === 'look') return true;",
+    "why": "a look carries a setting and a value no one reads",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "RELAY-SETTINGS-value-past-the-door",
+    "file": "src/net/identityToken.js",
+    "old": "  return enc.encode(JSON.stringify(value)).length - 2 <= RELAY_CFG_ORDER_VALUE_BYTES;",
+    "new": "  return true;",
+    "why": "a value too long for the law door's order is minted anyway",
+    "tests": [
+      "test/net/relaysettings_relay.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-page-amber-past-red",
+    "file": "staff/app/settingsModel.js",
+    "old": "    if (amber != null && red != null && amber > red) return",
+    "new": "    if (false) return",
+    "why": "the page offers a limit whose amber stands past its red",
+    "tests": [
+      "test/staff/staffsettings_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-page-save-unchanged",
+    "file": "staff/app/settingsModel.js",
+    "old": "export const saveable = (setting, draft) => !!setting?.editable && draftChanged(setting, draft) &&",
+    "new": "export const saveable = (setting, draft) => !!setting?.editable &&",
+    "why": "Save is offered for a value the setting already holds",
+    "tests": [
+      "test/staff/staffsettings_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-restart-unasked",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  if (body?.restart !== true) return refusedSave(audit, 'restart', key, 'config-restart');",
+    "new": "  if (false) return refusedSave(audit, 'restart', key, 'config-restart');",
+    "why": "a setting read at start restarts the servers with no yes from the page",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-locked-saved",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  if (setting.locked) return refusedSave(audit, 'restart', key, 'config-locked');",
+    "new": "  if (false) return refusedSave(audit, 'restart', key, 'config-locked');",
+    "why": "a setting that would shut the page out is offered to the door",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-restart-unaudited",
+    "file": "server-account/src/staffConfig.js",
+    "old": "  await audit('config-set-unsaid', null, { system: 'restart', key: setting.name, error, ...(refused ? { refused } : {}) }, { outcome: 'failed' }).run();",
+    "new": "",
+    "why": "a save the door refused or never answered leaves no second row",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-any-key",
+    "file": "infra/realm/settingsDoor.mjs",
+    "old": "  const keyOk = (got) => key.length > 0 &&",
+    "new": "  const keyOk = (got) => true ||",
+    "why": "anything on the box changes a setting and restarts the servers",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-restart-before-answer",
+    "file": "infra/realm/settingsDoor.mjs",
+    "old": "    later(async () => {",
+    "new": "    ((work) => work())(async () => {",
+    "why": "the account service is restarted before it hears the answer",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-two-at-once",
+    "file": "infra/realm/settingsDoor.mjs",
+    "old": "    if (restarting) return { status: 409,",
+    "new": "    if (false) return { status: 409,",
+    "why": "a second save starts while the servers restart for the first",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS-DOOR-starts-a-file",
+    "file": "infra/realm/settingsDoor.mjs",
+    "old": "    if (!setting.files.every((file) => existsSync(join(dir, file))))",
+    "new": "    if (false)",
+    "why": "a box missing a file gets one with a single line in it",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-shown-secret-sent",
+    "file": "server-account/src/shownSettings.js",
+    "old": "...(setting.secret ? { secret: true, value: null, isSet: value === null ? null : value !== '' } : { value }),",
+    "new": "...{ value },",
+    "why": "a secret's value goes to the page",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-supervisor-read-from-the-worker",
+    "file": "server-account/src/shownSettings.js",
+    "old": "setting.servers[0] === 'accounts' && !setting.supervisor",
+    "new": "setting.servers[0] === 'accounts'",
+    "why": "the supervisor's settings read from the Worker, which never holds them",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-shown-saved",
+    "file": "server-account/src/staffConfig.js",
+    "old": "if (system === 'shown') return refusedSave(audit, system, key, 'config-locked');",
+    "new": "if (system === 'shown') return { ok: true, system, key, value: body.value };",
+    "why": "a shown setting reads as saved",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-door-sends-a-secret",
+    "file": "infra/realm/settingsDoor.mjs",
+    "old": "return [setting.name, setting.secret ? { set: !!value } : { value }];",
+    "new": "return [setting.name, { value }];",
+    "why": "the door sends a secret's value",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-SETTINGS-door-hides-undescribed-names",
+    "file": "infra/realm/settingsDoor.mjs",
+    "old": ".filter((name) => !DESCRIBED.has(name))",
+    "new": ".filter(() => false)",
+    "why": "a name no list describes never reaches the page",
+    "tests": [
+      "test/tooling/settingsdoor.test.js"
+    ]
+  }
+]

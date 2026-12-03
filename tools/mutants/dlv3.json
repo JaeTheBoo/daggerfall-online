@@ -192,8 +192,8 @@
   {
     "name": "DLV3-wire-blow-of-nothing",
     "file": "src/net/wire.js",
-    "old": "typeof m.d === 'number' && m.d > 0",
-    "new": "typeof m.d === 'number' && m.d >= 0",
+    "old": "typeof m.d === 'number' && m.d >= 0 && m.d <= DELVE_HIT_MAX",
+    "new": "typeof m.d === 'number' && m.d <= DELVE_HIT_MAX",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]
@@ -517,7 +517,7 @@
   {
     "name": "DLV3-room-unmoved-unanswered",
     "file": "server/src/delveRoom.js",
-    "old": "  if (!moved) {\n    if (ws) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now)));\n    return;\n  }",
+    "old": "  if (!moved) {\n    if (ws) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now, delveServed(room))));\n    return;\n  }",
     "new": "  if (!moved) return;",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
@@ -526,7 +526,7 @@
   {
     "name": "DLV3-room-unmoved-to-all",
     "file": "server/src/delveRoom.js",
-    "old": "  if (!moved) {\n    if (ws) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now)));",
+    "old": "  if (!moved) {\n    if (ws) room._send(ws, JSON.stringify(delveWordFor(P, site, rec, acct, now, delveServed(room))));",
     "new": "  if (false) {",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
@@ -661,8 +661,8 @@
   {
     "name": "DLV3-room-blow-pose-unread",
     "file": "server/src/delveRoom.js",
-    "old": "    else if (m.k === 'x') out = foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose });",
-    "new": "    else if (m.k === 'x')\n      out = foldDelveHit(\n        led,\n        site,\n        acct,\n        { j: m.j, d: m.d, r: m.r, q: m.q },\n        { ...ctx, pose: [site.x, site.y, site.z] },\n      );",
+    "old": "        foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose });",
+    "new": "        foldDelveHit(led, site, acct, { j: m.j, d: m.d, r: m.r, q: m.q }, { ...ctx, pose: [site.x, site.y, site.z] });",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]
@@ -688,8 +688,8 @@
   {
     "name": "DLV3-relay-level-unstamped",
     "file": "server/src/index.js",
-    "old": "realmRoom || ktRoom || isWorldRoom(a.key)) &&",
-    "new": "realmRoom || ktRoom) &&",
+    "old": "realmRoom || ktRoom || isWorldRoom(a.key) || isGateRoom(a.key)) &&",
+    "new": "realmRoom || ktRoom || isGateRoom(a.key)) &&",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]
@@ -995,8 +995,8 @@
   {
     "name": "DLV3-host-blow-at-home",
     "file": "src/scenes/delve/delveHost.js",
-    "old": "      if (!run?.led || down() || !lastFeet || !(d > 0)) return false;\n      if (online())",
-    "new": "      if (!run?.led || down() || !lastFeet || !(d > 0)) return false;\n      if (false)",
+    "old": "      if (online() && terms)",
+    "new": "      if (false)",
     "tests": [
       "test/scenes/delve/dlv3_online.test.js"
     ]
@@ -1031,8 +1031,8 @@
   {
     "name": "DLV3-host-share-unrolled",
     "file": "src/scenes/delve/delveHost.js",
-    "old": "      r.vault = myVault(); // my share: the pile's own roll, on my machine (PARTY-LOOT's base)",
-    "new": "      r.vault = []; // my share: the pile's own roll, on my machine (PARTY-LOOT's base)",
+    "old": "        r.vault = items;",
+    "new": "        r.vault = [];",
     "tests": [
       "test/scenes/delve/dlv3_online.test.js"
     ]
@@ -1292,8 +1292,8 @@
   {
     "name": "DLV3-room-share-step-lost",
     "file": "server/src/delveRoom.js",
-    "old": "    if (moved) await settle(room, P, site, rec, ev, true, null, acct, now);\n    await openShare(room, P, ws, site, rec, acct, now);",
-    "new": "    await openShare(room, P, ws, site, rec, acct, now);",
+    "old": "    if (moved) await settle(room, P, site, rec, ev, true, null, acct, now);\n    await openShare(room, P, ws, site, rec, acct, now, a.key);",
+    "new": "    await openShare(room, P, ws, site, rec, acct, now, a.key);",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]
@@ -1346,8 +1346,8 @@
   {
     "name": "DLV3-room-plan-unnamed",
     "file": "server/src/delveRoom.js",
-    "old": "  return { t: 'dv', k: 'dl', ph: P.h, i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me }; // `ph`: the state's own `h` is its pieces' health",
-    "new": "  return { t: 'dv', k: 'dl', i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me }; // `ph`: the state's own `h` is its pieces' health",
+    "old": "  return {\n    t: 'dv',\n    k: 'dl',\n    ph: P.h,\n    i: site.i,\n    ...rest,\n    ...or,\n    rs: restLeft(rec, site, now),\n    me,\n    ...(bb ? { bb: 1 } : {}),\n  }; // `ph`: the state's own `h` is its pieces' health",
+    "new": "  return { t: 'dv', k: 'dl', i: site.i, ...rest, ...or, rs: restLeft(rec, site, now), me, ...(bb ? { bb: 1 } : {}) }; // `ph`: the state's own `h` is its pieces' health",
     "tests": [
       "test/net/delve/dlv3_relay.test.js"
     ]

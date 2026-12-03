@@ -36,6 +36,7 @@ import { reportPlayerAttack } from '../../combat/formulas.js';
 import { tellSpellLanded } from '../../systems/spell/spellPower.js';
 import { SOUL_TRAP_TEXT } from '../../systems/mysticism.js';
 import { HIT_KINDS } from '../../net/gate/gateBrain.js';
+import { bossServed, namingSpell, asRound } from './bossBlowTerms.js';
 import { ARENA_HIT, arenaBlowCap } from '../../net/arena/arenaLaw.js';
 import { BOSS_SWAY_TEXT, BOSS_SWAY_TELL_MS, standInBlowCap } from '../../world/gate/gateBoss.js';
 import { COURT_ROUND_MS } from './gateCourt.js'; // BOSS-DOT: the round a relay body's lasting harm ticks on - the court's trap's
@@ -147,7 +148,8 @@ export function createStandInRounds({ now = Date.now, rolls = Math.random } = {}
         }
         if (left.length) kept.set(key, left);
         else kept.delete(key);
-        if (got.n >= 1) body.land(got.n);
+        // where the game server rolls my blows it rolls the round too: one is told whatever it dealt here
+        if (got.n >= 1 || bossServed()) body.land(got.n);
       }
     },
   };
@@ -174,6 +176,7 @@ export function createStandInSpell(host) {
   const { player, say, rolls = Math.random, now = Date.now } = host;
   let swayToldAt = -Infinity; // WB8a: when his refusal was last said
   const rounds = createStandInRounds({ now, rolls }); // BOSS-DOT: the lasting harm each body carries - him `b`, one of his host `h<i>`, a crystal `c<n>`
+  let striking = false; // a Cast When Strikes spell's landing is under way (spellOnStandIn)
   /** AUDIT SCHOOLS L2 F4: MY SPELL LANDED ON A STAND-IN OF THE COURT - told to the paths' riders as any landing of mine is
    *  (hostMagic.js applySpellToFoe), with no foe record: the relay holds the body, so no arc or second burn reaches it.
    *  What it took is what can land (STAND-IN-WHOLE). `caster` the cast's wrapper (its token and cost), when the cast
@@ -201,17 +204,26 @@ export function createStandInSpell(host) {
       r,
       kept,
     } = countOnStandIn(harm, body.entity, player.level, player, rolls, rounds.carried(key));
+    // a Cast When Strikes spell is the game server's to roll with the blow it rides: here its rounds are kept alone,
+    // so each is told for the server to roll
+    if (striking && bossServed()) {
+      if (kept.length && !turned(body)) rounds.keep(key, kept);
+      return false;
+    }
     const dealt =
       counted >= 1 ? bossStrike(body.entity, counted, { kind: 'spell', element: sp.element ?? null }).damage : counted; // BOSS-TRAITS: a relay boss's resistance to the spell's element (systems/bossTraits.js)
     if (!(dealt >= 1)) {
       const laid = kept.length > 0 && !turned(body);
       if (laid) rounds.keep(key, kept);
+      // where the game server rolls my spells, one that met the body for nothing here is its to roll too
+      if (bossServed() && !turned(body))
+        namingSpell(sp, player.spells, () => land(body, 0, HIT_KINDS.Spell), caster?.cast);
       return laid;
     }
     const shown = standInShown(dealt, standInBlowCap(body.entity, player.level));
     tellStandIn(sp, body.entity, r, shown, caster);
     reportPlayerAttack({ hit: true, damage: Math.round(shown), target: body.entity });
-    const went = land(body, dealt, HIT_KINDS.Spell);
+    const went = namingSpell(sp, player.spells, () => land(body, dealt, HIT_KINDS.Spell), caster?.cast);
     if (went) rounds.keep(key, kept);
     return went;
   }
@@ -230,7 +242,7 @@ export function createStandInSpell(host) {
           : host.crystals().find((q) => q.crystal === n);
     if (!body) return null;
     const land = key === 'b' ? host.landOnBoss : key[0] === 'h' ? host.landOnHost : host.landOnCrystal;
-    return { entity: body.entity, land: (d) => !turned(body) && !!land(body, d, HIT_KINDS.Spell, true) };
+    return { entity: body.entity, land: (d) => !turned(body) && !!asRound(() => land(body, d, HIT_KINDS.Spell, true)) };
   }
   /** BOSS-DOT: one frame of the rounds - every body's that is due, out; my death ends them all. */
   const standInRound = () => rounds.frame(bodyOf, player.health > 0);
@@ -321,9 +333,14 @@ export function createStandInSpell(host) {
   /** AUDIT WB11 W1: A CAST WHEN STRIKES SPELL ON A STAND-IN OF THE COURT - the one it names: one of his host (`hostI`),
    *  a crystal (`crystalC`), else him. Every one went to his door, wherever he stood: a blade that cut an Imp cast on him. */
   function spellOnStandIn(record, target = null) {
-    if (target?.hostI != null) return spellOnHost(record, target.hostI);
-    if (target?.crystalC != null) return spellOnCrystal(record, target.crystalC);
-    return spellOnBoss(record);
+    striking = true;
+    try {
+      if (target?.hostI != null) return spellOnHost(record, target.hostI);
+      if (target?.crystalC != null) return spellOnCrystal(record, target.crystalC);
+      return spellOnBoss(record);
+    } finally {
+      striking = false;
+    }
   }
   return { spellOnBoss, spellOnCrystal, spellOnHost, spellOnRival, spellOnStandIn, standInRound };
 }
@@ -355,22 +372,26 @@ export function createSerpentSpell({
       const { dealt, r, kept } = countOnStandIn(harm, e, player.level, player, rolls, rounds.carried('s'));
       if (kept.length) met = box;
       rounds.keep('s', kept);
-      if (!(dealt >= 1)) return kept.length > 0;
-      tellSpellLanded({
-        caster: player,
-        target: e,
-        foe: null,
-        spell: sp,
-        r,
-        self: false,
-        took: standInShown(dealt, cap()),
-        cast: caster?.cast ?? null,
-      }); // AUDIT SCHOOLS L2 F4: told to the riders - what can land, STAND-IN-WHOLE's law
-      land(box, dealt);
+      if (!(dealt >= 1) && !bossServed()) return kept.length > 0;
+      if (dealt >= 1)
+        tellSpellLanded({
+          caster: player,
+          target: e,
+          foe: null,
+          spell: sp,
+          r,
+          self: false,
+          took: standInShown(dealt, cap()),
+          cast: caster?.cast ?? null,
+        }); // AUDIT SCHOOLS L2 F4: told to the riders - what can land, STAND-IN-WHOLE's law
+      namingSpell(sp, player.spells, () => land(box, dealt), caster?.cast); // named where the game server rolls it
       return true;
     },
     frame(alive) {
-      rounds.frame(() => (met ? { entity: standIn(), land: (d) => land(met, d) } : null), !!alive && player.health > 0);
+      rounds.frame(
+        () => (met ? { entity: standIn(), land: (d) => asRound(() => land(met, d)) } : null),
+        !!alive && player.health > 0,
+      );
     },
   };
 }

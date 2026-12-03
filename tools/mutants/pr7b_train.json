@@ -1,0 +1,133 @@
+[
+  {
+    "name": "TRAIN-unpaid",
+    "file": "src/systems/skillActs.js",
+    "old": "  deductGold(entity, price);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-purse-unread",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (totalGoldAmount(entity) < price) return { ok: false, text: poorText() };",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-band-unpriced",
+    "file": "src/systems/skillActs.js",
+    "old": "  const base = trainingPriceAt(membership, level, typeof a.f === 'number' ? a.f : 1);",
+    "new": "  const base = trainingPriceAt(membership, level, 1);",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-intensive-past-cap",
+    "file": "src/systems/skillActs.js",
+    "old": "  return rrIntensiveOffered(rrSetting('RefinedTraining.intensiveTraining') === true, skill, max) ? rrIntensiveCost(cost, level) : null;",
+    "new": "  return rrIntensiveCost(cost, level);",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-intensive-at-plain-price",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (!intensive) return cost;",
+    "new": "  return cost;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-intensive-no-points",
+    "file": "src/systems/skillActs.js",
+    "old": "entity.skills[a.k] = permanentSkillValue(entity, a.k) + RR_INTENSIVE_SKILL_POINTS;",
+    "new": "entity.skills[a.k] = permanentSkillValue(entity, a.k);",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-any-building",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (b.factionId === hallFactionOfKey(a.g)) return null;",
+    "new": "  return null;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-band-unchecked",
+    "file": "src/systems/skillActs.js",
+    "old": "  const band = chapterFactorRefusal(a, 'training', { hall: hallFactionOfKey(a.g) });",
+    "new": "  const band = null;",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-page-days-unspent",
+    "file": "src/systems/trainAct.js",
+    "old": "      const days = x ? RR_INTENSIVE_DAYS * 24 * 60 : 0;",
+    "new": "      const days = 0;",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-intensive-unasked",
+    "file": "src/systems/trainAct.js",
+    "old": "  doAct(entity, 'train', { g, k, f, ...(x ? { x: 1 } : {}) }, {",
+    "new": "  doAct(entity, 'train', { g, k, f }, {",
+    "tests": [
+      "test/systems/skillacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELL-any-hall",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (!place || (a.g !== undefined && hallSeatRefusal(a))) return sale ? notSoldText() : unmadeText();",
+    "new": "  if (!place) return sale ? notSoldText() : unmadeText();",
+    "tests": [
+      "test/server/gameserver_spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELL-quality-unread",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  if (sale && Number.isSafeInteger(quality) && a.q !== quality) return notSoldText();",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_spellacts.test.js"
+    ]
+  },
+  {
+    "name": "SPELL-band-unchecked",
+    "file": "src/systems/spell/spellActs.js",
+    "old": "  return chapterFactorRefusal(a, 'spells', a.g === undefined ? {} : { hall: hallFactionOfKey(a.g) });",
+    "new": "  return null;",
+    "tests": [
+      "test/server/gameserver_spellacts.test.js"
+    ]
+  },
+  {
+    "name": "TRAIN-unread-guild-refused",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (b.factionId == null) return hall ? null : 'seat';",
+    "new": "",
+    "tests": ["test/server/gameserver_actjudge.test.js"]
+  },
+  {
+    "name": "TRAIN-unread-guild-any-building",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (b.factionId == null) return hall ? null : 'seat';",
+    "new": "  if (b.factionId == null) return null;",
+    "tests": ["test/server/gameserver_actjudge.test.js"]
+  }
+]

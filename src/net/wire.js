@@ -203,6 +203,7 @@ import { HUB_SHARD_ROOMS, isHubShard, HUB_FIND_Q_MAX, REGION_SHARD_ROOMS } from 
 // fast travel, no sentence, no ?tod, no ?timescale.
 
 import { wrapAngle } from '../world/mat4.js';   // ONCRASH1: the port's one angle wrap. The relay re-exports this module (server/src/relay.js), so this reaches the worker too - mat4.js imports nothing itself.
+import { TITHE_RECEIPT_MAX } from './gate/titheReceipt.js';   // a Tithe-Imp's tithe receipt's bound on the wire
 import { TITLES, GLYPHS, GLYPHS_MAX, AURAS, ICONS, titleClaimed, seatTitleClaimOk, renownIssuable } from './identityToken.js';   // ACC3: the badge vocabulary, closed - `badged` writes it and `readBadge` checks it back   // RENOWN1: and the level's bound, `badged` and `readRenown` alike
 import { nameAllowed, maskText, textCaught } from './nameFilter.js';   // NAME-F2: the filter runs INSIDE sanitizeName, so the relay carries it; TEXT-F1: and a player's words are starred inside sanitizeChat and wordsLine, the same way - nameFilter.js imports nothing, same as mat4.js above, so the worker's graph stays flat
 import { validRollSpec, validRoll, rollDice, ROLL_DICE_MAX, ROLL_SIDES_MAX, ROLL_MOD_MAX } from './dice.js';   // DICE1: the dice's law - one home for both ends (dice.js imports nothing, so the worker's graph stays flat)
@@ -214,6 +215,7 @@ import { homeMapIdOk, homeBuildingKeyOk, HOME_ORDER_KEYS_MAX } from './homeLaw.j
 import { RAID_KEY_RE, RAID_SIG_RE, RAID_TARGET_MIN, RAID_TARGET_MAX, RAID_TYPES, RAID_WORD_KILLS_MAX, RAID_ACCOUNTS_MAX, RAID_TOP_MAX, RAID_TOWNS_SHA_RE, RAID_TOWNS_CHUNK, RAID_TOWNS_CHUNKS_MAX, RAID_SLOTS_MAX, RAID_LANES_BEYOND } from './raid/raidLaw.js';   // RAID3: a town raid's law - raidLaw.js imports nothing, so the worker's graph stays flat
 import { SIEGE_HAND_SLOTS, SIEGE_HIT, SIEGE_WORK_IDS, SIEGE_RAMS_MAX, SIEGE_WORK_TIER_MAX, siegeGateVitality, siegeRamVitality, isSiegeNpcId, SIEGE_NPC_MAX, SIEGE_NPC_KINDS, isBattleRoom } from './siege/siegeRef.js';   // PVP-REF: a siege's blow kinds - siegeRef.js imports nothing, so the worker's graph stays flat; SEAT2b part two (b): the works a blow may name; part two (c): the relay's own fighters
 import { INSTANCE_TAG_SOURCE, isInstanceRoom } from './instanceRoom.js';   // INSTANCES: an instance's room is a world room (WORLD_ROOM) with a memory of its own length (worldTtlMsFor) - instanceRoom.js imports privateInterior.js alone, which the relay walks already
+import { stepSaidOf } from './realm/stepLaw.js';
 import { privateInteriorOf } from './privateInterior.js';   // SLIM-FRAME: an owned interior's poses are MapsFile's (nativePoseRoom) - privateInterior.js imports nothing, and the relay walks it already
 import { validSdMarks, SD_ELEMENTS } from './superDungeon/sdMarks.js';   // SD18a: a Hollow's marks and its blows' elements - sdMarks.js imports nothing, so the worker's graph stays
 import { validArenaIn, validArenaOut } from './arena/arenaLaw.js';   // ARENA4: the arena's words both ways - arenaLaw.js imports nothing, so the worker's graph stays flat
@@ -227,6 +229,7 @@ import { GATE_COURTS_MAX } from './gate/gateCourts.js';   // GATE-COURTS: a cour
 import { validGateMods, GATE_FEEDS_MAX, validGatePortents } from './gate/gateMods.js';   // WB8b: the Warden's marks on a gate's state - gateMods.js imports nothing, so the worker's graph stays flat
 import { egStampOk } from './eliteGates/egShape.js';   // EG-FULL: a Spire blow's FULL shape stamp, checked as the wire carries it - egShape.js imports nothing, so the worker's graph stays flat
 import { KT_WATCH_WAVES } from './ketch/ketchLaw.js';   // AUDIT KETCH II L2-2: the Watch's waves, one number for the `wave` and the `st` words (the `st`'s stood at three) - ketchLaw.js imports instanceRoom.js alone, which the relay walks already
+import { readBossTerms, readBossSpell, BOSS_SWING_WAYS, BOSS_KINDS } from './bossBlowLaw.js';   // a gate blow's terms, named as the game server reads them - bossBlowLaw.js imports nothing
 import { validWireAppearance } from './appearanceLaw.js';   // APPEARANCES: a worn piece's look on a look's item - appearanceLaw.js imports systems/armorMaterials.js alone, a leaf, so the worker's graph stays flat
 export { validRollSpec, validRoll, rollDice, ROLL_DICE_MAX, ROLL_SIDES_MAX, ROLL_MOD_MAX };
 export { validHoldemIn, validHoldemOut };
@@ -433,6 +436,8 @@ export const NEW_VOICE_GAP_MS = 4000;
 /** SAFE4: the public path the account service pushes a signed mute or ban order to (server/src/index.js) - the hub
  *  applies it and hands it to its target. The Worker checks the signature before the hub is woken. */
 export const SAFE_LAW_PATH = '/v1/law';
+/** The relay's door a deploy tells a restart at, ahead of it (server/src/restartNotice.js). */
+export const RESTART_PATH = '/v1/restart';
 
 /** ═══ RED1: THE SERVER'S OWN LINE ════════════════════════════════
  *
@@ -1408,7 +1413,7 @@ export function validFoeRecord(r) {
   if (!Number.isInteger(r.i) || r.i < 0 || r.i > FOE_SEQ_MAX) return null;
   const out = { i: r.i };
   if (r.t !== undefined) { if (!Number.isInteger(r.t) || r.t < 0 || r.t > FOE_TYPE_MAX) return null; out.t = r.t; }
-  for (const k of ['x', 'd', 'm', 'z', 'bw', 'rl']) if (r[k] !== undefined) { if (r[k] !== 0 && r[k] !== 1) return null; out[k] = r[k]; }   // ELITE FOES: `z` an elite foe (systems/eliteFoes.js); BOSS-TRAITS: `bw` wrathful; RAID5: `rl` a raid's leader
+  for (const k of ['x', 'd', 'm', 'z', 'bw', 'rl', 'pc']) if (r[k] !== undefined) { if (r[k] !== 0 && r[k] !== 1) return null; out[k] = r[k]; }   // ELITE FOES: `z` an elite foe (systems/eliteFoes.js); BOSS-TRAITS: `bw` wrathful; RAID5: `rl` a raid's leader; `pc` a game server's foe that stands calm (scenes/gsCalm.js)
   if (r.bt !== undefined) { if (!Number.isInteger(r.bt) || r.bt < 0 || r.bt > FOE_TRAITS_MAX) return null; out.bt = r.bt; }   // BOSS-TRAITS: its traits, a mask (systems/bossTraits.js)
   if (r.bv !== undefined) { if (!Number.isInteger(r.bv) || r.bv < 0 || r.bv > 100) return null; out.bv = r.bv; }   // AUDIT WORLD-EVENTS L2-7: its ward's share standing (bossTraits.js bossWardShare)
   if (r.f !== undefined) {
@@ -1731,10 +1736,7 @@ export const KEEPALIVE_FAN_MS = HEARTBEAT_MS / 2;
  *  is deployed by CI and the relay by hand, so a skew between them is the ordinary state of a release day, and until
  *  now nothing on either end could see it. */
 // Integrated Arena spectator visibility with staff teleport, stable boat identity and private ownership; deploy relay before clients.
-export const RELAY_VERSION = 'world311';   // world311: the Discord journal's two doors are gone and the herald posts through its webhook alone. Every word stays in the vocabularies, the ranks' and the Courier's Cabinet's included, so a token an older service minted still verifies. ROLLBACK FLOOR: never below world310 while acct250 mints tokens (the ranks' words) - roll the service back first and wait MAX_TTL_S (five minutes) before the relay. Carried: never below world309 while acct249 or later mints tokens (the Courier's Seal, glyph bit 35); the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
-// world310: the ranks' six titles and six glyphs join the vocabularies (net/identityToken.js, net/rankLaw.js), and the herald hands each card to the account service's door first (server/src/heraldRelay.js, HERALD_BOT_URL) - the webhook posts only what the bot does not. An older relay refuses a token carrying a rank's word and strips it, so deploy the relay before the service mints them. ROLLBACK FLOOR: never roll the relay back below world310 while acct250 or later mints tokens - roll the service back first and wait MAX_TTL_S (five minutes) before the relay. Carried: never below world309 while acct249 or later mints tokens (the Courier's Seal, glyph bit 35); the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
-// world308: the Discord PDA's two doors on the relay - GET /v1/pda/live, the live events' public facts, and POST /v1/pda/friends, a signed ask of the hub for a player's friends (server/src/pdaRelay.js). Deploy the relay first, then the account service; the service shows times alone until it does.
-// world307: the World Turtle title, its turtle glyph and the Worldshell aura join the vocabulary (net/identityToken.js), so a token carrying them verifies; an older relay refuses one, so deploy the relay before the service mints them. world306: the hub's book tells a toybox event only to a game whose hub hello says `tb` (server/src/staffEvents.js bookFor), so an older game never stands its monsters; deploy the relay and the site in either order. world305: the Moderator title joins TITLES (net/identityToken.js), so a token wearing it verifies; an older relay refuses it, so deploy the relay before the service mints it. world304: the toybox - a developer's ghost frame (`ghost`, GHOST_RELAY_MIN), a toybox event's fields and moments (`tb`, TOYBOX_EVENT_RELAY_MIN) and an invasion's fight (`inv`, INVASION_RELAY_MIN); an older relay refuses them, so deploy the relay before the site.
+export const RELAY_VERSION = 'world358';   // world358: world357's relay with only its comments changed: they name the box's scripts under infra/realm, and no deleted tool. world357: world356's relay, whose tokens may carry the title The Prototype (net/identityToken.js TITLES). world356: world355's relay with main's worn-mark law beside it (src/systems/equip.js), its listed folders laid out by the formatter, the restart notice through the text core (restartSoon.js), and its comments naming the box's deploy. world355 (world353 then world354 on its branch, renumbered past world353 at the merge): world353's relay with the staff page's three new doors: a staff move that sends a playing character's game to the title screen (staffMove.js, homeServiceMove.js), the staff red line and the World ring (staffChat.js), and the world block and the Abyss start in the staff events look (staffWorld.js); and its Settings: the relay settings read and set by a signed rcfg order (relaySettings.js), and the six settings the cfg frame stored unchecked (claims, moves, eventKills, arenaPvp, stockLaw, bossBlows) held to their own values. world353: world352's relay whose homes keep a crime done on a town's street with the road's cell it stands in, carry a building's crime out into that street, and take the watch's acts there (the arrest, the plea, the fine): the court sits in the region under the map pixel the page names in that cell, and a trial keeps its region for its sentence (net/realm/lawBook.js, systems/courtActs.js, server/src/homeSeats.js SEAT_KINDS `street`). world352: world351's relay whose homes take a craft's answer that names only what the craft moved: a single piece with no id counts as made only past as many of its record as the lists held before (net/realm/craftBook.js craftMoved). world351: world351's relay with main's work beside the homes: an invasion's fight in its city's cell, the toybox's events, ghost and no-clip, and the Tidebound Edge's glow only beside its piece (server/src/invasionFights.js, staffGhost.js, net/invasion/invasionWire.js, wire.js lookGlowWorn). world350: world350's relay whose homes prove a Sigil Broker's ware by its day, its slot and the embers paid for it, her Panoply piece by the account's claim, a dismantle's embers by the home's copy (server/src/homeBroker.js) and a sigil's rise within the Renown bounds (server/src/homeSigil.js), and mark the pieces a save's settle drops so its page names them (`xs`, server/src/characterHome.js _packed). world349: world349's relay whose homes carry a character's fleet from before into the server's record once where they hold the fleet, and sell the Admiralty's carrack by an act (server/src/homeFleet.js, net/realm/actKinds.js admiraltyCarrack). world348: world348's relay whose homes answer a crafted piece asked for again after its answer was lost with the id they took it under, and whose save keeps it so (net/realm/pieceBook.js unheardPieceOf, server/src/homeProofs.js packProved). world347: world347's relay whose homes take a room's act at the first building of a town's first block, keyed 1 << 24 (net/realm/actKinds.js BUILDING_KEY_MOST). world346: world346's relay whose homes take a bare count of rounds loosed for as many as they can account for, and hold a save's stack to the records of what its character handed out and took back (net/realm/pieceBook.js offerVerdict, server/src/homeServedArrivals.js servedForSave). world345: world345's relay whose homes count a loiter's hours for a raise's wait as well as a training session's, the night's wait alone unmoved (net/realm/heldClock.js heldLoitered). world344: world344's relay whose homes hear a loiter's hours and let them pass for a training session's wait alone, the raise's mark moved on with them and a loiter told sooner than it could have run not taken (server/src/homeLoiter.js, net/realm/heldClock.js heldLoitered). world343: world343's relay whose homes take the needs' own changes to a held piece with no word: a waterskin drunk from or filled, a food gone a stage staler, as its page makes them (net/realm/pieceBook.js needsMoved, systems/survival/food.js). world342: world342's relay whose homes read a kind the item law knows only from a leaf row (a Lockpick, a forage, a fish) as a stack of one, as its page does, so a stack that passes through one is no lone piece gone (net/realm/pieceBook.js stacks, systems/item/itemLaw.js leafRowStacks). world341: world341's relay whose homes tell the staff's measure where STAFF_METRICS is on: one tally a relay process of gold in and out by kind, flags, movement and deaths, sent through the vault's path once a minute (server/src/homeMetrics.js, net/metricsLaw.js). world340: world340's relay whose homes hold back a sold piece no counter priced under the law's sales: with no building under the character, or a piece the stock priced not, the frame is refused and asked again, and no sale is paid at a piece's whole worth (server/src/homeCounter.js saleHeldBack). world339: world339's relay whose homes mint the id of every single piece a shelf gave up, never the id its page names (net/realm/pieceBook.js arrivalVerdict), fold a quest's book into every commit so a page that goes with no checkpoint finds its take again (server/src/characterHome.js _folded), and do not log a Roll's late word after a release (server/src/homeRoll.js). world338: world337's relay whose homes hold a sea fight where they hold the fleet: a ship met, each volley, a struck ship's hold, a sunk one's casks, a prize ship, a legend's end and the harbour's bounties, hunts, salvage and surveys are acts (net/realm/actKinds.js, saveOwners.js); and whose rooms send a boss's blow with its bow's technique, the piece in hand and the body's wound, roll a siege's swing and cast, ask a home again for a record older than the blow, and lay a Spire member's Vestiges on the game server's roll (net/bossBlowLaw.js, server/src/bossDoor.js, siegeBlows.js, egBlows.js, net/eliteGates/egVestige.js). world337: world336's relay whose homes pay a quest's gold on the steps they hold and take a hand-over only where it was put down (net/realm/questBook.js, handPlace.js); seat a bank's acts, the Codex imprint, a card pack's purchase and a station's fee (net/realm/actKinds.js); keep the law's fine, penance, pardon, banishment, warning and drift where they hold the law (net/realm/lawBook.js); hold coin off a server list, a counter's trade, a sea sale and a wager to what the stock proves under `stockLaw` (net/realm/stockBook.js); roll a boss's spoils off the relay's receipt, pay a bounty, a mark and a Tribute on the game server's kills and send a floor's leftovers to the post (net/realm/spoilBook.js, spoilKills.js); give a quest's and a raid's regard and mirror the Roll where they hold the guilds (server/src/homeRoll.js, raidRegard.js); and whose rooms credit a cast, a dodge and a blow from behind in a siege's, a gate's and a breach's room and mark a raid's receipt where the game server saw the strike (server/src/refereeCredit.js, net/raid/raidReceipt.js); read an enchant's share from the account service and sentence a trial left open (server/src/homeEnchant.js, homeSentence.js); and list as a rite's breakers the strikers the game server's kills name and sign a Colossus's proof only from its fissure's cell (server/src/riteKills.js, colossusKills.js); and shut the arena's bouts between players under `arenaPvp` (server/src/arenaPvp.js); and ask the game server for each blow on a big boss under `bossBlows` (server/src/bossDoor.js, gateBlows.js); book a sworn one's errand, raise a chart's cache by its act and pay a delivery kept for its port (server/src/homeErrand.js, homeCaches.js, homeSeaJobs.js); lay the server's record of a piece at every arrival door and ask the judge for a questline's ending gear (server/src/homeServedArrivals.js, homeQuestGear.js); and ask the game server for a blow in the Shattered Hour, on the Dwarven Dragon, on the Sky Ketch, on a Delve's piece, on a siege's own fighter, on the sea serpent by a hand and in an Elite Breach (server/src/sdBlows.js, dragonBlows.js, ketchBlows.js, delveBlows.js, siegeBlows.js, serpentBlows.js, egBlows.js). world336: world335's relay whose homes take a death's toll at once (net/realm/deathToll.js); judge a guild's walk-in join, a hall's review and the guilds' regard where they hold the guilds (net/realm/guildReps.js), a counter's repair, mend and identification and a theft where they hold the skills, and the yard's and the exchange's acts where they hold the fleet (net/realm/heldGroups.js); credit the game server's kills of a star's, a rite's, a Delve's and the Colossus's foes under `eventKills` (server/src/starKills.js, riteKills.js, delveKills.js, colossusKills.js) and keep a kill told before its ledger; and leave to the game server the foes of the spawned dungeons, the lairs past the Bay, the capitals' castles, the arena's undercroft and an Ocean Hole's abyss (net/madeDungeonIds.js, server/src/gsDungeons.js). world335: world335's relay that puts the token's character level on a gate's socket and stands a gate's fighter on it (server/src/index.js `_gateFrame`), holds a fallen star's word to it (net/starfall/starfallLaw.js starLevelBound), hears a fighter's body in its own word at a dragon's cell (`vt`, DRAGON_BODY_RELAY_MIN) and lets one its count has felled land nothing, joins a Ketch's Warden at the level a member boarded at, and seals the game server's pass for a cell of the open world (server/src/gsDungeons.js gsPassRoom). world334: world334's relay whose bundle holds the effects' rule for a marker of what a game server holds on a body (`served`, systems/effects.js: it runs no round, and a served paralysis holds over a Free Action), and whose sheet slice leaves such a marker out (net/realm/sheetSlice.js). world333: world333's relay whose homes hold each piece's wear: a pack frame tells it (`ws`), the piece book keeps the last word (`wr`) and a fold lays it on the save, a rise with no word is the page's; and a camp's gear and a light set down are held pieces where they stand (possessedItems.js standingHolders). world332: world332's relay whose piece print leaves out what the player knows of a piece and how it is worn (pieceBook.js FREE_FIELDS: `isIdentified`, `variant`): an item identified or a hood put up is no change of power, so a home that holds the rules puts nothing back. world331: world331's relay whose homes ask the stock what a search turns up (stockBook.js kind `search`): asked at any seat the character sits in, each character's own find with what the search came to, and its take proved at that seat, a piece whose list the page lost too. world330: world330's relay whose homes name what a rule spoke of (server/src/characterHome.js _pack): beside the `pieces` line, each arrival a rule spoke of by what the page calls it, its template and count, and the room the character sat in last, so a log shows which source a piece came from. world329: world329's relay whose homes let an arrival wait for its proof (server/src/characterHome.js _late): the game server tells a home of a grant a moment after its page holds the piece, so an arrival nothing proves answers `wait` for a few seconds, under either setting, and a grant heard in between makes it the home's own. world328: world328's relay that tells a realm character's home the place room it sits in when its hello names it (server/src/homeSeats.js seatSaid): a room takes a socket in before the hello, so a seat told then named no character, and every act with a place in a building, a town or a dungeon was refused; a leave tells nothing while another socket of the character sits in the room. world327: world327's relay that leaves to the game server the layout foes of a dungeon's whole public room too, where its `GS_REACH` holds `dungeons` (server/src/gsDungeons.js gsWholeRoom): a quest's dungeon where no instance can be had, which the server builds whole as it builds an instance; unset, every room is as it was. world326: world325's relay that reads `GS_REACH` (src/net/gsReach.js) as the game server does: where it holds `dungeons`, an instance of a dungeon the server lays out has its layout foes left to the server (server/src/gsDungeons.js gsInstanceRoom), as a public room's are; unset, every room is as it was. world325: world324's relay whose homes decide what a quest pays (src/net/realm/questBook.js): the seed and the next roll said in `ready` (`qs`), a `quest` frame's take minted by the judge on that seed and kept on the held clock, quest gold (the gain kind `quest` with the item's key) paid out of its take, a quest's piece proved by its take, and the take ended with its quest; the kind `questbig` is gone. world324: world323's relay whose rooms count a journey's pace (`tv`) for no more than the room allows (src/net/realm/paceLaw.js: the game's top in a world cell, a town's on its streets, none in a building or a dungeon), judge a body aboard a boat as one that flies, take no word that a body rides a moving piece, and leave a step past its allowance to the body that carries it (a wagon's rider, a boat's passenger). world323: world322's relay whose rooms say where each pose they ask a pace for stands (a socket's first pose, a declared jump past 150 m, a body's place as it moves), and whose homes keep the character's map pixel and count a landing nothing explains as a warp (src/net/realm/leapLaw.js): a journey kept, a portal a stone opened (the `portal` frame; the hub keeps the open ones, server/src/portalRing.js), an anchor laid where it stood and a death said each explain one. world322: world321's relay whose rooms, where the setting `moves` is on, put a body back that its stats do not explain (a `back` frame, its poses unheard until it stands there, server/src/stepWatch.js) and judge a declared jump past twelve a minute as any step; the motor says which body is live and sums its origin's shifts. world321: world320's relay whose homes take the slice of its sheet a page tells as its pace moves (the pieces worn and the effects, net/realm/sheetSlice.js) and ask the judge at once, and whose rooms hold a step past the pace before they count it and judge it again (net/realm/stepLaw.js stepOver), the slack the allowance's once. world320: world319's relay whose rooms hold a realm character to its own pace: the home asks the judge for the top speeds of the save and the sky it holds (server/src/homePace.js, the vault handing the Firmament's tree) and the rooms ask the home (net/realm/stepLaw.js stepCeilings), a jump rising as fast as the character's own. world319: world318's relay whose rooms judge how fast a realm character moves and tell its home the counts where the setting `moves` says log (the step watch: server/src/stepWatch.js, net/realm/stepLaw.js), a pose carrying the page's placement count and a journey's pace (`jp`, `tv`). world318: world317's relay whose homes hold a piece with no copy to the print they recorded, count what leaves a save with no word as gone, take what is put down or sold out of the save at once, and pay starting gold once (net/realm/pieceBook.js, claimBook.js). world317: world316's relay, a location's doors, unknown bytes and block lists read off MAPS.BSA when first asked for (formats/mapsFile.js, in the bundle): a home's law is the same. world316: world315's relay, a location's blocks read apart from its outline (world/terrain/terrainTiles.js, in the bundle): a home's law is the same. world315: world314's relay with the gain door: a home answers its page's claims in memory. world314: world313's relay whose homes keep the cell of each socket a page holds on the road, start a journey from the cell that holds its origin, and take a station's fee from any seat, in a bundle whose page says its place before a journey's ask; the relay and the site deploy in either order. world313: world312's relay whose homes judge training, spells, the services, journeys and station fees as paid acts, tell a world cell as a seat, and close a page from before that law with `reload`; deploy the service first, then the relay and the game server together, then the site. world312: world311's relay whose homes keep a realm character's gold as their own (a money act's numbered change, the coin the game server's loot grants), hear its seats and its falls, and close a page from before that law with `reload` (charHome.js HOME_LAW_V); deploy the service, then the relay and the game server together, then the site. world311: world310's relay whose rooms tell a character's home whether a mentor of its party stands by it there (pupilNear.js), in a bundle whose page names its room with a checkpoint, a training and a lesson (practiceDoor.js). world310: world309's relay whose homes let a pupil state go with its seat, at a new seat's read or that seat quiet five minutes (ownSeats.js seatQuiet), in a bundle whose page sends a quest foe's Stealth to the game server (practiceDoor.js); deploy the relay and the game server together. world309: a relay whose homes run the held clock and the night (heldClock.js), take the uses its referees count (refereeCredit.js) and the joins and leaves of one seat a character (ownSeats.js), and answer the game server's ask about its seats' parties (gsKin.js); deploy the relay and the game server together. world308: a relay with GS_PASS_KEY seals a seat's game server pass again when its page asks (`gp`, gsDungeons.js gsPassAgain), and one whose homes are on keeps each character's owned copy, moved by the game server's events and stored when their marks ask (characterHome.js). An older relay closes a socket that sends `gp`, so deploy the relay before the site (GP_RELAY_MIN); the event marks work with the relay and the game server in either order. world305: a relay with GAME_SERVER_FOES also drops from a seat's room memory the piles and bodies whose loot the game server keeps (gsDungeons.js memoryWithoutLayout). A relay without it, as on live, is unchanged, so there either end may deploy first; on the beta deploy the relay with the game server, since an older relay hands a newcomer a seat's word on that loot. world303: the live event word `newera` joins LIVE_EVENTS (LIVE_EVENT_RELAY_MIN.newera); an older relay closes a socket that stages it, so deploy the relay before the site. Carried: the ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`; and from world297 (STOREFRONT) a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay.
 // world302: LEGIBLE (2026-10-31, world295, world298 then world299 on its branch, renumbered past main's world295-world301 at the merges; bible/01-Overview/Readability-Arc.md LEGIBLE 3 and LEGIBLE 4; NOT YET DEPLOYED): the relay's files formatted by the one formatter (tools/format.mjs) and net/eliteGates/egFragLaw.js's comma sequence written as two statements - the same behaviour, new bytes (tools/sameProgram.mjs proves every formatted file the same program); world297 STOREFRONT's law is unchanged. Carried from world299 (DRAGON-CELL): its ROLLBACK FLOOR (G2), the service never below acct233 for a week after this relay last minted `p`. Carried from world297 (STOREFRONT): a pose's kill (`xk`, `xp`, `xh`) on the wire, and its ROLLBACK FLOOR: world297 while acct230 or later mints `gb` - roll the service back first and wait MAX_TTL_S (five minutes) before the relay (bible/06-Systems/Storefront.md section 10).
 // world301: CACHE-SPREAD (2026-10-31, world300 on its branch, renumbered past EG-MIGHT's world300 at the merge of main; Mac: "no daily cap ... value finds from 5 to 10"; bible/06-Systems/Aurum.md section 3a): net/aurumCacheLaw.js, in the bundle through net/cacheProof.js - a cache gives 5 to 10 Aurum by its hash and the law holds no day's bound. The relay's own words are unchanged: the welcome's `cp` as world299 signs it. Deploy the relay, then the service (acct235), then clients. EG-MIGHT's note (world300, below) stands.
 // world300: EG-MIGHT (2026-10-31, world298 then world299 on its branch, renumbered past LITANY-STAND's world298 and DRAGON-CELL's world299 at the merges of main; the owner: "Address DMG cap in Elite Breach"; bible/11-Multiplayer/Elite-Gates.md section 21.1): a breach member's token's kit might (`mg`, net/mightLaw.js) rides its socket and its admission (net/eliteGates/egMight.js egTokenAtt - it joins the bundle with net/mightLaw.js), its purse grown by it and its share of a body's health by its root; AUDIT POTION-MIGHT: the first entry's might kept, a health potion told (`pot`, EG_POT_RELAY_MIN) and believed on the room's own clock, the receipt's share at the reference. An older relay ignores `mg` and `pot`; deploy it and the account service (acct234) in either order. The rollback floor below stands.   // world299: DRAGON-CELL (2026-10-31, world298 on its branch, renumbered past LITANY-STAND's world298 at the merge of main; from Discord: a player read every dragon's pixel off the omen the relay told the whole world at its landing; the owner chose "Cell-scoped"; bible/11-Multiplayer/Dwarven-Dragon.md DRAGON-CELL, audits/Audit-Dragon-Cell.md and Audit-Dragon-Cell-II.md; NOT YET DEPLOYED, re-hashed in place by both audits, DRAGON-BUDGET and DRAGON-EACH): a watch holds four omens, each seed its own HMAC (net/dragon/dragonSeed.js dragonOmenSeeds) and each a world cell (net/dragon/dragonLaw.js dragonCellOf); on `ask` the relay tells a dragon's omen only to a socket posed within DRAGON_TELL_PX of its cell - judged in a cell room within its cover or in a battle, never a private room - that has stood DRAGON_TELL_DWELL_MS in that cell; a socket not yet stood hears nothing, any other null no sooner than a quiet watch; an `in` reads no omen outside its cover, from a far pose or before its socket has stood; DRAGON-BUDGET (the owner: "Do it"): an account is judged in at most DRAGON_JUDGED_CELLS_MAX cells a watch, the hub's count (DRAGON_INTERNAL_JUDGE); a site is a pixel's centre in its omen's cell (dragonSiteOk); DRAGON-EACH (the owner: "open up the rewards"): a receipt signs its dragon's place (`p`, dragonPlaceOf) and the hub keeps one a dragon of the newest watch; AUDIT DRAGON-CELL III: an ask is charged each cell it could be told of (DRAGON_JUDGED_CELLS_MAX 48, the hub's word `cs`), an `in` its site's cell, and a fight's words reach a passer-by once it is granted the cell. DRAGON_RELAY_MIN 299, DRAGON_BRAIN_MIN 3. CI deploys the relay, then the service (acct233, migration 0203), then clients; in between acct232 pays one dragon a watch, and acct233 refuses a placed receipt it counted (G2). ROLLBACK FLOOR (G2): the service never below acct233 for a week after this relay last minted `p`; world298 and older read the hub's keep by its newest receipt. Carried from world297 (STOREFRONT): its kill fields and rollback floor, now carried on world301's line.
@@ -2072,7 +2074,7 @@ export const poseHandsOf = (usingRightHand, strikeHand) => ({ ...(usingRightHand
 /** A pose the room will relay, or null. */
 export function validPose(p) {
   if (!p || typeof p !== 'object') return null;
-  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, gh: ghost } = p;
+  const { x, y, z, yaw, pitch, mv, wd, an, as, am, sr, cn, cr, ce, ar, fk, rd, rv, rc, hs, lh, ah, wb, dd, hl, lt, lc, hk, hp, hb, hq, hu, uq, xk, xp, xh, cv, cl, cw, ck, cy, cd, st, ga, gb, gm, ts, pl, ab, fy, jp, tv, gh: ghost } = p;
   if (![x, y, z, yaw, pitch].every(finite)) return null;
   if (Math.abs(x) > POSE_BOUND || Math.abs(z) > POSE_BOUND || Math.abs(y) > POSE_Y_BOUND) return null;
   // ONCRASH1 (2026-09-15, Mac: "reports of player browser crashing when
@@ -2181,6 +2183,8 @@ export function validPose(p) {
     // INDOOR-FLOOR (FIELD BUGS 2026-10-30b; net/peer/indoorFloor.js): `fy` the sender's room origin indoors, bounded as y is,
     // so a reader draws the peer over its own room's floor. OMITTED outdoors (validLook's `class` law).
     ...(finite(fy) && Math.abs(fy) <= POSE_Y_BOUND ? { fy } : {}),
+    // the page's own word on how it moved: its placement count and a journey's top pace, for the relay's step watch
+    ...stepSaidOf(jp, tv),
   };
 }
 /** PEER-ACTS (GATHER-FEEL II): how many acts the pose's `ga` can name - its code is the index + 1 into the client's
@@ -2439,7 +2443,7 @@ export function inRangeOf(roomKey, from) {
   return (to) => !!to && Math.max(Math.abs(fx - Math.floor(to.x / PIXEL_UNITS)), Math.abs(fy - Math.floor(to.z / PIXEL_UNITS))) <= RANGE_PIXELS;
 }
 
-/** One client frame, parsed and checked: {t:'hello'|'inv'|'pose'|'ping'|'chat'|'roll'|'say'|'narrate'|'stage'|'mute'|'ban'|'renown'|'guild'|'guildout'|'home'|'yard'|'world'|'foes'|'own'|'hit'|'act'|'who'|'quest'|'social'|'party'|'trade'|'cast'|'card'|'page'|'duel'|'wed'|'park'|'caravan'|'look'|'gate'|'grant'|'siege'|'arena'|'raid'|'raidtowns'|'sev'|'rite'|'star'|'ow'|'trav'|'amap'|'stp'|'cfg'|'find'|'serpent'|'dragon'|'sd'|'kt'|'eg'|'wild'|'vit'|'wdun'|'holdem'|'iliac'|'gambit'|'lease'|'dv'|'ghost', ...}
+/** One client frame, parsed and checked: {t:'hello'|'pose'|'ping'|'gp'|'chat'|'roll'|'say'|'narrate'|'stage'|'mute'|'ban'|'renown'|'guild'|'guildout'|'home'|'yard'|'world'|'foes'|'own'|'hit'|'act'|'who'|'quest'|'social'|'party'|'trade'|'cast'|'card'|'page'|'duel'|'wed'|'park'|'caravan'|'look'|'gate'|'grant'|'siege'|'arena'|'raid'|'raidtowns'|'sev'|'rite'|'star'|'ow'|'trav'|'amap'|'stp'|'cfg'|'find'|'serpent'|'dragon'|'sd'|'kt'|'eg'|'wild'|'vit'|'wdun'|'holdem'|'iliac'|'gambit'|'lease'|'dv'|'inv'|'ghost', ...}
  *  or {error} - the caller closes on an error. INSPECT1: every arm below, named - this line had fallen seven behind
  *  (test/net/auditworld2.test.js derives the list from the arms now, so it cannot fall behind again - the merge with
  *  main's HCC-PARK was its first catch: the park arm, unnamed). */
@@ -2625,6 +2629,8 @@ export function parseClient(text, { hasHello = false } = {}) {
     return g;
   }
   if (m.t === 'ping') return { t: 'ping' };
+  // the game server's pass sealed again for the socket's own id (server/src/gsDungeons.js gsPassAgain): it says nothing
+  if (m.t === 'gp') return hasHello ? { t: 'gp' } : { error: 'gp before hello' };
   if (m.t === 'lease') {   // LEASE1 (net/roomLease.js): an ask to the hub (no `l`), or the hub's lease, handed to a room
     if (!hasHello) return { error: 'lease before hello' };
     if (m.l === undefined) return { t: 'lease' };
@@ -3923,6 +3929,13 @@ export const EVENT_RELAY_MIN = 110;
  *  such foe) - so a client streams its own foes in a building or a dungeon, and strikes another's, only through this. */
 export const OWN_RELAY_MIN = 118;   // world114 on its branch; main's PEERLIGHT1/2 + PEERFX1, GUILD1c, WBX and SHADOW-FANG took world114-117, none of which knows the own frame - a client that trusted 114 would stream it to a relay that strikes it out
 export const relaySupportsOwn = (v) => { const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : ''); return !!m && Number(m[1]) >= OWN_RELAY_MIN; };
+/** The first relay that seals a game server pass again on a `gp` (server/src/gsDungeons.js gsPassAgain): an older one
+ *  answers 'unknown message' and closes the socket, which the page reads as final. */
+export const GP_RELAY_MIN = 308;
+export const relaySupportsGp = (/** @type {unknown} */ version) => {
+  const match = /^world(\d+)$/.exec(typeof version === 'string' ? version : '');
+  return !!match && Number(match[1]) >= GP_RELAY_MIN;
+};
 export const relaySupportsEvent = (v) => { const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : ''); return !!m && Number(m[1]) >= EVENT_RELAY_MIN; };
 /** SUNBABY1: THE FIRST RELAY THAT KNOWS EACH LIVE EVENT'S WORD. A relay's parseClient answers a word it does not know
  *  with 'bad stage' and CLOSES the socket, so knowing the frame (EVENT_RELAY_MIN) is not knowing every word on it: a
@@ -5539,12 +5552,17 @@ export function validGateIn(m) {
     return /^[A-Za-z]/.test(m.pl) && gatePlaceWire(m.pl) === m.pl ? { k: 'site', d: m.d, px: m.px, py: m.py, pl: m.pl } : null;
   }
   if (!Number.isSafeInteger(m.q) || m.q < 0 || m.q > GATE_SEQ_MAX) return null;
-  if (!finite(m.d) || m.d <= 0 || m.d > GATE_DMG_WIRE_MAX) return null;
+  // a blow that reached its body for nothing (`d` 0) is told where the game server rolls (net/bossBlowLaw.js), and a
+  // spell's names its place and key in the book (`sp`)
+  if (!finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX) return null;
   if (m.r !== 0 && m.r !== 1 && m.r !== 2) return null;
-  if (m.k === 'xhit') return intIn(m.c, 0, GATE_CRYSTALS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r } : null;   // WB9c: which crystal
-  if (m.k === 'ahit') return Number.isSafeInteger(m.i) && m.i >= 1 && m.i <= GATE_SEQ_MAX ? { k: 'ahit', i: m.i, q: m.q, d: m.d, r: m.r } : null;   // WB11b: which of his host
+  // and a swing's way, hand and technique, and an item's cast or a lasting harm's round (bossBlowLaw.js readBossTerms)
+  const named = readBossTerms(m, m.r);
+  if (!named) return null;
+  if (m.k === 'xhit') return intIn(m.c, 0, GATE_CRYSTALS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r, ...named } : null;   // WB9c: which crystal
+  if (m.k === 'ahit') return Number.isSafeInteger(m.i) && m.i >= 1 && m.i <= GATE_SEQ_MAX ? { k: 'ahit', i: m.i, q: m.q, d: m.d, r: m.r, ...named } : null;   // WB11b: which of his host
   if (m.b !== undefined && m.b !== 0 && m.b !== 1) return null;   // WB14d: the half it lands on
-  return { k: 'hit', q: m.q, d: m.d, r: m.r, ...(m.b === 1 ? { b: 1 } : {}) };
+  return { k: 'hit', q: m.q, d: m.d, r: m.r, ...(m.b === 1 ? { b: 1 } : {}), ...named };
 }
 
 // ─── PVP-REF: A SIEGE'S ROOM (bible/11-Multiplayer/Seats-Arc.md 6.1; net/siege/siegeRef.js) ───
@@ -5588,11 +5606,19 @@ export function validSiegeIn(m) {
   const npc = isSiegeNpcId(m.to) && (m.k === 'blow' || m.k === 'cast');   // SEAT2b part two (c): a blow or a cast on one of the relay's own fighters
   if (typeof m.to !== 'string' || !(ID_RE.test(m.to) || (work && m.k === 'blow') || npc)) return null;
   if (m.k === 'ask' || m.k === 'yes') return { k: m.k, to: m.to };
-  if (!finite(m.d) || m.d <= 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;
-  if (m.k === 'cast') return { k: 'cast', to: m.to, d: m.d, h: m.h === 1 ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}) };   // PVP-WARD
+  // A blow of 0 is a swing that connected and missed, which the referee counts; a cast of 0 is nothing.
+  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d > SIEGE_DMG_WIRE_MAX) return null;
+  if (m.k === 'cast') {
+    // a cast on one of the relay's own fighters names its spell in the book, for the game server's roll
+    const sp = m.sp == null ? undefined : npc && m.h !== 1 ? readBossSpell(m.sp) : null;
+    if (sp === null) return null;
+    return { k: 'cast', to: m.to, d: m.d, h: m.h === 1 ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}), ...(sp ? { sp } : {}) };   // PVP-WARD
+  }
   if (!(m.w === -1 || intIn(m.w, 0, 65535)) || !intIn(m.m, 0, 9)) return null;
   if (m.r !== SIEGE_HIT.Melee && m.r !== SIEGE_HIT.Shaft) return null;
-  return { k: 'blow', to: m.to, w: m.w, m: m.m, d: m.d, r: m.r };
+  // a swing's way and the off hand of a pair, for the game server's roll on one of the relay's own fighters
+  if ((m.sw != null && (m.r !== SIEGE_HIT.Melee || !intIn(m.sw, 0, BOSS_SWING_WAYS - 1))) || (m.oh != null && m.oh !== 1)) return null;
+  return { k: 'blow', to: m.to, w: m.w, m: m.m, d: m.d, r: m.r, ...(m.sw != null ? { sw: m.sw } : {}), ...(m.oh === 1 ? { oh: 1 } : {}) };
 }
 
 // ─── SEAT2a part four: WHAT THE CLIENT READS OF A SIEGE'S ROOM (net/siege/siegeRef.js, server/src/index.js `_siege*`) ───
@@ -5809,7 +5835,7 @@ export function validGateOut(m) {
       if (m.sd != null && !sd) return null;
       const cp = m.cp == null ? null : gateCp(m.cp);   // WB14f: the Captive, on his night
       if (m.cp != null && !cp) return null;
-      return { k: 'st', d: m.d, b: m.b, ph: m.ph, h: m.h, m: m.m, x: m.x, z: m.z, yw: m.yw, mv, atk, sh: m.sh, wr: m.wr, n: m.n, fell, wrath: m.wrath ?? null, md, ct: m.ct ?? 0, xa, cx, su: m.su ?? 0, rk: m.rk ?? 0, op: m.op ?? 0, ...(lg ? { lg } : {}), ...(pt ? { pt } : {}), ...(vg ? { vg } : {}), ...(sd ? { sd } : {}), ...(cp ? { cp } : {}), ...(m.me === 1 ? { me: 1 } : {}) };   // COURT-WATCH: `me` the answer to my own `in` - the seat mine
+      return { k: 'st', d: m.d, b: m.b, ph: m.ph, h: m.h, m: m.m, x: m.x, z: m.z, yw: m.yw, mv, atk, sh: m.sh, wr: m.wr, n: m.n, fell, wrath: m.wrath ?? null, md, ct: m.ct ?? 0, xa, cx, su: m.su ?? 0, rk: m.rk ?? 0, op: m.op ?? 0, ...(lg ? { lg } : {}), ...(pt ? { pt } : {}), ...(vg ? { vg } : {}), ...(sd ? { sd } : {}), ...(cp ? { cp } : {}), ...(m.me === 1 ? { me: 1 } : {}), ...(m.bb === 1 ? { bb: 1 } : {}) };   // `bb`: the game server rolls my blows (net/bossBlowLaw.js)   // COURT-WATCH: `me` the answer to my own `in` - the seat mine
     }
     // WB14d: a walk, a blow and a ward of his Flame's (`b` 1) - none, his own (the Blade's, sundered)
     case 'mv': { const mv = gateMove(m); return mv && (m.b === undefined || m.b === 1) ? { k: 'mv', ...mv, ...(m.b === 1 ? { b: 1 } : {}) } : null; }
@@ -5823,7 +5849,7 @@ export function validGateOut(m) {
     case 'kr': return gateHalf(m.b) && gateHp(m.h) && gateMs(m.at) ? { k: 'kr', b: m.b, h: m.h, at: m.at } : null;
     case 'rj': return gateMs(m.at) ? { k: 'rj', at: m.at } : null;
     // WB14e: A TITHE-IMP'S TITHE - its seed (32 bits of the relay's own), to the account that struck it
-    case 'tithe': return Number.isSafeInteger(m.c) && m.c >= 0 && m.c <= 0xffffffff && gateMs(m.at) ? { k: 'tithe', c: m.c, at: m.at } : null;
+    case 'tithe': return Number.isSafeInteger(m.c) && m.c >= 0 && m.c <= 0xffffffff && gateMs(m.at) ? { k: 'tithe', c: m.c, at: m.at, ...(typeof m.r === 'string' && m.r.length > 0 && m.r.length <= TITHE_RECEIPT_MAX ? { r: m.r } : {}) } : null;   // `r`: the relay's receipt of it, for the home to roll
     // WB14f: THE CAPTIVE freed (the last gaoler down), and the Reckoning his ward takes (its attack's number)
     case 'cpf': return gateMs(m.at) ? { k: 'cpf', at: m.at } : null;
     case 'cpw': return Number.isSafeInteger(m.i) && m.i >= 1 && gateMs(m.at) ? { k: 'cpw', i: m.i, at: m.at } : null;
@@ -6268,8 +6294,10 @@ export function validDelveIn(m) {
   }
   if (m.k === 'a') return intIn(m.a, 0, DELVE_ACTS.length - 1) && intIn(m.j, -1, DELVE_PIECES_MAX - 1) ? { k: 'a', h: m.h, i: m.i, a: m.a, j: m.j } : null;
   if (m.k === 'x') {
-    if (!intIn(m.j, 0, DELVE_PIECES_MAX - 1) || !(typeof m.d === 'number' && m.d > 0 && m.d <= DELVE_HIT_MAX) || !intIn(m.r, 0, 2) || !intIn(m.q, 0, 0x7fffffff)) return null;
-    return { k: 'x', h: m.h, i: m.i, j: m.j, d: m.d, r: m.r, q: m.q };
+    // a miss (`d` 0) and the blow's terms go out where the game server rolls it (bossBlowLaw.js readBossTerms)
+    if (!intIn(m.j, 0, DELVE_PIECES_MAX - 1) || !(typeof m.d === 'number' && m.d >= 0 && m.d <= DELVE_HIT_MAX) || !intIn(m.r, 0, 2) || !intIn(m.q, 0, 0x7fffffff)) return null;
+    const named = readBossTerms(m, m.r);
+    return named ? { k: 'x', h: m.h, i: m.i, j: m.j, d: m.d, r: m.r, q: m.q, ...named } : null;
   }
   if (m.k === 'v') return { k: 'v', h: m.h, i: m.i };
   return null;
@@ -6290,7 +6318,8 @@ export function validDelveOut(m) {
   if (m.k === 'pl?') return { k: 'pl?' };
   if (m.k === 'no') return intIn(m.m, 0, 3) && (m.i === undefined || siteIOk(m.i)) ? { k: 'no', m: m.m, ...(m.i === undefined ? {} : { i: m.i }) } : null;
   if (!siteIOk(m.i) || !hashOk(m.ph)) return null;
-  if (m.k === 'v') return flag(m.ok) ? { k: 'v', ph: m.ph, i: m.i, ok: m.ok } : null;
+  // a share opened carries its receipt (delve/delveReceipt.js), for the page's home to have the vault rolled
+  if (m.k === 'v') return flag(m.ok) ? { k: 'v', ph: m.ph, i: m.i, ok: m.ok, ...(typeof m.r === 'string' && m.r.length <= 640 ? { r: m.r } : {}) } : null;
   if (m.k === 'ev') {
     if (!Array.isArray(m.ev) || m.ev.length > 16 || !m.ev.every((e) => e && typeof e === 'object' && typeof e.k === 'string' && e.k.length <= 12)) return null;
     return { k: 'ev', ph: m.ph, i: m.i, ev: m.ev.map((e) => delveEventWire(e)).filter(Boolean) };
@@ -6311,7 +6340,8 @@ export function validDelveOut(m) {
   if (m.wt !== undefined && !(Array.isArray(m.wt) && m.wt.length <= 3 && m.wt.every(weightWire))) return null;
   if (m.hd !== undefined && !(Number.isSafeInteger(m.hd) && m.hd >= -1)) return null;
   if (m.or !== undefined && !(Array.isArray(m.or) && m.or.length <= DELVE_PIECES_MAX && m.or.every((x) => intIn(x, 0, DELVE_PIECES_MAX - 1)))) return null;
-  for (const f of ['n', 'h', 'hx', 'lt', 'lb', 'fl', 'fx', 'wt', 'hd', 'or']) if (m[f] !== undefined) out[f] = Array.isArray(m[f]) ? m[f].map((x) => (Array.isArray(x) ? [...x] : x)) : m[f];
+  if (m.bb !== undefined && m.bb !== 1) return null;   // the game server rolls my blows on its pieces (server/src/delveBlows.js)
+  for (const f of ['n', 'h', 'hx', 'lt', 'lb', 'fl', 'fx', 'wt', 'hd', 'or', 'bb']) if (m[f] !== undefined) out[f] = Array.isArray(m[f]) ? m[f].map((x) => (Array.isArray(x) ? [...x] : x)) : m[f];
   return out;
 }
 /** An event the room says moved a site, projected to the fields the host reads (delveLaw.js's events), or null. */
@@ -6529,7 +6559,7 @@ export const serpentGate = (bucket, nowMs) => tokenGate(bucket, nowMs, SERPENT_H
  *  client says none to it - the sighting and the omen run all the same; the serpent is not drawn. AUDIT 2 XC2
  *  (2026-10-06): and the first whose brain is this client's law - SERPENT3's (world173: no leap, the ships fighting it
  *  counted, the coil's winding said ahead). It was SERPENT1's world165: on a release day the site deploys before the
- *  relay (relay-deploy.yml waits out a live siege), and this client fought the older brain - a lone galleon with a rowboat
+ *  relay (a relay restart waits out a live siege), and this client fought the older brain - a lone galleon with a rowboat
  *  by was "a pair" again, and a coil was drawn up to 57 m from the body the relay judged. The relay refuses an older game
  *  (SERPENT_BRAIN_MIN); this is the client's half of that law. */
 export const SERPENT_RELAY_MIN = 173;
@@ -6595,7 +6625,14 @@ export function validSerpentIn(m) {
     return { k: 'in', d: m.d, bv: m.bv, lv: m.lv, hl: m.hl, sx: m.sx, sz: m.sz };
   }
   // SERPENT4: `r` 1 - a hand's own weapons (a shaft, a spell), judged on a hand's purse (serpentBrain.js applySerpentHit)
-  if (m.k === 'hit') return finite(m.d) && m.d > 0 && m.d <= SERPENT_DMG_WIRE_MAX && intIn(m.z, 0, 2) && (m.r === undefined || m.r === 0 || m.r === 1) ? { k: 'hit', d: m.d, z: m.z, ...(m.r === 1 ? { r: 1 } : {}) } : null;
+  // `h` a hand's one blow, its kind (1 a shaft, 2 a spell) with its terms, for the game server to roll: a miss goes too
+  if (m.k === 'hit') {
+    if (!finite(m.d) || m.d > SERPENT_DMG_WIRE_MAX || !intIn(m.z, 0, 2) || !(m.r === undefined || m.r === 0 || m.r === 1)) return null;
+    if (m.h === undefined) return m.d > 0 ? { k: 'hit', d: m.d, z: m.z, ...(m.r === 1 ? { r: 1 } : {}) } : null;
+    const gun = m.r !== 1 && m.h === BOSS_KINDS.Gun;   // a ship's volleys named for the game server's roll (bossBlowLaw.js readBossGuns)
+    const terms = ((m.r === 1 && (m.h === 1 || m.h === 2)) || gun) && m.d >= 0 ? readBossTerms(m, m.h) : null;
+    return terms ? { k: 'hit', d: m.d, z: m.z, ...(gun ? {} : { r: 1 }), h: m.h, ...terms } : null;
+  }
   if (m.k === 'wr') return m.w === 0 || m.w === 1 ? { k: 'wr', w: m.w } : null;
   if (m.k === 'vt') return intIn(m.v, 0, BODY_WORD_MAX) ? { k: 'vt', v: m.v } : null;   // INT13: my hull's share, thousandths
   if (m.k === 'site') {   // SERPENT2: the day, the site's native point to the whole unit, the port it lies off (gatePlaceWire's law)
@@ -6683,7 +6720,7 @@ function serpentOutOf(m) {
       const fell = m.fell == null ? null : spFell(m.fell);
       if (m.fell != null && !fell) return null;
       if (!(m.gone == null || spMs(m.gone))) return null;
-      return { k: 'st', d: m.d, b: m.b, sx: m.sx, sz: m.sz, ph: m.ph, h: m.h, m: m.m, legs, modes, coil, mael, atk, sh: m.sh, su: m.su, sa: m.sa, n: m.n, op: m.op, fell, gone: m.gone ?? null };
+      return { k: 'st', d: m.d, b: m.b, sx: m.sx, sz: m.sz, ph: m.ph, h: m.h, m: m.m, legs, modes, coil, mael, atk, sh: m.sh, su: m.su, sa: m.sa, n: m.n, op: m.op, fell, ...(m.bb === 1 ? { bb: 1 } : {}), gone: m.gone ?? null };   // `bb`: who rolls my hand's blows
     }
     case 'sw': { const l = spLeg(m.l); return l ? { k: 'sw', l } : null; }
     case 'dv': { const d = spMode(m); return d ? { k: 'dv', ...d } : null; }
@@ -6723,7 +6760,7 @@ function serpentOutOf(m) {
 // client folds its own dragon's alone. Every time on these frames is the RELAY's clock. DRAGON-HIDDEN: `ask` (a watch) to the
 // client's own cell, answered `omen` (the watch's seed - net/dragon/dragonSeed.js - once its landing is past).
 /** What a client may say to the dragon's cell. */
-export const DRAGON_KINDS = Object.freeze(['in', 'hit', 'ask']);
+export const DRAGON_KINDS = Object.freeze(['in', 'hit', 'ask', 'vt']);
 /** What the cell (or the hub) says back: the whole state, its plan, a blow begun, its health, a phase, a mode (air or
  *  ground), the kill, its leaving, a refusal, a receipt. */
 export const DRAGON_OUT_KINDS = Object.freeze(['st', 'mv', 'atk', 'hp', 'ph', 'md', 'fell', 'gone', 'no', 'rcpt', 'bd', 'omen']);   // `bd`: the relay's count of my body felled me (net/bossBody.js); `omen`: DRAGON-HIDDEN
@@ -6737,6 +6774,10 @@ export const invasionGate = (bucket, nowMs) => tokenGate(bucket, nowMs, INVASION
  *  frame - so a client says no dragon word to it. The ride's gate is its own (DRAGON_RIDE_RELAY_MIN). */
 export const DRAGON_RELAY_MIN = 299;   // DRAGON-CELL: the relay that tells an omen near its cell alone (298 on its branch, until LITANY-STAND took it; 294 DRAGON-HIDDEN's; world292 then world293 on its branch, until DELVE II, then WYRM-RIDER and PVP-VITALS, took them)
 export const relaySupportsDragon = (v) => { const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : ''); return !!m && Number(m[1]) >= DRAGON_RELAY_MIN; };
+/** The first relay that hears a fighter's body in its own word (`vt`) at a dragon's cell. An older one takes the word
+ *  for junk, so a client says it to none older. */
+export const DRAGON_BODY_RELAY_MIN = 335;
+export const relaySupportsDragonBody = (v) => { const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : ''); return !!m && Number(m[1]) >= DRAGON_BODY_RELAY_MIN; };
 /** The door between a dragon's cell and the hub: the kill and its receipts. */
 export const DRAGON_INTERNAL_FELL = '/internal/dragon/fell';
 /** DRAGON-BUDGET: a cell asking the hub whether an account may be judged in one more cell this watch. */
@@ -6770,16 +6811,20 @@ const dgHp = (v) => Number.isSafeInteger(v) && v >= 0 && v <= DRAGON_HP_MAX;
 const dgYaw = (v) => finite(v) && Math.abs(v) <= 4;
 const dgAlt = (v) => finite(v) && v >= -10 && v <= 1000;
 
-/** A client's dragon word, projected: `{k:'in', w, bv, lv, sx, sz, ev?}`, `{k:'hit', d, r}` or `{k:'ask', w}` - or null. */
+/** A client's dragon word, projected: `{k:'in', w, bv, lv, sx, sz}`, `{k:'hit', d, r}`, `{k:'ask', w}` or `{k:'vt', v}`
+ *  (its body's share, in thousandths) - or null. */
 export function validDragonIn(m) {
   if (!m || typeof m !== 'object' || !DRAGON_KINDS.includes(m.k)) return null;
   if (m.k === 'ask') return Number.isSafeInteger(m.w) && m.w >= 0 ? { k: 'ask', w: m.w } : null;   // DRAGON-HIDDEN: a watch's omen
+  if (m.k === 'vt') return intIn(m.v, 0, BODY_WORD_MAX) ? { k: 'vt', v: m.v } : null;
   if (m.k === 'in') {
     if (!Number.isSafeInteger(m.w) || m.w < 0 || !intIn(m.bv, 0, 999) || !intIn(m.lv, 1, DRAGON_LV_WIRE_MAX)) return null;
     if (!finite(m.sx) || !finite(m.sz) || Math.abs(m.sx) > POSE_BOUND || Math.abs(m.sz) > POSE_BOUND) return null;
     return { k: 'in', w: m.w, bv: m.bv, lv: m.lv, sx: m.sx, sz: m.sz, ...(typeof m.ev === 'string' && STAFF_EVENT_ID_RE.test(m.ev) ? { ev: m.ev } : {}) };   // `ev`: a called dragon's event (net/dragon/dragonLaw.js dragonCalledOf)
   }
-  return finite(m.d) && m.d > 0 && m.d <= DRAGON_DMG_WIRE_MAX && intIn(m.r, 0, 2) ? { k: 'hit', d: m.d, r: m.r } : null;
+  // a blow that reached it for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  const named = intIn(m.r, 0, 2) ? readBossTerms(m, m.r) : null;
+  return named && finite(m.d) && m.d >= 0 && m.d <= DRAGON_DMG_WIRE_MAX ? { k: 'hit', d: m.d, r: m.r, ...named } : null;
 }
 /** A leg of its plan on the wire (net/dragon/dragonBody.js's shapes), or null. */
 function dgLeg(l) {
@@ -6842,7 +6887,7 @@ function dragonOutOf(m) {
       if (m.fell != null && !fell) return null;
       if (!(m.gone == null || dgMs(m.gone))) return null;
       if (m.ma !== undefined && !dgMs(m.ma)) return null;
-      return { k: 'st', b: m.b, ph: m.ph, h: m.h, m: m.m, md: m.md, ...(m.ma !== undefined ? { ma: m.ma } : {}), mu: m.mu, sh: m.sh, legs, blows, n: m.n, lv: m.lv, op: m.op, fell, gone: m.gone ?? null };   // AUDIT DRAGON: `ma`, when its mode takes hold
+      return { k: 'st', b: m.b, ph: m.ph, h: m.h, m: m.m, md: m.md, ...(m.ma !== undefined ? { ma: m.ma } : {}), mu: m.mu, sh: m.sh, legs, blows, n: m.n, lv: m.lv, op: m.op, fell, gone: m.gone ?? null, ...(m.bb === 1 ? { bb: 1 } : {}) };   // AUDIT DRAGON: `ma`, when its mode takes hold; `bb`, who rolls my blows
     }
     case 'mv': { const legs = dgLegs(m.legs); return legs ? { k: 'mv', legs } : null; }
     case 'atk': { const b = dgBlow(m); return b ? { k: 'atk', ...b } : null; }
@@ -7020,10 +7065,13 @@ export function validSdIn(m) {
   if (m.k === 'rz') return typeof m.to === 'string' && ID_RE.test(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-1: the account I raise
   // SD8b: the fight - an `in` (my level; my game's brain), else a blow (its number, its damage, its kind - the gate's bounds)
   if (m.k === 'in') return intIn(m.lv, 1, GATE_LV_WIRE_MAX) ? { k: 'in', lv: m.lv, ...(intIn(m.bv, 0, 999) ? { bv: m.bv } : {}) } : null;
-  if (!intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d <= 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
-  if (m.k === 'ehit') return intIn(m.e, 0, SD_ECHOES - 1) ? { k: 'ehit', e: m.e, q: m.q, d: m.d, r: m.r } : null;
-  if (m.k === 'xhit') return intIn(m.c, 0, SD_HEARTS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r } : null;
-  return { k: 'hit', d: m.d, q: m.q, r: m.r };   // on the Remnant
+  // a blow that reached its body for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  if (!intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
+  const named = readBossTerms(m, m.r);
+  if (!named) return null;
+  if (m.k === 'ehit') return intIn(m.e, 0, SD_ECHOES - 1) ? { k: 'ehit', e: m.e, q: m.q, d: m.d, r: m.r, ...named } : null;
+  if (m.k === 'xhit') return intIn(m.c, 0, SD_HEARTS_MAX - 1) ? { k: 'xhit', c: m.c, q: m.q, d: m.d, r: m.r, ...named } : null;
+  return { k: 'hit', d: m.d, q: m.q, r: m.r, ...named };   // on the Remnant
 }
 /** SD8b: the fight's words' parts, bounded (the gate's helpers where its shapes are the gate's). */
 const sdXZ = (v) => finite(v) && Math.abs(v) <= SD_ARENA_BOUND;
@@ -7086,7 +7134,7 @@ function validSdFightOut(m) {
       }
       const clk = m.clk == null ? null : sdAtk(m.clk), cx = m.cx == null ? null : sdCx(m.cx, true), fell = m.fell == null ? null : gateFell(m.fell);
       if ((m.clk != null && (!clk || clk.b !== SD_BODIES - 1)) || (m.cx != null && !cx) || (m.fell != null && !fell)) return null;
-      return { k: 'st', s: m.s, fi: m.fi, ph: m.ph, h: m.h, m: m.m, op: m.op, ou: m.ou, rem, ec, clk, pu: m.pu, pa: m.pa, ends: m.ends, ended: m.ended, cx, su: m.su, rk: m.rk, n: m.n, fell, lost: m.lost, ...(m.me === 1 ? { me: 1 } : {}), ...(validSdMarks(m.mk) ? { mk: [...m.mk] } : {}) };   // SD8c: `me` - the answer to my own `in`; SD18a: `mk` its Hollow's marks
+      return { k: 'st', s: m.s, fi: m.fi, ph: m.ph, h: m.h, m: m.m, op: m.op, ou: m.ou, rem, ec, clk, pu: m.pu, pa: m.pa, ends: m.ends, ended: m.ended, cx, su: m.su, rk: m.rk, n: m.n, fell, lost: m.lost, ...(m.me === 1 ? { me: 1 } : {}), ...(m.bb === 1 ? { bb: 1 } : {}), ...(validSdMarks(m.mk) ? { mk: [...m.mk] } : {}) };   // SD8c: `me` - the answer to my own `in`; SD18a: `mk` its Hollow's marks
     }
     case 'mv': { const mv = intIn(m.b, 0, SD_BODIES - 2) ? sdMove(m) : null; return mv ? { k: 'mv', b: m.b, ...mv } : null; }
     case 'atk': { const a = sdAtk(m); return a ? { k: 'atk', ...a } : null; }
@@ -7504,7 +7552,11 @@ export function validEgIn(m) {
     case 'rz': return egId(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-4: the member raised, by account
     case 'tonic': return { k: 'tonic' };   // AUDIT EG III (lane1 #5): a Spire Tonic of my run drunk (section 17.1 - the room heals it)
     case 'pot': return { k: 'pot' };   // AUDIT POTION-MIGHT C2: a health potion of my own drunk (section 17.4 - the room believes its heal on its own clock)
-    case 'hit': return intIn(m.i, 1, 1e9) && intIn(m.q, 0, 0x7fffffff) && finite(m.d) && m.d >= 1 && m.d <= 1e6 && intIn(m.r, 0, 2) ? { k: 'hit', i: m.i, q: m.q, d: m.d, r: m.r } : null;
+    case 'hit': {
+      // a blow the game server rolls carries its terms, and a miss goes as nothing (server/src/egBlows.js)
+      const terms = intIn(m.r, 0, 2) ? readBossTerms(m, m.r) : null;
+      return intIn(m.i, 1, 1e9) && intIn(m.q, 0, 0x7fffffff) && finite(m.d) && m.d >= 0 && m.d <= 1e6 && terms ? { k: 'hit', i: m.i, q: m.q, d: m.d, r: m.r, ...terms } : null;
+    }
     case 'pick': return intIn(m.v, 0, 199) ? { k: 'pick', v: m.v } : null;
     case 'surplus': return m.use === 0 || m.use === 1 ? { k: 'surplus', use: m.use } : null;
     case 'vote': return typeof m.q === 'string' && /^[a-z:]{1,24}$/.test(m.q) && intIn(m.y, 0, 9) ? { k: 'vote', q: m.q, y: m.y } : null;
@@ -7569,6 +7621,7 @@ export function validEgOut(m) {
       const wg = Array.isArray(m.wg) && m.wg.length <= 3 && m.wg.every((x) => intIn(x, 0, 31)) ? [...m.wg] : [];
       return { k: 'st', b: m.b, seed: m.seed, egv: m.egv, op: m.op, wk: m.wk, ...st, co, rd: m.rd, rh: m.rh, dg: m.dg, end: m.end ?? null,
         dc, nx, pr: m.pr ?? '', wg, td: m.td ?? '', sr, geo: m.geo ?? 0, ms, ca2: m.ca2 ?? '', mm, rp: m.rp ?? 0, sp: m.sp ?? 0, as, ds,
+        ...(m.bb === 1 ? { bb: 1 } : {}),   // the welcome's: who rolls my blows here
         site: egSite(m.site) };   // EG-F (section 6.3): the arch's site, kept by the room - a cast-out member with no landing of its own lands there
     }
     case 'sg': { const st = egStage(m); return st ? { k: 'sg', ...st } : null; }
@@ -7702,8 +7755,10 @@ export function validKetchIn(m) {
   if (m.k === 'bank') return intIn(m.s, 0, KT_CELL_SPOT_MAX) ? { k: 'bank', s: m.s } : null;
   if (m.k === 'spent') return intIn(m.n, 0, KT_VOYAGE_N_MAX) ? { k: 'spent', n: m.n } : null;
   if (m.k === 'rz') return typeof m.to === 'string' && ID_RE.test(m.to) ? { k: 'rz', to: m.to } : null;   // AUDIT WORLD-EVENTS L1-4: the crewmate raised, by account
-  if (!intIn(m.o, 1, KT_BODY_ID_MAX) || !intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d <= 0 || m.d > GATE_DMG_WIRE_MAX || (m.r !== 0 && m.r !== 1 && m.r !== 2)) return null;
-  return { k: 'hit', o: m.o, q: m.q, d: m.d, r: m.r };
+  // a blow that reached a body for nothing is told where the game server rolls, with its terms (bossBlowLaw.js)
+  const named = m.r === 0 || m.r === 1 || m.r === 2 ? readBossTerms(m, m.r) : null;
+  if (!named || !intIn(m.o, 1, KT_BODY_ID_MAX) || !intIn(m.q, 0, GATE_SEQ_MAX) || !finite(m.d) || m.d < 0 || m.d > GATE_DMG_WIRE_MAX) return null;
+  return { k: 'hit', o: m.o, q: m.q, d: m.d, r: m.r, ...named };
 }
 const ktXZ = (v) => finite(v) && Math.abs(v) <= KT_XZ_MAX;
 const ktMs = (v) => Number.isSafeInteger(v) && v >= 0;
@@ -7782,6 +7837,7 @@ export function validKetchOut(m) {
         k: 'st', n: m.n, sg: m.sg, sga: m.sga, cr: m.cr.map((c) => [c[0], name(c[1])]), bd, mv, bl, wv: intIn(m.wv, 0, KT_WATCH_WAVES) ? m.wv : 0, cl,
         br: m.br && ktMs(m.br.at) ? { at: m.br.at, by: name(m.br.by) } : null, ws,
         fell: m.fell && ktMs(m.fell.at) ? { at: m.fell.at, top: Array.isArray(m.fell.top) ? m.fell.top.filter((x) => typeof x === 'string').slice(0, 3).map(sanitizeName) : [], n: intIn(m.fell.n, 0, KT_CREW_WIRE_MAX) ? m.fell.n : 0 } : null,
+        ...(m.bb === 1 ? { bb: 1 } : {}),   // the welcome's: who rolls my blows aboard
       };
     }
     default: return null;

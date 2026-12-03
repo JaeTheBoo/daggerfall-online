@@ -1,0 +1,1262 @@
+[
+  {
+    "name": "GSFS-every-save-made",
+    "file": "game-server/src/seatMagic.js",
+    "old": "this._sinks(took), this.rolls, { entity: f.entity, sinks: foeSinks }",
+    "new": "this._sinks(took), () => 0, { entity: f.entity, sinks: foeSinks }",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-last-round-unsaid",
+    "file": "game-server/src/seatMagic.js",
+    "old": "rounds = Math.max(rounds, 1, a.roundsRemaining ?? 0);",
+    "new": "rounds = Math.max(rounds, a.roundsRemaining ?? 0);",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-warded-hold-is-said",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (kind === 'paralyze' && !entityIsParalyzed(entity)) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-death-keeps-the-hold",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-death-takes-the-wards",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n",
+    "new": "    M.target.activeEffects = [];\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-death-untold",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n    wearBuffs(M.sheet, M.target);\n    this._tell(M, { dmg: 0, m: 0, f: 0 }, nowMs);\n",
+    "new": "    M.target.activeEffects = M.target.activeEffects.filter((/** @type {any} */ a) => WARDS.some(([kind]) => kind === a.kind));\n    wearBuffs(M.sheet, M.target);\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-hold-under-a-ward-holds",
+    "file": "game-server/src/seatMagic.js",
+    "old": "return !!t && t.activeEffects.length > 0 && entityIsParalyzed(t);",
+    "new": "return !!t && hasActiveEffect(t, 'paralyze');",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-silence-holds-no-cast",
+    "file": "game-server/src/seatMagic.js",
+    "old": "return !!t && t.activeEffects.length > 0 && hasActiveEffect(t, 'silenced');",
+    "new": "return false;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-saved-ward-at-the-pages-chance",
+    "file": "game-server/src/seatMagic.js",
+    "old": "entry.chance = Math.min(cap.chance, a.chance);",
+    "new": "entry.chance = a.chance;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-saved-ward-at-the-pages-rounds",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const rounds = Math.min(cap.rounds, Number.isFinite(a.roundsRemaining) ? a.roundsRemaining : 0) - gone;",
+    "new": "const rounds = (Number.isFinite(a.roundsRemaining) ? a.roundsRemaining : 0) - gone;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-saved-ward-never-ages",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const gone = Math.max(0, Math.floor((nowMs - openedMs) / roundMs));",
+    "new": "const gone = 0;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-new-sheet-forgets-the-hold",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const kept = (M.target?.activeEffects ?? []).filter((/** @type {any} */ a) => !a.saved);",
+    "new": "const kept = [];",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-new-sheet-keeps-the-old-wards",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const kept = (M.target?.activeEffects ?? []).filter((/** @type {any} */ a) => !a.saved);",
+    "new": "const kept = M.target?.activeEffects ?? [];",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-dispel-ends-nothing",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (dispels) M.target.activeEffects = [];\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-cure-unseen",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const mine = all.filter((e) => wardOf(e) || isCureParalyzation(e));",
+    "new": "const mine = all.filter((e) => wardOf(e));",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-rounds-never-run",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      for (let k = 0; k < rounds && t.activeEffects.length; k++) tickActiveEffects(t, sinks, this.rolls);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-round-untold",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      this._tell(M, took, nowMs);\n      if (t.activeEffects.length) live = true;\n",
+    "new": "      if (t.activeEffects.length) live = true;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-landing-on-the-page",
+    "file": "game-server/src/spells.js",
+    "old": "    if (this.magic) return void this._landed(seat, f, spell, rf === 1, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-reflection-lands-on-the-seat",
+    "file": "game-server/src/spells.js",
+    "old": "return void this._landed(seat, f, spell, rf === 1, nowMs);",
+    "new": "return void this._landed(seat, f, spell, false, nowMs);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-count-takes-nothing",
+    "file": "game-server/src/spells.js",
+    "old": "      if (got.dmg > 0) this.room.vitals.harm(seat, f, got.dmg, nowMs, frame, true);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-scaled-by-the-count-again",
+    "file": "game-server/src/spells.js",
+    "old": "this.room.vitals.harm(seat, f, got.dmg, nowMs, frame, true);",
+    "new": "this.room.vitals.harm(seat, f, got.dmg, nowMs, frame, false);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-magicka-unsaid",
+    "file": "game-server/src/spells.js",
+    "old": "...(got.m > 0 ? { m: got.m } : {}), ...(got.f > 0",
+    "new": "...(got.f > 0",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-silenced-seat-casts",
+    "file": "game-server/src/spells.js",
+    "old": "      return this._refuse(s, 'silenced');\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-self-ward-unseen",
+    "file": "game-server/src/spells.js",
+    "old": "      this.magic?.selfCast(seat, spell, level, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-room-steps-no-round",
+    "file": "game-server/src/spells.js",
+    "old": "    this.magic?.step(nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-dice-held-at-the-start",
+    "file": "game-server/src/spells.js",
+    "old": "rolls: () => this.room.rolls(),",
+    "new": "rolls: this.room.rolls,",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-spell-scaled-as-a-blow",
+    "file": "game-server/src/seatVitals.js",
+    "old": "const raw = spell ? dmg : foeDamageScaled(f?.entity, dmg);",
+    "new": "const raw = foeDamageScaled(f?.entity, dmg);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-spells-blow-unnamed",
+    "file": "game-server/src/seatVitals.js",
+    "old": "blow.kind = spell ? `spell of a ${foeWord(f)}` : foeWord(f);",
+    "new": "blow.kind = foeWord(f);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-death-leaves-the-hold",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this.room.spells?.magic?.died(L.seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-setting-unheard",
+    "file": "game-server/src/foes.js",
+    "old": "    if (foeSpells === 'server') this.spells.landsOnSeats();\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-every-room-lands",
+    "file": "game-server/src/foes.js",
+    "old": "    if (foeSpells === 'server') this.spells.landsOnSeats();\n",
+    "new": "    this.spells.landsOnSeats();\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-held-seat-swings",
+    "file": "game-server/src/foes.js",
+    "old": "    if (this.spells.magic?.paralysed(seat)) return this._refuse(s);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-held-seat-shoots",
+    "file": "game-server/src/shots.js",
+    "old": "    if (this.room.spells?.magic?.paralysed(seat)) return this._refuse(seat, s, 'shooting while paralysed');\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-held-seat-walks",
+    "file": "game-server/src/shadow.js",
+    "old": "const input = this.held?.(b.at ?? nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "new": "const input = inputOf(forward, strafe, bits);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-held-seat-drifts-free",
+    "file": "game-server/src/shadow.js",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-body-not-held",
+    "file": "game-server/src/seats.js",
+    "old": "    seat.shadow.held = (atMs) => room.foes?.spells?.magic?.stilled(seat, atMs) === true;\n",
+    "new": "    seat.shadow.held = () => false;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-seat-not-told-the-setting",
+    "file": "game-server/src/seats.js",
+    "old": "kept: room.kept, vitals, foeSpells, heldSwings, rise, bank });",
+    "new": "kept: room.kept, vitals, heldSwings, rise, bank });",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-any-word-for-the-setting",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (!FOE_SPELL_MODES.includes(raw)) throw",
+    "new": "  if (false) throw",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-server-unless-told",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (raw == null || raw === '') return 'page';\n  if (!FOE_SPELL_MODES.includes(raw))",
+    "new": "  if (raw == null || raw === '') return 'server';\n  if (!FOE_SPELL_MODES.includes(raw))",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-the-word-dropped",
+    "file": "src/net/gsWire.js",
+    "old": "...spell, ...word, ...said };",
+    "new": "...spell, ...word };",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-word-with-a-reflection",
+    "file": "src/net/gsWire.js",
+    "old": "if (frame.sp == null || frame.rf != null || typeof sv !== 'object') return null;",
+    "new": "if (frame.sp == null || typeof sv !== 'object') return null;",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-word-on-a-blow",
+    "file": "src/net/gsWire.js",
+    "old": "if (frame.sp == null || frame.rf != null || typeof sv !== 'object') return null;",
+    "new": "if (frame.rf != null || typeof sv !== 'object') return null;",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-word-past-its-bits",
+    "file": "src/net/gsWire.js",
+    "old": "if (!(count(sv.o) && sv.o < 64) ||",
+    "new": "if (!count(sv.o) ||",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-kind-twice",
+    "file": "src/net/gsWire.js",
+    "old": "return list.every(row) && new Set(list.map((r) => r[0])).size === list.length;",
+    "new": "return list.every(row);",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-rounds-unbounded",
+    "file": "src/net/gsWire.js",
+    "old": "count(r[1]) && r[1] >= 1 && r[1] <= GS_FX_ROUNDS_MAX;",
+    "new": "count(r[1]) && r[1] >= 1;",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-no-rounds-left",
+    "file": "src/net/gsWire.js",
+    "old": "count(r[1]) && r[1] >= 1 && r[1] <= GS_FX_ROUNDS_MAX;",
+    "new": "count(r[1]) && r[1] <= GS_FX_ROUNDS_MAX;",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-an-unknown-kind",
+    "file": "src/net/gsWire.js",
+    "old": "r.length === 2 && codes.includes(r[0]) && count(r[1])",
+    "new": "r.length === 2 && count(r[1])",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-pool-of-nothing",
+    "file": "src/net/gsWire.js",
+    "old": "(finite(value) && /** @type {number} */ (value) > 0 && /** @type {number} */ (value) <= GS_FX_POOL_MAX)",
+    "new": "(finite(value) && /** @type {number} */ (value) <= GS_FX_POOL_MAX)",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-rounds-health-unread",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.dmg != null && !(count(frame.dmg) && frame.dmg <= GS_HIT_DMG_MAX)) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-rounds-word-unread",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.w != null && !(count(frame.w) && frame.w < VIT_WORD_MAX)) return null;\n  if (frame.ev != null && !uint32(frame.ev)) return null;\n  const word = { ...(frame.w != null ? { w: frame.w } : {}), ...(frame.ev != null ? { ev: frame.ev } : {}) };\n  return { l: frame.l",
+    "new": "  const word = { ...(frame.w != null ? { w: frame.w } : {}), ...(frame.ev != null ? { ev: frame.ev } : {}) };\n  return { l: frame.l",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-takes-no-health",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (landed.dmg > 0) withServedHurt(() => sinks?.hurt?.(landed.dmg, { element: spell?.element ?? null }));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-takes-no-magicka",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (landed.m > 0) sinks?.drainMagicka?.(landed.m);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-takes-no-fatigue",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (landed.f > 0) sinks?.drainFatigue?.(landed.f);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-landing-leaves-no-marker",
+    "file": "src/systems/servedSpell.js",
+    "old": "  setServedLingering(target, landed.fx, spell);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-old-markers-stay",
+    "file": "src/systems/servedSpell.js",
+    "old": "target.activeEffects = [...all.filter((/** @type {any} */ a) => !isServedEffect(a)), ...now];",
+    "new": "target.activeEffects = [...all, ...now];",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-any-word-is-every-word",
+    "file": "src/systems/servedSpell.js",
+    "old": "((landed.o ?? 0) & bit) !== 0;",
+    "new": "(landed.o ?? 0) !== 0;",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-kind-twice",
+    "file": "src/systems/servedSpell.js",
+    "old": "if (!kind || now.some((a) => a.kind === kind)) continue;",
+    "new": "if (!kind) continue;",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-marker-made-anew",
+    "file": "src/systems/servedSpell.js",
+    "old": "const a = was.get(kind) ?? {",
+    "new": "const a = {",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-round-takes-no-fatigue",
+    "file": "src/systems/servedSpell.js",
+    "old": "  if (round.f > 0) sinks?.drainFatigue?.(round.f);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-round-keeps-the-list",
+    "file": "src/systems/servedSpell.js",
+    "old": "  return setServedLingering(target, round.l);\n",
+    "new": "  return false;\n",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-marker-runs-its-round",
+    "file": "src/systems/effects.js",
+    "old": "    if (a.served) return !a.ended;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-ward-frees-a-served-hold",
+    "file": "src/systems/effects.js",
+    "old": "(!isImmuneToParalysis(entity) || servedHolds(entity, 'paralyze'))",
+    "new": "!isImmuneToParalysis(entity)",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-any-paralysis-is-the-servers",
+    "file": "src/systems/effects.js",
+    "old": "a.served && a.kind === kind && !a.ended",
+    "new": "a.kind === kind && !a.ended",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-save-keeps-a-marker",
+    "file": "src/systems/save/save.js",
+    "old": ".filter((a) => !a.heldItem && !a.bundleDuel && !a.served).map(copyEffectEntry)",
+    "new": ".filter((a) => !a.heldItem && !a.bundleDuel).map(copyEffectEntry)",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-restore-keeps-a-marker",
+    "file": "src/systems/save/save.js",
+    "old": "recordsOf(snap.activeEffects).filter((a) => !a.heldItem && !a.bundleDuel && !a.served)",
+    "new": "recordsOf(snap.activeEffects).filter((a) => !a.heldItem && !a.bundleDuel)",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-home-hears-a-marker",
+    "file": "src/net/realm/sheetSlice.js",
+    "old": "  const fx = (Array.isArray(entity?.activeEffects) ? entity.activeEffects : [])\n    .filter((/** @type {any} */ a) => record(a) && a.served !== true)\n    .slice(0, SHEET_FX_MAX);",
+    "new": "  const fx = (Array.isArray(entity?.activeEffects) ? entity.activeEffects : []).filter(record).slice(0, SHEET_FX_MAX);",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-rolls-all-the-same",
+    "file": "src/scenes/hostMagic.js",
+    "old": "const r = ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);",
+    "new": "const r = applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-dead-player-drained",
+    "file": "src/scenes/hostMagic.js",
+    "old": "roundServed(round, playerEntity, playerEntity.health > 0 ? playerSinks : null)",
+    "new": "roundServed(round, playerEntity, playerSinks)",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-word-ignored",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "        if (landed) return (foe, magic) => magic?.applySpellToPlayer(spell, harm.sl, { entity: foe.entity, sinks: {}, foe, served: true }, landed);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-damage-dropped",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "{ landed: { dmg: harm.dmg, ...harm.sv } }",
+    "new": "{ landed: { dmg: 0, ...harm.sv } }",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-welcome-keeps-the-hold",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "    welcome() {\n      clearServedLingering(entity);\n",
+    "new": "    welcome() {\n",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-closed-door-keeps-the-hold",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "    stop() {\n      clearServedLingering(entity);\n",
+    "new": "    stop() {\n",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-round-from-a-dead-socket",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "const round = live() ? readGsFx(frame) : null;",
+    "new": "const round = readGsFx(frame);",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-round-with-no-scene",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      else setServedLingering(entity, round.l);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-scene-passed-by",
+    "file": "src/scenes/gsMagicHost.js",
+    "old": "      if (door?.servedRound) door.servedRound(round);\n      else setServedLingering(entity, round.l);\n",
+    "new": "      setServedLingering(entity, round.l);\n",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-frame-unrouted",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "        else if (frame.t === 'fx') vitals.saw(frame, () => magic.rounds(frame));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells_page.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-landing-reads-no-ring",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    this._worn(M);\n    const t = M.target;\n    const L = seat.vitals;\n",
+    "new": "    const t = M.target;\n    const L = seat.vitals;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-piece-that-casts-when-used-wards",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (e?.type !== ENCHANTMENT_TYPES.CastWhenHeld) continue;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-ward-outlives-its-piece",
+    "file": "game-server/src/seatMagic.js",
+    "old": "t.activeEffects = [...t.activeEffects.filter((/** @type {any} */ a) => !a.held), ...held];",
+    "new": "t.activeEffects = [...t.activeEffects, ...held];",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-left-seat-keeps-its-ring",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const held = M.sheet && !M.seat.left ? heldWards(M.sheet, this.std()) : [];",
+    "new": "const held = M.sheet ? heldWards(M.sheet, this.std()) : [];",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-round-reads-no-ring",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (t) this._worn(M);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-ring-at-level-one",
+    "file": "game-server/src/seatMagic.js",
+    "old": "chanceValue(fx, sheet.level ?? 1)), permanent: true, held: true }",
+    "new": "chanceValue(fx, 1)), permanent: true, held: true }",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-ring-that-runs-out",
+    "file": "game-server/src/seatMagic.js",
+    "old": "chanceValue(fx, sheet.level ?? 1)), permanent: true, held: true }",
+    "new": "chanceValue(fx, sheet.level ?? 1)), roundsRemaining: 1, held: true }",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-unseen",
+    "file": "game-server/src/spells.js",
+    "old": "    if (to) this.magic?.selfCast(to, spell, level, nowMs, true);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-as-the-seats-own",
+    "file": "game-server/src/spells.js",
+    "old": "this.magic?.selfCast(to, spell, level, nowMs, true);",
+    "new": "this.magic?.selfCast(to, spell, level, nowMs);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-merged-with-its-own",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};",
+    "new": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : {};",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-saved-against",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const spell = ally ? allyCastSpell(given) : given;",
+    "new": "const spell = given;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-absorption-at-the-saves-word",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (a.kind === 'spellAbsorption' && cap.effect) Object.assign(entry, wardEntry(a.kind, cap.effect, 0));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-absorption-with-no-numbers",
+    "file": "game-server/src/seatMagic.js",
+    "old": "  if (kind === 'spellAbsorption') return { kind, chanceBase: e.chanceBase, chanceMod: e.chanceMod, chancePerLevel: e.chancePerLevel };\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-bottle-that-left-is-not-the-one-drunk",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (n(M.gone) > 0) M.gone.set(key, n(M.gone) - 1);\n    else if (n(M.owed)",
+    "new": "    if (n(M.owed)",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gone-bottle-drunk-twice",
+    "file": "game-server/src/seatMagic.js",
+    "old": "M.gone.set(key, n(M.gone) - 1);",
+    "new": "M.gone.set(key, n(M.gone));",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-held-bottle-drunk-forever",
+    "file": "game-server/src/seatMagic.js",
+    "old": "else if (n(M.owed) < n(M.bottles)) M.owed.set(key, n(M.owed) + 1);",
+    "new": "else if (n(M.owed) < n(M.bottles)) M.owed.set(key, n(M.owed));",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-any-bottle-on-trust",
+    "file": "game-server/src/seatMagic.js",
+    "old": "else if (n(M.owed) < n(M.bottles)) M.owed.set(key, n(M.owed) + 1);",
+    "new": "else if (n(M.owed) <= n(M.bottles)) M.owed.set(key, n(M.owed) + 1);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-spare-bottle-drunk-forever",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    else if (M.spare > 0) M.spare--;\n",
+    "new": "    else if (M.spare > 0) M.spare += 0;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-refusal-logged-each-time",
+    "file": "game-server/src/seatMagic.js",
+    "old": "if (M.past++ === 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank",
+    "new": "if (M.past++ >= 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-bottle-rolls-its-chance",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const ctx = bottle ? { bypassSavingThrows: true, bypassChance: true } : ally ? { allyCast: true } : {};",
+    "new": "const ctx = ally ? { allyCast: true } : {};",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-refused-bottle-wards",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (M.past++ === 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank a potion its record does not hold`);\n      return false;\n",
+    "new": "      if (M.past++ === 0) this.log(`spells: ${seat.name ?? '?'} in ${this.room} drank a potion its record does not hold`);\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-bottle-that-left-uncounted",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      M.gone.set(key, (M.gone.get(key) ?? 0) + left - matched);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-trusted-bottle-never-matched",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const matched = Math.min(left, M.owed.get(key) ?? 0);",
+    "new": "const matched = 0;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-matched-bottle-still-owed",
+    "file": "game-server/src/seatMagic.js",
+    "old": "M.owed.set(key, (M.owed.get(key) ?? 0) - matched);",
+    "new": "M.owed.set(key, M.owed.get(key) ?? 0);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-granted-bottle-stays-spare",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (M.sheet) M.spare = Math.max(0, M.spare - came);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-pack-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (sheet) this._pack(M, bottlesOf(sheet));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-stack-is-one-bottle",
+    "file": "game-server/src/seatMagic.js",
+    "old": "(Number.isInteger(it.stackCount) && it.stackCount > 0 ? it.stackCount : 1));\n  }\n  return out;",
+    "new": "1);\n  }\n  return out;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-report-names-no-bottle",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-magic-follows-no-report",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    magic?.of(seat, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-grant-is-no-spare",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    this.room.spells?.magic?.granted(seat, n, this.room.nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-bottle-of-no-recipe",
+    "file": "src/net/gsWire.js",
+    "old": "Number.isInteger(k) && k !== 0 && /** @type {number} */ (k) >= -0x80000000",
+    "new": "Number.isInteger(k) && /** @type {number} */ (k) >= -0x80000000",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-a-recipe-past-its-range",
+    "file": "src/net/gsWire.js",
+    "old": "/** @type {number} */ (k) <= 0x7fffffff;",
+    "new": "/** @type {number} */ (k) <= Infinity;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-too-many-bottles",
+    "file": "src/net/gsWire.js",
+    "old": "poured.length > DECLARES_PER_REPORT || !poured.every(recipe)",
+    "new": "!poured.every(recipe)",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-wire-the-bottles-dropped",
+    "file": "src/net/gsWire.js",
+    "old": "p: poured.slice(), g: claims",
+    "new": "p: [], g: claims",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-bottle-untold",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "    if (Number.isInteger(recipe) && recipe !== 0 && poured.length < DECLARES_PER_REPORT) poured.push(recipe);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-bottle-with-no-recipe-told",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "Number.isInteger(recipe) && recipe !== 0 && poured.length",
+    "new": "Number.isInteger(recipe) && poured.length",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-a-bottle-lost-with-its-send",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      poured.unshift(...bottles);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-last-rooms-bottle",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "      drunk.length = 0;\n      poured.length = 0;\n",
+    "new": "      drunk.length = 0;\n",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-page-the-recipe-left-out",
+    "file": "src/scenes/gsVitalsHost.js",
+    "old": "...(bottles.length ? { p: bottles } : {}), ",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_vitals.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-the-riders-ward-unseen",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      if (rider) applySpell(rider, castingLevel(M.sheet), M.target, this._sinks({ dmg: 0, m: 0, f: 0 }), this.rolls, null, { bypassSavingThrows: true, bypassChance: true, powerCast: true });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-gift-carries-the-rider",
+    "file": "game-server/src/seatMagic.js",
+    "old": "const rider = ally || bottle || !seat.sheet ? null : signatureSelfWard(seat.sheet, given);",
+    "new": "const rider = bottle || !seat.sheet ? null : signatureSelfWard(seat.sheet, given);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-rider-with-no-ward-of-the-spells-own",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (!mine.length && !dispels && !rider) return;\n",
+    "new": "    if (!mine.length && !dispels) return;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-rider-on-any-spell",
+    "file": "src/systems/arcanePowers.js",
+    "old": "  if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine || spell.rangeType !== 0) return null;",
+    "new": "  if (mine !== 'hierophant') return null;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-a-rider-on-a-cast-at-another",
+    "file": "src/systems/arcanePowers.js",
+    "old": "  if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine || spell.rangeType !== 0) return null;",
+    "new": "  if (mine !== 'hierophant' || !isSignatureSpell(spell) || spell.path !== mine) return null;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFOESPELLS-a-rejoined-seat-told-nothing",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (fx.length) seat.send?.({ t: 'fx', l: fx });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFOESPELLS-a-rejoined-seats-frames-go-to-the-old",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    // the rounds' words follow the seat that is here\n    M.seat = seat;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFOESPELLS-the-welcome-says-nothing-of-a-hold",
+    "file": "game-server/src/seats.js",
+    "old": "    if (served) room.foes.spells?.magic?.welcomed(seat);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playbots.test.js"
+    ]
+  },
+  {
+    "name": "GSFOESPELLS-a-touch-at-nobody-refused",
+    "file": "game-server/src/spells.js",
+    "old": "      if (!f) return { landed: 0 };\n",
+    "new": "      if (!f) return this._refuse(s, 'past reach');\n",
+    "tests": [
+      "test/server/gameserver_spells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-no-step-is-the-pages-own",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    return this.paralysed(seat) && !(atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat));",
+    "new": "    return this.paralysed(seat);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-held-seat-walks-on",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    return this.paralysed(seat) && !(atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat));",
+    "new": "    return this.paralysed(seat) && atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat);",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-moment-short",
+    "file": "game-server/src/seatMagic.js",
+    "old": "!(atMs <= this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat))",
+    "new": "!(atMs < this.seats.get(keyOf(seat)).heldAt + holdGraceMs(seat))",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-no-bound",
+    "file": "game-server/src/seatMagic.js",
+    "old": "  return Math.min((seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS, HOLD_GRACE_MAX_MS);",
+    "new": "  return (seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-the-measure-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": "(seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS",
+    "new": "HOLD_GRACE_TRIP_MS + HOLD_MARGIN_MS",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-measure-of-nought-unread",
+    "file": "game-server/src/seatMagic.js",
+    "old": "(seat?.lagMs ?? HOLD_GRACE_TRIP_MS)",
+    "new": "(seat?.lagMs || HOLD_GRACE_TRIP_MS)",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-no-batch-on-its-way",
+    "file": "game-server/src/seatMagic.js",
+    "old": "(seat?.lagMs ?? HOLD_GRACE_TRIP_MS) + HOLD_MARGIN_MS, HOLD_GRACE_MAX_MS",
+    "new": "(seat?.lagMs ?? HOLD_GRACE_TRIP_MS), HOLD_GRACE_MAX_MS",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-the-most-raised",
+    "file": "game-server/src/seatMagic.js",
+    "old": "export const HOLD_GRACE_MAX_MS = 400;",
+    "new": "export const HOLD_GRACE_MAX_MS = 4000;",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-held-seat-held-anew",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (free && this.paralysed(seat)) M.heldAt = nowMs;\n",
+    "new": "    if (this.paralysed(seat)) M.heldAt = nowMs;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-the-landing-not-noted",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    if (free && this.paralysed(seat)) M.heldAt = nowMs;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-the-body-asks-with-no-time",
+    "file": "game-server/src/seats.js",
+    "old": "    seat.shadow.held = (atMs) => room.foes?.spells?.magic?.stilled(seat, atMs) === true;\n",
+    "new": "    seat.shadow.held = () => room.foes?.spells?.magic?.stilled(seat) === true;\n",
+    "tests": [
+      "test/server/gameserver_foespells.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-asked-by-the-step",
+    "file": "game-server/src/shadow.js",
+    "old": "const input = this.held?.(b.at ?? nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "new": "const input = this.held?.(nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-asked-with-no-time",
+    "file": "game-server/src/shadow.js",
+    "old": "const input = this.held?.(b.at ?? nowMs) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "new": "const input = this.held?.(b.at) ? inputOf(0, 0, 0) : inputOf(forward, strafe, bits);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-free-batch-asked-by-the-step",
+    "file": "game-server/src/shadow.js",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-free-batch-asked-with-no-time",
+    "file": "game-server/src/shadow.js",
+    "old": "const most = this.held?.(b.at ?? nowMs) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "new": "const most = this.held?.(b.at) ? AHEAD_FLAG_M : FREE_M_PER_S * (AHEAD_WINDOW_MS / 1000);",
+    "tests": [
+      "test/server/gameserver_shadow.test.js"
+    ]
+  },
+  {
+    "name": "GSFS-grace-a-slow-line-put-back",
+    "file": "game-server/src/seatMagic.js",
+    "old": "export const HOLD_GRACE_TRIP_MS = 200;",
+    "new": "export const HOLD_GRACE_TRIP_MS = 0;",
+    "tests": [
+      "test/tooling/playbots.test.js"
+    ]
+  }
+]

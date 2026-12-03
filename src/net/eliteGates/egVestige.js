@@ -22,6 +22,7 @@
 // and THE PAIR LAW every Accord but Shield-Hymn is read by (egAccordMates), declared once here beside egHymnOf.
 
 import { egBridgeAhead, EG_SB_MS } from './egSpanLaw.js'; // AUDIT EG III: Spirebridge's gap and its time (a leaf)
+import { HIT_KINDS } from '../gate/gateBrain.js';
 
 export const EG_V_FAMILIES = Object.freeze(['stone', 'blade', 'hunt', 'arcana', 'fellowship']);
 export const EG_V_FAMILY_NAMES = Object.freeze({
@@ -497,6 +498,22 @@ export const egVOf = (vs, key) => {
   const r = egRankOf(vs, key);
   return r ? EG_V_BY_KEY[key].v[r - 1] : 0;
 };
+/**
+ * A BLOW OF THE HOLDER'S ON A SPIRE BODY: `d` what the game's own law dealt, `r` its kind (net/gate/gateBrain.js
+ * HIT_KINDS). Searing Edge's fire on a melee blow (whole: every body of the Spire is the relay's, which keeps no
+ * element, and its stand-in takes fire whole), then Momentum's `stacks` on that body (its rank's cap at most), Bloodied
+ * Fury while `low` (under half the holder's health), Overcharge on a spell. The holder's page lays it on its own number;
+ * where the game server rolls the blow, the relay lays it on the roll (server/src/egBlows.js). Pure.
+ * @param {number[][]} vs @param {number} d @param {number} r @param {{ stacks?: number, low?: boolean }} [o]
+ */
+export function egHolderBlow(vs, d, r, { stacks = 0, low = false } = {}) {
+  let x = d;
+  if (r === HIT_KINDS.Melee) x += egVOf(vs, 'searing');
+  x *= 1 + EG_MOMENTUM_STEP * Math.min(stacks, egVOf(vs, 'momentum'));
+  if (low) x *= 1 + egVOf(vs, 'bloodied');
+  if (r === HIT_KINDS.Spell) x *= 1 + egVOf(vs, 'overcharge');
+  return x;
+}
 /** The families resonating for a member (three different Vestiges of one family). */
 export function egResonance(vs) {
   const by = {};

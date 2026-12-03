@@ -28,6 +28,22 @@ export const staffEventIdOf = (key) => (typeof key === 'string' && STAFF_EVENT_K
 
 /** The events live at once (the hub's book). */
 export const STAFF_EVENTS_MAX = 4;
+
+/** An Abyss Dungeon an Admin raises now (server/src/staffWorld.js): a lane, and a region on it. The census's pick, as
+ *  the hub's own director picks, unless one is named; -1 the lane's great cities. */
+export const ABYSS_BY_CENSUS = -2;
+/** The world's lanes and regions as the shape bounds them (net/wire.js SITE_EVENT_LANES, REGION_NAMES - the hub holds
+ *  each lane and region to its own law); this file imports nothing. */
+const ABYSS_LANES = 10;
+const ABYSS_REGIONS = 71;
+/** An Abyss request's shape `{ ln, rg }` - the sevent order's `ev` when its `op` is `abyss` - or null. @param {any} ask */
+export function staffAbyssAsk(ask) {
+  if (!ask || typeof ask !== 'object' || Object.keys(ask).some((key) => key !== 'ln' && key !== 'rg')) return null;
+  const { ln: lane, rg: region } = ask;
+  if (!Number.isSafeInteger(lane) || lane < 0 || lane >= ABYSS_LANES) return null;
+  if (!Number.isSafeInteger(region) || region < ABYSS_BY_CENSUS || region >= ABYSS_REGIONS) return null;
+  return { ln: lane, rg: region };
+}
 /** The kinds one event may mix. */
 export const STAFF_EVENT_KINDS_MAX = 12;
 /** A kind's number: MobileTypes' (0-42 the monsters, 128-145 the classes) and any an expansion registers past them
@@ -410,6 +426,61 @@ export function foldStaffWord(led, e, acct, name, w, nowMs) {
   }
   return out;
 }
+
+/**
+ * Which part of the event a foe the game server killed was (net/eventKillLaw.js, whose roles are 0 for one of the
+ * pack and 1 for a chief by the server's own mark): `boss` its mini boss, of the event's boss kind and on the
+ * health staff typed where they typed one; `pack` one of its monsters; null any other foe. A foe its page alone
+ * calls the chief is neither. @param {StaffEvent} e @param {{ r: number, t: number, h: number }} kill
+ */
+export function staffKillPart(e, kill) {
+  if (kill.r === 1) return kill.t === e.b && (e.hp < 1 || kill.h >= e.hp - 1) ? 'boss' : null;
+  return kill.r === 0 && e.mt.includes(kill.t) ? 'pack' : null;
+}
+
+/**
+ * One kill by the game server folded in, where its kills alone are credited: a monster's death on the meter, as
+ * far as the event's total, and on its killer's own count; the mini boss's fall once it is called. No pace bounds
+ * it: the server saw each one die. A death that was no blow of the account's (`nb`) is on the meter and on no
+ * account. Answers what moved.
+ * @param {StaffEventLedger} led @param {StaffEvent} e @param {{ r: number, t: number, h: number, a: string, nb?: number }} kill @param {number} nowMs
+ */
+export function foldStaffKill(led, e, kill, nowMs) {
+  const out = { credited: 0, boss: false };
+  const part = led.ended ? null : staffKillPart(e, kill);
+  if (!part) return out;
+  const own = kill.nb === 1 ? null : kill.a;
+  if (part === 'boss') {
+    if (!led.bd || led.bk) return out;
+    led.bu = 1;
+    led.bk = 1;
+    led.bossN++;
+    out.boss = true;
+    if (led.fellAt === undefined) {
+      led.fellAt = nowMs;
+      if (own) led.kb = own;
+    }
+    return out;
+  }
+  if (led.n >= e.n) return out;
+  led.n++;
+  out.credited = 1;
+  const known = own && (led.a[own] || Object.keys(led.a).length < STAFF_EVENT_ACCOUNTS_MAX);
+  if (known) {
+    const rec = (led.a[own] ??= { nm: '', n: 0, s: 0, last: 0, t: 0, tAt: 0, h: 0 });
+    rec.n++;
+    rec.h = (rec.h ?? 0) + 1;
+  }
+  if (staffBossCall(led, e)) out.boss = true;
+  return out;
+}
+
+/**
+ * A player's word as the ledger reads it where the game server's kills alone are credited: who is here, the
+ * strike and that the boss stands, and no death, no kill of its own and no fall.
+ * @template {{ n: number, h?: number, bk?: number }} W @param {W} w @returns {W}
+ */
+export const staffWordUnderServer = (w) => ({ ...w, n: 0, h: 0, bk: 0 });
 
 /** Is the event done by its ledger - its boss fell and it ends there, or every monster fell and no boss stands? Answers
  *  the end's word, or null. @param {StaffEventLedger} led @param {StaffEvent} e */

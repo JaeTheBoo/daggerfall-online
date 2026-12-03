@@ -49,6 +49,13 @@ front door (and a door a Lock spell locked), `src/scenes/dungeonContext.js` at a
 crate. A lock of 20 or more stays magically held, as DFU's. An opened dungeon door goes out on the shared change seam, so
 peers see it open.
 
+In a room the game server runs, a front door opened is told up as a `deed` frame, with the picks it snapped. The
+server counts Lockpicking for it once a door (`game-server/src/seatDeeds.js`), and only for a door the game’s files
+hold in that street (`game-server/src/frontDoors.js`): a town of MAPS.BSA by its region and name, standing in the
+seat’s cell, and a record its block holds on the town’s grid. The grid is read from MAPS.BSA and from a town pack’s
+layout, and a block a pack replaces is bounded by an RMB block’s 32 records. A made-up door earns nothing. Past the
+Bay the server holds no town’s blocks: a door there is the page’s word, in a cell off the Bay’s map.
+
 ## Rules
 
 - A lock needs a Lockpick, and a snapped pick is spent (the owner).

@@ -45,6 +45,8 @@ import {
 import { playerEntity } from '../characters/playerEntity.js';
 import { randomEpitaph } from '../systems/gravestoneLore.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
+import { searchAsks, searchToldOf } from '../systems/stockLists.js';
+import { searchAwayText } from './searchRoom.js';
 import { silverFindAt } from '../systems/silverFinds.js';
 import { worldMinutes, sharedClockOn } from '../systems/worldTick.js';
 import { isCellRoom } from '../net/wire.js';
@@ -152,9 +154,27 @@ export function createSearchParty(host) {
       setMidScreenText(searchedText(key));
       return true;
     } // GRAVE-PARTY: and by whom, a partymate's
+    // where a server stocks, what the stone gives up is the server's word: the press waits for it, and is made again
+    const stone = Number(g.key);
+    const source =
+      Number.isInteger(stone) && stone >= 0
+        ? /** @type {const} */ ({ k: 'search', i: stone, sk: 'tombstone', gy: 1 })
+        : null;
+    if (
+      source &&
+      searchAsks(
+        key,
+        source,
+        () => activateGrave(g, mode),
+        () => setMidScreenText(searchAwayText()),
+      )
+    )
+      return true;
+    const told = searchToldOf(key);
     markSearched(key, now);
-    owe(row); // GRAVE-PARTY: the cell hears it - my party's games lock the stone
-    const outcome = rollSearchOutcome({ graveyard: true });
+    // the server's find is the searcher's own, so it locks no stone for the party: each of them searches for itself
+    if (!told) owe(row); // GRAVE-PARTY: the cell hears it - my party's games lock the stone
+    const outcome = rollSearchOutcome({ graveyard: true, served: told });
     const level = effectiveLevel(playerEntity);
     let rows,
       onClose = null;
@@ -184,13 +204,17 @@ export function createSearchParty(host) {
         }
       };
     } else if (outcome === 'loot') {
-      const items = mintSearchFind('tombstone', {
-        level,
-        gender: playerEntity.gender,
-        tier: dungeonRarityTier(18),
-        family: dungeonFamily(18),
-        luck: liveStat(playerEntity, 'luck'),
-      }); // a Cemetery's tier and family (DFRegion.DungeonTypes 18)
+      const items = mintSearchFind(
+        'tombstone',
+        {
+          level,
+          gender: playerEntity.gender,
+          tier: dungeonRarityTier(18),
+          family: dungeonFamily(18),
+          luck: liveStat(playerEntity, 'luck'),
+        },
+        told?.items ?? null,
+      ); // a Cemetery's tier and family (DFRegion.DungeonTypes 18)
       rows = searchMessage('tombstone', 'loot');
       onClose = () => {
         const pile = droppedLoot.dropPile(items, dropFeet(), `${playerTravelPixel().x},${playerTravelPixel().y}`);

@@ -72,10 +72,11 @@ test('MODS-ONLINE-2: every vendored mod is classified, and the only keys the lan
   // value the port ships - the room's floor is the mod's own floor, not
   // a number invented here; the port's own default where it ships one
   // (WEAR-VANILLA: Roleplay Realism's equipDamage, which the mod ships on).
-  // ONE KEY IS FORCED PAST ITS DEFAULT, BY NAME, and to a value the mod
+  // TWO KEYS ARE FORCED PAST THEIR DEFAULTS, BY NAME, and to values the mod
   // itself offers: LANDFORM3's rivers (Mac: "Yes rivers should be
-  // online") - the room holding the shipped off would have no rivers.
-  const PAST_DEFAULT = { 'roads-hazelnut': { RiversAndStreams: true } };
+  // online") - the room holding the shipped off would have no rivers - and
+  // Refined Training's intensive session, which the realm judges and pays.
+  const PAST_DEFAULT = { 'roads-hazelnut': { RiversAndStreams: true }, 'roleplay-realism': { 'RefinedTraining.intensiveTraining': true } };
   for (const [vendor, keys] of Object.entries(ONLINE_ROOM_MOD_KEYS)) {
     for (const [key, value] of Object.entries(keys)) {
       const def = MOD_SETTINGS[vendor]?.keys?.[key];
@@ -100,7 +101,7 @@ test('MODS-ONLINE-4: every mod switch is the player\'s online, except the forty-
   // The whole shelf, counted, so a mod quietly re-forced shows up as a
   // number rather than as a player's complaint.
   const forced = Object.values(ONLINE_ROOM_MOD_KEYS).reduce((n, keys) => n + Object.keys(keys).length, 0);
-  assert.equal(forced, 48, 'the lane forces forty-eight mod switches in the whole shelf');   // DEX0: Daggerfall Enemy Expansion's Enabled - the host's foes are the party's   // WOD-PEAKS: and World of Daggerfall's Mountains, off - the spires level the ground and stand rock   // LANDFORM3: Basic Roads' RiversAndStreams, the rivers cut into the land   // IT1: Immersive Travel's Enabled (its carriages stand at the gates) and its DisableNormalTravel held off (the map's trips stay walked)   // TRAVEL-ONLINE: Travel Options' Enabled and its two journey dials - no instant travel online; AUDIT T1: and its ports rule   // WD3: Beautiful Villages' and Beautiful Cities' Enabled - the towns themselves   // RAID2: World Events - Raiding Parties' Enabled, the world's raids   // OH-A: Ocean Holes' three - its switch, the pits' rate and the seafloor hole's size (the fifth floor)   // DW-D: Iliac Puddle No More's thirteen - the sea and its depth (the fourth floor), the deep's foes and loot, its swim and breath rules   // MODS-ONLINE-5: one ruleset per room - RR's six combat overrides and its intensive training   // RRI1/RR1 (merged 2026-09-23): five of Roleplay & Realism: Items' (the items that change hands) and two of Roleplay & Realism's (the location, the host's foes)   // WOD1: World of Daggerfall's Enabled, the second floor
+  assert.equal(forced, 50, 'the lane forces fifty mod switches in the whole shelf');   // DEX0: Daggerfall Enemy Expansion's Enabled - the host's foes are the party's   // WOD-PEAKS: and World of Daggerfall's Mountains, off - the spires level the ground and stand rock   // LANDFORM3: Basic Roads' RiversAndStreams, the rivers cut into the land   // IT1: Immersive Travel's Enabled (its carriages stand at the gates) and its DisableNormalTravel held off (the map's trips stay walked)   // TRAVEL-ONLINE: Travel Options' Enabled and its two journey dials - no instant travel online; AUDIT T1: and its ports rule   // WD3: Beautiful Villages' and Beautiful Cities' Enabled - the towns themselves   // RAID2: World Events - Raiding Parties' Enabled, the world's raids   // OH-A: Ocean Holes' three - its switch, the pits' rate and the seafloor hole's size (the fifth floor)   // DW-D: Iliac Puddle No More's thirteen - the sea and its depth (the fourth floor), the deep's foes and loot, its swim and breath rules   // MODS-ONLINE-5: one ruleset per room - RR's six combat overrides and its intensive training   // RRI1/RR1 (merged 2026-09-23): five of Roleplay & Realism: Items' (the items that change hands) and two of Roleplay & Realism's (the location, the host's foes)   // WOD1: World of Daggerfall's Enabled, the second floor
   // MODS-ONLINE-4 (Mac: "What about player balance?"): the two GROUND
   // switches, and the three that spend somebody else's evening - the
   // host's dungeon foes (meaner monsters, the overhaul) and a roll that
@@ -306,12 +307,12 @@ test('MODS-ONLINE-3 by execution: the survival system writes only its own entity
   assert.notEqual(JSON.stringify(mine), JSON.stringify(body()), 'and they really did land on mine');
 });
 
-test('MODS-ONLINE-5: one ruleset per room - the reason PCAAO is forced whole forces RR\'s six combat overrides the same way, and intensive training is forced OFF because the shared clock would hand its +4 out for free', () => {
+test('MODS-ONLINE-5: one ruleset per room - the reason PCAAO is forced whole forces RR\'s six combat overrides the same way, and intensive training is forced on, since the realm prices the session and raises the skill itself', () => {
   const rr = ONLINE_ROOM_MOD_KEYS['roleplay-realism'];
   for (const k of ['advancedArchery', 'weaponSpeed', 'weaponMaterials', 'encumbranceEffects']) assert.equal(onlineForcedModSetting('roleplay-realism', k, '?online=1'), true, `${k} is the room's, at the mod's own default`);
   assert.equal(onlineForcedModSetting('roleplay-realism', 'equipDamage', '?online=1'), false, 'WEAR-VANILLA: the armour x5 is the room\'s, forced off (the port\'s default)');
   assert.equal(onlineForcedModSetting('roleplay-realism', 'classicStrengthDamageBonus', '?online=1'), false, 'the classic bonus ships off and stays off');
-  assert.equal(onlineForcedModSetting('roleplay-realism', 'RefinedTraining.intensiveTraining', '?online=1'), false, 'CLOCK-REFUSAL: the four days would not pass');
+  assert.equal(onlineForcedModSetting('roleplay-realism', 'RefinedTraining.intensiveTraining', '?online=1'), true, 'the realm judges an intensive session');
   for (const k of ['bandaging', 'climbingRestriction', 'loanAmountPerLevel', 'shipPorts', 'bedSleeping', 'underworldExpulsion', 'EnhancedRiding.TrampleCivilians', 'RefinedTraining.variableTrainingPrice']) assert.equal(onlineForcedModSetting('roleplay-realism', k, '?online=1'), undefined, `${k} stays the player's - it reaches nobody`);
   assert.equal(Object.keys(rr).length, 9);
   assert.equal(Object.keys(ONLINE_ROOM_MOD_KEYS.pcaao).length, 1, 'PCAAO is forced whole through its one switch - the precedent');

@@ -56,19 +56,20 @@ export function raidReceiptValid(c) {
   if (!Number.isInteger(c.y) || c.y < 0 || c.y >= RAID_TYPES) return false;
   if (!Number.isSafeInteger(c.i) || !Number.isSafeInteger(c.e)) return false;
   if (c.e <= c.i || c.e - c.i > RAID_RECEIPT_TTL_S) return false;
-  return true;
+  return c.v === undefined || c.v === 1;
 }
 
 /**
- * MINT - the relay's half. With no key the receipt goes out unsigned (`w1.<body>.`).
- * @param {{w: string, s: string, c: number, y: number}} what
+ * MINT - the relay's half. With no key the receipt goes out unsigned (`w1.<body>.`). `v` 1 where the game server saw
+ * the account strike one of the raid's party (server/src/raidKills.js raidStrikeSeen).
+ * @param {{w: string, s: string, c: number, y: number, v?: 1}} what
  * @param {CryptoKey|null} privateKey an Ed25519 private key (net/gate/gateReceipt.js importReceiptKey), or null for none
  * @param {{subtle: SubtleCrypto, nowS: number}} env
  * @returns {Promise<string>}
  */
-export async function mintRaidReceipt({ w, s, c, y }, privateKey, { subtle, nowS }) {
+export async function mintRaidReceipt({ w, s, c, y, v }, privateKey, { subtle, nowS }) {
   if (!Number.isSafeInteger(nowS)) throw new TypeError('mintRaidReceipt needs an integer epoch-seconds clock');
-  const claims = { w, s, c, y, i: nowS, e: nowS + RAID_RECEIPT_TTL_S };
+  const claims = { w, s, c, y, i: nowS, e: nowS + RAID_RECEIPT_TTL_S, ...(v === 1 ? { v } : {}) };
   if (!raidReceiptValid(claims)) throw new TypeError('mintRaidReceipt refused a claim set it could not verify');
   const body = _b64url.encode(enc.encode(JSON.stringify(claims)));
   if (!privateKey) return `${RAID_RECEIPT_V}.${body}.`;

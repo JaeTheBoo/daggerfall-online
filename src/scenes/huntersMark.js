@@ -33,9 +33,11 @@ import { BOUNTY_QUEST_PREFIX } from '../systems/bounty/bountyJournal.js';
 import { giveBossTraits } from '../systems/bossTraits.js';
 import { promoteEliteFoe, withdrawEliteLoot } from '../systems/eliteFoes.js';
 import { huntMarkTraits } from '../systems/hunt/namedMark.js'; // HUNTERS-MARK-II: the week's traits, one home - a mate reads the mark off them
-import { addGoldPieces } from '../systems/inventory.js';
+import { addGoldPieces, addItem } from '../systems/inventory.js';
 import { registerModSaveData } from '../systems/modSaveData.js';
-import { giveTrophy, trophyTitle, trophyItemName } from '../systems/hunt/trophies.js';
+import { mintTrophy, trophyTitle, trophyItemName } from '../systems/hunt/trophies.js';
+import { noteGathered } from '../systems/hunt/gatheredLog.js';
+import { servedReward, rewardGold } from '../systems/spoilHome.js';
 import { t } from '../systems/textManager.js';
 import { accountHunt } from '../net/accountClient.js';
 import { appStorage } from '../systems/appStorage.js';
@@ -211,14 +213,34 @@ export function createHuntersMark(deps) {
   }
   function pay(/** @type {any} */ p) {
     const entity = deps.entity();
-    addGoldPieces(entity, p.gold);
-    giveTrophy(entity, p.foe, { nameIndex: p.nameIndex, day: Math.floor(wallNow() / 86_400_000) });
-    deps.hunt?.saved?.();
+    const day = Math.floor(wallNow() / 86_400_000);
+    // the purse and the trophy: the home's roll where it holds the rules, earned by the mark's kill the game server saw
+    const local = () => {
+      const trophy = mintTrophy(p.foe, { nameIndex: p.nameIndex });
+      return [{ kind: 'gold', gold: p.gold }, ...(trophy ? [{ kind: 'item', item: trophy }] : [])];
+    };
+    const give = (/** @type {any} */ q) => {
+      if (q.kind === 'gold') addGoldPieces(entity, q.gold, rewardGold('bounty', q, p.id));
+      else if (q.item && entity) {
+        addItem((entity.items ??= []), q.item);
+        noteGathered('trophies', p.foe, day);
+      }
+    };
+    const ls = servedReward('mark', p.id, local, {}, give);
     const region = deps.regionAt?.(p.town.px, p.town.py);
     book?.report(p.id, Number.isInteger(region) ? region : null);
     done.add(p.week);
     held = null;
     pack = null;
+    if (Array.isArray(ls)) paid(p, ls);
+    else void ls.then((got) => paid(p, got));
+  }
+  /** The mark's notice, for what its purse and trophy came to. @param {any} p @param {any[]} ls */
+  function paid(p, ls) {
+    const gold = ls.reduce((n, q) => n + (q.kind === 'gold' ? q.gold : 0), 0);
+    // a mark the home refused gives nothing, as a receipt's refused spoils do
+    if (!ls.length) return deps.repaint();
+    deps.hunt?.saved?.();
     deps.notice({
       title: t('hunt.mark.paidTitle', 'Named Beast Slain'),
       heading: p.title,
@@ -229,7 +251,7 @@ export function createHuntersMark(deps) {
         { title: p.title, town: p.town.name },
       ),
       reward: {
-        gold: t('hunt.mark.gold', '{gold} gold pieces', { gold: p.gold }),
+        gold: t('hunt.mark.gold', '{gold} gold pieces', { gold }),
         item: trophyItemName(p.foe, p.nameIndex),
         tier: t('hunt.mark.trophy', 'A mounted trophy'),
         colour: cssRgba(TITLE_RGBA.huntlegend),
@@ -239,7 +261,7 @@ export function createHuntersMark(deps) {
     deps.say(
       t('hunt.mark.paidLine', 'Named beast slain: {title}. +{gold} gold and its trophy.', {
         title: p.title,
-        gold: p.gold,
+        gold,
       }),
     );
     deps.repaint();

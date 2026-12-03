@@ -1007,8 +1007,8 @@
   {
     "name": "AUDITSEATS-G5-world-kind",
     "file": "src/scenes/world.js",
-    "old": "d: r.dmg, r: siegeBlowKind(by) });",
-    "new": "d: r.dmg, r: 0 });",
+    "old": "d: r.dmg > 0 ? r.dmg : 0, r: siegeBlowKind(by), way: sw, off });",
+    "new": "d: r.dmg > 0 ? r.dmg : 0, r: 0, way: sw, off });",
     "tests": [
       "test/net/audit_seats_client.test.js"
     ]

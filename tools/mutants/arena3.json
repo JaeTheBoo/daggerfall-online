@@ -211,7 +211,7 @@
   {
     "name": "ARENA3-COLLECT-UNPAID",
     "file": "src/scenes/arena/arenaGate.js",
-    "old": "          addGold(P, r.gold);\n          say(B.paid(r.gold));",
+    "old": "          addGold(P, r.gold, 'wager');\n          say(B.paid(r.gold));",
     "new": "          say(B.paid(r.gold));",
     "tests": [
       "test/systems/arena/arena3_book.test.js"

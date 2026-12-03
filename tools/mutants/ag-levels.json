@@ -1,0 +1,506 @@
+[
+  {
+    "name": "LV-tongue-door-shut",
+    "file": "src/systems/tongueDoor.js",
+    "old": "  if (!heldOf || !serverCounts(lang) || !deedServed()) return false;",
+    "new": "  return false;",
+    "tests": [
+      "test/systems/tonguedoor.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-door-five",
+    "file": "src/systems/tongueDoor.js",
+    "old": "  if (!heldOf || !serverCounts(lang) || !deedServed()) return false;",
+    "new": "  if (!heldOf || !deedServed()) return false;",
+    "tests": [
+      "test/systems/tonguedoor.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-calm-unshown",
+    "file": "src/scenes/hostCombat.js",
+    "old": "    if (!calmed) return;\n    ai.isHostile = false;",
+    "new": "    if (!calmed) return;",
+    "tests": [
+      "test/systems/tonguedoor.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-reach",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "  if (!(far <= TONGUE_REACH_M)) return declined(seat, 'a meeting with a foe out of its sight');",
+    "new": "",
+    "tests": [
+      "test/systems/tonguedoor.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-led",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "  if (!f.led) return declined(seat, 'a meeting with a foe the server senses itself');",
+    "new": "",
+    "tests": [
+      "test/systems/tonguedoor.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-once",
+    "file": "game-server/src/seatSenses.js",
+    "old": "  if (f.met?.has(keyOf(seat))) return false;",
+    "new": "",
+    "tests": [
+      "test/systems/tonguedoor.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-kind",
+    "file": "src/net/gsDeedLaw.js",
+    "old": "export const DEED_KINDS = Object.freeze(['pp', 'tk', 'pl', 'dr', 'tg']);",
+    "new": "export const DEED_KINDS = Object.freeze(['pp', 'tk', 'pl', 'dr']);",
+    "tests": [
+      "test/systems/tonguedoor.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-tongue-answer-roll",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    seat.send?.({ t: 'deed', k: 'tg', q: d.q, ok: r?.calmed ? 1 : 0, ...(r ? { s: r.lang } : { no: 1 }) });",
+    "new": "    seat.send?.({ t: 'deed', k: 'tg', q: d.q, ok: 0, no: 1 });",
+    "tests": [
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-party-none",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  const p = unstruck ? 1 : partyOfKill(seat, f, nowMs);",
+    "new": "  const p = 1;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-kin-any",
+    "file": "game-server/src/seatEvents.js",
+    "old": "filter((a) => a !== seat.account && kin.has(a))",
+    "new": "filter((a) => a !== seat.account)",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-assist-none",
+    "file": "game-server/src/foes.js",
+    "old": "    tellAssists(this.bodies ?? [], seat, f, nowMs, rg);",
+    "new": "    void tellAssists;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-assist-killer",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    if (seat === killer || !seat?.events) continue;",
+    "new": "    if (!seat?.events) continue;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-assist-old",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    if (!strikers.includes(seat.account)) {",
+    "new": "    if (!seat.account) {",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-feed-party",
+    "file": "game-server/src/homeFeed.js",
+    "old": "      if (ev.p !== undefined) rec.p = ev.p;",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-feed-assist",
+    "file": "game-server/src/homeFeed.js",
+    "old": "      if (ev.as === 1) rec.as = 1;",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-law-party",
+    "file": "src/net/realm/killRenown.js",
+    "old": "  if (ev.p !== undefined && !(Number.isSafeInteger(ev.p) && ev.p >= 2 && ev.p <= RENOWN_PARTY_COUNT_MAX)) return false;",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-assist-kill",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  if (ev.k === 'kill' && ev.as === 1) return [];",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/gameserver_killrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-home-parties",
+    "file": "server/src/characterHome.js",
+    "old": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, parties, regions);",
+    "new": "      renownKills((path, body) => vaultAsk(this.env, path, body), h, kills, [], regions);",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-told-parties",
+    "file": "server/src/homeSkills.js",
+    "old": "...(p.some((n) => n > 1) ? { p } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-vault-unpriced",
+    "file": "server-account/src/renownServed.js",
+    "old": "renownPartyXp(renownKillXp(lv, renown), p?.[i] ?? 1)",
+    "new": "renownKillXp(lv, renown)",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-report-bound",
+    "file": "server-account/src/renownServed.js",
+    "old": "{ character: id, xp, rid, hourly: false }",
+    "new": "{ character: id, xp, rid }",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-hour-bound",
+    "file": "server-account/src/renownTracks.js",
+    "old": "CASE WHEN ?9 = 0 THEN ?3 WHEN renown_hour >= ?6",
+    "new": "CASE WHEN renown_hour >= ?6",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-renown-parties-shape",
+    "file": "server-account/src/renownServed.js",
+    "old": "  if (!killPartiesOk(p, l.length) || !killRegionsOk(g, l.length)) return { error: 'body' };",
+    "new": "  if (!killRegionsOk(g, l.length)) return { error: 'body' };",
+    "tests": [
+      "test/server/homerenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-lesson-let-through",
+    "file": "server/src/homeSkills.js",
+    "old": "skillsHeldBy(modes) && k === 'lesson'",
+    "new": "skillsHeldBy(modes) && k === 'never'",
+    "tests": [
+      "test/server/homelessons.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-lesson-door",
+    "file": "server/src/characterHome.js",
+    "old": "      if (lessonUnowed(ownModesNow(this.env), m.k)) return no('lesson');",
+    "new": "      void lessonUnowed;",
+    "tests": [
+      "test/server/homelessons.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-kill-none",
+    "file": "game-server/src/foes.js",
+    "old": "    const rg = regionOfLevel(this.level);",
+    "new": "    const rg = null;",
+    "tests": [
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-cell-middle",
+    "file": "game-server/src/killRegion.js",
+    "old": "    const x = Number(cell[1]) * WORLD_CELL + WORLD_CELL / 2;",
+    "new": "    const x = Number(cell[1]);",
+    "tests": [
+      "test/server/levels_eventrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-bound",
+    "file": "game-server/src/killRegion.js",
+    "old": "  known.set(level, seatRegionOk(r) ? r : null);",
+    "new": "  known.set(level, r ?? null);",
+    "tests": [
+      "test/server/levels_eventrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-feed",
+    "file": "game-server/src/homeFeed.js",
+    "old": "      if (ev.rg !== undefined) rec.rg = ev.rg;",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/gameserver_homefeed.test.js",
+      "test/server/gameserver_eventkills.test.js",
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-region-share-none",
+    "file": "server-account/src/renownServed.js",
+    "old": "  if (g && r.credited > 0 && !r.repeat) await regionShares(ctx, env, player.id, id, each, g, r.credited);",
+    "new": "  void regionShares;",
+    "tests": [
+      "test/tooling/playtour_levels.test.js"
+    ]
+  },
+  {
+    "name": "LV-raid-strike-any",
+    "file": "server/src/raidKills.js",
+    "old": "export const raidStrikeSeen = (led, mode, acct) => mode === 'server' || (mode === 'log' && led.sk?.s?.[acct] === 1);",
+    "new": "export const raidStrikeSeen = (led, mode, acct) => true;",
+    "tests": [
+      "test/server/levels_eventrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-raid-unmarked-paid",
+    "file": "server-account/src/raids.js",
+    "old": "  const xp = served && c.v !== 1 ? 0 : renownRaidXp(before?.level ?? 1);",
+    "new": "  const xp = renownRaidXp(before?.level ?? 1);",
+    "tests": [
+      "test/server/levels_eventrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-cast-siege",
+    "file": "server/src/index.js",
+    "old": "    if (res.ok && m.k === 'cast') creditCast(this, a, heal, now, targetLevelOf(target, to.lv));",
+    "new": "    void creditCast;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-dodge-siege",
+    "file": "server/src/index.js",
+    "old": "        creditDodge(this, sk[1], (b.npcs ?? []).find((x) => x.id === e.n)?.lv ?? 0);   // a blow in reach: the fighter's Dodging",
+    "new": "        void creditDodge;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-backstab-none",
+    "file": "server/src/refereeCredit.js",
+    "old": "  if (behind && r === BLOW_KINDS.Melee) creditOther(room, ci, REFEREE_SKILLS.Backstabbing, lv);",
+    "new": "  void behind;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-backstab-face",
+    "file": "server/src/index.js",
+    "old": "      const behind = !f.sd && m.r === BLOW_KINDS.Melee && !!at && backTurned(f.yaw, f.pos[0], f.pos[1], at.x, at.z);",
+    "new": "      const behind = !f.sd && m.r === BLOW_KINDS.Melee && !!at;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-heal-target",
+    "file": "server/src/index.js",
+    "old": "        if (got > 0) creditCast(this, this._courtIdFirst(by)?.[1], true, now, me.lv);",
+    "new": "        if (got > 0) creditCast(this, a, true, now, me.lv);",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-cast-bank",
+    "file": "server/src/refereeCredit.js",
+    "old": "  if (!takeSwingCredit(bank, now, CAST_CREDIT_FLOOR_S)) return false;",
+    "new": "  void takeSwingCredit;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-x-law",
+    "file": "src/net/realm/ownSeats.js",
+    "old": "  if (ev.x !== undefined && !creditsValid(ev, 'x', OTHER_SKILLS)) return false;",
+    "new": "  void OTHER_SKILLS;",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-relay-x-unweighed",
+    "file": "src/net/realm/ownUses.js",
+    "old": "    for (const [skill, lv] of ev.x ?? []) {",
+    "new": "    for (const [skill, lv] of []) {",
+    "tests": [
+      "test/server/levels_relayuses.test.js"
+    ]
+  },
+  {
+    "name": "LV-hall-untyped",
+    "file": "src/systems/skillActs.js",
+    "old": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a) || untypedSeat(a)) return refused();",
+    "new": "  if (!sessionSeed(a.r) || trainWhy(entity, a.g, a.k, minutesOf(entity)) || hallSeatRefusal(a)) return refused();",
+    "tests": [
+      "test/tooling/levels_hallseat.test.js",
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "LV-quest-renown-none",
+    "file": "server/src/characterHome.js",
+    "old": "        if (m.ok === 1) renownQuest((path, body) => vaultAsk(this.env, path, body), h, take, this._fieldsOf(h).level);",
+    "new": "        void renownQuest;",
+    "tests": [
+      "test/server/levels_questrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-quest-renown-unseen",
+    "file": "server/src/homeSkills.js",
+    "old": "  if (!questStepsDone(take, '*', h.owned?.rooms ?? [])) return false;",
+    "new": "  void questStepsDone;",
+    "tests": [
+      "test/server/levels_questrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-quest-renown-untaken",
+    "file": "server/src/homeSkills.js",
+    "old": "  if (!skillsAllHeld() || !h?.id || !h.lease || !take) return false;",
+    "new": "  if (!skillsAllHeld() || !h?.id || !h.lease) return false;",
+    "tests": [
+      "test/server/levels_questrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-quest-renown-unpriced",
+    "file": "server-account/src/renownServed.js",
+    "old": "  const xp = each.reduce((n, x) => n + x, 0) + (qs ?? []).reduce((n, lv) => n + renownQuestXp(lv, renown), 0);",
+    "new": "  const xp = each.reduce((n, x) => n + x, 0);",
+    "tests": [
+      "test/server/levels_questrenown.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-guilds-only",
+    "file": "src/net/realm/standingReps.js",
+    "old": "export const heldRepsOver = (base, from) => (standingHeld() ? allRepsOver(base, from) : guildRepsOver(base, from));",
+    "new": "export const heldRepsOver = (base, from) => guildRepsOver(base, from);",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-merge-page",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "    else if (key === 'factionRep' && HELD_PAGE.has(key) && standingHeld()) take = allRepsOver(page, have);",
+    "new": "    else if (key === 'factionRep' && HELD_PAGE.has(key) && standingHeld()) take = page;",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-never-held",
+    "file": "src/net/realm/heldGroups.js",
+    "old": "  holdStanding(held.has('guilds') && held.has('standing'));",
+    "new": "  holdStanding(false);",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-no-drift",
+    "file": "server/src/characterHome.js",
+    "old": "    standingDrifted(f, lawNow());\n",
+    "new": "\n",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-drift-past-zero",
+    "file": "src/net/realm/standingReps.js",
+    "old": "const next = v < 0 ? Math.min(0, v + up) : v > 0 ? Math.max(0, v - down) : v;",
+    "new": "const next = v < 0 ? v + up : v > 0 ? Math.max(0, v - down) : v;",
+    "tests": [
+      "test/server/levels_standing.test.js"
+    ]
+  },
+  {
+    "name": "LV-standing-sd-dropped",
+    "file": "src/net/realm/heldClock.js",
+    "old": "  if (count(o.sd) && /** @type {number} */ (o.sd) > 0) /** @type {any} */ (out).sd = /** @type {number} */ (o.sd);",
+    "new": "",
+    "tests": [
+      "test/server/levels_standing.test.js",
+      "test/net/heldclock.test.js"
+    ]
+  },
+  {
+    "name": "LV-collapse-fatigue-left",
+    "file": "game-server/src/seatVitals.js",
+    "old": "!P.heard || P.v > 0 ? 'its fatigue",
+    "new": "!P.heard ? 'its fatigue",
+    "tests": [
+      "test/tooling/playtour_collapse.test.js"
+    ]
+  },
+  {
+    "name": "LV-collapse-twice",
+    "file": "game-server/src/seatVitals.js",
+    "old": " : P.out ? 'it lies collapsed already'",
+    "new": " : false ? 'it lies collapsed already'",
+    "tests": [
+      "test/tooling/playtour_collapse.test.js"
+    ]
+  },
+  {
+    "name": "LV-collapse-no-medical",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    tallyUse(seat, SKILLS.Medical, 1);\n  }\n",
+    "new": "  }\n",
+    "tests": [
+      "test/tooling/playtour_collapse.test.js"
+    ]
+  },
+  {
+    "name": "LV-collapse-wire-any",
+    "file": "src/net/gsWire.js",
+    "old": "  if (frame.x != null && frame.x !== 1) return null;\n",
+    "new": "\n",
+    "tests": [
+      "test/tooling/playtour_collapse.test.js"
+    ]
+  }
+]

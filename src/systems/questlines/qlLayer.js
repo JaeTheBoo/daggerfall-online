@@ -31,7 +31,9 @@ import {
   rollRewardChoice,
   rewardSeed,
   standingMovesOf,
+  REWARD_CHOICES,
 } from './qlRewards.js';
+import { questHomeHolds } from '../questHome.js'; // a quest its character's home took: its ending's gear is the home's
 import { isGoldPieces } from '../inventory.js';
 import { t, textRevision } from '../textManager.js'; // REWARD-3: the settled gold's line; LAW-11: a row read again when the words could read otherwise
 import { createLineRunner } from './qlLineRunner.js';
@@ -93,6 +95,18 @@ function gearOf(quest, sheet, o) {
 /** The plain read rowOf uses when it is handed none. */
 const PLAIN = (_q, text, _key) => text;
 
+/** The pieces a home's answer carries (server/src/homeQuestGear.js), each as the home minted it, or none. */
+const homePieces = (gear) =>
+  (Array.isArray(gear) ? gear : [])
+    .filter((p) => p && typeof p === 'object' && p.item && typeof p.item === 'object' && typeof p.kind === 'string')
+    .slice(0, REWARD_CHOICES)
+    .map((p) => ({
+      item: structuredClone(p.item),
+      tier: String(p.tier),
+      kind: p.kind,
+      ...(p.named === true ? { named: true } : {}),
+    }));
+
 /**
  * @param {{ machine: any, questLists?: any, ctx?: any, service?: any, nowMs?: () => number }} deps - `ctx` is the
  *   bridge's host context: carriesQuestItem, playerEntity, changeReputation, changeLegalRep, offerReward (absent on a
@@ -116,6 +130,20 @@ export function createQuestlines({ machine, questLists = null, ctx = {}, service
   /** QL12 (section 4.4): the quests this character finished well while the questlines were on - upper-case name ->
    *  its outcome's id - so a guild's ladder (qlLadders.js) can mark what is done. Bounded by the pack's quest names. */
   let history = {};
+  /** The quests ended whose gear their home's answer brings: each quest, its offer's words and the page's own roll. */
+  const waiting = new WeakMap();
+  /** An offer of `pieces` made and set waiting, or null for none (the oldest past OFFERS_MAX dropped and said). */
+  const offered = (meta, pieces) => {
+    if (!pieces.length) return null;
+    const offer = { id: nextOffer++, ...meta, pieces };
+    offers.push(offer);
+    // LINES-20: the oldest offer naming no piece goes first; AUDIT QUESTLINES REWARD-8: and its going is said (the bridge's)
+    const dropped = trimOffers(offers);
+    for (const gone of dropped) ctx.onOfferDropped?.(gone);
+    if (dropped.includes(offer)) return null; // twelve named pieces wait: this one, naming none, is the one that goes
+    ctx.onQuestlineOffer?.(offer);
+    return offer;
+  };
   /** QL12-QL16: the questlines, run over this machine. */
   const runner = createLineRunner({
     machine,
@@ -288,7 +316,7 @@ export function createQuestlines({ machine, questLists = null, ctx = {}, service
       if (Number.isSafeInteger(outcome.legal) && outcome.legal !== 0) ctx.changeLegalRep?.(outcome.legal);
       const owed = goldStillOwed(paidGold, outcome); // REWARD-3
       if (owed > 0) {
-        quest.hooks?.addGold?.(owed);
+        quest.hooks?.addGold?.(owed, quest);
         quest.hooks?.addHUDText?.(
           t('ql.reward.goldSettled', 'You receive {gold} more gold pieces for how it ended.', { gold: owed }),
         );
@@ -307,29 +335,36 @@ export function createQuestlines({ machine, questLists = null, ctx = {}, service
         !offers.some((x) => x.questName === line && x.pieces.some((p) => p.named))
           ? outcome.named
           : null;
-      const pieces = rollRewardChoice({
-        seed: rewardSeed(quest),
-        level: ctx.playerEntity?.level ?? 1,
-        tier,
-        entity: ctx.playerEntity ?? null,
-        named,
-      });
-      if (!pieces.length) return null;
-      const offer = {
-        id: nextOffer++,
+      const meta = {
         questName: quest.questName,
         title: quest.displayName || quest.questName,
         outcome: outcome.id,
         tier,
-        pieces,
       };
-      offers.push(offer);
-      // LINES-20: the oldest offer naming no piece goes first; AUDIT QUESTLINES REWARD-8: and its going is said (the bridge's)
-      const dropped = trimOffers(offers);
-      for (const gone of dropped) ctx.onOfferDropped?.(gone);
-      if (dropped.includes(offer)) return null; // twelve named pieces wait: this one, naming none, is the one that goes
-      ctx.onQuestlineOffer?.(offer);
-      return offer;
+      const own = () =>
+        rollRewardChoice({
+          seed: rewardSeed(quest),
+          level: ctx.playerEntity?.level ?? 1,
+          tier,
+          entity: ctx.playerEntity ?? null,
+          named,
+        });
+      // a quest its character's home took: the gear is the home's, told in its answer to the end (gearHeard)
+      if (questHomeHolds(quest)) {
+        waiting.set(quest, { meta, own });
+        return null;
+      }
+      return offered(meta, own());
+    },
+
+    /** The home's answer to a quest's end (questHome.js questOver): the gear it minted for the ending, offered as the
+     *  home made it, or none where it gave none. A home that keeps no quests (`off`) leaves the roll to the page, as
+     *  it leaves a quest's own items. Answers the offer made, or null. */
+    gearHeard(quest, answer) {
+      const w = waiting.get(quest);
+      if (!w) return null;
+      waiting.delete(quest);
+      return offered(w.meta, answer?.ok === false && answer.why === 'off' ? w.own() : homePieces(answer?.gear));
     },
 
     /** The line the notebook files beside a stamped quest's ended entry - its outcome's words, read through `expand`

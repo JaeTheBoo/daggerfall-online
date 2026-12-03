@@ -213,9 +213,9 @@
   },
   {
     "name": "BOSS-TRAITS-the-dungeon-elite-bare",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "if (e.elite) entity.elite = true; eliteTraits(entity, e.eliteSeed); return; }",
-    "new": "if (e.elite) entity.elite = true; return; }",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "    eliteTraits(entity, e.eliteSeed);\n    return;",
+    "new": "    return;",
     "tests": [
       "test/scenes/bosstraits_hosts.test.js",
       "test/systems/sd4a_super.test.js"
@@ -224,7 +224,7 @@
   {
     "name": "BOSS-TRAITS-the-stand-in-untraited",
     "file": "src/scenes/dungeonContext.js",
-    "old": "    if (!b.entity.bossTraits && giveBossTraits(b.entity, relayBossTraits(b.entity.name, b.mobile), { own: false })) hudText.add(",
+    "old": "    if (!b.entity.bossTraits && giveBossTraits(b.entity, relayBossTraits(b.entity.traitsKey ?? b.entity.name, b.mobile), { own: false })) hudText.add(",
     "new": "    if (false) hudText.add(",
     "tests": [
       "test/scenes/bosstraits_hosts.test.js"

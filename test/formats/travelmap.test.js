@@ -241,7 +241,8 @@ test('U41: the world host mounts the art window and keeps performFastTravel\'s o
   // P-slice: the teardown/build core extracted to _teleportToPixel
   // (the quickload shares it); the travel order pins the CALL, the
   // core's own content pins below.
-  const order = ['deductGold(playerEntity', 'await _teleportToPixel(pick.pixel.x',
+  // the fare goes first: the realm's act online, the page's payment offline (scenes/journeyFares.js)
+  const order = ['journeyFares.pay(fare, computed)', 'await _teleportToPixel(pick.pixel.x',
     'opts.speedCautious', 'maxFatigue(playerEntity)', 'SPECIAL_ABILITY.NoRegenSpellPoints)',
     'playerTicker.advance(computed.minutes)', 'arrivalClampMinutes(playerTicker.classicMinutes'];
   let at = -1;
@@ -262,8 +263,10 @@ test('U41: the world host mounts the art window and keeps performFastTravel\'s o
   assert.ok(!src.includes('buildTravelIndex'), 'the keyed typeahead\'s directory is retired');
   // DeductFastTravelGold (:469-473): coins for the inn, letters for
   // the rest - and the popup is handed both pools plus the transport
-  assert.ok(fn.includes('deductGoldPieces(playerEntity, computed.piecesCost'), 'the inn nights come out of coin');
-  assert.ok(fn.includes('deductGold(playerEntity, computed.totalCost - (computed.piecesCost'), 'the rest may be paid on paper');
+  // the page pays the fare where the realm took none (scenes/journeyFares.js)
+  const fares = readFileSync(join(root, 'src/scenes/journeyFares.js'), 'utf8');
+  assert.ok(fares.includes('deductGoldPieces(playerEntity, computed.piecesCost'), 'the inn nights come out of coin');
+  assert.ok(fares.includes('deductGold(playerEntity, computed.totalCost - (computed.piecesCost'), 'the rest may be paid on paper');
   assert.ok(src.includes('gold: () => totalGoldAmount(playerEntity)'), 'the gate sees GetGoldAmount');
   assert.ok(src.includes('goldPieces: () => goldAmount(playerEntity)'), 'and the coins alone');
   assert.ok(src.includes('hasHorse: () => hasTransport(TRANSPORT_HORSE)'), 'a bought horse reaches the calculator');

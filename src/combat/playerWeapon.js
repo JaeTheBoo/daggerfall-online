@@ -1223,7 +1223,7 @@ export class PlayerWeapon {
     backstabOf = () => 0,
     say = null,
     onPoison = null,
-    { protection } = {},
+    { protection, served = null } = {},
   ) {
     const results = [];
     // AUDIT 28 W2b: TWO ARMS, as MeleeDamage has them. The box pass
@@ -1249,6 +1249,11 @@ export class PlayerWeapon {
     const off = this.offStrike; // AUDIT 2: the one predicate every arm reads (the duel's, the wild's, this)
     const offToHit = off ? offHandToHit(playerCombat ? liveStat(playerCombat, 'agility') : 50) : 0;
     const strike = (foe) => {
+      // A foe the game server rolls: the swing reached it, and what the blow did is the server's to say.
+      if (served?.(foe)) {
+        results.push({ foe, damage: 0, served: true });
+        return;
+      }
       const back = backstabOf(foe) || (techOn(foe) ? techniqueBackstab(tb, playerCombat, foe) : 0); // TECH-BACKSTAB: its back was to me at the press
       const opts = playerAttackOptions(this.strikingWeapon, this.machine.state, back, rolls);
       if (!opts.weapon) opts.wraps = this.wraps; // HAND-WRAPS (AUDIT B): a fist's blow carries its wraps' lines

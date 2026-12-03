@@ -133,6 +133,52 @@ export default [
     files: FORMATTED.map((entry) => (/\.m?js$/.test(entry) ? entry : `${entry}/*.{js,mjs}`)),
     rules: { 'max-statements-per-line': ['error', { max: 1 }] },
   },
+  {
+    // The game server: a Node process that runs src/sim/ as the authority.
+    files: ['game-server/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 'latest', sourceType: 'module',
+      globals: { console: 'readonly', process: 'readonly', Buffer: 'readonly', URL: 'readonly', performance: 'readonly', globalThis: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },
+    },
+    rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
+  },
+  {
+    // The relay's and the account service's processes on our own boxes: the Worker entries workerd runs (.js)
+    // and the Node tools that build, start and lay out those processes (.mjs).
+    files: ['infra/**/*.{js,mjs}'],
+    languageOptions: {
+      ecmaVersion: 'latest', sourceType: 'module',
+      globals: { console: 'readonly', URL: 'readonly', Request: 'readonly', Response: 'readonly', Headers: 'readonly', fetch: 'readonly', AbortSignal: 'readonly', TextDecoder: 'readonly', performance: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' },
+    },
+    rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
+  },
+  {
+    files: ['infra/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', Buffer: 'readonly' } },
+  },
+  {
+    // The headless rules the game server runs: no browser globals, no renderer, UI or
+    // scene imports, and no unseeded randomness.
+    files: ['src/sim/**/*.js'],
+    rules: {
+      'no-restricted-globals': ['error', 'window', 'document', 'localStorage', 'indexedDB',
+        'requestAnimationFrame', 'cancelAnimationFrame', 'AudioContext', 'WebGL2RenderingContext',
+        'Image', 'OffscreenCanvas', 'navigator', 'location'],
+      'no-restricted-imports': ['error', { patterns: ['**/render/**', '**/ui/**', '**/scenes/**'] }],
+      'no-restricted-properties': ['error',
+        { object: 'Math', property: 'random', message: 'Use a stream from src/sim/rng.js.' }],
+    },
+  },
+  {
+    // The staff page: a browser page of its own, held to the rules the shipped code is.
+    files: ['staff/**/*.js'],
+    ignores: ['staff/lib/**'],
+    languageOptions: {
+      ecmaVersion: 'latest', sourceType: 'module',
+      globals: { console: 'readonly', document: 'readonly', globalThis: 'readonly', URL: 'readonly', URLSearchParams: 'readonly', ResizeObserver: 'readonly', requestAnimationFrame: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly', setInterval: 'readonly', clearInterval: 'readonly' },
+    },
+    rules: { 'no-undef': 'error', 'no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrors: 'none' }], 'no-dupe-keys': 'error', 'no-dupe-class-members': 'error', 'no-unsafe-negation': 'error', 'no-sequences': ['error', { allowInParentheses: false }] },
+  },
   // generated and gitignored trees the lint paths above reach into
-  { ignores: ['app/release/**', 'tools/parity/dfu/**', 'tools/parity/cs/api/**', 'tools/parity/out/**'] },
+  { ignores: ['app/release/**', 'app/release-ptr/**', 'tools/parity/dfu/**', 'tools/parity/cs/api/**', 'tools/parity/out/**'] },
 ];

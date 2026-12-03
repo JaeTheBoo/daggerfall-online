@@ -50,16 +50,9 @@ import { companionsWithYou, COMPANION_SLOTS } from '../companionSlots.js';
 import { enemyDisplayName } from '../../characters/enemy/enemyBasics.js';
 import { DISSOLVE_EMBER, DISSOLVE_ARCANE } from '../dissolve.js';
 import { clearPlayerHarm } from '../harmMark.js'; // AUDIT (2026-10-02): a beaten one's harm is no one's death
-import {
-  willMatters,
-  willBroken,
-  LAST_STAND_RANK,
-  LAST_STAND_ROAR,
-  PHASE_TWO,
-  lastStandHealth,
-  phaseTwo,
-} from './revenantFeud.js'; // RVN3: the will (bible/12-Enhanced-AI/Feud-Arc.md 14.2); RVN4: the last stand (15)
-import { endCraft, DREAD, dreadStandHealth } from './revenantUnquiet.js'; // UNQUIET (Revenants.md section 46): a flight's craft put down; the Dread's two stands
+import { willMatters, willBroken, LAST_STAND_RANK, LAST_STAND_ROAR, PHASE_TWO, phaseTwo } from './revenantFeud.js'; // RVN3: the will (bible/12-Enhanced-AI/Feud-Arc.md 14.2); RVN4: the last stand (15)
+import { endCraft, DREAD } from './revenantUnquiet.js'; // UNQUIET (Revenants.md section 46): a flight's craft put down; the Dread's two stands
+import { standHealth } from './revenantSheet.js'; // a last stand's refill: one rule with the game server's copy
 import { t } from '../textManager.js'; // AUDIT UNQUIET: the slip's words through the text core
 import { noteAct } from '../questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
 
@@ -117,12 +110,7 @@ export function beginLastStand(player, f, { now = Date.now(), clock = 0, roar = 
   f._lastStood = !(r?.dread && f._stands < DREAD.STANDS);
   f.fleeing = false;
   if (f.ai) f.ai.fleeLeft = 0; // FEUD HARNESS: its run over too, as a kneel's - risen mid-flight it ran on untargeted, never cornered nor escaped
-  e.health = Math.max(
-    1,
-    Math.round(
-      (e.maxHealth || 1) * (r?.dread ? dreadStandHealth(f._stands, lastStandHealth(r.rank)) : lastStandHealth(r?.rank)),
-    ),
-  );
+  e.health = standHealth(e.maxHealth, r?.rank, f._stands, r?.dread);
   f.roaring = { at: now, until: now + LAST_STAND_ROAR * 1000 };
   // no brain to roar with (the switch off): its motor held and its swing raised for the roar (the pool lets it go)
   if (!(typeof roar === 'function' && roar(LAST_STAND_ROAR)) && f.ai) {

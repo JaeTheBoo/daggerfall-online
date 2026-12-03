@@ -288,7 +288,7 @@ test('AUDIT-DEATH1: the lethal exhaustion collapse goes through the ONE damage d
   const pe = code('characters/playerEntity.js');
   assert.match(pe, /if \(wasAlive && entity\.health === 0\) \{/, 'the presenter fires on the transition');
   assert.match(pe, /_deathPresenter\?\.\(entity\);/);
-  // not vacuous: `bypassShield` is what lets a collapse past the pool,
-  // so a shield may not make the collapse survivable
-  assert.match(pe, /if \(!bypassShield\) \{\s*\n\s*dmg = damageShieldPool\(entity, dmg\);/);
+  // not vacuous: `bypassShield` is what lets a collapse past the pool, so a shield may not make the
+  // collapse survivable. The door's trace keeps what reached the pool, and nothing else stands between.
+  assert.match(pe, /if \(!bypassShield\) \{\s*\n(?:\s*const reached = dmg;\s*\n)?\s*dmg = damageShieldPool\(entity, dmg\);/);
 });

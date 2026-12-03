@@ -67,6 +67,7 @@ import { appStorage } from '../systems/appStorage.js';
 import { resolveEncounterTableIndex, chooseRandomEnemy } from '../systems/encounters.js';
 import { encounterTableChoices, encounterTableGeneration } from '../characters/encounterTableDoor.js'; // DEX3: every table a mod may pick, on any machine
 import { isClassEnemyId } from '../characters/enemy/enemyBasics.js'; // DEX1: DFU's class test (DaggerfallEntity.IsClassEnemyId) - a mod's monster past 255 is no class
+import { createGrantOwed, markedFoe, GRANT_OWED_WAIT_MS } from './grantOwed.js';
 
 /** The reader's bounds: the verdicts it keeps (owner and grant), the members it has seen stand, the puppets it knows the
  *  grant of. */
@@ -225,7 +226,7 @@ export function createGrantHost({
     return s.sendGrant({ ...body, id: askId }) ? askId : 0;
   }
   /** An ask whose answer comes back to me, or null (not sent, or no answer inside `wait`). */
-  const ask = (body) =>
+  const ask = (body, ms = wait) =>
     new Promise((resolve) => {
       const id = send(body);
       if (!id) {
@@ -235,7 +236,7 @@ export function createGrantHost({
       const t = setTimeout(() => {
         pending.delete(id);
         resolve(null);
-      }, wait);
+      }, ms);
       pending.set(id, (a) => {
         clearTimeout(t);
         resolve(a);
@@ -249,15 +250,40 @@ export function createGrantHost({
    *  or null at once when no law is on. GRANT6: while the socket's welcome is owed, the stand waits on it (`wait` at most). */
   function memberFor(kind) {
     if (!(open() || unsaid()) || !Object.hasOwn(GRANT_KINDS, kind)) return null;
-    return new Promise((resolve) => {
-      const q = queue.get(kind);
-      if (q) {
-        q.push(resolve);
-        return;
-      }
-      queue.set(kind, [resolve]);
-      void Promise.resolve().then(() => flush(kind)); // at this turn's end: every stand of the turn asked
-    });
+    // the promise names its kind, so a stand it fails can ask that kind again (owed)
+    return Object.assign(
+      new Promise((resolve) => {
+        const q = queue.get(kind);
+        if (q) {
+          q.push(resolve);
+          return;
+        }
+        queue.set(kind, [resolve]);
+        void Promise.resolve().then(() => flush(kind)); // at this turn's end: every stand of the turn asked
+      }),
+      { kind },
+    );
+  }
+  /** One member of `kind`, asked alone and waited for longer than a stand waits: `{ gr, i }`, `{ refused }` or null. */
+  const mintOne = (/** @type {string} */ kind) =>
+    ask({ k: 'mint', kind, n: 1 }, GRANT_OWED_WAIT_MS).then((a) =>
+      a?.k === 'ok' && grantPixelReadBack(a.gr, worldOk())
+        ? { gr: { ...a.gr, _members: 0 }, i: 0 }
+        : a?.k === 'no'
+          ? { refused: a.r }
+          : null,
+    );
+  const owing = createGrantOwed({ mint: mintOne, stood: (gr, i, f) => stood(gr, i, f), live: () => !!open() });
+  /** A stand whose member did not come (`asked`, the promise memberFor gave it): one is owed it. An encounter's grant
+   *  names its species, so a plain one stood without it asks none. */
+  function owed(/** @type {any} */ f, /** @type {any} */ asked) {
+    if (asked?.kind === 'enc' && !markedFoe(f)) return;
+    owing.ask(f, asked?.kind);
+  }
+  /** A stand's answer laid on its foe: the member `gm` it came with, or one owed it for the ask `asked` that gave none. */
+  function member(/** @type {any} */ f, /** @type {any} */ asked, /** @type {any} */ gm) {
+    if (gm) stood(gm.gr, gm.i, f);
+    else if (asked) owed(f, asked);
   }
   function flush(kind, polls = 0) {
     if (!open() && unsaid() && polls * MODE_POLL_MS < wait) {
@@ -413,6 +439,7 @@ export function createGrantHost({
     for (const [k, w] of heirWaits) {
       if (t - w.at < GRANT_HEIR_WAIT_MS) continue;
       heirWaits.delete(k);
+      if (w.owed) owing.paid(w.f);
       const f = w.f;
       if (!f.dead && !f.puppet && !f._grant)
         memberFor(w.k === 'encr' ? 'enc' : w.k)?.then((m) => {
@@ -453,6 +480,7 @@ export function createGrantHost({
     const w = heirWaits.get(k);
     if (w) {
       heirWaits.delete(k);
+      if (w.owed) owing.paid(w.f);
       if (!w.f.dead && !w.f.puppet && !w.f._grant) stood({ ...gr, _members: 0 }, gr.h, w.f);
       return;
     }
@@ -462,6 +490,8 @@ export function createGrantHost({
    *  handed grant, now or when it comes. */
   function adopted(from, f, seq = f.seq) {
     const m = pups.get(`${from}|${seq}`);
+    // a marked foe whose grant this page never read is asked one anew at once
+    if (!m && markedFoe(f)) owing.ask(f, 'kept');
     if (!m) return;
     const k = `${m.s}:${m.i}`;
     const h = heirGrants.get(k);
@@ -471,6 +501,12 @@ export function createGrantHost({
       return;
     }
     heirWaits.set(k, { f, at: now(), k: m.k });
+    // a marked foe waits for its grant, the handed one or one asked anew at once as a stand whose marks are its own:
+    // its marks were its first owner's grant's, which this page read
+    if (!markedFoe(f)) return;
+    heirWaits.get(k).owed = true;
+    owing.owe(f);
+    owing.ask(f, 'kept');
   }
 
   // ── the reader's ─────────────────────────────────────────────────────────────────────────────────────────────────
@@ -722,6 +758,8 @@ export function createGrantHost({
 
   return {
     memberFor,
+    owed,
+    member,
     stood,
     ended,
     handed,

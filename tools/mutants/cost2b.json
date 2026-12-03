@@ -615,7 +615,7 @@
   },
   {
     "name": "COST2B-seed-setting-unrefused",
-    "file": "server/src/index.js",
+    "file": "server/src/relaySettings.js",
     "old": "  if (k === 'cellSeed') return cellSeedOf(v) === undefined ?",
     "new": "  if (k === 'cellSeed') return false ?",
     "tests": [
@@ -627,24 +627,6 @@
     "file": "server/src/relayScale.js",
     "old": "            String(c.cellMoves),\n            String(c.cellBlocked),",
     "new": "            String(c.cellBlocked),\n            String(c.cellMoves),",
-    "tests": [
-      "test/server/cellmoves.test.js"
-    ]
-  },
-  {
-    "name": "COST2B-levels-ungrouped",
-    "file": "tools/relayLoad.mjs",
-    "old": "      `SELECT blob1 AS kind, blob11 AS level, ${W.n} AS room_windows, ${W.sockets} AS sockets, MAX(double15) AS peak, ${W.full} AS room_full, ${W.poses} AS poses, ${W.sends} AS sends FROM ${DATASET} WHERE ${since(h)} AND blob1 = 'world' GROUP BY kind, level ORDER BY level LIMIT 10`,",
-    "new": "      `SELECT blob1 AS kind, blob11 AS level, ${W.n} AS room_windows, ${W.sockets} AS sockets, MAX(double15) AS peak, ${W.full} AS room_full, ${W.poses} AS poses, ${W.sends} AS sends FROM ${DATASET} WHERE ${since(h)} AND blob1 = 'world' GROUP BY kind ORDER BY kind LIMIT 10`,",
-    "tests": [
-      "test/server/cellmoves.test.js"
-    ]
-  },
-  {
-    "name": "COST2B-empty-blob-read",
-    "file": "tools/relayLoad.mjs",
-    "old": "      `SELECT blob1 AS kind, ${W.n} AS points, SUM(_sample_interval * toUInt32(blob12)) AS moves, SUM(_sample_interval * toUInt32(blob13)) AS blocked FROM ${DATASET} WHERE ${since(h)} AND blob1 = 'cells' AND blob12 != '' GROUP BY kind LIMIT 1`,",
-    "new": "      `SELECT blob1 AS kind, ${W.n} AS points, SUM(_sample_interval * toUInt32(blob12)) AS moves, SUM(_sample_interval * toUInt32(blob13)) AS blocked FROM ${DATASET} WHERE ${since(h)} AND blob1 = 'cells' GROUP BY kind LIMIT 1`,",
     "tests": [
       "test/server/cellmoves.test.js"
     ]

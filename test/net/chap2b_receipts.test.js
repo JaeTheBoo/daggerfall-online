@@ -136,6 +136,18 @@ test('CHAP2b raids: the town defended credits by its key\'s region; the day\'s w
   assert.deepEqual(elsewhere.body.chapters, { counted: false, why: 'no-chapter' }, 'Daggerfall keeps no chapter of its guilds');
 });
 
+test("a receipt's credit where the home holds the guilds (rollServed.js): each guild's credit is also a line its home takes, beside the Roll's own; none where the page holds them (mutants: no line; a line where the page holds them)", async () => {
+  const s = await stand();
+  const lines = () => s.raw.prepare('SELECT faction_id AS f, amount FROM npc_roll_given WHERE char_id = ? ORDER BY faction_id').all(s.R.id).map((r) => ({ ...r }));
+  await s.raid(7);
+  assert.deepEqual(lines(), [], 'the page holds them');
+  s.env.OWN_MODE = 'guilds:server';
+  const b = await s.raid(8);
+  assert.deepEqual(b.body.chapters.credited, [{ f: 41, amount: 1 }, { f: 368, amount: 1 }]);
+  assert.deepEqual(lines(), [{ f: 41, amount: 1 }, { f: 368, amount: 1 }]);
+  assert.deepEqual([s.rep(41).rep, s.rep(368).rep], [14, 9], "the Roll's own credit as before");
+});
+
 test('CHAP2b nothing credited: a non-member, no chapter where it stood, the Chapters shut, a gate with no region named - the claim stands each time (mutants: the members, the switch)', async () => {
   const s = await stand({ members: [] });
   const g = await s.gate();

@@ -1,0 +1,259 @@
+[
+  {
+    "name": "CELLPACE-own-law-never-runs",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const own = this.cellPace === 'own' && !this.causes?.staff;\n",
+    "new": "    const own = false;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js",
+      "test/tooling/playtour_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-allowance-unbounded",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    if (len <= st.have) {\n",
+    "new": "    if (true) {\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-a-fall-costs-the-pace",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const rise = Math.max(0, d[1]);\n",
+    "new": "    const rise = Math.abs(d[1]);\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-a-journey-never-counts",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const pace = this.tripOf?.(at, this.motor.pos, to) ?? 1;\n",
+    "new": "    const pace = 1;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-carried-from-afar",
+    "file": "game-server/src/fieldBody.js",
+    "old": "      if (then && now && across(from.pos, then) <= near && across(b.pos, now) <= near) return true;\n",
+    "new": "      if (then && now) return true;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-a-warp-stands-under-on",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    if (long && (dry ? this.placeLaw !== 'on' : this._uncaused(b, far))) return 1;\n",
+    "new": "    if (long) return 1;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-frames-spend-no-bank",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    const got = Math.min(dt, this.bank);\n",
+    "new": "    const got = dt;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-log-law-silent",
+    "file": "game-server/src/fieldBody.js",
+    "old": "      if (this.cellPace === 'log' && !this.causes?.staff) this._dryJudged(b, d, far, at, got, long, cause);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-a-horse-never-rides",
+    "file": "game-server/src/cellPace.js",
+    "old": "  return { ride: hasHorse(items) || hasCart(items),",
+    "new": "  return { ride: hasCart(items),",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-a-boat-never-flies",
+    "file": "game-server/src/cellPace.js",
+    "old": "  const mps = Math.max(top.foot, c.ride ? top.ride : 0, c.wing ? top.wing : 0);\n",
+    "new": "  const mps = Math.max(top.foot, c.ride ? top.ride : 0);\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "CELLPACE-default-is-own",
+    "file": "game-server/src/cellPace.js",
+    "old": "  if (v == null || v === '') return 'journey';\n",
+    "new": "  if (v == null || v === '') return 'own';\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js",
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "TRIP-the-dead-journey-on",
+    "file": "game-server/src/seatTrip.js",
+    "old": "  if (!w || seat.vitals?.dead === true || seat.shadow?.held?.(atMs) === true) return 1;\n",
+    "new": "  if (!w) return 1;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "TRIP-a-step-off-its-line-counts",
+    "file": "game-server/src/seatTrip.js",
+    "old": "  if (offLineM(p, w.line) > JOURNEY_LANE_M) return 1;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js",
+      "test/tooling/playtour_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "TRIP-a-room-with-walls-runs-one",
+    "file": "game-server/src/seatTrip.js",
+    "old": "  if (!room?.level?.field) return 'room';\n",
+    "new": "  if (!room) return 'room';\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "TRIP-a-journey-left-at-the-edge",
+    "file": "game-server/src/seatEvents.js",
+    "old": "    walk: c.walk ? { line: c.walk.line, f: c.walk.f } : undefined,\n",
+    "new": "    walk: undefined,\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "TRIP-TELL-the-end-never-said",
+    "file": "src/scenes/gsTripTell.js",
+    "old": "        if (told !== null && send({ t: 'trip' })) told = null;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-a-landing-ends-it-never",
+    "file": "game-server/src/placeCause.js",
+    "old": "      this.journey = null;\n      return 'journey';\n",
+    "new": "      return 'journey';\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-lands-anywhere-near",
+    "file": "game-server/src/placeCause.js",
+    "old": "export const JOURNEY_EDGE_M = 50;\n",
+    "new": "export const JOURNEY_EDGE_M = 5000;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-seat-hears-no-word",
+    "file": "game-server/src/seatWords.js",
+    "old": "  if (word.k === 'journey') return seat.shadow?.causes?.journeyTo?.(word.to, seat.shadow.clock?.() ?? seat.shadow.nowMs ?? 0) === true;\n",
+    "new": "  if (word.k === 'journey') return false;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js",
+      "test/tooling/playtour_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "JOURNEY-the-main-thread-tells-nobody",
+    "file": "game-server/src/gameServer.js",
+    "old": "      if (Array.isArray(trip?.to)) characters.word(ci, { k: 'journey', to: trip.to });\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "RISE-a-respawn-has-no-cause",
+    "file": "game-server/src/placeCause.js",
+    "old": "    if (this.fallen?.(nowMs) === true) return 'rise';\n",
+    "new": "",
+    "tests": [
+      "test/tooling/playtour_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "MARK-told-from-afar-outdoors",
+    "file": "src/scenes/gsMarkTell.js",
+    "old": "  return Number.isFinite(a.nativeX) && Number.isFinite(a.nativeZ) && Math.hypot(a.nativeX - w[0], a.nativeZ - w[2]) <= MARK_HERE_M * STEP_UNITS_PER_M;\n",
+    "new": "  return Number.isFinite(a.nativeX);\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "GROUND-a-road-everywhere",
+    "file": "game-server/src/journeyGround.js",
+    "old": "  return playerOnPathAt(pathsDataPoint(roads, px, py), x, z, px, py) !== 0 ? ROAD_PACE_MAX : OPEN_PACE_MAX;\n",
+    "new": "  return ROAD_PACE_MAX;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js",
+      "test/tooling/playtour_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "GROUND-no-town-streets",
+    "file": "game-server/src/journeyGround.js",
+    "old": "z < town.maxZ - edge) return TOWN_PACE_MAX;\n",
+    "new": "z < town.maxZ - edge) return OPEN_PACE_MAX;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "FOES-near-foes-hold-nothing",
+    "file": "game-server/src/seatTrip.js",
+    "old": "  if (!threats.length) return Infinity;\n",
+    "new": "  return Infinity;\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "FOES-the-players-pace-near-foes-ignored",
+    "file": "game-server/src/seatTrip.js",
+    "old": "  return Math.min(want, Math.max(cap, foeFloorOf(w.f, onRoadAt(p))));\n",
+    "new": "  return Math.min(want, Math.max(cap, 5));\n",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "FOES-any-seats-foe-holds-it",
+    "file": "game-server/src/seatTrip.js",
+    "old": "f.dead || f.target !== seat || ai.isHostile",
+    "new": "f.dead || ai.isHostile",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  },
+  {
+    "name": "TRIP-LINE-starts-at-the-page",
+    "file": "game-server/src/seatTrip.js",
+    "old": "line: body ? [[body[0], body[2]], ...trip.w] : trip.w",
+    "new": "line: trip.w",
+    "tests": [
+      "test/server/gameserver_cellpace.test.js"
+    ]
+  }
+]

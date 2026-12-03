@@ -1,0 +1,65 @@
+{
+  "appId": "dev.daggerfalljs.ptr",
+  "productName": "DFO Online PTR",
+  "icon": "../public/icons/icon-512.png",
+  "afterPack": "./afterPack.cjs",
+  "artifactName": "DFO-Online-PTR-${os}-${arch}.${ext}",
+  "directories": {
+    "output": "release-ptr"
+  },
+  "publish": [
+    {
+      "provider": "generic",
+      "url": "https://beta.daggerfalljs.dev/client"
+    }
+  ],
+  "extraMetadata": {
+    "dfoRealm": "ptr",
+    "version": "0.3.0"
+  },
+  "files": [
+    "package.json",
+    {
+      "from": "../src/net",
+      "to": "lib",
+      "filter": [
+        "legalLaw.js"
+      ]
+    },
+    {
+      "from": "stage-ptr",
+      "to": ".",
+      "filter": [
+        "**/*"
+      ]
+    },
+    "!**/node_modules/miniflare/**",
+    "!**/node_modules/workerd/**",
+    "!**/node_modules/@cloudflare/**",
+    "!**/node_modules/@img/**",
+    "!**/node_modules/sharp/**"
+  ],
+  "linux": {
+    "target": [
+      "AppImage"
+    ],
+    "category": "Game"
+  },
+  "win": {
+    "target": [
+      "nsis"
+    ]
+  },
+  "nsis": {
+    "artifactName": "DFO-Online-PTR-win-${arch}-setup.${ext}",
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "perMachine": false
+  },
+  "mac": {
+    "target": [
+      "dmg"
+    ],
+    "category": "public.app-category.games"
+  }
+}

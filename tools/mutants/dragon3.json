@@ -159,8 +159,8 @@
   {
     "name": "DRAGON3-the-ward-unread",
     "file": "src/scenes/dragonHost.js",
-    "old": "    if (!live?.mine || s.fell || s.gone || !(d > 0) || live.t < s.sh) return false;",
-    "new": "    if (!live?.mine || s.fell || s.gone || !(d > 0)) return false;",
+    "old": "    if (!live?.mine || s.fell || s.gone || live.t < s.sh) return false;",
+    "new": "    if (!live?.mine || s.fell || s.gone) return false;",
     "tests": [
       "test/scenes/dragon3_host.test.js"
     ]

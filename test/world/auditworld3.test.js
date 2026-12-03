@@ -221,7 +221,7 @@ test('AUDIT WORLD3 D/E/F: the hosts and the record by source - the peers ride on
   assert.match(d, /const canStandFoe = \(mobileType\) => !!ENEMY_BASICS\[mobileType\]\?\.maleTexture;/, 'E3: the build chain\'s own guard, one home');
   assert.match(d, /_retyping\.has\(i\) \|\| !canStandFoe\(mobileType\)\) return false;/, 'E3: on the rebuild');
   assert.match(d, /if \(at >= 0 && !canStandFoe\(e\.mobileType\)\) return;/, 'E3: and the flat fallback never runs for one');
-  assert.match(d, /if \(_ctxDead\) \{ if \(rec\.batch\) \{ renderer\.destroyBillboardBatch\(rec\.batch\); rec\.batch = null; \} rec\.dead = true; return; \}/, 'E4: a rebuild that lands after the teardown frees what it minted');
+  assert.match(d, /if \(_ctxDead \|\| keep\?\.\(old\) === false\) \{ if \(rec\.batch\) \{ renderer\.destroyBillboardBatch\(rec\.batch\); rec\.batch = null; \} rec\.dead = true; return; \}/, 'E4: a rebuild that lands after the teardown frees what it minted');
   // F1/F2
   assert.match(d, /const _pAt = playerFeet \?\? lastPlayerFeet;/, 'F1: the striker\'s feet ride every kind');
   assert.match(d, /const unit = \(v\) => \{ const u = v3\(v\); if \(!u\) return null; const L = Math\.hypot\(u\[0\], u\[1\], u\[2\]\); return L > 1e-6 && L < 1e6 \? \[u\[0\] \/ L, u\[1\] \/ L, u\[2\] \/ L\] : null; \};/, 'F2: a direction is a UNIT vector or nothing');

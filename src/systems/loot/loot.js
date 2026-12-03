@@ -1396,7 +1396,15 @@ export function addPileLootExtras(
   items,
   lootTableKey,
   rolls = Math.random,
-  { locationIndex = null, luck = 50, level = 1, online = isOnlinePage(), where = null, quarters = undefined } = {},
+  {
+    locationIndex = null,
+    luck = 50,
+    level = 1,
+    online = isOnlinePage(),
+    where = null,
+    quarters = undefined,
+    roller = undefined,
+  } = {},
 ) {
   // PARTY-LOOT: `quarters` the roll's RENOWN-LOOT share for the subscribers (undefined: the roller's own)
   if (!items || !lootTableKey) return items;
@@ -1417,7 +1425,7 @@ export function addPileLootExtras(
   // every other hears it after (Foraging's, There's a Hole in the Bottom of the Ocean's AddBonusMagicLoot and UpgradeLoot).
   // AUDIT OH-F B3: `where` the host that rolled it ('dungeon', or null).
   if (lootTableKey !== '-')
-    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters });
+    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters, roller });
   return items;
 }
 

@@ -290,6 +290,20 @@ function baseCalculateNewRank(entity, guild, store) {
   return r - 1;
 }
 
+/** Where the server holds the guilds, a review is asked of it as well (guildHeld.js). @type {((guild: any, ctx: any, memberships: any) => void) | null} */
+let _reviewAsk = null;
+/** @param {unknown} fn */
+export function setGuildReviewAsk(fn) { _reviewAsk = typeof fn === 'function' ? /** @type {any} */ (fn) : null; }
+/** The judged act's own review (guildActs.js), which asks nothing more. @param {Parameters<typeof updateRank>} args */
+export function updateRankJudged(...args) {
+  const ask = _reviewAsk;
+  _reviewAsk = null;
+  try {
+    return updateRank(...args);
+  } finally {
+    _reviewAsk = ask;
+  }
+}
 /** UpdateRank (:76-96). Returns what HAPPENED so a caller can show the
  *  right message; DFU returns the message tokens themselves, which is
  *  the same decision made once the port has a text layer.
@@ -302,6 +316,7 @@ function baseCalculateNewRank(entity, guild, store) {
  *  state DFU never has - a keyed membership sitting at rank -1, which
  *  hasJoined would answer true for. */
 export function updateRank(memberships, guild, entity, store, now, ctx = null) {
+  _reviewAsk?.(guild, ctx, memberships);
   const m = membershipOf(memberships, guild);
   if (!m) return null;
   const today = daySinceZero(now);
@@ -643,10 +658,25 @@ export function clearMembershipData(store) {
  *  eight temples and all ten orders at once. */
 export const membershipKey = (guild) => guild.guildGroup;
 
+/** Where the server holds the guilds, a join is asked of it as well (guildHeld.js). @type {((guild: any) => void) | null} */
+let _joinAsk = null;
+/** @param {unknown} fn */
+export function setGuildJoinAsk(fn) { _joinAsk = typeof fn === 'function' ? /** @type {any} */ (fn) : null; }
+/** The judged act's own join (guildActs.js), which asks nothing more. @param {Parameters<typeof joinGuild>} args */
+export function joinGuildJudged(...args) {
+  const ask = _joinAsk;
+  _joinAsk = null;
+  try {
+    return joinGuild(...args);
+  } finally {
+    _joinAsk = ask;
+  }
+}
 /** Join (:309-313): rank 0, and the 28-day clock starts now. The guild
  *  is stored beside the rank because the KEY no longer identifies it -
  *  one HolyOrder slot has to remember WHICH temple. */
 export function joinGuild(memberships, guild, now, store = null) {
+  _joinAsk?.(guild);
   const m = { guild: guild.name, rank: 0, lastRankChange: daySinceZero(now) };
   memberships[membershipKey(guild)] = m;
   // RR1: ThievesGuildRR / DarkBrotherhoodRR.Join - "Ensure reputation starts at at least 2 to give a 1 quest failure buffer"

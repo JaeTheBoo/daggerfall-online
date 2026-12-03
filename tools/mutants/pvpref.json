@@ -721,7 +721,7 @@
   {
     "name": "PVPREF-wire-zero-damage",
     "file": "src/net/wire.js",
-    "old": "  if (!finite(m.d) || m.d <= 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;",
+    "old": "  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d > SIEGE_DMG_WIRE_MAX) return null;",
     "new": "  if (!finite(m.d) || m.d < 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;",
     "tests": [
       "test/systems/pvpref_law.test.js"
@@ -739,8 +739,8 @@
   {
     "name": "PVPREF-wire-damage-max-open",
     "file": "src/net/wire.js",
-    "old": "  if (!finite(m.d) || m.d <= 0 || m.d > SIEGE_DMG_WIRE_MAX) return null;",
-    "new": "  if (!finite(m.d) || m.d <= 0 || m.d >= SIEGE_DMG_WIRE_MAX) return null;",
+    "old": "  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d > SIEGE_DMG_WIRE_MAX) return null;",
+    "new": "  if (!finite(m.d) || m.d < 0 || (m.d === 0 && m.k !== 'blow') || m.d >= SIEGE_DMG_WIRE_MAX) return null;",
     "tests": [
       "test/systems/pvpref_law.test.js"
     ]
@@ -748,8 +748,8 @@
   {
     "name": "PVPREF-wire-heal-truthy",
     "file": "src/net/wire.js",
-    "old": "  if (m.k === 'cast') return { k: 'cast', to: m.to, d: m.d, h: m.h === 1 ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}) };   // PVP-WARD",
-    "new": "  if (m.k === 'cast') return { k: 'cast', to: m.to, d: m.d, h: m.h ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}) };   // PVP-WARD",
+    "old": "    return { k: 'cast', to: m.to, d: m.d, h: m.h === 1 ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}), ...(sp ? { sp } : {}) };   // PVP-WARD",
+    "new": "    return { k: 'cast', to: m.to, d: m.d, h: m.h ? 1 : 0, ...(intIn(m.el, 0, PVP_ELEMENTS - 1) ? { el: m.el } : {}), ...(sp ? { sp } : {}) };   // PVP-WARD",
     "tests": [
       "test/systems/pvpref_law.test.js"
     ]

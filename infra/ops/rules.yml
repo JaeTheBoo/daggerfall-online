@@ -20,6 +20,15 @@ groups:
         annotations:
           summary: "{{ $labels.box }}: dfo-ops-units has not written its services and ports for over two minutes."
 
+      - alert: DatabaseWatchStalled
+        # It writes each minute. Reading the account store's copy takes seconds, so five minutes is a stuck read.
+        expr: time() - dfo_database_written_seconds > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: dfo-ops-database has not written the database figures for over five minutes."
+
       - alert: ServiceFailed
         expr: node_systemd_unit_state{state="failed"} == 1
         for: 1m
@@ -119,3 +128,24 @@ groups:
           severity: warning
         annotations:
           summary: "{{ $labels.box }}: Alertmanager could not send to {{ $labels.integration }}. Check the webhook."
+
+      - alert: BackupLate
+        # The game server backs up every 15 minutes (infra/backup/backup-client.sh). A failed run is ServiceFailed;
+        # this is a timer that stopped, or runs that hang.
+        expr: time() - dfo_backup_success_seconds > 1800
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.box }}: no backup has reached the store for over 30 minutes. journalctl -u dfo-backup says why."
+
+      - alert: BackupUpkeepLate
+        # The store's daily and weekly upkeep restore the newest snapshot. A store nobody restores may not restore.
+        expr: >
+          time() - dfo_backup_upkeep_success_seconds{kind="daily"} > 26 * 3600
+            or time() - dfo_backup_upkeep_success_seconds{kind="weekly"} > 8 * 86400
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $labels.box }}: the backup store's {{ $labels.kind }} upkeep has not finished on time. journalctl -u dfo-backup-upkeep@{{ $labels.kind }} says why."

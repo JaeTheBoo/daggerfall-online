@@ -71,10 +71,18 @@ async function realmHouseOf({ db }, playerId, id) {
   return row ? houseOn(row.record, row.person) : null;
 }
 
+/** The asker's own row, alive and in no play: the one a home may check out (realm.js realmMintFacts `idle`). */
+async function realmAtRest({ db }, playerId, id) {
+  if (typeof id !== 'string' || !/^r[0-9a-f]{20}$/.test(id)) return false;
+  const row = await db.prepare('SELECT dead_at, lease FROM realm_characters WHERE id = ? AND player = ?').bind(id, playerId).first();
+  return Boolean(row && row.dead_at == null && row.lease == null);
+}
+
 /** What the mint asked before the fold - the four reads, each only behind `rc` as the mint asked them. */
 async function oracle(ctx, playerId, id) {
   const rc = (await realmCharacterHeld(ctx, playerId, id)) ? 1 : 0;
-  return { rc, cl: rc ? await realmLevelOf(ctx, playerId, id) : null, wa: rc ? await realmArmsOf(ctx, playerId, id) : null, km: rc ? await realmMightOf(ctx, playerId, id) : null, house: rc ? await realmHouseOf(ctx, playerId, id) : null, name: rc ? await realmOwnName(ctx, playerId, id) : null, vl: rc ? await realmVillainyOf(ctx, playerId, id) : 0 };
+  const rest = (await realmAtRest(ctx, playerId, id)) ? { idle: true } : {};
+  return { ...rest, rc, cl: rc ? await realmLevelOf(ctx, playerId, id) : null, wa: rc ? await realmArmsOf(ctx, playerId, id) : null, km: rc ? await realmMightOf(ctx, playerId, id) : null, house: rc ? await realmHouseOf(ctx, playerId, id) : null, name: rc ? await realmOwnName(ctx, playerId, id) : null, vl: rc ? await realmVillainyOf(ctx, playerId, id) : 0 };
 }
 
 test('SCALE4f the mint\'s four reads of one row, in one - exactly what the four answered, over every state a row can be in: held or not, leased or not, a tombstone, another\'s, a level judged, summarised, none or out of bounds, arms with a bow, without, unjudged, a house, a line gone, a name the filter refuses, no person - NAME-AS: and its own name, a fifth answer of the same read (mutants: the lease unread; a tombstone read as held; the summary\'s level unread; the level\'s bounds unread; the bow unread; the arms\' law unread; a house without its line; the house never read)', async () => {

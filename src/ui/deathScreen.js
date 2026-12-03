@@ -35,6 +35,7 @@ import { drawEnhancedDeath, removeEnhancedDeath } from './enhanced/enhancedDeath
 import { EYE_HEIGHT } from '../player/motor.js'; // DEATH3: the standing eye the fall starts from
 import { isOnlinePage } from '../systems/online/onlineLane.js'; // DEATH4: the online screen counts down, the offline one waits
 import { stateDeathLoss, deathGoldLoss, deathPenaltyLine } from '../systems/deathPenalty.js'; // DEATH-PENALTY: the screen says what the respawn is about to take
+import { deathLossShown } from '../systems/deathPenalty.js';
 import { isCasual } from '../systems/legacy/casual.js'; // CASUAL-LIFE: a Casual death states no loss
 import { goldPiecesOf } from '../systems/inventory.js'; // DEATH-PENALTY: the purse the loss is read off
 import { wildDeath, wildDeathLines, wildDeathSlain, WILD_DEATH_HOLD_S } from '../systems/wild/wildZone.js'; // WILD1: a death in the open zone holds two minutes, Enter or not
@@ -183,6 +184,23 @@ export class DeathScreen {
       gender: entity?.gender ?? null,
       playSound: (clip) => audio.playOneShot(clip, 1),
     });
+  }
+  /** The gold the death costs as the screen says it: its own figure, or what the purse's home told it took. */
+  get goldLoss() {
+    return deathLossShown(this._lossFigure ?? 0);
+  }
+  set goldLoss(n) {
+    this._lossFigure = n;
+  }
+  /** The line about it, drawn once a figure: the enhanced face redraws every frame, and the words never change under
+   *  the player but when the home's word comes. */
+  get goldLossLine() {
+    const n = this.goldLoss;
+    if (this._lossLine?.n !== n) this._lossLine = { n, line: deathPenaltyLine(n) };
+    return this._lossLine.line;
+  }
+  set goldLossLine(line) {
+    this._lossLine = { n: this.goldLoss, line };
   }
   get drop() {
     if (!this.fall) return this.sequence.drop;

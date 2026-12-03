@@ -1,0 +1,214 @@
+// The game server's backups (infra/backup/) stand on the stack's own layout: the folders realm-stack.sh writes, the
+// place the saves sit and the order a deploy stops things in. These tests fail when one side moves without the other.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { REALMS, realmShellLines } from '../../infra/realm/realms.mjs';
+
+const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const stack = read('infra/realm/realm-stack.sh');
+const client = read('infra/backup/backup-client.sh');
+const store = read('infra/backup/backup-store.sh');
+const upkeep = read('infra/backup/backup-upkeep.sh');
+const rules = read('infra/ops/rules.yml');
+
+/** The value a script gives a shell variable on its own line, with $NAME and ${NAME} filled from the same script. */
+function shellValue(script, name, depth = 0) {
+  const line = new RegExp(`^${name}=(.*)$`, 'm').exec(script);
+  assert.ok(line, `the script sets ${name}`);
+  return line[1].replace(/\$\{?([A-Z_]+)\}?/g, (_, inner) => {
+    assert.ok(depth < 5, `${name} refers to itself`);
+    return shellValue(script, inner, depth + 1);
+  });
+}
+
+/** The client as it runs on a box that serves `realm`: the record's word in place of reading it. */
+function clientFor(realm) {
+  const read = /^REALM=\$\(cat (\S+) 2>\/dev\/null \|\| echo beta\)$/m.exec(client);
+  assert.ok(read, 'the client reads the realm from the record, a box with none serving the beta');
+  assert.equal(read[1], shellValue(readFileSync(new URL('../../infra/realm/realm.sh', import.meta.url), 'utf8'), 'REALM_RECORD'), 'the record the stack writes');
+  return client.replace(read[0], `REALM=${realm}`);
+}
+
+/** The folder realms.mjs names for a realm's state and secrets, as the stack reads it. */
+const realmDirectoryOf = (realm) => realmShellLines(realm).find((line) => line.startsWith('REALM_DIR=')).slice('REALM_DIR='.length);
+
+/** The words of a shell array on its own line, such as KEPT_PATHS=("$A/b" /etc/c), with variables filled in. */
+function shellArray(script, name) {
+  const line = new RegExp(`^${name}=\\((.*)\\)$`, 'm').exec(script);
+  assert.ok(line, `the script sets the array ${name}`);
+  return line[1]
+    .split(/\s+/)
+    .map((word) => word.replace(/"/g, '').replace(/\$\{?([A-Z_]+)\}?/g, (_, inner) => shellValue(script, inner)));
+}
+
+test('backups: every file and folder the stack keeps under its own folder is in each snapshot', () => {
+  // run is written again on every deploy, and running's records each time a service restarts (a missing record only
+  // restarts it); state.before-procs is a one-time copy taken before the rooms first moved
+  const remade = new Set(['run', 'running', 'state.before-procs']);
+  const written = new Set([...stack.matchAll(/\$REALM_DIR\/([A-Za-z0-9._-]+)/g)].map((match) => match[1]));
+  assert.ok(written.has('secrets') && written.has('state'), 'the stack writes under the realm\'s folder');
+  for (const realm of REALMS) {
+    const realmDirectory = realmDirectoryOf(realm);
+    const realmClient = clientFor(realm);
+    assert.equal(shellValue(realmClient, 'REALM_DIRECTORY'), realmDirectory, `the client backs up the folder the stack writes for ${realm}`);
+    const kept = new Set([shellValue(realmClient, 'STATE_DIRECTORY'), ...shellArray(realmClient, 'KEPT_PATHS')]);
+    const missing = [...written].filter((name) => !remade.has(name) && !kept.has(`${realmDirectory}/${name}`));
+    assert.deepEqual(missing, [], `the stack writes these under the ${realm} folder and no snapshot holds them`);
+    assert.deepEqual(shellArray(realmClient, 'GAME_SERVICES'), [`dfo-${realm}-relay.target`, `dfo-${realm}-accounts`, `dfo-${realm}-gs`], "a restore stops the realm's own units");
+  }
+});
+
+test('backups: a deploy takes its snapshot after the checks that can stop it and before it stops a unit or moves a room', () => {
+  const lines = stack.split('\n');
+  const snapshotLine = lines.findIndex((line) => line.includes('infra/backup/backup-client.sh" deploy'));
+  assert.ok(snapshotLine > 0, 'the stack takes a snapshot named by the commit it deploys');
+  const judgeLine = lines.findIndex((line) => line.includes('relayPreflight.mjs'));
+  // The settings door stops first so no save lands while the run edits the env files. It writes no state.
+  const stopsOnlyTheSettingsDoor = (line) => /^\s*systemctl stop \$REALM_UNIT-settings\s*(>|$)/.test(line);
+  const firstStop = lines.findIndex(
+    (line) => /^\s*systemctl (stop|restart|disable)/.test(line) && !stopsOnlyTheSettingsDoor(line),
+  );
+  const roomMove = lines.findIndex((line) => line.includes('relayMigrate.mjs'));
+  assert.ok(judgeLine < snapshotLine, "a deploy the judge's check stops takes no snapshot");
+  assert.ok(snapshotLine < firstStop, 'the snapshot comes before any unit stops');
+  assert.ok(snapshotLine < roomMove, 'the snapshot comes before the rooms move');
+  assert.match(lines[snapshotLine - 1], /\/etc\/dfo-backup\/client\.env/, 'only a box that backs up takes one');
+});
+
+test("backups: the account database is copied first, then the saves' index, and the upkeep reads the saves where the client keeps them", () => {
+  assert.deepEqual(shellArray(client, 'FIRST_DATABASES'), ['v3/d1', 'v3/r2']);
+  // the upkeep finds the realm's state among a snapshot's own paths, so it follows a box that changes realm
+  const statePath = /select\(test\("([^"]+)"\)\)/.exec(upkeep)?.[1];
+  assert.ok(statePath, "the upkeep reads the state folder from the snapshot's paths");
+  for (const realm of REALMS) assert.match(shellValue(clientFor(realm), 'STATE_DIRECTORY'), new RegExp(statePath), `the ${realm} state`);
+  assert.doesNotMatch(`${shellValue(client, 'STAGE_DIRECTORY')}/state`, new RegExp(statePath), "the stage's copies are never taken for it");
+  assert.ok(
+    shellValue(upkeep, 'SAVE_BLOBS_PATH').startsWith('v3/r2/'),
+    'the saves sit beside their index, which the client copies before it reads them',
+  );
+});
+
+test('backups: only the store thins its own snapshots, so a taken-over game server cannot erase its history', () => {
+  assert.match(store, /rest-server .*--append-only --private-repos/, 'the store takes new snapshots and removes none');
+  assert.doesNotMatch(client, /restic (forget|prune)/, 'the game server never removes a snapshot');
+  assert.match(upkeep, /restic forget/);
+  assert.match(upkeep, /restic prune/);
+  assert.match(store, /^User=\$BACKUP_USER$/m, "the upkeep runs as the store's own user");
+});
+
+test("backups: the watch calls a backup late only after two of the timer's runs are missed", () => {
+  const calendar = /^OnCalendar=\*:0\/(\d+)$/m.exec(client);
+  assert.ok(calendar, 'the timer runs every few minutes');
+  const lateAfter = /time\(\) - dfo_backup_success_seconds > (\d+)/.exec(rules);
+  assert.ok(lateAfter, 'rules.yml has the BackupLate alert');
+  assert.ok(Number(lateAfter[1]) >= 2 * 60 * Number(calendar[1]), 'one slow run alone raises no alert');
+  assert.match(client, /dfo_backup_success_seconds \$\(date \+%s\)/, 'the client writes the metric the alert reads');
+  assert.match(upkeep, /dfo_backup_upkeep_success_seconds\{kind=/, 'the upkeep writes the metric its alert reads');
+});
+
+const bashMissing = spawnSync('bash', ['--version']).status !== 0 && 'no bash here';
+
+test('backups: a state with more paths than a pipe holds still reads as a state to back up', { skip: bashMissing }, () => {
+  const stateDirectory = mkdtempSync(join(tmpdir(), 'backup-state-'));
+  try {
+    const roomDirectory = join(stateDirectory, 'relay', 'p0', 'daggerfall-online-Room');
+    mkdirSync(roomDirectory, { recursive: true });
+    // about 300 KB of paths, several times a pipe's buffer, as the relay's rooms make on a live box
+    for (let room = 0; room < 3000; room += 1) {
+      writeFileSync(join(roomDirectory, `${room.toString(16).padStart(64, '0')}.sqlite`), '');
+    }
+    const clientPath = fileURLToPath(new URL('../../infra/backup/backup-client.sh', import.meta.url));
+    const check = 'source "$1"; STATE_DIRECTORY=$2; if state_has_databases; then echo found; else echo none; fi';
+    const checked = spawnSync('bash', ['-c', check, '_', clientPath, stateDirectory], { encoding: 'utf8' });
+    assert.equal(checked.stdout.trim(), 'found', checked.stderr);
+  } finally {
+    rmSync(stateDirectory, { recursive: true, force: true });
+  }
+});
+
+test('backups: a backup and a restore each wait for the run before them', () => {
+  const body = (name) => new RegExp(`^${name}\\(\\) \\{\\n([\\s\\S]*?)\\n\\}`, 'm').exec(client)?.[1] ?? '';
+  assert.match(body('take_backup_lock'), /flock /, 'the lock is a file lock the kernel drops when a run dies');
+  assert.match(body('run_backup'), /take_backup_lock/, 'a backup waits for the one before it');
+  assert.match(body('restore_snapshot'), /take_backup_lock[\s\S]*systemctl stop/, 'no backup runs during a restore');
+});
+
+test('backups: the scripts parse', { skip: bashMissing }, () => {
+  for (const script of ['backup-client.sh', 'backup-store.sh', 'backup-upkeep.sh']) {
+    const path = fileURLToPath(new URL(`../../infra/backup/${script}`, import.meta.url));
+    const result = spawnSync('bash', ['-n', path], { encoding: 'utf8' });
+    assert.equal(result.status, 0, `${script}: ${result.stderr}`);
+  }
+});
+
+/** A shell function's body, from its opening line to the brace that closes it at the start of a line. */
+const functionBody = (script, name) =>
+  new RegExp(`^${name}\\(\\) \\{\\n([\\s\\S]*?)\\n\\}`, 'm').exec(script)?.[1] ?? '';
+
+test("backups: each snapshot holds the box's SSH identity and the keys whose other half GitHub holds", () => {
+  const secretDoor = read('infra/realm/secret-door.sh');
+  const boxBase = read('infra/realm/box-base.sh');
+  const identity = shellArray(client, 'IDENTITY_PATHS');
+  const doorHome = `/var/lib/${shellValue(secretDoor, 'DOOR_USER')}`;
+  assert.match(secretDoor, /--home-dir "\/var\/lib\/\$DOOR_USER"/, "secret-door.sh gives its user that home");
+  assert.ok(identity.includes(`${doorHome}/.ssh`), "the secret door's key");
+  const checkoutHome = /useradd .*--home-dir (\S+) .* dfo$/m.exec(boxBase)?.[1];
+  assert.ok(checkoutHome, "box-base.sh makes the checkout's user");
+  assert.ok(identity.includes(`${checkoutHome}/.ssh`), "the checkout's deploy key");
+  const patterns = shellArray(client, 'KEPT_PATTERNS').map((word) => word.replace(/'/g, ''));
+  assert.ok(patterns.includes('/etc/ssh/ssh_host_*'), 'the host keys the Discord secret workflow pins');
+  assert.match(
+    functionBody(client, 'run_backup'),
+    /"\$\{IDENTITY_PATHS\[@\]\}" "\$\{WATCH_PATHS\[@\]\}" "\$SIDE_STAGE_DIRECTORY"/,
+    'each of them goes into the snapshot',
+  );
+});
+
+test("backups: Grafana's database is copied by SQLite, never read as a file while Grafana writes it", () => {
+  const sideDatabases = shellArray(client, 'SIDE_DATABASES');
+  assert.ok(sideDatabases.includes('/var/lib/grafana/grafana.db'));
+  const readAsFiles = [...shellArray(client, 'KEPT_PATHS'), ...shellArray(client, 'IDENTITY_PATHS'), ...shellArray(client, 'WATCH_PATHS')];
+  for (const database of sideDatabases) {
+    const holder = readAsFiles.find((path) => database.startsWith(`${path}/`) || database === path);
+    assert.equal(holder, undefined, `${database} is read as a plain file through ${holder}`);
+  }
+  assert.match(functionBody(client, 'run_backup'), /stage_databases\n\s*stage_side_databases/);
+});
+
+const sqliteShell = spawnSync('sqlite3', ['-version']).status === 0 ? '' : 'no sqlite3 here';
+
+test("backups: a side database's copy is whole and sits under the stage at its own path", { skip: bashMissing || sqliteShell }, () => {
+  const folder = mkdtempSync(join(tmpdir(), 'backup-side-'));
+  try {
+    const database = join(folder, 'live', 'grafana.db');
+    mkdirSync(join(folder, 'live'));
+    spawnSync('sqlite3', [database, 'CREATE TABLE dashboard (title TEXT); INSERT INTO dashboard VALUES (\'boxes\');']);
+    const clientPath = fileURLToPath(new URL('../../infra/backup/backup-client.sh', import.meta.url));
+    const run = `source "$1"; TOOLS_DIRECTORY=$(dirname "$(command -v sqlite3)"); SIDE_STAGE_DIRECTORY=$2/side
+      SIDE_DATABASES=("$3" "$2/absent.db"); stage_side_databases`;
+    const staged = spawnSync('bash', ['-c', run, '_', clientPath, folder, database], { encoding: 'utf8' });
+    assert.equal(staged.status, 0, staged.stderr);
+    const replica = join(folder, 'side', database);
+    const titles = spawnSync('sqlite3', ['-readonly', replica, 'SELECT title FROM dashboard'], { encoding: 'utf8' });
+    assert.equal(titles.stdout.trim(), 'boxes');
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('backups: a kept snapshot carries tags the upkeep never thins', { skip: bashMissing }, () => {
+  const thinnedTags = [...upkeep.matchAll(/restic forget .*--tag (\S+)/g)].map((match) => match[1]).sort();
+  assert.deepEqual(thinnedTags, ['predeploy', 'timer'], 'the upkeep thins only these');
+  assert.match(functionBody(client, 'keep_backup'), /run_backup kept "\$name"/);
+  const clientPath = fileURLToPath(new URL('../../infra/backup/backup-client.sh', import.meta.url));
+  for (const name of ['timer', 'predeploy', 'Has Spaces', '']) {
+    const kept = spawnSync('bash', ['-c', 'source "$1"; keep_backup "$2"', '_', clientPath, name], { encoding: 'utf8' });
+    assert.equal(kept.status, 1, `"${name}" is refused before any backup runs`);
+    assert.match(kept.stderr, /keep needs a name|a tag the upkeep thins/);
+  }
+});

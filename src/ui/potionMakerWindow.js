@@ -296,6 +296,9 @@ export class PotionMakerWindow {
       this._throughDoor(door);
       return;
     }
+    // a mix that makes a potion is the realm's where acts go through a home: its answer lays the potion and the spend
+    const asked = result.kind === 'mixed' ? (this.hooks.mixAsk?.(this.cauldron, door?.word) ?? null) : null;
+    if (asked) return void this._throughDoor(asked);
     if (result.kind === 'failed') {
       this.box = this._failedBox();
     } else {

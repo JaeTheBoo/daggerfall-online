@@ -1,0 +1,706 @@
+[
+  {
+    "name": "AG-CRAFTS-home-lays",
+    "file": "server/src/homeCrafts.js",
+    "old": "  const laid = craftLaid(save, pc, { mint: () => mintItemId(), strict: true });",
+    "new": "  const laid = structuredClone(pc);",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-home-seed",
+    "file": "server/src/homeActs.js",
+    "old": "  if (craftKind(k)) own.r = craftSeed();",
+    "new": "  if (craftKind(k) && own.r === undefined) own.r = craftSeed();",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-did-pieces",
+    "file": "server/src/characterHome.js",
+    "old": "        if (crafted.pc) Object.assign(told, { pc: crafted.pc });",
+    "new": "",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-judge-pieces",
+    "file": "game-server/src/actVerdict.js",
+    "old": "    const pc = pieces ? craftMoved(pieces, entity) : null;",
+    "new": "    const pc = null;",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-pieces-out",
+    "file": "src/net/realm/craftBook.js",
+    "old": "  const x = [...before.by.keys()].filter((u) => !now.by.has(u));",
+    "new": "  const x = [];",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-stack-rise",
+    "file": "src/net/realm/craftBook.js",
+    "old": "    if (d < 0) s.push([key, d, at]);",
+    "new": "    if (d > 0) continue;\n    if (d < 0) s.push([key, d, at]);",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-refusal-yes",
+    "file": "src/systems/item/itemActs.js",
+    "old": "const ruled = (r) => (r.ok ? DONE : r.reason === 'gold' ? poor() : refused());",
+    "new": "const ruled = (r) => (r.ok || true ? DONE : r.reason === 'gold' ? poor() : refused());",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-reforge-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  reforge: onPiece('reforge', true, (entity, it, a, rolls) => reforgePiece(it, a.x, entity, rolls)),",
+    "new": "  reforge: onPiece('reforge', true, () => ({ ok: true })),",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-imbue-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  imbue: onPiece('imbue', true, (entity, it, a, rolls) => imbuePiece(it, entity, rolls)),",
+    "new": "  imbue: onPiece('imbue', true, () => ({ ok: true })),",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-gem-taken",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  gemSet: onPiece('gemSet', false, (entity, it, a) => setGemPiece(it, a.g, entity, a.x ?? null)),",
+    "new": "  gemSet: onPiece('gemSet', false, (entity, it, a) => setGemPiece(it, a.g, { ...entity, items: [...entity.items] }, a.x ?? null)),",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-gem-extracted",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  gemExtract: onPiece('gemExtract', true, (entity, it, a) => extractGemPiece(it, entity, a.x ?? null)),",
+    "new": "  gemExtract: onPiece('gemExtract', true, (entity, it, a) => extractGemPiece(it, { ...entity, items: [...entity.items] }, a.x ?? null)),",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-curse-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  curseLift: onPiece('curseLift', true, (entity, it) => liftCurse(it, entity)),",
+    "new": "  curseLift: onPiece('curseLift', true, () => ({ ok: true })),",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-fletch-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  return fletch(wood, list, { localItems: entity.items }) ? DONE : refused();",
+    "new": "  return fletch(structuredClone(wood), [], { localItems: [] }) ? DONE : refused();",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-cook-home",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  return cookFood(raw, list, { into: pack }) ? DONE : refused();",
+    "new": "  return cookFood(structuredClone(raw), null, { into: [] }) ? DONE : refused();",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-picks",
+    "file": "src/systems/item/itemActs.js",
+    "old": "    if (!primaryPickerList(selectingPowers, { item, ...all, souls }).includes(type)) return null;",
+    "new": "",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-price",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  const d = enchantDecision(held, picked.powers, picked.sideEffects, { gold: totalGoldAmount(entity), discountPct: a.d ?? 0, souls });",
+    "new": "  const d = enchantDecision(held, picked.powers, picked.sideEffects, { gold: Infinity, discountPct: a.d ?? 0, souls });",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-soul",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  const souls = enumerateFilledTraps(items);",
+    "new": "  const souls = null;",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-gold",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  deductGold(entity, d.goldCost);",
+    "new": "",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-split",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  const it = (held.stackCount ?? 1) > 1 ? (splitStack(items, held, 1) ?? held) : held;",
+    "new": "  const it = held;",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-potion-units",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  for (const [t, g] of a.c) if (!took(pack, t, g) && !took(entity.wagonItems, t, g) && !took(entity.bagItems, t, g)) return unheld();",
+    "new": "",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-potion-made",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  addItem(pack, bottle);",
+    "new": "",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-door-presses",
+    "file": "src/systems/item/craftDoor.js",
+    "old": "export const craftDoorPresses = (deps) => (_door && _door.served() ? _door.presses(deps) : deps);",
+    "new": "export const craftDoorPresses = (deps) => deps;",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-maker-asks",
+    "file": "src/ui/item/itemMakerWindow.js",
+    "old": "    if (realm.enchant) return void this._enchantAsked(realm, d);",
+    "new": "",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-mix-asks",
+    "file": "src/ui/potionMakerWindow.js",
+    "old": "    if (asked) return void this._throughDoor(asked);",
+    "new": "",
+    "tests": [
+      "test/server/homecrafts.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS2-imprint-codex-the-pages",
+    "file": "game-server/src/craftHeld.js",
+    "old": "  delete own.cx;\n  if (k === 'imprint') own.cx = save?.modData?.[CODEX_SAVE_VENDOR] ?? null;",
+    "new": "  if (k === 'imprint') own.cx ??= save?.modData?.[CODEX_SAVE_VENDOR] ?? null;",
+    "tests": [
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS2-imprint-not-laid-at-the-home",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  'imprint',\n  'cardPackBuy',",
+    "new": "  'cardPackBuy',",
+    "tests": [
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS2-imprint-no-rule",
+    "file": "src/systems/item/itemActs.js",
+    "old": "  imprint: onPiece('imprint', true, (entity, it, a) => imprintPieceOf(it, a.x, entity, codexFoundIn(a.cx))),\n",
+    "new": "",
+    "tests": [
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS2-imprint-press-on-the-page",
+    "file": "src/systems/item/craftAsk.js",
+    "old": "      ? { imprint: (/** @type {any} */ item, /** @type {string} */ id) => pressedBy('imprint', item, { x: id }, imprintRefusal(item, id, who())) }",
+    "new": "      ? {}",
+    "tests": [
+      "test/server/homeheldcrafts.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-page-share-dropped",
+    "file": "server/src/homeEnchant.js",
+    "old": "  delete own.d;\n",
+    "new": "\n",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-share-written",
+    "file": "server/src/homeEnchant.js",
+    "old": "  if (share > 0) own.d = share;",
+    "new": "",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-minute",
+    "file": "server/src/homeEnchant.js",
+    "old": "  own.m = sky;",
+    "new": "  own.m ??= sky;",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-args",
+    "file": "server/src/homeActs.js",
+    "old": "  if (k === 'enchant') enchantArgs(own, share, sky);",
+    "new": "",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-unheard",
+    "file": "server/src/characterHome.js",
+    "old": "      if (share === null) return no('again');",
+    "new": "",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-unheard-none",
+    "file": "server/src/homeEnchant.js",
+    "old": "  return SHARES.includes(r?.d) ? r.d : null;",
+    "new": "  return SHARES.includes(r?.d) ? r.d : 0;",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-asked",
+    "file": "server/src/characterHome.js",
+    "old": "      const share = m.k === 'enchant' ? await enchantShareOf(this.env, h) : 0;",
+    "new": "      const share = 0;",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-door-stale",
+    "file": "server-account/src/enchantServed.js",
+    "old": "  if (!row) return { error: 'stale' };",
+    "new": "  if (!row) return { d: 0 };",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-door-lease",
+    "file": "server-account/src/enchantServed.js",
+    "old": "    .prepare('SELECT player FROM realm_characters WHERE id = ?1 AND lease = ?2 AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')",
+    "new": "    .prepare('SELECT player FROM realm_characters WHERE id = ?1 AND (lease = ?2 OR 1) AND lease_epoch = ?3 AND lease_home = 1 AND dead_at IS NULL')",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-door-shut",
+    "file": "server-account/src/enchantServed.js",
+    "old": "  if (!player || asks(player, { character: id, needRid: false }) || shut(player, env)) return { d: 0 };",
+    "new": "  if (!player || asks(player, { character: id, needRid: false })) return { d: 0 };",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "AG-CRAFTS-enchant-door-spec",
+    "file": "server-account/src/enchantServed.js",
+    "old": "  return { d: enchantDiscountPct(t.rank, t.specs[50]) };",
+    "new": "  return { d: enchantDiscountPct(t.rank, null) };",
+    "tests": [
+      "test/server/homeenchantshare.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-rolled",
+    "file": "game-server/src/spells.js",
+    "old": "    const ok = foe.t !== DWARVEN_DRAGON_ID && Math.floor(this.room.rolls() * 100) < chance;",
+    "new": "    const ok = foe.t !== DWARVEN_DRAGON_ID;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-dragon-none",
+    "file": "game-server/src/spells.js",
+    "old": "    const ok = foe.t !== DWARVEN_DRAGON_ID && Math.floor(this.room.rolls() * 100) < chance;",
+    "new": "    const ok = Math.floor(this.room.rolls() * 100) < chance;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-settled",
+    "file": "game-server/src/spells.js",
+    "old": "    foe.trapQ = ok ? 100 : 0;",
+    "new": "    foe.trapQ = chance;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-told",
+    "file": "game-server/src/spells.js",
+    "old": "    tellSoul(foe.trapBy, foe, ok);",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-law",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  if (record(ev) && SERVED_PIECE_KINDS.includes(ev.k)) return servedPieceValid(ev);",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-heard",
+    "file": "server/src/characterHome.js",
+    "old": "          if (SERVED_PIECE_KINDS.includes(ev.k)) made.push(ev);",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-caught",
+    "file": "server/src/characterHome.js",
+    "old": "    servedPiecesCaught(paged, after);",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-home-dragon",
+    "file": "server/src/homeServedPieces.js",
+    "old": "    if (ev?.k !== 'soul' || ev.t === DWARVEN_DRAGON_ID) continue;",
+    "new": "    if (ev?.k !== 'soul') continue;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-missed",
+    "file": "server/src/homeServedPieces.js",
+    "old": "    if (ev.ok !== 1) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-told-page",
+    "file": "server/src/homeServedPieces.js",
+    "old": "    home._tell({ t: 'own', ...told });",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-page-left",
+    "file": "src/systems/soulHome.js",
+    "old": "export const soulLeftToHome = (served) => held && !!served;",
+    "new": "export const soulLeftToHome = (served) => false;",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-soul-page-word",
+    "file": "src/systems/realmHome.js",
+    "old": "      try { session.onServed?.(f); } catch (e) { console.warn('[realm] the served handler failed', e); }",
+    "new": "",
+    "tests": [
+      "test/server/homeservedsouls.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-owed",
+    "file": "game-server/src/spells.js",
+    "old": "      if (e && isCreateItem(e)) (s.conj ??= []).push(Math.max(0, rollDuration(e, level) - 1));",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-spent",
+    "file": "game-server/src/spells.js",
+    "old": "    return conj?.length ? conj.shift() : null;",
+    "new": "    return conj?.length ? conj[0] : null;",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-no-cast",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    const r = room.foes.spells?.conjureTaken?.(seat) ?? null;",
+    "new": "    const r = room.foes.spells?.conjureTaken?.(seat) ?? 20;",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-deed-row",
+    "file": "src/net/gsDeedLaw.js",
+    "old": "  if (frame?.k === DEED_CONJURE) return count(frame.x) && frame.x < CREATE_ITEM_ROWS.length ? { k: DEED_CONJURE, q: 0, x: frame.x } : null;",
+    "new": "  if (frame?.k === DEED_CONJURE) return count(frame.x) ? { k: DEED_CONJURE, q: 0, x: frame.x } : null;",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-law-row",
+    "file": "src/net/realm/servedPieceLaw.js",
+    "old": "  if (ev.k === 'conj') return whole(ev.x) && ev.x < CREATE_ITEM_ROWS.length && whole(ev.r);",
+    "new": "  if (ev.k === 'conj') return whole(ev.x) && whole(ev.r);",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-minted-id",
+    "file": "server/src/homeServedPieces.js",
+    "old": "    it.uid = mintItemId();",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-caught",
+    "file": "server/src/homeServedPieces.js",
+    "old": "  for (const c of after) if (c?.[SERVED_MARK] === 1) servedPiecesAdded(paged, c);",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-change-adds",
+    "file": "src/net/realm/homeChange.js",
+    "old": "    (ch.m === undefined || piecesPart(ch.m, (it) => record(it) && idOk(it.uid))) &&",
+    "new": "    ch.m === undefined &&",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-once",
+    "file": "src/net/realm/servedPieceLaw.js",
+    "old": "    if (items.some((x) => x?.uid === it.uid)) continue;",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-page-tells",
+    "file": "src/systems/createItemAsk.js",
+    "old": "  if (!conjureServed()) return grantCreatedItem(entity, i, opts);",
+    "new": "  return grantCreatedItem(entity, i, opts);",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-conj-page-lays",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "    if (ch?.m && servedPiecesAdded(entity, ch)) packTold();",
+    "new": "",
+    "tests": [
+      "test/server/homeconjured.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-owed",
+    "file": "game-server/src/spells.js",
+    "old": "      if (e && isIdentifyEffect(e)) (s.idfy ??= []).push(chanceValue(e, level));",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-spent",
+    "file": "game-server/src/spells.js",
+    "old": "    return idfy?.length ? idfy.shift() : null;",
+    "new": "    return idfy?.length ? idfy[0] : null;",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-no-cast",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    if (chance == null) return decline(seat, 'an identification with no Identify cast');",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-roll",
+    "file": "game-server/src/seatDeeds.js",
+    "old": "    const y = (d.u ?? []).filter(() => dice100(chance, rolls()));",
+    "new": "    const y = [...(d.u ?? [])];",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-subset",
+    "file": "src/net/realm/servedPieceLaw.js",
+    "old": "  if (ev.k === 'idfy')\n    return (\n      uids(ev.u) && Array.isArray(ev.y) && ev.y.every((u) => ev.u.includes(u)) && new Set(ev.y).size === ev.y.length\n    );",
+    "new": "  if (ev.k === 'idfy') return uids(ev.u) && Array.isArray(ev.y) && new Set(ev.y).size === ev.y.length;",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-laid",
+    "file": "server/src/homeServedPieces.js",
+    "old": "        it.isIdentified = true;\n        if (!b.some((x) => x.uid === uid)) b.push(JSON.parse(JSON.stringify(it)));",
+    "new": "        if (!b.some((x) => x.uid === uid)) b.push(JSON.parse(JSON.stringify(it)));",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-took",
+    "file": "server/src/homeServedPieces.js",
+    "old": "      else if (ev.y.includes(uid)) {",
+    "new": "      else if (ev.u.includes(uid)) {",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-tally",
+    "file": "server/src/homeServedPieces.js",
+    "old": "  for (const { s, n } of known.tallies) home._tell({ t: 'served', w: 'idfy', s, n });",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-put-back",
+    "file": "server/src/homeIdentified.js",
+    "old": "  for (const it of known) it.isIdentified = false;",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-held-by-save",
+    "file": "server/src/homeIdentified.js",
+    "old": "      if (h && !itemIsIdentified(h) && itemIsIdentified(it)) out.push(it);",
+    "new": "      if (h && itemIsIdentified(it) && false) out.push(it);",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-wired",
+    "file": "server/src/characterHome.js",
+    "old": "    const unknown = heldSave ? identifiedHeld(this, h, paged, heldSave, mode) : null;",
+    "new": "    const unknown = null;",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-fee-flag",
+    "file": "src/systems/tradeActs.js",
+    "old": "  if (k === 'identify') for (const it of pieces) it.isIdentified = true;",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js",
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-fee-answer",
+    "file": "src/net/realm/actKinds.js",
+    "old": "export const piecesAnswered = (k) => craftKind(k) || k === 'identify';",
+    "new": "export const piecesAnswered = (k) => craftKind(k);",
+    "tests": [
+      "test/server/homeidentified.test.js",
+      "test/server/homeservices.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-page-tells",
+    "file": "src/systems/identifyAsk.js",
+    "old": "  if (identifyServed(list)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-page-says",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "soulTold(f) || conjureTold(f, entity) || identifyTold(f) || sheetTold(f, entity);",
+    "new": "soulTold(f) || conjureTold(f, entity) || sheetTold(f, entity);",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-deed-bound",
+    "file": "src/net/gsDeedLaw.js",
+    "old": "const uidsOk = (u) => Array.isArray(u) && u.length >= 1 && u.length <= DEED_IDENTIFY_MOST && new Set(u).size === u.length && u.every((x) => typeof x === 'string' && UID.test(x));",
+    "new": "const uidsOk = (u) => Array.isArray(u) && u.length >= 1 && u.every((x) => typeof x === 'string' && UID.test(x));",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  }
+]

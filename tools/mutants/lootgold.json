@@ -1,0 +1,52 @@
+[
+  {
+    "name": "LOOTGOLD-lift-read-as-spent",
+    "file": "src/systems/roomLoot.js",
+    "old": "    goldPlaced(-t);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsbodies_purse.test.js"
+    ],
+    "why": "coin that waits for the server's verdict is told to the home as gold spent, so the grant only puts back what the home took off"
+  },
+  {
+    "name": "LOOTGOLD-body-coin-claimed-bare",
+    "file": "src/scenes/gsBodyHost.js",
+    "old": "    if (actThroughHome()) coinMarked(list, TOLD);\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsbodies_purse.test.js"
+    ],
+    "why": "the page claims a server body's coin of its home a second time, bare, which the home refuses"
+  },
+  {
+    "name": "STANDNEAR-asked-however-far",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (me && ledStandOff(inRoom(me) ?? p, { p }).off > LED_STAND_M) return false;\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsled.test.js"
+    ],
+    "why": "a camp a map square off is asked of the server from the town, which refuses it or stands it past its asker's reach"
+  },
+  {
+    "name": "GUILDS-compared-as-written",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "const compared = (key, v) => (key === 'career' ? bareCareer(v) : key === 'guildMemberships' ? guildsCompared(v) : v);",
+    "new": "const compared = (key, v) => (key === 'career' ? bareCareer(v) : v);",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ],
+    "why": "a character in no guild has its empty list kept and told back at every other checkpoint"
+  },
+  {
+    "name": "RAIDROUTE-any-v-is-a-staff-receipt",
+    "file": "src/systems/staffEventSpoils.js",
+    "old": "export const staffClaims = (c) => typeof c?.v === 'string';",
+    "new": "export const staffClaims = (c) => !!c?.v;",
+    "tests": [
+      "test/systems/raidreceipt_route.test.js"
+    ],
+    "why": "a raid's receipt the relay marked as struck is asked of the home as a staff event's and refused, so the town's thanks are never claimed"
+  }
+]

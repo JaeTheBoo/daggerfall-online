@@ -45,7 +45,7 @@ test('wave D: the player-arrow law has FOUR CALLERS and one body', () => {
     const s = src(f);
     assert.match(s, /import \{[^}]*playerArrowHitFoe[^}]*\} from '[^']*arrowFlight\.js'/,
       `${f} imports the shared law`);
-    assert.match(s, /playerArrowHitFoe\(m, [ft], \{/, `${f} calls it`);
+    assert.match(s, /playerArrowHitFoe\)?\(m, [ft], \{/, `${f} calls it`);   // the dungeon's call sits behind its served shaft's door
   }
   // ...and the dungeon host prices no shot of its own any more: no
   // SWING_MODS read, no calculateAttackDamage on the arrow arm.

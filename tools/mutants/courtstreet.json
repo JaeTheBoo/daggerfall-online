@@ -1,0 +1,203 @@
+[
+  {
+    "name": "STREET-cell-not-a-street",
+    "file": "server/src/homeSeats.js",
+    "old": "  street: /^(town|interior|world):/,\n",
+    "new": "  street: /^(town|interior):/,\n",
+    "tests": [
+      "test/server/homecourt_street.test.js",
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a town's street is a world cell: the watch's acts would be refused there again"
+  },
+  {
+    "name": "STREET-court-seated-in-a-town",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  arrest: 'street',",
+    "new": "  arrest: 'town',",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "the arrest would be refused on a town's street, as the report found"
+  },
+  {
+    "name": "STREET-say-where-not-for-the-watch",
+    "file": "src/net/realm/actKinds.js",
+    "old": "export const cellSeated = (k) => SEAT_OF[k] === 'any' || SEAT_OF[k] === 'street';",
+    "new": "export const cellSeated = (k) => SEAT_OF[k] === 'any';",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a still page's cell could trail the watch's act"
+  },
+  {
+    "name": "STREET-pixel-unread-by-the-frame",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  (a.o === undefined || worldPair(a.o)) &&\n  (a.c === undefined || lawCrimeOk(a.c)) &&",
+    "new": "  (a.c === undefined || lawCrimeOk(a.c)) &&",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a pixel of any shape would reach the judge"
+  },
+  {
+    "name": "STREET-crime-not-kept-in-the-street",
+    "file": "server/src/homeLaw.js",
+    "old": "  const seat = seatFor(rooms, 'street');\n",
+    "new": "  const seat = seatFor(rooms, 'town');\n",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a pocket on a town's street would be no crime the court tries"
+  },
+  {
+    "name": "STREET-crime-left-indoors",
+    "file": "server/src/homeLaw.js",
+    "old": "  const followed = lawFollowedOut(book, room);\n",
+    "new": "  const followed = book;\n",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a shop's theft would stay in the building as its thief ran into the street"
+  },
+  {
+    "name": "STREET-cell-not-a-crime-seat",
+    "file": "src/net/realm/lawBook.js",
+    "old": "const SEAT_RE = /^(?:(?:town|interior):m\\d{1,10}(?:\\.[\\w~-]{1,40})?|world:-?\\d{1,3},-?\\d{1,3})$/;",
+    "new": "const SEAT_RE = /^(?:(?:town|interior):m\\d{1,10}(?:\\.[\\w~-]{1,40})?)$/;",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a crime in the street could not be kept"
+  },
+  {
+    "name": "STREET-building-and-cell-part-a-crime",
+    "file": "src/net/realm/lawBook.js",
+    "old": "export const lawSeatLeaves = (book, room) =>\n  !!book?.s && !streetAndPlace(book.s, room) && seatPlaceOf(room) !== seatPlaceOf(book.s);",
+    "new": "export const lawSeatLeaves = (book, room) => !!book?.s && seatPlaceOf(room) !== seatPlaceOf(book.s);",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a crime would clear at the door of a building in its own town"
+  },
+  {
+    "name": "STREET-trial-region-unread",
+    "file": "src/net/realm/lawBook.js",
+    "old": "  return ok\n    ? { n: t.n, c: t.c, s: t.s, y: t.y, f: t.f, d: t.d, fr: t.fr, ...(t.rg !== undefined ? { rg: t.rg } : {}) }\n    : null;",
+    "new": "  return ok ? { n: t.n, c: t.c, s: t.s, y: t.y, f: t.f, d: t.d, fr: t.fr } : null;",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a street trial's region would be lost, and its sentence in absence refused"
+  },
+  {
+    "name": "STREET-pixel-not-held-to-the-cell",
+    "file": "src/systems/actPlace.js",
+    "old": "  if (!pixel || worldRoom(pixel.x, pixel.y) !== place.room) return false;\n",
+    "new": "  if (!pixel) return false;\n",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a page could name a pixel in another cell, and another region's court"
+  },
+  {
+    "name": "STREET-region-read-off-the-cell",
+    "file": "src/systems/actPlace.js",
+    "old": "  if (!place || place.kind !== 'world') return place;\n  const o = a?.o;\n",
+    "new": "  return place;\n  const o = a?.o;\n",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "the court would sit in the region at the cell's middle, often the wrong one"
+  },
+  {
+    "name": "STREET-building-cell-unread",
+    "file": "src/systems/courtActs.js",
+    "old": "  if (done.kind === 'world') return court.kind !== 'world' && placeInCell(court, seat) ? court.regionIndex : null;\n",
+    "new": "  if (done.kind === 'world') return null;\n",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a street's crime could not be tried once its criminal went indoors"
+  },
+  {
+    "name": "STREET-trial-region-not-kept",
+    "file": "src/systems/courtActs.js",
+    "old": "  const trial = { n: 0, c: crime, s: seat, rg: region,",
+    "new": "  const trial = { n: 0, c: crime, s: seat,",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a street trial's sentence in absence would name no region"
+  },
+  {
+    "name": "STREET-sentence-needs-a-pixel",
+    "file": "src/systems/courtActs.js",
+    "old": "  if (trial.rg !== undefined && a.at === trial.s) return trial.rg;\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "the home's sentence names no pixel, so a street trial could never be sentenced"
+  },
+  {
+    "name": "STREET-court-trails-tried",
+    "file": "src/systems/courtActs.js",
+    "old": "  if (a.w === 1 && a.v !== 1) return refused();\n  if (streetTrails(a)) return trailing();\n",
+    "new": "  if (a.w === 1 && a.v !== 1) return refused();\n",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "an arrest whose cell trails the page would be refused, not asked again"
+  },
+  {
+    "name": "STREET-fine-trails-tried",
+    "file": "src/systems/lawActs.js",
+    "old": "  if (streetTrails(a)) return { ok: false, text: SEAT_TRAILS };\n",
+    "new": "",
+    "tests": [
+      "test/server/homecourt_street.test.js"
+    ],
+    "why": "a fine whose cell trails the page would be refused, not asked again"
+  },
+  {
+    "name": "STREET-page-pixel-unsaid",
+    "file": "src/scenes/courtHeld.js",
+    "old": "{ ...(d.voluntary ? { v: 1 } : {}), ...wherePixelArgs() }",
+    "new": "d.voluntary ? { v: 1 } : {}",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ],
+    "why": "the judge would ask again until the page gave up"
+  },
+  {
+    "name": "STREET-plea-pixel-unsaid",
+    "file": "src/scenes/courtHeld.js",
+    "old": "{ p, ...wherePixelArgs() }",
+    "new": "{ p }",
+    "tests": [
+      "test/scenes/courtheld.test.js"
+    ],
+    "why": "a plea on the street would be asked again until the page gave up"
+  },
+  {
+    "name": "STREET-pixel-named-in-a-place",
+    "file": "src/net/online.js",
+    "old": "    if (!pose || !isCellRoom(this.room) || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) return null;\n",
+    "new": "    if (!pose || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) return null;\n",
+    "tests": [
+      "test/net/saywhere.test.js"
+    ],
+    "why": "a building's scene frame would be read as a world pixel"
+  },
+  {
+    "name": "STREET-pixel-named-with-no-home",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  const session = homed === true ? online() : null;\n  const pixel =",
+    "new": "  const session = online();\n  const pixel =",
+    "tests": [
+      "test/net/saywhere.test.js"
+    ],
+    "why": "a page with no home would name its place for acts no home judges"
+  }
+]

@@ -12,6 +12,7 @@ import { generateItems as generateLootItems, enemyLootTableKey, createRandomWeap
 import { setItemFields, mintCondition, isAmmunition } from '../../systems/item/itemTemplates.js';
 import { goldStack } from '../../systems/inventory.js';
 import { mintKeepsake } from '../../systems/livingWorld/keepsake.js';
+import { remainsServed } from './siteServed.js';
 
 /** LW6b: a fallen diver's remains in the dungeon `d` at `feet` - their class's corpse picture, and what they carried:
  *  their class's own loot table at their level, a weapon and a piece of armour, their purse. */
@@ -20,6 +21,15 @@ export function livingRemainsLay(d, res, feet, key = res.id) {
   const corpse = look?.basics?.corpseTexture;
   if (!corpse) return null;
   const level = Math.max(1, res.level | 0);
+  // under the character's home they hold the home's roll: not laid until it answers, nor where it refused (siteServed.js)
+  const items = remainsServed(res, key, () => own(res, level, key));
+  if (!items) return null;
+  return d.layRemains(items, feet, { archive: corpse.archive, record: corpse.record }, key);   // AUDIT LW-III: tagged with its key
+}
+
+/** What a fallen resident carried, on the page's own dice: the same goods each time they are laid. @param {any} res @param {number} level @param {string} key */
+function own(res, level, key) {
+  const look = classLookOf(res);
   const rolls = lwRng(textSeed(key), 0x676f6f64);   // 'good' - AUDIT-C5: the same goods each time they are laid (never a reroll for leaving)
   const items = generateLootItems(enemyLootTableKey(res.cls, look.basics.lootTableKey ?? '-'), { level, gender: res.sex ?? 'male' }, rolls);
   // AUDIT-C7: their weapon and their armour minted as every other piece the port hands out (the item's fields, its
@@ -27,5 +37,5 @@ export function livingRemainsLay(d, res, feet, key = res.id) {
   for (const raw of [createRandomWeapon(level, rolls), createRandomArmor(level, rolls)]) if (raw && !isAmmunition(raw)) items.push(mintCondition(setItemFields(raw)));
   items.push(goldStack(5 + Math.floor(rolls() * 20 * level)));
   items.push(mintKeepsake(res));   // LW6c: their own keepsake, for their household
-  return d.layRemains(items, feet, { archive: corpse.archive, record: corpse.record }, key);   // AUDIT LW-III: tagged with its key
+  return items;
 }

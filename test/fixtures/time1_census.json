@@ -2,6 +2,36 @@
  "_": "TIME1 (bible/06-Systems/Online-Time-Arc.md section 8): every line in src/ that reads a shared clock, the clock it means and why. test/scenes/time1_census.test.js holds src/ to it both ways.",
  "rows": [
   {
+   "file": "src/systems/yardActs.js",
+   "has": "const today = Math.floor(sharedClassicMinutes(Date.now()) / 1440);",
+   "clock": "event",
+   "why": "the exchange's day - the judge holds a good's price between that day's least and most, the same day for every player and the judge"
+  },
+  {
+   "file": "src/systems/naval/seaActs.js",
+   "has": "const today = () => Math.floor(sharedClassicMinutes(Date.now()) / 1440);",
+   "clock": "event",
+   "why": "the boards' day - the judge takes a delivery off a board posted about that day, the same day for every player and the judge"
+  },
+  {
+   "file": "src/systems/naval/seaFight.js",
+   "has": "const today = () => Math.floor(sharedClassicMinutes(Date.now()) / 1440);",
+   "clock": "event",
+   "why": "a legend's rising - the judge counts LEGEND_RISE_DAYS from the day its count ended her, the same day for every player and the judge"
+  },
+  {
+   "file": "src/systems/naval/seaTasks.js",
+   "has": "const minuteNow = () => Math.floor(sharedClassicMinutes(Date.now()));",
+   "clock": "event",
+   "why": "a harbour contract's board day and term - the judge takes it off a board posted about that day and counts its deeds within its term, the same minute for every player and the judge"
+  },
+  {
+   "file": "src/systems/naval/seaContracts.js",
+   "has": "const minuteNow = () => Math.floor(sharedClassicMinutes(Date.now()));",
+   "clock": "event",
+   "why": "the contracts a captain holds open - the judge counts deliveries and the board's other contracts still within their terms, the same minute for every player and the judge"
+  },
+  {
    "file": "src/net/crewSignLaw.js",
    "has": "export const crewDayAt = (/** @type {number} */ nowMs) => Math.floor(sharedClassicMinutes(nowMs) / 1440);",
    "clock": "event",
@@ -67,6 +97,12 @@
    "count": 2,
    "clock": "event",
    "why": "the overworld rows' stamps and keep"
+  },
+  {
+   "file": "src/net/realm/saveOwners.js",
+   "has": "const v = key === 'worldMinutes' ? Math.min(floored, Math.floor(sharedClassicMinutes(now))) : floored;",
+   "clock": "event",
+   "why": "a save's world minute is the event clock's: a home's checkpoint keeps it no later than the realm's minute at arrival (Server-Character.md)"
   },
   {
    "file": "src/net/skyLaw.js",
@@ -781,10 +817,10 @@
    "why": "the coven's once-a-day re-roll, a stamp saved on the player"
   },
   {
-   "file": "src/scenes/worldModes.js",
-   "has": "classicMinutes: () => Math.floor(skyMinutes()),",
+   "file": "src/systems/spell/spellPrices.js",
+   "has": "Math.floor(serverSky ? serverSky() : skyMinutes())",
    "clock": "sky",
-   "why": "the spellbook's calendar (the Witches Festival)"
+   "why": "the spell shop's calendar (the Witches Festival), the page's and the spellBuy act's"
   },
   {
    "file": "src/scenes/worldModes.js",
@@ -1078,6 +1114,12 @@
    "why": "a searchable's five hours, at the search (SEARCH1)"
   },
   {
+   "file": "src/scenes/dungeonContext.js",
+   "has": "searchRoom.waits(i, sb, mode, activateSearchable, searchLocationKey(), worldMinutes())",
+   "clock": "event",
+   "why": "a searchable's five hours, read before its search is asked of the server: a resting thing asks nothing"
+  },
+  {
    "file": "src/scenes/world.js",
    "has": "setSearchClock(() => worldMinutes());",
    "clock": "event",
@@ -1228,12 +1270,6 @@
    "why": "SNOWFALL1: the snowpack and the refill - a meter of the world's time, the depth built and melted, the tracks filled back, by the world's own hours"
   },
   {
-   "file": "src/scenes/worldModes.js",
-   "has": "day: Math.floor(worldMinutes() / 1440)",
-   "clock": "event",
-   "why": "STEED1: the Stable's horses of the day - stood by the world's day, so every client in the town that day sees the same three"
-  },
-  {
    "file": "src/scenes/world.js",
    "has": "noteMinutes: () => skyMinutes(),",
    "clock": "sky",
@@ -1268,6 +1304,12 @@
    "has": "const lines = lampLines(Math.floor(worldMinutes() / MINUTES_PER_DAY));",
    "clock": "event",
    "why": "the lamp's words for the day (LAMP-KEEPER II)"
+  },
+  {
+   "file": "src/scenes/worldModes.js",
+   "has": "mapId, day: Math.floor(skyMinutes() / 1440), online: isOnlinePage(), priced: !!horseCareRules(),",
+   "clock": "sky",
+   "why": "a yard's stock by its day: the day the game server's stock rolls the yard on"
   },
   {
    "file": "src/scenes/witchesHost.js",
@@ -1340,6 +1382,30 @@
    "has": "const cofferWeekNow = () => aurumWeekOf(Math.floor((sharedClockOn() ? wallMsForClassicMinutes(worldMinutes()) : Date.now()) / 1000));",
    "clock": "event",
    "why": "the coffer's UTC week, on the relay's instant, so every device fills an emptied coffer again at the Monday the service pays it again"
+  },
+  {
+   "file": "src/systems/serviceActs.js",
+   "has": "let eventClock = () => sharedClassicMinutes(Date.now());",
+   "clock": "event",
+   "why": "a service's day and minute (a coven's summoning day, a temple's holiday): the realm's, the same on the page and in the judge"
+  },
+  {
+   "file": "src/systems/serviceActs.js",
+   "has": "eventClock = typeof fn === 'function' ? fn : () => sharedClassicMinutes(Date.now());",
+   "clock": "event",
+   "why": "the same clock put back when a test's minute is cleared"
+  },
+  {
+   "file": "src/net/realm/spoilKills.js",
+   "has": "export const killDayAt = (ms) => Math.floor(sharedClassicMinutes(ms) / MINUTES_PER_DAY);",
+   "clock": "event",
+   "why": "a bounty's kill day - a kill is kept while a posting of its day can still be claimed, the same day for every player, the home and the judge"
+  },
+  {
+   "file": "src/scenes/courtHeld.js",
+   "has": "banish(entity, cr.rg, trustedWorldMinutes())",
+   "clock": "event",
+   "why": "a banishment's term"
   }
  ]
 }

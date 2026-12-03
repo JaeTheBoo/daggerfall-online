@@ -25,8 +25,8 @@
 //     pack() -> the pack (live)    addToPack(item)    gold() -> the purse    pay(n)    credit(n)
 //     skills() -> { mercantile, personality } (live)    traded() -> a concluded deal's Mercantile tally (DFU OnTrade)
 //     mintUid() -> a new Come Sail Away UID    day() -> the world's day
-//     changed() -> the boats' word owed    cabinHolds(uid) / cabinSold(uid, region) -> scenes/worldModes.js's
-//     passengersAboard(boat) -> other players standing on her
+//     changed() -> the boats' word owed    cabinHolds(uid) / cabinSold(uid, region, paid) -> scenes/worldModes.js's
+//     passengersAboard(boat) -> other players standing on her    cabinBack(uid) -> her cabin's decor half, the record's
 //     canCarry(item) -> whether the pack takes `item` (the counter's carry gate)    ashore(uid) -> her hands at the
 //     player's side, by her number, whatever the sea fight's switch    forgetBoat(uid) -> her sea-fight record let go,
 //     whatever the switch (AUDIT SHIPYARDS L1-4, L1-6)
@@ -54,6 +54,9 @@ import { CREWED_HULLS } from './fleetHost.js';
 import { MOBILE } from '../systems/naval/navalBoarding.js'; // AUDIT SHIPYARDS L2-7: a Bard by his class, as the Fleet page reads him
 import { createCrewSignBook } from './crewSignBook.js'; // CREW-SIGNED: a recruit signed once online
 import { crewSignOf } from '../net/crewSignLaw.js';
+import { cabinSaleBack } from './decor/decorRoomPay.js';
+import { yardHeld, yardRecorded, yardFromBefore, yardBuy, yardSell, yardRefit, seaPaid } from './yardHeld.js'; // where the server holds the fleet
+import { yardShown } from './yardHeld.js';
 
 /** The window's pages, in its tabs' order. */
 export const SHIPYARD_PAGES = Object.freeze(['ships', 'fleet', 'yard', 'refits', 'crew']);
@@ -72,6 +75,39 @@ export function createShipyardHost(deps) {
     deps.signs ?? createCrewSignBook({ live: () => !!deps.online?.(), character: () => deps.online?.() || null });
   /** CREW-SIGNED: the recruit ids a hire holds at the service while its act is asked again. */
   const held = new Set();
+  /** The decor half the record paid for a ship's cabin, by her number, while her sale is asked again. */
+  const cabinPaid = new Map();
+  const soldWith = (uid, gold, again) => {
+    cabinPaid.set(uid, gold);
+    try {
+      return again();
+    } finally {
+      cabinPaid.delete(uid);
+    }
+  };
+  /** The ships whose sale the home made, by her number, while the sale is asked again to be carried out here: true for
+   *  one from before, whose sale the home paid none of, so it is paid here as the sea's gain. */
+  const yardSold = new Map();
+  const soldByHome = (uid, again, fromBefore = false) => {
+    yardSold.set(uid, fromBefore);
+    try {
+      return again();
+    } finally {
+      yardSold.delete(uid);
+    }
+  };
+  /** A ship the home sold the character, handed over as the yard's own purchase hands one over. */
+  const boughtHeld = (site, it) => {
+    if (it.templateIndex === BOAT_DEED_TEMPLATE) {
+      const rec = titleDeed(it, { port: site?.townName ? { name: site.townName } : null });
+      deps.traded?.();
+      deps.changed?.();
+      return said(true, SHIPYARD_TEXT.bought(shipLabel(rec), site?.townName), { uid: it.UID, page: 'fleet' });
+    }
+    deps.addToPack?.(it);
+    deps.traded?.();
+    return said(true, SHIPYARD_TEXT.boughtParts(it.name), { uid: it.UID });
+  };
   /** CREW-SIGNED: a hand who leaves a ship of the player's goes back to the hall for every player. */
   const letGo = (hand) => {
     if (hand?.hall && signs.live()) signs.release(hand.hall);
@@ -79,6 +115,8 @@ export function createShipyardHost(deps) {
 
   /** Every ship of the player's as the Fleet reads her (its own sweep first), with her boat or stand-in. */
   function ships() {
+    // the home's record is the word: a ship of it lacking here is shown first
+    yardShown();
     const f = fleet();
     if (!f) return [];
     const rows = f.model().ships;
@@ -293,6 +331,9 @@ export function createShipyardHost(deps) {
       // AUDIT SHIPYARDS L1-4: her parts go into the pack by the counter's own carry gate - asked before a coin moves
       if (it.templateIndex !== BOAT_DEED_TEMPLATE && deps.canCarry && !deps.canCarry(it))
         return said(false, SHIPYARD_TEXT.heavy(it.name));
+      // where the server holds the fleet she is bought by its act: her number the home's, her gold its change
+      if (yardHeld())
+        return yardBuy(hull).then((r) => (r.ok ? boughtHeld(site, shipyardItem(hull, r.uid)) : said(false, r.text)));
       deps.pay?.(price);
       if (it.templateIndex === BOAT_DEED_TEMPLATE) {
         const rec = titleDeed(it, { port: site?.townName ? { name: site.townName } : null });
@@ -305,31 +346,57 @@ export function createShipyardHost(deps) {
       return said(true, SHIPYARD_TEXT.boughtParts(it.name), { uid: it.UID });
     }
     const uid = Number(a);
+    // the home's record is the word: a ship of it lacking here is hers to act on
+    yardShown();
     const rec = fleetShip(uid);
     if (!f || !rec) return said(false, 'No such ship of yours.');
     const s = ships().find((x) => x.row.uid === uid);
     if (!s) return said(false, 'No such ship of yours here.');
     const name = shipLabel(rec);
     if (verb === 'sell') {
-      const why = saleWhy(s);
+      // a ship the home sold is sold: the world moving while its answer was out keeps her here no longer
+      const why = yardSold.has(uid) ? null : saleWhy(s);
       if (why) return said(false, why);
+      // through a home her cabin's decor half is the record's, paid into the account first. Its answer in, the sale is
+      // asked again with it in hand (the world moved while it was out), and the cabin's words say what it paid
+      const back = cabinPaid.has(uid) ? null : (deps.cabinBack ?? cabinSaleBack)(uid);
+      if (back)
+        return back.then((r) => (r.ok ? soldWith(uid, r.gold, () => act(site, verb, a, b)) : said(false, r.text)));
       const { offer } = saleOf(s);
+      // a ship of the server's record is sold back by its act first, at the record's worth; once kept, the sale is
+      // carried out here with the cabin's half in hand, and its gold is the home's change
+      const cabin = cabinPaid.get(uid) ?? null;
+      const share = s.row.status?.maxHull > 0 ? s.row.status.hull / s.row.status.maxHull : 1;
+      if (yardRecorded(uid) && !yardSold.has(uid)) {
+        const fromBefore = yardFromBefore(uid);
+        return yardSell(uid, share).then((r) =>
+          r.ok
+            ? soldByHome(uid, () => soldWith(uid, cabin, () => act(site, verb, a, b)), fromBefore)
+            : said(false, r.text),
+        );
+      }
       // AUDIT SHIPYARDS L1-1: a placing armed with her deed or her parts (Bring her here with no berth, her parts Used) is
       // let go first - its click would stand her again off the item the sale spends, a ship sold twice
       const c = csa();
       if (c?.state?.placing && c.state.placeItem?.UID === uid) c.StopPlacing?.();
-      if (s.at.where === 'here' && !csa()?.LayUpBoat?.(s.at.boat))
+      if (s.at.where === 'here' && !csa()?.LayUpBoat?.(s.at.boat) && !yardSold.has(uid))
         return said(false, "The ship couldn't be brought in to be sold.");
       if (s.at.where === 'packed') {
         const pack = deps.pack?.() ?? [];
         const i = pack.findIndex((it) => it?.templateIndex === BOAT_PARTS_TEMPLATE && it.UID === uid);
         if (i >= 0) pack.splice(i, 1);
       }
-      deps.cabinSold?.(uid, site?.regionIndex ?? 0);
+      deps.cabinSold?.(uid, site?.regionIndex ?? 0, cabinPaid.get(uid) ?? null);
       if (s.at.boat) for (const h of naval()?.crewHands?.(s.at.boat) ?? []) letGo(h); // CREW-SIGNED: her hands back at the hall
       forgetShip(uid);
       (deps.forgetBoat ?? ((u) => naval()?.forgetBoat?.(u)))(uid); // AUDIT SHIPYARDS L1-6: whatever the sea fight's switch
       csa()?.forgetHold?.(uid);
+      // the home paid a sale it made; one no record prices is the sea's gain, never a trade's
+      const paidHere = !yardSold.has(uid) || yardSold.get(uid) === true;
+      if (yardHeld() && paidHere) seaPaid(offer, rec);
+      if (yardHeld()) deps.traded?.();
+      if (yardHeld()) deps.changed?.();
+      if (yardHeld()) return said(true, SHIPYARD_TEXT.sold(name, offer), { gold: offer });
       deps.credit?.(offer);
       deps.traded?.();
       deps.changed?.();
@@ -342,6 +409,8 @@ export function createShipyardHost(deps) {
         const c = csa();
         if (c?.state?.placing) c.StopPlacing?.();
       }
+      // a ship of the server's record is refitted by its act, the shipwright's work here once it is kept
+      if (verb === 'refit' && yardRecorded(uid)) return yardRefit(uid, String(b ?? ''), () => f.act(uid, 'refit', b));
       return f.act(uid, verb === 'refit' ? 'refit' : verb, b);
     }
     if (verb === 'hire' || verb === 'payoff') {

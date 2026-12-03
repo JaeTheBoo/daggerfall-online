@@ -111,6 +111,9 @@ export function alternateRandomEnemyType(table, playerLevel, rng, variance = RAN
   return table[rng(min, max + 1)];
 }
 
+/** The facing a layout foe stands at, in degrees: a pick from its kind and place, so every machine stands it alike. */
+export const layoutFoeYawDeg = (e) => ((e.mobileType * 73 + Math.round(e.x + e.z)) % 8) * 45;
+
 /** DEX3: the dungeon as a mod's transition event sees it - its LocationId (the fill's seed) and the place a table is
  *  picked for (`dungeon`: DFLocation.Dungeon.RecordElement.Header.Unknown2 and the region, the seed Daggerfall Enemy
  *  Expansion's SelectDungeonTable draws its pick from, BestiaryMod.cs:1740-1743). A host spreads it into the options. */
@@ -284,6 +287,22 @@ export function expandEliteEnemies(
   }
   return out;
 }
+
+/**
+ * The two rays an Elite's copies are placed by, cast on a dungeon's collider by the page's build
+ * (scenes/dungeonContext.js `enemies`) and the game server's (game-server/src/eliteStand.js): the clearance from
+ * chest height, so a step or a floor seam is no wall, and the floor from a metre over the marker, so a copy off a
+ * walkway's edge or onto a crate reads as another floor and turns to the next bearing.
+ * @param {{ raycast: (from: number[], dir: number[], dist: number) => number }} collider
+ */
+export const eliteCopyRays = (collider) => ({
+  clearance: (/** @type {number[]} */ from, /** @type {number[]} */ dir, /** @type {number} */ dist) =>
+    collider.raycast([from[0], from[1] + 0.9, from[2]], dir, dist),
+  floor: (/** @type {number[]} */ at) => {
+    const d = collider.raycast([at[0], at[1] + 1, at[2]], [0, -1, 0], 3);
+    return Number.isFinite(d) ? at[1] + 1 - d : null;
+  },
+});
 
 /** AUDIT OH-F C6: a dungeon's enemy pool in DaggerfallDungeon's HIERARCHY order - what GetComponentsInChildren walks:
  *  each block's "Fixed Enemies" node before its "Random Enemies" node (RDBLayout.AddFixedEnemies, then

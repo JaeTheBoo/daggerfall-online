@@ -31,6 +31,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { chaptersOpenFor } from './npcRoll.js';
+import { rollServed, rollGivenStatement } from './rollServed.js'; // a receipt's regard, a line for the home that holds the standing
 import { meritStatement, meritOfAct } from './npcMerit.js'; // CHAP3a: a receipt's Merit
 import { regionChapters } from './npcHalls.js';
 import { REALM_ID_RE } from './realm.js';
@@ -139,6 +140,16 @@ export async function creditReceipt({ db, nowS, rand }, player, env, { character
           )
           .bind(character, tag, f, MAX_REPUTATION),
       ),
+      // where the home holds the standing, each guild's credit is a line its home takes too (rollServed.js)
+      ...(rollServed(env)
+        ? [...new Set(credits.map((c) => c.faction))].map((f) =>
+            rollGivenStatement(db, {
+              source: `SELECT ?4 AS faction_id, (SELECT COALESCE(SUM(amount), 0) FROM npc_receipt_credits WHERE char_id = ?2 AND faction_id = ?4 AND tag = ?5) AS amount
+          WHERE EXISTS (SELECT 1 FROM npc_roll_heads WHERE char_id = ?2 AND tag = ?5) AND EXISTS (SELECT 1 FROM npc_roll WHERE char_id = ?2 AND faction_id = ?4)`,
+              binds: [player.id, character, nowS, f, tag],
+            }),
+          )
+        : []),
       // CHAP3a: the receipt's Merit to each chapter whose receipt line this write made - AUDIT CHAP3 E4: its share of
       // the one receipt (meritOfReceipt), shared among every chapter the receipt reached
       ...own.map((c) =>

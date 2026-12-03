@@ -33,6 +33,7 @@ import { audio } from '../../systems/audio.js';
 import { SOUND } from '../../systems/soundClips.js';
 import { macroRows } from '../guildServiceWindows.js';
 import { totalGoldAmount, deductGold } from '../../systems/court.js';
+import { servicesThroughHome, rentThroughHome } from '../../systems/serviceAsk.js'; // online a room is the realm's act
 import { dayOfYearFromMinutes } from '../../systems/gameDate.js';
 import { OWN_TIME_ROOM, OWN_TIME_ROOM_NOTE } from '../tavernWindow.js'; // LIVED1: the offer's own-time row, one home for its words
 import {
@@ -48,6 +49,7 @@ import {
   tavernMenuPrice,
   removeExpiredRooms,
   findRentedRoom,
+  bedHeldHere,
   roomRemainingHours,
   rentalDecision,
   rentRoom,
@@ -68,7 +70,8 @@ import {
 import { survivalOf } from '../../systems/survival/needs.js';
 import { stiffen, REST_KIND } from '../../systems/survival/rest.js';
 import { listenWindowKeys } from '../windowStack.js'; // COVERED-KEYS: the window's keys, gated while a box covers it
-import { cardPackPrice, buyCardPack } from '../../systems/card/cardSources.js'; // CARDS9: the keeper's packs
+import { cardPackPrice } from '../../systems/card/cardSources.js'; // CARDS9: the keeper's packs
+import { buyPackAsked, whenPackBought } from '../../systems/card/cardPackAsk.js'; // the realm's pack where a home holds the purse
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -116,12 +119,11 @@ const packPrice = () => cardPackPrice(deps.quality?.() ?? 10, deps.skills?.() ??
 /** CARDS9: a pack bought over the counter - the gold from the purse, the pack into it; short, DFU's own "not enough". */
 function buyPack() {
   audio.playOneShot(SOUND.ButtonClick, 1);
-  const r = buyCardPack(deps.entity, { quality: deps.quality?.() ?? 10, skills: deps.skills?.() ?? {} });
-  if (!r.ok) {
-    say(rows(NOT_ENOUGH_GOLD_ID, { amount: r.price }));
-    return;
-  }
-  say(line(`You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.`));
+  const bought = buyPackAsked(deps.entity, { quality: deps.quality?.() ?? 10, skills: deps.skills?.() ?? {} });
+  whenPackBought(bought, (r) => {
+    if (r.ok) say(line(`You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.`));
+    else say(r.text ? line(r.text) : rows(NOT_ENOUGH_GOLD_ID, { amount: r.price }));
+  });
 }
 
 function say(rowList, opts = {}) {
@@ -187,6 +189,7 @@ function submitRoom() {
     return;
   }
   if (d.kind === 'free') {
+    if (servicesThroughHome()) return rentOnline(d.days, true);
     rent(room, d.days);
     say(line(roomFreeForKnightText()));
     return;
@@ -215,10 +218,37 @@ function confirmRoom(room, d) {
     say(rows(NOT_ENOUGH_GOLD_ID, { amount: d.price }));
     return;
   }
+  if (servicesThroughHome()) return rentOnline(d.days, false);
   deductGold(deps.entity, d.price);
   rent(room, d.days);
   screen = 'main';
   render();
+}
+
+/** Online the room is the realm's (systems/serviceAsk.js): the panel says it asks, then the realm's answer; the
+ *  purse and the rooms move as the record keeps them. */
+function rentOnline(days, free) {
+  const asked = deps;
+  const [asking] = rentThroughHome(deps.entity, {
+    m: deps.mapId(),
+    b: deps.buildingKey(),
+    d: days,
+    q: deps.quality?.() ?? 0,
+    free,
+    sceneCache: deps.sceneCache?.() ?? null,
+    done: () => (free ? [{ rows: line(roomFreeForKnightText()) }] : []),
+    answer: (boxes) => {
+      if (!host || deps !== asked) return false;
+      screen = 'main';
+      if (boxes[0]) say(boxes[0].rows);
+      else {
+        box = null;
+        render();
+      }
+      return true;
+    },
+  });
+  say(asking.rows);
 }
 
 function rent(room, days) {
@@ -364,13 +394,14 @@ function mainButtons() {
  *  own panel carries no innkeeper line at all, just the four buttons)
  *  rather than a borrowed piece of law, so it stays out of
  *  systems/tavern.js and lives beside the one other place this port
- *  invents flavour text (systems/gravestoneLore.js). Named after
- *  whichever room the player is already standing in, the one thing
- *  about this tavern that is actually true of it. */
+ *  invents flavour text (systems/gravestoneLore.js). It welcomes the
+ *  player back only where they have a bed, by the rest law's own test,
+ *  so the innkeeper never promises a room the bed then refuses. */
 function greeting() {
   const name = deps.buildingName?.() || 'the tavern';
   const { room } = currentRoom();
-  return room ? `Welcome back to ${name}. Your room is still yours.` : `Welcome to ${name}. What can I get you?`;
+  const bedHere = bedHeldHere(room, deps.sceneCache?.(), deps.mapId(), deps.buildingKey());
+  return bedHere ? `Welcome back to ${name}. Your room is still yours.` : `Welcome to ${name}. What can I get you?`;
 }
 
 function roomForm() {

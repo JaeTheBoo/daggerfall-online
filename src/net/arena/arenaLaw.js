@@ -1144,6 +1144,7 @@ export const ARENA_NO_TEXT = Object.freeze({
   lapsed: 'The bout was not accepted in time.',
   left: 'You left the queue.',
   guest: 'Only registered accounts can fight rated bouts.',
+  'pvp shut': 'Bouts between players are closed on this realm.',
   'no bout': 'That bout is over.',
   'seats full': 'The stands are full.',
   'not yours': 'That bout is not yours to fight.',

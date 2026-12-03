@@ -89,7 +89,8 @@ test('DLV3 A WORD ON THE WIRE: each kind projected to its own fields; a plan\'s 
   assert.equal(validDelveIn({ ...PLAN, s: [[0, 8, 0, 0, 0, 4, 0, 0, 0]] }), null, 'a kind past the law\'s');
   assert.equal(validDelveIn({ ...PLAN, s: [[0, 1, 0, 0, 0, 9, 0, 0, 0]] }), null, 'a ward past the bound');
   assert.deepEqual(validDelveIn({ k: 'x', h: 1, i: 0, j: 2, d: 7.5, r: 1, q: 4 }), { k: 'x', h: 1, i: 0, j: 2, d: 7.5, r: 1, q: 4 });
-  assert.equal(validDelveIn({ k: 'x', h: 1, i: 0, j: 2, d: 0, r: 1, q: 4 }), null, 'a blow of nothing');
+  assert.deepEqual(validDelveIn({ k: 'x', h: 1, i: 0, j: 2, d: 0, r: 1, q: 4 }), { k: 'x', h: 1, i: 0, j: 2, d: 0, r: 1, q: 4 }, 'a miss, for the game server to roll');
+  assert.equal(validDelveIn({ k: 'x', h: 1, i: 0, j: 2, d: -1, r: 1, q: 4 }), null, 'a blow of less than nothing');
   assert.equal(validDelveIn({ k: 'a', h: 1, i: 0, a: 4, j: 0 }), null, 'no fifth act');
   assert.deepEqual(validDelveIn({ k: 'v', h: 1, i: 3 }), { k: 'v', h: 1, i: 3 });
   assert.deepEqual(parseClient(JSON.stringify(word(0)), { hasHello: false }), { error: 'dv before hello' });
@@ -185,7 +186,11 @@ test('DLV3 THE HOLD ONLINE, A PARTY OF THREE, A GUEST AMONG THEM: the first word
     assert.equal(seen(G, 0).me.ea, 1, 'the guest of the party earned its share');
     assert.ok(!JSON.stringify(A.sent).includes('"earned"'), 'no account named on the wire');
     await say(A, { t: 'dv', k: 'v', h: PLAN.h, i: 0 });
-    assert.deepEqual(dv(A, 'v').at(-1), { t: 'dv', k: 'v', ph: PLAN.h, i: 0, ok: 1 });
+    const { r: share, ...opened } = dv(A, 'v').at(-1);
+    assert.deepEqual(opened, { t: 'dv', k: 'v', ph: PLAN.h, i: 0, ok: 1 });
+    // the share's receipt, for its home to have the vault rolled: this room's, this site's, this account's
+    const shareOf = JSON.parse(Buffer.from(share.split('.')[1], 'base64url').toString());
+    assert.deepEqual([shareOf.w, shareOf.h, shareOf.n, shareOf.s, shareOf.t], [KEY, PLAN.h, 0, 'acct-A', 0]);
     await say(A, { t: 'dv', k: 'v', h: PLAN.h, i: 0 });
     assert.deepEqual(dv(A, 'v').at(-1), { t: 'dv', k: 'v', ph: PLAN.h, i: 0, ok: 0 }, 'once');
     await say(C, { t: 'dv', k: 'v', h: PLAN.h, i: 0 });

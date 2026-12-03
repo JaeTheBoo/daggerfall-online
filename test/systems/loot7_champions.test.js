@@ -221,5 +221,6 @@ test('LOOT7: its loot - its own roll and no Rare forced (CHAMP-LOOT), never its 
   off();
   const dc = strip(read('src/scenes/dungeonContext.js'));
   assert.match(dc, /markDungeonChampions\(enemies, dfLocation\.dungeon\.recordElement\.header\.locationId\);/, 'the layout marked');
-  assert.match(dc, /if \(!e\?\.elite \|\| !entity\) return void applyChampion\(entity, e\?\.champion\);[\s\S]{0,400}entity\.elite = true; applyChampion\(entity, e\.champion\);/, 'every build arm stands it, an elite\'s too');
+  // the marks' rule, which the dungeon's build and the game server's both wear
+  assert.match(strip(read('src/systems/dungeon/foeMarks.js')), /if \(!e\?\.elite \|\| !entity\) \{\s*applyChampion\(entity, e\?\.champion\);\s*return;\s*\}[\s\S]{0,400}entity\.elite = true;\s*applyChampion\(entity, e\.champion\);/, 'every build arm stands it, an elite\'s too');
 });

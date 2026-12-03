@@ -1,0 +1,405 @@
+[
+  {
+    "name": "DEATHTOLL-tenth-rounds-up",
+    "file": "src/net/realm/deathToll.js",
+    "old": "  return Math.floor(g / DEATH_GOLD_DIVISOR);",
+    "new": "  return Math.ceil(g / DEATH_GOLD_DIVISOR);",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-waiting-coin-out",
+    "file": "src/net/realm/deathToll.js",
+    "old": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) + count(waiting) - count(paid));",
+    "new": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) - count(waiting) - count(paid));",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-paid-out-in",
+    "file": "src/net/realm/deathToll.js",
+    "old": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) + count(waiting) - count(paid));",
+    "new": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) + count(waiting) + count(paid));",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-purse-below-nothing",
+    "file": "src/net/realm/deathToll.js",
+    "old": "export const heldPurse = (save, waiting, paid) => Math.max(0, count(save?.goldPieces) + count(waiting) - count(paid));",
+    "new": "export const heldPurse = (save, waiting, paid) => count(save?.goldPieces) + count(waiting) - count(paid);",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-casual-pays",
+    "file": "src/net/realm/deathToll.js",
+    "old": "export const deathTollOf = (save, purse) => (isCasual(save) ? 0 : Math.min(GOLD_CHANGE_MOST, deathGoldLoss(purse)));",
+    "new": "export const deathTollOf = (save, purse) => (false ? 0 : Math.min(GOLD_CHANGE_MOST, deathGoldLoss(purse)));",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-past-one-change",
+    "file": "src/net/realm/deathToll.js",
+    "old": "export const deathTollOf = (save, purse) => (isCasual(save) ? 0 : Math.min(GOLD_CHANGE_MOST, deathGoldLoss(purse)));",
+    "new": "export const deathTollOf = (save, purse) => (isCasual(save) ? 0 : deathGoldLoss(purse));",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-toll-any-coin",
+    "file": "src/net/realm/deathToll.js",
+    "old": "export const tollTold = (ch) => (count(ch?.dl) && ch.c === -ch.dl ? ch.dl : 0);",
+    "new": "export const tollTold = (ch) => (count(ch?.dl) ? ch.dl : 0);",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-refund-any-coin",
+    "file": "src/net/realm/deathToll.js",
+    "old": "export const refundTold = (ch) => (count(ch?.dr) && ch.c === ch.dr ? ch.dr : 0);",
+    "new": "export const refundTold = (ch) => (count(ch?.dr) ? ch.dr : 0);",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-death-takes-none",
+    "file": "server/src/characterHome.js",
+    "old": "if (ev.k === 'death' || ev.k === 'raised') tolls.push(",
+    "new": "if (ev.k === 'raised') tolls.push(",
+    "tests": [
+      "test/server/deathtoll.test.js",
+      "test/tooling/playtour_deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-raise-gives-none",
+    "file": "server/src/characterHome.js",
+    "old": "if (ev.k === 'death' || ev.k === 'raised') tolls.push(",
+    "new": "if (ev.k === 'death') tolls.push(",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-takes-with-no-rules",
+    "file": "server/src/characterHome.js",
+    "old": "const held = claimModeNow(this.env) !== 'off';",
+    "new": "const held = true;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-raise-gives-twice",
+    "file": "server/src/characterHome.js",
+    "old": "o.dt = raised ? 0 : owed;",
+    "new": "o.dt = owed;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-copy-unmoved",
+    "file": "server/src/characterHome.js",
+    "old": "o.own.gold.c += raised ? owed : -owed;",
+    "new": "void owed;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-second-toll-forgets-first",
+    "file": "server/src/characterHome.js",
+    "old": "else o.pd = this._paidOut(h) + owed;",
+    "new": "else o.pd = owed;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-refund-not-in-purse",
+    "file": "server/src/characterHome.js",
+    "old": "if (raised) o.pc += owed;",
+    "new": "if (raised) void owed;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-toll-before-batch-coin",
+    "file": "server/src/characterHome.js",
+    "old": "heldPurse(save, o.pc + coin, this._paidOut(h))",
+    "new": "heldPurse(save, o.pc, this._paidOut(h))",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-toll-untold",
+    "file": "server/src/characterHome.js",
+    "old": "for (const toll of tolls.filter(Boolean)) this._tell({ t: 'own', ...this._change(o, toll) });",
+    "new": "for (const toll of tolls.filter(Boolean)) this._change(o, toll);",
+    "tests": [
+      "test/server/deathtoll.test.js",
+      "test/tooling/playtour_deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-toll-unstored",
+    "file": "server/src/characterHome.js",
+    "old": "if (tolls.some(Boolean)) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-home-raise-is-a-death",
+    "file": "server/src/characterHome.js",
+    "old": "const raised = k === 'raised';",
+    "new": "const raised = false;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-states-under-home",
+    "file": "src/systems/deathPenalty.js",
+    "old": "export const statedDeathLoss = () => (_home != null ? null : _stated);",
+    "new": "export const statedDeathLoss = () => _stated;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-takes-its-own",
+    "file": "src/systems/deathPenalty.js",
+    "old": "if (_home != null) return tollSpent();",
+    "new": "if (false) return tollSpent();",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-late-toll-held",
+    "file": "src/systems/deathPenalty.js",
+    "old": "_lateUntil = _toll == null ? nowMs() + DEATH_TOLL_LATE_MS : -Infinity;",
+    "new": "_lateUntil = -Infinity;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-late-toll-never-said",
+    "file": "src/systems/deathPenalty.js",
+    "old": "if (took && nowMs() < _lateUntil) {",
+    "new": "if (took && false) {",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-two-tolls-one",
+    "file": "src/systems/deathPenalty.js",
+    "old": "else if (took) _toll = (_toll ?? 0) + took;",
+    "new": "else if (took) _toll = took;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-refund-unsaid",
+    "file": "src/systems/deathPenalty.js",
+    "old": "  say(RESURRECT_TEXT.spared(back));",
+    "new": "  void back;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-screen-keeps-late-window",
+    "file": "src/systems/deathPenalty.js",
+    "old": "if (_stated != null) _lateUntil = -Infinity;",
+    "new": "if (_stated != null) void 0;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-rescue-keeps-toll",
+    "file": "src/systems/deathPenalty.js",
+    "old": "  else _toll = null;\n}",
+    "new": "  else void 0;\n}",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-screen-shows-own-tenth",
+    "file": "src/systems/deathPenalty.js",
+    "old": "(_home != null ? (_toll ?? 0) : figure)",
+    "new": "figure",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-left-any-session",
+    "file": "src/systems/deathPenalty.js",
+    "old": "if (_home != null && _home === session) setDeathHome(null);",
+    "new": "if (_home != null) setDeathHome(null);",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-page-spent-leaves-stated",
+    "file": "src/systems/deathPenalty.js",
+    "old": "  _toll = null;\n  _stated = null;\n  return lost;",
+    "new": "  _toll = null;\n  return lost;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-screen-own-figure",
+    "file": "src/ui/deathScreen.js",
+    "old": "return deathLossShown(this._lossFigure ?? 0);",
+    "new": "return this._lossFigure ?? 0;",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-screen-line-drawn-once",
+    "file": "src/ui/deathScreen.js",
+    "old": "if (this._lossLine?.n !== n) this._lossLine",
+    "new": "if (!this._lossLine) this._lossLine",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-host-never-holds",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "setDeathHome(boot.claims === 'on' || boot.claims === 'log' ? s : null);",
+    "new": "setDeathHome(null);",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-host-holds-with-no-rules",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "setDeathHome(boot.claims === 'on' || boot.claims === 'log' ? s : null);",
+    "new": "setDeathHome(s);",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-host-change-unheard",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "    deathChangeTold(ch);\n",
+    "new": "    void ch;\n",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-host-leave-keeps",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "stockLeft(s); deathHomeLeft(s); });",
+    "new": "stockLeft(s); });",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-host-no-boot-keeps",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "    setDeathHome(null);\n    const base",
+    "new": "    const base",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-gs-raise-untold",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (this.enforce && why === 'raised') tellRaised(seat);",
+    "new": "if (false) tellRaised(seat);",
+    "tests": [
+      "test/server/deathtoll.test.js",
+      "test/tooling/playtour_deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-gs-every-rise-raised",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (this.enforce && why === 'raised') tellRaised(seat);",
+    "new": "if (this.enforce) tellRaised(seat);",
+    "tests": [
+      "test/server/deathtoll.test.js",
+      "test/tooling/playtour_deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-gs-refused-rise-free",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if (this.refuseRise) this._diedAgain(L, seat);",
+    "new": "if (false) this._diedAgain(L, seat);",
+    "tests": [
+      "test/server/deathtoll.test.js",
+      "test/tooling/playtour_deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-gs-refused-rise-untold",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.deaths++;\n    tellDeath(seat);\n  }",
+    "new": "    L.deaths++;\n  }",
+    "tests": [
+      "test/server/deathtoll.test.js",
+      "test/tooling/playtour_deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-gs-refused-rise-uncounted",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    L.deaths++;\n    tellDeath(seat);\n  }",
+    "new": "    tellDeath(seat);\n  }",
+    "tests": [
+      "test/server/deathtoll.test.js",
+      "test/server/gameserver_rise.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-gs-raise-told-as-death",
+    "file": "game-server/src/seatEvents.js",
+    "old": "e.onEvent({ ci: seat.ci, k: 'raised' });",
+    "new": "e.onEvent({ ci: seat.ci, k: 'death' });",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  },
+  {
+    "name": "DEATHTOLL-raise-no-event",
+    "file": "src/net/realm/ownedFields.js",
+    "old": "  'raised',\n  'beside',",
+    "new": "  'beside',",
+    "tests": [
+      "test/server/deathtoll.test.js"
+    ]
+  }
+]

@@ -420,8 +420,8 @@
   {
     "name": "AUDITRESTPARTY-C1-the-ward-offline",
     "file": "src/scenes/dungeonContext.js",
-    "old": "      if (spot && sharedClockOn() && inFireWard(dungeonFires, spot)) spot = null;",
-    "new": "      if (spot && inFireWard(dungeonFires, spot)) spot = null;",
+    "old": "  const restWarded = (p) => sharedClockOn() && inFireWard(dungeonFires, p);",
+    "new": "  const restWarded = (p) => inFireWard(dungeonFires, p);",
     "tests": [
       "test/systems/survival/auditrestparty_camps.test.js"
     ]

@@ -1,0 +1,255 @@
+[
+  {
+    "name": "GSMARKS-the-foe-unworn",
+    "file": "game-server/src/foes.js",
+    "old": "    if (worn) wearDungeonMarks(entity, worn);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-layout-stood-unmarked",
+    "file": "game-server/src/foes.js",
+    "old": "const foe = await this._build(e, playerLevel, this.loot.wornBy(e));",
+    "new": "const foe = await this._build(e, playerLevel);",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-risen-unmarked",
+    "file": "game-server/src/foes.js",
+    "old": "this.playerLevel, this.loot.wornBy(dead.src)).then(",
+    "new": "this.playerLevel).then(",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-record-alone-worn",
+    "file": "game-server/src/loot.js",
+    "old": "return marks ? { ...record, ...marks } : null;",
+    "new": "return marks ? { ...record } : null;",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-trait-seed-forgotten",
+    "file": "game-server/src/loot.js",
+    "old": "this.marks.set(record, { champion, eliteFoe, eliteSeed });",
+    "new": "this.marks.set(record, { champion, eliteFoe });",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-swing-scaled-twice",
+    "file": "game-server/src/foes.js",
+    "old": "const rolled = rollAtSeat(f.entity, () =>",
+    "new": "const rolled = ((_e, roll) => roll())(f.entity, () =>",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-shaft-scaled-twice",
+    "file": "game-server/src/shots.js",
+    "old": "const rolled = rollAtSeat(foe.entity, () =>",
+    "new": "const rolled = ((_e, roll) => roll())(foe.entity, () =>",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-scale-never-held",
+    "file": "game-server/src/seatRolls.js",
+    "old": "  entity.damageScale = 1;\n  try {",
+    "new": "  try {",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-scale-never-put-back",
+    "file": "game-server/src/seatRolls.js",
+    "old": "    entity.damageScale = scale;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-traits-unanswered",
+    "file": "game-server/src/foes.js",
+    "old": "const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;",
+    "new": "const struck = dmg;",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-striker-unresisted",
+    "file": "game-server/src/foes.js",
+    "old": "const struck = seat ? bossStrikeAt(f.entity, dmg, kind, weapon, element, whole, null) : dmg;",
+    "new": "const struck = dmg;",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-a-foes-spell-resisted",
+    "file": "game-server/src/foes.js",
+    "old": "const struck = seat ? bossStrikeAt(",
+    "new": "const struck = true ? bossStrikeAt(",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-owners-half-lost",
+    "file": "game-server/src/foes.js",
+    "old": "    return bossTakeAt(f.entity, struck, whole, bossClockS(), null, () => '', { blow: !!seat || kind !== 'melee', mine: !!seat });",
+    "new": "    return struck;",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-swing-not-a-swing",
+    "file": "game-server/src/foes.js",
+    "old": "return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon });",
+    "new": "return this._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'arrow', weapon });",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-arrow-a-swing",
+    "file": "game-server/src/shots.js",
+    "old": "room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);",
+    "new": "room._land(foe, seat, dmg, room.nowMs);",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-spell-of-no-element",
+    "file": "game-server/src/spells.js",
+    "old": "{ kind: 'spell', element, whole: !!o?.whole }",
+    "new": "{ kind: 'spell', whole: !!o?.whole }",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-wrath-only-struck",
+    "file": "game-server/src/foes.js",
+    "old": "      if (f.entity.bossWrathFrom != null) bossTraitsTick(f.entity, bossClockS());\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-clock-unticked",
+    "file": "game-server/src/rooms.js",
+    "old": "    tickBossClock(nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-traits-unsaid",
+    "file": "game-server/src/foes.js",
+    "old": "    if (traited) Object.assign(r, traitWire(e));\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-ward-unkeyed",
+    "file": "game-server/src/foes.js",
+    "old": "${r.fx ?? ''}${traited ? `,${traitWireKey(r)}` : ''}`;",
+    "new": "${r.fx ?? ''}`;",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-refused-champion-said",
+    "file": "game-server/src/loot.js",
+    "old": " && foe.entity.champion != null ? marks.champion : null",
+    "new": " ? marks.champion : null",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-unworn-elite-said",
+    "file": "game-server/src/loot.js",
+    "old": "const elite = !!marks?.eliteFoe && foe.entity.eliteFoe === true;",
+    "new": "const elite = !!marks?.eliteFoe;",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-the-leave-line-without-loot",
+    "file": "game-server/src/foes.js",
+    "old": "${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;",
+    "new": "${casts ? `, ${casts}` : ''}${vitals ? `, ${vitals}` : ''}`;",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-a-refusal-counted-once",
+    "file": "game-server/src/loot.js",
+    "old": "mine.set(why, (mine.get(why) ?? 0) + 1);",
+    "new": "mine.set(why, 1);",
+    "tests": [
+      "test/server/gameserver_marks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-a-killed-foe-rebuilt",
+    "file": "src/scenes/gsFoeMarks.js",
+    "old": "      const keep = (/** @type {any} */ old) => old === foe && !foe.dead;\n",
+    "new": "      const keep = (/** @type {any} */ old) => old === foe;\n",
+    "tests": [
+      "test/scenes/gsfoemarks_race.test.js",
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-a-replaced-foe-rebuilt",
+    "file": "src/scenes/gsFoeMarks.js",
+    "old": "      const keep = (/** @type {any} */ old) => old === foe && !foe.dead;\n",
+    "new": "      const keep = (/** @type {any} */ old) => !foe.dead;\n",
+    "tests": [
+      "test/scenes/gsfoemarks.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-keep-unread-at-the-stand",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "      if (_ctxDead || keep?.(old) === false) { if (rec.batch)",
+    "new": "      if (_ctxDead) { if (rec.batch)",
+    "tests": [
+      "test/scenes/gsfoemarks_race.test.js"
+    ]
+  },
+  {
+    "name": "GSMARKS-keep-not-handed-to-the-build",
+    "file": "src/scenes/dungeonContext.js",
+    "old": "gender === 'female' || gender === 'male' ? gender : undefined }, true, { ...build, at: i });",
+    "new": "gender === 'female' || gender === 'male' ? gender : undefined }, true, { at: i });",
+    "tests": [
+      "test/scenes/gsfoemarks_race.test.js"
+    ]
+  }
+]

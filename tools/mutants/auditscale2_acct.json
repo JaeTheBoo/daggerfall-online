@@ -382,8 +382,8 @@
   {
     "name": "AUDIT-SCALE-II-L5-knob-unchecked",
     "file": "tools/loadHarness.mjs",
-    "old": "  if (out.wire !== 1 && out.wire !== 2) throw new Error(`--wire is 1 or 2, not ${out.wire}`); // AUDIT SCALE II L5\n  for (const k of ['ramp', 'chat-every', 'save-kb']) if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);",
-    "new": "  for (const k of ['ramp', 'chat-every', 'save-kb']) if (!(out[k] >= 0)) throw new Error(`--${k} cannot be negative`);",
+    "old": "  if (out.wire !== 1 && out.wire !== 2) throw new Error(`--wire is 1 or 2, not ${out.wire}`); // AUDIT SCALE II L5\n  if (!Number.isSafeInteger(out['relay-procs']) || out['relay-procs'] < 0)",
+    "new": "  if (!Number.isSafeInteger(out['relay-procs']) || out['relay-procs'] < 0)",
     "tests": [
       "test/server/auditscale2_acct.test.js"
     ],
@@ -392,7 +392,7 @@
   {
     "name": "AUDIT-SCALE-II-N1-docblock-gone",
     "file": "server-account/src/service.js",
-    "old": "/** SCALE4d: the binding as one D1 session (`withSession`) - every statement counted where the binding's are\n *  (metrics.js countedDb opens the session through itself), and DB_ROOT the binding the session came from, so what an\n *  isolate keeps beside its database stays one store for every request. A binding with no sessions (an older runtime, a\n *  harness's fake) is answered as it stands: the primary, as before. A write in a session goes to the primary - a\n *  replica takes none - and the session's later reads see it. Until the database's read replication is turned on\n *  (account-deploy.yml) every statement of a session is the primary's anyway. */\nexport function replicaDb(/** @type {any} */ db, constraint = REPLICA_CONSTRAINT) {",
+    "old": "/** SCALE4d: the binding as one D1 session (`withSession`) - every statement counted where the binding's are\n *  (metrics.js countedDb opens the session through itself), and DB_ROOT the binding the session came from, so what an\n *  isolate keeps beside its database stays one store for every request. A binding with no sessions (an older runtime, a\n *  harness's fake) is answered as it stands: the primary, as before. A write in a session goes to the primary - a\n *  replica takes none - and the session's later reads see it. Until the database's read replication is turned on\n *  every statement of a session is the primary's anyway. */\nexport function replicaDb(/** @type {any} */ db, constraint = REPLICA_CONSTRAINT) {",
     "new": "export function replicaDb(/** @type {any} */ db, constraint = REPLICA_CONSTRAINT) {",
     "tests": [
       "test/server/auditscale2_acct.test.js"

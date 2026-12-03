@@ -11,8 +11,10 @@ change that adds a directory adds its row here.
 | Directory | What lives there |
 |---|---|
 | `src/` | The game client. Everything the browser and the desktop app run. |
-| `server/` | The relay (a Cloudflare Worker, one Durable Object `Room` per room): the wire's authority. `server/src/index.js` is its host. |
-| `server-account/` | The account service (a Cloudflare Worker): accounts, and what the realm keeps between sessions - guilds, boards, ladders. `migrations/` are D1 migrations - applied, never edited. |
+| `server/` | The relay (a Cloudflare Worker, one Durable Object `Room` per room): the wire's authority. `server/src/index.js` is its host. `server/src/characterHome.js` is a realm character's home and its vault lines (`11-Multiplayer/Character-Home.md`). |
+| `server-account/` | The account service (a Cloudflare Worker): accounts, and what the realm keeps between sessions - guilds, boards, ladders. `migrations/` are D1 migrations - applied, never edited. `server-account/src/vault.js` is the vault the relay's character homes check characters out of and commit to. |
+| `game-server/` | The game server (a Node process): it verifies the relay's identity tokens and ticks 20 times a second. Its main thread holds the sockets and room workers hold the rooms, each room on the worker its key hashes to (`pool.js`, `roomWorker.js`); a seat's own code is `seats.js`, the same in either. It builds each dungeon and Bay building from ARENA2 with the client's own code (`levels.js`, `interiors.js`), or reads its walls from `places/` (saved by the client's `gs_place`), and refuses a room with neither. It replays each player's movement there, its fixed steps timed as the client's and its jumps where the client says its body jumped, and players connect only with `?gs=`. By default it only reports and moves nobody. Started with `GS_ENFORCE=1`, its welcome says `enforce` and it is the authority on where a body stands: a flag that says a body stands where it cannot sends a numbered `fix`, the place the server last believed, and the client stands its motor there through `spawn` (`gsShadowHost.js`). A door it refuses goes back to that client as the room's `state`. A home is only reported, since its placed pieces are not on the server. A client's word exempts it from nothing: movement it cannot replay is held to a speed, the walls and a bank of long jumps (`shadow.js`), and a door record needs reach or a chain (`acts.js`). A realm character's motor stats and jump boost are read from its record (`character.js`, the account service's `/v1/gs/seat`); the client still writes that record. Started with `GS_FOES=1`, it also runs each dungeon's layout foes (`foes.js`): their AI on its walls, each melee blow a player claims judged and rolled from the record, each foe's melee blow rolled on the seat it hunts and sent to that seat alone, and their state streamed to the client as a room host's (`gsFoesHost.js`, `11-Multiplayer/Server-Combat.md`). |
+| `infra/` | How our own boxes are set up and run the services outside Cloudflare (`11-Multiplayer/Hosting.md`). `beta/` makes the beta's boxes. `relay/` runs the relay as many workerd processes on one box, and `accounts/` the account service across its cores. `backup/` backs the game server up to the CI box, and `live-move/` brings live's accounts and saves off Cloudflare. |
 | `app/` | The desktop app's Electron shell (`main.cjs`, preloads, packaging). |
 | `bible/` | The design reference, one folder a section (`01-Overview/` to `12-Enhanced-AI/`). `Home.md` is the index and holds the rules that bind every change. |
 | `test/` | Every test, in the folder of the layer it tests and, there, its feature's folder (`test/systems/arena/`) - mapped below. |
@@ -38,6 +40,7 @@ change that adds a directory adds its row here.
 | `src/poi/` | Points of interest: the editor's document, its import and export, and the feed the game stands. |
 | `src/render/` | The WebGL2 renderer: programs, passes, meshes, textures, sky. |
 | `src/scenes/` | The four hosts (`world.js`, `worldModes.js`, `dungeonContext.js`, `exterior.js`), loose, and the modules they wire (`*Host.js` - `Host-Split.md`). |
+| `src/sim/` | The game's rules with no renderer, UI, scene host or browser globals: the browser and the game server both run them. `test/sim/boundary.test.js` holds the line. |
 | `src/systems/` | Game law that is not combat or online: items, quests, guilds, travel, time, saving, sound. |
 | `src/tools/` | The labs' code: the modules the root `*.html` lab pages load, and two they share. |
 | `src/ui/` | Every window, menu and HUD element, classic and Enhanced. |
@@ -214,7 +217,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/net/peer/` | Other players: their bodies, riders, effects and pace - online - the law both ends run. |
 | `src/net/raid/` | Town raids - online - the law both ends run. |
 | `src/net/staffEvent/` | Staff events - online - the law the account service, the relay and the game run (`11-Multiplayer/Staff-Events.md`). |
-| `src/net/realm/` | The realm's gold, trade and save codec - online - the law both ends run. |
+| `src/net/realm/` | The realm's gold, trade and save codec, and the wires of the vault and a character's home - online - the law both ends run. |
 | `src/net/safety/` | The chat's safety: the relay's stamp on a line, its feed to the reviewer, a report's law and the code of conduct (`11-Multiplayer/Chat-Safety-Arc.md`) - online - the law both ends run. |
 | `src/net/sea/` | The Eltheric Ocean's ventures (`03-World/Eltheric-Ocean.md` SEA-BOUNTY, SEA-SEASON, SHIP-PVP): the bounty board's and the season boards' law, a wreck's prize, the open sea's guns refereed - online - the law both ends run. |
 | `src/net/serpent/` | The sea serpent, the sea's world boss (`11-Multiplayer/Sea-Serpent.md`) - online - the law both ends run. |
@@ -282,7 +285,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/delve/` | DELVE II, the dungeons' encounters (`03-World/Delve-II.md`): their words and the vault's roll. |
 | `src/systems/deepWater/` | Deep Waters' law: the swimmer, the fish as items and as rows. |
 | `src/systems/dragon/` | The Dwarven Dragon (`11-Multiplayer/Dwarven-Dragon.md`) - where it comes down, its words, the tamed mount, and a journey flown. |
-| `src/systems/dungeon/` | A dungeon's state: its respawn, tier, echo and sense. |
+| `src/systems/dungeon/` | A dungeon's state: its respawn, tier, echo and sense, and the checks a rest's shared encounter is judged by. |
 | `src/systems/dynamicSkies/` | The Dynamic Skies mod - the law. |
 | `src/systems/eliteGates/` | The Elite Breach's law on this screen (`11-Multiplayer/Elite-Gates.md`, `Elite-Gates-Look.md`, `Elite-Gates-Ascent.md`): the Weir Key and its find, the Spire's kit and Vestiges, the lords' arms, the spoils, the score and its mix and echo. |
 | `src/systems/enemyExpansion/` | Daggerfall Enemy Expansion (Kamer & Kab), the mod's own (`04-Characters/Enemy-Expansion.md`): its CSV reading, its tables and art index as generated text, the tables read as BestiaryMod reads them, its pictures on the texture door, its encounter tables as it picks them, its equipment as its copy of RRI's class arm reads a class (`dexEquipment.js`), and its install - the fifty enemies on DFU's custom-enemy doors. |
@@ -435,7 +438,7 @@ folders are not a layer of `src/`:
 
 | Folder | What lives there |
 |---|---|
-| `test/server/` | The relay's and the account Worker's own tests (`server/`, `server-account/`, their migrations). |
+| `test/server/` | The relay's, the account Worker's and the game server's own tests (`server/`, `server-account/`, their migrations, `game-server/`). |
 | `test/tooling/` | The tools, the scripts, the desktop shell and CI's workflows: the move tool (`tidy1_movetool.test.js`; the tree it left, `tidy1_codemap.test.js`), the shards, the release, the installers. |
 | `test/bible/` | The bible's own laws: `manifest.test.js` (unique test names, no file table in Testing.md) and `audit18_bible_docs.test.js` (paths the bible names exist, the open-flags list, no merge markers). |
 | `test/tree/` | Laws over the whole tree: every module loads, no temporal dead zone, the shaders evaluate. |

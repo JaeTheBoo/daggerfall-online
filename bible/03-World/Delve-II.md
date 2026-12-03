@@ -28,7 +28,8 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
   route floor. No puzzle hurts a player for a wrong answer.
 - **The vault** (`src/systems/delve/delveVault.js`). A sealed chest (model 41811) opens when the encounter is won. It
   holds the dungeon's own pile (`rollPileItems`), one known piece Magic or better laddered at the dungeon's pile source,
-  and gold at 40 a level (`DELVE_VAULT_GOLD_PER_LEVEL`, 0.8 to 1.2 of it). Online each earner rolls its own share.
+  and gold at 40 a level (`DELVE_VAULT_GOLD_PER_LEVEL`, 0.8 to 1.2 of it). Online each earner's share is the
+  server's roll off the relay's receipt, at the level its home holds (Server-Character.md, Spoils).
 - **In the game.** `src/scenes/delve/delveHost.js` makes the plan as the dungeon is built and runs the encounters;
   `src/scenes/dungeonContext.js` wires it in a few lines. The HUD's words are `src/systems/delve/delveWords.js`.
 - **Online** (`server/src/delveRoom.js`, `src/net/delve/delveLink.js`, `src/scenes/delve/delveOnline.js`). A page says
@@ -37,6 +38,18 @@ the Features row **Dungeon encounters** (`dungeon-encounters`, on by default, fo
   speaker's party owns the site; only that party may work its puzzle. Steps are judged at the pose the room last heard.
   The room names the foes' machine, which stands them under the `delve` grant kind. Won, the ledger names its earners:
   the owning party's members at the site in its last 15 s. A relay older than `DELVE_RELAY_MIN` stands no site online.
+- **A blow on a piece** (`server/src/delveBlows.js`). Under the relay setting `BOSS_BLOWS` at `server`, a blow on a
+  Wellsprings source or a seal is rolled by the game server on the striker's own record, against the crystal stand-in
+  the page rolls on (body `p`). The site's law then folds that number as it folded the page's. A blow the site would
+  refuse from where it stood is never asked. The site's word says `bb`, and the page then sends a miss and the blow's
+  terms. Under `log` the page's number lands and the roll is asked beside it.
+- **The game server's kills** (`server/src/delveKills.js`). Each foe the machine stands carries its plan, site, wave
+  and layer (`delveKillTag`); the captain is named. The game server tells each kill with the relay's dungeon room its
+  asker stood in, not its own key for the dungeon's foes, and the Worker calls that room's layer by name. Under the
+  relay setting `eventKills` at `server`, a kill of the standing wave counts one of its deaths, and the captain's kill
+  wins the site once it has stood `HOLD_CAPTAIN_MIN_MS`; one killed sooner wins at the machine's next word past that
+  floor (`foldDelveKill`). The machine's word then says neither (`delveWordUnderServer`), but still the wave's clear.
+  Under `log` its word counts, with the kills counted beside it.
 - **Curated blocks** (`src/world/dungeon/curatedBlocks.js`, `src/world/dungeon/curatedSplice.js`). A real BLOCKS.BSA
   interior block as base, with objects dropped by name, Daggerfall's models, flats, markers and lights added, and one
   encounter's anchor. The records are `src/assets/delve/`: `crypt-hall`, `desecrated-chapel`, `mine-gallery`,
@@ -82,6 +95,7 @@ base block rather than a whole World Data JSON, so no block of the game's enters
 - `src/scenes/delve/` - the host, kinds, pieces, bodies, online half and lab
 - `src/systems/delve/delveVault.js` - the vault's roll
 - `server/src/delveRoom.js` - the relay's ledger
+- `server/src/delveKills.js`, `test/server/settings_delvekills.test.js` - the game server's kills of a site's foes
 - `test/net/delve/dlv1_law.test.js`, `test/net/delve/dlv4_law.test.js` - the law, every kind
 - `test/world/dlv1_sites.test.js` - the site law
 - `test/scenes/delve/dlv2_host.test.js`, `test/scenes/delve/dlv4_host.test.js` - the host offline

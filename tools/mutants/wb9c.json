@@ -140,8 +140,8 @@
   {
     "name": "WB9c-the-blow-judged-as-a-blow-on-him",
     "file": "server/src/index.js",
-    "old": "    if (m.k === 'xhit') this._gateFan(applyCrystalHit(",
-    "new": "    if (m.k === 'never') this._gateFan(applyCrystalHit(",
+    "old": "    else if (m.k === 'xhit') this._gateFan(applyCrystalHit(",
+    "new": "    else if (m.k === 'never') this._gateFan(applyCrystalHit(",
     "tests": [
       "test/net/gate/wb9c_gate_reckoning.test.js"
     ]
@@ -194,8 +194,8 @@
   {
     "name": "WB9c-the-number-unrounded",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "      if ((rk.landAt !== null && t >= rk.landAt - RECKON_CLOSE_MS) || !fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1, F2)\n      const dmg = Math.round(d);",
-    "new": "      if ((rk.landAt !== null && t >= rk.landAt - RECKON_CLOSE_MS) || !fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1, F2)\n      const dmg = d;",
+    "old": "      if ((rk.landAt !== null && t >= rk.landAt - RECKON_CLOSE_MS) || !fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1, F2)\n      const dmg = Math.max(0, Math.round(d)), terms",
+    "new": "      if ((rk.landAt !== null && t >= rk.landAt - RECKON_CLOSE_MS) || !fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1, F2)\n      const dmg = Math.max(0, d), terms",
     "tests": [
       "test/net/gate/wb9c_gate_reckoning.test.js"
     ]

@@ -41,7 +41,7 @@ import {
 import { materialCountLabel } from '../systems/professions/profItems.js';
 import { liveStat, maxFatigue } from '../systems/statMods.js';
 import { getPref } from '../systems/uiPrefs.js';
-import { PASSIVE_FISH_SPECIES, pickSpecies } from '../world/passiveFish.js';
+import { keyRng, speciesOfHaul } from '../world/haulSpecies.js';
 import { templateByIndex } from '../systems/item/itemTemplates.js';
 import { groundAt } from '../world/terrain/terrainNature.js';
 import { isOutdoorWaterTile } from '../world/terrain/terrainSurface.js';
@@ -114,26 +114,8 @@ export function haulId(rand = Math.random) {
   for (let i = 0; i < 12; i++) s += Math.floor(rand() * 16).toString(16);
   return s;
 }
-/** A seeded draw from a key: the same key, the same fish (mulberry32 over the key's FNV-1a). */
-export function keyRng(key) {
-  let h = 2166136261;
-  for (let i = 0; i < key.length; i++) {
-    h ^= key.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  let a = h >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-/** THE SPECIES a haul names: Deep Waters' draw for the pixel's water (its climate by climateToBiome), half-way down the
- *  water column, from the haul's own key. */
-export const speciesOfHaul = (key, climate) =>
-  pickSpecies(PASSIVE_FISH_SPECIES, Number(climate) || 0, 0.5, keyRng(String(key)));
+// the species a haul names, the judge's too (world/haulSpecies.js)
+export { keyRng, speciesOfHaul };
 
 /** A haul's goods in one line (GATHER-SAID): the species named, as Raw Fish - "+2 Largemouth Bass, as Raw Fish, a Pearl
  *  and Slaughterfish Scales to your Stores". */
@@ -208,7 +190,7 @@ export function standSchools({ px, py, day, samples, tilemap }) {
  * @param {{ book: any, host: {
  *   pixel: () => ({ x: number, y: number }|null), ground: () => ({ climate: number, region: number }|null),
  *   eye: () => ({ pos: number[], dir: number[] }), feet: () => number[], hour: () => number, storm: () => boolean,
- *   climateAt: (x: number, y: number) => number|null, trophy: (species: any) => boolean,
+ *   climateAt: (x: number, y: number) => number|null, trophy: (species: any, d?: any) => boolean,
  *   day: () => number, rand?: () => number, tug?: () => void, busy?: () => boolean,
  *   waterAt?: (pos: ArrayLike<number>) => boolean|null, waterY?: (pos: ArrayLike<number>) => number|null } }} deps
  *   `tug` - the floats dip (the touch layer's buzz); `busy` - the hands are the ship's (HELM-NET: at a helm, the guns
@@ -435,7 +417,7 @@ export function fishKind({ book, host }) {
       if (!d?.trophy || trophied.has(d.node)) return;
       trophied.add(d.node);
       const species = speciesOfHaul(d.node, climateOf(d.node));
-      if (species && host.trophy(species)) toast(`A trophy ${species.itemName}. It is in your pack.`);
+      if (species && host.trophy(species, d)) toast(`A trophy ${species.itemName}. It is in your pack.`);
     },
     title: () => 'Angler',
   };

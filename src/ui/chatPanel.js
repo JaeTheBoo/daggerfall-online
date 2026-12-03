@@ -313,6 +313,8 @@ ${Object.entries(CHANNEL_COLOURS).map(([ch, c]) => `.dfchat[data-colours="on"] .
    in the Dungeon Master title's own orange (ui/playerBadge.js TITLE_RGBA.dungeonmaster). */
 .dfchat-line.dm .dfchat-text { color: ${cssRgba(TITLE_RGBA.dungeonmaster)}; font-style: normal; font-weight: 600;
   letter-spacing: .01em; }
+/* A staff member's line in the player's own Staff tab: pink, so it reads as staff speaking to this player alone. */
+.dfchat-line.staffline .dfchat-name, .dfchat-line.staffline .dfchat-text { color: #ff8fc8; }
 .dfchat-time { color: var(--dim, #9a9486); font-size: calc(11px * var(--dfchat-scale, 1)); margin-right: 6px; }
 .dfchat-hint { margin-top: 4px; font-size: calc(11px * var(--dfchat-scale, 1)); color: var(--dim, #9a9486); opacity: .75; text-shadow: ${PIXEL_TEXT_SHADOW}; }
 .dfchat-status { margin-top: 4px; font-size: calc(11px * var(--dfchat-scale, 1)); color: #e0b070; text-shadow: ${PIXEL_TEXT_SHADOW}; }
@@ -1151,7 +1153,7 @@ export function createChatPanel({ log, onSend, roster = null, canOpen = () => tr
     return b;
   };
   const lineNode = (line, withTime, withChan = false, hit = '') => {
-    const n = el('div', `dfchat-line${line.mine ? ' mine' : ''}${line.system ? ' system' : ''}${line.red ? ' red' : ''}${line.dm ? ' dm' : ''}${line.kind === 'ooc' ? ' ooc' : ''}${line.kind === 'roll' ? ' roll' : ''}${line.kind === 'me' ? ' me' : ''}${line.kind === 'rp' ? ' rp' : ''}${line.ping ? ' ping' : ''}`);
+    const n = el('div', `dfchat-line${line.mine ? ' mine' : ''}${line.system ? ' system' : ''}${line.red ? ' red' : ''}${line.dm ? ' dm' : ''}${line.staff ? ' staffline' : ''}${line.kind === 'ooc' ? ' ooc' : ''}${line.kind === 'roll' ? ' roll' : ''}${line.kind === 'me' ? ' me' : ''}${line.kind === 'rp' ? ' rp' : ''}${line.ping ? ' ping' : ''}`);
     if (line.tab) n.dataset.ch = line.tab;   // CHAT-COLOURS: the channel it was said on - its colour is the sheet's
     const chan = withChan ? chanOf(line) : null;
     if (chan) n.append(chan);

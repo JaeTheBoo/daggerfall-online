@@ -452,6 +452,17 @@ import { getBool } from '../systems/settings/settings.js';   // AUDIT 28 W5: Con
 import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { TRANSPORT_MODES, isRiding, rideBaseFor, canRunUnlessRiding, rideWalks } from '../systems/transport.js';   // TR1: the mount's speed, run and climb laws; HORSE-WALK: horse care's walk
 import { timeScale } from '../systems/timeScale.js';   // TO1: Unity's Time.fixedDeltaTime rides Time.timeScale (see update())
+
+/** What hears each time the game itself puts a body somewhere (spawn): a teleport, a door, a load, a respawn. A page's
+ *  session sets it (net/stepSay.js); a server sets none. @type {(() => void) | null} */
+let _placed = null;
+/** @param {(() => void) | null} fn */
+export function onBodyPlaced(fn) {
+  _placed = typeof fn === 'function' ? fn : null;
+}
+/** The body that stepped last: on a page, the mode's own motor that is live now. @type {any} */
+let _live = null;
+export const liveBody = () => _live;
 import { CLIMB_MOVE_KINDS, CLIMB_MOVE_RISE_MAX, CLIMB_MOVE_TIME_MAX } from '../net/wire.js';   // CLIMB6: a move on the wire, its kinds and bounds the wire's
 import { clampToRing } from '../net/duel/duelSession.js';   // AUDIT DUEL1 D4: the ring's one clamp
 import { noClipOn, noClipStep } from './noClip.js';   // the toybox's no-clip: the step without the collider
@@ -639,6 +650,8 @@ export class PlayerMotor {
     // MOVE-REAL: the ground this body covered under its OWN steps, across (h) and up or down (v) - what the movement
     // skills count past 100 (systems/skillSoftcap.js movementTallyWeight). Hosts hand this live object on.
     this.odometer = { h: 0, v: 0 };
+    // every shift of the floating origin, summed: a place kept less this is the same ground after a later shift
+    this.origin = [0, 0, 0];
     // AUDIT BODY-MOTION GAIT-9: and the same steps' move AS A VECTOR (world metres, x y z), latched at each step's start
     // as the render span is - so a body's legs read the ground the body itself crossed this frame, as drawn (a wall that
     // stops the capsule stops the stride; a deck's carry, a pin, a spawn and an origin shift are never a step); and
@@ -1096,6 +1109,7 @@ export class PlayerMotor {
    *  the camera never lerps across the 819.2-unit recenter. The
    *  streaming host calls this instead of adding into pos directly. */
   offsetOrigin(offset) {
+    this.origin[0] += offset[0]; this.origin[1] += offset[1]; this.origin[2] += offset[2];
     for (let i = 0; i < 3; i++) {
       this.pos[i] += offset[i];
       this._prevPos[i] += offset[i];
@@ -1202,6 +1216,7 @@ export class PlayerMotor {
     this._airVelX = 0;
     this._airVelZ = 0;
     this._acc = 0;   // the fixed-step accumulator restarts clean
+    _placed?.();   // a page says the jump beside its pose (onBodyPlaced)
     this.arena = null;   // DUEL1: a placement is never a walk out of the ring - the host's duel law decides what it meant
     this._pkMove = null;   // CLIMB1: a placement is never the end of a mantle
     this._pkCrouchRestore = false;
@@ -1668,6 +1683,7 @@ export class PlayerMotor {
    *  press (AUDIT 18 - at 120 Hz that dropped every other crouch). */
   update(dt, input, yaw, pitch = 0) {
     try { _rideStep?.(dt, this, input); } catch (e) { console.warn('[motor] ride step', e?.message ?? e); }   // DRAGON5: the mount's flight hears the jump first
+    _live = this;
     this.jumped = false;
     this.parkoured = null;
     if (this.climbEvents.length) this.climbEvents = [];

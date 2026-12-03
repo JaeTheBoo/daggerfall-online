@@ -75,7 +75,7 @@
   },
   {
     "name": "TAMRIEL1-clip-keeps-the-inside-run",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "    } else if (!prevIn && nowIn) {\n      run.push(lerpPt(a, b, cross ? cross[0] : 0)); flush();",
     "new": "    } else if (!prevIn && nowIn) {\n      run.push(lerpPt(a, b, cross ? cross[0] : 0), b); flush();",
     "tests": [
@@ -84,7 +84,7 @@
   },
   {
     "name": "TAMRIEL1-clip-cuts-nowhere-near-the-edge",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "      run.push(lerpPt(a, b, cross ? cross[1] : 1), b);",
     "new": "      run.push(b);",
     "tests": [
@@ -93,7 +93,7 @@
   },
   {
     "name": "TAMRIEL1-clip-never-joins-the-wrap",
-    "file": "src/ui/tamrielInk.js",
+    "file": "src/ui/tamrielTracedLines.js",
     "old": "  if (closed && out.length > 1 && !insideRect(pts0[0], r)) {",
     "new": "  if (false) {",
     "tests": [

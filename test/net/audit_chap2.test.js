@@ -562,15 +562,17 @@ test('AUDIT CHAP2 S1: a board read in a region with no chapter, once the Court\'
   const s = await stand();
   await s.ground();
   const mac = await s.registered('Mac');
-  let ground = 0;
+  // the isolate keeps a region's ground, so a read past the chapters shows in the week's active accounts it still counts
+  let ground = 0, active = 0;
   const real = s.env.DB.prepare.bind(s.env.DB);
-  s.env.DB.prepare = (sql) => { if (/kind = 'pixel'/.test(sql)) ground++; return real(sql); };
+  s.env.DB.prepare = (sql) => { if (/kind = 'pixel'/.test(sql)) ground++; if (/played_at >= \?1 AND played_at < \?2/.test(sql)) active++; return real(sql); };
   await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret);
-  assert.ok(ground >= 1, 'the spy sees a read of the ground when one comes');   // AUDIT CHAP3 T8: never a pass by a spy that sees nothing
+  assert.ok(ground >= 1 && active >= 1, 'the spy sees a read of the ground and a count of the active accounts when one comes');   // AUDIT CHAP3 T8: never a pass by a spy that sees nothing
   ground = 0;
+  active = 0;
   for (let i = 0; i < 3; i++) await s.call('/v1/writs/list', { character: mac.character, region: ANTICLERE }, mac.secret);
   s.env.DB.prepare = real;
-  assert.equal(ground, 0);
+  assert.deepEqual([ground, active], [0, 0]);
 });
 
 test('AUDIT CHAP2 C1: end to end - a hall writ\'s +2 between two pages never makes the second drop what the first page\'s save held unclaimed (mutants: the claim sequence)', async () => {

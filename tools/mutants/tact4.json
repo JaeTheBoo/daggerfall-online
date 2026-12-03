@@ -266,8 +266,8 @@
   {
     "name": "TACT4-dungeon-unscaled",
     "file": "src/scenes/dungeonContext.js",
-    "old": "    const dmg = blowScaled(f.ai, _weighHit(f, foeDeps.calculateAttackDamage(f.entity, foeDeps.playerEntity, {",
-    "new": "    const dmg = ((_a, x) => x)(f.ai, _weighHit(f, foeDeps.calculateAttackDamage(f.entity, foeDeps.playerEntity, {",
+    "old": "    const dmg = served ? rolled : blowScaled(f.ai, _weighHit(f, rolled));",
+    "new": "    const dmg = served ? rolled : ((_a, x) => x)(f.ai, _weighHit(f, rolled));",
     "tests": [
       "test/characters/enemy/tact4.test.js"
     ]

@@ -1,0 +1,170 @@
+[
+  {
+    "name": "PR7B-CHAP-no-sheet-said-as-away",
+    "file": "src/systems/realmActs.js",
+    "old": ": why === 'sheet' ? noSheetText()",
+    "new": ": why === 'sheet' ? awayText()",
+    "tests": ["test/systems/realmActs.test.js"],
+    "why": "a judge that never reads a sheet tells the player to try again in a moment, for ever"
+  },
+  {
+    "name": "PR7B-CHAP-f-from-the-page",
+    "file": "src/systems/chapterAct.js",
+    "old": "return factorsOf(held, chapter, service, guild).includes(a?.f) ? null : movedText();",
+    "new": "return Number.isFinite(a?.f) ? null : movedText();",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "the page's `f` taken as the hall's factor: a forged price stands"
+  },
+  {
+    "name": "PR7B-CHAP-region-unread",
+    "file": "src/systems/chapterAct.js",
+    "old": "held.of.get(`${faction}|${place.regionIndex}`)",
+    "new": "held.of.get(`${faction}|17`)",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "every hall priced as its guild's Daggerfall chapter, whatever the seat's region"
+  },
+  {
+    "name": "PR7B-CHAP-region-the-bay-alone",
+    "file": "src/systems/chapterAct.js",
+    "old": "if (!place || !regionOk(place.regionIndex)) return SEAT_UNPLACED;",
+    "new": "if (!place || !(place.regionIndex >= 0 && place.regionIndex < 62)) return SEAT_UNPLACED;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "TAMRIEL-WIDE: a hall past the Bay refused as unplaced"
+  },
+  {
+    "name": "PR7B-CHAP-thread-post-unsent",
+    "file": "game-server/src/actPool.js",
+    "old": "for (const slot of slots) slot.worker?.postMessage({ post, value });",
+    "new": "void slots;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "the sheet never reaches a running thread"
+  },
+  {
+    "name": "PR7B-CHAP-thread-post-not-replayed",
+    "file": "game-server/src/actPool.js",
+    "old": "for (const [post, value] of told) w.postMessage({ post, value });",
+    "new": "void told;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "a thread started again holds no sheet"
+  },
+  {
+    "name": "PR7B-CHAP-thread-post-unkept",
+    "file": "game-server/src/actPool.js",
+    "old": "told.set(post, value);",
+    "new": "void told;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "the pool forgets the sheet: a thread started again holds none"
+  },
+  {
+    "name": "PR7B-CHAP-thread-post-unheld",
+    "file": "game-server/src/actVerdict.js",
+    "old": "const POSTS = Object.freeze({ chapters: setChapterSheet });",
+    "new": "const POSTS = Object.freeze({});",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "a thread lets the sheet go"
+  },
+  {
+    "name": "PR7B-CHAP-no-sheet-passes",
+    "file": "src/systems/chapterAct.js",
+    "old": "if (!held) return SHEET_WAIT;",
+    "new": "if (!held) return null;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "a thread with no sheet takes any `f`"
+  },
+  {
+    "name": "PR7B-CHAP-hall-the-building-alone",
+    "file": "src/systems/chapterAct.js",
+    "old": "const faction = hall === undefined ? (place.building?.factionId ?? null) : hall;",
+    "new": "const faction = place.building?.factionId ?? null;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "the hall the caller names ignored: a temple's divine never found"
+  },
+  {
+    "name": "PR7B-CHAP-patron-for-all",
+    "file": "src/systems/chapterAct.js",
+    "old": "if (guild === undefined && chapter?.patron)",
+    "new": "if (chapter?.patron)",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "a patron's member's price taken from a player the home says is no member"
+  },
+  {
+    "name": "PR7B-CHAP-closed-unread",
+    "file": "src/systems/chapterAct.js",
+    "old": "!held.closed && isRollFaction(faction)",
+    "new": "isRollFaction(faction)",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "the Chapters shut, a hall still priced by its band"
+  },
+  {
+    "name": "PR7B-CHAP-dev-unread",
+    "file": "src/systems/chapterAct.js",
+    "old": "if (sheet.dev) out.push(1);",
+    "new": "void sheet;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "a page the switch keeps out refused DFU's price"
+  },
+  {
+    "name": "PR7B-CHAP-shut-hall-open",
+    "file": "src/systems/chapterAct.js",
+    "old": "if (chapterHallShut(chapter)) return shutText();",
+    "new": "void shutText;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "a hall the Season shut still sells"
+  },
+  {
+    "name": "PR7B-CHAP-wire-doctrine-lost",
+    "file": "src/systems/chapterAct.js",
+    "old": "rows.push([c.f, c.region, c.strength, s.doctrine,",
+    "new": "rows.push([c.f, c.region, c.strength, null,",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "the Season's doctrine lost on the way to the thread: the training tenth refused"
+  },
+  {
+    "name": "PR7B-CHAP-pull-unposted",
+    "file": "game-server/src/chapterPull.js",
+    "old": "    post(wire);",
+    "new": "    void wire;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "the sheet read and never posted to the judge"
+  },
+  {
+    "name": "PR7B-CHAP-pull-no-retry",
+    "file": "game-server/src/chapterPull.js",
+    "old": "timer = setTimeout(tick, rev ? pullMs : retryMs);",
+    "new": "timer = setTimeout(tick, pullMs);",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "a failed first read waits the slow beat: priced acts wait five minutes"
+  },
+  {
+    "name": "PR7B-CHAP-door-unsigned",
+    "file": "server-account/src/gsChapters.js",
+    "old": "if ('error' in opened) return opened;",
+    "new": "void opened;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "a stranger's ask reads the sheet"
+  },
+  {
+    "name": "PR7B-CHAP-door-switch-unread",
+    "file": "server-account/src/gsChapters.js",
+    "old": "if (open === 'off') return { error: 'chapters-closed' };",
+    "new": "void open;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "the Chapters shut, the judge still prices by bands"
+  },
+  {
+    "name": "PR7B-CHAP-door-law-domain",
+    "file": "src/net/gsChaptersLaw.js",
+    "old": "const head = enc.encode(`${GS_CHAPTERS_V}\\n${audience}\\n`);",
+    "new": "const head = enc.encode(`${audience}\\n`);",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "an ask's signature no longer its own: a grant's could open it"
+  },
+  {
+    "name": "PR7B-CHAP-door-law-age",
+    "file": "src/net/gsChaptersLaw.js",
+    "old": "if (Math.abs(nowMs - ask.at) > GS_CHAPTERS_AGE_MAX_MS) return { error: 'gs-stale' };",
+    "new": "void ask;",
+    "tests": ["test/server/pr7b_chaptersheet.test.js"],
+    "why": "an old ask replayed reads the sheet"
+  }
+]

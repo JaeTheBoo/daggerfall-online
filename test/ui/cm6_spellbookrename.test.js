@@ -10,7 +10,7 @@ const make = () => {
   const spells = [{ name: 'Old Name', effects: [], rangeType: 0, element: 4, icon: 1 }];
   const win = new SpellbookWindow({
     spells: () => spells,
-    entity: { magicka: 100 },
+    entity: { magicka: 100, spells },   // the character's own book, which the spellEdit act edits
     castCost: () => 5,
     rows: () => [],
   });

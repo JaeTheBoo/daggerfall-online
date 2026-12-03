@@ -110,8 +110,8 @@
   {
     "name": "FORAGE3-13-a-pile-past-the-table-raises",
     "file": "src/systems/loot/loot.js",
-    "old": "  if (lootTableKey !== '-')\n    raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters });",
-    "new": "  if (lootTableKey) raiseTabledLootSpawned({ locationIndex, key: lootTableKey, items, rolls, luck, where, quarters });",
+    "old": "  if (lootTableKey !== '-')",
+    "new": "  if (lootTableKey)",
     "tests": [
       "test/systems/foraging/forage3_loot.test.js"
     ]
@@ -163,9 +163,9 @@
   },
   {
     "name": "FORAGE3-19-the-interior-pile-has-no-index",
-    "file": "src/scenes/interiorContext.js",
-    "old": "lootKey, Math.random, { locationIndex: locationType, luck, level })",
-    "new": "lootKey, Math.random, { luck, level })",
+    "file": "src/systems/loot/pileRolls.js",
+    "old": "lootKey, rolls, { locationIndex: locationType, luck, level })",
+    "new": "lootKey, rolls, { luck, level })",
     "tests": [
       "test/systems/foraging/forage3_loot.test.js",
       "test/systems/lr1_lootrarity.test.js"
@@ -182,9 +182,9 @@
   },
   {
     "name": "FORAGE3-21-the-dungeon-pile-has-no-index",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "{ locationIndex: dfLocation.mapTableData.dungeonType, luck, level, where: 'dungeon', quarters }",
-    "new": "{ luck, level, where: 'dungeon', quarters }",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "{ locationIndex: type, luck, level, where: 'dungeon', quarters, roller }",
+    "new": "{ luck, level, where: 'dungeon', quarters, roller }",
     "tests": [
       "test/systems/foraging/forage3_loot.test.js"
     ]

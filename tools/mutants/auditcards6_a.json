@@ -154,7 +154,7 @@
   },
   {
     "name": "AC6-A8-gate-card-before-gold",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "  const gold = { kind: 'gold', gold: s.gold, tier: 'common', record: flat() };\n",
     "new": "  const gold = { kind: 'gold', gold: s.gold, tier: 'common', record: s.card ? (flat(), flat()) : flat() };\n",
     "tests": [

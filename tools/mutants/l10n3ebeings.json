@@ -46,8 +46,8 @@
   {
     "name": "L10N3e-scenes-hostCombat-679-Enemy",
     "file": "src/scenes/hostCombat.js",
-    "old": "    say(`${getLocalizedEnemyName(mobileType, enemyDisplayName(mobileType) ?? 'The enemy')} is pacified by your ${SKILL_NAMES[lang]} skill.`);",
-    "new": "    say(`${enemyDisplayName(mobileType) ?? 'The enemy'} is pacified by your ${SKILL_NAMES[lang]} skill.`);",
+    "old": "  const foe = getLocalizedEnemyName(mobileType, enemyDisplayName(mobileType) ?? t('gs.calm.foe', 'The enemy'));",
+    "new": "  const foe = enemyDisplayName(mobileType) ?? t('gs.calm.foe', 'The enemy');",
     "tests": [
       "test/systems/l10n3d_sites.test.js",
       "test/systems/l10n3e_beings.test.js",

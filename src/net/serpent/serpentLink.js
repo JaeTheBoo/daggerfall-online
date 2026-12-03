@@ -201,6 +201,8 @@ export function createSerpentLink({ now, say = () => {}, onFell = () => {}, onRe
   const refused = new Set();
   /** WW7-12: the hub's latest word of where the accounts agree the serpent lies. @type {{d: number, sx: number, sz: number, pl: string}|null} */
   let told = null;
+  /** The day whose cell said the game server rolls my blows (its answer to my `in`), or null. @type {number | null} */
+  let servedD = null;
   return {
     /** A word from the cell or the hub. */
     word(w) {
@@ -241,8 +243,11 @@ export function createSerpentLink({ now, say = () => {}, onFell = () => {}, onRe
       // a word of no site's fight, another site's, or one this machine knows no site for: not its serpent's
       if (!mine || !sameSerpentSite(mine, w)) return;
       state = foldSerpent(state, w, now());
+      if (w.k === 'st' && w.bb === 1) servedD = w.d;
     },
     state: () => state,
+    /** Whether the game server rolls my hand's blows on this day's serpent: each that reached it goes out, a miss too. */
+    served: () => servedD !== null && state.day === servedD,
     /** The kill of the serpent at `at` on `day` (its relay time), or null. */
     fellAt: (day, at) =>
       at && Number.isFinite(at.sx) && Number.isFinite(at.sz) ? (falls.get(fallKey(day, at))?.at ?? null) : null,
@@ -253,6 +258,7 @@ export function createSerpentLink({ now, say = () => {}, onFell = () => {}, onRe
     leave() {
       state = SERPENT_STATE_EMPTY;
       refused.clear();
+      servedD = null;
     },
   };
 }

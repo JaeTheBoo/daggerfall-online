@@ -43,7 +43,7 @@ const NO_SPELLBOOK_TEXT = 'You have no spellbook!';   // TextManager noSpellbook
 import {
   missileArchive, MISSILE_SPEED, MISSILE_COLLIDER_RADIUS, missileReach, missileHitsFoe,   // ROAD-H tail: the reach along the normalised direction; the foe's CAPSULE at contact
   MISSILE_LIFESPAN_S, EXPLOSION_RADIUS, BODY_CAPSULE_RADIUS, pickTouchTarget, sweepFoes, sphereOverlapsCapsule,   // ROAD-H H2: DoAreaOfEffect's OverlapSphere, against the player's capsule too
-  missileHitsCapsule, PLAYER_BODY_RADIUS, flightBodies, struckPoints,   // TRUNK-FOES: the bodies a flight strikes   // AUDIT 62 F21 (review): the SphereCast contact test   // AUDIT 65 CV-2: the PLAYER's own controller radius (motor.js CAPSULE_RADIUS), not the foe's
+  missileHitsCapsule, PLAYER_BODY_RADIUS, flightBodies,   // TRUNK-FOES: the bodies a flight strikes   // AUDIT 62 F21 (review): the SphereCast contact test   // AUDIT 65 CV-2: the PLAYER's own controller radius (motor.js CAPSULE_RADIUS), not the foe's
 } from '../systems/spellcast.js';
 import { corpsePrefabStruck, corpsePrefabBodies } from './corpseMarker.js';   // DEX5: a body a mod's corpse prefab stands, which my missile meets (AUDIT FB1031 II K4: and its line names)
 import { toBoxLocal } from '../systems/naval/navalBallistics.js';   // SERPENT4: a missile inside a box mark
@@ -82,7 +82,7 @@ import { duelSpellOf } from '../combat/duelCombat.js';   // DUEL1: the harmful h
 import { markPlayerHarm } from '../systems/harmMark.js';   // REVENANT-HARM: a foe's spell on the player leaves its mark (a death no blow names is its)
 import { knockedDown } from '../systems/blowEffects.js';   // TELL6e: knocked down, no cast
 import { sparedByPlayer, isShipmate, boutTeammates } from '../combat/friendlyFire.js';   // SHIPMATES: who the player's spells pass by, and whose blasts pass the player by
-import { coverDistance, coverStep } from '../ai/cover.js';   // TACT1: billboards are cover; AUDIT TACT B5: met by touch
+import { flightStop, GROUND_TOUCH_M } from '../systems/flightStop.js';   // the one flight law: cover, walls and the terrain
 import { groundAt, groundHit, rayHit } from '../player/groundRay.js';   // GROUND-BOLT: the terrain along a ray, the one march (AUDIT TECH1's)
 import { blowTaken } from '../systems/blowTaken.js';   // TELL1: what a spell's target takes (a staggered foe a quarter more)
 import { noteFeudHarm, elementFeudClass } from '../systems/feudLedger.js';   // RVN1: my spell, in its fight's ledger (a leaf)
@@ -98,6 +98,10 @@ import { spellHandUp, spellHandBusy, tellCastPending, CAST_PRESS } from '../comb
 import { KillFx, KillFxPass, KILL_FX_PROGRAMS, KFX_GHOST_S, KILL_FX_EDGE } from '../render/killFx.js';   // STOREFRONT: the kill effects, drawn by every host through this engine
 import { prefersReducedMotion } from '../systems/hitFlash.js';   // STOREFRONT: the viewer's less motion, read live
 import { setBatchDissolve } from '../systems/dissolve.js';   // STOREFRONT: a kill effect's ghost burnt away
+import { landServed, roundServed } from '../systems/servedSpell.js';
+import { toldPower } from './gsToldHost.js';   // a power's own blow on a foe the game server holds is told as the player's
+import { servedCasts, servedFoeCasts } from '../systems/servedCasts.js';   // a game server that runs the foes lands my spells on them
+import { bossItemCast } from './gate/bossBlowTerms.js';   // an item's release names its piece on a body the relay runs
 import '../systems/killEffects.js';   // STOREFRONT: my kills play the effect I wear, through this engine's door
 import { playStorefrontSound } from '../systems/storefrontSounds.js';   // STOREFRONT: a kill effect's own sound   // SPELL-HAND: a spell in the free hand beside a weapon - the swing is the weapon's
 export { CAST_PRESS };   // SPELL-HAND: the cast's own press, handed on - the hosts ask the magic door for it, never a two-hands module (TWO-HANDS, THE FOUR HOSTS)
@@ -127,32 +131,8 @@ export function liveCollider(live) {
   };
 }
 
-/** AUDIT GROUND-BOLT B1: how near the terrain must be for a missile's sphere to be TOUCHING it - past the march's own
- *  grain (groundHit is never short of the crossing, and at most GROUND_MARCH_STEP / 2^10 past it), so the touch a
- *  step went to is met the next frame. */
-export const GROUND_TOUCH_M = 0.02;
-const _struck = [];   // TRUNK-FOES: a step's struck points
-
-/**
- * AUDIT GROUND-BOLT B1: WHERE A MISSILE'S STEP STOPS, AND HOW FAR IT GOES - the one law of the two flights (this
- * engine's and dungeonContext.js's), as `{ stop, advance }`: `stop` a distance along the unit ray (Infinity: none),
- * `advance` the share of the step to fly. A wall stops it at the step's whole reach (`swept`: by touch) - DaggerfallMissile
- * .cs:337-339's cast for displacement + ColliderRadius. Cover (TACT1) and the terrain are met BY TOUCH (AUDIT TACT B5's
- * law): a missile stops on one only once its own radius touches it, and short of that it flies only as far as the
- * touch, so the bodies are tested there first. The ground at the whole reach ate a bolt aimed at a foe's feet - the
- * grass behind them met a step early - 14 of 40 struck at 20 frames a second, where every one had.
- * `reach` the step's reach along the unit ray, `stepLen` the step's length on it (so the radius is reach - stepLen).
- * @param {any} collider @param {number[]} pos @param {number[]} unit @param {number} reach @param {number} stepLen
- */
-export function flightStop(collider, pos, unit, reach, stepLen, swept = false, bodies = null) {
-  const radius = reach - stepLen;
-  const holds = bodies?.length && collider.cover?.on() ? struckPoints(pos, unit, bodies, _struck) : null;   // TRUNK-FOES: `bodies` (spellcast.js flightBodies) - cover a body the line strikes stands in stops it short of none
-  const cs = coverStep(coverDistance(collider, pos, unit, reach, false, holds), collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);   // WALL-SHAFT: `swept`, the bodies tested along the step - a wall met by touch too
-  const g = groundHit(pos, unit, Math.min(reach, cs.stop), collider);
-  if (!(g < cs.stop)) return cs;   // no ground in reach, or a wall or cover met first
-  if (g <= radius + GROUND_TOUCH_M) return { stop: g, advance: 1 };
-  return { stop: Infinity, advance: Math.min(cs.advance, stepLen > 1e-9 ? Math.min(1, (g - radius) / stepLen) : 1) };
-}
+// The one flight law, which the game server imports alone (systems/flightStop.js).
+export { flightStop, GROUND_TOUCH_M };
 
 /** IMPACTFEEL: the floor's height under an impact at `pos` (meshes and terrain), or a body's height below it when the
  *  cast finds none - where its chunks land. AUDIT GROUND-BOLT A1/B2: a burst ON the terrain stands at the first point
@@ -358,11 +338,19 @@ export function createPlayerMagic({
   const _door = Object.freeze({
     foes: () => playerTargets().filter((t) => t && !t.dead && t.entity),
     feet: () => _doorFeet,
-    hurtFoe: (t, n) => { if (t && !t.dead && n > 0) foeSinks(t, true)?.hurt?.(Math.round(n), { fromPlayer: true }); },
+    hurtFoe: (t, n) => {
+      const hurt = t && !t.dead && n > 0 ? foeSinks(t, true)?.hurt : null;
+      // a power's own blow is no cast of the player's that the server lands: a held foe's door tells it as the player's
+      if (!hurt) return;
+      toldPower(t);
+      hurt(Math.round(n), { fromPlayer: true });
+    },
     castOnPlayer: (bundle, { power = false } = {}) => { if (bundle) applySpellToPlayer(bundle, castingLevel(playerEntity) ?? 1, null, { bypassSavingThrows: true, bypassChance: true, ...(power ? { powerCast: true } : {}) }); },   // AUDIT SCHOOLS: `power` - a path's rider: a merge with it takes the larger pool or chance (effects.js powerCast)
     player: () => playerEntity,
     clear: (a, b) => burstClear(collider, a, b),   // AUDIT SET M4
+    restore: (health, fatigue, magicka = 0) => { if (health > 0) playerSinks.heal?.(health); if (fatigue > 0) playerSinks.restoreFatigue?.(fatigue); if (magicka > 0) playerSinks.restoreMagicka?.(magicka); },   // what a game server says my spell gave me back (scenes/gsMagicHost.js gain)
     say: (line) => say?.(line),   // RVN3: a line the scene's HUD speaks (a revenant's weakness found, on the classic skin)
+    servedRound: (round) => roundServed(round, playerEntity, playerEntity.health > 0 ? playerSinks : null),
     sfx: (id, at) => audio?.play3d?.(id, at, 1, { maxDistance: 16 }),   // RVN3: a sound where a foe stands (its hiss)
     lairHere: (at) => { try { return lairHere?.(at) ?? null; } catch { return null; } },   // RVN7: the host's word on where a deed is done (LAIR-DOOR: or on a pixel asked)
     isPuppet: (f) => !!f?.puppet || (typeof isPuppet === 'function' && !!isPuppet(f)),   // AUDIT FEUD 2: run by another client - no deed of mine (a rout)
@@ -534,17 +522,19 @@ export function createPlayerMagic({
   }
   /** A gift landed on a mate: out through ALLY-CAST's door, the caster's line on success. Nothing lands here - the
    *  mate's own client applies it (ALLY-CAST's receiver). */
-  function giveToAlly(mark, sp, { quiet = false } = {}) {
+  function giveToAlly(mark, sp, { quiet = false, cast = null, tell = true } = {}) {
     let sent = false;
     try { sent = !!castAtAlly?.(mark.id, allyCastFrame(sp, castingLevel(playerEntity), mark.id)); } catch { sent = false; }
+    if (sent && tell) servedCasts()?.gift?.(cast, [mark.id]);   // a game server counting the mate's health hears of the gift
     if (sent && !quiet) sayGift(allyCastCasterLine(shownSpellName(sp), mark.name));   // GIFT-QUIET; L10N3e: composed here, so as shown; the frame above carries the canonical name
     return sent;
   }
   /** SPELL-GIFT (Tabitha: "Area at Range & Area around Caster don't have good tooltips or UI elements"): a blast that
    *  reaches several mates is ONE line naming them all - it was a line per mate, a scroll of "You cast Heal on ..." */
-  function giveToAllies(marks, sp) {
-    const names = [];
-    for (const t of marks) if (giveToAlly(t, sp, { quiet: true })) names.push(t.name);
+  function giveToAllies(marks, sp, cast = null) {
+    const names = [], ids = [];
+    for (const t of marks) if (giveToAlly(t, sp, { quiet: true, tell: false })) { names.push(t.name); ids.push(t.id); }
+    if (ids.length) servedCasts()?.gift?.(cast, ids);   // one frame names every mate it reached
     const line = allyCastCasterLineMany(sp.name, names);
     if (line) sayGift(line);   // GIFT-QUIET
     return names.length;
@@ -561,6 +551,9 @@ export function createPlayerMagic({
   const setPending = (on) => { pendingClickCast = !!on; tellCastPending(pendingClickCast); };
   let readiedSpell = null;
   let readiedFree = false;   // readySpellDoesNotCostSpellPoints (magic-8)
+  // The piece a free ready came from, with its spell (bundle.CastByItem): a game server lands the release only when
+  // its record holds that piece, so the `cast` names it. Read only while the same spell stands readied and free.
+  let readiedItem = null;
   // AUDIT 58: readySpellCastingCost (EntityEffectManager.cs:61). The
   // spell is PRICED ONCE, at the ready (:326-328
   // `readySpellCastingCost = spellPointCost;`), and CastReadySpell
@@ -858,6 +851,10 @@ export function createPlayerMagic({
     // RVN1 (Feud-Arc.md section 12): MY spell's landing goes in the fight's ledger by its element (a later round is
     // systems/effects.js's to write - the round sink's own law); a peer's (its stand-in caster) and a foe's never
     const mine = striker === playerEntity;
+    // A foe the game server runs takes my spell there, from the cast frame (scenes/gsMagicHost.js): nothing lands here.
+    if (mine && (servedCasts()?.holds(foe, isPuppet, spell) || servedCasts()?.land?.(spell, foe, caster?.cast ?? null))) return null;
+    // A held foe's area of my own held foe's, or my companion's spell, is the game server's to land (scenes/gsFoeCasts.js).
+    if (!mine && servedFoeCasts()?.spell(caster?.foe, foe, spell)) return null;
     // RPT1026-FIGHTS (TRAP-TO-OWNER; a private report: Soul Trap on Daedra Lords in a party member's dungeon said
     // "Trap active." and never trapped a soul): MY CAST'S SOUL TRAP ON A FOE ANOTHER PLAYER RUNS is laid
     // where the foe lives. Landed here it lay on my copy - a puppet its runner's stream poses, whose death is the runner's
@@ -933,9 +930,17 @@ export function createPlayerMagic({
     // Lycanthropy cast in any host reaches the racial override.
     base.morphSelf = () => morphSelf(playerEntity, { nowMinutes: now ? Math.floor(now()) : 0, say });
     const ctx = { ...(lastCastCost > 0 ? { ...base, selfCastCost: lastCastCost } : base), ...(extraCtx ?? {}) };
+    // my own held foe's spell that my ward turns back lands on it at the game server, from its own copy's spells: here
+    // its caster's door takes none of it
+    const turnsOff = !ctx.landed && !!servedFoeCasts()?.leads(caster?.foe);
+    if (turnsOff) caster = { ...caster, sinks: { ...caster.sinks, hurt: () => {} } };
     if (caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer) noteSkillChallenge(playerEntity, caster.entity);   // BAL9: a foe's spell on me is the fight's, as its blow is (formulas.js's both directions)
     if (caster?.entity && caster.entity !== playerEntity && !caster.entity.isPlayer) markPlayerHarm(caster.entity);   // REVENANT-HARM: before it lands - its burn may be the death
-    const r = applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);
+    // a foe's spell the game server landed (`ctx.landed`) is shown as it said: no roll is made here
+    const r = ctx.landed ? landServed(ctx.landed, spell, playerEntity, playerSinks) : applySpell(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx);
+    if (turnsOff && r?.reflected) servedFoeCasts()?.turned(caster.foe, spell);
+    // and one my Spell Absorption drank gave me magicka the game server credits, at its most
+    if (turnsOff && r?.absorbed > 0) servedFoeCasts()?.absorbed?.(caster.foe, spell);
     // SCHOOLS3: MY OWN cast landed on me (a self-cast, my area of gifts) - the paths' riders answer it; my spell a foe
     // turned back at me is no self-cast (`reflected`), and a potion's bundle has no caster
     if (caster?.entity === playerEntity && r) tellSpellLanded({ caster: playerEntity, target: playerEntity, spell, r, self: true, reflected: !!extraCtx?.reflectedCount, took: 0, cast: caster.cast ?? null });
@@ -1005,7 +1010,8 @@ export function createPlayerMagic({
     // applySpell directly.
     if (r.reflected) {
       say(spellReflectedText());
-      if (caster?.entity && caster.entity !== playerEntity) {
+      // A foe the game server runs takes it there, from the `reflect` frame (scenes/gsMagicHost.js): nothing on its puppet.
+      if (caster?.entity && caster.entity !== playerEntity && !caster.served) {
         applySpell(spell, casterLevel, caster.entity, caster.sinks ?? {}, rolls, caster,
           { ...(extraCtx ?? {}), reflectedCount: 1 });
       }
@@ -1057,7 +1063,7 @@ export function createPlayerMagic({
     }
     // AID1 onto ALLY-CAST: MY OWN beneficial blast reaches the party mates in it too (DoAreaOfEffect's OverlapSphere meets
     // their colliders) - `allies` is the missile's own word that it may be given (not a free ready)
-    if (allies && caster?.entity === playerEntity) giveToAllies(sweepFoes(pos, EXPLOSION_RADIUS, allyMarksFor(spell, false)), spell);   // SPELL-GIFT: one line for all of them
+    if (allies && caster?.entity === playerEntity) giveToAllies(sweepFoes(pos, EXPLOSION_RADIUS, allyMarksFor(spell, false)), spell, caster.cast ?? null);   // SPELL-GIFT: one line for all of them
     if (allies && caster?.entity === playerEntity) giveToCompanions(sweepFoes(pos, EXPLOSION_RADIUS, companionMarksFor(spell, false)), spell);   // COMPANION-KIT: and my companions in it
     // DUEL1: and MY blast reaches my duel opponent standing in it (`duel`: the missile's own word it is mine)
     if (duel && caster?.entity === playerEntity) for (const t of sweepFoes(pos, EXPLOSION_RADIUS, duelMarksFor(spell))) giveToDuel(t, spell);
@@ -1212,12 +1218,14 @@ export function createPlayerMagic({
       surfacePlayer();
       let sent = false;
       try { sent = !!(f && !f.gone && raiseFallen?.(f)); } catch { sent = false; }   // REZ-BLOODLINE: never a call at a body fallen for good
+      if (sent) servedCasts()?.raise?.(sp, eye, dir);   // a game server that counts the fallen hears of the raise
       say(sent ? RESURRECT_TEXT.cast(f.name) : f?.gone ? RESURRECT_TEXT.forGood(f.name) : RESURRECT_TEXT.noBody);
       return done(true);
     }
     const allyReach = sp.pvpReach ?? allyReachFor(sp.rangeType);   // PVP-KIT: the PvP bar's gift reaches 15 m (systems/wild/pvpKit.js)
     const ally = !readiedFree && allyReach !== null && allyCastable(sp) ? allyInReach(eye, dir, allyReach) : null;
     if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id))) {
+      servedCasts()?.ally?.(sp, eye, dir, ally.id);   // a game server counting the mate's health hears of the gift
       lastCastCost = cost;
       tallyCastSkills(sp);
       surfacePlayer();
@@ -1235,7 +1243,10 @@ export function createPlayerMagic({
       giftFx(sp, bodyMid(mine));   // IMPACTFX
       return done(true);
     }
+    const touched = sp.rangeType === 1 ? pickTouch(eye, dir, sp) : null;   // picked before the server is told: a touch on a body it does not run lands on none of its foes
     const cast = newCast(cost);   // AUDIT SCHOOLS: this release's token, carried by every landing of it
+    if (readiedFree && readiedItem?.sp === sp) bossItemCast(cast, playerEntity.items, readiedItem.item, sp);   // its claims on a relay body name the piece
+    servedCasts()?.cast(sp, eye, dir, readiedFree, !!touched && !servedCasts().holds(touched, isPuppet, sp), cast, readiedFree && readiedItem?.sp === sp ? readiedItem.item : null);   // the game server is told of the release; the spend and the draw stay here
     if (sp.rangeType === 0) {
       // S7: CasterOnly applies to SELF (Balyna's Balm heals) - no
       // missile; AssignBundle at :2117.
@@ -1257,13 +1268,13 @@ export function createPlayerMagic({
     }
     if (sp.rangeType === 1) {
       // The ByTouch missile's own DoTouch, on the release frame.
-      const t = pickTouch(eye, dir, sp);
+      const t = touched;
       lastCastCost = cost;
       tallyCastSkills(sp);
       surfacePlayer();
       // Nothing in reach when the hands open: the spell is spent and
       // gone, exactly as DFU's touch missile that finds no entity.
-      if (t?.ally) giveToAlly(t, sp);   // AID1 onto ALLY-CAST: the touch met a mate the crosshair pick did not name
+      if (t?.ally) giveToAlly(t, sp, { cast });   // AID1 onto ALLY-CAST: the touch met a mate the crosshair pick did not name
       else if (t?.companion) giveToCompanion(t, sp);   // COMPANION-KIT: the touch met my companion
       else if (t?.duel) giveToDuel(t, sp);   // DUEL1: the touch met my duel opponent
       else if (t?.boss) giveToBoss(t, sp, playerCaster(cast));   // WB4b: the touch met the court's boss
@@ -1285,7 +1296,7 @@ export function createPlayerMagic({
       for (const t of sweepFoes(eye, EXPLOSION_RADIUS, playerTargets())) {   // DISC19-F (AUDIT DISC19): nor my area
         applySpellToFoe(sp, castingLevel(playerEntity), t, areaCaster);
       }
-      giveToAllies(sweepFoes(eye, EXPLOSION_RADIUS, allyMarksFor(sp)), sp);   // AID1 onto ALLY-CAST: the mates around me - SPELL-GIFT: one line for all of them
+      giveToAllies(sweepFoes(eye, EXPLOSION_RADIUS, allyMarksFor(sp)), sp, cast);   // AID1 onto ALLY-CAST: the mates around me - SPELL-GIFT: one line for all of them
       giveToCompanions(sweepFoes(eye, EXPLOSION_RADIUS, companionMarksFor(sp)), sp);   // COMPANION-KIT: and my companions
       for (const t of sweepFoes(eye, EXPLOSION_RADIUS, duelMarksFor(sp))) giveToDuel(t, sp);   // DUEL1: and my duel opponent, if they stand in it
       for (const t of sweepFoes(eye, EXPLOSION_RADIUS, bossMarksFor(sp))) giveToBoss(t, sp, areaCaster);   // WB4b: and the court's boss, if any of him stands in it
@@ -1401,7 +1412,7 @@ export function createPlayerMagic({
    *  (:315 gates SilenceCheck on !noSpellPointCost) and the cost.
    *  Answers as SetReadySpell does (AUDIT CONTRIB H3): true when the spell
    *  is in hand or cast, false when a gate refused it. */
-  function readySpell(sp, { free = false } = {}) {
+  function readySpell(sp, { free = false, item = null } = {}) {
     const prevArm = _lastArm; _lastArm = null;   // GIFT-QUIET: a ready that arms nothing ends the arm
     if (pendingClickCast) setPending(false);   // AUDIT SPELL-HAND L4-6: a press waiting on a blow was the last spell's - never this one's
     if (barredHere()) return false;   // HOME-MAGIC: before every other gate, a free ready's too (an item's spell)
@@ -1424,6 +1435,7 @@ export function createPlayerMagic({
     }
     readiedSpell = sp;
     readiedFree = free;
+    readiedItem = free && item ? { sp, item } : null;
     readiedCost = spellPointCost;
     mwFx.prepare(sp);   // MW-SPELLFX1: its visuals load while it waits, so the cast is not a frame late
     onNewReadySpell?.(sp);   // :348 - after the assignment, before the CasterOnly instant cast
@@ -1521,6 +1533,9 @@ export function createPlayerMagic({
     m.dead = true;
   }
 
+  /** Whether a drawn missile stops on foe `f`: a peer's on any, a served foe's on another for an area at range alone. */
+  const drawnMeets = (missile, foe) => !foe.dead && (!missile.casterFoe || (foe !== missile.casterFoe && missile.spell.rangeType === 4));
+
   /** AUDIT FB1031 F2 and F3 - the bodies `m` may strike, and no other - the list flightStop's cover law reads (a body it flies
    *  through held cover open for it: a foe in a crown for a foe's bolt at me, a town defender for mine). A foe's strikes me
    *  alone, never a shipmate's; mine my targets (never one sparedByPlayer, never me) and the marks its flags meet - a
@@ -1607,7 +1622,7 @@ export function createPlayerMagic({
           if (m.left <= 0) { showImpactFlash(m, m.to); retireMissile(m); continue; }
         }
         const body = (playerFeet && missileHitsCapsule(m.pos, playerFeet, playerHeight, PLAYER_BODY_RADIUS))
-          || foes().some((f) => !f.dead && missileHitsFoe(m.pos, f)) || !!corpsePrefabStruck(m.pos, foes(), MISSILE_COLLIDER_RADIUS)   // DEX5: where its caster's own stops (a prefab's body, below)
+          || foes().some((f) => drawnMeets(m, f) && missileHitsFoe(m.pos, f)) || !!corpsePrefabStruck(m.pos, foes(), MISSILE_COLLIDER_RADIUS)   // DEX5: where its caster's own stops (a prefab's body, below)
           || (peerBodies?.() ?? []).some((q) => q && q.id !== m.casterId && Array.isArray(q.feet) && missileHitsCapsule(m.pos, q.feet, q.height ?? CAPSULE_HEIGHT, PLAYER_BODY_RADIUS));
         if (body) { showImpactFlash(m, [m.pos[0], m.pos[1], m.pos[2]]); retireMissile(m); }
         continue;
@@ -1640,7 +1655,7 @@ export function createPlayerMagic({
           const at = [m.pos[0], m.pos[1], m.pos[2]];
           if (m.spell.rangeType === 4) explodeAt(at, m.spell, castingLevel(playerEntity), playerFeet, playerCaster(m.cast ?? null), { playerHeight, allies: true, duel: !!m.duel, boss: m.boss ?? !!m.duel });
           else if (hitMate.companion) giveToCompanion(hitMate, m.spell);   // COMPANION-KIT
-          else giveToAlly(hitMate, m.spell);
+          else giveToAlly(hitMate, m.spell, { cast: m.cast ?? null });
           showImpactFlash(m, at);
           retireMissile(m);
           continue;
@@ -1718,6 +1733,8 @@ export function createPlayerMagic({
   function castByItemSelf(spell, item = null) {
     if (barredHere()) return null;   // HOME-MAGIC: an item's spell on its user is a cast too
     if (wardedHere(spell)) return null;   // AUDIT-SEATS G5: and a battle's wards turn it
+    // A game server counting this player's health hears of the item's spell, so its count pays the heal (`it`)
+    if (lastAim) servedCasts()?.cast(spell, lastAim.eye, lastAim.dir, true, false, null, item);
     // D9: EntityEffectBundle.CastByItem (CastWhenUsed.cs:136) - the
     // SOURCE ITEM rides the bundle, and AssignBundle copies it onto
     // the live bundle (EntityEffectManager.cs:469). Open.CheckCastByItem
@@ -1947,10 +1964,12 @@ export function createPlayerMagic({
     handReadyTo(other) {
       if (!readiedSpell || !other?.takeReady) return false;
       other.takeReady({ sp: readiedSpell, free: readiedFree, cost: readiedCost, pending: pendingClickCast });   // AUDIT SPELL-HAND L4-6: a press waiting on a blow crosses with its spell
+      other.takeItem?.(readiedItem);   // and an item's ready with its piece
       readiedSpell = null; readiedFree = false; readiedCost = 0; pendingClickCast = false;
       return true;
     },
     takeReady({ sp = null, free = false, cost = 0, pending = false } = {}) { readiedSpell = sp; readiedFree = !!sp && !!free; readiedCost = sp ? cost : 0; setPending(!!sp && !!pending); },
+    takeItem(ready) { readiedItem = readiedFree && ready?.sp === readiedSpell ? ready : null; },
     allyInReach,   // AUDIT ALLY-CAST A5: the plaque's question, answered by THIS engine's pick and collider
     setReadiedByIndex(index, spellsByIndex) {
       // S1: a MADE spell has no SPELLS.STD index (it carries a
@@ -1974,8 +1993,10 @@ export function createPlayerMagic({
     },
     /** SPELLFX1: another player's cast, DRAWN (the Unity co-op's RpcPlayPlayerSpellCastVisual): a ranged cast flies as
      *  a missile of its element from their eye along their aim, and a touch, self or area cast flashes where it went
-     *  off. Visual only - nothing is applied, spent, tallied or heard as a hit. */
-    spellVisual({ from, dir, element = 4, rangeType = 2, casterId = null }) {
+     *  off. Visual only - nothing is applied, spent, tallied or heard as a hit. A foe the game server runs casts through
+     *  here too (`casterFoe`, gsMagicHost.js castOneShot): its missile passes its caster by, and stops on another foe
+     *  only for an area at range, as the server flies it. */
+    spellVisual({ from, dir, element = 4, rangeType = 2, casterId = null, casterFoe = null }) {
       if (!Array.isArray(from) || from.length !== 3 || !from.every(Number.isFinite)) return false;
       const el = Number.isInteger(element) && element >= 0 && element <= 4 ? element : 4;
       // SPELLFX2 (2026-09-23, per-request: "give the spell projectiles sound and casting sound like the player has
@@ -1987,14 +2008,14 @@ export function createPlayerMagic({
       // MW-SPELLFX1: their casting effects at their feet - the body this scene stands for them, or a standing eye's
       const look = { element: el, rangeType };
       const q = casterId != null ? (peerBodies?.() ?? []).find((b) => b && b.id === casterId && Array.isArray(b.feet)) : null;
-      const feet = q ? q.feet : [from[0], from[1] - CAPSULE_HEIGHT * 0.9, from[2]];
+      const feet = q ? q.feet : (casterFoe?.ai?.feet ?? [from[0], from[1] - CAPSULE_HEIGHT * 0.9, from[2]]);
       // EG-ZG (Elite-Gates.md section 25.4 - THE QUIET COMPANY): during a Spire trial another player's effects draw at 60% with
       // no light of their own (ui/eliteGates/egAccess.js egAllyLook - the Spire's client says when); everywhere else, as they always were
       const quiet = egAllyLook();
       mwFx.cast(look, feet, quiet ? { alpha: quiet.alpha } : undefined);
       if (rangeType === 2 || rangeType === 4) {
         if (!Array.isArray(dir) || dir.length !== 3 || !dir.every(Number.isFinite)) return false;
-        missiles.push(withBolt({ spell: look, pos: [...from], dir: [...dir], age: 0, batch: null, fromPlayer: null, visual: true, casterId, quiet }));   // MW-SPELLFX1: its bolt; EG-ZG: and its quiet share
+        missiles.push(withBolt({ spell: look, pos: [...from], dir: [...dir], age: 0, batch: null, fromPlayer: null, casterFoe, visual: true, casterId, quiet }));   // MW-SPELLFX1: its bolt; EG-ZG: and its quiet share
         return true;
       }
       // a touch goes off at arm's length along the aim; a self or area cast on the caster's own body

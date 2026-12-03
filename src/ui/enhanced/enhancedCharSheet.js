@@ -73,6 +73,7 @@
 
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
 import { skillAdvanceProgress } from '../../systems/advancement.js'; // SKILL-TICK: the uses toward each skill's next point
+import { withRestRaise } from '../../systems/restRaise.js';
 import {
   SKILLS,
   SKILL_NAMES,
@@ -93,9 +94,9 @@ import {
   masterySlots,
   masteryCandidates,
   masteryChoiceRows,
-  masterSkill,
   isMasteredSkill,
 } from '../../systems/masterSkills.js'; // SOFTCAP3/4
+import { doAct } from '../../systems/realmActs.js'; // a mastery, judged by the server where a home holds the character
 import { pathOf, pathPossible } from '../../systems/arcanePaths.js'; // AUDIT GROWTH LANE5-6: the specialisations' line
 import { martialPathOf, martialPossible } from '../../systems/martialPaths.js';
 import { liveStat, maxFatigue, FATIGUE_MULTIPLIER } from '../../systems/statMods.js';
@@ -196,7 +197,8 @@ export function sheetModel(entity) {
     skillReal: (id) => realSkillValue(e, id),
     skillText: (id) => skillValueText(e, id),
     // SKILL-TICK: where each skill stands against the next pass's raise (systems/advancement.js skillAdvanceProgress)
-    progress: (id, now = null) => skillAdvanceProgress(e, id, { now }), // AUDIT SUGGESTIONS-1019 L3-1: `now` the character's own clock, for the gate
+    // `now` the character's own clock, for the gate; and what a rest does about it, as the Skills ready tile reads it
+    progress: (id, now = null) => withRestRaise(skillAdvanceProgress(e, id, { now }), e, now),
     mentor: mentorPartyNote(e), // automatic: said only while mentoring, or beside a mentor (MENTOR2)
     // ARENA2: the arena's title and record (systems/arena/arenaLadder.js) - null until a bout has been fought on its sand
     arena: arenaSheetLine(e.arenaLadder, e.arenaLeague),
@@ -221,7 +223,7 @@ export function sheetModel(entity) {
         rows: masteryChoiceRows(e, id, SKILL_NAMES),
       })),
       isMastered: (id) => isMasteredSkill(e, id),
-      master: (id) => masterSkill(e, id, SKILL_NAMES),
+      master: (id, o) => doAct(e, 'master', { id }, o),
       // SCHOOLS1/MARTIAL1's specialisations moved to the Growth tab's guide (GROWTH2, ui/growth/specGuide.js specGuideModel);
       // AUDIT GROWTH LANE5-6 (AUDIT SCHOOLS L4 8's law again): the families this character can still reach (none held, the
       // slots left hold a pair) and those it holds - the page's line is drawn from them, never for a class with neither

@@ -56,8 +56,8 @@
   {
     "name": "RENOWN1-hour-spend-matches-nothing",
     "file": "server-account/src/renownTracks.js",
-    "old": "         renown_hour = MAX(renown_hour, ?6)\n       WHERE id = ?1",
-    "new": "         renown_hour = MAX(renown_hour, ?6)\n       WHERE id = ?1 AND ?2 IS NULL",
+    "old": "         renown_hour = CASE WHEN ?9 = 0 THEN renown_hour ELSE MAX(renown_hour, ?6) END\n       WHERE id = ?1",
+    "new": "         renown_hour = CASE WHEN ?9 = 0 THEN renown_hour ELSE MAX(renown_hour, ?6) END\n       WHERE id = ?1 AND ?2 IS NULL",
     "tests": [
       "test/net/renown1.test.js"
     ],
@@ -66,8 +66,8 @@
   {
     "name": "RENOWN1-hour-window-never-resets",
     "file": "server-account/src/renownTracks.js",
-    "old": "  const room = 'CASE WHEN renown_hour >= ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
-    "new": "  const room = 'MAX(0, ?5 - renown_hour_xp)';",
+    "old": "  const room = 'CASE WHEN ?9 = 0 THEN ?3 WHEN renown_hour >= ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
+    "new": "  const room = 'CASE WHEN ?9 = 0 THEN ?3 ELSE MAX(0, ?5 - renown_hour_xp) END';",
     "tests": [
       "test/net/renown1.test.js"
     ]
@@ -93,8 +93,8 @@
   {
     "name": "RENOWN1-report-of-zero-taken",
     "file": "server-account/src/renownTracks.js",
-    "old": "  if (!Number.isSafeInteger(xp) || xp < 1 || xp > RENOWN_XP_REPORT_MAX) return { error: 'renown-xp' };",
-    "new": "  if (!Number.isSafeInteger(xp) || xp < 0 || xp > RENOWN_XP_REPORT_MAX) return { error: 'renown-xp' };",
+    "old": "  if (!Number.isSafeInteger(xp) || xp < 1 || (hourly && xp > RENOWN_XP_REPORT_MAX)) return { error: 'renown-xp' };",
+    "new": "  if (!Number.isSafeInteger(xp) || xp < 0 || (hourly && xp > RENOWN_XP_REPORT_MAX)) return { error: 'renown-xp' };",
     "tests": [
       "test/net/renown1.test.js"
     ]

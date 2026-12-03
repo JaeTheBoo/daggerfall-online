@@ -106,6 +106,7 @@ export function registerWorldDataPack(pack, isOn = null, { priority = 0 } = {}) 
       priority,
       vendor: pack.vendor,
       version: pack.mod?.version ?? null,
+      kept: () => pack.isKept?.(name) === true,
     }); // FIRST-VISIT: the pack's version names its files in worldDataBlocksServing
     n++;
   }
@@ -287,6 +288,7 @@ export function _resetWorldDataReplacement({ assets = true } = {}) {
   if (assets) {
     _assets.clear();
     _portBlocks.clear();
+    _portNames = null;
     _portBuildings.clear();
     _blockFamilies.length = 0;
     _locationEdits.length = 0;
@@ -306,6 +308,7 @@ const _portBlocks = new Map(); // name -> { index, json, block }
 export function registerPortBlock(name, json, index) {
   if (!name || json == null || !Number.isSafeInteger(index)) return false;
   _portBlocks.set(name, { index, json, block: null });
+  _portNames = null;
   return true;
 }
 // AUDIT SHIP-REFIT (2026-10-29): A BUILDING FILE OF THE PORT'S OWN - the ships' furnishing (world/shipRefit.js) - is the
@@ -325,6 +328,7 @@ export function registerPortBuilding(fileName, json) {
 export function registerPortBlockOf(name, make, index) {
   if (!name || typeof make !== 'function' || !Number.isSafeInteger(index)) return false;
   _portBlocks.set(name, { index, make, block: null });
+  _portNames = null;
   return true;
 }
 /** IC-GRAND (bible/03-World/Arena-Provinces.md IC-GRAND): BLOCK FAMILIES - a run of the port's own blocks answered by one
@@ -375,9 +379,14 @@ function familyBlock(name) {
   }
   return null;
 }
+/** index -> the first name registered under it; made again after a registration. */
+let _portNames = null;
 const portBlockByIndex = (index) => {
-  for (const [name, b] of _portBlocks) if (b.index === index) return name;
-  return familyName(index);
+  if (!_portNames) {
+    _portNames = new Map();
+    for (const [name, b] of _portBlocks) if (!_portNames.has(b.index)) _portNames.set(b.index, name);
+  }
+  return _portNames.get(index) ?? familyName(index);
 };
 function portBlock(name) {
   const b = _portBlocks.get(name);
@@ -680,6 +689,23 @@ export function getDFBlockReplacementData(block, blockName) {
   cacheBlock(blockKey, dfBlock);
   console.log(`[worlddata] Found DFBlock override: ${blockName} (index: ${block})`);
   return dfBlock;
+}
+/**
+ * The pack file a block's first read at a town would rebuild on this thread: { vendor, file }, or null - the door shut,
+ * the port's own block, one served already, a file no live pack carries or one its pack keeps rebuilt, a town a pin
+ * reads apart. Asked ahead of the read (scenes/blockAhead.js), for the block as the town names it with no variant; it
+ * reads nothing and notes no town.
+ * @param {string} blockName @param {number} regionIndex @param {number} locationIndex
+ */
+export function blockFileOwed(blockName, regionIndex, locationIndex) {
+  if (!blockName || !worldDataOn() || _portBlocks.has(blockName) || familyIndex(blockName) >= 0) return null;
+  if (blocks.has(blockName)) return null;
+  const file = blockReplacementFilename(blockName),
+    key = makeLocationKey(regionIndex, locationIndex);
+  if (pinnedHere(key, file)) return null;
+  const a = withPinKey(key, () => liveAsset(file));
+  if (!a || !a.vendor || typeof a.kept !== 'function' || a.kept()) return null; // `kept` is a pack's file's alone
+  return _refused.has(file) ? null : { vendor: a.vendor, file };
 }
 /** ReplaceRmbBlockBuildingData (:400-433): only the Exterior and Interior
  *  halves of a subrecord are replaced - the JSON block's own position and

@@ -142,8 +142,8 @@
   {
     "name": "SCALE5d-welcome-silent",
     "file": "server/src/index.js",
-    "old": "${a.ly ? `,\"ly\":${a.ly}` : ''}}`;",
-    "new": "}`;",
+    "old": "${a.ly ? `,\"ly\":${a.ly}` : ''}${gsWelcomeField(this.env, await gsPassFor(this.env, who, a.key, m.id))}}`;",
+    "new": "${gsWelcomeField(this.env, await gsPassFor(this.env, who, a.key, m.id))}}`;",
     "tests": [
       "test/net/scale5d.test.js"
     ],

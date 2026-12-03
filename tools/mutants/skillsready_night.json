@@ -1,0 +1,42 @@
+[
+  {
+    "name": "SKILLS-READY-night-unread",
+    "file": "src/systems/restRaise.js",
+    "old": "  countReadyToImprove(entity, { now: ownNow, night: restSleepsNight(entity, ownNow) });",
+    "new": "  countReadyToImprove(entity, { now: ownNow, night: false });",
+    "tests": [
+      "test/systems/skillsready_home.test.js"
+    ],
+    "why": "the tile hides skills a rest would raise, while the home's raise wait runs and a night is open"
+  },
+  {
+    "name": "SKILLS-READY-night-line-dropped",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "  if (p.ready && p.byNight) return",
+    "new": "  if (false) return",
+    "tests": [
+      "test/systems/skillsready_home.test.js"
+    ],
+    "why": "the Stats page says a trip raises a skill the home's wait holds"
+  },
+  {
+    "name": "SKILLS-READY-home-line-dropped",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "  if (p.ready && p.homeWait > 0) return",
+    "new": "  if (false) return",
+    "tests": [
+      "test/systems/skillsready_home.test.js"
+    ],
+    "why": "the Stats page says rest now while the tile is hidden and no rest raises it"
+  },
+  {
+    "name": "SKILLS-READY-home-wait-ignores-the-night",
+    "file": "src/systems/restRaise.js",
+    "old": "  return Math.max(1, nightMinutes > 0 ? Math.min(homeMinutes, nightMinutes) : homeMinutes);",
+    "new": "  return Math.max(1, homeMinutes);",
+    "tests": [
+      "test/systems/skillsready_home.test.js"
+    ],
+    "why": "the Stats page names the raise wait when the next night comes sooner"
+  }
+]

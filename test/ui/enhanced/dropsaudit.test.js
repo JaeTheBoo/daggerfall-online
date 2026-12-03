@@ -8,7 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { applySpell, casterDamageScaled } from '../../../src/systems/effects.js';
-import { expandEliteEnemies, ELITE_FLOOR_STEP } from '../../../src/characters/dungeonEnemies.js';
+import { expandEliteEnemies, ELITE_FLOOR_STEP, eliteCopyRays } from '../../../src/characters/dungeonEnemies.js';
 import { ENCOUNTER_CULL_DISTANCE, CAMP_CULL_DISTANCE } from '../../../src/scenes/exteriorFoes.js';
 import { MAX_CAMP_SPAWN_DISTANCE } from '../../../src/systems/campEncounters.js';
 import { ENHANCED_CSS } from '../../../src/ui/enhanced/enhancedStyle.js';
@@ -55,7 +55,14 @@ test('ELITE-LEDGE: an elite copy stands on the marker\'s own floor - off a walkw
   // level floor everywhere: the drop's own east and west
   const [, e2, w2] = expandEliteEnemies([marker], { floor: () => 7 });
   assert.ok(e2.x > 0.8 && Math.abs(e2.z) < 1e-9 && w2.x < -0.8);
-  assert.match(rd('src/scenes/dungeonContext.js'), /floor: \(at\) => \{ const d = collider\.raycast\(\[at\[0\], at\[1\] \+ 1, at\[2\]\], \[0, -1, 0\], 3\); return Number\.isFinite\(d\) \? at\[1\] \+ 1 - d : null; \},/, 'the host answers with a ray down');
+  // the host's rays are the shared ones the game server places its copies by: a ray down from a metre over the
+  // marker, three long, and the clearance from chest height
+  assert.match(rd('src/scenes/dungeonContext.js'), /copies: ELITE_FOE_MULTIPLIER,\n(?:\s*\/\/[^\n]*\n)*\s*\.\.\.eliteCopyRays\(collider\),\n\s*\}\)/, 'the host answers with the shared rays');
+  const cast = [];
+  const rays = eliteCopyRays({ raycast: (from, dir, dist) => (cast.push([from, dir, dist]), dir[1] < 0 ? 0.25 : 2) });
+  assert.deepEqual([rays.floor([1, 7, 2]), rays.clearance([1, 7, 2], [1, 0, 0], 1.2)], [7.75, 2]);
+  assert.deepEqual(cast, [[[1, 8, 2], [0, -1, 0], 3], [[1, 7.9, 2], [1, 0, 0], 1.2]]);
+  assert.equal(eliteCopyRays({ raycast: () => Infinity }).floor([0, 7, 0]), null, 'no floor under it');
 });
 
 test('CAMP-CULL and CAMP-CAP: a camp member outlives the 100-150 m band it stands in; a group stands whole or not at all under the encounter cap', () => {

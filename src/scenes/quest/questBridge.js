@@ -418,7 +418,7 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
     getReputation: (fid) => ctx.getReputation?.(fid) ?? 0,
     getTotalGold: () => ctx.getTotalGold?.() ?? 0,   // PayMoney's `money` arm - GetGoldAmount
     deductGold: (n) => ctx.deductGold?.(n),
-    addGold: (n) => ctx.addGold?.(n),
+    addGold: (n, from) => ctx.addGold?.(n, from),
     addHUDText: (t) => ctx.addHUDText?.(t),
     showPopup: (q, tokens) => ctx.showPopup?.(q, tokens),
     questFoeKilled: (q, foe, n) => ctx.questFoeKilled?.(q, foe, n),   // QUEST-NOTE: a quest's foe fell
@@ -444,6 +444,7 @@ export function createQuestBridge(ctx, { label = 'host' } = {}) {
     questlinesStamp: (q) => questlines?.stamp(q) ?? null,
     questReward: (q, item, resource) => questlines?.reward(q, item, resource) ?? null,
     questEnding: (q) => questlines?.ending(q) ?? null,
+    questGear: (q, answer) => questlines?.gearHeard(q, answer) ?? null,   // the home's answer to an end: the ending's gear it minted
     isPlayerInTown: () => ctx.isPlayerInTown?.() ?? false,
     partySize: () => ctx.partySize?.() ?? 1,   // REALM P0.4: a shared quest's gold, split
     partyHas: (acct) => ctx.partyHas?.(acct) ?? true,   // AUDIT QA3 E1: the sharer of a received copy, still in the party

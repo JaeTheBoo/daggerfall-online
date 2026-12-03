@@ -291,8 +291,8 @@
   {
     "name": "MASTER-ART-progress-route-unseated",
     "file": "server-account/src/progress.js",
-    "old": "  '/v1/prof/master': Object.freeze(['prof', true]),",
-    "new": "  '/v1/prof/mastr': Object.freeze(['prof', true]),",
+    "old": "  '/v1/prof/master': Object.freeze(['prof', true]), // MASTER-ART: a Master's work - a piece of the seated character's",
+    "new": "  '/v1/prof/mastr': Object.freeze(['prof', true]), // MASTER-ART: a Master's work - a piece of the seated character's",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
@@ -364,8 +364,8 @@
   {
     "name": "MASTER-ART-door-asks-dropped",
     "file": "src/scenes/professionsHost.js",
-    "old": "seat, ...more }, profMintCraft);",
-    "new": "seat }, profMintCraft);",
+    "old": "seat, ...more, pay: press.pay, payAt }, profMintCraft);",
+    "new": "seat, pay: press.pay, payAt }, profMintCraft);",
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]

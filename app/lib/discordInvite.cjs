@@ -7,7 +7,7 @@
 'use strict';
 
 /** The account service, as the game's own client names it (src/net/accountClient.js DEFAULT_ACCOUNT_SERVICE). */
-const ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
+const ACCOUNT_SERVICE = 'https://accounts.daggerfalljs.dev';
 /** The service's read of the invite (server-account/src/discordLink.js DISCORD_URL_PATH). */
 const DISCORD_URL_ROUTE = `${ACCOUNT_SERVICE}/v1/discord/url`;
 /** The only addresses the button opens: a Discord invite, on either of Discord's own invite hosts. */

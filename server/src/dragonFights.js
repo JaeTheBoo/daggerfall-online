@@ -5,6 +5,12 @@
 // `z1` receipt, kept before a word is said, and the hub keeps each account's receipts, one a dragon, for its hellos.
 // index.js holds the few hooks that call in here; the state rides the room under `_dg`.
 import { DRAGON_SEAM } from '../../src/net/bossSeam.js';
+import { creditDragonBlow } from './refereeCredit.js';
+import { dragonBlowAsked } from './dragonBlows.js'; // BOSS_BLOWS: its blows rolled by the game server
+import { gateBlowsSaid } from './gateBlows.js';
+
+/** The level the dragon teaches at: the Dwarven Dragon's row (characters/dwarvenDragon.js DWARVEN_DRAGON_ROW, pinned equal). */
+export const DRAGON_CHALLENGE_LEVEL = 24;
 import * as dragonBrain from '../../src/net/dragon/dragonBrain.js';
 import {
   dragonHolds,
@@ -35,7 +41,7 @@ import {
 import { dragonWatchKeyOf, dragonOmenSeeds } from '../../src/net/dragon/dragonSeed.js';
 import { roostLeg } from '../../src/net/dragon/dragonBody.js';
 import { mintDragonReceipt, readDragonReceipt } from '../../src/net/dragon/dragonReceipt.js';
-import { bodyCensus } from '../../src/net/bossBody.js';
+import { bodyCensus, bodySaid, bodyOut } from '../../src/net/bossBody.js';
 import {
   validDragonOut,
   cellRoomOfWire,
@@ -237,10 +243,22 @@ export async function dragonWord(room, ws, a, m, now) {
   if (!by) return;
   const [id, f] = by;
   if (f.players[a.sub]?.stale) return;
+  const line = room._bodyLine();
+  // A fighter's body in its own word: more than the count holds is a mend, believed out of its budget. Unsaid, a
+  // potion or a heal is never counted, and an enforced count fells a fighter whose own screen has it standing.
+  if (m.k === 'vt') {
+    bodySaid(f.players[a.sub], m.v / 1000, now, line.body, { enforce: line.enforce });
+    return;
+  }
   await sayAll(room, id, f, dragonBrain.dragonResume(f, now), now);
   const own = room._siegeSocketOf(a.sub)?.[0] === ws;
-  const pose = a.pose && !a.pose.dd && own ? frameOf(f, a.pose) : null;
-  DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now);
+  // one the count has felled strikes nothing while the count is enforced, as the dead strike nothing
+  const pose = a.pose && !a.pose.dd && own && !bodyOut(f.players[a.sub], line.enforce) ? frameOf(f, a.pose) : null;
+  // under BOSS_BLOWS `server` the blow's roll is the game server's, landed through the same law on its answer
+  if (await dragonBlowAsked(room, fights, id, f, a, m, pose, now, DRAGON_CHALLENGE_LEVEL)) {
+    /* landed on its answer (dragonBlows.js) */
+  } else if (DRAGON_SEAM.hit(f, a.sub, m.d, m.r, pose, now) > 0)
+    await creditDragonBlow(room, a, m.r, now, DRAGON_CHALLENGE_LEVEL);
   if (f.fell && !f.said) {
     await fall(room, id, f, now);
     return;
@@ -465,9 +483,10 @@ async function dragonIn(room, ws, a, m, now, fights) {
   const present = new Set();
   for (const [, sock] of room._all()) if (sock.id && sock.sub) present.add(sock.sub);
   const joined = !f.players[a.sub];
-  const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? Math.min(m.lv, a.cl) : m.lv;
+  // the level its token signs is the fighter's; the page's word stands only where the token signs none
+  const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;
   const ok = DRAGON_SEAM.join(f, a.sub, a.name ?? '', lv, now, present, { admits: dragonAdmits(o, now) });
-  say(room, ws, { ...DRAGON_SEAM.stateOf(f) });
+  say(room, ws, { ...DRAGON_SEAM.stateOf(f), ...(ok ? gateBlowsSaid(room) : {}) }); // and who rolls its blows (dragonBlows.js)
   if (!ok) {
     no(f.fell ? 'slain' : Object.keys(f.players).length >= dragonBrain.DRAGON_FIGHTERS_MAX ? 'full' : 'gone');
     return;

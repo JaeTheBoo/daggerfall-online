@@ -37,6 +37,26 @@ its foes are dead, never faster than `STAR_KILL_MIN_MS` a foe, or after `STAR_WA
 the star's light (`STAR_LIGHT` 100, `STAR_BLOW_LIGHT` a blow). The star is **held** when the master falls, or **lost** if its light reaches zero or
 dawn comes.
 
+**The game server's kills** (`server/src/starKills.js`). The owner's page tags each foe it stands with its star and
+the wave it was stood for (`starKillTag`); a foe of no wave carries 0, and the master is named (`er`). The game server
+tells each kill to the star's cell by the event door (`src/net/eventKillLaw.js`). Under the relay setting `eventKills`
+at `server`, a kill of the standing wave counts one of its deaths, up to the wave's size, and the master's kill holds
+the star once it has stood `STAR_MASTER_MIN_MS` (`foldStarKill`); a master killed sooner is kept, and the owner's next
+word past that floor holds the star. The owner's word then says neither a wave's deaths nor the master's fall
+(`starWordUnderServer`), but still the wave's clear, the blows on the star and who stands. Under `log` the word counts,
+with the kills counted beside it and a count that differs logged once.
+
+**The game server's foes** (`game-server/src/eventAsks.js`). A foe a page asks for with a star's tag is told as the
+star's kill, so under the game server setting `GS_EVENT_ASKS=server` the tag is held only for a star that is down and
+not yet lost, whose pixel is in the asker's cell, and for a kind the star's own rolls stand in the wave the tag names:
+a wave's foes (`starWaveFoes`), or for wave 0 the master and its circle, at any band. Any other ask is refused. Under
+`log` the refusal is only said; the default, `page`, holds any tag. Tested in
+`test/tooling/playtour_spoils_star.test.js`.
+
+**A defender's level.** A word says its speaker's level. The cell counts it no higher than the level the speaker's
+token signs (`starLevelBound` in `src/net/starfall/starfallLaw.js`), and as said where the token signs none. The foes'
+band and the receipt's level read that count.
+
 **Receipts and rewards.** Each defender who struck and stood gets a `j1` receipt (`src/net/starfall/starReceipt.js`),
 signed with the relay's key. The account service (`server-account/src/stars.js`, `/v1/star/claim`) counts a (night,
 star, account) once, at most `STAR_CLAIMS_DAY_MAX` (9) a UTC day, pays three quests' Renown and 30 Silver under the day's
@@ -77,6 +97,7 @@ DFU's `place` actions need a site marker the covens do not have.
 - `src/scenes/starfall/starfallHost.js`, `src/scenes/starfall/starRewards.js` - the world host's Starfall, the rewards
 - `server-account/src/stars.js` - claims
 - `test/net/starfall/star1_law.test.js`, `test/net/starfall/star3_relay.test.js` - the law, the relay
+- `server/src/starKills.js`, `test/server/settings_starkills.test.js` - the game server's kills of a star's foes
 - `test/systems/starfall/star5_defense.test.js`, `test/systems/starfall/star7_rewards.test.js`, `test/net/starfall/star7_service.test.js` - defense, rewards, the service
 - `test/systems/questlines/star8_frostfall.test.js` - the questline
 - `test/world/worldWide/ww5_stars.test.js` - every theatre's night
@@ -85,5 +106,5 @@ DFU's `place` actions need a site marker the covens do not have.
 
 - No Discord herald: three stars an hour would flood the channel; how much it wants is the owner's call.
 - A modified owner's client can clear waves early, drain the star or call the master fallen, within the relay's pace
-  limits; the service bounds what receipts are worth.
+  limits; the service bounds what receipts are worth. Under `eventKills` at `server` it can still drain the star.
 - Four accounts at four forged stars in one cell can make a fifth, real star there wait while they stand.

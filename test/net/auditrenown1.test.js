@@ -223,10 +223,6 @@ test('AUDIT RENOWN1 DATA-4 at the route: `rid` rides the body to the report, and
   const freshAgain = (await call('POST', '/v1/renown/xp', { character: B.id, xp: 1, rid: 'bbbbbbbbbbbbbbbb' }, me.secret)).body;
   assert.deepEqual([freshAgain.repeat, freshAgain.order], [true, null], 'a repeat at level 1 has no rise to carry');
   assert.equal(fresh.credited, 1);
-  const yml = src('.github/workflows/account-deploy.yml');
-  assert.match(yml, /"\$base\/v1\/renown\/xp"/, 'the deploy reports to the real D1');
-  assert.match(yml, /grep -q '"credited":1' \/tmp\/renown\.json/);
-  assert.match(yml, /grep -q '"repeat":true' \/tmp\/renown2\.json/);
 });
 
 // ── THE RELAY ───────────────────────────────────────────────────────
@@ -453,7 +449,7 @@ test('AUDIT RENOWN1 GAME-1/GAME-7/GAME-10: the city watch never pays, whoever\'s
   assert.match(d, /nf\.entity\.health -= missing;[^\n]*\n\s*renownFoeCarry\(f, nf\);/, 'the dungeon\'s Wabbajack carries them');
   assert.match(src('src/scenes/world.js'), /nf\.entity\.health -= missing;[^\n]*\n\s*renownFoeCarry\(f, nf\);/, 'and the street\'s');
   for (const file of ['src/scenes/exteriorFoes.js', 'src/scenes/dungeonContext.js']) {
-    assert.match(src(file), /zeroFoeHealth: \(f\) => \{ if \(!f\.dead(?: && !f\.puppet)?\) damageFoe\(f, f\.entity\.health, null, null, \{ fromPlayer: false, bypassShield: true \}\); \}/, `GAME-6: ${file}'s scripted kill is nobody's blow`);
+    assert.match(src(file), /zeroFoeHealth: \(f\) => \{ if \(!f\.dead(?: && !f\.puppet)?\) damageFoe\((?:toldQuestKill\(f\)|f), f\.entity\.health, null, null, \{ fromPlayer: false, bypassShield: true \}\); \}/, `GAME-6: ${file}'s scripted kill is nobody's blow`);
   }
   setRenownKillHandler(null);
 });

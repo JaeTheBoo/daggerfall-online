@@ -19,6 +19,7 @@ import { seededRng } from './wind/wind.js';
 import { spoilsBase, magicOrBetter } from './gate/gateSpoils.js';
 import { applyRarity, lastPass, techniquePass } from './loot/lootRarity.js';
 import { t } from './textManager.js';
+import { servedGrant } from './spoilHome.js';
 import { rollInvasionReward } from './toybox/invasionRewards.js';
 
 /**
@@ -99,16 +100,23 @@ export function invasionSpoilsList(/** @type {number} */ seed, /** @type {number
 }
 
 /**
+ * Whether a receipt's claims `c` are a staff event's: they name the event's id, a text. A raid's receipt may carry
+ * `v` too, the number 1 where the relay saw its account strike, and is the raid's all the same. @param {any} c
+ */
+export const staffClaims = (c) => typeof c?.v === 'string';
+
+/**
  * A RECEIPT'S SPOILS INTO THE PACK (scenes/world.js onRaidReceipt, for an `e1`): through `pool` (the town's thanks'
  * pool) under `lock` (the world's spoils lock), at `level`, once a receipt and account.
  * An invasion's receipt (`tb` 1) rolls the invasion's reward in place of the staff table, once a receipt as the table is.
  * @param {{ grant: (o: any) => any }} pool @param {(f: () => any) => Promise<any>} lock
  * @param {{ v: string, s: string, c: number, r: number, tb?: number }} c the receipt's claims (readStaffReceipt) @param {number} level
+ * @param {string} [r] the receipt itself, which a home that holds the rules rolls (systems/spoilHome.js)
  */
-export function grantStaffSpoils(pool, lock, c, level) {
+export function grantStaffSpoils(pool, lock, c, level, r = '') {
   const lv = Math.max(1, Math.floor(Number(level) || 1));
   return lock(() =>
-    pool.grant({
+    servedGrant(pool, 'staff', r, {
       day: staffSpoilsDay(c.v),
       acct: c.s,
       roll: () => (c.tb === 1 ? invasionSpoilsList(c.c, lv) : staffSpoilsList(c.c, lv, c.r)),

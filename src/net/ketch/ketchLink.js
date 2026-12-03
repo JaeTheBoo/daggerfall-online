@@ -393,6 +393,8 @@ export function createKetchLink({ now, say = () => {}, me = () => null }) {
   let inAt = -Infinity,
     mine = 0,
     refused = null;
+  /** whether the ship's welcome said the game server rolls my blows aboard (`bb`) */
+  let served = false;
   /** @type {any[]} */
   let owed = [];
   // RPT1026-EVENTS KETCH-OWED (a private report: in the Tonal Warden's resonator phase a crew took more than a whole health
@@ -435,6 +437,7 @@ export function createKetchLink({ now, say = () => {}, me = () => null }) {
       const was = state,
         t = now();
       state = foldKetch(state, w, t);
+      if (w.k === 'st' && w.bb === 1) served = true;
       if (w.k === 'ws' && w.me === 1) {
         mine = w.fi;
         refused = null;
@@ -481,6 +484,8 @@ export function createKetchLink({ now, say = () => {}, me = () => null }) {
     },
     /** The ship's state now. */
     state: () => state,
+    /** Whether the game server rolls my blows aboard: each that reached a body goes out, a miss too. */
+    served: () => served && state.n >= 0,
     /** The relay's clock. */
     now: () => now(),
     /** Whether the room counts me in the bridge's fight it is fighting - a blow of mine on the Warden may go out. */
@@ -521,6 +526,7 @@ export function createKetchLink({ now, say = () => {}, me = () => null }) {
       inAt = -Infinity;
       mine = 0;
       refused = null;
+      served = false;
       owed = [];
       paidKeys.clear();
       said.clear();

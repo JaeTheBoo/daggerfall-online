@@ -62,10 +62,11 @@ function fieldSale() {
   return { price, paid: price - WRAP };
 }
 
-/** A made character (chargen.js) with a purse, the longsword it kept and a letter of credit it held through the sale. */
+/** A made character (chargen.js), a merchant of 3/3/6 skills whose level sums are numbers, with a purse, the longsword it kept
+ *  and a letter of credit it held through the sale. */
 function seller(purse = 12_345, factionRep = null) {
   const p = structuredClone(playerEntity);
-  createCharacter(p, { name: 'Seller', hp: 12, primarySkills: [], majorSkills: [], minorSkills: [],
+  createCharacter(p, { name: 'Seller', hp: 12, primarySkills: [14, 1, 2], majorSkills: [29, 20, 21], minorSkills: [0, 13, 15, 16, 17, 18],
     stats: { strength: 50, intelligence: 50, willpower: 50, agility: 50, endurance: 50, personality: 50, speed: 50, luck: 50 } }, -1, { rolls: () => 0.5 });
   p.goldPieces = purse;
   p.items = [createWeapon(LONGSWORD, 1, () => 0.5), letterOfCredit(40_000)];

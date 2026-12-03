@@ -126,25 +126,24 @@ test('DRAGON3 host: MY BLOWS ON IT - a shaft on its body is the dragon\'s door a
   assert.equal(hits(S).length, 2, 'its ward turns it');
 });
 
-test('DRAGON3 host: STANDING IN ITS HITBOX every swing meets it, whatever my view says; outside it the view still rules; aloft none (mutants: the box unread; a box that holds everything)', () => {
-  const S = screen(TT.landAt + 1000, [0, -1]);
-  S.st({ md: 1, mu: S.t + 12_000, legs: [lineLeg(S.t - 100, 0, [0, 0, 0], [0, 0, 0], 0)] });
-  S.word({ k: 'md', m: 1, at: S.t - 100, until: S.t + 12_000 });
-  S.run(50);
-  const weapon = { strikingWeapon: null, resolveHit: (foes, _p, canSee) => foes.filter((f) => { const c = canSee(f); return c.inView && c.dist <= 3; }).map((foe) => ({ foe, damage: 40 })) };
-  const blind = () => false;   // its nearest skin behind my eye
-  assert.equal(S.host.swing(weapon, [SITE.sx / M, 1.6, SITE.sz / M - 1], [0, 0, 1], blind), true, 'inside: it meets');
-  assert.equal(S.host.swing(weapon, [SITE.sx / M + 5, 1.6, SITE.sz / M + 5], [0, 0, 1], blind), true, 'in a corner of the box');
-  assert.equal(S.host.swing(weapon, [SITE.sx / M, 1.6, SITE.sz / M - 6.5], [0, 0, 1], blind), false, 'outside: the view rules');
-  assert.equal(S.host.swing(weapon, [SITE.sx / M, 1.6, SITE.sz / M - 6.5], [0, 0, 1], () => true), true, 'and in view within reach');
-  assert.equal(inDragonBox([0, 0, 0], { c: [0, 0, 0], ax: [1, 0, 0], ay: [0, 1, 0], az: [0, 0, 1], h: [1, 1, 1] }), true);
-  assert.equal(inDragonBox([0, 1.5, 0], { c: [0, 0, 0], ax: [1, 0, 0], ay: [0, 1, 0], az: [0, 0, 1], h: [1, 1, 1] }), false, 'over it');
-  S.st({ md: 0, legs: [lineLeg(S.t - 100, 0, [0, 0, 0], [0, 0, 0], 0)] });
-  S.run(50);
-  assert.equal(S.host.swing(weapon, [SITE.sx / M, 1.6, SITE.sz / M - 1], [0, 0, 1], blind), false, 'aloft: none, as the cell would refuse it');
+test('DRAGON3 host: WHERE THE GAME SERVER ROLLS MY BLOWS (the answer to my `in` says `bb`) - a swing that reached it for nothing goes out, with its way; under the page\'s own numbers it goes nowhere (mutants: the terms unsent; a miss kept home)', () => {
+  const weapon = { strikingWeapon: null, machine: { state: 'StrikeDown' }, resolveHit: (foes, _p, canSee) => foes.filter((f) => canSee(f).dist <= 3).map((foe) => ({ foe, damage: 0 })) };
+  const go = (bb) => {
+    const S = screen(TT.landAt + 1000, [0, -6]);
+    S.st();
+    S.run(100);
+    S.st({ md: 1, mu: S.t + 12_000, legs: [lineLeg(S.t - 100, 0, [0, 0, 0], [0, 0, 0], 0)], ...(bb ? { bb: 1 } : {}) });
+    S.word({ k: 'md', m: 1, at: S.t - 100, until: S.t + 12_000 });
+    S.run(50);
+    assert.equal(S.host.swing(weapon, [SITE.sx / M, 1.6, SITE.sz / M - 6], [0, 0, 1]), true, 'it reached');
+    S.run(150);
+    return hits(S).map((h) => [h.d, h.r, h.sw]);
+  };
+  assert.deepEqual(go(false), [], 'a blow for nothing, under the page\'s numbers');
+  assert.deepEqual(go(true), [[0, HIT_KINDS.Melee, 2]], 'the server rolls it whole: its way named');
 });
 
-test('DRAGON3 host: THE BAR - its name, health and mode; MOVE when the blow it winds up holds my feet, none when it does not (mutants: MOVE never)', () => {
+test('DRAGON3 host: THE BAR -its name, health and mode; MOVE when the blow it winds up holds my feet, none when it does not (mutants: MOVE never)', () => {
   const S = screen(TT.landAt + 1000, [10, 10]);
   S.st({ h: 400 });
   S.word({ k: 'atk', i: 1, a: DRAGON_BLOW.breath.id, at: S.t + 1500, wu: 1800, s: [['c', 10, 0, 0, 20, 70]] });

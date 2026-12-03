@@ -81,6 +81,9 @@ export const KW_TURN_MS = 2500;
 /** Its body (a blow's reach is measured to its radius), its walk, and how far from the bridge's centre it keeps - the core,
  *  less its body: it never stands on a section that falls. */
 export const KW_BODY = Object.freeze({ r: 2.0, h: 6.4, speed: 2.5, keep: KT_BRIDGE.core - 2.4 });
+/** What her two traits are rolled on (systems/bossTraits.js relayBossTraits), on every page and the game server alike:
+ *  a key, never her name in the player's language. */
+export const KW_TRAITS_KEY = 'The Tonal Warden';
 /** Quicker in the Discord and the Last Note (a share of the Steersman's wind-ups; THE WIND-UP FLOOR still holds them). */
 export const KW_FAST = Object.freeze([1, 0.85, 0.75]);
 export const KW_LAST_SPEED_X = 1.25;
@@ -347,7 +350,8 @@ export function joinWarden(f, sub, name, lv, now, present = null) {
   return true;
 }
 
-const poseIn = (pose) =>
+/** Whether a blow's pose stands on the bridge, where the Warden and her forks take one from. */
+export const poseIn = (pose) =>
   !!pose && onBridge(pose.x, pose.z, 1.5) && (!Number.isFinite(pose.y) || Math.abs(pose.y - KT_BRIDGE.y) <= 4);
 /** RPT1026-FIGHTS (RETIRED-BLOW - net/superDungeon/sdRemnant.js sighted, the Hour's law rung for rung): A BLOW IS A SIGHTING.
  *  A member the beat had not seen on the bridge ABSENT_RETIRE_MS has its share out of the Warden, and its blows from a pose

@@ -289,7 +289,7 @@ import { fieldOfPixelLocal, pixelLocalOfField } from '../systems/weather/weather
 import { TERRAIN_SIZE } from '../world/terrain/terrainSampler.js';   // AUDIT WEATHER3 R3: a pixel's centre, the place the indoor sample reads   // WEATHER2b: this host's pixel-local frame to the field's metres, and back
 import { cellOfField } from '../render/volumetricClouds.js';   // WEATHER2c: the field's cells as the clouds' cells
 import { SEASON } from '../world/climateSwaps.js';
-import { addGold, goldAmount, totalGoldAmount, deductGold, deductGoldPieces, setCrimeCommitted, legalRepOf, changeLegalRep, CRIMES } from '../systems/court.js';   // U10 probe surface; V4: the one crime setter; QX1: the quest layer's gold, legal-rep and crime doors
+import { addGold, questGold, goldAmount, totalGoldAmount, deductGold, deductGoldPieces, setCrimeCommitted, legalRepOf, changeLegalRep, CRIMES } from '../systems/court.js';   // U10 probe surface; V4: the one crime setter; QX1: the quest layer's gold, legal-rep and crime doors
 import { lookScale, lookInvert, keyboardLookRate } from '../ui/lookSettings.js';   // SETT: MouseLookSensitivity + InvertMouseVertical
 import { LookFilter, swingSuppressesLook } from '../player/lookFilter.js';   // AUDIT 28 W7: MouseLookSmoothingFactor; MAC-O2: PlayerMouseLook.Update's swing suppression (:246-248)
 import { MoveAxes } from '../player/moveAxes.js';   // AUDIT 28 W8: MovementAcceleration
@@ -2136,7 +2136,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     notice: (lines) => { for (const l of lines) townTalk.say(l); },
     sound: arenaSound, drawHud: (m, o) => drawArenaHud(m, { ...o, hidden: !!o?.hidden || !hudRenderEnabled() }),   // AUDIT PRE-MERGE 1003 U8: the HUD's toggle (F10) takes the versus bar, the crowd's meter and the stands' presses with every other HUD surface (ui/hud/hud.js)
     renderer, getTexture, uploadRecordFrame,
-    pay: (g) => addGold(playerEntity, g),
+    pay: (g) => addGold(playerEntity, g, 'contract'),
     heal: arenaHeal,
     crime: () => { setCrimeCommitted(playerEntity, CRIMES.Assault); _crimeResponse(); },
     gameMinutes: () => worldMinutes(),   // ARENA3: the season a ladder bout's points go to, the laurel, the Records page
@@ -4279,7 +4279,7 @@ export async function bootExterior(canvas, renderer, params, status) {
     deductGoldPieces: (n) => deductGoldPieces(playerEntity, n),
     getTotalGold: () => totalGoldAmount(playerEntity),   // PayMoney's `money` arm - coins PLUS letters
     deductGold: (n) => deductGold(playerEntity, n),
-    addGold: (n) => addGold(playerEntity, n),
+    addGold: (n, q) => addGold(playerEntity, n, questGold(n, q)),
     raiseTime: (seconds) => playerTicker.advance(seconds / 60),
     spawnCityGuards: (immediate) => (immediate ? _crimeResponse() : _witnessResponse()),
     // ROAD-B: GameManager.cs:790-806 through the ONE law

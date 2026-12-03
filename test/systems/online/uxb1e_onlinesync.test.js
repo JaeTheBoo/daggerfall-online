@@ -61,7 +61,7 @@ test('UXB1-E: a sync writes only what differs, each into its own store, keeps wh
   setValue('Controls', 'AllowMagicRepairs', 'False');
   setValue('Experimental', 'SmallerDungeons', 'True');
   setModSetting('pcaao', 'Enabled', false);
-  setModSetting('roleplay-realism', 'RefinedTraining.intensiveTraining', true);
+  setModSetting('roleplay-realism', 'RefinedTraining.intensiveTraining', false);
   saveSettings();
   const before = onlineSyncPlan({ search: '' });
   // SD-ONLINE (PIN MOVED): the world's sizes are forced on online and off by default, so a fresh profile differs there too
@@ -79,7 +79,7 @@ test('UXB1-E: a sync writes only what differs, each into its own store, keeps wh
   assert.equal(getBool('Controls', 'AllowMagicRepairs'), true);
   assert.equal(getBool('Experimental', 'SmallerDungeons'), false);
   assert.equal(modSetting('pcaao', 'Enabled'), true);
-  assert.equal(modSetting('roleplay-realism', 'RefinedTraining.intensiveTraining'), false);
+  assert.equal(modSetting('roleplay-realism', 'RefinedTraining.intensiveTraining'), true);
   assert.equal(modSetting('roads-hazelnut', 'RiversAndStreams'), true, 'LANDFORM3: the rivers come home on');
   assert.ok(onlineSyncPlan({ search: '' }).every((r) => r.same), 'synced: nothing differs');
   // the settings were SAVED - a reload reads them back
@@ -98,7 +98,7 @@ test('UXB1-E: a sync writes only what differs, each into its own store, keeps wh
   resetSettings();
   assert.equal(getBool('Experimental', 'SmallerDungeons'), true, 'saved back');
   assert.equal(modSetting('pcaao', 'Enabled'), false);
-  assert.equal(modSetting('roleplay-realism', 'RefinedTraining.intensiveTraining'), true);
+  assert.equal(modSetting('roleplay-realism', 'RefinedTraining.intensiveTraining'), false);
   assert.equal(modSetting('roads-hazelnut', 'RiversAndStreams'), false, '...and go back to the mod\'s shipped off');
   assert.equal(lastOnlineSync(), null, 'the undo is spent');
   assert.equal(undoOnlineSync(), 0);

@@ -290,8 +290,8 @@
   {
     "name": "LW11-host-coin",
     "file": "src/scenes/caravanHost.js",
-    "old": "      done: (mode, staged, price) => keep(trip, mode === 'Sell' || mode === 'SellMagic' ? price : 0),",
-    "new": "      done: (mode, staged, price) => keep(trip, 0),",
+    "old": "        keep(trip, mode === 'Sell' || mode === 'SellMagic' ? price : 0);",
+    "new": "        keep(trip, 0);",
     "tests": [
       "test/systems/livingWorld/lw11_caravan.test.js"
     ]

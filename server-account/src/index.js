@@ -241,10 +241,10 @@ import {
 } from './accounts.js';
 import { mintToken, mintRenownOrder, mintGuildOrder, mintGuildOutOrder, mintHomeOrder, mintYardOrder, MAX_TTL_S, TOKEN_V, ID_RE, SEAT_TITLES, CHAPTER_TITLES, TOKEN_MAX_CHARS, TOKEN_BODY_MAX, tokenBodyOf, glyphsInOrder } from '../../src/net/identityToken.js';
 import { mightSigned } from '../../src/net/mightLaw.js';   // EG-MIGHT: the kit's might, its sky in it
-import { ACCOUNT_VERSION, MAX_BODY_BYTES, ROUTES, OPEN_ROUTES, PATREON_OPEN_ROUTES, SAFE_OPEN_ROUTES, STAFF_ROUTES, savePathOf, realmPathOf, poiPathOf, SAVE_MAX_BYTES, SHOT_MAX_BYTES, maintaining, routeDb, d1BookmarkOf, D1_BOOKMARK_RE, d1Overloaded, noteOverload, shedding, REPLICA_ROUTES, replicaDb, REPLICA_ANY, SHED_NO_REPLICA } from './service.js';   // SCALE4d: the routes a read replica may serve, and the session they are served on
+import { ACCOUNT_VERSION, MAX_BODY_BYTES, ROUTES, METRIC_ROUTES, METRIC_READ_ROUTES, OPEN_ROUTES, PATREON_OPEN_ROUTES, SAFE_OPEN_ROUTES, STAFF_ROUTES, savePathOf, realmPathOf, poiPathOf, SAVE_MAX_BYTES, SHOT_MAX_BYTES, maintaining, routeDb, d1BookmarkOf, D1_BOOKMARK_RE, d1Overloaded, noteOverload, shedding, REPLICA_ROUTES, replicaDb, REPLICA_ANY, SHED_NO_REPLICA } from './service.js';   // SCALE4d: the routes a read replica may serve, and the session they are served on
 import { poiRolesOf, putPoiAsset, getPoiAsset, savePoiDraft, submitPoi, withdrawPoi, requestRetire, reviewPoi, rollbackPoi, listPoi, poiHistory, poiQueue, poiLiveFeed, poiHeldVersion, poiFeedTag, listShelf, shelfEntry, shelve, unshelve, POI_ASSET_MAX, POI_DRAFT_BODY_MAX, POI_LIVE_ASSET_MAX_AGE_S } from './poi.js';   // POI-1: the POI store - builders draft, an approver decides, the feed is what is live; POI-4b: the library's shelf
 import { listSaves, putCard, putBlob, getBlob, deleteSave, saveCardOf } from './saves.js';
-import { signingKey, gatePublicKey } from './signing.js';
+import { signingKey, gatePublicKey, gateKeysSubtle } from './signing.js';
 import { takeGrantMeasure, GRANT_FEED_PATH } from './grants.js';   // GRANT2: the spawn grants' measure, the relay's door in
 import { GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_MAX_BYTES } from '../../src/net/grantMeasure.js';
 import { takeNetFeed, NET_FEED_PATH } from './staffNet.js';   // STAFF-PANEL5-FEEDS: the relay's net feed, its door in
@@ -264,13 +264,14 @@ import { arenaSeasonOf } from '../../src/net/arena/arenaLaw.js';
 import { BUSY_RETRY_AFTER_S } from '../../src/net/busyLaw.js';   // BUSY-GATE: how long an overload answer tells a client to stand back
 import { sendLetter, inboxOf, readLetter, deleteLetter } from './letters.js';   // MAIL1: the letters' routes
 import { postBoxOf, readPost, claimPost, deletePost } from './post.js';   // SERVER-POST: the server's post
-import { mailLostSpoils } from './lostSpoils.js';   // LOST-SPOILS: a boss's floor's leftovers into the post
+import { mailLostSpoils, lostByHome } from './lostSpoils.js';   // LOST-SPOILS: a boss's floor's leftovers into the post
 import { LOST_BODY_MAX } from '../../src/net/lostLaw.js';
 import { sendReport, myReports, reportInbox, readReport, closeReport } from './reports.js';   // PRIVATE-REPORT: a player's private report
 import { REPORT_BODY_BYTES } from '../../src/net/reportLaw.js';
 import { reportRenownXp, renownTrackOf, renownTracksOf, renownCharacterOk } from './renownTracks.js';   // RENOWN1: Renown's track - RENOWN-CHAR: a character's again
 import { firmamentState, setFirmament, respecFirmament, firmamentOpenFor, FIRM_STATUS } from './firmament.js';   // FIRM1: the Firmament - a character's passive tree
 import { chaptersOpenFor, readRoll, claimRoll } from './npcRoll.js';   // CHAP1: the Roll - a realm character's standing with Daggerfall's guilds
+import { rollClaimOf } from './rollServed.js';   // where the home holds that standing, a page's claim credits none
 import { witnessHall, listHalls, strikeHall } from './npcHalls.js';
 import { witnessTown, claimTownWatch, townsEcon, raidActStatements, strikeTown, auditTowns, townsOpen } from './townEcon.js';   // TOWN-ECON TE2: the players' share
 import { creditReceipt } from './npcReceipts.js';   // CHAP2b: a receipt's standing and the chapter's receipt writ
@@ -291,6 +292,7 @@ import { claimLamp } from './lamp.js';
 import { festivalOf, findFestival, buyFestival, festivalTown, setOffering, fillOffering, takeInOffering, takeFromOffering, discardFestival, FEST_STATUS } from './festival.js';   // WITCH1: the Witches' Festival   // LAMP-KEEPER II: I Love Lamp, laid on the row
 import { passOf, findPass, BATTLE_PASS_STATUS, unlockPass, buyPass } from './battlePass.js';   // STOREFRONT: the Battle Pass - the account's pass and a deed's find; PASS-PANELS: a track opened and an item bought
 import { claimMaul, SEASON_MAUL_STATUS } from './seasonClaim.js';   // AUDIT LANE 5: the Resonant Maul's day
+import { maulUnproved } from './seasonClaim.js';   // and, under EVENT_KILLS=server, the relay's proof of the Colossus's kill
 import { claimQl, QL_STATUS } from './questlines.js';   // QL12: a questline's step claimed - what the service witnessed, paid
 import { voteHome } from './homeVotes.js';   // HOME-VOTE: a town's word on a player's house
 import { claimHome, releaseHome, setHomeEntry, homesInTown, homesOf, setHomeLook, homeLayoutsKept, arenaMoveHome, arenaMovesOf, arenaMoveSeen, holdDeed, inheritHome } from './homes.js';   // HOME1: the online homes' routes; HOME-LOOK: its outside; WD3: the towns' layouts; ARENA4b: the homes the arena displaced, moved; FIELD BUGS 2026-10-04d KNIGHT-HOUSE: a deed held
@@ -337,11 +339,14 @@ import { commitDecorBatch } from './decorBatch.js';   // DECOR-BATCH: one Confir
 import { decorUse } from './decorAccess.js';   // DECOR-ACCESS: who may use a container or a station
 import { DECOR_BATCH_BYTES } from '../../src/net/decorLaw.js';
 import { gateStrikeStatement, gateStrikeAnswer, raidStrikeStatement, combatStrikeAnswer, raidStrikeRid, deedStatements, deedAnswer, deedEvent, marksOf, marksCardOf, exchangeMarks, depositGuildMarks, withdrawGuildMarks, marksReport, serpentStrikeStatement, serpentStrikeAnswer, findMarks, starStrikeStatement, starStrikeRid } from './marks.js';   // MARKS1: the server's currency; SILVER-WAYS: a raid's silver and a guild's deeds
-import { readBoard, pinNote, takeDownNote, reportNote, moderateNote, postNotice, removeNotice } from './board.js';   // NOTICE1: the Notice Board
+import { readBoard, pinNote, takeDownNote, reportNote, moderateNote, postNotice, removeNotice, boardOpenFor } from './board.js';   // NOTICE1: the Notice Board
+import { nameBoardPlace } from './boardPlaces.js';   // a town's board named by the player's game, for the staff page's Settlements
 import { craftWritBoard, deliverCraftWrit } from './craftWrits.js';   // CRAFT-WRITS: the guilds' asks of a crafter
 import { profState, profPixels, harvestNode, chooseSpec, withdrawStores, depositStores, smeltAtForge, craftAtAnvil, temperPiece, buyStock, listWrits, deliverWrit } from './professions.js';   // BAG1: a deposit   // PROF1: the professions; PROF2: the forge; PROF3: the anvil and the smith's stock
 import { masterWork } from './masterWork.js';   // MASTER-ART: a Master's work (bible/06-Systems/Professions-Arc.md section 57)
 import { brewAtStation, disenchantPiece, reforgeWithEssence } from './alchemy.js';   // PROF12: Alchemy's brew, Enchanting's disenchant
+import { stationWork } from './stationVouchers.js';
+import { madeWordOf } from './madeWords.js';   // a made word on what an answer puts in the pack
 import {
   writBoard, postGuildWrit, supplyGuildWrit, withdrawGuildWrit, setWritBudget, postCommission, fulfilCommission, cancelCommission, declineCommission,
   guildStores, depositGuildStores, withdrawGuildStores,
@@ -352,7 +357,7 @@ import { profGround } from './witnessTiles.js';   // AUDIT FB1031 W3: the held m
 import { marketRead, marketStamp, marketList, marketBuy, marketCancel, marketOrder, marketFill, marketUnorder, marketCollect, marketReport, marketRemove, marketAuction, marketBid, marketGoldCollect, marketVendor, marketVendors, marketMyVendors, marketRoad } from './market.js';   // PROF5: the market; PROF5b: its auctions; GOLD-MARKET: gold held collected; RPT1026-MARKET: the road alone
 import {
   listRealm, createRealm, customsRealm, joinRealm, checkpointRealm, getRealmBlob, leaveRealm, deleteRealm, undoRealm,
-  realmMintFacts, grantCustomsPass, REALM_CHARACTERS_MAX, REALM_MAX_BYTES, objectBytesOf,
+  realmMintFacts, grantCustomsPass, REALM_CHARACTERS_MAX, REALM_MAX_BYTES, objectBytesOf, customsOpenOf,
 } from './realm.js';   // REALM P1: the realm's characters; ARENA4b: the level on a realm character's tile, the token's `cl`
 import { grantSpoils, portentPieces } from './budget.js';   // INT5: a signed win's spoils fill the playing character's budget (AUDIT WB14 WIRE-6: a portent's pieces with them)
 import { reviewAct } from './review.js';   // INT6: the review of the judge's verdicts
@@ -362,8 +367,10 @@ import { SESSION_PASS_HEADER } from '../../src/net/sessionPassLaw.js';   // SESS
 import { PROGRESS_ROUTES, seatRefusalOf, progressConfig, progressRoom, progressSpent } from './progress.js';   // INT16-INT17: a progression claim's seat, and the play that pays for it
 import { isGzip, gzipSizeOf, gunzipText, REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';   // REALM-GZIP: a save rides packed
 import { tradeRealm, REALM_TRADE_BODY_MAX } from './realmTrade.js';   // REALM P2.1: a trade, settled here
+import { handOverModeOf } from '../../src/net/realm/handOverLaw.js'; // how strict the gate is on what a home took in unproved
 import { wildInsure, wildPolicies } from './wildInsure.js';   // WILD-INSURE (2026-10-26): a policy on a piece of gear, written against its premium off the record
 import { lowerVillainy, villainReportDown } from './villainy.js';   // PVP-VILLAIN-KEEP: the villain meter lowered by a Renown report
+import { renownServed, renownRealmOf, renownPageReport, renownAsked } from './renownServed.js';   // a realm character's Renown from the game server's kills, under OWN_MODE skills:server
 import { wildFall, wildCollect, wildReclaim, wildEscrows } from './wild.js';   // INT9: a death in the open zone's drop, taken off the record; MAC (2026-10-14): its killer's piece in escrow - collected, taken back, listed
 import { listLineages, putLineage, removeLineage, realmDie, realmRaise, realmWed, listUnions, LINEAGE_BODY_MAX } from './legacy.js';   // LEGACY7: Project Legacy's lines and the tombstone; REZ-BLOODLINE AUDIT R1: a Resurrect inside its hold
 import { measured, heartbeatPartsOf } from './metrics.js';   // SCALE1: every request counted (Workers Analytics Engine); AUDIT SCALE II A-3: a heartbeat's parts, of the body the route read
@@ -372,7 +379,7 @@ import { blocksOf, blockAccount, unblockAccount, fileReport, agreeConduct, condu
 import { strikesLook, isBanned } from './sanctions.js';   // SAFE4: the record, the ladder and the ban
 import { freezeRefusal, frozenAnswer, playerStaffChat, isFrozen, STAFF_CHAT_ROUTES, STAFF_CHAT_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE: the freeze gate and the player's staff chat
 import { discordLinkAnswer } from './discordLink.js';   // the one Discord link the site, the legal pages and the launcher open
-import { staffRoute, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
+import { staffRoute, staffGrantOf, STAFF_STATUS, STAFF_SESSION_HEADER, auditStatement } from './staff.js';   // STAFF-PANEL1: the staff panel's sign-in, sessions, roles and audit log
 import { staffMessagesFor, staffMessageOk } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: the game's two doors
 import { hiddenToken, takeHiddenSeen } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff member's token, and a private home it entered
 import { HIDDEN_SEEN_PATH, HIDDEN_SEEN_MAX_BYTES, HIDDEN_SEEN_SIG_HEADER } from '../../src/net/hiddenSeen.js';
@@ -381,6 +388,7 @@ import { guildShopOf, buyGuildWare, guildArmsOf } from './guildShop.js';   // GU
 import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } from './guildLogos.js';   // GUILD-LOGO: a guild's own logo, reviewed on Discord
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
 import { FEED_MAX_BYTES, FEED_SIG_HEADER } from '../../src/net/safety/chatFeed.js';   // SAFE5: the relay's feed of public lines
+import { discordLoginOf, discordLoginDoor, discordGate, discordWordKept, claimAccount, namesRefusedAtRegister, linkDiscordStart, discordCardOf, DISCORD_CLAIM_PATH, DISCORD_LINK_START_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
 import { heartbeat } from './heartbeat.js';   // SCALE4c: one request for a tab's three clocks
 import { ADMIT_ROUTES, admitWait } from './admit.js';   // ADMIT-LINE: the sign-in line
 export { AdmitGate } from './admit.js';   // ADMIT-LINE: the line's Durable Object (wrangler.toml binds it from this module)
@@ -389,6 +397,20 @@ import {
   patreonCardOf, pledgeTitles, patreonHtml, patreonPage, patreonConfirmPage, patreonLinkedPage,
   PATREON_PAGES, PATREON_TICKET_S, PATREON_HOOK_MAX_BYTES, PATREON_CALLBACK_PATH,
 } from './patreon.js';   // PATREON-LINK: a patron's own Patreon, linked
+import { gsSeat, GS_SEAT_PATH, GS_SEAT_STATUS } from './gsSeat.js';
+import { takeGsGrants, gsGrantsOn, GS_GRANT_STATUS } from './gsGrants.js';
+import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
+import { gsChapterSheet, GS_CHAPTERS_STATUS } from './gsChapters.js';
+import { GS_CHAPTERS_PATH, GS_CHAPTERS_SIG_HEADER, GS_CHAPTERS_MAX_BYTES } from '../../src/net/gsChaptersLaw.js';
+import { metricsOn, takeGsMetrics, metricsRead } from './staffMetrics.js';   // the staff's measure: the servers' two doors in, the admins' reads out
+import { GS_METRICS_PATH, GS_METRICS_SIG_HEADER, VAULT_METRICS_PATH, METRICS_MAX_BYTES } from '../../src/net/gsMetricsLaw.js';
+import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
+import { VAULT_PATHS, VAULT_BODY_MAX, VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js';
+import { VAULT_FALL_PATH } from './fallSnap.js';   // and file a fall's snapshot
+import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js';   // and price an enchant's guild share
+import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js';   // and read an Elite Breach claim's rows
+import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js';   // and read an heir's estate
+import { VAULT_PANOPLY_PATH } from '../../src/net/realm/vaultWire.js';   // and claim the Broker's Panoply piece
 import { SHOP_OPEN_ROUTES, SHOP_WEBHOOK_PATH, SHOP_HOOK_MAX_BYTES, shopDoor, shopCardOf, closeStale } from './shop.js';   // SHOP: the shop's doors, and its card on the account read
 import { aurumCardOf, buyWare, AURUM_STATUS, aurumOpenFor } from './aurum.js';   // AURUM: the balance, the day's deals and a ware bought
 import { claimCache, AURUM_CACHE_STATUS } from './aurumCache.js';   // AURUM-CACHES: a cache claimed
@@ -460,7 +482,8 @@ const overloaded = (origin) => {
 /** INT3/INT4 (the INTEGRITY arc - bible/06-Systems/Integrity-Arc.md): THE JUDGE'S REFUSALS, the same at every route that
  *  hands a realm character's value to another player - its trade held, its record unread since the judge shipped, a
  *  piece the id ledger marked a duplicate - each a conflict with what stands (realm.js holdRefusal, prepareRealmRecord). */
-const JUDGE_STATUS = Object.freeze({ 'trade-held': 409, 'record-unjudged': 409, 'piece-dupe': 409, 'piece-claimed': 409, 'piece-legacy': 409 });
+const JUDGE_STATUS = Object.freeze({ 'trade-held': 409, 'record-unjudged': 409, 'piece-dupe': 409, 'piece-claimed': 409, 'piece-legacy': 409,
+  reload: 409 });   // an act around the character's home (realm.js leaseRefusal): the page reloads
 /** INT9: a death's drop's refusals - no key to verify or sign with 503, a receipt not the caller's 403, the fallen's own
  *  grace or the room's falls 409; the record's own (REALM_STATUS) after them, a bad shape 400 (the default). */
 const WILD_STATUS = Object.freeze({ 'no-gate-key': 503, 'no-signing-key': 503, 'not-yours': 403, grace: 409, 'fallen-frozen': 409, nonce: 400, 'no-escrow': 404, 'escrow-wait': 409, 'escrow-late': 409, 'escrow-moved': 409, 'escrow-collected': 409, 'escrow-returned': 409, 'sea-prize-moved': 409, 'sea-prize-realm': 403, 'insure-held': 409, 'insure-full': 409, 'insure-piece': 409, 'realm-gold': 409 });   // MAC (2026-10-14): the escrow's; SHIP-PVP: a prize's; WILD-INSURE: a policy's
@@ -482,7 +505,10 @@ const REALM_STATUS = Object.freeze({
   ...JUDGE_STATUS,   // INT3/INT4
   'no-realm-character': 404, 'no-data': 404, lease: 409, seq: 409, 'too-many-characters': 409, auth: 401,   // SESSION-SIGN E3: a checkpoint's session gone
   'customs-never-online': 403, 'customs-other-account': 403, 'customs-already': 409, 'no-storage': 503, server: 503,   // CUSTOMS-ELSEWHERE: the other account's
+  'customs-closed': 403,   // no offline character comes in
   'trade-spent': 409,   // REALM P2.1: a trade's sid another pair settled
+  home: 409,   // a character home's lease: the page's checkpoint goes to its home
+  loan: 409,   // a character with an open loan repays it before it is deleted
   'guild-master-leaves': 409,   // AUDIT REALM L1-F7: a guildmaster deleted hands the guild over first
   'guild-treasury': 409,   // AUDIT REALM2 S8: and a lone one empties the treasury first
   'guild-hall': 409,   // AUDIT GUILD1d S1: and sells its guild's hall first
@@ -498,9 +524,9 @@ const REALM_STATUS = Object.freeze({
   'lineage-too-large': 413,   // AUDIT LEGACY III O2/P1: a line's record past its bound - its own word, never a malformed body's
   'not-dead': 409, 'raise-late': 409, 'raise-no-line': 409,   // REZ-BLOODLINE AUDIT R1: a Resurrect the realm will not take
 });
-/** CUSTOMS-PASS: a pass's refusals - a bad shape 400 (the default), a caller who is no developer 403, no such account
- *  404, a guest's name two accounts wear 409. */
-const PASS_STATUS = Object.freeze({ 'not-developer': 403, 'no-player': 404, ambiguous: 409 });
+/** CUSTOMS-PASS: a pass's refusals - a bad shape 400 (the default), a caller who is no developer or a grant while
+ *  customs is closed 403, no such account 404, a guest's name two accounts wear 409. */
+const PASS_STATUS = Object.freeze({ 'not-developer': 403, 'no-player': 404, ambiguous: 409, 'customs-closed': 403 });
 /** CHAP1: the Roll's refusals - a bad shape 400 (the default), the switch shut 403, no such character or none of its
  *  saves landed 404, a lease another tab took 409 (the tab stops), a Roll not yet read or a race lost 409 (the tab asks
  *  again - AUDIT CHAP R12: this said the lease was asked again too), a tombstone 410. */
@@ -597,7 +623,7 @@ const BOARD_STATUS = Object.freeze({
   'guild-rank': 403, 'guilds-need-account': 403,
   'no-note': 404, 'no-notice': 404, 'note-no-guild': 404,
   'notes-full': 409,
-  'board-rate': 429, 'board-ops-rate': 429,
+  'board-rate': 429, 'board-ops-rate': 429, 'bad-place': 400,
 });
 /** TOWN-ECON TE2: each town refusal's status - a guest 403, the hour's reports spent 429, no relay key 503, a bad shape 400
  *  (the default). */
@@ -681,6 +707,8 @@ const PROF_STATUS = Object.freeze({
   'marks-need-account': 403, 'no-contract': 404, 'contract-gone': 409, 'guild-contracts-max': 409,
   // PROF2b: a Motherlode's strike
   'motherlode-closed': 409, 'motherlode-watch': 409, 'motherlode-found': 409, 'motherlode-full': 409, 'no-gate-key': 503,
+  // a station's voucher the home did not sign, one spent on another work, and a held character's page from before them
+  voucher: 403, 'voucher-used': 409, reload: 409,
 });
 /** PROF5: each market refusal's status - not this account's (a guest, the switches, a moderator's act) 403, no such
  *  listing, order or delivery 404, a conflict with what stands (the Marks, the Stores, the units, the road, the price
@@ -814,7 +842,7 @@ const service = {
     return out;
   },
   async route(request, env, held = { session: null, said: { parts: '' }, pass: null }) {
-    const subtle = crypto.subtle;
+    const subtle = gateKeysSubtle(env, crypto.subtle);   // a receipt signed before the relay's gate key changed is good for its own week
     const rand = (b) => crypto.getRandomValues(b);
     const nowS = Math.floor(Date.now() / 1000);
     const origin = env.ALLOWED_ORIGIN || '*';
@@ -876,12 +904,9 @@ const service = {
     const discordLink = discordLinkAnswer(path, request.method, env, origin);
     if (discordLink) return discordLink;
 
-    // RESTORE (2026-09-29, Mac: "I want people to get their stuff back"): HELD FOR MAINTENANCE. The history restore
-    // (.github/workflows/realm-restore.yml) rewinds the database for a minute to read what was lost, and puts it back;
-    // anything written in between would vanish with the rewind. So the job deploys this Worker with MAINTENANCE = "1"
-    // first, and every call but those above is refused for that minute - 503, which a playing tab's checkpoint waits
-    // out and sends again (systems/realmSaves.js), never a write that is silently lost. The job's own last step deploys
-    // it again without the switch; any deploy does.
+    // HELD FOR MAINTENANCE. A database restore rewinds the rows under the service, and anything written meanwhile would
+    // vanish with the rewind. So while MAINTENANCE = "1" every call but those above is refused - 503, which a playing
+    // tab's checkpoint waits out and sends again (systems/realmSaves.js), never a write that is silently lost.
     if (maintaining(env)) return no('maintenance', 503, origin);
 
     // A PATH NOBODY SERVES IS A 404, and it is answered HERE - before
@@ -898,7 +923,10 @@ const service = {
     const realmSlot = realmPathOf(path);   // REALM P1: a realm character's save, matched as a save slot is
     const poiPath = poiPathOf(path);   // POI-1: the POI store's paths, matched the same way
     const logoPath = guildLogoPathOf(path);   // GUILD-LOGO: a guild's logo, by its id
-    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath) return no('not-found', 404, origin);
+    // the staff's measure is a set of paths only while it is on: off, each is as unknown as any other
+    const metricPath = METRIC_ROUTES.has(path) && metricsOn(env);
+    if (!ROUTES.has(path) && !slot && !realmSlot && !poiPath && !logoPath && !metricPath) return no('not-found', 404, origin);
+    if (metricPath && METRIC_READ_ROUTES.has(path) && request.method !== 'GET') return no('method', 405, origin);
 
     if (!env.DB) return no('no-database', 503, origin);
     // ADMIT-LINE (admit.js): A SIGN-IN TAKES ITS PLACE IN THE LINE before it costs the database a statement - the open
@@ -928,7 +956,7 @@ const service = {
     if (shed && !anyReplica) return overloaded(origin);
     const db = anyReplica ? replicaDb(env.DB, REPLICA_ANY) : routeDb(env.DB, path, request.method, d1BookmarkOf(request));
     if (db !== env.DB) held.session = db;
-    const ctx = { db, primary: env.DB, subtle, rand, nowS };   // SCALE4g: `primary` the binding, for a read-then-store a session must not make (board.js)
+    const ctx = { db, primary: env.DB, subtle, rand, nowS, handOver: handOverModeOf(env) };   // SCALE4g: `primary` the binding, for a read-then-store a session must not make (board.js)
 
     try {
       // PATREON-LINK: THE THREE DOORS A BROWSER AND PATREON KNOCK AT. No session: each is proven by what it carries
@@ -1048,6 +1076,15 @@ const service = {
         return json(await discordInteraction({ ...ctx, bucket: env.SAVES, self: url.origin }, env, interaction, typeof exec?.waitUntil === 'function' ? { later: (p) => exec.waitUntil(p) } : {}), 200, origin);   // a logo set from Discord: its picture into R2, its address the service's own
       }
 
+      // The staff's measure, read on the staff site (staffMetrics.js): a staff session holding Metrics (an Admin's, or a
+      // position's: staffAccess.js), asked as every staff door asks it. No game session reads it.
+      if (metricPath && METRIC_READ_ROUTES.has(path)) {
+        const asked = await staffGrantOf(ctx, env, request.headers.get(STAFF_SESSION_HEADER), 'metrics');
+        if ('error' in asked) return no(asked.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (asked.error)] ?? 400, origin);
+        const r = await metricsRead(ctx, path, url.searchParams);
+        return 'error' in r ? no(r.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+
       // STAFF-PANEL1 (staff.js): THE STAFF PANEL'S DOORS. None takes a game session - a game secret opens no staff door and a
       // staff token no game door - so they are answered here, before the ladder resolves one.
       if (STAFF_ROUTES.has(path)) {
@@ -1059,8 +1096,83 @@ const service = {
         return 'error' in r ? no(r.error, STAFF_STATUS[/** @type {keyof typeof STAFF_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
+      // The game server's read of a seat (gsSeat.js): the player's own identity token is its proof, never a session.
+      if (path === GS_SEAT_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const body = await readBody(request);
+        if (!body) return no('body', 400, origin);
+        const r = await gsSeat({ ...ctx, bucket: env.SAVES }, env, body);
+        return 'error' in r ? no(r.error, GS_SEAT_STATUS[/** @type {keyof typeof GS_SEAT_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+      // The game server's grants (gsGrants.js): proven by its signature over the exact bytes, never a session.
+      if (path === GS_GRANT_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_GRANT_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const taken = await takeGsGrants(ctx, env, new Uint8Array(bytes), request.headers.get(GS_GRANT_SIG_HEADER));
+        return json(taken, 'error' in taken ? (GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (taken.error)] ?? 400) : 202, origin);
+      }
+      // The game server's read of the chapter sheet for its judge (gsChapters.js): proven by its signature, never a session.
+      if (path === GS_CHAPTERS_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_CHAPTERS_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await gsChapterSheet(ctx, env, new Uint8Array(bytes), request.headers.get(GS_CHAPTERS_SIG_HEADER));
+        return 'error' in r ? no(r.error, GS_CHAPTERS_STATUS[/** @type {keyof typeof GS_CHAPTERS_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+
+      // The game server's part of the staff's measure (staffMetrics.js): proven as its grants are, answered as they are.
+      if (path === GS_METRICS_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, METRICS_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const taken = await takeGsMetrics(ctx, env, new Uint8Array(bytes), request.headers.get(GS_METRICS_SIG_HEADER));
+        return json(taken, 'error' in taken ? (GS_GRANT_STATUS[/** @type {keyof typeof GS_GRANT_STATUS} */ (taken.error)] ?? 400) : 202, origin);
+      }
+      // and the homes' part, through the vault's door and by its key, read to a batch's own bound
+      if (path === VAULT_METRICS_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, METRICS_MAX_BYTES));
+        return json(r.body, r.status, origin);
+      }
+
+      // The vault (vault.js): a relay's character homes check characters out, commit them and give them back. Its key
+      // is asked before a byte of the body is read.
+      // and a floor's leftovers a home proved, by the same key (lostSpoils.js vaultLost)
+      if (path === VAULT_LOST_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        return json(r.body, r.status, origin);
+      }
+      // and an Elite Breach claim's rows, which a home rolls its spoils by (egServed.js vaultEg)
+      if (path === VAULT_EG_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        return json(r.body, r.status, origin);
+      }
+      // and the guild share an enchant at a home is priced with (enchantServed.js vaultEnchant)
+      if (path === VAULT_ENCHANT_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        return json(r.body, r.status, origin);
+      }
+      // and an heir's estate a home pays (estateServed.js vaultEstate), and the Panoply piece it claims (panoplyServed.js)
+      if (path === VAULT_ESTATE_PATH || path === VAULT_PANOPLY_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        return json(r.body, r.status, origin);
+      }
+      if (VAULT_PATHS.includes(path) || path === VAULT_FALL_PATH) {
+        const r = await vaultDoor({ ...ctx, bucket: env.SAVES, customsOpen: customsOpenOf(env) }, env, path, request, () => readCapped(request, VAULT_BODY_MAX));
+        return json(r.body, r.status, origin);
+      }
+
+      // Sign-in through Discord (discordLogin.js): its doors carry no session, and one of them is a page a player reads.
+      if (DISCORD_LOGIN_ROUTES.has(path)) {
+        const r = await discordLoginDoor(ctx, env, { path, method: request.method, url, ip: request.headers.get('cf-connecting-ip') || 'unknown', readBody: () => readBody(request), outbound: (u, init) => globalThis.fetch(u, init) });
+        // the callback sends the browser on to the game's return page, its pass in the fragment, which no server reads
+        if ('location' in r) return new Response(null, { status: r.status, headers: { location: r.location, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' } });
+        return 'html' in r ? patreonHtml(r.html, r.status) : json(r.body, r.status, origin);
+      }
+
       if (OPEN_ROUTES.has(path)) {
         if (request.method !== 'POST') return no('method', 405, origin);
+        if (discordLoginOf(env)?.only) return no('discord-only', 403, origin);   // no guest, password or recovery code opens a realm Discord alone opens
         const body = await readBody(request);
         if (!body) return no('body', 400, origin);
 
@@ -1178,6 +1290,12 @@ const service = {
       const hot = passRoute(path, request.method) ? await passKey(env, subtle) : null;
       const who = (hot && await readPass(hot, request.headers.get(SESSION_PASS_HEADER), secret, nowS, subtle)) || await resolveSession(ctx, secret);
       if (!who) return no('auth', 401, origin);
+      // where Discord is the only way in, an account acts only while Discord's word on its role is fresh; it may still sign
+      // out. Beside the password, a word gone stale and not renewed takes back only the powers its roles gave
+      const discordWay = path !== '/v1/auth/logout' ? discordLoginOf(env) : null;
+      const discordNo = discordWay?.only ? await discordGate(ctx, discordWay, who.player) : null;
+      if (discordNo) return json(discordNo, 403, origin);
+      if (discordWay && !discordWay.only) await discordWordKept(ctx, discordWay, who.player);
       // SAFE4: A BANNED ACCOUNT ACTS IN NOTHING - no token (so no room), no save, no trade - and is told until when, and why,
       // on every door; it may still sign out
       // STAFF-PANEL5-FREEZE (staffFreeze.js; design doc Weak spots: "Freeze blocks only some routes"): ONE FREEZE GATE BESIDE
@@ -1384,7 +1502,7 @@ const service = {
         // AUDIT LEGACY III O1: AND WHICH REALM CHARACTER (`ci`, beside a 1 alone) - the relay stamps it on a wedding's frames,
         // so each half names the character its player saw. Kept when a house is left unsaid: the widest token without a
         // house is under TOKEN_MAX_CHARS with it (test/auditlegacy3)
-        const signed = { s: who.player.id, n: nameWorn.name, k: accountKind(who.player), ...wardrobe, mu, lv, ...(guild ?? {}), rc, ...(rc ? { ci: body.character } : {}), ...(ar !== undefined ? { ar } : {}), ...(cl != null ? { cl } : {}), ...(wa ? { wa } : {}), ...(mg != null ? { mg } : {}), ...(fz ? { fz } : {}), ...(rc && facts.vl > 0 ? { vl: facts.vl } : {}) };
+        const signed = { s: who.player.id, n: nameWorn.name, k: accountKind(who.player), ...wardrobe, mu, lv, ...(guild ?? {}), rc, ...(rc ? { ci: body.character } : {}), ...(!rc && facts.idle && body.home === true ? { ri: body.character } : {}), ...(ar !== undefined ? { ar } : {}), ...(cl != null ? { cl } : {}), ...(wa ? { wa } : {}), ...(mg != null ? { mg } : {}), ...(fz ? { fz } : {}), ...(rc && facts.vl > 0 ? { vl: facts.vl } : {}) };
         let token = await mintToken(house ? { ...signed, ...house } : signed, key, { subtle, nowS });
         // the token's own bounds (identityToken.js TOKEN_MAX_CHARS, and AUDIT LEGACY III O11 the relay hello's TOKEN_BODY_MAX):
         // a house that would take it past either is left unsaid, never the rest
@@ -1434,12 +1552,13 @@ const service = {
         // service's config and clock, which is why it alone takes env.
         // AURA-FAST: every read below is its own and asks D1 in the same breath - one after another they were some twenty
         // round trips, and the account card and the Collections page waited on all of them in turn
-        const [duels, gates, raids, serpents, dragons, sds, stars, ketch, renown, marks, worn, purse, devices, patreon, shop, pass, aurum] = await Promise.all([
+        const [duels, gates, raids, serpents, dragons, sds, stars, ketch, renown, marks, worn, purse, devices, patreon, shop, pass, aurum, discord] = await Promise.all([
           duelRecordOf(ctx, who.player.id), gateRecordOf(ctx, who.player.id), raidRecordOf(ctx, who.player.id), serpentRecordOf(ctx, who.player.id),
           dragonRecordOf(ctx, who.player.id), sdRecordOf(ctx, who.player.id), starRecordOf(ctx, who.player.id), ketchRecordOf(ctx, who.player.id),
           renownTracksOf(ctx, who.player.id), marksCardOf(ctx, who.player, env), withSeatTitles(ctx, who.player, env), insigniaPurse(ctx, who.player),
           devicesOf(ctx, who.player.id), patreonCardOf(who.player, env, { subtle, rand, nowS, origin: url.origin }),
           shopCardOf(who.player, env, { subtle, rand, nowS, origin: url.origin }), passOf(ctx, who.player, env), aurumCardOf(ctx, who.player, env),
+          discordCardOf(ctx, env, who.player),
         ]);
         return json({
           // DUEL1: and the duelling record, counted off the results (the profile card's K/D); WB5b: and the gates closed
@@ -1455,6 +1574,7 @@ const service = {
           shop,   // SHOP: the wares, what is held, and a Buy link each
           pass: 'error' in pass ? null : pass,   // STOREFRONT: the season's card - a guest's, or none, null
           aurum,   // AURUM: the balance, the day's wares, the week's deeds - a guest's null
+          discord,   // the card's Discord row: whether Discord signs in here, the Discord account linked, or null
         }, 200, origin);
       }
 
@@ -1595,6 +1715,7 @@ const service = {
           deeds: (key, nonce, character) => deedStatements(ctx, who.player, env, { kind: 'raid', event: deedEvent('raid', key), character, guard: [key, nonce] }),
           contracts: (key, nonce) => contractPayStatements(ctx, who.player, env, { key, nonce }),
           econ: (key, nonce) => raidActStatements(ctx.db, who.player, nowS, key, nonce),   // TOWN-ECON TE2: the town driven clear of it
+          served: renownServed(env) && renownRealmOf(body.character),   // the Renown the game server's: paid where it saw the account's part
         });
         if (r.error) return json({ error: r.error, ...(r.why ? { why: r.why } : {}) }, r.error === 'no-gate-key' ? 503 : r.error === 'not-yours' ? 403 : 400, origin);
         if (r.recorded === true) await grantSpoils(ctx.db, who.player.id);   // INT5: a signed win's spoils, the budget's fill
@@ -1825,6 +1946,16 @@ const service = {
         // AUDIT RENOWN1 DATA-4: `rid` the report's own id, so a report sent again because its answer was lost is
         // answered again (`repeat`) rather than credited twice - and a repeat carries an order too, since the
         // answer that was lost may have been the one with the rise in it.
+        if (renownServed(env) && renownRealmOf(body.character)) {
+          // while a realm character's Renown is the game server's, the page's number credits nothing: its answer is
+          // the track as it stands, with the signed level for the rooms; the villain meter is lowered as before
+          const s = await renownPageReport(ctx, who.player, body.character);
+          if ('error' in s) return no(s.error, 400, origin);
+          await lowerVillainy(ctx, who.player.id, body.character, villainReportDown(body.vd, { credited: renownAsked(body.xp) }));
+          const key = s.level > 1 ? await signingKey(env, subtle) : null;
+          const signed = key && (await mintRenownOrder({ s: who.player.id, lv: s.level }, key, { subtle, nowS }));
+          return json({ ...s, order: signed || null }, 200, origin);
+        }
         const r = await reportRenownXp(ctx, who.player, { character: body.character, xp: body.xp, name: body.name ?? null, rid: body.rid ?? null });
         if (r.error) return no(r.error, r.error === 'renown-full' ? 409 : 400, origin);
         // SEAT1b (Seats-Arc 4.2: "The Renown report grows `region`"): what this report CREDITED - never what it asked, and
@@ -1878,7 +2009,7 @@ const service = {
           : path === '/v1/chapters/witness' ? await witnessHall(ctx, who.player, env, body)
           : path === '/v1/chapters/halls' ? await listHalls(ctx, who.player, env, body)
             : path === '/v1/chapters/strike' ? await strikeHall(ctx, who.player, env, body)
-              : path === '/v1/chapters/roll' ? await readRoll(ctx, who.player, body) : await claimRoll(ctx, who.player, body);
+              : path === '/v1/chapters/roll' ? await readRoll(ctx, who.player, body) : await claimRoll(ctx, who.player, rollClaimOf(env, body));
         if ('error' in r) return no(r.error, /** @type {Record<string, number>} */ (ROLL_STATUS)[r.error] ?? 400, origin);
         // CHAP4a: the Roll's answer carries the character's seats - ranks 8 and 9 are a seat's, never the book's
         if ((path === '/v1/chapters/roll' || path === '/v1/chapters/claim') && /** @type {any} */ (r).roll) /** @type {any} */ (r).roll.seats = await chapterSeatsOf(ctx.db, body?.character);
@@ -1912,7 +2043,7 @@ const service = {
         if (accountKind(who.player) !== 'linked') return no('homes-need-account', 403, origin);
         // REALM P2.2b: a realm character's record is in R2, and moves with the act; a sequence refused says the service's own
         const hctx = { ...ctx, bucket: env.SAVES };
-        const realmNo = (r) => (r.error === 'seq' ? json({ error: 'seq', seq: r.seq }, 409, origin) : r.error === 'lease' || r.error === 'realm-gold' ? no(r.error, 409, origin) : null);
+        const realmNo = (r) => (r.error === 'seq' ? json({ error: 'seq', seq: r.seq }, 409, origin) : r.error === 'lease' || r.error === 'reload' || r.error === 'realm-gold' ? no(r.error, 409, origin) : null);
         if (path.startsWith('/v1/homes/decor/')) {
           // DECOR1: a piece placed, moved or removed - the owner's character's alone (decor.js)
           const r = path === '/v1/homes/decor/place' ? await placeDecor(hctx, who.player, body)
@@ -1981,6 +2112,8 @@ const service = {
           // Daggerfall's deed to (a Knightly Order's house) kept from anyone else's claim (homes.js holdDeed)
           const r = await holdDeed(hctx, who.player, body);
           if (!('error' in r)) return json(await homeOrdersOf(r, who.player.id, env, subtle, nowS), 200, origin);   // QUEST-HOME
+          const said = realmNo(r);   // through a home: where the lent record stands
+          if (said) return said;
           if (r.error === 'home-layout') return json({ error: 'home-layout', layout: r.layout ?? null }, 409, origin);   // as /v1/homes/claim answers it
           const status = r.error === 'home-taken' || r.error === 'home-arena' ? 409 : r.error === 'home-rate' ? 429 : r.error === 'no-deed' || r.error === 'no-realm-character' ? 404 : 400;
           return no(r.error, status, origin);
@@ -1990,6 +2123,8 @@ const service = {
           // inheritHome) - the tombstone gate above has already refused a `character` that is dead
           const r = await inheritHome(hctx, who.player, body);
           if (!('error' in r)) return json(r, 200, origin);
+          const said = realmNo(r);   // a deed through the heir's home: where the lent record stands
+          if (said) return said;
           return no(r.error, r.error === 'not-heir' ? 403 : r.error === 'no-home' ? 404 : r.error === 'homes-need-account' ? 403 : 400, origin);
         }
         if (path === '/v1/homes/claim') {
@@ -2074,7 +2209,7 @@ const service = {
         if (request.method !== 'POST') return no('method', 405, origin);
         const act = {
           '/v1/marks/balance': () => marksOf(ctx, who.player, env),
-          '/v1/marks/exchange': () => exchangeMarks(ctx, who.player, env, body),
+          '/v1/marks/exchange': () => exchangeMarks({ ...ctx, bucket: env.SAVES }, who.player, env, body),   // a realm record's sale: its record in R2
           '/v1/marks/find': () => findMarks(ctx, who.player, env, body),   // SILVER-FINDS: a loot find
           '/v1/marks/guild/deposit': () => depositGuildMarks(ctx, who.player, env, body),
           '/v1/marks/guild/withdraw': () => withdrawGuildMarks(ctx, who.player, env, body),
@@ -2083,6 +2218,7 @@ const service = {
         if (!act) return no('not-found', 404, origin);
         const r = await act();
         if (progressRoute) await progressSpent(ctx, who.player.id, path, r);   // INT17: a find
+        if (r.error === 'seq') return json({ error: 'seq', seq: r.seq }, 409, origin);   // a sale through a home: where its record stands
         return 'error' in r ? no(r.error, MARKS_STATUS[r.error] ?? 400, origin) : json(r, 200, origin);
       }
 
@@ -2094,6 +2230,7 @@ const service = {
         if (request.method !== 'POST') return no('method', 405, origin);
         const act = {
           '/v1/board/read': () => readBoard(ctx, who.player, env, body.map),
+          '/v1/board/place': () => (boardOpenFor(who.player, env) ? nameBoardPlace(ctx, who.player, body) : { error: 'board-closed' }),
           '/v1/board/pin': () => pinNote(ctx, who.player, env, body),
           '/v1/board/take-down': () => takeDownNote(ctx, who.player, env, body.id),
           '/v1/board/report': () => reportNote(ctx, who.player, env, body.id),
@@ -2208,14 +2345,15 @@ const service = {
           '/v1/prof/harvest': () => (isMotherlodeNode(body?.node) ? strikeMotherlode(ctx, who.player, env, body) : harvestNode(ctx, who.player, env, body)),
           '/v1/prof/motherlodes': () => motherlodesRead(ctx, who.player, env, body),   // PROF2b: today's three
           '/v1/prof/spec': () => chooseSpec(ctx, who.player, env, body),
-          '/v1/prof/smelt': () => smeltAtForge(ctx, who.player, env, body),   // PROF2
-          '/v1/prof/craft': () => craftAtAnvil(ctx, who.player, env, body),   // PROF3: the anvil; PROF4: the workbench
-          '/v1/prof/brew': () => brewAtStation(ctx, who.player, env, body),   // PROF12: the alchemy station's brew
-          '/v1/prof/disenchant': () => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2
+          // a station's work carries its fee's voucher where a home holds the character (stationVouchers.js)
+          '/v1/prof/smelt': () => stationWork(ctx, who.player, env, 'smelt', body, (c) => smeltAtForge(ctx, who.player, env, body, c)),   // PROF2
+          '/v1/prof/craft': () => stationWork(ctx, who.player, env, 'craft', body, (c) => craftAtAnvil(ctx, who.player, env, body, c)),   // PROF3: the anvil; PROF4: the workbench
+          '/v1/prof/brew': () => stationWork(ctx, who.player, env, 'brew', body, (c) => brewAtStation(ctx, who.player, env, body, c)),   // PROF12: the alchemy station's brew
+          '/v1/prof/disenchant': () => stationWork(ctx, who.player, env, 'disenchant', body, (c) => disenchantPiece({ ...ctx, bucket: env.SAVES }, who.player, env, body, c)),   // PROF12: an enchanting station's disenchant; AUDIT PROF-541 B2: a realm character's record, in R2
           '/v1/prof/stock': () => buyStock(ctx, who.player, env, body),   // PROF3: the smith's stock; PROF4: the furnisher's
-          '/v1/prof/temper': () => temperPiece(ctx, who.player, env, body),   // CRAFT4: a piece a quality step better
-          '/v1/prof/reforge': () => reforgeWithEssence(ctx, who.player, env, body),   // CRAFT4: a line rolled again for Arcane Essence
-          '/v1/prof/master': () => masterWork(ctx, who.player, env, body),   // MASTER-ART: a Master's work, its lines chosen
+          '/v1/prof/temper': () => stationWork(ctx, who.player, env, 'temper', body, (c) => temperPiece(ctx, who.player, env, body, c)),   // CRAFT4: a piece a quality step better
+          '/v1/prof/reforge': () => stationWork(ctx, who.player, env, 'reforge', body, (c) => reforgeWithEssence(ctx, who.player, env, body, c)),   // CRAFT4: a line rolled again for Arcane Essence
+          '/v1/prof/master': () => stationWork(ctx, who.player, env, 'master', body, (c) => masterWork(ctx, who.player, env, body, c)),   // MASTER-ART: a Master's work, its lines chosen
           '/v1/stores/withdraw': () => withdrawStores(ctx, who.player, env, body),
           '/v1/stores/deposit': () => depositStores(ctx, who.player, env, body),   // BAG1: what is carried, into the Stores
           // PROF6: the Court's writs, and beside them this board's guild writs and commissions (writs.js writBoard)
@@ -2243,7 +2381,9 @@ const service = {
         const r = await act();
         if (progressRoute) await progressSpent(ctx, who.player.id, path, r);   // INT17: a profession's XP, a harvest's silver, a writ's Renown
         // AUDIT PROF-541 B2: a realm record's sequence (a checkpoint's own word) and a refusal's `why` ride with it
-        if ('error' in r) return json({ error: r.error, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}) }, PROF_STATUS[r.error] ?? 400, origin);
+        if ('error' in r) return json({ error: r.error, ...(typeof r.why === 'string' ? { why: r.why } : {}), ...(r.error === 'seq' && Number.isSafeInteger(r.seq) ? { seq: r.seq } : {}), ...(typeof r.rs === 'string' ? { rs: r.rs } : {}) }, PROF_STATUS[r.error] ?? 400, origin);
+        // what the answer puts in the pack or on a piece, as the service's signed word the home spends once (madeWords.js)
+        Object.assign(r, await madeWordOf(ctx, env, who.player, path, body, r));
         if (r.renown?.rose) {
           const key = await signingKey(env, subtle);
           return json({ ...r, order: key ? await mintRenownOrder({ s: who.player.id, lv: r.renown.level }, key, { subtle, nowS }) : null }, 200, origin);
@@ -2451,6 +2591,8 @@ const service = {
         // AUDIT LANE 5 (bible/06-Systems/Battle-Pass.md section 6): THE RESONANT MAUL'S DAY - a yes once a UTC day an account,
         // inside the Heart stage; the page mints the Maul on it alone (seasonClaim.js).
         if (request.method !== 'POST') return no('method', 405, origin);
+        const unproved = await maulUnproved(ctx, who.player, body, env);
+        if (unproved) return json({ error: unproved }, 403, origin);
         const r = await claimMaul(ctx, who.player, body);
         if ('error' in r) return json({ error: r.error }, SEASON_MAUL_STATUS[/** @type {keyof typeof SEASON_MAUL_STATUS} */ (r.error)] ?? 400, origin);
         return json(r, 200, origin);
@@ -2626,13 +2768,23 @@ const service = {
         // where it becomes the account the request means.
         const refused = legalRefusal(body);
         if (refused) return no(refused.error, 400, origin);
-        const r = await register(ctx, who.player.id, { handle: body.handle, password: body.password, legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
+        const r = await register(ctx, who.player.id, { handle: body.handle, password: body.password, refusedNames: namesRefusedAtRegister(env), legal: { terms: body.terms, privacy: body.privacy }, set: body.set === true });   // RECOVERY-SET: a set for a build that asks
         return r.error ? no(r.error, 400, origin) : json(r, 200, origin);
       }
 
       if (path === '/v1/account/password' && request.method === 'POST') {
         const r = await changePassword(ctx, who.player, who.session, { oldPassword: body.oldPassword, password: body.password });
         return r.error ? no(r.error, r.error === 'rate' ? 429 : r.error === 'bad-login' ? 401 : 400, origin) : json(r, 200, origin);
+      }
+
+      if (path === DISCORD_CLAIM_PATH && request.method === 'POST') {
+        const r = await claimAccount(ctx, env, who.player, body);
+        return json(r.body, r.status, origin);
+      }
+
+      if (path === DISCORD_LINK_START_PATH && request.method === 'POST') {
+        const started = await linkDiscordStart(ctx, env, who.player, body, request.headers.get('cf-connecting-ip') || 'unknown');
+        return json(started.body, started.status, origin);
       }
 
       if (path === '/v1/account/recovery-codes' && request.method === 'POST') {
@@ -2698,7 +2850,7 @@ const service = {
           '/v1/post/read': () => readPost(ctx, who.player, body.id),
           '/v1/post/claim': () => claimPost({ ...ctx, bucket: env.SAVES }, who.player, { id: body.id, character: body.character, realm: body.realm }),   // the realm record is in R2
           '/v1/post/delete': () => deletePost(ctx, who.player, body.id),
-          '/v1/post/lost': () => mailLostSpoils(ctx, who.player, { day: body.day, pieces: body.pieces }),   // LOST-SPOILS: the Lost and Found's (lostSpoils.js)
+          '/v1/post/lost': () => (lostByHome(env) ? { error: 'lost-home' } : mailLostSpoils(ctx, who.player, { day: body.day, pieces: body.pieces })),   // LOST-SPOILS: the Lost and Found's (lostSpoils.js)
         }[path];
         if (!act) return no('not-found', 404, origin);
         const r = await act();
@@ -2867,7 +3019,7 @@ const service = {
       // account's as its Renown is.
       if (path.startsWith('/v1/realm')) {
         const me = who.player.id;
-        const rctx = { ...ctx, bucket: env.SAVES, firmOpen: firmamentOpenFor(who.player, env) };   // AUDIT POTION-MIGHT A5: the sky's switch, the kit's might reads the tree
+        const rctx = { ...ctx, bucket: env.SAVES, grantsOn: gsGrantsOn(env), door: homeDoorOf(env), firmOpen: firmamentOpenFor(who.player, env), customsOpen: customsOpenOf(env) };   // the sky's switch, the kit's might reads the tree; customs shut unless the deployment opens it
         const answer = (r, ok = 200) => (r.error ? no(r.error, REALM_STATUS[r.error] ?? 400, origin) : json(r, ok, origin));
         if (path === '/v1/realm') {
           if (request.method !== 'GET') return no('method', 405, origin);
@@ -2927,7 +3079,7 @@ const service = {
         const leased = (/** @type {any} */ r) => answer(r.error ? r : { ...r, gzip: true });
         if (path === '/v1/realm/create') return leased(await createRealm(rctx, me, { name: body.name, summary: body.summary, lineage: body.lineage, person: body.person }));   // LEGACY7: born as a person of the account's own line
         if (path === '/v1/realm/customs') return leased(await customsRealm(rctx, me, { origin: body.origin, name: body.name, summary: body.summary }));   // AUDIT REALM L3-F2/F3: one guarded batch, and resumable
-        if (path === '/v1/realm/join') return leased(await joinRealm(rctx, me, body.id));
+        if (path === '/v1/realm/join') return leased(await joinRealm(rctx, me, body.id, { door: rctx.door }));
         if (path === '/v1/realm/trade') {
           // REALM P2.1: a sequence refused says the service's own, as a checkpoint's does
           const r = await tradeRealm(rctx, me, body);

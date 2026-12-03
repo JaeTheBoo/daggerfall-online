@@ -1,0 +1,103 @@
+[
+  {
+    "name": "SIGNIN-PASS-unasked",
+    "file": "server-account/src/discordLogin.js",
+    "old": "!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))",
+    "new": "!row.pass",
+    "why": "whoever began a sign-in that named a way back collects the session of whoever followed its link",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-PASS-guess-spends",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;\n  const held = row.outcome === 'ok' ? await hold(row) : null;\n  if (held) return held;\n  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();",
+    "new": "  const held = row.outcome === 'ok' ? await hold(row) : null;\n  if (held) return held;\n  const took = await db.prepare('DELETE FROM discord_logins WHERE state = ? AND outcome IS NOT NULL').bind(state).run();\n  if (!row.pass || !pass || row.pass !== (await hashOf(pass, ctx.subtle))) return gone;",
+    "why": "a sign-in is collected without its pass or from another address",
+    "tests": [
+      "test/server/discordlogin.test.js",
+      "test/server/staffdiscorddoor.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-BACK-anywhere",
+    "file": "server-account/src/discordLogin.js",
+    "old": "BACK_RE.test(asked) ? asked : null",
+    "new": "asked || null",
+    "why": "a sign-in names any address to send the pass to",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "RETURN-elsewhere-asked",
+    "file": "src/net/discordReturn.js",
+    "old": "  if (!mine) return { said: 'elsewhere' };",
+    "new": "",
+    "why": "the return page asks for a sign-in this device never began",
+    "tests": [
+      "test/net/discordreturn.test.js"
+    ]
+  },
+  {
+    "name": "LOOPBACK-any-state",
+    "file": "app/lib/discordBack.cjs",
+    "old": "!!expected && state === expected",
+    "new": "true",
+    "why": "the app hears a sign-in it never began",
+    "tests": [
+      "test/tooling/discordback.test.js"
+    ]
+  },
+  {
+    "name": "CARD-word-unkept",
+    "file": "src/ui/accountFlow.js",
+    "old": "        keepPending(/** @type {any} */ (storage), state, verifier, now());\n      } catch {",
+    "new": "      } catch {",
+    "why": "the return page finds no word to collect the card's sign-in with",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-NOWHERE-begun",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (!CHALLENGE_RE.test(challenge) || !back) return { status: 400, body: { error: 'body' } };\n  const legal",
+    "new": "  if (!CHALLENGE_RE.test(challenge) || back === undefined) return { status: 400, body: { error: 'body' } };\n  const legal",
+    "why": "a sign-in that names no way back is begun, and any web page in the player's browser collects it",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-NOWHERE-sent-on",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (!open || !way) return { status: 400, page: DISCORD_PAGES.ran };",
+    "new": "  if (!open) return { status: 400, page: DISCORD_PAGES.ran };",
+    "why": "a way back the config no longer names spends Discord's code and sends the browser nowhere",
+    "tests": [
+      "test/server/discordlogin.test.js"
+    ]
+  },
+  {
+    "name": "SIGNIN-LISTED-name-taken",
+    "file": "server-account/src/discordLogin.js",
+    "old": "    if (listed.has(handle.toLowerCase())) continue;\n",
+    "new": "",
+    "why": "a new account takes a name a config list names, by calling itself that in Discord",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  },
+  {
+    "name": "CLAIM-tries-unbounded",
+    "file": "server-account/src/discordLogin.js",
+    "old": "  if (await overRate(ctx, `claim:${mine.discord_id}`, DISCORD_CLAIM_TRIES, DISCORD_CLAIM_WINDOW_S)) return { status: 429, body: { error: 'rate' } };\n",
+    "new": "",
+    "why": "one Discord account tries one password across every name",
+    "tests": [
+      "test/server/handlepower.test.js"
+    ]
+  }
+]

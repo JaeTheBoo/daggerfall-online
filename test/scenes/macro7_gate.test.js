@@ -181,6 +181,10 @@ const SITES = [
   ['src/ui/spell/spellMakerWindow.js', 'const live = this.rows?.(id);', 'plain', { ids: [1702, 1703, 1704, 1705, 1707, 1708] }],
   ['src/ui/spellbookWindow.js', 'sourceValues(effectMacroSource(e))', 'walk'],
   ['src/ui/spellbookWindow.js', 'const raw = this.deps.rows?.(id) ?? [];', 'walk'],
+  // ── courtHeld.js: the court held by the server draws its boxes through the arrest flow's courtLines ──
+  ['src/scenes/courtHeld.js', "d.lines(cr.x, t('court.held.released', 'Your guild has arranged your release.'), court)", 'seam', 'src/scenes/arrestFlow.js'],
+  ['src/scenes/courtHeld.js', "d.lines(TEXT_FREE_TO_GO, t('court.held.free', 'The court finds you not guilty. You are free to go.'), court)", 'seam', 'src/scenes/arrestFlow.js'],
+  ['src/scenes/courtHeld.js', "d.lines(TEXT_FOUND_GUILTY, t('court.held.guilty', 'The court finds you guilty.'), court)", 'seam', 'src/scenes/arrestFlow.js'],
 ];
 
 /** A needle claims a site when it sits in the line at an IDENTIFIER

@@ -664,3 +664,24 @@ test('AUDIT 24: the guild lent as externalMCP really answers %pct - it was a dea
   assert.equal(getContextValue('%pct', quest, hooks), 'Bob Smith',
     'a source-less provider is indistinguishable from none - which is exactly why it hid');
 });
+
+test('the draw goes on past a quest that cannot be made here: the giver gives the work it can, and none only when none compiles', () => {
+  const m = new QuestMachine();
+  const drawn = [];
+  const lists = new QuestListsManager({
+    getQuestSourceLines: (name) => (name === '__OFR' ? OFFER_SRC : null),
+    parseQuest: (l, f, p) => m.parseQuestForLists(l, f, { rolls: () => 0, partialParse: p }),
+    // the first draw is the pool's first row, each time
+    rolls: () => (drawn.push(1), 0),
+  });
+  const row = (name) => ({ name, group: 'C', membership: 'N', minReq: 0, flag: '0', notes: 'x' });
+  // DFU's one draw would take the first row, find no file and give no work
+  const quest = lists.selectQuest([row('__NOWHERE'), row('__NOWHERE2'), row('__OFR')], 0);
+  assert.equal(quest?.questName, '__OFR', 'the third draw compiles');
+  assert.equal(drawn.length, 3, 'one draw a try, without replacement');
+  const pool = [row('__NOWHERE'), row('__NOWHERE2')];
+  assert.equal(lists.selectQuest(pool, 0), null, 'none compiles: no work');
+  assert.equal(pool.length, 2, 'the pool is the caller\'s, left as it was');
+  assert.equal(lists.selectQuest([], 0), null);
+  assert.equal(lists.selectQuest(null, 0), null);
+});

@@ -41,6 +41,14 @@ another file of the pack. Ops are the patch's plus `sr`, a run of elements set a
 answers (`ModManager.TryGetAsset` walks enabled mods in reverse load order). `WORLD_DATA_PRIORITY` puts Beautiful
 Cities over Beautiful Villages. Every patch vendor stands at 0. The served blocks are kept up to `BLOCK_CACHE_MAX`.
 
+**Blocks made ahead.** A town's block is rebuilt from a pack the first time it is read, and a city's sixty-four in one
+task froze the page. A worker (`packAheadWorker.js`) holds its own copy of BLOCKS.BSA and of the game's packs and
+rebuilds block files. The page's client (`packAheadClient.js`) holds each made file until the pack's reader takes it in
+place of its own rebuild (`openWorldDataPack` `take`). A pixel's build first asks for the files its towns owe
+(`blockFileOwed`), waits off the frame, and reads each block a breath apart (`src/scenes/blockAhead.js`). It does the
+same for the towns on the eight pixels about it and keeps their outlines. The stream's next three pixels are asked
+ahead. With no worker, the page makes every file itself.
+
 **Layout pins** (`src/systems/layoutPins.js`): a save's town records which mods it was made under. A pinned town is
 served with those mods and without the others, and `ensureWorldDataPack` loads a pack a pin needs.
 
@@ -100,11 +108,14 @@ Departures:
 - `src/formats/worldData/worldDataJson.js` - classic block and location to DFU JSON, diff, patch, canonical form.
 - `src/formats/worldData/worldDataPatch.js` - a patch rebuilt.
 - `src/formats/worldData/worldDataPack.js` - the pack format and reader.
-- `src/scenes/modWorldData.js` - the loader and the background checks.
+- `src/formats/worldData/packAheadWorker.js`, `packAheadClient.js` - the packs' worker and the page's side of it.
+- `src/scenes/blockAhead.js` - a pixel's town blocks readied before its build reads them.
+- `src/scenes/modWorldData.js` - the loader, the background checks, and the worker's start.
 - `tools/worldDataPatch.mjs`, `tools/worldDataPackBuild.mjs`, `tools/worldDataPackNames.mjs` - the builders.
 - `test/formats/worldData/wd1_worlddata.test.js` - patches and the serialiser.
 - `test/formats/worldData/wd3_pack.test.js` - packs. With `ARENA2_PATH` set it rebuilds every file of both packs,
   sha256 for sha256.
+- `test/formats/worldData/packahead.test.js`, `test/scenes/blockahead.test.js` - blocks made ahead.
 - `test/formats/worldData/it1_worlddata.test.js` - Immersive Travel's gate patches and the carriage layer.
 - `test/formats/worldData/wdowned.test.js` - a location's base patched in place (`patchJson` `owned`).
 - `test/formats/worldData/fb1005_hills.test.js`, `fb1005_sealedcellar.test.js` - fixes to houses in the pack towns.

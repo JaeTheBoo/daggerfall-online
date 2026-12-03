@@ -60,7 +60,16 @@ test('INT2: the character law - a level the realm reads, a tile that claims the 
   assert.deepEqual(characterFindings({ goldPieces: 1 }, null).map((f) => f.code), ['level'], 'a save with no level is no character');
   assert.deepEqual(characterFindings(freshSave({ level: 4 }), { level: 9 }).map((f) => f.code), ['level-claim']);
   assert.deepEqual(characterFindings(freshSave({ stats: { strength: 100, agility: 101 } }), null), [{ code: 'stat', at: 'agility' }]);
-  assert.deepEqual(characterFindings(freshSave({ skills: [100, 200, 201, -1] }), null).map((f) => f.at), [2, 3]);
+  assert.deepEqual(characterFindings(freshSave({ skills: [100, 200, 201, -1] }), null).filter((f) => f.code === 'skill').map((f) => f.at), [2, 3]);
+  // the level is read from the two sums and the 35 skills: a sum saved as null (a NaN) or a list that is not the skills
+  const codes = (extra) => characterFindings(freshSave(extra), null).map((f) => f.code);
+  assert.deepEqual(codes({ startingLevelUpSkillSum: null }), ['skill-start']);
+  assert.deepEqual(codes({ currentLevelUpSkillSum: null }), ['skill-sum']);
+  assert.deepEqual(codes({ currentLevelUpSkillSum: 'x' }), ['skill-sum']);
+  assert.deepEqual(codes({ skills: 5 }), ['skills']);
+  assert.deepEqual(codes({ skills: new Array(35).fill(40).with(3, null) }), ['skills']);
+  assert.deepEqual(codes({ skills: [100, 201] }), ['skill', 'skills']);
+  assert.deepEqual(codes({ skills: new Array(35).fill(40) }), [], 'the whole list, each a number');
 });
 
 test('INT2: judgeSave - every item the character HOLDS judged where it lies, never the world\'s shelves (AUDIT INT: a piece sold online stood on the shop\'s shelf, and its finding with it); the wealth what it holds and laid on the ground: the purse, the banks less their loans (no further than the Empire lends), its own lists and storage, its piles - a bound or a quest\'s piece worth nothing', () => {
@@ -243,6 +252,8 @@ test('INT5/INT6: the service\'s own writes are WITNESSED, the next judgement cha
   assert.deepEqual([after.obj, after.held, after.strikes, after.wealth], [cleanKey, null, 0, 800], 'the clean save is the record, the hold lifted');
   assert.equal(s.raw.prepare('SELECT bytes FROM realm_characters WHERE id = ?').get(R.id).bytes, s.env.SAVES._map.get(cleanKey).byteLength, 'its size the clean save\'s (AUDIT INT: the rolled-away one\'s stood)');
   assert.equal(s.raw.prepare('SELECT lease FROM realm_characters WHERE id = ?').get(R.id).lease, null, 'the seat taken from the tab - the next join loads it');
+  const moved = s.raw.prepare('SELECT seq, svc_seq FROM realm_characters WHERE id = ?').get(R.id);
+  assert.equal(moved.svc_seq, moved.seq, 'a service move: a page\'s device copy from before it never plays over it');
   assert.deepEqual(s.findings(R.id).at(-1).detail, { act: 'rollback', by: 'mac', note: 'the gem-daggers', from: 7, to: 4 });
   assert.equal((await s.call('/v1/mod/realm-hold', { id: R.id, note: 'watching' }, mac.secret)).status, 200);
   assert.equal(s.row(R.id).held, 'staff');

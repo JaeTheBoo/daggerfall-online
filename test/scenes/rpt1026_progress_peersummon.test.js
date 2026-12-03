@@ -16,10 +16,12 @@ import * as acorn from 'acorn';
 import { validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX, CELL_LOOSE_PUPPETS } from '../../src/net/wire.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { MobileUnit } from '../../src/characters/mobile/mobileUnit.js';
-import { enemyHierarchyOrder } from '../../src/characters/dungeonEnemies.js';
+import { enemyHierarchyOrder, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
+import { eliteLootOptions, lootPlace } from '../../src/scenes/roomBaseRoll.js';   // a body's loot terms, free names of the build
 import { MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';
 import { applyChampion } from '../../src/systems/champions.js';
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { inFireWard } from '../../src/world/dungeon/dungeonFires.js';
 import { freeLodgedFeet } from '../../src/characters/foeSpacing.js';
 import { foeSeed, applyWireLook } from '../../src/characters/foeBodies.js';
@@ -35,8 +37,10 @@ import { rollCorpseKit, capFoeLoot, summonedWord, summonedRecord, markSummoned }
 import { addCorpseFood } from '../../src/systems/survival/loot.js';
 import { dropFoeCard } from '../../src/systems/card/cardSources.js';
 import { createEnchantCtx } from '../../src/scenes/hostEnchant.js';
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS };
+const CALM_DOORS = { calmPuppet, handBackCalm };   // the calm doors applyFoeRecord and setAuthority call, free names of the mount
 const S = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(S, { ecmaVersion: 'latest', sourceType: 'module' });
 function find(pred) {
@@ -60,13 +64,13 @@ const declSrc = (name) => {
 };
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : globalThis[k])),
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : globalThis[k])),
   set: (t, k, v) => { t[k] = v; return true; },
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));
 const settle = async () => { for (let i = 0; i < 25; i++) await new Promise((r) => setTimeout(r, 0)); };
 
-const FNS = ['fitMaxima', 'buildFoeAt', 'applySpawnAlliance', 'applyEliteScaling', 'eliteLootOpts', 'dropCandidate', 'freeCorpse', 'applyFoeRecord',
+const FNS = ['fitMaxima', 'buildFoeAt', 'applySpawnAlliance', 'eliteLootOpts', 'dropCandidate', 'freeCorpse', 'applyFoeRecord',
   'setFoeDead', 'roomRecord', 'spawnLooseFoe', 'ownFrame', 'applyOwnFrame', 'ownPuppetsOf', 'standOwnPuppet', 'keepOwnRecord', 'applyOwnRecord',
   'companionPuppet', 'dropOwnPuppet', 'adoptOwn', 'letGoOwn', 'standDownMarkerCopies', 'ownHandOverFrame'];
 const DECLS = ['isRoomFoe', 'questPoolOps', 'GENDER_BIT', 'q2', 'q3', 'canStandFoe', 'FOES_FRAME_SLACK', 'ownLoose', 'ownQuestTag', 'ownShare',
@@ -84,9 +88,9 @@ function context(self) {
   let batchN = 0;
   const pe = { level: 20, reflexes: 2, gender: 'male', items: [], stats: {}, skills: new Array(40).fill(50) };
   const state = {
-    ...ROOM_LOOT_OFF, foeSeed, applyWireLook, ...TRAIT_DOORS, appliedOwnerTm,
+    ...ROOM_LOOT_OFF, foeSeed, applyWireLook, ...TRAIT_DOORS, ...CALM_DOORS, appliedOwnerTm,
     console: { error: (...a) => assert.fail(a.join(' ')), warn: () => {}, info: () => {} },
-    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX, CELL_LOOSE_PUPPETS,
+    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, layoutFoeYawDeg, eliteLootOptions, _lootPlace: lootPlace({ location: {} }), validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX, CELL_LOOSE_PUPPETS,
     validQuestTags, questMarkerYields, QUEST_PUPPETS_MAX, validLooseSeqs, companionNames, PEER_REVENANT_PUPPETS_MAX,
     summonedWord, summonedRecord, markSummoned,   // RPT1026-PROGRESS: the free names the fix adds to the lane
     spawnEnemyLoot: (e, mt, b, p, o) => spawnEnemyLoot(e, mt, b, p, { ...o, rolls: dice }),   // the build's own loot roll, on fixed dice

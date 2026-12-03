@@ -432,6 +432,7 @@
 !/src/net/chapterSheet.js
 !/src/net/chatCommands.js
 !/src/net/chatVoice.js
+!/src/net/combatFeel.js
 !/src/net/craftWritLaw.js
 !/src/net/crewSignLaw.js
 !/src/net/dayTurn.js
@@ -560,6 +561,7 @@
 !/src/net/patronLaw.js
 !/src/net/peer/
 /src/net/peer/*
+!/src/net/peer/peerArrival.js
 !/src/net/peer/peerBodies.js
 !/src/net/peer/peerClimb.js
 !/src/net/peer/peerFx.js
@@ -732,6 +734,7 @@
 !/src/render/auraPreview.js
 !/src/render/auroraPass.js
 !/src/render/billboardKey.js
+!/src/render/birthPrograms.js
 !/src/render/bootPrograms.js
 !/src/render/bounds.js
 !/src/render/cardFaces.js
@@ -869,6 +872,7 @@
 !/src/scenes/chapterBanners.js
 !/src/scenes/chatSafetyHost.js
 !/src/scenes/chestRecords.js
+!/src/scenes/combatFeelHost.js
 !/src/scenes/comeSailAway/
 /src/scenes/comeSailAway/*
 !/src/scenes/comeSailAway/comeSailAwayAboard.js
@@ -1317,6 +1321,7 @@
 !/src/systems/foraging/*.mjs
 !/src/systems/frameCap.js
 !/src/systems/frameClock.js
+!/src/systems/frameRates.js
 !/src/systems/frontWords.js
 !/src/systems/gambit/
 /src/systems/gambit/*
@@ -2029,6 +2034,7 @@
 !/src/ui/collections/*.js
 !/src/ui/collections/*.mjs
 !/src/ui/collectionsPage.js
+!/src/ui/combatFeelReadout.js
 !/src/ui/companionRoster.js
 !/src/ui/conductCard.js
 !/src/ui/covenWindow.js
@@ -2816,7 +2822,6 @@
 !/tools/curatedPlacements.mjs
 !/tools/customClassProbe.mjs
 !/tools/customsPass.mjs
-!/tools/d1Load.mjs
 !/tools/daggerfallArenaExtract.mjs
 !/tools/deadlandsProbe.mjs
 !/tools/deedProbe.mjs
@@ -2830,7 +2835,6 @@
 !/tools/discordModCommands.mjs
 !/tools/diverseWeaponsExtract.mjs
 !/tools/diverseWeaponsIndex.mjs
-!/tools/doActive.mjs
 !/tools/dragonTelegraphProbe.mjs
 !/tools/drapeClip.mjs
 !/tools/droppedLootProbe.mjs
@@ -2937,6 +2941,8 @@
 !/tools/groundPrint.mjs
 !/tools/groundProto.mjs
 !/tools/growthProbe.mjs
+!/tools/gsCheatBots.mjs
+!/tools/gsDigest.mjs
 !/tools/guardCostProbe.mjs
 !/tools/guardLootProbe.mjs
 !/tools/guardProbe.mjs
@@ -3026,6 +3032,7 @@
 !/tools/livingRoomProbe.mjs
 !/tools/livingStirProbe.mjs
 !/tools/loadAccountEntry.mjs
+!/tools/loadFleet.mjs
 !/tools/loadHarness.mjs
 !/tools/lockSfx.mjs
 !/tools/lootBannerProbe.mjs
@@ -3145,19 +3152,15 @@
 !/tools/realGpu/*.js
 !/tools/realGpu/*.mjs
 !/tools/realWindowsProbe.mjs
-!/tools/realmRestore.mjs
 !/tools/realmReview.mjs
-!/tools/realmRollback.mjs
 !/tools/realmSavesProbe.mjs
 !/tools/redMountainProbe.mjs
 !/tools/regenOpenFlags.mjs
 !/tools/reissueRecoveryCode.mjs
 !/tools/relayHubBench.mjs
-!/tools/relayLoad.mjs
 !/tools/relayPoseBench.mjs
 !/tools/renownBarProbe.mjs
 !/tools/restProbe.mjs
-!/tools/reviveRealmCharacter.mjs
 !/tools/riteProbe.mjs
 !/tools/rmbrpHills.mjs
 !/tools/roadGuardProof.mjs

@@ -201,7 +201,7 @@ test('AUDIT-312 F3: the cloud line\'s STATE is decided where a pin can reach it'
   assert.doesNotMatch(menu, /save\.saveName \?\? ''\}`;/, 'the menu writes no second slot key');
   // THE LISTING IS ASKED AGAIN, NEVER PATCHED: one answer about what
   // the cloud holds, and it comes from the cloud.
-  assert.match(menu, /if \(r\.ok \|\| r\.error === 'stale'\) \{ cloudAsked = false; ensureCloud\(\); \}/);   // the pre-merge audit 0927b B2: a stale restore asks again too
+  assert.match(menu, /if \(r\.ok \|\| r\.error === 'backup-changed'\) \{ cloudAsked = false; ensureCloud\(\); \}/);   // the pre-merge audit 0927b B2: a stale restore asks again too
   // ...and the latch is per VISIT, which means a fresh mount clears it.
   assert.match(menu.slice(menu.indexOf('export function mountEnhancedMenu')), /^\s*cloudAsked = false;$/m);
 });

@@ -25,11 +25,19 @@ import { mintCondition, rollPaintingMessage, templateByIndex, isAmmunition } fro
 import { isPlate, plateMetal } from './armorMaterials.js';   // AUDIT CLAWS B2: a plate piece's metal, one decode (a leaf)
 import { ammoTemplateFor } from '../characters/thunderlockIds.js';   // what a ranged weapon spends - a leaf, so no cycle (see the file)
 import { isRriStackable } from './roleplayRealismItems/rriRealism.js';   // RRI2: the IsItemStackable override - an added yes (FormulaHelper.cs:2100-2102)
-import { noteShot } from './shotTally.js';   // ARENA-ARROWS: the shots a bout loosed - a leaf, so no cycle
+import { noteShot, noteLoosed } from './shotTally.js';   // ARENA-ARROWS: the shots a bout loosed - a leaf, so no cycle
 import { cardWorth } from '../net/card/cardWorthLaw.js';   // AUDIT CARDS-6 A6: a card split off is worth its card (the law imports nothing of systems/)
 import { PATRON_COUNTER_MARK, COUNTER_PAID_MARK, COUNTER_VALUE_MARK } from '../net/patronLaw.js';   // AUDIT LW-II-2 S1: a stack keeps the counter's mark (the law imports nothing)
 import { isStolen, markStolen } from './stolenGoods.js';   // STOLEN-GOODS: a stolen piece stacks with stolen kin alone, and a split keeps the mark (a leaf)
-import { sameFoundMark, carryFoundMark } from './item/foundMark.js';   // AUDIT MEND-THIRD: a found stack keeps its mark
+import { sameFoundMark, carryFoundMark } from './item/foundMark.js';
+import { gainTold, coinTaken } from './gainGate.js';   // gold in is claimed of the character's home
+
+/** A letter of credit for `value` put at the front of `entity`'s pack, and claimed of the home as coin is, by its
+ *  source (gainGate.js). @param {any} entity @param {number} value @param {string | null} [source] */
+export function goldEarned(entity, value, source = null) {
+  (entity.items ??= []).unshift(letterOfCredit(value));
+  gainTold(entity, value, source);
+}   // AUDIT MEND-THIRD: a found stack keeps its mark
 
 /** DaggerfallUnityItem.IsEnchanted verbatim
  *  (DaggerfallUnityItem.cs:266-269): DERIVED from the enchantment
@@ -116,10 +124,12 @@ export const isGoldPieces = (item) =>
 export const goldPiecesOf = (entity) => entity?.goldPieces ?? 0;
 
 /** `playerEntity.GoldPieces += amount` - the write every producer
- *  makes. The setter is unclamped in DFU and so is this. */
-export function addGoldPieces(entity, amount) {
+ *  makes. The setter is unclamped in DFU and so is this. Online the
+ *  gold is claimed of the home by its `source` (gainGate.js). */
+export function addGoldPieces(entity, amount, source = null) {
   if (!entity) return 0;
   entity.goldPieces = goldPiecesOf(entity) + amount;
+  gainTold(entity, amount, source);
   return entity.goldPieces;
 }
 
@@ -199,6 +209,16 @@ export function isStackable(item) {
   if (item.group === 'Weapons' && item.templateIndex === ARROW_TEMPLATE) return true;
   if (item.group === 'UselessItems2' && item.templateIndex === OIL_TEMPLATE) return true;
   return false;
+}
+
+/**
+ * Whether nothing about this one record keeps it out of a stack, whatever its kind: DFU's first clause (a summoned
+ * item that is no arrow) and the port's three (worn, enchanted, a quest's). the first two lines of isStackable. A
+ * reader that learns a kind stacks from another table (pieceBook.js) asks it.
+ */
+export function stackOpen(item) {
+  if (isSummoned(item) && !(item.group === 'Weapons' && item.templateIndex === ARROW_TEMPLATE)) return false;
+  return !(item.equipSlot != null || isEnchanted(item) || item.questItem);
 }
 
 /** Two records stack when the rule allows and they are the same
@@ -514,9 +534,12 @@ export function spendAmmoFor(list, weapon, shot = null) {
   const template = ammoTemplateFor(weapon) ?? ARROW_TEMPLATE;
   const opts = { group: 'Weapons', allowQuestItem: false, priorityToConjured: true };
   // ARENA-ARROWS: a REAL round spent is a shot the bout's tally counts (systems/shotTally.js) - asked before it goes
+  const round = getItem(list, opts.group, template, opts);
   const real = !isSummoned(getItem(list, opts.group, template, opts));
   if (!removeOne(list, template, opts)) return false;
   if (real) noteShot(list, template);
+  // a real round is out in the world now, and may be picked back up: its home hears it went (packWatch.js)
+  if (real) noteLoosed(list, round);
   if (shot) shot.summoned = !real;   // STUCK-ARROWS: DFU's isArrowSummoned (WeaponManager.cs:404-407), for the shaft to carry
   return true;
 }
@@ -567,7 +590,7 @@ export function takeOneInto(entity, fromList, item) {
   const at = fromList.indexOf(item);
   if (at < 0) return null;
   fromList.splice(at, 1);
-  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1);
+  if (isGoldPieces(item)) addGoldPieces(entity, item.stackCount ?? 1, coinTaken(item));
   else {
     entity.items = entity.items || [];
     addItem(entity.items, item); tellTaken(item);   // LOOT8: a piece taken into the pack - a body's bulk take, a peer's grant

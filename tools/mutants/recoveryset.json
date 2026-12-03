@@ -210,8 +210,8 @@
   {
     "name": "RS-the-stage-gone",
     "file": "src/ui/accountFlow.js",
-    "old": "  'codes', // RECOVERY-SET: a new set of recovery codes, behind the password\n]);",
-    "new": "]);",
+    "old": "  'codes', // RECOVERY-SET: a new set of recovery codes, behind the password\n  'discordLink', // signed in: Discord has been asked to link its account to this one, and its answer is waited for",
+    "new": "  'discordLink', // signed in: Discord has been asked to link its account to this one, and its answer is waited for",
     "tests": [
       "test/server/recoveryset.test.js"
     ]

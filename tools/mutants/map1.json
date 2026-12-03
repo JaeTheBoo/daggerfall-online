@@ -1,7 +1,7 @@
 [
   {
     "name": "coast-through-pixel-centres",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/mapLines.js",
     "old": "      if (x + 1 < width && here !== inside(x + 1, y)) segs.push([x + 1, y, x + 1, y + 1]);",
     "new": "      if (x + 1 < width && here !== inside(x + 1, y)) segs.push([x + 0.5, y, x + 0.5, y + 1]);",
     "tests": [
@@ -19,7 +19,7 @@
   },
   {
     "name": "border-on-the-coast",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/mapLines.js",
     "old": "      if (x + 1 < width && isLand(x + 1, y)) {",
     "new": "      if (x + 1 < width) {",
     "tests": [
@@ -28,7 +28,7 @@
   },
   {
     "name": "border-through-unnamed",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/mapLines.js",
     "old": "        if (q >= 0 && q !== r) segs.push([x + 1, y, x + 1, y + 1]);",
     "new": "        if (q !== r) segs.push([x + 1, y, x + 1, y + 1]);",
     "tests": [

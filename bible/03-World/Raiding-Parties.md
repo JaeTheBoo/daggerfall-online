@@ -27,11 +27,28 @@ board, the held map and in the streets of towns across Tamriel.
 - **The end.** At the target the town "has been cleansed". A player who fought there gains legal reputation and
   standing with the region's People, its first knightly order and the Fighters Guild. A town whose objective was kept
   is held (`raidHeld`): more reputation, and more in its thanks. A raid that runs out its two hours withdraws.
+  Under `guilds:server` the guilds' and the orders' share is the server's: the town's cell tells the home of each
+  earner on the town's pixel (`server/src/raidRegard.js`), and the judge gives it on the home's save, once a raid.
+  The home keeps the raids it gave on its held clock (`rd`), so a restart gives none again. A home that did not keep
+  the tell stays owed on the cleansed ledger (`ho`) and is told again at the cell's next word on that raid.
 - **Online** (`src/world/raidShared.js`). One runner a town by the claim law (`raidRunnerOf`). The relay keeps each
   raid's ledger in the town's cell (`raid:<key>`), counts deaths, holds the cleanse and the participants even if
   everyone leaves, and signs a receipt.
+- **The game server's kills** (`server/src/raidKills.js`). The page asks the game server to hold each raider and the
+  leader with the raid's key; the server tells each such kill to the raided town's cell, where the foe was stood,
+  even when it fell over the cell's edge. The relay setting
+  `eventKills` (`11-Multiplayer/Staff-Events.md`) chooses who credits. Under `server` a death counts when the foe is
+  of the party's own kind (`raidPartyKind`), by the Standard's every third where the kind is `defend`; it counts for
+  its killer, and strikes the killer and each player the server saw strike it. A word says only who is here. Under
+  `log` the words credit and the kills are counted beside them, with each player the server saw strike a raider
+  (`sk.s`). A receipt carries `v` where the server saw its account's part (`raidStrikeSeen`): every earner's under
+  `server`, those players' under `log`, nobody's under `page`.
+- **A kill before the ledger.** A kill told before any player's word from the town has made the raid's ledger is kept
+  in the cell (`raidKeptFold`) and counted when the first word makes it; one kept longer than `RAID_KILLS_KEPT_MS` is
+  no kill of the raid.
 - **Rewards.** The account service pays Renown for a receipt once a raid and account, at most 6 a game day
-  (`server-account/src/raids.js`, `src/net/raid/raidClaims.js`). The client rolls the town's thanks off the receipt's
+  (`server-account/src/raids.js`, `src/net/raid/raidClaims.js`). Where a realm character's Renown is the server's
+  (`OWN_MODE` `skills:server`), a receipt with no `v` pays no Renown; the rest of the claim stands. The client rolls the town's thanks off the receipt's
   seed (`src/systems/raidSpoils.js` `rollRaidSpoils`): gold by level, one known piece Magic or better, and a quarter of
   the time a piece of the party's own set (the knights' Broken Oath, the bandits' Thief-Taker's Garb, the orcs'
   Orcsbane Harness; `11-Multiplayer/Sigil-Sets.md`).
@@ -61,7 +78,8 @@ rewards, and the lanes past the Bay.
 - `src/scenes/raidSitesHost.js` - the town's square, streets and reachable spots
 - `test/systems/raid1_raidingParties.test.js`, `test/systems/raid2_raidsOnline.test.js`,
   `test/net/raid3_raidLedger.test.js`, `test/net/raid4_rewards.test.js`, `test/systems/raid4b_sets.test.js`,
-  `test/systems/raid5_kinds.test.js`, `test/systems/raidroll.test.js`, `test/systems/raidpacks_town.test.js`
+  `test/systems/raid5_kinds.test.js`, `test/systems/raidroll.test.js`, `test/systems/raidpacks_town.test.js`,
+  `test/net/eventkill_law.test.js`, `test/server/raidkills_relay.test.js`
 
 ## Open
 

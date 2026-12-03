@@ -131,6 +131,7 @@ import { EFFECT_SLOTS, effectKeys, effectOf, effectKitHeld } from '../../src/net
 import { PASS_ALL_GRANTS, passItemsOf, passKeysOf } from '../../src/net/battlePassLaw.js'; // STOREFRONT, PASS-PANELS: the Battle Pass's items bought
 import { giftPiecesOf } from '../../src/net/giftLaw.js'; // THANKS-POST: the update's gift, its armory piece
 import { SEAL_WARES, discordHeld } from '../../src/net/discordShopLaw.js'; // the Courier's Cabinet's wares, bought with Seals
+import { isStaffPosition } from '../../src/net/staffGrants.js'; // the staff page's positions, which DISCORD_STAFF_ROLES names
 
 /** THE FOUNDER CUTOFF, and it is a date rather than a count because
  *  "all current players" is a statement about a MOMENT. Everyone who
@@ -230,15 +231,35 @@ export const SPROUT_S = 14 * 24 * 60 * 60;
  *  a live database at three in the morning. Case-folded on the way in,
  *  because `handle_lc` is what uniqueness is really on. */
 export function developerHandles(env) {
-  return handleList(env?.DEVELOPER_HANDLES);
+  return powerList(env, 'DEVELOPER_HANDLES');
 }
 
 /** MOD1: the moderators, the same way and for the same reason. Mac
  *  names them; a deploy grants them; taking a handle off revokes the
  *  glyph and the commands on that player's next token and next call. */
 export function moderatorHandles(env) {
-  return handleList(env?.MODERATOR_HANDLES);
+  return powerList(env, 'MODERATOR_HANDLES');
 }
+
+/**
+ * Whether Discord signs players in here (DISCORD_LOGIN "only", or "on" beside the password): there, a power comes from
+ * Discord's roles, read again at each sign-in and renewal (discordLogin.js), never from a config list of handles.
+ * @param {any} env
+ */
+export const discordGivesPowers = (env) => env?.DISCORD_LOGIN === 'only' || env?.DISCORD_LOGIN === 'on';
+
+/**
+ * Whether a handle on a config list may grant a power: staff roles, the staff's commands, reading reports, building.
+ * Where Discord signs players in, it may not. A new account there takes its name from Discord or its own choice, so a
+ * stranger could take a listed name that nobody holds. There, a power comes from Discord's role
+ * (DISCORD_ADMIN_ROLES) or from the account itself (`staff_mod`). A title that is only worn still comes from its list.
+ * @param {any} env
+ */
+export const handleListsGrantPower = (env) => !discordGivesPowers(env);
+
+/** A config list of handles that grants a power: read as handleList reads it, or empty where handles grant none. */
+export const powerList = (/** @type {any} */ env, /** @type {string} */ name) =>
+  handleListsGrantPower(env) ? handleList(env?.[name]) : new Set();
 
 /** One reading of a comma list of handles, so the two lists cannot
  *  come to disagree about case or spaces. PRIVATE-REPORT: exported, the
@@ -251,6 +272,23 @@ export function handleList(raw) {
       .map((h) => h.trim().toLowerCase())
       .filter(Boolean),
   );
+}
+
+/** EVERY HANDLE A ROLE OR TITLE LIST NAMES - any `*_HANDLES` the config holds (here, staff.js OWNER_HANDLES), and the
+ *  handles DISCORD_MODERATORS and OWNER_KEYS bind - folded as the lists fold them (design doc, Weak spots: "Rename can hand
+ *  out power, because role lists are handles"). @param {any} env */
+export function listedHandles(env) {
+  const out = new Set();
+  for (const [k, v] of Object.entries(env ?? {})) {
+    if (k.endsWith('_HANDLES')) for (const h of handleList(v)) out.add(h);
+    if (k === 'DISCORD_MODERATORS' || k === 'OWNER_KEYS') {
+      for (const pair of String(v ?? '').split(',')) {
+        const h = pair.split(':')[k === 'OWNER_KEYS' ? 0 : 1]?.trim().toLowerCase();
+        if (h) out.add(h);
+      }
+    }
+  }
+  return out;
 }
 
 /** ═══ TITLE-N (2026-09-24, Mac) ═══════════════════════════════════
@@ -351,35 +389,154 @@ export const TIER_AURA = Object.freeze({
  *  next token's glyphs all read it at once. @param {any} player */
 export const staffSuspended = (player) => player?.staff_suspended === 1;
 
+/** A title's own list. One whose glyph opens the staff's commands grants a power, so it is a power list. */
+export const tierList = (/** @type {keyof typeof TIER_LISTS} */ title, /** @type {any} */ env) =>
+  STAFF_GLYPHS.includes(TIER_GLYPH[title]) ? powerList(env, TIER_LISTS[title]) : handleList(env?.[TIER_LISTS[title]]);
+
 /** Does this player hold that list's title? A guest holds none, for the developer's reason. PATREON-LINK (2026-10-01,
  *  Mac: "having to manually hand out titles ... its really hard to keep up with it"): AND a Patreon tier's title is held
  *  by the pledge too - the account's linked Patreon membership, read against PATREON_TIERS (patreon.js) - so a patron
- *  needs no line here, and the lists stay for the titles Mac grants by name. */
+ *  needs no line here, and the lists stay for the titles Mac grants by name. A title TIER_POSITIONS names is also held
+ *  by its position's Discord role where Discord signs players in (holdsDiscordPosition). */
 export const holdsTier = (title, player, env) =>
   typeof player?.handle === 'string' &&
   !!player.handle &&
   Object.hasOwn(TIER_LISTS, title) &&
   !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&
-  (handleList(env?.[TIER_LISTS[title]]).has(player.handle.toLowerCase()) ||
-    patreonTitlesOf(player, env).includes(title));
+  (tierList(title, env).has(player.handle.toLowerCase()) ||
+    patreonTitlesOf(player, env).includes(title) ||
+    (Object.hasOwn(TIER_POSITIONS, title) &&
+      holdsDiscordPosition(player, env, TIER_POSITIONS[/** @type {keyof typeof TIER_POSITIONS} */ (title)])));
+
+/**
+ * Whether Discord's word makes this account a developer. The config names Discord's admin roles
+ * (DISCORD_ADMIN_ROLES), and the account held one at its last sign-in through Discord (discordLogin.js, which
+ * writes `discord_admin` at each). It counts only where Discord signs players in, the one place that word is read
+ * again within STAFF_DISCORD_FRESH_S: elsewhere a stored word could outlive the role. A config that names no such
+ * role reads the column as nothing, and an Admin cut off is none by this road either.
+ */
+export const discordAdmin = (player, env) =>
+  discordGivesPowers(env) &&
+  player?.discord_admin === 1 &&
+  !!player.handle &&
+  !staffSuspended(player) &&
+  /\d{15,22}/.test(String(env?.DISCORD_ADMIN_ROLES ?? ''));
+
+/** The title Discord's QA Testers hold (net/identityToken.js TITLES's spelling). */
+export const TESTER_TITLE = 'prototype';
+/**
+ * Whether Discord's word makes this account a QA Tester, who holds The Prototype. The config names Discord's tester
+ * roles (DISCORD_TESTER_ROLES), and the account held one at its last sign-in or renewal through Discord (discordLogin.js
+ * writes `discord_tester` at each). As for discordAdmin, it counts only where Discord signs players in, the one place
+ * that word is asked again. A config that names no such role reads the column as nothing.
+ */
+export const discordTester = (player, env) =>
+  discordGivesPowers(env) &&
+  player?.discord_tester === 1 &&
+  !!player.handle &&
+  /\d{15,22}/.test(String(env?.DISCORD_TESTER_ROLES ?? ''));
 
 /** Is this player one of them? A handle a guest does not have cannot
  *  be in any list, so a guest is never a developer - which is right:
  *  the list names people, and a guest row is a device. */
-export const isDeveloper = (player, env) =>
+const developerListed = (player, env) =>
   typeof player?.handle === 'string' &&
   !!player.handle &&
   !staffSuspended(player) &&
   developerHandles(env).has(player.handle.toLowerCase());
 
-/** MOD1: is this player a moderator? A guest cannot be, for the same
- *  reason a guest cannot be a developer. STAFF-PANEL1: listed, or added by an Admin from the staff panel
- *  (`staff_mod`, migration 0144) - the account's, so a rename keeps it and a listed handle is never needed. */
+/** A developer: one the config lists by handle, or one Discord's word makes (discordAdmin). */
+export const isDeveloper = (player, env) => developerListed(player, env) || discordAdmin(player, env);
+
+/** A Discord id, as a role's is written. */
+const DISCORD_ID_RE = /^\d{15,22}$/;
+
+/**
+ * DISCORD_STAFF_ROLES read: `position:roleId` pairs, comma-separated, as a Map of each Discord role to the staff page
+ * position it holds (src/net/staffGrants.js STAFF_POSITIONS). A pair whose position is no position, or whose role is
+ * no Discord id, is left out. @param {any} env @returns {Map<string, string>}
+ */
+export function staffRolesOf(env) {
+  const positionOfRole = new Map();
+  for (const pair of String(env?.DISCORD_STAFF_ROLES ?? '').split(',')) {
+    const [position, role] = pair.split(':').map((part) => part.trim());
+    if (isStaffPosition(position) && DISCORD_ID_RE.test(role ?? '')) positionOfRole.set(role, position);
+  }
+  return positionOfRole;
+}
+
+/** A config's comma list of Discord role ids, each one a Discord id. @param {unknown} list @returns {string[]} */
+const discordRoleIds = (list) =>
+  String(list ?? '')
+    .split(',')
+    .map((role) => role.trim())
+    .filter((role) => DISCORD_ID_RE.test(role));
+
+/**
+ * The config's Discord roles that give powers or titles: the admins' (DISCORD_ADMIN_ROLES, discordAdmin), the staff
+ * positions' (DISCORD_STAFF_ROLES, staffRolesOf) and the QA Testers' (DISCORD_TESTER_ROLES, discordTester).
+ * @param {any} env @returns {{ admins: string[], staffRoles: string[], testers: string[] }}
+ */
+export function discordRoleListsOf(env) {
+  return {
+    admins: discordRoleIds(env?.DISCORD_ADMIN_ROLES),
+    staffRoles: [...staffRolesOf(env).keys()],
+    testers: discordRoleIds(env?.DISCORD_TESTER_ROLES),
+  };
+}
+
+/**
+ * What the roles a member holds (role ids) say, as a sign-in keeps it on the account: `admin`, `staff` (the staff
+ * positions' roles held, comma-separated, as `players.discord_staff`) and `tester`.
+ * @param {{ admins: readonly string[], staffRoles: readonly string[], testers: readonly string[] }} lists
+ * @param {readonly string[]} held @returns {{ admin: boolean, staff: string, tester: boolean }}
+ */
+export function heldRolesWord(lists, held) {
+  return {
+    admin: held.some((role) => lists.admins.includes(role)),
+    // kept as their role ids, so a position moved to another role in the config is read anew
+    staff: held.filter((role) => lists.staffRoles.includes(role)).join(','),
+    tester: held.some((role) => lists.testers.includes(role)),
+  };
+}
+
+/** The staff positions (DISCORD_STAFF_ROLES) whose Discord role is a power in the game where Discord signs players
+ *  in: the Moderator role moderates (isModerator), and the Event Team role holds the Dungeon Master title (holdsTier). */
+export const MODERATOR_POSITION = 'moderator';
+export const DUNGEON_MASTER_POSITION = 'events';
+/** Each title a position's Discord role holds, beside the title's own list. */
+const TIER_POSITIONS = Object.freeze({ dungeonmaster: DUNGEON_MASTER_POSITION });
+
+/**
+ * Whether Discord's word says this account holds the role the config names for a staff position: the roles it held at
+ * its last sign-in or renewal (`players.discord_staff`), read against DISCORD_STAFF_ROLES as the config names them now
+ * (staffRolesOf). Counted only where Discord signs players in, which asks that word again within
+ * STAFF_DISCORD_FRESH_S. None for a guest or a member cut off.
+ * @param {any} player @param {any} env @param {string} position
+ */
+export function holdsDiscordPosition(player, env, position) {
+  if (!discordGivesPowers(env) || typeof position !== 'string' || !position) return false;
+  if (typeof player?.handle !== 'string' || !player.handle || staffSuspended(player)) return false;
+  const positionOfRole = staffRolesOf(env);
+  return String(player.discord_staff ?? '')
+    .split(',')
+    .some((role) => positionOfRole.get(role.trim()) === position);
+}
+
+/** Set on one request's copy of an account by a staff page door its grants opened (staffAccess.js actAsGranted), so the
+ *  door's own moderator checks pass. No database row or request body can carry a Symbol, so nothing else claims it. */
+export const GRANTED_MODERATOR = Symbol('a staff page grant acts as a moderator');
+
+/** Is this player a moderator? A guest cannot be, for the same reason a guest cannot be a developer. Where Discord signs
+ *  players in, Discord's Moderator role decides, or a staff page grant for one request: no list and no `staff_mod`
+ *  counts there. Elsewhere, listed, or added by an Admin from the staff panel (`staff_mod`, migration 0144). */
 export const isModerator = (player, env) =>
   typeof player?.handle === 'string' &&
   !!player.handle &&
   !staffSuspended(player) &&
-  (moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);
+  (discordGivesPowers(env)
+    ? player[GRANTED_MODERATOR] === true || holdsDiscordPosition(player, env, MODERATOR_POSITION)
+    : moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);
 
 /** SHADOW-FANG-MOD (2026-10-19, Mac: "Give the shadow fang title mod perms including ban"): THE TITLES THAT MODERATE -
  *  their holders may do everything canModerate opens (mute, ban, unban, strikes, the reports' queue, a case's buttons),
@@ -456,6 +613,7 @@ export function titlesHeld(player, env) {
   if (!held.includes('founder') && isNamedFounder(player, env)) held.push('founder'); // FOUNDER5: or by name
   if (isDeveloper(player, env)) held.push('developer');
   if (isModerator(player, env)) held.push('moderator'); // held only while they moderate, as the shield is
+  if (discordTester(player, env)) held.push(TESTER_TITLE); // held only while Discord says they test
   for (const t of Object.keys(TIER_LISTS)) if (holdsTier(t, player, env)) held.push(t); // TITLE-N
   // WB9g: AND THE BROKER'S - a title bought with Sigil Stones, held because the sale is recorded on the row (0037). A
   // guest row cannot buy one (accounts.js buyInsignia refuses it), so none is ever read off one.

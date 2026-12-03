@@ -292,8 +292,8 @@
   {
     "name": "DECOR1e-the-removal-refund-whole",
     "file": "src/scenes/decor/decorTool.js",
-    "old": "      back = r.hall ? 0 : decorRefund(paid);   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's\n      if (back > 0) deps.wallet?.().credit?.(back);\n    }",
-    "new": "      back = r.hall ? 0 : paid;   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's\n      if (back > 0) deps.wallet?.().credit?.(back);\n    }",
+    "old": "      back = r.hall ? 0 : decorRefund(paid);   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's",
+    "new": "      back = r.hall ? 0 : paid;   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's",
     "tests": [
       "test/systems/online/decor1e.test.js"
     ]
@@ -503,7 +503,7 @@
   {
     "name": "DECOR1e-the-house-hook-unwired",
     "file": "src/scenes/worldModes.js",
-    "old": "{ decorSold(interiorSceneName(mapId, k), region); removePermanentScene(",
+    "old": "{ decorSold(interiorSceneName(mapId, k), region, paid); removePermanentScene(",
     "new": "{ removePermanentScene(",
     "tests": [
       "test/systems/online/decor1e.test.js"
@@ -512,7 +512,7 @@
   {
     "name": "DECOR1e-the-ship-hook-unwired",
     "file": "src/scenes/worldModes.js",
-    "old": "          decorSold(interiorSceneName(SHIP_INTERIOR_MAP_IDS[ship], BUILDING_KEY_0), bankRegion());",
+    "old": "          decorSold(cabin, bankRegion(), roomSalePaid(cabin));",
     "new": "          void bankRegion;",
     "tests": [
       "test/systems/online/decor1e.test.js"
@@ -539,8 +539,8 @@
   {
     "name": "DECOR1e-the-sold-half-unread",
     "file": "src/scenes/worldModes.js",
-    "old": "    if (account && back > 0) account.accountGold += back;",
-    "new": "    if (account && back > 0) account.accountGold += 0;",
+    "old": "    if (paid == null && account && back > 0) account.accountGold += back;",
+    "new": "    if (paid == null && account && back > 0) account.accountGold += 0;",
     "tests": [
       "test/systems/online/decor1e.test.js"
     ]

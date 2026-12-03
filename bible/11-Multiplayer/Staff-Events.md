@@ -36,6 +36,27 @@ At most `STAFF_EVENTS_MAX` events run at once. A refused staging names its field
    last boss fell, and at each hand call, it calls the boss. The hub ends the event when the boss falls with "ends when
    it falls", or when every monster fell and no boss stands.
 
+**The game server's kills** (`src/net/eventKillLaw.js`, `server/src/eventKills.js`). The page asks the game server to
+hold each monster and the mini boss with the event's key (`ek`). The server tells each such kill to the character's
+home with the room the foe was stood in, so one chased over a cell's edge still counts. The relay's event door
+hands it to that cell, the event's (`staffEventKills`).
+
+The relay setting `eventKills` (`EVENT_KILLS`) chooses who credits: `page` (unset) the words above; `log` the words, with the kills counted beside them
+and each place that differs logged once; `server` the kills alone. Under `server` a word says who is here, its strike
+and that the boss stood; a monster's death moves the meter and its killer's count, and the mini boss falls by the
+server's own mark, on the health staff typed where they typed one. One account stands at most `EVENT_STANDING_MAX` of
+an event's foes, apart from its other foes (`game-server/src/restEncounters.js`).
+
+**A kill kept until its cell takes it** (`server/src/characterHome.js` `gsEvDoor`). A cell that does not take the
+kills it is handed is tried once more. Then the door answers that character's home as failed, so the game server
+keeps the kill in its feed and sends it again after its wait. The home applies nothing twice, and the ledger counts
+each kill once by its sequence. Until the cell takes it, the character's later events wait behind it.
+
+**A foe kept alive until it is held** (`src/scenes/gsEventTag.js` `eventHoldKept`). Where the game server holds
+foes, an event's own foe does not die on its page before the server holds it: before its first ask, while the ask
+is on its way, and in the gap after a new tag or a promotion lets it go. It stands on 1 health for at most
+`EVENT_HOLD_WAIT_MS`. A foe the server refused, or one that waited that long, is the page's to kill.
+
 **The game** (`src/systems/staffEvents.js`, `src/systems/raidingParties.js`). Each event runs as a raid of its own
 (key `s.<id>`): one player in the place runs it and stands its monsters, and the rest stand them as puppets. A town's
 event runs while the player is outdoors in its rect; an area's while on its pixel. Monsters come in packs of 3-5 mixed
@@ -85,6 +106,22 @@ invasion, 2 a dragon attack), `fm` (the invasion's family in `INVASION_FAMILIES`
 `/v1/dev/event` (`server-account/src/devEvents.js`): a developer alone (`isDeveloper`), the row stored and audited as
 `toybox-event`, the order pushed as any staff event's. A relay older than `TOYBOX_EVENT_RELAY_MIN` drops the fields: the client asks
 none there, and the service ends one the hub took without them (`event-relay-old`).
+
+**From the staff page.** `/v1/staff/event` `{ op: 'toybox', kind, city, family? }` stages one through the same
+staging (`server-account/src/toyboxStaging.js` `stageToyboxEvent`), so both doors stage alike. It takes an Admin's staff session, as every op
+there does, and its audit row is `toybox-event` on that session's key. The staff page's Events tab sends it
+(`Staff-Page.md`).
+
+**An Abyss Dungeon raised now.** `/v1/staff/event` `{ op: 'abyss', lane, region }` sends the order `op: 'abyss'`, `ev`
+its `{ ln, rg }` (`staffEventLaw.js` `staffAbyssAsk`). The hub raises it through its own director's record, save and
+fan (`server/src/staffWorld.js` `raiseAbyss`, `sdLaw.js` `sdStaffRise`): the next slot on that lane, now, with no
+rest, no province's turn and no cap to wait for. A region of -2 is the census's pick, as the director's own; -1 is the
+lane's great cities. The refusals are `event-abyss-standing` (409), and `event-abyss-lane` and `event-abyss-region`
+(400). The audit row is `abyss-start`, with the lane and region asked.
+
+**The world block.** The book's `look` also answers `w`: every other world event the hub can say
+(`server/src/staffWorld.js` `worldLook`), each part null where the hub could not read it. The law door hands it back
+beside the book.
 
 **Before it begins.** The hub's book says it to every player online. Every screen announces it on the World Events
 board as kind `invasion`, whatever the region (`src/systems/toybox/toyboxNews.js`). The Timers window counts to `go`
@@ -196,6 +233,7 @@ Expansion's Troll (`MonsterBase.mdb.csv` row 272); hand-to-hand still lands, as 
 - `src/net/staffEvent/staffEventLaw.js` - the event's shape, words and ledger, shared by service, relay and game
 - `src/net/staffEvent/staffEventReceipt.js` - the reward receipt
 - `server-account/src/staffEvents.js` - routes, rows, orders
+- `server-account/src/toyboxStaging.js` - the toybox's staging, both doors'
 - `server/src/staffEvents.js` - the hub's book, the cell's meter, the reward
 - `src/systems/staffEvents.js`, `src/systems/raidingParties.js` - the event as a raid, packs, boss placement
 - `src/systems/eliteFoes.js` - the mini boss's promotion and limits
@@ -204,28 +242,18 @@ Expansion's Troll (`MonsterBase.mdb.csv` row 272); hand-to-hand still lands, as 
 - `src/net/staffPlaces.js` - the place picker over the game's maps
 - `tools/eventKinds.mjs` - regenerates the panel's kind list from the game's registry
 - `test/server/staffevent_relay.test.js` - the relay's half
-- `src/net/staffEvent/toyboxEvent.js`, `server-account/src/devEvents.js`, `src/net/toyboxEvents.js` - a toybox event,
-  its route and its start
-- `src/net/invasion/invasionBrain.js`, `src/net/invasion/invasionWire.js`, `server/src/invasionFights.js` - an
-  invasion's fight, its words, and the cell that hosts it
-- `src/systems/toybox/` (`invasionRun.js`, `toyboxNews.js`, `toyboxMarks.js`, `toyboxCities.js`,
-  `localToyboxEvents.js`, `localInvasion.js`) - the boss's rise, laugh and fall; the news; the map and the timers; the
-  cities; offline
-- `src/net/invasion/invasionBlows.js` - the boss's phases and its blows' stamps
-- `src/scenes/invasionField.js`, `src/scenes/invasionBossHost.js`, `src/scenes/invasionMarks.js` - the cell's fight
-  drawn in the foe pool: its foes walked, struck through the cell, killed by its word; its blows drawn and landed
-- `src/ui/toybox/invasionHud.js`, `src/ui/toybox/invasionTracker.js` - the side panel and the boss's bar
-- `src/ui/eventMapMarks.js`, `src/ui/ink/inkMap.js` - an invasion's map mark, its words and its legend
-- `test/net/toyboxevent_law.test.js`, `test/server/toyboxevent_relay.test.js`, `test/systems/toyboxevent_run.test.js`,
-  `test/systems/toyboxcities.test.js`, `test/systems/toyboxevent_modoff.test.js`, `test/scenes/invasionbosshost.test.js`,
-  `test/net/invasion/invasion_brain.test.js`, `test/net/invasion/invasion_phases.test.js`,
-  `test/ui/invasionhud.test.js`, `test/systems/invasion_offline_hud.test.js`, `test/server/invasion_relay.test.js`
+- `test/server/staffeventtoybox.test.js` - the staff page's toybox op
+- `server/src/staffWorld.js` - the world block on the look, and an Abyss Dungeon raised now
+- `test/server/staffworld_relay.test.js` - the world block, the Abyss op, and the service's half of both
+- `test/server/eventkills_relay.test.js`, `test/server/gameserver_eventkills.test.js`, `test/scenes/gseventtag.test.js` -
+  the game server's kills, from the page's ask to the meter
 
 The Dwarven Dragon as a staff monster and an Admin's ride: `Dwarven-Dragon.md`.
 
 ## Open
 
-- A kill and a stand are the player's machine's word; a forged word can bring a boss early, never stage or end an event.
+- Under `page` and `log` a kill and a stand are the player's machine's word; a forged word can bring a boss early, never
+  stage or end an event. Under `server` the stand is still its word, and a mini boss's health where staff typed none.
 - If the runner changes while a boss is being stood, two may stand for one call.
 - An event past its end lapses at the hub's next touch.
 - A fighter who drops at the boss's fall can miss their receipt; spoils are spent once a receipt a device, not an account.

@@ -5,6 +5,7 @@
 // the catalysts it counted (own or bought, never loose - src/net/masterLaw.js MASTER_CATALYSTS), the roll's seed and
 // the signed record (net/productRecord.js MINT_V_MASTER). EVERY CLOCK IS AN ARGUMENT, as in accounts.js.
 import { mintId, overRate } from './accounts.js';
+import { claimBatch } from './stationVouchers.js';
 import { dice } from './unitRoll.js';
 import { signingKey } from './signing.js';
 import {
@@ -102,6 +103,7 @@ export async function masterWork(
   player,
   env,
   { character, recipe: id, lines, name = null, dye = null, rid } = {},
+  claim = null,
 ) {
   const { db, nowS, rand, subtle } = ctx;
   const refused = profAsks(player, { character, rid });
@@ -174,12 +176,14 @@ export async function masterWork(
       )
       .join(' OR ') || '0';
   const marked = maker !== null ? 1 : 0;
+  const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_masters', at: nowS }); // a held character's fee (stationVouchers.js)
   await db.batch([
+    ...sv.first,
     // THE DECISION: one a character a day (the row's UNIQUE day), every good and catalyst held as it is spent
     db
       .prepare(
         `INSERT OR IGNORE INTO prof_masters (player, rid, char_id, day, recipe, provenance, lines, seed, at, n)
-      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE ${held.join(' AND ')}`,
+      SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE ${held.join(' AND ')}${sv.held}`,
       )
       .bind(...binds),
     // the piece: its provenance, this account's, its signed record and its mark
@@ -244,6 +248,7 @@ export async function masterWork(
           binds: [s.key, s.in, rid, nonce],
         }),
       ),
+    ...sv.last,
   ]);
   const made = await db
     .prepare('SELECT * FROM prof_masters WHERE player = ?1 AND rid = ?2')

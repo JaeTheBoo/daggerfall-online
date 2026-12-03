@@ -51,6 +51,11 @@ an 8 x 8 city), rounded to the hundred and held to 5,000-250,000. A guild hall i
 refuses a price outside the range or off its hundreds. Imperial City buildings are priced by their plot's ground.
 Offline, the bank prices homes as Daggerfall does.
 
+**The bank online.** Each bank act is judged by the server, for any of Tamriel's 71 regions, and the gold moves in
+the Empire's account. The Empire lends a tenth of the classic cap, one loan a character, due a year of held time
+after it is taken. The bank sells no house online: a home is bought at its door. A ship is bought or sold only while
+the character sits in a town (`src/systems/bankActs.js`).
+
 ## Rules
 
 - **Influence, never control; assume infinite wealth; repairs are friction** (the economy's frame, confirmed by Mac).

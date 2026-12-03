@@ -481,9 +481,9 @@
   },
   {
     "name": "GEM2-the-floor-no-gem",
-    "file": "src/scenes/spoilsPool.js",
-    "old": "    ...gems,   // GEM2: the Warden's gem, after the card\n",
-    "new": "",
+    "file": "src/systems/gate/gateSpoils.js",
+    "old": "...card, ...gems, ember,",
+    "new": "...card, ember,",
     "tests": [
       "test/systems/item/wb5_gate_spoils.test.js"
     ]
@@ -545,8 +545,8 @@
   {
     "name": "GEM1-the-page-extract-shatters",
     "file": "src/ui/reforgeWindow.js",
-    "old": "        const done = deps.extractGem?.(it, at) ?? { ok: false, reason: 'not' };",
-    "new": "        const done = deps.unsetGem?.(it, at) ?? { ok: false, reason: 'not' };",
+    "old": "        craftSettled(deps.extractGem?.(it, at) ?? { ok: false, reason: 'not' }, (done) => {",
+    "new": "        craftSettled(deps.unsetGem?.(it, at) ?? { ok: false, reason: 'not' }, (done) => {",
     "tests": [
       "test/systems/loot20_sockets.test.js"
     ]
@@ -599,8 +599,8 @@
   {
     "name": "GEM3-the-gem-goes-nowhere",
     "file": "src/ui/enhanced/enhancedInventory.js",
-    "old": "          const r = setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });",
-    "new": "          const r = { ok: false, reason: 'not' };",
+    "old": ": setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });",
+    "new": ": { ok: false, reason: 'not' };",
     "tests": [
       "test/systems/gem1_sockets.test.js"
     ],

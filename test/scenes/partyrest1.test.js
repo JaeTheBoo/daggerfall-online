@@ -298,10 +298,10 @@ test('PARTY-REST2f (2026-09-20, per-request: "it also seems it cant initiate a n
 
 test('REST-VITALS1 (2026-09-20, per-request: "while healing fully you dont see your magica and health and fatigue so you dont know when its somewhat full you need to still track it. Make it visible again"): the resting screen shows the SAME Health/Fatigue/Magicka line ui/restWindow.js\'s own resting page already draws (restingLines()/its native counter draw both read deps.vitals()), reading the exact same shared deps.vitals() a mirror inherits unchanged from outdoorRestDeps - so a follower sees their own real numbers advancing too, not just the leader (mutants: the vitals line missing entirely; deps.vitals() never called, or called but not written into the line; a hand-rolled health/fatigue/magicka read instead of the shared deps.vitals() every OTHER skin and the classic window already agree on)', () => {
   const js = rd('src/ui/enhanced/enhancedRest.js');
-  assert.match(js, /const vit = deps\.vitals\?\.\(\);[\s\S]{0,700}?_restingRefs\.vitalsLine\.textContent = vit \? `Health \$\{vit\.health\}\/\$\{vit\.maxHealth\} {2}Fatigue \$\{vit\.fatigue\} {2}Magicka \$\{vit\.magicka\}` : '';/,
+  assert.match(js, /const vit = deps\.vitals\?\.\(\);[\s\S]{0,700}?_restingRefs\.vitalsLine\.textContent = vit \? restVitalsLine\(vit\) : '';/,
     'the exact same line shape restWindow.js\'s own restingLines()/native counter draw already use, read off deps.vitals() - never a separate health/fatigue/magicka read of its own; written by updateRestingDisplay (RESTFIX1), not rebuilt by restingCard on every tick');
   const rw = rd('src/ui/restWindow.js');
-  assert.match(rw, /lines\.push\(`Health \$\{v\.health\}\/\$\{v\.maxHealth\} {2}Fatigue \$\{v\.fatigue\} {2}Magicka \$\{v\.magicka\}`\);/,
+  assert.match(rw, /if \(v\) lines\.push\(restVitalsLine\(v\)\);/,
     'confirms the enhanced line matches classic\'s own wording exactly, not a close approximation');
   const css = rd('src/ui/enhanced/enhancedStyle.js');
   assert.match(css, /\.rest-shell \.vitals-line \{/);

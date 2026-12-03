@@ -272,7 +272,7 @@
   },
   {
     "name": "UNQUIET-health-per-rank",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "export const REVENANT_HEALTH_PER_RANK = 0.4;",
     "new": "export const REVENANT_HEALTH_PER_RANK = 0.25;",
     "tests": [
@@ -281,7 +281,7 @@
   },
   {
     "name": "UNQUIET-blows-per-rank",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "export const REVENANT_DAMAGE_PER_RANK = 0.15;",
     "new": "export const REVENANT_DAMAGE_PER_RANK = 0.1;",
     "tests": [
@@ -290,7 +290,7 @@
   },
   {
     "name": "UNQUIET-level-per-rank",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "export const REVENANT_LEVEL_PER_RANK = 3;",
     "new": "export const REVENANT_LEVEL_PER_RANK = 2;",
     "tests": [
@@ -686,7 +686,7 @@
   },
   {
     "name": "UNQUIET-wound-health-unread",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "const hm = wnd.health * (r.dread ? DREAD.HEALTH : 1);",
     "new": "const hm = (r.dread ? DREAD.HEALTH : 1);",
     "tests": [
@@ -695,7 +695,7 @@
   },
   {
     "name": "UNQUIET-wound-blows-unread",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "  if (wnd.blows !== 1) entity.damageScale *= wnd.blows;\n",
     "new": "",
     "tests": [
@@ -704,7 +704,7 @@
   },
   {
     "name": "UNQUIET-wound-speed-unread",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "  if (wnd.speed && entity.stats) entity.stats.speed = Math.max(0, (entity.stats.speed ?? 0) + wnd.speed);\n",
     "new": "",
     "tests": [
@@ -1047,7 +1047,7 @@
   },
   {
     "name": "UNQUIET-dread-health-unread",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "const hm = wnd.health * (r.dread ? DREAD.HEALTH : 1);",
     "new": "const hm = wnd.health;",
     "tests": [
@@ -1110,9 +1110,9 @@
   },
   {
     "name": "UNQUIET-dread-stand-health-unread",
-    "file": "src/systems/revenant/revenantFate.js",
-    "old": "  e.health = Math.max(\n    1,\n    Math.round(\n      (e.maxHealth || 1) * (r?.dread ? dreadStandHealth(f._stands, lastStandHealth(r.rank)) : lastStandHealth(r?.rank)),\n    ),\n  );",
-    "new": "  e.health = Math.max(1, Math.round((e.maxHealth || 1) * lastStandHealth(r?.rank)));",
+    "file": "src/systems/revenant/revenantSheet.js",
+    "old": "(dread ? dreadStandHealth(n, lastStandHealth(rank)) : lastStandHealth(rank))",
+    "new": "lastStandHealth(rank)",
     "tests": [
       "test/systems/revenant/unquiet.test.js"
     ]

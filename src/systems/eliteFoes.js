@@ -344,12 +344,29 @@ export const eliteSize = (entity) =>
 export const RAID_LEADER_SIZE = 1.5;
 /** Make a raid's leader of a fresh foe: an elite (its health, its blows, its drop - ELITE-FLOOR asked no level: the
  *  party's leader is no roll), larger, and called by its party's word (`name`, "Knight-Captain") - its traits are the
- *  caller's (systems/bossTraits.js). `own` false for a puppet (its owner's health, the record's `k`). Idempotent. */
-export function promoteRaidLeader(entity, { own = true, name = '' } = {}) {
+ *  caller's (systems/bossTraits.js). `own` false for a puppet (its owner's health, the record's `k`). Idempotent.
+ *  `loot` false where its body's list is rolled apart, as the game server rolls it. */
+export function promoteRaidLeader(entity, { own = true, name = '', loot = true } = {}) {
   if (!entity) return false;
   promoteEliteFoe(entity, { own, checkLevel: false });
   if (!entity.raidLeader) entity.raidLeader = { name: String(name ?? '') };
-  if (own) grantEliteLoot(entity, entity.level); // AUDIT WORLD-EVENTS L2-6: an elite's drop - the pool grants it at a stand that rolled the elite, and a leader is promoted after its stand (once, whichever came first)
+  if (own && loot) grantEliteLoot(entity, entity.level); // AUDIT WORLD-EVENTS L2-6: an elite's drop - the pool grants it at a stand that rolled the elite, and a leader is promoted after its stand (once, whichever came first)
+  return true;
+}
+
+/** How many times a raid leader's health the season's Colossus stands on. */
+export const COLOSSUS_HEALTH = 3;
+/** Make the season's Colossus of a fresh foe: a raid's leader, COLOSSUS_HEALTH times as hale. Its three traits are
+ *  the caller's. `own` and `loot` as a raid leader's. Idempotent. */
+export function promoteColossus(entity, { own = true, name = '', loot = true } = {}) {
+  if (!promoteRaidLeader(entity, { own, name, loot }) || entity.colossus) return !!entity;
+  entity.colossus = true;
+  if (own) {
+    entity.maxHealth = Math.max(1, Math.round((entity.maxHealth ?? 1) * COLOSSUS_HEALTH));
+    entity.health = entity.maxHealth;
+    // what was stood on the kind's own health, which its poise reads
+    entity.healthMult = (entity.healthMult ?? 1) * COLOSSUS_HEALTH;
+  }
   return true;
 }
 
@@ -386,17 +403,24 @@ export const staffBossHit = (damage, maxHealth, fighters) =>
     damage,
     Math.max(1, Math.round(((maxHealth > 0 ? maxHealth : 1) * STAFF_BOSS_HIT_SHARE) / Math.max(1, fighters))),
   );
+/** One blow of `damage` on a mini boss as its health takes it: a spell's at STAFF_BOSS_SPELL_TAKEN, then the hit
+ *  held to its share among the `fighters` on it. */
+export function staffBossTaken(damage, maxHealth, fighters, spell = false) {
+  if (!(damage > 0)) return damage;
+  return staffBossHit(spell ? Math.max(1, Math.round(damage * STAFF_BOSS_SPELL_TAKEN)) : damage, maxHealth, fighters);
+}
 /** Is this entity a staff event's mini boss? */
 export const isStaffBoss = (entity) => !!entity?.staffBoss;
 /**
  * Make a freshly built foe a staff event's mini boss: an elite (the flag, the blows, the drop), `healthX` times its health
  * (staff's pick on the start form, 1-100; STAFF_BOSS_HEALTH_MULT unset) or BOSS-HP's `hp`, the exact health staff typed (it
  * wins; 0 none), at `sizePct` of its kind's size, held to the Troll's Silver and armour (BOSS-HARD), and an event's own foe (`eventFoe`: it never rises). `own` false for a puppet - its maximum is its owner's word (the record's `k`). Idempotent.
- * @param {any} entity @param {{ own?: boolean, sizePct?: number, healthX?: number, hp?: number, level?: number }} [o]
+ * `loot` false where its body's list is rolled apart, as the game server rolls it.
+ * @param {any} entity @param {{ own?: boolean, sizePct?: number, healthX?: number, hp?: number, level?: number, loot?: boolean }} [o]
  */
 export function promoteStaffBoss(
   entity,
-  { own = true, sizePct = 200, healthX = STAFF_BOSS_HEALTH_MULT, hp = 0, level } = {},
+  { own = true, sizePct = 200, healthX = STAFF_BOSS_HEALTH_MULT, hp = 0, level, loot = true } = {},
 ) {
   if (!entity || entity.staffBoss) return !!entity;
   entity.staffBoss = { size: Math.max(1.5, Math.min(3, sizePct / 100)) };
@@ -420,7 +444,7 @@ export function promoteStaffBoss(
   entity.minMetalToHit = Math.max(entity.minMetalToHit ?? -1, STAFF_BOSS_MIN_METAL);
   entity.armorValues = Array.from({ length: 7 }, (_, i) => Math.min(entity.armorValues?.[i] ?? 100, STAFF_BOSS_ARMOR));
   entity.armor = Math.min(entity.armor ?? 100, STAFF_BOSS_ARMOR);
-  if (own) grantEliteLoot(entity, level ?? entity.level);
+  if (own && loot) grantEliteLoot(entity, level ?? entity.level);
   return true;
 }
 

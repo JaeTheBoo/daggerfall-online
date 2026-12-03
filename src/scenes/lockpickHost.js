@@ -25,6 +25,7 @@
 import { createLockpickAct } from '../systems/lockpick/lockpickAct.js';
 import { lockSeed, lockBand } from '../systems/lockpick/lockpickLaw.js';
 import { lockpickCount, spendLockpick } from '../systems/lockpick/lockpickItem.js';
+import { lockOpened } from '../systems/lockpick/lockpickHeard.js';
 import { createLockEar } from '../systems/lockpick/lockpickSounds.js';
 import { createLockpickOverlay } from '../ui/lockpickDoor.js';
 import {
@@ -110,6 +111,7 @@ export function createLockpickHost({
       });
       ear ??= createLockEar({ audio });
       let opened = false;
+      let snaps = 0;
       const ov = overlay({
         act,
         what,
@@ -125,11 +127,14 @@ export function createLockpickHost({
           if (a === 'break') {
             spendLockpick(player);
             tallySkill(player, SKILLS.Lockpicking, 1); // TallySkill(Lockpicking, 1) - an attempt, ended by a snap
+            snaps++;
             changed();
             if (lockpickCount(player?.items) < 1) ov?.out?.();
           } else if (a === 'open') {
             opened = true;
             tallySkill(player, SKILLS.Lockpicking, 1); // ...or by the lock opening
+            // Heard before the success tail sends the door's record, so the game server has the snaps when the lock comes off
+            lockOpened({ key, snaps });
             setTimeout(() => ov?.shut?.(), OPEN_HOLD_MS);
           }
         },

@@ -608,7 +608,7 @@ export function createHandheldTorches({
       : [centre[0] + fwd[0], centre[1] + fwd[1], centre[2] + fwd[2]];
     d = col?.raycast?.(at, [0, -1, 0], DROP_DOWN_CAST);
     at = Number.isFinite(d) ? [at[0], at[1] - d, at[2]] : [at[0], at[1] - 1, at[2]];
-    torches()?.spawnLightSource(item.templateIndex, at, (item.currentCondition ?? 0) * SECONDS_PER_CONDITION);
+    torches()?.spawnLightSource(item.templateIndex, at, (item.currentCondition ?? 0) * SECONDS_PER_CONDITION, item);
     if (item === light()) setLight(null);
     removeFromPack(item);
     say(MESSAGES.drop + torchItemWords(item));
@@ -635,6 +635,7 @@ export function createHandheldTorches({
       cam?.forward ?? [0, 0, 1],
       strength,
       getFreeHand(),
+      item,
     );
     if (item === light()) setLight(null);
     removeFromPack(item);

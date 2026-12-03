@@ -317,6 +317,8 @@ export const isDispelMagic = (e) => e.type === 6 && classicSub(e) === 0;
  *  water mark for exactly that. */
 let _bundleSeq = 0;
 export const seedBundleSeq = (n) => { _bundleSeq = Math.max(_bundleSeq, n | 0); };
+/** A bundle id for an entry made outside a cast (servedSpell.js): the same run of numbers as a cast's. */
+export const newBundleId = () => ++_bundleSeq;
 /** X8: Pacify's four variants (33,0..3) and Charm (34,255). The
  *  subType IS PacifyEffect's variantIndex, and the order is the
  *  SetVariantProperties call order (:70-73), not alphabetical. */
@@ -434,7 +436,9 @@ export const isSilencedEffect = (entity) => hasActiveEffect(entity, 'silenced');
  *  FreeAction frees the entity NOW, and if FreeAction expires while
  *  the paralysis still has rounds, the paralysis RESUMES. */
 export const entityIsParalyzed = (entity) =>
-  hasActiveEffect(entity, 'paralyze') && !isImmuneToParalysis(entity);
+  hasActiveEffect(entity, 'paralyze') && (!isImmuneToParalysis(entity) || servedHolds(entity, 'paralyze'));
+/** Whether a game server holds `entity` under an effect of `kind` (servedSpell.js): its word stands over this page's own wards. */
+const servedHolds = (entity, kind) => !!entity.activeEffects?.some((a) => a.served && a.kind === kind && !a.ended);
 
 export const isHealHealth = (e) => e.type === 10 && e.subType === 8;
 export const isDamageHealth = (e) => e.type === 4 && e.subType === 0;
@@ -724,7 +728,7 @@ function runEffectRound(a, target, sinks, rolls) {
     // when the player cast it (no caster is the player, hostMagic's `!caster` law). A round sink bills nobody else.
     // DUEL1: and the entry's duel tag rides along - a duel's damage over time (bundleDuel) stops at the duel's floor
     if (n > 0 && target?.isPlayer && a.caster && !a.caster.isPlayer) markPlayerHarm(a.caster);   // REVENANT-HARM: the round that may be the death is its caster's
-    if (n > 0 && sinks.hurt) sinks.hurt(n, { fromPlayer: !a.caster || !!a.caster.isPlayer, bundleDuel: !!a.bundleDuel, round: true, element: a.element ?? null });   // TELL1: a round, not a landing - it weighs nothing on a wind-up's poise; BOSS-TRAITS: its element (a resistance reads it)
+    if (n > 0 && sinks.hurt) sinks.hurt(n, { fromPlayer: !a.caster || !!a.caster.isPlayer, caster: a.caster ?? null, bundleDuel: !!a.bundleDuel, round: true, element: a.element ?? null });   // TELL1: a round, not a landing - it weighs nothing on a wind-up's poise; BOSS-TRAITS: its element (a resistance reads it); `caster` the effect's own, whose blow it is
     // RVN1 (Feud-Arc.md section 12): MY round on a foe goes in its fight's ledger by its element (the provenance law
     // above - no caster is mine; a peer's stand-in, a foe's, never)
     if (n > 0 && target && !target.isPlayer && (!a.caster || (a.caster.isPlayer && !a.caster.peer))) noteFeudHarm(target, elementFeudClass(a.element), n);
@@ -1018,7 +1022,8 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
       // already covers it - a CasterOnly spell has caster === target.
       if (ctx.bypassSavingThrows !== true && reflectedCount === 0 && caster.entity !== target) {
         const fc = spellReflectionChance(target);
-        if (fc > 0 && dice100(fc, rolls())) {
+        // A game server that runs the caster rolls the reflection itself, and its verdict stands in this roll.
+        if (fc > 0 && (ctx.reflectVerdict ?? dice100(fc, rolls()))) {
           reflectedCount++;                        // sourceBundle.IncrementReflectionCount()
           out.reflected = (out.reflected ?? 0) + 1;
           continue;
@@ -1988,6 +1993,8 @@ export function tickActiveEffects(entity, sinks, rolls = Math.random) {
   if (!list || !list.length) return;
   const refires = [];
   entity.activeEffects = list.filter((a) => {
+    // a marker of what a game server holds on this entity: its rounds are the server's, and none runs here
+    if (a.served) return !a.ended;
     // E2: an ITEM-PINNED entry (a held bundle's) is "always ticked" -
     // DoMagicRound :1733 `RoundsRemaining > 0 || fromEquippedItem !=
     // null` runs it whatever its rounds say, and :1739 keeps the

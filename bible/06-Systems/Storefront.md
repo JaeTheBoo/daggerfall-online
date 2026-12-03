@@ -59,7 +59,9 @@ wire of its own: each screen lays a rider's look from its token (`src/systems/ho
 use the kill effects' engine (`src/systems/horse/mountFx.js`). A look is always laid over the game's own horse, never
 over a picture the player replaced (`10-UI/Replacements.md`).
 
-**Name visuals.** Three titles on animated plates (`src/ui/titleFlame.js`), and the bundle glyphs.
+**Name visuals.** Three titles on animated plates (`src/ui/titleFlame.js`), and the bundle glyphs. Each plate style is
+its own painter (`PLATE_PAINTERS`). The lightning style is not sold: it is The Prototype's, the QA Testers' title
+(`Accounts-And-Cloud-Saves-Arc.md`, The QA Testers' title).
 
 **The window** (`src/ui/enhanced/enhancedShop.js`). The cosmetic note, then the carousel: a featured ware large
 and live, turning every `CAROUSEL_TURN_MS` (8 s), never while pointed at, focused, paused, out of sight or under reduced

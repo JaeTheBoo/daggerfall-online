@@ -1,0 +1,56 @@
+[
+  {
+    "name": "ARENAPVP-the-queue-not-shut",
+    "file": "server/src/index.js",
+    "old": "      if (arenaQueueShut(this)) { this._arenaSend(ws, { k: 'qx', m: 'pvp shut' }); return; }\n",
+    "new": "",
+    "tests": [
+      "test/net/arena/arena_pvpshut.test.js"
+    ]
+  },
+  {
+    "name": "ARENAPVP-a-kept-queue-paired",
+    "file": "server/src/index.js",
+    "old": "    if (arenaQueueShut(this)) for (const e of H.q.splice(0)) this._arenaTell(e.sub, { k: 'qx', m: 'pvp shut' });\n",
+    "new": "",
+    "tests": [
+      "test/net/arena/arena_pvpshut.test.js"
+    ]
+  },
+  {
+    "name": "ARENAPVP-the-sessions-not-shut",
+    "file": "server/src/index.js",
+    "old": "      if (arenaSessionsShut(this)) { no('pvp shut'); return; }\n",
+    "new": "",
+    "tests": [
+      "test/net/arena/arena_pvpshut.test.js"
+    ]
+  },
+  {
+    "name": "ARENAPVP-queue-shuts-sessions",
+    "file": "server/src/arenaPvp.js",
+    "old": "export const arenaSessionsShut = (room) => modeOf(room) === 'closed';",
+    "new": "export const arenaSessionsShut = (room) => arenaQueueShut(room);",
+    "tests": [
+      "test/net/arena/arena_pvpshut.test.js"
+    ]
+  },
+  {
+    "name": "ARENAPVP-an-unknown-word-shuts",
+    "file": "server/src/arenaPvp.js",
+    "old": "export const arenaQueueShut = (room) => ARENA_PVP_MODES.includes(/** @type {string} */ (modeOf(room)));",
+    "new": "export const arenaQueueShut = (room) => !!modeOf(room);",
+    "tests": [
+      "test/net/arena/arena_pvpshut.test.js"
+    ]
+  },
+  {
+    "name": "ARENAPVP-the-var-over-the-hub",
+    "file": "server/src/arenaPvp.js",
+    "old": "const modeOf = (room) => relayCfgValue(room?._relayCfg, room?.env, 'arenaPvp');",
+    "new": "const modeOf = (room) => relayCfgValue(null, room?.env, 'arenaPvp');",
+    "tests": [
+      "test/net/arena/arena_pvpshut.test.js"
+    ]
+  }
+]

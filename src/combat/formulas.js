@@ -597,7 +597,7 @@ export function damageEquipment(attacker, target, damage, weapon, struckBodyPart
   }
 }
 
-export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabChance = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1 } = {}) {
+export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabChance = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
   if (!attacker || !target) return 0;
   // HAND-WRAPS (bible/05-Combat/Hand-Wraps.md): the Hand Wraps' blow is the fists' - either core, the report and the
   // listeners see no weapon. What the wraps carry rides beside it: their lines (`wraps`, to the blow modifiers and the
@@ -769,12 +769,10 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // the clamped value, whatever the hit rolled.
   damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
   }   // PCO1: the stock core ends here; the tail is the callers' law
-  // ELITE DUNGEONS: an elite foe's blows land at `damageScale` times (scenes/dungeonContext.js
-  // applyEliteScaling). After either core - stock or a mod's override - so the multiplier holds
+  // ELITE DUNGEONS: an elite foe's blows land at `damageScale` times (systems/dungeon/foeMarks.js
+  // wearDungeonMarks). After either core - stock or a mod's override - so the multiplier holds
   // whichever formula rolled the hit; the concealment break and the HUD below see the real number.
-  if (!attacker.isPlayer && damage > 0 && Number.isFinite(attacker.damageScale) && attacker.damageScale !== 1) {
-    damage = Math.max(1, Math.round(damage * attacker.damageScale));
-  }
+  damage = foeDamageScaled(attacker, damage);
   // SOFTCAP1: MENTOR MODE at the same tail - a mentored player's weapon lands
   // at its gear scale, and a mentored player takes blows as if carrying the
   // mentored health pool (mentorMode.js: rawMax / mentoredMax). Both are 1
@@ -850,10 +848,35 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // dead innocent, and it sat past the ineffective-material early return, so
   // a vampire's iron blade on a ghost never fed. worldTick.js's
   // playerWeaponHitEntity is the one dispatcher; the strike sites call it.
+  onStruckPart?.(struckPart);
+  tellPlayerStruck(attacker, target, damage, struckPart);
+  // AUDIT SET M2: MY BLOW, LANDED - every named strike listener told the blow's FINAL damage at a foe (after either
+  // core's crits, materials and armour, which PCAAO's apply after the blow modifiers), so a power that shares the blow
+  // (Ruhn's Cleave) shares what landed, never the number before the struck foe's own armour took its part
+  if (attacker.isPlayer && !attacker.peer && !target.isPlayer && damage > 0) {
+    const info = { backstab: notes.backstab, blow: whole, wraps };   // HAND-WRAPS: the wraps of a fist's blow, for their lines   // RVN1: and whether it was a backstab (the fight's ledger, systems/feudLedger.js); AUDIT 2: whether it counts whole for a per-blow charge
+    for (const fn of _playerStrikeListeners.values()) { try { fn(attacker, target, damage, weapon, info); } catch { /* a set is not the blow's problem */ } }
+  }
+  return report(damage);
+}
+
+/** A foe's blow at `damage` times its own scale (an elite's, a champion's, a place's or a hero's threat): at least 1
+ *  for a blow that hurt. A blow rolled elsewhere is scaled here too, at the same point. */
+export function foeDamageScaled(attacker, damage) {
+  if (attacker?.isPlayer || !(damage > 0) || !Number.isFinite(attacker?.damageScale) || attacker.damageScale === 1) return damage;
+  return Math.max(1, Math.round(damage * attacker.damageScale));
+}
+
+/**
+ * A foe's blow at the player, told to what listens for one: the formula's tail tells each blow it rolls, and a blow
+ * rolled elsewhere (the game server's) is told here too. The struck mark it leaves is what the player's door reads as
+ * a foe's blow. `struckPart` is the body part the blow found, or -1 for none known.
+ */
+export function tellPlayerStruck(attacker, target, damage, struckPart = -1) {
   // V3: the Ring of Namira, at DFU's own dispatch site - the tail of
   // CalculateAttackDamage when an ENEMY damages the PLAYER
-  // (FormulaHelper.cs:702-719). The same registered-hook shape as
-  // above: artifactEffects imports this file's savingThrow chain, so
+  // (FormulaHelper.cs:702-719). The formula's registered-hook shape:
+  // artifactEffects imports this file's savingThrow chain, so
   // a direct import here would close a cycle; worldTick registers.
   if (target?.isPlayer && !attacker.isPlayer && damage > 0) {
     _playerStruckHook?.(attacker, target, damage);
@@ -870,14 +893,6 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   if (target?.isPlayer && !attacker.isPlayer) {
     _attackOnPlayerHook?.(attacker, target, damage, struckPart);
   }
-  // AUDIT SET M2: MY BLOW, LANDED - every named strike listener told the blow's FINAL damage at a foe (after either
-  // core's crits, materials and armour, which PCAAO's apply after the blow modifiers), so a power that shares the blow
-  // (Ruhn's Cleave) shares what landed, never the number before the struck foe's own armour took its part
-  if (attacker.isPlayer && !attacker.peer && !target.isPlayer && damage > 0) {
-    const info = { backstab: notes.backstab, blow: whole, wraps };   // HAND-WRAPS: the wraps of a fist's blow, for their lines   // RVN1: and whether it was a backstab (the fight's ledger, systems/feudLedger.js); AUDIT 2: whether it counts whole for a per-blow charge
-    for (const fn of _playerStrikeListeners.values()) { try { fn(attacker, target, damage, weapon, info); } catch { /* a set is not the blow's problem */ } }
-  }
-  return report(damage);
 }
 
 let _playerAttackHook = null;

@@ -112,8 +112,8 @@
   {
     "name": "STAND-IN-WHOLE-the-claim-clipped",
     "file": "src/scenes/gate/standInSpell.js",
-    "old": "    const went = land(body, dealt, HIT_KINDS.Spell);",
-    "new": "    const went = land(body, shown, HIT_KINDS.Spell);",
+    "old": "    const went = namingSpell(sp, player.spells, () => land(body, dealt, HIT_KINDS.Spell), caster?.cast);",
+    "new": "    const went = namingSpell(sp, player.spells, () => land(body, shown, HIT_KINDS.Spell), caster?.cast);",
     "tests": [
       "test/net/gate/fb1019f_standinwhole.test.js"
     ],

@@ -308,8 +308,8 @@
   {
     "name": "ARROW-LODGE-always",
     "file": "src/combat/arrowFlight.js",
-    "old": "&& !m.summoned && rolls() < ARROW_LODGE_CHANCE) {",
-    "new": "&& !m.summoned) {",
+    "old": "&& !shaft.summoned && rolls() < ARROW_LODGE_CHANCE) {",
+    "new": "&& !shaft.summoned) {",
     "tests": [
       "test/systems/arrowsupply.test.js"
     ]
@@ -326,7 +326,7 @@
   {
     "name": "ARROW-LODGE-the-conjured-lodged",
     "file": "src/combat/arrowFlight.js",
-    "old": "&& !m.summoned && rolls() < ARROW_LODGE_CHANCE) {",
+    "old": "&& !shaft.summoned && rolls() < ARROW_LODGE_CHANCE) {",
     "new": "&& rolls() < ARROW_LODGE_CHANCE) {",
     "tests": [
       "test/systems/arrowsupply.test.js"

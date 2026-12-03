@@ -92,8 +92,8 @@
   {
     "name": "REALM-GZIP-the-first-save-read-unopened",
     "file": "server-account/src/realm.js",
-    "old": "  const text = await saveTextOf(new Uint8Array(body), REALM_TEXT_MAX_BYTES);",
-    "new": "  const text = new TextDecoder().decode(body);",
+    "old": "  const text = await saveTextOf(raw, REALM_TEXT_MAX_BYTES);",
+    "new": "  const text = new TextDecoder().decode(raw);",
     "tests": [
       "test/net/realm_gzip.test.js"
     ]
@@ -101,8 +101,8 @@
   {
     "name": "REALM-GZIP-the-first-save-opened-unbounded",
     "file": "server-account/src/realm.js",
-    "old": "  const text = await saveTextOf(new Uint8Array(body), REALM_TEXT_MAX_BYTES);",
-    "new": "  const text = await saveTextOf(new Uint8Array(body), Infinity);",
+    "old": "  const text = await saveTextOf(raw, REALM_TEXT_MAX_BYTES);",
+    "new": "  const text = await saveTextOf(raw, Infinity);",
     "tests": [
       "test/net/realm_gzip.test.js"
     ]

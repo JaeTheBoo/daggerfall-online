@@ -19,7 +19,8 @@ import { normalizeCode } from '../../systems/dialogShortcuts.js';   // AUDIT PAR
 import { getBinding } from '../../systems/inputActions.js';
 import { bindings } from '../input.js';   // B5: the live InputManager registry, as restWindow.js reads it
 import { localizedText } from '../../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
-import { restClockLine } from '../restWindow.js';   // AUDIT LIVED1 O (U3): the classic window's clock line, one home for its words
+import { restClockLine, restVital, restVitalsLine } from '../restWindow.js';   // AUDIT LIVED1 O (U3): the classic window's clock line, one home for its words
+import { loiterDone } from '../../systems/loiterHome.js';
 import { REST_ACT_TEXT, ambushNight, actAtChannelEnd, channelBroken, channelHealTick, campNightStep } from '../../systems/rest/restAct.js';   // REST1: the act's words   // AUDIT REST-PARTY A2: and the night it runs
 
 const el = (tag, cls, text) => {
@@ -120,6 +121,7 @@ export function mountEnhancedRest(hostEl, deps, ignoreAllocatedBed = false) {
   overlay._end = (result) => {
     deps.camp?.settle?.();   // CAMP-ROLL: an act that ended with no night heard is no camp's roller any more (restWindow.js _end)
     if (result.rentExpired) deps.onRentExpired?.();
+    if (overlay.mode === 'loiter' && !result.died) void loiterDone(overlay.session?.totalHours ?? 0);   // told to the home, as restWindow.js tells it
     if (overlay.mode !== 'loiter' && (overlay.session?.totalHours ?? 0) >= 6) deps.onNightSlept?.();   // REST2: a night slept spends your own camp's charge, as restWindow.js
     overlay._endLines = result.text ? [result.text, ...(result.extra ? [result.extra] : [])] : (deps.endLines?.(result.textId) ?? ['You wake up.']);   // REST1: a short rest says when a night may pass again
     if (result.died || !overlay._endLines?.length) { close(); deps.onRestFinished?.(); return; }
@@ -423,7 +425,7 @@ export function mountEnhancedRest(hostEl, deps, ignoreAllocatedBed = false) {
     // AUDIT PARTY-REST: until-healed's meter is the health itself (the session never counts its hours down)
     const frac = overlay.mode === 'full' ? ((vit?.maxHealth ?? 0) > 0 ? (vit.health ?? 0) / vit.maxHealth : 0) : done / total;
     _restingRefs.fill.style.width = `${Math.max(0, Math.min(100, frac * 100))}%`;
-    _restingRefs.vitalsLine.textContent = vit ? `Health ${vit.health}/${vit.maxHealth}  Fatigue ${vit.fatigue}  Magicka ${vit.magicka}` : '';
+    _restingRefs.vitalsLine.textContent = vit ? restVitalsLine(vit) : '';
     if (vit && isEnhancedPlus()) _restingRefs.vitalsLine.replaceChildren(...plusVitals(vit));   // PLUS6: the same three numbers as three readouts under Plus
     const wm = deps.sharedMinutes?.();   // null offline: no line, DFU's screen
     _restingRefs.clockLine.textContent = Number.isFinite(wm) ? restClockLine(wm, { loiter: overlay.mode === 'loiter' }) : '';   // AUDIT LIVED1 O
@@ -431,7 +433,7 @@ export function mountEnhancedRest(hostEl, deps, ignoreAllocatedBed = false) {
 
   /** PLUS6: the resting line's three numbers, one readout each. */
   function plusVitals(vit) {
-    return [['Health', `${vit.health}/${vit.maxHealth}`], ['Fatigue', vit.fatigue], ['Magicka', vit.magicka]].map(([k, v]) => {
+    return [['Health', `${restVital(vit.health)}/${restVital(vit.maxHealth)}`], ['Fatigue', restVital(vit.fatigue)], ['Magicka', restVital(vit.magicka)]].map(([k, v]) => {
       const b = el('span', 'rv');
       b.append(el('span', 'rv-k', k), el('span', 'rv-v', String(v)));
       return b;

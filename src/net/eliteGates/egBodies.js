@@ -488,6 +488,19 @@ export function egStrikeTurned(view, b, x, y, z, now = 0, spec = null) {
 }
 
 /**
+ * Whether a blow of kind `r` on body `i` from `pose` would reach it now, by egHitBody's law and spending nothing: a body
+ * standing, no friend, hidden or warded, within reach from the fight floor and on its storey. Asked before the game
+ * server rolls the blow, so a blow it refuses is never rolled.
+ */
+export function egBodyReaches(F, spec, i, r, pose, now) {
+  const b = Number.isSafeInteger(i) ? egBodyById(F, i) : null;
+  if (!b || !(b.hp > 0) || egHas(b, EG_FL.friend) || egHas(b, EG_FL.hidden) || egHas(b, EG_FL.ward)) return false;
+  if (!pose || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) return false;
+  const [bx, bz] = egBodyAt(b, now);
+  if (egOutOfReach(spec, pose.x, pose.y, pose.z, b, bx, bz) || egStoreyApart(F.view ?? spec, pose.x, pose.y, pose.z, bx, b.y, bz, r === HIT_KINDS.Melee)) return false;
+  return r !== HIT_KINDS.Melee || dist(pose.x, pose.z, bx, bz) - (b.r ?? 0.6) <= MELEE_REACH + POSE_SLACK;
+}
+/**
  * A BLOW ON A BODY from member purse `p` (the gate's: level, blow rate, bucket), standing at `pose` (the hall's frame),
  * of kind `r`, claiming `d` on body `i`, times `mult` (a stun's, a flank's - before the caps: the bucket still decides
  * what lands): the gate's hand and purse, a melee blow within MELEE_REACH of its body, from the fight floor - or, for a

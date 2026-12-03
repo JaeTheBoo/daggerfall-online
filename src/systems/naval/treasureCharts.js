@@ -14,6 +14,7 @@
 import { mulberry32 } from '../../combat/blood/bloodArt.js';
 import { registerCustomTemplates, setItemFields, mintCondition } from '../item/itemTemplates.js';
 import { siteFor, compassWords, leaguesWords } from './harbourBoard.js';
+import { CHART_SITE } from './cacheGold.js';
 
 /** The chart's template index - after the exchange's goods (tradeGoods.js GOODS_TEMPLATE 1331..1341). */
 export const CHART_TEMPLATE = 1342;
@@ -46,10 +47,7 @@ export const CHART_SALT = 0xc4a27;
 export const CHART_CHANCE = Object.freeze({ pirate: 0.08, deep: 0.18, flagship: 0.6 });
 /** A cache lies this many map pixels off its port. */
 export const CHART_PX = Object.freeze({ near: 6, far: 14 });
-/** A cache's gold: this, and this a level of the captain's. */
-export const CACHE_GOLD = Object.freeze({ base: 250, level: 60 });
-/** A cache's site's id: `chart:<seed>`. */
-export const CHART_SITE = 'chart:';
+export { CACHE_GOLD, CHART_SITE, cacheGold } from './cacheGold.js';
 /** AUDIT CAPTAIN'S SEA B6: a chart draws its port again on its own stream this many times while the port drawn has no
  *  open water for a cache (one chart in five was a dud for good - a port inland, or its water past the drawn reach). */
 export const CHART_PORT_TRIES = 32;
@@ -101,10 +99,4 @@ export function chartSite(seed, ports, seaAt) {
     return { id: `${CHART_SITE}${seed >>> 0}`, seed: seed >>> 0, px: site.px, py: site.py, near: port.name, words };
   }
   return null;
-}
-
-/** A cache's gold for a captain of `level`, off its seed (within a fifth either way). */
-export function cacheGold(seed, level) {
-  const r = mulberry32(((seed >>> 0) ^ 0xca5e) >>> 0);
-  return Math.round((CACHE_GOLD.base + CACHE_GOLD.level * Math.max(1, level | 0)) * (0.8 + 0.4 * r()));
 }

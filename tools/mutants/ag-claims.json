@@ -1,0 +1,1541 @@
+[
+  {
+    "name": "AGC-1-a-source-nobody-named-pays-fifty",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  misc: { cap: () => 0, life: null },",
+    "new": "  misc: { cap: () => 50, life: null },",
+    "tests": [
+      "test/server/claims_purse.test.js"
+    ]
+  },
+  {
+    "name": "AGC-2-creations-purses-are-three-starts",
+    "file": "src/systems/gainGate.js",
+    "old": "  const same = lone ? g.queue.find((c) => c.k === kind && !sent.has(c)) : null;",
+    "new": "  const same = null;",
+    "tests": [
+      "test/server/claims_birth.test.js"
+    ]
+  },
+  {
+    "name": "AGC-3-a-sent-start-takes-more-gold",
+    "file": "src/systems/gainGate.js",
+    "old": "    for (const c of cs) sent.add(c);\n",
+    "new": "\n",
+    "tests": [
+      "test/server/claims_birth.test.js"
+    ]
+  },
+  {
+    "name": "AGC-4-a-start-pays-twenty-thousand",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  start: { cap: () => 0, life: 0, lone: true, soft: true },",
+    "new": "  start: { cap: () => 20_000, life: 0, lone: true, soft: true },",
+    "tests": [
+      "test/server/claims_birth.test.js"
+    ]
+  },
+  {
+    "name": "AGC-5-a-quest-pays-with-no-step-seen",
+    "file": "src/net/realm/questBook.js",
+    "old": "  return !steps || steps.some((term) => term.every(atom));",
+    "new": "  return true;",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-6-one-kill-is-every-takes",
+    "file": "src/net/realm/questBook.js",
+    "old": "    t: (b.t ?? []).map((take, i) => (i === at ? { ...take, kt: [...(take.kt ?? []), t] } : take)),",
+    "new": "    t: (b.t ?? []).map((take) => ((take.fo ?? []).includes(t) ? { ...take, kt: [...(take.kt ?? []), t] } : take)),",
+    "tests": [
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-7-quest-gold-is-paid-half-again",
+    "file": "src/net/realm/questBook.js",
+    "old": "export const QUEST_GOLD_FACTOR = 1;",
+    "new": "export const QUEST_GOLD_FACTOR = 1.5;",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-8-a-quests-piece-is-proved-before-its-steps",
+    "file": "server/src/homeQuests.js",
+    "old": "    if (take && k && !log && !questStepsDone(take, k.sym, rooms)) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-9-the-game-servers-kill-is-not-heard",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'kill' && ev.nb !== 1 && Number.isSafeInteger(ev.t)) killed.push(ev.t);",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-10-a-pile-gives-gold-the-home-let-in-unproved",
+    "file": "server/src/characterHome.js",
+    "old": "      if (handOverSaid(why, gate, h.id)) return { ok: false };",
+    "new": "",
+    "tests": [
+      "test/server/claims_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-11-a-trade-hands-on-what-was-forged",
+    "file": "server-account/src/realmTrade.js",
+    "old": "  const unproved = handOverRefused(saveA, s.a, handOver, t.a_char) ?? handOverRefused(saveB, s.b, handOver, id);",
+    "new": "  const unproved = null;",
+    "tests": [
+      "test/server/claims_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-12-a-taker-is-paid-more-than-was-put-down",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  if (!Number.isSafeInteger(n) || n <= 0 || have < n) return { book: claimBookOf(b), ok: false };",
+    "new": "  if (!Number.isSafeInteger(n) || n <= 0 || have <= 0) return { book: claimBookOf(b), ok: false };",
+    "tests": [
+      "test/server/claims_pile.test.js"
+    ]
+  },
+  {
+    "name": "AGC-13-a-spent-proof-pays-again",
+    "file": "src/net/realm/proofBook.js",
+    "old": "  if (spent.has(h) || proofSpentIn(book, kind, w.id))",
+    "new": "  if (spent.has(h))",
+    "tests": [
+      "test/server/homeproofs.test.js"
+    ]
+  },
+  {
+    "name": "AGC-14-the-gate-reads-no-marked-gold",
+    "file": "src/net/realm/handOverLaw.js",
+    "old": "  if (ask.gold !== undefined) return left < whole(h?.cb?.ov) ? 'gold-unproved' : null;",
+    "new": "  if (ask.gold !== undefined) return null;",
+    "tests": [
+      "test/server/claims_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-15-the-questor-is-never-asked-for",
+    "file": "src/net/realm/questBook.js",
+    "old": "    if (a === 'q') return seatedAt(rooms, take.tr);",
+    "new": "    if (a === 'q') return true;",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-16-a-script-kill-is-no-step",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "    if (l[0] === 'killed') return foeOf(sym(w.find((x) => SYM.test(x))));",
+    "new": "    if (l[0] === 'killed') return TRUE;",
+    "tests": [
+      "test/systems/queststeps.test.js"
+    ]
+  },
+  {
+    "name": "AGC-17-a-hand-over-from-anywhere",
+    "file": "server/src/characterHome.js",
+    "old": "      const away = handPlaceRefused((heldOf(h.heldClock) ?? newHeld()).hw, m.at);",
+    "new": "      const away = null;",
+    "tests": [
+      "test/server/claims_pile.test.js"
+    ]
+  },
+  {
+    "name": "AGC-18-the-put-down-place-is-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "        const hw = handPlaced(clock.hw, seatFor(h.owned.rooms ?? [], 'any'));",
+    "new": "        const hw = handPlaced(clock.hw, null);",
+    "tests": [
+      "test/server/claims_pile.test.js"
+    ]
+  },
+  {
+    "name": "AGC-19-a-deposit-asks-no-seat",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  deposit: 'building',\n  withdraw: 'building',",
+    "new": "  withdraw: 'building',",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-20-any-regions-account-at-a-bank",
+    "file": "src/systems/bankActs.js",
+    "old": "place.regionIndex === a.r && ",
+    "new": "",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-21-a-waited-proof-stays-spent",
+    "file": "server/src/homeProofs.js",
+    "old": "    if (r.no === 'wait') out.set(r.i, /** @type {string} */ (spends.get(r.i)));",
+    "new": "",
+    "tests": [
+      "test/server/homeproofs.test.js"
+    ]
+  },
+  {
+    "name": "AGC-22-a-provers-wait-keeps-its-book",
+    "file": "src/net/realm/proofBook.js",
+    "old": "  if (w && 'no' in w && w.no === 'wait') return { pv: proofBookOf(pv), no: 'wait' };",
+    "new": "",
+    "tests": [
+      "test/server/homeproofs.test.js"
+    ]
+  },
+  {
+    "name": "AGC-23-the-questors-own-hall-is-another-building",
+    "file": "src/net/realm/questBook.js",
+    "old": "    if (publicRoom(take.tr) === publicRoom(room)) return take;",
+    "new": "    if (false) return take;",
+    "tests": [
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-24-a-quest-claim-early-is-never-kept",
+    "file": "src/net/realm/claimBook.js",
+    "old": "      const kept = log ? null : questClaimKept(quests, asked);",
+    "new": "      const kept = null;",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-25-log-keeps-a-quest-claim",
+    "file": "src/net/realm/claimBook.js",
+    "old": "      const kept = log ? null : questClaimKept(quests, asked);",
+    "new": "      const kept = questClaimKept(quests, asked);",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-26-a-kill-pays-no-kept-gold",
+    "file": "server/src/characterHome.js",
+    "old": "      if (quested) await questGoldDue(this, h, claimModeNow(this.env));\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-27-a-seat-pays-no-kept-gold",
+    "file": "server/src/characterHome.js",
+    "old": "      if (on) await questGoldDue(this, this.held, claimModeNow(this.env));\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-28-a-packed-piece-pays-no-kept-gold",
+    "file": "server/src/characterHome.js",
+    "old": "      if (quested.proved.size) await questGoldDue(this, h, mode);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-29-a-reward-kept-twice-under-two-ids",
+    "file": "src/net/realm/questKept.js",
+    "old": " || sym === k.sym",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-30-gold-the-take-lacks-is-kept",
+    "file": "src/net/realm/questKept.js",
+    "old": " || !(questGoldLeft(b, claim.key) > 0)",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-31-a-kept-claim-due-before-its-steps",
+    "file": "src/net/realm/questKept.js",
+    "old": ".filter(([, sym]) => questStepsDone(take, sym, rooms))",
+    "new": ".filter(() => true)",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-32-the-take-drops-its-kept-claims",
+    "file": "src/net/realm/questBook.js",
+    "old": "    ...(keptOf(o.kc).length ? { kc: keptOf(o.kc) } : {}),\n    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),",
+    "new": "    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),",
+    "tests": [
+      "test/server/claims_quests.test.js",
+      "test/net/questbook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-33-kept-gold-paid-but-the-book-not-stored",
+    "file": "server/src/homeQuestGold.js",
+    "old": "  h.heldClock = w.held;\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-34-an-untyped-building-banks",
+    "file": "src/systems/bankActs.js",
+    "old": "place.building?.type === BANK_BUILDING",
+    "new": "((place.building?.type ?? -1) < 0 || place.building?.type === BANK_BUILDING)",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-35-a-pack-laid-building-unread",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "return laid?.buildingOf(room, bay) ?? null;",
+    "new": "return null;",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-36-a-capital-or-arena-place-unplaced",
+    "file": "game-server/src/judgePlaces.js",
+    "old": " ?? etherPlacePixelOfId(id) ?? madePlacePixel(id);",
+    "new": " ?? etherPlacePixelOfId(id);",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-37-the-judge-reads-no-made-town",
+    "file": "game-server/src/judgePlaces.js",
+    "old": "return { maps, blocks, factions, bytes };",
+    "new": "return { maps, blocks, factions };",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-38-every-pack-read-whatever-the-tag",
+    "file": "game-server/src/judgeLaidPlaces.js",
+    "old": "const vendors = LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i));",
+    "new": "const vendors = [...LAYOUT_ROOM_MODS];",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-39-the-door-left-up-after-a-pack-read",
+    "file": "game-server/src/judgeLaidPlaces.js",
+    "old": "      setWorldDataDoor(null);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_bank.test.js"
+    ]
+  },
+  {
+    "name": "AGC-40-the-gift-prover-unheard",
+    "file": "server/src/homeProofs.js",
+    "old": "  gift: giftProver,\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_gifts.test.js"
+    ]
+  },
+  {
+    "name": "AGC-41-a-gift-given-unowed",
+    "file": "server/src/homeGifts.js",
+    "old": "  if (!name || !owedOf(at.book).includes(name)) return { no: 'gift' };",
+    "new": "  if (!name) return { no: 'gift' };",
+    "tests": [
+      "test/server/claims_gifts.test.js"
+    ]
+  },
+  {
+    "name": "AGC-42-the-stones-count-the-pages",
+    "file": "src/net/realm/giftBook.js",
+    "old": "  if (name === 'stones') return t === GIFT_TEMPLATES.stones ? { id: 'gift:stones', n: GIFT_STONES } : null;",
+    "new": "  if (name === 'stones') return t === GIFT_TEMPLATES.stones ? { id: 'gift:stones' } : null;",
+    "tests": [
+      "test/server/claims_gifts.test.js"
+    ]
+  },
+  {
+    "name": "AGC-43-gifts-never-stamped-at-checkout",
+    "file": "server/src/characterHome.js",
+    "old": "    this.held.heldClock = giftsStamped(this.held.heldClock, booted);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_gifts.test.js"
+    ]
+  },
+  {
+    "name": "AGC-44-the-estate-prover-unheard",
+    "file": "server/src/homeProofs.js",
+    "old": "  estate: estateProver,\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-45-the-whole-estate-paid-past-the-book",
+    "file": "server/src/homeEstate.js",
+    "old": "  return { id: `estate:${e}`, c: e - base, b: { e } };",
+    "new": "  return { id: `estate:${e}`, c: e, b: { e } };",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-46-the-birth-estate-never-stamped",
+    "file": "server/src/characterHome.js",
+    "old": "    if (claimModeNow(this.env) !== 'off') this.held.heldClock = await estateStamped(this.env, this.held);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-47-a-quest-piece-early-is-never-kept",
+    "file": "server/src/characterHome.js",
+    "old": "      const keptIn = log ? new Map() : questPiecesKeptIn(h, m.as ?? [], quested.waits, mostOf);",
+    "new": "      const keptIn = new Map();",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-48-a-kept-pieces-print-unchecked",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "  if (!b || !k || !take || !(take.p ?? []).some(([sym, p]) => sym === k.sym && p === printOf(it)))\n    return { book: b, uid: null };",
+    "new": "  if (!b || !k || !take || !(take.p ?? []).some(([sym]) => sym === k.sym)) return { book: b, uid: null };",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-49-a-piece-asked-twice-two-ids",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "  if (was) return { book: b, uid: /** @type {string} */ (was[1].uid) };\n  // an ending's gear is one piece of its choice: another already kept is the one chosen",
+    "new": "  // an ending's gear is one piece of its choice: another already kept is the one chosen",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-50-a-kept-piece-laid-before-its-steps",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "    const ready = (take.kq ?? []).filter(([sym]) => questStepsDone(take, sym, rooms));",
+    "new": "    const ready = (take.kq ?? []).filter(() => true);",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-51-a-kept-piece-never-laid",
+    "file": "server/src/homeQuestGold.js",
+    "old": "  await questPiecesLaid(home, h, mode);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-52-the-take-drops-its-kept-pieces",
+    "file": "src/net/realm/questBook.js",
+    "old": "    ...(keptPiecesOf(o.kq).length ? { kq: keptPiecesOf(o.kq) } : {}),\n    ...(keptStacksOf(o.ks).length ? { ks: keptStacksOf(o.ks) } : {}),",
+    "new": "    ...(keptStacksOf(o.ks).length ? { ks: keptStacksOf(o.ks) } : {}),",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-53-a-kill-beside-is-no-quest-kill",
+    "file": "server/src/characterHome.js",
+    "old": "          if (ev.k === 'beside' && Number.isSafeInteger(ev.t)) killed.push(ev.t);\n",
+    "new": "",
+    "tests": [
+      "test/server/claims_quests.test.js"
+    ]
+  },
+  {
+    "name": "AGC-54-a-laid-change-is-no-change",
+    "file": "src/net/realm/homeChange.js",
+    "old": "    (ch.a === undefined ||\n      piecesPart(\n        ch.a,\n        (it) => record(it) && (idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0)),\n      )) &&",
+    "new": "    ch.a === undefined &&",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-55-the-page-never-places-a-laid-piece",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "    else target.items.push({ ...it });",
+    "new": "    else void it;",
+    "tests": [
+      "test/server/claims_questpieces.test.js"
+    ]
+  },
+  {
+    "name": "AGC-56-the-served-piece-keeps-the-page-known",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "  else if (out.isIdentified !== undefined) out.isIdentified = false;",
+    "new": "  else void 0;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-57-the-served-piece-keeps-the-page-wear",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "  if (was !== null) out.currentCondition = now !== null && now < was ? now : was;",
+    "new": "  if (was !== null && now === null) out.currentCondition = was;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-58-a-stack-laid-as-the-page-row",
+    "file": "server/src/homeArrivals.js",
+    "old": "      const recs = served(a, k, n);",
+    "new": "      const recs = /** @type {any[]} */ ([]);",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-59-a-grant-room-stays-power-blind",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      given.set(k, (given.get(k) ?? 0) + m);",
+    "new": "      given.set(k, given.get(k) ?? 0);",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-60-the-stock-answers-no-records",
+    "file": "game-server/src/stock.js",
+    "old": "            ps.push(taken);",
+    "new": "            ps.push(null);",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-61-a-receipt-roll-not-kept",
+    "file": "server/src/homeSpoils.js",
+    "old": "    await spoilRolled(home, h, id, list);",
+    "new": "    void spoilRolled;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/claims_spoilroll.test.js",
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-62-a-forged-arrival-not-flagged",
+    "file": "server/src/characterHome.js",
+    "old": "        if (told) flags = flagsWith(flags, log ? 'log-item-arrival' : 'item-arrival');",
+    "new": "        void told;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-63-a-give-sends-no-records",
+    "file": "server/src/characterHome.js",
+    "old": "      return { ok: true, ...(given ?? {}) };",
+    "new": "      return { ok: true };",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-64-a-quest-copy-keeps-the-page-known",
+    "file": "server/src/homeQuests.js",
+    "old": "  else if (out.isIdentified !== undefined) out.isIdentified = false;",
+    "new": "  else void 0;",
+    "tests": [
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-65-a-held-kind-still-hour-cut",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  const hourly = !rule?.held;",
+    "new": "  const hourly = true;",
+    "tests": [
+      "test/server/claims_hourheld.test.js"
+    ]
+  },
+  {
+    "name": "AGC-66-a-held-kind-still-counted",
+    "file": "src/net/realm/claimBook.js",
+    "old": "  const counted = hourly ? spent + c * 1000 : spent;",
+    "new": "  const counted = spent + c * 1000;",
+    "tests": [
+      "test/server/claims_hourheld.test.js"
+    ]
+  },
+  {
+    "name": "AGC-67-a-quest-stack-left-waiting",
+    "file": "server/src/homeQuestPieces.js",
+    "old": "      const s = questStackKept(book, a.it, (a.n ?? countOf(a.it)) - most);",
+    "new": "      const s = { book, kept: false };",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-68-a-forged-quest-piece-waits",
+    "file": "server/src/characterHome.js",
+    "old": "        if (!laxOf(a.it) && quested.waits.has(a.i)) {",
+    "new": "        if (!laxOf(a.it) && quested.waits.has(a.i) && false) {",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-69-the-page-drops-a-laid-stack",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "    else target.items.push({ ...it, stackCount: countOf(it) });",
+    "new": "    else void it;",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-70-a-stack-change-is-no-change",
+    "file": "src/net/realm/homeChange.js",
+    "old": "    (ch.a === undefined ||\n      piecesPart(\n        ch.a,\n        (it) => record(it) && (idOk(it.uid) || (it.uid === undefined && whole(it.stackCount) && it.stackCount > 0)),\n      )) &&",
+    "new": "    (ch.a === undefined || piecesPart(ch.a, (it) => record(it) && idOk(it.uid))) &&",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-71-a-laid-stack-not-told",
+    "file": "server/src/homeQuestPieces.js",
+    "old": "      laid.push(row);",
+    "new": "      void row;",
+    "tests": [
+      "test/server/claims_queststacks.test.js"
+    ]
+  },
+  {
+    "name": "AGC-72-an-estate-claim-left-waiting",
+    "file": "server/src/homeEstate.js",
+    "old": "  if (e <= base && at.mode === 'on' && typeof claim?.i === 'string' && ID_RE.test(claim.i))",
+    "new": "  if (e <= base && at.mode === 'on' && false)",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-73-a-kept-estate-not-marked-paid",
+    "file": "server/src/homeEstate.js",
+    "old": "  for (const [n, i] of kept.entries()) cb = claimKept(cb, i, n === 0 ? c : 0);",
+    "new": "  void claimKept;",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-74-a-kept-estate-flagged",
+    "file": "server/src/homeProofs.js",
+    "old": "    if (v.no && v.no !== 'wait' && v.no !== 'kept') out",
+    "new": "    if (v.no && v.no !== 'wait') out",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-75-a-kept-estate-never-paid",
+    "file": "server/src/characterHome.js",
+    "old": "    await estateKeptDue(this, h, claimModeNow(this.env));",
+    "new": "    void estateKeptDue;",
+    "tests": [
+      "test/server/claims_estate.test.js"
+    ]
+  },
+  {
+    "name": "AGC-76-an-end-mints-no-gear",
+    "file": "server/src/characterHome.js",
+    "old": "        const won = await questGearEnded(this.env, h, book, take, m);",
+    "new": "        const won = null;",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-77-the-won-take-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "        await kept(won?.book ?? questEnded(book, m.s, { won: m.ok === 1, rooms: h.owned.rooms ?? [] }));",
+    "new": "        await kept(questEnded(book, m.s, { won: m.ok === 1, rooms: h.owned.rooms ?? [] }));",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-78-one-of-three-spends-nothing",
+    "file": "src/net/realm/questBook.js",
+    "old": "    return { ...take, p: take.w ? [] : (take.p ?? []).filter((_, j) => j !== one) };",
+    "new": "    return { ...take, p: (take.p ?? []).filter((_, j) => j !== one) };",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-79-a-second-of-three-kept",
+    "file": "src/net/realm/questKeptPieces.js",
+    "old": "  if (take.w && take.kq?.length) return { book: b, uid: null };",
+    "new": "",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-80-gear-held-to-no-steps",
+    "file": "src/net/realm/questBook.js",
+    "old": "    st: { ...(wonGold && gold ? gold.st : {}), ...Object.fromEntries(syms.map((sym) => [sym, left])) },",
+    "new": "    st: { ...(wonGold && gold ? gold.st : {}), ...Object.fromEntries(syms.map((sym) => [sym, [[]]])) },",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-81-an-ending-asks-only-its-binding",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "const ways = and(fallback ? TRUE : bound(outcome?.on), seen(paid))",
+    "new": "const ways = and(fallback ? TRUE : bound(outcome?.on), TRUE)",
+    "tests": [
+      "test/server/claims_questgear.test.js",
+      "test/systems/queststeps.test.js"
+    ]
+  },
+  {
+    "name": "AGC-82-an-ending-task-asks-nothing",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "    if (b.task != null) return seen(trig.get(/** @type {string} */ (named(b.task))));",
+    "new": "    if (b.task != null) return TRUE;",
+    "tests": [
+      "test/server/claims_questgear.test.js",
+      "test/systems/queststeps.test.js"
+    ]
+  },
+  {
+    "name": "AGC-83-a-won-take-blocks-its-script",
+    "file": "src/net/realm/questBook.js",
+    "old": "  if (openOf(b.t, s)) return 'held';",
+    "new": "  if ((b.t ?? []).some((t) => t.s === s)) return 'held';",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-84-the-won-cut-blind-to-names",
+    "file": "src/net/realm/questBook.js",
+    "old": "    const i = gold >= 0 ? gold : won.findIndex((x) => !x.nq);",
+    "new": "    const i = gold >= 0 ? gold : -1;",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-85-the-page-rolls-under-a-home",
+    "file": "src/systems/questlines/qlLayer.js",
+    "old": "      if (questHomeHolds(quest)) {",
+    "new": "      if (false) {",
+    "tests": [
+      "test/systems/questlines/ql_homegear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-86-the-end-answer-not-heard",
+    "file": "src/systems/questHome.js",
+    "old": "      quest.hooks?.questGear?.(quest, r);",
+    "new": "",
+    "tests": [
+      "test/systems/questlines/ql_homegear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-87-named-whatever-the-book",
+    "file": "game-server/src/questGear.js",
+    "old": "  const named = a.nd === 1 ? (ending.named ?? null) : null;",
+    "new": "  const named = ending.named ?? null;",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-88-the-name-never-spent",
+    "file": "src/net/realm/questBook.js",
+    "old": "    if (take.w && take.nq === k.sym) nm = [...nm, take.s];",
+    "new": "",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-89-the-questor-seat-read-at-the-choice",
+    "file": "src/net/realm/questBook.js",
+    "old": "  const seated = seatedAt(rooms, take.tr);",
+    "new": "  const seated = false;",
+    "tests": [
+      "test/server/claims_questgear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-90-a-refusal-answered-with-the-page-roll",
+    "file": "src/systems/questlines/qlLayer.js",
+    "old": "      return offered(w.meta, answer?.ok === false && answer.why === 'off' ? w.own() : homePieces(answer?.gear));",
+    "new": "      return offered(w.meta, answer?.ok === true && answer.gear ? homePieces(answer.gear) : w.own());",
+    "tests": [
+      "test/systems/questlines/ql_homegear.test.js"
+    ]
+  },
+  {
+    "name": "AGC-91-a-grant-past-the-records-let-go",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "    if (t === 'g') out.push({ it, n });\n    else lost += n;\n  }\n  return",
+    "new": "    void t;\n    lost += n;\n  }\n  return",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-92-records-of-one-kind-not-counted-together",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "sr.push([tag, was ? was[1] : r.it, (was ? was[2] : 0) + r.n]);",
+    "new": "sr.push([tag, r.it, r.n]);",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-93-a-grant-evicted-not-laid",
+    "file": "server/src/characterHome.js",
+    "old": "const laid = out.length && !h.lent ? servedLaid(h.save, book, out) : null;",
+    "new": "const laid = null;",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-94-room-with-no-record-a-power",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),",
+    "new": "      Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),",
+    "tests": [
+      "test/server/charhome_stackpower.test.js",
+      "test/net/piecebook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-95-a-stack-laid-as-the-page-row-again",
+    "file": "server/src/homeArrivals.js",
+    "old": "    rowsLaid(save.items, recs);",
+    "new": "    rowsLaid(save.items, [{ it, n }]);",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_arrivals.test.js"
+    ]
+  },
+  {
+    "name": "AGC-96-a-piece-without-a-record-laid-as-the-page",
+    "file": "server/src/homeArrivals.js",
+    "old": "?? leastPiece(it, uid));",
+    "new": "?? it);",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_arrivals.test.js"
+    ]
+  },
+  {
+    "name": "AGC-97-a-put-down-piece-taken-back-unmarked",
+    "file": "server/src/homeArrivals.js",
+    "old": "(markOf(b, 'g', uid) ?? markOf(b, 'h', uid))",
+    "new": "markOf(b, 'g', uid)",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/claims_handover.test.js",
+      "test/server/charhome_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-98-a-taken-piece-least-not-the-page",
+    "file": "server/src/characterHome.js",
+    "old": ": (servedPiece(a.it, rec, v.uid) ?? least());",
+    "new": ": (servedPiece(a.it, rec, v.uid) ?? { ...a.it, uid: v.uid });",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-99-a-grant-piece-not-marked",
+    "file": "server/src/characterHome.js",
+    "old": "this._pieceBookSet(h, pieceMarked(b, 'g', it));",
+    "new": "this._pieceBookSet(h, b);",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-100-grant-marks-not-read-at-a-checkpoint",
+    "file": "server/src/characterHome.js",
+    "old": "const arrived = grantsMarked(paged, book, this.arrived);",
+    "new": "const arrived = this.arrived;",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-101-grant-records-outlive-their-room",
+    "file": "server/src/characterHome.js",
+    "old": "this._pieceBookSet(h, servedRoomed(s.book));",
+    "new": "this._pieceBookSet(h, s.book);",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-102-a-put-down-not-kept",
+    "file": "server/src/characterHome.js",
+    "old": "const kept = handedKept(this._pieceBook(h), f.taken);",
+    "new": "const kept = { book: this._pieceBook(h), out: [] };",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_stackpower.test.js",
+      "test/server/claims_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-103-a-put-down-piece-marks-unsent",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "if (mk && mk[2] === ask.print) return",
+    "new": "if (false) return",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js"
+    ]
+  },
+  {
+    "name": "AGC-104-a-put-down-stack-records-unsent",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "given: t.recs.length ? { its: t.recs.map((r) => [r.it, r.n]) } : null",
+    "new": "given: null",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/charhome_stackpower.test.js",
+      "test/server/claims_handover.test.js"
+    ]
+  },
+  {
+    "name": "AGC-105-a-receipt-piece-not-marked",
+    "file": "server/src/homeSpoils.js",
+    "old": "if (!stacks(p.item)) next = pieceMarked(next, slotTag(id, i), p.item);",
+    "new": "if (!stacks(p.item)) continue;",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/claims_spoilroll.test.js"
+    ]
+  },
+  {
+    "name": "AGC-106-a-bounty-roll-not-kept",
+    "file": "server/src/homeEarned.js",
+    "old": "    await spoilRolled(home, h, id, out.ls);",
+    "new": "    void spoilRolled;",
+    "tests": [
+      "test/server/claims_spoilroll.test.js",
+      "test/tooling/playtour_spoils.test.js",
+      "test/server/homelegal.test.js",
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-107-an-errand-roll-not-kept",
+    "file": "server/src/homeErrand.js",
+    "old": "      await spoilRolled(home, h, id, out.ls);\n      console.log",
+    "new": "      console.log",
+    "tests": [
+      "test/server/errand_played.test.js"
+    ]
+  },
+  {
+    "name": "AGC-108-a-proved-stack-not-kept-as-the-mint",
+    "file": "server/src/characterHome.js",
+    "old": ": provedKept(book, unproved, m.as ?? [], new Set([...proofs.spends.keys(), ...quested.proved]));",
+    "new": ": { book, out: [] };",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/server/claims_arrivalpower.test.js",
+      "test/server/claims_questpieces.test.js",
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "AGC-109-a-proved-row-keeps-the-counter-marks",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "for (const k of COUNTER_MARKS) delete out[k];",
+    "new": "void COUNTER_MARKS;",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-110-a-stock-round-with-no-record",
+    "file": "server/src/characterHome.js",
+    "old": "fromStock.has(a.i) && served.get(a.i)?.length)",
+    "new": "fromStock.has(a.i))",
+    "tests": [
+      "test/server/charhome_rounds.test.js",
+      "test/server/charhome_stock.test.js"
+    ],
+    "equivalent": true,
+    "why": "roundsLaid lays only a round stack (homeRounds.js roundStack): a round with no record goes in as nothing either way"
+  },
+  {
+    "name": "AGC-111-a-spent-record-skips-the-next",
+    "file": "server/src/homeServedArrivals.js",
+    "old": "    if (take >= m) sr.splice(i--, 1);",
+    "new": "    if (take >= m) sr.splice(i, 1);",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-112-grant-marks-outlive-the-checkpoint",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (b.pm) b.pm = b.pm.filter((e) => e[0] !== 'g');",
+    "new": "",
+    "tests": [
+      "test/server/claims_servedkept.test.js",
+      "test/net/piecebook.test.js"
+    ]
+  },
+  {
+    "name": "AGC-113-a-record-of-any-tag-read",
+    "file": "src/net/realm/pieceBookShape.js",
+    "old": "      SERVED_TAG_RE.test(e[0]) &&\n      record(e[1]) &&",
+    "new": "      record(e[1]) &&",
+    "tests": [
+      "test/server/claims_servedkept.test.js"
+    ]
+  },
+  {
+    "name": "AGC-114-a-held-read-lays-none-of-its-own",
+    "file": "server/src/characterHome.js",
+    "old": "else if (stacks(a.it) && Number.isSafeInteger(v.most) && /** @type {number} */ (v.most) > 0) accepted.push(",
+    "new": "else if (false) accepted.push(",
+    "tests": [
+      "test/systems/packwatch.test.js",
+      "test/systems/claims_ownrounds.test.js"
+    ],
+    "why": "an archer's own shafts picked up in a read held to the count are cut at the next save"
+  },
+  {
+    "name": "AGC-116-a-way-of-no-seen-step-kept",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "    .filter((t) => t.some(playAtom));",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js",
+      "test/systems/queststeps.test.js"
+    ]
+  },
+  {
+    "name": "AGC-117-an-unseen-term-drops-the-seen",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "const drops = (/** @type {string[]} */ u) => !strict || u.some(playAtom);",
+    "new": "const drops = (/** @type {string[]} */ u) => true;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-118-a-bare-task-name-unread",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "(ql ? /^(_[\\w.$-]+_|[\\w.$-]+)\\s+task:$/i : /^(_[\\w.$-]+_)\\s+task:$/i)",
+    "new": "(/^(_[\\w.$-]+_)\\s+task:$/i)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-119-a-piece-held-on-no-way",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "const by = ql ? (gives.get(s) ?? []) : [];",
+    "new": "const by = ql ? [] : [];",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-120-a-piece-given-to-a-foe-not-its-kill",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "foe ? foeOf(foe) : TRUE",
+    "new": "TRUE",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-121-no-ending-minted-as-its-best-sibling",
+    "file": "game-server/src/questGear.js",
+    "old": "if (s?.length && holds(steps, s)) best = x;",
+    "new": "if (false) best = x;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-122-the-claimed-ending-s-dice",
+    "file": "game-server/src/questGear.js",
+    "old": "questGearSeed(a.sd, a.n, a.s, ending.id)",
+    "new": "questGearSeed(a.sd, a.n, a.s, claimed.id)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-123-the-claimed-ending-s-tier",
+    "file": "game-server/src/questGear.js",
+    "old": "tier: rewardTier(tier, ending)",
+    "new": "tier: rewardTier(tier, claimed)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-124-a-far-building-no-building",
+    "file": "game-server/src/questGear.js",
+    "old": "t.includes(x) || (x === 'b' && t.includes('r'))",
+    "new": "t.includes(x)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-125-any-building-far",
+    "file": "src/net/realm/questBook.js",
+    "old": "    const far = !!townOf(room) && townOf(room) !== townOf(take.tr ?? '');",
+    "new": "    const far = !!townOf(room);",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-126-the-far-step-held-by-any-building",
+    "file": "src/net/realm/questBook.js",
+    "old": "    (a === 'r' && take.so === 1) ||",
+    "new": "    (a === 'r' && take.sb === 1) ||",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-127-a-far-person-any-building",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "[[ql && far[s] === 'r' ? 'r' : 'b']]",
+    "new": "[['b']]",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-128-the-home-pays-on-no-seen-step",
+    "file": "server/src/homeQuestGear.js",
+    "old": "if (!watch && (!steps?.length || !steps.every((t) => t.some((x) => PLAY_RE.test(x))))) return null;",
+    "new": "if (!watch && !steps) return null;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-129-no-person-another-town-holds",
+    "file": "game-server/src/questRolls.js",
+    "old": "else if (decl && /^person$/i.test(decl[1]) && /\\bremote\\b/i.test(decl[3])) far[decl[2]] = 'r';",
+    "new": "else if (false) far[decl[2]] = 'r';",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-130-a-piece-handed-at-the-take-a-step",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "t.filter((a) => !handed.has(a))",
+    "new": "t.filter(() => true)",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-134-a-kept-piece-laid-on-any-building",
+    "file": "src/net/realm/questBook.js",
+    "old": "    return a === 'b' ? take.sb === 1 : a === 'r' ? take.so === 1 : a === 'd' ? take.sd === 1 : true;",
+    "new": "    return a === 'b' ? take.sb === 1 : a === 'r' ? take.sb === 1 : a === 'd' ? take.sd === 1 : true;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-135-a-stack-of-the-homes-make-kept-as-the-page-saved-it",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      if (on) heldLaid(r.it, s.rec, n, s.names);",
+    "new": "      if (on && false) heldLaid(r.it, s.rec, n, s.names);",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-136-a-stack-row-keeps-a-wear-risen",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (had !== null && now !== null && now < had) it.currentCondition = now;",
+    "new": "  if (had !== null && now !== null && now > -1) it.currentCondition = now;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-137-a-stolen-mark-dropped",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (was.stolen === true) it.stolen = true;",
+    "new": "  if (was.stolen === 7) it.stolen = true;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-138-a-stack-row-keeps-any-name",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (names.has(was.name)) it.name = was.name;",
+    "new": "  if (true) it.name = was.name;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-139-the-quiet-lay-leaves-the-pages-text",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      if (rowText(r.it) !== was) relaid++;",
+    "new": "      if (false) relaid++;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-140-a-stacks-slot-not-the-pages",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  [\n    'uid',\n    'stackCount',\n    'equipSlot',\n    'acquired',\n    'locked',\n    'junk',\n    'appearance',\n    'glowSet',\n    'wagonLook',\n    'wagonEntry',\n  ].includes(k) ||",
+    "new": "  ['uid', 'stackCount', 'acquired', 'locked', 'junk', 'appearance', 'glowSet', 'wagonLook', 'wagonEntry'].includes(k) ||",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-141-the-most-worn-record-of-a-shape",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      if ((wearIn(r) ?? -Infinity) > (wearIn(s.rec) ?? -Infinity)) s.rec = r;",
+    "new": "      if ((wearIn(r) ?? -Infinity) < (wearIn(s.rec) ?? -Infinity)) s.rec = r;",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-142-a-wear-risen-unsaid",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      if ((wearIn(r.it) ?? -Infinity) > (wearIn(s.rec) ?? Infinity) || !s.names.has(r.it.name))\n        say('stack-row', r.it, s.rec);",
+    "new": "      if (!s.names.has(r.it.name)) say('stack-row', r.it, s.rec);",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-143-a-split-no-shape-of-the-homes",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    for (const r of [it, splitOf(it)]) {",
+    "new": "    for (const r of [it]) {",
+    "tests": [
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "AGC-144-the-sibling-held-the-wrong-way",
+    "file": "game-server/src/questGear.js",
+    "old": "if (s?.length && holds(steps, s)) best = x;",
+    "new": "if (s?.length && holds(s, steps)) best = x;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-145-no-ending-stands-on-its-reward",
+    "file": "game-server/src/questGear.js",
+    "old": "const steps = own.length ? own : questRewardWays(read.steps);",
+    "new": "const steps = own;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-147-a-reward-way-of-no-play-kept",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "filter((t) => Array.isArray(t) && t.some(playAtom))",
+    "new": "filter((t) => Array.isArray(t))",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-148-a-sibling-of-the-same-step-taken",
+    "file": "game-server/src/questGear.js",
+    "old": "payProfileOf(x).step <= payProfileOf(best).step",
+    "new": "payProfileOf(x).step < payProfileOf(best).step",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-149-pieces-held-unread",
+    "file": "src/systems/quest/questSteps.js",
+    "old": "if (held) return [[`h:${held[2]}.${held[3]}.${held[1]}`]];",
+    "new": "if (held) return TRUE;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-151-any-count-held-enough",
+    "file": "server/src/homeQuestGear.js",
+    "old": "return got >= n;",
+    "new": "return got > 0;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-152-the-group-not-compared",
+    "file": "server/src/homeQuestGear.js",
+    "old": "it.group === GROUP_OF[c] && ",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-153-a-quest-piece-counted",
+    "file": "server/src/homeQuestGear.js",
+    "old": "!it.questItem && ",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-154-a-summoned-piece-counted",
+    "file": "server/src/homeQuestGear.js",
+    "old": " && !it.timeForItemToDisappear",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-155-a-stack-counted-one",
+    "file": "server/src/homeQuestGear.js",
+    "old": "Number.isSafeInteger(it.stackCount) && it.stackCount > 1 ? it.stackCount : 1",
+    "new": "1",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-156-the-wagon-not-counted",
+    "file": "server/src/homeQuestGear.js",
+    "old": ", ...(Array.isArray(save?.wagonItems) ? save.wagonItems : [])",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-157-held-atoms-kept",
+    "file": "server/src/homeQuestGear.js",
+    "old": ".map((w) => w.filter((a) => !a.startsWith('h:')))",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-158-the-home-copy-not-asked",
+    "file": "server/src/homeQuestGear.js",
+    "old": "heldWays(gear.steps, saveOf(h.save))",
+    "new": "gear.steps",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-159-the-mark-unread",
+    "file": "server/src/homeQuestGear.js",
+    "old": "if (gear.watch && !questWatchedFree(book, take.s, m.o)) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-160-the-mark-unkept",
+    "file": "server/src/homeQuestGear.js",
+    "old": "return { book: questWatchedPaid(next, take.s, m.o), gear: gear.pieces };",
+    "new": "return { book: next, gear: gear.pieces };",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-161-the-watched-mint-unflagged",
+    "file": "server/src/homeQuestGear.js",
+    "old": "h.flags = flagsWith(h.flags, 'watch-ending-gear');",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-162-the-second-unflagged",
+    "file": "server/src/homeQuestGear.js",
+    "old": "h.flags = flagsWith(h.flags, 'watch-ending-gear-again');",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-163-the-mark-not-in-the-book",
+    "file": "src/net/realm/questBook.js",
+    "old": "  if (eg.length) out.eg = eg;",
+    "new": "",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-164-the-mark-uncut",
+    "file": "src/net/realm/questBook.js",
+    "old": "  const eg = [\n    ...new Set((Array.isArray(o.eg) ? o.eg : []).filter((k) => typeof k === 'string' && WATCHED_RE.test(k))),\n  ].slice(-QUEST_WATCHED_MAX);",
+    "new": "  const eg = [...new Set((Array.isArray(o.eg) ? o.eg : []).filter((k) => typeof k === 'string' && WATCHED_RE.test(k)))];",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-165-the-mark-by-script-alone",
+    "file": "src/net/realm/questBook.js",
+    "old": "export const questWatchedFree = (book, s, o) => !(questBookOf(book)?.eg ?? []).includes(`${s}|${o}`);",
+    "new": "export const questWatchedFree = (book, s, o) => !(questBookOf(book)?.eg ?? []).some((k) => k.startsWith(`${s}|`));",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-166-the-judge-watches-none",
+    "file": "game-server/src/questGear.js",
+    "old": "const watch = !steps.length;",
+    "new": "const watch = false;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-167-no-way-holds-every-sibling",
+    "file": "game-server/src/questGear.js",
+    "old": "const holds = (a, b) => a.length > 0 && a.every(",
+    "new": "const holds = (a, b) => a.every(",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-168-the-held-atom-refused",
+    "file": "src/net/realm/questBook.js",
+    "old": "export const STEP_ATOM_RE = /^(k\\d{1,5}|q|b|r|d|i:[\\w$.-]{1,48}|h:\\d{1,3}\\.\\d{1,5}\\.\\d{1,5})$/;",
+    "new": "export const STEP_ATOM_RE = /^(k\\d{1,5}|q|b|r|d|i:[\\w$.-]{1,48})$/;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-169-the-held-atom-no-play",
+    "file": "server/src/homeQuestGear.js",
+    "old": "const PLAY_RE = /^(k\\d{1,5}|b|r|d|h:\\d{1,3}\\.\\d{1,5}\\.\\d{1,5})$/;",
+    "new": "const PLAY_RE = /^(k\\d{1,5}|b|r|d)$/;",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-170-a-watched-answer-read-as-steps",
+    "file": "server/src/homeQuestGear.js",
+    "old": "const steps = watch ? [[]] : stepsOf(out?.steps);",
+    "new": "const steps = stepsOf(out?.steps);",
+    "tests": [
+      "test/server/claims_gearseen.test.js"
+    ]
+  },
+  {
+    "name": "AGC-171-a-take-left-out-of-the-commit",
+    "file": "server/src/characterHome.js",
+    "old": "!handed && !quested && (whole",
+    "new": "!handed && (whole",
+    "tests": [
+      "test/server/claims_questcrash.test.js"
+    ]
+  },
+  {
+    "name": "AGC-172-the-take-read-off-the-new-clock",
+    "file": "server/src/characterHome.js",
+    "old": "sameValue(/** @type {any} */ (was)?.qb ?? null,",
+    "new": "sameValue(/** @type {any} */ (held).qb ?? null,",
+    "tests": [
+      "test/server/claims_questcrash.test.js"
+    ]
+  }
+]

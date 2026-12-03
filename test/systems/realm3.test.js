@@ -68,7 +68,7 @@ function fakeStorage() {
 }
 async function device() {
   _resetKeyForTests();
-  const env = { DB: d1(), SAVES: r2(), ACCOUNT_VERSION: 'test1' };
+  const env = { DB: d1(), SAVES: r2(), ACCOUNT_VERSION: 'test1', REALM_CUSTOMS: 'open' };   // customs runs open here, as a deployment that opens it
   const g = await (await worker.fetch(new Request('https://accounts.invalid/v1/auth/guest', { method: 'POST', body: JSON.stringify(ACCEPTED) }), env)).json();
   const storage = fakeStorage();
   storage.setItem(SESSION_KEY, JSON.stringify({ id: g.id, secret: g.secret }));
@@ -130,10 +130,13 @@ test('REALM P1.3: the boot\'s join reads the save from the service - the realm\'
   const never = (await realmCreate(io, 'Unsaved')).data;
   assert.deepEqual(await openRealmBoot({ io, id: never.id }), { ok: false, error: 'no-data' }, 'never saved');
   const made = (await realmCreate(io, 'Nystul')).data;
-  await realmPut(io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ v: 1, name: 'Nystul', characterId: 'c0ffee00-offline' })));   // AUDIT REALM2 S1: a new character's first save; PIN MOVED (BIRTH-SKILL, #1484): a creation's skills
+  await realmPut(io, made.id, { lease: made.lease, seq: 1 }, JSON.stringify(freshSave({ v: 1, name: 'Nystul', characterId: made.id })));   // AUDIT REALM2 S1: a new character's first save; PIN MOVED (BIRTH-SKILL, #1484): a creation's skills
+  // a later save that names another character: the boot still reads the realm's id onto it
+  const other = JSON.stringify(freshSave({ v: 1, name: 'Nystul', characterId: 'c0ffee00-offline' }));
+  assert.equal((await realmPut(io, made.id, { lease: made.lease, seq: 2 }, other)).ok, true);
   const boot = await openRealmBoot({ io, id: made.id });
   assert.equal(boot.ok, true);
-  assert.deepEqual([boot.snap.name, boot.snap.characterId, boot.seq], ['Nystul', made.id, 1], 'the realm\'s id on the save, whatever it named');
+  assert.deepEqual([boot.snap.name, boot.snap.characterId, boot.seq], ['Nystul', made.id, 2], 'the realm\'s id on the save, whatever it named');
   assert.match(boot.lease, /^[0-9a-f]{32}$/);
   assert.notEqual(boot.lease, made.lease, 'a new lease - the boot took the character');
   assert.deepEqual(await openRealmBoot({ io, id: 'r' + '0'.repeat(20) }), { ok: false, error: 'no-realm-character', status: 404 }, 'a refusal of the service keeps its status');

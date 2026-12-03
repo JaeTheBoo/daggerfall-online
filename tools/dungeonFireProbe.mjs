@@ -41,8 +41,10 @@ import {
   layoutFireCount,
   isBorderBlock,
   fireLayoutInputs,
+  layoutHearths,
 } from '../src/world/dungeon/dungeonFires.js';
-import { isHearthFlat } from '../src/systems/survival/hearth.js';
+
+export { layoutHearths };
 
 /**
  * AUDIT REST II F6: the models as the host reads them - patchSeams before dfMeshToModel, as scenes/dataPipeline.js's
@@ -99,30 +101,6 @@ export function hostFireCollider(blocks, getModel) {
     }
   });
   return col;
-}
-
-/**
- * AUDIT REST-PARTY C6: the layout's fires as the host's `dungeonHearths` rows - every hearth flat (HEARTH1's
- * isHearthFlat) at the block's origin, its `foot` half the billboard's height under its centre. `sizeOf(archive, record)`
- * answers the record's CLASSIC size (the host's lawFoot - AUDIT REST-PARTY C7: never a texture mod's), or null where the
- * archive has no such record (the row then has no foot, as there).
- */
-export function layoutHearths(blocks, sizeOf = () => null) {
-  return (blocks ?? []).flatMap((b) =>
-    (b.layout.flats ?? [])
-      .filter((f) => isHearthFlat(f.archive, f.record))
-      .map((f) => {
-        const size = sizeOf(f.archive, f.record);
-        return {
-          x: f.x + b.originX,
-          y: f.y,
-          z: f.z + b.originZ,
-          foot: size ? f.y - size.h / 2 : undefined,
-          w: size?.w,
-          h: size?.h,
-        };
-      }),
-  );
 }
 
 /** The host's flat size (`sizeOf` for layoutHearths): getTexture(archive), then the classic size where the record is

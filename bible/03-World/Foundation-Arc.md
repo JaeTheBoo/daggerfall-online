@@ -15,8 +15,9 @@ and the land.
   world-data door serves (`src/formats/worldData/worldDataReplacement.js` `worldDataServesBlock`).
 - **In the streaming world** (`src/scenes/atlasHost.js`). `createTamrielPlaces` makes the atlas host as `worldAtlas`.
   A bundle is made when first asked. Residency is derived from the registry's `near`, never stored. At idle (500 places,
-  8 ms a slice) it checks every listed place, this client's world-data additions and every property row, and tells the
-  console once of anything that serves nothing.
+  8 ms a slice) it checks the listed places, this client's world-data additions and every property row, and tells the
+  console once of anything that serves nothing. A capital's slice is read only where it stands or where a property
+  row names it: reading one unstood makes every block of it, and its blocks are the port's own.
 - **The residency clock** (`src/net/regionClockLaw.js`, kept by `server-account/src/regionClock.js`). A tick is a UTC
   day. Tick t adds the acts of day t - 3 (`REGION_ACTS_SETTLE_DAYS`), so late Watch claims and patron sales count. A
   region is resident when players acted at one of its towns that day; resident regions step and a rotation steps two

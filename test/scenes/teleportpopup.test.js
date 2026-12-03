@@ -175,15 +175,15 @@ test('G5: the host arm keeps the ARRIVAL and drops the JOURNEY', () => {
   assert.ok(body.includes('applyClimateWeather('), 'the destination climate lands');
 
   // what it DROPS, each of which fastTravelTo does
-  for (const journey of ['deductGold', 'deductGoldPieces', 'playerTicker.advance',
+  for (const journey of ['deductGold', 'deductGoldPieces', 'journeyFares', 'playerTicker.advance',
     'arrivalClampMinutes', 'speedCautious', 'tickWeather(']) {
     assert.equal(body.includes(journey), false, `a teleport has no ${journey}`);
   }
-  // ...and fastTravelTo really does all six, so the list is not a
-  // straw man
+  // ...and fastTravelTo really does each of them, so the list is not a
+  // straw man (its fare through journeyFares.js: the realm's act online)
   const j = src.indexOf('async function fastTravelTo(pick, opts, computed)');
   const travelBody = src.slice(j, src.indexOf('\n  }', j));
-  for (const journey of ['deductGold', 'deductGoldPieces', 'playerTicker.advance',
+  for (const journey of ['journeyFares.pay(', 'playerTicker.advance',
     'arrivalClampMinutes', 'speedCautious', 'tickWeather(']) {
     assert.ok(travelBody.includes(journey), `fast travel does ${journey}`);
   }

@@ -58,6 +58,7 @@ import {
   ROLL_GAIN_DAY_MAX,
   HALL_WRIT_REP,
 } from '../../net/npcChapterLaw.js'; // SEAT-LINE: what a seat asks, the law's own numbers; OWED-PACE: the Roll's day; WAY-BACK: and a chapter writ's credit
+import { placeUsed, GS_VIT_PLACES } from '../../net/gsPlaceUses.js';
 
 /** The four ids the window quotes by name (:29-32), plus the two
  *  OnPush records and the spymaster greeting (:455). */
@@ -316,6 +317,7 @@ export function onPushEffects(
   if (freeHealing) {
     if ((entity.health ?? 0) < (entity.maxHealth ?? 0)) {
       entity.health = entity.maxHealth;
+      placeUsed(GS_VIT_PLACES.heal);
       steps.push({ textId: YOU_ARE_HEALED_ID, clickAnywhere: true });
     }
     // The stat restoration is a QUESTION, not a gift, and it is asked
@@ -327,6 +329,7 @@ export function onPushEffects(
   if (freeMagickaRecharge && (entity.magicka ?? 0) < (entity.maxMagicka ?? 0)) {
     steps.push({ textId: SORCEROR_MAGICKA_RECHARGE, clickAnywhere: true });
     entity.magicka = entity.maxMagicka; // DFU refills AFTER showing the box
+    placeUsed(GS_VIT_PLACES.recharge);
   }
   return steps;
 }

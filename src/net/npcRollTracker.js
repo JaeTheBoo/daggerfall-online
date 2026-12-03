@@ -85,6 +85,7 @@ import {
 } from './npcChapterLaw.js';
 import { setReputation } from '../systems/faction/factionRep.js';
 import { setStandingOwed } from '../systems/standingOwed.js'; // STANDING-WORDS: the owed, kept for the windows
+import { groupHeld } from './realm/heldGroups.js';
 import { carryInvitationOnly } from '../systems/guild/guilds.js'; // CURSE-CARRY: the underworld guilds read where the curse reads
 import { accountRefusalText } from './accountClient.js';
 import { t } from '../systems/textManager.js';
@@ -162,6 +163,8 @@ export function rollEntityDoors(/** @type {() => any} */ entityOf) {
   return {
     read: () => rollValuesOf(entityOf()?.factionRep),
     write: (/** @type {Record<number, number>} */ values) => {
+      // where the server holds the guilds the home's word lands on the character, and the Roll follows the home
+      if (groupHeld('guilds')) return;
       const store = entityOf()?.factionRep;
       if (store) for (const [f, rep] of Object.entries(values)) setReputation(store, Number(f), rep);
     },
@@ -182,6 +185,22 @@ const membersOf = (/** @type {any} */ list) =>
  *  curse (DFU's GuildManager.Memberships: HasVampirism). */
 export const rollVampireOf = (/** @type {any} */ entity) =>
   !!(entity?.racialOverride && !entity.racialOverride.ended && entity.racialOverride.racial === 'vampirism');
+
+/** The Roll's door over a character home's session (systems/realmHome.js), which holds no lease of its own: the two
+ *  calls that name the lease run under the one `borrow` lends. The rest go as they are.
+ *  @param {any} io @param {(call: (at: { lease: string }) => Promise<any>) => Promise<any>} borrow */
+export const rollDoorLent = (io, borrow) => ({
+  ...io,
+  read: (/** @type {string} */ character, /** @type {unknown} */ _lease, /** @type {any} */ seed = null) =>
+    borrow((at) => io.read(character, at.lease, seed)),
+  claim: (
+    /** @type {string} */ character,
+    /** @type {unknown} */ _lease,
+    /** @type {string} */ rid,
+    /** @type {any} */ deltas,
+    /** @type {any} */ members,
+  ) => borrow((at) => io.claim(character, at.lease, rid, deltas, members)),
+});
 
 /**
  * The tracker. `io` is accountClient.js accountRoll's door (`read`, `claim`); `character()` and `lease()` the realm

@@ -59,6 +59,14 @@ damage to its health; a fight empty for `KW_LOST_MS` is lost.
 
 At `KW_ENDS_MS` the ship turns west: `KW_END_PCT` of everyone's health every two seconds.
 
+**A member's level.** A member boards at the level its token signs, or at 1 where it signs none (`joinVoyage`). Its
+blows aboard are held to that level's bucket, and the share it brings the Warden stands on the same level: the `in`
+word's own level is not read.
+
+**Who rolls a blow.** Under the relay's `BOSS_BLOWS` `server` the game server rolls each blow on the Warden, a fork or
+a construct on the member's own record, and the voyage's law judges that number (Server-Combat, The Sky Ketch).
+Under `page` and `log` the page's number lands.
+
 **Judged where the client cannot skip** (`src/net/ketch/ketchJudge.js`). A body is struck only deep in a stamp on the
 blow's own storey; a lane is caught when two poses straddle it. The relay believes no member faster than the fastest
 build runs (`KT_FAST_RUN_MPS`, `ktLeastMs`): a cell is set no sooner than its walk takes, and the bridge unbars no
@@ -114,8 +122,10 @@ a departure: Daggerfall carries nothing in its hands.
 - `src/world/ketch/` - the made ship: model, kit, art, look
 - `src/systems/ketch/` - spoils, words; `src/ui/ketch/` - HUD and map mark
 - `server-account/src/ketch.js` - the share
+- `server/src/ketchBlows.js` - its blows rolled by the game server under `BOSS_BLOWS`
 - `test/net/ketch/` - the law, relay, everywhere stations, owed blows
 - `test/scenes/ketch_client.test.js` - the client
+- `test/server/bossblows_ketch.test.js` - its blows rolled by the game server: honest crews, cheats, the count
 
 How it looks: `Sky-Ketch-Look.md`.
 

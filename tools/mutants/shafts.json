@@ -1,0 +1,33 @@
+[
+  {
+    "name": "SHAFTS-pick-up-hidden-by-the-shot",
+    "file": "src/systems/packWatch.js",
+    "old": "  if (had !== undefined) watch.counts.set(key, Math.max(0, had - 1));",
+    "new": "",
+    "tests": [
+      "test/systems/packwatch_shafts.test.js"
+    ],
+    "why": "a shaft picked up in the read it was loosed in is never told, and the save cuts the quiver"
+  },
+  {
+    "name": "SHAFTS-twice-told-count-refused-whole",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (told <= 0 || (told < n && !bare)) return no();",
+    "new": "  if (told < n) return no();",
+    "tests": [
+      "test/systems/packwatch_shafts.test.js",
+      "test/net/piecebook.test.js"
+    ],
+    "why": "shots told past what the home holds are refused whole, and every shaft of them is taken back"
+  },
+  {
+    "name": "SHAFTS-save-blind-to-handed-records",
+    "file": "server/src/characterHome.js",
+    "old": "since, served: servedForSave(book), loose:",
+    "new": "since, served: new Map(), loose:",
+    "tests": [
+      "test/systems/packwatch_shafts.test.js"
+    ],
+    "why": "room given for a returned shaft has no record at the save, which cuts it"
+  }
+]

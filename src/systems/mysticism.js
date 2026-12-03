@@ -70,6 +70,7 @@ import { setEnchantmentEffectDoors } from './enchantments.js'; // AUDIT 63 F14: 
 import { localizedStrings, localizedText } from './textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 import { DISH_STAMINA_KIND } from './cookItems.js'; // AUDIT PROF-541 K6: the Orchard Tart's stamina, a dish the player may end as the others
 import { DWARVEN_DRAGON_ID } from '../characters/dwarvenDragonId.js'; // DWARVEN-DRAGON: a clockwork has no soul to trap
+import { fillEmptyTrap, SOUL_TRAP_TEMPLATE } from './soulTraps.js'; // the gem's pick, a leaf the character's home reads
 
 /** The ten, with the classic key DFU registers and which of the three
  *  cost axes each supports. `chance` and `duration` cost pairs are
@@ -368,7 +369,7 @@ export const DISPEL_MAGIC_TEXT = localizedStrings({
 /** MiscItems.Soul_trap, the template DFU searches for by GROUP and
  *  INDEX (SoulTrap.cs:144). The port's own useItem.js carries the
  *  same 274. */
-export const SOUL_TRAP_TEMPLATE = 274;
+export { SOUL_TRAP_TEMPLATE };
 
 /** FillEmptyTrapItem. AZURA'S STAR FIRST, always: the reusable artifact
  *  amulet takes the soul before any ordinary gem, and `azurasStarOnly`
@@ -392,31 +393,7 @@ export const SOUL_TRAP_TEMPLATE = 274;
  *  (int)MiscItems.Soul_trap)), which is what the port does now and
  *  what every other item predicate here already did (useItem.js's
  *  isPotionRecipe/isMap). */
-export function fillEmptyTrap(
-  items,
-  soulType,
-  {
-    azurasStarOnly = false,
-    // ROAD-U, the X5 fix one item further on: this default was
-    // `it?.azurasStar === true`, a boolean only createArtifact minted -
-    // so a Star imported from a classic save captured nothing at either
-    // death site while isAzurasStarEquipped, read on the very same line
-    // there, said it was worn. SoulTrap.cs:129 asks the ITEM:
-    // ContainsEnchantment(SpecialArtifactEffect, Azuras_Star).
-    isAzurasStar = (it) => hasArtifactSubtype(it, ARTIFACTS.AzurasStar),
-    isSoulTrap = (it) => it?.group === 'MiscItems' && it?.templateIndex === SOUL_TRAP_TEMPLATE,
-  } = {},
-) {
-  // DWARVEN-DRAGON: a clockwork has no soul, and the item law knows none past Enemy Expansion's (itemLaw.js soulLawful)
-  if (soulType === DWARVEN_DRAGON_ID) return null;
-  const empty = (it) => (it?.trappedSoulType ?? null) === null;
-  let trap = (items ?? []).find((it) => isAzurasStar(it) && empty(it)) ?? null;
-  if (!trap && azurasStarOnly) return null;
-  if (!trap) trap = (items ?? []).find((it) => isSoulTrap(it) && empty(it)) ?? null;
-  if (!trap) return null;
-  trap.trappedSoulType = soulType;
-  return trap;
-}
+export { fillEmptyTrap };
 
 /** SoulBound.cs:29 - monsterIDCount, the 43 classic monster ids the
  *  effect's cost table and its trap enumeration are both bounded by. */

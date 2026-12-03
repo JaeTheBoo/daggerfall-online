@@ -129,7 +129,11 @@ const clock = tacticsNow;
 export { tacticsNow, setTacticsClock, tickTactics };
 
 /** @type {Map<any, { melee: Map<any, number>, ranged: Map<any, number>, waiting: Map<any, number> }>} */
-const _boards = new Map();
+const _ownBoards = new Map();
+/** The boards the brain reads now: its own, or a scope's while `withTacticsScope` runs. */
+let _boards = _ownBoards;
+/** @type {WeakMap<object, typeof _ownBoards>} each scope's own boards, gone with the scope */
+let _scopes = new WeakMap();
 /** The local player's facing, as its host last noted it (feet and a unit forward, xz) - for the back-turned test. */
 let _me = null;
 /** Each host, each frame: where the local player stands and faces. */
@@ -143,8 +147,27 @@ export function noteLocalPlayer(feet, fwd) {
 }
 /** Tests: forget every board and the noted player. */
 export function resetTactics() {
-  _boards.clear();
+  _ownBoards.clear();
+  _scopes = new WeakMap();
   _me = null;
+}
+/**
+ * Runs `fn` with the brain's boards swapped for `scope`'s own, so its tokens are rationed for that scope alone. The
+ * game server steps each foe in the scope of the seat it hunts, as a client host keys each player's board apart: a
+ * server foe's target always reads as the local player. With no scope, the brain's own boards, as every client runs.
+ * @template T @param {object | null} scope @param {() => T} fn @returns {T}
+ */
+export function withTacticsScope(scope, fn) {
+  if (scope == null) return fn();
+  let boards = _scopes.get(scope);
+  if (!boards) _scopes.set(scope, (boards = new Map()));
+  const was = _boards;
+  _boards = boards;
+  try {
+    return fn();
+  } finally {
+    _boards = was;
+  }
 }
 /** AUDIT TACT D3: a floating-origin recentre - the noted player and every live wind-up move with the world. */
 export function offsetTactics(offset) {
@@ -427,6 +450,11 @@ function punishStruck(ai, ent, weight) {
 /** How many tokens of `kind` the target `key` has out (tests, probes). */
 export function tokensOut(key, kind) {
   return _boards.get(key)?.[kind]?.size ?? 0;
+}
+/** Does the brain `foe` hold a token, or a place in the line, on the boards read now (tests, probes)? */
+export function onTacticsBoards(foe) {
+  for (const b of _boards.values()) if (b.melee.has(foe) || b.ranged.has(foe) || b.waiting.has(foe)) return true;
+  return false;
 }
 export const LOCAL_TARGET = LOCAL;
 

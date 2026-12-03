@@ -262,7 +262,7 @@
   },
   {
     "name": "CHART-gold-level",
-    "file": "src/systems/naval/treasureCharts.js",
+    "file": "src/systems/naval/cacheGold.js",
     "old": "  return Math.round((CACHE_GOLD.base + CACHE_GOLD.level * Math.max(1, level | 0)) * (0.8 + 0.4 * r()));",
     "new": "  return Math.round(CACHE_GOLD.base * (0.8 + 0.4 * r()));",
     "tests": [
@@ -299,7 +299,7 @@
   {
     "name": "OFFICE-cache-unpaid",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    deps.credit?.(g);\n    return g;",
+    "old": "    deps.credit?.(g, { kind: 'cache', key: `${CHART_SITE}${c.seed >>> 0}` });\n    return g;",
     "new": "    return g;",
     "tests": [
       "test/systems/naval/capttrade.test.js"
@@ -325,18 +325,18 @@
   },
   {
     "name": "HOST-cache-one-lot",
-    "file": "src/scenes/naval/navalHost.js",
-    "old": "    for (let i = 0; i < CACHE_LOTS; i++) for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);",
-    "new": "    for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);",
+    "file": "src/scenes/naval/cacheHaul.js",
+    "old": "  for (let i = 0; i < CACHE_LOTS; i++) for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);",
+    "new": "  for (const it of deps.hold?.(STRONGBOX_KEY, STRONGBOX_RARITY_TIER) ?? []) items.push(it);",
     "tests": [
       "test/systems/naval/capttrade.test.js"
     ]
   },
   {
     "name": "HOST-cache-unraised",
-    "file": "src/scenes/naval/navalHost.js",
-    "old": "    const gold = deps.captain?.raiseCache?.(e.lot.slice(SITE_LOT.length)) ?? 0;",
-    "new": "    const gold = 0;",
+    "file": "src/scenes/naval/cacheHaul.js",
+    "old": "  const paid = deps.captain?.raiseCache?.(site) ?? 0;",
+    "new": "  const paid = 0;",
     "tests": [
       "test/systems/naval/capttrade.test.js"
     ]

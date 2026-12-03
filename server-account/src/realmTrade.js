@@ -29,11 +29,12 @@
 // dishonest one a refusal or a copy the ledger sees.
 // ═══════════════════════════════════════════════════════════════════
 
-import { REALM_ID_RE, LEASE_RE, mintObjectKey, dropObjects, dropIfUnnamed, realmSaveTextOf, holdRefusal } from './realm.js';
+import { REALM_ID_RE, LEASE_RE, mintObjectKey, dropObjects, dropIfUnnamed, realmSaveTextOf, holdRefusal, leaseRefusal } from './realm.js';
 import { wealthOf, ledgerPieces, classicCount } from './judge.js';   // INT5: the trade's wealth, witnessed; INT4: the pieces it moves
 import { piecesRefusal, ledgerMoves, leavingKeys } from './ledger.js';   // INT4: a piece a side may give, and the ledger moved with it
 import { REALM_TEXT_MAX_BYTES } from '../../src/net/realm/realmSaveCodec.js';   // REALM-GZIP: the text's bound
 import { realmTradeHalfOf, halvesAgree, settleRealmTrade, REALM_TRADE_SID_RE, REALM_TRADE_TTL_S } from '../../src/net/realm/realmTradeLaw.js';
+import { handOverRefused } from '../../src/net/realm/handOverLaw.js';
 import { canon } from '../../src/net/canon.js';
 
 /** A trade half's body: two offers of up to TRADE_ITEMS_MAX records each, wider than any other JSON route (4 KiB). */
@@ -81,7 +82,7 @@ async function refuse(/** @type {any} */ db, /** @type {string} */ sid, /** @typ
  * now and holds what it received - or `{ state: 'refused', why }`; or `{ error }` for a half that is no half.
  * @param {any} ctx @param {string} playerId @param {any} body
  */
-export async function tradeRealm({ db, bucket, rand, nowS }, playerId, body) {
+export async function tradeRealm({ db, bucket, rand, nowS, handOver = 'off' }, playerId, body) {
   if (!bucket) return { error: 'no-storage' };
   const { id, lease, seq, sid } = body ?? {};
   if (typeof id !== 'string' || !REALM_ID_RE.test(id) || typeof lease !== 'string' || !LEASE_RE.test(lease)) return { error: 'body' };
@@ -95,9 +96,9 @@ export async function tradeRealm({ db, bucket, rand, nowS }, playerId, body) {
   // lands both records and the trade's row in one batch, so a row read after the record sees any settle that moved it.
   // The row read first let a settle land between the two reads, and the half was told 'seq' - the tab gave its goods
   // back while the realm had moved them, and its next checkpoint wrote them over the settle.
-  const row = await db.prepare('SELECT seq, lease, bytes, obj, prev, held, judged_seq, clean_obj FROM realm_characters WHERE id = ? AND player = ?').bind(id, playerId).first();
+  const row = await db.prepare('SELECT seq, lease, lease_home, bytes, obj, prev, held, judged_seq, clean_obj FROM realm_characters WHERE id = ? AND player = ?').bind(id, playerId).first();
   if (!row) return { error: 'no-realm-character' };
-  if (row.lease !== lease) return { error: 'lease' };
+  if (row.lease !== lease) return leaseRefusal(row);
   // AN OUTCOME IS ANSWERED to the half that made it, whatever the record's sequence now - a settled trade moved it
   let t = await db.prepare('SELECT * FROM realm_trades WHERE sid = ?').bind(sid).first();
   if (t && t.state !== 'waiting') return outcomeFor(t, playerId, asker);
@@ -149,6 +150,9 @@ export async function tradeRealm({ db, bucket, rand, nowS }, playerId, body) {
   if (!saveA || !saveB || typeof saveA !== 'object' || typeof saveB !== 'object') return refuse(db, sid, 'no-data', playerId, asker, true);
   const s = settleRealmTrade(saveA, saveB, firstHalf, half);
   if (!s.ok) return refuse(db, sid, s.why ?? 'goods', playerId, asker, true);
+  // neither side hands on what its home took in on the page's word (handOverLaw.js)
+  const unproved = handOverRefused(saveA, s.a, handOver, t.a_char) ?? handOverRefused(saveB, s.b, handOver, id);
+  if (unproved) return refuse(db, sid, unproved, playerId, asker, true);
   // INT4: a piece leaves a record only as its own - held by it, unclaimed, no copy (ledger.js piecesRefusal)
   const piecesA = [ledgerPieces(saveA), ledgerPieces(s.a)], piecesB = [ledgerPieces(saveB), ledgerPieces(s.b)];
   // AUDIT AUTO-HOLD: a key whose count fell is leaving - one of two a record held is a copy, never handed on (ledger.js leavingKeys)

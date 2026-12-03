@@ -27,6 +27,7 @@ import { racialSuppressCrime } from '../systems/lycanthropy.js';
 import { legalStandingWord } from '../systems/legalBands.js';
 import { t } from '../systems/textManager.js';
 import { isInvisible } from '../systems/effects.js';
+import { lawAskHeld, heldFine } from '../systems/lawHeld.js'; // the fine the home prices where it holds the standing
 
 /** How often the street is looked over for a guard who can see a known criminal: once a second, not every frame. */
 export const STANDING_LOOK_MS = 1000;
@@ -81,6 +82,7 @@ export function createStandingWatch({
         ? `Pay a fine of ${fine} gold${banished ? ' and be gone' : ''}, or come with me.`
         : 'You will come with me.',
     ];
+    const paidLine = (f) => `You pay the watch ${f} gold.`;
     const answer = (fn) => () => {
       if (box !== win) return;
       box = null;
@@ -93,10 +95,16 @@ export function createStandingWatch({
               code: 'KeyP',
               label: `P - pay ${fine} gold`,
               action: answer(() => {
+                if (lawAskHeld())
+                  return heldFine(playerEntity, region, {
+                    ownNow,
+                    paid: (f) => townTalk.say?.(paidLine(f)),
+                    said: (w) => townTalk.say?.(w),
+                  });
                 deductGold(playerEntity, fine);
                 settleChallenge(playerEntity, region); // FINE-MENDS: the fine mends the name a penance's step, to the line at most
                 grantGrace(playerEntity, region, ownNow());
-                townTalk.say?.(`You pay the watch ${fine} gold.`);
+                townTalk.say?.(paidLine(fine));
               }),
             },
           ]

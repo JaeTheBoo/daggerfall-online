@@ -1,0 +1,182 @@
+[
+  {
+    "name": "BOX-DEPLOY-a-service-restarted-that-did-not-move",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "    why=\"its code changed\"",
+    "new": "    why=\"its code changed\"; RESTARTING+=(gs)",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-an-old-stamp-kept",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "    relay_stamp ''\n",
+    "new": "    true\n",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-the-relay-not-held",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "if systemctl is-active --quiet $(units_of relay); then APP=$APP bash \"$APP/infra/realm/relay-hold.sh\"; fi",
+    "new": "true",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-the-counts-not-kept",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "RELAY_PROCS=${RELAY_PROCS:-$(kept RELAY_PROCS \"$REALM_DIR/relay.conf\" 16)}",
+    "new": "RELAY_PROCS=${RELAY_PROCS:-16}",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-loose-commit-taken",
+    "file": "infra/realm/deploy-door.sh",
+    "old": "^([0-9a-f]{40})( force)?$",
+    "new": "^([0-9a-fA-F]{12,40})( force)?",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-dirty-checkout-deployed",
+    "file": "infra/realm/deploy-door.sh",
+    "old": "if [ -n \"$(as_dfo status --porcelain --untracked-files=no)\" ]; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-an-older-commit-deployed",
+    "file": "infra/realm/deploy-door.sh",
+    "old": "if [ -n \"$deployed\" ] && [ \"$deployed\" != \"$commit\" ] && as_dfo merge-base --is-ancestor \"$commit\" \"$deployed\" 2>/dev/null; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-short-trial-hold",
+    "file": "infra/realm/relay-hold.sh",
+    "old": "if [ \"$tries\" -ge 80 ]; then",
+    "new": "if [ \"$tries\" -ge 8 ]; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-run-time-import-trusted",
+    "file": "infra/realm/runningCode.mjs",
+    "old": "fingerprint: dynamic.length > 0 ? 'unknown' : hash.digest('hex')",
+    "new": "fingerprint: hash.digest('hex')",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-the-sweep-not-waited-for",
+    "file": ".github/workflows/deploy.yml",
+    "old": "needs.verify.result == 'success' && needs.relay.result == 'success' && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped')",
+    "new": "needs.verify.result == 'success'",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-comment-counted-as-a-setting",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' -e \"s|^|$file |\" \"$file\"",
+    "new": "sed -e \"s|^|$file |\" \"$file\"",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-moved-line-counted-as-a-change",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "done | LC_ALL=C sort | sha256sum",
+    "new": "done | sha256sum",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-any-branch-name-unchecked-by-git",
+    "file": "infra/realm/deploy-door.sh",
+    "old": "if ! git check-ref-format \"refs/heads/$branch\"; then echo \"$branch is not a branch's name: nothing deployed\"; exit 1; fi",
+    "new": "true",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-any-branch-name-of-any-characters",
+    "file": "infra/realm/deploy-door.sh",
+    "old": "^([0-9a-f]{40})\\ ([A-Za-z0-9_][A-Za-z0-9._/-]*)( force)?$",
+    "new": "^([0-9a-f]{40})\\ ([^ ]+)( force)?$",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-commit-with-no-stack-checked-out",
+    "file": "infra/realm/deploy-door.sh",
+    "old": "if ! as_dfo cat-file -e \"$commit:infra/realm/realm-stack.sh\" 2>/dev/null; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-any-branch-kept-from-going-back",
+    "file": "infra/realm/deploy-door.sh",
+    "old": "if [ \"$FOLLOWS\" != '*' ]; then",
+    "new": "if true; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BOX-DEPLOY-a-branch-fetched-by-its-short-name",
+    "file": "infra/realm/deploy-door.sh",
+    "old": "\"+refs/heads/$branch:refs/remotes/origin/$branch\"",
+    "new": "\"$branch\"",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BETA-DEPLOY-a-bad-branch-name-asked-for",
+    "file": ".github/workflows/beta-deploy.yml",
+    "old": "if [[ ! \"$BRANCH\" =~ ^[A-Za-z0-9_][A-Za-z0-9._/-]*$ ]] || ! git check-ref-format \"refs/heads/$BRANCH\"; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BETA-DEPLOY-the-branch-not-sent",
+    "file": ".github/workflows/beta-deploy.yml",
+    "old": "said=\"$COMMIT $BRANCH\"",
+    "new": "said=\"$COMMIT\"",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  },
+  {
+    "name": "BETA-DEPLOY-a-later-version-taken",
+    "file": ".github/workflows/beta-deploy.yml",
+    "old": "if [ \"$3\" != \"$2\" ]; then",
+    "new": "if [ -z \"$3\" ]; then",
+    "tests": [
+      "test/tooling/boxdeploy.test.js"
+    ]
+  }
+]

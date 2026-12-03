@@ -1,0 +1,192 @@
+[
+  {
+    "name": "VAULT-GROUP-unmoved-told-stale",
+    "file": "server-account/src/vault.js",
+    "old": "    results[i] = await settledOf(c, player, plan, mine, 'server');",
+    "new": "    results[i] = await settledOf(c, player, plan, mine, 'lease');",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a write that failed while the record stood is told stale: the home lets the character go and empties its storage"
+  },
+  {
+    "name": "VAULT-GROUP-alone-unmoved-told-stale",
+    "file": "server-account/src/vault.js",
+    "old": "landing.length === 1 ? 'server' : 'busy');",
+    "new": "landing.length === 1 ? 'lease' : 'busy');",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a group of one whose write failed is told stale"
+  },
+  {
+    "name": "VAULT-GROUP-thrown-plan-object-kept",
+    "file": "server-account/src/vault.js",
+    "old": "    await dropObjects(ctx.bucket, [put.key]);\n    return { error: 'server' };",
+    "new": "    return { error: 'server' };",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a plan that threw after its put leaves an object no row will ever name"
+  },
+  {
+    "name": "VAULT-GROUP-key-unheard",
+    "file": "server-account/src/realm.js",
+    "old": "  onKey?.(key); // a caller that hears the key can drop the object if the plan throws after the put\n  await bucket.put(key, body);",
+    "new": "  await bucket.put(key, body);",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "the vault never hears the key it must drop"
+  },
+  {
+    "name": "VAULT-GROUP-thrown-plan-sinks-group",
+    "file": "server-account/src/vault.js",
+    "old": "  } catch {\n    await dropObjects(ctx.bucket, [put.key]);",
+    "new": "  } catch (e) {\n    if (e) throw e;\n    await dropObjects(ctx.bucket, [put.key]);",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "one plan's throw fails the request while the other plans' objects are put"
+  },
+  {
+    "name": "VAULT-GROUP-settle-unguarded",
+    "file": "server-account/src/vault.js",
+    "old": "  try {\n    return await settleCheckpoint(ctx, player, plan, out, unmoved);\n  } catch {\n    return { error: 'server' };\n  }",
+    "new": "  return settleCheckpoint(ctx, player, plan, out, unmoved);",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a settle that throws skips every entry after it"
+  },
+  {
+    "name": "VAULT-GROUP-budget-unasked",
+    "file": "server-account/src/vault.js",
+    "old": "  while (next < live.length && tally.n < VAULT_STATEMENTS_MAX) {",
+    "new": "  while (next < live.length) {",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a group plans every entry whatever it costs: past D1's thousand queries an invocation"
+  },
+  {
+    "name": "VAULT-GROUP-alone-past-budget",
+    "file": "server-account/src/vault.js",
+    "old": "    if (!out && (landing.length === 1 || tally.n + plan.steps.length > VAULT_STATEMENTS_MAX)) {",
+    "new": "    if (!out && landing.length === 1) {",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "after the group's batch failed, every entry runs again alone, whatever the budget"
+  },
+  {
+    "name": "VAULT-GROUP-rerun-uncounted",
+    "file": "server-account/src/vault.js",
+    "old": "      tally.n += plan.steps.length; // made once and counted then, but run twice\n",
+    "new": "",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "an entry run again alone costs nothing in the count"
+  },
+  {
+    "name": "VAULT-GROUP-old-bound",
+    "file": "src/net/realm/vaultWire.js",
+    "old": "export const VAULT_GROUP_BYTES_MAX = REALM_TEXT_MAX_BYTES;",
+    "new": "export const VAULT_GROUP_BYTES_MAX = 32 * 1024 * 1024;",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a group of two saves at their largest in one invocation"
+  },
+  {
+    "name": "VAULT-GROUP-bytes-unasked",
+    "file": "server-account/src/vault.js",
+    "old": "    else if (live.length && total + e.bytes > VAULT_GROUP_BYTES_MAX) results[i] = { error: 'busy' };\n",
+    "new": "",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "the vault takes a group past its bytes"
+  },
+  {
+    "name": "VAULT-GROUP-body-bound-tight",
+    "file": "src/net/realm/vaultWire.js",
+    "old": "export const VAULT_BODY_MAX = 2 * VAULT_GROUP_BYTES_MAX + 1024 * 1024;",
+    "new": "export const VAULT_BODY_MAX = VAULT_GROUP_BYTES_MAX + 2 * 1024 * 1024;",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a save within its bound, its quotes escaped again, is refused as a body too large"
+  },
+  {
+    "name": "VAULT-GROUP-bad-entry-sinks-group",
+    "file": "server-account/src/vault.js",
+    "old": "  if (live.length) await commitLive(ctx, env, live, results);",
+    "new": "  if (results.some(Boolean)) return { error: 'body' };\n  if (live.length) await commitLive(ctx, env, live, results);",
+    "tests": [
+      "test/server/vault_group.test.js",
+      "test/server/vault_lease.test.js"
+    ],
+    "note": "one bad entry refuses every entry beside it"
+  },
+  {
+    "name": "VAULT-GROUP-twice-one-taken",
+    "file": "server-account/src/vault.js",
+    "old": "    if (!e || twice.has(e.id)) results[i] = { error: 'body' };",
+    "new": "    if (!e) results[i] = { error: 'body' };",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a character twice in one group: the home reads one answer for two"
+  },
+  {
+    "name": "VAULT-GROUP-others-unasked",
+    "file": "server-account/src/vault.js",
+    "old": "  if (body.force !== true) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a checkout drops the account's other homes, and the saves they confirmed are lost"
+  },
+  {
+    "name": "VAULT-GROUP-force-unheard",
+    "file": "server-account/src/vault.js",
+    "old": "  if (body.force !== true) {",
+    "new": "  if (true) {",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a home that asked the others to let go can never check out"
+  },
+  {
+    "name": "VAULT-GROUP-tab-lease-a-home",
+    "file": "server-account/src/vault.js",
+    "old": "lease IS NOT NULL AND lease_home = 1 AND dead_at IS NULL",
+    "new": "lease IS NOT NULL AND dead_at IS NULL",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "a tab's lease is named as a home"
+  },
+  {
+    "name": "VAULT-GROUP-others-unsaid",
+    "file": "server-account/src/vault.js",
+    "old": "  return refuse(/** @type {any} */ (r.error), 'others' in r ? { others: r.others } : {});",
+    "new": "  return refuse(/** @type {any} */ (r.error));",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ],
+    "note": "the refusal does not name the homes to ask"
+  },
+  {
+    "name": "VAULT-GROUP-others-unstatused",
+    "file": "server-account/src/vault.js",
+    "old": "  others: 409,\n",
+    "new": "",
+    "tests": [
+      "test/server/vault_group.test.js"
+    ]
+  }
+]

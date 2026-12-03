@@ -109,12 +109,14 @@ export function layoutModTouches(vendor, locationKey) {
   );
 }
 
-/** A stamp: the layout mods serving a town, `vendor@version` sorted and joined by '+', or 'classic'. */
-export function layoutStampOf(vendors) {
+/** A stamp: the layout mods serving a town, `vendor@version` sorted and joined by '+', or 'classic'. `versionOf`
+ *  names each mod's version: the loaded pack's by default, the vendored one where no pack is loaded (the judge).
+ *  @param {Iterable<string>} vendors @param {(vendor: string) => string | undefined} [versionOf] */
+export function layoutStampOf(vendors, versionOf = _vendorVersion) {
   const list = [...vendors]
     .filter((v) => LAYOUT_MODS.includes(v))
     .sort()
-    .map((v) => `${v}@${_vendorVersion(v) || '?'}`);
+    .map((v) => `${v}@${versionOf(v) || '?'}`);
   return list.length ? list.join('+') : CLASSIC_LAYOUT;
 }
 /** The vendors a stamp names. A record written before WD3 carries none and reads as the classic layout - every such

@@ -596,7 +596,7 @@ test('AUDIT SCHOOLS L2 F4: MY SPELL ON THE RELAY\'S STAND-INS IS TOLD TO THE RID
   // land there (the number the HUD says), never a claim no relay lands
   const sis = src('src/scenes/gate/standInSpell.js');
   assert.match(sis, /function tellStandIn\(sp, entity, r, took, caster\) \{\n\s*tellSpellLanded\(\{\n\s*caster: player,\n\s*target: entity,\n\s*foe: null,\n\s*spell: sp,\n\s*r,\n\s*self: false,\n\s*took,\n\s*cast: caster\?\.cast \?\? null,\n\s*\}\);/);
-  assert.match(sis, /const \{\n\s*dealt: counted,\n\s*r,\n\s*kept,\n\s*\} = countOnStandIn\(harm, body\.entity, player\.level, player, rolls, rounds\.carried\(key\)\);\n\s*const dealt =\n\s*counted >= 1 \? bossStrike\(body\.entity, counted, \{ kind: 'spell', element: sp\.element \?\? null \}\)\.damage : counted; \/\/ BOSS-TRAITS: a relay boss's resistance to the spell's element \(systems\/bossTraits\.js\)\n\s*if \(!\(dealt >= 1\)\) \{\n\s*const laid = kept\.length > 0 && !turned\(body\);\n\s*if \(laid\) rounds\.keep\(key, kept\);\n\s*return laid;\n\s*\}\n\s*const shown = standInShown\(dealt, standInBlowCap\(body\.entity, player\.level\)\);\n\s*tellStandIn\(sp, body\.entity, r, shown, caster\);/);
+  assert.match(sis, /const \{\n\s*dealt: counted,\n\s*r,\n\s*kept,\n\s*\} = countOnStandIn\(harm, body\.entity, player\.level, player, rolls, rounds\.carried\(key\)\);\n(?:[^\n]*\n){6}\s*const dealt =\n\s*counted >= 1 \? bossStrike\(body\.entity, counted, \{ kind: 'spell', element: sp\.element \?\? null \}\)\.damage : counted; \/\/ BOSS-TRAITS: a relay boss's resistance to the spell's element \(systems\/bossTraits\.js\)\n\s*if \(!\(dealt >= 1\)\) \{\n\s*const laid = kept\.length > 0 && !turned\(body\);\n\s*if \(laid\) rounds\.keep\(key, kept\);\n[^\n]*\n\s*if \(bossServed\(\) && !turned\(body\)\)\n\s*namingSpell\(sp, player\.spells, \(\) => land\(body, 0, HIT_KINDS\.Spell\), caster\?\.cast\);\n\s*return laid;\n\s*\}\n\s*const shown = standInShown\(dealt, standInBlowCap\(body\.entity, player\.level\)\);\n\s*tellStandIn\(sp, body\.entity, r, shown, caster\);/);
   for (const [fn, who, land] of [['spellOnCrystal', 'cr', 'landOnCrystal'], ['spellOnHost', 'hb', 'landOnHost'], ['spellOnBoss', 'boss', 'landOnBoss']]) {
     assert.match(sis, new RegExp(`function ${fn}\\(sp, [^)]*caster = null\\) \\{[\\s\\S]*?return onBody\\(sp, ${who}, harm, caster, host\\.${land}, `), fn);   // PIN MOVED (FIELD BUGS 2026-10-19f BOSS-DOT): each its rounds' key
   }
@@ -698,7 +698,7 @@ test('AUDIT SCHOOLS L4 H2: NO ENGLISH LINE SAYS "a" BEFORE A VOWEL - every path\
   for (const l of lines.filter(Boolean)) assert.doesNotMatch(l, /\ba [AEIOUaeiou]/, l);
 });
 
-test('AUDIT SCHOOLS L4 M1 / L5 H3: THE ONE ASK (scenes/shared.js raisePlayerSkills) - one path open is asked about and Yes chooses it; several are NAMED in an OK box that sends the player to the skill screen, choosing none; asked once; one box a pass - a mastery waiting is asked first (mutants: the ask never made; asked every pass; the first of several chosen on Yes; Yes chooses nothing)', () => {
+test('AUDIT SCHOOLS L4 M1 / L5 H3: THE ONE ASK (scenes/shared.js raisePlayerSkills) - one path open is asked about and Yes chooses it; several are NAMED in an OK box that sends the player to the skill screen, choosing none; asked once, marked so once it is answered; one box a pass - a mastery waiting is asked first (mutants: the ask never made; asked every pass; the first of several chosen on Yes; Yes chooses nothing; marked before the answer)', async () => {
   const asks = [];
   const ask = (rows, onYes, onNo, o = {}) => { asks.push({ rows, onYes, onNo, okOnly: !!o.okOnly }); };
   const one = mage([RES, MYS], 100);
@@ -707,9 +707,11 @@ test('AUDIT SCHOOLS L4 M1 / L5 H3: THE ONE ASK (scenes/shared.js raisePlayerSkil
   assert.equal(asks.length, 1);
   assert.equal(asks[0].rows[0], 'Specialize as Necromancer?');
   assert.equal(asks[0].okOnly, false);
-  assert.equal(one.pathPrompted, true);
+  assert.equal(one.pathPrompted ?? false, false, 'not marked until it is answered');
   asks[0].onYes();
   assert.equal(one.arcanePath, 'necromancer', 'Yes chooses it');
+  await new Promise((r) => setImmediate(r));
+  assert.equal(one.pathPrompted, true, 'marked once the choice is kept');
   raisePlayerSkills(one, { ask, rolls: () => 0.99 });
   assert.equal(asks.length, 1, 'asked once');
   const three = mage([ALT, RES, MYS], 100);
@@ -730,6 +732,7 @@ test('AUDIT SCHOOLS L4 M1 / L5 H3: THE ONE ASK (scenes/shared.js raisePlayerSkil
   assert.equal(asks.length, before + 1);
   assert.match(asks.at(-1).rows.join(' '), /Alteration/, 'the mastery first');
   assert.equal(busy.pathPrompted ?? false, false, 'the path not asked under it');
+  asks.at(-1).onNo();
   raisePlayerSkills(busy, { ask, rolls: () => 0.99 });
   assert.equal(asks.at(-1).rows[0], 'Specialize as Necromancer?', 'the next pass');
 });
@@ -770,7 +773,7 @@ test('AUDIT SCHOOLS L4 8 / L5 H3: THE ENHANCED MODEL - each path names its two s
   const m = fam(mage([ALT, RES, MYS], 100));
   assert.deepEqual(m.paths.filter((p) => p.state === 'open').map((p) => [p.id, p.pairText]), [['riftwalker', 'Alteration and Mysticism'], ['warden', 'Alteration and Restoration'], ['necromancer', 'Restoration and Mysticism']]);
   assert.equal(m.possible, true);
-  const r = m.paths.find((p) => p.id === 'warden').choose();
+  const r = await m.paths.find((p) => p.id === 'warden').choose();
   assert.equal(r.ok, true);
   const chosen = fam(pathMage('warden', 100));
   assert.deepEqual([chosen.held.id, chosen.paths[0].state, chosen.paths[0].pairText], ['warden', 'chosen', 'Alteration and Restoration']);

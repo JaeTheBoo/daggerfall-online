@@ -360,16 +360,6 @@
     "note": "A late answer adopted into the account signed in after it: one account's name and glyphs (and skin) on another's device."
   },
   {
-    "name": "WWAUDIT-B1-the-relay-not-waited-for",
-    "file": ".github/workflows/account-deploy.yml",
-    "old": "      - name: Wait for the relay to serve this push's version",
-    "new": "      - name: Wait for nothing",
-    "tests": [
-      "test/server/accountdeploy.test.js"
-    ],
-    "note": "The service deployed before the relay could verify what it signs: a new glyph refused whole, terminal on the presence socket."
-  },
-  {
     "name": "WWAUDIT-B8-a-list-outside-the-vocabulary",
     "file": "server-account/src/titles.js",
     "old": "  shadowfang: 'SHADOW_FANG_HANDLES',",

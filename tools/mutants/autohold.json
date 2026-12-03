@@ -562,7 +562,7 @@
   {
     "name": "AUTOHOLD-AUDIT-a-planted-key-strikes",
     "file": "server-account/src/verdict.js",
-    "old": "  const rising =\n    lawHolds > 0 &&\n    lawFindings.some((f) => f.code !== 'uid') &&\n    (row.law_sig == null || lawExcused(row.law_excused, row.law_sig, row.law_v));",
+    "old": "  const rising =\n    lawHolds > 0 &&\n    lawFindings.some((f) => !UNSTRUCK.has(f.code)) &&\n    (row.law_sig == null || lawExcused(row.law_excused, row.law_sig, row.law_v));",
     "new": "  const rising = lawHolds > 0 && (row.law_sig == null || lawExcused(row.law_excused, row.law_sig, row.law_v));",
     "tests": [
       "test/server/autohold.test.js"
@@ -571,8 +571,8 @@
   {
     "name": "AUTOHOLD-AUDIT-a-finding-beside-it-unstruck",
     "file": "server-account/src/verdict.js",
-    "old": "    lawFindings.some((f) => f.code !== 'uid') &&",
-    "new": "    lawFindings.every((f) => f.code !== 'uid') &&",
+    "old": "    lawFindings.some((f) => !UNSTRUCK.has(f.code)) &&",
+    "new": "    lawFindings.every((f) => !UNSTRUCK.has(f.code)) &&",
     "tests": [
       "test/server/autohold.test.js"
     ]
@@ -580,8 +580,8 @@
   {
     "name": "AUTOHOLD-AUDIT-the-planted-piece-unnamed",
     "file": "server-account/src/verdict.js",
-    "old": "    ...ledger.forged.map((k) => ({ code: 'uid', at: k, t: templateOfKey(k) })),",
-    "new": "    ...ledger.forged.map((k) => ({ code: 'uid', at: k })),",
+    "old": "    ...forged.map((k) => ({ code: 'uid', at: k, t: templateOfKey(k) })),",
+    "new": "    ...forged.map((k) => ({ code: 'uid', at: k })),",
     "tests": [
       "test/server/autohold.test.js"
     ]

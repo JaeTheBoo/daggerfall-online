@@ -44,6 +44,7 @@ import { WEATHER_TYPES } from '../../world/weather.js';
 import { seededRng } from '../wind/wind.js';   // CLK2: the evolution's own generator - never the classic lane's sequence
 import { isEnhanced } from '../uiSkin.js';   // CLK2: the evolution is the enhanced lane's
 import { getPref } from '../uiPrefs.js';
+import { frameMark } from '../frameClock.js';   // a frame's stamp: the switches below answer once a frame
 import { groundWearsSnow, climateSeasonFromMinutes } from '../../world/climateSwaps.js';   // WEATHER2a: the terrain's own snow law
 import { fieldAt, FIELD_RANGE_M, pixelOfField } from './weatherField.js';   // WEATHER2b: the day's words as places
 import { biomeStamp } from '../../world/tamriel/tamrielBiomes.js';   // ASHFALL1's audit: the found systems follow the land past the Bay
@@ -136,9 +137,14 @@ let _fieldUrlDoor = null;    // ?wxfield=off, read once (lazily)
 export function setWeatherFieldLaw(on) { _fieldOverride = on == null ? null : !!on; }
 export function weatherFieldOn() {
   if (_fieldOverride !== null) return _fieldOverride;
+  const mark = frameMark();   // a frame's answer stands: asked many times a frame, each ask the skin and two prefs
+  if (mark !== null && mark === _fieldMark) return _fieldFrame;
   _fieldUrlDoor ??= new URLSearchParams(globalThis.location?.search ?? '').get('wxfield') !== 'off';
-  return _fieldUrlDoor && isEnhanced() && !!getPref('enhancedEnvironments') && !!getPref('weatherEvents');
+  const on = _fieldUrlDoor && isEnhanced() && !!getPref('enhancedEnvironments') && !!getPref('weatherEvents');
+  if (mark !== null) { _fieldMark = mark; _fieldFrame = on; }
+  return on;
 }
+let _fieldMark = null, _fieldFrame = false;
 /** WEATHER2b: the count of crossings. A host keeps the last value it saw;
  *  a new one means the change on this frame is a crossing - a short front. */
 export const weatherCrossingStamp = () => _crossings;
@@ -408,9 +414,14 @@ let _snowGroundUrlDoor = null;    // ?snowground=off, read once (lazily)
 export function setSnowGroundLaw(on) { _snowGroundOverride = on == null ? null : !!on; }
 export function snowGroundLawOn() {
   if (_snowGroundOverride !== null) return _snowGroundOverride;
+  const mark = frameMark();   // a frame's answer stands, as weatherFieldOn's
+  if (mark !== null && mark === _snowGroundMark) return _snowGroundFrame;
   _snowGroundUrlDoor ??= new URLSearchParams(globalThis.location?.search ?? '').get('snowground') !== 'off';
-  return _snowGroundUrlDoor && isEnhanced() && !!getPref('enhancedEnvironments');
+  const on = _snowGroundUrlDoor && isEnhanced() && !!getPref('enhancedEnvironments');
+  if (mark !== null) { _snowGroundMark = mark; _snowGroundFrame = on; }
+  return on;
 }
+let _snowGroundMark = null, _snowGroundFrame = false;
 /** The word the sky may wear over THIS ground now: rain or a storm on a
  *  ground that wears snow is snow. Pure over the lane's answer. */
 export function overGround(word, climateIndex, nowMinutes) {

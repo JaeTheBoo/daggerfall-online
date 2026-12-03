@@ -41,6 +41,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { accountKind, mintId, overRate, EMBERS_EARNED_SQL } from './accounts.js';   // DAEDRIC-SMELT: the embers the account earned - the Broker's purse
 import { renownHeldSql } from './renownTracks.js';   // AUDIT LEGACY III O5: the bound counts the living's tracks
+import { claimBatch } from './stationVouchers.js';
 import { isDeveloper } from './titles.js';
 import { marksOpenFor, balanceOf, gatherStrikeStatement, gatherStrikeRid, findLineStatements, findLineFrom } from './marks.js';   // SILVER-FINDS: a harvest's find; GATHER-SPEED: read in its batch
 import { dice } from './unitRoll.js';   // SILVER-FINDS: the service's dice, below this file and marks.js (which needs them too)
@@ -105,6 +106,7 @@ import { hallWrits, hallWritCountIn, hallWritId, hallHidden, HALL_WRIT_REP, memb
 import { MAX_REPUTATION, GUILD_FACTION_IDS } from '../../src/systems/guild/guildFactions.js';   // CHAP2a: a hall writ's reputation, inside DFU's bound; the hidden two
 import { regionChapters } from './npcHalls.js';   // CHAP2a: the region's chapters, witnessed
 import { chaptersOpenFor } from './npcRoll.js';   // CHAP2a: hall writs while the Roll is open to the account
+import { rollServed, rollGivenStatement } from './rollServed.js';   // a writ's regard, a line for the home that holds the standing
 import { receiptAsks, membersOf } from './npcReceipts.js';   // CHAP2b: a chapter's receipt asks beside its writs; CHAP3a: the reader's guilds
 import { meritStatement, meritOfAct, meritAsks } from './npcMerit.js';   // CHAP3a: a member's own writ's Merit, the board's Merit lines
 import { settleChaptersDue, regionStrengths, regionFocuses, masterSeatsIn, regionEvents, seasonNumberAt, regionBackings, regionPatrons, guildPatronBids } from './npcChapters.js';   // CHAP4d: the week's Focuses, a Master's chapters   // CHAP3b: the Turning before a chapter's writs, its band
@@ -369,6 +371,9 @@ export async function profState({ db, nowS }, player, env, { character } = {}) {
     silver: Object.fromEntries(silverRows.map((r) => [r.material, Number(r.qty)])),   // WOVEN-PAYS: the cloth's silver counts standing
     made: madeFrom(made),   // CRAFT-HALL
     master: { made: master.length > 0 },   // MASTER-ART (Professions-Arc 57): whether today's Master's work is made
+    // a station's work checks its fee's voucher (stationVouchers.js): a page pays through its home. With no vault key
+    // no voucher could be read, so the page pays itself
+    stations: env?.VAULT_KEY ? 1 : 0,
   };
 }
 
@@ -1256,7 +1261,7 @@ export async function depositStores(ctx, player, env, { character, material: key
  * it enters only loose (bagLaw.js looseOrder), and its origin never reaches the ingot - an ingot is own, bought or loose
  * as its Ebony Ingot was, its bound the ember the service counts.
  */
-export async function smeltAtForge(ctx, player, env, { character, recipe: id, count, clean = false, rid } = {}) {
+export async function smeltAtForge(ctx, player, env, { character, recipe: id, count, clean = false, rid } = {}, claim = null) {
   const { db, nowS, rand } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -1329,7 +1334,10 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
     binds.push(embers);
     held.push(`(SELECT ${EMBERS_EARNED_SQL} - insignia_spent FROM players WHERE id = ?1) >= ?${binds.length}`);
   }
+  // a held character's fee: its voucher claimed for this smelt before the decision, which asks that it was (stationVouchers.js)
+  const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_smelts', at: nowS });
   await db.batch([
+    ...sv.first,
     // THE DECISION: every input held, the product's room - and its origin, read before a unit moves; the XP what the
     // track can take under the crafter's limit (AUDIT 29 A14: the answer says what was credited); PROF11: a mason's
     // first of a work Building's first-make share laid on (FIRST-BUDGET, ?11; `f`, kept), and its chisel kept
@@ -1337,7 +1345,7 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
       SELECT ?1, ?3, ?2, ?4, ?5, ${per} * (?5 - MIN(?5, ${bought})), ${per} * (MIN(?5, ${bought}) - MIN(?5, ${loose})), ${per} * MIN(?5, ${loose}),
         MAX(0, MIN(?8 + f * ?11, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = '${trackOf(r.xp ?? 'smithing')}'), 0))), ?9, ?10, f, ?12
       FROM (SELECT CASE WHEN ?11 > 0 AND NOT EXISTS (SELECT 1 FROM prof_smelts WHERE player = ?1 AND char_id = ?2 AND recipe = ?4) THEN 1 ELSE 0 END AS f)
-      WHERE ${held.join(' AND ')}
+      WHERE ${held.join(' AND ')}${sv.held}
         AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?6), 0) + ${per} * ?5 <= ?7`).bind(...binds),
     // the inputs out, each bought first - AUDIT BAG-CRAFT A1: its loose units before them
     ...r.inputs.flatMap((inp) => workStatements(db, {
@@ -1356,6 +1364,7 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
       SELECT ?1, ?2, ?6, MIN(${cap}, xp), ?4 FROM prof_smelts WHERE player = ?1 AND rid = ?3 AND n = ?5
       ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = MAX(prof_tracks.xp, MIN(${cap}, prof_tracks.xp + excluded.xp)), updated_at = excluded.updated_at`)
       .bind(player.id, character, rid, nowS, nonce, trackOf(r.xp))] : []),   // CRAFT3: its craft's track
+    ...sv.last,
   ]);
   const made = await db.prepare('SELECT * FROM prof_smelts WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
   if (made?.n === nonce) return answer(made);
@@ -1451,7 +1460,7 @@ export async function seatStepsFor(db, player, character, seat, profession, nowS
   return held ? stationSteps(profession, await fortTiersOf(db, seat, nowS)) : 0;
 }
 
-export async function craftAtAnvil(ctx, player, env, { character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, cracked = false, mint = null } = {}) {
+export async function craftAtAnvil(ctx, player, env, { character, recipe: id, clean, name, heartwood = false, dye = null, rid, seat = null, cracked = false, mint = null } = {}, claim = null) {
   const { db, nowS, rand, subtle } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -1551,7 +1560,9 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const silverHeld = inputs.map((_, i) => `${silverSql('?1', '?2', `?${17 + 2 * i}`)} > 0`).join(' OR ') || '0';
   const pays = counterMade(r) ? `CASE WHEN ${silverHeld} THEN 0 ELSE 1 END` : '1';
   if (siege) held.push(`COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = '${RAM_KIT.key}'), 0) + ?6 <= ${STORES_MAX}`);   // SEAT2b part two: the kit's room
+  const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_crafts', at: nowS });   // a held character's fee (stationVouchers.js)
   await db.batch([
+    ...sv.first,
     // THE DECISION: every input held - and the XP what the track can take under the crafter's limit, the first craft's
     // share (FIRST-BUDGET, ?13) laid on when the character has made none of the recipe's pattern at its tier and its units pay it (`p` - AUDIT
     // 32 S1, judged by the units: CLOTH-GEMS; WOVEN-PAYS: `patternMade`, and whether it laid it on, `first_paid`)
@@ -1560,7 +1571,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
         MAX(0, MIN(?10 + f * p * ?13, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = ?14), 0))),
         f, ?11, ?12, ?15, ?16, f * p
       FROM (SELECT CASE WHEN EXISTS (SELECT 1 FROM prof_crafts WHERE player = ?1 AND char_id = ?2 AND ${patternMade}) THEN 0 ELSE 1 END AS f, ${pays} AS p)
-      WHERE ${held.join(' AND ')}`).bind(...binds),
+      WHERE ${held.join(' AND ')}${sv.held}`).bind(...binds),
     // the pieces, each its provenance id, its owner (this account), its signed record, its mark and (PROF7) its dye -
     // AUDIT PROF-541 B7: and bought where its inputs were, minted BEFORE the inputs go (their bought units read as they stand) -
     // SEAT2b part two: a siege work's kits into the Stores instead
@@ -1583,6 +1594,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
       SELECT ?1, ?2, ?6, MIN(${cap}, xp), ?4 FROM prof_crafts WHERE player = ?1 AND rid = ?3 AND n = ?5
       ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = MAX(prof_tracks.xp, MIN(${cap}, prof_tracks.xp + excluded.xp)), updated_at = excluded.updated_at`)
       .bind(player.id, character, rid, nowS, nonce, craft),
+    ...sv.last,
   ]);
   const made = await db.prepare('SELECT * FROM prof_crafts WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
   if (made?.n === nonce) return craftAnswer(db, player, made, nowS);
@@ -1623,7 +1635,7 @@ async function temperAnswer(db, player, row, nowS, extra = {}) {
  * quality in the temper's own batch (41.2: "so the market sees what it is"). Refused: a recipe no temper takes
  * (`prof-temper`), a quality with no step (`prof-temper-top`), the input short (`stores-short`, `stores-gold`).
  */
-export async function temperPiece(ctx, player, env, { character, recipe: id, quality, provenance = null, rid } = {}) {
+export async function temperPiece(ctx, player, env, { character, recipe: id, quality, provenance = null, rid } = {}, claim = null) {
   const { db, nowS, rand, subtle } = ctx;
   const refused = asks(player, { character, rid });
   if (refused) return refused;
@@ -1662,12 +1674,14 @@ export async function temperPiece(ctx, player, env, { character, recipe: id, qua
   const piece = provenance === null ? '1' : `EXISTS (SELECT 1 FROM products WHERE provenance = ?5 AND owner = ?1 AND recipe = ?4 AND quality = ?6 - 1 AND listed = 0)
       AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE provenance = ?5 AND collected = 0)
       AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?5)`;
+  const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_tempers', at: nowS });   // a held character's fee (stationVouchers.js)
   await db.batch([
+    ...sv.first,
     // THE DECISION: the input held (never gold's units), a made piece as asked - and the XP what the track can take
     db.prepare(`INSERT OR IGNORE INTO prof_tempers (player, rid, char_id, recipe, provenance, quality, material, qty, xp, at, n)
       SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8,
         MAX(0, MIN(?9, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = ?12), 0))), ?10, ?11
-      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}`)   // AUDIT BAG-CRAFT A1: a station's loose units too
+      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}${sv.held}`)   // AUDIT BAG-CRAFT A1: a station's loose units too
       .bind(player.id, character, rid, r.id, provenance, quality + 1, cost.key, cost.n, xp, nowS, nonce, craft),
     // a made piece's row at its new quality, its record re-signed - AUDIT BAG-CRAFT A1: walled to gold where the input held a
     // loose unit (spent first), read before the spend - a piece raised with goods the service never handed out lists as a
@@ -1686,6 +1700,7 @@ export async function temperPiece(ctx, player, env, { character, recipe: id, qua
       SELECT ?1, ?2, ?6, MIN(${cap}, xp), ?4 FROM prof_tempers WHERE player = ?1 AND rid = ?3 AND n = ?5
       ON CONFLICT (player, char_id, profession) DO UPDATE SET xp = MAX(prof_tracks.xp, MIN(${cap}, prof_tracks.xp + excluded.xp)), updated_at = excluded.updated_at`)
       .bind(player.id, character, rid, nowS, nonce, craft),
+    ...sv.last,
   ]);
   const made = await db.prepare('SELECT * FROM prof_tempers WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
   if (made?.n === nonce) return temperAnswer(db, player, made, nowS);
@@ -2109,6 +2124,12 @@ export async function deliverWrit(ctx, player, env, { character, id, rid } = {})
         WHERE char_id = ?2 AND player = ?1 AND faction_id = (SELECT faction FROM writs WHERE id = ?5 AND n = ?6)
           AND EXISTS (SELECT 1 FROM npc_roll_heads WHERE char_id = ?2 AND tag = ?6)`)
         .bind(player.id, character, HALL_WRIT_REP, MAX_REPUTATION, id, nonce),
+      // where the home holds the standing, the credit is a line its home takes too (rollServed.js)
+      ...(rollServed(env) ? [rollGivenStatement(db, {
+        source: `SELECT faction AS faction_id, ?6 AS amount FROM writs WHERE id = ?4 AND n = ?5 AND EXISTS (SELECT 1 FROM npc_roll_heads WHERE char_id = ?2 AND tag = ?5)
+          AND EXISTS (SELECT 1 FROM npc_roll WHERE char_id = ?2 AND player = ?1 AND faction_id = writs.faction)`,
+        binds: [player.id, character, nowS, id, nonce, HALL_WRIT_REP],
+      })] : []),
     ] : []),
   ]);
   const now = await db.prepare('SELECT * FROM writs WHERE id = ?').bind(id).first();

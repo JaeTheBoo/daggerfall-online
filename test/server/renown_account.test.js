@@ -111,8 +111,8 @@ test('RENOWN-ACCOUNT the migration (0021), as it ran: each account started at it
   assert.match(sql, /WHY A TABLE OF ITS OWN/, 'the schema\'s choice, justified where it is made');
 });
 
-test('RENOWN-ACCOUNT the relay is untouched: the law is the account Worker\'s and the page\'s, never in the relay\'s bundle (test/net/relayversion.test.js holds that bundle\'s hash); the Worker bundles it and its deploy filter names it', () => {
-  assert.equal(graph('server/src/index.js').includes('src/net/renown.js'), false, 'not the relay\'s');
+test('RENOWN-ACCOUNT one law for every end: the account Worker bundles it, the page reads it, and the relay reaches it through its homes\' laws alone, never the wire (test/net/relayversion.test.js holds that bundle\'s hash)', () => {
   assert.ok(graph('server-account/src/index.js').includes('src/net/renown.js'), 'the account Worker\'s');
-  assert.match(src('.github/workflows/account-deploy.yml'), /- "src\/net\/renown\.js"/);
+  assert.ok(graph('server/src/index.js').includes('src/net/renown.js'), 'the homes credit Renown on the relay');
+  assert.equal(graph('src/net/wire.js').includes('src/net/renown.js'), false, 'not the wire\'s');
 });

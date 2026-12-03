@@ -38,10 +38,11 @@ import { mobileBillboardSize } from '../../world/rmbFlats.js';
 import { creatureLook } from '../../characters/creatureBodies.js';
 import { rosterActor } from '../../characters/rosterBodies.js';
 import { KT_KIND_BY_K } from '../../net/ketch/ketchConstructs.js';
-import { KW_ID, KW_FORK_ID0, KW_BODY, KW_FORK, KW_BLOWS, KW_FORKS_CLOSE_MS } from '../../net/ketch/ketchWarden.js';
+import { KW_ID, KW_FORK_ID0, KW_BODY, KW_FORK, KW_BLOWS, KW_FORKS_CLOSE_MS, KW_TRAITS_KEY } from '../../net/ketch/ketchWarden.js';
 import { KT_BRIDGE, KT_GALLERY, KT_HOLD, deckToDungeon, dungeonToDeck, hazardsBetween, deckZoneAt, onBridge } from '../../net/ketch/ketchDeck.js';
 import { ktBodyAt, ktBlowDone } from '../../net/ketch/ketchLink.js';
 import { ketchKindName } from '../../systems/ketch/ketchWords.js';
+import { blowTerms, setBossServed } from '../gate/bossBlowTerms.js';   // who rolls my blows aboard, and what each carries out for it
 import { changeDyeBitmap, DYE_COLORS, DYE_TARGETS } from '../../characters/dyes.js';
 
 /** THE CONSTRUCTS' LOOKS by kind: a mobile (its sprite, its clips - characters/enemy/enemyBasics.js), its size, its wash. */
@@ -148,6 +149,7 @@ export function createKetchFight({ renderer = null, gl = null, getTexture = null
   // things, handed each frame), drawn with the telegraphs; the pass built a few frames late, once its program is done
   const haloDoor = gl ? compiledPass(gl, SD_HALO_PROGRAMS, () => new SdHaloRenderer(gl), (e) => console.warn('[kt] the halos would not build', e?.message ?? e)) : null;
   let halo = null, _halos = /** @type {ArrayLike<any>} */ (Object.freeze([]));
+  setBossServed(() => !!link.served?.(), 'kt');   // the ship's welcome says who rolls my blows aboard
 
   function play(cue, p) {
     if (!cue || !audio || !p) return;
@@ -334,36 +336,37 @@ export function createKetchFight({ renderer = null, gl = null, getTexture = null
     lights: () => _lights,
     /** The constructs as bodies my blows meet (the gate's host seam's shape). */
     hostTargets: () => _targets,
-    /** A blow of mine met construct `i`: it flinches here, the number goes out (the relay's caps decide). */
-    hostHit({ i, d, r } = /** @type {any} */ ({})) {
-      const b = bodies.get(i), dmg = Math.round(d);
-      if (!b || !(dmg >= 1) || !Object.values(HIT_KINDS).includes(r)) return false;
+    /** A blow of mine met construct `i`: it flinches here, the number goes out (the relay's caps decide). Where the game
+     *  server rolls it a miss goes too, with a swing's terms `how` and a spell named (gate/bossBlowTerms.js). */
+    hostHit({ i, d, r, how = null } = /** @type {any} */ ({})) {
+      const b = bodies.get(i), dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);
+      if (!b || !terms || !Object.values(HIT_KINDS).includes(r)) return false;
       b.hurtAt = now();
-      return !!sendHit({ o: i, d: dmg, r, q: blowQ(i) });
+      return !!sendHit({ o: i, d: dmg, r, q: blowQ(i), ...terms });
     },
     /** THE TONAL WARDEN as a body my blows meet, or null (no fight, fallen) - the gate's boss seam's shape. */
     bossTarget() {
       const s = link.state(), ws = s?.ws, t = now();
       if (!ws || ws.fell || ws.lost || !link.joined()) return null;
-      wardenStandIn ??= bossStandIn({ mobile: KT_WARDEN_LOOK.mobile }, KT_WARDEN_LOOK.name, () => { const q = link.state()?.ws; return wordShare(q?.h, q?.m); });
+      wardenStandIn ??= Object.assign(bossStandIn({ mobile: KT_WARDEN_LOOK.mobile }, KT_WARDEN_LOOK.name, () => { const q = link.state()?.ws; return wordShare(q?.h, q?.m); }), { traitsKey: KW_TRAITS_KEY });
       const [x, z] = ktBodyAt(ws.wd, t);
       return { feet: deckToDungeon(x, KT_BRIDGE.y, z), yaw: ws.wd.yw, height: KW_BODY.h, radius: KW_BODY.r, warded: !!ws.ward || t < ws.op || t < (ws.ou ?? 0), entity: wardenStandIn, mobile: KT_WARDEN_LOOK.mobile };
     },
     /** A blow of mine met the Warden: out to the room - the ward turns it (nothing sent). */
-    bossHit({ d, r } = /** @type {any} */ ({})) {
-      const ws = link.state()?.ws, t = now(), dmg = Math.round(d);
-      if (!ws || ws.fell || ws.lost || !link.joined() || !(dmg >= 1) || !Object.values(HIT_KINDS).includes(r)) return false;
+    bossHit({ d, r, how = null } = /** @type {any} */ ({})) {
+      const ws = link.state()?.ws, t = now(), dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);
+      if (!ws || ws.fell || ws.lost || !link.joined() || !terms || !Object.values(HIT_KINDS).includes(r)) return false;
       if (ws.ward || t < ws.op || t < (ws.ou ?? 0)) return false;
       if (warden) warden.hurtAt = t;
-      return !!sendHit({ o: KW_ID, d: dmg, r, q: blowQ(KW_ID) });
+      return !!sendHit({ o: KW_ID, d: dmg, r, q: blowQ(KW_ID), ...terms });
     },
     /** The song's forks as bodies my blows meet (the gate's crystal seam's shape). */
     forkTargets: () => _forkTargets,
     /** A blow of mine met fork `c`: out to the room. */
-    forkHit({ c, d, r } = /** @type {any} */ ({})) {
-      const fk = link.state()?.ws?.fk, dmg = Math.round(d);
-      if (!fk || !Number.isInteger(c) || !(fk.c[c]?.[2] > 0) || !(dmg >= 1) || !link.joined()) return false;
-      return !!sendHit({ o: KW_FORK_ID0 + c, d: dmg, r, q: blowQ(KW_FORK_ID0 + c) });
+    forkHit({ c, d, r, how = null } = /** @type {any} */ ({})) {
+      const fk = link.state()?.ws?.fk, dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);
+      if (!fk || !Number.isInteger(c) || !(fk.c[c]?.[2] > 0) || !terms || !link.joined()) return false;
+      return !!sendHit({ o: KW_FORK_ID0 + c, d: dmg, r, q: blowQ(KW_FORK_ID0 + c), ...terms });
     },
     /** MWNPC10: each shown construct offered its Morrowind creature on `lane`, with the billboard it is drawn by. */
     offerBodies(lane) {

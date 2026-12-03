@@ -109,6 +109,7 @@ import { splitStack } from '../../systems/inventory.js';
 import { enumerateFilledTraps } from '../../systems/mysticism.js'; // AUDIT 63 F14: SoulBound.EnumerateFilledTraps (:105-127) - the maker's lists are built from the pack
 import { localizedText } from '../../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language
 import { shownItemName } from '../../systems/item/itemInfo.js'; // L10N3e: the shortName the label shows, in the player's language
+import { craftDoorPresses } from '../../systems/item/craftDoor.js'; // where acts go through a home, the enchant is the realm's
 
 /** DaggerfallInventoryWindow.TabPages, in the order the four buttons
  *  sit in (:29-32). */
@@ -502,6 +503,14 @@ export class ItemMakerWindow {
   _add(settings) {
     if (!settings) return;
     (this.selectingPowers ? this.powers : this.sideEffects).push(settings);
+    (this._chosen ??= []).push(settings);
+  }
+
+  /** The rows the player chose that still stand, in the order picked, as the realm takes them again: `[effect, setting,
+   *  list]`, list 0 the powers. A bound soul's forced rows come with their soul. */
+  _picks() {
+    const standing = (this._chosen ?? []).filter((s) => this.powers.includes(s) || this.sideEffects.includes(s));
+    return standing.map((s) => [s.type, s.param, this.powers.includes(s) ? 0 : 1]);
   }
 
   /** EnchantmentList_OnRemoveItem (:914-918) - removing a row takes
@@ -524,6 +533,9 @@ export class ItemMakerWindow {
       this._say(d.text);
       return;
     }
+    const owner = this.hooks.player ?? this.hooks.entity;
+    const realm = craftDoorPresses({ payer: () => owner, enchant: null });
+    if (realm.enchant) return void this._enchantAsked(realm, d);
     // DeductGoldAmount, which spends letters of credit as well as the
     // purse - the one deduction seam (court.js).
     deductGold(this.hooks.player ?? this.hooks.entity, d.goldCost);
@@ -552,6 +564,26 @@ export class ItemMakerWindow {
     this.sideEffects = [];
     this.itemName = '';
     this.hooks.onEnchanted?.();
+  }
+
+  /** The enchant asked of the realm (systems/item/craftAsk.js): its yes lays the piece the server made, and the window
+   *  clears as its own enchant does; a refusal says the realm's words. */
+  _enchantAsked(realm, d) {
+    const piece = this.selected;
+    const name =
+      this.itemName && this.itemName !== shownItemName(piece) && !makerKeepsName(piece) ? this.itemName : undefined;
+    realm.enchant(piece, this._picks(), { name, discount: this.goldDiscountPct() }).then((r) => {
+      if (!r.ok) return void this._say(r.text);
+      audio.playOneShot(SOUND.MakeItem, 1);
+      this._say(d.text);
+      if (this.selected === piece) {
+        this.selected = null;
+        this.powers = [];
+        this.sideEffects = [];
+        this.itemName = '';
+      }
+      this.hooks.onEnchanted?.();
+    });
   }
 
   labels() {

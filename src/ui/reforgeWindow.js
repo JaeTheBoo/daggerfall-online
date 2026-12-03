@@ -75,6 +75,7 @@ import { brokerSkinCss, BROKER_SKIN_STYLE_ID, refusePress } from './brokerWindow
 import { techniqueDetail } from '../systems/loot/lootRarity.js'; // AUDIT TECH1: a technique line's "what a press does", as the card says it
 import { REFORGE_CSS } from './enhanced/enhancedPlusStyle.js'; // AUDIT LOOT F6: the window's own rules, beside the Broker's sheet
 import { isEnhancedPlus } from '../systems/uiSkin.js';
+import { craftSettled } from '../systems/item/craftDoor.js'; // a press the realm answers later
 import { t } from '../systems/textManager.js'; // REFORGE-REPLACE: the Reforge's new words in the player's language; LOOT-GATE: the Imbue's, read when they are said
 
 /** @param {string} tag @param {string|null} [cls] @param {string|null} [text] */
@@ -556,10 +557,11 @@ export function mountReforgeWindow(host, deps) {
             return;
           }
           asking = null;
-          const done = deps.salvage(it);
-          if (done?.ok) say(true, SALVAGED(nameOf(it), done.shards ?? n));
-          else say(false, REFORGE_REFUSALS[done?.reason ?? ''] ?? "It can't be salvaged.");
-          render();
+          craftSettled(deps.salvage(it), (done) => {
+            if (done?.ok) say(true, SALVAGED(nameOf(it), done.shards ?? n));
+            else say(false, REFORGE_REFUSALS[done?.reason ?? ''] ?? done?.text ?? "It can't be salvaged.");
+            render();
+          });
         };
         if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
         row.append(frameOf(it, picture), text, el('span', 'broker-price', n > 0 ? shardsText(n) : 'No shards'), btn); // FB1012d: a classic piece's
@@ -614,10 +616,11 @@ export function mountReforgeWindow(host, deps) {
         );
         btn.onclick = (e) => {
           e.stopPropagation();
-          const done = deps.reforge(it, i);
-          if (done?.ok) say(true, REFORGED(nameOf(it), affixLine(it, i)));
-          else say(false, REFORGE_REFUSALS[done?.reason ?? ''] ?? 'The Reforge will not take that.');
-          render();
+          craftSettled(deps.reforge(it, i), (done) => {
+            if (done?.ok) say(true, REFORGED(nameOf(it), affixLine(it, i)));
+            else say(false, REFORGE_REFUSALS[done?.reason ?? ''] ?? done?.text ?? 'The Reforge will not take that.');
+            render();
+          });
         };
         if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
         li.append(btn);
@@ -635,10 +638,11 @@ export function mountReforgeWindow(host, deps) {
         );
         hb.onclick = (e) => {
           e.stopPropagation();
-          const done = deps.hone?.(it, i) ?? { ok: false, reason: 'not' };
-          if (done.ok) say(true, HONED(nameOf(it), affixLine(it, i)));
-          else say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? 'The Reforge will not take that.');
-          render();
+          craftSettled(deps.hone?.(it, i) ?? { ok: false, reason: 'not' }, (done) => {
+            if (done.ok) say(true, HONED(nameOf(it), affixLine(it, i)));
+            else say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? done.text ?? 'The Reforge will not take that.');
+            render();
+          });
         };
         if (why) refusePress(hb, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
         li.append(hb);
@@ -686,6 +690,17 @@ export function mountReforgeWindow(host, deps) {
         return;
       }
       asking = null;
+      const salvaged = (
+        /** @type {number} */ n,
+        /** @type {number} */ got,
+        /** @type {string | null} */ text = null,
+      ) => {
+        say(n > 0, n ? SALVAGED_EVERY(n, got) : (text ?? 'Nothing to salvage.'));
+        render();
+      };
+      const all = /** @type {any} */ (deps).salvageAll; // the realm breaks them in parts (systems/item/craftAsk.js salvageAsk)
+      if (all)
+        return void craftSettled(all(magics), (/** @type {any} */ r) => salvaged(r.count ?? 0, r.shards ?? 0, r.text));
       let n = 0,
         got = 0;
       for (const it of magics) {
@@ -695,8 +710,7 @@ export function mountReforgeWindow(host, deps) {
           got += done.shards ?? salvageShards(it);
         }
       }
-      say(n > 0, n ? SALVAGED_EVERY(n, got) : 'Nothing to salvage.');
-      render();
+      salvaged(n, got);
     };
     head.append(btn);
     if (asking === EVERY_MAGIC) {
@@ -853,10 +867,11 @@ export function mountReforgeWindow(host, deps) {
       ); // AUDIT LOOT F6: said, as the Reforge's press is
       btn.onclick = (e) => {
         e.stopPropagation();
-        const done = deps.imprint?.(it, rec.id) ?? { ok: false, reason: 'not' };
-        if (done.ok) say(true, IMPRINTED(nameOf(it), rec.name, p?.name ?? ''));
-        else say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? 'The Reforge will not take that.');
-        render();
+        craftSettled(deps.imprint?.(it, rec.id) ?? { ok: false, reason: 'not' }, (done) => {
+          if (done.ok) say(true, IMPRINTED(nameOf(it), rec.name, p?.name ?? ''));
+          else say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? done.text ?? 'The Reforge will not take that.');
+          render();
+        });
       };
       if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
       li.append(btn);
@@ -902,7 +917,8 @@ export function mountReforgeWindow(host, deps) {
     card.append(el('h3', null, nameOf(it)));
     const ul = el('ul', 'rarity');
     ul.append(el('li', null, tierLabel(it)));
-    const fail = (done) => say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? 'The Reforge will not take that.');
+    const fail = (done) =>
+      say(false, REFORGE_REFUSALS[done.reason ?? ''] ?? done.text ?? 'The Reforge will not take that.');
     socketsOf(it).forEach((gem, at) => {
       if (gem === SOCKET_EMPTY) return;
       const li = el('li', 'socket-gem', `${GEM_NAMES[gem]}: ${affixLabel(/** @type {any} */ (gemLine(it, gem)))}`);
@@ -925,10 +941,11 @@ export function mountReforgeWindow(host, deps) {
       x.onclick = (e) => {
         e.stopPropagation();
         asking = null;
-        const done = deps.extractGem?.(it, at) ?? { ok: false, reason: 'not' };
-        if (done.ok) say(true, GEM_EXTRACTED(nameOf(it), gem, done.price ?? price));
-        else fail(done);
-        render();
+        craftSettled(deps.extractGem?.(it, at) ?? { ok: false, reason: 'not' }, (done) => {
+          if (done.ok) say(true, GEM_EXTRACTED(nameOf(it), gem, done.price ?? price));
+          else fail(done);
+          render();
+        });
       };
       if (xwhy) refusePress(x, REFORGE_REFUSALS[xwhy] ?? '', refused); // MENU-ORDER: pressed, it says why
       const why = unsetGemRefusal(it, at);
@@ -950,10 +967,11 @@ export function mountReforgeWindow(host, deps) {
           return;
         }
         asking = null;
-        const done = deps.unsetGem?.(it, at) ?? { ok: false, reason: 'not' };
-        if (done.ok) say(true, GEM_SHATTERED(nameOf(it), gem));
-        else fail(done);
-        render();
+        craftSettled(deps.unsetGem?.(it, at) ?? { ok: false, reason: 'not' }, (done) => {
+          if (done.ok) say(true, GEM_SHATTERED(nameOf(it), gem));
+          else fail(done);
+          render();
+        });
       };
       if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
       li.append(x, btn);
@@ -982,10 +1000,11 @@ export function mountReforgeWindow(host, deps) {
         btn.onclick = (e) => {
           e.stopPropagation();
           asking = null;
-          const done = deps.setGem?.(it, g) ?? { ok: false, reason: 'not' };
-          if (done.ok) say(true, GEM_SET(nameOf(it), g));
-          else fail(done);
-          render();
+          craftSettled(deps.setGem?.(it, g) ?? { ok: false, reason: 'not' }, (done) => {
+            if (done.ok) say(true, GEM_SET(nameOf(it), g));
+            else fail(done);
+            render();
+          });
         };
         if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
         li.append(btn);
@@ -1083,14 +1102,17 @@ export function mountReforgeWindow(host, deps) {
           return;
         }
         asking = null;
-        const done = deps.imbue?.(it) ?? { ok: false, reason: 'not' };
-        if (done.ok) say(true, IMBUED(nameOf(it), TIER_WORD[to]));
-        else
-          say(
-            false,
-            REFORGE_REFUSALS[done.reason ?? ''] ?? t('reforge.imbue.refused', 'The guild will not imbue that.'),
-          );
-        render();
+        craftSettled(deps.imbue?.(it) ?? { ok: false, reason: 'not' }, (done) => {
+          if (done.ok) say(true, IMBUED(nameOf(it), TIER_WORD[to]));
+          else
+            say(
+              false,
+              REFORGE_REFUSALS[done.reason ?? ''] ??
+                done.text ??
+                t('reforge.imbue.refused', 'The guild will not imbue that.'),
+            );
+          render();
+        });
       };
       if (why) refusePress(btn, REFORGE_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
       row.append(frameOf(it, picture), text, el('span', 'broker-price', reforgePriceText(price)), btn);
@@ -1136,10 +1158,11 @@ export function mountReforgeWindow(host, deps) {
       );
       btn.onclick = (e) => {
         e.stopPropagation();
-        const done = deps.lift?.(it) ?? { ok: false, reason: 'not' };
-        if (done.ok) say(true, LIFTED(nameOf(it)));
-        else say(false, LIFT_REFUSALS[done.reason ?? ''] ?? 'The priest will not lift that.');
-        render();
+        craftSettled(deps.lift?.(it) ?? { ok: false, reason: 'not' }, (done) => {
+          if (done.ok) say(true, LIFTED(nameOf(it)));
+          else say(false, LIFT_REFUSALS[done.reason ?? ''] ?? done.text ?? 'The priest will not lift that.');
+          render();
+        });
       };
       if (why) refusePress(btn, LIFT_REFUSALS[why] ?? '', refused); // MENU-ORDER: pressed, it says why
       row.append(frameOf(it, picture), text, el('span', 'broker-price', why === 'damned' ? '-' : `${price} gold`), btn); // AUDIT FB1010 D2: no price for what no temple lifts

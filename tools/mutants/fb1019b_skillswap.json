@@ -12,8 +12,8 @@
   {
     "name": "SKILL-SWAP-gold-unchecked",
     "file": "src/systems/skillSwap.js",
-    "old": "  if (have >= SKILL_SWAP_GOLD) return null;",
-    "new": "  if (have >= 0) return null;",
+    "old": "  if (have < SKILL_SWAP_GOLD) {",
+    "new": "  if (false) {",
     "tests": [
       "test/systems/fb1019b_skillswap.test.js"
     ],

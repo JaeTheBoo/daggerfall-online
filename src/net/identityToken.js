@@ -120,8 +120,9 @@
 // and node 22 - and in none of the shared globals lists, because this
 // is the first module in src/net/ to need it.
 
-import { validStaffEvent, STAFF_EVENT_ID_RE } from './staffEvent/staffEventLaw.js'; // STAFF-EVENT: a staff event order's event
-import { sanitizeName, NAME_MAX, streamsFoes } from './wire.js';
+import { validStaffEvent, STAFF_EVENT_ID_RE, staffAbyssAsk } from './staffEvent/staffEventLaw.js'; // STAFF-EVENT: a staff event order's event
+import { sanitizeName, NAME_MAX, streamsFoes, CHAT_MAX } from './wire.js';
+import { RELAY_CFG_KEYS, RELAY_CFG_VALUE_MAX } from './relayCfg.js'; // the staff page's relay settings order names a setting the relay knows
 import { GUILD_ID_RE, GUILD_TAG_RE, GUILD_MEMBER_RE } from './guild/guildLaw.js'; // GUILD1c: a guild rides the token - the law's own three shapes
 import { ribbonClaimOk } from './heraldryLaw.js'; // SEASON1 part two: a Season's banner ribbon - heraldryLaw.js imports nothing, so the worker's graph stays flat
 import { worksOf } from './siege/siegeRef.js'; // SEAT2b part two (b): a siege's works on its pass - siegeRef.js imports nothing
@@ -289,6 +290,7 @@ export const TITLES = Object.freeze([
   'peddler',
   'trader',
   'marketmagnate',
+  'prototype', // held by Discord's QA Testers (server-account/src/titles.js discordTester)
 ]); // moderator: held by whoever moderates (server-account/src/titles.js isModerator);   // BLOOD-OF-COLDHARBOUR (2026-10-30, for Trakel, a $200 patron): Blood of Coldharbour last;   // STOREFRONT (2026-10-29, bible/06-Systems/Storefront.md, Battle-Pass.md): the shop's three name visuals (Dawnbringer, Voidwalker, Eternal Champion) and the Battle Pass's three of Season One, last (AURUM: three fewer - "No overbundence of titles"), after WYRM-RIDER's four, which main ships first;   // SHOP (2026-10-28, bible/06-Systems/Shop.md): GENESIS last - the shop's pre-alpha title, bought once (net/shopLaw.js SHOP_WARES; server-account/src/shop.js), held for good;   // HUNTERS-MARK, MARKS-OF-MASTERY (2026-10-27, a player: "Add more horizontal progression please!"; bible/06-Systems/Bounty-Boards.md section 12): THE MARKS OF MASTERY, last - the hunt's four (an account's board clears), a profession's Master each (a living character's track at 100) and the sea's two (the serpents an account helped slay), derived by the service (net/huntLaw.js MASTERY_MARKS; server-account/src/hunts.js);   // NIRNROOT-SAGE (2026-10-26, for Blob-Marley, an Immortal backer: "billowing smoke, circling nirn roots around midsection, small glowing green runes encircling feet"; bible/06-Systems/Accounts-And-Cloud-Saves-Arc.md NIRNROOT-SAGE): NIRNROOT SAGE last - Blob-Marley's own, granted by name with its glyph and Sage's Smoke (server-account/src/titles.js NIRNROOT_SAGE_HANDLES);   // WITCH1 (2026-10-20, bible/06-Systems/Witches-Festival.md): THE WITCHES' FESTIVAL'S TWO, last (after the Starwarden, when the Starfall's branch took the festival in) - Witchwarden, bought from a Wyrd Sister for Soul Cakes, and Hearthkeeper, an account's Hearth Offerings having given 25 cakes (server-account/src/titles.js, `fest_wares`, `fest_given`), held for good;   // STAR8 (2026-10-20, the owner: "A new seasonal quest line that ties into the event, its functions and the new world event"; bible/11-Multiplayer/Starfall.md section 7): the STARWARDEN last - the Thirteenth of Frostfall's, QL_TITLES' sixth, laid on the row as the questlines' five are;   // QL12 (2026-10-19, the owner: "New questlines tying into and introduced the oblivion gates, abyss dungeons, elite dungeons and elite breaches"; bible/06-Systems/Questlines-Arc.md section 5.3, decision 10.3: a title a questline): THE QUESTLINES' FIVE, last - in QL_TITLES' order (net/questlineClaims.js, the lines' order): the Doorwarden (the Burning Doors), Covenbane (the Covens' Hoard), the Weirwalker (the Weir Road), Witness of the Hour (the Hour That Was Not) and Satakal's Witness (the Old Coil) - each laid on the row by the claim that witnessed its line's last paid step (server-account/src/questlines.js, `ql_titles`), held for good;   // WIKIMAID (2026-10-17, for SylviaBun: "the WikiMaid title and a purple aura with bunnies"; bible/06-Systems/Accounts-And-Cloud-Saves-Arc.md WIKIMAID): WIKIMAID last - SylviaBun's own, granted by name with its glyph and the Lilac Warren (server-account/src/titles.js WIKIMAID_HANDLES);   // EG-E2 (2026-10-12; at the merges of main, after LAMP-KEEPER II's I Love Lamp, KG6's Grandmaster and SERPENT5's Coilbreaker, which main ships first): EG-E2 (2026-10-12, Mac: "I said I want everything"; bible/11-Multiplayer/Elite-Gates.md section 19, THE HONOURS): THE SPIRE'S THIRTEEN, last - after the Coilbreaker - Spirewalker (Redoubt 2), Beacon-Lighter (5), Kynbane (10), the Unfallen (10 with no fall from Hall 1), the Lone Beacon (a Court felled alone in a company of four or more), Battlemage of the Spire (15), Wellhead-Walker (20), the four bands' Masters (every feat of a band's lords), Spire Champion (a Descent bracket's top ten, held through the next season) and First of the Spire (by name, as Hour's First) - the service's (server-account/src/egHonours.js, titles.js);   // SERPENT5 (2026-10-15, Mac: "A gilded weapon to the serpent + a rare chance of a title/aura drop"; bible/11-Multiplayer/Sea-Serpent.md section 17): COILBREAKER last - one dealing ship's serpent kill in twenty grants it on its first write (server-account/src/serpents.js), held for good   // LAMP-KEEPER II (2026-10-14, Mac: "Anybody that interacts with the lamp model should earn the 'I Love Lamp' title"): I LOVE LAMP, last - laid on the account's row by its first word with a lamp keeper (server-account/src/lamp.js); CHAP4c (2026-10-08, the Chapters arc, Chapters-Arc.md section 6) and CHAP6e (2026-10-09, section 7): a chapter's Master, its officer, its former Master, its High Master and a Season's Master, last (CHAPTER_TITLES, below) - after CARDS10's, at the merge of main (its relay deployed first); CARDS10 (2026-10-08, Tavern-Cards section 6.4, DECIDED: "a ladder ... with a title for the top of it"): ILIAC CHAMPION, last (after HOURS-FIRST's at the merge) - the season's #1 of Iliac Hand's refereed board, while they hold the top, derived at the mint (server-account/src/iliac.js, the row's `iliac`); HOURS-FIRST (2026-10-08, Mac: "for all the accounts here I want to grant them a unique different version of the aura, a title named Hour's First, and each the gilded gun"): HOUR'S FIRST, last - the first group to break an Abyss Dungeon, granted by name (server-account/src/titles.js HOURS_FIRST_HANDLES);   // SD9b (2026-10-07, the Super Dungeons arc): HOURBREAKER, last - one Brass Remnant's kill in four grants it on its first write (server-account/src/sds.js), held for good; CRYSTAL-FIST (2026-10-05, the owner, for Flylighter: "Title: Crystal Fist"): Flylighter's own; PRIMARCH (2026-10-04, GA00250: "the title will be Primarch"): GA00250's own; AEGIS (2026-10-03, the owner: "For the account named Sureme ... a title, glyph and new custom aura for this user. Title: Aegis of Oblivion. Theme: Purple"): Sureme's own, last;   // ARENA4 (2026-10-02, Mac: "Being a top rank PvE fighter comes with it's own title. Being the #1 pvp arena player comes with it's own temporary title/glyph"): the Grand Champion (the ladder's tenth tier's champion beaten, relay-refereed - for good) and the Arena Champion (the season's #1 of the refereed board - while they are #1), both derived at the mint (server-account/src/titles.js, the row's `arena`), last;   // HERALD (2026-10-01, Mac: "Herald doesnt exist ingame yet" - "you'll need to develop the herald title/glyph"): the Patreon tier between Disciple and Hierophant, after the Gatebreaker (the seats' five after it, SEAT1c); TITLE-N (2026-09-24, Mac): the Dungeon Master, and the three Patreon tiers in their order; SHADOW-FANG (2026-09-26, Mac): SirMcMobdon's own; PENITENT (2026-09-29, Mac): Diggleborf's own; WB9g (2026-09-30, Mac: "a brand new title to the broker"): the Gatebreaker, bought with Sigil Stones (net/insignia.js)   // KG6 (2026-10-15, Kings-Gambit.md 10.7): GRANDMASTER last - The King's Gambit's season #1 (server-account/src/gambit.js)
 
 /** SEAT1c (2026-09-30, Mac: "Finish the seats"; Seats-Arc 7.4): THE SEATS' TITLES - five GENERIC ids, because a town's
@@ -528,7 +530,7 @@ export function nameIsIssuable(name) {
 /**
  * The claims, as they ride. Short keys because this travels in a hello
  * on every connection and the payload is base64 on top.
- * @typedef {{s: string, n: string, k: 'guest'|'linked', i: number, e: number, t?: string, g?: string[], mu?: number, fz?: number, lv?: number, gi?: string, gt?: string, gm?: string, rc?: 0|1, ci?: string, au?: string, ak?: string, fx?: string, sc?: 1, ar?: number, cl?: number, wa?: [number, 0|1], mg?: number, vl?: number, hn?: string, hc?: string, hb?: 1, hg?: number, hd?: 1, fo?: string}} Claims
+ * @typedef {{s: string, n: string, k: 'guest'|'linked', i: number, e: number, t?: string, g?: string[], mu?: number, fz?: number, lv?: number, gi?: string, gt?: string, gm?: string, rc?: 0|1, ci?: string, ri?: string, au?: string, ak?: string, fx?: string, sc?: 1, ar?: number, cl?: number, wa?: [number, 0|1], mg?: number, vl?: number, hn?: string, hc?: string, hb?: 1, hg?: number, hd?: 1, fo?: string}} Claims
  *   s  the account id          n  the display name
  *   k  guest or linked         i  issued at, epoch seconds
  *   e  expires at, epoch seconds
@@ -699,6 +701,8 @@ export function claimsValid(c, { maxTtlS = MAX_TTL_S } = {}) {
   if (c.rc !== undefined && c.rc !== 0 && c.rc !== 1) return false;
   // AUDIT LEGACY III O1: the realm character itself - beside the realm's yes alone, and of the realm's own id's shape
   if (c.ci !== undefined && !(c.rc === 1 && typeof c.ci === 'string' && REALM_CHARACTER_RE.test(c.ci))) return false;
+  // a character at rest, for its home alone: never beside the realm's yes, so the world never seats it
+  if (c.ri !== undefined && !(c.rc === 0 && typeof c.ri === 'string' && REALM_CHARACTER_RE.test(c.ri))) return false;
   // ARENA4: the account's arena rating this season (net/arena/arenaLaw.js - the hall queues by it): absent from a service before
   // it and from a guest's token; present, a whole number on the rating's scale
   if (c.ar !== undefined && !(Number.isSafeInteger(c.ar) && c.ar >= ARENA_RATING_MIN && c.ar <= ARENA_RATING_MAX))
@@ -740,7 +744,7 @@ export const tokenBodyOf = (/** @type {string} */ token) => String(token ?? '').
  * MINT. The account service's half - it holds the private key and
  * nothing else does.
  *
- * @param {{s:string, n:string, k:'guest'|'linked', t?:string, ts?:number[], g?:string[], mu?:number, fz?:number, lv?:number, gi?:string, gt?:string, gm?:string, rc?:0|1, ci?:string, au?:string, ak?:string, fx?:string, sc?:1, pi?:string, rb?:number[], gx?:string[], ar?:number, cl?:number, wa?:[number, 0|1], mg?:number, vl?:number, hn?:string, hc?:string, hb?:1, hg?:number, hd?:1, fo?:string}} who
+ * @param {{s:string, n:string, k:'guest'|'linked', t?:string, ts?:number[], g?:string[], mu?:number, fz?:number, lv?:number, gi?:string, gt?:string, gm?:string, rc?:0|1, ci?:string, ri?:string, au?:string, ak?:string, fx?:string, sc?:1, pi?:string, rb?:number[], gx?:string[], ar?:number, cl?:number, wa?:[number, 0|1], mg?:number, vl?:number, hn?:string, hc?:string, hb?:1, hg?:number, hd?:1, fo?:string}} who
  * @param {CryptoKey} privateKey  an Ed25519 private key
  * @param {{subtle: SubtleCrypto, nowS: number, ttlS?: number}} env
  * @returns {Promise<string>}
@@ -761,6 +765,7 @@ export async function mintToken(who, privateKey, { subtle, nowS, ttlS = MAX_TTL_
   if (who?.gi !== undefined || who?.gt !== undefined || who?.gm !== undefined)
     Object.assign(claims, { gi: who.gi, gt: who.gt, gm: who.gm });
   if (who?.rc !== undefined) claims.rc = who.rc; // REALM-DOOR: a 0 is said, never dropped as falsy - it is the relay's refusal
+  if (who?.ri !== undefined) claims.ri = who.ri;
   if (who?.ci !== undefined) claims.ci = who.ci; // AUDIT LEGACY III O1: only with the realm's yes - a 0, or none named, the bytes as before
   if (who?.au !== undefined) claims.au = who.au; // WB9g: only while an aura is worn - a player wearing none mints the bytes they always did
   if (who?.ak !== undefined) claims.ak = who.ak;
@@ -912,8 +917,11 @@ export const ORDER_KINDS = Object.freeze([
   'hide',
   'freeze',
   'staffline',
+  'svcmove',
   'sevent',
+  'schat',
   'yard',
+  'rcfg',
 ]); // YARD-CELL YC2: a yard's cell moved to a version, the service's word for every page online (bible/11-Multiplayer/Yard-Cells.md section 3.6)   // STAFF-PANEL5-MESSAGE: a staff message stored for account `s` (`mi` its id) - the hub nudges that account's own sockets   // SAFE4: a ban - its end, the service's word that the account may no longer play   // EG-PLAY: an Elite Breach's open and a member's admission   // QUEST-HOME: a town's homes moved, the service's word for every page online   // INT9: a fall's drop, the service's word on what it took   // CARDS10: a ranked seat's deck, vouched for   // GUILD1c: a character's guild now, and a member or a guild gone   // SEAT2a: a battle's pass   // STAFF-PANEL2-FIX: a staff member cut off, the service's word that the account's sockets close   // STAFF-PANEL5-HIDDEN: a hidden staff subject's mark ended (Show myself, the staff session's end) - its sockets closed, never shown   // STAFF-PANEL5-FREEZE: a staff freeze - its end, the service's word that the account may only look around - and a staff line's nudge, the service's word that a staff chat thread has a new line
 /** An order lives a minute - long enough to be carried to every room
  *  the moderator holds, short enough that a leaked one is stale before
@@ -1076,18 +1084,93 @@ export function orderValid(c) {
       return false;
     if (!Number.isSafeInteger(c[staffField]) || c[staffField] < (c.o === 'freeze' ? 0 : 1)) return false;
   } else if (c.fz !== undefined || c.sl !== undefined) return false;
+  // The staff page's chat order is `{o:'schat', s, cw, tx?, i, e}` - staff member `s` saying a red line `tx` to everyone
+  // (`cw` say) or reading World chat's recent lines (`look`) - and carries nothing else; no other kind carries `cw` or `tx`
+  if (c.o !== STAFF_CHAT_KIND && (c.cw !== undefined || c.tx !== undefined)) return false;
+  if (c.o === STAFF_CHAT_KIND && !staffChatOrderValid(c)) return false;
   // STAFF-EVENT: a staff event's order is `{o:'sevent', s, op, ev?, ei?, i, e}` - staff member `s` staging an event (`op`
-  // start, `ev` the event whole), ending one (`end`), calling its boss (`boss`) or reading the book (`look`), `ei` the
-  // event's id - and carries nothing else; no other kind carries `op`, `ev` or `ei`
+  // start, `ev` the event whole), ending one (`end`), calling its boss (`boss`), reading the book (`look`) or raising an
+  // Abyss Dungeon now (`abyss`, `ev` its lane and region), `ei` the event's id - and carries nothing else; no other kind
+  // carries `op`, `ev` or `ei`
   if (c.o !== 'sevent' && (c.op !== undefined || c.ev !== undefined || c.ei !== undefined)) return false;
   if (c.o === 'sevent' && !staffEventOrderValid(c)) return false;
   // YARD-CELL YC2: a yard order is `{o:'yard', s, m, c, v, i, e}` and carries nothing else; no other kind carries `m`, `c` or `v`
   if (c.o !== 'yard' && (c.m !== undefined || c.c !== undefined || c.v !== undefined)) return false;
   if (c.o === 'yard' && !yardOrderValid(c)) return false;
+  // a service move is `{o:'svcmove', s, ci, sq, i, e}` and carries nothing else; no other kind carries `ci` or `sq`
+  if (c.o !== 'svcmove' && (c.ci !== undefined || c.sq !== undefined)) return false;
+  if (c.o === 'svcmove' && !serviceMoveOrderValid(c)) return false;
+  // the staff page's relay settings order is `{o:'rcfg', s, rw, rk?, rv?, i, e}` (relayCfgOrderValid); no other kind
+  // carries `rw`, `rk` or `rv`
+  if (c.o !== RELAY_CFG_KIND && (c.rw !== undefined || c.rk !== undefined || c.rv !== undefined)) return false;
+  if (c.o === RELAY_CFG_KIND && !relayCfgOrderValid(c)) return false;
   if (!Number.isSafeInteger(c.i) || !Number.isSafeInteger(c.e)) return false;
   if (c.e <= c.i || c.e - c.i > ORDER_TTL_S) return false;
   return true;
 }
+/** The staff page's chat order (server/src/staffChat.js): its kind, its keys, and the bound on its words. The
+ *  relay's law door takes an order of at most 1024 characters, so a red line is bounded by its UTF-8 bytes as well as by
+ *  chat's own CHAT_MAX characters: 240 characters past ASCII would otherwise carry the order past the door. */
+export const STAFF_CHAT_KIND = 'schat';
+export const STAFF_CHAT_TEXT_BYTES = 480;
+const STAFF_CHAT_ORDER_KEYS = Object.freeze(['o', 's', 'cw', 'tx', 'i', 'e']);
+/** Whether a red line's words fit a staff chat order: some words, at most CHAT_MAX characters, and at most
+ *  STAFF_CHAT_TEXT_BYTES as the order's JSON carries them (a quote or a backslash is two bytes there). */
+export function staffChatTextOk(words) {
+  if (typeof words !== 'string' || !words.trim() || words.length > CHAT_MAX) return false;
+  return enc.encode(JSON.stringify(words)).length - 2 <= STAFF_CHAT_TEXT_BYTES;
+}
+function staffChatOrderValid(c) {
+  if (Object.keys(c).some((k) => !STAFF_CHAT_ORDER_KEYS.includes(k))) return false;
+  if (c.cw === 'say') return staffChatTextOk(c.tx);
+  return c.cw === 'look' && c.tx === undefined;
+}
+/** MINT A STAFF CHAT ORDER - staff member `s` says red line `tx` to everyone online (`cw` say), or reads World
+ *  chat's recent lines (`look`). The account service pushes it through the Worker's law door to the hub, which keeps the
+ *  lines; never carried by a client. */
+export async function mintStaffChatOrder({ s, cw, tx }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
+  if (!Number.isSafeInteger(nowS)) throw new TypeError('mintStaffChatOrder needs an integer epoch-seconds clock');
+  const claims = { o: STAFF_CHAT_KIND, s, cw, ...(tx !== undefined ? { tx } : {}), i: nowS, e: nowS + ttlS };
+  if (!orderValid(claims)) throw new TypeError('mintStaffChatOrder refused an order it could not verify');
+  return sealClaims(claims, privateKey, subtle);
+}
+
+/** The staff page's relay settings order (server/src/relaySettings.js): staff member `s` reading every setting the hub
+ *  holds (`rw` look) or setting one (`rw` set, `rk` the setting, `rv` its value, or null to hand it back to its var).
+ *  The law door takes an order of at most 1024 characters, so a value is bounded by its bytes in the order's JSON as
+ *  well as by the setting's own RELAY_CFG_VALUE_MAX characters. */
+export const RELAY_CFG_KIND = 'rcfg';
+export const RELAY_CFG_ORDER_VALUE_BYTES = 400;
+const RELAY_CFG_ORDER_KEYS = Object.freeze(['o', 's', 'rw', 'rk', 'rv', 'i', 'e']);
+/** Whether a value fits a relay settings order: null (back to the var), or words within both bounds. @param {unknown} value */
+export function relayCfgOrderValueOk(value) {
+  if (value === null) return true;
+  if (typeof value !== 'string' || !value.trim() || value.length > RELAY_CFG_VALUE_MAX) return false;
+  return enc.encode(JSON.stringify(value)).length - 2 <= RELAY_CFG_ORDER_VALUE_BYTES;
+}
+function relayCfgOrderValid(c) {
+  if (Object.keys(c).some((k) => !RELAY_CFG_ORDER_KEYS.includes(k))) return false;
+  if (c.rw === 'look') return c.rk === undefined && c.rv === undefined;
+  return c.rw === 'set' && RELAY_CFG_KEYS.includes(c.rk) && relayCfgOrderValueOk(c.rv);
+}
+/** MINT A RELAY SETTINGS ORDER - staff member `s` reads the relay's settings (`rw` look) or sets setting `rk` to `rv`
+ *  (`rw` set; null hands it back to its var). The account service pushes it through the Worker's law door to the hub;
+ *  never carried by a client. */
+export async function mintRelayCfgOrder({ s, rw, rk, rv }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
+  if (!Number.isSafeInteger(nowS)) throw new TypeError('mintRelayCfgOrder needs an integer epoch-seconds clock');
+  const claims = {
+    o: RELAY_CFG_KIND,
+    s,
+    rw,
+    ...(rk !== undefined ? { rk } : {}),
+    ...(rv !== undefined ? { rv } : {}),
+    i: nowS,
+    e: nowS + ttlS,
+  };
+  if (!orderValid(claims)) throw new TypeError('mintRelayCfgOrder refused an order it could not verify');
+  return sealClaims(claims, privateKey, subtle);
+}
+
 /** STAFF-EVENT: a staff event order's own fields (net/staffEvent/staffEventLaw.js). */
 const SEVENT_ORDER_KEYS = Object.freeze(['o', 's', 'op', 'ev', 'ei', 'i', 'e']);
 function staffEventOrderValid(c) {
@@ -1095,6 +1178,7 @@ function staffEventOrderValid(c) {
   if (c.op === 'start') return c.ei === undefined && validStaffEvent(c.ev) !== null;
   if (c.op === 'end' || c.op === 'boss')
     return c.ev === undefined && typeof c.ei === 'string' && STAFF_EVENT_ID_RE.test(c.ei);
+  if (c.op === 'abyss') return c.ei === undefined && staffAbyssAsk(c.ev) !== null;
   return c.op === 'look' && c.ev === undefined && c.ei === undefined;
 }
 
@@ -1572,6 +1656,31 @@ export async function mintStaffLineOrder({ s, sl }, privateKey, { subtle, nowS, 
   if (!Number.isSafeInteger(nowS)) throw new TypeError('mintStaffLineOrder needs an integer epoch-seconds clock');
   const claims = { o: 'staffline', s, sl, i: nowS, e: nowS + ttlS };
   if (!orderValid(claims)) throw new TypeError('mintStaffLineOrder refused an order it could not verify');
+  return sealClaims(claims, privateKey, subtle);
+}
+
+/** A service move order's every key. */
+const SERVICE_MOVE_ORDER_KEYS = Object.freeze(['o', 's', 'ci', 'sq', 'i', 'e']);
+/** Whether a claim set is a service move's: an account, one of its realm characters, and the record's new sequence. */
+function serviceMoveOrderValid(c) {
+  return (
+    Object.keys(c).every((key) => SERVICE_MOVE_ORDER_KEYS.includes(key)) &&
+    typeof c.s === 'string' &&
+    c.s.length > 0 &&
+    typeof c.ci === 'string' &&
+    REALM_CHARACTER_RE.test(c.ci) &&
+    Number.isSafeInteger(c.sq) &&
+    c.sq > 0
+  );
+}
+/** MINT A SERVICE MOVE ORDER - staff moved account `s`'s realm character `ci` to record sequence `sq` while it may be
+ *  in play (a hold, a removal, a release, a purge, gold taken). The account service pushes it to the relay's law door,
+ *  which hands it to the character's home (server/src/staffMove.js): a home holding an older checkout of it lets the
+ *  character go, and its page goes to the title screen. Never carried by a client. */
+export async function mintServiceMoveOrder({ s, ci, sq }, privateKey, { subtle, nowS, ttlS = ORDER_TTL_S }) {
+  if (!Number.isSafeInteger(nowS)) throw new TypeError('mintServiceMoveOrder needs an integer epoch-seconds clock');
+  const claims = { o: 'svcmove', s, ci, sq, i: nowS, e: nowS + ttlS };
+  if (!orderValid(claims)) throw new TypeError('mintServiceMoveOrder refused an order it could not verify');
   return sealClaims(claims, privateKey, subtle);
 }
 

@@ -39,7 +39,7 @@
   {
     "name": "HOME-STATIONS-licence-unpaid",
     "file": "src/scenes/decor/decorTool.js",
-    "old": "    if (!act && fee > 0) deps.wallet().pay(fee);\n",
+    "old": "    if (!act && !lent && fee > 0) deps.wallet().pay(fee);\n",
     "new": "",
     "tests": [
       "test/ui/homestations.test.js"
@@ -67,8 +67,8 @@
   {
     "name": "HOME-STATIONS-refund-on-unmaking",
     "file": "src/scenes/decor/decorTool.js",
-    "old": "    if (!act && fee > 0) deps.wallet().pay(fee);",
-    "new": "    if (!act && fee > 0) deps.wallet().pay(fee); else deps.wallet().credit?.(DECOR_STATION_FEES[piece.station] / 2);",
+    "old": "    if (!act && !lent && fee > 0) deps.wallet().pay(fee);",
+    "new": "    if (!act && !lent && fee > 0) deps.wallet().pay(fee); else deps.wallet().credit?.(DECOR_STATION_FEES[piece.station] / 2);",
     "tests": [
       "test/ui/homestations.test.js"
     ],

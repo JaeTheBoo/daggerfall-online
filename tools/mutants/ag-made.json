@@ -1,0 +1,599 @@
+[
+  {
+    "name": "MADE-1-no-made-prover",
+    "file": "server/src/homeProofs.js",
+    "old": "  made: madeProver,",
+    "new": "",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-2-a-word-spent-twice",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "      if (stale || madeSpentIn(b, goods[gi])) {",
+    "new": "      if (stale) {",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-3-a-word-of-another-character",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "  if (out.s !== account || out.h !== character) return { no: 'foreign' };",
+    "new": "",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-4-a-word-read-unverified",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "  return good ? readMadeWord(word) : null;",
+    "new": "  return readMadeWord(word);",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-5-one-word-spent-by-its-first-good",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "export const madeGoodIds = (v) => (v.w === 'piece' ? [v.m] : (v.g ?? []).map((_, gi) => `${v.m}.${gi}`));",
+    "new": "export const madeGoodIds = (v) => (v.w === 'piece' ? [v.m] : (v.g ?? []).map(() => v.m));",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-6-no-life",
+    "file": "src/net/realm/madeGrant.js",
+    "old": "    const stale = nowS - v.i > MADE_LIFE_S || madeUnderFloor(b, v.i);",
+    "new": "    const stale = madeUnderFloor(b, v.i);",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-7-no-floor",
+    "file": "src/net/realm/madeBook.js",
+    "old": "    for (const [, t] of s.splice(0, over)) f = Math.max(f, t + 1);",
+    "new": "    s.splice(0, over);",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-8-the-stack-given-the-page-count",
+    "file": "server/src/homeMade.js",
+    "old": "  return { id: v.ids[0], ...(stack !== null ? { n: v.n } : {}), b: v.book };",
+    "new": "  return { id: v.ids[0], b: v.book };",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-9-the-temper-wear-refused",
+    "file": "server/src/characterHome.js",
+    "old": "        if (proved && v.ok && u.k === 'made') book = madeWorn(book, mine, u.it, m.n ?? 0);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-10-a-proved-change-waits-for-the-power-read",
+    "file": "src/systems/packWatch.js",
+    "old": "      } else if ((power || proofOf(it) !== null) && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {",
+    "new": "      } else if (power && us.length < ARRIVALS_MAX && w.prints.get(uid) !== printOf(it)) {",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-11-a-crafted-piece-told-no-record",
+    "file": "src/systems/madeWords.js",
+    "old": "  proofTold(it, MADE_KIND, { mg: [e.word] });",
+    "new": "",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-12-a-repeat-signed-at-a-new-time",
+    "file": "server-account/src/madeWords.js",
+    "old": "  const at = Number.isSafeInteger(Number(row?.at)) && Number(row?.at) > 0 ? Number(row.at) : ctx.nowS;",
+    "new": "  const at = ctx.nowS;",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-13-a-harvest-to-the-stores-signed",
+    "file": "server-account/src/madeWords.js",
+    "old": "    if (r.carry === true) {\n",
+    "new": "    if (true) {\n",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-14-the-lost-answer-refused-as-spent",
+    "file": "server/src/homeProofs.js",
+    "old": "    const takenAs = v.no === 'spent' && fn === 'piece' ? unheardPieceOf(b, a.it, (uid) => mine(uid) != null) : null;",
+    "new": "    const takenAs = null;",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-15-the-lost-answer-dropped-at-the-save",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      const unheardId = unheardPieceOf(b, it, takenNotHeard);",
+    "new": "      const unheardId = null;",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MADE-16-a-copy-of-a-heard-piece-taken",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  const takenNotHeard = (/** @type {string} */ uid) =>\n    !pageIds.has(uid) && !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));",
+    "new": "  const takenNotHeard = (/** @type {string} */ uid) => !unheard.has(uid) && (arrived.has(uid) || was.by.has(uid));",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "MEND-1-the-mend-unheard",
+    "file": "server/src/characterHome.js",
+    "old": "          const mend = offered.ok && !used ? mendCaused(book, o, hands) : null;",
+    "new": "          const mend = null;",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-2-the-ring-unread",
+    "file": "server/src/characterHome.js",
+    "old": "        book = ringMended(book, ring, held.by.get(w[0]) ?? this.arrived.get(w[0]) ?? null, w);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-3-the-watch-never-told",
+    "file": "src/systems/packWatch.js",
+    "old": "setMendTeller(packMended);",
+    "new": "",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-4-the-kit-past-its-ceiling",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "        ? Math.min(\n            Math.floor(t.maxCondition * kitReach(kit)),\n            have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n          )",
+    "new": "        ? Math.min(Infinity, have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)))",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-5-the-kit-from-the-wear-the-save-held",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "    const told = toldOf(book, uid) ?? t.currentCondition;",
+    "new": "    const told = t.currentCondition;",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-6-one-kit-mending-two",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "  if (!ups.length || (!cause.many && ups.length > 1)) return null;",
+    "new": "  if (!ups.length) return null;",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-7-the-used-kit-kept-offered",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "  return v.ok ? mendsAdded(v.book ?? {}, ups) : null;",
+    "new": "  return mendsAdded(pieceBookOf(book) ?? {}, ups);",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-8-the-oil-its-own-fill",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "      useless(t, TEMPLATES.Lantern)\n        ? Math.min(\n            t.maxCondition,\n            have + Math.min(oil.currentCondition ?? 0, templateByIndex(TEMPLATES.Oil)?.hitPoints ?? 0),\n          )\n        : null,",
+    "new": "      useless(t, TEMPLATES.Lantern) ? Math.min(t.maxCondition, have + (oil.currentCondition ?? 0)) : null,",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-9-the-ring-read-unworn",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "      it?.equipSlot != null &&\n      (it.currentCondition ?? 1) > 0 &&",
+    "new": "      (it.currentCondition ?? 1) > 0 &&",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-10-the-kit-step-unbound",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "        ? Math.min(\n            Math.floor(t.maxCondition * kitReach(kit)),\n            have + Math.ceil(t.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),\n          )",
+    "new": "        ? Math.min(Math.floor(t.maxCondition * kitReach(kit)), Infinity)",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-11-the-kit-untold",
+    "file": "src/systems/smithItems.js",
+    "old": "  mendTold(kit, [it]);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-12-a-stack-of-another-kind",
+    "file": "src/net/realm/mendLaw.js",
+    "old": "  const used = single ? hands.by.get(o.uid) : o.it && stacks(o.it) && stackKeyOf(o.it) === o.key ? o.it : null;",
+    "new": "  const used = single ? hands.by.get(o.uid) : (o.it ?? null);",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-13-the-oil-untold",
+    "file": "src/systems/useItem.js",
+    "old": "      mendTold(item, [lantern]);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-14-the-wagon-kit-untold",
+    "file": "src/systems/upkeep/upkeepRuntime.js",
+    "old": "      mendTold(kit, [w]);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-15-the-stone-untold",
+    "file": "src/systems/ayleidStones.js",
+    "old": "  mendTold(item, pieces); // told as the stone is still held, one of a stack or the piece\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "MEND-16-the-firewood-untold",
+    "file": "src/scenes/camps.js",
+    "old": "      mendTold(item, [packed]);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_mends.test.js"
+    ]
+  },
+  {
+    "name": "YARD-1-the-mend-unpaid",
+    "file": "server/src/characterHome.js",
+    "old": "        if (m.k === 'wagonMend') this._pieceBookSet(h, mendsPaid(this._pieceBook(h), save, [m.a.u]));\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_yardmend.test.js"
+    ]
+  },
+  {
+    "name": "YARD-2-the-floor-unread",
+    "file": "src/systems/wagon/wagonMendAct.js",
+    "old": "  if (a.g < floor) return no(cheapText());\n  if (totalGoldAmount(entity) < a.g) return no(poorText());",
+    "new": "  if (totalGoldAmount(entity) < a.g) return no(poorText());",
+    "tests": [
+      "test/server/charhome_yardmend.test.js"
+    ]
+  },
+  {
+    "name": "YARD-3-the-wagon-unchecked",
+    "file": "src/systems/wagon/wagonMendAct.js",
+    "old": "  const floor = isWagonItem(w) ? mendPrice(w) : 0;",
+    "new": "  const floor = mendPrice({ ...w, templateIndex: 93 });",
+    "tests": [
+      "test/server/charhome_yardmend.test.js"
+    ]
+  },
+  {
+    "name": "YARD-4-the-gold-unchecked",
+    "file": "src/systems/wagon/wagonMendAct.js",
+    "old": "  if (totalGoldAmount(entity) < a.g) return no(poorText());\n  deductGold(entity, a.g);",
+    "new": "  deductGold(entity, a.g);",
+    "tests": [
+      "test/server/charhome_yardmend.test.js"
+    ]
+  },
+  {
+    "name": "YARD-5-the-page-pays-itself",
+    "file": "src/systems/wagon/yardMend.js",
+    "old": "  if (!actThroughHome() || !deathHomeHeld()) {",
+    "new": "  if (true) {",
+    "tests": [
+      "test/server/charhome_yardmend.test.js"
+    ]
+  },
+  {
+    "name": "YARD-6-a-dungeon-yard",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  wagonMend: 'town',",
+    "new": "  wagonMend: 'any',",
+    "tests": [
+      "test/server/charhome_yardmend.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-1-the-dungeon-let-in",
+    "file": "server/src/homeStationSeat.js",
+    "old": "  if (at.startsWith('dungeon:')) return false;\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-2-the-street-let-in",
+    "file": "server/src/homeStationSeat.js",
+    "old": "  if (at.startsWith('town:')) return f === 'workbench';\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-3-the-fee-held-to-no-seat",
+    "file": "server/src/homeStationSeat.js",
+    "old": "  if (at == null) return true;\n",
+    "new": "  if (at == null) return false;\n",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-4-the-seat-unread",
+    "file": "server/src/characterHome.js",
+    "old": "        if (homeKind(m.k)) r = stationSeatAnswer(r, m.k, m.a, h.owned?.rooms ?? [], claimModeNow(this.env), h.id);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "STSEAT-5-the-refusal-only-logged",
+    "file": "server/src/homeStationSeat.js",
+    "old": "  return mode === 'on' ? { ok: false, why: 'seat' } : r;\n",
+    "new": "  return r;\n",
+    "tests": [
+      "test/server/charhome_stationseat.test.js"
+    ]
+  },
+  {
+    "name": "PACK-1-the-packs-served-under-log",
+    "file": "src/systems/card/cardPackAsk.js",
+    "old": "export const packsServed = () => actThroughHome() && deathHomeHeld() && homeClaimsOn();",
+    "new": "export const packsServed = () => actThroughHome() && deathHomeHeld();",
+    "tests": [
+      "test/server/charhome_cardpacks.test.js"
+    ]
+  },
+  {
+    "name": "POTENT-1-the-potent-share-unread",
+    "file": "server/src/homeMade.js",
+    "old": "      ? (o.s === stack && o.pt === pt) ||",
+    "new": "      ? o.s === stack ||",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "POTENT-2-the-rise-the-first-stack-of-its-kind",
+    "file": "src/systems/packWatch.js",
+    "old": "      const shown = proof?.k === MADE_KIND && proof.it ? proof.it : it;",
+    "new": "      const shown = it;",
+    "tests": [
+      "test/server/charhome_made.test.js"
+    ]
+  },
+  {
+    "name": "ROW27-1-any-building-a-tavern",
+    "file": "src/systems/card/cardPackActs.js",
+    "old": "  if (place === false || (place && (place.kind !== 'interior' || (b && b.type !== SERVICE_BUILDINGS.tavern))))\n    return refused();",
+    "new": "  if (place === false) return refused();",
+    "tests": [
+      "test/server/charhome_cardpacks.test.js"
+    ]
+  },
+  {
+    "name": "ROW27-2-the-opening-the-pages-draw",
+    "file": "src/systems/card/cardPackActs.js",
+    "old": "  if (!sessionSeed(a?.r)) return refused();\n  const list = entity?.[CRAFT_LISTS[/** @type {keyof typeof CRAFT_LISTS} */ (a.w)]];",
+    "new": "  const list = entity?.[CRAFT_LISTS[/** @type {keyof typeof CRAFT_LISTS} */ (a.w)]];",
+    "tests": [
+      "test/server/charhome_cardpacks.test.js"
+    ]
+  },
+  {
+    "name": "ROW27-3-the-packs-no-craft-act",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  'cardPackBuy',\n  'cardPackOpen',\n  'portalBuy',\n]);",
+    "new": "]);",
+    "tests": [
+      "test/server/charhome_cardpacks.test.js"
+    ]
+  },
+  {
+    "name": "ROW27-4-the-harvest-word-names-no-trophy",
+    "file": "server-account/src/madeWords.js",
+    "old": "    if (trophy) g.push(trophy);\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_trophies.test.js"
+    ]
+  },
+  {
+    "name": "ROW27-5-the-judge-mints-no-fish",
+    "file": "game-server/src/madeMints.js",
+    "old": "    const it = createFishItem(speciesOfHaul(g[1], g[2]));\n    return it ? { it } : null;",
+    "new": "    return null;",
+    "tests": [
+      "test/server/charhome_trophies.test.js"
+    ]
+  },
+  {
+    "name": "ROW27-6-the-unnamed-mark-not-minted",
+    "file": "game-server/src/madeMints.js",
+    "old": "  return it ? { it, ...(unnamed && unnamed.marked === true ? { alt: [unnamed] } : {}) } : null;",
+    "new": "  return it ? { it } : null;",
+    "tests": [
+      "test/server/charhome_trophies.test.js"
+    ]
+  },
+  {
+    "name": "ROW27-7-the-name-free-print-unread",
+    "file": "server/src/homeMade.js",
+    "old": " || (o.pn ?? []).includes(nameless);",
+    "new": ";",
+    "tests": [
+      "test/server/charhome_trophies.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-1-no-power-rule",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  const relaid = stackPowersKept(paged, held, b, { on, room, say, out, served });",
+    "new": "  const relaid = 0;",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-2-a-power-uncounted",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    const mine = Math.min(n, left.get(r.p) ?? 0);",
+    "new": "    const mine = n;",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-3-a-make-unheld",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    if (e && !s) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-4-a-split-not-the-homes",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    for (const r of [it, splitOf(it)]) {",
+    "new": "    for (const r of [it]) {",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-5-the-room-a-powers",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),",
+    "new": "      on ? 0 : Math.max(0, Math.max(0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),",
+    "tests": [
+      "test/net/piecebook.test.js",
+      "test/server/charhome_stackpower.test.js",
+      "test/server/claims_stackrow.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-6-a-counted-rise-a-powers",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    [...pageKey].map(([k, n]) => [\n      k,\n      on ? 0 : Math.max(0, Math.max(room[k] ?? 0, n - (heldKey.get(k) ?? 0)) - (given.get(k) ?? 0)),\n    ]),",
+    "new": "    [...pageKey].map(([k, n]) => [k, on ? 0 : Math.max(0, Math.max(room[k] ?? 0, 0) - (given.get(k) ?? 0))]),",
+    "tests": [
+      "test/net/piecebook.test.js",
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-7-a-changed-make-kept",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      if (on) heldLaid(r.it, e.recs[0], n);\n      else unprovedCount(b, r.k, n);",
+    "new": "      if (!on) unprovedCount(b, r.k, n);",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-8-units-past-cut-not-laid",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    if (laid.length) paged.items.push(...laid);\n  }",
+    "new": "  }",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-9-a-put-down-by-kind-alone",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      const take = Math.min(countOf(it), told[stackPowerOf(it)] ?? 0, over[stackKeyOf(it)] ?? 0);",
+    "new": "      const take = 0;",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-10-the-put-downs-power-unnoted",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  if (power && saved > 0) put.ot = { ...(put.ot ?? {}), [power]: (put.ot?.[power] ?? 0) + saved };",
+    "new": "  if (false) put.ot = { ...(put.ot ?? {}), [power]: (put.ot?.[power] ?? 0) + saved };",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-11-the-book-drops-the-power",
+    "file": "src/net/realm/pieceBookShape.js",
+    "old": "  if (ot.length) out.ot = Object.fromEntries(ot);\n  // what was bought at a counter: `bt` a piece's id and what it cost, `bk` a stacking kind's count and cost",
+    "new": "  // what was bought at a counter: `bt` a piece's id and what it cost, `bk` a stacking kind's count and cost",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-12-the-watch-tells-no-record",
+    "file": "src/systems/packWatch.js",
+    "old": "n: count, it: { ...item, stackCount: 1 } });",
+    "new": "n: count });",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  },
+  {
+    "name": "STACKPOWER-13-watched-units-unmarked",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      unprovedCount(b, k, x);\n      continue;",
+    "new": "      continue;",
+    "tests": [
+      "test/server/charhome_stackpower.test.js"
+    ]
+  }
+]

@@ -4,7 +4,7 @@
 // use as `host.<name>` - as the code read them where it was.
 import { characterIdOf } from '../systems/characterId.js';
 import { fieldOfView } from '../ui/viewSettings.js';
-import { grantStaffSpoils } from '../systems/staffEventSpoils.js';
+import { grantStaffSpoils, staffClaims } from '../systems/staffEventSpoils.js';
 import { inEther } from '../world/ethericSea.js';
 import { isTransformedLycanthrope } from '../systems/lycanthropy.js';
 import { playerEntity } from '../characters/playerEntity.js';
@@ -70,6 +70,6 @@ export function createRaidHost(host) {
     places: () => keptPlaces(),
     street: capitalStreet,
     // RAID4: my receipt for a town I held - to the account service with the character that fought it
-    onRaidReceipt: (r, c, held) => { (c?.v ? grantStaffSpoils(host.raidSpoils, spoilsLock, c, playerEntity?.level ?? 1) : host.raidClaims?.add(r, characterIdOf(playerEntity), typeof playerEntity?.name === 'string' ? playerEntity.name : null, playerEntity?.level ?? 1, held === true)); },   // AUDIT WORLD-EVENTS L3-14: and whether the town was held, kept with the receipt for the character that fought; RAID4: to the account service - AUDIT RAID R4: whose answer gives the town's thanks (onSpoils); STAFF-EVENT THE REWARD: an event's receipt (`e1`, its claims name `v`) rolls its spoils here (systems/staffEventSpoils.js)
+    onRaidReceipt: (r, c, held) => { (staffClaims(c) ? grantStaffSpoils(host.raidSpoils, spoilsLock, c, playerEntity?.level ?? 1, r) : host.raidClaims?.add(r, characterIdOf(playerEntity), typeof playerEntity?.name === 'string' ? playerEntity.name : null, playerEntity?.level ?? 1, held === true)); },   // AUDIT WORLD-EVENTS L3-14: and whether the town was held, kept with the receipt for the character that fought; RAID4: to the account service - AUDIT RAID R4: whose answer gives the town's thanks (onSpoils); STAFF-EVENT THE REWARD: an event's receipt (`e1`, its claims name `v`) rolls its spoils here (systems/staffEventSpoils.js)
   });
 }

@@ -198,9 +198,12 @@ export function trainingOffer(entity, guild, membership, nowClassicMinutes, pric
   return {
     kind: 'offer',
     textId: TRAINING_OFFER_ID,
-    price: factored(trainingPrice(membership, entity.level ?? 1), priceFactor),
+    price: trainingPriceAt(membership, entity.level ?? 1, priceFactor),
   };
 }
+/** A session's price at a hall whose chapter's factor is `f`: the realm's training act prices it so too. */
+export const trainingPriceAt = (/** @type {any} */ membership, /** @type {number} */ level, f = 1) =>
+  factored(trainingPrice(membership, level), f);
 /** CHAP3c (Chapters-Arc 5.2): a price with the hall's chapter's factor laid over it (npcChapterLaw.js chapterPriced's
  *  law, here so DFU's service law reads no network module) - DFU's own at 1. */
 const factored = (/** @type {number} */ price, /** @type {number} */ f) =>
@@ -238,11 +241,18 @@ export function donate(entity, store, divineFactionId, amount, rolls = Math.rand
   if (!Number.isInteger(amount)) return { kind: 'invalid' };
   if (totalGoldAmount(entity) < amount) return { kind: 'tooGenerous', textId: TOO_GENEROUS_ID };
   deductGold(entity, amount);
+  const { chance, raised } = donationFavour(store, divineFactionId, amount, Math.floor(rolls() * 100));
+  return { kind: 'thanks', textId: DONATION_THANKS_ID, amount, chance, raised };
+}
+
+/** The favour a donation of `amount` wins on a roll of 0 to 99, applied to the store: the chance off the absolute
+ *  regard, the one point of it not passed on. Online the roll is the realm's (serviceActs.js donate). */
+export function donationFavour(store, divineFactionId, amount, roll) {
   const rep = Math.abs(getReputation(store, divineFactionId));
   const chance = Math.trunc((2 * amount) / Math.max(rep, 1)) + 1;
-  const raised = Math.floor(rolls() * 100) < chance;
+  const raised = roll < chance;
   if (raised) changeReputation(store, divineFactionId, 1, false);
-  return { kind: 'thanks', textId: DONATION_THANKS_ID, amount, chance, raised };
+  return { chance, raised };
 }
 
 // ── CURE DISEASE (DaggerfallGuildServiceCureDisease.cs) ───────────

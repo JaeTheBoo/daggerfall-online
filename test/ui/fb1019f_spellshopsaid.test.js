@@ -26,6 +26,7 @@ import { portEffectDescription } from '../../src/systems/spell/spellEffects.js';
 import { resurrectionSpell } from '../../src/systems/resurrect.js';
 import { TextRsc, encodeRscRecord } from '../../src/formats/textRsc.js';
 import { setPref, _resetForTests as resetPrefs } from '../../src/systems/uiPrefs.js';
+import { shopPriceDeps } from '../spellShop.mjs';   // the price the realm's spellBuy act charges
 
 _setDrawWatchdogForTests({ raf: null });   // chargenDom's requestAnimationFrame runs its callback at once; the ticker would never stop
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
@@ -54,12 +55,13 @@ const byClass = (cls) => all(document.body).filter((n) => String(n.className).sp
 
 /** The shop as the host builds it (worldModes guildServiceSpellbook): the book in buy mode, ported. */
 function shop({ book = true, gold = 50000 } = {}) {
-  const entity = { name: 'Test Player', goldPieces: gold, items: book ? [{ group: 'MiscItems', templateIndex: SPELLBOOK_TEMPLATE_INDEX }] : [], spells: [] };
+  // online, where the shelf holds Resurrection, priced with the host's deps as the spellBuy act prices it
+  const entity = { name: 'Test Player', _online: true, goldPieces: gold, items: book ? [{ group: 'MiscItems', templateIndex: SPELLBOOK_TEMPLATE_INDEX }] : [], spells: [] };
   let closed = 0;
   const raw = new SpellbookWindow({
     spells: () => entity.spells, entity, castCost: () => 10, offered: () => [resurrectionSpell()],
     buildingQuality: () => 12, priceFactor: () => 1, shopName: () => 'Mages Guild',
-    skills: () => ({ mercantile: 40, personality: 50 }), classicMinutes: () => 0, rows, onClose: () => { closed++; },
+    ...shopPriceDeps(entity), rows, onClose: () => { closed++; },
   }, { buyMode: true });
   const w = enhancedWindow(raw, 'spellShop');
   const host = () => byClass('port-host')[0] ?? null;

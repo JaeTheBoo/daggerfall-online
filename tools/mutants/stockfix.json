@@ -1,0 +1,333 @@
+[
+  {
+    "name": "STOCKFIX-copies-shared-again",
+    "file": "game-server/src/stock.js",
+    "old": "  return !!kind && !kind.own && !kind.town;",
+    "new": "  return false;",
+    "tests": [
+      "test/server/charhome_stockcopies.test.js"
+    ],
+    "why": "a shop's shelf one list for every player again"
+  },
+  {
+    "name": "STOCKFIX-copy-shares-counts",
+    "file": "game-server/src/stock.js",
+    "old": "const copy = { ...entry, left: [...entry.left] };",
+    "new": "const copy = { ...entry, left: entry.left };",
+    "tests": [
+      "test/server/charhome_stockcopies.test.js"
+    ],
+    "why": "a character's copy takes from the shared roll's counts"
+  },
+  {
+    "name": "STOCKFIX-roll-taken-from",
+    "file": "game-server/src/stock.js",
+    "old": "l.entry && !l.shared && (l.owner == null",
+    "new": "l.entry && (l.owner == null",
+    "tests": [
+      "test/server/charhome_stockcopies.test.js"
+    ],
+    "why": "a take off the place's roll, not the character's copy"
+  },
+  {
+    "name": "STOCKFIX-roll-at-first-level",
+    "file": "game-server/src/stock.js",
+    "old": "const entry = await rolledAt(`${key}|${lv}|${g}`, key,",
+    "new": "const entry = await rolledAt(key, key,",
+    "tests": [
+      "test/server/charhome_stockcopies.test.js"
+    ],
+    "why": "the roll at the first asker's level for everyone"
+  },
+  {
+    "name": "STOCKFIX-rounds-not-laid",
+    "file": "server/src/characterHome.js",
+    "old": "      if (laid) ({ save: h.save, book } = laid);",
+    "new": "      if (laid && false) ({ save: h.save, book } = laid);",
+    "tests": [
+      "test/server/charhome_rounds.test.js"
+    ],
+    "why": "bought arrows wait for a checkpoint again"
+  },
+  {
+    "name": "STOCKFIX-rounds-room-kept",
+    "file": "server/src/homeRounds.js",
+    "old": "    sk[k] -= given;",
+    "new": "    sk[k] -= 0;",
+    "tests": [
+      "test/server/charhome_rounds.test.js"
+    ],
+    "why": "the room a laid round took stands too: counted twice"
+  },
+  {
+    "name": "STOCKFIX-rounds-past-room",
+    "file": "server/src/homeRounds.js",
+    "old": "const given = Math.min(n, sk[k] ?? 0);",
+    "new": "const given = n;",
+    "tests": [
+      "test/server/charhome_rounds.test.js"
+    ],
+    "why": "rounds laid past the room the stock gave"
+  },
+  {
+    "name": "STOCKFIX-shelf-past-own",
+    "file": "game-server/src/stockRolls.js",
+    "old": "if (s.k === 'shelf' && Number.isSafeInteger(holds?.shelves) && s.i >= holds.shelves) return 'index';",
+    "new": "if (s.k === 'shelf' && Number.isSafeInteger(holds?.shelves) && s.i > holds.shelves) return 'index';",
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
+    "why": "a shelf one past the shop's own is stocked"
+  },
+  {
+    "name": "STOCKFIX-cupboard-past-own",
+    "file": "game-server/src/stockRolls.js",
+    "old": "if (s.k === 'house' && Number.isSafeInteger(holds?.cupboards) && s.i >= holds.cupboards) return 'index';",
+    "new": "",
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
+    "why": "any cupboard a page names is filled"
+  },
+  {
+    "name": "STOCKFIX-search-any-kind",
+    "file": "game-server/src/stockRolls.js",
+    "old": "holds.finds[s.i] !== s.sk) return 'index';",
+    "new": "holds.finds[s.i] === undefined) return 'index';",
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
+    "why": "a search of a chest where the dungeon stands a coffin"
+  },
+  {
+    "name": "STOCKFIX-search-above-ground",
+    "file": "game-server/src/stockRolls.js",
+    "old": "    if (!seat.startsWith('dungeon:')) return 'seat';",
+    "new": "",
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
+    "why": "a crate searched in a town street"
+  },
+  {
+    "name": "STOCKFIX-type-unchecked",
+    "file": "game-server/src/stockRolls.js",
+    "old": "    if (s.bt !== type) return 'type';",
+    "new": "",
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
+    "why": "a building's list under a type the files contradict"
+  },
+  {
+    "name": "STOCKFIX-house-shelf",
+    "file": "game-server/src/stockRolls.js",
+    "old": "    if (s.k === 'shelf' && !isShop(type)) return 'shop';",
+    "new": "",
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
+    "why": "a house's shelf sold from"
+  },
+  {
+    "name": "STOCKFIX-pack-block-read",
+    "file": "game-server/src/stockPlaces.js",
+    "old": "if (typeof name !== 'string' || PACK_BLOCKS.has(name.toUpperCase())) return null;",
+    "new": "if (typeof name !== 'string') return null;",
+    "tests": [
+      "test/server/stock_places.test.js"
+    ],
+    "why": "a block a town pack replaces read from the classic file"
+  },
+  {
+    "name": "STOCKFIX-refused-silent",
+    "file": "src/systems/packWatch.js",
+    "old": "  tellRefused(refused);",
+    "new": "",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "a piece taken back out of the pack with no word"
+  },
+  {
+    "name": "STOCKFIX-refused-stack-unsaid",
+    "file": "src/systems/packWatch.js",
+    "old": "        refused.push({ it: as.find((s) => s.i === a.i)?.it, n: /** @type {number} */ (ask.n) - a.most, no: a.no });",
+    "new": "        void 0;",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "a stack held down with no word"
+  },
+  {
+    "name": "STOCKFIX-refused-why-lost",
+    "file": "src/systems/packRefusals.js",
+    "old": "Object.hasOwn(REFUSED_WHY, first.no) ? REFUSED_WHY[",
+    "new": "false ? REFUSED_WHY[",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "every refusal reads as an unknown source"
+  },
+  {
+    "name": "STOCKFIX-refused-count-lost",
+    "file": "src/systems/packRefusals.js",
+    "old": "first.n > 1 ? `${nameOf(first.it)} (${first.n})` : nameOf(first.it)",
+    "new": "nameOf(first.it)",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "a stack's line does not say how many left"
+  },
+  {
+    "name": "STOCKFIX-refused-each-line",
+    "file": "src/systems/packRefusals.js",
+    "old": "  const more = gone.length - 1;",
+    "new": "  const more = 0;",
+    "tests": [
+      "test/systems/packrefusals.test.js"
+    ],
+    "why": "the other pieces of an answer unsaid"
+  },
+  {
+    "name": "STOCKFIX-left-unasked",
+    "file": "server/src/characterHome.js",
+    "old": "      await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()),",
+    "new": "      if (false) await askLeftRooms(wants, leftSeatsOf(this.leftRooms, seat, Date.now()),",
+    "tests": [
+      "test/server/charhome_stockleft.test.js"
+    ],
+    "why": "a piece bought at the door is not taken off its shelf"
+  },
+  {
+    "name": "STOCKFIX-left-unnoted",
+    "file": "server/src/characterHome.js",
+    "old": "      this.leftRooms = roomsLeft(this.leftRooms, room, on, Date.now());",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stockleft.test.js"
+    ],
+    "why": "the home keeps no building left"
+  },
+  {
+    "name": "STOCKFIX-left-forever",
+    "file": "server/src/homeLeftRooms.js",
+    "old": "now - at <= STOCK_LEFT_MS",
+    "new": "true",
+    "tests": [
+      "test/server/charhome_stockleft.test.js"
+    ],
+    "why": "a shop left long ago still gives its shelf up"
+  },
+  {
+    "name": "STOCKFIX-left-searched",
+    "file": "server/src/homeLeftRooms.js",
+    "old": "&& !(typeof w.ask.at === 'string' && stockAtWide(w.ask.at))",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stockleft.test.js"
+    ],
+    "why": "a search's find asked at a shop left"
+  },
+  {
+    "name": "STOCKFIX-left-gold-twice",
+    "file": "server/src/homeLeftRooms.js",
+    "old": "Math.max(0, gold - spent)",
+    "new": "gold",
+    "tests": [
+      "test/server/charhome_stockleft.test.js"
+    ],
+    "why": "the gold the frame's takes already spent counted again"
+  },
+  {
+    "name": "STOCKFIX-arrivals-not-laid",
+    "file": "server/src/characterHome.js",
+    "old": "if (takenIn) ({ save: h.save, book } = takenIn);",
+    "new": "if (takenIn && false) ({ save: h.save, book } = takenIn);",
+    "tests": [
+      "test/server/charhome_arrivals.test.js",
+      "test/tooling/playtour_arrivals.test.js"
+    ],
+    "why": "a piece bought or looted reaches the record only at the next checkpoint"
+  },
+  {
+    "name": "STOCKFIX-arrivals-taken-back",
+    "file": "server/src/characterHome.js",
+    "old": "v.uid ?? (v.has && typeof a.it?.uid === 'string' ? a.it.uid : null)",
+    "new": "v.uid ?? null",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a piece the home held already, granted or taken back, stays out of the record"
+  },
+  {
+    "name": "STOCKFIX-arrivals-page-power",
+    "file": "server/src/homeArrivals.js",
+    "old": "recorded.get(uid) !== printOf(it)",
+    "new": "!recorded.has(uid)",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "the page's word on a piece's power goes into the record"
+  },
+  {
+    "name": "STOCKFIX-arrivals-worn",
+    "file": "server/src/homeArrivals.js",
+    "old": "delete out.equipSlot;",
+    "new": "",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a piece taken in is worn in a slot the record holds another in"
+  },
+  {
+    "name": "STOCKFIX-arrivals-given",
+    "file": "server/src/homeArrivals.js",
+    "old": " || given.has(uid)) continue;",
+    "new": ") continue;",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a piece given away goes back into the record"
+  },
+  {
+    "name": "STOCKFIX-arrivals-held-twice",
+    "file": "server/src/homeArrivals.js",
+    "old": "held.by.has(uid) || given",
+    "new": "given",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a piece the save holds goes in twice"
+  },
+  {
+    "name": "STOCKFIX-arrivals-past-room",
+    "file": "server/src/homeArrivals.js",
+    "old": "Math.min(past, sk[k] ?? 0)",
+    "new": "past",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a stack goes in past the room its kind was given"
+  },
+  {
+    "name": "STOCKFIX-arrivals-room-kept",
+    "file": "server/src/homeArrivals.js",
+    "old": "sk[k] -= own;",
+    "new": "sk[k] -= 0;",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "the room a stack took is kept, and the checkpoint counts the stack twice"
+  },
+  {
+    "name": "STOCKFIX-arrivals-past-save",
+    "file": "server/src/homeArrivals.js",
+    "old": " - ((held.counts.get(k) ?? 0) - (b.on?.[k] ?? 0))",
+    "new": "",
+    "tests": [
+      "test/server/charhome_arrivals.test.js"
+    ],
+    "why": "a stack goes in whole though the save held some of it"
+  }
+]

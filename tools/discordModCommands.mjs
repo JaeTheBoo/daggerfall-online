@@ -9,8 +9,8 @@
 // The token is read from the environment and never printed.
 //
 // DISCORD-SETUP (2026-10-17, Mac: "Can you set the discord end up for me"): THE WHOLE DISCORD END, FROM THE TOKEN ALONE -
-// what the deploy runs (account-deploy.yml, "Point Discord at the service"), so the bot's token never leaves the
-// repository's secrets and no id is typed twice:
+// what live's box runs after each deploy (infra/realm/discord-point.sh), so the bot's token never leaves the account
+// service's own secrets and no id is typed twice:
 //
 //   DISCORD_BOT_TOKEN=... DISCORD_MOD_CHANNEL=<channel id> DISCORD_PUBLIC_KEY=<hex> DISCORD_INTERACTIONS_URL=<url> \
 //     node tools/discordModCommands.mjs --setup
@@ -34,8 +34,8 @@ import { DISCORD_COMMANDS, MOD_COMMAND } from '../server-account/src/discordComm
 export { DISCORD_COMMANDS, MOD_COMMAND };
 
 const DISCORD_API = 'https://discord.com/api/v10';
-/** Discord's PING can reach an instance of the Worker the deploy has not yet replaced (the password-route check's lesson,
- *  account-deploy.yml): the URL is offered this many times, SETUP_RETRY_MS apart, before its refusal is believed. */
+/** Discord's PING can reach an instance of the service the deploy has not yet replaced: the URL is offered this many
+ *  times, SETUP_RETRY_MS apart, before its refusal is believed. */
 export const SETUP_TRIES = 4;
 export const SETUP_RETRY_MS = 10_000;
 const SNOWFLAKE_RE = /^\d{5,25}$/;

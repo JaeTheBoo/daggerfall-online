@@ -1,0 +1,472 @@
+[
+ {
+  "name": "GSCARRY-a-body-goes-though-another-seat-stays",
+  "file": "game-server/src/ledCarry.js",
+  "old": "    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone && bodyStays(room, f))) continue;\n",
+  "new": "    if (!f.led || f.asker !== who || !f.rec) continue;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-another-accounts-foes-are-carried",
+  "file": "game-server/src/ledCarry.js",
+  "old": "    if (!f.led || f.asker !== who || !f.rec || (f.dead && !alone && bodyStays(room, f))) continue;\n",
+  "new": "    if (!f.led || !f.rec || (f.dead && !alone && bodyStays(room, f))) continue;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-with-no-box-is-carried",
+  "file": "game-server/src/ledCarry.js",
+  "old": "    if (!entry.dead || entry.box) out.push(entry);\n",
+  "new": "    out.push(entry);\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-number-is-carried-twice",
+  "file": "game-server/src/ledCarry.js",
+  "old": "if (!named.has(e.n) && wallMs - e.at < LED_CARRY_MS) out.push(e);",
+  "new": "if (wallMs - e.at < LED_CARRY_MS) out.push(e);",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-an-old-carry-is-kept-at-the-leave",
+  "file": "game-server/src/ledCarry.js",
+  "old": "if (!named.has(e.n) && wallMs - e.at < LED_CARRY_MS) out.push(e);",
+  "new": "if (!named.has(e.n)) out.push(e);",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-no-most-at-the-leave",
+  "file": "game-server/src/ledCarry.js",
+  "old": "  carry.foes = out.slice(0, LED_CARRY_MAX);\n",
+  "new": "  carry.foes = out;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-carry-kept-too-long-still-stands",
+  "file": "game-server/src/ledCarry.js",
+  "old": "  return wallMs - entry.at < LED_CARRY_MS ? entry : null;\n",
+  "new": "  return entry;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-foe-is-carried-whole",
+  "file": "game-server/src/ledCarry.js",
+  "old": "    health: f.entity.health,\n",
+  "new": "    health: f.entity.maxHealth,\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-no-most-put-back",
+  "file": "game-server/src/ledCarry.js",
+  "old": "  if (carry) carry.foes = [entry, ...(carry.foes ?? [])].slice(0, LED_CARRY_MAX);\n",
+  "new": "  if (carry) carry.foes = [entry, ...(carry.foes ?? [])];\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-carries-no-box",
+  "file": "game-server/src/ledCarry.js",
+  "old": "    box: f.dead ? room.loot.carryOut(`enc:${f.i}`) : null,\n",
+  "new": "    box: null,\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-any-ask-under-the-number-takes-the-carried-foe",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (carried && carried.dead === (ask.carry === true) && sameFoe(carried, ask)) return",
+  "new": "    if (carried && carried.dead === (ask.carry === true)) return",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-plain-ask-stands-a-body",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (carried && carried.dead === (ask.carry === true) && sameFoe(carried, ask))",
+  "new": "    if (carried && sameFoe(carried, ask))",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-not-asked-for-is-lost",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (carried?.dead && !ask.carry) putCarried(seat, carried);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-refused-carry-is-lost",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (answer.refused) putCarried(seat, carried);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-is-laid-by-the-rooms-checks",
+  "file": "game-server/src/restEncounters.js",
+  "old": "      (body, who) => (carried.dead ? null : this._standRefusal(body, ask, who, nowMs, true)),\n",
+  "new": "      (body, who) => this._standRefusal(body, ask, who, nowMs, true),\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-carried-foe-stands-whole",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    e.health = carried.dead ? 0 : Math.min(carried.health, carried.maxHealth);\n",
+  "new": "    e.health = carried.dead ? 0 : carried.maxHealth;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-lies-with-no-box",
+  "file": "game-server/src/restEncounters.js",
+  "old": "      if (carried.box) this.room.loot.carryIn(`enc:${foe.i}`, foe, carried.box);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-lies-where-its-asker-says",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    const at = carried.dead ? carried.feet : ask.p;\n",
+  "new": "    const at = ask.p;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-carried-foe-of-another-species",
+  "file": "game-server/src/restEncounters.js",
+  "old": "  if (mobileType !== ask.t) return false;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-carried-elite-under-a-plain-ask",
+  "file": "game-server/src/restEncounters.js",
+  "old": "  return special && (street?.eliteFoe === true) === (ask.elite === true) && (street?.champion ?? null) === (ask.champion ?? null);\n",
+  "new": "  return true;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-kept-body-is-anyones",
+  "file": "game-server/src/restEncounters.js",
+  "old": "f.asker !== mine || f.askN !== ask.n || f.rec?.mobileType !== ask.t) continue;\n",
+  "new": "f.askN !== ask.n || f.rec?.mobileType !== ask.t) continue;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-kept-body-is-any-species",
+  "file": "game-server/src/restEncounters.js",
+  "old": "f.asker !== mine || f.askN !== ask.n || f.rec?.mobileType !== ask.t) continue;\n",
+  "new": "f.asker !== mine || f.askN !== ask.n) continue;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-kept-body-stays-its-old-seats",
+  "file": "game-server/src/restEncounters.js",
+  "old": "      f.askSeat = seat;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-kept-body-is-not-named-again",
+  "file": "game-server/src/restEncounters.js",
+  "old": "      f.askSent = false;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-bodies-go-with-the-leaver",
+  "file": "game-server/src/restEncounters.js",
+  "old": "      if (f.dead && (bodiesStay === true || (typeof bodiesStay === 'function' && bodiesStay(f)))) continue;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-leave-parks-nothing",
+  "file": "game-server/src/foes.js",
+  "old": "    if (this.led) parkLed(this, seat, alone, this.loot.clock());\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-leave-takes-the-bodies-down",
+  "file": "game-server/src/foes.js",
+  "old": "    return this.rest.ledGone(seat.account ?? seat, null, alone ? false : stays);\n",
+  "new": "    return this.rest.ledGone(seat.account ?? seat, null, false);\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-every-leave-is-from-an-empty-room",
+  "file": "game-server/src/seats.js",
+  "old": "  foes?.ledLeft(seat, (rooms.get(seat.roomKey)?.players.size ?? 0) <= 1);\n",
+  "new": "  foes?.ledLeft(seat, true);\n",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-no-leave-is-from-an-empty-room",
+  "file": "game-server/src/seats.js",
+  "old": "  foes?.ledLeft(seat, (rooms.get(seat.roomKey)?.players.size ?? 0) <= 1);\n",
+  "new": "  foes?.ledLeft(seat, false);\n",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-carries-leave-their-foes-behind",
+  "file": "game-server/src/seatEvents.js",
+  "old": "    foes: c.foes?.length ? c.foes : undefined,\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-carries-arrive-without-their-foes",
+  "file": "game-server/src/seatEvents.js",
+  "old": "  c.foes = Array.isArray(d.foes) ? d.foes : null;\n",
+  "new": "  c.foes = null;\n",
+  "tests": [
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-what-was-taken-comes-back",
+  "file": "game-server/src/loot.js",
+  "old": "    for (const place of d.taken ?? []) box.state.taken.add(place);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-list-is-rolled-again",
+  "file": "game-server/src/loot.js",
+  "old": "    if (d.base) box.base = d.base;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-quests-body-is-everyones",
+  "file": "game-server/src/loot.js",
+  "old": "    box.only = d.only ?? null;\n",
+  "new": "    box.only = null;\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-wire-takes-any-word-of-a-carry",
+  "file": "src/net/gsWire.js",
+  "old": "  if ([frame.z, frame.q, frame.wl, frame.cy].some((v) => v != null && v !== 1)) return null;\n",
+  "new": "  if ([frame.z, frame.q, frame.wl].some((v) => v != null && v !== 1)) return null;\n",
+  "tests": [
+   "test/server/gameserver_asked.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-wire-drops-the-word-of-a-carry",
+  "file": "src/net/gsWire.js",
+  "old": ", ...(frame.cy === 1 ? { carry: true } : {}) };",
+  "new": " };",
+  "tests": [
+   "test/server/gameserver_asked.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-set-aside-is-not-asked-for",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    f._gsCarry = true;\n",
+  "new": "    f._gsCarry = false;\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-set-aside-stays-open",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    f.corpseDisabled = f._gsShut;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-set-aside-stays-shut-for-good",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "      if (f.corpseDisabled && !f._gsShut) return false;\n",
+  "new": "      if (f.corpseDisabled) return false;\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-with-a-quests-piece-is-shut",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    f._gsShut = !kept.length;\n",
+  "new": "    f._gsShut = true;\n",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-set-aside-keeps-the-servers-list",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "    if (f.entity) f.entity.items = kept;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-laid-again-stays-marked",
+  "file": "src/scenes/gsBodyHost.js",
+  "old": "      f._gsCarry = f._gsShut = false;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsbodies.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-is-asked-for-every-frame",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      else if (f._gsCarry && f._gsCarryNo !== welcomes) carry(f, pool);\n",
+  "new": "      else if (f._gsCarry) carry(f, pool);\n",
+  "tests": [
+   "test/scenes/gsled.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-body-is-never-asked-for",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      else if (f._gsCarry && f._gsCarryNo !== welcomes) carry(f, pool);\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsled.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-ask-does-not-say-it-is-a-body",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "p: at, ld: 1, cy: 1 })",
+  "new": "p: at, ld: 1 })",
+  "tests": [
+   "test/scenes/gsled.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-new-room-is-the-old-one",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "      welcomes++;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsled.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-refused-body-is-asked-for-again",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "        f._gsCarryNo = welcomes;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsled.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-carried-body-waits-for-a-death",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "        if (f.dead) f._gsDead = true;\n",
+  "new": "",
+  "tests": [
+   "test/scenes/gsled.test.js",
+   "test/server/gameserver_cellpage.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-an-ask-that-never-left-is-held-as-asked",
+  "file": "src/scenes/gsLedHost.js",
+  "old": "    asked.delete(n);\n    f._gsAsk = null;\n    return false;\n",
+  "new": "    return false;\n",
+  "tests": [
+   "test/scenes/gsled.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-a-carried-foe-is-a-new-ask",
+  "file": "game-server/src/restEncounters.js",
+  "old": "    if (carried) return null;\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ },
+ {
+  "name": "GSCARRY-the-carried-foes-ask-is-told-as-new",
+  "file": "game-server/src/restEncounters.js",
+  "old": "this._standRefusal(body, ask, who, nowMs, true)),\n",
+  "new": "this._standRefusal(body, ask, who, nowMs)),\n",
+  "tests": [
+   "test/server/gameserver_ledcarry.test.js"
+  ]
+ }
+]

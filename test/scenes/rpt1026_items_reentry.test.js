@@ -22,6 +22,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
 import { respawnDue, sharedClassicMinutes, validSharedFoe, PIXEL_UNITS } from '../../src/net/wire.js';
+import { sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';   // the host's respawn sweep reads them
 import { CLAIM_KEEP_MS, CLAIMS_KEPT_MAX } from '../../src/systems/loot/claimLedger.js';
 import { SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX } from '../../src/systems/searchables.js';
 import { generateItems, addPileLootExtras, validLootList, LOOT_LIST_MAX, DUNGEON_LOOT_KEYS, LOOT_NEWER_TEXT } from '../../src/systems/loot/loot.js';
@@ -48,6 +49,10 @@ import { ClassFile } from '../../src/formats/classFile.js';
 import { wildPileMore } from '../../src/systems/wild/wildZone.js';
 import { seaPileMore } from '../../src/systems/sea/seaSpoils.js';
 import { markRoomCarried } from '../../src/systems/loot/roomCarriedList.js';
+import { rollContainerBase, rollPileLoot, lootPlace } from '../../src/scenes/roomBaseRoll.js';
+import { gsLootLane } from '../../src/net/gsLootLane.js';
+import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
+import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { quickLootTake, foldQuickLoot, resetQuickLoot } from '../../src/systems/quickLoot.js';
 import { hoverLines } from '../../src/systems/worldHover.js';
 import { asTheRoom } from '../../src/systems/online/onlineLane.js';
@@ -56,11 +61,15 @@ import { keepRebuiltSpawn } from '../../src/characters/enemy/enemyAnchor.js';
 import { copyEffectEntry } from '../../src/systems/save/save.js';
 import { withoutCarried } from '../../src/world/interior/interiorShared.js';
 import * as RL from '../../src/systems/roomLoot.js';
+import { pileFrom } from '../../src/systems/pileFrom.js';
+import { packPut } from '../../src/systems/packWatch.js';
 import '../../src/systems/card/cardSources.js';   // CARDS9's death handler registers at import, as the hosts load it
 import '../../src/scenes/physicalItemsLayer.js';   // PI1's
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';
 import { bossClockS, eliteTraits } from '../../src/systems/bossTraits.js';
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
 import { fakeRoom } from '../fakeRoom.mjs';
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS, eliteTraits };
 installHealingSupply(); installRestItemLoot(); installSurvivalLoot();
@@ -157,11 +166,12 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     SUPER_LOOT_DROP_MULT: 1.5, ELITE_LOOT_DROP_MULT: 1.2, SUPER_LOOT_QUALITY_MULT: 1.5, ELITE_LOOT_QUALITY_MULT: 1.2,
     opts: { selfId: () => id, onActions: (data) => net.send(id, data), onLootClaimed: () => {}, partyLevels: () => partners, roomHost: () => seat.id },
     _foesFrom: host ? null : seat.id, _sharedStamp: `${id}:${seed}`, _sharedApplied: false, _foesSeqIn: -1, clearSurplus: () => {}, ...TRAIT_DOORS,
-    addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,
-    onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,
+    calmPuppet, handBackCalm,   // the calm doors applyFoeRecord and setAuthority call
+    packPut, pileFrom, addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,
+    onlineRoom: () => true, _wallNow: () => clock.t, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus, applyChampion, championTraitFor, promoteEliteFoe, _retyping: new Set(),
-    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes, ...RL,
+    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,
     spawnCorpseNow: async (f) => { f.corpsePos = [...f.ai.feet]; }, renderer: { destroyBillboardBatch: () => {} }, billboardBatches: [], renownFoeRevived: () => {},
     respawnFoe: () => false, retypeFoe: async () => false, roomEncounterAsked: () => false,
@@ -193,11 +203,9 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     ${fnSrc('setFoeDead')}
     ${fnSrc('spawnCorpse')}
     let _respawnSweptAt = -Infinity;
-    const RESPAWN_BURST = 4;
     ${fnSrc('respawnSweep')}
     ${fnSrc('rollPileItems')}
     ${fnSrc('setAuthority')}
-    ${fnSrc('applyEliteScaling')}
     ${fnSrc('bodyRecords')}
     ${fnSrc('patchFoe')}
     ${fnSrc('applyWorld')}
@@ -205,7 +213,7 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     const sharedWorld = ${memberSrc('sharedWorld')};
     const restoreSharedWorld = ${memberSrc('restoreSharedWorld')};
     const api = { lootContents: ${memberSrc('lootContents')}, takeLoot: ${memberSrc('takeLoot')} };
-    return { api, applyActions, setFoeDead, respawnSweep, setAuthority, applyEliteScaling, sharedWorld, restoreSharedWorld, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {}, lootBuiltOf: typeof lootBuiltOf === 'function' ? lootBuiltOf : null };
+    return { api, applyActions, setFoeDead, respawnSweep, setAuthority, sharedWorld, restoreSharedWorld, roomClaimTick: typeof roomClaimTick === 'function' ? roomClaimTick : () => {}, lootBuiltOf: typeof lootBuiltOf === 'function' ? lootBuiltOf : null };
   `, state);
   // THE BUILD, as dungeonContext builds it: the layout's champions marked by the LocationId, the elite, each class foe at
   // this player's own level and on its own dice
@@ -215,7 +223,7 @@ function visit(net, { id, player, seed, host, partners, seat, clock }) {
     for (let i = 0; i < FOES; i++) {
       if (i === ELITE_FOE) records[i].eliteFoe = true;
       const entity = makeEnemyEntity(NIGHTBLADE, ENEMY_BASICS[NIGHTBLADE], CAREER, effectiveLevel(player), Math.random);
-      h.applyEliteScaling(entity, records[i]);
+      wearDungeonMarks(entity, records[i]);
       spawnEnemyLoot(entity, NIGHTBLADE, ENEMY_BASICS[NIGHTBLADE], player, { where: 'dungeon' });
       const f = { mobileType: NIGHTBLADE, gender: 'male', entity, dead: false, corpse: false, src: records[i], ai: { feet: [i, 0, 0], yaw: 0, isHostile: false } };
       if (h.lootBuiltOf) f._lootBuilt = h.lootBuiltOf(entity);

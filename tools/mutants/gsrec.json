@@ -1,0 +1,92 @@
+[
+  {
+    "name": "GSREC-home-holds-nothing",
+    "file": "server/src/characterHome.js",
+    "old": "if (!h || h.player !== player || typeof text !== 'string' || h.lent || h.going) return { held: false };",
+    "new": "return { held: false };",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-read-while-lent",
+    "file": "server/src/characterHome.js",
+    "old": "typeof text !== 'string' || h.lent || h.going) return { held: false };",
+    "new": "typeof text !== 'string' || h.going) return { held: false };",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-read-while-going",
+    "file": "server/src/characterHome.js",
+    "old": "typeof text !== 'string' || h.lent || h.going) return { held: false };",
+    "new": "typeof text !== 'string' || h.lent) return { held: false };",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-any-player-reads",
+    "file": "server/src/characterHome.js",
+    "old": "if (!h || h.player !== player || typeof text",
+    "new": "if (!h || typeof text",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-revision-unread",
+    "file": "server/src/characterHome.js",
+    "old": "return now === rev ? { held: true, seq, rev: now, ...reader } : { held: true, seq, rev: now, save: text, ...reader };",
+    "new": "return { held: true, seq, rev: now, save: text, ...reader };",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-token-unchecked",
+    "file": "server/src/characterHome.js",
+    "old": "if (!claims) return json({ error: 'token' }, 401);",
+    "new": "if (!claims) return json({ held: false });",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-revision-not-sent",
+    "file": "game-server/src/character.js",
+    "old": "body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}), ...(sig ? read : {}) }),",
+    "new": "body: JSON.stringify({ tok, ...(sig ? read : {}) }),",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-service-only",
+    "file": "game-server/src/character.js",
+    "old": "if (!homeUrl || !ci) return fromService(tok, ci, home, kept);",
+    "new": "return fromService(tok, ci, home, kept);",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-house-pieces-dropped",
+    "file": "game-server/src/character.js",
+    "old": "return { record, hidden: beside ? ((await beside)?.hidden ?? null) : null };",
+    "new": "return { record, hidden: null };",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSREC-no-homes-said",
+    "file": "game-server/src/character.js",
+    "old": "if (res.status !== 404) log(`seat: the home answered ${res.status}`);",
+    "new": "log(`seat: the home answered ${res.status}`);",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  }
+]

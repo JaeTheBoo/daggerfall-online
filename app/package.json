@@ -15,7 +15,8 @@
     "start": "electron .",
     "predist": "cd .. && npm run build && node scripts/desktopRelease.mjs stage",
     "dist": "electron-builder",
-    "postdist": "cd .. && node scripts/desktopRelease.mjs unstage"
+    "postdist": "cd .. && node scripts/desktopRelease.mjs unstage",
+    "dist:ptr": "node ../scripts/ptrShell.mjs && electron-builder --config ptr.builder.json --publish never"
   },
   "devDependencies": {
     "electron": "^42.4.0",

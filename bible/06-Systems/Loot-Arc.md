@@ -51,6 +51,10 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
   found Legendary's power as an imprint and stays Rare.
 - **A line of light** stands over a body or pile holding Rare or better, in its tier's colour
   (`src/scenes/lootLines.js` `createLootLines`, drawn in every mode).
+- **Online, the server rolls them.** Where acts go through a home, a salvage, a reforge, a hone, an Imbue and a
+  curse lifted are realm acts: the judge rolls them on the home's seed and the home lays the pieces at once
+  (`11-Multiplayer/Server-Character.md`, Crafts). A Codex imprint is an act too, judged on the codex in the home's
+  save.
 
 ## Rules
 
@@ -59,6 +63,9 @@ setting; with it off, loot is Daggerfall Unity's. Later loot work is in `bible/0
 - Loot never enters the Stores; the shard is a bound pack item (Mac).
 - A set works online only, never in a duel. Affixes and Legendary powers work offline and online, and never on a player
   (Mac; `bible/11-Multiplayer/Sigil-Sets.md`).
+- Where a game server rolls a blow, it rolls the follow-ups that ride it (Many Endings, Open Hand, Chain Lightning,
+  Earthshaker, Dragonfire, Hammerfall) and the thorns a foe's blow it rolled pays back, from the record's pieces
+  and the same code (`lootFollowUps`, `lootThorns`; `bible/11-Multiplayer/Server-Combat.md`).
 - Off is DFU exactly: with `loot-rarity` off no field is written, no champion stands, no tier line is drawn, no shard is
   minted (Mac).
 - The Aetheric is never rolled; the Exalted is a Legendary's variant, and the ladder keeps its six tiers (Mac).
@@ -80,6 +87,7 @@ keeps a share of what it made.
 - `src/systems/loot/lootDrought.js` - the drought
 - `src/systems/loot/lootLevelGate.js` - the level gate
 - `src/systems/loot/lootCodex.js` - the codex and imprint
+- `src/systems/loot/lootImprint.js` - the imprint's law, which the page and the judge share
 - `src/systems/champions.js` - champion foes
 - `src/systems/foeLootCap.js` - the plain-foe cap and the corpse kit
 - `src/systems/renownLoot.js` - Renown scaling

@@ -216,7 +216,7 @@ test('TURNED-BLOW THE HOST\'S SWING AND SHAFT (scenes/dungeonContext.js - buildD
   const swing = dc.slice(dc.indexOf('  function swingOnHost(hb, damage, lookDir) {'), dc.indexOf('  function spellOnHost('));
   assert.match(swing, /^ {2}function swingOnHost\(hb, damage, lookDir\) \{\n {4}if \(hb\.entity\.warded\) wardTurns\(hb\);[^\n]*\n {4}else if \(damage <= 0\) \{/, 'the swing: the ward\'s ring first, then a zero blow\'s parry, else the blood and the number out');
   // PIN MOVED (AUDIT FB1018f L3-7): the turned shaft says its word beside the ring (THE TURNED BLOW SAYS ITS WORD, below)
-  assert.match(dc, /\n {12}if \(hb\.entity\.warded\) \{ wardTurns\(hb\); [^\n]*\}[^\n]*\n {12}else playerArrowHitFoe\(m, hb, \{[^\n]*landOnHost\(hb, d, HIT_KINDS\.Shaft\)[^\n]*\n {12}if \(!hb\.entity\.warded && techniquePierces\(m, hb\)\) continue;/, 'the shaft: the ward\'s ring, else the one player-arrow law');
+  assert.match(dc, /\n {12}if \(hb\.entity\.warded\) \{ wardTurns\(hb\); [^\n]*\}[^\n]*\n {12}else servedMiss\(playerArrowHitFoe\(m, hb, \{[^\n]*landOnHost\(hb, d, HIT_KINDS\.Shaft\)[^\n]*\n {12}if \(!hb\.entity\.warded && techniquePierces\(m, hb\)\) continue;/, 'the shaft: the ward\'s ring, else the one player-arrow law');
   assert.match(dc, /function wardTurns\(boss\) \{ audio\.play3d\(SOUND\.Parry6, bossChest\(boss\)/, 'the ring is the ward\'s own, at the body\'s chest');
 });
 

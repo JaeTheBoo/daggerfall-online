@@ -156,6 +156,9 @@ export const customsAllowance = (/** @type {number} */ level) =>
  *  The bound is a first setting with room past both; OPEN, as every number of the realm is. */
 export const REALM_BIRTH_LEVEL = 1;
 export const REALM_BIRTH_WEALTH_MAX = 10_000;
+/** The Empire's amnesty a save has had (banking.js forgiveLoans). Every save written now carries this one, a newborn's
+ *  too, so a loan taken from here on is never struck off. */
+export const LOAN_AMNESTY = 1;
 
 /** The gold-piece template (systems/inventory.js GOLD_TEMPLATE; isGoldPieces reads the group with it). Pinned equal
  *  (test/systems/auditrealm2_service.test.js): the Worker bundles no systems/. */

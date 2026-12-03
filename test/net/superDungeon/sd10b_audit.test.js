@@ -47,6 +47,7 @@ import { ARMOR_MATERIAL } from '../../../src/systems/armorMaterials.js';
 // the relay
 import { fakeRooms } from '../../fakeRoom.mjs';
 import { PIXEL_M } from '../../../src/net/gate/gateLaw.js';
+import { servedGrant } from '../../../src/systems/spoilHome.js';
 import { sdTestKey, sdOneParty } from './sdParty.mjs';   // SD-PARTY: the rig's one party's Hour
 
 sdOneParty();
@@ -216,7 +217,7 @@ function receiptHost() {
   const grants = [];
   const env = {
     readSdReceipt, isSdRoom, modes: { sdRealmSlot: () => slot }, spoilsLevel, playerEntity: { level: 30 }, spoilsLock: (f) => Promise.resolve().then(f),
-    sdSpoilsPool: { grant: (o) => { grants.push(o); return true; } }, sdSpoilsDay, sdSpoilsList, SD_SPOILS_TEXT, _sdReceipts: new Map(),
+    sdSpoilsPool: { grant: (o) => { grants.push(o); return true; } }, sdSpoilsDay, sdSpoilsList, SD_SPOILS_TEXT, _sdReceipts: new Map(), servedGrant,
   };
   const body = `${fnOf('sdSpoilsReceipt')}\n${fnOf('grantSdSpoils')}\n${fnOf('sdReceiptsLeft')}\nreturn { sdSpoilsReceipt, sdReceiptsLeft };`;
   const api = new Function(...Object.keys(env), body)(...Object.values(env));

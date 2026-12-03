@@ -255,8 +255,8 @@
   {
     "name": "SET3-a-bow-cleaving",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (ranged(weapon)) return;\n  const v = tierOf(attacker, 'ruhn', 1);",
-    "new": "  const v = tierOf(attacker, 'ruhn', 1);",
+    "old": "  if (!(damage > 0) || !weapon || target?.warded || ranged(weapon)) return;",
+    "new": "  if (!(damage > 0) || !weapon || target?.warded) return;",
     "tests": [
       "test/systems/set3_powers.test.js"
     ],
@@ -584,8 +584,8 @@
   {
     "name": "SET3-a-fall-waking-it",
     "file": "src/systems/sigil/sigilSetPowers.js",
-    "old": "  if (!blow) return; // L3: a fall, a poison's tick, a spell's burn - no foe's blow, no Spite and no Wrath\n  if (before - after > 0)\n    for (const fn of _landed.values()) {\n      try {\n        fn(entity, blow.attacker, before - after);\n      } catch {\n        /* the loot is not the blow's problem */\n      }\n    } // LOOT4\n  spite(entity, blow, before - after);",
-    "new": "  if (blow && before - after > 0)\n    for (const fn of _landed.values()) {\n      try {\n        fn(entity, blow.attacker, before - after);\n      } catch {\n        /* the loot is not the blow's problem */\n      }\n    } // LOOT4\n  if (blow) spite(entity, blow, before - after);",
+    "old": "  if (!blow) return; // L3: a fall, a poison's tick, a spell's burn - no foe's blow, no Spite and no Wrath\n  if (before - after > 0)\n    for (const fn of _landed.values()) {\n      try {\n        fn(entity, blow.attacker, before - after, blow.served === true);\n      } catch {\n        /* the loot is not the blow's problem */\n      }\n    } // LOOT4\n  spite(entity, blow, before - after);",
+    "new": "  if (blow && before - after > 0)\n    for (const fn of _landed.values()) {\n      try {\n        fn(entity, blow.attacker, before - after, blow.served === true);\n      } catch {\n        /* the loot is not the blow's problem */\n      }\n    } // LOOT4\n  if (blow) spite(entity, blow, before - after);",
     "tests": [
       "test/systems/set3_powers.test.js"
     ]

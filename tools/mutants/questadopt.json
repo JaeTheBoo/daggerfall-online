@@ -1,0 +1,22 @@
+[
+ {
+  "name": "QUESTADOPT-never-taken",
+  "file": "src/systems/quest/machine.js",
+  "old": "    if (this.beat % SPINE_CHECK_TICKS === 0) for (const q of this.quests.values()) questAdopted(q);\n",
+  "new": "",
+  "tests": [
+   "test/systems/questlines/quest_adopted.test.js"
+  ],
+  "why": "a start quest begun before its home was heard is never told to the home, and its commission is taken back as a piece with no source"
+ },
+ {
+  "name": "QUESTADOPT-same-print-left-unkeyed",
+  "file": "src/systems/questHome.js",
+  "old": "    if (key && rec.questKey !== key) {\n      rec.questKey = key;\n      n++;\n    }\n",
+  "new": "",
+  "tests": [
+   "test/systems/questlines/quest_adopted.test.js"
+  ],
+  "why": "a piece the page minted with no key and the home's own print is never keyed, so it arrives as a plain find"
+ }
+]

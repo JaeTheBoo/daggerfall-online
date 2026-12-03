@@ -16,43 +16,26 @@
 // No IndexedDB, a blocked one, a store that fails: the boot builds as it always did, and keeps nothing.
 // ═══════════════════════════════════════════════════════════════════
 import { idbStore } from '../roadsCache.js';
+import {
+  BOOT_CACHE_VERSION,
+  BOOT_DB as DB,
+  BOOT_STORE as STORE,
+  fnv32,
+  traceKey,
+  traceSum as sumOf,
+  traceOfRecord,
+} from './tamrielBootRecord.js';
 
-/** Moved whenever the trace's law (ui/tamrielTrace.js traceTamrielPicture), the relief's mask (tamrielRelief.js
- *  maskRelief) or the fit's (tamrielLand.js fitBayToPicture) moves - every kept continent is then built again. */
-export const BOOT_CACHE_VERSION = 2; // 2: NIBEN-SEA - the trace opens the Niben's mouth (ui/tamrielTrace.js openNiben)
-const DB = 'dfo-tamriel-boot',
-  STORE = 'continent';
-
-/** FNV-1a over bytes (or a string's char codes), from `h`. @param {ArrayLike<number>|string} data @param {number} [h] */
-export function fnv32(data, h = 0x811c9dc5) {
-  const str = typeof data === 'string';
-  for (let i = 0; i < data.length; i++) {
-    h ^= str ? /** @type {string} */ (data).charCodeAt(i) & 0xff : /** @type {ArrayLike<number>} */ (data)[i] & 0xff;
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  return h >>> 0;
-}
+export { BOOT_CACHE_VERSION, fnv32, traceKey };
 
 /** The store, or null where there is no IndexedDB. @param {any} [indexedDBRef] */
 export const bootStore = (indexedDBRef = globalThis.indexedDB) => idbStore(indexedDBRef, { db: DB, store: STORE });
 
-/** A trace's key: its inputs' print. @param {{ picture: ArrayLike<number>, picker: ArrayLike<number>, palette: ArrayLike<number>, relief: string|null }} inputs */
-export function traceKey({ picture, picker, palette, relief }) {
-  return `tamriel-boot:v${BOOT_CACHE_VERSION}:${fnv32(picture).toString(36)}:${fnv32(picker).toString(36)}:${fnv32(palette).toString(36)}:${relief === null ? 'none' : fnv32(relief).toString(36)}`;
-}
-
-/** A trace's arrays' own checksum. @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array, relief?: Uint8Array|null }} t */
-const sumOf = (t) => fnv32(t.relief ?? [], fnv32(t.province, fnv32(t.land, (t.w * 65536 + t.h) >>> 0)));
-
 /** The kept trace for `key`, or null - a record that does not answer to its key, its sizes or its checksum is none.
  *  @param {any} store @param {string} key */
 export async function keptTrace(store, key) {
-  const v = store ? await store.get(key).catch(() => null) : null;
-  if (!v || v.key !== key || !(v.land instanceof Uint8Array) || !(v.province instanceof Uint8Array)) return null;
-  if (v.w * v.h !== v.land.length || v.land.length !== v.province.length) return null;
-  if (v.relief !== null && (!(v.relief instanceof Uint8Array) || v.relief.length !== v.land.length * 4)) return null;
-  if (sumOf(v) !== v.sum) return null;
-  return { w: v.w, h: v.h, land: v.land, province: v.province, relief: v.relief };
+  const record = store ? await store.get(key).catch(() => null) : null;
+  return traceOfRecord(record, key);
 }
 
 /** Keep a trace under `key` (its relief with it). @param {any} store @param {string} key @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array, relief?: Uint8Array|null }} t */

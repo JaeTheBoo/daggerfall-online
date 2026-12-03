@@ -72,7 +72,7 @@ test('a steady frame of names builds none of their number strings, and a moved h
   clock.t += 16;
   assert.equal(fixedCalls(frame), 1, 'a new scale builds its size alone');
   const sizeB = tagB.node.style.fontSize;
-  assert.match(sizeB, /^\d+\.\dpx$/);
+  assert.match(sizeB, /^\d+px$/);
   clock.t = 1000 + 5000;   // past BUBBLE_HOLD of the window: the bubble fades
   assert.equal(fixedCalls(frame), 1, 'a fading bubble builds its opacity');
   assert.notEqual(tagA.bubble.style.opacity, '1.00');

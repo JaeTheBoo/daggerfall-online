@@ -1,0 +1,65 @@
+[
+  {
+    "name": "EVENTKILLS-the-config-pays-on-no-proof-unsaid",
+    "file": "infra/realm/realmConfigs.mjs",
+    "old": "ownMode = 'page', eventKills = 'page' } = {})",
+    "new": "ownMode = 'page', eventKills = 'server' } = {})",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "EVENTKILLS-the-config-writes-no-mode",
+    "file": "infra/realm/realmConfigs.mjs",
+    "old": ", `EVENT_KILLS = \"${eventKills}\"`];",
+    "new": "];",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "EVENTKILLS-a-mode-of-no-kind-passes",
+    "file": "infra/realm/realmConfigs.mjs",
+    "old": "  if (!EVENT_KILLS_MODES.includes(eventKills)) throw",
+    "new": "  if (false) throw",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "EVENTKILLS-the-service-is-not-handed-the-mode",
+    "file": "infra/realm/vault-stack.sh",
+    "old": " EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'\n",
+    "new": " bash -euo pipefail <<'AS_DFO'\n",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "EVENTKILLS-a-kept-mode-is-forgotten",
+    "file": "infra/realm/vault-stack.sh",
+    "old": "  EVENT_KILLS=$(head -n 1 \"$EVENT_KILLS_KEPT\")\n",
+    "new": "  :\n",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "EVENTKILLS-a-named-mode-is-not-kept",
+    "file": "infra/realm/vault-stack.sh",
+    "old": "  printf '%s\n' \"$EVENT_KILLS\" > \"$EVENT_KILLS_KEPT\"\n",
+    "new": "  :\n",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "EVENTKILLS-never-named-is-server",
+    "file": "infra/realm/vault-stack.sh",
+    "old": "EVENT_KILLS=${EVENT_KILLS:-page}\n",
+    "new": "EVENT_KILLS=${EVENT_KILLS:-server}\n",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  }
+]

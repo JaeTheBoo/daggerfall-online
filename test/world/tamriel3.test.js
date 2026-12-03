@@ -140,7 +140,8 @@ test('TAMRIEL3 trace: a province painted to the picture\'s border keeps its edge
   assert.deepEqual(asked, ['TMAP00I0.IMG'], 'the picture first; a missing file rejects and the host says so');
   const src = read('src/ui/tamrielTrace.js');
   assert.match(src, /fetchBytes\('TAMRIEL2\.IMG'\)/);
-  assert.match(src, /import \{ seaIndices \} from '\.\/provinceMap\.js';/, 'the chargen\'s own blue');
+  assert.match(src, /import \{ seaIndices \} from '\.\/paletteSea\.js';/, 'the chargen\'s own blue');
+  assert.match(read('src/ui/provinceMap.js'), /import \{ seaIndices \} from '\.\/paletteSea\.js';/, 'the one copy the chargen reads too');
   assert.match(src, /own\.load\(await fetchBytes\(picture\.paletteName\), picture\.paletteName\); pal = own;/, 'the painting on ITS palette (MAP.PAL)');
   assert.ok(!src.includes('inlandRemainder('), 'the chargen\'s remainder is not called: it reads a blue sea the picture has not');
 });

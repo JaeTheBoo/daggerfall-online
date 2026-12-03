@@ -295,6 +295,9 @@ let _nextCustomIndex = -1;
 export const READY_MADE_INDEX_CEILING = -45000;
 /** Is this index a ready-made band's (never a made spell's)? */
 export const isReadyMadeSpellIndex = (i) => Number.isInteger(i) && i <= READY_MADE_INDEX_CEILING;
+/** A save's `lastMadeIndex`: the index the maker gave the last spell it made, a made spell's own (below 0, above the
+ *  ready-made bands), else 0 for none. The next made spell goes below it, so a deleted spell's index is never used again. */
+export const lastMadeIndexOf = (i) => (Number.isSafeInteger(i) && i < 0 && !isReadyMadeSpellIndex(i) ? i : 0);
 /** Mint the next custom index; a restore re-seeds this below the
  *  lowest loaded one so a session that loads then makes cannot
  *  collide with a spell the save already carried. */
@@ -313,7 +316,7 @@ export function _resetCustomIndexForTests() {
 
 /** An empty classic effect slot: type -1 is the file's own sentinel
  *  ("no effect"), which every consumer already skips. */
-const emptyEffect = () => ({
+export const emptyEffect = () => ({
   type: -1,
   subType: -1,
   durationBase: 0,
@@ -449,6 +452,10 @@ export function validateSpellPurchase({ entity, slots, goldCost, name }) {
   if (!name || !String(name).trim()) return { ok: false, textId: MUST_CHOOSE_NAME_ID };
   return { ok: true };
 }
+
+/** LoadSpellsForSale (:302): a record whose name starts with '!' is one of the file's internal spells, never offered
+ *  in a shop. Every other record is. */
+export const soldInShops = (spell) => !!spell && !String(spell.name ?? '').startsWith('!');
 
 /** Deduct, inscribe (PlayerEntity.AddSpell = a plain push onto the
  *  spellbook). The window resets for another spell rather than

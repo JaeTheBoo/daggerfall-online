@@ -24,6 +24,7 @@
 // the lane that draws them, and for no other.
 
 import { buildProgram, startPrograms } from './glProgram.js'; // AUDIT 68 S17-gl-program-dup: the one compile and link
+import { createRate, RATE_HZ } from '../systems/frameRates.js';
 
 const PRECIP_VS = `#version 300 es
 layout(location=0) in vec3 aSeed;   // 0..1 per particle
@@ -124,6 +125,8 @@ precision highp float;
 /** Nearby building AABBs the lab rain hides under (WET1c shelter). */
 export const SHELTER_MAX = 24;
 export const SHELTER_REACH_M = 48;
+/** An eye this far from where it stood a frame ago has jumped, and the shelters are packed again at once. */
+export const SHELTER_JUMP_M = 16;
 
 /**
  * Pack nearby building AABBs into `xzOut` (minx,minz,maxx,maxz × N) and `yOut` (minY,maxY × N) for the lab shelter cull.
@@ -611,8 +614,9 @@ export class PrecipitationRenderer {
   }
 
   /**
-   * Buildings whose AABB hides rain under a roof or wall. Call before drawFall while it rains.
-   * @param {Array<{ aabb?: { min: number[], max: number[] } }>} buildings
+   * Buildings whose AABB hides rain under a roof or wall. Call before drawFall while it rains. A list, or a host's
+   * way to make one, asked at the shelters' own rate (sheltersDue).
+   * @param {Array<{ aabb?: { min: number[], max: number[] } }> | (() => Array<{ aabb?: { min: number[], max: number[] } }>)} buildings
    * @param {number[]|Float32Array} eye
    */
   setShelters(buildings, eye) {
@@ -620,7 +624,26 @@ export class PrecipitationRenderer {
       this._shelterXZ = new Float32Array(SHELTER_MAX * 4);
       this._shelterY = new Float32Array(SHELTER_MAX * 2);
     }
+    if (typeof buildings === 'function') {
+      if (!this.sheltersDue(eye)) return;
+      buildings = buildings();
+    }
     this._shelterN = packShelters(this._shelterXZ, this._shelterY, buildings, eye);
+  }
+
+  // A host that makes its buildings' list on asking is asked RATE_HZ.shelters times a second: the boxes are the
+  // world's own, so the pack stands while the eye walks. An eye that jumped (a new origin, a teleport) is asked at once.
+  sheltersDue(eye) {
+    if (!this._shelterRate) {
+      this._shelterRate = createRate(RATE_HZ.shelters);
+      this._shelterEye = [NaN, 0, NaN];
+    }
+    const rate = this._shelterRate,
+      was = this._shelterEye;
+    const jumped = !(Math.abs(eye[0] - was[0]) + Math.abs(eye[2] - was[2]) < SHELTER_JUMP_M);
+    was[0] = eye[0];
+    was[2] = eye[2];
+    return rate.due(jumped);
   }
 
   /** The seconds the drawing frame hands its program - the

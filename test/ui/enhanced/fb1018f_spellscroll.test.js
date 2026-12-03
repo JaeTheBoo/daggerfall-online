@@ -74,12 +74,13 @@ test('AUDIT FB1018f L2-2 THE PAGE IS KEYED BY ITS SPELL, NOT ITS ROW: a spell re
   const spells = bookOf(10);
   const host = document.createElement('div');
   document.body.append(host);
-  const view = mountEnhancedSpellbook(host, { spells: () => spells, castCost: () => 5, entity: { magicka: 50 }, onExit: () => {}, onReady: () => {} });
+  // the book is the character's own list, as the host hands it (ui/spellbookDoor.js), which the spellEdit act edits
+  const view = mountEnhancedSpellbook(host, { spells: () => spells, castCost: () => 5, entity: { magicka: 50, spells }, onExit: () => {}, onReady: () => {} });
   try {
     byClass(host, 'px-qrow')[4].onclick();
     one(host, 'px-qdetail').scrollTop = 200;   // a short window: the page scrolled down to its Rename and Delete
     const was = spells[4];
-    // RENAME, typed and saved: the book's own form (editBookSpell writes a copy, never the shared record)
+    // RENAME, typed and saved: the book's own form (the spellEdit act writes a copy, never the shared record)
     byClass(host, 'act').find((b) => b.textContent === 'Rename').onclick();
     const form = one(host, 'sb-rename');
     const input = form.children.find((c) => c.tagName === 'INPUT');

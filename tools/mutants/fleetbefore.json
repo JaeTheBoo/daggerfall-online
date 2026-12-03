@@ -1,0 +1,167 @@
+[
+  {
+    "name": "FLEETBEFORE-a-ship-the-record-holds-carried-again",
+    "file": "src/systems/fleetCarried.js",
+    "old": "if (!shipNumberOk(ship?.uid) || !hullOk(ship.hull) || held.has(ship.uid)) continue;",
+    "new": "if (!shipNumberOk(ship?.uid) || !hullOk(ship.hull)) continue;",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-refits-dropped",
+    "file": "src/systems/fleetCarried.js",
+    "old": "    const refits = refitsOf(ship.upgrades);",
+    "new": "    const refits = null;",
+    "tests": [
+      "test/server/homefleet.test.js",
+      "test/server/seafight_played.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-mark-left-off",
+    "file": "src/systems/fleetCarried.js",
+    "old": "...(refits ? { r: refits } : {}), b: 1 });",
+    "new": "...(refits ? { r: refits } : {}) });",
+    "tests": [
+      "test/server/homefleet.test.js",
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-room-unread",
+    "file": "src/systems/fleetCarried.js",
+    "old": "    if (record.length + carried.length >= YARD_SHIPS_MOST) break;",
+    "new": "",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-sale-paid",
+    "file": "src/systems/yardActs.js",
+    "old": "const offer = shipFromBefore(s) ? 0 : shipSalePrice(",
+    "new": "const offer = shipSalePrice(",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-men-sold-by-the-act",
+    "file": "src/systems/yardActs.js",
+    "old": "if (!s || shipFromBefore(s) || yardCrewOf(s) < a.n) return refused(unknown());",
+    "new": "if (!s || yardCrewOf(s) < a.n) return refused(unknown());",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-men-bought-by-the-act",
+    "file": "src/systems/yardActs.js",
+    "old": "if (!s || shipFromBefore(s) || hullCrew(s.h) <= 0) return refused(CREW_TRADE_TEXT.noCrew);",
+    "new": "if (!s || hullCrew(s.h) <= 0) return refused(CREW_TRADE_TEXT.noCrew);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-carracks-price-unread",
+    "file": "src/systems/yardActs.js",
+    "old": "    deductGold(entity, ADMIRALTY_PRICE);",
+    "new": "",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-carracks-value-the-yards",
+    "file": "src/systems/yardActs.js",
+    "old": "{ u: a.u, h: CARRACK_HULL, v: ADMIRALTY_PRICE }",
+    "new": "{ u: a.u, h: CARRACK_HULL, v: HULL_PRICES[CARRACK_HULL] }",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-ask-unread",
+    "file": "game-server/src/actVerdict.js",
+    "old": "      if (m.a?.fx === 1) fleet = fleetCarried(m.save);",
+    "new": "      fleet = fleetCarried(m.save);",
+    "tests": [
+      "test/server/homefleet.test.js",
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-fleet-never-asked",
+    "file": "server/src/homeFleet.js",
+    "old": "(heldGroupsOf(ownMode).includes('fleet') && held?.fx !== 1 ? { fx: 1 } : {})",
+    "new": "(false ? { fx: 1 } : {})",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-asked-again-once-marked",
+    "file": "server/src/homeFleet.js",
+    "old": "heldGroupsOf(ownMode).includes('fleet') && held?.fx !== 1 ? { fx: 1 }",
+    "new": "heldGroupsOf(ownMode).includes('fleet') ? { fx: 1 }",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-never-marked",
+    "file": "server/src/characterHome.js",
+    "old": "    if (carried) out.held = { ...out.held, fx: 1 };",
+    "new": "",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-mark-on-an-empty-fleet-lost",
+    "file": "server/src/characterHome.js",
+    "old": "if (!moved.length && !r.own && crossed && !carried) return text;",
+    "new": "if (!moved.length && !r.own && crossed) return text;",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-marked-on-a-judge-that-did-not-count-it",
+    "file": "server/src/homeFleet.js",
+    "old": " && Number.isSafeInteger(answer.report?.fleet)",
+    "new": "",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-men-dealt-by-the-act",
+    "file": "src/scenes/yardHeld.js",
+    "old": "export const yardCrewRecorded = (uid) => yardRecorded(uid) && !yardFromBefore(uid);",
+    "new": "export const yardCrewRecorded = (uid) => yardRecorded(uid);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-seas-gain-unpaid",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      const paidHere = !yardSold.has(uid) || yardSold.get(uid) === true;",
+    "new": "      const paidHere = !yardSold.has(uid);",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  },
+  {
+    "name": "FLEETBEFORE-the-carrack-paid-on-the-page",
+    "file": "src/scenes/harbourOffice.js",
+    "old": "    };\n    if (yardHeld())",
+    "new": "    };\n    if (false)",
+    "tests": [
+      "test/server/homefleet.test.js"
+    ]
+  }
+]

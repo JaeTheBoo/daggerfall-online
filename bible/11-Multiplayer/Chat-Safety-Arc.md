@@ -64,17 +64,21 @@ asks; the Terms bind every player either way.
 **The moderators' queue.** Every case is a card in a private Discord channel with its lines, reports, the reviewer's
 verdict, strikes and the next rung, and buttons: Mute 30 min, Mute 1 day, Mute 7 days, Ban 30 days, Dismiss
 (`server-account/src/discord.js`). `/mod lookup | mute | unmute | ban | unban` acts by account id first, then name;
-`/mod logo` sets a guild's logo from a picture (Guild-Shop.md). In the game: `/cases`, `/case`, `/dismiss`, `/strikes`, `/modhelp`. Who may act is the game's question: `DISCORD_MODERATORS`
-pairs a Discord id with a handle, and a press counts only while that handle holds moderator or developer rights. Every
-interaction's signature is checked over the exact bytes.
+`/mod logo` sets a guild's logo from a picture (Guild-Shop.md). In the game: `/cases`, `/case`, `/dismiss`, `/strikes`, `/modhelp`.
+
+**Who may act** is the game's question. `DISCORD_MODERATORS` pairs a Discord id with a handle, and a press counts only
+while that account moderates in the game (`titles.js` `canModerate`). Where Discord signs players in, that right is a
+Discord role. The bot reads it from the roles Discord sends with the press itself (`withPressRoles`), never from the
+word the account stored at its last sign-in, so a role taken away is gone at the next press. A press from a direct
+message or another server holds no role. Every interaction's signature is checked over the exact bytes.
 
 ## Discord is code (DISCORD-CODE)
 
 The bot's commands are declared once in `server-account/src/discordCommands.js` (`DISCORD_COMMANDS`); its cards and
-answers are `server-account/src/discord.js`; its channel and moderators are `server-account/wrangler.toml`. The account
-deploy (`account-deploy.yml`, "Point Discord at the service", `tools/discordModCommands.mjs --setup`) sets the
-Interactions Endpoint URL, overwrites the whole command list and checks the bot's permissions in the channel, turning
-red with what is missing. Change Discord by changing those files and merging. A person still makes the application,
+answers are `server-account/src/discord.js`; its channel and moderators are `server-account/wrangler.toml`. Live's box
+(`infra/realm/discord-point.sh`, after each deploy, `tools/discordModCommands.mjs --setup`) sets the Interactions
+Endpoint URL, overwrites the whole command list and checks the bot's permissions in the channel, saying what is
+missing. Change Discord by changing those files and merging. A person still makes the application,
 invites the bot, grants its roles and rotates its token (`DISCORD_BOT_TOKEN`). With none of it set, cases still gather
 and the in-game commands still answer.
 
@@ -89,6 +93,15 @@ and the in-game commands still answer.
 - The block list stands beside the social pages' own rate limit.
 - Retention: feed batches a day (`FEED_KEEP_S`); a resolved case's lines, notes and reason 90 days, its card redrawn
   without them; a case open 90 days expires; the record of acts is kept.
+- The hub keeps World chat's last `WORLD_RING_MAX` (100) lines in memory alone, players' and red lines both, for the
+  staff page's read (`server/src/staffChat.js`). They go when the hub restarts. No other channel's lines are kept.
+
+**A red line from the staff page.** An Admin says one from the Characters tab's chat box. The account service mints a
+signed `schat` order (`net/identityToken.js` `mintStaffChatOrder`), and the relay's law door checks it and hands it to
+the hub. The hub sends the frame /red sends, `{t:'red', text, at}`, with no name, to everyone online. It refuses a
+replay of the same order and keeps its own pace for all staff together (`STAFF_RED_HZ_MAX`). The same order with `look`
+reads the kept World lines. A line is at most `CHAT_MAX` characters and `STAFF_CHAT_TEXT_BYTES` as the order carries
+it, so it always fits the law door's 1024.
 
 ## Daggerfall Unity
 

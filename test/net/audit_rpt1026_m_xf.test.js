@@ -20,17 +20,25 @@ import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, 
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
-function find(pred) {
+// the encounters' cap and frame kinds live in the module the host and the game server both import
+const ENC = readFileSync(new URL('../../src/systems/dungeon/roomEncounters.js', import.meta.url), 'utf8');
+const ENC_AST = acorn.parse(ENC, { ecmaVersion: 'latest', sourceType: 'module' });
+function find(pred, ast = AST) {
   let hit = null;
   (function walk(n) {
     if (!n || typeof n.type !== 'string' || hit) return;
     if (pred(n)) { hit = n; return; }
     for (const k of Object.keys(n)) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); }
-  })(AST);
+  })(ast);
   return hit;
 }
 const fnSrc = (name) => { const n = find((x) => x.type === 'FunctionDeclaration' && x.id?.name === name); assert.ok(n, name); return D.slice(n.start, n.end); };
-const declSrc = (name) => { const n = find((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name)); assert.ok(n, name); return D.slice(n.start, n.end); };
+const declSrc = (name) => {
+  const decl = (x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name);
+  const n = find(decl), e = n ? null : find(decl, ENC_AST);
+  assert.ok(n || e, name);
+  return n ? D.slice(n.start, n.end) : ENC.slice(e.start, e.end);
+};
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
   get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : globalThis[k])),

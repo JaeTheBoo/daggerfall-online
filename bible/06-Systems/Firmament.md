@@ -58,7 +58,12 @@ crafts, tempers, brews and disenchants for XP. Refunds burn into the Marks ledge
 **The client.** `src/net/firmament/firmamentBook.js` reads the state at the first Renown, every rise, the window opening
 and the seat taken back; a read the service never answered is retried from 15 seconds, doubling to 2 minutes. A Renown
 rise is announced like an Ascend. `src/systems/firmamentPowers.js` lays the channels on the game's seams through the one
-cast engine, so every host reads them.
+cast engine, so every host reads them. An evasion rolls on the served blow's seed (`doorRoll`), so the game server can
+check it.
+
+**The game server.** A seat's read carries the tree packed, and the record the server plays wears it (`servedSky`):
+the fold, the blow, the spell, the price, the guards and the online layer, at the mentor's share, as the page's own
+(`Server-Combat.md`, The sky).
 
 **The window** (`src/ui/firmamentWindow.js`). Choose a sign; hover to read a star and light the way to it; press to
 allocate the way; right-press or long-press to take a star back with everything beyond it. Every change is pending

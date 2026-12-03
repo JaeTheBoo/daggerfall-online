@@ -38,8 +38,9 @@ import { dice100 } from '../combat/formulas.js'; // Dice100.SuccessRoll, one hom
 import { dropFoundMark } from '../systems/item/foundMark.js'; // AUDIT MEND-THIRD L3-4: a re-mint is handed over whole
 import { clampArmorVariant } from '../systems/armorMaterials.js'; // ItemBuilder.SetVariant's clamps: CurrentVariant
 import { inBay } from './tamriel/tamrielFrame.js'; // PITS-WORLD: the Bay's pixel ids are the Bay's
-import { worldLaneMapId, worldLaneOf, ABYSS_WORLD_LANE } from './worldWide/worldLanes.js'; // PITS-WORLD: an abyss past the Bay
+import { worldLaneMapId, worldLaneOf, worldLanePixel, ABYSS_WORLD_LANE } from './worldWide/worldLanes.js'; // PITS-WORLD: an abyss past the Bay
 import { inWorldGrid } from './worldWide/worldGrid.js'; // PITS-WORLD: the pits' ground the world's grid
+import { isMainStoryDungeon } from './dungeon/dungeonTextures.js';
 
 const f32 = Math.fround;
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -269,6 +270,16 @@ export function isAbyssMapId(id) {
   return (v >>> 20 === 0x600 && (v & 0xfffff) < 500000) || worldLaneOf(v) === ABYSS_WORLD_LANE;
 }
 
+/** The pit an abyss's map id names, `[x, y]`, or null for any other id: getAbyssMapId read back. @param {unknown} id */
+export function abyssPitOfId(id) {
+  if (!isAbyssMapId(id)) return null;
+  const v = Number(id) >>> 0;
+  // BAY-OWN: a Bay abyss's low twenty bits are its pit's Bay pixel id
+  const low = v & 0xfffff;
+  const pit = worldLaneOf(v) === ABYSS_WORLD_LANE ? worldLanePixel(v) : [low % 1000, Math.floor(low / 1000)];
+  return pit && pitPixelOk(pit[0], pit[1]) && getAbyssMapId(pit[0], pit[1]) === v ? pit : null;
+}
+
 /** PITS-WORLD: MAY A PIXEL OPEN A PIT - IsValidMapPixel's guard, the Bay's 1000 x 500 (ETHER-DEEP held the pits there for
  *  the abyss's id alone), now every pixel of the world's grid an abyss can be named on: the Bay's, the continent's sea
  *  past it (TAMRIEL-DEEP carves it) and the Eltheric Ocean's (ETHER-DEEP). The bake still says where the sea is. */
@@ -341,6 +352,77 @@ export function enemyHash(pitMapX, pitMapY, loadID) {
   const lo = Number(BigInt.asIntN(32, id));
   const hi = Number(BigInt.asIntN(32, id >> 32n));
   return stableHash(pitMapX ^ lo, pitMapY ^ hi, ENEMY_SALT);
+}
+
+/** ProcessAbyssEnemy's word that an enemy is gone: Object.Destroy, with no body and no loot. */
+export const ABYSS_DESTROY = 'destroy';
+
+/**
+ * ProcessAbyssEnemy's word on one living enemy of the abyss at pit (pitX, pitY): ABYSS_DESTROY for a flame enemy, else
+ * with replacement allowed `{ type, wasHumanoid }` for one made of the deep's, or null to leave it. `foe` reads its
+ * current type (`mobileType`), `isClass`, `loadID`, `questSpawn` and `demo`; `roster` is the deep's kinds.
+ */
+export function abyssEnemyVerdict(
+  foe,
+  pitX,
+  pitY,
+  roster,
+  { allowReplacement = true, aquaticOnly = false, rowOf = enemyRow } = {},
+) {
+  const type = foe.mobileType;
+  if (isFlameEnemy(type)) return ABYSS_DESTROY;
+  if (!allowReplacement) return null;
+  const row = rowOf(type);
+  const flag = foe.isClass && type >= 128 && type <= 146; // the mod's own range: a custom class (384-398) is a monster to it
+  const flag2 = flag
+    ? row?.behaviour === BEHAVIOUR.General || row?.behaviour === BEHAVIOUR.Guard
+    : row?.behaviour === BEHAVIOUR.General;
+  if (
+    !foe.loadID ||
+    foe.questSpawn ||
+    !foe.demo ||
+    (!aquaticOnly && roster.includes(type)) ||
+    (aquaticOnly && row?.behaviour === BEHAVIOUR.Aquatic) ||
+    type === MOBILE_TYPES.DaedraSeducer ||
+    !flag2 ||
+    row?.noShadow ||
+    row?.glowColor
+  )
+    return null;
+  const num = enemyHash(pitX, pitY, foe.loadID);
+  if (!aquaticOnly && !flag && num % 3 !== 0) return null;
+  const hash = aquaticOnly || flag ? num : Math.floor(num / 3);
+  const pick = tryPickUnderwaterEnemy(hash, flag && !aquaticOnly, aquaticOnly, roster, rowOf);
+  return pick == null ? null : { type: pick, wasHumanoid: flag };
+}
+
+/**
+ * EnsureAquaticEnemyQuota: 30% of the living, non-flame enemies aquatic (rounded up), first from those not made from a
+ * humanoid, then from those that were. `foes()` lists the enemies in the hierarchy's order, each with its `entity`,
+ * `dead`, current type and `abyssWasHumanoid`; `replace(foe, verdict)` makes one the verdict's kind.
+ */
+export function ensureAbyssAquaticQuota(foes, pitX, pitY, roster, replace, rowOf = enemyRow) {
+  const alive = (f) => f.entity && !f.dead && (f.entity.health ?? 0) > 0 && !isFlameEnemy(f.mobileType);
+  const aquatic = (f) => rowOf(f.mobileType)?.behaviour === BEHAVIOUR.Aquatic;
+  let num = 0,
+    num2 = 0;
+  for (const f of foes()) {
+    if (!alive(f)) continue;
+    num++;
+    if (aquatic(f)) num2++;
+  }
+  const num3 = Math.ceil(f32(num * MINIMUM_AQUATIC_ENEMY_FRACTION));
+  for (let j = 0; j < 2 && num2 < num3; j++) {
+    for (const f of foes()) {
+      if (num2 >= num3) break;
+      if (!alive(f) || aquatic(f)) continue;
+      const wasHumanoid = !!f.abyssWasHumanoid;
+      if ((j === 0 && wasHumanoid) || (j === 1 && !wasHumanoid)) continue;
+      const v = abyssEnemyVerdict(f, pitX, pitY, roster, { aquaticOnly: true, rowOf });
+      if (v && v !== ABYSS_DESTROY) replace(f, v);
+      if (aquatic(f)) num2++;
+    }
+  }
 }
 
 /** IsDungeonLightFixture: a torch flat (RDBLayout.IsTorchFlat), or one of the lights archive's braziers and lamps (7-13, 22-27). */
@@ -536,6 +618,20 @@ export function tryFindTemplate(mapPixelX, mapPixelY, maps, siteLinkCount, isMai
   return fallback;
 }
 
+/**
+ * The abyss's template where every page in its room must find the same: the game's own rows of each region, so a
+ * mod's added location moves no walk, and no player's quest passes one over. `maps` reads `regionCount`,
+ * `baseLocationCount(r)` and `location(r, i)`.
+ */
+export function onlineAbyssTemplate(pitX, pitY, maps) {
+  const rows = {
+    regionCount: maps.regionCount,
+    locationCount: (r) => maps.baseLocationCount(r),
+    location: (r, i) => maps.location(r, i),
+  };
+  return tryFindTemplate(pitX, pitY, rows, () => 0, isMainStoryDungeon);
+}
+
 /** CloneDungeon: the struct copied, its blocks array Clone()d (DungeonBlock is a struct, so each block its own copy), renamed. */
 export function cloneDungeon(template, dungeonName) {
   return {
@@ -559,6 +655,35 @@ export function abyssWaterLevel(startY, maxMeshTopY, dungeonY) {
   const f = Math.floor(v);
   const r = v - f === 0.5 ? (f % 2 === 0 ? f : f + 1) : Math.round(v); // Mathf.RoundToInt
   return Math.max(-32767, Math.min(32766, r));
+}
+
+/**
+ * Renderer.bounds.max.y of one placed model: the mesh's own box (its vertices' extent), its eight corners through the
+ * placement matrix, the highest. A MeshRenderer's world bounds are the transformed box's, not the vertices'.
+ */
+export function boundsTopY(positions, m) {
+  let x0 = Infinity,
+    y0 = Infinity,
+    z0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity,
+    z1 = -Infinity;
+  for (let i = 0; i + 2 < positions.length; i += 3) {
+    const x = positions[i],
+      y = positions[i + 1],
+      z = positions[i + 2];
+    if (x < x0) x0 = x;
+    if (x > x1) x1 = x;
+    if (y < y0) y0 = y;
+    if (y > y1) y1 = y;
+    if (z < z0) z0 = z;
+    if (z > z1) z1 = z;
+  }
+  if (!(x1 >= x0)) return -Infinity;
+  let top = -Infinity;
+  for (const x of [x0, x1])
+    for (const y of [y0, y1]) for (const z of [z0, z1]) top = Math.max(top, m[1] * x + m[5] * y + m[9] * z + m[13]);
+  return top;
 }
 
 /** GetOceanSurfaceWorldY: the terrain's height plus the ocean's share of its size. */

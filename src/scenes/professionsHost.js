@@ -17,7 +17,7 @@ import { chainStopText, refinedText } from '../net/chainLaw.js';
 import { characterIdOf } from '../systems/characterId.js';
 import { chiselBand, DISH_LEVEL, facetBand, heatBand, panBand, planeBand, QUALITY_NAMES, recipeById, stitchBand } from '../net/recipeLaw.js';
 import { controllerLook } from '../player/lookFilter.js';
-import { craftedText, essenceReforgeRefusal, mintPieces, REFORGE_LOST_TEXT, reforgeItem, storedText, TEMPER_LOST_TEXT, TEMPER_MOVED_TEXT, temperItem } from '../systems/smithItems.js';
+import { craftedText, essenceReforgeRefusal, mintPieces, REFORGE_LOST_TEXT, storedText, TEMPER_LOST_TEXT, TEMPER_MOVED_TEXT } from '../systems/smithItems.js';
 import { craftXpText } from '../ui/craftXpWords.js';
 import { createFishItem } from '../systems/deepWater/deepWatersFishItems.js';
 import { createGatherHost } from './gatherHost.js';
@@ -49,6 +49,7 @@ import { pieceQuality, reforgeEssence, temperRecipeOf, temperRefusal } from '../
 import { plaqueActionFor, plaqueStep } from '../systems/quickLoot.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { professionName, smeltRecipe, stockOf, trackOf } from '../net/professionLaw.js';
+import { workStation } from '../net/stationLaw.js';
 import { realmGoldAct } from '../systems/realmSaves.js';
 import { registerPlayerKillListener } from '../systems/playerKills.js';
 import { reticleAnchor, worldPlaqueOn } from '../ui/worldPlaque.js';
@@ -56,7 +57,9 @@ import { SCALED_OCEAN_ELEVATION, STREAMING_TERRAIN_SCALE } from '../world/terrai
 import { setFeastShare, shareFeastWith } from '../systems/cookItems.js';
 import { showHaul } from '../ui/pickupFeed.js';
 import { skyMinutes } from '../systems/worldTick.js';
+import { createStationFees, stationRoomOf, workRefusalText } from './stationFeeHost.js';
 import { treeKind } from './treeHost.js';
+import { madeTempered, madeReforged, madeGiven } from '../systems/madeWords.js';
 import { trophyDoor } from '../systems/hunt/trophies.js';
 import { utcDayOfMs } from '../net/nodeLaw.js';
 
@@ -90,7 +93,7 @@ export function createProfessionsHost(host) {
       host.gatherHost = createGatherHost({
         book: profBook, hud, kinds: [herbKind({ book: profBook }), mineKind({ book: profBook, lodes: motherlodeBook, marks: marksBook }),   // PROF2b: and the Motherlodes
           treeKind({ book: profBook, renderer, flatBatchAabb, getTexture, billboardSize, uploadRecord }),   // PROF4: Logging's trees
-          huntKind({ book: profBook, bodies: () => host.huntBodies(), openLoot: openHuntLoot, trophy: trophyDoor(saveSoon) }),   // PROF7: Hunting's bodies; HUNTERS-MARK: a Trophy Hunter's trophy
+          huntKind({ book: profBook, bodies: () => host.huntBodies(), openLoot: openHuntLoot, trophy: trophyDoor(saveSoon, madeGiven) }),   // PROF7: Hunting's bodies; HUNTERS-MARK: a Trophy Hunter's trophy
           // PROF8: Fishing's casts - the net in its water, the pixel and its ground the player stands in, the game clock's
           // hour and a storm for the wait, a trophy into the pack (the species' own Deep Waters item)
           fishKind({ book: profBook, host: {
@@ -112,9 +115,10 @@ export function createProfessionsHost(host) {
             waterY: (pos) => { const g = heightAt(pos[0], pos[2]); return Number.isFinite(g) ? Math.max(g, (deepWaters?.oceanLocalY ?? SCALED_OCEAN_ELEVATION * STREAMING_TERRAIN_SCALE) + state.pixelTranslation(state.current.x, state.current.y, _fishSeaT)[1]) : null; },
             // the tug's buzz (5.2: "the pad and phone buzz") - the touch layer's own pulse, under its own pref (TI2)
             tug: () => { if (!getPref('touchHaptics')) return; try { navigator.vibrate?.(120); } catch { /* a platform without it */ } },
-            trophy: (species) => {
+            trophy: (species, d) => {
               const item = createFishItem(species);
               if (!item) return false;
+              madeGiven(item, d);   // the harvest's word names it among its goods
               addItem((playerEntity.items ??= []), item);
               saveSoon.changed();
               return true;
@@ -160,6 +164,8 @@ export function createProfessionsHost(host) {
        *  (fortLaw.js hallStepsFor) */
       const myHall = (profession) => hallStepsFor(seatHere(host._musicLoc?.mapTableData?.mapId), host.guildBook?.guild?.id ?? null, profession);
       const alchemyHall = () => myHall('alchemy');
+      // a station's fee through the home where one holds the character (scenes/stationFeeHost.js); else the page pays it
+      const fees = createStationFees({ book: profBook, say: (text) => townTalk.say(text), freeRoom: (f) => stationRoomOf(host.modes, f) });
       setProfessionsPages({
         book: profBook, name: (k) => materialLabel(k), withdraw: (k, n) => profBook.withdraw(k, n, profMint),
         picture: (k, wake) => materialPicture(k, { onReady: wake }),   // MENU-ORDER: a material card's picture
@@ -195,11 +201,13 @@ export function createProfessionsHost(host) {
           // SEAT2b part two (Seats-Arc 7.5): the town the station stands in, where my guild holds it and its crafting halls
           // step this craft (fortLaw.js hallStepsFor) - the service asks the Charter again (professions.js seatStepsFor)
           const { seat } = myHall(recipeById(recipe)?.profession);
-          const r = await profBook.craft(recipe, { clean, heartwood, dye, cracked, fee: f.fee > 0 ? f.fee : 0, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more }, profMintCraft);   // PROF10: a Lapidary's cracked gem
+          const press = fees.press(workStation('craft', { recipe }) ?? '', f.fee > 0 ? f.fee : 0);   // through the home, the fee is the home's
+          const payAt = (/** @type {string} */ w) => fees.press(workStation('smelt', { recipe: w }) ?? 'forge', f.fee > 0 ? f.fee : 0).pay;   // a chain's work, its own station's
+          const r = await profBook.craft(recipe, { clean, heartwood, dye, cracked, fee: f.fee > 0 && !press.home ? f.fee : 0, name: typeof playerEntity?.name === 'string' ? playerEntity.name : null, seat, ...more, pay: press.pay, payAt }, profMintCraft);   // PROF10: a Lapidary's cracked gem
           // CRAFT1 (bible/06-Systems/Professions-Arc.md 41): the chain's works the craft ran first - said, made or refused
           // AUDIT CRAFT1 F3: a kept craft says it too; F4: and a refused one where the chain stopped
           const chain = [refinedText(r?.refined, materialLabel, (prof) => profBook.track(prof)), r?.ok ? '' : chainStopText(r?.stopped, r?.material, materialLabel)].filter(Boolean).join(' ');
-          if (!r?.ok) return { ok: false, text: r?.kept ? `${st.kept}${chain ? ` ${chain}` : ''}` : `${accountRefusalText(r?.error)}${movedFirstText(r)}${chain ? ` ${chain}` : ''}` };
+          if (!r?.ok) return { ok: false, text: r?.kept ? `${st.kept}${chain ? ` ${chain}` : ''}` : `${workRefusalText(r)}${movedFirstText(r)}${chain ? ` ${chain}` : ''}` };
           const paid = f.fee > 0 && !r.elsewhere;
           const rec = recipeById(recipe);
           const made = rec?.kind === 'siege' ? storedText(rec.name, Number(r.data.count) || 1) : craftedText(mintPieces(r.data));   // SEAT2b part two: a Ram Kit is the Stores'
@@ -246,8 +254,9 @@ export function createProfessionsHost(host) {
           if (!f) return { ok: false, text: 'You are not at an alchemy station.' };
           if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The alchemist asks ${f.fee} gold for the use of the station.` };
           const { seat } = alchemyHall();
-          const r = await profBook.brew(potion, keys, { fee: f.fee > 0 ? f.fee : 0, seat }, profMintCraft);
-          if (!r?.ok) return { ok: false, text: r?.kept ? BREW_KEPT_TEXT : r?.error === 'prof-busy' ? 'Your hands are busy with another craft.' : `${accountRefusalText(r?.error)}${movedFirstText(r)}` };
+          const press = fees.press('alchemy', f.fee > 0 ? f.fee : 0);
+          const r = await profBook.brew(potion, keys, { fee: f.fee > 0 && !press.home ? f.fee : 0, seat, pay: press.pay }, profMintCraft);
+          if (!r?.ok) return { ok: false, text: r?.kept ? BREW_KEPT_TEXT : r?.error === 'prof-busy' ? 'Your hands are busy with another craft.' : `${workRefusalText(r)}${movedFirstText(r)}` };
           const paid = f.fee > 0 && !r.elsewhere;
           return { ok: true, text: `${brewedText(r.data)} (+${r.data.xp} ${professionName('alchemy')} experience)${paid ? `, and paid the alchemist ${f.fee} gold` : ''}.` };
         },
@@ -273,6 +282,7 @@ export function createProfessionsHost(host) {
             if (at >= 0) out = { piece: playerEntity.items.splice(at, 1)[0], at };
             return at >= 0;
           };
+          const press = fees.press('enchant', f.fee > 0 ? f.fee : 0);
           let r;
           if (realmSession) {
             // AUDIT PROF-541 B2: a realm character's piece leaves its RECORD in the disenchant's own batch - the save
@@ -282,10 +292,10 @@ export function createProfessionsHost(host) {
             r = await realmGoldAct({
               session: realmSession, checkpoint: () => { if (here()) host.onlineCheckpoint(); },
               reserve: () => () => { if (out) { pack.splice(Math.min(out.at, pack.length), 0, out.piece); out = null; } },
-              call: (at) => { if (!here()) return Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true }); if (!asked) { asked = true; takeOut(); } return out ? profBook.disenchant(provenance, at) : Promise.resolve({ ok: false, error: 'prof-piece-gone' }); },
+              call: (at) => { if (!here()) return Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true }); if (!asked) { asked = true; takeOut(); } return out ? profBook.disenchant(provenance, at, { pay: press.pay }) : Promise.resolve({ ok: false, error: 'prof-piece-gone' }); },
             });
           } else {
-            r = await profBook.disenchant(provenance);
+            r = await profBook.disenchant(provenance, null, { pay: press.pay });
             if (r?.ok && here() && !r.elsewhere) takeOut();
           }
           if (!here() || r?.elsewhere) return { ok: false, text: 'Your character changed while disenchanting. Check its Stores when you return.' };
@@ -294,17 +304,18 @@ export function createProfessionsHost(host) {
             // kept the piece) - the save's copy goes too, as the answer it missed would have taken it
             // AUDIT PROF-541 R2-C1: the Stores and Enchanting's track read again (the answer that moved them was lost);
             // R2-N1: and the enchanter paid the fee the lost press owed, as the answered one pays it
+            // through the home the lost press's own voucher paid it, and this press's fee comes back by its refusal
             if (r?.error === 'prof-no-piece' && r?.why === 'disenchanted' && takeOut()) {
-              const owed = f.fee > 0 ? Math.min(f.fee, totalGoldAmount(playerEntity)) : 0;
+              const owed = f.fee > 0 && !press.home ? Math.min(f.fee, totalGoldAmount(playerEntity)) : 0;
               if (owed > 0) deductGold(playerEntity, owed);
               profBook.refresh({ force: true }).catch(() => {});
               saveSoon.changed();
               return { ok: false, text: `${name} was already disenchanted. Its Essence is in your Stores, and it leaves your pack${owed > 0 ? `; you paid the enchanter ${owed} gold` : ''}.` };
             }
-            return { ok: false, text: accountRefusalText(r?.error) };
+            return { ok: false, text: workRefusalText(r) };
           }
           const paid = f.fee > 0 && out != null;
-          if (paid) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
+          if (paid && !press.home) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
           // AUDIT PROF-541 R2-C1: a realm act that LANDED (its answer lost, the record one on) says no Stores and no track -
           // the state read again, so the Essence and the XP show now, not at the next read
           if (!r.data) profBook.refresh({ force: true }).catch(() => {});
@@ -328,12 +339,13 @@ export function createProfessionsHost(host) {
           const pack = playerEntity.items, it = offer.item;
           if (!pack?.includes(it) || isEquipped(it) || temperRefusal(it) || pieceQuality(it) !== offer.quality) return { ok: false, text: TEMPER_MOVED_TEXT };
           const name = itemLongName(it);
-          const r = await profBook.temper(offer.recipe, offer.quality, offer.provenance);
+          const press = fees.press(loom ? 'loom' : 'forge', f.fee > 0 ? f.fee : 0);
+          const r = await profBook.temper(offer.recipe, offer.quality, offer.provenance, { pay: press.pay });
           if (r?.elsewhere || pack !== playerEntity.items) return { ok: false, text: 'Your character changed while tempering. Check its Stores when you return.' };
-          if (!r?.ok) return { ok: false, text: `${accountRefusalText(r?.error)}${movedFirstText(r)}` };
+          if (!r?.ok) return { ok: false, text: `${workRefusalText(r)}${movedFirstText(r)}` };
           // the fee for the temper this press made, on the first answer it hears - `repeat` or not (AUDIT 29 C3's law)
-          if (f.fee > 0) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
-          const took = pack.includes(it) && temperItem(it, r.data);
+          if (f.fee > 0 && !press.home) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
+          const took = pack.includes(it) && madeTempered(it, r.data);   // the service's word goes with the change (madeWords.js)
           saveSoon.changed();
           if (!took) return { ok: false, text: TEMPER_LOST_TEXT };
           return { ok: true, text: `${name} is ${QUALITY_NAMES[r.data.quality]} now (+${r.data.xp} ${professionName(r0.profession)} experience)${f.fee > 0 ? `, and paid the ${who} ${f.fee} gold` : ''}.` };
@@ -349,11 +361,12 @@ export function createProfessionsHost(host) {
           if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The enchanter asks ${f.fee} gold to reforge a piece.` };
           const pack = playerEntity.items, it = offer.item;
           if (!pack?.includes(it) || essenceReforgeRefusal(it, index) || it.rarity !== offer.tier) return { ok: false, text: TEMPER_MOVED_TEXT };
-          const r = await profBook.reforge(offer.tier, reforgeCount(it));   // REFORGE-REPLACE: the piece's count, its price
+          const press = fees.press('enchant', f.fee > 0 ? f.fee : 0);
+          const r = await profBook.reforge(offer.tier, reforgeCount(it), { pay: press.pay });   // REFORGE-REPLACE: the piece's count, its price
           if (r?.elsewhere || pack !== playerEntity.items) return { ok: false, text: 'Your character changed while reforging. Check its Stores when you return.' };
-          if (!r?.ok) return { ok: false, text: accountRefusalText(r?.error) };
-          if (f.fee > 0) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
-          const line = pack.includes(it) && r.data?.tier === it.rarity ? reforgeItem(it, index, r.data.seed) : null;
+          if (!r?.ok) return { ok: false, text: workRefusalText(r) };
+          if (f.fee > 0 && !press.home) deductGold(playerEntity, Math.min(f.fee, totalGoldAmount(playerEntity)));
+          const line = pack.includes(it) && r.data?.tier === it.rarity ? madeReforged(it, index, r.data) : null;
           saveSoon.changed();
           if (!line) return { ok: false, text: REFORGE_LOST_TEXT };
           return { ok: true, text: `Reforged: ${affixLine(it, index)}${f.fee > 0 ? `, and paid the enchanter ${f.fee} gold` : ''}.` };
@@ -372,12 +385,13 @@ export function createProfessionsHost(host) {
           if (!f) return { ok: false, text: alch ? 'You are not at an alchemy station.' : mason ? 'You are not at a mason\'s bench.' : loom ? 'You are not at a loom.' : bench ? 'You are not at a workbench.' : 'You are not at a forge.' };
           const who = alch ? 'alchemist' : mason ? 'mason' : loom ? 'tailor' : bench ? (f.who ?? 'furnisher') : 'smith';   // CARP-YARD: the joinery's carpenter
           if (f.fee > 0 && totalGoldAmount(playerEntity) < f.fee) return { ok: false, text: `The ${who} asks ${f.fee} gold for the use of the ${alch ? 'station' : mason ? 'mason\'s bench' : loom ? 'loom' : bench ? 'workbench' : 'forge'}.` };
-          const r = await profBook.smelt(recipe, count, { clean });
-          if (!r?.ok) return { ok: false, text: `${accountRefusalText(r?.error)}${movedFirstText(r)}` };
+          const press = fees.press(workStation('smelt', { recipe }) ?? 'forge', f.fee > 0 ? f.fee : 0);
+          const r = await profBook.smelt(recipe, count, { clean, pay: press.pay });
+          if (!r?.ok) return { ok: false, text: `${workRefusalText(r)}${movedFirstText(r)}` };
           // the fee for the smelt this press made, on the first answer it hears - `repeat` or not (AUDIT 29 C3: a first
           // answer lost, the same smelt asked again answers `repeat`, and the smith went unpaid); the page holds one press
-          // at a time, and the book one ask an id
-          if (f.fee > 0) { deductGold(playerEntity, f.fee); saveSoon.changed(); }
+          // at a time, and the book one ask an id. Through the home its voucher paid it before the ask
+          if (f.fee > 0 && !press.home) { deductGold(playerEntity, f.fee); saveSoon.changed(); }
           const out = smeltRecipe(r.data.recipe)?.out ?? recipe;
           const made = (Number(r.data.own) || 0) + (Number(r.data.bought) || 0) + (Number(r.data.loose) || 0) || r.data.count;   // AUDIT BAG-CRAFT A1: its loose products too
           const id = String(r.data.recipe);

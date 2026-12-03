@@ -11,6 +11,8 @@ import { DecisionBoxWindow } from '../ui/decisionBox.js';   // REST-WARN2: the P
 import { wildGiantsAt, WILD_GIANT_STAND_M, WILD_GIANT_RESPAWN_MS, giantGroundBlocked } from '../systems/wild/wildGiants.js';   // ZONE-GIANTS
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';   // WW-C2: the open zone is Cyrodiil's
 import { createZoneHalls } from './zoneHallsHost.js';   // WW-C2: the zone's halls and their ground, out of bootWorld   // ZONE-GIANTS
+import { startGsShadowHost } from './gsShadowHost.js';
+import { packPut } from '../systems/packWatch.js';
 import { pixelKeyText } from '../world/pixelKeys.js';   // PIXEL-KEYS: a built pixel's key text made once
 import { resetPlayerGpsState } from '../world/playerGps.js';   // AUDIT DEX C1: PlayerGPS.ResetState, the jump core's
 import { restAilmentLines } from '../systems/rest/restWarning.js';   // REST-WARN
@@ -26,6 +28,8 @@ import { windmillsOn } from '../world/windmills.js';   // WM3: the Windmills pac
 import { openWodWorld, wodOn, wodLightColors } from '../world/worldOfDaggerfall/worldOfDaggerfall.js';   // WOD2: World of Daggerfall's loader, one per page
 // WOD2: the mod's own AddLight; WOD-BUSH: its shrub, stood on the ground (ROCK-SUNK: never a rock field's boulder); FB1001-WODROCK: a stretched rock piece's faces at its pebble's texel density (on this line, so no cite below it moves)
 import { WOD_LOOT_LOCATION_INDEX, WOD_LOOT_ALIGN } from '../world/worldOfDaggerfall/wodSpawner.js';   // WOD3: LocationEnemySpawner
+import { stockPile, campStockSource } from '../systems/stockLists.js';
+import { campPileItems } from '../systems/loot/pileRolls.js';
 import { wodSiteId, yieldsTo } from '../world/worldOfDaggerfall/wodShared.js';   // WOD7: a camp's marker, shared online
 import { alignBillboardToGround, alignControllerToGround } from '../world/groundAlign.js';   // WOD3: SpawnLoot's drop; CSA-D: BoardBoat's AlignControllerToGround
 import { rollHoldFoes } from '../world/worldOfDaggerfall/wodPrivateersHold.js';   // WOD4: the camp at Privateer's Hold
@@ -91,7 +95,8 @@ import { aabbOutside, localAabb, transformedAabb, flatBatchAabb, cullDisabled } 
 import { spherePlanes, batchVisible, setFlatLean, batchSphere } from '../render/bounds.js';   // PERF-CROWD: the batch's own bounding sphere, the test the shadow replay already uses   // GHOST1: through its ONE home, on the NORMALISED planes it needs   // EV3: the frustum
 import { withMoonAmbient, lightStreetAt } from '../render/enhancedSky.js';   // EV5: secunda rides the ambient; WL1: the street lit by the clock
 import { FarRingRenderer, ringDisabled, ringGroundAt, RING_HAZE_HOLD, BuiltPixels, ringFogOf } from '../render/farRing.js';   // EV8: the province's mountains on the horizon; FAR-SEA1: its haze, the sea's too; OW-HORIZON: the built pixels, counting their changes for the ring's hole
-import { syncLightingLane, lanternColor } from '../render/enhancedLighting.js';   // EL1: the Enhanced Lighting lane, installed at mount
+import { lanternColor } from '../render/enhancedLighting.js';   // EL1: the Enhanced Lighting lane, installed at mount
+import { laneWhenBuilt, terrainClipSoon } from '../render/bootPrograms.js';   // the lane's install and the terrain's clip, each once its programs are built
 import { collectBlockFlats, billboardSize, mobileBillboardSize, centredBase, classicBillboardSize } from '../world/rmbFlats.js'; // TREES-SEATED: a block's trees on the hills drawn under them; FIELD BUGS 2026-10-13e HILL-SEAT: and the pads under what its author stood on them
 import { flatFieldFor } from '../world/flatFields.js';   // FIELD BUGS 2026-10-04d CROPS: a crop field keeps a metre off the block's solids; AUDIT MERCHANT-YARDS G1: and a yard off the field
 import { textureReplacementEnabled, hasTextureReplacement, preloadTextureRecord, decodePng, decodedTextureTopDown } from '../systems/textureReplacement.js';   // DW-E2: a decoration's replacement (UnderwaterDecorationReplacementCache)
@@ -191,7 +196,7 @@ import { maxFatigue, FATIGUE_MULTIPLIER, liveStat, STAT_KEYS_ORDER, clampFatigue
 // finished since U7; what was missing was a host outside the dungeon
 // that opens one, and CanRest's whole town half.
 import { restDecision, getPreventedRestMessage, REST_TEXT } from '../systems/rest/restSession.js';   // U48: the DISPATCH (DaggerfallUI.cs:651-688) above the rest window   // ROAD-B B5: GetPreventedRestMessage   // PARTY-REST5: enemiesNearby's own textId, for a follower's own relayed break
-import { isHouseOwned, deedStands, regionDeedOf, allDeeds, regionHousesFull, shipCoords, ownsShip, assignShipToPlayer, resetShip, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, SHIP_TYPES, createBankAccounts, BANK_REGION_COUNT, createHouses, allocateHouseToPlayer, forgiveLoans, loanAmnestyLines, foldEmpireAccounts, empireAccountLines, goldRegion } from '../systems/banking.js';   // H1: the quest residence filter; GetShipCoords for the map-pixel scene clear; OwnsShip for the travel popup   // AUDIT 58: AssignShipToPlayer's permanent half, which the classic import owed
+import { isHouseOwned, deedStands, regionDeedOf, allDeeds, regionHousesFull, shipCoords, assignShipToPlayer, lendShip, returnLentShip, sailsShip, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, SHIP_TYPES, createBankAccounts, BANK_REGION_COUNT, createHouses, allocateHouseToPlayer, forgiveLoans, loanAmnestyLines, foldEmpireAccounts, empireAccountLines, goldRegion, loansServed } from '../systems/banking.js';   // H1: the quest residence filter; GetShipCoords for the map-pixel scene clear; OwnsShip for the travel popup   // AUDIT 58: AssignShipToPlayer's permanent half, which the classic import owed
 import {
   clearSceneCache,           // P1: SaveLoadManager.ClearSceneCache, at PlayerGPS's map-pixel seam
   createSceneCache, cacheScene, restoreCachedScene, worldSceneName, LOOT_CONTAINER_TYPES,   // A10: the ship arm's Cache/RestoreCachedScene pair (TransportManager.cs:382-398)
@@ -258,7 +263,7 @@ import { placeFoeEnv, entityOccupancy, reviveQuestBehaviour, questBoxHoldsFoes, 
 import { ENEMY_BASICS, enemyLevelOf } from '../characters/enemy/enemyBasics.js';   // MERGE: FinalizeFoe's Flying lift reads the behaviour flag
 import { markFoeReach } from '../systems/foeReach.js';   // WATER-FOES: a foe in the water reaches no one aboard
 import { intermittentEnemySpawn, setEnemyAlert, areEnemiesNearby, foeHostile, foeAlerted, fightNear } from '../systems/encounters.js';   // OW6: foeHostile, the one hostility gate   // CAMP-ROLL: REST5's quietNights moved with the carried night's sequence (scenes/shared.js restCampNight)
-import { nightDue, setNightListener, nightStamp, nightKindOf, isNightStamp, carriedNightEnd, REST_ACT_TEXT, campStamp, campMarkOf } from '../systems/rest/restAct.js';   // REST5: the party's night   // AUDIT REST-PARTY: and where it was slept   // AUDIT REST II: the mark asked lazily (P5), and what a carried night says (P3)
+import { nightOpen, setNightListener, nightStamp, nightKindOf, isNightStamp, carriedNightEnd, REST_ACT_TEXT, campStamp, campMarkOf } from '../systems/rest/restAct.js';   // REST5: the party's night   // AUDIT REST-PARTY: and where it was slept   // AUDIT REST II: the mark asked lazily (P5), and what a carried night says (P3)
 import { createNightWatch, carriedNightAction, createCampWatch, campPasses } from '../systems/party/partyRestLaw.js';   // AUDIT REST-PARTY: the party's night, pinned by execution   // AUDIT REST II P1/P2: its watch   // CAMP-ROLL: the camp's one roll
 import { ambushNight } from '../systems/rest/restAct.js';   // AUDIT REST-PARTY A1: a resting encounter stood breaks the night that rolled it
 import { createStandingWatch, installLegalNotices } from './standingHost.js';   // REP1: the watch's stop; REP5: the law's notices
@@ -471,7 +476,7 @@ import { egSpoilsDay, egSpoilsList, egSpoilsSeedOf, EG_SPOILS_TEXT } from '../sy
 import { egReliquaryGrant } from '../systems/eliteGates/egSpoils.js';   // AUDIT EG III (Elite-Gates.md section 16.3): an end's Reliquaries opened
 import { createSdSpoils, clearOfPillars } from './superDungeon/sdSpoils.js';   // SD9e: thrown from where it fell; AUDIT SD: the way home clear of the arena's pillars
 import { slainLine, serpentBossOf, serpentBossById, sameSerpentSite, SERPENT_NATIVE_PER_M } from '../net/serpent/serpentLaw.js';   // SERPENT1: the hub's word of its kill, in the chat (AUDIT SERPENT S1: my own site's alone)
-import { createGateCourt, courtSaySeconds } from './gate/gateCourt.js';   // WB4: the fight on this screen - the boss drawn, heard and read, and his blows on me
+import { createGateCourt, courtSaySeconds, bossSaves } from './gate/gateCourt.js';   // WB4: the fight on this screen - the boss drawn, heard and read, and his blows on me
 import { arsenalSeams } from './gate/gateArsenal.js';   // WB14a: the arsenal's seams on my peer id and my body, wired in one entry
 import { DeadlandsRenderer, skyGain, anchoredClock } from '../render/deadlands.js';   // WB6a: the Deadlands' sky and sea round the Burning Court
 import { createDeadlandsAir } from './deadlandsAir.js';   // WB6b: and their air - the wind, the fire, the thunder of the sky's strikes
@@ -482,6 +487,7 @@ import { sdScoreSongs, createHourScore, sdScorePlace, SD_SCORE_SILENCE } from '.
 import { createSpireScoreHost } from '../systems/eliteGates/egScore.js';   // EG-G2: the Spire's own score (Elite-Gates.md section 26)
 import { egHallFog } from '../world/eliteGates/egHall.js';   // EG-G2: the Spire's haze, its sky's gain (EG-LOOK: its band's own)
 import { createSpoilsPool, spoilsStore, recoverSpoils, spoilsLevel, spoilsLock, SPOILS_TEXT, SPOILS_SPENT_RESEND_MS } from './spoilsPool.js';   // STAR7: the spoils' one lock, the pool's own home
+import { servedGrant, servedSpoils, spoilGold } from '../systems/spoilHome.js';   // a receipt's spoils, rolled by the server where a home holds the rules
 import { breachBookFor, BREACH_BOOK_TEXT } from '../systems/breachBook.js';   // WB12c: the first ember brings the Guild's book
 import { bossPlace } from '../world/gate/gateBoss.js';   // AUDIT WBX F3: where he fell - a charge's head, a leap's flight - frozen by the link's fold   // WB5: a fallen boss's spoils, spewed, glowing and taken
 import { itemIconColor32 } from '../ui/item/itemIconColor32.js';   // WBX3: a spoil's own picture on the court's floor
@@ -521,7 +527,7 @@ import { drinkAtSource, DRY_SOURCE_TEXT } from '../systems/survival/items.js';  
 import { survivalOn } from '../systems/survival/switch.js';   // HT1: Handheld Torches' dropped lights, thrown torches and burning foes   // AUDIT 24 (wave 39): EnemyBlood.ShowBloodSplash
 import { createCityGuards } from './cityGuards.js';   // G1
 import { createArrestFlow } from './arrestFlow.js';
-import { clearCrimeOnLocationExit, addGold, goldAmount, deductGold, payUndoable, totalGoldAmount, deductGoldPieces } from '../systems/court.js';   // AUDIT 17e F6   // G2   // F-slice: travel gold; U41: GetGoldAmount + the pieces half of DeductFastTravelGold
+import { clearCrimeOnLocationExit, addGold, questGold, goldAmount, deductGold, payUndoable, totalGoldAmount, deductGoldPieces } from '../systems/court.js';   // AUDIT 17e F6   // G2   // F-slice: travel gold; U41: GetGoldAmount + the pieces half of DeductFastTravelGold
 import { makeInView } from '../player/cameraView.js';   // AUDIT 17e F24
 import { isBackFacing, SIGHT_RADIUS, foeFrameDt } from '../characters/enemy/enemyMotor.js';   // OW6: SIGHT_RADIUS, a foe's own sight (a camp's is its own)   // DUEL1: a duel opponent's blow from behind me is a backstab's chance
 import { markFoeStruck } from '../ui/hud/hudFoeTarget.js';   // DUEL1: my duel opponent's health, on the enhanced HUD's target bar
@@ -710,7 +716,8 @@ import { createVeilParty } from './naval/veilParty.js';   // VEIL-PARTY: a party
 import { mulberry32 } from '../combat/blood/bloodArt.js';   // CAPT-BOARD: a site's point off its seed
 import { CHART_TEMPLATE } from '../systems/naval/treasureCharts.js';   // CAPT-CHARTS: a treasure chart read   // CAPT-BOARD: the harbourmaster's board, the contracts, the letters
 import { mintDeed } from '../systems/comeSailAway/comeSailAwayItems.js';   // CAPT-BOARD: the Admiralty's carrack's deed, the shelf's own mint   // CAPT-LOG: the captain's ledger - the log, the crowns' regard, the ranks, the letter of marque
-import { navalLootWorth } from '../systems/naval/navalTransfer.js';   // CAPT-LOG: what plunder is worth to the log
+import { navalLootWorth, prizeMarked } from '../systems/naval/navalTransfer.js';   // CAPT-LOG: what plunder is worth to the log
+import { holdLots } from '../systems/naval/holdLots.js';   // a sea lot's pieces, the chain the judge rolls a chart's cache on
 import { watersOf } from '../systems/naval/navalDirector.js';   // CAPT-WATERS: the coast's waters, the open and the deep
 import { draftOf as navalDraftOf } from '../systems/naval/shipLife.js';   // AUDIT GN2-PF6: a hull's draft, hull 2's off her keel as she stands
 import { createNavalFlames } from './naval/navalFlames.js';   // NAV-B: a burning ship's deck fires
@@ -777,7 +784,8 @@ import { isQualifyingThreatState } from '../systems/horse/horseFollow.js';   // 
 import { totalWeight } from '../systems/inventory.js';   // HCC: PlayerEntity.WagonWeight
 import { planTake, cannotCarryText, keepsQuestItem, makeHeldQuestItemsPermanent, heldQuestRecordIndex } from '../systems/item/itemTransfer.js';   // SET7: the Broker's sale asks the pack's own carry gate; HEART-KEPT: a quest's own record in the pack
 import { createUpkeep, horseWhereOf, upkeepReach, registerUpkeepUses } from '../systems/upkeep/upkeepRuntime.js';   // STEED1/WAGONS4: horse care and wagon upkeep, a frame at a time
-import { mendWagon, wagonWord, WAGON_UPKEEP_TEXT } from '../systems/wagon/wagonUpkeep.js';   // WAGONS4: the Wagon Yard's wright
+import { wagonWord, WAGON_UPKEEP_TEXT } from '../systems/wagon/wagonUpkeep.js';   // WAGONS4: the Wagon Yard's wright
+import { yardMend } from '../systems/wagon/yardMend.js';
 import { horseCareRules, wagonUpkeepRules } from '../systems/upkeep/upkeepSwitch.js';   // STEED1/WAGONS4: their Features switches; HORSE-TIERS: horse care's tier through its one accessor; WAGON-TIERS: and wagon upkeep's through its own
 import { setGallopGate, setRideWalk } from '../systems/transport.js';   // STEED1: horse care's word on a gallop; HORSE-WALK: and on the walk
 import { wagonKgFor, activeWagonItem, activeWagonKind, WAGON_KINDS, horseCountOf, wagonTeamShort } from '../systems/wagon/wagonKinds.js';   // WAGONS1: HCC's ItemHelper.WagonKgLimit, the driven wagon's
@@ -826,13 +834,13 @@ import { isOnFoot } from '../systems/transport.js';   // TransportManager.IsOnFo
 import { lateSolidsOf } from '../player/lateSolid.js';   // ROCK-CLEAR: the world collider's late solids, withheld from the walking body until it is clear
 import { floorLanding, doorWorldPosition, dungeonEntranceLanding, repositionFeetY, openGroundNear, heldInSolid, safeGroundAt, safeGroundNear } from '../player/enterExit.js';   // FixStanding for the exterior arrivals (2026-08-27); SD2b: where a Hollow's mouth stands, to find it at
 import { jumpSpeedMultiplier, isEnhancedJumping, tallySkill, SKILLS } from '../systems/skills.js';   // TO1: the avoid-encounter roll reads skillValue live (imported above) Stealth   // AUDIT 64 F2: CheckAirControl's IsEnhancedJumping disjunct
-import { playerEntity, surfacePlayer, hurtPlayer, forcePlayerDeath, presentHeardDeath, playerBlowCameToNothing, setDeathPresenter, presentPlayerDeath, setDeathListener, setAvoidDeathHook, setStaffPowers, staffPowers, registerPlayerDamageMod, registerLevitateWard, registerFreeFlight } from '../characters/playerEntity.js';   // AUDIT-SEATS G5: a siege's ward on Levitate   // AUDIT-SEATS G4: a spectator's flight
+import { playerEntity, surfacePlayer, hurtPlayer, forcePlayerDeath, presentHeardDeath, playerBlowCameToNothing, setDeathPresenter, presentPlayerDeath, setDeathListener, setAvoidDeathHook, setStaffPowers, staffPowers, staffHealed, registerPlayerDamageMod, registerLevitateWard, registerFreeFlight } from '../characters/playerEntity.js';   // AUDIT-SEATS G5: a siege's ward on Levitate   // AUDIT-SEATS G4: a spectator's flight
 import { bodySayer } from '../net/bossBody.js';   // INT15: my body, said to a boss fight's room
 import { SOUND } from '../systems/soundClips.js';
 import { createWeaponRig, autoBuildArms, armIdentityOf, armBuiltFor, armsReady, sheetHolderOf, prebuildArmsForSave } from '../combat/weapon/weaponRig.js';   // MWA1: the arms at boot; MWA3: the identity the arm should stand for, beside the one it does; MW-EARLY: and before the world is read
 import { weaponPoseOf, applyWeaponPose, playerMeleeCanHit, registerPlayerSwingListener } from '../combat/playerWeapon.js';   // HARD2c: the sheath+hand pair as ONE law, and SL-2's per-field merge with the mode host's live rig
 import { ArrowFlight, playerArrowHitFoe, shaftOnRelayBody } from '../combat/arrowFlight.js';   // C13: visible exterior arrows; AUDIT 39 (#64): and the shaft that LANDS
-import { addItem, addGoldPieces, isGoldPieces, spendAmmoFor, carriedWeight } from '../systems/inventory.js';
+import { addItem, addGoldPieces, goldEarned, isGoldPieces, spendAmmoFor, carriedWeight } from '../systems/inventory.js';
 import { guildCardRoll, guildNameOfFaction } from '../systems/card/cardSources.js';   // CARDS9: a guild quest's card
 import { mintIliacCard, iliacCardName } from '../systems/iliac/iliacItems.js';   // CARDS9: the card minted, and named as it is said
 import { storesIn, spendStore, mintStores } from '../systems/naval/navalStores.js';
@@ -875,7 +883,7 @@ import { setRenownLayer } from '../systems/renownLayer.js';   // RENOWN1: the le
 import { createHallBook, hallFactionsOf, chapterFactionOf, parseHallCommand, hallAuditLines } from '../net/npcHallBook.js';   // CHAP2a: a town's guild halls, witnessed as I walk in; AUDIT CHAP2 E1: a developer's /hall
 import { createChapterSheet } from '../net/chapterSheet.js';   // CHAP3c: the chapter sheet, for the halls' prices and shelves
 import { createChapterBanners } from './chapterBanners.js';   // CHAP7b: a patron's banners at its chapter's halls
-import { createRollTracker, rollEntityDoors, rollPaceOf, sayRollStop } from '../net/npcRollTracker.js';   // CHAP1: the Roll - this realm character's standing with Daggerfall's guilds, the account service's
+import { rollEntityDoors, rollPaceOf, sayRollStop } from '../net/npcRollTracker.js';   // CHAP1: the Roll - this realm character's standing with Daggerfall's guilds, the account service's
 import { rollKeptOf, ROLL_KEPT_VENDOR, hallPosterName, hallRememberLine, isChapterWrit, seatLinesOf, seatRankAt, chapterRollTitle, chapterRollLines, chapterBandOf } from '../net/npcChapterLaw.js';   // AUDIT CHAP: the pace's line; the last adoption, kept in the save; CHAP2a: a hall writ's guild, named; CHAP3a: a member's own writ too; CHAP5a: the hall's roll; CHAP5b: a chapter's band, the living town's
 import { chapterSeasonLines } from '../net/chapterEvents.js';   // CHAP6c: a chapter's Season in words, its candidates named
 import { setHudRenown } from '../ui/hud/hudRenown.js';   // RENOWN4: my own Renown and its bar, under the vitals
@@ -904,13 +912,15 @@ import { trivialOnRoad, roadCompany, wandererCount } from '../systems/roadEncoun
 import { partySizeOf, partyExtraFoes, partyGroupMembers } from '../systems/party/partyScale.js';   // PSCALE1: a fight weighs the party - its count, and the foes more an outdoor encounter stands
 import { GROUP_ROLL_RADIUS } from '../systems/campEncounters.js';   // PSCALE1: outdoors, the party a roll stands for is the camp's own group
 import {
-  realmIo, openRealmBoot, createRealmSession, realmSummaryOf, setRealmNotice, realmCreate, realmPut, realmBootSearch, realmRefusalText, noteRealmBootRefused,
+  realmIo, realmSummaryOf, setRealmNotice, realmCreate, realmPut, realmBootSearch, realmRefusalText, noteRealmBootRefused,
   REALM_OFFLINE_TEXT, REALM_EXIT_WAIT_MS, whenPageHides, whenPageGoes, realmTradeEscrow, realmGoldAct, realmDoorShut,
-  REALM_RESTORED_TEXT, realmStrandedText, realmSaveWithHeld, realmList, realmUnions,
+  realmStrandedText, realmSaveWithHeld, realmList, realmUnions,
   realmFetch,   // PERMADEATH-HOUSES: a fallen member's record read, for their home's cupboards
 } from '../systems/realmSaves.js';   // REALM P1.3: an online character is the realm's - joined, loaded and checkpointed through the service
+import { openRealmBoot, createRealmSession, createRollTracker, realmRestoredText } from './realmHomeHost.js';   // the realm character's boot, session and Roll: a join's, or through its home behind the page's switch
 import { createRealmLine } from '../systems/legacy/realmLine.js';   // LEGACY7: online, Project Legacy's lines are the realm's
-import { reclaimFromDevice, reclaimLines, crossLeveling, LEVELING_CROSS_LINE } from '../systems/realmCustoms.js';   // RESTORE: what customs once kept back, given back at the boot; LEVEL-ONLINE-3: the realm's one leveling
+import { reclaimFromDevice, reclaimLines, LEVELING_CROSS_LINE } from '../systems/realmCustoms.js';   // RESTORE: what customs once kept back, given back at the boot, and the leveling switch's words
+import { realmLevelAtLoad } from '../systems/levelUpAct.js';   // the level owed at a realm load, from the sums
 import { appStorage } from '../systems/appStorage.js';   // ACC1d: where that session lives - the app's store, not the tab's (a second tab is the same player)
 import { createStaffMessages } from '../net/staffMessages.js';   // STAFF-PANEL5-MESSAGE: Message on screen, the game's half
 import { createStaffFreezeHost } from './staffFreezeHost.js';   // STAFF-PANEL5-FREEZE: the staff freeze's screen and the Staff tab
@@ -1262,6 +1272,7 @@ import { createGroundFrame } from './groundFrameHost.js';   // HOST-SPLIT
 import { createHarbourHost } from './harbourHost.js';   // HOST-SPLIT
 import { createPoiEditorMount } from './poiEditorMount.js';   // HOST-SPLIT
 import { createTravelFareDeps } from './travelFareHost.js';   // HOST-SPLIT
+import { createJourneyFares } from './journeyFares.js';   // a journey's fare: the realm's act online, paid here offline
 import { createShipBoard } from './shipBoardHost.js';   // HOST-SPLIT
 import { createWorldShotHooks } from './worldShotHooks.js';   // HOST-SPLIT
 import { createWorldShotProbes } from './worldShotProbes.js';   // HOST-SPLIT
@@ -1424,9 +1435,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const testRoomOffline = testRoomOnlineRefused(params, { snap: bootSnap });
   if (testRoomOffline) { params.delete('online'); publishBootParams(params); }
   if (testRoomOffline && realmSession) { setRealmNotice(globalThis.sessionStorage, realmRefusalText('test-room')); exitToTitleMenu(); return; }   // REALM P1.3: never the realm's
-  const loansForgiven = realmBoot ? forgiveLoans(bootSnapRead) : null;   // LOAN-AMNESTY: the Empire's amnesty, into the one parse before it is restored and before the join settles a loan (systems/banking.js)
-  const releveled = realmBoot && bootSnapRead ? crossLeveling(bootSnapRead) : false;   // LEVEL-ONLINE-3: an Oblivion-levelling realm character onto Daggerfall's leveling, into the one parse before it is restored (systems/realmCustoms.js)
-  const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;   // EMPIRE-ACCOUNT: every branch's gold into the Empire's one account, before it is restored and before the join settles a loan (systems/banking.js)
+  const loansForgiven = realmBoot && !loansServed() ? forgiveLoans(bootSnapRead) : null;   // LOAN-AMNESTY: the Empire's amnesty, into the one parse before it is restored and before the join settles a loan (systems/banking.js); through a home the judged boot runs it, and the page says nothing it cannot keep
+  const releveled = realmBoot && bootSnapRead ? realmLevelAtLoad(bootSnapRead, playerEntity, realmBoot) : false;   // the level owed, from the sums, into the one parse before it is restored; a join's record crosses onto the classic leveling here, a home's at the server's boot (systems/levelUpAct.js)
+  const empireFolded = realmBoot && !loansServed() ? foldEmpireAccounts(bootSnapRead) : null;   // EMPIRE-ACCOUNT: every branch's gold into the Empire's one account, before it is restored and before the join settles a loan (systems/banking.js); through a home, the judged boot's
   if (refuseOnlinePowerFlags(params).length) publishBootParams(params);   // REALM P0.1: ?shot, ?fly, ?nofoes and the rest - dropped online before anything below reads them
   const regionName = params.get('region') || 'Daggerfall';
   const locationName = params.get('loc') || 'Daggerfall';
@@ -1831,7 +1842,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // pattern: a flip of the pref takes effect when the world next loads);
   // the far ring below takes the same lane, so the horizon lights as the
   // ground does.
-  const lightingOn = syncLightingLane(renderer);
+  const lightingOn = await laneWhenBuilt(renderer, status);   // asked of the driver each turn, never waited on: a cold cache compiles with the page alive
   const farRing = (isEnhanced() && !ringDisabled()) ? new FarRingRenderer(renderer.gl, { renderer, mid: terrainGen }) : null;   // EL1: the renderer's lighting lane; OW-HORIZON: and its focus and cloud deck, each frame
   const _ringOrigin = [0, 0, 0];
 
@@ -2038,6 +2049,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // (a sale whose answer was lost is kept and settled), a guild's Marks moved (net/marksBook.js). Online only.
   const marksBook = params.has('online')
     ? createMarksBook({ door: accountMarks({ fetch: (u, i) => globalThis.fetch(u, i), storage: appStorage() }), store: { get: (k) => _spoilsStore.get(k), set: (k, v) => _spoilsStore.set(k, v) }, character: () => characterIdOf(playerEntity),   // AUDIT WB A6's one store, reached at bank time (it is made below)
+      realm: realmSession ? { act: (o) => realmGoldAct({ ...o, session: realmSession, checkpoint: () => onlineCheckpoint() }) } : null,   // a sale the record takes with the burn
       nowMs: () => Date.now() + _sharedOffsetMs })   // SILVER-FINDS: the day's finds counted by the shared clock
     : null;
   // NOTICE1 (PROF0 10.1): this device's Notice Boards - each town's board read through a minute's cache, what has been
@@ -2212,7 +2224,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         playerEntity.bankAccounts ??= createBankAccounts(BANK_REGION_COUNT);
         const region = _questRegionIndex() ?? 0;
         const bank = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, region)] ?? null;   // EMPIRE-ACCOUNT
-        return { gold: () => totalGoldAmount(playerEntity) + Math.max(0, bank?.accountGold ?? 0), pay: (n) => payUndoable(playerEntity, n, bank), credit: (n) => addGold(playerEntity, n), region: () => region };
+        return { gold: () => totalGoldAmount(playerEntity) + Math.max(0, bank?.accountGold ?? 0), pay: (n) => payUndoable(playerEntity, n, bank), credit: (n) => addGold(playerEntity, n, 'told'), region: () => region };
       } })
     : null;
   setFirmamentBook(firmBook);
@@ -2230,9 +2242,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // MARKET-AUDIT: and its undo - exactly what it took back where it was (court.js deductGoldUndoable); a refusal's
       // `credit` of the whole cost turned letters and the bank's gold into purse coins
       pay: (n) => payUndoable(playerEntity, n, account),
-      credit: (n) => addGold(playerEntity, n),
+      credit: (n) => addGold(playerEntity, n, 'told'),
       // collected: into that region's account, the purse where there is none (realmGoldLaw creditSave's `bank`)
-      bank: (n) => { if (account) account.accountGold = (Number.isFinite(account.accountGold) ? account.accountGold : 0) + n; else addGold(playerEntity, n); },
+      bank: (n) => { if (account) account.accountGold = (Number.isFinite(account.accountGold) ? account.accountGold : 0) + n; else addGold(playerEntity, n, 'told'); },
     };
   } : null;
   const marketBook = params.has('online')
@@ -2341,7 +2353,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** PROF-SAVE (systems/online/onlineCheckpoint.js createSaveSoon): every professions act below that changes the save - the
    *  pack, the home's things, the purse or the Bank's accounts, on the service's answer - asks ONE checkpoint on the next
    *  task, as a trade saves at once; the checkpoint (onlineCheckpoint) is handed in once it is built (REALM P0.5). */
-  const saveSoon = createSaveSoon();
+  const saveSoon = bossSaves(createSaveSoon());
   // DAEDRIC-SMELT (bible/06-Systems/Professions-Arc.md section 53): AND THE BOOK'S HANDS ON THE PACK'S DEADLANDS EMBERS - the
   // pack's half of the Daedric smelt (systems/sigil/sigilBroker.js emberHands, the Broker's own law), each take saved
   carryHands.embers = emberHands(playerEntity, saveSoon.changed);
@@ -3604,7 +3616,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     deadAt: livingDeadAt,
     here: () => (playerSpawned && _mode() !== 'dungeon' ? state.worldCoords(walkMode ? player.pos : cam.pos) : null),   // AUDIT LW-II C5b: below, nowhere near a party; indoors at the building (an interior stands at its building's world matrix - a night at the inn the party lodges at is beside it)
     level: () => playerEntity.level ?? 1,
-    pay: (gold) => addGoldPieces(playerEntity, gold),
+    pay: (gold, from = 'contract') => addGoldPieces(playerEntity, gold, from),   // an escort's pay claimed by its trip (systems/livingWorld/watchedOrigin.js)
     goldItem: (n) => goldStack(n),
     online: () => params.has('online'),
     // offline the escort travels on with the caravan to its next stop: the one clock moved as a journey moves it, the
@@ -4263,12 +4275,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (act.kind === 'loot') {
       const hit = collider.surfaceHit([x, y + 0.2, z], _DOWN, WOD_LOOT_ALIGN.distance);
       const centreY = alignBillboardToGround(y, hitDistance(hit), WOD_LOOT_ALIGN.sizeY, WOD_LOOT_ALIGN.distance);
-      const lootKey = DUNGEON_LOOT_KEYS[WOD_LOOT_LOCATION_INDEX];
-      const items = generateLootItems(lootKey, { level: playerEntity.level, gender: playerEntity.gender });
-      if (seatEdicts.bountyAt(p.px, p.py)) items.push(...generateLootItems(lootKey, { level: playerEntity.level, gender: playerEntity.gender }));   // SEAT1d (Seats-Arc 7.6): a Bounty's camp yields double
-      addPileLootExtras(items, lootKey, Math.random, { locationIndex: WOD_LOOT_LOCATION_INDEX, luck: liveStat(playerEntity, 'luck'), level: playerEntity.level });   // FORAGE3: OnLootSpawned at the camp's index, a Prison's; REALM P0.4: online, the level's gold divided back
-      rollLootRarity(items, pileSource(dungeonRarityTier(WOD_LOOT_LOCATION_INDEX)), { luck: liveStat(playerEntity, 'luck') });   // LR1: every list a host mints, at its source - GenerateLoot's dungeon type
-      stampWonWeapons(items, 1);   // SIGIL1: a pile found online, its weapons' sigils rolled at the mint
+      // the camp's pile is the server's, rolled for this character at its marker; with no home, the page's own roll
+      // (loot/pileRolls.js: the matrix, twice under a Bounty, its extras at a Prison's index, the rarity, the sigils)
+      const items = stockPile(campStockSource(wodSiteOf(p, w), seatEdicts.bountyAt(p.px, p.py))) ?? campPileItems({ level: playerEntity.level, gender: playerEntity.gender, luck: liveStat(playerEntity, 'luck'), bounty: seatEdicts.bountyAt(p.px, p.py) });
       // AUDIT BRANCH (WoD) m1: PIXEL-LOCAL until the art lands. The world
       // frame moves under a recentre, and a season or road rebuild swaps
       // the build object while the terrain lives on - the pile was left
@@ -4400,7 +4409,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // is `heightAt`'s in a carved cell (above), the walls a collider bucket.
   const dwRender = deepWatersOn() ? new DeepWatersRenderer(renderer) : null;
   latchModLoaded(DEEP_WATERS_VENDOR, !!dwRender);   // AUDIT PRE-MERGE 0928 S4: the sea is built now or not at all - its fish's shelf rows answer the same (systems/deepWater/deepWatersFishItems.js)
-  if (dwRender) renderer.prepareTerrainClip();   // FAR-CLIP1: the cap's clip program, built with the mod's own at mount - not inside the first frame that draws a coast
+  if (dwRender) await terrainClipSoon(renderer);   // the cap's clip program, built once the driver has compiled it - never read while it compiles, never inside the first frame that draws a coast; the boot takes one breath here
   if (dwRender) void warmPrograms(dwRender.warmSteps());   // PERF-COMPILE1 (stutter): the mod's seven programs at idle - they were built inside the first frame that drew a coast, seven compiles in one frame; SHADER-EASE WARM-POLL: started, then built once the driver is done
   // DW-E2: GameManager.IsPlayingGame for the Deep Waters runtime's gates - no window up. The overlay slot (townTalk) is
   // made further down; the first pixels promote before it exists, so the question is late-bound (nothing is up yet).
@@ -4509,7 +4518,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   let _ohGpsName = null;   // {key, name, mapId}
   ohAbyss = oceanHoles ? createOceanHolesAbyss({
     settings: () => oceanHoles.settings,
-    maps: { get regionCount() { return maps.regionCount; }, locationCount: (r) => maps.getRegion(r)?.locationCount ?? 0, location: (r, i) => maps.getLocation(r, i) },
+    maps: { get regionCount() { return maps.regionCount; }, locationCount: (r) => maps.getRegion(r)?.locationCount ?? 0, baseLocationCount: (r) => maps.baseLocationCount(r), location: (r, i) => maps.getLocation(r, i) },
     siteLinks: (siteType, mapId) => questBridge?.machine?.getSiteLinks(siteType, mapId) ?? [],   // QuestMachine.GetSiteLinks
     isMainStoryDungeon,
     gps: {
@@ -7234,7 +7243,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** SERPENT4: a shaft of mine in its hide (arrowFlight.js boxTargets) - WeaponManager's own damage of it, to the host (AUDIT MARTIAL L2 F5: a technique's weighed and told, what the blow owes it carried - shaftOnRelayBody). */
   function serpentArrowOn(m, target) {
     const dmg = shaftOnRelayBody(m, serpentStandIn(), calculateAttackDamage(playerEntity, serpentStandIn(), { weapon: m.weapon ?? null, rolls: Math.random }));
-    if (dmg > 0) serpentHost?.handStruck?.(target, dmg);
+    serpentHost?.handShot?.(target, dmg);   // a miss too, where the game server rolls the shaft whole
   }
   /** SERPENT4: a harmful missile of mine on its hide (hostMagic.js boxMarks) - its door, the hurt counted on the stand-in and
    *  handed to the host (FIELD BUGS 2026-10-19f BOSS-DOT: out of bootWorld to scenes/gate/standInSpell.js createSerpentSpell,
@@ -7945,8 +7954,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       isOnShip: () => isOnShip(playerEntity, playerEntity.boardShipPosition ?? null, playerTravelPixel()),   // CSA-F: TransportManager.IsOnShip
     },
     ship: {
-      owns: () => ownsShip(playerEntity),
-      assign: (type) => assignShipToPlayer(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }),   // DaggerfallBankManager.AssignShipToPlayer
+      owns: () => sailsShip(playerEntity),
+      assign: (type) => lendShip(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }),   // DaggerfallBankManager.AssignShipToPlayer; through a home, the page's lent ship
       removePermanentScene: (name) => removePermanentScene(_sceneCache(), name),   // SaveLoadManager.StateManager.RemovePermanentScene (CSA-G: the lazy cache, as the add's)
     },
     entity: {
@@ -8028,7 +8037,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT REALM2 C3: off, the mod's record is carried whole from the load to every save (the switch is the player's
     // online, and a realm character's one record lost every boat at an off boot's first checkpoint); M3: and a lent ship
     // taken back as it loads, before a bank can buy it (comeSailAway.js comeSailAwayCarrier)
-    registerModSaveData(COME_SAIL_AWAY_VENDOR, comeSailAwayCarrier({ ship: { assign: (type) => assignShipToPlayer(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }), removePermanentScene: (name) => removePermanentScene(_sceneCache(), name) } }));
+    registerModSaveData(COME_SAIL_AWAY_VENDOR, comeSailAwayCarrier({ ship: { assign: (type) => lendShip(playerEntity, SHIP_TYPES[type], { addPermanentScene: shipPermanentScenes }), removePermanentScene: (name) => removePermanentScene(_sceneCache(), name) } }));
   }
   /** CSA-C: the runtime's call, as a MonoBehaviour's: an exception in it is logged and the frame goes on. */
   const csaCall = (fn) => { try { fn(); } catch (e) { console.error('[come-sail-away]', e); } };
@@ -8865,7 +8874,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       prepareHold: () => {
         // DISC10-E L3: a beast's refusal is the pack door's own (its DFU box, said there) - never a host's copy; refused, it is null
         if (!inventoryDoorReady()) return 'Inventory is still loading. Please try again.';
-        hold = makeInventoryWindow({ loot: { items: () => model.items, containerImage: () => CONTAINER_IMAGES.Chest, playerOwned: false } });
+        hold = makeInventoryWindow({ loot: { items: () => prizeMarked(model.items), containerImage: () => CONTAINER_IMAGES.Chest, playerOwned: false } });
         return hold ? null : 'The hold could not be opened.';
       },
       onClose: (reason) => { why = reason; if (reason !== 'hold' && model.raid && !model.fated()) model.fate('sail'); if (reason === 'leave') model.leave?.(); },   // a voyage's raid never waits on a window shut; AUDIT NAV1 (B11): Leave her - back to my own helm
@@ -8943,7 +8952,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     level: () => playerEntity.level ?? 1,
     gold: () => totalGoldAmount(playerEntity),
     pay: (n) => { deductGold(playerEntity, n); surfacePlayer(); },
-    credit: (n) => { addGold(playerEntity, n); surfacePlayer(); },
+    credit: (n, kind = 'trade') => { addGold(playerEntity, n, kind); surfacePlayer(); },
     say: (text, s) => townTalk.say(text, s),
     mid: (text, s) => setMidScreenText(text, s),
     notorietyOf: (crown) => naval?.notorietyOf?.(crown) ?? 0,
@@ -8951,7 +8960,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     ports: () => navalPortList(),
     seaAt: openSea,   // INLAND-PORTS (Mac, 2026-10-15: "Fix harbour seaAt too"): the open sea - a bounty's or a salvage's site, a chart's cache and a cargo's port never by a lake inland; AUDIT CAPTAIN'S SEA B10's edge is openSea's own
     waters: () => { const p = playerTravelPixel(); return etherSea && inEther(p.x, p.y) ? null : navalCrownOf(p.x, p.y, navalCapitals(), _questRegionIndex()).name; },   // ETHER-SEA: no crown's waters past the Veil
-    carrack: (price, port) => { const deed = mintDeed(4, 0, csaNewItemUid(), price); return !!titleDeed(deed, { port: { name: port.name } }); },
+    carrack: (price, port, uid = csaNewItemUid()) => { const deed = mintDeed(4, 0, uid, price); return !!titleDeed(deed, { port: { name: port.name } }); },
     stow: (hold, item) => addItem(hold, item),   // CAPT-TRADE: goods into her hold
     etherGoods: () => etherOut, town: townEcon,   // AUDIT CAPTAIN'S SEA B16: the other sea's goods listed where the captain may sail for them; SEA-TRADE: the port town's economy
   });
@@ -8963,7 +8972,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     day: () => Math.floor(worldMinutes() / 1440),
     gold: () => totalGoldAmount(playerEntity),
     pay: (n) => { deductGold(playerEntity, n); surfacePlayer(); },
-    credit: (n) => { addGold(playerEntity, n); surfacePlayer(); },
+    credit: (n) => { addGold(playerEntity, n, 'spoil'); surfacePlayer(); },
     say: (text, s) => townTalk.say(text, s),
     mid: (text, s) => setMidScreenText(text, s),
   });
@@ -9098,13 +9107,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       add: (boat, n) => { if (!boat?.Cargo?.Items) return false; addItem(boat.Cargo.Items, mintStores(n)); return true; },
     },
     crewSeed: (boat) => _crewSeedOf(boat),   // SHIP-CREW: her crew's names off the seed her living crew stands on
-    hold: (key, tier) => {
-      const items = generateLootItems(key, { level: playerEntity.level, gender: playerEntity.gender });
-      addPileLootExtras(items, key, undefined, { level: playerEntity.level });   // THE MERGE (REALM P0.4): a hold is a pile - online, the level's gold divided back
-      rollLootRarity(items, pileSource(tier), { luck: liveStat(playerEntity, 'luck') });   // LR1: every list a host mints, at its source
-      stampWonWeapons(items, 1);   // NAV-D: a hold taken online - SIGIL1's sigils rolled at the mint, as a found pile's
-      return items;
-    },
+    // a hold's lots as a pile rolls them (systems/naval/holdLots.js), its gold a prize's, claimed so (systems/prizeOrigin.js)
+    hold: (key, tier) => prizeMarked(holdLots(key, tier, { level: playerEntity.level, gender: playerEntity.gender, luck: liveStat(playerEntity, 'luck') })),
     get online() {
       if (!online || online.status !== 'open' || !isCellRoom(online.room)) return null;
       return { id: () => online?.id ?? null, peers: () => peersNear() ?? [] };
@@ -9182,8 +9186,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT SHIPYARDS L1-3: a sale the pack cannot carry as coin is paid as a letter of credit - the trade window's test
     // on the live pack and ceiling (sellProceeds), the letter at the front of the pack as the counter puts one
     credit: (n) => {
-      if (sellProceeds(n, { carriedWeightKg: carriedWeight(playerEntity), maxEncumbranceKg: entityMaxEncumbrance(playerEntity) }).kind === 'letterOfCredit') (playerEntity.items ??= []).unshift(letterOfCredit(n));
-      else addGold(playerEntity, n);
+      if (sellProceeds(n, { carriedWeightKg: carriedWeight(playerEntity), maxEncumbranceKg: entityMaxEncumbrance(playerEntity) }).kind === 'letterOfCredit') goldEarned(playerEntity, n, 'trade');
+      else addGold(playerEntity, n, 'trade');
       surfacePlayer();
     },
     canCarry: (item) => planTake(item, { bag: (playerEntity.items ??= []), entity: playerEntity, dryRun: true }).ok,   // AUDIT SHIPYARDS L1-4: the counter's carry gate
@@ -9195,7 +9199,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     day: () => Math.floor(worldMinutes() / 1440),
     changed: () => surfacePlayer(),
     cabinHolds: (uid) => modes?.cabinHolds?.(uid) ?? 0,
-    cabinSold: (uid, region) => modes?.cabinSold?.(uid, region),
+    cabinSold: (uid, region, paid) => modes?.cabinSold?.(uid, region, paid),
     passengersAboard: (boat) => csaPassengersOn(boat),
     online: () => _onlineWorldSession() && characterIdOf(playerEntity),   // CREW-SIGNED: in the shared world a hire asks the service first - AUDIT HORIZONTAL C8: as this character
   }) : null;
@@ -10461,7 +10465,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     notice: (lines) => { for (const l of lines) townTalk.say(l); },
     sound: arenaSound, drawHud: (m, o) => drawArenaHud(m, { ...o, hidden: !!o?.hidden || !hudRenderEnabled() }),   // AUDIT PRE-MERGE 1003 U8: the HUD's toggle (F10) takes the versus bar, the crowd's meter and the stands' presses with every other HUD surface (ui/hud/hud.js)
     renderer, getTexture, uploadRecordFrame,
-    pay: (g) => addGold(playerEntity, g),
+    pay: (g) => addGold(playerEntity, g, 'contract'),
     heal: arenaHeal,
     crime: () => { setCrimeCommitted(playerEntity, CRIMES.Assault); _crimeResponse(); },   // the watch for a brawler, by the street's own law
     gameMinutes: () => worldMinutes(),   // ARENA3: the season a ladder bout's points go to, the laurel, the Records page
@@ -13965,6 +13969,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  the place's own arrival instead). True once the journey arrived;
    *  nothing (falsy) when it never left. */
   let _goLeadBusy = false;   // WAGONS2 (AUDIT): fastTravelTo is waiting out GO_LEAD_MS for my riders' clients to hear `go`
+  const journeyFares = createJourneyFares(playerTravelOrigin, townTalk, () => wagonRiders);   // scenes/journeyFares.js
   async function fastTravelTo(pick, opts, computed) {
     if (worldMoveBusy()) return;   // AUDIT 68 S22: before the gold goes
     if (_traveling) return;
@@ -13974,7 +13979,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // journey that follows the owner is the party's own (`besideAt`)
     if (typeof pick.besideAt !== 'function' && wagonRiders?.seated()) { tvSay(TRAVEL_VIEW_TEXT.rider); hudFade.clearFade(); return false; }
     const wildTrip = wildTravelGate(pick.pixel, computed?.piecesCost ?? 0);   // WILD3: never into or out of the open zone; inside it, the fee and the wait
-    if (!wildTrip.ok) { hudFade.clearFade(); return false; }
+    // online the realm takes the fare from where I stand, before I leave and before my riders hear of it
+    const fare = wildTrip.ok && (await journeyFares.ask(pick, opts));
+    if (!fare) { hudFade.clearFade(); return false; }
     // HCC (AUDIT HCC H2): DaggerfallTravelPopUp.OnPreFastTravel [IL_a1d8] - the mod's ONE subscription for a
     // journey: the following team's pose is cached to ride along, or it waits at the departure with
     // FollowFastTravel off. Before `_traveling` rises (the runtime's ready() reads it) and before the gold goes.
@@ -14005,11 +14012,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // DeductFastTravelGold (:469-473): the inn nights come out of
       // COIN, and only what is left may be paid with a letter of
       // credit - "Taverns only accept gold pieces".
-      const payFare = () => {
-        deductGoldPieces(playerEntity, computed.piecesCost ?? 0);
-        deductGold(playerEntity, computed.totalCost - (computed.piecesCost ?? 0));
-      };
-      if (!partyArrival) payFare();
+      if (!partyArrival) journeyFares.pay(fare, computed);
       wildTravelPaid(wildTrip);   // WILD3: the mountain road's fee, and its ten minutes begin
       // WA1: RaiseOnPreFastTravelEvent (DaggerfallTravelPopUp.cs:328) - after DeductFastTravelGold, before the teleport:
       // Warm Ashes' OnPreFastTravel reads the journey's ocean pixels and the ship toggle
@@ -14095,12 +14098,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         });
         if (departure.boat) csaAboard.board(departure.boat, CSA_ABOARD_GRACE);
         hudFade.clearFade();
-        townTalk.say(PARTY_ARRIVAL_TEXT.returned);
+        journeyFares.back(fare, PARTY_ARRIVAL_TEXT.returned);   // the realm's fare asked back (scenes/journeyFares.js)
         if (!(error instanceof PartyArrivalUnavailable)) console.warn('[party-travel] arrival failed:', error);
         return false;
       }
       if (partyArrival) {
-        payFare();
+        journeyFares.pay(fare, computed);
         const boat = [...csa.peerBoats, ...csa.boats].find((b) => typeof beside?.groundKey === 'string'
           && beside.groundKey.startsWith(`csaBoat:${csaBoatId(b)}:`));
         if (boat) csaAboard.board(boat, CSA_ABOARD_GRACE);
@@ -14362,7 +14365,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   function arenaRefund(gold) {
     playerEntity.bankAccounts ??= createBankAccounts(BANK_REGION_COUNT);
     const a = playerEntity.bankAccounts[goldRegion(playerEntity.bankAccounts, ARENA_REGION)] ?? null;
-    if (a) a.accountGold = (Number.isFinite(a.accountGold) ? a.accountGold : 0) + gold; else addGold(playerEntity, gold);
+    if (a) a.accountGold = (Number.isFinite(a.accountGold) ? a.accountGold : 0) + gold; else addGold(playerEntity, gold, 'told');
   }
   function moveArenaDeed() {
     try {
@@ -14436,9 +14439,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       return null;
     }
   }
-  /** FIELD BUGS 2026-10-04d KNIGHT-HOUSE: THE HOUSE AN ORDER HAS JUST GIVEN, HELD (scenes/worldModes.js holdGrantedHouse) -
-   *  once the checkpoint carrying its deed has landed, since the service reads the deed off the record. */
-  async function holdGrantedDeed({ region, mapId, buildingKey }) {
+  /** An order's house held (scenes/orderHouseHost.js): through a home the lent record takes the deed with the hold, else once the checkpoint carrying it landed. */
+  async function holdGrantedDeed({ region, mapId, buildingKey, location = '' }) {
+    if (onlineHomes && realmSession?.home) return realmGoldAct({ session: realmSession, checkpoint: () => onlineCheckpoint(), call: (realm) => onlineHomes.holdDeed({ region, mapId, buildingKey, layout: homeClaimLayout(mapId), location, realm }) });
     if (!onlineHomes || !checkpointLanded(await onlineCheckpointLanded())) return { ok: false, error: 'offline' };   // no record holds it yet: the next boot holds it
     return onlineHomes.holdDeed({ region, mapId, buildingKey, layout: homeClaimLayout(mapId) });
   }
@@ -16745,17 +16748,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  first: the service reads the person off it. A refusal the network made is asked again, twice. */
   async function realmCreateLegacy(io) {
     await legacyRealmLine?.flush();
-    const fam = legacyHost?.family ?? null;
-    const me = legacyHost?.current() ?? null;
-    const born = fam && me && legacyOn() ? { lineage: fam.id, person: me.id } : null;
+    const born = legacyHost?.realmMember() ?? null;
     // AUDIT LEGACY III O2/P1: THE LINE STANDS AT THE REALM FIRST - the service reads the person off it. One the network
     // kept is asked again, twice; one the realm refused is the reason the door says (its own word, never the birth's
     // "they cannot take up the line" for a person the realm was never shown)
-    for (let i = 0; born && legacyRealmLine?.unwrittenOf(fam.id) && !legacyRealmLine.refusalOf(fam.id) && i < 2; i++) {
+    for (let i = 0; born && legacyRealmLine?.unwrittenOf(born.lineage) && !legacyRealmLine.refusalOf(born.lineage) && i < 2; i++) {
       await new Promise((r) => { setTimeout(r, 2000 * (i + 1)); });
       await legacyRealmLine.flush();
     }
-    const unwritten = born ? legacyRealmLine?.unwrittenOf(fam.id) ?? null : null;
+    const unwritten = born ? legacyRealmLine?.unwrittenOf(born.lineage) ?? null : null;
     if (unwritten) return { ok: false, error: unwritten };
     let made = null;
     for (let i = 0; i < 3; i++) {
@@ -17842,7 +17843,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // PLUS letters of credit - which is what deductGold then spends.
     getTotalGold: () => totalGoldAmount(playerEntity),
     deductGold: (n) => deductGold(playerEntity, n),
-    addGold: (n) => addGold(playerEntity, n),
+    addGold: (n, q) => addGold(playerEntity, n, questGold(n, q)),
     addHUDText: (t) => townTalk.say(t),
     // The tokens arrive ALREADY expanded and already chunked - the
     // read moved back to queue time where Quest.cs:785 does it.
@@ -17933,7 +17934,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const i = _heldItemIndex(dfItem);
       if (i < 0) return;
       if (isEquipped(items[i])) unequipSlot(playerEntity, items[i].equipSlot);
-      items.splice(i, 1);
+      packPut(items.splice(i, 1)[0]);   // told to its home as put down, so a quest that hands it back hands back the character's own
       surfacePlayer();
     },
     playerHasItem: (dfItem) => _heldItemIndex(dfItem, false) >= 0,   // HEART-KEPT: Contains(DaggerfallUnityItem) - a heart taken off a body stays the player's
@@ -17948,7 +17949,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         const it = items[i];
         if (!(it.questItem && it.questUID === uid && it.questSymbol?.name === res.symbol?.name)) continue;
         if (isEquipped(it)) unequipSlot(playerEntity, it.equipSlot);
-        items.splice(i, 1);
+        packPut(items.splice(i, 1)[0]);   // told to its home as put down: the reward's window offers this piece back
       }
       surfacePlayer();
     },
@@ -18058,9 +18059,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // WA1: the mod's reaches into GameManager and DaggerfallBankManager, answered by this host (systems/warmAshesShips.js)
   setWarmAshesHost({
     random: Math.random,   // UnityEngine.Random.Range - THE ENGINE-PRNG RULE
-    ownsShip: () => ownsShip(playerEntity),
-    assignShip: (shipType) => assignShipToPlayer(playerEntity, shipType, { addPermanentScene: shipPermanentScenes }),
-    resetShip: () => resetShip(playerEntity),
+    ownsShip: () => sailsShip(playerEntity),
+    assignShip: (shipType) => lendShip(playerEntity, shipType, { addPermanentScene: shipPermanentScenes }),
+    resetShip: () => returnLentShip(playerEntity),
     getQuest: (name, factionId) => waRaidQuest(name, factionId),   // AUDIT NAV1 (B2): the raid, parsed where its places stand
     startQuest: (quest) => questBridge.machine.startQuestImmediate(quest),
     setTransportModeShip: () => shipTransportMode(),
@@ -18125,7 +18126,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // instances too (QuestMachine.cs:867-881's default, which both DFU
   // call sites take); GetAllActiveQuests excludes them (:849-859).
   setRacialQuestHost({
-    startQuest: (name) => questBridge.machine.startQuestByName(name),
+    startQuest: (name) => questBridge.machine.startByNameOwed(name),
     startQuestObject: (q) => questBridge.machine.startQuestImmediate(q),
     findQuests: (name) => [...questBridge.machine.quests.values()].filter((q) => q.questName === name),
     activeQuestNames: () => [...questBridge.machine.quests.values()].filter((q) => !q.questComplete && !q.questTombstoned).map((q) => q.questName), // REST8: the curse arms' idle check (racialArmIdle)
@@ -18853,7 +18854,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       playerEntity.fatigue = maxFatigue(playerEntity);
       playerEntity.magicka = playerEntity.maxMagicka ?? playerEntity.magicka;
       surfacePlayer();
-      say('Healed.');
+      say(staffHealed() ?? 'Healed.');   // and the game server that counts this health is told, so it takes none of it back
       return;
     }
     if (c.cmd === 'pos') {
@@ -19029,8 +19030,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     beat: () => heartbeat.beat(),
     visible: () => globalThis.document?.visibilityState !== 'hidden',
   });
-  // the town's board, read where and while the town panel's frame finds the player in a town (AUDIT FB1029g P3: indoors too)
-  if (noticeBook) heartbeat.add('board', noticeBook.heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS)));
   /** QUEST-PARTY (2026-09-26, Mac: "Party shares them"): THE PARTY'S LAW FOR A POOL'S QUEST FOES - one home for the
    *  open air's pool (onlineStart) and each building's (worldModes' interior pool, QUEST-PARTY phase 3b). A quest shared
    *  with the party streams its foes to the party, a member stands a party peer's, a peer's blow and a quest foe's hunt
@@ -19961,7 +19960,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
           // GUILD-LETTER (FIELD BUGS 2026-09-30): a withdrawal the pack cannot carry as coin is paid as a letter of credit -
           // the trade window's test on the live pack and ceiling (sellProceeds; the bank's weight gate reads the same two),
           // and the letter the service writes on a realm record, at the front of the pack as the game puts one
-          credit: (n, { letter = false } = {}) => { if (letter) (playerEntity.items ??= []).unshift(realmLetterOfCredit(n)); else addGold(playerEntity, n); },
+          credit: (n, { letter = false } = {}) => { if (letter) (playerEntity.items ??= []).unshift(realmLetterOfCredit(n)); else addGold(playerEntity, n, 'told'); },
           paper: (n) => sellProceeds(n, { carriedWeightKg: carriedWeight(playerEntity), maxEncumbranceKg: entityMaxEncumbrance(playerEntity) }).kind === 'letterOfCredit',
           region: () => _questRegionIndex() ?? 0,   // REALM P2.2: the account the record pays from is this one
         };
@@ -20328,10 +20327,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const a = withoutFirmament(playerEntity, () => duelAttackerOf(playerEntity, weapon, weaponRig?.playerWeapon?.wraps, to)), w = duelWeaponOf(weapon), sw = duelSwingOf(swing);
     const at = drawMs > 0 ? { at: Math.min(60000, Math.trunc(drawMs)) } : {};
     const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));
-    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); return true; }
-    const n = duelMgr.blow('strike', { by, p: campToWire(player.feetAt()), d: Math.trunc(r.dmg), ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at });
-    if (n) { _duelSent.set(n, { kind: 'strike', weapon }); _duelLastWeapon = weapon ?? null; if (_duelSent.size > 64) _duelSent.delete(_duelSent.keys().next().value); }
-    return !!n;
+    // A miss goes to the referee too, as a blow of 0: the swing connected, and the page's skills count it.
+    const miss = !(r.dmg > 0);
+    if (miss) reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false });
+    const n = duelMgr.blow('strike', { by, p: campToWire(player.feetAt()), d: miss ? 0 : Math.trunc(r.dmg), ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at });
+    if (n && !miss) { _duelSent.set(n, { kind: 'strike', weapon }); _duelLastWeapon = weapon ?? null; if (_duelSent.size > 64) _duelSent.delete(_duelSent.keys().next().value); }
+    return miss || !!n;
   };
   /** My spell reached my opponent (the cast engine's duel marks, scenes/hostMagic.js): INT8 - its harm counted on the
    *  neutral stand-in (combat/siegeCombat.js siegeSpellNumbers, a siege's way - AUDIT C&C H5), to the referee as a cast. */
@@ -20410,10 +20411,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (!to || !battle?.active() || !battle.foes().includes(to)) return wildStrikeOut(to, by, weapon, swing, drawMs, { off });   // WILD1: not the battle's - perhaps a fair player of the open zone's
     const a = withoutFirmament(playerEntity, () => duelAttackerOf(playerEntity, weapon, weaponRig?.playerWeapon?.wraps, to)), w = duelWeaponOf(weapon), sw = duelSwingOf(swing);
     const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...(drawMs > 0 ? { at: Math.min(60000, Math.trunc(drawMs)) } : {}), ...(off ? { off } : {}) }, duelStandIn(playerEntity));
-    if (r.dmg > 0) {
-      const held = weapon ? (composeLook(playerEntity)?.items ?? []).find((i) => i?.group === 'Weapons' && i.templateIndex === weapon.templateIndex) ?? null : null;
-      battle.blow(to, { w: weapon ? weapon.templateIndex : -1, m: held?.material ?? 0, d: r.dmg, r: siegeBlowKind(by) });
-    }
+    // A miss goes to the referee too, as a blow of 0, as a duel's does.
+    const held = weapon ? (composeLook(playerEntity)?.items ?? []).find((i) => i?.group === 'Weapons' && i.templateIndex === weapon.templateIndex) ?? null : null;
+    battle.blow(to, { w: weapon ? weapon.templateIndex : -1, m: held?.material ?? 0, d: r.dmg > 0 ? r.dmg : 0, r: siegeBlowKind(by), way: sw, off });
     return true;
   };
   /** AUDIT-SEATS G5: a battle's foes' bodies (the Royal Tourney's bout's one, or a siege's other side), named - [] outside
@@ -20447,7 +20447,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const siegeSpellOut = (peerId, sp) => {
     if (!siegeSession?.isFoe(peerId)) return wildSpellOut(peerId, sp);   // WILD1: not the siege's - perhaps a fair player of the open zone's
     const { harm } = withoutFirmament(playerEntity, () => siegeSpellNumbers(sp, Math.max(1, Math.trunc(playerEntity.level || 1)), duelStandIn(), playerEntity));
-    return harm > 0 && siegeSession.cast(peerId, siegeCastClamp(harm, false), false, pvpSpellElement(sp));
+    return harm > 0 && siegeSession.cast(peerId, siegeCastClamp(harm, false), false, pvpSpellElement(sp), sp, playerEntity.spells);
   };
   /** AUDIT-SEATS G5: A GIFT OF MINE ON A SIEGE'S SIDE-MATE - its Heal Health, counted as the mate's own client would land
    *  it, to the referee as a heal (the referee holds the mate's vitality; ALLY-CAST's frame would heal their save). False
@@ -20986,10 +20986,13 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const a = withoutFirmament(playerEntity, () => duelAttackerOf(playerEntity, weapon, weaponRig?.playerWeapon?.wraps, to)), w = duelWeaponOf(weapon), sw = duelSwingOf(swing);
     const at = { relayCut: true, ...(drawMs > 0 ? { at: Math.min(60000, Math.trunc(drawMs)) } : {}) };   // BOW-FAST: the zone referee cuts a quick shaft
     const r = resolveDuelStrike({ by, a, ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at, ...(off ? { off } : {}) }, duelStandIn(playerEntity));
-    if (!(r.dmg > 0)) { reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false }); zoneWatchCall(); return true; }
-    const n = wildFight.blow(to, 'strike', { by, p: campToWire(player.feetAt()), d: Math.trunc(r.dmg), ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at });
-    if (n) { _wildLastWeapon = weapon ?? null; zoneWatchCall(); }
-    return !!n;
+    // A miss goes to the referee too, as a blow of 0, as a duel's does.
+    const miss = !(r.dmg > 0);
+    if (miss) reportPlayerAttack({ hit: false, damage: 0, critical: false, backstab: false, ineffective: false });
+    const n = wildFight.blow(to, 'strike', { by, p: campToWire(player.feetAt()), d: miss ? 0 : Math.trunc(r.dmg), ...(w ? { w } : {}), ...(sw ? { sw } : {}), ...at });
+    if (n && !miss) _wildLastWeapon = weapon ?? null;
+    if (n || miss) zoneWatchCall();
+    return miss || !!n;
   };
   /** My harmful spell met a fair player (the cast engine's marks): INT9 - its harm counted on the neutral stand-in
    *  (combat/siegeCombat.js siegeSpellNumbers, a siege's way), to the referee as a cast (it clips, and bounds the rate). */
@@ -21558,7 +21561,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     mine: (rec) => remainsMine(rec, wildSelf(social, appStorage()), online?.id ?? null, _wildMine?.r ?? null),   // WILD-REMAINS-LOSS: by the fallen's account, never by who carried the deposit
     pack: () => (playerEntity.items ??= []),
     mint: (list) => validLootList(list),
-    addItem: (list, item) => (isGoldPieces(item) ? addGoldPieces(playerEntity, item.stackCount ?? 1) : addItem(list, item)),   // WILD GOLD: coin goes to the purse
+    addItem: (list, item) => (isGoldPieces(item) ? addGoldPieces(playerEntity, item.stackCount ?? 1, 'told') : addItem(list, item)),   // WILD GOLD: coin goes to the purse
     unpurse: (n) => { const h = playerEntity.goldPieces ?? 0; const t = Math.min(h, n); playerEntity.goldPieces = h - t; return t; },   // WILD GOLD: a take the window already put in the purse
     stacksWith: (a, b) => stacksWith(a, b),
     unequip: (item) => { if (isEquipped(item)) unequipItem(playerEntity, item); },
@@ -21881,7 +21884,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  dungeon context's door as any foe's blow is. */
   /** WB5: a spoil into the pack - the gold to the purse, an item to the items (the one door the spew, the gather and
    *  a crash's recovery all take). */
-  const takeSpoil = (p) => { if (p.kind === 'gold') addGoldPieces(playerEntity, p.gold); else if (p.item) addItem(playerEntity.items, p.item); };
+  const takeSpoil = (p) => { if (p.kind === 'gold') addGoldPieces(playerEntity, p.gold, spoilGold(p)); else if (p.item) addItem(playerEntity.items, p.item); };
   /** WB12c: a breach's spoil into the pack - and the first ember brings On the Burning Doors (systems/breachBook.js).
    *  SERPENT-SET: a serpent's hoard pays the gate's embers too, and takes its spoils by this door - a first ember won at
    *  sea brings the book as a breach's does. */
@@ -21980,7 +21983,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   function grantSpoilsOutside(r) {
     const c = readReceipt(r);
     if (!c || !spoilsPool || modes?.gateArenaDay?.() === c.d) return;
-    spoilsLock(() => spoilsPool.grant({ day: c.d, seed: c.c, level: spoilsLevel(playerEntity.level ?? 1, c.l), acct: c.s, claims: c, text: c.x === 'rite' ? SPOILS_TEXT.rite : SPOILS_TEXT.granted }))   // AUDIT WBX S2: never past the level the fight admitted; WB12d: the rite's ember
+    spoilsLock(() => servedGrant(spoilsPool, 'gate', r, { day: c.d, seed: c.c, level: spoilsLevel(playerEntity.level ?? 1, c.l), acct: c.s, claims: c, text: c.x === 'rite' ? SPOILS_TEXT.rite : SPOILS_TEXT.granted }))   // AUDIT WBX S2: never past the level the fight admitted; WB12d: the rite's ember
       .catch((e) => console.warn('[gate] spoils', e?.message ?? e));
   }
   /** RAID4b: A TOWN'S THANKS, off a receipt the relay signed at the cleanse - AUDIT RAID R4: given when the account
@@ -21991,9 +21994,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   function grantRaidSpoils(entry) {
     const c = readRaidReceipt(entry?.r);
     if (!c) return;
-    const level = Math.max(1, Math.floor(Number(entry.lv) || playerEntity.level || 1));
-    spoilsLock(() => raidSpoils.grant({ day: raidSpoilsDay(c.w), acct: c.s, roll: () => raidSpoilsList(c.c, level, c.y, typeof entry.hd === 'boolean' ? entry.hd : raidWasHeld(c.w)), text: RAID_SPOILS_TEXT.granted,
-      owner: entry.ch, kept: RAID_SPOILS_TEXT.kept(entry.nm) }))   // AUDIT WORLD-EVENTS L3-14: held as the receipt came, for the character that fought (`hd`)
+    const level = Math.max(1, Math.floor(Number(entry.lv) || playerEntity.level || 1)), held = typeof entry.hd === 'boolean' ? entry.hd : raidWasHeld(c.w);
+    spoilsLock(() => servedGrant(raidSpoils, 'raid', entry.r, { day: raidSpoilsDay(c.w), acct: c.s, roll: () => raidSpoilsList(c.c, level, c.y, held), text: RAID_SPOILS_TEXT.granted,
+      owner: entry.ch, kept: RAID_SPOILS_TEXT.kept(entry.nm) }, held))   // AUDIT WORLD-EVENTS L3-14: held as the receipt came, for the character that fought (`hd`)
       .catch((e) => console.warn('[raid] spoils', e?.message ?? e));
   }
   /** SERPENT1: THE OLD COIL'S HOARD, off a receipt the relay signed at the kill - given when the account service says
@@ -22010,18 +22013,18 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT SD II (L1 F4, L5 C2): a receipt for the Hour I stand in waits for its throw WHICHEVER link handed it - the
     // hub's (my realm's socket blinking at the kill) went straight into the pack, and the floor then said "No spoils"
     if (modes?.sdRealmSlot?.() === c.d) { _sdReceipts.set(c.d, r); return; }
-    grantSdSpoils(c);
+    grantSdSpoils(c, r);
   }
   /** Its spoils straight into the pack - once a receipt and account (the pool refuses one already thrown or given). */
-  function grantSdSpoils(c) {
+  function grantSdSpoils(c, r) {
     const level = spoilsLevel(playerEntity.level ?? 1, c.l);
-    spoilsLock(() => sdSpoilsPool.grant({ day: sdSpoilsDay(c.d), acct: c.s, roll: () => sdSpoilsList(c.c, level), text: SD_SPOILS_TEXT.granted }))
+    spoilsLock(() => servedGrant(sdSpoilsPool, 'sd', r, { day: sdSpoilsDay(c.d), acct: c.s, roll: () => sdSpoilsList(c.c, level), text: SD_SPOILS_TEXT.granted }))
       .catch((e) => console.warn('[sd] spoils', e?.message ?? e));
   }
   /** AUDIT SD: OUT OF THE REALM, a receipt kept for a burst that never came (left before it - the way back, a death, the
    *  Hour's end) is its spoils straight into the pack, not a week's wait for the hub's next hello. */
   function sdReceiptsLeft() {
-    for (const r of _sdReceipts.values()) { const c = readSdReceipt(r); if (c) grantSdSpoils(c); }
+    for (const r of _sdReceipts.values()) { const c = readSdReceipt(r); if (c) grantSdSpoils(c, r); }
     _sdReceipts.clear();
   }
   function grantSerpentSpoils(entry) {
@@ -22031,7 +22034,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const level = spoilsLevel(entry.ch === characterIdOf(playerEntity) ? playerEntity.level ?? 1 : Number(entry.lv) || c.l || 1, c.l);
     // AUDIT SERPENT D6: its promise is the carrier's - a grant that fails leaves the receipt unsettled, asked again
     const boss = serpentBossById(c.b);
-    return spoilsLock(() => serpentSpoils.grant({ day: serpentSpoilsDay(c.d), acct: c.s, roll: () => serpentSpoilsList(c.c, level, c.x), text: SERPENT_SPOILS_TEXT.granted(boss),
+    return spoilsLock(() => servedGrant(serpentSpoils, 'serpent', entry.r, { day: serpentSpoilsDay(c.d), acct: c.s, roll: () => serpentSpoilsList(c.c, level, c.x), text: SERPENT_SPOILS_TEXT.granted(boss),
       owner: entry.ch, kept: SERPENT_SPOILS_TEXT.kept(entry.nm, boss) }));
   }
   /** WB5: THE CRASH'S DOOR (scenes/spoilsPool.js recoverSpoils) - asked once for each character that stands up in this
@@ -22230,7 +22233,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       peerAt: (sub) => egPeers().find((q) => q.sub === sub)?.pos ?? null,   // EG-FULL: a tether's far end on a companion
     }),
     peers: () => egPeers(),   // EG-FULL: the witness's eye follows a living companion
-    paid: (c, d) => egSpoilsPaid(c, d),   // EG-E: what a Redoubt paid - its spoils, its Marks and deed
+    paid: (c, d, r) => egSpoilsPaid(c, d, r),   // EG-E: what a Redoubt paid - its spoils, its Marks and deed; `r` the receipt the home rolls them by
     redoubt: () => spireRedoubtTaken(),   // EG15: a Redoubt taken - every death save held to it recovers (Elite-Gates.md section 15)
     board: () => egBoardDoor(),   // EG-E2: `/breach board` - EG-ZM: through the boards' one door
     accountOf: (id) => social?.accountOfPeer?.(id) ?? null,   // EG-ZP (Elite-Gates.md section 15): a heal word's healer by account - its Lifeline (the company is my party, as egPeers reads it)
@@ -22299,10 +22302,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  AUDIT EG III (section 16.3): an END's claim (`q` 'x') opens its Reliquaries - those the service answered (`rl`), each a
    *  roll at its Redoubt's depth off the seed the end's claim answered (systems/eliteGates/egSpoils.js egReliquaryGrant), straight into the pack
    *  through the same pool, once an end and account. */
-  function egSpoilsPaid(c, d) {
+  function egSpoilsPaid(c, d, r) {
     if (c?.q === 'x') {
       const g = egReliquaryGrant(c, d, spoilsLevel(playerEntity.level ?? 1, c.l));
-      if (g) spoilsLock(() => sdSpoilsPool.grant({ day: g.day, acct: c.s, roll: g.roll, text: g.text })).catch((e) => console.warn('[eg] reliquaries', e?.message ?? e));
+      if (g) spoilsLock(() => servedGrant(sdSpoilsPool, 'eg', r, { day: g.day, acct: c.s, roll: g.roll, text: g.text })).catch((e) => console.warn('[eg] reliquaries', e?.message ?? e));
       return;
     }
     if (!c || !Number.isSafeInteger(c.c) || !Number.isSafeInteger(c.w)) return;
@@ -22316,10 +22319,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const at = egClient?.beaconAt?.(c.h) ?? null;
     if (at) {
       const f = player.feetAt(), bearing = Math.atan2(f[0] - at.at[0], f[2] - at.at[2]);
-      if (sdSpoilsPool.spew({ day, seed, level, at: at.at, bearing, acct: c.s, keep: at.keep, roll })) chatNotice(goldOnly ? text : EG_SPOILS_TEXT.spilled);
+      spoilsLock(() => servedSpoils('eg', r, roll).then((got) => got && sdSpoilsPool.spew({ day, seed, level, at: at.at, bearing, acct: c.s, keep: at.keep, roll: got }) && chatNotice(goldOnly ? text : EG_SPOILS_TEXT.spilled))).catch((e) => console.warn('[eg] spoils', e?.message ?? e));   // the home's roll, thrown once it answers
       return;
     }
-    spoilsLock(() => sdSpoilsPool.grant({ day, acct: c.s, roll, text })).catch((e) => console.warn('[eg] spoils', e?.message ?? e));
+    spoilsLock(() => servedGrant(sdSpoilsPool, 'eg', r, { day, acct: c.s, roll, text })).catch((e) => console.warn('[eg] spoils', e?.message ?? e));
   }
   /** The host frame's breach lines, out of it (PERF-V8): with no online frame the breach's fight and tracker put away (EG-H2:
    *  the court's law in a breach is the made level's - the frame's one setCourtRules). */
@@ -23582,10 +23585,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const rows = [`Mend your ${wagonWord(w)} for ${price} gold?`, ...(away ? ['It is not here. The wright goes out to where it lies.'] : [])];
     townTalk.showOverlay(new YesNoBoxWindow({ rows, onYes: () => {
       if (totalGoldAmount(playerEntity) < price) { townTalk.say(WAGON_UPKEEP_TEXT.poor(price)); return; }
-      deductGold(playerEntity, price);
-      mendWagon(w);
-      _hccDirty = true;
-      townTalk.say(WAGON_UPKEEP_TEXT.mended(wagonWord(w), price));
+      // paid, then mended: through the home the act's yes (systems/wagon/yardMend.js)
+      void yardMend(playerEntity, w, price, () => { _hccDirty = true; }).then((r) => townTalk.say(r.ok ? WAGON_UPKEEP_TEXT.mended(wagonWord(w), price) : r.text));
     } }));
     return true;
   }
@@ -24351,7 +24352,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     _nightWatch.keep(others);   // AUDIT REST II P2: a mate who left the party is a first sight when they come back
     for (const m of others) {
       const at = stampOf(m.p?.restStartedAt, now);
-      if (!_nightWatch.moved(m.acct, !!m.p, at, now, isNightStamp, () => nightDue(playerEntity, ownMinutes()))) continue;   // AUDIT REST F7: a night's, never an older build's open - AUDIT REST II: over the mark, once a minute, the mark asked last - AUDIT REST III C1: a night my clock owes me inside the minute
+      if (!_nightWatch.moved(m.acct, !!m.p, at, now, isNightStamp, () => nightOpen(playerEntity, ownMinutes()))) continue;   // AUDIT REST F7: a night's, never an older build's open - AUDIT REST II: over the mark, once a minute, the mark asked last - AUDIT REST III C1: a night my clock owes me inside the minute
       const present = memberPresent(m);
       const dead = playerEntity.health <= 0 || !!modes?.deathUp?.();
       const act = carriedNightAction({
@@ -24373,7 +24374,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const sleepCarriedNight = (name, theirs) => {
     const bag = hostRestDeps();
     if (!bag?.restCampNight) return;
-    const night = nightDue(playerEntity, ownMinutes());
+    const night = nightOpen(playerEntity, ownMinutes());
     let r = null;
     // AUDIT REST-PARTY: by their fire, not on the ground beside it; CAMP-ROLL: the carried night's one sequence
     // (scenes/shared.js restCampNight - the kind read, the override, the open, the night, its rolls quiet), the rest
@@ -25244,9 +25245,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // (HOUSES-3): it waits while the region holds three others
       const deed = (mine ?? theirs).deed === true;
       if (deed && !regionDeedOf(playerEntity.houses, row.regionIndex | 0, row.mapId, row.buildingKey) && regionHousesFull(playerEntity.houses, row.regionIndex | 0)) return 'waits';
-      if (!mine) {
-        const r = await homesApi.inherit({ mapId: row.mapId >>> 0, buildingKey: row.buildingKey | 0, character: me, from });
-        if (!r?.ok) { if (r?.error === 'no-home') return 'gone'; throw new Error(r?.error ?? 'offline'); }
+      // through a home the deed is the server's: the heir's lent record takes it with the row, and asks again if it lost it
+      const lent = deed && realmSession.home;
+      if (!mine || lent) {
+        const ask = (realm) => homesApi.inherit({ mapId: row.mapId >>> 0, buildingKey: row.buildingKey | 0, character: me, from, realm, location: row.location ?? '' });
+        const r = lent ? await realmGoldAct({ session: realmSession, checkpoint: () => onlineCheckpoint(), call: ask }) : await ask(null);
+        if (!r?.ok) { if (r?.error === 'no-home' || r?.error === 'home-full') return r.error === 'no-home' ? 'gone' : 'waits'; throw new Error(r?.error ?? 'offline'); }
       }
       // what they kept in it is their record's (the owner's storage is the owner's save - HOME1)
       const rec = await realmFetch(realmIoNow(), from);
@@ -25579,6 +25583,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     openBounty: (town) => bountyHost?.openBoard(town) ?? false,
     anchor: classicCompassAnchor,   // AUDIT FB1029g P6, P13: on the classic skin, the compass's corner
   });
+  // the town's board, read where and while the town panel's frame finds the player in a town (AUDIT FB1029g P3: indoors too)
+  if (noticeBook) heartbeat.add('board', noticeBook.heartbeatPart(() => townPanel.boardTown(FRAME_LIVE_MS), townPanel.boardPlaceReader(FRAME_LIVE_MS)));
   const partyMarkers = () => (social?.others() ?? [])
     .filter((m) => !!m.p)
     .map((m) => ({
@@ -27701,7 +27707,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // AUDIT WD3 B1: online, a town mod of the room's whose pack did not load here - this client's towns are not the room's
     homeTownsMissing: () => homeLayoutsOnline && worldDataPacksMissing().length > 0,
     hearHomeLayouts,
-    holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service
+    holdRealmDeed: onlineHomes ? (d) => holdGrantedDeed(d) : null, deedLent: () => !!(onlineHomes && realmSession?.home),   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: an order's house, held by the service; through a home, the deed with it
     marks: marksBook,   // MARKS1: the Bank of the Empire's Marks, online
     saveSoon: () => saveSoon.changed(),   // PROF-SAVE: a Marks sale's gold in the Bank's account saved soon
     homeDecor,   // DECOR1c: an online home's placed pieces (null offline - the house's and the ship's are the save's)
@@ -28025,6 +28031,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     },
   });
   wireOwnerClock([exteriorFoes, cityGuards], modes, () => online?.status === 'open' && online.othersHere > 0);   // OWNER-CLOCK (scenes/ownerCatchUp.js): while anyone else is in my room (on the street the 16-pixel cell, wider than the 3 pixels my foes frames are fanned across) the street's foes take my clamped frame in FOE-CATCHUP's steps - my player's pace, never past it - and every step of mine is marked on the clock my foes frames carry; HOST-CLOCK: the watch with them (its brains already ran on the street's clock), the mode machine's frames the catch-up's, and a building's and a dungeon's foes through the same page's catch-up from their own hosts
+  startGsShadowHost(player, () => online, modes, undefined, campToWire);   // ?gs=, or the game server the relay names: it shadows this motor's movement and the level's doors, and in a cell it says where the body stands in the world's frame
   // AT2: AMBIENT TEXT CLAIMS ITS HOST. The mod is one GameObject made
   // at load and never destroyed (systems/ambientText.js), so the slot
   // holds STATE - the pace and the no-repeat index - across every door
@@ -28107,9 +28114,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   }
   _bootLoaded = true; if (testRoomOffline) townTalk.say(TEST_ROOM_OFFLINE_TEXT);   // HOTFIX 1003d: the boot's character loaded (moveArenaHomesOnline waits for it)   // AUDIT SET D4: said once the world stands, the character loaded
   if (realmRefused) townTalk.say(REALM_OFFLINE_TEXT);   // REALM P1.3: an online boot with no realm character plays offline, and says so
-  if (realmBoot?.restored && realmBoot.missed) townTalk.say(REALM_RESTORED_TEXT);   // RESCUE-SAVE: the device's copy of a save the realm refused or never answered, played on (AUDIT A8: an ordinary close's, silently)
-  if (realmBoot?.stranded) townTalk.say(realmStrandedText());   // STRANDED: a copy behind the record, set aside rather than deleted (realmSaves.js)
-  if (releveled) townTalk.say(LEVELING_CROSS_LINE.switched);   // LEVEL-ONLINE-3: the switch, said once the world stands
+  if (realmBoot?.restored && realmBoot.missed) townTalk.say(realmRestoredText(realmBoot));   // the device's copy of a save the realm refused or never answered, played on (an ordinary close's, silently)
+  if (realmBoot?.stranded) townTalk.say(realmStrandedText());   // a copy behind the record, set aside rather than deleted (realmSaves.js)
+  if (releveled) townTalk.say(LEVELING_CROSS_LINE.switched);   // the switch, said once the world stands
   for (const line of reclaimLines(realmGiven)) townTalk.say(line);   // RESTORE: what came back, said once the world stands
   for (const line of loanAmnestyLines(loansForgiven)) townTalk.say(line);   // LOAN-AMNESTY: said once the world stands
   for (const line of empireAccountLines(empireFolded)) townTalk.say(line);   // EMPIRE-ACCOUNT: said once the world stands
@@ -32506,7 +32513,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
         // OW-RAIN (Mac: "it stops raining (you can still hear it) ... when you move on the overworld map"): the Overworld's
         // click is a Travel Options journey, whose DisableWeatherAndSound stood the particles down while the rain loop
         // played on - but the Overworld's journey is SEEN, the world going on under it, so what falls keeps falling there
-        precip.setShelters?.(modes?.buildingBoxes?.() ?? [], wxEye32);   // no fall under a roof
+        precip.setShelters?.(() => modes?.buildingBoxes?.() ?? [], wxEye32);   // no fall under a roof
         if ((!_travelWeatherOff || tvf) && !_dwPrecipOff) {
           precip.drawFall(precipShown, proj, view, wxEye32, camRight, now / 1000);   // PRECIP1: at the air's snow share
           renderer.markForeignPass();   // EV6: so did the rain

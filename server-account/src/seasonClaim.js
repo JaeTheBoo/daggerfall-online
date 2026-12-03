@@ -8,6 +8,9 @@
 // asked again with the same id is a yes again, and any other ask that day is `taken`.
 import { utcDay } from '../../src/net/marksLaw.js';
 import { passSeasonAt, passStageAt } from '../../src/net/battlePassLaw.js';
+import { verifyMaulProof } from '../../src/net/maulProof.js';
+import { eventKillsModeOf } from '../../src/net/eventKillLaw.js';
+import { gatePublicKey } from './signing.js';
 
 /** The stage whose Heart Fissures wake the Colossus - its key in the law (battlePassLaw.js PASS_SEASONS; the world's
  *  systems/pass/seasonWorld.js HEART_STAGE is its index). */
@@ -40,4 +43,18 @@ export async function claimMaul({ db, nowS }, player, body) {
     db.prepare('SELECT rid FROM season_mauls WHERE account = ?1 AND day = ?2').bind(player.id, day),
   ]);
   return row?.results?.[0]?.rid === rid ? { ok: true, day } : { error: 'taken' };
+}
+
+/**
+ * Under this service's `EVENT_KILLS` at `server`, a Maul is paid only on the relay's proof that the game server saw
+ * this account strike a fallen Colossus (net/maulProof.js), its ask's id the proof's own. An ask already answered is
+ * answered again without one. Answers `proof` for an ask refused for it, else null; claimMaul judges the rest.
+ * @param {{ db: any, subtle?: any, nowS: number }} ctx @param {any} player @param {any} body @param {any} env
+ */
+export async function maulUnproved({ db, subtle, nowS }, player, body, env) {
+  if (eventKillsModeOf(env?.EVENT_KILLS) !== 'server' || !player?.handle || typeof body?.rid !== 'string' || !MAUL_RID_RE.test(body.rid)) return null;
+  const kept = await db.prepare('SELECT day FROM season_mauls WHERE account = ?1 AND rid = ?2').bind(player.id, body.rid).first();
+  if (kept) return null;
+  const v = /** @type {any} */ (subtle ? await verifyMaulProof(body.proof, await gatePublicKey(env, subtle), { subtle, nowS }) : { ok: false });
+  return v.ok && v.claims.s === player.id && v.claims.n === body.rid ? null : 'proof';
 }

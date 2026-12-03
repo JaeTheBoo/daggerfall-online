@@ -640,6 +640,21 @@ export function applySerpentHit(f, sub, d, z, pose, now, hand = false) {
   return out;
 }
 
+/**
+ * Whether a hand's blow from `sub` at `pose` would be heard now, by applySerpentHit's law and spending nothing: a fighter
+ * off a ship of her own, the fight on and unwarded, her pose in its waters, some of it above the sea within a hand's
+ * reach. Asked before the game server rolls the blow, so a blow it refuses is never rolled.
+ */
+export function serpentHandReaches(f, sub, pose, now) {
+  const p = f.players[sub];
+  if (!p || f.fell || f.gone || now >= f.soundAt || serpentOnShip(p) || now < f.shieldUntil) return false;
+  if (!pose || !Number.isFinite(pose.x) || !Number.isFinite(pose.z) || Math.hypot(pose.x, pose.z) > ENGAGE_R + SERPENT_POSE_SLACK) return false;
+  return SERPENT_HIT_LOOKBACK_MS.some((back) => {
+    const near = nearestExposed(bodyAt(f, now - back), pose.x, pose.z);
+    return !!near && near.d <= SERPENT_HAND_REACH_M + SERPENT_POSE_SLACK;
+  });
+}
+
 /** THE KILL: its health spent - its throes begun, everything in flight ended, every fighter's part ranked. */
 function fall(f, now, out) {
   f.hp = 0;

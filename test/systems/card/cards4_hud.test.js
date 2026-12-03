@@ -118,7 +118,7 @@ test('CARDS4 the interior host: the table on the seat, the purse only off the on
   has('    const buyIn = buyInRange(goldOnline ? host.cardStakes.purse() ?? 0 : friendly ? FRIENDLY_CHIPS_BB * stakes.bb : goldAmount(playerEntity), stakes);');
   has("      if (!game.friendly && amount > goldAmount(playerEntity)) { paintCardGame(); return; }", 'the buy-in from the purse, never more than it holds, never online');
   has("      if (!game.friendly) deductGold(playerEntity, amount);");
-  has("    else if (chips > 0 && !g.friendly) { addGold(playerEntity, chips); say(`You leave the table with ${chips} gold.`); }", 'the chips back into gold, never online, never on a load');
+  has("    else if (chips > 0 && !g.friendly) { addGold(playerEntity, chips, 'wager'); say(`You leave the table with ${chips} gold.`); }", 'the chips back into gold, never online, never on a load');
   has("    if (mode === 'interior') cardGameFrame(performance.now());   // CARDS4", 'the patrons play on under any window');
   has('    const stakes = stakesFor(interiorBuilding?.quality ?? 10);', 'the tavern\'s quality sets the stakes');
   has("    if (game !== cardGame) return;   // a press from a panel already gone");

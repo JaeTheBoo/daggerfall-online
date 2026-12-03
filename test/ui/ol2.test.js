@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { RestWindow, restClockLine } from '../../src/ui/restWindow.js';
+import { RestWindow, restClockLine, restVital, restVitalsLine } from '../../src/ui/restWindow.js';
 import { TravelPopUpWindow, ONLINE_TRAVEL_LINE, LABEL_POS } from '../../src/ui/travel/travelPopUp.js';
 import { CLASSIC_GAME_START_TIME } from '../../src/systems/gameDate.js';
 import { ONLINE_MINUTES_PER_MS } from '../../src/net/wire.js';
@@ -123,4 +123,14 @@ test('OL2 (6) + TRAVEL-FARE + LIVED1: online the trip\'s days are the traveller\
   void painted; void font; void renderer;
   assert.match(rd('src/ui/travel/travelMapWindow.js'), /noWorldTime: this\.deps\.noWorldTime,/, 'threaded through the map window');
   assert.match(hostText('src/scenes/world.js'), /noWorldTime: \(\) => sharedClockOn\(\),/, 'the world host\'s word');   // PIN MOVED (HOST-SPLIT, DRAGON5b): the host read whole - the fare's deps are scenes/travelFareHost.js's
+});
+
+test('a rest\'s window says the vitals whole: a health that holds a fraction is rounded down, never said full before it is (mutants: said as it stands)', () => {
+  assert.equal(restVitalsLine({ health: 31.700000000000006, maxHealth: 42, fatigue: 89, magicka: 10 }), 'Health 31/42  Fatigue 89  Magicka 10');
+  assert.equal(restVitalsLine({ health: 41.999, maxHealth: 42, fatigue: 88.5, magicka: 9.99 }), 'Health 41/42  Fatigue 88  Magicka 9', 'not full until it is');
+  assert.equal(restVitalsLine({ health: 42, maxHealth: 42, fatigue: 0, magicka: 0 }), 'Health 42/42  Fatigue 0  Magicka 0');
+  assert.deepEqual([restVital(undefined), restVital(null), restVital(NaN), restVital('7.9'), restVital(-0.5)], [0, 0, 0, 7, -1]);
+  // both windows say the line through the one helper
+  const read = (/** @type {string} */ f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8');
+  assert.equal(/Health \$\{v(it)?\.health\}/.test(read('src/ui/restWindow.js') + read('src/ui/enhanced/enhancedRest.js')), false);
 });

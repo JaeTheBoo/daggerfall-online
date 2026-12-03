@@ -1,0 +1,32 @@
+[
+ {
+  "name": "WARM-the-towns-not-warmed",
+  "file": "game-server/src/levels.js",
+  "old": "      warmMadeTowns(files);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_warm.test.js"
+  ],
+  "why": "a thread's first building in a town past the Bay reads the map again inside a tick, some half a second"
+ },
+ {
+  "name": "WARM-the-lairs-not-warmed",
+  "file": "game-server/src/levels.js",
+  "old": "      warmLairs(files);\n",
+  "new": "",
+  "tests": [
+   "test/server/gameserver_warm.test.js"
+  ],
+  "why": "a thread's first dungeon past the Bay works the lairs out inside a tick, some half a second"
+ },
+ {
+  "name": "WARM-the-worker-warms-nothing",
+  "file": "game-server/src/roomWorker.js",
+  "old": "setImmediate(() => void builds.warm().then(",
+  "new": "setImmediate(() => void Promise.resolve(null).then(",
+  "tests": [
+   "test/server/gameserver_warm.test.js"
+  ],
+  "why": "no thread warms as it starts, and every thread's first room past the Bay stalls its ticks"
+ }
+]

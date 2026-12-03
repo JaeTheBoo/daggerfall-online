@@ -1,0 +1,731 @@
+[
+  {
+    "name": "HOMEREVIEW-the-page-forgives-through-a-home",
+    "file": "src/scenes/world.js",
+    "old": "const loansForgiven = realmBoot && !loansServed() ? forgiveLoans(bootSnapRead) : null;",
+    "new": "const loansForgiven = realmBoot ? forgiveLoans(bootSnapRead) : null;",
+    "tests": [
+      "test/scenes/homeboot_pass.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-page-folds-through-a-home",
+    "file": "src/scenes/world.js",
+    "old": "const empireFolded = realmBoot && !loansServed() ? foldEmpireAccounts(bootSnapRead) : null;",
+    "new": "const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;",
+    "tests": [
+      "test/scenes/homeboot_pass.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-lend-through-a-home-owned",
+    "file": "src/systems/banking.js",
+    "old": "  if (!_loansServed) return assignShipToPlayer(player, shipType, o);",
+    "new": "  return assignShipToPlayer(player, shipType, o);",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-lent-ship-given-back-as-a-reset",
+    "file": "src/systems/banking.js",
+    "old": "  if (_loansServed) delete player.lentShip;\n  else resetShip(player);",
+    "new": "  resetShip(player);",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-lent-ship-not-sailed",
+    "file": "src/systems/banking.js",
+    "old": "(ownsShip(player) ? ownedShipType(player) : (player?.lentShip ?? SHIP_TYPES.None))",
+    "new": "(ownsShip(player) ? ownedShipType(player) : SHIP_TYPES.None)",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-host-resets-the-lent-ship",
+    "file": "src/scenes/world.js",
+    "old": "    resetShip: () => returnLentShip(playerEntity),",
+    "new": "    resetShip: () => resetShip(playerEntity),",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-fare-reads-the-owned-ship",
+    "file": "src/scenes/travelFareHost.js",
+    "old": "        if (sailsShip(playerEntity)) return true;",
+    "new": "        if (ownsShip(playerEntity)) return true;",
+    "tests": [
+      "test/systems/lentship.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-deed-written-twice",
+    "file": "src/net/homeLaw.js",
+    "old": "  if (homeDeedOf(save.houses, region, id, buildingKey)) return null;",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-deed-cap-unread",
+    "file": "src/net/homeLaw.js",
+    "old": "  if (regionDeedsOf(save.houses, region).length >= HOME_CAP) return 'home-full';",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-order-flag-before-the-hold",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "    if (!lent) claimHouse(membership);",
+    "new": "    claimHouse(membership);",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-lent-refusal-keeps-the-deed",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "(!lent && r?.error !== 'home-taken' && r?.error !== 'home-layout')",
+    "new": "(r?.error !== 'home-taken' && r?.error !== 'home-layout')",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-lent-deed-unwritten",
+    "file": "server-account/src/homes.js",
+    "old": "(save) => deedIntoSave(save, region, { mapId, buildingKey, location, layout: layout ?? null })",
+    "new": "() => null",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-hold-without-the-record",
+    "file": "server-account/src/homes.js",
+    "old": "  if (realm != null) return heldGrant(ctx, player, { mapId, buildingKey, region, character, layout, realm, location });",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-held-repeat-rewrites",
+    "file": "server-account/src/homes.js",
+    "old": "    if (await recordDeedOf(ctx, player.id, character, region, mapId, buildingKey)) return { ok: true, repeat: true };",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-deed-route-unsaid",
+    "file": "server-account/src/index.js",
+    "old": "          const said = realmNo(r);   // through a home: where the lent record stands\n          if (said) return said;",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-host-holds-unlent",
+    "file": "src/scenes/world.js",
+    "old": "    if (onlineHomes && realmSession?.home) return realmGoldAct(",
+    "new": "    if (false) return realmGoldAct(",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-inherited-deed-unwritten",
+    "file": "server-account/src/homes.js",
+    "old": "(save) => deedIntoSave(save, row.region, { mapId, buildingKey, location, layout: row.layout ?? null })",
+    "new": "() => null",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-inherit-without-the-record",
+    "file": "server-account/src/homes.js",
+    "old": "  if (realm != null) return inheritDeed(ctx, player, { mapId, buildingKey, character, from, realm, location });",
+    "new": "",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-an-inherited-repeat-rewrites",
+    "file": "server-account/src/homes.js",
+    "old": "  if (mine && (await recordDeedOf(ctx, player.id, character, row.region, mapId, buildingKey))) return { ok: true, home: homeOf(row), repeat: true };",
+    "new": "",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-bought-home-writes-a-deed",
+    "file": "server-account/src/homes.js",
+    "old": "  if (row.deed !== 1) return inheritHome(ctx, player, { mapId, buildingKey, character, from });",
+    "new": "",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-inherited-row-unmoved",
+    "file": "server-account/src/homes.js",
+    "old": "  const take = mine ? [] : [db.prepare('UPDATE homes SET char_id = ?",
+    "new": "  const take = true ? [] : [db.prepare('UPDATE homes SET char_id = ?",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-inherit-route-unsaid",
+    "file": "server-account/src/index.js",
+    "old": "          const said = realmNo(r);   // a deed through the heir's home: where the lent record stands\n          if (said) return said;",
+    "new": "",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-heir-inherits-unlent",
+    "file": "src/scenes/world.js",
+    "old": "      const lent = deed && realmSession.home;",
+    "new": "      const lent = false;",
+    "tests": [
+      "test/systems/legacy/pr7a_inherit_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-record-unpaid",
+    "file": "server-account/src/marks.js",
+    "old": "(save) => (creditSave(save, gold, { bank: region }) ? null : 'bad-gold')",
+    "new": "() => null",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-burn-unguarded",
+    "file": "server-account/src/marks.js",
+    "old": "db.batch([...prep.steps, burn, mustChange(db)])",
+    "new": "db.batch([...prep.steps, burn])",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-record-asked-after-the-line",
+    "file": "server-account/src/marks.js",
+    "old": "  if (side?.error) return side;\n  if (side && !side.at)",
+    "new": "  if (side && !side.at)",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-region-unread",
+    "file": "server-account/src/marks.js",
+    "old": "  if (side && !regionOk(region)) return { error: 'bad-region' };",
+    "new": "",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-route-unsaid",
+    "file": "server-account/src/index.js",
+    "old": "        if (r.error === 'seq') return json({ error: 'seq', seq: r.seq }, 409, origin);   // a sale through a home: where its record stands",
+    "new": "",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-credit-on-a-repeat",
+    "file": "src/net/marksBook.js",
+    "old": "          if (!a?.data?.repeat) pay(a);",
+    "new": "          pay(a);",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-sale-asked-without-the-record",
+    "file": "src/net/marksBook.js",
+    "old": "    if (realm) {\n      return realm.act({",
+    "new": "    if (false) {\n      return realm.act({",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-a-kept-record-sale-paid-again",
+    "file": "src/net/marksBook.js",
+    "old": "    if (r?.ok && !(sale.lent && r.data?.repeat)) pay(r);",
+    "new": "    if (r?.ok) pay(r);",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-marks-sale-kept-unmarked",
+    "file": "src/net/marksBook.js",
+    "old": "...(realm ? { lent: true } : {}),",
+    "new": "...{},",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-the-host-sells-without-the-record",
+    "file": "src/scenes/world.js",
+    "old": "      realm: realmSession ? { act: (o) => realmGoldAct({ ...o, session: realmSession, checkpoint: () => onlineCheckpoint() }) } : null,   // a sale the record takes with the burn",
+    "new": "      realm: null,",
+    "tests": [
+      "test/server/pr7a_service_marks.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-units-unkept",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (units > 0) entity.sceneDecorPaid = { ...paid, [a.w]: held };",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-growth-units-whole",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    units += decorRefund(now) - decorRefund(was);",
+    "new": "    units += decorRefund(now);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-station-free",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "{ paid: now, station }, was).delta;",
+    "new": "{ paid: now }, was).delta;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-craft-unknown",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (a.p.some((/** @type {any[]} */ r) => r.length === 3 && !DECOR_STATIONS.includes(r[2]))) return refused();",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-purse-unweighed",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0) < gold)\n      return no(t('decor.tool.short', 'Not enough gold.'));",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-paid-for-nothing",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    payUndoable(entity, gold, account);",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-room-past-its-bound",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "held > DECOR_PAID_MOST || ",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-rows-past-their-bound",
+    "file": "src/systems/decor/decorActs.js",
+    "old": " || (units > 0 && rows > DECOR_PAID_ROWS_MOST)",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-refund-of-nothing",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (!(held > 0)) return no(t('decor.act.none', \"This room's decor holds no gold to give back.\"));",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-refund-unbounded",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    const gold = Math.min(a.g, held);",
+    "new": "    const gold = a.g;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-units-unspent",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (held > gold) rest[a.w] = held - gold;",
+    "new": "    if (held > gold) rest[a.w] = held;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-sale-into-purse",
+    "file": "src/systems/decor/decorActs.js",
+    "old": "    if (account) account.accountGold += gold;\n    else addGold(entity, gold, 'told');",
+    "new": "    addGold(entity, gold);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-room-unread",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  decorPay: money(['bankAccounts', 'sceneDecorPaid'], (a) => decorRoom(a?.w) && decorRows(a.p), ACT_FRAME_MAX),",
+    "new": "  decorPay: money(['bankAccounts', 'sceneDecorPaid'], (a) => typeof a?.w === 'string' && decorRows(a.p), ACT_FRAME_MAX),",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-shrink-paid",
+    "file": "src/net/realm/actKinds.js",
+    "old": "      whole(r[1], 0, r[0]) &&",
+    "new": "      whole(r[1], 0, DECOR_PIECE_MOST) &&",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-price-unbounded",
+    "file": "src/net/realm/actKinds.js",
+    "old": "      whole(r[0], 0, DECOR_PIECE_MOST) &&",
+    "new": "      whole(r[0], 0, 1e9) &&",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-judge-without-rules",
+    "file": "src/systems/realmActRules.js",
+    "old": "  ...DECOR_RULES,",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-row-unnamed",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "export const roomRowed = (r, row) => (r && r.kind !== 'home' ? { ...r, row: row() } : r);",
+    "new": "export const roomRowed = (r, row) => r;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-acts-offline",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "export const roomActs = (r) => actThroughHome() && !!r && r.kind !== 'home' && typeof r.row === 'string';",
+    "new": "export const roomActs = (r) => !!r && r.kind !== 'home' && typeof r.row === 'string';",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-nothing-held-asked",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "  if (ask <= 0) return { ok: true, text: '', gold: 0 };",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-shrink-gives-nothing",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "  if (price.refund > 0) return roomBack(r.row, price.refund);",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-draft-refund-unsettled",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "      if (kept) before.set(id, kept);\n      else before.delete(id);",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-draft-station-unkept",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "      if (was.station) kept.station = was.station;\n      else delete kept.station;",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-frame-past-the-bound",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "    while (i < rows.length && part.length < DECOR_ROWS_MOST && text() <= DECOR_ROWS_TEXT_MOST) part.push(rows[i++]);",
+    "new": "    while (i < rows.length) part.push(rows[i++]);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-draft-pay-unsettled",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "    for (const [p] of part) before.set(p.id, snap(p));",
+    "new": "",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-draft-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "        const lent = roomActs(r) ? await roomDraft(r, d.before, roomPieces(), snapPiece) : null;",
+    "new": "        const lent = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-place-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "      } else if (roomActs(r)) {",
+    "new": "      } else if (false) {",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-move-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "const lent = !act && roomActs(r) ? await roomMove(r, was.paid, price) : null;",
+    "new": "const lent = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-remove-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "      const lent = roomActs(r) ? await roomBack(r.row, decorRefund(paid)) : null;",
+    "new": "      const lent = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-remove-paid-twice",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "      if (lent) back = lent.gold;   // the record's own, given as it answered\n      else if (back > 0) deps.wallet?.().credit?.(back);",
+    "new": "      if (back > 0) deps.wallet?.().credit?.(back);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-licence-by-purse",
+    "file": "src/scenes/decor/decorTool.js",
+    "old": "const lent = !act && fee > 0 && roomActs(r) ? await roomPay(r, [[cur.paid ?? 0, cur.paid ?? 0, want]]) : null;",
+    "new": "const lent = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-host-row-unnamed",
+    "file": "src/scenes/worldModes.js",
+    "old": "room: () => roomRowed(decorRoomHere(), currentInteriorScene),",
+    "new": "room: () => decorRoomHere(),",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-DECOR-bot-row-always-passes",
+    "file": "tools/gsCheatBots.mjs",
+    "old": "  tries.push({ name, try: 'a decor refund with no units paid', answer: said(back), pass: ruled(back) });",
+    "new": "  tries.push({ name, try: 'a decor refund with no units paid', answer: said(back), pass: true });",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-credited-online",
+    "file": "src/scenes/worldModes.js",
+    "old": "    if (paid == null && account && back > 0) account.accountGold += back;",
+    "new": "    if (account && back > 0) account.accountGold += back;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-pages-figure-said",
+    "file": "src/scenes/worldModes.js",
+    "old": "    const back = paid ?? decorSaleBack(pieces);",
+    "new": "    const back = decorSaleBack(pieces);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-ship-sale-unread",
+    "file": "src/scenes/worldModes.js",
+    "old": "          decorSold(cabin, bankRegion(), roomSalePaid(cabin));",
+    "new": "          decorSold(cabin, bankRegion());",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-house-half-unasked",
+    "file": "src/scenes/worldModes.js",
+    "old": "        const back = owned && slot && !slot.crossed ? roomSaleBack(interiorSceneName(slot.mapId, slot.buildingKey)) : null;",
+    "new": "        const back = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-house-paid-dropped",
+    "file": "src/scenes/worldModes.js",
+    "old": "{ decorSold(interiorSceneName(mapId, k), region, paid); removePermanentScene(",
+    "new": "{ decorSold(interiorSceneName(mapId, k), region); removePermanentScene(",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-cabin-paid-dropped",
+    "file": "src/scenes/worldModes.js",
+    "old": "    const back = decorSold(name, region, paid);",
+    "new": "    const back = decorSold(name, region);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-host-drops-the-paid",
+    "file": "src/scenes/world.js",
+    "old": "cabinSold: (uid, region, paid) => modes?.cabinSold?.(uid, region, paid),",
+    "new": "cabinSold: (uid, region) => modes?.cabinSold?.(uid, region),",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-yard-half-never-asked",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      const back = cabinPaid.has(uid) ? null : (deps.cabinBack ?? cabinSaleBack)(uid);",
+    "new": "      const back = null;",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-yard-sells-on-a-refusal",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      if (back)\n        return back.then((r) => (r.ok ? soldWith(uid, r.gold, () => act(site, verb, a, b)) : said(false, r.text)));",
+    "new": "      if (back) return back.then((r) => soldWith(uid, r.gold, () => act(site, verb, a, b)));",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-yard-half-unsaid",
+    "file": "src/scenes/shipyardHost.js",
+    "old": "      deps.cabinSold?.(uid, site?.regionIndex ?? 0, cabinPaid.get(uid) ?? null);",
+    "new": "      deps.cabinSold?.(uid, site?.regionIndex ?? 0, null);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-sale-read-off-the-record",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "export const roomSalePaid = (row) => (actThroughHome() ? roomHeld(row) : null);",
+    "new": "export const roomSalePaid = (row) => roomHeld(row);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-half-into-the-purse",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "roomBack(row, roomHeld(row), true)",
+    "new": "roomBack(row, roomHeld(row))",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-SALE-the-cabin-unnamed",
+    "file": "src/scenes/decor/decorRoomPay.js",
+    "old": "export const cabinSaleBack = (uid) => roomSaleBack(cabinSceneName(uid));",
+    "new": "export const cabinSaleBack = (uid) => roomSaleBack(null);",
+    "tests": [
+      "test/systems/pr7a_decor_acts.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-HELD-DEED-offered-at-no-price",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "  return { price: 0, crossed: [t('bank.deed.held', 'The realm holds this deed. It sells for nothing.')] };",
+    "new": "  return { price: 0, crossed: null };",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-HELD-DEED-offered-with-no-home",
+    "file": "src/scenes/orderHouseHost.js",
+    "old": "  if (!actThroughHome() || !deed || !realmDeedAt(houses, region, deed.mapId, deed.buildingKey)) return null;",
+    "new": "  if (!deed || !realmDeedAt(houses, region, deed.mapId, deed.buildingKey)) return null;",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  },
+  {
+    "name": "HOMEREVIEW-HELD-DEED-the-offer-unwired",
+    "file": "src/scenes/worldModes.js",
+    "old": "townHouses().map(({ deed, summary }) => heldDeedOffer(playerEntity.houses, bankRegion(), deed) ?? ({",
+    "new": "townHouses().map(({ deed, summary }) => null ?? ({",
+    "tests": [
+      "test/systems/pr7a_knight_lent.test.js"
+    ]
+  }
+]

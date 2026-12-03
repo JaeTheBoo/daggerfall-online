@@ -47,6 +47,8 @@ import { SKILL_ADVANCEMENT_MULTIPLIER } from '../advancement.js';   // Q5: Train
 import { liveStat, FATIGUE_LOSS } from '../statMods.js';   // Q5: WhenAttributeLevel/TrainPc
 import { CRIMES } from '../court.js';   // Q5: SetPlayerCrime's enum
 import { makeItemPermanent } from './item.js';
+import { questRegardTold } from '../questHome.js'; // a line of regard told to the character's home, which gives it
+import { questLawTold } from '../questHome.js'; // and a line of legal repute, which the home gives where it holds the law
 import { isGoldPieces } from '../inventory.js';   // E4: GetItem's IsOfTemplate(Currency, Gold_pieces) test, one spelling
 import { QUEST_MESSAGES } from './quest.js';
 import { customParseInt, isPlayerAtBuildingType, isPlayerAtDungeonType, MARKER_PREFERENCE } from './place.js';
@@ -62,6 +64,7 @@ import { raisedSince } from './questStamps.js';   // TIME3: a wave's interval ch
 import { waveIsAwaited, questWaitsShort, ONLINE_DELAY_SECONDS } from './clock.js';   // WAVE-WAIT: a wave the quest waits on comes on the short wait online
 import { stringHash } from '../../formats/netRuntime.js';   // VERMIN-SHARED: a shared copy's pick, seeded (a leaf)
 import { seededFirst } from '../wind/wind.js';   // VERMIN-SHARED: the port's one seeded die (imports nothing)
+import { lessonThroughHome } from '../trainAct.js';
 /** TIME3 (bible/06-Systems/Online-Time-Arc.md 6.3): the SKY a quest reads an hour, a date or a season on - its own
  *  seam, and the quest's clock where none is given (offline, a headless quest: DFU's one clock). */
 const skySecondsOf = (quest) => (quest?.skySeconds ?? quest?.nowSeconds)?.() ?? 0;
@@ -1425,6 +1428,7 @@ export class LegalRepute extends ActionTemplate {
   }
   update(_caller) {
     this.parentQuest.hooks?.changeLegalRep?.(this.amount);
+    questLawTold(this.parentQuest, this.amount);
     this.setComplete();
   }
 }
@@ -1647,7 +1651,7 @@ export class GetItem extends ActionTemplate {
         const theReward = [...this.parentQuest.tasks.values()].some((t) => t.actions?.some((a) => a?.typeName === 'GivePc' && a.itemSymbol?.name === this.itemSymbol?.name));
         if (theReward) hooks?.questReward?.(this.parentQuest, dfItem, item);
         const amount = dfItem.stackCount ?? 0;
-        hooks?.addGold?.(amount);
+        hooks?.addGold?.(amount, dfItem.questKey ?? this.parentQuest);   // the item's key, which its home pays it by
         hooks?.addHUDText?.(localizedText('youReceiveGoldPieces', YOU_RECEIVE_GOLD_PIECES).replaceAll('%s', String(amount)));
       }
     } else {
@@ -2213,6 +2217,7 @@ export class ChangeReputeWith extends ActionTemplate {
     const person = this.parentQuest.getPerson(this.target);
     if (!person) { this.setComplete(); return; }
     this.parentQuest.hooks?.changeReputation?.(person.factionId, this.amount, true);
+    questRegardTold(this.parentQuest, this.target?.original, person.factionId, this.amount);
     this.setComplete();
   }
 }
@@ -3412,7 +3417,11 @@ export class TrainPc extends ActionTemplate {
     // and the empty-token bail with it
     q.showMessagePopup(QUEST_MESSAGES.QuestComplete);
     const e = hooks?.playerEntity?.();
-    if (e) {
+    // through a home the lesson is the realm's act, on training's held gate, and it stamps no training mark here
+    if (e && lessonThroughHome(e, this.skill)) {
+      hooks?.raiseTime?.(3 * 3600);
+      e.fatigue = Math.max(0, (e.fatigue ?? 0) - FATIGUE_LOSS.Default * 180);
+    } else if (e) {
       const own = hooks?.ownMinutes?.();
       // ToClassicDaggerfallTime is classic MINUTES. AUDIT LIVED1 D: the guild's twelve-hour gate reads this on the
       // character's clock, so it is stamped there (nowSeconds is the world's online); a host with no word keeps it

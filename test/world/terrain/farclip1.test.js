@@ -301,7 +301,9 @@ test('FAR-CLIP1: the world draws a pixel whose TileMap the cap patched with the 
   const dwClipLast = new Function('a', 'b', cmp[1]);
   const q = [{ n: 'near patched', _dwBytes: new Uint8Array(1) }, { n: 'near' }, { n: 'mid patched', _dwBytes: new Uint8Array(1) }, { n: 'mid', _dwBytes: null }, { n: 'far' }];
   assert.deepEqual(q.sort(dwClipLast).map((p) => p.n), ['near', 'mid', 'far', 'near patched', 'mid patched'], 'the patched pixels after the rest, near first within each: one swap of program a frame');
-  assert.match(w, /latchModLoaded\(DEEP_WATERS_VENDOR, !!dwRender\);[^\n]*\n\s+if \(dwRender\) renderer\.prepareTerrainClip\(\);/, 'the mod\'s mount builds the clip program, beside its own');
+  // the mount's ask goes through the door that builds the clip once the driver has compiled it (render/bootPrograms.js
+  // terrainClipSoon, which calls prepareTerrainClip - test/render/lanewait.test.js)
+  assert.match(w, /latchModLoaded\(DEEP_WATERS_VENDOR, !!dwRender\);[^\n]*\n\s+if \(dwRender\) await terrainClipSoon\(renderer\);/, 'the mod\'s mount builds the clip program, beside its own');
   const cap = rd('src/world/deepWater/deepWaterCap.js');
   assert.match(cap, /^import \{ CLIP_SENTINEL \} from '\.\.\/terrain\/terrainSurface\.js';/m, 'the cap takes the byte from the TileMap format\'s module');
   assert.doesNotMatch(cap, /CLIP_SENTINEL = /, '...and never writes it down itself');

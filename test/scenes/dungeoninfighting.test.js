@@ -71,9 +71,10 @@ test('MT-iv: MeleeDamage\'s two-arm split lives in ONE home, above both call sit
   // (the rig path and the sprite marker path), so the fork sits
   // inside the resolver rather than being copied to each.
   const fork = DG.indexOf('function resolveFoeMeleeVsFoe(f) {');
-  const player = DG.indexOf('function resolveFoeMelee(f, playerFeet, { vsPlayer = false } = {}) {');
+  const player = DG.indexOf('function resolveFoeMelee(f, playerFeet, { vsPlayer = false, served = null } = {}) {');
   assert.ok(fork > 0 && player > fork, 'the foe arm is declared above the player arm');
-  assert.match(DG, /if \(!vsPlayer && resolveFoeMeleeVsFoe\(f\)\) return;/, 'and the player arm is the ELSE');
+  // a held foe's blow at a foe is asked of the server first (gsDungeonLed.js maul), else the page's own arm
+  assert.match(DG, /if \(!vsPlayer && \(_dled\?\.maul\(f, f\.ai\.target\) \|\| resolveFoeMeleeVsFoe\(f\)\)\) return;/, 'and the player arm is the ELSE');
   assert.match(DG, /applyDamageToNonPlayer\(f, t, \{/, 'the foe arm routes through the SHARED payload');
   // PIN MOVED (AUDIT CC-E1): and the striking foe, so a blow on another client's companion knows whose
   // PIN MOVED (AUDIT ARENA-LADDER): and a telegraphed blow's weight on it (ai/foeBlows.js blowScaled - a bout-mate's)

@@ -194,7 +194,7 @@ export function createEnchantCtx({
     // enchantments.js spellToFoeOwner) - a cast's Soul Trap on a foe another player runs goes to that player
     spellToOwner: (f, record, level) => !!spellToOwner?.(f, record, level),
     castBarred: () => magic.barCast?.() === true,   // HOME-MAGIC: a place that bars casting bars an item's, and it spends nothing
-    setReadySpell: (record) => magic.readySpell(record, { free: true }),
+    setReadySpell: (record, item) => magic.readySpell(record, { free: true, ...(item ? { item } : {}) }),
     applySpellToTarget: (record, attacker, target) => {
       // X11: the caster travels WITH ITS SINKS. Spell Reflection sends
       // the bundle back at whoever cast it, and a caster with no sinks

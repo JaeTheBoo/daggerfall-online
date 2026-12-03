@@ -56,7 +56,7 @@
   {
     "name": "MARTIAL1-a-peer-holds",
     "file": "src/systems/martialPaths.js",
-    "old": "  if (!entity?.isPlayer || entity.peer) return null;",
+    "old": "  if (!ownPowers(entity)) return null;",
     "new": "  if (!entity?.isPlayer) return null;",
     "tests": [
       "test/systems/martial_paths.test.js"
@@ -461,8 +461,8 @@
   {
     "name": "MARTIAL2-offline-paid",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (!online || !entity?.isPlayer || entity.peer || !Number.isInteger(skill)) return 0;",
-    "new": "  if (!entity?.isPlayer || entity.peer || !Number.isInteger(skill)) return 0;",
+    "old": "  if (!online || !ownPowers(entity) || !Number.isInteger(skill)) return 0;",
+    "new": "  if (!ownPowers(entity) || !Number.isInteger(skill)) return 0;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -470,8 +470,8 @@
   {
     "name": "MARTIAL2-MENTOR2-mentoring-unpaid",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (!online || !entity?.isPlayer || entity.peer || !Number.isInteger(skill)) return 0;",
-    "new": "  if (!online || !entity?.isPlayer || entity.peer || entity._mentor || !Number.isInteger(skill)) return 0;",
+    "old": "  if (!online || !ownPowers(entity) || !Number.isInteger(skill)) return 0;",
+    "new": "  if (!online || !ownPowers(entity) || entity._mentor || !Number.isInteger(skill)) return 0;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -479,8 +479,8 @@
   {
     "name": "MARTIAL2-the-beast-unpaid",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (!online || !entity?.isPlayer || entity.peer || !Number.isInteger(skill)) return 0;",
-    "new": "  if (!online || !entity?.isPlayer || entity.peer || entity.isInBeastForm || !Number.isInteger(skill)) return 0;",
+    "old": "  if (!online || !ownPowers(entity) || !Number.isInteger(skill)) return 0;",
+    "new": "  if (!online || !ownPowers(entity) || entity.isInBeastForm || !Number.isInteger(skill)) return 0;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -488,8 +488,8 @@
   {
     "name": "MARTIAL2-a-player-struck-harder",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (\n    !(damage > 0) ||\n    !attacker?.isPlayer ||\n    attacker.peer ||\n    !target ||\n    target.isPlayer ||\n    target.warded ||\n    sigilDueling()\n  )",
-    "new": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !target || target.warded || sigilDueling())",
+    "old": "  if (!(damage > 0) || !ownPowers(attacker) || !target || target.isPlayer || target.warded || sigilDueling())",
+    "new": "  if (!(damage > 0) || !ownPowers(attacker) || !target || target.warded || sigilDueling())",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -497,8 +497,8 @@
   {
     "name": "MARTIAL2-the-duel-paid",
     "file": "src/systems/weaponMastery.js",
-    "old": "  if (\n    !(damage > 0) ||\n    !attacker?.isPlayer ||\n    attacker.peer ||\n    !target ||\n    target.isPlayer ||\n    target.warded ||\n    sigilDueling()\n  )",
-    "new": "  if (!(damage > 0) || !attacker?.isPlayer || attacker.peer || !target || target.isPlayer || target.warded)",
+    "old": "  if (!(damage > 0) || !ownPowers(attacker) || !target || target.isPlayer || target.warded || sigilDueling())",
+    "new": "  if (!(damage > 0) || !ownPowers(attacker) || !target || target.isPlayer || target.warded)",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -786,8 +786,8 @@
   {
     "name": "MARTIAL4-the-evasion-at-the-line",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (!(oneIn > 0) || !(_rand() < mentorPowerScale(entity) / oneIn)) return false;",
-    "new": "  if (!(oneIn > 0) || !(_rand() <= mentorPowerScale(entity) / oneIn)) return false;",
+    "old": "  if (!(oneIn > 0) || !(doorRoll(MARTIAL_POWERS, _rand) < mentorPowerScale(entity) / oneIn)) return false;",
+    "new": "  if (!(oneIn > 0) || !(doorRoll(MARTIAL_POWERS, _rand) <= mentorPowerScale(entity) / oneIn)) return false;",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]
@@ -1059,8 +1059,8 @@
   {
     "name": "MARTIAL1-the-ask-forgets-it-asked",
     "file": "src/scenes/shared.js",
-    "old": "        entity.martialPrompted = true;\n",
-    "new": "",
+    "old": "const marked = () => { entity.martialPrompted = true; };",
+    "new": "const marked = () => {};",
     "tests": [
       "test/systems/martial_paths.test.js"
     ]

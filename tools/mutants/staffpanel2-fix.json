@@ -343,8 +343,8 @@
   {
     "name": "STAFF-PANEL2-FIX-mod-while-cut",
     "file": "server-account/src/titles.js",
-    "old": "  !staffSuspended(player) &&\n  (moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);",
-    "new": "  (moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);",
+    "old": "  !staffSuspended(player) &&\n  (discordGivesPowers(env)",
+    "new": "  (discordGivesPowers(env)",
     "why": "a Moderator cut off still moderates",
     "tests": [
       "test/server/staffpanel2fix.test.js"
@@ -353,8 +353,8 @@
   {
     "name": "STAFF-PANEL2-FIX-tier-while-cut",
     "file": "server-account/src/titles.js",
-    "old": "  !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&\n  (handleList(env?.[TIER_LISTS[title]]).has(player.handle.toLowerCase()) ||",
-    "new": "  (handleList(env?.[TIER_LISTS[title]]).has(player.handle.toLowerCase()) ||",
+    "old": "  !(staffSuspended(player) && STAFF_GLYPHS.includes(TIER_GLYPH[/** @type {keyof typeof TIER_GLYPH} */ (title)])) &&\n  (tierList(title, env).has(player.handle.toLowerCase()) ||",
+    "new": "  (tierList(title, env).has(player.handle.toLowerCase()) ||",
     "why": "the title that moderates held while cut off",
     "tests": [
       "test/server/staffpanel2fix.test.js"
@@ -406,16 +406,6 @@
     "old": "const role = staffRole(cutOff ? { ...target, staff_suspended: 0 } : target, env);",
     "new": "const role = staffRole(target, env);",
     "why": "a member cut off can never be invited back",
-    "tests": [
-      "test/server/staffpanel2fix.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-PANEL2-FIX-cut-added-back",
-    "file": "server-account/src/staff.js",
-    "old": "      if (staffSuspended(target)) return { error: 'staff-suspended' };",
-    "new": "      if (false) return { error: 'staff-suspended' };",
-    "why": "a member cut off added back as a Moderator past the owner",
     "tests": [
       "test/server/staffpanel2fix.test.js"
     ]

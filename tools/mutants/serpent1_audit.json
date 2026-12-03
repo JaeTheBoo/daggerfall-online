@@ -739,7 +739,7 @@
   {
     "name": "AUDIT-SERPENT-E4-cl-attached",
     "file": "server/src/index.js",
-    "old": "const charLv = (isCellRoom(a.key) || realmRoom || ktRoom || isWorldRoom(a.key)) && Number.isSafeInteger(who.cl) && who.cl >= 1 ? { cl: who.cl } : {};",
+    "old": "const charLv = (isCellRoom(a.key) || realmRoom || ktRoom || isWorldRoom(a.key) || isGateRoom(a.key)) && Number.isSafeInteger(who.cl) && who.cl >= 1 ? { cl: who.cl } : {};",
     "new": "const charLv = {};",
     "tests": [
       "test/net/serpent/serpent1_auditrelay.test.js"
@@ -1014,8 +1014,8 @@
   {
     "name": "AUDIT-SERPENT-D6-world-promise",
     "file": "src/scenes/world.js",
-    "old": "return spoilsLock(() => serpentSpoils.grant(",
-    "new": "void spoilsLock(() => serpentSpoils.grant(",
+    "old": "return spoilsLock(() => servedGrant(serpentSpoils, 'serpent',",
+    "new": "void spoilsLock(() => servedGrant(serpentSpoils, 'serpent',",
     "tests": [
       "test/net/serpent/serpent1_auditclient.test.js"
     ]
@@ -1348,8 +1348,8 @@
   {
     "name": "AUDIT-SERPENT-D-world-hoard-unlocked",
     "file": "src/scenes/world.js",
-    "old": "spoilsLock(() => serpentSpoils.grant(",
-    "new": "Promise.resolve().then(() => serpentSpoils.grant(",
+    "old": "spoilsLock(() => servedGrant(serpentSpoils, 'serpent',",
+    "new": "Promise.resolve().then(() => servedGrant(serpentSpoils, 'serpent',",
     "tests": [
       "test/net/serpent/serpent1_law.test.js",
       "test/net/serpent/serpent1_relay.test.js",

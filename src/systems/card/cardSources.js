@@ -278,6 +278,12 @@ export function buyCardPack(entity, { quality, skills = {}, online = undefined }
 /** The words a pack opened says: what came out of it. */
 export const packOpenedText = (/** @type {string[]} */ ids) =>
   `You open the pack: ${ids.map((id) => iliacCardName({ card: id }).replace(/^Card: /, '')).join(', ')}.`;
+/** The pack's Use where the realm opens it (cardPackAsk.js), answering null where the page opens it itself. */
+let packOpener = /** @type {((item: any, collection: any[], opts: any) => any) | null} */ (null);
+/** The door a pack's Use asks first, or null for none. @param {typeof packOpener} fn */
+export function setCardPackOpener(fn) {
+  packOpener = typeof fn === 'function' ? fn : null;
+}
 /**
  * A PACK'S USE (itemTemplates.js registerItemUseHandler): one pack off its stack, its five cards into the list it came
  * from - the words say which. The draw is the use's own source.
@@ -298,8 +304,10 @@ export function openCardPack(/** @type {any} */ item, /** @type {any[]} */ colle
 // AT THIS MODULE'S END, ITS IMPORTS ALL EVALUATED: the pack's Use, and a foe's card at every body door. The app carries
 // the import from systems/worldTick.js (the shared clock every host mounts - AUDIT-THUNDERLOCK F1's wire); a module-level
 // call from worldTick would run inside an import cycle (court.js and shopStock.js reach worldTick) before this body did.
-registerItemUseHandler(CARD_PACK_TEMPLATE, (item, collection, opts = {}) =>
-  openCardPack(item, collection, { rolls: opts.rolls ?? Math.random }),
+registerItemUseHandler(
+  CARD_PACK_TEMPLATE,
+  (item, collection, opts = {}) =>
+    packOpener?.(item, collection, opts) ?? openCardPack(item, collection, { rolls: opts.rolls ?? Math.random }),
 );
 registerEnemyDeathHandler(CARD_DROP_HANDLER, (entity, opts = {}) => {
   dropFoeCard(entity, opts);

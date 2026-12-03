@@ -174,6 +174,29 @@ export const STAGE_COPY = Object.freeze({   // L10N4: the words are getters, rea
     // AUDIT RECOVERY-SET A1: a code the new set replaces is asked for too, and the card says so before the box does
     get blurb() { return t('account.card.blurb.codes', 'Type your password and one of your current recovery codes. Those codes will stop working.'); },
   },
+  // sign-in through Discord: its link up and its answer waited for, and the boxes a new account ticks
+  discord: {
+    get tag() { return accountTag(); },
+    get title() { return t('account.card.act.discord', 'Sign in with Discord'); },
+    get blurb() { return t('account.card.blurb.discord', "Say yes on Discord's page. Then come back: this card signs you in by itself."); },
+  },
+  // Discord has answered for a Discord account no game account stands behind: the boxes, then its account
+  discordNew: {
+    get tag() { return accountTag(); },
+    get title() { return t('account.card.title.discordNew', 'Create an account'); },
+    get blurb() { return t('account.card.blurb.discordNew', 'You are about to create a new account tied to this Discord account.'); },
+  },
+  // a Discord account linked to this one: its link up and its answer waited for
+  discordLink: {
+    get tag() { return accountTag(); },
+    get title() { return t('account.discord.link', 'Link Discord'); },
+    get blurb() { return t('account.card.blurb.discordLink', "Say yes on Discord's page. Then come back: this card links it by itself."); },
+  },
+  claim: {
+    get tag() { return accountTag(); },
+    get title() { return t('account.card.act.claim', 'Link live account'); },
+    get blurb() { return t('account.card.blurb.claim', "Sign in with your live account's username and password. From then on, Discord signs you in to that account, not this one."); },
+  },
 });
 
 /** The button each stage submits with, and what the card offers beside
@@ -185,6 +208,8 @@ export const STAGE_ACTS = Object.freeze({   // L10N4: the button's word a getter
   recover: { get submit() { return t('account.card.act.setPassword', 'Set a new password'); }, back: 'login' },
   password: { get submit() { return t('account.card.act.changePassword', 'Change password'); }, back: 'in' },
   codes: { get submit() { return t('account.card.act.makeCodes', 'Make new codes'); }, back: 'in' },   // RECOVERY-SET
+  discordNew: { get submit() { return t('account.card.act.createWithDiscord', 'Create account with Discord'); }, back: 'out' },
+  claim: { get submit() { return t('account.card.act.signIn', 'Sign in'); }, back: 'in' },
 });
 
 /**
@@ -202,6 +227,8 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
   };
 
   const root = el('div', 'card acct');
+  /** whether the service has been asked which ways in it offers: once, when the signed-out stage is first drawn */
+  let waysAsked = false;
 
   /**
    * AUDIT TERMS1 T3 — THE KEYBOARD SURVIVES A REDRAW. paint() builds the
@@ -292,7 +319,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     // `current-password` offers the stored one. Left unset, browsers
     // guess - and a guess that fills the CURRENT password into the NEW
     // password box is a player locked out by their own manager.
-    if (key === 'password') input.autocomplete = flow.stage === 'login' ? 'current-password' : 'new-password';
+    if (key === 'password') input.autocomplete = flow.stage === 'login' || flow.stage === 'claim' ? 'current-password' : 'new-password';
     else if (key === 'confirm') input.autocomplete = 'new-password';
     else if (key === 'oldPassword') input.autocomplete = 'current-password';
     else if (key === 'handle') input.autocomplete = 'username';
@@ -350,6 +377,12 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     return b;
   }
 
+  /** A button that leads to Discord wears Discord's mark, in the button's own colour (the style sheet draws it). */
+  const discordAct = (/** @type {any} */ b) => {
+    b.className += ' discord';
+    return b;
+  };
+
   /**
    * PROFILE-SLOTS (2026-10-28, the owner: "Overhaul the profile page and selection options to have a detailed character
    * slot section") - THE CHARACTER: its stage between its slots, every slot's picker under it (ui/characterSlots.js).
@@ -363,6 +396,11 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
 
   function paint() {
     const stage = STAGES.includes(flow.stage) ? flow.stage : 'out';
+    // the signed-out card offers Discord only where the service does
+    if (stage === 'out' && !waysAsked) {
+      waysAsked = true;
+      flow.learnWays?.(); // never waited on: the card is drawn now, and again if the answer differs
+    }
     // AUDIT TERMS1 T3: what the keyboard is on, before the card it is on is taken down
     const on = /** @type {any} */ (doc.activeElement);
     if (on && typeof on.acctKey === 'string' && keyed.get(on.acctKey) === on) {
@@ -447,6 +485,26 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       row.append(a);
     }
     if (p.linked) row.append(act(t('account.patreon.unlink', 'Unlink'), () => flow.unlinkPatreon(), { disabled: !!flow.busy, key: 'patreon:unlink' }));
+    box.append(row);
+    host.append(box);
+  }
+
+  /**
+   * THE DISCORD ROW, under Patreon's: the Discord account that signs in to this one, by its Discord name, or Link
+   * Discord, which asks Discord to link one so the Discord button signs this account in next time. None where Discord
+   * signs nobody in (`flow.discordCard` null), nor for a guest.
+   */
+  function discordRow() {
+    const card = flow.discordCard;
+    if (!card || !flow.account?.handle) return;
+    const box = el('div', 'acctwear acctdiscord');
+    box.append(el('span', 'fieldlabel', 'Discord'));
+    const row = el('div', 'acctwearrow');
+    if (card.linked) {
+      row.append(el('span', 'acctdiscordstate', card.name ? t('account.discord.linkedAs', 'Linked - {name}', { name: card.name }) : t('account.discord.linked', 'Linked')));
+    } else {
+      row.append(discordAct(act(t('account.discord.link', 'Link Discord'), () => flow.linkDiscord(), { disabled: !!flow.busy, key: 'discord:link' })));
+    }
     box.append(row);
     host.append(box);
   }
@@ -642,6 +700,7 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       host = account;
       nameAsRow();   // NAME-AS: the name the room reads - the account's own section, beside the name it goes by
       patreonRow();   // PATREON-LINK
+      discordRow();
       recoveryRow();   // RECOVERY-SET
       if (!flow.account.handle) {
         account.append(el('p', 'meta', t('account.card.guestNote', 'Adding a username keeps everything this account already has.')));
@@ -688,11 +747,24 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
     const acts = el('div', 'acts');
     const busy = flow.busy;
     if (stage === 'out') {
-      acts.append(act(t('account.card.act.createAccount', 'Create account'), () => flow.go('register'), { primary: true, disabled: busy, key: 'register' }));   // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
-      acts.append(act(t('account.card.act.signIn', 'Sign in'), () => flow.go('login'), { disabled: busy, key: 'login' }));
+      // a realm Discord alone opens offers nothing else
+      if (!flow.discord?.only) {
+        acts.append(act(t('account.card.act.createAccount', 'Create account'), () => flow.go('register'), { primary: true, disabled: busy, key: 'register' }));   // L10N4: the key is the act's name, not its word - the focus's memory holds in every language
+        acts.append(act(t('account.card.act.signIn', 'Sign in'), () => flow.go('login'), { disabled: busy, key: 'login' }));
+      }
+      if (flow.discord?.on) acts.append(discordAct(act(t('account.card.act.discord', 'Sign in with Discord'), () => flow.discordSignIn(), { primary: !!flow.discord.only, disabled: busy, key: 'discord' })));
+    } else if (stage === 'discord' || stage === 'discordLink') {
+      // the link is in hand, so the press itself opens it: a new tab on the web, the system browser from the desktop app
+      const link = typeof flow.discordLink === 'string' && flow.discordLink.startsWith('https://discord.com/') ? flow.discordLink : null;
+      acts.append(discordAct(act(t('account.card.act.discordOpen', 'Open Discord'), () => globalThis.open?.(link, '_blank', 'noopener'), { primary: true, disabled: !link, key: 'discord-open' })));
+      acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(stage === 'discordLink' ? 'in' : 'out'), { key: 'back' }));
     } else if (stage === 'in') {
       if (flow.account?.handle) {
-        acts.append(act(t('account.card.act.changePassword', 'Change password'), () => flow.go('password'), { disabled: busy, key: 'password' }));
+        // an account made through Discord has no password to change: it holds no recovery code either
+        if (flow.account.recoveryLeft !== null) acts.append(act(t('account.card.act.changePassword', 'Change password'), () => flow.go('password'), { disabled: busy, key: 'password' }));
+        // and where Discord is the only way in (the beta), it links the live account it stands for, once: a linked one
+        // has a password. Beside the password, the live account signs in with it and links Discord from its own card
+        else if (flow.discordCard?.only) acts.append(act(t('account.card.act.claim', 'Link live account'), () => flow.go('claim'), { disabled: busy, key: 'claim' }));
       } else {
         acts.append(act(t('account.card.act.giveUsername', 'Give it a username'), () => flow.go('register'), { primary: true, disabled: busy, key: 'username' }));
       }
@@ -712,7 +784,10 @@ export function accountCard(doc, flow, { onClose = null, face = null, character 
       // nothing to press yet
     } else {
       const spec = STAGE_ACTS[stage];
-      acts.append(act(busy ? t('account.card.act.working', 'Working…') : spec.submit, () => flow.submit(), { primary: true, disabled: busy, key: 'submit' }));
+      // a Discord account's new account is made only once both its boxes are ticked
+      const unticked = stage === 'discordNew' && !(typeof flow.ticked === 'function' && flow.ticked('discordNew'));
+      const submit = act(busy ? t('account.card.act.working', 'Working…') : spec.submit, () => flow.submit(), { primary: true, disabled: busy || unticked, key: 'submit' });
+      acts.append(stage === 'discordNew' ? discordAct(submit) : submit);
       acts.append(act(t('account.card.act.back', 'Back'), () => flow.go(spec.back), { disabled: busy, key: 'back' }));
       if (stage === 'login') {
         acts.append(act(t('account.card.act.lostPassword', 'Lost your password?'), () => flow.go('recover'), { disabled: busy, key: 'recover' }));

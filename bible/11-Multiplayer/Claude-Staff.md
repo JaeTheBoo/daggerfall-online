@@ -37,17 +37,20 @@ summary, the evidence as stored, and one suggested act from the staff doors that
 An urgent one also posts a card to the moderators' Discord channel that names only the kind and says to open the Staff Panel.
 Admins read all suggestions; Moderators read the chat reports only.
 
-**Deciding.** Only accounts in `CLAUDE_ORDER_HANDLES` may accept or dismiss, and a refusal is audited as denied. Accepting
+**Deciding.** Only accounts in `CLAUDE_ORDER_HANDLES` may accept or dismiss (where Discord signs players in,
+Discord's admin role), and a refusal is audited as denied. Accepting
 records the decision and nothing else. The panel then runs the act through its own door under the deciding member's session,
 so the audit log shows who decided and who acted. `/v1/staff/claude/digest` gives those members counts and the top pending
 items since a time.
 
-**Orders from outside the panel.** A member on `CLAUDE_ORDER_HANDLES` enrols an Ed25519 public key from their own signed-in
+**Orders from outside the panel.** A member who may decide enrols an Ed25519 public key from their own signed-in
 session (`/v1/staff/order-key/add`; two live at most; revoked, never deleted). A request to `POST /v1/staff/order` signed by
 that key runs one panel door as that member. The signature covers the handle, a second and a hash of the path and body, and
 works once. The same dispatcher a panel session uses checks the role, owner and claim rules, and every audit row carries
-`via: claude-project`. Sign-in, key, invite, claim, hiding, following and order-key doors are refused, and every refusal is the word `staff-login`. An order is never an owner: Team, cutting a member off and the audit log answer `staff-owner` to it and stay with a live panel session. No
-password is stored and no session outlives the request.
+`via: claude-project`. Sign-in, key, invite, claim, hiding, following and order-key doors are refused, and a refusal
+is the word `staff-login`. An order is never an owner: Team, cutting a member off and the audit log answer
+`staff-owner`. No password is stored and no session outlives the request. Where Discord signs players in, each order
+asks Discord's word first (`discord-again` when it is stale).
 
 **Keeping.** The hourly job deletes suggestions after 30 days.
 

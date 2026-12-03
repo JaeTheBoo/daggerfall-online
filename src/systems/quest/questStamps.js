@@ -115,5 +115,7 @@ export function questDataOnThisClock(data, nowSeconds, worldSeconds) {
   const from = isOwnMarked(copy) ? copy.ownSecondsAt : Math.floor(worldSeconds);
   if (Number.isFinite(from)) shiftQuestStamps(copy, now - from, { own: true });
   copy.ownSecondsAt = now;
+  // the roll is the sender's home's: this character's home took no such quest
+  delete copy.questRoll;
   return copy;
 }

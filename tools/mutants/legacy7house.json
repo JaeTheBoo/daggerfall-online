@@ -102,8 +102,8 @@
   {
     "name": "LEGACY7-tomb-wears-house",
     "file": "server-account/src/realm.js",
-    "old": "  if (!row || row.dead_at != null || row.lease == null) return none;",
-    "new": "  if (!row || (row.lease == null && row.dead_at == null)) return none;",
+    "old": "  if (!row || row.dead_at != null) return none;\n  // alive but in no play: a home may check it out (the mint's `ri`), the world may not seat it\n  if (row.lease == null) return { ...none, idle: true };",
+    "new": "  if (!row) return none;\n  // alive but in no play: a home may check it out (the mint's `ri`), the world may not seat it\n  if (row.lease == null && row.dead_at == null) return { ...none, idle: true };",
     "tests": [
       "test/net/legacy7_house.test.js",
       "test/server/scale4f.test.js"

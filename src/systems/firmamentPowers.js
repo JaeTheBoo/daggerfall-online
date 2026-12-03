@@ -42,9 +42,11 @@ import {
   statDef,
   pctOf,
 } from '../net/firmament/firmamentLaw.js';
-import { firmamentStats, firmamentStatsAt, onFirmamentChange, firmamentInForce } from './firmamentLive.js';
+import { firmamentStats, firmamentStatsAt, onFirmamentChange, firmamentInForce, skyAtScale } from './firmamentLive.js';
+import { doorRoll } from './doorRoll.js';
 import { mentorPowerScale } from './mentorMode.js'; // MENTOR2: the combat stars at the mentor's share
 import { sigilDueling } from './sigil/sigil.js';
+import { ownPowers, servedRecord } from './ownPowers.js';
 import {
   registerEntityFold,
   registerWeaponBlowMod,
@@ -74,13 +76,23 @@ import { regenShare } from './courtRules.js'; // AUDIT WORLD-EVENTS L1-3: the Fi
 
 /** @type {Readonly<Record<string, number>>} */
 const NONE = Object.freeze({});
-const mine = (e) => !!e?.isPlayer && !e.peer;
+const mine = ownPowers;
+/** The tree in force is the local player's (firmamentLive.js holds it in its module): a served record plays under none. */
+const skyOf = (e) => mine(e) && !servedRecord(e) && firmamentInForce();
 /** Whether the sky's COMBAT channels act for `e` now: mine, the tree in force, no refereed fight. */
-export const firmamentAwake = (e) => mine(e) && firmamentInForce() && !sigilDueling();
+export const firmamentAwake = (e) => skyOf(e) && !sigilDueling();
+/** A record a game server plays: the sky its server handed it (`servedSky`), at the mentor's share; none asleep. So its
+ *  blows, casts, prices, guards and layer are rolled under the same stars as its page's. */
+const servedFight = (e) => {
+  const sky = servedRecord(e) && e.servedSky && typeof e.servedSky === 'object' ? e.servedSky : null;
+  return sky && !_quiet && !sigilDueling() ? skyAtScale(sky, mentorPowerScale(e)) : NONE;
+};
 /** The capped channels that act for `e` in a fight now (none asleep) - MENTOR2: at the mentor's share while mentoring. */
-const fight = (e) => (!_quiet && firmamentAwake(e) ? firmamentStatsAt(mentorPowerScale(e)) : NONE);
+const fight = (e) => (!_quiet && firmamentAwake(e) ? firmamentStatsAt(mentorPowerScale(e)) : servedFight(e));
+/** The channels that act for `e` in a fight now: what a game server's guard book reads of a record's sky. */
+export const firmamentFight = (e) => fight(e);
 /** The capped channels that act for `e` in a life (the tree in force, mine) - whole, mentoring or not. */
-const life = (e) => (!_quiet && mine(e) ? firmamentStats() : NONE);
+const life = (e) => (!_quiet && skyOf(e) ? firmamentStats() : NONE);
 /** True while a sheet is read with the sky taken off it (withoutFirmament). */
 let _quiet = false;
 /** THE SKY TAKEN OFF: `fn()` read with none of the tree's channels on `entity` - its fold recomputed without the sky
@@ -129,8 +141,11 @@ const attributeGain = (entity, a, read) => capAt(a, read(a) + pctOf(entity.stats
 /** THE ENTITY FOLD: the attributes, the skills, the saving throws, armour on every part, the carry, standing and the
  *  wardrobe's channels - the combat ones while awake, the life ones while in force. */
 export function firmamentFold(entity) {
-  const f = fight(entity),
-    l = life(entity);
+  // a record a server plays under the sky its server handed it (`servedSky`, the tree's capped channels), whole
+  const sky =
+    servedRecord(entity) && entity.servedSky && typeof entity.servedSky === 'object' ? entity.servedSky : null;
+  const f = sky ?? fight(entity),
+    l = sky ?? life(entity);
   if (f === NONE && l === NONE) return EMPTY_MODS;
   const mods = newMods();
   const read = (key) => (statDef(key)?.kind === 'life' ? l[key] : f[key]) ?? 0;
@@ -216,7 +231,8 @@ export function firmamentDamage(entity, dmg) {
 export function firmamentEvade(entity) {
   const c = fight(entity);
   if (!c.evade || !pendingPlayerBlow()) return false;
-  return _rand() * 100 < c.evade;
+  // on a served blow the roll is the blow's seed, so the game server can check the evasion its report claims
+  return doorRoll(FIRMAMENT_POWERS, _rand) * 100 < c.evade;
 }
 /** The chance a destruction spell that strikes me is absorbed. */
 export const firmamentAbsorb = (target) => fight(target).absorb ?? 0;
@@ -241,7 +257,7 @@ export function firmamentKill(foe) {
 /** The magic round: regeneration (tenths of a percent of the maximum), and the layer's health and magicka kept to the
  *  sky as it acts now. */
 export function firmamentRound(entity) {
-  if (!mine(entity)) return;
+  if (!mine(entity) || servedRecord(entity)) return;
   firmamentLayer(entity);
   const c = fight(entity);
   if (c.hpRegen && entity.health > 0 && entity.health < entity.maxHealth) {

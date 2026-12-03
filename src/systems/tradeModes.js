@@ -54,7 +54,8 @@
 //    modes onto their own three records.
 
 import { calculateCost, calculateTradePrice, essentialPrice } from './shopStock.js'; // ESSENTIALS-HALF: online, a potion costs half
-import { GOLD_PIECE_WEIGHT_KG, isEnchanted } from './inventory.js';
+import { GOLD_PIECE_WEIGHT_KG } from './inventory.js';
+import { itemIsIdentified } from './item/itemKnown.js'; // a leaf, so the character's home reads it without this window
 import { calculateItemRepairCost, repairRefusal } from './repairService.js';
 import { itemValueOf, conditionPercentage, isAmmunition } from './item/itemTemplates.js';
 import { plateMetal } from './armorMaterials.js'; // DAEDRIC-SALE: a plate piece's metal, one decode
@@ -144,7 +145,7 @@ export const IDENTIFY_COST_MULTIPLIER = 25;
  *  destination was a null and the mode could not be opened; X7 opened
  *  it, so the derivation had to be right first. Both paths run at
  *  worldModes.js:"function commitTrade" now (commitTrade) - the paid service and the spell. */
-export const itemIsIdentified = (item) => !isEnchanted(item) || item?.isIdentified === true;
+export { itemIsIdentified };
 
 /** FormulaHelper.CalculateItemIdentifyCost (:1935-1955). FREE on the
  *  Witches Festival, and the guild discount applies after the shift.
@@ -271,6 +272,14 @@ export function saleConditionPercentage(item, { online = isOnlinePage() } = {}) 
   return foundSalePercentage(item);
 }
 
+/** A caravan counter's pieces on the road: no shelf of the server's holds them, so their price is the page's spend, told as any other. */
+const ROAD_BOUGHT = new WeakSet();
+
+/** `items` staged at a caravan counter's Buy, before the deal (scenes/caravanHost.js). @param {any[]} items */
+export function roadBought(items) {
+  for (const it of items ?? []) if (it && typeof it === 'object') ROAD_BOUGHT.add(it);
+}
+
 /** AUDIT LW-II-2 S1: THE COUNTER'S MARK (net/patronLaw.js PATRON_COUNTER_MARK) - ONLINE, EVERY PIECE AN NPC COUNTER SELLS
  *  IS MARKED, and no town's patron takes it (patronLaw.js patronTakes): a patron paid more than an online counter asks
  *  (a book three times its file price, a quality-1 smith's weapon a fifth over its ask), so a player bought at the
@@ -309,7 +318,7 @@ export function markCounterBought(
   const rest = paid ? /** @type {number} */ (price) - base * pieces : 0;
   lot.forEach((it, i) => {
     it[PATRON_COUNTER_MARK] = true;
-    if (paid) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));
+    if (paid && !ROAD_BOUGHT.has(it)) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));
     const v = counterValueOf(it);
     if (Number.isFinite(v) && v >= 0) it[COUNTER_VALUE_MARK] = Math.round(v); // PRICE-6
   });

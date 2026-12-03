@@ -263,11 +263,12 @@ test('audit24 wave46: every blow and every ARROW now owes all three', () => {
       assert.deepEqual(missed.billed, [], `${file} door ${i + 1}: and no health billed`);
     });
   }
-  // the dungeon's four sites are inline rather than properties (its
-  // melee resolution, its arrow arm, - AUDIT 64 F40 - the damage
-  // trap's sink and - WB4a - the Burning Court boss's blow, strikePlayer), so they stay counted
+  // the dungeon's three sites are inline rather than properties (its
+  // melee resolution, - AUDIT 64 F40 - the damage trap's sink and - WB4a -
+  // the Burning Court boss's blow, strikePlayer), so they stay counted; its arrow arm is the shaft module's
   const cries = (f) => rd(f).split('\n').filter((l) => l.trim().startsWith('playPlayerVoice(audio, playerPainVoice(')).length;
-  assert.equal(cries('src/scenes/dungeonContext.js'), 4, 'dungeon: the blow, the arrow, the damage trap AND the Burning Court boss\'s blow');
+  assert.equal(cries('src/scenes/dungeonContext.js'), 3, 'dungeon: the blow, the damage trap AND the Burning Court boss\'s blow');
+  assert.equal(cries('src/scenes/foeShaft.js'), 1, 'dungeon: and the arrow, landed by the shaft module');
   // the two arrow-on-player sites, which had NONE of this
   const w = rd('src/scenes/world.js');
   const arrow = w.slice(w.indexOf('onPlayerHit: (m) =>'));
@@ -276,11 +277,11 @@ test('audit24 wave46: every blow and every ARROW now owes all three', () => {
   assert.match(arrowArm, /flashPlayerDamage\(dmg\)/, 'world: the arrow flashes (BA1: with the amount)');
   assert.match(arrowArm, /playerPainVoice\(playerEntity, dmg\)/, 'world: the arrow cries');
 
-  const d = rd('src/scenes/dungeonContext.js');
-  const di = d.indexOf('an enemy ARROW reaches the player');
-  assert.ok(di > 0, 'the dungeon arrow arm is annotated');
+  const d = rd('src/scenes/foeShaft.js');
+  const di = d.indexOf('export function foeShaftOnPlayer');
+  assert.ok(di > 0, 'the dungeon arrow arm is the shaft module');
   const dArm = d.slice(di, d.indexOf('addItem(playerEntity.items', di));
-  assert.match(dArm, /audio\.playOneShot\(hitSoundFor\(m\.weapon\), PLAYER_HIT_VOLUME\)/,
+  assert.match(dArm, /audio\.playOneShot\(hitSoundFor\(shaft\.weapon\), PLAYER_HIT_VOLUME\)/,
     'dungeon: the arrow SOUNDS - it was silent, and at the PLAYER volume (AUDIT 58)');
   // and all three hang off a LANDED arrow: SendDamageToPlayer is only
   // reached from ApplyDamageToPlayer's `if (damage > 0)` arm, so a
@@ -309,7 +310,7 @@ test('audit24 wave46: PlayArrowSound is DEAD in DFU and stays unported', () => {
   assert.deepEqual(readers, ['src/world/gambitMotion.js'], 'never an enemy arrow\'s');
   // hitSoundFor IS the two live ones, and the port uses it for arrows
   assert.match(src, /export function hitSoundFor\(weapon, rolls = Math\.random\)/);
-  for (const f of ['src/scenes/world.js', 'src/scenes/dungeonContext.js']) {
-    assert.match(rd(f), /hitSoundFor\(m\.weapon\)/, `${f}: the arrow takes the WEAPON family`);
+  for (const f of ['src/scenes/world.js', 'src/scenes/foeShaft.js']) {
+    assert.match(rd(f), /hitSoundFor\((?:m|shaft)\.weapon\)/, `${f}: the arrow takes the WEAPON family`);
   }
 });

@@ -315,8 +315,8 @@
   {
     "name": "CRAFT4-svc-gold-spends",
     "file": "server-account/src/professions.js",
-    "old": "      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}`)",
-    "new": "      WHERE 1 AND ${piece}`)",
+    "old": "      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}${sv.held}`)",
+    "new": "      WHERE 1 AND ${piece}${sv.held}`)",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -416,8 +416,8 @@
   {
     "name": "CRAFT4-svc-reforge-gold",
     "file": "server-account/src/alchemy.js",
-    "old": "SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE ${workableSql('?1', '?2', '?9')} >= ?5`)",
-    "new": "SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE 1`)",
+    "old": "SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE ${workableSql('?1', '?2', '?9')} >= ?5${sv.held}`)",
+    "new": "SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE 1${sv.held}`)",
     "tests": [
       "test/net/craft4_temper.test.js"
     ],

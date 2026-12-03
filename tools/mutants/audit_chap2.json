@@ -1739,7 +1739,9 @@
       "test/net/audit_chap2.test.js",
       "test/systems/guild/chap1_roll.test.js",
       "test/net/chap2_halls.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "the active book already holds them: every read of it moves the Thieves Guild and the Dark Brotherhood across the curse where it lacks one and the other book holds it (guilds.js carryInvitationOnly), so the other book never holds one the active book lacks"
   },
   {
     "name": "AUDIT-CHAP2-E1-STRUCK",

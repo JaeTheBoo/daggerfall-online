@@ -83,8 +83,8 @@
   {
     "name": "BOUNTY1-10-the-purse-is-never-paid",
     "file": "src/scenes/bountyHost.js",
-    "old": "    addGoldPieces(entity, posting.gold);\n",
-    "new": "",
+    "old": "      if (p.kind === 'gold') addGoldPieces(entity, p.gold, rewardGold('bounty', p, id));",
+    "new": "      if (p.kind === 'gold') void rewardGold('bounty', p, id);",
     "tests": [
       "test/systems/bounty1.test.js"
     ]
@@ -181,7 +181,7 @@
   },
   {
     "name": "DEATH-PENALTY-1-a-fifth-not-a-tenth",
-    "file": "src/systems/deathPenalty.js",
+    "file": "src/net/realm/deathToll.js",
     "old": "export const DEATH_GOLD_DIVISOR = 10;",
     "new": "export const DEATH_GOLD_DIVISOR = 5;",
     "tests": [
@@ -192,7 +192,7 @@
   },
   {
     "name": "DEATH-PENALTY-2-rounded-against-the-player",
-    "file": "src/systems/deathPenalty.js",
+    "file": "src/net/realm/deathToll.js",
     "old": "  return Math.floor(g / DEATH_GOLD_DIVISOR);",
     "new": "  return Math.ceil(g / DEATH_GOLD_DIVISOR);",
     "tests": [
@@ -239,12 +239,12 @@
   },
   {
     "name": "DEATH-PENALTY-6-times-a-tenth",
-    "file": "src/systems/deathPenalty.js",
+    "file": "src/net/realm/deathToll.js",
     "old": "  return Math.floor(g / DEATH_GOLD_DIVISOR);",
-    "new": "  return Math.floor(g * DEATH_GOLD_FRACTION);",
+    "new": "  return Math.floor(g * 0.1);",
     "tests": [
       "test/systems/deathpenalty.test.js"
     ],
-    "note": "AUDIT DEATH-TENTH: 0.1 is a hair over a tenth in binary - past 3 x 2^51 a purse ending in 9 lost a coin more than a tenth."
+    "note": "AUDIT DEATH-TENTH: 0.1 is a hair over a tenth in binary - past 3 x 2^51 a purse ending in 9 lost a coin more than a tenth. Re-aimed by content: the rule is the shared leaf the page and the home read, which holds no DEATH_GOLD_FRACTION, so the mutant multiplies by its value."
   }
 ]

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "FILLED-fill-refused",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  const same = onlyFell(was, it) || fieldsFilled(was, it);",
+    "new": "  const same = onlyFell(was, it);",
+    "tests": [
+      "test/net/piecebook.test.js"
+    ],
+    "why": "a quest's letter held with no worth, or a recipe held with no name, is refused at every save as a change its page made"
+  },
+  {
+    "name": "FILLED-stack-name-refused",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "      if (r.name === undefined) s.names.add(templateNameOf(r));\n      e.shapes.set(shapeOf(r), s);",
+    "new": "      e.shapes.set(shapeOf(r), s);",
+    "tests": [
+      "test/net/piecebook.test.js"
+    ],
+    "why": "a stack of bottles held with no name is said risen and laid back at every save, because its page named it"
+  }
+]

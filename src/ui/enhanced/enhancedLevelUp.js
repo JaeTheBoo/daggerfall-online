@@ -39,9 +39,9 @@
 // the mod's window refuses the same way (player.lua:532-552). So does
 // this one, and it refuses in every vocabulary a player has: the OK
 // button, Escape, and PX28's Tab. A refusal SAYS SO - the plate is a
-// live region and the refusal is written into it - because a control
-// that declines in silence is indistinguishable from an input that
-// was not received (ui/enhanced/enhancedChunk.js's whole header).
+// live region and the refusal is written into it - because a silent
+// refusal reads as a lost input. Online, a realm that refused or did
+// not answer lets Escape and Tab close it, and the level stays owed.
 // ═══════════════════════════════════════════════════════════════════
 
 import { injectEnhancedStyle, injectEnhancedFonts } from './enhancedStyle.js';
@@ -52,11 +52,12 @@ import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
 import { t } from '../../systems/textManager.js';   // AUDIT GROWTH LANE5-1: the window's own words, read in the player's language when drawn
 import {
   STAR_FIGURE, ATTRIBUTE_BLURB, attributeLabel, levelUpModel, levelUpFrame, levelUpVitals,
-  focusAt, raiseAt, lowerAt, ascend, focusedKey, starBrightness, refusalText,
+  focusAt, raiseAt, lowerAt, ascend, leavesRefused, focusedKey, starBrightness, refusalText,
   LANE_OGHMA, liveNote, liveTint, starLabel,
 } from '../levelUp/levelUpView.js';
 
 import { listenWindowKeys } from '../windowStack.js';   // COVERED-KEYS: the window's keys, gated while a box covers it
+import { actAskingText } from '../../systems/realmActs.js';   // Ascend's own line while the realm answers
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -81,6 +82,11 @@ export function crownTitle(crown) {
   // is the same sentence about a different cause, and a view asked for
   // by a player who owes nothing is the second.
   if (crown.to === crown.from) return t('levelup.crown.level', 'Level {level}', { level: crown.from });
+  // online the health the level adds is known before the player confirms, with the Endurance placed so far
+  // (systems/levelUpAct.js levelHealthPreview)
+  if (crown.health != null) {
+    return t('levelup.crown.levelUpHealth', 'Level {from} → {to}, health +{health}', { from: crown.from, to: crown.to, health: crown.health });
+  }
   return t('levelup.crown.levelUp', 'Level {from} → {to}', { from: crown.from, to: crown.to });
 }
 
@@ -403,10 +409,18 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
 
   /** THE COMMIT, through the screen's own door. A refusal latches the
    *  line rather than doing nothing, and the window stays up: there is
-   *  no other way out of a level-up, in either lane. */
+   *  no other way out of a level-up, in either lane - save online,
+   *  where a realm that refused the act lets Escape and Tab close it. */
   function confirm() {
     if (dead || (embed && screen?.viewOnly)) return false;   // LANE3-7: nothing to close in the tab
     if (ascend(screen)) { onExit(); return true; }
+    // Online the confirm asked the server (ui/charsheet.js LevelUpScreen._ask): the window waits for its answer
+    if (screen?.asking) {
+      paint();
+      const answered = () => { if (dead) return; if (screen.done) onExit(); else paint(); };
+      screen.asking.then(answered, answered);
+      return false;
+    }
     refused = true;
     paint();
     return false;
@@ -418,6 +432,7 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
    *  rest of its life. */
   function closeArm() {
     if (dead) return;
+    if (leavesRefused(screen)) { onExit(); return; }   // the level stays owed and is offered again
     if (confirm()) return;
     unregister = registerOverlay(closeArm);
   }
@@ -496,8 +511,13 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
       a.line.textContent = liveNote(r);
       a.line.classList.toggle('lowered', liveTint(r) === 'lowered');
     }
-    plus.disabled = !row.canRaise;
-    minus.disabled = !row.canLower;
+    // online, while the realm answers the Ascend nothing moves: the presses stand down and the button says it is asked.
+    // The button waits too while any act's answer has not come (ui/charsheet.js LevelUpScreen waiting).
+    const asking = !!screen?.asking;
+    const waiting = !!(screen?.waiting ?? asking);
+    plus.disabled = !row.canRaise || asking;
+    minus.disabled = !row.canLower || asking;
+    ok.setAttribute('aria-busy', waiting ? 'true' : 'false');
 
     // NOT `disabled`, AND THE PROBE IS WHY. The first build disabled
     // this button while the pool was unspent, which made the refusal
@@ -518,7 +538,7 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
     // ...and the button CLOSES rather than ascends, so it says so. The
     // Oghma arm beside it is the same rule for the same reason: the
     // word on the button is what the press does.
-    ok.textContent = m.crown.viewOnly ? t('levelup.ok.close', 'Close') : (m.lane === LANE_OGHMA ? t('levelup.ok.oghma', 'Continue') : t('levelup.ok.ascend', 'Ascend'));
+    ok.textContent = waiting ? actAskingText() : m.crown.viewOnly ? t('levelup.ok.close', 'Close') : (m.lane === LANE_OGHMA || m.answered ? t('levelup.ok.oghma', 'Continue') : t('levelup.ok.ascend', 'Ascend'));
 
     if (ribbonNodes.length) {
       ribbonAt = Math.max(0, Math.min(ribbonRows.length - 1, ribbonAt));
@@ -572,9 +592,11 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
       // Escape is the only other key this screen answers, and it
       // answers it the way the OK button does: a level-up has one
       // exit, and it is spent. GROWTH3: in the tab the window's back
-      // stack owns it - the level stays owed, nothing is lost.
+      // stack owns it - the level stays owed, nothing is lost. Online an
+      // act refused, or not answered yet, lets the player go the same way.
       if (embed || overlayAction(e) !== 'back') return;
-      confirm();
+      if (leavesRefused(screen)) onExit();
+      else confirm();
     }
     // A MODAL OVERLAY OWNS ITS INPUT (U50's law): on CAPTURE and
     // stopped, so the host's own keydown never sees a key this screen
@@ -592,6 +614,8 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
   const onResize = () => { if (!dead) drawPixelGround(ground, vw(), vh(), 0); };
   if (still) globalThis.addEventListener?.('resize', onResize);
   const unlistenKeys = listenWindowKeys(d.owner, onKey);   // COVERED-KEYS: d.owner, the Ascension's window (ui/charSheetDoor.js; in the Growth tab the pause window's, through growthTab.js)
+  // online the realm's late answer is the screen's: it closes the window, or is painted on it (ui/charsheet.js _ask)
+  if (screen?.online) screen.changed = () => { if (dead) return; if (screen.done) onExit(); else paint(); };
   if (!embed) unregister = registerOverlay(closeArm);   // GROWTH3: in the tab the pause window is the overlay
   // GROWTH3: in the tab the stage moves under it - the sky redrawn to its size
   let watch = null;
@@ -606,6 +630,9 @@ export function mountEnhancedLevelUp(hostEl, d = {}) {
     /** Test and probe seam: what the window is showing right now. */
     model: () => levelUpModel(entity, screen, refused),
     destroy() {
+      // a window gone while the realm answers, or before its late answer (Escape, Tab, or its host's close), leaves the
+      // screen too, so that answer is said on the HUD's line and the level stays owed until it says otherwise
+      if (!dead && leavesRefused(screen)) screen.input?.('back');
       dead = true;
       if (groundTimer) clearInterval(groundTimer);
       groundTimer = null;

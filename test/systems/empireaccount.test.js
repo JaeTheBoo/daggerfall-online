@@ -145,7 +145,11 @@ test('EMPIRE-ACCOUNT: a ship, a house and the Marks pay from and into the Empire
   const price = housePrice(10);
   const houses = createHouses(62);
   const homeBank = bank({ [E]: { accountGold: price } });
-  assert.equal(purchaseHouse(homeBank, houses, 40, { buildingKey: 9 }, purseOf(rich), { meshRadius: 10, online: true }).result, R.PURCHASED_HOUSE);
+  // online the bank sells no house: a home is bought at its door
+  assert.equal(purchaseHouse(homeBank, houses, 40, { buildingKey: 9 }, purseOf(rich), { meshRadius: 10, online: true }).result, R.NO_HOUSES_FOR_SALE);
+  assert.deepEqual([homeBank[E].accountGold, houses[40].buildingKey], [price, 0]);
+  homeBank[E].accountGold = 0;
+  houses[40].buildingKey = 9;
   assert.deepEqual([homeBank[E].accountGold, houses[40].buildingKey], [0, 9], 'the house is the region\'s, the gold the Empire\'s');
   assert.equal(sellHouse(homeBank, houses, 40, { meshRadius: 10, online: true }).kind, 'sold');
   assert.ok(homeBank[E].accountGold > 0 && homeBank[40].accountGold === 0);
@@ -199,9 +203,9 @@ test('EMPIRE-ACCOUNT, the service: a realm record pays from the Empire\'s accoun
 
 test('EMPIRE-ACCOUNT by source: the boot folds beside the amnesty, says so once the world stands, and every online wallet and the purchase window read the Empire\'s account', () => {
   const w = hostText('src/scenes/world.js');
-  const fold = w.indexOf('const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;');
+  const fold = w.indexOf('const empireFolded = realmBoot && !loansServed() ? foldEmpireAccounts(bootSnapRead) : null;');
   assert.ok(fold > 0);
-  assert.ok(fold > w.indexOf('const loansForgiven = realmBoot ? forgiveLoans(bootSnapRead) : null;'), 'after the amnesty');
+  assert.ok(fold > w.indexOf('const loansForgiven = realmBoot && !loansServed() ? forgiveLoans(bootSnapRead) : null;'), 'after the amnesty');
   assert.ok(fold < w.indexOf('empireJoin({ entity: playerEntity'), 'before the join settles a loan');
   assert.match(w, /for \(const line of empireAccountLines\(empireFolded\)\) townTalk\.say\(line\);/);
   assert.match(w, /const account = playerEntity\.bankAccounts\[goldRegion\(playerEntity\.bankAccounts, region\)\] \?\? null;/, 'the market\'s wallet');

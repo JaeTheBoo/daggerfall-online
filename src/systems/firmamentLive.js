@@ -93,6 +93,12 @@ export function firmamentStatsAt(k) {
   }
   return got;
 }
+/** A sky's capped channels (treeStats's) with the combat ones at scale `k`, as firmamentStatsAt scales the tree in
+ *  force: the sky a game server plays a record under. */
+export const skyAtScale = (sky, k) =>
+  k > 0 && k < 1
+    ? Object.freeze(Object.fromEntries(Object.entries(sky).map(([key, v]) => [key, atScale(key, v, k)])))
+    : sky;
 /** One channel's capped total while the tree is in force (a combat one at the mentor's scale), else 0. */
 export const firmStat = (key) => (firmamentInForce() ? atScale(key, _stats[key] ?? 0, _mentorScale) : 0);
 /** A gathering act's window, widened (or narrowed) by its `act.<profession>` channel: a multiplier, 1 with no tree. */

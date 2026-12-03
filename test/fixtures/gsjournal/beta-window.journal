@@ -1,0 +1,63 @@
+2026-11-08T03:45:55-06:00 box node[660801]: main: seats 0 workers 24/24 loop p50 0.07 ms p99 0.31 ms max 0.95 ms busy 0% rss 3600 MB
+2026-11-08T03:46:05-06:00 box node[660801]: main: seats 0 workers 24/24 loop p50 0.07 ms p99 0.08 ms max 0.98 ms busy 0% rss 3600 MB
+2026-11-08T03:46:07-06:00 box node[660801]: worker 9: rooms 1 seats 10 ticks 201 p50 0.00 ms p99 0.12 ms late p99 1.78 ms busy 2% heap 119 MB builds waiting 0 lines dropped 0
+2026-11-08T03:46:08-06:00 box node[660801]: stats: GsBotixki1x claimed past the record: speed 500 > 55, running 500 > 8, swimming 500 > 8, jump 3 > 1.125
+2026-11-08T03:46:09-06:00 box node[660801]: spells: GsBot9xki1x in dungeon:17674 cast Free Action, past its record's book
+2026-11-08T03:46:09-06:00 box node[660801]: vitals: GsBotkxki1x in dungeon:17674 drank past the 0 potions its record holds
+2026-11-08T03:46:09-06:00 box node[660801]: spells: GsBotlxki1x in dungeon:17674 reflected a spell the server did not reflect
+2026-11-08T03:46:09-06:00 box node[660801]: loot: GsBot5xki1x in dungeon:17674 refused gsbotrh5p57i4:take:1 on loot:0: placed
+2026-11-08T03:46:09-06:00 box node[660801]: vitals: GsBotjxki1x in dungeon:17674 shows 500 health at most, past the 50 the server allows
+2026-11-08T03:46:09-06:00 box node[660801]: spells: GsBotaxki1x in dungeon:17674 cast from an item its record does not hold
+2026-11-08T03:46:09-06:00 box node[660801]: shots: GsBotexki1x in dungeon:17674 loosed a shot refused for no bow
+2026-11-08T03:46:10-06:00 box node[660801]: loot: GsBot4xki1x in dungeon:17674 refused gsbotiqblt3nk:take:1 on loot:0: far
+2026-11-08T03:46:10-06:00 box node[660801]: ally: GsBotcxki1x in dungeon:17674: 1 companion blows refused, the last for a species none of its record's companions is
+2026-11-08T03:46:10-06:00 box node[660801]: rest: GsBotnxki1x in dungeon:17674 asked for an encounter: refused, not a rest's band
+2026-11-08T03:46:10-06:00 box node[660801]: shadow: GsBotgxki1x in dungeon:m131233 wall 1.45 m at 35.2,12.8,51.85
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBot6xki1x from dungeon:m131233: 21 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotixki1x from dungeon:m131233: 21 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotsxki1x from dungeon:m131233: 0 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBot9xki1x from dungeon:m131233: 27 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 1 casts, 0 landed, 0 refused, 1 past the record's book
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotlxki1x from dungeon:m131233: 27 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 casts, 0 landed, 0 refused, 1 reflections refused
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotkxki1x from dungeon:m131233: 31 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBothxki1x from dungeon:m131233: 28 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows landed, 2 refused
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotaxki1x from dungeon:m131233: 28 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 casts, 0 landed, 1 refused, 1 from an item its record does not hold
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotexki1x from dungeon:m131233: 28 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 shots flown, 0 landed, 1 refused (1 for no bow)
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotjxki1x from dungeon:m131233: 32 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:10-06:00 box node[660801]: loot: GsBot7xki1x in dungeon:17674 refused gsbot7qix2qfl:take:1 on loot:0: stale
+2026-11-08T03:46:10-06:00 box node[660801]: loot: GsBot7xki1x in dungeon:17674 refused gsbot7qix2qfl:take:2 on loot:0: skew
+2026-11-08T03:46:10-06:00 box node[660801]: loot: GsBot7xki1x in dungeon:17674 refused a claim on loot:99999: unborn
+2026-11-08T03:46:10-06:00 box node[660801]: loot: GsBot7xki1x in dungeon:17674 refused gsbot7qix2qfl:put:1 on loot:0: put
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotsxki1x from dungeon:m131233: 10 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotnxki1x from dungeon:m131233: 36 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows landed, 0 refused, 1 rest asks refused
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBot8xki1x from dungeon:m131233: 37 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 casts, 0 landed, 1 refused
+2026-11-08T03:46:10-06:00 box node[660801]: left: GsBotcxki1x from dungeon:m131233: 37 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 0 companion blows landed, 3 refused (3 for a species none of its record's companions is)
+2026-11-08T03:46:11-06:00 box node[660801]: left: GsBot5xki1x from dungeon:m131233: 41 batches judged, 0 free, 1 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, loot claims refused: 1 placed
+2026-11-08T03:46:11-06:00 box node[660801]: left: GsBot4xki1x from dungeon:m131233: 39 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, loot claims refused: 1 far
+2026-11-08T03:46:11-06:00 box node[660801]: vitals: GsBotmxki1x in dungeon:17674 rose 1 magicka past what the server can account for
+2026-11-08T03:46:11-06:00 box node[660801]: left: GsBot3xki1x from dungeon:m131233: 45 batches judged, 0 free, 1 anchored, 0 flags, 0 fixes, 0 batches from before one, 2 blows landed, 8 refused
+2026-11-08T03:46:11-06:00 box node[660801]: left: GsBotsxki1x from dungeon:m131233: 10 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:11-06:00 box node[660801]: left: GsBot7xki1x from dungeon:m131233: 59 batches judged, 0 free, 1 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, loot claims refused: 1 unborn, 1 stale, 1 skew, 1 put
+2026-11-08T03:46:12-06:00 box node[660801]: left: GsBotgxki1x from dungeon:m131233: 59 batches judged, 0 free, 0 anchored, 1 flags, 1 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:12-06:00 box node[660801]: left: GsBotsxki1x from dungeon:m131233: 9 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:12-06:00 box node[660801]: left: GsBotfxki1x from dungeon:m131233: 69 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows
+2026-11-08T03:46:13-06:00 box node[660801]: left: GsBot2xki1x from dungeon:m131233: 96 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows landed, 4 refused
+2026-11-08T03:46:14-06:00 box node[660801]: shots: GsBotdxki1x in dungeon:17674 shot past the 5 rounds its record holds
+2026-11-08T03:46:15-06:00 box node[660801]: main: seats 5 workers 24/24 loop p50 0.07 ms p99 0.85 ms max 1.03 ms busy 1% rss 3827 MB
+2026-11-08T03:46:16-06:00 box node[660801]: left: GsBotdxki1x from dungeon:m131233: 152 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 8 shots flown, 0 landed, 0 refused, 3 past its record's rounds
+2026-11-08T03:46:17-06:00 box node[660801]: left: GsBotmxki1x from dungeon:m131233: 170 batches judged, 0 free, 0 anchored, 0 flags, 0 fixes, 0 batches from before one, 0 blows, 12 casts, 0 landed, 0 refused, magicka 71 past the count, 0 casts past it
+2026-11-08T03:46:17-06:00 box node[660801]: worker 9: rooms 1 seats 3 ticks 201 p50 0.81 ms p99 6.83 ms late p99 0.55 ms busy 4% heap 127 MB builds waiting 0 lines dropped 0
+2026-11-08T03:46:18-06:00 box node[660801]: vitals: GsBotbxki1x in dungeon:17674 claimed its door kept 6 health past what its record reaches
+2026-11-08T03:46:19-06:00 box node[660801]: vitals: GsBotbxki1x in dungeon:17674 rose 0 health past what the server can account for
+2026-11-08T03:46:20-06:00 box node[660801]: left: GsBotbxki1x from dungeon:m131233: 213 batches judged, 0 free, 2 anchored, 0 flags, 0 fixes, 0 batches from before one, 2 blows landed, 0 refused, 2 rises past the count (1 health, 1 at most), 3 claims past the record (14 health, 0 saves)
+2026-11-08T03:46:25-06:00 box node[660801]: main: seats 2 workers 24/24 loop p50 0.07 ms p99 0.90 ms max 1.28 ms busy 0% rss 3828 MB
+2026-11-08T03:46:27-06:00 box node[660801]: worker 9: rooms 1 seats 2 ticks 201 p50 0.56 ms p99 1.31 ms late p99 0.53 ms busy 1% heap 121 MB builds waiting 0 lines dropped 0
+2026-11-08T03:46:29-06:00 box node[660801]: vitals: GsBot1xki1x in dungeon:17674 rose 0 health past what the server can account for
+2026-11-08T03:46:35-06:00 box node[660801]: main: seats 2 workers 24/24 loop p50 0.08 ms p99 0.82 ms max 1.02 ms busy 0% rss 3829 MB
+2026-11-08T03:46:37-06:00 box node[660801]: worker 9: rooms 1 seats 2 ticks 200 p50 0.51 ms p99 1.18 ms late p99 0.56 ms busy 1% heap 131 MB builds waiting 0 lines dropped 0
+2026-11-08T03:46:41-06:00 box node[660801]: left: GsBot0xki1x from dungeon:m131233: 641 batches judged, 0 free, 3 anchored, 0 flags, 0 fixes, 0 batches from before one, 32 blows landed, 0 refused, 4 casts, 0 landed, 0 refused
+2026-11-08T03:46:44-06:00 box node[660801]: grant feed: taken 1 sent 1 written 1 waiting 0 dropped 0 bad 0 clash 0 no record 0
+2026-11-08T03:46:45-06:00 box node[660801]: main: seats 1 workers 24/24 loop p50 0.07 ms p99 0.90 ms max 0.99 ms busy 0% rss 3831 MB
+2026-11-08T03:46:46-06:00 box node[660801]: left: GsBot1xki1x from dungeon:m131233: 724 batches judged, 0 free, 2 anchored, 0 flags, 0 fixes, 0 batches from before one, 1 blows landed, 0 refused, 9 rises past the count (36 health, 7 at most)
+2026-11-08T03:46:47-06:00 box node[660801]: worker 9: rooms 1 seats 0 ticks 201 p50 0.47 ms p99 1.16 ms late p99 0.53 ms busy 1% heap 131 MB builds waiting 0 lines dropped 0
+2026-11-08T03:46:55-06:00 box node[660801]: main: seats 0 workers 24/24 loop p50 0.08 ms p99 0.59 ms max 0.97 ms busy 0% rss 3832 MB
+2026-11-08T03:46:57-06:00 box node[660801]: worker 9: rooms 1 seats 0 ticks 201 p50 0.01 ms p99 0.04 ms late p99 0.05 ms busy 0% heap 133 MB builds waiting 0 lines dropped 0

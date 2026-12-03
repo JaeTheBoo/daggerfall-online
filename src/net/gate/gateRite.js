@@ -169,3 +169,42 @@ export const cageStands = (day, now) => {
   const t = gateTimes(day);
   return isGateDay(day) && now >= t.omenAt && now < t.wrathAt;
 };
+
+/** One of a circle's faithful as the game server tells its kill (net/eventKillLaw.js): `rt.<day>.<px>.<py>`. */
+export const RITE_KILL_TAG_RE = /^rt\.(\d{1,12})\.(\d{1,4})\.(\d{1,4})$/;
+/** The tag of the faithful of day `day`'s circle in pixel (`px`, `py`). */
+export const riteKillTag = (day, px, py) => `rt.${day}.${px}.${py}`;
+/** The circle a kill's tag names, or null. @param {unknown} tag */
+export function riteOfKillTag(tag) {
+  const m = typeof tag === 'string' ? RITE_KILL_TAG_RE.exec(tag) : null;
+  return m ? { d: +m[1], px: +m[2], py: +m[3] } : null;
+}
+
+/**
+ * A game server's kill of one of a circle's faithful where its kills alone are credited (server/src/riteKills.js),
+ * by the foe's kind: the Summoner's breaks the rite (`f`), and the rest are counted by career (`sl`) until every one
+ * of the day's has fallen (`cl`, riteRosterFell). Answers whether the break or the clearing moved. Pure but for `c`.
+ * @param {any} c a circle's record @param {number} career @param {number} day @param {number} nowMs
+ */
+export function foldRiteKill(c, career, day, nowMs) {
+  let moved = false;
+  if (career === RITE_SUMMONER_CAREER && !c.f) {
+    c.f = 1;
+    c.at = nowMs;
+    moved = true;
+  }
+  if (RITE_CAREERS.includes(career)) {
+    c.sl ??= {};
+    c.sl[career] = Math.min(RITE_FAITHFUL_MAX, (c.sl[career] ?? 0) + 1);
+  }
+  if (!c.cl && riteRosterFell(day, c.sl ?? {}, c.f)) {
+    c.cl = 1;
+    c.clAt = nowMs;
+    moved = true;
+  }
+  return moved;
+}
+
+/** A rite's word as its cell hears it where the game server's kills are credited: neither who struck nor who fell,
+ *  both the kills' (server/src/riteKills.js). @param {any} w */
+export const riteWordUnderServer = (w) => ({ ...w, s: 0, f: 0, c: 0 });

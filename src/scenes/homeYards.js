@@ -101,7 +101,7 @@ export const homeYardWallet = (entity, region) => {
   return {
     gold: totalGoldAmount(entity) + (a?.accountGold ?? 0),
     pay: (n) => payUndoable(entity, n, a),   // MARKET-AUDIT: answering the undo of exactly what it took
-    credit: (n) => { addGold(entity, n); },
+    credit: (n) => { addGold(entity, n, 'told'); },
   };
 };
 export const YARD_LAMP = Object.freeze({ range: CITY_LIGHT_RANGE, intensity: CITY_LIGHT_INTENSITY, color: CITY_LIGHT_COLOR });

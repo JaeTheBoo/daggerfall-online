@@ -124,6 +124,7 @@ import { CAST_SETTING_MAX } from '../../net/wire.js'; // EG15: the cast frame's 
 import { registerAbsorptionChance } from '../absorption.js';
 import { registerMagicRoundHook } from '../worldTick.js';
 import { playerDoor, paidBack } from '../playerDoor.js'; // BAL5: a blow paid back never kills
+import { servedRecord } from '../ownPowers.js';
 import { hudText } from '../notify.js';
 import { t } from '../textManager.js'; // STAR7: the Veil's lines
 import { weaponSkillUsed } from '../../characters/weapons.js';
@@ -231,6 +232,8 @@ const say = (line) => {
 /** THE ONE READ: every set MY entity wears, as `id -> [tier 1's numbers | null, tier 2's, tier 3's]` - awake tiers only;
  *  null for anyone but me, or while sets sleep. */
 export function awakeTiersOf(entity) {
+  if (_servedRenown != null && servedRecord(entity))
+    return tierMap(wornSets(entity, _servedRenown, true, { text: false }));
   if (!entity?.isPlayer || entity.peer || !setsAwake()) return null;
   const out = new Map();
   for (const st of wornSets(entity, undefined, undefined, { text: false }))
@@ -241,6 +244,21 @@ export function awakeTiersOf(entity) {
   return out;
 }
 const tierOf = (entity, id, i) => awakeTiersOf(entity)?.get(id)?.[i] ?? null;
+/** Each worn set's awake tiers' numbers, as awakeTiersOf reads them. */
+const tierMap = (sets) => new Map(sets.map((st) => [st.id, st.tiers.map((t) => (t.awake ? t.values : null))]));
+/** The Renown a game server rolls a seat's own record's sets at while it rolls them (asSetSeat), else null: the
+ *  sets read the local player's alone. */
+let _servedRenown = null;
+/** Runs `fn`, a game server's roll on a seat's record, with the seat's Renown as its sets' own. Answers what `fn` does. */
+export function asSetSeat(renown, fn) {
+  const was = _servedRenown;
+  _servedRenown = Number.isInteger(renown) ? renown : null;
+  try {
+    return fn();
+  } finally {
+    _servedRenown = was;
+  }
+}
 
 // ── the 2-piece stat tiers: the fold ────────────────────────────────
 const add = (rec, key, v) => {
@@ -434,7 +452,12 @@ export function setStrike(attacker, target, damage, weapon, info = null) {
   if (info?.blow !== false) coiled(attacker, target); // TWO-HANDS (AUDIT 2): a stack a blow, from a blow that counts whole (formulas.js `blow`)
   stranded(attacker, target, info?.blow !== false); // STAR7: Bound in Silk - a strand a blow that counts whole; AUDIT STAR S1: the held blow's landing cuts the count whatever its weight
   if (info?.blow !== false) returned(attacker); // EG15: the Discipline's return - a bow's blow too (a weapon blow); TWO-HANDS (AUDIT 2): a per-blow charge, so a blow that counts whole alone
-  if (ranged(weapon)) return;
+  setCleave(attacker, target, damage, weapon);
+}
+/** Ruhn's Cleave: its share of a melee weapon's blow that landed, on the nearest other foe. It keeps no memory, so a
+ *  game server rolls it on a blow it rolled, from the seat's record; the page on its own blow. */
+export function setCleave(attacker, target, damage, weapon) {
+  if (!(damage > 0) || !weapon || target?.warded || ranged(weapon)) return;
   const v = tierOf(attacker, 'ruhn', 1);
   if (v) cleave(target, (damage * v.share) / 100, weapon);
 }
@@ -580,6 +603,10 @@ export function setStruck(attacker, target, damage) {
  *  blow withheld for good left its mark lying for the next hurt. A host keeps the mark (`heldPlayerBlow`) and marks it
  *  again as the blow lands (`remarkPlayerBlow`); a blow it withholds is the door's word "nothing"
  *  (playerEntity.js playerBlowCameToNothing). */
+/** The marked blow was rolled by a game server, which pays back what answers it there (lootPowers.js lootThorns). */
+export function servedPlayerBlow(attacker) {
+  if (_blow && _blow.attacker === attacker) _blow.served = true;
+}
 export const heldPlayerBlow = () => (_blow && _now() - _blow.at <= BLOW_WINDOW_S ? { attacker: _blow.attacker } : null);
 export function remarkPlayerBlow(b) {
   if (b?.attacker) _blow = { attacker: b.attacker, at: _now() };
@@ -593,6 +620,8 @@ function landedBlow() {
 /** Spite of the Spurned: the foe that struck me takes its share of what its blow took from me - never its last point
  *  (BAL5, bible/05-Combat/Balance-Arc.md section 11: the kill is mine to take, never the Spite's). */
 function spite(entity, blow, took) {
+  // a blow a game server rolled is paid back there (setSpite)
+  if (blow.served === true) return;
   const v = tierOf(entity, 'malacath', 1);
   if (!v || !(took > 0)) return;
   const door = playerDoor();
@@ -600,6 +629,9 @@ function spite(entity, blow, took) {
   const back = f ? paidBack(f, Math.max(1, Math.round((took * v.back) / 100))) : 0;
   if (back > 0) door.hurtFoe(f, back);
 }
+
+/** Spite of the Spurned on foe `attacker`'s blow that took `took`, as a game server rolls it from the seat's record. */
+export const setSpite = (entity, attacker, took) => spite(entity, { attacker }, took);
 
 // ── the damage I take: Unbroken's halving, Hold the Line, Iron Hide ──
 function unbrokenHalves(entity, dmg) {
@@ -719,8 +751,9 @@ function setDoorOpen(entity) {
  *  the hurt lands (the loot's ward, hex and evasion answer a foe's BLOW and nothing else), so the one law of what a blow
  *  is - the struck tail's mark, taken by the door as it opens - is this file's alone. */
 export const pendingPlayerBlow = () => (_pending ? { attacker: _pending.attacker } : null);
-/** LOOT4: A FOE'S BLOW LANDED - named listeners `fn(entity, attacker, took)`, told when the door's blow took health
- *  (the moment Spite answers), whatever set is worn: the loot's thorns, hexes and charges answer it. A name
+/** LOOT4: A FOE'S BLOW LANDED - named listeners `fn(entity, attacker, took, served)`, told when the door's blow took health
+ *  (the moment Spite answers), whatever set is worn: the loot's thorns, hexes and charges answer it. `served`: a game
+ *  server rolled the blow (servedPlayerBlow). A name
  *  re-registered replaces, `null` removes; one that throws is skipped. */
 const _landed = new Map();
 export function registerPlayerBlowLanded(name, fn) {
@@ -754,7 +787,7 @@ export function setHurt(entity, { before, after, saved = false }) {
   if (before - after > 0)
     for (const fn of _landed.values()) {
       try {
-        fn(entity, blow.attacker, before - after);
+        fn(entity, blow.attacker, before - after, blow.served === true);
       } catch {
         /* the loot is not the blow's problem */
       }

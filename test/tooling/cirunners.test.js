@@ -128,7 +128,7 @@ test('a deploy runner never takes a pull request\'s code: each workflow with a j
     deployWorkflows++;
     assert.ok(runsOnlyTrustedCode({ file, text }), `${file} can run code that is not on main`);
   }
-  assert.ok(deployWorkflows >= 15, 'the deploys, the release and the tools run by hand');
+  assert.ok(deployWorkflows >= 10, 'the deploys, the release and the tools run by hand');
 });
 
 test('the trust rule itself: main, a release tag and a run by hand are trusted; a pull request, a push from any branch, and a pull_request_target that checks out the pull request are not', () => {

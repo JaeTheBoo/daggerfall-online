@@ -16,7 +16,8 @@ import * as acorn from 'acorn';
 import { validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX } from '../../src/net/wire.js';
 import { ENEMY_BASICS, enemyEntityType, isClassEnemyId } from '../../src/characters/enemy/enemyBasics.js';
 import { MobileUnit } from '../../src/characters/mobile/mobileUnit.js';
-import { enemyHierarchyOrder } from '../../src/characters/dungeonEnemies.js';
+import { enemyHierarchyOrder, layoutFoeYawDeg } from '../../src/characters/dungeonEnemies.js';
+import { eliteLootOptions, lootPlace } from '../../src/scenes/roomBaseRoll.js';   // a body's loot terms, free names of the build
 import { createOceanHolesAbyss } from '../../src/scenes/oceanHolesAbyss.js';
 import { mapPixelToLongitudeLatitude, mapPixelToWorldCoord, worldCoordToMapPixel } from '../../src/formats/mapsFile.js';
 import { enemyRoster } from '../../src/world/underwater/underwaterEnemies.js';
@@ -25,7 +26,8 @@ import { ABYSS_MAGIC_LIGHT_SCALE } from '../../src/world/oceanHoles.js';
 import { withPlayerLights, CANDLE } from '../../src/scenes/magicCandle.js';
 import { peerTorchLight, torchPoseByte } from '../../src/systems/playerTorch.js';
 import { effectiveLevel } from '../../src/systems/mentorMode.js';   // SOFTCAP2: the mentor's level the spawn sites read (a free name there, the module's own import)
-import { applyChampion } from '../../src/systems/champions.js';   // LOOT7: applyEliteScaling stands a layout champion (a free name there, the module's own import)
+import { applyChampion } from '../../src/systems/champions.js';
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';   // LOOT7: the layout's marks stand its champion (a free name there, the module's own import)
 import { inFireWard } from '../../src/world/dungeon/dungeonFires.js';   // REST3: the spawn's ward (a free name there, the module's own import)
 import { freeLodgedFeet } from '../../src/characters/foeSpacing.js';   // FIELD BUGS 2026-10-04d CRATE-FREE: the build's stand (a free name there, the module's own import)
 import { auraWingLights } from '../../src/render/auraRing.js';   // SERAPH-WINGS: peerTorchLights' tail
@@ -34,12 +36,14 @@ import { foeSeed, applyWireLook } from '../../src/characters/foeBodies.js';   //
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';   // AUDIT WORLD-EVENTS: the dungeon host's trait doors, in the mounted scope
 import { bossClockS } from '../../src/systems/bossTraits.js';
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS };
+const CALM_DOORS = { calmPuppet, handBackCalm };   // the calm doors applyFoeRecord and setAuthority call, free names of the mount
 import { partyOnlyQuestShare } from '../../src/scenes/quest/questFoeHost.js';   // QUEST-OWNER: the dungeon's quest seam, narrowed to the party (ownShare)
 import { adoptLight } from '../../src/render/lightId.js';   // LIGHT-ID: the dungeon's light copies adopt their lights
 import { ROOM_LOOT_OFF } from '../roomLootOff.mjs';   // PARTY-LOOT: the room's seams with no room
 import { setupFoeLook } from '../../src/characters/enemy/foeLook.js';   // DEX2: the arms' free name - SetupDemoEnemy's renderer
 import { summonedWord, markSummoned } from '../../src/systems/foeLootCap.js';   // PIN MOVED (RPT1026-PROGRESS, test/scenes/rpt1026_progress_peersummon.test.js): the own lane names its summons and marks their puppets
 import { appliedOwnerTm } from '../../src/net/ownerClock.js';   // PIN MOVED (OWNER-CLOCK): the stream door copies its frame's owner clock beside the feet - a free name of the mount
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 
 function sliced(path) {
   const S = readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -83,22 +87,27 @@ function sliced(path) {
 }
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
-  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : globalThis[k])),   // SOFTCAP2: the host's own import; LOOT7: and the champion's
+  get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : k === 'effectiveLevel' ? effectiveLevel : k === 'applyProgressionScalingTo' ? () => {} : k === 'applyChampion' ? applyChampion : k === 'wearDungeonMarks' ? wearDungeonMarks : globalThis[k])),   // SOFTCAP2: the host's own import; LOOT7: and the champion's
   set: (t, k, v) => { t[k] = v; return true; },
 });
 const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(scoped(state));
 const settle = async () => { for (let i = 0; i < 25; i++) await new Promise((r) => setTimeout(r, 0)); };
 
 const DC = sliced('../../src/scenes/dungeonContext.js');
-const FNS = ['fitMaxima', 'buildFoeAt', 'applySpawnAlliance', 'applyEliteScaling', 'eliteLootOpts', 'dropCandidate', 'freeCorpse', 'retypeFoe',
+const FNS = ['fitMaxima', 'buildFoeAt', 'applySpawnAlliance', 'eliteLootOpts', 'dropCandidate', 'freeCorpse', 'retypeFoe',
   '_spawnEncounter', 'standSharedPuppet', 'applySharedRecords', 'applyFoeRecord', 'setFoeDead', 'dropSharedFoe', 'foesFrame', 'roomRecord',
   'spawnLooseFoe', 'ownFrame', 'standOwnPuppet', 'applyOwnRecord', 'dropOwnPuppet'];
-const DECLS = ['isRoomFoe', 'onlineRoom', 'questPoolOps', 'abyssFoeView', 'ENCOUNTER_PLACE_ATTEMPTS', 'GENDER_BIT', 'q2', 'q3', 'canStandFoe',
-  'SHARED_FOES_MAX', 'XF_WHOLE', 'KILLED_BY_MS', 'FOES_FRAME_SLACK', 'ownLoose', 'ownQuestTag', 'ownShare', 'questTouched', 'ownPupKey', 'ownHeirIsMe', 'ownHeirElse',
+const DECLS = ['isRoomFoe', 'onlineRoom', 'questPoolOps', 'abyssFoeView', 'GENDER_BIT', 'q2', 'q3', 'canStandFoe', 'restWarded',
+  'KILLED_BY_MS', 'FOES_FRAME_SLACK', 'ownLoose', 'ownQuestTag', 'ownShare', 'questTouched', 'ownPupKey', 'ownHeirIsMe', 'ownHeirElse',
   'foeMaxOf', 'FOE_MAX_PER_FRAME', '_maxLeft'];   // THE MERGE: AUDIT SETS M1's own lane pays a foe's maximum through these
 // AUDIT REST II F1 (RE-AIMED): the rest encounter's spot is one home now - encounterSpot, which _spawnEncounter calls
 // and a joiner's ask reads too - so it joins the optional helpers below
+// the encounters' cap, frame kinds and search live in the module the host and the game server both import; its
+// search is mounted, so it calls the placement this mount stands in for
+const RE = sliced('../../src/systems/dungeon/roomEncounters.js');
 const CTX_BODY = `
+  ${['ENCOUNTER_PLACE_ATTEMPTS', 'SHARED_FOES_MAX', 'XF_WHOLE'].map(RE.declSrc).join('\n')}
+  ${RE.fnSrc('encounterSpotIn')}
   ${DECLS.map(DC.declSrc).join('\n')}
   ${['isPuppetFoe', 'runByAnother', 'takeRoomPlace', 'encounterSpot'].map(DC.optional).join('\n')}
   ${FNS.map(DC.fnSrc).join('\n')}
@@ -113,11 +122,11 @@ function context({ authority, self }) {
   const state = {
     ...ROOM_LOOT_OFF,   // PIN MOVED (PARTY-LOOT): the dungeon's room-loot seams, answering as an offline dungeon's (test/roomLootOff.mjs)
     foeSeed, applyWireLook,   // AUDIT MW-NPC II K3: the records' look seed (roomRecord, applyFoeRecord, the puppets' stands)
-    ...TRAIT_DOORS,   // AUDIT WORLD-EVENTS: the trait doors roomRecord, applyFoeRecord and setAuthority call
+    ...TRAIT_DOORS, ...CALM_DOORS,   // AUDIT WORLD-EVENTS: the trait doors roomRecord, applyFoeRecord and setAuthority call
     summonedWord, markSummoned,
     appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
     console: { error: () => {}, warn: () => {}, info: () => {} },
-    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX,
+    ENEMY_BASICS, enemyEntityType, isClassEnemyId, setupFoeLook, MobileUnit, enemyHierarchyOrder, layoutFoeYawDeg, eliteLootOptions, _lootPlace: lootPlace({ location: {} }), validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, CELL_FRAME_RECORDS_MAX,
     foes: [], _layoutFoes: 0, _layoutStood: true, _spawnUid: 0, _ctxDead: false, _authority: authority,
     _sharedSeq: 0, _sharedById: new Map(), _sharedPending: new Map(), _foesSeq: 0, _locationKey: 'dungeon:7',
     _ownSeq: 0, _ownFrameSeq: 0, _ownPups: new Map(), _ownPending: new Map(), _ownPendLoose: new Set(), _ownOwners: new Map(), _ownAdopted: new Map(),

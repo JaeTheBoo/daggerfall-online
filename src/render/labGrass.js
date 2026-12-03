@@ -30,6 +30,7 @@ import { smoothstep } from '../systems/mathf.js';   // GRASS2: the host's blade 
 import { buildTuftMips, buildTuftSheet, pixelGrass, PX_RAMP_STEPS, PX_TINT_BANDS, PX_BLADES_PER_TUFT } from './grassPixelArt.js';   // GRASS-PX: the tuft sheet and the pixel style's numbers
 import { meadowGrass, buildMeadowMips, meadowCardCorners, meadowCardIndices, MEADOW_SLOTS, MEADOW_CARDS, MEADOW_CARDS_FAR, MEADOW_NEAR_AT, MEADOW_BLADES_PER_TUFT, MEADOW_VARIANTS, MEADOW_LUSH, MEADOW_SHARES, MEADOW_PATCH_SCALE,
   MEADOW_FACE, meadowArtGround, MEADOW_GREEN, MEADOW_SHIFT, MEADOW_GREEN_EDGE, MEADOW_TOP, MEADOW_REACH, MEADOW_WIND_REACH, MEADOW_BOXES, MEADOW_SEED, MEADOW_NEAR_BAND, MEADOW_SLOPE_FLOOR, MEADOW_CELL, MEADOW_BUSH, MEADOW_FLOWERS, MEADOW_DRY, MEADOW_SHORT, MEADOW_TALL } from './grassMeadow.js';   // MEADOW1: the owner's sprites on crossed cards
+import { createRate, RATE_HZ } from '../systems/frameRates.js';
 import { buildProgram } from './glProgram.js';   // AUDIT 68 S17-gl-program-dup: the one compile and link
 import { FOG_FACTOR_GLSL } from './fogGlsl.js';   // AUDIT 68 S17-fog-glsl-dup: fogFactorAt's one home - the terrain's own text, not a tenth copy
 import { CLOUD_SHADOW_GLSL } from './cloudShadow.js';   // GRASS-LIT: the deck's shadow, the reader the terrain takes
@@ -1491,6 +1492,8 @@ export const GRASS_WHOLE_AT = 0.55;
  *  approach is its deadline. Out here the shader's fade (`smoothstep(uRange*0.55, uRange, d)`) leaves a blade 12.6%
  *  of itself, at the rim 0. A cell nearer than this and missing is due now: a birth's, an invalidate's. */
 export const GRASS_DUE_AT = 0.9;
+/** A calm field looks again when the eye has gone this share of a cell from where its last whole look stood. */
+export const GRASS_CALM_CELLS = 0.25;
 /** FB1021B: the field's time a frame for the cells due now - a birth's, an invalidate's - past the frame's first
  *  whole cell: 3 ms of a 60 Hz frame, and that share of a longer one (GRASS_FRAME_SHARE), so a birth fills in the
  *  same seconds at any frame rate. On the field's own clock; a whole cell's cost is the one it just placed. */
@@ -1572,6 +1575,11 @@ export function createGrassField(renderer, { keep, ground = null, slope = null, 
   /** FB1021B: where the last update's eye stood (the field's scene, moved with it at a shift) - its step is the
    *  approach every rim cell's deadline is reckoned on - and when the last update began, on the field's clock. */
   let lastX = NaN, lastZ = NaN, lastT = NaN;
+  // A whole look that found nothing missing leaves the field calm: where the eye stood and how many cells stood. While
+  // the eye is within GRASS_CALM_CELLS of a cell of there and the same cells stand, no cell has come due, and the look
+  // is made RATE_HZ.grassLook times a second. The rim is past the fade, so a cell found that much later is not seen.
+  let calm = false, calmX = 0, calmZ = 0, calmSize = 0;
+  const calmRate = createRate(RATE_HZ.grassLook);
   /** OW-HITCH: the two cells' arrays the field places into again (beginGrassCell `reuse`) - the last cell placed whole
    *  and the last rim cell begun. A renderer packs a cell in writeSlot and holds none of it after (LabGrassRenderer
    *  copies it into its lanes' scratch), so a cell's arrays are free the moment it is written; the rim cell's are the
@@ -1602,6 +1610,7 @@ export function createGrassField(renderer, { keep, ground = null, slope = null, 
       gx += offset[0]; gz += offset[2];
       lastX += offset[0]; lastZ += offset[2];   // FB1021B: the eye moved with the scene - a shift is no step
       renderer.shiftSlots(offset);
+      calm = false;
       pending = null;   // PERF-EXT22: a half-placed cell holds scene positions of the old frame - it starts again in the new one
     },
     /** PERF-EXT22: the rim cell in progress, for a probe or a pin. */
@@ -1645,6 +1654,8 @@ export function createGrassField(renderer, { keep, ground = null, slope = null, 
       }
     },
     update(ex, ez, keepNow = keep, groundNow = ground, slopeNow = slope) {
+      if (calm && live.size === calmSize && Math.abs(ex - calmX) + Math.abs(ez - calmZ) < cell * GRASS_CALM_CELLS && !calmRate.due()) return 0;
+      calm = false;
       const keepR2 = span * span;      // PERF10: held out to here
       const fillR2 = range * range;    // PERF10: placed only inside here
       const k = Math.ceil(range / cell) + 1;
@@ -1801,6 +1812,7 @@ export function createGrassField(renderer, { keep, ground = null, slope = null, 
       // number never meant that; the one caller ignores it and the pin
       // reads it as "the rest wait their turn", both of which hold.
       // PERF-EXT22: a cell half placed is missing too.
+      calm = missing === 0 && !pending; calmX = ex; calmZ = ez; calmSize = live.size;
       return missing;
     },
   };

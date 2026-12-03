@@ -17,6 +17,7 @@ import { onlineLevelFor, onlineLevelFraction } from '../../src/systems/levelClim
 import { SKILL_SWAP_GOLD, swapOutChoices, swapInChoices, skillSwapRefusal, swapSkill } from '../../src/systems/skillSwap.js';
 import { SPEC_RESET_GOLD } from '../../src/systems/arcanePaths.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
+import { SWAP_KEPT_MAX, keptAfterSwap, keptListsOf } from '../../src/systems/skillSwapKept.js';
 import { specGuideModel, familyLine } from '../../src/ui/growth/specGuide.js';
 
 const { BluntWeapon: BL, LongBlade: LB, Etiquette: ET, Streetwise: ST, Mercantile: ME, Dodging: DO, Lockpicking: LP, Climbing: CL, Medical: MD, Running: RU, Jumping: JU, Swimming: SW, Stealth: SE } = SKILLS;
@@ -92,6 +93,29 @@ test('SKILL-SWAP the refusals: a mastered skill stays, a skill outside the class
   assert.ok(!swapOutChoices(p).includes(BL)); assert.ok(swapOutChoices(p).includes(SE));
   assert.ok(swapInChoices(p).includes(LB)); assert.ok(!swapInChoices(p).includes(DO));
   assert.equal(swapInChoices(p).length, 35 - 12);
+});
+
+test('SKILL-SWAP the lists a swap gives up are kept, once each and the latest last, through the save - an heir recorded before the swap may carry them (mutants: the lists unkept, the cap gone)', () => {
+  const p = frank({ gold: SKILL_SWAP_GOLD * 3 });
+  const first = [[ET, ST, ME], [BL, DO, LP], [CL, MD, RU, JU, SW, SE]];
+  const second = [[ET, ST, ME], [BL, DO, LP], [CL, MD, RU, JU, SW, LB]];
+  assert.equal(swapSkill(p, SE, LB).ok, true);
+  assert.deepEqual(p.swappedFrom, [first]);
+  assert.equal(swapSkill(p, LB, SE).ok, true, 'and back');
+  assert.deepEqual(p.swappedFrom, [first, second]);
+  assert.equal(swapSkill(p, SE, LB).ok, true, 'the first lists given up again');
+  assert.deepEqual(p.swappedFrom, [second, first]);
+  const back = structuredClone(playerEntity);
+  restorePlayer(back, JSON.parse(JSON.stringify(snapshotPlayer(p))));
+  assert.deepEqual(back.swappedFrom, p.swappedFrom);
+  const at = (i) => ({ primarySkills: [0, 1, 2], majorSkills: [3, 4, 5], minorSkills: [6, 7, 8, 9, 10 + (i % 12), 22 + Math.floor(i / 12)] });
+  let kept = [];
+  for (let i = 0; i < SWAP_KEPT_MAX + 3; i++) kept = keptAfterSwap(kept, at(i));
+  assert.equal(kept.length, SWAP_KEPT_MAX);
+  assert.deepEqual(kept[0][2], at(3).minorSkills, 'the oldest go');
+  assert.deepEqual(keptListsOf([...kept, 'x', [[1], [2], [3]]]), kept, 'a kept value read back keeps its shape');
+  assert.equal(keptListsOf([...kept, ...kept]).length, SWAP_KEPT_MAX, 'and its last SWAP_KEPT_MAX');
+  assert.deepEqual(keptAfterSwap(kept, { primarySkills: [0] }), kept, 'a class with no lists of its shape adds none');
 });
 
 test('SKILL-SWAP the save keeps the new class, and the Growth page offers the swap with its price (mutants: the model\'s swap dropped)', () => {

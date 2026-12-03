@@ -1,0 +1,733 @@
+[
+  {
+    "name": "BIRTHCLASS-hp-31",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (!Number.isInteger(hitPoints) || hitPoints < HP_MIN || hitPoints > HP_MAX) return false;",
+    "new": "  if (!Number.isInteger(hitPoints) || hitPoints < HP_MIN || hitPoints > HP_MAX + 1) return false;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-attribute-76",
+    "file": "src/net/realm/birthClass.js",
+    "old": "    if (!Number.isInteger(value) || value < FREE_EDIT_MIN || value > FREE_EDIT_MAX) return false;",
+    "new": "    if (!Number.isInteger(value) || value < FREE_EDIT_MIN || value > FREE_EDIT_MAX + 1) return false;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-attribute-sum-400",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  const skills = [...career.primarySkills, ...career.majorSkills, ...career.minorSkills];",
+    "new": "  if (STAT_KEYS_ORDER.reduce((n, k) => n + stats[k], 0) !== 400) return false;\n  const skills = [...career.primarySkills, ...career.majorSkills, ...career.minorSkills];",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/net/birthclass_creator.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-multiplier-one-step",
+    "file": "src/net/realm/birthClass.js",
+    "old": "advancementMultiplier(points) === saved) return true;",
+    "new": "[points - 1, points, points + 1].some((p) => advancementMultiplier(p) === saved)) return true;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-overwritten-cost-dropped",
+    "file": "src/net/realm/birthClass.js",
+    "old": "    .filter((pick) => OVERWRITTEN.includes(pick.primary))",
+    "new": "    .filter(() => false)",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/net/birthclass_creator.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-affinity-any-index",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  return index === classAffinityIndex(skills, STOCK_CAREERS);",
+    "new": "  return true;",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-name-33",
+    "file": "src/net/realm/birthClass.js",
+    "old": "name.length > CLASS_NAME_MAX) return false;",
+    "new": "name.length > CLASS_NAME_MAX + 1) return false;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-stock-not-the-table",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  const isStock = canonical(career) === canonical(STOCK_CAREERS[index]) && skillListsOk(career);",
+    "new": "  const isStock = career.name === STOCK_CAREERS[index].name && skillListsOk(career);",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swapped-for-anyone",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  const plain = swapped === undefined && (isStock || customOk(career, index));",
+    "new": "  const plain = isStock || customOk(career, index);",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-pool-15",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  return pool <= STAT_MAX_BONUS_POOL;",
+    "new": "  return pool <= STAT_MAX_BONUS_POOL + 1;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-stats-held-to-the-class",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (!statsOk(save.stats, heir?.stats ?? null)) return 'stats';",
+    "new": "  if (!statsOk(save.stats, heir?.stats ?? null) || STAT_KEYS_ORDER.some((k) => save.stats[k] < career[k])) return 'stats';",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/net/birthclass_creator.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-blood-for-anyone",
+    "file": "src/net/realm/birthClass.js",
+    "old": "    pool += Math.max(0, value - (FREE_EDIT_MAX + STAT_MAX_BONUS_ROLL + bloodGift(parent[k])));",
+    "new": "    pool += Math.max(0, value - (FREE_EDIT_MAX + STAT_MAX_BONUS_ROLL + 3));",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-blood-flat",
+    "file": "src/net/realm/birthClass.js",
+    "old": "bloodGift(parent[k])",
+    "new": "(record(parentStats) ? 3 : 0)",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-blood-of-the-child",
+    "file": "src/net/realm/birthClass.js",
+    "old": "bloodGift(parent[k])",
+    "new": "bloodGift(byKey[k])",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-blood-gift-halved-step",
+    "file": "src/systems/legacy/legacyLaw.js",
+    "old": "- 50) / 10)))",
+    "new": "- 50) / 5)))",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/systems/legacy1_family.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-health-unread",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (save.maxHealth !== rollMaxHealthLevel1(career)) return 'health';",
+    "new": "",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/tooling/lawfulbirth.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-leveling-unread",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (!absentOr(save.levelingSystem, ONLINE_LEVELING_SYSTEM)) return 'leveling';",
+    "new": "",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-first-save-unasked",
+    "file": "server-account/src/realm.js",
+    "old": "      birthClassRefusal(save, { heir }) == null &&\n      birthBookRefusal(save) == null &&",
+    "new": "      birthBookRefusal(save) == null &&",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/tooling/lawfulbirth.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-first-save-no-heir",
+    "file": "server-account/src/realm.js",
+    "old": "      birthClassRefusal(save, { heir }) == null &&",
+    "new": "      birthClassRefusal(save) == null &&",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-from-a-line",
+    "file": "server-account/src/realm.js",
+    "old": "      const parent = await realmParentOf(db, bucket, playerId, row);",
+    "new": "      const parent =\n        row.lineage_id != null\n          ? {\n              ...JSON.parse(text),\n              stats: Object.fromEntries(Object.keys(JSON.parse(text).stats ?? {}).map((k) => [k, 80])),\n            }\n          : null;",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-parent-unbound",
+    "file": "server-account/src/realm.js",
+    "old": "      .bind(playerId, row.lineage_id, parentId)",
+    "new": "      .bind(playerId, row.lineage_id, -1)",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-tombstone-dropped",
+    "file": "server-account/src/realm.js",
+    "old": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')",
+    "new": "      .prepare(\n        'SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ? AND dead_at IS NULL',\n      )",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-any-account",
+    "file": "server-account/src/realm.js",
+    "old": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')",
+    "new": "      .prepare('SELECT obj FROM realm_characters WHERE (player = ? OR 1) AND lineage_id = ? AND person_id = ?')",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-named-read",
+    "file": "server-account/src/realm.js",
+    "old": "    const bound = await db\n      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')\n      .bind(playerId, row.lineage_id, parentId)\n      .first();",
+    "new": "    const bound =\n      (await db\n        .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')\n        .bind(playerId, row.lineage_id, parentId)\n        .first()) ??\n      (await db\n        .prepare('SELECT obj FROM realm_characters WHERE player = ? AND id = ?')\n        .bind(playerId, String(people.find((member) => member?.id === parentId)?.characterId))\n        .first());",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-line-ignored",
+    "file": "server-account/src/realm.js",
+    "old": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')",
+    "new": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND (lineage_id = ? OR 1) AND person_id = ?')",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-person-ignored",
+    "file": "server-account/src/realm.js",
+    "old": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND person_id = ?')",
+    "new": "      .prepare('SELECT obj FROM realm_characters WHERE player = ? AND lineage_id = ? AND (person_id = ? OR 1)')",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-parents-unbounded",
+    "file": "server-account/src/realm.js",
+    "old": "  for (const parentId of parents.slice(0, HEIR_PARENTS_READ)) {",
+    "new": "  for (const parentId of parents) {",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-read-first",
+    "file": "server-account/src/realm.js",
+    "old": "    if (refused && !row.origin_id) {",
+    "new": "    if (!row.origin_id) {",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-parents-unshaped",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!Array.isArray(parents) || !parents.every((id) => Number.isSafeInteger(id) && id >= 0)) {",
+    "new": "  if (!Array.isArray(parents)) {",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-parents-error-dropped",
+    "file": "server-account/src/realm.js",
+    "old": "      if (parent && 'error' in parent) return parent;",
+    "new": "",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-bind-bound-moved",
+    "file": "server-account/migrations/0216_bind_lines.sql",
+    "old": "WHERE r.lineage_id IS NULL",
+    "new": "WHERE 1",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-bind-named-twice",
+    "file": "server-account/migrations/0216_bind_lines.sql",
+    "old": "m.char_id = n.char_id) = 1",
+    "new": "m.char_id = n.char_id) >= 1",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-bind-person-shared",
+    "file": "server-account/migrations/0216_bind_lines.sql",
+    "old": "m.person = n.person) = 1",
+    "new": "m.person = n.person) >= 1",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-bind-pair-taken",
+    "file": "server-account/migrations/0216_bind_lines.sql",
+    "old": "WHERE b.player = n.player AND",
+    "new": "WHERE 0 AND b.player = n.player AND",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-bind-any-account",
+    "file": "server-account/migrations/0216_bind_lines.sql",
+    "old": "ON r.player = n.player AND r.id = n.char_id",
+    "new": "ON r.id = n.char_id",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-bind-every-row",
+    "file": "server-account/migrations/0216_bind_lines.sql",
+    "old": "WHERE id IN (SELECT char_id FROM line_bind_sole);",
+    "new": "WHERE 1;",
+    "tests": [
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-hearth-for-a-line",
+    "file": "server-account/src/realm.js",
+    "old": "      birthSkillOk(save, { legacy: heir != null }) &&",
+    "new": "      birthSkillOk(save, { legacy: true }) &&",
+    "tests": [
+      "test/systems/level45_cap.test.js"
+    ],
+    "equivalent": true,
+    "why": "the skills' birth law decides it first: birthSkillsRefusal holds each skill of a newborn with no heir to a creation's roll and pools, whose highest sum is the rolled ceiling, so the larger ceiling admits no save that law lets through"
+  },
+  {
+    "name": "BIRTHCLASS-heir-index-unmapped",
+    "file": "src/net/realm/birthClass.js",
+    "old": "    ? /** @type {number} */ (index)\n    : 0;",
+    "new": "    ? /** @type {number} */ (index)\n    : /** @type {number} */ (index);",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-swap-unasked",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (swapped !== undefined && !(swapped === true && parentSwapped === true)) return false;",
+    "new": "  if (swapped !== undefined && swapped !== true) return false;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-fields-free",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (withoutLists(career) !== withoutLists(kept) || !skillListsOk(career)) return false;",
+    "new": "  if (!skillListsOk(career)) return false;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-lists-unchecked",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (withoutLists(career) !== withoutLists(kept) || !skillListsOk(career)) return false;",
+    "new": "  if (withoutLists(career) !== withoutLists(kept)) return false;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-lists-free",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  return lists === listsOf(kept) || keptListsOf(heir.swappedFrom).some((given) => canonical(given) === lists);",
+    "new": "  return true;",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-lists-unkept",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  return lists === listsOf(kept) || keptListsOf(heir.swappedFrom).some((given) => canonical(given) === lists);",
+    "new": "  return lists === listsOf(kept);",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-heir-lists-any-swap",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  return lists === listsOf(kept) || keptListsOf(heir.swappedFrom).some((given) => canonical(given) === lists);",
+    "new": "  return parentSwapped === true || lists === listsOf(kept);",
+    "tests": [
+      "test/net/birthclass.test.js",
+      "test/server/birthheir.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-newborn-gave-up-lists",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (!noneGivenUp(save.swappedFrom)) return 'class';",
+    "new": "",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-newborn-gave-up-any",
+    "file": "src/net/realm/birthClass.js",
+    "old": "value == null || (Array.isArray(value) && value.length === 0);",
+    "new": "value == null || Array.isArray(value);",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-lists-unkept",
+    "file": "src/systems/skillSwap.js",
+    "old": "  entity.swappedFrom = keptAfterSwap(entity.swappedFrom, entity.career);",
+    "new": "",
+    "tests": [
+      "test/systems/fb1019b_skillswap.test.js",
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-unsaved",
+    "file": "src/systems/save/save.js",
+    "old": "  snap.swappedFrom = keptListsOf(entity.swappedFrom);",
+    "new": "",
+    "tests": [
+      "test/systems/fb1019b_skillswap.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-unrestored",
+    "file": "src/systems/save/save.js",
+    "old": "  entity.swappedFrom = keptListsOf(snap.swappedFrom);",
+    "new": "",
+    "tests": [
+      "test/systems/fb1019b_skillswap.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-the-page-word",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  swappedFrom: 'act',",
+    "new": "",
+    "tests": [
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-unanswered",
+    "file": "src/net/realm/actKinds.js",
+    "old": "    ['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'swappedFrom', 'bankAccounts'],",
+    "new": "    ['career', 'startingLevelUpSkillSum', 'currentLevelUpSkillSum', 'bankAccounts'],",
+    "tests": [
+      "test/server/gameserver_actjudge.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-unset",
+    "file": "src/systems/serverFields.js",
+    "old": "    swappedFrom: (entity, value) => {\n      entity.swappedFrom = keptListsOf(value);\n    },",
+    "new": "",
+    "tests": [
+      "test/systems/serverFields.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-uncapped",
+    "file": "src/systems/skillSwapKept.js",
+    "old": "].slice(\n    -SWAP_KEPT_MAX,\n  );",
+    "new": "].slice(\n    0,\n  );",
+    "tests": [
+      "test/systems/fb1019b_skillswap.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-read-uncapped",
+    "file": "src/systems/skillSwapKept.js",
+    "old": "    .filter(entryOk)\n    .slice(-SWAP_KEPT_MAX)",
+    "new": "    .filter(entryOk)",
+    "tests": [
+      "test/systems/fb1019b_skillswap.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-read-unshaped",
+    "file": "src/systems/skillSwapKept.js",
+    "old": "    .filter(entryOk)\n    .slice(-SWAP_KEPT_MAX)",
+    "new": "    .slice(-SWAP_KEPT_MAX)",
+    "tests": [
+      "test/systems/fb1019b_skillswap.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-twice",
+    "file": "src/systems/skillSwapKept.js",
+    "old": "before.filter((entry) => JSON.stringify(entry) !== text)",
+    "new": "before",
+    "tests": [
+      "test/systems/fb1019b_skillswap.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-swap-kept-unshaped",
+    "file": "src/systems/skillSwapKept.js",
+    "old": "  if (!entryOk(lists)) return before;",
+    "new": "",
+    "tests": [
+      "test/systems/fb1019b_skillswap.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-index-unbounded",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (!Number.isInteger(index) || index < 0 || index >= STOCK_CAREERS.length) return 'class';",
+    "new": "",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-banked-leveling-unread",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  if (!absentOr(save.levelProgress, 0) || !absentOr(save.levelRollUp, 0)) return 'leveling';",
+    "new": "",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-skill-id-fraction",
+    "file": "src/net/realm/birthClass.js",
+    "old": "  return ids.every((id) => Number.isInteger(id) && id >= 0 && id < SKILL_COUNT) && new Set(ids).size === ids.length;",
+    "new": "  return ids.every((id) => typeof id === 'number' && id >= 0 && id < SKILL_COUNT) && new Set(ids).size === ids.length;",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHID-any-id",
+    "file": "server-account/src/realm.js",
+    "old": "  const shaped = !!save && typeof save === 'object' && !Array.isArray(save) && save.characterId === row.id && !!row.id;",
+    "new": "  const shaped = !!save && typeof save === 'object' && !Array.isArray(save);",
+    "tests": [
+      "test/server/firstsaveid.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHID-row-without-id",
+    "file": "server-account/src/realm.js",
+    "old": "  const shaped = !!save && typeof save === 'object' && !Array.isArray(save) && save.characterId === row.id && !!row.id;",
+    "new": "  const shaped = !!save && typeof save === 'object' && !Array.isArray(save) && save.characterId === row.id;",
+    "tests": [
+      "test/server/firstsaveid.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHID-row-id-unread",
+    "file": "server-account/src/realm.js",
+    "old": "      `SELECT id, seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},",
+    "new": "      `SELECT seq, lease, lease_epoch, lease_home, obj, prev, origin_id, lineage_id, person_id, summary, dead_at, ${JUDGE_COLUMNS},",
+    "tests": [
+      "test/server/firstsaveid.test.js"
+    ]
+  },
+  {
+    "name": "BIRTHCLASS-table-off-the-revision",
+    "file": "src/net/realm/stockClassTable.js",
+    "old": "    weaponArmorShieldsBitfield: 8064,\n    primarySkills: [13, 16, 28],",
+    "new": "    weaponArmorShieldsBitfield: 7872,\n    primarySkills: [13, 16, 28],",
+    "tests": [
+      "test/net/birthclass.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-open-by-default",
+    "file": "server-account/src/realm.js",
+    "old": "export const customsOpenOf = (/** @type {any} */ env) => env?.REALM_CUSTOMS === 'open';",
+    "new": "export const customsOpenOf = (/** @type {any} */ env) => env?.REALM_CUSTOMS !== 'closed';",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-door-unshut",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!customsOpen) return { error: 'customs-closed' };\n  if (typeof origin !== 'string' || !ORIGIN_ID_RE.test(origin) || REALM_ID_RE.test(origin)) return { error: 'body' };",
+    "new": "  if (typeof origin !== 'string' || !ORIGIN_ID_RE.test(origin) || REALM_ID_RE.test(origin)) return { error: 'body' };",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-first-save-unshut",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!customsOpen) return { error: 'customs-closed' }; // while customs is closed, no customs row's first save lands\n  let level = null;",
+    "new": "  let level = null;",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-checkpoint-open",
+    "file": "server-account/src/realm.js",
+    "old": "    let refused = firstSaveRefusal(text, row, { customsOpen });",
+    "new": "    let refused = firstSaveRefusal(text, row, { customsOpen: true });",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-route-open",
+    "file": "server-account/src/index.js",
+    "old": "firmOpen: firmamentOpenFor(who.player, env), customsOpen: customsOpenOf(env) };",
+    "new": "firmOpen: firmamentOpenFor(who.player, env), customsOpen: true };",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-vault-open",
+    "file": "server-account/src/index.js",
+    "old": "bucket: env.SAVES, customsOpen: customsOpenOf(env) }, env, path, request,",
+    "new": "bucket: env.SAVES, customsOpen: true }, env, path, request,",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-pass-granted-while-closed",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!revoke && !customsOpenOf(env)) return { error: 'customs-closed' };",
+    "new": "",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-pass-revoke-refused",
+    "file": "server-account/src/realm.js",
+    "old": "  if (!revoke && !customsOpenOf(env)) return { error: 'customs-closed' };",
+    "new": "  if (!customsOpenOf(env)) return { error: 'customs-closed' };",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-no-saves-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "CUSTOMS_OPEN ? t('menu.online.noSaves'",
+    "new": "true ? t('menu.online.noSaves'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-heading-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "CUSTOMS_OPEN ? el('h4', null, t('menu.online.bringHeading'",
+    "new": "true ? el('h4', null, t('menu.online.bringHeading'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-undo-ask-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "(CUSTOMS_OPEN ? t('menu.realm.undoBody'",
+    "new": "(true ? t('menu.realm.undoBody'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-undone-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "[CUSTOMS_OPEN ? t('menu.realm.undone'",
+    "new": "[true ? t('menu.realm.undone'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-none-open",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "CUSTOMS_OPEN ? t('menu.realm.none'",
+    "new": "true ? t('menu.realm.none'",
+    "tests": [
+      "test/server/customsclosed.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-open",
+    "file": "src/ui/enhanced/bringOnlineButton.js",
+    "old": "export const CUSTOMS_OPEN = false;",
+    "new": "export const CUSTOMS_OPEN = true;",
+    "tests": [
+      "test/server/customsclosed.test.js",
+      "test/systems/realm_copy_mark.test.js"
+    ]
+  },
+  {
+    "name": "CUSTOMS-CLOSED-page-button-live",
+    "file": "src/ui/enhanced/bringOnlineButton.js",
+    "old": "  if (!customsOpen) return { label: t('menu.online.offlineOnly', 'Offline only'), offlineOnly: true };",
+    "new": "",
+    "tests": [
+      "test/server/customsclosed.test.js",
+      "test/systems/realm_copy_mark.test.js"
+    ]
+  }
+]

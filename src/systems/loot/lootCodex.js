@@ -40,15 +40,7 @@
 // `gilded` map and reads as none found.
 // ═══════════════════════════════════════════════════════════════════
 
-import {
-  lootRarityOn,
-  allLegendaries,
-  legendaryById,
-  powerOf,
-  foundAmong,
-  powerFits,
-  recordFitsGroup,
-} from './lootRarity.js';
+import { lootRarityOn, allLegendaries, legendaryById, powerOf, foundAmong } from './lootRarity.js';
 import { AETHERIC_RECORDS, aethericById } from '../aetheric.js';
 import { GILDED_RECORDS, gildedById } from '../gilded.js'; // GILDED1: the top rung's records
 import { registerTakeListener } from '../inventory.js';
@@ -58,10 +50,8 @@ import { hudText } from '../notify.js';
 import { presentCodexFind } from '../acquireWatch.js'; // LOOT-BANNER: the banner says a first find on Enhanced Plus
 import { audio } from '../audio.js';
 import { SOUND } from '../soundClips.js';
-import { isEquipped, equipTableOf } from '../equip.js';
-import { itemIsIdentified } from '../tradeModes.js';
-import { totalGoldAmount, deductGold } from '../court.js';
-import { shardsHeld, spendShards } from '../reforge.js';
+import { equipTableOf } from '../equip.js';
+import { IMPRINT_PRICE, CODEX_SAVE_VENDOR, imprintChoicesOf, imprintRefusalOf, imprintPieceOf } from './lootImprint.js';
 
 // ── the record ──────────────────────────────────────────────────────
 /** `{ legendary: { id: day }, aetheric: { id: day }, gilded: { id: day } }` - what this character has found, and the
@@ -122,7 +112,7 @@ export function sweepCodex(entity) {
 }
 
 export const CODEX = 'lootCodex';
-export const CODEX_SAVE_VENDOR = 'LootCodex';
+export { CODEX_SAVE_VENDOR };
 const ID_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 /** A record off a save: each kind a map of known ids to whole days; anything else dropped. */
 export function validCodexRecord(r) {
@@ -239,38 +229,17 @@ export const codexCount = () => ({
 }); // AUDIT LOOT F8: of the rows the page lists
 
 // ── the imprint ─────────────────────────────────────────────────────
-export const IMPRINT_PRICE = Object.freeze({ shards: 20, gold: 5000 });
-/** The found Legendaries a Rare may take the power of: its own group's, with a power it can use (AUDIT LOOT F1 - never
- *  Chain Lightning on a sword or Earthshaker on a bow: lootRarity.js powerFits). */
-export const imprintChoices = (item) =>
-  item?.rarity === 'rare'
-    ? allLegendaries().filter(
-        (r) => recordFitsGroup(r, item) && foundDay('legendary', r.id) != null && powerFits(item, powerOf(r.id)),
-      )
-    : [];
-/** Why a Rare may not take that record's power now, or null: 'off', 'not' (not a Rare), 'unknown', 'worn', 'imprinted',
- *  'unfound' (a record the codex has not, of another group, or with no power), 'shards', 'gold'. */
-export function imprintRefusal(item, recordId, player) {
-  if (!lootRarityOn()) return 'off';
-  if (item?.rarity !== 'rare') return 'not';
-  if (!itemIsIdentified(item)) return 'unknown';
-  if (isEquipped(item)) return 'worn';
-  if (typeof item.imprint === 'string') return 'imprinted';
-  if (!imprintChoices(item).some((r) => r.id === recordId)) return 'unfound';
-  if (shardsHeld(player?.items) < IMPRINT_PRICE.shards) return 'shards';
-  if (totalGoldAmount(player) < IMPRINT_PRICE.gold) return 'gold';
-  return null;
-}
-/** THE IMPRINT, MADE: paid, the power taken. Answers `{ ok: true }` or `{ ok: false, reason }` with nothing taken. */
-export function imprintPiece(item, recordId, player) {
-  if (!player || !Array.isArray(player.items) || !player.items.includes(item)) return { ok: false, reason: 'gone' };
-  const why = imprintRefusal(item, recordId, player);
-  if (why) return { ok: false, reason: why };
-  spendShards(player.items, IMPRINT_PRICE.shards);
-  deductGold(player, IMPRINT_PRICE.gold);
-  item.imprint = recordId;
-  return { ok: true };
-}
+export { IMPRINT_PRICE };
+/** Whether this character's codex holds Legendary `id`. @param {string} id */
+const codexFound = (id) => foundDay('legendary', id) != null;
+/** The found Legendaries a Rare may take the power of, by this character's codex (lootImprint.js). */
+export const imprintChoices = (item, found = codexFound) => imprintChoicesOf(item, found);
+/** Why a Rare may not take that record's power now, or null (lootImprint.js imprintRefusalOf). */
+export const imprintRefusal = (item, recordId, player, found = codexFound) =>
+  imprintRefusalOf(item, recordId, player, found);
+/** THE IMPRINT, MADE: paid, the power taken (lootImprint.js imprintPieceOf). */
+export const imprintPiece = (item, recordId, player, found = codexFound) =>
+  imprintPieceOf(item, recordId, player, found);
 
 /** Tests only: the codex emptied (and the backfill flag down). */
 export function _resetCodexForTests() {

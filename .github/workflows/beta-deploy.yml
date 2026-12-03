@@ -1,0 +1,112 @@
+# Deploys a branch to the beta, by hand only. The beta's box takes the commit at the branch's head through its deploy
+# door (infra/realm/deploy-door.sh, made there with BRANCH='*'). The door runs the same deploy as live's: `npm ci` where
+# a lock moved, then realm-stack.sh and realm-page.sh --build, from that commit. It refuses a commit that carries no
+# infra/realm/realm-stack.sh. A deploy runner never runs code that is not on main, so this job reads the branch's files
+# as text and runs none of them. The box's address and host key are the repository's variables BETA_BOX_HOST and
+# BETA_BOX_HOST_KEY, and the door's key is the secret BETA_DEPLOY_SSH_KEY.
+name: beta-deploy
+run-name: "beta-deploy: ${{ inputs.branch }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'The branch to deploy to the beta'
+        required: true
+        type: string
+      force:
+        description: "Restart the beta's relay now, even through a siege or a breach in a trial (voids each breach)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# One beta deploy at a time. A run waits for the one before it, and a newer run takes a waiting one's place.
+concurrency:
+  group: beta-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy the branch to the beta
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    env:
+      # The inputs reach the scripts as environment, never pasted into them: an input spliced into a `run:` line is a
+      # shell command anybody can type.
+      BRANCH: ${{ inputs.branch }}
+      FORCE: ${{ inputs.force }}
+    steps:
+      # The workflow's own commit, for the beta's names (realms.mjs): never the branch's
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # The commit is pinned here, so a push to the branch during the run deploys nothing the run did not name
+      - name: The branch's head
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$BRANCH" =~ ^[A-Za-z0-9_][A-Za-z0-9._/-]*$ ]] || ! git check-ref-format "refs/heads/$BRANCH"; then
+            echo "::error::the branch input is not a branch's name: nothing deployed"
+            exit 1
+          fi
+          if ! commit=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq '.object.sha'); then
+            echo "::error::this repository has no branch named $BRANCH: nothing deployed"
+            exit 1
+          fi
+          echo "$BRANCH is at $commit"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy the commit through the beta's door
+        env:
+          DOOR_KEY: ${{ secrets.BETA_DEPLOY_SSH_KEY }}
+          BOX_HOST: ${{ vars.BETA_BOX_HOST }}
+          BOX_HOST_KEY: ${{ vars.BETA_BOX_HOST_KEY }}
+          COMMIT: ${{ steps.head.outputs.commit }}
+        run: |
+          set -euo pipefail
+          for name in DOOR_KEY BOX_HOST BOX_HOST_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set for this repository: nothing deployed"; exit 1; fi
+          done
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s %s\n' "$BOX_HOST" "$BOX_HOST_KEY" > "$dir/known_hosts"
+          (umask 077 && printf '%s\n' "$DOOR_KEY" > "$dir/door")
+          said="$COMMIT $BRANCH"
+          if [ "$FORCE" = true ]; then said="$said force"; fi
+          printf '%s\n' "$said" | ssh -T -i "$dir/door" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$dir/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 "dfodeploy@$BOX_HOST"
+
+      # By content, from the beta's public names: a door that answered is not a service that serves. A branch may carry
+      # an older version than the beta ran, so the check is for the branch's own, not a later one.
+      - name: The beta serves this commit's versions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ steps.head.outputs.commit }}
+        run: |
+          set -euo pipefail
+          eval "$(node infra/realm/realms.mjs --shell beta)"
+          carried() { # file, constant: the branch's file read as text, never run
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$1?ref=$COMMIT" \
+              | grep -oP "^export const $2 = '\K[^']+" || true
+          }
+          check() { # what, carried, serving
+            if [ -z "$2" ]; then echo "::error::$BRANCH names no version of its $1"; exit 1; fi
+            if [ "$3" != "$2" ]; then echo "::error::the beta's $1 serves '${3:-nothing}', not $2"; exit 1; fi
+            echo "the beta's $1 serves $3, as $BRANCH carries"
+          }
+          check "account service" "$(carried server-account/src/service.js ACCOUNT_VERSION)" \
+            "$(curl -fsS --max-time 15 "https://$ACCOUNTS_HOST/v1/health" | sed -n 's/.*"v":"\([^"]*\)".*/\1/p' || true)"
+          check relay "$(carried src/net/wire.js RELAY_VERSION)" \
+            "$(curl -fsS --max-time 15 "https://$RELAY_HOST/health" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)"
+          echo "The beta runs \`$BRANCH\` at [\`${COMMIT:0:11}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$COMMIT): https://$PAGE_HOST" >> "$GITHUB_STEP_SUMMARY"

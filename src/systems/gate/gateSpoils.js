@@ -29,7 +29,7 @@
 //
 // Not a DFU member. Ledger A (WB).
 import { seededRng } from '../wind/wind.js';
-import { createRandomWeapon, createRandomArmor, createRandomGem, ITEM_GROUPS } from '../loot/loot.js';   // WB14e: a Tithe-Imp's gem, ItemBuilder's own draw
+import { createRandomWeapon, createRandomArmor, createRandomGem, ITEM_GROUPS, RANDOM_TREASURE_ICONS } from '../loot/loot.js';   // WB14e: a Tithe-Imp's gem, ItemBuilder's own draw
 import { setItemFields, isAmmunition, mintCondition, registerCustomTemplates, templateByIndex } from '../item/itemTemplates.js';
 import { applyRarity, rarityChances, lastPass, socketPass, weaponSocketPass, techniquePass } from '../loot/lootRarity.js';   // GEM1: the sockets' passes, the spoils' last but the gems; TECH1: the technique pass, a door's last draw
 import { bossGems } from '../gems.js';   // GEM2: the Warden's gem
@@ -297,6 +297,31 @@ export function rollSpoils(seed, level, p = 0) {
     for (const q of more) { q.tier = q.item.rarity ?? q.tier; pieces.push(q); }
   }
   return { gold, pieces, sigil: sigilStone(), card, gems, portent: more.length };
+}
+
+/** The Sigil Stone glows as the rarest thing there is. */
+export const SIGIL_TIER = 'artifact';
+/**
+ * One player's spoils as the floor holds them, in the order they leave him: the graded pieces, the card, the gems, the
+ * Sigil Stone (a second one where the rite was broken too), then the gold. Each carries its tier (the glow's) and the
+ * treasure flat the seed dresses it in. A receipt of the rite alone pays its ember and nothing else. The pictures of
+ * the Dragonfire Oath and of a portent's pieces are drawn last, so every picture before them is what the seed gave.
+ * Pure: the page shows it and the game server rolls it (game-server/src/spoilRolls.js).
+ * @param {number} seed @param {number} level @param {{ x?: string, r?: number, p?: number }|null} [claims]
+ */
+export function gateSpoilsList(seed, level, claims = null) {
+  const look = seededRng((seed ^ 0x5eed) >>> 0);
+  const flat = () => RANDOM_TREASURE_ICONS[Math.floor(look() * RANDOM_TREASURE_ICONS.length)];
+  if (claims?.x === 'rite') return [{ kind: 'item', item: sigilStone(), tier: SIGIL_TIER, record: flat() }];
+  const s = rollSpoils(seed, level, claims?.p ?? 0);
+  const firstPortent = s.pieces.length - (s.portent ?? 0);
+  const pieces = s.pieces.map((p, i) => ({ kind: 'item', item: p.item, tier: p.tier, record: p.tier === 'gilded' || i >= firstPortent ? null : flat() }));
+  const ember = { kind: 'item', item: s.sigil, tier: SIGIL_TIER, record: flat() };
+  const gold = { kind: 'gold', gold: s.gold, tier: 'common', record: flat() };
+  const card = s.card ? [{ kind: 'item', item: s.card, tier: 'aetheric', record: flat() }] : [];
+  const gems = (s.gems ?? []).map((g) => ({ kind: 'item', item: g, tier: 'common', record: flat() }));
+  for (const p of pieces) if (p.record === null) p.record = flat();
+  return [...pieces, ...card, ...gems, ember, ...(claims?.r === 1 ? [{ ...ember, item: sigilStone() }] : []), gold];
 }
 
 /** WB14g: the portents' bits a receipt's `p` may carry, in the order their pieces are drawn (net/gate/gateMods.js GATE_PORTENTS). */

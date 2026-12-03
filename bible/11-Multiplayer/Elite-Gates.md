@@ -115,7 +115,8 @@ for new depth. The Battlemage's Panoply - nine Aetheric pieces (`EG_PANOPLY_KEYS
 (`src/systems/eliteGates/egLordArms.js`), a tavern card and three feats. Titles and auras by depth
 (`server-account/src/egHonours.js`): Spirewalker, Beacon-Lighter, Kynbane (with its aura), Battlemage, Wellhead-Walker
 (with its aura), The Unfallen, The Lone Beacon, each band's Master, Spire Champion, and First of the Spire with its
-aura. No Gilded piece.
+aura. No Gilded piece. Where a character home holds the character, the game server rolls a Redoubt's spoils and an
+end's Reliquaries from the claim the service recorded (Server-Character.md, "An Elite Breach").
 
 **The boards** (`/v1/eg/board`, the arena's eight-week season). The Descent - the deepest hall cleared in one unwagered
 breach begun at Hall 1, in three brackets (Alone, the Few, the Company); the Depths - the deepest hall from any start;
@@ -127,6 +128,11 @@ Vestiges' capped factor and the kit's signed might, from a pose on the current f
 what the room says landed. The lords' blows are judged on members' poses (`src/net/bossRef.js`). A span crossing is
 proven by its route (`src/net/eliteGates/egRouteProof.js`); the relay believes no member faster than the fastest
 build runs. The room is durable across restarts (`src/net/eliteGates/egDurable.js`).
+
+**A blow under the game server.** Under the relay setting `BOSS_BLOWS` at `server`, a blow on a lord, an add or a struck
+object is rolled by the game server on the member's own record (`server/src/egBlows.js`). The hand, the purse and the
+relay's Vestiges then take that number. The four Vestiges the member's own page adds to a blow (Searing Edge, Momentum,
+Bloodied Fury, Overcharge) are not on that roll. An Arcane Echo lands its cast's roll again.
 
 **The made level's rules** (`src/systems/madeLevel.js`, row `spire`). No save, rest, automap, Mark, Recall, Portal Stone or
 companions; regeneration held; potions timed (`potions: 'timed'`); no Levitate or Slowfall, and their bottles are

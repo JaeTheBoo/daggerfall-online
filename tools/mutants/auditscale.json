@@ -13,8 +13,8 @@
   {
     "name": "AUDIT-SCALE-LANED-lodes-behind-dev",
     "file": "server-account/src/cron.js",
-    "old": "      if (profSwitchOf(env?.PROFESSIONS_OPEN) !== 'on') return 0;\n      // the reports filed before ground_confirmed",
-    "new": "      // the reports filed before ground_confirmed",
+    "old": "      if (profSwitchOf(env?.PROFESSIONS_OPEN) !== 'on') return 0;\n      // the reports filed before ground_confirmed, read in a page a minute; a minute of the fill picks nothing",
+    "new": "      // the reports filed before ground_confirmed, read in a page a minute; a minute of the fill picks nothing",
     "tests": [
       "test/net/auditscale.test.js",
       "test/server/scale4b.test.js"
@@ -822,8 +822,8 @@
   {
     "name": "AUDIT-SCALE-C11-key-kept",
     "file": "tools/loadHarness.mjs",
-    "old": "  rmSync(acctEnv, { force: true });\n  if (!(await healthy(relayPort, '/health', 180)))",
-    "new": "  if (!(await healthy(relayPort, '/health', 180)))",
+    "old": "  rmSync(acctEnv, { force: true });\n  if (procs > 0) {",
+    "new": "  if (procs > 0) {",
     "tests": [
       "test/net/auditscale.test.js"
     ],

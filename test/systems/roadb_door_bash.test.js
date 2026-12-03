@@ -98,30 +98,29 @@ test('ROAD-B: a bash skips the Open spell, the mode ladder and the Lockpicking t
   assert.equal(ARM.includes('tallySkill(playerEntity, SKILLS.Lockpicking'), false, 'no roll\'s tally is left beside the window\'s');
 });
 
+// The two arms are scenes/doorBash.js's, their rolls gsBashLaw.js bashRolled - the page's own,
+// and the server's where it holds the law (test/server/doorbash.test.js plays both)
+const LAW = read('src/net/gsBashLaw.js');
 test('ROAD-B: the failed bash consumes the swing and only 10% of them are noticed', () => {
-  const i = ARM.indexOf('if (isBash && !opened) {');
+  const i = ARM.indexOf('if (isBash && !(await doorBash({ lock: lockValue, opened,');
   assert.ok(i > 0);
-  const bashArm = ARM.slice(i, ARM.indexOf('// BG1: the greeting (:585-628)'));
   // the nested roll: the crime is levied only when someone notices
-  const outer = bashArm.indexOf('if (!dice100(25 - lockValue, Math.random())) {');
-  const inner = bashArm.indexOf('if (dice100(10, Math.random())) {');
+  const outer = LAW.indexOf('if (!opened && !dice100(BASH_LOCK_BASE - lock, rand())) {');
+  const inner = LAW.indexOf('crime: dice100(BASH_NOTICE_CHANCE, rand()) ? CRIMES.Attempted_Breaking_And_Entering');
   assert.ok(outer >= 0 && inner > outer, 'the 10% notice is INSIDE the failed roll');
-  assert.match(bashArm, /setCrimeCommitted\(playerEntity, CRIMES\.Attempted_Breaking_And_Entering\)/);
-  assert.match(bashArm, /host\.spawnCityGuards\?\.\(true\);/, 'and the watch is called immediately');
+  assert.match(ARM.slice(i), /noticed: \(c\) => \{ setCrimeCommitted\(playerEntity, c\); host\.spawnCityGuards\?\.\(true\); \}/, 'and the watch is called immediately');
   // :582 - the failure RETURNS; the player does not get in.
-  assert.ok(bashArm.indexOf('return true;') > inner, 'a failed bash does not enter the building');
+  assert.match(ARM.slice(i), /^if \(isBash && !\(await doorBash\([^\n]*\)\)\) return true;/, 'a failed bash does not enter the building');
   // ...and the arm is ahead of the greeting, where C# has it.
   assert.ok(i < ARM.indexOf('// BG1: the greeting (:585-628)'));
 });
 
-test('ROAD-B: the second arm sits inside the greeting block, AFTER the deferring box', () => {
-  const box = ARM.indexOf('townTalk.showOverlay(new ChoiceWindow({ lines })');
-  const arm2 = ARM.indexOf('if (isBash && dice100(10, Math.random())) {');
-  assert.ok(box > 0 && arm2 > box,
-    'a bash that raised a greeting popup returns before the roll, exactly as :617-627 orders it');
-  assert.match(ARM.slice(arm2), /setCrimeCommitted\(playerEntity, CRIMES\.Breaking_And_Entering\);/);
-  // and it is the LAST thing before the transition
-  assert.ok(arm2 < ARM.length);
+test('ROAD-B: the second arm is rolled with the first, and a shop whose quality box defers skips it', () => {
+  // DFU makes it inside the greeting block AFTER the deferring box's return, so a bash that raised the box never
+  // rolls it: the box is a shop's quality in a popup (a broken-in house greets nothing, buildingGreeting.js)
+  assert.match(LAW, /if \(deferred\) return \{ open: true, crime: 0 \};\n\s*return \{ open: true, crime: dice100\(BASH_NOTICE_CHANCE, rand\(\)\) \? CRIMES\.Breaking_And_Entering : 0 \};/);
+  assert.match(read('src/scenes/doorBash.js'), /const deferred = shop && shopQualityPresentation\(\) === 'popup';/);
+  assert.equal(ARM.includes('dice100(10, Math.random())'), false, 'no roll of its own is left in the host');
 });
 
 // ---------------------------------------------------------------

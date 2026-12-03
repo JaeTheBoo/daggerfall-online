@@ -74,7 +74,7 @@
   {
     "name": "EMPIRE-ACCOUNT-no-fold-at-boot",
     "file": "src/scenes/world.js",
-    "old": "  const empireFolded = realmBoot ? foldEmpireAccounts(bootSnapRead) : null;",
+    "old": "  const empireFolded = realmBoot && !loansServed() ? foldEmpireAccounts(bootSnapRead) : null;",
     "new": "  const empireFolded = null;",
     "tests": [
       "test/systems/empireaccount.test.js"
@@ -202,15 +202,6 @@
     "file": "src/systems/banking.js",
     "old": "  const price = shipSellPrice(ship);\n  accounts[goldRegion(accounts, regionIndex, online)].accountGold += price;",
     "new": "  const price = shipSellPrice(ship);\n  accounts[regionIndex].accountGold += price;",
-    "tests": [
-      "test/systems/empireaccount.test.js"
-    ]
-  },
-  {
-    "name": "EMPIRE-ACCOUNT-house-from-the-branch",
-    "file": "src/systems/banking.js",
-    "old": "  const bank = accounts[goldRegion(accounts, regionIndex, online)];   // EMPIRE-ACCOUNT: online, the Empire's account pays\n  const account = bank.accountGold;",
-    "new": "  const bank = accounts[regionIndex];\n  const account = bank.accountGold;",
     "tests": [
       "test/systems/empireaccount.test.js"
     ]

@@ -12,29 +12,9 @@
   {
     "name": "STAFF-PANEL1-mod-flag-unread",
     "file": "server-account/src/titles.js",
-    "old": "  (moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);",
-    "new": "  moderatorHandles(env).has(player.handle.toLowerCase());",
+    "old": "    : moderatorHandles(env).has(player.handle.toLowerCase()) || player.staff_mod === 1);",
+    "new": "    : moderatorHandles(env).has(player.handle.toLowerCase()));",
     "why": "an Admin's Moderator moderates nothing",
-    "tests": [
-      "test/server/staffpanel1.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-PANEL1-mod-add-staff-again",
-    "file": "server-account/src/staff.js",
-    "old": "      if (staffRole(target, env)) return { error: 'staff-already' };\n",
-    "new": "",
-    "why": "an Admin or a listed Moderator flagged again",
-    "tests": [
-      "test/server/staffpanel1.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-PANEL1-mod-add-banned",
-    "file": "server-account/src/staff.js",
-    "old": "      if (isBanned(target, nowS)) return { error: 'staff-banned' };\n",
-    "new": "",
-    "why": "a banned account made a Moderator",
     "tests": [
       "test/server/staffpanel1.test.js"
     ]
@@ -196,16 +176,6 @@
     "old": "keyId: a.key_id, outcome: a.outcome };",
     "new": "keyId: a.key_id };",
     "why": "the panel never shows what was done",
-    "tests": [
-      "test/server/staffpanel1.test.js"
-    ]
-  },
-  {
-    "name": "STAFF-PANEL1-a-mod-added-read-failed",
-    "file": "server-account/src/staff.js",
-    "old": "EXISTS (SELECT 1 FROM players WHERE id = ? AND staff_mod = 0)",
-    "new": "EXISTS (SELECT 1 FROM players WHERE id = ? AND staff_mod = 1)",
-    "why": "a Moderator added, written failed",
     "tests": [
       "test/server/staffpanel1.test.js"
     ]

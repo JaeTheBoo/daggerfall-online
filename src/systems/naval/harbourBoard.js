@@ -82,6 +82,8 @@ export const MARQUE_DAYS = 7;
 /** The Admiralty's Carrack: her share off Come Sail Away's own price for the hull. */
 export const ADMIRALTY_OFF = 0.2;
 export const CARRACK_HULL = 4;
+/** What the Admiralty asks for her, gold: the page's office and the server's act read the same. */
+export const ADMIRALTY_PRICE = Math.round(HULL_PRICES[CARRACK_HULL] * (1 - ADMIRALTY_OFF));
 /** What a delivery carries, in the board's words. */
 export const CARGOES = Object.freeze([
   'casks of Wayrest wine',
@@ -176,13 +178,17 @@ export function siteFor(port, r, seaAt, band = SITE_PX) {
  */
 export const deliveryPort = (p, seaAt) => !!p && seaBears(p.px, p.py, seaAt);
 
-/** A bounty's quarry: the strongest pirate within two levels of the captain's (never the flagship before level 12). */
-export function bountyClass(level, r) {
+/** The classes a bounty's quarry is drawn from: the two strongest pirates within two levels of the captain's (never
+ *  the flagship before level 12), else the sloop. */
+export function bountyPool(level) {
   const pool = SHIP_CLASSES.filter(
     (c) => c.faction === 'pirate' && c.minLevel <= Math.max(1, level | 0) + 2 && (!c.flagship || level >= 12),
   );
-  if (!pool.length) return classById('pirateSloop');
-  const top = pool.slice(-2);
+  return pool.length ? pool.slice(-2) : [classById('pirateSloop')];
+}
+/** A bounty's quarry, drawn from bountyPool. */
+export function bountyClass(level, r) {
+  const top = bountyPool(level);
   return top[Math.floor(r() * top.length) % top.length];
 }
 
@@ -207,13 +213,8 @@ export function boardFor({
   taken = [],
 }) {
   if (!port || !crown) return [];
-  const r = mulberry32((hashKey(port.key) ^ Math.imul((day | 0) + 1, 0x9e3779b1) ^ BOARD_SALT) >>> 0);
+  const { r, kinds } = boardStream(port, day);
   const want = BOARD_OFFERS + Math.max(0, perks?.offers | 0);
-  const kinds = [...HARBOUR_CONTRACT_KINDS];
-  for (let i = kinds.length - 1; i > 0; i--) {
-    const j = Math.floor(r() * (i + 1));
-    [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
-  }
   const gone = new Set(taken);
   const out = [];
   let posted = 0;
@@ -235,6 +236,22 @@ export function boardFor({
     if (!gone.has(id)) out.push(o);
   }
   return out;
+}
+
+/**
+ * A board's stream on a day and the order its kinds are posted in: offer `i` is of kind `kinds[i % kinds.length]`
+ * wherever the port posts it. The stream is the port's key and the day's alone, so a server that holds neither the
+ * map's ports nor its sea still knows which of a board's ids can be a delivery.
+ * @param {{ key: string }} port @param {number} day
+ */
+export function boardStream(port, day) {
+  const r = mulberry32((hashKey(port.key) ^ Math.imul((day | 0) + 1, 0x9e3779b1) ^ BOARD_SALT) >>> 0);
+  const kinds = [...HARBOUR_CONTRACT_KINDS];
+  for (let i = kinds.length - 1; i > 0; i--) {
+    const j = Math.floor(r() * (i + 1));
+    [kinds[i], kinds[j]] = [kinds[j], kinds[i]];
+  }
+  return { r, kinds };
 }
 
 /** @param {readonly number[]} range @param {() => number} r */
@@ -364,6 +381,8 @@ export function takeContract(offer, { now, boat = null }) {
  */
 export function advance(c, ev) {
   if (!c || !ev) return null;
+  // a contract the server holds is done when its record pays it (scenes/naval/heldTasks.js)
+  if (ev.type === 'settled') return ev.id === c.id ? 'done' : null;
   const count = () => {
     c.done = (c.done | 0) + 1;
     return c.done >= (c.need | 0) ? 'done' : null;
@@ -526,7 +545,7 @@ export function marqueOffer({ crown, perks, gold: purse, held = null }) {
  * @param {{ crown: string, perks: any, gold: number }} o
  */
 export function admiraltyOffer({ crown, perks, gold: purse }) {
-  const price = Math.round(HULL_PRICES[CARRACK_HULL] * (1 - ADMIRALTY_OFF));
+  const price = ADMIRALTY_PRICE;
   if (!perks?.admiralty) return { can: false, price, why: `${crown}'s Admiralty sells its carrack to its Commodores.` };
   if ((Number(purse) || 0) < price) return { can: false, price, why: `The Admiralty asks ${gold(price)}.` };
   return { can: true, price, why: '' };

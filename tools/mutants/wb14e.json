@@ -271,7 +271,7 @@
   {
     "name": "WB14e-never-said",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "    say(COURT_TITHE_TEXT.mine(list[0].gold, list[1].item?.name ?? ''));\n",
+    "old": "    say(COURT_TITHE_TEXT.mine(list[0]?.gold ?? 0, list[1]?.item?.name ?? ''));\n",
     "new": "",
     "tests": [
       "test/net/gate/wb14e_tithe.test.js"

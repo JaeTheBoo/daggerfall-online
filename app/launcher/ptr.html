@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- The Public Test Realm's launcher: the website's entrance, in the app (app/lib/realm.cjs). It runs its own script
+       and stylesheet, the fonts and the pictures beside them, and nothing else: no remote request, no inline code.
+       The one thing it can say to the shell is window.daggerLauncher (app/launcherPreload.cjs). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self'">
+  <title>Daggerfall Online: Public Test Realm</title>
+  <link rel="stylesheet" href="ptr.css">
+</head>
+<body data-busy>
+  <div class="art" aria-hidden="true">
+    <img class="lay" src="ptr-art/hero-back.png" alt="">
+    <img class="lay spark" src="ptr-art/hero-spark-a.png" alt="">
+    <img class="lay spark b" src="ptr-art/hero-spark-b.png" alt="">
+    <img class="lay" src="ptr-art/hero-far.png" alt="">
+    <img class="lay ship" src="ptr-art/hero-ship.png" alt="">
+    <img class="lay" src="ptr-art/hero-mid.png" alt="">
+    <img class="lay glow" src="ptr-art/hero-glow.png" alt="">
+    <img class="lay" src="ptr-art/hero-near.png" alt="">
+  </div>
+
+  <div class="door">
+    <nav class="links" aria-label="Links">
+      <button class="link" type="button" data-open="realmSite">beta.daggerfalljs.dev</button>
+      <button class="link" type="button" data-open="discord">Join the Discord</button>
+    </nav>
+
+    <main class="in">
+      <img class="mark" src="ptr-art/logo-mark.png" alt="Daggerfall Online" width="640" height="216">
+      <p class="eyebrow">Testers only</p>
+      <h1 id="title">Public Test Realm</h1>
+
+      <!-- Signed out: the entrance. One press opens Discord in the player's browser. -->
+      <section id="sign" hidden>
+        <p class="dek">This realm is open to testers. Sign in with Discord to come in.</p>
+        <div id="ticks" class="ticks" hidden>
+          <div class="check">
+            <input id="tick-terms" type="checkbox">
+            <span><label for="tick-terms">I agree to the Terms of Service.</label> <button class="link" type="button" data-open="terms">Read it</button></span>
+          </div>
+          <div class="check">
+            <input id="tick-privacy" type="checkbox">
+            <span><label for="tick-privacy">I agree to the Privacy Policy.</label> <button class="link" type="button" data-open="privacy">Read it</button></span>
+          </div>
+        </div>
+        <button id="discord" class="btn discord" type="button" disabled>
+          <svg class="clyde" viewBox="0 0 127.14 96.36" width="34" height="26" aria-hidden="true" focusable="false"><path fill="currentColor" d="M107.7,8.07A105.15,105.15,0,0,0,81.47,0a72.06,72.06,0,0,0-3.36,6.83A97.68,97.68,0,0,0,49,6.83,72.37,72.37,0,0,0,45.64,0,105.89,105.89,0,0,0,19.39,8.09C2.79,32.65-1.71,56.6.54,80.21h0A105.73,105.73,0,0,0,32.71,96.36,77.7,77.7,0,0,0,39.6,85.25a68.42,68.42,0,0,1-10.85-5.18c.91-.66,1.8-1.34,2.66-2a75.57,75.57,0,0,0,64.32,0c.87.71,1.76,1.39,2.66,2a68.68,68.68,0,0,1-10.87,5.19,77,77,0,0,0,6.89,11.1A105.25,105.25,0,0,0,126.6,80.22h0C129.24,52.84,122.09,29.11,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53s5-12.74,11.43-12.74S54,46,53.89,53,48.84,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.25,60,73.25,53s5-12.74,11.44-12.74S96.23,46,96.12,53,91.08,65.69,84.69,65.69Z"/></svg>
+          <span>Sign in with Discord</span>
+        </button>
+        <div id="more" class="row" hidden>
+          <button class="btn small" type="button" data-act="realm-open">Open Discord</button>
+          <button class="btn small" type="button" data-act="realm-again">Start again</button>
+        </div>
+        <p class="need">You need a tester role on the Daggerfall Online Discord server.</p>
+      </section>
+
+      <!-- Signed in, and the game's files are still to be found: the first run's card (app/lib/launcherState.cjs). -->
+      <section id="setup" class="card" hidden>
+        <h2 id="setup-title"></h2>
+        <p id="setup-detail"></p>
+        <ul id="found" class="found" hidden></ul>
+        <div id="setup-actions" class="row"></div>
+      </section>
+
+      <!-- Signed in: Play. -->
+      <section id="go" hidden>
+        <p class="dek">Welcome, <strong id="who"></strong>.</p>
+        <button id="play" class="btn primary big" type="button" data-act="play" disabled>Play</button>
+        <div class="row">
+          <button class="link" type="button" data-act="realm-sign-out">Sign out</button>
+        </div>
+      </section>
+
+      <p id="said" class="said" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer class="bar">
+      <div class="files">
+        <span class="caps">Game files</span>
+        <span id="files" class="path-box"></span>
+        <button class="link" type="button" data-act="choose-folder">Change folder</button>
+      </div>
+      <p id="status" class="status" aria-live="polite"></p>
+      <span id="version" class="caps"></span>
+    </footer>
+  </div>
+  <script src="ptr.js"></script>
+</body>
+</html>

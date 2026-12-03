@@ -104,9 +104,9 @@
   },
   {
     "name": "LOOT-DOOR-the-value-check",
-    "file": "server/src/index.js",
-    "old": "if (k === 'lootDoor') return v === 'on' || v === 'off' ? null :",
-    "new": "if (k === 'lootDoor') return typeof v === 'string' ? null :",
+    "file": "server/src/relaySettings.js",
+    "old": "  if (k === 'lootDoor') return onOrOff(k, v,",
+    "new": "  if (k === 'lootDoor') return typeof v === 'string' ? null : onOrOff(k, v,",
     "why": "a value the door never reads is kept as the setting",
     "tests": [
       "test/net/lootdoor.test.js"

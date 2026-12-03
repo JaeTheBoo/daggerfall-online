@@ -192,7 +192,7 @@
   {
     "name": "AUDITLWII2-C5-minted",
     "file": "src/scenes/hideouts.js",
-    "old": "      s.minted = c.items.map((it) => [it, it?.stackCount]); // AUDIT LW-II C2: the take's minting, the latch's measure",
+    "old": "      s.minted = items.map((it) => [it, it?.stackCount]); // AUDIT LW-II C2: the take's minting, the latch's measure",
     "new": "      s.minted = []; // AUDIT LW-II C2: the take's minting, the latch's measure",
     "tests": [
       "test/systems/livingWorld/auditlwii2_outlaws.test.js"

@@ -362,8 +362,8 @@
   {
     "name": "BOARD-admiralty-price",
     "file": "src/systems/naval/harbourBoard.js",
-    "old": "  const price = Math.round(HULL_PRICES[CARRACK_HULL] * (1 - ADMIRALTY_OFF));",
-    "new": "  const price = HULL_PRICES[CARRACK_HULL];",
+    "old": "export const ADMIRALTY_PRICE = Math.round(HULL_PRICES[CARRACK_HULL] * (1 - ADMIRALTY_OFF));",
+    "new": "export const ADMIRALTY_PRICE = HULL_PRICES[CARRACK_HULL];",
     "tests": [
       "test/systems/naval/captboard.test.js"
     ]
@@ -443,8 +443,8 @@
   {
     "name": "OFFICE-done-unpaid",
     "file": "src/scenes/harbourOffice.js",
-    "old": "      deps.credit?.(c.pay);\n      deps.mid?.(`Contract done - ${c.title}. ${gold(c.pay)} paid by ${c.port?.name ?? c.crown}'s harbormaster.`, 5);",
-    "new": "      deps.mid?.(`Contract done - ${c.title}. ${gold(c.pay)} paid by ${c.port?.name ?? c.crown}'s harbormaster.`, 5);",
+    "old": "      if (pay) deps.credit?.(c.pay, 'contract');",
+    "new": "      void pay;",
     "tests": [
       "test/systems/naval/captboard.test.js"
     ]
@@ -452,8 +452,8 @@
   {
     "name": "OFFICE-cargo-no-boat",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    if (o.kind === 'delivery' && boat?.uid == null)\n      return { ok: false, text: 'A cargo needs a ship of your own to carry it.' };\n    const c = takeContract(o, { now: now(), boat: o.kind === 'delivery' ? boat.uid : null });",
-    "new": "    const c = takeContract(o, { now: now(), boat: o.kind === 'delivery' ? boat.uid : null });",
+    "old": "    if (o.kind === 'delivery' && boat?.uid == null)\n      return { ok: false, text: 'A cargo needs a ship of your own to carry it.' };\n    // where the server holds the fleet a cargo is booked by its act, and paid by the home at its port",
+    "new": "    // where the server holds the fleet a cargo is booked by its act, and paid by the home at its port",
     "tests": [
       "test/systems/naval/captboard.test.js"
     ]
@@ -488,8 +488,8 @@
   {
     "name": "OFFICE-tick-unsaid",
     "file": "src/scenes/harbourOffice.js",
-    "old": "    for (const c of failed) deps.mid?.(`Contract failed - ${c.title}. Its term ran out.`, 5);\n    const ports = deps.ports?.() ?? [];",
-    "new": "    const ports = deps.ports?.() ?? [];",
+    "old": "    for (const c of failed) deps.mid?.(`Contract failed - ${c.title}. Its term ran out.`, 5);\n    for (const c of failed) heldJobs.dropped(c);",
+    "new": "    for (const c of failed) heldJobs.dropped(c);",
     "tests": [
       "test/systems/naval/captboard.test.js"
     ]
@@ -605,8 +605,8 @@
   {
     "name": "TAB-take-unpressed",
     "file": "src/ui/naval/navalYardWindow.js",
-    "old": "            const r = o.take(b.id);",
-    "new": "            const r = null;",
+    "old": "            said(o.take(b.id));",
+    "new": "            said(null);",
     "tests": [
       "test/systems/naval/captboard.test.js"
     ]

@@ -42,8 +42,8 @@
   {
     "name": "STAFF-PANEL3-REALM-take-reason-unasked",
     "file": "server-account/src/staffRealm.js",
-    "old": "    if (!reason) return said('item-take', row.player, detail, { error: 'staff-reason' });",
-    "new": "    if (false) return said('item-take', row.player, detail, { error: 'staff-reason' });",
+    "old": "    const detail = { ...ch, key, reason, note, at };\n    if (!reason) return said(act, row.player, detail, { error: 'staff-reason' });",
+    "new": "    const detail = { ...ch, key, reason, note, at };\n    if (false) return said(act, row.player, detail, { error: 'staff-reason' });",
     "why": "a take with no reason",
     "tests": [
       "test/server/staffpanel3realm.test.js"
@@ -52,8 +52,8 @@
   {
     "name": "STAFF-PANEL3-REALM-take-seq-unchecked",
     "file": "server-account/src/staffRealm.js",
-    "old": "    if (body.seq !== row.seq) return said('item-take', row.player, detail, { error: 'seq' }); // the record moved since staff looked",
-    "new": "    if (false) return said('item-take', row.player, detail, { error: 'seq' }); // the record moved since staff looked",
+    "old": "    if (body.seq !== row.seq) return said(act, row.player, detail, { error: 'seq' }); // the record moved since staff looked",
+    "new": "    if (false) return said(act, row.player, detail, { error: 'seq' }); // the record moved since staff looked",
     "why": "a take of a save staff never looked at",
     "tests": [
       "test/server/staffpanel3realm.test.js"
@@ -332,8 +332,8 @@
   {
     "name": "STAFF-PANEL3-REALM-putback-state-unchecked",
     "file": "server-account/src/staffRealm.js",
-    "old": "    if (ev.state !== 'kept' || ev.until <= nowS)\n      return said('evidence-return', ev.player, detail, { error: 'staff-evidence-gone' });",
-    "new": "    if (false) return said('evidence-return', ev.player, detail, { error: 'staff-evidence-gone' });",
+    "old": "    if (ev.state !== 'kept' || ev.until <= nowS) return said(act, ev.player, detail, { error: 'staff-evidence-gone' });",
+    "new": "    if (false) return said(act, ev.player, detail, { error: 'staff-evidence-gone' });",
     "why": "a removal put back twice or past its 30 days",
     "tests": [
       "test/server/staffpanel3realm.test.js"
@@ -522,8 +522,8 @@
   {
     "name": "STAFF-PANEL3-REALM-FIX-take-copy-unrecorded",
     "file": "server-account/src/staffRealm.js",
-    "old": "            JSON.stringify({ at, from: row.seq, to: prep.seq, seized: !uid || uid.char_id === row.id, copy: !!own }),",
-    "new": "            JSON.stringify({ at, from: row.seq, to: prep.seq, seized: !uid || uid.char_id === row.id, copy: false }),",
+    "old": "              copy: !!own,",
+    "new": "              copy: false,",
     "why": "the removal never says the record carried its own copy mark",
     "tests": [
       "test/server/staffpanel3realm.test.js"
@@ -532,8 +532,8 @@
   {
     "name": "STAFF-PANEL3-REALM-FIX-take-seized-unrecorded",
     "file": "server-account/src/staffRealm.js",
-    "old": "            JSON.stringify({ at, from: row.seq, to: prep.seq, seized: !uid || uid.char_id === row.id, copy: !!own }),",
-    "new": "            JSON.stringify({ at, from: row.seq, to: prep.seq, seized: false, copy: !!own }),",
+    "old": "              seized: !uid || uid.char_id === row.id,",
+    "new": "              seized: false,",
     "why": "the removal never says it took the record's own row",
     "tests": [
       "test/server/staffpanel3realm.test.js"
@@ -612,8 +612,8 @@
   {
     "name": "STAFF-PANEL3-REALM-FIX-take-early-unaudited",
     "file": "server-account/src/staffRealm.js",
-    "old": "    const early = (/** @type {string} */ error) =>\n      body.confirm === true",
-    "new": "    const early = (/** @type {string} */ error) =>\n      false",
+    "old": "      acting",
+    "new": "      false",
     "why": "a confirmed removal refused early leaves no row",
     "tests": [
       "test/server/staffpanel3realm.test.js"

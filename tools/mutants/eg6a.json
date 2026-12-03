@@ -495,15 +495,6 @@
     ]
   },
   {
-    "name": "EG6A-the-relay-deployed-on-25",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "    uses: ./.github/workflows/eg-sweep.yml\n    with:\n      seeds: 500\n",
-    "new": "    uses: ./.github/workflows/eg-sweep.yml\n    with:\n      seeds: 25\n",
-    "tests": [
-      "test/tooling/eg6a_sweep.test.js"
-    ]
-  },
-  {
     "name": "EG6A-the-jump-pressed-short",
     "file": "tools/egSpanSolve.mjs",
     "old": "const EDGE_M = 0; // the jump is pressed at the edge: the motor still stands on it the frame it passes it, and a",

@@ -86,7 +86,9 @@ test('SD8b THE WIRE: the fight\'s words each way, projected and bounded - an `in
   assert.deepEqual(validSdIn({ k: 'hit', q: 3, d: 12.5, r: 0, junk: 1 }), { k: 'hit', q: 3, d: 12.5, r: 0 });
   assert.deepEqual(validSdIn({ k: 'ehit', e: 1, q: 3, d: 1, r: 2 }), { k: 'ehit', e: 1, q: 3, d: 1, r: 2 });
   assert.deepEqual(validSdIn({ k: 'xhit', c: 7, q: 3, d: 1, r: 1 }), { k: 'xhit', c: 7, q: 3, d: 1, r: 1 });
-  for (const bad of [{ k: 'hit', q: 1, d: 0, r: 0 }, { k: 'hit', q: 1, d: GATE_DMG_WIRE_MAX + 1, r: 0 }, { k: 'hit', q: -1, d: 1, r: 0 }, { k: 'hit', q: 1, d: 1, r: 3 }, { k: 'ehit', e: 2, q: 1, d: 1, r: 0 }, { k: 'xhit', c: 8, q: 1, d: 1, r: 0 }, { k: 'hit', q: 1, d: NaN, r: 0 }])
+  // a blow that reached its body for nothing is told, for the game server's roll (sdBlows.js)
+  assert.deepEqual(validSdIn({ k: 'hit', q: 1, d: 0, r: 0 }), { k: 'hit', q: 1, d: 0, r: 0 });
+  for (const bad of [{ k: 'hit', q: 1, d: -1, r: 0 }, { k: 'hit', q: 1, d: GATE_DMG_WIRE_MAX + 1, r: 0 }, { k: 'hit', q: -1, d: 1, r: 0 }, { k: 'hit', q: 1, d: 1, r: 3 }, { k: 'ehit', e: 2, q: 1, d: 1, r: 0 }, { k: 'xhit', c: 8, q: 1, d: 1, r: 0 }, { k: 'hit', q: 1, d: NaN, r: 0 }])
     assert.equal(validSdIn(bad), null, JSON.stringify(bad));
   assert.deepEqual(parseClient(JSON.stringify({ t: 'sd', k: 'hit', q: 1, d: 5, r: 1 }), { hasHello: true }), { t: 'sd', k: 'hit', q: 1, d: 5, r: 1 });
   // out: the whole fight, as the law says it

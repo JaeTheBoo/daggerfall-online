@@ -1184,6 +1184,11 @@ export function terrainClipFs(fs) {
 
 const ZERO_CONTACT = new Float32Array(4);   // EL8: the contact params with the air off
 const ZERO_TINT = new Float32Array(3);   // MID-RING: no pixel easing in
+/** The fields that are the ground program's own: the program, its uniforms' places, its fog's. A swap between the
+ *  plain program and the clip one moves these and the ground's row of the two shared tables (Renderer._terrainKept). */
+export const TERRAIN_OWN = ['terrainProgram', 'tUProj', 'tUView', 'tUModel', 'tUTileArr', 'tUTilemap', 'tUTileSize', 'tUWaterBed', 'tUBedMask', 'tURoadEdge',
+  'tUGroundEdge', 'tEco', 'tSnow', 'tULightDir', 'tUAmbient', 'tUSunScale', 'tUSunColor', 'tUMoonDir', 'tUMoonScale', 'tUMoonColor', 'tUPointCount',
+  'tUPointLights', 'tUPointColors', 'tUIndirect', 'tUIndirectColor', 'tUFadeTint', '_terrainFog'];
 const DRY = new Float32Array(4);   // a draw that is no world's
 /** BLOOD1b: a billboard quad's four corners, ONE copy. `createBillboardBatch`
  *  bakes them and `moveBillboardBatch` rewrites them, and the two disagreeing
@@ -1715,6 +1720,10 @@ const CLASSIC_SET = Object.freeze({ key: 'classic', meshFs: FS, bbFs: BB_FS, ter
  *  @param {{ meshFs: string, charFs: string, bbVs?: { head: string, main: string }|null, bbFs: string, terrainFs: string, decalFs?: string }} src
  *  @returns {Array<[string, string]>} */
 export const worldSetPrograms = (src) => [[VS, src.meshFs], [CHAR_SKIN_VS, skinFaceFs(src.charFs)], [bbVertexShader(src.bbVs), src.bbFs], [TERRAIN_VS, src.terrainFs], [DECAL_VS, src.decalFs ?? DECAL_FS]];
+/** The programs the constructor builds first, in the order it starts them: the classic set and the water's two. */
+export const birthPrograms = () => [...worldSetPrograms(CLASSIC_SET), [WATER_VS, WATER_FS], [WATER_SURFACE_VS, waterSurfaceFs(CLOUD_SHADOW_GLSL)]];
+/** What the constructor asks the canvas for. A canvas asked again answers the context it first made. */
+export const CONTEXT_ATTRIBUTES = Object.freeze({ antialias: false, powerPreference: 'high-performance' });
 
 export class Renderer {
   // HARD3: two fields this class mints LAZILY, with `??=` at their point
@@ -3290,6 +3299,7 @@ export class Renderer {
     const cut = this._everyLightNow !== this._everyLightPrev;   // EMPTY-HOLD: a door crossed is a cut - nothing of the other side is held over it
     if (cut) sp.discard();   // AUDIT FLICKER R4: a door crossed EITHER way - the street's first frame replayed the room's records into its cascades (the room stands in world coordinates at its building), and the far cascade held them a frame more
     if (this._everyLightNow !== this._everyLightPrev) { this._air?.invalidatePrev(); } this._everyLightPrev = this._everyLightNow; this._everyLightNow = false;   // LA-POST6: a door crossed either way is a cut - the air's contact march has no previous frame of this room (its prepare is below)
+    sp.seenBy(proj, view);   // the frame's camera: a lantern whose light it cannot see is left as it stands (shadowPass.js unseenSleep)
     sp.render({
       eye: this._shadowEye(), lightDir, sunScale: this._sunScale, pointLights: this._pointLights, carried: this._pointCarried,   // MAC-T1; TV1: the cascades about the focus
       windowSun: this._wlSun,   // WL1: a building's frame - the sun's cascades drawn for the light its glass lets in, the glass cut
@@ -8215,9 +8225,41 @@ void main() { vec4 t = texture(uTex, vUV); if (t.a < 0.5) discard; outColor = ve
    *  asks GL nothing - LA-COST7). The streaming host draws its patched pixels
    *  after the rest, so a frame swaps twice at most. */
   _terrainVariant(clip) {
+    if (this._terrainKept(clip)) return;
     if (clip) this._ensureTerrainClip();
     this._terrainClip = clip;
     this._installWorldSet(this._worldSet);
+    this._terrainKeep();
+  }
+
+  /** The ground's other program in where this set has had it in before: the ground's own fields point at the table
+   *  kept then, and what the last program was told is forgotten - the frame's block, the tile size, the deck's pair,
+   *  the border and the snow go up again for this one. No other program is touched (its uniforms are its own) and no
+   *  texture unit moves, so a frame that draws both grounds pays for two ground blocks and nothing else. False where
+   *  the set has not kept this variant yet: the whole install runs, once. */
+  _terrainKept(clip) {
+    const k = this._worldSet.terrainKept?.[+clip];
+    if (!k || /** @type {any} */ (this).keptSwap === false) return false;   // (a measuring page's off arm: renderer.keptSwap = false)
+    this._terrainClip = clip;
+    // TERRAIN_OWN's fields, each by its name: a store through a computed name is many times a named one's cost
+    this.terrainProgram = k.terrainProgram; this.tUProj = k.tUProj; this.tUView = k.tUView; this.tUModel = k.tUModel;
+    this.tUTileArr = k.tUTileArr; this.tUTilemap = k.tUTilemap; this.tUTileSize = k.tUTileSize; this.tUWaterBed = k.tUWaterBed;
+    this.tUBedMask = k.tUBedMask; this.tURoadEdge = k.tURoadEdge; this.tUGroundEdge = k.tUGroundEdge; this.tEco = k.tEco; this.tSnow = k.tSnow;
+    this.tULightDir = k.tULightDir; this.tUAmbient = k.tUAmbient; this.tUSunScale = k.tUSunScale; this.tUSunColor = k.tUSunColor;
+    this.tUMoonDir = k.tUMoonDir; this.tUMoonScale = k.tUMoonScale; this.tUMoonColor = k.tUMoonColor; this.tUPointCount = k.tUPointCount;
+    this.tUPointLights = k.tUPointLights; this.tUPointColors = k.tUPointColors; this.tUIndirect = k.tUIndirect; this.tUIndirectColor = k.tUIndirectColor;
+    this.tUFadeTint = k.tUFadeTint; this._terrainFog = k._terrainFog;
+    this._csLoc.terrain = k.cs; this._el.terrain = k.el;
+    this._tFrameStamp = -1; this._tTileSize = null; this._csUploaded.terrain = -1; this._tFade = -1;
+    this._tEcoOn = null; this._tSnowOn = null; this._tSnowArr.fill(-1);
+    return true;
+  }
+  /** The installed ground program's table kept with its set, for the next swap to it. */
+  _terrainKeep() {
+    /** @type {Record<string, any>} */
+    const k = { cs: this._csLoc.terrain, el: this._el.terrain };
+    for (const n of TERRAIN_OWN) k[n] = this[n];
+    (this._worldSet.terrainKept ??= [null, null])[+this._terrainClip] = k;
   }
 
   /** Draw one terrain surface with its tilemap + tile array. FAR-CLIP1:

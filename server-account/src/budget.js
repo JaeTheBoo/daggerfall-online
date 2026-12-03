@@ -116,6 +116,25 @@ export const forgetBudgetConfig = (/** @type {any} */ db) => {
   const key = keyOf(db);
   if (key) kept.delete(key);
 };
+/**
+ * STAFF'S BUDGET SET, the one write both doors make (the developers' /v1/mod/realm-budget and the staff page's
+ * settings): the line checked by budgetConfigOf, kept under `by` (a handle), and read again here at once. Answers the
+ * config kept and the row it replaced (`was`, null when none stood), or null for a line the law does not read.
+ * @param {any} db @param {unknown} value @param {number} nowS @param {string|null} by
+ */
+export async function setBudgetConfig(db, value, nowS, by) {
+  const config = budgetConfigOf(value);
+  if (!config) return null;
+  const was = await budgetRead(db).first();
+  await db
+    .prepare(
+      "INSERT INTO realm_config (key, value, at, by) VALUES ('budget', ?, ?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value, at = excluded.at, by = excluded.by",
+    )
+    .bind(JSON.stringify(config), nowS, by)
+    .run();
+  forgetBudgetConfig(db);
+  return { config, was: was?.value ?? null };
+}
 /** The band a level plays in: the first whose top it does not pass, else the last. */
 export const bandOf = (/** @type {{ bands: readonly any[] }} */ config, /** @type {number} */ level) =>
   config.bands.find((b) => level <= b.upTo) ?? config.bands[config.bands.length - 1];
@@ -128,13 +147,15 @@ export const bandOf = (/** @type {{ bands: readonly any[] }} */ config, /** @typ
  * whether the gain went past it (`over`, the gold past). While the budget only measures (`enforce` off), the bucket
  * keeps no debt: what went past is the measure's finding, and the line staff later set starts every character even
  * (AUDIT INT: a week's measured debt would have held everyone in it the moment enforce came on).
- * @param {{ allowance: number | null, played: number, gain: number, band: { rate: number, cap: number }, enforce?: boolean }} s
+ * @param {{ allowance: number | null, played: number, gain: number, band: { rate: number, cap: number }, enforce?: boolean, refill?: number }} s
  */
-export function stepBudget({ allowance, played, gain, band, enforce = true }) {
+export function stepBudget({ allowance, played, gain, band, enforce = true, refill = 0 }) {
   const start = allowance ?? band.cap;
   const fill = Math.floor((band.rate * Math.max(0, played)) / 3600);
   const filled = start >= band.cap ? start : Math.min(band.cap, start + fill);
-  const left = filled - Math.max(0, gain);
+  // `refill` goes back before the spend, past the cap as a win's spoils do: what an earlier save was charged for a
+  // piece the game server's grant names (gsGrants.js grantStep)
+  const left = filled + Math.max(0, refill) - Math.max(0, gain);
   return { allowance: enforce ? left : Math.max(0, left), over: left < 0 ? -left : 0 };
 }
 

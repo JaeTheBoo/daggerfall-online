@@ -54,6 +54,7 @@
 
 import { GLOBAL_SCALE, pickFoeHit, RAY_DISTANCE, DEFAULT_ACTIVATION_DISTANCE } from '../player/activate.js';
 import { templateByIndex } from '../systems/item/itemTemplates.js';
+import { standingListed, standingUnlisted } from '../systems/standingPieces.js';
 import { TEMPLATES } from '../systems/useItem.js';
 import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a light named by what burns, so the shadow pass knows one that moved
 import { applySpell, renewRounds } from '../systems/effects.js';
@@ -182,11 +183,13 @@ export function createDroppedTorches({
   const lit = (d) => d.record < DROPPED_RECORD.DousedOffset;
 
   /** SpawnLightSource (0x3724): the billboard at the point, mirrored on a coin, its light and loop if lit, tracked by the streaming host outdoors. */
-  function spawnLightSource(template, pos, time) {
+  function spawnLightSource(template, pos, time, piece = null) {
     const record = recordAt(template, pos);
     if (record == null) return null;
+    // `piece`: the item that was set down, which is the character's still and is handed back as itself
     const d = { id: ++_nextId, template, record, pos: [pos[0], pos[1], pos[2]], time, batch: null, anim: null, size: null, loop: null,
-      mirrored: rolls() > 0.5, pixelKey: inside?.() ? null : (pixelKeyAt?.(pos) ?? null), dead: false };
+      mirrored: rolls() > 0.5, pixelKey: inside?.() ? null : (pixelKeyAt?.(pos) ?? null), dead: false, piece: piece && typeof piece === 'object' ? piece : null };
+    standingListed(piecesStanding);
     if (!dropped.length) _lastMinutes = worldMinutes();   // AUDIT 66 F2: the first light into an empty pool starts its own clock - an empty pool burns nothing, so the hours it slept are nobody's
     dropped.push(d);
     mount(d);
@@ -195,7 +198,7 @@ export function createDroppedTorches({
   }
 
   /** SpawnLightSourceProjectile (0x39dc) + Projectile.Initialize (0x4688): from the free hand's side, the look tilted up by the angle and scattered by the dispersion. */
-  function spawnLightSourceProjectile(template, time, pos, dir, strength, freeHand = FREE_HAND.Right) {
+  function spawnLightSourceProjectile(template, time, pos, dir, strength, freeHand = FREE_HAND.Right, piece = null) {
     const cam = camera?.() ?? {};
     const right = cam.right ?? [Math.cos(cam.yaw || 0), 0, -Math.sin(cam.yaw || 0)];
     const up = cam.up ?? [0, 1, 0];
@@ -209,7 +212,8 @@ export function createDroppedTorches({
     d0 = rotateAboutAxis(d0, up, range());
     const speedStart = PROJECTILE.baseSpeed * (liveStat(entity, 'strength') / 100) * st.throwStrength * strength;
     const p = { template, time, record, pos: at, dirStart: d0, speedStart, speedCurrent: speedStart, gravityDrag: 0.05 * st.throwGravity,
-      bounce: st.throwBounce, gravity: [0, 0, 0], batch: null, size: null, base: null, lastAudio: -Infinity, dead: false, acc: 0, loop: null };
+      bounce: st.throwBounce, gravity: [0, 0, 0], batch: null, size: null, base: null, lastAudio: -Infinity, dead: false, acc: 0, loop: null, piece };
+    standingListed(piecesStanding);
     // AUDIT 66 F3: the THROWN torch's billboard is set to the flight
     // point RAW (0x3a9b) - no half-height raise, unlike the dropped
     // one - so the mod's centred quad is centred ON the flight point.
@@ -267,7 +271,7 @@ export function createDroppedTorches({
       const point = [p.pos[0] + dir[0] * wallD, p.pos[1] + dir[1] * wallD, p.pos[2] + dir[2] * wallD];
       if (p.speedCurrent < p.speedStart * PROJECTILE.restFraction) {
         // come to rest (0x4a4b-0x4ac5): a dropped light at the point
-        spawnLightSource(p.template, point, p.time);
+        spawnLightSource(p.template, point, p.time, p.piece);
         if (_time - p.lastAudio > PROJECTILE.audioGap) { audio?.play3d?.(CLIPS.drop, point, 1); p.lastAudio = _time; }
         retireProjectile(p);
         return;
@@ -377,6 +381,8 @@ export function createDroppedTorches({
       const d = dropped[i];
       d.time -= burn;
       if (d.time <= 0) { d.template = 0; d.dead = true; unmount(d); dropped.splice(i, 1); continue; }
+      // the piece burns as its light does, by the item's own law, so its home hears what is left
+      if (d.piece) d.piece.currentCondition = Math.ceil(d.time / SECONDS_PER_CONDITION);
       if (d.batch && d.anim) d.batch.frame = d.anim.tick(dt);
     }
     for (const p of [...projectiles]) {
@@ -442,9 +448,10 @@ export function createDroppedTorches({
   }
   /** PickupLightSource (0x3d18): the item minted with ceil(time / 20) condition, the billboard gone; the component decides the hand. */
   function pickupLightSource(d) {
-    const item = { group: GROUP_FOR[d.template], templateIndex: d.template };
+    // the piece that was set down comes back; a light that carries none (an old save's) is given a new one
+    const item = d.piece ?? { group: GROUP_FOR[d.template], templateIndex: d.template };
     const t = templateByIndex(d.template);
-    item.maxCondition = t?.hitPoints ?? 0;
+    if (!d.piece) item.maxCondition = t?.hitPoints ?? 0;
     item.currentCondition = Math.ceil(d.time / SECONDS_PER_CONDITION);
     d.template = 0; d.dead = true; unmount(d);
     const i = dropped.indexOf(d);
@@ -459,6 +466,7 @@ export function createDroppedTorches({
     for (const d of dropped) unmount(d);
     dropped.length = 0;
     for (const p of [...projectiles]) retireProjectile(p);
+    standingUnlisted(piecesStanding);
     for (const [, fl] of flames) if (fl.batch) renderer?.destroyBillboardBatch?.(fl.batch);
     flames.clear();
   }
@@ -502,15 +510,22 @@ export function createDroppedTorches({
     }
   }
   /** HandheldTorchesSaveData (0x4c34 / 0x4cc8): position, time and template of each; restored by spawning each. */
-  const snapshot = (toWorld = (p) => p) => dropped.filter((d) => d.template).map((d) => { const p = toWorld(d.pos); return { position: [p[0], p[1], p[2]], time: d.time, itemTemplateIndex: d.template }; });
+  const snapshot = (toWorld = (p) => p) => dropped.filter((d) => d.template).map((d) => { const p = toWorld(d.pos); return { position: [p[0], p[1], p[2]], time: d.time, itemTemplateIndex: d.template, ...(d.piece ? { piece: { ...d.piece } } : {}) }; });
   function restore(list, fromWorld = (p) => p) {
     destroyAll();
     _lastMinutes = worldMinutes();   // AUDIT 66 F2: the save's own clock, not the outgoing session's
     for (const r of list ?? []) {
       if (!r || RECORD_FOR[r.itemTemplateIndex] == null || !(r.time > 0)) continue;   // record 0 is the torch: a null test, never a truth test
       const p = fromWorld(r.position);
-      spawnLightSource(r.itemTemplateIndex, [p[0], p[1], p[2]], r.time);
+      const piece = r.piece && typeof r.piece === 'object' && !Array.isArray(r.piece) ? { ...r.piece } : null;
+      // the piece is what the character's home holds, so its wear bounds the burn the record says is left
+      const left = Number.isFinite(piece?.currentCondition) ? Math.min(r.time, piece.currentCondition * SECONDS_PER_CONDITION) : r.time;
+      if (left > 0) spawnLightSource(r.itemTemplateIndex, [p[0], p[1], p[2]], left, piece);
     }
+  }
+  /** The pieces of the lights set down or in flight: the pack watch tells their wear (systems/standingPieces.js). */
+  function piecesStanding() {
+    return [...dropped, ...projectiles].map((d) => d.piece).filter(Boolean);
   }
 
   return {

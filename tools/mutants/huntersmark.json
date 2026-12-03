@@ -166,8 +166,8 @@
   {
     "name": "MARKS-OF-MASTERY-titles-any-word",
     "file": "server-account/src/titles.js",
-    "old": "    if (Array.isArray(player?.masteryMarks))\n      for (const t of MASTERY_MARKS)\n        if (player.masteryMarks.includes(t) && !held.includes(t) && !(namedFirst && t === DRAGON_TITLES.first))\n          held.push(t);",
-    "new": "    if (Array.isArray(player?.masteryMarks)) for (const t of player.masteryMarks) if (!held.includes(t) && !(namedFirst && t === DRAGON_TITLES.first)) held.push(t);",
+    "old": "      for (const t of MASTERY_MARKS)\n        if (player.masteryMarks.includes(t) && !held.includes(t) && !(namedFirst && t === DRAGON_TITLES.first))\n          held.push(t);",
+    "new": "      for (const t of player.masteryMarks)\n        if (!held.includes(t) && !(namedFirst && t === DRAGON_TITLES.first)) held.push(t);",
     "tests": [
       "test/server/huntersmark_service.test.js"
     ]
@@ -328,8 +328,8 @@
   {
     "name": "HUNTERS-MARK-mark-trophy-unnamed",
     "file": "src/scenes/huntersMark.js",
-    "old": "    giveTrophy(entity, p.foe, { nameIndex: p.nameIndex, day: Math.floor(wallNow() / 86_400_000) });",
-    "new": "    giveTrophy(entity, p.foe, { nameIndex: null, day: Math.floor(wallNow() / 86_400_000) });",
+    "old": "      const trophy = mintTrophy(p.foe, { nameIndex: p.nameIndex });",
+    "new": "      const trophy = mintTrophy(p.foe, { nameIndex: null });",
     "tests": [
       "test/scenes/huntersmark_client.test.js"
     ]
@@ -627,7 +627,7 @@
   {
     "name": "HUNTERS-MARK-world-trophy-door-gone",
     "file": "src/scenes/professionsHost.js",
-    "old": ", trophy: trophyDoor(saveSoon) }),",
+    "old": ", trophy: trophyDoor(saveSoon, madeGiven) }),",
     "new": " }),",
     "tests": [
       "test/systems/huntersmark_trophies.test.js"

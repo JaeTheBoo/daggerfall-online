@@ -91,9 +91,9 @@
   },
   {
     "name": "SUMMON-NAME-the-yes-summons-the-days-prince",
-    "file": "src/scenes/worldModes.js",
-    "old": "        const r = attemptSummoning({\n          daedra: called,",
-    "new": "        const r = attemptSummoning({\n          daedra,",
+    "file": "src/scenes/summonAsk.js",
+    "old": "      daedra: called,",
+    "new": "      daedra: DAEDRA[0],",
     "tests": [
       "test/systems/summonname_online.test.js"
     ]
@@ -162,10 +162,10 @@
     ]
   },
   {
-    "name": "SUMMON-NAME-S1-the-sky-read-at-the-open",
-    "file": "src/scenes/worldModes.js",
-    "old": "      const summon = (called) => {\n        // WeatherManager.IsRaining / IsStorming - thunder is a STORM\n        // and not rain, which is what makes Sheogorath's day distinct\n        // from Sanguine's four.\n        //\n        // AUDIT AT F3: through `world/weather.js` weatherFlags, which is\n        // the ONE derivation of WeatherManager's four public flags from\n        // SetWeather's own switch. This arm used to spell two of them\n        // inline off the weather enum - correct, and a second reading of\n        // a DFU member (ONE DFU MEMBER, ONE EXPORT). AT1 wrote the shared\n        // one for Ambient Text's WeatherKey and its record said this copy\n        // had been folded into it; it had not. It is now.\n        //\n        // AUDIT WAITS S1: read at the Yes, the sky the summoning is made\n        // under - SUMMON-NAME's list can stand open while it turns.\n        const weather = weatherFlags(currentWeather());\n",
-    "new": "      const weather = weatherFlags(currentWeather());\n      const summon = (called) => {\n        // WeatherManager.IsRaining / IsStorming - thunder is a STORM\n        // and not rain, which is what makes Sheogorath's day distinct\n        // from Sanguine's four.\n        //\n        // AUDIT AT F3: through `world/weather.js` weatherFlags, which is\n        // the ONE derivation of WeatherManager's four public flags from\n        // SetWeather's own switch. This arm used to spell two of them\n        // inline off the weather enum - correct, and a second reading of\n        // a DFU member (ONE DFU MEMBER, ONE EXPORT). AT1 wrote the shared\n        // one for Ambient Text's WeatherKey and its record said this copy\n        // had been folded into it; it had not. It is now.\n        //\n        // AUDIT WAITS S1: read at the Yes, the sky the summoning is made\n        // under - SUMMON-NAME's list can stand open while it turns.\n",
+    "name": "SUMMON-NAME-S1-the-sky-unread-at-the-yes",
+    "file": "src/scenes/summonAsk.js",
+    "old": "      ...s.weather(),",
+    "new": "      raining: false,",
     "tests": [
       "test/systems/summonname_online.test.js"
     ]

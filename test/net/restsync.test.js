@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
-import { validFoeRecord, hitPoisonOf, hitSpellOf, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, PARTY_MAX } from '../../src/net/wire.js';
+import { validFoeRecord, hitPoisonOf, hitSpellOf, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, PARTY_MAX, FOE_TYPE_MAX } from '../../src/net/wire.js';
 import { ELITE_FOE_MULTIPLIER } from '../../src/world/spawnedDungeons.js';
 import { blowClassOf } from '../../src/ai/puppetBlows.js';   // AUDIT FEUD: the hit door builds a blow's class whenever its weakness rides (the real one)
 import { feudWeakBlow } from '../../src/systems/feudLedger.js';   // AUDIT FEUD: ...asked of the real test (none registered here)
@@ -16,32 +16,36 @@ import { ARENA_PUPPET_OWNER } from '../../src/net/arena/arenaLaw.js';   // ARENA
 import { foeSeed, applyWireLook } from '../../src/characters/foeBodies.js';   // AUDIT MW-NPC II K3: the dungeon context's look seed, in the mounted scope
 import { isClassEnemyId, enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';   // DEX1: the hosts' class test and entity type (the mount's free names)
 import { bossStrikeAt, bossTakeAt, bossClockS } from '../../src/systems/bossTraits.js';
+import { playFoeVoice } from '../../src/scenes/hostCombat.js';
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';   // AUDIT WORLD-EVENTS: the dungeon host's trait doors, in the harness's scope   // BOSS-TRAITS: the damage door's two halves, in the harness's scope
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 const TRAIT_DOORS = { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, bossClockS };   // AUDIT WORLD-EVENTS
+const CALM_DOORS = { calmPuppet, handBackCalm };   // the calm doors applyFoeRecord and setAuthority call, free names of the mount
 
 const D = readFileSync(new URL('../../src/scenes/dungeonContext.js', import.meta.url), 'utf8');
 const W = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
 const AST = acorn.parse(D, { ecmaVersion: 'latest', sourceType: 'module' });
+// the ask's reader, its gap and the encounters' cap live in the module the host and the game server both import;
+// a name the host does not declare is read there, and mounted, so it sees this mount's species
+const ENC = readFileSync(new URL('../../src/systems/dungeon/roomEncounters.js', import.meta.url), 'utf8');
+const ENC_AST = acorn.parse(ENC, { ecmaVersion: 'latest', sourceType: 'module' });
 
-function find(pred) {
+function find(pred, ast = AST) {
   let hit = null;
   (function walk(n) {
     if (!n || typeof n.type !== 'string' || hit) return;
     if (pred(n)) { hit = n; return; }
     for (const k of Object.keys(n)) { const v = n[k]; if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v.type === 'string') walk(v); }
-  })(AST);
+  })(ast);
   return hit;
 }
-const fnSrc = (name) => {
-  const n = find((x) => x.type === 'FunctionDeclaration' && x.id?.name === name);
-  assert.ok(n, `src has function ${name}`);
-  return D.slice(n.start, n.end);
+const either = (pred, what) => {
+  const n = find(pred), e = n ? null : find(pred, ENC_AST);
+  assert.ok(n || e, what);
+  return n ? D.slice(n.start, n.end) : ENC.slice(e.start, e.end);
 };
-const declSrc = (name) => {
-  const n = find((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name));
-  assert.ok(n, `src declares ${name}`);
-  return D.slice(n.start, n.end);
-};
+const fnSrc = (name) => either((x) => x.type === 'FunctionDeclaration' && x.id?.name === name, `src has function ${name}`);
+const declSrc = (name) => either((x) => x.type === 'VariableDeclaration' && x.declarations.some((d) => d.id?.name === name), `src declares ${name}`);
 const scoped = (state) => new Proxy(state, {
   has: (t, k) => k !== '__s',
   get: (t, k) => (k === Symbol.unscopables ? undefined : (k in t ? t[k] : globalThis[k])),
@@ -52,7 +56,7 @@ const mount = (body, state) => new Function('__s', `with (__s) { ${body} }`)(sco
 const surplusSrc = () => ['FOE_SEQ_MAX_SURPLUS', '_surplus', '_surplusPending', '_hiddenFrom', '_layoutMismatchSaid'].map(declSrc).join('\n') + '\n' + ['sayLayoutMismatch', 'hideBeyondHostLayout', 'surplusRecord', 'dropSurplus', 'clearSurplus'].map(fnSrc).join('\n');
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-const CONSTS = ['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'SHARED_FOES_MAX', 'XF_WHOLE', 'HIT_POS_MAX', 'HIT_DMG_MAX', 'q2', 'q3'];   // XF_WHOLE's declaration names XF_STANDING too
+const CONSTS = ['REST_ASK_WAIT_MS', 'REST_ASK_GAP_MS', 'REST_ASK_BAND_MAX', 'REST_ASK_POS_MAX', 'SHARED_FOES_MAX', 'XF_WHOLE', 'HIT_POS_MAX', 'HIT_DMG_MAX', 'q2', 'q3'];   // XF_WHOLE's declaration names XF_STANDING too
 const consts = () => CONSTS.map(declSrc).join('\n');
 const K = mount(`${consts()}\nreturn { ${CONSTS.join(', ')} };`, {});
 
@@ -70,10 +74,10 @@ function restDoors(over = {}) {
   const spawned = [], asked = [];
   const state = {
     foeSeed, applyWireLook,   // AUDIT MW-NPC II K3: the records' look seed (roomRecord, applyFoeRecord, the puppets' stands)
-    ...TRAIT_DOORS,   // AUDIT WORLD-EVENTS: the trait doors roomRecord, applyFoeRecord and setAuthority call
+    ...TRAIT_DOORS, ...CALM_DOORS,   // AUDIT WORLD-EVENTS: the trait doors roomRecord, applyFoeRecord and setAuthority call
     opts: { selfId: () => null, onActions: (d) => { asked.push(d); return true; } },
     _authority: true, lastPlayerFeet: [1.234, 2, 3.456], _motorYaw: 0.5, _locationKey: 'dungeon:7', _restAskAt: null, _restAskSentAt: -Infinity,   // AUDIT III E1: the joiner's own last ask
-    _askAt: new Map(), ENEMY_BASICS: { 5: {}, 9: {} }, clock: 1000,
+    _askAt: new Map(), ENEMY_BASICS: { 5: {}, 9: {} }, FOE_TYPE_MAX, clock: 1000,
     _spawnEncounter: (hit, o) => { spawned.push([hit, o]); return Promise.resolve(null); },
     // AUDIT REST II F1 (RE-AIMED): a joiner asks only where the host's own placement finds a spot outside a fire's ward
     // (encounterSpot), and a night running hears the ask at once (ambushNight) - here a spot stands and no night runs
@@ -86,6 +90,9 @@ function restDoors(over = {}) {
   const doors = mount(`
     ${consts()}
     ${declSrc('onlineRoom')}
+    ${declSrc('point')}
+    ${fnSrc('readRestAsk')}
+    ${fnSrc('restAskDue')}
     ${fnSrc('restEncounter')}
     ${fnSrc('roomEncounterComing')}
     ${fnSrc('roomEncounterAsked')}
@@ -136,7 +143,7 @@ test('REST-SYNC: the host stands a joiner\'s ask by the JOINER\'s feet, shared -
   assert.equal(h.roomEncounterAsked('peerA', ask), true, 'and the next rest\'s, past the gap');
   const bad = restDoors({ opts: { selfId: () => 'host', onActions: () => true } });
   for (const [why, rs] of [
-    ['no species', { ...ask, t: 77 }], ['a species not whole', { ...ask, t: 5.5 }],
+    ['no species', { ...ask, t: 77 }], ['a species not whole', { ...ask, t: 5.5 }], ['a species past any kind', { ...ask, t: FOE_TYPE_MAX + 1 }],
     ['a band past any rest', { ...ask, hi: K.REST_ASK_BAND_MAX + 1 }], ['a band upside down', { ...ask, lo: 21 }], ['a band below the feet', { ...ask, lo: -1 }],
     ['feet out of reach', { ...ask, f: [K.HIT_POS_MAX * 2, 0, 0] }], ['feet not numbers', { ...ask, f: [0, NaN, 0] }], ['two feet', { ...ask, f: [0, 0] }],
   ]) assert.equal(bad.roomEncounterAsked('peerC', rs), false, why);
@@ -155,7 +162,7 @@ function side({ authority, layout = [], shared = [], over = {} }) {
   const built = [], applied = [], destroyed = [], dropped = [];
   const state = {
     foeSeed, applyWireLook,   // AUDIT MW-NPC II K3: the records' look seed (roomRecord, applyFoeRecord, the puppets' stands)
-    ...TRAIT_DOORS,   // AUDIT WORLD-EVENTS: the trait doors roomRecord, applyFoeRecord and setAuthority call
+    ...TRAIT_DOORS, ...CALM_DOORS,   // AUDIT WORLD-EVENTS: the trait doors roomRecord, applyFoeRecord and setAuthority call
     _authority: authority, _layoutFoes: layout.length, foes, _sharedById: new Map(shared.map((f) => [f._encId, f])),
     _sharedSeq: Math.max(0, ...shared.map((f) => f._encId)), _sharedPending: new Map(), _ctxDead: false,
     _foesSeq: 0, _foesSeqIn: -1, _foesFrom: null, _locationKey: 'dungeon:7', _keyMismatchSaid: false, _retypeFails: new Map(), RETYPE_TRIES: 3,
@@ -323,7 +330,7 @@ test('REST-SYNC: a joiner\'s blow at the room\'s encounter goes to the host by t
   const own = foe(), enc = foe({ _encId: 2 });
   const h = {
     _authority: true, foes: [foe(), own, enc], _layoutFoes: 1, _sharedById: new Map([[2, enc]]),
-    hitPoisonOf, hitSpellOf, audio: { play3d() {} }, hitSoundFor: () => 0, ENEMY_HIT_VOLUME: 1, hitEffects: null, enemyPainVoice: () => null,
+    hitPoisonOf, hitSpellOf, audio: { play3d() {} }, hitSoundFor: () => 0, ENEMY_HIT_VOLUME: 1, hitEffects: null, enemyPainVoice: () => null, playFoeVoice,
     damageFoe: (f, dmg, at, dir, o) => landed.push([f, dmg, o.peerId]),
   };
   const hd = mount(`${consts()}\n${fnSrc('applyHit')}\n${fnSrc('landPeerBlow')}\nreturn { applyHit };`, h);   // QUEST-PARTY phase 3c: the blow's landing is one door, landPeerBlow
@@ -363,7 +370,7 @@ test('REST-SYNC: the encounter is weighed by who fights it and hands over with t
     ai: { feet: [0, 0, 0], yaw: 0, target: { id: 'p' }, resumeLive() { resumed.push(this); } },
     attack: { machine: { state: 'Swing', acc: 3 }, firedRanged: true, swingSeq: 4 }, mobile: { doMeleeDamage: true, shootArrow: true },
   });
-  const s = { _authority: false, _foesSeqIn: 5, _foesFrom: 'old', foes: [layout0, own, enc, ally], _layoutFoes: 1, _sharedById: new Map([[3, enc], [9, ally]]), ownRides: () => false, roomTakeSeat: () => {}, ...TRAIT_DOORS };   // PARTY-LOOT: the seat's claims (test/systems/partyloot.test.js judges them)   // PSCALE-OWN / SUMMON-SYNC: nothing of mine on the own lane here
+  const s = { _authority: false, _foesSeqIn: 5, _foesFrom: 'old', foes: [layout0, own, enc, ally], _layoutFoes: 1, _sharedById: new Map([[3, enc], [9, ally]]), ownRides: () => false, roomTakeSeat: () => {}, ...TRAIT_DOORS, ...CALM_DOORS };   // PARTY-LOOT: the seat's claims (test/systems/partyloot.test.js judges them)   // PSCALE-OWN / SUMMON-SYNC: nothing of mine on the own lane here
   const d = mount(`${declSrc('isRoomFoe')}\n${fnSrc('_sharedFoe')}\n${fnSrc('setAuthority')}\n${surplusSrc()}\nreturn { _sharedFoe, setAuthority };`, s);
   assert.equal(d._sharedFoe(enc), true, 'the room\'s encounter is weighed by its fighters');
   assert.equal(d._sharedFoe(layout0), true);

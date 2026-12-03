@@ -39,6 +39,11 @@ MapsFile and BlocksFile ask the world-data door (`src/formats/worldData/worldDat
 they read a region, location or block, so a mod's world data can replace them (`02-Formats/World-Data-Patches.md`).
 `BlocksFile.readClassicBlock` and `MapsFile.readClassicLocation` read past the door.
 
+A location record's doors, its unknown bytes and its three block lists are read off MAPS.BSA's bytes when first asked
+for, and are plain members from then (`src/formats/mapsFile.js`, `test/formats/lazyparts.test.js`). DFU reads them
+with the record. A session keeps every location, and these parts were half of what the records weigh; a record lists,
+copies and compares as it did.
+
 ## Rules
 
 - **Readers stay exact** (Port-Doctrine): logic and constants are DFU's. A departure is measured, kept small and

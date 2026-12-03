@@ -2,7 +2,7 @@
 // FOUNDATION F1 (2026-10-30, bible/03-World/Foundation-Arc.md) - THE ATLAS IN THE STREAMING WORLD: the surface the world's
 // places are read through whole (world/atlas/atlas.js). A place's bundle is made when first asked, from the location the
 // host already stands for it; the places within a reach of a pixel are the registry's `near`, asked each time and never
-// kept (residency is derived, not stored). When the world-data door serves edits, every listed place is checked once at
+// kept (residency is derived, not stored). When the world-data door serves edits, the listed places are checked once at
 // idle, in slices, and a block a place names that nothing serves is said in the console - before a door to it is opened.
 // Wired by scenes/tamrielPlacesHost.js, which holds the registry, the blocks and the place index.
 import { createAtlas, fillAtlas, ATLAS_VERSION } from '../world/atlas/atlas.js';
@@ -23,12 +23,12 @@ const idle = (/** @type {() => void} */ fn) => (typeof globalThis.requestIdleCal
 /**
  * @param {{ places: any, blocks: { checkName: (n: string) => string, getBlockIndex: (n: string) => number, count: number }, standing: (p: any) => any, stand?: (p: any) => any,
  *   schedule?: (fn: () => void) => unknown, listings?: () => readonly any[], additions?: () => ReadonlyArray<readonly [any, any]>, stamp?: () => unknown,
- *   peek?: (p: any) => any, clock?: () => number }} o - `standing` the location the host holds for a place, `stand` the one
+ *   peek?: (p: any) => any, clock?: () => number, slow?: (p: any) => boolean }} o - `standing` the location the host holds for a place, `stand` the one
  *   it stands on asking, `peek` the one it would stand, read and not indexed (the check's: AUDIT FOUNDATION II A1);
  *   `listings` the property rows; `additions` this client's world-data additions, `[place, location]`; `stamp` what
- *   moves when the host stands a location again (AUDIT FOUNDATION A2); `clock` ms, a slice's budget
+ *   moves when the host stands a location again (AUDIT FOUNDATION A2); `clock` ms, a slice's budget; `slow` a place the check reads only where it stands or a property row names it
  */
-export function createAtlasHost({ places, blocks, standing, stand = standing, peek = standing, schedule = idle, listings = () => [], additions = () => [], stamp = () => 0, clock = () => performance.now() }) {
+export function createAtlasHost({ places, blocks, standing, stand = standing, peek = standing, schedule = idle, listings = () => [], additions = () => [], stamp = () => 0, clock = () => performance.now(), slow = () => false }) {
   const resolveBlock = servedBlockOf(blocks);
   let atlas = createAtlas({ resolveBlock });
   let generation = places.generation(), stood = stamp();
@@ -63,7 +63,9 @@ export function createAtlasHost({ places, blocks, standing, stand = standing, pe
     if (checking) return Promise.resolve(null);
     checking = true;
     const scratch = createAtlas({ resolveBlock });
-    const list = [...places.all()];
+    // a capital nobody has gone to is not cloned to be read: its clone makes every block of it, seconds of one frame
+    // just after the world loads, and its blocks are the port's own (no mod serves or withholds them)
+    const list = [...places.all()].filter((p) => !slow(p) || !!standing(p));
     let i = 0, unlocated = 0;
     return new Promise((done) => {
       const slice = () => {
@@ -78,6 +80,10 @@ export function createAtlasHost({ places, blocks, standing, stand = standing, pe
         } while (i < end && clock() - t0 < ATLAS_SLICE_MS);
         if (i < list.length) { schedule(slice); return; }
         for (const [p, loc] of additions()) scratch.add(p, loc);   // a mod's places, each client's own
+        for (const row of listings()) {   // a property row in a place left unread above is read for its grid
+          const p = places.byMapId(row.map), loc = p && slow(p) && !scratch.place(p.mapId) ? peek(p) : null;
+          if (loc) scratch.add(p, loc);
+        }
         report = { checked: list.length, unlocated, problems: scratch.problems().filter((q) => q.why === 'unresolved'), unplaced: homeListingsUnplaced(listings(), (map) => held(scratch, places.byMapId(map)) ?? undefined) };
         checking = false;
         if (report.problems.length) {

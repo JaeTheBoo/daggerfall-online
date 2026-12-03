@@ -69,7 +69,9 @@
     "new": "",
     "tests": [
       "test/net/audit30_service.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "equivalent outside a race: pieceListRefusal reads the waiting delivery before the record moves and says market-uncollected first; this guard holds a delivery made between that read and the batch, which a test cannot stand between"
   },
   {
     "name": "AUDIT30-S5-a-delivery-collected-by-anyone",

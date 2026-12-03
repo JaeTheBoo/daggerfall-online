@@ -40,6 +40,7 @@ import { setMidScreenText } from '../../ui/midScreenText.js';
 import { showHaul } from '../../ui/pickupFeed.js';
 import { claimHauls } from '../../ui/haulCards.js';
 import { createSpoilsPool, spoilsStore, recoverSpoils, spoilsLevel, spoilsLock } from '../spoilsPool.js';
+import { servedGrant } from '../../systems/spoilHome.js';
 
 /**
  * THE REWARDS: `{ receipt(r), tick(), recover(who, inSave), held(who), saved(who, ids), claims, spoils }`.
@@ -84,7 +85,7 @@ export function createStarRewards(host) {
     if (!c) return undefined;
     const level = spoilsLevel(entry.ch === who() ? (playerEntity.level ?? 1) : Number(entry.lv) || c.l || 1, c.l);
     return spoilsLock(() =>
-      spoils.grant({
+      servedGrant(spoils, 'star', entry.r, {
         day: starSpoilsDay(c.night, c.star),
         acct: c.s,
         roll: () => starSpoilsList(c.c, level, c.night, c.star),

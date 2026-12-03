@@ -45,6 +45,8 @@ import { validLootList, LOOT_LIST_MAX, LOOT_STACK_MAX } from './loot/loot.js';
 import { addGoldPieces, addItem, isGoldPieces, stacksWith } from './inventory.js'; // OUTDOOR-LOOT: the player's hands (liftPiece, givePiece) - none of the three imports this file
 import { isEquipped, unequipItem } from './equip.js';
 import { notCarried } from './peerWord.js';
+import { pileFrom } from './pileFrom.js';
+import { goldPlaced } from './gainGate.js';
 import { registerModSaveData } from './modSaveData.js';
 import { healingSupplyChances, mintHealingPotion, mintMagickaPotion } from './healingSupply.js';
 import {
@@ -56,48 +58,12 @@ import {
 } from './rest/restItems.js';
 import { WILD_TEXT } from './wild/wildZone.js';
 import { t } from './textManager.js'; // RPT1026-ITEMS LOOT-SKEW: the room's two new lines, read when said
+import { hashStream, seededRolls } from './seededRolls.js';
 
 // ---- the dice -------------------------------------------------------------------------------------------------------
 
-/** xmur3: a 32-bit hash stream of a string (each call the next word). */
-function hashStream(/** @type {string} */ str) {
-  let h = 1779033703 ^ str.length;
-  for (let i = 0; i < str.length; i++) {
-    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
-    h = (h << 13) | (h >>> 19);
-  }
-  return () => {
-    h = Math.imul(h ^ (h >>> 16), 2246822507);
-    h = Math.imul(h ^ (h >>> 13), 3266489909);
-    return (h ^= h >>> 16) >>> 0;
-  };
-}
-
-/** THE ROOM'S DICE: a stream in [0, 1) that is the same on every machine for the same name - sfc32 seeded by the name's
- *  hash, warmed a dozen draws. Every client that asks for `name` gets the same draws in the same order. */
-export function seededRolls(/** @type {string} */ name) {
-  const h = hashStream(String(name));
-  let a = h(),
-    b = h(),
-    c = h(),
-    d = h();
-  const next = () => {
-    a >>>= 0;
-    b >>>= 0;
-    c >>>= 0;
-    d >>>= 0;
-    let t = (a + b) | 0;
-    a = b ^ (b >>> 9);
-    b = (c + (c << 3)) | 0;
-    c = (c << 21) | (c >>> 11);
-    d = (d + 1) | 0;
-    t = (t + d) | 0;
-    c = (c + t) | 0;
-    return (t >>> 0) / 4294967296;
-  };
-  for (let i = 0; i < 12; i++) next();
-  return next;
-}
+/** THE ROOM'S DICE: one stream per name, the same on every machine (seededRolls.js, the leaf the judge reads too). */
+export { seededRolls };
 
 /** A short signature of a string (base 36), for a base list's `h`. */
 export const signatureOf = (/** @type {string} */ s) => {
@@ -240,6 +206,12 @@ const ROOM_ID_RE = /^[A-Za-z0-9_.:-]{3,80}$/;
 export const validRoomId = (/** @type {any} */ id) => typeof id === 'string' && ROOM_ID_RE.test(id);
 export const roomClaimId = (/** @type {string} */ who, /** @type {string} */ stamp, /** @type {number} */ n) =>
   `${who}:${stamp}:${n}`;
+/** A put's stamp that names the character who made it, so the one who takes the piece can name its giver to the
+ *  server (pileFrom.js). A stamp with no realm character is left as it is. @param {string} stamp @param {unknown} character */
+export const putStamp = (stamp, character) =>
+  typeof character === 'string' && /^r[0-9a-f]{20}$/.test(character) ? `${stamp}.${character}` : stamp;
+/** The character who stored the piece a stored id names, or null. @param {unknown} id */
+export const putterOf = (id) => /\.(r[0-9a-f]{20}):\d+$/.exec(String(id ?? ''))?.[1] ?? null;
 /** Whether peer `from` made claim `id` - an id names its claimer first, so no peer claims or puts in another's name. */
 export const claimOf = (/** @type {any} */ id, /** @type {any} */ from) =>
   typeof id === 'string' && typeof from === 'string' && id.startsWith(`${from}:`);
@@ -649,6 +621,8 @@ export function liftPiece(/** @type {any} */ entity, /** @type {any} */ item, /*
     const had = entity.goldPieces ?? 0,
       t = Math.min(had, n);
     entity.goldPieces = had - t;
+    // the coin waits for its verdict: it was paid to nobody, so the purse's read must not find it spent
+    goldPlaced(-t);
     return t;
   }
   let left = n;
@@ -675,14 +649,23 @@ export function liftPiece(/** @type {any} */ entity, /** @type {any} */ item, /*
 }
 /** `n` of a piece into `entity`'s hands: coin to the purse, the rest to the pack (it stacks). Never a piece the entity
  *  carries already (AUDIT AUTO-HOLD: a second of it is a copy, its own locked with it - systems/peerWord.js). */
-export function givePiece(/** @type {any} */ entity, /** @type {any} */ item, /** @type {number} */ n) {
+export function givePiece(
+  /** @type {any} */ entity,
+  /** @type {any} */ item,
+  /** @type {number} */ n,
+  /** @type {string | null} */ from = null,
+) {
   if (n <= 0) return;
   if (!notCarried([item])?.length) return;
+  // a stored piece names who put it down, for the home to move it between the two (pileFrom.js); the player's own
+  // coin comes back out of its own offer
   if (isGoldPieces(item)) {
-    addGoldPieces(entity, n);
+    addGoldPieces(entity, n, from ? { kind: 'pile', key: from } : 'told');
     return;
   }
-  addItem((entity.items ??= []), Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item);
+  const piece = Number.isInteger(item?.stackCount) ? { ...item, stackCount: n } : item;
+  if (from && from !== entity?.characterId) pileFrom(piece, from);
+  addItem((entity.items ??= []), piece);
 }
 
 /**

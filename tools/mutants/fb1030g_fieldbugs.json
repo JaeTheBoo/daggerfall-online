@@ -2,8 +2,8 @@
   {
     "name": "WALL-SHAFT-swept-ignored",
     "file": "src/ai/cover.js",
-    "old": "  if (swept) return coverStep(Math.min(cov, wall), Infinity, reach, radius, stepLen); // A swept shaft meets a wall by touch too",
-    "new": "  if (false) return coverStep(Math.min(cov, wall), Infinity, reach, radius, stepLen); // A swept shaft meets a wall by touch too",
+    "old": "  if (swept) return coverStep(Math.min(cov, wall), Infinity, reach, radius, stepLen, false, out); // A swept shaft meets a wall by touch too",
+    "new": "  if (false) return coverStep(Math.min(cov, wall), Infinity, reach, radius, stepLen, false, out); // A swept shaft meets a wall by touch too",
     "tests": [
       "test/combat/wallshaft.test.js"
     ]
@@ -11,17 +11,17 @@
   {
     "name": "WALL-SHAFT-the-farther-taken",
     "file": "src/ai/cover.js",
-    "old": "  if (swept) return coverStep(Math.min(cov, wall), Infinity, reach, radius, stepLen); // A swept shaft meets a wall by touch too",
-    "new": "  if (swept) return coverStep(Math.max(cov, wall), Infinity, reach, radius, stepLen); // A swept shaft meets a wall by touch too",
+    "old": "  if (swept) return coverStep(Math.min(cov, wall), Infinity, reach, radius, stepLen, false, out); // A swept shaft meets a wall by touch too",
+    "new": "  if (swept) return coverStep(Math.max(cov, wall), Infinity, reach, radius, stepLen, false, out); // A swept shaft meets a wall by touch too",
     "tests": [
       "test/combat/wallshaft.test.js"
     ]
   },
   {
     "name": "WALL-SHAFT-flightStop-drops-swept",
-    "file": "src/scenes/hostMagic.js",
-    "old": "collider.raycast(pos, unit, reach), reach, radius, stepLen, swept);",
-    "new": "collider.raycast(pos, unit, reach), reach, radius, stepLen);",
+    "file": "src/systems/flightStop.js",
+    "old": "collider.raycast(pos, unit, reach), reach, radius, stepLen, swept, out);",
+    "new": "collider.raycast(pos, unit, reach), reach, radius, stepLen, false, out);",
     "tests": [
       "test/combat/wallshaft.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "AUDIT-WALL-SHAFT-W1-no-sight-check",
     "file": "src/systems/spellcast.js",
-    "old": "  return (\n    d <= radius + bodyRadius && !walledOff(/** @type {any} */ (a).collider, [px, py, pz], [feet[0], qy, feet[2]], d)\n  );",
-    "new": "  return d <= radius + bodyRadius;",
+    "old": "  if (!(d <= reach) || walledOff(/** @type {any} */ (a).collider, px, py, pz, feet[0], qy, feet[2], d)) return Infinity;",
+    "new": "  if (!(d <= reach)) return Infinity;",
     "tests": [
       "test/combat/wallshaft.test.js"
     ]
@@ -155,8 +155,8 @@
   {
     "name": "AUDIT-WALL-SHAFT-W1-to-the-hit-surface",
     "file": "src/systems/spellcast.js",
-    "old": "    d <= radius + bodyRadius && !walledOff(/** @type {any} */ (a).collider, [px, py, pz], [feet[0], qy, feet[2]], d)",
-    "new": "    d <= radius + bodyRadius &&\n    !walledOff(/** @type {any} */ (a).collider, [px, py, pz], [feet[0], qy, feet[2]], d - bodyRadius)",
+    "old": "walledOff(/** @type {any} */ (a).collider, px, py, pz, feet[0], qy, feet[2], d)) return Infinity;",
+    "new": "walledOff(/** @type {any} */ (a).collider, px, py, pz, feet[0], qy, feet[2], d - bodyRadius)) return Infinity;",
     "tests": [
       "test/combat/wallshaft.test.js"
     ]

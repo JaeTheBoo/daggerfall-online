@@ -15,7 +15,7 @@
     "old": "    if (!(entity.currentLevelUpSkillSum >= sum)) entity.currentLevelUpSkillSum = sum;",
     "new": "    entity.currentLevelUpSkillSum = sum;",
     "tests": [
-      "test/systems/swapcycle.test.js"
+      "test/systems/levelUpAct.test.js"
     ],
     "why": "the stored sum falls with the class's: a swap undone loses its ground for good"
   },
@@ -31,7 +31,7 @@
   },
   {
     "name": "SWAP-CYCLE-no-catch-up",
-    "file": "src/systems/skillSwap.js",
+    "file": "src/systems/levelClimb.js",
     "old": "  return held >= sum ? held : sum;",
     "new": "  return held;",
     "tests": [

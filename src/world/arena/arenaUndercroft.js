@@ -195,6 +195,51 @@ export function deepFoesOf(layoutEnemies, deep) {
   return (layoutEnemies ?? []).filter((e) => at.has(`${e.x}|${e.y}|${e.z}`));
 }
 
+/** The chained beasts' load ids, clear of any RDB marker's. */
+const CHAINED_LOAD_ID = 0x55430100;
+
+/**
+ * The undercroft's foe records over its layout's own (`layoutEnemies`, collectDungeonEnemies'): the chained beasts at
+ * their markers, passive and each numbered by `arenaChained`, then the layout's foes at the deep markers. The page's
+ * build and the game server's (game-server/src/foes.js) both stand this list, so their foes' places are the same. Pure.
+ * @param {{ beasts: { x: number, y: number, z: number, mobileType: number }[], deep: { x: number, y: number, z: number }[] }} hall
+ * @param {any[]} layoutEnemies
+ */
+export function undercroftFoes(hall, layoutEnemies) {
+  const beasts = hall.beasts.map((b, i) => ({
+    x: b.x,
+    y: b.y,
+    z: b.z,
+    mobileType: b.mobileType,
+    fixed: true,
+    reaction: 'passive',
+    gender: 'unspecified',
+    spawnDistanceType: 0,
+    loadID: CHAINED_LOAD_ID + i,
+    blockIndex: -1,
+    arenaChained: i,
+  }));
+  return [...beasts, ...deepFoesOf(layoutEnemies, hall.deep)];
+}
+
+/** How far past the training pit's ring the game server still finds a fighter of its bout, metres: a step's lag. */
+export const PIT_RING_SLACK_M = 2;
+
+/**
+ * Whether `feet` (the dungeon's frame) stand in the training pit's ring (`hall` undercroftPopulation's answer), where
+ * a practice bout is fought and its healers heal. The game server reads a body's feet a little late, so a step's slack
+ * is allowed. Pure.
+ * @param {{ pit: number[] | null } | null} hall @param {number[] | null} feet
+ */
+export function inPitRing(hall, feet) {
+  const p = hall?.pit;
+  if (!p || !feet) return false;
+  return (
+    Math.hypot(feet[0] - p[0], feet[2] - p[2]) <= PIT_RING_R + PIT_RING_SLACK_M &&
+    Math.abs(feet[1] - p[1]) <= PIT_RING_R
+  );
+}
+
 /** UNDERCROFT-DEEP: whether `feet` (the dungeon's frame) stand within the hall's reach - UNDERCROFT_DEEP_M of the stair
  *  or of any place the hall took (`hall` undercroftPopulation's answer). No rest is broken there. Pure. */
 export function undercroftHallNear(hall, feet) {

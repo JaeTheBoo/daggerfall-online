@@ -263,7 +263,7 @@
   {
     "name": "perf-door",
     "file": "src/render/perfMeter.js",
-    "old": "    return /[?&]perf\\b/.test(search);",
+    "old": "    return /[?&]perf\\b(?!=combat\\b)/.test(search);",
     "new": "    return /perf/.test(search);",
     "tests": [
       "test/render/el8_contact.test.js"

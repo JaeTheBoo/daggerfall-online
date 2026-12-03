@@ -30,6 +30,8 @@ node_modules
 
 # The desktop shell's packaged installers (electron-builder output).
 app/release/
+app/release-ptr/
+app/stage-ptr/
 # DA13: the bundled game's index, written by the release workflow before electron-builder packs it.
 app/game-seed.json
 app/launcher/menuPad.js
@@ -123,3 +125,9 @@ Thumbs.db
 desktop.ini
 # the private server bundles (scripts/privateRelay.mjs)
 app/private/
+
+# The game server's place files: walls built from ARENA2, which is not redistributable. NEVER commit.
+/game-server/places/
+# A realm's own wrangler configs, which infra/realm/realmConfigs.mjs writes on its box.
+wrangler.beta.toml
+wrangler.live.toml

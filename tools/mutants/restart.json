@@ -1,0 +1,32 @@
+[
+ {
+  "name": "RESTART-door-asks-no-key",
+  "file": "server/src/restartNotice.js",
+  "old": "  if (!key || !sameKey(request.headers.get(VAULT_KEY_HEADER) ?? '', key)) return json({ error: 'forbidden' }, 403);",
+  "new": "",
+  "tests": [
+   "test/server/restartnotice.test.js"
+  ],
+  "why": "anyone on the net tells every player the server restarts, and has every page save"
+ },
+ {
+  "name": "RESTART-nameless-socket-told",
+  "file": "server/src/restartNotice.js",
+  "old": "    if (!b?.id) continue;",
+  "new": "",
+  "tests": [
+   "test/server/restartnotice.test.js"
+  ],
+  "why": "a socket that never said who it is is sent the hub's frames"
+ },
+ {
+  "name": "RESTART-page-saves-nothing",
+  "file": "src/systems/online/onlineCheckpointClock.js",
+  "old": "    _asked = true;\n    say(restartSoonText(s));",
+  "new": "    say(restartSoonText(s));",
+  "tests": [
+   "test/server/restartnotice.test.js"
+  ],
+  "why": "the player is told the game is saved and no save is asked"
+ }
+]

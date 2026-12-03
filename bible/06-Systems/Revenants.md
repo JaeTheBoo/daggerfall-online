@@ -55,6 +55,22 @@ newest 12 slain; older ones become tombstones (at most 200) so an older save nev
 the wire (`src/net/wire.js` `validFoeRecord`, at most 64 characters). Another player's revenants are puppets, hidden
 with their owner when the crowd setting leaves that player undrawn.
 
+**Who rolls its fight.** Where the game server holds foes, a revenant is the server's to roll: its health, each
+blow on it and each blow it lands (`11-Multiplayer/Server-Combat.md`, A revenant). That is one stood from its
+record on the street, in a building or in a dungeon, a lair's among them, and a foe that takes the name as it
+stands. The server wears its sheet by the rule its page's stand calls (`src/systems/revenant/revenantSheet.js`).
+It never dies there. The server says when it has no health left, and the page then plays the last stand, the
+tearing away or the kneel as it always does. The record, the choice, the pile and the trophy stay the page's. A
+sworn one is the page's own throughout.
+
+**An errand's haul online.** Where the character's home decides the spoils, an errand is booked as it sets out
+(`server/src/homeErrand.js`): the home reads the sworn one off its save, draws the haul's seed, and stamps the world's
+minute it is due back by the road its stars set. The page takes up that minute. At the return the game server rolls
+the haul on that seed at the home's level (`game-server/src/errandRolls.js`), and the page lays it
+(`errandServed.js`): its gold claimed by its slot, its pieces and materials proved as they arrive, its fate told. An
+ask before the due minute is kept and answered then. A recall keeps the seed for that sworn one's next errand.
+Offline, or with no home that holds the rules, the page draws its own haul as before.
+
 ## Rules
 
 - **Kill or spare, in the loot window** (Mac); a kill shows its own execution and drops a named trophy weapon (Mac);
@@ -78,9 +94,13 @@ champion foes it stands on, and the encounter roll it takes a share of. Every ru
 ## Code and tests
 
 - `src/systems/revenant/revenant.js` - the record, its deeds, return, drop and keeping
+- `src/systems/revenant/revenantSheet.js` - its sheet at a stand and what it takes from a blow, one rule for the
+  page and the game server; `test/systems/revenant/rvnsheet.test.js`
 - `src/systems/revenant/unquietMark.js`, `revenantUnquiet.js` - the mark, ambitions, wounds, the hunt
 - `src/systems/revenant/revenantFate.js`, `revenantTrophy.js`, `revenantCompanions.js` - yield, kill, spare
 - `src/systems/revenant/revenantGear.js`, `revenantArts.js`, `revenantErrands.js`, `revenantStars.js` - the sworn
+- `src/systems/revenant/errandRoad.js`, `errandList.js`, `errandServed.js`, `src/net/realm/errandBook.js` - an errand
+  booked and paid by the home; `test/server/errand_played.test.js`
 - `src/systems/revenant/revenantFeud.js`, `revenantVoice.js`, `revenantPersonality.js` - memory and voice
 - `test/systems/revenant.test.js` - the record and its deeds
 - `test/systems/revenant/rvngear.test.js`, `test/net/smithrri.test.js` - the sworn's gear, the mod's two weapons in it

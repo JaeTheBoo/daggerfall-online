@@ -2,8 +2,8 @@
   {
     "name": "FIRST-WYRM-list-ignored",
     "file": "server-account/src/titles.js",
-    "old": "if (isNamedFirstWyrm(player, env) && !held.includes(DRAGON_TITLES.first)) held.push(DRAGON_TITLES.first);",
-    "new": "if (false && isNamedFirstWyrm(player, env) && !held.includes(DRAGON_TITLES.first)) held.push(DRAGON_TITLES.first);",
+    "old": "    if (isNamedFirstWyrm(player, env) && !held.includes(DRAGON_TITLES.first)) held.push(DRAGON_TITLES.first); // FIRST-WYRM: by name",
+    "new": "    if (false && isNamedFirstWyrm(player, env) && !held.includes(DRAGON_TITLES.first)) held.push(DRAGON_TITLES.first); // FIRST-WYRM: by name",
     "tests": [
       "test/server/firstwyrm_named.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "FIRST-WYRM-derived-first-kept",
     "file": "server-account/src/titles.js",
-    "old": "const namedFirst = firstWyrmHandles(env).size > 0;",
-    "new": "const namedFirst = false;",
+    "old": "    const namedFirst = firstWyrmHandles(env).size > 0; // FIRST-WYRM: a named First stands in for the earliest tame",
+    "new": "    const namedFirst = false; // FIRST-WYRM: a named First stands in for the earliest tame",
     "tests": [
       "test/server/firstwyrm_named.test.js"
     ]
@@ -20,8 +20,8 @@
   {
     "name": "FIRST-WYRM-guest-named",
     "file": "server-account/src/titles.js",
-    "old": "typeof player?.handle === 'string' && !!player.handle && firstWyrmHandles(env).has(player.handle.toLowerCase());",
-    "new": "firstWyrmHandles(env).has(String(player?.handle ?? '').toLowerCase()) || player?.handle === null;",
+    "old": "  typeof player?.handle === 'string' && !!player.handle && firstWyrmHandles(env).has(player.handle.toLowerCase());",
+    "new": "  firstWyrmHandles(env).has(String(player?.handle ?? '').toLowerCase()) || player?.handle === null;",
     "tests": [
       "test/server/firstwyrm_named.test.js"
     ]

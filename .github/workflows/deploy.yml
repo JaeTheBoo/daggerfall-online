@@ -1,12 +1,16 @@
-# Production + experimental preview deploy: GitHub Pages via Actions.
+# The deploy of main, in order: the one verify, live's box, then the GitHub Pages site with its previews.
 #
-# Root always comes from main and keeps the house `npm run check` gate -
-# FLOW1 (2026-09-26): as verify.yml's parallel jobs (lint and the types,
-# four balanced test shards) beside the site's own build, every one of
-# them on the SAME commit (the `main` job pins it: two merges in a row can
-# not deploy a tree the shards did not see). `deploy` publishes only once
-# all of them passed. The same gate as one serial `npm run check` - it
-# was ~7 minutes of every deploy, the PR's check run over again.
+# Every job verifies, deploys or publishes ONE commit, main's head as the run began (the `main` job pins it), once
+# verify.yml's parallel jobs passed on it. Live's box takes the commit through its deploy door
+# (infra/realm/deploy-door.sh), which restarts only the services whose code or settings moved (realm-stack.sh). A commit
+# that moves the relay is swept with 500 seeds a band first, since the relay draws the Elite Breach's halls. The site
+# is published once the box serves the commit, and the desktop release follows a run that passed (release-desktop.yml).
+#
+# Each run deploys only the parts its files moved since the last run that passed (infra/realm/deployParts.mjs): the
+# client (the site, the box's page and the desktop release) or the server (the box's services). The box job runs for
+# either, since the box serves the page too, and restarts only the services whose files moved. A run by hand deploys
+# both parts. The verify runs on every merge all the same.
+#
 # The exact-face-atlas experiment is built separately and mounted beneath
 # /preview/exact-face-atlas/ so it can be opened on a phone without merging
 # experimental rendering code into production.
@@ -24,6 +28,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Restart live relay now, even through a live siege or a breach in a trial (voids each breach)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,6 +60,56 @@ jobs:
       - id: sha
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+  # Which parts this commit moves against the newest run that passed. Each part such a run skipped was the same at both
+  # ends, so what that run's commit holds is what live runs. With no run found or no commit read, both parts move.
+  parts:
+    needs: main
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      client: ${{ steps.parts.outputs.client }}
+      server: ${{ steps.parts.outputs.server }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.main.outputs.sha }}
+          fetch-depth: 0   # the commit the last run that passed deployed, to compare with
+          filter: blob:none   # every commit and tree, but only this commit's files
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the import graph's parser; restored only, so a cache made here never stands in for the verify's own
+      - name: Cached dependencies
+        id: deps
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Install dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+      - name: The parts this commit moves
+        id: parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BY_HAND: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          set -euo pipefail
+          if [ "$BY_HAND" = true ]; then
+            echo "a run by hand deploys both parts"
+            printf 'client=true\nserver=true\n' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! from=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""'); then
+            echo "::warning::the last run that passed could not be read: both parts deploy"
+            from=
+          fi
+          echo "the last run that passed deployed ${from:-nothing this run can find}"
+          node infra/realm/deployParts.mjs "$from" >> "$GITHUB_OUTPUT"
+
   verify:
     needs: main
     uses: ./.github/workflows/verify.yml
@@ -58,17 +117,120 @@ jobs:
       ref: ${{ needs.main.outputs.sha }}
       build: false
 
-  # This merge's one verify. account-deploy.yml and relay-deploy.yml, started by the same push, find this job by its
-  # name, which carries the commit verify checked (reuse-verify.yml), and deploy on it rather than verifying again.
-  verified:
-    name: verified ${{ needs.main.outputs.sha }}
-    needs: [main, verify]
+  # Whether this commit moves live's relay: the RELAY_VERSION it carries against the one the relay serves. The names
+  # are live's from infra/realm/realms.mjs, the one table of them.
+  relay:
+    needs: main
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    outputs:
+      moving: ${{ steps.moving.outputs.moving }}
     steps:
-      - name: The commit verify passed on
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.main.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: moving
+        run: |
+          set -euo pipefail
+          eval "$(node infra/realm/realms.mjs --shell live)"
+          carried=$(grep -oP "^export const RELAY_VERSION = '\K[^']+" src/net/wire.js || true)
+          serving=$(curl -fsS --max-time 15 "https://$RELAY_HOST/health" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
+          if [ -n "$carried" ] && [ "$carried" != "$serving" ]; then echo "moving=true" >> "$GITHUB_OUTPUT"; else echo "moving=false" >> "$GITHUB_OUTPUT"; fi
+          echo "this commit carries '${carried}', live's relay serves '${serving:-unreachable}'"
+
+  # A commit that moves the relay deploys only once a real motor crossed every course of 500 seeds a band, not a
+  # verify's 25 (eg-sweep.yml). It runs beside the verify.
+  sweep:
+    needs: [main, relay]
+    if: needs.relay.outputs.moving == 'true'
+    uses: ./.github/workflows/eg-sweep.yml
+    with:
+      ref: ${{ needs.main.outputs.sha }}
+      seeds: 500
+
+  # Live's box takes the commit through its deploy door: the key in LIVE_DEPLOY_SSH_KEY runs that one command, which
+  # deploys a commit of main and restarts only what moved, waiting out a siege or a breach's trial before the relay
+  # unless `force`. The deploy runs as a unit of its own there, so a cancelled run never stops one halfway. Then live
+  # must serve this commit's versions, and the shop's ways to pay are set as they are on every deploy. It runs when
+  # either part moved: the box builds its page only when the client moved (realm-page.sh).
+  box:
+    needs: [main, verify, relay, sweep, parts]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.relay.result == 'success' && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped') && needs.parts.result == 'success' && (needs.parts.outputs.client == 'true' || needs.parts.outputs.server == 'true') }}
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 360
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.main.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy the commit through live's door
         env:
+          DOOR_KEY: ${{ secrets.LIVE_DEPLOY_SSH_KEY }}
+          BOX_HOST: ${{ vars.LIVE_BOX_HOST }}
+          BOX_HOST_KEY: ${{ vars.LIVE_BOX_HOST_KEY }}
           COMMIT: ${{ needs.main.outputs.sha }}
-        run: echo "verify passed on $COMMIT"
+          FORCE: ${{ github.event.inputs.force }}
+        run: |
+          set -euo pipefail
+          for name in DOOR_KEY BOX_HOST BOX_HOST_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::$name is not set for this repository: nothing deployed"; exit 1; fi
+          done
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s %s\n' "$BOX_HOST" "$BOX_HOST_KEY" > "$dir/known_hosts"
+          (umask 077 && printf '%s\n' "$DOOR_KEY" > "$dir/door")
+          said=$COMMIT
+          if [ "$FORCE" = true ]; then said="$COMMIT force"; fi
+          printf '%s\n' "$said" | ssh -T -i "$dir/door" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -o UserKnownHostsFile="$dir/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 "dfodeploy@$BOX_HOST"
+
+      # by content, from live's public names: a door that answered is not a service that serves
+      - name: Live serves this commit's versions
+        run: |
+          set -euo pipefail
+          eval "$(node infra/realm/realms.mjs --shell live)"
+          number() { printf '%s' "$1" | grep -oE '[0-9]+$' || echo -1; }
+          check() { # what, carried, serving
+            if [ -z "$3" ] || [ "$(number "$3")" -lt "$(number "$2")" ]; then echo "::error::live's $1 serves '${3:-nothing}', not $2"; exit 1; fi
+            echo "live's $1 serves $3 (this commit carries $2)"
+          }
+          check "account service" "$(grep -oP "^export const ACCOUNT_VERSION = '\K[^']+" server-account/src/service.js)" \
+            "$(curl -fsS --max-time 15 "https://$ACCOUNTS_HOST/v1/health" | sed -n 's/.*"v":"\([^"]*\)".*/\1/p' || true)"
+          check relay "$(grep -oP "^export const RELAY_VERSION = '\K[^']+" src/net/wire.js)" \
+            "$(curl -fsS --max-time 15 "https://$RELAY_HOST/health" | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)"
+
+      # The shop's ways to pay (bible/06-Systems/Shop.md): iDEAL, Wero, Bancontact, EPS, BLIK, Przelewy24, PayPal and
+      # Revolut Pay turned on in the Stripe account's default payment method configuration (tools/stripeMethods.mjs; the
+      # list is shop.js SHOP_PAY_METHODS), and the summary says which Stripe has active. A method already on is not asked
+      # again. Never red: cards are taken either way, so a refusal is a warning and its line. Skipped, said, with no key.
+      # The key is an env var, never an argument and never echoed.
+      - name: Turn on the shop's ways to pay, where the repository has the Stripe key
+        env:
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+        run: |
+          set -uo pipefail
+          if [ -z "${STRIPE_SECRET_KEY}" ]; then
+            echo "STRIPE_SECRET_KEY is not set - the ways to pay are left as they are"
+            exit 0
+          fi
+          err="$RUNNER_TEMP/stripe-methods.err"
+          # the job's shell is bash -e, so a bare out=$(...) that fails would end the step red with its reason unsaid
+          if out=$(node tools/stripeMethods.mjs 2> "$err"); then code=0; else code=$?; fi
+          echo "$out"
+          { echo ""; echo "#### The ways to pay"; echo ""; echo "$out"; } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$code" -ne 0 ]; then
+            cat "$err"
+            { echo ""; echo "**Not set:** $(head -c 300 "$err")"; } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::the shop's ways to pay were not set - $(head -c 300 "$err")"
+          fi
 
   # CI-TIMES (2026-10-19): the shards' times this green run recorded, saved
   # for every later run's split (test-times.yml) - beside the publish, which
@@ -80,8 +242,10 @@ jobs:
       ref: ${{ needs.main.outputs.sha }}
       planned: ${{ needs.verify.outputs.times }}
 
+  # the site and its previews, built only when the client moved
   site:
-    needs: main
+    needs: [main, parts]
+    if: needs.parts.outputs.client == 'true'
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       account_version: ${{ steps.account.outputs.version }}
@@ -245,33 +409,19 @@ jobs:
           path: site
 
   deploy:
-    needs: [verify, site]
+    needs: [verify, site, box]
+    if: ${{ !cancelled() && needs.verify.result == 'success' && needs.site.result == 'success' && needs.box.result == 'success' }}
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      # ═══ AUDIT PRE-MERGE 0929 T2: AND THE ACCOUNT SERVICE GOES FIRST ══
-      #
-      # THE FORMS ASK WHAT THE SERVICE RECORDS. TERMS1's Create account
-      # sends the versions its player ticked, and a service from before
-      # it answers 200 and records nothing - a named account whose row
-      # says "never asked" for a player who ticked both boxes. This job
-      # and account-deploy.yml start on the same push with nothing
-      # ordering them, and that job itself waits on the relay - or
-      # deploys nothing. So the site is published only once the
-      # service's /v1/health serves the version this tree names (or a
-      # later one), and not at all if it never does: the old site keeps
-      # asking the old service, which it knows. A push that changed no
-      # account behaviour finds it served already: one request.
-      # DEPLOY-WAIT (2026-10-17, #983's site gave up at 15:30 and its
-      # service came at 15:36): AS LONG AS THE SERVICE MAY TAKE. The
-      # account deploy waits up to five and a half hours on the relay
-      # (1000 asks, SEAT2a's siege blackout) - and a relay bump's
-      # 500-seed sweep alone ran 47 minutes - so thirty minutes gave up
-      # on a chain still moving. 1050 asks: the relay's wait, then the
-      # service's own deploy and checks, inside GitHub's six-hour job
-      # ceiling (test/server/audit0929_terms.test.js holds the three).
+      # THE FORMS ASK WHAT THE SERVICE RECORDS. Create account sends the documents' versions its player ticked, and a
+      # service from before them answers 200 and records nothing. So the site is published only once the account
+      # service its forms ask (accountClient.js DEFAULT_ACCOUNT_SERVICE) serves the version this tree names, or a later
+      # one, and not at all if it never does: the old site keeps asking the old service, which it knows. The box job
+      # deployed the service first, so this asks once; it waits as long as a job may run all the same
+      # (test/server/audit0929_terms.test.js holds the wait).
       - name: Wait for the account service to serve this build's version
         env:
           WANT: ${{ needs.site.outputs.account_version }}
@@ -289,7 +439,7 @@ jobs:
             echo "the account service serves '${got:-unreachable}', not $WANT yet - waiting (${i}/1050)"
             sleep 20
           done
-          echo "::error::the account service never came to serve $WANT in five hours fifty minutes - not publishing a site whose forms it would not answer (see account-deploy.yml's run, then re-run this)"
+          echo "::error::the account service never came to serve $WANT in five hours fifty minutes - not publishing a site whose forms it would not answer (see the box job's log, then re-run this)"
           exit 1
 
       - id: deployment

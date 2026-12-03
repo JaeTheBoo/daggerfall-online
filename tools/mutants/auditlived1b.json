@@ -235,8 +235,8 @@
   {
     "name": "AUDITLIVED1B-P4-the-save-stamps-the-machine-clock",
     "file": "src/systems/worldTick.js",
-    "old": "export const worldMinutesToSave = () => (_absenceWaiting ? _absenceWaiting.left : Math.floor(worldMinutes()));",
-    "new": "export const worldMinutesToSave = () => Math.floor(worldMinutes());",
+    "old": "export const worldMinutesToSave = () => Math.max(_worldSaveFloor, _absenceWaiting ? _absenceWaiting.left : Math.floor(worldMinutes()));",
+    "new": "export const worldMinutesToSave = () => Math.max(_worldSaveFloor, Math.floor(worldMinutes()));",
     "tests": [
       "test/systems/auditlived1b.test.js"
     ]

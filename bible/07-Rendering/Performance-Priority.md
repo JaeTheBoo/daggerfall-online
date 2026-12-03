@@ -11,6 +11,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   `?perf=zones` tiles the frame into passes; `?perf=cpu` splits the main thread into spans. A span closes at the next
   mark, so the span before the present includes the vsync wait. The FPS counter (`src/ui/fpsCounter.js`) shows draws,
   the view-out and shadow draws, the GPU's name, and what holds the frame rate when it is not the default.
+- **A fight online:** `?perf=combat` shows what this player feels of a fight, and turns no GPU meter on
+  (`Server-Combat.md`, Measuring the feel).
 - **Probes:** `tools/frameProbe.mjs` (the real game on SwiftShader, a scene a run) and `tools/frameAb.mjs` (two trees
   compared); `tools/onlineFrameProbe.mjs`; `tools/bootFreezeProbe.mjs` (the boot's long tasks); `tools/owHitchProbe.mjs`
   (the overworld); `tools/compileStallProbe.mjs`; `tools/realGpu/realGpuProbe.mjs` (shader compiles and uploads on a real
@@ -48,12 +50,30 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - **A pass never waits.** `compiledPass` builds a pass the first frame its program is done; a fault is that pass's alone,
   warned and not drawn. The clouds arrive when their programs are done (`src/render/cloudsArrival.js`). Auras use one
   program a look, so each compiles small.
+- **An aura's look is started when it is first seen worn**, never at the boot's idle (`src/scenes/auraHost.js`,
+  `test/scenes/auraherald.test.js`). A browser keeps about 6 MB of compiled programs and the 21 looks are most of the
+  game's shader text: started at every launch they pushed out programs every launch needs. A wearer in sight, however
+  far, starts its look; one met inside the compile stands without it for that long.
+- **The boot's two reads wait by asking.** The renderer's first programs are started and done before it is made
+  (`src/render/birthPrograms.js`), and the world's mount installs the lighting lane once its programs are done
+  (`src/render/bootPrograms.js` `laneWhenBuilt`). Each asks the driver every turn and never reads a link that is not
+  made, so a cold cache compiles with the page alive; the loading screen says "Preparing the graphics". The terrain's
+  clip is built the turn the driver says done (`terrainClipSoon`), and the boot takes one breath there, so its work
+  before and after is two tasks.
 - **First visit.** Answers whose inputs never change between launches (the Bay's fit on the Tamriel picture, port sites,
   ground tiles, ship builds, ship stand-ins, land pieces) are kept in the player's IndexedDB under a key naming the
   computation's pin and its inputs (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read.
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
   (`src/formats/mapsFile.js`); the rect walks read each block once; the Bay's fit counts 32 cells a word
-  (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`).
+  (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
+  read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
+  block's name is found by its index in a table.
+- **Town blocks.** A pack's block files are rebuilt on a worker ahead of the pixel that reads them, and read a breath
+  apart (`src/scenes/blockAhead.js`, `bible/02-Formats/World-Data-Patches.md`).
+- **Town people.** A town's roads' word is begun during its build, a traveller a step (`bible/06-Systems/Living-World.md`,
+  the warm). The atlas's check reads a capital only where it stands (`src/scenes/atlasHost.js`). A blade of grass asks
+  the snow cover's lattice cell, kept between asks (`src/scenes/snowCoverHost.js`). The skin and two weather switches
+  answer once a frame.
 - **Desktop store.** The installed app answers a storage read from memory (`app/lib/fileStorage.cjs`).
 
 ### Online and crowds
@@ -61,6 +81,8 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - **Peer range.** Past a distance the player chooses (`src/net/peer/peerRange.js` `PEER_RANGE_TIERS` 150, 300, 600 or
   all; default 300 m) another player is neither stepped nor drawn. **Players shown at once** can cap a crowd to the
   nearest 12 or 24 (`src/net/gate/gateCrowd.js`).
+- **Arrivals.** A crowd met all at once is let onto the screen eight players a frame, the nearest first
+  (`src/net/peer/peerArrival.js`), so their figures are not all built in one frame.
 - **Others' things.** Another player's team, the road's teams and the town's wagons are culled
   (`src/scenes/horseCartPool.js`, `src/world/road/roadTeams.js` `WAGONS_DRAWN`); a standing team's harness rests; a
   far ship stands no hull, whether another player's or my own sea's (`src/scenes/naval/navalHost.js`).
@@ -83,7 +105,9 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
 - The shadow pass remembers a mesh's copies by place (`src/render/shadowPass.js`).
 - A streamed pixel's collider buckets are filed by place; a boat's are asked only where she stands
   (`src/player/collider.js`).
-- The cover index is typed columns, not sets (`src/ai/cover.js`).
+- The cover index is typed columns, not sets (`src/ai/cover.js`). A pixel's build lets its own list of the flat groups'
+  cover records go once they are filed: a function the pixel keeps closes over the build, so the list would live as
+  long as the pixel (`src/scenes/pixelBuild.js`, `test/scenes/coverletgo.test.js`).
 - The trading windows draw only the rows on screen (`src/ui/virtualRows.js`).
 - Every pixel, place, window and session lets go of what it held when it ends; a long-lived cache is measured before
   a bound is set on it.

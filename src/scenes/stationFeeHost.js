@@ -1,0 +1,85 @@
+// @ts-check
+// A crafting station's fee while a home holds the character and the account service checks vouchers (its state says
+// `stations`). The home takes the fee (actKinds.js stationFee) and answers a voucher, and the work carries it. A work
+// the service did not make comes back with its signed refusal, and the home gives the fee back once. A free station's
+// work names its room, where the service's records hold it; any other pays the station's fee, from wherever the
+// player stands. Elsewhere, and offline, the page pays the fee itself on the work's answer, as before.
+import { accountRefusalText } from '../net/accountClient.js';
+import { actEntity, actThroughHome, doAct } from '../systems/realmActs.js';
+import { t } from '../systems/textManager.js';
+import { stationOk } from '../net/stationLaw.js';
+import { BUILDING_TYPES } from '../world/buildingNames.js';
+
+/** A work's refusal in words: a fee the home would not take says its own, every other the service's. @param {any} r */
+export const workRefusalText = (r) =>
+  r?.error === 'station-fee' && typeof r.text === 'string' && r.text ? r.text : accountRefusalText(r?.error);
+
+/** The page's reader of each station where the player stands (worldModes.js): its fee there, 0 at a free one. */
+const STATION_HERE = Object.freeze({
+  alchemy: 'alchemyHere',
+  enchant: 'enchantHere',
+  forge: 'forgeHere',
+  jewel: 'jewellerHere',
+  loom: 'loomHere',
+  mason: 'masonHere',
+  workbench: 'workbenchHere',
+});
+
+/**
+ * The room station `f` stands free in, as the account service finds it in its records: the house the player stands in
+ * when it is an online home or a hall (worldModes portalBookHere), or the palace the player stands in. A cabin, a
+ * caravan, a private visit and a house held by deed name none: their pieces stand in no record of the service. Nor
+ * does a room that holds no station `f`, which a chain's work at another station asks of.
+ * @param {any} modes @param {string} f @returns {[number, number] | null}
+ */
+export function stationRoomOf(modes, f) {
+  const b = modes?.interiorBuilding;
+  if (!b || !Object.hasOwn(STATION_HERE, f)) return null;
+  if (modes[STATION_HERE[/** @type {keyof typeof STATION_HERE} */ (f)]]?.()?.fee !== 0) return null;
+  const h = modes.portalBookHere?.() ?? null;
+  if (h && h.home) return [h.mapId, h.buildingKey];
+  return b.buildingType === BUILDING_TYPES.Palace && b.townMapId > 0 ? [b.townMapId, b.buildingKey] : null;
+}
+
+/** A work's id: 16 hex digits from the platform's random source. */
+const workId = () =>
+  Array.from(globalThis.crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+/**
+ * The stations' fees for the professions host. `book` is the professions book (net/profBook.js): it asks `pay` once a
+ * work and hands back a refusal's signature. `say` puts a line on the HUD. `freeRoom(f)` is the room whose station `f`
+ * the player works free and the service can find, `[mapId, buildingKey]`, or null.
+ * @param {{ book: any, say?: (text: string) => void, freeRoom?: (f: string) => [number, number] | null }} host
+ */
+export function createStationFees({ book, say = () => {}, freeRoom = () => null }) {
+  /** Whether a fee goes through the home now: a home holds the character, and the service checks vouchers. */
+  const viaHome = () => actThroughHome() && book?.state?.stations === true;
+  /** The fee of the work voucher `v` paid for, given back on the service's refusal `rs`. @param {string} v @param {string} rs */
+  const refund = async (v, rs) => {
+    const r = await doAct(actEntity(), 'stationRefund', { w: v.split('.')[0], sig: rs });
+    if (r.ok) say(t('station.fee.back', 'The work was not made, so the station fee was given back.'));
+  };
+  book?.setStationRefund?.((/** @type {string} */ v, /** @type {string} */ rs) => {
+    refund(v, rs).catch((e) => console.warn('[station] the fee could not be given back', e));
+  });
+  return {
+    /**
+     * A press at station `f` whose fee is `fee` (0 at a free one): `home` whether the home takes the fee, and `pay`,
+     * which the book asks once for the work's word. Through the home it answers the free room, the voucher, or the
+     * refusal's words. A free station in a room the service cannot find pays the station's fee.
+     * @param {string} f @param {number} fee
+     */
+    press(f, fee) {
+      const home = viaHome();
+      const pay = async () => {
+        if (!home || !stationOk(f)) return { ok: true, st: null };
+        const room = fee > 0 ? null : freeRoom(f);
+        if (room) return { ok: true, st: { free: room } };
+        const r = await doAct(actEntity(), 'stationFee', { w: workId(), f });
+        if (r.ok && typeof r.v === 'string') return { ok: true, st: { v: r.v } };
+        return { ok: false, text: r.text || t('realm.act.refused', 'The realm refused this change. Try again later.') };
+      };
+      return { home, pay };
+    },
+  };
+}

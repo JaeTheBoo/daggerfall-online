@@ -251,8 +251,8 @@
   {
     "name": "AUDIT1003b-C6-FULL-ONLY-SAID",
     "file": "src/scenes/arena/arenaOnline.js",
-    "old": "  const SESSION_ENDS = new Set([\n    'closed',\n    'ended',\n    'removed',\n    'no session',\n    'taken',\n    'host guest',\n    'session full',\n    'locked',\n  ]);",
-    "new": "  const SESSION_ENDS = new Set(['closed', 'ended', 'removed', 'no session', 'taken', 'host guest']);",
+    "old": "  const SESSION_ENDS = new Set([\n    'closed',\n    'pvp shut',\n    'ended',\n    'removed',\n    'no session',\n    'taken',\n    'host guest',\n    'session full',\n    'locked',\n  ]);",
+    "new": "  const SESSION_ENDS = new Set(['closed', 'pvp shut', 'ended', 'removed', 'no session', 'taken', 'host guest']);",
     "tests": [
       "test/systems/arena/audit1003b_client.test.js"
     ]

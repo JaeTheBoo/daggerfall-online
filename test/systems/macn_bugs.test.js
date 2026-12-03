@@ -172,8 +172,8 @@ test('MAC-N1: the recovered arrow is CreateWeapon\'s arrow with stackCount 1 (En
   const sites = SRC.filter(([, s]) => /addItem\([^)]*, bowDamageArrow\(\)\)/.test(s)).map(([p]) => p).sort();
   assert.deepEqual(sites, [
     'src/combat/arrowFlight.js', 'src/scenes/dungeonContext.js', 'src/scenes/exterior.js',
-    'src/scenes/exteriorFoes.js', 'src/scenes/world.js', 'src/scenes/worldModes.js',
-  ], 'the seven sites across six files, every one on the minter');
+    'src/scenes/exteriorFoes.js', 'src/scenes/foeShaft.js', 'src/scenes/world.js', 'src/scenes/worldModes.js',
+  ], 'the seven sites across seven files, every one on the minter');
 });
 
 // ─────────────────────────────────────────────────────────────────

@@ -9,7 +9,7 @@ import { goldAmount, totalGoldAmount } from '../systems/court.js';
 import { GUILD_GROUPS } from '../formats/factionFile.js';
 import { isOnShip } from '../systems/ship.js';
 import { orderOf } from '../systems/guild/guildVariants.js';
-import { ownsShip } from '../systems/banking.js';
+import { sailsShip } from '../systems/banking.js';
 import { playerEntity } from '../characters/playerEntity.js';
 import { poisonCount } from '../systems/poisons.js';
 import { sharedClockOn } from '../systems/worldTick.js';
@@ -47,7 +47,7 @@ export function createTravelFareDeps(host) {
       // guild's name, so the order is recoverable from it (the tavern
       // window's free-rooms read does the same).
       hasShip: () => {
-        if (ownsShip(playerEntity)) return true;
+        if (sailsShip(playerEntity)) return true;
         const km = joinedGuildOfGroup(activeMemberships(playerEntity), GUILD_GROUPS.KnightlyOrder);
         const order = km?.guild?.startsWith('Order:') ? orderOf(km.guild.slice('Order:'.length)) : null;
         return !!order && freeShipTravel(order, km);

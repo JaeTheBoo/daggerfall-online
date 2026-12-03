@@ -151,6 +151,22 @@ export function sdRise(prev, now, region, lane = prev ? sdLaneOf(prev.s) : 0, he
   return /** @type {SdRecord} */ ({ s, ph: 'risen', r: region, at: now, until: now + SD_LIFETIME_MS, next: now + SD_LIFETIME_MS + SD_COOLDOWN_MS });
 }
 
+/**
+ * A Hollow raised now on an Admin's word (server/src/staffWorld.js): its lane open and none standing there, a found one
+ * past its fade's grace too - but with no rest, no province's turn and no cap of the provinces' to wait for, since staff
+ * chose the moment. The region is the lane's own and has a town to rise by, as the census's must; -1 the great cities.
+ * @param {SdRecord|null|undefined} prev @param {number} now @param {number} region @param {number} lane
+ */
+export function sdStaffRise(prev, now, region, lane) {
+  if (prev && (sdStands(sdPhase(prev, now)) || (prev.ph === 'found' && now < prev.until + SD_FADE_GRACE_MS))) return null;
+  if (!sdLaneOpen(lane)) return null;
+  if (prev && lane !== sdLaneOf(prev.s)) return null;
+  if (!Number.isSafeInteger(region) || region < -1 || region >= SD_REGION_COUNT || !sdLaneRegionOk(lane, region) || TOWNLESS.has(region)) return null;
+  const slot = (prev?.s ?? lane * SD_LANE_SPAN) + 1;
+  if (slot > SD_SLOT_MAX || lane !== sdLaneOf(slot)) return null;
+  return /** @type {SdRecord} */ ({ s: slot, ph: 'risen', r: region, at: now, until: now + SD_LIFETIME_MS, next: now + SD_LIFETIME_MS + SD_COOLDOWN_MS });
+}
+
 /** Found - by `name`, at `now` - while it has risen and no one has found it. */
 export function sdFind(rec, now, name) {
   if (!rec || sdPhase(rec, now) !== 'risen') return null;

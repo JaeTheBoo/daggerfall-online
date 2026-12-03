@@ -77,7 +77,7 @@ async function stand() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pkcs8 = Buffer.from(new Uint8Array(await webcrypto.subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
   const publicKey = _b64url.encode(new Uint8Array(await webcrypto.subtle.exportKey('raw', kp.publicKey)));
-  const env = { DB: d1(), SAVES: r2(), IDENTITY_PRIVATE_KEY: pkcs8, ACCOUNT_VERSION: 'test1', ALLOWED_ORIGIN: '*' };
+  const env = { DB: d1(), SAVES: r2(), IDENTITY_PRIVATE_KEY: pkcs8, ACCOUNT_VERSION: 'test1', ALLOWED_ORIGIN: '*', REALM_CUSTOMS: 'open' };   // customs runs open here, as a deployment that opens it
   const call = async (path, body, secret) => {
     const res = await worker.fetch(new Request(`https://accounts.invalid${path}`, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` }, body: JSON.stringify(body),
@@ -96,7 +96,7 @@ async function stand() {
   const born = async (who, name = 'Born') => {
     const made = await call('/v1/realm/create', { name, summary: { level: 1 } }, who.secret);
     assert.equal(made.status, 200, 'a realm character is made');
-    assert.equal((await put(made.body.id, JSON.stringify(freshSave({ name })), who.secret, { lease: made.body.lease, seq: 1 })).status, 200);
+    assert.equal((await put(made.body.id, JSON.stringify(freshSave({ name, characterId: made.body.id })), who.secret, { lease: made.body.lease, seq: 1 })).status, 200);
     return made.body.id;
   };
   /** The claims the service signed, read off the token as the relay reads them (after its signature, which the relay checks). */

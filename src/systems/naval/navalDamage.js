@@ -186,6 +186,8 @@ export function createShipDamage({ hullHp, sailHp, crew, player = false }) {
     s.fires = [];
     s.crewBurn = 0;
   };
+  /** Whether the server counts her fight (scenes/naval/seaFightHeld.js): her numbers are its word. */
+  let held = false;
   /** HELM-WAY: a crewed hull with every hand down - an AI ship so left strikes (`settle`). */
   const unmanned = () => s.maxCrew > 0 && s.crew <= 0;
   const d = {
@@ -209,6 +211,12 @@ export function createShipDamage({ hullHp, sailHp, crew, player = false }) {
     },
     get maxCrew() {
       return s.maxCrew;
+    },
+    get held() {
+      return held;
+    },
+    set held(v) {
+      held = !!v;
     },
     /** The seconds the longest fire aboard has left (0: none) - the readout's chip and the wire's flag. */
     get fire() {
@@ -270,12 +278,14 @@ export function createShipDamage({ hullHp, sailHp, crew, player = false }) {
       const t = Math.max(0, dt);
       if (s.fires.length && s.state !== SHIP_STATES.sinking && s.state !== SHIP_STATES.sunk) {
         s.lastHitAt = now;
+        // a ship whose fight the server counts burns for the eye alone: the judge laid each fire's harm as it was set
+        const k = held ? 0 : 1;
         for (const f of s.fires) {
           const burn = Math.min(f.t, t);
           f.t -= burn;
-          s.hull = Math.max(0, s.hull - f.hp * burn);
-          s.sail = Math.max(0, s.sail - FIRE_SAIL * burn);
-          s.crewBurn += burn;
+          s.hull = Math.max(0, s.hull - f.hp * burn * k);
+          s.sail = Math.max(0, s.sail - FIRE_SAIL * burn * k);
+          s.crewBurn += burn * k;
         }
         s.fires = s.fires.filter((f) => f.t > 1e-9);
         // TOUGHER-SHIPS: each FIRE_CREW_S of burning is a man's worth of harm, and a toughened crew loses 1/SHIP_TOUGHNESS

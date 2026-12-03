@@ -775,15 +775,17 @@ test('AUDIT MARTIAL L5 L4: the box counts the OTHER open paths only - none with 
   assert.equal(rows3.at(-1), '2 other martial specializations are open to you.');   // PIN MOVED (VOICE2): specialization (Voice.md rule 8)
 }));
 
-test('AUDIT MARTIAL L5 H2: THE ONE ASK (scenes/shared.js raisePlayerSkills), DRIVEN - one path open is asked in the martial words and Yes chooses it; several are named in an OK box choosing none; asked once; with the arcane ask due on the same pass, the arcane box first and the martial on the next (mutants: the ask forgets it asked; one open given the OK box; Yes chooses the arcane)', () => clean(() => {
+test('AUDIT MARTIAL L5 H2: THE ONE ASK (scenes/shared.js raisePlayerSkills), DRIVEN - one path open is asked in the martial words and Yes chooses it; several are named in an OK box choosing none; asked once; with the arcane ask due on the same pass, the arcane box first and the martial on the next; marked asked once it is answered (mutants: the ask forgets it asked; one open given the OK box; Yes chooses the arcane; marked before the answer)', () => clean(async () => {
   const asks = [];
   const ask = (rows, onYes, onNo, o = {}) => { asks.push({ rows, onYes, onNo, okOnly: !!o.okOnly }); };
   const one = fighter([LB, AR], 100); one.masterSkillsInfoSeen = true;
   raisePlayerSkills(one, { ask, rolls: () => 0.99 });
   assert.equal(asks.length, 1);
-  assert.deepEqual([asks[0].rows[0], asks[0].okOnly, one.martialPrompted], ['Martial specialization: Ranger?', false, true]);
+  assert.deepEqual([asks[0].rows[0], asks[0].okOnly, one.martialPrompted ?? false], ['Martial specialization: Ranger?', false, false], 'not marked until it is answered');
   asks[0].onYes();
   assert.equal(one.martialPath, 'ranger', 'Yes chooses it');
+  await new Promise((r) => setImmediate(r));
+  assert.equal(one.martialPrompted, true, 'marked once the choice is kept');
   raisePlayerSkills(one, { ask, rolls: () => 0.99 });
   assert.equal(asks.length, 1, 'asked once');
   const declined = fighter([LB, AR], 100); declined.masterSkillsInfoSeen = true;
@@ -804,6 +806,7 @@ test('AUDIT MARTIAL L5 H2: THE ONE ASK (scenes/shared.js raisePlayerSkills), DRI
   raisePlayerSkills(both, { ask, rolls: () => 0.99 });
   assert.equal(asks.length, before + 1);
   assert.match(asks.at(-1).rows[0], /^Specialize as /, 'the arcane box first');
+  asks.at(-1).onNo();
   raisePlayerSkills(both, { ask, rolls: () => 0.99 });
   assert.equal(asks.at(-1).rows[0], 'Martial specialization: Blademaster?', 'the martial on the next pass');
 }));
@@ -846,7 +849,7 @@ test('AUDIT MARTIAL L5 H2: THE ENHANCED MODEL - each open path with its pair; th
   assert.deepEqual(m.paths.filter((p) => p.state === 'open').map((p) => [p.id, p.pairText]), [['blademaster', 'Long Blade and Short Blade'], ['ranger', 'Long Blade and Archery'], ['assassin', 'Short Blade and Archery']]);
   assert.equal(m.paths.find((p) => p.id === 'ranger').ask()[0], 'Martial specialization: Ranger?');
   const e = fighter([LB, AR], 100);
-  assert.equal(fam(e).paths.find((p) => p.id === 'ranger').choose().ok, true);
+  assert.equal((await fam(e).paths.find((p) => p.id === 'ranger').choose()).ok, true);
   assert.equal(e.martialPath, 'ranger');
   const after = fam(e);
   assert.deepEqual([after.held.id, after.paths[0].id, after.paths[0].state], ['ranger', 'ranger', 'chosen']);

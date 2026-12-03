@@ -28,7 +28,7 @@ import { buildFissureModel, fissureVents, fissureStands, FISSURE_BARE_R } from '
 import { fissureArt, FISSURE_ARCHIVE } from '../world/fissureArt.js';
 import { findGateSite } from '../systems/gate/gateSite.js';
 import { gateAt } from '../net/gate/gateLaw.js';
-import { promoteRaidLeader } from '../systems/eliteFoes.js';
+import { promoteColossus, COLOSSUS_HEALTH } from '../systems/eliteFoes.js';
 import { giveBossTraits, bossWardShare, hasBossTrait } from '../systems/bossTraits.js';
 import { playerDoor } from '../systems/playerDoor.js';
 import { playStorefrontSound } from '../systems/storefrontSounds.js';
@@ -44,6 +44,7 @@ import { audio as defaultAudio } from '../systems/audio.js';
 import { betterAmbience } from '../systems/betterAmbience.js';
 import { lateSolidsOf } from '../player/lateSolid.js';
 import { trs } from '../world/mat4.js';
+import { colossusKillTag, attachMaulHearer, readMaulProof } from '../net/maulProof.js';   // the Colossus's kill, proved by the relay
 
 /** A fissure is built for a player this near, and let go past a fifth more. */
 export const SEASON_BUILD_M = 700;
@@ -65,7 +66,7 @@ export const SEASON_RESTAND_MS = 5000;
 /** One woken wakes its camp this near (the camp's law). */
 export const SEASON_ALERT_M = 25;
 /** The Colossus: its health past a raid leader's, its traits, and its bar for a player this near. */
-export const COLOSSUS_HEALTH = 3;
+export { COLOSSUS_HEALTH };
 export const COLOSSUS_TRAITS = Object.freeze(['warded', 'stormproof', 'bladeturning']);   // in the traits' own order (systems/bossTraits.js BOSS_TRAITS)
 export const COLOSSUS_BAR_M = 60;
 /** The tremor's camera kicks this often while it lasts, its dust this often. */
@@ -384,9 +385,8 @@ export function createSeasonHost(host) {
     e.passConstruct = true;
     if (campId != null) { fo.campId = campId; e.campId = campId; fo.campAlertRadius = SEASON_ALERT_M; }
     if (!colossus) return;
-    promoteRaidLeader(e, { name: COLOSSUS_TEXT.name() });
-    e.maxHealth = Math.max(1, Math.round((e.maxHealth ?? 1) * COLOSSUS_HEALTH)); e.health = e.maxHealth;
-    e.healthMult = (e.healthMult ?? 1) * COLOSSUS_HEALTH;   // TELL1: what was stood on the kind's own health (its poise)
+    fo.eventTag = colossusKillTag(F.f.px, F.f.py); // the game server tells its kill to the relay, which proves its strikers
+    promoteColossus(e, { name: COLOSSUS_TEXT.name() });
     giveBossTraits(e, [...COLOSSUS_TRAITS]);
     F.colossus = fo;
   }
@@ -465,10 +465,10 @@ export function createSeasonHost(host) {
   /** The Maul asked of the service with one ask's id, asked again while no answer comes back (a lost answer is a yes to
    *  the same id, seasonClaim.js). Answers true when it was taken, false for a refusal, null for no answer. AUDIT-STOREFRONT
    *  II (lane D 2): held on the device from the mint until a save made after it lands (`held`, letGo). */
-  async function claimMaul(rid = ridOf()) {
+  async function claimMaul(rid = ridOf(), proof = null) {
     for (let i = 0; i < SEASON_MAUL_ASKS; i++) {
       if (i) await wait(SEASON_MAUL_ASK_MS);
-      const a = await maulApi.claim(rid);
+      const a = await maulApi.claim(rid, proof);
       if (a?.ok) {
         const item = mintResonantMaul();
         if (!item) return false;
@@ -485,6 +485,12 @@ export function createSeasonHost(host) {
     }
     return null;
   }
+  // A relay's proof that the game server saw me strike a fallen Colossus: the Maul asked with it, its id the proof's
+  // own, so where the service asks one (EVENT_KILLS=server) this kill pays its Maul once, whatever the page saw
+  attachMaulHearer((proof) => {
+    const c = readMaulProof(proof);
+    if (c && online()) void claimMaul(c.n, proof).catch((e) => console.warn('[season] the Maul', e?.message ?? e));
+  });
   const takenRids = () => [...held].filter(([, h]) => h.taken).map(([rid]) => rid);
   /** AUDIT-STOREFRONT II (lane D 2): held Mauls a landed save holds, let go. */
   function letGo(/** @type {string[]} */ rids) {

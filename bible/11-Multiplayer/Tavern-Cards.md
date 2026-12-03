@@ -55,7 +55,8 @@ the board; a veiled holding hides cards played there until the end.
 sell packs of five, the last rare or better, for gold earned in play (no paid packs); a guild quest can pay a guild's
 card; the Oblivion Gate's boss, the Sea Serpent and the Abyss Dungeon's Brass Remnant drop their own at the aetheric tier
 (`src/systems/bossCards.js`); a beaten regular pays in a card; and cards trade as any unbound item, with a worth
-(`src/net/card/cardWorthLaw.js`).
+(`src/net/card/cardWorthLaw.js`). Where a home holds the purse and its claims are `on`, a pack is bought from a
+tavern seat and opened as realm acts: the judge mints the pack and draws its cards on the home's seed (`src/systems/card/cardPackActs.js`).
 
 **The binder** (`src/ui/collectionsPage.js`, `src/ui/card/cardBinderPage.js`). The Holdings rail's Collections page has
 a Cards part beside the Codex; the cards are painted in code. The table's panels use the Enhanced Plus kit

@@ -19,6 +19,8 @@ import { championName } from '../../src/systems/champions.js';
 import { liveEntityName } from '../../src/systems/worldTooltips.js';
 import { markFoeStruck, foeTarget, clearFoeTarget } from '../../src/ui/hud/hudFoeTarget.js';
 import { KNIGHT_CITY_WATCH } from '../../src/characters/mobile/mobileTypes.js';
+import { wearDungeonMarks } from '../../src/systems/dungeon/foeMarks.js';
+import { ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE } from '../../src/world/spawnedDungeons.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const foe = (over = {}) => ({ level: 5, mobileType: 7, health: 40, maxHealth: 40, team: 'Monster', ...over });
@@ -47,8 +49,18 @@ test('ELITE-FLOOR: under level 3, the watch and an ally are never elites - the f
 });
 
 test('ELITE-FLOOR: the dungeon\'s build arm promotes only when the promotion stands - a refused one falls through to the plain build (the Elite Dungeon\'s doubling, LOOT7\'s champion arm)', () => {
-  const dc = read('src/scenes/dungeonContext.js');
-  assert.match(dc, /if \(e\?\.eliteFoe && entity && promoteEliteFoe\(entity, \{ eliteDungeon: !!e\.elite, superDungeon: !!e\.superTier, checkLevel: false \}\)\) \{ if \(e\.elite\) entity\.elite = true; eliteTraits\(entity, e\.eliteSeed\); return; \}\s*(?:\/\/[^\n]*)?\n\s*if \(e\?\.superTier && entity\) \{ scaleSuperFoe\(entity\); return void applyChampion\(entity, e\.champion\); \}\s*(?:\/\/[^\n]*)?\n\s*if \(!e\?\.elite \|\| !entity\) return void applyChampion\(entity, e\?\.champion\);/);   // SD4a (PIN MOVED): a Super dungeon's elite is its own stack, and a refused one falls through to the Super's scale before the Elite's
+  // The marks' rule, which the dungeon's build and the game server's both wear. The pick asked the floor for every
+  // client alike, so a picked foe built at a low level still stands as the elite.
+  const low = foe({ level: 1 });
+  wearDungeonMarks(low, { eliteFoe: true });
+  assert.deepEqual([low.eliteFoe, low.maxHealth, low.damageScale], [true, 40 * ELITE_FOE_HEALTH_MULT, ELITE_FOE_DAMAGE_MULT], 'promoted at the level it was built at');
+  // A refused one falls through: an Elite dungeon's doubling, a plain dungeon's plain foe.
+  const inElite = foe({ team: 'PlayerAlly' });
+  wearDungeonMarks(inElite, { eliteFoe: true, elite: true });
+  assert.deepEqual([inElite.eliteFoe, inElite.maxHealth, inElite.damageScale, inElite.elite], [undefined, 40 * ELITE_HEALTH_SCALE, ELITE_DAMAGE_SCALE, true]);
+  const plain = foe({ mobileType: KNIGHT_CITY_WATCH });
+  wearDungeonMarks(plain, { eliteFoe: true });
+  assert.deepEqual([plain.eliteFoe, plain.maxHealth, plain.damageScale], [undefined, 40, undefined], 'the watch as built');
 });
 
 test('FOE-TITLE: a revenant by its name, a champion by its trait, an elite as Elite, anyone else as it was - on the target bar, the hover, the death line and the body alike (mutants: the elite unnamed off the target bar; the revenant named by its kind)', () => {

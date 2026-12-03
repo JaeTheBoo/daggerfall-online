@@ -128,8 +128,8 @@
   {
     "name": "WB9f-the-court-keeps-nothing",
     "file": "src/scenes/gate/gateCourt.js",
-    "old": "at, bearing, acct: claims.s, keep, claims })) {",
-    "new": "at, bearing, acct: claims.s, claims })) {",
+    "old": "at, bearing, acct: claims.s, keep, claims, roll })) {",
+    "new": "at, bearing, acct: claims.s, claims, roll })) {",
     "tests": [
       "test/scenes/wb9f_gate_spoils.test.js"
     ]

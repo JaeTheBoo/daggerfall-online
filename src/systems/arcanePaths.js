@@ -30,6 +30,7 @@
 import { SKILLS, MAGIC_SKILLS, SKILL_NAMES } from './skills.js';
 import { masterSkillsActive, isMasteredSkill, masteredSkills, masterableCount } from './masterSkills.js';
 import { t } from './textManager.js';
+import { ownPowers } from './ownPowers.js';
 
 const { Destruction: DES, Restoration: RES, Illusion: ILL, Alteration: ALT, Thaumaturgy: THA, Mysticism: MYS } = SKILLS;
 
@@ -579,7 +580,7 @@ export function pathAwake(entity) {
  *  Necromancer's Siphon Life priced and trained as the Destruction they never chose - 9 magicka became 105 on joining a
  *  lower party); mentoring's own law lowers the schools' values (skillValue) and their climb (schoolPotency). */
 export function pathHeld(entity) {
-  if (!entity?.isPlayer || entity.peer) return null;
+  if (!ownPowers(entity)) return null;
   const p = pathOf(entity);
   if (!p || !masterSkillsActive(entity) || !p.schools.every((s) => isMasteredSkill(entity, s))) return null;
   return p;

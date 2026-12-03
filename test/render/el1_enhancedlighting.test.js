@@ -395,9 +395,12 @@ test('EL1: syncLightingLane is the host\'s one call, the flame colour rides the 
   assert.deepEqual([...flame].map((v) => +v.toFixed(3)), [...EL_FLAME_COLOR]);
   const dim = lanternColor(true, new Float32Array([0.8, 0.8, 0.8]));
   assert.ok(near(dim[1], 0.72 * 0.8, 1e-6), 'the flame at the host\'s intensity');
-  for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeon.js', 'src/scenes/interior.js']) {
+  for (const f of ['src/scenes/exterior.js', 'src/scenes/dungeon.js', 'src/scenes/interior.js']) {
     assert.match(read(f), /syncLightingLane\(renderer\)/, `${f} installs the lane at mount`);
   }
+  // the world's mount installs it through the door that first waits for the lane's programs by asking the driver
+  // (render/bootPrograms.js laneWhenBuilt, whose answer is syncLightingLane's - test/render/lanewait.test.js)
+  assert.match(read('src/scenes/world.js'), /const lightingOn = await laneWhenBuilt\(renderer, status\);/, 'the world installs the lane at mount, once its programs are built');
   for (const f of ['src/scenes/world.js', 'src/scenes/exterior.js', 'src/scenes/dungeon.js', 'src/scenes/interior.js', 'src/scenes/worldModes.js']) {
     const s = read(f);
     assert.ok(!/nearestLights\([^)]*, 16,/.test(s), `${f}: no literal sixteen`);

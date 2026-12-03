@@ -95,20 +95,19 @@ import { getSeed, setSeed, srand } from '../../formats/dfRandom.js';
 import { personalityFor, isPersonality, personalityLabel, voiceLine, beastBody, possessive, MUTE_KINDS } from './revenantPersonality.js';   // REVENANT-VOICE: who it is, and how it talks
 // FEUD, Part B (bible/12-Enhanced-AI/Feud-Arc.md sections 12-26): what a revenant remembers - its record's new fields and
 // the draws it is born with (systems/revenant/revenantFeud.js), and the fight's ledger (systems/feudLedger.js, a leaf)
-import { ADAPT_HOW, DESERT, deserterSplit, LOYALTY, movedLoyalty, ROUT, FESTER, festersOn, WRATH_MAX, idStream, TOOK_MAX, LAIR_RING_R, RUMOR_CHANCE, RUMOR_PX, RUMOR_WEAK, RUMOR_NAMED, RUMOR_HINTS, weaknessKind, lairAfter, sameLair, feudFields, newFeudFields, feudScars, withScars, weaponFeudClass, drawSignature, sanitizeLoyalty, hashStr, SIG_RANK, lessonOf, withLesson, adaptEdge, adaptBlowClass, ADAPT, isWeakBlow, metalOf, willMatters, WEAK, WEAK_NAMES, FLINCH_LINES, FLINCH_HEALTH, WEAKNESS_ELEMENTS, signatureStamp } from './revenantFeud.js';
+import { ADAPT_HOW, DESERT, deserterSplit, LOYALTY, movedLoyalty, ROUT, FESTER, festersOn, WRATH_MAX, idStream, TOOK_MAX, LAIR_RING_R, RUMOR_CHANCE, RUMOR_PX, RUMOR_WEAK, RUMOR_NAMED, RUMOR_HINTS, weaknessKind, lairAfter, sameLair, feudFields, newFeudFields, feudScars, withScars, weaponFeudClass, drawSignature, sanitizeLoyalty, hashStr, SIG_RANK, lessonOf, withLesson, adaptEdge, adaptBlowClass, isWeakBlow, metalOf, willMatters, WEAK_NAMES, FLINCH_LINES, FLINCH_HEALTH, signatureStamp } from './revenantFeud.js';
 import { sanitizeGear, gearItems } from './revenantGear.js';   // RVN-GEAR: a sworn one's kit - its record's, read back; inventory as its pack is
 import { sanitizeErrand } from './revenantErrands.js';   // RVN-ERRAND: one abroad, read back
 import { rvnHeldStars, rvnLevelOf, rvnStarPoints, rvnLoyaltyMove, rvnXpOf } from './revenantStars.js';   // RVN-STARS: its sky and its level, read back; its loyalty's losses as its oath bears them
 import { setUnquietGate, isUnquiet, isEventFoe } from './unquietMark.js';   // UNQUIET (section 46): the mark - who may rise; STAR-MASTER-FLED: never an event's own
-import { BLOOD_DEEDS, deedRanks, sanitizeBlood, sanitizeTears, revenantCraft, craftPace, beginCraft, craftStep, endCraft, woundOf, withWound, sanitizeWounds, woundEffects, woundedEdge, ambitionOf, AMBITION, masteryFestersOn, plunderGold, hoardOf, DREAD, mayAscend, craftFleeWords, woundWords, ambitionRumor, HUNT, trailWarm, trailHours, sanitizeTrail, trailWords, omenWords, healsOn, trainLesson, trainedHow, trainedWords, nearestLair } from './revenantUnquiet.js';   // UNQUIET: born of flight, its craft, its wounds, its ambition, the Dread
+import { BLOOD_DEEDS, deedRanks, sanitizeBlood, sanitizeTears, revenantCraft, craftPace, beginCraft, craftStep, endCraft, woundOf, withWound, sanitizeWounds, woundedEdge, ambitionOf, AMBITION, masteryFestersOn, plunderGold, hoardOf, DREAD, mayAscend, craftFleeWords, woundWords, ambitionRumor, HUNT, trailWarm, trailHours, sanitizeTrail, trailWords, omenWords, healsOn, trainLesson, trainedHow, trainedWords, nearestLair } from './revenantUnquiet.js';   // UNQUIET: born of flight, its craft, its wounds, its ambition, the Dread
 import { t } from '../textManager.js';   // AUDIT RVN D7: the new cards' kickers in the player's language
 import { tagHit, HIT_TAGS } from '../../ui/hitNumbers.js';   // RVN3: the "Weakness" word on my blow's number
 import { SOUND } from '../soundClips.js';   // RVN3: the hiss of a weakness found
 import { revenantSay as sayRevenant } from './revenantVoice.js';   // RVN3: the reveal's card (the re-export below binds no local name)
-import { registerBlowTakenMod } from '../blowTaken.js';   // RVN2: what its adaptations take off a blow (the leaf the formulas and a spell's landing read)
-import { registerEntityFold, newMods, EMPTY_MODS, computeEntityMods } from '../entityMods.js';   // RVN2: its elemental adaptations on the saving throw
-import { registerSilverDoubleVeto } from '../../combat/formulas.js';   // RVN2: a Silver-scarred one's double gone
-import { setFeudGate, setFeudClock, noteFeudHarm, noteFeudBackstab, takeFeud, setFeudWeakTest, feudWeakBlow, elementFeudClass, feudOf } from '../feudLedger.js';
+import { computeEntityMods } from '../entityMods.js';   // a body's folds, folded again when its stamp changes
+import { REVENANT_HEALTH_PER_RANK, REVENANT_DAMAGE_PER_RANK, REVENANT_LEVEL_PER_RANK, wearRevenant, serveRevenantRules } from './revenantSheet.js';   // its sheet at a stand and what it takes from a blow: one rule with the game server's copy
+import { setFeudGate, setFeudClock, noteFeudHarm, noteFeudBackstab, takeFeud, setFeudWeakTest, elementFeudClass, feudOf } from '../feudLedger.js';
 
 // ── the numbers ─────────────────────────────────────────────────────
 /** A revenant is a foe of this level or more (LOOT7's champion floor, ELITE-FLOOR's). */
@@ -175,9 +174,7 @@ export const REVENANT_LOST_MINUTES = 360;
 export const REVENANT_STAND_GRACE_MS = 15000;
 /** Its rank over what it was: health and blows per rank, and a class foe's level per rank. UNQUIET (section 46; "harder"):
  *  0.4, 0.15 and 3 - they were 0.25, 0.1 and 2 (tools/tellDuel.mjs measures the rank's weight). */
-export const REVENANT_HEALTH_PER_RANK = 0.4;
-export const REVENANT_DAMAGE_PER_RANK = 0.15;
-export const REVENANT_LEVEL_PER_RANK = 3;
+export { REVENANT_HEALTH_PER_RANK, REVENANT_DAMAGE_PER_RANK, REVENANT_LEVEL_PER_RANK };
 /** In sight and this near (metres), a returning revenant taunts - once a return. */
 export const REVENANT_TAUNT_DISTANCE = 25;
 /** Its drop on its death - over its kind's own loot. */
@@ -717,31 +714,9 @@ function revealWeakness(entity, { peer = false } = {}) {
   persist();
   sayRevenant(revenantWeaknessEvent(r, { found: true }), (l) => door?.say?.(l));
 }
-// RVN2 (section 13.2): WHAT IT LEARNED, on every blow it takes - a weapon class through the target's registry (the
-// formulas' tail and a spell's landing read it; a spell weighs by its element, below), never below x0.6, and never a
-// blow of its weakness (RVN3: that is x1.5, ahead of every adaptation)
-registerBlowTakenMod('revenant', (attacker, target, weapon, info) => {
-  const edge = target?.revenant?.edge;
-  if (!edge) return 1;
-  // RVN3 (14.1): its weakness - the daylight's on every blow by day (spells too), a class's or a metal's x1.5; an
-  // element's is the fold's, below
-  if (edge.weak === 'daylight') { if (skyIsDay()) return WEAK.DAYLIGHT; }
-  else if (info?.kind !== 'spell' && feudWeakBlow(target, { kind: info?.kind ?? 'melee', weapon, attacker })) return WEAK.STRUCK;
-  if (info?.kind === 'spell') return 1;
-  return edge.taken[adaptBlowClass(attacker, weapon, info?.kind)] ?? 1;
-});
-// ...an element on its saving throw (+25, DFU's own Resistant - never immunity: ADAPT.RESIST)
-registerEntityFold('revenant', (entity) => {
-  const edge = entity?.revenant?.edge;
-  const weakEl = edge && WEAKNESS_ELEMENTS.includes(edge.weak) ? edge.weak : null;   // RVN3: its element weakness, -50
-  if (!edge || (!Object.keys(edge.resist).length && !weakEl)) return EMPTY_MODS;
-  const m = newMods();
-  Object.assign(m.resist, edge.resist);
-  if (weakEl) m.resist[weakEl] = (m.resist[weakEl] ?? 0) + WEAK.RESIST;
-  return m;
-});
-// ...and a Silver-scarred one's silver double gone (both cores ask, formulas.js silverDoubles)
-registerSilverDoubleVeto('revenant', (target) => target?.revenant?.edge?.silverScarred === true);
+// What a standing revenant takes from a blow, on the saving throw and from silver: the sheet's own rules, under
+// this page's sky
+serveRevenantRules({ isDay: skyIsDay });
 
 /** FLIGHT-FIRST: a revenant under its will's rank - its flight its one way out (the line and the roll below). */
 const youngRevenant = (entity) => !!entity?.revenant && !willMatters(entity.revenant.rank);
@@ -1048,44 +1023,11 @@ export function revenantSpawnOptions(r, playerLevel) {
 export function applyRevenant(entity, r, { now = nowMinutes(), turned = false } = {}) {
   if (!entity || !r) return false;
   entity.revenant = revenantStamp(r);   // RVN2: what it learned stands with it
-  entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * (1 + REVENANT_HEALTH_PER_RANK * r.rank)));
-  entity.health = entity.maxHealth;
-  entity.healthMult = (entity.healthMult ?? 1) * (1 + REVENANT_HEALTH_PER_RANK * r.rank);   // TELL1: what was stood on the kind's own health (ai/tells.js kindHealth - its poise)
-  const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
-  entity.damageScale = prior * (1 + REVENANT_DAMAGE_PER_RANK * r.rank);
-  // RVN9 (Feud-Arc.md 20): its wrath at this stand - health and blows a wrath - and facing it clears it
-  const wrath = Math.max(0, Math.min(WRATH_MAX, r.wrath | 0));
-  if (wrath) {
-    entity.maxHealth = Math.max(1, Math.round(entity.maxHealth * (1 + FESTER.HEALTH * wrath)));
-    entity.health = entity.maxHealth;
-    entity.healthMult *= 1 + FESTER.HEALTH * wrath;
-    entity.damageScale *= 1 + FESTER.BLOWS * wrath;
-  }
-  r.wrath = 0;
-  // UNQUIET (section 46): WHAT THE PLAYER LEFT ON IT (its wounds - revenantUnquiet.js woundEffects: its health, its blows,
-  // its Speed; its poise and its saving throws are its edge's, revenantStamp), the Dread's own strength, and its HOARD -
-  // the Dread's, and a plunderer's days on the road past its due day (grantRevenantLoot's gold)
-  const wnd = woundEffects(r.wounds);
-  const hm = wnd.health * (r.dread ? DREAD.HEALTH : 1);
-  if (hm !== 1) {
-    entity.maxHealth = Math.max(1, Math.round(entity.maxHealth * hm));
-    entity.health = entity.maxHealth;
-    entity.healthMult *= hm;
-  }
-  if (wnd.blows !== 1) entity.damageScale *= wnd.blows;
-  if (wnd.speed && entity.stats) entity.stats.speed = Math.max(0, (entity.stats.speed ?? 0) + wnd.speed);
+  // its rank's health and blows, its wrath's, its wounds', the Dread's, a Night-stalker's night and a warm trail's hurt
+  wearRevenant(entity, r, { night: skyIsNight(), warm: trailWarm(r, now) });
+  r.wrath = 0;   // facing it clears its wrath
   const daysPast = Math.floor((now - (Number.isFinite(r.dueAt) ? r.dueAt : now)) / MINUTES_PER_DAY);
   entity.revenant.hoard = hoardOf(r.dread, ambitionOf(r.personality) === 'plunder' ? plunderGold(daysPast) : 1);   // AUDIT UNQUIET: the Dread's or a plunderer's, never the two multiplied
-  // RVN2 (13.2): a Relentless one's Speed (on its stats, at the stand); a Night-stalker's blows (it comes only by night -
-  // revenantToReturn); an elemental one's saving throw (the fold, folded now - a stand has had no magic round yet)
-  const edge = entity.revenant.edge;
-  if (edge.relentless && entity.stats) entity.stats.speed = (entity.stats.speed ?? 0) + ADAPT.RELENTLESS_SPEED;
-  if (edge.nightStalker && skyIsNight()) entity.damageScale *= ADAPT.NIGHT_BLOWS;
-  entity.revenant.blows = entity.damageScale / prior;   // FEUD WIRE (Feud-Arc.md 25): its stand's blows over its kind's, for its puppets (revenantFeud.js feudWire `rb`)
-  computeEntityMods(entity);
-  // UNQUIET II (section 47): FOUND ON ITS TRAIL - stood while its escape's trail is warm (in its den, not yet healed), at
-  // HUNT.HEALTH of its health; whatever comes of it, the trail is followed
-  if (trailWarm(r, now)) entity.health = Math.max(1, Math.round(entity.maxHealth * HUNT.HEALTH));
   r.trail = 0;
   r.out = true; r.outAt = Date.now();
   bodyStood(r, entity);   // LAIR-HOME: its latest body - any other it stood in is stale
@@ -1578,7 +1520,7 @@ function splitPack(player, r) {
     value: itemValueOf, isGold: (it) => isGoldPieces(it) || !revenantMayTake(it), room: TOOK_MAX - (r.took?.length ?? 0) });
   if (player) {
     player.items ??= [];
-    for (const it of back) { if (isGoldPieces(it)) addGoldPieces(player, it.stackCount ?? 1); else addItem(player.items, it); }
+    for (const it of back) { if (isGoldPieces(it)) addGoldPieces(player, it.stackCount ?? 1, 'told'); else addItem(player.items, it); }
   }
   r.took = [...(r.took ?? []), ...kept];
   return { kept, back };

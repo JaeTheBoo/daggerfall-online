@@ -352,7 +352,7 @@ test('WB5 the court\'s burst: into his fall his spoils leave his chest toward me
 
 test('WB5 the seams, by source: the world host makes the floor on the link with the dungeon\'s own collider for its ray and the character\'s id for its record, takes a spoil through the one door (the purse, the pack), hands it to the court, and asks the crash\'s door once for each character that stands up - in the main frame, online or not, with the save slots\' word (mutants: each seam removed)', () => {
   const w = hostText('src/scenes/world.js');
-  assert.match(w, /const takeSpoil = \(p\) => \{ if \(p\.kind === 'gold'\) addGoldPieces\(playerEntity, p\.gold\); else if \(p\.item\) addItem\(playerEntity\.items, p\.item\); \};/);
+  assert.match(w, /const takeSpoil = \(p\) => \{ if \(p\.kind === 'gold'\) addGoldPieces\(playerEntity, p\.gold, spoilGold\(p\)\); else if \(p\.item\) addItem\(playerEntity\.items, p\.item\); \};/);
   assert.match(w, /const spoilsPool = createSpoilsPool\(\{/, 'AUDIT WBX2 M1: online or not - the keeper of the crash\'s records');
   assert.match(w, /ray: \(from, dir, len\) => \{ const c = modes\?\.dungeonCtx\?\.collider;/);
   assert.match(w, /store: _spoilsStore,\n    who: \(\) => characterIdOf\(playerEntity\),/);   // AUDIT WB A6: the one store

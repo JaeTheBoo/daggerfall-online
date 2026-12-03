@@ -47,8 +47,8 @@
   {
     "name": "FS-blast-radius-ignored",
     "file": "src/scenes/hostMagic.js",
-    "old": "      giveToAllies(sweepFoes(eye, EXPLOSION_RADIUS, allyMarksFor(sp)), sp);",
-    "new": "      giveToAllies(allyMarksFor(sp), sp);",
+    "old": "      giveToAllies(sweepFoes(eye, EXPLOSION_RADIUS, allyMarksFor(sp)), sp, cast);",
+    "new": "      giveToAllies(allyMarksFor(sp), sp, cast);",
     "tests": [
       "test/systems/friendlyspells.test.js"
     ]

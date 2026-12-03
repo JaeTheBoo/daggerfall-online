@@ -1,0 +1,700 @@
+[
+  {
+    "name": "SET-PULL-no-cause-given",
+    "file": "game-server/src/staffPull.js",
+    "old": "  for (const other of room.players?.values() ?? []) if (other !== seat && pulledIs(ask, other)) other.shadow?.causes?.grant(pull.at, nowMs, STAFF_PULL_TIMEOUT_MS);",
+    "new": "  for (const other of room.players?.values() ?? []) if (other !== seat && pulledIs(ask, other)) void other;",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-the-grant-of-a-hit",
+    "file": "game-server/src/staffPull.js",
+    "old": "other.shadow?.causes?.grant(pull.at, nowMs, STAFF_PULL_TIMEOUT_MS);",
+    "new": "other.shadow?.causes?.grant(pull.at, nowMs);",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-any-seat-pulls",
+    "file": "game-server/src/staffPull.js",
+    "old": "  if (!staffPullAllowed(seat.glyphs) || !seat.shadow?.anchored) {",
+    "new": "  if (!seat.shadow?.anchored) {",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-any-id-is-named",
+    "file": "game-server/src/staffPull.js",
+    "old": "  if (ask.id != null) return seat.rid === ask.id;",
+    "new": "  if (ask.id != null) return true;",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-late-comer-unpulled",
+    "file": "game-server/src/staffPull.js",
+    "old": "  for (const p of room.pulls ?? []) if (p.until >= nowMs && p.by !== seat && pulledIs(p.ask, seat)) seat.shadow?.causes?.grant(p.at, nowMs, p.until - nowMs);",
+    "new": "  for (const p of room.pulls ?? []) if (p.by !== seat && pulledIs(p.ask, seat)) seat.shadow?.causes?.grant(p.at, nowMs, STAFF_PULL_TIMEOUT_MS);",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-seat-in-unheard",
+    "file": "game-server/src/seats.js",
+    "old": "    pulledHere(room, seat, clock());",
+    "new": "    void pulledHere;",
+    "tests": [
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-frame-unheard",
+    "file": "game-server/src/seats.js",
+    "old": "    return room ? staffPulls(room, seat, ask, seat.shadow.nowMs) : undefined;",
+    "new": "    return room ? undefined : undefined;",
+    "tests": [
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-every-seat-staff",
+    "file": "game-server/src/seats.js",
+    "old": "  seat.glyphs = Array.isArray(who.g) ? who.g : [];",
+    "new": "  seat.glyphs = ['dev'];",
+    "tests": [
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-reader-two-names",
+    "file": "src/net/gsWire.js",
+    "old": "  if (named.length !== 1) return null;",
+    "new": "  if (named.length < 1) return null;",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-reader-any-text",
+    "file": "src/net/gsWire.js",
+    "old": "  if (typeof v !== 'string' || !v.trim() || v.length > GS_PULL_NAME_MAX || /[\\x00-\\x1f\\x7f]/.test(v)) return null;",
+    "new": "  if (typeof v !== 'string' || !v.trim()) return null;",
+    "tests": [
+      "test/server/gameserver_staffpull.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-told-after-the-relay",
+    "file": "src/scenes/staffPullHost.js",
+    "old": "      tellGsPull(target);\n      return staffPullLine(await c.pull(target, mine.dest));",
+    "new": "      const said = staffPullLine(await c.pull(target, mine.dest));\n      tellGsPull(target);\n      return said;",
+    "tests": [
+      "test/scenes/settings_wire.test.js"
+    ]
+  },
+  {
+    "name": "SET-PULL-host-unwired",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "  setGsPullSay(send);",
+    "new": "  setGsPullSay(null);",
+    "tests": [
+      "test/scenes/settings_wire.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-host-unpumped",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "    if (open) marks.pump(send);",
+    "new": "    if (open) void marks;",
+    "tests": [
+      "test/scenes/settings_wire.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-frame-unheard",
+    "file": "game-server/src/seats.js",
+    "old": "  if (m.t === 'mark') return seat.shadow?.anchored ? seat.shadow.causes?.mark(seat.shadow.motor.pos) : undefined;",
+    "new": "  if (m.t === 'mark') return undefined;",
+    "tests": [
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-not-kept",
+    "file": "game-server/src/placeCause.js",
+    "old": "    if (this.carry) this.carry.mark = { room: this.roomKey, at: [pos[0], pos[1], pos[2]] };",
+    "new": "    if (this.carry) void pos;",
+    "tests": [
+      "test/server/settings_mark.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-any-room",
+    "file": "game-server/src/placeCause.js",
+    "old": "    if (mark?.room === this.roomKey && landsOn(mark.at, at, near)) return 'anchor';",
+    "new": "    if (mark && landsOn(mark.at, at, near)) return 'anchor';",
+    "tests": [
+      "test/server/settings_mark.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-told-from-afar",
+    "file": "src/scenes/gsMarkTell.js",
+    "old": "  if (a.insideDungeon === true) return Array.isArray(a.local) && Math.hypot(a.local[0] - p[0], a.local[1] - p[1], a.local[2] - p[2]) <= MARK_HERE_M;",
+    "new": "  if (a.insideDungeon === true) return Array.isArray(a.local);",
+    "tests": [
+      "test/server/settings_mark.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-told-again",
+    "file": "src/scenes/gsMarkTell.js",
+    "old": "      told = a;\n    },",
+    "new": "    },",
+    "tests": [
+      "test/server/settings_mark.test.js"
+    ]
+  },
+  {
+    "name": "SET-MARK-lost-send",
+    "file": "src/scenes/gsMarkTell.js",
+    "old": "      if (here(a, motor?.pos, toWorld) && !send({ t: 'mark' })) return;",
+    "new": "      if (here(a, motor?.pos, toWorld)) send({ t: 'mark' });",
+    "tests": [
+      "test/server/settings_mark.test.js"
+    ]
+  },
+  {
+    "name": "SET-GRANT-elite-of-the-page",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "      if (grantAsk && !gm && !revenant && eliteFoe === undefined) eliteFoe = false;",
+    "new": "      if (grantAsk && !gm && !revenant && eliteFoe === 1) eliteFoe = false;",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-GRANT-champion-of-the-page",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "      if (grantAsk && !gm && !revenant && champion === undefined) champion = null;",
+    "new": "      if (grantAsk && !gm && !revenant && champion === 1) champion = null;",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-GRANT-master-asks-star",
+    "file": "src/scenes/starfall/starfallHost.js",
+    "old": "          grantKind: session()?.starGrantOk && !elite ? 'star' : undefined,",
+    "new": "          grantKind: session()?.starGrantOk ? 'star' : undefined,",
+    "tests": [
+      "test/scenes/starfall/star5_host.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVT-room-unstamped",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (ask.event) record.evtRoom = seat?.roomKey ?? this.room.key;",
+    "new": "    if (ask.event) void record;",
+    "tests": [
+      "test/server/settings_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVT-room-the-foes-key",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (ask.event) record.evtRoom = seat?.roomKey ?? this.room.key;",
+    "new": "    if (ask.event) record.evtRoom = this.room.key;",
+    "tests": [
+      "test/server/settings_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVT-room-unread",
+    "file": "game-server/src/seatEvents.js",
+    "old": "  if (typeof f.rec?.evtRoom === 'string') tag.q = f.rec.evtRoom;",
+    "new": "  if (typeof f.rec?.evtRoom === 'number') tag.q = f.rec.evtRoom;",
+    "tests": [
+      "test/server/settings_eventkills.test.js"
+    ]
+  },
+  {
+    "name": "SET-PLACES-the-law-read-as-a-folder",
+    "file": "game-server/src/gameServer.js",
+    "old": "places: process.env.GS_PLACE_FILES || null,",
+    "new": "places: process.env.GS_PLACES || null,",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "SET-PLACES-written-when-unnamed",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "if [ -n \"$GS_PLACES\" ]; then",
+    "new": "if true; then",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "SET-PLACES-a-default-law",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "GS_PLACES=${GS_PLACES:-}",
+    "new": "GS_PLACES=${GS_PLACES:-on}",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ]
+  },
+  {
+    "name": "SET-CARRY-a-standing-foe-dropped-with-age",
+    "file": "game-server/src/ledCarry.js",
+    "old": "  for (const e of carry.foes ?? []) if (!named.has(e.n) && !e.dead && wallMs - e.at >= LED_CARRY_MS) out.push(e);",
+    "new": "  for (const e of carry.foes ?? []) void e;",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-CARRY-a-standing-foe-taken-only-young",
+    "file": "game-server/src/ledCarry.js",
+    "old": "  if (!entry.dead) return entry;",
+    "new": "  if (false) return entry;",
+    "tests": [
+      "test/server/gameserver_ledcarry.test.js",
+      "test/tooling/playsettings.test.js"
+    ]
+  },
+  {
+    "name": "SET-OWED-a-marked-stand-owes-nothing",
+    "file": "src/scenes/grantOwed.js",
+    "old": "      if (marked) owe(f);",
+    "new": "      void marked;",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-OWED-asked-with-none-owed",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "      if (f._grantDue && !f._grant) return false;",
+    "new": "      if (false) return false;",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-OWED-an-heir-asks-no-grant",
+    "file": "src/scenes/grantHost.js",
+    "old": "    owing.ask(f, 'kept');\n  }",
+    "new": "  }",
+    "tests": [
+      "test/scenes/settings_grants.test.js"
+    ]
+  },
+  {
+    "name": "SET-HOLD-an-event-foe-dies-unheld",
+    "file": "src/scenes/exteriorFoes.js",
+    "old": "      if (_led?.eventKept?.(f)) { f.entity.health = 1; return; }",
+    "new": "      if (false) { f.entity.health = 1; return; }",
+    "tests": [
+      "test/scenes/settings_eventhold.test.js"
+    ]
+  },
+  {
+    "name": "SET-HOLD-the-wait-not-renewed-on-a-hold",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "    held.set(i, f);\n    eventHoldMet(f);",
+    "new": "    held.set(i, f);",
+    "tests": [
+      "test/scenes/settings_eventhold.test.js"
+    ]
+  },
+  {
+    "name": "SET-HOLD-a-refused-foe-kept",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "here() && ledEligible(f) && !door.held(f) && !waits.has(f), now())",
+    "new": "here() && ledEligible(f) && !door.held(f), now())",
+    "tests": [
+      "test/scenes/settings_eventhold.test.js"
+    ]
+  },
+  {
+    "name": "SET-HOLD-kept-for-good",
+    "file": "src/scenes/gsEventTag.js",
+    "old": "  return nowMs - keptSince.get(f) < EVENT_HOLD_WAIT_MS;",
+    "new": "  return true;",
+    "tests": [
+      "test/scenes/settings_eventhold.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVK-a-home-ok-though-its-kill-was-dropped",
+    "file": "server/src/characterHome.js",
+    "old": "answers[i]?.ok === true && !untold.has(character) ? answers[i] : { ok: false }",
+    "new": "answers[i]?.ok === true ? answers[i] : { ok: false }",
+    "tests": [
+      "test/server/settings_eventraid.test.js"
+    ]
+  },
+  {
+    "name": "SET-EVK-a-dropped-kill-unnoted",
+    "file": "server/src/eventKills.js",
+    "old": "  [...byCell.values()].forEach((kills, i) => told[i] || kills.forEach((k) => untold?.add(k.ci)));",
+    "new": "  void untold;",
+    "tests": [
+      "test/server/settings_eventraid.test.js"
+    ]
+  },
+  {
+    "name": "SET-CHEAT-no-hand",
+    "file": "tools/lib/gsCheatBot.mjs",
+    "old": "    this.hand?.(this.rid, Array.from(this.motor.pos));",
+    "new": "    void this.hand;",
+    "tests": [
+      "test/server/settings_cheatplaces.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-raid-kept-never-folded",
+    "file": "server/src/index.js",
+    "old": "    await raidKeptFold(this, led, now);",
+    "new": "    void raidKeptFold;",
+    "tests": [
+      "test/server/settings_raidkept.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-raid-kept-past-its-while-counted",
+    "file": "server/src/raidKills.js",
+    "old": "if (now - told >= RAID_KILLS_KEPT_MS || mode === ",
+    "new": "if (mode === ",
+    "tests": [
+      "test/server/settings_raidkept.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-raid-kept-under-log-uncounted",
+    "file": "server/src/raidKills.js",
+    "old": "    else logKill(led, kill);\n  }\n  return credited;",
+    "new": "    else void 0;\n  }\n  return credited;",
+    "tests": [
+      "test/server/settings_raidkept.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-kill-unfolded",
+    "file": "server/src/starKills.js",
+    "old": "      const moved = foldStarKill(led, kill, t.w, chief, now);",
+    "new": "      const moved = false;",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-kill-of-any-wave",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "  if (!chief && led.p === P_WAVE && w === led.w && led.kn < led.wz) {",
+    "new": "  if (!chief && led.p === P_WAVE && led.kn < led.wz) {",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-word-deaths-counted",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "export const starWordUnderServer = (w, led) => ({ ...w, kn: 0, mf: led?.sm === 1 ? 1 : 0 });",
+    "new": "export const starWordUnderServer = (w, led) => ({ ...w, mf: led?.sm === 1 ? 1 : 0 });",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-word-unread-by-mode",
+    "file": "server/src/index.js",
+    "old": "    if ((await eventKillsMode(this.env, now)) === 'server') m = starWordUnderServer(m, led);",
+    "new": "    void starWordUnderServer;",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-master-fall-not-kept",
+    "file": "src/net/starfall/starfallLaw.js",
+    "old": "  if (chief && led.p === P_MASTER && led.sm !== 1) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-star-kind-unknown",
+    "file": "src/net/eventKillLaw.js",
+    "old": "  if (STAR_KILL_TAG_RE.test(tag)) return 'star';\n",
+    "new": "",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-event-tag-unread",
+    "file": "src/scenes/gsEventTag.js",
+    "old": "(eventTagOk(f?.eventTag) ? f.eventTag : eventTagOk(f?.raidKey)",
+    "new": "(eventTagOk(f?.raidKey)",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-event-chief-unnamed",
+    "file": "src/scenes/gsEventTag.js",
+    "old": "...(f.eventChief === true ? { er: 1 } : {})",
+    "new": "...{}",
+    "tests": [
+      "test/server/settings_starkills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-kill-unfolded",
+    "file": "server/src/riteKills.js",
+    "old": "      const moved = foldRiteKill(c, kill.t, t.d, now);",
+    "new": "      const moved = false;",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-any-kill-breaks",
+    "file": "src/net/gate/gateRite.js",
+    "old": "  if (career === RITE_SUMMONER_CAREER && !c.f) {",
+    "new": "  if (!c.f) {",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-cage-on-the-summoner-alone",
+    "file": "src/net/gate/gateRite.js",
+    "old": "  if (!c.cl && riteRosterFell(day, c.sl ?? {}, c.f)) {",
+    "new": "  if (!c.cl && c.f) {",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-hub-untold",
+    "file": "server/src/riteKills.js",
+    "old": "      if (moved || (added && c.f)) await room._riteTellHub(now);",
+    "new": "      void moved;",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-word-unread-by-mode",
+    "file": "server/src/index.js",
+    "old": "    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);   // who fell",
+    "new": "    void riteWordUnderServer;   // who fell",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-rite-faithful-untagged",
+    "file": "src/scenes/riteHost.js",
+    "old": "    f.eventTag = riteKillTag(C.day, C.px, C.py); // the game server tells the circle's cell each one it kills (riteKills.js)",
+    "new": "    void riteKillTag; // the game server tells the circle's cell each one it kills (riteKills.js)",
+    "tests": [
+      "test/server/settings_ritekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-kill-unfolded",
+    "file": "server/src/delveKills.js",
+    "old": "      const { ev, moved } = foldDelveKill(led, t.w, chief, now);",
+    "new": "      const { ev, moved } = { ev: [], moved: false };",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-kill-of-any-wave",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "  if (!chief && led.p === DP.wave && w === led.w && led.kn < led.wz) {",
+    "new": "  if (!chief && led.p === DP.wave && led.kn < led.wz) {",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-word-captain-counted",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "export const delveWordUnderServer = (w, led) => ({ ...w, kn: 0, cf: led?.sc === 1 ? 1 : 0 });",
+    "new": "export const delveWordUnderServer = (w, led) => ({ ...w, kn: 0 });",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-word-unread-by-mode",
+    "file": "server/src/delveRoom.js",
+    "old": "      if (killsServer) m = delveWordUnderServer(m, led);",
+    "new": "      void killsServer;",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-kills-not-routed",
+    "file": "server/src/eventKills.js",
+    "old": "    const place = kill ? delvePlaceOf(ev.q, kill.e) : null;",
+    "new": "    const place = null;",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-layer-unread",
+    "file": "server/src/delveKills.js",
+    "old": "  return layerName(q, t.ly);",
+    "new": "  return q;",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-foe-untagged",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": "    if (tag) f.eventTag = tag;",
+    "new": "    void tag;",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-captain-unnamed",
+    "file": "src/scenes/delve/delveHold.js",
+    "old": "    if (tag && stamp.cap) f.eventChief = true;\n",
+    "new": "",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-delve-captain-fall-not-kept",
+    "file": "src/net/delve/delveLaw.js",
+    "old": "  if (chief && led.p === DP.captain && led.sc !== 1) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/server/settings_delvekills.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-any-kind-proved",
+    "file": "server/src/colossusKills.js",
+    "old": "kill.t !== MAUL_COLOSSUS_KIND || ",
+    "new": "",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-kill-again-proved-again",
+    "file": "server/src/colossusKills.js",
+    "old": " || !eventKillFresh(heard, producer, kill)) continue;",
+    "new": ") continue;",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-proof-to-every-socket",
+    "file": "server/src/colossusKills.js",
+    "old": "if (b?.sub === s) room._send(ws, said);",
+    "new": "if (b) room._send(ws, said);",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-proof-of-another-ask",
+    "file": "server-account/src/seasonClaim.js",
+    "old": " && v.claims.n === body.rid ? null",
+    "new": " ? null",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-proof-of-another-account",
+    "file": "server-account/src/seasonClaim.js",
+    "old": "v.ok && v.claims.s === player.id && ",
+    "new": "v.ok && ",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-unproved-paid",
+    "file": "server-account/src/index.js",
+    "old": "        if (unproved) return json({ error: unproved }, 403, origin);",
+    "new": "        void unproved;",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-answered-ask-needs-proof",
+    "file": "server-account/src/seasonClaim.js",
+    "old": "  if (kept) return null;\n  const v =",
+    "new": "  const v =",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-colossus-untagged",
+    "file": "src/scenes/seasonHost.js",
+    "old": "    fo.eventTag = colossusKillTag(F.f.px, F.f.py);",
+    "new": "    void colossusKillTag;",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-asked-with-a-new-id",
+    "file": "src/scenes/seasonHost.js",
+    "old": "void claimMaul(c.n, proof)",
+    "new": "void claimMaul(undefined, proof)",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-maul-door-drops-the-proof",
+    "file": "src/net/accountClient.js",
+    "old": "{ rid, ...(proof ? { proof } : {}) }",
+    "new": "{ rid }",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  },
+  {
+    "name": "SETTINGS3-colossus-kind-unknown",
+    "file": "src/net/eventKillLaw.js",
+    "old": "  if (COLOSSUS_KILL_TAG_RE.test(tag)) return 'colossus';\n",
+    "new": "",
+    "tests": [
+      "test/server/settings_maulproof.test.js"
+    ]
+  }
+]

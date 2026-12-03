@@ -10,13 +10,13 @@ and then a reload screen.
 
 ### The relay
 
-`.github/workflows/relay-deploy.yml` runs on every push to main: it reads `RELAY_VERSION` from `src/net/wire.js`, asks
-the live `/health`, and deploys only when they differ. The relay puts its version (`v`) on both welcomes, the place
+Live's relay restarts only when its code moves (`Hosting.md`, What a deploy restarts), and its code moves only with
+`RELAY_VERSION` in `src/net/wire.js` (`test/net/relayversion.test.js`). The relay puts its version (`v`) on both welcomes, the place
 room's and the chat channel's, so every socket hears it.
 
 `relayVersionSeen` (`src/net/updateNotice.js`) remembers the versions heard in a set (`RELAY_SEEN_MAX`). The first
 version a page hears is a baseline; only a later, different one is news. A set means several sockets re-welcomed by
-one deploy, or an edge still serving the old Worker, never notify twice. The line is `relayRestartText`.
+one deploy never notify twice. The line is `relayRestartText`.
 
 ### The build
 
@@ -57,7 +57,7 @@ a hostile relay cannot flood away the chat history (`CHAT_KEEP` lines).
 - `src/net/updateNotice.js` - both detectors and the notice text
 - `src/ui/updateScreen.js` - the warning and the reload screen
 - `src/systems/staleChunk.js` - reload on a deleted chunk
-- `.github/workflows/relay-deploy.yml` - the relay's deploy on a version change
+- `infra/realm/realm-stack.sh` - the box's deploy, which restarts the relay only when its code moved
 - `test/net/srvn_updatenotice.test.js` - the detectors, the system line, the receiving gate
 - `test/ui/updatescreen.test.js` - the update screen and the switch
 - `test/relayVersion.mjs` - the monotonic version check

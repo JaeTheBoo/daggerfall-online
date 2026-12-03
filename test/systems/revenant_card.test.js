@@ -288,7 +288,7 @@ test('REVENANT-HARM: a death no blow names goes to the foe whose harm last reach
   hurtPlayer(me2, 500); await tick();
   assert.equal(N.livingRevenants().length, 0, 'an old harm names nobody');
   // the seams that leave the mark
-  assert.match(read('src/scenes/hostMagic.js'), /if \(caster\?\.entity && caster\.entity !== playerEntity && !caster\.entity\.isPlayer\) markPlayerHarm\(caster\.entity\);[^\n]*\n\s*const r = applySpell\(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx\);/);
+  assert.match(read('src/scenes/hostMagic.js'), /if \(caster\?\.entity && caster\.entity !== playerEntity && !caster\.entity\.isPlayer\) markPlayerHarm\(caster\.entity\);[^\n]*\n(?:\s*\/\/[^\n]*\n)?\s*const r = ctx\.landed \? landServed\(ctx\.landed, spell, playerEntity, playerSinks\) : applySpell\(spell, casterLevel, playerEntity, playerSinks, rolls, caster, ctx\);/);
   assert.match(read('src/systems/effects.js'), /if \(n > 0 && target\?\.isPlayer && a\.caster && !a\.caster\.isPlayer\) markPlayerHarm\(a\.caster\);/);
   assert.match(read('src/systems/revenant/revenant.js'), /registerPlayerStruckListener\('revenant', \(attacker, target\) => \{\s*\n\s*if \(target\?\.isPlayer && !target\.peer && attacker && !attacker\.isPlayer\) markPlayerHarm\(attacker, \{ ms: HARM_MARK_STRUCK_MS \}\);/);
   assert.doesNotMatch(read('src/systems/harmMark.js'), /^import /m, 'a leaf');

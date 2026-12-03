@@ -35,12 +35,14 @@ import { intoDeck, outOfDeck } from '../systems/naval/navalDeck.js';   // DECK-C
 import { localAabb, transformedAabb } from '../render/frustum.js';
 import { drawSeen } from './decor/decorRoom.js';   // PERF-WAGON: a tent by the street's view test
 import { ListPickerWindow } from '../ui/listPicker.js';
+import { standingListed, standingUnlisted } from '../systems/standingPieces.js';
 import { survivalOn } from '../systems/survival/switch.js';   // AUDIT SURV-TIERS: Off keeps what stands and uses none of it (shown, below); SURV-OFFSIGHT: it sees another's (seen)
 import {
   TENT_MODEL, FIRE_FLAT, FIRE_LIGHT_RANGE, CAMP_REACH, CAMP_KIND, CAMP_TEXT, CAMPS_PER_OWNER,
   placeCampItem, packCamp, stokeFire, canStoke, fireLit, campExpired, tentNear as tentInReach, tentPos, nearestFire, campInfoText, campMenu, campSpot, campDecision,
-  cookables, cookFood, hasSkillet, campWire, mergeOwnerCamps, BY_FIRE_REACH, FIRE_MINUTES, spendCampNight,
+  cookables, cookFood, hasSkillet, campWire, mergeOwnerCamps, BY_FIRE_REACH, FIRE_MINUTES, spendCampNight, COOK_MINUTES, SKILLET_COOK_MINUTES,
   strikeCamp,   // FIELD BUGS 2026-10-04d CAMP-CAP: a placing at the cap strikes the oldest
+  campWorn,
   validDeck, deckYaw, TENT_BEHIND,
 } from '../systems/survival/camp.js';
 import { isCampfireKit, CAMPFIRE_USES } from '../systems/survival/items.js';   // REST2: the Campfire is online's for everyone
@@ -48,7 +50,9 @@ import { isBedroll, isEmberJar, isFirewood, spendCharge, REST_ITEM_TEXT, FIREWOO
 import { REST_KIND } from '../systems/survival/rest.js';   // AUDIT SURV-TIERS (the third pass): a camp's rest tends its tent's fire
 import { hearthNear, hearthAabb } from '../systems/survival/hearth.js';   // HEARTH1: the world's own fires answer the same question this pool does
 import { adoptLight } from '../render/lightId.js';   // LIGHT-ID: a camp's fire named by its camp
+import { mendTold } from '../systems/mendTold.js';   // a stick fed to a kit told to the home, so the kit's rise is its
 import { hasBag } from '../net/bagLaw.js';   // FB1020c BAG-COOK: the Materials Bag's raw food at the fire
+import { craftDoorPresses } from '../systems/item/craftDoor.js';   // where acts go through a home, the cooking is the realm's
 
 /** The light hangs this far over the flame's base. */
 export const FIRE_LIGHT_UP = 0.6;
@@ -59,6 +63,10 @@ export const CAMP_LIGHT_REACH = 64;
 export const CAMP_LIGHTS_MAX = 4;
 const within = (a, b, reach) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= reach;   // nearestFire's own measure
 const NO_CAMPS = Object.freeze([]);
+/** A saved camp's gear, a copy: the piece it was pitched from. Its wear is the camp's, since the piece is what the
+ *  character's home holds. */
+const savedGear = (r) => (r?.gear && typeof r.gear === 'object' && !Array.isArray(r.gear) ? { ...r.gear } : null);
+const savedWear = (r) => (Number.isFinite(savedGear(r)?.currentCondition) ? savedGear(r).currentCondition : r.wear) | 0;
 /** CAMP-GROUND's probe, one home - a camp's placement and REST6's Bedroll lay on the same ground (AUDIT REST-PARTY):
  *  surfaceHit, mesh or terrain, whichever is nearer; a collider without that door keeps the bucket raycast, not null. */
 const groundProbe = (col) => (col?.surfaceHit ? (o, d, m) => col.surfaceHit(o, d, m).dist
@@ -146,6 +154,7 @@ export function createCamps({
     // DECK-CAMP: a camp on a deck is her's, not a pixel's - the streaming sweep never takes it where she sailed from
     const c = { rec, batch: null, anim: null, pixelKey: rec.deck ? null : pixelKeyAt?.(rec.pos) ?? null, owner, hidden: !!rec.deck, deckM: null, goneFor: 0 };
     camps.push(c);
+    standingListed(gearStanding);
     ensureFire(); mountFire(c);
     if (rec.kind === CAMP_KIND.Tent) ensureTent();
     return c;
@@ -156,6 +165,8 @@ export function createCamps({
     if (i >= 0) camps.splice(i, 1);
   }
   const own = () => camps.filter(mine).map((c) => c.rec);
+  /** The gear my standing camps were pitched from: the pack watch tells its wear (systems/standingPieces.js). */
+  const gearStanding = () => own().map((rec) => rec.gear).filter(Boolean);
   /**
    * AUDIT SURV-TIERS: OFF KEEPS THE CAMPS; IT DOES NOT BURN THEM.
    *
@@ -331,6 +342,7 @@ export function createCamps({
     const take = () => { if ((item.stackCount ?? 1) > 1) item.stackCount -= 1; else { const i = (list ?? []).indexOf(item); if (i >= 0) list.splice(i, 1); } };
     if (placed) {
       placed.rec.wear = Math.min(CAMPFIRE_USES, (placed.rec.wear | 0) + FIREWOOD_NIGHTS);
+      campWorn(placed.rec);
       if (!fireLit(placed.rec, t)) { stokeFire(placed.rec, t); if (_fire && !placed.batch) mountFire(placed); }
       take(); onChanged?.();
       say(REST_ITEM_TEXT.firewoodFed(placed.rec.wear));
@@ -338,6 +350,7 @@ export function createCamps({
     }
     if (packed) {
       packed.currentCondition = Math.min(capOf(packed), (packed.currentCondition ?? 0) + FIREWOOD_NIGHTS);
+      mendTold(item, [packed]);
       take();
       say(REST_ITEM_TEXT.firewoodFed(packed.currentCondition));
       return true;
@@ -632,6 +645,16 @@ export function createCamps({
       items: raw.map(([it]) => ((it.stackCount ?? 1) > 1 ? `${it.name} (${it.stackCount})` : it.name)),
       onPick: (i) => {
         const [it, from] = raw[i];
+        const realm = craftDoorPresses({ payer: () => entity, cook: null });
+        if (realm.cook) {
+          const minutes = hasSkillet(items) ? SKILLET_COOK_MINUTES : COOK_MINUTES;
+          const rawName = it.name;
+          realm.cook(it, from === items ? 'i' : 'b').then((/** @type {any} */ out) => {
+            say(out.ok ? CAMP_TEXT.cooked(rawName) : out.text);
+            if (out.ok) advanceMinutes?.(minutes);
+          });
+          return;
+        }
         const r = cookFood(it, from, { skillet: hasSkillet(items), into: items });
         if (!r) return;
         say(r.text);
@@ -695,6 +718,7 @@ export function createCamps({
   function destroyAll() {
     for (const c of camps) unmount(c);
     camps.length = 0;
+    standingUnlisted(gearStanding);
     _bedroll = null;   // REST6: a spot, not a camp - the scene's teardown takes it up
     _owners.clear();
   }
@@ -740,7 +764,7 @@ export function createCamps({
       if (n) _nextId = Math.max(_nextId, Number(n[1]));
       const p = fromWorld(r.pos);
       const deckAt = validDeck(r.deck);   // DECK-CAMP: on her deck still - posed off her once she stands again
-      stand({ id: String(r.id ?? `me:${++_nextId}`), owner: r.owner ?? null, kind: r.kind, pos: [p[0], p[1], p[2]], yaw: Number(r.yaw) || 0, litUntil: Number.isFinite(r.litUntil) ? r.litUntil : null, wear: r.wear | 0, placedAt: r.placedAt ?? null, ...(r.jar === true ? { jar: true } : {}), ...(r.fuel === true ? { fuel: true } : {}), ...(deckAt ? { deck: deckAt } : {}) });   // REST6: an Ember Jar's fire stays one; AUDIT REST F12: a Campfire its own fuel
+      stand({ id: String(r.id ?? `me:${++_nextId}`), owner: r.owner ?? null, kind: r.kind, pos: [p[0], p[1], p[2]], yaw: Number(r.yaw) || 0, litUntil: Number.isFinite(r.litUntil) ? r.litUntil : null, wear: savedWear(r), placedAt: r.placedAt ?? null, ...(savedGear(r) ? { gear: savedGear(r) } : {}), ...(r.jar === true ? { jar: true } : {}), ...(r.fuel === true ? { fuel: true } : {}), ...(deckAt ? { deck: deckAt } : {}) });   // REST6: an Ember Jar's fire stays one; AUDIT REST F12: a Campfire its own fuel
       if (own().length >= CAMPS_PER_OWNER) break;
     }
   }

@@ -165,8 +165,8 @@
   {
     "name": "AUDIT-DUEL1-B4-the-save-keeps-the-duels",
     "file": "src/systems/save/save.js",
-    "old": "  snap.activeEffects = (entity.activeEffects ?? []).filter((a) => !a.heldItem && !a.bundleDuel)",
-    "new": "  snap.activeEffects = (entity.activeEffects ?? []).filter((a) => !a.heldItem)",
+    "old": "  snap.activeEffects = (entity.activeEffects ?? []).filter((a) => !a.heldItem && !a.bundleDuel && !a.served)",
+    "new": "  snap.activeEffects = (entity.activeEffects ?? []).filter((a) => !a.heldItem && !a.served)",
     "tests": [
       "test/combat/auditduel1.test.js"
     ]

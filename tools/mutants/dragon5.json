@@ -182,8 +182,8 @@
   {
     "name": "DRAGON5-the-tame-unheard-by-the-verdict",
     "file": "server-account/src/verdict.js",
-    "old": "  const law = judged.count + products.length + tames.length + ledger.forged.length;",
-    "new": "  const law = judged.count + products.length + ledger.forged.length;",
+    "old": "  const law = judged.count + products.length + tames.length + granted.findings.length + forged.length;",
+    "new": "  const law = judged.count + products.length + granted.findings.length + forged.length;",
     "tests": [
       "test/net/dragon/dragon5_mount.test.js"
     ]

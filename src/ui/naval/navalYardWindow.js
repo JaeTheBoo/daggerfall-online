@@ -733,9 +733,13 @@ export function mountNavalYardWindow(host, deps) {
           b.press,
           b.can,
           () => {
-            const r = o.take(b.id);
-            note = r?.text ? { text: r.text, warn: !r.ok } : null;
-            render();
+            const said = (/** @type {any} */ r) => {
+              // a delivery the realm books answers later: its words when they come
+              if (typeof r?.then === 'function') return void r.then(said);
+              note = r?.text ? { text: r.text, warn: !r.ok } : null;
+              render();
+            };
+            said(o.take(b.id));
           },
         ),
       ); // AUDIT CAPTAIN'S SEA X10: a rumour's row carried a stray " - "
@@ -762,9 +766,13 @@ export function mountNavalYardWindow(host, deps) {
     for (const x of ot.letters)
       lettersList.append(
         officeRow(x.title, x.words, null, x.press, x.can, () => {
-          const r = x.id === 'marque' ? o.buyMarque() : x.id === 'chart' ? o.buyChart() : o.buyCarrack();
-          note = r?.text ? { text: r.text, warn: !r.ok } : null;
-          render();
+          const said = (/** @type {any} */ r) => {
+            // a letter the realm sells answers later: its words when they come
+            if (typeof r?.then === 'function') return void r.then(said);
+            note = r?.text ? { text: r.text, warn: !r.ok } : null;
+            render();
+          };
+          said(x.id === 'marque' ? o.buyMarque() : x.id === 'chart' ? o.buyChart() : o.buyCarrack());
         }),
       ); // ETHER-SEA: a chart of these waters
     lettersSec.style.display = ot.letters.length ? '' : 'none';
@@ -833,6 +841,8 @@ export function mountNavalYardWindow(host, deps) {
     tLede.textContent = xt.lede;
     for (const c of [...tradeList.children]) c.remove();
     const press = (r, fn) => {
+      // an exchange the realm prices answers later: its words when they come
+      if (typeof r?.then === 'function') return void r.then((x) => press(x, fn));
       note = r?.text ? { text: r.text, warn: !r.ok } : null;
       render();
       return fn;

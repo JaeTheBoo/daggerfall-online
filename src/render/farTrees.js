@@ -372,6 +372,29 @@ export const treesFsFor = (lane) =>
 /** @param {any} lane the far ring's lane, or null */
 export const farTreesPrograms = (lane) => [/** @type {const} */ ([VS, treesFsFor(lane)])];
 
+/** The band's switches: `memo` false asks the wanted pixels of the kept ones every frame (a measuring page's off arm,
+ *  a test's oracle). */
+export const BAND_TUNING = { memo: true };
+/** A Map that counts its changes (`gen`): what was made from it is stale once the count has moved. */
+class CountedMap extends Map {
+  constructor() {
+    super();
+    this.gen = 0;
+  }
+  set(k, v) {
+    this.gen++;
+    return super.set(k, v);
+  }
+  delete(k) {
+    this.gen++;
+    return super.delete(k);
+  }
+  clear() {
+    this.gen++;
+    super.clear();
+  }
+}
+
 /**
  * THE BAND'S GL SIDE AND ITS BOOK: the trees kept by the pixel, the atlas, the instance buffers (one drawn, one being laid),
  * the program. `source.floraBand(job)` the terrain's client (world/terrain/terrainGenClient.js); `read()` the pictures
@@ -423,8 +446,8 @@ export class FarTreesBand {
     this.builtBits = new Int32Array(BAND_BUILT_WORDS); // FLORA-GROUND: the drawn base's built slots
     this._builtKey = '';
     this._groundEpoch = source?.groundEpoch ?? 0; // FLORA-GROUND: the ground the kept trees were laid on
-    /** @type {Map<string, { px: number, py: number, archive: number, trees: Float32Array, arts: string[] }>} */ this.kept =
-      new Map(); // TESA-LANDS: `arts` the Tree pictures its trees are ("archive,record")
+    /** @type {Map<string, { px: number, py: number, archive: number, trees: Float32Array, arts: string[] }> & { gen: number }} */ this.kept =
+      new CountedMap(); // TESA-LANDS: `arts` the Tree pictures its trees are ("archive,record")
     this.layers = new Map(); // "archive,record" -> layer
     this.sides = new Float32Array(TREE_LAYERS);
     this.arts = new Map(); // "archive,record" -> 'asking' | 'ready' | 'none' | 'full'
@@ -443,6 +466,9 @@ export class FarTreesBand {
     this._laying = null; // { buffer, vao, ... } being filled
     this._asking = false;
     this._want = [];
+    this._lack = []; // the wanted pixels not kept, as last asked (frame)
+    this._lackOf = null; // ...of which set
+    this._lackGen = -1; // ...and at which count of the kept pixels' changes
     this._setKey = '';
     this._laidKey = '';
     this.fade = BAND_FADE; // the rim's dither (pixels past the grid's radius)
@@ -472,13 +498,22 @@ export class FarTreesBand {
       this._failed = false;
       this._unfull();
     }
-    const missing = this._want.filter(([x, y]) => !this.kept.has(`${x},${y}`));
-    if (missing.length && !this._asking && !this._failed) this._ask(missing, climateOf, forests, landform, lands);
-    this._wanted.clear();
-    for (const [x, y] of this._want) {
-      const k = this.kept.get(`${x},${y}`);
-      if (k) for (const a of k.arts) this._wanted.add(a);
+    // the wanted pixels not kept, and the arts the kept ones' trees are: both are the set's and the kept pixels', so
+    // they are asked again when either moved - a key a pixel twice a frame was the band's whole cost standing still
+    const moved = this._lackOf !== this._setKey || this._lackGen !== this.kept.gen || !BAND_TUNING.memo;
+    if (moved) {
+      this._lackOf = this._setKey;
+      this._lackGen = this.kept.gen;
+      this._lack = this._want.filter(([x, y]) => !this.kept.has(`${x},${y}`));
+      this._wanted.clear();
     }
+    const missing = this._lack;
+    if (missing.length && !this._asking && !this._failed) this._ask(missing, climateOf, forests, landform, lands);
+    if (moved)
+      for (const [x, y] of this._want) {
+        const k = this.kept.get(`${x},${y}`);
+        if (k) for (const a of k.arts) this._wanted.add(a);
+      }
     for (const a of this._wanted) this._art(a);
     const laidKey = `${key}|${this.version}`;
     if (missing.length || this._laying || laidKey === this._laidKey) return;

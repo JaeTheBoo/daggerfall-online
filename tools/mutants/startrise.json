@@ -1,0 +1,29 @@
+[
+  {
+    "name": "STARTRISE-online-reads-the-start-cell",
+    "file": "src/systems/startDungeon.js",
+    "old": "(online ? isPrivateersHold(loc) : isStartDungeon(loc))",
+    "new": "(online ? isStartDungeon(loc) : isStartDungeon(loc))",
+    "tests": [
+      "test/net/holdshared.test.js"
+    ]
+  },
+  {
+    "name": "STARTRISE-offline-reads-the-map-id",
+    "file": "src/systems/startDungeon.js",
+    "old": "(online ? isPrivateersHold(loc) : isStartDungeon(loc))",
+    "new": "(online ? isPrivateersHold(loc) : isPrivateersHold(loc))",
+    "tests": [
+      "test/net/holdshared.test.js"
+    ]
+  },
+  {
+    "name": "STARTRISE-the-respawn-is-never-told-it-is-online",
+    "file": "src/scenes/worldModes.js",
+    "old": "risesInStartDungeon(dfLocation, host.dungeonOnline?.() ?? false)",
+    "new": "risesInStartDungeon(dfLocation, false)",
+    "tests": [
+      "test/net/holdshared.test.js"
+    ]
+  }
+]

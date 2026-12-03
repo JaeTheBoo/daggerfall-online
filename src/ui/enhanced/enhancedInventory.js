@@ -172,6 +172,7 @@ import { dismantleStones, dismantleRefusal, dismantleWare, dismantleAsk, DISMANT
 import { discardRefusal, destroyPiece, destroyAct, destroyAsk, destroyedText, destroyRefusalText } from '../../systems/item/itemDiscard.js';   // BOUND-DESTROY: a bound piece nothing else takes
 import { salvageShards, salvageRefusal, salvagePiece, salvageMany, salvageable, shardsText } from '../../systems/reforge.js';   // LOOT9: a laddered piece broken into Welkynd Shards
 import { gemsHeld, setGemPiece, unsetGemPiece } from '../../systems/reforge.js';   // GEM1: a gem set in a socket from the pack, and shattered out of one
+import { craftDoorServed, craftDoorPresses, craftSettled } from '../../systems/item/craftDoor.js';   // where acts go through a home, the realm's crafts
 import { ALL_GEM_IDS, SOCKET_EMPTY, emptySockets, gemKindOf } from '../../systems/loot/lootRarity.js';   // GEM1: the socket list and the gems
 import { mintGem } from '../../systems/gems.js';   // GEM3: a set gem's picture, as its own item draws it
 import { socketWells, socketChooser, markSocketFrame } from '../socketWells.js';   // GEM3: the card's wells and the tile's pips
@@ -3449,6 +3450,8 @@ export function itemChatLabel(item, d = deps) {
 /** GEM3 (bible/06-Systems/Gem-Sockets.md section 5): WHO SETS A GEM - the player, as the presses read them (the pack
  *  and the entity whose fold a worn piece's gem moves). */
 const gemWho = () => (deps.entity && Array.isArray(deps.entity.items) ? deps.entity : { items: deps.items?.() ?? [] });
+/** The pack's craft presses asked of the realm, on the pack's own character (systems/item/craftAsk.js). */
+const realmCrafts = () => craftDoorPresses({ payer: gemWho });
 /** The pack's loose gems as the chooser lists them - `{ id, count }`, DFU's eight then the graded, the held alone. */
 function heldGems() {
   const held = gemsHeld(deps.items?.() ?? []);
@@ -3465,7 +3468,7 @@ function gemPicture(id, ready) {
  *  press shatters the gem (systems/reforge.js unsetGemPiece); a gem picked sets in that well (setGemPiece). */
 function socketBlock(item, live, ready) {
   const name = () => itemLongName(item, { getQuest: deps.getQuest ?? null });
-  const refused = (r) => REFORGE_REFUSALS[r.reason ?? ''] ?? 'That will not set.';
+  const refused = (r) => REFORGE_REFUSALS[r.reason ?? ''] ?? r.text ?? 'That will not set.';
   const onWell = !live ? null : (at, v) => {
     if (v === SOCKET_EMPTY) {
       wellOpen = wellOpen?.item === item && wellOpen.at === at ? null : { item, at };
@@ -3475,10 +3478,11 @@ function socketBlock(item, live, ready) {
     }
     if (wellAsk?.item !== item || wellAsk.at !== at) { wellAsk = { item, at }; wellOpen = null; notice = UNSET_ASK(v); render(); return; }
     wellAsk = null;
-    const r = unsetGemPiece(item, gemWho(), at);
-    notice = r.ok ? GEM_SHATTERED(name(), v) : refused(r);
-    refresh();
-    render();
+    craftSettled(craftDoorServed() ? realmCrafts().unsetGem(item, at) : unsetGemPiece(item, gemWho(), at), (r) => {
+      notice = r.ok ? GEM_SHATTERED(name(), v) : refused(r);
+      refresh();
+      render();
+    });
   };
   const wells = socketWells(item, {
     picture: (id) => gemPicture(id, ready), onWell,
@@ -3489,10 +3493,11 @@ function socketBlock(item, live, ready) {
   const at = wellOpen.at;
   return [wells, socketChooser(item, heldGems(), (id) => {
     wellOpen = null;
-    const r = setGemPiece(item, id, gemWho(), at);
-    notice = r.ok ? GEM_SET(name(), id) : refused(r);
-    refresh();
-    render();
+    craftSettled(craftDoorServed() ? realmCrafts().setGem(item, id, at) : setGemPiece(item, id, gemWho(), at), (r) => {
+      notice = r.ok ? GEM_SET(name(), id) : refused(r);
+      refresh();
+      render();
+    });
   })];
 }
 /** GEM3: a gem's own card - every piece in the pack with an empty socket it may go in (known, of course: an unknown piece
@@ -3713,12 +3718,14 @@ function itemActs(picked, side, { qty = true } = {}) {
         const t = el('button', 'act gem-home', `Set in ${itemLongName(home, { getQuest: deps.getQuest ?? null })}`);
         t.onclick = () => {
           const gem = gemKindOf(picked);
-          const r = setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });   // AUDIT GEM: this card's stone, not another stack's
           gemTargets = null;
-          notice = r.ok ? GEM_SET(itemLongName(home, { getQuest: deps.getQuest ?? null }), /** @type {string} */ (gem)) : (REFORGE_REFUSALS[r.reason ?? ''] ?? 'That will not set.');
-          if (r.ok && !(deps.items?.() ?? []).includes(picked)) picked = null;   // the last of the stack went into the socket
-          refresh();
-          render();
+          const asked = craftDoorServed() ? realmCrafts().setGem(home, /** @type {string} */ (gem), null) : setGemPiece(home, /** @type {string} */ (gem), gemWho(), null, { from: picked });   // AUDIT GEM: this card's stone, not another stack's
+          craftSettled(asked, (r) => {
+            notice = r.ok ? GEM_SET(itemLongName(home, { getQuest: deps.getQuest ?? null }), /** @type {string} */ (gem)) : (REFORGE_REFUSALS[r.reason ?? ''] ?? r.text ?? 'That will not set.');
+            if (r.ok && !(deps.items?.() ?? []).includes(picked)) picked = null;   // the last of the stack went into the socket
+            refresh();
+            render();
+          });
         };
         acts.append(t);
       }
@@ -3940,12 +3947,14 @@ function askSalvage(item) {
   ok.onclick = (e) => {
     e?.stopPropagation?.();
     closeDismantle();
-    const r = salvagePiece(item, { items: deps.items?.() ?? [] });
-    if (!r.ok) return void refusedFor(r.reason);   // worn or locked since the question was asked - said
-    if (picked === item) picked = null;
-    notice = SALVAGED_LINE(name, r.shards);
-    refresh();
-    render();
+    craftSettled(craftDoorServed() ? realmCrafts().salvage(item) : salvagePiece(item, { items: deps.items?.() ?? [] }), (r) => {
+      if (!r.ok && r.text) { notice = r.text; refresh(); render(); return; }   // the realm's own words
+      if (!r.ok) return void refusedFor(r.reason);   // worn or locked since the question was asked - said
+      if (picked === item) picked = null;
+      notice = SALVAGED_LINE(name, r.shards);
+      refresh();
+      render();
+    });
   };
   const no = el('button', 'act', 'Keep');
   no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // the piece kept
@@ -4018,6 +4027,8 @@ function pruneSalvage(pack) {
 }
 function chooseSalvage(item) {
   hideTip();
+  // a row drawn while the pack chose, pressed after the choosing ended: the pack is drawn again as it is now
+  if (!salvageSel) return void render();
   const why = salvageRefusal(item);
   if (why) notice = batchRefusal(itemLongName(item, { getQuest: deps.getQuest ?? null }), why, item);
   else { if (salvageSel.has(item)) salvageSel.delete(item); else salvageSel.add(item); notice = null; }
@@ -4083,11 +4094,14 @@ function askSalvageMany() {
     e?.stopPropagation?.();
     closeDismantle();
     const pack = deps.items?.() ?? [];
-    const r = salvageMany(chosen, { items: pack });
     salvageSel = null;   // (no card is open while the pack chooses: a press ticks, never picks)
-    notice = BATCH_DONE(r.count, r.shards, r.refused.length);
-    refresh();
-    render();
+    render();   // the ticks go now: the realm's answer can take seconds
+    craftSettled(craftDoorServed() ? realmCrafts().salvageAll(chosen) : salvageMany(chosen, { items: pack }), (r) => {
+      // nothing broke and the realm said why: its words, not a count of pieces "kept"
+      notice = !r.count && r.text ? r.text : BATCH_DONE(r.count ?? 0, r.shards ?? 0, r.refused?.length ?? 0);
+      refresh();
+      render();
+    });
   };
   const no = el('button', 'act', t('inventory.batch.keep', 'Keep'));
   no.onclick = (e) => { e?.stopPropagation?.(); closeDismantle(); };   // every piece kept, the ticks with them

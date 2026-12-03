@@ -292,18 +292,19 @@ export function getCourtOfCurrentRegion(factionDict, regionIndex) {
 }
 
 /** Ensure the entity carries the reaction-state fields (all zero at
- *  chargen; classic starts every social-group rep at 0). */
+ *  chargen; classic starts every social-group rep at 0). The biography's
+ *  reaction modifier is read as 0 when absent, never written here: it is
+ *  the character's makeup, which an online server keeps. */
 export function ensureReactionState(entity) {
   if (!entity.sGroupReputations) entity.sGroupReputations = new Array(SOCIAL_GROUP_COUNT).fill(0);
   if (!entity.reactionMods) entity.reactionMods = new Array(SOCIAL_GROUP_COUNT).fill(0);
-  if (entity.biographyReactionMod === undefined) entity.biographyReactionMod = 0;
   return entity;
 }
 
 /** TalkManager.GetReactionToPlayer, verbatim - plus DRESS1's temple term (a port addition, see clothingStanding.js). */
 export function getReactionToPlayer(faction, player) {
   ensureReactionState(player);
-  let reaction = faction.rep + player.biographyReactionMod;
+  let reaction = faction.rep + (player.biographyReactionMod ?? 0);
   const sgroup = faction.sgroup;
   if (sgroup >= 0 && sgroup < player.reactionMods.length) reaction += player.reactionMods[sgroup];
   if (sgroup >= 0 && sgroup < player.sGroupReputations.length) reaction += player.sGroupReputations[sgroup];
@@ -341,7 +342,7 @@ export function getReactionToPlayer(faction, player) {
  *  rolls: Math.random-compatible (Random.Range + Dice100). */
 export function pickpocket(
   player,
-  { target = null, rolls = Math.random, nothingText = () => 'You found nothing valuable.' } = {},
+  { target = null, rolls = Math.random, nothingText = () => 'You found nothing valuable.', told = null } = {},
 ) {
   tallySkill(player, SKILLS.Pickpocket, 1);
   const chance = calculatePickpocketingChance(
@@ -349,11 +350,13 @@ export function pickpocket(
     player.level,
     target ? (target.level ?? 0) : null,
   );
-  if (dice100(chance, rolls())) {
-    if (!dice100(33, rolls())) {
+  // `told` `{ ok, g }`: the game server's roll of this pocket (game-server/src/seatDeeds.js), and no die of the page's
+  if (told ? told.ok : dice100(chance, rolls())) {
+    if (told ? told.g > 0 : !dice100(33, rolls())) {
       // Dice100.FailedRoll(33)
-      const gold = Math.floor(rolls() * 6) + 1; // Random.Range(0,6) + 1
-      addGoldPieces(player, gold); // E4: `player.GoldPieces += pinchedGoldPieces` (:1628)
+      const gold = told ? told.g : Math.floor(rolls() * 6) + 1; // Random.Range(0,6) + 1
+      // the server's roll pays through the character's home, as the rooms' loot does (game-server/src/seatDeeds.js)
+      if (!told) addGoldPieces(player, gold, 'pick'); // E4: `player.GoldPieces += pinchedGoldPieces` (:1628)
       // CG2: PlayerActivate.cs:1641's TallyCrimeGuildRequirements(true,
       // 1) - the pinched purse counts toward the Thieves Guild's ten.
       // Only the arm that actually TOOK something tallies: the 33%

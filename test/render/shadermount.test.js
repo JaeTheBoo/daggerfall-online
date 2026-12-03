@@ -31,7 +31,6 @@ import { NpcMarkRenderer } from '../../src/render/npcMarkPass.js';
 import { NodeGlowRenderer, NODE_GLOW_PROGRAMS } from '../../src/render/nodeGlow.js';
 import { NavalRenderer, NAVAL_PROGRAMS } from '../../src/render/navalRender.js';
 import { playPrograms } from '../../src/render/playPrograms.js';
-import { AURA_PROGRAMS } from '../../src/render/auraRing.js';
 import { ARMORY_PROGRAMS } from '../../src/render/armoryPass.js';
 import { AURORA_PROGRAMS } from '../../src/render/auroraPass.js';   // SKYRIM-AURORA: the sky's aurora, after them
 import { getPref, setPref } from '../../src/systems/uiPrefs.js';
@@ -259,6 +258,6 @@ test('SHADER-EASE QUEUE-ORDER: the play queue holds the nodes\' glow and the sea
   assert.deepEqual(naval, NAVAL_PROGRAMS.map(keyOf));
   const play = playPrograms().map(keyOf);
   for (const k of [...glow, ...naval]) assert.ok(play.includes(k), 'queued');
-  const tail = [...AURA_PROGRAMS, ...ARMORY_PROGRAMS, ...AURORA_PROGRAMS].map(keyOf);   // PIN MOVED (AUDIT SKYRIM-AURORA B5): the aurora's after them
+  const tail = [...ARMORY_PROGRAMS, ...AURORA_PROGRAMS].map(keyOf);   // PIN MOVED (AUDIT SKYRIM-AURORA B5): the aurora's after them
   assert.deepEqual(play.slice(-tail.length), tail, 'the auras and the armory last, the aurora after them');
 });

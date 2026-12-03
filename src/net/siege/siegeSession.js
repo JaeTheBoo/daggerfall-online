@@ -19,9 +19,10 @@
 // only while it is this session's own. C3 - an unsettled field is said ONCE and asked again on a backing-off wait (5 s,
 // 10, 20, 40, then every 60 s), so the service's hourly bound on passes is never reached. C7 - every settling answer to
 // this fighter's receipt reaches the card (a refusal in words), so it never stands on "claim it".
-import { siegeRoomKey, fieldOf, SIEGE_WORK_IDS, SIEGE_NPC, isSiegeNpcId } from './siegeRef.js'; // SEAT2b part two (b): the works' point and ids; part two (c): the relay's own fighters
+import { siegeRoomKey, fieldOf, SIEGE_WORK_IDS, SIEGE_NPC, SIEGE_HIT, isSiegeNpcId } from './siegeRef.js'; // SEAT2b part two (b): the works' point and ids; part two (c): the relay's own fighters
 import { foldSiege, siegeHudModel, siegeClaimRefusal, SIEGE_STATE_EMPTY, fightArmed } from './siegeLink.js'; // HERALDRY-SHOWN: fightArmed, the HUD's two sides' heraldry
 import { readSiegeReceipt } from './siegeReceipt.js';
+import { GS_SWING_WAYS, bookSpellName } from '../gsWire.js';
 
 /** How long an unsettled field waits before the pass is asked again, ms - the first wait. */
 export const SIEGE_PASS_RETRY_MS = 5000;
@@ -272,13 +273,23 @@ export function createSiegeSession({
         : [];
     },
     /** A blow on a foe, to the referee (net/wire.js validSiegeIn's `blow`). True when it left. */
-    blow(to, { w, m, d, r }) {
-      return !!s && api.isFoe(to) && online.sendSiege({ k: 'blow', to, w, m, d, r });
+    blow(to, { w, m, d, r, way = null, off = false }) {
+      // the swing's way and the off hand go with it: the game server rolls a blow on one of the relay's own fighters
+      const sw = r === SIEGE_HIT.Melee ? GS_SWING_WAYS.indexOf(way) : -1;
+      return (
+        !!s &&
+        api.isFoe(to) &&
+        online.sendSiege({ k: 'blow', to, w, m, d, r, ...(sw >= 0 ? { sw } : {}), ...(off ? { oh: 1 } : {}) })
+      );
     },
     /** A cast on a peer - a harmful one on a foe, a heal on a side-mate. */
-    cast(to, d, heal = false, el = null) {
+    cast(to, d, heal = false, el = null, spell = null, book = null) {
       if (!s || s.side === 'watch') return false;
-      if (isSiegeNpcId(to)) return !heal && api.isFoe(to) && online.sendSiege({ k: 'cast', to, d, h: 0 }); // SEAT2b part two (c): no heal reaches one
+      // no heal reaches one of the relay's own fighters; a cast on one names its spell in `book` (bossBlowLaw.js `sp`),
+      // so the game server rolls it as it rolls a cast on any other body the relay runs
+      const sp = bookSpellName(spell, book);
+      if (isSiegeNpcId(to))
+        return !heal && api.isFoe(to) && online.sendSiege({ k: 'cast', to, d, h: 0, ...(sp ? { sp } : {}) });
       const f = s.state.roll[to];
       if (!f || (heal ? f.side !== s.side : !api.isFoe(to))) return false;
       return online.sendSiege({ k: 'cast', to, d, h: heal ? 1 : 0, ...(Number.isInteger(el) ? { el } : {}) }); // PVP-WARD: the spell's element

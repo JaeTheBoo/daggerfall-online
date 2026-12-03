@@ -106,14 +106,14 @@ export async function raidRecordOf({ db }, playerId) {
  * @param {{ strike?: ((key: string, nonce: string) => any)|null, deeds?: ((key: string, nonce: string, character: string) => any[]|null)|null,
  *   contracts?: ((key: string, nonce: string) => Promise<{ statements: any[] }|null>)|null }} [silver] SILVER-WAYS: the
  *   claim's silver, each a statement (or statements) its batch runs by its own row - null where Marks are not this
- *   account's (marks.js raidStrikeStatement, deedStatements; contracts.js contractPayStatements)
+ *   account's (marks.js raidStrikeStatement, deedStatements; contracts.js contractPayStatements); with `served`, Renown only on a receipt's `v`
  */
 export async function claimRaid(
   { db, nowS, subtle, rand },
   player,
   { receipt, character, name = null, cid = null },
   publicKey,
-  { strike = null, deeds = null, contracts = null, econ = null } = {},
+  { strike = null, deeds = null, contracts = null, econ = null, served = false } = {},
 ) {
   if (!publicKey) return { error: 'no-gate-key' };
   const v = await verifyRaidReceipt(receipt, publicKey, { subtle, nowS });
@@ -130,7 +130,7 @@ export async function claimRaid(
   const day = raidDayOfKey(c.w);
   const hour = Math.floor(nowS / HOUR_S);
   const before = await renownTrackOf({ db }, player.id, character);
-  const xp = renownRaidXp(before?.level ?? 1);
+  const xp = served && c.v !== 1 ? 0 : renownRaidXp(before?.level ?? 1);
   const nonce = hex(rand(new Uint8Array(8)));
   const mint = strike?.(c.w, nonce) ?? null;
   const deed = deeds?.(c.w, nonce, character) ?? null;

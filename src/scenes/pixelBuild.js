@@ -124,6 +124,7 @@ import { WodSpawner } from '../world/worldOfDaggerfall/wodSpawner.js';
 import { lateSolidsOf } from '../player/lateSolid.js';   // ROCK-CLEAR: a pixel's statics built round a body already standing are withheld until it is clear
 import { standBridges } from '../world/road/bridgeModels.js';   // ROAD-LOOK: a road over a river wider than a ford crosses on a bridge
 import { meetsTown } from './townMeetsHost.js';   // ACROSS-EDGE: the towns a pixel's ground meets
+import { warmLivingTown } from './livingWorld/livingWarm.js';   // a town's roads' word begun before its first tick
 import { sightMarksOf } from '../world/signSolid.js';   // FIELD BUGS 2026-10-25i SIGN-PASS: a shop's sign stops a body where it stands, never where it hangs
 
 /** WL1: the renderer's word on which pictures may hold glass, for a static batch's merge to measure their windows. */
@@ -292,6 +293,7 @@ export function createPixelBuild(host) {
     // collider, the single atomic built.set - stays on this thread.
     const seedTilemap = new Uint8Array(128 * 128); made.placeHold = pipeline;   // FIELD BUGS 2026-10-04d PLACE-LRU: BUILD-FAIL1's ledger carries the hold, so a build that throws lets it go (releaseFailedBuild)
     let locationRect = null;
+    await townMeets?.ahead?.(px, py, [groundLocation, dfLocation], () => breather.breathe());   // its towns' blocks made off this thread and read a breath apart, before the reads below take them in one task (scenes/blockAhead.js)
     // IC-GRAND's perf pass (bible/03-World/Arena-Provinces.md IC-GRAND): a family capital's slice's blocks read a breath
     // at a time - each taken from the city's worker or made, on the world-data door (world/capitalModels.js) - before
     // setLocationTiles reads its sixty-four in one task (1.1-1.8 s of one frame in the game, measured)
@@ -980,6 +982,8 @@ export function createPixelBuild(host) {
             return person;
           },
         });
+        // its roads' word begun a traveller a step, so its first tick finds the trips' book warm (livingWorld/livingWarm.js)
+        if (livingWorldOn() && population?.dayOf) made.livingWarm = warmLivingTown(livingTown, population.dayOf(population.o.clock()));   // the day by the town's own clock
       }
     }
 
@@ -1393,6 +1397,10 @@ export function createPixelBuild(host) {
       if (i) await breather.breathe();
       collider.cover.add(key, coverItems.slice(i, i + COVER_SLICE), coverT);
     }
+    // The index holds a proxy as columns and a body by itself, and `coverT` keeps this build's variables alive for as
+    // long as the pixel stands: the flat groups' records are let go here, or every tree's two would stay with it. The
+    // records after them are kept, for a season's re-skin files them again.
+    coverItems.fill(null, 0, groupCover);
 
     // AUDIT 26 (F019): the pixel's street StaticNPCs - identity inputs
     // + the billboard extent the activation ray needs, resolved the
@@ -1434,6 +1442,7 @@ export function createPixelBuild(host) {
     const staticMerged = await staticBuilder.finishSliced(() => breather.breathe());   // PERF4
     const staticBatch = staticMerged ? renderer.createMesh(staticMerged, { bounds: staticMerged.bounds }) : null;
     made.staticBatch = staticBatch;   // BUILD-FAIL1
+    await made.livingWarm;   // its town's warm, a short while: what is left its first tick makes
 
     // AUDIT-TO1 B3: StreamingWorld.OnUpdateLocationGameObject
     // (TravelOptionsMod.cs:384, handler :438-445) - the mod re-reads the

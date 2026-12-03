@@ -6,6 +6,7 @@
 import { setLocationTiles } from '../world/terrain/terrainTiles.js';
 import { inBay } from '../world/tamriel/tamrielFrame.js';
 import { LOCATION_TYPES } from '../formats/mapsFile.js';
+import { createBlockAhead } from './blockAhead.js';
 
 /** The location types a meet is read for: the Bay's towns. */
 export const MEET_TYPES = Object.freeze(
@@ -21,7 +22,7 @@ export const meetsTown = (loc) =>
 /**
  * The towns about each pixel, over `groundLocationAt(px, py)` - the place the pixel's own build stands its ground for -
  * and the files its outline is stamped from. `about(px, py, ownShape)` answers [{ px, py, shape }] (null for none), its
- * own pixel's outline handed (its build has it stamped already).
+ * own pixel's outline handed (its build has it stamped already). `ahead` readies the blocks a build is about to read.
  * @param {{ groundLocationAt: (px: number, py: number) => any, maps: any, blocks: any }} deps
  */
 export function createTownMeets({ groundLocationAt, maps, blocks }) {
@@ -52,5 +53,25 @@ export function createTownMeets({ groundLocationAt, maps, blocks }) {
       }
     return out.length ? out : null;
   };
-  return { about, outlineAt };
+  /** The pixels the stream owes, nearest first, as its host says them (`owes`); none until it does.
+   *  @type {() => Array<{ px: number, py: number }>} */
+  let upcoming = () => [];
+  /** The towns' blocks readied before a build reads them (scenes/blockAhead.js). */
+  const blockAhead = createBlockAhead({
+    groundLocationAt,
+    maps,
+    blocks,
+    meets: meetsTown,
+    outlineAt,
+    outlineKept: (x, y, loc) => kept.get(`${x},${y}`)?.loc === loc,
+    upcoming: () => upcoming(),
+  });
+  return {
+    about,
+    outlineAt,
+    ahead: blockAhead.ahead,
+    owes: (/** @type {() => Array<{ px: number, py: number }>} */ fn) => {
+      upcoming = fn;
+    },
+  };
 }

@@ -1,0 +1,52 @@
+[
+  {
+    "name": "STAFF-PORTAL-acts-ask-once-a-day",
+    "file": "server-account/src/staff.js",
+    "old": "  const held = freshS ?? (act ? STAFF_ACT_FRESH_S : STAFF_DISCORD_FRESH_S);",
+    "new": "  const held = freshS ?? STAFF_DISCORD_FRESH_S;",
+    "why": "an act runs on a Discord word fifteen minutes old, not one a minute old",
+    "tests": [
+      "test/server/staffportal.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PORTAL-the-renewal-renews-nothing",
+    "file": "server-account/src/staff.js",
+    "old": "path === STAFF_RENEW_PATH ? { freshS: STAFF_RENEW_AT_S } :",
+    "new": "path === STAFF_RENEW_PATH ? {} :",
+    "why": "the open page's renewal leaves the word to go stale, and a sign-in is asked every fifteen minutes",
+    "tests": [
+      "test/server/staffportal.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PORTAL-a-busy-discord-signs-out",
+    "file": "server-account/src/staff.js",
+    "old": "    if (kept?.kept === 1 && Number(kept.renew_after) > ctx.nowS) return { error: 'discord-wait' };",
+    "new": "",
+    "why": "a rate-limited Discord tells the member to sign in again",
+    "tests": [
+      "test/server/staffportal.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PORTAL-the-page-never-renews",
+    "file": "staff/app/staffDoor.js",
+    "old": "      if (fresh()) call(STAFF_RENEW_PATH, { poll: true });",
+    "new": "",
+    "why": "the open page never asks the renewal",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-PORTAL-the-renewal-keeps-the-session-awake",
+    "file": "staff/app/staffDoor.js",
+    "old": "call(STAFF_RENEW_PATH, { poll: true })",
+    "new": "call(STAFF_RENEW_PATH, {})",
+    "why": "the renewal counts as the member at work, so an idle session never ends",
+    "tests": [
+      "test/staff/staffcharacters_page.test.js"
+    ]
+  }
+]

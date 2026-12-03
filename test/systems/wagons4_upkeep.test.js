@@ -25,6 +25,7 @@ import { makeWorld } from '../hccWorld.mjs';
 import { FEATURES } from '../../src/systems/features.js';
 import { itemStatRows } from '../../src/systems/item/itemInfo.js';
 import { repairsObjectsTarget } from '../../src/systems/enchantments.js';
+import { yardMend } from '../../src/systems/wagon/yardMend.js';
 import { hostText } from '../hostText.mjs';   // HOST-SPLIT 2 (AUDIT, the second read): its negatives read the host whole
 
 const rd = (p) => hostText(p);
@@ -191,7 +192,14 @@ test('WAGONS4 THE WAGON YARD MENDS: its keeper\'s third row, the Stable\'s two; 
   const w = hostText('src/scenes/world.js');
   assert.match(w, /mend: \(\) => mendAtYard\(\),/);
   assert.match(w, /const away = !!rt\?\.physicalPersistenceEnabled && !rt\.canAccessWagonInventory\?\.\(\)\?\.allowed;\n\s*const price = upkeep\.mendPrice\(away\);/, 'a wright sent out to a wagon out of the counter\'s reach');
-  assert.match(w, /if \(totalGoldAmount\(playerEntity\) < price\) \{ townTalk\.say\(WAGON_UPKEEP_TEXT\.poor\(price\)\); return; \}\n\s*deductGold\(playerEntity, price\);\n\s*mendWagon\(w\);/, 'asked, then paid, then mended');
+  assert.match(w, /if \(totalGoldAmount\(playerEntity\) < price\) \{ townTalk\.say\(WAGON_UPKEEP_TEXT\.poor\(price\)\); return; \}\n(?:\s*\/\/.*\n)?\s*void yardMend\(playerEntity, w, price, /, 'asked, then paid, then mended');
+  // with no home the yard's mend pays and mends at once (systems/wagon/yardMend.js); through one it is the realm's act
+  const cart = mintCondition(setItemFields(newWagonItem('cart')));
+  cart.currentCondition = 100;
+  const buyer = { goldPieces: 500, items: [cart] };
+  let after = 0;
+  assert.deepEqual(await yardMend(buyer, cart, 60, () => (after += 1)), { ok: true, text: '' });
+  assert.deepEqual([buyer.goldPieces, cart.currentCondition, after], [440, cart.maxCondition, 1], 'paid, then mended');
 });
 
 test('WAGONS4 A SMITH MENDS NO HORSE AND NO WAGON: a wagon left at a smith\'s counter left the pack for days - its horse and the mod\'s wagon in the world with it - so both are refused first, in their own words, at both counters (mutants: the refusal dropped, its words)', () => {

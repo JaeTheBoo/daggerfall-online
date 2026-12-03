@@ -21,7 +21,8 @@ import { HAND_NAMES } from '../../src/net/card/cardLaw.js';
 import { regularsToStand, regularBark, BARK_MS } from '../../src/world/card/cardRegulars.js';
 import { RemoteCardTable } from '../../src/systems/card/cardRemoteTable.js';
 import { isCardPack } from '../../src/systems/iliac/iliacItems.js';
-import { cardPackPrice, buyCardPack } from '../../src/systems/card/cardSources.js';   // CARDS9: the house's packs at the table
+import { cardPackPrice, buyCardPack } from '../../src/systems/card/cardSources.js';
+import { buyPackAsked, whenPackBought } from '../../src/systems/card/cardPackAsk.js';   // the realm's pack where a home holds the purse; off the realm the page's own   // CARDS9: the house's packs at the table
 import { openIliacTableGame } from '../../src/scenes/iliacTableGame.js';   // CARDS10: the other game at the table
 import { openGambitTableGame, gambitTableOn } from '../../src/scenes/gambitTableGame.js';   // KG3: the third game at the table
 import { gambitBoardKey } from '../../src/ui/gambitTableHud.js';   // KG3: the board's own keys, the cloth's listener's
@@ -72,7 +73,7 @@ function host({ gold = 5000, online = false, realmAct = null, seats = 4, peers =
     worldMinutes: () => clock.minutes, MINUTES_PER_DAY: 1440,
     RemoteCardTable, mode: 'interior', regularsToStand, regularBark, BARK_MS, showdownWinners: hudm.showdownWinners, HOLDEM_REFUSALS: hudm.HOLDEM_REFUSALS,
     // PIN MOVED (CARDS9/10): the block prices a pack at the table and opens Iliac Hand on the seat - their names, real
-    cardPackPrice, buyCardPack, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
+    cardPackPrice, buyCardPack, buyPackAsked, whenPackBought, openIliacTableGame: (o) => openIliacTableGame({ ...o, doc }), iliacGrade, skillValue, SKILLS, liveStat,
     // KG3: the block opens The King's Gambit on the seat too - its names, real (its cloth's listeners want a window)
     gambitTableOn, openGambitTableGame: (o) => openGambitTableGame({ ...o, doc }), isTouchDevice: () => false, regularLook, seatTopByte, cursorKeyClaimed: () => false, gambitBoardKey, audio: null,
   };

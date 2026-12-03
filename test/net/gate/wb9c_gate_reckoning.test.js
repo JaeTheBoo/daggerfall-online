@@ -230,7 +230,7 @@ test('WB9c the wire: a blow on a crystal (`xhit` - which crystal, a sequence, a 
   for (const k of ['cx', 'cxh', 'cxb', 'stun']) assert.ok(GATE_OUT_KINDS.includes(k));
   assert.equal(GATE_BRAIN_V, 7);   // 4 was this slice's; WB11 raised it to 5, WB14 to 6, GATE-COURTS to 7 (PIN MOVED) (his host and the nine-trial rotation) - a game that knows the Reckoning and not the host is still refused
   assert.deepEqual(validGateIn({ k: 'xhit', c: 2, q: 7, d: 12.5, r: 1, extra: 1 }), { k: 'xhit', c: 2, q: 7, d: 12.5, r: 1 });
-  for (const bad of [{ k: 'xhit', q: 7, d: 1, r: 0 }, { k: 'xhit', c: GATE_CRYSTALS_MAX, q: 7, d: 1, r: 0 }, { k: 'xhit', c: 1.5, q: 7, d: 1, r: 0 }, { k: 'xhit', c: 0, q: 7, d: 0, r: 0 }]) assert.equal(validGateIn(bad), null, JSON.stringify(bad));
+  for (const bad of [{ k: 'xhit', q: 7, d: 1, r: 0 }, { k: 'xhit', c: GATE_CRYSTALS_MAX, q: 7, d: 1, r: 0 }, { k: 'xhit', c: 1.5, q: 7, d: 1, r: 0 }, { k: 'xhit', c: 0, q: 7, d: -1, r: 0 }]) assert.equal(validGateIn(bad), null, JSON.stringify(bad));
   assert.deepEqual(validGateOut({ k: 'cx', i: 4, m: 50, c: [[1, 2], [3, 4], [5, 6]], z: 1 }), { k: 'cx', i: 4, m: 50, c: [[1, 2], [3, 4], [5, 6]] });
   assert.equal(validGateOut({ k: 'cx', i: 4, m: 50, c: [] }), null);
   assert.equal(validGateOut({ k: 'cx', i: 4, m: 50, c: Array.from({ length: 9 }, () => [0, 0]) }), null);
@@ -518,7 +518,7 @@ test('WB9c the seams, by source: the relay judges an `xhit` by applyCrystalHit a
   assert.match(dc, /if \(f\.crystal != null\) return bossSight\(eye, inViewFn, f\);/);
   assert.match(dc, /for \(const cr of gateCrystalBodies\(\)\) \{ cr\._backFacing = false; live\.push\(cr\); \}/);
   assert.match(dc, /if \(foe\.crystal != null\) \{ hitEnemy = true; swingOnCrystal\(foe, damage\); continue; \}/);
-  assert.match(dc, /const landOnCrystal = \(cr, damage, r\) => \{ damage \+= takeOwed\(cr\.entity\); return isDelveCrystal\(cr\.crystal\) \? delve\.hit\(cr\.crystal, damage, r\) : sdRemnant \? sdRemnant\.heartHit\(\{ c: cr\.crystal, d: damage, r \}\) : !!opts\.onCrystalHit\?\.\(\{ c: cr\.crystal, d: damage, r \}\); \};/);   // PIN MOVED (DELVE II DLV4): a dungeon encounter's piece, to its host; PIN MOVED (SD8c): a Heart's of the Reset in the Hour; PIN MOVED (FIELD BUGS 2026-10-12g OPEN-HAND): and the follow-up the blow owes
+  assert.match(dc, /const landOnCrystal = \(cr, damage, r\) => \{ damage \+= takeOwed\(cr\.entity\); return isDelveCrystal\(cr\.crystal\) \? delve\.hit\(cr\.crystal, damage, r\) : sdRemnant \? sdRemnant\.heartHit\(bossSwing\(\{ c: cr\.crystal, d: damage, r \}, playerWeapon\)\) : !!opts\.onCrystalHit\?\.\(bossSwing\(\{ c: cr\.crystal, d: damage, r \}, playerWeapon\)\); \};/);   // PIN MOVED (DELVE II DLV4): a dungeon encounter's piece, to its host; PIN MOVED (SD8c): a Heart's of the Reset in the Hour; PIN MOVED (FIELD BUGS 2026-10-12g OPEN-HAND): and the follow-up the blow owes
   // PIN MOVED (FIELD BUGS 2026-10-19f STAND-IN-WHOLE, HOST-SPLIT): the crystal's spell door left the context for
   // scenes/gate/standInSpell.js, wired with the crystals and their door; its claim goes out as a spell
   assert.match(dc, /createStandInSpell\(\{[^]*?crystals: gateCrystalBodies,[^]*?landOnCrystal,/);

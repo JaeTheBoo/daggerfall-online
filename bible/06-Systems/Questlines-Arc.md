@@ -53,7 +53,9 @@ A quest's tier comes from what it asks (`questTierOf`): its guild rank, its repu
   own, none).
 - **Gear, chosen**: `REWARD_CHOICES` pieces (a weapon, armour, a jewel) at the tier's floor (`TIER_FLOORS`, Magic to
   Rare, never Legendary), fitted to the player and seeded by the quest so a reload never rerolls. They wait in the
-  Quests tab, at most `OFFERS_MAX`, until one is taken. A questline's last step may name one of its cards.
+  Quests tab, at most `OFFERS_MAX`, until one is taken. A questline's last step may name one of its cards. A quest
+  its character's home took is offered the pieces the home's judge minted, told in the answer to its end, held to
+  the ending's steps (Server-Character, "A questline's ending gear").
 - **Standing**: each faction the sheet names, flat, and legal standing. Online a failure costs no standing.
 - **The service's pay**: titles and a Weir Key for the lines in `QL_SERVICE_LINES` (`src/net/questlineClaims.js`), paid
   by `server-account/src/questlines.js` `claimQl` only against steps it saw open and end.

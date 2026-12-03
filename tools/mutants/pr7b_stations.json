@@ -1,0 +1,256 @@
+[
+  {
+    "name": "PR7B-STATIONS-voucher-used-twice",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "held: ` AND EXISTS (SELECT 1 FROM station_vouchers WHERE char_id = '${claim.ci}' AND w = '${claim.w}' AND n = '${n}')`,",
+    "new": "held: '',",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "the work's decision no longer asks that this ask claimed the voucher: one voucher pays for two works"
+  },
+  {
+    "name": "PR7B-STATIONS-voucher-fits-any-station",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "fits: workStation(kind, b) === p.f",
+    "new": "fits: true",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a cheap station's voucher pays for a dear station's work"
+  },
+  {
+    "name": "PR7B-STATIONS-no-voucher-no-reload",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "if (!freeRoomOk(b?.free)) return { error: 'reload' };",
+    "new": "if (!freeRoomOk(b?.free)) return { claim: null };",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a held character's work with no voucher is made, and no fee is paid"
+  },
+  {
+    "name": "PR7B-STATIONS-refund-paid-twice",
+    "file": "server/src/stationActs.js",
+    "old": "if (!e || e.r === 1 || !(await refusalTrue(env?.VAULT_KEY, id, a.w, a.sig))) return { ok: false, why: 'refund' };",
+    "new": "if (!e || !(await refusalTrue(env?.VAULT_KEY, id, a.w, a.sig))) return { ok: false, why: 'refund' };",
+    "tests": [
+      "test/server/charhome_stations.test.js",
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "one refusal gives the fee back each time it is asked under a new id"
+  },
+  {
+    "name": "PR7B-STATIONS-refund-unmarked",
+    "file": "server/src/stationActs.js",
+    "old": "if (k === 'stationRefund') return { ...held, sv: sv.map((e) => (e.w === a.w ? { ...e, r: /** @type {1} */ (1) } : e)) };",
+    "new": "if (k === 'stationRefund') return held;",
+    "tests": [
+      "test/server/charhome_stations.test.js",
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "a refund is not kept, so the next one pays again"
+  },
+  {
+    "name": "PR7B-STATIONS-fee-paid-twice",
+    "file": "server/src/stationActs.js",
+    "old": "if (kept.some((e) => e.w === a.w)) return { ok: false, why: 'paid' };",
+    "new": "",
+    "tests": [
+      "test/server/charhome_stations.test.js"
+    ],
+    "why": "a second fee for the same work under a new id is taken"
+  },
+  {
+    "name": "PR7B-STATIONS-coin-before-paper",
+    "file": "src/net/stationLaw.js",
+    "old": "const c = Math.min(countGold(who).c, g);",
+    "new": "const c = Math.max(0, g - packPaper(who));",
+    "tests": [
+      "test/net/stationlaw.test.js",
+      "test/server/charhome_stations.test.js"
+    ],
+    "why": "the fee draws the letters before the coin"
+  },
+  {
+    "name": "PR7B-STATIONS-the-vault-key-itself",
+    "file": "src/net/stationLaw.js",
+    "old": "return globalThis.crypto.subtle.importKey('raw', bytes, hmac, false, ['sign']);",
+    "new": "return globalThis.crypto.subtle.importKey('raw', enc.encode(raw), hmac, false, ['sign']);",
+    "tests": [
+      "test/net/stationlaw.test.js"
+    ],
+    "why": "the vouchers are signed with the vault's own key, not one derived and kept apart"
+  },
+  {
+    "name": "PR7B-STATIONS-voucher-of-no-character",
+    "file": "src/net/stationLaw.js",
+    "old": "signed(vault, `voucher:${ci}:${w}:${f}:${g}`)",
+    "new": "signed(vault, `voucher:${w}:${f}:${g}`)",
+    "tests": [
+      "test/net/stationlaw.test.js",
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "one character's voucher pays for another's work"
+  },
+  {
+    "name": "PR7B-STATIONS-free-on-the-page-word",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "return (await freeAt(db, player.id, ci, b.free, f)) ? { claim: null } : { error: 'voucher' };",
+    "new": "return { claim: null };",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a held character's work that names any room is made free: free station work on the page's word"
+  },
+  {
+    "name": "PR7B-STATIONS-free-room-any-shape",
+    "file": "src/net/stationLaw.js",
+    "old": "export const freeRoomOk = (v) => Array.isArray(v) && v.length === 2 && whole(v[0], -(2 ** 31), 2 ** 32 - 1) && whole(v[1], 0, 2 ** 32 - 1);",
+    "new": "export const freeRoomOk = (v) => v != null;",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a bare `free: 1` is read as a room, and the old page is not told to reload"
+  },
+  {
+    "name": "PR7B-STATIONS-free-in-any-home",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "AND ((h.guild_id IS NULL AND h.player = ?3) OR",
+    "new": "AND ((h.guild_id IS NULL) OR",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a station in another account's home is free"
+  },
+  {
+    "name": "PR7B-STATIONS-free-in-any-hall",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "WHERE g.guild_id = h.guild_id AND g.player = ?3 AND g.char_id = ?4)))",
+    "new": "WHERE g.player = ?3 AND g.char_id = ?4)))",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a station in another guild's hall is free to any guild's member"
+  },
+  {
+    "name": "PR7B-STATIONS-free-with-no-piece",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "\n          AND EXISTS (SELECT 1 FROM home_decor d WHERE d.map_id = ?1 AND d.building_key = ?2 AND json_extract(d.place, '$.station') = ?5))",
+    "new": ")",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a home with no piece of that station works it free"
+  },
+  {
+    "name": "PR7B-STATIONS-free-in-any-palace",
+    "file": "server-account/src/stationVouchers.js",
+    "old": "\n          AND EXISTS (SELECT 1 FROM guild_members g WHERE g.guild_id = t.guild_id AND g.player = ?3 AND g.char_id = ?4)",
+    "new": "",
+    "tests": [
+      "test/server/pr7b_stations_service.test.js"
+    ],
+    "why": "a palace another guild holds is free to anyone"
+  },
+  {
+    "name": "PR7B-STATIONS-free-at-a-shop",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "const room = fee > 0 ? null : freeRoom(f);",
+    "new": "const room = freeRoom(f);",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "a shop's station is worked free while the player's own room has one"
+  },
+  {
+    "name": "PR7B-STATIONS-free-with-no-room",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "if (room) return { ok: true, st: { free: room } };",
+    "new": "if (!(fee > 0)) return { ok: true, st: { free: room } };",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "a free station the service cannot find names no room, and the work is refused instead of paid"
+  },
+  {
+    "name": "PR7B-STATIONS-room-of-any-house",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "if (h && h.home) return [h.mapId, h.buildingKey];",
+    "new": "if (h) return [h.mapId, h.buildingKey];",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "a deed's house is named as a free room, where the service finds no piece and refuses the work"
+  },
+  {
+    "name": "PR7B-STATIONS-the-station-unread",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "  if (modes[STATION_HERE[/** @type {keyof typeof STATION_HERE} */ (f)]]?.()?.fee !== 0) return null;",
+    "new": "",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "a chain's work at a station the home does not hold names the home, and the service refuses the craft"
+  },
+  {
+    "name": "PR7B-STATIONS-fee-held-to-a-seat",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  borrow: 'building',\n});",
+    "new": "  borrow: 'building',\n  stationFee: 'town',\n});",
+    "tests": [
+      "test/server/charhome_stations.test.js"
+    ],
+    "why": "a station in a caravan or a cabin, which is no seat, could take no fee and its work would be refused"
+  },
+  {
+    "name": "PR7B-STATIONS-room-of-any-building",
+    "file": "src/scenes/stationFeeHost.js",
+    "old": "return b.buildingType === BUILDING_TYPES.Palace && b.townMapId > 0 ? [b.townMapId, b.buildingKey] : null;",
+    "new": "return b.townMapId > 0 ? [b.townMapId, b.buildingKey] : null;",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "a cabin or a caravan names its building as a free room"
+  },
+  {
+    "name": "PR7B-STATIONS-room-not-sent",
+    "file": "src/net/accountClient.js",
+    "old": "Array.isArray(st?.free) ? { free: st.free } : {}",
+    "new": "st?.free ? { free: 1 } : {}",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "the work tells the service no room"
+  },
+  {
+    "name": "PR7B-STATIONS-chain-unpaid",
+    "file": "src/net/profBook.js",
+    "old": "const s = await book.smelt(w.id, w.count, { stay: true, pay: payAt?.(w.id) ?? null });",
+    "new": "const s = await book.smelt(w.id, w.count, { stay: true });",
+    "tests": [
+      "test/net/craft1_chain.test.js"
+    ],
+    "why": "a craft's chain works carry no station word of their own"
+  },
+  {
+    "name": "PR7B-STATIONS-chain-rides-the-craft",
+    "file": "src/net/profBook.js",
+    "old": "the service can tie no work to the craft it serves\n        if (!m.st) {",
+    "new": "the service can tie no work to the craft it serves\n        if (stay !== true && !m.st) {",
+    "tests": [
+      "test/net/craft1_chain.test.js"
+    ],
+    "why": "a chain work pays nothing and rides its craft's word, which the service cannot tie to it"
+  },
+  {
+    "name": "PR7B-STATIONS-chain-not-wired",
+    "file": "src/scenes/professionsHost.js",
+    "old": "pay: press.pay, payAt }, profMintCraft)",
+    "new": "pay: press.pay }, profMintCraft)",
+    "tests": [
+      "test/scenes/stationfees.test.js"
+    ],
+    "why": "the host hands the book no station for a chain's works"
+  }
+]

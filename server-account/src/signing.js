@@ -63,9 +63,53 @@ export async function gatePublicKey(env, subtle) {
   return _gateKey;
 }
 
+/** The public half the realm's relay signed with before its gate key changed (`GATE_PUBLIC_KEY_BEFORE`, base64url
+ *  raw), or null. Live's relay left Cloudflare with a new key, and Cloudflare's private half cannot be read back.
+ *  @type {CryptoKey|null|undefined} undefined: not asked yet */
+let _gateKeyBefore;
+async function gatePublicKeyBefore(env, subtle) {
+  if (_gateKeyBefore !== undefined) return _gateKeyBefore;
+  const raw = String(env.GATE_PUBLIC_KEY_BEFORE ?? '');
+  _gateKeyBefore = raw ? await importPublicKeyB64(raw, { subtle }) : null;
+  return _gateKeyBefore;
+}
+
+/**
+ * `subtle` for one request, where a signature the realm's gate key refuses is asked again of the key before it. A
+ * player keeps a receipt for up to a week or a month before claiming it. One signed before the key changed still
+ * pays until it ages out. Every other key and every other call is `subtle`'s own. With no key before, this is
+ * `subtle` itself. It answers at once and reads the keys only on a refusal.
+ * @param {{ GATE_PUBLIC_KEY?: string, GATE_PUBLIC_KEY_BEFORE?: string }} env @param {SubtleCrypto} subtle
+ * @returns {SubtleCrypto}
+ */
+export function gateKeysSubtle(env, subtle) {
+  if (!String(env.GATE_PUBLIC_KEY_BEFORE ?? '')) return subtle;
+  const verify = async (
+    /** @type {any} */ algorithm,
+    /** @type {CryptoKey} */ key,
+    /** @type {BufferSource} */ signature,
+    /** @type {BufferSource} */ data,
+  ) => {
+    const good = await subtle.verify(algorithm, key, signature, data);
+    if (good) return good;
+    const current = await gatePublicKey(env, subtle);
+    if (!current || key !== current) return good;
+    const before = await gatePublicKeyBefore(env, subtle);
+    return before ? subtle.verify(algorithm, before, signature, data) : good;
+  };
+  return new Proxy(subtle, {
+    get(target, name) {
+      if (name === 'verify') return verify;
+      const value = Reflect.get(target, name, target);
+      return typeof value === 'function' ? value.bind(target) : value;
+    },
+  });
+}
+
 /** Drops the per-isolate cache. A test that changes the key in `env`
  *  would otherwise get the one the previous test imported. */
 export function _resetKeyForTests() {
   _key = null;
   _gateKey = undefined;
+  _gateKeyBefore = undefined;
 }

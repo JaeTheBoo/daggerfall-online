@@ -1,0 +1,82 @@
+[
+  {
+    "name": "STAFF-EVENTS-TAB-toybox-audit-as-start",
+    "file": "server-account/src/staffEvents.js",
+    "old": "      (detail, outcome = 'ok') => audit(DEV_EVENT_ACT, null, detail, { outcome }),",
+    "new": "      (detail, outcome = 'ok') => audit('event-start', null, detail, { outcome }),",
+    "why": "the page's invasions are written down as a staff event's start, not the toybox's",
+    "tests": [
+      "test/server/staffeventtoybox.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-EVENTS-TAB-toybox-family-dropped",
+    "file": "server-account/src/staffEvents.js",
+    "old": "    const made = await stageToyboxEvent(\n      ctx,\n      env,\n      me,\n      { kind: body.kind, city: body.city, family: body.family },\n      (detail, outcome = 'ok') => audit(DEV_EVENT_ACT, null, detail, { outcome }),",
+    "new": "    const made = await stageToyboxEvent(ctx, env, me, { kind: body.kind, city: body.city }, (detail, outcome = 'ok') =>\n      audit(DEV_EVENT_ACT, null, detail, { outcome }),",
+    "why": "an invasion from the page loses its family and is refused",
+    "tests": [
+      "test/server/staffeventtoybox.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-EVENTS-TAB-old-relay-word",
+    "file": "server-account/src/staffEvents.js",
+    "old": "  'event-relay-old': 409,",
+    "new": "  'event-relay-old': 400,",
+    "why": "an old relay reads as a bad request",
+    "tests": [
+      "test/server/staffeventtoybox.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-EVENTS-TAB-snap-any-distance",
+    "file": "staff/app/eventsModel.js",
+    "old": "return nearest && nearestDistance <= radius ? { town: nearest, distance: nearestDistance } : null;",
+    "new": "return nearest ? { town: nearest, distance: nearestDistance } : null;",
+    "why": "a click far from every town still stands at one",
+    "tests": [
+      "test/staff/staffevents.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-EVENTS-TAB-search-holds-first",
+    "file": "staff/app/eventsModel.js",
+    "old": "return [...begins.sort(byName), ...holds.sort(byName)].slice(0, most);",
+    "new": "return [...holds.sort(byName), ...begins.sort(byName)].slice(0, most);",
+    "why": "a typed name lists the towns that merely hold it before those that begin with it",
+    "tests": [
+      "test/staff/staffevents.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-EVENTS-TAB-never-waiting",
+    "file": "staff/app/eventsModel.js",
+    "old": "  if (nowMs < begins) return { phase: 'waiting'",
+    "new": "  if (false) return { phase: 'waiting'",
+    "why": "an invasion before it begins reads as running",
+    "tests": [
+      "test/staff/staffevents.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-EVENTS-TAB-toybox-on-bare-spot",
+    "file": "staff/app/eventsModel.js",
+    "old": "  if (place.area) return 'town';",
+    "new": "  if (false) return 'town';",
+    "why": "an invasion is offered at a bare spot",
+    "tests": [
+      "test/staff/staffevents.test.js"
+    ]
+  },
+  {
+    "name": "STAFF-EVENTS-TAB-minutes-unchecked",
+    "file": "staff/app/eventsModel.js",
+    "old": "minutes > FORM_BOUNDS.minutes[1]) return 'runs';",
+    "new": "minutes > FORM_BOUNDS.minutes[1]) return null;",
+    "why": "a run time the page cannot read is sent as an event that never ends",
+    "tests": [
+      "test/staff/staffevents.test.js"
+    ]
+  }
+]

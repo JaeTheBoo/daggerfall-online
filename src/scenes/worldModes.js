@@ -58,7 +58,7 @@ import { tryMobileEnemyActivate } from '../player/mobileEnemyActivate.js';
 import { FOUND_NOTHING_VALUABLE_TEXT_ID } from '../systems/talk/talk.js';
 import { searchReachFor } from '../systems/searchables.js';   // SEARCH1: a headstone's reach, half a door's - GRAVE-PARTY: from the body to the stone   // GetRandomText(8999)
 import { LOCK_PICK_DISTANCE } from '../player/lockOn.js';   // AUDIT 62 F16/F28: the tap-to-lock reach, the same the exterior and standalone-dungeon arms use
-import { addItem, isEnchanted, carriedWeight, letterOfCredit, LETTER_OF_CREDIT_TEMPLATE, spendAmmoFor, takeOneInto, isSummoned } from '../systems/inventory.js';   // U40: the sell filter, the encumbrance gate and the letter
+import { addItem, goldEarned, isEnchanted, carriedWeight, LETTER_OF_CREDIT_TEMPLATE, spendAmmoFor, takeOneInto, isSummoned } from '../systems/inventory.js';   // U40: the sell filter, the encumbrance gate and the letter
 import { isEquipped, unequipSlot } from '../systems/equip.js';   // AUDIT 17e F4: worn gear is not merchandise
 import { targetAimPoint, missileAimDirection } from '../characters/enemy/enemyTargets.js';   // AUDIT WORLD6b-iii(a) C3: the ONE aim law for an enemy missile (the peer's transform, mine otherwise)
 import { playerEntity, surfacePlayer, staffFrozen, playerHeld } from '../characters/playerEntity.js';   // AUDIT WORLD-EVENTS L1-4: and a body lying down for a raise
@@ -144,7 +144,7 @@ import { createGateStand, NO_XA } from './gate/gateStand.js';   // WB3b/WB6b: th
 import { createWeaponRig, envAttack, sheetHolderOf } from '../combat/weapon/weaponRig.js';   // MW-MAP1: the held map's holder, off the interior arm
 import { fpArm } from '../combat/fpArm.js';   // MW-MOUNT: a displayed item's Morrowind picture, from the build that stands
 import { ArrowFlight, playerArrowHitFoe } from '../combat/arrowFlight.js';   // C13: visible interior arrows; AUDIT 39 (#64): and the shaft that LANDS
-import { calculateAttackDamage, dice100 } from '../combat/formulas.js';   // AUDIT 39 (#64/#65): the interior arrow's damage, both ways   // ROAD-B: the two exterior-door bash rolls
+import { calculateAttackDamage } from '../combat/formulas.js';   // AUDIT 39 (#64/#65): the interior arrow's damage, both ways
 import { WEAPON_REACH, weaponPoseOf, applyWeaponPose as setWeaponPose } from '../combat/playerWeapon.js';   // ROAD-B: AttemptExteriorDoorBash rides the SWING's reach, not the click's; HARD2c: the sheath+hand pair, aliased because this host's own seam method carries the same name
 import { inflictPoison } from '../systems/poisons.js';   // AUDIT 39 (#64/#65): a poisoned shaft doses its mark
 import { tallySkill, skillValue, SKILLS, permanentSkillValue } from '../systems/skills.js';
@@ -173,6 +173,7 @@ import { inventoryDoorReady } from '../ui/inventoryDoor.js';   // DISC10-E: the 
 import { SpellbookWindow, preloadSpellbookArt, spellbookArtLoaded } from '../ui/spellbookWindow.js';   // U42: the classic art window (retires M2's keyed stand-in), and the guilds' BUY mode
 import { createSpellbookWindow } from '../ui/spellbookDoor.js';   // PX23: the book's one door
 import { calculateCastCost } from '../systems/spellcost.js';   // M2
+import { offerCastCost, shopSkills, shopMinutes } from '../systems/spell/spellPrices.js';   // the spell shop's price, the one the realm's spellBuy act charges
 import { SOUND, swingSoundFor } from '../systems/soundClips.js';   // AUDIT 23: the bow loose + no-enemy swing sounds
 import { fetchBytes, applyMotorEffectFlags, applyFallLanding } from './shared.js';
 import { setDeathPresenter, setAvoidDeathHook, hurtPlayer } from '../characters/playerEntity.js';   // AUDIT 21 hosts F6; AUDIT 23 C5 fatal collapse
@@ -208,11 +209,13 @@ import { staticDoorName, npcHoverName, questResourceName, questStandItem, worldT
 import { LOCATION_TYPES, REGION_NAMES, REGION_RACES } from '../formats/mapsFile.js';   // WORLD-HOVER: .cs:777-782 - a dungeon exit names its town, or the region   // WORLD-HOVER: the texture record is DERIVED at its one reader, off the stored model id
 import { isShop, stockShopShelf, stockHouseContainer, PRIVATE_PROPERTY_TEXT_ID, privatePropertyRows, calculateCost, calculateTradePrice, regionPriceAdjustment, SHOP_BUYS_GROUPS, shopBuysItem, stockSoulGems, stockGuildMagicItems, stockGuildPotions, dayShelf, createStockedDate, needsRestock, stockSearched, restockEndless, landSoldAt } from '../systems/shopStock.js';   // X6: the soul-gem shelf; G4: the two guild shelves; A2: the daily restock; ENDLESS-STOCK: the bag and the Campfire never sell out
 import { BAG_WORDS, isBagItem, holdsOtherBag } from '../net/bagLaw.js';   // ONE-BAG: one Materials Bag to a character, on the keyed shelf too
-import { identifySpellPass, identifiedTallyText, notEnoughSpellPointsText, tradeCost, getTradePrice, markCounterBought } from '../systems/tradeModes.js';   // X7: the Identify SPELL's per-item roll; F067: its magicka refusal; FB0929: the keyed rows' prices are the counter's; AUDIT LW-II-2 S1: the counter's mark
+import { identifiedTallyText, notEnoughSpellPointsText, tradeCost, getTradePrice, markCounterBought } from '../systems/tradeModes.js';   // X7: the Identify SPELL's per-item roll; F067: its magicka refusal; FB0929: the keyed rows' prices are the counter's; AUDIT LW-II-2 S1: the counter's mark
 import { liveBundles, dispelBundle, dispellableBundles, DISPEL_MAGIC_TEXT } from '../systems/mysticism.js';   // X10: the Dispel Magic picker
 import { ListPickerWindow, listPickerArtLoaded } from '../ui/listPicker.js';   // X10
 import { chapterRollWindow } from '../ui/chapterRoll.js';   // CHAP5a: the hall's roll, the shelf's first book
-import { createItemLabels, grantCreatedItem, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { createItemLabels, lastCreateItemIndex, setLastCreateItemIndex } from '../systems/createItem.js';   // X11b
+import { conjurePicked } from '../systems/createItemAsk.js';   // a pick the game server's cast owes: the home mints it
+import { identifyCast } from '../systems/identifyAsk.js';   // the pass the game server's cast owes: it rolls, the home lays it
 import { announceLevelUp, levelOwed } from '../ui/levelUp/levelNotice.js';   // LV2: the level-up notification, and the skin fork over whether the window opens itself
 import { createCharSheetWindow } from '../ui/charSheetDoor.js';   // AUDIT 21 hosts F3: levelling in a building; LV1: through the ONE seam, so this host wears the skin's face like the other three
 import { NativeTradeWindow, preloadTradeArt, TRADE_RECTS } from '../ui/native/nativeTrade.js';   // U8c
@@ -232,7 +235,6 @@ import { canAccessService , getCustomMerchantService, getCustomMerchantServiceLa
 import {
   receiveArmorDecision, claimArmor, SPYMASTER_GREETING_TEXT_ID,
   receiveHouseDecision, claimHouse, alreadyGivenHouseText,   // H1
-  HOUSE_FLAG_MASK,   // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the order's gift given back when the service will not hold it
 } from '../systems/knightlyGifts.js';   // G6
 import { mintCondition, setItemFields, itemValueOf } from '../systems/item/itemTemplates.js';   // G6: the gift's pieces mint like any other item; MAC-N1: with SetItem's name and value
 import { npcServiceKind, freeHealing, freeMagickaRecharge, avoidDeath, avoidDeathText, DEITY_DESCRIPTIONS } from '../systems/guild/guildServices.js';   // MACRO-4: %gdd
@@ -261,7 +263,8 @@ import { gambitPlaces } from '../world/gambitCloth.js';   // KG5: a watched boar
 import { createGambitTableDraw } from '../render/gambitTableDraw.js';   // KG5: and drawn there
 import { readIliacReceipt } from '../net/iliac/iliacReceipt.js';   // AUDIT CARDS-6 C1: a ranked result kept, its game said back to the relay
 import { iliacGrade } from '../systems/iliac/iliacPatrons.js';   // CARDS10: the tavern's grade - its regulars' decks and play
-import { cardPackPrice, buyCardPack } from '../systems/card/cardSources.js';   // CARDS9: the house sells packs at its card table
+import { cardPackPrice } from '../systems/card/cardSources.js';   // CARDS9: the house sells packs at its card table
+import { buyPackAsked, whenPackBought } from '../systems/card/cardPackAsk.js';   // the realm's pack where a home holds the purse
 import { heldMatrices, heldLift, heldFit, blendMatrix, HELD_EASE_S, tablePoint, onStack, onTable, inBetZone, dragBet, PEEK_RATE, DRAG_LIFT, handGesture, squeezeOf, squeezeMatrix } from '../world/card/cardHand.js';   // CARDS3b: the hand held, the chips dragged; CARDS3c: the squeeze, the click, the push
 import { rayDirFromScreen, projectToScreen } from '../player/tapRay.js';   // CARDS3b: the cursor's ray, and the hand on the screen
 import { createCardTableHud, cardHudModel, eventLine, showdownWinners, HOLDEM_REFUSALS } from '../ui/card/cardTableHud.js';   // CARDS4: its panel
@@ -276,7 +279,8 @@ import { buildingIsUnlocked, buildingLockValue, isBuildingOpen, lockedExteriorDo
 import { peopleAreVisible, updateNpcPresence } from '../characters/interiorPeople.js';   // P1: AddPeople's visibility tail   // ROAD-B B5: OnPop's presence re-roll
 import { lookAtLockText, isActionDoorObject } from '../world/actionSystem.js';   // AUDIT 63 F42: GetComponent<DaggerfallActionDoor>() with a name
 import { tallyCrimeGuildRequirements } from '../systems/crimeGuilds.js';   // CG2: the break-in tally
-import { theftBasket, privatePropertyTheft, shopShelfTheft } from '../systems/theft.js';   // PT1: the two stealing laws
+import { theftBasket, shopShelfTheft } from '../systems/theft.js';   // PT1: the two stealing laws
+import { cupboardTheft } from '../systems/cupboardTheft.js';
 import { buildingGreeting, shopQualityPresentation } from '../systems/buildingGreeting.js';
 import { setUnleveledLootWorld, unleveledLootPreTransition, unleveledLootExteriorTransition } from '../systems/unleveledLoot.js';   // UL1: PlayerEnterExit's world and its transition events   // BG1: the shop quality + the householder's greeting
 import { discoverBuilding, undiscoverBuilding, getDiscoveredBuilding, shownBuildingName } from '../systems/discovery.js';   // H3: selling a house takes its name back off the map
@@ -298,7 +302,7 @@ import { expandGuildRows } from '../systems/guild/guildServiceActions.js';   // 
 import { hallAccessAnytime } from '../systems/guild/guildServices.js';
 import { resolveVariantGuild } from '../systems/guild/guildVariants.js';
 import { getBool, getInt } from '../systems/settings/settings.js';   // R1: InstantRepairs / AllowMagicRepairs go LIVE
-import { isStartDungeon, isPrivateersHold, HOLD_ONCE_TEXT } from '../systems/startDungeon.js';   // PH1: Privateer's Hold - the classic start's own cell; HOLD-ONCE: the Hold itself, by its map id
+import { isStartDungeon, isPrivateersHold, risesInStartDungeon, HOLD_ONCE_TEXT } from '../systems/startDungeon.js';   // PH1: Privateer's Hold - the classic start's own cell; HOLD-ONCE: the Hold itself, by its map id
 import { reviveForPlay } from '../systems/deathRespawn.js';   // PH1: the in-place respawn's own heal, the SAME fraction world.js's own online respawn uses
 import { reducedRepairCost } from '../systems/guild/guildServices.js';   // R1: FightersGuild.ReducedRepairCost finds its caller
 import {
@@ -326,14 +330,17 @@ import { useDecorPiece } from '../systems/decor/decorUse.js';   // DECOR-USE: a 
 import { MUSIC_STATION } from '../systems/musicBox.js';   // MUSIC-BOX: a placed music box
 import { openMusicBox } from './musicBoxPress.js';
 import { goldAmount, totalGoldAmount, deductGold, addGold, payUndoable, setCrimeCommitted, CRIMES } from '../systems/court.js';   // PT1: the ONE crime write (V4's SuppressCrime gate rides it)
+import { doorBash } from './doorBash.js';   // a front door's two bash arms, the server's rolls where it holds the law
 // Q4-v: the quest layer's host wiring. The BRIDGE (scenes/quest/questBridge.js)
 // is created by the outer host (world.js) and rides in; this machine owns
 // the interior half - the click stamp, the Quests service arm, the scene
 // mount adapter and the modal tick.
-import { getReputation, getFlag, setFlag, FACTION_FLAGS } from '../systems/faction/factionRep.js';
+import { getReputation, setFlag } from '../systems/faction/factionRep.js';
 // G7: the last unbuilt guild service - the summoning calendar, the
 // cost, Sheogorath's hijack and the roll.
-import { daedraForSummoner, attemptSummoning, SUMMON_TEXT, DAEDRIC_FOES, summonMacroValues, summonsByName, summonByNameBoxes, summonQuestionRows, noQuestText } from '../systems/daedraSummoning.js';   // IF: the punishment table; DAEDRA1: %dae's one source; SUMMON-OFFER: the word when no quest can be made
+import { SUMMON_TEXT, DAEDRIC_FOES, summonMacroValues, summonsByName, summonByNameBoxes, summonQuestionRows } from '../systems/daedraSummoning.js';   // IF: the punishment table; DAEDRA1: %dae's one source
+import { summonerPrince, summonCalled } from './summonAsk.js';
+import { hallKeyOf } from '../systems/skillActs.js';   // a spell act's hall, as training's
 import { expandRowValues } from '../systems/quest/questMacros.js';   // DAEDRA1: MH1's one walk, with the shared context riding it
 import { currentWeather } from '../systems/weather/weatherSim.js';   // AUDIT AT F3: the WORD; its flags come from weather.js's one derivation
 import { weatherFlags } from '../world/weather.js';   // AUDIT AT F3: WeatherManager's four public flags, derived once from SetWeather's switch
@@ -358,7 +365,7 @@ import { freeTavernRooms } from '../systems/guild/guildServices.js';
 import { BankWindow, preloadBankArt, bankArtLoaded, BANK_RECTS, BANK_PANEL_X, BANK_PANEL_Y } from '../ui/bankWindow.js';
 import { BankPurchaseWindow, preloadPurchaseArt, purchaseArtLoaded } from '../ui/bankPurchaseWindow.js';   // H2
 import { titleDeed, shipLabel, BOAT_DEED_TEMPLATE as FLEET_DEED_TEMPLATE } from '../systems/fleet.js';   // HOLDINGS: a bought deed into the Fleet's book
-import { createBankAccounts, createHouses, BANK_REGION_COUNT, TRANSACTION_RESULT, ownsHouse, isHouseOwned, deedStands, deedHeldIn, regionDeeds, regionHousesFull, dropDeed, townDeeds, houseSellPrice, housesForSale, allocateHouseToPlayer, purchaseHouse, ownsShip, ownedShipType, purchaseShip, sellShip, sellHouse, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, creditMarksSale, marksSaleCredit, crossedDeedLines, goldRegion } from '../systems/banking.js';   // H1/H2   // H3: the two leaves - the sell price and the ship
+import { createBankAccounts, createHouses, BANK_REGION_COUNT, TRANSACTION_RESULT, ownsHouse, isHouseOwned, deedStands, deedHeldIn, regionHousesFull, townDeeds, houseSellPrice, housesForSale, allocateHouseToPlayer, purchaseHouse, ownsShip, ownedShipType, purchaseShip, sellShip, sellHouse, SHIP_COORDS, SHIP_INTERIOR_MAP_IDS, creditMarksSale, marksSaleCredit, crossedDeedLines, goldRegion } from '../systems/banking.js';   // H1/H2   // H3: the two leaves - the sell price and the ship
 import { isEtherPlaceId } from '../world/etherPlaces.js';   // AUDIT CAPTAIN'S SEA P9: an isle town's buildings are no deed's
 // HOME1: the online homes - the door's one answer, the offer, the owner's menu, and an owned home's own scene
 import {
@@ -408,6 +415,7 @@ const DECOR_STATION_REFUSED = 'You cannot use the station right now.';
 import { createDecorRoom, decorIdOfKey, askDecorList, offerDecorFigures, primeDecorList, primedDecorList, decorListKey } from './decor/decorRoom.js';   // MWNPC18: a placed figure in its body; the door's list starts when the player goes in
 // DECOR1d: the decorator itself - the button, the panel, the free camera - and what its catalogue scan reads
 import { createDecorTool } from './decor/decorTool.js';
+import { roomRowed, roomSalePaid, roomSaleBack } from './decor/decorRoomPay.js';   // the row the record keeps a room's decor half under, and a sale's half
 import { decorScanDeps } from '../systems/decor/decorScan.js';   // DECOR-DUNGEON: the scan's deps, one constructor for both hosts
 import { GLOBAL_SCALE } from '../world/meshReader.js';
 import { loadIcon } from '../ui/textureCanvas.js';
@@ -418,6 +426,7 @@ import { decorBuiltInPlaque, decorPlaque, decorVerbKey } from '../systems/decor/
 import { bookHouseOf } from './portalBookHost.js';   // PORTAL-BOOK: the house a Portal Book keeps
 import { BULLETIN_BOARD_MODEL_ID } from '../world/rmbLayout.js';   // GUILD1e: Daggerfall's own board, placed in a guild's hall
 import { accountRefusalText } from '../net/accountClient.js';
+import { createOrderHouseHold, heldDeedOffer } from './orderHouseHost.js';   // the order's house held online, and never sold for gold
 // P1: the scene cache - what an interior remembers across a visit.
 import {
   createSceneCache, cacheScene, restoreCachedScene,
@@ -665,7 +674,7 @@ export function createWorldModes(host) {
   /** CARDS9: a pack's price at this house's card table - its quality, the player's haggle (the counter's own law). */
   const cardHaggle = () => ({ mercantile: skillValue(playerEntity, SKILLS.Mercantile), personality: playerEntity.stats?.personality == null ? 50 : liveStat(playerEntity, 'personality') });   // the tavern window's own skills hook
   const cardPackHere = () => cardPackPrice(interiorBuilding?.quality ?? 10, cardHaggle());
-  const buyCardPackHere = () => buyCardPack(playerEntity, { quality: interiorBuilding?.quality ?? 10, skills: cardHaggle() });
+  const buyCardPackHere = () => buyPackAsked(playerEntity, { quality: interiorBuilding?.quality ?? 10, skills: cardHaggle() });
   /** CARDS10: the Iliac game closes (a game under way conceded) - the slot emptied first (THE SLOT IS EMPTIED BEFORE THE
    *  OCCUPANT IS TOLD). */
   function closeIliacGame({ concede = true } = {}) {
@@ -1011,7 +1020,7 @@ export function createWorldModes(host) {
     if (id === 'stand') { standFromCardTable(); return; }
     if (id === 'iliac') { openIliacGame(); return; }   // CARDS10: the other game at this table
     if (id === 'gambit') { openGambitGame(); return; }   // KG3: and the third
-    if (id === 'pack') { const r = buyCardPackHere(); say(r.ok ? `You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.` : `A pack costs ${r.price} gold. Your purse is short.`); paintCardGame(); return; }   // CARDS9: the house's packs
+    if (id === 'pack') { whenPackBought(buyCardPackHere(), (r) => { say(r.ok ? `You buy a pack of Iliac Hand cards for ${r.price} gold. Use it from your pack to open it.` : r.text ?? `A pack costs ${r.price} gold. Your purse is short.`); paintCardGame(); }); return; }   // CARDS9: the house's packs
     if (game.remote) {
       // CARDS5: the relay's table - an action is a word to it, and the relay answers with the table; alone, the regulars
       if (id === 'regulars') {
@@ -1091,7 +1100,7 @@ export function createWorldModes(host) {
     if (g.remote) cardStand(g.table);   // CARDS5: up from the relay's table - folded out of turn there if a hand holds him (the game's own table: the seat is already empty)
     const chips = g.session ? g.session.leave(performance.now()) : 0;
     if (!cashOut) { /* a load's road: the table belonged to the game the load threw away - its chips and its book with it */ }
-    else if (chips > 0 && !g.friendly) { addGold(playerEntity, chips); say(`You leave the table with ${chips} gold.`); }
+    else if (chips > 0 && !g.friendly) { addGold(playerEntity, chips, 'wager'); say(`You leave the table with ${chips} gold.`); }
     else if (g.session) say(g.friendly ? 'You leave the friendly game.' : 'You leave the table with nothing.');
     if (cashOut && g.session && !g.friendly) playerEntity.cardRegulars = regularsAfter(playerEntity.cardRegulars, g.key, g.day, g.names, g.stakes, g.session.seats);
     g.hud?.destroy();
@@ -1863,7 +1872,7 @@ export function createWorldModes(host) {
   const decorTool = createDecorTool({
     doc: typeof document !== 'undefined' ? document : null, win: typeof window !== 'undefined' ? window : null,
     canvas, touch: isTouchDevice(), renderer, pool: interiorDecor, names: decorNames,
-    room: () => decorRoomHere(), scanDeps: () => decorScanDepsHere(),
+    room: () => roomRowed(decorRoomHere(), currentInteriorScene), scanDeps: () => decorScanDepsHere(),
     look: () => caravanPaintDoor(),   // WAGONS2: the decorator's painter, in my caravan's room
     base: () => interiorCtx?.base ?? null,   // BASE-HIDE: the room's own furniture, piece by piece
     getGpuMesh, cpuModels, getTexture, uploadRecord, iconUrl: (a, r, dye = null, dyeTarget = null) => loadIcon(a, r, { scale: 1, dye, dyeTarget }),
@@ -3739,7 +3748,7 @@ export function createWorldModes(host) {
   function openYardCounter(kind, regionIndex, tradeMode, name, mapId = 0) {
     const b = yardCounter(kind, regionIndex, name);
     const stock = () => yardStock(kind, {
-      mapId, day: Math.floor(worldMinutes() / 1440), online: isOnlinePage(), priced: !!horseCareRules(),
+      mapId, day: Math.floor(skyMinutes() / 1440), online: isOnlinePage(), priced: !!horseCareRules(),
       owned: (playerEntity.items ?? []).map((it) => it?.horseSeed).filter(Number.isInteger),
     });
     const win = openTradeWindow({ items: tradeMode === 'Sell' ? [] : stock() }, b, tradeMode === 'Sell' ? 'Sell' : 'Buy');
@@ -3961,9 +3970,9 @@ export function createWorldModes(host) {
       // letter in the pack at face value - so the note that once stood
       // here saying there was nowhere to cash one is retired.
       if (proceeds?.kind === 'letterOfCredit') {
-        playerEntity.items.unshift(letterOfCredit(proceeds.amount));
+        goldEarned(playerEntity, proceeds.amount, 'sale');
       } else {
-        addGold(playerEntity, price);
+        addGold(playerEntity, price, 'sale');
       }
       // TransferItem(item, localItems, remoteItems) (:795) took the
       // goods OUT of the player's collection when they were staged -
@@ -4029,12 +4038,11 @@ export function createWorldModes(host) {
           surfacePlayer();
           return false;
         }
-        const pass = identifySpellPass(staged, identifySpell.chance, Math.random);
-        for (const it of pass.identified) it.isIdentified = true;
+        const pass = identifyCast(staged, identifySpell.chance);
         if (pass.spendMagicka) {
           playerEntity.magicka = Math.max(0, (playerEntity.magicka ?? 0) - identifySpell.cost);
         }
-        townTalk?.say?.(identifiedTallyText(pass.successCount, pass.total));
+        if (pass.said) townTalk?.say?.(identifiedTallyText(pass.successCount, pass.total));
         // ...and second, the Mercantile tally below is ConfirmTrade's
         // (:1088), which the spell path never reaches. The paid
         // SERVICE does tally - it goes through ConfirmTrade's own
@@ -4096,7 +4104,7 @@ export function createWorldModes(host) {
     // sold weapon. The lists no longer offer worn gear; this is the
     // belt-and-braces release.
     if (isEquipped(it)) unequipSlot(playerEntity, it.equipSlot);
-    addGold(playerEntity, price);
+    addGold(playerEntity, price, 'sale');
     playerEntity.items.splice(playerEntity.items.indexOf(it), 1);
     landSoldAt(shelf.items, it, shelf === interiorCtx?.shelves?.[0] ? interiorBuilding?.buildingType : null);   // sold goods land on the open shelf (DFU's remoteItems) - STOLEN-GOODS: an honest piece; a stolen one is gone (AUDIT UPDATE II B2)
     setJunk(it, false);   // AUDIT LOOT II C5: sold, its junk mark ends
@@ -4713,34 +4721,8 @@ export function createWorldModes(host) {
       addNote: (text) => questBridge?.notebook?.addNote?.(text),
     };
   }
-  /**
-   * FIELD BUGS 2026-10-04d KNIGHT-HOUSE (the Discord: "Houses earned through Knightly Orders still possibly purchaseable?
-   * ... I don't want to risk my Knight House being bought out from under me"): ONLINE, THE ORDER'S HOUSE IS HELD BY THE
-   * ACCOUNT SERVICE. ReceiveHouse wrote Daggerfall's deed into the save and nothing else, so every other door read the
-   * building as nobody's and sold it from under its knight. The host holds it once the checkpoint carrying the deed has
-   * landed (scenes/world.js - the service reads the deed off the record). A hold refused because the building is another
-   * player's now, or its town keeps another layout, GIVES THE GIFT BACK to the order - the deed, its name, its scene and
-   * the order's flag undone, so the Seneschal gives another - as a claim no longer paid for is given back (onlineHomes.js
-   * buyOnlineHome); the deed's note stays, as Daggerfall's SellHouse leaves it. Any other refusal keeps the deed, held at
-   * the next boot.
-   */
-  function holdGrantedHouse(region, membership, slot) {
-    const mapId = Number(slot.mapId) >>> 0, key = slot.buildingKey;
-    Promise.resolve(host.holdRealmDeed({ region, mapId, buildingKey: key })).then((r) => {
-      if (r?.ok || (r?.error !== 'home-taken' && r?.error !== 'home-layout')) return;
-      // HOUSES-3: the deed given, among the region's three - none when it moved on meanwhile
-      const now = regionDeeds(playerEntity.houses, region).find((d) => d.buildingKey === key && (Number(d.mapId) >>> 0) === mapId);
-      if (!now) return;
-      dropDeed(playerEntity.houses, region, now);
-      membership.flags = (membership.flags ?? 0) & ~HOUSE_FLAG_MASK;
-      removePermanentScene(sceneCache(), interiorSceneName(now.mapId, key));
-      const locId = discoveryLocationId?.();
-      if (locId) undiscoverBuilding(locId, key);
-      townTalk?.say?.(accountRefusalText(r.error));
-      if (r.error === 'home-layout') host.hearHomeLayouts?.();
-      host.saveSoon?.();
-    }).catch((e) => console.error(e));
-  }
+  // an order's house, held by the account service
+  const holdGrantedHouse = createOrderHouseHold({ host, player: () => playerEntity, sceneCache, locationId: () => discoveryLocationId?.(), say: (t) => townTalk?.say?.(t) });
 
   /** DaggerfallInterior.GetSceneName for the interior the player is
    *  standing in. Null when the building has no key - an unkeyed
@@ -5295,17 +5277,18 @@ export function createWorldModes(host) {
    *  its ARCH3D header, a flat's billboard as the room stands it - the one constructor the yards' host builds too. */
   const decorScanDepsHere = () => decorScanDeps({ blocks, arch, getTexture });
   /** DECOR1e: A SOLD HOUSE'S OR SHIP'S PLACED PIECES (the save's - scene cache) go with it, and half of what each
-   *  cost comes back into the account the sale pays into, as removing each would give; said, when there were any. */
-  function decorSold(sceneName, region) {
+   *  cost comes back into the account the sale pays into, as removing each would give; said, when there were any.
+   *  Through a home the record pays it (decorRoomPay.js): `paid` is what it paid, and the page credits nothing. */
+  function decorSold(sceneName, region, paid = null) {
     clearSceneHidden(sceneCache(), sceneName);   // BASE-HIDE: the room's own furniture comes back for its next owner
     const own = takeSceneOwn(sceneCache(), sceneName);   // DECOR2a: Mac - "Back to pack"
     for (const item of own) decorPackGive(item);
     if (own.length) say(ownBackLines(own, decorOwnBackLine));   // DECOR2b: furniture back among "Your things"
     const pieces = takeSceneDecor(sceneCache(), sceneName).filter((p) => !p?.item);   // the owner's own were never bought
-    if (!pieces.length) return 0;
-    const back = decorSaleBack(pieces);
+    if (!pieces.length) return paid ?? 0;
+    const back = paid ?? decorSaleBack(pieces);
     const account = homeAccount(region);
-    if (account && back > 0) account.accountGold += back;
+    if (paid == null && account && back > 0) account.accountGold += back;
     // AUDIT HOME-PRICE E4: the account the half went into, said as it is - online the Empire's (EMPIRE-ACCOUNT)
     say(`Its ${pieces.length} placed piece${pieces.length === 1 ? '' : 's'} went with it: ${goldSum(back)} gold to ${accountWords(goldRegion(playerEntity.bankAccounts, region) !== region)}.`);
     return back;
@@ -5330,11 +5313,11 @@ export function createWorldModes(host) {
   /** SHIPYARDS: A SOLD SHIP'S CABIN goes with her, as a sold house's room does (decorSold's law: the owner's own things
    *  back to the pack, half of what its placed pieces cost into the region's account) - and its scene is let go from the
    *  cache for good, so the next ship of her number (none: a number is a ship's for life) finds nothing. Answers the
-   *  gold the pieces brought back. */
-  function cabinSold(uid, region) {
+   *  gold the pieces brought back, `paid` the record's through a home (decorSold). */
+  function cabinSold(uid, region, paid = null) {
     const name = cabinSceneName(uid);
-    if (!name || !sceneCache().scenes.has(name)) return 0;
-    const back = decorSold(name, region);
+    if (!name || !sceneCache().scenes.has(name)) return paid ?? 0;
+    const back = decorSold(name, region, paid);
     sceneCache().scenes.delete(name);
     sceneCache().permanent.delete(name);
     return back;
@@ -5590,7 +5573,7 @@ export function createWorldModes(host) {
       // owned-but-unresolved house gets no box at all - not a box priced at zero. HOUSES-3: each house of the region
       // this town resolves is an offer, in turn, priced as H3 prices one (AUDIT HOME-PRICE C1: online, the online
       // price's share) - and RESTORE's crossed words beside it: what came through customs is never bought back online.
-      houseOffers: () => townHouses().map(({ deed, summary }) => ({
+      houseOffers: () => townHouses().map(({ deed, summary }) => heldDeedOffer(playerEntity.houses, bankRegion(), deed) ?? ({
         price: deedSellPrice(summary),
         crossed: crossedDeedLines('house', { houses: playerEntity.houses, regionIndex: bankRegion(), player: playerEntity, deed }),
       })),
@@ -5608,9 +5591,9 @@ export function createWorldModes(host) {
         // the i-th house offered here, the deed itself sold.
         const offered = townHouses()[i] ?? null;
         const owned = offered?.summary ?? null;
-        const sell = () => sellHouse(playerEntity.bankAccounts, playerEntity.houses, region,
+        const sell = (paid = null) => sellHouse(playerEntity.bankAccounts, playerEntity.houses, region,
           { meshRadius: owned ? houseMeshRadius(owned) : 0, found: owned !== null, price: deedSellPrice(owned), deed: offered?.deed ?? null }, {   // AUDIT HOME-PRICE C1
-            removePermanentScene: (mapId, k) => { decorSold(interiorSceneName(mapId, k), region); removePermanentScene(sceneCache(), interiorSceneName(mapId, k)); },   // DECOR1e: its placed pieces' half first
+            removePermanentScene: (mapId, k) => { decorSold(interiorSceneName(mapId, k), region, paid); removePermanentScene(sceneCache(), interiorSceneName(mapId, k)); },   // DECOR1e: its placed pieces' half first
             // the deed named the building "<player>'s residence"; selling
             // takes that name back off the map
             undiscoverBuilding: (k) => {
@@ -5622,13 +5605,14 @@ export function createWorldModes(host) {
         // goes first and the deed sells once the service agrees (HOME1's order: credited only once it is gone), or a
         // building sold here stayed held from every buyer; a deed it never held (`no-home`) sells as Daggerfall's
         const slot = offered?.deed;
-        if (host.onlineHomes && owned && realmDeedAt(playerEntity.houses, region, slot?.mapId, owned.buildingKey)) {
-          host.onlineHomes.releaseDeed(slot.mapId, owned.buildingKey)
-            .then((r) => { if (r.ok || r.error === 'no-home') sell(); else townTalk?.say?.(accountRefusalText(r.error)); })
-            .catch((e) => console.error(e));
-          return null;
-        }
-        return sell();
+        const held = host.onlineHomes && owned && realmDeedAt(playerEntity.houses, region, slot?.mapId, owned.buildingKey);
+        const release = (paid) => host.onlineHomes.releaseDeed(slot.mapId, owned.buildingKey)
+          .then((r) => { if (r.ok || r.error === 'no-home') sell(paid); else townTalk?.say?.(accountRefusalText(r.error)); });
+        // through a home the house's decor half is the record's, asked before the sale and said as it paid
+        const back = owned && slot && !slot.crossed ? roomSaleBack(interiorSceneName(slot.mapId, slot.buildingKey)) : null;
+        if (back) back.then((r) => (!r.ok ? townTalk?.say?.(r.text) : held ? release(r.gold) : sell(r.gold))).catch((e) => console.error(e));
+        else if (held) release(null).catch((e) => console.error(e));
+        return back || held ? null : sell();
       },
       // AssignShipToPlayer/SellShip add and drop BOTH of the ship's
       // scenes (:494-495, :502-503) - the exterior is keyed by the
@@ -5637,7 +5621,8 @@ export function createWorldModes(host) {
       // pair is exact rather than half a port.
       sellShip: () => sellShip(playerEntity.bankAccounts, bankRegion(), playerEntity, {
         removePermanentScene: (ship) => {
-          decorSold(interiorSceneName(SHIP_INTERIOR_MAP_IDS[ship], BUILDING_KEY_0), bankRegion());   // DECOR1e: its placed pieces' half first
+          const cabin = interiorSceneName(SHIP_INTERIOR_MAP_IDS[ship], BUILDING_KEY_0);
+          decorSold(cabin, bankRegion(), roomSalePaid(cabin));   // DECOR1e: its placed pieces' half first - through a home, the act's (bankActs.js shipSell)
           removePermanentScene(sceneCache(), worldSceneName(SHIP_COORDS[ship].x, SHIP_COORDS[ship].y));
           removePermanentScene(sceneCache(), interiorSceneName(SHIP_INTERIOR_MAP_IDS[ship], BUILDING_KEY_0));
         },
@@ -5675,7 +5660,7 @@ export function createWorldModes(host) {
       deductGold: (n) => deductGold(playerEntity, n),
       // MARKET-AUDIT: an online payment - the purse and its letters, then `account` - answering the undo of exactly that
       pay: (n, account = null) => payUndoable(playerEntity, n, account),
-      addGold: (n) => addGold(playerEntity, n),
+      addGold: (n) => addGold(playerEntity, n, 'told'),
       wagonGold: () => wagonStack()?.stackCount ?? 0,
       takeWagonGold: (n) => {
         const st = wagonStack();
@@ -6078,8 +6063,7 @@ export function createWorldModes(host) {
           buttons: 'YesNo',
           onYes: () => {
             joinGuild(memberships, guild, ownDate(), store);   // RR1: the store, for a mod's join floor
-            let welcome = new GuildServiceWindow(_welcomeHooks(guild, rows, () => welcome));  welcome = enhancedWindow(welcome, 'guild');   // PORT4: the enhanced skin's face; the classic window unchanged
-            mountServiceWindow(welcome);
+            mountServiceWindow(_welcomeWindow(guild, rows));
           },
         };
       },
@@ -6399,14 +6383,13 @@ export function createWorldModes(host) {
       const summonerId = summonerFactionId ?? b?.factionId ?? 0;
       const summoner = dict?.get(summonerId) ?? null;
       const store = ensureFactionRep(playerEntity, dict);
-      const daedra = daedraForSummoner({
+      // the coven's remembered roll lives on the player, as DFU's PlayerEntity.DaedraSummonIndex/Day do; online it is
+      // the realm's, drawn from its public seed (summonAsk.js)
+      const daedra = summonerPrince(playerEntity, {
         factionId: summonerId,
         factionType: summoner?.type ?? null,
         dayOfYear: dayOfYearFromMinutes(Math.floor(skyMinutes())),   // TIME1: a prince's day is the sky's calendar
         rerollDay: dayOfYearFromMinutes(Math.floor(worldMinutes())),   // TIME1: the coven's re-roll is a stamp - the event clock's day
-        // The coven's remembered roll lives on the player, as DFU's
-        // PlayerEntity.DaedraSummonIndex/Day do.
-        state: playerEntity,
       });
       // DAEDRA1: every box in this flow, through MH1's one walk. %dae
       // is the flow's own (which prince answers is decided here and
@@ -6428,53 +6411,8 @@ export function createWorldModes(host) {
       const byName = listPickerArtLoaded()
         && summonsByName({ factionId: summonerId, factionType: (summoner?.type ?? null), online: sharedClockOn() });
       if (!daedra && !byName) return { rows: box(SUMMON_TEXT.notToday, null, 'This is not a summoning day.') };
-      /** The Yes: the summoning of `called` - the popup's answer (a box, or null once a window is dispatched). */
-      const summon = (called) => {
-        // WeatherManager.IsRaining / IsStorming - thunder is a STORM
-        // and not rain, which is what makes Sheogorath's day distinct
-        // from Sanguine's four.
-        //
-        // AUDIT AT F3: through `world/weather.js` weatherFlags, which is
-        // the ONE derivation of WeatherManager's four public flags from
-        // SetWeather's own switch. This arm used to spell two of them
-        // inline off the weather enum - correct, and a second reading of
-        // a DFU member (ONE DFU MEMBER, ONE EXPORT). AT1 wrote the shared
-        // one for Ambient Text's WeatherKey and its record said this copy
-        // had been folded into it; it had not. It is now.
-        //
-        // AUDIT WAITS S1: read at the Yes, the sky the summoning is made
-        // under - SUMMON-NAME's list can stand open while it turns.
-        const weather = weatherFlags(currentWeather());
-        const r = attemptSummoning({
-          daedra: called,
-          summonerRep: getReputation(store, summonerId),
-          summonerGuildGroup: summoner?.ggroup ?? null,
-          // DAEDRA2 (2026-09-22): GetGoldAmount, which is coins PLUS
-          // letters of credit (PlayerEntity.cs:1313-1316) - because
-          // the PAYMENT four lines below is `deductGold`, which is
-          // DeductGoldAmount and DOES spend letters. Gating on coins
-          // alone turned a character with a 200,000-gold letter away
-          // as too poor from a bill the very next line could settle.
-          // AUDIT 26 F103-F105/F178 named this fault class and fixed
-          // it in banking; this is another of its seams.
-          gold: totalGoldAmount(playerEntity),
-          daedraRep: (fid) => getReputation(store, fid),
-          hasSummoned: (fid) => getFlag(store, fid, FACTION_FLAGS.Summoned),
-          // SUMMON-OFFER (bible/01-Overview/bugs/Field-Bugs-2026-10-14.md): the prince's quest, asked for where DFU asks
-          // (GetQuest, after the roll) and BEFORE the gold is spent or the prince recorded - null where it cannot
-          // be made (a remote site the region does not have: W0C00Y00's palace)
-          offerQuest: (questName) => questBridge?.offerDaedricQuest?.(questName, summonerId) ?? null,
-          ...weather,
-        });
-        if (r.kind === 'poor') {
-          return { rows: [{ text: `The summoning would cost ${r.cost} gold.`, center: true }] };
-        }
-        // SUMMON-OFFER: he answered and has no quest that can be made here - nothing spent, nothing recorded, and
-        // said (DFU took the gold, set the flag and showed nothing)
-        if (r.kind === 'noQuest') return { rows: [{ text: noQuestText(r.daedra), center: true }] };
-        // The gold is not refunded on a failure: you paid for the
-        // summoning, not for the prince turning up.
-        deductGold(playerEntity, r.cost);
+      /** A paid answer `r`, the page's or the realm's: its words and windows (a box, or null once a window is up). */
+      const outcome = (r) => {
         surfacePlayer();
         if (r.kind === 'failed') {
           // IF: a coven's failure spawns daedric foes ON YOU -
@@ -6537,6 +6475,18 @@ export function createWorldModes(host) {
         mountBoxes();
         return null;
       };
+      /** The Yes: the summoning of `called` - the popup's answer (a box, or null once a window is dispatched). */
+      const summon = (called) => summonCalled(playerEntity, {
+        t: summonerId,
+        store,
+        guildGroup: summoner?.ggroup ?? null,
+        // the prince's quest, asked for before the gold is spent: null where it cannot be made here
+        offerQuest: (questName) => questBridge?.offerDaedricQuest?.(questName, summonerId) ?? null,
+        weather: () => weatherFlags(currentWeather()),   // read at the Yes: the by-name list can stand open while the sky turns
+        outcome,
+        mount: mountServiceWindow,
+        close: closeSpellWindow,
+      }, called);
       if (byName) {
         // SUMMON-NAME: the sixteen by name, then DFU's question about the one named - a flow, whose boxes take a list.
         // AUDIT WAITS S4: the question is record 481's own words from its second sentence - cut from the raw record and
@@ -6588,9 +6538,9 @@ export function createWorldModes(host) {
         playerName: playerEntity.name ?? '',
         regionName: dir?.regionName ?? '',
       });
-      claimHouse(kept);
+      if (host.holdRealmDeed && given) holdGrantedHouse(region, kept, given, dir?.locationName ?? '');   // HOUSES-3: the deed given, one of the region's three
+      else claimHouse(kept);
       surfacePlayer();
-      if (host.holdRealmDeed && given) holdGrantedHouse(region, kept, given);   // HOUSES-3: the deed given, one of the region's three
       return { rows: rows?.(decision.textId) ?? [{ text: 'I have a house for you.', center: true }] };
     }
     if (destination === 'guildServiceTeleport') {
@@ -6669,15 +6619,14 @@ export function createWorldModes(host) {
         spells: () => (playerEntity.spells ??= []),
         entity: playerEntity,
         castCost: (sp) => calculateCastCost(sp, playerEntity).sp,
+        offerCost: (sp) => offerCastCost(sp, playerEntity),
         offered: () => [...sbi.values(), ...(isOnlinePage() ? [resurrectionSpell(), sharedCartographySpell()] : []), ...signatureOffers(playerEntity)],   // RESURRECT1: online, the ready-made Resurrection is on the shelf; PARTY-MAP: and Shared Cartography beside it; SCHOOLS3: and my awake path's signature spell, to me alone
         buildingQuality: () => b?.quality ?? 0,
         priceFactor: () => bookFactor,   // CHAP3c: the hall's chapter's band on a spell's price
+        hall: () => (guild ? hallKeyOf(guild) : null),
         shopName: () => b?.name ?? '',
-        skills: () => ({
-          mercantile: skillValue(playerEntity, SKILLS.Mercantile),
-          personality: playerEntity.stats?.personality == null ? 50 : liveStat(playerEntity, 'personality'),
-        }),
-        classicMinutes: () => Math.floor(skyMinutes()),   // TIME1: the spellbook reads the calendar (the Witches Festival) - the sky's
+        skills: () => shopSkills(playerEntity),
+        classicMinutes: shopMinutes,   // the calendar (the Witches Festival): the sky's, as the spellBuy act reads it
         rows,
         onClose: () => closeSpellWindow(bookWin),
       }, { buyMode: true });
@@ -6708,6 +6657,7 @@ export function createWorldModes(host) {
         entity: playerEntity,
         rows,
         priceFactor: () => makerFactor,   // CHAP3c: the hall's chapter's band on a spell's making
+        hall: () => (guild ? hallKeyOf(guild) : null),
         onClose: () => closeSpellWindow(makerWin),
       });  makerWin = enhancedWindow(makerWin, 'spellMaker');   // PORT4: the enhanced skin's face; the classic window unchanged
       mountServiceWindow(makerWin);
@@ -6791,16 +6741,14 @@ export function createWorldModes(host) {
     return flow;
   }
 
-  /** ConfirmJoinGuild's welcome box (:527-541): a fresh click-anywhere
-   *  box over the popup, which the port shows as its own one-box
-   *  window since the popup underneath has already closed. */
-  const _welcomeHooks = (guild, rows, self) => ({
-    member: () => true,
-    service: () => null,
-    rows,
-    steps: () => [{ textId: guild.text.welcome, clickAnywhere: true, closesWindow: true }],
-    onClose: () => closeSpellWindow(self()),
-  });
+  /** ConfirmJoinGuild's welcome box (DaggerfallGuildServicePopupWindow.cs:535-538): one plain click-anywhere
+   *  message box. The popup has already closed (:502), so no guild panel stands behind the welcome. The rows
+   *  are read after the join, so %lev names the new rank. */
+  const _welcomeWindow = (guild, rows) => {
+    let welcomeWindow = null;
+    welcomeWindow = new ServiceFlowWindow([{ rows: rows(guild.text.welcome) }], { onClose: () => closeSpellWindow(welcomeWindow) });
+    return welcomeWindow;
+  };
 
   // ---- R1/D7: THE REPAIR SERVICE. R1 shipped it over the
   // keyed-window idiom and said what that cost: transactions concluded
@@ -7928,32 +7876,12 @@ export function createWorldModes(host) {
           if (!picked) return lockHost.frontDoor({ lock: lockValue, skill: lockpick, key: `front:${locId ?? 0}:${bd.buildingKey}`, enter: () => activateStaticDoor(hit, entries, false, { homeAsked, picked: true }).catch((e) => console.error(e)) });
           isBrokenIn = true;   // :557 - the pick raises THIS and never buildingUnlocked
         }
-        // ROAD-B - THE FIRST BASH ARM (:570-583). "Classic makes a roll
-        // whether it is locked or not", and DFU's comment is the law:
-        // the roll is `Dice100.FailedRoll(25 - buildingLockValue)`, so
-        // the bash OPENS on a success of that chance and a FAILURE ends
-        // the activation here. A quality-50 building (lock 25) can
-        // never be bashed open at all; a hovel (lock 0) opens one time
-        // in four. `!buildingUnlocked` is `!opened`: a door already
-        // standing open is not bashed, it is walked through - that is
-        // the SECOND arm, below.
-        //
-        // And the crime is only levied when someone NOTICES: a nested
-        // Dice100.SuccessRoll(10) inside the failure. Nine failed bashes
-        // in ten cost nothing at all, which is why bashing a door is a
-        // real, if stupid, way into a house.
-        if (isBash && !opened) {
-          if (!dice100(25 - lockValue, Math.random())) {   // Dice100.FailedRoll(25 - lock)
-            if (dice100(10, Math.random())) {
-              setCrimeCommitted(playerEntity, CRIMES.Attempted_Breaking_And_Entering);   // PT1: the ONE crime write
-              host.spawnCityGuards?.(true);
-            }
-            return true;   // :582 - the failed bash consumes the swing and does NOT enter
-          }
-          // A successful bash IS the way in; `opened` stays false so
-          // the greeting below reads it exactly as DFU's
-          // buildingUnlocked does (isBrokenIn is already true).
-        }
+        // ROAD-B - THE TWO BASH ARMS (:570-583, :621-627), scenes/doorBash.js's: `FailedRoll(25 - buildingLockValue)` on a
+        // door not standing open, a failure ending the swing and noticed one time in ten (the attempt); a door that gave or
+        // stood open noticed one time in ten too (the full crime), but not behind a shop's quality box, which defers it.
+        // The server rolls both where it holds the law and runs the street. A successful bash IS the way in;
+        // `opened` stays false so the greeting below reads it as DFU's buildingUnlocked (isBrokenIn is already true).
+        if (isBash && !(await doorBash({ lock: lockValue, opened, shop: isShop(bd.buildingType), mark: `${locId ?? 0}:${bd.buildingKey}`, noticed: (c) => { setCrimeCommitted(playerEntity, c); host.spawnCityGuards?.(true); } }))) return true;   // :582 - the failed bash consumes the swing and does NOT enter; PT1: the ONE crime write
         // BG1: the greeting (:585-628). `buildingGreetingsEnabled` is a
         // DFU static defaulted TRUE, not a settings key, so it is a
         // named constant rather than an invented registry entry.
@@ -7997,20 +7925,6 @@ export function createWorldModes(host) {
           // GetInt 1..10 (SettingsManager :494). The default hudText
           // delay is not this law's.
           if (lines.length && how === 'hud') for (const l of lines) townTalk?.say?.(l, getInt('GUI', 'ShopQualityHUDDelay', 1, 10));
-        }
-        // ROAD-B - THE SECOND BASH ARM (:621-627). "Bashing open an
-        // unlocked door potentially alerts the guards": a flat 10%, no
-        // lock term, and the crime is the full Breaking_And_Entering
-        // rather than the attempt - the door DID open. It sits INSIDE
-        // DFU's `if (hitBuilding && buildingGreetingsEnabled)` block
-        // and AFTER the deferred-messagebox return, so a bash that
-        // raised a greeting popup skips the roll entirely (the return
-        // above is that same return) and only a bash that showed no box
-        // - or showed the HUD line - can be noticed. Ported where C#
-        // has it rather than where it reads more sensibly.
-        if (isBash && dice100(10, Math.random())) {
-          setCrimeCommitted(playerEntity, CRIMES.Breaking_And_Entering);
-          host.spawnCityGuards?.(true);
         }
       }
     }
@@ -8640,7 +8554,7 @@ export function createWorldModes(host) {
         // HOME1: an ONLINE home keeps its room - its owner and whoever they let in stand in it together, and its
         // cupboards are never the room's (the owner's are their storage, a visitor's are shut - the container arm).
         const owned = !!privateVisitRoom || b?.buildingType === BUILDING_TYPES.Ship || (!interiorHome && houseOwnedAt(b, b?.buildingKey));
-        _intShared = mintInteriorShared(interiorLocationKey(questSceneCtx?.()?.mapId ?? 0, b?.buildingKey ?? 0, visitLayoutNow()), { owned, home: !!interiorHome, net: { selfId: () => host.selfId?.() ?? null, seat: () => host.roomHost?.() ?? null, now: () => performance.now(), wallNow: () => (sharedClockOn() ? wallMsForClassicMinutes(worldMinutes()) : null), send: (d) => host.onActions?.(d), say: (t) => setMidScreenText(t), claimed: () => host.onLootClaimed?.(), entity: () => playerEntity, carried: () => carriedPieces(playerEntity) } });   // WD3 (AUDIT WD3 B3): the room of the building in its layout   // AUDIT WORLD6a A1: the bag from the one mint, its key spelled as the pure half reads it   // OUTDOOR-LOOT: and the host's wiring - the act path, the SHARED clock (R-3), the seat, the player's hands - for the cupboards' room law
+        _intShared = mintInteriorShared(interiorLocationKey(questSceneCtx?.()?.mapId ?? 0, b?.buildingKey ?? 0, visitLayoutNow()), { owned, home: !!interiorHome, net: { selfId: () => host.selfId?.() ?? null, seat: () => host.roomHost?.() ?? null, now: () => performance.now(), wallNow: () => (sharedClockOn() ? wallMsForClassicMinutes(worldMinutes()) : null), send: (d) => host.onActions?.(d), say: (t) => setMidScreenText(t), claimed: () => host.onLootClaimed?.(), entity: () => playerEntity, carried: () => carriedPieces(playerEntity) } }, b);   // WD3 (AUDIT WD3 B3): the room of the building in its layout   // AUDIT WORLD6a A1: the bag from the one mint, its key spelled as the pure half reads it   // OUTDOOR-LOOT: and the host's wiring - the act path, the SHARED clock (R-3), the seat, the player's hands - for the cupboards' room law
         interiorLootAside(ctx, _intShared);   // OUTDOOR-LOOT: a list a stranger's cupboard was built with is no one's word (again after the cache restore below)
         const key = _intShared.locationKey;
         if (key) ctx.actions.onChanged = (recs) => host.onActions?.({ k: key, a: recs });
@@ -8998,7 +8912,7 @@ export function createWorldModes(host) {
               loot: { items: () => c.items, storage: !privateProperty, stolenFrom: before },   // SHIP-STORE: an owned house's or ship's cupboard is the player's storage, two-way; STOLEN-GOODS: a stranger's is a theft, each take of theirs marked as it lands
               onClose: () => {
                 if (!privateProperty) return;
-                const out = privatePropertyTheft({
+                const out = cupboardTheft(playerEntity, host, {
                   basket: theftBasket(before, c.items ?? []),
                   pickpocketSkill: skillValue(playerEntity, SKILLS.Pickpocket),
                   shopQuality: b?.quality ?? 0,
@@ -9629,7 +9543,7 @@ export function createWorldModes(host) {
           // fell through to host.onlineRespawn.
           legacyWillRise: () => host.legacyWillRise?.() ?? false,   // BAL4: the dungeon's death screen asks it - an offline rise states its loss
           onlineRespawn: () => {
-            const isPrivateersHold = isStartDungeon(dfLocation);
+            const isPrivateersHold = risesInStartDungeon(dfLocation, host.dungeonOnline?.() ?? false);
             // AUDIT LEGACY B5: an offline death Project Legacy will raise is a respawn too - here, at the start marker,
             // never a city or temple a fresh character has not walked to (D-ONLINE2's own reason)
             const legacyRise = host.legacyWillRise?.() ?? false;
@@ -13175,7 +13089,7 @@ export function createWorldModes(host) {
         selectedIndex: lastCreateItemIndex(),
         onPick: (i) => {
           setLastCreateItemIndex(i);   // the static, updated in ItemPicker_OnItemPicked (:113)
-          const made = grantCreatedItem(playerEntity, i, {
+          const made = conjurePicked(playerEntity, i, {
             gender: playerEntity.gender ?? 'male',
             nowMinutes: Math.floor(ownMinutes()),
             rounds: rounds ?? 0,

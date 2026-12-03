@@ -55,12 +55,13 @@ import {
   errandOnWorld,
   errandWorldMinute,
   errandStep,
-  errandHaul,
+  isVenture,
   deliverHaul,
   errandHaulWords,
   errandWords,
   errandLeftWords,
 } from './revenantErrands.js'; // RVN-ERRAND: one abroad
+import { errandBook, errandCall, errandHaulNow } from './errandServed.js'; // its booking and its haul, the home's where one decides them
 import { swornArtStep, swornMendStep, forgetSwornArt } from './revenantArts.js'; // RVN-ARTS: its art, for me
 import { playerDoor } from '../playerDoor.js'; // RVN-ARTS: the scene its art reaches through
 import {
@@ -282,7 +283,7 @@ export function releaseRevenant(id) {
 function handBack(items) {
   _player.items ??= [];
   for (const it of items) {
-    if (isGoldPieces(it)) addGoldPieces(_player, it.stackCount ?? 1);
+    if (isGoldPieces(it)) addGoldPieces(_player, it.stackCount ?? 1, 'told');
     else addItem(_player.items, it);
   }
 }
@@ -331,6 +332,7 @@ export function sendOnErrand(
     c.until = null;
     c.rested = false;
   });
+  errandBook(id, e, errandAdopt(id, e.at));
   _errandClock ??= { own: ownMinutes(), raised: raisedMinutes() }; // AUDIT RVN F1: the clock read from its first minute, a raise before the next wake charged as one
   forgetSwornMember(id);
   const p = errandPlace(place);
@@ -346,11 +348,27 @@ export function sendOnErrand(
   ); // its own leaving words, the errand's card
   return null;
 }
+/** The booking its home answered taken onto errand The AT command has been deprecated. Please use schtasks.exe instead.
+
+The binding handle is invalid. of sworn one uid=197610(Mcdoodle) gid=197121 groups=197121: its id, the world's minute it is due, and
+ *  the place and venture the home holds. */
+const errandAdopt = (id, at) => (s, due, pl, v) =>
+  revenantCompanionUpdate(_player, id, (c) => {
+    if (c.state !== 'errand' || c.errand?.at !== at) return;
+    c.errand = {
+      ...c.errand,
+      hid: s,
+      due,
+      ...(errandPlace(pl) ? { place: pl } : {}),
+      ...(isVenture(v) ? { venture: v } : {}),
+    };
+  });
 /** RECALLED before its errand is done: back at once with nothing, and worn from the road - resting a rest's length
  *  (AUDIT RVN F8: a recall that cost nothing re-rolled an errand's seed for free). Answers whether it was abroad. */
 export function recallFromErrand(id, now = Math.floor(ownMinutes())) {
   const r = revenantRecord(_player, id);
   if (!r?.sworn || stateOf(r) !== 'errand') return false;
+  errandCall(id);
   revenantCompanionUpdate(_player, id, (c) => {
     c.state = 'resting';
     c.errand = null;
@@ -369,7 +387,8 @@ export function returnFromErrand(id, now) {
   const r = revenantRecord(_player, id);
   const e = r?.companion?.errand;
   if (!_player || !r?.sworn || stateOf(r) !== 'errand' || !e) return null;
-  const haul = errandHaul(r, e, { level: _player.level ?? 1 });
+  const haul = errandHaulNow(r, e, _player.level ?? 1, errandAdopt(id, e.at));
+  if (haul === undefined) return null; // the home is asked: it stays abroad till the haul is answered
   const was = rvnStarsOf(r).level;
   revenantCompanionUpdate(_player, id, (c) => {
     c.errand = null;

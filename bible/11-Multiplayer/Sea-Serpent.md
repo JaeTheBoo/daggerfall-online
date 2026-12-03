@@ -75,6 +75,12 @@ deals from a hand's purse (`SERPENT_HAND_REF`) within `SERPENT_HAND_REACH_M`: it
 the serpent's segment boxes on the hand's machine. The relay also judges each blow on the captain's pose and keeps its
 own hull count (`src/net/bossRef.js`, `src/net/bossBody.js`), measuring until staff enforce it.
 
+**A hand's blows under the game server.** Under the relay setting `BOSS_BLOWS` at `server`, a hand's shaft or spell
+goes out alone and is rolled by the game server on the hand's own record (`server/src/serpentBlows.js`). The hand's
+purse then takes that number. A ship's balls go out named, each volley by her ship of the record, her side, the
+load and the captain's stars, and the game server rolls them by the sea fight's law (`game-server/src/bossGuns.js`).
+The ship's purse then takes that number. A gathered sum lands nothing.
+
 **The kill.** A fighter earns as a dealer at `SERPENT_RECEIPT_SHARE` of its own share, as a stander at
 `SERPENT_PART_SHARE` dealt or `SERPENT_STOOD_SHARE` of the fight within `SERPENT_STAND_R`. A dealer's party members who
 came and earned nothing get a stander's receipt from the hub. The receipt is `l1` (`src/net/serpent/serpentReceipt.js`),

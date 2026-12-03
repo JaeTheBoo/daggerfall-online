@@ -38,8 +38,8 @@
   {
     "name": "AUDIT-SCHOOLS-L3-F1-the-arc-share-dropped",
     "file": "src/systems/arcanePowers.js",
-    "old": "const arcOn = (f, amount, spell) =>\n  hurt(f, Math.floor(amount * elementShare(f.entity, ELEMENT_NAMES[spell?.element] ?? 'magic')));",
-    "new": "const arcOn = (f, amount, spell) => hurt(f, Math.floor(amount));",
+    "old": "const arcOn = (acts, f, amount, spell) =>\n  acts.hurt(f, Math.floor(amount * elementShare(f.entity, ELEMENT_NAMES[spell?.element] ?? 'magic')));",
+    "new": "const arcOn = (acts, f, amount, spell) => acts.hurt(f, Math.floor(amount));",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-M3-foresight-never-asked",
     "file": "src/characters/playerEntity.js",
-    "old": "    if (_foeBlow() && playerBlowEvaded(entity)) return false;",
-    "new": "    void playerBlowEvaded;",
+    "old": "    const evaded = _foeBlow() ? playerBlowEvaded(entity) : null;",
+    "new": "    const evaded = null;",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -137,8 +137,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-M3-foresight-after-the-modifiers",
     "file": "src/characters/playerEntity.js",
-    "old": "    if (_foeBlow() && playerBlowEvaded(entity)) return false;   // AUDIT SCHOOLS L1 M3: before any modifier spends a charge\n    dmg = playerDamageMods(entity, dmg);",
-    "new": "    dmg = playerDamageMods(entity, dmg);\n    if (_foeBlow() && playerBlowEvaded(entity)) return false;",
+    "old": "    const evaded = _foeBlow() ? playerBlowEvaded(entity) : null;   // AUDIT SCHOOLS L1 M3: before any modifier spends a charge\n    if (evaded) {\n      if (seen) seen.evade = evaded;\n      return false;\n    }\n    dmg = playerDamageMods(entity, dmg, seen?.kept);",
+    "new": "    dmg = playerDamageMods(entity, dmg, seen?.kept);\n    const evaded = _foeBlow() ? playerBlowEvaded(entity) : null;\n    if (evaded) {\n      if (seen) seen.evade = evaded;\n      return false;\n    }",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -146,8 +146,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-M3-foresight-at-or-under",
     "file": "src/systems/arcanePowers.js",
-    "old": "  if (!(_rand() < mentorPowerScale(entity) / N.foresight.oneIn)) return false;",
-    "new": "  if (!(_rand() <= mentorPowerScale(entity) / N.foresight.oneIn)) return false;",
+    "old": "  if (!(doorRoll(ARCANE_POWERS, _rand) < mentorPowerScale(entity) / N.foresight.oneIn)) return false;",
+    "new": "  if (!(doorRoll(ARCANE_POWERS, _rand) <= mentorPowerScale(entity) / N.foresight.oneIn)) return false;",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -200,8 +200,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-M5-beguile-any-pacify",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) manaMine(caster, paid * k);",
-    "new": "      if (r.pacify) manaMine(caster, paid * k);",
+    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) acts.mana(caster, paid * k);",
+    "new": "      if (r.pacify) acts.mana(caster, paid * k);",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -209,8 +209,8 @@
   {
     "name": "AUDIT-SCHOOLS-L1-M5-beguile-a-foe-with-no-ai",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) manaMine(caster, paid * k);",
-    "new": "      if (r.pacify && foe?.ai?.isHostile !== false) manaMine(caster, paid * k);",
+    "old": "      if (r.pacify && foe?.ai && foe.ai.isHostile !== false) acts.mana(caster, paid * k);",
+    "new": "      if (r.pacify && foe?.ai?.isHostile !== false) acts.mana(caster, paid * k);",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -389,8 +389,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-M4-blood-boil-a-corpse",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0 && target.health > 0 && share(target) < N.bloodBoil.below) hurt(foe, Math.round(landed * k));",
-    "new": "      if (landed > 0 && share(target) < N.bloodBoil.below) hurt(foe, Math.round(landed * k));",
+    "old": "      if (landed > 0 && target.health > 0 && share(target) < N.bloodBoil.below) acts.hurt(foe, Math.round(landed * k));",
+    "new": "      if (landed > 0 && share(target) < N.bloodBoil.below) acts.hurt(foe, Math.round(landed * k));",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -407,8 +407,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-M4-shadow-on-a-save",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0) castOnMe(selfBundle(spellName('shadowcaster'), 24, 0, N.shadowBolt.rounds));",
-    "new": "      castOnMe(selfBundle(spellName('shadowcaster'), 24, 0, N.shadowBolt.rounds));",
+    "old": "      if (landed > 0) acts.onMe('shadowcaster');",
+    "new": "      acts.onMe('shadowcaster');",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -416,8 +416,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-M4-aegis-on-a-save",
     "file": "src/systems/arcanePowers.js",
-    "old": "      if (landed > 0)\n        castOnMe(\n          selfBundle(spellName('battlemage'), 35, 255, N.aegisBolt.rounds, {\n            magnitude: Math.max(\n              1,\n              Math.round(\n                k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n              ),\n            ),\n          }),\n        );",
-    "new": "      castOnMe(\n        selfBundle(spellName('battlemage'), 35, 255, N.aegisBolt.rounds, {\n          magnitude: Math.max(\n            1,\n            Math.round(\n              k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n            ),\n          ),\n        }),\n      );",
+    "old": "      if (landed > 0)\n        acts.onMe(\n          'battlemage',\n          Math.max(\n            1,\n            Math.round(\n              k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100)),\n            ),\n          ),\n        );",
+    "new": "      acts.onMe(\n        'battlemage',\n        Math.max(\n          1,\n          Math.round(k * Math.min(landed * N.aegisBolt.times, Math.round((caster.maxHealth * N.aegisBolt.most) / 100))),\n        ),\n      );",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -733,8 +733,8 @@
   {
     "name": "AUDIT-SCHOOLS-L4-M1-the-first-of-several-asked",
     "file": "src/scenes/shared.js",
-    "old": "if (open.length > 1) ask(pathsOpenRows(open, { growth: isEnhanced() })",
-    "new": "if (false) ask(pathsOpenRows(open, { growth: isEnhanced() })",
+    "old": "if (open.length > 1) { marked(); ask(pathsOpenRows(open, { growth: isEnhanced() })",
+    "new": "if (false) { marked(); ask(pathsOpenRows(open, { growth: isEnhanced() })",
     "tests": [
       "test/systems/audit_schools.test.js"
     ],
@@ -752,8 +752,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-the-ask-every-pass",
     "file": "src/scenes/shared.js",
-    "old": "      entity.pathPrompted = true;\n      const open = pathChoices(entity);",
-    "new": "      const open = pathChoices(entity);",
+    "old": "const marked = () => { entity.pathPrompted = true; };",
+    "new": "const marked = () => {};",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -761,8 +761,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-the-asks-yes-chooses-nothing",
     "file": "src/scenes/shared.js",
-    "old": "        () => { const r = choosePath(entity, path.id);",
-    "new": "        () => { const r = { ok: false, text: '' };",
+    "old": "doAct(entity, 'arcanePath', { id: path.id })",
+    "new": "Promise.resolve({ ok: false, text: '' })",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -798,8 +798,8 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-the-classic-yes-chooses-nothing",
     "file": "src/ui/charsheet.js",
-    "old": "      onYes: () => { const r = choosePath(e, p.id); if (r.ok) computeEntityMods(e); this.notice = r.text; this.noticeOk = r.ok; },",
-    "new": "      onYes: () => {},",
+    "old": "onYes: () => this._act(e, 'arcanePath', { id: p.id }),",
+    "new": "onYes: () => {},",
     "tests": [
       "test/systems/audit_schools.test.js"
     ]
@@ -827,7 +827,7 @@
   {
     "name": "AUDIT-SCHOOLS-L5-H3-choose-chooses-nothing",
     "file": "src/ui/growth/specGuide.js",
-    "old": "askCard(p.ask(), () => { _note = p.choose().text; _noteFresh = true; _open = p.id; rerender(); })",
+    "old": "askCard(p.ask(), () => askAct(`choose:${p.id}`, rerender, (o) => p.choose(o), () => { _open = p.id; }))",
     "new": "askCard(p.ask(), () => { rerender(); })",
     "tests": [
       "test/systems/audit_schools.test.js"

@@ -58,6 +58,17 @@ lost its seat waits for its player to take it back.
 arrows, mount, torch, seat and concealment, so a peer looks as they play. Names and badges are drawn over heads within
 `NAME_RANGE`.
 
+In a crowd a frame names the nearest `NAMES_SHOWN` (40) players in range. My party, my foe, a friend, a player with a
+PvP skull or bar and the player I look at are always named (`nearestNames`). A name shown the frame before holds its
+place against one a little nearer. A label's text size is in whole pixels (`src/ui/nameLayer.js`). A step of the size,
+and each label, costs the browser a layout (`test/net/namecap.test.js`).
+
+A crowd met all at once comes onto the screen a few players a frame, the nearest first
+(`src/net/peer/peerArrival.js` `ARRIVALS_A_FRAME`, 8), so no one frame builds every figure. A player not yet let in
+stands nowhere on this screen, as one past the draw distance does. A frame with no more newcomers than the count lets
+every one in at once. The range's cut passes its list through this door, with the cut on or off
+(`src/net/peer/peerRange.js`, `test/net/peer/peerarrival.test.js`).
+
 ### A room's memory and its foes
 
 Each world room has a host, chosen by the relay (`{t:'host'}`). The host:
@@ -79,6 +90,8 @@ A room's container is one base list for everyone, rolled on dice seeded by the c
 (`src/systems/roomLoot.js` `roomContainerName`), with each player's own Luck and Renown rolled as a personal bonus over
 it. Takes are claims by place, judged first come by the owner (`judgeRoomClaim`). A foe's body in the street or a
 building is its spawner's; others read and claim it by place (`src/net/bodyLoot.js`, `src/scenes/bodyLootHost.js`).
+In a dungeon the game server runs, the server is the owner: it mints the terms, rolls each player's bonus and judges
+every take (`bible/11-Multiplayer/Server-Combat.md`, Loot).
 
 ### Time, rest and death
 
@@ -86,7 +99,8 @@ The clock and the day's weather are the world's, from the relay's clock (`shared
 `bible/06-Systems/Online-Time-Arc.md`). A rest waits for nothing online (`bible/06-Systems/Online-Waits.md`). A death
 online respawns the player at the nearest fitting safe place - a temple, a town, a graveyard, or a dungeon's door - with
 part of their health back (`src/systems/deathRespawn.js`), and costs a tenth of the gold carried
-(`src/systems/deathPenalty.js`).
+(`src/systems/deathPenalty.js`). Where the character's home holds the rules, the home takes that tenth when the game
+server calls the death, and the page shows it (`bible/11-Multiplayer/Server-Character.md`, A death's toll).
 
 ### Homes
 
@@ -150,8 +164,8 @@ DFU has no multiplayer. Where online play changes a single-player law: death res
 - `src/net/oneSeat.js` - one seat per account and per browser
 - `src/net/cellTree.js` - the cell quadtree the Worker maps cells onto
 - `src/systems/roomLoot.js`, `src/scenes/roomLootHost.js`, `src/net/bodyLoot.js` - shared loot
-- `src/systems/dungeon/dungeonRespawn.js` - respawn times
-- `src/systems/deathRespawn.js`, `src/systems/deathPenalty.js` - the online death
+- `src/systems/dungeon/dungeonRespawn.js` - respawn times, and the foes' sweep the room's host and the game server share
+- `src/systems/deathRespawn.js`, `src/systems/deathPenalty.js`, `src/net/realm/deathToll.js` - the online death
 - `src/net/homeLaw.js`, `src/net/decorLaw.js`, `src/net/hallLaw.js` - homes, decor, guild halls
 - `src/scenes/homeYards.js`, `src/systems/decor/decorPlacer.js` - a yard's lot and height, a picture hung on a wall
 - `server/src/index.js` - the Worker and the `Room` Durable Object

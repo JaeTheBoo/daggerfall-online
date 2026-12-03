@@ -564,6 +564,7 @@ test('H3 hosts: the three stubbed producers are producing', () => {
   // and a Yes has to actually sell
   assert.match(bw, /\[TRANSACTION_RESULT\.SELL_HOUSE_OFFER\]: \(\) => this\.hooks\.sellHouse/,
     'accepting the house offer does not sell the house');
-  assert.match(bw, /\[TRANSACTION_RESULT\.SELL_SHIP_OFFER\]: \(\) => this\.hooks\.sellShip/,
+  // through a realm's home the sale is asked of the server first, and the same hook sells it on the yes
+  assert.match(bw, /\[TRANSACTION_RESULT\.SELL_SHIP_OFFER\]: \(\) =>[\s\S]{0,240}?this\.hooks\.sellShip\?\.\(\)\)/,
     'accepting the ship offer does not sell the ship');
 });

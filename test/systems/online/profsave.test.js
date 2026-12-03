@@ -75,8 +75,8 @@ test('PROF-SAVE the host: every professions act that changes the save asks saveS
     assert.ok(at > 0, `${name} stands`);
     return w.slice(at, w.indexOf('\n  };\n', at));
   };
-  assert.match(w, /\n {2}const saveSoon = createSaveSoon\(\);\n/);
-  assert.ok(w.indexOf('const saveSoon = createSaveSoon();') < w.indexOf('  const profMint = ('), 'declared before the first act that asks it');
+  assert.match(w, /\n {2}const saveSoon = bossSaves\(createSaveSoon\(\)\);\n/);   // a boss fight's drink asks it too (gate/gateCourt.js bossSaves)
+  assert.ok(w.indexOf('const saveSoon = bossSaves(createSaveSoon());') < w.indexOf('  const profMint = ('), 'declared before the first act that asks it');
   assert.match(body('profMint'), /if \(got\) \{ townTalk\.say\([^\n]*\); saveSoon\.changed\(\); \}/, 'a withdrawal that took something');
   assert.match(body('profMintCraft'), /if \(kept\?\.fee > 0\) \{ deductGold\(playerEntity, Math\.min\(kept\.fee, totalGoldAmount\(playerEntity\)\)\); saveSoon\.changed\(\); \}/, 'a kept craft\'s fee');
   assert.match(body('profMintCraft'), /if \(pieces\.length\) \{ townTalk\.say\(craftedText\(pieces\)\); saveSoon\.changed\(\); \}/, 'a craft\'s pieces');
@@ -84,7 +84,7 @@ test('PROF-SAVE the host: every professions act that changes the save asks saveS
   assert.match(body('marketTake'), /list\.splice\(i, 1\);\n {4}saveSoon\.changed\(\);\n {4}return true;/, 'a piece listed away');
   assert.match(body('marketDrop'), /list\.splice\(i, 1\);\n {6}saveSoon\.changed\(\);\n {4}\}/, 'a piece a settled listing took');
   assert.match(body('marketPutBack'), /addItem\(\(playerEntity\.items \?\?= \[\]\), item, 'back'\);\n {4}saveSoon\.changed\(\);$/, 'a piece put back');
-  assert.match(w, /if \(f\.fee > 0\) \{ deductGold\(playerEntity, f\.fee\); saveSoon\.changed\(\); \}\n {10}const out = smeltRecipe/, 'a smelt\'s fee');
+  assert.match(w, /if \(f\.fee > 0 && !press\.home\) \{ deductGold\(playerEntity, f\.fee\); saveSoon\.changed\(\); \}\n {10}const out = smeltRecipe/, 'a smelt\'s fee');
   const built = w.indexOf('  const onlineCheckpoint = ({ sink = null } = {}) => {');   // AUDIT PRE-MERGE 1003 O10: a caller's realm sink
   const handed = w.indexOf('  saveSoon.ready(() => onlineCheckpoint());');
   // FIELD BUGS 29h (BOOT-HIDE): handed in with the checkpoint's other doors, where what it reads (the duel's last) exists

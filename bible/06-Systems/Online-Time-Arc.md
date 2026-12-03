@@ -13,7 +13,7 @@ Offline there is one clock, DFU's `TimeScale` 12.
 | Clock | Rate online | Moved by | Read by |
 |---|---|---|---|
 | The sky | `TimeScale` 24: a day each real hour | nobody; a function of wall time | the hour, the date, the moons, light, the season, holidays, opening hours, night spawns, a quest's hour window, the date the menus show |
-| The event clock | `TimeScale` 12: a day each two real hours | nobody; a function of wall time | what the world schedules, stocks, prices and meters for everyone: gates, raids, prices, shelves, faction powers, daily caps, weather rolls, time away |
+| The event clock | `TimeScale` 12: a day each two real hours | nobody; a function of wall time | what the world schedules, stocks, prices and meters for everyone: gates, raids, prices, shelves, faction powers, daily caps, weather rolls, time away, a save's world minute, which a home's checkpoint keeps no later than the realm's |
 | Your clock | `TimeScale` 12 while you play | rest, loitering, travel, a sentence | your body, magic, needs, contracts and standing |
 
 Which clock a law reads: what the world looks like is the sky's; what the world schedules for everyone is the event
@@ -22,7 +22,8 @@ that moves nothing else.
 
 - **The sky**: `src/net/skyLaw.js` `skyClassicMinutes`, from `SKY_SEGMENTS`. Each segment starts at an aligned
   instant, so a change of rate never jumps the hour; at 24 midnight falls on the hour UTC. `tools/skyCutover.mjs` lists
-  the aligned instants. The file stays outside the relay's bundle.
+  the aligned instants. The relay's homes read it for a node's day (`src/net/nodeLaw.js`) and a road's pace
+  (`src/net/realm/roadLaw.js`), so a change to it moves the relay's version.
 - **The event clock**: `src/net/wire.js` `sharedClassicMinutes`, the relay's clock.
 - **Your clock**: `src/systems/worldTick.js` `ownMinutes`.
 
@@ -74,7 +75,7 @@ three and runs the sky at 24.
 - `src/systems/skyCalendar.js` - an event minute's sky
 - `src/systems/gameDate.js`, `src/systems/lycanthropy.js` - the full-moon night
 - `src/systems/quest/clock.js`, `src/systems/quest/questStamps.js` - quest clocks online
-- `test/systems/time1_sky.test.js` - the sky's segments, aligned switches, kept out of the relay
+- `test/systems/time1_sky.test.js` - the sky's segments, aligned switches, kept out of the wire
 - `test/systems/time2_moon.test.js` - the full-moon night
 - `test/scenes/time1_census.test.js` - every reader on its clock (`test/fixtures/time1_census.json`)
 

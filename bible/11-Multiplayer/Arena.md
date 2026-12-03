@@ -58,6 +58,9 @@ shows the versus bar, the crowd meter, the timer and the Herald's lines.
   from rows (`/v1/arena/board`).
 - **Private sessions**: a registered host opens `arena:p<code>` with a six-character code. Members join by the code;
   the host picks Red and Blue and calls their bout, every fighter equally whole; registered accounts fight, guests watch.
+- **Bouts between players shut** (`server/src/arenaPvp.js`, the relay's setting `arenaPvp`, `ARENA_PVP`): `queue`
+  shuts the hall's matchmaking, rated and casual, and lets a kept queue go; `closed` also opens and joins no private
+  session. Each asker is told so. The ladder and the exhibitions run under every value; unset, every bout runs.
 
 **Titles.** Grand Champion (`grandchampion` online, from a relay-signed tier-10 result) and tier titles on the arena
 card. Arena Champion (`arenachampion`) and the laurel glyph go to the season's #1 with `ARENA_CHAMPION_MIN_BOUTS` rated
@@ -91,6 +94,7 @@ voices.
 - `src/systems/arena/arenaBout.js`, `src/systems/arena/arenaLadder.js`, `src/systems/arena/arenaCrowd.js`, `src/systems/arena/arenaFighters.js` - a bout, the ladder, the crowd, fighters
 - `src/world/arena/arenaCity.js`, `src/world/arena/arenaFloor.js`, `src/world/arena/arenaUndercroft.js`, `src/world/arena/arenaPlaques.js` - the building, the floor, the undercroft, plaques
 - `server-account/src/arena.js` - records and boards
+- `server/src/arenaPvp.js`, `test/net/arena/arena_pvpshut.test.js` - bouts between players shut by a setting
 - `test/systems/arena/arena2_hud.test.js`, `test/systems/arena/arena3_teams.test.js`, `test/systems/arena/arena3_titles.test.js` - bouts, teams, titles
 - `test/net/arena/arena4_relay.test.js`, `test/net/arena/arena4b_exhibition.test.js`, `test/systems/arena/arena6_private.test.js` - online, the exhibition, private sessions
 - `test/world/icgrand_arena.test.js` - the arena in the Imperial City

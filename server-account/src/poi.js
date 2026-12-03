@@ -40,25 +40,17 @@ import {
 } from '../../src/poi/poiLaw.js';
 import { decodePoiMesh, poiMeshFacts, POI_MESH_LIMITS } from '../../src/poi/poiMesh.js';
 import { poiImageMetaOf, POI_IMAGE_LIMITS, POI_IMAGE_TYPES } from '../../src/poi/poiImage.js';
-import { developerHandles } from './titles.js';
+import { developerHandles, powerList, discordAdmin } from './titles.js';
 
-/** A handle list from the config, as titles.js reads its own - trimmed, case-folded, empty ones dropped. */
-function handleList(raw) {
-  if (typeof raw !== 'string' || !raw) return new Set();
-  return new Set(
-    raw
-      .split(',')
-      .map((h) => h.trim().toLowerCase())
-      .filter(Boolean),
-  );
-}
-
-/** What this player may do with POIs - `{ builder, approver }`. @param {any} player @param {any} env */
+/**
+ * What this player may do with POIs - `{ builder, approver }`. Where Discord signs players in, the lists grant
+ * nothing and Discord's admin role builds and approves (titles.js discordAdmin). @param {any} player @param {any} env
+ */
 export function poiRolesOf(player, env) {
   const h = typeof player?.handle === 'string' && player.handle ? player.handle.toLowerCase() : null;
   if (!h) return { builder: false, approver: false };
-  const approver = handleList(env?.APPROVER_HANDLES).has(h);
-  const builder = approver || developerHandles(env).has(h) || handleList(env?.BUILDER_HANDLES).has(h);
+  const approver = discordAdmin(player, env) || powerList(env, 'APPROVER_HANDLES').has(h);
+  const builder = approver || developerHandles(env).has(h) || powerList(env, 'BUILDER_HANDLES').has(h);
   return { builder, approver };
 }
 

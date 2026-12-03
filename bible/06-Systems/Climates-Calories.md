@@ -50,7 +50,8 @@ stores sell provisions; the starting kit carries some.
 **Camps** (`src/systems/survival/camp.js`, pool `src/scenes/camps.js`). A tent and fire are placed objects with a menu
 under the activation ray at `CAMP_REACH`: rest here, cook raw food (faster with a skillet), stoke, pack up. Water
 sources (fountains, wells, troughs) fill skins and quench thirst. Online a camp in the open world rides its owner's foes
-frame; in a dungeon it is the room's, so a fire one player lit stays lit for the next.
+frame; in a dungeon it is the room's, so a fire one player lit stays lit for the next. Where acts go through a home, a
+raw food cooked is a realm act, and the cooked food is the home's (`11-Multiplayer/Server-Character.md`, Crafts).
 
 **The world's fires** (`src/systems/survival/hearth.js`). Fire bowls, braziers and a camp's own flame count as a fire:
 warmth, drying, a fire's rest and a cooking list. Wall torches and candles do not. All four hosts collect them, within

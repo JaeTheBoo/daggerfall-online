@@ -231,9 +231,16 @@ export function spendCampNight(camp, now, fieldCook = false) {
   if (!camp || (camp.wear | 0) <= 0) return { spent: false, empty: true };
   if (fieldCook && fieldCookKeeps(camp)) return { spent: false, empty: false, kept: true };
   camp.wear = (camp.wear | 0) - 1;
+  campWorn(camp);
   const empty = camp.wear <= 0;
   if (empty) camp.litUntil = now; // AUDIT REST F8: the last night leaves a tent cold too - nothing left to stoke
   return { spent: true, empty };
+}
+
+/** The camp's wear written on the gear it stands from, so the piece wears as the camp does and its home hears it
+ *  (systems/packWatch.js). A camp with no gear of its own (a peer's, an old save's) has none to write. */
+export function campWorn(camp) {
+  if (camp?.gear && typeof camp.gear === 'object') camp.gear.currentCondition = Math.max(0, camp.wear | 0);
 }
 
 /**
@@ -290,6 +297,8 @@ export function placeCampItem(
     return { ok: true, text: REST_ITEM_TEXT.emberLit, camp, spent: true, strike };
   }
   if (kind === CAMP_KIND.Fire) camp.fuel = true; // AUDIT REST F12: a Campfire's own fuel - cold, it stands (an old save's kit fire, none, is swept)
+  // the piece itself stands with the camp: it is the character's still, and comes back as itself (packCamp)
+  camp.gear = item;
   const i = Array.isArray(list) ? list.indexOf(item) : -1;
   if (i >= 0) list.splice(i, 1);
   const text = kind === CAMP_KIND.Tent ? CAMP_TEXT.pitched : CAMP_TEXT.lit;
@@ -300,7 +309,9 @@ export function placeCampItem(
 export function packCamp(camp) {
   const tent = camp?.kind === CAMP_KIND.Tent;
   if (!tent && (camp?.kind !== CAMP_KIND.Fire || !camp.fuel)) return { item: null, text: CAMP_TEXT.stamped }; // AUDIT REST-PARTY B5: a fire with no fuel of its own (a kit's, an Ember Jar's) is stamped out, never minted into a Campfire
-  const item = createSurvivalItem(tent ? TEMPLATE.CampingEquipment : TEMPLATE.Campfire);
+  // the piece that was put down comes back; a camp that carries none (an old save's) is given a new one
+  const kept = camp.gear && typeof camp.gear === 'object' ? camp.gear : null;
+  const item = kept ?? createSurvivalItem(tent ? TEMPLATE.CampingEquipment : TEMPLATE.Campfire);
   if (item) item.currentCondition = Math.max(0, Math.min(item.maxCondition ?? camp.wear, camp.wear | 0));
   return { item, text: tent ? CAMP_TEXT.packed : CAMP_TEXT.pickedUp };
 }

@@ -1,15 +1,5 @@
 [
   {
-    "name": "CI-RUNNERS-secret-on-check-runner",
-    "file": ".github/workflows/account-deploy.yml",
-    "old": "    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}\n",
-    "new": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the account deploy's Cloudflare token on a runner that runs pull requests' code"
-  },
-  {
     "name": "CI-RUNNERS-pull-request-on-deploy-runner",
     "file": ".github/workflows/ste-notes.yml",
     "old": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
@@ -18,16 +8,6 @@
       "test/tooling/cirunners.test.js"
     ],
     "why": "a pull request's own script run on a deploy runner"
-  },
-  {
-    "name": "CI-RUNNERS-job-left-on-github",
-    "file": ".github/workflows/relay-deploy.yml",
-    "old": "  drift:\n    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}\n",
-    "new": "  drift:\n    runs-on: ubuntu-latest\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a job on GitHub's runners with no reason named for it"
   },
   {
     "name": "CI-RUNNERS-release-linux-leg-on-check-runner",

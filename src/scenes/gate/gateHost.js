@@ -26,6 +26,7 @@ import { TELEGRAPH_KIND, TELEGRAPH_STYLE, TELEGRAPH_FLASH_MS, TELEGRAPH_EDGE, TE
 import { ENEMY_BASICS } from '../../characters/enemy/enemyBasics.js';
 import { mobileBillboardSize } from '../../world/rmbFlats.js';
 import { creatureLook } from '../../characters/creatureBodies.js'; import { rosterActor } from '../../characters/rosterBodies.js';   // MWNPC10: his host in its Morrowind bodies
+import { blowTerms } from './bossBlowTerms.js';
 import { t } from '../../systems/textManager.js';   // WB14e: the Tithe-Imp's words in the player's language (L10N4)
 
 /** The words his host says that the bar and the blows do not. `boss` his name, `plural`/`name` the body's (its look's). */
@@ -350,12 +351,12 @@ export function createGateHost({ renderer = null, getTexture = null, uploadRecor
      * sequence - the court's, AUDIT WB11 W3); the relay's caps decide what lands and say its health back. A blow under one point is none, and one on a
      * body not standing goes nowhere. Answers whether it went.
      */
-    hit({ i, d, r } = /** @type {any} */ ({}), t = 0) {
+    hit({ i, d, r, how = null } = /** @type {any} */ ({}), t = 0) {
       const b = bodies.get(i);
-      const dmg = Math.round(d);
-      if (!b || !(dmg >= 1)) return false;
+      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);   // a miss too, its swing's terms and its spell named, where the game server rolls it
+      if (!b || !terms) return false;
       b.hurtAt = t;
-      return !!send({ i, q: seqOf(`a${i}`), d: dmg, r });
+      return !!send({ i, q: seqOf(`a${i}`), d: dmg, r, ...terms });
     },
     /** What the driver holds, for the tests and the stats. */
     state: () => ({ day, bodies: [...bodies.keys()], falling: [...falling.keys()], shown: _batches.length, targets: _targets.length, shapes: _shapes.length, lights: _lights.length }),

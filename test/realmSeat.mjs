@@ -11,26 +11,12 @@
 // acts seat one (`seatRealm`), and name where its record stands (`at()`, read off the row at each call).
 import assert from 'node:assert/strict';
 import worker from '../server-account/src/index.js';
-import { ROLLED_START_MIN } from '../src/systems/levelClimb.js';   // LEVEL-45: a birth's skill start the realm takes
+import { lawfulBirth } from '../tools/lib/lawfulBirth.mjs';
 
-const BIRTH_CAREER = Object.freeze({
-  primarySkills: Object.freeze([0, 1, 2]), majorSkills: Object.freeze([3, 4, 5]),
-  minorSkills: Object.freeze([6, 7, 8, 9, 10, 11]),
-});
-const birthSkills = () => {
-  const skills = new Array(35).fill(3);
-  for (const id of BIRTH_CAREER.primarySkills) skills[id] = 30;
-  for (const id of BIRTH_CAREER.majorSkills) skills[id] = 20;
-  for (const id of BIRTH_CAREER.minorSkills) skills[id] = 14;
-  return skills;
-};
-
-/** A first save the realm takes: level 1, the starting purse and the minimum real creation (six points spent a group). */
-export const freshSave = (extra = {}) => ({
-  level: 1, goldPieces: 100, items: [],
-  career: { primarySkills: [...BIRTH_CAREER.primarySkills], majorSkills: [...BIRTH_CAREER.majorSkills], minorSkills: [...BIRTH_CAREER.minorSkills] },
-  skills: birthSkills(), startingLevelUpSkillSum: ROLLED_START_MIN, currentLevelUpSkillSum: ROLLED_START_MIN, ...extra,
-});
+/** A first save the realm takes: the starting purse and a newborn as creation makes one (lawfulBirth: level 1, a class
+ *  the builder makes, its stats, vitals, skills and classic leveling). A realm first save also names its character:
+ *  pass the realm's id as `characterId`. */
+export const freshSave = (extra = {}) => ({ goldPieces: 100, items: [], ...lawfulBirth(), ...extra });
 
 /** R2's calls, over a Map (the realm pins' own face): `get` answers the body and a text reader. */
 export function r2() {
@@ -87,7 +73,7 @@ export async function seatRealm(env, secret, name, save = null) {
   assert.equal(made.status, 200, `${name} is made`);
   const { id, lease } = await made.json();
   const put = await worker.fetch(new Request(`https://accounts.invalid/v1/realm/${id}/data`, {
-    method: 'PUT', headers: { ...auth, 'x-realm-lease': lease, 'x-realm-seq': '1' }, body: JSON.stringify(freshSave({ name })),
+    method: 'PUT', headers: { ...auth, 'x-realm-lease': lease, 'x-realm-seq': '1' }, body: JSON.stringify(freshSave({ name, characterId: id })),
   }), env);
   assert.equal(put.status, 200, `${name}'s first save lands`);
   if (save) layRecord(env, id, save);

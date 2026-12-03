@@ -38,6 +38,7 @@ const ROUTED = {
   'src/characters/nameHelper.js': 1,
   'src/combat/formulas.js': 2,
   'src/combat/weapon/weaponRig.js': 3,
+  'src/net/gsLootLane.js': 1,   // the game server's too-far refusal, DFU's own youAreTooFarAway
   'src/player/activate.js': 2,
   'src/player/climbing.js': 1,
   'src/player/interactionMode.js': 5,
@@ -96,8 +97,10 @@ const ROUTED = {
   'src/systems/rest/rest.js': 1,
   'src/systems/rest/restSession.js': 7,
   'src/systems/rumorMill.js': 1,
+  'src/systems/servedSpell.js': 1,   // a spell the server landed says it was absorbed, as effects.js does
   'src/systems/skills.js': 37,
   'src/systems/specialAdvantages.js': 71,
+  'src/systems/spell/spellActs.js': 1,
   'src/systems/spell/spellEffects.js': 68,
   'src/systems/spell/spellMaker.js': 1,
   'src/systems/talk/talk.js': 12,

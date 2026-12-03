@@ -109,6 +109,7 @@ import {
   mendOrder,
   itemBaseValue,
 } from './item/itemTemplates.js';
+import { mendTold } from './mendTold.js'; // the kit's mend told to the home, so the piece's rise is its
 import { creditOwnMend, scaleFoundMark } from './item/foundMark.js'; // MEND-THIRD: a kit's mend credited; AUDIT MEND-THIRD L1-6: a temper moves the mark   // AUDIT ECON R2: the card's own percentage; MEND-WORN: the mend order's one home
 import { registerTabledLootHandler, registerEnemyLootExtra } from './loot/loot.js'; // REPAIR-EASE: the field kit's two loot doors
 import { itemLongName } from './item/itemInfo.js';
@@ -582,6 +583,7 @@ export function useRepairKit(kit, items, { target = null, pack = items } = {}) {
     kitCeiling(it, kit),
     it.currentCondition + Math.ceil(it.maxCondition * (kit.fieldKit === true ? FIELD_KIT_REPAIR : KIT_REPAIR)),
   ); // KIT-CEILING: never past three quarters - CRAFT5: nine tenths, a Superior or Masterwork kit's
+  mendTold(kit, [it]);
   creditOwnMend(it, was); // MEND-THIRD: a kit is its owner's own mend - a third of it past a found piece's mark sells
   const i = items.indexOf(kit);
   if (i >= 0) items.splice(i, 1);

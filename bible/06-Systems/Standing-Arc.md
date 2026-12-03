@@ -48,6 +48,14 @@ region's temple costs `PARDON_BASE_PRICE` (2,500), one step more each later pard
 - *A bounty contract* for the region's board: `CONTRACT_LEGAL_GAIN` (2).
 - *Raid defence* pays +5; quests pay as scripted.
 
+**Online, where the server holds the law** (`ownMode` `law:server`, off by default): the crime, the arrest, the
+court's rolls, the fine and the days are the server's (`11-Multiplayer/Server-Character.md`, The law held). So are
+the watch's fine and warning, the temple's penance and pardon, a banishment's term and the weekly drift. The windows
+look the same. A crime the server did not see is not tried: the trial ends at once and the page's crime is dropped.
+A character who leaves the town before the plea is sentenced as a plea of guilty would sentence them.
+The court charges no curfew's double. A guilty exit takes the stolen goods at the home as the page would. A door's
+bash is rolled by the game server, which tells the crime its notice finds.
+
 **The law you can see.** The enhanced Standing page lists every region whose law knows the player, worst first, with
 the band word (`src/systems/legalBands.js`), the number and the cost (a stop's fine, a banishment's days left and its
 pardon). A notice says every change with a cause (`changeLegalRep`'s `cause`); the drift is silent.
@@ -107,6 +115,7 @@ the stolen mark, the fence and the confiscation are the port's own.
 - `src/systems/legalBands.js` - the band words
 - `src/systems/guild/guilds.js`, `src/systems/guild/guildServiceFlow.js` - probation and the way back
 - `src/systems/stolenGoods.js` - the stolen mark
+- `src/systems/courtActs.js`, `src/scenes/courtHeld.js` - the court where the server holds the law
 - `test/systems/rep1_watchstop.test.js`, `test/scenes/rep2_sentences.test.js`, `test/systems/rep3_banishment.test.js`,
   `test/systems/rep4_recovery.test.js`, `test/systems/rep5_notices.test.js`, `test/systems/guild/rep6_probation.test.js`
   - the stop, sentences, banishment, recovery, notices, probation

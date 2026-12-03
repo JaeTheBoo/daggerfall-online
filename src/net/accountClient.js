@@ -82,10 +82,10 @@ import { tradeHeldSaid } from './realm/realmTradeLaw.js';   // RPT1026-MARKET HO
 import { MINT_VERSION } from './productRecord.js';   // AUDIT FB1026d C3: a craft asks its record be stamped with the version this build mints
 
 /** WHERE THE SERVICE IS. Its own constant beside the relay's
- *  DEFAULT_SERVER (net/online.js), because they are two Workers and
+ *  DEFAULT_SERVER (net/online.js), because they are two services and
  *  ACC0's whole argument is that they deploy apart - a player pointing
  *  at a test relay has not moved their account. */
-export const DEFAULT_ACCOUNT_SERVICE = 'https://daggerfall-accounts.mackcothran.workers.dev';
+export const DEFAULT_ACCOUNT_SERVICE = 'https://accounts.daggerfalljs.dev';
 /** The account service on a private server - none (`.invalid` never resolves, RFC 2606). */
 export const PRIVATE_NO_SERVICE = 'https://private.invalid';
 
@@ -177,6 +177,8 @@ const REFUSAL_WORDS = {
   rate: () => t('account.refusal.rate', 'Too many attempts. Wait a few minutes and try again.'),
   auth: () => t('account.refusal.auth', 'You have been signed out. Sign in again.'),
   'no-signing-key': () => t('account.refusal.noSigningKey', 'The account service cannot confirm accounts right now. Try again later.'),
+  'no-identity-key': () => t('account.refusal.noIdentityKey', 'The account service cannot confirm sign-ins right now. Try again later.'),
+  token: () => t('account.refusal.token', 'Your sign-in could not be confirmed. Sign in again.'),
   // EG-PLAY: an Elite Breach's refusals (server-account/src/eg.js)
   rq: () => t('account.refusal.rq', 'The Spire could not read that request. Try again.'),
   unproven: () => t('account.refusal.unproven', 'The Spire opens only to those who have closed a Dagon\'s Breach.'),
@@ -318,6 +320,8 @@ const REFUSAL_WORDS = {
   'lost-no-kill': () => t('account.refusal.lostNoKill', 'The Lost and Found has no word of that fight yet.'),
   'lost-spent': () => t('account.refusal.lostSpent', 'Those spoils were left too long ago for the Lost and Found to take.'),
   'lost-full': () => t('account.refusal.lostFull', 'Your mailbox holds too many unclaimed spoils. Claim some first.'),
+  'lost-not-there': () => t('account.refusal.lostNotThere', 'Those spoils are not in your mailbox yet. Try again in a moment.'),
+  'lost-home': () => t('account.refusal.lostHome', 'The Lost and Found sends these spoils itself. Nothing was sent from here.'),
   // PRIVATE-REPORT, a player's private report to the developers (server-account/src/reports.js, net/reportLaw.js)
   'report-needs-account': () => t('account.refusal.reportNeedsAccount', 'Private reports need a username and a password, so the developers can follow up with you. Give this account one, then send it.'),
   'report-kind': () => t('account.refusal.reportKind', 'Choose what kind of problem this is.'),
@@ -559,6 +563,7 @@ const REFUSAL_WORDS = {
   'own-note': () => t('account.refusal.ownNote', 'That note is your own.'),
   'bad-act': () => t('account.refusal.badAct', 'That could not be done.'),
   'board-rate': () => t('account.refusal.boardRate', 'You have pinned too many notes this hour. Try again later.'),
+  'bad-place': () => t('account.refusal.badPlace', 'That notice board could not be found. Try again at the board itself.'),
   'board-ops-rate': () => t('account.refusal.boardOpsRate', 'You have done too much at the boards this hour. Try again later.'),   // AUDIT 28 N14: a take-down's and a report's
   // PROF1: the professions (server-account/src/professions.js)
   'prof-need-account': () => t('account.refusal.profNeedAccount', 'The Stores are kept for registered accounts. Add a username to gather.'),
@@ -825,7 +830,18 @@ const REFUSAL_WORDS = {
   'too-many-characters': () => t('account.refusal.tooManyCharacters', 'You have as many online characters as an account may hold. Delete one to make room.'),
   'no-realm-character': () => t('account.refusal.noRealmCharacter', 'That online character is not on this account.'),
   lease: () => t('account.refusal.lease', 'This character is now being played in another tab or on another device.'),
+  stale: () => t('account.refusal.stale', 'This character was opened somewhere else. Load it again to go on.'),
+  others: () => t('account.refusal.others', 'Another of your characters is still being saved. Wait a moment and try again.'),
   seq: () => t('account.refusal.seq', 'This character was saved from somewhere else in the meantime. Rejoin to carry on.'),
+  // the character's home: a record its judge could not read, even with the page's own fields left out
+  unbooted: () => t('account.refusal.unbooted', 'The realm cannot read this character\'s record, so you cannot play it. Ask the developers on Discord.'),
+  // the home's law moved on: a page from before it reads gold its own way
+  reload: () => t('account.refusal.reload', 'The realm has changed. Reload the page to play.'),
+  // a station's voucher: one the home did not sign for this work, or one already spent on another
+  voucher: () => t('account.refusal.voucher', 'The station fee for this work could not be read. Try again.'),
+  'voucher-used': () => t('account.refusal.voucherUsed', 'That station fee was already spent on another work.'),
+  // a loan is the character's own debt, paid before the character goes
+  loan: () => t('account.refusal.loan', 'Repay your loan before you delete this character.'),
   // CUSTOMS-CARRY (2026-09-29): the census is every trace the realm has from before it began (migration 0022) - said as
   // what counts, since "played online" read false to a player who had and never killed there
   // CUSTOMS-PASS (2026-09-29): and the one way past it, a developer's pass - named for the case it exists for, a character
@@ -834,6 +850,7 @@ const REFUSAL_WORDS = {
   'customs-other-account': () => t('account.refusal.customsOtherAccount', 'This character belongs to another account, the one you played it online with. Sign in with that account to bring it in.'),
   'customs-never-online': () => t('account.refusal.customsNeverOnline', 'The realm has no record of this character from before it opened (no Renown, online home, guild place, raid or cloud backup), so it cannot come in. Make a new online character instead. If you played it online on an older version of the game after the realm opened, ask the developers on Discord.'),
   'customs-already': () => t('account.refusal.customsAlready', 'That character has already been brought into the realm.'),
+  'customs-closed': () => t('account.refusal.customsClosed', 'Offline characters cannot come online. Make a new online character instead.'),
   // AUDIT REALM2 S1: a first save the realm reads - a new character's, or customs' own
   'realm-birth': () => t('account.refusal.realmBirth', 'The realm only accepts characters made in character creation. Delete this one and create it again.'),
   'customs-allowance': () => t('account.refusal.customsAllowance', 'That character carries more gold than customs lets in. Bring it online again.'),
@@ -854,6 +871,7 @@ const REFUSAL_WORDS = {
   'wed-already': () => t('account.refusal.wedAlready', 'You are wed already.'),
   'wed-partner': () => t('account.refusal.wedPartner', 'They cannot marry now. They are already married, belong to no house, or are no longer the one who stood with you.'),   // AUDIT LEGACY III O1
   'lineage-too-large': () => t('account.refusal.lineageTooLarge', 'Your family\'s record has grown past what the realm keeps for one family.'),   // AUDIT LEGACY III O2/P1
+  'lineage-parents': () => t('account.refusal.lineageParents', 'The family record of this heir could not be read. Ask the staff on Discord for help.'),
   'wed-spent': () => t('account.refusal.wedSpent', 'That wedding was not yours to answer.'),
   // REZ-BLOODLINE AUDIT R1 (server-account/src/legacy.js realmRaise): a party's Resurrect the realm will not take back
   'not-dead': () => t('account.refusal.notDead', 'The realm holds no death of that character to take back.'),
@@ -1014,6 +1032,20 @@ const REFUSAL_WORDS = {
   'hunt-early': () => t('account.refusal.huntEarly', 'That bounty has not been posted yet.'),
   'hunt-tier': () => t('account.refusal.huntTier', 'That bounty is not for your level.'),
   'hunt-rung': () => t('account.refusal.huntRung', 'Named beasts are posted to Stalkers and above.'),
+  // sign-in through Discord (server-account/src/discordLogin.js)
+  'discord-only': () => t('account.refusal.discordOnly', 'Sign in with Discord to play here.'),
+  'discord-again': () => t('account.refusal.discordAgain', 'Sign in with Discord again to keep playing.'),
+  'discord-declined': () => t('account.refusal.discordDeclined', 'Discord was not given leave, so nobody was signed in.'),
+  'discord-member': () => t('account.refusal.discordMember', 'That Discord account is not on the Daggerfall Online server.'),
+  'staff-login': () => t('account.refusal.staffLogin', 'That Discord account has no game account here. Sign in to the game with Discord first.'),
+  'discord-role': () => t('account.refusal.discordRole', 'That Discord account has no role that opens this realm.'),
+  'discord-down': () => t('account.refusal.discordDown', 'Discord did not answer. Try again in a moment.'),
+  'discord-state': () => t('account.refusal.discordState', 'That sign-in ran out. Start again.'),
+  'claim-taken': () => t('account.refusal.claimTaken', 'That live account is tied to another Discord account already.'),
+  'claim-linked': () => t('account.refusal.claimLinked', 'This account is linked to its live account already.'),
+  'discord-terms': () => t('account.refusal.discordTerms', 'This Discord account is new here. Tick the boxes to make its game account.'),
+  'discord-taken': () => t('account.refusal.discordTaken', 'Discord already paired with account'),
+  'discord-linked': () => t('account.refusal.discordLinked', 'This account has a Discord account linked already.'),
 };
 /** AUDIT SAFE CLIENT-2 (2026-10-17): THE SERVICE'S LAST WORD ON A BAN - `{ until, reason }` off the newest `banned`
  *  refusal any door answered (`call`), or null. The service refuses a banned account on every door but signing out
@@ -1152,7 +1184,7 @@ export function forgetSessionPass() { _pass = { secret: null, pass: null }; }
 /** AUDIT PLAN-1000 E2: the calls whose answer moves what a pass says - a guest registered under the same secret is a pass's
  *  handle changed (a guest's pass answered `mail-needs-account` for four minutes), and a sign-in, a recovery, a new guest,
  *  a sign-out or a password changed move the session itself. */
-const PASS_MOVES = new Set(['/v1/auth/register', '/v1/auth/login', '/v1/auth/recover', '/v1/auth/guest', '/v1/auth/logout', '/v1/account/password']);
+const PASS_MOVES = new Set(['/v1/auth/register', '/v1/auth/login', '/v1/auth/recover', '/v1/auth/guest', '/v1/auth/logout', '/v1/account/password', '/v1/auth/discord/finish', '/v1/account/claim']);
 /** AUDIT PLAN-1000 E7: a call that timed out or was aborted reached a service that let its header through - the pass stays
  *  (the heartbeat's own timeout, under the very overload the pass is for, would otherwise cost the next call its lookup). */
 export const passKeptThrough = (/** @type {any} */ e) => e?.name === 'TimeoutError' || e?.name === 'AbortError';
@@ -1187,6 +1219,26 @@ function heardHomeOrders(/** @type {any} */ data) {
     if (typeof order !== 'string' || !order) continue;
     for (const ear of [..._homeOrderEars]) { try { ear(order); } catch { /* an ear's fault is never the call's */ } }
   }
+}
+
+/** The page's ears for the service's `discord-again` (onDiscordAgain). */
+const _discordAgainEars = new Set();
+/**
+ * THE PAGE'S EAR FOR DISCORD'S WORD GONE STALE: where Discord is the only way in, the account service renews a
+ * player's role itself, and refuses an account `discord-again` only where it could not (the role gone, no token kept,
+ * Discord not answering). Every call's refusal is heard here, whichever door it came from, so the in-play prompt
+ * (ui/discordAgainPrompt.js) offers the sign-in once. Answers the ear's removal. @param {() => void} ear
+ */
+export function onDiscordAgain(ear) { _discordAgainEars.add(ear); return () => { _discordAgainEars.delete(ear); }; }
+function heardDiscordAgain() {
+  for (const ear of [..._discordAgainEars]) { try { ear(); } catch { /* an ear's fault is never the call's */ } }
+}
+/** Whether the in-play prompt is listening yet: armed once a page, by the first token minter made in it. */
+let _discordAgainArmed = false;
+function armDiscordAgainPrompt() {
+  if (_discordAgainArmed || typeof globalThis.document === 'undefined') return;
+  _discordAgainArmed = true;
+  import('../ui/discordAgainPrompt.js').then((m) => { onDiscordAgain(m.discordAgainPrompt().heard); }).catch(() => { _discordAgainArmed = false; });
 }
 
 export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = null, keepalive = false, now = Date.now, rand = Math.random, hold = holdFor }, path, body = null) {
@@ -1263,6 +1315,7 @@ export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = nul
 
   if (!res.ok) {
     if (data?.error === 'auth') forgetSessionPass();   // SESSION-SIGN: a session refused is no pass's
+    if (data?.error === 'discord-again') heardDiscordAgain();   // the role's word gone stale, heard by the in-play prompt
     // BUSY-GATE: the service says it is overloaded - its reads stand back, the wait doubling with each such answer in a
     // row, never shorter than the answer's own Retry-After
     if (busyAnswer(res.status, typeof data?.error === 'string' ? data.error : 'server')) {
@@ -1281,6 +1334,7 @@ export async function call({ fetch, base = DEFAULT_ACCOUNT_SERVICE, secret = nul
       ...(Number.isSafeInteger(data?.position) ? { position: data.position } : {}), ...(Number.isSafeInteger(data?.wait) ? { wait: data.wait } : {}),   // AUDIT SCALE II L4a: the sign-in line's place and its wait (ADMIT-LINE's `queue`)
       ...(Array.isArray(data?.keeps) ? { keeps: data.keeps.filter((k) => typeof k === 'string').slice(0, 16) } : {}),   // GUILD3c: and everything that holds a guild that would go
       ...(Number.isSafeInteger(data?.cakes) ? { cakes: data.cakes } : {}), ...(Number.isSafeInteger(data?.bowls) ? { bowls: data.bowls } : {}),   // WITCH1: a festival refusal's counts, the pack's faces
+      ...(typeof data?.rs === 'string' ? { rs: data.rs } : {}),   // a station's work refused: the service's signed word, which gives the fee back
       ...(data?.error === 'banned' ? heardBan(data) : {}),   // AUDIT SAFE CLIENT-2: a ban's end and its reason
       status: res.status };
   }
@@ -1323,6 +1377,20 @@ const legalFields = (accepted) => (accepted ? { terms: accepted.terms, privacy: 
  *  who has not ticked the documents, so `accepted` rides the request. */
 export const openGuest = (io, label = null, accepted = null) => call(io, '/v1/auth/guest', { label, ...legalFields(accepted) });
 
+/** Whether the service signs in through Discord, and whether that is its only way in: `{ on, only }`. */
+export const discordWays = (io) => call({ ...io, secret: null }, '/v1/auth/discord/start');
+/** A Discord sign-in begun: `{ state, url }`. `challenge` is the hash of a word this device alone holds; `back` is where
+ *  the browser is sent back to: `page`, the game's return page, or the desktop app's loopback address. */
+export const discordStart = (io, challenge, accepted = null, back = null) => call({ ...io, secret: null }, '/v1/auth/discord/start', { challenge, ...(back ? { back } : {}), ...legalFields(accepted) });
+/** The sign-in collected with that word and the pass the browser came back with: a session as a sign-in answers one,
+ *  or, for a link (discordLinkStart), `{ linked: true, name }` and no session. A Discord account new here is refused
+ *  `discord-terms` until `accepted`, the documents ticked, rides the same finish. */
+export const discordFinish = (service, state, verifier, label = null, pass = null, accepted = null) =>
+  call({ ...service, secret: null }, '/v1/auth/discord/finish', { state, verifier, label, ...(pass ? { pass } : {}), ...legalFields(accepted) });
+/** A Discord account linked to the account signed in now, begun: `{ state, url }`, collected as a sign-in is
+ *  (discordFinish). `challenge` and `back` as discordStart takes them. */
+export const discordLinkStart = (service, challenge, back) => call(service, '/v1/account/discord/link', { challenge, back });
+
 /** Fill in a handle and a password on the guest row THIS SESSION
  *  already owns - an upgrade in place, never a new account. Answers
  *  `{ recoveryCodes, handle }` - RECOVERY-SET: this build asks for the
@@ -1350,6 +1418,10 @@ export const readAccount = (io) => call(io, '/v1/account');
  *  device; this one stays. */
 export const changePassword = (io, oldPassword, password) =>
   call(io, '/v1/account/password', { oldPassword, password });
+
+/** `{ id, name, kind, sessionId, secret }`: the account this name and password open, now opened by the Discord sign-in
+ *  this device is in, and a session for it. */
+export const claimAccount = (io, handle, password, label = null) => call(io, '/v1/account/claim', { handle, password, label });
 
 /** RECOVERY-SET: a NEW set of recovery codes, behind the password and
  *  one current code (AUDIT RECOVERY-SET A1) - `{ recoveryCodes,
@@ -1712,6 +1784,7 @@ export const lineHoldMs = (/** @type {unknown} */ wait, rand = Math.random) => {
 export function accountTokenMinter({ fetch, storage, onIssued = null, character = null, now = () => Date.now(), rand = Math.random }) {
   const onPrivate = privateRunMinter();   // a private run signs in at its host (net/privateServer.js), never here
   if (onPrivate) return Object.assign(onPrivate, { lastWhy: null, opened() {}, unopened() {}, coolMs: () => 0, ahead: () => false, forget() {}, holds: () => false });
+  armDiscordAgainPrompt();   // a minter is made in play: from here a stale Discord word opens the sign-in card over the game
   /** @type {{ token: string, secret: string, character: string|null, at: number, sent: number, rooms: Set<string> } | null} */
   let held = null;
   /** @type {Promise<string|null> | null} */
@@ -2202,7 +2275,8 @@ export function accountBattlePass({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS
  */
 export function accountSeasonMaul({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);
-  return { claim: (/** @type {string} */ rid) => post('/v1/season/maul', { rid }) };
+  // with the relay's proof that the game server saw this account strike the Colossus, where one came (net/maulProof.js)
+  return { claim: (/** @type {string} */ rid, /** @type {string|null} */ proof = null) => post('/v1/season/maul', { rid, ...(proof ? { proof } : {}) }) };
 }
 
 /** AURUM-CACHES (bible/06-Systems/Aurum.md section 3a): AN AURUM CACHE CLAIMED by its id (server-account/src/aurumCache.js),
@@ -2300,11 +2374,11 @@ export function accountHomes({ fetch, storage }) {
     arenaSeen: (mapId, from) => post('/v1/homes/arena-seen', { mapId, from }),
     // FIELD BUGS 2026-10-04d KNIGHT-HOUSE: the building a deed the realm gave names (a Knightly Order's house), held off the
     // character's record from anyone else's claim; and that hold given up as the deed sells at the bank
-    deed: ({ mapId, buildingKey, region, character, layout = null }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null }),
+    deed: ({ mapId, buildingKey, region, character, layout = null, realm = null, location = '' }) => post('/v1/homes/deed', { mapId, buildingKey, region, character, layout: layout || null, ...(realm ? { realm, location } : {}) }),
     releaseDeed: (mapId, buildingKey) => post('/v1/homes/release', { mapId, buildingKey, deed: true }),
     // PERMADEATH-HOUSES: a fallen member's home (`from`, their tombstoned realm character) taken up by the living realm
     // character of their line who carries it on (`character`) - server-account/src/homes.js inheritHome
-    inherit: ({ mapId, buildingKey, character, from }) => post('/v1/homes/inherit', { mapId, buildingKey, character, from }),
+    inherit: ({ mapId, buildingKey, character, from, realm = null, location = '' }) => post('/v1/homes/inherit', { mapId, buildingKey, character, from, ...(realm ? { realm, location } : {}) }),   // a deed through the heir's home: its lent record
   };
 }
 
@@ -2413,7 +2487,7 @@ export function accountMarks({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   return {
     account: () => storedSession(storage)?.id ?? null,
     balance: () => post('/v1/marks/balance', {}),
-    exchange: (marks, rid) => post('/v1/marks/exchange', { marks, rid }),
+    exchange: (marks, rid, lent = null) => post('/v1/marks/exchange', { marks, rid, ...(lent ?? {}) }),   // lent: { character, realm, region }, a sale the record takes
     guildDeposit: (character, marks, rid) => post('/v1/marks/guild/deposit', { character, marks, rid }),
     guildWithdraw: (character, marks, rid) => post('/v1/marks/guild/withdraw', { character, marks, rid }),
     report: () => post('/v1/marks/report', {}),
@@ -2479,6 +2553,8 @@ export function accountBoard({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);   // AUDIT 28 N6: a read or a pin that hangs is given up, never wedged
   return {
     read: (map) => post('/v1/board/read', { map }),
+    // the town's name and map pixel as this game knows them, so staff can find its board by name
+    place: ({ map, name, px, py }) => post('/v1/board/place', { map, name, px, py }),
     pin: ({ map, subject, body, days, button = null, character = null }, rid) => post('/v1/board/pin', { map, subject, body, days, button, character, rid }),
     takeDown: (id) => post('/v1/board/take-down', { id }),
     report: (id) => post('/v1/board/report', { id }),
@@ -2546,6 +2622,10 @@ export function accountSeats({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   };
 }
 
+/** A station's word as a work's body carries it: its voucher (`v`), or `free` the room whose station asks no fee.
+ *  @param {any} st */
+const stationWord = (st) => (typeof st?.v === 'string' ? { v: st.v } : Array.isArray(st?.free) ? { free: st.free } : {});
+
 /**
  * PROF1: THE PROFESSIONS (server-account/src/professions.js) through the one door - a character's state, its streamed
  * pixels' states, a harvest, a specialisation, a withdrawal to the pack, a region's Court writs and a delivery. Every
@@ -2553,6 +2633,7 @@ export function accountSeats({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
  * answer is `call`'s shape; each is waited for ACCOUNT_ACT_WAIT_MS at most. `account()` - the account this device is
  * signed in as (a kept act is asked again only under the account that made it).
  */
+
 export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
   const post = waitedPost({ fetch, storage }, waitMs);   // every ask given up after the wait, never wedged (AUDIT 28 M6's law)
   return {
@@ -2566,14 +2647,15 @@ export function accountProf({ fetch, storage, waitMs = ACCOUNT_ACT_WAIT_MS }) {
     // AUDIT BAG1 B2: and `seen`, the count as the client last heard it - the service cuts to `held` only against its own
     withdraw: (character, material, qty, rid, carry = null) => post('/v1/stores/withdraw', { character, material, qty, rid, ...(carry ? { carry: true, held: carry.held, ...(carry.seen == null ? {} : { seen: carry.seen }) } : {}) }),
     deposit: (character, material, qty, held, order, rid, seen = null) => post('/v1/stores/deposit', { character, material, qty, held, order, rid, ...(seen == null ? {} : { seen }) }),   // BAG1: carried units into the Stores
-    smelt: (character, recipe, count, rid, clean = false) => post('/v1/prof/smelt', { character, recipe, count, rid, ...(clean === true ? { clean: true } : {}) }),   // PROF2: the forge; PROF11: the mason's bench, `clean` the chisel's report
-    craft: (character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false) => post('/v1/prof/craft', { character, recipe, clean, name, rid, heartwood, ...(dye == null ? {} : { dye }), ...(seat == null ? {} : { seat }), ...(cracked === true ? { cracked: true } : {}), mint: MINT_VERSION }),   // AUDIT FB1026d C3: `mint` the version this build mints at - its record is stamped with it   // SEAT2b part two: `seat` the held town the station stands in   // PROF3: the anvil - `clean` the act's report, `name` the maker's mark; PROF4: the workbench, `heartwood` for a plank; PROF7: the loom, a garment's `dye`; PROF10: the jeweller's bench, `cracked` a Lapidary's Siege-cracked Gem for the gem
+    // a station's work carries the station's word last (`st`): a held character's voucher, or that the station is free
+    smelt: (character, recipe, count, rid, clean = false, st = null) => post('/v1/prof/smelt', { character, recipe, count, rid, ...(clean === true ? { clean: true } : {}), ...stationWord(st) }),   // PROF2: the forge; PROF11: the mason's bench, `clean` the chisel's report
+    craft: (character, recipe, clean, name, rid, heartwood = false, dye = null, seat = null, cracked = false, st = null) => post('/v1/prof/craft', { character, recipe, clean, name, rid, heartwood, ...(dye == null ? {} : { dye }), ...(seat == null ? {} : { seat }), ...(cracked === true ? { cracked: true } : {}), mint: MINT_VERSION, ...stationWord(st) }),   // AUDIT FB1026d C3: `mint` the version this build mints at - its record is stamped with it   // SEAT2b part two: `seat` the held town the station stands in   // PROF3: the anvil - `clean` the act's report, `name` the maker's mark; PROF4: the workbench, `heartwood` for a plank; PROF7: the loom, a garment's `dye`; PROF10: the jeweller's bench, `cracked` a Lapidary's Siege-cracked Gem for the gem
     stock: (character, material, qty, rid) => post('/v1/prof/stock', { character, material, qty, rid }),   // PROF3: the smith's stock
-    brew: (character, potion, keys, rid, seat = null) => post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }) }),   // PROF12: the alchemy station's brew - `keys` the cauldron as the Stores hold it, `seat` the held town it stands in
-    temper: (character, recipe, quality, provenance, rid) => post('/v1/prof/temper', { character, recipe, quality, rid, ...(provenance ? { provenance } : {}) }),   // CRAFT4: a piece a quality step better
-    master: (character, recipe, lines, name, rid, dye = null) => post('/v1/prof/master', { character, recipe, lines, name, rid, ...(dye == null ? {} : { dye }) }),   // MASTER-ART: a Master's work, its three lines chosen
-    reforge: (character, tier, rid, count = 0) => post('/v1/prof/reforge', { character, tier, count, rid }),   // CRAFT4: an Enchanter's Reforge for Arcane Essence - the seed its line is rolled with; REFORGE-REPLACE: the piece's reforges, its price doubled for each
-    disenchant: (character, provenance, rid, realm = null) => post('/v1/prof/disenchant', { character, provenance, rid, ...(realm ? { realm } : {}) }),   // PROF12: a crafted piece into Arcane Essence; AUDIT PROF-541 B2: a realm character's record where it stands
+    brew: (character, potion, keys, rid, seat = null, st = null) => post('/v1/prof/brew', { character, potion, keys, rid, ...(seat == null ? {} : { seat }), ...stationWord(st) }),   // PROF12: the alchemy station's brew - `keys` the cauldron as the Stores hold it, `seat` the held town it stands in
+    temper: (character, recipe, quality, provenance, rid, st = null) => post('/v1/prof/temper', { character, recipe, quality, rid, ...(provenance ? { provenance } : {}), ...stationWord(st) }),   // CRAFT4: a piece a quality step better
+    master: (character, recipe, lines, name, rid, dye = null, st = null) => post('/v1/prof/master', { character, recipe, lines, name, rid, ...(dye == null ? {} : { dye }), ...stationWord(st) }),   // MASTER-ART: a Master's work, its three lines chosen
+    reforge: (character, tier, rid, count = 0, st = null) => post('/v1/prof/reforge', { character, tier, count, rid, ...stationWord(st) }),   // CRAFT4: an Enchanter's Reforge for Arcane Essence - the seed its line is rolled with; REFORGE-REPLACE: the piece's reforges, its price doubled for each
+    disenchant: (character, provenance, rid, realm = null, st = null) => post('/v1/prof/disenchant', { character, provenance, rid, ...(realm ? { realm } : {}), ...stationWord(st) }),   // PROF12: a crafted piece into Arcane Essence; AUDIT PROF-541 B2: a realm character's record where it stands
     writs: (character, region) => post('/v1/writs/list', { character, region }),
     deliver: (character, id, rid) => post('/v1/writs/deliver', { character, id, rid }),
     craftWrit: (character, id, rid, realm, pieces = null) => post('/v1/writs/craft', { character, id, rid, realm, ...(pieces ? { pieces } : {}) }),   // CRAFT-WRITS: a crafting writ filled - its goods out of the realm record where it stands

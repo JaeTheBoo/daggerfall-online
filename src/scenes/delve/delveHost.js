@@ -84,8 +84,13 @@ import {
   DELVE_SAY_LONG_S,
 } from '../../systems/delve/delveWords.js';
 import { rollVault, vaultSource } from '../../systems/delve/delveVault.js';
+import { openVaultShare } from './delveVaultServed.js';
 import { delveWireReady, sendDelveWord, attachDelveHearer } from '../../net/delve/delveLink.js';
+import { delveLayer } from '../../net/delve/delveLink.js';
+import { delveKillTag } from '../../net/delve/delveLaw.js';
 import { DELVE_ACTS, DELVE_NO, DELVE_HIT_MAX } from '../../net/wire.js';
+import { blowTerms, setBossServed, bossHow } from '../gate/bossBlowTerms.js';
+import { HIT_KINDS } from '../../net/gate/gateBrain.js';
 import {
   delvePlanWire,
   delveView,
@@ -331,6 +336,8 @@ export function createDelveHost({
     pick: () =>
       chooseRandomEnemy({ ...place, dungeonType: location?.mapTableData?.dungeonType, playerLevel: lv(), local: true }),
     elites: () => elitesAllowed({ inRoom: online() }),
+    // online, the game server tells the site's room each of its foes it kills (delveKills.js)
+    tag: (stamp) => (linked() ? delveKillTag(hash, stamp.i, stamp.cap ? 0 : stamp.w, delveLayer()) : null),
     alive: () => !dead,
     foes: () => api.foes ?? [],
     now: () => now,
@@ -923,6 +930,7 @@ export function createDelveHost({
     const r = runs[w.i];
     if (!r) return;
     if (w.k === 'dl') {
+      served = w.bb === 1;
       planHeard = true;
       refused = false;
       if (r.apart && w.p !== r.apart.p) r.apart = null; // the site's state moved: my word may count again
@@ -945,13 +953,17 @@ export function createDelveHost({
         api.hudSay?.(DELVE_VAULT_TEXT.notYours());
         return;
       }
-      r.vault = myVault(); // my share: the pile's own roll, on my machine (PARTY-LOOT's base)
-      if (
-        !quickLootTake(`${DELVE_KEY}vault:${r.site.i}`, { items: () => r.vault }, player(), setMidScreenText, {
-          took: showPickups,
-        })
-      )
-        api.openLootList?.(r.vault);
+      // my share: the server's roll off the share's receipt, where my home holds the rules (delveVaultServed.js)
+      openVaultShare(typeof w.r === 'string' ? w.r : '', myVault, player(), (items) => {
+        if (!items) return void api.hudSay?.(DELVE_VAULT_TEXT.notYours());
+        r.vault = items;
+        if (
+          !quickLootTake(`${DELVE_KEY}vault:${r.site.i}`, { items: () => r.vault }, player(), setMidScreenText, {
+            took: showPickups,
+          })
+        )
+          api.openLootList?.(r.vault);
+      });
     }
   }
   /** A refusal: no room yet for my plan (every site stands down here, and the plan is said again in DELVE_PLAN_AGAIN_MS
@@ -984,6 +996,10 @@ export function createDelveHost({
     }
     carry.set(false);
   }
+  // who rolls my blows on the pieces, as the room's word says it (bossBlowTerms.js)
+  let served = false;
+  const servedNow = () => served && online() && !dead;
+  if (!none) setBossServed(servedNow, 'delve');
   const unHear = none ? null : attachDelveHearer(hear);
 
   return {
@@ -1065,17 +1081,24 @@ export function createDelveHost({
     hit(c, d, kind) {
       const at = delveCrystalOf(c),
         run = at ? runs[at.i] : null;
-      if (!run?.led || down() || !lastFeet || !(d > 0)) return false;
-      if (online())
+      const rolled = servedNow();
+      if (!run?.led || down() || !lastFeet || !(d > 0 || rolled)) return false;
+      // where the game server rolls it, a miss goes too, with its swing's terms or its spell named; one unnamed, not at all
+      const terms = rolled
+        ? blowTerms(kind, Math.max(0, Math.round(d)), kind === HIT_KINDS.Melee && weapon ? bossHow(weapon) : null)
+        : {};
+      if (online() && terms)
         return sendDelveWord({
           k: 'x',
           h: hash,
           i: at.i,
           j: at.j,
-          d: Math.min(DELVE_HIT_MAX, d),
+          d: Math.min(DELVE_HIT_MAX, rolled ? Math.max(0, Math.round(d)) : d),
           r: kind,
           q: ++hitQ & 0x7fffffff,
+          ...terms,
         }); // the room's caps decide: it went
+      if (online()) return false;
       const led = run.led,
         was = led.hp[at.j];
       fold(
@@ -1255,6 +1278,7 @@ export function createDelveHost({
       unTargets?.();
       unNamer?.();
       unHear?.();
+      setBossServed(null, 'delve', servedNow);
       carry.destroy();
       pieces.destroy();
       props.destroy();

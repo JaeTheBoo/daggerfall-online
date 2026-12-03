@@ -24,7 +24,7 @@ const NAMED = {
   'src/scenes/dungeonContext.js': 2,
   'src/scenes/exterior.js': 4,
   'src/scenes/exteriorAutomapToggle.js': 2,   // STAR0: the town map's door, moved out of bootWorld with its two (world.js 8 -> 6)
-  'src/scenes/hostCombat.js': 1,
+  'src/scenes/hostCombat.js': 1,   // the pacify line, which the page's own check and a served room's calm frame both say
   'src/scenes/instanceDoor.js': 1,   // INSTANCES (the audit): the door's popup names its dungeon in the player's language
   'src/scenes/quest/questBridge.js': 1,   // QL12: a guild's ladder named by its faction, in the player's language
   'src/scenes/townTalk.js': 4,   // IC-PROPS: a door's building named in its own town - its town's and region's shown names (buildingNameIn)
@@ -51,6 +51,7 @@ const NAMED = {
   'src/systems/quest/place.js': 4,
   'src/systems/quest/questMacros.js': 9,   // BAY-LEFT-B: %lp past the Bay, its province's name as shown (GetLocalizedRegionName)
   'src/systems/replacements/replacementCatalog.js': 4,   // the Replacements pane's lists: an item's, an enemy's (and a mod's redraw of one) and an artifact's name as shown
+  'src/systems/serviceActs.js': 1,   // a summoning's refusal names the prince as the summoning does
   'src/systems/starfall/starCoven.js': 4,   // STAR5: a master's name, in the player's language
   'src/systems/starfall/starfallCovens.js': 1,   // STAR2: a coven's witches by their faction, in the player's language
   'src/systems/talk/talk.js': 1,

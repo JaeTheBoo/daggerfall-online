@@ -2,8 +2,8 @@
   {
     "name": "COURTWATCH-seat-unsaid",
     "file": "server/src/index.js",
-    "old": "...GATE_SEAM.stateOf(f), me: 1 }));",
-    "new": "...GATE_SEAM.stateOf(f) }));",
+    "old": "...GATE_SEAM.stateOf(f), me: 1, ...gateBlowsSaid(this) }));",
+    "new": "...GATE_SEAM.stateOf(f), ...gateBlowsSaid(this) }));",
     "tests": [
       "test/net/gate/courtwatch.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "COURTWATCH-wire-drops-seat",
     "file": "src/net/wire.js",
-    "old": "...(m.me === 1 ? { me: 1 } : {}) };",
-    "new": "};",
+    "old": "...(m.me === 1 ? { me: 1 } : {}), ...(m.bb === 1 ? { bb: 1 } : {}) };",
+    "new": "...(m.bb === 1 ? { bb: 1 } : {}) };",
     "tests": [
       "test/net/gate/courtwatch.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "COURTWATCH-seat-never-taken",
     "file": "src/net/gate/gateLink.js",
-    "old": "      if (g.k === 'st' && g.me === 1) watching = false; // COURT-WATCH: my `in` answered - the seat mine",
-    "new": "      if (g.k === 'st' && g.me === 2) watching = false; // COURT-WATCH: my `in` answered - the seat mine",
+    "old": "      if (g.k === 'st' && g.me === 1) {\n        watching = false;",
+    "new": "      if (g.k === 'st' && g.me === 2) {\n        watching = false;",
     "tests": [
       "test/net/gate/courtwatch.test.js"
     ]
@@ -47,8 +47,8 @@
   {
     "name": "COURTWATCH-kept-past-the-court",
     "file": "src/net/gate/gateLink.js",
-    "old": "      watching = false;\n      courts.clear();",
-    "new": "      courts.clear();",
+    "old": "      watching = false;\n      served = false;\n      courts.clear();",
+    "new": "      served = false;\n      courts.clear();",
     "tests": [
       "test/net/gate/courtwatch.test.js"
     ]

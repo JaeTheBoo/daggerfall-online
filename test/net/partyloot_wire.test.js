@@ -33,6 +33,8 @@ import { readFileSync } from 'node:fs';
 import * as acorn from 'acorn';
 import { OnlineSession, FOES_MS, FOES_FULL_MS } from '../../src/net/online.js';
 import { isWorldRoom, isCellRoom, actFrameFits, ACT_HZ_MAX, respawnDue, sharedClassicMinutes, validFoeRecord, FOE_HEALTH_MAX, FOE_LEVEL_MAX, FOES_FRAME_MAX, FOES_STALE_MS } from '../../src/net/wire.js';
+import { sweepRespawns, RESPAWN_SWEEP_S } from '../../src/systems/dungeon/dungeonRespawn.js';   // the host's respawn sweep reads them
+import { SHARED_FOES_MAX, XF_WHOLE, XF_STANDING } from '../../src/systems/dungeon/roomEncounters.js';   // the encounters' cap and frame kinds the host imports
 import { quietFoesGate } from '../../src/net/foesQuiet.js';
 import { createSeatClock } from '../../src/net/seatLive.js';   // PIN MOVED: FIELD BUGS 2026-10-18d SEAT-LIVE - onFoes tells the seat clock it heard the seat (world.js `seatClock`), where it stamped `_foesInAt`
 import { ARENA_PUPPET_OWNER } from '../../src/net/arena/arenaLaw.js';
@@ -64,11 +66,17 @@ import { grantEliteLoot } from '../../src/systems/eliteFoes.js';
 import { wildPileMore } from '../../src/systems/wild/wildZone.js';
 import { seaPileMore } from '../../src/systems/sea/seaSpoils.js';   // PIN MOVED (SEA-SET): the room's base rolls the deep's Tidemail last (roomLootHost.js)
 import { markRoomCarried } from '../../src/systems/loot/roomCarriedList.js';   // PIN MOVED (GOLD-WIRE): the room block marks the list it composes (roomLootHost.js)
+import { rollContainerBase, rollPileLoot, lootPlace } from '../../src/scenes/roomBaseRoll.js';
+import { gsLootLane, serveGsLoot, stopGsLoot, gsBonusAskDue, gsBonusAsked, GS_BONUS_ASK_MS, GS_BONUS_ASKS_MAX } from '../../src/net/gsLootLane.js';
+import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
+import { grantUid } from '../../src/systems/loot/grantUid.js';
 import { asTheRoom } from '../../src/systems/online/onlineLane.js';
 import { withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';   // AUDIT UPDATE L1: the room's base at the room's level (roomLootHost.js rollRoomBase)
 import { CLAIM_KEEP_MS, CLAIMS_KEPT_MAX } from '../../src/systems/loot/claimLedger.js';
 import { SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX } from '../../src/systems/searchables.js';
 import * as RL from '../../src/systems/roomLoot.js';
+import { pileFrom } from '../../src/systems/pileFrom.js';
+import { packPut } from '../../src/systems/packWatch.js';
 const { ROOM_PUT_RESAY_MS } = RL;
 import { egFindStruck, egFindKill } from '../../src/systems/eliteGates/egFind.js';   // the dungeon's find asks (a room's body's kill goes here, unregistered: false)
 import { fakeRoom } from '../fakeRoom.mjs';
@@ -77,6 +85,7 @@ import '../../src/scenes/physicalItemsLayer.js';   // PI1's
 import { isClassEnemyId, enemyEntityType } from '../../src/characters/enemy/enemyBasics.js';   // DEX1: the hosts' class test and entity type (the mount's free names)
 import { appliedOwnerTm } from '../../src/net/ownerClock.js';   // PIN MOVED (OWNER-CLOCK): the stream door copies its frame's owner clock beside the feet - a free name of the mount
 import { bossStrikeAt, bossTakeAt, bossClockS } from '../../src/systems/bossTraits.js';
+import { calmPuppet, handBackCalm } from '../../src/scenes/gsCalm.js';
 import { strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame } from '../../src/scenes/foeTraitsHost.js';   // AUDIT WORLD-EVENTS: the dungeon host's trait doors, in the harness's scope   // BOSS-TRAITS: the damage door's two halves, in the harness's scope
 
 installForaging(); installSmithing(); installHealingSupply(); installRestItemLoot(); installSurvivalLoot();   // the hosts' order (scenes/shared.js)
@@ -185,7 +194,9 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     try { return fn(); } finally { Math.random = realRandom; }
   };
   const state = {
+    SHARED_FOES_MAX, XF_WHOLE, XF_STANDING,
     appliedOwnerTm,   // PIN MOVED (OWNER-CLOCK): the stream door's frame clock (net/ownerClock.js) - null outside a frame
+    calmPuppet, handBackCalm,   // the calm doors applyFoeRecord and setAuthority call
     foes: [], _layoutFoes: nFoes, _sharedById: new Map(), lootPiles: [], searchables: [], _locationKey: ROOM,
     _lootSeen: new Set(), _lootUnreadable: new Set(), _lootAt: new Map(), _lootOpenKey: null, _lootTooBig: new Set(),
     _authority: authority, playerEntity: player, dfLocation: { mapTableData: { dungeonType: DUNGEON_TYPE } }, lootKey: DUNGEON_LOOT_KEYS[DUNGEON_TYPE],
@@ -193,13 +204,13 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     SUPER_LOOT_DROP_MULT: 1.5, ELITE_LOOT_DROP_MULT: 1.2, SUPER_LOOT_QUALITY_MULT: 1.5, ELITE_LOOT_QUALITY_MULT: 1.2,
     opts: { selfId: () => id, onActions: (data) => { told.push(JSON.parse(JSON.stringify(data))); return send(data); }, onLootClaimed: () => {}, partyLevels: () => partners, roomHost: () => seat(), onFoeHit: () => assert.fail('the host applies its own blows') },
     _sharedStamp: `st${seed}`, clearSurplus: () => {},
-    addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,   // AUDIT AUTO-HOLD: the give asks it (no realm session here: no filter)
-    _wallNow: () => clock.t, performance: { now: () => clock.t }, respawnDue, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
+    packPut, pileFrom, addItem, stacksWith, isGoldPieces, addGoldPieces, addCarryClaims, pieceKg, isEquipped, unequipItem, neverPeerHanded, notCarried,   // AUDIT AUTO-HOLD: the give asks it (no realm session here: no filter)
+    _wallNow: () => clock.t, performance: { now: () => clock.t }, respawnDue, sweepRespawns, RESPAWN_SWEEP_S, validLootList, peerHanded, LOOT_LIST_MAX, LOOT_NEWER_TEXT, ENEMY_BASICS, corpseTextureOf,   // AUDIT DEX A1: the corpse mints read it
     isClassEnemyId, enemyEntityType,
     generateLootItems: generateItems, addPileLootExtras, rollLootRarity, pileSource, dungeonRarityTier, dungeonFamily, stampWonWeapons,
     spawnEnemyLoot, wildLootAfter, grantEliteLoot, rollCorpseKit, raiseEnemyDeath, capFoeLoot, rollRoomBonus, egFindStruck, egFindKill, championTraitFor,
     CLAIM_KEEP_MS, CLAIMS_KEPT_MAX, SEARCH_COOLDOWN_MINUTES, SEARCH_LOOT_MAX, sharedClassicMinutes,   // OUTDOOR-LOOT: the claim ledger's and the search find's constants the room block reads
-    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, ...RL,
+    wildPileMore, seaPileMore, isDeepPileKey, effectiveLevel, liveStat, asTheRoom, withRollerLevel, markRoomCarried, rollContainerBase, gsLootLane, GS_FOE_OWNER, grantUid, rollPileLoot, get _lootPlace() { return lootPlace({ location: this.dfLocation, superTier: this._superTier, wild: this._wildDungeon, ring: this._wildRing ?? 0, deepCleared: this._deepCleared }); }, ...RL,
     eliteLootOpts: () => ({}), searchHeard: () => {}, settleLootFlat: () => {}, _sharedFoe: () => false, fightN: () => 1,
     spawnCorpseNow: async (f) => { f.corpsePos = [...f.ai.feet]; }, renderer: { destroyBillboardBatch: () => {} }, billboardBatches: [], renownFoeRevived: () => {},
     respawnFoe: () => false, camps: { applyOwner: () => {}, activate: () => false }, roomEncounterAsked: () => false, actions: { applyRemote: () => 0, collectSaveData: () => [] },
@@ -210,6 +221,7 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     feudWeakBlow: () => false, blowClassOf: () => null, lastPlayerFeet: [0, 0, 0], foeDeps: null, audio: {},
     renownFoeStruck: () => {}, renownFoeDied: () => {}, reportPlayerKill: () => {}, killFxOf: () => null, takeWholeBlow: () => false, bossStrikeAt, bossTakeAt, bossClockS, strikeTraits, traitWire, traitWireKey, readTraitWire, traitsAuthority, traitsFrame, markFoeStruck: () => {}, markConcealedHit: () => {},
     handleAttackFromPlayer: () => {}, damageShieldPool: (e, n) => n, noteFighter: () => {}, PARTY_ME: 'me', partyFoeLoses: (f, n) => n,
+    _dled: null,
     peerSoulTrapOf: () => null, attemptSoulTrap: () => ({ allowDeath: true }), isAzurasStarEquipped: () => false, fillEmptyTrap: () => false,
     hudText: { add: () => {} }, SOUL_TRAP_TEXT: {}, setEnemyAlert: () => {}, sayEnemyDied: () => null, playRareDrop: () => {}, addCorpseFood: () => {},
     // the joiner's stream doors around the records (test/net/seatheal.test.js's, test/net/restsync.test.js's): no surplus, one species
@@ -228,14 +240,13 @@ function dungeon(id, { authority, level, luck, renown, seed, foraging, partners,
     ${declSrc('onlineRoom')}
     ${declSrc('isRoomFoe')}
     ${declSrc('REMOTE_KILL')}
-    ${declSrc('SHARED_FOES_MAX')} ${declSrc('XF_WHOLE')} ${declSrc('q2')} ${declSrc('q3')}
+    ${declSrc('q2')} ${declSrc('q3')}
     ${declSrc('FOES_FRAME_SLACK')} ${declSrc('FOE_MAX_PER_FRAME')} ${declSrc('_maxLeft')} ${declSrc('foeMaxOf')}
     ${['lootKeyOf', 'lootableBody', 'lootHolder', 'roomLootKey', 'lootRecords', 'publishLoot', 'sayRoomWord', 'applyLoot', 'applyActions'].map(fnSrc).join('\n')}
     ${BLOCK}
     function grants() { return null; }   // FOE-BOUNDS: applyFoeRecord asks the grants' host - none open here (src/scenes/grantHost.js's own tests judge it)
     ${['_runsFoe', 'damageFoe', 'freeCorpse', 'setFoeDead', 'spawnCorpse', 'applyFoeRecord', 'fitMaxima', 'roomRecord', 'foesFrame', 'applyFoesFrame', 'applySharedRecords', 'applyFoes', 'rollPileItems'].map(fnSrc).join('\n')}
     let _respawnSweptAt = -Infinity;
-    const RESPAWN_BURST = 4;
     ${fnSrc('respawnSweep')}
     function openInventory(lootItems, onEmptied = null, { lootHooks = null, lootKey = null } = {}) {
       const onClose = ${ON_CLOSE};
@@ -563,4 +574,49 @@ test('PARTY-LOOT OVER THE WIRE (OUTDOOR-LOOT D-2.1): a claim the wire LOST is sa
   assert.equal(J.told.length, toldBefore + 2, 'an answered claim is never said again');
   assert.equal(holding(J, piece), had + RL.pieceCount(piece), 'and the piece is not granted twice');
   assert.deepEqual(named(H, key), expect);
+});
+
+test('gs loot lane: a container\'s bonus is asked again after an open the server refused - a while on, and a few times a generation at most', () => {
+  const lane = serveGsLoot('dungeon:m1', () => true);
+  try {
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 5, 1000), true, 'never asked');
+    gsBonusAsked(lane, 'loot:0', 5, 1000);
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 5, 1000 + GS_BONUS_ASK_MS - 1), false, 'not within the gap');
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 5, 1000 + GS_BONUS_ASK_MS), true, 'past it, asked again: the server answers no open it refused');
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 6, 1001), true, 'a new generation at once');
+    assert.equal(gsBonusAskDue(lane, 'loot:1', 5, 1001), true, 'another container at once');
+    let t = 1000;
+    for (let n = 1; n < GS_BONUS_ASKS_MAX; n++) gsBonusAsked(lane, 'loot:0', 5, (t += GS_BONUS_ASK_MS));
+    assert.equal(gsBonusAskDue(lane, 'loot:0', 5, t + 60_000), false, `asked ${GS_BONUS_ASKS_MAX} times at one generation: no more`);
+    gsBonusAsked(lane, 'loot:0', 6, t);
+    assert.deepEqual(lane.asked.get('loot:0'), { g: 6, at: t, n: 1 }, 'a new generation counts afresh');
+  } finally {
+    stopGsLoot();
+  }
+});
+
+// ---- the loose stands the game server holds (scenes/gsDungeonLed.js): the dungeon's own doors ask their door ----
+test('gs dungeon led: the dungeon’s damage door asks the held stands’ door what this page’s copy keeps of a blow - none of a held stand’s, and the rest less the shield’s share; a death is told once its body is made, and the window over the body carries the door’s hooks', async () => {
+  const { H } = await party(4);
+  const calls = [];
+  const f = H.foes[0];
+  // the door as the module gives it: this one keeps none of a spell, as of a held stand's, and records what it is asked
+  H.state._dled = {
+    kept: (foe, damage, kind, _striker, fromPlayer) => (calls.push(['kept', H.foes.indexOf(foe), damage, kind, fromPlayer]), kind === 'spell' ? 0 : damage),
+    fell: (foe) => void calls.push(['fell', H.foes.indexOf(foe), foe.dead, foe.corpse]),
+    windowOf: (foe, own) => (calls.push(['window', H.foes.indexOf(foe)]), { ...own, held: true }),
+  };
+  H.state.damageShieldPool = (e, n) => Math.max(0, n - 3);
+  f.entity.health = f.entity.maxHealth = 100;
+  H.as(() => H.h.damageFoe(f, 20, null, null, { kind: 'spell' }));
+  assert.equal(f.entity.health, 100, 'a blow the copy keeps none of takes no health on this page');
+  H.as(() => H.h.damageFoe(f, 20, null, null, { fromPlayer: false }));
+  assert.equal(f.entity.health, 83, 'what it keeps lands, less the shield’s share');
+  assert.deepEqual(calls, [['kept', 0, 20, 'spell', true], ['kept', 0, 20, 'melee', false]]);
+  // its death: the door hears of it once the body is made, and the window over the body asks the door for its hooks
+  calls.length = 0;
+  const i = lootedKill(H);
+  assert.deepEqual(calls.filter((c) => c[0] === 'fell').at(-1), ['fell', i, true, true]);
+  assert.ok(H.as(() => H.h.api.takeLoot(`corpse:${i}`)) > 0);
+  assert.deepEqual(calls.filter((c) => c[0] === 'window'), [['window', i]]);
 });

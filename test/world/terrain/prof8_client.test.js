@@ -355,7 +355,7 @@ test('PROF8 book, page, words and wiring: the book keeps the account\'s hauls (t
   const w = hostText('src/scenes/world.js');
   assert.match(w, /fishKind\(\{ book: profBook, host: \{/);
   assert.match(w, /storm: \(\) => currentWeather\(\) === 'thunder',/);
-  assert.match(w, /const item = createFishItem\(species\);\n\s+if \(!item\) return false;\n\s+addItem\(\(playerEntity\.items \?\?= \[\]\), item\);/);
+  assert.match(w, /const item = createFishItem\(species\);\n\s+if \(!item\) return false;\n\s+madeGiven\(item, d\);[^\n]*\n\s+addItem\(\(playerEntity\.items \?\?= \[\]\), item\);/);
   assert.doesNotMatch(src('server-account/src/index.js'), /'prof-fish-cap':/);   // PIN MOVED (CAP-OFF, 2026-10-07 - Mac: "Remove the cap on life skills"): a status for a refusal said no more
   assert.equal(utcDayOfMs(86_400_000 * 3 + 5), 3);
 });

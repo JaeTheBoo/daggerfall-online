@@ -497,8 +497,8 @@
   {
     "name": "SEA-SEASON-checkpoint-lawless",
     "file": "server-account/src/realm.js",
-    "old": "      ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),",
-    "new": "      ...seaSeasonSteps(db, { player: playerId, char: id }, save, nowS),",
+    "old": "    ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),",
+    "new": "    ...seaSeasonSteps(db, { player: playerId, char: id }, save, nowS),",
     "tests": [
       "test/systems/sea/seaseason.test.js"
     ]
@@ -506,8 +506,8 @@
   {
     "name": "SEA-SEASON-checkpoint-none",
     "file": "server-account/src/realm.js",
-    "old": "      ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),\n    ]);",
-    "new": "    ]);",
+    "old": "    ...(v.clean ? seaSeasonSteps(db, { player: playerId, char: id }, save, nowS) : []),\n  ];",
+    "new": "  ];",
     "tests": [
       "test/systems/sea/seaseason.test.js"
     ]

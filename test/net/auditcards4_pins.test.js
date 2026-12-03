@@ -227,5 +227,5 @@ test('AUDIT CARDS-4 M host: a game closed while the realm answered sits nobody; 
   assert.match(wm, /g\.staking = false;\n\s+if \(g !== cardGame \|\| !cardSeat\) return;\n(?:\s+\/\/[^\n]*\n)*\s+if \(!r\.ok\) \{ g\.refused = \(r\.unknown/);
   assert.match(wm, /if \(game\.goldOnline\) \{   \/\/ CARDS6: the relay's gold table - no regulars, the stake the service's\n\s+game\.buyIn = buyInRange\(host\.cardStakes\.purse\(\) \?\? 0, game\.stakes\);/);
   assert.match(wm, /'cards-closed': 'The realm is not holding stakes right now\.'/);
-  assert.match(w, /bank: \(n\) => \{ if \(account\) account\.accountGold = \(Number\.isFinite\(account\.accountGold\) \? account\.accountGold : 0\) \+ n; else addGold\(playerEntity, n\); \},/);
+  assert.match(w, /bank: \(n\) => \{ if \(account\) account\.accountGold = \(Number\.isFinite\(account\.accountGold\) \? account\.accountGold : 0\) \+ n; else addGold\(playerEntity, n, 'told'\); \},/);
 });

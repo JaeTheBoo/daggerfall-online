@@ -193,7 +193,7 @@ test('EG-E3 x PARTY-LOOT A ROOM\'S BODY (the merge of main into PR #800; Elite-G
   } finally { F.dispose(); registerEnemyDeathHandler(EG_FIND_HANDLER, null); }
   // the room's base marks its raise; the dungeon host asks at the kill and at the joiner's door
   const rd = (f) => readFileSync(new URL(`../../../${f}`, import.meta.url), 'utf8');
-  assert.match(rd('src/scenes/roomLootHost.js'), /raiseEnemyDeath\(e, \{ \.\.\.o, level: terms\.lv, room: true \}\);/);
+  assert.match(rd('src/scenes/roomBaseRoll.js'), /raiseEnemyDeath\(entity, \{ \.\.\.dice, level: terms\.lv, room: true \}\);/);
   const DC = rd('src/scenes/dungeonContext.js');
   assert.match(DC, /if \(!_roomBody\) raiseEnemyDeath\(foe\.entity, \{ luck: liveStat\(playerEntity, 'luck'\), by: foe\._killedBy \?\? null \}\); else egFindKill\(foe\.entity, foe\._killedBy \?\? null\)\.catch\(\(\) => \{\}\);/);
   assert.match(DC, /egFindStruck\(f\.entity, roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\.catch\(\(\) => \{\}\);/);

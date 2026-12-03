@@ -1,18 +1,18 @@
 [
   {
     "name": "RAID5-the-kind-a-draw",
-    "file": "src/systems/raidKinds.js",
-    "old": "  return RAID_KIND_ORDER[\n    tupleHash(['raid-kind', key, raid.startMinute, raid.attackAmount, raid.type]) % RAID_KIND_ORDER.length\n  ];",
-    "new": "  return RAID_KIND_ORDER[Math.floor(Math.random() * RAID_KIND_ORDER.length)];",
+    "file": "src/net/raid/raidLaw.js",
+    "old": "export const raidKindOfTuple = (key, st, tg, ty) =>\n  RAID_KIND_ORDER[tupleHash(['raid-kind', key, st, tg, ty]) % RAID_KIND_ORDER.length];",
+    "new": "export const raidKindOfTuple = (key, st, tg, ty) => RAID_KIND_ORDER[Math.floor(Math.random() * RAID_KIND_ORDER.length)];",
     "tests": [
       "test/systems/raid5_kinds.test.js"
     ]
   },
   {
     "name": "RAID5-the-party-left-out-of-the-tuple",
-    "file": "src/systems/raidKinds.js",
-    "old": "  return RAID_KIND_ORDER[\n    tupleHash(['raid-kind', key, raid.startMinute, raid.attackAmount, raid.type]) % RAID_KIND_ORDER.length\n  ];",
-    "new": "  return RAID_KIND_ORDER[tupleHash(['raid-kind', key, raid.startMinute, raid.attackAmount]) % RAID_KIND_ORDER.length];",
+    "file": "src/net/raid/raidLaw.js",
+    "old": "  RAID_KIND_ORDER[tupleHash(['raid-kind', key, st, tg, ty]) % RAID_KIND_ORDER.length];",
+    "new": "  RAID_KIND_ORDER[tupleHash(['raid-kind', key, st, tg]) % RAID_KIND_ORDER.length];",
     "tests": [
       "test/systems/raid5_kinds.test.js"
     ]

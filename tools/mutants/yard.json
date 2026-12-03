@@ -1,0 +1,62 @@
+[
+ {
+  "name": "YARD-named-town-not-rolled",
+  "file": "game-server/src/stock.js",
+  "old": "        await Promise.all(yardDays.map(([t, off]) => listOf({ ...m, seat: `town:m${t.tn}` }, YARDS[yardAskOf(t)], day + off, lists, off)));",
+  "new": "",
+  "tests": [
+   "test/server/yard_bought.test.js"
+  ],
+  "why": "a horse or a cart bought from a cell of the open country has no yard to come off, and is taken back"
+ },
+ {
+  "name": "YARD-town-not-handed-on",
+  "file": "server/src/homeStock.js",
+  "old": "{ at: a.at, ...(yardAskOf(a) >= 0 ? { tn: a.tn } : {}) }",
+  "new": "{ at: a.at }",
+  "tests": [
+   "test/server/yard_bought.test.js"
+  ],
+  "why": "the home drops the town a yard's piece names, so the stock rolls no yard for it"
+ },
+ {
+  "name": "YARD-page-names-no-yard",
+  "file": "src/systems/packWatch.js",
+  "old": "const yard = !at && pay > 0 ? yardCounterNow() : null;",
+  "new": "const yard = null;",
+  "tests": [
+   "test/systems/packwatch_yard.test.js"
+  ],
+  "why": "the page tells a yard's piece with no yard and no town"
+ },
+ {
+  "name": "YARD-day-turned-not-rolled",
+  "file": "game-server/src/stock.js",
+  "old": "export const YARD_DAYS = Object.freeze([0, -1, 1]);",
+  "new": "export const YARD_DAYS = Object.freeze([0]);",
+  "tests": [
+   "test/server/yard_bought.test.js"
+  ],
+  "why": "a horse bought from a counter opened before the day turned is taken back"
+ },
+ {
+  "name": "YARD-care-priced-one-way",
+  "file": "game-server/src/stockRolls.js",
+  "old": "  return [...of(cared), ...(kind === 'stable' ? of(!cared).filter((/** @type {any} */ it) => yardBuysItem(kind, it)) : [])];",
+  "new": "  return of(cared);",
+  "tests": [
+   "test/server/yard_bought.test.js"
+  ],
+  "why": "a player who turned horse care off buys a horse the server prices otherwise, and it is taken back"
+ },
+ {
+  "name": "YARD-page-mints-on-the-event-day",
+  "file": "src/scenes/worldModes.js",
+  "old": "      mapId, day: Math.floor(skyMinutes() / 1440), online: isOnlinePage(),",
+  "new": "      mapId, day: Math.floor(worldMinutes() / 1440), online: isOnlinePage(),",
+  "tests": [
+   "test/server/yard_bought.test.js"
+  ],
+  "why": "the page stands horses of a day the server never rolls, and every horse bought is taken back"
+ }
+]

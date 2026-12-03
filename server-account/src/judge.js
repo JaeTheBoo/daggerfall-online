@@ -26,9 +26,9 @@
 //
 //   - THE CHARACTER: its level a whole number in the realm's range and the one its summary claims (the summary's level
 //     is the token's `cl`, which the ladder's health reads - arenaLaw.js ladderVitality); its eight attributes within
-//     MAX_STAT_VALUE (statMods.js, both leveling lanes' cap); its skills within SKILL_HARD_CAP (skillSoftcap.js); and
-//     SCHOOLS5 (bible/06-Systems/Arcane-Specialisations.md section 7) its specialisation, when it carries one - a path the
-//     table holds and both its schools mastered (arcanePaths.js pathFindings - no signature spell is judged).
+//     MAX_STAT_VALUE (statMods.js, both leveling lanes' cap); its skills, the whole list, within SKILL_HARD_CAP
+//     (skillSoftcap.js); its level sums numbers; and its specialisation, when it carries one - a path the table holds
+//     and both its schools mastered (arcanePaths.js pathFindings - no signature spell is judged).
 //   - EVERY ITEM IT HOLDS (possessedItemLists) - the pack, the wagon, the bag, the furnisher's and the repairer's lists,
 //     what it set out or stored in its own rooms, a rented room's and a deed's chests, a boat's hold, a companion's pack -
 //     through the item law (systems/item/itemLaw.js), and a crafted piece against the service's own `products` (judgeProducts:
@@ -51,7 +51,7 @@ import { possessedItemLists } from '../../src/systems/item/possessedItems.js';  
 import { MAX_STAT_VALUE } from '../../src/systems/statMods.js';
 import { SKILL_HARD_CAP } from '../../src/systems/skillSoftcap.js';
 import { STAT_KEYS_ORDER } from '../../src/systems/statMods.js';
-import { ROLLED_START_MIN } from '../../src/systems/levelClimb.js';   // LEVEL-45: a start no creation gives holds trade
+import { ROLLED_START_MIN, skillsWhole } from '../../src/systems/levelClimb.js';   // a start no creation gives holds trade, and sums the level cannot read
 import { pathFindings } from '../../src/systems/arcanePaths.js';   // SCHOOLS5: a save's specialisation
 import { isMasterWork, masterSignature, masterLinesOfRecord } from '../../src/net/masterLaw.js';   // MASTER-ART: a Master's work's lines, its record's
 import { readProductRecord } from '../../src/net/productRecord.js';
@@ -109,7 +109,7 @@ const worthless = (/** @type {any} */ it) => it?.bound === true || lawTemplate(i
 /** The pieces wealthOf counts - every one the character holds or laid on the ground - and each as it counts it: a coin or
  *  a letter at its gold (`liquid`), a bound or quest piece at nothing, any other at its worth. */
 const wealthLists = (/** @type {any} */ save) => [...possessedItemLists(save), ...groundItemLists(save)];
-const pieceWealth = (/** @type {any} */ it, liquid = liquidWorthOf(it)) => (liquid > 0 ? liquid : worthless(it) ? 0 : itemWorth(it));
+export const pieceWealth = (/** @type {any} */ it, liquid = liquidWorthOf(it)) => (liquid > 0 ? liquid : worthless(it) ? 0 : itemWorth(it));
 
 /**
  * THE CHARACTER'S WEALTH: the purse, every bank account less what it owes (the debt counted no further than
@@ -148,7 +148,8 @@ const purseWord = (/** @type {unknown} */ v) => goldWord(v) && !(/** @type {numb
 /**
  * THE CHARACTER LAW: a level the summary agrees with, attributes and skills inside the port's own caps, a starting skill
  * sum a creation gives (LEVEL-45: below ROLLED_START_MIN holds trade), its gold - the purse, each account and each loan -
- * written as gold is. Answers the findings, as `{ code }` records.
+ * written as gold is. The level sums and the skill list are numbers the level can be read from: a sum that is none (a
+ * NaN is saved as null) or a list that is not the 35 skills holds trade. Answers the findings, as `{ code }` records.
  * @param {any} save @param {{ level?: unknown } | null} summary
  */
 export function characterFindings(save, summary) {
@@ -175,7 +176,10 @@ export function characterFindings(save, summary) {
   // LEVEL-45: a start no creation gives (skills zeroed before the first save) - the join converts it; a checkpoint that
   // keeps or writes one below the floor holds trade
   const start = save?.startingLevelUpSkillSum;
-  if (start != null && !(Number.isFinite(start) && /** @type {number} */ (start) >= ROLLED_START_MIN)) out.push({ code: 'skill-start' });
+  if (start !== undefined && !(Number.isFinite(start) && /** @type {number} */ (start) >= ROLLED_START_MIN)) out.push({ code: 'skill-start' });
+  const current = save?.currentLevelUpSkillSum;
+  if (current !== undefined && !(Number.isFinite(current) && /** @type {number} */ (current) >= 0)) out.push({ code: 'skill-sum' });
+  if (save?.skills !== undefined && !skillsWhole(save.skills)) out.push({ code: 'skills' });
   for (const f of pathFindings(save)) out.push(f);   // SCHOOLS5: an honest save never breaks it - only the choice writes the path
   return out;
 }
@@ -191,6 +195,8 @@ function lawValueOf(/** @type {any} */ save, /** @type {any} */ summary, /** @ty
   if (f.code === 'stat') return save?.stats?.[f.at];
   if (f.code === 'skill') return save?.skills?.[f.at];
   if (f.code === 'skill-start') return save?.startingLevelUpSkillSum;
+  if (f.code === 'skill-sum') return save?.currentLevelUpSkillSum;
+  if (f.code === 'skills') return Array.isArray(save?.skills) ? save.skills.length : typeof save?.skills;
   if (f.code === 'path') return save?.arcanePath;
   return undefined;
 }

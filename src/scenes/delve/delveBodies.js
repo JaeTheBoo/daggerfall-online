@@ -41,7 +41,7 @@ export function dungeonCrystals(court, pieces) {
 /** The mark a Vigil's foes carry, and its relic's: the Starfall's quarry rule reads the two equal (huntsStar). */
 export const delveHuntSite = (i) => `delve:${i}`;
 /** The stand-in's look: the Court's crystals' own (scenes/eliteGates/egFight.js drawStruck). */
-const STAND_LOOK = Object.freeze({ mobile: 31, scale: 1 });
+export const STAND_LOOK = Object.freeze({ mobile: 31, scale: 1 });
 
 /** The pieces a blow can break at a site now, as the crystal seam reads them (`{ c, feet, height, radius, entity, delve }`),
  *  pushed into `out`: a Wellsprings' sources while they pour, the seals while they stand; `standIn(c, kind)` the

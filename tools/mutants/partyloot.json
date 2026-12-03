@@ -1,36 +1,36 @@
 [
   {
     "name": "PARTY-LOOT-pile-base-reads-the-players-luck",
-    "file": "src/scenes/roomLootHost.js",
-    "old": "    const t = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };",
-    "new": "    const t = { rolls, level: terms.lv, gender, luck: liveStat(playerEntity, 'luck'), quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  const pileTerms = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };",
+    "new": "  const pileTerms = { rolls, level: terms.lv, gender, luck: undefined, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };",
     "tests": [
       "test/systems/partyloot.test.js"
     ]
   },
   {
     "name": "PARTY-LOOT-pile-base-at-the-players-level",
-    "file": "src/scenes/roomLootHost.js",
-    "old": "    const t = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };",
-    "new": "    const t = { rolls, level: effectiveLevel(playerEntity), gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND };",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  const pileTerms = { rolls, level: terms.lv, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };",
+    "new": "  const pileTerms = { rolls, level: undefined, gender, luck: ROOM_BASE_LUCK, quarters: ROOM_BASE_QUARTERS, find: ROOM_BASE_FIND, roller: roomRoller(terms.lv, gender) };",
     "tests": [
       "test/systems/partyloot.test.js"
     ]
   },
   {
     "name": "PARTY-LOOT-body-base-on-math-random",
-    "file": "src/scenes/roomLootHost.js",
-    "old": "      spawnEnemyLoot(e, f.mobileType, ENEMY_BASICS[f.mobileType], roller, { ...eliteLootOpts(f.src), where: 'dungeon', ...o, rejects });",
-    "new": "      spawnEnemyLoot(e, f.mobileType, ENEMY_BASICS[f.mobileType], roller, { ...eliteLootOpts(f.src), where: 'dungeon', ...o, rolls: Math.random, rejects });",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "    const options = { ...factors, where: 'dungeon', ...dice, rejects };",
+    "new": "    const options = { ...factors, where: 'dungeon', ...dice, rolls: Math.random, rejects };",
     "tests": [
       "test/systems/partyloot.test.js"
     ]
   },
   {
     "name": "PARTY-LOOT-base-rolled-under-the-players-mods",
-    "file": "src/scenes/roomLootHost.js",
-    "old": "    asTheRoom(() => withRollerLevel(terms.lv, () => {\n      if (h.pile) items = roomPileBase(h, terms, rolls, gender);",
-    "new": "    ((fn) => fn())(() => withRollerLevel(terms.lv, () => {\n      if (h.pile) items = roomPileBase(h, terms, rolls, gender);",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  asTheRoom(() =>\n    withRollerLevel(terms.lv, () => {",
+    "new": "  ((fn) => fn())(() =>\n    withRollerLevel(terms.lv, () => {",
     "tests": [
       "test/systems/partyloot.test.js"
     ]
@@ -93,8 +93,8 @@
   {
     "name": "PARTY-LOOT-spent-never-settled",
     "file": "src/scenes/roomLootHost.js",
-    "old": "    if (!b || !b.composed || b.list !== list) return;   // a list a load replaced holds copies, and says nothing of what was taken",
-    "new": "    if (b) return;   // a list a load replaced holds copies, and says nothing of what was taken",
+    "old": "    if (!b || !b.composed || b.list !== list || gsJudges(canon)) return;",
+    "new": "    if (b) return;",
     "tests": [
       "test/systems/partyloot.test.js"
     ]
@@ -138,8 +138,8 @@
   {
     "name": "PARTY-LOOT-the-build-rolls-its-own-pile-online",
     "file": "src/scenes/dungeonContext.js",
-    "old": "        const items = onlineRoom() ? [] : rollPileItems();",
-    "new": "        const items = rollPileItems();",
+    "old": "    const items = onlineRoom() ? [] : rollPileItems();",
+    "new": "    const items = rollPileItems();",
     "tests": [
       "test/systems/partyloot.test.js"
     ]

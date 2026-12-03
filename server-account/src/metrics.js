@@ -77,12 +77,13 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { ROUTES, savePathOf, realmPathOf, DB_ROOT, noteD1Wait, SLOW_SHED_TRIP_CAP_MS } from './service.js'; // SLOW-SHED: a request's D1 wait heard by the isolate's shed
+import { METRIC_ROUTES } from './service.js'; // the staff's measure: each of its paths is a label of its own
 import { HEARTBEAT_PARTS } from './heartbeat.js';
 
 /** The route as a TEMPLATE: a served path as it stands, a save slot or a realm character's save by its shape - never
  *  the ids or the names they carry - and anything else one word, so the set of labels is bounded. */
 export function routeLabel(/** @type {string} */ path) {
-  if (ROUTES.has(path)) return path;
+  if (ROUTES.has(path) || METRIC_ROUTES.has(path)) return path;
   const slot = savePathOf(path);
   if (slot) return `/v1/saves/:slot${slot.part ? `/${slot.part}` : ''}`;
   if (realmPathOf(path)) return '/v1/realm/:id/data';

@@ -243,6 +243,10 @@ export const STAR_KILLS_WIRE_MAX = 99;
 export const STAR_BLOWS_WIRE_MAX = 9999;
 /** A level's bound on the wire. */
 export const STAR_LEVEL_MAX = 60;
+/** The level a word's speaker defends at: the one it says, never above the one its token signs (`signed`). A speaker may
+ *  say a lower one, and a token that signs no level leaves the word's own standing. */
+export const starLevelBound = (said, signed) =>
+  Number.isSafeInteger(signed) && signed >= 1 ? Math.min(said, signed) : said;
 
 /** The phases (the ledger's `p`, the wire's): waiting for a defender, gathering, a wave, a breath, the master, held, lost. */
 export const STAR_PHASES = Object.freeze(['fallen', 'gather', 'wave', 'breath', 'master', 'held', 'lost']);
@@ -622,3 +626,44 @@ export function starPlaceFor(leds, by, nowMs) {
   const out = live.filter((led) => !at.has(led)).sort((x, y) => x.nearAt - y.nearAt)[0] ?? null;
   return { ok: !!out, out };
 }
+
+/** A star's foe as the game server tells its kill (net/eventKillLaw.js): `st.<night>.<star>.<px>.<py>.<wave>`, the
+ *  wave it was stood for, 0 for a foe of no wave (the master, the circle's). */
+export const STAR_KILL_TAG_RE = /^st\.(\d{1,6})\.(\d{1,3})\.(\d{1,4})\.(\d{1,4})\.(\d{1,3})$/;
+/** The tag of a foe of star `site` (`n`, `k`, `px`, `py`) stood for wave `w`. */
+export const starKillTag = (site, w) => `st.${site.n}.${site.k}.${site.px}.${site.py}.${Math.max(0, w | 0)}`;
+/** The star and the wave a kill's tag names, or null. @param {unknown} tag */
+export function starOfKillTag(tag) {
+  const m = typeof tag === 'string' ? STAR_KILL_TAG_RE.exec(tag) : null;
+  return m ? { n: +m[1], k: +m[2], px: +m[3], py: +m[4], w: +m[5] } : null;
+}
+
+/**
+ * A game server's kill of a star's foe where its kills alone are credited (server/src/starKills.js): a death of the
+ * wave `w` it was stood for while that wave stands, as far as the wave's size; the master's fall, which its page
+ * names (`chief`), kept (`sm`) and holding the star once the master has stood STAR_MASTER_MIN_MS - the owner's next
+ * word holds one that fell sooner. Answers whether the ledger moved. Pure but for the ledger.
+ * @param {StarLedger & { sm?: number }} led @param {any} kill @param {number} w @param {boolean} chief @param {number} nowMs
+ */
+export function foldStarKill(led, kill, w, chief, nowMs) {
+  if (starOver(led)) return false;
+  let moved = stepStar(led, nowMs);
+  if (!chief && led.p === P_WAVE && w === led.w && led.kn < led.wz) {
+    led.kn++;
+    moved = true;
+  }
+  if (chief && led.p === P_MASTER && led.sm !== 1) {
+    led.sm = 1;
+    moved = true;
+  }
+  if (chief && led.p === P_MASTER && led.ec - led.ma >= STAR_MASTER_MIN_MS) {
+    led.p = P_HELD;
+    led.hd = nowMs;
+    moved = true;
+  }
+  return moved;
+}
+
+/** A word as its ledger hears it where the game server's kills are credited: a wave's deaths are the kills', and the
+ *  master fell only if the server saw it fall (`sm`). @param {any} w @param {any} led */
+export const starWordUnderServer = (w, led) => ({ ...w, kn: 0, mf: led?.sm === 1 ? 1 : 0 });

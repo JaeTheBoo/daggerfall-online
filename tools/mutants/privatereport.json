@@ -122,7 +122,7 @@
   {
     "name": "PRIVREP-the-reader-check-gone",
     "file": "server-account/src/reports.js",
-    "old": "export const isReportReader = (player, env) =>\n  typeof player?.handle === 'string' &&\n  !!player.handle &&\n  handleList(env?.REPORT_READER_HANDLES).has(player.handle.toLowerCase());",
+    "old": "export const isReportReader = (player, env) =>\n  typeof player?.handle === 'string' &&\n  !!player.handle &&\n  (discordAdmin(player, env) || powerList(env, 'REPORT_READER_HANDLES').has(player.handle.toLowerCase()));",
     "new": "export const isReportReader = (player, env) => typeof player?.handle === 'string' && !!player.handle;",
     "tests": [
       "test/server/private_reports_service.test.js"
@@ -132,8 +132,8 @@
   {
     "name": "PRIVREP-a-missing-list-read-as-everyones",
     "file": "server-account/src/reports.js",
-    "old": "  handleList(env?.REPORT_READER_HANDLES).has(player.handle.toLowerCase());",
-    "new": "  (!env?.REPORT_READER_HANDLES || handleList(env?.REPORT_READER_HANDLES).has(player.handle.toLowerCase()));",
+    "old": "  (discordAdmin(player, env) || powerList(env, 'REPORT_READER_HANDLES').has(player.handle.toLowerCase()));",
+    "new": "  (discordAdmin(player, env) || !env?.REPORT_READER_HANDLES || powerList(env, 'REPORT_READER_HANDLES').has(player.handle.toLowerCase()));",
     "tests": [
       "test/server/private_reports_service.test.js"
     ],

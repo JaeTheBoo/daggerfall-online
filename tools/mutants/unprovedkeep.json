@@ -1,0 +1,162 @@
+[
+  {
+    "name": "KEEP-arrival-held",
+    "file": "server/src/characterHome.js",
+    "old": "mint: mintItemId, log: laxOf(a.it), late });\n",
+    "new": "mint: mintItemId, log, late });\n",
+    "why": "under the setting a found plain piece no source gave is still refused, and arrows picked up are taken back",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-reason-unsaid",
+    "file": "server/src/characterHome.js",
+    "old": "          if (laxOf(a.it) && !v.no) whys.push(`${arrivalNamed(a)} (${arrivalOrigin(a)}): ${keptWhy(said)}`);\n",
+    "new": "",
+    "why": "a piece kept on the page's word is logged with no reason, so nobody finds the grant the server should have made",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-save-settled-strictly",
+    "file": "server/src/characterHome.js",
+    "old": "    if (keep) mode = 'log';\n",
+    "new": "",
+    "why": "a piece the pack frame kept is dropped again at the next save",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-purse-watched-too",
+    "file": "server/src/characterHome.js",
+    "old": "this._purse(h, paged, had, mode, heldSave)",
+    "new": "this._purse(h, paged, had, unprovedKeptOf(this.env) ? 'log' : mode, heldSave)",
+    "why": "the setting lets a purse written higher stand: gold is no part of what it keeps",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-quest-wait-left",
+    "file": "server/src/characterHome.js",
+    "old": "...[...quested.waits].filter((i) => !(m.as ?? []).some((/** @type {any} */ a) => a.i === i && laxOf(a.it)))]);\n",
+    "new": "...quested.waits]);\n",
+    "why": "a plain piece under the key of a quest taken waits for ever and never reaches the pack",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-bounds-unheld-at-the-save",
+    "file": "server/src/characterHome.js",
+    "old": "lawfulItem(it) && !gearPiece(it) : null });",
+    "new": "!gearPiece(it) : null });",
+    "why": "a piece past the game's bounds written into a save is kept where the setting keeps what nothing proves",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-gear-kept-at-the-save",
+    "file": "server/src/characterHome.js",
+    "old": "lawfulItem(it) && !gearPiece(it) : null });",
+    "new": "lawfulItem(it) : null });",
+    "why": "a sword written into a save, or one edited there, is kept under the setting: gear is held to the rules",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-gear-kept-too",
+    "file": "server/src/characterHome.js",
+    "old": "const laxOf = (/** @type {any[]} */ ...its) => log || (keep && !its.some(gearPiece));",
+    "new": "const laxOf = (/** @type {any[]} */ ...its) => log || (keep && its.length >= 0);",
+    "why": "a sword no source gave is kept under the setting",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-change-into-gear-kept",
+    "file": "server/src/characterHome.js",
+    "old": "log: laxOf(mine, u.it) || proved });",
+    "new": "log: laxOf(mine) || proved });",
+    "why": "a lantern the page tells as a sword is kept as a sword: a change into gear is a change of gear",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-change-out-of-gear-kept",
+    "file": "server/src/characterHome.js",
+    "old": "log: laxOf(mine, u.it) || proved });",
+    "new": "log: laxOf(u.it) || proved });",
+    "why": "a sword the page tells as a lantern is kept as one, and the sword is gone from the record",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-wear-of-gear-kept",
+    "file": "server/src/characterHome.js",
+    "old": "{ log: laxOf(worn) });",
+    "new": "{ log: log || keep });",
+    "why": "a sword's wear written back to whole is kept under the setting",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-arrows-read-as-gear",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "  ((it.group === 'Weapons' && !isAmmunition(it)) ||",
+    "new": "  (it.group === 'Weapons' ||",
+    "why": "arrows are held as gear, so arrows picked off the ground are taken back under the setting",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-rolled-read-as-plain",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    it.rarity != null ||\n    it.sigil != null ||",
+    "new": "    it.sigil != null ||",
+    "why": "a rare amulet with no enchantment is kept on the page's word as a plain piece",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "KEEP-soul-read-as-plain",
+    "file": "src/net/realm/pieceBook.js",
+    "old": "    !spent(it.trappedSoulType) ||\n    (Array.isArray(it.affixes) && it.affixes.length > 0) ||",
+    "new": "    (Array.isArray(it.affixes) && it.affixes.length > 0) ||",
+    "why": "a soul gem the page fills is kept, and the soul enchants a piece at a counter",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "ITEMLOG-proved-arrival-unsaid",
+    "file": "server/src/characterHome.js",
+    "old": "        if (v.no !== 'wait') {\n          const by = v.has",
+    "new": "        if (v.no !== 'wait' && (v.no || v.why)) {\n          const by = v.has",
+    "why": "an arrival the server proved has no line, so the log cannot show what a player was given",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  },
+  {
+    "name": "ITEMLOG-lines-unbounded",
+    "file": "server/src/homeItemLog.js",
+    "old": "      for (const l of lines.slice(0, ITEM_LINES_MAX)) print(l);\n",
+    "new": "      for (const l of lines) print(l);\n",
+    "why": "a frame of hundreds of pieces prints hundreds of lines",
+    "tests": [
+      "test/server/unproved_keep.test.js"
+    ]
+  }
+]

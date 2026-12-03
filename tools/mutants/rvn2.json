@@ -280,7 +280,7 @@
   },
   {
     "name": "RVN2-the-taken-mod-unregistered",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "  return edge.taken[adaptBlowClass(attacker, weapon, info?.kind)] ?? 1;",
     "new": "  return 1;",
     "tests": [
@@ -289,7 +289,7 @@
   },
   {
     "name": "RVN2-the-fold-unregistered",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "  Object.assign(m.resist, edge.resist);\n",
     "new": "",
     "tests": [
@@ -298,7 +298,7 @@
   },
   {
     "name": "RVN2-the-veto-unregistered",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "registerSilverDoubleVeto('revenant', (target) => target?.revenant?.edge?.silverScarred === true);",
     "new": "registerSilverDoubleVeto('revenant', () => false);",
     "tests": [
@@ -307,7 +307,7 @@
   },
   {
     "name": "RVN2-relentless-speed-dropped",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "  if (edge.relentless && entity.stats) entity.stats.speed = (entity.stats.speed ?? 0) + ADAPT.RELENTLESS_SPEED;\n",
     "new": "",
     "tests": [
@@ -316,8 +316,8 @@
   },
   {
     "name": "RVN2-night-blows-dropped",
-    "file": "src/systems/revenant/revenant.js",
-    "old": "  if (edge.nightStalker && skyIsNight()) entity.damageScale *= ADAPT.NIGHT_BLOWS;\n",
+    "file": "src/systems/revenant/revenantSheet.js",
+    "old": "  if (edge.nightStalker && night) entity.damageScale *= ADAPT.NIGHT_BLOWS;\n",
     "new": "",
     "tests": [
       "test/systems/rvn2_adapt.test.js"
@@ -460,9 +460,9 @@
   },
   {
     "name": "RVN2-the-backstab-kept",
-    "file": "src/scenes/hostCombat.js",
-    "old": "  if (foe?.entity?.revenant?.edge?.watchful === true) return 0;   // RVN2",
-    "new": "  if (false) return 0;   // RVN2",
+    "file": "src/systems/skillUses.js",
+    "old": "  return !!facingAway && foe?.entity?.revenant?.edge?.watchful !== true;",
+    "new": "  return !!facingAway;",
     "tests": [
       "test/systems/rvn2_adapt.test.js"
     ]

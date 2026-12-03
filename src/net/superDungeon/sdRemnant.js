@@ -681,7 +681,8 @@ export function joinRemnant(f, sub, name, lv, now, present = null) {
   return true;
 }
 
-const poseIn = (pose) =>
+/** Whether a blow's pose stands in the arena, where every body of the Hour takes one from. */
+export const poseIn = (pose) =>
   !!pose && Number.isFinite(pose.x) && Number.isFinite(pose.z) && inArena(pose.x, pose.z, SD_ARENA_SLACK);
 const struck = (f, sub, p, got) => {
   if (got > 0) {

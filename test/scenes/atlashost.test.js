@@ -157,3 +157,32 @@ test('F1 host: the streaming world wires it - the places host makes it over the 
   assert.match(src, /peek: peekAt, listings: homeListings, additions: modAdditions, stamp: \(\) => host\._locIndexGen \}\) : null;/);
   assert.match(src, /const peekAt = \(p\) => locationIndex\.get\(`\$\{p\.px\},\$\{p\.py\}`\) \?\? \(inBay\(p\.px, p\.py\) \? null : capitalSliceAt\(p\.px, p\.py\) \?\? arenaPeekAt\(p\.px, p\.py\)\);/, 'AUDIT FOUNDATION II A1: a capital\'s slice and an Arena place read unstood');
 });
+
+test('F1 host: a place whose peek makes its blocks (a capital\'s slice) is read by the check only where it stands or where a property row names it - never cloned for the check alone (mutants: the slow place peeked; the row\'s place unread)', async () => {
+  const slow = (p) => p.mapId === 9000;
+  const run = async (o, before = () => {}) => {
+    const peeked = [];
+    let w = null;
+    w = world({ slow, peek: (p) => { peeked.push(p.mapId); return p.mapId === 9000 ? loc(['GONE77.RMB']) : w.stood.get(p.mapId) ?? null; }, ...o });
+    before(w);
+    const warn = console.warn;
+    console.warn = () => {};
+    try { const done = w.host.check(); w.drain(); return { report: await done, peeked }; } finally { console.warn = warn; }
+  };
+  // nobody has gone there and no row names it: not read, not counted
+  const unread = await run({});
+  assert.equal(unread.report.checked, 1200);
+  assert.deepEqual(unread.report.problems.map((q) => q.place), [105]);
+  assert.equal(unread.report.unlocated, 0);
+  assert.ok(!unread.peeked.includes(9000), 'never cloned for the check alone');
+  // a property row names it: read once, for its grid
+  const named = await run({ listings: () => [{ map: 9000, cell: [2, 0], sale: false }, { map: 9000, cell: [0, 0], sale: false }] });
+  assert.deepEqual(named.peeked.filter((id) => id === 9000), [9000], 'read once');
+  assert.deepEqual([named.report.checked, named.report.problems.map((q) => q.place), named.report.unplaced.map((u) => [u.row.map, u.why])], [1200, [105, 9000], [[9000, 'no such cell']]]);
+  // the host stands it: checked with the rest
+  const stood = await run({}, (w) => { w.host.bundle(9000); });
+  assert.equal(stood.report.checked, 1201);
+  assert.ok(stood.peeked.includes(9000));
+  const src = readFileSync(new URL('../../src/scenes/tamrielPlacesHost.js', import.meta.url), 'utf8');
+  assert.ok(src.includes('slow: (p) => !inBay(p.px, p.py) && !!capitalOnPixel(p.px, p.py), peek: peekAt,'), 'the places host names a capital\'s slice slow');
+});

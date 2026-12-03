@@ -155,8 +155,8 @@
   {
     "name": "AUDIT-WB14-WIRE-2-said-before-it-is-kept",
     "file": "server/src/index.js",
-    "old": "    if (frames.some((fr) => fr.to != null)) await this._gateSave(f, now, true);\n    this._gateFan(frames);",
-    "new": "    this._gateFan(frames);",
+    "old": "    if (frames.some((fr) => fr.to != null)) await this._gateSave(f, now, true);\n    this._gateFan(await titheReceipted(",
+    "new": "    this._gateFan(await titheReceipted(",
     "tests": [
       "test/net/gate/audit_wb14.test.js"
     ]

@@ -70,6 +70,7 @@
 //
 // Not a DFU member. Ledger A (ELITE-GATES).
 import { HIT_KINDS, CRYSTAL_R, CRYSTAL_H } from '../../net/gate/gateBrain.js';
+import { blowTerms, bossServed, setBossServed } from '../gate/bossBlowTerms.js'; // who rolls my blows in the breach, and what each carries out
 import { strikeDamage, savedShare } from '../../net/gate/gateStrike.js';
 import {
   bossFrame,
@@ -865,6 +866,7 @@ export function createEgFight({
 }) {
   // EG-H1: the fight runs on the breach's link's clock where it keeps one (scenes/eliteGates/egClient.js - the shared clock, corrected)
   if (typeof link?.now === 'function') now = link.now;
+  setBossServed(() => !!link?.served?.(), 'eg'); // the breach's welcome says who rolls my blows here
   let hall = 0,
     spec = null,
     centre = null,
@@ -2629,8 +2631,9 @@ export function createEgFight({
       reportPlayerAttack({ hit: true, damage: d });
       return true;
     },
-    hostHit({ i, d, r, tick = false } = /** @type {any} */ ({})) {
-      if (!Number.isInteger(i) || !(Math.round(d) >= 1) || !Object.values(HIT_KINDS).includes(r)) return false;
+    hostHit({ i, d, r, how = null, tick = false } = /** @type {any} */ ({})) {
+      if (!Number.isInteger(i) || !(Math.round(d) >= 1 || bossServed()) || !Object.values(HIT_KINDS).includes(r))
+        return false;
       const E = link.state(),
         b = E.fight.bodies.find((q) => q.i === i);
       if (!b || (drawn.get(i)?.target ?? crystalSlots.get(i)?.target)?.entity?.warded) return false; // FIELD BUGS 2026-10-18f TURNED-BLOW: a blow the relay will refuse is never sent, nor flashes it
@@ -2647,7 +2650,8 @@ export function createEgFight({
           low: !!e && e.health < e.maxHealth * EG_BLOODIED_UNDER,
         }),
       );
-      if (!sendHit({ i, q, d: dmg, r })) return false;
+      const terms = blowTerms(r, dmg, how); // where the game server rolls it: a swing's terms, a spell named, a miss too
+      if (!terms || !sendHit({ i, q, d: dmg, r, ...terms })) return false;
       if (tick) return true; // FIELD BUGS 2026-10-19f BOSS-DOT: a round of my lasting harm (`tick`) is no blow - it takes no Momentum, builds none and rolls no Echo
       if (q !== mom.q) mom = { i, n: mom.i === i ? mom.n + 1 : 1, q }; // a blow builds one stack, on the first body it met
       // ARCANE ECHO: a damage spell repeats, its share of casts - one roll a cast, a blow of its own on each body. EG-ZS: claimed
@@ -2655,9 +2659,10 @@ export function createEgFight({
       if (r === HIT_KINDS.Spell) {
         if (q !== echo.q) {
           const v = egVOf(vs, 'echo');
-          echo = { q, on: v > 0 && rand() < v };
+          // where the game server rolls the blows, the relay's die says whether a cast echoes: each is offered
+          echo = { q, on: v > 0 && (bossServed() || rand() < v) };
         }
-        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r });
+        if (echo.on) sendHit({ i, q: q + EG_ECHO_Q, d: dmg, r, ...terms });
       }
       return true;
     },

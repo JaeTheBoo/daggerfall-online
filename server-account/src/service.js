@@ -25,18 +25,21 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { busyRead, BUSY_SHED_MS } from '../../src/net/busyLaw.js'; // BUSY-GATE: the reads an overloaded isolate sheds, one law with the client's gate
+import { VAULT_PATHS } from '../../src/net/realm/vaultWire.js'; // the relay's character homes, by the vault's key
+import { VAULT_LOST_PATH } from '../../src/net/realm/vaultWire.js'; // and a floor's leftovers they proved
+import { VAULT_ENCHANT_PATH } from '../../src/net/realm/vaultWire.js'; // and the guild share an enchant is priced with
+import { VAULT_EG_PATH } from '../../src/net/realm/vaultWire.js'; // and an Elite Breach claim's rows its spoils roll by
+import { VAULT_ESTATE_PATH } from '../../src/net/realm/vaultWire.js'; // and an heir's estate
+import { VAULT_PANOPLY_PATH } from '../../src/net/realm/vaultWire.js'; // and the Broker's Panoply piece it claims
+import { GS_METRICS_PATH, VAULT_METRICS_PATH } from '../../src/net/gsMetricsLaw.js'; // the staff's measure: the doors its two tellers post at
+import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a fall's snapshot at
 
 /** Bumped with every change to this Worker's law, and answered by
  *  /v1/health - the same discipline RELAY_VERSION keeps, for the same
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct252'; // acct252: /v1/discord and /v1/discord/url, the one Discord link the site, the legal pages and the launcher open (discordLink.js). The site deploy waits for this version, so its Discord button never meets a missing route. No migration.
-// acct250: the ranks' titles and glyphs granted off the row's tiers (titles.js, migration 0222) - the relay must serve world310 first; acct249: the Courier's Cabinet's wares bought with Seals count as held - a title, two auras, a glyph, two icons and the Tidebound pieces, read off the row's `discord_wares` (migration 0219; titles.js cabinetKeys); an Admin holds the Courier's Seal. Deploy the relay (world309) first, then this.
-// acct248: the Discord PDA - the account link, the PDA's screens and game routes, its outbox, polls, feedback, boards and expeditions (migrations 0215-0218), and the Terminal kept by the clock. Deploy the relay (world308) first, then this.
-// acct247: Eterna holds the World Turtle title, its glyph and the Worldshell aura by name (titles.js WORLD_TURTLE_HANDLES). No migration. Deploy the relay first, then this.
-// acct246: a checkpoint whose batch the database fails, and whose record did not move, is answered `server` (503), not `lease` (realm.js checkpointRealm). No migration. Deploy in either order with the site.
-// acct245: a secret not in mintSecret's shape, or one the primary did not know, costs no lookup (accounts.js SECRET_RE, SESSION_MISS_KEPT_S); one address is counted across isolates (overAddressLimit, wrangler.toml ADDRESS_LIMIT); a pass find may carry several deeds (battlePass.js, `sources`, and `batch` in the pass); seven more hot routes believe the session pass (sessionPass.js PASS_PATHS). No migration. Deploy in either order with the site.
+export const ACCOUNT_VERSION = 'acct274'; // acct274: a signature the relay's gate key refuses is checked with GATE_PUBLIC_KEY_BEFORE, the key the relay signed with before it changed, so a receipt from live's Cloudflare relay pays on the box until it ages out (signing.js gateKeysSubtle). No migration. Deploy in either order with the relay. acct273: where Discord signs players in, alone or beside the password, every staff power is a Discord role: the Moderator role moderates in the game and the Event Team role is Dungeon Master (titles.js holdsDiscordPosition), `staff_mod` and the handle lists grant nothing, Admins build POIs, read reports and order, an order asks Discord's word, the request that renews a word acts on Discord's answer, and the staff password doors are shut (staff.js passwordDoorsShut); the Discord bot's /mod and case buttons read the presser's roles from the press itself, never the stored word (discord.js withPressRoles). No migration. acct272: DISCORD_LOGIN = "on" is Discord sign-in beside the password, for any Discord account, and live's way in: the server's roles give staff powers and The Prototype, never a way in, and a word not renewed takes back only the role's powers (discordLogin.js discordWordKept); a signed-in account links a Discord account (/v1/account/discord/link, linkFinish) and /v1/account carries its Discord row (discordCardOf); a Discord account new here is asked for the documents once Discord has answered, its sign-in held for them (take's hold) and finished with them; a claim is the beta's alone. Migration 0233: discord_logins.link_player. Deploy with the page: an older page draws no Discord row. acct271: the staff page's Transfer moves a realm character to another account with its saves and every row that is its own, an Admin's alone (staffCharacterTransfer.js, /v1/staff/character/transfer). No migration. Deploy with the page: an older page shows no Transfer. acct270: where Discord is the only way in, a holder of a DISCORD_TESTER_ROLES role holds the title The Prototype (titles.js discordTester; migration 0232: discord_logins.tester, players.discord_tester). acct269: a signed order is refused the staff audit log (staff-owner), as at the owners' doors: the log stays with a live panel session (staff.js); the staff's measure answers its read refusals from STAFF_STATUS, each at the 400 it gave before. No migration. acct268: where Discord is the only way in, DISCORD_LOGIN_ANY_MEMBER = "on" lets in any member of the server who has passed its screening, with no role list (discordLogin.js); live's box sets it. No migration. acct267: the staff page's Settings show every other value the servers read at start, read only: what each controls, what each value does and the value it runs with, a secret only as set or not (shownSettings.js); the box's settings door reads the relay's and the game server's. No migration. Deploy with the page: an older page draws the new rows but shows a set secret as unset. acct266: the staff page's Settings change 31 more settings read at start through the box's settings door: the game server's laws, the relay's UNPROVED, and the account service's AI limits, sign-in line, customs, census backfill, towns and feature switches (restartSettings.js). No migration. Deploy in either order with the page. acct264: the staff page's positions: Discord roles (DISCORD_STAFF_ROLES) that sign in on the staff site's Discord door and open only their grants' doors (staffAccess.js, src/net/staffGrants.js), Discord's word on them kept as the admin word is (players.discord_staff). Migration 0231. Deploy with the page. acct263: the open staff page renews Discord's word every few minutes (/v1/staff/renew, staff.js STAFF_RENEW_AT_S), an act takes a word up to a minute old (STAFF_ACT_FRESH_S), and a Discord that did not answer is `discord-wait`, never a sign-in. No migration. acct262: the staff page's moderation: every staff act asks Discord for the role as it runs (staff.js staffActs), the audit log is an Admin's, no door adds a Moderator, a town's board is named by the player's game (/v1/board/place, boardPlaces.js), a removed board note is kept 30 days, and the Settlements doors (staffSettlement.js). Migration 0230. Deploy with the page. acct261: a Discord sign-in names a way back and is collected with its one-time pass alone, never by the address it came back from; where Discord is the only way in, no handle list grants a power (titles.js powerList) and a new account never takes a listed name (listedHandles); one Discord account tries ten claims an hour (DISCORD_CLAIM_TRIES). Migration 0229 keeps no address. Deploy in either order with the page. acct260: a Discord sign-in is collected only with a one-time pass the service hands the browser Discord sent back, on the game's return page (DISCORD_LOGIN_PAGE) or the desktop app's loopback address (discordLogin.js, migration 0229); a staff door reads Discord's word on the role again within 15 minutes (staff.js STAFF_DISCORD_FRESH_S), signing out everywhere ends the staff sessions, and the staff audit and Settings fixes; the staff page signs in through Discord on its own site (STAFF_DISCORD_PAGE, staffDiscordDoor.js) and reads the measure with its staff session (staff.js staffAdminOf), and no game session opens a staff door. Deploy with the page: a page from before collects no Discord sign-in and opens no staff session. acct259: the staff page's Settings: an Aedra reads every runtime setting and saves the relay's (the rcfg order), the realm budget and progress lines (one setter beside the developers' routes) and the status limits (staffConfig.js /v1/staff/config and /v1/staff/config/set). Needs relay world354 for the rcfg order. No migration. acct258: a staff act on a character in play sends its game to the title screen (liveMove.js, the svcmove order), the staff page's red line and World chat (staffChat.js), the world block and the Abyss start on the staff events (staffEvents.js), and a Characters search that lists every character it names. Needs relay world353 for the three new orders. No migration. acct257: the staff page's game door for Aedra alone (Admins; staff.js refuses its session at once when the account is no Admin), the toybox op on /v1/staff/event (staffEvents.js, toyboxStaging.js), and the Characters routes: the list, a record, its trends and items, hold, release and revoke, and removing gold and Marks (staffCharacters.js, staffRealm.js). Migration 0228. acct256: the staff page's game door, shut unless STAFF_GAME_DOOR is on (staffGameDoor.js), and the struck list (staffCases.js /v1/staff/struck). No migration. acct255: an account made through Discord links one live account, once, and never one another Discord account is tied to, here or on live (discordLogin.js claimAccount). No migration. acct254: a player signed in through Discord takes an account by its name and password (discordLogin.js claimAccount). No migration. acct253: main's account work beside the vault's, past both branches' numbers, and the Discord sign-in in its own table, discord_signins (migration 0227; discordLogin.js). acct247: a character home claims the week's Panoply piece the account bought for the character it proves it into (panoplyServed.js, /v1/vault/panoply). Migration 0226. Deploy in either order with the relay: a relay that meets an older service refuses the piece as before.
 // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
 // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.
@@ -353,7 +356,7 @@ export const bookmarkOf = (/** @type {any} */ session) => {
  *  isolate keeps beside its database stays one store for every request. A binding with no sessions (an older runtime, a
  *  harness's fake) is answered as it stands: the primary, as before. A write in a session goes to the primary - a
  *  replica takes none - and the session's later reads see it. Until the database's read replication is turned on
- *  (account-deploy.yml) every statement of a session is the primary's anyway. */
+ *  every statement of a session is the primary's anyway. */
 export function replicaDb(/** @type {any} */ db, constraint = REPLICA_CONSTRAINT) {
   const open = db?.withSession;
   if (typeof open !== 'function') return db;
@@ -438,8 +441,8 @@ export const saveKey = (playerId, characterId, saveName, part) =>
  *  bound somebody raises by accident. */
 export const SAVE_MAX_BYTES = 4 * 1024 * 1024;
 
-/** RESTORE (2026-09-29): the switch the history restore throws for its minute - MAINTENANCE = "1", a var only its own
- *  deploy sets (.github/workflows/realm-restore.yml); every call but the open reads (health, keys, the Discord link) is then refused 503. */
+/** The switch thrown while the database is restored: MAINTENANCE = "1", set by a deploy and never by the config. Every
+ *  call but the open reads (health, keys, the Discord link) is then refused 503. */
 export const maintaining = (/** @type {any} */ env) => env?.MAINTENANCE === '1';
 export const SHOT_MAX_BYTES = 256 * 1024;
 /** Slots per ACCOUNT. An account at this bound is refused; its oldest
@@ -455,6 +458,16 @@ export const ROUTES = new Set([
   '/v1/relaykey',
   '/v1/discord',
   '/v1/discord/url',
+  '/v1/gs/seat',
+  '/v1/gs/grant',
+  '/v1/gs/chapters',
+  ...VAULT_PATHS,
+  VAULT_FALL_PATH,
+  VAULT_LOST_PATH,
+  VAULT_ENCHANT_PATH,
+  VAULT_EG_PATH,
+  VAULT_ESTATE_PATH,
+  VAULT_PANOPLY_PATH,
   '/v1/auth/guest',
   '/v1/auth/token',
   '/v1/auth/session',
@@ -468,7 +481,13 @@ export const ROUTES = new Set([
   '/v1/auth/register',
   '/v1/auth/login',
   '/v1/auth/recover',
+  // sign-in through Discord (discordLogin.js): a link asked for, Discord's way back, the session collected
+  '/v1/auth/discord/start',
+  '/v1/auth/discord/callback',
+  '/v1/auth/discord/finish',
   '/v1/account/password',
+  '/v1/account/claim',
+  '/v1/account/discord/link',
   '/v1/account/email',
   // RECOVERY-SET: a new set of recovery codes, behind the password (accounts.js newRecoveryCodes)
   '/v1/account/recovery-codes',
@@ -791,6 +810,7 @@ export const ROUTES = new Set([
   '/v1/marks/guild/withdraw',
   '/v1/marks/report',
   '/v1/board/read',
+  '/v1/board/place',
   '/v1/board/pin',
   '/v1/board/take-down',
   '/v1/board/report',
@@ -816,6 +836,9 @@ export const ROUTES = new Set([
   '/v1/mod/dismiss',
   // STAFF-PANEL1: the staff panel's doors (staff.js) - its own sign-in and session, never a game session (STAFF_ROUTES)
   '/v1/staff/login',
+  '/v1/staff/discord/start', // the staff site's own sign-in through Discord (staffDiscordDoor.js)
+  '/v1/staff/discord/finish',
+  '/v1/staff/renew', // the staff page's renewal of Discord's word, every few minutes while it is open (staff.js)
   '/v1/staff/enroll',
   '/v1/staff/me',
   '/v1/staff/logout',
@@ -826,7 +849,6 @@ export const ROUTES = new Set([
   '/v1/staff/cut',
   '/v1/staff/audit',
   '/v1/staff/mods',
-  '/v1/staff/mod/add',
   '/v1/staff/mod/remove',
   // STAFF-PANEL2: the panel's reports - the open cases, one case, a claim and its release, a strike record, and the acts
   '/v1/staff/cases',
@@ -840,6 +862,8 @@ export const ROUTES = new Set([
   '/v1/staff/dismiss',
   // STAFF-BANNED: the Banned tab - every account banned now, Admins and Moderators
   '/v1/staff/banned',
+  // every account with a strike standing, the latest first, Admins and Moderators (staffCases.js)
+  '/v1/staff/struck',
   // STAFF-PANEL3-DESK: staff notes, the watchlist and its events, your settings; the Admins' server notice, AI check
   // scorecard, and reported board notes (Remove, Restore) and market listings (staffDesk.js)
   '/v1/staff/notes',
@@ -855,6 +879,9 @@ export const ROUTES = new Set([
   '/v1/staff/board/reported',
   '/v1/staff/board/moderate',
   '/v1/staff/market/reported',
+  // the staff page's Settlements: a town found by the name a player's game gave it, and its board and market (staffSettlement.js)
+  '/v1/staff/settlement/find',
+  '/v1/staff/settlement',
   // STAFF-PANEL3-PLAYERS: the panel's players (staffPlayers.js) - the search, a profile's tabs, its devices, Sign out
   // everywhere, and a rename - Admins' alone
   '/v1/staff/players',
@@ -889,6 +916,25 @@ export const ROUTES = new Set([
   // STAFF-GIVE: Add an item - the item list, and one piece minted and given (staffGive.js)
   '/v1/staff/item/catalogue',
   '/v1/staff/item/give',
+  // the staff page's Characters tab: a piece held until Release, released, revoked for good (staffRealm.js); the
+  // characters, one's record, trends and pieces, its purse lowered and its account's silver taken (staffCharacters.js)
+  '/v1/staff/item/hold',
+  '/v1/staff/item/release',
+  '/v1/staff/item/revoke',
+  '/v1/staff/characters',
+  // the staff page's chat box: World chat's recent lines, and a red line to everyone online - Admins' (staffChat.js)
+  '/v1/staff/chat/world',
+  '/v1/staff/chat/red',
+  // the staff page's Settings: every setting the servers take at run time, read and changed, Admins' (staffConfig.js)
+  '/v1/staff/config',
+  '/v1/staff/config/set',
+  '/v1/staff/character',
+  '/v1/staff/character/trends',
+  '/v1/staff/character/items',
+  '/v1/staff/character/gold',
+  '/v1/staff/marks/remove',
+  // a character moved to another account, shown first, then made with `confirm` (staffCharacterTransfer.js)
+  '/v1/staff/character/transfer',
   // STAFF-PANEL4-CENSUS: the item and gold census (a kind found, its count and holders, its jumps) and the contested pieces
   // (the list, one piece's trail, a trail check recorded) - Admin only (staffCensus.js)
   '/v1/staff/census/find',
@@ -1122,6 +1168,17 @@ export function poiPathOf(path) {
   if (m) return { route: 'shelf', id: m[1] };
   return null;
 }
+
+/** The staff's measure (staffMetrics.js): the admins' reads, and with them the two doors the servers tell it at.
+ *  Kept apart from ROUTES because each is a path only while STAFF_METRICS is on: off, the service has none of them. */
+export const METRIC_READ_ROUTES = new Set([
+  '/v1/metrics/now',
+  '/v1/metrics/keys',
+  '/v1/metrics/series',
+  '/v1/metrics/events',
+  '/v1/metrics/rooms',
+]);
+export const METRIC_ROUTES = new Set([GS_METRICS_PATH, VAULT_METRICS_PATH, ...METRIC_READ_ROUTES]);
 
 /** The routes a caller reaches WITHOUT a credential. Everything else
  *  resolves a session first. Named rather than special-cased inside the

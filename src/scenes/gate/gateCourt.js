@@ -35,6 +35,7 @@ import { compiledPass, parallelCompile } from '../../render/glProgram.js';   // 
 import { gateArchProfile } from '../../world/gate/gateModel.js';
 import { ONLINE_MINUTES_PER_MS, GATE_HEAL_ROWS_MAX, GATE_HEAL_WIRE_MAX } from '../../net/wire.js';   // WBX7: a soul trap's rounds on the shared world's clock; GATE-HEAL: the heal word's bounds
 import { spoilsLevel } from '../spoilsPool.js';   // AUDIT WBX S2: the spoils never rolled past the level the fight admitted
+import { spoilsNow } from '../../systems/spoilHome.js';
 import { bossBarModel, drawGateBossBar, BOSS_BAR_TEXT } from '../../ui/gate/gateBossBar.js';
 import { titleCardModel, drawGateTitleCard, TITLE_HOLD_MS } from '../../ui/gate/gateTitleCard.js';   // WB13e: the fight's beats, large
 import { marksCardModel, drawGateMarksCard } from '../../ui/gate/gateMarksView.js';   // WB9a: the night's marks over the screen as a fighter steps in
@@ -44,7 +45,7 @@ import { vanguardLine } from './gateVanguard.js';   // WB14c: the Vanguard's wor
 import { createGateFlame, flameOf, FLAME_I } from './gateFlame.js';   // WB14d: his Flame, the Sundering's second body
 import { createGateCaptive } from './gateCaptive.js';   // WB14f: the Captive - his body, his chains, his words
 import { hasPortent } from '../../net/gate/gateMods.js';   // WB14d: a Sundering night's own cards
-import { titheList } from '../../systems/gate/gateSpoils.js';   // WB14e: a Tithe-Imp's tithe, off its seed
+import { titheList, gateSpoilsList } from '../../systems/gate/gateSpoils.js';   // WB14e: a Tithe-Imp's tithe, off its seed
 import { TITHE_GOLD } from '../../world/gate/gateBoss.js';   // WB14e: its gold
 import { cueTargetPlaces } from '../../world/gate/gateBoss.js';   // GATE-MIX: a cue at its targets, thinned
 import { t } from '../../systems/textManager.js';   // WB14d: its words in the player's language (L10N4)
@@ -58,6 +59,8 @@ import { EG_MIX, egDbGain } from '../../systems/eliteGates/egMix.js';   // GATE-
 import { setPeerSoundScope, peerSoundScope } from '../../net/peer/peerFx.js';   // GATE-MIX: the peers' sounds' one scope
 import { createPopulationLane } from '../../characters/npcBodies.js'; import { creatureLook } from '../../characters/creatureBodies.js'; import { rosterActor } from '../../characters/rosterBodies.js';   // MWNPC10: the court's creatures in their Morrowind bodies
 import { ENEMY_BASICS } from '../../characters/enemy/enemyBasics.js';
+import { blowTerms, setBossServed } from './bossBlowTerms.js';
+export { bossSaves } from './bossBlowTerms.js';
 import { mobileBillboardSize, billboardSize } from '../../world/rmbFlats.js';
 
 /** The words a strike says that the hurt itself does not; and the fall's, to a player the receipt never came for.
@@ -276,7 +279,7 @@ export const HEAL_SEND_MS = 1000;
  *   getTexture?: ((archive: number) => Promise<any>)|null,
  *   uploadRecordFrame?: ((archive: number, record: number, frame: number) => void)|null,
  *   audio?: any,
- *   link: { state: () => any, receipt?: (day: number) => string|null, watching?: () => boolean },
+ *   link: { state: () => any, receipt?: (day: number) => string|null, watching?: () => boolean, served?: () => boolean },
  *   spoils?: any,
  *   now: () => number,
  *   door?: () => number|null,
@@ -331,6 +334,7 @@ export function createGateCourt({
   /** COURT-WATCH: whether I watch this court (net/gate/gateLink.js `watching` - it was full when I asked) - its fight
    *  heard and drawn, mine never: no blow of mine sent, none of his landed on me. */
   const watching = () => !!link.watching?.();
+  setBossServed(() => !!link.served?.());   // who rolls my blows here, as the court's welcome says it (bossBlowTerms.js)
   let watchAskedAt = -Infinity;
   const bodiesLane = createPopulationLane({ laneName: 'gate', renderer, ...(wantBodies ? { want: wantBodies } : {}), make: makeBodies });
   const bossRec = {};
@@ -775,29 +779,38 @@ export function createGateCourt({
       if (!spoilsSaid && t >= s.fell.at + RECEIPT_WAIT_MS) { spoilsSaid = true; say(COURT_STRIKE_TEXT.noSpoils()); }
       return;
     }
+    // the home rolls them where it holds the rules: the burst waits for its answer, and a refusal throws nothing
+    const level = spoilsLevel(player()?.level ?? 1, claims.l);
+    const roll = spoilsNow('gate', r, () => gateSpoilsList(claims.c, level, claims));
+    if (roll === undefined) return;
     spewed = true;
+    if (!roll) return;
     const [x, z] = bossPlace(s, s.fell.at);
     const at = courtToDungeon(x, profileOf(s).bossH * 0.55, z), f = feet();   // his chest - WB8b: Colossal's stands higher
     const bearing = f ? Math.atan2(f[0] - at[0], f[2] - at[2]) : s.yaw;
     const keep = spoilsKeep(x, z);   // WB9f: on the floor of the court he fell in, never off its edge into the fire
-    if (spoils.spew({ day: s.day, seed: claims.c, level: spoilsLevel(player()?.level ?? 1, claims.l), at, bearing, acct: claims.s, keep, claims })) {   // WB12d: and the rite's ember   // AUDIT WBX S2: never past the level the fight admitted   // AUDIT WB A9: once a receipt - its day and account
+    if (spoils.spew({ day: s.day, seed: claims.c, level, at, bearing, acct: claims.s, keep, claims, roll })) {   // WB12d: and the rite's ember   // AUDIT WBX S2: never past the level the fight admitted   // AUDIT WB A9: once a receipt - its day and account
       say(claims.x === 'rite' ? COURT_STRIKE_TEXT.spilledRite() : COURT_STRIKE_TEXT.spilled());   // WBX3: and said to be theirs; AUDIT WB12d (D20): the rite's ember by its own
       addBurst(at, t, FX_KINDS.spoils, SPOILS_BURST_COLOR, keep.floorY);   // WB9f: his chest bursts in gold as they leave it
     }
   }
 
   /** WB14e: A TITHE-IMP I STRUCK WAS CAUGHT (the relay's `tithe`, its seed - to me alone): its gold and its gem into my
-   *  pack once, its gold burst where it fell, and what it was said. */
+   *  pack once, its gold burst where it fell, and what it was said. Under a home that holds the spoils, the tithe is
+   *  the game server's roll on the relay's receipt (`r`), waited for frame by frame; a refused one gives nothing. */
   function titheFrame(s, t) {
     const T = s.tithe;
     if (!T || T.c === titheTaken || watching()) return;
+    const roll = spoilsNow('tithe', T.r ?? '', () => titheList(T.c, player()?.level ?? 1));
+    if (roll === undefined) return;
     titheTaken = T.c;
-    const list = titheList(T.c, player()?.level ?? 1);
+    const list = roll?.() ?? [];
+    if (!list.length) return;
     for (const piece of list) takeSpoil(piece);
     const g = s.lg?.gone?.find((x) => x.k === HOST.tithe && x.w === HOST_GONE.slain), f = feet();
     const at = g ? courtToDungeon(g.x, 1, g.z) : f;
     if (at && t - T.at <= FED_LATE_MS) addBurst(at, t, FX_KINDS.spoils, TITHE_GOLD);
-    say(COURT_TITHE_TEXT.mine(list[0].gold, list[1].item?.name ?? ''));
+    say(COURT_TITHE_TEXT.mine(list[0]?.gold ?? 0, list[1]?.item?.name ?? ''));
   }
   /** WB9e: THE BURSTS A LANDING THROWS (render/gate/gateFx.js fxBurstOf) - at his feet for his own (the slam, the nova,
    *  Dagon's), where it lands for a leap, a bound or a meteor, under each mark for Hellfire - from its moment on the
@@ -1163,16 +1176,16 @@ export function createGateCourt({
      * HIT_KINDS). Out to the relay as the wire's hit (whole points, my blow's sequence - blowQ), and he flinches. The ward
      * turns it (nothing sent - the relay would refuse it); a blow under one point is none. Answers whether it went.
      */
-    hit({ d, r }) {
+    hit({ d, r, how = null }) {
       const s = link.state(), t = now();
       if (!s || s.day === null || s.fell || s.wrath != null || !Object.values(HIT_KINDS).includes(r)) return false;   // AUDIT WB B6
       if (t < s.shieldUntil || (s.sd && t < s.stunUntil)) return false;   // WB14d: nor a kneeling Blade
       if (!fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1): the relay takes no blow from outside the court he fights in
-      const dmg = Math.round(d);
-      if (!(dmg >= 1)) return false;
+      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);   // a miss too, its swing's terms and its spell named, where the game server rolls it
+      if (!terms) return false;
       if (watching()) return false;   // COURT-WATCH: a watcher strikes nothing
       hurtAt = t;
-      return !!send({ q: blowQ('b'), d: dmg, r });
+      return !!send({ q: blowQ('b'), d: dmg, r, ...terms });
     },
     /** A blow of mine landed on him: he flinches. */
     struck() { hurtAt = now(); },
@@ -1192,17 +1205,17 @@ export function createGateCourt({
      * sequence - blowQ); the relay's caps decide what lands and say its health back. A blow under one point is none. Answers
      * whether it went.
      */
-    crystalHit({ c, d, r } = /** @type {any} */ ({})) {
+    crystalHit({ c, d, r, how = null } = /** @type {any} */ ({})) {
       const s = link.state(), t = now();
       if (!s || s.day === null || s.fell || s.wrath != null || !rk || rk.ended || !Object.values(HIT_KINDS).includes(r)) return false;
       if (!Number.isInteger(c) || c < 0 || c >= rk.n || rk.brokeAt[c] !== null) return false;
       if ((rk.landAt !== null && t >= rk.landAt - RECKON_CLOSE_MS) || !fromHisCourt(s, t)) return false;   // AUDIT WB9 (brain F1, F2)
-      const dmg = Math.round(d);
-      if (!(dmg >= 1)) return false;
+      const dmg = Math.max(0, Math.round(d)), terms = blowTerms(r, dmg, how);   // a miss too, its swing's terms and its spell named, where the game server rolls it
+      if (!terms) return false;
       if (watching()) return false;   // COURT-WATCH: a watcher breaks nothing
       rk.flashAt[c] = t;
       sound(BOSS_CUES.crystalHit, s, t, null, rk.feet[c]);
-      return !!sendCrystal({ c, q: blowQ(`x${c}`), d: dmg, r });
+      return !!sendCrystal({ c, q: blowQ(`x${c}`), d: dmg, r, ...terms });
     },
     /**
      * WBX7: A SOUL TRAP OF MINE LAID ON HIM (the dungeon context's spell door - scenes/gate/standInSpell.js spellOnBoss): its
@@ -1243,11 +1256,11 @@ export function createGateCourt({
      * it flinches here at once and the number goes out as the wire's `ahit` (scenes/gate/gateHost.js hit). Answers whether it
      * went.
      */
-    hostHit({ i, d, r } = /** @type {any} */ ({})) {
+    hostHit({ i, d, r, how = null } = /** @type {any} */ ({})) {
       const s = link.state(), t = now();
       if (i === FLAME_I) return !!s && s.day !== null && flame.hit(s, { d, r }, t);   // WB14d: a blow on his Flame - the `hit` word's `b` 1
       if (!s || s.day === null || s.fell || s.wrath != null || !s.lg || !Object.values(HIT_KINDS).includes(r) || !fromItsFloor(s, i, t)) return false;   // WB14f (AUDIT of WB14c): from the floor its body stands on
-      return host.hit({ i, d, r }, t);
+      return host.hit({ i, d, r, how }, t);
     },
     /** AUDIT WBX F6: my soul trap on him while it runs (`{chance}`), or null - a recast renews it as it would on any
      *  foe (effects.js renewRounds: its rounds, no new save), where his stand-in forgets every trap between casts. */

@@ -217,7 +217,8 @@ test('SIGIL1 the drink and the words: the weapon in my hand drinks the Renown XP
 test('SIGIL1 the item field: a sigil rides a won item across the wire as a copy, and a forged one is no item at all (mutants: the field undeclared)', () => {
   assert.deepEqual(validItemField('sigil', { power: 5, party: 2, xp: 10 }), { power: 5, party: 2, xp: 10 });
   assert.equal(validItemField('sigil', { power: 50, party: 2, xp: 10 }), undefined);
-  const sword = { templateIndex: 120, group: 'Weapons', name: 'Longsword', material: 0, value: 1, rarity: 'magic', affixes: [], sigil: { power: 5, party: 2, xp: 10 } };
+  // a Magic piece as a producer mints it: one line in its band (the item law loads with the realm's acts)
+  const sword = { templateIndex: 120, group: 'Weapons', name: 'Longsword', material: 0, value: 1, rarity: 'magic', affixes: [{ id: 'damage', value: 8 }], sigil: { power: 5, party: 2, xp: 10 } };
   const got = validLootItem(sword);
   assert.deepEqual(got.sigil, { power: 5, party: 2, xp: 10 });
   assert.notEqual(got.sigil, sword.sigil, 'a copy, never the sender\'s record');
@@ -307,7 +308,8 @@ test('SIGIL1 the hosts: the session is online from the boot\'s first line and my
   assert.match(W, /setRenownLayer\(playerEntity, level\);\s*setSigilRenown\(level\);\s*computeEntityMods\(playerEntity\);\s*return renownNow;/, 'my Renown, where the page adopts it (SET3: and the sets\' stat fold recomputed with it)');
   assert.match(W, /const xp = renownPartyXp\([^;]*;\s*renownTracker\.earn\(xp, villainMonsterLowers\(playerEntity\.level, renownFoeLevel\(foe\)\)\);\s*sigilDrinks\(xp\);/, 'a kill feeds what it earns');
   assert.match(W, /const xp = renownQuestXp\(playerEntity\.level, renownNow\);[^\n]*\s*renownTracker\.earn\(xp, villainQuestLowers\(\)\);[^\n]*\s*sigilDrinks\(xp\);/, 'and a quest');
-  assert.match(W, /rollLootRarity\(items, pileSource\(dungeonRarityTier\(WOD_LOOT_LOCATION_INDEX\)\), \{ luck: liveStat\(playerEntity, 'luck'\) \}\);\s*stampWonWeapons\(items, 1\);/, 'a World of Daggerfall pile');
+  assert.match(W, /stockPile\(campStockSource\(wodSiteOf\(p, w\), seatEdicts\.bountyAt\(p\.px, p\.py\)\)\) \?\? campPileItems\(\{ level: playerEntity\.level, gender: playerEntity\.gender, luck: liveStat\(playerEntity, 'luck'\), bounty: seatEdicts\.bountyAt\(p\.px, p\.py\) \}\);/, 'a World of Daggerfall pile, off the server or the one camp roll');
+  assert.match(strip(read('src/systems/loot/pileRolls.js')), /rollLootRarity\(items, pileSource\(dungeonRarityTier\(CAMP_LOOT_LOCATION_INDEX\)\), \{ rolls, luck, level \}\);\s*stampWonWeapons\(items, 1, \{ rolls \}\);/, 'whose sigils it stamps');
   // the drink, mounted
   const a = W.indexOf('const sigilDrinks = (xp) => {');
   const HOUR = 500_000;
@@ -354,9 +356,11 @@ test('SIGIL1 the hosts: the session is online from the boot\'s first line and my
   // PIN MOVED (PARTY-LOOT): never a room's body - a layout body's and an encounter's sigils are their base's
   assert.match(D, /if \(r\.d === 1 && !f\.dead && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, \{ luck: liveStat\(playerEntity, 'luck'\) \}\); addCorpseFood\(f\.entity, \{ luck: liveStat\(playerEntity, 'luck'\) \}\); stampWonWeapons\(f\.entity\.items, f\._fightN \?\? 1\); dropFoeCard\(f\.entity\); capFoeLoot\(f\.entity\); \}/, 'a joiner\'s copy of the body, at the host\'s count');
   assert.match(D, /if \(wire && sf\.dead && !f\.dead && sf\.items == null && !\(roomLootOn\(\) && roomCanonOfFoe\(f\) != null\)\) \{ rollCorpseKit\(f\.entity, \{ luck: liveStat\(playerEntity, 'luck'\) \}\); addCorpseFood\(f\.entity, \{ luck: liveStat\(playerEntity, 'luck'\) \}\); stampWonWeapons\(f\.entity\.items, 1\); dropFoeCard\(f\.entity\); capFoeLoot\(f\.entity\); \}/, 'a body the room\'s memory hands an arrival');
-  assert.match(D, /function rollPileItems\(\{[^\n]*\) \{[\s\S]{0,700}?rollLootRarity\([^;]*;\s*stampWonWeapons\(items, 1, \{ rolls \}\);[^\n]*\n\s*return items;/, 'every pile, at the build and the hour\'s respawn');   // PIN MOVED (PARTY-LOOT): on the roll's own dice - a room's base its seeded ones   // MERGE 2: 600 - the pile trio\'s call carries FORAGE3\'s index and luck beside REALM P0.4\'s level
+  // On the roll's own dice: a room's base its seeded ones
+  assert.match(D, /function rollPileItems\(\{[^\n]*\) \{\s*return rollPileLoot\(_lootPlace, \{ rolls, level, gender, luck, quarters, find, roller \}\);/, 'every pile, at the build and the hour\'s respawn');
+  assert.match(strip(read('src/scenes/roomBaseRoll.js')), /export function rollPileLoot\([^\n]*\) \{[\s\S]{0,1200}?rollLootRarity\([^;]*;\s*stampWonWeapons\(items, 1, \{ rolls \}\);\s*return items;/, 'through the one pile roll');
   assert.match(D, /if \(r\.d !== 1\) f\._fightN = r\.n \?\? 1;/, 'a joiner reads the count off live records alone');
   assert.match(strip(read('src/scenes/exteriorFoes.js')), /if \(r\.d !== 1\) f\._fightN = r\.n \?\? 1;/, 'and an outdoor reader');
   assert.match(strip(read('src/scenes/cityGuards.js')), /stampWonWeapons\(g\.entity\.items, 1, \{ rolls: rand \}\);\s*raiseEnemyDeath\(g\.entity,/, 'the watch\'s kill');
-  assert.match(strip(read('src/scenes/interiorContext.js')), /pileSource\(INTERIOR_RARITY_TIER\), \{ luck, level \}\);\s*stampWonWeapons\(items, 1\);/, 'a tavern\'s treasure');   // PIN MOVED (AUDIT UPDATE L4): the pile names the player's level
+  assert.match(strip(read('src/systems/loot/pileRolls.js')), /pileSource\(INTERIOR_RARITY_TIER\), \{ rolls, luck, level \}\);\s*stampWonWeapons\(items, 1, \{ rolls \}\);/, 'a tavern\'s treasure');   // PIN MOVED (AUDIT UPDATE L4): the pile names the player's level
 });

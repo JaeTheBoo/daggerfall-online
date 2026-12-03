@@ -69,7 +69,7 @@ async function stand(vars = {}) {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pkcs8 = Buffer.from(new Uint8Array(await webcrypto.subtle.exportKey('pkcs8', kp.privateKey))).toString('base64');
   const hooks = { beforeBatch: null };
-  const env = { DB: d1(hooks), SAVES: r2(), IDENTITY_PRIVATE_KEY: pkcs8, ACCOUNT_VERSION: 'test1', ALLOWED_ORIGIN: '*', ...vars };
+  const env = { DB: d1(hooks), SAVES: r2(), IDENTITY_PRIVATE_KEY: pkcs8, ACCOUNT_VERSION: 'test1', ALLOWED_ORIGIN: '*', REALM_CUSTOMS: 'open', ...vars };   // customs runs open here, as a deployment that opens it
   const call = async (path, body, secret) => {
     const res = await worker.fetch(new Request(`https://accounts.invalid${path}`, {
       method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${secret}` }, body: JSON.stringify(body),
@@ -105,8 +105,8 @@ async function stand(vars = {}) {
   /** Customs asked at level 5 (an allowance of 70,000), as the door asks it. */
   const customs = (who, origin) => call('/v1/realm/customs', { origin, name: 'Gary', summary: { level: 5 } }, who.secret);
   /** A first save the realm refuses: past the allowance customs was asked at - one of the ways a first save fails. */
-  const refusedFirstSave = (who, came) => put(came.body.id, JSON.stringify(freshSave({ name: 'Gary', level: 5, goldPieces: 1_000_000 })), who.secret, { lease: came.body.lease, seq: 1 });
-  const firstSave = (who, came) => put(came.body.id, JSON.stringify(freshSave({ name: 'Gary', level: 5 })), who.secret, { lease: came.body.lease, seq: 1 });
+  const refusedFirstSave = (who, came) => put(came.body.id, JSON.stringify(freshSave({ name: 'Gary', level: 5, goldPieces: 1_000_000, characterId: came.body.id })), who.secret, { lease: came.body.lease, seq: 1 });
+  const firstSave = (who, came) => put(came.body.id, JSON.stringify(freshSave({ name: 'Gary', level: 5, characterId: came.body.id })), who.secret, { lease: came.body.lease, seq: 1 });
   return { env, hooks, call, account, rows, exec, furnishedHome, house, customs, refusedFirstSave, firstSave };
 }
 
@@ -275,6 +275,7 @@ test('HOUSE-LOSS 2 / RESTORE: the law, swept - whatever the level, the gold, the
   const { snap } = garys(10);
   applyCustoms(snap);
   const came = await s.call('/v1/realm/customs', { origin: 'gary-2', name: 'Gary', summary: { level: 10 } }, gary.secret);
+  snap.characterId = came.body.id;   // the door names the realm character on the copy it sends
   const res = await worker.fetch(new Request(`https://accounts.invalid/v1/realm/${came.body.id}/data`, {
     method: 'PUT', headers: { authorization: `Bearer ${gary.secret}`, 'x-realm-lease': came.body.lease, 'x-realm-seq': '1' }, body: JSON.stringify(snap),
   }), s.env);

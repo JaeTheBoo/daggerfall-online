@@ -455,8 +455,8 @@
   {
     "name": "AUDIT29-B3-the-fee-skipped-on-repeat",
     "file": "src/scenes/professionsHost.js",
-    "old": "          if (f.fee > 0) { deductGold(playerEntity, f.fee); saveSoon.changed(); }\n          const out = smeltRecipe(",
-    "new": "          if (f.fee > 0 && !r.data?.repeat) { deductGold(playerEntity, f.fee); saveSoon.changed(); }\n          const out = smeltRecipe(",
+    "old": "          if (f.fee > 0 && !press.home) { deductGold(playerEntity, f.fee); saveSoon.changed(); }\n          const out = smeltRecipe(",
+    "new": "          if (f.fee > 0 && !press.home && !r.data?.repeat) { deductGold(playerEntity, f.fee); saveSoon.changed(); }\n          const out = smeltRecipe(",
     "tests": [
       "test/scenes/audit29_host.test.js"
     ]

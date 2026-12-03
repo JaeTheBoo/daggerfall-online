@@ -31,6 +31,7 @@ import { isDungeonExitDoor } from './dungeonLayout.js'; // AUDIT REST-PARTY C6: 
 import { transformPoint } from '../mat4.js'; // AUDIT REST II F7: a door's face centre, as dungeonLayout's own overlap test reads it
 import { curatedAnchors } from './curatedBlocks.js';
 import { curatedRecordsLive } from './curatedRecords.js';
+import { isHearthFlat } from '../../systems/survival/hearth.js';
 
 /** The flame a placed fire draws: TEXTURE.210 record 1, the camp's own (survival/camp.js FIRE_FLAT). */
 export const DUNGEON_FIRE_FLAT = Object.freeze({ archive: 210, record: 1 });
@@ -178,6 +179,30 @@ export function fireLayoutInputs(blocks, hearths) {
   ]);
   const existing = (hearths ?? []).filter((h) => h && !h.placed).map((h) => [h.x, h.lawFoot ?? h.foot ?? h.y, h.z]); // AUDIT REST-PARTY C7: the classic foot - never a texture mod's
   return { doors, existing };
+}
+
+/**
+ * The layout's own fires as the scene's `dungeonHearths` rows, for a reader with no scene (the probe tools, the game
+ * server): every hearth flat at its block's origin, its `foot` half the billboard's height under its centre.
+ * `sizeOf(archive, record)` answers the record's classic size, never a texture mod's, or null where the archive has
+ * no such record (the row then has no foot, as in the scene).
+ */
+export function layoutHearths(blocks, sizeOf = () => null) {
+  return (blocks ?? []).flatMap((block) =>
+    (block.layout.flats ?? [])
+      .filter((flat) => isHearthFlat(flat.archive, flat.record))
+      .map((flat) => {
+        const size = sizeOf(flat.archive, flat.record);
+        return {
+          x: flat.x + block.originX,
+          y: flat.y,
+          z: flat.z + block.originZ,
+          foot: size ? flat.y - size.h / 2 : undefined,
+          w: size?.w,
+          h: size?.h,
+        };
+      }),
+  );
 }
 
 // AUDIT REST: every measure the choice compares is a SQUARED distance in plain arithmetic - Math.hypot's last bit differs

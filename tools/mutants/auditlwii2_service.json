@@ -48,8 +48,8 @@
   {
     "name": "AUDITLWII2-S1-stamp-mark",
     "file": "src/systems/tradeModes.js",
-    "old": "    it[PATRON_COUNTER_MARK] = true;\n    if (paid) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));",
-    "new": "    if (paid) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));",
+    "old": "    it[PATRON_COUNTER_MARK] = true;\n    if (paid && !ROAD_BOUGHT.has(it)) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));",
+    "new": "    if (paid && !ROAD_BOUGHT.has(it)) it[COUNTER_PAID_MARK] = base + Math.floor((rest * asks[i]) / total / stackOf(it));",
     "tests": [
       "test/systems/auditlwii2_service.test.js"
     ]

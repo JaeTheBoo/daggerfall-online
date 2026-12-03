@@ -69,6 +69,7 @@ import { ASK_AGAIN_NOW, jittered } from './backoff.js';   // SCALE1: asks again 
 import { t } from '../systems/textManager.js';   // L10N4: the Stores' words in the player's language
 import { noteAct } from '../systems/questlines/qlActs.js';   // QL11: the features' acts, heard by the running quests
 import { turnedDayOf } from './dayTurn.js';   // DAY-TURN: a page's day turns at its own moment past midnight
+import { madeAnswered } from '../systems/madeWords.js';   // a professions answer's made word, kept for the pack watch
 
 /** Where this device keeps the acts whose answers did not come: { [account|character]: { harvests, withdrawals } }. */
 export const PROF_KEPT_KEY = 'prof1.kept';
@@ -195,7 +196,19 @@ export function createProfBook({ door, storage = null, character = () => null, n
     reread: false,
     /** REFUSALS-LEARNED: what the account's refusals closed, by key (`deep` - CAP-OFF: no `account:<profession>`) -> the UTC day */
     closed: new Map(),
+    /** Whether the service checks a station's voucher (net/stationLaw.js); an older one does not, and the page pays */
+    stations: false,
   };
+  /** @type {((v: string, rs: string) => void) | null} who asks a fee back on the service's signed refusal of its work */
+  let stationRefund = null;
+  /** A work's answer that carries the service's refusal of its voucher (`rs`): the fee asked back, once. @param {any} st @param {any} r */
+  const stationBack = (st, r) => {
+    const rs = typeof r?.rs === 'string' ? r.rs : r?.data?.rs;
+    if (typeof st?.v === 'string' && typeof rs === 'string') stationRefund?.(st.v, rs);
+  };
+  /** No station's word, for a work the page asks no fee of. A work awaits its `pay` only when it has one, so a work
+   *  with none waits on nothing more than it did. */
+  const NO_FEE = Object.freeze({ ok: true, st: null });
   const account = () => { try { return door.account?.() ?? null; } catch { return null; } };
   /** BAG1: the carried count as far as the bag and the pack still hold it (bagLaw.js clampCarried). */
   const clampedCarried = (m) => { const c = state.carried.get(m) ?? { own: 0, bought: 0 }; return carry ? clampCarried(c, carry.held(m)) : c; };
@@ -319,6 +332,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     applyHunt(data?.hunt);
     applyHauls(data?.hauls);
     state.made = madeOf(data?.made);   // CRAFT-HALL
+    state.stations = data?.stations === 1;
     // MASTER-ART: the day's work as the service says it; the last one's card kept for its own character alone
     state.master = { made: typeof data?.master?.made === 'boolean' ? data.master.made : null, last: was === state.character ? state.master.last : null };
   }
@@ -434,6 +448,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
 
   const book = {
     state,
+    /** Who asks a station's fee back when the service refused the work its voucher paid for. @param {((v: string, rs: string) => void) | null} fn */
+    setStationRefund(fn) { stationRefund = typeof fn === 'function' ? fn : null; },
     /** The character's professions, from the service - on arrival online, at the UTC day's turn, and after a character
      *  change. A closed switch or a guest reads `open` false. */
     async refresh({ force = false } = {}) {
@@ -917,10 +933,10 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * first by the works chainLaw plans from what is held, each the service's own smelt kept in the Stores (`stay`), in
      * the plan's order; a plan that cannot cover them asks no work (the craft is asked as before - the book's view of the
      * Stores is not the service's, and the service says what is short), and a work refused stops the craft with the
-     * works before it done (`refined`). `chain: false` asks none.
+     * works before it done (`refined`). `chain: false` asks none. `payAt(work)` is a chain work's own `pay`.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean, refined?: { id: string, count: number, xp: number, made: number }[] }>}
      */
-    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, cracked = false, chain = true, master = null } = {}, mint) {
+    async craft(recipe, { clean = false, name = null, heartwood = false, fee = 0, dye = null, seat = null, cracked = false, chain = true, master = null, pay = null, payAt = null } = {}, mint) {
       if (_craftBusy) return { ok: false, error: 'prof-busy' };
       const key = slot();
       const c = character();
@@ -940,7 +956,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
           const plan = chainPlan(inputs, (k) => book.workable(k), { track: (p) => book.track(p), room: (k) => storesRoom(book.store(k)) });
           // a plan that cannot cover them asks no work - the craft is asked as ever, and the service says what is short
           if (plan.ok) for (const w of plan.works) {
-            const s = await book.smelt(w.id, w.count, { stay: true });
+            const s = await book.smelt(w.id, w.count, { stay: true, pay: payAt?.(w.id) ?? null });
             if (!s?.ok) {
               // AUDIT CRAFT1 F2: a work refused for what the Stores hold says the book's view is not the service's (an answer
               // lost, a press elsewhere) - read again, so the page stops offering the plan it cannot make
@@ -961,7 +977,11 @@ export function createProfBook({ door, storage = null, character = () => null, n
         const both = lines && cats.ok ? await book.ensureInStores(MASTER_CATALYSTS.filter((k) => share(k) > 0).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true }) : { ok: true };
         const fell = !cats.ok ? cats : both;
         if (!fell.ok) return { ok: false, error: fell.error ?? 'materials-short', material: fell.material, moved: (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0), ...(refined.length ? { refined } : {}) };
+        // the station's fee last, once nothing else can stop the craft: its voucher is kept with the craft
+        const paid = pay ? await pay() : NO_FEE;
+        if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0), ...(refined.length ? { refined } : {}) };
         const w = { rid: rid(), recipe, clean: clean === true, name: typeof name === 'string' ? name : null, character: c, heartwood: heartwood === true,   // PROF4: a Heartwood for a plank
+          ...(paid.st ? { st: paid.st } : {}),
           ...(lines ? { master: lines } : {}),   // MASTER-ART: a Master's work, its lines chosen
           fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(Number.isInteger(dye) ? { dye } : {}),   // PROF7: a garment's dye
           ...(Number.isSafeInteger(seat) && seat >= 0 ? { seat } : {}),   // SEAT2b part two: the held town the station stands in (its crafting halls' steps)
@@ -984,7 +1004,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * brew at a time.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean, elsewhere?: boolean }>}
      */
-    async brew(potion, keys, { fee = 0, seat = null } = {}, mint) {
+    async brew(potion, keys, { fee = 0, seat = null, pay = null } = {}, mint) {
       if (_craftBusy) return { ok: false, error: 'prof-busy' };   // one craft or brew at a time
       const key = slot();
       const c = character();
@@ -994,8 +1014,11 @@ export function createProfBook({ door, storage = null, character = () => null, n
         const ready = await book.ensureInStores(brewSpends(potionById(potion), keys), { work: true });   // BAG-CRAFT
         // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
         if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 };
+        const paid = pay ? await pay() : NO_FEE;
+        if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 };
         const w = { rid: rid(), brew: true, recipe: potion, keys: Array.isArray(keys) ? [...keys] : [], character: c,
-          fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(Number.isSafeInteger(seat) && seat > -1 ? { seat } : {}) };
+          fee: Number.isSafeInteger(fee) && fee > 0 ? fee : 0, ...(Number.isSafeInteger(seat) && seat > -1 ? { seat } : {}),
+          ...(paid.st ? { st: paid.st } : {}) };
         const kept = keptOf(key);
         kept.crafts.push(w);
         writeKept(kept, key);
@@ -1008,7 +1031,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
      *  service's answer; the Stores and Enchanting's track moved with it - the caller takes the piece out of the pack.
      *  AUDIT PROF-541 B2: `realm` a realm character's record where it stands (the host's realm act, realmSaves.js
      *  realmGoldAct) - the service takes the piece out of it in the disenchant's own batch. */
-    async disenchant(provenance, realm = null) {
+    async disenchant(provenance, realm = null, { pay = null } = {}) {
       const c = character();
       if (!c) return { ok: false, error: 'prof-character' };
       const origin = slot();
@@ -1016,12 +1039,19 @@ export function createProfBook({ door, storage = null, character = () => null, n
       const m = idFor(key, PROF_QUEUE_MS);
       if (m.promise) return m.promise;
       m.promise = (async () => {
+        // a station's fee once an id: a press after a lost answer carries the voucher the first one paid
+        if (!m.st) {
+          const paid = pay ? await pay() : NO_FEE;
+          if (!paid.ok) { m.promise = null; return { ok: false, error: 'station-fee', text: paid.text }; }
+          m.st = paid.st;
+        }
         // AUDIT PROF-541 B2: a realm act asks once - the realm act asks again itself, reading a record one on as the act landed
         const once = () => origin === slot()
-          ? door.disenchant(c, provenance, m.id, realm)
+          ? door.disenchant(c, provenance, m.id, realm, m.st ?? null)
           : Promise.resolve({ ok: false, error: 'elsewhere', elsewhere: true });
         const r = realm ? await Promise.resolve().then(once).catch(() => ({ ok: false, error: 'offline' })) : await ask(once);
         m.promise = null;
+        stationBack(m.st, r);
         if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);
         if (origin !== slot()) return { ...r, elsewhere: true };
         if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);
@@ -1033,7 +1063,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
      *  recipe's main input from the Stores; a made piece names its `provenance` (its record re-signed - the answer's
      *  `record`). The id is the ask's own until an answer comes, so a press after a lost answer is the same temper, and
      *  its answer (`repeat`) the one the piece takes. Answers the service's answer; the Stores and the track moved. */
-    async temper(recipe, quality, provenance = null) {
+    async temper(recipe, quality, provenance = null, { pay = null } = {}) {
       const c = character();
       if (!c) return { ok: false, error: 'prof-character' };
       const origin = slot();
@@ -1045,8 +1075,14 @@ export function createProfBook({ door, storage = null, character = () => null, n
         const r0 = recipeById(recipe);
         const ready = temperableRecipe(r0) ? await book.ensureInStores([temperCost(r0)], { work: true }) : { ok: true };   // BAG-CRAFT
         if (!ready.ok) { m.promise = null; ids.delete(key); return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0 }; }
-        const r = await ask(() => door.temper(c, recipe, quality, provenance, m.id), origin);
+        if (!m.st) {
+          const paid = pay ? await pay() : NO_FEE;
+          if (!paid.ok) { m.promise = null; return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 }; }
+          m.st = paid.st;
+        }
+        const r = await ask(() => door.temper(c, recipe, quality, provenance, m.id, m.st ?? null), origin);
         m.promise = null;
+        stationBack(m.st, r);
         if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);
         if (origin !== slot()) return { ...r, elsewhere: true };
         if (r?.ok) { for (const s of r.data?.stores ?? []) applyStore(s); applyTrack(r.data?.track); } else shutBy(r);
@@ -1057,7 +1093,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
     /** CRAFT4: A REFORGE WITH ESSENCE (Professions-Arc 41.7) - an Enchanter's: 2 Arcane Essence for a Magic piece's line,
      *  5 for a Rare's, answered the seed the line is replaced with. REFORGE-REPLACE: `count` the piece's reforges
      *  (lootRarity.js reforgeCount), the price doubled for each (temperLaw.js reforgeEssence). Kept as a temper is. */
-    async reforge(tier, count = 0) {
+    async reforge(tier, count = 0, { pay = null } = {}) {
       const c = character();
       if (!c) return { ok: false, error: 'prof-character' };
       const origin = slot();
@@ -1065,8 +1101,14 @@ export function createProfBook({ door, storage = null, character = () => null, n
       const m = idFor(key, PROF_QUEUE_MS);
       if (m.promise) return m.promise;
       m.promise = (async () => {
-        const r = await ask(() => door.reforge(c, tier, m.id, count), origin);
+        if (!m.st) {
+          const paid = pay ? await pay() : NO_FEE;
+          if (!paid.ok) { m.promise = null; return { ok: false, error: 'station-fee', text: paid.text }; }
+          m.st = paid.st;
+        }
+        const r = await ask(() => door.reforge(c, tier, m.id, count, m.st ?? null), origin);
         m.promise = null;
+        stationBack(m.st, r);
         if (!keptAnswer(r) && r?.error !== 'elsewhere') ids.delete(key);
         if (origin !== slot()) return { ...r, elsewhere: true };
         if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);
@@ -1204,7 +1246,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
      *  a press after a lost answer is the same work, whatever its chisel). CRAFT1: `stay` keeps what it made in the
      *  Stores - a chain's work, whose product the craft after it spends there - asked under its own id key (AUDIT CRAFT1
      *  F1: a station's press of the same work and count shared the chain's id, and was answered its kept products). */
-    async smelt(recipe, count, { clean = false, stay = false } = {}) {
+    async smelt(recipe, count, { clean = false, stay = false, pay = null } = {}) {
       const c = character();
       if (!c) return { ok: false, error: 'prof-character' };
       const owner = slot();
@@ -1226,9 +1268,16 @@ export function createProfBook({ door, storage = null, character = () => null, n
         // again is answered `repeat`, and takes them then)
         const took = embers > 0 && pack ? pack.take(embers) : null;
         if (took && took.taken < embers) { took.back(); m.promise = null; return { ok: false, error: 'embers', need: embers, have: pack?.held() ?? 0 }; }
-        const r = await ask(() => door.smelt(c, recipe, count, m.id, clean === true));
+        // a chain's work names its own station's word, as any work: the service can tie no work to the craft it serves
+        if (!m.st) {
+          const paid = pay ? await pay() : NO_FEE;
+          if (!paid.ok) { took?.back(); m.promise = null; return { ok: false, error: 'station-fee', text: paid.text, moved: ready.moved ?? 0 }; }
+          m.st = paid.st;
+        }
+        const r = await ask(() => door.smelt(c, recipe, count, m.id, clean === true, m.st ?? null));
         if (!r?.ok) took?.back();
         m.promise = null;
+        stationBack(m.st, r);
         if (!keptAnswer(r)) ids.delete(key);
         if (owner !== slot()) return { ok: false, error: 'elsewhere', elsewhere: true };
         if (r?.ok) { for (const s of r.data?.stores ?? []) applyStore(s); applyTrack(r.data?.track); noteMade('works', recipe); } else shutBy(r);   // CRAFT-HALL
@@ -1308,6 +1357,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       drop(h.rid, key);
       if (r.data?.carry === true) {
         applyCarried(r.data.carried); applyCarried(r.data.gemCarried); applyCarried(r.data.extraCarried);
+        if (had && carry) madeAnswered(r.data);   // the service's word goes with what it put in the pack (madeWords.js)
         if (had && carry) r.data.put = mintHarvest(r.data);
       }
       state.taken.add(`${h.node}|${h.kind}`);
@@ -1388,10 +1438,12 @@ export function createProfBook({ door, storage = null, character = () => null, n
   /** A kept craft's ask (PROF3): its pieces minted and the craft let go on an answer, let go on a refusal, kept on
    *  silence - the service's row answers the same id with the same pieces whenever it is asked again. */
   async function craftOne(w, key, mint) {
+    const st = w.st && typeof w.st === 'object' ? w.st : null;   // the station's word, kept with the craft
     const r = await ask(() => (w.brew === true   // PROF12: a brew kept as a craft is
-      ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null)
-      : Array.isArray(w.master) ? door.master(w.character, w.recipe, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null)   // MASTER-ART
-      : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, w.cracked === true)), key);   // PROF10: the cracked gem
+      ? door.brew(w.character, w.recipe, w.keys, w.rid, Number.isSafeInteger(w.seat) ? w.seat : null, st)
+      : Array.isArray(w.master) ? door.master(w.character, w.recipe, w.master, w.name, w.rid, Number.isInteger(w.dye) ? w.dye : null, st)   // MASTER-ART
+      : door.craft(w.character, w.recipe, w.clean, w.name, w.rid, w.heartwood === true, Number.isInteger(w.dye) ? w.dye : null, Number.isSafeInteger(w.seat) ? w.seat : null, w.cracked === true, st)), key);   // PROF10: the cracked gem
+    if (!keptAnswer(r) && key === slot()) stationBack(st, r);
     // AUDIT 32 B5: heard after a switch, the craft waits kept for its own character's settle - asked again there, the
     // service's row answers the same pieces into the right pack
     if (key !== slot()) return { ok: false, error: 'elsewhere', kept: true };
@@ -1409,6 +1461,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       // AUDIT CRAFT-WRITS C7: a brew, a dish or a kit moves what a crafting writ's card holds (its `brewed`, its `pieces`)
       const made = w.brew === true ? null : recipeById(w.recipe);
       if (w.brew === true || made?.kind === 'dish' || made?.product === 'kit') { writCache.clear(); writGen++; }
+      if (had) madeAnswered(r.data);   // the service's word goes with what it made (madeWords.js)
       if (!had) return { ok: true, data: r.data, elsewhere: true };
       try { mint(r.data, w); } catch (e) { console.warn('[prof] a craft would not mint', e); }   // AUDIT 30 C4: the kept craft its fee
       // AUDIT QUESTLINES ACTS-4: nor a dish - Cooking's recipes are crafts too (recipeLaw.js dishRecipe, kind 'dish'), and a
@@ -1535,6 +1588,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
       applyStore(r.data?.store);
       applyCarried(r.data?.carried);   // BAG1
       if (!had) return { ok: true, text: '', material: w.material, qty: 0, elsewhere: true };
+      madeAnswered(r.data);
       try { mint(r.data?.material ?? w.material, Number.isSafeInteger(r.data?.qty) ? r.data.qty : w.qty); } catch (e) { console.warn('[prof] a withdrawal would not mint', e); }
       return { ok: true, text: '', material: w.material, qty: r.data?.qty ?? w.qty };
     }

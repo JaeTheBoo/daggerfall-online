@@ -623,6 +623,9 @@ export class Quest {
       shelvedAt: this.shelvedAt ?? null, // QUEST-SHELF: the port's own, absent in DFU's saves (an older envelope: not set aside)
       shelvedSites: this.shelvedSites ? [...this.shelvedSites] : null,
       shelvedItems: this.shelvedItems ? [...this.shelvedItems] : null, // QUEST-SHELF-DROP
+      // the roll its character's home took it on (questHome.js): kept, so a quest loaded again is still the home's,
+      // which mints its ending's gear; the port's own, absent in DFU's saves and for a quest no home took
+      ...(Number.isSafeInteger(this.questRoll) ? { questRoll: this.questRoll } : {}),
       ql: writeState(this.ql), // QL1: the questlines' stamp and state - the port's own, absent in DFU's saves (an older envelope: DFU's quest)
       // TIME3: the clock its countdowns stand on - the holder's own, as it read when this was taken. A party member's copy
       // moves them onto theirs by the distance (quest/questStamps.js); an envelope without it is from before TIME3.
@@ -653,6 +656,8 @@ export class Quest {
         ? data.shelvedItems.filter((n) => typeof n === 'string')
         : null; // QUEST-SHELF-DROP
     this.ql = readState(data.ql); // QL1: a stamp this law knows, else DFU's quest
+    if (Number.isSafeInteger(data.questRoll) && data.questRoll >= 0) this.questRoll = data.questRoll;
+    else delete this.questRoll;
     this.questComplete = data.questComplete;
     this.questSuccess = data.questSuccess;
     this.questName = data.questName;

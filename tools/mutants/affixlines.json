@@ -230,8 +230,8 @@
   {
     "name": "REFORGE-REPLACE-the-book-asks-none",
     "file": "src/net/profBook.js",
-    "old": "door.reforge(c, tier, m.id, count)",
-    "new": "door.reforge(c, tier, m.id)",
+    "old": "door.reforge(c, tier, m.id, count, m.st ?? null)",
+    "new": "door.reforge(c, tier, m.id, undefined, m.st ?? null)",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -248,8 +248,8 @@
   {
     "name": "REFORGE-REPLACE-the-client-asks-none",
     "file": "src/net/accountClient.js",
-    "old": "post('/v1/prof/reforge', { character, tier, count, rid })",
-    "new": "post('/v1/prof/reforge', { character, tier, rid })",
+    "old": "post('/v1/prof/reforge', { character, tier, count, rid, ...stationWord(st) })",
+    "new": "post('/v1/prof/reforge', { character, tier, rid, ...stationWord(st) })",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]
@@ -257,8 +257,8 @@
   {
     "name": "REFORGE-REPLACE-the-host-asks-none",
     "file": "src/scenes/professionsHost.js",
-    "old": "profBook.reforge(offer.tier, reforgeCount(it))",
-    "new": "profBook.reforge(offer.tier)",
+    "old": "profBook.reforge(offer.tier, reforgeCount(it), { pay: press.pay })",
+    "new": "profBook.reforge(offer.tier, undefined, { pay: press.pay })",
     "tests": [
       "test/net/craft4_temper.test.js"
     ]

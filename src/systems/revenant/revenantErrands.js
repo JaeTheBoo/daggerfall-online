@@ -269,7 +269,8 @@ export function sanitizeErrand(e) {
     seed: Number.isInteger(e.seed) && e.seed >= 0 ? e.seed >>> 0 : 0,
     ...(sky ? { sky: { ...sky } } : {}),
     ...(Number.isInteger(e.due) ? { due: e.due } : {}),
-  }; // OFFLINE-ROAD: its world's minute
+    ...(typeof e.hid === 'string' && /^[0-9a-z]{1,11}$/.test(e.hid) ? { hid: e.hid } : {}),
+  }; // OFFLINE-ROAD: its world's minute; `hid` the booking its character's home keeps (errandServed.js)
 }
 /** When it is back - never more than its own road's days from `now` (an older clock under the record reads its days as
  *  more, as a rest's would - revenantCompanions.js restUntil, whose wake writes the clamp back: AUDIT RVN F5; AUDIT
@@ -352,10 +353,11 @@ function pieceTier(danger, rank, rolls) {
 
 /**
  * THE HAUL of `r`'s errand `e`, drawn on its seed: `{ won, gold, units: [[key, n], ...], items }` - won on its odds, else
- * hard-won (HARD_SHARE of each). `level` the player's (the haul's scale); `rarity` Loot rarity's switch (off: Common).
- * @param {any} r @param {any} e @param {{ level?: number, rarity?: boolean }} [o]
+ * hard-won (HARD_SHARE of each). `level` the player's (the haul's scale); `rarity` Loot rarity's switch (off: Common);
+ * `odds` its chance where the game server read it once from the record its home holds (errandOdds' own else).
+ * @param {any} r @param {any} e @param {{ level?: number, rarity?: boolean, odds?: number }} [o]
  */
-export function errandHaul(r, e, { level = 1, rarity = lootRarityOn() } = {}) {
+export function errandHaul(r, e, { level = 1, rarity = lootRarityOn(), odds = undefined } = {}) {
   const p = errandPlace(e?.place),
     v = VENTURES[e?.venture];
   if (!p || !v) return { won: false, gold: 0, units: [], items: [] };
@@ -369,7 +371,7 @@ export function errandHaul(r, e, { level = 1, rarity = lootRarityOn() } = {}) {
   const whole = Math.floor(road + 1e-9),
     days =
       whole + (road - whole > 1e-9 && idStream(`${r?.id}`, `errand-part:${e.seed >>> 0}`)() < road - whole ? 1 : 0);
-  const won = rolls() < errandOdds(r, p, e);
+  const won = rolls() < (Number.isFinite(odds) ? Number(odds) : errandOdds(r, p, e));
   const share = won ? 1 : sky.bold ? 0 : ERRAND.HARD_SHARE; // AUDIT RVN-STARS S5: Fortune's Road - a hard road brings back nothing
   const more = 1 + Math.max(0, sky.haul); // RVN-STARS: its Road's haul - the gold and the goods, never the pieces
   const scale = (1 + ERRAND.DANGER_GOLD * (p.danger - 1)) * (1 + ERRAND.RANK_HAUL * (rank - 1));
@@ -408,7 +410,10 @@ export function errandHaul(r, e, { level = 1, rarity = lootRarityOn() } = {}) {
  *  pack - any overflow forced in, as a writ's are: nothing brought back is left on the road). Answers the haul. */
 export function deliverHaul(player, haul) {
   if (!player || !haul) return haul;
-  if (haul.gold > 0) addGoldPieces(player, haul.gold);
+  // keyed as an errand's, so it is never paid out of a Tribute's gold (server/src/homeSpoils.js); a haul the home
+  // rolled is claimed by its own slot's key
+  if (haul.gold > 0)
+    addGoldPieces(player, haul.gold, { kind: 'deed', key: typeof haul.key === 'string' ? haul.key : 'errand' });
   player.items ??= [];
   for (const it of haul.items ?? []) addItem(player.items, it);
   for (const [key, n] of haul.units ?? []) {

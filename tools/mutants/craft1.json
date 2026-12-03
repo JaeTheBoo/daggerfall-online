@@ -255,8 +255,8 @@
   {
     "name": "AUDIT-CRAFT1-R1-stay-unasked",
     "file": "src/net/profBook.js",
-    "old": "const s = await book.smelt(w.id, w.count, { stay: true });",
-    "new": "const s = await book.smelt(w.id, w.count, {});",
+    "old": "const s = await book.smelt(w.id, w.count, { stay: true, pay: payAt?.(w.id) ?? null });",
+    "new": "const s = await book.smelt(w.id, w.count, { pay: payAt?.(w.id) ?? null });",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]

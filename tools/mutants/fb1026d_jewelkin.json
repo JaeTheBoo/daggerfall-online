@@ -73,8 +73,8 @@
   {
     "name": "JEWEL-KIN-client-names-none",
     "file": "src/net/accountClient.js",
-    "old": ", mint: MINT_VERSION }),",
-    "new": " }),",
+    "old": ", mint: MINT_VERSION, ...stationWord(st) }),",
+    "new": ", ...stationWord(st) }),",
     "tests": [
       "test/systems/fb1026d_jewelkin.test.js"
     ],

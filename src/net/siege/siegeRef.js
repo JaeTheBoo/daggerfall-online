@@ -337,6 +337,35 @@ export function refereeBlow(
 }
 
 /**
+ * Whether refereeBlow would judge a blow from `by` on `to` whatever its number: neither down, `to` not protected, the
+ * weapon its look holds of the blow's kind, within that kind's reach. Asked before the game server rolls one, so a
+ * blow the referee refuses is never rolled. Pure: it spends no bucket.
+ * @param {any} by @param {any} to @param {{ from?: any, at?: any, held?: any, r?: number, wa?: any }} o @param {number} now
+ */
+export function siegeBlowReaches(
+  by,
+  to,
+  { from = null, at = null, held = null, r = SIEGE_HIT.Melee, wa = null } = {},
+  now,
+) {
+  if (!by || !to || by === to || by.down || to.down || now < to.safeTo || !held || !from || !at) return false;
+  const shaft = r === SIEGE_HIT.Shaft;
+  if (siegeIsBow(held.w) !== shaft || (shaft && armsOk(wa) && wa[1] !== 1)) return false;
+  return metres(from, at) <= (shaft ? SIEGE_REACH.shaft : SIEGE_REACH.melee) + SIEGE_REACH.slack;
+}
+
+/**
+ * Whether a harmful cast of `by`'s from `from` reaches fighter `to` standing at `at`, as refereeCast judges it before its
+ * clock and its clip: both standing, never itself, past its rise's shelter, within a spell's reach. Asked before the
+ * game server rolls a cast on one of the relay's own fighters.
+ * @param {any} by @param {any} to @param {{ from?: any, at?: any }} o @param {number} now
+ */
+export function siegeCastReaches(by, to, { from = null, at = null } = {}, now) {
+  if (!by || !to || by === to || by.down || to.down || now < to.safeTo || !from || !at) return false;
+  return metres(from, at) <= SIEGE_REACH.spell + SIEGE_REACH.slack;
+}
+
+/**
  * A CAST JUDGED (6.1) - PVP-CASTS: harmful (`heal` false) and healing casts together at most PVP_CASTS.max in its
  * window; a harm to PVP-HIT's share, a heal to the target's PVP-HEAL room, never past its whole. Reach a spell's. Answers
  * `{ ok, dealt, fell, why }`.

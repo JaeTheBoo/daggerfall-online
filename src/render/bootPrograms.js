@@ -8,7 +8,8 @@
 // never a frame. Without the extension nothing is started: a link queued ahead would hold the next GL read.
 import { parallelCompile, startPrograms, startedDone } from './glProgram.js';
 import { idleTurn } from './idleTurn.js';
-import { EL_LANE, enhancedLightingOn } from './enhancedLighting.js';
+import { t } from '../systems/textManager.js';
+import { EL_LANE, enhancedLightingOn, syncLightingLane } from './enhancedLighting.js';
 import { airOn, airPassPrograms, airVolLinear } from './airPass.js';
 import {
   worldSetPrograms,
@@ -59,7 +60,7 @@ export function outdoorPasses(search) {
     !!getPref('enhancedEnvironments') &&
     Number(getPref('grassDensity')) > 0 &&
     pageParam('grass', search) !== 'off';
-  // scenes/world.js:"if (dwRender) renderer.prepareTerrainClip();"
+  // scenes/world.js:"if (dwRender) await terrainClipSoon(renderer);"
   const terrainClip = deepWatersOn();
   return { clouds, dynamicSky, grass, terrainClip, outdoors: true, enhancedSky };
 }
@@ -169,4 +170,66 @@ export function startBootPrograms(
       });
   } else settled = true;
   return programs.length > 0;
+}
+
+/** The longest a mount waits for its lane's programs before it builds whatever the driver says: past any cold compile
+ *  measured on a card, and the page is alive for all of it. */
+export const LANE_WAIT_MS = 90_000;
+
+/**
+ * THE LANE, INSTALLED ONCE ITS PROGRAMS ARE BUILT. A mount's install read each program's link at once, and on a cold
+ * cache that read held the page's thread for the whole compile. This starts what the install will build, asks the
+ * driver each turn whether they are done, never waiting on it, and installs then: syncLightingLane's answer. `told`
+ * hears 'preparing the graphics' once if it waits. With no way to ask, or past LANE_WAIT_MS, it installs at once.
+ * @param {any} renderer @param {((line: string) => void) | null} [told] @param {string} [search]
+ * @param {() => Promise<unknown>} [wait] @param {() => number} [clock] @returns {Promise<boolean>}
+ */
+export async function laneWhenBuilt(
+  renderer,
+  told = null,
+  search = globalThis.location?.search ?? '',
+  wait = idleTurn,
+  clock = () => globalThis.performance?.now?.() ?? 0,
+) {
+  const gl = renderer.gl;
+  if (parallelCompile(gl)) {
+    const lane = enhancedLightingOn(search) ? EL_LANE : null;
+    // not the terrain's clip: it compiles beside the boot's later work, and waiting for it here held the boot for it
+    const reads = laneBootPrograms(renderer, lane, { air: airOn(search) });
+    startPrograms(gl, reads);
+    const from = clock();
+    for (let waited = false; !startedDone(gl, reads) && clock() - from < LANE_WAIT_MS; waited = true) {
+      if (!waited) told?.(t('gfx.boot.preparing', 'preparing the graphics'));
+      await wait();
+    }
+  }
+  return syncLightingLane(renderer, search);
+}
+
+/**
+ * THE TERRAIN'S CLIP, BUILT ONCE ITS PROGRAM IS DONE. The mount asked for it at once and read its link while the driver
+ * still compiled it. This starts it (the boot's own start has), builds it the turn the driver says done - at once
+ * where it cannot ask, and past LANE_WAIT_MS - and answers after one turn of the page, so the boot's work before it
+ * and after it is two tasks. A frame that draws a coast first builds the clip itself, as it always did.
+ * @param {any} renderer @param {string} [search] @param {() => Promise<unknown>} [wait] @param {() => number} [clock]
+ * @returns {Promise<{ built: Promise<void> }>} `built`: settled once the clip stands (the tests' window)
+ */
+export async function terrainClipSoon(
+  renderer,
+  search = globalThis.location?.search ?? '',
+  wait = idleTurn,
+  clock = () => globalThis.performance?.now?.() ?? 0,
+) {
+  const gl = renderer.gl;
+  const built = (async () => {
+    if (parallelCompile(gl)) {
+      const reads = laneBootPrograms(renderer, enhancedLightingOn(search) ? EL_LANE : null, { clip: true });
+      startPrograms(gl, reads);
+      for (const from = clock(); !startedDone(gl, reads) && clock() - from < LANE_WAIT_MS;) await wait();
+    }
+    renderer.prepareTerrainClip();
+  })();
+  built.catch((err) => console.warn("[boot] the terrain's clip could not be built ahead:", err?.message ?? err));
+  await wait();
+  return { built };
 }

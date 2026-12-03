@@ -2,7 +2,7 @@
   {
     "name": "AUDIT-REALM2-S1-the-first-save-unread",
     "file": "server-account/src/realm.js",
-    "old": "  if (seq === 1) {",
+    "old": "  if (at.seq === 1) {",
     "new": "  if (false) {",
     "tests": [
       "test/systems/auditrealm2_service.test.js"
@@ -11,8 +11,8 @@
   {
     "name": "AUDIT-REALM2-S1-a-birth-at-any-level",
     "file": "server-account/src/realm.js",
-    "old": "      save.level === REALM_BIRTH_LEVEL &&\n      birthSkillOk(save, { legacy: row.lineage_id != null }) &&",
-    "new": "      birthSkillOk(save, { legacy: row.lineage_id != null }) &&",
+    "old": "      save.level === REALM_BIRTH_LEVEL &&\n      birthSkillOk(save, { legacy: heir != null }) &&",
+    "new": "      birthSkillOk(save, { legacy: heir != null }) &&",
     "tests": [
       "test/systems/auditrealm2_service.test.js"
     ]
@@ -128,8 +128,8 @@
   {
     "name": "AUDIT-REALM2-S7-the-racer-told-lease",
     "file": "server-account/src/realm.js",
-    "old": "      return (\n        (await recordMovedOf(db, playerId, { id, lease, seq: /** @type {number} */ (seq) - 1 })) ?? { error: 'server' }\n      );",
-    "new": "      return { error: 'lease' };",
+    "old": "    return (await recordMovedOf(db, playerId, { id, lease, seq: seq - 1 }, { act: false })) ?? { error: unmoved };",
+    "new": "    return { error: 'lease' };",
     "tests": [
       "test/systems/auditrealm2_service.test.js"
     ]
@@ -146,10 +146,11 @@
   {
     "name": "CHECKPOINT-OVERLOAD-told-lease",
     "file": "server-account/src/realm.js",
-    "old": "?? { error: 'server' }",
-    "new": "?? { error: 'lease' }",
+    "old": "return settleCheckpoint(ctx, playerId, plan, out, 'server');",
+    "new": "return settleCheckpoint(ctx, playerId, plan, out, 'lease');",
     "tests": [
-      "test/systems/auditrealm2_service.test.js"
+      "test/systems/auditrealm2_service.test.js",
+      "test/server/vault_group.test.js"
     ]
   }
 ]

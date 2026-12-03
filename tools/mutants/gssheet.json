@@ -1,0 +1,521 @@
+[
+  {
+    "name": "GSSHEET-1-a-record-sheet-wears-no-layer",
+    "file": "game-server/src/seatLayer.js",
+    "old": "  setRenownLayer(sheet, Number.isSafeInteger(seat.renown) ? seat.renown : null);",
+    "new": "  setRenownLayer(sheet, null);",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-1-the-welcome-lays-no-layer",
+    "file": "game-server/src/sheet.js",
+    "old": "  } else standNoRecord(seat, { who, hello, refused: !!read?.refused, log });\n  wearLayer(seat);",
+    "new": "  } else standNoRecord(seat, { who, hello, refused: !!read?.refused, log });",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-1-a-late-record-wears-no-layer",
+    "file": "game-server/src/sheet.js",
+    "old": "      seat.companions = answer.record.companions ?? null;\n      wearLayer(seat);",
+    "new": "      seat.companions = answer.record.companions ?? null;",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-1-a-reread-sheet-wears-no-layer",
+    "file": "game-server/src/seatReread.js",
+    "old": "    wearLayer(seat);",
+    "new": "    void 0;",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-1-a-claim-sheet-wears-the-layer",
+    "file": "game-server/src/seatLayer.js",
+    "old": "  if (!sheet || seat.sheetFrom !== 'record') return;",
+    "new": "  if (!sheet) return;",
+    "tests": [
+      "test/server/gameserver_seatlayer.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-a-served-record-plays-under-no-sky-in-a-fight",
+    "file": "src/systems/firmamentPowers.js",
+    "old": "  return sky && !_quiet && !sigilDueling() ? skyAtScale(sky, mentorPowerScale(e)) : NONE;",
+    "new": "  return NONE;",
+    "tests": [
+      "test/server/gameserver_sky.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-sky-is-not-folded-on-the-record",
+    "file": "game-server/src/character.js",
+    "old": "  sheet.servedSky = packed ? treeStats(unpackTree(packed)) : null;",
+    "new": "  sheet.servedSky = null;",
+    "tests": [
+      "test/server/gameserver_sky.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-motor-stats-are-not-read-again",
+    "file": "game-server/src/character.js",
+    "old": "  for (const k of /** @type {const} */ (['speed', 'running', 'swimming'])) if (Number.isFinite(record[k])) record[k] += live[k] - was[k];",
+    "new": "  void live;",
+    "tests": [
+      "test/server/gameserver_sky.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-a-new-sky-on-a-kept-home-record-is-not-worn",
+    "file": "game-server/src/character.js",
+    "old": "    if (kept?.rev === answer.rev) wearSky(kept.stats, answer.firm);",
+    "new": "    void 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-service-sky-is-not-worn",
+    "file": "game-server/src/character.js",
+    "old": "      wearSky(record, answer.firm);",
+    "new": "      void 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-layer-carries-no-sky",
+    "file": "game-server/src/seatLayer.js",
+    "old": "  firmamentLayer(sheet);",
+    "new": "  void firmamentLayer;",
+    "tests": [
+      "test/server/gameserver_sky.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-no-sky-evader",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (sky.evade > 0) evaders.set(GUARD.sky, sky.evade / 100);",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-no-sky-kill-heal",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  kill += sky.killHeal ?? 0;",
+    "new": "  void 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-sky-guard-keeps-nothing",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  if (code === GUARD.sky) return shareKept(x, n, blow.spell ? book.sky.spell : book.sky.blow, 'firmament');",
+    "new": "  if (code === GUARD.sky) return 0;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-a-spell-takes-the-blow-share",
+    "file": "game-server/src/seatGuards.js",
+    "old": "blow.spell ? book.sky.spell : book.sky.blow",
+    "new": "book.sky.blow",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-sky-regeneration-is-not-credited",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (sky > 0) this._credit(L, this._lack(L, (s * L.max * sky) / ROUND_MS), nowMs);",
+    "new": "    void sky;",
+    "tests": [
+      "test/server/gameserver_sky.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-home-sends-no-sky",
+    "file": "server/src/characterHome.js",
+    "old": "    if (typeof h.firm === 'string' && h.firm) reader.firm = h.firm;",
+    "new": "    void 0;",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-2-the-service-sends-no-sky",
+    "file": "server-account/src/gsSeat.js",
+    "old": "  const firm = await firmOf(ctx, env, s, ci);",
+    "new": "  const firm = {};",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-the-told-list-is-read",
+    "file": "game-server/src/character.js",
+    "old": "  toldOff(entity);\n",
+    "new": "  void toldOff;\n",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-told-fortify-stands",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "    if (a.kind === 'fortifyAttribute' || a.kind === 'artifact') {",
+    "new": "    if (a.kind === 'artifact') {",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-told-ceiling-stands",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "      delete entry.statMaxMods;",
+    "new": "      void entry;",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-poison-gain-stands",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "    if (a.kind === 'disease' || a.kind === 'poison') entry.statMods = lowersOnly(a.statMods);",
+    "new": "    void lowersOnly;",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-self-cast-fortify-is-not-taken",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    mine.push(...all.filter(isBuffEffect));",
+    "new": "    void isBuffEffect;",
+    "tests": [
+      "test/server/gameserver_buffs.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-the-sheet-wears-no-buff",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "  sheet.activeEffects = [...sheet.activeEffects.filter((/** @type {any} */ a) => a?.kind !== 'fortifyAttribute'), ...buffs];",
+    "new": "  void buffs;",
+    "tests": [
+      "test/server/gameserver_buffs.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-the-rounds-do-not-end-the-buff-on-the-sheet",
+    "file": "game-server/src/seatMagic.js",
+    "old": "      wearBuffs(M.sheet, t);\n      this._tell(M, took, nowMs);",
+    "new": "      this._tell(M, took, nowMs);",
+    "tests": [
+      "test/server/gameserver_buffs.test.js",
+      "test/tooling/playtour_sheet.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-3-a-buff-is-not-carried",
+    "file": "game-server/src/seatMagic.js",
+    "old": "    this._buffsArrive(seat, carry, wallMs, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-4-the-told-floor-stands",
+    "file": "game-server/src/character.js",
+    "old": "  entity.minMetalToHit = curseMetal(entity);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_metal.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-4-the-beast-needs-iron",
+    "file": "game-server/src/character.js",
+    "old": "  if (wolf) return wolf.isTransformed === true ? WEAPON_MATERIALS.Silver : WEAPON_MATERIALS.Iron;",
+    "new": "  if (wolf) return WEAPON_MATERIALS.Iron;",
+    "tests": [
+      "test/server/gameserver_metal.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-4-a-vampire-needs-nothing",
+    "file": "game-server/src/character.js",
+    "old": "  return liveVampirism(entity) ? WEAPON_MATERIALS.Silver : undefined;",
+    "new": "  return undefined;",
+    "tests": [
+      "test/server/gameserver_metal.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-4-the-field-is-the-page-s-again",
+    "file": "src/net/realm/saveOwners.js",
+    "old": "  'modData',",
+    "new": "  'minMetalToHit',\n  'modData',",
+    "tests": [
+      "test/server/gameserver_metal.test.js",
+      "test/net/saveowners.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-blow-rolls-the-record-s-hand",
+    "file": "game-server/src/foes.js",
+    "old": "      weapon = handWeapon(seat, hit.hand, weapon);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-wire-drops-the-hand",
+    "file": "src/net/gsWire.js",
+    "old": "  if (hand) Object.assign(number, { hand });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-a-malformed-hand-passes",
+    "file": "src/net/gsWire.js",
+    "old": "  if (hand === null) return null;\n  if (hand) Object.assign",
+    "new": "  if (hand) Object.assign",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-page-names-no-piece",
+    "file": "src/scenes/gsBlowHost.js",
+    "old": "  if ((hit.kind ?? 'melee') === 'melee') hit = { ...hit, ...hitHand(waits.blade) };\n",
+    "new": "",
+    "tests": [
+      "test/scenes/gsblow.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-page-names-no-id",
+    "file": "src/net/gsWire.js",
+    "old": "  return { w: [blade.templateIndex, blade.material ?? 0], ...(typeof blade.uid === 'string' && ITEM_ID.test(blade.uid) ? { u: blade.uid } : {}) };",
+    "new": "  return { w: [blade.templateIndex, blade.material ?? 0] };",
+    "tests": [
+      "test/server/gameserver_hand.test.js",
+      "test/scenes/gsblow.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-any-id-rolls",
+    "file": "game-server/src/seatHand.js",
+    "old": "  if (byId) return meleePiece(byId) ? byId : held;",
+    "new": "  if (byId) return byId;",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-a-piece-the-pack-lacks-rolls",
+    "file": "game-server/src/seatHand.js",
+    "old": "  return items.find(named) ?? held;",
+    "new": "  return items.find(named) ?? { group: 'Weapons', templateIndex: template, material };",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-a-bow-strikes-melee",
+    "file": "game-server/src/seatHand.js",
+    "old": " && !siegeIsBow(it.templateIndex) && ",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ],
+    "new": " && "
+  },
+  {
+    "name": "GSSHEET-5-a-claim-names-its-piece",
+    "file": "game-server/src/seatHand.js",
+    "old": "  if (!hand || seat?.sheetFrom !== 'record') return held;",
+    "new": "  if (!hand) return held;",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-5-the-bare-hand-drops-the-wraps",
+    "file": "game-server/src/seatHand.js",
+    "old": "  if ('bare' in hand) return isHandWraps(held) ? held : null;",
+    "new": "  if ('bare' in hand) return null;",
+    "tests": [
+      "test/server/gameserver_hand.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-6-a-spell-bought-asks-no-read",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  if (read.book !== now.book || read.lv !== now.lv) moved = true;",
+    "new": "  if (read.lv !== now.lv) moved = true;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-6-a-level-gained-asks-no-read",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  if (read.book !== now.book || read.lv !== now.lv) moved = true;",
+    "new": "  if (read.book !== now.book) moved = true;",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-6-the-book-is-not-kept",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  read.book = now.book;\n",
+    "new": "",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-6-the-level-digest-reads-nothing",
+    "file": "src/net/realm/ownRead.js",
+    "old": "  lv: fnv(JSON.stringify(own.level)),",
+    "new": "  lv: fnv(''),",
+    "tests": [
+      "test/net/ownread.test.js",
+      "test/server/charhome_events.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-claim-moves-the-body",
+    "file": "game-server/src/seats.js",
+    "old": "    if (seatOf && !read?.record) unreadStats(stats, readStats(hello.stats), over);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-no-wait-on-the-record",
+    "file": "game-server/src/seats.js",
+    "old": "    if (seatOf) holdUnread(seat, {",
+    "new": "    if (!seatOf) holdUnread(seat, {",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-a-served-seat-stays-in-the-fight",
+    "file": "game-server/src/seats.js",
+    "old": "holdUnread(seat, { read, ci, served, again:",
+    "new": "holdUnread(seat, { read, ci, served: false, again:",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-stock-body-is-the-claim",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    stats[k] = Math.min(claim[k], STOCK_MOTOR[k]);",
+    "new": "    stats[k] = claim[k];",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-unread-is-in-the-fight",
+    "file": "game-server/src/seatUnread.js",
+    "old": "  if (served) {\n    seat.unserved = true;",
+    "new": "  if (served) {\n    seat.unserved = false;",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-a-record-leaves-it-out",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    seat.unserved = !!seat.unpassed;\n    rejoin();",
+    "new": "    rejoin();",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-body-keeps-the-stock-stats",
+    "file": "game-server/src/seatUnread.js",
+    "old": "      Object.assign(motor.stats, stats);",
+    "new": "      void stats;",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-page-is-not-told",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    seat.send?.({ t: 'stats', stats });",
+    "new": "    void 0;",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-no-ask-again",
+    "file": "game-server/src/seatUnread.js",
+    "old": "  else ask(0);",
+    "new": "  else void 0;",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-an-asked-record-is-not-the-sheet",
+    "file": "game-server/src/seatUnread.js",
+    "old": "      takeRecord(seat, record);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-asks-never-end",
+    "file": "game-server/src/seatUnread.js",
+    "old": "    if (!ci || k >= UNREAD_ASKS_MS.length) return;",
+    "new": "    if (!ci) return;\n    k = Math.min(k, UNREAD_ASKS_MS.length - 1);",
+    "tests": [
+      "test/server/gameserver_unread.test.js"
+    ]
+  },
+  {
+    "name": "GSSHEET-7-the-page-ignores-the-stats",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "        else if (frame.t === 'stats') held = frame.stats ?? held;",
+    "new": "        else if (frame.t === 'stats') void 0;",
+    "tests": [
+      "test/scenes/gsshadow_obey.test.js"
+    ]
+  }
+]

@@ -2,8 +2,8 @@
   {
     "name": "AUDIT-RENOWN1-hour-window-steps-back",
     "file": "server-account/src/renownTracks.js",
-    "old": "         renown_hour = MAX(renown_hour, ?6)",
-    "new": "         renown_hour = ?6",
+    "old": "         renown_hour = CASE WHEN ?9 = 0 THEN renown_hour ELSE MAX(renown_hour, ?6) END",
+    "new": "         renown_hour = CASE WHEN ?9 = 0 THEN renown_hour ELSE ?6 END",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]
@@ -11,8 +11,8 @@
   {
     "name": "AUDIT-RENOWN1-late-report-own-window",
     "file": "server-account/src/renownTracks.js",
-    "old": "  const room = 'CASE WHEN renown_hour >= ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
-    "new": "  const room = 'CASE WHEN renown_hour = ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
+    "old": "  const room = 'CASE WHEN ?9 = 0 THEN ?3 WHEN renown_hour >= ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
+    "new": "  const room = 'CASE WHEN ?9 = 0 THEN ?3 WHEN renown_hour = ?6 THEN MAX(0, ?5 - renown_hour_xp) ELSE ?5 END';",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]
@@ -296,8 +296,8 @@
   {
     "name": "AUDIT-RENOWN1-answer-hour-line-at-the-cap",
     "file": "src/net/renownTracker.js",
-    "old": "  const capped = Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.repeat;",
-    "new": "  const capped = Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.repeat;",
+    "old": "  const capped =\n    Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.repeat && !data?.served;",
+    "new": "  const capped = Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.repeat && !data?.served;",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]
@@ -305,8 +305,8 @@
   {
     "name": "AUDIT-RENOWN1-answer-hour-line-for-a-repeat",
     "file": "src/net/renownTracker.js",
-    "old": "  const capped = Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.repeat;",
-    "new": "  const capped = Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max;",
+    "old": "  const capped =\n    Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.repeat && !data?.served;",
+    "new": "  const capped = Number.isSafeInteger(data?.credited) && data.credited < sent && !data?.max && !data?.served;",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]
@@ -404,8 +404,8 @@
   {
     "name": "AUDIT-RENOWN1-street-scripted-kill-mine",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "damageFoe(f, f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT WORLD6b B9",
-    "new": "damageFoe(f, f.entity.health, null, null, { bypassShield: true }); },   // AUDIT WORLD6b B9",
+    "old": "damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },   // AUDIT WORLD6b B9",
+    "new": "damageFoe(toldQuestKill(f), f.entity.health, null, null, { bypassShield: true }); },   // AUDIT WORLD6b B9",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]
@@ -413,8 +413,8 @@
   {
     "name": "AUDIT-RENOWN1-dungeon-scripted-kill-mine",
     "file": "src/scenes/dungeonContext.js",
-    "old": "    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(f, f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },",
-    "new": "    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(f, f.entity.health, null, null, { bypassShield: true }); },",
+    "old": "    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { fromPlayer: false, bypassShield: true }); },",
+    "new": "    zeroFoeHealth: (f) => { if (!f.dead) damageFoe(toldQuestKill(f), f.entity.health, null, null, { bypassShield: true }); },",
     "tests": [
       "test/net/auditrenown1.test.js"
     ]

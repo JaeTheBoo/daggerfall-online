@@ -13,6 +13,7 @@
 import { ketchSpoilsDay, ketchSpoilsList, KT_SPOILS_TEXT } from '../../systems/ketch/ketchSpoils.js';
 import { spoilsLevel, spoilsLock } from '../spoilsPool.js';
 import { deckToDungeon, KT_VAULT } from '../../net/ketch/ketchDeck.js';
+import { servedGrant, servedSpoils, spoilsNow } from '../../systems/spoilHome.js';
 
 /** KETCH-FIX (2026-10-25, the owner: "that loot gets stuck inside the chest at the end"): THE CHEST'S MOUTH, where its
  *  share leaves - a metre out from its front (it faces the door, -z) and over its lid (1.0), never its middle at 0.6: that
@@ -30,7 +31,8 @@ export const KT_SPOILS_KEEP = Object.freeze({
   floorY: deckToDungeon(0, 0, 0)[1],
 });
 
-/** The device's shares paid and not yet given: `[{ d, o, s, c, l }]` - a receipt's voyage, ship, account, seed, level. */
+/** The device's shares paid and not yet given: `[{ d, o, s, c, l, r? }]` - a receipt's voyage, ship, account, seed,
+ *  level, and the receipt itself, which the character's home rolls the share from (systems/spoilHome.js). */
 export const KT_OWED_KEY = 'kt.owed';
 /** The most it keeps (a share a voyage, each given as it is paid: a handful at most, with an older one still owed). */
 export const KT_SHARES_OWED_MAX = 8;
@@ -56,7 +58,7 @@ const same = (a, b) => a.d === b.d && a.o === b.o && a.s === b.s;
  */
 export function createKetchShares({ store = null, pool, level, me, aboard, say = () => {}, changed = () => {} }) {
   let memory = [];
-  /** @returns {Array<{ d: number, o: string, s: string, c: number, l: number }>} */
+  /** @returns {Array<{ d: number, o: string, s: string, c: number, l: number, r?: string }>} */
   function owed() {
     let v;
     try {
@@ -76,6 +78,10 @@ export function createKetchShares({ store = null, pool, level, me, aboard, say =
   };
   const drop = (e) => keep(owed().filter((k) => !same(k, e)));
   const lv = (e) => spoilsLevel(level() ?? 1, e.l);
+  const receiptOf = (e) => (typeof e.r === 'string' ? e.r : '');
+  /** the share's roll: the home's where it holds the rules, asked as it is paid so the chest seldom waits */
+  const localOf = (e) => () => ketchSpoilsList(e.c, lv(e));
+  const rollOf = (e) => servedSpoils('ketch', receiptOf(e), localOf(e));
   const mine = () => {
     const m = me();
     return owed().filter((e) => !m || e.s === m);
@@ -83,7 +89,7 @@ export function createKetchShares({ store = null, pool, level, me, aboard, say =
   /** A share into the pack - let go once the pool has it (given, or spent already); a save asked for. */
   function grant(e) {
     return spoilsLock(() =>
-      pool.grant({
+      servedGrant(pool, 'ketch', receiptOf(e), {
         day: ketchSpoilsDay(e.d, e.o),
         acct: e.s,
         roll: () => ketchSpoilsList(e.c, lv(e)),
@@ -102,11 +108,12 @@ export function createKetchShares({ store = null, pool, level, me, aboard, say =
   }
   return {
     /** The service paid a share (its receipt's claims): kept at once; given now if I stand off the ship. */
-    paid(c) {
-      const e = { d: c.d, o: c.o, s: c.s, c: c.c, l: c.l };
+    paid(c, r) {
+      const e = { d: c.d, o: c.o, s: c.s, c: c.c, l: c.l, ...(typeof r === 'string' && r ? { r } : {}) };
       if (!owedOk(e)) return false;
       if (!owed().some((k) => same(k, e))) keep([...owed().filter((k) => !same(k, e)), e].slice(-KT_SHARES_OWED_MAX));
       if (!aboard()) void grant(e);
+      else void rollOf(e);
       return true;
     },
     /** The chest pressed: my oldest share thrown from it at `at` (its mouth, ketchChestMouth), toward `bearing`, kept to the
@@ -114,20 +121,27 @@ export function createKetchShares({ store = null, pool, level, me, aboard, say =
     chest(at, bearing) {
       const e = mine()[0];
       if (!e) return false;
-      const ok = pool.spew({
-        day: ketchSpoilsDay(e.d, e.o),
-        seed: e.c,
-        level: lv(e),
-        at,
-        bearing,
-        acct: e.s,
-        keep: KT_SPOILS_KEEP,
-        roll: () => ketchSpoilsList(e.c, lv(e)),
-      });
-      if (ok) {
-        drop(e);
-        say(KT_SPOILS_TEXT.spilled);
-      } else void grant(e);
+      // a share the home refused stays owed and spills nothing; one it has not answered yet spills when it does
+      const spill = (roll) => {
+        if (!roll) return;
+        const ok = pool.spew({
+          day: ketchSpoilsDay(e.d, e.o),
+          seed: e.c,
+          level: lv(e),
+          at,
+          bearing,
+          acct: e.s,
+          keep: KT_SPOILS_KEEP,
+          roll,
+        });
+        if (ok) {
+          drop(e);
+          say(KT_SPOILS_TEXT.spilled);
+        } else void grant(e);
+      };
+      const now = spoilsNow('ketch', receiptOf(e), localOf(e));
+      if (now === undefined) void rollOf(e).then(spill);
+      else spill(now);
       return true;
     },
     /** Off the ship, or a stand-up after a crash: every share of mine still owed, into the pack. */

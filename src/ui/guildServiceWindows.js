@@ -24,15 +24,20 @@ import { wrapText } from './talkWindow.js';
 import { InputMessageBoxWindow } from './inputMessageBox.js';   // CM11: a field box IS a pushed DaggerfallInputMessageBox
 import {
   trainingOffer, canAffordTraining, tooSkilledToTrain, trainSkill, trainableSkills,
-  donate, DONATION_DEFAULT, DONATION_MAX_CHARACTERS,
+  donate, DONATION_DEFAULT, DONATION_MAX_CHARACTERS, TOO_GENEROUS_ID, DONATION_THANKS_ID,
   cureDiseaseOffer, payForCure, cureForFree,
-  expandGuildMacros, NOT_ENOUGH_GOLD_ID, TRAINING_TOO_SKILLED_ID,
+  expandGuildMacros, NOT_ENOUGH_GOLD_ID, TRAINING_TOO_SKILLED_ID, TRAINING_TOO_SOON_ID,
 } from '../systems/guild/guildServiceActions.js';
+import { actThroughHome } from '../systems/realmActs.js';
+import { donateThroughHome } from '../systems/serviceAsk.js';   // online a donation is the realm's act
+import { trainThroughHome, trainHeldShut } from '../systems/trainAct.js';
+import { hallKeyOf } from '../systems/skillActs.js';
 import { SKILL_NAMES, permanentSkillValue } from '../systems/skills.js';
 import { trainingMax } from '../systems/guild/guildServices.js';   // RR2: the cap the refined price scales against
 import { rrTrainingCost, rrIntensiveCost, rrIntensiveOffered, RR_WEEK_BUTTON, RR_INTENSIVE_DAYS, RR_INTENSIVE_SKILL_POINTS, RR_TRAINING_LINES } from '../systems/roleplayRealism/rrRealism.js';   // RR2: GuildServiceTrainingRR's laws
 import { goldAmount, totalGoldAmount, deductGold } from '../systems/court.js';   // AUDIT-RR F24: GetGoldAmount (PlayerEntity.cs:1313-1316) counts letters of credit
 import { isBanished, pardonPrice, grantPardon, penanceHelps, penancePrice, doPenance, banishmentLeft, banishmentDaysLeft } from '../systems/standing.js';   // REP3/REP4: the temple speaks for a bad name
+import { lawAskHeld, heldTemple } from '../systems/lawHeld.js';   // the home's penance and pardon where it holds the standing
 import { raceDisplayName, honorificOf } from '../systems/talk/talkSession.js';
 import { getDivineLocalized } from '../systems/guild/guildVariants.js';   // L10N3d: the boxes' %god
 import { localizedText } from '../systems/textManager.js';
@@ -147,6 +152,15 @@ export class ServiceFlowWindow {
   }
 
   _close() { this.done = true; noticeRelease(this); this.onClose?.(); }
+
+  /** The realm's answer to the box that waits on it (`waiting`): its boxes take that box's place, or go in front. False
+   *  once the window has closed, so the caller says it elsewhere. */
+  answer(boxes) {
+    if (this.done) return false;
+    if (this.top?.waiting) this._advance(boxes);
+    else this.push(boxes);
+    return true;
+  }
 
   push(boxes) {
     const front = (boxes ?? []).filter((b) => !b?.behind);
@@ -292,6 +306,10 @@ const identity = (entity, { shopName = null, cityName = null } = {}) => ({
 
 // ── TRAINING ──────────────────────────────────────────────────────
 
+/** Online the session is the realm's (systems/trainAct.js): the window shows its question, then its answer. */
+const realmSession = (win, entity, guild, skill, minutes, f, read, apply, x = false, intense = null) =>
+  trainThroughHome(entity, { g: hallKeyOf(guild), k: skill, minutes, f, x, intense, rows: read, apply, answer: (b) => win.answer(b) });
+
 /** TrainingService -> ConfirmTraining -> the skill picker ->
  *  TrainingSkill_OnItemPicked, as one chain (:50-127).
  *
@@ -302,11 +320,12 @@ export function buildTrainingFlow(entity, guild, membership, deps) {
   const { rows, now, applyTraining, onClose, rolls = Math.random, guildTitle = '', shopName = null, cityName = null, priceFactor = 1 } = deps;
   const offer = trainingOffer(entity, guild, membership, now(), priceFactor);   // CHAP3c: the hall's chapter's band on the price
   const ctx = { amount: offer.price, gold: goldAmount(entity), guildTitle, playerName: entity.name ?? '', ...identity(entity, { shopName, cityName }) };
-  if (offer.kind === 'tooSoon') {
-    return new ServiceFlowWindow([{ rows: macroRows(rows, offer.textId, ctx) }], { onClose });
+  // the held clock's wait is told before the price, as the hall's own
+  if (offer.kind === 'tooSoon' || trainHeldShut()) {
+    return new ServiceFlowWindow([{ rows: macroRows(rows, TRAINING_TOO_SOON_ID, ctx) }], { onClose });
   }
   const skills = trainableSkills(guild);
-  return new ServiceFlowWindow([{
+  const win = new ServiceFlowWindow([{
     rows: macroRows(rows, offer.textId, ctx),
     buttons: 'YesNo',
     onYes: () => {
@@ -321,6 +340,7 @@ export function buildTrainingFlow(entity, guild, membership, deps) {
           if (tooSkilledToTrain(entity, guild, skill)) {
             return [{ rows: macroRows(rows, TRAINING_TOO_SKILLED_ID, { ...ctx, guildTitle }) }];
           }
+          if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), priceFactor, (id) => macroRows(rows, id, ctx), applyTraining);
           const result = trainSkill(entity, skill, now(), rolls);
           applyTraining?.(result, offer.price);
           return [{ rows: macroRows(rows, result.textId, ctx) }];
@@ -328,6 +348,7 @@ export function buildTrainingFlow(entity, guild, membership, deps) {
       }];
     },
   }], { onClose });
+  return win;
 }
 
 // ── DONATION ──────────────────────────────────────────────────────
@@ -346,11 +367,11 @@ export function buildRefinedTrainingFlow(entity, guild, membership, deps) {
     variablePrice = true, intensive = false, level = entity.level ?? 1, priceFactor = 1 } = deps;
   const offer = trainingOffer(entity, guild, membership, now(), priceFactor);   // CHAP3c: the hall's chapter's band on the price
   const baseCtx = { gold: goldAmount(entity), guildTitle, playerName: entity.name ?? '', ...identity(entity, { shopName, cityName }) };
-  if (offer.kind === 'tooSoon') {
-    return new ServiceFlowWindow([{ rows: macroRows(rows, offer.textId, { ...baseCtx, amount: offer.price }) }], { onClose });
+  if (offer.kind === 'tooSoon' || trainHeldShut()) {
+    return new ServiceFlowWindow([{ rows: macroRows(rows, TRAINING_TOO_SOON_ID, { ...baseCtx, amount: offer.price }) }], { onClose });
   }
   const skills = trainableSkills(guild);
-  return new ServiceFlowWindow([{
+  const win = new ServiceFlowWindow([{
     picker: skills.map((s) => SKILL_NAMES[s] ?? String(s)),
     onPick: (i) => {
       const skill = skills[i];
@@ -368,18 +389,22 @@ export function buildRefinedTrainingFlow(entity, guild, membership, deps) {
         return train();
       };
       const trainOnce = (cost) => {
+        if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), priceFactor, (id) => macroRows(rows, id, ctx), applyTraining);
         const result = trainSkill(entity, skill, now(), rolls);
         applyTraining?.(result, cost);
         return [{ rows: macroRows(rows, result.textId, ctx) }];
       };
       const trainIntense = () => {
+        const L = RR_TRAINING_LINES;
+        const intense = [{ rows: [{ text: L.trainingSkillIntense1, center: true }, { text: L.trainingSkillIntense2.replace('{0}', skillName), center: true }, { text: L.trainingSkillIntense3, center: true }] }];
+        // online the realm raises the skill and prices the session; its four days pass on the page's clock on a yes
+        if (actThroughHome()) return realmSession(win, entity, guild, skill, now(), priceFactor, (id) => macroRows(rows, id, ctx), applyTraining, true, intense);
         // TrainSkillIntense (:130-146): RaiseTime(SecondsPerDay * 4), +4 permanent, then TrainSkill, then the mod's own box
         applyIntensive?.(skill, RR_INTENSIVE_DAYS, RR_INTENSIVE_SKILL_POINTS);
         const result = trainSkill(entity, skill, now(), rolls);
         applyTraining?.(result, intensiveCost);
-        const L = RR_TRAINING_LINES;
         // AUDIT-RR F23: TrainSkill pushes DFU's own MessageBox(TrainSkillId) (DaggerfallGuildServiceTraining.cs:119-128) and the intense box is pushed OVER it (:174-191) - the player reads the mod's three lines, then the record
-        return [{ rows: [{ text: L.trainingSkillIntense1, center: true }, { text: L.trainingSkillIntense2.replace('{0}', skillName), center: true }, { text: L.trainingSkillIntense3, center: true }] }, { rows: macroRows(rows, result.textId, ctx) }];
+        return [...intense, { rows: macroRows(rows, result.textId, ctx) }];
       };
       if (rrIntensiveOffered(intensive, skillValue, max)) {
         const L = RR_TRAINING_LINES;
@@ -395,6 +420,7 @@ export function buildRefinedTrainingFlow(entity, guild, membership, deps) {
       return [{ rows: offerRows, buttons: 'YesNo', onYes: () => pay(trainingCost, () => trainOnce(trainingCost)) }];
     },
   }], { onClose });
+  return win;
 }
 /** `tokens[0].text.Substring(0, pos) + " " + skillName + tokens[0].text.Substring(pos)` - after the first space. */
 export function spliceSkillName(text, skillName) {
@@ -407,6 +433,11 @@ export function spliceSkillName(text, skillName) {
  *  is numeric-only. */
 export function buildDonationFlow(entity, store, divineFactionId, deps) {
   const { rows, onClose, rolls = Math.random, godName = '', shopName = null, cityName = null } = deps;
+  const said = (id, amount) => {
+    const ctx = { amount, gold: goldAmount(entity), god: getDivineLocalized(godName), playerName: entity.name ?? '', ...identity(entity, { shopName, cityName }) };
+    return [{ rows: macroRows(rows, id, ctx) }];
+  };
+  let win = null;
   const donation = {
     rows: [],                // no tokens: the prompt is the field's LABEL (:46)
     field: DONATION_FIELD,   // TextBox.Text = "1000" (:51)
@@ -415,13 +446,21 @@ export function buildDonationFlow(entity, store, divineFactionId, deps) {
       // even a message - so an empty or unparsable field simply closes.
       const amount = /^[0-9]+$/.test(text) ? Number(text) : null;
       if (amount === null) return null;
+      // online the gift is the realm's act, of one gold or more: its gold and its roll are the record's, and the thanks
+      // says what it kept
+      if (actThroughHome()) {
+        return amount < 1 ? null : donateThroughHome(entity, {
+          g: amount, store, divine: divineFactionId, answer: (b) => !!win && win.answer(b),
+          poor: () => said(TOO_GENEROUS_ID, amount), thanks: (paid) => said(DONATION_THANKS_ID, paid),
+        });
+      }
       const r = donate(entity, store, divineFactionId, amount, rolls);
       if (r.kind === 'invalid') return null;
-      const ctx = { amount, gold: goldAmount(entity), god: getDivineLocalized(godName), playerName: entity.name ?? '', ...identity(entity, { shopName, cityName }) };
-      return [{ rows: macroRows(rows, r.textId, ctx) }];
+      return said(r.textId, amount);
     },
   };
-  return new ServiceFlowWindow(standingOffers(entity, deps, [donation]), { onClose });
+  win = new ServiceFlowWindow(standingOffers(entity, { ...deps, answer: (b) => !!win && win.answer(b) }, [donation]), { onClose });
+  return win;
 }
 
 /** REP3 + REP4 (Mac: "Timed or pardoned"; "Earn it + faster drift" - temple penance, paid reparations whose price rises
@@ -437,12 +476,13 @@ export function buildDonationFlow(entity, store, divineFactionId, deps) {
  *  never the field; only a No goes on to it. Answers the chain's first boxes; `tail` is what a No past the last offer
  *  opens. */
 function standingOffers(entity, deps, tail) {
-  const { regionIndex = null, regionName = 'this region', ownNow = () => 0, worldNow = ownNow, worldWords = () => null } = deps;
+  const { regionIndex = null, regionName = 'this region', ownNow = () => 0, worldNow = ownNow, worldWords = () => null, answer = () => false } = deps;
   if (regionIndex == null) return tail;
   const offers = [];
   const now = worldNow();   // AUDIT WAITS B8: one reading of the world's calendar for the whole offer
   if (isBanished(entity, regionIndex, now)) {
     const price = pardonPrice(entity, regionIndex);
+    const pardoned = () => line(`You are pardoned. You may walk the streets of ${regionName} again.`);
     const left = banishmentLeft(entity, regionIndex, now);
     const days = banishmentDaysLeft(entity, regionIndex, now);   // BANISH-SKY: the days of the calendar the player sees
     const real = Number.isFinite(left) ? worldWords(left) : null;   // BANISH-SKY: online, what those days are on the wall
@@ -452,16 +492,21 @@ function standingOffers(entity, deps, tail) {
       rows: [...line(Number.isFinite(left) ? `You are banished from ${regionName} for ${days} more day${days === 1 ? '' : 's'}.` : `You are banished from ${regionName}.`),
         ...(real ? line(`(${real})`) : []),
         ...line(`For ${price} gold the temple will plead for your pardon. Will you pay?`)],
-      grant: () => { grantPardon(entity, regionIndex, ownNow()); return line(`You are pardoned. You may walk the streets of ${regionName} again.`); },
+      kind: 'pardon',
+      grant: () => { grantPardon(entity, regionIndex, ownNow()); return pardoned(); },
+      told: () => pardoned(),
     });
   }
   if (penanceHelps(entity, regionIndex)) {
     const price = penancePrice(entity, regionIndex);
+    const accepted = (points) => line(`Your penance is accepted (+${points}).`);
     offers.push({
       price,
       rows: [...line(`Your name stands ill with the law of ${regionName}.`),
         ...line(`For ${price} gold the temple will do penance on your behalf. Will you pay?`)],
-      grant: () => { const points = doPenance(entity, regionIndex); return line(`Your penance is accepted (+${points}).`); },
+      kind: 'penance',
+      grant: () => { const points = doPenance(entity, regionIndex); return accepted(points); },
+      told: (cr) => accepted(cr.x ?? 0),
     });
   }
   const ask = (i, after) => {
@@ -472,6 +517,8 @@ function standingOffers(entity, deps, tail) {
       buttons: 'YesNo',
       onYes: () => {
         if (totalGoldAmount(entity) < o.price) return [{ rows: line('You do not have enough gold.') }, ...ask(i + 1, [])];
+        // where the server holds the legal standing the home prices it and takes the coin (systems/lawHeld.js)
+        if (lawAskHeld()) return heldTemple(entity, o.kind, regionIndex, { answer, ownNow, told: (cr) => [{ rows: o.told(cr) }] });
         deductGold(entity, o.price);
         return [{ rows: o.grant() }];
       },

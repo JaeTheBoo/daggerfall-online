@@ -59,6 +59,8 @@ import { PLAYER_TARGET, resetAllyTeamOnPlayerAttack } from '../characters/enemy/
 import { enemyDisplayName } from '../characters/enemy/enemyBasics.js';
 import { properName } from '../systems/champions.js'; // AUDIT WB12d (D2): a foe with a name of its own
 import { pickpocket } from '../systems/talk/talk.js';
+import { deedServed, askPocket, deedFoeOf } from '../systems/deedDoor.js';
+import { pocketHeld, askHomePocket } from '../systems/pocketHome.js';
 import { localizedText, getLocalizedEnemyName } from '../systems/textManager.js'; // L10N3d: DFU's Internal_Strings, read in the player's language; L10N3e: and the enemy's name
 import { sparedByPlayer } from '../combat/friendlyFire.js'; // AUDIT NAV2 F54: the player's own hands - and a town's defenders - are no mark
 
@@ -200,7 +202,45 @@ export function activateMobileEnemy(
     return true;
   } // :834 - the mid-screen refusal
   entity.pickpocketAttempted = true; // :837
-  const r = pickpocket(player, { target: entity, rolls, nothingText }); // :838 -> :1611
+  // a foe the game server holds has its pocket rolled there (systems/deedDoor.js): the page shows the server's roll
+  const named = deedServed() ? deedFoeOf(foe) : null; // the server's name for the foe, as a served blow names it
+  if (named) {
+    void askPocket({ foe: named.i, xs: named.xs }).then(
+      (told) =>
+        told &&
+        pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), {
+          modal,
+          hud,
+          makeEnemiesHostile,
+          playerFeet,
+        }),
+    );
+    return true;
+  }
+  // where the server counts Pickpocket and the game server rolls none of this foe's, the home rolls it (pocketHome.js)
+  if (pocketHeld()) {
+    void askHomePocket({ foe: entity }).then(
+      (told) =>
+        told &&
+        pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText, told }), {
+          modal,
+          hud,
+          makeEnemiesHostile,
+          playerFeet,
+        }),
+    );
+    return true;
+  }
+  return pocketTail(foe, pickpocket(player, { target: entity, rolls, nothingText }), {
+    modal,
+    hud,
+    makeEnemiesHostile,
+    playerFeet,
+  }); // :838 -> :1611
+}
+
+/** What a pocket picked from foe `foe` comes to (`r`, talk.js pickpocket): the line, and a failure's turn on the player. */
+function pocketTail(foe, r, { modal, hud, makeEnemiesHostile, playerFeet }) {
   if (r.modal) modal?.(r.message);
   else hud?.(r.message);
   if (!r.success) {

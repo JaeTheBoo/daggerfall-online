@@ -51,6 +51,7 @@ import {
   STAR_BLOWS_WIRE_MAX,
   STAR_FOE_HEALTH,
 } from '../../net/starfall/starfallLaw.js';
+import { starKillTag } from '../../net/starfall/starfallLaw.js';
 import { worldRoom } from '../../net/wire.js';
 import { storedSession } from '../../net/accountClient.js';
 import { appStorage } from '../../systems/appStorage.js';
@@ -751,6 +752,8 @@ export function createStarfallHost(host) {
   /** A foe made the star's - its hunters' star (huntsStar), the camp's one number, this screen's to count. */
   function mark(S, f) {
     S.mine.add(f);
+    // the game server tells the star each kill it holds by this (starKills.js): its star, and the wave it stands for
+    f.eventTag = starKillTag(S.site, f.site === S.sites.base ? S.stoodWave : 0);
     const c = S.camp ?? (S.camp = foes?.newCampId?.() ?? null);
     f.starSite = S.sites.base;
     f.campId = c;
@@ -763,6 +766,7 @@ export function createStarfallHost(host) {
   function masterOf(S, f, M) {
     S.master = f;
     S.masterStood = true;
+    f.eventChief = true; // its fall is the star's: named so on its ask (gsEventTag.js)
     if (f.entity) {
       f.entity.eventFoe = true;
       f.entity.name = M.name();
@@ -829,7 +833,9 @@ export function createStarfallHost(host) {
           transient: true,
           eliteFoe: elite,
           eventFoe: site === S.sites.m,
-          grantKind: session()?.starGrantOk ? 'star' : undefined,
+          // the master's elite is the star's word, not a roll: it asks its own shape's kind (`kept`), whose marks the
+          // game server believes, where a `star` grant's rolled marks would refuse it
+          grantKind: session()?.starGrantOk && !elite ? 'star' : undefined,
         }),
       ) // STAR-TUNE: a grant of the star's own kind - a wave of any size its law gives, one ask; AUDIT STAR-TUNE F1: of a relay that mints it (an older one's own kind, its waves nine at most)
         .then(landed, () => landed(null));
@@ -948,6 +954,7 @@ export function createStarfallHost(host) {
       S.wc = 0;
       S.waveFoes.clear();
       for (const f of S.handed) if (!f.dead) S.waveFoes.add(f); // AUDIT STARFALL C1: handed to me in it - the wave's own
+      for (const f of S.waveFoes) f.eventTag = starKillTag(S.site, L.w); // and its kills this wave's
       S.handed.clear();
       const careers = starWaveFoes(S.site.n, S.site.k, L.w, Math.max(0, L.wz - L.kn - S.waveFoes.size), L.b);
       stand(S, careers, starStandPlaces(S.site.n, S.site.k, L.w, careers.length), S.sites.base, (f) =>

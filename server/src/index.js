@@ -181,10 +181,12 @@
 import { routeStaffTeleport } from './staffTeleport.js';
 import { followNoted, withoutRoom, followHello, followJoined, followLeft, followSayInternal } from './staffFollow.js';   // STAFF-PANEL5-FOLLOW: the where note kept and read, and a player followed
 import { FOLLOW_INTERNAL_SAY } from '../../src/net/staffFollow.js';
+import { RESTART_PATH, RESTART_INTERNAL, restartDoor, restartInternal } from './restartNotice.js';
 import { takeStaffMessage } from './staffMessage.js';   // STAFF-PANEL5-MESSAGE: a staff message's nudge, to one account's own hub sockets
+import { takeStaffChatLaw, staffChatAtDoor, keepWorldLine, isStaffChatKind } from './staffChat.js';   // the staff page's red line and its read of World chat
 import { cellDoor, cellCall, nodeHeard, cellLevelOf, coverOf, inCover, junkOutsideCover, atCover, cellsWelcome } from './cellNodes.js';   // COST-2: a cell's node, the directory, the node an object is told; part two: a call that names a cell, through the tree
 import { cellDoors, cellTell, cellDoorShut, isCellDirectory, cellPlanAlarm } from './cellMoves.js';   // COST-2 part two: the tree moves - the directory's and a node's doors, the counts, the cell door, the directory's alarm
-import { isCoarseNode, cellSeedOf } from '../../src/net/cellTree.js';   // COST-2: a coarse node is the Worker's name for an object, never a page's room; part two: the cellSeed setting read
+import { isCoarseNode } from '../../src/net/cellTree.js';   // COST-2: a coarse node is the Worker's name for an object, never a page's room; part two: the cellSeed setting read
 import { staffNetFrame, staffNetClosed, staffFoesSeen, staffFoesStripped, staffReactAsk, staffReactPose, staffLeft } from './staffFeeds.js';   // STAFF-PANEL5-FEEDS: the Staff Panel's counts - network bursts, monsters, an encounter's reaction (off until their URLs are set)
 import { hiddenMay, hiddenAsked, seatsTaken, hiddenSeats, hiddenHello, hiddenPose, hiddenLapse, hiddenEntered, isHidden } from './staffHidden.js';   // STAFF-PANEL5-HIDDEN: a hidden staff spectator, named by nobody
 import { ghostFrame, ghostHello, ghostHides } from './staffGhost.js';   // the toybox's ghost: seen by developers and moderators alone
@@ -206,6 +208,7 @@ import { instanceOwnerOf } from '../../src/net/instanceRoom.js';
 import { sdCopyRight, sdNewcomerWord, sdAcctTell, sdAcctInternal, SD_INTERNAL_ACCT, sdSeatsInternal, SD_INTERNAL_SEATS, sdOpenDoor, SD_OPEN_PATH } from './sdCopy.js';   // SD-PARTY: a party's own Hour - its door, one life and one win a Hollow   // KETCH: a captain's digest, INSTANCES' own
 import { lookGlowWorn } from '../../src/net/wire.js';   // the Tidebound Edge's glow word only beside its piece
 import { validKetchIn, ketchRelayGate, KT_BRAIN_MIN, KT_VOYAGE_KEY, KT_RC_PREFIX, ketchReceiptKey, KT_INTERNAL_RC, KT_TELL_RETRY_MS, validKtRcTell } from '../../src/net/wire.js';   // KETCH: its words, their bucket, its brain's number, its record's key; AUDIT KETCH L1-2: the hub's keeping of its receipts
+import { arenaQueueShut, arenaSessionsShut } from './arenaPvp.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, mayRelayCfg, relayCfgValue } from '../../src/net/relayCfg.js';   // SCALE5b: the relay's settings, at run time
 import { leaseKeyOf, mintLease, readLease, leaseRoom, LEASE_FRAME_MIN_MS, LEASE_OLD_REASON } from '../../src/net/roomLease.js';   // LEASE1: the hub's word on every socket, in every room
 /** LEASE1 (the fourth review of the PR): a frame of a build that hands on no lease asks the hub's door at most this often -
@@ -279,8 +282,8 @@ const WILD_OWED_KEEP_MS = Math.max(WILD_RECEIPT_TTL_S, SEA_WRECK_TTL_S) * 1000; 
 import { mintDuelReceipt } from '../../src/net/duel/duelReceipt.js';   // INT8: a duel won, signed
 import { applyCrystalHit, applyHostHit, applyHeal, healRef, earnedBy, receiptPortents, COURT_CENTRE, BRAIN_TICK_MS, CHECKPOINT_MS, GATE_FIGHTERS_MAX, hasPart, COURT_WATCH_ASK_MS } from '../../src/net/gate/gateBrain.js';
 import { mintReceipt, importReceiptKey, readReceipt, RECEIPT_TTL_S } from '../../src/net/gate/gateReceipt.js';
+import { titheReceipted } from './gateTithe.js';   // a Tithe-Imp's tithe carries the relay's receipt, for the home to roll
 import { bodyConfig, bodyStruck, bodySaid, bodyHealed, bodyLife, bodyCensus, bodyMeasure, bodyOut, bodyDown, bodyTellOwed, HULL_REFLOAT, BODY_TRAIL_MS, BODY_TRAIL_MAX } from '../../src/net/bossBody.js';   // INT11: the body counted
-import { BODY_DEFAULT, BODY_LINE_MAX } from '../../src/net/bossBody.js';   // AUDIT SCALE II R1-4: a relay setting's line, refused past it in words
 import { GATE_SEAM, SD_SEAM, SERPENT_SEAM } from '../../src/net/bossSeam.js';   // EG-H3 (EG3): THE BOSS SEAM - the Warden, the Brass Remnant and the Sea Serpent born, joined, struck, stepped, said, judged (INT11-INT13) and paid through one contract
 // SERPENT1 (2026-10-04, Mac: "a new world event that requires players with a ship to meet up and take on a large scale
 // sea serpent in the ocean"): FOUR FILES JOIN THE BUNDLE - net/serpent/serpentLaw.js (the day's window - it imports wire.js and
@@ -298,14 +301,14 @@ import { serpentHeraldRole, serpentOmenPost, serpentFellPost, serpentHeraldOmenD
 // net/raid/raidLaw.js (a town raid's ledger, pure law - it imports nothing) and net/raid/raidReceipt.js (a raid's receipt, the
 // relay's second signature under the gate's one key - it imports identityToken.js and raidLaw.js, both here).
 // bible/03-World/Raiding-Parties.md, "The relay holds the raid (RAID3)".
-import { raidWordFits, raidWordSane, raidSig, raidLedgerId, raidEvictPick, newRaidLedger, foldRaidWord, raidCleansed, raidEarned, raidTop, raidLedgerState, raidLedgerEndMinute, raidDayOfKey, RAID_KEEP_MS, RAID_LEDGERS_MAX, RAID_LEDGERS_BY_MAX, RAID_SAVE_MS, RAID_DAY_MINUTES, RAID_ACCOUNTS_MAX, raidDaySlots, raidOnSlot, raidDayIds, readRaidTowns, raidTownsHash, RAID_TOWNS_SHA_RE, raidLaneOfKey } from '../../src/net/raid/raidLaw.js';   // RAID-ROLL: the day's roll; WW6: a word's lane
+import { raidWordFits, raidWordSane, raidSig, raidLedgerId, raidEvictPick, newRaidLedger, foldRaidWord, raidWordUnderServer, raidCleansed, raidEarned, raidTop, raidLedgerState, raidLedgerEndMinute, raidDayOfKey, RAID_KEEP_MS, RAID_LEDGERS_MAX, RAID_LEDGERS_BY_MAX, RAID_SAVE_MS, RAID_DAY_MINUTES, RAID_ACCOUNTS_MAX, raidDaySlots, raidOnSlot, raidDayIds, readRaidTowns, raidTownsHash, RAID_TOWNS_SHA_RE, raidLaneOfKey } from '../../src/net/raid/raidLaw.js';   // RAID-ROLL: the day's roll; WW6: a word's lane
 import { mintRaidReceipt, readRaidReceipt } from '../../src/net/raid/raidReceipt.js';
 // STAR3 (2026-10-20, the owner: "something coming from the sky and crashing into the ground, where people need to defend
 // the objective in a wave based format with a boss topping off the encounter at the end"): TWO FILES JOIN THE BUNDLE -
 // net/starfall/starfallLaw.js (when a star falls, where in its pixel, and the ledger its cell keeps - pure law, it imports
 // wire.js and gateLaw.js, both here) and net/starfall/starReceipt.js (a star held, the relay's signature again under the
 // gate's one key - it imports identityToken.js and starfallLaw.js). bible/11-Multiplayer/Starfall.md section 5.
-import { starOk, starHeldOrder, starHeard, starMayMake, starLostAt, starNear, starTimes, newStarLedger, starLedgerSane, foldStarWord, stepStar, starOver, starSettled, starPlaceFor, starEarned, starTop, starLedgerState, starLedgerId, starHeldWord, starNightGoneAt, P_HELD } from '../../src/net/starfall/starfallLaw.js';
+import { starOk, starHeldOrder, starHeard, starMayMake, starLostAt, starNear, starTimes, newStarLedger, starLedgerSane, foldStarWord, stepStar, starOver, starSettled, starPlaceFor, starEarned, starTop, starLedgerState, starLedgerId, starHeldWord, starNightGoneAt, starLevelBound, P_HELD } from '../../src/net/starfall/starfallLaw.js';
 import { mintStarReceipt, readStarReceipt } from '../../src/net/starfall/starReceipt.js';
 import { starRelayGate, validStarOut, STAR_INTERNAL_HELD, STAR_TELL_RETRY_MS, STAR_LEDGER_PREFIX, starLedgerKey, STAR_LEDGERS_MAX, STAR_SAVE_MS, STAR_KEEP_MS, STAR_HELD_KEY, STAR_HELD_MAX, STAR_RC_PREFIX, starReceiptKeyOf, STAR_RC_KEEP, STAR_RC_KEEP_MS, STAR_COUNT_MAX } from './relay.js';
 import { mintWatchReceipt, watchDue, watchPixelOk } from '../../src/net/watchReceipt.js';
@@ -349,7 +352,7 @@ import {
 } from '../../src/net/arena/arenaLaw.js';
 import { exhibitionOpening, exhibitionBoutId, exhibitionAdmits } from '../../src/net/arena/arenaExhibition.js';
 import {
-  openBout, joinBout, leaveSeat, poseOf, refBlow, yieldOf, cheerOf, stepBout, fighterGone, stateWord, aiWords, hpWord, liveEntry, boutFinished, fighterOfSub,
+  openBout, joinBout, leaveSeat, poseOf, refBlow, boutLevelOf, yieldOf, cheerOf, stepBout, fighterGone, stateWord, aiWords, hpWord, liveEntry, boutFinished, fighterOfSub,
   seatOnMark, openSession, sessionJoin, sessionPick, sessionGoFighters, sessionKick, sessionHist, sessionWord,   // ARENA6: a private session
 } from '../../src/net/arena/arenaBrain.js';
 import { mintArenaReceipt } from '../../src/net/arena/arenaReceipt.js';
@@ -361,9 +364,10 @@ import { NEW_VOICE_GAP_MS, SAFE_LAW_PATH } from './relay.js';   // SAFE6: a new 
 import { mintStamp, stampTabOf, PUBLIC_TABS } from '../../src/net/safety/chatStamp.js';   // SAFE2: the relay's stamp on every line it relays
 import { sealFeed, FEED_SIG_HEADER, FEED_BATCH, FEED_WAIT_MS, FEED_POST_MS } from '../../src/net/safety/chatFeed.js';   // SAFE5: the reviewer's feed
 import { flushAtDrain } from './drainWindows.js';   // COST-1: a drained room leaves nothing armed
-import { grantGate, grantModeOf, GRANT_MODES, GRANT_CFG_TTL_MS, validGrantAsk, grantMintGate, grantMarksFor, signGrant, grantBucketIdle, GRANT_TTL_MS, GRANT_SKEW_MS, GRANT_TALLY_MS, grantRenewed, grantCarried, grantHanded, grantSignedHere, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS, grantKindRolled, grantMarksAllow, GRANT_GATE_KEY, grantGateKept, grantGateOf } from '../../src/net/grantLaw.js';   // GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md); AUDIT TESA III E2-1: its gate kept across a sleep; GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md)
+import { grantGate, grantModeOf, GRANT_CFG_TTL_MS, validGrantAsk, grantMintGate, grantMarksFor, signGrant, grantBucketIdle, GRANT_TTL_MS, GRANT_SKEW_MS, GRANT_TALLY_MS, grantRenewed, grantCarried, grantHanded, grantSignedHere, GRANT_OPEN_KINDS, GRANT_ROOM_KINDS, grantKindRolled, grantMarksAllow, GRANT_GATE_KEY, grantGateKept, grantGateOf } from '../../src/net/grantLaw.js';   // GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md); AUDIT TESA III E2-1: its gate kept across a sleep; GRANT2: the spawn grant's law (bible/11-Multiplayer/Spawn-Grants.md)
 import { newGrantMeasure, foldGrantAsk, foldGrantTally, grantMeasureBatch, sealGrantMeasure, GRANT_MEASURE_SIG_HEADER, GRANT_MEASURE_POST_MS, GRANT_RELAY_READER, grantMeasureDue } from '../../src/net/grantMeasure.js';   // GRANT2: and its measure, to the service
 import { foeStatsRefusal } from '../../src/net/foeBounds.js';   // FOE-BOUNDS: the most health a streamed foe can legally have (GRANT9's strip reads it)
+import { gsRunsLayout, layoutBlow, withoutLayout, memoryWithoutLayout, gsWelcomeField, gsPassFor, gsPassAgain } from './gsDungeons.js';   // the game server's dungeons: their layout foes are no client's
 import { seatOf, seatElder, seatStreams, seatTraffic, seatSilent, seatHeardAt, seatInAt, othersInOf } from '../../src/net/seatLive.js';   // FIELD BUGS 2026-10-18d SEAT-LIVE: a dungeon room's seat is a live socket's
 import { FOES_STALE_MS } from './relay.js';   // SEAT-LIVE: the seat's staleness, the page's own (net/wire.js)
 import { FOES_FULL_MS, isRoomKey } from './relay.js';   // FOES-HOLD: a held sender still streaming; AUDIT FOES-HOLD 1: its beat's key
@@ -397,7 +401,7 @@ import { mintSdReceipt, readSdReceipt, SD_RECEIPT_TTL_S } from '../../src/net/su
 // sixteen kinds), net/eliteGates/egLords.js (the thirteen lords and the champions), net/eliteGates/egVestige.js and net/eliteGates/egRun.js (the run: the
 // Vestiges, the company's word, the decrees, the caches, the Sutler).
 import { isEgRoom, egRoomKey, egBreachOfRoom, EG_SEALED_MS, EG_ADMIT_MAX_MS } from '../../src/net/eliteGates/egLaw.js';
-import { egBreachNew, egEnter, egAdmitWord, egStep, egBlow, egDown, egHome, egWord, egStateOf, egFightStateOf, egLive } from '../../src/net/eliteGates/egBrain.js';
+import { egBreachNew, egEnter, egAdmitWord, egStep, egDown, egHome, egWord, egStateOf, egFightStateOf, egLive } from '../../src/net/eliteGates/egBrain.js';
 // EG-H2 (2026-10-12, Elite-Gates.md section 22): DURABILITY - net/eliteGates/egDurable.js (time across a restart, THE HOLD, the law
 // pin, the secret receipt seeds, the live list and its cap); the breach's end and its ground, a hall's spec for `spec`
 import { egResume, egHoldDone, egRelease, egBeatGap, egReceiptSeed, EG_LIVE_MAX, EG_LIVE_KEY, EG_LIVE_PATH, EG_INTERNAL_LIVE, EG_INTERNAL_STAGE, EG_LIVE_SAID_MS } from '../../src/net/eliteGates/egDurable.js';   // AUDIT EG III: and how long the live door's answer is kept
@@ -432,6 +436,32 @@ import { egPoseClock, egPoseShared, egTrailPush, EG_TRAIL_MS, EG_TS_LAG_MAX_MS }
 import { signEgCall } from '../../src/net/eliteGates/egCallSig.js';   // EG-F: the hub's signature on the call's arch fields
 import { egGate, EG_INTERNAL_OPEN, EG_KEY, egCallKey, validEgOpenTell, EG_BRAIN_MIN } from './relay.js';
 import { egHubGate, EG_HUB_KINDS } from './relay.js';   // AUDIT EG IV (lane3 #5): the hub's own breach words on a bucket of their own
+import { creditBlow, targetLevelOf } from './refereeCredit.js';   // the skill uses a blow the referees believed earns its striker
+import { creditCast, creditDodge, creditBossBlow, BLOW_KINDS } from './refereeCredit.js';   // and a cast's, a dodge's and a backstab's, in the rooms no game server seats
+import { backTurned } from '../../src/net/refereeUses.js';
+import { gateBlowAsked, bossCountsTold, gateBlowsSaid, sdBlowAsked, ktBlowAsked, sdRaised, siegeNpcStruck, serpentHitHeard, egBlowHeard, BOSS_REV_PATH, bossRevInternal } from './bossFights.js';   // BOSS_BLOWS: the big fights' blows rolled by the game server, and a home's revision told to them
+import { gsKinDoor, pupilNearInternal } from './gsKin.js';   // the game server's ask about its seats' partners, and a home's about its pupil's
+import { PUPIL_NEAR_PATH } from './pupilNear.js';
+import { JOURNEY_LED_PATH, JOURNEY_RODE_PATH, journeyHubInternal } from './journeyRide.js';
+import { PORTAL_OPENED_PATH, PORTAL_THROUGH_PATH, portalHubInternal } from './portalRing.js';
+import { GS_KIN_PATH, GS_KIN_ASKS_MAX } from '../../src/net/gsKinLaw.js';
+import { charHomeDoor, gsEvDoor, gsRecDoor } from './characterHome.js';   // a realm character's home, behind CHAR_HOME; and the game server's doors to it
+import { serviceMoveTaken } from './staffMove.js';   // a staff act on a character in play: its home lets it go
+import { tellSeat, tellCell, tellFall, seatSaid } from './homeSeats.js';   // a realm character's home hears where it sits, the road's cell too, and its falls
+import { watchStep } from './stepWatch.js';   // and how fast it moves, counted
+import { tellRaidRegard, raidRegardOwed } from './raidRegard.js';   // and the raids it helped cleanse, so the home gives their regard
+import { setRelayCfg, isRelayCfgKind, takeRelayCfgLaw, relayCfgAtDoor } from './relaySettings.js';   // the relay's settings: the one walk that keeps one, and the staff page's order
+import { GS_EV_PATH } from '../../src/net/gsEvLaw.js';
+import { eventKillsInternal, EVENT_KILLS_INTERNAL } from './eventKills.js';   // a world event's kills, told by the game server
+import { eventKillsMode } from './eventKillsMode.js';
+import { raidKillsCompared } from './raidKills.js';
+import { raidKeptFold } from './raidKills.js';   // a raid's kills the game server told before its ledger was made
+import { raidStrikeSeen } from './raidKills.js';   // whose part in a cleanse the game server saw, for its Renown
+import { starWordUnderServer } from '../../src/net/starfall/starfallLaw.js';   // a star's word under the server's count
+import { riteWordUnderServer } from '../../src/net/gate/gateRite.js';   // a rite's word under the server's count
+import { riteWordCompared } from './riteKills.js';   // a rite's word under log, against the kills' strikers
+import { CHAR_HOME_PREFIX, GS_REC_PATH } from '../../src/net/realm/charHome.js';
+export { Character, VaultLine } from './characterHome.js';
 
 // AUDIT WORLD34 D4: the relay names itself in /health. SLAM13 (AUDIT SLAM A5): the name lives in net/wire.js, so the
 // welcome can carry it; /health reads it through the import above. LOCALDEV1: it is NOT re-exported from this module -
@@ -479,38 +509,11 @@ const riteHelpersBy = (r, d, site) => {
 };
 /** A kept rite record's shape (a cell's ledger or the hub's day): `{ d, c: { 'px,py': circle } }`. */
 const riteRecordOk = (v) => !!v && typeof v === 'object' && Number.isSafeInteger(v.d) && !!v.c && typeof v.c === 'object' && !Array.isArray(v.c);
-/** AUDIT SCALE II R1-4: WHY THE HUB REFUSES A RELAY SETTING (null: it takes it) - by its consumers' own law, so a setting
- *  answered as now in force is one they run. The hub kept any string of RELAY_CFG_VALUE_MAX and said it was in force,
- *  and each consumer fell back without a word: a role pasted as Discord's mention (`<@&...>`) left the herald pinging
- *  no role (heraldRole), and a BOSS_BODY missing a part's `perS` switched the count's enforcement off (bodyConfig's
- *  default whole). A role is heraldRole's (a Discord id); the line is bodyConfig's and no other - JSON whose every key
- *  is one it reads (a misspelt `enforce` it would ignore), and that it reads as a line rather than as its default.
- *  The words go back in the hub's answer (`error`), which /relay shows its developer. */
-const BODY_KEYS = ['enforce', 'body', 'hull'], BODY_LINE_KEYS = ['depth', 'perS'];
 /** GROUND-GATE (Field-Bugs-2026-10-17f): the words a build on an older ground is refused with - the error frame's, which
  *  every build shows as its own (net/online.js), so the copy that cannot know why is told what to do. */
 const GROUND_OLD_WORDS = 'This copy of the game is older than the world online. Update it to play online: reload the page, or download the latest desktop release.';
 /** FOE-BOUNDS: the most stripped records the relay remembers it has counted - a cell's whole stream over a window. */
 const GRANT_STRIPS_SEEN_MAX = 4096;
-const relayCfgRefusal = (k, v) => {
-  if (k === 'egDrain') return v === 'on' || v === 'off' ? null : 'egDrain is on (the Spire\'s road shut - no new breach) or off';   // EG-H2 (Elite-Gates.md section 22): THE DRAIN
-  if (k === 'groundGate') return v === 'on' || v === 'off' ? null : 'groundGate is on (a ground room refuses a build on an older ground) or off';   // GROUND-GATE (Field-Bugs-2026-10-17f)
-  if (k === 'grantMode') return GRANT_MODES.includes(v) ? null : `grantMode is ${GRANT_MODES.join(', ')} - the spawn grants measure, enforce, or are off`;   // GRANT2 (Spawn-Grants.md section 12)
-  if (k === 'grantRoll') return v === 'on' || v === 'off' ? null : 'grantRoll is on (an encounter\'s grant rolls its species from its seed) or off';   // GRANT8 (Spawn-Grants.md section 16)
-  if (k === 'grantStrip') return v === 'on' || v === 'off' ? null : 'grantStrip is on (the relay drops a foe record its grant does not stand) or off';   // GRANT9 (Spawn-Grants.md section 16)
-  if (k === 'grantDoor') return v === 'on' || v === 'off' ? null : 'grantDoor is on (a foes room refuses a build that does not stand on spawn grants) or off';   // GRANT-DOOR (Spawn-Grants.md section 20)
-  if (k === 'cellSeed') return cellSeedOf(v) === undefined ? 'cellSeed is off (the cell tree fixed at L0) or the level the directory seeds it at, 1 to 4 (2: 64-pixel cells)' : null;   // COST-2 part two (net/cellTree.js)
-  if (k === 'leaseDoor') return v === 'on' || v === 'off' ? null : 'leaseDoor is on (a lease room refuses a build that hands on no lease, and hears a socket in nothing but its ping while it holds no live lease) or off';   // LEASE1 (net/roomLease.js)
-  if (k === 'sdCollapse') return v === 'on' || v === 'off' ? null : 'sdCollapse is on (the first party to break the Hour collapses the Abyss Dungeon for all) or off';   // SD-PARTY
-  if (k === 'lootDoor') return v === 'on' || v === 'off' ? null : 'lootDoor is on (a loot room refuses a build that reads less loot than this relay) or off';   // LOOT-DOOR (AUDIT HORIZONTAL B7)
-  if (Object.values(HERALD_FAMILIES).some((f) => f.thread === k)) return heraldThread(v) === null ? `${k} is a Discord thread's id, 15 to 21 digits - not its name or its link` : null;   // HERALD-CARDS
-  if (k !== 'bossBody') return heraldRole(v) === null ? `${k} is a Discord role's id, 15 to 21 digits - not its name or its mention` : null;
-  let o = null;
-  try { o = JSON.parse(v); } catch { /* refused below */ }
-  const known = (x, keys) => !!x && typeof x === 'object' && !Array.isArray(x) && Object.keys(x).every((key) => keys.includes(key));
-  const ok = known(o, BODY_KEYS) && ['body', 'hull'].every((part) => o[part] === undefined || known(o[part], BODY_LINE_KEYS)) && bodyConfig(v) !== BODY_DEFAULT;
-  return ok ? null : `bossBody is JSON {enforce, body: {depth, perS}, hull: {depth, perS}}, each part whole, each number 0 to ${BODY_LINE_MAX}`;
-};
 
 /** SD3: how long a realm keeps the hub's answer of its record before it asks again (a hello storm asks once), how soon a
  *  hub beat that failed tries again, and how many region channels the census asks at once (each with its own deadline,
@@ -568,7 +571,7 @@ function egTrailHeld(k, now) {
   return tr;
 }
 /** EG-H2 (Elite-Gates.md section 22): THE SPIRE'S LIVE BREACHES, asked of the hub - `/v1/eg/live`, public, read by the relay
- *  deploy's hold and drain (.github/workflows/relay-deploy.yml): how many breaches live, whether every one stands between
+ *  restart's hold and drain (infra/realm/relay-hold.sh): how many breaches live, whether every one stands between
  *  trials, the spec laws they were opened under, the longest's last word, and whether the road is shut. It names no
  *  breach. A hub that does not answer is said so (503) - never "none live". */
 async function egLiveAsk(rooms) {
@@ -620,8 +623,11 @@ async function lawDoor(request, env) {
   try { body = JSON.parse(new TextDecoder().decode(raw)); } catch { body = null; }
   const order = body?.order;
   if (typeof order !== 'string' || !order || order.length > 1024) return json({ error: 'bad law' }, 400);
+  // the staff page's red line and its read of World chat (staffChat.js): checked there, answered by the hub
+  if (isRelayCfgKind(lawKindOf(order))) return relayCfgAtDoor(order, { key: await lawKeyOf(env), hub: rooms.get(rooms.idFromName(SOCIAL_ROOM)), path: SAFE_INTERNAL_LAW, timeoutMs: ROOM_CALL_MS * 4 });   // the staff page's relay settings (relaySettings.js)
+  if (isStaffChatKind(lawKindOf(order))) return staffChatAtDoor(order, { key: await lawKeyOf(env), hub: rooms.get(rooms.idFromName(SOCIAL_ROOM)), path: SAFE_INTERNAL_LAW, timeoutMs: ROOM_CALL_MS * 4 });
   const kind = lawKindOf(order);
-  if (kind !== 'ban' && kind !== 'mute' && kind !== 'smsg' && kind !== 'staffcut' && kind !== 'hide' && kind !== 'sevent' && !STAFF_ORDER_KINDS.includes(kind)) return json({ error: 'bad law' }, 403);   // no verify spent on what is no mute, ban, staff message (STAFF-PANEL5-MESSAGE), staff cut (STAFF-PANEL2-FIX) a hidden mark's lapse (STAFF-PANEL5-HIDDEN, the hub's `hiddenLapse`), a freeze or a staff line's nudge (STAFF-PANEL5-FREEZE)
+  if (kind !== 'svcmove' && kind !== 'ban' && kind !== 'mute' && kind !== 'smsg' && kind !== 'staffcut' && kind !== 'hide' && kind !== 'sevent' && !STAFF_ORDER_KINDS.includes(kind)) return json({ error: 'bad law' }, 403);   // no verify spent on what is no mute, ban, staff message (STAFF-PANEL5-MESSAGE), staff cut (STAFF-PANEL2-FIX) a hidden mark's lapse (STAFF-PANEL5-HIDDEN, the hub's `hiddenLapse`), a freeze or a staff line's nudge (STAFF-PANEL5-FREEZE)
   const key = await lawKeyOf(env);
   if (!key) return json({ error: 'unavailable' }, 503);
   const nowS = Math.floor(Date.now() / 1000);
@@ -629,7 +635,9 @@ async function lawDoor(request, env) {
   if (!r.ok) return json({ error: 'bad law' }, 403);
   const sig = order.slice(order.lastIndexOf('.') + 1);
   for (const [k, e] of lawSeen) { if (e > nowS) break; lawSeen.delete(k); }   // from the oldest, stopping at the first still good (`_spent`'s walk)
-  if (lawSeen.has(sig) && kind !== 'sevent') return json({ ok: true });   // the hub took this very order already - a replay wakes nothing (STAFF-EVENT: a staff event's is asked again - its answer is the book)
+  if (lawSeen.has(sig) && kind !== 'sevent') return json({ ok: true });
+  // a staff move is its character's home's, never the hub's (staffMove.js); a replay finds no older checkout to let go
+  if (kind === 'svcmove') return json({ ok: true, ...(await serviceMoveTaken(env, r.claims)) });   // the hub took this very order already - a replay wakes nothing (STAFF-EVENT: a staff event's is asked again - its answer is the book)
   try {
     const res = await rooms.get(rooms.idFromName(SOCIAL_ROOM)).fetch(new Request(`https://relay.internal${SAFE_INTERNAL_LAW}`, { method: 'POST', body: JSON.stringify({ order }), signal: AbortSignal.timeout(ROOM_CALL_MS * 4) }));
     if (!res?.ok) return json({ error: 'unavailable' }, 503);
@@ -637,7 +645,7 @@ async function lawDoor(request, env) {
     if (said?.ok !== true) return json({ ok: false, error: 'not taken', ...(kind === 'sevent' ? { why: said?.why ?? null, l: said?.l ?? null } : {}) }, 409);
     if (lawSeen.size >= LAW_SEEN_MAX) lawSeen.delete(lawSeen.keys().next().value);
     lawSeen.set(sig, r.claims.e);
-    return json({ ok: true, ...(kind === 'smsg' ? { n: said.n, old: said.old } : {}), ...(kind === 'sevent' ? { l: said.l } : {}) });   // STAFF-EVENT: the book, with each event's meter   // STAFF-PANEL5-MESSAGE: the hub's own count, for the panel's Delivered
+    return json({ ok: true, ...(kind === 'smsg' ? { n: said.n, old: said.old } : {}), ...(kind === 'sevent' ? { l: said.l, w: said.w ?? null } : {}) });   // STAFF-EVENT: the book, with each event's meter, and the world's other events (staffWorld.js)   // STAFF-PANEL5-MESSAGE: the hub's own count, for the panel's Delivered
   } catch (e) { console.warn('[law] the hub', e?.message ?? e); return json({ error: 'unavailable' }, 503); }
 }
 /** AUDIT SAFE RELAY-10: the orders this isolate handed the hub and the hub took - signature -> when the order expires,
@@ -693,7 +701,12 @@ export default {
     if (url.pathname === '/health') return json({ ok: true, service: 'daggerfall-online', version: RELAY_VERSION, t: Date.now() });
     if (url.pathname === SD_OPEN_PATH) return sdOpenDoor(env, url);   // SD-SOLO: which shared Hour a player in no party goes to
     if (url.pathname === EG_LIVE_PATH) return egLiveAsk(env.ROOMS);   // EG-H2: the Spire's live breaches, for the deploy's hold and drain
+    if (url.pathname === RESTART_PATH) return restartDoor(request, env);   // a restart told ahead, by the deploy (restartNotice.js)
     if (url.pathname === SAFE_LAW_PATH) return lawDoor(request, env);   // SAFE4: a mute or ban the account service pushed, for the hub
+    if (url.pathname === GS_EV_PATH) return gsEvDoor(request, env);   // the game server's events for the characters' homes
+    if (url.pathname === GS_REC_PATH) return gsRecDoor(request, env);   // the game server's read of a seat's record from its home
+    if (url.pathname === GS_KIN_PATH) return gsKinDoor(request, env);   // the game server's ask whether its seats' partners share a party
+    if (url.pathname.startsWith(CHAR_HOME_PREFIX)) return charHomeDoor(request, env);   // a realm character's home (characterHome.js)
     const key = roomOf(url.pathname);
     if (!key || (key.startsWith('chat:') && !isChatRoom(key))) return json({ error: 'no such room' }, 404);   // AUDIT CHAT A1: no object is minted for a channel the port does not run
     if (key.startsWith('owned:') && !privateInteriorOf(key)) return json({ error: 'no such private room' }, 404);
@@ -1104,6 +1117,11 @@ export class Room {
     if (path === RAID_INTERNAL_CLEAN) return this._raidCleanInternal(request);   // RAID3: a raid's cleanse, said to the hub
     if (path === SEV_INTERNAL_BOOK) return staffBookInternal(this);   // STAFF-EVENT: a cell asking the hub for the book of staff events
     if (path === SEV_INTERNAL_TELL) return staffTellInternal(this, request);   // STAFF-EVENT: a cell telling the hub an event's meter
+    if (path === PUPIL_NEAR_PATH) return pupilNearInternal(this, request);   // a character's home asking whether a mentor of its party stands by it here
+    if (path === BOSS_REV_PATH) return bossRevInternal(this, request);   // a character's home telling its record's new revision to the boss fights that read it
+    if (path === JOURNEY_LED_PATH || path === JOURNEY_RODE_PATH) return journeyHubInternal(this, path, request);   // a home telling the hub a wagon's journey, or a rider's asking it
+    if (path === PORTAL_OPENED_PATH || path === PORTAL_THROUGH_PATH) return portalHubInternal(this, path, request);   // a home telling the hub a portal stands open, or a traveller's asking it
+    if (path === EVENT_KILLS_INTERNAL) return eventKillsInternal(this, request);   // the game server's kills of a world event's held foes, for the ledgers this cell keeps
     if (path === SEV_INTERNAL_CALL) return staffCallInternal(this, request);   // STAFF-EVENT: the hub telling a cell a boss called or an event ended
     if (path === STAR_INTERNAL_HELD) return this._starHeldInternal(request);   // STAR3: a fallen star held, said to the hub
     if (path === RELAY_INTERNAL_CFG) return json(await this._relayCfgOf());   // SCALE5b: a boss's room asking the hub for the relay's settings
@@ -1135,6 +1153,7 @@ export class Room {
     if (path === EG_INTERNAL_CALLED) return this._egCalledInternal(request);   // EG-ZA: the hub telling a breach's room its call went out
     if (path === EG_INTERNAL_RCPT) return this._egRcInternal(request);   // EG-ZA: a breach's room telling the hub the receipts it minted
     if (path === HOLDEM_INTERNAL_VOID) return this._holdemVoidInternal(request);   // AUDIT SCALE II R3-3 (c): a layer's void, spent by its place
+    if (path === RESTART_INTERNAL) return restartInternal(this, request);   // the door's word, for every socket this hub holds
     if (path === SAFE_INTERNAL_LAW) return this._lawInternal(request);   // SAFE4: an order the account service pushed through the Worker's door
     if (path === FOLLOW_INTERNAL_SAY) return followSayInternal(this, request);   // STAFF-PANEL5-FOLLOW: a room telling the bus a followed account came or went
     const key = roomOf(new URL(request.url).pathname);
@@ -1360,6 +1379,7 @@ export class Room {
     if (a.ig && a.gi !== a.ig) this._instanceGuildOut(ws);   // DOMAIN2: a castle's guest that no longer wears its guild
     if (ws.virtual && was) this._vlaw(ws, was, a);   // AUDIT SCALE II R2-5: a ShardSocket's law moved - said to its shard
     if (!was) this._enter(ws);   // SCALE5a: new to the index - last in its order
+    if (seatSaid(was, a)) tellSeat(this, a, true);   // its home hears the seat, for the acts with a place: at the hello, which names the character
     this._reindex(ws, was, a);   // SOC1: the account index follows the ids alone - a pose's write leaves it standing; SCALE5a: moved, not dropped
     idx.set(ws, a);
     return true;
@@ -2416,6 +2436,22 @@ export class Room {
     if (this._all().get(except)?.id !== host) return host;
     return this._hostWalk(except);
   }
+  /** The socket that hosts room `key`'s layout foes: its seat, or none where the game server runs them
+   *  (gsDungeons.js). The seat still holds the room's memory, its loot and its shared encounters. */
+  _layoutHostOf(key) { return gsRunsLayout(this.env, key) ? null : this._hostOf(); }
+  /** Where a world room's blow that names no owner goes: a layout foe's to its layout host, a shared encounter's to
+   *  the seat. */
+  _blowHostOf(key, data) { return layoutBlow(data) ? this._layoutHostOf(key) : this._hostOf(); }
+  /** A foes frame into the room's fan. Where the game server runs the layout, a client's layout run is taken out
+   *  first, and a frame with nothing else in it goes nowhere. */
+  _foesIn(ws, a, data, text, cell, now) {
+    if (!cell && gsRunsLayout(this.env, a.key)) {
+      data = withoutLayout(data);
+      if (!data) return;
+      text = JSON.stringify({ t: 'foes', data });
+    }
+    this._roomFoes = this._foesFan(ws, a, 'foes', data, text, cell, this._roomFoes, now);
+  }
   /** The walk itself - what `_hostOf` answered before SCALE5b. FIELD BUGS 2026-10-18d SEAT-LIVE (net/seatLive.js): a
    *  dungeon room's seat is the eldest of its LIVE sockets - one silent past FOES_STALE_MS with another there to hear it
    *  holds it no longer - and, none live, the eldest; every other room's, the eldest. */
@@ -2985,6 +3021,7 @@ export class Room {
     const out = JSON.stringify(frame);
     const chat = isChatRoom(a.key);
     if (chat && !S && frame.t === 'chat') this._feedLine(a, ch, frame);   // SAFE5: a public line, for the reviewer's feed
+    if (chat && !S && frame.t === 'chat' && isSocialRoom(a.key)) keepWorldLine(this, { at: frame.at, name: frame.name, sub: frame.sub, text: frame.text });   // World's recent lines, kept for the staff page (staffChat.js)
     // SCALE5c: the bus's line to everyone - one entry a shard (`_vsendAll`), and its own sockets walked, never its shards'
     if (chat && !S && this._vper.size) { this._vsendAll(out); for (const [other, b] of this._reals()) if (b.id) this._send(other, out); return; }
     for (const [other, b] of this._all()) {   // SCALE5a: in place, as the join's
@@ -3081,6 +3118,8 @@ export class Room {
   async _lawInternal(request) {
     let body = null;
     try { body = await request.json(); } catch { body = null; }
+    if (isRelayCfgKind(lawKindOf(body?.order))) return json(await takeRelayCfgLaw(this, body.order, Date.now()));   // the staff page's relay settings (relaySettings.js)
+    if (isStaffChatKind(lawKindOf(body?.order))) return json(await takeStaffChatLaw(this, body.order, Date.now()));   // the staff page's chat box (staffChat.js)
     if (lawKindOf(body?.order) === 'hide') { const ok = await hiddenLapse(this, body.order, Date.now()); await this._reap(); return json({ ok }); }   // STAFF-PANEL5-HIDDEN: a hidden mark's lapse - its sockets closed, never shown
     if (lawKindOf(body?.order) === 'smsg') return json(await takeStaffMessage(this, body.order, Date.now()));   // STAFF-PANEL5-MESSAGE (staffMessage.js)
     if (lawKindOf(body?.order) === 'sevent') return json(await takeStaffEventLaw(this, body.order, Date.now()));   // STAFF-EVENT (staffEvents.js)
@@ -3461,7 +3500,7 @@ export class Room {
     // this room must remember it, so the set sweeps itself rather than
     // needing a cron that can silently stop running (F9's lesson, one
     // system over).
-    const sig = m.tok.slice(m.tok.lastIndexOf('.') + 1);
+    const sig = _b64url.encode(_b64url.decode(m.tok.slice(m.tok.lastIndexOf('.') + 1)));   // by its bytes: the text's last character holds bits a reader drops, so one signature has many spellings
     for (const [k, until] of this._spent) { if (until > nowS) break; this._spent.delete(k); }   // SCALE2b: from the oldest, stopping at the first still good - spent tokens arrive in about the order they expire, so a hello no longer walks the whole map
     if (this._spent.has(sig)) return { error: 'token spent' };
     // A BOUND, because a map that only grows is a room that eventually
@@ -3535,6 +3574,18 @@ export class Room {
   }
 
   /**
+   * A page's ask for its game server pass again (gsDungeons.js gsPassAgain), answered on its own socket. A seat the
+   * game server named nobody, its pass run out or never carried, would lose its kills and its finds. An ask inside the
+   * wait is struck, as a page waits it out: a flood of them costs its socket, as any other.
+   * @param {any} ws @param {any} a the socket's attachment as `_message` read it
+   */
+  async _gsPassAsk(ws, a) {
+    const { early, frame } = await gsPassAgain(this.env, a, (this._gpAsked ??= new WeakMap()), ws);
+    if (early) this._junk(ws);
+    else if (frame) this._send(ws, frame);
+  }
+
+  /**
    * PERF-RELAY1 (2026-10-09, Mac: "Yes and audit everything", of PERF-NEXT item 15 - bible/07-Rendering/Performance-Next.md;
    * bible/11-Multiplayer/Scale-Arc.md PERF-RELAY1): A POSE AND A PING, IN A METHOD OF THEIR OWN. They were an arm of
    * `_message`, and `_message` is past V8's ceiling for an optimized function (--max-optimized-bytecode-size): it runs
@@ -3600,6 +3651,8 @@ export class Room {
     if (posed && this._trailing(a)) this._trailPose(ws, m.p, now);   // INT11: where a boss fight's body stood, as its poses came - AUDIT INT11: its socket's, in a fight that lives
     if (posed && isEgRoom(a.key) && typeof a.sub === 'string' && a.sub) this._egPoseIn(ws, a, m.p, now);   // EG-H1: a breach member's pose at its shared time - its trail and THE FAIR TRAIL
     if (posed && a.vid && a.ly && isGateRoom(a.key)) this._hubUpOwe(a.vid, 'p', m.p);   // SCALE5d part two: a court copy's pose is the court's too - where its body stands, and its trail
+    if (posed) tellCell(this, ws, a, m.p, now);   // the cell a realm character stands in on the road, told to its home
+    if (posed && !watchStep(this, ws, a, m.p, now)) return;   // how fast it moved since its last pose, counted where the setting says; a body put back is heard again once it stands there
     if (posed && isCellRoom(a.key) && this._refereesPoses() !== this._rfSaid) this._rfSay();   // SCALE5b: a referee begun or ended here - the halos told
     // AUDIT-SEATS T2 (Seats-Arc 6.6: "no body drawn to fighters, no collider, excluded from every banner count, a free
     // camera over the town"): A SPECTATOR IS NO BODY - in a battle room a socket that is no fighter (a spectator's pass,
@@ -3885,7 +3938,7 @@ export class Room {
       const guild = who.gi ? { gi: who.gi, gt: who.gt, gm: who.gm } : {};   // GUILD1c: the guild the token carried, when it carried one
       const arena = isArenaRoom(a.key) ? { ar: arenaRatingOk(who.ar), lk: who.kind === 'linked' ? 1 : 0, ...(Number.isSafeInteger(who.cl) && who.cl >= ARENA_CL_MIN && who.cl <= ARENA_CL_MAX ? { cl: who.cl } : {}) } : {};   // ARENA4: the hall queues by the signed rating, and a guest is queued for no rated bout   // ARENA4b: and a ladder bout's vitality is the signed character level's (`cl` - absent from a service before it)
       const linked = (isRegionRoom(a.key) || realmRoom) && who.kind === 'linked' ? { lk: 1 } : {};   // SD3: a region's channel marks a registered account - the census counts those alone (a guest is one click); AUDIT SD II (L7 H2): and a realm's - its stones count every guest as one turner
-      const charLv = (isCellRoom(a.key) || realmRoom || ktRoom || isWorldRoom(a.key)) && Number.isSafeInteger(who.cl) && who.cl >= 1 ? { cl: who.cl } : {};   // AUDIT SERPENT E4: a cell's serpent fighter's level is never above the token's own character level (`cl` - absent from a service before ARENA4b); AUDIT SD II (L7 M2): and a realm's fighter's level IS it
+      const charLv = (isCellRoom(a.key) || realmRoom || ktRoom || isWorldRoom(a.key) || isGateRoom(a.key)) && Number.isSafeInteger(who.cl) && who.cl >= 1 ? { cl: who.cl } : {};   // AUDIT SERPENT E4: a cell's serpent fighter's level is never above the token's own character level (`cl` - absent from a service before ARENA4b); AUDIT SD II (L7 M2): and a realm's fighter's level IS it
       if (egRoom) Object.assign(charLv, egTokenAtt(who));   // EG-PLAY: and a breach member's level is its token's character level; EG-MIGHT: and its kit's might (net/eliteGates/egMight.js)
       // AUDIT PRE-MERGE 1003b R5: A FLOOR'S PLACE MOVES WITH ITS RECONNECT - a replaced socket loses its id before its close,
       // so its leave frees no seat, and the new socket's `in` took another: every blip a seat gone from the stands (a full
@@ -3994,7 +4047,7 @@ export class Room {
       // SRV-N / SLAM13 (AUDIT SLAM A5): the relay's VERSION rides it (`v`, last), so a client can tell a restarted relay from the one it was talking to, and one built against another law can say so
       const gm = streamsFoes(a.key) ? this._grantWelcome() : '';   // GRANT2: the spawn grants' mode, a cell's (GRANT4: and a world room's)
       const rf = (isCellRoom(a.key) && this._refereesPoses() ? ',"rf":1' : '') + cellsWelcome(a);   // SCALE5b: this cell judges the poses that reach it - a halo's at their full rate; COST-2 (b): and the fine cells this socket covers (`cells`)
-      const welcome = `{"t":"welcome","id":${JSON.stringify(m.id)},"peers":${JSON.stringify(roster)},"host":${JSON.stringify(host)}${ow},"world":${world ?? 'null'},"now":${Date.now()},"v":${JSON.stringify(RELAY_VERSION)}${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,"ly":${a.ly}` : ''}}`;   // SCALE5d: and which layer of the place this is
+      const welcome = `{"t":"welcome","id":${JSON.stringify(m.id)},"peers":${JSON.stringify(roster)},"host":${JSON.stringify(host)}${ow},"world":${world ?? 'null'},"now":${Date.now()},"v":${JSON.stringify(RELAY_VERSION)}${rf}${gm}${await this._cacheProofField(a.key, who)}${a.ly ? `,"ly":${a.ly}` : ''}${gsWelcomeField(this.env, await gsPassFor(this.env, who, a.key, m.id))}}`;   // SCALE5d: and which layer of the place this is; and the game server that runs the dungeons' foes, with the relay's pass for this seat's id
       if (!this._send(ws, welcome)) return;
       // AUDIT SCALE II R1-1: `_rfSaid` IS WHAT EVERY SOCKET OF THE SECOND WIRE WAS LAST TOLD - a welcome tells its own
       // socket alone. It was set here from the welcome's word, so a referee begun since the last pose (a Wild zone fighter,
@@ -4070,7 +4123,7 @@ export class Room {
       // host's stamp and was dropped, while its client had already spent its publish clock on it
       if (!final && old && old.by === a.id && now - old.at < WORLD_MIN_MS) return;
       if (final) this._setAttach(ws, { ...a, finalUsed: true });
-      const raw = JSON.stringify(m.data);
+      const raw = JSON.stringify(gsRunsLayout(this.env, a.key) ? memoryWithoutLayout(m.data) : m.data);   // the game server's dungeon: its layout's dead are the server's word
       const chunks = Math.max(1, Math.ceil(raw.length / WORLD_CHUNK));
       const puts = {};
       for (let i = 0; i < chunks; i++) puts[worldChunkKey(i)] = raw.slice(i * WORLD_CHUNK, (i + 1) * WORLD_CHUNK);
@@ -4131,7 +4184,7 @@ export class Room {
       // it the frame is junk, counted (the relay changes nothing inside a record; STAFF-PANEL5-MONSTERS: the Staff Panel's
       // count reads a full one, never changing it - staffFeeds.js staffFoesSeen)
       if (cell && (!Array.isArray(m.data.f) || m.data.f.length > CELL_FRAME_RECORDS_MAX)) { this._junk(ws); return; }
-      this._roomFoes = this._foesFan(ws, a, 'foes', m.data, message, cell, this._roomFoes, now);   // SCALE5b: a method of its own
+      this._foesIn(ws, a, m.data, message, cell, now);
       return;
     }
     if (m.t === 'own') {
@@ -4156,7 +4209,7 @@ export class Room {
       if (!cell && !isWorldRoom(a.key)) return;
       // OWN1: in a world room a blow on a socket's OWN foe (the frame marked `own`) goes to its owner as a cell's does
       const owned = cell || m.data.own === 1;
-      const host = owned ? hitOwnerOf(m.data) : this._hostOf();
+      const host = owned ? hitOwnerOf(m.data) : this._blowHostOf(a.key, m.data);
       if (!host || host === a.id) return;
       // AUDIT WORLD6b A1: the ROUTE is resolved before anything is spent - a `to` that names no socket in the room (a
       // peer gone, or a name a hostile client made up) delivers nothing, buys nothing, and is counted as junk (AUDIT
@@ -4513,7 +4566,7 @@ export class Room {
     }
     if (m.t === 'dragon') {   // DRAGON2: a word on the Dwarven Dragon's fight, to its site's cell (server/src/dragonFights.js)
       const now = Date.now();
-      if (!this._spend(ws, now, dragonGate, 'dragonBucket', 'dragonDrops', 'too many dragon frames')) return;
+      if (m.k === 'vt' ? !this._spend(ws, now, bodyWordRelayGate, 'bodyBucket', 'bodyDrops', 'too many body words') : !this._spend(ws, now, dragonGate, 'dragonBucket', 'dragonDrops', 'too many dragon frames')) return;
       if (typeof a.sub !== 'string' || !a.sub) { this._junk(ws); return; }   // AUDIT DRAGON-HIDDEN B1: the room's kind is dragonWord's to judge - an `ask` in any
       try { await dragonWord(this, ws, a, m, now); } catch (e) { console.warn('[dragon] word failed', e?.message ?? e); }
       return;
@@ -4703,14 +4756,7 @@ export class Room {
       if (!this._spend(ws, now, (b, t) => tokenGate(b, t, 1, 4), 'cfgbucket', 'cfgdrops', 'too many settings')) return;
       if (!isSocialRoom(a.key)) { this._junk(ws); return; }
       if (!mayRelayCfg(a.glyphs)) { this._send(ws, JSON.stringify({ t: 'cfg', k: m.k, error: 'only a developer may change the relay\'s settings' })); return; }
-      const no = m.v === null ? null : relayCfgRefusal(m.k, m.v);   // AUDIT SCALE II R1-4: by its consumers' law, or refused in words - nothing kept
-      if (no) { this._send(ws, JSON.stringify({ t: 'cfg', k: m.k, error: no })); return; }
-      const cfg = { ...(await this._relayCfgOf()) };
-      if (m.v === null) delete cfg[m.k]; else cfg[m.k] = m.v;
-      await this.state.storage.put('relaycfg', cfg);
-      this._cfgKept(cfg, m.k);
-      console.info('[cfg] set', m.k, m.v === null ? '(the var)' : m.v);
-      this._send(ws, JSON.stringify({ t: 'cfg', k: m.k, v: relayCfgValue(cfg, this.env, m.k) ?? '' }));
+      this._send(ws, JSON.stringify({ t: 'cfg', ...(await setRelayCfg(this, m.k, m.v)) }));   // refused in words, or kept (relaySettings.js)
       return;
     }
     if (m.t === 'social') {
@@ -4879,6 +4925,7 @@ export class Room {
     }
     if (a.hid && (m.t === 'pose' || m.t === 'ping')) return hiddenPose(this, ws, a, m);   // STAFF-PANEL5-HIDDEN: a hidden pose kept for range, never fanned
     if (m.t === 'pose' || m.t === 'ping') return this._poseFrame(ws, a, m);   // PERF-RELAY1: the room's hottest path, a method of its own
+    if (m.t === 'gp') return this._gsPassAsk(ws, a);   // the game server's pass sealed again, for a seat it named nobody
     if (m.t === 'chat') {
       this._metrics.c.chats++;   // SCALE5b: the frames by type
       // CHAT1: the chat gate, its own bucket and strikes (a talker is not a mover)
@@ -4986,6 +5033,7 @@ export class Room {
       // can send.
       const said = JSON.stringify({ t: 'red', text: m.text, at: now });
       for (const [other, b] of [...this._all()]) if (b.id) this._send(other, said);   // everyone in this room, the sender included - that is the receipt
+      if (isSocialRoom(a.key)) keepWorldLine(this, { at: now, text: m.text, red: true });   // a /red line kept among World's, for the staff page (staffChat.js)
     }
     if (m.t === 'narrate') {
       // ═══ TITLE-N — THE DUNGEON MASTER SPEAKING ═════════════════════
@@ -5226,6 +5274,7 @@ export class Room {
     this._gone.add(ws);
     this._dead.delete(ws);
     const a = this._attach(ws);
+    tellSeat(this, a, false, ws);   // and the unseat, a cell's too
     staffLeft(this, ws, a, Date.now());   // STAFF-PANEL5-FEEDS: its counts folded, its open episodes ended
     this._foesLeft(ws, a, Date.now());   // FOES-HOLD: what its foes lanes still hold, said before its leave
     this._trails?.delete(ws);   // AUDIT INT11: its trail with it
@@ -6016,6 +6065,7 @@ export class Room {
     const sub = a.sub;
     const inOffer = H.offers.find((f) => f.a.sub === sub || f.b.sub === sub) ?? null;
     if (m.k === 'q') {
+      if (arenaQueueShut(this)) { this._arenaSend(ws, { k: 'qx', m: 'pvp shut' }); return; }
       if (!a.lk) { this._arenaSend(ws, { k: 'qx', m: 'guest' }); return; }
       if (inOffer) { this._arenaSend(ws, { k: 'of', o: inOffer.o, vs: this._bill(inOffer.a.sub === sub ? inOffer.b : inOffer.a), until: inOffer.until, ...this._casualWord(inOffer.a) }); return; }
       if (!H.q.some((x) => x.sub === sub)) {
@@ -6098,6 +6148,7 @@ export class Room {
     // the queue holds only accounts with a socket in the hall (a tab closed without a word is out)
     H.q = H.q.filter((e) => this._arenaSocketsOf(e.sub).length);
     const apart = (x, y) => H.apart.some((p) => (p[0] === x && p[1] === y) || (p[0] === y && p[1] === x));
+    if (arenaQueueShut(this)) for (const e of H.q.splice(0)) this._arenaTell(e.sub, { k: 'qx', m: 'pvp shut' });
     for (const [a, b] of pairQueue(H.q, now, apart)) {
       H.q = H.q.filter((x) => x.sub !== a.sub && x.sub !== b.sub);
       const f = { o: arenaId(), a, b, until: now + MATCH_ACCEPT_MS, ya: false, yb: false };
@@ -6256,6 +6307,8 @@ export class Room {
       // the striker's place is its last good pose, as its pose frames said it (_message's pose arm) - never re-stamped
       // here, or a stale place would read as fresh and the next real move as a run too fast to believe
       const r = refBlow(st, cur.afid, m, now, cur.wa ?? null);   // INT7: the striker's signed arms, off this room's own token
+      // A blow of nothing in reach that names its weapon is a swing that connected and missed, which the page counts.
+      if (r.got > 0 || (r.reached && Number.isInteger(m.w))) creditBlow(this, cur, m.r, Number.isInteger(m.w) ? m.w : -1, now, boutLevelOf(st, m.i));   // the claimed weapon, held to its signed reach
       this._boutFan(r.words);
       return;
     }
@@ -6494,6 +6547,7 @@ export class Room {
     const standing = !!st && !boutFinished(st);
     if (!this._sessionJoinBy) this._sessionJoinBy = new Map();   // AUDIT PRE-MERGE 1003b R1: a member's join budget, by account
     if (m.a === 'open' || m.a === 'join') {
+      if (arenaSessionsShut(this)) { no('pvp shut'); return; }
       if (m.a === 'open' && !S) {
         if (!a.lk) { no('host guest'); return; }   // the host is a registered account
         S = this._session = openSession({ code: arenaPrivateCodeOf(a.key), host: { sub, name: a.name, title: a.title ?? null, banner: m.bn ?? null }, now });
@@ -6794,6 +6848,7 @@ export class Room {
     const r = d.k === 'spell' ? SIEGE_HIT.Spell : d.by === 'arrow' ? SIEGE_HIT.Shaft : SIEGE_HIT.Melee;
     const held = d.k === 'strike' ? siegeHeld(look, d.w ? d.w.t : -1, d.w ? d.w.m : 0) : null;
     const res = duelBlow(st, a.sub, d.to, { d: d.d, r, held, wa: a.wa ?? null, el: d.el ?? null }, now);   // PVP-WARD: the spell's element
+    if (res.ok && held) creditBlow(this, a, r, held.w, now, targetLevelOf(this._idFirst(d.to)?.[1], res.lv));
     if (!res.ok || !res.dealt) return;
     this._duelSay(bout, { t: 'dref', k: 'hp', s: bout.s, by: a.id, to: d.to, d: res.dealt, r, h: duelVitals(bout) });
     const struck = bout.a.id === d.to ? bout.a : bout.b;
@@ -6957,9 +7012,12 @@ export class Room {
     // the striker's look - the paperdoll every other player draws - names the weapon it holds (a woken object reads it)
     let look = this._looks.get(a.id) ?? null;
     if (!look && m.k === 'blow') { look = (await this.state.storage.get(lookKey(a.id))) ?? null; if (look) this._looks.set(a.id, look); }
+    const held = m.k === 'cast' ? null : siegeHeld(look, m.w, m.m);
     const res = m.k === 'cast'
       ? refereeCast(by, to, { from: by.pose, at: to.pose, d: m.d, heal, el: m.el ?? null }, now)
-      : refereeBlow(by, to, { from: by.pose, at: to.pose, held: siegeHeld(look, m.w, m.m), d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7: clipped to the striker's signed arms
+      : refereeBlow(by, to, { from: by.pose, at: to.pose, held, d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7: clipped to the striker's signed arms
+    if (res.ok && held) creditBlow(this, a, m.r, held.w, now, targetLevelOf(target, to.lv));
+    if (res.ok && m.k === 'cast') creditCast(this, a, heal, now, targetLevelOf(target, to.lv));
     if (!res.ok || !res.dealt) return;
     if (b?.kind !== 'royal') this._vitSay(target.sub, to);   // SHARED-HEALTH: the blow or the heal on the player's own health
     const frames = [{ k: 'hp', id: m.to, h: to.hp, m: to.max }];
@@ -7019,9 +7077,10 @@ export class Room {
     let look = this._looks.get(a.id) ?? null;
     if (m.k === 'blow' && !look) { look = (await this.state.storage.get(lookKey(a.id))) ?? null; if (look) this._looks.set(a.id, look); }
     const at = siegeNpcPose(n, now, b.ground ?? null, by.pose?.y ?? 0);
-    const res = m.k === 'cast'
-      ? refereeCast(by, n, { from: by.pose, at, d: m.d }, now)
-      : refereeBlow(by, n, { from: by.pose, at, held: siegeHeld(look, m.w, m.m), d: m.d, r: m.r, wa: a.wa ?? null }, now);   // INT7
+    const held = m.k === 'cast' ? null : siegeHeld(look, m.w, m.m);
+    const res = await siegeNpcStruck(this, a, by, n, m, at, held, now);   // INT7; under BOSS_BLOWS the game server rolls a blow (siegeBlows.js)
+    if (res.ok && held) creditBlow(this, a, m.r, held.w, now, n.lv);
+    if (res.ok && m.k === 'cast') creditCast(this, a, false, now, n.lv);
     if (!res.ok || !res.dealt) return;
     if (res.fell) {
       siegeNpcFell(b, n, now);
@@ -7106,6 +7165,7 @@ export class Room {
         const sk = this._siegeSocketOf(e.to);
         if (!sk) continue;
         struck.push({ k: 'hp', id: sk[1].id, h: e.h, m: e.m });
+        creditDodge(this, sk[1], (b.npcs ?? []).find((x) => x.id === e.n)?.lv ?? 0);   // a blow in reach: the fighter's Dodging
         this._vitSay(e.to, s.fighters[e.to]);   // SHARED-HEALTH: a relay foe's blow on the player's own health
         if (e.fell) struck.push({ k: 'fell', id: sk[1].id, by: e.n });
       }
@@ -7507,6 +7567,7 @@ export class Room {
       p.bd.ta = now;   // AUDIT INT11: told - bodyTellOwed's clock
       this._bodyWord(t, sub, extra);
     }
+    await bossCountsTold(this, t, f, now);   // under BOSS_BLOWS `server`, the count's changes to the game server's, whose death is the fight's
   }
   /** The count's fall (`{t, k: 'bd'}` and `extra`) to each of the fighter's sockets here. */
   _bodyWord(t, sub, extra = {}) {
@@ -7543,7 +7604,7 @@ export class Room {
    *  paid a fresh seed (a tithe twice). */
   async _gateFanKept(f, frames, now) {
     if (frames.some((fr) => fr.to != null)) await this._gateSave(f, now, true);
-    this._gateFan(frames);
+    this._gateFan(await titheReceipted(frames, f, () => this._receiptKeyOf(), now));
   }
   /** The fight to storage - every CHECKPOINT_MS from the beat, at once on a join and on the kill. */
   async _gateSave(f, now, force) {
@@ -7577,14 +7638,17 @@ export class Room {
       const present = new Set();   // AUDIT WB A1: the accounts in the court now - a full fight frees an idle seat, never theirs
       // AUDIT PLAN-1000 G7: walked only when a newcomer meets a full fight with an idle seat to free (freeSeat's own law)
       if (full && Object.values(f.players).some((p) => !hasPart(p))) for (const [, b] of this._courtSockets()) if (b.id && b.sub) present.add(b.sub);   // SCALE5d part two: and in its copies
-      if (!GATE_SEAM.join(f, a.sub, a.name ?? '', m.lv, now, present, { admits: gateAdmits(day, now) })) {
+      // The level a fighter's share and purse stand on is the one its token signs: a page's own word of it would buy a
+      // purse past its character's. A token that signs none (no realm character) leaves the page's word standing.
+      const gateLv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;
+      if (!GATE_SEAM.join(f, a.sub, a.name ?? '', gateLv, now, present, { admits: gateAdmits(day, now) })) {
         const no = f.fell || f.wrath ? 'the gate is closing' : Object.keys(f.players).length >= GATE_FIGHTERS_MAX ? 'the court is full' : 'the gate is sealed';
         // AUDIT PLAN-1000 G8: a full court's watcher is handed the fight as it stands before the word that keeps it there
         if (no === 'the court is full') { asked.set(ws, now); this._send(ws, JSON.stringify({ t: 'gate', ...GATE_SEAM.stateOf(f) })); }
         this._send(ws, JSON.stringify({ t: 'gate', k: 'no', m: no }));
         return;
       }
-      this._send(ws, JSON.stringify({ t: 'gate', ...GATE_SEAM.stateOf(f), me: 1 }));   // COURT-WATCH: the seat is mine - a watcher's `in` answered so fights
+      this._send(ws, JSON.stringify({ t: 'gate', ...GATE_SEAM.stateOf(f), me: 1, ...gateBlowsSaid(this) }));   // COURT-WATCH: the seat is mine - a watcher's `in` answered so fights; and who rolls its blows (gateBlows.js)
       this._trailSeed(ws, a, now);   // AUDIT INT11
       const r = f.rc?.[a.sub];
       if (r) this._send(ws, JSON.stringify({ t: 'gate', k: 'rcpt', r }));
@@ -7610,6 +7674,7 @@ export class Room {
         // bodyHealed), at the brain's own reference health (healRef - generous, so the share it reads is the least)
         const got = healer ? applyHeal(f, a.sub, healer, n, pose, now) : 0;
         if (got > 0) bodyHealed(me, got / healRef(me.lv), now, line.body, { enforce: line.enforce });
+        if (got > 0) creditCast(this, this._courtIdFirst(by)?.[1], true, now, me.lv);
       }
       return;
     }
@@ -7617,12 +7682,17 @@ export class Room {
     // broken with the last of them, said to the court at once (its health goes out on the beat)
     // INT11: and one the count has fallen strikes nothing once `enforce` holds - the relay's word, as the pose's `dd` is
     const at = a.pose && !a.pose.dd && !bodyOut(f.players[a.sub], line.enforce) ? this._courtOf(a.pose) : null;
-    if (m.k === 'xhit') this._gateFan(applyCrystalHit(f, a.sub, m.c, m.d, m.r, at, now, m.q));
+    // under BOSS_BLOWS `server` the blow's roll is the game server's, landed through the same caps on its answer
+    if (await gateBlowAsked(this, f, a, m, at, now)) { /* landed on its answer, through the same caps (gateBlows.js) */ }
+    else if (m.k === 'xhit') this._gateFan(applyCrystalHit(f, a.sub, m.c, m.d, m.r, at, now, m.q));
     // WB11b: a blow on one of his host (the Legion-Lord's) - the same caps; one slain said to the court at once (its
     // health goes out on the beat)
     else if (m.k === 'ahit') await this._gateFanKept(f, applyHostHit(f, a.sub, m.i, m.d, m.r, at, now, m.q, rand01), now);   // WB14e: a Tithe-Imp caught pays here, by the relay's dice
     else {
-      GATE_SEAM.hit(f, a.sub, m.d, m.r, at, now, m.q, m.b === 1 ? { b: 1 } : undefined);   // AUDIT WB11 W3: the blow's sequence - once a blow; WB14d: the half it lands on
+      const landed = GATE_SEAM.hit(f, a.sub, m.d, m.r, at, now, m.q, m.b === 1 ? { b: 1 } : undefined);   // AUDIT WB11 W3: the blow's sequence - once a blow; WB14d: the half it lands on
+      // its striker's uses, and a melee blow on his back its Backstabbing (a sundered half's facing is no body's)
+      const behind = !f.sd && m.r === BLOW_KINDS.Melee && !!at && backTurned(f.yaw, f.pos[0], f.pos[1], at.x, at.z);
+      if (landed > 0) await creditBossBlow(this, a, m.r, now, f.players[a.sub]?.lv ?? 0, behind);
       if (f.fell && !f.said) { await this._gateFall(f, now); return; }
     }
     // AUDIT WBX R6: a blow keeps the beat as an `in` does - a court that emptied slept until its day's end, and a client
@@ -7939,15 +8009,24 @@ export class Room {
     this._gateMates.set(sub, { m, at: now });
     return m;
   }
-  /** THE HUB'S HALF of the book's question: the account's party's members (PARTY_MAX at most), none for one in no party. */
+  /** THE HUB'S HALF of the book's question: the account's party's members (PARTY_MAX at most), none for one in no party.
+   *  The game server's ask (gsKin.js) names up to GS_KIN_ASKS_MAX accounts (`as`) and is answered each one's (`ms`). */
   async _gatePartyInternal(request) {
     let body = null;
     try { body = await request.json(); } catch { body = null; }
-    const a = typeof body?.a === 'string' && body.a && body.a.length <= 128 ? body.a : null;
-    if (!a) return json({ error: 'bad party' }, 400);
-    const rec = await this._acct(a);
-    const party = rec ? (await this._myParty(a, rec, Date.now()))[0] : null;
-    return json({ m: Array.isArray(party?.members) ? party.members.filter((x) => typeof x === 'string').slice(0, PARTY_MAX) : [] });
+    const ok = (a) => typeof a === 'string' && a && a.length <= 128;
+    const membersOf = async (a) => {
+      const rec = await this._acct(a);
+      const party = rec ? (await this._myParty(a, rec, Date.now()))[0] : null;
+      return Array.isArray(party?.members) ? party.members.filter((x) => typeof x === 'string').slice(0, PARTY_MAX) : [];
+    };
+    if (Array.isArray(body?.as) && body.as.length <= GS_KIN_ASKS_MAX && body.as.every(ok)) {
+      const ms = [];
+      for (const a of body.as) ms.push(await membersOf(a));
+      return json({ ms });
+    }
+    if (!ok(body?.a)) return json({ error: 'bad party' }, 400);
+    return json({ m: await membersOf(body.a) });
   }
   /** AUDIT WB A4: the hub hands an account's kept receipt to its hello while the receipt is good, and forgets an expired
    *  one. AUDIT WBX S1: and one its account has said is spent (`_gateSpent`) - a receipt said again was NOT harmless: a
@@ -8239,7 +8318,7 @@ export class Room {
       const own = this._siegeSocketOf(a.sub)?.[0] === ws;
       const pose = a.pose && !a.pose.dd && !sunk && own ? this._serpentFrameOf(f, a.pose) : null;   // the dead strike nothing
       // the kill is said by _serpentFall alone, its receipts minted and kept first (AUDIT WB A10's law) - never the brain's word of it here
-      await this._serpentSay(fights, id, f, SERPENT_SEAM.hit(f, a.sub, m.d, m.r, pose, now, null, { z: m.z }).filter((o) => o.k !== 'fell'), now);   // SERPENT4: `r` 1 - a hand's own weapons
+      await this._serpentSay(fights, id, f, (await serpentHitHeard(this, fights, id, f, a, m, pose, now)).filter((o) => o.k !== 'fell'), now);   // SERPENT4: `r` 1 - a hand's own weapons, rolled by the game server (serpentBlows.js)
       if (f.fell && !f.said) { await this._serpentFall(id, f, now); return; }
     } else if (m.k === 'wr') {
       // AUDIT 2 XC5: a coil holding her lets her go. AUDIT INT13: her own word of a wreck makes it hers (`cw` gone - the
@@ -8303,7 +8382,7 @@ export class Room {
       no(f.fell ? 'it is already slain' : Object.keys(f.players).length >= serpentBrain.SERPENT_FIGHTERS_MAX ? 'the waters are full' : 'the serpent is gone');   // SERPENT4: no storm closes its waters
       return;
     }
-    this._send(ws, JSON.stringify({ t: 'serpent', ...SERPENT_SEAM.stateOf(f) }));
+    this._send(ws, JSON.stringify({ t: 'serpent', ...SERPENT_SEAM.stateOf(f), ...gateBlowsSaid(this) }));   // and who rolls my hand's blows (serpentBlows.js)
     this._trailSeed(ws, a, now);   // AUDIT INT11
     if (joined || born) await this._serpentSave(id, f, now, true);
     if (!f.fell && !f.gone) await this._serpentArm(now);
@@ -9385,7 +9464,7 @@ export class Room {
     if (B.end && !B.tomb) { B.tomb = 1; await this._egDoneWrite(B.ez, B.end, null, now); }
     await this.state.storage.put(EG_KEY, B);
   }
-  /** EG-ZA: THE FORCE VOID's stamp - the ms a `force` relay deploy set (`EG_VOID_BEFORE`, .github/workflows/relay-deploy.yml),
+  /** EG-ZA: THE FORCE VOID's stamp - the ms a `force` relay restart set (`EG_VOID_BEFORE`, infra/realm/realm-stack.sh),
    *  0 for none. */
   _egVoidBefore() { const v = Number(this.env?.EG_VOID_BEFORE); return Number.isSafeInteger(v) && v > 0 ? v : 0; }
   /** EG-ZA: the room's tombstone (`egdone` - net/eliteGates/egDurable.js egDoneWith), the instance's, else storage's; null for none. */
@@ -9654,7 +9733,7 @@ export class Room {
   async _egHello(ws, sub, now) {
     const B = await this._egOf();
     if (!B) return true;
-    if (!this._send(ws, JSON.stringify({ t: 'eg', ...egStateOf(B, now) }))) return false;
+    if (!this._send(ws, JSON.stringify({ t: 'eg', ...egStateOf(B, now), ...gateBlowsSaid(this) }))) return false;   // and who rolls my blows (egBlows.js)
     const fst = egFightStateOf(B, now);
     if (fst && !this._send(ws, JSON.stringify({ t: 'eg', ...fst }))) return false;
     // AUDIT EG IV (lane3 #2): THE RECEIPTS THE HUB DOES NOT HOLD YET, alone - those still owed it (`B.rq`); the hub is their
@@ -9722,7 +9801,12 @@ export class Room {
     // GATE-HEAL and AUDIT INT11 law). A figure for the round-up: it keeps no beat and wakes nothing.
     // AUDIT EG IV (lane3 #3; section 16.1): a healer's part in the hall only where this room relayed its cast to the member
     if (m.k === 'heal') { egHeal(B, a.sub, m.h.map(([id, n]) => [this._idFirst(id)?.[1]?.sub ?? '', n]), now, this._egLine(), EG_BODY_ENFORCE, (by) => this._egCastSaw(by, a.sub, now)); return; }
-    if (m.k === 'hit') this._egFan(egBlow(B, a.sub, m, pose, now));
+    if (m.k === 'hit') {
+      const out = await egBlowHeard(this, B, a, m, pose, now);   // rolled by the game server under BOSS_BLOWS (egBlows.js)
+      this._egFan(out);
+      // a blow the hall landed: its striker's uses, as a gate's
+      if (out.some((o) => o.k === 'eland' && o.to === a.sub && o.d > 0)) await creditBossBlow(this, a, m.r, now, targetLevelOf(a, 0));
+    }
     else {
       // EG-FULL: a member's other words - a Vestige picked, the company's word, a Cantrip, a purchase, a ping, a bequest,
       // forsaking, an Athenaeum's turn (net/eliteGates/egBrain.js egWord)
@@ -10108,7 +10192,7 @@ export class Room {
    *  when its socket is gone. */
   async _ktWelcome(ws, sub, key, now) {
     const V = await this._ktOf(key);
-    if (!this._send(ws, JSON.stringify({ t: 'kt', ...voyageStateOf(V, now) }))) return false;
+    if (!this._send(ws, JSON.stringify({ t: 'kt', ...voyageStateOf(V, now), ...gateBlowsSaid(this) }))) return false;   // and who rolls my blows aboard (ketchBlows.js)
     const r = sub ? V.rc?.[sub] : null;
     return !r || this._send(ws, JSON.stringify({ t: 'kt', k: 'rcpt', r }));
   }
@@ -10134,12 +10218,11 @@ export class Room {
     const line = this._bodyLine();
     if (w.k === 'vt') { bodySaid(p, w.v / 1000, now, line.body, { enforce: line.enforce }); return; }
     if (w.k === 'in' && !(w.bv >= KT_BRAIN_MIN)) { this._send(ws, JSON.stringify({ t: 'kt', k: 'no', m: 2 })); return; }
-    if (w.k === 'in' && Number.isSafeInteger(a.cl) && a.cl >= 1) w.lv = a.cl;   // THE LEVEL IS THE TOKEN'S (the Hour's AUDIT SD II L7 M2)
     // the struck nothing strike nothing: a member the count has fallen (enforced) speaks as the dead. RPT1026-FIGHTS
     // (RETIRED-BLOW): and a pose older than KT_POSE_FRESH_MS speaks for no body, as in the census (_ktBodies) - the Hour's law
     const pose = a.pose && now - (a.pAt ?? a.since ?? 0) <= KT_POSE_FRESH_MS ? this._ktPoseOf(a.pose) : null;
     if (pose && bodyOut(p, line.enforce)) pose.dead = true;
-    const out = voyageWord(V, a.sub, w, pose, now, rand01);
+    const out = voyageWord(V, a.sub, await ktBlowAsked(this, V, a, w, pose, now), pose, Date.now(), rand01);   // BOSS_BLOWS: a blow's number the game server's where it rolls, landed on its answer (ketchBlows.js)
     for (const r of out) if (r.k === 'rez' && V.players[r.s]) { bodyLife(V.players[r.s], now, line.body); V.players[r.s].rzAt = now; }   // AUDIT WORLD-EVENTS L1-4: the raised, a new life on the count (AUDIT KETCH II L1-5: and its dying pose before it forgotten)
     if (w.k === 'in') this._trailSeed(ws, a, now);
     this._ktFan(out);
@@ -10366,7 +10449,7 @@ export class Room {
       // and a claim of 1 from a level-60 one earned the feat's whole roll for 63 points dealt
       const lv = Number.isSafeInteger(a.cl) && a.cl >= 1 ? a.cl : m.lv;
       if (!SD_SEAM.join(f, a.sub, a.name ?? '', lv, now, present)) { no(f.ended ? SD_NO_WORDS[1] : SD_NO_WORDS[2]); return; }
-      this._send(ws, JSON.stringify({ t: 'sd', ...SD_SEAM.stateOf(f), me: 1 }));   // SD8c: `me` - the page blows into a fight that answered it alone
+      this._send(ws, JSON.stringify({ t: 'sd', ...SD_SEAM.stateOf(f), me: 1, ...gateBlowsSaid(this) }));   // SD8c: `me` - the page blows into a fight that answered it alone; and who rolls its blows (sdBlows.js)
       this._trailSeed(ws, a, now);   // AUDIT INT11
       await this._sdFightSave(f, now, fresh || !known);   // AUDIT SD: a known fighter's `in` again is no write (the gate's AUDIT WB A3)
       await this._sdFightArm(now);
@@ -10390,7 +10473,7 @@ export class Room {
     // from a pose older than SD_POSE_FRESH_MS - the census's own law (_sdFightBodies): a page that stopped posing is absent
     // there, its share retired ABSENT_RETIRE_MS on, and a blow judged from its last pose landed whole on the others' share
     const pose = a.pose && !a.pose.dd && now - (a.pAt ?? a.since ?? 0) <= SD_POSE_FRESH_MS && !bodyOut(f.players[a.sub], this._bodyLine().enforce) ? this._arenaPoseOf(a.pose) : null;
-    if (m.k === 'ehit') this._sdFightFan(applyEchoHit(f, a.sub, m.e, m.d, m.r, pose, now, m.q));
+    if (await sdBlowAsked(this, f, a, m, pose, now)) { /* under BOSS_BLOWS `server`: landed on its answer, through the same law (sdBlows.js) */ } else if (m.k === 'ehit') this._sdFightFan(applyEchoHit(f, a.sub, m.e, m.d, m.r, pose, now, m.q));
     else if (m.k === 'xhit') this._sdFightFan(applyHeartHit(f, a.sub, m.c, m.d, m.r, pose, now, m.q));
     else {
       SD_SEAM.hit(f, a.sub, m.d, m.r, pose, now, m.q);
@@ -10411,8 +10494,7 @@ export class Room {
       // INT12: ITS BLOWS JUDGED HERE first, on the census as the count has it - one life: a fall by the count, enforced,
       // is the realm's own (_sdMarkFallenAt), and no death rises again here - SD-REZ: but the body a friend raised, that
       // the realm let back in (neither lying nor dead in it now), is a new life
-      const realm = this._sdRealm?.s === f.s ? this._sdRealm : null;
-      const raised = (sub) => !!realm && !realm.dead.includes(sub) && !realm.down.some(([x]) => x === sub);
+      const raised = (sub) => sdRaised(this, f, sub);
       const line = this._bodyLine(), bodies = this._sdFightBodies(f, now), census = () => bodyCensus(f, bodies, now, line.body, line.enforce, { lives: raised });   // AUDIT INT11: read once a beat
       await this._bodyCount('sd', f, SD_SEAM.judge(f, census(), now), now, line.body, (sub) => this._sdMarkFallenAt(f.s, sub));
       this._bodyTell('sd', f, now);   // AUDIT INT11: a fall its game has not taken, told again
@@ -10675,9 +10757,13 @@ export class Room {
       if (!(await this._raidMakeRoom(now, acct))) return;   // AUDIT RAID R3: no place for it now
       led = newRaidLedger(m, now, acct);
       this._raidKeep(id, led);
+      await raidKeptFold(this, led, now);   // the kills told before it was made are its own
     }
     const struckBefore = led.a[acct]?.s === 1;
-    const { credited, known } = here ? foldRaidWord(led, acct, a.name ?? '', m, now) : { credited: 0, known: false };
+    // where the game server's kills are credited, a word says who is here and no death (server/src/raidKills.js)
+    const mode = await eventKillsMode(this.env, now);
+    const { credited, known } = here ? foldRaidWord(led, acct, a.name ?? '', mode === 'server' ? raidWordUnderServer(m) : m, now) : { credited: 0, known: false };
+    if (mode === 'log') raidKillsCompared(led, now);
     if (raidCleansed(led) && !led.cl) { await this._raidClean(led, now); return; }   // at the target and not yet stamped - whatever word finds it so (a ledger kept at its target by a write before an eviction)
     const struck = known && !struckBefore && led.a[acct]?.s === 1;
     if (fresh || credited > 0 || struck || (known && now - (this._raidSavedAt.get(id) ?? 0) >= RAID_SAVE_MS)) await this._raidSave(led, now);
@@ -10685,6 +10771,7 @@ export class Room {
     else this._send(ws, JSON.stringify({ t: 'raid', ...raidLedgerState(led) }));
     const r = led.cl && typeof a.sub === 'string' ? led.rc?.[a.sub] : null;
     if (r) this._send(ws, JSON.stringify({ t: 'raid', k: 'rc', r }));
+    raidRegardOwed(this, led);   // and each earner's home still owed the cleanse's regard, told again (raidRegard.js)
   }
   /** A raid word to everyone hello'd in the cell. */
   _raidFan(o) {
@@ -10704,14 +10791,17 @@ export class Room {
       const earned = raidEarned(led, now);
       const key = await this._receiptKeyOf();
       const nowS = Math.floor(now / 1000);
+      const mode = await eventKillsMode(this.env, now);
       led.rc = {};
       for (const [acct] of earned) {
         if (acct.startsWith('id:')) continue;
-        try { led.rc[acct] = await mintRaidReceipt({ w: led.key, s: acct, c: rand32(), y: led.ty }, key, { subtle: crypto.subtle, nowS }); }
+        const v = raidStrikeSeen(led, mode, acct) ? { v: 1 } : {};
+        try { led.rc[acct] = await mintRaidReceipt({ w: led.key, s: acct, c: rand32(), y: led.ty, ...v }, key, { subtle: crypto.subtle, nowS }); }
         catch (e) { console.warn('[raid] receipt refused', e?.message ?? e); }
       }
       led.cl = { at: now, top: raidTop(earned), n: earned.length };
       await this._raidSave(led, now);
+      tellRaidRegard(this, led, earned);   // each earner's home on the town's pixel, once the cleanse is kept
     } finally { this._raidCleaning.delete(id); }
     this._raidFan({ k: 'cl', key: led.key, ...led.cl, g: raidSig(led) });
     const newest = new Map();
@@ -10756,6 +10846,7 @@ export class Room {
     if (a.ly) return;   // the place's circle alone
     if (!a.pose || !riteNear(m.d, m.px, m.py, a.pose.x, a.pose.z)) return;   // not at its circle
     if (typeof a.sub !== 'string' || !a.sub) return;
+    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);   // who fell is the game server's kills' (riteKills.js)
     const led = await this._riteLedgerOf(m.d);
     if (!led) return;   // an older day's word
     const k = `${m.px},${m.py}`;
@@ -10769,6 +10860,7 @@ export class Room {
     if (m.f === 1 && !c.f) { c.f = 1; c.at = now; moved = true; }
     // BROKER-CAGE: every one of the faithful seen to fall - the Summoner among them, so the rite is broken by it too
     if (m.c === 1 && !c.cl) { c.cl = 1; c.clAt = now; if (!c.f) { c.f = 1; c.at = now; } moved = true; }
+    await riteWordCompared(this, c, m.d, now);
     if (!moved) return;   // AUDIT WB12d (R4): a word that moves nothing tells nothing - the alarm tells what is owed
     await this._riteSave(led);
     await this._riteTellHub(now);
@@ -11130,7 +11222,9 @@ export class Room {
       led = newStarLedger(m, now, acct);
       this._stars.set(id, led);
     }
-    const moved = foldStarWord(led, acct, a.name ?? '', m, here, now);
+    // where the game server's kills are credited, a word says no wave's deaths, and the master fell only where the server saw it (starKills.js)
+    if ((await eventKillsMode(this.env, now)) === 'server') m = starWordUnderServer(m, led);
+    const moved = foldStarWord(led, acct, a.name ?? '', { ...m, lv: starLevelBound(m.lv, a.cl) }, here, now);
     if (led.p === P_HELD && !led.said) { await this._starHold(led, now); return; }   // held: said once its receipts are minted - a word that lands mid-mint is said nothing until then
     if (fresh || moved || (!starOver(led) && now - (this._starSavedAt.get(id) ?? 0) >= STAR_SAVE_MS)) await this._starSave(led, now);
     const mine = starLedgerState(led, acct);   // the speaker's: its own account's credited blows ride it (`hm`)
@@ -11572,6 +11666,7 @@ export class Room {
     globalThis.crypto.getRandomValues(bytes);
     const rid = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
     const res = wildBlow(st, a.sub, tb.sub, { d: d.d, r, held, wa: a.wa ?? null, kin, rid, room: a.key, el: d.el ?? null, c: d.c ?? null }, now);   // PVP-VITALS: the cast's number   // SEA-BOUNTY: the room it fell in
+    if (res.ok && held) creditBlow(this, a, r, held.w, now, targetLevelOf(tb, ft.lv));
     if (res.evicted) await this._wildSign(res.evicted, now);   // INT9 (AUDIT): a full room's oldest fall, signed without its pick - never forgotten
     if (res.graceEnded || res.why === 'grace') this._wildGraceBlow(a, tb, st, res, now);   // ZONE-GRACE
     if (res.why === 'evade') { this._wildEvadeSay(st, a, tb, target[0], r); return; }   // PVP-EVADE
@@ -11694,6 +11789,7 @@ export class Room {
     wildSigned(this._wildRef, fall.r);
     try { await this.state.storage.delete(`${WILD_FALL_PREFIX}${fall.r}`); } catch { /* read back and signed again: the service takes a fall once */ }
     if (!rc) return;
+    tellFall(this.env, fall.ci, Math.floor(now / 1000));   // the fallen's home files what it held as it fell
     this._wildHand([fall.fallen, fall.killer], { t: 'wref', k: 'rc', r: fall.r, rc });
   }
   /** A signed word handed to each account named - kept for one that is away until its next word on the zone. */

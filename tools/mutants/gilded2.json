@@ -184,8 +184,8 @@
   {
     "name": "GILDED2-the-wards-blow-answered",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;",
-    "new": "  if (!mine(attacker) || !(damage > 0) || !target || target.isPlayer) return;",
+    "old": "  if (!here(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;",
+    "new": "  if (!here(attacker) || !(damage > 0) || !target || target.isPlayer) return;",
     "tests": [
       "test/systems/gilded2_world.test.js"
     ]
@@ -210,7 +210,7 @@
   },
   {
     "name": "GILDED2-AUDIT-the-oaths-picture-in-its-place",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "record: p.tier === 'gilded' || i >= firstPortent ? null : flat() }));",
     "new": "record: i >= firstPortent ? null : flat() }));",
     "tests": [

@@ -72,6 +72,8 @@ import { getBool } from '../../systems/settings/settings.js';   // UXB1-K: Insta
 import { dateFromClassicMinutes, dateString } from '../../systems/gameDate.js';
 import { ownTimeLeftText, ownTimeLeftShort } from '../../systems/worldTick.js';   // UXB1-K: online, the ready time in the player's own terms (LIVED1: their own clock)
 import { shopliftAttempt } from '../../systems/theft.js';
+import { theftServed, askTheft, theftUnheardText } from '../../systems/stockTheft.js';
+import { serviceServed, askService } from '../../systems/counterServiceAsk.js';
 import { markStolen } from '../../systems/stolenGoods.js';   // STOLEN-GOODS: what the Steal carries off is marked
 import { entityMaxEncumbrance } from '../../combat/formulas.js';
 import { cannotRemoveItemText } from '../../systems/createItem.js';
@@ -579,9 +581,51 @@ function deliverFurniture(list, one = null) {
   return going.length;
 }
 
+/** How many times the window has shut: a theft's answer that comes after it shut acts out on its own hooks. */
+let shuts = 0;
+
+/**
+ * A theft the server rolls (stockTheft.js). A staged lot leaves the basket while it waits, so a close cannot put it
+ * back on the shelf the server may have given it up from; a single piece picked stays on the shelf. The answer acts
+ * out on those goods with the hooks of the window that asked, open or shut: into the pack unseen, back on the shelf
+ * caught or with no answer.
+ * @param {any[]} items
+ */
+function askedSteal(items) {
+  const d = deps;
+  const at = shuts;
+  const lot = basket.splice(0);
+  render();
+  void askTheft(items, 'shop').then((t) => {
+    const open = shuts === at && deps === d;
+    if (t && !t.caught) {
+      d.say?.(stealSuccessText(), 2);
+      markStolen(items);
+      const shelf = d.shelfItems();
+      if (lot.length) {
+        if (open) deliverFurniture(lot);
+        transferAll(lot, d.packItems());
+      } else if (shelf.includes(items[0]) && !(open && deliverFurniture(shelf, items[0]))) move(items[0], shelf, d.packItems());
+      if (open) selected = null;
+      d.tallyCrimeGuild?.(true, 1);
+    } else {
+      for (const it of lot) addItem(d.shelfItems(), it);
+      if (t) {
+        d.say?.(stealFailureText(), 2);
+        d.crimeTheft?.();
+        d.spawnCityGuards?.(true);
+      } else d.say?.(theftUnheardText(), 2);
+    }
+    if (open && t) close();
+    else if (open) render();
+  });
+}
+
 function runSteal() {
   const items = stealTargets();
   if (!items.length || deps.stealRefusal?.()) return;   // AUDIT MERCHANT-YARDS Y1
+  // where the server counts Pickpocket it rolls the theft too, and its answer is acted out
+  if (theftServed(items)) return askedSteal(items);
   const ctx = deps.priceCtx?.() ?? {};
   const out = shopliftAttempt({ basket: items, pickpocketSkill: deps.pickpocketSkill?.() ?? 0, shopQuality: ctx.quality ?? 0 });
   deps.tallyPickpocket?.(1);
@@ -606,7 +650,25 @@ function castIdentifySpell() {
   render();
 }
 
+/**
+ * A paid repair or identification the realm judges (counterServiceAsk.js): the deal is the acts' page half, run with
+ * the hooks of the window that asked on each yes, and the coins clink once the last is kept. @param {number} price
+ */
+function askedService(price) {
+  const d = deps;
+  const m = mode;
+  void askService(d.entity, m, [...stagedForCost()], price, d.priceCtx?.() ?? {}, (lot, g) => d.commit?.(m, lot, g, null)).then((out) => {
+    if (!out.ok) {
+      if (out.text) d.say?.(out.text, 2);
+      return;
+    }
+    audio.playOneShot(SOUND.GoldPieces, 1);
+    if (deps === d) render();
+  });
+}
+
 function confirmTrade(price) {
+  if (serviceServed(mode)) return askedService(price);
   const isSelling = selling();
   const proceeds = isSelling ? sellProceeds(price, deps.weight?.() ?? {}) : null;
   const refused = deps.commit?.(mode, [...stagedForCost()], price, proceeds) === false;
@@ -734,6 +796,7 @@ function dismissBox(yes) {
 
 function close() {
   hideItemHover();   // SHOP-HOVER: a card never outlives the row it was for
+  shuts += 1;
   // OnPop's ClearSelectedItems (nativeTrade.js's own `_close`): every
   // exit from this screen puts back whatever is still staged. `onExit`
   // is ui/tradeDoor.js's own teardown - the host's `hooks.onClose` is

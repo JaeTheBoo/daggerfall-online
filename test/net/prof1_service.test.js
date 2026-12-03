@@ -229,10 +229,13 @@ test('PROF1 service: withdraw to pack - bought units first, own kept for writs; 
   s.give(mac, 'p1:19', 'own', 5);
   const body = { character: mac.character, material: 'p1:19', qty: 3, rid: rid() };
   const r = await s.call('/v1/stores/withdraw', body, mac.secret);
-  assert.deepEqual([r.status, r.body], [200, { ok: true, material: 'p1:19', qty: 3, store: { material: 'p1:19', own: 4, bought: 0 } }]);
+  // the service's signed word for the units goes with the answer (madeWords.js); the rest is the count
+  const { mw, ...told } = r.body;
+  assert.match(mw, /^m1\./);
+  assert.deepEqual([r.status, told], [200, { ok: true, material: 'p1:19', qty: 3, store: { material: 'p1:19', own: 4, bought: 0 } }]);
   assert.deepEqual(s.stores(mac, 'p1:19'), [['own', 4]], 'the bought row spent and gone');
   const again = await s.call('/v1/stores/withdraw', body, mac.secret);
-  assert.deepEqual(again.body, { ok: true, repeat: true, material: 'p1:19', qty: 3, store: { material: 'p1:19', own: 4, bought: 0 } });
+  assert.deepEqual(again.body, { ok: true, repeat: true, material: 'p1:19', qty: 3, store: { material: 'p1:19', own: 4, bought: 0 }, mw }, 'the repeat is answered the same word');
   assert.deepEqual((await s.call('/v1/stores/withdraw', { ...body, rid: rid(), qty: 5 }, mac.secret)).body, { error: 'stores-short' });
   assert.deepEqual((await s.call('/v1/stores/withdraw', { ...body, rid: rid(), material: 'p1:21' }, mac.secret)).body, { error: 'bad-material' }, 'Black Rose is a southern plant only');
   assert.deepEqual((await s.call('/v1/stores/withdraw', { ...body, rid: rid(), qty: 201 }, mac.secret)).body, { error: 'bad-qty' });

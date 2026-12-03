@@ -277,8 +277,8 @@
   {
     "name": "ATACT-B5-whole-step",
     "file": "src/ai/cover.js",
-    "old": "  return { stop: Infinity, advance: stepLen > 1e-9 ? Math.min(1, (cov - radius) / stepLen) : 1 };",
-    "new": "  return { stop: cov, advance: 1 };",
+    "old": "  return stepAt(out, Infinity, stepLen > 1e-9 ? Math.min(1, (cov - radius) / stepLen) : 1);",
+    "new": "  return stepAt(out, cov, 1);",
     "tests": [
       "test/scenes/audittact.test.js"
     ]

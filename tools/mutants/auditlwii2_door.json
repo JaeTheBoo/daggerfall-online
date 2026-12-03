@@ -355,7 +355,7 @@
   {
     "name": "AUDITLWII2-P4-LW11P-wire-pay",
     "file": "src/scenes/world.js",
-    "old": "    pay: (gold) => addGoldPieces(playerEntity, gold),",
+    "old": "    pay: (gold, from = 'contract') => addGoldPieces(playerEntity, gold, from),",
     "new": "    pay: () => {},",
     "tests": [
       "test/systems/livingWorld/auditlwii2_door.test.js"
@@ -366,8 +366,8 @@
   {
     "name": "AUDITLWII2-P4-LW11P-wire-level",
     "file": "src/scenes/world.js",
-    "old": "    level: () => playerEntity.level ?? 1,\n    pay: (gold) => addGoldPieces(playerEntity, gold),",
-    "new": "    level: () => 1,\n    pay: (gold) => addGoldPieces(playerEntity, gold),",
+    "old": "    level: () => playerEntity.level ?? 1,\n    pay: (gold, from = 'contract') => addGoldPieces(playerEntity, gold, from),",
+    "new": "    level: () => 1,\n    pay: (gold, from = 'contract') => addGoldPieces(playerEntity, gold, from),",
     "tests": [
       "test/systems/livingWorld/auditlwii2_door.test.js"
     ],

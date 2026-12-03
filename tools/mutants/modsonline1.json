@@ -156,7 +156,7 @@
   {
     "name": "the-ruleset-frees-intensive-training",
     "file": "src/systems/online/onlineLane.js",
-    "old": "    'RefinedTraining.intensiveTraining': false,\n  }),",
+    "old": "    'RefinedTraining.intensiveTraining': true,\n  }),",
     "new": "  }),",
     "tests": [
       "test/systems/modsonline.test.js"

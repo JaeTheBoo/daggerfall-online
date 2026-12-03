@@ -40,7 +40,7 @@
 //     a receipt, the newest of its kind, EG_RC_KEEP at most, each for its own life) until its account says the service
 //     has counted it (`{k:'claimed', b, q, w}`) - handed to every hello meanwhile, so a member offline at the end has
 //     theirs when they come back.
-//   THE FORCE VOID - a `force` relay deploy stamps the Worker (`EG_VOID_BEFORE`, ms - .github/workflows/relay-deploy.yml):
+//   THE FORCE VOID - a `force` relay restart stamps the Worker (`EG_VOID_BEFORE`, ms - infra/realm/realm-stack.sh):
 //     a room woken under it whose breach opened before the stamp ends it as a void, the law pin's way (egResume).
 //   THE TICK (section 22, THE COST) - a breach's beat is BRAIN_TICK_MS (EG_BEAT_TRIAL_MS) only while a trial runs with
 //     its company in the room, EG_BEAT_SLOW_MS otherwise (never past the stage's own deadline, so no stage ends late),
@@ -62,7 +62,7 @@ export const EG_INSTANT_SLACK_MS = 60_000;
  *  the other still draws a breach's own halls. */
 export const EG_LAW_KEEP_DAYS = 7;
 /** THE LAWS THIS BUILD DRAWS: spec law -> the day it became the law (net/eliteGates/egLaw.js EG_SPEC is always one). One line, read
- *  by the relay deploy's drain step (.github/workflows/relay-deploy.yml). EG-ZC: law 5 (the last fragments - the Cooling
+ *  by the relay restart's drain (infra/realm/relay-hold.sh). EG-ZC: law 5 (the last fragments - the Cooling
  *  Slag, the shafts) beside law 4, kept EG_LAW_KEEP_DAYS with its generator (net/eliteGates/egLaw.js egHallOf's `law`). AUDIT EG III:
  *  law 6 (the span decrees on every span - net/eliteGates/egLaw.js EG_DECREE_LAW) beside laws 4 and 5, each kept its days. EG-HERO-LAY:
  *  law 7 (the heroes laid - net/eliteGates/egLaw.js EG_HERO_LAW) beside laws 4, 5 and 6, each kept its days. AUDIT EG V: law 8 (the ways

@@ -809,6 +809,24 @@ export function breakSpots(site, led) {
   return [];
 }
 /**
+ * Whether a blow on piece `hit.j` of kind `hit.r` from `ctx.pose` is one foldDelveHit would judge, whatever its number:
+ * a member of the party in the ward, the piece standing in a phase it breaks in, a swing within reach of its body.
+ * Asked before the game server rolls a blow, so a blow the site refuses is never rolled. Pure.
+ * @param {DelveLedger} led @param {DelveSite} site @param {string} acct @param {{ j: number, r: number }} hit
+ * @param {{ party: boolean, inWard: boolean, pose: number[]|null }} ctx
+ */
+export function delvePieceReaches(led, site, acct, hit, ctx) {
+  const pose = ctx.pose;
+  if (led.p === DP.won || !ctx.party || !led.a[acct] || !ctx.inWard || !posed(pose)) return false;
+  if (!((led.kind === 'wellsprings' && led.p === DP.spring) || (led.kind === 'seals' && led.p === DP.work)))
+    return false;
+  const q = Number.isInteger(hit.j) ? breakSpots(site, led)[hit.j] : null;
+  if (!q || !(led.hp[hit.j] > 0)) return false;
+  const body = led.kind === 'seals' ? SEAL_R : SPRING_R;
+  return hit.r !== HIT_KINDS.Melee || Math.hypot(pose[0] - q[0], pose[2] - q[2]) - body <= MELEE_REACH + POSE_SLACK;
+}
+
+/**
  * ONE BLOW ON A PIECE, from a member of the party (`ctx.party`) standing at `ctx.pose` in the ward: `hit.j` the piece,
  * `hit.d` the damage its screen counted, `hit.r` the blow's kind (net/gate/gateBrain.js HIT_KINDS), `hit.q` its sequence.
  * Dagon's crystals' caps (applyCrystalHit): the member's hand and purse (spendBlow, spendPurse), a swing within reach of
@@ -988,3 +1006,47 @@ export const delveState = (led, nowMs) => ({
 /** The account carrying the Brazier Rite's flame or Weighing's weight `j` (-1 the flame), or '' - the room says it by peer. */
 export const delveCarrier = (led, j = -1) =>
   j < 0 ? (led.fl === FLAME.carried ? led.fc : '') : led.wt[j]?.s === WEIGHT.carried ? led.wt[j].by : '';
+
+/** A site's foe as the game server tells its kill (net/eventKillLaw.js): `dv.<plan>.<site>.<wave>.<layer>`, the wave
+ *  it was stood for (0 for the captain and a foe of no wave) and the layer of the room its page stands in. */
+export const DELVE_KILL_TAG_RE = /^dv\.(\d{1,10})\.(\d{1,4})\.(\d{1,3})\.(\d)$/;
+/** The tag of a foe of plan `h`'s site `i`, stood for wave `w` by a page in layer `ly`. */
+export const delveKillTag = (h, i, w, ly) => `dv.${h}.${i}.${Math.max(0, w | 0)}.${Math.max(0, ly | 0)}`;
+/** The site, the wave and the layer a kill's tag names, or null. @param {unknown} tag */
+export function delveOfKillTag(tag) {
+  const m = typeof tag === 'string' ? DELVE_KILL_TAG_RE.exec(tag) : null;
+  return m ? { h: +m[1], i: +m[2], w: +m[3], ly: +m[4] } : null;
+}
+/** The events that end an attempt, as its room reads them. */
+export const DELVE_ENDS = ENDS;
+
+/**
+ * A game server's kill of a site's foe where its kills alone are credited (server/src/delveKills.js): a death of the
+ * standing wave it was stood for, as far as the wave's size; the captain's fall, which its page names (`chief`), kept
+ * (`sc`) and winning once the captain has stood HOLD_CAPTAIN_MIN_MS - the machine's next word wins one that fell
+ * sooner. Answers the events and whether the ledger moved. Pure but for the ledger.
+ * @param {DelveLedger & { sc?: number }} led @param {number} w @param {boolean} chief @param {number} nowMs
+ */
+export function foldDelveKill(led, w, chief, nowMs) {
+  if (led.p === DP.won) return { ev: [], moved: false };
+  const ev = stepDelve(led, nowMs);
+  let moved = ev.length > 0;
+  if (led.p === DP.won || ev.some((e) => ENDS.includes(e.k))) return { ev, moved };
+  if (!chief && led.p === DP.wave && w === led.w && led.kn < led.wz) {
+    led.kn++;
+    moved = true;
+  }
+  if (chief && led.p === DP.captain && led.sc !== 1) {
+    led.sc = 1;
+    moved = true;
+  }
+  if (chief && led.p === DP.captain && led.ec - led.cs >= HOLD_CAPTAIN_MIN_MS) {
+    win(led, nowMs, ev);
+    moved = true;
+  }
+  return { ev, moved };
+}
+
+/** A word as its site hears it where the game server's kills are credited: a wave's deaths are the kills', and the
+ *  captain fell only if the server saw it fall (`sc`). @param {any} w @param {any} led */
+export const delveWordUnderServer = (w, led) => ({ ...w, kn: 0, cf: led?.sc === 1 ? 1 : 0 });

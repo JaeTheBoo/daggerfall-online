@@ -66,8 +66,9 @@ import { INTERIOR_ELEMENT_NAMES } from '../systems/automap/automapModel.js';   /
 // markers, which is the member DFU puts them in.
 import { BUILDING_TYPES } from '../world/buildingNames.js';
 import { THIEVES_GUILD_FACTION_ID, DARK_BROTHERHOOD_FACTION_ID } from '../systems/crimeGuilds.js';   // FactionFile.cs:91/:135
-import { rollLootRarity, pileSource, INTERIOR_RARITY_TIER, stampWonWeapons } from '../systems/loot/lootRarity.js';   // LR1: a tavern's pile rolls at the town's tier; SIGIL1: its weapons' sigils
-import { generateItems as generateLootItems, addPileLootExtras, DUNGEON_LOOT_KEYS, DROP_ICON_ARCHIVES } from '../systems/loot/loot.js';
+import { DROP_ICON_ARCHIVES } from '../systems/loot/loot.js';
+import { treasurePileItems, treasureHall } from '../systems/loot/pileRolls.js';   // a tavern's pile, the one chain the stock rolls too
+import { stockPile } from '../systems/stockLists.js';
 import { createCoverIndex, isCoverFlat, coverProxy } from '../ai/cover.js';   // TACT1: billboards are cover
 import { flatBodies } from '../world/propBodies.js';   // PROP-BODIES: the solid flats' bodies, beside their cover
 // TACT1: the Enhanced AI switch is ai/cover.js's to read (createCoverIndex's default), not this host's
@@ -116,23 +117,35 @@ import { flatBodies } from '../world/propBodies.js';   // PROP-BODIES: the solid
  */
 export function seedInteriorTreasure({ markers, building, locationType, pool, level, gender, luck = 50 }) {
   if (!markers?.length || !pool) return [];
-  if (!(building?.buildingType === BUILDING_TYPES.Tavern
-    || building?.factionId === THIEVES_GUILD_FACTION_ID
-    || building?.factionId === DARK_BROTHERHOOD_FACTION_ID)) return [];
-  const lootKey = DUNGEON_LOOT_KEYS[locationType] ?? '-';
+  if (!treasureHall(building?.buildingType, building?.factionId)) return [];
   const minted = [];
   markers.forEach((pos, i) => {
     const key = `treasure:${i}`;
-    if (pool.containerSeeded(key)) return;   // the cache already holds this container
+    // where the server stocks the places a page enters, each pile is the character's own copy of the server's roll:
+    // one the cache already holds is brought to what the server says is left of it
+    const source = treasureSource(i, building, locationType);
+    if (pool.containerSeeded(key)) {
+      const had = pool._piles?.find((p) => p.containerKey === key && !p.inactive);
+      if (had) stockPile(source, had.items);
+      return;
+    }
     // LootTables.cs:146-159 - the matrix, then the J..O map/potion/
-    // recipe tail, on the PLAYER's level and gender.
-    // FORAGE3: OnLootSpawned at the LOCATION type's index, which Foraging reads as the dungeon type of that number (Q12);
-    // REALM P0.4: online, the level's gold divided back
-    const items = rollLootRarity(addPileLootExtras(generateLootItems(lootKey, { level, gender }), lootKey, Math.random, { locationIndex: locationType, luck, level }), pileSource(INTERIOR_RARITY_TIER), { luck, level });   // LR1
-    stampWonWeapons(items, 1);   // SIGIL1: a pile found online, its weapons' sigils rolled at the mint
+    // recipe tail, on the PLAYER's level and gender (systems/loot/pileRolls.js)
+    const items = stockPile(source) ?? treasurePileItems(locationType, { level, gender, luck });
     minted.push(pool.seedPile(items, pos, { archive: DROP_ICON_ARCHIVES.clothing, record: 0 }, key));
   });
   return minted;
+}
+
+/** The stock's source for the treasure pile at marker `i` (net/realm/stockBook.js): the building's type, and the
+ *  location's type and the hall's faction where the page knows them. */
+function treasureSource(i, building, locationType) {
+  const hall = building?.factionId === THIEVES_GUILD_FACTION_ID || building?.factionId === DARK_BROTHERHOOD_FACTION_ID;
+  return {
+    k: 'treasure', i, bt: building?.buildingType,
+    ...(Number.isSafeInteger(locationType) && locationType >= 0 ? { lt: locationType } : {}),
+    ...(hall ? { f: building.factionId } : {}),
+  };
 }
 
 /**
@@ -939,6 +952,7 @@ export async function buildInteriorContext(deps, dfBlock, blockIndex, recordInde
       return staticBatch;
     },
     actions,
+    origin,    // the matrix the room was stood at (the entered building's), or null: the game server judges the room in its frame
     // ROAD-C c2/S9: the window's model + the live record.
     automapModel,
     automapRecord: () => automapRec,

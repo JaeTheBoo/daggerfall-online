@@ -25,11 +25,9 @@
 // ═══════════════════════════════════════════════════════════════════
 import { ImgFile } from '../formats/imgFile.js';
 import { DFPalette } from '../formats/dfPalette.js';
-import { seaIndices } from './provinceMap.js';
+import { seaIndices } from './paletteSea.js';
 import { RACE_TEMPLATES } from '../systems/races.js';
 import { IMPERIAL_ID } from '../world/tamriel/tamrielLand.js';
-import { loadRelief, reliefSource } from '../world/tamriel/tamrielRelief.js';   // TAMRIEL-RELIEF: the heightmap's cells hung on the trace
-import { bootStore, traceKey, keptTrace, keepTrace, loadFits, keptFit, keepFit } from '../world/tamriel/tamrielBootCache.js';   // AUDIT RELEASE R4-4: the boot's continent kept
 
 /** A land piece smaller than this (picture pixels) is a painted word over the sea, not an island. */
 export const SPECK_PX = 12;
@@ -265,6 +263,11 @@ export const paletteReader = (pal) => (i) => [pal.getRed(i), pal.getGreen(i), pa
  * the trace are loaded with it, and the trace carries `fitKeep` for tamrielLand.js fitBayToPicture. No store: as before.
  */
 export async function preloadTamrielTrace({ fetchBytes, palette, relief = true, niben = true, indexedDBRef = globalThis.indexedDB }) {
+  // the relief and the boot's store load with the game's own trace, so a page that only traces (the staff site's map)
+  // never reaches them
+  const { loadRelief, reliefSource } = await import('../world/tamriel/tamrielRelief.js');
+  const bootCache = await import('../world/tamriel/tamrielBootCache.js');
+  const { bootStore, traceKey, keptTrace, keepTrace } = bootCache;
   const pictureBytes = await fetchBytes('TMAP00I0.IMG');
   const picture = new ImgFile();
   picture.load(pictureBytes, 'TMAP00I0.IMG', palette);
@@ -277,17 +280,18 @@ export async function preloadTamrielTrace({ fetchBytes, palette, relief = true, 
   const colors = paletteReader(pal), palBytes = Uint8Array.from({ length: 768 }, (_, k) => colors(Math.floor(k / 3))[k % 3]);
   const key = store ? traceKey({ picture: pictureBytes, picker: pickerBytes, palette: palBytes, relief: relief ? await reliefSource().catch(() => null) : null }) : null;
   const kept = key ? await keptTrace(store, key) : null;
-  if (kept && key) return keepsFits(kept, store, key);
+  if (kept && key) return keepsFits(kept, store, key, bootCache);
   const picker = new ImgFile();
   picker.load(pickerBytes, 'TAMRIEL2.IMG', palette);
   const trace = traceTamrielPicture(picker.getDFBitmap(), picture.getDFBitmap(), paletteReader(pal), { niben });
   if (trace && relief) trace.relief = await loadRelief(trace).catch((e) => { console.warn('[tamriel] the relief did not load; the authored heights stand:', e?.message ?? e); return null; });   // TAMRIEL-RELIEF: the owner's heightmap, laid on this picture (world/tamriel/tamrielRelief.js); AUDIT TESA II G2: its loss its own
   if (!trace || !key) return trace;
   keepTrace(store, key, trace);
-  return keepsFits(trace, store, key);
+  return keepsFits(trace, store, key, bootCache);
 }
-/** AUDIT RELEASE R4-4: a trace with its key, its kept fits loaded and its `fitKeep` for the fit. @param {any} trace @param {any} store @param {string} key */
-async function keepsFits(trace, store, key) {
+/** AUDIT RELEASE R4-4: a trace with its key, its kept fits loaded and its `fitKeep` for the fit.
+ *  @param {any} trace @param {any} store @param {string} key @param {any} bootCache world/tamriel/tamrielBootCache.js, as loaded */
+async function keepsFits(trace, store, key, { loadFits, keptFit, keepFit }) {
   await loadFits(store, key);
   return Object.assign(trace, { cacheKey: key, fitKeep: { get: (/** @type {string} */ p) => keptFit(key, p), keep: (/** @type {string} */ p, /** @type {any} */ f) => keepFit(key, p, f) } });
 }

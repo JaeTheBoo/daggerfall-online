@@ -1,7 +1,7 @@
 [
   {
     "name": "edge-is-a-shore",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/mapLines.js",
     "old": "      if (x + 1 < width && here !== inside(x + 1, y)) segs.push([x + 1, y, x + 1, y + 1]);",
     "new": "      if (here !== (x + 1 < width ? inside(x + 1, y) : false)) segs.push([x + 1, y, x + 1, y + 1]);",
     "tests": [
@@ -10,7 +10,7 @@
   },
   {
     "name": "corner-cut-unbounded",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/mapLines.js",
     "old": "    const t = len === 0 ? 0 : Math.min(0.25, maxCut / len);",
     "new": "    const t = len === 0 ? 0 : 0.25;",
     "tests": [
@@ -19,7 +19,7 @@
   },
   {
     "name": "closed-loop-notched",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/mapLines.js",
     "old": "  const closed = line[0].x === line[line.length - 1].x && line[0].y === line[line.length - 1].y;",
     "new": "  const closed = false;",
     "tests": [
@@ -137,7 +137,7 @@
   },
   {
     "name": "junction-walked-through",
-    "file": "src/ui/ink/inkMap.js",
+    "file": "src/ui/ink/mapLines.js",
     "old": "    while (degree(x, y) === 2) {",
     "new": "    for (;;) {",
     "tests": [

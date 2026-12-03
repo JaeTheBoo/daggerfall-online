@@ -32,6 +32,7 @@ import { cloudsStateUnderMod, dynamicMoonState, dynamicMoonlight } from '../rend
 import { isEnhanced } from '../systems/uiSkin.js';
 import { getPref } from '../systems/uiPrefs.js';   // RA1: the Enhanced pane's sky switch
 import { pageParam } from '../systems/pageQuery.js';   // CLIMB1: `?parkour=off`, the enhanced climb's kill door
+import { askCheckpoint } from '../systems/online/onlineCheckpointClock.js';
 import { isOnlinePage, onlineForcedPref } from '../systems/online/onlineLane.js';   // CLIMB1: online the skin is not asked, and the row is the lane's
 import { madeRuleHere } from '../systems/madeLevel.js';   // EG-PERFECT: the made level's law refuses the running leap on its proven ways
 import { carriedWeight } from '../systems/inventory.js';   // CLIMB2: a heavy pack cuts the enhanced climb's reach
@@ -51,12 +52,13 @@ import { expandRowValues } from '../systems/quest/questMacros.js';   // MACRO-3:
 // box are still this file's - the seam takes them and uses them - so
 // nothing about the old skin is decided in a UI module.
 import { announceSkillRaise, announceMastery, announceSkillMilestone } from '../ui/levelUp/levelNotice.js';
-import { masterSkillsBoxDue, setMasterSkills, MASTER_SKILLS_OFFER_ROWS, MASTER_SKILLS_INFO_ROWS, MASTER_SKILLS_DECLINED_TEXT, MASTER_SKILLS_INTRO_ROWS, nextMasteryChoice, masteryChoiceRows, masterSkill } from '../systems/masterSkills.js';   // SOFTCAP3/4
-import { nextPathChoice, pathChoices, pathChoiceRows, pathsOpenRows, choosePath, pathDeclinedText, pathDeclinedGrowthText } from '../systems/arcanePaths.js';   // SCHOOLS1: the specialisation's one ask - GROWTH4: its words, the Growth tab's where it stands
-import { nextMartialChoice, martialChoices, martialChoiceRows, martialOpenRows, chooseMartialPath, martialDeclinedText, martialDeclinedGrowthText } from '../systems/martialPaths.js';   // MARTIAL1: the martial specialisation's one ask
-import { computeEntityMods } from '../systems/entityMods.js';   // AUDIT SPEC-RESET L1-3: a chosen path's stats now, not at the next round
+import { masterSkillsBoxDue, setMasterSkills, MASTER_SKILLS_OFFER_ROWS, MASTER_SKILLS_INFO_ROWS, MASTER_SKILLS_DECLINED_TEXT, MASTER_SKILLS_INTRO_ROWS, nextMasteryChoice, masteryChoiceRows } from '../systems/masterSkills.js';   // SOFTCAP3/4
+import { nextPathChoice, pathChoices, pathChoiceRows, pathsOpenRows, pathDeclinedText, pathDeclinedGrowthText } from '../systems/arcanePaths.js';   // SCHOOLS1: the specialisation's one ask - GROWTH4: its words, the Growth tab's where it stands
+import { nextMartialChoice, martialChoices, martialChoiceRows, martialOpenRows, martialDeclinedText, martialDeclinedGrowthText } from '../systems/martialPaths.js';   // MARTIAL1: the martial specialisation's one ask
+import { doAct } from '../systems/realmActs.js';   // a mastery or a path, judged by the server where a home holds the character
 import { DOOR_SPELL_TEXT, castBySkeletonKey } from '../systems/mysticism.js';   // X1: the door-spell alert lines; D9: Open.CheckCastByItem
 import { raiseSkills } from '../systems/advancement.js';   // AUDIT 23 (entity-1): the rest-end raise
+import { raiseThroughHome } from '../systems/raiseAct.js';
 import { tickPlayerMinutes, runMagicRoundsFor, worldMinutes, skyMinutes, setWorldMinutes, ownMinutes, advanceOwnMinutes, tickInFlight, MINUTES_PER_DAY, CLASSIC_MINUTES_PER_SECOND, sharedClockOn } from '../systems/worldTick.js';
 import { REST_KIND, REST_TEXT_SURVIVAL, restCost, restHour, stiffen } from '../systems/survival/rest.js';   // SURV4: the rest law - a bed and a fire sleep, the window alone is rough
 import { survivalRules } from '../systems/survival/switch.js';   // SURV-TIERS: the rest's price is the tier's, read at the open
@@ -70,7 +72,7 @@ import { hasSpecialAbility, SPECIAL_ABILITY, healthRecoveryRate, fatigueRecovery
 import { entityImprovedAthleticism } from '../systems/enchantments.js';   // AUDIT 26 F044: the ImprovesTalents fatigue arm   // the rested hour's three rates, one home for every host (V5 + S40, same line from two lanes)
 import { getPreventedRestMessage } from '../systems/rest/restSession.js';
 import { pvpFallSpared, takePvpFallSpare } from '../systems/wild/pvpRules.js';   // PVP-RULES
-import { nightDue, nightRealMinutesLeft, stampNight, runRestNight, topUpRest, sleepShortRest, spendRoomNight, roomNightsLeft, heardNight, REST_CHANNEL_SECONDS, REST_ACT_TEXT, NIGHT_HOURS, openChannelHeal, stepChannelHeal } from '../systems/rest/restAct.js';   // REST1: the rest act online
+import { nightOpen, nightRealMinutesLeft, stampNight, runRestNight, topUpRest, sleepShortRest, spendRoomNight, roomNightsLeft, heardNight, REST_CHANNEL_SECONDS, REST_ACT_TEXT, NIGHT_HOURS, openChannelHeal, stepChannelHeal } from '../systems/rest/restAct.js';   // REST1: the rest act online
 import { registerPreventRestCondition } from '../systems/rest/restSession.js';   // SURV7: the survival rest gate's seam
 import { quietNights } from '../systems/encounters.js';   // CAMP-ROLL: a camp mate's night rolls nothing of mine
 import { carriedRestKind } from '../systems/party/partyRestLaw.js';   // CAMP-ROLL: and is slept at the better of their spot and mine
@@ -1601,7 +1603,14 @@ export function outdoorFogColor(fogSettings, skyClearColor) {
  *  It is DFU's member name instead. */
 export const MASTERY_TEXT_ID = 4020;   // youAreNowAMasterOfTextID (PlayerEntity.cs:1361)
 
-export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, rolls = Math.random,
+// through a home the realm's judge runs the pass, and its answer is shown as the pass shows its own (raiseAct.js)
+export function raisePlayerSkills(entity, opts = {}) {
+  if (raiseThroughHome(entity, (pass) => passPlayerSkills(entity, pass, opts))) return [];
+  return passPlayerSkills(entity, raiseSkills, opts);
+}
+
+/** The pass `pass` (raiseSkills's arguments) run and shown: its lines, boxes and the level-up, then the choices. */
+function passPlayerSkills(entity, pass, { say = () => {}, onLevelUp = null, rolls = Math.random,
   // THE MASTERY BOX (RaiseSkills :1390-1407). `lines` is the host's
   // TEXT.RSC reader (townTalk.lines), `box` its click-anywhere
   // presenter. A host that hands neither still gets the fanfare, the
@@ -1649,7 +1658,7 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
   // lands on top of one, because a single-slot host would lose the window under it (R12's lesson, above)
   let windowed = false;
   const levelUpHook = onLevelUp ? (e) => { windowed = true; return onLevelUp(e); } : null;
-  const raised = raiseSkills(entity, Math.floor(ownMinutes()), rolls, levelUpHook,
+  const raised = pass(entity, Math.floor(ownMinutes()), rolls, levelUpHook,
     (id) => {
       windowed = true;
       // AUDIT LV2 F3: the TEXT.RSC read is a THUNK, so it happens on
@@ -1674,13 +1683,21 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
   // Master Skills explanation above it, so a new master reads the rules and the choice in one box.
   const due = ask && !windowed ? masterSkillsBoxDue(entity) : null;
   const pick = ask && !windowed && due !== 'offer' ? nextMasteryChoice(entity) : null;
+  // a choice is marked asked once it is decided: a Yes the realm kept, or a No. A Yes the realm did not keep is offered
+  // again on a later pass, and its line ends where the No's does, with where to choose it meanwhile.
+  const chose = (/** @type {Promise<any>} */ asked, /** @type {() => void} */ mark, /** @type {string} */ later) => {
+    asked.then((r) => {
+      if (r.ok) { mark(); say(r.text); audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); } else say(`${r.text} ${later}`);
+    });
+  };
   if (pick != null) {
-    (entity.masteryPrompted ??= []).push(pick);
+    const marked = () => { if (!(entity.masteryPrompted ??= []).includes(pick)) entity.masteryPrompted.push(pick); };
+    const later = `You can still master ${SKILL_NAMES[pick]} later in your skill screen.`;
     const intro = due === 'info' ? [...MASTER_SKILLS_INTRO_ROWS] : [];
     if (due === 'info') entity.masterSkillsInfoSeen = true;
     ask([...intro, ...masteryChoiceRows(entity, pick, SKILL_NAMES)],
-      () => { const r = masterSkill(entity, pick, SKILL_NAMES); say(r.text); if (r.ok) audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); },
-      () => say(`You can still master ${SKILL_NAMES[pick]} later in your skill screen.`));
+      () => chose(doAct(entity, 'master', { id: pick }), marked, later),
+      () => { marked(); say(later); });
   } else if (due === 'info') {
     entity.masterSkillsInfoSeen = true;
     ask([...MASTER_SKILLS_INFO_ROWS], null, null, { okOnly: true });
@@ -1699,28 +1716,22 @@ export function raisePlayerSkills(entity, { say = () => {}, onLevelUp = null, ro
     // choice at all
     const path = ask && !windowed ? nextPathChoice(entity) : null;
     if (path) {
-      entity.pathPrompted = true;
+      const marked = () => { entity.pathPrompted = true; };
+      const later = isEnhanced() ? pathDeclinedGrowthText() : pathDeclinedText();
       const open = pathChoices(entity);
-      if (open.length > 1) ask(pathsOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true });   // GROWTH4: the enhanced skin's guide is the Growth tab's
-      else {
-        ask(pathChoiceRows(entity, path.id),
-          () => { const r = choosePath(entity, path.id); say(r.text); if (r.ok) { computeEntityMods(entity); audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); } },
-          () => say(isEnhanced() ? pathDeclinedGrowthText() : pathDeclinedText()));
-      }
+      if (open.length > 1) { marked(); ask(pathsOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true }); }   // the enhanced skin's guide is the Growth tab's
+      else ask(pathChoiceRows(entity, path.id), () => chose(doAct(entity, 'arcanePath', { id: path.id }), marked, later), () => { marked(); say(later); });
     } else {
       // MARTIAL1 (bible/05-Combat/Martial-Specialisations.md section 3): THE MARTIAL SPECIALISATION - two weapon skills
       // mastered and none chosen, the arcane path's own law on a pass that put no other box up: ONE open asked about,
       // SEVERAL named and sent to the skill screen
       const martial = ask && !windowed ? nextMartialChoice(entity) : null;
       if (martial) {
-        entity.martialPrompted = true;
+        const marked = () => { entity.martialPrompted = true; };
+        const later = isEnhanced() ? martialDeclinedGrowthText() : martialDeclinedText();
         const open = martialChoices(entity);
-        if (open.length > 1) ask(martialOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true });
-        else {
-          ask(martialChoiceRows(entity, martial.id),
-            () => { const r = chooseMartialPath(entity, martial.id); say(r.text); if (r.ok) { computeEntityMods(entity); audio.playOneShot(SOUND.ArenaFanfareLevelUp, 1); } },
-            () => say(isEnhanced() ? martialDeclinedGrowthText() : martialDeclinedText()));
-        }
+        if (open.length > 1) { marked(); ask(martialOpenRows(open, { growth: isEnhanced() }), null, null, { okOnly: true }); }
+        else ask(martialChoiceRows(entity, martial.id), () => chose(doAct(entity, 'martialPath', { id: martial.id }), marked, later), () => { marked(); say(later); });
       }
     }
   }
@@ -2629,7 +2640,7 @@ export function createRestDeps(entity, opts = {}) {
         _spot = _place;   // AUDIT REST-PARTY: where the rest was opened - a pressed bed's flag lasts only the press, and a fire spends its fuel through the night
         // REST6: a Sleeping Draught makes a rough night a bed's - its yield, its sleep rate, no stiff morning - and is spent
         // by any rest of DRAUGHT_SPENT_MINUTES under it (AUDIT REST F3: a fire or a tent prices as a bed already)
-        if (_rules && _place === REST_KIND.Rough && draughtTaken(entity) && (!sharedClockOn() || nightDue(entity, ownMinutes()))) { _place = REST_KIND.Bed; _kind = REST_KIND.Bed; _draughtFrom = ownMinutes(); }
+        if (_rules && _place === REST_KIND.Rough && draughtTaken(entity) && (!sharedClockOn() || nightOpen(entity, ownMinutes()))) { _place = REST_KIND.Bed; _kind = REST_KIND.Bed; _draughtFrom = ownMinutes(); }
         _roughCarry = { health: 0, fatigue: 0, magicka: 0 };   // PARTY-REST10: a fresh sleep owes nothing to whatever the last one banked
       }
       // SURV4: rough hours rested are a stiff morning (STIFF_HOURS of speed and agility) on the way out - an interrupted
@@ -2713,7 +2724,7 @@ export function createRestDeps(entity, opts = {}) {
     if (litCandle(entity)) return { point: { kind: 'candle', where: 'candle' }, night: false, meditate: true, channelSeconds: REST_CHANNEL_SECONDS };
     if (!sharedClockOn()) return null;
     const point = out.bedPressed ? { kind: REST_KIND.Bed, where: null } : (restPoint?.() ?? null);   // AUDIT RPT1026 L3: and its point is that bed
-    return { point, night: nightDue(entity, ownMinutes()), channelSeconds: point?.channelSeconds ?? REST_CHANNEL_SECONDS };
+    return { point, night: nightOpen(entity, ownMinutes()), channelSeconds: point?.channelSeconds ?? REST_CHANNEL_SECONDS };
   };
   out.restMeditate = () => {
     const text = meditate(entity);
@@ -2727,7 +2738,8 @@ export function createRestDeps(entity, opts = {}) {
     roomNightsLeft(room, ownMinutes());   // AUDIT REST II P6: an old save's room counts its nights off the hours it has as the night begins
     const spot = carried ? null : _spot;   // AUDIT REST-PARTY: where the night is slept, as the open read it - before the night spends a fire's fuel, and a pressed bed's flag gone with its press
     const { result, hours } = runRestNight(out, { rentedHours });
-    if (hours > 0) stampNight(entity, ownMinutes());
+    // the home takes a night at the checkpoint that carries it, and its held wait runs from there
+    if (hours > 0) { stampNight(entity, ownMinutes()); askCheckpoint(); }
     // AUDIT REST-PARTY A4: a room that runs out mid-night ends a night short of its hours - they keep what they gave, as a
     // broken night does: no top-up, no fuel, no party carried into a whole night for the hour the landlord allowed
     const cut = !!result?.rentExpired && hours < NIGHT_HOURS;
@@ -2745,7 +2757,7 @@ export function createRestDeps(entity, opts = {}) {
   // with its rolls quiet (encounters.js quietNights: only the roller rolls). world.js sleepCarriedNight (a member
   // standing by) and the rest windows' camp wait (restAct.js campNightStep) both run it; the caller closes the rest.
   out.camp = camp;
-  out.restCampNight = (theirs, night = nightDue(entity, ownMinutes())) => {
+  out.restCampNight = (theirs, night = nightOpen(entity, ownMinutes())) => {
     const kind = carriedRestKind(restKind(), theirs);
     let r = null;
     quietNights(() => {

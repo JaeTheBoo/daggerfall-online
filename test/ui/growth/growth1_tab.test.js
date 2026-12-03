@@ -164,7 +164,7 @@ test('GROWTH2 WHAT IT DOES: the passive and the signature in the laws\' own word
   assert.equal(spellLines('nope').length, 0);
 });
 
-test('GROWTH2 CHOOSE: an open path\'s Choose asks in the law\'s own box and commits through the law - permanent; a path not open has none (mutants: the ask the other family\'s; the choice not the law\'s)', () => {
+test('GROWTH2 CHOOSE: an open path\'s Choose asks in the law\'s own box and commits through the law - permanent; a path not open has none (mutants: the ask the other family\'s; the choice not the law\'s)', async () => {
   const e = spellsword({ mastered: [LB, AR, RES], raised: { [ALT]: 100 } });
   assert.equal(masterSkill(e, ALT).ok, true);
   const m = specGuideModel(e);
@@ -173,9 +173,9 @@ test('GROWTH2 CHOOSE: an open path\'s Choose asks in the law\'s own box and comm
   assert.deepEqual(warden.ask(), AP.pathChoiceRows(e, 'warden'));
   const ranger = family(m, 'martial').paths.find((p) => p.id === 'ranger');
   assert.deepEqual(ranger.ask(), MP.martialChoiceRows(e, 'ranger'));
-  assert.deepEqual(warden.choose(), { ok: true, text: 'Specialization chosen: Warden.' });
+  assert.deepEqual(await warden.choose(), { ok: true, text: 'Specialization chosen: Warden.' });
   assert.equal(e.arcanePath, 'warden');
-  assert.equal(family(specGuideModel(e), 'arcane').paths.find((p) => p.id === 'trickster').choose().ok, false, 'the law refuses a second');
+  assert.equal((await family(specGuideModel(e), 'arcane').paths.find((p) => p.id === 'trickster').choose()).ok, false, 'the law refuses a second');
 });
 
 // ── AUDIT GROWTH lane 1: the law and the model (bible/01-Overview/audits/Audit-Growth.md) ──────────────────────────
@@ -591,8 +591,9 @@ test('GROWTH4 THE ONE ASK\'S WORDS: on the enhanced skin the No and the several-
   assert.equal(MP.martialOpenRows([MP.MARTIAL_BY_ID.ranger]).at(-2), 'Choose one in your skill screen.');
   assert.equal(MP.martialOpenRows([MP.MARTIAL_BY_ID.ranger]).at(-1), 'Resetting it later costs 200,000 gold.');
   const shared = rd('src/scenes/shared.js');
-  assert.match(shared, /\(\) => say\(isEnhanced\(\) \? pathDeclinedGrowthText\(\) : pathDeclinedText\(\)\)\);/);
-  assert.match(shared, /\(\) => say\(isEnhanced\(\) \? martialDeclinedGrowthText\(\) : martialDeclinedText\(\)\)\);/);
+  // the No says where to choose it, and so does a Yes the realm did not keep
+  assert.match(shared, /const later = isEnhanced\(\) \? pathDeclinedGrowthText\(\) : pathDeclinedText\(\);/);
+  assert.match(shared, /const later = isEnhanced\(\) \? martialDeclinedGrowthText\(\) : martialDeclinedText\(\);/);
   assert.match(shared, /ask\(pathsOpenRows\(open, \{ growth: isEnhanced\(\) \}\), null, null, \{ okOnly: true \}\);/);
   assert.match(shared, /ask\(martialOpenRows\(open, \{ growth: isEnhanced\(\) \}\), null, null, \{ okOnly: true \}\);/);
 });

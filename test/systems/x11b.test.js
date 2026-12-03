@@ -436,10 +436,10 @@ test('DR1 dungeon host: Identify opens the REAL trade window there, not a refusa
   //    is spoken through THIS host's mouth.
   assert.ok(b.includes('return false;'), 'the magicka refusal no longer turns the pass back');
   assert.ok(b.includes('messageBox(notEnoughSpellPointsText())'), 'the magicka refusal is silent');   // BOX-ON-TOP: a box over the window, as DFU's
-  assert.ok(b.includes('identifySpellPass(staged, chance, Math.random)'), 'the per-item roll is gone');
-  assert.ok(b.includes('for (const it of pass.identified) it.isIdentified = true;'), 'nothing is identified');
+  // the pass is identifyAsk.js's: the game server's roll where it holds the cast, else identifySpellPass here
+  assert.ok(b.includes('identifyCast(staged, chance)'), 'the per-item roll is gone');
   assert.ok(b.includes('if (pass.spendMagicka)'), 'the magicka is spent unconditionally');
-  assert.ok(b.includes('hudText.add(identifiedTallyText(pass.successCount, pass.total))'), 'the "N of M" tally is gone');
+  assert.ok(b.includes('if (pass.said) hudText.add(identifiedTallyText(pass.successCount, pass.total))'), 'the "N of M" tally is gone');
   // 4. ...and the SEAM the cast engine dispatches into actually mounts it.
   const arm = s.slice(s.indexOf('onIdentify: ({ chance, refund } = {}) => {'), s.indexOf('onDispelMagic:'));
   // DISC10-E L3 re-aim: built first - the trade door answers null for a transformed lycanthrope (it has said so) -

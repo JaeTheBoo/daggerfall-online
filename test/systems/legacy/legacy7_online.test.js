@@ -101,11 +101,11 @@ function world({ model = MODELS.bloodline, tomb = true } = {}) {
   _resetModSaveData();
   _resetModSettings();
   const storage = mem(), tab = mem();
-  const w = { said: [], booted: [], tombs: 0, saveOk: true, online: true, storage, tab, stored: 0, tombAnswer: tomb };
+  const w = { said: [], booted: [], tombs: 0, saveOk: true, online: true, on: true, storage, tab, stored: 0, tombAnswer: tomb };
   w.e = ent('r-ysolde');
   w.host = createLegacyHost({
     get entity() { return w.e; },
-    storage: () => storage, tab: () => tab, on: () => true, online: () => w.online, now: () => 100, own: () => 0,
+    storage: () => storage, tab: () => tab, on: () => w.on, online: () => w.online, now: () => 100, own: () => 0,
     here: () => ({ pixel: { x: 10, y: 20 }, region: 'Daggerfall', mode: 'exterior', loc: 'Gothway Garden', locationType: LOCATION_TYPES.TownCity, mapId: 5001 }),
     town: (h) => ({ region: h.region, loc: h.loc, mapId: h.mapId }), nearestTown: () => ({ region: 'Daggerfall', loc: 'Gothway Garden' }),
     gold: () => 1000, say: (l) => w.said.push(l), boot: (s) => w.booted.push(s), search: () => '?online&realm=r-ysolde&load',
@@ -221,6 +221,27 @@ test('LEGACY7 the realm names the character: the person rebound to the realm\'s 
   assert.equal(await v.host.onBorn(), false);
   assert.ok(v.said.includes(LEGACY_TEXT.notBorn(personOf(v.host.family, vid).given)));
   assert.ok(readBirth(v.tab, vid), 'the handoff waits');
+});
+
+test('LEGACY7 a carry-on with Project Legacy off is a birth into the line: the realm character is made as the person borne, never as no one', async () => {
+  const w = world();
+  const line = w.host.family.id;
+  assert.deepEqual(w.host.realmMember(), { lineage: line, person: w.host.current().id }, 'on: the member played');
+  w.host.deathOutcome();
+  w.host.succeed({ newborn: true });
+  await tick();
+  const id = w.host.current().id;
+  w.on = false;
+  assert.equal(w.host.realmMember(), null, 'off, with no birth: a character of no line');
+  assert.ok(w.host.takeBorn(id), 'the waiting birth carried on, the switch off');
+  assert.deepEqual(w.host.realmMember(), { lineage: line, person: id }, 'off: the person borne');
+  w.e = ent('rheir', 'Ilse Hlaalu');
+  assert.equal(await w.host.onBorn(), true);
+  assert.equal(w.host.realmMember(), null, 'born: the switch decides again');
+  const make = hostText('src/scenes/world.js');
+  const door = make.slice(make.indexOf('async function realmCreateLegacy(io) {'), make.indexOf('made = await realmCreate(io,'));
+  assert.match(door, /const born = legacyHost\?\.realmMember\(\) \?\? null;/, 'the birth door asks the host');
+  assert.doesNotMatch(door, /legacyOn\(\)/, 'never the switch alone');
 });
 
 test('LEGACY7 the chargen\'s question and the birth\'s address: Bloodline open online; an online birth is the realm\'s', () => {

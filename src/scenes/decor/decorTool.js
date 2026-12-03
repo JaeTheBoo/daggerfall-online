@@ -122,6 +122,7 @@ import { plaqueListing, quickLootWheel, wantPlaqueVerbs } from '../../systems/qu
 import { HOTBAR_SLOT_ACTIONS } from '../../systems/inputActions.js';
 import { holdHotbarKeys, coverHotbar, hotbarKeyOf, ensureHotbarSkin } from '../../ui/enhanced/enhancedHotbar.js';
 import { walletReserve } from '../../net/realm/realmGoldLaw.js';   // MARKET-AUDIT: a refusal gives back exactly what the payment took
+import { roomActs, roomPay, roomBack, roomMove, roomDraft } from './decorRoomPay.js';   // a room no online home holds, through a home
 import { drawnFlat } from '../../characters/nudeFlats.js';   // NUDE-DECOR: a nude figure shows its clothed stand-in while Show Nudity is off
 import { t } from '../../systems/textManager.js';
 
@@ -1567,8 +1568,10 @@ export function createDecorTool(deps) {
       const gold = draftGoldNow();
       if (!usesBatch(r)) {
         if ((deps.wallet?.().gold ?? 0) + Math.min(gold, 0) < 0) { deps.say?.(t('decor.tool.short', 'Not enough gold.')); return false; }
-        if (gold < 0) deps.wallet().pay(-gold);
-        if (gold > 0) deps.wallet().credit?.(gold);
+        const lent = roomActs(r) ? await roomDraft(r, d.before, roomPieces(), snapPiece) : null;   // through a home, the record's acts
+        if (lent && !lent.ok) { deps.say?.(lent.text); return false; }
+        if (!lent && gold < 0) deps.wallet().pay(-gold);
+        if (!lent && gold > 0) deps.wallet().credit?.(gold);
         d.before = new Map(roomPieces().map((p) => [p.id, snapPiece(p)]));
         d.moves = [];
         d.owns = pool.ownSnapshot?.() ?? null;
@@ -1774,6 +1777,10 @@ export function createDecorTool(deps) {
         }
         wallet.pay(price);
         if (deps.visit?.() === visit) standRound(p, decorPieceOf(res.data?.piece) ?? piece);
+      } else if (roomActs(r)) {   // through a home the record takes the price and keeps the half that comes back
+        const res = await roomPay(r, [[price, 0]]);
+        if (!res.ok) { p.refused = { text: res.text, at: now() }; return false; }
+        standRound(p, piece);
       } else {
         deps.wallet().pay(price);
         standRound(p, piece);
@@ -1902,7 +1909,9 @@ export function createDecorTool(deps) {
         const act = r.kind === 'home' && (price.pay > 0 || price.refund > 0) ? deps.realm?.() : null;   // REALM P2.2b
         const stood = act ? await writeChangeRealm(r, next, act, price) : await writeChange(r, next);
         if (!stood) return false;
-        if (!act) {
+        const lent = !act && roomActs(r) ? await roomMove(r, was.paid, price) : null;   // through a home, the record's act
+        if (lent && !lent.ok) { deps.say?.(lent.text); return false; }
+        if (!act && !lent) {
           if (price.pay > (deps.wallet?.().gold ?? 0)) {   // the gold went while the service was asked: it stands as it was
             await writeChange(r, was);
             return false;
@@ -1964,6 +1973,8 @@ export function createDecorTool(deps) {
       const res = await pending;
       if (!res?.ok) { restore(); deps.say?.(deps.refusal?.(res?.error) ?? 'The piece could not be removed.'); return false; }
     } else {
+      const lent = roomActs(r) ? await roomBack(r.row, decorRefund(paid)) : null;   // through a home, what the record holds
+      if (lent && !lent.ok) { deps.say?.(lent.text); return false; }
       if (r.kind === 'home') {
         const pending = deps.homeDecor?.remove?.({ mapId: r.mapId, buildingKey: r.buildingKey, character: deps.character?.(), id: piece.id });
         if (deps.visit?.() === visit) pool.remove(piece.id);
@@ -1973,7 +1984,8 @@ export function createDecorTool(deps) {
         toGuild = r.hall ? Math.max(0, Number(res.data?.treasury) || 0) : 0;
       } else pool.remove(piece.id);
       back = r.hall ? 0 : decorRefund(paid);   // AUDIT GUILD1d A4: a hall's half is the treasury's, never the purse's
-      if (back > 0) deps.wallet?.().credit?.(back);
+      if (lent) back = lent.gold;   // the record's own, given as it answered
+      else if (back > 0) deps.wallet?.().credit?.(back);
     }
     if (decorIsDoor(piece)) forgetRooms();   // HOME-DOORS: its doorway open again, the rooms either side one
     deps.say?.(toGuild > 0 ? `${entryOf(piece).name} removed. ${toGuild} gold back to the guild's treasury.` : `${entryOf(piece).name} removed. ${back} gold back.`);
@@ -2167,7 +2179,9 @@ export function createDecorTool(deps) {
       deps.say?.(DECOR_STATION_GOLD_WENT);
       return false;
     }
-    if (!act && fee > 0) deps.wallet().pay(fee);
+    const lent = !act && fee > 0 && roomActs(r) ? await roomPay(r, [[cur.paid ?? 0, cur.paid ?? 0, want]]) : null;   // through a home
+    if (lent && !lent.ok) { deps.say?.(lent.text); return false; }
+    if (!act && !lent && fee > 0) deps.wallet().pay(fee);
     if (deps.visit?.() === visit) pool.put(stood);
     const name = entryOf(cur).name ?? 'The piece';
     deps.say?.(want ? `${name}: ${DECOR_STATION_NAMES[want]}.` : `${name} is no longer a station.`);

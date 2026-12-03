@@ -66,7 +66,7 @@ export const TIER_FLOORS = Object.freeze({
  *  (REWARD-7) - TIER_FLOORS is the one constant to move (record 5.2), so the ladder itself is not cut here. */
 const RUNGS = Object.freeze(['magic', 'rare', 'legendary']);
 /** The weapon skills a fitted weapon is chosen by (DFU's Skills for the five weapon kinds). */
-export const WEAPON_SKILLS = Object.freeze([SKILLS.ShortBlade, SKILLS.LongBlade, SKILLS.Axe, SKILLS.BluntWeapon, SKILLS.Archery]);
+const WEAPON_SKILLS = Object.freeze([SKILLS.ShortBlade, SKILLS.LongBlade, SKILLS.Axe, SKILLS.BluntWeapon, SKILLS.Archery]);
 
 if (PAY_NAMES.some((p) => !PAY_PROFILES[p]) || Object.keys(PAY_PROFILES).some((p) => !PAY_NAMES.includes(p))) {
   throw new Error('qlRewards: PAY_PROFILES and qlSheets.PAY_NAMES name different pays');

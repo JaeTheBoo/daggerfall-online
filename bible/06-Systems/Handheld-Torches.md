@@ -40,6 +40,10 @@ step, bounces off walls and lands as a dropped light when slow. A foe struck is 
 a hit DFU's Continuous Damage-Health plus a light and a flame billboard for its duration. The pool is destroyed on every
 transition and saved with the host.
 
+**The item rides its light.** A light set down or thrown from the pack carries its item (`piece`). The item
+burns as the light does, rides the save, and is the one handed back. A light stood again from a save burns no
+longer than its item has left.
+
 **The lantern at the waist** (`Handling.LanternsAtWaist`, on by default). A lit lantern hangs at the right hip instead
 of in a hand (`src/systems/playerTorch.js` `lanternAtWaist`, `LANTERN_HIP`): the hand law passes it by, the ignite key
 with no hand free reaches it, a throw leaves it lit, and no hand frames draw it. It swings on two damped pendulums from

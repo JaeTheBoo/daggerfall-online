@@ -300,7 +300,7 @@ test('GOLD-MARKET wiring: the host gives the market book the realm act over the 
   assert.match(w, /const realmWallet = realmSession \? \(region\) => \{/);
   // MARKET-AUDIT (PIN MOVED: `deductGold`, its refusal's `credit` the whole cost as coins): the pay answers the undo of exactly
   // what it took - the purse's coins, a letter's value, the bank's gold
-  assert.match(w, /pay: \(n\) => payUndoable\(playerEntity, n, account\),\n\s+credit: \(n\) => addGold\(playerEntity, n\),/);
+  assert.match(w, /pay: \(n\) => payUndoable\(playerEntity, n, account\),\n\s+credit: \(n\) => addGold\(playerEntity, n, 'told'\),/);
   assert.match(src('src/net/accountClient.js'), /gold: \(req\) => post\('\/v1\/market\/gold', req\),/);
   assert.match(src('server-account/src/index.js'), /'\/v1\/market\/gold': \(\) => marketGoldCollect\(mctx, who\.player, env, body\),/);
   assert.match(src('server-account/src/index.js'), /'\/v1\/market\/buy': \(\) => marketBuy\(mctx, who\.player, env, body\),/);

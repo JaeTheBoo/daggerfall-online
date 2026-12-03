@@ -119,8 +119,8 @@ export function blowPhase(b, now) {
   return { t: 1, flash: 1 - after / BLOW_FLASH };
 }
 
-/** The live blows, by foe: the brain winds them up, the ground draws them. */
-const _live = new Map();
+/** The live blows, by foe: the brain winds them up, the ground draws them. A room of the game server swaps in its own. */
+let _live = new Map();
 export function liveBlows() {
   return _live;
 }
@@ -132,7 +132,7 @@ export function setLiveBlow(ai, b) {
  *  white, cracked flash going out over BLOW_SHATTER, never a landing's look (which is white-hot and whole). */
 export const BLOW_SHATTER = 0.25;
 /** The shattering marks: `{ blow, at }`, drawn until BLOW_SHATTER past `at`. */
-const _shards = [];
+let _shards = [];
 /** `ai`'s live wind-up broken by a blow on its poise: no longer live (setLiveBlow's null) and shattering from `now`. A
  *  cut feint or a blow at or past its landing has no mark to break. */
 export function shatterBlow(ai, now) {
@@ -200,6 +200,29 @@ export function offsetBlows(offset) {
 export function resetBlows() {
   _live.clear();
   _shards.length = 0;
+}
+/** Each room's own live blows and shattering marks, gone with the room. */
+const _rooms = new WeakMap();
+/**
+ * Runs `fn` with the live blows and the shattering marks swapped for `room`'s own. The game server steps many rooms on
+ * one thread, and their places overlap: a wind-up in one room is near no body in another, and a dropped room's foes
+ * are held by nothing here. With no room, the one set every client keeps.
+ * @template T @param {object | null} room @param {() => T} fn @returns {T}
+ */
+export function withBlowRoom(room, fn) {
+  if (room == null) return fn();
+  let own = _rooms.get(room);
+  if (!own) _rooms.set(room, (own = { live: new Map(), shards: [] }));
+  const live = _live;
+  const shards = _shards;
+  _live = own.live;
+  _shards = own.shards;
+  try {
+    return fn();
+  } finally {
+    _live = live;
+    _shards = shards;
+  }
 }
 
 /**

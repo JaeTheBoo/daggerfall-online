@@ -63,6 +63,7 @@ import { aabbOutside } from './frustum.js';   // SHADOW-REACH: a host's box agai
 import { getPref } from '../systems/uiPrefs.js';
 import { AIR_TUNING } from './airPass.js';   // FLICKER-FIX: the calmer eye
 import { pageParam } from '../systems/pageQuery.js';   // PERF-URL: the page's query, parsed once a search
+import { createRate, RATE_HZ } from '../systems/frameRates.js';
 import { BAYER_GLSL, DISSOLVE_GLSL } from './orderedDither.js';   // AUDIT BAY A12: a fading ship's shadow dissolves with her
 import { windfallLawOn, swayShare, windfallLeanMax, windfallAnchorAfterShift } from './windfallSway.js';   // WINDFALL1: the flora's lean while Windfall's law stands
 import { SKIN_PALETTE_UNIT } from './skinPalette.js';   // MWNPC16: a skinned body's palette, read where the lit draw reads it
@@ -86,6 +87,15 @@ export const SHADOW_CASTER_TABLE = 48;
  *  not. */
 export const SHADOW_FAR_CASCADE_EVERY = 2;
 export const SHADOW_FAR_CASTER_EVERY = 3;
+/** Under Steady shadows the far cascade (the town past the street) is drawn once in this many frames, its map kept
+ *  with its matrix between. It is drawn at once when the eye has gone SHADOW_FAR_HOLD_MOVE from where the map was
+ *  drawn (times the cascades' scale: the map's box stands 24 units past the last point read from it) or the sun has
+ *  turned past SHADOW_FAR_HOLD_TURN, or a caster has come into the map's box or gone from it. A mover past the street
+ *  lags its far shadow by a texel or two; the two near cascades are drawn every frame. 1 draws the far cascade every
+ *  frame too. */
+export const SHADOW_FAR_HOLD_FRAMES = 4;
+export const SHADOW_FAR_HOLD_MOVE = 8;
+export const SHADOW_FAR_HOLD_TURN = 0.002;
 /**
  * PERF-FLICKER (2026-09-19, Mac: "Online mode needs further performance
  * improvements", 51 fps with script at 23.3 ms): THE FLICKER WAS
@@ -350,7 +360,7 @@ export const SHADOW_SWAY_EVERY = 4;
  *  shadow map (with dynamic shadows) for the lo map (static only) from one frame to the next, and (b) lifts the lo
  *  tier's rebuild budget. Costs GPU time; turn off Settings > Features > Steady shadows (or from the console,
  *  window.__DF_SHADOW_TUNING.override = false; null hands it back to the row) to get EL8's schedule back. */
-export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, sunReach: false, moverHold: true, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true };
+export const SHADOW_TUNING = { steady: true, override: null, debug: false, debugForce: null, selfLamps: null, calmForce: null, sunReach: true, moverHold: true, facePrepass: true, sunPrepass: true, volumeMemo: true, moverDirect: true, loUnread: true };
 // LIGHT-ID: `moverDirect` false draws a light that moved through its static cache, as before (every slot the cached
 // path), and `loUnread` false draws the lo map of a light that holds a 512 slot, as DISC15 first did - the pins' oracles
 // and an A/B's off arms (window.__DF_SHADOW_TUNING.moverDirect = false). Neither changes a map: the same casters reach the
@@ -374,6 +384,26 @@ export const SHADOW_TUNING = { steady: true, override: null, debug: false, debug
  *  `selfLamps` (console: window.__DF_SHADOW_TUNING.selfLamps = 12) puts FLICKER-FIX's every-lamp card back to compare;
  *  null is SHADOW_SELF_LAMPS. */
 export const SHADOW_SELF_LAMPS = 2;
+/** The far cascade's hold in frames, for the console: null is SHADOW_FAR_HOLD_FRAMES, 1 draws it every frame. */
+/** @type {any} */ (SHADOW_TUNING).farHold = null;
+/** The lanterns' walks ask an item of each lantern only when it stands in the box about them all (false: every item of
+ *  every lantern, the tests' oracle and an A/B's off arm). */
+/** @type {any} */ (SHADOW_TUNING).casterBox = true;
+/** A lantern whose light reaches nothing the frame's camera sees is left as it stands: its maps are read by no pixel
+ *  of the frame, so its signature, its candidates and its movers are not asked until its light is in view again
+ *  (false: every lantern every frame, the tests' oracle and an A/B's off arm). */
+/** @type {any} */ (SHADOW_TUNING).unseenSleep = true;
+/** How far past its shadow's far a lantern's light is taken to reach, for that test: its range is under its far. */
+export const SHADOW_UNSEEN_MARGIN = 1;
+/** How far past the lanterns' box an item must stand to be left out: float rounding is far under it, and an item kept
+ *  is only asked as before. */
+export const CASTER_BOX_MARGIN = 1e-3;
+/** Does a sphere at (x, y, z) reaching `reach` stand wholly past `box` [x0, y0, z0, x1, y1, z1] on some axis? Never for
+ *  a NaN anywhere or a centre off at infinity: the tests the box stands before keep those, each by its own law. */
+export const pastCasterBox = (box, x, y, z, reach) => {
+  const m = reach + CASTER_BOX_MARGIN;
+  return (x - box[3] > m || box[0] - x > m || y - box[4] > m || box[1] - y > m || z - box[5] > m || box[2] - z > m) && x - x === 0 && y - y === 0 && z - z === 0;
+};
 if (typeof window !== 'undefined') /** @type {any} */ (window).__DF_SHADOW_TUNING = SHADOW_TUNING;   // FLICKER-FIX: set `override` live to compare
 /** WIND3's lean at a flat's crown, world units: the shader's push at top = 1 and the gust's peak (renderer.js BB_VS). */
 export const swayLean = (wl, sway, h) => wl * 1.3 * 0.0015 * sway * h;
@@ -499,6 +529,12 @@ const identityOf = (obj) => {
   return id;
 };
 
+/** How many casters a cascade's candidate list holds: its records, and the flats of its flat records. */
+function farSetOf(list) {
+  let flats = 0;
+  for (let j = 0; j < list.n; j++) flats += list.bn[j];
+  return list.n * 65536 + flats;
+}
 const Y_UP = [0, 1, 0];
 const Z_UP = [0, 0, 1];
 const ORIGIN = Object.freeze([0, 0, 0]);
@@ -1223,6 +1259,9 @@ export class ShadowPass {
     this._sunDrawn = new Uint8Array(SHADOW_CASCADES.length);
     this._sunAnchor = new Float64Array([NaN, NaN, NaN]);   // LA-SHADOW1: the texel grid's snapped point (none yet)
     this._sunScaleK = 1;   // AUDIT DEEP R-3: the cascades' scale the maps were last drawn at
+    this._farFrame = -1;   // the frame the far cascade was last drawn on
+    this._farAt = new Float64Array(6);   // the eye it was drawn about, and the sun it was drawn from
+    this._farSet = -1;   // and how many casters it was drawn of
     this.kind = null;
     /** per-frame counts, for a probe */
     this.stats = { records: 0, sunDraws: 0, pointDraws: 0, culled: 0, cascadesDrawn: 0, facesDrawn: 0, staticFaces: 0, dynFaces: 0, moverFaces: 0, blits: 0, cachedSlots: 0, loSlots: 0, loFaces: 0, selfLamps: 0 };   // SC1: the faces split, the blits, the slots served from the cache; DISC15: the lo tier's slots and faces; LIGHT-ID: the faces of lights that moved, drawn whole
@@ -1263,6 +1302,10 @@ export class ShadowPass {
     this._cands = Array.from({ length: SHADOW_POINT_CASTERS }, () => ({ n: 0, hw: 0, rec: new Int32Array(64), bn: new Int32Array(64), bb: [] }));   // AUDIT 637 B4: `hw` the most slots filled since discard
     this._candOf = new Array(SHADOW_POINT_CASTERS).fill(null);
     this._candLim = new Float64Array(5 * SHADOW_POINT_CASTERS);
+    this._casterBox = new Float64Array(6);   // the box about the lanterns a walk asks (pastCasterBox)
+    this._asleep = new Uint8Array(SHADOW_POINT_CASTERS);   // by rank: a lantern left as it stands this frame (unseenSleep)
+    this._camVP = new Float32Array(16); this._camPlanes = new Float32Array(24);   // the frame's camera, for that test
+    this._seenProj = null; this._seenView = null;   // as the renderer said them for the frame about to be rendered (seenBy)
     this._candOpen = new Int32Array(SHADOW_POINT_CASTERS);
     this._candQuads = new Uint8Array(SHADOW_POINT_CASTERS);
     this._candWalked = false;   // AUDIT 637 B3: this frame's walk made (render clears it; _candFor makes it on the first ask)
@@ -1507,6 +1550,42 @@ export class ShadowPass {
       for (let c = 0; c < SHADOW_CASCADES.length; c++) if (sphereInPlanes(this._sunPlanes[c], x, y, z, r)) return true;
     }
     return false;
+  }
+  /** The camera of the frame about to be rendered (its projection and view), said by the renderer before render():
+   *  the lanterns whose light it cannot see are left as they stand for that frame. */
+  seenBy(proj, view) { this._seenProj = proj ?? null; this._seenView = view ?? null; }
+  /** Is the far cascade's map kept this frame: drawn fewer than the hold's frames ago, of as many casters as the frame
+   *  has for it now (`set`, farSetOf: a caster come or gone is drawn at once), about an
+   *  eye this frame's has not left by the hold's move, from a sun not turned past the hold's turn. A NaN answers no. */
+  _farHeld(eye, dir, k, set) {
+    const frames = /** @type {any} */ (SHADOW_TUNING).farHold ?? SHADOW_FAR_HOLD_FRAMES, at = this._farAt;
+    if (!(frames > 1) || !(this.frameNo - this._farFrame < frames) || set !== this._farSet) return false;
+    const dx = eye[0] - at[0], dy = eye[1] - at[1], dz = eye[2] - at[2], move = SHADOW_FAR_HOLD_MOVE * k;
+    if (!(dx * dx + dy * dy + dz * dz < move * move)) return false;
+    const length = Math.hypot(dir[0], dir[1], dir[2]);
+    const tx = dir[0] / length - at[3], ty = dir[1] / length - at[4], tz = dir[2] / length - at[5];
+    return tx * tx + ty * ty + tz * tz < SHADOW_FAR_HOLD_TURN * SHADOW_FAR_HOLD_TURN;
+  }
+  /** farSetOf's count of the far cascade's casters where no candidate lists were made (the sun's pre-pass off): the
+   *  questions its walk asks, so the hold is the same either way. */
+  _farSetWalk(vp) {
+    const planes = spherePlanes(vp, this._sunCandPlanes[SHADOW_CASCADES.length - 1]);
+    let records = 0, flats = 0;
+    for (let i = 0; i < this.count; i++) {
+      const r = this.records[i];
+      if (r.kind !== REC_BB) { if (recordVisible(planes, r)) records++; continue; }
+      let any = false;
+      for (const b of r.batches) if (b && batchVisible(planes, b)) { flats++; any = true; }
+      if (any) records++;
+    }
+    return records * 65536 + flats;
+  }
+  /** The far cascade was drawn this frame: what its hold is measured from. */
+  _farDrawn(eye, dir, set) {
+    const at = this._farAt, length = Math.hypot(dir[0], dir[1], dir[2]);
+    this._farSet = set;
+    at[0] = eye[0]; at[1] = eye[1]; at[2] = eye[2]; at[3] = dir[0] / length; at[4] = dir[1] / length; at[5] = dir[2] / length;
+    this._farFrame = this.frameNo;
   }
   _ensureSunPlanes() {
     if (this._sunPlanesFrame === this.frameNo) return;
@@ -1930,8 +2009,10 @@ export class ShadowPass {
       const last = SHADOW_CASCADES.length - 1;
       this._sunReachOn = this._sunReachFor(f.eye, sunDir, k);   // the near cascades' read reach, for the walk below
       const sunCand = SHADOW_TUNING.sunPrepass !== false ? this._sunCandidates(this._sunVPNew) : null;   // PERF-SUN3
+      const farSet = sunCand ? farSetOf(sunCand[last]) : this._farSetWalk(this._sunVPNew[last]);
       for (let c = 0; c < SHADOW_CASCADES.length; c++) {
         // EL8: the far cascade every other frame (its map keeps its matrix until it is drawn again); a cascade never drawn is drawn now
+        if (c === last && this._sunDrawn[c] && SHADOW_TUNING.steady && this._farHeld(f.eye, sunDir, k, farSet)) continue;   // Steady shadows: the far map kept a few frames
         if (c === last && this._sunDrawn[c] && !SHADOW_TUNING.steady && this.frameNo % SHADOW_FAR_CASCADE_EVERY !== 0) continue;
         this.sunVP[c].set(this._sunVPNew[c]);
         gl.bindFramebuffer(gl.FRAMEBUFFER, this.sunFbos[c]);
@@ -1939,6 +2020,7 @@ export class ShadowPass {
         gl.clear(gl.DEPTH_BUFFER_BIT);
         this.stats.sunDraws += this.replay(f, this.sunVP[c], null, false, SHADOW_CASCADE_MIN_RADIUS_TEXELS * sunTexelWorld(c, k), sunTexelWorld(c, k), REPLAY_ALL, true, sunCand ? sunCand[c] : null);   // F5: the small solids; WEEDS1: and the small SPRITES, which F5's sphere test cannot see casters skipped by the cascade's texel
         this._sunDrawn[c] = 1; this.stats.cascadesDrawn++;
+        if (c === last) this._farDrawn(f.eye, sunDir, farSet);
       }
       for (let c = 0; c < SHADOW_CASCADES.length; c++) { this.sunParams[c] = SHADOW_CASCADES[c] * k; this.sunTexel[c] = sunTexelWorld(c, k); this._sunVPFlat.set(this.sunVP[c], c * 16); }
       this.sunParams[3] = 1;
@@ -2002,6 +2084,22 @@ export class ShadowPass {
     this._candWalked = false;
     let anyDyn = false;
     for (let i = 0; i < this.count; i++) if (this.records[i].dynamic) { anyDyn = true; break; }
+    // THE LANTERNS NO PIXEL READS. A lantern lights nothing past its range, so one whose reach stands wholly outside the
+    // frame's camera has its maps read by no pixel of the frame. While its slot holds its own cache from its own place
+    // it is left as it stands - no signature, no candidates, no movers - and asked again the frame its light is seen:
+    // the records still hold every caster in its reach (reaches() names it as before), so its cache is found as it was.
+    // Asked only of a perspective camera (the world's): a frame handed any other matrix reads every lantern.
+    const asleep = this._asleep;
+    const cam = /** @type {any} */ (SHADOW_TUNING).unseenSleep !== false && this.cacheOn && this._seenView && this._seenProj?.[11] === -1 && this._seenProj[15] === 0 && !f.everyLight ? spherePlanes(multiply(this._seenProj, this._seenView, this._camVP), this._camPlanes) : null;
+    this._seenProj = null; this._seenView = null;   // one frame's word
+    this.stats.asleep = 0;
+    for (let rank = 0; rank < casters.length; rank++) {
+      const i = casters[rank], k = slotOf[rank], o = k * 4;
+      const still = cam !== null && this._slotCached[k] === 1 && sl[o + 3] === farOf[rank] && samePlace(sl, o, L, i * 4)
+        && !sphereInPlanes(cam, L[i * 4], L[i * 4 + 1], L[i * 4 + 2], farOf[rank] + SHADOW_UNSEEN_MARGIN);
+      asleep[rank] = still ? 1 : 0;
+      if (still) this.stats.asleep++;
+    }
     if (this.cacheOn && casters.length) {
       // PERF-EXT3: every ranked caster's static signature in ONE walk, before the loop that reads them - with the
       // pos and the shadow's far the loop takes (below), so a signature is the one its own walk would have folded
@@ -2010,6 +2108,7 @@ export class ShadowPass {
         const i = casters[rank];
         cp[rank * 4] = L[i * 4]; cp[rank * 4 + 1] = L[i * 4 + 1]; cp[rank * 4 + 2] = L[i * 4 + 2]; cp[rank * 4 + 3] = farOf[rank];
       }
+      for (let rank = 0; rank < casters.length; rank++) if (asleep[rank]) cp[rank * 4 + 3] = NaN;   // one asleep is touched by nothing: its signature is not read
       this._staticSignatures(cp, casters.length, this._sigOut, !f.everyLight);   // the review: a room drawn whole by the sphere
     }
     let selfN = 0;   // AUDIT FLICKER P2: the card's lamps this frame, held for the next
@@ -2050,6 +2149,7 @@ export class ShadowPass {
       // the same map. Still again, it takes the cached path, which finds no cache of its own and builds one, once.
       // (SHADOW_TUNING.moverDirect false: every slot the cached path, as before - the pins' oracle.)
       const mover = own[rank] === 1 && !samePlace(sl, o, pos, 0) && SHADOW_TUNING.moverDirect !== false;
+      if (asleep[rank]) { /* unseen: its maps and its books stand as they are; the table below still names its slot */ } else
       if (!this.cacheOn || mover) {
         // the old path whole: every caster in range, static or not, into the live layers at the cadence
         if (changed || due || selfMoved) {
@@ -2219,7 +2319,19 @@ export class ShadowPass {
    *  rebuilds for a flat that draws nothing into it, as the base did. A cache compares only its own last answer, so
    *  the question changing at a door is one rebuild, on the frame every cache rebuilds for the room's new records. */
   _staticSignatures(cp, nC, out, quads, anim = false) {
+    if (out === this._sigOut && this._sigsStand(cp, nC, quads)) return;
     for (let k = 0; k < nC; k++) { out[k * 2] = 0; out[k * 2 + 1] = 0; }
+    // The box about every caster's sphere: an item wholly past it touches none of them, so it is asked of none - most
+    // of a frame's flats stand pixels away from every lantern. A far below zero bounds by its size (spheresTouch squares).
+    const box = this._casterBox, boxed = /** @type {any} */ (SHADOW_TUNING).casterBox !== false && nC > 0;
+    if (boxed) {
+      box[0] = box[1] = box[2] = Infinity; box[3] = box[4] = box[5] = -Infinity;
+      for (let k = 0; k < nC; k++) {
+        const far = Math.abs(cp[k * 4 + 3]);
+        if (far !== far) continue;   // a caster that is asked nothing (its far no number) bounds nothing
+        for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], cp[k * 4 + a] - far); box[3 + a] = Math.max(box[3 + a], cp[k * 4 + a] + far); }
+      }
+    }
     for (let i = 0; i < this.count; i++) {
       const r = this.records[i];
       if (r.kind === REC_BB) {
@@ -2227,6 +2339,7 @@ export class ShadowPass {
         for (const b of r.batches) {
           if (!b?.vao || b._dead || (b._shDyn && !(anim && b._shAnim)) || b.noShadow || b.castOnly || b.conceal || b.archive === SHADOW_LIGHT_FLATS || SHADOW_NO_CAST_ARCHIVES.has(b.archive)) continue;   // DISC29-E: `anim` - the lo tier's walk folds a flat animating in place too, by its id and place (a new frame is no rebuild)
           const c = batchSphere(b, this._bSphere);   // AUDIT 68 S16-batch-sphere-dup: the replays' own sphere
+          if (boxed && c && c[3] >= 0 && pastCasterBox(box, c[0], c[1], c[2], c[3])) continue;
           let id = 0, at = 0, rad = -1;
           for (let k = 0; k < nC; k++) {
             const x = cp[k * 4], y = cp[k * 4 + 1], z = cp[k * 4 + 2], far = cp[k * 4 + 3];
@@ -2243,6 +2356,7 @@ export class ShadowPass {
       if (r.dynamic && !(anim && r.kind === REC_CHAR && r.anchored)) continue;   // AUDIT MWNPC16-18 A3: the lo tier's walk folds a body that never walks too, by its id and place (a new pose is no rebuild)
       const m = r.kind === REC_TERRAIN ? r.surface : r.mesh;
       if (!m?.vao || m._dead) continue;
+      if (boxed && r.bounded && r.sphere[3] >= 0 && pastCasterBox(box, r.sphere[0], r.sphere[1], r.sphere[2], r.sphere[3])) continue;
       let id = 0, at = 0;
       for (let k = 0; k < nC; k++) {
         if (r.bounded && !spheresTouch(r.sphere[0], r.sphere[1], r.sphere[2], r.sphere[3], cp[k * 4], cp[k * 4 + 1], cp[k * 4 + 2], cp[k * 4 + 3])) continue;
@@ -2250,6 +2364,19 @@ export class ShadowPass {
         out[k * 2] = foldSignature(foldSignature(out[k * 2], id), at); out[k * 2 + 1]++;
       }
     }
+  }
+  // Do the ranked lanterns' signatures of the last walk still stand? The walk is made RATE_HZ.lanternSigs times a second
+  // while the lanterns, their places and their reach are the last walk's own; a frame they differ on walks at once. A
+  // static thing that came or went within a lantern's reach is seen at the next walk: its cached shadow is that much late.
+  _sigsStand(cp, nC, quads) {
+    if (!this._sigKept) { this._sigKept = new Float64Array(this._sigCasters.length + 2); this._sigRate = createRate(RATE_HZ.lanternSigs); }
+    const kept = this._sigKept, n = nC * 4;
+    let same = kept[0] === nC && kept[1] === (quads ? 1 : 0);
+    for (let i = 0; same && i < n; i++) same = Object.is(kept[2 + i], cp[i]);   // an asleep lantern's reach is NaN on both
+    if (!this._sigRate.due(!same)) return true;
+    kept[0] = nC; kept[1] = quads ? 1 : 0;
+    for (let i = 0; i < n; i++) kept[2 + i] = cp[i];
+    return false;
   }
   /** The lo tier's signatures, (hash, count) into `out` for each of the `count` lamps in `lamps` (x, y, z, far):
    *  _staticSignatures' walk by the sphere alone, because the lo tier runs only in a room drawn whole. */
@@ -2310,9 +2437,21 @@ export class ShadowPass {
       out[k] = ok ? this._cands[k] : null;
       quads[k] = 0;
       if (ok) { this._cands[k].n = 0; live++; }
+      if (this._asleep[k]) out[k] = null;   // one asleep asks nothing this frame
     }
     for (let k = nC; k < out.length; k++) out[k] = null;
     if (!live) return out;
+    // The box about every live lantern's cube (its far and its slack): a sphere past it by its own reach on some axis is
+    // past every cube on that axis, so cubeKeeps would answer no for each - it is asked of none.
+    const box = this._casterBox, boxed = /** @type {any} */ (SHADOW_TUNING).casterBox !== false;
+    if (boxed) {
+      box[0] = box[1] = box[2] = Infinity; box[3] = box[4] = box[5] = -Infinity;
+      for (let k = 0; k < nC; k++) {
+        if (!out[k]) continue;
+        const o = k * 5, e = lim[o + 3] + lim[o + 4];
+        for (let a = 0; a < 3; a++) { box[a] = Math.min(box[a], lim[o + a] - e); box[3 + a] = Math.max(box[3 + a], lim[o + a] + e); }
+      }
+    }
     const add = (k, i) => {
       const c = out[k];
       if (c.n === c.rec.length) { const g = new Int32Array(c.rec.length * 2); g.set(c.rec); c.rec = g; }
@@ -2325,6 +2464,7 @@ export class ShadowPass {
       const r = this.records[i];
       if (r.kind !== REC_BB) {
         const sx = r.sphere[0], sy = r.sphere[1], sz = r.sphere[2], sr = r.sphere[3];
+        if (boxed && r.bounded && pastCasterBox(box, sx, sy, sz, cubeReach(sr))) continue;
         for (let k = 0; k < nC; k++) if (out[k] && (!r.bounded || cubeKeeps(lim, k, sx, sy, sz, sr))) add(k, i);
         continue;
       }
@@ -2332,6 +2472,7 @@ export class ShadowPass {
       for (const b of r.batches) {
         if (!b) continue;   // the replay's first question drops it too
         const c = batchSphere(b, sp);   // none: every face takes it (and one with a NaN in it cubeKeeps keeps)
+        if (boxed && c && pastCasterBox(box, c[0], c[1], c[2], cubeReach(c[3]))) continue;
         for (let k = 0; k < nC; k++) {
           if (!out[k] || (c && !cubeKeeps(lim, k, c[0], c[1], c[2], c[3]))) continue;
           if (b._place) quads[k] = 1;   // its quads asked if this lantern draws (_candidateQuads)
@@ -2667,8 +2808,8 @@ export class ShadowPass {
    *  two texels either way: within 0.905 of the radius across the light. So a caster bounded wholly past the radius
    *  itself across the light writes no texel any read takes. Both maps are drawn afresh whenever they are read about
    *  another eye. The far map is not: the cadence holds it a frame and reads it about the next eye, so it keeps all
-   *  its box takes. False, and every caster the boxes take is kept, when a value is not finite or `sunReach` is off,
-   *  as it ships: it saved too few draws to pay its cost (window.__DF_SHADOW_TUNING.sunReach = true: an A/B's on arm). */
+   *  its box takes. False, and every caster the boxes take is kept, when a value is not finite or `sunReach` is off
+   *  (window.__DF_SHADOW_TUNING.sunReach = false: the pins' oracle and an A/B's off arm). */
   _sunReachFor(eye, dir, k) {
     if (SHADOW_TUNING.sunReach === false || !eye || !dir) return false;
     const reach = this._reach, length = Math.hypot(dir[0], dir[1], dir[2]);

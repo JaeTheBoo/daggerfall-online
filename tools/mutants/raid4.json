@@ -47,8 +47,8 @@
   {
     "name": "RAID4-paid-at-level-one",
     "file": "server-account/src/raids.js",
-    "old": "  const xp = renownRaidXp(before?.level ?? 1);",
-    "new": "  const xp = renownRaidXp(1);",
+    "old": "renownRaidXp(before?.level ?? 1);",
+    "new": "renownRaidXp(1);",
     "tests": [
       "test/net/raid4_rewards.test.js"
     ]

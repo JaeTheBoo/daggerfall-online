@@ -69,8 +69,9 @@
 // ═══════════════════════════════════════════════════════════════════
 
 import { STAT_KEYS_ORDER } from '../../systems/chargen.js';
-import { statUp, statDown, MAX_STAT_VALUE } from '../chargen.js';
+import { statUp, statDown, MAX_STAT_VALUE } from '../../systems/statSpread.js';
 import { mustDistributeBonusPointsText } from '../charsheet.js';
+import { actAskingText } from '../../systems/realmActs.js';
 import { REMAINING_POINTS_ERROR, remainingPointsLabel, TAKE_ONE_BACK_HINT } from '../virtueLevelUp.js';
 import {
   attributeOffset,
@@ -485,7 +486,7 @@ export const poolLabel = (screen) =>
  * the port's classic sheet has carried that since AUDIT 44
  * (`_workingAllMax`). `ui/charsheet.js`'s LevelUpScreen did NOT - the
  * screen the enhanced skin mounted until this slice - so this is a
- * hole closed in both faces at once, from ui/chargen.js's one home.
+ * hole closed in both faces at once, from systems/statSpread.js's one home.
  *
  * THE MOD'S LANE NEEDS NO SUCH ARM and must not get one: `virtuePurse`
  * clamps the purse to what a legal spend can actually pay for (ORL1's
@@ -495,7 +496,7 @@ export const poolLabel = (screen) =>
 export const canAscend = (screen) => !!screen && (rolloutPool(screen) === 0 || allMaxed(screen));
 
 /** DaggerfallStats.IsAllMax, asked of whichever screen is live - the
- *  classic rollout answers it from ui/chargen.js's one home, and the
+ *  classic rollout answers it from systems/statSpread.js's one home, and the
  *  mod's window does not answer it at all (it has no such branch, and
  *  its purse is clamped instead). */
 export const allMaxed = (screen) => typeof screen?.allMax === 'function' && screen.allMax();
@@ -572,6 +573,11 @@ export function ascend(screen) {
   return !!screen.done;
 }
 
+/** Online an act the realm refused, or has not answered yet, lets the player go: the window closes on Escape or Tab,
+ *  and the level stays owed until the answer says otherwise (ui/charsheet.js LevelUpScreen._ask). So does the realm's
+ *  late answer the window shows. */
+export const leavesRefused = (screen) => !!screen?.actRefusal || !!screen?.asking || screen?.result != null;
+
 /**
  * THE CROWN - name, level and race, which is Skyrim's top rail and
  * happens to be exactly the three things Daggerfall's own sheet leads
@@ -592,14 +598,25 @@ export function levelUpCrown(entity, screen) {
   // an arrow to a level that is not coming is the one lie this window
   // must not tell.
   const viewOnly = !!screen?.viewOnly;
+  // online, the level the realm's late answer took, and its health, as the window shows that answer
+  const took = screen?.took ?? null;
   return {
     name: e.name ?? t('levelup.crown.adventurer', 'Adventurer'),
     race: e.race ?? '',
     career: e.career?.name ?? '',
     lane,
     viewOnly,
-    from,
-    to: viewOnly || lane === LANE_OGHMA ? from : (e.pendingLevel ?? from + 1),
+    from: took ? took.from : from,
+    // online the act takes one level, the next, whatever a saved latch says
+    to: took
+      ? took.to
+      : viewOnly || lane === LANE_OGHMA
+        ? from
+        : e._online === true
+          ? from + 1
+          : (e.pendingLevel ?? from + 1),
+    // online, what the level adds to the maximum health as it lands (ui/charsheet.js LevelUpScreen healthGain)
+    health: took ? took.health : viewOnly ? null : (screen?.healthGain ?? null),
   };
 }
 
@@ -842,7 +859,12 @@ export function levelUpFrame(entity, screen, refused = false) {
     // enhanced skin's OK button would refuse a classic level-up in
     // total silence, which is the defect ui/enhanced/enhancedChunk.js's whole
     // header is about.
-    refusal: refused || screen?.refused ? refusalText(screen) : null,
+    // ...and online the realm's asking line, its late answer or its refusal (ui/charsheet.js LevelUpScreen._ask)
+    refusal: screen?.asking
+      ? actAskingText()
+      : (screen?.result ?? screen?.actRefusal ?? (refused || screen?.refused ? refusalText(screen) : null)),
+    // that late answer shown: the window's button closes it
+    answered: screen?.result != null,
     cornered: corneredHint(screen),
   };
 }

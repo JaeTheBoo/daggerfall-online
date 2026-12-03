@@ -131,6 +131,14 @@ export function castleSeated(o) {
     ...(look ? { textureArchive: look[0], textureRecord: look[1], textureBitfield: (look[0] << 7) | look[1] } : {}) } } };
 }
 /**
+ * Every castle's halls on the world-data door, each a Bay palace block's port copy made when first read: the page's
+ * boot puts them there (world/capitalModels.js installCapitals), and the game server, which builds the castles'
+ * rooms (game-server/src/madeDungeons.js). @param {(name: string, make: (blocksFile: any) => any, index: number) => any} register
+ */
+export function registerCastleBlocks(register) {
+  for (const c of CASTLE_BLOCKS) register(c.name, (blocksFile) => castleBlockOf(blocksFile?.getBlockByName(c.from), c), c.index);
+}
+/**
  * A BAY PALACE BLOCK'S PORT COPY (`dfBlock`, BLOCKS.BSA's, read): the same block under its port name and index, every
  * object it keeps (castleKeeps) - and every object an action chain names kept whatever it is, so no chain breaks.
  * AUDIT FB1030 D1: and a flat that STARTS a chain - S0000160's foyer guard (183.3, his faction bytes his action's) asks

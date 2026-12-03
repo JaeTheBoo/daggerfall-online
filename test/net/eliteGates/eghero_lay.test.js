@@ -539,7 +539,10 @@ test('EG-HERO-LAY THE RELAY\'S BUNDLE (test/net/relayversion.test.js RELAY_GRAPH
   const RELAY_GRAPH = graph('server/src/index.js');
   const i = RELAY_GRAPH.indexOf('src/net/eliteGates/egFragLaw.js');
   assert.deepEqual(RELAY_GRAPH.slice(i - 1, i + 3), ['src/net/eliteGates/egLaw.js', 'src/net/eliteGates/egFragLaw.js', 'src/net/eliteGates/egHeroFrags.js', 'src/assets/egfrags/egRefFrag.law.json']);
-  assert.deepEqual(RELAY_GRAPH.filter((f) => /^src\/(world|scenes|render)\//.test(f)), ['src/world/mat4.js', 'src/world/segment.js']);
+  // The relay's homes read the world's own tables (a location's blocks, the terrain's tiles), so world files are in its
+  // bundle. The hero's mesh side, a scene and the renderer never are, and the hero's law brings no world file of its own.
+  assert.deepEqual(RELAY_GRAPH.filter((f) => /^src\/(world\/eliteGates|scenes|render)\//.test(f)), []);
+  assert.deepEqual(graph('src/net/eliteGates/egHeroFrags.js').filter((f) => /^src\/(world|scenes|render)\//.test(f)), []);
   assert.ok(!RELAY_GRAPH.some((f) => f.endsWith('.mesh.json')), 'no mesh half');
   const src = readFileSync(new URL('../../../src/net/eliteGates/egHeroFrags.js', import.meta.url), 'utf8');
   const imports = [...src.matchAll(/^import .* from '([^']+)'/gm)].map((m) => m[1]);

@@ -217,7 +217,7 @@
   },
   {
     "name": "FW-stand-unrecorded",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "  entity.revenant.blows = entity.damageScale / prior;",
     "new": "",
     "tests": [
@@ -226,7 +226,7 @@
   },
   {
     "name": "FW-stand-elite-counted",
-    "file": "src/systems/revenant/revenant.js",
+    "file": "src/systems/revenant/revenantSheet.js",
     "old": "  entity.revenant.blows = entity.damageScale / prior;",
     "new": "  entity.revenant.blows = entity.damageScale;",
     "tests": [

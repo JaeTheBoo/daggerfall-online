@@ -16,13 +16,14 @@ export function createShipBoard(host) {
   } = host;
   async function boardOrDisembark() {
     if (worldMoveBusy()) return;   // AUDIT 68 S22
-    if (await enterLinkedBankCabin()) return;
+    // decided before the cabin's wait: Warm Ashes gives its lent ship back in the same turn it boards the player
     const here = playerTravelPixel();
     const t = shipTransition(playerEntity, {
       boardShipPosition: playerEntity.boardShipPosition ?? null,
       mapPixel: here,
       position: shipMemory({ mapPixel: here, pos: [player.pos[0], groundFrameHeight(player.pos[1] - state.compensation[1], player.pos[0], player.pos[2]) + state.compensation[1], player.pos[2]], yaw: cam.yaw, ...RECORD_GROUND_STAMP }, state.compensation[1]),   // AUDIT LANDFORMS C1: its height in DFU's frame   // TERRAIN-SCALE1 (audit): the ground `pos` stood on; AUDIT 68 S22: its height without the streamer's compensation
     });
+    if (await enterLinkedBankCabin()) return;
     if (!t) return;
     // AUDIT ETHER-OW C2-3 (AUDIT CAPTAIN'S SEA P6's law): NO BOARDING ACROSS THE VEIL - "Your Ship" is the Bay's (its two
     // pixels in region 31), and the board is a teleport: from past the Veil the transport's Ship row and Warm Ashes' raid

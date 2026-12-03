@@ -20,8 +20,8 @@ import { CELL_DIRECTORY, CELL_INTERNAL_TREE, CELL_TREE_KEY, NODE_HEADER, CELL_TE
 import { RELAY_CFG_TTL_MS } from '../../src/net/relayCfg.js';
 import { CELL_MOVED_KEY, CELL_PULLED_KEY } from '../../server/src/cellHandover.js';
 import { tellCell, SEV_INTERNAL_CALL } from '../../server/src/staffEvents.js';
+import { PUPIL_NEAR_PATH } from '../../server/src/pupilNear.js';
 import { RoomMetrics } from '../../server/src/relayScale.js';
-import { loadSql } from '../../tools/relayLoad.mjs';
 import { L0_TREE, seedTree, splitTree, childNodes, nodeHolds } from '../../src/net/cellTree.js';
 import { owLedgerOf, owIdPixel } from '../../src/net/overworldLaw.js';
 import {
@@ -305,6 +305,7 @@ test('COST-2 part two A MOVED NODE SENDS ITS CALLER TO THE TREE AGAIN: a socket 
     assert.equal(res?.status, 503);
     assert.equal(res.headers.get(MOVED_HEADER), '1');
     assert.equal((await cellDoors(r.room, PARK_INTERNAL_DROP, new Request(`https://relay.internal${PARK_INTERNAL_DROP}`, { method: 'POST', body: '{}', headers: { [CELL_TELL_HEADER]: '1' } })))?.status, 503, 'the registry\'s drop too');
+    assert.equal((await cellDoors(r.room, PUPIL_NEAR_PATH, new Request(`https://relay.internal${PUPIL_NEAR_PATH}`, { method: 'POST', body: '{}', headers: { [CELL_TELL_HEADER]: '1' } })))?.status, 503, "a home's ask for its pupil too");
     assert.equal(await cellDoors(r.room, '/room/world:25,9', sock('')), null, 'a fixed tree\'s caller: no mark read');
     assert.equal(await cellDoors(r.room, '/room/town:x', sock('1')), null, 'no cell');
     now += MOVED_KEEP_MS;
@@ -479,13 +480,7 @@ test('COST-2 part two THE CELL DOOR: a cell\'s hello in a coarse node from a bui
   });
 });
 
-test('COST-2 part two THE NODE COUNT BY LEVEL IS READ BACK: the relay-load workflow\'s `levels` question groups the cells\' points by their node\'s level (blob11) - the room-windows each level was awake, before the seed and after it - and its `moves` question reads the directory\'s moves made and blocked (blob12, blob13) over the points that carry them; RoomMetrics writes the two after the level (mutants: the level ungrouped; another kind read; a blob moved; an empty blob read as a number)', () => {
-  const lv = loadSql('levels', 3);
-  assert.match(lv, /SELECT blob1 AS kind, blob11 AS level, SUM\(_sample_interval\) AS room_windows,/);
-  assert.match(lv, /AND blob1 = 'world' GROUP BY kind, level ORDER BY level LIMIT 10/);
-  const mv = loadSql('moves', 3);
-  assert.match(mv, /SUM\(_sample_interval \* toUInt32\(blob12\)\) AS moves, SUM\(_sample_interval \* toUInt32\(blob13\)\) AS blocked/);
-  assert.match(mv, /AND blob1 = 'cells' AND blob12 != '' GROUP BY kind/);
+test('COST-2 part two THE MOVES ARE WRITTEN AFTER THE LEVEL: a cells point carries its node\'s level (blob11), then the directory\'s moves made and blocked (blob12, blob13), each its own count (mutant: a blob moved)', () => {
   let p = null;
   const m = new RoomMetrics(0);
   Object.assign(m.c, { frames: 1, cellMoves: 2, cellBlocked: 3 });

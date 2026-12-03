@@ -85,8 +85,8 @@
   {
     "name": "AUDITREST-F7-the-mark-ignored",
     "file": "src/scenes/world.js",
-    "old": "      if (!_nightWatch.moved(m.acct, !!m.p, at, now, isNightStamp, () => nightDue(playerEntity, ownMinutes()))) continue;",
-    "new": "      if (!_nightWatch.moved(m.acct, !!m.p, at, now, true, () => nightDue(playerEntity, ownMinutes()))) continue;",
+    "old": "      if (!_nightWatch.moved(m.acct, !!m.p, at, now, isNightStamp, () => nightOpen(playerEntity, ownMinutes()))) continue;",
+    "new": "      if (!_nightWatch.moved(m.acct, !!m.p, at, now, true, () => nightOpen(playerEntity, ownMinutes()))) continue;",
     "tests": [
       "test/systems/rest5_partynight.test.js"
     ],

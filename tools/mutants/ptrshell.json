@@ -1,0 +1,42 @@
+[
+ {
+  "name": "PTRSHELL-main-scripts-left-as-written",
+  "file": "scripts/ptrShell.mjs",
+  "old": "  '.cjs': { loader: 'js', format: 'cjs', platform: 'node' },\n",
+  "new": "",
+  "why": "the shell's main-process scripts are packed as written, comments and all",
+  "tests": [
+   "test/tooling/ptr_shell.test.js"
+  ]
+ },
+ {
+  "name": "PTRSHELL-pages-left-as-written",
+  "file": "scripts/ptrShell.mjs",
+  "old": "  if (ext === '.html') return Buffer.from(pageBare(bytes.toString('utf8')), 'utf8');\n",
+  "new": "",
+  "why": "the launcher's pages are packed with their comments",
+  "tests": [
+   "test/tooling/ptr_shell.test.js"
+  ]
+ },
+ {
+  "name": "PTRSHELL-page-script-given-a-format",
+  "file": "scripts/ptrShell.mjs",
+  "old": "  '.js': { loader: 'js' },\n",
+  "new": "  '.js': { loader: 'js', format: 'esm' },\n",
+  "why": "a page's classic script has its shared names shortened, and the page that calls them breaks",
+  "tests": [
+   "test/tooling/ptr_shell.test.js"
+  ]
+ },
+ {
+  "name": "PTRSHELL-source-packed-beside",
+  "file": "app/ptr.builder.json",
+  "old": "    \"package.json\",\n    {\n",
+  "new": "    \"package.json\",\n    \"lib/**\",\n    {\n",
+  "why": "the builder packs the source's lib folder too, so the comments ship after all",
+  "tests": [
+   "test/tooling/ptr_shell.test.js"
+  ]
+ }
+]

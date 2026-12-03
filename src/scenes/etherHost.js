@@ -31,6 +31,8 @@ import { ETHER_CHARTED_MAX } from '../systems/naval/captainLedger.js';   // AUDI
 import { LEGENDS, legendAt, legendSails, legendAbroad, legendById, rumourOf } from '../systems/naval/etherShips.js';
 import { mintGood, goodById } from '../systems/naval/tradeGoods.js';
 import { mulberry32 } from '../combat/blood/bloodArt.js';
+import { yardHeld } from './yardHeld.js';
+import { t } from '../systems/textManager.js';
 
 /** An isle comes onto the captain's charts within this many map pixels of the ship (Chebyshev) - its shore half a league
  *  to two leagues off. */
@@ -114,6 +116,11 @@ export function createEtherHost(deps) {
     const l = legendById(id);
     if (!l || !legendSails(L.legendDay(l.id), day())) return 0;
     L.endLegend(l.id, day());
+    // where the server holds the fleet her purse and her piece are the home's, when its count ends her (seaFight.js)
+    if (yardHeld()) {
+      deps.mid?.(act === 'board' ? t('sea.legend.taken', '{name} is taken! {sea} will speak of this.', { name: l.name, sea: ETHER_SEA_TITLE }) : t('sea.legend.sunk', '{name} is sunk! {sea} will speak of this.', { name: l.name, sea: ETHER_SEA_TITLE }), 6);
+      return 0;
+    }
     deps.credit?.(l.purse);
     deps.mid?.(`${l.name} is ${act === 'board' ? 'taken' : 'sunk'}! ${ETHER_SEA_TITLE} will speak of this. ${gold(l.purse)} from the captain's hoard.`, 6);
     return l.purse;

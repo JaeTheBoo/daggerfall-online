@@ -1,0 +1,82 @@
+[
+  {
+    "name": "ONEBOX-the-services-laws-dropped",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "STAFF_METRICS gs.env off|on\nHANDOVER account.env off|log|on\nLOST_SPOILS account.env page|home\nSTAFF_METRICS account.env off|on\"",
+    "new": "STAFF_METRICS gs.env off|on\"",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ],
+    "why": "on one box the account service never hears the laws it reads beside the relay's homes"
+  },
+  {
+    "name": "ONEBOX-written-across-the-line",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "  [ \"$file\" != account.env ] || [ -z \"${VAULT_AT:-}\" ] || continue\n",
+    "new": "",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ],
+    "why": "the box's stack writes the account service's laws while the service runs across the line"
+  },
+  {
+    "name": "ONEBOX-the-service-never-hears-the-measure",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "LOST_SPOILS account.env page|home\nSTAFF_METRICS account.env off|on\"",
+    "new": "LOST_SPOILS account.env page|home\"",
+    "tests": [
+      "test/tooling/realmstack_env.test.js"
+    ],
+    "why": "on one box the homes and the game server tell a service that keeps nothing"
+  },
+  {
+    "name": "ONEBOX-the-sites-never-gathered",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "import sites/*.caddy\nEOF\n",
+    "new": "EOF\n",
+    "tests": [
+      "test/tooling/realmpage_onebox.test.js"
+    ],
+    "why": "the page's site written where the stack's Caddyfile never reads it"
+  },
+  {
+    "name": "ONEBOX-the-stacks-caddyfile-replaced",
+    "file": "infra/realm/realm-page.sh",
+    "old": "&& grep -qxF \"$RELAY_HOST {\" \"$CADDYFILE\" 2>/dev/null; then",
+    "new": "&& false; then",
+    "tests": [
+      "test/tooling/realmpage_onebox.test.js"
+    ],
+    "why": "the page's script replaces the stack's Caddyfile and drops the beta's services"
+  },
+  {
+    "name": "ONEBOX-built-in-the-services-checkout",
+    "file": "infra/realm/realm-page.sh",
+    "old": "cd \"$BUILD\"\n",
+    "new": "cd \"$APP\"\n",
+    "tests": [
+      "test/tooling/realmpage_onebox.test.js"
+    ],
+    "why": "the build installs packages into the checkout the running services read"
+  },
+  {
+    "name": "ONEBOX-packages-installed-every-run",
+    "file": "infra/realm/realm-page.sh",
+    "old": "if [ \"$(cat node_modules/.dfo-lock 2>/dev/null)\" != \"$lock\" ]; then\n  npm ci",
+    "new": "if true; then\n  npm ci",
+    "tests": [
+      "test/tooling/realmpage_onebox.test.js"
+    ],
+    "why": "every page build installs every package again"
+  },
+  {
+    "name": "ONEBOX-a-stamp-stops-the-next-build",
+    "file": "infra/realm/realm-page.sh",
+    "old": "git checkout -q --force --detach \"$commit\"",
+    "new": "git checkout -q --detach \"$commit\"",
+    "tests": [
+      "test/tooling/realmpage_onebox.test.js"
+    ],
+    "why": "a build that stopped leaves its stamped file, and the next commit cannot be checked out over it"
+  }
+]

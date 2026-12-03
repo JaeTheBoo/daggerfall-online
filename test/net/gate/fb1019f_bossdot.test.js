@@ -18,6 +18,8 @@ import { GATE_STATE_EMPTY } from '../../../src/net/gate/gateLink.js';
 import { validGateIn, validEgOut } from '../../../src/net/wire.js';
 import { createStandInSpell, createStandInRounds, createSerpentSpell, countOnStandIn, carriedOnStandIn } from '../../../src/scenes/gate/standInSpell.js';
 import { createGateCourt, COURT_ROUND_MS } from '../../../src/scenes/gate/gateCourt.js';
+import { setBossServed, blowTerms } from '../../../src/scenes/gate/bossBlowTerms.js';
+import { spellKey } from '../../../src/net/gsWire.js';
 import { courtToDungeon } from '../../../src/world/gate/gateArena.js';
 import { applySpell, tickActiveEffects } from '../../../src/systems/effects.js';
 import { duelSpellOf } from '../../../src/combat/duelCombat.js';
@@ -275,6 +277,23 @@ test('BOSS-DOT THE SERPENT (createSerpentSpell, out of bootWorld): a hand\'s Bur
   });
 });
 
+test('BOSS-DOT THE SERPENT\'S DOOR where the game server rolls my blows (the Dwarven Dragon\'s): the cast goes out named by its place in my book, each round named a round (mutants: the cast unnamed; the rounds unnamed)', () => {
+  atLevel(20, () => {
+    let t = 300 * COURT_ROUND_MS;
+    const box = { id: 'dragon' }, hide = bossStandIn({ mobile: 31 }, 'the sea serpent'), named = [];
+    const was = playerEntity.spells;
+    playerEntity.spells = [BOLT, BURN];
+    setBossServed(() => true, 'dragon');
+    try {
+      const S = createSerpentSpell({ player: playerEntity, standIn: () => hide, land: (_b, d) => named.push(blowTerms(HIT_KINDS.Spell, d)), now: () => t, rolls: HALF });
+      assert.equal(S.cast(BURN, box), true);
+      S.frame(true);
+      t += COURT_ROUND_MS; S.frame(true);
+      assert.deepEqual(named, [{ sp: [1, spellKey(BURN)] }, { rd: 1 }]);
+    } finally { setBossServed(null, 'dragon'); playerEntity.spells = was; }
+  });
+});
+
 /** AN ELITE BREACH'S REAL FIGHT: a span woken on the relay's own brain, my Vestiges Momentum III and Arcane Echo III, the
  *  screen's echo roll always on - and me on an island of the fight ground, where its Harriers are struck whole. */
 async function spanFight() {
@@ -356,7 +375,7 @@ test('BOSS-DOT THE HOSTS (by source - buildDungeonContext and bootWorld do not r
   const dc = read('src/scenes/dungeonContext.js');
   assert.match(dc, /const \{ spellOnBoss, spellOnCrystal, spellOnHost, spellOnRival, spellOnStandIn, standInRound \} = createStandInSpell\(\{/);
   assert.match(dc, /runMagicRoundsFor\(f\.entity, _tick\.magicRoundWindow\.from, _tick\.magicRoundWindow\.to, \{ sinks: foeSinks\(f, false\) \}\);[^\n]*\n {4}\}\n {4}standInRound\(\);/);
-  assert.match(dc, /const landOnHost = \(hb, damage, r, tick = false\) => \{[^\n]*!!opts\.onHostHit\?\.\(\{ i: hb\.host, d: damage, r, tick \}\)\); \};/);   // PIN MOVED (AUDIT KETCH II STAND-IN-BAR): its answer handed through markHostStruck, the target bar's
+  assert.match(dc, /const landOnHost = \(hb, damage, r, tick = false\) => \{[^\n]*!!opts\.onHostHit\?\.\(bossSwing\(\{ i: hb\.host, d: damage, r, tick \}, playerWeapon\)\)\); \};/);   // PIN MOVED (AUDIT KETCH II STAND-IN-BAR): its answer handed through markHostStruck, the target bar's
   const w = read('src/scenes/world.js');
   assert.match(w, /const serpentSpell = createSerpentSpell\(\{ player: playerEntity, standIn: serpentStandIn, land: \(box, d\) => serpentHost\?\.handStruck\?\.\(box, d\) \}\);/);
   assert.match(w, /castAtBox: \(sp, q, caster\) => dragonSky\?\.cast\(sp, q, caster\) \?\? serpentSpell\.cast\(sp, q, caster\),/);   // PIN MOVED (DRAGON3): the serpent's door for any mark not the Dwarven Dragon's

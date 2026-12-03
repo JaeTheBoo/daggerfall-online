@@ -65,6 +65,7 @@ import { layoutMessageBox, drawMessageBox, messageBoxHit, messageBoxArtLoaded, M
 import { noticeFrame, noticeRelease } from './enhanced/enhancedNotice.js';   // ENH-NOTICE2: the window's own click-anywhere box, as the enhanced panel
 import { isEnhanced } from '../systems/uiSkin.js';   // CLK4: the enhanced skin's rest is a veil, not a wall
 import { dateFromClassicMinutes } from '../systems/gameDate.js';
+import { loiterDone } from '../systems/loiterHome.js';   // a loiter's hours told to the character's home
 import { REST_ACT_TEXT, ambushNight, actAtChannelEnd, channelBroken, channelHealTick, campNightStep } from '../systems/rest/restAct.js';   // REST1: the act's words   // AUDIT REST-PARTY A2: and the night it runs   // OL2: the world's clock, read for the counter page
 
 /** CLK4 (the Clock arc): on the ENHANCED skin the resting page is a
@@ -167,6 +168,12 @@ export const restArtLoaded = () => !!_art;
  *  so the line says whose time the counter is spending. */
 /** LOITER-ANYWHERE: what an act's refusal adds - Loiter in its place (3, or the RestLoiter binding). */
 export const LOITER_OFFER_LINE = '3 - Loiter instead';
+
+/** A vital as a rest's window says it: whole, rounded down, so a health of 31.7 reads 31 and is never said full
+ *  before it is. A value that is no number reads 0. @param {unknown} v */
+export const restVital = (v) => (Number.isFinite(Number(v)) ? Math.floor(Number(v)) : 0);
+/** The three vitals as a rest's window says them, whole. @param {{ health?: unknown, maxHealth?: unknown, fatigue?: unknown, magicka?: unknown }} v */
+export const restVitalsLine = (v) => `Health ${restVital(v.health)}/${restVital(v.maxHealth)}  Fatigue ${restVital(v.fatigue)}  Magicka ${restVital(v.magicka)}`;
 
 export function restClockLine(worldMinutes, { loiter = false } = {}) {
   const d = dateFromClassicMinutes(worldMinutes);
@@ -740,6 +747,8 @@ export class RestWindow {
     // does not), and DFU calls RemoveExpiredRentedRooms right there -
     // the landlord clears the room as the player wakes.
     if (result.rentExpired) this.deps.onRentExpired?.();
+    // a loiter's hours are told to the character's home, which counts them for a training session's wait
+    if (this.mode === 'loiter' && !result.died) void loiterDone(this.session?.totalHours ?? 0);
     if (this.mode !== 'loiter' && (this.session?.totalHours ?? 0) >= 6) this.deps.onNightSlept?.();   // REST2: a night slept (six hours, RaiseSkills' own night) spends your own camp's charge
     this.endLines = result.died ? null
       : (result.text ? [result.text, ...(result.extra ? [result.extra] : [])] : (this.deps.endLines?.(result.textId) ?? null));   // REST1: a short rest says when a night may pass again
@@ -881,7 +890,7 @@ export class RestWindow {
       `${st.texture === 'hoursPast' ? 'Hours passed' : 'Hours remaining'}: ${st.hours}`,
     ];
     if (Number.isFinite(st.worldMinutes)) lines.push(restClockLine(st.worldMinutes, { loiter: this.mode === 'loiter' }));
-    if (v) lines.push(`Health ${v.health}/${v.maxHealth}  Fatigue ${v.fatigue}  Magicka ${v.magicka}`);
+    if (v) lines.push(restVitalsLine(v));
     lines.push('', 'Esc - stop');
     return lines;
   }
@@ -931,7 +940,7 @@ export class RestWindow {
     // the running page gives.
     const v = this.deps.vitals?.();
     if (v) {
-      shadowText(renderer, font, `Health ${v.health}/${v.maxHealth}  Fatigue ${v.fatigue}  Magicka ${v.magicka}`,
+      shadowText(renderer, font, restVitalsLine(v),
         m, 0, REST_PANEL_Y + REST_COUNTER_RECT[3] + 8, { align: 'center', w: NATIVE_W });
     }
     // OL2: the world's clock, under the vitals, while the shared clock stands (RESTX2: the pace half is gone)

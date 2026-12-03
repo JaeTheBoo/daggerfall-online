@@ -485,8 +485,8 @@
   {
     "name": "WB12d-the-pile-outliving-its-pixel",
     "file": "src/scenes/riteHost.js",
-    "old": "    C.pile = loot.seed(riteChestItems(level(), rolls), [p[0], p[1] + 0.6, p[2]], `${C.px},${C.py}`); // dies with its pixel",
-    "new": "    C.pile = loot.seed(riteChestItems(level(), rolls), [p[0], p[1] + 0.6, p[2]], null); // dies with its pixel",
+    "old": "      `${C.px},${C.py}`,",
+    "new": "      null,",
     "tests": [
       "test/net/gate/wb12d_rite_world.test.js"
     ]
@@ -646,7 +646,7 @@
   },
   {
     "name": "WB12d-the-rite-alone-paid-full-spoils",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "if (claims?.x === 'rite') return [{ kind: 'item', item: sigilStone(), tier: SIGIL_TIER, record: flat() }];",
     "new": "",
     "tests": [
@@ -655,7 +655,7 @@
   },
   {
     "name": "WB12d-r-unpaid",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "...(claims?.r === 1 ? [{ ...ember, item: sigilStone() }] : []),",
     "new": "",
     "tests": [
@@ -664,7 +664,7 @@
   },
   {
     "name": "WB12d-the-gold-s-dress-moved-by-r",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "...(claims?.r === 1 ? [{ ...ember, item: sigilStone() }] : []),",
     "new": "...(claims?.r === 1 ? [{ ...ember, item: sigilStone(), record: flat() }] : []),",
     "tests": [
@@ -2468,8 +2468,8 @@
   {
     "name": "AUDIT-WB12d-T-relay-guest-sub-unasked",
     "file": "server/src/index.js",
-    "old": "    if (typeof a.sub !== 'string' || !a.sub) return;\n    const led = await this._riteLedgerOf(m.d);",
-    "new": "    const led = await this._riteLedgerOf(m.d);",
+    "old": "    if (typeof a.sub !== 'string' || !a.sub) return;\n    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);",
+    "new": "    if ((await eventKillsMode(this.env, now)) === 'server') m = riteWordUnderServer(m);",
     "tests": [
       "test/net/gate/wb12d_rite_relay.test.js",
       "test/net/gate/wb12d_rite_law.test.js",
@@ -2712,8 +2712,8 @@
   {
     "name": "AUDIT-WB12d-T-host-chest-level-ignored",
     "file": "src/scenes/riteHost.js",
-    "old": "    C.pile = loot.seed(riteChestItems(level(), rolls), [p[0], p[1] + 0.6, p[2]], `${C.px},${C.py}`); // dies with its pixel",
-    "new": "    C.pile = loot.seed(riteChestItems(1, rolls), [p[0], p[1] + 0.6, p[2]], `${C.px},${C.py}`); // dies with its pixel",
+    "old": "      stockPile(RITE_STOCK, [], () => riteChestItems(level(), rolls), mark) ?? riteChestItems(level(), rolls),",
+    "new": "      stockPile(RITE_STOCK, [], () => riteChestItems(1, rolls), mark) ?? riteChestItems(1, rolls),",
     "tests": [
       "test/net/gate/wb12d_rite_world.test.js",
       "test/net/gate/wb12d_rite_law.test.js",
@@ -3069,7 +3069,7 @@
   },
   {
     "name": "AUDIT-WB12d-T-spoils-rite-ember-unglowing",
-    "file": "src/scenes/spoilsPool.js",
+    "file": "src/systems/gate/gateSpoils.js",
     "old": "if (claims?.x === 'rite') return [{ kind: 'item', item: sigilStone(), tier: SIGIL_TIER, record: flat() }];",
     "new": "if (claims?.x === 'rite') return [{ kind: 'item', item: sigilStone(), tier: 'common', record: flat() }];",
     "tests": [

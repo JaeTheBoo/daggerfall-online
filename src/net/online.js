@@ -2,6 +2,7 @@
 import { validStaffEventIn, validStaffEventOut, relaySupportsStaffEvents, relaySupportsToyboxEvents } from './staffEvent/staffEventLaw.js';   // STAFF-EVENT; and a toybox event's fields
 import { yardLinkWelcomed, yardLinkClosed, hearYardFrame } from './yardPush.js';   // YARD-CELL YC2: the hub link's end of the yard push
 import { relaySupportsFoeInventory } from './wire.js';
+import { stepWords, poseTrailed, stepBack } from './stepSay.js';
 import { loneStep, loneWake, loneAhead, loneSupported, aloneOf, LONE_HOLD, LONE_SAY } from './loneSleep.js';   // LONE-SLEEP: a lone session's pose at LONE_POSE_MS
 // ONLINE1 (2026-09-12, Mac: "the basic bones of multiplayer. The goal is
 // being able to see others in the world while allowing you to bring
@@ -88,6 +89,7 @@ export const HUB_FIND_ASK_MS = 1500;
 /** CHAT-FIND-HUB: a query that still stands in the box is asked again once its answer is this old (who is online moves). */
 export const HUB_FIND_FRESH_MS = 15_000;
 import { isLayered, LAYERS_MAX } from './wire.js';   // SCALE5d: a crowded place's layers
+import { hearMaulProof } from './maulProof.js';   // a Colossus's fall, proved for the Maul's claim
 import { instanceRoomOf, relaySupportsInstances, relaySupportsGuildInstances } from './instanceRoom.js';   // INSTANCES: a place's instance room (bible/11-Multiplayer/Instances.md)
 import { layoutRoomKey } from '../world/interior/interiorShared.js';   // WD3 (AUDIT WD3 B3): an interior's room is its layout's
 import { tabStorage } from '../systems/appStorage.js';   // the tab's own storage - the seam, never the browser's own (a PIN)
@@ -96,6 +98,7 @@ import { MUTE_HZ_MAX, CHAT_HZ_MAX, CHAT_MAX, relaySupportsBan } from './wire.js'
 import { REALM_CHARACTER_RE, tokenBodyOf, TOKEN_MAX_CHARS, mightIssuable } from './identityToken.js';   // AUDIT LEGACY III O1: a wed frame's stamped realm character, by the token's own shape; HIDDEN-UNCOUNTED: a token's hidden mark (tokenHidden)
 import { leaseRoom, relaySupportsLease, LEASE_MS, LEASE_HELD_MS, LEASE_HAND_MIN_MS, LEASE_FRAME_MIN_MS } from './roomLease.js';   // LEASE1: my hub's lease, handed to every lease room I hold
 import { LEASE_WIRE_MAX } from './wire.js';
+import { mapPixelOfWire } from './wire.js';
 /** LEASE1: the frames a lease room's socket sends with no lease ahead of them - the runtime's ping, the hello, a lease. */
 const LEASE_QUIET_RE = /^\{"t":"(?:ping|hello|lease)"/;
 /** STAFF-FREEZE-ASK: past the hub's lease meter by this much - the meter is read where the frame lands, a little after it left. */
@@ -107,7 +110,8 @@ import { isBattleRoom, isRoyalRoom } from './siege/siegeRef.js';   // SEAT2a par
 import { caravanKeyOf } from './privateInterior.js';   // WAGONS2-VISIT: a caravan's own room (NET-SMOOTH's owned interior is wire.js nativePoseRoom's now, SLIM-FRAME)
 import { relaySupportsCaravan, validCaravanData } from './wire.js';   // WAGONS2-VISIT: what a caravan's owner placed, said to its room
 import { isArenaRoom, validArenaIn } from './arena/arenaLaw.js';   // ARENA4: the arena's hall and its bouts
-import { poseChanged, POSE_TS_MOD, poseTsDiff, SOCKETS_MAX, WORLD_CELL, RANGE_PIXELS, PIXEL_UNITS, CLOSE_REPLACED, CLOSE_POLICY, CLOSE_BUSY, CLOSE_SAME_ROOM, CLOSE_REPARTITION, CELL_HELLO_LAW, HALO_OF_PARAM, HALO_OF_MAX, WORLD_FRAME_MAX, worldFrameMaxFor, isCellRoom, hitOwnerOf, validPose, validLook, sanitizeName, readBadge, readAura, readArmory, readEffects, readIcon, readRibbon, sanitizeChat, validChatItem, validChatItems, chatGate, redGate, dmGate, relaySupportsDm, muteGate, subOf, mutedUntilOf, worldRoom, inRange, relayUrl, isWorldRoom, streamsFoes, isChatRoom, foesGate, FOES_FRAME_MAX, MAX_FRAME_BYTES, hitGate, actGate, actFrameFits, whoGate, WHO_RETRY_MS, HEARTBEAT_MS, PING_MS, FOES_FULL_MS, FOES_STALE_MS, relayVersionOf, chatInGate, CHAT_ROOM_HZ_MAX, socialGate, partyGate, validPartyPose, validSocialFrame, validPartyFrame, PARTY_SEND_MS, validSocialAct, socialInGate, noteInGate, partyInGate, SOCIAL_IN_HZ_MAX, NOTE_IN_HZ_MAX, INBOUND_FRAME_MAX, questInGate, validQuestFrame, QUEST_SEND_MS, QUEST_HUB_MIN_MS, PARTY_MAX, tokenGate, validTradeData, tradeGate, tradeInGate, validCastData, castGate, castInGate, CAST_FRAME_MAX, CAST_IN_HZ_MAX, relaySupportsCast, TRADE_IN_HZ_MAX, relaySupportsTrade, TRADE_FRAME_MAX, parkGate, relaySupportsPark, PARK_CELL_MAX, PARK_KEY_RE, PARK_TTL_MS, relaySupportsChannels, relaySupportsLang, relaySupportsTradeChan, CHAT_LINE_CHANNELS, partyChatInGate, PARTY_CHAT_ROOM_HZ_MAX, relaySupportsRoll, rollGate, validRollSpec, validRoll, relaySupportsEmote, validCardData, cardGate, cardInGate, CARD_FRAME_MAX, CARD_IN_HZ_MAX, relaySupportsCard, validPageData, pageGate, pageInGate, PAGE_FRAME_MAX, PAGE_IN_HZ_MAX, relaySupportsPage, validDuelData, duelGate, duelInGate, DUEL_FRAME_MAX, DUEL_IN_HZ_MAX, relaySupportsBossRef, bodyWordGate, relaySupportsDuelRef, validDuelRefOut, validWedData, wedGate, wedInGate, WED_FRAME_MAX, WED_IN_HZ_MAX, relaySupportsWed, readRenown, renownGate, relaySupportsRenown, RENOWN_ORDER_KEEP_MS, RENOWN_RESEND_MS, lookGate, relaySupportsLook, relaySupportsPartyTravel, relaySupportsRestOpt, relaySupportsEvent, relayKnowsLiveEvent, eventGate, validLiveEvent, LIVE_EVENTS, isSocialRoom, validGateIn, validGateOut, gateGate, relaySupportsGate, relaySupportsOwn, relaySupportsGateSpent, relaySupportsGateSite, relaySupportsGateHeal, relaySupportsCourtWatch, relaySupportsPortents, gatePlaceWire, readGuildTag, readHouse, relaySupportsGuild, GUILD_ORDER_KEEP_MS, guildChatInGate, GUILD_CHAT_ROOM_HZ_MAX, validRaidIn, validRaidOut, raidGate, relaySupportsRaid, validRaidTownsIn, isRegionRoom, validTravellerMark, validTravellerFrame, validTravWords, relaySupportsTravellers, travInGate, TRAV_SEND_MIN_MS, TRAV_WELCOME_MAX, TRAV_STALE_MS, relaySupportsPartyWalk, relaySupportsPartyLead, relaySupportsPartyMap, validAmapFrame, amapBody, AMAP_SEND_MS, AMAP_HUB_MIN_MS, validSiegeIn, validSiegeOut, siegeGate, relayFightsBattles, relayRunsRoyal, validRiteIn, validRiteOut, riteGate, relaySupportsRite, validStarIn, validStarOut, starGate, relaySupportsStar, validDelveIn, validDelveOut, delveGate, relaySupportsDelve, arenaGate, relaySupportsArena, readArenaOut, validWildData, validWildOut, wildDirected, wildGate, wildInGate, WILD_IN_HZ_MAX, WILD_FRAME_MAX, relaySupportsWildRef, relaySupportsWildStreets, validWildRefOut, relaySupportsWdun, relaySupportsWdunGiants, relaySupportsWdunSea, seaVaultCell, validWdunIn, validWdunOut, BUSY_TOKEN_UNREAD, WIRE2_BATCH_MAX, GROUND_LAW, groundRoom, GRANT_HELLO_LAW, LOOT_HELLO_LAW, lootRoom, validParkYeet, relaySupportsWildCollect, relaySupportsHome, HOME_ORDER_KEEP_MS, validHomeFrame, homeInGate, relaySupportsSeaPvp, SEA_PVP_KINDS, relaySupportsRaidWorld, relaySupportsProvinceRegions, relaySupportsGateLanes, gateLaneWire, relaySupportsWdunWorld, relaySupportsVit, validVitIn, validVitOut, vitGate } from './wire.js';   // SCALE5a: a busy close's word that the token went unread   // SOC2: the hub's law, at home; AUDIT SOC B3/B11/B20: the act's projection, the inbound gates, the inbound bound
+import { restartHeard } from './restartSoon.js';   // a restart the servers tell ahead: the page saves at once
+import { poseChanged, POSE_TS_MOD, poseTsDiff, SOCKETS_MAX, WORLD_CELL, RANGE_PIXELS, PIXEL_UNITS, CLOSE_REPLACED, CLOSE_POLICY, CLOSE_BUSY, CLOSE_SAME_ROOM, CLOSE_REPARTITION, CELL_HELLO_LAW, HALO_OF_PARAM, HALO_OF_MAX, WORLD_FRAME_MAX, worldFrameMaxFor, isCellRoom, hitOwnerOf, validPose, validLook, sanitizeName, readBadge, readAura, readArmory, readEffects, readIcon, readRibbon, sanitizeChat, validChatItem, validChatItems, chatGate, redGate, dmGate, relaySupportsDm, muteGate, subOf, mutedUntilOf, worldRoom, inRange, relayUrl, isWorldRoom, streamsFoes, isChatRoom, foesGate, FOES_FRAME_MAX, MAX_FRAME_BYTES, hitGate, actGate, actFrameFits, whoGate, WHO_RETRY_MS, HEARTBEAT_MS, PING_MS, FOES_FULL_MS, FOES_STALE_MS, relayVersionOf, chatInGate, CHAT_ROOM_HZ_MAX, socialGate, partyGate, validPartyPose, validSocialFrame, validPartyFrame, PARTY_SEND_MS, validSocialAct, socialInGate, noteInGate, partyInGate, SOCIAL_IN_HZ_MAX, NOTE_IN_HZ_MAX, INBOUND_FRAME_MAX, questInGate, validQuestFrame, QUEST_SEND_MS, QUEST_HUB_MIN_MS, PARTY_MAX, tokenGate, validTradeData, tradeGate, tradeInGate, validCastData, castGate, castInGate, CAST_FRAME_MAX, CAST_IN_HZ_MAX, relaySupportsCast, TRADE_IN_HZ_MAX, relaySupportsTrade, TRADE_FRAME_MAX, parkGate, relaySupportsPark, PARK_CELL_MAX, PARK_KEY_RE, PARK_TTL_MS, relaySupportsChannels, relaySupportsLang, relaySupportsTradeChan, CHAT_LINE_CHANNELS, partyChatInGate, PARTY_CHAT_ROOM_HZ_MAX, relaySupportsRoll, rollGate, validRollSpec, validRoll, relaySupportsEmote, validCardData, cardGate, cardInGate, CARD_FRAME_MAX, CARD_IN_HZ_MAX, relaySupportsCard, validPageData, pageGate, pageInGate, PAGE_FRAME_MAX, PAGE_IN_HZ_MAX, relaySupportsPage, validDuelData, duelGate, duelInGate, DUEL_FRAME_MAX, DUEL_IN_HZ_MAX, relaySupportsBossRef, bodyWordGate, relaySupportsDuelRef, validDuelRefOut, validWedData, wedGate, wedInGate, WED_FRAME_MAX, WED_IN_HZ_MAX, relaySupportsWed, readRenown, renownGate, relaySupportsRenown, RENOWN_ORDER_KEEP_MS, RENOWN_RESEND_MS, lookGate, relaySupportsLook, relaySupportsPartyTravel, relaySupportsRestOpt, relaySupportsEvent, relayKnowsLiveEvent, eventGate, validLiveEvent, LIVE_EVENTS, isSocialRoom, validGateIn, validGateOut, gateGate, relaySupportsGate, relaySupportsOwn, relaySupportsGp, relaySupportsGateSpent, relaySupportsGateSite, relaySupportsGateHeal, relaySupportsCourtWatch, relaySupportsPortents, gatePlaceWire, readGuildTag, readHouse, relaySupportsGuild, GUILD_ORDER_KEEP_MS, guildChatInGate, GUILD_CHAT_ROOM_HZ_MAX, validRaidIn, validRaidOut, raidGate, relaySupportsRaid, validRaidTownsIn, isRegionRoom, validTravellerMark, validTravellerFrame, validTravWords, relaySupportsTravellers, travInGate, TRAV_SEND_MIN_MS, TRAV_WELCOME_MAX, TRAV_STALE_MS, relaySupportsPartyWalk, relaySupportsPartyLead, relaySupportsPartyMap, validAmapFrame, amapBody, AMAP_SEND_MS, AMAP_HUB_MIN_MS, validSiegeIn, validSiegeOut, siegeGate, relayFightsBattles, relayRunsRoyal, validRiteIn, validRiteOut, riteGate, relaySupportsRite, validStarIn, validStarOut, starGate, relaySupportsStar, validDelveIn, validDelveOut, delveGate, relaySupportsDelve, arenaGate, relaySupportsArena, readArenaOut, validWildData, validWildOut, wildDirected, wildGate, wildInGate, WILD_IN_HZ_MAX, WILD_FRAME_MAX, relaySupportsWildRef, relaySupportsWildStreets, validWildRefOut, relaySupportsWdun, relaySupportsWdunGiants, relaySupportsWdunSea, seaVaultCell, validWdunIn, validWdunOut, BUSY_TOKEN_UNREAD, WIRE2_BATCH_MAX, GROUND_LAW, groundRoom, GRANT_HELLO_LAW, LOOT_HELLO_LAW, lootRoom, validParkYeet, relaySupportsWildCollect, relaySupportsHome, HOME_ORDER_KEEP_MS, validHomeFrame, homeInGate, relaySupportsSeaPvp, SEA_PVP_KINDS, relaySupportsRaidWorld, relaySupportsProvinceRegions, relaySupportsGateLanes, gateLaneWire, relaySupportsWdunWorld, relaySupportsVit, validVitIn, validVitOut, vitGate } from './wire.js';   // SCALE5a: a busy close's word that the token went unread   // SOC2: the hub's law, at home; AUDIT SOC B3/B11/B20: the act's projection, the inbound gates, the inbound bound
 import { relaySupportsHoldem, holdemGate, validHoldemIn, validHoldemOut, relaySupportsIliac, validIliacIn, validIliacOut, relaySupportsGambit, validGambitIn, validGambitOut } from './wire.js';   // CARDS5: the relay's card table, both ways
 import { RAID_TOWNS_CHUNK, raidLaneOfKey } from './raid/raidLaw.js';   // RAID-ROLL: the towns table's pieces; WW6: a raid's lane
 import { dungeonRoomTag } from './wire.js';   // SD-ONLINE: a dungeon's room carries the size it was built at
@@ -123,7 +127,7 @@ import { isKetchRoom } from './ketch/ketchLaw.js';   // KETCH: a crew's ship's r
 import { owGate, validOwIn, validOwOut, relaySupportsOverworld, OW_WORD_IDS_MAX, OW_WORD_ROWS_MAX, relaySupportsOwGraves, owGraveGate, relaySupportsOwWorld } from './wire.js';   // GRAVE-PARTY: and the graves' word's relay - AUDIT GRAVE-PARTY G3: and its own bucket
 import { validSerpentIn, validSerpentOut, serpentGate, relaySupportsSerpent, relaySupportsSerpentSite } from './wire.js';
 import { SERPENT_SITE_LAW } from './serpent/serpentLaw.js';   // SERPENT1: the sea serpent's frame, both ways   // OW6L: the overworld ledger's frame, both ways
-import { validDragonIn, validDragonOut, dragonGate, relaySupportsDragon } from './wire.js';   // DRAGON3: the Dwarven Dragon's frame, both ways
+import { validDragonIn, validDragonOut, dragonGate, relaySupportsDragon, relaySupportsDragonBody } from './wire.js';   // DRAGON3: the Dwarven Dragon's frame, both ways
 import { owIdInCell, owRowInCell, owRowSane } from './overworldLaw.js';   // OW6L: and the cell's law, held at home before a word is said
 import { reconnectWave } from './reconnectWave.js';   // SCALE2c: a relay deploy's reconnect, spread by the hub's count
 import { relaySupportsGhost } from '../systems/toybox/toyboxLaw.js';
@@ -135,6 +139,8 @@ import { ownerClock, stampedFrameText, applyingOwnerTm } from './ownerClock.js';
 import { t } from '../systems/textManager.js';   // L10N4: the HUD line's words in the player's language (the relay's own words pass as it said them)
 import { relaySupportsWorldWide } from './wire.js';   // AUDIT RELEASE R2: a relay that reads a pixel past the Bay in a staff destination, an arch's site and a headstone's row
 import { MAX_MAP_PIXEL_X, MAX_MAP_PIXEL_Y } from '../formats/mapsTables.js';   // AUDIT RELEASE R2: the Bay's own map, all an older relay reads
+import { gsAddressOf } from './gsAddress.js';
+import { gsPassOf } from './gsPass.js';
 
 /** AUDIT RELEASE R2 (bible/01-Overview/audits/Audit-Release-R2.md): is a pixel on the Bay's own map - all a relay before the
  *  world-wide one (relaySupportsWorldWide) reads in a staff destination, an Elite arch's site or a headstone's row; it
@@ -253,7 +259,7 @@ const TRADE_IN_SENDERS_MAX = 64;
 /** AUDIT 68 S14-quest-inbound-ungated: the quest shares one room passes a second - an honest hub's worst case, every
  *  other seat of my party sharing at the hub's own per-socket cooldown (QUEST_HUB_MIN_MS), with all of them at once for its burst. */
 const QUEST_IN_ROOM_HZ = ((PARTY_MAX - 1) * 1000) / QUEST_HUB_MIN_MS;
-export const DEFAULT_SERVER = 'wss://daggerfall-online.mackcothran.workers.dev';
+export const DEFAULT_SERVER = 'wss://relay.daggerfalljs.dev';
 /** A peer silent this long is HIDDEN (out of range, or its socket is
  *  gone and the leave is on its way); only the room's leave removes it. */
 // RELAY-H1: DERIVED from the heartbeat, never a literal beside it. The silence law hides a peer this long after its
@@ -864,6 +870,7 @@ export class OnlineSession {
     this._inWildBuckets = new Map();   // WILD1: the gate on directed wild frames coming in, per sender (`_directedIn`)
     this._fallenIn = new Map();   // WILD1: id -> { room, at } - where a fallen player's death pose came from: a body in the zone is still answered through that room's socket (its owner stays hello'd until it rises - scenes/world.js, the ghost)
     this.ownOk = false;           // OWN1: the relay that welcomed this socket carries a world room's own lane and routes an `own` hit to its owner (relaySupportsOwn) - an older one strikes the frame out, so nothing is sent down it
+    this.gpOk = false;            // the relay that welcomed this socket seals the game server's pass again (relaySupportsGp): an older one closes the socket on a `gp`. A socket sends no `gp` before its own welcome, which reads this afresh
     this.gateSpentOk = false;     // AUDIT WBX S1: the relay that welcomed this socket hears a `spent` on its hub (relaySupportsGateSpent)
     this.gateSiteOk = false;      // DISCORD-GATES: and a `site` (relaySupportsGateSite)
     this.gateLanesOk = false;     // WW2: and the lanes past the Bay's - their rooms, their sites past its map (relaySupportsGateLanes): an older one closes the socket on such a site
@@ -924,6 +931,7 @@ export class OnlineSession {
     this._serpentBucket = null;   // SERPENT1: my own serpent words out - serpentGate's law
     this.invOk = false;           // the relay that welcomed my primary socket hosts an invasion (relaySupportsInvasion) - an older one closes the socket on `inv`
     this.dragonOk = false;        // DRAGON3: the relay that welcomed my primary socket holds a dragon's fight (relaySupportsDragon) - an older one CLOSES the socket on the frame
+    this.dragonBodyOk = false;    // and that relay hears my body's word at a dragon's cell (relaySupportsDragonBody)
     this.onDragon = null;         // DRAGON3: (word, room) => void - a dragon's cell's word, or the hub's (my receipt), projected by the wire's validDragonOut
     this.onInvasion = null;       // (word, room) => void - an invasion's cell's word (invasion/invasionWire.js validInvasionOut), for the field that draws it
     this._dragonBucket = null;    // DRAGON3: my own dragon words out - dragonGate's law
@@ -961,6 +969,8 @@ export class OnlineSession {
     this._askCursor = null;       // SLAM9: the last id the fair ask rotation (`_askRound`) reached - the next tick starts after it
     this._known = new Map();      // SLAM9: id -> { name, look } of every introduction this session has had, bounded at KNOWN_MAX - a stranger this session once knew is stood as itself
     this.host = null;             // WORLD1: the room's host, the relay's word; null until the welcome
+    this.gsAt = null;             // the game server that runs the dungeons' foes, as my room's welcome names it (gsShadowHost.js joins it)
+    this.gsPass = null;           // { room, pass }: the relay's word to that server that my id is mine in that room (gsPass.js)
     this.onHost = null;           // (id, mine) => void: the host changed
     this.onWorld = null;          // (world) => void: the welcome carried the room's memory, or the host published one after it (AUDIT WORLD34 C1)
     this.clockOffsetMs = 0;       // WORLD5: the relay's clock minus this machine's, from the welcome - the shared world time is read through it
@@ -1125,8 +1135,9 @@ export class OnlineSession {
       old.sevOk = this.sevOk;   // STAFF-EVENT: and the staff events'
       old.raidWorldOk = this.raidWorldOk;   // WW6: and the raids past the Bay
       old.seaPvpOk = this.seaPvpOk;   // SHIP-PVP: and the open sea's guns'
-      old.dragonOk = this.dragonOk;
-      old.invOk = this.invOk;   // DRAGON3: and the dragon's
+      old.dragonOk = this.dragonOk;   // DRAGON3: and the dragon's
+      old.dragonBodyOk = this.dragonBodyOk;
+      old.gsPass = this.gsPass;   // each cell's pass goes with its socket: the game server names me by the pass of the cell I stand in
       this._halo.delete(room);
       this._halo.set(this.room, old);
       old.ly = this.layer; this.layer = h.ly ?? 0; this._layerRoom = room;   // SCALE5d: each socket's layer goes with it
@@ -1136,8 +1147,9 @@ export class OnlineSession {
       this.sevOk = !!h.sevOk;   // STAFF-EVENT
       this.raidWorldOk = !!h.raidWorldOk;   // WW6
       this.seaPvpOk = !!h.seaPvpOk;   // SHIP-PVP: and the open sea's guns'
-      this.dragonOk = !!h.dragonOk;
-      this.invOk = !!h.invOk;   // DRAGON3
+      this.dragonOk = !!h.dragonOk;   // DRAGON3
+      this.dragonBodyOk = !!h.dragonBodyOk;
+      this.gsPass = h.gsPass ?? null;
       this.foeInventoryOk = !!h.foeInventoryOk;
       this.wildOk = !!h.wildOk;   // INT9 (AUDIT): the zone's word went with neither socket
       this.wildStreetsOk = !!h.wildStreetsOk;   // PVP-SAFE-HIT: nor the streets' word
@@ -2150,6 +2162,8 @@ export class OnlineSession {
     const ask = w?.k === 'ask';
     if (!w || (ask ? !(this.dragonOk && this.status === 'open' && this._ws) : !this.dragonReady(cell))) return false;
     const ws = ask || this._mine(cell) ? this._ws : this._haloFor(cell)?.ws;
+    // my body's word goes on the body's own bucket, and only to a relay that hears it at a dragon's cell
+    if (w.k === 'vt') return this._bodySend('dragon', w, ws, this._mine(cell) ? this.dragonBodyOk : !!this._haloFor(cell)?.dragonBodyOk);
     const gate = dragonGate(this._dragonBucket, this._now());
     if (!gate.pass) return false;
     try { ws.send(JSON.stringify({ t: 'dragon', ...w })); } catch { return false; }
@@ -2245,6 +2259,22 @@ export class OnlineSession {
     const pose = this._pose, now = this._now();
     if (!pose || !this.presence || !this.welcomed || (this._lastSent && !poseChanged(this._lastSent, pose))) return;
     if (this._send({ t: 'pose', p: this._poseOut(pose) })) { this._earOf(this._ws).posed = now; this._lastSent = { ...pose }; this._lastSentAt = now; this.stats.poses++; }
+  }
+  /** My place said down my own cell's socket now, moved or not: a realm act asked on the road is judged by the cell
+   *  the relay last heard me in, and a still or a lone page's pose waits. True when the pose left the socket. */
+  sayWhere() {
+    const pose = this._pose, now = this._now();
+    if (!pose || !this.presence || !this.welcomed || !isCellRoom(this.room)) return false;
+    if (!this._send({ t: 'pose', p: this._poseOut(pose) })) return false;
+    this._earOf(this._ws).posed = now; this._lastSent = { ...pose }; this._lastSentAt = now; this.stats.poses++;
+    return true;
+  }
+  /** The map pixel of my place in my own cell's room, as the relay reads the cell from it (wire.js cellRoomOfWire), or
+   *  null outside one: a realm act the road's cell seats names it, since a cell spans many places. */
+  wherePixel() {
+    const pose = this._pose;
+    if (!pose || !isCellRoom(this.room) || !Number.isFinite(pose.x) || !Number.isFinite(pose.z)) return null;
+    return mapPixelOfWire(pose.x, pose.z);
   }
   /** DLV3: whether a `dv` word would leave now - my socket welcomed (SD-HELLO: `delveOk` is the last welcome's, and a
    *  reconnect's socket opens before its own), in a dungeon's room, at a relay that keeps its encounters. */
@@ -2512,6 +2542,13 @@ export class OnlineSession {
     try { this._ws.send(s); } catch { return false; }
     this._abucket = gate.bucket; this.stats.sent++; this.stats.acts++;
     return true;
+  }
+
+  /** The relay asked to seal my game server pass again (gsPass.js), for a seat the game server named nobody or a pass
+   *  near its end: the relay's `gp` answer stands in for the welcome's. Whether the ask went: never to a relay older
+   *  than GP_RELAY_MIN, which would close the socket. */
+  askGsPass() {
+    return this.gpOk && (isWorldRoom(this.room) || isCellRoom(this.room)) && this._send({ t: 'gp' });
   }
 
   _setHost(id) {
@@ -2868,10 +2905,11 @@ export class OnlineSession {
 
   /** A pose frame's body, one home (sendPose, _poseCurrent): my pose with what it rides on, and its send time. */
   _poseOut(pose) {
+    poseTrailed(pose);   // where the body stands as it says this pose, for a room's word that puts it back (stepSay.js)
     const pl = this.poseRide?.() ?? null;   // EG-H1: RIDDEN POSES - my ride on a breach's moving piece, when I stand on one
     const ab = this.poseAboard?.() ?? null;   // DECK-POSE: and my place on a boat's deck, when I stand aboard one
     const dn = this.poseDown?.() ?? null;   // AUDIT WORLD-EVENTS L1-4: my body lying down where it fell (a made level keeps me for a raise) - its place, still, dying
-    return { ...pose, ...(dn ? { x: dn[0], y: dn[1], z: dn[2], mv: 0, dd: 1 } : {}), ...(pl && !dn ? { pl } : {}), ...(ab ? { ab } : {}), ts: this._stampTs() };
+    return { ...pose, ...(dn ? { x: dn[0], y: dn[1], z: dn[2], mv: 0, dd: 1 } : {}), ...(pl && !dn ? { pl } : {}), ...(ab ? { ab } : {}), ...stepWords(), ts: this._stampTs() };   // and a jump the game made or a journey's pace, for the relay's step watch
   }
 
   /** HALO-THIN (AUDIT B F1): does this halo room report a player in range of `pose` that my own cell's room does not - one
@@ -3213,6 +3251,13 @@ export class OnlineSession {
     if (typeof order !== 'string' || !order || order.length > 1024 || level === null) return false;
     if (!this._rnOrder || level >= this._rnOrder.lv) this._rnOrder = { order, lv: level, until: this._now() + RENOWN_ORDER_KEEP_MS };
     return this._flushRenown(this._now()) > 0;
+  }
+
+  /** The newest renown order this page holds while the relay would still take it, `{ order, lv }`, or null: the game
+   *  server's socket carries it too (net/gsRenownUp.js). */
+  heldRenown(now = this._now()) {
+    const o = this._rnOrder;
+    return o && now < o.until ? { order: o.order, lv: o.lv } : null;
   }
 
   /** AUDIT RENOWN1 WIRE-2: a socket's renown state, made fresh with the socket (a WeakMap on the socket itself, so a
@@ -3759,6 +3804,8 @@ export class OnlineSession {
       // coarse and holding the room; a relay before COST-2, or a node of one cell, says no more than the room itself
       { const n = isCellRoom(room) ? nodeOfCells(m.cells) : null; const cover = n && isCoarseNode(n) && coversCell(n, room) ? n : null; if (primary) this._cover = cover; else { const h = this._halo.get(room); if (h) h.cover = cover; } }
       if (primary) keepCacheProof(room, m.cp);   // AUDIT AURUM-CACHES E1: the relay's word that I stood in this dungeon
+      if (primary) { this.gsAt = gsAddressOf(m.gs); this.gsPass = gsPassOf(m, room); }
+      else { const h = this._halo.get(room); if (h) h.gsPass = gsPassOf(m, room); }   // a neighbour cell's pass is kept with its socket, for the crossing that makes it mine
       if (primary) this.claim = false;   // ONE-SEAT: the hub took the claim - a reconnect from here on is a reconnect
       // SLAM12 (AUDIT SLAM): THE BACKOFF IS RESET HERE, BY THE WELCOME, AND NOT BY THE SOCKET OPENING. A full room's
       // CLOSE_BUSY arrives AFTER the socket opens (the relay's hello gate), so a reset at `onopen` undid the hard
@@ -3820,6 +3867,7 @@ export class OnlineSession {
       if (primary) { this.siegeOk = relayFightsBattles(relayV); this.royalOk = relayRunsRoyal(relayV); }   // SEAT2a part four   // CROWN1 part two
       if (primary) { this.arenaOk = relaySupportsArena(relayV); this.arenaHeard = true; }   // ARENA4; ARENA-WAIT: said
       if (primary) this.ownOk = relaySupportsOwn(relayV);   // OWN1
+      if (primary) this.gpOk = relaySupportsGp(relayV);
       if (primary) this.gateSpentOk = relaySupportsGateSpent(relayV);   // AUDIT WBX S1: a hub that hears a receipt spent
       if (primary) { this.gateSiteOk = relaySupportsGateSite(relayV); this.gateLanesOk = relaySupportsGateLanes(relayV); }   // DISCORD-GATES: and where the gate stands; WW2: and the lanes past the Bay
       if (primary) this.gateHealOk = relaySupportsGateHeal(relayV);   // GATE-HEAL: and what healed a fighter
@@ -3848,6 +3896,8 @@ export class OnlineSession {
       else { const halo = this._halo.get(room); if (halo) halo.invOk = relaySupportsInvasion(relayV); }
       if (primary) this.dragonOk = relaySupportsDragon(relayV);   // DRAGON3: the cell holds a dragon's fight - an older relay closes the socket on `dragon`
       else { const h = this._halo.get(room); if (h) h.dragonOk = relaySupportsDragon(relayV); }
+      if (primary) this.dragonBodyOk = relaySupportsDragonBody(relayV);
+      else { const h = this._halo.get(room); if (h) h.dragonBodyOk = relaySupportsDragonBody(relayV); }
       if (primary) this.owOk = relaySupportsOverworld(relayV);   // OW6L: the cell keeps the overworld's ledger - an older relay closes the socket on `ow` (the word goes down the primary alone)
       if (primary) this.owGraveOk = relaySupportsOwGraves(relayV);   // GRAVE-PARTY: and its graves searched - an older relay closes the socket on `gr`
       if (primary) this.owWorldOk = relaySupportsOwWorld(relayV);   // SPAWN-WORLD: and a spawn's clocks past the Bay
@@ -3946,6 +3996,8 @@ export class OnlineSession {
       // case left (a relay behind its client). The comparison is gone; `v` is SRV-N's to read.
     } else if (m.t === 'host') {
       if (primary) this._setHost(m.id);
+    } else if (m.t === 'gp') {
+      if (primary) this.gsPass = gsPassOf(m, room) ?? this.gsPass;   // my pass sealed again (askGsPass)
     } else if (m.t === 'world') {
       // AUDIT WORLD34 C1: the room's memory pushed after the welcome - the host's alone (the relay says whose), never my own back
       if (primary && typeof m.id === 'string' && m.id === this.host && m.id !== this.id && m.data && typeof m.data === 'object' && !Array.isArray(m.data)) this._deliver('world', () => this.onWorld?.(m.data));
@@ -4087,6 +4139,9 @@ export class OnlineSession {
       // projected by the wire's own law; from any other room it is dropped (scenes/delve/delveHost.js decides what it means)
       const r = validDelveOut(m);
       if (r && isWorldRoom(room)) this._deliver('delve', () => this.onDelve?.(r, room));
+    } else if (m.t === 'maul') {
+      // the fissure's cell's proof that the game server saw this account strike a fallen Colossus (net/maulProof.js)
+      if (isCellRoom(room)) this._deliver('maul', () => hearMaulProof(m));
     } else if (m.t === 'star') {
       // STAR3: a star's cell's word (its ledger, its hold, my receipt - on any cell socket I hold, my own cell's or a halo's)
       // or the hub's (a hold anywhere, my receipt, the night's held stars at my hello), projected by the wire's own law; a
@@ -4352,6 +4407,11 @@ export class OnlineSession {
       // game ask again (and the ask is paced there).
       if (!primary || !isSocialRoom(room) || typeof m.mi !== 'string' || m.mi.length > 64) return;
       this._deliver('smsg', () => this.onStaffMessage?.(m.mi));
+    } else if (m.t === 'restart') {
+      // A RESTART TOLD AHEAD, by the hub alone (server/src/restartNotice.js): the page saves at once and says so
+      // (net/restartSoon.js). A relay that lies about one makes a save, and nothing else.
+      if (!primary || !isSocialRoom(room)) return;
+      this._deliver('restart', () => restartHeard(m.s));
     } else if (m.t === 'event') {
       // EVENT1: THE LIVE EVENT STAGED OR ENDED, by the hub alone - known by the frame type, as the server's line is. A
       // word this build does not know is no event (LIVE_EVENTS: a new one is safe against an old build).
@@ -4454,6 +4514,9 @@ export class OnlineSession {
       if (!primary || !isSocialRoom(room)) return;   // STAFF-PANEL5-FOLLOW: the hub alone says it
       const f = validFollowOut(m);
       if (f) this._deliver('staff follow', () => this.onFollow?.(f));
+    } else if (m.t === 'back') {
+      // my own room's word that my stats do not explain how fast I moved: the body goes back where it stood (stepSay.js)
+      if (primary) stepBack(m.p);
     } else if (m.t === 'rf') {
       // SCALE5b: a cell's word that it judges the poses that reach it now (or no longer) - its socket's, for my halo there
       const ws = primary ? this._ws : this._halo.get(room)?.ws;

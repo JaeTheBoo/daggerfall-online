@@ -1,0 +1,228 @@
+[
+  {
+    "name": "SHELVES-bare-take-paid",
+    "file": "server/src/homeStockCoin.js",
+    "old": "const takes = mode === 'on' ? m.cs.filter(bare) : [];",
+    "new": "const takes = [];",
+    "tests": [
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-stock-coin-unproved-paid",
+    "file": "server/src/homeStockCoin.js",
+    "old": "const paid = got === true || log;",
+    "new": "const paid = got !== false || log;",
+    "tests": [
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-stock-coin-twice",
+    "file": "server/src/homeStockCoin.js",
+    "old": "if (before) {",
+    "new": "if (false) {",
+    "tests": [
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-pile-not-alone",
+    "file": "game-server/src/stock.js",
+    "old": "const rest = first && stockAtAlone(t.at) ? [] :",
+    "new": "const rest = first && false ? [] :",
+    "tests": [
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-rite-not-lone",
+    "file": "game-server/src/stock.js",
+    "old": "const seat = stockKindOf(s.k)?.lone ? LONE_SEAT : m.seat;",
+    "new": "const seat = m.seat;",
+    "tests": [
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-treasure-any-hall",
+    "file": "game-server/src/stockRolls.js",
+    "old": "if (!treasureHall(type ?? s.bt, s.f)) return 'hall';",
+    "new": "if (false) return 'hall';",
+    "tests": [
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-road-pile-indoors",
+    "file": "game-server/src/stockRolls.js",
+    "old": "if ((s.k === 'camp' || s.k === 'rite') && !isCellRoom(seat)) return 'seat';",
+    "new": "if (false) return 'seat';",
+    "tests": [
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-coin-claimed-bare",
+    "file": "src/systems/gainGate.js",
+    "old": "(stockCoinOf(from) ?? stockCoinOf(coin) ?? prizeCoinOf(from) ?? prizeCoinOf(coin) ?? coinOriginOf(from) ?? coinOriginOf(coin) ?? 'take')",
+    "new": "(prizeCoinOf(from) ?? prizeCoinOf(coin) ?? coinOriginOf(from) ?? coinOriginOf(coin) ?? 'take')",
+    "tests": [
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-buy-at-floor",
+    "file": "game-server/src/stock.js",
+    "old": "Math.max(floor, t.pay ?? 0, shelfPriceOf(l.entry, t, m.hg, skyClassicMinutes(clock())))",
+    "new": "Math.max(floor, t.pay ?? 0)",
+    "tests": [
+      "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-haggle-unsaid",
+    "file": "server/src/homeCounter.js",
+    "old": "(law.has('buys') ? { hg: haggleHeld(home, h) } : {})",
+    "new": "({})",
+    "tests": [
+      "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-sale-past-room",
+    "file": "server/src/homeCounter.js",
+    "old": "const paid = Math.min(c.c, live);",
+    "new": "const paid = c.c;",
+    "tests": [
+      "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-terms-unlaid",
+    "file": "src/systems/stockLists.js",
+    "old": "  building.priceIndex = r.pa;\n",
+    "new": "",
+    "tests": [
+      "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-sale-unasked",
+    "file": "server/src/homeCounter.js",
+    "old": "const seat = law.has('sales') ? counterSeat(h) : null;",
+    "new": "const seat = null;",
+    "tests": [
+      "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-sale-at-middle-terms",
+    "file": "game-server/src/stockSale.js",
+    "old": "return best ? best.entry.terms : [COUNTER_QUALITY_MID, COUNTER_INDEX_MID];",
+    "new": "return [COUNTER_QUALITY_MID, COUNTER_INDEX_MID];",
+    "tests": [
+      "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-sale-haggle-ignored",
+    "file": "game-server/src/stockSale.js",
+    "old": "mercantile: m.hg[0], personality: m.hg[1]",
+    "new": "mercantile: 0, personality: m.hg[1]",
+    "tests": [
+      "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-sale-any-shape",
+    "file": "game-server/src/stockSale.js",
+    "old": "if (!pieces.length || pieces.length > STOCK_ASKS_MAX || !haggleOk(m.hg)) return null;",
+    "new": "",
+    "tests": [
+      "test/server/counter_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-own-storage-coin-gained",
+    "file": "src/systems/item/itemTransfer.js",
+    "old": "fromLocal || isOwnStorage(from) ? 'told' : coinTaken(coin, item)",
+    "new": "fromLocal ? 'told' : coinTaken(coin, item)",
+    "tests": [
+      "test/server/ownstorage_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-own-storage-any-window",
+    "file": "src/systems/ownStorage.js",
+    "old": "if (loot?.storage !== true || typeof loot.items !== 'function'",
+    "new": "if (typeof loot?.items !== 'function'",
+    "tests": [
+      "test/server/ownstorage_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-holiday-unread",
+    "file": "game-server/src/stock.js",
+    "old": "personality, ...holidayAt(e.terms, minutes) });",
+    "new": "personality });",
+    "tests": [
+      "test/server/counter_holiday.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-holiday-region-unkept",
+    "file": "game-server/src/stockRolls.js",
+    "old": "...(region == null ? {} : { rg: region }), ...hall };",
+    "new": "...hall };",
+    "tests": [
+      "test/server/counter_holiday.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-receipt-unsigned-read",
+    "file": "src/net/delve/delveReceipt.js",
+    "old": "  if (!good) return { ok: false, why: 'signature' };",
+    "new": "  good = true;",
+    "tests": [
+      "test/server/delve_vault_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-roll-page-level",
+    "file": "game-server/src/spoilRolls.js",
+    "old": "roll: (seed, lv, t) => delveVaultList(seed, lv, {",
+    "new": "roll: (seed, lv, t) => delveVaultList(seed, 30, {",
+    "tests": [
+      "test/server/delve_vault_played.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-receipt-dropped",
+    "file": "src/net/wire.js",
+    "old": "ok: m.ok, ...(typeof m.r === 'string' && m.r.length <= 640 ? { r: m.r } : {}) }",
+    "new": "ok: m.ok }",
+    "tests": [
+      "test/server/delve_vault_played.test.js",
+      "test/net/delve/dlv3_relay.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-receipt-unminted",
+    "file": "server/src/delveRoom.js",
+    "old": "  const r = ok ? await shareReceipt(room, P, site, acct, now, w) : null;",
+    "new": "  const r = null;",
+    "tests": [
+      "test/net/delve/dlv3_relay.test.js"
+    ]
+  },
+  {
+    "name": "SHELVES-delve-no-receipt-page-roll",
+    "file": "src/scenes/delve/delveVaultServed.js",
+    "old": "if (!receipt) return void show([]);",
+    "new": "if (!receipt) return void show(own());",
+    "tests": [
+      "test/server/delve_vault_played.test.js"
+    ]
+  }
+]

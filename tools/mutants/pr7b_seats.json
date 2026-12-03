@@ -1,0 +1,222 @@
+[
+  {
+    "name": "CELL-SEAT-no-wait",
+    "file": "server/src/homeSeats.js",
+    "old": " || (was && now - was.at < SEAT_CELL_MS)) return;",
+    "new": ") return;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a page crossing cells fast would ask its home at every pose"
+  },
+  {
+    "name": "CELL-SEAT-cover-unread",
+    "file": "server/src/homeSeats.js",
+    "old": " || !inCover(a, cell) || ",
+    "new": " || ",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a halo's socket would seat the character in a cell it does not stand in"
+  },
+  {
+    "name": "CELL-SEAT-told-again",
+    "file": "server/src/homeSeats.js",
+    "old": "  if (was?.cell === cell || ",
+    "new": "  if (",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "the same cell would be told each 2 s while the page stands"
+  },
+  {
+    "name": "CELL-SEAT-leave-unread",
+    "file": "server/src/homeSeats.js",
+    "old": "  const cell = !on && ws ? cellsTold.get(ws) : null;",
+    "new": "  const cell = null;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a cell left would stay a seat"
+  },
+  {
+    "name": "CELL-SEAT-the-cell-before-unnamed",
+    "file": "server/src/homeSeats.js",
+    "old": ", ...(was ? { was: was.cell } : {}) }",
+    "new": " }",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a socket that crossed would leave its old cell a seat, and a journey could set out from it"
+  },
+  {
+    "name": "CELL-SEAT-the-cell-before-kept",
+    "file": "server/src/characterHome.js",
+    "old": "r !== room && r !== was);",
+    "new": "r !== room);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "the home would keep the cell a socket has left"
+  },
+  {
+    "name": "CELL-SEAT-cells-without-end",
+    "file": "server/src/characterHome.js",
+    "old": "const cells = rooms.filter(cellSeatOk).slice(-SEAT_CELLS_MAX);",
+    "new": "const cells = rooms.filter(cellSeatOk);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "a cell whose leave the home never heard would stay a seat"
+  },
+  {
+    "name": "CELL-SEAT-the-cell-before-any-room",
+    "file": "server/src/characterHome.js",
+    "old": " || (m.was !== undefined && !cellSeatOk(m.was))) return json({ error: 'body' }, 400);",
+    "new": ") return json({ error: 'body' }, 400);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "a cell's tell could unseat a town or a building"
+  },
+  {
+    "name": "CELL-SEAT-left-mid-ask",
+    "file": "server/src/characterHome.js",
+    "old": "        if (job.at && !h.owned?.rooms?.includes(job.at)) return tell(",
+    "new": "        if (false) return tell(",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "an act would be kept at a seat the page has left"
+  },
+  {
+    "name": "CELL-SEAT-at-unsent",
+    "file": "server/src/homeActs.js",
+    "old": "  if (typeof at === 'string') own.at = at;",
+    "new": "",
+    "tests": [
+      "test/server/charhome_fields.test.js"
+    ],
+    "why": "the judge would read no place, so every place check would pass"
+  },
+  {
+    "name": "JOURNEY-SEAT-the-origin's-cell-unread",
+    "file": "server/src/homeSeats.js",
+    "old": "  return rooms.includes(cell) ? cell : at;",
+    "new": "  return at;",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a player who walked back into a cell an older socket holds would be asked again without end"
+  },
+  {
+    "name": "JOURNEY-SEAT-a-place-overridden",
+    "file": "server/src/homeSeats.js",
+    "old": "  if (!at || !isCellRoom(at) || !Array.isArray(o)",
+    "new": "  if (!at || !Array.isArray(o)",
+    "tests": [
+      "test/server/homeseats_cells.test.js"
+    ],
+    "why": "a journey from a town would be judged from a road cell a socket was left open in"
+  },
+  {
+    "name": "JOURNEY-SEAT-unread-by-the-home",
+    "file": "server/src/characterHome.js",
+    "old": "m.k === 'journey' || SEAT_OF[m.k] === 'street' ? seatHoldingPixel(h.owned.rooms, m.a?.o, SEAT_OF[m.k]) : seatFor(h.owned.rooms, SEAT_OF[m.k]);",
+    "new": "seatFor(h.owned.rooms, SEAT_OF[m.k]);",
+    "tests": [
+      "test/server/charhome_changes.test.js"
+    ],
+    "why": "the home would hand the judge its newest cell, never the one the journey leaves"
+  },
+  {
+    "name": "JOURNEY-SEAT-a-trailing-cell-refused-in-words",
+    "file": "src/systems/travel/journeyAct.js",
+    "old": "  if (!from && place && place.kind === 'world' && pixelOf(a?.o)) return no(SEAT_TRAILS);",
+    "new": "",
+    "tests": [
+      "test/systems/travel/journeyact.test.js"
+    ],
+    "why": "an honest journey asked while the relay's cell trails the page would be refused for good"
+  },
+  {
+    "name": "JOURNEY-SEAT-a-place-asked-again",
+    "file": "src/systems/travel/journeyAct.js",
+    "old": "  if (!from && place && place.kind === 'world' && pixelOf(a?.o)) return no(SEAT_TRAILS);",
+    "new": "  if (!from && place && pixelOf(a?.o)) return no(SEAT_TRAILS);",
+    "tests": [
+      "test/systems/travel/journeyact.test.js"
+    ],
+    "why": "a place with no pixel would be asked again, where no later ask can answer"
+  },
+  {
+    "name": "JOURNEY-SEAT-no-origin-asked-again",
+    "file": "src/systems/travel/journeyAct.js",
+    "old": "  if (!from && place && place.kind === 'world' && pixelOf(a?.o)) return no(SEAT_TRAILS);",
+    "new": "  if (!from && place && place.kind === 'world') return no(SEAT_TRAILS);",
+    "tests": [
+      "test/systems/travel/journeyact.test.js"
+    ],
+    "why": "an ask with no origin would be asked again, where no later ask can answer"
+  },
+  {
+    "name": "SAY-WHERE-unsaid",
+    "file": "src/systems/realmHome.js",
+    "old": "      if (cellSeated(k)) sayWhere();",
+    "new": "",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a lone page's journey would be judged by a cell up to a minute old"
+  },
+  {
+    "name": "SAY-WHERE-once-alone",
+    "file": "src/systems/realmHome.js",
+    "old": "      if (cellSeated(k)) sayWhere();",
+    "new": "      if (i === 0 && cellSeated(k)) sayWhere();",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "a cell the relay's wait held back at the first ask would never be told"
+  },
+  {
+    "name": "SAY-WHERE-for-every-act",
+    "file": "src/systems/realmHome.js",
+    "old": "      if (cellSeated(k)) sayWhere();",
+    "new": "      sayWhere();",
+    "tests": [
+      "test/systems/realmHome.test.js"
+    ],
+    "why": "every act would wake a lone page's cell"
+  },
+  {
+    "name": "SAY-WHERE-the-pose-unsent",
+    "file": "src/net/online.js",
+    "old": "    if (!this._send({ t: 'pose', p: this._poseOut(pose) })) return false;",
+    "new": "",
+    "tests": [
+      "test/net/saywhere.test.js"
+    ],
+    "why": "the page would say nothing, and the relay would tell no cell"
+  },
+  {
+    "name": "SAY-WHERE-said-anywhere",
+    "file": "src/net/online.js",
+    "old": "    if (!pose || !this.presence || !this.welcomed || !isCellRoom(this.room)) return false;",
+    "new": "    if (!pose || !this.presence || !this.welcomed) return false;",
+    "tests": [
+      "test/net/saywhere.test.js"
+    ],
+    "why": "a pose would go out of turn in a town or a dungeon, where the relay told the seat at the hello"
+  },
+  {
+    "name": "SAY-WHERE-with-no-home",
+    "file": "src/systems/practiceDoor.js",
+    "old": "  const session = homed === true ? online() : null;\n  if (typeof session?.sayWhere === 'function') session.sayWhere();",
+    "new": "  const session = online();\n  if (typeof session?.sayWhere === 'function') session.sayWhere();",
+    "tests": [
+      "test/net/saywhere.test.js"
+    ],
+    "why": "a page with no home would say its place for acts no home judges"
+  }
+]

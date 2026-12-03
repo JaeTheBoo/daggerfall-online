@@ -1,13 +1,51 @@
 [
   {
-    "name": "AS-left-out-of-the-boot",
-    "file": "src/render/playPrograms.js",
-    "old": "  ...AURA_PROGRAMS,\n  ...ARMORY_PROGRAMS,",
-    "new": "  ...ARMORY_PROGRAMS,",
+    "name": "AH-a-seen-wearer-not-heralded",
+    "file": "src/scenes/auraHost.js",
+    "old": "auraPool.set(d.id, w); heralds.add(au); }",
+    "new": "auraPool.set(d.id, w); }",
     "tests": [
-      "test/render/shaderstall.test.js",
-      "test/render/auditshaderstall.test.js"
+      "test/scenes/auraherald.test.js"
+    ],
+    "note": "a look is started when its wearer is first seen, far or near - not left for the frame it must be drawn"
+  },
+  {
+    "name": "AH-heralds-never-started",
+    "file": "src/scenes/auraHost.js",
+    "old": "for (const a of heralds) herald.programOf(auraLookOf(a).kind);",
+    "new": "",
+    "tests": [
+      "test/scenes/auraherald.test.js"
     ]
+  },
+  {
+    "name": "AH-a-herald-asked-as-needed",
+    "file": "src/scenes/auraHost.js",
+    "old": "for (const a of heralds) herald.programOf(auraLookOf(a).kind);",
+    "new": "for (const a of heralds) herald.programOf(auraLookOf(a).kind, true);",
+    "tests": [
+      "test/scenes/auraherald.test.js"
+    ],
+    "note": "needed, it is built whatever the driver says: a read that holds the frame for the compile"
+  },
+  {
+    "name": "AH-heralds-asked-every-draw",
+    "file": "src/scenes/auraHost.js",
+    "old": "        heralds.clear();\n",
+    "new": "",
+    "tests": [
+      "test/scenes/auraherald.test.js"
+    ]
+  },
+  {
+    "name": "AH-the-renderer-not-told",
+    "file": "src/scenes/auraHost.js",
+    "old": "herald.programOf(auraLookOf(a).kind); renderer.markForeignPass(); }",
+    "new": "herald.programOf(auraLookOf(a).kind); }",
+    "tests": [
+      "test/scenes/auraherald.test.js"
+    ],
+    "note": "the pass, built here, bound its own arrays"
   },
   {
     "name": "AS-a-look-off-its-list",

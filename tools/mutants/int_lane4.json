@@ -151,9 +151,9 @@
   },
   {
     "name": "INT17-the-line-kept-past-a-write",
-    "file": "server-account/src/review.js",
-    "old": "      forgetProgressConfig(db);\n    }",
-    "new": "    }",
+    "file": "server-account/src/progress.js",
+    "old": "  forgetProgressConfig(db);\n  return { config, was: was?.value ?? null };",
+    "new": "  return { config, was: was?.value ?? null };",
     "why": "the line staff wrote waits a minute where they wrote it - the old one kept",
     "tests": [
       "test/server/int16_progress.test.js"
