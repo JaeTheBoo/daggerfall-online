@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { REALMS, REALM_HOSTS, DEFAULT_REALM, realmOf, realmShellLines } from '../../infra/realm/realms.mjs';
 import { realmAccountToml, realmRelayToml, discordAddressesOf, gameServerUrlOf, signInOf, REALM_DISCORD, LIVE_RELAY_SETTINGS } from '../../infra/realm/realmConfigs.mjs';
 import { RELAY_CFG_VARS, relayCfgValue } from '../../src/net/relayCfg.js';
+import { grantModeOf } from '../../src/net/grantLaw.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8').replace(/\r\n/g, '\n');
@@ -154,7 +155,7 @@ test("live's relay config keeps every setting Cloudflare's holds, the boss count
   assert.equal(valueOf(live, 'MOD_FEED_URL'), `https://${REALM_HOSTS.live.accounts}/v1/mod/feed`);
 });
 
-test("live's relay starts with the run-time settings live's hub held: the lease door on, the grants enforced, the build doors on, the roll and the strip off", () => {
+test("live's relay starts with the run-time settings live's hub held: the lease door on, and every other one at its default, as on Cloudflare", () => {
   const cloudflare = read('server/wrangler.toml');
   const live = realmRelayToml(cloudflare, 'PUBKEY', { realm: 'live' });
   const beta = realmRelayToml(cloudflare, 'PUBKEY');
@@ -165,8 +166,9 @@ test("live's relay starts with the run-time settings live's hub held: the lease 
   const inForce = (/** @type {string} */ key) => relayCfgValue({}, env, key);
   assert.deepEqual(
     ['leaseDoor', 'grantMode', 'grantDoor', 'lootDoor', 'groundGate', 'grantRoll', 'grantStrip', 'sdCollapse'].map(inForce),
-    ['on', 'enforce', 'on', 'on', 'on', undefined, undefined, undefined],
+    ['on', undefined, undefined, undefined, undefined, undefined, undefined, undefined],
   );
+  assert.equal(grantModeOf(inForce('grantMode')), 'measure', 'the spawn grants are measured, as on Cloudflare');
   const names = settingsOf(live).map(([name]) => name);
   assert.deepEqual(names.filter((name, at) => names.indexOf(name) !== at), [], 'no setting is named twice');
   // the beta's own hub keeps its own: its config gains none of live's
