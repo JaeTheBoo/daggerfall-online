@@ -7,7 +7,7 @@
 // acts only while Discord's word on its role is fresh. Gone stale, the service asks Discord again with the refresh
 // token Discord gave, sealed under the service's own key; Discord's access token is used once and never kept.
 import { createGuest, openSession, displayName, accountKind, handleRefusal, legalRefusal, overRate, clearRate } from './accounts.js';
-import { listedHandles, staffRolesOf } from './titles.js';
+import { listedHandles, staffRolesOf, discordRoleListsOf, heldRolesWord } from './titles.js';
 import { verifyPassword } from './password.js';
 import { patreonPage } from './patreon.js';
 import { isBanned } from './sanctions.js';
@@ -92,12 +92,8 @@ export function discordLoginOf(env) {
     staffPage: String(env.STAFF_DISCORD_PAGE ?? ''),
     roles,
     anyMember,
-    // the roles whose holder is an admin of the game here (DISCORD_ADMIN_ROLES, titles.js discordAdmin): none, no one
-    admins: rolesOf(env.DISCORD_ADMIN_ROLES),
-    // the roles that hold a staff page position (DISCORD_STAFF_ROLES, staffAccess.js): none, no one
-    staffRoles: [...staffRolesOf(env).keys()],
-    // the roles whose holder is a QA Tester, who holds The Prototype (DISCORD_TESTER_ROLES, titles.js discordTester)
-    testers: rolesOf(env.DISCORD_TESTER_ROLES),
+    // the admins', the staff positions' and the QA Testers' roles (titles.js discordRoleListsOf): none, no one
+    ...discordRoleListsOf(env),
     freshS: Number.isSafeInteger(fresh) && fresh > 0 ? fresh : DISCORD_FRESH_S,
     // the key a refresh token is sealed under: the service's own signing key, which outlives a deploy; none, none is kept
     keepKey: String(env.IDENTITY_PRIVATE_KEY ?? ''),
@@ -173,10 +169,7 @@ async function roleWord(outbound, cfg, token) {
   const held = Array.isArray(member?.roles) ? member.roles.map(String) : [];
   if (cfg.only && cfg.anyMember && member?.pending === true) return { error: 'discord-member' };
   if (cfg.only && !cfg.anyMember && !held.some((r) => cfg.roles.includes(r))) return { error: 'discord-role' };
-  const admin = held.some((r) => cfg.admins.includes(r));
-  // the staff page's positions held, kept as their role ids so a position moved to another role in the config is read anew
-  const staff = held.filter((r) => cfg.staffRoles.includes(r)).join(',');
-  const tester = held.some((r) => cfg.testers.includes(r));
+  const { admin, staff, tester } = heldRolesWord(cfg, held);
   return { id: String(user.id), name: String(member?.nick || user.global_name || user.username || 'Tester').slice(0, 64), admin, staff, tester };
 }
 

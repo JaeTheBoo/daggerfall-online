@@ -16,10 +16,11 @@
 //     application's Ed25519 key; the signature (DISCORD_PUBLIC_KEY, the application's public key - not a secret) is
 //     checked over the exact bytes before anything is read, as the Patreon webhook's is.
 //
-// WHO MAY ACT IS THE GAME'S QUESTION, NOT DISCORD'S. DISCORD_MODERATORS pairs a Discord user's id with a game handle
-// ("<discord id>:<handle>,..."), and an act is that account's act: it must hold MODERATOR_HANDLES or DEVELOPER_HANDLES
-// now (titles.js canModerate) - so taking a handle off the list takes the buttons with it, a Discord role never grants
-// anything, and the record names the moderator's own account (sanctions.js). MOD1's law, through another door.
+// WHO MAY ACT IS THE GAME'S QUESTION. DISCORD_MODERATORS pairs a Discord user's id with a game handle
+// ("<discord id>:<handle>,..."), and an act is that account's act: it must moderate in the game now (titles.js
+// canModerate), and the record names the moderator's own account (sanctions.js). MOD1's law, through another door.
+// Where Discord signs players in, the game's powers are Discord's roles, and the bot reads them from the press itself
+// (withPressRoles): a role taken away is gone at the next press, whatever the account last stored.
 //
 // A PRESS ACTS ONCE (AUDIT SAFE DISCORD-3): the case is claimed in the statement that marks it (`claimed_at`), so a
 // double click or two moderators at once act once, and the other is shown the card as it now stands. A button never
@@ -38,7 +39,7 @@ import { displayName, isMuted } from './accounts.js';
 import { isLogoPress, onLogoPress, setGuildLogo, guildByWord } from './guildLogos.js'; // a logo card's two buttons, and /mod logo
 import { GUILD_LOGO_MAX_BYTES, GUILD_LOGO_SIDE_MIN, GUILD_LOGO_SIDE_MAX } from '../../src/net/guild/guildLogoLaw.js';
 import { poiImageMetaOf } from '../../src/poi/poiImage.js'; // a refused picture's side and kind, said back
-import { canModerate } from './titles.js';
+import { canModerate, discordGivesPowers, discordRoleListsOf, heldRolesWord } from './titles.js';
 import { isFrozen } from './staffFreeze.js';
 import { importPublicKey, ID_RE } from '../../src/net/identityToken.js';
 import { findAccount, strikesLook, pushLaw, strikesOf, isBanned, bannedUntil } from './sanctions.js';
@@ -389,11 +390,30 @@ const say = (text) => {
   return { type: 4, data: { content: out || text.slice(0, SAY_MAX), flags: 64, allowed_mentions: { parse: [] } } };
 };
 
-/** The moderator's account for a Discord user, or null - a moderator in the game now, and not banned. */
-async function actorOf(db, env, discordId, nowS) {
-  const handle = discordModerators(env).get(String(discordId ?? ''));
+/**
+ * The account as the press's own roles make it, where Discord signs players in. Discord sends the presser's roles in
+ * the server with each press made there (`member.roles`), so the word stored at the account's last sign-in is never
+ * read: it could outlive a role taken away. A press from a direct message or another server holds no role. The copy is
+ * never written back.
+ * @param {any} player @param {any} env @param {any} body
+ */
+function withPressRoles(player, env, body) {
+  const server = String(env?.DISCORD_LOGIN_GUILD ?? '');
+  const inServer = server !== '' && String(body?.guild_id ?? '') === server && Array.isArray(body?.member?.roles);
+  const word = inServer ? heldRolesWord(discordRoleListsOf(env), body.member.roles.map(String)) : { admin: false, staff: '', tester: false };
+  return { ...player, discord_admin: word.admin ? 1 : 0, discord_staff: word.staff, discord_tester: word.tester ? 1 : 0 };
+}
+
+/**
+ * The moderator's account for a press, or null: the account DISCORD_MODERATORS pairs with whoever pressed, a moderator
+ * in the game now (by the press's roles where Discord signs players in), and not banned or frozen.
+ * @param {any} db @param {any} env @param {any} body @param {number} nowS
+ */
+async function actorOf(db, env, body, nowS) {
+  const handle = discordModerators(env).get(String(body?.member?.user?.id ?? body?.user?.id ?? ''));
   if (!handle) return null;
-  const row = await db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first();
+  const stored = await db.prepare('SELECT * FROM players WHERE handle_lc = ?1').bind(handle).first();
+  const row = stored && discordGivesPowers(env) ? withPressRoles(stored, env, body) : stored;
   return row && canModerate(row, env) && !isBanned(row, nowS) && !isFrozen(row, nowS) ? row : null; // a frozen moderator acts in nothing, as in the game
 }
 
@@ -686,7 +706,7 @@ export async function discordInteraction(ctx, env, body, { fetchFn = (u, i) => g
         p.catch(() => {});
       }),
   };
-  const actor = await actorOf(ctx.db, env, body?.member?.user?.id ?? body?.user?.id, ctx.nowS);
+  const actor = await actorOf(ctx.db, env, body, ctx.nowS);
   if (!actor)
     return say(
       "Only the game's moderators can do that - ask a developer to add your Discord id to DISCORD_MODERATORS.",

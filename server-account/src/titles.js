@@ -464,6 +464,41 @@ export function staffRolesOf(env) {
   return positionOfRole;
 }
 
+/** A config's comma list of Discord role ids, each one a Discord id. @param {unknown} list @returns {string[]} */
+const discordRoleIds = (list) =>
+  String(list ?? '')
+    .split(',')
+    .map((role) => role.trim())
+    .filter((role) => DISCORD_ID_RE.test(role));
+
+/**
+ * The config's Discord roles that give powers or titles: the admins' (DISCORD_ADMIN_ROLES, discordAdmin), the staff
+ * positions' (DISCORD_STAFF_ROLES, staffRolesOf) and the QA Testers' (DISCORD_TESTER_ROLES, discordTester).
+ * @param {any} env @returns {{ admins: string[], staffRoles: string[], testers: string[] }}
+ */
+export function discordRoleListsOf(env) {
+  return {
+    admins: discordRoleIds(env?.DISCORD_ADMIN_ROLES),
+    staffRoles: [...staffRolesOf(env).keys()],
+    testers: discordRoleIds(env?.DISCORD_TESTER_ROLES),
+  };
+}
+
+/**
+ * What the roles a member holds (role ids) say, as a sign-in keeps it on the account: `admin`, `staff` (the staff
+ * positions' roles held, comma-separated, as `players.discord_staff`) and `tester`.
+ * @param {{ admins: readonly string[], staffRoles: readonly string[], testers: readonly string[] }} lists
+ * @param {readonly string[]} held @returns {{ admin: boolean, staff: string, tester: boolean }}
+ */
+export function heldRolesWord(lists, held) {
+  return {
+    admin: held.some((role) => lists.admins.includes(role)),
+    // kept as their role ids, so a position moved to another role in the config is read anew
+    staff: held.filter((role) => lists.staffRoles.includes(role)).join(','),
+    tester: held.some((role) => lists.testers.includes(role)),
+  };
+}
+
 /** The staff positions (DISCORD_STAFF_ROLES) whose Discord role is a power in the game where Discord signs players
  *  in: the Moderator role moderates (isModerator), and the Event Team role holds the Dungeon Master title (holdsTier). */
 export const MODERATOR_POSITION = 'moderator';
