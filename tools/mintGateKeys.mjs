@@ -7,7 +7,7 @@
 // Prints and keeps nothing. NOTHING IS EVER WRITTEN TO DISK, and
 // test/net/gate/wb5b_gate_claim.test.js reads this file to keep it that way.
 //
-// GATE-KEYS: THE BOX'S STACK RUNS THIS, ONCE. beta-stack.sh reads --pipe
+// GATE-KEYS: THE BOX'S STACK RUNS THIS, ONCE. realm-stack.sh reads --pipe
 // and writes each half into the secrets file of the side that reads it
 // when the box holds none, so nobody has to.
 //

@@ -1,7 +1,7 @@
 [
   {
     "name": "OPERATION-DOOR-an-inherited-name-found",
-    "file": "infra/beta/operations.mjs",
+    "file": "infra/realm/operations.mjs",
     "old": "const known = steps && Object.hasOwn(steps, step) ? steps[step] : null;",
     "new": "const known = steps?.[step] ?? null;",
     "tests": [
@@ -10,7 +10,7 @@
   },
   {
     "name": "OPERATION-DOOR-an-input-left-unread",
-    "file": "infra/beta/operations.mjs",
+    "file": "infra/realm/operations.mjs",
     "old": "    if (typeof value !== 'string') throw new Error(`the ${operation} ${step} step needs ${name}`);\n",
     "new": "",
     "tests": [
@@ -19,7 +19,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-semicolon-in-words-split",
-    "file": "infra/beta/operations.mjs",
+    "file": "infra/realm/operations.mjs",
     "old": "if (character === \"'\" || character === '\"' || character === '`') {",
     "new": "if (character === '\"' || character === '`') {",
     "tests": [
@@ -28,7 +28,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-comment-read-as-SQL",
-    "file": "infra/beta/operations.mjs",
+    "file": "infra/realm/operations.mjs",
     "old": "} else if (sqlText.startsWith('--', index)) {",
     "new": "} else if (false) {",
     "tests": [
@@ -37,7 +37,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-refusal-taken-as-an-answer",
-    "file": "infra/beta/operations.mjs",
+    "file": "infra/realm/operations.mjs",
     "old": "if (!response.ok || !Array.isArray(answer)) {",
     "new": "if (!response.ok) {",
     "tests": [
@@ -46,7 +46,7 @@
   },
   {
     "name": "OPERATION-DOOR-the-statements-sent-one-by-one",
-    "file": "infra/beta/operations.mjs",
+    "file": "infra/realm/operations.mjs",
     "old": "body: JSON.stringify(statements.map((sql) => ({ sql, params: [] }))),",
     "new": "body: JSON.stringify({ sql: statements[0], params: [] }),",
     "tests": [
@@ -55,7 +55,7 @@
   },
   {
     "name": "OPERATION-DOOR-the-realm-unchecked",
-    "file": "infra/beta/operations.mjs",
+    "file": "infra/realm/operations.mjs",
     "old": "  if (!/^[a-z]+$/.test(realm)) throw new Error(`${realm} is not a realm's name`);\n",
     "new": "",
     "tests": [
@@ -64,7 +64,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-solo-service-asked",
-    "file": "infra/beta/operations.mjs",
+    "file": "infra/realm/operations.mjs",
     "old": "  if (!Number.isInteger(port)) throw new Error('the account service runs with no store process here, so its database has no port');\n",
     "new": "",
     "tests": [
@@ -73,7 +73,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-name-the-step-does-not-read-let-in",
-    "file": "infra/beta/operation-door.sh",
+    "file": "infra/realm/operation-door.sh",
     "old": "  [[ \" $reads \" == *\" $name \"* ]] || refuse \"the $first step reads no $name\"\n",
     "new": "",
     "tests": [
@@ -82,7 +82,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-name-given-twice",
-    "file": "infra/beta/operation-door.sh",
+    "file": "infra/realm/operation-door.sh",
     "old": "  [ -z \"${given[$name]+set}\" ] || refuse \"$name is given twice\"\n",
     "new": "",
     "tests": [
@@ -91,7 +91,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-control-character-let-in",
-    "file": "infra/beta/operation-door.sh",
+    "file": "infra/realm/operation-door.sh",
     "old": "  [[ \"$value\" != *[[:cntrl:]]* ]] || refuse \"$name holds a control character\"\n",
     "new": "",
     "tests": [
@@ -100,7 +100,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-missing-name",
-    "file": "infra/beta/operation-door.sh",
+    "file": "infra/realm/operation-door.sh",
     "old": "  [ -n \"${given[$name]+set}\" ] || refuse \"the $first step needs $name\"\n",
     "new": "",
     "tests": [
@@ -109,7 +109,7 @@
   },
   {
     "name": "OPERATION-DOOR-the-environment-kept",
-    "file": "infra/beta/operation-door.sh",
+    "file": "infra/realm/operation-door.sh",
     "old": "exec sudo -u dfo -H env -i PATH=",
     "new": "exec sudo -u dfo -H env PATH=",
     "tests": [
@@ -118,7 +118,7 @@
   },
   {
     "name": "OPERATION-DOOR-the-deploy-not-waited-for",
-    "file": "infra/beta/operation-door.sh",
+    "file": "infra/realm/operation-door.sh",
     "old": "while systemctl is-active --quiet dfo-deploy; do",
     "new": "while false; do",
     "tests": [
@@ -127,7 +127,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-step-the-runner-lacks",
-    "file": "infra/beta/operation-door.sh",
+    "file": "infra/realm/operation-door.sh",
     "old": "  'sd-clears names') reads='SLOT' ;;\n",
     "new": "  'sd-clears names') reads='SLOT' ;;\n  'sd-clears drop') reads='' ;;\n",
     "tests": [
@@ -136,7 +136,7 @@
   },
   {
     "name": "OPERATION-DOOR-the-host-key-unchecked",
-    "file": "infra/beta/operation-call.sh",
+    "file": "infra/realm/operation-call.sh",
     "old": "-o StrictHostKeyChecking=yes",
     "new": "-o StrictHostKeyChecking=no",
     "tests": [
@@ -145,7 +145,7 @@
   },
   {
     "name": "OPERATION-DOOR-a-value-of-two-lines-sent",
-    "file": "infra/beta/operation-call.sh",
+    "file": "infra/realm/operation-call.sh",
     "old": "  if [[ \"${!name-}\" == *$'\\n'* ]]; then",
     "new": "  if false; then",
     "tests": [

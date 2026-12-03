@@ -18,7 +18,7 @@
 //
 // ═══ WHY `--pipe` EXISTS, AND WHY IT EMITS BOTH HALVES AT ONCE ═════
 //
-// beta-stack.sh mints the pair and pipes each half STRAIGHT INTO the
+// realm-stack.sh mints the pair and pipes each half STRAIGHT INTO the
 // realm's secrets files, so no person ever sees the private one and no
 // log ever holds it. Two things make that safe, and both are properties
 // of this tool rather than of the stack:

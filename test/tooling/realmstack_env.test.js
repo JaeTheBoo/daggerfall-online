@@ -1,4 +1,4 @@
-// The beta stack's config step runs as dfo in a shell of its own, which hears only what its env line hands it. A name
+// The realm stack's config step runs as dfo in a shell of its own, which hears only what its env line hands it. A name
 // the step reads but neither sets nor is handed stops the run there under `set -u`, after part of the keys are written.
 // The VPS stack's config step hands the homes' door on the same way, to the config it writes.
 import { test } from 'node:test';
@@ -19,15 +19,15 @@ import { handOverModeOf, unprovedKeptOf } from '../../src/net/realm/handOverLaw.
 import { lostByHome } from '../../server-account/src/lostSpoils.js';
 import { metricsOn } from '../../server-account/src/staffMetrics.js';
 import { METRICS_MODES, metricsFromEnv } from '../../src/net/metricsLaw.js';
-import { realmAccountToml, realmRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, BETA_TITLE_LISTS, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/beta/realmConfigs.mjs';
+import { realmAccountToml, realmRelayToml, betaDevelopersOf, BETA_DEVELOPERS_MAX, BETA_TITLE_LISTS, servedRoomsWrong, tideEnv, BETA_GS, TIDE_VARS } from '../../infra/realm/realmConfigs.mjs';
 import { TIER_LISTS, TIER_GLYPH } from '../../server-account/src/titles.js';
 import { STAFF_GLYPHS } from '../../src/net/staffCommands.js';
 import { RESTART_UNITS } from '../../server-account/src/restartSettings.js';
 
 const NAME = '[A-Za-z_][A-Za-z0-9_]*';
-const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const script = readFileSync(new URL('../../infra/realm/realm-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
-test('beta stack: the config step run as dfo is handed every name it reads from the caller', () => {
+test('realm stack: the config step run as dfo is handed every name it reads from the caller', () => {
   const step = /^sudo -u dfo -H env ((?:[A-Z_][A-Z0-9_]*="\$[A-Z_][A-Z0-9_]*" )+)bash -euo pipefail <<'AS_DFO'\n([\s\S]*?)\nAS_DFO$/m.exec(
     script,
   );
@@ -74,7 +74,7 @@ test('beta stack: the config step run as dfo is handed every name it reads from 
   assert.match(body, /if \[ -n "\$CLAIMS" \]; then\n\s*sed -i '\/\^CLAIMS=\/d' "\$REALM_DIR\/secrets\/relay\.env"\n\s*printf 'CLAIMS=%s\\n' "\$CLAIMS" >> "\$REALM_DIR\/secrets\/relay\.env"\nfi/);
 });
 
-test('beta stack: whether a marked foe must show the relay’s spawn grant is written only when the caller names it, and the key to read one by is worked out from the relay’s own on every run', () => {
+test('realm stack: whether a marked foe must show the relay’s spawn grant is written only when the caller names it, and the key to read one by is worked out from the relay’s own on every run', () => {
   const step = /^sudo -u dfo -H env ((?:[A-Z_][A-Z0-9_]*="\$[A-Z_][A-Z0-9_]*" )+)bash -euo pipefail <<'AS_DFO'\n([\s\S]*?)\nAS_DFO$/m.exec(script);
   assert.ok(step?.[1].includes('GS_GRANTS="$GS_GRANTS" '), 'the step hears GS_GRANTS');
   const body = step[2].replace(/^\s*#.*$/gm, '');
@@ -106,7 +106,7 @@ test('beta stack: whether a marked foe must show the relay’s spawn grant is wr
   assert.deepEqual(spawnGrantsFromEnv('on', ''), { mode: 'off', key: null });
 });
 
-test('beta stack: the placement law is the game server’s alone to read, unset unless said and written as dfo only when the caller names log or on', () => {
+test('realm stack: the placement law is the game server’s alone to read, unset unless said and written as dfo only when the caller names log or on', () => {
   assert.ok(script.split('\n').includes('GS_PLACES=${GS_PLACES:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$GS_PLACES\" in '' | log | on) ;; *) echo \"GS_PLACES is log or on, not $GS_PLACES\"; exit 1 ;; esac"));
   const write = script.split('\n').filter((l) => l.includes('GS_PLACES') && l.includes('gs.env'));
@@ -118,7 +118,7 @@ test('beta stack: the placement law is the game server’s alone to read, unset 
   assert.equal(/process\.env\.GS_PLACES\b/.test(gs), false, 'the law is never read as a folder');
 });
 
-test('beta stack: the cell pace law is the game server’s alone to read, unset unless said and written as dfo only when the caller names journey, log or own', () => {
+test('realm stack: the cell pace law is the game server’s alone to read, unset unless said and written as dfo only when the caller names journey, log or own', () => {
   assert.ok(script.split('\n').includes('GS_CELL_PACE=${GS_CELL_PACE:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$GS_CELL_PACE\" in '' | journey | log | own) ;; *) echo \"GS_CELL_PACE is journey, log or own, not $GS_CELL_PACE\"; exit 1 ;; esac"));
   const write = script.split('\n').filter((l) => l.includes('GS_CELL_PACE') && l.includes('gs.env'));
@@ -137,7 +137,7 @@ const lawRun = (text, from, sets, dir) => {
   return spawnSync('bash', ['-c', `${head}${block}\n`, 'bash', dir], { encoding: 'utf8' });
 };
 
-test("beta stack: a stricter law the caller names is checked against its own words, written as dfo into the file of the side that reads it, and kept when a later run names none; the account service's laws go into its file only while it runs on the box (mutants: the service's laws dropped; written across the line)", () => {
+test("realm stack: a stricter law the caller names is checked against its own words, written as dfo into the file of the side that reads it, and kept when a later run names none; the account service's laws go into its file only while it runs on the box (mutants: the service's laws dropped; written across the line)", () => {
   const dir = mkdtempSync(join(tmpdir(), 'laws-')).replace(/\\/g, '/');
   const held = (f) => readFileSync(join(dir, 'secrets', f), 'utf8');
   try {
@@ -180,7 +180,7 @@ test("beta stack: a stricter law the caller names is checked against its own wor
 });
 
 test("the VPS stack: the hand-over law and the lost spoils' sender reach the service's own file when the deploy names them, before the files are given back to dfo", () => {
-  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const vs = readFileSync(new URL('../../infra/realm/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const dir = mkdtempSync(join(tmpdir(), 'vlaws-')).replace(/\\/g, '/');
   const held = () => readFileSync(join(dir, 'secrets', 'account.env'), 'utf8');
   try {
@@ -200,7 +200,7 @@ test("the VPS stack: the hand-over law and the lost spoils' sender reach the ser
 });
 
 test("the stacks: the staff's measure is one word for the three sides, off or on: the box's stack writes it into the relay's and the game server's files, and the service's while the service runs on the box; across the line the VPS's stack writes the service's; a run that names none keeps each (mutant: one box's service never hears it)", () => {
-  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const vs = readFileSync(new URL('../../infra/realm/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const dir = mkdtempSync(join(tmpdir(), 'mlaws-')).replace(/\\/g, '/');
   const held = (f) => readFileSync(join(dir, 'secrets', f), 'utf8');
   const files = ['relay.env', 'gs.env', 'account.env'];
@@ -234,7 +234,7 @@ test("the stacks: the staff's measure is one word for the three sides, off or on
   for (const text of [script, vs]) assert.equal(/^METRICS\b/m.test(text), false);
 });
 
-test("beta stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {
+test("realm stack: the judge's key is minted into the relay's file where it has none, copied to the game server's on every run and never printed; the relay asks the judge at the port the game server listens on", () => {
   const step = script.slice(script.indexOf("<<'AS_DFO'\n"), script.indexOf('\nAS_DFO\n'));
   const lines = step.split('\n');
   const mint = lines.find((l) => l.includes("printf 'GS_JUDGE_KEY=%s\\n'"));
@@ -259,7 +259,7 @@ test("beta stack: the judge's key is minted into the relay's file where it has n
 });
 
 test("the VPS stack: its config step is handed the homes' door, refuse unless the caller says measure, and the config writes it", () => {
-  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const vs = readFileSync(new URL('../../infra/realm/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(vs.split('\n').includes('HOME_DOOR=${HOME_DOOR:-refuse}'), 'refuse unless said');
   const at = vs.indexOf("sudo -u dfo -H env REALM=\"$REALM\" REALM_DIR=\"$REALM_DIR\" HOME_DOOR=\"$HOME_DOOR\" BETA_DEVELOPERS=\"$BETA_DEVELOPERS\" DISCORD_LOGIN=\"$DISCORD_LOGIN\" OWN_MODE=\"$OWN_MODE\" EVENT_KILLS=\"$EVENT_KILLS\" bash -euo pipefail <<'AS_DFO'");
   assert.ok(at > 0, 'the step is handed HOME_DOOR, the beta\'s own developers, how its players sign in, the own mode and the events\' kills');
@@ -270,7 +270,7 @@ test("the VPS stack: its config step is handed the homes' door, refuse unless th
   assert.ok(vs.split('\n').includes('DISCORD_LOGIN=${DISCORD_LOGIN:-$([ "$REALM" = live ] && echo on || echo only)}'), "the realm's own unless said");
   assert.equal(/DISCORD_LOGIN.*>|>.*DISCORD_LOGIN|KEPT.*DISCORD_LOGIN/.test(vs.split('\n').filter((l) => !l.startsWith('#')).join('\n')), false, 'never kept for the next run');
   const step = vs.slice(at);
-  assert.ok(step.slice(0, step.indexOf('\nAS_DFO\n')).includes('node infra/beta/realmConfigs.mjs'), 'and writes the config with it');
+  assert.ok(step.slice(0, step.indexOf('\nAS_DFO\n')).includes('node infra/realm/realmConfigs.mjs'), 'and writes the config with it');
   const toml = '[vars]\nX = "1"\n';
   assert.ok(realmAccountToml(toml).split('\n').includes('HOME_DOOR = "refuse"'));
   assert.ok(realmAccountToml(toml, { door: 'measure' }).split('\n').includes('HOME_DOOR = "measure"'));
@@ -281,7 +281,7 @@ test("the VPS stack: its config step is handed the homes' door, refuse unless th
 });
 
 test("the VPS stack: the world events' kills reach the service as the relay keeps them, named once for both and kept", () => {
-  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const vs = readFileSync(new URL('../../infra/realm/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const lines = vs.split('\n');
   assert.ok(lines.includes('EVENT_KILLS=${EVENT_KILLS:-}'), 'unset unless the deploy names it');
   assert.ok(lines.includes(`case "$EVENT_KILLS" in '' | page | log | server) ;; *) echo "EVENT_KILLS is page, log or server, not $EVENT_KILLS"; exit 1 ;; esac`));
@@ -307,7 +307,7 @@ test("the VPS stack: the world events' kills reach the service as the relay keep
   }
 });
 
-test("beta stack: a seat's counted uses stand on served rooms, so the relay names the beta's game server exactly under GS_FOES=1, and the live relay none", () => {
+test("realm stack: a seat's counted uses stand on served rooms, so the relay names the beta's game server exactly under GS_FOES=1, and the live relay none", () => {
   const live = readFileSync(new URL('../../server/wrangler.toml', import.meta.url), 'utf8');
   const served = realmRelayToml(live, 'PUB');
   const unserved = realmRelayToml(live, 'PUB', { gsFoes: false });
@@ -323,7 +323,7 @@ test("beta stack: a seat's counted uses stand on served rooms, so the relay name
   assert.match(script, /^set -e/m, 'and stops where the config step throws');
 });
 
-test("beta stack: the judge's Tide reads the Season and the seats as the account service's config holds them, written again into the game server's file on every run (mutants: the game server unheard; the old lines kept; the seats unread; a commented line read; the lines run together)", () => {
+test("realm stack: the judge's Tide reads the Season and the seats as the account service's config holds them, written again into the game server's file on every run (mutants: the game server unheard; the old lines kept; the seats unread; a commented line read; the lines run together)", () => {
   assert.deepEqual(tideEnv('[vars]\nSEATS_OPEN = "on"\nX = "1"\nSEASON_ZERO_WEEK = "2"\n'), ['SEASON_ZERO_WEEK=2', 'SEATS_OPEN=on']);
   assert.deepEqual(tideEnv('[vars]\n# SEATS_OPEN = "on"\nSEASON_ZERO_WEEK = ""\n'), ['SEASON_ZERO_WEEK='], 'a name the config does not set is left out, and an empty one stays empty');
   const account = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8');
@@ -333,12 +333,12 @@ test("beta stack: the judge's Tide reads the Season and the seats as the account
   for (const v of TIDE_VARS) assert.ok(judge.includes(`env?.${v}`), `the judge reads ${v}`);
 
   // the tool's own run prints those lines and nothing else, from the repository's root
-  const ran = spawnSync(process.execPath, ['infra/beta/realmConfigs.mjs', '--tide'], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8' });
+  const ran = spawnSync(process.execPath, ['infra/realm/realmConfigs.mjs', '--tide'], { cwd: fileURLToPath(new URL('../../', import.meta.url)), encoding: 'utf8' });
   assert.equal(ran.status, 0, ran.stderr);
   assert.equal(ran.stdout, tideEnv(account).map((l) => `${l}\n`).join(''));
 
   const lines = script.slice(script.indexOf("<<'AS_DFO'\n"), script.indexOf('\nAS_DFO\n')).split('\n');
-  const write = lines.indexOf('node infra/beta/realmConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"');
+  const write = lines.indexOf('node infra/realm/realmConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"');
   assert.ok(write > 0, "the config step writes them into the game server's file");
   assert.equal(lines[write - 1], `sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$REALM_DIR/secrets/gs.env"`, 'in place of the last run\'s');
   assert.ok(write > lines.findIndex((l) => l.includes("> \"$REALM_DIR/secrets/gs.env\"")), 'after the file is made');
@@ -364,7 +364,7 @@ test("the beta's own developers: no live name is staff on the beta, and the beta
   for (const bad of ['Delta', 'de', 'delta,delta', 'delta, echo', '1delta', 'delta;rm', 'a"b', `${'a,'.repeat(BETA_DEVELOPERS_MAX)}abc`.replace(/a,/g, (m, i) => `ab${i},`), 'x'.repeat(30)])
     assert.throws(() => betaDevelopersOf(bad), /BETA_DEVELOPERS is up to/, bad);
   // the VPS stack keeps a named list for its later runs, and hands it to the config step
-  const vs = readFileSync(new URL('../../infra/beta/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const vs = readFileSync(new URL('../../infra/realm/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.ok(vs.split('\n').includes('BETA_DEVELOPERS=${BETA_DEVELOPERS:-}'));
   for (const line of ['if [ -n "$BETA_DEVELOPERS" ]; then', 'elif [ -f "$DEVELOPERS_KEPT" ]; then', '  BETA_DEVELOPERS=$(head -n 1 "$DEVELOPERS_KEPT")'])
     assert.ok(vs.includes(line), line);
@@ -388,7 +388,7 @@ test("the beta keeps live's title lists, so live's players wear them there, and 
   assert.ok(realmAccountToml('[vars]\nNEWCOMER_HANDLES = "Alpha"\n').split('\n').includes('NEWCOMER_HANDLES = ""'));
 });
 
-test("beta stack: the front believes a bot's own address from each load box the caller names, commas between them", () => {
+test("realm stack: the front believes a bot's own address from each load box the caller names, commas between them", () => {
   const line = script.split('\n').find((l) => l.includes('OWN_ADDRESS=$(printf'));
   assert.ok(line?.includes('"${LOAD_FROM//,/ }"'), 'the list goes to remote_ip with spaces between');
   const front = (from) => spawnSync('bash', ['-c', `LOAD_FROM="$1"; ${line.trim()}; printf '%s' "$OWN_ADDRESS"`, 'bash', from], { encoding: 'utf8' });
@@ -400,7 +400,7 @@ test("beta stack: the front believes a bot's own address from each load box the 
   assert.match(front('192.0.2.1').stdout, /remote_ip 192\.0\.2\.1\n/, 'one box as it always was');
 });
 
-test('beta stack: whether a restart of the game server forgets nothing is written into its file only when the caller names it, and the game server keeps it under the feeds\' folder', () => {
+test('realm stack: whether a restart of the game server forgets nothing is written into its file only when the caller names it, and the game server keeps it under the feeds\' folder', () => {
   assert.ok(script.split('\n').includes('GS_MEMORY=${GS_MEMORY:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$GS_MEMORY\" in '' | off | on) ;; *) echo \"GS_MEMORY is off or on, not $GS_MEMORY\"; exit 1 ;; esac"));
   assert.match(script, /\nif \[ -n "\$GS_MEMORY" \]; then\n {2}sudo -u dfo -H env F="\$REALM_DIR\/secrets\/gs\.env" GS_MEMORY="\$GS_MEMORY" bash -euo pipefail -c 'sed -i "\/\^GS_MEMORY=\/d" "\$F"; printf "GS_MEMORY=%s\\n" "\$GS_MEMORY" >> "\$F"'\nfi\n/);
@@ -409,7 +409,7 @@ test('beta stack: whether a restart of the game server forgets nothing is writte
   assert.ok(script.split('\n').includes('EnvironmentFile=$REALM_DIR/secrets/gs.env'));
 });
 
-test("beta stack: the build a game server seats pages of is this checkout's commit, said again on every run while the gate is on, and kept as the file holds it when the caller names nothing", () => {
+test("realm stack: the build a game server seats pages of is this checkout's commit, said again on every run while the gate is on, and kept as the file holds it when the caller names nothing", () => {
   assert.ok(script.split('\n').includes('PAGE_GATE=${PAGE_GATE:-}'), 'unset unless the caller says');
   assert.ok(script.split('\n').includes("case \"$PAGE_GATE\" in '' | off | on) ;; *) echo \"PAGE_GATE is off or on, not $PAGE_GATE\"; exit 1 ;; esac"));
   const line = script.split('\n').filter((l) => l.includes('GS_BUILD') && l.includes('gs.env'));
@@ -436,7 +436,7 @@ test("beta stack: the build a game server seats pages of is this checkout's comm
   }
 });
 
-test("beta stack: the homes' switch keeps what the relay's file holds, which the staff page may have saved, unless the caller names it; a new file is on", () => {
+test("realm stack: the homes' switch keeps what the relay's file holds, which the staff page may have saved, unless the caller names it; a new file is on", () => {
   const lines = script.split('\n');
   assert.ok(lines.includes('CHAR_HOME=${CHAR_HOME:-}'));
   assert.ok(lines.includes("case \"$CHAR_HOME\" in '' | on | off) ;; *) echo \"CHAR_HOME is on or off, not $CHAR_HOME\"; exit 1 ;; esac"));
@@ -460,7 +460,7 @@ test("beta stack: the homes' switch keeps what the relay's file holds, which the
   }
 });
 
-test("beta stack: a named GS_VITALS, OWN_MODE or EVENT_KILLS is written into the file a staff page's save stands in, so the deploy's word is the one that runs", () => {
+test("realm stack: a named GS_VITALS, OWN_MODE or EVENT_KILLS is written into the file a staff page's save stands in, so the deploy's word is the one that runs", () => {
   const lines = script.split('\n');
   assert.ok(lines.includes('GS_VITALS_SAID=${GS_VITALS:-}'));
   assert.ok(lines.includes("case \"$GS_VITALS_SAID\" in '' | measure | enforce | all) ;; *) echo \"GS_VITALS is measure, enforce or all, not $GS_VITALS_SAID\"; exit 1 ;; esac"));
@@ -469,12 +469,12 @@ test("beta stack: a named GS_VITALS, OWN_MODE or EVENT_KILLS is written into the
   assert.match(script, /if \[ -z "\$VAULT_AT" \]; then\n\s*for said in "OWN_MODE=\$OWN_MODE_SAID" "EVENT_KILLS=\$EVENT_KILLS"; do\n\s*\[ -n "\$\{said#\*=\}" \] \|\| continue\n\s*sudo -u dfo -H env N="\$\{said%%=\*\}" V="\$\{said#\*=\}" F="\$REALM_DIR\/secrets\/account\.env"/);
 });
 
-test("beta stack: the staff page's settings door runs as dfo beside the account service, which reaches it by a key in its own file, and dfo may restart the three units it names and nothing else", () => {
+test("realm stack: the staff page's settings door runs as dfo beside the account service, which reaches it by a key in its own file, and dfo may restart the three units it names and nothing else", () => {
   const rule = /printf '(dfo ALL=\(root\) NOPASSWD: [^\n]*)\\n' "\$REALM_UNIT" "\$REALM_UNIT" "\$REALM_UNIT" > "\$door_rule"\nvisudo -cqf "\$door_rule"\ninstall -m 440 -o root -g root "\$door_rule" \/etc\/sudoers\.d\/\$REALM_UNIT-settings\n/.exec(script)?.[1];
   assert.ok(rule, 'the rule is checked by visudo before it is laid');
   assert.deepEqual(rule.slice(rule.indexOf(':') + 2).split(', '), Object.values(RESTART_UNITS).map((unit) => `/usr/bin/systemctl restart %s-${unit}`), "the door's units, each restarted, nothing else");
   const unit = /cat > \/etc\/systemd\/system\/\$REALM_UNIT-settings\.service <<EOF\n([\s\S]*?)\nEOF\n/.exec(script)?.[1] ?? '';
-  for (const line of ['User=dfo', 'Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT', 'Environment=SETTINGS_DOOR_DIR=$REALM_DIR/secrets', 'ExecStart=/usr/local/bin/node infra/beta/settingsDoor.mjs']) assert.ok(unit.split('\n').includes(line), line);
+  for (const line of ['User=dfo', 'Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT', 'Environment=SETTINGS_DOOR_DIR=$REALM_DIR/secrets', 'ExecStart=/usr/local/bin/node infra/realm/settingsDoor.mjs']) assert.ok(unit.split('\n').includes(line), line);
   assert.ok(script.split('\n').includes('Environment=ACCOUNT_SETTINGS_DOOR_URL=http://127.0.0.1:$SETTINGS_DOOR_PORT'), 'the account service is told where');
   assert.ok(script.split('\n').includes('LOCAL_ACCOUNTS=$([ -n "$VAULT_AT" ] || echo $REALM_UNIT-accounts $REALM_UNIT-settings)'), 'started beside it, and only where it runs');
   const stop = script.indexOf('systemctl stop $REALM_UNIT-settings >/dev/null 2>&1 || true');

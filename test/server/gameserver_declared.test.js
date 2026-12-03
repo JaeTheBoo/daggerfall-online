@@ -117,11 +117,11 @@ test('declared: only the seat’s own number ends its concealments, its shaft or
 test('declared: GS_DECLARED is log or refuse, log when unset, and the beta stack writes it only when named', () => {
   assert.deepEqual([declaredFromEnv(undefined), declaredFromEnv(''), declaredFromEnv('log'), declaredFromEnv('refuse')], ['log', 'log', 'log', 'refuse']);
   assert.throws(() => declaredFromEnv('on'), /GS_DECLARED must be one of log, refuse/);
-  const script = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const script = readFileSync(new URL('../../infra/realm/realm-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const lines = script.split('\n');
   assert.ok(lines.includes('GS_DECLARED=${GS_DECLARED:-}'), 'unset unless said');
   assert.ok(lines.includes("case \"$GS_DECLARED\" in '' | log | refuse) ;; *) echo \"GS_DECLARED is log or refuse, not $GS_DECLARED\"; exit 1 ;; esac"));
   assert.match(script, /\nif \[ -n "\$GS_DECLARED" \]; then\n {2}sudo -u dfo -H env F="\$REALM_DIR\/secrets\/gs\.env" GS_DECLARED="\$GS_DECLARED" bash -euo pipefail -c 'sed -i "\/\^GS_DECLARED=\/d" "\$F"; printf "GS_DECLARED=%s\\n" "\$GS_DECLARED" >> "\$F"'\nfi\n/);
   // the stack's own paths: the realm's secrets, where the heredoc writes the game server's file
-  assert.ok(script.includes('. "$APP/infra/beta/realm.sh"') && script.includes('mkdir -p "$REALM_DIR/state" "$REALM_DIR/secrets" "$REALM_DIR/run"'));
+  assert.ok(script.includes('. "$APP/infra/realm/realm.sh"') && script.includes('mkdir -p "$REALM_DIR/state" "$REALM_DIR/secrets" "$REALM_DIR/run"'));
 });

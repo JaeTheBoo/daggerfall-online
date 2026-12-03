@@ -50,10 +50,10 @@ function tomlVarNames(toml) {
   return names;
 }
 
-/** The names a unit block of beta-stack.sh sets on its Environment lines. @param {string} stack @param {string} unit */
+/** The names a unit block of realm-stack.sh sets on its Environment lines. @param {string} stack @param {string} unit */
 function unitNames(stack, unit) {
   const start = stack.indexOf(`cat > /etc/systemd/system/${unit} <<EOF`);
-  assert.ok(start >= 0, `beta-stack.sh writes ${unit}`);
+  assert.ok(start >= 0, `realm-stack.sh writes ${unit}`);
   const block = stack.slice(start, stack.indexOf('\nEOF', start));
   return [...block.matchAll(/^Environment=([A-Z][A-Z0-9_]+)=/gm)].map((match) => match[1]);
 }
@@ -67,7 +67,7 @@ function namesTheServersRead() {
   // names read by a name held in a table: the handle lists and the cell tree's thresholds
   for (const file of serverCode) for (const match of read(file).matchAll(/['"]([A-Z][A-Z0-9_]*_HANDLES)['"]/g)) names.add(match[1]);
   for (const match of read('server/src/cellMoves.js').matchAll(/['"](CELL_[A-Z0-9_]+)['"]/g)) names.add(match[1]);
-  const stack = read('infra/beta/beta-stack.sh');
+  const stack = read('infra/realm/realm-stack.sh');
   for (const unit of ['$REALM_UNIT-gs.service', '$REALM_UNIT-accounts.service']) for (const name of unitNames(stack, unit)) names.add(name);
   // the env files' and relay.conf's lines the stack prints, and the laws it writes into them
   for (const line of stack.split('\n').filter((each) => /printf '/.test(each) && /secrets\/|relay\.conf/.test(each))) {

@@ -8,7 +8,7 @@ import { WebSocket } from 'ws';
 import { mintToken, importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { importGsPassKey, openGsPass, gsPassExpiry, GS_PASS_TTL_S } from '../../src/net/gsPass.js';
 import { gsPassFor, gsPassRoom } from '../../server/src/gsDungeons.js';
-import { BETA_GS } from '../../infra/beta/realmConfigs.mjs';
+import { BETA_GS } from '../../infra/realm/realmConfigs.mjs';
 import { PIXEL_UNITS, WORLD_CELL, worldRoom, RELAY_VERSION } from '../../src/net/wire.js';
 import { Collider } from '../../src/player/collider.js';
 import { createGameServer } from '../../game-server/src/gameServer.js';

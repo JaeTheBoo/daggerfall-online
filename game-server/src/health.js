@@ -1,5 +1,5 @@
 // The game server's health, on its own HTTP server at /health, for the machine it runs on: the beta's deploy waits on
-// it after a restart (infra/beta/beta-stack.sh). It says how many room workers are up of how many, and answers 503
+// it after a restart (infra/realm/realm-stack.sh). It says how many room workers are up of how many, and answers 503
 // until all are. Caddy hands the world's requests to this server from 127.0.0.1 too, with the sender named in
 // X-Forwarded-For, so a request that carries one is the world's and is answered as any unknown path is.
 

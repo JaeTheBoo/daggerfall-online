@@ -10,5 +10,5 @@ if [ -n "$REALM_RECORDED" ] && [ "$REALM_RECORDED" != "$REALM" ]; then
   echo "this box serves the $REALM_RECORDED realm, not $REALM: take it off with realm-retire.sh first"
   exit 1
 fi
-REALM_LINES=$(node "$APP/infra/beta/realms.mjs" --shell "$REALM") || { echo "realms.mjs named no folders for $REALM"; exit 1; }
+REALM_LINES=$(node "$APP/infra/realm/realms.mjs" --shell "$REALM") || { echo "realms.mjs named no folders for $REALM"; exit 1; }
 eval "$REALM_LINES"

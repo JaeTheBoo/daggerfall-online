@@ -14,7 +14,7 @@ import { grantsOpening, staffGrantOpens, actAsGranted, answerForGrants, staffPos
 import { staffRolesOf, discordLoginOf } from '../../server-account/src/discordLogin.js';
 import { STAFF_ACT_FRESH_S } from '../../server-account/src/staff.js';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
-import { REALM_DISCORD, realmDiscordVars } from '../../infra/beta/realmConfigs.mjs';
+import { REALM_DISCORD, realmDiscordVars } from '../../infra/realm/realmConfigs.mjs';
 
 const stood = standInDiscord();
 after(() => stood.restore());

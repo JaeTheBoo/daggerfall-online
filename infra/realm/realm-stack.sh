@@ -6,8 +6,8 @@
 # here, the account service's workers, with the rest left to the game server's main thread, Caddy and the OS.
 set -euo pipefail
 APP=/srv/dfo/app
-# shellcheck source=infra/beta/realm.sh
-. "$APP/infra/beta/realm.sh"
+# shellcheck source=infra/realm/realm.sh
+. "$APP/infra/realm/realm.sh"
 UNITS=/etc/systemd/system
 # A count or mode the box already runs with stands unless the caller names another, so a run that names nothing (the
 # deploy door's, deploy-door.sh) moves none of them. The value is read from the realm's relay.conf or its units.
@@ -228,7 +228,7 @@ grep '^GS_JUDGE_KEY=.' "$REALM_DIR/secrets/relay.env" >> "$REALM_DIR/secrets/gs.
 # The judge prices a voyage by the sea's Tide, which turns on the Season and the seats. Both are settings in the
 # account service's config, and the game server's copy is written again from it on every run.
 sed -i '/^SEASON_ZERO_WEEK=/d; /^SEATS_OPEN=/d' "$REALM_DIR/secrets/gs.env"
-node infra/beta/realmConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"
+node infra/realm/realmConfigs.mjs --tide >> "$REALM_DIR/secrets/gs.env"
 # The game server signs what its rooms grant with this key, and the account service checks it with the public half.
 # Across the line the half goes to the VPS through grant-key.sh, never through a file elsewhere. A pair is made
 # again only where no private half stands, and a mint that fails stops the run with nothing written.
@@ -302,7 +302,7 @@ fi
 # server then asks for no grant and says so as it starts.
 sed -i '/^GS_SPAWN_KEY=/d' "$REALM_DIR/secrets/gs.env"
 printf 'GS_SPAWN_KEY=%s\n' "$(grep '^GATE_SIGNING_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2- | node tools/gatePublicKey.mjs)" >> "$REALM_DIR/secrets/gs.env"
-node infra/beta/realmConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2-)"
+node infra/realm/realmConfigs.mjs --relay "$(grep '^IDENTITY_PUBLIC_KEY=' "$REALM_DIR/secrets/relay.env" | cut -d= -f2-)"
 grep -qx "$REALM_CONFIG" .git/info/exclude || echo "$REALM_CONFIG" >> .git/info/exclude
 AS_DFO
 # GS_DECLARED is the game server's alone to read, written as dfo only when the caller names it
@@ -356,7 +356,7 @@ sudo -u dfo -H env F="$REALM_DIR/secrets/gs.env" PAGE_GATE="$PAGE_GATE" bash -eu
 echo "== the relay's judge"
 # A relay whose homes are on with no judge to ask refuses every act and boots no record, so the run stops here,
 # before it stops or restarts any unit.
-sudo -u dfo -H bash -c "cd $APP && node infra/beta/relayPreflight.mjs --toml server/$REALM_CONFIG --env-file $REALM_DIR/secrets/relay.env --judge 127.0.0.1:$GS_JUDGE_PORT"
+sudo -u dfo -H bash -c "cd $APP && node infra/realm/relayPreflight.mjs --toml server/$REALM_CONFIG --env-file $REALM_DIR/secrets/relay.env --judge 127.0.0.1:$GS_JUDGE_PORT"
 
 echo "== a backup before the deploy"
 # The restarts below run the database's migrations and may move the relay's rooms, so a box that backs up
@@ -415,7 +415,7 @@ Environment=SETTINGS_DOOR_PORT=$SETTINGS_DOOR_PORT
 Environment=SETTINGS_DOOR_DIR=$REALM_DIR/secrets
 Environment=SETTINGS_DOOR_UNIT_PREFIX=$REALM_UNIT
 Environment=SETTINGS_DOOR_RELAY_TOML=server/$REALM_CONFIG
-ExecStart=/usr/local/bin/node infra/beta/settingsDoor.mjs
+ExecStart=/usr/local/bin/node infra/realm/settingsDoor.mjs
 Restart=always
 RestartSec=3
 
@@ -534,7 +534,7 @@ echo "== what restarts"
 RUNNING_DIR=$REALM_DIR/running
 install -d -m 755 -o root -g root "$RUNNING_DIR"
 declare -A RUNNING_NOW=()
-while read -r service fingerprint; do RUNNING_NOW[$service]=$fingerprint; done < <(sudo -u dfo -H bash -c "cd $APP && node infra/beta/runningCode.mjs")
+while read -r service fingerprint; do RUNNING_NOW[$service]=$fingerprint; done < <(sudo -u dfo -H bash -c "cd $APP && node infra/realm/runningCode.mjs")
 units_of() { # service
   case $1 in
     relay) for n in $(seq 0 $((RELAY_PROCS - 1))); do printf '%s\n' "$REALM_UNIT-relay@$n.service"; done ;;
@@ -585,7 +585,7 @@ if restarting relay; then
     relay_stamp "$(date +%s%3N)"
   else
     relay_stamp ''
-    if systemctl is-active --quiet $(units_of relay); then APP=$APP bash "$APP/infra/beta/relay-hold.sh"; fi
+    if systemctl is-active --quiet $(units_of relay); then APP=$APP bash "$APP/infra/realm/relay-hold.sh"; fi
   fi
 fi
 if restarting accounts; then systemctl restart $REALM_UNIT-accounts; fi
@@ -672,7 +672,7 @@ $GAME_SERVER_HOST {
 
 $RELAY_LINK
 
-# What else this box serves writes its own site here, as beta-page.sh writes the page's.
+# What else this box serves writes its own site here, as realm-page.sh writes the page's.
 import sites/*.caddy
 EOF
 mkdir -p /etc/caddy/sites
@@ -722,5 +722,5 @@ for service in "${RESTARTING[@]}"; do printf '%s\n' "${RUNNING_NOW[$service]:-un
 # whatever Discord says, so a refusal is only reported: Discord refuses until that name points at this box.
 if [ "$REALM" = live ] && [ -z "$VAULT_AT" ]; then
   echo "== the Discord bot"
-  bash "$APP/infra/beta/discord-point.sh" || echo "== Discord was not pointed at $ACCOUNTS_HOST: run discord-point.sh once it answers here"
+  bash "$APP/infra/realm/discord-point.sh" || echo "== Discord was not pointed at $ACCOUNTS_HOST: run discord-point.sh once it answers here"
 fi

@@ -7,7 +7,7 @@ import { standService, T0 } from '../accountDb.mjs';
 import { ACCEPTED } from '../../src/net/legalLaw.js';
 import { DISCORD_TOKEN, DISCORD_API, DISCORD_AUTHORIZE, DISCORD_FRESH_S, DISCORD_LOGIN_LIFE_S, discordLoginOf, handlesFrom } from '../../server-account/src/discordLogin.js';
 import { AccountFlow } from '../../src/ui/accountFlow.js';
-import { realmAccountToml, realmDiscordVars, REALM_DISCORD, BETA_DISCORD_REDIRECT, SIGN_IN_MODES } from '../../infra/beta/realmConfigs.mjs';
+import { realmAccountToml, realmDiscordVars, REALM_DISCORD, BETA_DISCORD_REDIRECT, SIGN_IN_MODES } from '../../infra/realm/realmConfigs.mjs';
 import { varsOf } from '../../infra/accounts/node/settings.mjs';
 import { isDeveloper, discordAdmin } from '../../server-account/src/titles.js';
 import { storedSession } from '../../src/net/accountClient.js';

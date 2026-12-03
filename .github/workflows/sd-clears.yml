@@ -4,7 +4,7 @@ name: Abyss Dungeon clears
 # names are the account service's `sd_kills` rows (tools/sdClears.mjs says why). Run it by hand from the Actions tab:
 # the run's summary lists every Abyss Dungeon broken, then the names of the one asked for - leave the slot empty for
 # the first ever broken. It READS ONLY: nothing is written. Live's box runs each step through its operation door
-# (infra/beta/operation-door.sh), with the tool's statement.
+# (infra/realm/operation-door.sh), with the tool's statement.
 
 on:
   workflow_dispatch:
@@ -55,7 +55,7 @@ jobs:
           DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$(bash infra/beta/operation-call.sh sd-clears list)
+          out=$(bash infra/realm/operation-call.sh sd-clears list)
           rows=$(echo "$out" | jq -c '[.[] | (.results // [])[]]')
           if [ "$(echo "$rows" | jq -r 'length')" = "0" ]; then
             echo "::error::no Abyss Dungeon has been broken yet - no claim names one"
@@ -69,7 +69,7 @@ jobs:
           DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$(bash infra/beta/operation-call.sh sd-clears names SLOT)
+          out=$(bash infra/realm/operation-call.sh sd-clears names SLOT)
           rows=$(echo "$out" | jq -c '[.[] | (.results // [])[]]')
           if [ "$(echo "$rows" | jq -r 'length')" = "0" ]; then
             echo "::error::no claim names slot ${SLOT} - it has not been broken, or nobody has claimed it yet"

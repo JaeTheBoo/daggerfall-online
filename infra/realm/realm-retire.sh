@@ -1,9 +1,9 @@
 #!/bin/bash
-# Takes the realm this box serves off it, so the box can serve the other one (beta-stack.sh with the other REALM).
+# Takes the realm this box serves off it, so the box can serve the other one (realm-stack.sh with the other REALM).
 # A box that backs up keeps a snapshot first, tagged retire-<realm>, which the upkeep never thins. Then the realm's
 # units, its settings door's sudo rule and its Caddy sites go, and the record goes last. The realm's folder (its state
 # and secrets) stays where it is, for a restore on another box. Run as root, naming the realm, so a slip takes nothing.
-#   sudo bash /srv/dfo/app/infra/beta/realm-retire.sh beta
+#   sudo bash /srv/dfo/app/infra/realm/realm-retire.sh beta
 set -euo pipefail
 APP=/srv/dfo/app
 REALM_RECORD=/srv/dfo/realm

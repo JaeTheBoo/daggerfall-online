@@ -183,7 +183,7 @@ position roles the same way (`Staff-Page.md`, Staff positions); they open parts 
 the same way: written at each sign-in and renewal, and set to 0 by a renewal Discord refuses. Where Discord signs
 players in, a holder holds the title The Prototype (`titles.js` `discordTester`). It is a title only and gives no
 power. A role taken away ends it at the next renewal, within a day. Beta and live both name the QA Tester role
-(`infra/beta/realmConfigs.mjs` `REALM_DISCORD.testers`). The title's plate is a storm with blue lightning arcing
+(`infra/realm/realmConfigs.mjs` `REALM_DISCORD.testers`). The title's plate is a storm with blue lightning arcing
 through it, behind black letters edged in white (`src/ui/titleFlame.js` `paintLightning`).
 
 **Staff hold Discord's word shorter.** A staff door holds it to `STAFF_DISCORD_FRESH_S` (15 minutes), not a day,
@@ -229,7 +229,7 @@ account stands behind the Discord account and nothing was ticked, the finish ans
 sign-in (`take`'s `hold`). The return page leaves its pass for the game card, and the card shows Create an account
 (`discordNew`): the two boxes, then Create account with Discord, which finishes the same sign-in with the ticks. No
 second visit to Discord is needed, the sign-in's ten minutes still bound it, and a wrong pass or word spends nothing. Both realms' values are in
-`infra/beta/realmConfigs.mjs` (`REALM_DISCORD`). Its application keeps a secret, `DISCORD_CLIENT_SECRET` in the secrets file
+`infra/realm/realmConfigs.mjs` (`REALM_DISCORD`). Its application keeps a secret, `DISCORD_CLIENT_SECRET` in the secrets file
 (`Hosting.md`, The Discord client secret). Without it, or with a wrong one, Discord refuses every sign-in.
 
 **Linking a live account** (the beta's alone). An account made through Discord has no password. It may link an

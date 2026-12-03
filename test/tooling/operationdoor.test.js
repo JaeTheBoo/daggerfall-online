@@ -1,6 +1,6 @@
-// The operation door (infra/beta/operation-door.sh): the hand-run operations' workflows reach a realm's account database
+// The operation door (infra/realm/operation-door.sh): the hand-run operations' workflows reach a realm's account database
 // through one root command on its box. The key sends a step's name and its inputs, never SQL; the box runs the tested
-// tool for the step (infra/beta/operations.mjs) and asks the account store's own D1 port, as the service's workers do.
+// tool for the step (infra/realm/operations.mjs) and asks the account store's own D1 port, as the service's workers do.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,13 +8,13 @@ import { delimiter, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { OPERATIONS, askStore, runStep, splitStatements, stepOf, storePort } from '../../infra/beta/operations.mjs';
+import { OPERATIONS, askStore, runStep, splitStatements, stepOf, storePort } from '../../infra/realm/operations.mjs';
 import { d1 } from '../accountDb.mjs';
 import { standInDoor } from '../operationDoor.mjs';
 import { GUILD_RANK_NAMES } from '../../src/net/guild/guildLaw.js';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const door = read('infra/beta/operation-door.sh');
+const door = read('infra/realm/operation-door.sh');
 const doorCommand = door.slice(door.indexOf("<<'OPERATION'\n") + "<<'OPERATION'\n".length, door.indexOf('\nOPERATION\n'));
 const bashMissing = spawnSync('bash', ['--version']).status !== 0 && 'no bash here';
 const ROOT = new URL('../../', import.meta.url);
@@ -190,7 +190,7 @@ test('the door takes a step it knows and the names that step reads, each once, w
     assert.deepEqual(granted.calls, [
       '-u', 'dfo', '-H', 'env', '-i', 'PATH=/usr/local/bin:/usr/bin:/bin', 'HOME=/srv/dfo',
       'GUILD=$(touch pwned); empire', 'GOLD=1600000',
-      'node', '/srv/dfo/app/infra/beta/operations.mjs', '--realm', 'live', 'guild-grant', 'grant',
+      'node', '/srv/dfo/app/infra/realm/operations.mjs', '--realm', 'live', 'guild-grant', 'grant',
     ], 'each input one argument, as written, and in the order the step reads them');
     const listed = runDoor(folder, 'sd-clears list\n', { realm: '' });
     assert.equal(listed.status, 0, listed.out);
@@ -215,7 +215,7 @@ test('operation-call.sh sends the step and each named input as one NAME=value li
   inMadeUpFolder((folder) => {
     const standIn = standInDoor(folder);
     standIn.answer('names', [{ name: 'Bram' }]);
-    const call = (environment, ...names) => spawnSync('bash', ['infra/beta/operation-call.sh', 'sd-clears', 'names', ...names], {
+    const call = (environment, ...names) => spawnSync('bash', ['infra/realm/operation-call.sh', 'sd-clears', 'names', ...names], {
       cwd: fileURLToPath(ROOT),
       env: { ...standIn.environment, ...environment },
       encoding: 'utf8',

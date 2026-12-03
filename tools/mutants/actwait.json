@@ -555,7 +555,7 @@
   },
   {
     "name": "ACTWAIT-preflight-homes-unchecked",
-    "file": "infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/relayPreflight.mjs",
     "old": "  if (!charHomesOn(settings) || judgeOn(settings) || (keyed && judge)) return null;",
     "new": "  return null;",
     "tests": [
@@ -565,7 +565,7 @@
   },
   {
     "name": "ACTWAIT-preflight-url-unread",
-    "file": "infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/relayPreflight.mjs",
     "old": "  if (!charHomesOn(settings) || judgeOn(settings) || (keyed && judge)) return null;",
     "new": "  if (!charHomesOn(settings) || (keyed && judge)) return null;",
     "tests": [
@@ -575,7 +575,7 @@
   },
   {
     "name": "ACTWAIT-preflight-address-unread",
-    "file": "infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/relayPreflight.mjs",
     "old": "  if (!charHomesOn(settings) || judgeOn(settings) || (keyed && judge)) return null;",
     "new": "  if (!charHomesOn(settings) || judgeOn(settings)) return null;",
     "tests": [
@@ -585,7 +585,7 @@
   },
   {
     "name": "ACTWAIT-preflight-env-judge-ignored",
-    "file": "infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/relayPreflight.mjs",
     "old": "  const judge = (env.RELAY_JUDGE ?? address) || null;",
     "new": "  const judge = address || null;",
     "tests": [
@@ -595,7 +595,7 @@
   },
   {
     "name": "ACTWAIT-preflight-vars-unread",
-    "file": "infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/relayPreflight.mjs",
     "old": "({ ...wranglerConfig(toml).vars, ...env })",
     "new": "({ ...env })",
     "tests": [
@@ -605,7 +605,7 @@
   },
   {
     "name": "ACTWAIT-preflight-env-under-vars",
-    "file": "infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/relayPreflight.mjs",
     "old": "({ ...wranglerConfig(toml).vars, ...env })",
     "new": "({ ...env, ...wranglerConfig(toml).vars })",
     "tests": [
@@ -615,7 +615,7 @@
   },
   {
     "name": "ACTWAIT-preflight-quotes-kept",
-    "file": "infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/relayPreflight.mjs",
     "old": "    out[m[1]] = /^([\"']).*\\1$/.test(value) ? value.slice(1, -1) : value;",
     "new": "    out[m[1]] = value;",
     "tests": [
@@ -625,7 +625,7 @@
   },
   {
     "name": "ACTWAIT-preflight-cli-unchecked",
-    "file": "infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/relayPreflight.mjs",
     "old": "  if (refused) {",
     "new": "  if (false) {",
     "tests": [
@@ -635,9 +635,9 @@
   },
   {
     "name": "ACTWAIT-preflight-unrun",
-    "file": "infra/beta/beta-stack.sh",
-    "old": "sudo -u dfo -H bash -c \"cd $APP && node infra/beta/relayPreflight.mjs",
-    "new": "true || sudo -u dfo -H bash -c \"cd $APP && node infra/beta/relayPreflight.mjs",
+    "file": "infra/realm/realm-stack.sh",
+    "old": "sudo -u dfo -H bash -c \"cd $APP && node infra/realm/relayPreflight.mjs",
+    "new": "true || sudo -u dfo -H bash -c \"cd $APP && node infra/realm/relayPreflight.mjs",
     "tests": [
       "test/tooling/relaypreflight.test.js"
     ],
@@ -645,7 +645,7 @@
   },
   {
     "name": "ACTWAIT-preflight-after-a-stop",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "echo \"== the relay's judge\"",
     "new": "systemctl stop dfo-beta-relay.target\necho \"== the relay's judge\"",
     "tests": [
@@ -655,7 +655,7 @@
   },
   {
     "name": "ACTWAIT-preflight-another-address",
-    "file": "infra/beta/beta-stack.sh",
+    "file": "infra/realm/realm-stack.sh",
     "old": "--judge 127.0.0.1:$GS_JUDGE_PORT\"",
     "new": "--judge 127.0.0.1:8791\"",
     "tests": [

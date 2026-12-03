@@ -97,7 +97,7 @@
     "new": "  if (v == null || v === '') return 'own';\n",
     "tests": [
       "test/server/gameserver_cellpace.test.js",
-      "test/tooling/betastack_env.test.js"
+      "test/tooling/realmstack_env.test.js"
     ]
   },
   {

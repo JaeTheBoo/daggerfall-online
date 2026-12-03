@@ -411,7 +411,7 @@ test('AUDIT BR5: the drawn words no producer exports - the profession pages, the
 
 test('BR5: the keys other systems hold keep their spelling, and what moving each would break', () => {
   // Pinned as deliberately unchanged: each is a name another system holds, and each moves with that system or not at
-  // all. The servers' addresses are live's own names (infra/beta/realms.mjs). A copy of the game dials the ones it was
+  // all. The servers' addresses are live's own names (infra/realm/realms.mjs). A copy of the game dials the ones it was
   // built with, so they move only with a release that carries new ones.
   assert.match(read('src/net/online.js'), /export const DEFAULT_SERVER = 'wss:\/\/relay\.daggerfalljs\.dev';/,
     'the relay\'s address - every client of every version dials it; it moves with a new hostname, not a commit');

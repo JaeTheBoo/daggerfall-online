@@ -222,7 +222,7 @@ launcher is raised, and the three parts below are not used.
 **Its own updates.** The game is the site's and is always the newest. The app itself is an installer alone, with a
 version of its own (`app/ptr.builder.json` `extraMetadata.version`), and updates from the realm's own web server:
 the build's feed is `https://www.daggerfallonline.com/client`, the realm's site, which passes the address on to a
-folder the beta's page server hands out beside the page (`infra/beta/beta-page.sh`), never the main app's releases. `app/lib/realmUpdate.cjs` asks the feed as the
+folder the beta's page server hands out beside the page (`infra/realm/realm-page.sh`), never the main app's releases. `app/lib/realmUpdate.cjs` asks the feed as the
 app starts and every half hour, downloads a newer version behind the game, asks once to restart into it, and
 installs it when the app closes either way. A new version is published by putting the installer, its block map
 and `latest.yml` in that folder.

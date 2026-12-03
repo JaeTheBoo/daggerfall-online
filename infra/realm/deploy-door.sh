@@ -21,7 +21,7 @@ echo "== the command"
 cat > "$DEPLOY.new" <<'DEPLOY'
 #!/bin/bash
 # Deploys one commit of the branch this box follows (/etc/dfo-deploy/branch). Its input is one line: the commit, and
-# `force` after it to restart the relay at once (beta-stack.sh RELAY_FORCE). The deploy runs as a unit of its own, so a
+# `force` after it to restart the relay at once (realm-stack.sh RELAY_FORCE). The deploy runs as a unit of its own, so a
 # workflow that stops or loses its connection never stops a deploy halfway: this command follows the unit's log and
 # ends with its result. One deploy runs at a time; another waits for it.
 set -euo pipefail
@@ -64,8 +64,8 @@ if [ "${1:-}" = --run ]; then
     fi
   done
   cd "$APP"
-  env RELAY_FORCE="$([ "$force" != force ] || echo 1)" bash infra/beta/beta-stack.sh
-  bash infra/beta/beta-page.sh --build
+  env RELAY_FORCE="$([ "$force" != force ] || echo 1)" bash infra/realm/realm-stack.sh
+  bash infra/realm/realm-page.sh --build
   printf '%s\n' "$commit" > "$DEPLOYED"
   echo "== the $realm realm runs $commit"
   exit 0

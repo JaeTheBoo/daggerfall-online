@@ -161,7 +161,7 @@
   },
   {
     "name": "SETTINGS-DOOR-any-key",
-    "file": "infra/beta/settingsDoor.mjs",
+    "file": "infra/realm/settingsDoor.mjs",
     "old": "  const keyOk = (got) => key.length > 0 &&",
     "new": "  const keyOk = (got) => true ||",
     "why": "anything on the box changes a setting and restarts the servers",
@@ -171,7 +171,7 @@
   },
   {
     "name": "SETTINGS-DOOR-restart-before-answer",
-    "file": "infra/beta/settingsDoor.mjs",
+    "file": "infra/realm/settingsDoor.mjs",
     "old": "    later(async () => {",
     "new": "    ((work) => work())(async () => {",
     "why": "the account service is restarted before it hears the answer",
@@ -181,7 +181,7 @@
   },
   {
     "name": "SETTINGS-DOOR-two-at-once",
-    "file": "infra/beta/settingsDoor.mjs",
+    "file": "infra/realm/settingsDoor.mjs",
     "old": "    if (restarting) return { status: 409,",
     "new": "    if (false) return { status: 409,",
     "why": "a second save starts while the servers restart for the first",
@@ -191,7 +191,7 @@
   },
   {
     "name": "SETTINGS-DOOR-starts-a-file",
-    "file": "infra/beta/settingsDoor.mjs",
+    "file": "infra/realm/settingsDoor.mjs",
     "old": "    if (!setting.files.every((file) => existsSync(join(dir, file))))",
     "new": "    if (false)",
     "why": "a box missing a file gets one with a single line in it",
@@ -231,7 +231,7 @@
   },
   {
     "name": "STAFF-SETTINGS-door-sends-a-secret",
-    "file": "infra/beta/settingsDoor.mjs",
+    "file": "infra/realm/settingsDoor.mjs",
     "old": "return [setting.name, setting.secret ? { set: !!value } : { value }];",
     "new": "return [setting.name, { value }];",
     "why": "the door sends a secret's value",
@@ -241,7 +241,7 @@
   },
   {
     "name": "STAFF-SETTINGS-door-hides-undescribed-names",
-    "file": "infra/beta/settingsDoor.mjs",
+    "file": "infra/realm/settingsDoor.mjs",
     "old": ".filter((name) => !DESCRIBED.has(name))",
     "new": ".filter(() => false)",
     "why": "a name no list describes never reaches the page",

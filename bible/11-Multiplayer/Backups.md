@@ -42,7 +42,7 @@ first backup waits for it too.
 
 ### Before each deploy
 
-On a box with `/etc/dfo-backup/client.env`, `beta-stack.sh` runs `backup-client.sh deploy` with the commit it
+On a box with `/etc/dfo-backup/client.env`, `realm-stack.sh` runs `backup-client.sh deploy` with the commit it
 deploys. This comes after the checks that can stop a deploy, and before any unit stops or room moves. The snapshot
 is tagged `predeploy` and `commit-<sha>`, so going back to before a deploy is one name. A failed snapshot stops the
 deploy. `BACKUP_SKIP=1` deploys without one, for when the store cannot be reached.
@@ -113,7 +113,7 @@ A restore comes down far faster than a backup goes up: the 4 GB account database
 2. Run `backup-client.sh install` with the store's bundle (below). It takes no backup while the box has no state.
 3. Run `backup-client.sh restore <snapshot>`. A box with no keys takes the snapshot's, so the players' sign-ins and the
    homes' seals still hold.
-4. Run `beta-stack.sh` with the box's counts. It keeps the keys and the state it finds, and starts the game.
+4. Run `realm-stack.sh` with the box's counts. It keeps the keys and the state it finds, and starts the game.
 5. The rest of the snapshot is in the restore folder it names: Caddy's and the watch's files, Grafana's database
    under `var/lib/dfo-backup/stage/side`, and the box's identity. Put the SSH host keys back in `/etc/ssh` and
    restart `ssh`, so the workflow's pinned key still matches. Put the two `.ssh` folders back, owned by their

@@ -307,7 +307,7 @@ words are the service's: `server-account/src/staffSettingDocs.js` for the relay,
 | Relay | the hub's settings (`src/net/relayCfg.js`), over each one's Worker var | an `rcfg` order through the law door (`server/src/relaySettings.js`) |
 | Realm | `realm_config` rows `budget` and `progress` | `setBudgetConfig` and `setProgressConfig`, which the developers' realm doors use too |
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
-| Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/beta/settingsDoor.mjs`), which restarts the servers that read it |
+| Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/realm/settingsDoor.mjs`), which restarts the servers that read it |
 | Read only: account service, relay, game server | the same files, units and configs, read at start | nothing on the page: a redeploy |
 
 **What the read-only groups hold** (`server-account/src/shownSettings.js`). Every other value the three servers read
@@ -322,7 +322,7 @@ its value hidden, since it may be a secret. Without a door, the relay's and the 
 `unread`.
 
 **Every name is listed.** `shownsettings.test.js` holds each name the servers read, their Worker configs hold or
-`beta-stack.sh` sets to some list on the tab, or to `NOT_SETTINGS` (a binding or a tool's switch). A name added
+`realm-stack.sh` sets to some list on the tab, or to `NOT_SETTINGS` (a binding or a tool's switch). A name added
 later fails it until it is described.
 
 **What needs a restart holds.** The account service's switches: how players sign in, the value groups' modes, the

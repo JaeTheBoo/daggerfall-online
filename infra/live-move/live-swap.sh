@@ -6,7 +6,7 @@ set -euo pipefail
 # shellcheck source=infra/live-move/live-common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/live-common.sh"
 APP_DIRECTORY=$(cd "$LIVE_MOVE_DIRECTORY/../.." && pwd)
-# The realm the box serves (infra/beta/realm.sh; a box with no record serves the beta) takes the copy into its state.
+# The realm the box serves (infra/realm/realm.sh; a box with no record serves the beta) takes the copy into its state.
 REALM=$(cat /srv/dfo/realm 2>/dev/null || echo beta)
 STATE_DIRECTORY=/srv/dfo/$REALM/state
 GAME_UNIT=dfo-$REALM

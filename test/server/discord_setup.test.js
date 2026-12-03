@@ -6,7 +6,7 @@
 // DISCORD-CODE (2026-10-17, Mac: "Do it"): Discord is code - the commands declared once beside the service that answers
 // them (server-account/src/discordCommands.js), the WHOLE list written, every declared command and subcommand held to a
 // handler, and the bot's permissions in the moderators' channel computed as Discord computes them. Live's box runs the
-// tool after each deploy (infra/beta/discord-point.sh).
+// tool after each deploy (infra/realm/discord-point.sh).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -184,14 +184,14 @@ test('DISCORD-CODE: the commands live under server-account/, where the Worker th
 });
 
 test('DISCORD-SETUP: live\'s box runs it after each deploy, the token from the account service\'s own file and never a word of the command, the door at the realm\'s accounts name, and nothing asked of Discord when the token, channel or key is not set', () => {
-  const point = readFileSync(new URL('../../infra/beta/discord-point.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const point = readFileSync(new URL('../../infra/realm/discord-point.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.match(point, /\[ "\$REALM" = live \] \|\| \{ echo "the \$REALM realm runs no Discord bot: Discord is left as it is"; exit 0; \}/, 'only live runs the bot');
   assert.match(point, /DISCORD_BOT_TOKEN=\$\(sed -n 's\/\^DISCORD_BOT_TOKEN=\/\/p' "\$ENV_FILE"/, 'the token the secrets door put there');
   assert.match(point, /if \[ -z "\$DISCORD_BOT_TOKEN" \] \|\| \[ -z "\$channel" \] \|\| \[ -z "\$key" \]; then[\s\S]*?exit 0\nfi/, 'unset is said and skipped');
   assert.match(point, /export DISCORD_INTERACTIONS_URL=https:\/\/\$ACCOUNTS_HOST\/v1\/discord\/interactions\n/);
   assert.match(point, /\nrunuser -u dfo -- node tools\/discordModCommands\.mjs --setup\n/, 'the token in the environment alone');
   assert.doesNotMatch(point, /echo[^\n]*\$\{?DISCORD_BOT_TOKEN|--token/, 'never echoed, never an argument');
-  const stack = readFileSync(new URL('../../infra/beta/beta-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const stack = readFileSync(new URL('../../infra/realm/realm-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   assert.match(stack, /if \[ "\$REALM" = live \] && \[ -z "\$VAULT_AT" \]; then\n[^\n]*\n\s+bash "\$APP\/infra\/beta\/discord-point\.sh" \|\| echo/, 'after each live deploy, a refusal only reported');
   assert.ok(stack.indexOf('discord-point.sh') > stack.indexOf('== FAILED: the account service answered'), 'once every service answered');
 });

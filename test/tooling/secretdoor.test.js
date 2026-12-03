@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const door = read('infra/beta/secret-door.sh');
+const door = read('infra/realm/secret-door.sh');
 const workflows = { beta: read('.github/workflows/beta-discord-secret.yml'), live: read('.github/workflows/live-secrets.yml') };
 const commandPath = /^PUT=(\S+)$/m.exec(door)?.[1];
 const commandScript = door.slice(door.indexOf("<<'PUT'\n") + "<<'PUT'\n".length, door.indexOf('\nPUT\n'));

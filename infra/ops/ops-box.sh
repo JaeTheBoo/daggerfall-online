@@ -49,7 +49,7 @@ GRAFANA_PORT=3000
 RETENTION_TIME=90d
 RETENTION_SIZE=10GB
 LOG_RETENTION=720h
-# The realm this box serves (infra/beta/realm.sh records it; a box with no record serves the beta), whose services
+# The realm this box serves (infra/realm/realm.sh records it; a box with no record serves the beta), whose services
 # the watch asks on the box itself.
 REALM=$(cat /srv/dfo/realm 2>/dev/null || echo beta)
 REALM_DIRECTORY=/srv/dfo/$REALM

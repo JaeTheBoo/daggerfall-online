@@ -1,6 +1,6 @@
 #!/bin/bash
 # Waits until a relay restart would cut no one off in the middle of something, since a restart drops every player and
-# wakes every room again. beta-stack.sh runs it before it restarts a relay that serves players, unless RELAY_FORCE=1.
+# wakes every room again. realm-stack.sh runs it before it restarts a relay that serves players, unless RELAY_FORCE=1.
 # A question that goes unanswered is not waited on, so a service that is down never holds a deploy.
 #   The siege's blackout: no siege live or starting within thirty minutes (the account service's sieges/live).
 #   The Spire's drain: a breach under a spec law this checkout does not draw is voided by its own room as it wakes,

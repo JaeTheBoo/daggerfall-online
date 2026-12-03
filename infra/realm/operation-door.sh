@@ -1,6 +1,6 @@
 #!/bin/bash
 # The door the hand-run operations' workflows reach a realm's account database through: one root command that runs
-# one step of an operation infra/beta/operations.mjs names, on the realm this box serves, and prints the database's
+# one step of an operation infra/realm/operations.mjs names, on the realm this box serves, and prints the database's
 # answer. Run it as root on the box, with DOOR_KEY set to the workflows' key's public half. Safe to run again.
 # The key opens that command alone: no shell, no forwarding, and no SQL. The command reads a step's name and its inputs
 # by name, and refuses a step it does not know, a name the step does not read and a value with a control character.
@@ -14,7 +14,7 @@ echo "== the command"
 # Root owns it, outside the checkout: the dfo user owns the checkout, and must not change what the door lets in.
 cat > "$OPERATION.new" <<'OPERATION'
 #!/bin/bash
-# Runs one step of a hand-run operation (infra/beta/operations.mjs) on the realm this box serves. Its input is the
+# Runs one step of a hand-run operation (infra/realm/operations.mjs) on the realm this box serves. Its input is the
 # operation and the step on the first line, then one NAME=value line for each input the step reads. A deploy that is
 # running is waited for, since it restarts the account service under the step.
 set -euo pipefail
@@ -72,7 +72,7 @@ while systemctl is-active --quiet dfo-deploy; do
 done
 cd /
 exec sudo -u dfo -H env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/srv/dfo "${inputs[@]}" \
-  node "$APP/infra/beta/operations.mjs" --realm "$realm" "${first% *}" "${first#* }"
+  node "$APP/infra/realm/operations.mjs" --realm "$realm" "${first% *}" "${first#* }"
 OPERATION
 chown root:root "$OPERATION.new"
 chmod 755 "$OPERATION.new"

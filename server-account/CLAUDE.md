@@ -3,7 +3,7 @@
 The account service (Cloudflare Worker) and the Discord bot.
 
 **Discord is code.** The bot's commands are declared in `src/discordCommands.js`. Its cards and answers are in
-`src/discord.js`. Its channel and moderators are in `wrangler.toml`. Live's box (`infra/beta/discord-point.sh`, after each
+`src/discord.js`. Its channel and moderators are in `wrangler.toml`. Live's box (`infra/realm/discord-point.sh`, after each
 deploy) writes the Interactions Endpoint URL, the whole command list, and checks the bot's permissions in the
 channel. Change Discord by changing these files and merging.
 

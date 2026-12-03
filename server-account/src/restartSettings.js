@@ -1,7 +1,7 @@
 // @ts-check
-// The settings the servers read only at start, and the law the staff page changes them by on the one-box beta. Each
+// The settings the servers read only at start, and the law the staff page changes them by on a one-box realm. Each
 // names the env files on the box that hold it, the units that read it, what it controls and what each value does.
-// The account service checks a value here before it asks the box's settings door (infra/beta/settingsDoor.mjs),
+// The account service checks a value here before it asks the box's settings door (infra/realm/settingsDoor.mjs),
 // and the door checks it here again before it writes a file. A box without the door, or a setting locked here,
 // shows its value read only.
 

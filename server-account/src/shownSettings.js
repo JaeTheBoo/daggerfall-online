@@ -1,7 +1,7 @@
 // @ts-check
 // The settings the servers read at start that the staff page shows and never changes: what each controls, what each
 // value does, and the value it runs with. The account service reads its own values; the box's settings door reads the
-// rest on the box (infra/beta/settingsDoor.mjs). A secret's value never leaves either: the page says only whether it
+// rest on the box (infra/realm/settingsDoor.mjs). A secret's value never leaves either: the page says only whether it
 // is set. Nothing saves these: a save names only a restart setting, a relay setting, a realm line or a limit.
 
 import { ACCOUNT_SHOWN } from './shownAccountSettings.js';

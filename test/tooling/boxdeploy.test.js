@@ -9,16 +9,16 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
-import { SERVICES, commitFiles, patternTest, serviceFingerprint } from '../../infra/beta/runningCode.mjs';
+import { SERVICES, commitFiles, patternTest, serviceFingerprint } from '../../infra/realm/runningCode.mjs';
 import { moduleImports } from '../../tools/lib/importGraph.mjs';
-import { REALM_HOSTS } from '../../infra/beta/realms.mjs';
+import { REALM_HOSTS } from '../../infra/realm/realms.mjs';
 import { DEFAULT_SERVER } from '../../src/net/online.js';
 import { DEFAULT_ACCOUNT_SERVICE } from '../../src/net/accountClient.js';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const deployWorkflow = read('.github/workflows/deploy.yml');
-const stack = read('infra/beta/beta-stack.sh');
-const door = read('infra/beta/deploy-door.sh');
+const stack = read('infra/realm/realm-stack.sh');
+const door = read('infra/realm/deploy-door.sh');
 const doorCommand = door.slice(door.indexOf("<<'DEPLOY'\n") + "<<'DEPLOY'\n".length, door.indexOf('\nDEPLOY\n'));
 const bashMissing = spawnSync('bash', ['--version']).status !== 0 && 'no bash here';
 
@@ -127,7 +127,7 @@ test('a copy of the game dials live\'s own names, the ones its box serves (realm
 
 test('deploy.yml: the box takes the commit after the verify, and after the 500-seed sweep when the commit moves the relay; the site waits for the box, and the desktop release for the run', () => {
   const relay = job('relay');
-  assert.ok(relay.includes('eval "$(node infra/beta/realms.mjs --shell live)"'), 'live\'s names from the one table');
+  assert.ok(relay.includes('eval "$(node infra/realm/realms.mjs --shell live)"'), 'live\'s names from the one table');
   assert.ok(relay.includes("grep -oP \"^export const RELAY_VERSION = '\\K[^']+\" src/net/wire.js"), 'the version from the file that declares it');
   assert.ok(relay.includes('"https://$RELAY_HOST/health"'), 'against what live\'s relay serves');
   const sweep = job('sweep');
@@ -237,7 +237,7 @@ test('the deploy checks the commit out only when its branch holds it, it is not 
   for (const [why, options, said] of [
     ['not on its branch', { onBranch: false }, /is not on main: nothing deployed/],
     ['behind the box', { deployed: 'e'.repeat(40), behind: true }, /which is past d{40}: nothing deployed/],
-    ['a dirty checkout', { dirty: ' M infra/beta/beta-stack.sh\n' }, /changes of its own: nothing deployed/],
+    ['a dirty checkout', { dirty: ' M infra/realm/realm-stack.sh\n' }, /changes of its own: nothing deployed/],
   ]) {
     const refused = deploy(options);
     assert.equal(refused.status, 1, why);
@@ -253,12 +253,12 @@ test('the deploy checks the commit out only when its branch holds it, it is not 
 
 /** The deploy's own part of the door's command, run with `--run`, as the unit the door starts runs it. */
 function runDeployOnBox(box, { commit, force = 'plain', onBranch = true, deployed = '', behind = false, dirty = '', locksMoved = '' }) {
-  for (const folder of ['srv/app/infra/beta', 'etc', 'var']) mkdirSync(`${box}/${folder}`, { recursive: true });
+  for (const folder of ['srv/app/infra/realm', 'etc', 'var']) mkdirSync(`${box}/${folder}`, { recursive: true });
   writeFileSync(`${box}/srv/realm`, 'live\n');
   writeFileSync(`${box}/etc/branch`, 'main\n');
   if (deployed) writeFileSync(`${box}/var/deployed`, `${deployed}\n`);
-  writeFileSync(`${box}/srv/app/infra/beta/beta-stack.sh`, 'echo "stack RELAY_FORCE=${RELAY_FORCE}" >> "$CALLS"\n');
-  writeFileSync(`${box}/srv/app/infra/beta/beta-page.sh`, 'echo "page $*" >> "$CALLS"\n');
+  writeFileSync(`${box}/srv/app/infra/realm/realm-stack.sh`, 'echo "stack RELAY_FORCE=${RELAY_FORCE}" >> "$CALLS"\n');
+  writeFileSync(`${box}/srv/app/infra/realm/realm-page.sh`, 'echo "page $*" >> "$CALLS"\n');
   const standIns = [
     'sudo() { while [ "${1:-}" = -u ] || [ "${1:-}" = dfo ] || [ "${1:-}" = -H ]; do shift; done; "$@"; }',
     'npm() { local where=${PWD#*/srv/app}; where=${where#/}; echo "npm $* in ${where:-.}" >> "$CALLS"; }',
@@ -300,10 +300,10 @@ function chooseRestarts(box, { running, recorded, inactive = '', settingsMoved =
   const start = stack.indexOf('echo "== what restarts"');
   const endLine = 'if restarting relay; then systemctl restart $REALM_UNIT-relay.target; fi';
   const choice = stack.slice(start, stack.indexOf(endLine) + endLine.length);
-  for (const folder of ['realm/running', 'realm/secrets', 'app/infra/beta']) mkdirSync(`${box}/${folder}`, { recursive: true });
+  for (const folder of ['realm/running', 'realm/secrets', 'app/infra/realm']) mkdirSync(`${box}/${folder}`, { recursive: true });
   for (const [service, fingerprint] of Object.entries(recorded)) writeFileSync(`${box}/realm/running/${service}`, `${fingerprint}\n`);
   writeFileSync(`${box}/realm/secrets/relay.env`, 'CHAR_HOME=on\nEG_VOID_BEFORE=1\n');
-  writeFileSync(`${box}/app/infra/beta/relay-hold.sh`, 'echo hold >> "$CALLS"\n');
+  writeFileSync(`${box}/app/infra/realm/relay-hold.sh`, 'echo hold >> "$CALLS"\n');
   const standIns = `
 set -euo pipefail
 APP=${box}/app REALM_DIR=${box}/realm REALM_UNIT=dfo-live RELAY_PROCS=2 VAULT_AT='${vaultAt}' RESTART=${restart} RELAY_FORCE='${relayForce}'
@@ -412,7 +412,7 @@ curl() {
 sleep() { echo "sleep $1" >> "$CALLS"; }
 date() { if [ "$1" = +%s ]; then echo 1000; else command date "$@"; fi; }
 `;
-  const script = read('infra/beta/relay-hold.sh').replace('set -euo pipefail\n', `set -euo pipefail\n${standIns}`);
+  const script = read('infra/realm/relay-hold.sh').replace('set -euo pipefail\n', `set -euo pipefail\n${standIns}`);
   return runBash(script, { APP: `${box}/app` }, box);
 }
 

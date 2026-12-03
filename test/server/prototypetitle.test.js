@@ -9,7 +9,7 @@ import { standService } from '../accountDb.mjs';
 import { discordLoginOf, DISCORD_FRESH_S } from '../../server-account/src/discordLogin.js';
 import { discordTester, titlesHeld, TESTER_TITLE } from '../../server-account/src/titles.js';
 import { verifyToken, TITLES } from '../../src/net/identityToken.js';
-import { realmDiscordVars, REALM_DISCORD } from '../../infra/beta/realmConfigs.mjs';
+import { realmDiscordVars, REALM_DISCORD } from '../../infra/realm/realmConfigs.mjs';
 import { TITLE_TEXT, TITLE_RGBA, TITLE_GRADIENT, TITLE_EDGE, TITLE_FLAME, titleBadge, titlePaint, cssRgba } from '../../src/ui/playerBadge.js';
 import { PLATE_PAINTERS, flameSheetPixels } from '../../src/ui/titleFlame.js';
 import { TRAVEL_VIEW_TITLE_EDGE, travelTitleEdge } from '../../src/ui/travel/travelViewHud.js';

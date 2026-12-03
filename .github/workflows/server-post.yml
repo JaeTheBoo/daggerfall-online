@@ -10,7 +10,7 @@ name: Server post
 #
 # The item is NAMED, never typed: tools/sendServerPost.mjs mints it with the game's own code (POST_ITEMS - the Hourlock
 # as its drop mints it). Each player claims it from the mailbox beside the hourglass into the online character they
-# are playing. Live's box runs each step through its operation door (infra/beta/operation-door.sh), with the
+# are playing. Live's box runs each step through its operation door (infra/realm/operation-door.sh), with the
 # tool's statement.
 
 on:
@@ -95,7 +95,7 @@ jobs:
           DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$(bash infra/beta/operation-call.sh server-post look HANDLES BATCH)
+          out=$(bash infra/realm/operation-call.sh server-post look HANDLES BATCH)
           rows=$(echo "$out" | jq -c '[.[] | (.results // [])[]]')
           missing=$(jq -R -s -c --argjson rows "$rows" 'split("\n") | map(select(length > 0)) - ($rows | map(.handle_lc))' "$RUNNER_TEMP/names.txt")
           if [ "$(echo "$missing" | jq -r 'length')" != "0" ]; then
@@ -117,7 +117,7 @@ jobs:
           DOOR_KEY: ${{ secrets.LIVE_OPERATION_SSH_KEY }}
         run: |
           set -euo pipefail
-          out=$(bash infra/beta/operation-call.sh server-post send HANDLES BATCH ITEM SUBJECT MESSAGE)
+          out=$(bash infra/realm/operation-call.sh server-post send HANDLES BATCH ITEM SUBJECT MESSAGE)
           sent=$(echo "$out" | jq -r '[.[] | (.results // [])[]] | length')
           named=$(grep -c . "$RUNNER_TEMP/names.txt")
           echo "**Sent.** $sent of $named players were sent it now; the rest already held it." | tee -a "$GITHUB_STEP_SUMMARY"
