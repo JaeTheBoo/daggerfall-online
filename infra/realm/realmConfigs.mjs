@@ -224,9 +224,9 @@ export const LIVE_RELAY_SETTINGS = Object.freeze({
 /** `config` with each of `settings` set: a line it holds takes the value, and one it lacks goes in under `[vars]`. */
 function withSettings(/** @type {string} */ config, /** @type {Readonly<Record<string, string>>} */ settings) {
   let result = config;
-  for (const [name, value] of Object.entries(settings)) {
-    const line = `${name} = ${JSON.stringify(value)}`;
-    const held = new RegExp(`^${name} = ".*"$`, 'm');
+  for (const [settingName, value] of Object.entries(settings)) {
+    const line = `${settingName} = ${JSON.stringify(value)}`;
+    const held = new RegExp(`^${settingName} = ".*"$`, 'm');
     result = held.test(result) ? result.replace(held, line) : result.replace(/^\[vars\]$/m, `[vars]\n${line}`);
   }
   return result;
