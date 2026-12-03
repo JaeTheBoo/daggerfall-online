@@ -12,7 +12,7 @@ const RELEASE = readRepositoryFile('.github/workflows/release-desktop.yml');
 test('ONE-VERIFY deploy.yml verifies the commit its main job pinned, once, and deploys nothing before it passed: the box needs it, and the site needs the box (mutants: the verify of another commit; the box before the verify)', () => {
   assert.match(DEPLOY, /\n {2}verify:\n {4}needs: main\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n {6}ref: \$\{\{ needs\.main\.outputs\.sha \}\}\n/);
   assert.equal((DEPLOY.match(/uses: \.\/\.github\/workflows\/verify\.yml/g) ?? []).length, 1, 'one verify a merge');
-  assert.match(DEPLOY, /\n {2}box:\n {4}needs: \[main, verify, relay, sweep\]\n {4}if: \$\{\{ !cancelled\(\) && needs\.verify\.result == 'success'/);
+  assert.match(DEPLOY, /\n {2}box:\n {4}needs: \[main, verify, relay, sweep, parts\]\n {4}if: \$\{\{ !cancelled\(\) && needs\.verify\.result == 'success'/);
   assert.match(DEPLOY, /\n {2}deploy:\n {4}needs: \[verify, site, box\]\n/);
   assert.doesNotMatch(DEPLOY, /\n {2}verified:\n/, 'no workflow reuses this verify any more');
 });
@@ -27,7 +27,7 @@ test('ONE-VERIFY A MAIN RELEASE COMES AFTER THE DEPLOY AND BUILDS ITS COMMIT: st
   assert.match(RELEASE, /echo "commit=\$\(git rev-parse HEAD\)" >> "\$GITHUB_OUTPUT"/);
   assert.match(RELEASE, /if \[ -z "\$TAG" \] && \[ "\$GITHUB_EVENT_NAME" = workflow_run \]; then/, 'a main release derives its number');
   assert.match(RELEASE, /\n {2}gate:\n {4}if: github\.event_name != 'workflow_run'\n/);
-  assert.match(RELEASE, /\n {2}build:\n {4}needs: \[version, gate\]\n {4}if: \$\{\{ !cancelled\(\) && needs\.version\.result == 'success' && \(needs\.gate\.result == 'success' \|\| needs\.gate\.result == 'skipped'\) \}\}\n/);
+  assert.match(RELEASE, /\n {2}build:\n {4}needs: \[version, gate\]\n {4}if: \$\{\{ !cancelled\(\) && needs\.version\.result == 'success' && needs\.version\.outputs\.client == 'true' && \(needs\.gate\.result == 'success' \|\| needs\.gate\.result == 'skipped'\) \}\}\n/);
   const checkoutRefs = [...RELEASE.matchAll(/- uses: actions\/checkout@v4\n {8}with:\n {10}ref: ([^\n]+)\n/g)].map((match) => match[1]);
   const checkouts = (RELEASE.match(/uses: actions\/checkout@v4/g) ?? []).length;
   assert.equal(checkoutRefs.length, checkouts, 'every checkout names its commit');

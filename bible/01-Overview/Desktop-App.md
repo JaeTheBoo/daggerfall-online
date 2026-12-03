@@ -42,8 +42,9 @@ build.
 
 ### Releases
 
-`.github/workflows/release-desktop.yml` cuts a release for every merge to main once `deploy.yml` has passed on it, for
-a pushed `app-v*` tag, or for a dispatch with `release_tag`. A dispatch with no tag builds artifacts only, with
+`.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, for
+a pushed `app-v*` tag, or for a dispatch with `release_tag`. A merge is released only when the client moved since the
+newest release on main's line, whose tag this repository keeps (`infra/beta/deployParts.mjs`). A dispatch with no tag builds artifacts only, with
 `publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from

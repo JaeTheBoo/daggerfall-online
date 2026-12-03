@@ -56,6 +56,7 @@ on:
       - 'app-v*'
   # A merge to main is released once deploy.yml has passed on it. That run verified the commit, deployed live's box and
   # published the site from it, so the release builds the same commit and does not verify it again. A deploy run by hand cuts no release.
+  # A merge is released only when the client moved since the newest release (infra/beta/deployParts.mjs).
   workflow_run:
     workflows: [deploy]
     types: [completed]
@@ -110,6 +111,7 @@ jobs:
       update: ${{ steps.reltag.outputs.update }}
       shell: ${{ steps.reltag.outputs.shell }}
       commit: ${{ steps.reltag.outputs.commit }}
+      client: ${{ steps.client.outputs.moved }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -156,6 +158,32 @@ jobs:
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "release tag: '${TAG:-<none - artifacts only>}'"
 
+      # A main release is built only when the client moved since the newest release on main's line, the one players
+      # have: a merge that moved only the server, or neither, gives them nothing new. Every published release leaves
+      # its tag in this repository (the publish job's last step). A pushed tag or a dispatch is always built.
+      # The import graph's parser is restored only, so a cache made here never stands in for the verify's own.
+      - name: Cached dependencies
+        id: deps
+        if: github.event_name == 'workflow_run'
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Install dependencies
+        if: github.event_name == 'workflow_run' && steps.deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+      - name: Whether the client moved since the newest release
+        id: client
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" != workflow_run ]; then echo "moved=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          LATEST=$(git tag --list 'app-v*' --merged HEAD --sort=-version:refname | sed -n 1p)
+          FROM=''
+          if [[ "$LATEST" =~ ^app-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then FROM=$(git rev-parse --verify --quiet "refs/tags/$LATEST^{commit}" || true); fi
+          echo "the newest release on main's line is ${LATEST:-none}, built from ${FROM:-no commit this clone holds}"
+          node infra/beta/deployParts.mjs "$FROM" | sed -n 's/^client=/moved=/p' >> "$GITHUB_OUTPUT"
+
   # REL-FAST: the whole check before any leg packages - verify.yml's
   # parallel jobs, pinned to the commit the legs build. A main release
   # skips it: deploy.yml's run verified that commit already.
@@ -167,7 +195,7 @@ jobs:
 
   build:
     needs: [version, gate]
-    if: ${{ !cancelled() && needs.version.result == 'success' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') }}
+    if: ${{ !cancelled() && needs.version.result == 'success' && needs.version.outputs.client == 'true' && (needs.gate.result == 'success' || needs.gate.result == 'skipped') }}
     strategy:
       fail-fast: false
       matrix:
