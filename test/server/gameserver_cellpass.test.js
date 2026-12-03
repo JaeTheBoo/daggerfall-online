@@ -68,8 +68,10 @@ let minted = 0;
 const token = (privateKey, s) => mintToken({ s, n: s, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) - (minted++ % 200) });
 /** A hello into `room` from `account` naming `id`, with `pass` when there is one: its welcome, or null when closed. */
 async function hailed(port, privateKey, account, id, room, pass = null) {
-  const ws = new WebSocket(`ws://localhost:${port}/play`);
+  // The token first: a socket that opened while the token was minted would miss its own `open`, send no hello, and be
+  // closed at the server's hello deadline
   const tok = await token(privateKey, account);
+  const ws = new WebSocket(`ws://localhost:${port}/play`);
   const welcome = new Promise((resolve) => {
     ws.on('message', (d) => { const m = JSON.parse(String(d)); if (m.t === 'welcome') resolve(m); });
     ws.on('close', () => resolve(null));
