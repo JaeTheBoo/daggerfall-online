@@ -62,8 +62,10 @@ meet it directly: it is what keeps a change from reaching them broken.
   shard runner runs everything. `--list` prints the choice.
 - **`npm run gates`** runs the bible's gates: `test/bible/manifest.test.js`, `test/tooling/citeanchor.test.js`,
   `test/scenes/citedrift.test.js`, `test/tooling/mutantdrift.test.js`, `test/bible/audit18_bible_docs.test.js`,
-  `test/tooling/plaintext.test.js`, `test/tooling/tamrielwide.test.js` and `test/tooling/commenttags.test.js`. They
-  read the whole tree against its references, a cite or a mutant record a change moved, so any change runs them.
+  `test/tooling/plaintext.test.js`, `test/tooling/tamrielwide.test.js`, `test/tooling/commenttags.test.js` and
+  `test/tooling/legible5_shortnames.test.js`. They read the whole tree against its references (a cite, a mutant
+  record) or a baseline, so any change runs them. A test that reads the tree only through a tool it imports belongs
+  here: the selector looks for a folder read in the test's own text, not in the tool's.
 - **Before a push** (FAST-SUITE): `npm run lint`, `npm run types`, the gates, and `npm run test:changed`. When that is
   most of the suite, run the change's own test files and leave the rest to CI. `npm run check` (lint, types, the suite
   and the build, in series) is for when CI cannot run. `npm run lint` keeps a content-keyed cache.
