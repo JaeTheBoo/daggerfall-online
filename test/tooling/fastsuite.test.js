@@ -93,3 +93,10 @@ test('CI-FAST THE FAILURES NAMED: every runner reports twice to stdout - its own
   assert.match(summaryReporters()[2], /^--test-reporter=file:\/\/.*\/tools\/failSummary\.mjs$/);
   assert.equal(summaryReporters()[3], '--test-reporter-destination=stdout');
 });
+
+test('FAST-SUITE THE COMPILE CACHE: every CI shard keeps the code Node compiled in a folder of its run, so each test file after the first reads a module\'s compiled code rather than compile it again (mutants: the cache dropped)', () => {
+  const verify = read('.github/workflows/verify.yml');
+  const step = /\n {6}- name: Test shard \$\{\{ matrix\.shard \}\} of \$\{\{ needs\.plan\.outputs\.count \}\}\n {8}env:\n((?: {10}[^\n]*\n)+) {8}run: node tools\/testShards\.mjs/.exec(verify);
+  assert.ok(step, 'the shard\'s step and its environment');
+  assert.match(step[1], /(?:^|\n) {10}NODE_COMPILE_CACHE: \$\{\{ runner\.temp \}\}\/node-compile-cache\n/, 'in the runner\'s own temporary folder');
+});

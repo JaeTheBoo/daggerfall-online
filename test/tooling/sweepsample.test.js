@@ -1,6 +1,6 @@
-// A long sweep checks its sample on a pull request's check and every seed on main's verify, which gates every deploy and
-// release; on a contributor's machine it checks every seed too. A law pin never samples. The helper runs here, its
-// environment read by a child process as the runner reads it; the wiring and the law pins are read from the files.
+// A long sweep checks its sample on a pull request's check and on main's deploy, and every seed on the nightly sweep, a
+// release's gate and a contributor's machine. A law pin never samples. The helper runs here, its environment read by a
+// child process as the runner reads it; the wiring and the law pins are read from the files.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { numbersFrom, sweepOver } from '../sweepSample.mjs';
+import { jobIf, runsIf } from '../workflowIf.mjs';
 
 const repositoryRoot = fileURLToPath(new URL('../../', import.meta.url));
 const readRepositoryFile = (path) => readFileSync(join(repositoryRoot, path), 'utf8');
@@ -22,8 +23,8 @@ function sampledUnder(value) {
 }
 
 test('SWEEP-SAMPLE THE HELPER: every item unless the run samples, then the sample; a sample must be some of the items, and hold one; only TEST_SWEEP=sample samples (mutants: always the sample; a sample of an item the sweep lacks; any value samples)', () => {
-  assert.deepEqual(sweepOver([1, 2, 3], [1], false), [1, 2, 3], 'main\'s verify and a contributor\'s machine: every one');
-  assert.deepEqual(sweepOver([1, 2, 3], [1, 3], true), [1, 3], 'a pull request\'s check: its sample');
+  assert.deepEqual(sweepOver([1, 2, 3], [1], false), [1, 2, 3], 'the nightly sweep and a contributor\'s machine: every one');
+  assert.deepEqual(sweepOver([1, 2, 3], [1, 3], true), [1, 3], 'a pull request\'s check and main\'s deploy: its sample');
   assert.throws(() => sweepOver([1, 2, 3], [4], false), /sample holds 4, which the sweep does not/, 'a case main never checks');
   assert.throws(() => sweepOver([1, 2, 3], [], true), /sample holds nothing/);
   assert.deepEqual(numbersFrom(1, 4), [1, 2, 3, 4]);
@@ -34,14 +35,29 @@ test('SWEEP-SAMPLE THE HELPER: every item unless the run samples, then the sampl
   assert.equal(sampledUnder(''), 'false');
 });
 
-test('SWEEP-SAMPLE THE WIRING: verify.yml takes `sample`, false unless asked, and hands it to every shard as TEST_SWEEP; only the pull request\'s check asks it; no deploy or release does (mutants: the shard never told; the check not sampling)', () => {
+test('SWEEP-SAMPLE THE WIRING: verify.yml takes `sample`, false unless asked, and hands it to every shard as TEST_SWEEP; the pull request\'s check and main\'s deploy ask it; no release does (mutants: the shard never told; the check not sampling; the deploy not sampling)', () => {
   const verify = readRepositoryFile('.github/workflows/verify.yml');
   assert.match(verify, /\n {6}sample:\n {8}description: [^\n]+\n {8}type: boolean\n {8}default: false\n/);
-  assert.match(verify, /- name: Test shard \$\{\{ matrix\.shard \}\} of \$\{\{ needs\.plan\.outputs\.count \}\}\n {8}env:\n {10}TEST_SWEEP: \$\{\{ inputs\.sample && 'sample' \|\| '' \}\}\n {8}run: node tools\/testShards\.mjs/);
+  assert.match(verify, /- name: Test shard \$\{\{ matrix\.shard \}\} of \$\{\{ needs\.plan\.outputs\.count \}\}\n {8}env:\n {10}TEST_SWEEP: \$\{\{ inputs\.sample && 'sample' \|\| '' \}\}\n(?: {10}[^\n]*\n)* {8}run: node tools\/testShards\.mjs/);
   assert.match(readRepositoryFile('.github/workflows/check.yml'), /\n {2}verify:\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n {6}sample: true\n/);
-  for (const workflow of ['deploy.yml', 'release-desktop.yml', 'eg-sweep.yml', 'test-times.yml']) {
+  assert.match(readRepositoryFile('.github/workflows/deploy.yml'), /\n {2}verify:\n {4}needs: main\n {4}uses: \.\/\.github\/workflows\/verify\.yml\n {4}with:\n(?: {6}[^\n]*\n)*? {6}sample: true\b/);
+  for (const workflow of ['release-desktop.yml', 'eg-sweep.yml', 'test-times.yml']) {
     assert.doesNotMatch(readRepositoryFile(`.github/workflows/${workflow}`), /\bsample:/, `${workflow}: every seed`);
   }
+});
+
+test('SWEEP-SAMPLE THE NIGHTLY CHECKS EVERY SEED: eg-sweep.yml runs every test file that samples a sweep, on the schedule alone, with TEST_SWEEP unset; no other run does it (mutants: the nightly never runs them; the nightly sampling)', () => {
+  const sweep = readRepositoryFile('.github/workflows/eg-sweep.yml');
+  const runs = jobIf(sweep, 'tests');
+  assert.equal(runsIf(runs, { event: 'schedule' }), true, 'the nightly');
+  for (const event of ['push', 'pull_request', 'workflow_dispatch', 'workflow_run']) {
+    assert.equal(runsIf(runs, { event }), false, `${event}: a deploy's or a check's call samples`);
+  }
+  const step = /\n {6}- name: Every test file that samples a sweep, at every seed\n {8}run: \|\n((?: {10}[^\n]*\n)+)/.exec(sweep);
+  assert.ok(step, 'the step');
+  assert.match(step[1], /git grep -l 'sweepSample\.mjs' -- 'test\/\*\.test\.js'/, 'every file that samples, found, not listed');
+  assert.match(step[1], /node --test [^\n]*\$files\n/);
+  assert.doesNotMatch(sweep.slice(sweep.indexOf('\n  tests:\n')), /TEST_SWEEP/, 'every seed');
 });
 
 test('SWEEP-SAMPLE A LAW PIN NEVER SAMPLES: no test titled a law pin calls sweepOver, in any file that imports it - a pin hashes every hall it lays', () => {

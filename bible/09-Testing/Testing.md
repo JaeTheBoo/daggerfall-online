@@ -23,7 +23,8 @@ meet it directly: it is what keeps a change from reaching them broken.
 - **CI's verify.** `.github/workflows/verify.yml` is the one check, as parallel jobs: lint and types, the suite in
   shards, the Elite Breach course sweep (`.github/workflows/eg-sweep.yml`), and the build. Its `plan` job says how
   many shards run and whether the sweep runs. Every job restores `node_modules` from a cache keyed by
-  `package-lock.json`. `check.yml` calls it on a pull request; its `check` job runs `always()` and fails unless verify
+  `package-lock.json`. Each shard keeps the code Node compiles in its run's temporary folder (`NODE_COMPILE_CACHE`),
+  so a module one test file compiled is read, not compiled again, by the next. `check.yml` calls it on a pull request; its `check` job runs `always()` and fails unless verify
   passed, because a skipped required check would count as a pass. A pull request that conflicts with its base runs no
   workflow: merge the base in before the push meant to be verified.
 - **A pull request's tests.** `check.yml` asks verify for `affected`. The plan reads what the pull request's test merge
@@ -40,18 +41,19 @@ meet it directly: it is what keeps a change from reaching them broken.
 - **The nightly sweep.** `eg-sweep.yml` sweeps main's head at 500 seeds a band every night. The seeds are fixed, so a
   commit that passed them passes again. A sweep of 500 seeds or more that passes marks its commit in the Actions cache,
   and the nightly skips a marked commit (`test/tooling/sweepmark.test.js`). A red sweep leaves no mark, so a red commit
-  is swept again the next night.
+  is swept again the next night. Every night it also runs each test file that samples a sweep, at every seed, marked
+  or not (its `tests` job).
 - **Where CI runs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, `check.yml`'s `check` and the
   patch-notes check run where the repository variable `CI_RUNNER` says: the CI box's four check runners (`dfo-ci`), or
   GitHub's own when it is unset. Every job that holds a secret or builds what ships runs where `DEPLOY_RUNNER` says: the
   box's six deploy runners (`dfo-deploy`), which never take a pull request's code. `bible/09-Testing/CI-Box.md` says
   how the box is set up and how to move CI back to GitHub.
 - **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
-  (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check takes only the
-  sample: `check.yml` asks verify for `sample`, and the shards get `TEST_SWEEP=sample`. Main's verify, which gates
-  every deploy and release, and a contributor's machine take the whole list. A law pin never samples, because it
-  hashes every hall it lays (`test/tooling/sweepsample.test.js`). So a sweep that fails only outside its sample turns
-  main red, not its pull request.
+  (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check and main's deploy
+  take only the sample: `check.yml` and `deploy.yml` ask verify for `sample`, and the shards get `TEST_SWEEP=sample`.
+  The nightly sweep, a release's gate and a contributor's machine take the whole list. A law pin never samples,
+  because it hashes every hall it lays (`test/tooling/sweepsample.test.js`). So a sweep that fails only outside its
+  sample turns the nightly red, not the deploy.
 - **`npm run test:changed`** (`tools/testChanged.mjs`) runs the tests a change can move: files that changed, files that
   import a changed file at any depth, files whose text names it, files that read a changed file's folder whole (they
   quote its path, as `'tools/mutants'` or `'src'`), files that ask git for every tracked file (`git ls-files`), and the
@@ -134,8 +136,6 @@ reach its first check is as silent as one nobody ran, so a probe fails when a ch
 
 ## Open
 
-- Shard times are recorded from sampled and whole runs alike, so a file with a sampled sweep weighs less than it runs
-  on main, and main's shards come out less even than a pull request's.
 - The real-data pins encode the English retail data by value. A German install fails them on its own data, and they
   read file names literally, so a mixed-case install fails them too.
 - On a non-English install `src/systems/chargenSession.js` falls back to `CLASS_CAREERS` only for an empty class name,

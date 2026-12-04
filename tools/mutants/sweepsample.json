@@ -44,5 +44,32 @@
     "tests": [
       "test/tooling/sweepsample.test.js"
     ]
+  },
+  {
+    "name": "SWEEP-SAMPLE-the-deploy-not-sampling",
+    "file": ".github/workflows/deploy.yml",
+    "old": "      sample: true   # each long sweep's sample, as a pull request's check takes; the nightly sweep checks every seed\n",
+    "new": "",
+    "tests": [
+      "test/tooling/sweepsample.test.js"
+    ]
+  },
+  {
+    "name": "SWEEP-SAMPLE-the-nightly-never-runs-them",
+    "file": ".github/workflows/eg-sweep.yml",
+    "old": "    name: every seed of the test files' sweeps\n    if: ${{ github.event_name == 'schedule' }}\n",
+    "new": "    name: every seed of the test files' sweeps\n    if: ${{ github.event_name == 'workflow_dispatch' }}\n",
+    "tests": [
+      "test/tooling/sweepsample.test.js"
+    ]
+  },
+  {
+    "name": "SWEEP-SAMPLE-the-nightly-sampling",
+    "file": ".github/workflows/eg-sweep.yml",
+    "old": "          node --test --test-reporter=spec $files\n",
+    "new": "          TEST_SWEEP=sample node --test --test-reporter=spec $files\n",
+    "tests": [
+      "test/tooling/sweepsample.test.js"
+    ]
   }
 ]

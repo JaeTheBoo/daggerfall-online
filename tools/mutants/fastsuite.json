@@ -197,5 +197,14 @@
       "test/tooling/cifast_failsummary.test.js"
     ],
     "why": "CI-FAST: a shard installs on a cache hit too"
+  },
+  {
+    "name": "FAST-the-compile-cache-dropped",
+    "file": ".github/workflows/verify.yml",
+    "old": "          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache\n",
+    "new": "",
+    "tests": [
+      "test/tooling/fastsuite.test.js"
+    ]
   }
 ]
