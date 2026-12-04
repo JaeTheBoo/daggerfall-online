@@ -5,6 +5,9 @@ this way. Players meet this page's work as each realm's addresses: `daggerfalljs
 `accounts` and `gs` for its services, and `beta.daggerfalljs.dev`, `beta-relay`, `beta-accounts` and `beta-gs` for
 the beta's.
 
+`Deploy-Map.html` beside this page draws every way a change reaches a box, a website or a desktop app: what starts
+it, which steps it stops at, and where it lands. Open it in a browser.
+
 ## How it works
 
 ### The boxes
