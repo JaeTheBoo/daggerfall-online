@@ -19,8 +19,10 @@ import { readFileSync } from 'node:fs';
 import {
   LAYOUT_MODS, CLASSIC_LAYOUT, HOME_LAYOUTS_WAIT_MS, HOME_LAYOUTS_RETRIES, RECORD_WEIGHT, configureLayoutPins, layoutModTouches, layoutStampOf,
   stampVendors, pinAt, layoutStampAt, layoutStampOfMapId, layoutStampOfPixel, layoutsMatch, layoutStampOfTown, stampLayout,
-  layoutLocationKeyOfMapId, pinsFrom, setLayoutPins, vendorsPinnedIn, layoutPins, layoutRecordsOf, _resetLayoutPins,
+  layoutLocationKeyOfMapId, pinsFrom, setLayoutPins, vendorsPinnedIn, layoutPins, layoutRecordsOf, _resetLayoutPins, layoutStampOfVisit,
 } from '../../src/systems/layoutPins.js';
+import { layoutRoomKey } from '../../src/world/interior/interiorShared.js';
+import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
 import { registerWorldDataAsset, _resetWorldDataReplacement, installWorldDataReplacement } from '../../src/formats/worldData/worldDataReplacement.js';
 import { makeLocationKey } from '../../src/systems/worldDataVariants.js';
 import { HOME_LAYOUT_MODS, homeLayoutOk } from '../../src/net/homeLaw.js';
@@ -121,6 +123,26 @@ test('WD3 the layout a town is served in now: the mods loaded for the game that 
   setLayoutPins(new Map([[VILLAGE, pin([], [BV])]]));
   assert.equal(layoutStampAt(VILLAGE), 'beautiful-villages@1.4.2', 'a pin in - the house bought in the village keeps its village');
   assert.equal(layoutStampAt(TAVERN), CLASSIC_LAYOUT);
+});
+
+test('the layout of a visit: a town the host places is served as its key says; a town it cannot place, such as a capital past the Bay, is laid out by each loaded mod that carries a block of its grid, and its rooms carry that tag', () => {
+  world();
+  const ALINOR = capitalPlaceId(3);
+  const made = (blockNames) => ({ exterior: { exteriorData: { blockNames } } });
+  assert.equal(layoutLocationKeyOfMapId(ALINOR), null, 'the host cannot place a capital past the Bay');
+  assert.equal(layoutStampOfVisit(1002, made(['CUSTAA06.RMB'])), layoutStampAt(CITY), 'a Bay town: its key decides');
+  assert.equal(layoutStampOfVisit(1001), layoutStampAt(VILLAGE));
+  assert.equal(layoutStampOfVisit(ALINOR, made(['TVRNAL01.RMB', 'CUSTAA06.RMB'])), 'beautiful-villages@1.4.2');
+  assert.equal(layoutStampOfVisit(ALINOR, made(['FIGHBM00.RMB'])), 'beautiful-cities@0.5.0+beautiful-villages@1.4.2');
+  assert.equal(layoutStampOfVisit(ALINOR, made(['CUSTAA06.RMB'])), null, 'no loaded mod carries a block of its grid');
+  assert.equal(layoutStampOfVisit(ALINOR), null, 'no grid to read');
+  assert.equal(layoutStampOfVisit(0, null), null, 'no town');
+  world({ on: [BC] });
+  const stamp = layoutStampOfVisit(ALINOR, made(['TVRNAL01.RMB', 'FIGHBM00.RMB']));
+  assert.equal(stamp, 'beautiful-cities@0.5.0', 'a mod not loaded lays out nothing');
+  assert.equal(layoutRoomKey(0x20609, stamp), 0x20609 + 2 * 0x1000000, 'the room key carries the tag the judge reads its packs by');
+  world({ on: [] });
+  assert.equal(layoutStampOfVisit(ALINOR, made(['FIGHBM00.RMB'])), null, 'no mod loaded');
 });
 
 test('WD3 the pins a save asks for: the strongest record of a town decides (a house, a room, a quest site, an inside save or an anchor, a repair ticket); a town already in its layout needs none; a mod pinned out only where it changes the town, in only where the stamp names it', () => {
@@ -251,7 +273,7 @@ test('WD3 an interior\'s cached scene carries its town\'s layout through the sav
   assert.match(src('src/systems/banking.js'), /return regionDeeds\(houses, regionIndex\)\.some\(\(d\) => d\.buildingKey === buildingKey && deedStands\(d\) && deedHeldIn\(d, mapId\)\);/);
   // AUDIT WD3 R4: stamped with the layout the visit began in
   assert.match(W, /_visitLayout = visitLayoutNow\(\);/);
-  assert.match(W, /const visitLayoutNow = \(\) => \{ const k = layoutLocationKeyOfMapId\(questSceneCtx\?\.\(\)\?\.mapId \?\? 0\); return k != null \? layoutStampAt\(k\) : null; \};/);
+  assert.match(W, /const visitLayoutNow = \(\) => layoutStampOfVisit\(questSceneCtx\?\.\(\)\?\.mapId \?\? 0, host\.currentLocation\?\.\(\)\);/);
 });
 
 test('WD3 the discoveries: a town\'s found buildings carry the layout they were found in, through the save; a load where the layout moved forgets them (the town itself stays found), a town in its layout or one the host cannot place keeps them', () => {

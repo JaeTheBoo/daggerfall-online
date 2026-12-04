@@ -104,8 +104,18 @@ export function layoutModTouches(vendor, locationKey) {
   if (worldDataVendorCarries(vendor, locationReplacementFilename(regionIndex, locationIndex))) return true;
   const grid = _gridOf(locationKey);
   if (!Array.isArray(grid)) return true;
-  return grid.some(
-    (name) => typeof name === 'string' && worldDataVendorCarries(vendor, blockReplacementFilename(name)),
+  return carriesBlockOf(vendor, grid);
+}
+
+/**
+ * Whether a mod carries a replacement for a block a town's grid names.
+ * @param {string} vendor @param {unknown} grid the town's block names
+ * @returns {boolean}
+ */
+function carriesBlockOf(vendor, grid) {
+  return (
+    Array.isArray(grid) &&
+    grid.some((name) => typeof name === 'string' && worldDataVendorCarries(vendor, blockReplacementFilename(name)))
   );
 }
 
@@ -215,6 +225,21 @@ export const layoutStampOfMapId = (mapId) => layoutStampAt(mapId ? _keyOfMapId(m
 /** The layout of the town on a map pixel, now. */
 export const layoutStampOfPixel = (x, y) =>
   layoutStampAt(Number.isFinite(x) && Number.isFinite(y) ? _keyOfPixel(x, y) : null);
+/**
+ * The layout of the town the player is in, now, or null where no layout mod lays it out. A town the host cannot
+ * place, such as one the port made past the Bay, has no key and so no pin: the door serves its blocks as the loaded
+ * packs lay them. Its stamp names each loaded mod that carries a block of its grid, so its rooms name the building
+ * the judge reads under those packs (game-server/src/madeBuildings.js).
+ * @param {number} mapId the town's map id
+ * @param {{ exterior?: { exteriorData?: { blockNames?: unknown } } } | null} [location] the town as the page stands it
+ * @returns {string | null} */
+export function layoutStampOfVisit(mapId, location = null) {
+  const key = layoutLocationKeyOfMapId(mapId);
+  if (key != null) return layoutStampAt(key);
+  const grid = location?.exterior?.exteriorData?.blockNames;
+  const laying = LAYOUT_MODS.filter((v) => _vendorOn(v) && carriesBlockOf(v, grid));
+  return laying.length ? layoutStampOf(laying) : null;
+}
 /** Whether two stamps are one layout - the same layout mods, whatever versions they name. A missing stamp is the
  *  classic layout (stampVendors). */
 export function layoutsMatch(a, b) {
