@@ -57,16 +57,22 @@ export function masterOptionWords(o) {
  *  `{ key, need, have, pursuit, walled }`. AUDIT HORIZONTAL B6: a key the recipe spends too (an Iridescent Pearl jewel's pearl) shows
  *  its goods' share among the goods (masterGoods), not here. `walled`: what the character holds of it past the count and
  *  the goods' share (`workable` - traded, looted), which a catalyst never takes - said, so a held one is never a mystery.
- *  @param {(k: string) => number} held @param {{ workable?: ((k: string) => number) | null, goods?: (k: string) => number }} [o] */
-export function masterNeeds(held, { workable = null, goods = () => 0 } = {}) {
+ *  An `every` catalyst takes any unit: it has what the station may work and the Stores' `gold`, past the goods' share,
+ *  and nothing of it is walled.
+ *  @param {(k: string) => number} held
+ *  @param {{ workable?: ((k: string) => number) | null, goods?: (k: string) => number, gold?: (k: string) => number }} [o] */
+export function masterNeeds(held, { workable = null, goods = () => 0, gold = () => 0 } = {}) {
   return MASTER_CATALYSTS.map((c) => {
-    const have = Math.max(0, held(c.key) | 0);
+    const any = c.every === true && workable !== null;
+    const have = any
+      ? Math.max(0, (workable(c.key) | 0) + (gold(c.key) | 0) - (goods(c.key) | 0))
+      : Math.max(0, held(c.key) | 0);
     return {
       key: c.key,
       need: c.n,
       have,
       pursuit: c.pursuit,
-      walled: workable ? Math.max(0, (workable(c.key) | 0) - (goods(c.key) | 0) - have) : 0,
+      walled: workable && !any ? Math.max(0, (workable(c.key) | 0) - (goods(c.key) | 0) - have) : 0,
     };
   });
 }
@@ -81,12 +87,17 @@ export const masterWalledWords = (/** @type {number} */ n, /** @type {string} */
 /** What a station may work of a key: everything held, counted or loose (profBook.js workable). */
 const workOf = (/** @type {any} */ book, /** @type {string} */ k) =>
   Math.max(0, (typeof book?.workable === 'function' ? book.workable(k) : book?.held?.(k)) | 0);
+/** The Stores' units of a key bought with gold, which only an `every` catalyst may spend. */
+const goldOf = (/** @type {any} */ book, /** @type {string} */ k) =>
+  Math.max(0, (typeof book?.store === 'function' ? book.store(k)?.gold : 0) | 0);
 /** AUDIT HORIZONTAL B4, B6: THE GOODS A MASTER'S WORK SPENDS - its recipe's own (recipeInputs: no Heartwood, Joiner's or
  *  cracked gem), each against what the station may work of it once the catalysts' share of a key both ask is set aside.
  *  The service holds every unit to both and the counted ones to the catalysts (masterWork.js), so this and masterNeeds
- *  are its law. @param {any} r @param {any} book @returns {{ key: string, n: number, have: number }[]} */
+ *  are its law. An `every` catalyst takes the Stores' gold units first, so they lift its share off the goods.
+ *  @param {any} r @param {any} book @returns {{ key: string, n: number, have: number }[]} */
 export function masterGoods(r, book) {
-  const cat = (/** @type {string} */ k) => MASTER_CATALYSTS.filter((c) => c.key === k).reduce((n, c) => n + c.n, 0);
+  const cat = (/** @type {string} */ k) =>
+    MASTER_CATALYSTS.filter((c) => c.key === k).reduce((n, c) => n + (c.every === true ? Math.max(0, c.n - goldOf(book, k)) : c.n), 0);
   return recipeInputs(r).map((/** @type {any} */ i) => ({
     key: i.key,
     n: i.n,
@@ -182,6 +193,7 @@ export function drawMasterBox(box, kit, r, { station, book, state, free, rerende
   const needs = masterNeeds((k) => (typeof book?.held === 'function' ? book.held(k) : 0), {
     workable: (k) => workOf(book, k),
     goods: share,
+    gold: (k) => goldOf(book, k),
   });
   for (const c of needs) {
     const where = pursuitWord(c.pursuit);

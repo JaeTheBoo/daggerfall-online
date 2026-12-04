@@ -134,6 +134,9 @@ test('MASTER-ART NO BOX below Master, none for a piece no tier takes; a catalyst
   }
   // PIN MOVED (AUDIT HORIZONTAL B6): a catalyst is asked of the counted units alone - a Pearl jewel's own Pearl is a good
   assert.deepEqual(masterNeeds(() => 3).find((c) => c.key === PEARL.key), { key: PEARL.key, need: 3, have: 3, pursuit: 'sea', walled: 0 });
+  // a counted-only catalyst a recipe's goods share: 5 held for the station, 2 counted, 1 the goods' - 2 walled, never 3
+  const shared = masterNeeds((k) => (k === HEARTWOOD.key ? 2 : 99), { workable: (k) => (k === HEARTWOOD.key ? 5 : 99), goods: (k) => (k === HEARTWOOD.key ? 1 : 0) });
+  assert.equal(shared.find((c) => c.key === HEARTWOOD.key).walled, 2, 'the goods\' share is no walled unit');
   assert.equal(masterOptionWords({ id: 'focus' }), '-7 to 10% spell cost');
   resetMasterBoxes();
   const p1 = masterPicks('anvil', recipeById(SWORD));
@@ -214,7 +217,7 @@ test('AUDIT HORIZONTAL B4 THE BOX LISTS ITS OWN GOODS: a Pine Staff at the workb
   }
 });
 
-test('AUDIT HORIZONTAL B6 A PEARL JEWEL\'S PEARLS: its three catalysts asked of the counted units, its own Pearl a good the station may spend loose - 3 counted and 1 loose make it, 3 counted alone do not, as the service decides; the Pearl shown once in each list (mutants: the shared key read as a catalyst; the catalysts\' share unread among the goods)', async (t) => {
+test('AUDIT HORIZONTAL B6 A PEARL JEWEL\'S PEARLS: its three catalysts any Pearl, its own Pearl a good the station may spend loose - 3 counted and 1 loose make it, 3 counted alone do not, as the service decides; the Pearl shown once in each list (mutants: the shared key read as a catalyst; the catalysts\' share unread among the goods)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   resetProfPages();
   const ring = recipeById('ring:gold:pearl');
@@ -246,7 +249,7 @@ test('AUDIT HORIZONTAL B6 A PEARL JEWEL\'S PEARLS: its three catalysts asked of 
   }
 });
 
-test("A CATALYST HELD BUT NOT COUNTED IS SAID: traded Heartwood (loose) shows 0 / 2 and a note naming the two that do not count, as the service refuses the work; a Pearl jewel's own loose Pearl is never among them", async (t) => {
+test("A CATALYST HELD BUT NOT COUNTED IS SAID: traded Heartwood (loose) shows 0 / 2 and a note naming the two that do not count, as the service refuses the work; a Pearl is never among them - loose or bought with gold, every Iridescent Pearl counts, the Stores' gold ones lifting the catalysts' share off the ring's own (mutants: the Pearl counted alone; the Stores' gold unread; gold's share unlifted)", async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   resetProfPages();
   const LINES = ['stat:intelligence', 'resist:magic', 'focus'];
@@ -266,7 +269,18 @@ test("A CATALYST HELD BUT NOT COUNTED IS SAID: traded Heartwood (loose) shows 0 
     const refused = await traded.s.call('/v1/prof/master', { character: traded.mac.character, rid: 'mastr-walled1', recipe: ring.id, lines: LINES, name: 'Mac' }, traded.mac.secret);
     assert.equal(refused.body.error, 'stores-short', 'the service holds the same rule');
     const extra = await standAt('smithing', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3], [PEARL.key, 2, 'loose']]);
-    assert.deepEqual(notes(boxOf(ring, extra.book)), ['gem:pearl: 1 more you hold does not count. A catalyst must be gathered, or bought on the market with silver.'], "one loose Pearl is the ring's own, the other said");
+    const sec2 = boxOf(ring, extra.book);
+    assert.deepEqual(notes(sec2), [], "one loose Pearl is the ring's own, the other a catalyst like any");
+    assert.ok([...sec2.querySelectorAll('.prof-master-cat')].some((c) => c.textContent.startsWith('gem:pearl 4 / 3')), 'four count past the ring\'s own');
+    const gilt = await standAt('smithing', [['metal:gold', 1], [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10], [PEARL.key, 3, 'gold'], [PEARL.key, 1]]);
+    const sec3 = boxOf(ring, gilt.book);
+    const rows = (cls) => [...sec3.querySelectorAll(cls)].map((c) => c.textContent + (c.className.split(' ').includes('prof-short') ? ' [short]' : ''));
+    assert.deepEqual(rows('.prof-master-good'), ['metal:gold 1 / 1 (1 stored)', 'gem:pearl 1 / 1 (1 stored)'], 'gold\'s three the catalysts, the own one the ring\'s');
+    assert.ok(rows('.prof-master-cat').includes('gem:pearl 3 / 3 (nets hauled at sea)'));
+    assert.deepEqual(notes(sec3), []);
+    assert.equal(sec3.querySelector('.prof-master-go').disabled, false);
+    const made = await gilt.s.call('/v1/prof/master', { character: gilt.mac.character, rid: 'mastr-gilt1', recipe: ring.id, lines: LINES, name: 'Mac' }, gilt.mac.secret);
+    assert.equal(made.body.ok, true, 'and the service makes it');
   } finally {
     setProfessionsPages(null);
     resetProfPages();
