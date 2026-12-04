@@ -9,7 +9,7 @@
 import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../../src/net/wild/pvpVitals.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { enemyDisplayName } from '../../src/characters/enemy/enemyBasics.js';
-import { GS_DOOR_STEP } from '../../src/net/gsWire.js';
+import { GS_DOOR_STEP, GS_GAIN_MAX } from '../../src/net/gsWire.js';
 import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate } from '../../src/systems/rest/rest.js';
 import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
@@ -1107,9 +1107,22 @@ export class RoomVitals {
     const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : !!seat.sheet && isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));
     if (mace) this._poolCredit(L.m, Math.min(Math.max(0, f?.entity?.magicka ?? 0), dmg), nowMs);
     // A vampiric blade's strike heals its wielder the damage it dealt (enchantments.js VampiricEffect, WhenStrikes):
-    // the blow's own piece, or any worn one where the blow names none.
+    // the blow's own piece, or any worn one where the blow names none. The page rolled no blow on this foe, so its
+    // own Strikes payload never ran: the heal goes to it in a `gain` frame.
     const blades = how?.weapon ? [how.weapon] : (seat.sheet?.items ?? []).filter((it) => it?.equipSlot != null);
-    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.heal(seat, dmg, nowMs);
+    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs);
+  }
+
+  /**
+   * Health the server's own landing gave the seat, `n`: credited once, and sent to its page in a `gain` frame, which
+   * the page lands on its player (scenes/gsMagicHost.js gain). A seat out of the fight is sent none.
+   * @param {any} seat @param {number} n @param {number} [nowMs]
+   */
+  healSent(seat, n, nowMs = this.room.nowMs) {
+    const h = Math.min(GS_GAIN_MAX, Math.round(n));
+    if (!(h > 0) || this.out(seat)) return;
+    this.heal(seat, h, nowMs);
+    seat.send?.({ t: 'gain', h });
   }
 
   /**

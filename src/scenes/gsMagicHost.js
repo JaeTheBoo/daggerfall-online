@@ -234,8 +234,9 @@ export function createGsMagicHost(modes, { live, send, entity, frameOf = null })
       else setServedLingering(entity, round.l);
       return true;
     },
-    /** A `gain` frame: what this player's spell took from a foe the server runs, landed once on this player, and a
-     *  path rider's bundle cast on this player as a power lands. A player who died since the landing takes none. */
+    /** A `gain` frame: what this player's spell took from a foe the server runs, or a vampiric blade's blow on one
+     *  healed, landed once on this player, and a path rider's bundle cast on this player as a power lands. A player
+     *  who died since the landing takes none. */
     gain(frame) {
       if (!(entity?.health > 0)) return;
       const gain = readGsGain(frame);
