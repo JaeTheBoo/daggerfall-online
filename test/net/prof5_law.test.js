@@ -97,7 +97,7 @@ test('PROF5 law: the catalogue - every registered material, the four foods and e
   assert.deepEqual(WEAVERS_STOCK.map((w) => [w.key, w.marks, w.counter]), [['cloth:linen', 2, 'weavers'], ['cloth:wool', 3, 'weavers']], '4.5\'s own prices');
   assert.deepEqual(FURNISHER_STOCK.map((w) => [w.key, w.marks]), [['cloth:linen', 2]], 'the counters never part');
   assert.equal(stockOf('cloth:wool').marks, 3);
-  assert.equal(STOCKS.length, 7 + 16);   // PIN MOVED (PROF12): the Apothecaries' sixteen after them
+  assert.equal(STOCKS.length, 7 + 17);   // PIN MOVED (PROF12): the Apothecaries' seventeen after them
   assert.deepEqual([NO_PACK_FORM.includes('cloth:wool'), withdrawable('cloth:wool'), withdrawable('cloth:linen')], [false, true, true]);   // PROF7 moved it: the cloth's templates (668-671)
 });
 

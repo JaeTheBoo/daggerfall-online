@@ -149,7 +149,7 @@
   {
     "name": "AUDITBAGCRAFT-A1-book-station-reads-writs-stores",
     "file": "src/net/profBook.js",
-    "old": "const inStores = (k) => (work === true ? this.storesWorkable(k) : this.storesHeld(k));",
+    "old": "const inStores = (k) => (work === true ? this.storesWorkable(k) + (gold === true ? this.store(k).gold | 0 : 0) : this.storesHeld(k));",
     "new": "const inStores = (k) => this.storesHeld(k);",
     "tests": [
       "test/systems/fb1009d_bagcraft.test.js"
@@ -158,8 +158,8 @@
   {
     "name": "AUDITBAGCRAFT-A1-book-writ-reads-loose",
     "file": "src/net/profBook.js",
-    "old": "const inStores = (k) => (work === true ? this.storesWorkable(k) : this.storesHeld(k));",
-    "new": "const inStores = (k) => this.storesWorkable(k);",
+    "old": "const inStores = (k) => (work === true ? this.storesWorkable(k) + (gold === true ? this.store(k).gold | 0 : 0) : this.storesHeld(k));",
+    "new": "const inStores = (k) => (work === true ? this.storesWorkable(k) + (gold === true ? this.store(k).gold | 0 : 0) : this.storesWorkable(k));",
     "tests": [
       "test/systems/fb1009d_bagcraft.test.js"
     ]

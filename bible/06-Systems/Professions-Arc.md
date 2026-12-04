@@ -62,6 +62,17 @@ Put everything in and Your Stores over the station worked there. A station draws
 A unit the service never counted is **loose**: a station may use it, but nothing made from it reaches a writ, guild
 Stores or the market.
 
+**Two pearls.** A net hauled at sea on witnessed ground may bring a **Black Pearl** (`src/net/professionLaw.js`
+`PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. Its picture is
+`public/art/black-pearl.png`, DFU's Pearl recoloured black, on archive 679 (`src/systems/professions/blackPearlArt.js`).
+It is the doctrine's one game-data raster, shipped by the owner's choice and listed in `test/tooling/doctrine.test.js`.
+It also comes back
+from a Revenant's errand to Sumurset or Black Marsh (`revenantErrands.js` `ERRAND_PLACES`). No counter, spoil, shelf or
+loot pile gives one, and players sell it to each other. The jeweller sets it,
+and a Master's work and a fort ask for it. DFU's **Pearl** is another item: the Apothecaries' counter sells it with the
+other reagents (`reagent:pearl`, 30 Marks), it has its own card under Essences, and Cure Poison takes it. The two never
+stack, and neither stands in for the other.
+
 **Stations.** A station is a shop counter (paid in gold), a station placed in the player's home or guild hall (free),
 or a caravan's station for its visitor:
 
@@ -114,10 +125,17 @@ doubled for each earlier reforge of that piece.
 
 **A Master's work.** A Master may make one Legendary piece a UTC day of a wearable kind. The crafter chooses its three
 lines (at most one that procs); the service rolls their values inside the Legendary band. It spends the recipe's goods
-plus 2 Heartwood, 3 Pearls and 10 Arcane Essence. A catalyst counts only if the character gathered it or bought it on
-the market with silver (`own` or `bought`, `src/net/masterLaw.js`). One traded, looted or bought with gold never counts,
-from the pack or the Stores. The Master box names how many such units the character holds (`masterNeeds` `walled`).
-A Pearl jewel's own Pearl is a good, not a catalyst, and may be any Pearl.
+plus 2 Heartwood, 3 Black Pearls and 10 Arcane Essence. Heartwood and Arcane Essence count only if the character
+gathered them or bought them on the market with silver (`own` or `bought`, `src/net/masterLaw.js`). One traded, looted
+or bought with gold never counts, from the pack or the Stores. The Master box names how many such units the character
+holds (`masterNeeds` `walled`).
+
+A Black Pearl counts as a catalyst from any origin (`every`). Gold's and loose pearls are spent first, then
+bought, then own (`MASTER_EVERY_ORIGIN`). A Black Pearl jewel's own pearl is a good, not a catalyst: any pearl but one
+bought with gold.
+
+A Master's work is never walled: it sells on the market for gold or silver, whatever its goods and catalysts were
+(`server-account/src/masterWork.js`). A craft's piece is walled as before: loose goods wall it to gold.
 
 **Marks.** Only the account service holds Marks, and it mints them only for acts a server witnessed: Court writs,
 crafting writs, gate, raid, serpent, Elite Breach and fallen-star receipts (together at most 150 a day), Siege
@@ -154,7 +172,9 @@ an outline, or both, by the Resource highlights setting.
   Crafts).
 - **Daggerfall's items first** (Mac). A material or product is DFU's own template wherever DFU has one; new templates
   only in the reserved range 600-699, registered by `src/systems/professions/profTemplates.js`. The tools are
-  Foraging's; the Skinning Knife (603) is the one tool added.
+  Foraging's; the Skinning Knife (603) is the one tool added. One material departs from DFU's template: Fishing's
+  Black Pearl (679), kept apart from DFU's Pearl so a haul never stacks with the Pearl an Alchemist sells, and drawn with
+  its own picture.
 - **The Stores are the server's.** Only the service's own harvests, crafts, purchases, writ returns, counters and
   spoils enter them; a pack item the service never counted never does (`src/net/bagLaw.js`).
 - **The nodes are the clock's; yields are the service's** (`src/net/nodeLaw.js` `NODE_SALT`).
