@@ -889,16 +889,16 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * BAG-CRAFT: `work` - a station's (a craft, a brew, a smelt, a temper): what is carried counted or not (`carriedWorkable`),
      * put in by the `work` order; a writ's and the market's move the service's count alone, as before.
      * @param {{ key: string, n: number }[]|null|undefined} inputs
-     * @param {{ work?: boolean }} [opts]
+     * @param {{ work?: boolean, gold?: boolean }} [opts]
      */
-    async ensureInStores(inputs, { work = false } = {}) {
+    async ensureInStores(inputs, { work = false, gold = false } = {}) {   // `gold` with `work`: the Stores' gold units count as in, never moved (a Master's `every` catalyst)
       if (!carry || !Array.isArray(inputs)) return { ok: true, moved: 0 };
       const need = new Map();
       for (const i of inputs) if (i && typeof i.key === 'string' && i.n > 0) need.set(i.key, (need.get(i.key) ?? 0) + i.n);
       // AUDIT2 BAG1 K6: an input whose put-in is still unanswered is on its way - said so at once; read as short, the press
       // the words invite said `materials-short` or put the shortfall in a second time
       // AUDIT BAG-CRAFT A1: a station reads the Stores' loose units too - they are its own, put in by an earlier press
-      const inStores = (k) => (work === true ? this.storesWorkable(k) : this.storesHeld(k));
+      const inStores = (k) => (work === true ? this.storesWorkable(k) + (gold === true ? this.store(k).gold | 0 : 0) : this.storesHeld(k));
       for (const [k] of need) {
         if (depositsOut().some((d) => d.material === k) && inStores(k) < need.get(k)) return { ok: false, error: 'deposit-kept', material: k };
       }
@@ -970,16 +970,20 @@ export function createProfBook({ door, storage = null, character = () => null, n
         // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
         if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0, ...(refined.length ? { refined } : {}) };
         // MASTER-ART: a Master's work's catalysts, the counted units alone. AUDIT HORIZONTAL B6: a key its goods ask too (a
-        // Pearl jewel's Pearl) held for both after, the goods' share loose or counted - as the service holds them (masterWork.js)
+        // Black Pearl jewel's pearl) held for both after, the goods' share loose or counted - as the service holds them (masterWork.js).
+        // An `every` catalyst takes any unit: put in as a station's, the Stores' gold units counted where they are
         const lines = Array.isArray(master) ? master.filter((x) => typeof x === 'string') : null;
         const share = (/** @type {{ key: string }} */ k) => inputs.filter((i) => i.key === k.key).reduce((n, i) => n + i.n, 0);
-        const cats = lines ? await book.ensureInStores(MASTER_CATALYSTS.map((k) => ({ key: k.key, n: k.n }))) : { ok: true };
-        const both = lines && cats.ok ? await book.ensureInStores(MASTER_CATALYSTS.filter((k) => share(k) > 0).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true }) : { ok: true };
-        const fell = !cats.ok ? cats : both;
-        if (!fell.ok) return { ok: false, error: fell.error ?? 'materials-short', material: fell.material, moved: (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0), ...(refined.length ? { refined } : {}) };
+        const counted = MASTER_CATALYSTS.filter((k) => k.every !== true);
+        const cats = lines ? await book.ensureInStores(counted.map((k) => ({ key: k.key, n: k.n }))) : { ok: true };
+        const both = lines && cats.ok ? await book.ensureInStores(counted.filter((k) => share(k) > 0).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true }) : { ok: true };
+        const every = lines && both.ok ? await book.ensureInStores(MASTER_CATALYSTS.filter((k) => k.every === true).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true, gold: true }) : { ok: true };
+        const fell = !cats.ok ? cats : !both.ok ? both : every;
+        const putIn = (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0) + (every.moved ?? 0);
+        if (!fell.ok) return { ok: false, error: fell.error ?? 'materials-short', material: fell.material, moved: putIn, ...(refined.length ? { refined } : {}) };
         // the station's fee last, once nothing else can stop the craft: its voucher is kept with the craft
         const paid = pay ? await pay() : NO_FEE;
-        if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0), ...(refined.length ? { refined } : {}) };
+        if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: putIn, ...(refined.length ? { refined } : {}) };
         const w = { rid: rid(), recipe, clean: clean === true, name: typeof name === 'string' ? name : null, character: c, heartwood: heartwood === true,   // PROF4: a Heartwood for a plank
           ...(paid.st ? { st: paid.st } : {}),
           ...(lines ? { master: lines } : {}),   // MASTER-ART: a Master's work, its lines chosen

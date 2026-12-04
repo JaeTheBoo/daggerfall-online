@@ -167,7 +167,7 @@ test('POTION-DOOR away from a station, online: the maker lists no Stores, its mi
   assert.equal(potionMakerHooks({ player: { items: [] }, icons: ICONS }).stocked(), false, 'MakePotionService\'s refusal: nothing carried, no Stores');
 });
 
-test('POTION-DOOR the Stores the maker lists: every Stores key that holds a DFU ingredient - each group\'s herbs, the metals, the gems, the Pearl, the parts and the Apothecaries\' sixteen - and none else; at a station an empty-handed player with Stores ingredients is let in (mutants: a group dropped; the reagents dropped; the gate the pack\'s alone)', async (t) => {
+test('POTION-DOOR the Stores the maker lists: every Stores key that holds a DFU ingredient - each group\'s herbs, the metals, the gems, the parts and the Apothecaries\' seventeen, DFU\'s Pearl among them - and none else; at a station an empty-handed player with Stores ingredients is let in (mutants: a group dropped; the reagents dropped; the gate the pack\'s alone)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   assert.deepEqual([INGREDIENT_KEYS.length, PLANT_GROUP_TEMPLATES.p1.length, PLANT_GROUP_TEMPLATES.p2.length], [74, 15, 19], 'the herbs of both groups, and forty rows');
   for (const k of INGREDIENT_KEYS) assert.notEqual(keyTemplate(k), null, `${k} holds a DFU ingredient`);

@@ -6,6 +6,7 @@
 // horizontal progression please!"). Pure: the service decides by it (server-account/src/masterWork.js); the mint, the
 // item law, the judge and the stations read it. Not a DFU member - Port-Ledger A, MASTER-ART.
 import { PROF_RANK_MAX, HEARTWOOD, PEARL, ARCANE_ESSENCE, trackOf } from './professionLaw.js';
+import { LOOSE_ORIGIN } from './bagLaw.js';
 import { rollsQuality } from './recipeLaw.js';
 import { utcDay } from './marksLaw.js';
 import { AFFIX_IDS, AFFIX_KINDS, AFFIX_RANGES, kindParams } from '../systems/loot/lootRarity.js';
@@ -34,15 +35,20 @@ export const MASTER_KINDS = Object.freeze([
 
 /**
  * THE CATALYSTS, ONE TABLE: what a Master's work spends besides its recipe's goods, each from a pursuit of its own - the
- * rarest find of the gathering (Logging's Heartwood, 2% a Clean Cut), the sea's own find (a Pearl, a net hauled at sea
+ * rarest find of the gathering (Logging's Heartwood, 2% a Clean Cut), the sea's own find (a Black Pearl, a net hauled at sea
  * on witnessed ground) and Enchanting's Essence. A later material is one row; its name is the material registry's.
- * Spent from what the service counted (own or bought, never loose - bagLaw.js WRIT_ORIGINS).
+ * Spent from what the service counted (own or bought, never loose - bagLaw.js WRIT_ORIGINS). A row marked `every` takes
+ * a unit of any origin, in MASTER_EVERY_ORIGIN's order: the Black Pearl, however it was got.
+ * @type {ReadonlyArray<Readonly<{ key: string, n: number, pursuit: string, every?: boolean }>>}
  */
 export const MASTER_CATALYSTS = Object.freeze([
   Object.freeze({ key: HEARTWOOD.key, n: 2, pursuit: 'gathering' }),
-  Object.freeze({ key: PEARL.key, n: 3, pursuit: 'sea' }),
+  Object.freeze({ key: PEARL.key, n: 3, pursuit: 'sea', every: true }),
   Object.freeze({ key: ARCANE_ESSENCE.key, n: 10, pursuit: 'enchanting' }),
 ]);
+/** What an `every` catalyst spends, first to last: gold's and loose units first, as they serve little else, then bought,
+ *  then own, which writs want. Whatever it spends, a Master's work sells for gold or silver (server-account/src/masterWork.js). */
+export const MASTER_EVERY_ORIGIN = Object.freeze(['gold', LOOSE_ORIGIN, 'bought', 'own']);
 
 /** The UTC day a Master's work is counted on - one a character a day. @param {number} nowS */
 export const masterDayOf = (nowS) => utcDay(nowS);

@@ -7,7 +7,7 @@
 // Season's end, and Season 0's end wipes them (18).
 //
 // THE MATERIALS (PROF0 section 4, net/professionLaw.js's keys): the table's "Cut Stone" `stone:cut`, "Oak Planks"
-// `plank:oak` (and Pine, Cherry, Teak, Mahogany), "Iron/Steel/Mithril Ingots" `ingot:*`, "Pearls" `gem:pearl`.
+// `plank:oak` (and Pine, Cherry, Teak, Mahogany), "Iron/Steel/Mithril Ingots" `ingot:*`, "Pearls" `gem:pearl` (the Black Pearl).
 // DECIDED: the table's bare "Silver" and "Gold" are the raw metals `metal:silver` and `metal:gold` - it names an ingot
 // "Ingots" wherever it means one, and no gold ingot exists.
 //

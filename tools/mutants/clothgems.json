@@ -336,7 +336,7 @@
   {
     "name": "CLOTHGEMS-gemword-graded-unread",
     "file": "src/net/recipeLaw.js",
-    "old": "  typeof key === 'string' && key.startsWith('gem:')\n    ? (GRADED_GEMS.find((g) => g.key === key)?.name ?? key[4].toUpperCase() + key.slice(5))\n    : '';",
+    "old": "  typeof key === 'string' && key.startsWith('gem:')\n    ? ([PEARL, ...GRADED_GEMS].find((g) => g.key === key)?.name ?? key[4].toUpperCase() + key.slice(5))\n    : '';",
     "new": "  typeof key === 'string' && key.startsWith('gem:') ? key[4].toUpperCase() + key.slice(5) : '';",
     "tests": [
       "test/net/clothgems_gems.test.js",

@@ -110,10 +110,10 @@ test('PROF8 law: the day\'s schools - two a pixel, each SCHOOL_SPOTS candidate p
   assert.notDeepEqual(schoolSpots(300, 200, 20725, 0), a, 'another day, other places');
 });
 
-test('PROF8 law: the catch is Raw Fish (tier 1, a Mark); the Pearl is a Stores material - DFU\'s own (MiscellaneousIngredients2, 77), tier 5 by its 150 gold, in the market\'s catalogue; the node_harvests table takes a haul and its trophy', () => {
+test('PROF8 law: the catch is Raw Fish (tier 1, a Mark); the Black Pearl is a Stores material on a template of its own (679), apart from DFU\'s Pearl, tier 5 by that Pearl\'s 150 gold, in the market\'s catalogue; the node_harvests table takes a haul and its trophy', () => {
   assert.equal(FISH_KEY, 'food:fish');
   assert.deepEqual(material(FISH_KEY), { key: 'food:fish', family: 'food', tier: 1, value: TIER_VALUES[0] });
-  assert.deepEqual(material(PEARL.key), { key: 'gem:pearl', family: 'gems', tier: 5, value: TIER_VALUES[4], group: 'MiscellaneousIngredients2', templateIndex: 77 });
+  assert.deepEqual(material(PEARL.key), { key: 'gem:pearl', family: 'gems', tier: 5, value: TIER_VALUES[4], templateIndex: 679 });
   assert.ok(MINED_KEYS.includes(PEARL.key));
   assert.equal(FT.FishingNet, 1603);
   const sql = src('server-account/migrations/0042_fishing.sql');
