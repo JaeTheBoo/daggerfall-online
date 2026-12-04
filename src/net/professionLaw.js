@@ -964,8 +964,8 @@ export const GROUND_WHERE_WORDS = Object.freeze({ town: 'not in a settlement' })
 
 /** The catch in the Stores: Raw Fish (FOOD_KEYS), tier 1, a Mark (5.2) - the species named in the toast alone. */
 export const FISH_KEY = 'food:fish';
-/** The Black Pearl's own picture: archive 679, its template's number, which exists only as DFU's Pearl recoloured black
- *  from the player's own art (systems/professions/blackPearlArt.js), as the guns' archives exist only as theirs. */
+/** The Black Pearl's own picture: archive 679, its template's number, which exists only as the game's art
+ *  (public/art/black-pearl.png, systems/professions/blackPearlArt.js), as the guns' archives do. */
 export const ICON_BLACK_PEARL = Object.freeze([679, 0]);
 /** The sea's find, the Black Pearl: tier 5 by DFU's Pearl's 150 gold, on a picture of its own. Departs from DFU's
  *  Pearl (MiscellaneousIngredients2, template 77), which this find was: a haul is an item of its own, so it never stacks

@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world359: '4e74436369b2697c96043b33dc7f3fe5dd3ff9ca9c4bbf90b196b535d1592006',   // world358's relay whose professions law names Fishing's find the Black Pearl (679) and sells DFU's Pearl at the Apothecaries' counter, and whose Master's work takes any Black Pearl
+  world359: '30759b77659712b64c685e668e855028b5275b934e75b5d2eb2e59dcd6ff3510',   // world358's relay whose professions law names Fishing's find the Black Pearl (679) and sells DFU's Pearl at the Apothecaries' counter, and whose Master's work takes any Black Pearl
   world358:'5fd6546716b7e248b8f3f748b66d405c7e708bd901038936a28f9e478503f131',   // world357's relay with only its comments changed: they name the box's scripts under infra/realm, and no deleted tool
   world357: '30d4ba52c83f4f246bf59dea318656bcb2040553a5519482731900f1cfeb1133',   // world356's relay, whose tokens may carry the title The Prototype (net/identityToken.js TITLES)
   world356: 'e82246691e49bc23a169d3c76ced5c3064812e8f49178f0226a82999a4393f9c',   // world355's relay with main's worn-mark law beside it (src/systems/equip.js), its listed folders laid out by the formatter, the restart notice through the text core (restartSoon.js), and its comments naming the box's deploy

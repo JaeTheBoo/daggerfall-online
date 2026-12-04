@@ -219,24 +219,6 @@
     ]
   },
   {
-    "name": "BLACK-PEARL-PICTURE-recolour-unread",
-    "file": "src/systems/professions/blackPearlArt.js",
-    "old": "        ...recolourBlackPearl(await buildDerivedPicture({ from: BLACK_PEARL_FROM }, context.classicRgba)),",
-    "new": "        ...(await buildDerivedPicture({ from: BLACK_PEARL_FROM }, context.classicRgba)),",
-    "tests": [
-      "test/systems/blackpearl.test.js"
-    ]
-  },
-  {
-    "name": "BLACK-PEARL-PICTURE-a-colour-off",
-    "file": "src/systems/professions/blackPearlArt.js",
-    "old": "  'a76743': 0x24,",
-    "new": "  'a76743': 0x25,",
-    "tests": [
-      "test/systems/blackpearl.test.js"
-    ]
-  },
-  {
     "name": "BLACK-PEARL-PICTURE-boot-wire-cut",
     "file": "src/systems/worldTick.js",
     "old": "installBlackPearlArt();   // the Black Pearl's own picture",

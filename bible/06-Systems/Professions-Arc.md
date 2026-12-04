@@ -63,9 +63,10 @@ A unit the service never counted is **loose**: a station may use it, but nothing
 Stores or the market.
 
 **Two pearls.** A net hauled at sea on witnessed ground may bring a **Black Pearl** (`src/net/professionLaw.js`
-`PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. Its picture is DFU's
-Pearl recoloured black, built on archive 679 from the player's own ARENA2 when it is first drawn: only the recolour
-ships (`src/systems/professions/blackPearlArt.js`). It also comes back
+`PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. Its picture is
+`public/art/black-pearl.png`, DFU's Pearl recoloured black, on archive 679 (`src/systems/professions/blackPearlArt.js`).
+It is the doctrine's one game-data raster, shipped by the owner's choice and listed in `test/tooling/doctrine.test.js`.
+It also comes back
 from a Revenant's errand to Sumurset or Black Marsh (`revenantErrands.js` `ERRAND_PLACES`). No counter, spoil, shelf or
 loot pile gives one, and players sell it to each other. The jeweller sets it,
 and a Master's work and a fort ask for it. DFU's **Pearl** is another item: the Apothecaries' counter sells it with the
