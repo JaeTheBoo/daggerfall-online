@@ -63,7 +63,8 @@ A unit the service never counted is **loose**: a station may use it, but nothing
 Stores or the market.
 
 **Two pearls.** A net hauled at sea on witnessed ground may bring an **Iridescent Pearl** (`src/net/professionLaw.js`
-`PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. The jeweller sets it,
+`PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. Fishing is its one
+source: no errand, counter, spoil, shelf or loot pile gives one, and players sell it to each other. The jeweller sets it,
 and a Master's work and a fort ask for it. DFU's **Pearl** is another item: the Apothecaries' counter sells it with the
 other reagents (`reagent:pearl`, 30 Marks), it has its own card under Essences, and Cure Poison takes it. The two never
 stack, and neither stands in for the other.

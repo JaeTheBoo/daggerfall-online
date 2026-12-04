@@ -2,8 +2,12 @@
 // Apothecaries sell and Cure Poison takes. Each has its own item, its own Stores card and its own name.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PEARL, APOTHECARY_STOCK, COUNTER_ONLY, ingredientKeys, keyTemplate, materialOf, MINED_KEYS } from '../../src/net/professionLaw.js';
-import { herbTier } from '../../src/net/nodeLaw.js';
+import { PEARL, APOTHECARY_STOCK, COUNTER_ONLY, STOCKS, ingredientKeys, keyTemplate, materialOf, MINED_KEYS } from '../../src/net/professionLaw.js';
+import { herbTier, haulFinds } from '../../src/net/nodeLaw.js';
+import { ERRAND_PLACES } from '../../src/systems/revenant/revenantErrands.js';
+import { SIEGE_SPOILS } from '../../src/net/townSeatLaw.js';
+import { MOTHERLODE_ORES } from '../../src/net/motherlodeLaw.js';
+import { GROUP_TEMPLATE_INDICES, customItemsForGroup } from '../../src/systems/item/itemTemplates.js';
 import { mintMaterialItem, materialLabel, materialCountLabel } from '../../src/systems/professions/profItems.js';
 import { materialKeyOfItem } from '../../src/systems/materialsBag.js';
 import { addItem } from '../../src/systems/inventory.js';
@@ -48,4 +52,14 @@ test('IRIDESCENT PEARL the jeweller sets the Iridescent Pearl by name, never DFU
   const ring = recipeById('ring:silver:pearl');
   assert.deepEqual([ring?.name, ring?.madeOf], ['Silver Iridescent Pearl Ring', 'Silver Iridescent Pearl']);
   assert.ok(ring?.inputs.some((i) => i.key === PEARL.key && i.n === 1));
+});
+
+test('IRIDESCENT PEARL Fishing is its one source: no errand, counter, spoil, motherlode, shelf or loot pile gives one', () => {
+  assert.equal(haulFinds({ sea: true, confirmed: true }, () => 0).pearl, PEARL.key, 'a haul at sea on witnessed ground gives one');
+  for (const p of ERRAND_PLACES) assert.ok(!p.goods.includes(PEARL.key), `an errand to ${p.key} brings none back`);
+  assert.ok(ERRAND_PLACES.some((p) => p.goods.includes('gem:malachite')), 'the errands still bring back gems');
+  assert.ok(!STOCKS.some((s) => s.key === PEARL.key), 'no counter sells one');
+  assert.ok(!SIEGE_SPOILS.includes(PEARL.key) && !MOTHERLODE_ORES.includes(PEARL.key), 'no siege or motherlode gives one');
+  for (const [group, indices] of Object.entries(GROUP_TEMPLATE_INDICES))
+    assert.ok(![...indices, ...customItemsForGroup(group)].includes(PEARL.templateIndex), `no ${group} shelf or loot pile mints one`);
 });

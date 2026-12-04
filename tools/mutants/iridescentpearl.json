@@ -163,5 +163,23 @@
     "tests": [
       "test/ui/professions/masterart_ui.test.js"
     ]
+  },
+  {
+    "name": "IRIDESCENT-ERRAND-sumurset-brings-pearls",
+    "file": "src/systems/revenant/revenantErrands.js",
+    "old": "place('Sumurset', 3, 3, ['ore:moonstone', 'ingot:moonstone', 'gem:malachite', 'cloth:silk', 'ingot:mithril']),",
+    "new": "place('Sumurset', 3, 3, ['ore:moonstone', 'ingot:moonstone', 'gem:pearl', 'gem:malachite', 'cloth:silk', 'ingot:mithril']),",
+    "tests": [
+      "test/systems/iridescentpearl.test.js"
+    ]
+  },
+  {
+    "name": "IRIDESCENT-ERRAND-black-marsh-brings-pearls",
+    "file": "src/systems/revenant/revenantErrands.js",
+    "old": "place('BlackMarsh', 4, 5, ['hide:slaughterfish', 'part:venom', 'part:stinger', 'wood:resin', 'log:ghostwood']),",
+    "new": "place('BlackMarsh', 4, 5, ['hide:slaughterfish', 'part:venom', 'part:stinger', 'wood:resin', 'log:ghostwood', 'gem:pearl']),",
+    "tests": [
+      "test/systems/iridescentpearl.test.js"
+    ]
   }
 ]
