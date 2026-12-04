@@ -47,7 +47,7 @@ export const MASTER_CATALYSTS = Object.freeze([
   Object.freeze({ key: ARCANE_ESSENCE.key, n: 10, pursuit: 'enchanting' }),
 ]);
 /** What an `every` catalyst spends, first to last: gold's and loose units first, as they serve little else, then bought,
- *  then own, which writs want. A piece made with a gold or loose unit sells for gold alone (server-account/src/masterWork.js). */
+ *  then own, which writs want. Whatever it spends, a Master's work sells for gold or silver (server-account/src/masterWork.js). */
 export const MASTER_EVERY_ORIGIN = Object.freeze(['gold', LOOSE_ORIGIN, 'bought', 'own']);
 
 /** The UTC day a Master's work is counted on - one a character a day. @param {number} nowS */

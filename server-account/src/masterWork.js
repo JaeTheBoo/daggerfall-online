@@ -54,9 +54,13 @@ export function masterSpends(r) {
   return [...by.values()];
 }
 
-/** The units of a material a character's Stores hold of every origin an `every` catalyst may spend, in SQL. */
-const everySql = (/** @type {string} */ m) =>
-  `COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ${m} AND origin IN (${MASTER_EVERY_ORIGIN.map((o) => `'${o}'`).join(', ')})), 0)`;
+/**
+ * The units of a material a character's Stores hold of every origin an `every` catalyst may spend, in SQL.
+ * @param {string} materialSql the material's SQL parameter (`?11`)
+ * @returns {string}
+ */
+const everySql = (materialSql) =>
+  `COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ${materialSql} AND origin IN (${MASTER_EVERY_ORIGIN.map((origin) => `'${origin}'`).join(', ')})), 0)`;
 
 /** A Master's work's answer, read back from its row: the piece (none where it is gone - disenchanted since), its lines
  *  at the values the service rolled (AUDIT HORIZONTAL B1: the row keeps them as the record signs them), and the Stores of
@@ -173,19 +177,6 @@ export async function masterWork(
     const loose = `COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ${k} AND origin = '${LOOSE_ORIGIN}'), 0)`;
     return `${workableSql('?1', '?2', k)} >= ${n} + ${c} AND ${spendableSql('?1', '?2', k)} >= ${c} + MAX(0, ${n} - ${loose})`;
   });
-  // AUDIT PROF-541 B7 and BAG-CRAFT A1, as the craft's: walled to gold where a good it spends held a loose unit, bought
-  // where a good or a catalyst held a bought one - read inside the batch, before the spends. An `every` catalyst spends
-  // gold's and loose units first, so one it held walls the piece to gold too, by gold's own wall where it held gold's
-  const goods = spends.filter((s) => s.in > 0).map((s) => s.key),
-    every = spends.filter((s) => s.every && s.cat > 0).map((s) => s.key),
-    all = spends.map((s) => s.key);
-  const any = (/** @type {string[]} */ keys, /** @type {string} */ origin) =>
-    keys
-      .map(
-        (k) =>
-          `COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = '${k.replace(/'/g, "''")}' AND origin = '${origin}'), 0) > 0`,
-      )
-      .join(' OR ') || '0';
   const marked = maker !== null ? 1 : 0;
   const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_masters', at: nowS }); // a held character's fee (stationVouchers.js)
   await db.batch([
@@ -197,13 +188,12 @@ export async function masterWork(
       SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE ${held.join(' AND ')}${sv.held}`,
       )
       .bind(...binds),
-    // the piece: its provenance, this account's, its signed record and its mark
+    // the piece: its provenance, this account's, its signed record and its mark. Unlike a craft's piece it is never
+    // walled (`bought_with` NULL, `loose` 0): a Master's work sells for gold or silver, whatever its goods and catalysts were
     db
       .prepare(
         `INSERT INTO products (provenance, owner, char_id, maker, recipe, template, material, quality, seed, record, made_at, marked, dye, hand, bought_with, loose)
-      SELECT ?5, ?1, ?2, ?6, ?7, ?8, ?9, ?10, seed, ?11, at, ?12, ?13, NULL,
-        CASE WHEN ${any(goods, LOOSE_ORIGIN)} OR ${any(every, LOOSE_ORIGIN)} OR ${any(every, 'gold')} THEN 'gold' WHEN ${any(all, 'bought')} THEN 'marks' END,
-        CASE WHEN ${any(every, 'gold')} THEN 0 WHEN ${any(goods, LOOSE_ORIGIN)} OR ${any(every, LOOSE_ORIGIN)} THEN 1 ELSE 0 END
+      SELECT ?5, ?1, ?2, ?6, ?7, ?8, ?9, ?10, seed, ?11, at, ?12, ?13, NULL, NULL, 0
       FROM prof_masters WHERE player = ?1 AND rid = ?3 AND n = ?4`,
       )
       .bind(

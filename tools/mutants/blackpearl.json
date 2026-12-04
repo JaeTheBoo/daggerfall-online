@@ -75,28 +75,19 @@
     ]
   },
   {
-    "name": "BLACK-PEARL-MASTER-no-wall-for-a-gold-pearl",
+    "name": "BLACK-PEARL-MASTER-walled-to-gold",
     "file": "server-account/src/masterWork.js",
-    "old": "OR ${any(every, LOOSE_ORIGIN)} OR ${any(every, 'gold')} THEN 'gold'",
-    "new": "OR ${any(every, LOOSE_ORIGIN)} THEN 'gold'",
+    "old": "?13, NULL, NULL, 0",
+    "new": "?13, NULL, 'gold', 1",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
   },
   {
-    "name": "BLACK-PEARL-MASTER-no-wall-for-a-loose-pearl",
+    "name": "BLACK-PEARL-MASTER-walled-to-silver",
     "file": "server-account/src/masterWork.js",
-    "old": "${any(goods, LOOSE_ORIGIN)} OR ${any(every, LOOSE_ORIGIN)} OR ${any(every, 'gold')} THEN 'gold'",
-    "new": "${any(goods, LOOSE_ORIGIN)} OR ${any(every, 'gold')} THEN 'gold'",
-    "tests": [
-      "test/net/masterart_service.test.js"
-    ]
-  },
-  {
-    "name": "BLACK-PEARL-MASTER-a-gold-pearl-walled-as-loose",
-    "file": "server-account/src/masterWork.js",
-    "old": "CASE WHEN ${any(every, 'gold')} THEN 0 WHEN",
-    "new": "CASE WHEN 0 THEN 0 WHEN",
+    "old": "?13, NULL, NULL, 0",
+    "new": "?13, NULL, 'marks', 0",
     "tests": [
       "test/net/masterart_service.test.js"
     ]

@@ -131,8 +131,11 @@ or bought with gold never counts, from the pack or the Stores. The Master box na
 holds (`masterNeeds` `walled`).
 
 A Black Pearl counts as a catalyst from any origin (`every`). Gold's and loose pearls are spent first, then
-bought, then own (`MASTER_EVERY_ORIGIN`). A piece made with one of them sells only for gold, as a piece of loose goods
-does. A Black Pearl jewel's own pearl is a good, not a catalyst: any pearl but one bought with gold.
+bought, then own (`MASTER_EVERY_ORIGIN`). A Black Pearl jewel's own pearl is a good, not a catalyst: any pearl but one
+bought with gold.
+
+A Master's work is never walled: it sells on the market for gold or silver, whatever its goods and catalysts were
+(`server-account/src/masterWork.js`). A craft's piece is walled as before: loose goods wall it to gold.
 
 **Marks.** Only the account service holds Marks, and it mints them only for acts a server witnessed: Court writs,
 crafting writs, gate, raid, serpent, Elite Breach and fallen-star receipts (together at most 150 a day), Siege

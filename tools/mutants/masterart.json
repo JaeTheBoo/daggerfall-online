@@ -531,7 +531,9 @@
     "new": "const both = lines && false ? await book.ensureInStores(",
     "tests": [
       "test/net/masterart_service.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "No Master's recipe has Heartwood or Arcane Essence among its goods. The one catalyst key a recipe's goods share is the Black Pearl's, an `every` catalyst, which the next step holds for both (AUDIT-HB6-book-four-counted pins it). So this step changes no craft today. It is kept for a later counted catalyst that a recipe's goods ask too."
   },
   {
     "name": "AUDIT-HB6-box-catalyst-asks-the-good",

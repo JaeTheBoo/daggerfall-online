@@ -97,7 +97,10 @@ const goldOf = (/** @type {any} */ book, /** @type {string} */ k) =>
  *  @param {any} r @param {any} book @returns {{ key: string, n: number, have: number }[]} */
 export function masterGoods(r, book) {
   const cat = (/** @type {string} */ k) =>
-    MASTER_CATALYSTS.filter((c) => c.key === k).reduce((n, c) => n + (c.every === true ? Math.max(0, c.n - goldOf(book, k)) : c.n), 0);
+    MASTER_CATALYSTS.filter((c) => c.key === k).reduce(
+      (n, c) => n + (c.every === true ? Math.max(0, c.n - goldOf(book, k)) : c.n),
+      0,
+    );
   return recipeInputs(r).map((/** @type {any} */ i) => ({
     key: i.key,
     n: i.n,
