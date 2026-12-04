@@ -167,8 +167,8 @@ const place = (key, days, danger, goods) => {
     goods: Object.freeze(goods),
   });
 };
-/** THE PLACES: Tamriel's nine provinces - how many days there and back, how dangerous, and what its land gives. No place
- *  gives the Iridescent Pearl (professionLaw.js PEARL): Fishing is its one source. */
+/** THE PLACES: Tamriel's nine provinces - how many days there and back, how dangerous, and what its land gives. Sumurset's
+ *  and Black Marsh's goods hold the Iridescent Pearl (professionLaw.js PEARL), its one source besides Fishing. */
 export const ERRAND_PLACES = Object.freeze([
   place('HighRock', 1, 1, ['log:oak', 'metal:iron', 'ingot:steel', 'cloth:wool', 'hide:bear', 'gem:jade']),
   place('Hammerfell', 1, 2, [
@@ -182,10 +182,24 @@ export const ERRAND_PLACES = Object.freeze([
   place('Imperial', 2, 2, ['metal:silver', 'metal:gold', 'cloth:silk', 'log:cherry', 'gem:emerald', 'ingot:steel']),
   place('Skyrim', 2, 3, ['metal:iron', 'ore:orichalcum', 'hide:bear', 'hide:tiger', 'log:pine', 'gem:sapphire']),
   place('Valenwood', 2, 3, ['hide:spider', 'wood:heartwood', 'part:venom', 'hide:bat', 'wood:resin', 'gem:jade']),
-  place('Sumurset', 3, 3, ['ore:moonstone', 'ingot:moonstone', 'gem:malachite', 'cloth:silk', 'ingot:mithril']),
+  place('Sumurset', 3, 3, [
+    'ore:moonstone',
+    'ingot:moonstone',
+    'gem:pearl',
+    'gem:malachite',
+    'cloth:silk',
+    'ingot:mithril',
+  ]),
   place('Elsweyr', 3, 3, ['cloth:silk', 'gem:amber', 'hide:tiger', 'metal:gold', 'gem:turquoise', 'part:tooth']),
   place('Morrowind', 3, 4, ['ore:ebony', 'ore:dwarven', 'ingot:dwarven', 'hide:dreugh', 'gem:diamond', 'cloth:silk']),
-  place('BlackMarsh', 4, 5, ['hide:slaughterfish', 'part:venom', 'part:stinger', 'wood:resin', 'log:ghostwood']),
+  place('BlackMarsh', 4, 5, [
+    'hide:slaughterfish',
+    'part:venom',
+    'part:stinger',
+    'wood:resin',
+    'log:ghostwood',
+    'gem:pearl',
+  ]),
 ]);
 export const errandPlace = (key) => ERRAND_PLACES.find((p) => p.key === key) ?? null;
 

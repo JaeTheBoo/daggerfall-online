@@ -165,19 +165,28 @@
     ]
   },
   {
-    "name": "IRIDESCENT-ERRAND-sumurset-brings-pearls",
+    "name": "IRIDESCENT-ERRAND-sumurset-brings-none",
     "file": "src/systems/revenant/revenantErrands.js",
-    "old": "place('Sumurset', 3, 3, ['ore:moonstone', 'ingot:moonstone', 'gem:malachite', 'cloth:silk', 'ingot:mithril']),",
-    "new": "place('Sumurset', 3, 3, ['ore:moonstone', 'ingot:moonstone', 'gem:pearl', 'gem:malachite', 'cloth:silk', 'ingot:mithril']),",
+    "old": "    'ingot:moonstone',\n    'gem:pearl',",
+    "new": "    'ingot:moonstone',",
     "tests": [
       "test/systems/iridescentpearl.test.js"
     ]
   },
   {
-    "name": "IRIDESCENT-ERRAND-black-marsh-brings-pearls",
+    "name": "IRIDESCENT-ERRAND-black-marsh-brings-none",
     "file": "src/systems/revenant/revenantErrands.js",
-    "old": "place('BlackMarsh', 4, 5, ['hide:slaughterfish', 'part:venom', 'part:stinger', 'wood:resin', 'log:ghostwood']),",
-    "new": "place('BlackMarsh', 4, 5, ['hide:slaughterfish', 'part:venom', 'part:stinger', 'wood:resin', 'log:ghostwood', 'gem:pearl']),",
+    "old": "    'log:ghostwood',\n    'gem:pearl',",
+    "new": "    'log:ghostwood',",
+    "tests": [
+      "test/systems/iridescentpearl.test.js"
+    ]
+  },
+  {
+    "name": "IRIDESCENT-ERRAND-skyrim-brings-pearls",
+    "file": "src/systems/revenant/revenantErrands.js",
+    "old": "'log:pine', 'gem:sapphire']),",
+    "new": "'log:pine', 'gem:sapphire', 'gem:pearl']),",
     "tests": [
       "test/systems/iridescentpearl.test.js"
     ]

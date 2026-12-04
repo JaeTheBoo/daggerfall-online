@@ -54,10 +54,10 @@ test('IRIDESCENT PEARL the jeweller sets the Iridescent Pearl by name, never DFU
   assert.ok(ring?.inputs.some((i) => i.key === PEARL.key && i.n === 1));
 });
 
-test('IRIDESCENT PEARL Fishing is its one source: no errand, counter, spoil, motherlode, shelf or loot pile gives one', () => {
+test('IRIDESCENT PEARL its sources are Fishing and an errand to Sumurset or Black Marsh: no counter, spoil, motherlode, shelf or loot pile gives one', () => {
   assert.equal(haulFinds({ sea: true, confirmed: true }, () => 0).pearl, PEARL.key, 'a haul at sea on witnessed ground gives one');
-  for (const p of ERRAND_PLACES) assert.ok(!p.goods.includes(PEARL.key), `an errand to ${p.key} brings none back`);
-  assert.ok(ERRAND_PLACES.some((p) => p.goods.includes('gem:malachite')), 'the errands still bring back gems');
+  assert.deepEqual(ERRAND_PLACES.filter((p) => p.goods.includes(PEARL.key)).map((p) => p.key), ['Sumurset', 'BlackMarsh'],
+    'an errand to Sumurset or Black Marsh may bring one back, and an errand anywhere else none');
   assert.ok(!STOCKS.some((s) => s.key === PEARL.key), 'no counter sells one');
   assert.ok(!SIEGE_SPOILS.includes(PEARL.key) && !MOTHERLODE_ORES.includes(PEARL.key), 'no siege or motherlode gives one');
   for (const [group, indices] of Object.entries(GROUP_TEMPLATE_INDICES))
