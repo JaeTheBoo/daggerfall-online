@@ -116,6 +116,7 @@ jobs:
     with:
       ref: ${{ needs.main.outputs.sha }}
       build: false
+      sample: true   # each long sweep's sample, as a pull request's check takes; the nightly sweep checks every seed
 
   # Whether this commit moves live's relay: the RELAY_VERSION it carries against the one the relay serves. The names
   # are live's from infra/realm/realms.mjs, the one table of them.

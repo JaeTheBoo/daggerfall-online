@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   # A pull request's check runs the test files and the sweep its merge can move, and each long sweep's sample; main's
-  # verify runs every test file and every seed before anything ships. A run by hand checks a branch, not a merge: all.
+  # verify runs every test file before anything ships. A run by hand checks a branch, not a merge: all.
   verify:
     uses: ./.github/workflows/verify.yml
     with:

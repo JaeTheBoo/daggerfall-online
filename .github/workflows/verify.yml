@@ -4,9 +4,11 @@
 # drift apart.
 #
 # HOW MUCH IT RUNS. Main's verify, before every deploy and release, runs every test file in eight shards and sweeps the
-# courses. A pull request's check asks for `affected`: `plan` reads what the test merge commit changes and runs only the
-# test files that change can move (tools/testChanged.mjs), in as many shards as their recorded time fills, and the sweep
-# only when the change can move it. A change to a file every test leans on, or a checkout that is no merge, runs it all.
+# courses. The deploy's verify and a pull request's check ask for `sample`, so a long sweep inside a test file checks
+# only its sample; a release's gate and the nightly sweep (eg-sweep.yml) check every seed. A pull request's check asks
+# for `affected`: `plan` reads what the test merge commit changes and runs only the test files that change can move
+# (tools/testChanged.mjs), in as many shards as their recorded time fills, and the sweep only when the change can move
+# it. A change to a file every test leans on, or a checkout that is no merge, runs it all.
 # A test the selection misses turns main red, not the pull request: the price of a check that runs a fraction of them.
 #
 # THE TIMES. Every shard records each of its files' wall time (`--record`, tools/fileTimes.mjs) and keeps it as an
@@ -35,7 +37,7 @@ on:
         type: number
         default: 25
       sample:
-        description: Check only a sample of each long sweep's seeds and circles (test/sweepSample.mjs) - a pull request's check. Main's verify, before every deploy and release, checks all of them.
+        description: Check only a sample of each long sweep's seeds and circles (test/sweepSample.mjs) - a pull request's check and main's deploy. A release's gate checks all of them, and the nightly sweep (eg-sweep.yml) runs those test files in full.
         type: boolean
         default: false
       affected:
@@ -175,6 +177,9 @@ jobs:
       - name: Test shard ${{ matrix.shard }} of ${{ needs.plan.outputs.count }}
         env:
           TEST_SWEEP: ${{ inputs.sample && 'sample' || '' }}
+          # Every test file runs in a process of its own, which compiles each module it imports again. Node keeps the
+          # compiled code here, so the shard's later files read it rather than compile it.
+          NODE_COMPILE_CACHE: ${{ runner.temp }}/node-compile-cache
         run: node tools/testShards.mjs ${{ matrix.shard }}/${{ needs.plan.outputs.count }}${{ inputs.affected && ' --affected' || '' }} --record "$RUNNER_TEMP/test-times.json"
       - name: Keep this shard's times
         if: ${{ !cancelled() }}

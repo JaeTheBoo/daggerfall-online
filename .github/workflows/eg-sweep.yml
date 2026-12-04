@@ -128,3 +128,37 @@ jobs:
         with:
           path: .eg-swept
           key: eg-swept-${{ inputs.ref || github.sha }}
+
+  # The test files whose long sweeps take only their sample before a deploy (test/sweepSample.mjs), run with every seed
+  # on main's head. A pull request's check and main's deploy check the sample, so a case outside it turns this red.
+  tests:
+    name: every seed of the test files' sweeps
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Cached dependencies
+        id: deps
+        uses: actions/cache@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Install dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: FIRST-VISIT pins
+        # src/firstVisitPins.js is generated and gitignored; npm ci's postinstall writes it, which a cache hit skips
+        run: node scripts/firstVisitPins.mjs
+      - name: Every test file that samples a sweep, at every seed
+        run: |
+          set -euo pipefail
+          files=$(git grep -l 'sweepSample.mjs' -- 'test/*.test.js')
+          if [ -z "$files" ]; then echo "::error::no test file samples a sweep"; exit 1; fi
+          echo "$files"
+          node --test --test-reporter=spec $files
