@@ -1,0 +1,101 @@
+[
+  {
+    "name": "PREPUSH-the-missing-tools-unread",
+    "file": "tools/prePush.mjs",
+    "old": "  if (missing.length) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-the-errors-unread",
+    "file": "tools/prePush.mjs",
+    "old": "    if (result.errorCount > 0) failing.push(result);",
+    "new": "    if (false) failing.push(result);",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-the-working-tree-read",
+    "file": "tools/prePush.mjs",
+    "old": "    const [result] = await eslint.lintText(text, { filePath, warnIgnored: false });",
+    "new": "    const [result] = await eslint.lintFiles([filePath]);",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-every-file-read",
+    "file": "tools/prePush.mjs",
+    "old": "  if (!changed.includes('tools/formatted.json')) return { files: kept, everything: false };",
+    "new": "  if (!changed.includes('tools/formatted.json')) return { files: filesAt(root, commit), everything: false };",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-the-format-unchecked",
+    "file": "tools/prePush.mjs",
+    "old": "    if (!(await prettier.check(text, { ...options, filepath }))) unformatted.push(path);",
+    "new": "    void options;",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-the-new-entries-unread",
+    "file": "tools/prePush.mjs",
+    "old": "  const added = newlyFormatted(root, base, commit);",
+    "new": "  const added = new Set();",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-the-rules-read-as-any-file",
+    "file": "tools/prePush.mjs",
+    "old": "  if (versionsMoved || changed.some((path) => CHECKS_EVERYTHING.includes(path)))",
+    "new": "  if (versionsMoved)",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-the-versions-unread",
+    "file": "tools/prePush.mjs",
+    "old": "  const versionsMoved = packagesChanged && checkerVersions(root, base) !== checkerVersions(root, commit);",
+    "new": "  const versionsMoved = false;",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-no-main-read-as-no-change",
+    "file": "tools/prePush.mjs",
+    "old": "  if (!base) return { files: filesAt(root, commit), everything: true };",
+    "new": "  if (!base) return { files: [], everything: false };",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-the-drift-unread",
+    "file": "tools/prePush.mjs",
+    "old": "    if (drift.length) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  },
+  {
+    "name": "PREPUSH-line-endings-compared",
+    "file": "tools/prePush.mjs",
+    "old": "    return withLf(onDisk) !== withLf(committed.get(path));",
+    "new": "    return onDisk !== committed.get(path);",
+    "tests": [
+      "test/tooling/prepush.test.js"
+    ]
+  }
+]

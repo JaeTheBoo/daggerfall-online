@@ -1,0 +1,38 @@
+[
+  {
+    "name": "GITHOOKS-the-path-never-set",
+    "file": "tools/gitHooks.mjs",
+    "old": "  const setPath = runGit('config', 'core.hooksPath', HOOKS_PATH);",
+    "new": "  const setPath = runGit('config', '--get', 'core.hooksPath');",
+    "tests": [
+      "test/tooling/githooks.test.js"
+    ]
+  },
+  {
+    "name": "GITHOOKS-the-actions-skip-dropped",
+    "file": "tools/gitHooks.mjs",
+    "old": "  if (env.GITHUB_ACTIONS === 'true') return 'skipped in GitHub Actions';",
+    "new": "  if (env.GITHUB_ACTIONS === 'never') return 'skipped in GitHub Actions';",
+    "tests": [
+      "test/tooling/githooks.test.js"
+    ]
+  },
+  {
+    "name": "GITHOOKS-a-chosen-hooks-folder-overwritten",
+    "file": "tools/gitHooks.mjs",
+    "old": "  if (currentPath) return `left alone: core.hooksPath is already ${currentPath}`;",
+    "new": "  if (currentPath === \"never\") return `left alone: core.hooksPath is already ${currentPath}`;",
+    "tests": [
+      "test/tooling/githooks.test.js"
+    ]
+  },
+  {
+    "name": "GITHOOKS-the-failure-ignored",
+    "file": "tools/githooks/pre-push",
+    "old": "exec node tools/prePush.mjs \"$@\"\n",
+    "new": "node tools/prePush.mjs \"$@\"\nexit 0\n",
+    "tests": [
+      "test/tooling/githooks.test.js"
+    ]
+  }
+]

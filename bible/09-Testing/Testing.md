@@ -62,13 +62,24 @@ meet it directly: it is what keeps a change from reaching them broken.
   shard runner runs everything. `--list` prints the choice.
 - **`npm run gates`** runs the bible's gates: `test/bible/manifest.test.js`, `test/tooling/citeanchor.test.js`,
   `test/scenes/citedrift.test.js`, `test/tooling/mutantdrift.test.js`, `test/bible/audit18_bible_docs.test.js`,
-  `test/tooling/plaintext.test.js`, `test/tooling/tamrielwide.test.js`, `test/tooling/commenttags.test.js` and
-  `test/tooling/legible5_shortnames.test.js`. They read the whole tree against its references (a cite, a mutant
-  record) or a baseline, so any change runs them. A test that reads the tree only through a tool it imports belongs
-  here: the selector looks for a folder read in the test's own text, not in the tool's.
+  `test/tooling/plaintext.test.js`, `test/tooling/tamrielwide.test.js` and `test/tooling/commenttags.test.js`. They
+  read the whole tree against its references (a cite, a mutant record) or a baseline, so any change runs them. A
+  test that reads the tree only through a tool it imports belongs here: the selector looks for a folder read in the
+  test's own text, not in the tool's.
 - **Before a push** (FAST-SUITE): `npm run lint`, `npm run types`, the gates, and `npm run test:changed`. When that is
   most of the suite, run the change's own test files and leave the rest to CI. `npm run check` (lint, types, the suite
   and the build, in series) is for when CI cannot run. `npm run lint` keeps a content-keyed cache.
+- **The pre-push hook.** `npm install` points git at `tools/githooks/` (`tools/gitHooks.mjs`). Its `pre-push` runs
+  `tools/prePush.mjs`, which lints the files each pushed commit changes against main and checks the formatted ones
+  with Prettier. It reads each file from the commit, so uncommitted edits, untracked files and line endings on disk
+  do not count, and an error main already holds blocks nobody. A change to `eslint.config.js`, `.prettierrc.json` or
+  ESLint's or Prettier's version checks every file, which takes a few minutes; a folder newly on
+  `tools/formatted.json` has its files checked. A lint error or a file Prettier would change refuses the push, and the
+  hook prints the `npx prettier --write` that fixes the format.
+- **When the hook refuses.** Without `node_modules` it says to run `npm install`. It also refuses when
+  `eslint.config.js`, `.prettierrc.json` or `tools/formatted.json` on disk differ from the pushed commit, because the
+  checkers read those from disk: commit or stash them. The install leaves a checkout's own `core.hooksPath` alone,
+  and sets nothing in GitHub Actions.
 - **Mutants.** A record in `tools/mutants/*.json` names a source file, the exact text to replace (`old`), its
   replacement (`new`) and the tests that must kill it. `node tools/mutate.mjs <records>` judges them; `--jobs N` runs N
   at once, each in a workspace copy of the tree. A mutant is dead only when its tests pass unmutated and fail mutated.
