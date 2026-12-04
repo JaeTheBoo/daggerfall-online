@@ -237,7 +237,7 @@ export function layoutStampOfVisit(mapId, location = null) {
   const key = layoutLocationKeyOfMapId(mapId);
   if (key != null) return layoutStampAt(key);
   const grid = location?.exterior?.exteriorData?.blockNames;
-  const laying = LAYOUT_MODS.filter((v) => _vendorOn(v) && carriesBlockOf(v, grid));
+  const laying = LAYOUT_MODS.filter((vendor) => _vendorOn(vendor) && carriesBlockOf(vendor, grid));
   return laying.length ? layoutStampOf(laying) : null;
 }
 /** Whether two stamps are one layout - the same layout mods, whatever versions they name. A missing stamp is the
