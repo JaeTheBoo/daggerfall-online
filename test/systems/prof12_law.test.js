@@ -56,7 +56,7 @@ test('PROF12 law: THE ALCHEMIST\'S LADDER (DECIDED) - a potion\'s tier its DFU p
   assert.equal(potionById(7), null);
 });
 
-test('PROF12 law: THE APOTHECARIES\' SEVENTEEN (4.5\'s sixteen, then DFU\'s Pearl, since the sea gives the Iridescent one) - exactly the ingredients DFU\'s twenty need and no gathering yields, each DFU\'s own in its own group, at 4.5\'s price (a fifth of DFU\'s, rounded up - pinned to itemTemplates.json), its tier its price\'s, the Essences\' family; the counter sells them bought, and only them; never gathered (COUNTER_ONLY)', () => {
+test('PROF12 law: THE APOTHECARIES\' SEVENTEEN (4.5\'s sixteen, then DFU\'s Pearl, since the sea gives the Black one) - exactly the ingredients DFU\'s twenty need and no gathering yields, each DFU\'s own in its own group, at 4.5\'s price (a fifth of DFU\'s, rounded up - pinned to itemTemplates.json), its tier its price\'s, the Essences\' family; the counter sells them bought, and only them; never gathered (COUNTER_ONLY)', () => {
   const needed = [...new Set(leaf.POTION_RECIPES.flatMap((r) => r.ingredients))].sort((a, b) => a - b);
   const gathered = (t) => PLANT_GROUP_TEMPLATES.p1.includes(t) || PLANT_GROUP_TEMPLATES.p2.includes(t) || ingredientKeys(t).some((k) => !k.startsWith('reagent:'));
   assert.deepEqual(needed.filter((t) => !gathered(t)), REAGENTS.map((r) => r.templateIndex).sort((a, b) => a - b), 'the seventeen');

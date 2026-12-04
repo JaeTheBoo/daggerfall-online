@@ -118,7 +118,7 @@ export function haulId(rand = Math.random) {
 export { keyRng, speciesOfHaul };
 
 /** A haul's goods in one line (GATHER-SAID): the species named, as Raw Fish - "+2 Largemouth Bass, as Raw Fish, an
- *  Iridescent Pearl and Slaughterfish Scales to your Stores". */
+ *  Black Pearl and Slaughterfish Scales to your Stores". */
 export function haulLine(d, species) {
   const n = Number(d.qty) || 1;
   // a fish's name is its plural too ("2 Largemouth Bass", "2 Mackerel"), as Raw Fish's is

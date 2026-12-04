@@ -91,7 +91,7 @@
     "new": "]);",
     "tests": [
       "test/systems/prof12_law.test.js",
-      "test/systems/iridescentpearl.test.js"
+      "test/systems/blackpearl.test.js"
     ]
   },
   {

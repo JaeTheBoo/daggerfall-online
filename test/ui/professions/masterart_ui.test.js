@@ -249,7 +249,7 @@ test('AUDIT HORIZONTAL B6 A PEARL JEWEL\'S PEARLS: its three catalysts any Pearl
   }
 });
 
-test("A CATALYST HELD BUT NOT COUNTED IS SAID: traded Heartwood (loose) shows 0 / 2 and a note naming the two that do not count, as the service refuses the work; a Pearl is never among them - loose or bought with gold, every Iridescent Pearl counts, the Stores' gold ones lifting the catalysts' share off the ring's own (mutants: the Pearl counted alone; the Stores' gold unread; gold's share unlifted)", async (t) => {
+test("A CATALYST HELD BUT NOT COUNTED IS SAID: traded Heartwood (loose) shows 0 / 2 and a note naming the two that do not count, as the service refuses the work; a Pearl is never among them - loose or bought with gold, every Black Pearl counts, the Stores' gold ones lifting the catalysts' share off the ring's own (mutants: the Pearl counted alone; the Stores' gold unread; gold's share unlifted)", async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   resetProfPages();
   const LINES = ['stat:intelligence', 'resist:magic', 'focus'];

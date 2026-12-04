@@ -35,10 +35,10 @@ export const MASTER_KINDS = Object.freeze([
 
 /**
  * THE CATALYSTS, ONE TABLE: what a Master's work spends besides its recipe's goods, each from a pursuit of its own - the
- * rarest find of the gathering (Logging's Heartwood, 2% a Clean Cut), the sea's own find (an Iridescent Pearl, a net hauled at sea
+ * rarest find of the gathering (Logging's Heartwood, 2% a Clean Cut), the sea's own find (a Black Pearl, a net hauled at sea
  * on witnessed ground) and Enchanting's Essence. A later material is one row; its name is the material registry's.
  * Spent from what the service counted (own or bought, never loose - bagLaw.js WRIT_ORIGINS). A row marked `every` takes
- * a unit of any origin, in MASTER_EVERY_ORIGIN's order: the Iridescent Pearl, however it was got.
+ * a unit of any origin, in MASTER_EVERY_ORIGIN's order: the Black Pearl, however it was got.
  * @type {ReadonlyArray<Readonly<{ key: string, n: number, pursuit: string, every?: boolean }>>}
  */
 export const MASTER_CATALYSTS = Object.freeze([

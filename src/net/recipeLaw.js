@@ -1138,14 +1138,14 @@ const JEWEL_WOODS = Object.freeze(
     Object.freeze({ id: w, key: `plank:${w}`, word: woodName(w), tier: woodTier(w), points: 0 }),
   ),
 );
-/** THE GEMS A JEWELLER SETS (4.6): DFU's eight (professionLaw GEMS - the veins') and the sea's Iridescent Pearl (Fishing's) -
+/** THE GEMS A JEWELLER SETS (4.6): DFU's eight (professionLaw GEMS - the veins') and the sea's Black Pearl (Fishing's) -
  *  CLOTH-GEMS (Professions-Arc 50; the owner: accept every grade): and the port's thirty-two graded ones (professionLaw
  *  GRADED_GEMS - Gem-Sockets 4: Chipped, Flawed, Flawless and Perfect, the socket loot), each its own recipe, brought in by
  *  the loose door. The Siege-cracked Gem is none of them - a Lapidary's stands in for a plain one (LAPIDARY, takesCracked). */
 export const JEWEL_GEMS = Object.freeze([...GEMS.map((g) => g.key), PEARL.key, ...GRADED_GEMS.map((g) => g.key)]);
 /** A gem's word, DFU's template's name ('gem:ruby' Ruby - pinned equal to the rows, test/net/prof10_law.test.js); a graded
  *  one's its row's ('gem:flawless-ruby' Flawless Ruby - systems/gems.js GEM_GRADE_ROWS, the same names), and the sea's
- *  its own ('gem:pearl' Iridescent Pearl). */
+ *  its own ('gem:pearl' Black Pearl). */
 export const gemWord = (key) =>
   typeof key === 'string' && key.startsWith('gem:')
     ? ([PEARL, ...GRADED_GEMS].find((g) => g.key === key)?.name ?? key[4].toUpperCase() + key.slice(5))
@@ -1208,7 +1208,7 @@ function jewelRecipe(p, base, gem) {
   });
 }
 /** EVERY RECIPE THE JEWELLER'S BENCH KNOWS, in its window's order: each piece in 9.3's order, each of its bases, the plain
- *  piece where it may go without a gem (the Ring), then a recipe a gem - DFU's eight and the Iridescent Pearl. */
+ *  piece where it may go without a gem (the Ring), then a recipe a gem - DFU's eight and the Black Pearl. */
 /** @type {readonly Recipe[]} */
 export const JEWELCRAFTING_RECIPES = Object.freeze(
   JEWEL_PIECES.flatMap((p) =>
@@ -1228,7 +1228,7 @@ export const GEM_POINTS = 10;
 export const GEMCUTTER_POINTS = 10;
 /**
  * CLOTH-GEMS (Gem-Sockets 7's next slice, "a road up" for the low grades): WHAT A SET GEM ADDS, percent - 9.3's +10% for a
- * plain gem (DFU's eight, the Iridescent Pearl, a Lapidary's cracked one standing in for a plain one), and for a graded
+ * plain gem (DFU's eight, the Black Pearl, a Lapidary's cracked one standing in for a plain one), and for a graded
  * one that +10% on its grade's own ladder, the price's (gemGrades.js GEM_GRADE_PRICE): a Chipped 2.5, a Flawed 5, a
  * Flawless 20, a Perfect 40. A Gemcutter's +10% is the cutter's hand, never the stone's, and stands beside it whole. 0 for no gem.
  */
@@ -1272,7 +1272,7 @@ export const jewelPoints = (r, templatePoints, hand = null) =>
   Math.floor((Math.max(0, Number(templatePoints) || 0) * (100 + jewelPointsPct(r, hand))) / 100);
 /** Whether a recipe takes a Lapidary's Siege-cracked Gem (3.3: "Siege-cracked Gems set as any gem"): a piece that sets a
  *  gem - the cracked one stands in for the recipe's, and the piece is the recipe's (its gem the one chosen). CLOTH-GEMS:
- *  a PLAIN gem's - 3.3's "any gem" is DFU's eight and the Iridescent Pearl, and a cracked stone set as a Perfect one
+ *  a PLAIN gem's - 3.3's "any gem" is DFU's eight and the Black Pearl, and a cracked stone set as a Perfect one
  *  would be worth a Perfect's points (gemPointsPct); a graded recipe asks its own grade. */
 export const takesCracked = (r) => !!r && r.kind === 'jewel' && !!r.gem && gemGradeOfKey(r.gem) === 'plain';
 /** The specialisations at 100 that add Masterwork points (MASTERWRIGHT_POINTS): Smithing's Masterwright (3.3) and - PROF10

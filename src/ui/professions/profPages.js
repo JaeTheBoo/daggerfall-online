@@ -545,7 +545,7 @@ const UNLOCKS = Object.freeze({
     [t('prof.page.unlocks.outfitting5', 'Hardened Leather armor; Standard-bearer\'s Silk clothing (its silk comes with the sieges)'), 5]],
   // PROF8: every haul is Raw Fish - the rank sets its XP (a haul is worked at the rank's own tier); the sea's finds need
   // the ground the witnesses confirmed, and no rank
-  fishing: () => [[t('prof.page.unlocks.fishing1', 'Raw Fish in any water; extra fish from a school; an Iridescent Pearl or a Slaughterfish at sea on witnessed ground; a trophy'), 1]],
+  fishing: () => [[t('prof.page.unlocks.fishing1', 'Raw Fish in any water; extra fish from a school; a Black Pearl or a Slaughterfish at sea on witnessed ground; a trophy'), 1]],
   // PROF11: the bench's two works by their ranks - the cut Rough Stone's (tier 1), the mix Mortar's (tier 2); the
   // Sculptor's stone decor comes with its card at 100
   masonry: () => [[t('prof.page.unlocks.masonry1', 'Cut Stone, from Rough Stone'), 1], [t('prof.page.unlocks.masonry2', 'Mortar, from Sulphur, Lead and Rough Stone'), 2]],
@@ -2874,7 +2874,7 @@ const facetDownLine = () => t('prof.page.jewel.down', FACET_DOWN_LINE);
 export const _jewelForTests = () => _jewel;
 /** The recipes the bench lists for a piece in a base (its metal, its Linen, its wood): the plain piece, then a gem each -
  *  CLOTH-GEMS (Professions-Arc 50): of one GRADE of gem (`grade`, gemGrades.js GEM_GRADES'), the plain grade DFU's eight
- *  and the Iridescent Pearl with the gemless piece. */
+ *  and the Black Pearl with the gemless piece. */
 export const jewelRecipes = (piece, base, grade = 'plain') => JEWELCRAFTING_RECIPES.filter((r) => r.product === piece && r.id.split(':')[1] === base && (gemGradeOfKey(r.gem) ?? 'plain') === grade);
 /** CLOTH-GEMS: a gem grade's word on the bench's row (the plain grade's the gems DFU has; the four the port's rows'). */
 export function gemGradeWord(grade) {
@@ -3143,7 +3143,7 @@ function drawJewellerBench(detail, rerender, kit) {
     }
     detail.append(box);
   }
-  detail.append(el('p', 'px-note', t('prof.page.jewel.sources', 'Silver, Gold and Platinum come from veins (Mining), and gems from a clean strike on a vein\'s glint. Iridescent Pearls come from nets at sea, and Linen from the Weavers. Your pieces go to your pack.')));
+  detail.append(el('p', 'px-note', t('prof.page.jewel.sources', 'Silver, Gold and Platinum come from veins (Mining), and gems from a clean strike on a vein\'s glint. Black Pearls come from nets at sea, and Linen from the Weavers. Your pieces go to your pack.')));
   if (_jewel.word) detail.append(el('p', 'prof-word', _jewel.word));
 }
 

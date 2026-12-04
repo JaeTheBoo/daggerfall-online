@@ -1,5 +1,5 @@
-// The two pearls' migration (server-account/migrations/0234_iridescent_pearl.sql) over Stores rows the service wrote
-// before the split. The units the service counted stay on `gem:pearl`, the Iridescent Pearl. The loose units, put in
+// The two pearls' migration (server-account/migrations/0234_black_pearl.sql) over Stores rows the service wrote
+// before the split. The units the service counted stay on `gem:pearl`, the Black Pearl. The loose units, put in
 // from a pack past the carried count, move to `reagent:pearl`, DFU's Pearl, and stay loose.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,9 +7,9 @@ import { readFileSync } from 'node:fs';
 
 import { standService } from '../accountDb.mjs';
 
-const migration = () => readFileSync(new URL('../../server-account/migrations/0234_iridescent_pearl.sql', import.meta.url), 'utf8');
+const migration = () => readFileSync(new URL('../../server-account/migrations/0234_black_pearl.sql', import.meta.url), 'utf8');
 
-test('IRIDESCENT PEARL migration 0234: counted pearls (own, bought, gold) stay Iridescent Pearls; loose ones become loose Pearls; another loose material and a character with no loose pearls are untouched; a Pearl count already there is added to, within 5,000; the service reads the two cards (mutants: counted moved too; loose kept; moved as own; every loose material moved; no cap; the old count replaced)', async () => {
+test('BLACK PEARL migration 0234: counted pearls (own, bought, gold) stay Black Pearls; loose ones become loose Pearls; another loose material and a character with no loose pearls are untouched; a Pearl count already there is added to, within 5,000; the service reads the two cards (mutants: counted moved too; loose kept; moved as own; every loose material moved; no cap; the old count replaced)', async () => {
   const s = await standService({ PROFESSIONS_OPEN: 'on' });
   const raw = s.env.DB._raw;
   const ann = await s.seated('Ann');
@@ -42,7 +42,7 @@ test('IRIDESCENT PEARL migration 0234: counted pearls (own, bought, gold) stay I
   assert.deepEqual(stores(eve), [['gem:pearl', 'own', 6]]);
   assert.deepEqual(stores(ian), [['reagent:pearl', 'loose', 5000]]);
 
-  // the service reads what the migration left: the Iridescent Pearl's card counted, the Pearl's loose
+  // the service reads what the migration left: the Black Pearl's card counted, the Pearl's loose
   const state = await s.call('/v1/prof/state', { character: ann.character }, ann.secret);
   assert.equal(state.status, 200);
   const card = (key) => state.body.stores.find((c) => c.material === key);

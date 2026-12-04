@@ -129,7 +129,7 @@ test('MASTER-ART THE SERVICE REFUSES what it was not asked for or cannot see: a 
   assert.deepEqual([unseated.status, unseated.body.error], [403, 'progress-seat']);
 });
 
-test('MASTER-ART THE CATALYSTS: Heartwood and Arcane Essence are what the service counted - own or bought, never loose (traded) nor bought with gold; the Iridescent Pearl is any - looted, traded or bought with gold - spent gold\'s and loose first, the piece then sold for gold alone (by gold\'s own wall where a gold one went); a Pearl jewel\'s own Pearl spent beside its three, never one bought with gold (mutants: a catalyst spent over the station\'s origins; the shared key read once; the Pearl counted alone; own spent first; no wall for a gold Pearl; no wall for a loose one; a gold Pearl walled as loose; the ring\'s own Pearl of gold\'s)', async (t) => {
+test('MASTER-ART THE CATALYSTS: Heartwood and Arcane Essence are what the service counted - own or bought, never loose (traded) nor bought with gold; the Black Pearl is any - looted, traded or bought with gold - spent gold\'s and loose first, the piece then sold for gold alone (by gold\'s own wall where a gold one went); a Pearl jewel\'s own Pearl spent beside its three, never one bought with gold (mutants: a catalyst spent over the station\'s origins; the shared key read once; the Pearl counted alone; own spent first; no wall for a gold Pearl; no wall for a loose one; a gold Pearl walled as loose; the ring\'s own Pearl of gold\'s)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const sword = (who, rid) => who.ask({ rid, recipe: SWORD, lines: LINES, name: 'Mac' });
   const wall = (who, body) => who.raw.prepare('SELECT bought_with, loose FROM products WHERE provenance = ?').get(body.pieces[0].provenance);
@@ -148,7 +148,7 @@ test('MASTER-ART THE CATALYSTS: Heartwood and Arcane Essence are what the servic
   assert.equal(ok.body.ok, true, JSON.stringify(ok.body));
   assert.deepEqual([m.held(HEARTWOOD.key), m.held(PEARL.key)], [0, 0], 'the bought Heartwood and the own Pearls spent');
   assert.deepEqual({ ...wall(m, ok.body) }, { bought_with: 'marks', loose: 0 }, 'a piece of bought goods is bought');
-  // the Iridescent Pearl of any origin: loose ones (looted or traded) make the work, the piece walled as loose goods wall it
+  // the Black Pearl of any origin: loose ones (looted or traded) make the work, the piece walled as loose goods wall it
   const catalysts = { ...swordGoods(), [HEARTWOOD.key]: 2, [ARCANE_ESSENCE.key]: 10 };
   const lo = await stand({ stores: catalysts });
   lo.give(PEARL.key, 3, 'loose');

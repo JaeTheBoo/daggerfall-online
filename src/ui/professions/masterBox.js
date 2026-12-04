@@ -54,7 +54,7 @@ export function masterOptionWords(o) {
 }
 
 /** The catalysts a Master's work asks, each against the units the service counted (`held`, own or bought - never loose):
- *  `{ key, need, have, pursuit, walled }`. AUDIT HORIZONTAL B6: a key the recipe spends too (an Iridescent Pearl jewel's pearl) shows
+ *  `{ key, need, have, pursuit, walled }`. AUDIT HORIZONTAL B6: a key the recipe spends too (a Black Pearl jewel's pearl) shows
  *  its goods' share among the goods (masterGoods), not here. `walled`: what the character holds of it past the count and
  *  the goods' share (`workable` - traded, looted), which a catalyst never takes - said, so a held one is never a mystery.
  *  An `every` catalyst takes any unit: it has what the station may work and the Stores' `gold`, past the goods' share,

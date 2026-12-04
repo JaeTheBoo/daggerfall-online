@@ -41,7 +41,7 @@ import {
 import { LOOSE_ORIGIN } from '../../src/net/bagLaw.js';
 
 /** Every key a Master's work of `r` spends, and how many of each: `{ key, in, cat, every }` - the recipe's goods (`in`)
- *  and the catalysts (`cat`), a key both ask (an Iridescent Pearl jewel's pearl) in one row; `every` where its catalyst
+ *  and the catalysts (`cat`), a key both ask (a Black Pearl jewel's pearl) in one row; `every` where its catalyst
  *  takes a unit of any origin (masterLaw.js MASTER_EVERY_ORIGIN). @param {any} r */
 export function masterSpends(r) {
   /** @type {Map<string, { key: string, in: number, cat: number, every: boolean }>} */

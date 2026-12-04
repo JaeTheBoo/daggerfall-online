@@ -38,12 +38,12 @@ test('PROF10 law: DFU\'s eight pieces of jewellery, read off DFU\'s own Jeweller
   assert.deepEqual(jewelBases('clothamulet').map((b) => [b.id, b.key, b.tier]), [['linen', 'cloth:linen', 1]]);
   assert.deepEqual(jewelBases('wand').map((b) => [b.id, b.key, b.word, b.tier]), [['ironwood', 'plank:ironwood', 'Ironwood', 6], ['ghostwood', 'plank:ghostwood', 'Ghostwood', 6]]);
   assert.deepEqual(JEWEL_METALS.map((m) => minedMaterial(m.key)?.templateIndex), [73, 74, 75], 'DFU\'s Silver, Gold and Platinum, the raw metals the Stores keep');
-  // THE GEMS: DFU's eight and the sea's Iridescent Pearl, each its template's name - PIN MOVED (CLOTH-GEMS, Professions-Arc 50):
+  // THE GEMS: DFU's eight and the sea's Black Pearl, each its template's name - PIN MOVED (CLOTH-GEMS, Professions-Arc 50):
   // and the port's thirty-two graded ones after them, each its row's name (test/net/clothgems_gems.test.js)
   assert.deepEqual([...JEWEL_GEMS].slice(0, 9), ['gem:ruby', 'gem:emerald', 'gem:sapphire', 'gem:diamond', 'gem:jade', 'gem:turquoise', 'gem:malachite', 'gem:amber', 'gem:pearl']);
   assert.deepEqual(JEWEL_GEMS, [...GEMS.map((g) => g.key), PEARL.key, ...GRADED_GEMS.map((g) => g.key)]);
   for (const g of JEWEL_GEMS.slice(0, 9)) assert.equal(gemWord(g), minedMaterial(g).name ?? templateByIndex(minedMaterial(g).templateIndex).name, g);
-  assert.equal(gemWord(PEARL.key), 'Iridescent Pearl');
+  assert.equal(gemWord(PEARL.key), 'Black Pearl');
   assert.equal(JEWEL_GEMS.includes(SIEGE_GEM.key), false, 'the Siege-cracked Gem stands in for a gem - it is no recipe\'s own');
   assert.deepEqual([gemWord(null), gemWord('metal:gold')], ['', '']);
 });
@@ -56,7 +56,7 @@ test('PROF10 law: the jeweller\'s bench\'s 504 recipes (CLOTH-GEMS: every grade 
   assert.deepEqual(JEWELCRAFTING_RECIPES.slice(0, 3).map((r) => [r.id, r.name]), [['ring:silver', 'Silver Ring'], ['ring:silver:ruby', 'Silver Ruby Ring'], ['ring:silver:emerald', 'Silver Emerald Ring']]);
   const row = (id) => { const r = recipeById(id); return [r.id, r.name, r.kind, r.family, r.profession, r.templateIndex, r.material, r.metal, r.wood, r.cloth, r.gem, r.tier, r.rank, r.inputs.map((i) => `${i.n} ${i.key}`).join()]; };
   assert.deepEqual(row('ring:gold'), ['ring:gold', 'Gold Ring', 'jewel', 'jewellery', 'jewelcrafting', 135, 0, 'metal:gold', null, null, null, 3, 25, '1 metal:gold']);
-  assert.deepEqual(row('ring:platinum:pearl'), ['ring:platinum:pearl', 'Platinum Iridescent Pearl Ring', 'jewel', 'jewellery', 'jewelcrafting', 135, 0, 'metal:platinum', null, null, 'gem:pearl', 5, 55, '1 metal:platinum,1 gem:pearl']);
+  assert.deepEqual(row('ring:platinum:pearl'), ['ring:platinum:pearl', 'Platinum Black Pearl Ring', 'jewel', 'jewellery', 'jewelcrafting', 135, 0, 'metal:platinum', null, null, 'gem:pearl', 5, 55, '1 metal:platinum,1 gem:pearl']);
   assert.deepEqual(row('mark:silver:jade'), ['mark:silver:jade', 'Silver Jade Mark', 'jewel', 'jewellery', 'jewelcrafting', 137, 0, 'metal:silver', null, null, 'gem:jade', 1, 0, '1 metal:silver,1 gem:jade']);
   assert.deepEqual(row('bracelet:gold'), ['bracelet:gold', 'Gold Bracelet', 'jewel', 'jewellery', 'jewelcrafting', 136, 0, 'metal:gold', null, null, null, 3, 25, '2 metal:gold']);
   assert.deepEqual(row('bracer:silver'), ['bracer:silver', 'Silver Bracer', 'jewel', 'jewellery', 'jewelcrafting', 134, 0, 'metal:silver', null, null, null, 1, 0, '2 metal:silver,1 leather:cured']);
