@@ -1,0 +1,56 @@
+[
+  {
+    "name": "IRIDESCENT-0234-counted-moved-too",
+    "file": "server-account/migrations/0234_iridescent_pearl.sql",
+    "old": "WHERE material = 'gem:pearl' AND origin = 'loose' AND qty > 0",
+    "new": "WHERE material = 'gem:pearl' AND qty > 0",
+    "tests": [
+      "test/net/iridescentpearl_stores.test.js"
+    ]
+  },
+  {
+    "name": "IRIDESCENT-0234-loose-kept",
+    "file": "server-account/migrations/0234_iridescent_pearl.sql",
+    "old": "DELETE FROM prof_stores WHERE material = 'gem:pearl' AND origin = 'loose';",
+    "new": "DELETE FROM prof_stores WHERE material = 'gem:pearl' AND origin = 'loose' AND 0;",
+    "tests": [
+      "test/net/iridescentpearl_stores.test.js"
+    ]
+  },
+  {
+    "name": "IRIDESCENT-0234-moved-as-own",
+    "file": "server-account/migrations/0234_iridescent_pearl.sql",
+    "old": "SELECT player, char_id, 'reagent:pearl', 'loose', qty",
+    "new": "SELECT player, char_id, 'reagent:pearl', 'own', qty",
+    "tests": [
+      "test/net/iridescentpearl_stores.test.js"
+    ]
+  },
+  {
+    "name": "IRIDESCENT-0234-every-loose-material-moved",
+    "file": "server-account/migrations/0234_iridescent_pearl.sql",
+    "old": "WHERE material = 'gem:pearl' AND origin = 'loose' AND qty > 0",
+    "new": "WHERE origin = 'loose' AND qty > 0",
+    "tests": [
+      "test/net/iridescentpearl_stores.test.js"
+    ]
+  },
+  {
+    "name": "IRIDESCENT-0234-no-cap",
+    "file": "server-account/migrations/0234_iridescent_pearl.sql",
+    "old": "MIN(5000, prof_stores.qty + excluded.qty)",
+    "new": "prof_stores.qty + excluded.qty",
+    "tests": [
+      "test/net/iridescentpearl_stores.test.js"
+    ]
+  },
+  {
+    "name": "IRIDESCENT-0234-old-count-replaced",
+    "file": "server-account/migrations/0234_iridescent_pearl.sql",
+    "old": "MIN(5000, prof_stores.qty + excluded.qty)",
+    "new": "MIN(5000, excluded.qty)",
+    "tests": [
+      "test/net/iridescentpearl_stores.test.js"
+    ]
+  }
+]
