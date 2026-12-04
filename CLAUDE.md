@@ -8,7 +8,9 @@ framework. Docs: `bible/Home.md`. Read `bible/01-Overview/Port-Doctrine.md` befo
 - `sh tools/fetch-data.sh`, then `export ARENA2_PATH=/home/claude/dfdata/arena2`. ARENA2 is freeware: fetch it before
   any work that reads the map, the game's files or the running game. Never report it missing.
 - Before a push: `npm run lint`, `npm run types`, `npm run gates`, `npm run test:changed`. If `test:changed` picks
-  most of the suite, run the change's own test files and leave the rest to CI.
+  most of the suite, run the change's own test files and leave the rest to CI. The pre-push hook that `npm install`
+  turns on lints and Prettier-checks what the push changes and refuses it if either fails. Fix what it names, never
+  skip the hook.
 - A PR's check runs the tests its change can move; main's `verify` runs everything before each deploy, so a red main
   after a merge is the next fix. A PR is done when it is green on its head. A PR that conflicts with its base runs no
   workflow: merge the base in first.
