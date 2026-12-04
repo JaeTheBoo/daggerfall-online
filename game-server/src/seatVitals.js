@@ -1096,12 +1096,14 @@ export class RoomVitals {
 
   /**
    * A weapon blow of the seat's that landed on foe `f` for `dmg` (foes.js _land, `how` its kind and weapon): the Arcane
-   * Conduit's magicka, and the Discipline's share of the last cast's cost the server took (sigilSetPowers.js returned).
+   * Conduit's and Azura's Prophecy's magicka, the Discipline's share of the last cast's cost the server took
+   * (sigilSetPowers.js returned), and Meridia's Preservation's share of the most health.
    */
   weaponLanded(seat, nowMs = this.room.nowMs, f = null, dmg = 0, how = null) {
     const L = this.ledger(seat, nowMs);
     const blow = this._poolBook(L, seat).blow;
     this._poolCredit(L.m, blow.m + ((L.m.lastCost ?? 0) * blow.refund) / 100, nowMs);
+    if (blow.h > 0) this.heal(seat, shareOf(L.max, blow.h), nowMs);
     // The Mace of Molag Bal's strike drains the foe's magicka up to the blow's damage into the wielder's, at its most:
     // the save its page rolls may keep it (artifactEffects.js strikes).
     const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : !!seat.sheet && isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));

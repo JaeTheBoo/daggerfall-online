@@ -146,8 +146,8 @@
   {
     "name": "LOOT5-the-conduit-dry",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        if (whole) gainMana(attacker, p.mana);\n        break;",
-    "new": "        break;",
+    "old": "  for (const { power } of blowPowers(attacker, held)) if (power.kind === 'conduit') gainMana(attacker, power.mana);\n",
+    "new": "",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]

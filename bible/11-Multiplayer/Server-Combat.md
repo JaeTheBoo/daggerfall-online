@@ -792,8 +792,8 @@ the page lands it (`healCast`).
 (`game-server/src/poolCount.js` `poolBookOf`, cached by sheet). Each magic round: the sky’s `mpRegen`, the Wellspring
 of Artaeum, Grit’s health and fatigue, Hist-Sap and Steadfast, never past what the pool lacks. Each kill: the sky’s
 `killMana`, the wellspring lines, Soul Siphon, Death’s Due, Soul Well, Soul Harvest and Tireless. Each weapon blow
-that lands (`foes.js` `_land`, `weaponLanded`): the Arcane Conduit’s magicka and the Discipline’s share of the last
-cast’s cost. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `pressed`): Windstrike’s fatigue and
+that lands (`foes.js` `_land`, `weaponLanded`): the Arcane Conduit’s magicka, the Discipline’s share of the last
+cast’s cost, and the Realm Defender’s Azura’s Prophecy magicka and Meridia’s Preservation health. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `pressed`): Windstrike’s fatigue and
 Judgement’s health. A blow that takes health under a line: Absolution’s and Stand Firm’s heal. A spell that restores
 magicka is credited as a heal. A gift behind a chance or a clock the server does not run is counted at its most.
 
@@ -2358,6 +2358,14 @@ seat's socket with 4002, and the thread goes on for every other seat. The log sa
   no dose, no arrow left in the body. The foe is told it was struck at, and the shaft is spent. The server's shaft
   says what it did, and the hit plays on the foe the verdict names, with the bow the shot left (`sendServedShot`,
   `landServedShot`).
+- A blow or a shaft that took health gives this player what its powers give for a landed blow, at the verdict
+  (`src/systems/servedStrikeGifts.js` `giveServedStrikeGifts`). These are a leech line's health, the Arcane
+  Conduit's magicka, the Realm Defender's magicka and health, and the Discipline's return. A path adds Savage
+  Whirl's leech and the rider of Judgement or Windstrike. The page's own blow calls the same gift functions
+  (`lootStrikeGifts`, `setStrikeGifts`, `martialStrike` and `martialLanded` with `giftsOnly`). The swing keeps
+  what they read: its wraps, its off hand, its technique and the foe's health. An off-hand blow charges a per-blow
+  gift only when it counts whole. A gift keeps no memory, such as a stack, a mark or a second cut: the server
+  rolled the blow.
 - A layout foe the server's stream names wears no Unquiet mark of this page's own draw, and is in no revenant fate
   this page gave it while the page ran it (`serverOwnsFoe`). So a foe the server runs makes no revenant here, and a
   fate left over from an outage does not swallow this player's blows.
@@ -2987,6 +2995,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   a served blow shares.
 - `src/scenes/hostCombat.js` - `foeMeleeReaches`, the reach both sides judge a foe's blow by, and `equipEnemy`.
 - `src/scenes/gsFoesHost.js` - the client's half, with `servedRoll`.
+- `src/systems/servedStrikeGifts.js` - `giveServedStrikeGifts`: what a served blow that landed gives this player.
 - `game-server/src/seatVitals.js` - `RoomVitals`: each seat's count of health, magicka and fatigue, its credit, its
   cuts and its death.
 - `game-server/src/poolCount.js` - `poolBookOf`: what a record’s powers give its pools; `itemUsesHeld`, `itemGift`.
@@ -3313,9 +3322,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   does not run lands there on the client, and the server's copy flies on and can land on a server foe as well.
 - **A Transfer of an attribute.** A player's Transfer of an attribute heals the record's sheet on the server, not
   the player: no `gain` carries it.
-- **A served blow's gifts.** The page rolls no blow on a server's foe, so its strike powers never run there. A
-  vampiric blade's heal comes back in a `gain`. A leech line's health, the Arcane Conduit's magicka and the Mace of
-  Molag Bal's drain are only credited to the count: the player gets none of them.
+- **A served blow's gifts.** The page gives a served blow's gifts at its verdict, and a vampiric blade's heal comes
+  back in a `gain`. The Mace of Molag Bal's drain is only credited to the count: the player gets none of it. A
+  shaft's technique gives no rider, as the server credits a press from a swing alone.
 - **Mentoring.** A cast's level reads mentor mode (`castingLevel`), which no save keeps, so the server casts a
   mentoring player's spells at the record's own level.
 - **A curse's spell caught in a room** is cast at its stock price there, not the curse's, until the seat's next

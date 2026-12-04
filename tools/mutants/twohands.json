@@ -1274,8 +1274,8 @@
   {
     "name": "TWOHANDS-AUDIT2-conduit-every-blow",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "        if (whole) gainMana(attacker, p.mana);",
-    "new": "        gainMana(attacker, p.mana);",
+    "old": "  if (info?.blow === false) return;\n  for (const { power } of blowPowers(attacker, held))",
+    "new": "  for (const { power } of blowPowers(attacker, held))",
     "tests": [
       "test/systems/loot5_powers.test.js"
     ]

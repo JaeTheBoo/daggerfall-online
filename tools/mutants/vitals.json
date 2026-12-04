@@ -548,8 +548,8 @@
   {
     "name": "POOLS-no-conduit",
     "file": "game-server/src/poolCount.js",
-    "old": "    blow: { m: sum('conduit', 'mana'), refund:",
-    "new": "    blow: { m: 0, refund:",
+    "old": "      m: sum('conduit', 'mana') + ",
+    "new": "      m: 0 + ",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]

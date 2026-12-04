@@ -4,6 +4,7 @@
 // foe's cry, its thorns and a concealed foe's flash, or the miss's sound, and the number the server landed in the
 // HUD's hit numbers. A dose the server spent comes off the blade. So no hit shows that the server did not land.
 // A shaft is the same: the page's own arrow lands nothing on such a foe, and the server's shaft says what it did.
+// A blow that landed gives this player what its powers give for one (systems/servedStrikeGifts.js).
 import { audio } from '../systems/audio.js';
 import { hitSoundFor, ENEMY_HIT_VOLUME } from '../systems/soundClips.js';
 import { ENEMY_BASICS } from '../characters/enemy/enemyBasics.js';
@@ -20,6 +21,8 @@ import { zeroDamageHitSound, playFoeVoice, enemyPainVoice } from './hostCombat.j
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { gsBlowRefusedText } from '../systems/gsWords.js';
 import { gsSwingTerms } from '../net/gsSwingTerms.js';
+import { giveServedStrikeGifts } from '../systems/servedStrikeGifts.js';
+import { playerDoor } from '../systems/playerDoor.js';
 
 /** How long a swing waits for its verdict before it is forgotten: a frame the wire lost answers nothing. */
 export const SERVED_SWING_KEPT_MS = 5000;
@@ -52,6 +55,24 @@ function forget(now) {
 }
 
 /**
+ * A swing at `foe` kept for its verdict: what played it, and what the blow's gifts read when it lands, as they stood at
+ * the swing (the hand's wraps, the off hand, the technique's blow and the foe's health).
+ */
+function keptSwing(foe, weapon, foes, forward, hitEffects, hurt, ecvT, now) {
+  const blade = weapon.strikingWeapon ?? null;
+  return {
+    key: keyOf(foe, foes), q: null, foe, weapon, blade, swing: weapon.machine?.state, forward, hitEffects, hurt, ecvT, at: now,
+    wraps: blade ? null : (weapon.wraps ?? null),
+    offHand: !!weapon.offStrike,
+    technique: weapon.techniqueBlow ?? null,
+    healthBefore: foe.entity?.health,
+  };
+}
+
+/** The player this page plays, for a landed blow's gifts: the running scene's, or null before one has run a frame. */
+const playerHere = () => playerDoor()?.player?.() ?? null;
+
+/**
  * The foes a swing reached (combat/playerWeapon.js resolveHit over `args`), those the game server rolls among them
  * at no damage and unrolled: each is kept until its verdict comes. `foesFrom` is whose stream the dungeon's foes
  * are and `isRoomFoe` its test for a foe the room shares; `forward`, `hitEffects`, `hurt` and `ecvT` are the swing's
@@ -66,7 +87,7 @@ export function* servedSwings(weapon, args, foesFrom, isRoomFoe, foes, forward, 
   for (const hit of weapon.resolveHit(...args, { served })) {
     if (hit.served) {
       reached.add(hit.foe);
-      swings.push({ key: keyOf(hit.foe, foes), q: null, foe: hit.foe, weapon, blade: weapon.strikingWeapon ?? null, swing: weapon.machine?.state, forward, hitEffects, hurt, ecvT, at: now });
+      swings.push(keptSwing(hit.foe, weapon, foes, forward, hitEffects, hurt, ecvT, now));
       // the dungeon sends a room foe's blow through its own door; a held foe's goes up by the held foes' door
       if (ledHeld(hit.foe)) ledDoor()?.sent(hit.foe);
     }
@@ -81,7 +102,7 @@ export function* servedSwings(weapon, args, foesFrom, isRoomFoe, foes, forward, 
 export function keepServedSwing(foe, weapon, foes, forward, hitEffects, hurt, ecvT, now = performance.now()) {
   forget(now);
   stage = { hitEffects, ecvT, at: now };
-  swings.push({ key: keyOf(foe, foes), q: null, foe, weapon, blade: weapon.strikingWeapon ?? null, swing: weapon.machine?.state, forward, hitEffects, hurt, ecvT, at: now });
+  swings.push(keptSwing(foe, weapon, foes, forward, hitEffects, hurt, ecvT, now));
 }
 
 /** Whether this pass's swing reached `foe` as one the server rolls: its miss is not played at the swing. */
@@ -109,7 +130,7 @@ export function sendServedSwing(hit, send) {
 export function sendServedShot(shaft, frame, send, now = performance.now()) {
   if (!send(frame)) return false;
   shots.delete(frame.n);
-  shots.set(frame.n, { weapon: shaft.weapon ?? null, at: now });
+  shots.set(frame.n, { weapon: shaft.weapon ?? null, offHand: frame.oh === 1, at: now });
   if (shots.size > SERVED_SHOTS_KEPT) shots.delete(shots.keys().next().value);
   return true;
 }
@@ -143,6 +164,8 @@ function landServedShot(blow, foes, now, run) {
     bloodHit(blow.d, foe.entity, { fromPlayer: true, weapon: shot.weapon }));
   playFoeVoice(audio, foe, enemyPainVoice(foe, blow.d), monsterVolume);
   if (stage.ecvT != null) markConcealedHit(foe, stage.ecvT + (now - stage.at) / 1000);
+  // a shaft's technique gives no rider here: the server credits a press from a swing alone
+  giveServedStrikeGifts(playerHere(), foe, blow.d, { weapon: shot.weapon, offHand: shot.offHand });
   return true;
 }
 
@@ -191,6 +214,7 @@ export function landServedBlow(blow, foes = [], now = performance.now(), run = f
   playFoeVoice(audio, foe, enemyPainVoice(foe, blow.d), monsterVolume);
   bossStrikeAt(foe.entity, blow.d, 'melee', blade, null, false, s.hurt);
   markConcealedHit(foe, s.ecvT + (now - s.at) / 1000);
+  giveServedStrikeGifts(playerHere(), foe, blow.d, { weapon: blade, wraps: s.wraps, offHand: s.offHand, technique: s.technique, healthBefore: s.healthBefore });
   return true;
 }
 

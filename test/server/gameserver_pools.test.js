@@ -333,6 +333,36 @@ test('pools: a kill, a weapon blow, a press and a magicka spell credit what the 
   assert.equal(L.m.credit, 200 * VIT_PVE.bank, 'nor magicka');
 });
 
+/** A sheet that wears `pieces` of the Realm Defender's body armour, each a Rare piece of the set. */
+function defenderSheet(pieces) {
+  const sheet = Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 200 });
+  sheet.items = [];
+  for (const templateIndex of [107, 106, 105, 102, 103, 104].slice(0, pieces)) {
+    const piece = mintCondition({ group: 'Armor', templateIndex, material: 0, flags: 0 });
+    Object.assign(piece, { rarity: 'rare', sigil: { set: 'defender', party: 1, xp: 0 } });
+    sheet.items.push(piece);
+    equipItem(sheet, piece);
+  }
+  return sheet;
+}
+
+test("pools: the Realm Defender's tiers credit a weapon blow Azura's magicka and Meridia's share of health (mutants: the set's mana, its heal)", () => {
+  assert.deepEqual(poolBookOf(defenderSheet(3), 1).blow, { m: 0, refund: 0, h: 0 }, 'three pieces wake no tier');
+  assert.deepEqual(poolBookOf(defenderSheet(4), 1).blow, { m: 3, refund: 0, h: 0 }, "four pieces: Azura's Prophecy");
+  assert.deepEqual(poolBookOf(defenderSheet(6), 1).blow, { m: 3, refund: 0, h: 5 }, "six: and Meridia's Preservation");
+  assert.deepEqual(poolBookOf(defenderSheet(6)).blow, { m: 0, refund: 0, h: 0 }, 'no Renown known: no tier is awake');
+  const room = { log: () => {}, key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  const vitals = new RoomVitals(room, { mode: 'all' });
+  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: defenderSheet(6), sheetFrom: 'record', level: 5, renown: 1, sent: [], send() {}, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  const L = seat.vitals;
+  for (const P of [L.m, L.f]) [P.heard, P.max, P.v, P.credit, P.at] = [true, 200, 0, 0, 0];
+  [L.credit, L.max] = [0, 100];
+  vitals.weaponLanded(seat, 0);
+  assert.equal(L.m.credit, 3, "Azura's three magicka");
+  assert.ok(Math.abs(L.credit - shareOf(100, 5)) < 1e-9, `Meridia's five per cent of the health: ${L.credit}`);
+});
+
 test('pools: a press credits each foe it strikes by its count, through the swing\'s own judgement', () => {
   const e = kindEntity({ spellsByIndex: new Map() }, 'ranger', { name: 'Sylvane' });
   const blade = createWeapon(WEAPONS.Mace, 2, () => 0.5);
