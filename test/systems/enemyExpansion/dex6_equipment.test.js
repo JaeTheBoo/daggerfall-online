@@ -226,10 +226,10 @@ test('DEX6-7 THE ID\'S TESTS AND THE TABLE\'S (AUDIT DEX E4): the City Watch\'s 
   dexRead({ log: silent });
   const dex = createDexEquipmentAssigner((id) => dexProperties(id));
   // at 0.99 the City Watch's RandomAxeOrBlade is a Longsword, and RandomMaterial's Range(0, 256) = 253: at level 20
-  // (20 - 10) * 2 + 253 clamps to 256 - Daedric; at item level 1, -36 + 253 = 217 - Elven
+  // (20 - 10) * 2 + 253 clamps to 256 - Daedric, which a foe's kit takes as Ebony; at item level 1, -36 + 253 = 217 - Elven
   const at20 = (mobileType) => ({ ...foe(mobileType), level: 20 });
   assert.equal(dexClassTable(385, dexProperties), M.Knight_CityWatch, 'the Guard kits as the City Watch');
-  assert.equal(dex(at20(385), 0, 20, { player, rolls: () => 0.99 }).rightHand.material, WEAPON_MATERIALS.Daedric, 'the Guard (385): its own level');
+  assert.equal(dex(at20(385), 0, 20, { player, rolls: () => 0.99 }).rightHand.material, WEAPON_MATERIALS.Ebony, 'the Guard (385): its own level');
   assert.equal(dex(at20(M.Knight_CityWatch), 0, 20, { player, rolls: () => 0.99 }).rightHand.material, WEAPON_MATERIALS.Elven, 'the City Watch (146): item level 1');
   // a row whose table names the Ranger: the bow, then the sidearm by the id - RandomShortblade's Dice100(40) at 0, the Shortsword
   const ranger = createDexEquipmentAssigner((id) => (id === 398 ? { equipmentTable: 'Ranger' } : null));

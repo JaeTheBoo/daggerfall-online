@@ -11,7 +11,7 @@
 //  - A RANDOM RARITY, never Common: Magic, Rare or Legendary, the better ones likelier the higher its rank;
 //  - of a better material than the street's - the best of two rolls at the player's level.
 // Pre-rolled when the revenant yields, so the choice shows exactly what killing it gives.
-import { createWeapon, randomMaterial, WEAPONS_ENUM } from '../../combat/enemyEquipment.js';
+import { createWeapon, randomMaterialWithDaedric, WEAPONS_ENUM } from '../../combat/enemyEquipment.js';
 import { mintCondition, setItemFields, templateByIndex } from '../item/itemTemplates.js';
 import { applyRarity } from '../loot/lootRarity.js';
 import { MOBILE_TYPES as M } from '../../characters/mobile/mobileTypes.js';
@@ -156,7 +156,7 @@ export function trophyRarity(rank = 1, rolls = Math.random) {
 export function revenantTrophy(r, { entity = null, level = 1, rolls = Math.random } = {}) {
   const templateIndex = trophyTemplate(r, entity);
   const lv = Math.max(1, level | 0);
-  const material = Math.max(randomMaterial(lv, rolls), randomMaterial(lv, rolls)); // the better of two
+  const material = Math.max(randomMaterialWithDaedric(lv, rolls), randomMaterialWithDaedric(lv, rolls)); // the better of two; a named trophy may be Daedric
   const item = mintCondition(setItemFields({ group: 'Weapons', ...createWeapon(templateIndex, material, rolls) }));
   if (!item) return null;
   const tier = trophyRarity(r?.rank ?? 1, rolls);

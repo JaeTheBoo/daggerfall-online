@@ -28,35 +28,35 @@ test('METAL-RAMP: the middle metals by level - Elven 1-4, Dwarven 5-8, Mithril 9
   assert.equal(rampMetal(0), 3, 'no level reads as level 1');
 });
 
-test('METAL-RAMP: a granted drop is the race\'s metal on exactly `level` of the ramp\'s twenty draws, the level\'s rung on the rest - an Orc Warlord\'s weapon and a Daedra Lord\'s plate, at every level under 20 (mutants: the ramp\'s comparison turned, the rung ignored, the plate\'s metal left Daedric)', () => {
+test('METAL-RAMP: a granted drop is the race\'s metal on exactly `level` of the ramp\'s twenty draws, the level\'s rung on the rest - an Orc Warlord\'s weapon and a Daedra Lord\'s plate (its Daedric made Ebony), at every level under 20 (mutants: the ramp\'s comparison turned, the rung ignored, the plate\'s metal left Daedric)', () => {
   _resetUnleveledLoot();
   for (let level = 1; level < METAL_RAMP_FULL; level++) {
-    let orcish = 0, daedric = 0;
+    let orcish = 0, ebony = 0;
     for (let r = 0; r < 20; r++) {
       const sword = []; addOrcish(sword, 24, seq(0.999, draw(r, 20), 0.999, 0.5, 0.5), level);
       assert.equal(sword.length, 1);
       assert.equal(sword[0].group, 'Weapons');
       if (sword[0].material === 8) orcish++; else assert.equal(sword[0].material, rampMetal(level), `level ${level}: the withheld drop is its rung`);
-      const plate = []; addDaedric(plate, 31, seq(0.999, draw(r, 20), 0, 0.5, 0.2, 0.999, 0.999), level);
+      const plate = []; addDaedric(plate, 31, seq(0.999, draw(r, 20), 0.5, 0.2, 0.999, 0.999), level);
       assert.equal(plate[0].group, 'Armor');
-      if (plate[0].material === 521) daedric++; else assert.equal(plate[0].material, 0x0200 + rampMetal(level), `level ${level}: plate of the rung's metal`);
+      assert.notEqual(plate[0].material, 0x0209, `level ${level}: never Daedric plate`);
+      if (plate[0].material === 0x0207) ebony++; else assert.equal(plate[0].material, 0x0200 + rampMetal(level), `level ${level}: plate of the rung's metal`);
     }
     assert.equal(orcish, level, `level ${level}: Orcish on ${level} draws in 20`);
-    assert.equal(daedric, level, `level ${level}: Daedric on ${level} draws in 20`);
+    // the Daedra's metal is Ebony, so where the rung is Ebony too (17-19) every draw is Ebony
+    assert.equal(ebony, rampMetal(level) === 7 ? 20 : level, `level ${level}: the Daedra's metal, Ebony, on ${level} draws in 20`);
   }
 });
 
-// PIN MOVED (DAEDRIC-RARE, FIELD FEEDBACK 2026-10-31): a Daedra's granted drop is Daedric on a tenth of its draws at any
-// level now - test/systems/daedricrare.test.js; the Orcs stand here as the mod's at 20 and up
-test('METAL-RAMP: at 20 and up an Orc\'s drop stands as the mod\'s - no ramp draw, Orcish always; a Daedra\'s takes DAEDRIC-RARE\'s keep draw alone; a refused drop draws no ramp either (mutant: the ramp drawn at the full level)', () => {
+test('METAL-RAMP: at 20 and up an Orc\'s drop stands as the mod\'s - no ramp draw, Orcish always; a Daedra\'s draws as an Orc\'s, its Daedric made Ebony; a refused drop draws no ramp either (mutant: the ramp drawn at the full level)', () => {
   _resetUnleveledLoot();
   for (const level of [20, 35]) {
     const g = counted(0.999, 0.999, 0.5, 0.5); const loot = [];
     addOrcish(loot, 24, g, level);
     assert.equal(loot[0].material, 8);
-    const d = counted(0.999, 0, 0.999, 0.5, 0.5); const lord = [];
+    const d = counted(0.999, 0.999, 0.5, 0.5); const lord = [];
     addDaedric(lord, 31, d, level);
-    assert.deepEqual([lord[0].material, d.n], [9, g.n + 1], 'the keep draw, and no ramp draw');
+    assert.deepEqual([lord[0].material, d.n], [7, g.n], 'Ebony, and no ramp draw');
     const at20 = g.n;
     const h = counted(0.999, 0, 0.999, 0.5, 0.5); const low = [];
     addOrcish(low, 24, h, 10);

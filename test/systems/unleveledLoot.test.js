@@ -122,32 +122,32 @@ test('UL1: ShopMat - the shelf\'s level lifts the roll (-35 + level*8), Orsinium
   _resetUnleveledLoot();
 });
 
-test('UL1: the corpse - a Daedra Lord\'s roll over 70 drops daedric (a weapon over 50, the Seducer always), an Orc Warlord\'s over 80 orcish; the armour drop is 1.1.2\'s - a NEW piece over CreateRandomArmor\'s template, its condition from the RANDOM piece\'s max (bug for bug); every gold stack divided by the level, floored at 1, times Range(1, luck\'s tenth + 1)', () => {
+test('UL1: the corpse - a Daedra Lord\'s roll over 70 drops its metal, Daedric made Ebony (a weapon over 50, the Seducer always), an Orc Warlord\'s over 80 orcish; the armour drop is 1.1.2\'s - a NEW piece over CreateRandomArmor\'s template, its condition from the RANDOM piece\'s max (bug for bug); every gold stack divided by the level, floored at 1, times Range(1, luck\'s tenth + 1)', () => {
   _resetUnleveledLoot();
   world({ luck: 50, level: 10 });
   const lord = makeEnemyEntity(31, ENEMY_BASICS[31], career(), 10, fixed(0.5));
   lord.items = [goldStack(250)];
-  // rolls: Range(0,101)=100 (>70), METAL-RAMP's Range(0,20)=0 (under level 10: the race's metal - fb1019b_metalramp pins the ramp), DAEDRIC-RARE's keep 0 (under its tenth: Daedric kept - daedricrare pins it), Range(0,100)=99 (>50: a weapon), Range(113,131)=113 (a dagger), rangeFloat(0.3,0.75)=0.3, gold: Range(1,6)=1
-  unlevelDroppedLoot(lord, { rolls: seq(0.999, 0, 0, 0.999, 0, 0, 0) });   // PIN MOVED (DAEDRIC-RARE): the keep draw
+  // rolls: Range(0,101)=100 (>70), the level ramp's Range(0,20)=0 (under level 10: the race's metal - fb1019b_metalramp pins the ramp), Range(0,100)=99 (>50: a weapon), Range(113,131)=113 (a dagger), rangeFloat(0.3,0.75)=0.3, gold: Range(1,6)=1
+  unlevelDroppedLoot(lord, { rolls: seq(0.999, 0, 0.999, 0, 0, 0) });
   assert.equal(lord.items.length, 2);
   const dagger = lord.items[1];
-  assert.equal(dagger.group, 'Weapons'); assert.equal(dagger.templateIndex, 113); assert.equal(dagger.material, 9, 'daedric');
+  assert.equal(dagger.group, 'Weapons'); assert.equal(dagger.templateIndex, 113); assert.equal(dagger.material, 7, 'the Daedra\'s Daedric made Ebony: Daedric is made at the forge');
   assert.equal(dagger.currentCondition, Math.trunc(Math.fround(Math.fround(0.3) * dagger.maxCondition)), '30% of its own max');
   assert.equal(lord.items[0].stackCount, 25, '250 / level 10, x Range(1, 6) = 1');
   // the armour arm: Range(0,100)=0 (not > 50) -> CreateRandomArmor: piece Range(0,11)=0, then the registry's RandomArmorMaterial (the mod's own): Range(0,92), Range(1,91)... then rangeFloat
   const lord2 = makeEnemyEntity(31, ENEMY_BASICS[31], career(), 10, fixed(0.5));
   lord2.items = [goldStack(7)];
   installUnleveledLoot({ read: (k) => (k === 'Enabled' ? true : k === 'Orcish' ? 8 : k === 'Daedric' ? 9 : UNLEVELED_MATERIAL_NAMES.indexOf(k)) });
-  unlevelDroppedLoot(lord2, { rolls: seq(0.999, 0, 0, 0, 0, 0.5, 0.2, 0.999, 0.999), r: (k) => (k === 'Enabled' ? true : k === 'Orcish' ? 8 : k === 'Daedric' ? 9 : UNLEVELED_MATERIAL_NAMES.indexOf(k)) });
+  unlevelDroppedLoot(lord2, { rolls: seq(0.999, 0, 0, 0, 0.5, 0.2, 0.999, 0.999), r: (k) => (k === 'Enabled' ? true : k === 'Orcish' ? 8 : k === 'Daedric' ? 9 : UNLEVELED_MATERIAL_NAMES.indexOf(k)) });
   uninstallUnleveledLoot();
   const armor = lord2.items[1];
-  assert.equal(armor.group, 'Armor'); assert.equal(armor.material, 521, 'daedric plate'); assert.equal(armor.variant, 0);
-  assert.ok(armor.maxCondition > 0, 'ApplyArmorSettings\' SetItemPropertiesByMaterial: a daedric max');
-  assert.ok(armor.currentCondition < armor.maxCondition * 0.75, `the condition came from the LEATHER random piece's smaller max, not the daedric one's (${armor.currentCondition} of ${armor.maxCondition})`);
+  assert.equal(armor.group, 'Armor'); assert.equal(armor.material, 519, 'Daedric plate made Ebony plate'); assert.equal(armor.variant, 0);
+  assert.ok(armor.maxCondition > 0, 'ApplyArmorSettings\' SetItemPropertiesByMaterial: an ebony max');
+  assert.ok(armor.currentCondition < armor.maxCondition * 0.75, `the condition came from the LEATHER random piece's smaller max, not the ebony one's (${armor.currentCondition} of ${armor.maxCondition})`);
   assert.equal(lord2.items[0].stackCount, 1 * 5, '7 / 10 -> 0 -> 1, x Range(1, 6) at 0.999 = 5');
   // the Seducer always drops a weapon; a Daedroth needs over 80
   const seducer = makeEnemyEntity(29, ENEMY_BASICS[29], career(), 10, fixed(0.5)); seducer.items = [];
-  unlevelDroppedLoot(seducer, { rolls: seq(0.76, 0, 0, 0, 0.5, 0.5) });   // PIN MOVED (DAEDRIC-RARE): the keep draw
+  unlevelDroppedLoot(seducer, { rolls: seq(0.76, 0, 0, 0.5, 0.5) });
   assert.equal(seducer.items.length, 1); assert.equal(seducer.items[0].group, 'Weapons');
   const daedroth = makeEnemyEntity(27, ENEMY_BASICS[27], career(), 10, fixed(0.5)); daedroth.items = [];
   unlevelDroppedLoot(daedroth, { rolls: seq(0.80) });

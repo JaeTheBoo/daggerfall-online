@@ -30,7 +30,7 @@ import { spoilsBase } from '../gate/gateSpoils.js';
 import { applyRarity } from '../loot/lootRarity.js';
 import { isForbiddenEquip, wearableItem } from '../equip.js';
 import { ITEM_GROUPS } from '../loot/loot.js';   // REWARD-5: the jewels the roll makes (gateSpoils.js makeBase's own list)
-import { createWeapon, randomMaterial, randomArmorMaterial, WEAPONS_ENUM, ARMOR_ENUM } from '../../combat/enemyEquipment.js';   // REWARD-5: a named base, made as ItemBuilder makes its kind
+import { createWeapon, randomMaterialWithDaedric, randomArmorMaterialWithDaedric, WEAPONS_ENUM, ARMOR_ENUM } from '../../combat/enemyEquipment.js';   // REWARD-5: a named base, made as ItemBuilder makes its kind
 import { setItemFields, mintCondition, templateByIndex } from '../item/itemTemplates.js';
 import { weaponSkillUsed } from '../../characters/weapons.js';
 import { SKILLS, skillValue } from '../skills.js';
@@ -143,8 +143,8 @@ export function namedBaseOf(named) {
 /** One piece of `kind` made from template `index` at `level`, as the roll's maker makes its kind (gateSpoils.js
  *  spoilsBase: the material ItemBuilder draws for the level, the condition minted). */
 function baseOf(kind, index, level, rolls) {
-  if (kind === 'weapon') return mintCondition({ group: 'Weapons', ...createWeapon(index, randomMaterial(level, rolls)) });
-  if (kind === 'armor') return mintCondition(setItemFields({ group: 'Armor', templateIndex: index, material: randomArmorMaterial(level, rolls) }));
+  if (kind === 'weapon') return mintCondition({ group: 'Weapons', ...createWeapon(index, randomMaterialWithDaedric(level, rolls)) });
+  if (kind === 'armor') return mintCondition(setItemFields({ group: 'Armor', templateIndex: index, material: randomArmorMaterialWithDaedric(level, rolls) }));
   return mintCondition(setItemFields({ group: 'Jewellery', templateIndex: index }));
 }
 

@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  MATERIALS_BY_MODIFIER, randomMaterial, randomArmorMaterial,
+  MATERIALS_BY_MODIFIER, randomMaterial, randomArmorMaterial, randomMaterialWithDaedric, randomArmorMaterialWithDaedric,
   materialArmorValue, ARMOR_MATERIAL, WEAPONS_ENUM, ARMOR_ENUM,
   createWeapon, assignEnemyEquipment, equipmentVariantFor, equipmentItems, shieldProtectedBodyParts } from '../../src/combat/enemyEquipment.js';
 import { chooseEnemyWeapon } from '../../src/combat/formulas.js';
@@ -17,7 +17,11 @@ test('equipment: material tables + rolls verbatim', () => {
   // roll 255 at level 1 -> combined 219: -64 -> 155, -128 -> 27(mat 2), 27 >= 10 -> -10 -> 17(mat 3), 17 < 21 stop -> Elven(3)
   assert.equal(randomMaterial(1, seq(0.999)), 3);
   // level 10 max roll: combined 255: 63 after iron+steel; -10 -> 53? (63>=10) mat3: 53>=21 -> 32 mat4: 32>=13 -> 19 mat5: 19>=8 -> 11 mat6: 11>=5 -> 6 mat7: 6>=3 -> 3 mat8: 3>=2 -> 1 mat9: 1<5 stop -> Daedric(9)
-  assert.equal(randomMaterial(10, seq(0.999)), 9);
+  assert.equal(randomMaterialWithDaedric(10, seq(0.999)), 9);
+  // the same roll on a random piece: Daedric is the forge's, so it is Ebony
+  assert.equal(randomMaterial(10, seq(0.999)), 7);
+  assert.equal(randomArmorMaterialWithDaedric(10, seq(0.95, 0.999)), ARMOR_MATERIAL.PLATE_BASE + 9);
+  assert.equal(randomArmorMaterial(10, seq(0.95, 0.999)), ARMOR_MATERIAL.PLATE_BASE + 7);
   // armor: roll < 70 leather; 70-89 chain; >= 90 plate base + weapon material
   assert.equal(randomArmorMaterial(1, seq(0.50)), ARMOR_MATERIAL.Leather);
   assert.equal(randomArmorMaterial(1, seq(0.75)), ARMOR_MATERIAL.Chain);

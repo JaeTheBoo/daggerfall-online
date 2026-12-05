@@ -7,7 +7,7 @@
 // trophy's is (systems/revenant/revenantTrophy.js): a Legendary's record keeps its powers, not its name.
 //
 // Not a DFU member. Ledger A (ELITE-GATES).
-import { createWeapon, randomMaterial, WEAPONS_ENUM as W } from '../../combat/enemyEquipment.js';
+import { createWeapon, randomMaterialWithDaedric, WEAPONS_ENUM as W } from '../../combat/enemyEquipment.js';
 import { mintCondition, setItemFields } from '../item/itemTemplates.js';
 import { applyRarity } from '../loot/lootRarity.js';
 
@@ -37,7 +37,7 @@ export function egLordArm(lord, level, rolls) {
   const arm = EG_LORD_ARMS[lord];
   if (!arm) return null;
   const lv = Math.max(1, Math.floor(Number(level) || 1));
-  const material = Math.max(randomMaterial(lv, rolls), randomMaterial(lv, rolls));
+  const material = Math.max(randomMaterialWithDaedric(lv, rolls), randomMaterialWithDaedric(lv, rolls)); // a named piece may be Daedric
   const item = mintCondition(setItemFields({ group: 'Weapons', ...createWeapon(arm.template, material, rolls) }));
   if (!item) return null;
   applyRarity(item, 'legendary', rolls);

@@ -57,7 +57,7 @@
 import { modSetting } from './modSettings.js';
 import { liveStat } from './statMods.js';
 import { registerFormulaOverride, dice100 } from '../combat/formulas.js';
-import { createWeapon } from '../combat/enemyEquipment.js';
+import { createWeapon, withoutDaedric } from '../combat/enemyEquipment.js';
 import { createRandomArmor } from './loot/loot.js';
 import { mintCondition, setItemFields } from './item/itemTemplates.js'; // MAC-N1: SetItem's name + value, the one export
 import { registerEnemyDeathHandler } from '../scenes/corpseMarker.js';
@@ -286,7 +286,7 @@ export function unleveledGoldLootPiles(
  *  ApplyWeaponMaterial(material), condition 30-75% of its own max,
  *  AddItem(Back). */
 function dropWeapon(loot, material, rolls) {
-  const item = createWeapon(rangeInt(113, 131, rolls), material, rolls);
+  const item = createWeapon(rangeInt(113, 131, rolls), withoutDaedric(material), rolls); // a departure from AddDaedric: Daedric gear is made at the forge, so a Daedra's metal or a switch to Daedric drops Ebony
   item.currentCondition = int(F(rangeFloat(0.3, 0.75, rolls) * F(item.maxCondition ?? 0)));
   item.foundCondition = item.currentCondition; // ASF-DEATH: SELL-AS-FOUND's mark (tradeModes.js saleConditionPercentage)
   loot.push(item);
@@ -298,7 +298,9 @@ function dropWeapon(loot, material, rolls) {
  *  condition 30-75% of the RANDOM piece's maxCondition. */
 function dropArmor(loot, material, rolls) {
   const random = mintCondition(named(createRandomArmor(playerLevel(), rolls)));
-  const item = mintCondition(named({ group: 'Armor', templateIndex: random.templateIndex, material, variant: 0 }));
+  const item = mintCondition(
+    named({ group: 'Armor', templateIndex: random.templateIndex, material: withoutDaedric(material), variant: 0 }), // Daedric plate drops Ebony, as the weapon does
+  );
   item.currentCondition = int(F(rangeFloat(0.3, 0.75, rolls) * F(random.maxCondition ?? 0)));
   // AUDIT SUGGESTIONS-1019 L1-2: never over the piece's own maximum - the ramp's middle metal can be lighter plate than
   // the random piece the condition was read off (1.1.2's bug for bug had always made it the heavier)
@@ -324,15 +326,6 @@ function rampedMetal(top, level, rolls) {
   if (level >= METAL_RAMP_FULL || rangeInt(0, METAL_RAMP_FULL, rolls) < level) return top;
   return materialSwitch(rampMetal(level), matSwitchList()); // AUDIT SUGGESTIONS-1019 L1-4: through the Mods pane's switches, as the mod's own metals go
 }
-// DAEDRIC-RARE (FIELD FEEDBACK 2026-10-31; Sammy, Discord #feature-feedback: "Daedric is way too common, I think it
-// should drop but very rarely"): A DEPARTURE from AddDaedric past METAL-RAMP, which made every granted drop Daedric from
-// level 20 up. A granted drop that would be Daedric is Daedric on DAEDRIC_KEEP of its draws, at any level, and Ebony on
-// the rest - one draw more on the drop's own stream, after the ramp's. Whether a Daedra drops at all stays the mod's.
-export const DAEDRIC_KEEP = 0.1;
-/** The metal a granted Daedra drop keeps: Daedric on a draw under DAEDRIC_KEEP, else Ebony through the Mods pane's
- *  switch, as the ramp's metals go; any other metal as it came, no draw. */
-const daedricKept = (metal, rolls) =>
-  metal !== 9 || rolls() < DAEDRIC_KEEP ? metal : materialSwitch(7, matSwitchList());
 /** AddDaedric: the Lord over 70, the Seducer over 75 (always a weapon),
  *  the Fire and Frost Daedra and the Daedroth over 80. */
 export function addDaedric(loot, enemyId, rolls, level = playerLevel()) {
@@ -343,9 +336,9 @@ export function addDaedric(loot, enemyId, rolls, level = playerLevel()) {
     ((enemyId === 26 || enemyId === 25) && num > 80) ||
     (enemyId === 27 && num > 80);
   if (!flag) return null;
-  const metal = daedricKept(rampedMetal(9, level, rolls), rolls); // METAL-RAMP, then DAEDRIC-RARE
+  const metal = rampedMetal(9, level, rolls); // METAL-RAMP
   if (rangeInt(0, 100, rolls) > 50 || enemyId === 29) return dropWeapon(loot, metal, rolls);
-  return dropArmor(loot, 0x0200 + metal, rolls); // plate of the metal: 521 Daedric
+  return dropArmor(loot, 0x0200 + metal, rolls); // plate of the metal, Daedric stepped down to Ebony
 }
 /** AddOrcish: the Warlord over 80, the Shaman over 90, the Sergeant over 95, the Orc over 98. */
 export function addOrcish(loot, enemyId, rolls, level = playerLevel()) {

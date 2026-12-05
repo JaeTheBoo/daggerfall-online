@@ -1,0 +1,111 @@
+[
+  {
+    "name": "DAEDRIC-FORGED-random-weapon-unclamped",
+    "file": "src/combat/enemyEquipment.js",
+    "old": "  return withoutDaedric(randomMaterialWithDaedric(playerLevel, rolls));",
+    "new": "  return randomMaterialWithDaedric(playerLevel, rolls);",
+    "tests": [
+      "test/systems/daedricforged.test.js",
+      "test/combat/enemyequipment.test.js",
+      "test/server/road_law.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-random-armour-unclamped",
+    "file": "src/combat/enemyEquipment.js",
+    "old": "  return withoutDaedric(randomArmorMaterialWithDaedric(playerLevel, rolls));",
+    "new": "  return randomArmorMaterialWithDaedric(playerLevel, rolls);",
+    "tests": [
+      "test/systems/daedricforged.test.js",
+      "test/combat/enemyequipment.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-step-down-to-orcish",
+    "file": "src/combat/enemyEquipment.js",
+    "old": "  if (material === WEAPON_MATERIALS.Daedric) return WEAPON_MATERIALS.Ebony;",
+    "new": "  if (material === WEAPON_MATERIALS.Daedric) return WEAPON_MATERIALS.Orcish;",
+    "tests": [
+      "test/systems/daedricforged.test.js",
+      "test/combat/enemyequipment.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-plate-left-daedric",
+    "file": "src/combat/enemyEquipment.js",
+    "old": "    return ARMOR_MATERIAL.PLATE_BASE + WEAPON_MATERIALS.Ebony;",
+    "new": "    return material;",
+    "tests": [
+      "test/systems/daedricforged.test.js",
+      "test/combat/enemyequipment.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-death-weapon-minted-daedric",
+    "file": "src/systems/unleveledLoot.js",
+    "old": "  const item = createWeapon(rangeInt(113, 131, rolls), withoutDaedric(material), rolls);",
+    "new": "  const item = createWeapon(rangeInt(113, 131, rolls), material, rolls);",
+    "tests": [
+      "test/systems/daedricforged.test.js",
+      "test/systems/unleveledLoot.test.js",
+      "test/systems/fb1019b_deathdropfound.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-death-armour-minted-daedric",
+    "file": "src/systems/unleveledLoot.js",
+    "old": "material: withoutDaedric(material), variant: 0",
+    "new": "material, variant: 0",
+    "tests": [
+      "test/systems/daedricforged.test.js",
+      "test/systems/unleveledLoot.test.js",
+      "test/systems/fb1019b_metalramp.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-drop-rate-moved",
+    "file": "src/systems/unleveledLoot.js",
+    "old": "    (enemyId === 31 && num > 70) ||",
+    "new": "    (enemyId === 31 && num > 80) ||",
+    "tests": [
+      "test/systems/daedricforged.test.js"
+    ],
+    "note": "The mod's own rate is not this rule's to move: the measured share pins it."
+  },
+  {
+    "name": "DAEDRIC-FORGED-abyss-weapon-raised-to-daedric",
+    "file": "src/systems/loot/abyssLoot.js",
+    "old": "    remintWeapon: (ti, m) => (raisable(m) ? weaponOfMaterial(ti, m) : null),",
+    "new": "    remintWeapon: (ti, m) => weaponOfMaterial(ti, m),",
+    "tests": [
+      "test/systems/daedricforged.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-abyss-armour-raised-to-daedric",
+    "file": "src/systems/loot/abyssLoot.js",
+    "old": "    remintArmor: (ti, m, v) => (raisable(m) ? armorOfMaterial(ti, m, v) : null),",
+    "new": "    remintArmor: (ti, m, v) => armorOfMaterial(ti, m, v),",
+    "tests": [
+      "test/systems/daedricforged.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-named-piece-clamped",
+    "file": "src/systems/eliteGates/egLordArms.js",
+    "old": "import { createWeapon, randomMaterialWithDaedric, WEAPONS_ENUM as W } from '../../combat/enemyEquipment.js';",
+    "new": "import { createWeapon, randomMaterial as randomMaterialWithDaedric, WEAPONS_ENUM as W } from '../../combat/enemyEquipment.js';",
+    "tests": [
+      "test/systems/daedricforged.test.js"
+    ]
+  },
+  {
+    "name": "DAEDRIC-FORGED-caravan-counter-takes-daedric",
+    "file": "src/net/realm/roadLaw.js",
+    "old": "    most = Math.max(most, withoutDaedric(materialRung(Math.max(0, Math.min(256, levelLift + roll)))));",
+    "new": "    most = Math.max(most, materialRung(Math.max(0, Math.min(256, levelLift + roll))));",
+    "tests": [
+      "test/server/road_law.test.js"
+    ]
+  }
+]
