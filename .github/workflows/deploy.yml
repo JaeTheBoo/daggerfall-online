@@ -449,9 +449,9 @@ jobs:
 
   # The Release Notes post in #release-notes (tools/releaseNotesPost.mjs), once the box and, when the client moved, the
   # site are live: which of the relay, the server and the client players now run new, then the player notes of each pull
-  # request since the last run whose post passed. The bot's token finds the channel and its webhook, so the token reaches
-  # that one step alone. A post that fails never fails the deploy, so the desktop release still follows, and the next
-  # run's post carries its merges.
+  # request since the last run whose post passed. It posts through the channel's webhook, the RELEASE_NOTES_WEBHOOK
+  # secret, and posts nothing while that is unset. A post that fails never fails the deploy, so the desktop release
+  # still follows, and the next run's post carries its merges.
   announce:
     needs: [main, parts, box, deploy]
     if: ${{ !cancelled() && needs.box.result == 'success' && (needs.deploy.result == 'success' || (needs.deploy.result == 'skipped' && needs.parts.outputs.client != 'true')) }}
@@ -485,5 +485,5 @@ jobs:
       - name: Post the release notes
         env:
           GH_TOKEN: ${{ github.token }}
-          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
+          RELEASE_NOTES_WEBHOOK: ${{ secrets.RELEASE_NOTES_WEBHOOK }}
         run: node tools/releaseNotesPost.mjs

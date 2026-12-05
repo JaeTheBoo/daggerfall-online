@@ -1,8 +1,8 @@
 // The Release Notes post (tools/releaseNotesPost.mjs): after a deploy of main passes, Discord hears which parts players
 // now run new and the player notes the launcher shows. These hold which changed path names which part, the post's
-// words and how they are cut to Discord's length, where the last post is found, which channel and webhook it goes
-// through, how a message is sent, and when the deploy's job runs. A post must never fail the deploy, and a post that
-// passed must never be made again.
+// words and how they are cut to Discord's length, where the last post is found, how a message is sent through the
+// #release-notes webhook, and when the deploy's job runs. A post must never fail the deploy, and a post that passed
+// must never be made again.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -10,21 +10,17 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
-  INCOMING_WEBHOOK_TYPE,
   MESSAGES_MAX,
   NOTES_CUT_TEXT,
   POST_JOB,
-  RELEASE_NOTES_CHANNEL,
   RELEASE_NOTES_NAME,
   RETRY_WAIT_MAX_MILLISECONDS,
   RUNS_SEARCHED,
   SERVICE_SETTINGS,
-  botCaller,
   composePost,
   lastPostedCommit,
   partsUpdated,
   postMessages,
-  releaseNotesWebhook,
   sendMessages,
   serviceReach,
   splitPost,
@@ -33,7 +29,6 @@ import {
 import { partsOfPath } from '../../infra/realm/deployParts.mjs';
 import { commitFiles, patternTest } from '../../infra/realm/runningCode.mjs';
 import { composeReleaseNotes, NO_NOTES_TEXT, patchNotesOf } from '../../scripts/desktopRelease.mjs';
-import { DISCORD_USER_AGENT } from '../../server-account/src/discord.js';
 import { HERALD_CONTENT_MAX } from '../../src/net/herald/heraldCard.js';
 import { jobIf, jobNeeds, runsIf } from '../workflowIf.mjs';
 
@@ -239,106 +234,15 @@ test('a message Discord refuses stops the post with a reason, and the messages a
   assert.equal(busy.requests.length, 3, 'asked again until the tries run out');
 });
 
-test('the command posts nothing and passes without the bot\'s token', () => {
-  const unset = spawnSync(process.execPath, ['tools/releaseNotesPost.mjs'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    env: { ...process.env, DISCORD_BOT_TOKEN: '', GITHUB_REPOSITORY: 'owner/game' },
-  });
+test('the command posts nothing and passes without a webhook, and warns on a webhook that is not Discord\'s', () => {
+  const command = (webhook) =>
+    spawnSync(process.execPath, ['tools/releaseNotesPost.mjs'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, RELEASE_NOTES_WEBHOOK: webhook, GITHUB_REPOSITORY: 'owner/game' } });
+  const unset = command('');
   assert.equal(unset.status, 0, unset.stderr);
-  assert.equal(unset.stdout.trim(), 'DISCORD_BOT_TOKEN is not set: nothing posted');
-});
-
-// ── THE CHANNEL AND ITS WEBHOOK ─────────────────────────────────────
-
-/**
- * Discord as the bot sees it, made up for a case: `servers` each `{ id, name, channels }`, and each channel's webhooks
- * by its id. Every call is recorded; a path in `refused` answers 403.
- */
-function madeUpDiscord({ servers, webhooks = {}, refused = [] }) {
-  const calls = [];
-  const call = async (path, method = 'GET', body = undefined) => {
-    calls.push({ path, method, body });
-    const reply = (status, json) => ({ status, json, text: JSON.stringify(json) });
-    if (refused.includes(path)) return reply(403, { message: 'Missing Permissions' });
-    if (path.startsWith('/users/@me/guilds')) return reply(200, servers.map(({ id, name }) => ({ id, name })));
-    const serverChannels = /^\/guilds\/(\d+)\/channels$/.exec(path);
-    if (serverChannels) return reply(200, servers.find((server) => server.id === serverChannels[1]).channels);
-    const channelWebhooks = /^\/channels\/(\d+)\/webhooks$/.exec(path);
-    if (channelWebhooks && method === 'GET') return reply(200, webhooks[channelWebhooks[1]] ?? []);
-    if (channelWebhooks && method === 'POST') return reply(200, { id: '777000000000000001', type: 1, name: body.name, token: 'made-token' });
-    return reply(404, { message: 'Unknown' });
-  };
-  return { call, calls };
-}
-
-const TEXT = 0;
-const ANNOUNCEMENT = 5;
-const VOICE = 2;
-const releaseNotesChannel = (id, type = TEXT) => ({ id, name: RELEASE_NOTES_CHANNEL, type });
-
-test('the post goes to the one #release-notes text or announcement channel in the bot\'s servers, through its Release Notes webhook (mutants: another channel taken; a follower webhook used; the webhook made again)', async () => {
-  const discord = madeUpDiscord({
-    servers: [
-      { id: '100', name: 'Staff', channels: [{ id: '101', name: 'mod-queue', type: TEXT }, releaseNotesChannel('102', VOICE)] },
-      { id: '200', name: 'Daggerfall Online', channels: [{ id: '201', name: 'general', type: TEXT }, releaseNotesChannel('202', ANNOUNCEMENT)] },
-    ],
-    webhooks: {
-      202: [
-        { id: '300000000000000001', type: 2, name: RELEASE_NOTES_NAME },
-        { id: '300000000000000002', type: INCOMING_WEBHOOK_TYPE, name: 'Something else', token: 'other' },
-        { id: '300000000000000003', type: INCOMING_WEBHOOK_TYPE, name: RELEASE_NOTES_NAME, token: 'kept-token' },
-      ],
-    },
-  });
-  const found = await releaseNotesWebhook(discord.call);
-  assert.deepEqual(found, {
-    webhook: 'https://discord.com/api/webhooks/300000000000000003/kept-token',
-    webhookToken: 'kept-token',
-    where: '#release-notes in Daggerfall Online',
-    made: false,
-  });
-  assert.ok(!discord.calls.some((call) => call.method !== 'GET'), 'nothing made when the webhook is there');
-});
-
-test('the first post makes the Release Notes webhook in #release-notes', async () => {
-  const discord = madeUpDiscord({ servers: [{ id: '200', name: 'Daggerfall Online', channels: [releaseNotesChannel('202')] }] });
-  const found = await releaseNotesWebhook(discord.call);
-  assert.equal(found.made, true);
-  assert.equal(found.webhook, 'https://discord.com/api/webhooks/777000000000000001/made-token');
-  assert.deepEqual(discord.calls.at(-1), { path: '/channels/202/webhooks', method: 'POST', body: { name: RELEASE_NOTES_NAME } });
-});
-
-test('no #release-notes, two of them, or a bot without Manage Webhooks there stops the post and says why', async () => {
-  const none = madeUpDiscord({ servers: [{ id: '200', name: 'Daggerfall Online', channels: [{ id: '201', name: 'general', type: TEXT }] }] });
-  await assert.rejects(releaseNotesWebhook(none.call), /the bot is in no server with a text channel named #release-notes/);
-  const two = madeUpDiscord({
-    servers: [
-      { id: '100', name: 'Staff', channels: [releaseNotesChannel('102')] },
-      { id: '200', name: 'Daggerfall Online', channels: [releaseNotesChannel('202')] },
-    ],
-  });
-  await assert.rejects(releaseNotesWebhook(two.call), /more than one place the bot sees, so none is chosen: Staff \(102\), Daggerfall Online \(202\)/);
-  const refused = madeUpDiscord({ servers: [{ id: '200', name: 'Daggerfall Online', channels: [releaseNotesChannel('202')] }], refused: ['/channels/202/webhooks'] });
-  await assert.rejects(releaseNotesWebhook(refused.call), /Give the bot's role View Channel and Manage Webhooks in #release-notes/);
-});
-
-test('the bot calls Discord with its token in the header alone, as the bot\'s own client, and a body as JSON', async () => {
-  const requests = [];
-  const send = async (url, init) => {
-    requests.push({ url, ...init });
-    return { status: 200, text: async () => '{"id":"1"}' };
-  };
-  const call = botCaller('the-bot-token', send);
-  assert.deepEqual(await call('/users/@me/guilds?limit=200'), { status: 200, json: { id: '1' }, text: '{"id":"1"}' });
-  await call('/channels/202/webhooks', 'POST', { name: RELEASE_NOTES_NAME });
-  assert.equal(requests[0].url, 'https://discord.com/api/v10/users/@me/guilds?limit=200');
-  assert.equal(requests[0].method, 'GET');
-  assert.deepEqual(requests[0].headers, { authorization: 'Bot the-bot-token', 'user-agent': DISCORD_USER_AGENT });
-  assert.equal(requests[0].body, undefined);
-  assert.equal(requests[1].headers['content-type'], 'application/json');
-  assert.equal(requests[1].body, JSON.stringify({ name: RELEASE_NOTES_NAME }));
-  assert.ok(requests.every((request) => !request.url.includes('the-bot-token') && request.signal instanceof AbortSignal));
+  assert.equal(unset.stdout.trim(), 'RELEASE_NOTES_WEBHOOK is not set: nothing posted');
+  const elsewhere = command('https://example.com/a-hook');
+  assert.equal(elsewhere.status, 0, elsewhere.stderr);
+  assert.equal(elsewhere.stdout.trim(), '::warning::RELEASE_NOTES_WEBHOOK is not a Discord webhook URL: nothing posted');
 });
 
 // ── DEPLOY.YML ──────────────────────────────────────────────────────
@@ -353,7 +257,7 @@ test('deploy.yml: the post runs once the box and, when the client moved, the sit
   assert.ok(job.includes('      pull-requests: read'), 'the notes');
   assert.ok(!/: write\b/.test(job), 'nothing written');
   assert.match(job, /ref: \$\{\{ needs\.main\.outputs\.sha \}\}\n {10}fetch-depth: 0 /, 'the pinned commit, with the history to compare it with');
-  assert.ok(job.includes('        env:\n          GH_TOKEN: ${{ github.token }}\n          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}\n        run: node tools/releaseNotesPost.mjs\n'), 'the bot\'s token reaches the post\'s step alone');
+  assert.ok(job.includes('        env:\n          GH_TOKEN: ${{ github.token }}\n          RELEASE_NOTES_WEBHOOK: ${{ secrets.RELEASE_NOTES_WEBHOOK }}\n        run: node tools/releaseNotesPost.mjs\n'), 'the webhook reaches the post\'s step alone');
   assert.equal(job.split('secrets.').length, 2, 'and no other secret');
   assert.ok(job.includes('        run: node tools/releaseNotesPost.mjs\n'));
   const posts = ({ box = passed, deploy = passed, client = 'true', cancelled = false } = {}) =>

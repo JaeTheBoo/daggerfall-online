@@ -189,9 +189,9 @@ as "Release Notes" (`tools/releaseNotesPost.mjs`). Its first line names the part
 Client. Relay is the relay service, and Server the account service or the game server, when their files or settings
 changed (`runningCode.mjs`). Client is the deploy's own client part. Then come the patch notes of each pull request
 merged since the last run whose post passed, as the launcher shows them. A deploy that moves none of the three posts
-nothing. With `DISCORD_BOT_TOKEN`, the bot finds the channel by name and makes the webhook there the first time. Its
-role needs View Channel and Manage Webhooks in that channel. A failed post never fails the deploy, and the next post
-carries its merges. `--print` shows a post and sends nothing.
+nothing. It posts through the channel's webhook, kept in the `RELEASE_NOTES_WEBHOOK` secret, and posts nothing
+without it. A failed post never fails the deploy, and the next post carries its merges. `--print` shows a post and
+sends nothing.
 
 ### The relay
 

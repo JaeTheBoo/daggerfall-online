@@ -1,11 +1,10 @@
 #!/usr/bin/env node
-// The Release Notes post: once a deploy of main passes, a webhook in #release-notes posts as "Release Notes". Its first
-// line says which parts players now run new (the relay, the server, the client), then come the player notes of each
-// pull request the deploy brought, as the launcher's news shows them (scripts/desktopRelease.mjs patchNotesOf). A post
-// covers every merge since the last deploy run whose post passed, so a run that failed or stopped before its post
-// leaves its merges to the next post, and a post that passed is never made again. The bot finds the channel by its name
-// and makes the webhook there the first time, so nobody makes it by hand.
-//   node tools/releaseNotesPost.mjs                    posts what HEAD brings (DISCORD_BOT_TOKEN; gh reads GitHub)
+// The Release Notes post: once a deploy of main passes, the #release-notes channel's webhook posts as "Release Notes".
+// Its first line says which parts players now run new (the relay, the server, the client), then come the player notes
+// of each pull request the deploy brought, as the launcher's news shows them (scripts/desktopRelease.mjs
+// patchNotesOf). A post covers every merge since the last deploy run whose post passed, so a run that failed or stopped
+// before its post leaves its merges to the next post, and a post that passed is never made again.
+//   node tools/releaseNotesPost.mjs                    posts what HEAD brings (RELEASE_NOTES_WEBHOOK; gh reads GitHub)
 //   node tools/releaseNotesPost.mjs --print [<from>]   prints the messages instead; <from> stands in for the last post
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -13,22 +12,10 @@ import { isMain } from './lib/isMain.mjs';
 import { knownCommit, partModules, partsMoved, pathsChangedSince } from '../infra/realm/deployParts.mjs';
 import { EVERY_SERVICE_READS, SERVICES, commitFiles, patternTest, serviceFingerprint } from '../infra/realm/runningCode.mjs';
 import { composeReleaseNotes, githubApi, pullRequestNotesSince } from '../scripts/desktopRelease.mjs';
-import { DISCORD_USER_AGENT } from '../server-account/src/discord.js';
 import { HERALD_CONTENT_MAX, heraldWebhook } from '../src/net/herald/heraldCard.js';
 
 /** The name the webhook posts under, whatever the webhook itself is called in Discord. */
 export const RELEASE_NOTES_NAME = 'Release Notes';
-
-/** The channel the post goes to, by its name in Discord. */
-export const RELEASE_NOTES_CHANNEL = 'release-notes';
-
-/** The kinds of channel a webhook posts in: a text channel and an announcement channel. */
-export const POSTABLE_CHANNEL_TYPES = Object.freeze([0, 5]);
-
-/** A webhook that takes posts, as against one that follows another channel. */
-export const INCOMING_WEBHOOK_TYPE = 1;
-
-const DISCORD_API = 'https://discord.com/api/v10';
 
 /** The workflow whose runs deploy main, and the job in it that posts. */
 export const DEPLOY_WORKFLOW = 'deploy.yml';
@@ -249,73 +236,6 @@ export async function sendMessages(webhook, messages, { send = fetch, wait = pau
   }
 }
 
-/**
- * @typedef {(path: string, method?: string, body?: unknown) => Promise<{ status: number, json: any, text: string }>}
- *   BotCall one call to Discord's API as the bot
- */
-
-/**
- * Calls Discord's API as the bot. The token goes in the header alone, never in a path or a log line.
- * @param {string} botToken @param {typeof fetch} [send]
- * @returns {BotCall}
- */
-export function botCaller(botToken, send = fetch) {
-  return async (path, method = 'GET', body = undefined) => {
-    const headers = { authorization: `Bot ${botToken}`, 'user-agent': DISCORD_USER_AGENT };
-    const response = await send(`${DISCORD_API}${path}`, {
-      method,
-      headers: body === undefined ? headers : { ...headers, 'content-type': 'application/json' },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
-    });
-    const text = await response.text();
-    let json = null;
-    try {
-      json = text ? JSON.parse(text) : null;
-    } catch {
-      json = null;
-    }
-    return { status: response.status, json, text };
-  };
-}
-
-/**
- * The webhook the post goes through: the "Release Notes" webhook of the one #release-notes channel in the bot's
- * servers, made there when the channel has none. The bot needs View Channel and Manage Webhooks in that channel.
- * @param {BotCall} call
- * @returns {Promise<{ webhook: string, webhookToken: string, where: string, made: boolean }>}
- */
-export async function releaseNotesWebhook(call) {
-  const answer = async (what, path, method = 'GET', body = undefined) => {
-    const reply = await call(path, method, body);
-    if (reply.status === 403) {
-      throw new Error(`${what}: Discord refused it (403). Give the bot's role View Channel and Manage Webhooks in #${RELEASE_NOTES_CHANNEL}`);
-    }
-    if (reply.status < 200 || reply.status >= 300) throw new Error(`${what}: Discord said ${reply.status}: ${reply.text.slice(0, 300)}`);
-    return reply.json;
-  };
-  const found = [];
-  for (const server of (await answer("reading the bot's servers", '/users/@me/guilds?limit=200')) ?? []) {
-    for (const channel of (await answer(`reading the channels of ${server.name}`, `/guilds/${server.id}/channels`)) ?? []) {
-      if (channel.name === RELEASE_NOTES_CHANNEL && POSTABLE_CHANNEL_TYPES.includes(channel.type)) found.push({ channel, server });
-    }
-  }
-  if (found.length === 0) throw new Error(`the bot is in no server with a text channel named #${RELEASE_NOTES_CHANNEL}`);
-  if (found.length > 1) {
-    const places = found.map(({ channel, server }) => `${server.name} (${channel.id})`).join(', ');
-    throw new Error(`#${RELEASE_NOTES_CHANNEL} is in more than one place the bot sees, so none is chosen: ${places}`);
-  }
-  const [{ channel, server }] = found;
-  const where = `#${RELEASE_NOTES_CHANNEL} in ${server.name}`;
-  const webhooks = (await answer(`reading the webhooks of ${where}`, `/channels/${channel.id}/webhooks`)) ?? [];
-  let hook = webhooks.find((candidate) => candidate.type === INCOMING_WEBHOOK_TYPE && candidate.name === RELEASE_NOTES_NAME && candidate.token);
-  const made = !hook;
-  if (made) hook = await answer(`making the ${RELEASE_NOTES_NAME} webhook in ${where}`, `/channels/${channel.id}/webhooks`, 'POST', { name: RELEASE_NOTES_NAME });
-  const webhook = heraldWebhook(`https://discord.com/api/webhooks/${hook?.id}/${hook?.token}`);
-  if (!webhook) throw new Error(`Discord named no webhook the post can use in ${where}`);
-  return { webhook, webhookToken: hook.token, where, made };
-}
-
 /** A file's text from the checkout in the working folder, or null. @param {string} file */
 const readCheckout = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null);
 
@@ -328,9 +248,10 @@ function repositoryName() {
 /** @param {string[]} argv */
 async function main(argv) {
   const printOnly = argv[0] === '--print';
-  const botToken = process.env.DISCORD_BOT_TOKEN ?? '';
-  if (!printOnly && !botToken) {
-    console.log('DISCORD_BOT_TOKEN is not set: nothing posted');
+  const webhookSetting = process.env.RELEASE_NOTES_WEBHOOK ?? '';
+  const webhook = heraldWebhook(webhookSetting);
+  if (!printOnly && !webhook) {
+    console.log(webhookSetting ? '::warning::RELEASE_NOTES_WEBHOOK is not a Discord webhook URL: nothing posted' : 'RELEASE_NOTES_WEBHOOK is not set: nothing posted');
     return 0;
   }
   const repository = repositoryName();
@@ -360,12 +281,8 @@ async function main(argv) {
     console.log(messages.join('\n\n----- the next message -----\n\n'));
     return 0;
   }
-  const { webhook, webhookToken, where, made } = await releaseNotesWebhook(botCaller(botToken));
-  // the webhook's token posts in the channel as the token does: never in the run's log
-  if (process.env.GITHUB_ACTIONS === 'true') console.log(`::add-mask::${webhookToken}`);
-  console.log(made ? `made the ${RELEASE_NOTES_NAME} webhook in ${where}` : `the ${RELEASE_NOTES_NAME} webhook in ${where}`);
   await sendMessages(webhook, messages);
-  console.log(`posted ${messages.length} message${messages.length === 1 ? '' : 's'} as ${RELEASE_NOTES_NAME} in ${where}`);
+  console.log(`posted ${messages.length} message${messages.length === 1 ? '' : 's'} as ${RELEASE_NOTES_NAME}`);
   return 0;
 }
 
