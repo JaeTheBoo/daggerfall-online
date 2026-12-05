@@ -71,6 +71,7 @@ import { staffDiscordDoor, STAFF_DISCORD_ROUTES } from './staffDiscordDoor.js'; 
 import { claudeHandle } from './claudeStaff.js';
 import { staffFreeze, FREEZE_ROUTES, FREEZE_STATUS } from './staffFreeze.js';   // STAFF-PANEL5-FREEZE
 import { staffSettlement, SETTLEMENT_ROUTES } from './staffSettlement.js';
+import { staffBestiary, BESTIARY_ROUTES } from './staffBestiary.js';
 import { discordLoginOf, discordGate, STAFF_DISCORD_FRESH_S } from './discordLogin.js';
 import { staffDoorAccess, staffGrantOpens, actAsGranted, answerForGrants } from './staffAccess.js';
 
@@ -151,7 +152,7 @@ export const STAFF_READ_ROUTES = Object.freeze(new Set([
   '/v1/staff/census/jumps', '/v1/staff/contested', '/v1/staff/contested/piece', '/v1/staff/econ/stream', '/v1/staff/econ/harvests',
   '/v1/staff/econ/economy', '/v1/staff/econ/guilds', '/v1/staff/econ/shop', '/v1/staff/messages', '/v1/staff/events', '/v1/staff/net',
   '/v1/staff/monsters', '/v1/staff/reactions', '/v1/staff/claude/list', '/v1/staff/claude/digest', '/v1/staff/order-key/list',
-  '/v1/staff/freezes', '/v1/staff/chat', '/v1/staff/chats', '/v1/staff/settlement/find', '/v1/staff/settlement',
+  '/v1/staff/freezes', '/v1/staff/chat', '/v1/staff/chats', '/v1/staff/settlement/find', '/v1/staff/settlement', '/v1/staff/bestiary',
 ]));
 /** The doors that only show their act until it is sent with `confirm: true`. */
 const STAFF_PREVIEW_ROUTES = Object.freeze(new Set(['/v1/staff/rollback', '/v1/staff/item/purge-dupes', '/v1/staff/item/take',
@@ -641,6 +642,7 @@ export async function staffDispatch(ctx, env, path, body, who) {
   if (CLAUDE_ROUTES.includes(path)) return staffClaude(ctx, env, path, body, who, audit);   // Claude: Admins read, CLAUDE_ORDER_HANDLES decide
   if (FREEZE_ROUTES.includes(path)) return staffFreeze(ctx, env, path, body, who, audit);   // STAFF-PANEL5-FREEZE: freeze (Admins) and the staff chat (both)
   if (SETTLEMENT_ROUTES.includes(path)) return staffSettlement(ctx, env, path, body, who, audit);   // the staff page's Settlements: Admins'
+  if (BESTIARY_ROUTES.includes(path)) return staffBestiary();   // the Bestiary's numbers, as the build measured them
 
   // ═══ THE ADMINS' DOORS: THE PANEL'S MODERATORS ═══
   // /v1/staff/mods lists them; /v1/staff/mod/remove { handle } takes one away. No door adds one: Moderators are to come

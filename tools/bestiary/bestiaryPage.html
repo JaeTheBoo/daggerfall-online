@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bestiary (local build)</title>
+<link rel="stylesheet" href="/staff/app/staff.css">
+</head>
+<body>
+<header class="bar">
+  <h1>Daggerfall Online Bestiary</h1>
+  <span class="grow"></span>
+  <span class="badge mock" title="The build's file on this machine, with no sign-in.">LOCAL BUILD</span>
+</header>
+<main id="bestiary"><p class="quiet">Loading the bestiary.</p></main>
+<script type="module">
+  // The staff site's Bestiary view, on the build's file and the sprites tools/bestiary/bestiaryPage.mjs serves.
+  import { createBestiaryView } from '/staff/app/bestiaryTab.js';
+
+  const root = document.getElementById('bestiary');
+  const answer = await fetch('/bestiary-dev/data.json');
+  if (!answer.ok) {
+    root.textContent = 'There is no bestiary file yet. Run npm run bestiary:build.';
+  } else {
+    const view = createBestiaryView({
+      data: await answer.json(),
+      readFile: async (name) => {
+        const file = await fetch(`/bestiary-dev/arena2/${name}`);
+        return file.ok ? file.arrayBuffer() : null;
+      },
+      pickFiles: null,
+      artBase: '/',
+    });
+    root.replaceChildren(view.el);
+    view.start();
+  }
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@
 /** Every grant there is: the tabs, the Characters tab's cards, a character's page and the acts there, one each. */
 export const STAFF_GRANTS = Object.freeze([
   // the tabs; `characters` is its list and the basic record: owner, last online, playing, location, level, created
-  'metrics', 'events', 'characters', 'reports', 'settlements', 'create-item', 'audit', 'settings',
+  'metrics', 'events', 'characters', 'reports', 'settlements', 'create-item', 'audit', 'settings', 'bestiary',
   // the Characters tab's cards; Watch and Stop watching come with `watchlist`, as they change only the member's list
   'world-chat', 'red-line', 'watchlist', 'struck', 'banned',
   // a character's page; `full-record` is every other fact, and `items` holds Hold, Release and Revoke

@@ -88,6 +88,7 @@ const DOOR_GRANTS = Object.freeze({
   '/v1/staff/audit': 'audit',
   '/v1/staff/config': 'settings',
   '/v1/staff/config/set': 'settings',
+  '/v1/staff/bestiary': 'bestiary',
 });
 
 /**
