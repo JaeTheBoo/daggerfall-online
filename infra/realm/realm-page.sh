@@ -122,7 +122,8 @@ CADDY_BEFORE=$(caddy_said)
 mkdir -p /etc/caddy/sites
 # The staff tools stand on a site of their own, so no script of the game's pages runs beside them or reads what they
 # keep. The staff site runs only its own scripts, talks to itself and the realm's account service alone, and is never
-# shown inside another page. The staff page is its root; it serves that and the build's shared files, nothing else.
+# shown inside another page. The staff page is its root; it serves that, the build's shared files and the Enemy
+# Expansion art its Bestiary draws (public/art), nothing else.
 STAFF_SITE=$STAFF_HOST
 STAFF_POLICY="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://$ACCOUNTS_HOST; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 # A name that only sends a browser on to the page, such as live's www, keeps the path it was asked.
@@ -163,7 +164,7 @@ $STAFF_SITE {
 	header @page Cache-Control no-cache
 	rewrite / /staff/index.html
 	rewrite /realm.js /staff/realm.js
-	@served path /staff/index.html /staff/realm.js /assets/*
+	@served path /staff/index.html /staff/realm.js /assets/* /art/daggerfall-enemy-expansion/* /art/daggerfall-enemy-expansion-repainted/*
 	handle @served {
 		root * $WWW
 		encode zstd gzip
