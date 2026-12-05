@@ -184,6 +184,15 @@ points the bot's application there and writes its commands, as Cloudflare's depl
 (`tools/discordModCommands.mjs --setup`). `realm-stack.sh` runs it after each live deploy. Discord asks the service
 before it keeps the address, so it is refused until live's names point at the box. Then run it by hand once.
 
+**The Release Notes post.** After a deploy of main passes, the `announce` job of `deploy.yml` posts in #release-notes
+as "Release Notes" (`tools/releaseNotesPost.mjs`). Its first line names the parts players now run new: Relay, Server,
+Client. Relay is the relay service, and Server the account service or the game server, when their files or settings
+changed (`runningCode.mjs`). Client is the deploy's own client part. Then come the patch notes of each pull request
+merged since the last run whose post passed, as the launcher shows them. A deploy that moves none of the three posts
+nothing. With `DISCORD_BOT_TOKEN`, the bot finds the channel by name and makes the webhook there the first time. Its
+role needs View Channel and Manage Webhooks in that channel. A failed post never fails the deploy, and the next post
+carries its merges. `--print` shows a post and sends nothing.
+
 ### The relay
 
 **Processes.** The relay runs as `RELAY_PROCS` production `workerd serve` processes, one systemd unit each
