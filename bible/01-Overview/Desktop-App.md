@@ -77,7 +77,8 @@ which the updater compares. `scripts/buildTag.mjs` stamps it into `src/buildTag.
 by the owner, a member or a collaborator (`NOTES_AUTHORS`). A read that fails publishes nothing.
 `.github/workflows/release-notes.yml` runs when a merged pull request's description is edited, finds the first
 release whose tag holds the merge, and rewrites that release's notes (`renotes`). GitHub's generated list stays below.
-No patch-notes file may be committed (`PATCH_NOTES_PATH_RE`).
+No patch-notes file may be committed (`PATCH_NOTES_PATH_RE`). Each deploy of main also posts the notes it brings in
+Discord (Hosting.md, The Release Notes post).
 
 **The release host.** Installed copies read their releases from `JaeTheBoo/dfo-online-releases` by name
 (`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`, and `app/package.json`'s `publish`,

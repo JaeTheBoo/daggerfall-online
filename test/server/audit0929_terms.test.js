@@ -83,7 +83,9 @@ test('AUDIT PRE-MERGE 0929 T2: the site is published only once the account servi
   assert.match(yml, /account_version: \$\{\{ steps\.account\.outputs\.version \}\}/);
   assert.match(yml, /account_base: \$\{\{ steps\.account\.outputs\.base \}\}/);
   // the deploy job waits BEFORE it publishes
-  const deployJob = yml.slice(yml.indexOf('\n  deploy:\n'));
+  const deployStart = yml.indexOf('\n  deploy:\n');
+  const jobAfterDeploy = yml.slice(deployStart + 1).search(/\n {2}[\w-]+:\n/);
+  const deployJob = jobAfterDeploy < 0 ? yml.slice(deployStart) : yml.slice(deployStart, deployStart + 1 + jobAfterDeploy);
   const wait = deployJob.indexOf('- name: Wait for the account service to serve this build\'s version');
   assert.ok(wait > 0 && wait < deployJob.indexOf('actions/deploy-pages'), 'the site is published before the service is asked');
   assert.match(deployJob, /WANT: \$\{\{ needs\.site\.outputs\.account_version \}\}/);
@@ -121,7 +123,7 @@ ${upto ? `seq() { command seq 1 ${upto}; }\n` : ''}${loop}`;
   assert.ok(siteS > 0, 'the wait read');
   assert.match(yml, /\n {2}deploy:\n {4}needs: \[verify, site, box\]\n/, 'the box deployed the service first');
   assert.ok(siteS + 5 * 60 <= 360 * 60, `and leaves five minutes to publish inside GitHub's six-hour job ceiling (${siteS} s)`);
-  assert.doesNotMatch(yml.slice(yml.indexOf('\n  deploy:\n')), /timeout-minutes:\s*([0-9]|[0-9][0-9]|[0-2][0-9][0-9]|3[0-4][0-9])\n/, 'no job timeout shorter than the wait');
+  assert.doesNotMatch(deployJob, /timeout-minutes:\s*([0-9]|[0-9][0-9]|[0-2][0-9][0-9]|3[0-4][0-9])\n/, 'no job timeout shorter than the wait');
 });
 
 // ── THE SERVICE ─────────────────────────────────────────────────────

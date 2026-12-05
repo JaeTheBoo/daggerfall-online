@@ -1,4 +1,5 @@
-# The deploy of main, in order: the one verify, live's box, then the GitHub Pages site with its previews.
+# The deploy of main, in order: the one verify, live's box, the GitHub Pages site with its previews, then the Release
+# Notes post in Discord.
 #
 # Every job verifies, deploys or publishes ONE commit, main's head as the run began (the `main` job pins it), once
 # verify.yml's parallel jobs passed on it. Live's box takes the commit through its deploy door
@@ -445,3 +446,44 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The Release Notes post in #release-notes (tools/releaseNotesPost.mjs), once the box and, when the client moved, the
+  # site are live: which of the relay, the server and the client players now run new, then the player notes of each pull
+  # request since the last run whose post passed. It posts through the channel's webhook, the RELEASE_NOTES_WEBHOOK
+  # secret, and posts nothing while that is unset. A post that fails never fails the deploy, so the desktop release
+  # still follows, and the next run's post carries its merges.
+  announce:
+    needs: [main, parts, box, deploy]
+    if: ${{ !cancelled() && needs.box.result == 'success' && (needs.deploy.result == 'success' || (needs.deploy.result == 'skipped' && needs.parts.outputs.client != 'true')) }}
+    continue-on-error: true
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read   # the deploy runs, to find the last post
+      pull-requests: read   # the notes are the merged pull requests' own
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.main.outputs.sha }}
+          fetch-depth: 0   # the commit the last post covered, to compare with
+          filter: blob:none   # every commit and tree, but only this commit's files
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the import graph's parser; restored only, so a cache made here never stands in for the verify's own
+      - name: Cached dependencies
+        id: deps
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Install dependencies
+        if: steps.deps.outputs.cache-hit != 'true'
+        run: npm ci --no-audit --no-fund
+      - name: Post the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES_WEBHOOK: ${{ secrets.RELEASE_NOTES_WEBHOOK }}
+        run: node tools/releaseNotesPost.mjs

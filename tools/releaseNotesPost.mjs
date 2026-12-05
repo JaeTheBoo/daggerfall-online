@@ -1,0 +1,297 @@
+#!/usr/bin/env node
+// The Release Notes post: once a deploy of main passes, the #release-notes channel's webhook posts as "Release Notes".
+// Its first line says which parts players now run new (the relay, the server, the client), then come the player notes
+// of each pull request the deploy brought, as the launcher's news shows them (scripts/desktopRelease.mjs
+// patchNotesOf). A post covers every merge since the last deploy run whose post passed, so a run that failed or stopped
+// before its post leaves its merges to the next post, and a post that passed is never made again.
+//   node tools/releaseNotesPost.mjs                    posts what HEAD brings (RELEASE_NOTES_WEBHOOK; gh reads GitHub)
+//   node tools/releaseNotesPost.mjs --print [<from>]   prints the messages instead; <from> stands in for the last post
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { isMain } from './lib/isMain.mjs';
+import { knownCommit, partModules, partsMoved, pathsChangedSince } from '../infra/realm/deployParts.mjs';
+import { EVERY_SERVICE_READS, SERVICES, commitFiles, patternTest, serviceFingerprint } from '../infra/realm/runningCode.mjs';
+import { composeReleaseNotes, githubApi, pullRequestNotesSince } from '../scripts/desktopRelease.mjs';
+import { HERALD_CONTENT_MAX, heraldWebhook } from '../src/net/herald/heraldCard.js';
+
+/** The name the webhook posts under, whatever the webhook itself is called in Discord. */
+export const RELEASE_NOTES_NAME = 'Release Notes';
+
+/** The workflow whose runs deploy main, and the job in it that posts. */
+export const DEPLOY_WORKFLOW = 'deploy.yml';
+export const POST_JOB = 'announce';
+
+/** How many of the newest deploy runs are searched for the last post. */
+export const RUNS_SEARCHED = 30;
+
+/** The most messages one post sends. Past it, the notes are cut and the last message says so. */
+export const MESSAGES_MAX = 10;
+
+/** What the last message says when the notes were cut. */
+export const NOTES_CUT_TEXT = '_More notes did not fit in this post._';
+
+/**
+ * The settings file each service's realm config is made from (infra/realm/realmConfigs.mjs). The box restarts a
+ * service when its settings change, so a change to one of these updates that service.
+ */
+export const SERVICE_SETTINGS = Object.freeze({
+  relay: Object.freeze(['server/wrangler.toml']),
+  accounts: Object.freeze(['server-account/wrangler.toml']),
+  gs: Object.freeze([]),
+});
+
+/** The parts a post can name, in the order its first line names them, with the box's services behind each. */
+export const POST_PARTS = Object.freeze([
+  Object.freeze({ key: 'relay', name: 'Relay', services: Object.freeze(['relay']) }),
+  Object.freeze({ key: 'server', name: 'Server', services: Object.freeze(['accounts', 'gs']) }),
+  Object.freeze({ key: 'client', name: 'Client', services: Object.freeze([]) }),
+]);
+
+/**
+ * @typedef {{ files: Set<string>, dataTests: Array<(path: string) => boolean>, settings: readonly string[],
+ *   unknown: boolean }} ServiceReach what one service runs at a commit, and whether its imports could not be followed
+ */
+
+/**
+ * What each of the box's services runs at a commit (infra/realm/runningCode.mjs).
+ * @param {{ files: Map<string, string>, read: (file: string) => string | null }} commit what the commit holds, and a
+ *   file's text from the checkout (null when the checkout has no such file)
+ * @returns {Record<string, ServiceReach>}
+ */
+export function serviceReach(commit) {
+  /** @type {Record<string, ServiceReach>} */
+  const reach = {};
+  for (const [serviceName, service] of Object.entries(SERVICES)) {
+    const { held, missing, dynamic } = serviceFingerprint(service, commit);
+    reach[serviceName] = {
+      files: new Set([...held, ...missing]),
+      dataTests: service.data.map(patternTest),
+      settings: SERVICE_SETTINGS[serviceName] ?? [],
+      unknown: dynamic.length > 0,
+    };
+  }
+  return reach;
+}
+
+/**
+ * Whether a changed path updates one service: a file it runs or reads, a lock file, or its settings. A service whose
+ * imports cannot be followed moves with any change, as the box restarts it.
+ * @param {string} path @param {ServiceReach} reach
+ */
+export function pathUpdatesService(path, reach) {
+  return (
+    reach.unknown ||
+    reach.files.has(path) ||
+    reach.dataTests.some((matches) => matches(path)) ||
+    reach.settings.includes(path) ||
+    EVERY_SERVICE_READS.includes(path)
+  );
+}
+
+/**
+ * Which parts the changed paths update. The client is the deploy's own client part (infra/realm/deployParts.mjs). The
+ * relay and the server are the box's services whose files changed.
+ * @param {string[]} changedPaths
+ * @param {{ clientPaths: string[], services: Record<string, ServiceReach> }} reach the changed paths that move the
+ *   client, and what each service runs
+ * @returns {{ relay: boolean, server: boolean, client: boolean }}
+ */
+export function partsUpdated(changedPaths, { clientPaths, services }) {
+  const serviceMoved = (serviceName) => changedPaths.some((path) => pathUpdatesService(path, services[serviceName]));
+  const partMoved = (key) => POST_PARTS.find((part) => part.key === key).services.some(serviceMoved);
+  return { relay: partMoved('relay'), server: partMoved('server'), client: clientPaths.length > 0 };
+}
+
+/**
+ * The post's first line: the parts updated, in POST_PARTS order. '' when none was.
+ * @param {{ relay: boolean, server: boolean, client: boolean }} parts
+ */
+export function updatedLine(parts) {
+  const names = POST_PARTS.filter((part) => parts[part.key]).map((part) => part.name);
+  return names.length > 0 ? `**Updated:** ${names.join(', ')}` : '';
+}
+
+/**
+ * The whole post: the updated line, then each pull request's notes, or the release's "no notes" text.
+ * @param {{ relay: boolean, server: boolean, client: boolean }} parts @param {Array<{ text: string }>} notes
+ */
+export function composePost(parts, notes) {
+  const notesText = composeReleaseNotes(notes).trim();
+  const firstLine = updatedLine(parts);
+  return firstLine ? `${firstLine}\n\n${notesText}` : notesText;
+}
+
+/** Whether a block is headings alone, which reads with the block after it. @param {string} block */
+const onlyHeadings = (block) => block.split('\n').every((line) => /^ {0,3}#{1,6}(?:[ \t]|$)/.test(line));
+
+/**
+ * A long text cut into pieces of at most `maxLength` characters. It cuts between paragraphs where it can, then between
+ * lines, then inside a line. A heading stays with the paragraph after it.
+ * @param {string} text @param {number} [maxLength]
+ * @returns {string[]}
+ */
+export function splitPost(text, maxLength = HERALD_CONTENT_MAX) {
+  const blocks = [];
+  for (const block of text.replace(/\r\n?/g, '\n').trim().split(/\n{2,}/)) {
+    const previous = blocks.length - 1;
+    if (previous >= 0 && onlyHeadings(blocks[previous])) blocks[previous] = `${blocks[previous]}\n\n${block}`;
+    else blocks.push(block);
+  }
+  const pieces = [];
+  let current = '';
+  const add = (part, joiner) => {
+    if (current && current.length + joiner.length + part.length <= maxLength) {
+      current += joiner + part;
+      return;
+    }
+    if (current) pieces.push(current);
+    current = part;
+  };
+  for (const block of blocks) {
+    if (block.length <= maxLength) {
+      add(block, '\n\n');
+      continue;
+    }
+    // a block longer than a message starts one, so its heading never ends the message before
+    if (current) pieces.push(current);
+    current = '';
+    let joiner = '\n\n';
+    for (const line of block.split('\n')) {
+      for (let start = 0; start < Math.max(line.length, 1); start += maxLength) add(line.slice(start, start + maxLength), joiner);
+      joiner = '\n';
+    }
+  }
+  if (current) pieces.push(current);
+  return pieces;
+}
+
+/**
+ * The messages one post sends: at most MESSAGES_MAX, the last one saying so when the notes were cut.
+ * @param {string} text @param {number} [maxLength]
+ */
+export function postMessages(text, maxLength = HERALD_CONTENT_MAX) {
+  const pieces = splitPost(text, maxLength);
+  if (pieces.length <= MESSAGES_MAX) return pieces;
+  const kept = pieces.slice(0, MESSAGES_MAX);
+  const last = kept[MESSAGES_MAX - 1];
+  const room = maxLength - NOTES_CUT_TEXT.length - 2;
+  kept[MESSAGES_MAX - 1] = `${last.length > room ? last.slice(0, room) : last}\n\n${NOTES_CUT_TEXT}`;
+  return kept;
+}
+
+/**
+ * The commit the last post covered up to: the newest deploy run of main, other than this one, whose post job passed.
+ * With none among the newest RUNS_SEARCHED, the newest run that passed, as the deploy's own parts are measured.
+ * @param {{ api: (path: string) => any, repository: string, runId?: string }} where
+ * @returns {{ commit: string | null, said: string }}
+ */
+export function lastPostedCommit({ api, repository, runId = '' }) {
+  const listing = api(`repos/${repository}/actions/workflows/${DEPLOY_WORKFLOW}/runs?branch=main&per_page=${RUNS_SEARCHED}`);
+  const runs = (listing?.workflow_runs ?? []).filter((run) => String(run.id) !== String(runId) && run.status === 'completed');
+  for (const run of runs) {
+    const jobs = api(`repos/${repository}/actions/runs/${run.id}/jobs?per_page=100`)?.jobs ?? [];
+    if (jobs.some((job) => job.name === POST_JOB && job.conclusion === 'success')) {
+      return { commit: run.head_sha, said: `run ${run.id} posted last, at ${run.head_sha}` };
+    }
+  }
+  const passed = runs.find((run) => run.conclusion === 'success');
+  if (passed) return { commit: passed.head_sha, said: `no run of the newest ${RUNS_SEARCHED} posted: the newest run that passed, ${passed.id}, at ${passed.head_sha}` };
+  return { commit: null, said: `none of the newest ${RUNS_SEARCHED} deploy runs passed` };
+}
+
+/** How long one request to Discord may take, and the longest wait it may ask for before a message is asked again. */
+export const REQUEST_TIMEOUT_MILLISECONDS = 30_000;
+export const RETRY_WAIT_MAX_MILLISECONDS = 60_000;
+
+/** Waits `milliseconds`. @param {number} milliseconds */
+const pause = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+/**
+ * Sends each message through the webhook, in order. Discord's "too many requests" is waited out and asked again, up
+ * to `triesMax` times a message. Any other refusal or a request past its time throws, and the messages after it are
+ * not sent.
+ * @param {string} webhook a Discord webhook's URL (heraldWebhook)
+ * @param {string[]} messages
+ * @param {{ send?: typeof fetch, wait?: (milliseconds: number) => Promise<void>, triesMax?: number }} [options]
+ */
+export async function sendMessages(webhook, messages, { send = fetch, wait = pause, triesMax = 5 } = {}) {
+  for (const [index, content] of messages.entries()) {
+    for (let attempt = 1; ; attempt++) {
+      const response = await send(`${webhook}?wait=true`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ username: RELEASE_NOTES_NAME, content, allowed_mentions: { parse: [] } }),
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MILLISECONDS),
+      });
+      if (response.ok) break;
+      if (response.status === 429 && attempt < triesMax) {
+        const answer = await response.json().catch(() => ({}));
+        const askedMilliseconds = Math.ceil((Number(answer?.retry_after) || 1) * 1000);
+        await wait(Math.min(askedMilliseconds, RETRY_WAIT_MAX_MILLISECONDS));
+        continue;
+      }
+      const said = await response.text().catch(() => '');
+      throw new Error(`Discord refused message ${index + 1} of ${messages.length} (HTTP ${response.status}): ${said.slice(0, 300)}`);
+    }
+  }
+}
+
+/** A file's text from the checkout in the working folder, or null. @param {string} file */
+const readCheckout = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : null);
+
+/** The repository the pull requests and runs are read from: the workflow's own, or the checkout's on GitHub. */
+function repositoryName() {
+  if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
+  return execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner'], { encoding: 'utf8' }).trim();
+}
+
+/** @param {string[]} argv */
+async function main(argv) {
+  const printOnly = argv[0] === '--print';
+  const webhookSetting = process.env.RELEASE_NOTES_WEBHOOK ?? '';
+  const webhook = heraldWebhook(webhookSetting);
+  if (!printOnly && !webhook) {
+    console.log(webhookSetting ? '::warning::RELEASE_NOTES_WEBHOOK is not a Discord webhook URL: nothing posted' : 'RELEASE_NOTES_WEBHOOK is not set: nothing posted');
+    return 0;
+  }
+  const repository = repositoryName();
+  const last =
+    printOnly && argv[1] !== undefined
+      ? { commit: argv[1], said: `from ${argv[1]}, as given` }
+      : lastPostedCommit({ api: githubApi, repository, runId: process.env.GITHUB_RUN_ID });
+  console.log(last.said);
+  const from = knownCommit(last.commit ?? '');
+  if (from === null) {
+    console.log(`::warning::no commit this clone holds to measure from (${last.commit ?? 'none'}): nothing posted`);
+    return 0;
+  }
+  const changedPaths = pathsChangedSince(from);
+  const commit = { files: commitFiles(), read: readCheckout };
+  const parts = partsUpdated(changedPaths, {
+    clientPaths: partsMoved(changedPaths, partModules(commit)).client,
+    services: serviceReach(commit),
+  });
+  console.log(`since ${from}, ${changedPaths.length} files changed: ${updatedLine(parts) || 'no part players run'}`);
+  if (!updatedLine(parts)) {
+    console.log('nothing players run is new: nothing posted');
+    return 0;
+  }
+  const messages = postMessages(composePost(parts, pullRequestNotesSince(from, { repo: repository })));
+  if (printOnly) {
+    console.log(messages.join('\n\n----- the next message -----\n\n'));
+    return 0;
+  }
+  await sendMessages(webhook, messages);
+  console.log(`posted ${messages.length} message${messages.length === 1 ? '' : 's'} as ${RELEASE_NOTES_NAME}`);
+  return 0;
+}
+
+if (isMain(import.meta.url)) {
+  main(process.argv.slice(2)).then(
+    (code) => process.exit(code),
+    (error) => {
+      console.error(`::error::the release notes were not posted: ${error?.message ?? error}`);
+      process.exit(1);
+    },
+  );
+}
