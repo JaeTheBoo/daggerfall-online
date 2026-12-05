@@ -1277,8 +1277,8 @@
   {
     "name": "ROAD-17-the-metal-walk-moved",
     "file": "src/net/realm/roadLaw.js",
-    "old": "  let left = Math.max(0, Math.min(256, lm * (lm >= 0 ? 2 : 4) + 255));",
-    "new": "  let left = Math.max(0, Math.min(256, lm * (lm >= 0 ? 2 : 4) + 256));",
+    "old": "  for (let roll = 0; roll < 256; roll++)",
+    "new": "  for (let roll = 0; roll <= 256; roll++)",
     "tests": [
       "test/server/living_watched.test.js",
       "test/server/road_law.test.js"

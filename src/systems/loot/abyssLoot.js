@@ -7,8 +7,11 @@ import { addBonusMagicLoot, upgradeLoot } from '../../world/oceanHoles.js';
 import { createRegularMagicItem, getMagicItemTemplates, lootMatrix } from './loot.js';
 import { customItemClass } from '../roleplayRealismItems/rriItems.js';
 import { setItemFields, mintCondition } from '../item/itemTemplates.js';
-import { weaponOfMaterial, armorOfMaterial } from '../../combat/enemyEquipment.js';
+import { weaponOfMaterial, armorOfMaterial, withoutDaedric } from '../../combat/enemyEquipment.js';
 import { isEnchanted } from '../inventory.js';
+
+/** A material the abyss may raise a piece to: any but Daedric, which is made at the forge, so an Orcish piece stays. */
+const raisable = (material) => withoutDaedric(material) === material;
 
 /**
  * The abyss's upgrade of a list rolled from loot key `key`: AddBonusMagicLoot off the key's MI (CreateRandomMagicItem
@@ -22,9 +25,10 @@ export function upgradeAbyssLoot(key, items, worn, rolls, roller) {
     return t ? mintCondition(setItemFields(createRegularMagicItem(t, roller.level, roller.gender, rolls))) : null;
   }, rolls);
   upgradeLoot(worn.length ? [...new Set([...items, ...worn])] : items, {
-    remintWeapon: (ti, m) => weaponOfMaterial(ti, m),
+    // A departure from UpgradeLoot, which raises Orcish to Daedric: a remint refused leaves the piece as it was
+    remintWeapon: (ti, m) => (raisable(m) ? weaponOfMaterial(ti, m) : null),
     // ApplyArmorSettings: the variant kept
-    remintArmor: (ti, m, v) => armorOfMaterial(ti, m, v),
+    remintArmor: (ti, m, v) => (raisable(m) ? armorOfMaterial(ti, m, v) : null),
     // UpgradeLoot passes over a mod's own item class
     isCustom: (/** @type {any} */ it) => !!customItemClass(it.templateIndex),
     isEnchanted,

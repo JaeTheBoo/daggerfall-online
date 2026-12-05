@@ -27,7 +27,8 @@ flooded to its ceiling, stripped of its lights and filled with the deep's own fo
   start marker and a metre over the tallest mesh, and processes its foes. "You descend into <name>."
 - **Contents.** Flame foes (Fire Daedra, Fire Atronach, Dragonlings) are destroyed. Eligible class foes are replaced
   from the deep's undead; eligible monsters one in three. An aquatic quota of `ceil(living x 0.3)` is kept in floats.
-  Light fixtures and borrowed quest resources go. Loot is upgraded a material, and the fog and light darkened.
+  Light fixtures and borrowed quest resources go. Loot is upgraded a material, never to Daedric, and the fog and
+  light darkened.
 - **The way up.** Leaving by the entrance: "You rise from <name>.", back to the recorded world point. A respawn clears
   the abyss instead. The Recall binding and the save carry the abyss.
 - **Past the Bay.** The pit's hold is the world's grid (`pitPixelOk`), so pits stand in the Topal Bay, the Sea of
@@ -66,6 +67,8 @@ The mod's assembly is the reference. The port's departures, among them:
 - A pit past the Bay, and an abyss id of its own there.
 - Online the template walk asks no quest and reads only the game's own rows.
 - Online the quota is kept at the build alone: a rest's spawn never turns a living foe of the deep's.
+- The loot upgrade never makes a piece Daedric, which is made at the forge: an Orcish weapon or plate piece stays
+  Orcish (`abyssLoot.js` refuses the remint).
 
 ## Code and tests
 

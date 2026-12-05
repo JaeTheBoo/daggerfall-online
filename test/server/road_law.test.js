@@ -44,11 +44,13 @@ test('the escort\'s most is the page\'s pay at its longest: a merchant\'s whole 
 test('a caravan counter\'s tables are the shelf\'s: the purse, the potion\'s worth, the groups and the metals by level (mutants: a table moved)', () => {
   assert.equal(R.COUNTER_PURSE_MOST, CD.purseOf(20));
   assert.equal(R.COUNTER_POTION_WORTH, mintHealingPotion().value);
-  for (let level = 1; level <= 20; level++) {
+  for (const level of [...Array.from({ length: 20 }, (_, i) => i + 1), 30, 45, 60]) {
     let most = 0;
     for (let r = 0; r < 256; r++) most = Math.max(most, randomMaterial(level, () => r / 256));
     assert.equal(R.metalMost(level), most, `level ${level}`);
   }
+  assert.equal(R.metalMost(45), 8, 'a shelf never stocks Daedric: Orcish is the best a high level\'s counter holds');
+  assert.equal(R.counterRefusal({ group: 'Weapons', templateIndex: 120, material: 9 }, 45), 'metal', 'a Daedric piece claimed off a counter is refused');
   assert.deepEqual([SITE_ROBBED_MAX, SITE_QUALITY[0], SITE_QUALITY[1]], [TAKE_GOODS_MAX / TAKE_GOODS, CD.CARAVAN_QUALITY({ from: { blocks: 0 } }), CD.CARAVAN_QUALITY({ from: { blocks: 1e6 } })]);
   const classes = [...new Set([...census.ADVENTURER_CLASSES, ...census.MERCENARY_CLASSES, ...census.COURIER_CLASSES, ...census.HUNTER_CLASSES, ...census.RETAINER_CLASSES])].sort((a, b) => a - b);
   assert.deepEqual([classes[0], classes.at(-1), classes.length], [SITE_CLASSES[0], SITE_CLASSES[1], SITE_CLASSES[1] - SITE_CLASSES[0] + 1]);

@@ -42,8 +42,8 @@
   {
     "name": "METAL-RAMP-plate-left-daedric",
     "file": "src/systems/unleveledLoot.js",
-    "old": "  return dropArmor(loot, 0x0200 + metal, rolls); // plate of the metal: 521 Daedric",
-    "new": "  return dropArmor(loot, 521, rolls); // plate of the metal: 521 Daedric",
+    "old": "  return dropArmor(loot, 0x0200 + metal, rolls); // plate of the metal, Daedric stepped down to Ebony",
+    "new": "  return dropArmor(loot, 521, rolls); // plate of the metal, Daedric stepped down to Ebony",
     "tests": [
       "test/systems/fb1019b_metalramp.test.js"
     ],

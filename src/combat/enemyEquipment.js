@@ -22,7 +22,7 @@ import {
   materialValue,
 } from '../systems/item/itemTemplates.js'; // AUDIT 23 (items-5); F103: SetItem's value; MAC-N1: the one export that writes it; OH-E: the material's value line, one home
 import { dice100, formulaOverride } from './formulas.js'; // UL1: RandomMaterial / RandomArmorMaterial consult the registry
-import { weaponMinDamage, weaponMaxDamage } from '../characters/weapons.js'; // RRI2: CalculateWeaponMin/MaxDamage through their one home, so a registered override (weaponBalance) reaches the mint
+import { weaponMinDamage, weaponMaxDamage, WEAPON_MATERIALS } from '../characters/weapons.js'; // RRI2: CalculateWeaponMin/MaxDamage through their one home, so a registered override (weaponBalance) reaches the mint
 import { materialArmorValue, itemArmorValue, BODY_PARTS } from '../systems/armorMaterials.js';
 import { KNIGHT_CITY_WATCH } from '../characters/mobile/mobileTypes.js'; // AUDIT 24 (wave 41): one home
 import { ARROW_TEMPLATE } from '../systems/inventory.js'; // X11b: CreateWeapon's one special case
@@ -97,7 +97,26 @@ export const shieldProtectedBodyParts = (templateIndex) => SHIELD_PARTS[template
 
 // ---- ItemBuilder.materialsByModifier + FormulaHelper.RandomMaterial ----
 export const MATERIALS_BY_MODIFIER = Object.freeze([64, 128, 10, 21, 13, 8, 5, 3, 2, 5]);
+
+// A departure from FormulaHelper.RandomMaterial and RandomArmorMaterial: Daedric gear is made at the forge, not found.
+// A random piece that rolls Daedric (a pile's, a body's, a foe's kit, a shop's shelf, an event's spoils) is Ebony, the
+// step down Unleveled Loot's Daedra drop takes too. Gilded pieces and sets mint their own metal, and a named reward
+// that may be Daedric asks for the whole ladder with randomMaterialWithDaedric.
+/** `material` with Daedric made Ebony: a weapon metal (0-9) or an armour material (plate is 0x0200 + the metal). */
+export function withoutDaedric(material) {
+  if (material === WEAPON_MATERIALS.Daedric) return WEAPON_MATERIALS.Ebony;
+  if (material === ARMOR_MATERIAL.PLATE_BASE + WEAPON_MATERIALS.Daedric)
+    return ARMOR_MATERIAL.PLATE_BASE + WEAPON_MATERIALS.Ebony;
+  return material;
+}
+/** The metal of a random weapon or plate piece at `playerLevel`: DFU's roll (or a mod's override) with Daedric made
+ *  Ebony. */
 export function randomMaterial(playerLevel, rolls = Math.random) {
+  return withoutDaedric(randomMaterialWithDaedric(playerLevel, rolls));
+}
+/** FormulaHelper.RandomMaterial whole, Daedric included: only for a named reward (a lord's piece, a revenant's trophy,
+ *  a questline's named piece). */
+export function randomMaterialWithDaedric(playerLevel, rolls = Math.random) {
   const o = formulaOverride('randomMaterial')?.(playerLevel, rolls); // UL1: TryGetOverride("RandomMaterial")
   if (o !== undefined) return o;
   let levelModifier = playerLevel - 10;
@@ -113,12 +132,18 @@ export function randomMaterial(playerLevel, rolls = Math.random) {
 
 // ---- ArmorMaterialTypes + RandomArmorMaterial ----
 export const ARMOR_MATERIAL = Object.freeze({ Leather: 0x0000, Chain: 0x0100, PLATE_BASE: 0x0200 });
+/** The material of a random armour piece at `playerLevel`: DFU's roll (or a mod's override) with Daedric plate made
+ *  Ebony (withoutDaedric). */
 export function randomArmorMaterial(playerLevel, rolls = Math.random) {
+  return withoutDaedric(randomArmorMaterialWithDaedric(playerLevel, rolls));
+}
+/** FormulaHelper.RandomArmorMaterial whole, Daedric plate included: only for a named reward. */
+export function randomArmorMaterialWithDaedric(playerLevel, rolls = Math.random) {
   const o = formulaOverride('randomArmorMaterial')?.(playerLevel, rolls); // UL1: TryGetOverride("RandomArmorMaterial")
   if (o !== undefined) return o;
   const roll = 1 + Math.floor(rolls() * 100); // Dice100.Roll
   if (roll >= 70) {
-    if (roll >= 90) return ARMOR_MATERIAL.PLATE_BASE + randomMaterial(playerLevel, rolls);
+    if (roll >= 90) return ARMOR_MATERIAL.PLATE_BASE + randomMaterialWithDaedric(playerLevel, rolls);
     return ARMOR_MATERIAL.Chain;
   }
   return ARMOR_MATERIAL.Leather;

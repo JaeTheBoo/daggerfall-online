@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world361: 'c71a88bfc66d70cb7ddfe38d83b046434905c11985f99cab3f5410a62e2e9e44',   // world360's relay whose bundle makes a random piece's Daedric Ebony and whose caravan counter takes no Daedric piece
   world360: '3e1250f9d6f42df6c2e9fadfcb2a9b2bbb7d04860e687a9da428b4fb06fafece',   // world359's relay with Cyrodiil a province like every other: its lane 9 stands every site-bound world event, its raids and the fronts' turns (nine provinces, each twice a nine-day cycle); its ground its climate's
   world359: '4067f39ab0fe35ce9015d5b027d23f60f91797e50935feb5764288fbdd23a972',   // world358's relay whose professions law names Fishing's find the Black Pearl (679) and sells DFU's Pearl at the Apothecaries' counter, and whose Master's work takes any Black Pearl
   world358:'5fd6546716b7e248b8f3f748b66d405c7e708bd901038936a28f9e478503f131',   // world357's relay with only its comments changed: they name the box's scripts under infra/realm, and no deleted tool

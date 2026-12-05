@@ -7,7 +7,7 @@
 // the page's own (systems/livingWorld/caravanDoor.js, trips.js, trouble.js, systems/shopStock.js), held equal by test.
 import { skyMinutesPerMsAt } from '../skyLaw.js';
 import { setItemFields, mintCondition, isAmmunition } from '../../systems/item/itemTemplates.js';
-import { createWeapon, MATERIALS_BY_MODIFIER } from '../../combat/enemyEquipment.js';
+import { createWeapon, MATERIALS_BY_MODIFIER, withoutDaedric } from '../../combat/enemyEquipment.js';
 import { PIECE_FREE_FIELDS } from './pieceBook.js';
 
 /** The escort's terms: a day's base and a level's more, a foe's pay, the most foes, a merchant's cycle, the paces. */
@@ -124,13 +124,24 @@ export const counterStackMost = (it) =>
     ? 1
     : /** @type {Record<string, number>} */ (COUNTER_STACK_MOST[it?.group] ?? 1);
 
-/** The best metal a shelf's RandomMaterial gives at `level`: its whole roll spent down the table. @param {number} level */
+/** The rung of DFU's material table a combined roll lands on (FormulaHelper.RandomMaterial's walk). */
+function materialRung(combined) {
+  let left = combined;
+  let rung = 0;
+  while (rung < MATERIALS_BY_MODIFIER.length - 1 && MATERIALS_BY_MODIFIER[rung] < left)
+    left -= MATERIALS_BY_MODIFIER[rung++];
+  return rung;
+}
+/** The best metal a shelf's RandomMaterial gives at `level`, over every roll it can draw. A shelf's Daedric is Ebony
+ *  (combat/enemyEquipment.js withoutDaedric), so where Daedric tops the roll the best is the rung under it the roll
+ *  still reaches. @param {number} level */
 export function metalMost(level) {
-  const lm = (level | 0) - 10;
-  let left = Math.max(0, Math.min(256, lm * (lm >= 0 ? 2 : 4) + 255));
-  let m = 0;
-  while (m < MATERIALS_BY_MODIFIER.length - 1 && MATERIALS_BY_MODIFIER[m] < left) left -= MATERIALS_BY_MODIFIER[m++];
-  return m;
+  const levelOffset = (level | 0) - 10;
+  const levelLift = levelOffset * (levelOffset >= 0 ? 2 : 4);
+  let most = 0;
+  for (let roll = 0; roll < 256; roll++)
+    most = Math.max(most, withoutDaedric(materialRung(Math.max(0, Math.min(256, levelLift + roll)))));
+  return most;
 }
 
 /**
