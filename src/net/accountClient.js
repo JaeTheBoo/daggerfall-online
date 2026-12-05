@@ -699,9 +699,9 @@ const REFUSAL_WORDS = {
   'market-piece-gone': () => t('account.refusal.marketPieceGone', 'That crafted piece is not loose in your pack or your home. Nothing was traded.'),   // INT19
   'market-piece-route': () => t('account.refusal.marketPieceRoute', 'That piece\'s maker\'s record is yours: list it as a crafted piece.'),
   'market-goods-gold': () => t('account.refusal.marketGoodsGold', 'A piece from your pack sells only for gold.'),
-  // WRIT-WALL (FIELD BUGS 2026-10-13e): it sent the reader to withdraw it - and withdrawn it stays gold's, which no writ,
-  // station or guild Stores takes from the pack either (bagLaw.js carriedUsable, carriedWorkable)
-  'stores-gold': () => t('account.refusal.storesGold', 'What you bought with gold is not used there, in your Stores or out of them: it goes to your pack or back on the market for gold.'),
+  // WRIT-WALL: withdrawn, a gold buy stays gold's, which no writ or guild Stores takes from the pack either (bagLaw.js
+  // carriedUsable); a station takes it
+  'stores-gold': () => t('account.refusal.storesGold', 'What you bought with gold can\'t fill a writ or go to a guild\'s Stores. Use it at a station, or sell it again for gold.'),
   // PROF5b: the auctions
   'auction-not-masterwork': () => t('account.refusal.auctionNotMasterwork', 'Only a Masterwork is sold at auction. List it at a price instead.'),
   'auction-low': () => t('account.refusal.auctionLow', 'Another bid came first. The next bid is higher now.'),

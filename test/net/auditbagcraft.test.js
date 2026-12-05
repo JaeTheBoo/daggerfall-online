@@ -184,7 +184,9 @@ test('AUDIT BAG-CRAFT A1 service: a station spends the loose units first, and wh
   assert.equal((await s.ask(mac, '/v1/prof/smelt', { recipe: 'ingot:iron', count: 2 })).status, 200, 'two loose and two own: two ingots');
   s.give(mac, 'metal:iron', 'gold', 1);
   await s.loose(mac, 'metal:iron', 1);
-  assert.equal((await s.ask(mac, '/v1/prof/smelt', { recipe: 'ingot:iron', count: 1 })).body.error, 'stores-gold', 'one loose and one gold\'s: short only of what gold bought');
+  const mixed = await s.ask(mac, '/v1/prof/smelt', { recipe: 'ingot:iron', count: 1 });
+  assert.equal(mixed.status, 200, `one loose and one gold's: a station takes both - ${JSON.stringify(mixed.body)}`);
+  assert.deepEqual([mixed.body.own, mixed.body.bought, mixed.body.gold, mixed.body.loose], [0, 0, undefined, 1], 'the ingot as walled as the most walled of its goods: loose');
 });
 
 test('AUDIT BAG-CRAFT A1 service: a brew spends the loose herb before the own one, and never reckons it unbruised - the own herb\'s unbruised count stays (mutants: the loose herb reckoned own)', async () => {

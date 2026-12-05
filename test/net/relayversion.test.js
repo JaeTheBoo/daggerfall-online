@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world363: 'c1fec0e8ad1bebd9cd3bb1823ed3065e02eb23ac5e30b1e2f445cb044089d398',   // world362's relay whose bag law spends a station's material of any origin, the most walled first
   world362: '50b5cb57f6937e058fef7b89acb6b353fedd06ca5fddb5be160ed58e94772d57',   // world361's relay whose attack formula and spell effects note each step of a blow for the game server's balance log; no blow changes
   world361: 'c71a88bfc66d70cb7ddfe38d83b046434905c11985f99cab3f5410a62e2e9e44',   // world360's relay whose bundle makes a random piece's Daedric Ebony and whose caravan counter takes no Daedric piece
   world360: '3e1250f9d6f42df6c2e9fadfcb2a9b2bbb7d04860e687a9da428b4fb06fafece',   // world359's relay with Cyrodiil a province like every other: its lane 9 stands every site-bound world event, its raids and the fronts' turns (nine provinces, each twice a nine-day cycle); its ground its climate's

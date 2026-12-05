@@ -188,7 +188,7 @@ test('GOLD-MARKET service: by courier - the courier\'s fee a Drake\'s worth of g
 
 // ─── THE WALL ────────────────────────────────────────────────────────
 
-test('GOLD-MARKET service: THE WALL - gold\'s units withdraw to the pack (first) and list again for gold; no Drakes listing, fill or forge takes them', async () => {
+test('GOLD-MARKET service: THE WALL - gold\'s units withdraw to the pack (first) and list again for gold; no Drakes listing or fill takes them; a forge does, gold\'s before own, and its ingots are gold\'s', async () => {
   const s = await stand();
   const eve = await s.seated('Eve', { goldPieces: 0 });
   const tom = await s.seated('Tom', { goldPieces: 10_000 });
@@ -198,7 +198,11 @@ test('GOLD-MARKET service: THE WALL - gold\'s units withdraw to the pack (first)
   assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 20]]);
   s.fund(tom, 1000);
   assert.deepEqual((await s.list(tom, { material: 'metal:iron', units: 1, currency: 'marks' })).body, { error: 'market-gold-goods' }, 'never for Drakes');
-  assert.deepEqual((await s.call('/v1/prof/smelt', { character: tom.character, recipe: 'ingot:iron', count: 1, rid: rid() }, tom.secret)).body, { error: 'stores-gold' }, 'no forge');
+  const forged = await s.call('/v1/prof/smelt', { character: tom.character, recipe: 'ingot:iron', count: 1, rid: rid() }, tom.secret);
+  assert.equal(forged.status, 200, `a forge is a station's: it takes gold's units - ${JSON.stringify(forged.body)}`);
+  assert.deepEqual([forged.body.own, forged.body.bought, forged.body.gold, forged.body.loose], [0, 0, 1, undefined]);
+  assert.deepEqual([s.stores(tom, 'metal:iron'), s.stores(tom, 'ingot:iron')], [[['gold', 18]], [['gold', 1]]], 'its ingot gold\'s, as walled as its goods');
+  assert.deepEqual((await s.list(tom, { material: 'ingot:iron', units: 1, currency: 'marks' })).body, { error: 'market-gold-goods' }, 'the ingot never for Drakes either');
   const mac = await s.registered('Mac');
   s.fund(mac, 10_000);
   const o = await s.call('/v1/market/order', { character: mac.character, region: DF, material: 'metal:iron', units: 5, price: 10, hubs: HUBS, rid: rid() }, mac.secret);
@@ -210,23 +214,23 @@ test('GOLD-MARKET service: THE WALL - gold\'s units withdraw to the pack (first)
   assert.equal(s.raw.prepare('SELECT bought FROM market_listings WHERE id = ?').get(re.body.listing.id).bought, 5, 'a gold listing\'s `bought` holds its gold units');
   const w = await s.call('/v1/stores/withdraw', { character: tom.character, material: 'metal:iron', qty: 5, rid: rid() }, tom.secret);
   assert.equal(w.status, 200, JSON.stringify(w.body));
-  assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 10]]);
-  // gold's units first out of the pack's way: own ones stay for the stations
+  assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 8]]);
+  // gold's units first out of the pack's way: own ones stay for the writs
   s.give(tom, 'metal:iron', 'own', 4);
   await s.call('/v1/stores/withdraw', { character: tom.character, material: 'metal:iron', qty: 3, rid: rid() }, tom.secret);
-  assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 7], ['own', 4]]);
-  // the forge takes the own ones alone
+  assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 5], ['own', 4]]);
+  // the forge takes gold's units before the own ones, which stay for the writs
   const sm = await s.call('/v1/prof/smelt', { character: tom.character, recipe: 'ingot:iron', count: 2, rid: rid() }, tom.secret);
   assert.equal(sm.status, 200, JSON.stringify(sm.body));
-  assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 7]]);
+  assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 1], ['own', 4]]);
   // a cancelled gold listing hands its gold units back as gold's
   const x = await s.call('/v1/market/cancel', { character: tom.character, listing: re.body.listing.id, rid: rid() }, tom.secret);
   assert.equal(x.status, 200, JSON.stringify(x.body));
-  assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 12]]);
+  assert.deepEqual(s.stores(tom, 'metal:iron'), [['gold', 6], ['own', 4]]);
 });
 
 const GP = '0123456789abcdef', MP = 'fedcba9876543210';
-test('GOLD-MARKET service: THE WALL at every door - an anvil\'s craft, a Court writ, a guild writ\'s supply and the guild Stores take none of gold\'s units; each says so, and takes the own ones', async () => {
+test('GOLD-MARKET service: THE WALL at every door - a Court writ, a guild writ\'s supply and the guild Stores take none of gold\'s units; each says so, and takes the own ones. An anvil takes them, and its piece is walled to gold', async () => {
   const s = await stand();
   // the anvil (PROF3): a Repair Kit of an Iron Ingot and a Cured Leather
   // INT16 (Integrity-Arc section 7): the craft and the Court writ are progression claims, asked of the account's seated realm character
@@ -234,11 +238,18 @@ test('GOLD-MARKET service: THE WALL at every door - an anvil\'s craft, a Court w
   s.give(mac, 'ingot:iron', 'gold', 2);
   s.give(mac, 'leather:cured', 'own', 2);
   const craft = (extra = {}) => s.call('/v1/prof/craft', { character: mac.character, recipe: 'kit:iron', clean: false, name: 'Silverthorn', rid: rid(), ...extra }, mac.secret);
-  assert.deepEqual((await craft()).body, { error: 'stores-gold' }, 'no anvil');
+  const walled = await craft();
+  assert.equal(walled.status, 200, `an anvil is a station's: it takes gold's units - ${JSON.stringify(walled.body)}`);
+  const piece = (pv) => ({ ...s.raw.prepare('SELECT bought_with, loose FROM products WHERE provenance = ?').get(pv) });
+  assert.deepEqual(piece(walled.body.pieces[0].provenance), { bought_with: 'gold', loose: 1 }, 'walled to gold, as a piece of loose goods is');
+  s.fund(mac, 10_000);
+  assert.deepEqual((await s.list(mac, { kind: 'piece', material: undefined, units: 1, provenance: walled.body.pieces[0].provenance, wear: 1000, price: 50, currency: 'marks' })).body,
+    { error: 'market-gold-goods' }, 'never for Drakes');
   s.give(mac, 'ingot:iron', 'own', 1);
   const made = await craft();
   assert.equal(made.status, 200, JSON.stringify(made.body));
-  assert.deepEqual(s.stores(mac, 'ingot:iron'), [['gold', 2]], 'the own one spent; gold\'s untouched');
+  assert.deepEqual(s.stores(mac, 'ingot:iron'), [['own', 1]], 'gold\'s spent before the own one');
+  assert.deepEqual(piece(made.body.pieces[0].provenance), { bought_with: 'gold', loose: 1 });
   // a Court writ (PROF1)
   const day = Math.floor(_now / 86_400);
   s.raw.prepare(`INSERT INTO writs (id, kind, day, region, slot, material, tier, qty, pay, renown, expires_at) VALUES ('writgold01', 'court', ?, ?, 0, 'metal:iron', 1, 3, 10, 1, ?)`)

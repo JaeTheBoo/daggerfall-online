@@ -110,7 +110,7 @@
   {
     "name": "WRIT-WALL-stores-gold-sends-to-withdraw",
     "file": "src/net/accountClient.js",
-    "old": "'What you bought with gold is not used there, in your Stores or out of them: it goes to your pack or back on the market for gold.'",
+    "old": "'What you bought with gold can\\'t fill a writ or go to a guild\\'s Stores. Use it at a station, or sell it again for gold.'",
     "new": "'What you bought with gold is not used there. Withdraw it to your pack, or sell it again for gold.'",
     "tests": [
       "test/systems/professions/fb1013e_writwall.test.js"

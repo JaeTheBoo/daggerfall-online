@@ -130,27 +130,31 @@ test('MASTER-ART THE SERVICE REFUSES what it was not asked for or cannot see: a 
   assert.deepEqual([unseated.status, unseated.body.error], [403, 'progress-seat']);
 });
 
-test('MASTER-ART THE CATALYSTS: Heartwood and Arcane Essence are what the service counted - own or bought, never loose (traded) nor bought with gold; the Black Pearl is any - looted, traded or bought with gold - spent gold\'s and loose first; a Pearl jewel\'s own Pearl spent beside its three, never one bought with gold; and the piece is never walled, whatever it was made of, so it sells for gold or silver (mutants: a catalyst spent over the station\'s origins; the shared key read once; the Pearl counted alone; own spent first; a Master\'s work walled to gold; one walled to silver; the ring\'s own Pearl of gold\'s)', async (t) => {
+test('MASTER-ART THE CATALYSTS: each is spent as the goods are, any origin - own, bought, loose (looted or traded) or bought with gold - loose first, then gold\'s, then bought, own last; a Pearl jewel\'s own Pearl spent beside its three, any origin too; and the piece is never walled, whatever it was made of, so it sells for gold or silver (mutants: a catalyst spent over the writ\'s origins; the shared key read once; own spent first; a Master\'s work walled to gold; one walled to silver)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const sword = (who, rid) => who.ask({ rid, recipe: SWORD, lines: LINES, name: 'Mac' });
   const wall = (who, body) => who.raw.prepare('SELECT bought_with, loose FROM products WHERE provenance = ?').get(body.pieces[0].provenance);
-  // Heartwood the service never counted is no catalyst
-  const m = await stand({ stores: { ...swordGoods(), [PEARL.key]: 3, [ARCANE_ESSENCE.key]: 10 } });
-  m.give(HEARTWOOD.key, 2, 'loose');
-  const loose = await sword(m, 'mastr-000101');
-  assert.deepEqual([loose.body.error, loose.status], ['stores-short', 409], 'traded Heartwood is no catalyst');
-  m.give(HEARTWOOD.key, 0, 'loose');
-  m.give(HEARTWOOD.key, 2, 'gold');
-  const gold = (await sword(m, 'mastr-000102')).body;
-  assert.deepEqual([gold.error], ['stores-gold'], 'nor Heartwood bought with gold - and it says so');
-  m.give(HEARTWOOD.key, 0, 'gold');
-  m.give(HEARTWOOD.key, 2, 'bought');
-  const ok = await sword(m, 'mastr-000103');
-  assert.equal(ok.body.ok, true, JSON.stringify(ok.body));
-  assert.deepEqual([m.held(HEARTWOOD.key), m.held(PEARL.key)], [0, 0], 'the bought Heartwood and the own Pearls spent');
+  // Heartwood traded and bought with gold, Essence bought with gold, Pearls bought with silver: every one a catalyst
+  const m = await stand({ stores: swordGoods() });
+  m.give(HEARTWOOD.key, 1, 'loose');
+  m.give(HEARTWOOD.key, 1, 'gold');
+  m.give(ARCANE_ESSENCE.key, 10, 'gold');
+  m.give(PEARL.key, 3, 'bought');
+  const any = await sword(m, 'mastr-000101');
+  assert.equal(any.body.ok, true, JSON.stringify(any.body));
+  assert.deepEqual([m.held(HEARTWOOD.key), m.held(ARCANE_ESSENCE.key), m.held(PEARL.key)], [0, 0, 0], 'every one spent');
   const unwalled = { bought_with: null, loose: 0 };
-  assert.deepEqual({ ...wall(m, ok.body) }, unwalled, 'bought goods wall no Master\'s work to silver');
-  // the Black Pearl of any origin: loose ones (looted or traded) make the work, and the piece is never walled
+  assert.deepEqual({ ...wall(m, any.body) }, unwalled, 'gold\'s and loose catalysts wall no Master\'s work to gold, nor bought ones to silver');
+  // short of them all it says so; the second Heartwood, traded, makes it
+  const few = await stand({ stores: { ...swordGoods(), [PEARL.key]: 3, [ARCANE_ESSENCE.key]: 10 } });
+  few.give(HEARTWOOD.key, 1, 'gold');
+  const short = await sword(few, 'mastr-000102');
+  assert.deepEqual([short.body.error, short.status], ['stores-short', 409], 'one Heartwood of the two');
+  few.give(HEARTWOOD.key, 1, 'loose');
+  const two = await sword(few, 'mastr-000103');
+  assert.equal(two.body.ok, true, JSON.stringify(two.body));
+  assert.deepEqual({ ...wall(few, two.body) }, unwalled);
+  // loose Pearls (looted or traded) make the work, and the piece is never walled
   const catalysts = { ...swordGoods(), [HEARTWOOD.key]: 2, [ARCANE_ESSENCE.key]: 10 };
   const lo = await stand({ stores: catalysts, open: { BOARD_OPEN: 'on' } });
   lo.give(PEARL.key, 3, 'loose');
@@ -172,45 +176,42 @@ test('MASTER-ART THE CATALYSTS: Heartwood and Arcane Essence are what the servic
   const byGold = await sword(au, 'mastr-000105');
   assert.equal(byGold.body.ok, true, JSON.stringify(byGold.body));
   assert.deepEqual({ ...wall(au, byGold.body) }, unwalled, 'gold Pearls wall no Master\'s work to gold');
-  // a mix: gold's first, then loose, then bought, own last
+  // a mix: loose first, then gold's, then bought, own last
   const mix = await stand({ stores: catalysts });
   for (const [origin, n] of [['own', 2], ['bought', 1], ['loose', 1], ['gold', 1]]) mix.give(PEARL.key, n, origin);
   const byMix = await sword(mix, 'mastr-000106');
   assert.equal(byMix.body.ok, true, JSON.stringify(byMix.body));
-  assert.deepEqual(['gold', 'loose', 'bought', 'own'].map((o) => mix.held(PEARL.key, o)), [0, 0, 0, 2], 'the own two kept');
+  assert.deepEqual(['loose', 'gold', 'bought', 'own'].map((o) => mix.held(PEARL.key, o)), [0, 0, 0, 2], 'the own two kept');
   assert.deepEqual({ ...wall(mix, byMix.body) }, unwalled);
   // and own Pearls alone
   const own = await stand({ stores: { ...catalysts, [PEARL.key]: 3 } });
   const byOwn = await sword(own, 'mastr-000107');
   assert.equal(byOwn.body.ok, true, JSON.stringify(byOwn.body));
   assert.deepEqual({ ...wall(own, byOwn.body) }, unwalled);
-  // a Pearl jewel: its Pearl a good (a station's - loose too, never gold's) and three more a catalyst (any)
+  // a Pearl jewel: its Pearl a good and three more a catalyst, all four any origin
   const ring = 'ring:gold:pearl';
   const r = recipeById(ring);
   assert.ok(r, 'the Gold Pearl Ring stands');
-  assert.deepEqual(masterSpends(r).find((s) => s.key === PEARL.key), { key: PEARL.key, in: 1, cat: 3, every: true });
+  assert.deepEqual(masterSpends(r).find((s) => s.key === PEARL.key), { key: PEARL.key, in: 1, cat: 3 });
   const j = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
   j.give(PEARL.key, 3, 'own');
   j.give(PEARL.key, 1, 'loose');
   const ringLines = ['stat:intelligence', 'resist:magic', 'focus'];
   const jr = await j.ask({ rid: 'mastr-000104', recipe: ring, lines: ringLines, name: 'Mac' });
   assert.equal(jr.body.ok, true, JSON.stringify(jr.body));
-  assert.deepEqual([j.held(PEARL.key, 'own'), j.held(PEARL.key, 'loose')], [0, 0], 'the loose one the good, the three own the catalysts');
+  assert.deepEqual([j.held(PEARL.key, 'own'), j.held(PEARL.key, 'loose')], [0, 0], 'the loose one and the three own, all four spent');
   assert.deepEqual({ ...wall(j, jr.body) }, unwalled, 'a loose good walls no Master\'s work, as it would a craft\'s');
   const k = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
   k.give(PEARL.key, 3, 'own');
   const kr = await k.ask({ rid: 'mastr-000105', recipe: ring, lines: ringLines, name: 'Mac' });
   assert.equal(kr.body.error, 'stores-short', 'three Pearls are the catalysts alone - the ring\'s own is short');
-  // four bought with gold cover the catalysts, but the ring's own may not be gold's; one loose beside them is
+  // four bought with gold: the ring's own and its three catalysts
   const g = await stand({ tracks: { smithing: 100 }, stores: Object.fromEntries([...r.inputs.filter((i) => i.key !== PEARL.key).map((i) => [i.key, i.n]), [HEARTWOOD.key, 2], [ARCANE_ESSENCE.key, 10]]) });
   g.give(PEARL.key, 4, 'gold');
   const gr = await g.ask({ rid: 'mastr-000108', recipe: ring, lines: ringLines, name: 'Mac' });
-  assert.equal(gr.body.error, 'stores-gold', 'gold\'s Pearls are no station\'s good');
-  g.give(PEARL.key, 1, 'loose');
-  const gl = await g.ask({ rid: 'mastr-000109', recipe: ring, lines: ringLines, name: 'Mac' });
-  assert.equal(gl.body.ok, true, JSON.stringify(gl.body));
-  assert.deepEqual([g.held(PEARL.key, 'gold'), g.held(PEARL.key, 'loose')], [1, 0], 'the loose one the ring\'s, three of gold\'s the catalysts');
-  assert.deepEqual({ ...wall(g, gl.body) }, unwalled);
+  assert.equal(gr.body.ok, true, JSON.stringify(gr.body));
+  assert.equal(g.held(PEARL.key), 0, 'all four of gold\'s spent');
+  assert.deepEqual({ ...wall(g, gr.body) }, unwalled);
   assert.deepEqual(masterLinesOfRecord(readProductRecord(jr.body.pieces[0].record).l).map(masterKeyOf), ringLines);
   assert.equal(masterSignature(jr.body.lines).split('|').length, 3);
 });
@@ -313,7 +314,7 @@ test('AUDIT HORIZONTAL B5 A KEPT WORK ANSWERED PAST MIDNIGHT IS THE DAY BEFORE\'
   assert.equal(book.state.master.made, true, 'today\'s made');
 });
 
-test('AUDIT HORIZONTAL B6 THE BOOK PUTS A PEARL JEWEL\'S PEARLS IN AS THE SERVICE HOLDS THEM: a carrying book, the Stores 3 counted Pearls and 1 loose - its catalysts any Pearl, the ring\'s own any but gold\'s - asks the service, which makes it; 3 counted alone are short before any ask; 3 bought with gold count where they stand (mutants: four counted Pearls asked; the Stores\' gold unread)', async (t) => {
+test('AUDIT HORIZONTAL B6 THE BOOK PUTS A PEARL JEWEL\'S PEARLS IN AS THE SERVICE HOLDS THEM: a carrying book, the Stores 3 counted Pearls and 1 loose - its catalysts and the ring\'s own any Pearl - asks the service, which makes it; 3 counted alone are short before any ask; 3 bought with gold count where they stand (mutants: four counted Pearls asked; the Stores\' gold unread)', async (t) => {
   t.mock.method(Date, 'now', () => NOON * 1000);
   const ring = 'ring:gold:pearl';
   const ringLines = ['stat:intelligence', 'resist:magic', 'focus'];

@@ -119,7 +119,7 @@ test('FB1020h ESSENCE-LOOSE the report: a Gold Ruby Ring made of a Gold Bar put 
   assert.deepEqual(s.stores(mac), [['loose', 42], ['own', 21]]);
 });
 
-test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the loose Essence spent first, then bought, then own - never gold\'s; short of all but gold\'s it says so; a disenchant past the room the loose Essence fills says the Stores are full (mutants: the decision reads own and bought alone; the spend takes nothing; the refusal counts no loose; the room\'s word counts no loose)', async () => {
+test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the loose Essence spent first, then gold\'s, then bought, then own; short of them all it says so; a disenchant past the room the loose Essence fills says the Stores are full (mutants: the decision reads own and bought alone; the spend takes nothing; the refusal counts no loose; the room\'s word counts no loose)', async () => {
   const s = await stand();
   const mac = await s.seated('Mac');
   s.rank(mac, 'smithing', 25);
@@ -129,17 +129,15 @@ test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the 
   const r = await s.reforge(mac, 'rare');
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.deepEqual([r.body.essence, r.body.store], [5, { material: ESS, own: 0, bought: 0, loose: 16 }]);
-  // the order: 1 loose, 3 bought, 2 own - a Rare's 5 takes the loose, the bought, then one own
+  // the order: 1 loose, 9 gold's, 3 bought, 2 own - a Rare's 5 takes the loose, then four of gold's
   s.raw.prepare('DELETE FROM prof_stores WHERE player = ? AND material = ?').run(mac.id, ESS);
   s.add(mac, ESS, 'loose', 1); s.add(mac, ESS, 'bought', 3); s.add(mac, ESS, 'own', 2); s.add(mac, ESS, 'gold', 9);
   assert.equal((await s.reforge(mac, 'rare')).status, 200);
-  assert.deepEqual(s.stores(mac), [['gold', 9], ['own', 1]], 'loose first, then bought, then own; gold\'s untouched');
-  assert.deepEqual((await s.reforge(mac, 'magic')).body, { error: 'stores-gold' }, 'one own and nine gold\'s: short only of what gold walls');
-  s.raw.prepare("UPDATE prof_stores SET qty = 1 WHERE player = ? AND material = ? AND origin = 'gold'").run(mac.id, ESS);
-  s.add(mac, ESS, 'loose', 3);
-  assert.deepEqual((await s.reforge(mac, 'rare')).body, { error: 'stores-gold' }, 'three loose, one own and one gold\'s: a Rare\'s 5 short only of what gold walls');
-  s.raw.prepare("UPDATE prof_stores SET qty = 2 WHERE player = ? AND material = ? AND origin = 'loose'").run(mac.id, ESS);
-  assert.deepEqual((await s.reforge(mac, 'rare')).body, { error: 'stores-short' }, 'two loose, one own and one gold\'s: short whatever gold walls');
+  assert.deepEqual(s.stores(mac), [['bought', 3], ['gold', 5], ['own', 2]], 'loose first, then gold\'s; the bought and the own stay for the writs');
+  // every origin counts toward what is asked: one own, one gold's and two loose are four of a Rare's 5
+  s.raw.prepare('DELETE FROM prof_stores WHERE player = ? AND material = ?').run(mac.id, ESS);
+  s.add(mac, ESS, 'gold', 1); s.add(mac, ESS, 'own', 1); s.add(mac, ESS, 'loose', 2);
+  assert.deepEqual((await s.reforge(mac, 'rare')).body, { error: 'stores-short' }, 'four of a Rare\'s 5, every origin counted');
   assert.deepEqual(s.stores(mac), [['gold', 1], ['loose', 2], ['own', 1]], 'nothing spent by a refusal');
   // the Stores' room: every origin fills the 5,000 - a ring's 21 past it is refused, and said so
   s.add(mac, ESS, 'loose', 4980);
@@ -149,7 +147,7 @@ test('FB1020h ESSENCE-LOOSE the Reforge with Essence is a station\'s spend: the 
 
 // ─── THE WALL STANDS ─────────────────────────────────────────────────
 
-test('FB1020h ESSENCE-LOOSE a piece BOUGHT WITH GOLD still gives gold\'s Essence (Professions-Arc 10.8\'s wall, section 37\'s law) - one made of loose goods and then sold for gold too: the purchase walls it now, never its maker\'s goods; the Reforge takes none of it (mutants: the gold purchase leaves the loose mark)', async () => {
+test('FB1020h ESSENCE-LOOSE a piece BOUGHT WITH GOLD still gives gold\'s Essence (Professions-Arc 10.8\'s wall, section 37\'s law) - one made of loose goods and then sold for gold too: the purchase walls it now, never its maker\'s goods; the Reforge, a station, takes it (mutants: the gold purchase leaves the loose mark)', async () => {
   const s = await stand();
   const ann = await s.seated('Ann');
   const tom = await s.seated('Tom', 100_000);
@@ -164,7 +162,8 @@ test('FB1020h ESSENCE-LOOSE a piece BOUGHT WITH GOLD still gives gold\'s Essence
   assert.equal((await s.disenchant(tom, walled)).body.origin, 'gold', 'bought with gold: gold\'s, whatever its maker made it of');
   assert.equal((await s.disenchant(tom, plain)).body.origin, 'gold');
   assert.deepEqual(s.stores(tom), [['gold', 42]]);
-  assert.deepEqual((await s.reforge(tom, 'magic')).body, { error: 'stores-gold' }, 'no station takes gold\'s Essence');
+  assert.equal((await s.reforge(tom, 'magic')).body.essence, 2, 'a station takes gold\'s Essence');
+  assert.deepEqual(s.stores(tom), [['gold', 40]]);
 });
 
 test('FB1020h ESSENCE-LOOSE a temper with a loose ingot walls a made piece by its goods (its Essence loose); a piece bought with gold and tempered so stays gold\'s (mutants: the temper never marks it; the temper marks a gold-bought piece its goods\')', async () => {

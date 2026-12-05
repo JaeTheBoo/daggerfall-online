@@ -110,14 +110,14 @@ export const CARRIED_ORIGINS = Object.freeze(['own', 'bought', 'gold']);
  *  and the count gives up the least precious. */
 export const CLAMP_ORDER = Object.freeze(['gold', 'bought', 'own']);
 /** THE ORDERS A DEPOSIT MOVES BY. `all` (the Stores page's Put in) every origin, as the count is cut; `spend` (a writ's or
- *  the market's shortfall, put in just before it spends) bought first then own - the order a craft spends the Stores in
- *  (professions.js spendStatements) - and never gold's, which no station may spend (GOLD-MARKET's wall). BAG-CRAFT
- *  (FIELD BUGS 2026-10-09c): `work`, a station's - `spend`'s order for the counted units, then the units the count does
- *  not hold (`looseOrder`). */
+ *  the market's shortfall, put in just before it spends) bought first then own - the order a writ spends the Stores in
+ *  (professions.js spendStatements) - and never gold's, which no writ may spend (GOLD-MARKET's wall). `work`, a
+ *  station's: every counted unit, gold's first as a station spends them, then the units the count does not hold
+ *  (`looseOrder`). */
 export const DEPOSIT_ORDERS = Object.freeze({
   all: CLAMP_ORDER,
   spend: Object.freeze(['bought', 'own']),
-  work: Object.freeze(['bought', 'own']),
+  work: CLAMP_ORDER,
 });
 export const depositOrderOk = (o) => typeof o === 'string' && Object.hasOwn(DEPOSIT_ORDERS, o);
 /** BAG-CRAFT (FIELD BUGS 2026-10-09d, Mac: "I just want players to also be able to craft from their inventory, not just
@@ -132,12 +132,13 @@ export const looseOrder = (o) => o === 'work';
  *  spends it (STATION_ORIGINS); everything else reads `own` and `bought` (WRIT_ORIGINS); a withdrawal gives it back to
  *  the pack uncounted. GOLD-MARKET's wall turned the other way (migration 0097_loose_origin.sql). */
 export const LOOSE_ORIGIN = 'loose';
-/** AUDIT BAG-CRAFT A1: what a writ, the guild Stores and the market's Drakes side spend of the Stores - never gold's
- *  (GOLD-MARKET), never loose (the stations' wall). */
+/** AUDIT BAG-CRAFT A1: what a writ, a seat, the guild Stores and the market's Drakes side spend of the Stores - never
+ *  gold's (GOLD-MARKET), never loose (the stations' wall). */
 export const WRIT_ORIGINS = Object.freeze(['own', 'bought']);
-/** AUDIT BAG-CRAFT A1: what a station spends of the Stores, first to last - the loose units first (they are for nothing
- *  else), then bought, then own (the order a craft always spent in, so a character's own stay for writs, PROF0 7). */
-export const STATION_ORIGINS = Object.freeze([LOOSE_ORIGIN, 'bought', 'own']);
+/** What a station spends of the Stores, first to last: every origin (the owner: crafting takes any form of a material).
+ *  The most walled go first - loose (for nothing else), then gold's (no writ takes them) - then bought, then own, which
+ *  writs and a seat want. A work's product takes the first origin it used, so it is as walled as its goods. */
+export const STATION_ORIGINS = Object.freeze([LOOSE_ORIGIN, 'gold', 'bought', 'own']);
 
 /** A held count the client says: a whole number from 0 to CARRIED_MAX x 10 (a pack may hold looted pieces of the same
  *  template beside the carried ones - DFU's own Red Rose and a gathered one are one item) - or null. */
@@ -160,16 +161,12 @@ export function clampCarried(c, held) {
 }
 /** A count's total, every origin. */
 export const carriedTotal = (c) => (c?.own | 0) + (c?.bought | 0) + (c?.gold | 0);
-/** What of a count a station, a craft or a writ may spend - never gold's (GOLD-MARKET). */
+/** What of a count a writ, a seat or the market may spend - never gold's (GOLD-MARKET). */
 export const carriedSpendable = (c) => (c?.own | 0) + (c?.bought | 0);
 
-/** THE UNITS OF A MATERIAL A CHARACTER MAY USE ON A STATION FROM WHAT IT CARRIES: the service's count, as far as the
- *  pack and the bag still hold them (`held` the items), never gold's. */
+/** THE UNITS OF A MATERIAL A CHARACTER MAY PUT TO A WRIT OR A SEAT FROM WHAT IT CARRIES: the service's count, as far
+ *  as the pack and the bag still hold them (`held` the items), never gold's. A station works every unit held. */
 export const carriedUsable = (c, held) => carriedSpendable(clampCarried(c, held));
-/** BAG-CRAFT: THE UNITS OF A MATERIAL A STATION MAY WORK FROM WHAT THE CHARACTER CARRIES - every unit the bag, the pack
- *  and the wagon hold (`held`), counted or not, but the gold-bought ones the count still names once cut to them
- *  (GOLD-MARKET's wall: a unit the pack no longer holds is gone, and gold's go first, CLAMP_ORDER). */
-export const carriedWorkable = (c, held) => Math.max(0, Math.max(0, held | 0) - clampCarried(c, held).gold);
 
 /** BUTCHER-STORES (Professions-Arc 60): whether a carried harvest's second find went to the Stores - a body's butchery,
  *  which the service counts carried no more (no `extraCarried`) once the client asks it so. An older service's still is. */
