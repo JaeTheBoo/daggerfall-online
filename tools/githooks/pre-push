@@ -1,0 +1,8 @@
+#!/bin/sh
+# Lint and the formatter must pass on what a push sends, so a branch that fails them never becomes a pull request.
+# npm install turns this hook on (tools/gitHooks.mjs); tools/prePush.mjs does the checking. Do not push with --no-verify.
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-push: node is not on PATH, so lint cannot run. Install Node.js, then push again." >&2
+  exit 1
+fi
+exec node tools/prePush.mjs "$@"

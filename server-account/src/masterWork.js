@@ -2,7 +2,7 @@
 // MASTER-ART (2026-10-27; bible/06-Systems/Professions-Arc.md section 57): A MASTER'S WORK, AS THE SERVICE DECIDES IT.
 // The client says what it asks - the recipe, its three lines, the dye; the service decides the rest in one batch, as
 // craftAtAnvil does: the character's Master rank, the day's one work, the recipe's goods (a station's, loose too) and
-// the catalysts it counted (own or bought, never loose - src/net/masterLaw.js MASTER_CATALYSTS), the roll's seed and
+// the catalysts (own or bought; an `every` one, any - src/net/masterLaw.js MASTER_CATALYSTS), the roll's seed and
 // the signed record (net/productRecord.js MINT_V_MASTER). EVERY CLOCK IS AN ARGUMENT, as in accounts.js.
 import { mintId, overRate } from './accounts.js';
 import { claimBatch } from './stationVouchers.js';
@@ -18,6 +18,7 @@ import {
   spendableSql,
   workStatements,
   spendStatements,
+  spendOrigins,
   silverClothOut,
   provenanceId,
   workHeld,
@@ -28,6 +29,7 @@ import { mintProductRecord, MINT_V_MASTER } from '../../src/net/productRecord.js
 import {
   MASTER_RANK,
   MASTER_CATALYSTS,
+  MASTER_EVERY_ORIGIN,
   masterChoiceRefusal,
   masterTrackOf,
   masterDayOf,
@@ -38,18 +40,27 @@ import {
 } from '../../src/net/masterLaw.js';
 import { LOOSE_ORIGIN } from '../../src/net/bagLaw.js';
 
-/** Every key a Master's work of `r` spends, and how many of each: `{ key, in, cat }` - the recipe's goods (`in`) and the
- *  catalysts (`cat`), a key both ask (a Pearl jewel's Pearl) in one row. @param {any} r */
+/** Every key a Master's work of `r` spends, and how many of each: `{ key, in, cat, every }` - the recipe's goods (`in`)
+ *  and the catalysts (`cat`), a key both ask (a Black Pearl jewel's pearl) in one row; `every` where its catalyst
+ *  takes a unit of any origin (masterLaw.js MASTER_EVERY_ORIGIN). @param {any} r */
 export function masterSpends(r) {
-  /** @type {Map<string, { key: string, in: number, cat: number }>} */
+  /** @type {Map<string, { key: string, in: number, cat: number, every: boolean }>} */
   const by = new Map();
-  for (const i of r.inputs) by.set(i.key, { key: i.key, in: (by.get(i.key)?.in ?? 0) + i.n, cat: 0 });
+  for (const i of r.inputs) by.set(i.key, { key: i.key, in: (by.get(i.key)?.in ?? 0) + i.n, cat: 0, every: false });
   for (const c of MASTER_CATALYSTS) {
     const was = by.get(c.key);
-    by.set(c.key, { key: c.key, in: was?.in ?? 0, cat: (was?.cat ?? 0) + c.n });
+    by.set(c.key, { key: c.key, in: was?.in ?? 0, cat: (was?.cat ?? 0) + c.n, every: c.every === true });
   }
   return [...by.values()];
 }
+
+/**
+ * The units of a material a character's Stores hold of every origin an `every` catalyst may spend, in SQL.
+ * @param {string} materialSql the material's SQL parameter (`?11`)
+ * @returns {string}
+ */
+const everySql = (materialSql) =>
+  `COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ${materialSql} AND origin IN (${MASTER_EVERY_ORIGIN.map((origin) => `'${origin}'`).join(', ')})), 0)`;
 
 /** A Master's work's answer, read back from its row: the piece (none where it is gone - disenchanted since), its lines
  *  at the values the service rolled (AUDIT HORIZONTAL B1: the row keeps them as the record signs them), and the Stores of
@@ -156,25 +167,16 @@ export async function masterWork(
   const decided = 'EXISTS (SELECT 1 FROM prof_masters WHERE player = ?1 AND rid = ?5 AND n = ?6)';
   // ?1 player ?2 character ?3 rid ?4 day ?5 recipe ?6 provenance ?7 the lines, signed ?8 seed ?9 now ?10 nonce; from ?11 each
   // key, its goods and its catalysts. A key's goods spend its loose units first (a station's), its catalysts only what
-  // the service counted, so the counted units must cover the catalysts and whatever goods the loose ones cannot
+  // the service counted, so the counted units must cover the catalysts and whatever goods the loose ones cannot. An
+  // `every` catalyst takes any unit: all of them cover both, and the station's units cover the goods
   const binds = [player.id, character, rid, day, r.id, provenance, JSON.stringify(signed), seed, nowS, nonce];
   const held = spends.map((s, i) => {
     const [k, n, c] = [`?${11 + 3 * i}`, `?${12 + 3 * i}`, `?${13 + 3 * i}`];
     binds.push(s.key, s.in, s.cat);
+    if (s.every) return `${everySql(k)} >= ${n} + ${c} AND ${workableSql('?1', '?2', k)} >= ${n}`;
     const loose = `COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ${k} AND origin = '${LOOSE_ORIGIN}'), 0)`;
     return `${workableSql('?1', '?2', k)} >= ${n} + ${c} AND ${spendableSql('?1', '?2', k)} >= ${c} + MAX(0, ${n} - ${loose})`;
   });
-  // AUDIT PROF-541 B7 and BAG-CRAFT A1, as the craft's: walled to gold where a good it spends held a loose unit, bought
-  // where a good or a catalyst held a bought one - read inside the batch, before the spends
-  const goods = spends.filter((s) => s.in > 0).map((s) => s.key),
-    all = spends.map((s) => s.key);
-  const any = (/** @type {string[]} */ keys, /** @type {string} */ origin) =>
-    keys
-      .map(
-        (k) =>
-          `COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = '${k.replace(/'/g, "''")}' AND origin = '${origin}'), 0) > 0`,
-      )
-      .join(' OR ') || '0';
   const marked = maker !== null ? 1 : 0;
   const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_masters', at: nowS }); // a held character's fee (stationVouchers.js)
   await db.batch([
@@ -186,13 +188,12 @@ export async function masterWork(
       SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8, ?9, ?10 WHERE ${held.join(' AND ')}${sv.held}`,
       )
       .bind(...binds),
-    // the piece: its provenance, this account's, its signed record and its mark
+    // the piece: its provenance, this account's, its signed record and its mark. Unlike a craft's piece it is never
+    // walled (`bought_with` NULL, `loose` 0): a Master's work sells for gold or silver, whatever its goods and catalysts were
     db
       .prepare(
         `INSERT INTO products (provenance, owner, char_id, maker, recipe, template, material, quality, seed, record, made_at, marked, dye, hand, bought_with, loose)
-      SELECT ?5, ?1, ?2, ?6, ?7, ?8, ?9, ?10, seed, ?11, at, ?12, ?13, NULL,
-        CASE WHEN ${any(goods, LOOSE_ORIGIN)} THEN 'gold' WHEN ${any(all, 'bought')} THEN 'marks' END,
-        CASE WHEN ${any(goods, LOOSE_ORIGIN)} THEN 1 ELSE 0 END
+      SELECT ?5, ?1, ?2, ?6, ?7, ?8, ?9, ?10, seed, ?11, at, ?12, ?13, NULL, NULL, 0
       FROM prof_masters WHERE player = ?1 AND rid = ?3 AND n = ?4`,
       )
       .bind(
@@ -210,7 +211,8 @@ export async function masterWork(
         marked,
         dye ?? null,
       ),
-    // the goods out, a station's way (loose first); the catalysts out, bought first (spendStatements)
+    // the goods out, a station's way (loose first); the catalysts out, bought first (spendStatements), an `every`
+    // one's in MASTER_EVERY_ORIGIN's order
     ...spends
       .filter((s) => s.in > 0)
       .flatMap((s) =>
@@ -225,16 +227,17 @@ export async function masterWork(
       ),
     ...spends
       .filter((s) => s.cat > 0)
-      .flatMap((s) =>
-        spendStatements(db, {
+      .flatMap((s) => {
+        const spend = {
           player: player.id,
           character,
           materialSql: '?3',
           qtySql: '?4',
           guard: decided,
           binds: [s.key, s.cat, rid, nonce],
-        }),
-      ),
+        };
+        return s.every ? spendOrigins(db, { ...spend, order: MASTER_EVERY_ORIGIN }) : spendStatements(db, spend);
+      }),
     // WOVEN-PAYS: a cloth's bolts used, off its silver count
     ...spends
       .filter((s) => s.in > 0 && JUDGED_CLOTH.includes(s.key))
@@ -268,6 +271,12 @@ export async function masterWork(
     const counted = (st.own ?? 0) + (st.bought ?? 0),
       want = s.cat + Math.max(0, s.in - (st[LOOSE_ORIGIN] ?? 0)),
       gold = st.gold ?? 0;
+    // an `every` catalyst's key is short only of all its units, or of the station's for the goods (gold's cover none)
+    if (s.every) {
+      if (workHeld(st) + gold < s.in + s.cat) return { error: 'stores-short', material: s.key };
+      if (workHeld(st) < s.in) return { error: 'stores-gold', material: s.key };
+      continue;
+    }
     if (workHeld(st) < s.in + s.cat || counted < want) {
       return {
         error: workHeld(st) + gold >= s.in + s.cat && counted + gold >= want ? 'stores-gold' : 'stores-short',

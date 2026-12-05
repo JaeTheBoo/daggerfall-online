@@ -40,6 +40,16 @@ export const missingEntries = (root = ROOT) => formattedFolders(root).filter((d)
 /** An entry that names one file - a folder whose other files are not formatted yet lists its formatted ones. */
 export const isFileEntry = (entry) => /\.m?js$/.test(entry);
 
+/**
+ * Whether the formatter owns a repo-relative path: a listed file, or a .js/.mjs file directly in a listed folder.
+ * @param {string} path
+ * @param {Set<string>} listed the entries of tools/formatted.json
+ */
+export function isFormattedPath(path, listed) {
+  const folderEnd = path.lastIndexOf('/');
+  return listed.has(path) || (isFileEntry(path) && folderEnd > 0 && listed.has(path.slice(0, folderEnd)));
+}
+
 /** .prettierignore's text: ignore everything, then open each listed folder's own .js and .mjs files (its other files
  *  and its subfolders shut unless listed) and the parents on its way (their own contents shut). */
 export function ignoreText(folders) {

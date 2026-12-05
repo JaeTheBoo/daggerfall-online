@@ -841,8 +841,9 @@ function readItemReached(/** @type {any} */ frame) {
 export const GS_RIDERS = Object.freeze(['battlemage', 'trickster', 'shadowcaster']);
 
 /**
- * A `gain` frame as the client takes it: what this player's spell gave back, `h` health, `f` fatigue and `m` magicka,
- * and `r` the path whose rider lands its bundle on this player, `rn` its magnitude. Null for anything malformed.
+ * A `gain` frame as the client takes it: what this player's spell gave back, or a vampiric blade's blow healed, `h`
+ * health, `f` fatigue and `m` magicka, and `r` the path whose rider lands its bundle on this player, `rn` its
+ * magnitude. Null for anything malformed.
  * @returns {{ h: number, f: number, m: number, r: string|null, rn: number }|null}
  */
 export function readGsGain(/** @type {any} */ frame) {

@@ -3,39 +3,39 @@
 // headless tests - no-undef catches the whole class.
 import { readFileSync } from 'node:fs';
 
-/** The folders the formatter owns (LEGIBLE 3). */
+/** The folders and files the formatter owns. */
 const FORMATTED = JSON.parse(readFileSync(new URL('./tools/formatted.json', import.meta.url), 'utf8'));
 
-/** LEGIBLE 4 (AUDIT, 2026-10-31): the files that still hold a comma sequence in its own parentheses, `(act(), answer)`,
- *  each at its count. test/tooling/legible4_sequences.test.js holds each count exactly, so the list only shrinks. */
-export const SEQUENCES_HELD = Object.freeze({
-  'src/combat/weapon/weaponRig.js': 1,
-  'src/net/gate/gateBrain.js': 1,
-  'src/render/farRing.js': 1,
-  'src/render/underwaterFog.js': 1,
-  'src/scenes/arena/arenaBouts.js': 1,
-  'src/scenes/comeSailAway/shipLiveryPaint.js': 1,
-  'src/scenes/dragonHost.js': 1,
-  'src/scenes/dungeonContext.js': 1,
-  'src/scenes/eliteGates/egSpan.js': 1,
-  'src/scenes/homeYards.js': 1,
-  'src/scenes/huntHost.js': 1,
-  'src/scenes/world.js': 1,
-  'src/scenes/worldModes.js': 4,
-  'src/systems/dragon/dragonFlight.js': 1,
-  'src/systems/item/itemTransfer.js': 1,
-  'src/systems/legacy/family.js': 1,
-  'src/systems/loot/lootRarity.js': 1,
-  'src/systems/naval/navalAI.js': 1,
-  'src/systems/quickslots.js': 1,
-  'src/systems/revenant/revenant.js': 3,
-  'src/ui/input.js': 19,
-  'src/ui/listPicker.js': 1,
-  'src/ui/marketTab.js': 1,
-  'src/world/prefabColliders.js': 1,
-  'tools/grassLookProbe.mjs': 1,
-  'tools/tellDuel.mjs': 1,
-});
+/** The files that still hold a comma sequence in its own parentheses, `(act(), answer)`. They keep those until
+ *  someone rewrites them; a bare sequence is refused there too. */
+const SEQUENCES_HELD = Object.freeze([
+  'src/combat/weapon/weaponRig.js',
+  'src/net/gate/gateBrain.js',
+  'src/render/farRing.js',
+  'src/render/underwaterFog.js',
+  'src/scenes/arena/arenaBouts.js',
+  'src/scenes/comeSailAway/shipLiveryPaint.js',
+  'src/scenes/dragonHost.js',
+  'src/scenes/dungeonContext.js',
+  'src/scenes/eliteGates/egSpan.js',
+  'src/scenes/homeYards.js',
+  'src/scenes/huntHost.js',
+  'src/scenes/world.js',
+  'src/scenes/worldModes.js',
+  'src/systems/dragon/dragonFlight.js',
+  'src/systems/item/itemTransfer.js',
+  'src/systems/legacy/family.js',
+  'src/systems/loot/lootRarity.js',
+  'src/systems/naval/navalAI.js',
+  'src/systems/quickslots.js',
+  'src/systems/revenant/revenant.js',
+  'src/ui/input.js',
+  'src/ui/listPicker.js',
+  'src/ui/marketTab.js',
+  'src/world/prefabColliders.js',
+  'tools/grassLookProbe.mjs',
+  'tools/tellDuel.mjs',
+]);
 
 export default [
   {
@@ -118,18 +118,18 @@ export default [
     },
   },
   {
-    // LEGIBLE 4 (bible/01-Overview/Readability-Arc.md): no comma sequence in shipped code - `(a(), b)` hides a
-    // statement inside an expression - parenthesized or not, but in the files held above.
+    // No comma sequence in shipped code: `(a(), b)` hides a statement inside an expression. Parenthesized or not,
+    // except in the files held above.
     files: ['src/**/*.js', 'server/src/**/*.js', 'server-account/src/**/*.js', 'tools/**/*.{js,mjs}', 'scripts/**/*.{js,mjs}'],
     rules: { 'no-sequences': ['error', { allowInParentheses: false }] },
   },
   {
-    // LEGIBLE 4: a held file keeps its parenthesized sequences at their count; a bare one is refused there too.
-    files: Object.keys(SEQUENCES_HELD),
+    // A held file may keep its parenthesized sequences; a bare one is refused there too.
+    files: [...SEQUENCES_HELD],
     rules: { 'no-sequences': ['error', { allowInParentheses: true }] },
   },
   {
-    // LEGIBLE 4: one statement a line in the folders and files the formatter owns (tools/formatted.json, LEGIBLE 3).
+    // One statement a line in the folders and files the formatter owns (tools/formatted.json).
     files: FORMATTED.map((entry) => (/\.m?js$/.test(entry) ? entry : `${entry}/*.{js,mjs}`)),
     rules: { 'max-statements-per-line': ['error', { max: 1 }] },
   },

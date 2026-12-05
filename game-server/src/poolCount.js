@@ -37,7 +37,7 @@ const share = (pct, low) => Object.freeze({ pct, low });
  *   fatigue, Hist-Sap and Steadfast;
  * - `kill` each foe its blow fells: the sky's killMana, the wellspring lines, Soul Siphon, Death's Due, Soul Well,
  *   Soul Harvest and Tireless;
- * - `blow` each weapon blow that lands: the Arcane Conduit's magicka (points), the Discipline's share of the last cast;
+ * - `blow` each weapon blow that lands: Conduit and Azura magicka (points), the Discipline's refund, Meridia's `h`;
  * - `press` each foe a path's technique press strikes, up to `foes`: Windstrike's fatigue and Judgement's health;
  * - `cross` a blow that takes health under a line: Absolution's and Stand Firm's heal.
  * @param {any} sheet @param {number|null} [renown] what the sets' tiers wake by (sigilSets.js wornSets)
@@ -79,7 +79,12 @@ export function poolBookOf(sheet, renown = null) {
         (tier('wyrd', 2)?.heal ?? 0),
       f: martial === 'woodsman' ? scaled(M.tireless.fatigue) : 0,
     },
-    blow: { m: sum('conduit', 'mana'), refund: Number(tier('panoply', 1)?.refund) || 0 },
+    // the Realm Defender's Azura's Prophecy and Meridia's Preservation (sigilSetPowers.js defended)
+    blow: {
+      m: sum('conduit', 'mana') + (Number(tier('defender', 1)?.mana) || 0),
+      refund: Number(tier('panoply', 1)?.refund) || 0,
+      h: Number(tier('defender', 2)?.heal) || 0,
+    },
     press: {
       path: martial,
       foes: martial === 'windrunner' ? M.windstrike.foes : martial === 'vanguard' ? M.judgement.foes : 0,

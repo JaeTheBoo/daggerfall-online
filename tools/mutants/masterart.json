@@ -255,8 +255,8 @@
   {
     "name": "MASTER-ART-service-shared-key-read-once",
     "file": "server-account/src/masterWork.js",
-    "old": "by.set(c.key, { key: c.key, in: was?.in ?? 0, cat: (was?.cat ?? 0) + c.n });",
-    "new": "by.set(c.key, { key: c.key, in: 0, cat: (was?.cat ?? 0) + c.n });",
+    "old": "by.set(c.key, { key: c.key, in: was?.in ?? 0, cat: (was?.cat ?? 0) + c.n, every: c.every === true });",
+    "new": "by.set(c.key, { key: c.key, in: 0, cat: (was?.cat ?? 0) + c.n, every: c.every === true });",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
@@ -518,8 +518,8 @@
   {
     "name": "AUDIT-HB6-book-four-counted",
     "file": "src/net/profBook.js",
-    "old": "const cats = lines ? await book.ensureInStores(MASTER_CATALYSTS.map((k) => ({ key: k.key, n: k.n }))) : { ok: true };",
-    "new": "const cats = lines ? await book.ensureInStores(MASTER_CATALYSTS.map((k) => ({ key: k.key, n: k.n + share(k) }))) : { ok: true };",
+    "old": "const every = lines && both.ok ? await book.ensureInStores(MASTER_CATALYSTS.filter((k) => k.every === true).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true, gold: true }) : { ok: true };",
+    "new": "const every = lines && both.ok ? await book.ensureInStores(MASTER_CATALYSTS.filter((k) => k.every === true).map((k) => ({ key: k.key, n: k.n + share(k) })), { gold: true }) : { ok: true };",
     "tests": [
       "test/net/masterart_service.test.js"
     ]
@@ -531,7 +531,9 @@
     "new": "const both = lines && false ? await book.ensureInStores(",
     "tests": [
       "test/net/masterart_service.test.js"
-    ]
+    ],
+    "equivalent": true,
+    "why": "No Master's recipe has Heartwood or Arcane Essence among its goods. The one catalyst key a recipe's goods share is the Black Pearl's, an `every` catalyst, which the next step holds for both (AUDIT-HB6-book-four-counted pins it). So this step changes no craft today. It is kept for a later counted catalyst that a recipe's goods ask too."
   },
   {
     "name": "AUDIT-HB6-box-catalyst-asks-the-good",

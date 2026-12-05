@@ -17,13 +17,14 @@ without breaking the thousands of pins that quote source text.
 
 - **The formatter.** Prettier at one pinned version (`package.json`) and one configuration (`.prettierrc.json`), over
   the files `tools/formatted.json` lists; `.prettierignore` is written from that list (`node tools/format.mjs
-  --ignore`). `test/tooling/legible3_format.test.js` fails on a listed file the formatter would change. A new file in
-  a listed folder is formatted; a new tool file joins the list. Formatting commits are in `.git-blame-ignore-revs`.
+  --ignore`), so an editor that formats on save touches only those. The pre-push hook refuses a push that changes a
+  listed file the formatter would change (`09-Testing/Testing.md`); `node tools/format.mjs --check` checks them all.
+  A new file in a listed folder is formatted; a new tool file joins the list. Formatting commits are in
+  `.git-blame-ignore-revs`.
 - **Lint.** `no-sequences` over shipped code and `max-statements-per-line` (1) in the formatted folders
-  (`eslint.config.js`).
-- **Short names.** `tools/shortNames.mjs` counts bindings of one or two characters the glossary does not allow, and
-  the abbreviations it retires. `test/tooling/legible5_shortnames.test.js` holds each file to
-  `tools/shortNamesBaseline.json`, which only goes down (`--seed REF` admits a base without the law).
+  (`eslint.config.js`). The pre-push hook refuses a push whose changed files fail lint.
+- **Short names.** `Glossary.md` lists the short names code may use and the abbreviations being retired. A review
+  holds new code to it; no test counts them.
 - **History comments.** `tools/commentTags.mjs` counts comment lines with a date, a bible pointer, an owner quote, an
   audit, a moved pin or a leading slice tag. `test/tooling/commenttags.test.js` holds each file to
   `tools/commentTagsBaseline.json`, which only goes down (`--seed origin/main` admits main's own after a merge).

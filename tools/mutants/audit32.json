@@ -637,8 +637,8 @@
   {
     "name": "AUDIT32-S1-wool-not-counter-only",
     "file": "src/net/professionLaw.js",
-    "old": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map((r) => r.key)]); // PROF12: the Apothecaries' sixteen, never gathered",
-    "new": "export const COUNTER_ONLY = Object.freeze([LINEN.key, ...REAGENTS.map((r) => r.key)]); // PROF12: the Apothecaries' sixteen, never gathered",
+    "old": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map((r) => r.key)]); // the Apothecaries' reagents, never gathered",
+    "new": "export const COUNTER_ONLY = Object.freeze([LINEN.key, ...REAGENTS.map((r) => r.key)]); // the Apothecaries' reagents, never gathered",
     "tests": [
       "test/net/audit32_law.test.js",
       "test/net/audit32_service.test.js"
@@ -648,8 +648,8 @@
   {
     "name": "AUDIT32-S1-cured-leather-counter-only",
     "file": "src/net/professionLaw.js",
-    "old": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map((r) => r.key)]); // PROF12: the Apothecaries' sixteen, never gathered",
-    "new": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, CURED_LEATHER.key, ...REAGENTS.map((r) => r.key)]); // PROF12: the Apothecaries' sixteen, never gathered",
+    "old": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, ...REAGENTS.map((r) => r.key)]); // the Apothecaries' reagents, never gathered",
+    "new": "export const COUNTER_ONLY = Object.freeze([LINEN.key, WOOL.key, CURED_LEATHER.key, ...REAGENTS.map((r) => r.key)]); // the Apothecaries' reagents, never gathered",
     "tests": [
       "test/net/audit32_law.test.js",
       "test/net/audit32_service.test.js"

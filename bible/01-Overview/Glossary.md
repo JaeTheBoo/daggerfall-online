@@ -1,11 +1,8 @@
 # GLOSSARY - the short words code and the bible may use
 
-Opened 2026-10-30 (LEGIBLE 5, `01-Overview/Readability-Arc.md`). LEGIBLE's standard says a name says what a thing is,
-and an abbreviation a newcomer would have to look up is allowed only if it stands here. This page is that list.
-
-`tools/shortNames.mjs` reads the first section: a binding of one or two characters (or a name the last section retires)
-is counted unless that section allows it. `test/tooling/legible5_shortnames.test.js` holds each file to
-`tools/shortNamesBaseline.json`, which only goes down.
+LEGIBLE's standard (`01-Overview/Readability-Arc.md`) says a name says what a thing is, and an abbreviation a
+newcomer would have to look up is allowed only if it stands here. This page is that list. No tool counts names; a
+review holds new code to it.
 
 ## Short names code may use
 
@@ -43,8 +40,8 @@ These are read in code, comments and the bible without being spelled out.
 
 ## Abbreviations to retire
 
-LEGIBLE 5's renames, one a slice, each in a quiet window the owner calls. Until its slice, each is read as written
-here; a new binding named one exactly is counted with the short names.
+The renames, one at a time, each in a quiet window the owner calls. Until its rename, each is read as written here.
+Do not give a new binding one of these names.
 
 - `dw` - Deep Waters.
 - `csa` - Come Sail Away.

@@ -9,7 +9,7 @@
 import { VITAL_WHOLE, PVP_VITALS, DECLARE, healthCapAt, potionHealAt } from '../../src/net/wild/pvpVitals.js';
 import { foeDamageScaled } from '../../src/combat/formulas.js';
 import { enemyDisplayName } from '../../src/characters/enemy/enemyBasics.js';
-import { GS_DOOR_STEP } from '../../src/net/gsWire.js';
+import { GS_DOOR_STEP, GS_GAIN_MAX } from '../../src/net/gsWire.js';
 import { healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate } from '../../src/systems/rest/rest.js';
 import { REST_WAIT_PER_HOUR } from '../../src/systems/rest/restSession.js';
 import { RESTING_DISTANCE } from '../../src/systems/encounters.js';
@@ -1096,20 +1096,35 @@ export class RoomVitals {
 
   /**
    * A weapon blow of the seat's that landed on foe `f` for `dmg` (foes.js _land, `how` its kind and weapon): the Arcane
-   * Conduit's magicka, and the Discipline's share of the last cast's cost the server took (sigilSetPowers.js returned).
+   * Conduit's and Azura's Prophecy's magicka, the Discipline's share of the last cast's cost the server took
+   * (sigilSetPowers.js returned), and Meridia's Preservation's share of the most health.
    */
   weaponLanded(seat, nowMs = this.room.nowMs, f = null, dmg = 0, how = null) {
     const L = this.ledger(seat, nowMs);
     const blow = this._poolBook(L, seat).blow;
     this._poolCredit(L.m, blow.m + ((L.m.lastCost ?? 0) * blow.refund) / 100, nowMs);
+    if (blow.h > 0) this.heal(seat, shareOf(L.max, blow.h), nowMs);
     // The Mace of Molag Bal's strike drains the foe's magicka up to the blow's damage into the wielder's, at its most:
     // the save its page rolls may keep it (artifactEffects.js strikes).
     const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : !!seat.sheet && isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));
     if (mace) this._poolCredit(L.m, Math.min(Math.max(0, f?.entity?.magicka ?? 0), dmg), nowMs);
     // A vampiric blade's strike heals its wielder the damage it dealt (enchantments.js VampiricEffect, WhenStrikes):
-    // the blow's own piece, or any worn one where the blow names none.
+    // the blow's own piece, or any worn one where the blow names none. The page rolled no blow on this foe, so its
+    // own Strikes payload never ran: the heal goes to it in a `gain` frame.
     const blades = how?.weapon ? [how.weapon] : (seat.sheet?.items ?? []).filter((it) => it?.equipSlot != null);
-    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.heal(seat, dmg, nowMs);
+    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs);
+  }
+
+  /**
+   * Health the server's own landing gave the seat, `n`: credited once, and sent to its page in a `gain` frame, which
+   * the page lands on its player (scenes/gsMagicHost.js gain). A seat out of the fight is sent none.
+   * @param {any} seat @param {number} n @param {number} [nowMs]
+   */
+  healSent(seat, n, nowMs = this.room.nowMs) {
+    const h = Math.min(GS_GAIN_MAX, Math.round(n));
+    if (!(h > 0) || this.out(seat)) return;
+    this.heal(seat, h, nowMs);
+    seat.send?.({ t: 'gain', h });
   }
 
   /**

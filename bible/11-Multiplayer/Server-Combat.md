@@ -792,8 +792,8 @@ the page lands it (`healCast`).
 (`game-server/src/poolCount.js` `poolBookOf`, cached by sheet). Each magic round: the sky’s `mpRegen`, the Wellspring
 of Artaeum, Grit’s health and fatigue, Hist-Sap and Steadfast, never past what the pool lacks. Each kill: the sky’s
 `killMana`, the wellspring lines, Soul Siphon, Death’s Due, Soul Well, Soul Harvest and Tireless. Each weapon blow
-that lands (`foes.js` `_land`, `weaponLanded`): the Arcane Conduit’s magicka and the Discipline’s share of the last
-cast’s cost. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `pressed`): Windstrike’s fatigue and
+that lands (`foes.js` `_land`, `weaponLanded`): the Arcane Conduit’s magicka, the Discipline’s share of the last
+cast’s cost, and the Realm Defender’s Azura’s Prophecy magicka and Meridia’s Preservation health. Each foe a path’s press strikes (`seatSwing.js` `judgePress`, `pressed`): Windstrike’s fatigue and
 Judgement’s health. A blow that takes health under a line: Absolution’s and Stand Firm’s heal. A spell that restores
 magicka is credited as a heal. A gift behind a chance or a clock the server does not run is counted at its most.
 
@@ -801,6 +801,8 @@ magicka is credited as a heal. A gift behind a chance or a clock the server does
 into the wielder’s (`weaponLanded`, from the blow’s weapon, or the worn one where the blow names none). The page’s
 save may keep it, so the server credits it at its most. A shaft and another weapon drain nothing. A blade with
 the vampiric enchantment that strikes (`VampiricEffect`, WhenStrikes) heals its wielder the damage the blow dealt.
+The page rolled no blow on the server's foe, so its own enchantment never ran: the server credits the heal and
+sends it in a `gain` frame (`healSent`), which the page lands on its player.
 
 **A held foe’s spell drunk.** The page lands a held foe’s spell on its own player and rolls the absorption. When its
 Spell Absorption drinks a spell of a held foe it leads, it sends `fcast` with `ab`, and with the held foes the
@@ -2303,7 +2305,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `deed` | up | an act the page sees the other side of (`readGsDeed`): `k` `pp` a pocket, with `q` its number and `m` the person's mark or `i` a held foe (`xs` 1 a rest encounter); `tk` a question, `m` the person, `c` the conversation, `o` the tone (0 polite, 2 blunt); `pl` a Not Guilty plea, `c` the court, `o` 0 debate or 2 lie; `dr` a front door's lock opened, `m` the door, `sn` the picks that snapped. A malformed frame closes the socket. |
 | `deed` | down | the server's roll of pocket `q` (`readGsDeedAnswer`): `ok` 1 unseen, `g` the gold, 0 to 6; `no` 1 for no attempt, as a pocket tried before or a foe out of reach. |
 | `calm` | down | to the seat whose language check calmed a foe: `i` the foe (`xs` 1 a rest encounter), `m` its kind and `s` the language skill. The page says it on the HUD. |
-| `gain` | down | what the player's spell gave back: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
+| `gain` | down | what the player's spell gave back, or the heal of a vampiric blade's blow: `h` health, `f` fatigue and `m` magicka, each at most `GS_GAIN_MAX`. `r` a path in `GS_RIDERS` whose rider lands its bundle on the player, `rn` its magnitude. |
 | `claim` | up | `w`, the room word a client says to the room's host about one container (`claimWord`): `k` the container (`loot:`, `corpse:` or `enc:` and its number, up to five digits), its terms, `h` the base's signature, `q` its takes (each `{ id, p, n, tm }`, `p` a base place, or `sp` in its place for a stored piece's id), `a` its puts, and `bq` its takes of its own bonus, each `{ id, bp, n, tm, bh }` with `bp` the place and `bh` the bonus's signature. A word with no claims is an open, which asks for this seat's bonus. A claim the server refuses, for any reason in `LOOT_REFUSALS` (`placed` among them), is answered 0, and a refused open gets no bonus. A malformed frame closes the socket (`CLOSE_BAD_FRAME`). |
 | `loot` | down | `l` the room's words (`roomWord`) about the containers that changed, each with its terms and its state: `x` and `c` the takes, `s` the stored pieces and `si` their ids, and `y` the verdicts on this seat's own claims. `b` this seat's own bonus lists, each `[canon, g, pieces, h]`: `pieces` at the counts left, `h` the signature it was rolled with. `u` the ids of the pieces granted this seat, each `[claim, uid]`. `s` the containers' own lists as the server rolled them, each `[canon, g, pieces, h]`, at most `GS_LOOT_BASES_A_FRAME` a frame: a container's list goes in a frame ahead of its word or in the same one. At most `GS_LOOT_WORDS_MAX` of each other part a frame; ids and bonus lists past that ride frames ahead of the words. A seat that joins is told every container. The client leaves a malformed word, list or id out and lands the rest (`readGsLoot`). |
 | `rt` | up and down | a round trip's ask: `n`, 1 to 65535. The main thread sends the same frame back at once, at most `ROUND_TRIPS_HZ` a second. A welcome with `rt` 1 says the server answers it (Measuring the feel). |
@@ -2356,6 +2358,14 @@ seat's socket with 4002, and the thread goes on for every other seat. The log sa
   no dose, no arrow left in the body. The foe is told it was struck at, and the shaft is spent. The server's shaft
   says what it did, and the hit plays on the foe the verdict names, with the bow the shot left (`sendServedShot`,
   `landServedShot`).
+- A blow or a shaft that took health gives this player what its powers give for a landed blow, at the verdict
+  (`src/systems/servedStrikeGifts.js` `giveServedStrikeGifts`). These are a leech line's health, the Arcane
+  Conduit's magicka, the Realm Defender's magicka and health, and the Discipline's return. A path adds Savage
+  Whirl's leech and the rider of Judgement or Windstrike. The page's own blow calls the same gift functions
+  (`lootStrikeGifts`, `setStrikeGifts`, `martialStrike` and `martialLanded` with `giftsOnly`). The swing keeps
+  what they read: its wraps, its off hand, its technique and the foe's health. An off-hand blow charges a per-blow
+  gift only when it counts whole. A gift keeps no memory, such as a stack, a mark or a second cut: the server
+  rolled the blow.
 - A layout foe the server's stream names wears no Unquiet mark of this page's own draw, and is in no revenant fate
   this page gave it while the page ran it (`serverOwnsFoe`). So a foe the server runs makes no revenant here, and a
   fate left over from an outage does not swallow this player's blows.
@@ -2985,6 +2995,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   a served blow shares.
 - `src/scenes/hostCombat.js` - `foeMeleeReaches`, the reach both sides judge a foe's blow by, and `equipEnemy`.
 - `src/scenes/gsFoesHost.js` - the client's half, with `servedRoll`.
+- `src/systems/servedStrikeGifts.js` - `giveServedStrikeGifts`: what a served blow that landed gives this player.
 - `game-server/src/seatVitals.js` - `RoomVitals`: each seat's count of health, magicka and fatigue, its credit, its
   cuts and its death.
 - `game-server/src/poolCount.js` - `poolBookOf`: what a record’s powers give its pools; `itemUsesHeld`, `itemGift`.
@@ -3311,6 +3322,9 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   does not run lands there on the client, and the server's copy flies on and can land on a server foe as well.
 - **A Transfer of an attribute.** A player's Transfer of an attribute heals the record's sheet on the server, not
   the player: no `gain` carries it.
+- **A served blow's gifts.** The page gives a served blow's gifts at its verdict, and a vampiric blade's heal comes
+  back in a `gain`. The Mace of Molag Bal's drain is only credited to the count: the player gets none of it. A
+  shaft's technique gives no rider, as the server credits a press from a swing alone.
 - **Mentoring.** A cast's level reads mentor mode (`castingLevel`), which no save keeps, so the server casts a
   mentoring player's spells at the record's own level.
 - **A curse's spell caught in a room** is cast at its stock price there, not the curse's, until the seat's next

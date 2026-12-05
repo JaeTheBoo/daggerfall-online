@@ -333,6 +333,36 @@ test('pools: a kill, a weapon blow, a press and a magicka spell credit what the 
   assert.equal(L.m.credit, 200 * VIT_PVE.bank, 'nor magicka');
 });
 
+/** A sheet that wears `pieces` of the Realm Defender's body armour, each a Rare piece of the set. */
+function defenderSheet(pieces) {
+  const sheet = Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 200 });
+  sheet.items = [];
+  for (const templateIndex of [107, 106, 105, 102, 103, 104].slice(0, pieces)) {
+    const piece = mintCondition({ group: 'Armor', templateIndex, material: 0, flags: 0 });
+    Object.assign(piece, { rarity: 'rare', sigil: { set: 'defender', party: 1, xp: 0 } });
+    sheet.items.push(piece);
+    equipItem(sheet, piece);
+  }
+  return sheet;
+}
+
+test("pools: the Realm Defender's tiers credit a weapon blow Azura's magicka and Meridia's share of health (mutants: the set's mana, its heal)", () => {
+  assert.deepEqual(poolBookOf(defenderSheet(3), 1).blow, { m: 0, refund: 0, h: 0 }, 'three pieces wake no tier');
+  assert.deepEqual(poolBookOf(defenderSheet(4), 1).blow, { m: 3, refund: 0, h: 0 }, "four pieces: Azura's Prophecy");
+  assert.deepEqual(poolBookOf(defenderSheet(6), 1).blow, { m: 3, refund: 0, h: 5 }, "six: and Meridia's Preservation");
+  assert.deepEqual(poolBookOf(defenderSheet(6)).blow, { m: 0, refund: 0, h: 0 }, 'no Renown known: no tier is awake');
+  const room = { log: () => {}, key: 'dungeon:test', nowMs: 0, foes: [], rest: new Map(), bodies: [] };
+  const vitals = new RoomVitals(room, { mode: 'all' });
+  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: defenderSheet(6), sheetFrom: 'record', level: 5, renown: 1, sent: [], send() {}, shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  vitals.join(seat, { vt: true, signed: 5 }, 0);
+  const L = seat.vitals;
+  for (const P of [L.m, L.f]) [P.heard, P.max, P.v, P.credit, P.at] = [true, 200, 0, 0, 0];
+  [L.credit, L.max] = [0, 100];
+  vitals.weaponLanded(seat, 0);
+  assert.equal(L.m.credit, 3, "Azura's three magicka");
+  assert.ok(Math.abs(L.credit - shareOf(100, 5)) < 1e-9, `Meridia's five per cent of the health: ${L.credit}`);
+});
+
 test('pools: a press credits each foe it strikes by its count, through the swing\'s own judgement', () => {
   const e = kindEntity({ spellsByIndex: new Map() }, 'ranger', { name: 'Sylvane' });
   const blade = createWeapon(WEAPONS.Mace, 2, () => 0.5);
@@ -354,7 +384,8 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   const foes = new RoomFoes({ level: dungeonLevel(files, 'dungeon:m131233'), rolls: () => 0.5, vitals: 'all' });
   await foes.stand(5);
   const f = foes.foes.find((x) => !x.dead);
-  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 200 }), sheetFrom: 'record', level: 5, sent: [], send() {}, roomKey: 'dungeon:m131233', close() {}, shadow: { anchored: true, motor: { pos: [f.ai.feet[0] + 1, f.ai.feet[1], f.ai.feet[2]], height: 1.8, eye: [0, 0, 0] } } };
+  const seat = { account: 'a', ci: 'r1', name: 'A', sheet: Object.assign(stockSheet(), { level: 5, maxHealth: 100, maxMagicka: 200 }), sheetFrom: 'record', level: 5, sent: [], send(frame) { this.sent.push(frame); }, roomKey: 'dungeon:m131233', close() {}, shadow: { anchored: true, motor: { pos: [f.ai.feet[0] + 1, f.ai.feet[1], f.ai.feet[2]], height: 1.8, eye: [0, 0, 0] } } };
+  const gains = () => seat.sent.filter((frame) => frame.t === 'gain');
   foes.vitals.join(seat, { vt: true, signed: 5 }, 0);
   const L = seat.vitals;
   L.pbook = { ...poolBookOf(seat.sheet), blow: { m: 3, refund: 0 } };
@@ -381,19 +412,24 @@ test('pools: the room\'s landing of a weapon blow credits the record\'s blow gif
   delete seat.sheet.equip;
   foes._land(f, seat, 25, 0, { kind: 'melee', weapon: createWeapon(WEAPONS.Mace, 3, () => 0.5) });
   assert.equal(L.m.credit, 70, 'nor another mace’s');
-  // a vampiric blade's strike heals the damage it dealt; a shaft and a plain blade heal none
+  // a vampiric blade's strike heals the damage it dealt, and the page is sent the heal to land: it rolled no blow of
+  // its own on the server's foe; a shaft and a plain blade heal none
   const leech = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 1 }] });
   const ranged = Object.assign(createWeapon(WEAPONS.Mace, 3, () => 0.5), { enchantments: [{ type: ENCHANTMENT_TYPES.VampiricEffect, param: 0 }] });
   L.credit = 0;
+  seat.sent.length = 0;
   foes._land(f, seat, 30, 0, { kind: 'melee', weapon: leech });
   assert.equal(L.credit, 30, 'the strike’s damage healed');
+  assert.deepEqual(gains(), [{ t: 'gain', h: 30 }], 'the page is sent the heal');
   foes._land(f, seat, 30, 0, { kind: 'arrow', weapon: leech });
   foes._land(f, seat, 30, 0, { kind: 'melee', weapon: ranged });
   foes._land(f, seat, 30, 0, { kind: 'melee', weapon: mace });
   assert.equal(L.credit, 30, 'a shaft, the drain at range and another blade heal nothing');
+  assert.equal(gains().length, 1, 'and send nothing');
   seat.sheet.items = [Object.assign(leech, { equipSlot: 0 })];
   foes._land(f, seat, 12, 0, { kind: 'melee', weapon: null });
   assert.equal(L.credit, 42, 'a blow that names no piece heals by the worn one');
+  assert.deepEqual(gains().at(-1), { t: 'gain', h: 12 }, 'and the page is sent it');
   // and the room's tick runs out an item use's wait for its record read again
   L.usedWait = [{ ti: REST_ITEM.Tonic, at: 0 }];
   foes.vitals.waiting.add(L);

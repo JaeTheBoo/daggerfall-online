@@ -348,7 +348,7 @@ export function createPlayerMagic({
     castOnPlayer: (bundle, { power = false } = {}) => { if (bundle) applySpellToPlayer(bundle, castingLevel(playerEntity) ?? 1, null, { bypassSavingThrows: true, bypassChance: true, ...(power ? { powerCast: true } : {}) }); },   // AUDIT SCHOOLS: `power` - a path's rider: a merge with it takes the larger pool or chance (effects.js powerCast)
     player: () => playerEntity,
     clear: (a, b) => burstClear(collider, a, b),   // AUDIT SET M4
-    restore: (health, fatigue, magicka = 0) => { if (health > 0) playerSinks.heal?.(health); if (fatigue > 0) playerSinks.restoreFatigue?.(fatigue); if (magicka > 0) playerSinks.restoreMagicka?.(magicka); },   // what a game server says my spell gave me back (scenes/gsMagicHost.js gain)
+    restore: (health, fatigue, magicka = 0) => { if (health > 0) playerSinks.heal?.(health); if (fatigue > 0) playerSinks.restoreFatigue?.(fatigue); if (magicka > 0) playerSinks.restoreMagicka?.(magicka); },   // what a game server says my spell or my vampiric blow gave me back (scenes/gsMagicHost.js gain)
     say: (line) => say?.(line),   // RVN3: a line the scene's HUD speaks (a revenant's weakness found, on the classic skin)
     servedRound: (round) => roundServed(round, playerEntity, playerEntity.health > 0 ? playerSinks : null),
     sfx: (id, at) => audio?.play3d?.(id, at, 1, { maxDistance: 16 }),   // RVN3: a sound where a foe stands (its hiss)

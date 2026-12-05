@@ -167,7 +167,8 @@ const place = (key, days, danger, goods) => {
     goods: Object.freeze(goods),
   });
 };
-/** THE PLACES: Tamriel's nine provinces - how many days there and back, how dangerous, and what its land gives. */
+/** THE PLACES: Tamriel's nine provinces - how many days there and back, how dangerous, and what its land gives. Sumurset's
+ *  and Black Marsh's goods hold the Black Pearl (professionLaw.js PEARL), its one source besides Fishing. */
 export const ERRAND_PLACES = Object.freeze([
   place('HighRock', 1, 1, ['log:oak', 'metal:iron', 'ingot:steel', 'cloth:wool', 'hide:bear', 'gem:jade']),
   place('Hammerfell', 1, 2, [

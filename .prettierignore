@@ -2927,6 +2927,7 @@
 !/tools/gateTelegraphProbe.mjs
 !/tools/gateVeilProbe.mjs
 !/tools/gatherSfx.mjs
+!/tools/gitHooks.mjs
 !/tools/grahtOakPreview.mjs
 !/tools/grahtOakProbe.mjs
 !/tools/grantGuildGold.mjs
@@ -3130,6 +3131,7 @@
 !/tools/playoutProbe.mjs
 !/tools/pngIO.mjs
 !/tools/powerCeiling.mjs
+!/tools/prePush.mjs
 !/tools/profReticleProbe.mjs
 !/tools/profileProbe.mjs
 !/tools/profileSlotsProbe.mjs
@@ -3191,7 +3193,6 @@
 !/tools/shipBake.mjs
 !/tools/shipRefitCheck.mjs
 !/tools/shipyardWindowProbe.mjs
-!/tools/shortNames.mjs
 !/tools/shortTouchProbe.mjs
 !/tools/shotPoses.mjs
 !/tools/skinWeights.mjs

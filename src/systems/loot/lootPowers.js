@@ -365,27 +365,45 @@ export function lootBlow(weapon, damage, attacker, target, info) {
 }
 
 // ── the strike: leech ───────────────────────────────────────────────
-/** MY blow, LANDED (formulas.js registerPlayerStrikeListener - the final damage at a foe): the leech's share heals me. */
-export function lootStrike(attacker, target, damage, weapon, info = null) {
+/** Whether my blow that landed on `target` for `damage` answers my loot: my own blow, one that took health, at a foe. */
+const lootAnswersStrike = (attacker, target, damage) =>
   // AUDIT WORLD-REWARDS B3: nor a blow the Warden's ward turns - a melee swing's strike is told before the court turns it
   // (dungeonContext.js swingOnBoss), and lootBlow already refuses a warded foe: nothing landed, so nothing answers it
-  if (!here(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;
+  here(attacker) && damage > 0 && !!target && !target.isPlayer && !target.warded;
+/**
+ * What a blow of mine that landed gives me by my loot: the leech's share of its damage as health, and each Arcane
+ * Conduit's magicka for a blow that counts whole. The page's own blow gives it here (lootStrike), and so does a blow a
+ * game server rolled and landed (systems/servedStrikeGifts.js), which never reached the formula's listeners.
+ * @param {any} attacker @param {any} target @param {number} damage @param {any} weapon null for a fist
+ * @param {{ wraps?: any, blow?: boolean }|null} [info] a fist's wraps, and whether the blow counts whole
+ */
+export function lootStrikeGifts(attacker, target, damage, weapon, info = null) {
+  if (!lootAnswersStrike(attacker, target, damage)) return;
   let pct = 0;
   const held = weapon ?? info?.wraps ?? null; // HAND-WRAPS: a fist's blow carries its wraps' leech and powers ('fists' stays the bare blow's)
   for (const a of linesOf(held, 'leech')) pct += a.value;
   pct = Math.min(LEECH_CAP, pct); // BAL7
   if (pct > 0) healMine(attacker, (damage * pct) / 100);
-  // LOOT5: the powers that answer a blow that landed. TWO-HANDS (AUDIT 2): a charge a power takes per blow - Conduit's
-  // mana, Flow's stack, the Undertow's stack - only from a blow that counts whole (formulas.js `blow`:
+  // A charge a power takes per blow comes only from a blow that counts whole: an off-hand blow counts its share of the
+  // time (formulas.js `blow`), so a pair charges Conduit as its damage edge allows, not its blow rate
+  if (info?.blow === false) return;
+  for (const { power } of blowPowers(attacker, held)) if (power.kind === 'conduit') gainMana(attacker, power.mana);
+}
+
+/** MY blow, LANDED (formulas.js registerPlayerStrikeListener - the final damage at a foe): its gifts (lootStrikeGifts),
+ *  and the powers that keep a memory of it. */
+export function lootStrike(attacker, target, damage, weapon, info = null) {
+  if (!lootAnswersStrike(attacker, target, damage)) return;
+  lootStrikeGifts(attacker, target, damage, weapon, info);
+  const held = weapon ?? info?.wraps ?? null;
+  // LOOT5: the powers that answer a blow that landed. TWO-HANDS (AUDIT 2): a charge a power takes per blow - Flow's
+  // stack, the Undertow's stack - only from a blow that counts whole (formulas.js `blow`:
   // an off-hand blow counts DUAL.OFF_DAMAGE of the time), so a pair charges them as its damage edge allows, not its blow
   // rate; the shares of the damage (a leech, a chain, an echo) already ride the blow's own damage
   const now = _now();
   const whole = info?.blow !== false;
   for (const { power: p } of blowPowers(attacker, held)) {
     switch (p.kind) {
-      case 'conduit':
-        if (whole) gainMana(attacker, p.mana);
-        break;
       case 'flow':
         if (whole) {
           _s.flow = Math.min(p.max, flowStacks(now) + 1);

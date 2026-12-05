@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<!-- Open this file in a browser. It draws every way a change reaches a box, a website or a desktop app.
+     Hosting.md beside it says the same in words: when a deploy changes, change both. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deploy map</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#59626e,#9ba5b2);--zone:light-dark(#f2f4f7,#161b23);--rule:light-dark(#dde2e8,#2b323d);--red:#e6261f;--blue:light-dark(#0a5cff,#4d8bff);--amber:#ffb400;--green:#00a05a;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,50px)/1.05 var(--sans);text-wrap:balance;margin:0 0 14px;max-width:22ch}
+h2{font:800 26px/1.15 var(--sans);margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:72ch}
+.lead{font-size:17px;max-width:70ch}
+a{color:var(--blue)}
+code{font:.86em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--zone);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+header.band{padding-bottom:18px}
+.toc{display:flex;gap:20px;overflow-x:auto;white-space:nowrap;font-size:14px;padding:10px max(5vw,16px);border-block:1px solid var(--rule)}
+.toc a{color:var(--ink);text-decoration:none;font-weight:600;padding:6px 0}
+.toc a:hover,.toc a:focus-visible{color:var(--blue)}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:5}}
+section.band{border-bottom:1px solid var(--rule)}
+.where{font-size:15px;color:var(--mute);margin-bottom:16px}
+.where b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;margin:0 0 14px;font-size:13px}
+.legend li{display:flex;align-items:center;gap:8px}
+.sw{width:28px;height:8px;border-radius:4px;flex:none}
+.ring{width:16px;height:16px;border-radius:50%;border:3px solid var(--blue);background:var(--bg);flex:none}
+.dk{width:20px;height:20px;border-radius:50%;border:4px solid var(--ink);background:var(--bg);flex:none}
+.gr{width:16px;height:16px;border-radius:50%;border:3px solid var(--mute);background:var(--bg);flex:none}
+.k{background:var(--ink)}.r{background:var(--red)}.b{background:var(--blue)}.a{background:var(--amber)}.g{background:var(--green)}
+.pip{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+figure{margin:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.map svg{display:block;width:100%;min-width:1100px;height:auto}
+.board svg{display:block;width:100%;max-width:1000px;min-width:760px;height:auto}
+figcaption{font-size:13px;color:var(--mute);margin-top:12px;max-width:90ch}
+.hint{display:none;font-size:13px;color:var(--mute);margin:0 0 8px}
+@media(max-width:1000px){.hint{display:block}}
+svg .zone{fill:var(--zone)}
+svg .rule{stroke:var(--rule);stroke-width:1.5;stroke-dasharray:2 6}
+svg .case{fill:none;stroke:var(--bg);stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
+svg .ln{fill:none;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+svg .ln.t{stroke-width:6}
+svg .ln.k{stroke:var(--ink)}svg .ln.r{stroke:var(--red)}svg .ln.b{stroke:var(--blue)}svg .ln.a{stroke:var(--amber)}svg .ln.g{stroke:var(--green)}
+svg .ar.r{fill:var(--red)}svg .ar.a{fill:var(--amber)}svg .ar.g{fill:var(--green)}
+svg .st{fill:var(--bg);stroke:var(--ink);stroke-width:4}
+svg .st.cl{stroke:var(--blue)}
+svg .term{fill:var(--bg);stroke:var(--ink);stroke-width:5}
+svg .dot{fill:var(--ink)}
+svg .box{fill:var(--zone);stroke:var(--ink);stroke-width:3}
+svg .div{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 5}
+svg .thin{fill:none;stroke:var(--mute);stroke-width:1.5;stroke-dasharray:4 4}
+svg .tip{fill:var(--mute)}
+svg text{font-family:var(--sans)}
+svg .nm{font-size:14px;font-weight:800;fill:var(--ink)}
+svg .hn{font-size:14px;font-weight:600;fill:var(--ink)}
+svg .sb{font-size:13px;fill:var(--mute)}
+svg .zn{font-size:16px;font-weight:800;fill:var(--ink)}
+svg .zs{font-size:13px;fill:var(--mute)}
+svg .lane{font-size:13px;font-weight:600;fill:var(--ink)}
+svg .ip{font-size:14px;font-weight:800;fill:var(--red);font-variant-numeric:tabular-nums}
+svg .tag{font-size:13px;font-weight:600;fill:var(--blue)}
+svg .c{text-anchor:middle}svg .e{text-anchor:end}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;font-weight:800;color:var(--mute);border-bottom:2px solid var(--ink);padding:8px 10px;vertical-align:bottom}
+td{border-bottom:1px solid var(--rule);padding:10px;vertical-align:top}
+.glance td:first-child,.sites td:first-child{font-weight:800}
+.glance td:first-child small,.sites td:first-child small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.no{color:var(--mute)}
+.sp{width:100%;min-width:880px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px}
+.sp thead th{text-align:center;padding:8px 4px;line-height:1.25}
+.sp thead th:first-child{text-align:left;width:220px;position:sticky;left:0;background:var(--bg);z-index:3}
+.sp th.to,.sp td.to{width:140px;text-align:left;padding-left:14px}
+.sp tbody th{text-align:left;font-size:14px;font-weight:800;color:var(--ink);padding:9px 12px 9px 0;line-height:1.25;background:var(--bg);position:sticky;left:0;z-index:3;border-bottom:1px solid var(--rule);vertical-align:middle}
+.sp tbody th small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.sp td{position:relative;height:58px;padding:0;vertical-align:middle}
+.sp td.to{font-size:13px;font-weight:600}
+.sp td.line-in::before,.sp td.line-out::after{content:"";position:absolute;top:50%;height:8px;margin-top:-4px;background:var(--c)}
+.sp td.line-in::before{left:0;right:calc(50% - 1px)}.sp td.line-out::after{left:calc(50% - 1px);right:0}
+.sp i{position:absolute;left:50%;top:50%;border-radius:50%;z-index:1;transform:translate(-50%,-50%);background:var(--bg)}
+.sp i.s{width:22px;height:22px;border:4px solid var(--ink)}
+.sp i.c{width:18px;height:18px;border:3px solid var(--mute)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.notes{margin:18px 0 0;padding-left:20px;max-width:88ch}
+.notes li{margin-bottom:8px}
+ol.stops{margin:0;padding-left:22px;max-width:86ch}
+ol.stops li{margin-bottom:10px;padding-left:4px}
+footer{font-size:13px;color:var(--mute)}
+html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-label);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:600}.stack td:empty{display:none}}
+</style>
+</head>
+<body>
+
+<header class="band">
+  <div class="wrap">
+    <h1>A merge to main is the one deploy that runs by itself</h1>
+    <p class="lead">A person starts every other way a change reaches a box, a website or a desktop app. This page maps each path for Caddy, the relay, the servers, the client and the websites. For each one: what starts it, which steps it stops at, and where it lands.</p>
+    <ul class="legend" aria-label="Colours used for each part">
+      <li><span class="sw k"></span>Caddy</li>
+      <li><span class="sw a"></span>Relay</li>
+      <li><span class="sw r"></span>Servers: account service, game server</li>
+      <li><span class="sw b"></span>Client: page, Pages, desktop</li>
+      <li><span class="sw g"></span>Websites</li>
+    </ul>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <a href="#glance">At a glance</a><a href="#main">Main path</a><a href="#caddy">Caddy</a><a href="#relay">Relay</a><a href="#server">Servers</a><a href="#client">Client</a><a href="#sites">Websites</a><a href="#machines">Machines</a><a href="#caveats">Worth knowing</a>
+</nav>
+
+<section class="band" id="glance">
+  <div class="wrap">
+    <h2>Every way a change goes out</h2>
+    <p class="where">Each row is one way to start a deploy. "If moved" means only when that part's files or start settings changed.</p>
+    <table class="stack glance">
+      <thead><tr><th>Started by</th><th><span class="pip k"></span>Caddy</th><th><span class="pip a"></span>Relay</th><th><span class="pip r"></span>Servers</th><th><span class="pip b"></span>Client</th><th><span class="pip g"></span>Websites</th><th>Lands on</th></tr></thead>
+      <tbody>
+        <tr><td>Merge to main<small>deploy.yml, by itself</small></td><td>Config rewritten, reload if changed</td><td>Restart if moved, after the wait</td><td>Restart what moved</td><td>Box page, Pages, then desktop</td><td>Game page, staff site, Pages</td><td>Live box and GitHub</td></tr>
+        <tr><td>deploy.yml<small>by hand</small></td><td>Config rewritten, reload if changed</td><td>Restart if moved; with force, at once</td><td>Restart what moved</td><td>Box page and Pages; no desktop</td><td>Game page, staff site, Pages</td><td>Live box and GitHub</td></tr>
+        <tr><td>beta-deploy.yml<small>by hand, any branch</small></td><td>Config rewritten, reload if changed</td><td>Restart if moved; with force, at once</td><td>Restart what moved</td><td>Beta page</td><td>Beta page and staff site</td><td>Beta box</td></tr>
+        <tr><td>app-v tag, release-desktop.yml<small>by hand</small></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td>Installers and a release</td><td>Desktop downloads</td><td>GitHub Releases</td></tr>
+        <tr><td>live-secrets.yml<small>by hand</small></td><td class="no">—</td><td>Restart if ticked</td><td>Account service restarts</td><td class="no">—</td><td class="no">—</td><td>Live box</td></tr>
+        <tr><td>beta-discord-secret.yml<small>by hand</small></td><td class="no">—</td><td class="no">—</td><td>Account service restarts</td><td class="no">—</td><td class="no">—</td><td>Beta box</td></tr>
+        <tr><td>Staff page, Settings tab<small>by staff</small></td><td class="no">—</td><td>Restart at once, no wait</td><td>Restart the one that reads it</td><td class="no">—</td><td class="no">—</td><td>That realm's box</td></tr>
+        <tr><td>Box scripts<small>on a box, by hand</small></td><td>Install, write, reload or restart</td><td>As a deploy</td><td>As a deploy</td><td>Box page</td><td>Watch sites</td><td>Any box</td></tr>
+        <tr><td>PR edit, public-copy.yml<small>release-notes.yml runs by itself</small></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td>Release notes, a public copy</td><td>Desktop downloads</td><td>GitHub</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="main">
+  <div class="wrap">
+    <h2>The main path, step by step</h2>
+    <p class="where">Each band is a machine and each line is one part of the deploy. The client line runs only when the client moved.</p>
+    <ul class="legend" aria-label="Main map legend">
+      <li><span class="sw k"></span>Every merge: the verify gates everything</li>
+      <li><span class="sw a"></span>Relay version moved: 500-seed sweep first</li>
+      <li><span class="sw r"></span>The live box deploy</li>
+      <li><span class="sw b"></span>Client: site, Pages, desktop</li>
+      <li><span class="ring"></span>Works only when the client moved</li>
+    </ul>
+    <p class="hint">Scroll sideways to see the whole map.</p>
+    <figure>
+      <div class="map scroll">
+        <svg viewBox="0 0 1350 600" role="img" aria-label="Transit map of one merge to main. The commit is verified on the CI box, then the box job sends it through the deploy door of the live box at 15.204.182.87, which backs up, restarts what moved, reloads Caddy if its config changed, checks health and rebuilds its page. Then GitHub Pages publishes and the desktop release follows.">
+          <rect class="zone" x="0" y="36" width="1350" height="104" rx="14"/>
+          <rect class="zone" x="0" y="160" width="1350" height="250" rx="14"/>
+          <rect class="zone" x="0" y="430" width="1350" height="150" rx="14"/>
+          <line class="rule" x1="16" y1="266" x2="1334" y2="266"/>
+          <text class="zn" x="20" y="84">GitHub</text>
+          <text class="zs" x="20" y="102">Actions, Pages</text>
+          <text class="zn" x="20" y="190">CI box</text>
+          <text class="zs" x="20" y="207">15.204.96.140</text>
+          <text class="lane" x="20" y="231">Check runners</text>
+          <text class="lane" x="20" y="317">Deploy runners</text>
+          <text class="zn" x="20" y="496">Live box</text>
+          <text class="ip" x="20" y="516">15.204.182.87</text>
+          <path class="case" d="M200 88 V312"/><path class="ln k" d="M200 88 V312"/>
+          <path class="case" d="M200 312 H480 L566 226 H614 L700 312"/><path class="ln a" d="M200 312 H480 L566 226 H614 L700 312"/>
+          <path class="case" d="M200 312 L286 226 H480 L566 312 H700"/><path class="ln k" d="M200 312 L286 226 H480 L566 312 H700"/>
+          <path class="case" d="M200 350 H1130 L1164 316 V88"/><path class="ln b" d="M200 350 H1130 L1164 316 V88"/>
+          <path class="case" d="M700 312 V456 L744 500 H1156 L1200 456 V88"/><path class="ln r" d="M700 312 V456 L744 500 H1156 L1200 456 V88"/>
+          <path class="case" d="M1200 88 H1300"/><path class="ln b" d="M1200 88 H1300"/>
+          <text class="tag c" x="930" y="340">client part</text>
+          <path class="thin" d="M872 446 V406"/><polygon class="tip" points="866,410 872,399 878,410"/>
+          <circle class="term" cx="200" cy="88" r="14"/><circle class="dot" cx="200" cy="88" r="5"/>
+          <rect class="st" x="184" y="296" width="32" height="70" rx="16"/>
+          <circle class="st" cx="420" cy="226" r="9"/>
+          <circle class="st" cx="420" cy="312" r="9"/>
+          <circle class="st" cx="600" cy="226" r="9"/>
+          <circle class="st cl" cx="560" cy="350" r="9"/>
+          <circle class="st" cx="700" cy="312" r="13" stroke-width="5"/>
+          <circle class="st" cx="784" cy="500" r="9"/>
+          <circle class="st" cx="872" cy="500" r="9"/>
+          <circle class="st" cx="960" cy="500" r="9"/>
+          <circle class="st" cx="1048" cy="500" r="9"/>
+          <circle class="st cl" cx="1136" cy="500" r="9"/>
+          <circle class="st" cx="1200" cy="312" r="9"/>
+          <rect class="st" x="1148" y="72" width="68" height="32" rx="16"/>
+          <circle class="term" cx="1300" cy="88" r="14"/><circle class="dot" cx="1300" cy="88" r="5"/>
+          <text class="nm" x="224" y="84">Merge to main</text><text class="sb" x="224" y="102">deploy.yml starts</text>
+          <text class="nm c" x="200" y="388">Pin commit</text><text class="sb c" x="200" y="404">which parts moved</text>
+          <text class="nm c" x="420" y="190">Verify</text><text class="sb c" x="420" y="207">lint, types, 8 shards</text>
+          <text class="nm c" x="420" y="280">Relay check</text><text class="sb c" x="420" y="295">version vs live</text>
+          <text class="nm c" x="600" y="190">500-seed sweep</text><text class="sb c" x="600" y="207">if the relay moved</text>
+          <text class="nm c" x="560" y="384">Build the site</text><text class="sb c" x="560" y="401">game and previews</text>
+          <text class="nm" x="722" y="307">Box job</text><text class="sb" x="722" y="324">SSH as dfodeploy</text>
+          <text class="nm c" x="784" y="530">Deploy door</text><text class="sb c" x="784" y="547">checkout, npm ci</text>
+          <text class="nm c" x="872" y="463">Backup</text><text class="sb c" x="872" y="479">snapshot to CI box</text>
+          <text class="nm c" x="960" y="530">Restart what moved</text><text class="sb c" x="960" y="547">accounts, gs, relay</text>
+          <text class="nm c" x="1048" y="463">Caddy, health</text><text class="sb c" x="1048" y="479">reload if changed</text>
+          <text class="nm c" x="1136" y="530">Build the page</text><text class="sb c" x="1136" y="547">swap the served folder</text>
+          <text class="nm" x="1220" y="307">Live versions</text><text class="sb" x="1220" y="324">accounts, relay</text>
+          <text class="nm e" x="1134" y="84">Publish Pages</text><text class="sb e" x="1134" y="102">once accounts serves</text>
+          <text class="nm e" x="1336" y="52">Desktop release</text><text class="sb e" x="1336" y="68">if client moved</text>
+        </svg>
+      </div>
+      <figcaption>One merge, read left to right. The site builds while the verify runs. Pages waits for both the verify and the box. A run by hand follows the same map, ships both parts, and cuts no desktop release.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band" id="caddy">
+  <div class="wrap">
+    <h2>Caddy</h2>
+    <p class="where">Runs on <b>all three boxes</b>. On the live box (15.204.182.87) and the beta box (198.50.144.106) it sits in front of the realm. On the CI box (15.204.96.140) it serves only the watch's Grafana.</p>
+    <p class="hint">Scroll sideways to see the whole board.</p>
+    <figure>
+      <div class="board scroll">
+        <svg viewBox="0 0 1000 450" role="img" aria-label="Caddy on the live box. Three config files route eight names. sites/page.caddy, written by realm-page.sh, serves the game page, the www redirect and the staff page. The Caddyfile, written by realm-stack.sh, proxies the account service, relay, game server and the internal account address. dfo-ops/watch.caddy, written by ops-box.sh, serves Grafana.">
+          <text class="zn c" x="490" y="40">Caddy on the live box</text>
+          <path class="ln t g" d="M236 84 H380"/><path class="ln t g" d="M600 84 H676"/><polygon class="ar g" points="674,77 690,84 674,91"/>
+          <path class="ln t g" d="M236 130 H380"/><path class="ln t g" d="M600 130 H676"/><polygon class="ar g" points="674,123 690,130 674,137"/>
+          <path class="ln t g" d="M236 176 H380"/><path class="ln t g" d="M600 176 H676"/><polygon class="ar g" points="674,169 690,176 674,183"/>
+          <path class="ln t r" d="M236 222 H380"/><path class="ln t r" d="M600 222 H676"/><polygon class="ar r" points="674,215 690,222 674,229"/>
+          <path class="ln t a" d="M236 268 H380"/><path class="ln t a" d="M600 268 H676"/><polygon class="ar a" points="674,261 690,268 674,275"/>
+          <path class="ln t r" d="M236 314 H380"/><path class="ln t r" d="M600 314 H676"/><polygon class="ar r" points="674,307 690,314 674,321"/>
+          <path class="ln t r" d="M236 360 H380"/><path class="ln t r" d="M600 360 H676"/><polygon class="ar r" points="674,353 690,360 674,367"/>
+          <path class="ln t g" d="M236 406 H380"/><path class="ln t g" d="M600 406 H676"/><polygon class="ar g" points="674,399 690,406 674,413"/>
+          <circle class="st" cx="236" cy="84" r="7"/><circle class="st" cx="236" cy="130" r="7"/><circle class="st" cx="236" cy="176" r="7"/><circle class="st" cx="236" cy="222" r="7"/>
+          <circle class="st" cx="236" cy="268" r="7"/><circle class="st" cx="236" cy="314" r="7"/><circle class="st" cx="236" cy="360" r="7"/><circle class="st" cx="236" cy="406" r="7"/>
+          <rect class="box" x="380" y="52" width="220" height="378" rx="14"/>
+          <line class="div" x1="392" y1="199" x2="588" y2="199"/>
+          <line class="div" x1="392" y1="383" x2="588" y2="383"/>
+          <text class="nm c" x="490" y="126">sites/page.caddy</text><text class="sb c" x="490" y="144">realm-page.sh, every deploy</text>
+          <text class="nm c" x="490" y="287">Caddyfile</text><text class="sb c" x="490" y="305">realm-stack.sh, every deploy</text>
+          <text class="nm c" x="490" y="402">dfo-ops/watch.caddy</text><text class="sb c" x="490" y="420">ops-box.sh, by hand</text>
+          <text class="hn" x="20" y="89">daggerfalljs.dev</text>
+          <text class="hn" x="20" y="135">www.daggerfalljs.dev</text>
+          <text class="hn" x="20" y="181">staff.daggerfalljs.dev</text>
+          <text class="hn" x="20" y="227">accounts.daggerfalljs.dev</text>
+          <text class="hn" x="20" y="273">relay.daggerfalljs.dev</text>
+          <text class="hn" x="20" y="319">gs.daggerfalljs.dev</text>
+          <text class="hn" x="20" y="361">127.0.0.1:8787</text><text class="sb" x="20" y="377">from the relay and game server</text>
+          <text class="hn" x="20" y="411">watch.daggerfalljs.dev</text>
+          <text class="nm" x="704" y="89">Game page files</text><text class="sb" x="704" y="106">/var/www/dfo-live, /client/, /discord</text>
+          <text class="nm" x="704" y="135">Redirect, 308</text><text class="sb" x="704" y="152">to daggerfalljs.dev, path kept</text>
+          <text class="nm" x="704" y="181">Staff page</text><text class="sb" x="704" y="198">same build, strict policy</text>
+          <text class="nm" x="704" y="227">Account service</text><text class="sb" x="704" y="244">4 workers, 127.0.0.1:8801 to 8804</text>
+          <text class="nm" x="704" y="273">Relay</text><text class="sb" x="704" y="290">10 processes, 127.0.0.1:8400 to 8409</text>
+          <text class="nm" x="704" y="319">Game server</text><text class="sb" x="704" y="336">127.0.0.1:8790</text>
+          <text class="nm" x="704" y="365">Account service</text><text class="sb" x="704" y="382">same workers, no player address</text>
+          <text class="nm" x="704" y="411">Grafana</text><text class="sb" x="704" y="428">behind GitHub sign-in</text>
+        </svg>
+      </div>
+      <figcaption>Caddy starts from main.caddy, which imports all three files. A deploy rewrites the first two; only ops-box.sh writes the third. The beta box has the same shape with the beta's names. Its Grafana is watch.beta.daggerfalljs.dev.</figcaption>
+    </figure>
+
+    <h2 style="margin-top:36px">When Caddy changes</h2>
+    <ul class="legend" aria-label="Stop legend">
+      <li><span class="dk"></span>Stops every time</li>
+      <li><span class="gr"></span>Stops only when its condition holds</li>
+      <li>A line past a station without a ring skips that step</li>
+    </ul>
+    <div class="scroll"><table class="sp" data-flow="caddy" style="--c:var(--ink)"></table></div>
+    <ul class="notes">
+      <li>Caddy reloads only when the hash of its config files changed (<code>caddy_reload_if_changed</code> in <code>realm.sh</code>). A reload keeps relay and game-server sockets open for up to an hour, so it drops nobody.</li>
+      <li>A restart drops every connection. <code>ops-box.sh</code> restarts Caddy only when its start line changes, and an <code>apt</code> upgrade restarts it.</li>
+      <li>Nothing upgrades Caddy by itself. The daily unattended upgrades add Grafana's repository, not Caddy's.</li>
+      <li><code>box-base.sh</code> installs Caddy on a new realm box; <code>ops-box.sh</code> installs it where it is missing.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="relay">
+  <div class="wrap">
+    <h2>Relay</h2>
+    <p class="where">Units <code>dfo-live-relay.target</code> on the <b>live box</b> and <code>dfo-beta-relay.target</code> on the <b>beta box</b>. Code in <code>server/</code>.</p>
+    <ul class="legend" aria-label="Stop legend">
+      <li><span class="dk"></span>Stops every time</li>
+      <li><span class="gr"></span>Stops only when its condition holds</li>
+    </ul>
+    <div class="scroll"><table class="sp" data-flow="relay" style="--c:var(--amber)"></table></div>
+    <ul class="notes">
+      <li>The sweep runs only when the commit's <code>RELAY_VERSION</code> differs from live's. The beta runs no sweep and no verify.</li>
+      <li>The relay restarts only when its files or start settings changed, or a unit is down. When it does, the account service and game server restarts wait with it.</li>
+      <li>The wait (<code>relay-hold.sh</code>) lasts until no siege is live and every Elite Breach is between trials. Force skips it, restarts the relay even if nothing changed, and voids each breach opened before.</li>
+      <li>Every relay restart drops every player. The secret door and the settings door restart it at once, with no wait.</li>
+      <li>The client also carries a private relay, bundled from <code>server/src/index.js</code>. It ships with the client part.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="server">
+  <div class="wrap">
+    <h2>Servers</h2>
+    <p class="where">The account service (<code>server-account/</code>, unit <code>dfo-&lt;realm&gt;-accounts</code>) and the game server (<code>game-server/</code>, unit <code>dfo-&lt;realm&gt;-gs</code>), on the <b>live box</b> and the <b>beta box</b>.</p>
+    <ul class="legend" aria-label="Stop legend">
+      <li><span class="dk"></span>Stops every time</li>
+      <li><span class="gr"></span>Stops only when its condition holds</li>
+    </ul>
+    <div class="scroll"><table class="sp" data-flow="server" style="--c:var(--red)"></table></div>
+    <ul class="notes">
+      <li>Each service restarts only when the files it runs (<code>runningCode.mjs</code>) or its start settings changed, or it is down. <code>RESTART=all</code> restarts all three.</li>
+      <li><code>npm ci</code> runs only where a lock file moved, at the root or in <code>server/</code>. Restarts go accounts, game server, then relay. The account service applies its migrations as it starts.</li>
+      <li>Health waits up to 2 minutes for the game server's room workers, and 3 for the account service and the relay.</li>
+      <li>The Discord bot lives in the account service. <code>discord-point.sh</code> points it again after each live deploy.</li>
+      <li>The operation workflows (<code>account-recovery</code>, <code>guild-grant</code>, <code>server-post</code>, <code>sd-clears</code>) change the account database through the operation door. They restart nothing.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="client">
+  <div class="wrap">
+    <h2>Client</h2>
+    <p class="where">The page on each realm's box, the GitHub Pages site, and the desktop app on <b>GitHub Releases</b> (<code>JaeTheBoo/dfo-online-releases</code>).</p>
+    <ul class="legend" aria-label="Stop legend">
+      <li><span class="dk"></span>Stops every time</li>
+      <li><span class="gr"></span>Stops only when its condition holds</li>
+    </ul>
+    <div class="scroll"><table class="sp" data-flow="client" style="--c:var(--blue)"></table></div>
+    <ul class="notes">
+      <li>On a merge, the site, box page and Pages ship only when the client part moved. The desktop release ships only when the client moved since the newest release.</li>
+      <li>The box page builds in <code>/srv/dfo/page-build</code>, then swaps <code>/var/www/dfo-&lt;realm&gt;</code>. It keeps the served page when no page file changed.</li>
+      <li>Windows and macOS installers build on GitHub's runners, Linux on the CI box. The release is staged as a draft, then published whole. Installed apps update from it.</li>
+      <li>A tag or a run by hand runs its own full verify first. A release after a merge does not, since the deploy verified that commit.</li>
+      <li>The test realm's desktop app has no workflow. Its installer and <code>latest.yml</code> are copied by hand into <code>/var/www/dfo-beta-client</code>. Its game is the beta's page, so each beta deploy updates it.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="sites">
+  <div class="wrap">
+    <h2>Websites</h2>
+    <p class="where">Every name below that players or staff open, the box that serves it, and what writes it.</p>
+    <table class="stack sites">
+      <thead><tr><th>Site</th><th>Box</th><th>Written by</th><th>Changes when</th></tr></thead>
+      <tbody>
+        <tr><td>daggerfalljs.dev<small>the game and its landing page</small></td><td>Live, 15.204.182.87</td><td><code>realm-page.sh</code>: <code>/var/www/dfo-live</code></td><td>Each live deploy where the client moved</td></tr>
+        <tr><td>www.daggerfalljs.dev</td><td>Live</td><td><code>realm-page.sh</code>: a 308 to daggerfalljs.dev</td><td>With the page's site</td></tr>
+        <tr><td>staff.daggerfalljs.dev</td><td>Live</td><td><code>realm-page.sh</code>: the staff page from the same build</td><td>Each live deploy where the client moved</td></tr>
+        <tr><td>daggerfalljs.dev/discord</td><td>Live</td><td><code>realm-page.sh</code>: a 302 to the account service, then the invite</td><td>When the <code>DISCORD_INVITE_URL</code> setting changes</td></tr>
+        <tr><td>accounts, relay, gs<small>.daggerfalljs.dev</small></td><td>Live</td><td><code>realm-stack.sh</code>: proxies to the services</td><td>Each live deploy; see Servers and Relay</td></tr>
+        <tr><td>beta.daggerfalljs.dev<small>and staff.beta</small></td><td>Beta, 198.50.144.106</td><td><code>realm-page.sh</code></td><td>Each beta deploy where the page changed</td></tr>
+        <tr><td>beta-accounts, beta-relay, beta-gs</td><td>Beta</td><td><code>realm-stack.sh</code></td><td>Each beta deploy</td></tr>
+        <tr><td>beta.daggerfalljs.dev/client</td><td>Beta</td><td>By hand: the test realm's installer</td><td>When a new installer is copied in</td></tr>
+        <tr><td>GitHub Pages<small>with /preview/ pages</small></td><td>GitHub</td><td><code>deploy.yml</code>: the site and deploy jobs</td><td>Each main deploy where the client moved</td></tr>
+        <tr><td>watch.daggerfalljs.dev</td><td>Live</td><td><code>ops-box.sh</code>: Grafana</td><td>By hand</td></tr>
+        <tr><td>ci-watch.daggerfalljs.dev</td><td>CI, 15.204.96.140</td><td><code>ops-box.sh</code>: Grafana</td><td>By hand</td></tr>
+        <tr><td>watch.beta.daggerfalljs.dev</td><td>Beta</td><td><code>ops-box.sh</code>: Grafana, as a leaf</td><td>By hand</td></tr>
+        <tr><td>Desktop downloads<small>releases/latest</small></td><td>GitHub Releases</td><td><code>release-desktop.yml</code></td><td>Each desktop release</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="machines">
+  <div class="wrap">
+    <h2>The machines</h2>
+    <table class="stack">
+      <thead><tr><th>Machine</th><th>Address</th><th>What runs there</th><th>Takes deploys from</th></tr></thead>
+      <tbody>
+        <tr><td><strong>GitHub</strong></td><td>github.com</td><td>Actions, Pages, Releases, the Windows and macOS runners</td><td>Every workflow starts here</td></tr>
+        <tr><td><strong>CI box</strong></td><td>15.204.96.140<br><span class="no">OVH RISE-1</span></td><td>4 check runners, 6 deploy runners, the backup store, a watch, Caddy for the watch</td><td><code>ops-box.sh</code> and <code>ci-box.sh</code>, by hand</td></tr>
+        <tr><td><strong>Live box</strong></td><td>15.204.182.87<br><span class="no">variable <code>LIVE_BOX_HOST</code></span></td><td>Relay (10 processes), game server (12 workers), account service (4 workers), the page, the staff site, Caddy, a watch</td><td><code>deploy.yml</code>, <code>live-secrets.yml</code>, the staff page, box scripts</td></tr>
+        <tr><td><strong>Beta box</strong></td><td>198.50.144.106<br><span class="no">variable <code>BETA_BOX_HOST</code></span></td><td>The whole beta realm, its page and staff site, Caddy, a watch leaf</td><td><code>beta-deploy.yml</code>, <code>beta-discord-secret.yml</code>, the staff page, box scripts</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:14px">If the CI box is down, deleting the repository variables <code>CI_RUNNER</code> and <code>DEPLOY_RUNNER</code> sends every job to GitHub's own runners.</p>
+  </div>
+</section>
+
+<section class="band" id="caveats">
+  <div class="wrap">
+    <h2>Worth knowing</h2>
+    <ol class="stops">
+      <li><strong>Pages builds but players never reach it.</strong> DNS sends daggerfalljs.dev to the live box, and the box's Caddy has no route for <code>/preview/</code>. The Pages job looks like a standby copy.</li>
+      <li><strong>A staff-page setting restarts at once.</strong> A relay setting saved there skips the siege wait and drops every player.</li>
+      <li><strong>Caddy is upgraded only by hand,</strong> and that upgrade restarts it, dropping every socket.</li>
+      <li><strong>Each realm runs whole on one box.</strong> Hosting.md's split across two boxes is an option neither realm uses. The deploy door stops on a box whose account service is across the line.</li>
+      <li><strong>A newer merge cancels a running deploy.</strong> The box's deploy runs as its own unit, <code>dfo-deploy</code>, so it still finishes, and the next door waits for it.</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p>Drawn from the workflows in <code>.github/workflows/</code>, the scripts in <code>infra/realm/</code> and <code>infra/ops/</code>, the pages <code>Hosting.md</code>, <code>Desktop-App.md</code> and <code>CI-Box.md</code>, the repository's variables and DNS.</p>
+  </div>
+</footer>
+
+<script>
+{
+  /** Escapes text for use inside HTML. */
+  const escapeHtml = (text) =>
+    String(text).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+
+  // A row: who starts it, a short line under that, one code a station (S stops, C stops on a condition, - none), where it lands.
+  const FLOWS = {
+    caddy: {
+      stations: ['Install', 'Write the Caddyfile', "Write the page's site", "Write the watch's site", 'Validate', 'Reload if changed', 'Restart'],
+      rows: [
+        ['Merge to main', 'deploy.yml, also by hand', '-SS-SC-', 'Live box'],
+        ['beta-deploy.yml', 'by hand, any branch', '-SS-SC-', 'Beta box'],
+        ['realm-stack.sh, realm-page.sh', 'on a box, by hand', '-SS-SC-', 'That box'],
+        ['box-base.sh', 'a new realm box, by hand', 'S------', 'That box'],
+        ['ops-box.sh', 'the watch, by hand', 'C--SSCC', 'All three boxes'],
+        ['apt upgrade', 'by hand', 'S-----S', 'That box'],
+      ],
+    },
+    relay: {
+      stations: ['500-seed sweep', 'Deploy door', 'Backup', 'Wait out sieges', 'Restart', 'Health', 'Version check'],
+      rows: [
+        ['Merge to main', 'deploy.yml, also by hand', 'CSSCCSS', 'Live box'],
+        ['deploy.yml, force', 'by hand: now, breaches voided', 'CSS-SSS', 'Live box'],
+        ['beta-deploy.yml', 'by hand, any branch', '-SCCCSS', 'Beta box'],
+        ['beta-deploy.yml, force', 'by hand: now, breaches voided', '-SC-SSS', 'Beta box'],
+        ['live-secrets.yml', 'restart_relay ticked', '----S--', 'Live box'],
+        ['Staff page, Settings tab', 'a relay setting saved', '----S--', 'Live or beta box'],
+      ],
+    },
+    server: {
+      stations: ['Deploy door', 'Backup', 'npm ci', 'Restart account service', 'Restart game server', 'Health', 'Discord bot', 'Version check'],
+      rows: [
+        ['Merge to main', 'deploy.yml, also by hand', 'SSCCCSSS', 'Live box'],
+        ['beta-deploy.yml', 'by hand, any branch', 'SCCCCS-S', 'Beta box'],
+        ['live-secrets.yml', 'through the secret door', '---S----', 'Live box'],
+        ['beta-discord-secret.yml', 'through the secret door', '---S----', 'Beta box'],
+        ['Staff page, Settings tab', 'a server setting saved', '---CC---', 'Live or beta box'],
+        ['realm-stack.sh', 'on a box, by hand', '-C-CCSC-', 'That box'],
+      ],
+    },
+    client: {
+      stations: ['Verify', 'Build the site', 'Box page', 'Publish Pages', 'Build installers', 'Publish release'],
+      rows: [
+        ['Merge to main', 'deploy.yml, then release-desktop.yml', 'SCCCCC', 'Live box, Pages, Releases'],
+        ['deploy.yml', 'by hand, both parts', 'SSCS--', 'Live box, Pages'],
+        ['beta-deploy.yml', 'by hand, any branch', '--C---', 'Beta box'],
+        ['app-v tag pushed', 'a hotfix release', 'S---SS', 'Releases'],
+        ['release-desktop.yml', 'by hand, with a tag', 'S---SS', 'Releases'],
+        ['release-desktop.yml', 'by hand, no tag', 'S---S-', 'Run files only'],
+        ['PR description edited', 'release-notes.yml', '-----S', 'Release notes'],
+        ['public-copy.yml', 'by hand', '-----S', 'A public repo'],
+      ],
+    },
+  };
+
+  /** Renders one stopping-pattern table: a line from a row's first stop to its last, a ring at each stop. */
+  const renderFlow = (table, flow) => {
+    const head =
+      '<thead><tr><th scope="col">Started by</th>' +
+      flow.stations.map((station) => `<th scope="col">${escapeHtml(station)}</th>`).join('') +
+      '<th scope="col" class="to">Lands on</th></tr></thead>';
+    const body = flow.rows
+      .map(([startedBy, detail, codes, landsOn]) => {
+        const marks = [...codes];
+        const stopIndexes = marks.map((mark, index) => (mark === '-' ? -1 : index)).filter((index) => index >= 0);
+        const firstStop = stopIndexes[0];
+        const lastStop = stopIndexes[stopIndexes.length - 1];
+        const cells = marks
+          .map((mark, index) => {
+            const lineSides = [];
+            if (index > firstStop && index <= lastStop) lineSides.push('line-in');
+            if (index >= firstStop && index < lastStop) lineSides.push('line-out');
+            const ring =
+              mark === 'S'
+                ? '<i class="s"></i><span class="vh">stops</span>'
+                : mark === 'C'
+                  ? '<i class="c"></i><span class="vh">stops when its condition holds</span>'
+                  : '';
+            return `<td class="${lineSides.join(' ')}">${ring}</td>`;
+          })
+          .join('');
+        return `<tr><th scope="row">${escapeHtml(startedBy)}<small>${escapeHtml(detail)}</small></th>${cells}<td class="to">${escapeHtml(landsOn)}</td></tr>`;
+      })
+      .join('');
+    table.innerHTML = `${head}<tbody>${body}</tbody>`;
+  };
+
+  /** Gives each cell of a stacking table its column's heading, which a narrow screen shows beside the cell. */
+  const labelStackedCells = (table) => {
+    const headings = table.rows[0].cells;
+    for (const row of table.tBodies[0].rows) {
+      let column = 0;
+      for (const cell of row.cells) {
+        cell.dataset.label = headings[column]?.textContent ?? '';
+        column += cell.colSpan;
+      }
+    }
+  };
+
+  for (const table of document.querySelectorAll('table.sp[data-flow]')) {
+    const flow = FLOWS[table.dataset.flow];
+    if (flow) renderFlow(table, flow);
+  }
+  for (const table of document.querySelectorAll('table.stack')) labelStackedCells(table);
+}
+</script>
+</body>
+</html>
