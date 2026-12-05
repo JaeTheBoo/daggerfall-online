@@ -1258,8 +1258,8 @@
   {
     "name": "PROF12-book-dis-unapplied",
     "file": "src/net/profBook.js",
-    "old": "        if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);\n        return r;\n      })();\n      return m.promise;\n    },\n    /** CRAFT4: A TEMPER",
-    "new": "        return r;\n      })();\n      return m.promise;\n    },\n    /** CRAFT4: A TEMPER",
+    "old": "        if (r?.ok) { applyStore(r.data?.store); applyTrack(r.data?.track); } else shutBy(r);\n        return r;\n      })();\n      return m.promise;\n    },\n    /** A realm disenchant's station fee",
+    "new": "        return r;\n      })();\n      return m.promise;\n    },\n    /** A realm disenchant's station fee",
     "tests": [
       "test/systems/prof12_client.test.js"
     ],

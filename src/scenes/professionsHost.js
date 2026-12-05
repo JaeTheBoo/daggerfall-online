@@ -288,6 +288,9 @@ export function createProfessionsHost(host) {
             // AUDIT PROF-541 B2: a realm character's piece leaves its RECORD in the disenchant's own batch - the save
             // checkpointed first, the piece out of the pack inside the hold as the service is first asked (marketBook
             // postGood's order), back on a refusal; silence ends the session and a join reads the record
+            // the station's fee first: inside the hold the home answers no act, and the fee would never go
+            const fee = await profBook.payDisenchantFee(provenance, press.pay);
+            if (!fee.ok) return { ok: false, text: workRefusalText(fee) };
             let asked = false;
             r = await realmGoldAct({
               session: realmSession, checkpoint: () => { if (here()) host.onlineCheckpoint(); },

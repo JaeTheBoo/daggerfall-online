@@ -95,6 +95,11 @@ one fee makes one work, and an ask again by its id pays nothing more. The servic
 brew, disenchant, temper, reforge, smelt and Master's work. Under claims `on` the home refuses a fee asked from a
 dungeon, or from a street at any station but the joinery's workbench (`server/src/homeStationSeat.js`).
 
+**A disenchant's fee comes first.** A realm character's disenchant takes its piece out of the record while the home
+has lent its lease, and the home answers no act until it has the lease back. So the page pays the fee before that
+hold (`payDisenchantFee`, `src/net/profBook.js`). The disenchant carries that voucher, and a press after a lost
+answer pays nothing again.
+
 **A refused work's fee.** A work the service does not make answers its signed refusal. The page asks the fee back
 with it (`stationRefund`), and the home gives it back once. A voucher a refused work held pays for no later work. A
 free station's work names its room, and the service makes it free only where its records hold that room
