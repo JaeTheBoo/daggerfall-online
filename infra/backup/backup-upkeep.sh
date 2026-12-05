@@ -9,6 +9,9 @@ set -euo pipefail
 TEXTFILE_DIRECTORY=/var/lib/prometheus/node-exporter
 # Where the saves lie under a realm's state folder, which backup-client.sh backs up at /srv/dfo/<realm>/state.
 SAVE_BLOBS_PATH=v3/r2/daggerfall-saves/blobs
+# The client's held copy of the saves, which a snapshot takes in place of the state's own folder. Older snapshots have
+# them in the state's folder, so the check reads both.
+HELD_SAVES_DIRECTORY=/var/lib/dfo-backup/stage/state/$SAVE_BLOBS_PATH
 # The 15-minute snapshots: all of the last day, then one an hour for two days, a day for a month, a week for three
 # months and a month for a year. The last ten taken before a deploy. Any other tag stays until removed by hand.
 TIMER_KEEP=(--keep-within 1d --keep-hourly 48 --keep-daily 30 --keep-weekly 12 --keep-monthly 12)
@@ -38,19 +41,27 @@ snapshot_state_directory() { # snapshot
   restic snapshots --retry-lock 30m --json "$1" | jq -r '.[0].paths[] | select(test("^/srv/dfo/[a-z]+/state$"))' | head -n 1
 }
 
+# Prints the name of each file a snapshot holds directly in any of the folders, sorted, each once.
+stored_file_names() { # snapshot, folder...
+  local snapshot=$1 folder
+  shift
+  for folder in "$@"; do
+    restic ls --retry-lock 30m "$snapshot" "$folder" | sed -n "s|^$folder/||p"
+  done | sort -u
+}
+
 # Fails unless every current save the account database names is in the snapshot: the database's row names a key, the
 # saves' index names the key's file, and the file must be stored. A name missing from the index is the game's own
 # loss, not the backup's, so it is counted and not failed.
 check_saves() { # snapshot, account database, saves index
-  local snapshot=$1 account_database=$2 saves_index=$3 named_count missing_count unindexed_count state_directory save_blobs_directory
+  local snapshot=$1 account_database=$2 saves_index=$3 named_count missing_count unindexed_count state_directory
   state_directory=$(snapshot_state_directory "$snapshot")
   [ -n "$state_directory" ] || fail "snapshot $snapshot holds no realm's state folder"
-  save_blobs_directory=$state_directory/$SAVE_BLOBS_PATH
   sqlite3 -readonly "$account_database" "ATTACH '$saves_index' AS saves;
     SELECT DISTINCT objects.blob_id FROM realm_characters AS characters
     JOIN saves._mf_objects AS objects ON objects.key = characters.obj;" | sort > "$restore_directory/named-saves"
-  restic ls --retry-lock 30m "$snapshot" "$save_blobs_directory" | sed -n "s|^$save_blobs_directory/||p" |
-    sort > "$restore_directory/stored-saves"
+  stored_file_names "$snapshot" "$HELD_SAVES_DIRECTORY" "$state_directory/$SAVE_BLOBS_PATH" \
+    > "$restore_directory/stored-saves"
   named_count=$(wc -l < "$restore_directory/named-saves")
   missing_count=$(comm -23 "$restore_directory/named-saves" "$restore_directory/stored-saves" | wc -l)
   unindexed_count=$(sqlite3 -readonly "$account_database" "ATTACH '$saves_index' AS saves;
