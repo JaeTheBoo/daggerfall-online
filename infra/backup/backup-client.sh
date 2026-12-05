@@ -105,12 +105,18 @@ saves_not_held() {
 # folder may lose a save the copied index names before restic reads it. The held link keeps it. Saves never change
 # once written, so a link is enough, and it takes no room. A link needs the stage on the state's filesystem.
 hold_saves() {
-  local saves_directory=$STATE_DIRECTORY/$SAVE_BLOBS_PATH unheld_count
+  local saves_directory=$STATE_DIRECTORY/$SAVE_BLOBS_PATH listed_saves unheld_count
   install -d -m 700 "$HELD_SAVES_DIRECTORY"
+  listed_saves=$(mktemp)
+  saves_not_held > "$listed_saves"
   # a save dropped between the listing and its link fails that link, and the count below leaves it out
-  saves_not_held | (cd "$saves_directory" 2> /dev/null && xargs -0 -r ln -t "$HELD_SAVES_DIRECTORY" -- 2> /dev/null) ||
+  (cd "$saves_directory" 2> /dev/null && xargs -0 -r ln -t "$HELD_SAVES_DIRECTORY" -- < "$listed_saves" 2> /dev/null) ||
     true
-  unheld_count=$(saves_not_held | tr -cd '\0' | wc -c)
+  # Only the listed saves count. The index was copied before the listing, so a save written since is not one it
+  # names, and the next run holds it.
+  unheld_count=$(LC_ALL=C comm -z -23 "$listed_saves" <(file_names "$HELD_SAVES_DIRECTORY") |
+    LC_ALL=C comm -z -12 - <(file_names "$saves_directory") | tr -cd '\0' | wc -c)
+  rm -f "$listed_saves"
   [ "$unheld_count" -eq 0 ] || fail "could not link $unheld_count saves into $HELD_SAVES_DIRECTORY: is it on the state's filesystem?"
 }
 

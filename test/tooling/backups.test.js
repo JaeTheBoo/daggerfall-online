@@ -277,6 +277,36 @@ test('backups: a save the game drops while the databases copy stays held until a
   }
 });
 
+test('backups: a save written or dropped while the saves link fails no run, and a link that fails does', { skip: bashMissing || unixFoldersMissing }, () => {
+  const folder = mkdtempSync(join(tmpdir(), 'backup-busy-'));
+  try {
+    const savesDirectory = join(folder, 'state', 'v3', 'r2', 'daggerfall-saves', 'blobs');
+    const heldDirectory = join(folder, 'work', 'stage', 'state', 'v3', 'r2', 'daggerfall-saves', 'blobs');
+    mkdirSync(savesDirectory, { recursive: true });
+    for (const name of ['save-kept', 'save-dropped']) writeFileSync(join(savesDirectory, name), name);
+    // a stand-in ln, first on the path: while it runs, the game drops one listed save and a player writes a new one
+    const busyTools = join(folder, 'busy-tools');
+    mkdirSync(busyTools);
+    writeFileSync(
+      join(busyTools, 'ln'),
+      `#!/bin/bash\nrm -f "$SAVES/save-dropped"; echo new > "$SAVES/save-arrived"\nPATH=\${PATH#*:} exec ln "$@"\n`,
+      { mode: 0o755 },
+    );
+    let run = runClientLines(folder, `export SAVES=$STATE_DIRECTORY/$SAVE_BLOBS_PATH PATH="$2/busy-tools:$PATH"; hold_saves`);
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(readdirSync(heldDirectory).sort(), ['save-kept'], 'the next run holds the save written since');
+
+    const brokenTools = join(folder, 'broken-tools');
+    mkdirSync(brokenTools);
+    writeFileSync(join(brokenTools, 'ln'), '#!/bin/bash\nexit 1\n', { mode: 0o755 });
+    run = runClientLines(folder, 'PATH="$2/broken-tools:$PATH"; hold_saves');
+    assert.equal(run.status, 1, 'a save still in the state that will not link stops the run');
+    assert.match(run.stderr, /could not link 1 saves/);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
 test('backups: a kept snapshot carries tags the upkeep never thins', { skip: bashMissing }, () => {
   const thinnedTags = [...upkeep.matchAll(/restic forget .*--tag (\S+)/g)].map((match) => match[1]).sort();
   assert.deepEqual(thinnedTags, ['predeploy', 'timer'], 'the upkeep thins only these');
