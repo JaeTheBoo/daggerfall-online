@@ -21,9 +21,12 @@ SQLITE_TOOLS=sqlite-tools-linux-x64-3540100
 SQLITE_TOOLS_URL=https://sqlite.org/2026/$SQLITE_TOOLS.zip
 SQLITE_TOOLS_SHA3_256=555635de98534d87a67ee2e6e1b0d79f494b1b33b223477d3e7a8ea0c66e416f
 TOOLS_DIRECTORY=/usr/local/lib/dfo-backup/$SQLITE_TOOLS
-# The account database names each character's save, so it is copied first, then the saves' index, and only then
-# are the saves read. A save is dropped only minutes after a newer one, so each save the copy names is still there.
+# The account database names each character's save, so it is copied first, then the saves' index, and then the saves
+# are held (hold_saves) before the other databases are copied.
 FIRST_DATABASES=(v3/d1 v3/r2)
+# Where the saves lie under the state, and the held copy of them that each snapshot takes in place of that folder.
+SAVE_BLOBS_PATH=v3/r2/daggerfall-saves/blobs
+HELD_SAVES_DIRECTORY=$STAGE_DIRECTORY/state/$SAVE_BLOBS_PATH
 # Taken as they are: small, and written only by a deploy. The checkout and ARENA2 come back from git and fetch-data.sh.
 KEPT_PATHS=("$REALM_DIRECTORY/secrets" "$REALM_DIRECTORY/relay.conf" /etc/caddy /var/lib/caddy /etc/dfo-ops)
 # The box's SSH host keys, which the Discord secret's workflow pins, and the keys whose other half GitHub holds: the
@@ -64,9 +67,18 @@ state_has_databases() {
   [ -n "$(find "$STATE_DIRECTORY" -type f -name '*.sqlite' -print -quit 2> /dev/null)" ]
 }
 
+# Succeeds when a database, relative to the state, lies in one of FIRST_DATABASES' folders.
+is_first_database() {
+  local prefix
+  for prefix in "${FIRST_DATABASES[@]}"; do
+    if [[ $1 == "$prefix"/* ]]; then return 0; fi
+  done
+  return 1
+}
+
 # Prints every database under the state, relative to it and NUL-separated, FIRST_DATABASES' folders first.
 ordered_databases() {
-  local all_databases=() relative prefix is_first
+  local all_databases=() relative prefix
   mapfile -d '' -t all_databases < <(find "$STATE_DIRECTORY" -type f -name '*.sqlite' -printf '%P\0' | sort -z)
   for prefix in "${FIRST_DATABASES[@]}"; do
     for relative in "${all_databases[@]}"; do
@@ -74,21 +86,53 @@ ordered_databases() {
     done
   done
   for relative in "${all_databases[@]}"; do
-    is_first=no
-    for prefix in "${FIRST_DATABASES[@]}"; do
-      if [[ $relative == "$prefix"/* ]]; then is_first=yes; fi
-    done
-    if [ "$is_first" = no ]; then printf '%s\0' "$relative"; fi
+    if ! is_first_database "$relative"; then printf '%s\0' "$relative"; fi
   done
+}
+
+# Prints the names of the files directly in a folder, NUL-separated and in byte order, or nothing for no folder.
+file_names() {
+  find "$1" -maxdepth 1 -type f -printf '%f\0' 2> /dev/null | LC_ALL=C sort -z
+}
+
+# Prints the name of each save in the state that the held copy lacks.
+saves_not_held() {
+  LC_ALL=C comm -z -23 <(file_names "$STATE_DIRECTORY/$SAVE_BLOBS_PATH") <(file_names "$HELD_SAVES_DIRECTORY")
+}
+
+# Hard-links each save in the state into the held copy, which the snapshot reads in place of the state's folder. The
+# game drops a character's save two back, and a player can save twice while the other databases copy, so the state's
+# folder may lose a save the copied index names before restic reads it. The held link keeps it. Saves never change
+# once written, so a link is enough, and it takes no room. A link needs the stage on the state's filesystem.
+hold_saves() {
+  local saves_directory=$STATE_DIRECTORY/$SAVE_BLOBS_PATH unheld_count
+  install -d -m 700 "$HELD_SAVES_DIRECTORY"
+  # a save dropped between the listing and its link fails that link, and the count below leaves it out
+  saves_not_held | (cd "$saves_directory" 2> /dev/null && xargs -0 -r ln -t "$HELD_SAVES_DIRECTORY" -- 2> /dev/null) ||
+    true
+  unheld_count=$(saves_not_held | tr -cd '\0' | wc -c)
+  [ "$unheld_count" -eq 0 ] || fail "could not link $unheld_count saves into $HELD_SAVES_DIRECTORY: is it on the state's filesystem?"
+}
+
+# Unlinks each held save the state no longer has. The snapshot just taken holds it, and the game dropped it before
+# now, so no later copy of the index names it.
+release_saves() {
+  [ -d "$HELD_SAVES_DIRECTORY" ] || return 0
+  LC_ALL=C comm -z -13 <(file_names "$STATE_DIRECTORY/$SAVE_BLOBS_PATH") <(file_names "$HELD_SAVES_DIRECTORY") |
+    (cd "$HELD_SAVES_DIRECTORY" && xargs -0 -r rm -f --)
 }
 
 # Brings each database's copy in the stage up to date with sqlite3_rsync, which writes only the pages that changed
 # and leaves a whole copy of one moment while the services write. A plain file copy could catch half a write.
 stage_databases() {
   install -d -m 700 "$WORK_DIRECTORY" "$STAGE_DIRECTORY" "$STAGE_DIRECTORY/state"
-  local relative source replica error_file quick_check database_count=0
+  local relative source replica error_file quick_check database_count=0 saves_held=no
   error_file=$(mktemp)
   while IFS= read -r -d '' relative; do
+    if [ "$saves_held" = no ] && ! is_first_database "$relative"; then
+      hold_saves
+      saves_held=yes
+    fi
     source=$STATE_DIRECTORY/$relative
     replica=$STAGE_DIRECTORY/state/$relative
     mkdir -p "$(dirname "$replica")"
@@ -106,6 +150,7 @@ stage_databases() {
     [ "$quick_check" = ok ] || fail "the copy of $relative is damaged: $quick_check"
     database_count=$((database_count + 1))
   done < <(ordered_databases)
+  if [ "$saves_held" = no ]; then hold_saves; fi
   rm -f "$error_file"
   # A wiped or new state must not turn into hours of empty snapshots that crowd out the good ones.
   [ "$database_count" -gt 0 ] || fail "no database under $STATE_DIRECTORY: nothing backed up"
@@ -146,8 +191,8 @@ write_success_metric() {
   mv "$metric_file.tmp" "$metric_file"
 }
 
-# Takes one snapshot: the stage's database copies, the rest of the state as files, and the kept paths. The save files
-# never change once written, so each snapshot sends only the new ones.
+# Takes one snapshot: the stage's database copies and held saves, the rest of the state as files, and the kept paths.
+# The held saves keep their links from run to run, so each snapshot reads and sends only the new ones.
 run_backup() {
   load_settings
   take_backup_lock
@@ -165,9 +210,10 @@ run_backup() {
   done
   for tag in "$@"; do tag_arguments+=(--tag "$tag"); done
   restic backup --retry-lock 30m --cacert "$CONFIG_DIRECTORY/store.pem" --host "$BACKUP_HOST" \
-    "${tag_arguments[@]}" --exclude "$STATE_DIRECTORY/**/*.sqlite" --exclude '*.sqlite-wal' \
-    --exclude '*.sqlite-shm' --exclude '*.sqlite-journal' "${backup_paths[@]}"
+    "${tag_arguments[@]}" --exclude "$STATE_DIRECTORY/**/*.sqlite" --exclude "$STATE_DIRECTORY/$SAVE_BLOBS_PATH" \
+    --exclude '*.sqlite-wal' --exclude '*.sqlite-shm' --exclude '*.sqlite-journal' "${backup_paths[@]}"
   write_success_metric
+  release_saves
 }
 
 install_sqlite_tools() {
@@ -293,8 +339,10 @@ restore_snapshot() {
     --target "$restore_directory"
   restored_state=$restore_directory$STATE_DIRECTORY
   [ -d "$restored_state" ] || fail "snapshot $snapshot holds no $STATE_DIRECTORY"
-  # the copies of the databases go back where they were copied from
-  cp -a "$restore_directory$STAGE_DIRECTORY/state/." "$restored_state/"
+  # The stage's database copies and held saves go back where they came from, linked since the saves are gigabytes.
+  # The stage's tree then goes, so no file left in the restore folder is one the game writes.
+  cp -al --remove-destination "$restore_directory$STAGE_DIRECTORY/state/." "$restored_state/"
+  rm -rf "${restore_directory:?}$STAGE_DIRECTORY/state"
   while IFS= read -r -d '' database; do
     quick_check=$("$TOOLS_DIRECTORY/sqlite3" -readonly "$database" 'PRAGMA quick_check')
     [ "$quick_check" = ok ] || fail "${database#"$restored_state"/} in snapshot $snapshot is damaged: $quick_check"

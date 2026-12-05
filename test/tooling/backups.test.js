@@ -2,7 +2,7 @@
 // place the saves sit and the order a deploy stops things in. These tests fail when one side moves without the other.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -196,6 +196,82 @@ test("backups: a side database's copy is whole and sits under the stage at its o
     const replica = join(folder, 'side', database);
     const titles = spawnSync('sqlite3', ['-readonly', replica, 'SELECT title FROM dashboard'], { encoding: 'utf8' });
     assert.equal(titles.stdout.trim(), 'boxes');
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test("backups: a snapshot takes the held saves in place of the state's folder, and the upkeep reads them there", () => {
+  assert.equal(shellValue(client, 'SAVE_BLOBS_PATH'), shellValue(upkeep, 'SAVE_BLOBS_PATH'), 'one path for the saves under the state');
+  assert.equal(shellValue(client, 'HELD_SAVES_DIRECTORY'), `${shellValue(client, 'STAGE_DIRECTORY')}/state/${shellValue(client, 'SAVE_BLOBS_PATH')}`);
+  assert.equal(shellValue(upkeep, 'HELD_SAVES_DIRECTORY'), shellValue(client, 'HELD_SAVES_DIRECTORY'), "the upkeep reads the client's held copy");
+  const backup = functionBody(client, 'run_backup');
+  assert.match(backup, /--exclude "\$STATE_DIRECTORY\/\$SAVE_BLOBS_PATH"/, "the state's own folder may lose a save mid-run");
+  assert.match(backup, /restic backup[\s\S]*release_saves/, 'a held save goes only once a snapshot holds it');
+  assert.match(functionBody(client, 'restore_snapshot'), /cp -al[^\n]*\$STAGE_DIRECTORY\/state\/\./, 'a restore puts the held saves back in the state');
+});
+
+/** Runs a few lines of the client with its folders under `folder`: the state in state/, its own in work/. */
+function runClientLines(folder, lines) {
+  const clientPath = fileURLToPath(new URL('../../infra/backup/backup-client.sh', import.meta.url));
+  const setup = `source "$1"; STATE_DIRECTORY=$2/state; WORK_DIRECTORY=$2/work; STAGE_DIRECTORY=$WORK_DIRECTORY/stage
+    HELD_SAVES_DIRECTORY=$STAGE_DIRECTORY/state/$SAVE_BLOBS_PATH`;
+  return spawnSync('bash', ['-c', `${setup}\n${lines}`, '_', clientPath, folder], { encoding: 'utf8' });
+}
+
+// The client makes its folders with Unix modes, which Windows' temporary folder refuses.
+const unixFoldersMissing = process.platform === 'win32' && 'the box folders take Unix modes';
+
+test('backups: the saves are held right after their index is copied, before the other databases', { skip: bashMissing || unixFoldersMissing }, () => {
+  const folder = mkdtempSync(join(tmpdir(), 'backup-order-'));
+  try {
+    for (const relative of ['relay/p0/room.sqlite', 'v3/r2/index.sqlite', 'v3/d1/accounts.sqlite']) {
+      mkdirSync(join(folder, 'state', relative, '..'), { recursive: true });
+      writeFileSync(join(folder, 'state', relative), '');
+    }
+    // stand-ins for SQLite's tools: each copy writes its source to the log
+    const toolsDirectory = join(folder, 'tools');
+    mkdirSync(toolsDirectory);
+    writeFileSync(join(toolsDirectory, 'sqlite3_rsync'), '#!/bin/bash\necho "copy $1" >> "$STEP_LOG"; cp "$1" "$2"\n', { mode: 0o755 });
+    writeFileSync(join(toolsDirectory, 'sqlite3'), '#!/bin/bash\necho ok\n', { mode: 0o755 });
+    const run = runClientLines(
+      folder,
+      `export STEP_LOG=$2/steps; TOOLS_DIRECTORY=$2/tools; hold_saves() { echo hold >> "$STEP_LOG"; }; stage_databases`,
+    );
+    assert.equal(run.status, 0, run.stderr);
+    const steps = readFileSync(join(folder, 'steps'), 'utf8').trim().split('\n').map((line) => line.replace(/^copy .*\/state\//, 'copy '));
+    assert.deepEqual(steps, ['copy v3/d1/accounts.sqlite', 'copy v3/r2/index.sqlite', 'hold', 'copy relay/p0/room.sqlite']);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('backups: a save the game drops while the databases copy stays held until a snapshot has it', { skip: bashMissing || unixFoldersMissing }, () => {
+  const folder = mkdtempSync(join(tmpdir(), 'backup-held-'));
+  try {
+    const savesDirectory = join(folder, 'state', 'v3', 'r2', 'daggerfall-saves', 'blobs');
+    const heldDirectory = join(folder, 'work', 'stage', 'state', 'v3', 'r2', 'daggerfall-saves', 'blobs');
+    mkdirSync(savesDirectory, { recursive: true });
+    for (const name of ['save-two-back', 'save-last']) writeFileSync(join(savesDirectory, name), name);
+    const held = () => readdirSync(heldDirectory).sort();
+
+    let run = runClientLines(folder, 'hold_saves');
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(held(), ['save-last', 'save-two-back']);
+    const inodeOf = (path) => statSync(path, { bigint: true }).ino;
+    assert.equal(inodeOf(join(heldDirectory, 'save-last')), inodeOf(join(savesDirectory, 'save-last')), 'a link, not a copy');
+
+    // the player saves again: the game writes the newer save and drops the one two back
+    writeFileSync(join(savesDirectory, 'save-newest'), 'save-newest');
+    unlinkSync(join(savesDirectory, 'save-two-back'));
+    assert.equal(readFileSync(join(heldDirectory, 'save-two-back'), 'utf8'), 'save-two-back', 'the snapshot still finds it');
+
+    run = runClientLines(folder, 'release_saves');
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(held(), ['save-last'], 'once the snapshot holds it, a dropped save goes');
+    run = runClientLines(folder, 'hold_saves');
+    assert.equal(run.status, 0, run.stderr);
+    assert.deepEqual(held(), ['save-last', 'save-newest']);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

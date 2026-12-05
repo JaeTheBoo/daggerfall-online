@@ -13,8 +13,8 @@ Players meet this page's work only when a box is lost: the game comes back as it
   record at each run, and the upkeep reads the state's folder from each snapshot's own paths. `sqlite3_rsync` keeps a copy of each in `/var/lib/dfo-backup/stage`. It writes only the pages that
   changed, and it gives a whole copy of one moment while the services write. A plain file copy could catch half a
   write.
-- **The saves and the state's other files**, read as they are. A save never changes once written, so each snapshot
-  sends only the new ones.
+- **The saves**, from a held copy in the stage (below), never from the state's own folder.
+- **The state's other files**, read as they are.
 - **The keys and configs**: `secrets/`, `relay.conf`, Caddy's config and certificates, the watch's `/etc/dfo-ops`
   and Alertmanager's silences, and the `dfo-*` units.
 - **The box's identity**: its SSH host keys, which the `beta-discord-secret` workflow pins, and the keys whose other
@@ -29,11 +29,19 @@ encrypts each snapshot before it leaves the box.
 
 ### Every 15 minutes
 
-`dfo-backup.timer` runs `backup-client.sh run`. It copies the account database first, then the index of the saves,
-and only then reads the saves. A character's older save is dropped only minutes after a newer one, so each save the
-database's copy names is in the same snapshot. Each copy must pass `PRAGMA quick_check`. A 4 GB account database
-takes about 15 seconds to copy and check. The first backup sends the whole state: 20 GB took 17 minutes between the
-boxes, at about 14 MiB/s. After that a run takes about 30 seconds and sends only what changed.
+`dfo-backup.timer` runs `backup-client.sh run`. It copies the account database first, then the index of the saves.
+Each copy must pass `PRAGMA quick_check`. A 4 GB account database takes about 15 seconds to copy and check.
+
+Next it holds the saves: it hard-links each save into `/var/lib/dfo-backup/stage/state/v3/r2/daggerfall-saves/blobs`,
+and the snapshot reads that folder. Only then does it copy the other databases, about 100 seconds for 7,000 on live.
+The game drops a character's save two back, so a player who saves twice in that time drops a save the index's copy
+names. Its held link keeps the file, so every save the copy names is in the snapshot. After the snapshot, the run
+unlinks each held save the game has dropped. A link takes no room, but the stage must be on the state's filesystem.
+A run that cannot link a save fails.
+
+The first backup sends the whole state: 20 GB took 17 minutes between the boxes, at about 14 MiB/s. After that a run
+sends only what changed. A save never changes once written, and its held link stays from run to run, so restic reads
+only the new ones.
 
 One run goes at a time, under a lock in `/var/lib/dfo-backup`. A deploy's backup waits for the timer's run to end,
 and a restore holds the timer off until the new state is in place. Two runs at once would write the same copies, and
@@ -59,8 +67,8 @@ thins them. It runs at the lowest CPU priority, beside the CI runners.
 - **Every day at 10:00 UTC**, the game's quietest hours. It forgets snapshots past their time and reads a tenth of the
   stored data back. It restores the newest snapshot's databases, and each must pass `PRAGMA integrity_check`. Then
   each character's current save must be in that same snapshot: `realm_characters.obj` names a key, the index names
-  the key's file, and the file must be stored. A key missing from the index is the game's own loss, not the backup's,
-  so it is counted and not failed.
+  the key's file, and the file must be stored, in the held copy or, in older snapshots, the state's folder. A key
+  missing from the index is the game's own loss, not the backup's, so it is counted and not failed.
 - **Every Sunday at 12:00 UTC.** It prunes the data only forgotten snapshots held, and restores the whole newest
   snapshot with `--verify`, which reads every file back.
 
@@ -103,8 +111,9 @@ sudo bash -c 'set -a; . /etc/dfo-backup/client.env; set +a
 sudo bash /srv/dfo/app/infra/backup/backup-client.sh restore <snapshot>
 ```
 
-The restore checks each database before it touches the game. Then it stops the game, moves the state aside to
-`state.before-restore-<time>`, puts the snapshot's state in place and starts the game. A box with keys keeps its own.
+The restore links the stage's database copies and held saves back into the state's folder, and checks each database
+before it touches the game. Then it stops the game, moves the state aside to `state.before-restore-<time>`, puts the
+snapshot's state in place and starts the game. A box with keys keeps its own.
 A restore comes down far faster than a backup goes up: the 4 GB account database took 29 seconds, at about 145 MiB/s.
 
 **On a new box:**
