@@ -109,6 +109,8 @@ test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is b
     '/v1/staff/chat/world', '/v1/staff/chat/red',
     // the staff page's Settlements: a town found by name, and its board and market (staffSettlement.js)
     '/v1/staff/settlement', '/v1/staff/settlement/find',
+    // the staff page's Bestiary: the build's numbers (staffBestiary.js)
+    '/v1/staff/bestiary',
     // the staff page's Settings (staffConfig.js)
     '/v1/staff/config', '/v1/staff/config/set',
     // STAFF-PANEL4-CENSUS: the census and the contested pieces (staffCensus.js)

@@ -156,7 +156,8 @@ test("the staff page stands on its own site, with a policy that runs only its ow
   assert.ok(staffSite.startsWith('$STAFF_SITE {\n\theader {\n\t\tContent-Security-Policy "$STAFF_POLICY"\n\t\tX-Frame-Options DENY\n'), 'on every answer of the staff site');
   assert.ok(staffSite.includes('\trewrite / /staff/index.html\n\trewrite /realm.js /staff/realm.js\n'), 'the page and its realm word at the root');
   assert.ok(staffSite.includes('\t@old path /staff /staff/*\n\tredir @old / 308\n'), 'its old address goes to the root');
-  assert.ok(staffSite.includes('\t@served path /staff/index.html /staff/realm.js /assets/*\n\thandle @served {\n'), 'the staff page and the build\'s shared files');
+  assert.ok(staffSite.includes('\t@served path /staff/index.html /staff/realm.js /assets/* /art/daggerfall-enemy-expansion/* /art/daggerfall-enemy-expansion-repainted/*\n\thandle @served {\n'),
+    "the staff page, the build's shared files and the Enemy Expansion art its Bestiary draws");
   assert.ok(staffSite.includes('\thandle {\n\t\trespond 404\n'), 'and nothing else of the game');
   assert.equal(site.slice(0, site.indexOf('$STAFF_SITE {\n')).includes('Content-Security-Policy'), false, "the game's own site is untouched");
 });

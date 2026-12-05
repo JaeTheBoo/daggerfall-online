@@ -2,7 +2,7 @@
 
 The staff page is the root of a site of its own, `staff.beta.daggerfalljs.dev` on the beta (`staff/index.html`,
 `staff/app/`). It reads the account service the game's page reads, with a staff session its own Discord sign-in
-opens. It has eight tabs: Metrics, Events, Characters, Reports, Settlements, Create Item, Audit log and Settings. It
+opens. It has nine tabs: Metrics, Events, Characters, Reports, Settlements, Create Item, Audit log, Bestiary and Settings. It
 is staff work: no player patch notes describe it. The service's side of the metrics is `Staff-Metrics-Service.md`.
 A toast (`staff/app/toast.js`) says each act done, and stays up when the member changes tabs.
 
@@ -171,6 +171,33 @@ against its power, and the item law's findings. A piece the law finds is never g
 first: each row's time, act in plain words, target, who acted and their role, outcome, and a short detail line. It is
 an Admin's door (`staff.js` `auditPage`), which a signed order never opens (`staff-owner`, as in `Claude-Staff.md`);
 the team, invites and cuts stay an owner's.
+
+## The Bestiary tab
+
+`staff/app/bestiaryTab.js`, its numbers in `bestiaryModel.js`. Every enemy the game stands, the base game's and Enemy
+Expansion's: its group (its loot family), how hard it is, what its body drops in each place, how good, and the metals.
+Look up an enemy at a Luck, level and Renown, online or offline. Loot shows its drops. Stats shows its health,
+attacks, armour, resistances and spells in a place, with an elite's, a champion's or a boss trait's modifiers. Below
+stand the bestiary by group, a sortable table of every enemy, and how the place and Luck change the drop. Its grant,
+`bestiary`, is an Admin's until a position names it.
+
+**Where the numbers come from.** `npm run bestiary:build` (`tools/bestiary/buildBestiary.mjs`, with `ARENA2_PATH`)
+rolls every enemy through the game's own loot code many thousand times: in each place, at every ten Luck, at a dozen
+levels for a foe whose level is the player's, and at each Renown stage. It reads each foe's stats off a foe built as
+the game builds one, and the rules (the elite's, the champion's, the threats') from their own modules. It writes
+`server-account/src/staffBestiaryData.json`, which the tab reads through `/v1/staff/bestiary` (`staffBestiary.js`).
+Build again after a change to loot, foes or their rules. The rates are a grown character's: the build holds the
+rarity gate open, so the tab never shows it.
+
+**The sprites** (`bestiarySprites.js`, `bestiaryViewer.js`). The base game's come from the member's own ARENA2:
+Choose ARENA2 folder on the tab keeps its palette and the enemies' TEXTURE files in the staff site's store, as the
+map's files are kept. Enemy Expansion's come from the art the staff site serves for this (`public/art`,
+`infra/realm/realm-page.sh`), or from the base-game record `derived.json` names. The animations, angles and frame
+orders are the game's (`mobileUnit.js` `stateAnims`). Elite foe draws the look the game's shaders give an elite
+(`bestiaryElite.js`, after `hitFlash.js`).
+
+**On a developer's machine.** `npm run bestiary` (`tools/bestiary/bestiaryPage.mjs`) serves the same view with no
+sign-in, on the build's file, with the sprites read straight from `ARENA2_PATH`.
 
 ## The staff site's sign-in
 
