@@ -91,7 +91,7 @@ export function heldSwingAt(room, seat, swing, nowMs) {
     const weapon = shaft ? f.entity.weapon : chooseEnemyWeapon(dropWeaponIfTargetImmune(f.entity.weapon, t.entity), ENEMY_BASICS[f.t]);
     let dose = null;
     const rolled = room.blowRoll(f, t.entity, weapon, { onInflictPoison: (_attacker, _target, poison) => (dose = poison) });
-    maul.d = room._land(t, by, Math.max(0, rolled), nowMs, { kind: shaft ? 'arrow' : 'melee', weapon });
+    maul.d = room._land(t, by, Math.max(0, rolled), nowMs, { kind: shaft ? 'arrow' : 'melee', weapon }, by ? { companion: f.t } : null);
     if (dose != null) room._dose(t, by, dose);
     if (on) allyStruck(t, f, nowMs);
   }

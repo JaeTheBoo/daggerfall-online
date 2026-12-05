@@ -121,6 +121,8 @@ const SEAT_LINES = [
 /** Lines about the server or a room, with no seat. */
 const SERVER_LINES = [
   ['grantFeed', /^grant feed: (.*)$/],
+  // the balance log's sums (game-server/src/balanceLog.js), read by their own queries and never by this digest
+  ['balance', /^balance: \{/],
   ['thrown', /^frame: (\d+) threw, the last from (.+) in (\S+): (.*)$/],
   ['roomFault', /^(?:room|loot): \S+ (?:threw|kept nothing)/],
   ['foes', /^(?:foes|rest|build): /],

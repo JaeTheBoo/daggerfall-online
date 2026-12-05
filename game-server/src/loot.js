@@ -48,6 +48,7 @@ import { castsOnUse } from './itemSpells.js';
 import { CHEST_M, bodySees, marksAcross } from './sight.js';
 import { LED_NUMBERS } from '../../src/systems/ledDoor.js';
 import { count, tell as tellStaff, tellError, tookLoot } from './measure.js';
+import { noteLooted } from './balanceLog.js';
 
 /** How far past the activation distance a claim may stand: the shadow trails the client by an input batch or two. */
 export const LOOT_REACH_SLACK_M = 1.5;
@@ -563,9 +564,11 @@ export class RoomLoot {
     if (isPotion(piece)) this.foes.vitals?.granted(seat, granted);
     const gold = isGoldPieces(piece) ? granted : 0;
     tookLoot(gold);
-    if (!this.onGrant) return;
     const item = gold ? null : globalThis.structuredClone({ ...piece, ...(Number.isInteger(piece.stackCount) ? { stackCount: granted } : {}), uid });
     const worth = gold || pieceWealth(item);
+    // the balance log sums what the seat took, by the body or pile it came from
+    noteLooted(seat, box.holder?.foe ?? null, { gold, item, worth });
+    if (!this.onGrant) return;
     this.onGrant({ uid, account: seat.account, ci, room, canon: box.canon, g: box.terms.g, p: place, bonus, item, gold, worth, at: box.takenAt });
   }
 

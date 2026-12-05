@@ -128,8 +128,8 @@
   {
     "name": "GSMARKS-the-arrow-a-swing",
     "file": "game-server/src/shots.js",
-    "old": "room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);",
-    "new": "room._land(foe, seat, dmg, room.nowMs);",
+    "old": "room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW, { weapon });",
+    "new": "room._land(foe, seat, dmg, room.nowMs, undefined, { weapon });",
     "tests": [
       "test/server/gameserver_marks.test.js"
     ]

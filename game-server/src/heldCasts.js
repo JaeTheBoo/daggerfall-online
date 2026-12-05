@@ -72,7 +72,7 @@ export function heldCastAt(room, seat, cast, nowMs) {
     const t = room.rest.get(i);
     if (!t?.led || t.dead || t === f || apart(middleOf(t), from) > reach || !room.sees(from, middleOf(t))) continue;
     const by = heldAlly(f) && !heldAlly(t) ? seat : null;
-    applySpell(spell, f.entity.level, t.entity, spells._sinks(t, by, f.entity, spell.element ?? null), room.rolls, caster);
+    applySpell(spell, f.entity.level, t.entity, spells._sinks(t, by, f.entity, spell.element ?? null, { source: by ? { companion: f.t } : null }), room.rolls, caster);
     spells._hold(t, by);
     n++;
   }

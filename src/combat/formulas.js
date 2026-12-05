@@ -597,6 +597,16 @@ export function damageEquipment(attacker, target, damage, weapon, struckBodyPart
   }
 }
 
+/**
+ * Notes one step of a blow on its resolution's notes: the step's name and what it changed. The report hands the notes
+ * to its listeners (the game server's balance log reads them); nothing reads a blow back from them. A step that
+ * changed nothing is not noted.
+ * @param {any} notes @param {string} name @param {number} before @param {number} after
+ */
+export function noteBlowStep(notes, name, before, after) {
+  if (notes && after !== before) (notes.steps ??= []).push([name, after - before]);
+}
+
 export function calculateAttackDamage(attacker, target, { weapon = null, wraps: wrapsIn = null, damageMod = 0, toHitMod = 0, backstabChance = 0, weaponAnimTime = 0, rolls = Math.random, dfRand = rand, onMonsterHit = null, onInflictPoison = null, say = null, enchantCtx = null, playerReflexes = null, unaware = false, blowInfo = null, blowShare = null, blowWeight = 1, onStruckPart = null } = {}) {
   if (!attacker || !target) return 0;
   // HAND-WRAPS (bible/05-Combat/Hand-Wraps.md): the Hand Wraps' blow is the fists' - either core, the report and the
@@ -652,6 +662,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   const shared = (d) => (blowShare && d > 0 ? blowShare(d) : d);
   if (overridden !== undefined) {
     damage = notes.shared ? overridden : shared(overridden);
+    noteBlowStep(notes, 'offHand', overridden, damage);
   } else {
   if (weapon && (target.minMetalToHit ?? -1) > weapon.material) {
     // L-slice (AUDIT 23 combat-16): FormulaHelper.cs:576-583 - a
@@ -764,7 +775,9 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     if (onInflictPoison) onInflictPoison(attacker, target, weapon.poisonType);
     weapon.poisonType = -1;
   }
-  damage = shared(Math.max(0, damage));
+  notes.rolled = Math.max(0, damage);
+  damage = shared(notes.rolled);
+  noteBlowStep(notes, 'offHand', notes.rolled, damage);
   // FormulaHelper.cs:699-701: the equipment damages at the TAIL with
   // the clamped value, whatever the hit rolled.
   damageEquipment(attacker, target, damage, weapon, struck, { rolls, say });
@@ -772,11 +785,15 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   // ELITE DUNGEONS: an elite foe's blows land at `damageScale` times (systems/dungeon/foeMarks.js
   // wearDungeonMarks). After either core - stock or a mod's override - so the multiplier holds
   // whichever formula rolled the hit; the concealment break and the HUD below see the real number.
+  notes.rolled ??= damage;
+  let stepFrom = damage;
   damage = foeDamageScaled(attacker, damage);
+  noteBlowStep(notes, 'scale', stepFrom, damage);
   // SOFTCAP1: MENTOR MODE at the same tail - a mentored player's weapon lands
   // at its gear scale, and a mentored player takes blows as if carrying the
   // mentored health pool (mentorMode.js: rawMax / mentoredMax). Both are 1
   // outside mentor mode, so no other blow moves.
+  stepFrom = damage;
   if (damage > 0 && attacker.isPlayer && !attacker.peer) {
     const k = mentorGearScale(attacker);
     if (k < 1) damage = Math.max(1, Math.round(damage * k));
@@ -785,9 +802,12 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
     const m = mentorDamageTakenMult(target);
     if (m > 1) damage = Math.max(1, Math.round(damage * m));
   }
+  noteBlowStep(notes, 'mentor', stepFrom, damage);
   // TELL1 (bible/12-Enhanced-AI/Feud-Arc.md 3.2): what the TARGET takes - a staggered foe a quarter more - after either
   // core and every scale of the striker's, before the reports below, so they say what landed (systems/blowTaken.js)
+  stepFrom = damage;
   damage = blowTaken(damage, attacker, target, weapon, { kind: weapon && weaponSkillUsed(weapon.templateIndex) === SKILLS.Archery ? 'arrow' : 'melee', ...(blowInfo ?? {}) });   // TELL6d: what the blow was (an aimed shot's)
+  noteBlowStep(notes, 'stagger', stepFrom, damage);
   // AUDIT 24 (wave 31) - A LANDED HIT ENDS THE ATTACKER'S NORMAL-POWER
   // CONCEALMENT, and it was unported at every door.
   //
@@ -829,6 +849,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
   const whole = !(blowWeight < 1) || rolls() < blowWeight;
   const charged = weapon ?? wraps;   // HAND-WRAPS: the wraps' enchantment strikes with the fist
   if (charged && isEnchantedItem(charged) && (attacker.isPlayer || damage > 0) && whole) {
+    stepFrom = damage;
     damage = doItemEnchantmentPayloads(PAYLOAD.Strikes, charged, {
       entity: attacker, target, damage,
       // AUDIT 39: null, not 0 - no caller passes an enchantCtx here, and
@@ -836,6 +857,7 @@ export function calculateAttackDamage(attacker, target, { weapon = null, wraps: 
       // dispatcher falls back to the HOST's classic minute.
       nowMinutes: enchantCtx?.nowMinutes ?? null, ctx: enchantCtx,
     });
+    noteBlowStep(notes, 'enchantment', stepFrom, damage);
   }
   // DISC10-D H1: RacialOverrideEffect.OnWeaponHitEntity is NOT here any
   // more. It sat at this tail for the one-home reason the two blocks above

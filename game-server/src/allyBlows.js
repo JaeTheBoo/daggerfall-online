@@ -157,7 +157,7 @@ export class AllyBlows {
     if (foe.dead) return 0;
     const spells = this.foes.spells;
     const before = foe.entity.health;
-    applySpell(spell, entity.level, foe.entity, spells._sinks(foe, seat, entity, spell.element ?? null), this.foes.rolls, { entity, sinks: {} });
+    applySpell(spell, entity.level, foe.entity, spells._sinks(foe, seat, entity, spell.element ?? null, { source: { companion: entity.mobileType } }), this.foes.rolls, { entity, sinks: {} });
     spells._hold(foe, seat);
     return Math.max(0, before - foe.entity.health);
   }
@@ -233,7 +233,7 @@ export class AllyBlows {
     if (foe.dead) return 0;
     const weapon = shaft ? entity.weapon : chooseEnemyWeapon(dropWeaponIfTargetImmune(entity.weapon, foe.entity), ENEMY_BASICS[entity.mobileType]);
     const rolled = calculateAttackDamage(entity, foe.entity, { weapon, rolls: this.foes.rolls });
-    return this.foes._land(foe, seat, Math.max(0, Number(rolled) || 0), nowMs, { kind: shaft ? 'arrow' : 'melee', weapon });
+    return this.foes._land(foe, seat, Math.max(0, Number(rolled) || 0), nowMs, { kind: shaft ? 'arrow' : 'melee', weapon }, { companion: entity.mobileType });
   }
 
   /** A refused blow, counted for the seat's leave line and written to the log once an `ALLY_TOLD_MS` with its reason. */

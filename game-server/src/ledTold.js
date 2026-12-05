@@ -62,5 +62,5 @@ export function toldUnderRefuse(room, f, seat, s, hit, nowMs) {
   if (!backed) return room._refuse(s);
   s.declared = (s.declared ?? 0) + backed.dmg;
   s.landed++;
-  return room._land(f, null, backed.dmg, nowMs, backed.how);
+  return room._land(f, null, backed.dmg, nowMs, backed.how, { told: hit.wy ?? 'own' });
 }

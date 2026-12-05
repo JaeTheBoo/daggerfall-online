@@ -118,7 +118,7 @@ export function ledDeclared(room, f, seat, s, hit, nowMs) {
   s.landed++;
   // the page's own blow ended the seat's normal concealments on its page: they end here too, and no one else's ends them
   if (hit.dmg > 0 && (own || hit.wy === 'other')) unveil(room, seat, nowMs);
-  return room._land(f, seat, Math.max(0, hit.dmg), nowMs, { kind: hit.kind, weapon: null });
+  return room._land(f, seat, Math.max(0, hit.dmg), nowMs, { kind: hit.kind, weapon: null }, { told: hit.wy ?? 'own' });
 }
 
 /** Whether a led foe's blow reaches a body at `feet`: the bodies the server believes, a foe's reach apart. */

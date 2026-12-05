@@ -647,9 +647,28 @@ export const settingsKeyOf = (e) => [
  *  is not CasterOnly (rangeType 0). C# int division truncates. BAL9: a
  *  damage-health effect's throw takes its caster's pierce (systems/
  *  spellPower.js spellPierce - my spell alone, at no player; 0 else). */
+/** Told each magnitude an effect rolls, before and after its saving throw (`setMagnitudeListener`). */
+let _magnitudeListener = null;
+/**
+ * Sets the one listener told each effect's magnitude as it is rolled: `fn(effect, rolled, saved)`, `saved` what the
+ * target's saving throw left of `rolled`. Reporting only: the game server's balance log reads it, and its answer is
+ * ignored. Null removes it.
+ * @param {((effect: any, rolled: number, saved: number) => void) | null} fn
+ */
+export function setMagnitudeListener(fn) {
+  _magnitudeListener = typeof fn === 'function' ? fn : null;
+}
+
 function effectMagnitude(e, casterLevel, saveScaled, element, flag, target, rolls, caster = null) {
-  let n = rollMagnitude(e, casterLevel, rolls);
-  if (saveScaled) n = Math.trunc(n * savingThrow(element, flag, target, 0, rolls, isDamageHealthEffect(e) ? spellPierce(caster, target) : 0) / 100);
+  const rolled = rollMagnitude(e, casterLevel, rolls);
+  const n = saveScaled ? Math.trunc(rolled * savingThrow(element, flag, target, 0, rolls, isDamageHealthEffect(e) ? spellPierce(caster, target) : 0) / 100) : rolled;
+  if (_magnitudeListener) {
+    try {
+      _magnitudeListener(e, rolled, n);
+    } catch {
+      // a listener is not the spell's problem
+    }
+  }
   return n;
 }
 

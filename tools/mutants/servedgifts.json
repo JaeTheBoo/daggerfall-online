@@ -83,7 +83,7 @@
   {
     "name": "SERVED-GIFTS-blow-heal-uncredited",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (blow.h > 0) this.heal(seat, shareOf(L.max, blow.h), nowMs);\n",
+    "old": "    if (blow.h > 0) this.heal(seat, shareOf(L.max, blow.h), nowMs, 'weapon');\n",
     "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"

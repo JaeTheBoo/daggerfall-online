@@ -38,6 +38,7 @@ import { readGsPull } from '../../src/net/gsWire.js';
 import { staffPulls, pulledHere } from './staffPull.js';
 import { tripFrame, tripPace } from './seatTrip.js';
 import { tell, tellError, measureOn } from './measure.js';
+import { noteVisitEnded } from './balanceLog.js';
 
 export const CLOSE_BAD_HELLO = 4001;
 export const CLOSE_BAD_FRAME = 4002;
@@ -457,4 +458,6 @@ export function seatLeave(rooms, seat, nowMs, log) {
   sendUses(seat, nowMs, true);
   seatLeft(seat);
   if (seat.shadow?.level) log(`left: ${seat.name} from ${seat.roomKey}: ${seat.shadow.summary()}${foes ? `, ${foes.summary(seat)}` : ''}`);
+  // a seat that fought here writes its visit's balance line (balanceLog.js)
+  if (foes) noteVisitEnded(foes, seat, foes.nowMs);
 }

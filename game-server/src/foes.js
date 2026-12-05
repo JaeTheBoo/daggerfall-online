@@ -89,6 +89,7 @@ import { standElite } from './eliteStand.js';
 import { isArenaUndercroft } from '../../src/world/arena/arenaCity.js';
 import { undercroftPopulation, undercroftFoes } from '../../src/world/arena/arenaUndercroft.js';
 import { drownFoes } from './abyssFoes.js';
+import { noteFoeStruck, noteRoomStood } from './balanceLog.js';
 
 /** A foe hunts the seat that struck it last for this long, whoever stands nearer. */
 export const STRUCK_BY_MS = 5000;
@@ -205,11 +206,11 @@ export class RoomFoes {
   stand(playerLevel, seat = null) {
     // The room's layout is scaled for the seat it first stands for, as a page's build scales it for its player.
     if (!this.ready) this.scaleFor = seat ? seatScaleOf(seat) : null;
-    this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(this.kept?.level ?? playerLevel) || 1)));
+    this.ready ??= this._stand(Math.max(1, Math.min(FOE_LEVEL_MAX, Math.trunc(this.kept?.level ?? playerLevel) || 1)), seat);
     return this.ready;
   }
 
-  async _stand(playerLevel) {
+  async _stand(playerLevel, seat = null) {
     this.playerLevel = playerLevel;
     const { dungeon, location } = this.level;
     // an abyss's foes are drawn by the water its blocks were laid out with, before its flood
@@ -241,6 +242,8 @@ export class RoomFoes {
     for (const f of built) if (f.src.abyssGone) Object.assign(f, { dead: true, killedMs: -Infinity, killedBy: null }).entity.health = 0;
     if (this.kept) restoreDead(built, this.kept);
     this.foes = built;
+    // the balance log's line of what the room stood, and for whom
+    noteRoomStood(this, seat, built, this.scaleFor);
     await this.loot.laidOut();
     if (this.kept) this.loot.restore(this.kept.boxes);
     this.keptDead = !!this.kept;
@@ -658,9 +661,20 @@ export class RoomFoes {
    * A landed blow: the foe turns on the striker and, if it stood passive, the room wakes with it. A blow with no seat
    * (another foe's spell, or a round no player cast) turns nobody and credits nobody. `how` names the blow for a foe's
    * boss traits: `{ kind, weapon, element, whole }`. What a seat's blow took, and a kill, may heal it (seatVitals.js).
+   * `source` names for the balance log what `how` does not (balanceLog.js sourceOf), and changes nothing of the blow.
    * Answers the damage that reached the foe's health.
    */
-  _land(f, seat, dmg, nowMs, how = PLAIN_BLOW) {
+  _land(f, seat, dmg, nowMs, how = PLAIN_BLOW, source = null) {
+    const standing = !f.dead;
+    const landing = { struck: dmg, taken: dmg, spared: false, paid: null };
+    const reached = this._landBlow(f, seat, dmg, nowMs, how, landing);
+    if (standing) noteFoeStruck(this, f, seat, { dmg, how, source, ...landing, reached, killed: f.dead === true, ally: heldAlly(f) }, nowMs);
+    return reached;
+  }
+
+  /** The landing itself (`_land`, above). `landing` takes what a boss's traits and a staff boss's share left of the
+   *  blow, whether a revenant took none of it, and what a kill told its killer's home (`paid`), for the balance log. */
+  _landBlow(f, seat, dmg, nowMs, how, landing) {
     // a chained beast wakes nobody and turns on nobody: its page's bout gate answers such a blow
     if (seat && !f.chained) {
       if (!f.ai.isHostile) makeEnemiesHostile(this.foes);
@@ -670,13 +684,21 @@ export class RoomFoes {
     }
     if (!(dmg > 0) || f.dead) return 0;
     // a revenant that is down takes no blow: what comes next is its page's to say
-    if (revenantDown(f)) return 0;
+    if (revenantDown(f)) {
+      landing.spared = true;
+      return 0;
+    }
     if (seat) noteFighter(f, seat.account ?? seat, nowMs);
     const struck = f.entity.bossTraits ? this._traits(f, seat, dmg, how) : dmg;
     // a staff event's mini boss takes a tenth of a spell and a share of any hit, as its page's own door takes them
     const d = isStaffBoss(f.entity) ? staffBossTaken(struck, f.entity.maxHealth, foeFightersUpTo(f, nowMs, STAFF_BOSS_FIGHTERS_MAX), how.kind === 'spell') : struck;
+    landing.struck = struck;
+    landing.taken = d;
     // a roaring revenant's blow is rolled and told, as its page plays it, and takes no health
-    if (revenantRoars(f, nowMs)) return d;
+    if (revenantRoars(f, nowMs)) {
+      landing.spared = true;
+      return d;
+    }
     // a chained beast is held at 1 by the yield floor, as its page holds a bout's fighter: no death, no body
     const left = f.entity.health - d;
     f.entity.health = left > 0 || !f.chained ? Math.max(0, left) : 1;
@@ -700,7 +722,7 @@ export class RoomFoes {
     this.spells.fell(f);
     if (seat) this.vitals.killed(seat, nowMs);
     const rg = regionOfLevel(this.level);
-    tellKill(seat, f, false, nowMs, rg);
+    landing.paid = tellKill(seat, f, false, nowMs, rg);
     // a quest's foe that fell is said, with whose blow it was: its kill is a step its quest's gold waits for
     if (f.quest) this.log(`quest foe: a ${f.t} fell in ${this.key} to ${seat?.name ?? 'nobody'}${seat && !seat.events ? ', whose home hears no kill' : ''}`);
     // a world event's foe that no seat's blow felled is still one of the event's dead

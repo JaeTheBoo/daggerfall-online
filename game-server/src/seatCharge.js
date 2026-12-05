@@ -68,5 +68,5 @@ export function chargeAt(room, seat, charge, nowMs) {
   const h2h = skillValue(sheet, SKILLS.HandToHand);
   const dmg = rrChargeDamage({ minBase: handToHandMinDamage(h2h), maxBase: handToHandMaxDamage(h2h), agility: liveStat(sheet, 'agility'), willpower: liveStat(sheet, 'willpower'), roll: room.rolls() });
   unveil(room, seat, nowMs);
-  return room._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon: null });
+  return room._land(f, seat, Math.max(0, dmg), nowMs, { kind: 'melee', weapon: null }, { charge: true });
 }

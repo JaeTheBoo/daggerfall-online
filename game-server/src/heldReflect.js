@@ -5,6 +5,9 @@
 // the page's reflection is: its death, its fighters and its kill.
 import { registerFoeDoor } from '../../src/systems/artifactEffects.js';
 
+/** What the balance log names a reflection's blow by (balanceLog.js sourceOf). */
+const REFLECTED = Object.freeze({ reflect: true });
+
 /**
  * Held foe `f`'s blow at `seat` is about to be rolled: a reflection off the seat's ring lands on `f` through the
  * room's one landing, as the seat's blow. A foe the server does not hold for a page keeps its bare reflection.
@@ -12,5 +15,5 @@ import { registerFoeDoor } from '../../src/systems/artifactEffects.js';
  */
 export function armHeldReflect(room, f, seat, nowMs) {
   if (!f?.led || !f.entity) return;
-  registerFoeDoor(f.entity, (n) => void (f.dead || room._land(f, seat, n, nowMs, { kind: 'spell', weapon: null })));
+  registerFoeDoor(f.entity, (n) => void (f.dead || room._land(f, seat, n, nowMs, { kind: 'spell', weapon: null }, REFLECTED)));
 }

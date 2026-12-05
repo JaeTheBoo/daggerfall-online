@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
+import { BALANCE_LINE } from '../../game-server/src/balanceLog.js';
 import { installRoomMods, foeTexture, pngSize } from '../../game-server/src/mods.js';
 import { onlineForcedModSetting } from '../../src/systems/online/onlineLane.js';
 import { DEX_VENDOR } from '../../src/systems/enemyExpansion/dexInstall.js';
@@ -68,7 +69,8 @@ test('mods: each layout roster the server stands is the online client\'s collect
   assert.deepEqual([client.loaded.loaded, client.loaded.mudex], [true, true], 'the client\'s boot loads the expansion and MUDEX');
   for (const [n, key] of ROOMS.entries()) {
     const skipped = [];
-    const foes = new RoomFoes({ level: dungeonLevel(files, key), log: (line) => skipped.push(line) });
+    // the balance log's line of the roster is no skip
+    const foes = new RoomFoes({ level: dungeonLevel(files, key), log: (line) => line.startsWith(BALANCE_LINE) || skipped.push(line) });
     await foes.stand(LEVEL);
     assert.deepEqual(skipped, [], `${key}: every foe stands`);
     assert.deepEqual(foes.foes.map((f) => [f.t, f.src.x, f.src.z]), client.online[n], `${key}: the client's roster, foe by foe`);

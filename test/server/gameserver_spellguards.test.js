@@ -122,12 +122,12 @@ test('the server holds a spell’s claims to what the door asks of any hurt: no 
   while (!(gsDoorRoll(ev, GUARD.martial) < 0.5)) ev++;
   const evader = bookOf({ evaders: new Map([[GUARD.martial, 0.5]]) });
   assert.equal(allow(guardState(), evader, blowOf({ ev }), [[EVADE, GUARD.martial]], []).kept, 20);
-  assert.deepEqual(allow(guardState(), evader, spellOf({ ev }), [[EVADE, GUARD.martial]], []), { kept: 0, to: null, heal: 0, refused: 20, denied: false });
+  assert.deepEqual(allow(guardState(), evader, spellOf({ ev }), [[EVADE, GUARD.martial]], []), { kept: 0, steps: [], to: null, heal: 0, refused: 20, denied: false });
   // the paths' lighter blows
   const paths = bookOf({ martial: 30, arcane: 30 });
   for (const code of [GUARD.martial, GUARD.arcane]) {
     assert.ok(allow(guardState(), paths, blowOf(), [[code, 6]], []).kept > 0);
-    assert.deepEqual(allow(guardState(), paths, spellOf(), [[code, 6]], []), { kept: 0, to: null, heal: 0, refused: 6, denied: false });
+    assert.deepEqual(allow(guardState(), paths, spellOf(), [[code, 6]], []), { kept: 0, steps: [], to: null, heal: 0, refused: 6, denied: false });
   }
   // the loot: Bulwark, Dawnward and the Raven answer a blow; the Last Stand and Unyielding answer any hurt
   const loot = (o) => bookOf({ loot: o });
@@ -153,7 +153,7 @@ test('the server holds a spell’s claims to what the door asks of any hurt: no 
   const G = Object.assign(guardState(), { shield: 15, shieldTop: 15, shieldUntil: 99_000 });
   assert.equal(allow(G, EMPTY, spellOf(), [[SHIELD_STEP, 12]], []).kept, 12);
   const grace = bookOf({ saves: { [GUARD.loot]: [{ key: 'grace', recover: 180, heal: 25 }] } });
-  assert.deepEqual(allow(guardState(), grace, spellOf({ hp: 10 }), [[SAVE, GUARD.loot]], []), { kept: 0, to: 1, heal: 25, refused: 0, denied: false });
+  assert.deepEqual(allow(guardState(), grace, spellOf({ hp: 10 }), [[SAVE, GUARD.loot]], []), { kept: 0, steps: [], to: 1, heal: 25, refused: 0, denied: false });
   // the Reprieve rises on a blow that crosses its line, never on a spell
   const rep = bookOf({ sets: { reprieve: { shield: 20, recover: 60 } } });
   const up = guardState();

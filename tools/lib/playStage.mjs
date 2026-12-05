@@ -86,7 +86,8 @@ export const CASTERS_RUIN = 'dungeon:m19271936.s';
 export const ARCHERS_TOWER = 'dungeon:m79064561.s';
 
 /** The server's log lines an honest seat's play may leave: its leave line, and the room's own housekeeping. */
-const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an encounter: a \d+ stands/];
+// the balance log names every fighter's kills, deaths and visits (game-server/src/balanceLog.js): housekeeping too
+const PLAIN_LINES = [/^left: /, /^rooms \d+ ticks /, /^rest: .* asked for an encounter: a \d+ stands/, /^balance: \{/];
 
 /**
  * A character's save, as a page writes one: a fighter of `level` with `health`, every skill at `skill` and the six
