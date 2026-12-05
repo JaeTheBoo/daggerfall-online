@@ -254,8 +254,9 @@ function saved(G, book, code, blow) {
 
 /**
  * The claims a report made of one blow, in its door's order, each held to what the record reaches on it. Answers
- * what they keep off the blow as the server rolled it (`kept`), what a death save or the guild's mercy leaves (`to`,
- * or null) and heals (`heal`), the points of the claims refused (`refused`), and whether a save was (`denied`).
+ * what they keep off the blow as the server rolled it (`kept`), and each claim's part of it by its code (`steps`,
+ * `[code, kept]`), what a death save or the guild's mercy leaves (`to`, or null) and heals (`heal`), the points of the
+ * claims refused (`refused`), and whether a save was (`denied`).
  * @param {any} G @param {any} book @param {{ w: number, d: number, raw: number, foe: string, at: number, hp: number, max: number }} blow
  * @param {number[][]} claims each `[code, n]` @param {any[]} blows the count's kept blows, oldest first
  */
@@ -264,6 +265,8 @@ export function allow(G, book, blow, claims, blows) {
   let kept = 0;
   let refused = 0;
   let end = null;
+  /** @type {number[][]} */
+  const steps = [];
   for (const [code, n] of claims) {
     if (code === GS_DOOR_STEP.save || code === GS_DOOR_STEP.mercy) {
       end ??= [code, n];
@@ -285,6 +288,7 @@ export function allow(G, book, blow, claims, blows) {
     }
     x -= a;
     kept += a;
+    if (a > 0) steps.push([code, a]);
   }
   const lethal = blow.hp - x < 1;
   let outcome = null;
@@ -293,7 +297,7 @@ export function allow(G, book, blow, claims, blows) {
     if (code === GS_DOOR_STEP.save) outcome = saved(G, book, n, blow);
     else if (Math.floor(rolled(blow, GS_DOOR_STEP.mercy) * MERCY_IN) < book.mercy) outcome = { to: Math.trunc(blow.max * MERCY_LEAVES), heal: 0 };
   }
-  return { kept, to: outcome?.to ?? null, heal: outcome?.heal ?? 0, refused, denied: !!end && lethal && !outcome };
+  return { kept, steps, to: outcome?.to ?? null, heal: outcome?.heal ?? 0, refused, denied: !!end && lethal && !outcome };
 }
 
 /** The registry a door's modifier name stands for, or 0 for one the server does not know. */

@@ -35,6 +35,7 @@ import { tallyCast, noteChallenge, tellSoul } from './seatEvents.js';
 import { DWARVEN_DRAGON_ID } from '../../src/characters/dwarvenDragonId.js';
 import { SeatMagic, SPELL_WORD } from './seatMagic.js';
 import { BookWaits } from './bookWaits.js';
+import { withSpellLanding } from './balanceLog.js';
 
 /** The quickest one cast follows another: the cast's recovery at the fastest cast speed. */
 export const CAST_FLOOR_S = CAST_RECOVER_S / CAST_RATE_MAX;
@@ -56,6 +57,19 @@ export const REFLECT_WINDOW_MS = 5000;
 const SENT_SPELLS_KEPT = 8;
 /** How a path rider's blow lands on a foe, for its boss traits: a spell of no element. */
 const RIDER_BLOW = Object.freeze({ kind: 'spell' });
+/** What the balance log names a rider's blow and a spell's round by (balanceLog.js sourceOf). */
+const RIDER_SOURCE = Object.freeze({ rider: true });
+const ROUND_SOURCE = Object.freeze({ round: true });
+/** The outcome words that keep a foe's spell off its seat whole. */
+const TURNED_ASIDE = SPELL_WORD.resisted | SPELL_WORD.absorbed | SPELL_WORD.reflected | SPELL_WORD.failed;
+
+/** A foe's spell's outcome word (seatMagic.js land, `o`) as the balance log counts it. @param {number | undefined} word */
+const foeSpellOutcome = (word = 0) => ({
+  landed: !(word & TURNED_ASIDE),
+  resisted: word & SPELL_WORD.resisted ? 1 : 0,
+  reflected: word & SPELL_WORD.reflected ? 1 : 0,
+  absorbed: word & SPELL_WORD.absorbed ? 1 : 0,
+});
 /** How long a room keeps a character's spell state once it is not heard of, and its judged reflection has ended. */
 export const SPELL_MEMORY_MS = REFLECT_WINDOW_MS;
 /** The most characters' spell state a room keeps; past it the least lately heard goes first. */
@@ -521,18 +535,24 @@ export class RoomSpells {
    * seat's own memory of its paths (seatRolls.js asSeat). What a Transfer or a rider gives its caster goes to the seat
    * as one `gain` frame, for its client to land.
    */
-  _strike(f, seat, spell, level, place = -1, token = null) {
+  _strike(f, seat, spell, level, place = -1, token = null, via = 'cast') {
     if (f.dead) return null;
     this.casters.set(seat.sheet, seat);
-    const sinks = this._sinks(f, seat, seat.sheet, spell.element ?? null);
+    const sinks = this._sinks(f, seat, seat.sheet, spell.element ?? null, { source: { spell, via } });
     const gain = { health: 0, fatigue: 0, magicka: 0, rider: null, riderN: 0 };
     const caster = { entity: seat.sheet, sinks: { heal: (n) => (gain.health += n), restoreFatigue: (n) => (gain.fatigue += n) } };
     const before = f.entity.health;
-    const r = asSeat(seat.sheet, () => {
-      const landed = applySpell(spell, level, f.entity, sinks, this.room.rolls, caster);
-      if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
-      return landed;
-    });
+    const r = withSpellLanding(
+      this.room,
+      { seat, target: f, foe: null, spell, via },
+      () =>
+        asSeat(seat.sheet, () => {
+          const landed = applySpell(spell, level, f.entity, sinks, this.room.rolls, caster);
+          if (landed) tellSpellLanded({ caster: seat.sheet, target: f.entity, foe: f, spell, r: landed, self: false, took: tookOf(landed, before), cast: token, acts: this._acts(seat, gain) });
+          return landed;
+        }),
+      (landed) => ({ landed: !!landed, resisted: landed?.resisted, reflected: landed?.reflected, absorbed: landed?.absorbed }),
+    );
     noteChallenge(seat, f, this.room.nowMs, this.room);
     if (r?.pacify && !f.entity.pacifyImmune) f.ai.isHostile = false;
     if (r?.drained) f.drainBy = seat;
@@ -553,7 +573,7 @@ export class RoomSpells {
    */
   strikeSpell(seat, foe, spell) {
     this._seat(seat, this.room.nowMs).struck++;
-    return this._strike(foe, seat, spell, seat.sheet?.level ?? 1);
+    return this._strike(foe, seat, spell, seat.sheet?.level ?? 1, -1, null, 'strike');
   }
 
   /**
@@ -610,7 +630,7 @@ export class RoomSpells {
           .sort((a, b) => flat(a) - flat(b));
       },
       hurt: (f, n) => {
-        if (f && !f.dead && n >= 1) room._land(f, seat, n, room.nowMs, RIDER_BLOW);
+        if (f && !f.dead && n >= 1) room._land(f, seat, n, room.nowMs, RIDER_BLOW, RIDER_SOURCE);
       },
       onMe: (id, magnitude = 0) => {
         gain.rider = id;
@@ -642,8 +662,9 @@ export class RoomSpells {
    * the foe takes (blowTaken) and lands as `seat`'s blow. A round's lands as the blow of the seat that cast its
    * effect, or for an effect a player cast with no seat named, the last seat whose spell stuck to the foe; a foe's
    * effect is no one's. On the `rounds` sinks, a drained stat's kill is the blow of the seat whose drain last took.
+   * `source` names the landing's blows for the balance log (foes.js _land); a round's are named a round.
    */
-  _sinks(f, seat, striker, element, { rounds = false } = {}) {
+  _sinks(f, seat, striker, element, { rounds = false, source = null } = {}) {
     const e = f.entity;
     return {
       hurt: (n, o) => {
@@ -652,7 +673,7 @@ export class RoomSpells {
         const by = round ? (o.fromPlayer ? (this.casters.get(o.caster) ?? f.fxBy ?? null) : null) : rounds && o?.whole ? (f.drainBy ?? null) : seat;
         // a spell's damage from a seat ends its normal concealments, as on its page (effects.js handleAttackFromSource)
         if (by && d > 0) unveil(this.room, by, this.room.nowMs);
-        this.room._land(f, by, d, this.room.nowMs, { kind: 'spell', element, whole: !!o?.whole });
+        this.room._land(f, by, d, this.room.nowMs, { kind: 'spell', element, whole: !!o?.whole }, round || rounds ? ROUND_SOURCE : source);
       },
       heal: (n) => {
         if (n > 0 && !f.dead) e.health = Math.min(e.maxHealth ?? Infinity, e.health + n);
@@ -804,9 +825,18 @@ export class RoomSpells {
       applySpell(spell, f.entity.level, f.entity, sinks, this.room.rolls, { entity: f.entity, sinks }, { reflectedCount: 1 });
       frame.sv = { o: SPELL_WORD.reflected, fx: this.magic.lingering(this.magic.of(seat, nowMs)) };
     } else {
-      const got = this.magic.land(seat, f, spell, nowMs, sinks);
+      // the balance log sums the landing as one blow, its health taken through the count's own harm
+      const got = withSpellLanding(
+        this.room,
+        { seat, target: null, foe: f, spell, via: 'foe' },
+        () => {
+          const taken = this.magic.land(seat, f, spell, nowMs, sinks);
+          if (taken.dmg > 0) this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true);
+          return taken;
+        },
+        (taken) => foeSpellOutcome(taken?.o),
+      );
       frame.dmg = got.dmg;
-      if (got.dmg > 0) this.room.vitals.harm(seat, f, got.dmg, nowMs, frame, true);
       if (got.m > 0) this.room.vitals.spent(seat, 'm', got.m, nowMs);
       if (got.f > 0) this.room.vitals.spent(seat, 'f', got.f, nowMs);
       frame.sv = { o: got.o, ...(got.m > 0 ? { m: got.m } : {}), ...(got.f > 0 ? { f: got.f } : {}), fx: got.fx };

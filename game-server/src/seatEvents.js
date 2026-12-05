@@ -21,6 +21,7 @@ import { foeStrikers } from '../../src/systems/party/partyScale.js';
 import { eventKillFieldsOk, EVENT_STRIKERS_MAX, EVENT_HEALTH_MAX } from '../../src/net/eventKillLaw.js';
 import { exerted } from './poolDue.js';
 import { tributeOnKill } from './seatTribute.js';
+import { noteSkillUse } from './balanceLog.js';
 import { RENOWN_PARTY_COUNT_MAX } from '../../src/net/renown.js';
 
 /** The least time between two use events of one seat. */
@@ -246,6 +247,7 @@ export function tallyUse(/** @type {any} */ seat, /** @type {number} */ skill, n
   if (!(whole > 0)) return 0;
   e.uses.set(skill, (e.uses.get(skill) ?? 0) + whole);
   e.at.set(skill, at);
+  noteSkillUse(seat, skill, whole);
   return whole;
 }
 
@@ -428,11 +430,12 @@ function eventOfKill(/** @type {any} */ seat, /** @type {any} */ f, /** @type {b
 /**
  * The seat's blow killed foe `f`: its kind and its level. With `unstruck`, the foe is a world event's and fell to
  * no seat's blow: its death is told for the seat that asked for it, so the event's count does not miss it. `rg` the
- * room's region (killRegion.js), where a war guild's seat counts its Renown.
+ * room's region (killRegion.js), where a war guild's seat counts its Renown. Answers the event told, or null for a
+ * seat with no home to tell.
  */
 export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck = false, nowMs = performance.now(), /** @type {number|null} */ rg = null) {
   const e = seat?.events;
-  if (!e) return;
+  if (!e) return null;
   const t = Number.isInteger(f?.t) && f.t >= 0 ? f.t : 0;
   const l = Math.max(0, Math.trunc(Number(f?.entity?.level) || 0));
   // a hunter's mark's kill is said as one: the mark's purse is paid on it (server/src/homeEarned.js)
@@ -440,7 +443,9 @@ export function tellKill(/** @type {any} */ seat, /** @type {any} */ f, unstruck
   // and what the seat's worn Tributes pay on it, which the home pays (seatTribute.js)
   const tg = unstruck ? 0 : tributeOnKill(seat, f, l);
   const p = unstruck ? 1 : partyOfKill(seat, f, nowMs);
-  e.onEvent({ ci: seat.ci, k: 'kill', t, l, ...hm, ...(tg > 0 ? { tg } : {}), ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}), ...eventOfKill(seat, f, unstruck, nowMs) });
+  const event = { ci: seat.ci, k: 'kill', t, l, ...hm, ...(tg > 0 ? { tg } : {}), ...(p > 1 ? { p } : {}), ...(rg != null ? { rg } : {}), ...eventOfKill(seat, f, unstruck, nowMs) };
+  e.onEvent(event);
+  return event;
 }
 
 /**

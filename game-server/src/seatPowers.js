@@ -27,7 +27,7 @@ function doorOf(room, seat, nowMs) {
     clear: (a, b) => room._clear(a, b),
     hurtFoe: (f, n, word) => {
       if (!f || f.dead || !(n >= 1)) return;
-      const d = room._land(f, seat, Math.round(n), nowMs, POWER_BLOW);
+      const d = room._land(f, seat, Math.round(n), nowMs, POWER_BLOW, { power: word || 'a power' });
       // the number its page shows, tagged with the power's name, as its own follow-up shows it
       if (word && d > 0) seat.send?.({ t: 'fu', i: f.i, ...(f.enc ? { xs: 1 } : {}), d: Math.round(d * 100) / 100, w: String(word).slice(0, FOLLOW_UP_WORD_MAX) });
     },

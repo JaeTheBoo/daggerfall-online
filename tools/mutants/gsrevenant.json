@@ -457,7 +457,7 @@
   {
     "name": "GSREV-server-a-down-one-takes-a-blow",
     "file": "game-server/src/foes.js",
-    "old": "    if (revenantDown(f)) return 0;\n",
+    "old": "    if (revenantDown(f)) {\n      landing.spared = true;\n      return 0;\n    }\n",
     "new": "",
     "tests": [
       "test/server/gameserver_revenant.test.js"
@@ -466,7 +466,7 @@
   {
     "name": "GSREV-server-a-roar-takes-health",
     "file": "game-server/src/foes.js",
-    "old": "    if (revenantRoars(f, nowMs)) return d;\n",
+    "old": "    if (revenantRoars(f, nowMs)) {\n      landing.spared = true;\n      return d;\n    }\n",
     "new": "",
     "tests": [
       "test/server/gameserver_revenant.test.js"

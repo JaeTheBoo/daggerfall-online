@@ -123,6 +123,7 @@ import {
   successfulBackstabText,
   damageEquipment, // WEAR-VANILLA: DFU's DamageEquipment, the core's wear while the wear module is off
   silverDoubles, // RVN2: a Silver-scarred revenant's double gone, in this core as in the stock's
+  noteBlowStep,
 } from './formulas.js';
 import { meanerMonstersOn } from './pcaaoMeanerMonsters.js';
 import {
@@ -1786,10 +1787,14 @@ export function pcaaoAttackDamage(
     }
   }
   damage = Math.max(0, damage);
+  // what the blow rolled before any step below; each step is noted for the report's listeners, never read back
+  if (notes) notes.rolled = damage;
   if (critSuccess) damage = unityRound(F(damage * critDamMulti));
+  noteBlowStep(notes, 'critical', notes?.rolled ?? damage, damage);
   const preMatReq = F(damage);
   damage = unityRound(F(damage * matReqDamMulti));
   const postMatReq = F(damage);
+  noteBlowStep(notes, 'material', preMatReq, postMatReq);
   if (modules.softMaterialRequirements && isPlayer(attacker) && preMatReq > 0 && F(postMatReq / preMatReq) <= F(0.45)) {
     say?.('This Weapon Is Not Very Effective Against This Creature.', 1);
   }
@@ -1807,7 +1812,9 @@ export function pcaaoAttackDamage(
       shieldBlockSuccess = pcaaoCompareShieldToUnderArmor(target, struckBodyPart, naturalDamResist, modules);
   }
   if (modules.conditionBasedEffectiveness && isPlayer(attacker) && weapon) {
+    const unworn = damage;
     damage = pcaaoAlterDamageBasedOnWepCondition(damage, bluntWep, weapon, modules.equipmentDamageEnhanced); // BAL1: the edge rides the mod's wear
+    noteBlowStep(notes, 'condition', unworn, damage);
   }
   if (damage < 1) return damage;
   // The CLASS's own DamageEquipment (`DamageEquipment(attacker, target,
@@ -1824,6 +1831,7 @@ export function pcaaoAttackDamage(
   if (blowShare && notes) notes.shared = true;
   if (modules.equipmentDamageEnhanced)
     pcaaoDamageEquipment(attacker, target, shared(damage), weapon, struckBodyPart, { rolls, say, modules });
+  const unarmoured = damage;
   if (AITarget && isMonster(AITarget)) {
     if (!pcaaoArmorStruckVerification(target, struckBodyPart))
       damage = pcaaoPercentageReductionCalculationForMonsters(attacker, target, damage, bluntWep, naturalDamResist);
@@ -1859,7 +1867,12 @@ export function pcaaoAttackDamage(
       modules,
     );
   }
+  // the armour's cut takes in a shield's block and the body's own resistance, as the reductions above weigh them
+  noteBlowStep(notes, 'armour', unarmoured, damage);
+  if (notes && shieldBlockSuccess) notes.shieldBlocked = true;
+  const unshared = damage;
   damage = shared(damage);
+  noteBlowStep(notes, 'offHand', unshared, damage);
   // WEAR-VANILLA, the module off: FormulaHelper's DamageEquipment (formulas.js damageEquipment, Roleplay Realism's slot
   // inside it), with the weapon the blow was struck with - a monster's stand-in is the overhaul's device, so a claw
   // wears no armour, as in DFU - and (AUDIT ECON W1) by the damage that WENT THROUGH, after the reduction above. DFU's

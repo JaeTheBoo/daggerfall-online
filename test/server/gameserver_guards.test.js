@@ -53,13 +53,13 @@ function seedWhere(ok) {
 }
 /** The first seed whose roll for `code` is under `p` (or, `under` false, not under it). */
 const seedFor = (code, p, under = true) => seedWhere((ev) => gsDoorRoll(ev, code) < p === under);
-const none = { kept: 0, to: null, heal: 0, refused: 0, denied: false };
+const none = { kept: 0, steps: [], to: null, heal: 0, refused: 0, denied: false };
 
 test('guards: an evasion stands only where the blow\'s seed rolled under the chance of an evader the record has', () => {
   const book = bookOf({ evaders: new Map([[GUARD.martial, 0.1]]) });
   const G = guardState();
   const under = blowOf({ ev: seedFor(GUARD.martial, 0.1) });
-  assert.deepEqual(allow(G, book, under, [[EVADE, GUARD.martial]], [under]), { ...none, kept: 20 });
+  assert.deepEqual(allow(G, book, under, [[EVADE, GUARD.martial]], [under]), { ...none, kept: 20, steps: [[EVADE, 20]] });
   const over = blowOf({ ev: seedFor(GUARD.martial, 0.1, false) });
   assert.deepEqual(allow(G, book, over, [[EVADE, GUARD.martial]], [over]), { ...none, refused: 20 }, 'its roll did not evade: the whole blow sticks');
   for (const code of [GUARD.arcane, GUARD.sky, GUARD.loot]) {
@@ -100,8 +100,8 @@ test('guards: the client\'s door rolls the seed\'s number, by the registry\'s co
 test('guards: each registry\'s share is held to its power on the blow, with the carry, and a claim past it sticks', () => {
   const G = guardState();
   const martial = bookOf({ martial: 10 });
-  assert.deepEqual(allow(G, martial, blowOf(), [[GUARD.martial, 2]], []), { ...none, kept: 2 });
-  assert.deepEqual(allow(G, martial, blowOf(), [[GUARD.martial, 9]], []), { ...none, kept: 2 + GUARD_CARRY, refused: 9 - 2 - GUARD_CARRY });
+  assert.deepEqual(allow(G, martial, blowOf(), [[GUARD.martial, 2]], []), { ...none, kept: 2, steps: [[GUARD.martial, 2]] });
+  assert.deepEqual(allow(G, martial, blowOf(), [[GUARD.martial, 9]], []), { ...none, kept: 2 + GUARD_CARRY, steps: [[GUARD.martial, 2 + GUARD_CARRY]], refused: 9 - 2 - GUARD_CARRY });
   const arcane = bookOf({ arcane: 99 });
   assert.equal(allow(G, arcane, blowOf(), [[GUARD.arcane, 20]], []).kept, (20 * GUARD_TOPS.arcane) / 100 + GUARD_CARRY, 'no share past its registry\'s top');
   assert.equal(allow(G, EMPTY, blowOf(), [[GUARD.martial, 5]], []).kept, 0, 'no power, no share');
@@ -117,7 +117,7 @@ test('guards: each registry\'s share is held to its power on the blow, with the 
   const hold = bookOf({ sets: { hold: 20 } });
   assert.equal(allow(G, hold, blowOf({ hp: 80 }), [[GUARD.sets, 4]], []).kept, 0, 'Hold the Line above half');
   assert.equal(allow(G, hold, blowOf({ hp: 40 }), [[GUARD.sets, 4]], []).kept, 4, 'and under it');
-  assert.deepEqual(allow(G, bookOf({ martial: 10, loot: { bulwark: 5 } }), blowOf(), [[GUARD.loot, 5], [GUARD.martial, 2]], []), { ...none, kept: 7 }, 'a later step weighs what the earlier left');
+  assert.deepEqual(allow(G, bookOf({ martial: 10, loot: { bulwark: 5 } }), blowOf(), [[GUARD.loot, 5], [GUARD.martial, 2]], []), { ...none, kept: 7, steps: [[GUARD.loot, 5], [GUARD.martial, 2]] }, 'a later step weighs what the earlier left');
 });
 
 test('guards: Dawnward turns a whole blow once its charges came, the Raven on its roll; a ward rises on a kill and a Shield on a cast', () => {

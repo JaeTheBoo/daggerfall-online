@@ -317,7 +317,8 @@ test('TELL1: a staggered foe takes a quarter more - the registry, the formulas\'
   const hit = calculateAttackDamage(attacker, { ...target, staggerUntil: 2 }, opts);
   assert.equal(hit, Math.max(1, Math.round(plain * 1.25)));
   const fm = rd('src/combat/formulas.js');
-  assert.match(fm, /const m = mentorDamageTakenMult\(target\);\n\s*if \(m > 1\) damage = Math\.max\(1, Math\.round\(damage \* m\)\);\n\s*\}\n(\s*\/\/[^\n]*\n)*\s*damage = blowTaken\(damage, attacker, target, weapon, /, 'after mentor mode, before the reports');
+  // between the two, only comments and the report's notes of each step (noteBlowStep), which change no blow
+  assert.match(fm, /const m = mentorDamageTakenMult\(target\);\n\s*if \(m > 1\) damage = Math\.max\(1, Math\.round\(damage \* m\)\);\n\s*\}\n(\s*(?:\/\/[^\n]*|noteBlowStep\(notes, [^\n]*|stepFrom = damage;)\n)*\s*damage = blowTaken\(damage, attacker, target, weapon, /, 'after mentor mode, before the reports');
   const hm = rd('src/scenes/hostMagic.js');
   // PIN MOVED (RVN1: the landing notes my spell in its fight's ledger between the take and the sink)
   assert.match(hm, /hurt: \(n, o\) => \{\n\s*const d = o\?\.whole \|\| o\?\.round \? n : blowTaken\(n, striker, foe\.entity, null, \{ kind: 'spell'[^\n]*\n[^\n]*\n\s*return sinks\.hurt\(d, \{ \.\.\.\(o \?\? \{\}\), element: spell\?\.element \?\? null \}\);/, 'a spell\'s landing; a kill and a round as they come (RVN1: the ledger notes it between; PIN MOVED RVN3: its element rides to the door)');

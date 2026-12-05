@@ -608,8 +608,8 @@
   {
     "name": "TWOHANDS-AUDIT-share-after-the-report",
     "file": "src/combat/formulas.js",
-    "old": "  damage = shared(Math.max(0, damage));",
-    "new": "  damage = Math.max(0, damage);",
+    "old": "  damage = shared(notes.rolled);",
+    "new": "  damage = notes.rolled;",
     "tests": [
       "test/combat/twohands.test.js"
     ]
@@ -1220,8 +1220,8 @@
   {
     "name": "TWOHANDS-AUDIT2-pcaao-never-shares",
     "file": "src/combat/pcaao.js",
-    "old": "  damage = shared(damage);\n  // WEAR-VANILLA, the module off: FormulaHelper's DamageEquipment (formulas.js damageEquipment, Roleplay Realism's slot",
-    "new": "  // WEAR-VANILLA, the module off: FormulaHelper's DamageEquipment (formulas.js damageEquipment, Roleplay Realism's slot",
+    "old": "  damage = shared(damage);\n  noteBlowStep(notes, 'offHand', unshared, damage);",
+    "new": "  noteBlowStep(notes, 'offHand', unshared, damage);",
     "tests": [
       "test/combat/twohands.test.js"
     ]

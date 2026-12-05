@@ -318,6 +318,10 @@ and the striker is counted as one of the players fighting the foe (`noteFighter`
 names the killer's relay id in `v` for `KILLED_BY_MS`, as the client host's record does. The killer's client then
 credits the kill and stands the corpse as it does for any room host's foe.
 
+**The balance log.** Each landing (`RoomFoes._land`), each foe's blow at a seat (`RoomVitals.harm`), each guard
+allowed and each death also feed the balance log (`balanceLog.js`, `05-Combat/Balance-Log.md`): the blow's roll,
+its steps and what landed, summed into one line a kill, a death and a visit. It changes no blow.
+
 **The answer.** The record of each layout foe a seat's blow changed goes to every seat as soon as the seat's
 frame is read (`Room.answer`, `RoomFoes.struck`), in a `foes` frame of its own. The stream's next turn does not
 say it again. So the striker sees the health its blow left after one trip to the server, not after the wait for

@@ -2,8 +2,8 @@
   {
     "name": "GSVIT-claims-never-put-back",
     "file": "game-server/src/seatVitals.js",
-    "old": "      L.hp += back + (to != null && after < to ? to - after : 0);",
-    "new": "      L.hp += to != null && after < to ? to - after : 0;",
+    "old": "      L.hp += back + raised;",
+    "new": "      L.hp += raised;",
     "tests": [
       "test/server/gameserver_guards.test.js"
     ]
@@ -236,8 +236,8 @@
   {
     "name": "GSVIT-leech-unpaid",
     "file": "game-server/src/seatVitals.js",
-    "old": "    this.heal(seat, (dmg * this._book(L, seat).leech) / 100, nowMs);",
-    "new": "    this.heal(seat, 0, nowMs);",
+    "old": "    this.heal(seat, (dmg * this._book(L, seat).leech) / 100, nowMs, 'leech');",
+    "new": "    this.heal(seat, 0, nowMs, 'leech');",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]
@@ -245,8 +245,8 @@
   {
     "name": "GSVIT-kill-unpaid",
     "file": "game-server/src/seatVitals.js",
-    "old": "    this.heal(seat, (L.max * book.kill) / 100, nowMs);",
-    "new": "    this.heal(seat, 0, nowMs);",
+    "old": "    this.heal(seat, (L.max * book.kill) / 100, nowMs, 'onKill');",
+    "new": "    this.heal(seat, 0, nowMs, 'onKill');",
     "tests": [
       "test/server/gameserver_vitals.test.js"
     ]
@@ -794,7 +794,7 @@
   {
     "name": "GSVIT-save-raises-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "      L.hp += back + (to != null && after < to ? to - after : 0);",
+    "old": "      L.hp += back + raised;",
     "new": "      L.hp += back;",
     "tests": [
       "test/server/gameserver_guards.test.js"

@@ -41,6 +41,7 @@ import { itemEnchantments, ENCHANTMENT_TYPES } from '../../src/systems/enchantme
 import { placeGift } from './placeUses.js';
 import { notePast, takeGifts } from './judgedGifts.js';
 import { tell, measureOn } from './measure.js';
+import { noteSeatStruck, noteGuarded, noteSeatDied, noteSeatRose, noteHealthRegained, noteHealed, noteUsed, noteItemUsed, noteSpent } from './balanceLog.js';
 
 /** GS_VITALS: `measure` counts and logs, `enforce` cuts, calls deaths and seats a client that reports nothing without foes;
  *  `all` is enforce, and cuts magicka and fatigue too. */
@@ -386,11 +387,23 @@ export class RoomVitals {
     L.creditAt = nowMs;
   }
 
-  /** A heal the server can see, `n` health, credited to the seat's next rise. */
-  heal(seat, n, nowMs = this.room.nowMs) {
+  /** A heal the server can see, `n` health, credited to the seat's next rise. `cause` names it for the balance log. */
+  heal(seat, n, nowMs = this.room.nowMs, cause = 'other') {
     if (!(n > 0)) return;
     const L = this.ledger(seat, nowMs);
     this._accrue(L, nowMs);
+    noteHealed(seat, cause, this._lacked(L, n));
+    this._credit(L, n, nowMs);
+  }
+
+  /** What of a heal of `n` the count lacked: the health it can give back now, for the balance log. */
+  _lacked(L, n) {
+    return Math.min(n, Math.max(0, L.max - L.hp));
+  }
+
+  /** `n` health credited for `cause` (a rest, a collapse, the healers, a service), noted as far as the count lacked it. */
+  _creditFor(L, seat, n, nowMs, cause) {
+    if (n > 0) noteHealed(seat, cause, this._lacked(L, n));
     this._credit(L, n, nowMs);
   }
 
@@ -422,7 +435,12 @@ export class RoomVitals {
    * (`spell`, seatMagic.js) comes as it is: its landing scaled it.
    */
   harm(seat, f, dmg, nowMs = this.room.nowMs, frame = null, spell = false) {
-    if (!(dmg > 0) || seat.unserved) return 0;
+    const attack = spell ? 'spell' : frame?.k === 'arrow' ? 'arrow' : 'melee';
+    if (!(dmg > 0) || seat.unserved) {
+      // a foe's blow that missed is one the balance log counts too
+      if (!seat.unserved && !spell) noteSeatStruck(this.room, seat, f, { dmg: 0, raw: 0, counted: 0, attack, spell, countedBlow: null }, nowMs);
+      return 0;
+    }
     const L = this.ledger(seat, nowMs);
     // a staff member under /god: its page withholds the blow, so the count keeps it off too
     if (L.dead || L.god) return 0;
@@ -436,11 +454,14 @@ export class RoomVitals {
     blow.spell = spell === true;
     L.hp -= d;
     // a path's heal as the blow takes the count under its line (arcanePowers.js pathHurt, martialPowers.js martialHurt)
-    this._credit(L, crossHeal(this._poolBook(L, seat).cross, blow.hp, L.hp, L.max), nowMs);
+    const cross = crossHeal(this._poolBook(L, seat).cross, blow.hp, L.hp, L.max);
+    noteHealed(seat, 'path', this._lacked(L, cross));
+    this._credit(L, cross, nowMs);
     L.harmedAt = nowMs;
     blow.w = this._word(L, -d);
     L.blows.push(blow);
     if (L.blows.length > VIT_LOG_KEPT) L.blows.shift();
+    noteSeatStruck(this.room, seat, f, { dmg, raw, counted: d, attack, spell, countedBlow: blow }, nowMs);
     struck(L.g, this._book(L, seat), blow);
     if (L.hp <= 0) this._lethal(L, nowMs);
     if (frame) Object.assign(frame, { w: blow.w }, L.vt ? { ev } : {});
@@ -492,6 +513,8 @@ export class RoomVitals {
     this.room.log(`vitals: ${name} in ${this.room.key} ${fellWord(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why, L.seat?.shadow?.motor)}`);
     // the staff's measure: every death, and apart the ones the server's count called (measure.js)
     fellTold(L, told ? (L.was ?? L.hp) : L.hp, nowMs, why, told);
+    // and the balance log's: the character, its build and the blows that led to it
+    noteSeatDied(this.room, L.seat, { why, count: told ? (L.was ?? L.hp) : L.hp, max: L.max }, nowMs);
     L.dead = true;
     L.hp = 0;
     L.deaths++;
@@ -533,6 +556,7 @@ export class RoomVitals {
     // when, for a respawn's landing in its cell (placeCause.js fallen)
     L.roseMs = nowMs;
     this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} rose where it fell, at ${L.hp} health, ${why}`);
+    noteSeatRose(seat, why, L.hp, nowMs);
     // the Resurrect spares the death's toll: the home gives it back on the server's own word that it raised
     if (this.enforce && why === 'raised') tellRaised(seat);
   }
@@ -545,6 +569,7 @@ export class RoomVitals {
     L.rose++;
     L.roseMs = this.room.nowMs;
     this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} joined again after its death, at ${L.hp} health`);
+    noteSeatRose(seat, 'joined again', L.hp, this.room.nowMs);
   }
 
   /**
@@ -646,6 +671,7 @@ export class RoomVitals {
     const magic = this.room.spells?.magic;
     magic?.of(seat, nowMs);
     for (const key of magic ? (vit.p ?? []) : []) magic.drank(seat, key, nowMs);
+    for (const key of vit.p ?? []) noteUsed(seat, 'potion', String(key));
     this._healers(L, seat, nowMs);
     this._claims(L, seat, vit.g, nowMs);
     this._pools(L, seat, vit, nowMs);
@@ -674,6 +700,7 @@ export class RoomVitals {
     // what the count held before this report's word, for the line a death is said by (fellWord)
     L.was = L.hp;
     L.hp = this.enforce ? held : want;
+    if (L.hp > L.was) noteHealthRegained(seat, L.hp - L.was);
     return this._settle(L, vit, w, held, nowMs);
   }
 
@@ -697,10 +724,12 @@ export class RoomVitals {
         continue;
       }
       blow.claimed = true;
-      const { kept, to, heal, refused, denied } = allow(L.g, book, blow, said, L.blows);
+      const { kept, steps, to, heal, refused, denied } = allow(L.g, book, blow, said, L.blows);
       const back = Math.min(kept, blow.d);
       const after = blow.hp - blow.d + back;
-      L.hp += back + (to != null && after < to ? to - after : 0);
+      const raised = to != null && after < to ? to - after : 0;
+      L.hp += back + raised;
+      noteGuarded(blow, { steps, back, raised });
       this._credit(L, heal, nowMs);
       if (refused > 0 || denied) this._claimPast(L, seat, refused, denied);
     }
@@ -782,7 +811,7 @@ export class RoomVitals {
     const sheet = seat.sheet;
     if (!sheet || !(ms > 0)) return;
     const hours = ms / 1000 / REST_WAIT_PER_HOUR;
-    this._credit(L, Math.min(L.max, healthRecoveryRate(sheet, { inside: true }) * VIT_PVE.restSlack * hours), nowMs);
+    this._creditFor(L, seat, Math.min(L.max, healthRecoveryRate(sheet, { inside: true }) * VIT_PVE.restSlack * hours), nowMs, 'rest');
     // Online a rest pays every career its magicka (rest.js spellPointRecoveryRate's online rule).
     this._poolCredit(L.m, Math.max(Math.floor(L.m.max / 8), 1) * VIT_PVE.restSlack * hours, nowMs);
     this._poolCredit(L.f, fatigueRecoveryRate(L.f.max) * VIT_PVE.restSlack * hours, nowMs);
@@ -813,7 +842,7 @@ export class RoomVitals {
     P.dues = [];
     const outside = /^(?:world|town):/.test(this.room.key ?? '');
     const day = !isNight(Math.floor(sharedClassicMinutes(Date.now())));
-    this._credit(L, healthRecoveryRate(sheet, { day: outside && day, inside: !outside }), nowMs);
+    this._creditFor(L, seat, healthRecoveryRate(sheet, { day: outside && day, inside: !outside }), nowMs, 'collapse');
     this._poolCredit(L.m, spellPointRecoveryRate(sheet), nowMs);
     this._poolCredit(P, fatigueRecoveryRate(P.max), nowMs);
     tallyUse(seat, SKILLS.Medical, 1);
@@ -826,7 +855,7 @@ export class RoomVitals {
    */
   _healers(L, seat, nowMs) {
     if (!inPitRing(this.room.hall, seat.shadow?.motor?.pos ?? null) || L.harmedAt > L.restAt || !this._calm(seat)) return;
-    this._credit(L, L.max, nowMs);
+    this._creditFor(L, seat, L.max, nowMs, 'healers');
     this._poolCredit(L.m, L.m.max, nowMs);
     this._poolCredit(L.f, L.f.max, nowMs);
   }
@@ -862,6 +891,8 @@ export class RoomVitals {
       if (nowMs - L.potionAt < PVP_VITALS.potionMs) return;
     }
     L.potionAt = nowMs;
+    noteUsed(seat, 'potion', u === DECLARE.hpPotion ? 'health' : u === DECLARE.mpPotion ? 'magicka' : 'fatigue');
+    if (u === DECLARE.hpPotion) noteHealed(seat, 'potion', this._lacked(L, potionHealAt(L.signed)));
     if (u === DECLARE.hpPotion) this._credit(L, potionHealAt(L.signed), nowMs);
     else if (u === DECLARE.mpPotion) this._poolCredit(L.m, (L.m.max * PVP_VITALS.mpPotion) / VITAL_WHOLE, nowMs);
     else this._poolCredit(L.f, (L.f.max * PVP_VITALS.fpPotion) / VITAL_WHOLE, nowMs);
@@ -875,6 +906,7 @@ export class RoomVitals {
    * (_usedWaits). One no read can answer is logged once and credits nothing.
    */
   _used(L, seat, ti, nowMs) {
+    noteItemUsed(seat, ti);
     const sheet = seat.sheet ?? null;
     if (L.usedOf !== sheet) [L.used, L.usedOf] = [new Map(), sheet];
     const n = (L.used.get(ti) ?? 0) + 1;
@@ -949,7 +981,7 @@ export class RoomVitals {
     const rounds = gift.minutes;
     const book = this._poolBook(L, seat);
     const sky = (rounds * L.max * (this._book(L, seat).sky?.regen ?? 0)) / 1000;
-    this._credit(L, (gift.whole ? L.max : 0) + sky + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);
+    this._creditFor(L, seat, (gift.whole ? L.max : 0) + sky + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs, 'service');
     this._poolCredit(L.m, (gift.mFull ? L.m.max : 0) + gift.m + roundGift(book.round.m, L.m.v, L.m.max, rounds * ROUND_S), nowMs);
     this._poolCredit(L.f, gift.f + roundGift(book.round.f, L.f.v, L.f.max, rounds * ROUND_S), nowMs);
   }
@@ -1009,7 +1041,11 @@ export class RoomVitals {
   healCast(seat, spell, level, target = seat, nowMs = this.room.nowMs, ahead = false) {
     const L = this.ledger(target, nowMs);
     this._accrue(L, nowMs);
-    if (!ahead) this._give(L, this._instantHeals(seat, spell, level), nowMs);
+    if (!ahead) {
+      const gift = this._instantHeals(seat, spell, level);
+      noteHealed(target, `spell: ${spell?.name ?? 'a spell'}`, this._lacked(L, gift.h));
+      this._give(L, gift, nowMs);
+    }
     for (const e of spell?.effects ?? []) {
       if (!e || !(isRegenerate(e) || isShieldEffect(e))) continue;
       const most = rollMagnitude(e, level, TOP) * this._school(seat, spell, e);
@@ -1070,7 +1106,7 @@ export class RoomVitals {
   /** What the server's own landing gave the seat (a `gain` frame): exactly that, credited once. */
   gain(seat, { h = 0, m = 0, f = 0 }, nowMs = this.room.nowMs) {
     const L = this.ledger(seat, nowMs);
-    this.heal(seat, h, nowMs);
+    this.heal(seat, h, nowMs, 'server spell');
     this._poolCredit(L.m, m, nowMs);
     this._poolCredit(L.f, f, nowMs);
   }
@@ -1079,7 +1115,7 @@ export class RoomVitals {
   landed(seat, dmg, nowMs = this.room.nowMs) {
     if (!(dmg > 0)) return;
     const L = this.ledger(seat, nowMs);
-    this.heal(seat, (dmg * this._book(L, seat).leech) / 100, nowMs);
+    this.heal(seat, (dmg * this._book(L, seat).leech) / 100, nowMs, 'leech');
   }
 
   /** A foe the seat killed: the record's kill heals may follow, and Iron Hide's ward rises. */
@@ -1087,7 +1123,7 @@ export class RoomVitals {
     const L = this.ledger(seat, nowMs);
     const book = this._book(L, seat);
     wardRaised(L.g, book, nowMs);
-    this.heal(seat, (L.max * book.kill) / 100, nowMs);
+    this.heal(seat, (L.max * book.kill) / 100, nowMs, 'onKill');
     // and its kill's magicka and fatigue, by the record's own powers (poolCount.js)
     const pools = this._poolBook(L, seat);
     this._poolCredit(L.m, shareOf(L.m.max, pools.kill.m), nowMs);
@@ -1103,7 +1139,7 @@ export class RoomVitals {
     const L = this.ledger(seat, nowMs);
     const blow = this._poolBook(L, seat).blow;
     this._poolCredit(L.m, blow.m + ((L.m.lastCost ?? 0) * blow.refund) / 100, nowMs);
-    if (blow.h > 0) this.heal(seat, shareOf(L.max, blow.h), nowMs);
+    if (blow.h > 0) this.heal(seat, shareOf(L.max, blow.h), nowMs, 'weapon');
     // The Mace of Molag Bal's strike drains the foe's magicka up to the blow's damage into the wielder's, at its most:
     // the save its page rolls may keep it (artifactEffects.js strikes).
     const mace = how?.kind === 'melee' && dmg > 0 && (how.weapon ? hasArtifactSubtype(how.weapon, ARTIFACTS.MaceOfMolagBal) : !!seat.sheet && isWearingArtifact(seat.sheet, ARTIFACTS.MaceOfMolagBal));
@@ -1112,7 +1148,7 @@ export class RoomVitals {
     // the blow's own piece, or any worn one where the blow names none. The page rolled no blow on this foe, so its
     // own Strikes payload never ran: the heal goes to it in a `gain` frame.
     const blades = how?.weapon ? [how.weapon] : (seat.sheet?.items ?? []).filter((it) => it?.equipSlot != null);
-    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs);
+    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs, 'vampiric');
   }
 
   /**
@@ -1120,10 +1156,10 @@ export class RoomVitals {
    * the page lands on its player (scenes/gsMagicHost.js gain). A seat out of the fight is sent none.
    * @param {any} seat @param {number} n @param {number} [nowMs]
    */
-  healSent(seat, n, nowMs = this.room.nowMs) {
+  healSent(seat, n, nowMs = this.room.nowMs, cause = 'server landing') {
     const h = Math.min(GS_GAIN_MAX, Math.round(n));
     if (!(h > 0) || this.out(seat)) return;
-    this.heal(seat, h, nowMs);
+    this.heal(seat, h, nowMs, cause);
     seat.send?.({ t: 'gain', h });
   }
 
@@ -1135,7 +1171,7 @@ export class RoomVitals {
     const L = this.ledger(seat, nowMs);
     const press = this._poolBook(L, seat).press;
     if (!rule?.path || rule.path !== press.path || !(n >= 1 && n <= press.foes)) return;
-    this.heal(seat, shareOf(L.max, press.h), nowMs);
+    this.heal(seat, shareOf(L.max, press.h), nowMs, 'path');
     this._poolCredit(L.f, shareOf(L.f.max, press.f), nowMs);
   }
 
@@ -1186,6 +1222,7 @@ export class RoomVitals {
   /** A cost the server saw (a cast's magicka, a swing's fatigue). One past the count is counted and logged once. */
   spent(seat, which, n, nowMs = this.room.nowMs) {
     if (!(n > 0)) return;
+    noteSpent(seat, which, n);
     const L = this.ledger(seat, nowMs);
     const P = L[which];
     // a cast's whole cost, which a set's Discipline returns a share of on each weapon blow after it

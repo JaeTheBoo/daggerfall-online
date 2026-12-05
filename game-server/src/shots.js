@@ -555,7 +555,7 @@ export class RoomShots {
     noteChallenge(seat, foe, room.nowMs, room);
     // a shaft that lands ends the seat's normal concealments, as its page's own shaft ends them
     if (dmg > 0) unveil(room, seat, room.nowMs);
-    room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW);
+    room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW, { weapon });
     this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n);
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);

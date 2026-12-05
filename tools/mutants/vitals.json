@@ -593,7 +593,7 @@
   {
     "name": "POOLS-cross-heal-not-credited",
     "file": "game-server/src/seatVitals.js",
-    "old": "    this._credit(L, crossHeal(this._poolBook(L, seat).cross, blow.hp, L.hp, L.max), nowMs);\n",
+    "old": "    this._credit(L, cross, nowMs);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"
@@ -1206,7 +1206,7 @@
   {
     "name": "VAMP-strike-heals-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs);\n",
+    "old": "    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs, 'vampiric');\n",
     "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"

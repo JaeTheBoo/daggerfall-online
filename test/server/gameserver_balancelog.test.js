@@ -1,0 +1,269 @@
+// The balance log (game-server/src/balanceLog.js): each blow followed from its roll to the health it took, summed by
+// source into a line a kill, a death and a visit. The first tests drive the module with stand-in rooms, foes and
+// seats; the last lands blows through a real room's foes, and needs the game files.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { registerFormulaOverride, calculateAttackDamage, noteBlowStep } from '../../src/combat/formulas.js';
+import { applySpell } from '../../src/systems/effects.js';
+import { templateByIndex } from '../../src/systems/item/itemTemplates.js';
+import { WEAPONS } from '../../src/characters/weapons.js';
+import { GS_DOOR_STEP } from '../../src/net/gsWire.js';
+import { SKILLS } from '../../src/systems/skills.js';
+import { renownKillXp, renownPartyXp } from '../../src/net/renown.js';
+import { stockSheet } from '../../game-server/src/character.js';
+import { loadGameFiles, dungeonLevel } from '../../game-server/src/levels.js';
+import { RoomFoes } from '../../game-server/src/foes.js';
+import { rollAtSeat } from '../../game-server/src/seatRolls.js';
+import { colliderOfPlace } from '../../game-server/src/places.js';
+import {
+  BALANCE_LINE,
+  FIGHT_GAP_MS,
+  sourceOf,
+  noteFoeStruck,
+  noteSeatStruck,
+  noteGuarded,
+  noteSeatDied,
+  noteVisitEnded,
+  withSpellLanding,
+  noteSeatRose,
+  noteHealthRegained,
+  noteHealed,
+  noteUsed,
+  noteItemUsed,
+  noteSpent,
+  noteSkillUse,
+  noteLooted,
+  noteRoomStood,
+} from '../../game-server/src/balanceLog.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
+
+/** A room that keeps the lines it logs, and the balance lines read back as objects. */
+function standInRoom() {
+  const lines = [];
+  const room = { key: 'dungeon:1', nowMs: 0, level: { location: null }, log: (line) => lines.push(line) };
+  const balance = () => lines.filter((line) => line.startsWith(BALANCE_LINE)).map((line) => JSON.parse(line.slice(BALANCE_LINE.length)));
+  return { room, balance };
+}
+
+/** An Orc built at level 6, its blows at 1.25. */
+const standInFoe = (index = 0) => ({ t: 7, i: index, entity: { level: 6, maxHealth: 40, health: 40, damageScale: 1.25, progression: { place: 2, hero: { damage: 1, health: 1 } } } });
+/** A level 5 character with a 60-point count. */
+const standInSeat = () => ({ ci: 'r0123456789abcdef0123', name: 'Tester', level: 5, renown: 3, sheet: { level: 5, career: { name: 'Warrior' }, stats: { strength: 60 }, skills: [40, 30] }, vitals: { max: 60 } });
+
+/** Every roll of the attack formula answers `damage`, noting `rolled` and an armour step down to it. */
+function pinnedRoll(t, rolled, damage, { critical = false } = {}) {
+  registerFormulaOverride('calculateAttackDamage', (_attacker, _target, opts) => {
+    opts.notes.rolled = rolled;
+    opts.notes.hit = damage > 0;
+    opts.notes.critical = critical;
+    noteBlowStep(opts.notes, 'armour', rolled, damage);
+    return damage;
+  });
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+}
+
+test('balance log: a blow is named by what struck it', () => {
+  const longsword = { group: 'Weapons', templateIndex: WEAPONS.Longsword, material: 7 };
+  assert.deepEqual(sourceOf({ kind: 'melee', weapon: longsword }, null), { how: 'melee', with: templateByIndex(WEAPONS.Longsword).name, metal: 'Ebony' });
+  assert.deepEqual(sourceOf({ kind: 'melee', weapon: null }, null), { how: 'melee', with: 'Hand-to-Hand' });
+  const bow = { group: 'Weapons', templateIndex: WEAPONS.Long_Bow, material: 0 };
+  assert.deepEqual(sourceOf({ kind: 'arrow' }, { weapon: bow }), { how: 'arrow', with: templateByIndex(WEAPONS.Long_Bow).name, metal: 'Iron' }, 'a shaft names its bow');
+  assert.deepEqual(sourceOf({ kind: 'melee' }, { companion: 7 }), { how: 'companion', with: 'Orc', attack: 'melee' });
+  assert.deepEqual(sourceOf({ kind: 'spell' }, { power: 'Chain Lightning' }), { how: 'power', with: 'Chain Lightning' });
+  assert.deepEqual(sourceOf({ kind: 'spell', element: 3 }, { round: true }), { how: 'spellRound', element: 'shock' });
+  assert.deepEqual(sourceOf({ kind: 'spell' }, { told: 'world' }), { how: 'told', with: 'spell', why: 'world' });
+  const spell = { name: 'Fireball', element: 0, effects: [{ type: 4, subType: 0 }] };
+  const named = sourceOf({ kind: 'spell', element: 0 }, { spell, via: 'cast' });
+  assert.deepEqual([named.how, named.with, named.element, named.via, named.effects.length], ['spell', 'Fireball', 'fire', 'cast', 1]);
+});
+
+test('balance log: a kill writes the foe, what struck it, each step from the roll and what landed', (t) => {
+  pinnedRoll(t, 14, 10, { critical: true });
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  calculateAttackDamage(seat.sheet, foe.entity, {});
+  noteFoeStruck(room, foe, seat, { dmg: 12, how: { kind: 'melee', weapon: null }, source: null, struck: 12, taken: 12, spared: false, reached: 12, killed: false }, 1000);
+  noteFoeStruck(room, foe, seat, { dmg: 30, how: { kind: 'spell' }, source: { power: 'Hammerfall' }, struck: 24, taken: 24, spared: false, reached: 24, killed: true }, 2500);
+  const [kill] = balance();
+  assert.equal(kill.kind, 'kill');
+  assert.deepEqual([kill.foe.kind, kill.foe.level, kill.foe.damageScale, kill.foe.place], ['Orc', 6, 1.25, 2]);
+  assert.equal(kill.seconds, 1.5, 'from its first blow to its last');
+  assert.deepEqual(kill.killer, { id: 'r0123456789abcdef0123', name: 'Tester', level: 5, renown: 3, health: 60 }, 'its realm character id joins it to the relay\'s lines');
+  assert.deepEqual(kill.killedBy, { how: 'power', with: 'Hammerfall' });
+  assert.deepEqual(kill.fighters, ['Tester']);
+  const [power, melee] = kill.taken;
+  assert.deepEqual(melee, { how: 'melee', with: 'Hand-to-Hand', blows: 1, hits: 1, misses: 0, crits: 1, rolled: 14, steps: { armour: -4, technique: 2 }, landed: 12, most: 12, kills: 0 }, 'the roll, the armour the formula noted, the technique after it');
+  assert.deepEqual([power.rolled, power.steps, power.landed, power.kills], [30, { boss: -6 }, 24, 1], 'a boss\'s ward is a step of its own');
+});
+
+test('balance log: a foe\'s blow at a seat, the guards allowed after it, the death and the visit', (t) => {
+  pinnedRoll(t, 11, 8);
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  noteFoeStruck(room, foe, seat, { dmg: 5, how: { kind: 'melee', weapon: null }, source: { charge: true }, struck: 5, taken: 5, spared: false, reached: 5, killed: false }, 1000);
+  // the server rolls a foe's blow with its scale held out, and its count scales it (seatRolls.js rollAtSeat)
+  rollAtSeat(foe.entity, () => calculateAttackDamage(foe.entity, seat.sheet, {}));
+  const counted = {};
+  noteSeatStruck(room, seat, foe, { dmg: 9, raw: 11.25, counted: 11.25, attack: 'melee', spell: false, countedBlow: counted }, 2000);
+  noteSeatStruck(room, seat, foe, { dmg: 0, raw: 0, counted: 0, attack: 'arrow', spell: false, countedBlow: null }, 2100);
+  noteGuarded(counted, { steps: [[1, 4], [GS_DOOR_STEP.evade, 0]], back: 4, raised: 0 });
+  noteSeatDied(room, seat, { why: 'its own', count: -2, max: 60 }, 2200);
+  noteVisitEnded(room, seat, 9000);
+  noteVisitEnded(room, seat, 9500);
+  const [death, visit, ...more] = balance();
+  assert.equal(more.length, 0, 'a visit is written once');
+  assert.deepEqual([death.kind, death.why, death.count, death.who.name, death.who.career], ['death', 'its own', -2, 'Tester', 'Warrior']);
+  const [blow, miss] = death.blows;
+  assert.deepEqual([blow.how, blow.foe.kind, blow.rolled, blow.landed], ['melee', 'Orc', 11, 7.25]);
+  assert.deepEqual(blow.steps, { armour: -3, partyAndTelegraph: 1, foeScale: 2.25, lootPowers: -4 }, 'the roll\'s armour, the room\'s weights, the foe\'s scale and the guard its claim was allowed');
+  assert.deepEqual([miss.how, miss.hit, miss.landed], ['arrow', false, 0]);
+  assert.deepEqual([visit.kind, visit.kills, visit.deaths, visit.damageDealt, visit.damageTaken], ['visit', 0, 1, 5, 7.25]);
+  assert.equal(visit.fightSeconds, 1.1, `quiets under ${FIGHT_GAP_MS} ms count as the fight`);
+  assert.equal(visit.secondsFromFirstBlow, 8);
+  assert.deepEqual(visit.dealt.map((tally) => tally.how), ['charge']);
+  const taken = visit.taken.find((tally) => tally.how === 'melee');
+  assert.deepEqual([taken.foe, taken.blows, taken.landed, taken.steps.lootPowers], ['Orc', 1, 7.25, -4]);
+});
+
+test('balance log: a spell landing is one blow, its roll the magnitudes before the target\'s save', () => {
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  const damage = { type: 4, subType: 0, magnitudeBaseLow: 20, magnitudeBaseHigh: 20, magnitudeLevelBase: 0, magnitudeLevelHigh: 0, magnitudePerLevel: 1, durationBase: 0, durationMod: 0, durationPerLevel: 1, chanceBase: 0, chanceMod: 0, chancePerLevel: 1 };
+  const spell = { name: 'Test Bolt', element: 0, rangeType: 2, effects: [damage] };
+  const target = { career: {}, maxMagicka: 100, magicka: 0, level: 1, health: 500, maxHealth: 500, skills: new Array(40).fill(50), stats: { intelligence: 50, willpower: 50 } };
+  const answer = withSpellLanding(
+    room,
+    { seat, target: null, foe, spell, via: 'foe' },
+    () =>
+      applySpell(spell, 1, target, {
+        hurt: (n) => noteSeatStruck(room, seat, foe, { dmg: n, raw: n, counted: n, attack: 'spell', spell: true, countedBlow: null }, 0),
+      }, () => 0.9),
+    (landed) => ({ landed: !!landed }),
+  );
+  assert.ok(answer, 'the landing answers what the spell answered');
+  noteSeatDied(room, seat, { why: 'its own', count: 0, max: 60 }, 0);
+  const [{ blows }] = balance();
+  assert.equal(blows.length, 1, 'one landing, one blow');
+  const [bolt] = blows;
+  assert.deepEqual([bolt.how, bolt.with, bolt.element, bolt.foe.kind, bolt.rolled], ['spell', 'Test Bolt', 'fire', 'Orc', 20]);
+  const stepped = bolt.rolled + Object.values(bolt.steps).reduce((sum, change) => sum + change, 0);
+  assert.equal(stepped, bolt.landed, 'the roll and its steps come to what landed');
+});
+
+test('balance log: a room\'s own landing writes a kill with the blows its foe took', { skip }, async () => {
+  const lines = [];
+  const level = dungeonLevel(loadGameFiles(ARENA2), 'dungeon:m131233');
+  const foes = new RoomFoes({ level, rolls: () => 0.5, log: (line) => lines.push(line) });
+  await foes.stand(5);
+  const floor = [-20, 0, -20, 20, 0, -20, 20, 0, 20, -20, 0, -20, 20, 0, 20, -20, 0, 20];
+  foes.level = { ...foes.level, collider: colliderOfPlace({ v: 1, room: 'dungeon:m131233', buckets: [{ key: 'floor', tris: floor }] }) };
+  const f = foes.foes[0];
+  const seat = { rid: 'seat0001', name: 'Tester', level: 5, sheet: stockSheet(), shadow: { anchored: true, motor: { pos: [0, 0, 0] } } };
+  for (let k = 0; k < 400 && !f.dead; k++) foes._land(f, seat, 5, 1000 + k * 100, { kind: 'melee', weapon: null });
+  assert.ok(f.dead, 'the foe fell');
+  const kill = lines.filter((line) => line.startsWith(BALANCE_LINE)).map((line) => JSON.parse(line.slice(BALANCE_LINE.length))).find((line) => line.kind === 'kill');
+  assert.ok(kill, 'its kill is written');
+  assert.equal(kill.room, foes.key);
+  assert.equal(kill.foe.type, f.t);
+  const [melee] = kill.taken;
+  assert.equal(melee.how, 'melee');
+  assert.equal(melee.kills, 1);
+  assert.ok(melee.landed >= f.entity.maxHealth, 'what landed felled it');
+});
+
+test('balance log: a kill says what it paid its killer - its Renown with the party\'s bonus, the Tribute and the mark', () => {
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  noteFoeStruck(room, foe, seat, { dmg: 50, how: { kind: 'melee', weapon: null }, source: { charge: true }, struck: 50, taken: 50, spared: false, reached: 50, killed: true, paid: { l: 6, p: 2, tg: 15, hm: 1 } }, 1000);
+  noteVisitEnded(room, seat, 2000);
+  const [kill, visit] = balance();
+  const renown = renownPartyXp(renownKillXp(6, 3), 2);
+  assert.deepEqual(kill.pays, { renown, party: 2, tribute: 15, huntersMark: true });
+  assert.equal(visit.renownFromKills, renown, 'the visit sums its kills\' Renown');
+  const { room: other, balance: unpaid } = standInRoom();
+  noteFoeStruck(other, standInFoe(), standInSeat(), { dmg: 50, how: { kind: 'melee' }, source: null, struck: 50, taken: 50, spared: false, reached: 50, killed: true }, 1000);
+  assert.equal(unpaid()[0].pays, null, 'a kill no home heard pays nothing the log can name');
+});
+
+test('balance log: a visit sums what kept the seat going and what it earned - heals by cause, drinks, pools, skill uses and loot', () => {
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  noteHealthRegained(seat, 30);
+  noteHealthRegained(seat, 12.5);
+  noteHealed(seat, 'leech', 4);
+  noteHealed(seat, 'leech', 1);
+  noteHealed(seat, 'potion', 0);
+  noteUsed(seat, 'potion', 'health');
+  noteUsed(seat, 'potion', 'health');
+  noteItemUsed(seat, WEAPONS.Dagger);
+  noteSpent(seat, 'm', 12);
+  noteSpent(seat, 'f', 3.5);
+  noteSkillUse(seat, SKILLS.LongBlade, 2);
+  noteLooted(seat, foe, { gold: 40, item: null, worth: 40 });
+  noteLooted(seat, foe, { gold: 0, item: { rarity: 'magic' }, worth: 120 });
+  noteLooted(seat, null, { gold: 0, item: { name: 'a pile\'s piece' }, worth: 5 });
+  noteFoeStruck(room, foe, seat, { dmg: 5, how: { kind: 'melee' }, source: null, struck: 5, taken: 5, spared: false, reached: 5, killed: false }, 1000);
+  noteVisitEnded(room, seat, 1500);
+  const [visit] = balance();
+  assert.equal(visit.healthRegained, 42.5);
+  assert.deepEqual(visit.heals, { leech: 5 }, 'a heal the count had no room for is no heal');
+  assert.deepEqual(visit.used, { potion: { health: 2 }, item: { [templateByIndex(WEAPONS.Dagger).name]: 1 } });
+  assert.deepEqual(visit.spent, { magicka: 12, fatigue: 3.5 });
+  assert.deepEqual(visit.skillUses, { LongBlade: 2 }, 'a skill by its code name, the same in every language');
+  assert.deepEqual([visit.goldLooted, visit.worthLooted], [40, 165]);
+  assert.deepEqual(visit.looted, [
+    { from: 'Orc', marks: [], gold: 40, pieces: 1, worth: 160, rarities: { magic: 1 } },
+    { from: 'a pile', marks: [], gold: 0, pieces: 1, worth: 5, rarities: { common: 1 } },
+  ]);
+  const { room: quiet, balance: none } = standInRoom();
+  const walker = standInSeat();
+  noteSkillUse(walker, SKILLS.Running, 4);
+  noteVisitEnded(quiet, walker, 1000);
+  assert.equal(none().length, 0, 'a seat that neither fought nor died there writes no visit');
+});
+
+test('balance log: a visit says how each death went - how it rose, how long it lay, how soon it fought again, and when it left', () => {
+  const { room, balance } = standInRoom();
+  const foe = standInFoe();
+  const seat = standInSeat();
+  noteFoeStruck(room, foe, seat, { dmg: 5, how: { kind: 'melee' }, source: null, struck: 5, taken: 5, spared: false, reached: 5, killed: false }, 1000);
+  noteSeatDied(room, seat, { why: 'its own', count: -4, max: 60 }, 2000);
+  noteSeatRose(seat, 'the starting dungeon', 30, 5000);
+  noteSeatRose(seat, 'joined again', 30, 5500);
+  noteFoeStruck(room, foe, seat, { dmg: 5, how: { kind: 'melee' }, source: null, struck: 5, taken: 5, spared: false, reached: 5, killed: false }, 7000);
+  noteSeatDied(room, seat, { why: 'its own', count: 0, max: 60 }, 9000);
+  noteVisitEnded(room, seat, 9500);
+  const visit = balance().find((line) => line.kind === 'visit');
+  assert.equal(visit.deaths, 2);
+  assert.deepEqual(visit.afterDeaths, [
+    { secondsIn: 1, rose: 'the starting dungeon', roseAtHealth: 30, secondsDown: 3, secondsToFightAgain: 2 },
+    { secondsIn: 8, rose: null, roseAtHealth: null, secondsDown: null, secondsToFightAgain: null },
+  ], 'a death rises once; the last one never rose here');
+  assert.equal(visit.secondsFromLastDeathToLeave, 0.5);
+});
+
+test('balance log: a room\'s line names what it stood, for whom, and its hero threat', () => {
+  const { room, balance } = standInRoom();
+  room.playerLevel = 14;
+  const orc = standInFoe(0);
+  const dead = { ...standInFoe(1), dead: true };
+  const elite = { t: 7, i: 2, entity: { level: 6, maxHealth: 200, damageScale: 3.75, eliteFoe: true } };
+  noteRoomStood(room, standInSeat(), [orc, dead, elite], { hero: { damage: 1.31, health: 1.17, level: 4, renown: 0 }, standing: 0.5 });
+  const [line] = balance();
+  assert.deepEqual([line.kind, line.level, line.for.name, line.standing], ['room', 14, 'Tester', 0.5]);
+  assert.deepEqual(line.hero, { damage: 1.31, health: 1.17, level: 4, renown: 0 });
+  assert.deepEqual(line.foes, [
+    { kind: 'Orc', level: 6, marks: [], count: 2, dead: 1, health: 40, damageScale: 1.25 },
+    { kind: 'Orc', level: 6, marks: ['elite'], count: 1, dead: 0, health: 200, damageScale: 3.75 },
+  ]);
+  noteRoomStood(room, null, [], null);
+  assert.equal(balance().length, 1, 'a room with no foes of its own writes nothing');
+});

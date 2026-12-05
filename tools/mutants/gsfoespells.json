@@ -173,7 +173,7 @@
   {
     "name": "GSFS-the-count-takes-nothing",
     "file": "game-server/src/spells.js",
-    "old": "      if (got.dmg > 0) this.room.vitals.harm(seat, f, got.dmg, nowMs, frame, true);\n",
+    "old": "          if (taken.dmg > 0) this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_foespells.test.js"
@@ -182,8 +182,8 @@
   {
     "name": "GSFS-scaled-by-the-count-again",
     "file": "game-server/src/spells.js",
-    "old": "this.room.vitals.harm(seat, f, got.dmg, nowMs, frame, true);",
-    "new": "this.room.vitals.harm(seat, f, got.dmg, nowMs, frame, false);",
+    "old": "this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, true);",
+    "new": "this.room.vitals.harm(seat, f, taken.dmg, nowMs, frame, false);",
     "tests": [
       "test/server/gameserver_foespells.test.js"
     ]

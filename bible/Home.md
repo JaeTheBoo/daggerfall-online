@@ -121,7 +121,7 @@ number.
 - `02-Formats/` - the binary readers, Morrowind's formats, world-data patches
 - `03-World/` - terrain, places, streaming, the provinces, the sea
 - `04-Characters/` - bodies, NPCs, the Morrowind look
-- `05-Combat/` - formulas, weapons, the power ceiling
+- `05-Combat/` - formulas, weapons, the power ceiling, the balance log
 - `06-Systems/` - quests, items, magic, guilds, professions, accounts, the online world's systems
 - `07-Rendering/` - the WebGL2 renderer, sky, water, lighting, performance
 - `08-Audio/` - music and sound
