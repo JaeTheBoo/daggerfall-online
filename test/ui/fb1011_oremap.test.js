@@ -58,11 +58,11 @@ test('ORE-MAP: the card is the vein law\'s own - over every climate a vein stand
         assert.ok(card.lines.length <= TIP_LINES_MAX && card.lines.every((l) => l.length <= TIP_TEXT_MAX));
         assert.equal(card.lines[0], `Veins: ${table.map(oreWord).join(', ')}`);
         const sig = regionSignature(region);
-        // PIN MOVED (WW-C1, bible/03-World/World-Wide.md WW-C): a province's line says its richness after its own ore, and
-        // Cyrodiil's every province's ores and metals (net/provinceNodes.js)
+        // PIN MOVED (WW-C1, bible/03-World/World-Wide.md WW-C): a province's line says its richness after its own ore;
+        // Cyrodiil, with no ground of its own, says neither (net/provinceNodes.js)
         const times = richness(region, 'vein') > 1 ? ` (${richness(region, 'vein')}x the veins)` : '';
-        if (region === CYRODIIL_REGION) assert.ok(card.lines.includes(`Cyrodiil holds every province's ores and metals${times}`), 'Cyrodiil: every province\'s');
-        else assert.equal(card.lines.some((l) => l.endsWith(`'s own ore: ${sig ? oreWord(sig.ore) : ''}${times}`)), !!sig, `region ${region}'s own ore`);
+        assert.equal(card.lines.some((l) => l.endsWith(`'s own ore: ${sig ? oreWord(sig.ore) : ''}${times}`)), !!sig, `region ${region}'s own ore`);
+        if (region === CYRODIIL_REGION) assert.ok(!sig && !card.lines.some((l) => l.includes('Cyrodiil') || l.includes('every province')), 'Cyrodiil: its climate\'s veins alone');
       }
     }
     // the law: an unwitnessed pixel's veins over thirty days hold none of what the card holds back

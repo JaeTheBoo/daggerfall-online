@@ -1,99 +1,5 @@
 [
   {
-    "name": "P1-hall-unasked",
-    "file": "src/scenes/spawnStandHost.js",
-    "old": ": null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || host.capitalLocationAt(px, py)",
-    "new": ": null) || host.capitalLocationAt(px, py)",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ],
-    "note": "AUDIT BAY-LEFT (its packages merged, 2026-10-27): re-aimed by content - WW5's Hollow-first clause and SPAWN-WORLD's spawner both on the build past the Bay, in scenes/spawnStandHost.js."
-  },
-  {
-    "name": "P1-hall-offline-too",
-    "file": "src/scenes/spawnStandHost.js",
-    "old": "(params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py))",
-    "new": "(zoneHalls.standIn(cyrodiilMask(), px, py))",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ]
-  },
-  {
-    "name": "P1-hall-after-the-places",
-    "file": "src/scenes/spawnStandHost.js",
-    "old": ": null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py);",
-    "new": ": null) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || spawnPastBayAt(px, py);",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ],
-    "note": "AUDIT BAY-LEFT (its packages merged, 2026-10-27): re-aimed by content - WW5's Hollow-first clause and SPAWN-WORLD's spawner both on the build past the Bay, in scenes/spawnStandHost.js. SPAWN-WORLD re-aimed by content: the build past the Bay ends in the spawner (spawnPastBayAt)."
-  },
-  {
-    "name": "Z7-rolls-unread",
-    "file": "src/scenes/zoneHallsHost.js",
-    "old": "if (places.at(x + dx, y + dy) || rolled?.(x + dx, y + dy)) return false;",
-    "new": "if (places.at(x + dx, y + dy)) return false;",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ]
-  },
-  {
-    "name": "Z7-picks-kept-past-the-places",
-    "file": "src/scenes/zoneHallsHost.js",
-    "old": "cache.mask === mask && cache.gen === gen && cache.rolledGen",
-    "new": "cache.mask === mask && cache.rolledGen",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ]
-  },
-  {
-    "name": "Z7-picks-kept-past-the-rolls",
-    "file": "src/scenes/zoneHallsHost.js",
-    "old": "cache.gen === gen && cache.rolledGen === rolledGen) return cache.active;",
-    "new": "cache.gen === gen) return cache.active;",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ]
-  },
-  {
-    "name": "Z7-entry-overwritten",
-    "file": "src/scenes/zoneHallsHost.js",
-    "old": "    if (had && !had.wildHall) return null;",
-    "new": "",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ]
-  },
-  {
-    "name": "Z7-standIn-hall-anywhere",
-    "file": "src/scenes/zoneHallsHost.js",
-    "old": "(mask && wildInside(mask, px, py) ? standOf(mask, px, py) : null)",
-    "new": "(mask ? standOf(mask, px, py) : null)",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ],
-    "equivalent": true,
-    "why": "standOf answers only a pixel the day's picks hold, and every pick lies inside the zone's mask: the wildInside test is the early out that spares a pixel past the zone the day's picks (activeOf) - a cost, never an answer"
-  },
-  {
-    "name": "Z9-memo-dropped",
-    "file": "src/scenes/zoneHallsHost.js",
-    "old": "if (d === undefined) dry.set(k, d = plateauDry(land, x, y));",
-    "new": "d = plateauDry(land, x, y);",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ]
-  },
-  {
-    "name": "Z7-rolls-unhanded",
-    "file": "src/scenes/tamrielPlacesHost.js",
-    "old": "  if (_countryTemplates) zoneHalls?.standsToo(pastBayRolledAt);\n",
-    "new": "",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
-    ]
-  },
-  {
     "name": "P7-unregistered",
     "file": "src/scenes/tamrielPlacesHost.js",
     "old": "  if (worldPlaces && (_arenaTemplates || _capitalBase)) {\n",
@@ -138,15 +44,6 @@
     "tests": [
       "test/scenes/audittesa2p_hosts.test.js",
       "test/systems/wild/etherwild.test.js"
-    ]
-  },
-  {
-    "name": "P3-zone-rise-on-maps",
-    "file": "src/scenes/world.js",
-    "old": "{ const at = nearestTownOf(px, pick); if (at) return at; }",
-    "new": "{ const at = nearestSafeLocationAnywhere(maps, px, pick); if (at) return at; }",
-    "tests": [
-      "test/scenes/audittesa2p_hosts.test.js"
     ]
   },
   {

@@ -20,13 +20,16 @@ import { letterOfCredit, LETTER_OF_CREDIT_TEMPLATE } from '../../src/systems/inv
 import { sellProceeds } from '../../src/systems/tradeModes.js';
 import '../../src/systems/item/itemLaw.js';   // the item law registers itself with the wire, as the game's boot does
 import { wildTakeTook } from '../../src/systems/wild/wildDeath.js';
-import { setWildDeath, wildDeathLines, wildLettersOf, WILD_TEXT } from '../../src/systems/wild/wildZone.js';
+import { setWildDeath, wildDeathLines, wildLettersOf, zoneWord, WILD_TEXT } from '../../src/systems/wild/wildZone.js';
+import { ETHER_WILD_TEXT } from '../../src/systems/wild/etherWild.js';   // the sea registers the zone's words: its only ground
 import { worldRoom } from '../../src/net/wire.js';
 import { mintWildReceipt } from '../../src/net/wild/wildReceipt.js';
 import { hostText } from '../hostText.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const CELL = worldRoom(520, 110);
+/** The death screen's last line: the sea's rise after ten seconds. */
+const HOLD = ETHER_WILD_TEXT.deathHold();
 const quiet = async (fn) => { const w = console.warn, i = console.info; console.warn = () => {}; console.info = () => {}; try { return await fn(); } finally { console.warn = w; console.info = i; } };
 
 /** A letter as a shop pays one - the sale too heavy to carry as coin (tradeModes.js sellProceeds). */
@@ -66,7 +69,7 @@ test('BURNT-SAID THE HELD - PIN MOVED (PVP-NO-TENTH): a held record\'s death in 
   assert.equal(d.order, null, 'and gives the room nothing');
   assert.deepEqual([d.items, d.last, letters(out).length], [[], undefined, 0], 'nothing taken');
   assert.deepEqual(letters(e.items).map((it) => it.value), [650_000, 700_000], 'each letter whole');
-  assert.deepEqual(lines, [WILD_TEXT.deathPvp('Borin'), WILD_TEXT.deathHold]);
+  assert.deepEqual(lines, [WILD_TEXT.deathPvp('Borin'), HOLD]);
 });
 
 test('BURNT-SAID THE CLEAN - PIN MOVED (PVP-NO-TENTH): no worn piece and no policy - the last roll, a tenth of her coin and letters together, her purse first (none) and the first letter paying the rest; the gold the killer\'s alone, and the screen says what was taken (mutants: the letters unsaid; the last roll unsaid)', async () => {
@@ -75,7 +78,7 @@ test('BURNT-SAID THE CLEAN - PIN MOVED (PVP-NO-TENTH): no worn piece and no poli
   assert.ok(d.order, 'the room is given its order');
   assert.deepEqual([d.wi, d.last, d.items.map((it) => [it.group, it.stackCount]), d.escrow], [0, true, [['Currency', 135_000]], undefined], 'the killer\'s gold alone, never hers to watch');
   assert.deepEqual(letters(e.items).map((it) => it.value), [515_000, 700_000], 'the first letter pays the whole tenth');
-  assert.deepEqual(lines, [WILD_TEXT.deathPvp('Borin'), 'Borin took 135,000 gold, a tenth of your coin and letters of credit. You had no gear to take and no insurance.', WILD_TEXT.deathHold]);
+  assert.deepEqual(lines, [WILD_TEXT.deathPvp('Borin'), 'Borin took 135,000 gold, a tenth of your coin and letters of credit. You had no gear to take and no insurance.', HOLD]);
 });
 
 test('BURNT-SAID THE WORDS AND THE HOST: one letter, none, a forged worth; world.js hands the answer\'s burnt count and the pieces taken out, and a fall that found me risen says the held case its own way (mutants: the host unwired; the risen line the old one)', () => {
@@ -87,13 +90,13 @@ test('BURNT-SAID THE WORDS AND THE HOST: one letter, none, a forged worth; world
   assert.equal(WILD_TEXT.deathBurnt(1), '1 thing you carried was lost where you fell. This character\'s trading is frozen, so nothing is left for anyone to take.');
   assert.equal(WILD_TEXT.deathBurnt(0), '');
   setWildDeath({ killer: 'Ria', dropped: 0, burnt: 2, letters: [letterOfCredit(650_000)] });   // PIN MOVED (PVP-NO-TENTH): a held fall taken before it, asked again
-  assert.deepEqual(wildDeathLines(), ['Ria may take one uninsured worn piece of yours, or gold.', WILD_TEXT.deathBurnt(2), WILD_TEXT.deathLetters(1, 650_000), 'In Cyrodiil the dead rise after 10 seconds.'], 'its loss and its letters said');   // PIN MOVED (DEATH-10): 'In Cyrodiil the dead wait two minutes.'   // PIN MOVED (PVP-WORDS): 'Ria may claim one piece of your worn gear.'
+  assert.deepEqual(wildDeathLines(), ['Ria may take one uninsured worn piece of yours, or gold.', WILD_TEXT.deathBurnt(2), WILD_TEXT.deathLetters(1, 650_000), 'Past the Veil the dead rise after 10 seconds.'], 'its loss and its letters said');   // the sea's, the zone's only ground   // PIN MOVED (PVP-WORDS): 'Ria may claim one piece of your worn gear.'
   setWildDeath({ killer: 'Ria', dropped: 3 });
-  assert.deepEqual(wildDeathLines(), ['Ria may take one uninsured worn piece of yours, or gold.', '3 things you carried lie where you fell, for ten minutes.', 'In Cyrodiil the dead rise after 10 seconds.'], 'a death with no letters reads as it did');   // PIN MOVED (DEATH-10): 'In Cyrodiil the dead wait two minutes.'   // PIN MOVED (WW-C2, bible/03-World/World-Wide.md WW-C): the zone is Cyrodiil   // PIN MOVED (PVP-WORDS): 'Ria may claim one piece of your worn gear.'
+  assert.deepEqual(wildDeathLines(), ['Ria may take one uninsured worn piece of yours, or gold.', '3 things you carried lie where you fell, for ten minutes.', 'Past the Veil the dead rise after 10 seconds.'], 'a death with no letters reads as it did');   // the sea's, the zone's only ground   // PIN MOVED (PVP-WORDS): 'Ria may claim one piece of your worn gear.'
   setWildDeath(null);
   const w = hostText('src/scenes/world.js');   // PIN MOVED (HOST-SPLIT): my drop's answer in scenes/wildDropHost.js, read with its host
   assert.ok(w.includes('if (dd) setWildDeath({ killer: dd.killer, kill: true, dropped: d.order ? n - (d.wi === 0 ? 1 : 0) : 0, claimed, held, burnt: d.burnt ? n : 0, letters: out, insured, shield: d.shield === true, last });'), 'the host hands the burnt count and the pieces taken out');   // PIN MOVED (AUDIT FOE-KEEPS H1): my take is a kill; PIN MOVED (WILD-INSURE, REPEAT-SHIELD): and what kept
-  // PIN MOVED (AUDIT SEA VENTURES C7): in the words of the ground the fall was on (zoneWord - the mountains' are WILD_TEXT's)
+  // PIN MOVED (AUDIT SEA VENTURES C7): in the words of the ground the fall was on (zoneWord - no ground named, the sea's)
   assert.ok(w.includes("townTalk.say(d.burnt ? zoneWord('burntLate', seaRoomOf(room) ? ETHER_KIND : null)() : zoneWord('dropLate', seaRoomOf(room) ? ETHER_KIND : null));"), 'risen: the held case said its own way');
-  assert.match(WILD_TEXT.burntLate(), /trading is frozen, so it was lost\.$/);
+  assert.match(zoneWord('burntLate', null)(), /^What you dropped when you died at sea has left your pack\. This character's trading is frozen, so it was lost\.$/);
 });

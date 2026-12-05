@@ -33,7 +33,7 @@ function hostLaw({ regionAt = () => 17 } = {}) {
   };
   const law = createSpawnGroundPlace({
     maps: { getClimateIndex: () => CLIMATES.Woodlands }, online: true, etherSea: false, plateauDry: () => true,
-    terrainGen: { roads: () => null }, cloneAt, spawnGone: () => false, zoneMask: () => null,
+    terrainGen: { roads: () => null }, cloneAt, spawnGone: () => false,
   });
   return { law, threw: () => threw };
 }
@@ -90,7 +90,7 @@ test('SPAWN-HOLE with ARENA2: the audit\'s box of Skyrim over the player\'s own 
       const regionIndex = maps.getRegionIndexAt(px, py);
       return synthesizeDungeonLocation(pickTemplate(templates, WORLD_SALT, px, py), { salt: WORLD_SALT, px, py, where: { regionIndex, regionName: REGION_NAMES[regionIndex], politic: maps.getPoliticIndex(px, py), climate: {} }, elite: isEliteSpawn(WORLD_SALT, px, py) });
     };
-    const law = createSpawnGroundPlace({ maps, online: true, etherSea: false, plateauDry: createSpawnGround(woods), terrainGen: { roads: () => null }, cloneAt, spawnGone: () => false, zoneMask: () => null });
+    const law = createSpawnGroundPlace({ maps, online: true, etherSea: false, plateauDry: createSpawnGround(woods), terrainGen: { roads: () => null }, cloneAt, spawnGone: () => false });
     const ask = (x0, y0) => {
       let threw = 0, stood = 0;
       for (let y = y0; y < y0 + 20; y++) for (let x = x0; x < x0 + 40; x++) { try { if (law.groundLocationAt(x, y, null)) stood += 1; } catch { threw += 1; } }

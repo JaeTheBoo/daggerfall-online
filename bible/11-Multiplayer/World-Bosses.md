@@ -17,7 +17,7 @@ Offline there is no gate.
 
 **Every theatre.** The Bay and each province in `GATE_LANES_OPEN` keep a gate of their own, with its omen, ring, court,
 marks, portents, receipts and rite (`src/scenes/gate/gateLanes.js`). A province's kill counts at its own seats
-(`src/scenes/gate/gateSeat.js`). Cyrodiil's open zone has no gate.
+(`src/scenes/gate/gateSeat.js`).
 
 **The site.** Every client finds the same one from the game's own map rows (`src/systems/gate/gateSite.js`,
 `src/systems/gate/theatreGateSite.js`): a region from a shuffle bag, so every region takes a gate before any takes a
@@ -116,7 +116,7 @@ them, at the level the home holds (`Server-Character.md`, Spoils), and the burst
 - Fifty fighters a court, placed automatically with the party together; the gate stands until every court's fight is
   over; each court's kill is said in chat and the night once on Discord (the owner).
 - A full court keeps its watchers rather than casting them out; nobody is unseated for a watcher (the owner).
-- A site-bound world event stands nowhere in Cyrodiil's open PvP zone (the owner).
+- Every province keeps a gate, Cyrodiil's too (the owner).
 - The relay's refusal words (`the gate is closed`, `the gate is sealed`, `the gate is closing`, `the court is full`) are
   protocol and keep their bytes.
 - `src/net/gate/gateRite.js` and `src/net/gate/gateBrain.js` are in the relay's bundle: an edit to them is a relay

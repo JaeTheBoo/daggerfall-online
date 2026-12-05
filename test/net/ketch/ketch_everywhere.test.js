@@ -85,7 +85,7 @@ test('KETCH-EVERYWHERE THE STATIONS: one a province, at its crown capital (the o
   // High Rock's and Hammerfell's crowns are the Bay's three (WW7-3): one station a province - High Rock's Daggerfall's (of its
   // two crowns, Daggerfall and Wayrest), Hammerfell's Sentinel's; Wayrest keeps none; no crown of Cyrodiil's keeps one
   assert.deepEqual([...BAY_KINGDOMS].map((k) => Object.values(KT_STATION_CROWNS).includes(k)), [true, false, true]);
-  assert.equal(Object.values(KT_STATION_CROWNS).includes('cyrodiil'), false, 'the open zone keeps none');
+  assert.equal(Object.values(KT_STATION_CROWNS).includes('cyrodiil'), false, 'Cyrodiil keeps none');
   assert.equal(new Set(Object.values(KT_STATION_CROWNS)).size, KT_THEATRES.length, 'one a crown');
 });
 
@@ -186,7 +186,7 @@ test('KETCH-EVERYWHERE THE RELAY: Skyrim\'s ship minted while its voyage holds a
   Date.now = () => clock;
   try {
     assert.equal((await worker.fetch(upgrade(ketchRoomKey(nSky, owner)), env)).status, 200, 'Skyrim\'s ship');
-    assert.equal((await worker.fetch(upgrade(ketchRoomKey(ketchVoyageNumber(1, 9), owner)), env)).status, 404, 'the open zone\'s: none');
+    assert.equal((await worker.fetch(upgrade(ketchRoomKey(ketchVoyageNumber(1, 9), owner)), env)).status, 404, 'Cyrodiil\'s: none');
     clock = ketchVoyageOf(ketchVoyageNumber(1, 1)).at + 60_000;
     assert.equal((await worker.fetch(upgrade(ketchRoomKey(ketchVoyageNumber(1, 1), owner)), env)).status, 404, 'High Rock past the Bay\'s lane: none');
     clock = ketchVoyageOf(ketchVoyageNumber(1, 2)).at + 60_000;
@@ -220,8 +220,8 @@ test('KETCH-EVERYWHERE THE RELAY: Skyrim\'s ship minted while its voyage holds a
       assert.deepEqual(later.sent.filter((m) => m.t === 'kt' && m.k === 'rcpt').map((m) => m.r).sort(), ['y1.bay.', rc[0].r].sort(), 'both handed at a hello');
       await hub.raw(later, JSON.stringify({ t: 'kt', k: 'spent', n: nSky }));
       assert.deepEqual([hub.store.get(ketchReceiptKey('acct-alice', SKYRIM)).spent, hub.store.get(ketchReceiptKey('acct-alice')).spent], [true, undefined], 'its own spent');
-      await hub.raw(later, JSON.stringify({ t: 'kt', k: 'spent', n: ketchVoyageAt(clock, 9).n }));   // the open zone's voyage the clock is on - no number past it
-      assert.equal(hub.store.get(ketchReceiptKey('acct-alice', 9)), undefined, 'none of the open zone\'s');
+      await hub.raw(later, JSON.stringify({ t: 'kt', k: 'spent', n: ketchVoyageAt(clock, 9).n }));   // Cyrodiil's voyage the clock is on - no number past it
+      assert.equal(hub.store.get(ketchReceiptKey('acct-alice', 9)), undefined, 'none of Cyrodiil\'s');
     });
   } finally { Date.now = realNow; }
 });

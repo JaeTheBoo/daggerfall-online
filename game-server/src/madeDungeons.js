@@ -4,7 +4,7 @@
 // A Bay spawn is the template the world's roll picks for its pixel, cloned under the pixel's id and dressed as where
 // it stands (scenes/spawnGroundHost.js _spawnCloneAt). The server reads no ground, so it refuses one only where a
 // location stands or the roll stands none. Past the Bay the pixel is dressed off the continent (serverTamriel.js), and
-// one is refused where the page stands none: the sea, past the Veil and the open zone. A lair past the Bay is its
+// one is refused where the page stands none: the sea and past the Veil. A lair past the Bay is its
 // page's place host's (pastTheBayLairs.js). A castle is its Bay palace's halls under the capital's id and the
 // undercroft its stair's record under Daggerfall city, both laid whole. An abyss is its pit's world template, renamed.
 import { longitudeLatitudeToMapPixel, REGION_NAMES, getWorldClimateSettings, LOCATION_TYPES, CLIMATES } from '../../src/formats/mapsFile.js';
@@ -23,8 +23,6 @@ import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { groundMaps } from '../../src/world/tamriel/tamrielGround.js';
 import { etherClimateIndex, etherPoliticIndex, inEther } from '../../src/world/ethericSea.js';
 import { ETHER_REGION } from '../../src/world/etherPlaces.js';
-import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
-import { wildInside } from '../../src/systems/wild/wildZone.js';
 import { tamrielInstalled } from './serverTamriel.js';
 import { installWorldDataReplacement, bindWorldDataBlocks, boundWorldDataBlocks, registerPortBlockOf } from '../../src/formats/worldData/worldDataReplacement.js';
 import { installCuratedBlocks } from '../../src/world/dungeon/curatedInstall.js';
@@ -100,8 +98,7 @@ export function pastTheBayMaps(maps) {
 export function worldSpawnAt(maps, px, py) {
   if (!tamrielInstalled() || inBay(px, py) || inEther(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) return null;
   const view = pastTheBayMaps(maps);
-  const zone = cyrodiilMask();
-  if (view.getClimateIndex(px, py) === CLIMATES.Ocean || (zone && wildInside(zone, px, py))) return null;
+  if (view.getClimateIndex(px, py) === CLIMATES.Ocean) return null;
   const template = pickTemplate(spawnIndexOf(maps).templates, WORLD_SALT, px, py);
   if (!template) return null;
   const regionIndex = view.getRegionIndexAt(px, py);

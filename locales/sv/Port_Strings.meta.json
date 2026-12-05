@@ -5935,8 +5935,8 @@
   "by": "claude-in-session"
  },
  "features.tamrielMap.note": {
-  "en": "eda2af4235c1",
-  "tr": "e00c0bd5aaa5",
+  "en": "d6db9d7d9432",
+  "tr": "a466542a70c2",
   "by": "claude-in-session"
  },
  "features.tamrielMap.title": {
@@ -12335,8 +12335,8 @@
   "by": "claude-in-session"
  },
  "pvp.level30.warn": {
-  "en": "6c45d870e1ce",
-  "tr": "74944403a0d9",
+  "en": "b74315273450",
+  "tr": "c22b42f3b4f0",
   "by": "claude-in-session"
  },
  "pvp.lock.over": {
@@ -13207,6 +13207,21 @@
  "staffEvent.spoils": {
   "en": "5de07de102b8",
   "tr": "cdc6e7da2940",
+  "by": "claude-in-session"
+ },
+ "starfall.coven.nibenay": {
+  "en": "a5082a8ce435",
+  "tr": "0416559cf3ff",
+  "by": "claude-in-session"
+ },
+ "starfall.leader.nibenay": {
+  "en": "888d02058249",
+  "tr": "fcdeede42d61",
+  "by": "claude-in-session"
+ },
+ "starfall.member.nibenay": {
+  "en": "5d5a70ccb099",
+  "tr": "1a826eabecdd",
   "by": "claude-in-session"
  },
  "station.fee.back": {
@@ -14105,8 +14120,8 @@
   "by": "claude-in-session"
  },
  "tutorials.wildZone.body1": {
-  "en": "2e428dbee71a",
-  "tr": "b7178815e913",
+  "en": "d99af1d3842e",
+  "tr": "8c57241b424e",
   "by": "claude-in-session"
  },
  "tutorials.wildZone.body2": {
@@ -14229,11 +14244,6 @@
   "tr": "c5cc63ad9b32",
   "by": "claude-in-session"
  },
- "wild.legend.offline": {
-  "en": "86db54caef14",
-  "tr": "be5ea1af5238",
-  "by": "claude-in-session"
- },
  "wild.safe.chip": {
   "en": "3441354558b8",
   "tr": "f0fe8b5b2fa5",
@@ -14252,16 +14262,6 @@
  "wild.safe.rule": {
   "en": "fa5c45927161",
   "tr": "90dc5b7c2eb7",
-  "by": "claude-in-session"
- },
- "wild.zone.chipTip": {
-  "en": "687871882d2f",
-  "tr": "d249926d0b04",
-  "by": "claude-in-session"
- },
- "wild.zone.enter": {
-  "en": "d8ef5b322bf0",
-  "tr": "ece5c7f3662d",
   "by": "claude-in-session"
  }
 }

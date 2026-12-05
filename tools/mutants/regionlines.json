@@ -61,44 +61,5 @@
     "tests": [
       "test/ui/regionlines.test.js"
     ]
-  },
-  {
-    "name": "ZONE-OFFLINE-the-zone-online-alone",
-    "file": "src/scenes/world.js",
-    "old": "      wildMask: () => cyrodiilMask(),",
-    "new": "      wildMask: () => wildMapMask(),",
-    "tests": [
-      "test/ui/regionlines.test.js"
-    ]
-  },
-  {
-    "name": "ZONE-NAMES-OVER-the-names-under-the-fog",
-    "file": "src/ui/heldMap.js",
-    "old": "part: 'over', under: paintZone, nameless:",
-    "new": "part: 'over', nameless:",
-    "tests": [
-      "test/ui/regionlines.test.js",
-      "test/ui/tamriel.test.js",
-      "test/world/worldWide/wwc2_zone.test.js"
-    ]
-  },
-  {
-    "name": "ZONE-NAMES-cyrodiils-places-unnamed",
-    "file": "src/ui/heldMap.js",
-    "old": "    return bay.concat(past);",
-    "new": "    return bay;",
-    "tests": [
-      "test/ui/regionlines.test.js"
-    ]
-  },
-  {
-    "name": "ZONE-NAMES-the-zone-map-silent-past-the-bay",
-    "file": "src/ui/heldMap.js",
-    "old": "const past = (this._tamriel || this._zoneMap) ? this._pastBayHover(mx, my) : null;",
-    "new": "const past = (this._tamriel && !this._zoneMap) ? this._pastBayHover(mx, my) : null;",
-    "tests": [
-      "test/ui/regionlines.test.js",
-      "test/ui/tamriel.test.js"
-    ]
   }
 ]

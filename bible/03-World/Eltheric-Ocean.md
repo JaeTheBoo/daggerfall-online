@@ -26,8 +26,8 @@ bounties, season boards and ship-to-ship fights. The Bay's own sea is `Captains-
 - **The chart** (`src/ui/etherChartWindow.js`). The travel map's door past the Veil opens the captain's chart: isles
   charted, depths, the Veil and the legends' haunts heard of. Its door leads up into the Overworld, which plates the
   isles' ports and ruins and marks the bands and raiders seeded on the sea.
-- **The open sea** (`src/systems/wild/etherWild.js`). Online, past Veilhaven's peace the sea is the open zone, the
-  Wrothgarian Mountains' law on a second ground, its depth bands the mountains' four rings.
+- **The open sea** (`src/systems/wild/etherWild.js`). Online, past Veilhaven's peace the sea is the open PvP zone
+  (`11-Multiplayer/Wild-Zone.md`), its depth bands the zone's four rings.
 - **Reasons to go deep.** The Eltheric Tidemail set drops only in the Deep Aether and the Abyss
   (`11-Multiplayer/Sigil-Sets.md`). The day's vaults are elite halls on water (`src/systems/sea/seaVaults.js`). Events
   on the shared clock: the Aether Storm and the treasure fleet (`src/systems/sea/seaEvents.js`). A freeport's bounty

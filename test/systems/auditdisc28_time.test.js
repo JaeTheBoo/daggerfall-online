@@ -138,7 +138,7 @@ test('AUDIT DISC28 TM-2: a Resurrect replays no dead minute of the encounter loo
     'cityGuards', '_guardPool', 'reviveForPlay', 'RESURRECT_HEALTH_PCT', 'RESURRECT_TEXT', 'townTalk', 'DeathScreen', 'sharedClockOn', 'worldMinutes', 'skyMinutes',   // LIVED1: the spawn roll's sky; TIME1: the sky's own clock
     'statedDeathLoss', 'stateDeathLoss', 'effectiveLevel',
     'revenantPresence', 'takeRevenantNotice', 'revenantToReturn', 'exteriorFoes', 'revenantSay', 'forgetLastSlew',
-    'wildGhostEnd', 'wildDeathKill', 'wildHere', 'WILD_GIANT_CHANCE', 'WILD_GIANT'];   // AUDIT FOE-KEEPS H4: the Resurrect reads the kill   // WILD1/WILD3: the open zone's - no ghost, not in it   // AUDIT FEUD: the Resurrect forgets this death's killer   // REVENANT: none here - the loop reads, and stands nobody   // SOFTCAP2: the mentor's level the loop's roll reads   // THE MERGE: DEATH-PENALTY's screen loss, withdrawn by a rescue (AUDIT 28 B5)
+    'wildGhostEnd', 'wildDeathKill', 'wildHere'];   // AUDIT FOE-KEEPS H4: the Resurrect reads the kill   // WILD1/WILD3: the open zone's - no ghost, not in it   // AUDIT FEUD: the Resurrect forgets this death's killer   // REVENANT: none here - the loop reads, and stands nobody   // SOFTCAP2: the mentor's level the loop's roll reads   // THE MERGE: DEATH-PENALTY's screen loss, withdrawn by a rescue (AUDIT 28 B5)
   const body = 'let _lastEncMinutes = null, _respawning = false, _rezSeen = null, _deadMark = null, _partyComposedAt = 0, _deathWasOnline = true;\n'
     + `${fnText(w, 'runEncounterTick')}\n${fnText(w, 'resurrectInPlace')}\n${fnText(w, 'closeDeathScreen')}\n`
     + 'return { runEncounterTick, resurrectInPlace, marker: () => _lastEncMinutes };';
@@ -155,7 +155,7 @@ test('AUDIT DISC28 TM-2: a Resurrect replays no dead minute of the encounter loo
     (ctx) => passiveGuardSpawns(ctx, () => 0), legalRepOf, setCrimeCommitted, CRIMES, () => {},
     { makeNpcGuardsIntoEnemies: () => Promise.resolve() }, () => [], reviveForPlay, RESURRECT_HEALTH_PCT, RESURRECT_TEXT,
     { overlay: null, overlayActive: false, say() {}, closeOverlay() {} }, class { restoreView() {} }, () => true, worldMinutes, skyMinutes, () => null, () => {}, (x) => x?.level ?? 1,
-    () => false, () => null, () => null, { foes: [] }, () => false, () => {}, () => {}, () => false, 0.15, 16);
+    () => false, () => null, () => null, { foes: [] }, () => false, () => {}, () => {}, () => false);
   host.runEncounterTick([0, 0, 0]);   // a living frame: the marker at now
   e.health = 0; clock += 12;           // the death screen's 60 s at 12x - world.js's frame holds the loop under it
   host.resurrectInPlace({ name: 'Mate' });

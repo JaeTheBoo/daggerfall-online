@@ -257,7 +257,7 @@ export const TUTORIALS = Object.freeze([
   page({
     id: 'travel-map', group: 'travel', title: 'The Travel Map', trigger: 'When you first open the travel map.',
     body: [
-      // AUDIT TAMRIEL-WIDE D5: true past the Bay too since TRAVEL-EVERYWHERE (pastBayTravel.js pastBayJourney)
+      // AUDIT TAMRIEL-WIDE D5: true past the Bay too (TRAVEL-EVERYWHERE)
       '{TravelMap} opens the map of the whole land. Choose a place to travel there. The journey takes days in the game but only a moment for you.',
       'You decide how fast to go, how to travel and whether to camp or stop at inns. Online, journeys over land are made along the roads instead.',
     ],
@@ -627,12 +627,11 @@ export const TUTORIALS = Object.freeze([
   }),
   page({
     id: 'wild-zone', group: 'online', title: 'The Open Zone', trigger: 'When you first enter the open zone.',
-    // FOE-KEEPS; AUDIT FOE-KEEPS O4: the page pops in either zone, the sea's too. PVP-WORDS (PVP-REWARD, 2026-10-29): a
-    // kill drops nothing - its killer's one roll, a piece, a policy's gold or the last tenth - and any other death there
-    // costs the usual tenth; through the text core (L10N4), read when shown; WW-C2: the open zone is Cyrodiil's
+    // PVP-WORDS: a kill drops nothing - its killer's one roll, a piece, a policy's gold or the last tenth - and any other
+    // death there costs the usual tenth; through the text core (L10N4), read when shown
     get body() {
       return [
-        t('tutorials.wildZone.body1', 'Players may fight one another in Cyrodiil and on the open {word} Ocean, where monsters are tougher and spoils richer.', { word: ETHER_WORD }),
+        t('tutorials.wildZone.body1', 'Players may fight one another on the open {word} Ocean, where monsters are tougher and spoils richer.', { word: ETHER_WORD }),
         t('tutorials.wildZone.body2', 'If another player kills you there, nothing drops. They may take one uninsured worn piece, or else one policy\'s gold, or else a tenth of your coin and letters of credit. Any other death costs the usual tenth.'),
       ];
     },

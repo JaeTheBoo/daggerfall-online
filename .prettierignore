@@ -1927,7 +1927,6 @@
 !/src/systems/weather/weatherTable.js
 !/src/systems/wild/
 /src/systems/wild/*
-!/src/systems/wild/cyrodiilZone.js
 !/src/systems/wild/etherWild.js
 !/src/systems/wild/pvpFlag.js
 !/src/systems/wild/pvpKit.js
@@ -1940,7 +1939,6 @@
 !/src/systems/wild/wildDeath.js
 !/src/systems/wild/wildDropLaw.js
 !/src/systems/wild/wildDungeons.js
-!/src/systems/wild/wildGiants.js
 !/src/systems/wild/wildGrace.js
 !/src/systems/wild/wildInsureLaw.js
 !/src/systems/wild/wildLeaf.js

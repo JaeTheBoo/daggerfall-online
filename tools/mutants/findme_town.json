@@ -83,8 +83,8 @@
   {
     "name": "FINDME-TOWN-the-bays-find-zoom-dropped",
     "file": "src/ui/heldMap.js",
-    "old": "this._zoneMap ? view.scale : Math.max(view.scale, FOCUS_SCALE), lim)",
-    "new": "this._zoneMap ? view.scale : view.scale, lim)",
+    "old": "Math.max(view.scale, FOCUS_SCALE), lim)",
+    "new": "view.scale, lim)",
     "tests": [
       "test/ui/town/fb1019f_findme_town.test.js",
       "test/systems/fb1010_findfirst.test.js"

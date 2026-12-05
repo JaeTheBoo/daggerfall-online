@@ -332,17 +332,8 @@
   {
     "name": "DG-world-spawn-at-sea",
     "file": "game-server/src/madeDungeons.js",
-    "old": "if (view.getClimateIndex(px, py) === CLIMATES.Ocean || (zone && wildInside(zone, px, py))) return null;",
-    "new": "if (zone && wildInside(zone, px, py)) return null;",
-    "tests": [
-      "test/server/gameserver_madedungeons.test.js"
-    ]
-  },
-  {
-    "name": "DG-world-spawn-in-the-zone",
-    "file": "game-server/src/madeDungeons.js",
-    "old": "if (view.getClimateIndex(px, py) === CLIMATES.Ocean || (zone && wildInside(zone, px, py))) return null;",
-    "new": "if (view.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
+    "old": "  if (view.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
+    "new": "  if (false) return null;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js"
     ]

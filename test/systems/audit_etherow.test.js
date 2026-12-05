@@ -108,7 +108,7 @@ test('AUDIT ETHER-OW C2-2: an isle charted while the captain stands on one pixel
   const env = {
     etherSea: true, inEther: ES.inEther, etherPlaceIsle, locationIndex: new Map(), captainLedger: ledger, hasDiscoveredLocationId: () => false, discoveryGeneration: () => 7,
     etherTemplateOf, _etherTemplates: { towns: [TOWN], havens: [TOWN], ruins: [RUIN] }, synthesizeEtherLocation, ETHER_REGION, REGION_NAMES, ETHER_REGION_NAME, getWorldClimateSettings,
-    wildHallAt: () => false, wildActiveNow: () => null, wildHallStand: () => null, spawnedHallMapId: () => 0, maps: { getClimateIndex: () => 223 },
+    maps: { getClimateIndex: () => 223 },
     travelLocationSummaryAt: () => null, mapDict: new Map(), travelCheckDiscovered: () => false,
     playerTravelPixel: () => at, state: { terrainDistance: 6 }, tvPlaceRect: (s) => ({ cx: s.pixel.x, cz: s.pixel.y }), farPlaces, settlementPixels, etherPlaceRows, TV_FAR_RANGE,
     provinceQuestPlaces: null, pendingSummary: () => null, onTheBay: inBay, MAX_MAP_PIXEL_X: 1000, MAX_MAP_PIXEL_Y: 500, worldPlaces: null, pastBayPlacesIn: () => [], TV_FAR_TYPES, isCapitalPlaceId: () => false,   // PIN MOVED (BAY-LEFT-MAPS): `named`; TV5's near query (scenes/mapPlacesHost.js)

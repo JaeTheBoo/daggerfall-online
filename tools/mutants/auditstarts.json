@@ -12,7 +12,7 @@
   {
     "name": "AUDIT-STARTS-U1-panel-ungated",
     "file": "src/ui/heldMap.js",
-    "old": "    if (this._selected.pastBay && !(this._zoneMap ? kind === 'travel' : kind === 'teleport' ? this._selected.portal : this._selected.walk || this._selected.place)) return;   // OW-PAST-BAY: the travel map's a walk - TRAVEL-EVERYWHERE: or a place's journey\n",
+    "old": "    if (this._selected.pastBay && !(kind === 'teleport' ? this._selected.portal : this._selected.walk || this._selected.place)) return;   // OW-PAST-BAY: the travel map's a walk - TRAVEL-EVERYWHERE: or a place's journey\n",
     "new": "",
     "tests": [
       "test/systems/starts/auditstarts.test.js"
@@ -47,24 +47,6 @@
       "test/systems/starts/auditstarts.test.js"
     ],
     "note": "TRAVEL-EVERYWHERE (PIN MOVED): re-aimed by content - a place past the Bay is travelled to as a Bay place is"
-  },
-  {
-    "name": "AUDIT-STARTS-U4-zone-press-picks-alone",
-    "file": "src/ui/heldMap.js",
-    "old": "    if (place && this._zoneMap && wildInside(this.deps.wildMask?.() ?? null, place.x, place.y)) { this._zoneTravelTo(place); return; }\n",
-    "new": "",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-U4-zone-unbounded",
-    "file": "src/ui/heldMap.js",
-    "old": "    if (place && this._zoneMap && wildInside(this.deps.wildMask?.() ?? null, place.x, place.y)) { this._zoneTravelTo(place); return; }",
-    "new": "    if (place && this._zoneMap) { this._zoneTravelTo(place); return; }",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
   },
   {
     "name": "AUDIT-STARTS-P9-goto-no-glide",
@@ -198,24 +180,6 @@
     "file": "src/systems/chargenSession.js",
     "old": "    asks.push((answer, made) => new StartChoiceScreen(",
     "new": "    asks.unshift((answer, made) => new StartChoiceScreen(",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W2-the-zone-offered-online",
-    "file": "src/scenes/startsHost.js",
-    "old": "  const open = (start) => start === BAY_START || (!!pastBay && !!start?.province && !zoneShut(start));",
-    "new": "  const open = (start) => start === BAY_START || (!!pastBay && !!start?.province);",
-    "tests": [
-      "test/systems/starts/auditstarts.test.js"
-    ]
-  },
-  {
-    "name": "AUDIT-STARTS-W2-shut-without-why",
-    "file": "src/scenes/startsHost.js",
-    "old": "  const why = (start) => (zoneShut(start) ? STARTS_TEXT.openZone : null);",
-    "new": "  const why = () => null;",
     "tests": [
       "test/systems/starts/auditstarts.test.js"
     ]

@@ -135,7 +135,7 @@ test('PVP-FLAG THE PAGE (scenes/pvpFlagHost.js): Caps Lock or the button toggles
   const world = rd('src/scenes/world.js'), stone = rd('src/scenes/portalStoneHost.js');
   assert.ok(world.includes('return pvpFlag.fair(peerId) && (modes?.mode'), 'the host asks it of every target');
   assert.ok(world.includes('const wildRefIn = pvpFlag.wrap((g, room) => {'));
-  assert.ok(stone.includes('const teleportRefused = (to) => host.veilRefused(to) || !host.wildTravelGate(to, 0, teleportJourney).ok;'), 'the stone asks no zone law (PVP-PORTAL)');
+  assert.ok(stone.includes('const teleportRefused = (to) => host.veilRefused(to);'), 'the stone asks no zone law (PVP-PORTAL): the Veil\'s alone');
   assert.doesNotMatch(stone, /wildTeleportRefused|pvpFlagOn/, 'flagged or not');
 });
 
@@ -264,7 +264,7 @@ test('PVP-30 THE ASK (ui/levelUp/pvp30Ask.js, ui/charSheetDoor.js, ui/growth/gro
   const e = { _online: true, readyToLevelUp: true, level: 29 };
   assert.equal(pvp30Asks(e), true);
   for (const o of [{ ...e, _online: false }, { ...e, level: 28 }, { ...e, level: 30 }, { ...e, oghmaLevelUp: true }, { ...e, readyToLevelUp: false }]) assert.equal(pvp30Asks(o), false);
-  assert.deepEqual(pvp30Rows(), ['At level 30, other players can attack and kill you in the PvP zones (Cyrodiil, the open Eltheric Ocean), even with your PvP flag off.', '', 'Continue to level 30?']);   // PIN MOVED (AUDIT TAMRIEL-WIDE III T8): the owner's words, the sea named as the zone it is
+  assert.deepEqual(pvp30Rows(), ['At level 30, other players can attack and kill you in the PvP zone (the open Eltheric Ocean), even with your PvP flag off.', '', 'Continue to level 30?']);   // PIN MOVED (AUDIT TAMRIEL-WIDE III T8): the owner's words, the sea named as the zone it is
   assert.equal(pvp30No(), 'Not yet');
   assert.equal(levelUpScreenFor(e), null, 'no rollout before the Yes');
   let opened = 0;
@@ -341,7 +341,7 @@ test('PVP-EDGE (systems/wild/zoneEdge.js, net/online.js, net/wire.js, net/wild/w
   } finally { Date.now = realNow; }
 });
 
-test('PVP-FLAG-ZONE (scenes/pvpFlagHost.js): the flag goes up in the zone alone - Cyrodiil, the open sea, their halls; out of it the key and the button do nothing and a raised flag comes down once the lock lets it; PVP-FLAG-SPOT ("left center or right center"): the button at the middle of the right edge (mutants: the zone unasked; the flag kept outside)', () => {
+test('PVP-FLAG-ZONE (scenes/pvpFlagHost.js): the flag goes up in the zone alone - the open sea, its isles and its vaults; out of it the key and the button do nothing and a raised flag comes down once the lock lets it; PVP-FLAG-SPOT ("left center or right center"): the button at the middle of the right edge (mutants: the zone unasked; the flag kept outside)', () => {
   const realInterval = globalThis.setInterval, ticks = [];
   globalThis.setInterval = (fn) => { ticks.push(fn); return 0; };
   try {

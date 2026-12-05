@@ -30,7 +30,6 @@
 // ═══════════════════════════════════════════════════════════════════
 import { WILD_ITEMS_MAX } from '../../net/wire.js';
 import { WILD_FALL_PACKS, WILD_FALL_LETTERS } from './wildDropLaw.js';
-import { wildInside, wildNear, wildRingAt } from './wildZone.js'; // AUDIT FOE-KEEPS E1: the rise's towns
 
 // THE LAW - INT9: its home is systems/wild/wildDropLaw.js (a leaf the account Worker bundles: the service takes a death's drop
 // off the record), re-exported here
@@ -123,27 +122,4 @@ export function wildSpawnSpot(
     }
   }
   return { pos: [centre[0], centre[1], centre[2]], yaw };
-}
-
-/** THE RISE'S TOWNS in the order they are asked (world.js wildRiseSite: the first `nearestSafeLocationAnywhere` finds) -
- *  `mask` the zone's, `px` where the body fell, `inDungeon` a hall's death, `kill` a death at another player's hand.
- *  WILD1 (the owner: "when the players respawns in a town near the zone the cart comes with him"): a kill rises at the
- *  nearest town or temple OUTSIDE the zone and its band. PVPDUNGEONS (the owner: "Dying in a dungeon respawns you in city
- *  near the dungeon"): a hall's death in the zone at the town nearest the hall. AUDIT FOE-KEEPS E1 (the owner, 2026-10-24,
- *  asked: "Rise inside the zone"): since FOE-KEEPS a death to a foe drops nothing, so its rise outside made dying the
- *  zone's free way out - where fast travel out is refused and the walk out an hour and more; it rises at the nearest town
- *  or temple INSIDE the zone in the ring it fell in, else anywhere inside, else outside as a kill does.
- *  @param {any} mask @param {{ x: number, y: number }} px @param {{ inDungeon?: boolean, kill?: boolean }} [o]
- *  @returns {((hit: any) => boolean)[]} */
-export function wildRisePicks(mask, px, { inDungeon = false, kill = true } = {}) {
-  const town = (/** @type {any} */ hit) => hit.kind === 'city' || hit.kind === 'temple';
-  const out = (/** @type {any} */ hit) => town(hit) && !(mask && wildNear(mask, hit.mapPixel.x, hit.mapPixel.y));
-  const inside = !!mask && wildInside(mask, px.x, px.y);
-  if (inside && inDungeon) return [(hit) => hit.kind === 'city', out];
-  if (inside && !kill) {
-    const ring = wildRingAt(px.x, px.y, mask);
-    const inZone = (/** @type {any} */ hit) => town(hit) && wildInside(mask, hit.mapPixel.x, hit.mapPixel.y);
-    return [(hit) => inZone(hit) && wildRingAt(hit.mapPixel.x, hit.mapPixel.y, mask) === ring, inZone, out];
-  }
-  return [out];
 }

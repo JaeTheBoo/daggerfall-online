@@ -81,7 +81,7 @@ export function frontTimerRows(now) {
 
 /**
  * THE MAP CARD'S LINE for a place in front province `lane`: its turn now, or when it comes in the player's own clock
- * (`whenText`, a relay-clock instant to words). Null for a place outside the fronts - the Bay's, the open zone's.
+ * (`whenText`, a relay-clock instant to words). Null for a place outside the fronts - the Bay's.
  * @param {number} now relay clock @param {number} lane @param {(ms: number) => string} whenText
  */
 export function frontCardLine(now, lane, whenText) {

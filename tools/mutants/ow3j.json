@@ -273,8 +273,8 @@
   {
     "name": "OW3-J8-law-misbound",
     "file": "src/scenes/world.js",
-    "old": "      (x, y) => (tvWildFree(x, y) && woods.getHeightMapValue(x, y) > WATER_BYTE ? 0 : maps.getClimateIndex(x, y)),\n      (x, y) => { const h = woods.getHeightMapValue(x, y); return tvWildFree(x, y) && h > WATER_BYTE ? WATER_BYTE + 8 : h; },",
-    "new": "      (x, y) => { const h = woods.getHeightMapValue(x, y); return tvWildFree(x, y) && h > WATER_BYTE ? WATER_BYTE + 8 : h; },\n      (x, y) => (tvWildFree(x, y) && woods.getHeightMapValue(x, y) > WATER_BYTE ? 0 : maps.getClimateIndex(x, y)),",
+    "old": "      (x, y) => maps.getClimateIndex(x, y),\n      (x, y) => woods.getHeightMapValue(x, y),",
+    "new": "      (x, y) => woods.getHeightMapValue(x, y),\n      (x, y) => maps.getClimateIndex(x, y),",
     "tests": [
       "test/systems/travel/tv2_click_to_move.test.js"
     ],

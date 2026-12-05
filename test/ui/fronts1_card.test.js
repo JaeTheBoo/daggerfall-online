@@ -46,13 +46,12 @@ test('AUDIT FRONTS B8: a place past the Bay\'s card says its province\'s turn - 
   const skew = 3 * 3_600_000;   // the relay three hours ahead of this machine
   const relayNow = Date.now() + skew, day = frontDayAt(relayNow);
   const solitude = { name: 'Solitude', coords: true, x: 1210.5, y: -89.5 };
-  for (const [region, lane] of [[62, 1], [64, 3], [69, 8]]) {
+  for (const [region, lane] of [[62, 1], [64, 3], [69, 8], [70, 9]]) {
     const lines = cardLines(solitude, { relayNow, region });
     const want = frontStands(day, lane) ? 'Gates, raids, stars and Abyss Dungeons start here now'
       : `Gates, raids, stars and Abyss Dungeons start here from ${localWhenText(frontDayStartMs(frontNextDay(day, lane)) - skew)}`;
     assert.deepEqual(lines, [want], `region ${region}`);
   }
-  assert.deepEqual(cardLines(solitude, { relayNow, region: 70 }), [], 'the open zone is no front');
   assert.deepEqual(cardLines({ name: 'Daggerfall', x: 207.5, y: 213.5, summary: { regionIndex: 17, mapIndex: 0 } }, { relayNow }), [], 'a Bay place');
   assert.deepEqual(cardLines(solitude, { relayNow: null }), [], 'offline');
 });

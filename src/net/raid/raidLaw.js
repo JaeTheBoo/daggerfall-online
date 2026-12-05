@@ -367,7 +367,7 @@ export const raidLaneCount = (groups) => Math.min(RAID_SLOTS_MAX, raidsPerDay(gr
 // theatre, world/worldWide/worldGrid.js - its region 61 + its theatre, formats/mapsTables.js regionOfTheatre): its own day's
 // generator (raidDayRandom's lane), its towns the world's registry's grouped by AREA (the province's districts - what a
 // region was to the raids' draw, World-Wide decision 4), its parties the ones its own fauna stands (RAID_LANE_PARTIES). The
-// relay reads a lane's word against that lane's slots; the open zone's lane stands no raid.
+// relay reads a lane's word against that lane's slots.
 /** Every region a raid's key names: the Bay's 62, then the provinces' past the Bay (formats/mapsTables.js REGION_NAMES -
  *  pinned equal; this file imports nothing). */
 export const RAID_REGION_COUNT = 71;
@@ -375,10 +375,6 @@ export const RAID_REGION_COUNT = 71;
 export const RAID_BAY_REGIONS = 62;
 /** The lanes: the Bay's, then the nine provinces' (world/worldWide/worldGrid.js THEATRE_COUNT - pinned equal). */
 export const RAID_LANES = 10;
-/** The open zone's lane - Cyrodiil (systems/wild/wildZone.js WILD_REGION 70, its theatre 9): it stands no raid, the gates'
- *  recorded law (the open zone stands no site-bound world event - PVPDUNGEONS, the owner: "Do not spawn world events in the
- *  PVP zone!"). */
-export const RAID_ZONE_LANE = 9;
 /** A region's lane: 0 for a Bay region, a province's theatre past it, -1 for none. @param {unknown} r */
 export const raidLaneOfRegion = (r) => {
   if (!Number.isInteger(r)) return -1;
@@ -388,12 +384,9 @@ export const raidLaneOfRegion = (r) => {
 /** A key's lane, or -1. @param {unknown} key */
 export const raidLaneOfKey = (key) =>
   typeof key === 'string' && RAID_KEY_RE.test(key) ? raidLaneOfRegion(Number(key.slice(0, key.indexOf(':')))) : -1;
-/** Does a lane stand raids - the Bay's, and every province's but the open zone's? @param {unknown} lane */
+/** Does a lane stand raids - the Bay's, and every province's? @param {unknown} lane */
 export const raidLaneOpen = (lane) =>
-  Number.isInteger(lane) &&
-  /** @type {number} */ (lane) >= 0 &&
-  /** @type {number} */ (lane) < RAID_LANES &&
-  lane !== RAID_ZONE_LANE;
+  Number.isInteger(lane) && /** @type {number} */ (lane) >= 0 && /** @type {number} */ (lane) < RAID_LANES;
 /** FRONTS (bible/03-World/World-Wide.md FRONTS): does a lane stand raids on game day `day` - open, and a province on its
  *  turn alone (net/frontLaw.js); the Bay's every day. @param {number} day @param {unknown} lane */
 export const raidLaneStands = (day, lane) => raidLaneOpen(lane) && frontStands(day, /** @type {number} */ (lane));
@@ -431,13 +424,15 @@ export function raidSideOk(w) {
  * (systems/tamrielFauna.js ROSTERS and TOWN_ROSTERS - pinned equal). Black Marsh stands no orc (its Recorded choice 4), so no
  * orc war band raids it; the Wrothgarian Mountains' Orsinium and Malabal Tor's Wood Orcs do. The relay draws a lane's slots
  * by the same table, with no game data. By lane: the Bay, High Rock, Hammerfell, Skyrim, Morrowind, Summerset, Valenwood,
- * Elsweyr, Black Marsh, Cyrodiil (the open zone: none).
+ * Elsweyr, Black Marsh, Cyrodiil.
  */
 export const RAID_LANE_PARTIES = Object.freeze(
-  [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], []].map((l) => Object.freeze(l)),
+  [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], [0, 1]].map((l) => Object.freeze(l)),
 );
+/** No lane's parties: a lane off the table stands none. */
+const NO_PARTIES = Object.freeze([]);
 /** A lane's parties ([] for none). @param {number} lane */
-export const raidLaneParties = (lane) => RAID_LANE_PARTIES[lane] ?? RAID_LANE_PARTIES[RAID_ZONE_LANE];
+export const raidLaneParties = (lane) => RAID_LANE_PARTIES[lane] ?? NO_PARTIES;
 
 /**
  * SelectRaids' roll [IL_0cda-IL_0dc5] - the ONE copy (systems/raidingParties.js rollRaids speaks it): `count` raids,

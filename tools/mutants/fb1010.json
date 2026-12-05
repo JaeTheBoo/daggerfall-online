@@ -56,7 +56,7 @@
   {
     "name": "FINDFIRST-never",
     "file": "src/ui/heldMap.js",
-    "old": "            else if (this._findsMeFirst()) this._findMe();   // FIND-FIRST: the world map opens as Find me",
+    "old": "            if (this._findsMeFirst()) this._findMe();",
     "new": "",
     "tests": [
       "test/systems/fb1010_findfirst.test.js"
@@ -65,8 +65,8 @@
   {
     "name": "FINDFIRST-every-open",
     "file": "src/ui/heldMap.js",
-    "old": "    return this._findMeFirst && !this._zoneMap",
-    "new": "    return !this._zoneMap",
+    "old": "    return this._findMeFirst && !this._openedOnPlace",
+    "new": "    return !this._openedOnPlace",
     "tests": [
       "test/systems/fb1010_findfirst.test.js"
     ]

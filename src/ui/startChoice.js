@@ -163,11 +163,10 @@ export function wrapToWidth(text, width, measure) {
 export class StartChoiceScreen {
   /**
    * @param {(key: string) => void} onAnswer
-   * @param {{ race?: ?string, open?: (start: any) => boolean, why?: (start: any) => ?string }} [opts] the new character's
-   *   race (systems/races.js key) - its homeland's start chosen first; `open` - whether the host can stand a start (the
-   *   Bay's always); `why` - the host's word for a start it shuts (AUDIT STARTS W2: the open zone online), else the page's
+   * @param {{ race?: ?string, open?: (start: any) => boolean }} [opts] the new character's race (systems/races.js key) -
+   *   its homeland's start chosen first; `open` - whether the host can stand a start (the Bay's always)
    */
-  constructor(onAnswer, { race = null, open = () => true, why = () => null } = {}) {
+  constructor(onAnswer, { race = null, open = () => true } = {}) {
     this._onAnswer = onAnswer;
     /** Read ONCE, when the question is built (ui/levelingChoice.js's law: the words never change under the player). */
     const home = homelandStart(race);
@@ -180,7 +179,7 @@ export class StartChoiceScreen {
           ...startWords(start),
           homeland: start === home,
           locked: shut,
-          lockNote: shut ? (why(start) ?? START_CHOICE_TEXT.shut) : null,
+          lockNote: shut ? START_CHOICE_TEXT.shut : null,
         });
       }),
     );

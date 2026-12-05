@@ -138,7 +138,7 @@ function placesHost({ charted = [], found = [] } = {}) {
   const env = {
     etherSea: true, inEther: ES.inEther, etherPlaceIsle, locationIndex: new Map(), captainLedger: ledger, hasDiscoveredLocationId: (id) => discovered.has(id),
     etherTemplateOf, _etherTemplates: { towns: [TOWN], havens: [TOWN], ruins: [RUIN] }, synthesizeEtherLocation, ETHER_REGION, REGION_NAMES, ETHER_REGION_NAME, getWorldClimateSettings,
-    wildHallAt: () => false, wildActiveNow: () => null, wildHallStand: () => null, spawnedHallMapId: () => 0, maps,
+    maps,
     travelLocationSummaryAt: () => null, mapDict: new Map(), travelCheckDiscovered: () => false,
     provinceQuestPlaces: null, pendingSummary: () => null, onTheBay: inBay,   // BAY-LEFT-MAPS: the arm past the Bay's reads (none here: the isles' arm answers first)
   };

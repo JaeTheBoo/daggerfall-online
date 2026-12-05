@@ -77,7 +77,7 @@ export const GRANT_CHAMPION_TRAITS = 5;
  *    loose   - a loose stand (a summons, a squad, a naval muster, a raider, Wabbajack's change): MUSTER_MAX's twelve.
  *    site    - a World of Daggerfall marker's arms, the rite's faithful: the rite's Summoner and its eight.
  *    managed - the deep's foes and the Living World's (their spawner owns their life): the hideout's eight.
- *    giant   - a Greater Giant's call: GREATER_GIANT_CALL's ten.
+ *    giant   - a Greater Giant's call, ten (an older client's: no client stands one now).
  *    rev     - a revenant standing (its band rides as `band`).
  *    quest   - a shared quest's foe: one a stand.
  *    ally    - a companion, a shipmate, an allied summons (allies fight foes, never the reader): never against the ceiling.

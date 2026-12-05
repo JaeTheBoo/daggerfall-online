@@ -1,11 +1,10 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// ZONE-SAFE (2026-10-25) - THE STREETS OF A SETTLEMENT ARE PEACE (bible/11-Multiplayer/Wild-Zone.md section 26).
+// ZONE-SAFE - THE STREETS OF A SETTLEMENT ARE PEACE (bible/11-Multiplayer/Wild-Zone.md).
 //
-// The owner: "Btw with the pvp changes. All cities should be considered safe zones" - and, asked which places, "Every
-// settlement". In the open zone (Cyrodiil, and the open sea past Veilhaven's peace) no player's blow or spell lands on
-// one who stands in the streets of a city, a town or a village, and none struck from there lands on anyone. The open
-// country, the roads, the dungeons and the zone's halls are the zone's as they were.
+// Every settlement is a safe zone (the owner). In the open zone (the open sea past Veilhaven's peace) no player's blow or
+// spell lands on one who stands in the streets of a city, a town or a village, and none struck from there lands on
+// anyone. The open country and the dungeons are the zone's as they were.
 //
 // IN A SETTLEMENT, ONE LAW, HERE: Daggerfall Unity's own location test over the place a point stands on - the location
 // its map pixel stands (the index the world host keeps: the Bay's rows, and past the Bay TESA's places as their pixels
@@ -17,10 +16,9 @@
 // THE KINDS ARE THE THREE DFU NAMES TOWNS (DFRegion.LocationTypes TownCity, TownHamlet, TownVillage). A DEPARTURE FROM
 // DFU's IsPlayerInTown (PlayerGPS.cs:504-527), which counts four more for its rest and its watch - HomeFarms, HomeWealthy,
 // Tavern, ReligionTemple (systems/nearbyObjects.js TOWN_LOCATION_TYPES): a farmstead, a manor, a roadside inn and a
-// temple each stand alone in the open country: Cyrodiil's countryside rolls them beside its hamlets and villages
-// (world/tamrielCountry.js COUNTRY_TYPES), as the Bay's MAPS.BSA holds 5,929 of them against 3,444 settlements - counted
-// as towns they would stand a refuge on every road of the zone. They are DFU's towns still: the zone's watch answers a blow struck at one (ZONE-WATCH, scenes/world.js
-// zoneWatchCall). A dungeon, a graveyard, a coven, a cult's shrine and a poor home are neither.
+// temple each stand alone in the open country, as the Bay's MAPS.BSA holds 5,929 of them against 3,444 settlements -
+// counted as towns they would stand a refuge on every road. They are DFU's towns still: the zone's watch answers a blow
+// struck at one (ZONE-WATCH, scenes/world.js zoneWatchCall). A dungeon, a graveyard, a coven, a cult's shrine and a poor home are neither.
 //
 // WHO SAYS IT: each client of itself and of the bodies it sees. My word on the zone to the relay's referee is 2 in a
 // settlement's streets (scenes/world.js wildCan -> setWildZone; 0 to a relay before world283), so the referee
@@ -31,7 +29,6 @@
 import { t } from '../textManager.js';
 import { LOCATION_TYPES } from '../../formats/mapsFile.js';
 import { worldCoordToMapPixel, locationWorldRect, isInLocationRect } from '../../world/streamingWorld.js';
-import { wildInside } from './wildZone.js';   // WILD-CITY-PORT: the zone's own pixels
 
 /** The settlements' kinds: a city, a town, a village (MapsFile LocationTypes 0-2). */
 export const SETTLEMENT_TYPES = Object.freeze(new Set([LOCATION_TYPES.TownCity, LOCATION_TYPES.TownHamlet, LOCATION_TYPES.TownVillage]));
@@ -52,36 +49,20 @@ export function settledAt(p, index) {
   return !!index && landsSettled(p, (x, y) => index.get(`${x},${y}`));
 }
 
-/**
- * WILD-CITY-PORT (2026-10-28, the owner: "Even with the open pvp, players should be able to teleport in and out of the
- * cities"): MAY A TELEPORT PASS THE ZONE. Each end is outside `mask` or a settlement's: where it lands (`landing`, AUDIT
- * TAMRIEL-WIDE E1), else the place `locAt` stands on its pixel; where I stand, `feet` in its streets or a building of it.
- * @param {any} mask @param {{ x: number, y: number }|null} from @param {{ x: number, y: number }|null} to @param {ArrayLike<number>|null} feet
- * @param {string|undefined} mode @param {{ get(key: string): any }} index @param {(px: number, py: number) => any} locAt @param {ArrayLike<number>|null} [landing] @returns {boolean}
- */
-export function zonePortFree(mask, from, to, feet, mode, index, locAt, landing = undefined) {
-  const inZone = (at) => !!at && wildInside(mask, at.x, at.y);
-  const here = !inZone(from) || (feet ? settledAt(feet, index) : mode === 'interior' && isSettlement(locAt(from.x, from.y)));
-  return here && (!inZone(to) || (landing !== undefined ? landsSettled(landing, locAt) : isSettlement(locAt(to.x, to.y))));
-}
-
-/** AUDIT TAMRIEL-WIDE E1: does a teleport's exact landing `p` (settledAt's frame) stand in a settlement's streets - the
- *  place `locAt` stands on its pixel, built or not. A Recall's anchor, a leader's feet and a ship's deck land where they
- *  are, not at the city; the pixel alone let a Mark beside a village's walls land in the zone's open country. A landing
- *  of null is no street. @param {ArrayLike<number>|null} p @param {(px: number, py: number) => any} locAt */
+/** Does the world-frame point `p` (settledAt's frame) stand in a settlement's streets - the place `locAt` stands on its
+ *  pixel, built or not. A point of null is no street. @param {ArrayLike<number>|null} p
+ *  @param {(px: number, py: number) => any} locAt */
 export function landsSettled(p, locAt) {
   if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[2])) return false;
   const px = worldCoordToMapPixel(p[0], p[2]);
   const loc = locAt(px.x, px.y);
   return isSettlement(loc) && isInLocationRect(p[0], p[2], locationWorldRect(loc, px.x, px.y));
 }
-/** ZONE-BANK (FIELD BUGS 2026-10-30b; the owner: banks "Work in settlements"): does a bank serve here - outside the open
- *  zone, or in a building of a settlement (the place `locAt` stands on `px`, its door's pixel). PVPDUNGEONS shut them
- *  all, the Imperial City's too. @param {boolean} inZone @param {{ x: number, y: number }} px
+
+/** ZONE-BANK (the owner: banks "Work in settlements"): does a bank serve here - outside the open zone, or in a building
+ *  of a settlement (the place `locAt` stands on `px`, its door's pixel). @param {boolean} inZone @param {{ x: number, y: number }} px
  *  @param {(px: number, py: number) => any} locAt */
 export const zoneBankOpen = (inZone, px, locAt) => !inZone || isSettlement(locAt(px.x, px.y));
-/** A Recall anchor's landing (teleportAnchor.js makeAnchor: natives on x and z), or a leader's feet - settledAt's frame. */
-export const teleportLanding = (a) => (a && Number.isFinite(a.nativeX) ? [a.nativeX, 0, a.nativeZ] : a && Number.isFinite(a.x) ? [a.x, a.y ?? 0, a.z] : undefined);
 
 // ── the frame's word: am I in the streets of one now ──
 let _safe = false;

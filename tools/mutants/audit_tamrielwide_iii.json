@@ -72,21 +72,11 @@
   {
     "name": "AUDIT-TW-III-T8-the-sea-again",
     "file": "src/ui/levelUp/pvp30Ask.js",
-    "old": "    'At level {n}, other players can attack and kill you in the PvP zones (Cyrodiil, the open {word} Ocean), even with your PvP flag off.',",
-    "new": "    'At level {n}, other players can attack and kill you in the PvP zones (Cyrodiil and the sea), even with your PvP flag off.',",
+    "old": "    'At level {n}, other players can attack and kill you in the PvP zone (the open {word} Ocean), even with your PvP flag off.',",
+    "new": "    'At level {n}, other players can attack and kill you in the PvP zone (the sea), even with your PvP flag off.',",
     "tests": [
       "test/world/worldWide/audit_tamrielwide_iii.test.js"
     ],
     "note": "The warning names every sea again."
-  },
-  {
-    "name": "AUDIT-TW-III-F3-the-note-promises-the-zone",
-    "file": "src/systems/features.js",
-    "old": "fast travel reaches them, except into or out of Cyrodiil online.",
-    "new": "fast travel reaches them.",
-    "tests": [
-      "test/world/worldWide/audit_tamrielwide_iii.test.js"
-    ],
-    "note": "The map's note promises fast travel into Cyrodiil online again."
   }
 ]

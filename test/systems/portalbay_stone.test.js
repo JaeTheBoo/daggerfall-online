@@ -1,9 +1,8 @@
 // PORTAL-BAY (2026-10-26, bible/06-Systems/Portal-Stone.md PORTAL-BAY; the owner, playing the branch: "attempting to
 // teleport anywhere outside the bay with the portal stone leads to a black screen and a prompt telling you cannot
-// travel", and "it wasnt letting the user teleport to a city either"). A TELEPORT IS NO JOURNEY: AUDIT TESA II P4 put
-// TESA-NO-FAST's journey law (systems/travel/pastBayTravel.js pastBayJourney) at the gate every journey passes
-// (scenes/world.js wildTravelGate), and the guild's teleport (teleportTo), the stone's step into it and Recall passed it
-// too - the stone spent at the pick, the screen blacked at the step, then "No road the Bay knows leads there". These pins
+// travel", and "it wasnt letting the user teleport to a city either"). A TELEPORT IS NO JOURNEY: the guild's teleport
+// (teleportTo), the stone's step into it and Recall ask the Veil's law, and all but the stone the open sea's - no
+// journey's law, so no stone is spent at the pick and no screen blacked at the step for a refusal. These pins
 // run the stone's whole road with the host's own code: the held map's press on a city past the Bay (ui/heldMap.js
 // _pickAt, in teleport mode), the stone's door, pick and step (scenes/portalStoneHost.js, the module the world host
 // wires), the portals' step (scenes/portalGates.js), and world.js's own teleportTo, its gates and Recall, cut whole and
@@ -19,17 +18,15 @@ import { hudFade } from '../../src/ui/fadeLayer.js';
 import { playerEntity } from '../../src/characters/playerEntity.js';
 import { portalStones } from '../../src/systems/gate/gateSpoils.js';
 import { PORTAL_TEXT, PORTAL_HOLD_TEXT } from '../../src/systems/portalStone.js';
-import { pastBayJourney, teleportJourney } from '../../src/systems/travel/pastBayTravel.js';
-import { wildJourney, wildInside, buildWildMask, WILD_NAME } from '../../src/systems/wild/wildZone.js';
-import { zonePortFree, teleportLanding } from '../../src/systems/wild/zoneSafe.js';   // WILD-CITY-PORT
-import { inEther } from '../../src/world/ethericSea.js';
+import { etherWildRingAt, ETHER_WILD_TEXT } from '../../src/systems/wild/etherWild.js';   // the open sea's teleport law, the world's own
+import { inEther, veilhaven } from '../../src/world/ethericSea.js';
 import { inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { REPOSITION } from '../../src/systems/ship.js';
 import { teleportPlan } from '../../src/systems/teleportAnchor.js';
 import { HeldMapWindow } from '../../src/ui/heldMap.js';
 import { tamrielInkFor } from '../../src/ui/tamrielInk.js';
-import { setCapitalsStanding, capitalOnPixel, synthesizeCapitalLocation } from '../../src/world/tamrielCapitals.js';
-import { locationWorldRect, mapPixelToWorldCoords } from '../../src/world/streamingWorld.js';   // WILD-CITY-PORT: a slice's streets
+import { setCapitalsStanding } from '../../src/world/tamrielCapitals.js';
+import { mapPixelToWorldCoords } from '../../src/world/streamingWorld.js';   // an anchor's feet inside its pixel
 import { _resetForTests } from '../../src/systems/uiPrefs.js';
 import { portalLandAt } from '../../src/systems/travel/pastBayTravel.js';   // PORTAL-ANYWHERE
 import { floorLanding, heldInSolid, openGroundNear, safeGroundAt, safeGroundNear, levelGroundAt, LANDING_LEVEL_REACH, LANDING_STEEP } from '../../src/player/enterExit.js';
@@ -102,9 +99,9 @@ function worldHost(o = {}) {
   const scope = {
     townTalk: { say: (l) => said.push(l), showOverlay: (w) => { scope.overlay = w; } },
     hudFade, console: { warn: () => {}, error: () => {} },
-    etherSea: false, inEther, pastBayJourney, teleportJourney, wildJourney, wildInside, WILD_NAME, ETHER_WILD_TEXT: { teleport: () => 'the sea' },
-    TEST_GODMODE: false, staffPowers: () => ({}), online: { wildOk: false }, wildMapMask: () => null, etherWildRingAt: () => 0,
-    playerEntity: { wildTravelAt: null, anchorPosition: null }, legacyGold: () => 0, deductGoldPieces() {}, WILD_TEXT: { travelPaid: () => '' },
+    etherSea: false, inEther, ETHER_WILD_TEXT, etherWildRingAt,
+    TEST_GODMODE: false, staffPowers: () => ({}), online: { wildOk: false },
+    playerEntity: { anchorPosition: null },
     here: { x: 300, y: 300 }, busy: false, _teleporting: false, _recalling: false,
     modes: { forceExitToExterior() {}, mode: 'exterior', insideContext: () => ({ insideBuilding: false, insideDungeon: false, buildingKey: 0 }) },
     REPOSITION, weatherOverride: true, surfacePlayer() {}, getLocalizedLocationName: (_id, n) => n,
@@ -112,18 +109,13 @@ function worldHost(o = {}) {
     _teleportToPixel: async (px, py, localPos = null, opts = {}) => { jumps.push({ px, py, reposition: opts.reposition ?? null, black: hudFade.backgroundColor[3] }); if (scope.stopAfterJump) throw new Error('stop'); },
     arenaBouts: { holds: () => false }, ARENA_TEXT: { refuse: { travel: 'arena' } }, madeRuleHere: () => null, madeSay() {}, teleportPlan,
     routByJump() {}, cacheExteriorScene() {}, _wodInside: false,
-    // WILD-CITY-PORT (systems/wild/zoneSafe.js zonePortFree): where I stand and the place a pixel stands - none by default
-    zonePortFree, teleportLanding, campToWire: (p) => p, player: { feetAt: () => [0, 0, 0] }, locationIndex: new Map(), _locationToBuild: () => null,
     ...o,
   };
-  scope.wildOutdoors = () => (scope.modes?.mode ?? 'exterior') === 'exterior';
   scope.playerTravelPixel = () => scope.here;
   scope.worldMoveBusy = () => scope.busy;
   for (const [head, end, name] of [
     ['const veilRefused = (to = null) => {', '\n  };\n', 'veilRefused'],
-    ['const wildTeleportRefused = (to = null, landing = undefined) => {', '\n  };\n', 'wildTeleportRefused'],
-    ['const wildTravelGate = (to, spoken = 0, law = pastBayJourney) => {', '\n  };\n', 'wildTravelGate'],
-    ['const wildTravelPaid = (j) => {', '\n  };\n', 'wildTravelPaid'],
+    ['const wildTeleportRefused = (to = null) => {', '\n  };\n', 'wildTeleportRefused'],
     ['  async function teleportTo(pick, { zoneFree = false } = {}) {', '\n  }\n', 'teleportTo'],   // PIN MOVED (AUDIT TAMRIEL-WIDE III F1): a caller's own zone verdict
     ['  async function recallToAnchor() {', '\n  }\n', 'recallToAnchor'],
   ]) scope[name] = mount(scope, cut(W_SRC, head, end), name);
@@ -140,8 +132,7 @@ function stoneHost(W, o = {}) {
     playerTravelPixel: () => W.scope.here, teleportTo: (p, o) => W.scope.teleportTo(p, o), townTalk: W.scope.townTalk, walkMode: true,
     worldMoveBusy: () => W.scope.busy, _foesFullAt: 0, inSiegeRoom: () => false, playerSpawned: true, travelOptions: null, travelView: { state: 'off' },
     get _teleporting() { return W.scope._teleporting; },
-    veilRefused: (to) => W.scope.veilRefused(to), wildTeleportRefused: (to) => W.scope.wildTeleportRefused(to),
-    wildTravelGate: (...a) => W.scope.wildTravelGate(...a),
+    veilRefused: (to) => W.scope.veilRefused(to),   // the Veil's gate alone, as world.js hands it: a stone asks no other
     buildTravelMapWindow: (deps) => heldMap(deps),
     ...o,
   };
@@ -205,47 +196,20 @@ test('PORTAL-BAY a Portal Stone to EVERY city past the Bay the stone\'s map offe
       win.dispose?.();
     }
   } finally { blacks.restore(); }
-  // PIN MOVED (TRAVEL-EVERYWHERE, TESA-NO-FAST retired): the same gate under its default law lets a journey past the Bay go
-  const W = worldHost();
-  assert.deepEqual(W.scope.wildTravelGate(cities[0].pixel), { ok: true, fee: 0 }, 'a journey (fast travel, a carriage\'s, a party\'s) past the Bay goes, as on the Bay');
-  assert.equal(W.said.length, 0, 'nothing said');
-  assert.equal(W.scope.wildTravelGate(cities[0].pixel, 0, teleportJourney).ok, true, 'a teleport too');
 });
 
-test('PORTAL-BAY a refused step is refused BEFORE the black, said, and the screen never blacked; an arrival that does not come lifts the black; PVP-PORTAL: online the zone\'s land is a stone\'s end - the pick spends, the step arrives (mutants: the step\'s gate after the black; the arrival\'s answer unread; teleportTo\'s answer; the stone asking the zone again)', async () => {
+test('PORTAL-BAY a refused step is refused BEFORE the black, said, and the screen never blacked; an arrival that does not come lifts the black; online the guild\'s teleport reaches Cyrodiil and is refused onto or off the open sea (mutants: the step\'s gate after the black; the arrival\'s answer unread; teleportTo\'s answer; the stone asking the zone again)', async () => {
   skin('enhanced');
   globalThis.document = fakeDocument();
   setCapitalsStanding(true);
   hudFade.hasTarget = true; hudFade.allowFade = true;
   const imperial = capitalsPastBay().find((c) => c.name === 'Imperial City');
-  const zone = buildWildMask({ width: 100, height: 100, ox: imperial.pixel.x - 50, oy: imperial.pixel.y - 50, inZone: () => true });
   const blacks = countBlacks();
   try {
-    // PVP-PORTAL: online, a pixel of the zone no settlement stands on (the
-    // harness stands none) - the pick spends one stone and opens the portal, the step arrives under the black
-    let W = worldHost({ online: { wildOk: true }, wildMapMask: () => zone });
-    let s = stoneHost(W);
-    const pack = [portalStones(2)];
-    playerEntity.health = 50;
-    assert.equal(s.stone.openPortalStone(pack[0], pack), true);
-    let win = W.scope.overlay;
-    hudFade.clearFade(); blacks.n = 0;
-    pressAt(win, imperial.x, imperial.y);
-    win._confirmTeleport(true);
-    closeMap(win);
-    assert.deepEqual([W.said.at(-1), pack[0].stackCount, s.host.portalGates.mine()?.dest.name, blacks.n], [PORTAL_TEXT.opened(imperial.name), 1, imperial.name, 0], 'the zone\'s land picked: one stone, a portal, no black');
-    win.dispose?.();
-    W = worldHost({ online: { wildOk: true }, wildMapMask: () => zone });
-    s = stoneHost(W);
-    s.host.portalGates.open([0, 0, 2], { pixel: imperial.pixel, name: imperial.name });
-    hudFade.clearFade(); blacks.n = 0; W.said.length = 0;
-    s.walkIn();
-    await settle();
-    assert.deepEqual([W.said, blacks.n, W.jumps.length], [[`You arrive at ${imperial.name}.`], 1, 1], 'the step into the zone arrives');
-    // the Veil's, the same: the step asks the teleport's whole gate before the black
-    W = worldHost({ etherSea: true });
+    // the Veil's: the step asks the teleport's whole gate before the black
+    let W = worldHost({ etherSea: true });
     W.scope.here = { x: 300, y: 300 };
-    s = stoneHost(W);
+    let s = stoneHost(W);
     const veil = { x: 1, y: 1 };
     s.host.portalGates.open([0, 0, 2], { pixel: veil, name: 'Veilhaven' });
     W.scope.inEther = (x, y) => x === veil.x && y === veil.y;
@@ -270,10 +234,23 @@ test('PORTAL-BAY a refused step is refused BEFORE the black, said, and the scree
     W.scope._teleporting = true;
     assert.equal(await W.scope.teleportTo({ pixel: imperial.pixel, name: imperial.name }), false, 'a teleport under way');
     W.scope._teleporting = false;
-    W = worldHost({ online: { wildOk: true }, wildMapMask: () => zone });
-    assert.equal(await W.scope.teleportTo({ pixel: imperial.pixel, name: imperial.name }), false, 'into the zone');
     W = worldHost();
     assert.equal(await W.scope.teleportTo({ pixel: imperial.pixel, name: imperial.name }), true, 'arrived');
+    // online, with the sea standing: Cyrodiil is no zone - reached as any province; the open sea past Veilhaven's peace is
+    // the zone, and no teleport goes onto it or off it (both ends past the Veil, so the Veil's law lets it be)
+    const vh = veilhaven(), peace = { x: vh.px, y: vh.py }, openSea = { x: vh.px - 100, y: vh.py };
+    assert.deepEqual([etherWildRingAt(peace.x, peace.y), etherWildRingAt(openSea.x, openSea.y) > 0], [0, true], 'Veilhaven\'s peace, and the open sea west of her');
+    const online = (here) => worldHost({ online: { wildOk: true }, etherSea: true, here });
+    W = online({ x: 300, y: 300 });
+    assert.equal(await W.scope.teleportTo({ pixel: imperial.pixel, name: imperial.name }), true, 'into Cyrodiil, online');
+    assert.deepEqual(W.said, [`You arrive at ${imperial.name}.`], 'nothing refused');
+    for (const [from, to, why] of [[peace, openSea, 'onto the open sea'], [openSea, peace, 'off the open sea']]) {
+      W = online({ ...from });
+      assert.equal(await W.scope.teleportTo({ pixel: to, name: 'There' }), false, why);
+      assert.deepEqual([W.said, W.jumps], [[ETHER_WILD_TEXT.teleport()], []], `${why}: said, nothing rebuilt`);
+    }
+    W = online({ ...peace });
+    assert.equal(await W.scope.teleportTo({ pixel: openSea, name: 'There' }, { zoneFree: true }), true, 'a stone\'s step (zoneFree) is the Veil\'s alone');
   } finally { blacks.restore(); }
 });
 
@@ -285,105 +262,31 @@ test('PORTAL-BAY Recall is a teleport too: an anchor set past the Bay is reached
   W.scope.playerEntity.anchorPosition = anchorAt(solitude);
   await W.scope.recallToAnchor().catch(() => {});
   assert.deepEqual(W.jumps.map((j) => [j.px, j.py]), [[solitude.x, solitude.y]], 'the anchor past the Bay reached');
-  const zone = buildWildMask({ width: 100, height: 100, ox: solitude.x - 50, oy: solitude.y - 50, inZone: () => true });
-  const Z = worldHost({ stopAfterJump: true, online: { wildOk: true }, wildMapMask: () => zone });
-  Z.scope.playerEntity.anchorPosition = anchorAt(solitude);
+  // online, with the sea standing: an anchor on Cyrodiil's land is reached (no zone there); one on the open sea past
+  // Veilhaven's peace, cast from her peace, is the zone's to refuse
+  const online = (here) => worldHost({ stopAfterJump: true, online: { wildOk: true }, etherSea: true, here });
+  const cyrodiil = { x: 2359, y: 890 };
+  const C = online({ x: 300, y: 300 });
+  C.scope.playerEntity.anchorPosition = anchorAt(cyrodiil);
+  await C.scope.recallToAnchor().catch(() => {});
+  assert.deepEqual([C.jumps.map((j) => [j.px, j.py]), C.said], [[[cyrodiil.x, cyrodiil.y]], []], 'an anchor in Cyrodiil reached, online');
+  const vh = veilhaven(), openSea = { x: vh.px - 100, y: vh.py };
+  const Z = online({ x: vh.px, y: vh.py });
+  Z.scope.playerEntity.anchorPosition = anchorAt(openSea);
   await Z.scope.recallToAnchor().catch(() => {});
-  assert.deepEqual([Z.jumps, Z.said], [[], [`In ${WILD_NAME} you can teleport only to or from a city, town or village. Walk or ride its roads.`]], 'the zone\'s own law stands');
+  assert.deepEqual([Z.jumps, Z.said], [[], [ETHER_WILD_TEXT.teleport()]], 'the zone\'s own law stands');
 });
 
-// WILD-CITY-PORT: the Imperial City's slices as the world host stands them (the producer's: synthesizeCapitalLocation -
-// test/world/icgrand_lod.test.js's fixture), each a TownCity with its exterior
-const IC_FH = { rmbBlock: { fldHeader: { numBlockDataRecords: 1, buildingDataList: [{ buildingType: 9, factionId: 0, quality: 5 }] } } };
-const IC_BASE = { name: 'B', regionIndex: 1, regionName: 'R', politic: 129, climate: {}, hasDungeon: false, mapTableData: { mapId: 9, locationType: 0 }, exterior: { exteriorData: { blockNames: ['X'], width: 1, height: 1 }, buildings: [] } };
-const IC_NAMES = new Map(['GENR', 'ARMR', 'ALCH', 'GEMS', 'BOOK', 'PAWN', 'BANK', 'TVRN', 'RESI', 'FIGH', 'TEMP', 'LIBR', 'THIE', 'MAGE'].map((k) => [k, [`${k}AA00.RMB`]]));
-const capitalSliceAt = (x, y) => { const on = capitalOnPixel(x, y); return on ? synthesizeCapitalLocation(on, { base: IC_BASE, names: IC_NAMES, blockOf: (n) => (n.startsWith('TES') ? null : IC_FH), px: x, py: y }) : null; };
-
-test('WILD-CITY-PORT: online, every teleport goes into and out of the zone at a settlement - the guild\'s, Recall, a stone\'s door, pick and step - over the Imperial City\'s own slices, and asks no zone fare; the zone\'s other land, and a dungeon under the city, still refused to the guild\'s and Recall - a stone\'s door anywhere (PVP-PORTAL) (mutants: the city end refused; the end I stand at refused; a dungeon free; the old law; the teleport the journey\'s)', async () => {
-  skin('enhanced');
-  globalThis.document = fakeDocument();
-  setCapitalsStanding(true);
-  hudFade.hasTarget = true; hudFade.allowFade = true;
-  const imperial = capitalsPastBay().find((c) => c.name === 'Imperial City');
-  const zone = buildWildMask({ width: 100, height: 100, ox: imperial.pixel.x - 50, oy: imperial.pixel.y - 50, inZone: () => true });
-  const ZONE = `In ${WILD_NAME} you can teleport only to or from a city, town or village. Walk or ride its roads.`;
-  const ic = imperial.pixel, slice = { x: ic.x + 3, y: ic.y - 2 }, bare = { x: ic.x + 40, y: ic.y }, bay = { x: 300, y: 300 };
-  assert.ok(capitalSliceAt(slice.x, slice.y) && !capitalSliceAt(bare.x, bare.y), 'a slice of the city, and the zone\'s land past it');
-  const online = (o = {}) => worldHost({ online: { wildOk: true }, wildMapMask: () => zone, _locationToBuild: capitalSliceAt, ...o });
-  // THE GUILD'S (teleportTo): from the Bay into the city - arrived; onto the zone's land - refused, said
-  let W = online();
-  assert.equal(await W.scope.teleportTo({ pixel: ic, name: imperial.name }), true, 'into the Imperial City');
-  assert.deepEqual(W.jumps.map((j) => [j.px, j.py]), [[ic.x, ic.y]]);
-  W = online();
-  assert.equal(await W.scope.teleportTo({ pixel: bare, name: 'Cyrodiil' }), false, 'onto the zone\'s land');
-  assert.equal(W.said.at(-1), ZONE);
-  // out of the city from a building of it (its Mages Guild: the guild's teleport is asked indoors) - arrived; and from one
-  // slice to another, inside the zone, no fare (the zone's journeys ask one; this purse holds none)
-  for (const to of [bay, slice]) {
-    W = online({ here: { ...ic } });
-    W.scope.modes.mode = 'interior';
-    assert.equal(await W.scope.teleportTo({ pixel: to, name: 'There' }), true, `from the city's guild hall to ${to.x},${to.y}`);
-    assert.deepEqual(W.said, ['You arrive at There.'], 'arrived, nothing refused and no fare said');
-  }
-  // under the city a dungeon is the zone's: refused
-  W = online({ here: { ...ic } });
-  W.scope.modes.mode = 'dungeon';
-  assert.equal(await W.scope.teleportTo({ pixel: bay, name: 'Wayrest' }), false, 'from a dungeon under the city');
-  assert.equal(W.said.at(-1), ZONE);
-  // RECALL: an anchor in the city reached; one on the zone's land refused
-  // AUDIT TAMRIEL-WIDE E1 (PIN MOVED): the anchor makeAnchor mints - its feet inside its pixel, where a teleport now lands
-  const anchorAt = (pixel) => { const o = mapPixelToWorldCoords(pixel.x, pixel.y); return { worldContext: 0, pixel, nativeX: o.x + 16384, nativeZ: o.z + 16384, y: 2, yaw: 0, pitch: 0, insideBuilding: false, insideDungeon: false, buildingKey: 0 }; };
-  for (const [pixel, reached] of [[slice, true], [bare, false]]) {
-    W = online({ stopAfterJump: true });
-    W.scope.playerEntity.anchorPosition = anchorAt(pixel);
-    await W.scope.recallToAnchor().catch(() => {});
-    assert.deepEqual(W.jumps.map((j) => [j.px, j.py]), reached ? [[pixel.x, pixel.y]] : [], `Recall to ${pixel.x},${pixel.y}`);
-  }
-  // AUDIT TAMRIEL-WIDE E1: the Mark's own point, not its pixel - a village on the zone's land, its streets reached, two
-  // blocks past its walls (the open country, on its pixel) refused
-  const village = { name: 'V', mapTableData: { mapId: 5, locationType: 2 }, exterior: { exteriorData: { blockNames: ['A', 'B', 'C', 'D'], width: 2, height: 2 } } };
-  const vr = locationWorldRect(village, bare.x, bare.y);
-  for (const [nativeX, reached] of [[(vr.minX + vr.maxX) / 2, true], [vr.maxX + 2 * 4096, false]]) {
-    W = online({ stopAfterJump: true, _locationToBuild: (x, y) => (x === bare.x && y === bare.y ? village : capitalSliceAt(x, y)) });
-    W.scope.playerEntity.anchorPosition = { ...anchorAt(bare), nativeX, nativeZ: (vr.minZ + vr.maxZ) / 2 };
-    await W.scope.recallToAnchor().catch(() => {});
-    assert.deepEqual(W.jumps.map((j) => [j.px, j.py]), reached ? [[bare.x, bare.y]] : [], reached ? 'a Mark in the village\'s streets' : 'a Mark past its walls');
-  }
-  // A STONE: its door in the city's streets (outdoors, settledAt's frame) opens; PVP-PORTAL: in the open country past it too - the zone's law is not a stone's
-  const loc = capitalSliceAt(ic.x, ic.y), r = locationWorldRect(loc, ic.x, ic.y);
-  const street = [(r.minX + r.maxX) / 2, 0, (r.minZ + r.maxZ) / 2], country = [r.maxX + 40 * 4096, 0, (r.minZ + r.maxZ) / 2];
-  for (const [feet, where] of [[street, 'in the city\'s streets'], [country, 'in the open country']]) {
-    W = online({ here: { ...ic }, player: { feetAt: () => feet }, locationIndex: new Map([[`${ic.x},${ic.y}`, loc]]) });
-    const { stone } = stoneHost(W);
-    const pack = [portalStones(2)];
-    playerEntity.health = 50;
-    assert.equal(stone.openPortalStone(pack[0], pack), true, `the door, ${where}`);
-    W.scope.overlay.dispose?.();
-  }
-  // its pick into the city, from the Bay: one stone spent, the portal torn open; the step arrives
-  W = online();
-  const s = stoneHost(W);
-  const pack = [portalStones(2)];
-  assert.equal(s.stone.openPortalStone(pack[0], pack), true);
-  const win = W.scope.overlay;
-  win.deps.onTeleport({ pixel: ic, name: imperial.name });
-  closeMap(win);
-  assert.deepEqual([pack[0].stackCount, s.host.portalGates.mine()?.dest.name], [1, imperial.name], 'the pick: a stone spent, the portal to the city');
-  s.walkIn();
-  await settle();
-  assert.deepEqual(W.jumps.map((j) => [j.px, j.py]), [[ic.x, ic.y]], 'the step: arrived');
-  win.dispose?.();
-});
-
-test('PORTAL-BAY the wiring: the world host constructs the stone\'s host where its code stood (HOST-SPLIT), handing it the world\'s own teleport and the teleport\'s gates live; its portals step into that host\'s arrival; teleportTo and Recall ask the gate under the teleport\'s law, a journey under its own (mutant: the gate unhanded)', () => {
+test('PORTAL-BAY the wiring: the world host constructs the stone\'s host where its code stood (HOST-SPLIT), handing it the world\'s own teleport and the Veil\'s gate live; its portals step into that host\'s arrival; teleportTo and Recall ask the open sea\'s law and the Veil\'s, a journey neither (mutant: the gate unhanded)', () => {
   const wiring = cut(W_SRC, 'const { openPortalStone, portalArrive, portalHoldNow, openToSpot } = createPortalStoneHost({',   /* PIN MOVED (PORTAL-BOOK): and the kept door's opener */ '\n  });\n');
   assert.match(wiring, /\bteleportTo, townTalk,/, 'the world\'s own teleportTo, by value (a function declaration)');
-  for (const name of ['_teleporting', 'veilRefused', 'wildTravelGate']) assert.match(wiring, new RegExp(`get ${name}\\(\\) \\{ return ${name}; \\}`), `${name} read live`);   // PIN MOVED (PVP-PORTAL): the zone's gate, wildTeleportRefused, is no longer the stone's
+  for (const name of ['_teleporting', 'veilRefused']) assert.match(wiring, new RegExp(`get ${name}\\(\\) \\{ return ${name}; \\}`), `${name} read live`);
+  assert.doesNotMatch(wiring, /wildTeleportRefused/, 'the open sea\'s teleport law is not the stone\'s');
   assert.match(W_SRC, /onEnter: \(g\) => portalArrive\(g\),/, 'a portal\'s step is the stone host\'s arrival');
   assert.match(W_SRC, /openPortal: \(item, list\) => \(isPortalBook\(item\) \? portalBook\.open\(\) : openPortalStone\(item, list\)\),/, 'the pack\'s door');   // PIN MOVED (PORTAL-BOOK): a book opens its window
-  assert.match(cut(W_SRC, '  async function teleportTo(pick, { zoneFree = false } = {}) {', '\n  }\n'), /const wildTrip = wildTravelGate\(pick\.pixel, 0, teleportJourney\);/);
-  assert.match(cut(W_SRC, '  async function recallToAnchor() {', '\n  }\n'), /: wildTravelGate\(plan\.anchor\.pixel, 0, teleportJourney\);/);
-  assert.match(W_SRC, /const wildTrip = wildTravelGate\(pick\.pixel, computed\?\.piecesCost \?\? 0\);/, 'fast travel: the journey\'s law');
+  assert.match(cut(W_SRC, '  async function teleportTo(pick, { zoneFree = false } = {}) {', '\n  }\n'), /if \(\(!zoneFree && wildTeleportRefused\(pick\.pixel\)\) \|\| veilRefused\(pick\.pixel\)\) return false;/);
+  assert.match(cut(W_SRC, '  async function recallToAnchor() {', '\n  }\n'), /if \(plan\.kind !== 'same-interior' && \(wildTeleportRefused\(plan\.anchor\?\.pixel \?\? null\) \|\| veilRefused\(plan\.anchor\?\.pixel \?\? null\)\)\) return;/);
+  assert.match(W_SRC, /const fare = await journeyFares\.ask\(pick, opts\);/, 'fast travel: the fare alone, no zone gate before it');
 });
 
 // ── PORTAL-ANYWHERE (2026-10-26; the owner, asked whether the stone should reach any point past the Bay: "Anywhere on land") ──
@@ -392,7 +295,7 @@ test('PORTAL-BAY the wiring: the world host constructs the stone\'s host where i
 const LAND = [{ x: 1734, y: -545, name: 'Skyrim' }, { x: 2359, y: 890, name: 'Imperial Province' }, { x: -223, y: 2006, name: 'Sumurset Isle' }];
 const SEA = { x: 240, y: 2006 };
 
-test('PORTAL-ANYWHERE the stone\'s map picks ANY land past the Bay, named by its province, and the portal goes there through the host\'s own road - the step, the world\'s teleportTo, the rebuild at that pixel under the black, "You arrive at"; the sea picks nothing and spends nothing; the guild\'s teleport map and the travel map pick no bare land; a quest\'s place past the Bay is a portal\'s end (PIN MOVED, TRAVEL-EVERYWHERE: on every teleport map, as a Bay place is); the hover points at it; online the zone\'s land a stone\'s end too (PVP-PORTAL) (mutants: the law\'s sea; the press\'s land unread; the guild\'s map given it; the stone\'s map not asking; the hover; the quest place)', async () => {
+test('PORTAL-ANYWHERE the stone\'s map picks ANY land past the Bay, named by its province, and the portal goes there through the host\'s own road - the step, the world\'s teleportTo, the rebuild at that pixel under the black, "You arrive at"; the sea picks nothing and spends nothing; the guild\'s teleport map and the travel map pick no bare land; a quest\'s place past the Bay is a portal\'s end (PIN MOVED, TRAVEL-EVERYWHERE: on every teleport map, as a Bay place is); the hover points at it; online Cyrodiil\'s land a stone\'s end too (mutants: the law\'s sea; the press\'s land unread; the guild\'s map given it; the stone\'s map not asking; the hover; the quest place)', async () => {
   skin('enhanced');
   globalThis.document = fakeDocument();
   setCapitalsStanding(true);
@@ -460,10 +363,10 @@ test('PORTAL-ANYWHERE the stone\'s map picks ANY land past the Bay, named by its
   assert.equal(guildMap._questPlace(haunt).portal, true, 'the guild\'s: the quest\'s place, as a Bay place');
   assert.equal(guildMap._pastBayPick(LAND[0].x, LAND[0].y, 'x').portal, false, 'the guild\'s: no bare land');
   stoneMap.dispose?.(); guildMap.dispose?.();
-  // PVP-PORTAL: online, the zone's land a stone's end too - picked, one stone spent, the portal named by its province
+  // online, with the sea standing, Cyrodiil's land a stone's end too - picked, one stone spent, the portal named by its
+  // province (Cyrodiil is no zone)
   const imperial = LAND[1];
-  const zone = buildWildMask({ width: 100, height: 100, ox: imperial.x - 50, oy: imperial.y - 50, inZone: () => true });
-  const W = worldHost({ online: { wildOk: true }, wildMapMask: () => zone });
+  const W = worldHost({ online: { wildOk: true }, etherSea: true });
   const { host, stone } = stoneHost(W);
   const pack = [portalStones(2)];
   stone.openPortalStone(pack[0], pack);
@@ -471,7 +374,7 @@ test('PORTAL-ANYWHERE the stone\'s map picks ANY land past the Bay, named by its
   pressAt(win, imperial.x + 0.5, imperial.y + 0.5);
   win._confirmTeleport(true);
   closeMap(win);
-  assert.deepEqual([W.said.at(-1), pack[0].stackCount, host.portalGates.mine()?.dest.name], [PORTAL_TEXT.opened(imperial.name), 1, imperial.name], 'the zone\'s land: picked');
+  assert.deepEqual([W.said.at(-1), pack[0].stackCount, host.portalGates.mine()?.dest.name], [PORTAL_TEXT.opened(imperial.name), 1, imperial.name], 'Cyrodiil\'s land: picked');
   win.dispose?.();
 });
 

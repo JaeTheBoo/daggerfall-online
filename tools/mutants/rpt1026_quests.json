@@ -193,46 +193,6 @@
     "note": "The No cleared before its letter is back in the pack: asked again with nothing to tote."
   },
   {
-    "name": "RPT1026-QUESTS-QUEST-ZONE-seal-unread",
-    "file": "src/systems/quest/place.js",
-    "old": "      if (sealed?.(regionData.mapTable[i])) continue;",
-    "new": "",
-    "tests": [
-      "test/systems/quest/rpt1026_quests.test.js"
-    ],
-    "note": "Online a quest draws a dungeon the open zone seals."
-  },
-  {
-    "name": "RPT1026-QUESTS-QUEST-ZONE-seal-not-passed",
-    "file": "src/systems/quest/place.js",
-    "old": "this._collectDungeonIndicesOfType(regionData, dungeonTypeIndex, false, this._zoneSeal(world));",
-    "new": "this._collectDungeonIndicesOfType(regionData, dungeonTypeIndex);",
-    "tests": [
-      "test/systems/quest/rpt1026_quests.test.js"
-    ],
-    "note": "The draw is handed no seal."
-  },
-  {
-    "name": "RPT1026-QUESTS-QUEST-ZONE-offline-too",
-    "file": "src/systems/quest/place.js",
-    "old": "    if (!this.parentQuest?.hooks?.sharedClock?.()) return null;\n",
-    "new": "",
-    "tests": [
-      "test/systems/quest/rpt1026_quests.test.js"
-    ],
-    "note": "Offline, where the zone is no law, the seal takes DFU's dungeons away."
-  },
-  {
-    "name": "RPT1026-QUESTS-QUEST-ZONE-reseat-unwidened",
-    "file": "src/systems/quest/place.js",
-    "old": "if (!isMainStoryDungeon(sd.mapId) && !(row && this._zoneSeal(world)?.(row))) return false;",
-    "new": "if (!isMainStoryDungeon(sd.mapId)) return false;",
-    "tests": [
-      "test/systems/quest/rpt1026_quests.test.js"
-    ],
-    "note": "A save whose dungeon the zone seals keeps it."
-  },
-  {
     "name": "RPT1026-QUESTS-ARENA-ORDER-guard-dropped",
     "file": "src/scenes/arena/arenaOnline.js",
     "old": "    if (claims.ladderKept?.()) {\n      void claims.flush();\n      return { ok: false, text: O.stillRecording };\n    }\n    const next = nextLadderBout(L);",

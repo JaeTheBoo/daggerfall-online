@@ -49,7 +49,7 @@ export const theatreOfRegion = (r) =>
         : -1;
 /** Is region `r` a province's past the Bay? @param {number} r */
 export const isProvinceRegion = (r) => theatreOfRegion(r) > 0;
-/** Cyrodiil's region (WW-C: the open zone). */
+/** Cyrodiil's region, the last of the provinces'. */
 export const CYRODIIL_REGION = BAY_REGION_COUNT + PROVINCE_REGION_NAMES.length - 1;
 
 /** All region names (index = region index): the Bay's 62, then the provinces' (WW-R). */

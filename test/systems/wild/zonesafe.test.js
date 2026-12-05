@@ -19,7 +19,6 @@ import { newWildRef, wildZone, wildBlow, wildKin, WILD_GRACE } from '../../../sr
 import { SIEGE_UNITS_PER_M } from '../../../src/net/siege/siegeRef.js';
 import { statusTip } from '../../../src/ui/hud/statusTips.js';
 import { activeSpellIcons, setZoneEntity } from '../../../src/ui/hud/hudActiveSpells.js';
-import { buildZoneLegend, ZONE_RULES } from '../../../src/ui/wild/wildZoneMap.js';
 import { hostText } from '../../hostText.mjs';
 import * as tm from '../../../src/systems/textManager.js';
 import { peaceFor, streetsStrike } from '../../../src/systems/wild/villainHunt.js';
@@ -196,7 +195,7 @@ test('ZONE-SAFE THE TOWN WATCH NARROWED (scenes/world.js zoneWatchCall): no blow
   assert.match(W, /guardScale: \(\) => \(wildHere\(\) \? ZONE_WATCH_SCALE : 1\),/, 'the zone\'s watch stands ten times as strong, whatever the crime');
 });
 
-test('ZONE-SAFE THE WORDS (zoneSafe.js zoneSafeFrame, ZONE_SAFE_TEXT; the frame, the HUD\'s zone tile and tip, the classic row, the zone map\'s laws and the world map\'s key): into the streets in the zone, their peace said; out of them still in the zone, its end; leaving the zone from the streets, nothing of its own; a building keeps the word; the tile says Safe zone there; every word through the text core (mutants: the leave said outside the zone; a building a crossing; the tile\'s word unread; the tip\'s line unread; the legend\'s law unread; the frame\'s streets unread)', () => {
+test('ZONE-SAFE THE WORDS (zoneSafe.js zoneSafeFrame, ZONE_SAFE_TEXT; the frame, the HUD\'s zone tile and tip, the classic row): into the streets in the zone, their peace said; out of them still in the zone, its end; leaving the zone from the streets, nothing of its own; a building keeps the word; the tile says Safe zone there; every word through the text core (mutants: the leave said outside the zone; a building a crossing; the tile\'s word unread; the tip\'s line unread; the frame\'s streets unread)', () => {
   const said = [];
   const say = (l) => said.push(l);
   zoneSafeFrame(true, false, say);
@@ -248,15 +247,6 @@ test('ZONE-SAFE THE WORDS (zoneSafe.js zoneSafeFrame, ZONE_SAFE_TEXT; the frame,
   assert.equal(statusTip({ key: 'wild', name: tile().name }, me).title, ZONE_SAFE_TEXT.chip);
   assert.ok(statusTip({ key: 'wild', name: tile().name }, me).lines.includes(ZONE_SAFE_TEXT.enter));
   assert.equal(activeSpellIcons(me).other[0].displayName, ZONE_SAFE_TEXT.chip, 'and the classic row');
-  // the zone map's laws, beside the first; the world map's key
-  const doc = { createElement: () => { const e = { children: [], style: {}, className: '', textContent: '', append: (...c) => e.children.push(...c), addEventListener: () => {} }; return e; }, createTextNode: (s) => ({ textContent: s }) };
-  const legend = buildZoneLegend(/** @type {any} */ (doc));
-  const find = (e, cls) => (e.className?.split(' ').includes(cls) ? e : e.children?.map((c) => find(c, cls)).find(Boolean));
-  const laws = find(legend, 'hmwild-rules').children.map((c) => c.textContent);   // PIN MOVED (the merge with AUDIT TESA II M5: Cyrodiil's travel law among the laws)
-  assert.deepEqual([laws[0], laws[1]], [ZONE_RULES[0], ZONE_SAFE_TEXT.rule], 'the settlements\' peace beside the first law');
-  assert.deepEqual(laws.filter((l) => l !== ZONE_SAFE_TEXT.rule && ZONE_RULES.includes(l)), [...ZONE_RULES], 'every other law, in its order');
-  assert.equal(laws.length, ZONE_RULES.length + 2, 'the zone\'s laws, the peace and the travel law');
-  assert.match(rd('src/ui/heldMap.js'), /item\.title = this\._zoneLaws\(\) \? `\$\{WILD_TEXT\.chipTip\} \$\{ZONE_SAFE_TEXT\.rule\}` : ZONE_MAP_TEXT\.chipTipOffline\(\);/);   // PIN MOVED (the merge with AUDIT TESA II M5: online alone)
   // in the player's language
   tm.patchLocaleTable('de', 'Port_Strings', tm.loadStringTableCsv(rd('locales/de/Port_Strings.csv')));
   try {

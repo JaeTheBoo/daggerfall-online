@@ -19,14 +19,17 @@ import { CHAMPION_HEALTH, CHAMPION_TRAITS, CHAMPION_MIN_LEVEL, applyChampion, _r
 import { REVENANT_HEALTH_PER_RANK, REVENANT_MAX_RANK, applyRevenant } from '../../src/systems/revenant/revenant.js';
 import { FESTER, WRATH_MAX } from '../../src/systems/revenant/revenantFeud.js';
 import { DREAD } from '../../src/systems/revenant/revenantUnquiet.js';
-import { WILD_FOE_HEALTH_MULT, WILD_RING_LOOT, WILD_RINGS, WILD_GIANT_HEALTH_MULT, WILD_GIANT, ZONE_WATCH_SCALE, applyWildFoe } from '../../src/systems/wild/wildZone.js';
+import { WILD_FOE_HEALTH_MULT, WILD_RING_LOOT, WILD_RINGS, ZONE_WATCH_SCALE, applyWildFoe } from '../../src/systems/wild/wildZone.js';
 import { RITE_SUMMONER_HEALTH } from '../../src/net/gate/gateRite.js';
 import { STAR_FOE_HEALTH } from '../../src/net/starfall/starfallLaw.js';
-import { KNIGHT_CITY_WATCH } from '../../src/characters/mobile/mobileTypes.js';
+import { KNIGHT_CITY_WATCH, MOBILE_TYPES } from '../../src/characters/mobile/mobileTypes.js';
 import { HERO_THREAT, heroThreat } from '../../src/systems/heroThreat.js';
 import { progressionScaling, foeShare, wildernessShare, placeVeteran, wildernessThreat, DUNGEON_SHARE, EFFECTIVE_SKILL_MAX, SKILL_SOFT_CAP } from '../../src/systems/skillSoftcap.js';
 import { setPref, _resetForTests } from '../../src/systems/uiPrefs.js';
 
+/** An older client's Greater Giant (`gg`): ten times its health after the zone's. No client stands one now; the bound
+ *  still reads its record. */
+const GREATER_GIANT_HEALTH = 10;
 const ladder = () => { _resetForTests(); setPref('lootRarity', true); _resetStreetChampionsForTests(); };
 const MONSTERS = [...FOE_BOUND_ROWS.keys()];
 const isClass = (t) => t >= 128;
@@ -43,7 +46,7 @@ test('FOE-BOUNDS EACH MULTIPLIER IS ITS HOME\'S: the class roll, the elite, the 
   assert.deepEqual([FOE_BOUND.classHpPerLevel, FOE_BOUND.elite, FOE_BOUND.superFoe, FOE_BOUND.champion, FOE_BOUND.championMinLevel], [HP_MAX, ELITE_FOE_HEALTH_MULT, SUPER_HEALTH_SCALE, CHAMPION_HEALTH, CHAMPION_MIN_LEVEL]);
   assert.deepEqual(FOE_BOUND.championTraits, CHAMPION_TRAITS.map((t) => t.health ?? 1));
   assert.deepEqual([FOE_BOUND.revenantPerRank, FOE_BOUND.revenantRankMax, FOE_BOUND.festerHealth, FOE_BOUND.wrathMax, FOE_BOUND.dread], [REVENANT_HEALTH_PER_RANK, REVENANT_MAX_RANK, FESTER.HEALTH, WRATH_MAX, DREAD.HEALTH]);
-  assert.deepEqual([FOE_BOUND.wild, FOE_BOUND.wildRingTop, FOE_BOUND.giant, FOE_BOUND.giantType, FOE_BOUND.zoneWatch], [WILD_FOE_HEALTH_MULT, WILD_RING_LOOT[WILD_RINGS - 1], WILD_GIANT_HEALTH_MULT, WILD_GIANT, ZONE_WATCH_SCALE]);
+  assert.deepEqual([FOE_BOUND.wild, FOE_BOUND.wildRingTop, FOE_BOUND.giant, FOE_BOUND.giantType, FOE_BOUND.zoneWatch], [WILD_FOE_HEALTH_MULT, WILD_RING_LOOT[WILD_RINGS - 1], GREATER_GIANT_HEALTH, MOBILE_TYPES.Giant, ZONE_WATCH_SCALE]);
   assert.deepEqual([FOE_BOUND.rite, FOE_BOUND.star, FOE_BOUND.watch], [RITE_SUMMONER_HEALTH, STAR_FOE_HEALTH, KNIGHT_CITY_WATCH]);
   assert.deepEqual(FOE_BOUND.hero, { level: { from: HERO_THREAT.level.from, to: HERO_THREAT.level.to, health: HERO_THREAT.level.health }, renown: { from: HERO_THREAT.renown.from, to: HERO_THREAT.renown.to, health: HERO_THREAT.renown.health } });
   assert.equal(FOE_HERO_HEALTH_MAX, heroThreat(1000, 1000).health, 'the hero at its worst');
@@ -91,11 +94,11 @@ test('FOE-BOUNDS THE STREET\'S BOUND IS ITS BUILDERS\' WORST, EXACTLY: every mon
       assert.deepEqual(foeStatsRefusal({ ...r, k: e.maxHealth + 1 }, o), { t, k: e.maxHealth + 1, mx: e.maxHealth }, 'one more is refused');
     }
   }
-  // the Greater Giant: x10 after the zone (exteriorFoes.js spawnFoe's own line)
-  const g = entityOf(WILD_GIANT, null);
+  // an older client's Greater Giant: x10 after the zone
+  const g = entityOf(MOBILE_TYPES.Giant, null);
   promoteEliteFoe(g); night(g); applyWildFoe(g, { ring: WILD_RINGS });
-  const gg = Math.max(1, Math.round(g.maxHealth * WILD_GIANT_HEALTH_MULT));
-  assert.equal(foeHealthBound({ t: WILD_GIANT, z: 1, gg: 0 }, { camp: false }), gg);   // STAR-TUNE: a giant stands in no camp (unknown, a camp's coven's x2 is its worst)
+  const gg = Math.max(1, Math.round(g.maxHealth * GREATER_GIANT_HEALTH));
+  assert.equal(foeHealthBound({ t: MOBILE_TYPES.Giant, z: 1, gg: 0 }, { camp: false }), gg);   // STAR-TUNE: a giant stands in no camp (unknown, a camp's coven's x2 is its worst)
   // the City Watch: its class roll and the open zone's x10 (scenes/cityGuards.js) - under its encounter's chain
   const w = entityOf(KNIGHT_CITY_WATCH, 40);
   assert.ok(foeHealthBound({ t: KNIGHT_CITY_WATCH, l: 40 }, { wild: true, camp: false }) >= Math.round(w.maxHealth * ZONE_WATCH_SCALE));

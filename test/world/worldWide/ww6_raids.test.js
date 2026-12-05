@@ -2,7 +2,7 @@
 // addressed. No exceptions."): THE RAIDS PAST THE BAY, AND A STAFF TOWN EVENT WITH THEM.
 //
 // Held here: the law (every region a key names, a province's town by its own index, the world's pixel in the tuple, the
-// side of the Bay's edge, a lane a theatre and the open zone's shut); the Bay's lane to the byte against the old law
+// side of the Bay's edge, a lane a theatre, Cyrodiil's among them); the Bay's lane to the byte against the old law
 // written out (its generator, its roll, its slots, its records); a lane's parties pinned to its province's own fauna
 // (TESA-BIOME's rosters); a lane's slots its roll's own; a lane's towns off the world's registry by area; the client's
 // day with the lanes past the Bay - rolled for the Bay's day, kept by key and tuple, gone with the registry's places, told
@@ -19,14 +19,13 @@ import { join } from 'node:path';
 
 import {
   RAID_KEY_RE, RAID_SIG_RE, raidSig, raidLaneOfRegion, raidLaneOfKey, raidLaneOpen, RAID_LANES_BEYOND, RAID_REGION_COUNT,
-  RAID_BAY_REGIONS, RAID_LANES, RAID_ZONE_LANE, RAID_PIXEL_BOUND, raidSideOk, raidWordSane, raidDayRandom, rollRaidTowns,
+  RAID_BAY_REGIONS, RAID_LANES, RAID_PIXEL_BOUND, raidSideOk, raidWordSane, raidDayRandom, rollRaidTowns,
   raidDaySlots, raidOnSlot, raidsPerDay, raidLaneCount, RAID_SLOTS_MAX, RAID_LANE_PARTIES, raidLaneParties, raidLedgerId,
   RAID_DAY_MINUTES, RAID_START_LAST, RAID_TYPES, RAID_TARGET_MIN, RAID_TARGET_MAX, RAID_LANE_SALT,
 } from '../../../src/net/raid/raidLaw.js';
 import { readRaidReceipt } from '../../../src/net/raid/raidReceipt.js';
-import { REGION_NAMES, BAY_REGION_COUNT, regionOfTheatre, theatreOfRegion } from '../../../src/formats/mapsTables.js';
+import { REGION_NAMES, BAY_REGION_COUNT, CYRODIIL_REGION, regionOfTheatre, theatreOfRegion } from '../../../src/formats/mapsTables.js';
 import { THEATRE_COUNT, areaAt } from '../../../src/world/worldWide/worldGrid.js';
-import { WILD_REGION } from '../../../src/systems/wild/wildZone.js';
 import {
   WORLD_PIXEL_BOUND, validRaidIn, validRaidOut, parseClient, worldRoom, relaySupportsRaidWorld, RAID_WORLD_RELAY_MIN, RELAY_VERSION,
   PIXEL_UNITS, wallMsForClassicMinutes, raidLedgerKey,
@@ -74,7 +73,7 @@ setTamrielTrace(null); setTamrielFit(null);   // the authored shape and fit: no 
 const at = (name) => { const c = CITIES.find((x) => x.name === name); const [x, y] = pictureToBay(c.at[0], c.at[1]).map(Math.floor); return { x, y }; };
 
 const D = 600;   // the raids' day
-/** PIN MOVED: FRONTS - day 600 is Morrowind's and Summerset's turn; Skyrim's raids are read on its next, 601. */
+/** PIN MOVED: FRONTS - day 600 is Hammerfell's and Valenwood's turn; Skyrim's raids are read on its next, 602. */
 const SKY = frontNextDay(D, 3);
 const T = LOCATION_TYPES;
 /** A province's towns as TESA's providers register them (world/pastBayRows.js): an Arena place by its own id and index. */
@@ -102,7 +101,7 @@ function skyrim() {
 
 // ═══ THE LAW ════════════════════════════════════════════════════════════════════════════════════
 
-test('WW6 the law: a raid\'s key names every region of the world - a Bay region with its MAPS.BSA location as it always was, a province\'s past the Bay with its town\'s own index, negative - its tuple the world\'s pixel, its lane its theatre, the open zone\'s shut, and a word on the wrong side of the Bay\'s edge no honest machine\'s (mutants: the region bound left at 99; a province\'s key with a Bay location; a Bay key with a negative one; the signature\'s Bay pixel; a lane off by one; the zone open; the side unread)', () => {
+test('WW6 the law: a raid\'s key names every region of the world - a Bay region with its MAPS.BSA location as it always was, a province\'s past the Bay with its town\'s own index, negative - its tuple the world\'s pixel, its lane its theatre, Cyrodiil\'s open as every province\'s, and a word on the wrong side of the Bay\'s edge no honest machine\'s (mutants: the region bound left at 99; a province\'s key with a Bay location; a Bay key with a negative one; the signature\'s Bay pixel; a lane off by one; Cyrodiil shut; the side unread)', () => {
   for (const ok of ['3:7:600', '0:0:0', '61:9999:9999999', '10:100:1', '59:1:1', '60:2:2']) assert.ok(RAID_KEY_RE.test(ok), ok);
   for (const bad of ['3:07:600', '03:7:600', '3:7:0600', '00:1:1', '3:7:', '3:7:12345678', '100:1:1']) assert.equal(RAID_KEY_RE.test(bad), false, bad);
   for (const ok of ['62:-1000000:600', '64:-1000124:600', '69:-41000006:1', '70:-41009984:600', '66:-99999999:9999999']) assert.ok(RAID_KEY_RE.test(ok), ok);
@@ -111,14 +110,14 @@ test('WW6 the law: a raid\'s key names every region of the world - a Bay region 
   assert.equal(RAID_REGION_COUNT, REGION_NAMES.length);
   assert.equal(RAID_BAY_REGIONS, BAY_REGION_COUNT);
   assert.equal(RAID_LANES, THEATRE_COUNT);
-  assert.equal(RAID_ZONE_LANE, theatreOfRegion(WILD_REGION), 'the open zone\'s lane is Cyrodiil\'s');
+  assert.deepEqual([CYRODIIL_REGION, theatreOfRegion(CYRODIIL_REGION)], [70, 9], 'Cyrodiil\'s region 70, its lane 9');
   assert.equal(RAID_PIXEL_BOUND, WORLD_PIXEL_BOUND);
   // the lanes: a Bay region the Bay's 0, a province its theatre, past the 71 none
   assert.deepEqual(Array.from({ length: 72 }, (_, r) => raidLaneOfRegion(r)), [...Array(62).fill(0), 1, 2, 3, 4, 5, 6, 7, 8, 9, -1]);
   for (let t = 1; t < THEATRE_COUNT; t++) assert.equal(raidLaneOfRegion(regionOfTheatre(t)), t, PROVINCE_OF_ID[t]);
   assert.deepEqual([raidLaneOfRegion(-1), raidLaneOfRegion(1.5), raidLaneOfRegion('3')], [-1, -1, -1]);
-  assert.deepEqual(RAID_LANES_BEYOND, [1, 2, 3, 4, 5, 6, 7, 8], 'every province but the open zone');
-  assert.deepEqual([raidLaneOpen(0), raidLaneOpen(8), raidLaneOpen(9), raidLaneOpen(10), raidLaneOpen(-1)], [true, true, false, false, false]);
+  assert.deepEqual(RAID_LANES_BEYOND, [1, 2, 3, 4, 5, 6, 7, 8, 9], 'every province, Cyrodiil\'s among them');
+  assert.deepEqual([raidLaneOpen(0), raidLaneOpen(8), raidLaneOpen(9), raidLaneOpen(10), raidLaneOpen(-1)], [true, true, true, false, false]);
   assert.deepEqual([raidLaneOfKey('64:-1000124:600'), raidLaneOfKey('3:7:600'), raidLaneOfKey('70:-41000000:1'), raidLaneOfKey('junk')], [3, 0, 9, -1]);
   // the tuple on the world's grid
   assert.ok(RAID_SIG_RE.test(raidSig({ st: 864587, tg: 15, ty: 1, px: 2425, py: -430 })));
@@ -131,10 +130,10 @@ test('WW6 the law: a raid\'s key names every region of the world - a Bay region 
   assert.deepEqual([
     raidSideOk(w('3:7:600', 999, 499)), raidSideOk(w('3:7:600', 0, 0)), raidSideOk(w('3:7:600', 1000, 0)), raidSideOk(w('3:7:600', 0, -1)),
     raidSideOk(w('64:-1000124:600', 2425, 270)), raidSideOk(w('64:-1000124:600', 500, 200)), raidSideOk(w('64:-1000124:600', -5, 200)),
-    raidSideOk(w('70:-41000000:600', 1500, 800)), raidSideOk(w('64:-1000124:600', 8192, 0)), raidSideOk(w('junk', 1, 1)),
-  ], [true, true, false, false, true, false, true, false, false, false]);
+    raidSideOk(w('70:-41000000:600', 1500, 800)), raidSideOk(w('70:-41000000:600', 500, 200)), raidSideOk(w('64:-1000124:600', 8192, 0)), raidSideOk(w('junk', 1, 1)),
+  ], [true, true, false, false, true, false, true, true, false, false, false]);
   const sane = { key: `64:-1000124:${D}`, st: D * RAID_DAY_MINUTES + 600, px: 2425, py: 270 };
-  assert.deepEqual([raidWordSane(sane), raidWordSane({ ...sane, px: 400 }), raidWordSane({ ...sane, key: `70:-41000000:${D}` }), raidWordSane({ ...sane, key: `3:7:${D}` })], [true, false, false, false]);
+  assert.deepEqual([raidWordSane(sane), raidWordSane({ ...sane, px: 400 }), raidWordSane({ ...sane, key: `70:-41000000:${D}` }), raidWordSane({ ...sane, key: `70:-41000000:${D}`, px: 400 }), raidWordSane({ ...sane, key: `3:7:${D}` })], [true, false, true, false, false]);
 });
 
 // ═══ THE BAY'S LANE, TO THE BYTE ═════════════════════════════════════════════════════════════════
@@ -184,24 +183,26 @@ test('WW6 THE BAY\'S LANE IS THE LAW BEFORE IT, to the byte: its generator world
 
 // ═══ THE LANES ═══════════════════════════════════════════════════════════════════════════════════
 
-test('WW6 a lane\'s parties are its province\'s OWN FAUNA\'s - the mod\'s three whose kinds TESA-BIOME\'s rosters (by day, by night, its towns\') name there: no orc war band raids Black Marsh (its Recorded choice 4), Orsinium\'s High Rock and Malabal Tor\'s Valenwood stand orcs, the open zone none; the Bay\'s three as ever (mutants: a party a province\'s fauna never stands; the Bay\'s narrowed)', () => {
+test('WW6 a lane\'s parties are its province\'s OWN FAUNA\'s - the mod\'s three whose kinds TESA-BIOME\'s rosters (by day, by night, its towns\') name there: no orc war band raids Black Marsh (its Recorded choice 4), Orsinium\'s High Rock and Malabal Tor\'s Valenwood stand orcs, Cyrodiil knights and bandits; the Bay\'s three as ever (mutants: a party a province\'s fauna never stands; the Bay\'s narrowed; Cyrodiil\'s none)', () => {
   const kinds = { 0: [M.Knight], 1: [M.Rogue, M.Thief, M.Burglar], 2: [M.Orc, M.OrcSergeant, M.OrcWarlord, M.OrcShaman] };
   const derived = PROVINCE_OF_ID && Array.from({ length: RAID_LANES - 1 }, (_, i) => {
     const prov = PROVINCE_OF_ID[i + 1];
     const ids = new Set();
     for (const b of BIOMES.filter((x) => x.province === prov)) for (const e of [...(ROSTERS[b.key]?.day ?? []), ...(ROSTERS[b.key]?.night ?? [])]) ids.add(e[0]);
     for (const e of TOWN_ROSTERS[prov] ?? []) ids.add(e[0]);
-    return i + 1 === RAID_ZONE_LANE ? [] : [0, 1, 2].filter((p) => kinds[p].some((k) => ids.has(k)));
+    return [0, 1, 2].filter((p) => kinds[p].some((k) => ids.has(k)));
   });
   assert.deepEqual(RAID_LANE_PARTIES.slice(1), derived, 'each province\'s own');
-  assert.deepEqual(RAID_LANE_PARTIES, [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], []]);
+  assert.deepEqual(RAID_LANE_PARTIES, [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], [0, 1]]);
+  assert.equal(PROVINCE_OF_ID[9], 'Imperial');
+  assert.deepEqual(raidLaneParties(9), [0, 1], 'Cyrodiil: knights and bandits');
   assert.equal(PROVINCE_OF_ID[8], 'BlackMarsh');
   assert.equal(raidLaneParties(8).includes(2), false, 'Black Marsh stands no orc');
   assert.deepEqual(raidLaneParties(0), [0, 1, 2]);
   assert.deepEqual(raidLaneParties(99), [], 'no lane, no party');
 });
 
-test('WW6 a lane\'s day: its own generator (the Bay\'s untouched), its raids each on its own slots and never the Bay\'s, its parties its province\'s, its pace half a raid an area to the relay\'s slots; the open zone\'s lane draws no slot (mutants: the lanes one generator; a lane read against the Bay\'s slots; the pace uncapped)', () => {
+test('WW6 a lane\'s day: its own generator (the Bay\'s untouched), its raids each on its own slots and never the Bay\'s, its parties its province\'s, its pace half a raid an area to the relay\'s slots; Cyrodiil\'s lane as every province\'s (mutants: the lanes one generator; a lane read against the Bay\'s slots; the pace uncapped)', () => {
   const groups = Array.from({ length: 30 }, (_, a) => ({ region: 64, area: 1000 + a, towns: [{ index: -(1000000 + a), name: `S${a}`, px: 1300 + a * 10, py: -100 }] }));
   const seen = new Set();
   for (let lane = 0; lane < RAID_LANES; lane++) { const r = raidDayRandom(D, lane); const first = [r(), r(), r()].join(','); assert.ok(!seen.has(first), `lane ${lane} its own`); seen.add(first); }
@@ -227,15 +228,14 @@ test('WW6 a lane\'s day: its own generator (the Bay\'s untouched), its raids eac
       }
       assert.ok(raids.filter((r) => raidOnSlot({ st: r.startMinute, tg: r.attackAmount, ty: r.type }, raidDaySlots(day))).length < raids.length, 'the Bay\'s slots are not its');
     }
-    assert.ok(turns >= 4, `lane ${lane}: a turn each four-day cycle (${turns})`);
+    assert.ok(turns >= 4, `lane ${lane}: two turns each nine-day cycle (${turns})`);
   }
-  assert.equal(raidDaySlots(D, RAID_ZONE_LANE).size, 0, 'the open zone draws none');
   assert.equal(raidDaySlots(D, 99).size, 0);
   assert.equal(raidLaneCount(200), RAID_SLOTS_MAX, 'never past the relay\'s slots');
   assert.deepEqual(rollRaids(D, groups, 3, raidDayRandom(D, 3), raidLaneParties(3)).map((r) => r.area), rollRaidTowns(D, groups, 3, raidDayRandom(D, 3), raidLaneParties(3)).map((r) => r.area), 'each raid keeps its area');
 });
 
-test('WW6 a lane\'s towns off the world\'s registry: its theatre\'s LISTED towns of SelectRaids\' types, a capital one town (its centre), each by its own location index, grouped by AREA ascending and by map id within - never the Bay\'s, never a place with no index of its own, none for the Bay\'s lane or the open zone\'s (mutants: the types unread; a capital\'s street a town; a place with no index kept; the areas unsorted; the Bay\'s lane walked)', () => {
+test('WW6 a lane\'s towns off the world\'s registry: its theatre\'s LISTED towns of SelectRaids\' types, a capital one town (its centre), each by its own location index, grouped by AREA ascending and by map id within - never the Bay\'s, never a place with no index of its own, none for the Bay\'s lane or a lane past the theatres (mutants: the types unread; a capital\'s street a town; a place with no index kept; the areas unsorted; the Bay\'s lane walked)', () => {
   const places = skyrim();
   const g = raidLaneGroups(places, 3, capitalStreet);
   const towns = g.flatMap((x) => x.towns.map((t) => [x.region, x.area, t.index, t.name]));
@@ -257,7 +257,7 @@ test('WW6 a lane\'s towns off the world\'s registry: its theatre\'s LISTED towns
   assert.ok(RAID_TOWN_TYPES.includes(T.TownHamlet) && RAID_TOWN_TYPES.includes(T.TownVillage));
   assert.equal(towns.length, 5, 'no street, no tavern, no place without its own index');
   assert.deepEqual(raidLaneGroups(places, 0, capitalStreet), [], 'the Bay\'s lane is raidRegions\' own');
-  assert.deepEqual(raidLaneGroups(places, RAID_ZONE_LANE, capitalStreet), [], 'the open zone');
+  assert.deepEqual(raidLaneGroups(places, RAID_LANES, capitalStreet), [], 'a lane past the theatres');
   assert.deepEqual(raidLaneGroups(null, 3), []);
   assert.equal(raidLaneGroups(places, 3).flatMap((x) => x.towns).length, 6, 'no street law handed: the street a town of its own');
 });
@@ -400,7 +400,7 @@ async function onTheRelay(fn, raid) {
 const poseOn = (px, py) => ({ x: px * PIXEL_UNITS + 16384, y: 0, z: (499 - py) * PIXEL_UNITS + 16384, yaw: 0, pitch: 0 });
 const wordOf = (r, o = {}) => ({ k: 'w', key: raidKey(r), st: r.startMinute, tg: r.attackAmount, ty: r.type, px: r.px, py: r.py, n: 0, s: 0, ...o });
 
-test('WW6 the relay: a raid past the Bay is kept in its town\'s cell as the Bay\'s is - made from its pixel, counted, cleansed once with a receipt naming the province\'s key; a word on the wrong side of the Bay\'s edge, of the open zone or off its lane\'s slots is no raid; the hub\'s pinned table (MAPS.BSA\'s) the Bay\'s lane\'s alone (mutants: the relay reads a lane against the Bay\'s slots; the hub\'s roll asked of a lane; the side unread)', async () => {
+test('WW6 the relay: a raid past the Bay is kept in its town\'s cell as the Bay\'s is - made from its pixel, counted, cleansed once with a receipt naming the province\'s key; a word on the wrong side of the Bay\'s edge or off its lane\'s slots is no raid; the hub\'s pinned table (MAPS.BSA\'s) the Bay\'s lane\'s alone (mutants: the relay reads a lane against the Bay\'s slots; the hub\'s roll asked of a lane; the side unread)', async () => {
   const places = skyrim();
   const r = raidsForLane(SKY, 3, raidLaneGroups(places, 3, capitalStreet))[0];   // PIN MOVED: FRONTS - Skyrim's turn
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -422,12 +422,12 @@ test('WW6 the relay: a raid past the Bay is kept in its town\'s cell as the Bay\
     const rc = out.find((m) => m.k === 'rc');
     assert.equal(readRaidReceipt(rc.r).w, raidKey(r), 'the receipt names the province\'s key');
     assert.ok(validRaidOut(out.find((m) => m.k === 'cl')), 'the client takes its word back');
-    // the wrong side, the open zone, another lane's slots: no raid (struck, or dropped)
+    // the wrong side of the Bay's edge either way, another lane's slots: no raid (struck, or dropped)
     const junk0 = a.meters.junk ?? 0;
     await quiet(() => cell.raw(a, JSON.stringify({ t: 'raid', ...wordOf(r, { key: `3:7:${SKY}` }) })));
     step(1000);   // the raid frames' own bucket
-    await quiet(() => cell.raw(a, JSON.stringify({ t: 'raid', ...wordOf(r, { key: `70:${r.locationIndex}:${SKY}` }) })));
-    assert.equal((a.meters.junk ?? 0) - junk0, 2, 'a Bay key past the Bay, a raid of the open zone: no honest machine\'s');
+    await quiet(() => cell.raw(a, JSON.stringify({ t: 'raid', ...wordOf(r, { px: 500, py: 200 }) })));
+    assert.equal((a.meters.junk ?? 0) - junk0, 2, 'a Bay key past the Bay, a province\'s key on the Bay\'s map: no honest machine\'s');
     // a tuple the Bay's day drew and the lane's never: on its pixel, in its window - no ledger
     const [st, tg, ty] = [...raidDaySlots(SKY)][0].split('.').map(Number);
     const off = { ...wordOf(r), st, tg, ty };
@@ -449,7 +449,9 @@ test('WW6 the relay: a raid past the Bay is kept in its town\'s cell as the Bay\
     const H = frontNextDay(D, 2);   // PIN MOVED: FRONTS - Hammerfell's slots on its turn, none off it
     assert.ok(raidDaySlots(H, 2).size > 0);
     assert.deepEqual([...edge._raidSlotsOf(H, 2)], [...raidDaySlots(H, 2)], 'not the Bay\'s, read first');
-    assert.equal(edge._raidSlotsOf(D, 2).size, 0, 'off its turn: no slot');
+    let hammerfellOff = D;
+    while (frontStands(hammerfellOff, 2)) hammerfellOff++;
+    assert.equal(edge._raidSlotsOf(hammerfellOff, 2).size, 0, 'off its turn: no slot');
     assert.deepEqual([...edge._raidSlotsOf(D)], [...raidDaySlots(D)]);
   }, r);
   const relay = codeOnly(rd('server/src/index.js'));
@@ -542,7 +544,7 @@ test('WW6 the held map stands a raid past the Bay on the continent\'s sheet (the
 
 // ═══ WITH ARENA2: THE FREEWARE'S REGISTRY WITH TESA'S PLACES ═════════════════════════════════════
 
-test('WW6 with ARENA2: every province\'s lane over the freeware\'s registry with TESA\'s places (the game\'s own templates) - its towns, its areas and its day\'s raids, the open zone none; the Bay\'s roll the old law\'s on the real table; a raid rolled on a Skyrim town, its word through the wire\'s parse and the relay\'s law and its cell; a staff event at Solitude', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('WW6 with ARENA2: every province\'s lane over the freeware\'s registry with TESA\'s places (the game\'s own templates) - its towns, its areas and its day\'s raids, Cyrodiil\'s among them; the Bay\'s roll the old law\'s on the real table; a raid rolled on a Skyrim town, its word through the wire\'s parse and the relay\'s law and its cell; a staff event at Solitude', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   const { DFPalette } = await import('../../../src/formats/dfPalette.js');
   const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
@@ -572,24 +574,24 @@ test('WW6 with ARENA2: every province\'s lane over the freeware\'s registry with
     places.registerLive(PAST_BAY_SOURCE, { stamp: () => [arenaPixels()], rows: () => pastBayPlaceRows({ pixels: arenaPixels(), templateOf: (p) => arenaTemplateOf(aT, p), capitals: true }) });
     // every lane: its towns, its areas, its day's raids (measured on the freeware)
     const lanes = Array.from({ length: RAID_LANES - 1 }, (_, i) => { const g = raidLaneGroups(places, i + 1, capitalStreet); return [PROVINCE_OF_ID[i + 1], g.reduce((s, x) => s + x.towns.length, 0), g.length, raidsForLane(frontNextDay(D, i + 1), i + 1, g).length]; });   // PIN MOVED: FRONTS - a province's day's raids on its turn
-    assert.deepEqual(lanes, [['HighRock', 29, 28, 14], ['Hammerfell', 31, 31, 16], ['Skyrim', 33, 33, 17], ['Morrowind', 31, 31, 16], ['Sumurset', 32, 30, 15], ['Valenwood', 31, 31, 16], ['Elsweyr', 31, 29, 15], ['BlackMarsh', 32, 31, 16], ['Imperial', 0, 0, 0]]);
-    for (let lane = 1; lane < RAID_LANES - 1; lane++) { const off = frontNextDay(D, lane) + 1; assert.equal(frontStands(off, lane), false); assert.equal(raidsForLane(off, lane, raidLaneGroups(places, lane, capitalStreet)).length, 0, `${PROVINCE_OF_ID[lane]}: none off its turn`); }
+    assert.deepEqual(lanes, [['HighRock', 29, 28, 14], ['Hammerfell', 31, 31, 16], ['Skyrim', 33, 33, 17], ['Morrowind', 31, 31, 16], ['Sumurset', 32, 30, 15], ['Valenwood', 31, 31, 16], ['Elsweyr', 31, 29, 15], ['BlackMarsh', 32, 31, 16], ['Imperial', 33, 33, 17]]);
+    for (let lane = 1; lane < RAID_LANES; lane++) { const off = frontNextDay(D, lane) + 1; assert.equal(frontStands(off, lane), false); assert.equal(raidsForLane(off, lane, raidLaneGroups(places, lane, capitalStreet)).length, 0, `${PROVINCE_OF_ID[lane]}: none off its turn`); }
     for (let lane = 1; lane < RAID_LANES; lane++) for (const g of raidLaneGroups(places, lane, capitalStreet)) for (const t of g.towns) assert.ok(raidSideOk({ key: `${g.region}:${t.index}:${D}`, px: t.px, py: t.py }), `${t.name}: its own side`);
     // the Bay's roll on the real table the old law's, to the byte
     assert.deepEqual([bay.length, bay.reduce((s, g) => s + g.towns.length, 0)], [43, 3444]);
     for (let day = D; day < D + 30; day++) assert.deepEqual(rollRaidTowns(day, bay, raidsPerDay(bay.length), raidDayRandom(day)), OLD.roll(day, bay, raidsPerDay(bay.length), OLD.random(day)));
     // a raid on a Skyrim town
-    const r = raidsForLane(SKY, 3, raidLaneGroups(places, 3, capitalStreet))[0];   // PIN MOVED: FRONTS - Skyrim's turn, day 601
-    assert.deepEqual([raidKey(r), r.locationName, r.px, r.py, raidTypeName(r.type), r.startMinute, r.attackAmount], [`64:-1000102:${SKY}`, 'Falkreath', 1829, 139, 'bandits', 866233, 20]);   // was day 600's Torbarke (2425, 270)
+    const r = raidsForLane(SKY, 3, raidLaneGroups(places, 3, capitalStreet))[0];   // PIN MOVED: FRONTS - Skyrim's turn, day 602
+    assert.deepEqual([raidKey(r), r.locationName, r.px, r.py, raidTypeName(r.type), r.startMinute, r.attackAmount], [`64:-1000099:${SKY}`, 'Riften', 2356, 77, 'bandits', 867857, 25]);
     const word = wordOf(r, { n: 3, s: 1 });
     assert.deepEqual(parseClient(JSON.stringify({ t: 'raid', ...word }), { hasHello: true }), { t: 'raid', ...word }, 'the relay\'s parse');
     assert.ok(raidWordSane(word) && raidOnSlot(word, raidDaySlots(SKY, 3)) && !raidOnSlot(word, raidDaySlots(SKY, 0)), 'its lane\'s slots, not the Bay\'s');
-    assert.equal(worldRoom(word.px, word.py), 'world:114,8');
+    assert.equal(worldRoom(word.px, word.py), 'world:147,4');
     await onTheRelay(async ({ world }) => {
       const cell = world.room(worldRoom(r.px, r.py));
       const a = cell.connect(); await quiet(() => cell.hello(a, 'peer-0001', poseOn(r.px, r.py)));
       await quiet(() => cell.raw(a, JSON.stringify({ t: 'raid', ...wordOf(r, { s: 1 }) })));
-      assert.deepEqual(a.sent.filter((m) => m.t === 'raid').at(-1), { t: 'raid', k: 'st', key: raidKey(r), n: 0, tg: r.attackAmount, st: r.startMinute, c: 0, g: raidSig(word) }, 'the relay keeps Falkreath\'s raid');
+      assert.deepEqual(a.sent.filter((m) => m.t === 'raid').at(-1), { t: 'raid', k: 'st', key: raidKey(r), n: 0, tg: r.attackAmount, st: r.startMinute, c: 0, g: raidSig(word) }, 'the relay keeps Riften\'s raid');
     }, r);
     // a staff event at Solitude, as the picker offers it
     const sol = staffPlaces({ getRegion: () => null, getRegionName: (x) => REGION_NAMES[x] ?? '' }, 64, places).list.find((x) => x.name === 'Solitude');

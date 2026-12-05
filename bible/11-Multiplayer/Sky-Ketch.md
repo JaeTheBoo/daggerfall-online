@@ -14,7 +14,8 @@ while it keeps station (`ketchBoards`). Ten hours do not divide the day, so arri
 
 **Stations** (`KT_STATION_CROWNS`, `src/scenes/ketch/ketchStations.js`). One station a province, at its crown capital:
 Daggerfall (High Rock, the Bay's lane 0), Sentinel (Hammerfell), Solitude, Mournhold, Alinor, Falinesti, Torval and
-Helstrom. Cyrodiil, the open zone, has none, and Wayrest keeps none. Each station's voyage comes
+Helstrom. Cyrodiil has none: the Imperial City's slices cover the ground where a station's lift would stand. Wayrest
+keeps none. Each station's voyage comes
 `KT_THEATRE_STAGGER_MS` after the one before, so the eight never arrive together. A Bay station is its city's MAPS.BSA
 row; a station past the Bay is its seat's place among TESA's places (`ketchStationPixel`).
 
@@ -105,7 +106,7 @@ arrived, weighing anchor - each naming its station's city.
 - Platforming, rooms with different encounters, a proper Dwemer boss (the owner).
 - The guns drop here alone, with a Gilded version of each; any gun drop is rare (the owner).
 - Constructs drop Pellets (the owner).
-- One station per province at its crown capital; no site-bound world event in the open zone (the owner).
+- One station per province at its crown capital (the owner).
 - The ship is "it", never "she", wherever a player reads; plain words (the owner).
 - Raise before the fall: a crewmate's Resurrect works aboard inside the down window (the owner).
 - Lore: the Rourken, Volendrung, aetherium and the Numidium are canon; the Mzunthar and its Warden are the port's own.

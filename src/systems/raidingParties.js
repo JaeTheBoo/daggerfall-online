@@ -126,7 +126,6 @@ import { areaAt } from '../world/worldWide/worldGrid.js'; // WW6: the area a rai
 import { readRaidReceipt } from '../net/raid/raidReceipt.js';
 import { worldRoom, isCellRoom } from '../net/wire.js';
 import { worldCoordToMapPixel } from '../world/streamingWorld.js'; // PACK-EVERY: an area event's players, on its pixel
-import { isWildRegion } from './wild/wildZone.js'; // PVPDUNGEONS: no world event in the open zone
 import { noteAct } from './questlines/qlActs.js'; // QL11: the features' acts, heard by the running quests
 import {
   staffRaids,
@@ -1037,7 +1036,7 @@ export function raidFrame(dt = 0) {
     expire(now, home);
     for (const r of state.raids) routRaid(r);
     state.lastSelectedDay = day;
-    state.raids = raidsForDay(day, regions).filter((r) => !isWildRegion(r.regionIndex)); // PVPDUNGEONS (the owner: "Do not spawn world events in the PVP zone!"): every client drops the zone's towns from the day's roll alike
+    state.raids = raidsForDay(day, regions);
     cancelPending();
     scheduleNextSpawn(-1);
     scheduleNextDefender();
@@ -2214,7 +2213,7 @@ export function raidTimerList(relayOf, regionName = () => '', aheadMs = 0) {
           day: next,
           gen,
           on: sharedClockOn(),
-          raids: [...raidsForDay(next, regions).filter((r) => !isWildRegion(r.regionIndex)), ...lanesForDay(next)],
+          raids: [...raidsForDay(next, regions), ...lanesForDay(next)],
         };
     }
     if (_ahead.day === next) out.push(..._ahead.raids.map(row)); // the regions not read yet: asked again next read

@@ -132,8 +132,8 @@
   {
     "name": "PVP-PORTAL-the-stone-asks-the-zone",
     "file": "src/scenes/portalStoneHost.js",
-    "old": "const teleportRefused = (to) => host.veilRefused(to) || ",
-    "new": "const teleportRefused = (to) => host.wildTeleportRefused(to) || host.veilRefused(to) || ",
+    "old": "const teleportRefused = (to) => host.veilRefused(to);",
+    "new": "const teleportRefused = (to) => host.wildTeleportRefused(to) || host.veilRefused(to);",
     "tests": [
       "test/net/pvpflag.test.js",
       "test/systems/portal1_stone.test.js",

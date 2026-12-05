@@ -26,8 +26,8 @@
 // ITS CROWN CAPITAL (the owner's call taken). Each station (KT_THEATRES) is a crown's (KT_STATION_CROWNS) and keeps its
 // own Ketch over the fields outside the crown's seat (KT_STATION_CITIES - net/kingdomLaw.js kingdomSeatName): High Rock's
 // over Daggerfall, the Bay's as she always was; Hammerfell's over Sentinel (those two provinces' crowns are the Bay's -
-// WW7-3); each province's past the Bay with a crown of its own over its seat; Cyrodiil's none (the open zone stands no
-// site-bound world event - the owner's call, the gates' own law). A station's lane is its province's theatre (world/
+// WW7-3); each province's past the Bay with a crown of its own over its seat; Cyrodiil's none - the Imperial City's
+// slices cover the ground east of its middle, where a station's anchor-lift stands. A station's lane is its province's theatre (world/
 // worldWide/worldGrid.js THEATRE_KEYS) - High Rock's the Bay's 0, its numbers the ones they always were. On the same
 // round, each station's voyages KT_THEATRE_STAGGER_MS behind the one before's so they are never two at once, and numbered
 // as the gates number a lane (net/gate/gateLaw.js gateNumber): voyage k of lane t is k + t * KT_THEATRE_SPAN, so no
@@ -61,7 +61,8 @@ export const KT_PHASES = Object.freeze(['away', 'sighted', 'docked', 'departing'
  *  lane its province's theatre (world/worldWide/worldGrid.js THEATRE_KEYS): High Rock's (0 - the Bay's own lane: Daggerfall,
  *  High Rock's crown capital, is where she always kept station), Hammerfell's (2 - Sentinel, its crown capital, the Bay's:
  *  WW7-3), Skyrim's, Morrowind's, Sumurset's, Valenwood's, Elsweyr's and Black Marsh's (3 to 8, each its own crown's).
- *  No station on lane 1 (High Rock past the Bay - High Rock's is Daggerfall's) nor 9 (Cyrodiil, the open zone). */
+ *  No station on lane 1 (High Rock past the Bay - High Rock's is Daggerfall's) nor 9 (Cyrodiil: the Imperial City's
+ *  slices cover its lift's ground). */
 export const KT_STATION_CROWNS = Object.freeze({
   0: 'daggerfall',
   2: 'sentinel',
@@ -135,7 +136,7 @@ export const ketchBoards = (n, now) => {
   return ketchStationOk(ketchTheatreOf(n)) && now >= v.at && now < v.departAt;
 };
 /** Does voyage `n`'s ship still hold its crews at `now` - arrived, and not yet gone? KETCH-EVERYWHERE: and its theatre
- *  keeps a station (the open zone's numbers name no ship). */
+ *  keeps a station (Cyrodiil's numbers name no ship). */
 export const ketchHolds = (n, now) => {
   const v = ketchVoyageOf(n);
   return ketchStationOk(ketchTheatreOf(n)) && now >= v.at && now < v.endAt;

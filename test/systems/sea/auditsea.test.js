@@ -51,7 +51,7 @@ import { BANDS, VEIL_X, LEAGUE_PX, etherBandAt } from '../../../src/world/etheri
 import { legendById } from '../../../src/systems/naval/etherShips.js';
 import { SHIP_STATES } from '../../../src/systems/naval/navalDamage.js';
 import { etherInPeace, etherWildRingAt, etherRisePort, ETHER_PEACE_PX, ETHER_RISE_PX, ETHER_KIND, ETHER_WILD_TEXT } from '../../../src/systems/wild/etherWild.js';
-import { zoneWord, WILD_TEXT } from '../../../src/systems/wild/wildZone.js';
+import { zoneWord } from '../../../src/systems/wild/wildZone.js';
 import { takeWildDeath } from '../../../src/systems/wild/wildDropLaw.js';   // STORE-KEEPS: C4 retired - no death takes the cart
 import { WAGON_MODE } from '../../../src/systems/horse/horseCartLaw.js';
 import { worldCoordToMapPixel } from '../../../src/world/streamingWorld.js';
@@ -861,13 +861,13 @@ test('AUDIT SEA VENTURES C2: Veilhaven\'s peace holds the way home - her own row
   }
 });
 
-test('AUDIT SEA VENTURES C1, C3, C4, C5/F2: the linked bank cabin is a teleport like any - never into, out of or about the open sea, nor across the Veil; a party\'s walk onto the open sea warns as one into the mountains does; a wagon parked on the open sea\'s ground keeps its cargo through a death there, as every wagon does since STORE-KEEPS; a death past the Veil rises at the nearest freeport, however far (mutants: the cabin\'s refusals, the walk, the cart, the rise)', () => {
+test('AUDIT SEA VENTURES C1, C3, C4, C5/F2: the linked bank cabin is a teleport like any - never into, out of or about the open sea, nor across the Veil; a party\'s walk onto the open sea warns, online; a wagon parked on the open sea\'s ground keeps its cargo through a death there, as every wagon does since STORE-KEEPS; a death past the Veil rises at the nearest freeport, however far (mutants: the cabin\'s refusals, the walk, the cart, the rise)', () => {
   const w = readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8');
   const cab = w.slice(w.indexOf('async function enterLinkedBankCabin('), w.indexOf('async function boardOrDisembark('));
   const refuse = cab.indexOf('if (!loading && (wildTeleportRefused(boatPixelOf(boat), boat.GameObject ? campToWire(boat.GameObject.position) : null) || veilRefused(boatPixelOf(boat)))) return true;');
   assert.ok(refuse > 0 && refuse < cab.indexOf('await _teleportToPixel(boat.MapPixel.X, boat.MapPixel.Y);'), 'refused before the teleport');
   assert.match(w, /const boatPixelOf = \(boat\) => \(\{ x: boat\.MapPixel\.X, y: boat\.MapPixel\.Y \}\);/);
-  assert.match(w, /const wildWalkRow = \(x, y\) => \{ const m = wildMask\(\); return !online\?\.wildOk \? null : etherSea && etherWildRingAt\(x, y\) > 0 \? zoneWord\('walkInto', ETHER_KIND\) : m && wildNear\(m, x, y\) \? WILD_TEXT\.walkInto : null; \};/);
+  assert.match(w, /const wildWalkRow = \(x, y\) => \(online\?\.wildOk && etherSea && etherWildRingAt\(x, y\) > 0 \? zoneWord\('walkInto', ETHER_KIND\) : null\);/);
   assert.equal(zoneWord('walkInto', ETHER_KIND), ETHER_WILD_TEXT.walkInto());
   assert.match(zoneWord('walkInto', ETHER_KIND), /open Eltheric Ocean past Veilhaven's peace, an open PvP zone/);
   // C4 (PIN MOVED, STORE-KEEPS 2026-10-26): a wagon parked on the open sea's ground was WITH its owner at a death there
@@ -893,15 +893,13 @@ test('AUDIT SEA VENTURES C1, C3, C4, C5/F2: the linked bank cabin is a teleport 
 });
 
 test('AUDIT SEA VENTURES C6, C7: the open sea says its own words - /unstuck outdoors, a second revenant, a party left, a drop answered after the rise (by the room the fall was in), and the zone gone while still past the peace (never "Veilhaven\'s peace" where she is not) (mutants: each word, each call)', () => {
-  const sea = (k) => zoneWord(k, ETHER_KIND), hills = (k) => zoneWord(k, null);
-  assert.equal(hills('unstuckOut'), '/unstuck does not work outdoors in Cyrodiil.');   // PIN MOVED (WW-C2, bible/03-World/World-Wide.md WW-C): the zone's ground Cyrodiil
+  const sea = (k) => zoneWord(k, ETHER_KIND);
   assert.equal(sea('unstuckOut'), '/unstuck does not work outdoors on the open Eltheric Ocean.');
-  assert.equal(hills('revenantOne'), 'Only one revenant may walk at your side in Cyrodiil.');   // PIN MOVED (WW-C2)
   assert.equal(sea('revenantOne'), 'Only one revenant may walk at your side on the open Eltheric Ocean.');
-  assert.equal(hills('truce'), WILD_TEXT.truce);
   assert.match(sea('truce'), /^No longer in your party\. On the open Eltheric Ocean/);
-  assert.equal(hills('dropLate'), WILD_TEXT.dropLate);
   assert.match(sea('dropLate'), /when you died at sea/);
+  // no ground named (a room off the sea, a frame off the zone): the sea's, the zone's first and only ground
+  for (const k of ['unstuckOut', 'revenantOne', 'truce', 'dropLate', 'quiet']) assert.equal(zoneWord(k, null), sea(k), `${k}: no ground named, the sea's`);
   assert.match(sea('burntLate')(), /when you died at sea .* frozen/);
   assert.equal(sea('quiet'), 'You are out of the open Eltheric Ocean\'s PvP zone. No player may attack you here.');
   const w = hostText('src/scenes/world.js');   // PIN MOVED (HOST-SPLIT): the risen word in scenes/wildDropHost.js, read with its host
@@ -910,12 +908,12 @@ test('AUDIT SEA VENTURES C6, C7: the open sea says its own words - /unstuck outd
   assert.match(w, /townTalk\.say\(d\.burnt \? zoneWord\('burntLate', seaRoomOf\(room\) \? ETHER_KIND : null\)\(\) : zoneWord\('dropLate', seaRoomOf\(room\) \? ETHER_KIND : null\)\);/);
   assert.match(w, /zoneWord\(left === ETHER_KIND && !etherInPeace\(playerTravelPixel\(\)\?\.x, playerTravelPixel\(\)\?\.y\) \? 'quiet' : 'leave', left \|\| undefined\)/);
   assert.match(readFileSync(new URL('../../../src/systems/revenant/revenantCompanions.js', import.meta.url), 'utf8'), /revenantsWithYou\(\)\.length >= WILD_REVENANTS_MAX\) return zoneWord\('revenantOne'\);/);
-  const was = tm.currentLocale();   // the mountains' two, as the sea's: through the text core (L10N4), read when said
+  const was = tm.currentLocale();   // through the text core (L10N4), read when said
   try {
     tm.setLocale(tm.PSEUDO_LOCALE);
     for (const k of ['unstuckOut', 'revenantOne']) {
-      assert.notEqual(hills(k), k === 'unstuckOut' ? '/unstuck does not work outdoors in Cyrodiil.' : 'Only one revenant may walk at your side in Cyrodiil.', `${k}: said in the language`);
-      assert.equal(typeof hills(k), 'string', `${k}: a string, where its callers read one`);
+      assert.notEqual(sea(k), k === 'unstuckOut' ? '/unstuck does not work outdoors on the open Eltheric Ocean.' : 'Only one revenant may walk at your side on the open Eltheric Ocean.', `${k}: said in the language`);
+      assert.equal(typeof sea(k), 'string', `${k}: a string, where its callers read one`);
     }
   } finally { tm.setLocale(was); }
 });

@@ -196,7 +196,7 @@ function hideoutOff(pixels, seed, world, theatre = BAY_THEATRE) {
       for (const s of [side, -side]) {
         const px = p.x + perp.x * d * s,
           py = p.y + perp.y * d * s;
-        if (theatre === BAY_THEATRE ? !inBay(px, py) : !inWorldGrid(px, py) || theatreAt(px, py) !== theatre) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it - in Cyrodiil's open zone, or another province)
+        if (theatre === BAY_THEATRE ? !inBay(px, py) : !inWorldGrid(px, py) || theatreAt(px, py) !== theatre) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it in another province)
         if (world.townsNear(px, py, 0).length) continue;
         const c = pixelNative(px, py);
         if (world.dryAt && !world.dryAt(c.x, c.z)) continue;

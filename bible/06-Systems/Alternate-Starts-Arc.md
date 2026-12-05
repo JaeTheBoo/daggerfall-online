@@ -45,7 +45,7 @@ city bench, a dev boot) is handed the commission at once (`_STARTHD`).
 
 `src/ui/startChoice.js` lists the eight, the race's homeland first and tagged, with the chosen start's story beside it.
 It is put only by a host that can stand a start past the Bay (`src/scenes/startsHost.js`). A start the host cannot
-stand is shut with its reason. Online the Imperial Province is shut: it is the open zone, and its dungeons are sealed.
+stand is shut with its reason.
 
 ### The way to Daggerfall
 

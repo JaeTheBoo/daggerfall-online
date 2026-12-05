@@ -59,8 +59,8 @@
   {
     "name": "WW6-zone-open",
     "file": "src/net/raid/raidLaw.js",
-    "old": "  Number.isInteger(lane) &&\n  /** @type {number} */ (lane) >= 0 &&\n  /** @type {number} */ (lane) < RAID_LANES &&\n  lane !== RAID_ZONE_LANE;",
-    "new": "  Number.isInteger(lane) && /** @type {number} */ (lane) >= 0 && /** @type {number} */ (lane) < RAID_LANES;",
+    "old": "  Number.isInteger(lane) && /** @type {number} */ (lane) >= 0 && /** @type {number} */ (lane) < RAID_LANES;",
+    "new": "  Number.isInteger(lane) && /** @type {number} */ (lane) >= 0 && /** @type {number} */ (lane) < RAID_LANES && lane !== 9;",
     "tests": [
       "test/world/worldWide/ww6_raids.test.js"
     ]
@@ -113,8 +113,8 @@
   {
     "name": "WW6-parties-black-marsh-orcs",
     "file": "src/net/raid/raidLaw.js",
-    "old": "  [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], []].map((l) => Object.freeze(l)),",
-    "new": "  [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1, 2], []].map((l) => Object.freeze(l)),",
+    "old": "  [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], [0, 1]].map((l) => Object.freeze(l)),",
+    "new": "  [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1, 2], [0, 1]].map((l) => Object.freeze(l)),",
     "tests": [
       "test/world/worldWide/ww6_raids.test.js"
     ]
@@ -122,8 +122,8 @@
   {
     "name": "WW6-parties-bay-narrowed",
     "file": "src/net/raid/raidLaw.js",
-    "old": "  [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], []].map((l) => Object.freeze(l)),",
-    "new": "  [[0, 1], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], []].map((l) => Object.freeze(l)),",
+    "old": "  [[0, 1, 2], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], [0, 1]].map((l) => Object.freeze(l)),",
+    "new": "  [[0, 1], [0, 1, 2], [1], [1], [0, 1], [0, 1], [1, 2], [1], [1], [0, 1]].map((l) => Object.freeze(l)),",
     "tests": [
       "test/world/worldWide/ww6_raids.test.js"
     ]

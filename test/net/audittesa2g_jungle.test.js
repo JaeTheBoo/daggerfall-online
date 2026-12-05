@@ -24,7 +24,7 @@ import { tamrielBiomeAt } from '../../src/world/tamriel/tamrielBiomes.js';
 import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 
-const NOW = T0, TODAY = utcDay(NOW), R = CLIMATES.Swamp;   // Blackwood's (Cyrodiil's and Valenwood's Rainforest stand 48 on confirmed ground by their richness - WW-C1)
+const NOW = T0, TODAY = utcDay(NOW), R = CLIMATES.Swamp;   // Blackwood's (Valenwood's Rainforest stands 48 on confirmed ground by its richness - WW-C1)
 /** A pixel of Cyrodiil's past the Bay. */
 const CX = 2400, CY = 900;
 const VALENWOOD = regionOfTheatre(6), SKYRIM = regionOfTheatre(3);
@@ -42,7 +42,7 @@ test('AUDIT TESA II J5 the law: a pixel\'s jungle word is witnessed with its gro
   assert.equal(nodeSlots('tree', { ...p, confirmed: true, jungle: true }), JUNGLE_TREE_SLOTS);
   assert.equal(nodeSlots('tree', { ...p, confirmed: false, jungle: true }), NODE_COUNTS[R].tree, 'unconfirmed: the least the kind allows');
   assert.equal(nodeSlots('tree', { ...p, confirmed: true, jungle: false }), nodeSlots('tree', { ...p, confirmed: true }));
-  assert.equal(nodeSlots('tree', { ...p, confirmed: true }), 24, 'Blackwood\'s swamp without the word: its climate\'s six times Cyrodiil\'s richness');
+  assert.equal(nodeSlots('tree', { ...p, confirmed: true }), NODE_COUNTS[R].tree, 'Blackwood\'s swamp without the word: its climate\'s own count (Cyrodiil has no richness of its own)');
   assert.equal(nodeSlots('tree', { ...p, region: SKYRIM, confirmed: true, jungle: true }), nodeSlots('tree', { ...p, region: SKYRIM, confirmed: true }), 'Skyrim stands no jungle');
   assert.equal(nodeSlots('tree', { ...p, climate: CLIMATES.Woodlands, confirmed: true, jungle: true }), nodeSlots('tree', { ...p, climate: CLIMATES.Woodlands, confirmed: true }), 'nor the valley\'s grass');
   assert.equal(nodeSlots('tree', { ...p, x: 300, y: 200, confirmed: true, jungle: true }), nodeSlots('tree', { ...p, x: 300, y: 200, confirmed: true }), 'nor any pixel of the Bay\'s map (Bantha\'s area is its own)');

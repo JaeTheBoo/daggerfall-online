@@ -1507,8 +1507,8 @@ export function createStarfallHost(host) {
       const t = now();
       if (!starfallStands(t)) return NONE;
       const decided = (key) => held.has(key) || ledgers.get(key)?.p === P_HELD || ledgers.get(key)?.p === P_LOST;
-      // WW5: THE THEATRE'S OWN - the stars of the theatre this player stands in (the Bay's on the Bay, at sea and in
-      // Cyrodiil, as they always were): nine theatres' coming falls and their towns would bury the window, and a star a
+      // WW5: THE THEATRE'S OWN - the stars of the theatre this player stands in (the Bay's on the Bay and at sea, as they
+      // always were): ten theatres' coming falls and their towns would bury the window, and a star a
       // province away is no ride from here (the map's cards show every theatre's)
       const lane = myLane();
       return starTimerRows(

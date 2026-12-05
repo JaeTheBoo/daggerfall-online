@@ -135,7 +135,7 @@ test('gs led: a foe of the page’s own is the server’s to hold where its kind
   assert.deepEqual([ledEligible({ ...plain(), entity: { champion: 'stalwart' } }), ledMarks({ ...plain(), entity: { champion: 'stalwart' } })], [true, { cp: 1 }]);
   assert.deepEqual(ledMarks(plain()), {});
   // a kind whose terms no ask names yet stays the page's own
-  for (const mark of [{ team: 'Nobody' }, { revenant: { id: 1 } }, { zoneGiant: 0 }, { wildGiant: true }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { champion: 'stalwart', bossTraits: ['warded'] }])
+  for (const mark of [{ team: 'Nobody' }, { revenant: { id: 1 } }, { raidLeader: true }, { eliteFoe: true, revenant: {}, raidLeader: {} }, { bout: {} }, { eliteFoe: true, bout: {}, staffBoss: {} }, { staffBoss: true }, { villainHunter: true }, { champion: 'stalwart', bossTraits: ['warded'] }])
     assert.equal(ledEligible({ ...plain(), entity: mark }), false, JSON.stringify(mark));
   // a raid's leader, the season's Colossus and a hunter's mark are elites the ask names as leaders
   const crowned = (more = {}, foe = {}) => ({ ...plain(), ...foe, entity: { eliteFoe: true, bossTraits: ['warded', 'frostproof'], raidLeader: { name: 'the leader' }, ...more } });

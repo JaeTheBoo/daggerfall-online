@@ -83,8 +83,8 @@
   {
     "name": "WW5-STAR-cyrodiil-a-site-lane",
     "file": "src/net/wire.js",
-    "old": "export const SITE_EVENT_LANES = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8]);",
-    "new": "export const SITE_EVENT_LANES = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);",
+    "old": "export const SITE_EVENT_LANES = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);",
+    "new": "export const SITE_EVENT_LANES = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8]);",
     "tests": [
       "test/world/worldWide/ww5_stars.test.js",
       "test/world/worldWide/ww5_hollows.test.js"
@@ -102,7 +102,7 @@
   {
     "name": "WW5-STAR-the-held-bound",
     "file": "src/net/wire.js",
-    "old": "export const STAR_HELD_MAX = 60;",
+    "old": "export const STAR_HELD_MAX = 66;",
     "new": "export const STAR_HELD_MAX = 12;",
     "tests": [
       "test/world/worldWide/ww5_stars.test.js"

@@ -290,26 +290,6 @@
     ]
   },
   {
-    "name": "SMOOTH-LAND-ZONE-a-piece-the-zone-does-not-change-across",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "      if (i0 === inside(qx, qy)) continue;",
-    "new": "      if (i0 === inside(qx, qy) && false) continue;",
-    "tests": [
-      "test/systems/wild/zoneline.test.js",
-      "test/world/smoothland.test.js"
-    ]
-  },
-  {
-    "name": "SMOOTH-LAND-ZONE-the-kind-past-the-zone-misread",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "      const past = i0 ? lines.label(qx, qy) : lines.label(x, y);",
-    "new": "      const past = i0 ? lines.label(x, y) : lines.label(qx, qy);",
-    "tests": [
-      "test/systems/wild/zoneline.test.js",
-      "test/world/smoothland.test.js"
-    ]
-  },
-  {
     "name": "SMOOTH-LAND-INK-thinned-past-the-law",
     "file": "src/ui/tamrielTracedLines.js",
     "old": "export const INK_THIN = 0.25;",
@@ -317,16 +297,6 @@
     "tests": [
       "test/world/smoothland.test.js",
       "test/world/tamriel3.test.js"
-    ]
-  },
-  {
-    "name": "SMOOTH-LAND-INK-the-zones-pieces-drawn-again",
-    "file": "src/ui/tamrielTracedLines.js",
-    "old": "linkSteps(segs.filter((s) => s.kind === kind && !zone?.keys.has(segKey(s))), lines.points)",
-    "new": "linkSteps(segs.filter((s) => s.kind === kind), lines.points)",
-    "tests": [
-      "test/systems/wild/zoneline.test.js",
-      "test/world/smoothland.test.js"
     ]
   },
   {
@@ -428,7 +398,7 @@
   {
     "name": "R4-7-the-keep-dropped",
     "file": "src/ui/tamrielInk.js",
-    "old": "  _traced.set(trace, { key, mask: zoneMask, value });",
+    "old": "  _traced.set(trace, { key, value });",
     "new": "",
     "tests": [
       "test/world/smoothland.test.js"

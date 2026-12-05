@@ -428,8 +428,8 @@
   {
     "name": "EVENTS1-a-roll-before-the-regions",
     "file": "src/systems/raidingParties.js",
-    "old": "      if (regions)\n        _ahead = {\n          day: next,\n          gen,\n          on: sharedClockOn(),\n          raids: [...raidsForDay(next, regions).filter((r) => !isWildRegion(r.regionIndex)), ...lanesForDay(next)],\n        };",
-    "new": "      _ahead = {\n        day: next,\n        gen,\n        on: sharedClockOn(),\n        raids: !regions\n          ? []\n          : [...raidsForDay(next, regions).filter((r) => !isWildRegion(r.regionIndex)), ...lanesForDay(next)],\n      };",
+    "old": "      if (regions)\n        _ahead = {\n          day: next,\n          gen,\n          on: sharedClockOn(),\n          raids: [...raidsForDay(next, regions), ...lanesForDay(next)],\n        };",
+    "new": "      _ahead = {\n        day: next,\n        gen,\n        on: sharedClockOn(),\n        raids: !regions\n          ? []\n          : [...raidsForDay(next, regions), ...lanesForDay(next)],\n      };",
     "tests": [
       "test/systems/events1_board.test.js"
     ]

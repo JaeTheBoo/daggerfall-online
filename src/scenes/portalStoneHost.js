@@ -12,7 +12,6 @@ import { isPortalStone } from '../systems/gate/gateSpoils.js';
 import { portalSaid } from '../systems/portalSay.js';
 import { PORTAL_BOOK_TEXT } from '../systems/portalBook.js';   // PORTAL-BOOK: a stone opened on a kept house's door
 import { travelMapDoorReady } from '../ui/travel/travelMapDoor.js';
-import { teleportJourney } from '../systems/travel/pastBayTravel.js';   // PORTAL-BAY: the teleport's law past the Bay
 import { pvpFightLeft, pvpLockSay } from './pvpFlagHost.js';   // PVP-PORTAL: only the combat lock holds a stone in the zone
 import { wildHere } from '../systems/wild/wildZone.js';
 import { pvpPortalLockText, pvpLockSecs } from '../ui/pvpHud.js';   // PVP-HUD
@@ -35,12 +34,10 @@ export function createPortalStoneHost(host) {
     return s > 0;
   };
   /** PORTAL-BAY (bible/06-Systems/Portal-Stone.md): THE TELEPORT'S GATE, asked where a refusal still costs nothing - the
-   *  pick (before a stone is spent) and the step (before the black): the Veil's, and the journey under the teleport's
-   *  law past the Bay (pastBayTravel.js teleportJourney), each said where it refuses. True when refused. PVP-PORTAL
-   *  (2026-10-30, held only by the aggro or flag cooldown): the zone's
-   *  city-only law is not a stone's, flagged or not, and of its foes only one alerted to me holds it (the owner's pick: "Only
-   *  one attacking me") - with the combat lock (lockRefused). */
-  const teleportRefused = (to) => host.veilRefused(to) || !host.wildTravelGate(to, 0, teleportJourney).ok;
+   *  pick (before a stone is spent) and the step (before the black): the Veil's, said where it refuses. True when refused.
+   *  PVP-PORTAL: of the zone's foes only one alerted to me holds a stone (the owner's pick: "Only one attacking me") - with
+   *  the combat lock (lockRefused). */
+  const teleportRefused = (to) => host.veilRefused(to);
   /** PORTAL1 (systems/portalStone.js): THE HOLDS, here - portalHold's ladder over this host's own words: dead or a move
    *  under way, my duel (an arena bout's hold with it), a siege's room (its wards: Teleport, Recall and Levitate do
    *  nothing there), an enemy near (the travel map's own pool), a journey (Travel Options' or the Overworld's). The door,
@@ -97,7 +94,7 @@ export function createPortalStoneHost(host) {
     if (!pick?.pixel || lockRefused()) return;
     const why = portalDoorRefusal();
     if (why) { townTalk.say(why); return; }
-    if (teleportRefused(pick.pixel)) return;   // AUDIT CAPTAIN'S SEA P6 - AUDIT TESA II Z5: never into the open zone (the guild's teleport's and Recall's law) - PORTAL-BAY: the teleport's whole gate, before a stone is spent
+    if (teleportRefused(pick.pixel)) return;   // AUDIT CAPTAIN'S SEA P6: never across the Veil - PORTAL-BAY: the teleport's whole gate, before a stone is spent
     const feet = walkMode && host.playerSpawned ? player.feetAt() : cam.pos;
     const place = portalStonePlace(feet, cam.yaw, {   // RPT1026-EVENTS GATE-WAY: refused before an event's gate (systems/eventGround.js), nothing spent
       ground: (o, d, m) => collider.surfaceHit(o, d, m)?.dist,   // the ground there - a mesh or the terrain, whichever is nearer (CAMP-GROUND's probe)
@@ -117,7 +114,7 @@ export function createPortalStoneHost(host) {
    *  following team's cache around it as every other journey's (HCC, AUDIT HCC H2: AUDIT PORTAL1 U7), and an arrival
    *  that failed lifts the black (AUDIT PORTAL1 U5). */
   function portalArrive(g) {
-    if (teleportRefused(g.dest?.pixel ?? null)) return;   // AUDIT TESA II Z5: the step is each traveller's own teleport - never into, out of or inside the zone, whoever opened it; PORTAL-BAY: asked BEFORE the black, said, and the screen never blacked for an arrival that is not coming
+    if (teleportRefused(g.dest?.pixel ?? null)) return;   // the step is each traveller's own teleport - never across the Veil, whoever opened it; PORTAL-BAY: asked BEFORE the black, said, and the screen never blacked for an arrival that is not coming
     hudFade.smashHUDToBlack();
     Promise.resolve().then(async () => {
       if (worldMoveBusy() || host._teleporting) { hudFade.clearFade(); return; }

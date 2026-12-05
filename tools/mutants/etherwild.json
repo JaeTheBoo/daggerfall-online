@@ -56,8 +56,8 @@
   {
     "name": "ETHER-WILD-place-by-mask",
     "file": "src/systems/wild/etherWild.js",
-    "old": "  return loc?.ether ? etherWildRingAt(px, py) : wildRingAt(px, py, mask);",
-    "new": "  return wildRingAt(px, py, mask);",
+    "old": "  return etherWildRingAt(px, py);",
+    "new": "  return 0;",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]
@@ -74,8 +74,8 @@
   {
     "name": "ETHER-WILD-name-with-article",
     "file": "src/systems/wild/etherWild.js",
-    "old": "  name: ETHER_SEA_NAME, // WW-C2: with its article, as a name is said in the zone's sentences (\"until you leave {zone}\" - Cyrodiil takes none)",
-    "new": "  name: `${ETHER_WORD} Ocean`, // WW-C2: with its article, as a name is said in the zone's sentences (\"until you leave {zone}\" - Cyrodiil takes none)",
+    "old": "  name: ETHER_SEA_NAME, // with its article, as a name is said in the zone's sentences (\"until you leave {zone}\")",
+    "new": "  name: `${ETHER_WORD} Ocean`, // with its article, as a name is said in the zone's sentences (\"until you leave {zone}\")",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ],
@@ -91,19 +91,10 @@
     ]
   },
   {
-    "name": "ETHER-WILD-kind-dropped",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "  _kind = _here ? kind || WILD_KIND : null;",
-    "new": "  _kind = _here ? WILD_KIND : null;",
-    "tests": [
-      "test/systems/wild/etherwild.test.js"
-    ]
-  },
-  {
     "name": "ETHER-WILD-kind-outside",
     "file": "src/systems/wild/wildZone.js",
-    "old": "  _kind = _here ? kind || WILD_KIND : null;",
-    "new": "  _kind = kind || WILD_KIND;",
+    "old": "  _kind = _here ? kind || _defaultKind : null;",
+    "new": "  _kind = kind || _defaultKind;",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]
@@ -111,26 +102,8 @@
   {
     "name": "ETHER-WILD-words-always-mountains",
     "file": "src/systems/wild/wildZone.js",
-    "old": "export const zoneWord = (key, kind = _kind) => (kind ? _kindWords.get(kind)?.[key] : undefined) ?? WILD_TEXT[key];",
+    "old": "export const zoneWord = (key, kind = _kind) => wordsOf(kind)?.[key] ?? WILD_TEXT[key];",
     "new": "export const zoneWord = (key, kind = _kind) => WILD_TEXT[key];",
-    "tests": [
-      "test/systems/wild/etherwild.test.js"
-    ]
-  },
-  {
-    "name": "ETHER-WILD-death-forgets-ground",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "        kind: d.kind ?? _death?.kind ?? _kind ?? WILD_KIND,",
-    "new": "        kind: d.kind ?? _kind ?? WILD_KIND,",
-    "tests": [
-      "test/systems/wild/etherwild.test.js"
-    ]
-  },
-  {
-    "name": "ETHER-WILD-death-hold-mountains",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "    zoneWord('deathHold', d.kind ?? WILD_KIND),",
-    "new": "    WILD_TEXT.deathHold,",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]
@@ -138,17 +111,8 @@
   {
     "name": "ETHER-WILD-frame-no-sea",
     "file": "src/scenes/world.js",
-    "old": "    const here = seaRing > 0 || (",
-    "new": "    const here = (",
-    "tests": [
-      "test/systems/wild/etherwild.test.js"
-    ]
-  },
-  {
-    "name": "ETHER-WILD-pace-capped-at-sea",
-    "file": "src/scenes/world.js",
-    "old": "setPaceZoneCap(wildHere() && wildZoneKind() !== ETHER_KIND ? WILD_PACE_CAP : null);",
-    "new": "setPaceZoneCap(wildHere() ? WILD_PACE_CAP : null);",
+    "old": "    const here = seaRing > 0;",
+    "new": "    const here = false;",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]
@@ -156,8 +120,8 @@
   {
     "name": "ETHER-WILD-rise-searches-the-bay",
     "file": "src/scenes/world.js",
-    "old": "    if (etherSea && inEther(px.x, px.y)) return etherRiseSite(px.x, px.y);",
-    "new": "",
+    "old": "(etherSea && inEther(px.x, px.y) ? etherRiseSite(px.x, px.y) : null)",
+    "new": "(null)",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]
@@ -165,8 +129,8 @@
   {
     "name": "ETHER-WILD-ruin-not-the-zone",
     "file": "src/scenes/dungeonContext.js",
-    "old": "(isWildRegion(dfLocation?.regionIndex ?? -1) || !!dfLocation?.ether) ? wildRingAtPlace(dfLocation, wildMask() ?? cyrodiilMask()) : 0;",
-    "new": "isWildRegion(dfLocation?.regionIndex ?? -1) ? wildRingAtPlace(dfLocation, wildMask() ?? cyrodiilMask()) : 0;",
+    "old": "isOnlinePage() && !!dfLocation?.ether ? wildRingAtPlace(dfLocation) : 0;",
+    "new": "isOnlinePage() && false ? wildRingAtPlace(dfLocation) : 0;",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]
@@ -192,8 +156,8 @@
   {
     "name": "ETHER-WILD-bounds-mountains-only",
     "file": "src/scenes/grantHost.js",
-    "old": "    if (inEther(px, py)) return true; // ETHER-WILD: past the Veil the zone is everywhere but Veilhaven's peace - a foe stood by an owner a stride over its edge is the zone's (a wider bound only allows)",
-    "new": "    // ETHER-WILD: past the Veil the zone is everywhere but Veilhaven's peace - a foe stood by an owner a stride over its edge is the zone's (a wider bound only allows)",
+    "old": "    return inEther(px, py);",
+    "new": "    return false;",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]

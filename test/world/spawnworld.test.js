@@ -39,7 +39,7 @@ const cloneAt = (px, py) => synthesizeDungeonLocation(pickTemplate([TEMPLATE], W
 const rolledAt = (x0, y, wanted = true, elite = null) => { for (let x = x0; ; x++) if (spawnsDungeon(WORLD_SALT, x, y) === wanted && (elite === null || isEliteSpawn(WORLD_SALT, x, y) === elite)) return [x, y]; };
 const law = (o = {}) => createSpawnGroundPlace({
   maps: { getClimateIndex: () => CLIMATES.Woodlands }, online: true, etherSea: false, plateauDry: () => true,
-  terrainGen: { roads: () => ({ roads: new Uint8Array(1000 * 500), tracks: new Uint8Array(1000 * 500) }) }, cloneAt, spawnGone: () => false, zoneMask: () => null, ...o,
+  terrainGen: { roads: () => ({ roads: new Uint8Array(1000 * 500), tracks: new Uint8Array(1000 * 500) }) }, cloneAt, spawnGone: () => false, ...o,
 });
 
 test('SPAWN-WORLD the lanes (world/worldWide/worldLanes.js): a world pixel\'s key over a run of DFU\'s 12-bit lanes, under the port\'s own 0x80000 - every id unique per pixel and lane, and none of any other lane\'s: MAPS.BSA\'s, a Bay spawn\'s, the Abyss Dungeons\', the Bay\'s abyss, Arena\'s, the isles\', the countryside\'s, the halls\' (mutants: a lane\'s number, the flag, the run)', () => {
@@ -74,7 +74,7 @@ test('SPAWN-WORLD the lanes (world/worldWide/worldLanes.js): a world pixel\'s ke
   assert.equal(lanes.size, 8, 'and every lane its own');
 });
 
-test('SPAWN-WORLD the spawn law past the Bay (world/spawnGroundPlace.js): the same roll and Elite tier as the Bay\'s, cloned under the spawn lane - never on a place, past the Veil, in the open zone or on a road past the Bay (TESA\'s layer) (mutants: the place gate, the zone and the Veil in spawnAt, the roads past the Bay)', () => {
+test('SPAWN-WORLD the spawn law past the Bay (world/spawnGroundPlace.js): the same roll and Elite tier as the Bay\'s, cloned under the spawn lane - never on a place, past the Veil or on a road past the Bay (TESA\'s layer); Cyrodiil\'s land as any province\'s (mutants: the place gate, the Veil in spawnAt, the roads past the Bay)', () => {
   const [sx, sy] = rolledAt(2200, -371, true, false), [ex, ey] = rolledAt(2200, -371, true, true);
   const plain = law().spawnAt(sx, sy), elite = law().spawnAt(ex, ey);
   assert.deepEqual([plain.mapTableData.mapId, plain.spawned, plain.elite, plain.name], [worldLaneMapId(SPAWN_WORLD_LANE, sx, sy), true, false, `Old Crypt (${sx},${sy})`]);
@@ -87,6 +87,8 @@ test('SPAWN-WORLD the spawn law past the Bay (world/spawnGroundPlace.js): the sa
   const [vx, vy] = rolledAt(1000, -5000);
   assert.equal(veil.spawnAt(vx, vy), null, 'past the Veil: none, as the ground\'s place says');
   assert.ok(law().spawnAt(vx, vy), 'with no Eltheric Ocean that box is land like any');
+  // Cyrodiil about the Imperial City: no zone asked, the roll stands as on any land
+  assert.ok(law().spawnAt(...rolledAt(2160, 720)), 'Cyrodiil\'s land stands the roll');
   // the roads past the Bay are TESA's layer, its roads and tracks: no ruin on one
   try {
     setArenaRoads({ roads: new Map([[beyondKey(sx, sy), 0x88]]), tracks: new Map([[beyondKey(ex, ey), 0x20]]) });
@@ -99,16 +101,6 @@ test('SPAWN-WORLD the spawn law past the Bay (world/spawnGroundPlace.js): the sa
   } finally { setArenaRoads(null); }
 });
 
-test('SPAWN-WORLD the open zone in the spawn law: a spawn the Overworld\'s far reads ask for (tvSpawnAt, tvLocationAt) never stands in Cyrodiil\'s halls\' zone, as the ground never shaped one there (mutant: the zone asked by the ground alone)', async () => {
-  const { buildWildMask, wildInside } = await import('../../src/systems/wild/wildZone.js');
-  const mask = buildWildMask({ width: 1000, height: 500, inZone: () => true });
-  let zoned = null;
-  for (let y = 0; y < 500 && !zoned; y++) for (let x = 0; x < 1000 && !zoned; x++) if (wildInside(mask, x, y) && spawnsDungeon(WORLD_SALT, x, y)) zoned = [x, y];
-  assert.ok(zoned);
-  assert.ok(law().spawnAt(...zoned), 'no zone: the roll stands');
-  assert.equal(law({ zoneMask: () => mask }).spawnAt(...zoned), null, 'in the zone: only a hall stands');
-});
-
 /** The stand as the host has it (scenes/spawnStandHost.js), lifted and run over fakes. */
 function stand({ places = new Set(), online = true } = {}) {
   const src = rd('src/scenes/spawnStandHost.js');
@@ -117,7 +109,6 @@ function stand({ places = new Set(), online = true } = {}) {
   const make = new Function('d', 'places', 'online', 'cloneAt', 'pathFreePixel', 'spawnsDungeon', 'CLIMATES', `
     const params = { has: (k) => k === 'online' && online }, _spawnSalt = 1, maps = { getClimateIndex: () => 231 }, _spawnGround = () => true;
     const terrainGen = { roads: () => d.roads }, _spawnUnroaded = new Set(), _spawnLedger = d.ledger, _insideSpawn = (k) => k === d.inside, locationIndex = d.index;
-    const cyrodiilMask = () => null, wildInside = () => false, zoneHalls = { standOf: () => null, standIn: () => null };
     const etherSea = false, inEther = () => false, etherPlaceAt = () => null, onTheBay = (x, y) => x >= 0 && y >= 0 && x < 1000 && y < 500;
     const _arenaTemplates = {}, _countryTemplates = {}, _capitalBase = {};
     const farm = { name: 'The Ulfgar Farmstead', country: { type: 0 } };
@@ -143,6 +134,7 @@ test('SPAWN-WORLD the stand past the Bay (scenes/spawnStandHost.js, run): online
   assert.deepEqual([loc.spawned, loc.mapTableData.mapId, h.d.index.get(key)], [true, worldLaneMapId(SPAWN_WORLD_LANE, sx, sy), loc], 'no place: the spawn, stood in the index');
   assert.equal(h._locationToBuild(sx, sy), loc, 'the one it holds, again');
   assert.equal(h._locationToBuild(...rolledAt(2200, -371, false)), null, 'a pixel the roll stands none on');
+  assert.equal(h._locationToBuild(...rolledAt(2160, 720))?.spawned, true, 'Cyrodiil\'s land stands the spawner as any province\'s');
   // the clocks
   h.d.ledger.note(key, 0);
   h.d.now = GENERAL_TTL_MINUTES;
@@ -269,7 +261,7 @@ test('SPAWN-WORLD with ARENA2: over the player\'s own maps, trace and woods, a s
     };
     const ground = createSpawnGround(woods);
     const place = (px, py) => arenaPlaceOnPixel(px, py) || !!capitalOnPixel(px, py);
-    const L = createSpawnGroundPlace({ maps, online: true, etherSea: false, plateauDry: ground, terrainGen: { roads: () => null }, cloneAt: host, spawnGone: () => false, zoneMask: () => null, placeAt: place });
+    const L = createSpawnGroundPlace({ maps, online: true, etherSea: false, plateauDry: ground, terrainGen: { roads: () => null }, cloneAt: host, spawnGone: () => false, placeAt: place });
     const held = new Set(rows.map((l) => (l.mapTableData.mapId >>> 0) & 0xfffff));
     let seed = 12345;
     const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);

@@ -16,11 +16,9 @@ import { etherPlaceIsle } from '../world/etherPlaces.js';
 import { isCarriageTown } from '../world/capitalCarriages.js';   // AUDIT CAPITAL-CARRIAGES L6: a capital's slice by its gates
 import { immersiveTravelLoaded } from '../systems/immersiveTravel.js';
 import { inEther } from '../world/ethericSea.js';
-import { isHallMapId, spawnedHallMapId } from '../net/wire.js';
 import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';
 import { checkLocationDiscovered as travelCheckDiscovered } from '../ui/travel/travelMapWindow.js';
 import { locationSummaryAt as travelLocationSummaryAt } from '../systems/map/mapDirectory.js';
-import { wildHallAt } from '../systems/wild/wildDungeons.js';
 import { settlementPixels, TV_FAR_RANGE, TV_FAR_TYPES } from '../systems/travel/travelFarPlaces.js';   // BAY-LEFT-MAPS: TV5's towns
 import { pastBayPlacesIn, setPastBayPlaceLaw } from '../world/pastBayPlaces.js';   // BAY-LEFT-MAPS: the countryside the roads' regions laid; TRAVEL-EVERYWHERE: the law the held map asks
 import { isCapitalPlaceId } from '../world/capitalLane.js';   // BAY-LEFT-MAPS: a capital once, by its centre
@@ -33,7 +31,7 @@ const BAY_PIXEL_IDS = MAX_MAP_PIXEL_X * MAX_MAP_PIXEL_Y;
 /** @param {any} host */
 export function createMapPlaces(host) {
   const {
-    captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict, wildActiveNow, wildHallStand,
+    captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict,
     provinceQuestPlaces = null, worldPlaces = null,   // BAY-LEFT-MAPS: the places past the Bay as the build stands them, the world's registry
   } = host;
   /** OW-HUBS (FIELD BUGS 2026-10-04e): a town with a carriage at its gate, by its map id - while Immersive Travel is
@@ -44,7 +42,7 @@ export function createMapPlaces(host) {
    *  city past the Bay never showed its wheel, and a countryside id named another pixel's place. */
   const _carriageOf = { gen: -1, of: new Map() };   // HOST-SPLIT: a holder (the generation it was kept at, the answers), so the law moves out whole
   const carriageTown = (mapId) => {
-    if (!immersiveTravelLoaded() || !Number.isFinite(mapId) || isHallMapId(mapId)) return false;   // AUDIT WW F1: a zone hall's id is no Bay town's
+    if (!immersiveTravelLoaded() || !Number.isFinite(mapId)) return false;
     if (_carriageOf.gen !== host._locIndexGen) { _carriageOf.of.clear(); _carriageOf.gen = host._locIndexGen; }
     const id = discoveryKeyOf(mapId);
     let on = _carriageOf.of.get(id);
@@ -84,11 +82,6 @@ export function createMapPlaces(host) {
       const loc = tvEtherPlace(px, py);
       return loc && tvEtherKnown(loc) ? { pixel: { x: px, y: py }, name: loc.name, mapId: loc.mapTableData.mapId, regionIndex: loc.regionIndex, locationIndex: loc.locationIndex, loc } : null;
     }
-    // HALL-JOURNEY (2026-10-08, the owner: "when i want to travel there with begin journey nothing happens"): a zone hall
-    // is no row of the map's dictionary (it is spawned, by the day) - it is its own summary, always known, so the
-    // Overworld walks to its door as to any place's
-    const hall = wildHallAt(wildActiveNow(), px, py) ? wildHallStand(px, py) : null;
-    if (hall) return { pixel: { x: px, y: py }, name: hall.name, mapId: spawnedHallMapId(px, py), regionIndex: hall.regionIndex, locationIndex: -1, loc: hall };
     const loc = locationIndex.get(`${px},${py}`);
     // AUDIT-TESA A2-3: past the Bay a pixel id aliases a Bay row - the place the world stands there is its own summary,
     // known once discovered (entering it discovers it), so the Overworld walks to its door as to a Bay place's

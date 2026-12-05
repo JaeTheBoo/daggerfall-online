@@ -45,9 +45,6 @@ import { MerchantServiceWindow, MERCHANT_PANEL_X, MERCHANT_PANEL_Y, MERCHANT_PAN
 import { MerchantRepairWindow, REPAIR_PANEL_X, REPAIR_PANEL_Y, REPAIR_PANEL_H } from '../../src/ui/merchant/merchantRepairWindow.js';
 import { REFORGE_ROW_BG } from '../../src/ui/guildServiceWindow.js';
 import { madeLevelRule } from '../../src/systems/madeLevel.js';   // EG-H2: the made level's law
-import { buildWildMask, wildInside, WILD_NAME, wildJourney } from '../../src/systems/wild/wildZone.js';
-import { zonePortFree, teleportLanding } from '../../src/systems/wild/zoneSafe.js';   // WILD-CITY-PORT
-import { pastBayJourney, teleportJourney } from '../../src/systems/travel/pastBayTravel.js';   // PORTAL-BAY: the teleport's law past the Bay   // AUDIT TESA II Z5: the open zone's teleport law, the world's own
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const shardsIn = (items) => items.filter(isWelkyndShard).reduce((n, it) => n + (it.stackCount ?? 1), 0);
@@ -579,16 +576,9 @@ test('PORTAL1 the door, the pick and the arrival, as world.js runs them (PIN MOV
   Object.assign(scope, { etherSea: true, inEther, here: { x: 0, y: 0 } });
   scope.playerTravelPixel = () => scope.here;
   scope.veilRefused = mount(scope, cut(w, 'const veilRefused = (to = null) => {', '\n  };\n'), 'veilRefused');
-  // PIN MOVED (AUDIT TESA II Z5): and the open zone's teleport law (PVPDUNGEONS - "of any kind"), the world's own, mounted -
-  // no zone until the pin at the end stands one
-  Object.assign(scope, { wildInside, WILD_NAME, etherWildRingAt: () => 0, ETHER_WILD_TEXT: { teleport: () => 'the sea' }, staffPowers: () => ({}), TEST_GODMODE: false, wildMapMask: () => null, online: { wildOk: false } });
-  // WILD-CITY-PORT (systems/wild/zoneSafe.js zonePortFree): no settlement stands anywhere in these pins
-  Object.assign(scope, { zonePortFree, teleportLanding, wildOutdoors: () => true, campToWire: (p) => p, locationIndex: new Map(), _locationToBuild: () => null });
-  scope.wildTeleportRefused = mount(scope, cut(w, 'const wildTeleportRefused = (to = null, landing = undefined) => {', '\n  };\n'), 'wildTeleportRefused');
-  // PIN MOVED (PORTAL-BAY): the pick and the step ask the teleport's whole gate (teleportRefused) - the world's own journey
-  // gate under the teleport's law past the Bay, mounted
-  Object.assign(scope, { pastBayJourney, teleportJourney, wildJourney, legacyGold: () => 0 });
-  scope.wildTravelGate = mount(scope, cut(w, 'const wildTravelGate = (to, spoken = 0, law = pastBayJourney) => {', '\n  };\n'), 'wildTravelGate');
+  // The open sea's teleport law (Recall's and the guild's) refuses every teleport here: the stone never asks it - its gate
+  // is the Veil's alone, and on the sea, past the Veil, its door is the Veil's to refuse (the door pin below)
+  scope.wildTeleportRefused = () => { scope.seaLawAsked = true; return true; };
   // PIN MOVED (PVP-PORTAL): the zone's hold - a foe alerted to me (systems/encounters.js foeAlerted), never one near
   Object.assign(scope, { inZone: false, wildHere: () => scope.inZone, foeAlerted: (f) => !!f?.onMe });
   // PIN MOVED (PVP-HUD): the door and the pick ask the combat lock first - none runs in these pins (test/ui/pvphud.test.js holds it)
@@ -682,14 +672,11 @@ test('PORTAL1 the door, the pick and the arrival, as world.js runs them (PIN MOV
   await new Promise((res) => setTimeout(res, 0));
   assert.deepEqual([arrivals.length, fresh.backgroundColor[3]], [2, 0], 'a move already under way: no arrival, no black left');
   scope.busy = false;
-  // PVP-PORTAL (2026-10-30, held only by the aggro or flag cooldown; AUDIT TESA
-  // II Z5's zone law retired for the stone): online, a stone opens inside the open zone, picks a place in it, and is
-  // stepped through into, out of and inside it. A zone of world pixels x 2000..2099
-  const zone = buildWildMask({ width: 100, height: 100, ox: 2000, oy: 600, inZone: () => true });
-  Object.assign(scope, { online: { wildOk: true }, wildMapMask: () => zone, etherSea: false });
+  // inside the open zone only a foe alerted to me holds the stone, never one near. The zone is the host's word
+  // (wildHere) and the Veil is let be: the hold asks nothing of the ground
+  Object.assign(scope, { online: { wildOk: true }, etherSea: false });
   const stones = [portalStones(3)];
   scope.portalGates.clear();
-  scope.here = { x: 2050, y: 650 };
   scope.inZone = true;
   // the zone's hold: a foe near is none, a foe on me is
   Object.assign(scope, { enemies: true, exteriorFoes: { foes: [{ onMe: false }] } });
@@ -698,22 +685,15 @@ test('PORTAL1 the door, the pick and the arrival, as world.js runs them (PIN MOV
   scope.exteriorFoes = { foes: [{ onMe: false }, { onMe: true }] };
   door({}, PS.PORTAL_HOLD_TEXT.enemies);
   Object.assign(scope, { enemies: false, exteriorFoes: { foes: [] } });
-  built.at(-1).deps.onTeleport({ pixel: { x: 2060, y: 660 }, name: 'Imperial City' });
-  assert.deepEqual([stones[0].stackCount, scope.portalGates.mine()?.dest.name], [2, 'Imperial City'], 'inside to inside, spent');
+  built.at(-1).deps.onTeleport({ pixel: { x: 40, y: 40 }, name: 'Wayrest' });
+  assert.deepEqual([stones[0].stackCount, scope.portalGates.mine()?.dest.name], [2, 'Wayrest'], 'inside the zone, spent');
   scope.portalGates.clear();
   scope.inZone = false;
-  scope.here = { x: 12, y: 345 };
-  assert.equal(openPortalStone(stones[0], stones), true);
-  built.at(-1).deps.onTeleport({ pixel: { x: 2050, y: 650 }, name: 'Imperial City' });
-  assert.deepEqual([stones[0].stackCount, scope.portalGates.mine()?.dest.name], [1, 'Imperial City'], 'to a place in the zone');
   const went = arrivals.length;
-  portalArrive({ dest: { pixel: { x: 2050, y: 650 }, name: 'Imperial City' } });   // a step into the zone
+  portalArrive({ dest: { pixel: { x: 40, y: 40 }, name: 'Wayrest' } });
   await new Promise((res) => setTimeout(res, 0));
-  scope.here = { x: 2050, y: 650 };
-  portalArrive({ dest: { pixel: { x: 40, y: 40 }, name: 'Wayrest' } });   // and out of it
-  await new Promise((res) => setTimeout(res, 0));
-  assert.equal(arrivals.length, went + 2, 'into and out of the zone, both arrive');
-  scope.here = { x: 12, y: 345 };
+  assert.equal(arrivals.length, went + 1, 'stepped through');
+  assert.equal(scope.seaLawAsked, undefined, 'the open sea\'s teleport law asked at no door, pick or step');
 });
 
 test('PORTAL1 the counter\'s row on the classic popups: under the art, drawn in the Reforge row\'s dark with its label, its key P, the popup closed before the sale asks - no hook, no row; the panels\' button', () => {

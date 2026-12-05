@@ -12,6 +12,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as wild from '../../../src/systems/wild/wildZone.js';
+import '../../../src/systems/wild/etherWild.js';   // the sea registers the zone's words: its only ground
 
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
 const MIN = 60_000;
@@ -37,7 +38,7 @@ test('PARTY-TRUCE: a mate who leaves the party, or whose party I leave, is under
   assert.equal(u.holds('a', 5 * MIN), false, 'a mate again');
   assert.deepEqual(u.frame(new Set(), 9 * MIN), ['a']);
   assert.equal(u.holds('a', 18 * MIN), true, 'ten minutes from the second leave');
-  assert.match(wild.WILD_TEXT.truce, /cannot fight for ten minutes/);
+  assert.match(wild.zoneWord('truce'), /cannot fight for ten minutes/);
 });
 
 test('PARTY-TRUCE: the host holds a party left out of the fight - wildFair asks the truce beside the party, and the zone frame reads the party each frame and says the truce in the zone (mutants: wildFair unasked; the frame never read)', () => {

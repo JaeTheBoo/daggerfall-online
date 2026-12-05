@@ -66,7 +66,7 @@ export const starNightAt = (nowMs) =>
   Math.ceil((nowMs - STAR_LIFE_MS - STAR_FALLS_MS[STAR_PER_NIGHT - 1]) / STAR_HOUR_MS);
 /**
  * WW5 (bible/03-World/World-Wide.md WW5): A COVEN NIGHT IN EVERY THEATRE - the Bay's, and each province's past it that
- * stands (net/wire.js SITE_EVENT_LANES: Cyrodiil's open zone none). One sky turns over the whole of Tamriel, so every
+ * stands (net/wire.js SITE_EVENT_LANES). One sky turns over the whole of Tamriel, so every
  * theatre's night is the same hour and its three stars fall at the same instants (the gates' stagger would put a star in
  * daylight); each theatre's coven, sites and stars are its own. A star's NUMBER `k` names its lane and its place in the
  * night: lane `t`'s three are `t * STAR_PER_NIGHT + 0..2` - so the Bay's are the 0, 1 and 2 they always were, and every

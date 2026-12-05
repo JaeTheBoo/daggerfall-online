@@ -36,8 +36,7 @@ and follows the town's paths. The plan runs in slices of cells across frames (`s
 one long task.
 
 **Pace** (`src/systems/travel/travelPace.js`). Two dials, Speed and Foe-near: `PACE_STEPS` x5 to x100; x100 only on a
-road (`ROAD_PACE_MAX`), x60 off it (`OPEN_PACE_MAX`), dropping back at once on leaving the road; the open zone caps
-them (`WILD_PACE_CAP`). The dials are available while standing still. Holding a movement key while the view is up and no
+road (`ROAD_PACE_MAX`), x60 off it (`OPEN_PACE_MAX`), dropping back at once on leaving the road. The dials are available while standing still. Holding a movement key while the view is up and no
 journey drives runs the clock at the travel speed. A load governor (`src/systems/travel/travelGovernor.js`) holds the
 pace to what the world can stream without holes.
 
@@ -82,8 +81,8 @@ only when it is handed none and a route has dots to lay.
 far ring, a mid ring and a far field out to mountains some 300 km off, with far flora and trees, all on the kernel's own
 ground (`src/render/midRing.js`, `src/render/farField.js`, `src/render/farFlora.js`, `src/render/farTrees.js`).
 
-**Past the Bay.** A journey past the Bay is a Bay journey; only the open zone and the Veil refuse one
-(`src/systems/travel/pastBayTravel.js`). A road journey there is searched a road chain at a time, to its network's edge,
+**Past the Bay.** A journey past the Bay is a Bay journey; only the Veil refuses one (`src/scenes/world.js`
+`veilRefused`). A road journey there is searched a road chain at a time, to its network's edge,
 and walked on the road's curves (`src/systems/travel/roadLine.js`). A trip with no way by land (across water with no
 boat) is refused at once from the land's pieces (`src/systems/travel/landPieces.js`). A long voyage from a province uses
 the sea lanes.

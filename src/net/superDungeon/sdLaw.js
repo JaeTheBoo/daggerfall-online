@@ -28,7 +28,7 @@ export { SD_PHASES, SD_REGION_COUNT, SD_SLOT_MAX, SD_FIGHTERS_MAX, validSdRecord
 //
 // (bible/03-World/World-Wide.md WW5, the owner's call taken: "Every single thing here needs to be addressed. No
 // exceptions.") One Hollow stands at a time IN EACH THEATRE that keeps one (net/wire.js SITE_EVENT_LANES - the Bay's, the
-// eight provinces'; Cyrodiil's open zone none): a LANE a theatre, each its own director's record, its own census, its own
+// nine provinces'): a LANE a theatre, each its own director's record, its own census, its own
 // rest. A slot names its lane (lane `t`'s are t * SD_LANE_SPAN + 1, + 2 ...: the Bay's the 1, 2, 3 they always were), so
 // a slot is still one Hollow's whole identity everywhere it is read.
 /** The lane slot `s` is on (net/wire.js sdLaneWire). */

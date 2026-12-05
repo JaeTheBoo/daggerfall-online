@@ -36,19 +36,10 @@
     ]
   },
   {
-    "name": "AUDITWW-F1-the-carriage-guard",
-    "file": "src/scenes/mapPlacesHost.js",
-    "old": "!Number.isFinite(mapId) || isHallMapId(mapId)) return false;",
-    "new": "!Number.isFinite(mapId)) return false;",
-    "tests": [
-      "test/world/worldWide/auditww.test.js"
-    ]
-  },
-  {
     "name": "AUDITWW-F2-every-lane-open",
     "file": "src/net/wire.js",
-    "old": "export const GATE_LANES_OPEN = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8]);",
-    "new": "export const GATE_LANES_OPEN = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);",
+    "old": "export const GATE_LANES_OPEN = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);",
+    "new": "export const GATE_LANES_OPEN = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8]);",
     "tests": [
       "test/world/worldWide/ww2_gates.test.js"
     ]
@@ -108,24 +99,6 @@
     ]
   },
   {
-    "name": "AUDITWW-F4-the-hosts-woods",
-    "file": "src/scenes/zoneHallsHost.js",
-    "old": "  const heightAt = (x, y) => land.getHeightMapValue(x, y);",
-    "new": "  const heightAt = (x, y) => woods.getHeightMapValue(x, y);",
-    "tests": [
-      "test/world/worldWide/auditww.test.js"
-    ]
-  },
-  {
-    "name": "AUDITWW-F4-the-giants-unwired",
-    "file": "src/scenes/world.js",
-    "old": "  const _giantHeight = zoneHalls.heightAt;",
-    "new": "  const _giantHeight = (x, y) => woods.getHeightMapValue(x, y);",
-    "tests": [
-      "test/world/worldWide/auditww.test.js"
-    ]
-  },
-  {
     "name": "AUDITWW-F5-the-Bays-lines-id-less",
     "file": "src/systems/eventTimers.js",
     "old": "export const gateEventId = (n) => (Number.isSafeInteger(n) && n >= 0 ? `gate:${n}` : null);",
@@ -182,8 +155,8 @@
   {
     "name": "AUDITWW-F9-the-band-over-the-border",
     "file": "src/systems/livingWorld/outlaws.js",
-    "old": "        if (theatre === BAY_THEATRE ? !inBay(px, py) : !inWorldGrid(px, py) || theatreAt(px, py) !== theatre) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it - in Cyrodiil's open zone, or another province)",
-    "new": "        if (theatre === BAY_THEATRE ? !inBay(px, py) : inBay(px, py) || !inWorldGrid(px, py)) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it - in Cyrodiil's open zone, or another province)",
+    "old": "        if (theatre === BAY_THEATRE ? !inBay(px, py) : !inWorldGrid(px, py) || theatreAt(px, py) !== theatre) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it in another province)",
+    "new": "        if (theatre === BAY_THEATRE ? !inBay(px, py) : inBay(px, py) || !inWorldGrid(px, py)) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it in another province)",
     "tests": [
       "test/world/worldWide/ww1_world.test.js"
     ]
