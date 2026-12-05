@@ -6,9 +6,8 @@
 // (systems/wild/wildDropLaw.js takeWildDeath, taken by the account service off the record - server-account/src/wild.js),
 // whatever the wagon does and wherever it stands, and whatever a tab says. Every record here is the game's own: the
 // wagon's out of the real Horse Cart and Cargo runtime (test/hccWorld.mjs), the pack the starting kit and the producers'
-// pieces, the record as the save writes it; the zone's mask over the blob the zone's own pins stand
-// (test/systems/pvpdungeons_game.test.js) - WW-C2: a cell a pixel, as buildWildMask lays one (Cyrodiil's own:
-// test/world/worldWide/wwc2_zone.test.js). bible/11-Multiplayer/Wild-Zone.md section 4.
+// pieces, the record as the save writes it; the wagon parked on the Bay's pixels and past the Bay.
+// bible/11-Multiplayer/Wild-Zone.md section 4.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -26,7 +25,6 @@ import { addItem, goldStack } from '../../src/systems/inventory.js';
 import '../../src/systems/item/itemLaw.js';   // the item law registers itself with the wire, as the game's boot does
 import { takeWildDeath, wildDropCandidates, takeWildGold, wildTakeTook, wornOffer, wildFallWords } from '../../src/systems/wild/wildDeath.js';
 import { WAGON_MODE, HCC_VENDOR, TRANSPORT } from '../../src/systems/horse/horseCartLaw.js';
-import { buildWildMask, wildInside, wildNear } from '../../src/systems/wild/wildZone.js';
 import { worldCoordToMapPixel } from '../../src/world/streamingWorld.js';
 import { mintWildReceipt, WILD_FALL_GRACE_S } from '../../src/net/wild/wildReceipt.js';
 import { worldRoom } from '../../src/net/wire.js';
@@ -38,23 +36,10 @@ const CELL = worldRoom(520, 110);
 const nowS = () => Math.floor(Date.now() / 1000);
 const quiet = async (fn) => { const w = console.warn, i = console.info; console.warn = () => {}; console.info = () => {}; try { return await fn(); } finally { console.warn = w; console.info = i; } };
 
-// ─── THE ZONE, as every client's maps paint it ──────────────────────────────────────────────────────────────────
+// ─── WHERE A WAGON IS LEFT ──────────────────────────────────────────────────────────────────────────────────────
 
-/** The zone's pins' blob (PIN MOVED, WW-C2: the zone a mask's cells - the Wrothgarian region and the owner's cut retired). */
-const blob = (x, y) => { const dx = (x - 520) / 38, dy = (y - 110) / 24; return dx * dx + dy * dy + 0.15 * Math.sin(x / 5) < 1; };
-const mask = buildWildMask({ width: 1000, height: 500, inZone: blob });
-/** Three map pixels: the zone's heart, its band (near the zone, not in it - the maps' hiding), and far off it. */
-const PIXELS = (() => {
-  let heart = null, band = null;
-  for (let y = 0; y < mask.height; y++) {
-    for (let x = 0; x < mask.width; x++) {
-      const i = y * mask.width + x;
-      if (mask.inside[i] && (!heart || mask.depth[i] > mask.depth[heart.y * mask.width + heart.x])) heart = { x, y };
-      if (!band && mask.near[i] && !mask.inside[i]) band = { x, y };
-    }
-  }
-  return { heart, band, far: { x: 300, y: 300 } };
-})();
+/** Map pixels a wagon is parked on: two of the Bay's, and Cyrodiil's heart past it. The law reads none of them. */
+const PIXELS = { bay: { x: 521, y: 110 }, bayFar: { x: 300, y: 300 }, pastBay: { x: 2069, y: 658 } };
 
 // ─── THE WAGON, as Horse Cart and Cargo records it ──────────────────────────────────────────────────────────────
 
@@ -111,15 +96,14 @@ const coinOf = (list) => list.find((i) => i?.group === 'Currency')?.stackCount ?
 const cargo = (list) => list.filter((i) => i.group !== 'Currency').map((i) => i.templateIndex);
 const dropsOf = (e) => e.items.filter((it) => !isEquipped(it)).map((i) => i.templateIndex);
 
-/** Every way a wagon stands, as play makes it - the zone's ground and off it, with them and away. */
+/** Every way a wagon stands, as play makes it - with them and away, in the Bay and past it. */
 const EVERY_WAGON = () => [
   ['driven', WAGON.driven()], ['following', WAGON.following()], ['beside them unstabled', WAGON.beside()],
-  ['parked on the zone\'s ground', WAGON.parked(PIXELS.heart)], ['parked in the band about it', WAGON.parked(PIXELS.band)],
-  ['parked far off the zone', WAGON.parked(PIXELS.far)], ['stabled', WAGON.stabled()], ['none', WAGON.none()],
+  ['parked in the Bay', WAGON.parked(PIXELS.bay)], ['parked far off in the Bay', WAGON.parked(PIXELS.bayFar)],
+  ['parked past the Bay, in Cyrodiil', WAGON.parked(PIXELS.pastBay)], ['stabled', WAGON.stabled()], ['none', WAGON.none()],
 ];
 
-test('STORE-KEEPS THE LAW (systems/wild/wildDropLaw.js takeWildDeath, wildDropCandidates, takeWildGold): over the record of every way a wagon stands - driven, following, beside, parked on the zone\'s ground or off it, stabled, none - a death in the zone takes the bag and a tenth of the purse, and nothing of the cart: every piece and the whole gold stack stay; the candidates the ledger is asked of are the bag\'s alone (mutants: the cart lifted again; its coin\'s share taken; the candidates keeping the cart)', () => {
-  assert.ok(wildInside(mask, PIXELS.heart.x, PIXELS.heart.y) && !wildInside(mask, PIXELS.band.x, PIXELS.band.y) && wildNear(mask, PIXELS.band.x, PIXELS.band.y), 'the fixture: the heart is the zone, the band only near it');
+test('STORE-KEEPS THE LAW (systems/wild/wildDropLaw.js takeWildDeath, wildDropCandidates, takeWildGold): over the record of every way a wagon stands - driven, following, beside, parked in the Bay or past it, stabled, none - a death in the zone takes the bag and a tenth of the purse, and nothing of the cart: every piece and the whole gold stack stay; the candidates the ledger is asked of are the bag\'s alone (mutants: the cart lifted again; its coin\'s share taken; the candidates keeping the cart)', () => {
   const kinds = (list) => list.map((i) => i.templateIndex);
   const { e: c } = pack();
   const bag = kinds(wildDropCandidates(c, -1));
@@ -147,7 +131,6 @@ test('STORE-KEEPS THE CLIENT\'S WORDS: the fallen\'s ask says nothing of the wag
   assert.deepEqual(wildFallWords(), { packs: 1, letters: 1 });
   const w = hostText('src/scenes/world.js');
   assert.ok(w.includes('call: (at) => wildAccount.fall({ receipt: rc, realm: at, room: lay, ...(host.online?.wildCollectAt?.(lay) ? { collect: 1 } : {}), ...wildFallWords() }),'), 'my drop names no wagon');
-  assert.ok(!w.includes('hccRuntime.getSaveData(), cyrodiilMask()'), 'nor reads where it stands');   // WW-C2: the zone's mask, Cyrodiil's
   assert.ok(rd('src/scenes/wildSeizeHost.js').includes('wildAccount\n        .fall({ receipt: s.rc, room: s.room, ...(host.online?.wildCollectAt?.(s.room) ? { collect: 1 } : {}) })\n        .then('), 'a seizure says nothing of another\'s wagon');
   assert.ok(!rd('server-account/src/wild.js').includes('body?.cart'), 'the service reads no word of the wagon');
 });

@@ -1363,8 +1363,8 @@
   {
     "name": "ACS-P6-recall",
     "file": "src/scenes/world.js",
-    "old": "wildTeleportRefused(plan.anchor?.pixel ?? null, teleportLanding(plan.anchor)) || veilRefused(plan.anchor?.pixel ?? null)",
-    "new": "wildTeleportRefused(plan.anchor?.pixel ?? null, teleportLanding(plan.anchor))",
+    "old": "wildTeleportRefused(plan.anchor?.pixel ?? null) || veilRefused(plan.anchor?.pixel ?? null)",
+    "new": "wildTeleportRefused(plan.anchor?.pixel ?? null)",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
     ]
@@ -1372,8 +1372,8 @@
   {
     "name": "ACS-P6-guild",
     "file": "src/scenes/world.js",
-    "old": "if ((!zoneFree && wildTeleportRefused(pick.pixel)) || veilRefused(pick.pixel)) return false;   // PVPDUNGEONS",
-    "new": "if ((!zoneFree && wildTeleportRefused(pick.pixel))) return false;   // PVPDUNGEONS",
+    "old": "if ((!zoneFree && wildTeleportRefused(pick.pixel)) || veilRefused(pick.pixel)) return false;",
+    "new": "if ((!zoneFree && wildTeleportRefused(pick.pixel))) return false;",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
     ],
@@ -1382,8 +1382,8 @@
   {
     "name": "ACS-P6-party",
     "file": "src/scenes/world.js",
-    "old": "wildTeleportRefused(pick.pixel ?? null, teleportLanding(pick.besideAt())) || (!pick.veil && veilRefused(pick.pixel ?? null))",
-    "new": "wildTeleportRefused(pick.pixel ?? null, teleportLanding(pick.besideAt()))",
+    "old": "wildTeleportRefused(pick.pixel ?? null) || (!pick.veil && veilRefused(pick.pixel ?? null))",
+    "new": "wildTeleportRefused(pick.pixel ?? null)",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
     ]
@@ -1409,8 +1409,8 @@
   {
     "name": "ACS-P6-stone",
     "file": "src/scenes/portalStoneHost.js",
-    "old": "const teleportRefused = (to) => host.veilRefused(to) || ",
-    "new": "const teleportRefused = (to) => ",
+    "old": "const teleportRefused = (to) => host.veilRefused(to);",
+    "new": "const teleportRefused = (to) => false;",
     "tests": [
       "test/systems/naval/auditcaptsea.test.js"
     ],

@@ -212,11 +212,11 @@ test('OW-WOD-PATH, then MOUNTAINS WALKABLE (the owner, the Wrothgarian zone\'s m
   assert.deepEqual(planRoute(from, to, { width: W, height: H, ...g }).pixels, straight.pixels, 'the table taken away: the same route');
 });
 
-test('OW-WOD-PATH: the host hands its planner the massifs less every pixel a road or a track crosses, again when the list, the roads or the open zone change (MOUNTAINS WALKABLE: the planner walks them now - above); a spot the ground names a peak is refused', () => {
+test('OW-WOD-PATH: the host hands its planner the massifs less every pixel a road or a track crosses, again when the list or the roads change (MOUNTAINS WALKABLE: the planner walks them now - above); a spot the ground names a peak is refused', () => {
   const w = hostText('src/scenes/world.js');
-  // PIN MOVED (WILD1): no World of Daggerfall, no list - and the open zone's mask kept beside the list and the roads
+  // no World of Daggerfall, no list
   assert.match(w, /const src = wod \? wod\.mountainPixels\(\) : null;/);
-  assert.match(w, /if \(src === _tvRocksFrom && net === _tvRocksRoads && wm === _tvRocksMask && _tvRocks\) return _tvRocks;/, 'kept for the list, the roads and the zone it was read with');
+  assert.match(w, /if \(src === _tvRocksFrom && net === _tvRocksRoads && _tvRocks\) return _tvRocks;/, 'kept for the list and the roads it was read with');
   assert.match(w, /const onRoad = \(i\) => \(\(net\?\.roads\?\.\[i\] \?\? 0\) \| \(net\?\.tracks\?\.\[i\] \?\? 0\)\);\n\s*if \(src\) for \(let i = 0; i < n; i\+\+\) if \(src\[i\] && !onRoad\(i\)\) out\[i\] = 1;/, 'a path\'s pixel is no massif');
   // PIN MOVED (TV-BEYOND): the ground past the Bay handed in before the massifs (routeGround's `beyond`)
   // PIN MOVED (RUMARE-WATER): the ground's sea the Imperial City's lake too (world/rumareWaters.js rumareSeaPixel)

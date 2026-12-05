@@ -47,7 +47,7 @@ const integer = (v, max = 0xffffffff) => Number.isSafeInteger(v) && v >= 0 && v 
 const point = (v, length = 3) => Array.isArray(v) && v.length === length && v.every(finite);
 /** AUDIT RELEASE R2-1 (bible/01-Overview/audits/Audit-Release-R2.md): a destination's map pixel is the WORLD's (net/wire.js
  *  worldPixelOk - the Bay's map and every province past it, TAMRIEL2's streamed land), not the Bay's 0..999 x 0..499 - staff
- *  could not /tp to a player past the Bay (Cyrodiil's open zone among them): the target's game answered `unavailable`, and a
+ *  could not /tp to a player past the Bay: the target's game answered `unavailable`, and a
  *  where note there was a note this build "could not place". */
 const pixel = (v) => v && worldPixelOk(v.x) && worldPixelOk(v.y);
 const label = (v) => typeof v === 'string' && v.trim().length > 0 && v.length <= 64 && !/[\x00-\x1f\x7f]/.test(v);

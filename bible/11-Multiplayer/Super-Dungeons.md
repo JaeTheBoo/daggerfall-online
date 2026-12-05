@@ -23,7 +23,7 @@ pixels from it. The relay never knows the pixel.
 
 **Every theatre.** The Bay and each province with a lane (`SITE_EVENT_LANES`) keep a Hollow of their own. A province's
 census is its own region, and its words name the province. A province raises one only on its front's turn, and at most
-`SD_FRONT_HOLLOWS` stand past the Bay at once (`sdFrontFrom`). Cyrodiil's open zone has none. The page runs one host a
+`SD_FRONT_HOLLOWS` stand past the Bay at once (`sdFrontFrom`). The page runs one host a
 lane (`src/scenes/superDungeon/sdLanes.js` `createSdLanes`).
 
 **The find.** A column of brass light marks it from 12 pixels; the city's taverns speak of it; crossing into its pixel
@@ -107,7 +107,7 @@ small, eight or fewer never more than medium, and the main story stays whole. A 
 - A player who dies may go back into their own party's copy (the owner).
 - A party's won copy closes for them (the owner).
 - Players in no party share a 40-seat Hour (the owner); a party of one counts as no party.
-- No site-bound world event stands in Cyrodiil's open PvP zone (the owner).
+- Every province keeps a Hollow, Cyrodiil's too (the owner).
 - A Way Through opens for everyone in the Hollow once someone has entered the Hour (the owner).
 - The first group to break an Abyss Dungeon holds the title **Hour's First** and the aura **The First Hour**, granted by
   name (`HOURS_FIRST_HANDLES`) (Mac).

@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { frontLanes, frontStands, frontNextDay, frontDayOfMinute, FRONT_PROVINCES, FRONT_PER_DAY, FRONT_CYCLE_DAYS, FRONT_DAY_MINUTES } from '../../src/net/frontLaw.js';
+import { frontLanes, frontStands, frontNextDay, frontDayOfMinute, FRONT_PROVINCES, FRONT_PER_DAY, FRONT_TURNS, FRONT_PARTNER, FRONT_CYCLE_DAYS, FRONT_DAY_MINUTES } from '../../src/net/frontLaw.js';
 import { SITE_EVENT_LANES, sharedClassicMinutes, wallMsForClassicMinutes } from '../../src/net/wire.js';
 import { isGateDay, gateNumber, gateAt, gateTimes, gateFrontDay, gateLaneOf, gateDayOf, GATE_EVERY_DAYS, GATE_DAY_MINUTES, GATE_OPEN_MINUTE, gateBaseMinute } from '../../src/net/gate/gateLaw.js';
 import { heraldOmenDue } from '../../src/net/gate/gateHerald.js';
@@ -22,16 +22,20 @@ import { MINUTES_PER_DAY } from '../../src/systems/gameDate.js';
 const NOW = Date.UTC(2026, 9, 29, 12, 0, 0);
 const DAY_NOW = frontDayAt(NOW);
 
-test('FRONTS THE LAW: two provinces a game day, each once a four-day cycle and never two days running, in the order the cycle shuffles - the schedule pinned (mutants: the salt; one a day; the turn law; a province twice a cycle)', () => {
+test('FRONTS THE LAW: two of the nine provinces a game day, each twice a nine-day cycle four or five days apart and never two days running, across a cycle\'s end too, in the order the cycle shuffles - the schedule pinned (mutants: the salt; one a day; the turn law; a province once a cycle; the partner slot)', () => {
+  assert.deepEqual([...FRONT_PROVINCES], [1, 2, 3, 4, 5, 6, 7, 8, 9], 'every province past the Bay, Cyrodiil\'s among them');
   assert.deepEqual([...FRONT_PROVINCES], SITE_EVENT_LANES.filter((l) => l > 0), 'the provinces are the site-bound lanes past the Bay');
   assert.equal(FRONT_PER_DAY, 2);
-  assert.equal(FRONT_CYCLE_DAYS, 4);
+  assert.equal(FRONT_TURNS, 2);
+  assert.equal(FRONT_PARTNER, 4);
+  assert.equal(FRONT_CYCLE_DAYS, 9);
   assert.equal(FRONT_DAY_MINUTES, GATE_DAY_MINUTES);
   assert.equal(FRONT_DAY_MINUTES, MINUTES_PER_DAY, 'pinned equal');
-  // the schedule itself, eight days of it
+  // the schedule itself, two whole cycles of it (day 20,196 opens a cycle)
+  assert.equal(20_196 % FRONT_CYCLE_DAYS, 0);
   const got = [];
-  for (let d = 20_200; d < 20_208; d++) got.push([...frontLanes(d)]);
-  assert.deepEqual(got, [[5, 6], [3, 7], [1, 2], [4, 8], [2, 3], [5, 8], [1, 6], [4, 7]]);
+  for (let d = 20_196; d < 20_196 + 2 * FRONT_CYCLE_DAYS; d++) got.push([...frontLanes(d)]);
+  assert.deepEqual(got, [[2, 8], [5, 9], [1, 6], [3, 7], [2, 4], [5, 8], [1, 9], [3, 6], [4, 7], [5, 8], [2, 4], [1, 6], [3, 9], [5, 7], [2, 8], [1, 4], [3, 6], [7, 9]]);
   const last = new Map();
   let longest = 0;
   for (let d = 0; d < 40_000; d++) {
@@ -43,20 +47,24 @@ test('FRONTS THE LAW: two provinces a game day, each once a four-day cycle and n
       last.set(l, d);
     }
     if (d % FRONT_CYCLE_DAYS === FRONT_CYCLE_DAYS - 1) {
-      const seen = [];
-      for (let k = d - FRONT_CYCLE_DAYS + 1; k <= d; k++) seen.push(...frontLanes(k));
-      assert.deepEqual(seen.sort((a, b) => a - b), [...FRONT_PROVINCES], `cycle ending ${d}: every province once`);
+      const days = new Map();
+      for (let k = d - FRONT_CYCLE_DAYS + 1; k <= d; k++) for (const l of frontLanes(k)) days.set(l, [...(days.get(l) ?? []), k]);
+      assert.deepEqual([...days.keys()].sort((a, b) => a - b), [...FRONT_PROVINCES], `cycle ending ${d}: every province`);
+      for (const [l, turns] of days) {
+        assert.equal(turns.length, FRONT_TURNS, `cycle ending ${d}: province ${l} twice`);
+        assert.ok(turns[1] - turns[0] === 4 || turns[1] - turns[0] === 5, `cycle ending ${d}: province ${l} four or five days apart`);
+      }
     }
   }
-  assert.equal(longest, 2 * FRONT_CYCLE_DAYS - 1, 'a province waits at most seven days (fourteen real hours)');
+  assert.equal(longest, FRONT_CYCLE_DAYS, 'a province waits at most nine days (eighteen real hours)');
   assert.deepEqual([...frontLanes(-1)], []);
   assert.deepEqual([...frontLanes(1.5)], []);
 });
 
-test('FRONTS who stands: the Bay\'s lane and the open zone\'s every day, a province on its turn alone; the next turn found within two cycles (mutants: the Bay inside the fronts; the next turn one day late)', () => {
+test('FRONTS who stands: the Bay\'s lane every day, a province on its turn alone, Cyrodiil\'s as every other\'s; the next turn found within two cycles (mutants: the Bay inside the fronts; Cyrodiil outside them; the next turn one day late)', () => {
   for (let d = DAY_NOW - 10; d < DAY_NOW + 10; d++) {
     assert.equal(frontStands(d, 0), true, 'the Bay every day');
-    assert.equal(frontStands(d, 9), true, 'the open zone is outside the fronts (its own law stands nothing)');
+    assert.equal(frontStands(d, 9), frontLanes(d).includes(9), 'Cyrodiil on its turn alone');
     for (const l of FRONT_PROVINCES) {
       assert.equal(frontStands(d, l), frontLanes(d).includes(l));
       const n = frontNextDay(d, l);
@@ -81,7 +89,7 @@ test('FRONTS THE GATES: the Bay\'s gate every day as before; a province\'s on th
   // the gates opening in a game day: the Bay's and the day's two provinces'
   for (let D = DAY_NOW; D < DAY_NOW + 40; D++) {
     const from = D * GATE_DAY_MINUTES, to = from + GATE_DAY_MINUTES, opening = [];
-    for (let l = 0; l < 9; l++) for (let d = D - 1; d <= D; d++) {
+    for (let l = 0; l < THEATRE_COUNT; l++) for (let d = D - 1; d <= D; d++) {
       const n = gateNumber(d, l), at = gateBaseMinute(n) + GATE_OPEN_MINUTE;
       if (at >= from && at < to && isGateDay(n)) opening.push(l);
     }
@@ -143,7 +151,7 @@ test('FRONTS THE RAIDS: the relay\'s slots for a province\'s lane none off its t
       assert.deepEqual([...raidDaySlots(d, l)], on ? [...oldSlots(d, l)] : [], `day ${d} lane ${l}`);
       assert.equal(raidsForLane(d, l, groups).length > 0, on, `the client's day ${d} lane ${l}`);
     }
-    assert.equal(raidDaySlots(d, 9).size, 0, 'the open zone none');
+    assert.equal(raidDaySlots(d, 9).size > 0, frontStands(d, 9), 'Cyrodiil\'s on its turn alone');
   }
 });
 
@@ -207,7 +215,7 @@ test('FRONTS THE TIMERS AND THE MAP: today\'s two provinces live to the day\'s e
     assert.equal(line, frontStands(DAY_NOW, l) ? 'Gates, raids, stars and Abyss Dungeons start here now' : `Gates, raids, stars and Abyss Dungeons start here from @${frontDayStartMs(frontNextDay(DAY_NOW, l))}`);
   }
   assert.equal(frontCardLine(NOW, 0, when), null, 'the Bay is no front');
-  assert.equal(frontCardLine(NOW, 9, when), null, 'nor the open zone');
+  assert.equal(frontCardLine(NOW, THEATRE_COUNT, when), null, 'nor a lane past the theatres');
 });
 
 test('FRONTS the wiring: the law imports nothing; the host hands the Timers and the map their fronts', () => {
@@ -253,15 +261,17 @@ test('AUDIT FRONTS B1, A1, B7: a province\'s next Abyss Dungeon is said not befo
   assert.equal(sdRiseNotBefore(bay, off, recs), bay.next, 'the Bay\'s lane: its rest alone');
 });
 
-test('AUDIT FRONTS A2: a place freed past the Bay goes to the province that waited longest, not the lowest lane - over a year of the director\'s own law, unbeaten Hollows rise evenly - 40 to 49 a province, where the lane order gave 21 to 70 (mutants: the beat in lane order)', () => {
+test('AUDIT FRONTS A2: a place freed past the Bay goes to the province that waited longest, not the lowest lane - over two years of the director\'s own law, unbeaten Hollows rise evenly - 72 to 89 a province, where the lane order gives 30 to 116 (mutants: the beat in lane order)', () => {
   assert.deepEqual(sdBeatOrder([]), [0, ...SD_LANES.filter((l) => l > 0)], 'none yet: by lane');
   const r = (l, at) => ({ s: l * SD_LANE_SPAN + 1, ph: 'gone', r: -1, at, until: at, next: at });
   assert.deepEqual(sdBeatOrder([r(1, 50), r(2, 10), r(5, 30)]).slice(0, 4), [0, 3, 4, 6], 'never risen first');
-  assert.deepEqual(sdBeatOrder([r(1, 50), r(2, 10), r(3, 30), r(4, 1), r(5, 2), r(6, 3), r(7, 4), r(8, 5)]), [0, 4, 5, 6, 7, 8, 2, 3, 1]);
-  // the hub's loop, run on the law: every hour, each lane's due move, in the beat's order
+  assert.deepEqual(sdBeatOrder([r(1, 50), r(2, 10), r(3, 30), r(4, 1), r(5, 2), r(6, 3), r(7, 4), r(8, 5)]), [0, 9, 4, 5, 6, 7, 8, 2, 3, 1], 'Cyrodiil never risen, so first');
+  assert.deepEqual(sdBeatOrder([r(1, 50), r(2, 10), r(3, 30), r(4, 1), r(5, 2), r(6, 3), r(7, 4), r(8, 5), r(9, 6)]), [0, 4, 5, 6, 7, 8, 9, 2, 3, 1]);
+  // the hub's loop, run on the law: every ten minutes, each lane's due move, in the beat's order. Two years, since one
+  // year of nine provinces' turns is too short a sample for the spread to settle
   const recs = new Map(SD_LANES.map((l) => [l, sdFirst(NOW, l)]));
   const rises = new Map(SD_LANES.map((l) => [l, 0]));
-  for (let now = NOW; now < NOW + 365 * 86_400_000; now += 600_000) {
+  for (let now = NOW; now < NOW + 2 * 365 * 86_400_000; now += 600_000) {
     for (const lane of sdBeatOrder([...recs.values()])) {
       if (sdDue(recs.get(lane), now).act === 'gone') recs.set(lane, sdGone(recs.get(lane), now));
       const all = [...recs.values()], rec = recs.get(lane), held = sdHeldPast(all, now, lane);

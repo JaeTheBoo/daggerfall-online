@@ -538,7 +538,7 @@
   {
     "name": "AUDIT-GUIDE-K1-the-diamond-not-asked",
     "file": "src/ui/heldMap.js",
-    "old": "    const quest = this._questAt(sx, sy);\n    const place = quest ? this._questPlace(quest) : null;\n    // AUDIT STARTS U4: on the zone map its card is down - a quest's place inside the zone is the zone's own journey, as a\n    // hall is (PVPJOURNEY); on the armed map the panel's gate opens none there (no portal into the zone)\n    if (place && this._zoneMap && wildInside(this.deps.wildMask?.() ?? null, place.x, place.y)) { this._zoneTravelTo(place); return; }\n    if (place) { this._select(place); return; }\n",
+    "old": "    const quest = this._questAt(sx, sy);\n    const place = quest ? this._questPlace(quest) : null;\n    if (place) { this._select(place); return; }\n",
     "new": "",
     "tests": [
       "test/ui/quest/audit_guide.test.js"

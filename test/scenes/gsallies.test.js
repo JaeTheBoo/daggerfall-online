@@ -137,8 +137,8 @@ test('gs allies: a foe on its player’s side is the server’s to hold where it
   assert.deepEqual([isAlly(ally()), isAlly({ entity: { team: 'Vermin' } }), isAlly({ entity: {} }), isAlly(null)], [true, false, false, false]);
   assert.deepEqual([allyKind(ally()), ledKind(ally()), ledEligible(ally())], [true, true, true]);
   assert.equal(ledKind(ally({ mobileTeam: undefined })), true, 'a sheet that names no team of its own');
-  // an ally that is a revenant, a bout's fighter, a giant or a hunter as well, or a companion stays the page's
-  const others = [{ revenant: { id: 1 } }, { bout: {} }, { zoneGiant: 0 }, { wildGiant: true }, { villainHunter: true }];
+  // an ally that is a revenant, a bout's fighter or a hunter as well, or a companion stays the page's
+  const others = [{ revenant: { id: 1 } }, { bout: {} }, { villainHunter: true }];
   for (const more of others) assert.deepEqual([allyKind(ally(more)), ledKind(ally(more)), ledEligible(ally(more))], [false, false, false], JSON.stringify(more));
   assert.deepEqual([allyKind(ally({}, { companion: 'crew:1' })), ledKind(ally({}, { companion: 'crew:1' }))], [false, false]);
   // a dungeon's own ally, a summon's loose stand or a quest's, is held as any ally

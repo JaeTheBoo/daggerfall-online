@@ -184,8 +184,8 @@
   {
     "name": "WW1-hideout-theatre",
     "file": "src/systems/livingWorld/outlaws.js",
-    "old": "        if (theatre === BAY_THEATRE ? !inBay(px, py) : !inWorldGrid(px, py) || theatreAt(px, py) !== theatre) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it - in Cyrodiil's open zone, or another province)",
-    "new": "        if (!inWorldGrid(px, py)) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it - in Cyrodiil's open zone, or another province)",
+    "old": "        if (theatre === BAY_THEATRE ? !inBay(px, py) : !inWorldGrid(px, py) || theatreAt(px, py) !== theatre) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it in another province)",
+    "new": "        if (!inWorldGrid(px, py)) continue; // WW1: a band keeps its own theatre - the Bay's on the Bay's map, as it always did; AUDIT WW F9: a province's in its province (a road by the border never puts its band over it in another province)",
     "tests": [
       "test/world/worldWide/ww1_world.test.js"
     ]

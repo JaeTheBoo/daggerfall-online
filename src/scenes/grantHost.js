@@ -58,7 +58,7 @@ import { isNight } from '../world/worldClock.js';
 import { isCellRoom, mapPixelOfWire } from '../net/wire.js';
 import { staffBossBound } from '../systems/staffEvents.js'; // BOSS-BOUND: a staff event's mini boss, past a plain elite's bound
 import { foeStatsRefusal } from '../net/foeBounds.js'; // FOE-BOUNDS: the most health a streamed foe can legally have
-import { wildHere, wildMask, wildRingAt, WILD_NEAR_PX } from '../systems/wild/wildZone.js';
+import { wildHere } from '../systems/wild/wildZone.js';
 import { inEther } from '../world/ethericSea.js'; // ETHER-WILD: the open sea's foes, read from Veilhaven's peace
 import { KNIGHT_CITYWATCH_ID } from '../characters/enemy/enemyEntity.js';
 import { importPublicKeyB64 } from '../net/identityToken.js';
@@ -634,17 +634,14 @@ export function createGrantHost({
     return was !== undefined && was !== seq ? 'twice' : null;
   }
   /** FOE-BOUNDS (Spawn-Grants section 19): MAY THE OPEN ZONE BE ABOUT RECORD `r`? Its lane's own question - a street's
-   *  foe in a cell by its own pixel (WILD_NEAR_PX about it: its owner's ring is the owner's feet, a stride away), anything
-   *  else by the zone under my own feet (a building's and a dungeon's: its door's) - and yes while no zone is known. */
+   *  foe in a cell by its own pixel (past the Veil the zone is everywhere but Veilhaven's peace, so a foe stood by an
+   *  owner a stride over its edge is the zone's: a wider bound only allows), anything else by the zone under my own feet
+   *  (a building's and a dungeon's: its door's). */
   function wildAbout(r, lane) {
-    const mask = wildMask();
-    if (!mask || wildHere()) return true;
+    if (wildHere()) return true;
     if (lane !== 'street' || !isCellRoom(session()?.room) || !Array.isArray(r?.f)) return false;
     const [px, py] = mapPixelOfWire(r.f[0], r.f[2]);
-    if (inEther(px, py)) return true; // ETHER-WILD: past the Veil the zone is everywhere but Veilhaven's peace - a foe stood by an owner a stride over its edge is the zone's (a wider bound only allows)
-    for (let dy = -WILD_NEAR_PX; dy <= WILD_NEAR_PX; dy++)
-      for (let dx = -WILD_NEAR_PX; dx <= WILD_NEAR_PX; dx++) if (wildRingAt(px + dx, py + dy, mask) > 0) return true;
-    return false;
+    return inEther(px, py);
   }
   const statsSaid = new Set(); // `${owner}|${record}`: a record refused for its health, tallied once (the spec's one case an enemy)
   /**

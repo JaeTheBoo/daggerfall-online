@@ -1,24 +1,19 @@
 // @ts-check
 // ═══════════════════════════════════════════════════════════════════
-// ETHER-WILD (2026-10-21) - THE OPEN SEA: THE ELTHERIC OCEAN AN OPEN PVP ZONE (bible/03-World/Eltheric-Ocean.md ETHER-WILD;
-// bible/11-Multiplayer/Wild-Zone.md section 24).
-//
-// The owner: "The etheric ocean is some amazing content we havent touched in awhile. I want there to be more of a reason
-// to venture into this zone. ... id also like to implement open pvp for this zone specifficaly and implement some of the
-// wrothgarian mountain open pvp aspects into the procedural Islands".
+// THE OPEN SEA: THE ELTHERIC OCEAN AN OPEN PVP ZONE (bible/03-World/Eltheric-Ocean.md ETHER-WILD;
+// bible/11-Multiplayer/Wild-Zone.md) - more of a reason to venture onto the ocean, with open PvP on it and its isles.
 //
 // WHAT THE ZONE IS: every pixel of the sea's box (world/ethericSea.js inEther) but VEILHAVEN'S PEACE - the Veil, the way
 // home (`inVeil`), the water within ETHER_PEACE_PX of Veilhaven's own pixel, where the crossing makes its landfall, and
 // the way between them (her rows, ETHER_PEACE_PX either side, east of her to the Veil - AUDIT SEA VENTURES C2).
-// The rest of the sea, its isles, their towns and their ruins, is the open zone's law (systems/wild/wildZone.js - Cyrodiil's
-// since WW-C2, the Wrothgarian Mountains' before: the live flag, the fights the relay referees, the death's drop and the
-// remains, the strangers, the foes four times as strong and their loot by the ring), with the sea's DEPTH BANDS for the
+// The rest of the sea, its isles, their towns and their ruins, is the open zone's law (systems/wild/wildZone.js: the live
+// flag, the fights the relay referees, the death's drop and the remains, the strangers, the foes four times as strong
+// and their loot by the ring), with the sea's DEPTH BANDS for the
 // zone's four rings: the Shallows the outer ring's +25%, the Reaches +50%, the Deep Aether +75%, the Abyss the heart's twice. The deeper, the deadlier and the
 // richer - the sea's own law already (its ships' levels, its holds' tiers), now its foes' and its players' too.
 //
-// ONLINE ALONE, as the mountains are: offline the sea is the captain's own. The world host asks it each frame, beside
-// the mountains' (scenes/world.js wildFrame), and a dungeon of an isle at its build (scenes/dungeonContext.js
-// wildRingAtPlace).
+// ONLINE ALONE: offline the sea is the captain's own. The world host asks it each frame (scenes/world.js wildFrame), and a
+// dungeon of an isle at its build (scenes/dungeonContext.js wildRingAtPlace).
 //
 // THIS FILE IS A LEAF of the zone: the sea's law (pure, worker-safe - world/ethericSea.js imports formats/ alone) and the
 // zone's words on this ground, registered with wildZone.js so the zone's leaf imports nothing of the sea.
@@ -33,7 +28,7 @@ import {
   veilhaven,
   islesNear,
 } from '../../world/ethericSea.js';
-import { WILD_RINGS, wildRingAt, wildRingLoot, registerZoneWords } from './wildZone.js';
+import { WILD_RINGS, wildRingLoot, registerZoneWords } from './wildZone.js';
 import { t } from '../textManager.js';
 
 /** The ground's kind on the live flag (wildZone.js setWildHere). */
@@ -85,20 +80,17 @@ export function etherWildRingAt(x, y) {
 }
 
 /**
- * WILD2: A PLACE'S RING of the open zone, by its map pixel (mapTableData's longitude/latitude, MapsFile's own sum) - a
- * dungeon's build reads it once (scenes/dungeonContext.js, moved here from there so it is read the same way everywhere).
- * ETHER-WILD: an isle's place (world/etherPlaces.js synthesizeEtherLocation's `ether`) by the sea's band at its pixel;
- * any other by the zone's registered mask (wildZone.js wildRingAt) - AUDIT TESA II Z8: or `mask`, the zone's own where no
- * mask is registered yet (a dungeon's build ahead of the world's first online frame). 0 for a place that cannot say where
- * it stands, and for one with no mask (no zone).
- * @param {any} loc @param {any} [mask] the zone's mask, null for none; left out, the registered one
+ * A PLACE'S RING of the open zone, by its map pixel (mapTableData's longitude/latitude, MapsFile's own sum) - a dungeon's
+ * build reads it once (scenes/dungeonContext.js). An isle's place (world/etherPlaces.js synthesizeEtherLocation's `ether`)
+ * by the sea's band at its pixel; 0 for any other place, and for one that cannot say where it stands.
+ * @param {any} loc
  */
-export function wildRingAtPlace(loc, mask = undefined) {
+export function wildRingAtPlace(loc) {
   const at = loc?.mapTableData;
-  if (!Number.isFinite(at?.longitude) || !Number.isFinite(at?.latitude)) return 0;
+  if (!loc?.ether || !Number.isFinite(at?.longitude) || !Number.isFinite(at?.latitude)) return 0;
   const px = Math.trunc(at.longitude / 128),
     py = 499 - Math.trunc(at.latitude / 128); // formats/mapsFile.js longitudeLatitudeToMapPixel
-  return loc?.ether ? etherWildRingAt(px, py) : wildRingAt(px, py, mask);
+  return etherWildRingAt(px, py);
 }
 
 /** A ring's name on the sea: its band's ("The Shallows" ... "The Abyss"). */
@@ -169,9 +161,9 @@ export const ETHER_WILD_TEXT = Object.freeze({
     t('sea.wild.teleport', 'You cannot teleport into, out of or about the open {word} Ocean. Sail.', {
       word: ETHER_WORD,
     }),
-  // AUDIT SEA VENTURES C3, C6, C7: the mountains' words the sea said - a party's walk onto it, the zone gone while still
-  // past the peace (a relay lost, a save loaded in the Bay: "Veilhaven's peace" was said wherever the player stood), a
-  // party left, a drop answered after the rise, /unstuck outdoors, a second revenant
+  // AUDIT SEA VENTURES C3, C6, C7: a party's walk onto it, the zone gone while still past the peace (a relay lost, a save
+  // loaded in the Bay: "Veilhaven's peace" is said only where it is), a party left, a drop answered after the rise,
+  // /unstuck outdoors, a second revenant
   walkInto: () =>
     t(
       'sea.wild.walkInto',
@@ -205,7 +197,7 @@ export const ETHER_WILD_TEXT = Object.freeze({
 // The zone's words on this ground: wildZone.js zoneWord/zoneName/zoneRingName answer them while the player stands here.
 // A word is a string where WILD_TEXT's is one (read here, at the first ask of each: a getter keeps the language's).
 registerZoneWords(ETHER_KIND, {
-  name: ETHER_SEA_NAME, // WW-C2: with its article, as a name is said in the zone's sentences ("until you leave {zone}" - Cyrodiil takes none)
+  name: ETHER_SEA_NAME, // with its article, as a name is said in the zone's sentences ("until you leave {zone}")
   ringName: etherRingName,
   get enter() {
     return ETHER_WILD_TEXT.enter();

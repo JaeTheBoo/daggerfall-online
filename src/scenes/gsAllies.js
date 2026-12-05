@@ -14,12 +14,12 @@ export const isAlly = (f) => f?.entity?.team === 'PlayerAlly';
  * bodyguard, whose own kind's copy of its team a quest leaves, and a dungeon's own ally, a summon among them. An ask
  * names an ally with no other mark, so one that stood as an elite, a champion or a leader, or in the wilds' scaling,
  * is held as a plain ally of its kind: no ask makes an ally stronger than a summon at its asker's level. A revenant,
- * a bout's fighter, a giant and a villain's hunter stay the page's own, as does a companion, held by its saved health.
+ * a bout's fighter and a villain's hunter stay the page's own, as does a companion, held by its saved health.
  */
 export function allyKind(f) {
   const e = f.entity;
   if (f.companion != null) return false;
-  return !(e.revenant || e.bout || e.zoneGiant != null || e.wildGiant || e.villainHunter);
+  return !(e.revenant || e.bout || e.villainHunter);
 }
 
 /** Whether a foe is a quest's, as an ask says it (`q`). */

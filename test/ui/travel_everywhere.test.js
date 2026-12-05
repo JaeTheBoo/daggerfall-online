@@ -61,7 +61,7 @@ function standPlaces(rows = [VILLAGE, LAIR, TEMPLE]) {
   const at = new Map(rows.map((r) => [`${r.px},${r.py}`, r]));
   const pq = { rowAt: (px, py) => at.get(`${px},${py}`) ?? null, standAt: () => null };
   return createMapPlaces({ captainLedger: { isCharted: () => false, chartedCount: () => 0 }, etherPlaceClone: () => null, etherSea: false, locationIndex: new Map(), mapDict: new Map(),
-    wildActiveNow: () => null, wildHallStand: () => null, provinceQuestPlaces: pq, worldPlaces: null, _locIndexGen: 0 });
+    provinceQuestPlaces: pq, worldPlaces: null, _locIndexGen: 0 });
 }
 /** Two capitals the world stands past the Bay. */
 function capitals() {

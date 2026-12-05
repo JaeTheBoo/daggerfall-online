@@ -115,15 +115,15 @@ test('DRAGON-CELL the client: a null answer is asked again from another pixel, a
   assert.equal(asks(), 3, 'told: not asked again within its reach');
 });
 
-test('DRAGON-CELL a square\'s ground past the Bay (groundIn): its towns every place of a town\'s kind about it - one the theatre lists not - its ground in the square alone and on a lane that stands (never Cyrodiil\'s); kept for the square (mutants: the towns the listed alone; the square unbounded; any lane)', () => {
+test('DRAGON-CELL a square\'s ground past the Bay (groundIn): its towns every place of a town\'s kind about it - one the theatre lists not - its ground in the square alone and on a lane that stands (never a lane shut); kept for the square (mutants: the towns the listed alone; the square unbounded; any lane)', () => {
   const town = { px: 2001, py: -98, name: 'Helbenar', type: LOCATION_TYPES.TownVillage, area: 100, theatre: 3, mapId: 1 };
-  const imperial = { ...town, px: 2504, py: 804, name: 'Bruma Road', mapId: 2 };   // Cyrodiil: the open zone's theatre, no lane
+  const imperial = { ...town, px: 2504, py: 804, name: 'Bruma Road', mapId: 2 };   // Cyrodiil's, its lane shut here (`open`)
   let asks = 0;
   const places = {
     generation: () => 1, theatres: () => [], inTheatre: () => [], sources: () => [COUNTRY_SOURCE],
     at: (x, y) => { asks++; return [town, imperial].find((p) => p.px === x && p.py === y) ?? null; },
   };
-  const scans = createTheatreGateScans({ places: /** @type {any} */ (places), wet: () => false, spawnSalt: 1, idle: null, land: () => 1 });
+  const scans = createTheatreGateScans({ places: /** @type {any} */ (places), wet: () => false, spawnSalt: 1, idle: null, land: () => 1, open: (lane) => lane !== 9 });
   assert.equal(theatreAt(town.px, town.py), 3);
   assert.equal(theatreAt(imperial.px, imperial.py), 9);
   const g = scans.groundIn(2000, -100, 16);

@@ -138,25 +138,5 @@
     "tests": [
       "test/scenes/foeforge.test.js"
     ]
-  },
-  {
-    "name": "FOE-FORGE-giant-any-kind",
-    "file": "src/scenes/exteriorFoes.js",
-    "old": " && f.mobileType === WILD_GIANT && !markedOf(",
-    "new": " && !markedOf(",
-    "why": "a Daedroth called a Greater Giant strikes four times as hard",
-    "tests": [
-      "test/scenes/foeforge.test.js"
-    ]
-  },
-  {
-    "name": "FOE-FORGE-giant-many",
-    "file": "src/scenes/exteriorFoes.js",
-    "old": " && !markedOf(f.puppet, (x) => x.entity?.zoneGiant === r.gg)) {",
-    "new": ") {",
-    "why": "sixty-four giants each the Greater Giant",
-    "tests": [
-      "test/scenes/foeforge.test.js"
-    ]
   }
 ]

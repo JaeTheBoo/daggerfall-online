@@ -38,7 +38,6 @@ import { stringHash } from '../../formats/netRuntime.js';   // QUEST-AUDIT II SH
 import { getSeed, setSeed } from '../../formats/dfRandom.js';   // AUDIT QA2: a shared re-seat's residence name, seeded and the state put back
 import { seededFirst } from '../wind/wind.js';   // QUEST-AUDIT II SHARED-SEAT: the port's one seeded die (imports nothing)
 import { isMainStoryDungeon } from '../../world/dungeon/dungeonTextures.js';   // KVAR-HOLD: the main story's own dungeons are no random quest's
-import { wildMask, wildInside } from '../wild/wildZone.js';   // RPT1026-QUESTS QUEST-ZONE: the open zone's sealed dungeons are no quest's (WW-C2: the zone the host's, wildMask)
 import { boundWorldDataBlocks } from '../../formats/worldData/worldDataReplacement.js';   // AUDIT QA2: Daggerfall's own blocks (BLOCKS.BSA, past the door) - what the mods took away
 import { startOfSiteId } from '../starts/starts.js';   // START2: a start's own site, named by the world
 import '../starts/startPlaces.js';   // START2: ...and its row in Quests-Places, laid before any Place reads the table
@@ -422,8 +421,7 @@ export class Place extends QuestResource {
     // KVAR-HOLD's audit: among the few nearest the dungeon it leaves - never this client's own player - so every copy of a
     // shared quest, under its one die (reseatMovedSite's SHARED-SEAT), draws the same site
     const row = world.maps.getRegion(sd.regionIndex)?.mapTable?.find?.((t) => t?.mapId === sd.mapId) ?? null;
-    // RPT1026-QUESTS QUEST-ZONE: and a site the open zone seals (_zoneSeal) is drawn again by the same law
-    if (!isMainStoryDungeon(sd.mapId) && !(row && this._zoneSeal(world)?.(row))) return false;
+    if (!isMainStoryDungeon(sd.mapId)) return false;
     const { p2 } = this.declaredSiteLaw();
     const origin = row ? mapTablePixel(row) : null;
     const site = this._remoteDungeonSite(world, sd.regionIndex, p2, { origin }) ?? this._remoteDungeonSite(world, sd.regionIndex, -1, { origin });
@@ -920,7 +918,7 @@ export class Place extends QuestResource {
     const regionData = world.maps.getRegion(regionIndex);
     if (!regionData || regionData.locationCount === 0) return null;
 
-    let foundIndices = this._collectDungeonIndicesOfType(regionData, dungeonTypeIndex, false, this._zoneSeal(world));   // QUEST-ZONE
+    let foundIndices = this._collectDungeonIndicesOfType(regionData, dungeonTypeIndex, false);
     if (!foundIndices.length) return null;
     // NEARBY-QUESTS: the dungeons within reach, or the nearest few; KVAR-HOLD's re-seat: the nearest few to `origin`
     const reach = origin ? { origin, pixels: 0 } : this._questReach(world);
@@ -1243,7 +1241,7 @@ export class Place extends QuestResource {
     return location.exterior.buildings.some((b) => b.buildingType === buildingType);
   }
 
-  _collectDungeonIndicesOfType(regionData, dungeonTypeIndex, allowFullRange = false, sealed = null) {
+  _collectDungeonIndicesOfType(regionData, dungeonTypeIndex, allowFullRange = false) {
     const upperLimit = allowFullRange ? 18 : 16;
     const activeQuestSites = this.parentQuest?.hooks?.getAllActiveQuestSites?.() ?? [];
     const parentQuestPlaces = [...(this.parentQuest?.resources.values() ?? [])].filter((r) => r.isPlace && r !== this);
@@ -1256,7 +1254,6 @@ export class Place extends QuestResource {
       // player reaches, his questor hidden, the guild's door shut - and NEARBY-QUESTS' nearest few made it likely beside
       // the classic start. The main story's own Places name them `permanent` and never pass here.
       if (isMainStoryDungeon(regionData.mapTable[i].mapId)) continue;
-      if (sealed?.(regionData.mapTable[i])) continue;   // RPT1026-QUESTS QUEST-ZONE (_zoneSeal): nor one the open zone seals
       if (this._isDungeonAssigned(activeQuestSites, parentQuestPlaces, regionData.mapTable[i].mapId)) continue;
       const type = regionData.mapTable[i].dungeonType;
       if (dungeonTypeIndex === -1) {
@@ -1266,24 +1263,6 @@ export class Place extends QuestResource {
       }
     }
     return found;
-  }
-
-  /**
-   * RPT1026-QUESTS QUEST-ZONE (a private report: a vampire quest's dungeon lay near the middle of the Open World,
-   * unmarked on the map and sealed): ONLINE, A DUNGEON THE OPEN ZONE SEALS IS NO QUEST'S. Every real dungeon inside the
-   * zone is sealed ("The way in is sealed. Only the halls marked on the map are open today." - scenes/world.js
-   * wildDungeonGate; bible/11-Multiplayer/Wild-Zone.md, SPAWNED, NOT CHOSEN), so a quest whose remote dungeon DFU's draw
-   * took there (SelectRemoteDungeonSite, Place.cs:880-935: any of the region's) could never be done. A departure
-   * (Port-Ledger A, beside KVAR-HOLD): online the draw passes over a map-table row whose pixel is inside the zone's mask
-   * (wildZone.js wildMask - the zone the host stands, Cyrodiil's since WW-C2, alike on every client), and a saved quest's
-   * site there is drawn again at the load's re-seat (_reseatStoryDungeon). Offline DFU's draw stands. Answers the test
-   * over a row, or null where nothing is sealed.
-   */
-  _zoneSeal(world) {
-    if (!this.parentQuest?.hooks?.sharedClock?.()) return null;
-    const mask = wildMask();   // the host's zone (WW-C2 - main's wildMaskOf read the Wrothgarian zone off the Bay's maps, gone with it)
-    if (!mask) return null;
-    return (row) => { const p = mapTablePixel(row); return !!p && wildInside(mask, p.x, p.y); };
   }
 
   _isDungeonAssigned(activeQuestSites, parentQuestPlaces, mapId) {

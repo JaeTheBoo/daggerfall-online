@@ -4,9 +4,8 @@
 //
 // The Bay's covens are the game's own (canon): fourteen coven locations in MAPS.BSA, each the home of a FACTION.TXT
 // witches' coven (type 8). Thirteen work Mephala's rite here. The Glenmoril Witches serve Hircine alone (DFU,
-// systems/daedraSummoning.js: "THE GLENMORIL WITCHES always summon HIRCINE") and stand against it in the questline. The
-// Daughters of Wroth were kept apart while the open zone was the Wrothgarian Mountains, where no world event runs; WW-C2
-// (bible/03-World/World-Wide.md WW-C) moved the zone to Cyrodiil, and their coven works the rite again. FACTION.TXT's
+// systems/daedraSummoning.js: "THE GLENMORIL WITCHES always summon HIRCINE") and stand against it in the questline.
+// FACTION.TXT's
 // `region:` field for a coven does not name the MAPS.BSA region it stands in, so each pair is written here by name and
 // held against the player's data by test/systems/starfall/star2_covens.test.js (ARENA2-gated).
 //
@@ -36,7 +35,7 @@ const coven = (c) => Object.freeze(c);
  *   `region` its WW-R region.
  */
 
-/** The thirteen, in MAPS.BSA's region order (the bag's order is its own) - WW-C2: the Daughters of Wroth back among them. */
+/** The thirteen, in MAPS.BSA's region order (the bag's order is its own). */
 export const STAR_COVENS = Object.freeze([
   coven({
     id: 'marsh',
@@ -158,13 +157,13 @@ export const STAR_COVENS = Object.freeze([
 ]);
 /**
  * WW5 (bible/03-World/World-Wide.md WW5; Starfall.md section 2, WW5): THE PROVINCES' COVENS - the port's own, one a
- * province theatre that stands a coven night (net/wire.js SITE_EVENT_LANES: Cyrodiil's open zone none), each named in its
- * province's own lore and worshipping as the rite does, Mephala: the Moor's Breton hedge-witches; the Sand Witches of the
- * Alik'r's far side; the Witches of the Rime, Skyrim's; the Ash Witches under the Dunmer's wise-woman's title; the
- * Sisters of Dusk on Sumurset; the Briar Witches, who keep the Green Pact's wood and break it for her; the Daughters of
- * Mafala - the Khajiit's own name for Mephala, the Clan Mother; the Fen Witches of Black Marsh. A coven's words are the
+ * province theatre (net/wire.js SITE_EVENT_LANES), each named in its province's own lore and worshipping as the rite
+ * does, Mephala: the Moor's Breton hedge-witches; the Sand Witches of the Alik'r's far side; the Witches of the Rime,
+ * Skyrim's; the Ash Witches under the Dunmer's wise-woman's title; the Sisters of Dusk on Sumurset; the Briar Witches, who
+ * keep the Green Pact's wood and break it for her; the Daughters of Mafala - the Khajiit's own name for Mephala, the Clan
+ * Mother; the Fen Witches of Black Marsh; the Witches of the Nibenay, of Cyrodiil's mystic east. A coven's words are the
  * text core's (`starfall.coven.<id>`, `starfall.member.<id>`, `starfall.leader.<id>`); its leader comes for the star.
- * In the provinces' order (theatre 1..8). Not DFU's (FACTION.TXT's covens are the Bay's alone). Ledger A (WW5).
+ * In the provinces' order (theatre 1..9). Not DFU's (FACTION.TXT's covens are the Bay's alone). Ledger A (WW5).
  */
 /** @param {Omit<StarProvinceCoven, 'region'|'location'|'place'|'factionId'|'own'>} c @returns {Readonly<StarProvinceCoven>} */
 const provinceCoven = (c) =>
@@ -241,9 +240,17 @@ export const STAR_PROVINCE_COVENS = Object.freeze([
     member: () => t('starfall.member.fen', 'Fen Witch'),
     leader: () => t('starfall.leader.fen', 'Mother Neeta-Hei'),
   }),
+  provinceCoven({
+    id: 'nibenay',
+    theatre: 9,
+    witches: 'The_Witches_of_the_Nibenay',
+    name: () => t('starfall.coven.nibenay', 'The Witches of the Nibenay'),
+    member: () => t('starfall.member.nibenay', 'Witch of the Nibenay'),
+    leader: () => t('starfall.leader.nibenay', 'Mother Rufina'),
+  }),
 ]);
 /** WW5: the covens whose rite a theatre's night is - the Bay's thirteen on lane 0, a province's own past it, none on a
- *  lane that stands no coven night (Cyrodiil's). @param {number} lane @returns {readonly Readonly<StarCoven>[]} */
+ *  lane that stands no coven night. @param {number} lane @returns {readonly Readonly<StarCoven>[]} */
 export const covensOfLane = (lane) =>
   lane === 0 ? STAR_COVENS : STAR_PROVINCE_COVENS.filter((c) => c.theatre === lane);
 /** The one left out, and why (section 2): Hircine's own. */

@@ -18,7 +18,6 @@ import {
   validGateIn, validRiteIn, validRiteOut, GATE_LANES_WIRE, GATE_LANE_SPAN_WIRE, GATE_LANES_RELAY_MIN, RELAY_VERSION, WORLD_PIXEL_BOUND,
   gateLanePixelOk, WORLD_WIDE_RELAY_MIN,
 } from '../../../src/net/wire.js';
-import { CYRODIIL_THEATRE } from '../../../src/systems/wild/cyrodiilZone.js';
 import { scanGatePixels, findGateSite, gateRegions, gateSeaPixel, politicClaimed, GATE_TOWN_MIN_PX, GATE_TOWN_MAX_PX } from '../../../src/systems/gate/gateSite.js';
 import { scanTheatreGate, findTheatreGateSite, theatreGateAreas } from '../../../src/systems/gate/theatreGateSite.js';
 import { createGateLanes, createTheatreGateScans } from '../../../src/scenes/gate/gateLanes.js';
@@ -125,7 +124,7 @@ test('WW2 THE STAGGER: lane t\'s gate runs GATE_LANE_STAGGER classic minutes (tw
     assert.equal(gateBaseMinute(gateNumber(day, lane)), day * GATE_DAY_MINUTES + lane * GATE_LANE_STAGGER);
   }
   // each lane's own clock: at every instant its gate is its own lane's, and the Bay's gate shifted by its stagger. PIN
-  // MOVED: FRONTS - the Bay's old clock shifted, walked to the lane's next gate that stands (Cyrodiil's, 9, outside the fronts)
+  // MOVED: FRONTS - the Bay's old clock shifted, walked to the lane's next gate that stands (Cyrodiil's, 9, a front too)
   const frontedGateDay = (ms, lane) => {
     let day = oldGameDayAt(ms);
     if (oldIsGateDay(day - 1) && stirred(day - 1, lane) && ms < oldGateTimes(day - 1).wrathAt + GATE_COLLAPSE_MS) return day - 1;
@@ -151,7 +150,7 @@ test('WW2 THE STAGGER: lane t\'s gate runs GATE_LANE_STAGGER classic minutes (tw
       assert.equal(gameDayAt(ms, lane), gameDayAt(ms - shift));
       const due = heraldOmenDue(ms, -1, lane), bay = frontedOmenDue(ms - shift, lane);
       assert.deepEqual(due && { day: gateDayOf(due.day), lane: gateLaneOf(due.day), at: due.at - shift }, bay && { day: bay.day, lane, at: bay.at }, `the omen owed on lane ${lane}`);
-      if (due && lane !== 9) owed++;
+      if (due) owed++;
     }
   }
   assert.ok(owed > 100, `a province's omen owed at ${owed} instants`);
@@ -164,7 +163,7 @@ test('WW2 THE STAGGER: lane t\'s gate runs GATE_LANE_STAGGER classic minutes (tw
   assert.notDeepEqual(heraldOmenDue(AT, n1, 1)?.day, n1, 'lane 1\'s post spends lane 1\'s omen');
   assert.deepEqual(heraldOmenDue(AT, n1, 2), heraldOmenDue(AT, -1, 2), 'and never lane 2\'s');
   // the count at once: the gates standing (omen to wrath) at each instant of a day. PIN MOVED: FRONTS - the lanes that
-  // stand alone (the open zone none), and three at most: the Bay's and the day's two provinces'
+  // stand alone, and three at most: the Bay's and the day's two provinces'
   let most = 0;
   for (let ms = NOW; ms < NOW + 86_400_000; ms += 60_000) {
     let up = 0;
@@ -219,13 +218,13 @@ test('WW2 the hub\'s records a lane: the Bay\'s keys the ones they always were, 
 
 test('WW2 the wire: a gate\'s pixel the Bay\'s map on the Bay\'s lane, as it always was, and a pixel of the world on a lane past it - the site word, the rite\'s word in and out; the lanes ride a relay that keeps them (mutants: the Bay\'s last column, the world\'s pixel refused, the lanes\' relay)', () => {
   const lane1 = gateNumber(900, 1);
-  // PIN MOVED (WW-GATES-EVERYWHERE): lane 1 stands now, so the lane that does not stand is Cyrodiil's (9) - its world
-  // pixel a lane's pixel, and no word heard on it
-  const lane9 = gateNumber(900, 9);
+  // PIN MOVED (WW-GATES-EVERYWHERE): every province's lane stands, Cyrodiil's (9) among them, so the lane that does not is
+  // one past the theatres - its world pixel a lane's pixel, and no word heard on it
+  const lane9 = gateNumber(900, 9), past = gateNumber(900, GATE_LANES);
   for (const [d, px, py, ok] of [[900, 0, 0, true], [900, 999, 499, true], [900, 1000, 0, false], [900, -1, 5, false], [900, 5, 500, false],
     [lane1, -1200, 300, true], [lane1, 1800, -700, true], [lane1, WORLD_PIXEL_BOUND, 0, false], [lane1, 0.5, 0, false],
     [lane1, 500, 200, false], [lane1, 999, 499, false], [lane1, 1000, 499, true], [lane1, 999, -1, true],
-    [lane9, 2400, 900, true], [lane9, 500, 200, false]]) {   // AUDIT WW F6: a lane past the Bay never on its map
+    [lane9, 2400, 900, true], [lane9, 500, 200, false], [past, 2400, 900, true]]) {   // AUDIT WW F6: a lane past the Bay never on its map
     assert.equal(gateLanePixelOk(gateLaneOf(d), px, py), ok, `${d} ${px},${py}`);
     const heard = ok && gateLaneOpen(gateLaneOf(d));   // AUDIT WW F2: a lane that does not stand takes no word at all
     assert.equal(gatePixelOk(d, px, py), heard, `${d} ${px},${py}`);
@@ -233,9 +232,10 @@ test('WW2 the wire: a gate\'s pixel the Bay\'s map on the Bay\'s lane, as it alw
     assert.equal(!!validRiteIn({ d, px, py, s: 0, f: 0 }), heard);
     assert.equal(!!validRiteOut({ k: 'cl', d, px, py, at: 5 }), heard);
   }
-  // AUDIT WW F2, F3: the lanes that stand - the Bay's; Cyrodiil's never (the open zone stands no gate); a spent word on
-  // no lane that stands names no receipt
-  assert.ok(GATE_LANES_OPEN.includes(0) && !GATE_LANES_OPEN.includes(CYRODIIL_THEATRE));
+  // AUDIT WW F2, F3: the lanes that stand - the Bay's and every province's, Cyrodiil's (9) among them; a spent word on no
+  // lane that stands names no receipt
+  assert.deepEqual([...GATE_LANES_OPEN], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(THEATRE_KEYS[9], 'Imperial', 'lane 9 is Cyrodiil\'s');
   assert.ok(GATE_LANES_OPEN.every((l) => Number.isSafeInteger(l) && l >= 0 && l < GATE_LANES));
   for (const lane of [0, 1, 8, 9, 10, 4000]) {
     const d = gateNumber(stirredDay(900, lane), lane);   // PIN MOVED: FRONTS - a province's gate on its turn
@@ -244,7 +244,7 @@ test('WW2 the wire: a gate\'s pixel the Bay\'s map on the Bay\'s lane, as it alw
     assert.equal(gateHolds(d, gateTimes(d).openAt + 1), gateLaneOpen(lane), `holds on lane ${lane}`);
   }
   // FRONTS: off its turn a province's gate admits and holds no one; a receipt of its number is still spent
-  for (const lane of [1, 8]) {
+  for (const lane of [1, 8, 9]) {
     let day = 900;
     while (stirred(day, lane)) day++;
     const d = gateNumber(day, lane);
@@ -484,8 +484,8 @@ test('WW2 the host\'s gates: one omen a lane, each saying its own lines with its
   const none = createGateLanes({ omen: { now: () => now.t, say: () => {} }, bayGateSite: (n) => siteAt(n, 1, 1, 'X'), scans: null, lanesOk: () => true, here: () => null });
   assert.deepEqual(none.lanes(), [0], 'no scans, no lanes past the Bay');
   // AUDIT WW F2: the lanes that stand - a theatre with ground on a lane the relay does not admit stands no gate
-  const shut = createGateLanes({ omen: { now: () => now.t, say: () => {} }, bayGateSite: (n) => siteAt(n, 1, 1, 'X'), scans: { theatres: () => [1, 9], siteOf: () => null }, lanesOk: () => true, here: () => null });
-  assert.deepEqual(shut.lanes(), [0, ...[1, 9].filter(gateLaneOpen)], 'the open lanes alone');
+  const shut = createGateLanes({ omen: { now: () => now.t, say: () => {} }, bayGateSite: (n) => siteAt(n, 1, 1, 'X'), scans: { theatres: () => [1, 9, GATE_LANES], siteOf: () => null }, lanesOk: () => true, here: () => null });
+  assert.deepEqual(shut.lanes(), [0, 1, 9], 'the open lanes alone - Cyrodiil\'s among them, none past the theatres');
 });
 
 // ─── the wiring ──────────────────────────────────────────────────────────────────────────────────

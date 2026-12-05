@@ -14655,8 +14655,8 @@
   "by": "claude-in-session"
  },
  "features.tamrielMap.note": {
-  "en": "eda2af4235c1",
-  "tr": "4a27697f3f2b",
+  "en": "d6db9d7d9432",
+  "tr": "46f700f5dcdb",
   "by": "claude-in-session"
  },
  "features.tamrielMap.title": {
@@ -37610,8 +37610,8 @@
   "by": "claude-in-session"
  },
  "pvp.level30.warn": {
-  "en": "6c45d870e1ce",
-  "tr": "7889632bbd2d",
+  "en": "b74315273450",
+  "tr": "141d483abdb1",
   "by": "claude-in-session"
  },
  "pvp.lock.over": {
@@ -45349,6 +45349,11 @@
   "tr": "2d1e603d4583",
   "by": "claude-in-session"
  },
+ "starfall.coven.nibenay": {
+  "en": "a5082a8ce435",
+  "tr": "698062eab411",
+  "by": "claude-in-session"
+ },
  "starfall.coven.rime": {
   "en": "a2926ecf69bf",
   "tr": "b035d389696b",
@@ -45402,6 +45407,11 @@
  "starfall.leader.moor": {
   "en": "941bd1be6da5",
   "tr": "818bc425189d",
+  "by": "claude-in-session"
+ },
+ "starfall.leader.nibenay": {
+  "en": "888d02058249",
+  "tr": "f5d3d6b39eb7",
   "by": "claude-in-session"
  },
  "starfall.leader.rime": {
@@ -45547,6 +45557,11 @@
  "starfall.member.moor": {
   "en": "af11e39e01f4",
   "tr": "ace855ae88ae",
+  "by": "claude-in-session"
+ },
+ "starfall.member.nibenay": {
+  "en": "5d5a70ccb099",
+  "tr": "e78e13758203",
   "by": "claude-in-session"
  },
  "starfall.member.peaks": {
@@ -45812,11 +45827,6 @@
  "start.noSite": {
   "en": "5870853126dc",
   "tr": "d199e0a199b7",
-  "by": "claude-in-session"
- },
- "start.openZone": {
-  "en": "fb769d3bdd4a",
-  "tr": "6ce07057d3b6",
   "by": "claude-in-session"
  },
  "start.page.eyebrow": {
@@ -47045,8 +47055,8 @@
   "by": "claude-in-session"
  },
  "tutorials.wildZone.body1": {
-  "en": "2e428dbee71a",
-  "tr": "85c1a08a7093",
+  "en": "d99af1d3842e",
+  "tr": "4e5c0cc1a4eb",
   "by": "claude-in-session"
  },
  "tutorials.wildZone.body2": {
@@ -47284,11 +47294,6 @@
   "tr": "7f832526d934",
   "by": "claude-in-session"
  },
- "wild.death.burntLate": {
-  "en": "3e9a3346bd89",
-  "tr": "3ad8a1918396",
-  "by": "claude-in-session"
- },
  "wild.death.insured": {
   "en": "dd39374771df",
   "tr": "4af692ebfe57",
@@ -47429,31 +47434,6 @@
   "tr": "6a59d1891566",
   "by": "claude-in-session"
  },
- "wild.legend.offline": {
-  "en": "86db54caef14",
-  "tr": "094412b6e89d",
-  "by": "claude-in-session"
- },
- "wild.legend.travel": {
-  "en": "ebd582ccfff7",
-  "tr": "fb05c38075fd",
-  "by": "claude-in-session"
- },
- "wild.map.chipTipOffline": {
-  "en": "87a386a2de8c",
-  "tr": "687cb8f82176",
-  "by": "claude-in-session"
- },
- "wild.map.door": {
-  "en": "46f97a21af87",
-  "tr": "06ed365c442e",
-  "by": "claude-in-session"
- },
- "wild.map.doorOffline": {
-  "en": "d53b777a6cbf",
-  "tr": "5259d69896b6",
-  "by": "claude-in-session"
- },
  "wild.safe.chip": {
   "en": "3441354558b8",
   "tr": "fab6c412dd6d",
@@ -47477,26 +47457,6 @@
  "wild.store.locked": {
   "en": "06bd34e2ce11",
   "tr": "a91d35b4fc3a",
-  "by": "claude-in-session"
- },
- "wild.zone.chipTip": {
-  "en": "687871882d2f",
-  "tr": "14b540fc4c95",
-  "by": "claude-in-session"
- },
- "wild.zone.enter": {
-  "en": "d8ef5b322bf0",
-  "tr": "ff636f3af38c",
-  "by": "claude-in-session"
- },
- "wild.zone.revenantOne": {
-  "en": "2020690a9d2c",
-  "tr": "eb9f3dbabd03",
-  "by": "claude-in-session"
- },
- "wild.zone.unstuckOut": {
-  "en": "83c6a3eab9ec",
-  "tr": "d5858962930f",
   "by": "claude-in-session"
  },
  "yard.admiraltyShort": {

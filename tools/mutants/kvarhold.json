@@ -27,15 +27,6 @@
     ]
   },
   {
-    "name": "KVAR-any-dungeon-drawn-again",
-    "file": "src/systems/quest/place.js",
-    "old": "    if (!isMainStoryDungeon(sd.mapId) && !(row && this._zoneSeal(world)?.(row))) return false;\n",
-    "new": "",
-    "tests": [
-      "test/systems/quest/kvarhold.test.js"
-    ]
-  },
-  {
     "name": "KVAR-nothing-carried",
     "file": "src/systems/quest/place.js",
     "old": "    const next = site ? this._carryAssignments(sd, site) : null;\n    if (!next) return false;\n    this.siteDetails = { ...next,",

@@ -3,14 +3,15 @@
 // dungeon was named by its pixel's id's low twenty bits (world/oceanHoles.js GetAbyssMapId), the Bay's 1000 x 500 alone
 // apart: past it a pit a thousand pixels from a Bay pit would have shared its abyss. TAMRIEL-DEEP carves the continent's
 // sea now, so the key was the only thing in the way. The owner's call taken ("Every single thing here needs to be
-// addressed. No exceptions.", 2026-10-26): the abyss past the Bay in a world id lane; and the open PvP zone stands none.
+// addressed. No exceptions.", 2026-10-26): the abyss past the Bay in a world id lane. Cyrodiil's water stands pits as
+// any sea's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { getAbyssMapId, isAbyssMapId, pitPixelOk, isPitPixel } from '../../src/world/oceanHoles.js';
-import { createOceanHoles, openZoneAtNow } from '../../src/scenes/oceanHolesHost.js';
+import { createOceanHoles } from '../../src/scenes/oceanHolesHost.js';
 import { worldLaneMapId, worldLanePixel, ABYSS_WORLD_LANE, SPAWN_WORLD_LANE } from '../../src/world/worldWide/worldLanes.js';
 import { spawnedMapId, WORLD_SALT } from '../../src/world/spawnedDungeons.js';
 import { spawnedHallMapId, isWorldRoom, isHallMapId } from '../../src/net/wire.js';
@@ -62,7 +63,7 @@ test('PITS-WORLD the hold (pitPixelOk): IsValidMapPixel\'s, the Bay\'s map, now 
 });
 
 /** The pit host (scenes/oceanHolesHost.js) over a fake Iliac Puddle No More whose floor stands deep at every pixel. */
-function rig({ openZoneAt, bake = null } = {}) {
+function rig({ bake = null } = {}) {
   const built = new Map(), pits = [], floors = new Map(), log = [];
   const deepWaters = {
     bake: bake ?? { loaded: true, mapPixelHasWaterCells: () => true, mapPixelHasLandCells: () => false, isCarvedWater: () => true, sampleEdgeDistanceMeters: () => 1000 },
@@ -75,7 +76,7 @@ function rig({ openZoneAt, bake = null } = {}) {
     deepWaters, built, pixelTranslation: (px, py) => [px * SIZE, 0, -py * SIZE], hasLocation: () => false, worldClimateOf: () => 223,
     pits: { create: (e, pit) => { pits.push([e.px, e.py, pit]); return {}; }, destroy: () => {} },
     settings: () => ({ surfaceHoleRadius: 20, seafloorHoleScale: 1, pitSpawnRate: 0.5, miasmaParticleCount: 72, miasmaHeight: 300, dungeonVisualIntensity: 0.5, dungeonVisualDarkness: 0.5 }),
-    warn: () => {}, ...(openZoneAt ? { openZoneAt } : {}),
+    warn: () => {},
   });
   const stand = (px, py, floorY = OCEAN_LOCAL_Y - 150) => {
     const e = { px, py };
@@ -90,27 +91,10 @@ function rig({ openZoneAt, bake = null } = {}) {
 }
 const pitAt = (x0, y) => { for (let x = x0; ; x++) if (isPitPixel(x, y, 0.5)) return [x, y]; };
 
-test('PITS-WORLD the host: a pixel the hash picks past the Bay - the continent\'s sea and the Eltheric Ocean\'s - is cut and its pit stood as the Bay\'s; in the open zone none (mutants: the zone\'s gate gone)', () => {
+test('PITS-WORLD the host: a pixel the hash picks past the Bay - the continent\'s sea, Cyrodiil\'s Lake Rumare and the Eltheric Ocean\'s - is cut and its pit stood as the Bay\'s (mutants: the hold the Bay\'s)', () => {
   const r = rig();
-  for (const at of [pitAt(2441, 1500), pitAt(4000, -5000), pitAt(-500, 250), pitAt(300, 200)]) assert.equal(r.stand(...at), 'built', `${at}`);
-  assert.equal(r.pits.length, 4);
-  const zone = new Set();
-  const z = rig({ openZoneAt: (x, y) => zone.has(`${x},${y}`) });
-  const [lx, ly] = pitAt(2160, 720);
-  zone.add(`${lx},${ly}`);
-  assert.equal(z.stand(lx, ly), 'rejected:open-zone', 'Lake Rumare\'s water is the zone\'s');
-  assert.deepEqual([z.pits.length, z.log.length], [0, 0], 'no pit, no cut');
-  assert.equal(z.stand(...pitAt(2441, 1500)), 'built', 'outside it, the pit');
-});
-
-test('PITS-WORLD the open zone\'s ask (scenes/oceanHolesHost.js openZoneAtNow): offline there is no zone, whatever the shape says; online none before the trace lands (cyrodiilMask\'s own law) (mutants: the online gate)', () => {
-  const was = globalThis.location;
-  try {
-    globalThis.location = /** @type {any} */ ({ search: '' });
-    assert.equal(openZoneAtNow(2160, 720), false, 'offline: no zone');
-    globalThis.location = /** @type {any} */ ({ search: '?online=1' });
-    assert.equal(openZoneAtNow(2160, 720), false, 'online, no trace: no zone');
-  } finally { globalThis.location = was; }
+  for (const at of [pitAt(2441, 1500), pitAt(4000, -5000), pitAt(-500, 250), pitAt(300, 200), pitAt(2160, 720)]) assert.equal(r.stand(...at), 'built', `${at}`);
+  assert.equal(r.pits.length, 5);
 });
 
 test('PITS-WORLD by source: the dungeon host knows the abyss by its own law - a lair\'s home and the tutorial\'s page - and the abyss renames its dungeon by its pit\'s id', () => {
@@ -119,13 +103,13 @@ test('PITS-WORLD by source: the dungeon host knows the abyss by its own law - a 
   assert.match(d, /: isAbyssMapId\(dfLocation\?\.mapTableData\?\.mapId\) \? 'ocean-holes'/);
   assert.doesNotMatch(d, />= 0x60000000/, 'no reader takes a range for the abyss');
   assert.match(rd('src/scenes/oceanHolesAbyss.js'), /const abyssMapId = \(\) => getAbyssMapId\(data\.PitMapX, data\.PitMapY\);/);
-  assert.match(rd('src/scenes/oceanHolesHost.js'), /if \(openZoneAt\(st\.mapX, st\.mapY\)\) \{\n\s*markTerrainProcessed\(st, v, 'rejected:open-zone'\);\n\s*return;\n\s*\}/);
-  assert.doesNotMatch(hostText('src/scenes/world.js'), /openZoneAt/, 'the host hands nothing: the module asks the zone itself');
+  assert.doesNotMatch(rd('src/scenes/oceanHolesHost.js'), /openZoneAt|rejected:open-zone|cyrodiilMask/, 'no zone holds a pit back');
+  assert.doesNotMatch(hostText('src/scenes/world.js'), /openZoneAt/, 'the host hands no zone');
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD'].every((n) => existsSync(join(ARENA2, n)));
-test('PITS-WORLD with ARENA2: over the player\'s own picture and the continent\'s carved sea (TAMRIEL-DEEP\'s bake), the pits past the Bay stand where the bake verifies the deep - the Topal Bay\'s open water; online the zone\'s water (Lake Rumare, the Niben) stands none', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('PITS-WORLD with ARENA2: over the player\'s own picture and the continent\'s carved sea (TAMRIEL-DEEP\'s bake), the pits past the Bay stand where the bake verifies the deep - the Topal Bay\'s open water, and online Cyrodiil\'s own water (Lake Rumare, the Niben) as well', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
   const { DFPalette } = await import('../../src/formats/dfPalette.js');
@@ -152,12 +136,15 @@ test('PITS-WORLD with ARENA2: over the player\'s own picture and the continent\'
     }
     assert.ok(out.built >= 5, `pits stand in the Topal Bay (${JSON.stringify(out)})`);
     assert.equal(out.rejected['rejected:off-the-map'], undefined, 'none held off the map');
-    // online, the zone's own water stands none (systems/wild/cyrodiilZone.js: the province and the water it encloses)
+    // online, Cyrodiil's water about the Imperial City stands its pits as any sea's: no zone holds them back
     globalThis.location = /** @type {any} */ ({ search: '?online=1' });
-    const lake = [];
-    for (let y = 700; y < 740 && lake.length < 3; y++) for (let x = 2140; x < 2180 && lake.length < 3; x++) if (isPitPixel(x, y, 0.5) && openZoneAtNow(x, y)) lake.push([x, y]);
-    assert.ok(lake.length > 0, 'pit pixels in the zone\'s water about the Imperial City');
-    for (const [x, y] of lake) assert.equal(real.stand(x, y), 'rejected:open-zone', `${x},${y}`);
-    assert.equal(openZoneAtNow(2441, 1500), false, 'the Topal Bay is no zone\'s');
+    const lake = { built: 0, rejected: {} };
+    for (let y = 700; y < 740; y++) for (let x = 2140; x < 2180; x++) {
+      if (!isPitPixel(x, y, 0.5)) continue;
+      const d = real.stand(x, y);
+      if (d === 'built' || d === 'built:flattened') lake.built++;
+      else lake.rejected[d] = (lake.rejected[d] ?? 0) + 1;
+    }
+    assert.ok(lake.built >= 5, `pits stand in Lake Rumare and the Niben (${JSON.stringify(lake)})`);
   } finally { globalThis.location = was; setTamrielTrace(null); setTamrielFit(null); }
 });

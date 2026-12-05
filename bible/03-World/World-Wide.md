@@ -34,14 +34,13 @@ Bay's edge, as the same life the Bay has.
   runs to its nearest that a way joins; a lane with no way under its cap is sought over the whole sea and runs at its
   own length. A lane sails at most 400 packets.
 - **Gathering** (`src/net/nodeLaw.js`, `src/net/provinceNodes.js`). Each province's ground has its own abundant
-  resources with others sprinkled in.
-- **Cyrodiil the open zone** (`src/systems/wild/cyrodiilZone.js`). Cyrodiil is the open PvP area with every abundant
-  resource, in place of the Wrothgarian Mountains' open zone.
+  resources with others sprinkled in; Cyrodiil's is its own climate's.
 - **Hollows, stars, fissures and raids.** An Abyss dungeon slot, a Starfall coven night and the season's fissures in
   each theatre (`src/scenes/eventTheatres.js`); raids by area past the Bay (`Raiding-Parties.md`).
 - **Fronts** (`src/net/frontLaw.js`). Online, the Bay's events run every day; past it only the day's two provinces
-  (`frontLanes`, `FRONT_PER_DAY`) start a gate, raids, stars or a Hollow, on a four-day cycle every machine knows ahead.
-  `frontStands` is true for the Bay, the open zone and a province on its turn.
+  (`frontLanes`, `FRONT_PER_DAY`) start a gate, raids, stars or a Hollow. Each of the nine provinces stirs twice in a
+  nine-day cycle (`FRONT_CYCLE_DAYS`), four or five days apart and never two days running, an order every machine
+  knows ahead. `frontStands` is true for the Bay and a province on its turn.
 
 ## Rules
 
@@ -56,7 +55,8 @@ Bay's edge, as the same life the Bay has.
   is addressed, no exceptions (the owner). Each province has its accurate races (the owner).
 - Past the Bay, two provinces a game day, rotating, so world events are not overdone and players can plan routes (the
   owner).
-- No site-bound world event stands in Cyrodiil's open zone (the owner).
+- Cyrodiil is a province like every other: no PvP zone, its own climate's ground, and every world event on its
+  front's turn (the owner). Two provinces a game day, each twice in a nine-day cycle (the owner).
 - A slice that touches the wire bumps the relay and names its deploy order; the Bay's answer to every moved law is
   pinned to the byte.
 
@@ -73,7 +73,7 @@ DFU's world is the Bay's 1000 x 500 map and its 62 regions. Everything past the 
 - `test/world/worldWide/ww2_gates.test.js`, `test/world/worldWide/ww_gates_everywhere.test.js` - gates
 - `test/world/worldWide/ww3_sea.test.js`, `test/world/worldWide/wwr_regions.test.js`,
   `test/world/worldWide/provincecourts.test.js`
-- `test/world/worldWide/wwc1_ground.test.js`, `test/world/worldWide/wwc2_zone.test.js` - ground and the open zone
+- `test/world/worldWide/wwc1_ground.test.js` - the provinces' ground
 - `test/world/worldWide/ww5_hollows.test.js`, `test/world/worldWide/ww5_stars.test.js`,
   `test/world/worldWide/ww6_raids.test.js`, `test/world/worldWide/ww7_people.test.js` - events and people
 - `test/net/fronts1_law.test.js` - the fronts

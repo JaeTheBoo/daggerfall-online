@@ -16,10 +16,13 @@ import { createMapPlaces } from '../../../src/scenes/mapPlacesHost.js';
 import { addPastBayPlaces, resetPastBayPlaces } from '../../../src/world/pastBayPlaces.js';
 import { discoverLocation, snapshotDiscovery, restoreDiscovery } from '../../../src/systems/discovery.js';
 import { pastBayStamp } from '../../../src/ui/tamrielInk.js';
-import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
-import { zonePortFree, teleportLanding } from '../../../src/systems/wild/zoneSafe.js';
-import { buildWildMask } from '../../../src/systems/wild/wildZone.js';
-import { locationWorldRect } from '../../../src/world/streamingWorld.js';
+import { LOCATION_TYPES, worldCoordToMapPixel as fileWorldToPixel } from '../../../src/formats/mapsFile.js';
+import { worldCoordToMapPixel, mapPixelToWorldCoords } from '../../../src/world/streamingWorld.js';
+import { sitePixelOfNative } from '../../../src/systems/serpent/serpentSite.js';
+import {
+  wdunHall, relaySupportsWdunWorld, WDUN_WORLD_RELAY_MIN, RELAY_VERSION, mapPixelOfWire, cellRoomOfWire, worldRoom, PIXEL_UNITS, WORLD_WIDE_RELAY_MIN,
+} from '../../../src/net/wire.js';
+import { summaryPixel } from '../../../src/ui/overworldModel.js';
 import { standingRace, figureLook } from '../../../src/characters/peopleBodies.js';
 import { setFolkPlace } from '../../../src/characters/provinceFolk.js';
 import { regionOfTheatre } from '../../../src/formats/mapsTables.js';
@@ -97,20 +100,33 @@ test('AUDIT TAMRIEL-WIDE D2: the held map past the Bay inks a place known as the
   } finally { resetPastBayPlaces(); restoreDiscovery(was); }
 });
 
-test('AUDIT TAMRIEL-WIDE E1: a teleport into the open zone lands in a settlement\'s streets - a Mark beside a village\'s walls, on its own pixel, is refused; one in its streets, a city pick and the leader\'s feet there are free; a ship with no body is no street (mutants: the landing unread; the pixel\'s settlement for the landing)', () => {
-  const at = { x: 2400, y: -300 }, bay = { x: 300, y: 300 };
-  const village = { name: 'V', mapTableData: { mapId: 5, locationType: LOCATION_TYPES.TownVillage }, exterior: { exteriorData: { blockNames: ['A', 'B', 'C', 'D'], width: 2, height: 2 } } };
-  const zone = buildWildMask({ width: 100, height: 100, ox: at.x - 50, oy: at.y - 50, inZone: () => true });
-  const locAt = (x, y) => (x === at.x && y === at.y ? village : null);
-  const r = locationWorldRect(village, at.x, at.y), cz = (r.minZ + r.maxZ) / 2;
-  const free = (landing) => zonePortFree(zone, bay, at, null, undefined, new Map(), locAt, landing);
-  assert.equal(free(teleportLanding({ nativeX: (r.minX + r.maxX) / 2, nativeZ: cz })), true, 'a Recall to a Mark in its streets');
-  assert.equal(free(teleportLanding({ nativeX: r.maxX + 2 * 4096, nativeZ: cz })), false, 'a Mark two blocks past its walls, on its pixel: the open country');
-  assert.equal(free(teleportLanding({ x: (r.minX + r.maxX) / 2, y: 3, z: cz })), true, 'the leader\'s feet in its streets');
-  assert.equal(free(teleportLanding({ x: r.maxX + 2 * 4096, y: 3, z: cz })), false, 'and outside them');
-  assert.equal(free(undefined), true, 'a city pick (a guild\'s, a stone\'s) lands at the city: its pixel');
-  assert.equal(free(null), false, 'a ship whose body is not stood');
-  assert.equal(zonePortFree(zone, bay, bay, null, undefined, new Map(), locAt, null), true, 'outside the zone, as ever');
+test('WW-C2 THE PIXEL PAST THE BAY: a world point\'s map pixel is FLOORED - DFU\'s truncation on the Bay, the pixel it stands in past its west and south edges; every copy of the law alike (mutants: one copy truncated)', () => {
+  const N = 32768;
+  for (const [px, py] of [[0, 0], [999, 499], [2400, 900], [-300, 1200], [1500, 600]]) {
+    const c = mapPixelToWorldCoords(px, py);
+    for (const [fx, fz] of [[0.5, 0.5], [0.01, 0.99], [0.99, 0.01]]) {
+      const x = c.x + fx * N, z = c.z + fz * N;
+      assert.deepEqual(worldCoordToMapPixel(x, z), { x: px, y: py }, `${px},${py} at (${fx}, ${fz})`);
+      assert.deepEqual(fileWorldToPixel(x, z), { x: px, y: py });
+      assert.deepEqual(mapPixelOfWire(x / N * PIXEL_UNITS, z / N * PIXEL_UNITS), [px, py]);
+      assert.deepEqual(sitePixelOfNative(x / N * PIXEL_UNITS, z / N * PIXEL_UNITS), [px, py]);
+      assert.equal(cellRoomOfWire(x / N * PIXEL_UNITS, z / N * PIXEL_UNITS), worldRoom(px, py));
+    }
+  }
+  assert.deepEqual(worldCoordToMapPixel(-1, -1), { x: -1, y: 500 }, 'a hair past the corner is the pixel past it');
+  assert.deepEqual(worldCoordToMapPixel(1, 1), { x: 0, y: 499 }, 'on the Bay, DFU\'s own');
+});
+
+test('WW-C2 A SUMMARY\'S PIXEL AND A HALL\'S WORD: a place past the Bay carries its own pixel, a Bay place\'s is read off its id; a hall keyed by a world pixel is said only to a relay that reads one, and no hall stands past the world\'s grid - an older client\'s words still read (mutants: the summary\'s pixel off its id; the old relay asked)', () => {
+  assert.deepEqual(summaryPixel({ id: 0x30012345, pixel: { x: 2400, y: 900 } }), { x: 2400, y: 900 }, 'a place past the Bay: its own pixel');
+  assert.deepEqual(summaryPixel({ id: 250 * 1000 + 500 }), { x: 500, y: 250 }, 'a Bay place\'s off its id, as ever');
+  assert.equal(WDUN_WORLD_RELAY_MIN, WORLD_WIDE_RELAY_MIN);
+  assert.ok(relaySupportsWdunWorld(RELAY_VERSION) && relaySupportsWdunWorld(`world${WORLD_WIDE_RELAY_MIN}`) && !relaySupportsWdunWorld(`world${WORLD_WIDE_RELAY_MIN - 1}`), 'the relay before the world-wide one reads no hall keyed past the Bay');
+  const online = readFileSync(new URL('../../../src/net/online.js', import.meta.url), 'utf8');
+  assert.match(online, /if \(w\.h && !seaVaultCell\(w\.h\) && !this\.wdunWorldOk\) return false;/, 'a hall\'s key to an older hub: never sent');
+  assert.match(online, /this\.wdunWorldOk = relaySupportsWdunWorld\(relayV\);/);
+  assert.equal(wdunHall('8192,0'), null, 'past the world\'s grid: no hall');
+  assert.equal(wdunHall('2400,900'), '2400,900', 'a world pixel\'s key read');
 });
 
 test('AUDIT TAMRIEL-WIDE E2: a person by a province\'s border is of the people where they stand, not where the player stood when they were first drawn - a Skyrim townsperson a Nord seen from High Rock\'s side; with no feet, the player\'s place as before (mutant: the feet unread)', () => {

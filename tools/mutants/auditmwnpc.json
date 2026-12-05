@@ -56,8 +56,8 @@
   {
     "name": "AUDITMWNPC-B1-puppet-shares-a-body",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "npcLane.stand('foe', foeActor(f, idOf(f), { scale: szG })",
-    "new": "npcLane.stand('foe', foeActor(f, f.seq, { scale: szG })",
+    "old": "npcLane.stand('foe', foeActor(f, idOf(f), { scale: szE })",
+    "new": "npcLane.stand('foe', foeActor(f, f.seq, { scale: szE })",
     "tests": [
       "test/characters/mwnpc_audit.test.js"
     ]
@@ -239,7 +239,7 @@
   {
     "name": "AUDITMWNPC-D3-pool-size-unsaid",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "foeActor(f, idOf(f), { scale: szG })",
+    "old": "foeActor(f, idOf(f), { scale: szE })",
     "new": "foeActor(f, idOf(f))",
     "tests": [
       "test/characters/mwnpc_audit.test.js"

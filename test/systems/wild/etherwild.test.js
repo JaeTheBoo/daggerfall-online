@@ -2,8 +2,8 @@
 // venture into this zone. ... id also like to implement open pvp for this zone specifficaly and implement some of the
 // wrothgarian mountain open pvp aspects into the procedural Islands".
 //
-// The sea past Veilhaven's peace stands the mountains' law (systems/wild/wildZone.js's live flag, read by every pool,
-// fight, drop and name of the zone), its depth bands for the four rings - systems/wild/etherWild.js. Pinned here: the
+// The sea past Veilhaven's peace stands the open zone's law (systems/wild/wildZone.js's live flag, read by every pool,
+// fight, drop and name of the zone), its depth bands for the four rings - systems/wild/etherWild.js; it is the zone's only ground. Pinned here: the
 // zone's extent and its rings to the pixel, the peace, the words by the ground, an isle's ruin read by its band, and the
 // host's seams (scenes/world.js, scenes/dungeonContext.js) by source. bible/03-World/Eltheric-Ocean.md ETHER-WILD,
 // bible/11-Multiplayer/Wild-Zone.md section 24.
@@ -11,9 +11,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ETHER_KIND, ETHER_PEACE_PX, etherInPeace, etherWildRingAt, etherRingName, wildRingAtPlace, ETHER_WILD_TEXT, etherRisePort, etherRiseSite, ETHER_RISE_PX } from '../../../src/systems/wild/etherWild.js';
-import { setWildHere, wildHere, wildRing, wildZoneKind, zoneWord, zoneName, zoneRingName, setWildDeath, wildDeathLines, WILD_TEXT, WILD_KIND, WILD_NAME, wildRingLoot } from '../../../src/systems/wild/wildZone.js';
+import { setWildHere, wildHere, wildRing, wildZoneKind, zoneWord, zoneName, zoneRingName, setWildDeath, wildDeath, wildDeathLines, WILD_TEXT, wildRingLoot } from '../../../src/systems/wild/wildZone.js';
 import { ETHER_BOX, VEIL_X, LEAGUE_PX, BANDS, veilhaven, landfall, ETHER_SEA_NAME } from '../../../src/world/ethericSea.js';
 import { synthesizeEtherLocation } from '../../../src/world/etherPlaces.js';
+import { mapPixelToLongitudeLatitude } from '../../../src/formats/mapsFile.js';
+import { CYRODIIL_REGION } from '../../../src/formats/mapsTables.js';
 import { crossingRows, questionRows, ROW_CHARS } from '../../../src/systems/naval/etherCrossing.js';
 
 const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
@@ -61,13 +63,13 @@ test('ETHER-WILD: the rings are the depth bands - the Shallows I, the Reaches II
   assert.equal(etherRingName(9), 'The Abyss', 'a ring past the four is the deepest - never paid less');
 });
 
-test('ETHER-WILD: the live flag carries its ground - the zone\'s words are the sea\'s there and the mountains\' everywhere else', () => {
+test('ETHER-WILD: the live flag carries its ground - the zone\'s words are the sea\'s, its first and only ground, named or not; a word the sea does not say its own way is the zone\'s own', () => {
   try {
     setWildHere(true, 2, ETHER_KIND);
     assert.equal(wildHere(), true);
     assert.equal(wildRing(), 2);
     assert.equal(wildZoneKind(), 'ether');
-    assert.equal(zoneName(), ETHER_SEA_NAME, 'named with its article (PIN MOVED, WW-C2: the zone\'s sentences bring none - Cyrodiil takes none)');
+    assert.equal(zoneName(), ETHER_SEA_NAME, 'named with its article: the zone\'s sentences bring none');
     assert.equal(zoneRingName(2), 'The Reaches');
     assert.equal(zoneWord('enter'), ETHER_WILD_TEXT.enter());
     assert.match(zoneWord('enter'), /Veilhaven's peace onto the open Eltheric Ocean, an open PvP zone/);
@@ -75,43 +77,44 @@ test('ETHER-WILD: the live flag carries its ground - the zone\'s words are the s
     assert.equal(zoneWord('ringCross')(3, true), 'Deeper - The Deep Aether: +75% loot.');
     assert.equal(zoneWord('ringCross')(1, false), 'Back toward the Veil - The Shallows: +25% loot.');
     assert.match(zoneWord('chipTip'), /Eltheric Ocean past Veilhaven's peace/);
-    // PIN MOVED (AUDIT SEA VENTURES C7): the truce is the sea's own now - a word the sea does not say its own way is still the mountains'
+    // the truce is the sea's own; a word the sea does not say its own way is the zone's own (WILD_TEXT's)
     assert.equal(zoneWord('truce'), ETHER_WILD_TEXT.truce());
-    assert.equal(zoneWord('noFight'), WILD_TEXT.noFight, 'a word the sea does not say its own way is the mountains\'');
+    assert.equal(zoneWord('noFight'), WILD_TEXT.noFight, 'a word the sea does not say its own way is the zone\'s own');
     assert.equal(zoneWord('leave', ETHER_KIND), ETHER_WILD_TEXT.leave(), 'the words of the ground left, asked by name');
-    // Cyrodiil (PIN MOVED, WW-C2, bible/03-World/World-Wide.md WW-C: the default ground, the mountains' before it)
+    // no ground named: the first registered, the sea - no land ground stands behind it
     setWildHere(true, 1);
-    assert.equal(wildZoneKind(), WILD_KIND, 'Cyrodiil is the default ground');
-    assert.equal(WILD_KIND, 'cyrodiil');
-    assert.equal(zoneName(), WILD_NAME);
-    assert.equal(zoneRingName(1), 'The Borderlands');
-    assert.equal(zoneWord('enter'), WILD_TEXT.enter);
-    assert.equal(zoneWord('ring')(1), WILD_TEXT.ring(1));
-    // outside every zone
+    assert.equal(wildZoneKind(), ETHER_KIND, 'the sea is the default ground');
+    assert.equal(zoneName(), ETHER_SEA_NAME);
+    assert.equal(zoneRingName(1), 'The Shallows');
+    assert.equal(zoneWord('enter'), ETHER_WILD_TEXT.enter());
+    assert.equal(zoneWord('ring')(1), 'The Shallows: +25% loot.');
+    // outside every zone: the flag holds no ground, and a word asked there is the default ground's
     setWildHere(false, 3, ETHER_KIND);
     assert.equal(wildZoneKind(), null, 'no ground outside the zone');
     assert.equal(wildRing(), 0);
-    assert.equal(zoneWord('leave'), WILD_TEXT.leave);
+    assert.equal(zoneWord('leave'), ETHER_WILD_TEXT.leave());
+    assert.equal(zoneName(), ETHER_SEA_NAME);
   } finally { setWildHere(false); }
 });
 
-test('ETHER-WILD: a death keeps the ground it fell on - the death screen says the sea\'s wait past the Veil, and the mountains\' in them, through every update', () => {
+test('ETHER-WILD: a death keeps the ground it fell on - the death screen says the sea\'s wait past the Veil through every update, and a death on no named ground says the default ground\'s', () => {
   try {
     setWildHere(true, 4, ETHER_KIND);
     setWildDeath({ killer: 'Ysolde', dropped: 0 });
     assert.ok(wildDeathLines().includes('Past the Veil the dead rise after 10 seconds.'));   // PIN MOVED (DEATH-10): 'Past the Veil the dead wait two minutes.'
-    assert.ok(!wildDeathLines().includes(WILD_TEXT.deathHold));
+    assert.equal(wildDeath().kind, ETHER_KIND);
     setWildHere(false);   // the flag let go under a death screen still standing (a load, the room lost)
     setWildDeath({ killer: 'Ysolde', dropped: 3 });   // the drop's answer updates it
     assert.ok(wildDeathLines().includes('Past the Veil the dead rise after 10 seconds.'), 'the update keeps the ground the death had');
     setWildDeath(null);
     setWildHere(true, 1);
     setWildDeath({ killer: null, dropped: 0 });
-    assert.ok(wildDeathLines().includes(WILD_TEXT.deathHold), 'the mountains\' own');
+    assert.equal(wildDeath().kind, ETHER_KIND, 'no ground named: the first registered');
+    assert.ok(wildDeathLines().includes('Past the Veil the dead rise after 10 seconds.'), 'the sea\'s own');
   } finally { setWildDeath(null); setWildHere(false); }
 });
 
-test('ETHER-WILD: an isle\'s ruin is read by its band at its own pixel, through the place\'s longitude and latitude; a Bay place with no mask registered is no zone\'s', () => {
+test('ETHER-WILD: an isle\'s ruin is read by its band at its own pixel, through the place\'s longitude and latitude; a place of the Bay or of Cyrodiil is no zone\'s', () => {
   const template = { name: 'Template', mapTableData: { mapId: 1, longitude: 0, latitude: 0, dungeonType: 0 }, exterior: { exteriorData: {} } };
   const isle = (px, py, kind = 'ruin') => ({ key: `${px},${py}`, cx: 10, cy: 10, px, py, kind, name: 'Old Thal' });
   for (const [px, py, ring] of [[bandEdgeX(140) - 40, -6000, 4], [bandEdgeX(45) - 3, FAR_Y, 3], [bandEdgeX(12) - 1, -7000, 2], [VEIL_X - 2, FAR_Y, 1], [veilhaven().px, veilhaven().py, 0]]) {
@@ -120,23 +123,24 @@ test('ETHER-WILD: an isle\'s ruin is read by its band at its own pixel, through 
     assert.equal(wildRingAtPlace(loc), ring, `${px},${py}`);
     assert.equal(wildRingAtPlace(loc), etherWildRingAt(px, py), 'the pixel round-trips through MapsFile\'s own sum');
   }
-  assert.equal(wildRingAtPlace({ mapTableData: { longitude: 400 * 128, latitude: (499 - 120) * 128 } }), 0, 'a place of the Bay, no mask: none');
+  assert.equal(wildRingAtPlace({ mapTableData: { longitude: 400 * 128, latitude: (499 - 120) * 128 } }), 0, 'a place of the Bay: none');
+  // the Imperial City's pixel, where Cyrodiil's heart stood: a province like any other
+  const ic = mapPixelToLongitudeLatitude(2069, 658);
+  assert.equal(wildRingAtPlace({ regionIndex: CYRODIIL_REGION, mapTableData: { longitude: ic.x, latitude: ic.y } }), 0, 'a place of Cyrodiil: none');
   assert.equal(wildRingAtPlace({ ether: '1,1', mapTableData: {} }), 0, 'a place that cannot say where it stands');
   assert.equal(wildRingAtPlace(null), 0);
 });
 
-test('ETHER-WILD: the hosts\' seams - the frame stands the sea beside the mountains, online, on its ground; no pace cap at sea; the rise, the teleports, the maps\' hiding, the packs and an isle\'s ruin read the sea', () => {
+test('ETHER-WILD: the hosts\' seams - the frame stands the sea as the zone, online, on its ground; the rise, the teleports, the maps\' hiding, the packs and an isle\'s ruin read the sea, and a dungeon of Cyrodiil is no zone\'s', () => {
   const w = src('src/scenes/world.js');
   const frame = w.slice(w.indexOf('const wildFrame = () => {'), w.indexOf('// WILD-LINE-HOLD (2026-10-08'));
   assert.match(frame, /const seaRing = _onlineWorldSession\(\) && !!online\?\.wildOk && etherSea && playerSpawned \? etherWildRingAt\(/, 'online, past a relay that raises the zone, with the sea standing');
-  assert.match(frame, /const here = seaRing > 0 \|\| \(/, 'the sea is the zone beside the mountains');
-  assert.match(frame, /ring = seaRing \|\| wildRingAt\(/, 'the sea\'s band is the ring');
-  assert.match(frame, /setWildHere\(here, ring, seaRing \? ETHER_KIND : undefined\)/, 'the ground on the flag');
+  assert.match(frame, /const here = seaRing > 0;/, 'the sea alone is the zone');
+  assert.match(frame, /const ring = seaRing;/, 'the sea\'s band is the ring');
+  assert.match(frame, /setWildHere\(here, ring, ETHER_KIND\)/, 'the ground on the flag');
   assert.match(frame, /zoneWord\('enter'\)/);
   assert.match(frame, /: 'leave', left \|\| undefined\)/, 'the leaving said in the words of the ground left');   // PIN MOVED (AUDIT SEA VENTURES C7): 'quiet' while still past the peace
-  assert.match(w, /setPaceZoneCap\(wildHere\(\) && wildZoneKind\(\) !== ETHER_KIND \? WILD_PACE_CAP : null\)/, 'the mountains\' pace cap never at sea');
-  const rise = w.slice(w.indexOf('const wildRiseSite = (px, inDungeon = false, kill = true) => {'), w.indexOf('const wildClearSpawn = () => {'));   // PIN MOVED (AUDIT FOE-KEEPS E1): a kill's rise and a foe's
-  assert.match(rise.split('\n')[1], /if \(etherSea && inEther\(px\.x, px\.y\)\) return etherRiseSite\(px\.x, px\.y\);/, 'a death at sea rises at the nearest freeport, before the mountains\' search of the Bay\'s maps');
+  assert.ok(w.includes('  const wildRiseSite = (px) => (etherSea && inEther(px.x, px.y) ? etherRiseSite(px.x, px.y) : null);'), 'a death at sea rises at the nearest freeport; anywhere else the usual death\'s rise');
   // the site itself (HOST-SPLIT, SEA VENTURES: out of bootWorld): the nearest freeport's town within ETHER_RISE_PX, else Veilhaven
   const vh = veilhaven(), far = { x: vh.px + 20 * ETHER_RISE_PX, y: vh.py };
   for (const [x, y] of [[vh.px + 1, vh.py], [far.x, far.y]]) {
@@ -144,17 +148,28 @@ test('ETHER-WILD: the hosts\' seams - the frame stands the sea beside the mounta
     assert.deepEqual(etherRiseSite(x, y), { mapPixel: { x: port.px, y: port.py }, kind: 'city' });
   }
   assert.deepEqual(etherRiseSite(vh.px + 1, vh.py).mapPixel, { x: vh.px, y: vh.py }, 'Veilhaven beside it');
-  const tele = w.slice(w.indexOf('const wildTeleportRefused = (to = null, landing = undefined) => {'), w.indexOf('const wildTravelGate = '));
-  assert.match(tele, /etherWildRingAt\(playerTravelPixel\(\)\?\.x, playerTravelPixel\(\)\?\.y\) > 0 \|\| \(to && etherWildRingAt\(to\.x, to\.y\) > 0\)\)\) \{ townTalk\.say\(ETHER_WILD_TEXT\.teleport\(\)\); return true; \}/);
-  assert.ok(tele.indexOf('ETHER_WILD_TEXT.teleport') < tele.indexOf('if (!m) return false;'), 'asked before the mountains\' mask is');
+  const tele = w.slice(w.indexOf('const wildTeleportRefused = (to = null) => {'), w.indexOf('const wildFight = createWildFight('));
+  assert.match(tele, /if \(!online\?\.wildOk \|\| !etherSea\) return false;/, 'online, past a relay that raises the zone');
+  assert.match(tele, /if \(!\(etherWildRingAt\(from\?\.x, from\?\.y\) > 0 \|\| \(to && etherWildRingAt\(to\.x, to\.y\) > 0\)\)\) return false;\n\s+townTalk\.say\(ETHER_WILD_TEXT\.teleport\(\)\);\n\s+return true;/, 'into, out of or about the open sea: refused and said');
   const atWire = w.slice(w.indexOf('const wildAtWire = (p, near = false) => {'), w.indexOf('const wildOutdoors = () =>'));
-  assert.match(atWire, /if \(etherSea && \(near \? inEther\(px\.x, px\.y\) : etherWildRingAt\(px\.x, px\.y\) > 0\)\) return true;/, 'a peer at sea is fair - and near it, past the Veil, unseen');
-  assert.match(w, /return \(etherSea && inEther\(pixel\.x, pixel\.y\)\) \|\| \(!!m && wildNear\(m, pixel\.x, pixel\.y\)\);/, 'a map row past the Veil hides as the mountains\' band does');
-  assert.match(w, /function wildBornHere\(px, py\) \{ const m = cyrodiilMask\(\); return \(!!m && wildInside\(m, px, py\)\) \|\| \(etherSea && _onlineWorldSession\(\) && etherWildRingAt\(px, py\) > 0\); \}/, 'the open sea\'s packs four times as many, online');   // PIN MOVED (WW-C2, bible/03-World/World-Wide.md WW-C): the zone's mask Cyrodiil's (systems/wild/cyrodiilZone.js cyrodiilMask)
+  assert.match(atWire, /return near \? inEther\(px\.x, px\.y\) : etherWildRingAt\(px\.x, px\.y\) > 0;/, 'a peer at sea is fair - and near it, past the Veil, unseen');
+  assert.ok(w.includes('    if (pixel) return etherSea && inEther(pixel.x, pixel.y);'), 'a map row past the Veil hides');
+  assert.ok(w.includes('  function wildBornHere(px, py) { return etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0; }'), 'the open sea\'s packs four times as many, online');
   assert.match(w, /name: `\$\{zoneSafe\(\) \? ZONE_SAFE_TEXT\.chip : WILD_TEXT\.chip\} - \$\{zoneRingName\(wildRing\(\)\)\}/, 'the HUD tile names the band');   // PIN MOVED (ZONE-SAFE, Wild-Zone.md section 26): "Safe zone" in a settlement's streets
+  // the dungeon host's two lines, run as they stand: an isle's ruin by its band online, any other dungeon none
   const d = src('src/scenes/dungeonContext.js');
-  assert.match(d, /const _wildRingRaw = isOnlinePage\(\) && \(isWildRegion\(dfLocation\?\.regionIndex \?\? -1\) \|\| !!dfLocation\?\.ether\) \? wildRingAtPlace\(dfLocation, wildMask\(\) \?\? cyrodiilMask\(\)\) : 0;/, 'an isle\'s ruin asks its ring');   // PIN MOVED (AUDIT TESA II Z8): the zone's own mask where none is registered yet
-  assert.match(d, /const _wildDungeon = isOnlinePage\(\) && _wildRingRaw > 0;/, 'and is the zone\'s by it alone - no mask, no zone');   // PIN MOVED (AUDIT TESA II Z8): the mountains' maskless fallback retired (test/systems/wild/audittesa2z_zone.test.js runs the two lines)
+  const at = d.indexOf('  const _wildRingRaw = '), end = d.indexOf('\n', d.indexOf('  const _wildDungeon = ', at)) + 1;
+  assert.ok(at > 0 && end > at, 'the two lines are in the host');
+  const body = d.slice(at, end);
+  assert.match(body, /const _wildRingRaw = isOnlinePage\(\) && !!dfLocation\?\.ether \? wildRingAtPlace\(dfLocation\) : 0;/, 'an isle\'s ruin asks its ring');
+  assert.match(body, /const _wildDungeon = isOnlinePage\(\) && _wildRingRaw > 0;/, 'and is the zone\'s by it alone');
+  const run = (dfLocation, page) => new Function('S', `with (S) { ${body}\n return { ring: _wildRingRaw, wild: _wildDungeon }; }`)({ dfLocation, isOnlinePage: () => page, wildRingAtPlace });
+  const template = { name: 'Template', mapTableData: { mapId: 1, longitude: 0, latitude: 0, dungeonType: 0 }, exterior: { exteriorData: {} } };
+  const ruin = synthesizeEtherLocation(template, { key: 'abyss', cx: 10, cy: 10, px: bandEdgeX(140) - 40, py: -6000, kind: 'ruin', name: 'Old Thal' });
+  const ic = mapPixelToLongitudeLatitude(2069, 658), cyrodiil = { regionIndex: CYRODIIL_REGION, mapTableData: { longitude: ic.x, latitude: ic.y } };
+  assert.deepEqual(run(ruin, true), { ring: 4, wild: true }, 'an isle\'s ruin in the Abyss: the zone\'s heart');
+  assert.deepEqual(run(cyrodiil, true), { ring: 0, wild: false }, 'a dungeon of Cyrodiil online: no zone\'s');
+  assert.deepEqual(run(ruin, false), { ring: 0, wild: false }, 'offline: none');
   assert.match(src('src/ui/hud/statusTips.js'), /lines\.push\(String\(tile\.name \?\? ''\), zoneWord\('chipTip'\)\);/, 'the tile\'s tip says the ground');
 });
 
@@ -178,7 +193,7 @@ test('ETHER-WILD: the crossing says what lies past the peace, online alone; at s
 test('ETHER-WILD: a street foe past the Veil is the zone\'s to FOE-BOUNDS, read from Veilhaven\'s peace too; /unstuck at sea walks to the nearest freeport, never a Bay town across the Veil', () => {
   const g = src('src/scenes/grantHost.js');
   const about = g.slice(g.indexOf('function wildAbout(r, lane) {'), g.indexOf('const statsSaid = new Set();'));
-  assert.match(about, /const \[px, py\] = mapPixelOfWire\(r\.f\[0\], r\.f\[2\]\);\n    if \(inEther\(px, py\)\) return true;/);
+  assert.match(about, /const \[px, py\] = mapPixelOfWire\(r\.f\[0\], r\.f\[2\]\);\n    return inEther\(px, py\);/);
   const w = src('src/scenes/world.js');
   const unstuck = w.slice(w.indexOf('const unstuckOutdoors = () => {'), w.indexOf('You find your way to the nearest town.'));
   // PIN MOVED (AUDIT TESA II P2): elsewhere the world's nearest town (scenes/tamrielPlacesHost.js nearestTownOf), the Bay's and past it

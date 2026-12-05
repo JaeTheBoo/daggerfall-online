@@ -202,16 +202,6 @@
     ]
   },
   {
-    "name": "FOE-BOUNDS-no-zone-no-wild",
-    "file": "src/scenes/grantHost.js",
-    "old": "    if (!mask || wildHere()) return true;",
-    "new": "    if (wildHere()) return true;",
-    "why": "no zone mask yet read as no zone - honest wild foes refused at load",
-    "tests": [
-      "test/scenes/foebounds_pool.test.js"
-    ]
-  },
-  {
     "name": "FOE-BOUNDS-stats-to-older-relay",
     "file": "src/scenes/grantHost.js",
     "old": "      .filter(([k]) => said || !k.endsWith('|stats'))\n      .sort((a, b) => b[1] - a[1])",

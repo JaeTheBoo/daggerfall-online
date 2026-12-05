@@ -82,36 +82,6 @@
     "note": "A pixel off the world's grid is cut, for an abyss no id can name."
   },
   {
-    "name": "PITS-WORLD-the-zone's-gate-gone",
-    "file": "src/scenes/oceanHolesHost.js",
-    "old": "    if (openZoneAt(st.mapX, st.mapY)) {\n      markTerrainProcessed(st, v, 'rejected:open-zone');\n      return;\n    } // PITS-WORLD: the open zone stands no pit\n    const flag = !!deepWaters.tryGetSeafloor(entry); // TryGetFloorCollider",
-    "new": "    const flag = !!deepWaters.tryGetSeafloor(entry); // TryGetFloorCollider",
-    "tests": [
-      "test/world/pitsworld.test.js"
-    ],
-    "note": "The open zone's water opens a pit."
-  },
-  {
-    "name": "PITS-WORLD-the-zone-offline",
-    "file": "src/scenes/oceanHolesHost.js",
-    "old": "  if (!isOnlinePage()) return false;\n  const m = cyrodiilMask();",
-    "new": "  const m = cyrodiilMask();",
-    "tests": [
-      "test/world/pitsworld.test.js"
-    ],
-    "note": "Offline the authored shape is a zone, and Cyrodiil's water stands no pit for a player alone."
-  },
-  {
-    "name": "PITS-WORLD-the-zone-never",
-    "file": "src/scenes/oceanHolesHost.js",
-    "old": "  return !!m && wildInside(m, mapX, mapY);",
-    "new": "  return false;",
-    "tests": [
-      "test/world/pitsworld.test.js"
-    ],
-    "note": "Online the zone's water is never asked (the ARENA2 half: the trace's zone)."
-  },
-  {
     "name": "PITS-WORLD-the-lair-reader-the-range",
     "file": "src/scenes/dungeonContext.js",
     "old": " || isAbyssMapId(dfLocation?.mapTableData?.mapId)); }",

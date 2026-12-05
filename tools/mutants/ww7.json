@@ -244,15 +244,6 @@
     ]
   },
   {
-    "name": "WW7-4-the-tower-sealed",
-    "file": "src/scenes/world.js",
-    "old": "!seaVentures.vaultHere()) || hit?.dfLocation?.capital) return true;",
-    "new": "!seaVentures.vaultHere())) return true;",
-    "tests": [
-      "test/world/worldWide/ww7_castles.test.js"
-    ]
-  },
-  {
     "name": "WW7-6-the-capital-keyed-as-a-city",
     "file": "src/ui/tamrielInk.js",
     "old": "mapId: k >= 0 ? capitalPlaceId(k, 0) : arenaPlaceId(p), port });",

@@ -453,7 +453,7 @@ test('AUQ B3 THE SMOKE LIFTED: a craft put down takes its smoke off it - a kneel
 // ── the mark's reach (B5, B8) ───────────────────────────────────────
 
 test('AUQ B5 B8 THE MARK\'S REACH: never on the zone\'s or the sand\'s - tagged after the draw, they wear no "Unquiet" and are no candidate; the dungeon clears a puppet\'s (its owner\'s word) at both builders (mutants: the zone\'s marked; the sand\'s; a builder unwired)', () => {
-  for (const over of [{ wildFoe: true }, { wildGiant: true }, { bout: 'b1' }]) {
+  for (const over of [{ wildFoe: true }, { bout: 'b1' }]) {
     const e = foe(over);
     assert.equal(isUnquiet(e), false, JSON.stringify(over));
     assert.ok(!/Unquiet/.test(foeTitle(e, 'Orc')), JSON.stringify(over));

@@ -147,69 +147,12 @@
     ]
   },
   {
-    "name": "ZONE-one-bank-enough",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "  return (bank(-1, 0) && bank(1, 0)) || (bank(0, -1) && bank(0, 1));",
-    "new": "  return bank(-1, 0) || bank(1, 0) || (bank(0, -1) && bank(0, 1));",
-    "tests": [
-      "test/world/nibensea.test.js"
-    ]
-  },
-  {
-    "name": "ZONE-another-province-bank",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "      if (land[by * w + bx]) return province[by * w + bx] === IMPERIAL_ID;",
-    "new": "      if (land[by * w + bx]) return province[by * w + bx] > 0;",
-    "tests": [
-      "test/world/nibensea.test.js"
-    ]
-  },
-  {
-    "name": "ZONE-water-unasked",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "    theatreAt(x, y) === CYRODIIL_THEATRE || provinceWaterAt(x, y);",
-    "new": "    theatreAt(x, y) === CYRODIIL_THEATRE;",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js",
-      "test/systems/wild/zoneline.test.js"
-    ]
-  },
-  {
     "name": "NIBEN-relief-bake-reads-the-river",
     "file": "tools/bakeTamrielRelief.mjs",
     "old": "  const trace = await preloadTamrielTrace({ fetchBytes, palette: pal, relief: false, niben: false }); // AUDIT TESA II G2: never its own output; NIBEN-SEA: the painting's own coasts (the player's trace masks the river)",
     "new": "  const trace = await preloadTamrielTrace({ fetchBytes, palette: pal, relief: false }); // AUDIT TESA II G2: never its own output; NIBEN-SEA: the painting's own coasts (the player's trace masks the river)",
     "tests": [
       "test/world/tamrielrelief.test.js"
-    ]
-  },
-  {
-    "name": "ZONE-dam-unbuilt",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "      dam(bx, by, [ia, ib, ic, id]);\n      continue;",
-    "new": "      continue;",
-    "tests": [
-      "test/world/nibensea.test.js",
-      "test/systems/wild/zoneline.test.js"
-    ]
-  },
-  {
-    "name": "ZONE-dam-the-laws",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "      (ia !== ib && one(bx, by, bx + 1, by)) ||",
-    "new": "      (false && ia !== ib && one(bx, by, bx + 1, by)) ||",
-    "tests": [
-      "test/world/nibensea.test.js",
-      "test/systems/wild/zoneline.test.js"
-    ]
-  },
-  {
-    "name": "ZONE-water-by-the-picture",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "  if (provinceKeyAt(qx, qy) !== null) return false; // land, by the land's own law (SMOOTH-LAND)",
-    "new": "  if (provinceKeyAt(qx, qy) !== null && false) return false; // land, by the land's own law (SMOOTH-LAND)",
-    "tests": [
-      "test/world/nibensea.test.js"
     ]
   },
   {

@@ -10,7 +10,7 @@ import { isSpawnBayId, spawnBayPixel, madeDungeonId, SPAWN_BAY_LANE, CASTLE_CAPI
 import { CAPITALS, capitalPlaceId, capitalCentrePixel, capitalSpan, ownBlockOf, synthesizeCapitalLocation } from '../../src/world/tamrielCapitals.js';
 import { CAPITAL_CASTLE_HALLS, CASTLE_BLOCKS, capitalCastleDungeon, castleBlockOf } from '../../src/world/capitalCastles.js';
 import { PROVINCE_CASTLE_MAP_IDS } from '../../src/net/instanceRoom.js';
-import { regionOfTheatre } from '../../src/formats/mapsTables.js';
+import { regionOfTheatre, CYRODIIL_REGION } from '../../src/formats/mapsTables.js';
 import { THEATRE_KEYS } from '../../src/world/worldWide/worldGrid.js';
 import { REGION_NAMES, CLIMATES, getWorldClimateSettings } from '../../src/formats/mapsFile.js';
 import { dungeonRespawnMsAt } from '../../src/systems/dungeon/dungeonRespawn.js';
@@ -32,8 +32,6 @@ import { SPAWN_WORLD_LANE, ABYSS_WORLD_LANE, WORLD_LANE_RUN, worldLaneMapId, wor
 import { countryPlaceId } from '../../src/world/tamrielCountry.js';
 import { tamrielFit, inBay } from '../../src/world/tamriel/tamrielFrame.js';
 import { inEther, ETHER_BOX } from '../../src/world/ethericSea.js';
-import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
-import { wildInside } from '../../src/systems/wild/wildZone.js';
 import { standElite } from '../../game-server/src/eliteStand.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -262,26 +260,26 @@ test('made dungeons: the server\'s spawn past the Bay is the page\'s clone, dres
   assert.ok(spawns.length === 40 && regions.size >= 3 && elites > 0, `a sample across the provinces, Elite ones among them: ${[...regions]}, ${elites}`);
 });
 
-test('made dungeons: past the Bay the server stands no spawn where its page stands none: the sea, past the Veil, the open zone, a Bay pixel', { skip }, async () => {
+test('made dungeons: past the Bay the server stands no spawn where its page stands none: the sea, past the Veil, a Bay pixel - and on Cyrodiil\'s land as on any province\'s it stands them', { skip }, async () => {
   await tamrielReady(game());
   const asked = (px, py) => madeDungeonOf({ maps: game().maps }, worldLaneMapId(SPAWN_WORLD_LANE, px, py));
   // each pixel of a sweep the roll stands a spawn on is built unless its page refuses it
   const page = composeMaps(judgePlaceFiles(ARENA2).maps);
-  const zone = cyrodiilMask();
-  const seen = { sea: 0, zone: 0, built: 0 };
+  const seen = { sea: 0, cyrodiil: 0, built: 0 };
   for (let py = -800; py < 1500; py += 23) for (let px = -1200; px < 3500; px += 29) {
     if (inBay(px, py) || inEther(px, py) || !spawnsDungeon(WORLD_SALT, px, py)) continue;
-    const sea = page.getClimateIndex(px, py) === CLIMATES.Ocean, inZone = !!zone && wildInside(zone, px, py);
-    assert.equal(!!asked(px, py), !sea && !inZone, `${px},${py}: sea ${sea}, zone ${inZone}`);
-    if (sea) seen.sea++; else if (inZone) seen.zone++; else seen.built++;
+    const sea = page.getClimateIndex(px, py) === CLIMATES.Ocean;
+    assert.equal(!!asked(px, py), !sea, `${px},${py}: sea ${sea}`);
+    if (sea) seen.sea++;
+    else { seen.built++; if (page.getRegionIndexAt(px, py) === CYRODIIL_REGION) seen.cyrodiil++; }
   }
-  assert.ok(seen.sea > 0 && seen.zone > 0 && seen.built > 0, JSON.stringify(seen));
+  assert.ok(seen.sea > 0 && seen.cyrodiil > 0 && seen.built > seen.cyrodiil, JSON.stringify(seen));
   // an isle's land past the Veil the roll stands a spawn on, and land past the Bay it stands none on
   const view = pastTheBayMaps(game().maps);
   const land = (x, y) => view.getClimateIndex(x, y) !== CLIMATES.Ocean;
   let isle = null, bare = null;
   for (let y = ETHER_BOX.y0; y < ETHER_BOX.y1 && !isle; y += 7) for (let x = ETHER_BOX.x0; x < ETHER_BOX.x1 && !isle; x += 7) if (spawnsDungeon(WORLD_SALT, x, y) && land(x, y)) isle = [x, y];
-  for (let x = 1300; x < 1400 && !bare; x++) if (!spawnsDungeon(WORLD_SALT, x, -393) && land(x, -393) && !(zone && wildInside(zone, x, -393))) bare = [x, -393];
+  for (let x = 1300; x < 1400 && !bare; x++) if (!spawnsDungeon(WORLD_SALT, x, -393) && land(x, -393)) bare = [x, -393];
   assert.ok(isle && bare, 'the sweep finds both');
   assert.equal(worldSpawnAt(game().maps, isle[0], isle[1]), null, `past the Veil: ${isle}`);
   assert.equal(worldSpawnAt(game().maps, bare[0], bare[1]), null, `where the roll stands none: ${bare}`);

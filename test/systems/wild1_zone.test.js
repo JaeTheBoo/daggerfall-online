@@ -1,51 +1,24 @@
-// WILD1 (2026-10-07, bible/11-Multiplayer/Wild-Zone.md): THE OPEN ZONE - its mask and edge, its foes, what a death in
-// it keeps and drops, the respawn's clear ground, the death screen's hold, and the maps' fog. WW-C2 (bible/03-World/
-// World-Wide.md WW-C): the zone is Cyrodiil's (test/world/worldWide/wwc2_zone.test.js), its mask a grid of cells laid on
-// the world; the Wrothgarian Mountains' cut and keep-out retired with their zone.
+// WILD1 (2026-10-07, bible/11-Multiplayer/Wild-Zone.md): THE OPEN ZONE - its foes, what a death in it keeps and drops,
+// the respawn's clear ground and the death screen's hold. Its ground is the Eltheric Ocean past Veilhaven's peace
+// (systems/wild/etherWild.js): no province is the zone's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  WILD_REGION, WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT, WILD_LOOT_GOLD_MULT, WILD_LOOT_DROP_MULT, WILD_LOOT_RARE_MULT,
-  WILD_DEATH_HOLD_S, WILD_NAME, buildWildMask, wildInside, wildNear, wildEdgeChains, applyWildFoe, isWildRegion, setWildDeath, wildDeath,
-  wildDeathLines, setWildHere, wildHere, maskCellOf, maskWorld, maskWorldBox, wildRingAt, wildRingAnchors, ringOfCell,
+  WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT, WILD_RING_LOOT, WILD_DEATH_HOLD_S, applyWildFoe, setWildDeath, wildDeath,
+  wildDeathLines, setWildHere, wildHere, wildZoneKind,
 } from '../../src/systems/wild/wildZone.js';
+import { ETHER_KIND } from '../../src/systems/wild/etherWild.js';   // the sea registers the zone's words: its only ground
 import { keptOnWildDeath, wildCanLose, takeWildDrop, wornOffer, wildRecord, wildChunks, wildSpawnSpot } from '../../src/systems/wild/wildDeath.js';
-import { fogPixels } from '../../src/ui/wild/wildMapInk.js';
 import { DeathScreen, DEATH_AUTO_RISE_S } from '../../src/ui/deathScreen.js';
 import { TEMPLATES } from '../../src/systems/useItem.js';
-import { REGION_NAMES, CYRODIIL_REGION } from '../../src/formats/mapsTables.js';
 import { letterOfCredit } from '../../src/systems/inventory.js';   // LETTERS-DROP / KEEP-WALLET: the pieces as their producers mint them
 import { mintWallet } from '../../src/systems/walletItem.js';
 import { sigilStone, welkyndShards } from '../../src/systems/gate/gateSpoils.js';
 
-/** A 40 x 20 map whose zone is the 6 x 4 box at (10..15, 5..8): the mask's laws over a plain shape, a cell a pixel. */
-const box = (x, y) => x >= 10 && x <= 15 && y >= 5 && y <= 8;
-const mask = buildWildMask({ width: 40, height: 20, inZone: box, nearPx: 2 });
-
-test('WILD1: the zone is Cyrodiil - region 70 (WW-C2; the Wrothgarian Mountains\' 16 retired) - and its numbers are the owner\'s', () => {
-  assert.equal(WILD_REGION, CYRODIIL_REGION);
-  assert.equal(REGION_NAMES[WILD_REGION], 'Cyrodiil');
-  assert.equal(WILD_NAME, 'Cyrodiil');
-  assert.ok(isWildRegion(70) && !isWildRegion(16) && !isWildRegion(-1), 'the mountains are Daggerfall\'s own again');
+test('WILD1: the zone\'s numbers are the owner\'s', () => {
   assert.deepEqual([WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT], [4, 4], '"Mobs are 4x stronger"');
-  assert.deepEqual([WILD_LOOT_GOLD_MULT, WILD_LOOT_DROP_MULT, WILD_LOOT_RARE_MULT], [2, 2, 2], '"twice gold and twice the dropchance for rarity items and double drops"');
+  assert.equal(WILD_RING_LOOT.at(-1), 2, '"twice gold and twice the dropchance for rarity items and double drops" - in the heart');
   assert.equal(WILD_DEATH_HOLD_S, 10, 'PIN MOVED (DEATH-10): "give death a 10 second timer", "for pve and pvp" (PVP-RISE: a minute)');
-});
-
-test('WILD1: the mask - inside, the band around it, its box, and its edge as closed chains of pixel corners', () => {
-  assert.deepEqual(mask.box, { x0: 10, y0: 5, x1: 15, y1: 8 });
-  assert.ok(wildInside(mask, 10, 5) && wildInside(mask, 15.9, 8.9));
-  assert.ok(!wildInside(mask, 9, 5) && !wildInside(mask, 16, 5), 'a pixel past the box is out');
-  assert.ok(wildNear(mask, 8, 5) && wildNear(mask, 17, 10), 'within the band');
-  assert.ok(!wildNear(mask, 7, 5) && !wildNear(mask, 18, 5), 'past it');
-  assert.ok(!wildInside(null, 10, 5) && !wildNear(mask, -1, 5), 'no mask, or off the map: never');
-  const chains = wildEdgeChains(mask);
-  assert.equal(chains.length, 1, 'one closed loop');
-  const c = chains[0];
-  assert.deepEqual(c[0], c.at(-1), 'closed');
-  const xs = c.map((p) => p.x), ys = c.map((p) => p.y);
-  assert.deepEqual([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], [10, 16, 5, 9], 'round the pixels\' outer corners');
-  assert.equal(c.length, 5, 'a rectangle\'s straight runs merged to its four corners');
 });
 
 test('WILD1: a foe of the zone - four times its health and its blows over an elite\'s, once; a puppet its blows alone', () => {
@@ -121,40 +94,13 @@ test('WILD1: the death screen holds its WILD_DEATH_HOLD_S (10 s, DEATH-10) in th
     assert.equal(s.respawnIn, WILD_DEATH_HOLD_S);   // PIN MOVED (DEATH-10): 10, the PvE wait
     s.input('confirm');
     assert.equal(s.sequence.reset, true, 'PIN MOVED (DEATH-10): Enter rises at once in the zone too');
-    assert.deepEqual(wildDeathLines(wildDeath()), ['Ria may take one uninsured worn piece of yours, or gold.', '3 things you carried lie where you fell, for ten minutes.', 'In Cyrodiil the dead rise after 10 seconds.']);   // PIN MOVED (WW-C2): Cyrodiil's   // PIN MOVED (PVP-WORDS): 'Ria may claim one piece of your worn gear.'
+    assert.deepEqual(wildDeathLines(wildDeath()), ['Ria may take one uninsured worn piece of yours, or gold.', '3 things you carried lie where you fell, for ten minutes.', 'Past the Veil the dead rise after 10 seconds.']);   // the sea's, the zone's only ground   // PIN MOVED (PVP-WORDS): 'Ria may claim one piece of your worn gear.'
     setWildDeath({ killer: 'Ria', dropped: 0, claimed: 'Iron Helm' });
     assert.equal(wildDeathLines()[0], 'Ria took your Iron Helm.');
   } finally { setWildDeath(null); globalThis.document = realDoc; }
 });
 
-test('WILD1: the live flag, and the fog\'s pixels - inside the zone only, feathered toward its edge', () => {
-  setWildHere(true); assert.equal(wildHere(), true); setWildHere(false); assert.equal(wildHere(), false);
-  const big = buildWildMask({ width: 60, height: 40, inZone: (x, y) => x >= 10 && x < 40 && y >= 10 && y < 30 });
-  const fog = fogPixels(big, 2);
-  assert.equal(fog.w, 60); assert.equal(fog.h, 40);
-  const alpha = (mx, my) => fog.data[((Math.round((my - big.box.y0) * 2)) * fog.w + Math.round((mx - big.box.x0) * 2)) * 4 + 3];
-  assert.ok(alpha(25, 20) > alpha(10.3, 20), 'thick in its heart, thin at its edge');
-  assert.ok(alpha(25, 20) > 0);
-});
-
-test('WW-C2 THE GRID: a mask is cells laid on the world - its origin and its cell size; every law takes and answers world map pixels, the arrays alone the grid\'s (mutants: the origin unread; the cell unread; the chains left on the grid)', () => {
-  // a 14 x 6 grid of 4-pixel cells from world pixel (1400, 200): the zone its cells (4..9, 1..4)
-  const m = buildWildMask({ width: 14, height: 6, ox: 1400, oy: 200, cell: 4, nearPx: 6, inZone: (cx, cy) => cx >= 4 && cx <= 9 && cy >= 1 && cy <= 4 });
-  assert.deepEqual([m.ox, m.oy, m.cell], [1400, 200, 4]);
-  assert.deepEqual(m.box, { x0: 4, y0: 1, x1: 9, y1: 4 }, 'the box is the grid\'s');
-  assert.deepEqual(maskWorldBox(m), { x0: 1416, y0: 204, x1: 1439, y1: 219 }, 'and on the world, inclusive');
-  assert.deepEqual(maskCellOf(m, 1416, 204), [4, 1]);
-  assert.deepEqual(maskCellOf(m, 1419.9, 207.9), [4, 1], 'a cell is its four pixels a side');
-  assert.deepEqual(maskWorld(m, 4, 1), [1416, 204]);
-  assert.ok(wildInside(m, 1416, 204) && wildInside(m, 1439, 219), 'its corners in');
-  assert.ok(!wildInside(m, 1415, 204) && !wildInside(m, 1440, 204) && !wildInside(m, 1416, 203) && !wildInside(m, 1416, 220), 'a pixel past them out');
-  assert.ok(!wildInside(m, 5, 2) && !wildInside(m, 400, 200), 'the grid\'s own numbers are no world pixels');
-  assert.ok(wildNear(m, 1408, 204) && !wildNear(m, 1407, 204), 'the band in cells - six pixels round up to two cells');
-  const [c] = wildEdgeChains(m);
-  const xs = c.map((p) => p.x), ys = c.map((p) => p.y);
-  assert.deepEqual([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)], [1416, 1440, 204, 220], 'the edge round the cells\' outer corners, on the world');
-  for (const a of wildRingAnchors(m)) assert.equal(wildRingAt(a.x, a.y, m), a.ring, `ring ${a.ring}'s name stands in it, on the world`);
-  assert.equal(ringOfCell(m, 4, 1), wildRingAt(1417, 205, m), 'a cell\'s ring is its pixels\'');
-  // a mask of cell 1 at (0, 0) is a map's own pixels - the laws above, one for one
-  assert.deepEqual(maskWorldBox(mask), mask.box);
+test('WILD1: the live flag - on, on the sea\'s ground unless another is named; off, no ground', () => {
+  setWildHere(true); assert.equal(wildHere(), true); assert.equal(wildZoneKind(), ETHER_KIND);
+  setWildHere(false); assert.equal(wildHere(), false); assert.equal(wildZoneKind(), null);
 });

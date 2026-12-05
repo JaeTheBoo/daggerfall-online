@@ -1,7 +1,7 @@
 // STOREFRONT W14 (2026-10-29; bible/06-Systems/Battle-Pass.md section 6, bible/03-World/World-Wide.md, the doctrine's
 // TAMRIEL-WIDE): THE SEASON IN EVERY THEATRE. The Brass Fissures stood on the Iliac Bay alone - the Bay's gate scan, its
-// regions, its names. Now each theatre that stands a site-bound world event (the Bay and the eight provinces; Cyrodiil's
-// open zone none, as the Starfall's nights) has its own: drawn over its theatre's scan an area at a time, a pixel by the
+// regions, its names. Now each theatre that stands a site-bound world event (the Bay and the nine provinces, as the
+// Starfall's nights) has its own: drawn over its theatre's scan an area at a time, a pixel by the
 // world's key, its region and name the province's, kept off its own roads once they are laid and off its own gate of the
 // day, on the map with the continent, in the rock's clearings, and its camp, Colossus and Maul as the Bay's. The Bay's
 // fissures are the law before W14, written out. tools/mutants/storefront_seasontamriel.json.
@@ -91,7 +91,7 @@ const idOf = (f) => ({ key: f.key, px: f.px, py: f.py, near: f.near, regionName:
 const oldStage = (n, stage, scan, paths) => [...scan.byRegion.keys()].flatMap((r) => oldRegionFissures(n, stage, r, scan, paths));
 
 // ── THE LAW ──────────────────────────────────────────────────────────────────────────────────────────────────────────
-test('W14 THE LAW PAST THE BAY: a province\'s fissures an area at a time over its theatre\'s scan - each on its area\'s ground by the world\'s key, its first draw by its own area\'s roll, apart, its region and name its province\'s, its town its own; the Bay\'s the law before W14; none in Cyrodiil\'s open zone (mutants: the province unread; the pixel the Bay\'s; the roll the region\'s; the region the area; the name lost; Cyrodiil opened; every area read)', () => {
+test('W14 THE LAW PAST THE BAY: a province\'s fissures an area at a time over its theatre\'s scan - each on its area\'s ground by the world\'s key, its first draw by its own area\'s roll, apart, its region and name its province\'s, its town its own; the Bay\'s the law before W14; Cyrodiil\'s its own as every province\'s (mutants: the province unread; the pixel the Bay\'s; the roll the region\'s; the region the area; the name lost; Cyrodiil shut; every area read)', () => {
   for (const stage of [0, 1, 2]) {
     const bay = stageFissures(1, stage, SCAN, null);
     assert.deepEqual(bay.map(idOf), oldStage(1, stage, SCAN, null), `stage ${stage}: the Bay's, the law before W14`);
@@ -121,7 +121,8 @@ test('W14 THE LAW PAST THE BAY: a province\'s fissures an area at a time over it
     }
     assert.deepEqual(theatreFissures(1, stage, SKYRIM, null, (a) => a === areas[0]).map((f) => f.key), list.filter((f) => f.area === areas[0]).map((f) => f.key), 'the areas it is asked for alone');
   }
-  assert.deepEqual(theatreFissures(1, 2, theatreScan(9, 1440, 960)), [], 'Cyrodiil\'s open zone stands none (net/wire.js SITE_EVENT_LANES)');
+  const cyrodiil = theatreFissures(1, 2, theatreScan(9, 1440, 960));
+  assert.ok(cyrodiil.length > 0 && cyrodiil.every((f) => f.theatre === 9 && f.region === regionOfTheatre(9)), 'Cyrodiil stands its own (net/wire.js SITE_EVENT_LANES)');
   assert.deepEqual(areaFissures(1, 2, 17, SKYRIM), [], 'a Bay region is the Bay scan\'s');
   const a0 = [...SKYRIM.byArea.keys()][0], xs = [...SKYRIM.byArea.get(a0)].map(worldPixelOfKey);
   assert.deepEqual(areaBox(SKYRIM, a0), [Math.min(...xs.map((p) => p[0])), Math.min(...xs.map((p) => p[1])), Math.max(...xs.map((p) => p[0])) + 1, Math.max(...xs.map((p) => p[1])) + 1]);

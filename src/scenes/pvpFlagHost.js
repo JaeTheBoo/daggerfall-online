@@ -101,7 +101,7 @@ export function createPvpFlagHost(
     if (names.size > 64) names.delete(names.keys().next().value);
   };
   const me = () => online()?.id ?? null;
-  /** PVP-FLAG-ZONE: the flag is the zone's alone - Cyrodiil, the open sea, their halls. */
+  /** PVP-FLAG-ZONE: the flag is the zone's alone - the open sea, its isles and its vaults. */
   const here = () => !!online()?.wildOk && !!zone();
   /** PVP-SKULL: a skull's kind - none unflagged, red a villain, gold in aggro, white else. */
   const skullOf = (id) => (peers.has(id) ? (reds.has(id) ? 'red' : peers.get(id) > now() ? 'gold' : 'white') : null);

@@ -14,8 +14,6 @@ import { createEventToasts } from '../../../src/systems/eventBoard.js';
 import { gateEventId } from '../../../src/systems/eventTimers.js';
 import { gateNumber } from '../../../src/net/gate/gateLaw.js';
 import { createLivingLanes } from '../../../src/scenes/livingWorld/livingLanes.js';
-import { createZoneHalls } from '../../../src/scenes/zoneHallsHost.js';
-import { groundWoods } from '../../../src/world/tamriel/tamrielGround.js';
 import { setTamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
 import { worldPixelKey } from '../../../src/world/worldWide/worldGrid.js';
@@ -28,7 +26,7 @@ const src = (p) => codeOnly(readFileSync(new URL('../../../' + p, import.meta.ur
 /** The world host whole - its file and every module moved out of it - for a pin that finds NOTHING there (AUDIT HOST-SPLIT 2). */
 const wholeWorld = () => codeOnly(hostText('src/scenes/world.js'));
 
-/** A zone hall's map id whose low 20 bits are `low` - a Bay pixel id's, as 13 of a Cyrodiil day's 840 halls' are. */
+/** A hall's map id (the halls' lane, net/wire.js spawnedHallMapId) whose low 20 bits are `low` - a Bay pixel id's. */
 function hallOver(low) {
   const x = (low & 0x3fff) - WORLD_PIXEL_BOUND, y = (low >>> 14) - WORLD_PIXEL_BOUND + 64 * 120;
   const id = spawnedHallMapId(x, y);
@@ -36,7 +34,7 @@ function hallOver(low) {
   return id;
 }
 
-test('AUDIT WW F1: A ZONE HALL\'S MAP ID IS NO BAY PIXEL\'S - known by its lane above every MAPS.BSA row\'s; never filed nor found in the discovered places (a hall entered named a Bay town found); never a dock, a large dock or a capital; never a carriage town (mutants: the lane test; the discovery guard; the docks\' guard; the carriage guard)', () => {
+test('AUDIT WW F1: A ZONE HALL\'S MAP ID IS NO BAY PIXEL\'S - known by its lane above every MAPS.BSA row\'s; never filed nor found in the discovered places (a hall entered named a Bay town found); never a dock, a large dock or a capital (mutants: the lane test; the discovery guard; the docks\' guard)', () => {
   for (const [x, y] of [[1400, -300], [-8192, -8192], [8191, 8191], [0, 0]]) {
     const id = spawnedHallMapId(x, y);
     assert.equal(isHallMapId(id), true, `${x},${y}`);
@@ -63,24 +61,6 @@ test('AUDIT WW F1: A ZONE HALL\'S MAP ID IS NO BAY PIXEL\'S - known by its lane 
   const gps = (mapId) => ({ locationType: LOCATION_TYPES.DungeonKeep, mapId, regionIndex: 70 });
   assert.equal(isPlayerInTownForShips(gps(LARGE_DOCK_MAP_IDS[0])), true);
   assert.equal(isPlayerInTownForShips(gps(hallOver(large))), false, 'a hall is no large dock');
-  // the carriage towns (scenes/mapPlacesHost.js carriageTown - the Overworld's wheel; BAY-LEFT-MAPS moved it out of the host)
-  assert.match(hostText('src/scenes/world.js'), /if \(!immersiveTravelLoaded\(\) \|\| !Number\.isFinite\(mapId\) \|\| isHallMapId\(mapId\)\) return false;/);
-});
-
-test('AUDIT WW F4: THE GIANTS\' LOW GROUND IS THE CONTINENT\'S - the halls\' module answers the height the halls\' ground reads, a Bay-only client\'s the same as one that walks the continent; the host hands it to the giants (mutants: the host\'s own woods)', () => {
-  const MAP_W = 1000, MAP_H = 500;
-  const bay = { getHeightMapValue: (x, y) => 3 + ((Math.max(0, Math.min(MAP_W - 1, x)) + Math.max(0, Math.min(MAP_H - 1, y))) % 5) };
-  const deps = (woods) => ({ maps: {}, woods, places: { at: () => null }, locationIndex: new Map(), isMainStory: () => false, dayNow: () => 1, indexMoved: () => {} });
-  const bayOnly = createZoneHalls(deps(bay)), continent = createZoneHalls(deps(groundWoods(bay))), land = groundWoods(bay);
-  let past = 0;
-  for (const [x, y] of [[1400, -300], [1700, 200], [500, 250], [-40, 100], [2100, 600]]) {
-    assert.equal(bayOnly.heightAt(x, y), land.getHeightMapValue(x, y), `${x},${y}`);
-    assert.equal(continent.heightAt(x, y), bayOnly.heightAt(x, y));
-    if (bayOnly.heightAt(x, y) !== bay.getHeightMapValue(x, y)) past++;
-  }
-  assert.ok(past > 0, 'past the Bay the clamp\'s answer is not the continent\'s');
-  assert.equal(bayOnly.heightAt, bayOnly.heightAt, 'one function: the giants\' cache\'s key');
-  assert.match(src('src/scenes/world.js'), /const _giantHeight = zoneHalls\.heightAt;/);
 });
 
 test('AUDIT WW F5: EVERY GATE\'S LINES ON ITS OWN CARD - the Bay\'s gate and a lane\'s are two cards, each line and announcement on its own gate\'s (its number\'s id, the Timers row\'s); the host says the omen\'s, the fall\'s and the rite\'s lines with the gate\'s number (mutants: the Bay\'s lines id-less; the fall\'s; the rite\'s)', () => {
@@ -136,7 +116,7 @@ test('AUDIT WW F7: THE LIVING WORLD\'S LANES ARE MADE AGAIN WHEN THE WORLD MOVES
   assert.doesNotMatch(wholeWorld(), /_livingLanesFrom|_livingBerths|_livingLaneCounts/, 'no book of the host\'s own');   // PIN MOVED (AUDIT TESA II K6): the host whole
 });
 
-test('AUDIT WW F10-F13: the nearest port reads the lanes\' book of the Bay\'s ports; a lane\'s site word arms its own lane\'s herald alone; the waters read once for a crew and a ship\'s names; the compass\'s words and the ring\'s law one copy each (mutants: none - the wiring)', () => {
+test('AUDIT WW F10-F13: the nearest port reads the lanes\' book of the Bay\'s ports; a lane\'s site word arms its own lane\'s herald alone; the waters read once for a crew and a ship\'s names; the compass\'s words one copy (mutants: none - the wiring)', () => {
   const w = src('src/scenes/world.js');
   assert.match(w, /return worldPorts\.nearestNamed\(here, worldLanes\.bayPorts\(\) \?\? \[\]\);/);
   assert.doesNotMatch(wholeWorld(), /const COMPASS_WAYS = /, 'the compass\'s words world/worldWide/worldPorts.js\'s');   // PIN MOVED (AUDIT TESA II K6): the host whole
@@ -146,5 +126,4 @@ test('AUDIT WW F10-F13: the nearest port reads the lanes\' book of the Bay\'s po
   const naval = src('src/scenes/naval/navalHost.js');
   assert.match(naval, /\.\.\.watersFolk\(where\(\)\), record: saved\?\.mates \?\? null \}\);/);
   assert.match(naval, /const names = shipNames\(cls, seed, watersFolk\(where\(\)\)\);/);
-  assert.match(src('src/systems/wild/wildDungeons.js'), /const ringOf = \(mask, i\) => ringOfDepth\(mask, mask\.depth\?\.\[i\] \?\? 0\);/);
 });

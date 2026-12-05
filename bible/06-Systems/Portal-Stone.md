@@ -41,13 +41,12 @@ of `PORTAL_STEP_GAP_MS` or a jump of `PORTAL_STEP_JUMP`, so a portal opening on 
 A sealing portal takes nobody. A load ends every portal standing.
 
 **Past the Bay.** The stone's map picks any land past the Bay, named by its province, and any city; the sea picks
-nothing (`src/systems/travel/pastBayTravel.js` `portalLandAt`). A teleport past the Bay is judged by
-`teleportJourney`, not a journey's law. With no place at the pixel, the landing must be safe ground - above water,
+nothing (`src/systems/travel/pastBayTravel.js` `portalLandAt`). A teleport past the Bay is judged by the Veil's law
+alone, not a journey's. With no place at the pixel, the landing must be safe ground - above water,
 level and open - or the nearest that is (`src/player/enterExit.js` `safeGroundAt`).
 
-**Cyrodiil's open zone.** The stone ignores the zone's teleport law, in or out. In the zone it is held only by the PvP
-combat lock and a foe alerted to the player (`src/scenes/portalStoneHost.js`). The guild's teleport and Recall keep the
-zone's law.
+**The open zone.** The stone ignores the zone's teleport law. In the zone it is held only by the PvP combat lock and a
+foe alerted to the player (`src/scenes/portalStoneHost.js`). The guild's teleport and Recall keep the zone's law.
 
 **Event gates.** While an event's gate (a Dagon's Breach, an Elite Breach arch, a fallen star) stands on a screen, no
 stone's portal stands within `EVENT_GROUND_M` (40 m) of it (`src/systems/eventGround.js`). The pick refuses with no

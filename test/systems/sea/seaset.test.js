@@ -187,7 +187,7 @@ test('SEA-SET STORMWRACK (2): one fold - shock resistance and Speed, Faint to As
   assert.equal(setFold(wearSet(player(), 'eltheric', 1)).resist?.shock ?? 0, 0, 'one piece wakes nothing');
 });
 
-test('SEA-SET UNDERTOW (4): my weapon blow its share more while I stand in the open Eltheric Ocean - the zone\'s live flag on the sea\'s ground - and half of it anywhere else (the mountains\' zone too); never asleep, never with three pieces, never a bare-handed blow (mutants: the share at sea; the half ashore; the ground)', () => {
+test('SEA-SET UNDERTOW (4): my weapon blow its share more while I stand in the open Eltheric Ocean - the zone\'s live flag on the sea\'s ground - and half of it anywhere else (a zone on any other ground too); never asleep, never with three pieces, never a bare-handed blow (mutants: the share at sea; the half ashore; the ground)', () => {
   fresh(); online();
   const e = wearSet(player(), 'eltheric', 4), w = sword();
   assert.equal(setBlow(w, 100, e, RAT, {}), 107, 'ashore: half of 15, carried');
@@ -195,7 +195,9 @@ test('SEA-SET UNDERTOW (4): my weapon blow its share more while I stand in the o
   setWildHere(true, 4, ETHER_KIND);
   assert.equal(setBlow(w, 100, e, RAT, {}), 115, 'at sea: the whole');
   setWildHere(true, 4);
-  assert.equal(setBlow(sword(), 100, e, RAT, {}), 107, 'the mountains are no sea');
+  assert.equal(setBlow(sword(), 100, e, RAT, {}), 115, 'no ground named: the sea, the zone\'s first ground');
+  setWildHere(true, 4, 'land');   // no client stands a zone on land now; the Undertow reads the ground, not the flag
+  assert.equal(setBlow(sword(), 100, e, RAT, {}), 107, 'a zone on any other ground is no sea');
   setWildHere(true, 2, ETHER_KIND);
   online(40);
   const asc = wearSet(player(), 'eltheric', 4, XP[4]);

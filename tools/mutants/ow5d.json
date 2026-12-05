@@ -32,7 +32,7 @@
   {
     "name": "OW5b-D2-index-trusted",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "    if (loc?.spawned && !loc.wildHall && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {",
+    "old": "    if (loc?.spawned && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {",
     "new": "    if (false) {",
     "tests": [
       "test/world/spawneddungeons.test.js"

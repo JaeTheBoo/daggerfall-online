@@ -21,8 +21,8 @@ the **Heart-Star**: its master's circle is twice the size and its rewards double
 coven is drawn from a bag over the Bay's covens (Glenmoril serves Hircine and stands apart), never twice running, and its
 three stars fall in its region's wilds, apart from each other and from the day's gate. Each province with a lane
 (`SITE_EVENT_LANES`) has its own night at the same instants, with its own authored coven (`STAR_PROVINCE_COVENS`), on its
-front's turn only (`starFrontDay`). A star's number names its lane (`starOfLane`, `starLaneOf`). Cyrodiil's open zone has
-none.
+front's turn only (`starFrontDay`); Cyrodiil's is the Witches of the Nibenay. A star's number names its lane
+(`starOfLane`, `starLaneOf`).
 
 **A fallen star.** A crater, a stone bound in black thread and a beacon, with a streak and an impact at its fall, a mark
 on the map and a tracker (`src/ui/starfall/starMapMark.js`, `src/ui/starfall/starTracker.js`, `src/ui/starfall/starBar.js`).
@@ -79,7 +79,7 @@ quest markers, so its scripts meet there by arrival (`pc at`).
 - Online only; the relay holds the ledger and signs receipts.
 - Foes are owned by a player's machine, a departure from the world bosses' relay-run body: a star stands in open
   country, where a relay body has no path, spells or melee.
-- No site-bound world event stands in Cyrodiil's open PvP zone; each province's coven is authored content (the owner).
+- Each province's coven is authored content, Cyrodiil's too (the owner).
 
 ## Daggerfall Unity
 

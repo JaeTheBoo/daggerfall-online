@@ -263,15 +263,6 @@
     ]
   },
   {
-    "name": "SPAWNPLATE-platted-twice",
-    "file": "src/scenes/world.js",
-    "old": "if (!summary || summary.loc?.wildHall || summary.loc?.spawned) continue;",
-    "new": "if (!summary || summary.loc?.wildHall) continue;",
-    "tests": [
-      "test/scenes/fb1030_spawnplate.test.js"
-    ]
-  },
-  {
     "name": "INDOORFLOOR-never-said",
     "file": "src/net/peer/indoorFloor.js",
     "old": "if (f != null) pose.fy = Math.round(f * 100) / 100;",

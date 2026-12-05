@@ -843,7 +843,7 @@
   {
     "name": "UNHELD-page-an-ally-of-any-kind",
     "file": "src/scenes/gsAllies.js",
-    "old": "  return !(e.revenant || e.bout || e.zoneGiant != null || e.wildGiant || e.villainHunter);",
+    "old": "  return !(e.revenant || e.bout || e.villainHunter);",
     "new": "  return true;",
     "tests": [
       "test/scenes/gsallies.test.js"

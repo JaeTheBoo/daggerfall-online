@@ -35,7 +35,7 @@ function placesOf(rows) {
   return { pq, index, stands };
 }
 const host = (o) => ({ captainLedger: { isCharted: () => false, chartedCount: () => 0 }, etherPlaceClone: () => null, etherSea: false, locationIndex: o.index ?? new Map(), mapDict: new Map(),
-  wildActiveNow: () => null, wildHallStand: () => null, provinceQuestPlaces: o.pq ?? null, worldPlaces: o.worldPlaces ?? null, _locIndexGen: 0 });
+  provinceQuestPlaces: o.pq ?? null, worldPlaces: o.worldPlaces ?? null, _locIndexGen: 0 });
 const row = (type, i, o = {}) => ({ mapId: countryPlaceId(100 + i), name: `Place ${i}`, px: 1600 + i, py: -420, type, region: 64, location: -900 - i, w: 2, h: 2, ...o });
 
 test('OW-BEYOND-KNOWN THE LAW ON THE GAME\'S OWN ROWS: BAKED_KNOWN_TYPES is every kind MAPS.BSA bakes Discovered on every row, and no other - each town, village, farm, manor, home, inn, temple, cult and ship; no dungeon, coven or graveyard (mutants: a kind more; a kind less)', { skip: HAS_MAPS ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)' }, () => {

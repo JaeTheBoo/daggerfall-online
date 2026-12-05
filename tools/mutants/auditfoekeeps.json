@@ -115,48 +115,12 @@
   {
     "name": "AFK-O4-the-page-read-once",
     "file": "src/systems/tutorialCatalogue.js",
-    "old": "    get body() {\n      return [\n        t('tutorials.wildZone.body1', 'Players may fight one another in Cyrodiil and on the open {word} Ocean, where monsters are tougher and spoils richer.', { word: ETHER_WORD }),\n        t('tutorials.wildZone.body2', 'If another player kills you there, nothing drops. They may take one uninsured worn piece, or else one policy\\'s gold, or else a tenth of your coin and letters of credit. Any other death costs the usual tenth.'),\n      ];\n    },",
-    "new": "    body: [\n        t('tutorials.wildZone.body1', 'Players may fight one another in Cyrodiil and on the open {word} Ocean, where monsters are tougher and spoils richer.', { word: ETHER_WORD }),\n        t('tutorials.wildZone.body2', 'If another player kills you there, nothing drops. They may take one uninsured worn piece, or else one policy\\'s gold, or else a tenth of your coin and letters of credit. Any other death costs the usual tenth.'),\n      ],",
+    "old": "    get body() {\n      return [\n        t('tutorials.wildZone.body1', 'Players may fight one another on the open {word} Ocean, where monsters are tougher and spoils richer.', { word: ETHER_WORD }),\n        t('tutorials.wildZone.body2', 'If another player kills you there, nothing drops. They may take one uninsured worn piece, or else one policy\\'s gold, or else a tenth of your coin and letters of credit. Any other death costs the usual tenth.'),\n      ];\n    },",
+    "new": "    body: [\n        t('tutorials.wildZone.body1', 'Players may fight one another on the open {word} Ocean, where monsters are tougher and spoils richer.', { word: ETHER_WORD }),\n        t('tutorials.wildZone.body2', 'If another player kills you there, nothing drops. They may take one uninsured worn piece, or else one policy\\'s gold, or else a tenth of your coin and letters of credit. Any other death costs the usual tenth.'),\n      ],",
     "tests": [
       "test/systems/wild/auditfoekeeps.test.js"
     ],
     "note": "Re-aimed by content (PVP-WORDS): the page's PvP words"
-  },
-  {
-    "name": "AFK-E1-a-foes-rise-outside",
-    "file": "src/systems/wild/wildDeath.js",
-    "old": "  if (inside && !kill) {",
-    "new": "  if (false) {",
-    "tests": [
-      "test/systems/wild/auditfoekeeps.test.js"
-    ]
-  },
-  {
-    "name": "AFK-E1-the-ring-unread",
-    "file": "src/systems/wild/wildDeath.js",
-    "old": "    return [(hit) => inZone(hit) && wildRingAt(hit.mapPixel.x, hit.mapPixel.y, mask) === ring, inZone, out];",
-    "new": "    return [inZone, out];",
-    "tests": [
-      "test/systems/wild/auditfoekeeps.test.js"
-    ]
-  },
-  {
-    "name": "AFK-E1-the-kills-rise-inside",
-    "file": "src/systems/wild/wildDeath.js",
-    "old": "  if (inside && !kill) {",
-    "new": "  if (inside) {",
-    "tests": [
-      "test/systems/wild/auditfoekeeps.test.js"
-    ]
-  },
-  {
-    "name": "AFK-E1-the-host-unwired",
-    "file": "src/scenes/world.js",
-    "old": "      const wildSite = wildRise ? wildRiseSite(px, wasInDungeon, wildKilled) : null;",
-    "new": "      const wildSite = wildRise ? wildRiseSite(px, wasInDungeon) : null;",
-    "tests": [
-      "test/systems/wild/auditfoekeeps.test.js"
-    ]
   },
   {
     "name": "AFK-E2-the-window-unread",
@@ -372,8 +336,8 @@
   {
     "name": "AFK-LT-the-line-unsaid",
     "file": "src/systems/wild/wildZone.js",
-    "old": "    d.last ? WILD_TEXT.deathLast(d.killer, d.last) : WILD_TEXT.deathLettersTenth(d.letters?.tenth ?? 0),\n    zoneWord('deathHold', d.kind ?? WILD_KIND),",
-    "new": "    d.last ? WILD_TEXT.deathLast(d.killer, d.last) : zoneWord('deathHold', d.kind ?? WILD_KIND),",
+    "old": "    d.last ? WILD_TEXT.deathLast(d.killer, d.last) : WILD_TEXT.deathLettersTenth(d.letters?.tenth ?? 0),\n    zoneWord('deathHold', d.kind),",
+    "new": "    d.last ? WILD_TEXT.deathLast(d.killer, d.last) : zoneWord('deathHold', d.kind),",
     "tests": [
       "test/systems/wild/auditfoekeeps.test.js"
     ]

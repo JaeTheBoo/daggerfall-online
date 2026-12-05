@@ -37,7 +37,7 @@ import {
 } from './professionLaw.js';
 import { kingdomOf, FREE_LANDS, MARCH_REGIONS, isMarch } from './kingdomLaw.js';   // SEAT0 4.3's map, one home (PROF2)
 import { banthaAreaHas } from '../world/jungle/banthaArea.js';   // JUNGLE-WOODS: the owner's jungle, one home (pure: its rows alone)
-import { richness, provinceOres, richClimates } from './provinceNodes.js';   // WW-C1: the provinces' ground, one home (pure: formats/ alone)
+import { richness, provinceOres } from './provinceNodes.js';   // WW-C1: the provinces' ground, one home (pure: formats/ alone)
 import { worldPixelOk } from './wire.js';   // WW-C1: the world's grid, the wire's own bound (wire.js imports nothing of this file)
 
 /** The one salt every client stands a day's nodes with. Changing it moves every node in the world. */
@@ -101,34 +101,12 @@ export function nodeSlots(kind, { x = 0, y = 0, climate, region = null, confirme
   if (kind === 'vein') return !VEIN_TABLES[climate] ? 0 : richCount('vein', climate, region, confirmed) + signatureOres(region, confirmed).length;
   return richCount(kind, climate, region, confirmed);
 }
-/** @type {Map<string, any>} */
-const _richTables = new Map();
 /**
- * WW-C1: THE TABLE A PIXEL DRAWS `kind` OVER - `tables` the kind's by climate (VEIN_TABLES, WOOD_TABLES, a flat list of
- * keys; HERB_TABLES, a list of tiers): its climate's, or null where its climate has none; on a confirmed pixel of
- * Cyrodiil every province's rich in the kind after it, merged without repeats (a herb table tier by tier) - Cyrodiil "home
- * to all abundant resources". Kept once built: the provinces' tables never change.
- * @param {Record<number, readonly any[]>} tables @param {string} kind @param {number} climate
- * @param {number|null} region @param {boolean} confirmed
+ * THE TABLE A PIXEL DRAWS A KIND OVER - `tables` the kind's by climate (VEIN_TABLES, WOOD_TABLES, a flat list of keys;
+ * HERB_TABLES, a list of tiers): its climate's, or null where its climate has none.
+ * @param {Record<number, readonly any[]>} tables @param {number} climate
  */
-function richTable(tables, kind, climate, region, confirmed) {
-  const own = tables[climate];
-  if (!own) return null;
-  const climates = confirmed && region !== null ? richClimates(region, kind, climate) : [climate];
-  if (climates.length === 1) return own;
-  const key = `${kind}:${climates.join(',')}`;
-  const had = _richTables.get(key);
-  if (had) return had;
-  const lists = climates.map((c) => tables[c]).filter(Boolean);
-  const merged = Array.isArray(own[0])
-    ? Object.freeze(own.map((_, t) => Object.freeze([...new Set(lists.flatMap((l) => l[t] ?? []))])))
-    : Object.freeze([...new Set(lists.flat())]);
-  _richTables.set(key, merged);
-  return merged;
-}
-/** WW-C1: the metals a pixel's veins draw over (richTable's - the held map's ore card reads it, ui/oreMapTip.js).
- *  @param {{ climate: number, region?: number|null, confirmed?: boolean }} p */
-export const veinTable = ({ climate, region = null, confirmed = false }) => richTable(VEIN_TABLES, 'vein', climate, region, confirmed);
+const climateTable = (tables, climate) => tables[climate] ?? null;
 /** A node's tier weights, tier 1 first (40 / 25 / 15 / 10 / 6 / 4 %). */
 export const NODE_TIER_WEIGHTS = Object.freeze([40, 25, 15, 10, 6, 4]);
 
@@ -275,11 +253,10 @@ export function drawTier(u, tiers) {
  * whether the herb is out of season (a Seasonal Eye's alone). The tier is held to 2 on a pixel not confirmed. The herb
  * is drawn from the tier's list; a bare first draw draws again among what grows at that tier, stepping down a tier
  * until something does - but a Seasonal Eye keeps the first draw, off-season. Null where the climate grows no herbs.
- * WW-C1: the tiers' lists a confirmed pixel of Cyrodiil draws over are every herb-rich province's too (richTable).
  * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, seasonalEye?: boolean }} p
  */
 export function herbPatch({ x, y, day, slot, climate, region = null, confirmed = false, seasonalEye = false }) {
-  const table = richTable(HERB_TABLES, 'herb', climate, region, confirmed);
+  const table = climateTable(HERB_TABLES, climate);
   if (!table) return null;
   const season = daySeason(day);
   const u = 0.04 + 0.92 * unit('herb', x, y, day, slot, 1);
@@ -345,7 +322,7 @@ export const DUNGEON_VEINS_MAX = 4;
 /** A region's signature ore (PROF0 4.7): the crowns' - Daggerfall's Moonstone on a pixel's first TWO veins, Wayrest's
  *  Mithril, Sentinel's Ebony - and the Free Lands': Orsinium's and the Wrothgarian Mountains' Orichalcum, Balfiera's
  *  Adamantium. `slots` how many of a pixel's veins it takes, `ores` the ore of each of them in order. WW-C1: a
- *  province's own ore (net/provinceNodes.js provinceOres) - Cyrodiil's every province's, one a vein, `ore` the first. */
+ *  province's own ore (net/provinceNodes.js provinceOres). */
 export function regionSignature(region) {
   const sig = (ore, slots) => ({ ore, slots, ores: Array(slots).fill(ore) });
   const k = kingdomOf(region);
@@ -391,7 +368,7 @@ export const veinSlots = ({ climate, region = null, confirmed = false }) => node
  * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, surveyed?: boolean }} p
  */
 export function vein({ x, y, day, slot, climate, region = null, confirmed = false, surveyed = false }) {
-  const table = richTable(VEIN_TABLES, 'vein', climate, region, confirmed);
+  const table = climateTable(VEIN_TABLES, climate);
   if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= veinSlots({ climate, region, confirmed })) return null;
   const u = 0.04 + 0.92 * unit('vein', x, y, day, slot, 1);
   const v = 0.04 + 0.92 * unit('vein', x, y, day, slot, 2);
@@ -479,26 +456,23 @@ export const JUNGLE_TREE_SLOTS = 48;
 /** How many trees a pixel's day holds: none where its climate grows no wood; the jungle's in the owner's area (each one
  *  standing - `tree`); else its climate's count (WW-C1: nodeSlots' - a forest province's richness on confirmed ground). */
 export const treeSlots = ({ x, y, climate, region = null, confirmed = false, jungle = false }) => nodeSlots('tree', { x, y, climate, region, confirmed, jungle });
-/** WW-C1: the rare woods a pixel stands one tree in twenty of, on confirmed ground: its climate's (RARE_WOODS), and on
- *  Cyrodiil's every forest province's. */
-const rareWoods = (climate, region, confirmed) => (confirmed && region !== null ? richClimates(region, 'tree', climate) : [climate])
-  .map((c) => RARE_WOODS[c]).filter(Boolean);
+/** The rare woods a pixel stands one tree in twenty of, on confirmed ground: its climate's (RARE_WOODS). */
+const rareWoods = (climate) => [RARE_WOODS[climate]].filter(Boolean);
 /**
  * ONE TREE of a pixel's day: its law point (`u`, `v`), its tier and wood. A rare wood's one in twenty is its own roll,
  * first, on a confirmed pixel; then, in a forest whose own woods hold no tier 1, PINE_SHARE of its trees are Pine, on
  * any ground (PINE-SHARE); else the tier is drawn over the tiers the climate's woods hold by the weights, held to
  * tier 2 on a pixel not confirmed - so an unconfirmed Rainforest or Subtropical pixel, whose woods are all past tier 2,
  * stands only its Pine (PROF0 25: no Teak on anyone's word). Null past the day's count (treeSlots - JUNGLE-WOODS: the
- * jungle's), or where no tree grows. WW-C1: a confirmed pixel of Cyrodiil draws over every forest province's woods, and
- * stands their rare woods (rareWoods).
+ * jungle's), or where no tree grows.
  * @param {{ x: number, y: number, day: number, slot: number, climate: number, region?: number|null, confirmed?: boolean, jungle?: boolean }} p
  */
 export function tree({ x, y, day, slot, climate, region = null, confirmed = false, jungle = false }) {
-  const table = richTable(WOOD_TABLES, 'tree', climate, region, confirmed);
+  const table = climateTable(WOOD_TABLES, climate);
   if (!table || !Number.isSafeInteger(slot) || slot < 0 || slot >= treeSlots({ x, y, climate, region, confirmed, jungle })) return null;
   const u = 0.04 + 0.92 * unit('tree', x, y, day, slot, 1);
   const v = 0.04 + 0.92 * unit('tree', x, y, day, slot, 2);
-  const rares = rareWoods(climate, region, confirmed);
+  const rares = rareWoods(climate);
   const rare = rares[Math.floor(unit('tree', x, y, day, slot, 7) * rares.length)];
   if (confirmed && rare && unit('tree', x, y, day, slot, 5) < RARE_WOOD_CHANCE) return { slot, u, v, tier: tierOfKey(rare), material: rare, rare: true };
   if (needsPine(table) && unit('tree', x, y, day, slot, 6) < PINE_SHARE) return { slot, u, v, tier: 1, material: PINE_WOOD, rare: false };   // PINE-SHARE

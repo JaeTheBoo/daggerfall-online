@@ -796,26 +796,6 @@
     ]
   },
   {
-    "name": "AUDIT-SEA-C6-unstuck-hills-english",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "    return t('wild.zone.unstuckOut', '/unstuck does not work outdoors in Cyrodiil.');",
-    "new": "    return '/unstuck does not work outdoors in Cyrodiil.';",
-    "tests": [
-      "test/systems/sea/auditsea.test.js"
-    ],
-    "note": "RE-AIMED (WW-C2, bible/03-World/World-Wide.md WW-C): the zone's words Cyrodiil's."
-  },
-  {
-    "name": "AUDIT-SEA-C7-revenant-hills-english",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "  get revenantOne() {\n    return t('wild.zone.revenantOne', 'Only one revenant may walk at your side in Cyrodiil.');\n  },",
-    "new": "  revenantOne: 'Only one revenant may walk at your side in Cyrodiil.',",
-    "tests": [
-      "test/systems/sea/auditsea.test.js"
-    ],
-    "note": "RE-AIMED (WW-C2, bible/03-World/World-Wide.md WW-C): the zone's words Cyrodiil's."
-  },
-  {
     "name": "AUDIT-SEA-F5-board-window-longer",
     "file": "src/net/sea/seaRef.js",
     "old": "  boardMs: 180_000,",

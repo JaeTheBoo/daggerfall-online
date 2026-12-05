@@ -44,8 +44,7 @@
     "old": "export const WDUN_WORLD_RELAY_MIN = WORLD_WIDE_RELAY_MIN;",
     "new": "export const WDUN_WORLD_RELAY_MIN = 256;",
     "tests": [
-      "test/net/audittesa2z_worldwide.test.js",
-      "test/world/worldWide/wwc2_zone.test.js"
+      "test/net/audittesa2z_worldwide.test.js"
     ]
   },
   {
@@ -160,51 +159,6 @@
     "note": "PORTAL-BAY (PIN MOVED): re-aimed by content - the step's gate, its destination unread"
   },
   {
-    "name": "AUDITTESA2Z-Z4-the-fill-unasked",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "  if (x1 >= 0 && !exact) fillEnclosed(inside, width, height); // AUDIT TESA II Z4: an enclosed cell lies within the box the zone's own make (ZONE-LINE: the bits filled at the pixel)",
-    "new": "  if (x1 < 0 && !exact) fillEnclosed(inside, width, height); // AUDIT TESA II Z4: an enclosed cell lies within the box the zone's own make (ZONE-LINE: the bits filled at the pixel)",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-Z4-the-corners-a-way-out",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "    if (i < (height - 1) * width) seed(i + width);\n  }",
-    "new": "    if (i < (height - 1) * width) seed(i + width);\n    if (x < width - 1 && i < (height - 1) * width) seed(i + width + 1);\n    if (x > 0 && i >= width) seed(i - width - 1);\n  }",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-Z4-the-fills-last-step-unwritten",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "  for (let i = 0; i < inside.length; i++) if (!inside[i] && !reached[i]) inside[i] = 1;",
-    "new": "  for (let i = 0; i < inside.length; i++) if (!inside[i] && !reached[i]) inside[i] = 0;",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-Z8-the-online-gate-unread",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "  if (isOnlinePage() && !tamrielTrace()) return null; // AUDIT TESA II Z8: no trace, no zone - never the authored rings' online",
-    "new": "  if (false && isOnlinePage() && !tamrielTrace()) return null; // AUDIT TESA II Z8: no trace, no zone - never the authored rings' online",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-Z8-the-trace-unasked",
-    "file": "src/systems/wild/cyrodiilZone.js",
-    "old": "  if (isOnlinePage() && !tamrielTrace()) return null; // AUDIT TESA II Z8: no trace, no zone - never the authored rings' online",
-    "new": "  if (isOnlinePage()) return null; // AUDIT TESA II Z8: no trace, no zone - never the authored rings' online",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js"
-    ]
-  },
-  {
     "name": "AUDITTESA2Z-K6-an-id-less-gate-line-in-a-moved-module",
     "file": "src/scenes/questWorld.js",
     "old": "  return { questWorld };\n}",
@@ -242,53 +196,6 @@
     "why": "lane K's K6: code the host moved out of world.js is the host's - a negative reading world.js alone never saw it",
     "tests": [
       "test/world/worldWide/ww1_world.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-K6-the-mountains-reader-in-a-moved-module",
-    "file": "src/scenes/questWorld.js",
-    "old": "  return { questWorld };\n}",
-    "new": "  return { questWorld };\n}\nexport const __probe = (isWildRegion, _questRegionIndex) => isWildRegion(_questRegionIndex());",
-    "why": "lane K's K6: code the host moved out of world.js is the host's - a negative reading world.js alone never saw it",
-    "tests": [
-      "test/world/worldWide/wwc2_zone.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-Z8-the-dungeons-maskless-fallback-back",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "  const _wildDungeon = isOnlinePage() && _wildRingRaw > 0;",
-    "new": "  const _wildDungeon = isOnlinePage() && (_wildRingRaw > 0 || (isWildRegion(dfLocation?.regionIndex ?? -1) && !wildMask()));",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-Z8-the-dungeons-zone-mask-unasked",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "wildRingAtPlace(dfLocation, wildMask() ?? cyrodiilMask())",
-    "new": "wildRingAtPlace(dfLocation, wildMask())",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-Z8-the-dungeons-registered-mask-unasked",
-    "file": "src/scenes/dungeonContext.js",
-    "old": "wildRingAtPlace(dfLocation, wildMask() ?? cyrodiilMask())",
-    "new": "wildRingAtPlace(dfLocation, cyrodiilMask())",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2Z-Z8-a-places-mask-unread",
-    "file": "src/systems/wild/etherWild.js",
-    "old": "  return loc?.ether ? etherWildRingAt(px, py) : wildRingAt(px, py, mask);",
-    "new": "  return loc?.ether ? etherWildRingAt(px, py) : wildRingAt(px, py);",
-    "tests": [
-      "test/systems/wild/audittesa2z_zone.test.js",
-      "test/systems/wild/etherwild.test.js"
     ]
   }
 ]

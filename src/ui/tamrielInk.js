@@ -54,7 +54,6 @@ import { PEN, NAME_FACE, HALO_PEN, FAR_TRACK_PEN, penOf, pathPen, PATH_KINDS, pe
 import { HUB_CAPITALS } from '../systems/region/regionHubs.js';   // REGION-LINES: the Bay's three kingdoms' capitals, with every province's
 import { simplifyChain } from './overworldModel.js';   // TAMRIEL3: the coast's chain thinned as the overworld's are
 import { stampSquare, coveragePixels, clearCoverage, penRgb } from './inkRaster.js';   // MAP-WHOLE: the continent's dots rasterised by hand
-import { cyrodiilMask, cyrodiilMaskSteps, zoneLineSteps } from '../systems/wild/cyrodiilZone.js';   // ZONE-LINE: Cyrodiil's outline is the zone's law's to draw
 import { watersInk, watersInkVersion } from '../world/tamriel/watersInk.js';   // MAP-WATERS: stream G's rivers and lakes past the Bay (the worker's copy), inked
 import { bridgesOf, inkBridgeLaw } from '../world/road/roadBridges.js';   // ROAD-LOOK: the bridges where the roads cross those rivers, marked
 import { drain } from '../world/tamriel/tamrielLines.js';   // SMOOTH-LAND: the land's own lines
@@ -303,31 +302,27 @@ export function chaikinCapped(chain, passes = SMOOTH_PASSES, maxCut = Infinity) 
  *  point (provinceMap labelPoint). SMOOTH-LAND (2026-10-26, bible/03-World/Tamriel.md SMOOTH-LAND; the owner: "Whatever is
  *  most detailed"): the coast and the borders are the land's own smooth law's lines (world/tamriel/tamrielLines.js
  *  lawLines - where its label changes between two map pixels' centres, at the map's own pixel), thinned by INK_THIN map
- *  pixels with their ends kept; Cyrodiil's outline is the zone's line (systems/wild/cyrodiilZone.js zoneLineOf - the same
- *  crossings, its runs in place of the province's own pieces there, `keys`), so a neighbour's coast and border end on it.
- *  TAMRIEL4's picture contour (contourSegments, chaikinCapped) and its staircase borders are no longer drawn.
+ *  pixels with their ends kept. TAMRIEL4's picture contour (contourSegments, chaikinCapped) and its staircase borders are no longer drawn.
  *  @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace */
 export function tracedChains(trace) {
   return drain(tracedSteps(trace));
 }
-/** AUDIT RELEASE R4-7: the traced chains a trace, its fit, its land's version and the zone's mask made them for - one, so
- *  the held map's open takes what the idle job made. @type {WeakMap<object, { key: string, mask: any, value: any }>} */
+/** AUDIT RELEASE R4-7: the traced chains a trace, its fit and its land's version made them for - one, so the held map's
+ *  open takes what the idle job made. @type {WeakMap<object, { key: string, value: any }>} */
 const _traced = new WeakMap();
 /**
- * tracedChains as steps: the zone's mask where the land moved since it was made (cyrodiilZone.js
- * cyrodiilMaskSteps), the law's walk a picture square a step (tamrielLines.js steps), the zone's line (cyrodiilZone.js
- * zoneLineSteps), the linking (linkSteps), a chain's thinning and a province's label a step each - the same chains,
- * kept for the trace (`_traced`), whether walked whole or a budget at a time.
+ * tracedChains as steps: the law's walk a picture square a step (tamrielLines.js steps), the linking (linkSteps), a
+ * chain's thinning and a province's label a step each - the same chains, kept for the trace (`_traced`), whether walked
+ * whole or a budget at a time.
  * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
  * @returns {Generator<undefined, { coast: Pt[][], borders: Pt[][], labels: Array<{ key: string, px: number, py: number }> }, unknown>}
  */
 export function* tracedSteps(trace) {
-  yield* cyrodiilMaskSteps();   // the zone's mask in steps where the land moved since it was made, so no step makes it whole
-  const f = tamrielFit(), key = `${f.ox}:${f.oy}:${f.ppu}:${tamrielLandVersion()}`, zoneMask = cyrodiilMask();
+  const f = tamrielFit(), key = `${f.ox}:${f.oy}:${f.ppu}:${tamrielLandVersion()}`;
   const kept = _traced.get(trace);
-  if (kept && kept.key === key && kept.mask === zoneMask) return kept.value;
-  const value = yield* tracedLineSteps(trace, zoneMask ? () => zoneLineSteps(trace, zoneMask) : null);
-  _traced.set(trace, { key, mask: zoneMask, value });
+  if (kept && kept.key === key) return kept.value;
+  const value = yield* tracedLineSteps(trace);
+  _traced.set(trace, { key, value });
   return value;
 }
 
@@ -342,9 +337,9 @@ let _schedule = /** @type {((run: (deadline?: { timeRemaining?: () => number }) 
 export function setTracedScheduler(fn) { _schedule = fn; }
 /**
  * AUDIT RELEASE R4-7: THE HELD MAP'S LINES MADE IN IDLE TIME. When a trace lands on the page (tamrielLand.js
- * onTamrielTrace), the zone's mask and its traced chains - the continent's walk, Cyrodiil's line, the linking and
- * thinning - are made up to TRACED_SLICE_STEPS steps a slice of idle time, fewer where the period is spent, into the
- * one keep tracedChains reads; the map's first open then takes them made. A trace that moves on stops the job (the
+ * onTamrielTrace), its traced chains - the continent's walk, the linking and thinning - are made up to
+ * TRACED_SLICE_STEPS steps a slice of idle time, fewer where the period is spent, into the one keep tracedChains reads;
+ * the map's first open then takes them made. A trace that moves on stops the job (the
  * next one starts its own). Returns the job's state for its pins.
  * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
  */
@@ -1095,13 +1090,10 @@ function provinceLines(ctx, view, paperW, paperH, chains) {
  * TESA15: off the window's kept tiles (`tiles`, at its `dpr`) where it keeps them.
  * @param {{ paperW: number, paperH: number, continent?: boolean, bayFit?: number, band?: string, filters?: any,
  *   inks?: any, placesIn?: ?PlacesIn, tiles?: ?ReturnType<typeof import('./tamrielTiles.js').createTamrielTiles>, dpr?: number,
- *   under?: () => void, part?: 'under' | 'roads' | 'over', settling?: boolean, seatAt?: (city: any) => any, nameless?: ?((c: any) => boolean),
- *   portsOnly?: boolean }} opts -
- *   AUDIT TESA II M6: `nameless` a city whose name the window letters itself (the zone map's, inside its zone); `under` painted over the land, the
- *   roads and the borders and under the cities and the names. ZOOM-FAST: `part` paints one third alone - the land under the
- *   roads (the shore, the high ground, the rivers), the roads' tiles, or what stands over them (the borders, the window's
- *   `under`, the Bay's frame, the cities, the names) - so the window keeps the first and the last on layers of their own and
- *   a frame that only paints the roads' owed tiles is three drawImages; `settling` (the view's scale still moving) paints no
+ *   part?: 'under' | 'roads' | 'over', settling?: boolean, seatAt?: (city: any) => any, portsOnly?: boolean }} opts -
+ *   ZOOM-FAST: `part` paints one third alone - the land under the roads (the shore, the high ground, the rivers), the roads'
+ *   tiles, or what stands over them (the borders, the Bay's frame, the cities, the names) - so the window keeps the first
+ *   and the last on layers of their own and a frame that only paints the roads' owed tiles is three drawImages; `settling` (the view's scale still moving) paints no
  *   tile, only the kept ones and their stand-ins. WW7-6: `seatAt` the seat a city is (its `mapId`, the seat's key), or
  *   null - ringed under its glyph. BAY-LEFT-MAPS (C11): `portsOnly` the travel map's Ports filter - a port alone inked, as
  *   on the Bay - and a port's anchor beside its glyph in to the Bay's own scale.
@@ -1153,9 +1145,6 @@ export function paintTamrielInk(ctx, view, ink, opts) {
   // map. The 43 biome zones' borders stood here a day and were withdrawn (2026-10-25, the owner: "Those are just random
   // lines"): unnamed, wandering through the land, they told a player nothing
   provinceLines(ctx, view, paperW, paperH, ink.borders);
-  // ZONE-NAMES-OVER: what the window lays over the land and under its names (the open zone's fog and red line - WILD1
-  // had them under the place marks; laid after this layer, the fog's 0.78 hid Cyrodiil's every name)
-  opts.under?.();
   // the Bay's own edge: a faint dotted frame, so the player sees where the data's ground ends
   const bay = [{ x: 0, y: 0 }, { x: BAY_W, y: 0 }, { x: BAY_W, y: BAY_H }, { x: 0, y: BAY_H }, { x: 0, y: 0 }];
   stroke([bay], 1, PEN.wash, [2, 4]);
@@ -1178,7 +1167,7 @@ export function paintTamrielInk(ctx, view, ink, opts) {
     const glyph = markKind(bucket);
     const [x, y] = toPaper(view, c.x, c.y);
     marks.push({ kind: glyph, seat: c.mapId != null ? opts.seatAt?.(c) ?? null : null, x, y, port: all && !!c.port });   // WW7-6: its seat's ring under its glyph
-    if (!opts.nameless?.(c)) named.push([c, x, y]);   // AUDIT TESA II M6: a name the window letters itself (the zone map's)
+    named.push([c, x, y]);
   }
   // WW7-6: a seat's ring past the Bay as the Bay rings its own (inkMap paintSeatRing, Seats-Arc 3.3) - under the glyph
   for (const m of marks) if (m.seat) paintSeatRing(ctx, m.x, m.y, markReach(m), seatMapMark(m.seat));

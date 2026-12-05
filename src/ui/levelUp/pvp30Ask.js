@@ -1,6 +1,6 @@
 // @ts-check
 // PVP-30 (the PvP rework, 2026-10-29 - ): online, the level up from 29 to 30 asks first, because from 30 other
-// players can kill you in the open PvP zones whatever your flag (net/wild/wildRef.js wildBlow, 'young'). Not yet keeps the
+// players can kill you in the open PvP zone whatever your flag (net/wild/wildRef.js wildBlow, 'young'). Not yet keeps the
 // level owed. A departure: DFU has no PvP.
 import { t } from '../../systems/textManager.js';
 import { PVP_FLAG } from '../../systems/wild/pvpFlag.js';
@@ -23,7 +23,7 @@ export const pvp30Said = (e) => {
 export const pvp30Rows = () => [
   t(
     'pvp.level30.warn',
-    'At level {n}, other players can attack and kill you in the PvP zones (Cyrodiil, the open {word} Ocean), even with your PvP flag off.',
+    'At level {n}, other players can attack and kill you in the PvP zone (the open {word} Ocean), even with your PvP flag off.',
     { n: PVP_FLAG.level, word: ETHER_WORD },
   ), // AUDIT TAMRIEL-WIDE III T8: the open ocean past Veilhaven, not every sea
   '',

@@ -1,6 +1,6 @@
 // WW-GATES-EVERYWHERE (2026-10-26, the owner after the audit "no system left behind in the Bay": "Every single thing here
 // needs to be addressed. No exceptions."; bible/03-World/World-Wide.md WW-GATES-EVERYWHERE): AN OBLIVION GATE IN EVERY
-// PROVINCE - the lanes of the eight provinces past the Bay stand (net/wire.js GATE_LANES_OPEN), Cyrodiil's never; a gate
+// PROVINCE - the lanes of the nine provinces past the Bay stand (net/wire.js GATE_LANES_OPEN), Cyrodiil's among them; a gate
 // stands, is entered and falls past the Bay through the real modules (the theatres' scans over the registry with TESA's
 // places on the freeware, the omen, the relay's Room, the account service); a province's kill counts at its own
 // province's seats (A2b, scenes/gate/gateSeat.js); the province scans made in the page's idle moments, never at once
@@ -21,10 +21,10 @@ import { regionOfTheatre, REGION_NAMES } from '../../../src/formats/mapsTables.j
 import { gateSeatRegion, gateClaimWaits } from '../../../src/scenes/gate/gateSeat.js';
 import { createGateLanes, createTheatreGateScans, pageIdle, SCAN_FORCED_SLICE_MS } from '../../../src/scenes/gate/gateLanes.js';
 import { scanTheatreGate, theatreGateScanner, findTheatreGateSite, theatreGateAreas, THEATRE_SCAN_STEP } from '../../../src/systems/gate/theatreGateSite.js';
+import { GATE_REGION_MIN_PIXELS } from '../../../src/systems/gate/gateSite.js';
 import { gateArenaLocation } from '../../../src/world/gate/gateArena.js';
 import { createWorldPlaces } from '../../../src/world/worldWide/worldPlaces.js';
-import { theatreAt, areaAt, THEATRE_KEYS } from '../../../src/world/worldWide/worldGrid.js';
-import { CYRODIIL_THEATRE } from '../../../src/systems/wild/cyrodiilZone.js';
+import { theatreAt, areaAt, areaName, THEATRE_KEYS } from '../../../src/world/worldWide/worldGrid.js';
 import { CITIES } from '../../../src/world/tamriel/tamrielGeography.js';
 import { pictureToBay, inBay, setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
 import { setTamrielTrace } from '../../../src/world/tamriel/tamrielLand.js';
@@ -41,7 +41,11 @@ const subtle = webcrypto.subtle;
 const ARENA2 = process.env.ARENA2_PATH ?? '';
 const HAVE = !!ARENA2 && existsSync(join(ARENA2, 'MAPS.BSA'));
 const src = (p) => codeOnly(readFileSync(new URL('../../../' + p, import.meta.url), 'utf8'));
-const PROVINCES = [1, 2, 3, 4, 5, 6, 7, 8];
+const PROVINCES = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+/** Cyrodiil's lane (the Imperial Province's theatre). */
+const CYRODIIL = THEATRE_KEYS.indexOf('Imperial');
+/** A lane past the last theatre: no gate stands on it. */
+const NO_LANE = 10;
 /** FRONTS (bible/03-World/World-Wide.md FRONTS): the first gate day from `d` on whose gate stands on `lane` - its province's
  *  turn, read off the front law and the day the gate opens in (`d` itself outside the fronts). */
 const stirredDay = (d, lane) => { while (!frontStands(gateFrontDay(gateNumber(d, lane)), lane)) d++; return d; };
@@ -49,12 +53,12 @@ const quiet = (fn) => { const warn = console.warn; console.warn = () => {}; retu
 
 // ─── the lanes that stand ───────────────────────────────────────────────────────────────────────
 
-test('WW-GATES-EVERYWHERE THE LANES THAT STAND: the Bay\'s and the eight provinces\' (1 to 8), Cyrodiil\'s never - each province\'s gate admitted, held, its number and its world pixel taken on the wire, its spent word heard; the open zone\'s refused at every door (mutants: a province\'s lane shut; Cyrodiil\'s opened)', () => {
+test('WW-GATES-EVERYWHERE THE LANES THAT STAND: the Bay\'s and the nine provinces\' (1 to 9), Cyrodiil\'s among them - each province\'s gate admitted, held, its number and its world pixel taken on the wire, its spent word heard, its areas open to a gate; a lane past the theatres refused at every door (mutants: a province\'s lane shut; Cyrodiil\'s shut; Cyrodiil\'s areas closed)', () => {
   assert.deepEqual(GATE_LANES_OPEN, [0, ...PROVINCES]);
-  assert.equal(CYRODIIL_THEATRE, 9);
+  assert.equal(CYRODIIL, 9);
   const day = 900;
-  for (const lane of [...PROVINCES, CYRODIIL_THEATRE]) {
-    const n = gateNumber(stirredDay(day, lane), lane), t = gateTimes(n), open = lane !== CYRODIIL_THEATRE;   // PIN MOVED: FRONTS - each on its turn
+  for (const lane of [...PROVINCES, NO_LANE]) {
+    const n = gateNumber(stirredDay(day, lane), lane), t = gateTimes(n), open = lane !== NO_LANE;   // PIN MOVED: FRONTS - each on its turn
     assert.deepEqual([gateLaneOpen(lane), gateNumberOk(n), gateAdmits(n, t.openAt + 1), gateHolds(n, t.sealAt + 1), gatePixelOk(n, -1200, 300),
       !!validGateIn({ k: 'site', d: n, px: -1200, py: 300, pl: 'Solitude, Skyrim' }), !!validGateIn({ k: 'spent', d: n }), !!validRiteIn({ d: n, px: -1200, py: 300, s: 0, f: 0 })],
     Array(8).fill(open), `lane ${lane}`);
@@ -68,16 +72,21 @@ test('WW-GATES-EVERYWHERE THE LANES THAT STAND: the Bay\'s and the eight provinc
     const n = gateNumber(d, lane), t = gateTimes(n);
     assert.deepEqual([gateLaneOpen(lane), gateAdmits(n, t.openAt + 1), gateHolds(n, t.sealAt + 1)], [true, false, false], `lane ${lane} off its turn`);
   }
+  // a theatre's gate opens in Cyrodiil's areas as in Skyrim's (systems/gate/theatreGateSite.js theatreGateAreas)
+  const area = (px, py) => areaAt(px, py, () => -1);
+  assert.deepEqual([theatreAt(2400, 900), theatreAt(2000, -200)], [CYRODIIL, THEATRE_KEYS.indexOf('Skyrim')]);
+  const scan = { byArea: new Map([[area(2400, 900), new Int32Array(GATE_REGION_MIN_PIXELS)], [area(2000, -200), new Int32Array(GATE_REGION_MIN_PIXELS)]]) };
+  assert.deepEqual(theatreGateAreas(/** @type {any} */ (scan)), [area(2400, 900), area(2000, -200)].sort((a, b) => a - b), 'Cyrodiil\'s area and Skyrim\'s');
 });
 
 // ─── A2b: the seats ─────────────────────────────────────────────────────────────────────────────
 
-test('WW-GATES-EVERYWHERE A2b: A PROVINCE\'S GATE\'S KILL NAMES ITS OWN PROVINCE - the client\'s region for a lane past the Bay is its province\'s (WW-R\'s 62 to 69), with no scan asked and no wait on the Bay\'s; the Bay\'s lane\'s its scan\'s, waiting for it; the account\'s law takes exactly that (mutants: the lane\'s region the Bay\'s none; the wait the Bay\'s for every lane)', () => {
+test('WW-GATES-EVERYWHERE A2b: A PROVINCE\'S GATE\'S KILL NAMES ITS OWN PROVINCE - the client\'s region for a lane past the Bay is its province\'s (WW-R\'s 62 to 70), with no scan asked and no wait on the Bay\'s; the Bay\'s lane\'s its scan\'s, waiting for it; the account\'s law takes exactly that (mutants: the lane\'s region the Bay\'s none; the wait the Bay\'s for every lane)', () => {
   const day = 900;
   for (const lane of PROVINCES) {
     const n = gateNumber(day, lane);
     assert.deepEqual([gateSeatRegion(n, null), gateClaimWaits(n, null), gateRegionOk(n, gateSeatRegion(n, null))], [61 + lane, false, true], `lane ${lane}`);
-    assert.equal(REGION_NAMES[gateSeatRegion(n, null)], ['High Rock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Sumurset Isle', 'Valenwood', 'Elsweyr', 'Black Marsh'][lane - 1]);
+    assert.equal(REGION_NAMES[gateSeatRegion(n, null)], ['High Rock', 'Hammerfell', 'Skyrim', 'Morrowind', 'Sumurset Isle', 'Valenwood', 'Elsweyr', 'Black Marsh', 'Cyrodiil'][lane - 1]);
   }
   // the Bay's lane: its scan's region, and a wait while it is not done
   const scan = { byRegion: new Map([[17, Int32Array.from(Array.from({ length: 30 }, (_, i) => 300 * 1000 + 200 + i))]]), towns: [{ name: 'Daggerfall', px: 207, py: 213, region: 17 }], townAt: new Int32Array(1000 * 500).fill(0) };
@@ -127,20 +136,25 @@ test('WW-GATES-EVERYWHERE A2b THE SERVICE: a Skyrim gate\'s kill, its region Sky
 
 // ─── the relay: a gate past the Bay stands, is entered and falls ────────────────────────────────
 
-test('WW-GATES-EVERYWHERE THE RELAY: a Skyrim gate\'s court is minted at its opening and admits its fighters; its Warden falls, a receipt names the gate\'s number; the night\'s fall is kept on Skyrim\'s lane and handed at a hello; its site agreed by two accounts and its omen posted with its place; the open zone\'s court never minted (mutants: a province\'s lane shut)', async () => {
+test('WW-GATES-EVERYWHERE THE RELAY: a Skyrim gate\'s court is minted at its opening and admits its fighters; its Warden falls, a receipt names the gate\'s number; the night\'s fall is kept on Skyrim\'s lane and handed at a hello; its site agreed by two accounts and its omen posted with its place; Cyrodiil\'s court minted on its turn, never off it (mutants: a province\'s lane shut)', async () => {
   const lane = THEATRE_KEYS.indexOf('Skyrim'), DAY = stirredDay(538, lane), n = gateNumber(DAY, lane), TT = gateTimes(n);   // PIN MOVED: FRONTS - a day of Skyrim's turn
   const realNow = Date.now;
   try {
-    // THE WINDOW: the Worker mints the province's court at its opening, never the open zone's
+    // THE WINDOW: the Worker mints a province's court at its opening on its turn alone
     let minted = 0;
     const env = { ROOMS: { idFromName: () => { minted++; return 'id'; }, get: () => ({ fetch: async () => new Response('ok') }) } };
     const upgrade = (key) => new Request(`https://relay.test/room/${key}`, { headers: { Upgrade: 'websocket' } });
     Date.now = () => TT.openAt;
     assert.equal((await worker.fetch(upgrade(gateRoomKey(n)), env)).status, 200, 'Skyrim\'s court');
-    const zone = gateNumber(DAY, CYRODIIL_THEATRE);
-    Date.now = () => gateTimes(zone).openAt;
-    assert.equal((await worker.fetch(upgrade(gateRoomKey(zone)), env)).status, 404, 'the open zone stands no gate');
-    assert.equal(minted, 1);
+    const cyrodiil = gateNumber(stirredDay(538, CYRODIIL), CYRODIIL);
+    Date.now = () => gateTimes(cyrodiil).openAt;
+    assert.equal((await worker.fetch(upgrade(gateRoomKey(cyrodiil)), env)).status, 200, 'Cyrodiil\'s court on its turn');
+    let offDay = 538;
+    while (frontStands(gateFrontDay(gateNumber(offDay, CYRODIIL)), CYRODIIL)) offDay++;
+    const off = gateNumber(offDay, CYRODIIL);
+    Date.now = () => gateTimes(off).openAt;
+    assert.equal((await worker.fetch(upgrade(gateRoomKey(off)), env)).status, 404, 'and none off it');
+    assert.equal(minted, 2);
     // THE FIGHT: in, the Warden down, the receipt
     let clock = TT.openAt + 1000;
     Date.now = () => clock;
@@ -309,7 +323,7 @@ test('WW-GATES-EVERYWHERE A2c THE SCANS A SLICE AT A TIME: a theatre\'s scan wal
 
 // ─── the freeware: a gate stands in every province ──────────────────────────────────────────────
 
-test('WW-GATES-EVERYWHERE (ARENA2) A GATE STANDS IN EVERY PROVINCE: over the registry the host stands (the Bay\'s rows, TESA\'s places, the countryside\'s and the lairs\' rolls) the host\'s scans find ground in all eight provinces and none in the open zone; each lane\'s gate stands in its own theatre at its own province\'s region, its omen said on its own card and its ring on the map, standing for the player beside it; the warm in idle moments finds the same', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('WW-GATES-EVERYWHERE (ARENA2) A GATE STANDS IN EVERY PROVINCE: over the registry the host stands (the Bay\'s rows, TESA\'s places, the countryside\'s and the lairs\' rolls) the host\'s scans find ground in all nine provinces, Cyrodiil\'s among them; each lane\'s gate stands in its own theatre at its own province\'s region, its omen said on its own card and its ring on the map, standing for the player beside it; the warm in idle moments finds the same', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (f) => new Uint8Array(readFileSync(join(ARENA2, f)));
   const { DFPalette } = await import('../../../src/formats/dfPalette.js');
   const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
@@ -352,7 +366,7 @@ test('WW-GATES-EVERYWHERE (ARENA2) A GATE STANDS IN EVERY PROVINCE: over the reg
     const wet = (x, y) => gateSeaPixel(tamrielClimateAt(x, y), ground.getHeightMapValue(x, y));
     const t0 = performance.now();
     const scans = createTheatreGateScans({ places, wet, land: tamrielLandVersion, idle: null });
-    assert.deepEqual(scans.theatres(), PROVINCES, 'ground for a gate in all eight provinces, none in the open zone');
+    assert.deepEqual(scans.theatres(), PROVINCES, 'ground for a gate in all nine provinces, Cyrodiil\'s among them');
     const atOnce = performance.now() - t0;
     const day = 900;
     for (const lane of PROVINCES) {
@@ -360,7 +374,7 @@ test('WW-GATES-EVERYWHERE (ARENA2) A GATE STANDS IN EVERY PROVINCE: over the reg
         const n = gateNumber(d, lane), s = scans.siteOf(n);
         assert.ok(s, `lane ${lane} day ${d}: a site`);
         assert.deepEqual([s.day, s.theatre, theatreAt(s.px, s.py), s.region, inBay(s.px, s.py), wet(s.px, s.py), places.at(s.px, s.py)], [n, lane, lane, regionOfTheatre(lane), false, false, null], `lane ${lane} day ${d}`);
-        assert.ok(s.place.endsWith(`, ${REGION_NAMES[regionOfTheatre(lane)]}`), s.place);
+        assert.ok(s.place.endsWith(`, ${areaName(areaAt(s.px, s.py))}`), s.place);   // the province's own name for its districts (Cyrodiil's theatre is the Imperial Province)
       }
     }
     // the omen of every lane: its gate standing, its lines on its own card, its ring on the map
@@ -392,6 +406,6 @@ test('WW-GATES-EVERYWHERE (ARENA2) A GATE STANDS IN EVERY PROVINCE: over the reg
     while (queue.length) { const s0 = performance.now(); queue.shift()({ didTimeout: false, timeRemaining: () => Math.max(0, 8 - (performance.now() - s0)) }); slices++; longest = Math.max(longest, performance.now() - s0); }
     assert.deepEqual(warm.theatres(), PROVINCES);
     for (const lane of PROVINCES) assert.deepEqual(warm.siteOf(gateNumber(day, lane)), scans.siteOf(gateNumber(day, lane)), `lane ${lane}: the warm's site the same`);
-    console.log(`[ww-gates-everywhere] the eight provinces' scans at once ${atOnce.toFixed(0)} ms; warmed in ${slices} idle moments of 8 ms, the longest ${longest.toFixed(1)} ms`);
+    console.log(`[ww-gates-everywhere] the nine provinces' scans at once ${atOnce.toFixed(0)} ms; warmed in ${slices} idle moments of 8 ms, the longest ${longest.toFixed(1)} ms`);
   } finally { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); }
 });

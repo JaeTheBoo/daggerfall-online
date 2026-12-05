@@ -235,17 +235,6 @@ test('AUDIT TESA II M7: a city past the Bay is its bucket\'s - under the map\'s 
   } finally { setTamrielFit(null); }
 });
 
-test('AUDIT TESA II M6: a city the window names itself (`nameless` - the zone map\'s, inside its zone) keeps its glyph and the continent\'s layer letters no name for it (mutant: the option unread)', () => {
-  try {
-    const ink = inkOf();
-    const town = ink.cities.find((c) => !c.capital);
-    const view = { ox: town.x - 115, oy: town.y - 72, scale: 5 };
-    const calls = overNames(ink, view, { nameless: (c) => c === town });
-    assert.ok(!calls.some((c) => c.fn === 'fillText' && c.args[0] === town.name), 'no name');
-    assert.ok(calls.some((c) => c.fn === 'arc' || c.fn === 'moveTo'), 'its glyph still');
-  } finally { setTamrielFit(null); }
-});
-
 test('AUDIT TESA II M14: on the Bay\'s side of the seam a glyph past the Bay answers within its reach - a countryside mark on the first column past the Bay, its province its own pixel\'s; deep in the Bay nothing, and the land and the sea past it alone (mutants: the seam shut again)', () => {
   try {
     setTamrielTrace(null); setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });

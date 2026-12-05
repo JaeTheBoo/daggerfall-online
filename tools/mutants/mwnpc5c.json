@@ -2,7 +2,7 @@
   {
     "name": "MWNPC5c-pool-not-offered",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "      if (npcLane && _sg === 1 && isBodyFoe(f)) { npcLane.stand('foe', foeActor(f, idOf(f), { scale: szG }), f.batch.conceal ?? null, f.batch.hitFlash || 0, foeFx(f)); _npcStood.push(f); }",
+    "old": "      if (npcLane && _sg === 1 && isBodyFoe(f)) { npcLane.stand('foe', foeActor(f, idOf(f), { scale: szE }), f.batch.conceal ?? null, f.batch.hitFlash || 0, foeFx(f)); _npcStood.push(f); }",
     "new": "      if (npcLane && _sg === 1 && isBodyFoe(f)) _npcStood.push(f);",
     "tests": [
       "test/scenes/mwnpc5_pool.test.js"
@@ -20,8 +20,8 @@
   {
     "name": "MWNPC5c-pool-undressed",
     "file": "src/scenes/exteriorFoes.js",
-    "old": "npcLane.stand('foe', foeActor(f, idOf(f), { scale: szG }), f.batch.conceal ?? null, f.batch.hitFlash || 0, foeFx(f));",
-    "new": "npcLane.stand('foe', foeActor(f, idOf(f), { scale: szG }), null, 0, null);",
+    "old": "npcLane.stand('foe', foeActor(f, idOf(f), { scale: szE }), f.batch.conceal ?? null, f.batch.hitFlash || 0, foeFx(f));",
+    "new": "npcLane.stand('foe', foeActor(f, idOf(f), { scale: szE }), null, 0, null);",
     "tests": [
       "test/scenes/mwnpc5_pool.test.js"
     ]

@@ -25,11 +25,11 @@ import { codeOnly } from '../../codeOnly.mjs';
 const world = codeOnly(readFileSync(new URL('../../../src/scenes/world.js', import.meta.url), 'utf8'));
 const settle = () => new Promise((r) => setTimeout(r, 20));
 
-test('AUDIT TAMRIEL-WIDE III F1: unflagged, a Portal Stone into Cyrodiil\'s open country arrives - the stone asked the zone by the flag, and teleportTo is told so, never asking again after the stone is spent (mutants: the arrival asks the zone unflagged; teleportTo reads no word)', async () => {
+test('AUDIT TAMRIEL-WIDE III F1: unflagged, a Portal Stone to a pixel the zone\'s law would refuse arrives - the stone\'s own verdict (the Veil\'s), and teleportTo is told so, never asking again after the stone is spent (mutants: the arrival asks the zone unflagged; teleportTo reads no word)', async () => {
   createPvpFlagHost(() => ({ id: 'me', wildOk: true, setWildFlag() {} }), { level: 40 }, () => {}, { say: () => {} }, { doc: null, now: () => 0 });
   assert.equal(pvpFlagOn(), false, 'unflagged');
   const zone = { x: 1500, y: 700 }, town = { x: 207, y: 213 };
-  const wildTeleportRefused = (to) => !!to && to.x === zone.x && to.y === zone.y;   // Cyrodiil's open country: the zone's law refuses
+  const wildTeleportRefused = (to) => !!to && to.x === zone.x && to.y === zone.y;   // a pixel the zone's teleport law refuses
   const calls = [];
   // world.js teleportTo's first gates, as it asks them
   const teleportTo = async (pick, { zoneFree = false } = {}) => { calls.push(zoneFree); return !(!zoneFree && wildTeleportRefused(pick.pixel)); };
@@ -48,7 +48,7 @@ test('AUDIT TAMRIEL-WIDE III F1: unflagged, a Portal Stone into Cyrodiil\'s open
   assert.match(world, /if \(\(!zoneFree && wildTeleportRefused\(pick\.pixel\)\) \|\| veilRefused\(pick\.pixel\)\) return false;/, 'the guild\'s own teleport keeps the zone\'s law');
 });
 
-test('AUDIT TAMRIEL-WIDE III V1: staff /tp lifts the black it said over when teleportTo refuses - a pixel of Cyrodiil\'s open country, a move in flight (mutants: the refusal left black)', () => {
+test('AUDIT TAMRIEL-WIDE III V1: staff /tp lifts the black it said over when teleportTo refuses - a pixel the zone refuses, a move in flight (mutants: the refusal left black)', () => {
   assert.match(world, /teleportTo\(pick\)\.then\(\(ok\) => ok \|\| hudFade\.clearFade\(\)\)/);
 });
 
@@ -73,7 +73,7 @@ test('AUDIT TAMRIEL-WIDE III P1: the copy of a Hollow I went into is kept a lane
   assert.equal(await later.ownerFor(bay), A);
 });
 
-test('AUDIT TAMRIEL-WIDE III P2: a building\'s door in the zone is no walk over its edge - the edge reads the zone\'s pixel alone, so a shop left in Cyrodiil grants no safe passage, and a walk in from outside still does (mutants: the host reads the outdoors test again)', () => {
+test('AUDIT TAMRIEL-WIDE III P2: a building\'s door in the zone is no walk over its edge - the edge reads the zone\'s pixel alone, so a shop left in the zone grants no safe passage, and a walk in from outside still does (mutants: the host reads the outdoors test again)', () => {
   assert.match(world, /zoneEdgeSee\(wildHere\(\), player\.pos, Date\.now\(\)\)/);
   const fighter = (ed) => ({ id: 'p1', cl: 40, ci: 'c1', fl: 0, ...(ed ? { ed } : {}) });
   const pose = { x: 0, y: 0, z: 0 };
@@ -119,10 +119,11 @@ test('AUDIT TAMRIEL-WIDE III M1: an abyss pit past the Bay goes to a hub that re
   }
 });
 
-test('AUDIT TAMRIEL-WIDE III T8 and F3: the level-30 warning names the open Eltheric Ocean, not every sea, and the map\'s note says no fast travel crosses into or out of Cyrodiil online (mutants: the sea again; the note promising the zone)', () => {
-  assert.match(pvp30Rows()[0], new RegExp(`\\(Cyrodiil, the open ${ETHER_WORD} Ocean\\)`));
+test('AUDIT TAMRIEL-WIDE III T8 and F3: the level-30 warning names the one PvP zone, the open Eltheric Ocean, not every sea nor Cyrodiil, and the map\'s note promises fast travel past the Bay with no zone\'s exception (mutants: every sea again; Cyrodiil back in either line)', () => {
+  assert.match(pvp30Rows()[0], new RegExp(`the PvP zone \\(the open ${ETHER_WORD} Ocean\\)`));
   const note = FEATURES.find((f) => f.id === 'tamriel-map').note;
-  assert.match(note, /fast travel reaches them, except into or out of Cyrodiil online\.$/);
+  assert.match(note, /fast travel reaches them\.$/);
+  for (const line of [pvp30Rows()[0], note]) assert.doesNotMatch(line, /Cyrodiil/, line);
 });
 
 test('AUDIT TAMRIEL-WIDE III P3/T13: STAFF-PULL reaches every province as /tp does - a pull from a staff member standing in Skyrim names that place, and the player is told it (mutants: the destination held to the Bay)', () => {

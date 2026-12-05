@@ -56,7 +56,7 @@ export function ledKind(f) {
   // a revenant is held as it was stood or as it took the name, but beside a leader's mark or a boss's, which no ask
   // names with a revenant's
   if (e.revenant && (!heldRevenantKind(f) || e.raidLeader || e.staffBoss)) return false;
-  if (e.zoneGiant != null || e.wildGiant || e.bout || e.villainHunter) return false;
+  if (e.bout || e.villainHunter) return false;
   // a leader and a mini boss are elites underneath: one that is no elite is no kind an ask names
   if ((e.raidLeader || e.staffBoss) && e.eliteFoe !== true) return false;
   // a dungeon's stand at a level its page named (a revenant's band, a diver) is named by its level, a plain one alone;

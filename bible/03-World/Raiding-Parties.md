@@ -60,7 +60,7 @@ board, the held map and in the streets of towns across Tamriel.
 - Raids have kinds with mechanics: waves, defend, escort and classic skirmish (the owner). The puzzle is excluded.
 - Town raids stand their raiders as the staff event does: packs, the pack scale, a stalled pack moving on, no spawns in
   a wall (the owner).
-- Cyrodiil, the open PvP zone, stands no raid: no site-bound world event in the open zone (the owner).
+- Cyrodiil stands raids like every province, its parties its own fauna's: knights and bandits (the owner).
 - Online, only the day's two front provinces are raided past the Bay (`World-Wide.md`, FRONTS).
 - The mod's lines open the HUD's event board (`10-UI/Event-Board.md`) and are filed in the journal.
 

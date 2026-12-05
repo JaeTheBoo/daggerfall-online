@@ -5,7 +5,7 @@
 // draw from here; it imports only the light land modules, so a small page can take it whole.
 import { BAY_W, BAY_H } from '../world/tamriel/tamrielFrame.js';
 import { tamrielTrace, provinceKeyAt, PROVINCE_OF_ID } from '../world/tamriel/tamrielLand.js';
-import { lawLines, linkSteps, segKey } from '../world/tamriel/tamrielLines.js';
+import { lawLines, linkSteps } from '../world/tamriel/tamrielLines.js';
 import { simplifyChain, labelPoint } from './ink/mapLines.js';
 
 /** @typedef {{ x: number, y: number }} Pt */
@@ -131,20 +131,18 @@ export function placeCity(city) {
 /**
  * The trace's lines as steps, the same chains walked whole or a slice of idle time at a time: the law's walk, the
  * coast's and the borders' pieces linked and thinned by INK_THIN, and each province's name at its land's clearest
- * point. `zoneSteps` (the held map's ink hands it in) walks Cyrodiil's own line, whose pieces replace the province's.
+ * point.
  * @param {{ w: number, h: number, land: Uint8Array, province: Uint8Array }} trace
- * @param {(() => Generator<undefined, { keys: Set<string>, coast: Pt[][], borders: Pt[][] }, unknown>)|null} [zoneSteps]
  * @returns {Generator<undefined, { coast: Pt[][], borders: Pt[][], labels: Array<{ key: string, px: number, py: number }> }, unknown>}
  */
-export function* tracedLineSteps(trace, zoneSteps = null) {
+export function* tracedLineSteps(trace) {
   const { w, h, land, province } = trace;
   const lines = lawLines(trace);
   yield* lines.steps();
-  const zone = zoneSteps ? yield* zoneSteps() : null;
   const { segs } = lines.all();
   /** @param {'coast'|'border'} kind */
   const own = function* (kind) {
-    const chains = yield* linkSteps(segs.filter((s) => s.kind === kind && !zone?.keys.has(segKey(s))), lines.points);
+    const chains = yield* linkSteps(segs.filter((s) => s.kind === kind), lines.points);
     const out = [];
     for (const c of chains) { out.push(simplifyChain(c, INK_THIN)); if (c.length > 256) yield; }
     return out;
@@ -160,5 +158,5 @@ export function* tracedLineSteps(trace, zoneSteps = null) {
     labels.push({ key: pkey, px: lx, py: ly });
     yield;
   }
-  return { coast: zone ? coast.concat(zone.coast) : coast, borders: zone ? borders.concat(zone.borders) : borders, labels };
+  return { coast, borders, labels };
 }

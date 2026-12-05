@@ -3,22 +3,19 @@
 // settled names by value at construction, every live one (a `let` someone writes, a `const` made below) read at its
 // use as `host.<name>` - as the code read them where it was.
 import { CLIMATES } from '../formats/mapsFile.js';
-import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';
 import { inEther } from '../world/ethericSea.js';
 import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';
 import { pathFreePixel, spawnsDungeon } from '../world/spawnedDungeons.js';
-import { wildInside } from '../systems/wild/wildZone.js';
 
 /** @param {any} host */
 export function createSpawnStand(host) {
   const {
     _arenaTemplates, _capitalBase, _countryTemplates, _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt,
-    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen, zoneHalls
+    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen
   } = host;
   const spawnedDungeonAt = (px, py) => {
     if (!params.has('online')) return null;
     try {
-      { const _wm = cyrodiilMask(); if (_wm && wildInside(_wm, px, py)) return zoneHalls.standOf(_wm, px, py); }   // BOOT-TDZ2: the stand over the mask just read, never the session's (declared far below this build)   // PVPDUNGEONS: the spawner is excluded in the zone - only the tier rules stand halls there (the day's hall on this pixel, or nothing)
       if (!spawnsDungeon(_spawnSalt, px, py) || maps.getClimateIndex(px, py) === CLIMATES.Ocean || !_spawnGround(px, py)) return null;
       // SPAWN-ROADS (2026-09-25, Mac: "Anyway to have things avoid being on a road?"): no ruin on a pixel a road,
       // track, river or stream crosses (spawnedDungeons.js pathFreePixel). Online the network is the room's (the
@@ -63,10 +60,10 @@ export function createSpawnStand(host) {
    *  the Overworld (tvSpawnGone) had it gone. */
   function _locationToBuild(px, py) {
     if (etherSea && inEther(px, py)) return etherPlaceAt(px, py);   // ETHER-PLACES: an isle's place, or the open sea's none
-    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online') && zoneHalls.standIn(cyrodiilMask(), px, py)) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py);   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); AUDIT TESA II P1: the open zone's hall today (Cyrodiil's, past the Bay - it stood in the Bay's arm alone, never reached here); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's
+    if ((_arenaTemplates || _countryTemplates || _capitalBase) && !onTheBay(px, py)) return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || host.capitalLocationAt(px, py) || (_arenaTemplates && host.arenaLocationAt(px, py)) || host.countryLocationAt(px, py) || host.lairLocationAt(px, py) || spawnPastBayAt(px, py);   // WW5: a province's Hollow first, as its lane stands it in the index (scenes/superDungeon/sdLanes.js - the scan keeps every place off its pixel); TESA10: a capital; TESA2: Arena's; TESA7-8: the land's
     const key = `${px},${py}`;
     const loc = locationIndex.get(key);
-    if (loc?.spawned && !loc.wildHall && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {   // AUDIT SPAWN-REBIRTH F6: a hall's day is its own
+    if (loc?.spawned && _spawnLedger.expired(key, host._spawnClock()) && !_insideSpawn(key)) {
       host._locIndexGen += 1;   // AUDIT OW4 D5
       locationIndex.delete(key);
       return null;
@@ -82,7 +79,7 @@ export function createSpawnStand(host) {
   function spawnPastBayAt(px, py) {
     const key = `${px},${py}`;
     const loc = locationIndex.get(key);
-    if (!loc?.spawned || loc.wildHall) return spawnedDungeonAt(px, py);
+    if (!loc?.spawned) return spawnedDungeonAt(px, py);
     if (_insideSpawn(key)) return loc;
     const net = terrainGen.roads(), roaded = !!net && !pathFreePixel(net, px, py);
     if (!roaded && !_spawnLedger.expired(key, host._spawnClock())) return loc;

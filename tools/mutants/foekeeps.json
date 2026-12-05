@@ -97,16 +97,6 @@
     ]
   },
   {
-    "name": "FOE-KEEPS-mountains-enter-any-death",
-    "file": "src/systems/wild/wildZone.js",
-    "old": "      'You enter {zone}, an open PvP zone. Foes here are four times as strong. If another player kills you, they may take one uninsured worn piece, or gold.',",
-    "new": "      'You enter {zone}, an open PvP zone. Foes here are four times as strong, and you can lose what you carry.',",
-    "tests": [
-      "test/systems/wild/foekeeps.test.js"
-    ],
-    "note": "Re-aimed by content (PVP-WORDS): a player's kill takes one roll"
-  },
-  {
     "name": "FOE-KEEPS-sea-chip-any-death",
     "file": "src/systems/wild/etherWild.js",
     "old": "      \"The {word} Ocean past Veilhaven's peace: other players may attack you. Foes are four times as strong and drop up to twice the loot (25% more in the Shallows, twice in the Abyss). A player's kill may cost uninsured gear or gold.\",",

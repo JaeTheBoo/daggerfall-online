@@ -552,9 +552,9 @@ export function wdunBound(st) {
   return moved;
 }
 
-// ── ZONE-GIANTS (2026-10-08, the owner: "always spawn 2 giants per tier and make em show on the map"): the hub keeps which
-// of the zone's eight giants (systems/wild/wildGiants.js - their walks are every client's own pure pick) is down, and until
-// when, so a giant killed is gone for everyone and walks again for everyone at once.
+// ── ZONE-GIANTS: the hub keeps which of eight giants is down, and until when, so a giant killed is gone for everyone and
+// walks again for everyone at once. No client stands one now; the record and its words stay so an older client's are
+// still read.
 export const WDUN_GIANTS = 8;
 export const WDUN_GIANT_DOWN_MS = 30 * 60_000;
 /** A giant killed: down WDUN_GIANT_DOWN_MS (a giant already down keeps its time - a second report moves nothing).

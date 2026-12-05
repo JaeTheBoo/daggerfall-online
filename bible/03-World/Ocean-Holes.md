@@ -49,9 +49,6 @@ flooded to its ceiling, stripped of its lights and filled with the deep's own fo
 - Mods attached are made compatible and implemented 1:1 (Mac).
 - Kept bug for bug: the mod's weapon upgrade's arrow check compares the wrong index, so every weapon is upgraded and a
   stack of arrows becomes one arrow of the next material.
-- Online, the open PvP zone stands no pit (`src/scenes/oceanHolesHost.js`, `rejected:open-zone`): a pit is a dungeon's
-  door, and the zone stands only its tier's halls (the owner's call on site-bound things in the open zone). Offline a
-  pit is cut anywhere.
 - Online the abyss's room is the game server's: its foes, their deaths and its loot are the server's word.
 - Every place a pit stands answers for the whole world (TAMRIEL-WIDE): no 0..999 bound.
 
@@ -66,7 +63,7 @@ The mod's assembly is the reference. The port's departures, among them:
   `Math.random`.
 - The GPS move into the template is a teleport, and the descent is one world move.
 - A load inside an abyss rebuilds it; the destroyed foes ride the save.
-- A pit past the Bay, an abyss id of its own there, and no pit in the open zone online.
+- A pit past the Bay, and an abyss id of its own there.
 - Online the template walk asks no quest and reads only the game's own rows.
 - Online the quota is kept at the build alone: a rest's spawn never turns a living foe of the deep's.
 
@@ -81,7 +78,7 @@ The mod's assembly is the reference. The port's departures, among them:
 - `test/world/oh_placement.test.js` - the pure law against the assembly
 - `test/scenes/oh_host.test.js` - the tile host and its gates
 - `test/scenes/oh_abyss.test.js` - the abyss over a fake world, contents and loot
-- `test/world/pitsworld.test.js` - pits past the Bay, none in the open zone online
+- `test/world/pitsworld.test.js` - pits past the Bay
 - `test/server/gameserver_abyss.test.js` - an abyss's pit and its online template; the relay's ids; the server's
   room, foes, destroyed foes, rest rolls, fires and loot against the page's own
 

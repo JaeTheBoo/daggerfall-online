@@ -57,8 +57,8 @@ export const FOE_BOUND = Object.freeze({
   dread: 1.5, // systems/revenant/revenantUnquiet.js DREAD.HEALTH
   wild: 4, // systems/wild/wildZone.js WILD_FOE_HEALTH_MULT
   wildRingTop: 2, // systems/wild/wildZone.js WILD_RING_LOOT's heart
-  giant: 10, // systems/wild/wildZone.js WILD_GIANT_HEALTH_MULT
-  giantType: 16, // systems/wild/wildZone.js WILD_GIANT
+  giant: 10, // a Greater Giant's (`gg`): no client stands one now, an older client's record is still read
+  giantType: 16, // DFU's MobileTypes.Giant
   zoneWatch: 10, // systems/wild/wildZone.js ZONE_WATCH_SCALE (scenes/world.js guardScale)
   rite: 3, // net/gate/gateRite.js RITE_SUMMONER_HEALTH
   star: 2, // net/starfall/starfallLaw.js STAR_FOE_HEALTH

@@ -30,7 +30,6 @@ export function setTraitTitleFormat(fn) {
  *  names the traits on their own line under the name, and said them twice) */
 export function foeTitle(entity, base, { traits = true } = {}) {
   if (!base) return base;
-  if (entity?.wildGiant) base = 'Greater Giant'; // GREATER-GIANT: the zone's own giants (systems/wild/wildZone.js GREATER_GIANT_NAME)
   const revenant = entity?.revenant?.name;
   if (typeof revenant === 'string' && revenant) return revenant;
   const band = entity?.bandName; // RVN6 (bible/12-Enhanced-AI/Feud-Arc.md 17): a revenant's follower, by its band - "Orc of Grushnak's Warband"
@@ -43,7 +42,7 @@ export function foeTitle(entity, base, { traits = true } = {}) {
     traits && typeof entity?.bossTitle === 'string' && entity.bossTitle
       ? _traitTitle(entity.bossTitle, special)
       : special; // BOSS-TRAITS: its first trait's word (systems/bossTraits.js giveBossTraits)
-  return entity?.unquiet === true && !entity.wildFoe && !entity.wildGiant && !entity.bout && entity.eventFoe !== true
+  return entity?.unquiet === true && !entity.wildFoe && !entity.bout && entity.eventFoe !== true
     ? `Unquiet ${traited}`
     : traited; // UNQUIET: the mark - it may rise (unquietMark.js isUnquiet's own test: AUDIT UNQUIET, never the zone's or the sand's; STAR-MASTER-FLED, nor an event's own - isEventFoe)
 }

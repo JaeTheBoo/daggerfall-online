@@ -43,7 +43,7 @@ function placesOf(rows) {
   return { pq, index, stands, rowsAsked };
 }
 const host = (o) => ({ captainLedger: { isCharted: () => false, chartedCount: () => 0 }, etherPlaceClone: () => null, etherSea: false, locationIndex: o.index ?? new Map(), mapDict: new Map(),
-  wildActiveNow: () => null, wildHallStand: () => null, provinceQuestPlaces: o.pq ?? null, worldPlaces: o.worldPlaces ?? null, _locIndexGen: o.gen ?? 0 });
+  provinceQuestPlaces: o.pq ?? null, worldPlaces: o.worldPlaces ?? null, _locIndexGen: o.gen ?? 0 });
 const TOWN = { mapId: countryPlaceId(1234), name: 'Ingmik', px: 1600, py: -420, type: T.TownHamlet, region: 64, location: -900, w: 2, h: 2 };
 const PORT = { mapId: 0x24180123 >>> 0, name: 'Dawnstar', px: 1700, py: -600, type: T.TownCity, region: 64, location: -800, w: 4, h: 4, port: true };
 /** PIN MOVED (OW-BEYOND-KNOWN, bible/06-Systems/Travel-View.md): a town past the Bay is known by its kind now, as MAPS.BSA bakes

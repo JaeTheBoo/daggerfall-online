@@ -98,8 +98,7 @@ spend. Under reduced motion pages change without turning.
 - Named **Folios**, opened like a panel to reveal the rewards; locked pages preview their items (the owner).
 - No glut of titles and profile icons: one title free, two premium, three icons in all (the owner).
 - The capstone is the developer wing aura in light blue (the owner).
-- TAMRIEL-WIDE: fissures stand in the Bay and the eight provinces' theatres, Cyrodiil's open zone none
-  (`src/net/wire.js` `SITE_EVENT_LANES`). The camp, Colossus, Maul and tremor read only the fissure's own place.
+- TAMRIEL-WIDE: fissures stand in the Bay and the nine provinces' theatres (`src/net/wire.js` `SITE_EVENT_LANES`). The camp, Colossus, Maul and tremor read only the fissure's own place.
 - `/v1/pass/find` and the Maul claim are progression claims, asked of the seated realm character (`pass` stream). A
   find carrying several deeds spends the stream once a deed.
 - A refusal rests the page (`src/net/askRest.js`); a shut pass is read again ten minutes on.

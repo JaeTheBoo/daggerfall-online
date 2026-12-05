@@ -1,8 +1,8 @@
 // WW5 (bible/03-World/World-Wide.md WW5; bible/11-Multiplayer/Starfall.md section 16, WW5 - the owner's call taken,
 // 2026-10-26: "Every single thing here needs to be addressed. No exceptions."): A COVEN NIGHT IN EVERY THEATRE. One coven a
 // night on the Bay was the Starfall whole - its sites the Bay's scan's (`W = 1000`, `px = id % W`), the wire's star word
-// the Bay's 0..999, three stars an hour for the world. Now each theatre that stands one (the Bay's and the eight
-// provinces'; Cyrodiil's open zone none) is its own night: its coven (the port's own past the Bay - FACTION.TXT's are the
+// the Bay's 0..999, three stars an hour for the world. Now each theatre that stands one (the Bay's and the nine
+// provinces') is its own night: its coven (the port's own past the Bay - FACTION.TXT's are the
 // Bay's), its sites over its own ground (the gate's theatre scan over the registry's places - TESA's), its stars numbered
 // in its own lane, its words on the world's pixel at both ends of the wire. The Bay's covens, nights, sites and stars are
 // the law before WW5, written out here and held to it. tools/mutants/ww5_stars.json.
@@ -85,26 +85,26 @@ function theatreScan(theatre = 3, ox = 1500, oy = -200) {
   return scanTheatreGate({ towns, placeAt: (x, y) => at.get(`${x},${y}`) ?? null, inTheatre: () => true, areaAt: () => 200 + theatre, wet: () => false, theatre });
 }
 
-test('WW5 THE LAW: a star\'s number names its lane - lane t\'s three are 3t + 0..2, so the Bay\'s are the 0, 1 and 2 they always were; a star stands on the lanes the law opens (the Bay and the eight provinces, Cyrodiil\'s open zone none); every lane\'s night is the one sky\'s hour - its falls the Bay\'s instants, its place in the night its master and its Heart-Star; its rolls its own; the hub says the Bay\'s holds first; a stored ledger is on its own lane\'s pixel (mutants: the lane bound; Cyrodiil\'s lane opened; the instant by the raw number; the Heart-Star by the raw number; the master by the raw number; the held order; the ledger\'s pixel unread)', () => {
+test('WW5 THE LAW: a star\'s number names its lane - lane t\'s three are 3t + 0..2, so the Bay\'s are the 0, 1 and 2 they always were; a star stands on the lanes the law opens (the Bay and the nine provinces, Cyrodiil\'s among them); every lane\'s night is the one sky\'s hour - its falls the Bay\'s instants, its place in the night its master and its Heart-Star; its rolls its own; the hub says the Bay\'s holds first; a stored ledger is on its own lane\'s pixel (mutants: the lane bound; Cyrodiil\'s lane shut; the instant by the raw number; the Heart-Star by the raw number; the master by the raw number; the held order; the ledger\'s pixel unread)', () => {
   assert.equal(STAR_LANES, THEATRE_COUNT, 'a lane a theatre');
   assert.equal(STAR_LANES_WIRE, STAR_LANES, 'the wire\'s copy, pinned equal');
   assert.equal(STAR_STARS_MAX, STAR_PER_NIGHT);
-  assert.deepEqual([...SITE_EVENT_LANES], [0, 1, 2, 3, 4, 5, 6, 7, 8], 'the Bay and the eight provinces; Cyrodiil\'s open zone stands no site-bound event');
+  assert.deepEqual([...SITE_EVENT_LANES], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], 'the Bay and the nine provinces, Cyrodiil\'s among them');
   for (let lane = 0; lane < STAR_LANES; lane++) for (let j = 0; j < STAR_PER_NIGHT; j++) {
     const k = starOfLane(lane, j);
     assert.equal(k, lane * 3 + j);
     assert.equal(starLaneOf(k), lane); assert.equal(starIndexOf(k), j);
-    assert.equal(starOk(N, k), lane <= 8, `lane ${lane}`);
+    assert.equal(starOk(N, k), true, `lane ${lane}`);
     assert.deepEqual(starTimes(N, k), starTimes(N, j), 'one sky: every lane\'s star j falls at the Bay\'s star j\'s instants');
     assert.equal(starMasterOf(3, k).id, starMasterOf(3, j).id, 'its master its place\'s');
   }
-  assert.ok(!starOk(N, 27) && !starOk(N, 30) && !starOk(N, -1) && !starOk(0, 0));
+  assert.ok(starOk(N, 27) && starOk(N, 29) && !starOk(N, 30) && !starOk(N, 33) && !starOk(N, -1) && !starOk(0, 0), 'Cyrodiil\'s three; none past the theatres');
   for (let k = 0; k < 3; k++) assert.equal(starTimes(N, k).fallAt, oldFallAt(N, k), 'the Bay\'s instants, the law before WW5');
   assert.notEqual(starRoll(N, 3, 1), starRoll(N, 0, 1), 'a lane\'s rolls its own');
   assert.notDeepEqual(starSpotLocal(N, 3), starSpotLocal(N, 0));
   let night = N;
   while (!witchesNight(night)) night++;
-  for (let lane = 0; lane <= 8; lane++) {
+  for (let lane = 0; lane <= 9; lane++) {
     assert.deepEqual([0, 1, 2].map((j) => heartStar(night, starOfLane(lane, j))), [false, false, true], `lane ${lane}: its night's last the Heart-Star`);
     assert.equal(starOfLane(lane, HEART_STAR) % 3, 2);
   }
@@ -116,12 +116,13 @@ test('WW5 THE LAW: a star\'s number names its lane - lane t\'s three are 3t + 0.
   assert.equal(starLedgerSane(newStarLedger(word(1, ...BAY_PX), 1)), true);
 });
 
-test('WW5 THE WIRE AND THE RELAY: the star word on its lane\'s pixel - the Bay\'s map for the Bay\'s three as it always was, a world pixel off the Bay for a province\'s, none for Cyrodiil\'s or past the theatres; the Bay\'s word projected as before; every word a cell or the hub says the same; the held list every lane\'s nights; the relay that keeps them (WW5_RELAY_MIN), a province\'s word never sent to an older one; the receipt and the account service\'s claim a province\'s star\'s (mutants: the pixel by the Bay\'s bound alone; the held bound; the relay gate; the send\'s gate)', () => {
+test('WW5 THE WIRE AND THE RELAY: the star word on its lane\'s pixel - the Bay\'s map for the Bay\'s three as it always was, a world pixel off the Bay for a province\'s, Cyrodiil\'s among them, none past the theatres; the Bay\'s word projected as before; every word a cell or the hub says the same; the held list every lane\'s nights; the relay that keeps them (WW5_RELAY_MIN), a province\'s word never sent to an older one; the receipt and the account service\'s claim a province\'s star\'s (mutants: the pixel by the Bay\'s bound alone; the held bound; the relay gate; the send\'s gate)', () => {
   assert.equal(starWireOk(0, ...BAY_PX) && starWireOk(2, 999, 499) && starWireOk(0, 0, 0), true);
   for (const [k, px, py] of [[0, 1000, 10], [1, -1, 5], [3, ...BAY_PX], [26, 10, 10]]) assert.equal(starWireOk(k, px, py), false, `${k} @${px},${py}`);
-  for (const [k, px, py] of [[3, ...PAST_PX], [5, 1000, 0], [26, -400, 1800]]) assert.equal(starWireOk(k, px, py), true, `${k} @${px},${py}`);
-  for (const [k, px, py] of [[27, ...PAST_PX], [30, ...PAST_PX], [3, WORLD_PIXEL_BOUND, 0], [3.5, ...PAST_PX], [-1, ...PAST_PX]]) assert.equal(starWireOk(k, px, py), false, `${k}`);
-  assert.equal(siteEventLaneOpen(9), false); assert.equal(siteEventPixelOk(9, ...PAST_PX), false);
+  for (const [k, px, py] of [[3, ...PAST_PX], [5, 1000, 0], [26, -400, 1800], [27, 2400, 900], [29, ...PAST_PX]]) assert.equal(starWireOk(k, px, py), true, `${k} @${px},${py}`);
+  for (const [k, px, py] of [[27, ...BAY_PX], [30, ...PAST_PX], [33, ...PAST_PX], [3, WORLD_PIXEL_BOUND, 0], [3.5, ...PAST_PX], [-1, ...PAST_PX]]) assert.equal(starWireOk(k, px, py), false, `${k}`);
+  assert.equal(siteEventLaneOpen(9), true); assert.equal(siteEventPixelOk(9, ...PAST_PX), true);
+  assert.equal(siteEventLaneOpen(10), false); assert.equal(siteEventPixelOk(10, ...PAST_PX), false);
   const bay = { n: N, k: 1, px: 300, py: 200, lv: 12, s: 1, o: 0, kw: 2, kn: 3, wc: 1, hb: 40, mf: 0 };
   assert.deepEqual(validStarIn({ ...bay, junk: 1 }), bay, 'the Bay\'s word, projected as it always was');
   assert.deepEqual(validStarIn({ ...bay, k: 10, px: 1600, py: -120 }), { ...bay, k: 10, px: 1600, py: -120 });
@@ -131,7 +132,7 @@ test('WW5 THE WIRE AND THE RELAY: the star word on its lane\'s pixel - the Bay\'
   assert.equal(validStarOut({ ...st, px: 300, py: 200 }), null);
   assert.deepEqual(validStarOut({ k: 'hd', n: N, s: 10, px: 1600, py: -120, at: 9, top: ['Ann'], c: 1 }), { k: 'hd', n: N, s: 10, px: 1600, py: -120, at: 9, top: ['Ann'], c: 1 });
   assert.deepEqual(validStarOut({ k: 'hds', l: [[N, 10, 1600, -120, 9], [N, 10, 300, 200, 9], [N, 1, 300, 200, 9]] }).l, [[N, 10, 1600, -120, 9], [N, 1, 300, 200, 9]]);
-  assert.equal(STAR_HELD_MAX, 9 * 3 * 2 + 6, 'a night\'s and the night before\'s three in every lane, and room');
+  assert.equal(STAR_HELD_MAX, 10 * 3 * 2 + 6, 'a night\'s and the night before\'s three in every lane, and room');
   assert.equal(WW5_RELAY_MIN, 276);   // PIN MOVED (the eighth merge of main into #1184): world276, past main's world275 (SD-PARTY, live), which refuses; PIN MOVED (the seventh merge of main into #1184): world275, past main's world274 (LADDER-CUT), which refuses
   assert.ok(relaySupportsWw5(RELAY_VERSION) && relaySupportsWw5('world277') && !relaySupportsWw5('world275') && !relaySupportsWw5('acct272') && !relaySupportsWw5(undefined));   // PIN MOVED (the fourth merge of main into #1184): the gate is world274, past main's world273, which refuses; PIN MOVED (the third merge of main into #1184): the gate is world272, past MASTER-THREE's world271 (main's), which refuses; world271 at the second merge, past CHAT-POST's world270   // PIN MOVED: world277, YARD-CELL YC2 (2026-10-27, bible/11-Multiplayer/Yard-Cells.md section 11; world271 to world277, and acct198 to acct200 then acct205 and acct206, on its branch, renumbered past YC1 at the merges) (the yard arm of the hub: a carried YARD ORDER verified and fanned once a second, server/src/yardWords.js; yd in its welcome); PIN MOVED: world277, YARD-CELL (net/homeLaw.js HOME_TOWN_MAX 2,048 - a law of the relay import graph, no relay behaviour moves; world266 on its branch, renumbered past main at the merges, last past TESA and SHOP); PIN MOVED: world276, SHOP (Genesis, Eternal and Origin join the vocabulary, last; the token's body bound 896); PIN MOVED: world275, the merge of main (world274 on its branch, renumbered past world274 on main at the merge); PIN MOVED: world274, the merge of main (world272 on its branch, renumbered past world272-world273 on main at the merge)
   const on = src('src/net/online.js');
@@ -142,7 +143,8 @@ test('WW5 THE WIRE AND THE RELAY: the star word on its lane\'s pixel - the Bay\'
   assert.match(on, /this\.egOk = !!h\.egOk; this\.ww5Ok = !!h\.ww5Ok;/);
   const base = { sf: [N, 13], s: 'acct_1234', c: 1, l: 5, i: 100, e: 160 };
   assert.ok(starReceiptValid(base), 'a province\'s star\'s receipt - the relay mints it, the account service reads it (both bundle the law)');
-  assert.ok(!starReceiptValid({ ...base, sf: [N, 27] }));
+  assert.ok(starReceiptValid({ ...base, sf: [N, 27] }), 'Cyrodiil\'s star\'s too');
+  assert.ok(!starReceiptValid({ ...base, sf: [N, 30] }));
   const r = src('server/src/index.js');
   assert.match(r, /this\._send\(ws, JSON\.stringify\(\{ t: 'star', k: 'hds', l: starHeldOrder\(l\) \}\)\);/, 'the hello says the Bay\'s first');
   // the account service's row is the star's night and number (stars.js starKeyOf), its day the star's own fall (the law's)
@@ -178,8 +180,8 @@ test('WW5 A HALO SAYS FOR ITSELF: a province\'s star word and a province\'s find
   } finally { console.info = log; }
 });
 
-test('WW5 THE PROVINCES\' COVENS: the port\'s own, one a province theatre (Cyrodiil none), each its province\'s WW-R region, no FACTION.TXT faction nor MAPS.BSA place, no id a Bay coven\'s; its witches, its member and its leader its own words; a theatre\'s night its own covens\' bag - the Bay\'s the thirteen\'s, night for night as before; a province\'s leader comes for the star where a Bay coven\'s Coven Mother does (mutants: a coven\'s region; a faction id; the Bay\'s bag by the lane; a province night the Bay\'s coven; the leader lost)', () => {
-  assert.deepEqual(STAR_PROVINCE_COVENS.map((c) => [c.theatre, c.region, c.id]), [[1, 62, 'moor'], [2, 63, 'sand'], [3, 64, 'rime'], [4, 65, 'ash'], [5, 66, 'dusk'], [6, 67, 'briar'], [7, 68, 'mafala'], [8, 69, 'fen']]);
+test('WW5 THE PROVINCES\' COVENS: the port\'s own, one a province theatre (Cyrodiil\'s the Witches of the Nibenay), each its province\'s WW-R region, no FACTION.TXT faction nor MAPS.BSA place, no id a Bay coven\'s; its witches, its member and its leader its own words; a theatre\'s night its own covens\' bag - the Bay\'s the thirteen\'s, night for night as before; a province\'s leader comes for the star where a Bay coven\'s Coven Mother does (mutants: a coven\'s region; a faction id; the Bay\'s bag by the lane; a province night the Bay\'s coven; the leader lost)', () => {
+  assert.deepEqual(STAR_PROVINCE_COVENS.map((c) => [c.theatre, c.region, c.id]), [[1, 62, 'moor'], [2, 63, 'sand'], [3, 64, 'rime'], [4, 65, 'ash'], [5, 66, 'dusk'], [6, 67, 'briar'], [7, 68, 'mafala'], [8, 69, 'fen'], [9, 70, 'nibenay']]);
   for (const c of STAR_PROVINCE_COVENS) {
     assert.equal(c.region, regionOfTheatre(c.theatre));
     assert.deepEqual([c.factionId, c.location, c.place, c.own], [null, null, null, true], c.id);
@@ -188,13 +190,14 @@ test('WW5 THE PROVINCES\' COVENS: the port\'s own, one a province theatre (Cyrod
   }
   const bayIds = new Set([...STAR_COVENS, ...STAR_COVENS_APART].map((c) => c.id));
   assert.ok(STAR_PROVINCE_COVENS.every((c) => !bayIds.has(c.id)), 'no id a Bay coven\'s');
-  assert.equal(new Set(STAR_PROVINCE_COVENS.map((c) => c.id)).size, 8);
+  assert.equal(new Set(STAR_PROVINCE_COVENS.map((c) => c.id)).size, 9);
   assert.ok(STAR_COVENS.every((c) => Number.isInteger(c.factionId) && c.factionId > 0), 'the Bay\'s are FACTION.TXT\'s');
   assert.deepEqual(STAR_PROVINCE_COVENS.map((c) => [c.name(), c.member(), c.leader()]), [
     ['The Sisters of the Moor', 'Sister of the Moor', 'Mother Gwenllian'], ['The Sand Witches', 'Sand Witch', 'Mother Adara'],
     ['The Witches of the Rime', 'Witch of the Rime', 'Mother Hjordis'], ['The Ash Witches', 'Ash Witch', 'Wise Woman Ulyne'],
     ['The Sisters of Dusk', 'Sister of Dusk', 'Mother Calanwe'], ['The Briar Witches', 'Briar Witch', 'Mother Thaewen'],
     ['The Daughters of Mafala', 'Daughter of Mafala', 'Clan Mother Ri\'shazra'], ['The Fen Witches', 'Fen Witch', 'Mother Neeta-Hei'],
+    ['The Witches of the Nibenay', 'Witch of the Nibenay', 'Mother Rufina'],
   ]);
   for (const c of STAR_PROVINCE_COVENS) assert.equal(covenWitches(c), c.name(), 'its own words, never a faction\'s');
   // in the player's language: its own row (a faction's name read for it would answer the English)
@@ -208,11 +211,13 @@ test('WW5 THE PROVINCES\' COVENS: the port\'s own, one a province theatre (Cyrod
     assert.equal(covenWitches(STAR_PROVINCE_COVENS[0]), de, 'said in German');
   } finally { TM.setLocale('en'); }
   assert.equal(covensOfLane(0), STAR_COVENS);
-  assert.deepEqual(covensOfLane(9), []);
-  assert.equal(starCovenOf(N, 9), null, 'the open zone stands no coven night');
+  assert.deepEqual(covensOfLane(9).map((c) => c.id), ['nibenay']);
+  assert.equal(starCovenOf(N, 9).id, 'nibenay', 'Cyrodiil\'s coven night its own');
+  assert.deepEqual(covensOfLane(10), []);
+  assert.equal(starCovenOf(N, 10), null, 'no lane past the theatres stands a coven night');
   for (let n = N; n < N + 3 * STAR_COVENS.length + 5; n++) {
     assert.equal(starCovenOf(n), oldCovenOf(n), `night ${n}: the Bay's bag, the law before WW5`);
-    for (let t = 1; t <= 8; t++) assert.equal(starCovenOf(n, t).theatre, t);
+    for (let t = 1; t <= 9; t++) assert.equal(starCovenOf(n, t).theatre, t);
   }
   const rime = STAR_PROVINCE_COVENS[2];
   const M = starMasterOf(1, starOfLane(3, 0), rime);
@@ -222,7 +227,7 @@ test('WW5 THE PROVINCES\' COVENS: the port\'s own, one a province theatre (Cyrod
   assert.equal(starMasterOf(3, starOfLane(3, 0), rime), STAR_MASTERS.lord, 'the third band\'s masters are the rite\'s, a province\'s too');
 });
 
-test('WW5 A PROVINCE\'S NIGHT: its coven\'s three stars over its theatre\'s own ground (the producer\'s scan) - numbered in its lane, its region its province\'s, each on a suitable pixel near its own town, apart from the rest and from its theatre\'s gate of that game day, its spot its own; none on the Bay\'s lane (its own law) or the open zone\'s (mutants: the lane\'s number; the gate unasked; the towns repeated; the pixel of the key)', () => {
+test('WW5 A PROVINCE\'S NIGHT: its coven\'s three stars over its theatre\'s own ground (the producer\'s scan) - numbered in its lane, its region its province\'s, each on a suitable pixel near its own town, apart from the rest and from its theatre\'s gate of that game day, its spot its own - Cyrodiil\'s its Witches of the Nibenay\'s; none on the Bay\'s lane (its own law) or past the theatres (mutants: the lane\'s number; the gate unasked; the towns repeated; the pixel of the key)', () => {
   const scan = theatreScan(3);
   const all = new Set([...scan.byArea.values()].flatMap((l) => [...l]));
   const sites = findTheatreStarSites(N, 3, scan);
@@ -252,17 +257,19 @@ test('WW5 A PROVINCE\'S NIGHT: its coven\'s three stars over its theatre\'s own 
     assert.ok(l.length >= 2 && l[0].town.name !== l[1].town.name, `night ${n}: ${l.map((x) => x.town.name)}`);
   }
   assert.deepEqual(findTheatreStarSites(N, 0, scan), [], 'the Bay\'s night is its own law\'s');
-  assert.deepEqual(findTheatreStarSites(N, 9, scan), [], 'the open zone: none');
+  assert.deepEqual(findTheatreStarSites(N, 10, scan), [], 'no lane past the theatres: none');
+  const cyrodiil = findTheatreStarSites(N, 9, theatreScan(9, 2350, 850));
+  assert.deepEqual(cyrodiil.map((s) => [s.k, s.lane, s.region, s.coven.id, s.regionName]), [27, 28, 29].map((k) => [k, 9, 70, 'nibenay', 'Cyrodiil']), 'Cyrodiil\'s night its own coven\'s');
   assert.equal(STAR_DRAWS, 32);
 });
 
-test('WW5 THE THEATRES WARMED A THEATRE AT A TIME: a province\'s scan is asked of the gate\'s own scans (keptTheatreScans), made in an idle moment one theatre at a time - none until it is warm - and made again for a new registry generation or picture (mutants: every theatre in one idle moment; a stale scan kept; the open zone\'s lane warmed)', () => {
+test('WW5 THE THEATRES WARMED A THEATRE AT A TIME: a province\'s scan is asked of the gate\'s own scans (keptTheatreScans), made in an idle moment one theatre at a time - none until it is warm - and made again for a new registry generation or picture (mutants: every theatre in one idle moment; a stale scan kept; a lane past the theatres warmed)', () => {
   const made = [];
   const scans = { scanOf: (t) => { made.push(t); return { theatre: t, byArea: new Map(), towns: [], townOf: new Map() }; }, theatres: () => [], siteOf: () => null };
   const queue = [];
   let gen = 1;
   const T = createEventTheatres({ scans: () => scans, generation: () => gen, land: () => 7, idle: (fn) => queue.push(fn) });
-  assert.deepEqual([...PROVINCE_EVENT_LANES], [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual([...PROVINCE_EVENT_LANES], [1, 2, 3, 4, 5, 6, 7, 8, 9]);
   assert.deepEqual(T.warmLanes(), [], 'none warm yet');
   assert.equal(made.length, 0, 'nothing scanned on the asking frame');
   assert.equal(queue.length, 1, 'one idle moment asked');
@@ -270,9 +277,9 @@ test('WW5 THE THEATRES WARMED A THEATRE AT A TIME: a province\'s scan is asked o
   assert.deepEqual(made, [1], 'one theatre an idle moment');
   assert.equal(queue.length, 1);
   while (queue.length) queue.shift()();
-  assert.deepEqual(made, [1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.deepEqual(T.warmLanes().map(([t]) => t), [1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.equal(T.scanOf(9), null, 'the open zone: none');
+  assert.deepEqual(made, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(T.warmLanes().map(([t]) => t), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(T.scanOf(10), null, 'no lane past the theatres');
   assert.equal(queue.length, 0, 'and never owed an idle moment');
   gen = 2;
   assert.equal(T.scanOf(3), null, 'a new generation: warmed again');
@@ -307,7 +314,7 @@ function starWorld({ ww5 = true, region = 17, n = N } = {}) {
   return { w, host, bayScan, sk };
 }
 
-test('WW5 THE HOST: every theatre\'s stars stand - the Bay\'s and a province\'s, each its own key; none of a province\'s on a relay that keeps none; the Timers the theatre I stand in alone (the Bay\'s at sea and in Cyrodiil); a province\'s hold said to its own theatre, the Bay\'s to everyone; the map every theatre\'s (mutants: the lanes unasked; the relay gate; the Timers every theatre\'s; the hold to everyone)', () => {
+test('WW5 THE HOST: every theatre\'s stars stand - the Bay\'s and a province\'s, each its own key; none of a province\'s on a relay that keeps none; the Timers the theatre I stand in alone (the Bay\'s at sea, Cyrodiil\'s its own); a province\'s hold said to its own theatre, the Bay\'s to everyone; the map every theatre\'s (mutants: the lanes unasked; the relay gate; the Timers every theatre\'s; the hold to everyone)', () => {
   // PIN MOVED: FRONTS - a festival night on Skyrim's turn, all three of its stars landing (net/frontLaw.js); N is High Rock's and Summerset's
   let NS = N;
   while (NS < N + 48 && ![9, 10, 11].every((k) => starInWindow(NS, k))) NS++;
@@ -327,9 +334,11 @@ test('WW5 THE HOST: every theatre\'s stars stand - the Bay\'s and a province\'s,
     w.region = 64;   // Skyrim
     const rows = host.timerRows();
     assert.ok(rows.length > 0 && rows.every((r) => /^star:\d+\.(9|10|11)$/.test(r.id)), `in Skyrim: Skyrim's rows alone (${rows.map((r) => r.id)})`);
-    w.region = 70;   // Cyrodiil: the Bay's, as they were
-    const cy = host.timerRows();
-    assert.ok(cy.length > 0 && cy.every((r) => /^star:\d+\.[0-2]$/.test(r.id)), 'in Cyrodiil: the Bay\'s rows');
+    w.region = -1;   // at sea: the Bay's, as they were
+    const sea = host.timerRows();
+    assert.ok(sea.length > 0 && sea.every((r) => /^star:\d+\.[0-2]$/.test(r.id)), 'at sea: the Bay\'s rows');
+    w.region = 70;   // Cyrodiil: its own theatre's, which holds no ground in this world - never the Bay's
+    assert.deepEqual(host.timerRows(), [], 'in Cyrodiil: its own rows alone');
     // a hold past the Bay: said where it stands
     w.t = starTimes(NS, 0).fallAt + 1000; host.frame();
     w.region = 17; w.said.length = 0;
@@ -376,7 +385,7 @@ test('WW5 ON THE FREEWARE\'S WORLD: the Bay\'s nights the law before WW5, star f
     bayStars += now.length;
   }
   assert.ok(bayStars > (to - from) * 2, `${bayStars} Bay stars`);
-  for (let t = 1; t <= 8; t++) {
+  for (let t = 1; t <= 9; t++) {
     const sc = W.scans.scanOf(t);
     const keys = new Set([...sc.byArea.values()].flatMap((l) => [...l]));
     let stars = 0;

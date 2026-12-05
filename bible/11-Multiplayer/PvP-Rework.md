@@ -1,6 +1,6 @@
 # The PvP Rework
 
-How every fight between players works: a duel, the open zone (Cyrodiil, the open sea and their halls) and a siege. The
+How every fight between players works: a duel, the open zone (the open sea, its isles and its vaults) and a siege. The
 relay referees each blow on its own vitality ledger; the client reports its armour, wards and gear. In the open zone a
 player raises a flag to fight, wears a skull, may become a villain, and fights from a separate PvP spell bar.
 
@@ -100,7 +100,7 @@ sooner than 0.25 s, swings no sooner than 0.45 s per target, and fast follow-up 
 - Every PvP rule here is the owner's; numbers tuned in staff fights. A blow is three hits from full (the owner).
 - Flagging is a choice: flag and unflag at once outside the lock, never on a party member; no one is pushed into
   villainy by defending (the owner).
-- PvP is the zone's alone: the flag does nothing outside Cyrodiil, the open sea and their halls (the owner).
+- PvP is the zone's alone: the flag does nothing outside the open sea, its isles and its vaults (the owner).
 - No PvP under level 30 (the owner).
 - Gear counts between players, capped; slayer and bane lines do not (the owner).
 - Drain and poison stay out until balanced (the owner).

@@ -2,8 +2,8 @@
   {
     "name": "ORE-MAP-a-the-signature-unsaid",
     "file": "src/ui/oreMapTip.js",
-    "old": "  else if (sig) {",
-    "new": "  else if (false) {",
+    "old": "  if (sig) {",
+    "new": "  if (false) {",
     "tests": [
       "test/ui/fb1011_oremap.test.js"
     ],
@@ -12,8 +12,8 @@
   {
     "name": "ORE-MAP-b-silver-held-back",
     "file": "src/ui/oreMapTip.js",
-    "old": "    ...new Set([...table.filter((k) => !own.includes(k) || (!surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER)), ...ores]),",
-    "new": "    ...new Set([\n      ...table.filter((k) => !own.includes(k) || (!surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER - 1)),\n      ...ores,\n    ]),",
+    "old": "  const heldKeys = [...new Set([...own.filter((k) => !surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER), ...ores])];",
+    "new": "  const heldKeys = [...new Set([...own.filter((k) => !surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER - 1), ...ores])];",
     "tests": [
       "test/ui/fb1011_oremap.test.js"
     ]
@@ -21,8 +21,8 @@
   {
     "name": "ORE-MAP-c-gold-said-free",
     "file": "src/ui/oreMapTip.js",
-    "old": "    ...new Set([...table.filter((k) => !own.includes(k) || (!surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER)), ...ores]),",
-    "new": "    ...new Set([\n      ...table.filter((k) => !own.includes(k) || (!surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER + 1)),\n      ...ores,\n    ]),",
+    "old": "  const heldKeys = [...new Set([...own.filter((k) => !surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER), ...ores])];",
+    "new": "  const heldKeys = [...new Set([...own.filter((k) => !surveyed && tierOf(k) > UNCONFIRMED_VEIN_TIER + 1), ...ores])];",
     "tests": [
       "test/ui/fb1011_oremap.test.js"
     ]

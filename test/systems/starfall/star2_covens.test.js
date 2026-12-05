@@ -13,7 +13,7 @@ import { WITCHES_FESTIVAL_DAY, witchesNight, heartStar, HEART_STAR, nightDayOfYe
 import { STAR_HOUR_MS, STAR_PER_NIGHT, starTimes } from '../../../src/net/starfall/starfallLaw.js';
 import { DAEDRA } from '../../../src/systems/daedraSummoning.js';
 import { HOLIDAYS, holidayDayOfYear } from '../../../src/systems/holidays.js';
-import { WILD_REGION } from '../../../src/systems/wild/wildZone.js';
+import { BAY_REGION_COUNT } from '../../../src/formats/mapsTables.js';
 import { gateScanner, findGateSite } from '../../../src/systems/gate/gateSite.js';
 import { gameDayAt } from '../../../src/net/gate/gateLaw.js';
 import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
@@ -25,8 +25,7 @@ const { fromMs: FESTIVAL_FROM_MS, toMs: FESTIVAL_TO_MS } = FESTIVALS[0];   // th
 
 const SKIP = HAS_ARENA2 ? false : 'no ARENA2 (sh tools/fetch-data.sh, then ARENA2_PATH)';
 
-// PIN MOVED (WW-C2, bible/03-World/World-Wide.md WW-C): THIRTEEN - the Daughters of Wroth back in the bag, the open zone
-// Cyrodiil's (their coven was kept apart while it was the Wrothgarian Mountains')
+// THIRTEEN: every coven of the Bay's but Glenmoril's (Hircine's), the Daughters of Wroth among them
 test('STAR2 THE BAG: every coven takes a night in each round of thirteen, none twice running, the rounds\' seams too (mutants: the seam unchecked; the round\'s roll fixed)', () => {
   const K = STAR_COVENS.length;
   assert.equal(K, 13);
@@ -47,11 +46,11 @@ test('STAR2 THE BAG: every coven takes a night in each round of thirteen, none t
   assert.ok(new Set(orders).size > 30, 'each round shuffled anew');
 });
 
-test('STAR2 THE TABLE: thirteen covens, each its own, none in the open zone; Glenmoril (Hircine\'s) apart - Wroth\'s back since the zone left its mountains (mutants: a coven in the open zone)', () => {
+test('STAR2 THE TABLE: thirteen covens, each its own, each in a region of the Bay\'s; Glenmoril (Hircine\'s) apart, Wroth\'s among the thirteen (mutants: a coven past the Bay)', () => {
   assert.equal(new Set(STAR_COVENS.map((c) => c.id)).size, 13);
-  assert.ok(STAR_COVENS.every((c) => c.region !== WILD_REGION));
+  assert.ok(STAR_COVENS.every((c) => Number.isInteger(c.region) && c.region >= 0 && c.region < BAY_REGION_COUNT), 'the Bay\'s own covens');
   assert.deepEqual(STAR_COVENS_APART.map((c) => [c.id, c.region]), [['glenmoril', 60]]);
-  assert.equal(STAR_COVENS.find((c) => c.id === 'wroth')?.region, 16, 'the Daughters of Wroth, in the Wrothgarian Mountains - no longer the zone');
+  assert.equal(STAR_COVENS.find((c) => c.id === 'wroth')?.region, 16, 'the Daughters of Wroth, in the Wrothgarian Mountains');
   assert.ok(STAR_COVENS.every((c) => typeof c.member() === 'string' && c.member().length > 3));
   assert.deepEqual(STAR_COVENS.map((c) => c.member()), ['Witch of the Marsh', 'Witch of Devilrock', 'Mountain Witch', 'Sister of Kykos', 'Daughter of Wroth', 'Sister of the Bluff', 'Tamarilyn Witch', 'Witch of Alcaire', 'Skeffington Witch', 'Beldam', 'Daggerfall Witch', 'Tide Witch', 'Dust Witch']);
 });

@@ -33,7 +33,7 @@
   {
     "name": "AUDIT-TW-D1-map-note-cannot-travel",
     "file": "src/systems/features.js",
-    "old": "With Land beyond the Bay on, fast travel reaches them, except into or out of Cyrodiil online.'",
+    "old": "With Land beyond the Bay on, fast travel reaches them.'",
     "new": "You can’t travel beyond the Bay.'",
     "tests": [
       "test/world/worldWide/audit_tamrielwide_text.test.js",
@@ -44,7 +44,7 @@
   {
     "name": "AUDIT-TW-D3-the-windows-flag-unread",
     "file": "src/ui/heldMap.js",
-    "old": "      continent: this._tamriel || this._zoneMap,   // AUDIT TAMRIEL-WIDE D3",
+    "old": "      continent: this._tamriel,   // AUDIT TAMRIEL-WIDE D3",
     "new": "      continent: false,   // AUDIT TAMRIEL-WIDE D3",
     "tests": [
       "test/world/worldWide/audit_tamrielwide_text.test.js",

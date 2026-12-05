@@ -8,7 +8,7 @@
 // world's pixel in them) - no relay change. Pure. Not a DFU member. Ledger A (STOREFRONT).
 import { passSeasonAt, passStageAt, PASS_SEASONS } from '../../net/battlePassLaw.js';
 import { gateHash, PIXEL_M, GATE_SPOT_SPREAD_M } from '../../net/gate/gateLaw.js';
-import { siteEventLaneOpen } from '../../net/wire.js';   // W14: the theatres a site-bound world event stands in (Cyrodiil's none)
+import { siteEventLaneOpen } from '../../net/wire.js';   // W14: the theatres a site-bound world event stands in
 import { worldPixelOfKey, areaName, isBayArea, BAY_THEATRE } from '../../world/worldWide/worldGrid.js';
 import { regionOfTheatre } from '../../formats/mapsTables.js';
 import { brassSiteId } from '../../world/worldOfDaggerfall/wodShared.js';
@@ -136,7 +136,7 @@ export function regionFissures(n, stage, region, scan, paths = null) {
  * W14 (TAMRIEL-WIDE): AN AREA'S FISSURES PAST THE BAY - drawFissures over its theatre's scan (systems/gate/theatreGateSite.js:
  * the registry's places, a pixel by the world's key), a province's district its area as a Bay region is its own. Its region
  * is its province's (formats/mapsTables.js regionOfTheatre), its name the province's. None in a theatre that stands no
- * site-bound world event (net/wire.js SITE_EVENT_LANES: Cyrodiil's open zone, as the Starfall's coven nights).
+ * site-bound world event (net/wire.js SITE_EVENT_LANES).
  * @param {number} n @param {number} stage @param {number} area @param {any} scan @param {any} [paths] @returns {Fissure[]}
  */
 export function areaFissures(n, stage, area, scan, paths = null) {

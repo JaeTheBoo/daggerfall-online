@@ -452,7 +452,7 @@ function withLevelingChoice(flow, { onDone, onCancel, hudScale = 2, startChoice 
   // can stand a start past the Bay (`startChoice`), once one is open there (one start open is no choice); the new
   // character's race read off the wizard's answer, its homeland chosen first. The answer rides the result as `startKey`.
   if (startChoice && STARTS.some((s) => s !== BAY_START && startChoice.open(s))) {
-    asks.push((answer, made) => new StartChoiceScreen((key) => answer({ startKey: key }), { race: made?.race ?? null, open: startChoice.open, why: startChoice.why }));
+    asks.push((answer, made) => new StartChoiceScreen((key) => answer({ startKey: key }), { race: made?.race ?? null, open: startChoice.open }));
   }
   const unasked = { levelingSystem: LEVELING_CLASSIC };
   if (!asks.length) {

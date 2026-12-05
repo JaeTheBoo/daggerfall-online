@@ -488,7 +488,7 @@ test('TAMRIEL1 switch: the Features row `tamriel-map` is on by default on the pl
   assert.deepEqual([...row.kinds], ['enhanced']);
   assert.deepEqual(row.control, { store: 'prefs', key: 'tamrielMap', initial: true, online: 'player' });
   assert.match(row.effect, /next time a map is opened/);
-  assert.match(row.note, /With Land beyond the Bay on, fast travel reaches them, except into or out of Cyrodiil online\.$/, 'the note says how the land past the Bay is reached');   // PIN MOVED (AUDIT TAMRIEL-WIDE III F3)   // PIN MOVED (AUDIT TAMRIEL-WIDE D1): it said you cannot travel there - TRAVEL-EVERYWHERE travels there
+  assert.match(row.note, /With Land beyond the Bay on, fast travel reaches them\.$/, 'the note says how the land past the Bay is reached');   // PIN MOVED (AUDIT TAMRIEL-WIDE III F3)   // PIN MOVED (AUDIT TAMRIEL-WIDE D1): it said you cannot travel there - TRAVEL-EVERYWHERE travels there
   _resetForTests();
   try {
     assert.equal(tamrielMapOn(), true, 'on by default');
@@ -504,18 +504,14 @@ test('TAMRIEL1 switch: the Features row `tamriel-map` is on by default on the pl
 
 // ── THE SOURCE SWEEPS ───────────────────────────────────────────
 
-test('TAMRIEL1 sweep: the window paints the continent AFTER the Bay\'s ink and under the zone map\'s, hands the frame and the home view through the sheet, answers the hover beyond the Bay, and reads the switch once at open; the layer reads no game data', () => {
+test('TAMRIEL1 sweep: the window paints the continent AFTER the Bay\'s ink, hands the frame and the home view through the sheet, answers the hover beyond the Bay, and reads the switch once at open; the layer reads no game data', () => {
   const held = read('src/ui/heldMap.js');
   const sheet = held.slice(held.indexOf('  _worldSheet() {'), held.indexOf('  _showChrome('));
   // PIN MOVED (ZOOM-FAST): the sheet in three parts - the Bay's ink, then the continent's land under the roads (its kept layer's)
-  // PIN MOVED (AUDIT TESA II M4): the Bay's ink off the model less the zone's halls - and found (an index of -1 passed)
-  assert.ok(sheet.indexOf('paintInkStatic(ctx, split.bay, env.view, {') >= 0 && sheet.indexOf('paintInkStatic(ctx, split.bay, env.view, {') < sheet.indexOf("paintTamrielInk(ctx, env.view, ink, { ...tamOpts, part: 'under' });"), 'the Bay\'s ink first - it clears the canvas');
-  assert.ok(sheet.indexOf('paintTamrielInk(') < sheet.indexOf("part: 'over'"), 'under the zone map\'s wash');
-  // PIN MOVED (WW-C2, bible/03-World/World-Wide.md WW-C): the zone is Cyrodiil's, on the continent - so the zone map draws the
-  // continent whatever the switch, and the zone's fog and rings go over it (they were under the Bay's marks)
-  assert.match(sheet, /const continentOn = this\._tamriel \|\| this\._zoneMap;/, 'the zone map always on the continent');   // PIN MOVED (ZOOM-FAST): the sheet's three parts read it
-  // PIN MOVED (ZONE-NAMES-OVER): the zone over the continent's land and under its names - painted through its `under`, else after it
-  assert.match(sheet, /part: 'over', under: paintZone, nameless: zoneMask \? \(c\) => wildInside\(zoneMask, c\.x, c\.y\) : null \}\);\n\s+if \(!zoneDone\) paintZone\(\);/, 'the zone over the continent (PIN MOVED, AUDIT TESA II M6: the zone map\'s cities named by the zone map)');
+  // the Bay's ink off the world model whole - and found (an index of -1 passed)
+  assert.ok(sheet.indexOf('paintInkStatic(ctx, env.model, env.view, {') >= 0 && sheet.indexOf('paintInkStatic(ctx, env.model, env.view, {') < sheet.indexOf("paintTamrielInk(ctx, env.view, ink, { ...tamOpts, part: 'under' });"), 'the Bay\'s ink first - it clears the canvas');
+  assert.match(sheet, /const continentOn = this\._tamriel;/, 'the continent on the switch alone');   // PIN MOVED (ZOOM-FAST): the sheet's three parts read it
+  assert.match(sheet, /paintTamrielInk\(ctx, env\.view, ink, \{ \.\.\.tamOpts, part: 'over' \}\);/, 'what stands over the roads, nothing laid under its names');
   assert.match(sheet, /frame: \(\) => \(this\._tamriel \? tamrielFrameInBay\(\) : null\)/, 'the frame through the sheet, off when the switch is');
   assert.match(sheet, /homeView: \(lim\) => \(this\._tamriel && lim/, 'the home view is the Bay\'s fit while the frame is round it');
   assert.match(sheet, /band: env\.band,\n/, 'the band is the band');
@@ -525,14 +521,15 @@ test('TAMRIEL1 sweep: the window paints the continent AFTER the Bay\'s ink and u
   const hover = held.slice(held.indexOf('  _hoverLabel(sx, sy) {'), held.indexOf('  _pickAt(sx, sy) {'));
   // PIN MOVED (TESA13): and the countryside's marks (tesa13_mapink); PIN MOVED (AUDIT TESA II M14): asked on the Bay's side
   // of the seam too, and past the Bay alone answering with the land and the sea
-  assert.match(hover, /const past = \(this\._tamriel \|\| this\._zoneMap\) \? this\._pastBayHover\(mx, my\) : null;\n\s+if \(outside \|\| past\) \{\n\s+if \(!past\) return null;/, 'off, the old null - PIN MOVED (ZONE-NAMES): the zone map past the Bay is Cyrodiil\'s ground, and answers');
+  assert.match(hover, /const past = this\._tamriel \? this\._pastBayHover\(mx, my\) : null;\n\s+if \(outside \|\| past\) \{\n\s+if \(!past\) return null;/, 'off, the old null');
   const pick = held.slice(held.indexOf('  _pickAt(sx, sy) {'), held.indexOf('  _pickAt(sx, sy) {') + 4000);
   // PIN MOVED (TESA2, bible/03-World/Arena-Provinces.md): a press beyond the Bay picks an Arena place the world stands -
   // its pixel - and nothing else; the authored continent's cities and bare land beyond the Bay are still not traversable
-  const arm = pick.slice(pick.indexOf('    // TESA2'), pick.indexOf('    // WILD2'));
+  const arm = pick.slice(pick.indexOf('    // TESA2'), pick.indexOf('    // MAP2 (:1375)'));
+  assert.ok(pick.indexOf('    // TESA2') > 0 && pick.indexOf('    // MAP2 (:1375)') > pick.indexOf('    // TESA2'), 'the arm found');
   // PIN MOVED (BAY-LEFT-MAPS C11, test/ui/bayleft_find.test.js): the press asks the city under the Ports filter too
-  // PIN MOVED (WILD-CITY-PORT, bible/11-Multiplayer/Wild-Zone.md section 28): the city the press takes is one method, asked
-  // by ZONE-ZOOM too (heldMap.js _portalCityAt) - its city under the Ports filter, and with the pixel the world stands it on
+  // the city the press takes is one method (heldMap.js _portalCityAt) - its city under the Ports filter, and with the
+  // pixel the world stands it on
   assert.match(held, /  _portalCityAt\(sx, sy\) \{\n[^\n]+\n[^\n]+\n\s+const city = tamrielCityAt\(mx, my, this\._view, tamrielInkFor\(this\._model\), \{ filters: this\.filters, continent: onContinent\(this\._view\.scale, this\._bayFit\(\)\), portsOnly: this\.portsFilter \}\);\n\s+return city\?\.pixel \? city : null;\n/);
   assert.match(arm, /const end = this\._portalCityAt\(sx, sy\) \?\? mark \?\? \(this\.deps\.portalLandPastBay \? portalLandAt\(Math\.floor\(mx\), Math\.floor\(my\)\) : null\);\n\s+if \(end\) \{/, 'only a place with the pixel the world stands it on (PIN MOVED, AUDIT TESA II M7: one the sheet inks; PIN MOVED, TRAVEL-EVERYWHERE: or a mark the sheet inks) - or, on the Portal Stone\'s map alone, the land under the press (PIN MOVED, PORTAL-ANYWHERE: bible/06-Systems/Portal-Stone.md)');
   assert.ok(!/tamriel/i.test(pick.replace(arm, '')), 'and no other press beyond the Bay picks anything');

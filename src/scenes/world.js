@@ -8,9 +8,6 @@
 
 import { wireDelve } from '../net/delve/delveLink.js';   // DELVE II (DLV3): the session's doors to a dungeon's encounters
 import { DecisionBoxWindow } from '../ui/decisionBox.js';   // REST-WARN2: the Plus decision box
-import { wildGiantsAt, WILD_GIANT_STAND_M, WILD_GIANT_RESPAWN_MS, giantGroundBlocked } from '../systems/wild/wildGiants.js';   // ZONE-GIANTS
-import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';   // WW-C2: the open zone is Cyrodiil's
-import { createZoneHalls } from './zoneHallsHost.js';   // WW-C2: the zone's halls and their ground, out of bootWorld   // ZONE-GIANTS
 import { startGsShadowHost } from './gsShadowHost.js';
 import { packPut } from '../systems/packWatch.js';
 import { pixelKeyText } from '../world/pixelKeys.js';   // PIXEL-KEYS: a built pixel's key text made once
@@ -140,7 +137,6 @@ import { patronWords } from '../systems/livingWorld/patrons.js';   // LW15: a pa
 import { routeOf as deepRouteOf, clearedOf as deepClearedOf, stopOfMinute, DIVE_CLEAR_MIN } from '../systems/livingWorld/deepRoute.js';   // LW14: a company's way through the deep
 import { hideoutsOf, outlawBandAt, bandTrouble } from '../systems/livingWorld/outlaws.js';   // LW12: the outlaws
 import { createWorldPlaces } from '../world/worldWide/worldPlaces.js';   // WW1: the world's places, wherever they stand
-import { pastBayJourney, teleportJourney } from '../systems/travel/pastBayTravel.js';   // TRAVEL-EVERYWHERE: a journey past the Bay is the zone's to refuse alone
 import { bayPlaceRows, BAY_SOURCE } from '../world/worldWide/bayPlaces.js';   // WW1: the game's own rows, the registry's first provider
 import { createTownTable } from '../world/worldWide/townTable.js';   // WW7: a town by its map id, the Bay's and the registry's
 import { createLivingTrips } from './livingWorld/livingTrips.js';   // WW1: the living world's towns and dungeons, off the registry; WW7-7: its trips' world, everywhere
@@ -543,7 +539,7 @@ import { showTravelViewHud, hideTravelViewHud, updateTravelViewHud, travelViewHu
 import { createBandSprites } from '../world/bandSprites.js';   // OW-FOES: the bands as their monsters, faded in near
 import { shownWaypoints, isWaypointFollowed, waypointById, mapPointToNative, nativeToMapPoint, receiveWaypointLine, setWaypointSender, syncWaypointGroups } from '../systems/map/mapWaypoints.js';   // WAYPOINTS: the flags on the Overworld, their wire on the hub's party and guild channels
 import { openWaypointMenu, waypointMenuOpen } from '../ui/waypointMenu.js';   // WAYPOINTS: the right-click menu
-import { onTravelPace, setPaceGround, setPaceZoneCap, WILD_PACE_CAP } from '../systems/travel/travelPace.js';   // PACE-DIALS: a dial turned under a running journey; the road rule's ground
+import { onTravelPace, setPaceGround } from '../systems/travel/travelPace.js';   // PACE-DIALS: a dial turned under a running journey; the road rule's ground
 import { showPaceBox, hidePaceBox } from '../ui/travel/travelPaceControls.js';   // PACE-DIALS: the other skins' dials, while a journey runs
 import { markShown, travellerKin } from '../systems/travel/travelViewFilters.js';   // OW-FILTER: a hidden group's sprites hidden with its marks
 import { travelPathMode, travelPathUsesRoads, pickTakesPlace, pickNearPlaceMiddle, fineMoveHeld, TRAVEL_PATH_TEXT } from '../systems/travel/travelPathMode.js';   // OW-PATH: roads or free, and the snap to a town; OW-TOWN-ROUND: only at its middle
@@ -615,7 +611,6 @@ import { TRANSPORT_MODES } from '../systems/transport.js';   // TR3: what the ro
 import { REPOSITION, isOnShip } from '../systems/ship.js';   // TR4: board and disembark; AUDIT-TO1 D1: TransportManager.IsOnShip for the popup; AUDIT 68 S22: the memory's height, compensation-free
 import { createDragonViewHost, dragonAuraLift } from './dragonViewHost.js';   // DRAGON-POV: my dragon in third person
 import { setDragonSaddleCovered } from '../player/dragonSaddle.js';   // DRAGON-POV: the saddle under a panel
-import { giantLeashStep, giantRetreatGoal } from './giantLeash.js';   // the zone giants kept in it, each frame
 import { createToyboxWorld, toyboxLocalBuild } from './toyboxWorld.js';
 import { createInvasionField, invasionFightHere } from './invasionField.js';   // an invasion's foes, the relay's (offline, this machine's)   // the developer's toybox
 import { ghostPeerVeil } from '../systems/toybox/toyboxGhost.js';   // a ghosting developer, drawn faint to staff   // the zone giants kept in it, each frame
@@ -871,7 +866,7 @@ import { INSIGNIA, insigniaRefusal } from '../net/insignia.js';   // WB9g
 import { createFirmamentBook, setFirmamentBook } from '../net/firmament/firmamentBook.js';   // FIRM1: the Firmament - this device's tree and purses
 import { setFirmamentTree, setFirmamentOnline } from '../systems/firmamentLive.js';   // FIRM1: the tree in force, online alone
 import { starsFor } from '../net/firmament/firmamentLaw.js';   // FIRM1: the Stars a Renown level brings, said with it
-import { withoutFirmament } from '../systems/firmamentPowers.js';   // FIRM1: a strike or a spell at a player - a duel's, a siege's, the Wrothgarian zone's - is rolled with the sky off
+import { withoutFirmament } from '../systems/firmamentPowers.js';   // FIRM1: a strike or a spell at a player - a duel's, a siege's, the open zone's - is rolled with the sky off
 import { accountTokenMinter, storedSession, muteAccount, serviceBase, accountRefusalText, accountDuels, accountWild, accountRenown, accountRoll, accountHomes, accountDecor, accountGuilds, accountGates, accountMarks, accountCards, accountBoard, accountProf, accountRaids, accountMarket, accountWrits, accountSeats, accountSerpents, accountSds, accountLamp, accountFirmament, nameWhyText } from '../net/accountClient.js';   // NAME-AS: nameWhyText, why my character's name stood aside   // ACC1d: the hello's signed word, minted per connection from the account session this device holds   // ACC4's beat knocks through the tab's heartbeat (SCALE4c), not from here
 import { parseModCommand, runModCommand, mutedText, mutedNotices } from '../net/moderation.js';   // MOD1: /mute and /unmute, and the line a muted player reads
 import { createHeartbeat, whileLive } from '../net/heartbeat.js';   // SCALE4c: the beat, the letterbox and the town's board in one request
@@ -996,18 +991,17 @@ import { createSocialMenu, socialPlaqueRows, plaqueRowFor } from '../ui/socialMe
 import { createProfileWindow, profileView, profileDuelLine, profileRenown, profileRecordLines } from '../ui/profileWindow.js';   // INSPECT1: the profile the F-menu's Inspect opens
 import { createDuelManager, DUEL_RADIUS_M, DUEL_RANGE_M, DUEL_COUNTDOWN_MS, ringCentre, validRingRecord } from '../net/duel/duelSession.js';   // DUEL1: the duel's state machine (pure)
 import { createPlayerHealthMirror } from '../net/siege/refereeHealthMirror.js';   // SHARED-HEALTH: one health pool under the referee
-// WILD1 (2026-10-07, bible/11-Multiplayer/Wild-Zone.md): THE OPEN ZONE - the Wrothgarian Mountains: its law (a leaf), a
-// death's drop and its one piece, the fights between players, the room's remains as piles, and the HUD's two glyphs
-import { wildHallPicks, wildHallAt, wildHallTemplateOk } from '../systems/wild/wildDungeons.js';   // PVPDUNGEONS: the day's halls, picked alike on every client   // PVPDUNGEONS
-import { setWildHere, wildHere, isWildRegion, WILD_REGION, wildInside, wildNear, setWildDeath, wildDeath, wildDeathAtHand, wildDeathKill, wildFallHeard, WILD_TEXT, WILD_DEATH_HOLD_S, WILD_NAME, ZONE_WATCH_SCALE } from '../systems/wild/wildZone.js';
+// THE OPEN ZONE (bible/11-Multiplayer/Wild-Zone.md): its law (a leaf), a death's drop and its one piece, the fights between
+// players, the room's remains as piles, and the HUD's two glyphs
+import { setWildHere, wildHere, setWildDeath, wildDeath, wildDeathAtHand, wildDeathKill, wildFallHeard, WILD_TEXT, WILD_DEATH_HOLD_S, zoneName, ZONE_WATCH_SCALE } from '../systems/wild/wildZone.js';
 import { createPartyTruce } from '../systems/wild/wildZone.js';   // PARTY-TRUCE (FIELD BUGS 2026-10-09b)
-import { settledAt, zoneSafe, zoneSafeFrame, zonePortFree, teleportLanding, zoneBankOpen, ZONE_SAFE_TEXT } from '../systems/wild/zoneSafe.js';   // ZONE-SAFE (the owner, 2026-10-25: "All cities should be considered safe zones"): a settlement's streets are peace
+import { settledAt, zoneSafe, zoneSafeFrame, zoneBankOpen, ZONE_SAFE_TEXT } from '../systems/wild/zoneSafe.js';   // ZONE-SAFE (the owner, 2026-10-25: "All cities should be considered safe zones"): a settlement's streets are peace
 import { zoneEdgeSee } from '../systems/wild/zoneEdge.js';   // PVP-EDGE: safe passage only for a walk in over the zone's edge
-import { GREATER_GIANT_CALL, GREATER_GIANT_CALL_AT, noteWildBlow } from '../systems/wild/wildZone.js';   // GREATER-GIANT; AUDIT PVP-EASE L2-1: the combat lock's blow
-import { wildRing, wildRingAt, wildRingName, wildRingBonus, wildZoneKind, zoneWord, zoneRingName, setWildMask, wildMask, WILD_RINGS, wildJourney, WILD_GIANT, WILD_GIANT_CHANCE, WILD_GIANT_MAX, WILD_STRANGER_M, WILD_STRANGER_SEE_M, WILD_STRANGER_SLOW_M, WILD_STRANGER_RGBA } from '../systems/wild/wildZone.js';   // WILD2: the four rings; WILD3: the journeys
+import { noteWildBlow } from '../systems/wild/wildZone.js';   // AUDIT PVP-EASE L2-1: the combat lock's blow
+import { wildRing, wildRingBonus, wildZoneKind, zoneWord, zoneRingName, WILD_RINGS, WILD_STRANGER_M, WILD_STRANGER_SEE_M, WILD_STRANGER_SLOW_M, WILD_STRANGER_RGBA } from '../systems/wild/wildZone.js';   // WILD2: the four rings; WILD3: the journeys
 import { etherWildRingAt, etherRisePort, etherRiseSite, etherInPeace, ETHER_KIND, ETHER_WILD_TEXT } from '../systems/wild/etherWild.js';   // ETHER-WILD: the Eltheric Ocean past Veilhaven's peace, an open PvP zone
 import { createSeaVentures, seaStormShown } from './seaVenturesHost.js';   // SEA VENTURES: the sea's vaults, its events, its bounties and boards - wired here, held there
-import { wildChunks, wildSpawnSpot, wildRisePicks } from '../systems/wild/wildDeath.js';   // WILD1: the deposit's chunks, the rise
+import { wildChunks, wildSpawnSpot } from '../systems/wild/wildDeath.js';   // WILD1: the deposit's chunks, the rise's clear spot
 import { readWildReceipt, wildFallGraceS } from '../net/wild/wildReceipt.js';   // INT9: the relay's fall, carried to the service
 import { WILD_REF, wildKin, sameGuild } from '../net/wild/wildRef.js';   // INT9: the zone referee's numbers (its mend, for the HUD); MAC (2026-10-14): and its kin, one law with the referee's
 import { createWildFight } from '../net/wild/wildFight.js';
@@ -1015,7 +1009,7 @@ import { createWildRemains, remainsMine, WILD_PILE_ICON, WILD_NO_STORE } from '.
 import { wildSelf } from '../net/wild/wildSelf.js';   // WILD-HUBLESS: my account in the zone, the hub's or the signed-in session's
 import { markRemains, remainsMarkTick, remainsGone, keepMine, keptMine, forgetMine } from '../systems/wild/wildRemainsWaypoint.js';   // WILD-KEEP: and my remains' record, kept on the device
 import { setLootMarksLive } from './lootLines.js';   // WILD1: my remains' line with the rarity row off
-import { WILD_REMAINS_MS, WDUN_DAY_MS, WDUN_LOCK_MS, WDUN_HERE_MS, spawnedHallMapId } from '../net/wire.js';
+import { WILD_REMAINS_MS, WDUN_DAY_MS, WDUN_LOCK_MS, WDUN_HERE_MS } from '../net/wire.js';
 import { validLootList } from '../systems/loot/loot.js';
 import { stacksWith } from '../systems/inventory.js';
 import { setHudZone } from '../ui/enhanced/enhancedHud.js';
@@ -2490,7 +2484,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const key = `${p.x},${p.y}`;
     if (!locationIndex.get(key)?.spawned) return;
     if (locationIndex.get(key).superTier) return;   // SD2b: a Hollow's life is the hub's record - a cleared one is not two days from gone
-    if (locationIndex.get(key).wildHall) return;   // AUDIT SPAWN-REBIRTH F6: nor is a Wild Zone hall's - its day is the hub's (net/wild/wildLaw.js)
     _spawnLedger.clear(key, _spawnClock());
     owSayRow(key);   // OW6L: and the cell hears the short clock start
   };
@@ -2556,7 +2549,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  (onDungeonSpawned), never a pixel streaming in - and a row of a life that is over is none (the ledger's `has`). */
   function _spawnSeen(key) {
     if (locationIndex.get(key)?.superTier) return;   // SD2b: never a Hollow's - its life is the hub's record, not a spawn's clocks
-    if (locationIndex.get(key)?.wildHall) return;   // AUDIT SPAWN-REBIRTH F6: nor a Wild Zone hall's - its day is the hub's; noted, it was taken out at its pixel's next build fourteen real hours on, and on a pixel the spawn roll also holds the cell took the row
     const now = _spawnClock();
     const fresh = !_spawnLedger.has(key, now);
     _spawnLedger.note(key, now);
@@ -2577,21 +2569,11 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     _spawnUnroaded.clear();
   }
   const _spawnGround = createSpawnGround(woods);   // SPAWN-SHORE: dry ground under the plateau, never the sea's edge
-  // BOOT-TDZ2 (THE WROTHGARIAN ZONE): THE ZONE'S HALLS STAND FROM ABOVE THE BUILDER THAT ASKS THEM. The boot's first
-  // build asks spawnedDungeonAt of the player's own pixel, and in the zone that is a hall's stand - its day, its free
-  // ground, its picks, its templates. Declared with the rest of PVPDUNGEONS, fifteen thousand lines below the build,
-  // every one was in its dead zone on an online boot in the zone, and the builder's try swallowed the ReferenceError: no
-  // hall on a first pixel that has one (test/scenes/bootorder.test.js). The picks and the stand take the zone's mask from their
-  // caller - the builder hands them the one it just read off the maps (online off `params`, its own gate: the session's
-  // handles are declared far below too), play's callers the session's (wildActiveNow and wildHallStand, PVPDUNGEONS).
-  let _wdunSkew = 0;   // the hub's clock less mine, off its `st` (wdunWord)
+  let _wdunSkew = 0;   // the hub's clock less mine, off its `st` (wdunWord) - the sea's vaults' day
   const wdunDayNow = () => Math.floor((Date.now() + _wdunSkew) / WDUN_DAY_MS);
-  /** WW-C2: THE ZONE'S HALLS (scenes/zoneHallsHost.js) - Cyrodiil's, their ground the continent's own whatever the land
-   *  switch, a place's pixels the registry's; the giants walk the same ground. */
-  const zoneHalls = createZoneHalls({ maps, woods, places: worldPlaces, locationIndex, isMainStory: isMainStoryDungeon, dayNow: wdunDayNow, indexMoved: () => { _locIndexGen += 1; } });
   const { _locationToBuild } = createSpawnStand({   // HOST-SPLIT: src/scenes/spawnStandHost.js
     _arenaTemplates, _capitalBase, _countryTemplates, _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt,
-    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen, zoneHalls,
+    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen,
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get _spawnClock() { return _spawnClock; },
     get _spawnCloneAt() { return _spawnCloneAt; },
@@ -2620,7 +2602,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairLocationAt, nearestTownOf, provinceQuestPlaces, tamrielPlaceName } = createTamrielPlaces({   // HOST-SPLIT: src/scenes/tamrielPlacesHost.js; WW7: arenaWarm registers TESA's places
     _arenaTemplates, _capitalBase, _capitalNames, _countryCounts, _countryTemplates, _lairCounts, _lairPools,
     _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, locationIndex, maps, tamrielLand, terrainGen,
-    townSeats, woodsBytes, worldPlaces, zoneHalls,   // AUDIT TESA II P7: the places past the Bay on the world's registry; Z7: the rolls the zone's halls keep off
+    townSeats, woodsBytes, worldPlaces,   // AUDIT TESA II P7: the places past the Bay on the world's registry
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get woods() { return woods; },
   });
@@ -10671,13 +10653,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         fauna: maps.getFaunaBand?.(playerTravelPixel().x, playerTravelPixel().y),   // TESA-BIOME: past the Bay its zone's wild
         playerLevel: effectiveLevel(playerEntity),   // SOFTCAP2: mentor mode - the group's encounters
       });
-      // WILD3: in the open zone's open country a wanderer is a GIANT one roll in WILD_GIANT_CHANCE (there are giants to meet)
-      if (hit && _m === 'exterior' && wildHere()) {
-        // PVPGIANT: at most WILD_GIANT_MAX giants roam the zone at once (a giant of the pool counts, and is not stood past two)
-        // ZONE-GIANTS (the owner: "dont use the 15% anymore"): the zone's giants are its eight walkers (wildGiantsFrame) -
-        // a wanderer's roll never stands one, and a Giant the tables roll here is passed by
-        if (hit.mobileType === WILD_GIANT) continue;
-      }
       // REVENANT: a due revenant may take an open-world roll instead - the player's own, whoever rolls the group's wanderers
       const _revenant = hit && _m === 'exterior' ? revenantToReturn(playerEntity, { now }) : null;
       if (_revenant) { Promise.resolve(_standEncounterFoe({ ...hit, mobileType: _revenant.mobileType, revenant: _revenant }, playerFeet)).then((f) => { if (!f) releaseRevenantStand(_revenant); }); break; }   // claimed by the roll; a stand that stood nobody frees it
@@ -13323,10 +13298,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // "Anchor must be set" - the 4001 box (:268-275). The cast is
     // spent either way; DFU refunds nothing.
     if (!plan) { townTalk.say('You must set an anchor first.'); return; }
-    if (plan.kind !== 'same-interior' && (wildTeleportRefused(plan.anchor?.pixel ?? null, teleportLanding(plan.anchor)) || veilRefused(plan.anchor?.pixel ?? null))) return;   // PVPDUNGEONS: no Recall into, out of or inside the zone - AUDIT CAPTAIN'S SEA P6: nor across the Veil
-    const wildTrip = plan.kind === 'same-interior' ? { ok: true, fee: 0 } : wildTravelGate(plan.anchor.pixel, 0, teleportJourney);   // WILD3: Recall is a fast journey too - PORTAL-BAY: a teleport's, under the teleport's law past the Bay (an anchor set past the Bay is reached, as the guild's teleport is)
-    if (!wildTrip.ok) return;
-    wildTravelPaid(wildTrip);
+    if (plan.kind !== 'same-interior' && (wildTeleportRefused(plan.anchor?.pixel ?? null) || veilRefused(plan.anchor?.pixel ?? null))) return;   // ETHER-WILD: no Recall into, out of or about the open sea - AUDIT CAPTAIN'S SEA P6: nor across the Veil
     _recalling = true;
     try {
       if (plan.kind === 'same-interior') {
@@ -13452,10 +13424,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   async function teleportTo(pick, { zoneFree = false } = {}) {
     if (worldMoveBusy()) return false;   // AUDIT 68 S22
     if (_teleporting) return false;
-    if ((!zoneFree && wildTeleportRefused(pick.pixel)) || veilRefused(pick.pixel)) return false;   // PVPDUNGEONS: the guild's teleport never into, out of or inside the zone - AUDIT CAPTAIN'S SEA P6: nor across the Veil
-    const wildTrip = wildTravelGate(pick.pixel, 0, teleportJourney);   // WILD3: the guild's teleport is a fast journey too - PORTAL-BAY: under the teleport's law past the Bay (systems/travel/pastBayTravel.js teleportJourney: a teleport is never refused as a journey)
-    if (!wildTrip.ok) return false;
-    wildTravelPaid(wildTrip);
+    if ((!zoneFree && wildTeleportRefused(pick.pixel)) || veilRefused(pick.pixel)) return false;   // ETHER-WILD: the guild's teleport never into, out of or about the open sea - AUDIT CAPTAIN'S SEA P6: nor across the Veil
     _teleporting = true;
     try {
       modes?.forceExitToExterior();
@@ -13838,8 +13807,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     _respawning = true;
     endPlayerFights();   // RVN10 (Feud-Arc.md 21.2): the death ended every fight - the respawn's jump routs nobody (a death no hurt told)
     wagonRiders?.leave();   // WAGONS2 (AUDIT): a death ends a ride in another's wagon - the risen body is never pinned back on its seat
-    // WILD1: a death in the open zone rises OUT of it - the nearest town beyond the mountains - its body's offer over and
-    // its cell let go (the ghost), the team brought along whatever its settings say
+    // WILD1: a death in the open zone rises at the nearest freeport - its body's offer over and its cell let go (the
+    // ghost), the team brought along whatever its settings say
     const wildRise = !!wildDeath() || wildDeathKill(), wildKilled = wildDeathKill();   // FOE-KEEPS: a player's kill drops the zone's share; a foe's takes the usual tenth (AUDIT FOE-KEEPS H1: the kill the referee's word, H2: a zone's death even when its first dead frame found no room)
     wildGhostEnd();
     // DEATHLOOP1: the health AND the cause. MAC-D3 put the heal first
@@ -13904,9 +13873,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const isPrivateersHold = wasInDungeon
         && px.x === getInt('Startup', 'StartCellX') && px.y === getInt('Startup', 'StartCellY');
       let kind, land = px;
-      // WILD1: a death in the open zone - the nearest town or temple OUTSIDE it, a dungeon's death too (its door is in
-      // the mountains, and the mountains' own towns are the next fight)
-      const wildSite = wildRise ? wildRiseSite(px, wasInDungeon, wildKilled) : null;   // AUDIT FOE-KEEPS E1: a foe's death rises inside the zone
+      // WILD1: a death in the open zone - the nearest freeport (wildRiseSite), a dungeon's death too
+      const wildSite = wildRise ? wildRiseSite(px) : null;
       if (wildSite) { land = wildSite.mapPixel; kind = wildSite.kind; }
       else if (wasInDungeon && !isPrivateersHold) kind = 'dungeon';   // the door out: the pixel already under the player
       else if (etherSea && inEther(px.x, px.y)) {
@@ -13978,9 +13946,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // ship's passage) teleported the pinned body away, its motor held at the far end until the owner's word lapsed. The
     // journey that follows the owner is the party's own (`besideAt`)
     if (typeof pick.besideAt !== 'function' && wagonRiders?.seated()) { tvSay(TRAVEL_VIEW_TEXT.rider); hudFade.clearFade(); return false; }
-    const wildTrip = wildTravelGate(pick.pixel, computed?.piecesCost ?? 0);   // WILD3: never into or out of the open zone; inside it, the fee and the wait
     // online the realm takes the fare from where I stand, before I leave and before my riders hear of it
-    const fare = wildTrip.ok && (await journeyFares.ask(pick, opts));
+    const fare = await journeyFares.ask(pick, opts);
     if (!fare) { hudFade.clearFade(); return false; }
     // HCC (AUDIT HCC H2): DaggerfallTravelPopUp.OnPreFastTravel [IL_a1d8] - the mod's ONE subscription for a
     // journey: the following team's pose is cached to ride along, or it waits at the departure with
@@ -14013,7 +13980,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // COIN, and only what is left may be paid with a letter of
       // credit - "Taverns only accept gold pieces".
       if (!partyArrival) journeyFares.pay(fare, computed);
-      wildTravelPaid(wildTrip);   // WILD3: the mountain road's fee, and its ten minutes begin
       // WA1: RaiseOnPreFastTravelEvent (DaggerfallTravelPopUp.cs:328) - after DeductFastTravelGold, before the teleport:
       // Warm Ashes' OnPreFastTravel reads the journey's ocean pixels and the ship toggle
       if (warmAshesOn()) warmAshesPreTravel({ oceanPixels: computed.oceanPixels ?? 0, travelShip: !!opts.travelShip });
@@ -15084,12 +15050,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // FB1020c STREETS-TAB (scenes/exteriorAutomapToggle.js travelTown): in a town the window holds its streets too, opening on the bay
     _travelMap = buildTravelMapWindow({ ...travelTown(), onTravel: (pick, opts, computed) => {
       if (TEST_GODMODE && staffPowers().god && pick?.pixel) { teleportTo(pick); return; }   // TESTBUILD: god mode - the map's journey is instant, from anywhere to anywhere
-      // HALL-HERE (the owner: "happens only when youre already on the dungeon and press begin journey on the pixel where
-      // you are"): a journey to the zone hall I already stand at is no journey - said, and nothing begun
-      if (pick?.pixel && !pick.coords) {
-        const at = playerTravelPixel();
-        if (at && at.x === pick.pixel.x && at.y === pick.pixel.y && wildHallAt(wildActiveNow(), at.x, at.y)) { townTalk.say('You are already there.'); setMidScreenText('You are already there.', 3); hudFade.clearFade(); return; }
-      }
       if (partyTravel?.propose(pick, opts, computed)) { hudFade.clearFade(); return; }   // PARTY-TRAVEL: "...the option for party members to ready up and travel together" - the leader's Begin with the party gathered asks them first (a walked trip is never a round: the session says no to it)
       if (opts?.playerControlled && beginAcceleratedTravel(pick, opts, { estimateMinutes: computed?.minutes ?? null })) return;   // AUDIT-TO1 L5: the popup's estimate rides along for the panel's ETA
       // AUDIT OW3 J2: a walked trip the OVERWORLD refused (no way by land, the peaks, the water, foes near) is refused -
@@ -15183,7 +15143,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     get travelOptions() { return travelOptions; },
     get travelView() { return travelView; },
     get veilRefused() { return veilRefused; },
-    get wildTravelGate() { return wildTravelGate; },   // PORTAL-BAY: the teleport's gate, asked at the pick and the step
     get modes() { return modes; }, get campToScene() { return campToScene; },   // PORTAL-BOOK: the landing at a kept door
   });
   const portalBook = createPortalBookHost({   // PORTAL-BOOK (scenes/portalBookHost.js): the Portal Book's window
@@ -15348,8 +15307,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     worldTimeNow: () => worldMinutes(),
     locationWorldRect: (summary) => {
       if (!summary?.pixel) return null;
-      // HALL-ARRIVE (the owner: "when i arrive at the Dungeon it shows this thats wrong" - the journey ran on at the door):
-      // a zone hall is no row of the map files (locationIndex -1) - its own spawned location is, in the index
+      // HALL-ARRIVE: a spawned place is no row of the map files (locationIndex -1) - its own spawned location is, in the
+      // index, so the journey ends at its door
       const spawned = (summary.locationIndex ?? summary.mapIndex ?? -1) < 0 ? (summary.loc ?? locationIndex.get(`${summary.pixel.x},${summary.pixel.y}`) ?? null) : null;
       const loc = spawned ?? maps.getLocation(summary.regionIndex, summary.locationIndex ?? summary.mapIndex);
       if (!loc) return null;
@@ -15638,13 +15597,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       waypointCtx: () => waypointCtx(),   // WAYPOINTS: who I am on a shared waypoint, and which kinds I can share
       travellers: () => travellerBook.live(Date.now()).filter((t) => !social?.inMyParty(social.accountOfPeer(t.id))).map((t) => ({ id: t.id, name: t.name, ...t.p, ship: isShipMark(t.p), kin: travellerKin({ friend: !!social?.isFriendPeer(t.id), gt: t.gt }, myGuildTag()), lv: t.lv ?? null })),   // OW-KIN / OW-WHO: who they are to me, and their Renown   // OWS1: one at sea drawn as a ship   // TV3: the region's travellers, as the view draws them - AUDIT DEEP T3-9: bar my party, whom the map already rings as theirs
       travellerHidden: (t) => wildHidesPlayer({ kin: t.kin, pixel: t }),   // WILD1: in or near the open zone only my party and my guild are seen (the map asks of each row)
-      wildMask: () => cyrodiilMask(),   // WILD1: the open zone's fog and red line (ui/wild/wildMapInk.js) - ZONE-OFFLINE (the owner: "the entire middle region should have the fire outline wrothgarian does"): Cyrodiil's on the map online and off; its rules (the halls, the giants, the drop) stay online's (wildMapMask)
-      wildDungeons: () => wildActiveNow(),
-      wildGiants: () => wildGiantMarks(),
-      zoneFirst: () => wildHere() && !!wildMapMask() && modes?.mode !== 'dungeon',   // ZONE-FIRST: V in the zone opens the zone map   // ZONE-GIANTS: the zone's eight giants where they walk
-      wildLocks: () => { const now = Date.now(), out = new Set(); for (const [h, u] of _wdunLocks) if (u > now && !(_wildMine?.dungeon === h && _wildMine.until > now)) out.add(h); return out.size ? out : null; },   // HALL-LOCK MARK
-      wildHallSummaries: () => wildHallSummaries(),   // PVPDUNGEONS: the halls as place rows - marked like every place, for everyone in the zone
-      wildCrows: () => (_wdunCrows.size ? new Set(_wdunCrows.keys()) : null),   // PVPDUNGEONS: crows over every hall a body lies in - the hub's word, everyone's deaths   // PVPDUNGEONS: crows over the hall a death lies in (mine; the room's other deaths need the relay)   // PVPDUNGEONS: the day's open halls, marked on the world map and the zone map
       wildRemains: () => wildRemainsMarks(),   // WILD1: where my remains lie, and for how long
       // WB1: THE OBLIVION GATE'S RING - a function for the party's reason (the countdown moves while the map stands
       // open); null offline and while no gate is marked, and both maps draw nothing
@@ -20571,29 +20523,23 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // closed or reloaded, by the session's leave (pagehide comes first there)
     whenPageHides(globalThis.document, () => { if (online) onlineCheckpoint(); }, realmSession);
   }
-  // ═══ WILD1: THE OPEN ZONE - THE WROTHGARIAN MOUNTAINS (bible/11-Multiplayer/Wild-Zone.md) ═════════════════════════
-  // The owner: "Wrothgarian mountains need to be turned into a open pvp zone". The law is in its own modules - the zone
-  // and its numbers (systems/wild/wildZone.js), what a death drops and keeps (systems/wild/wildDeath.js), the fights and a body's
-  // one piece (net/wild/wildFight.js), the room's remains as piles (net/wild/wildRemains.js); this block joins them to this
-  // scene's socket, bodies, pack and windows. THE FOUR HOSTS RULE: this host (the street, the fights and the remains in
-  // its pool) WIRED; worldModes.js (a building's pool, the remains) and dungeonContext.js (a dungeon's pool, its foes
-  // and piles four times and twice) WIRED; exterior.js, the offline fixed city, NOT WIRED on purpose - the zone is
-  // online's alone.
-  /** The zone's mask over the maps file - for the maps, online alone (offline the mountains are Daggerfall's own). */
-  const wildMapMask = () => (_onlineWorldSession() ? cyrodiilMask() : null);
-  /** Is a world-frame point (natives on x and z) in the zone - or, `near`, within its band? */
+  // ═══ THE OPEN ZONE (bible/11-Multiplayer/Wild-Zone.md): the Eltheric Ocean past Veilhaven's peace ═══════════════════
+  // The law is in its own modules - the zone and its numbers (systems/wild/wildZone.js, systems/wild/etherWild.js), what a
+  // death drops and keeps (systems/wild/wildDeath.js), the fights and a body's one piece (net/wild/wildFight.js), the
+  // room's remains as piles (net/wild/wildRemains.js); this block joins them to this scene's socket, bodies, pack and
+  // windows. worldModes.js (a building's pool) and dungeonContext.js (a dungeon's foes and piles) are wired too; the
+  // offline fixed city is not - the zone is online's alone.
+  /** Is a world-frame point (natives on x and z) in the zone - or, `near`, anywhere on the sea past the Veil? */
   const wildAtWire = (p, near = false) => {
-    const m = cyrodiilMask();
-    if (!p) return false;
+    if (!p || !etherSea) return false;
     const px = worldCoordToMapPixel(p[0], p[2]);
-    if (etherSea && (near ? inEther(px.x, px.y) : etherWildRingAt(px.x, px.y) > 0)) return true;   // ETHER-WILD: the open sea - and, near it, the whole sea past the Veil
-    return !!m && (near ? wildNear(m, px.x, px.y) : wildInside(m, px.x, px.y));
+    return near ? inEther(px.x, px.y) : etherWildRingAt(px.x, px.y) > 0;
   };
   const wildOutdoors = () => (modes?.mode ?? 'exterior') === 'exterior';
   /** A region mark's place (its px/py and 256ths) as a world-frame point. */
   /** May I fight in the zone now: a relay that carries it, standing in the zone, outdoors (the fights are the open
    *  country's - a building's and a dungeon's foes are the zone's danger there), alive. */
-  // ── PVPDUNGEONS: THE ZONE'S OWN HALLS (systems/wild/wildDungeons.js picks them; the hub keeps them - net/wild/wildLaw.js) ──
+  // ── THE VAULTS OF THE DEEP (systems/sea/seaVaults.js picks them; the hub keeps them - net/wild/wildLaw.js) ──
   // The day is the RELAY's (`st`), so every client stands the same halls; the hour's lock, who is inside, the empty hall's
   // reset and the crows are the hub's word. With no hub to ask (an older relay, a lost socket) the day falls back to this
   // machine's clock and the lock to this session's own memory - the halls still stand, the rules still hold for me.
@@ -20610,200 +20556,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     session: realmSession, checkpoint: onlineCheckpoint, wallet: realmWallet, region: _questRegionIndex,   // SEA-BOUNTY: the record's gold acts (the character the sea's host's own)
     cell: () => online, foe: (id) => wildIsStranger(id, online?.drawable?.()?.find((d) => d.id === id)?.gt),   // SHIP-PVP: my cell's socket (a peer's name its own), a stranger captain
   });
-  const _giantsDown = new Map();  // ZONE-GIANTS: giant -> when it walks again (this machine's clock)
-  const _giantsStood = new Map(); // ZONE-GIANTS: giant -> { foe, promise } - the one stood here
-  let _giantsAt = 0;
-  const _giantHeight = zoneHalls.heightAt;   // GIANT-FIELDS: the low ground's test - AUDIT WW F4: the continent's, never the land switch's
-  /** GIANT-FIELDS: where on the ground a giant at scene point `at` stands - the flattest open spot within 160 m, never on a
-   *  peak or a slope: each candidate's ground read at its four sides four metres out (the steepest step its slope), and
-   *  one standing higher than the ring round it marked down (a crest). Null when no spot is flat enough. */
-  const giantFieldSpot = (at) => {
-    let best = null, bestScore = Infinity;
-    for (let r = 0; r <= 160; r += 20) {
-      const n = r === 0 ? 1 : Math.max(6, Math.round(r / 10));
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2, x = at[0] + Math.cos(a) * r, z = at[2] + Math.sin(a) * r;
-        const h = heightAt(x, z);
-        if (!Number.isFinite(h)) continue;
-        let slope = 0, ring = 0, m = 0;
-        for (const [dx, dz] of [[4, 0], [-4, 0], [0, 4], [0, -4]]) { const q = heightAt(x + dx, z + dz); if (Number.isFinite(q)) slope = Math.max(slope, Math.abs(q - h)); }
-        for (let k = 0; k < 8; k++) { const b = (k / 8) * Math.PI * 2, q = heightAt(x + Math.cos(b) * 30, z + Math.sin(b) * 30); if (Number.isFinite(q)) { ring += q; m++; } }
-        const crest = m ? Math.max(0, h - ring / m) : 0;
-        if (slope > 1.6 || crest > 4 || giantGroundBlocked(collider, x, h, z)) continue;   // a slope steeper than ~22 degrees, or a rise over its surroundings - RPT1026-MISC GIANT-ROCK: or a rock where it would stand
-        { const c = state.worldCoords([x, h, z]), w = worldCoordToMapPixel(c.x, c.z); if (tvWater(w.x, w.y)) continue; const zm = wildMapMask(); if (zm && !wildInside(zm, w.x, w.y)) continue; }   // never in the water; GIANT-LEASH: never outside the zone
-        const score = slope * 4 + crest * 2 + r * 0.02;
-        if (score < bestScore) { bestScore = score; best = [x, h, z]; }
-      }
-      if (best && bestScore < 1.5) break;   // flat enough near its place: no need to look farther
-    }
-    return best;
-  };
-  /** ZONE-GIANTS: the eight giants' walks now (the relay's clock), the dead left out. */
-  const wildGiantsNow = () => {
-    const mask = wildMapMask();
-    if (!mask) return [];
-    const now = Date.now();
-    return wildGiantsAt(mask, zoneHalls.free, now + _wdunSkew, (g) => (_giantsDown.get(g) ?? 0) > now, _giantHeight);
-  };
-  // GIANT-FALL (2026-10-08, the owner: "when a giant dies players in the zone get a screen shake and a message popup
-  // which they have to click away when not in a fight that a giant has fallen. Then the giant skull is crossed"): the
-  // ground shakes for everyone in the zone; the notice is a Plus box to click away - held while I am in a fight and shown
-  // the moment it ends; and the giant's skull stays on the map, crossed out, where it fell until it walks again.
-  const _giantFalls = new Map();   // giant -> { x, y, said } - where it fell (map pixels), once its fall was told here
-  let _giantNotice = [];           // notices held while I fight
-  const giantFallPlace = (g) => {
-    const mask = wildMapMask();
-    const until = _giantsDown.get(g) ?? Date.now();
-    const at = until - WILD_GIANT_RESPAWN_MS + _wdunSkew;
-    return mask ? (wildGiantsAt(mask, zoneHalls.free, at, () => false, _giantHeight).find((q) => q.g === g) ?? null) : null;
-  };
-  const giantFell = (g, where = null) => {
-    if (_giantFalls.get(g)?.said) return;
-    const p = where ?? giantFallPlace(g);
-    _giantFalls.set(g, { x: p?.x ?? null, y: p?.y ?? null, ring: p?.ring ?? Math.floor(g / 2) + 1, said: true });
-    if (!wildHere()) return;   // the zone's own news - told to those in it
-    for (let k = 0; k < 6; k++) setTimeout(() => { try { betterAmbience.weaponKick(k === 0 ? 6 : 3.5 - k * 0.5); } catch { /* no shaker */ } }, k * 220);
-    const ring = p?.ring ?? Math.floor(g / 2) + 1;
-    _giantNotice.push(['A Greater Giant has fallen!', `${wildRingName(ring)} trembles as it hits the ground.`, 'It will rise again in half an hour.']);
-    townTalk.say(`A Greater Giant has fallen in ${wildRingName(ring)}.`);
-  };
-  /** GIANT-FALL: the held notices, one box at a time, once no foe is near and no box stands. */
-  const giantNoticeFrame = () => {
-    if (!_giantNotice.length || playerEntity.health <= 0) return;
-    const fighting = duelEnemyNear() || areEnemiesNearby((modes?.mode ?? 'exterior') === 'exterior' ? [...exteriorFoes.foes, ...cityGuards.guards] : (modes?.insideFoes?.() ?? [])) || wildFight.inFight?.();
-    if (fighting || townTalk.overlay) return;
-    const rows = _giantNotice.shift();
-    townTalk.showOverlay(new DecisionBoxWindow({ rows, ok: true }));
-  };
-  /** ZONE-GIANTS: the giants for the maps - a giant stood in my world at its body's own place, the rest on their walk. */
-  const wildGiantMarks = () => {
-    if (!wildMapMask()) return [];
-    const now = Date.now();
-    const fallen = [];
-    for (const [g, f] of _giantFalls) {
-      if (!((_giantsDown.get(g) ?? 0) > now)) { _giantFalls.delete(g); continue; }   // up again: its walk comes back
-      if (f.x != null) fallen.push({ g, ring: f.ring, x: f.x, y: f.y, dead: true });
-    }
-    return [...fallen, ...wildGiantsNow().map((gi) => {
-      const st = _giantsStood.get(gi.g)?.foe ?? exteriorFoes.foes.find((f) => f?.puppet && !f.dead && f.entity?.zoneGiant === gi.g);   // GREATER-GIANT: someone else's, where its body stands
-      const feet = st && !(st.entity?.health <= 0) ? (st.ai?.feet ?? st.feet) : null;
-      if (feet) { const w = campToWire(feet); return { ...gi, x: w[0] / 32768, y: 500 - w[2] / 32768, here: true }; }
-      return gi;
-    })];
-  };
-  // GIANT-RETREAT (2026-10-08, the owner: "when players try to leash out the giants out of the zone into the non zone area
-  // make the giant leash back 200m into the zone, as soon as the player steps out of the zone"): the moment I step out of
-  // the zone, every giant stood here drops me and walks back GIANT_RETREAT_M into the zone (its own walk, by the motor's
-  // run - EnemyMotor.flee steered at its goal each frame), and only then is a foe again. Still outside when it gets there
-  // and it comes for the border, it turns back again - the border's wall holds it meanwhile.
-  // HALL-ARRIVE2 (2026-10-08, the owner: "sometimes this still happens make sure this can never happen to appear this
-  // travel bar up there"): A WATCH ON EVERY JOURNEY TO A ZONE HALL, whichever door began it (the map's Begin journey, the
-  // Overworld's plate, a resume, a party's walk) - the moment I stand at its door (its pixel, inside its ground grown by
-  // HALL_ARRIVE_M) or go down into it, the journey is over: the bar closed, the clock back to one, said once.
-  const HALL_ARRIVE_M = 40;
-  const hallArrivalWatch = () => {
-    const st = travelOptions?.state;
-    if (!st || !travelOptions.isTravelActive) return;
-    const summary = st.route?.summary ?? st.destinationSummary ?? null;
-    const named = /\((\d{1,3}),(\d{1,3})\)\s*$/.exec(String(st.route?.name ?? st.destinationName ?? summary?.name ?? ''));
-    const px = summary?.pixel?.x ?? (named ? Number(named[1]) : null), py = summary?.pixel?.y ?? (named ? Number(named[2]) : null);
-    if (px == null || py == null) return;
-    const hallLoc = summary?.loc?.wildHall ? summary.loc : (wildHallAt(wildActiveNow(), px, py) ? locationIndex.get(`${px},${py}`) : null);
-    if (!hallLoc?.wildHall) return;
-    let there = (modes?.mode ?? 'exterior') === 'dungeon';
-    if (!there) {
-      const at = playerTravelPixel();
-      if (at && at.x === px && at.y === py) {
-        const r = locationWorldRect(hallLoc, px, py), n = state.worldCoords(player.feetAt()), g = HALL_ARRIVE_M * 40;   // native units: 40 a metre
-        there = ![r?.minX, r?.maxX, r?.minZ, r?.maxZ].every(Number.isFinite) || (n.x >= r.minX - g && n.x <= r.maxX + g && n.z >= r.minZ - g && n.z <= r.maxZ + g);   // no ground to read: its pixel is its door
-      }
-    }
-    if (!there) return;
-    travelOptions.interruptTravel?.();
-    travelOptions.clearTravelDestination();
-    townTalk.say('You have arrived.');
-  };
-  /** GREATER-GIANT (the owner: "Name the giant Greater Giant which spawns 10 normal gants when half health"): its call -
-   *  GREATER_GIANT_CALL giants stood in a ring about it, 10 to 18 m out, each on the zone's own ground (never past its
-   *  border), ordinary (never an elite, never a champion) and on the fight at once; the ground shakes and it is said. */
-  const greaterGiantCall = (f, mask) => {
-    const c = f.ai.feet;
-    let stood = 0;
-    for (let k = 0; k < GREATER_GIANT_CALL * 2 && stood < GREATER_GIANT_CALL; k++) {
-      const a = (k / GREATER_GIANT_CALL) * Math.PI * 2 + (k >= GREATER_GIANT_CALL ? 0.3 : 0), r = 10 + ((k * 7) % 9);
-      const x = c[0] + Math.cos(a) * r, z = c[2] + Math.sin(a) * r, h = heightAt(x, z);
-      if (!Number.isFinite(h)) continue;
-      const [mx, my] = giantMapAt([x, h, z]);
-      if (!wildInside(mask, mx, my) || giantGroundBlocked(collider, x, h, z)) continue;   // RPT1026-MISC GIANT-ROCK: nor one of its call inside a rock
-      stood++;
-      exteriorFoes.spawnFoe(WILD_GIANT, [x, h, z], { yaw: Math.atan2(c[0] - x, c[2] - z), eliteFoe: false, champion: null, transient: true })
-        .then((g) => { if (g) { g.ai.target = f.ai.target ?? g.ai.target; g.ai.makeHostileToPlayer?.(undefined, g.ai.feet); } })
-        .catch(() => {});
-    }
-    try { betterAmbience.weaponKick(5); } catch { /* no shaker */ }
-    const line = 'The Greater Giant bellows, and the giants of the mountains answer its call!';
-    setMidScreenText(line, 4); townTalk.say(line);
-  };
-  const giantMapAt = (p) => { const w = campToWire(p); return [w[0] / 32768, 500 - w[2] / 32768]; };
-  /** GIANT-LEASH: each frame the zone keeps its giants in, and walks them back when I leave (scenes/giantLeash.js). */
-  const giantLeashFrame = () => {
-    const mask = _giantsStood.size ? wildMapMask() : null;
-    if (!mask) return;
-    const meOut = playerSpawned && (modes?.mode ?? 'exterior') === 'exterior' && (() => { const [mx, my] = giantMapAt(player.feetAt()); return !wildInside(mask, mx, my); })();
-    giantLeashStep(_giantsStood.values(), { mask, now: Date.now(), meOut, mapAt: giantMapAt, call: greaterGiantCall, goal: (m, feet) => giantRetreatGoal(m, feet, giantMapAt, heightAt) });
-  };
-  /** ZONE-GIANTS: each half second outdoors in the zone - a giant whose walk has come near me stands on the ground at its
-   *  place (by the party's roller, as a wanderer is - its puppet for the rest); a stood one that fell is told to the hub,
-   *  down for everyone; one the pool let go is free to stand again. */
-  const wildGiantsFrame = () => {
-    const now = Date.now();
-    if (now - _giantsAt < 500) return;
-    _giantsAt = now;
-    for (const [g, u] of _giantsDown) if (u <= now) _giantsDown.delete(g);
-    for (const [g, s] of [..._giantsStood]) {
-      const f = s.foe;
-      if (!f) { if (s.at && now - s.at > 15_000) _giantsStood.delete(g); continue; }   // a stand that never came
-      if (f.entity?.health <= 0) {
-        _giantsStood.delete(g);
-        _giantsDown.set(g, now + WILD_GIANT_RESPAWN_MS);
-        { const feetF = f.ai?.feet ?? f.feet; const w = feetF ? campToWire(feetF) : null; giantFell(g, w ? { x: w[0] / 32768, y: 500 - w[2] / 32768, ring: Math.floor(g / 2) + 1 } : null); }   // GIANT-FALL: where its body lies
-        const link = socialLink();
-        if (link?.wdunGiantsOk && link.status === 'open') link.sendWdun({ k: 'gk', g });
-        continue;
-      }
-      if (!exteriorFoes.foes.includes(f)) _giantsStood.delete(g);   // let go (far behind me): it walks on, on its path
-    }
-    if (!wildOutdoors() || !wildHere() || playerEntity.health <= 0 || modes?.mode !== 'exterior') return;
-    // GREATER-GIANT ONE-FOR-ALL (the owner: "everyone in the zone should see the same"): ONE copy of each giant for
-    // everyone near it - party or stranger. A giant already streamed to me (a puppet with its `gg`) is someone's: never
-    // stood twice. One handed to me as an heir is mine now (adopted below). Of the players near its place, the lowest
-    // id stands it - every client asks the same question of the same peers, so one answers yes.
-    const pool = exteriorFoes.foes;
-    for (const f of pool) {
-      const g = f?.entity?.zoneGiant;
-      if (!Number.isInteger(g) || f.puppet || f.dead || _giantsStood.get(g)?.foe === f) continue;
-      _giantsStood.set(g, { foe: f, at: now, inside: null });   // handed to me: its leash, its call and its death are mine
-    }
-    const feet = player.feetAt();
-    const peers = peersNear() ?? [];
-    for (const gi of wildGiantsNow()) {
-      if (_giantsStood.has(gi.g)) continue;
-      if (pool.some((f) => f?.puppet && !f.dead && f.entity?.zoneGiant === gi.g)) continue;   // someone else's - I see theirs
-      const near = tvSceneOf(gi.x * 32768, (500 - gi.y) * 32768, 0);
-      if (!near || !Number.isFinite(near[1])) continue;
-      if (Math.hypot(near[0] - feet[0], near[2] - feet[2]) > WILD_GIANT_STAND_M) continue;
-      const me = String(online?.id ?? '');
-      if (me && peers.some((p) => p?.id != null && String(p.id) < me && Array.isArray(p.feet) && Math.hypot(p.feet[0] - near[0], p.feet[2] - near[2]) <= WILD_GIANT_STAND_M + 150)) continue;   // a lower id is as near: theirs
-      const at = giantFieldSpot(near);   // GIANT-FIELDS: on open, flat ground - never a peak or a slope
-      if (!at) continue;
-      const rec = { foe: null, at: now };
-      _giantsStood.set(gi.g, rec);
-      exteriorFoes.spawnFoe(WILD_GIANT, [at[0], at[1], at[2]], { yaw: Math.atan2(feet[0] - at[0], feet[2] - at[2]), zoneGiant: gi.g, transient: true })
-        .then((f) => { if (f) rec.foe = f; else _giantsStood.delete(gi.g); })
-        .catch(() => { _giantsStood.delete(gi.g); });
-    }
-  };
-  /** The hub's word on the halls. */
+  /** The hub's word on the vaults. */
   const wdunWord = (w) => {
     const now = Date.now();
     seaVentures.hubWord(w);   // SEA-EVENTS: the treasure fleets scattered
@@ -20812,13 +20565,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       if (Number.isFinite(w.now)) _wdunSkew = w.now - now;
       _wdunLocks.clear(); for (const [h, left] of w.locks) _wdunLocks.set(h, now + left);
       _wdunCrows.clear(); for (const [h, left] of w.crows) _wdunCrows.set(h, now + left);
-      _giantsDown.clear(); for (const [g, left] of w.giants ?? []) _giantsDown.set(g, now + left);   // ZONE-GIANTS
-      return;
-    }
-    if (w.k === 'gd') {   // ZONE-GIANTS
-      const before = new Set(_giantsDown.keys());
-      _giantsDown.clear(); for (const [g, left] of w.giants) _giantsDown.set(g, now + left);
-      for (const g of _giantsDown.keys()) if (!before.has(g)) giantFell(g);   // GIANT-FALL: a giant down that was not
       return;
     }
     if (w.k === 'cr') {
@@ -20832,23 +20578,18 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (w.k === 'lk') { _wdunLocks.set(w.h, now + w.left); return; }
     if ((w.k === 'ok' || w.k === 'no') && _wdunWait?.h === w.h) { const d = _wdunWait.done; _wdunWait = null; d(w); }
   };
-  // CROW-NEWS (2026-10-08, the owner: "Players should get a message about the crows when a player dies"): crows gathering
-  // over a hall are told to everyone in the zone - its name and its tier, on the screen and in the chat. My own death
+  // CROW-NEWS: crows gathering over a vault are told to everyone in the zone, on the screen and in the chat. My own death
   // there is not news to me (the death screen said it).
   const crowsSay = (h) => {
-    const sea = seaVentures.crowLine(h);   // SEA-VAULTS: a vault of the deep's crows - told at sea, a hall's in the mountains
-    if (!wildHere() || !!sea !== (wildZoneKind() === ETHER_KIND)) return;
+    const line = seaVentures.crowLine(h);   // SEA-VAULTS: a vault of the deep's crows, told at sea
+    if (!line || !wildHere()) return;
     if (_wildMine?.dungeon === h && Date.now() - (_wildMine.until - WILD_REMAINS_MS) < 30_000) return;
-    const [x, y] = h.split(',').map(Number);
-    const hall = wildHallAt(wildActiveNow(), x, y);
-    const name = locationIndex.get(h)?.name ?? 'an elite hall';
-    const line = sea ?? `Crows gather over ${name}${hall ? ` in ${wildRingName(hall.ring)}` : ''}. Someone has fallen there.`;
     setMidScreenText(line, 5);
     townTalk.say(line);
     _wildLineHold = { line, until: Date.now() + WILD_LINE_HOLD_MS };   // WILD-LINE-HOLD: real seconds, whatever the journey's pace
   };
-  /** Each frame: the hub's word wired to the social link (a new link, or the old one back, says hello again), the
-   *  heartbeat while I stand in a hall, and the halls of a day gone taken off the map. */
+  /** Each frame: the hub's word wired to the social link (a new link, or the old one back, says hello again), and the
+   *  heartbeat while I stand in a vault. */
   const wdunFrame = () => {
     const link = socialLink(), now = Date.now();
     if (link !== _wdunLink) { _wdunLink = link; _wdunHiAt = 0; if (link) link.onWdun = (w) => wdunWord(w); }
@@ -20857,52 +20598,17 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     else if (!_wdunHiAt || now - _wdunHiAt > 10 * 60_000) { if (link.sendWdun({ k: 'hi' })) _wdunHiAt = now; }
     if (_wdunInside && open && now - _wdunInside.hereAt >= WDUN_HERE_MS) { link.sendWdun({ k: 'here', h: _wdunInside.h }); _wdunInside.hereAt = now; }
     for (const [h, u] of _wdunCrows) if (u <= now) _wdunCrows.delete(h);
-    wildHallsRoll();
   };
-  /** The day's halls `[{ x, y, ring, key }]` (null where there is no zone) - over the session's mask (BOOT-TDZ2: the
-   *  picks themselves, zoneHalls.activeOf, are built above the pixel builder that stands them). */
-  const wildActiveNow = () => zoneHalls.activeOf(wildMapMask());
-  let _wildHallsDay = null;
-  /** A day gone: its halls leave the index (the one I stand in stays until I leave it). */
-  const wildHallsRoll = () => {
-    const day = wildMapMask() ? wdunDayNow() : null;
-    if (day == null || day === _wildHallsDay) return;
-    _wildHallsDay = day;
-    for (const key of [...zoneHalls.keys]) if (locationIndex.get(key)?.wildHallDay !== day && !_insideSpawn(key)) { locationIndex.delete(key); zoneHalls.keys.delete(key); _locIndexGen += 1; }
-  };
-  /** The hall on this pixel today, or null - stood over the session's mask (BOOT-TDZ2: zoneHalls.standOf, above the pixel
-   *  builder that asks it first). */
-  const wildHallStand = (px, py) => zoneHalls.standOf(wildMapMask(), px, py);
-  /** The halls as the maps' own place rows (ui/heldMap.js marks them as it marks every place - a door in the map's
-   *  ink, seen by everyone in the zone, explored or not). */
-  const wildHallSummaries = () => (wildActiveNow() ?? []).map((h) => {
-    const loc = wildHallStand(h.x, h.y);
-    const lt = loc?.mapTableData?.locationType;
-    return {
-      id: spawnedHallMapId(h.x, h.y), pixel: { x: h.x, y: h.y }, mapID: spawnedHallMapId(h.x, h.y), mapId: spawnedHallMapId(h.x, h.y), regionIndex: loc?.regionIndex ?? WILD_REGION, mapIndex: -1,   // WW-C2: a world pixel - its own `pixel`, its id the hall's room's (never a Bay pixel's `y * 1000 + x`)
-      locationType: lt === LOCATION_TYPES.DungeonLabyrinth || lt === LOCATION_TYPES.DungeonRuin ? lt : LOCATION_TYPES.DungeonKeep,
-      dungeonType: loc?.mapTableData?.dungeonType ?? 0,
-      wildHall: { ring: h.ring, key: h.key, name: loc?.name ?? `Elite hall (${h.x},${h.y})`, crows: _wdunCrows.has(h.key) },
-    };
-  });
-  const wildHallHere = () => { const a = wildActiveNow(), p = playerTravelPixel(); return seaVentures.vaultHere() ?? (a && p ? wildHallAt(a, p.x, p.y) : null); };   // SEA-VAULTS: a vault of the deep is a hall of its own
+  const wildHallHere = () => seaVentures.vaultHere();   // SEA-VAULTS: a vault of the deep keeps a hall's door
   const wildDungeonIsOpenHere = () => !!wildHallHere();
   const wdKey = () => { const p = playerTravelPixel(); return seaVentures.vaultHere()?.key ?? `${p.x},${p.y}`; };   // SEA-VAULTS: a vault of the deep's own key (a death after a load, which ran no gate)
-  /** May I go down into the dungeon at this door. In the zone only the day's halls open, and the hub says whether my
-   *  hour's lock still holds (lifted while my own remains lie inside); with no hub, this session's own lock. */
+  /** May I go down into the dungeon at this door. A vault of the deep keeps a hall's door: the hub says whether my hour's
+   *  lock still holds (lifted while my own remains lie inside); with no hub, this session's own lock. Every other ruin
+   *  is open. God mode keeps the lock too, so a vault is marked as entered. */
   const wildDungeonGate = async (hit, fromLoad = false) => {
-    const mask = wildMapMask();
-    if (!mask || fromLoad) return true;
-    const p = playerTravelPixel();
-    if ((!wildInside(mask, p.x, p.y) && !seaVentures.vaultHere()) || hit?.dfLocation?.capital) return true;   // SEA-VAULTS: past the Veil a vault keeps a hall's door; every other ruin is open; WW7-4: a capital's castle is no ruin - the White-Gold Tower's halls open in the zone
+    if (fromLoad) return true;
     const hall = wildHallHere();
-    // TESTBUILD: god mode walks into a sealed door - but a HALL keeps its hour's lock for god mode too (HALL-LOCK, the
-    // owner: "i can still leave and reenter the dungeon as much as i want in the zone" - god mode skipped the whole gate,
-    // so no hall was ever marked as entered, and nothing locked behind it)
-    if (!hall) {
-      if (TEST_GODMODE && staffPowers().god) return true;
-      townTalk.say('The way in is sealed. Only the halls marked on the map are open today.'); return false;
-    }
+    if (!hall) return true;
     const lockSay = (left) => setMidScreenText(`You cannot enter this hall again for ${Math.max(1, Math.ceil(left / 60000))} minute${Math.ceil(left / 60000) === 1 ? '' : 's'}.`, 4);
     // HALL-LOCK: this machine's own memory of the lock answers first - a hub that never heard my way out (a word lost on
     // a closed socket) must not open the door again
@@ -20948,9 +20654,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (wildKin({ party: !!social?.isPartyPeer(peerId) || _wildTruce.holds(peerId, Date.now()), duel: duelMgr.live && duelMgr.opponent === peerId, guilds: [myGuildTag(), online?.guildTagOf?.(peerId) ?? null] })) return false;
     return pvpFlag.fair(peerId) && (modes?.mode === 'dungeon' || (wildAtWire(duelWorldOf(peerId)) && !peaceFor(settledAt(duelWorldOf(peerId), locationIndex), pvpFlag.skullOf(peerId) === 'red'))) && streetsStrike(zoneSafe(), pvpFlag.skullOf(peerId) === 'red');   // PVP-SAFE-HIT: from the streets a villain alone - PVP-FLAG: my flag up - ZONE-SAFE: never a body in a settlement's streets - AUDIT FB1018 L3-5: in a dungeon a peer's pose is the dungeon's own frame - the place is the zone (wildCan's wildHere, the door's pixel), and the room is that place's
   };
-  /** PARTY-TRUCE: the row a party's walk asks with when it ends in the zone or at its edge - the walk is the one door
-   *  into it no journey's gate asks (wildJourney: "The Overworld map's journeys are walked, never asked"). */
-  const wildWalkRow = (x, y) => { const m = wildMask(); return !online?.wildOk ? null : etherSea && etherWildRingAt(x, y) > 0 ? zoneWord('walkInto', ETHER_KIND) : m && wildNear(m, x, y) ? WILD_TEXT.walkInto : null; };   // wildNear: inside, or within its band - AUDIT SEA VENTURES C3: and the open sea past Veilhaven's peace
+  /** PARTY-TRUCE: the row a party's walk asks with when it ends on the open sea past Veilhaven's peace - the walk is a
+   *  door into the zone no teleport's gate asks. */
+  const wildWalkRow = (x, y) => (online?.wildOk && etherSea && etherWildRingAt(x, y) > 0 ? zoneWord('walkInto', ETHER_KIND) : null);
   /** The fair players' bodies in this scene (peersNear's { id, feet, height }). */
   const wildBodiesNow = () => {
     if (!wildCan(true)) return NO_BODIES;
@@ -21037,7 +20743,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (!_wildVit) { _wildHud?.hide(); return; }
     _wildHud ??= createSiegeHud(document);
     const f = _wildVit.foe, name = f ? (peerName(f.id) ?? 'another player') : '';
-    _wildHud.update({ bar: [WILD_NAME, f ? `${name}: ${f.hp} / ${f.max}` : ''], sides: '', self: [], works: '', arms: null, card: null });   // SHARED-HEALTH: my own is my health bar
+    _wildHud.update({ bar: [zoneName(ETHER_KIND), f ? `${name}: ${f.hp} / ${f.max}` : ''], sides: '', self: [], works: '', arms: null, card: null });   // SHARED-HEALTH: my own is my health bar
   };
   const wildHudFrame = () => { if (_wildVit && (Date.now() - _wildVit.at > WILD_REF.mendMs || !wildHere())) { _wildVit = null; wildHudSay(); } };
   /** A BLOW OR A CAST LANDED (`wref` `hp`): the HUD's vitality; a blow of mine - the HUD's number (HN1's seam), and for a
@@ -21272,16 +20978,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     _wildGhost = false;
     if (online?.room) { online.leave(); exteriorFoes.clearPuppets(); modes?.clearOwnPuppets?.(); _foesRoom = null; }
   };
-  /** THE RISE (the owner: "when the players respawns in a town near the zone the cart comes with him"): a kill's at the
-   *  nearest town or temple OUTSIDE the zone; AUDIT FOE-KEEPS E1 (the owner: "Rise inside the zone"): a foe's, which drops
-   *  nothing, inside it in the ring it fell in - never the zone's free way out (wildDeath.js wildRisePicks). */
-  const wildRiseSite = (px, inDungeon = false, kill = true) => {
-    if (etherSea && inEther(px.x, px.y)) return etherRiseSite(px.x, px.y);   // ETHER-WILD: the nearest freeport (AUDIT CAPTAIN'S SEA P4's), an isle's ruin's death too - the sea has no outside near enough
-    // PVPDUNGEONS (the owner: "Dying in a dungeon respawns you in city near the dungeon"): a death in a hall rises in the
-    // town nearest the hall - in the mountains too - so the way back to the remains is a run, not a journey
-    for (const pick of wildRisePicks(cyrodiilMask(), px, { inDungeon, kill })) { const at = nearestTownOf(px, pick); if (at) return at; }   // AUDIT TESA II P3/Z3: the world's towns (scenes/tamrielPlacesHost.js nearestTownOf) - Cyrodiil's own, in the ring and in the zone, where MAPS.BSA's rows alone put every rise at a Bay town 900 pixels and more away
-    return null;
-  };
+  /** THE RISE of a death on the open sea - an isle's ruin's too: the nearest freeport (AUDIT CAPTAIN'S SEA P4), the sea
+   *  having no outside near enough. Null anywhere else: the usual death's rise. */
+  const wildRiseSite = (px) => (etherSea && inEther(px.x, px.y) ? etherRiseSite(px.x, px.y) : null);
   /** "make sure it doesnt stuck the player when he spawns and other players": stood clear of every other body here and
    *  facing open ground for the team that follows (wildDeath.js wildSpawnSpot) - after the arrival, before the team
    *  is placed behind the player. */
@@ -21311,17 +21010,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** Every frame (onlineFrame, the dead's too): the zone under my feet and its crossing said, the fights' clocks, my
    *  victims' bodies, the room's remains in this host's pool, my remains' time. */
   const wildFrame = () => {
-    setWildMask(cyrodiilMask());   // WW-C2: Cyrodiil's, kept while the picture stands (built again when the trace or the fit moves)
     try { wdunFrame(); } catch (e) { console.warn('[wdun]', e?.message ?? e); }   // PVPDUNGEONS: the hub's word, the heartbeat, the day's halls
     const seaRing = _onlineWorldSession() && !!online?.wildOk && etherSea && playerSpawned ? etherWildRingAt(playerTravelPixel()?.x, playerTravelPixel()?.y) : 0;   // ETHER-WILD: the sea past Veilhaven's peace, its band the ring
-    const here = seaRing > 0 || (_onlineWorldSession() && !!online?.wildOk && playerSpawned && (() => { const px = playerTravelPixel(); return !!px && wildRingAt(px.x, px.y) > 0; })());   // WW-C2: Cyrodiil's mask (the Wrothgarian cut retired)
+    const here = seaRing > 0;
     if (_wildTruce.frame(social?.partyPeers?.() ?? new Set(), Date.now()).length && here) townTalk.say(zoneWord('truce'));   // PARTY-TRUCE
     wildGrace.frame(here);   // ZONE-GRACE: my safe passage run out, said - out of the zone, forgotten (AUDIT PVP-EASE L3-7)
     if (playerEntity.health > 0 && !modes?.deathUp?.()) {
       // WILD2: the ring under my feet (a building's or a dungeon's: its door's pixel) - 1 the outer, 4 the heart
-      let ring = 0;
-      if (here) { const px = playerTravelPixel(); ring = seaRing || wildRingAt(px.x, px.y) || WILD_RINGS; }
-      setWildHere(here, ring, seaRing ? ETHER_KIND : undefined);   // ETHER-WILD: the ground, for the zone's words
+      const ring = seaRing;
+      setWildHere(here, ring, ETHER_KIND);   // ETHER-WILD: the ground, for the zone's words
       if ((here && wildZoneKind()) !== _wildWas) {   // ETHER-WILD: the kind stood in (false outside) - the words of the ground left
         const left = _wildWas;
         _wildWas = here && wildZoneKind();
@@ -21345,12 +21042,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       if (Date.now() > _wildLineHold.until) _wildLineHold = null;
       else if (!_wildMidText.text) setMidScreenText(_wildLineHold.line);
     }
-    setPaceZoneCap(wildHere() && wildZoneKind() !== ETHER_KIND ? WILD_PACE_CAP : null);   // WILD3: "max 20x in the wilds and 40x on the roads" - ETHER-WILD: never at sea, whose leagues are its own price
     wildStrangersFrame();
-    try { wildGiantsFrame(); } catch (e) { console.warn('[giants]', e?.message ?? e); }   // ZONE-GIANTS
-    try { giantLeashFrame(); } catch (e) { console.warn('[giants] leash', e?.message ?? e); }   // GIANT-LEASH
-    try { hallArrivalWatch(); } catch (e) { console.warn('[halls] arrival', e?.message ?? e); }   // HALL-ARRIVE2
-    try { giantNoticeFrame(); } catch (e) { console.warn('[giants] notice', e?.message ?? e); }   // GIANT-FALL
     wildFight.tick();
     for (const peer of [..._wildBodies.keys()]) if (!wildFight.body(peer)) wildBodyGone(peer);
     online?.setWildZone?.(wildCan() ? 1 : wildCan(true) ? 2 : 0, playerEntity.health <= 0, zoneEdgeSee(wildHere(), player.pos, Date.now()));   // INT9: my word on the zone, for its referee - standing in it, alive, where it fights (AUDIT FOE-KEEPS E2: and left dying, its kill credit)
@@ -21428,13 +21120,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     tickBar();
     say('You will be free in 5 minutes. Cancel with the bar or /unstuck cancel.');
   };
-  /** PVPUNSTUCK (the owner: "3 m forward wont help, to the next town will"): outdoors, /unstuck is the walk to the nearest town -
-   *  the zone's own towns too - arrived at like the guild's teleport but never asked of the zone's travel law. */
+  /** PVPUNSTUCK (the owner: "3 m forward wont help, to the next town will"): outdoors, /unstuck is the walk to the nearest
+   *  town, arrived at like the guild's teleport. Past the Veil the nearest freeport, never a Bay town across it. */
   const unstuckOutdoors = () => {
     if (playerEntity.health <= 0 || _teleporting || worldMoveBusy()) return false;
     const px = playerTravelPixel();
-    const _zm = cyrodiilMask();
-    const town = etherSea && inEther(px.x, px.y) ? wildRiseSite(px) : nearestTownOf(px, (hit) => hit.kind === 'city' && !(_zm && wildNear(_zm, hit.mapPixel.x, hit.mapPixel.y)));   // PVPDUNGEONS: never into the zone - ETHER-WILD: past the Veil the nearest freeport (wildRiseSite's sea), never a Bay town across it (AUDIT CAPTAIN'S SEA P6) - AUDIT TESA II P2: the world's towns (scenes/tamrielPlacesHost.js nearestTownOf): past the Bay MAPS.BSA's rows alone sent the player to a Bay city a continent away
+    const town = etherSea && inEther(px.x, px.y) ? wildRiseSite(px) : nearestTownOf(px, (hit) => hit.kind === 'city');   // AUDIT TESA II P2: the world's towns (scenes/tamrielPlacesHost.js nearestTownOf)
     if (!town) return false;
     _teleporting = true;
     (async () => {
@@ -21492,23 +21183,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (!isCellRoom(m.room)) return [];   // a building's or a dungeon's remains lie at its door on the map - the place's own mark
     return [{ x: m.p[0] / 32768, y: 500 - m.p[2] / 32768, minutes: Math.max(1, Math.ceil((m.until - Date.now()) / 60_000)) }];
   };
-  /** The maps' law for players: in or near the zone only my party and my guild are seen (the owner: "players cant see
-   *  each others near and in that zone" - asked, "only parties and guilds can see each other"). `kin` the mark's own
+  /** The maps' law for players: in or near the zone - the sea past the Veil - only my party and my guild are seen. `kin` the mark's own
    *  (travellerKin), `wire` the player's world-frame point, `party` whether they are of my party. */
   const wildHidesPlayer = ({ kin = null, wire = null, pixel = null, party = false } = {}) => {
     if (party || kin === 'guild' || !_onlineWorldSession()) return false;
     const mine = wildHere() || (wildOutdoors() && wildAtWire(campToWire(player.feetAt()), true));
     if (mine) return true;
-    if (pixel) { const m = cyrodiilMask(); return (etherSea && inEther(pixel.x, pixel.y)) || (!!m && wildNear(m, pixel.x, pixel.y)); }   // a map's row: its map pixel (ETHER-WILD: anywhere past the Veil)
+    if (pixel) return etherSea && inEther(pixel.x, pixel.y);   // a map's row: its map pixel, anywhere past the Veil
     return wildAtWire(wire, true);
   };
-  /** WILD3: MAY THIS FAST JOURNEY GO (systems/wild/wildZone.js wildJourney) - from where I stand to map pixel `to`, the
-   *  coin a fare already asked (`spoken`) set aside; said when it may not. Offline, or at a relay that does not raise the
-   *  zone, every journey goes. */
-  /** PVPDUNGEONS (the owner: "Teleport to leader etc and of any kind into, in the zone should not be possible (except the
-   *  carriage inside of tiers ofc)"): a teleport - the guild's, Recall, the party's journey to its leader - neither leaves
-   *  from nor lands in the open zone. Said, and true when refused. The zone's own roads between its tiers (the travel
-   *  map's journey, wildTravelGate) are the one way about it. */
   /** AUDIT CAPTAIN'S SEA P6: NO TELEPORT ACROSS THE VEIL - Recall, a guild's teleport, a portal stone, a party's journey
    *  to its leader: the crossing is the one way over (the sea "is reached only by THE CROSSING"), and a ship left on the
    *  far side came round to the caster by the Fleet's Summon. `to` the pixel it would land at; null: the door itself,
@@ -21521,30 +21204,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     townTalk.say('The Bay\'s magic does not reach across the Veil. Only the crossing does.');
     return true;
   };
-  const wildTeleportRefused = (to = null, landing = undefined) => {   // AUDIT TAMRIEL-WIDE E1: `landing` where it lands, when the caller knows
+  /** ETHER-WILD: NO TELEPORT INTO, OUT OF OR ABOUT THE OPEN SEA - Recall, a guild's teleport, a portal stone, a party's
+   *  journey to its leader: `to` the pixel it would land at. Said, and true when refused. */
+  const wildTeleportRefused = (to = null) => {
     if (TEST_GODMODE && staffPowers().god) return false;   // TESTBUILD
-    const m = online?.wildOk ? wildMapMask() : null;
-    if (m && etherSea && (etherWildRingAt(playerTravelPixel()?.x, playerTravelPixel()?.y) > 0 || (to && etherWildRingAt(to.x, to.y) > 0))) { townTalk.say(ETHER_WILD_TEXT.teleport()); return true; }   // ETHER-WILD: nor about the open sea
-    if (!m) return false;
+    if (!online?.wildOk || !etherSea) return false;
     const from = playerTravelPixel();
-    if (zonePortFree(m, from, to, wildOutdoors() ? campToWire(player.feetAt()) : null, modes?.mode, locationIndex, _locationToBuild, landing)) return false;   // WILD-CITY-PORT: a settlement's end is free (systems/wild/zoneSafe.js)
-    townTalk.say(`In ${WILD_NAME} you can teleport only to or from a city, town or village. Walk or ride its roads.`);   // WW-C2: Cyrodiil's
+    if (!(etherWildRingAt(from?.x, from?.y) > 0 || (to && etherWildRingAt(to.x, to.y) > 0))) return false;
+    townTalk.say(ETHER_WILD_TEXT.teleport());
     return true;
-  };
-  /** `law` the verdict past the Bay: a journey's (pastBayJourney, TRAVEL-EVERYWHERE: the zone's), or a teleport's (PORTAL-BAY:
-   *  pastBayTravel.js teleportJourney - teleportTo and a stone's pick and step, scenes/portalStoneHost.js). */
-  const wildTravelGate = (to, spoken = 0, law = pastBayJourney) => {
-    if (TEST_GODMODE && staffPowers().god) return { ok: true, fee: 0 };   // TESTBUILD: god mode travels anywhere, free
-    const j = law(playerTravelPixel(), to, online?.wildOk ? wildMapMask() : null, wildJourney({ from: playerTravelPixel(), to, mask: online?.wildOk ? wildMapMask() : null, lastAt: playerEntity.wildTravelAt ?? null, gold: legacyGold(playerEntity) - spoken }));   // TRAVEL-EVERYWHERE: a journey past the Bay is a Bay journey, the zone's own its own (systems/travel/pastBayTravel.js - TESA-NO-FAST retired)
-    if (!j.ok) townTalk.say(j.text);
-    return j;
-  };
-  /** WILD3: a journey inside the zone paid - its fee out of the purse's coin, and its ten minutes begun. */
-  const wildTravelPaid = (j) => {
-    if (!(j?.fee > 0)) return;
-    deductGoldPieces(playerEntity, j.fee);
-    playerEntity.wildTravelAt = Date.now();
-    townTalk.say(WILD_TEXT.travelPaid(j.fee));
   };
   const wildFight = createWildFight({
     send: (d, o) => online?.sendWild(d, o) === true,
@@ -24994,7 +24662,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** PARTY-TRAVEL: the journey itself - the travel popup's own order (ui/travel/travelPopUp.js tick): the screen smashed to
    *  black, then fastTravelTo, whose arrival fades it back; a journey that did not go clears it. */
   const partyTravelJourney = (pick, opts, computed) => {
-    if (pick?.besideAt && (wildTeleportRefused(pick.pixel ?? null, teleportLanding(pick.besideAt())) || (!pick.veil && veilRefused(pick.pixel ?? null)))) return Promise.resolve(false);   // AUDIT CAPTAIN'S SEA P6: nor to a leader across the Veil - VEIL-PARTY: but a member following her captain's crossing (veilParty.js `veil`)   // PVPDUNGEONS: no teleport to the leader into, out of or inside the zone (a party's own journey on the zone's roads is fastTravelTo's, under wildTravelGate)
+    if (pick?.besideAt && (wildTeleportRefused(pick.pixel ?? null) || (!pick.veil && veilRefused(pick.pixel ?? null)))) return Promise.resolve(false);   // AUDIT CAPTAIN'S SEA P6: nor to a leader across the Veil - VEIL-PARTY: but a member following her captain's crossing (veilParty.js `veil`)   // ETHER-WILD: nor onto, off or about the open sea
     hudFade.smashHUDToBlack();
     return fastTravelTo(pick, opts, computed).then((went) => { if (!went) hudFade.clearFade(); return !!went; },
       (e) => { console.error('[party-travel] the journey failed:', e); hudFade.clearFade(); return false; });
@@ -27135,7 +26803,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const seatHalls = createSeatHallHost({ seatHere, guild: () => guildBook?.guild ?? null });   // HOST-SPLIT (DOMAIN2): a seat's halls, out of this scope
   const instanceDoor = createInstanceDoor({ online: () => onlineOn, instanceOk: () => !!(online?.instanceOk || chatLinks?.get('world')?.instanceOk), account: () => social?.acct ?? null, character: () => realmSession?.id ?? null,
     castle: (site) => (online?.guildInstanceOk || chatLinks?.get('world')?.guildInstanceOk ? seatHalls.castleAt(site.mapId) : null),   // DOMAIN2: my guild's castle there, where the relay admits a guild (AUDIT DOMAINS R3: the world link's word too, as the instances' own)
-    members: () => social?.others() ?? [], questMachine: () => questBridge?.machine ?? null, openOverlay: (w, onClosed) => townTalk.pushOverlay(w, onClosed), say: (l) => townTalk.say(l), wild: () => { const m = wildMapMask(), p = playerTravelPixel(); return (!!m && wildInside(m, p.x, p.y)) || seaVentures.openSeaAt(p); },   // `wild`: inside the open zone nothing keeps an instance - its dungeons sealed, its halls the relay's to refuse; SEA-VAULTS: the open sea's too
+    members: () => social?.others() ?? [], questMachine: () => questBridge?.machine ?? null, openOverlay: (w, onClosed) => townTalk.pushOverlay(w, onClosed), say: (l) => townTalk.say(l), wild: () => seaVentures.openSeaAt(playerTravelPixel()),   // `wild`: inside the open zone nothing keeps an instance - its dungeons sealed, its halls the relay's to refuse; SEA-VAULTS: the open sea's too
     startLair: (mapId) => starts.lairOpen(mapId),   // START-INSTANCE: a province start's dungeon, its commission still in it
     remains: () => legacyHost?.remainsWhere() ?? [] });   // HEIR-WHOLE: where the line's remains lie - a dungeon they lie in whole is the death quest's place
   // WITCH1 (bible/06-Systems/Witches-Festival.md): THE WITCHES' FESTIVAL IN THE STREETS (scenes/witchesHost.js) - the town
@@ -28368,7 +28036,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     return Math.max(g, tvSeaY() + CURTAIN_FOOT_MARGIN_M);
   };
   const { carriageTown, tvEtherPlace, tvKnownGen, tvPlaceSummary, tvFarSettlements, junctionPlaceAt, knownPastBayIn } = createMapPlaces({   // HOST-SPLIT: src/scenes/mapPlacesHost.js
-    captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict, wildActiveNow, wildHallStand,
+    captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict,
     provinceQuestPlaces, worldPlaces,   // BAY-LEFT-MAPS: a place past the Bay stood where it was found; TV5's near query
     get _locIndexGen() { return _locIndexGen; },
   });
@@ -28436,32 +28104,24 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   // mod never stands a site on a path's pixel, LocationLoader.cs:146-151) - handed to the ground whenever the list or
   // the roads have changed since
   let _tvRocksFrom = null, _tvRocksRoads = null, _tvRocks = null;
-  let _tvRocksMask = null;
   function tvWodRocks() {
     const src = wod ? wod.mountainPixels() : null;
     const net = terrainGen.roads();
-    const wm = wildMapMask();
-    if (src === _tvRocksFrom && net === _tvRocksRoads && wm === _tvRocksMask && _tvRocks) return _tvRocks;
-    const n = src?.length || (wm?.region?.length ?? 0);
+    if (src === _tvRocksFrom && net === _tvRocksRoads && _tvRocks) return _tvRocks;
+    const n = src?.length ?? 0;
     if (!n) return null;
     const out = new Uint8Array(n);
     const onRoad = (i) => ((net?.roads?.[i] ?? 0) | (net?.tracks?.[i] ?? 0));
     if (src) for (let i = 0; i < n; i++) if (src[i] && !onRoad(i)) out[i] = 1;
-    // THE WROTHGARIAN MOUNTAINS, ON FOOT (the owner): inside the open zone nothing blocks (tvWildFree) - and since
-    // MOUNTAINS WALKABLE (systems/travel/travelRoute.js) nothing blocks outside it either: the massifs' table is still handed
-    // to the planner, whose step law no longer refuses it.
-    _tvRocksFrom = src; _tvRocksRoads = net; _tvRocksMask = wm; _tvRocks = out;
+    // MOUNTAINS WALKABLE (systems/travel/travelRoute.js): nothing blocks a walker - the massifs' table is still handed to
+    // the planner, whose step law no longer refuses it.
+    _tvRocksFrom = src; _tvRocksRoads = net; _tvRocks = out;
     return out;
   }
-  /** Inside the open zone nothing blocks a walker: its pixels read as plain flat ground (no Mountain climate, no steep rise). */
-  const tvWildFree = (x, y) => { const m = wildMapMask(); return !!m && wildInside(m, x, y); };
-  let _tvGroundWild = false;
   const tvRouteGround = () => {
-    const wildOn = !!wildMapMask();
-    if (wildOn !== _tvGroundWild) { _tvGroundWild = wildOn; _tvRouteGround = null; }   // the ground's tables are read once: re-read when the zone comes or goes (online or off)
     (_tvRouteGround ??= routeGround(
-      (x, y) => (tvWildFree(x, y) && woods.getHeightMapValue(x, y) > WATER_BYTE ? 0 : maps.getClimateIndex(x, y)),
-      (x, y) => { const h = woods.getHeightMapValue(x, y); return tvWildFree(x, y) && h > WATER_BYTE ? WATER_BYTE + 8 : h; },   // inside the zone: flat dry ground, water still water
+      (x, y) => maps.getClimateIndex(x, y),
+      (x, y) => woods.getHeightMapValue(x, y),
       WATER_BYTE, 1000, 500, (x, y) => !tvWater(x, y), undefined, rumareSeaPixel)).setRocks(tvWodRocks());   // TV-BEYOND: the land past the Bay walked, as the view shows it; RUMARE-WATER: the Imperial City's lake sailed
     return _tvRouteGround;
   };
@@ -29005,7 +28665,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     for (let y = at.y - r; y <= at.y + r; y++) {
       for (let x = at.x - r; x <= at.x + r; x++) {
         const summary = tvPlaceSummary(x, y);
-        if (!summary || summary.loc?.wildHall || summary.loc?.spawned) continue;   // HALL-PLATE (the owner: "it also shows as town right now too in white fonts"): a hall wears the dungeons' plate alone (travelViewDungeons) - SPAWN-PLATE: a spawned dungeon too, as on the Bay
+        if (!summary || summary.loc?.spawned) continue;   // SPAWN-PLATE: a spawned dungeon wears the dungeons' plate alone (travelViewDungeons), as on the Bay
         const rect = tvPlaceRect(summary);
         list.push({ key: `place:${summary.mapId}`, summary, x: rect.cx, z: rect.cz });
       }
@@ -29233,8 +28893,9 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     for (let i = _bandSpentAt.length - 1; i >= 0; i--) if (bandLifeOf(_bandSpentAt[i]) < life - 1) _bandSpentAt.splice(i, 1);   // AUDIT OW4 B7: said no more
   }
   /** A band's make, once: the themed group its seed rolls from its birthplace's table (the climate x day/night). */
-  /** PVPDUNGEONS: was this pixel in the open zone (the mask every client builds alike - a band's size is the same everywhere)? */
-  function wildBornHere(px, py) { const m = cyrodiilMask(); return (!!m && wildInside(m, px, py)) || (etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0); }   // ETHER-WILD: the open sea's packs too, online
+  /** PVPDUNGEONS: was this pixel in the open zone - the sea past Veilhaven's peace, online (every client reads it alike, so a
+   *  band's size is the same everywhere)? */
+  function wildBornHere(px, py) { return etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0; }   // ETHER-WILD: the open sea's packs too, online
   function bandMake(b) {
     if (_bandMake.has(b.id)) return _bandMake.get(b.id);
     const px = Math.floor(b.born.x / 32768), py = 499 - Math.floor(b.born.z / 32768);
@@ -29479,7 +29140,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   const { travelViewMarks } = createTravelViewMarks({   // HOST-SPLIT: src/scenes/travelViewMarks.js
     TV_PLACE_LIFT, _bandChase, _bandSpent, _hiddenPeers, _lodesSensed, _peerMapPoses, _townOfMapId, _tvBountyHold,
     _tvLodeHold, _tvPartyHold, _tvVendorHold, _tvWaypointHold, _veils, _wildStrangerIds, bandMake, bandNowMs,
-    bandPlace, cam, carriageTown, csaOn, exteriorFoes, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
+    bandPlace, cam, carriageTown, csaOn, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
     myGuildTag, owForecast, params, player, playerTravelPixel, questPixel, seaRaidPeerChase, townEcon, state, travelViewBands,
     travelViewCamps, travelViewDungeons, travelViewFarPlaces, travelViewPlaces, travelViewRaiders, travellerBook, tvPlaceRect, tvPlaceSummary,
     tvRaid, tvSceneKept, tvTrip, tvTripLive, walkMode, wildCampKeys, wildHidesPlayer,

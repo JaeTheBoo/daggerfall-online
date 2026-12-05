@@ -58,7 +58,7 @@ test('the look carries the world: each lane\'s gate and the serpent by their law
     assert.deepEqual([ketch.n, ketch.phase, ketch.at, ketch.city], [voyage.n, voyage.phase, voyage.at, KT_STATION_CITIES[ketch.lane]]);
   }
   assert.deepEqual([world.starfall.runs, world.starfall.stars], [false, []], 'no star falls once the festival is over');
-  assert.equal(world.abyss.length, 9);
+  assert.equal(world.abyss.length, 10, 'the Bay\'s lane and every province\'s, Cyrodiil\'s among them');
   assert.ok(world.abyss.every((lane) => lane.phase === 'gone'));
   assert.deepEqual(world.elite, { live: 0, between: true, until: null }, 'none live, so none mid-trial');
   assert.deepEqual(world.dragons, [], 'a relay with no secret brings no dragon down');
@@ -126,7 +126,10 @@ test("an Abyss Dungeon raised now: kept, fanned to everyone, in the look; refuse
   assert.deepEqual((await order('abyss', { ev: { ln: 0, rg: 20 } })).why, 'abyss-standing');
   assert.deepEqual((await order('abyss', { ev: { ln: 2, rg: 17 } })).why, 'abyss-region', "a Bay region is not Hammerfell's lane's");
   assert.deepEqual((await order('abyss', { ev: { ln: 1, rg: 2 } })).why, 'abyss-region');
-  assert.deepEqual((await order('abyss', { ev: { ln: 9, rg: -1 } })).why, 'abyss-lane', 'the open zone stands none');
+  assert.deepEqual((await order('abyss', { ev: { ln: 10, rg: -1 } })).why, 'abyss-lane', 'no lane past the theatres');
+  const cyrodiil = await order('abyss', { ev: { ln: 9, rg: 70 } });
+  assert.equal(cyrodiil.ok, true, `Cyrodiil's lane stands one as every province's: ${JSON.stringify(cyrodiil)}`);
+  assert.deepEqual([(await hub.room._sdOf(9)).ph, (await hub.room._sdOf(9)).r], ['risen', 70]);
   assert.deepEqual((await order('abyss', { ev: { ln: 0 } })).why, 'abyss-lane', 'a shape the law refuses');
   // the census's pick on a lane with nobody about: its great cities, as the director's own would be
   const census = await order('abyss', { ev: { ln: 3, rg: ABYSS_BY_CENSUS } });

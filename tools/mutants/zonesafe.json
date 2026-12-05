@@ -210,26 +210,6 @@
     "why": "ZONE-SAFE: the classic row says Open PvP in the streets"
   },
   {
-    "name": "ZONESAFE-the-legend-law-unread",
-    "file": "src/ui/wild/wildZoneMap.js",
-    "old": "    ? [ZONE_RULES[0], ZONE_SAFE_TEXT.rule, ...ZONE_RULES.slice(1, 4), ZONE_MAP_TEXT.travel(), ...ZONE_RULES.slice(4)]",
-    "new": "    ? [ZONE_RULES[0], ...ZONE_RULES.slice(1, 4), ZONE_MAP_TEXT.travel(), ...ZONE_RULES.slice(4)]",
-    "tests": [
-      "test/systems/wild/zonesafe.test.js"
-    ],
-    "why": "ZONE-SAFE: the zone map's laws silent on the settlements"
-  },
-  {
-    "name": "ZONESAFE-the-key-unread",
-    "file": "src/ui/heldMap.js",
-    "old": "item.title = this._zoneLaws() ? `${WILD_TEXT.chipTip} ${ZONE_SAFE_TEXT.rule}` : ZONE_MAP_TEXT.chipTipOffline();",
-    "new": "item.title = this._zoneLaws() ? WILD_TEXT.chipTip : ZONE_MAP_TEXT.chipTipOffline();",
-    "tests": [
-      "test/systems/wild/zonesafe.test.js"
-    ],
-    "why": "ZONE-SAFE: the world map's key silent on the settlements"
-  },
-  {
     "name": "ZONESAFE-the-defenders-word-unread",
     "file": "src/net/wild/wildRef.js",
     "old": "  if (!a.zone || !t.zone) return { ok: false, dealt: 0, fell: false, fall: null, why: 'zone' };",

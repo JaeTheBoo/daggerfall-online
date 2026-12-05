@@ -14,8 +14,8 @@
   {
     "name": "RATE-rates-swapped",
     "file": "src/systems/travel/travelPace.js",
-    "old": "  const t = onRoad ? ROAD_PACE_MAX : OPEN_PACE_MAX;",
-    "new": "  const t = onRoad ? OPEN_PACE_MAX : ROAD_PACE_MAX;",
+    "old": "(onRoad ? ROAD_PACE_MAX : OPEN_PACE_MAX)",
+    "new": "(onRoad ? OPEN_PACE_MAX : ROAD_PACE_MAX)",
     "tests": [
       "test/systems/travel/travel_speed_preference.test.js",
       "test/systems/travel/to1_travelOptions.test.js",

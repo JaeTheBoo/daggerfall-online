@@ -183,35 +183,6 @@
     ]
   },
   {
-    "name": "AUDITTESA2M-M7-the-zone-names-unfiltered",
-    "file": "src/ui/heldMap.js",
-    "old": "wildInside(mask, c.x, c.y) && tamrielCityBucket(c, this.filters) >= 0)",
-    "new": "wildInside(mask, c.x, c.y))",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js",
-      "test/ui/regionlines.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M6-the-option-unread",
-    "file": "src/ui/tamrielInk.js",
-    "old": "if (!opts.nameless?.(c)) named.push([c, x, y]);",
-    "new": "named.push([c, x, y]);",
-    "tests": [
-      "test/ui/audittesa2m_tiles.test.js",
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M6-the-zone-map-unasked",
-    "file": "src/ui/heldMap.js",
-    "old": "nameless: zoneMask ? (c) => wildInside(zoneMask, c.x, c.y) : null });",
-    "new": "nameless: null });",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
     "name": "AUDITTESA2M-M14-the-seam-shut",
     "file": "src/ui/tamrielInk.js",
     "old": "const farInBay = (x, y, reach) => inBay(x, y) && Math.min(x, BAY_W - x, y, BAY_H - y) >= reach;",
@@ -234,97 +205,6 @@
     "file": "src/ui/heldMap.js",
     "old": "_inkAgain() { this._staticKey = ''; this._sheetLayersKey = ''; this._dirty = true; }",
     "new": "_inkAgain() { this._staticKey = ''; this._dirty = true; }",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M4-the-halls-left-in-the-bake",
-    "file": "src/ui/heldMap.js",
-    "old": "const bay = halls.length ? { ...model, marks: marks.filter((m) => m.kind !== 'hall') } : model;",
-    "new": "const bay = model;",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M4-the-halls-under-the-fog",
-    "file": "src/ui/heldMap.js",
-    "old": "            if (split.halls.length) paintInkMarks(ctx, { marks: split.halls }, env.view,",
-    "new": "            if (false) paintInkMarks(ctx, { marks: split.halls }, env.view,",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M5-the-key-ungated",
-    "file": "src/ui/heldMap.js",
-    "old": "item.title = this._zoneLaws() ? `${WILD_TEXT.chipTip} ${ZONE_SAFE_TEXT.rule}` : ZONE_MAP_TEXT.chipTipOffline();",
-    "new": "item.title = `${WILD_TEXT.chipTip} ${ZONE_SAFE_TEXT.rule}`;",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M5-the-door-ungated",
-    "file": "src/ui/heldMap.js",
-    "old": "open.title = this._zoneLaws() ? ZONE_MAP_TEXT.door() : ZONE_MAP_TEXT.doorOffline();",
-    "new": "open.title = ZONE_MAP_TEXT.door();",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M5-the-zone-zoom-ungated",
-    "file": "src/ui/heldMap.js",
-    "old": "    if (!this._zoneMap && this._zoneLaws() && !this._portalCityAt(sx, sy)) {",
-    "new": "    if (!this._zoneMap && !this._portalCityAt(sx, sy)) {",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ],
-    "note": "WILD-CITY-PORT (PIN MOVED): re-aimed by content - ZONE-ZOOM's condition asks the press's city too"
-  },
-  {
-    "name": "AUDITTESA2M-M5-the-bare-ground-ungated",
-    "file": "src/ui/heldMap.js",
-    "old": "    if (!this._zoneMap && this._zoneLaws()) {   // AUDIT TESA II M5: online, as ZONE-ZOOM's above",
-    "new": "    if (!this._zoneMap) {   // AUDIT TESA II M5: online, as ZONE-ZOOM's above",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M5-the-legend-laws-always",
-    "file": "src/ui/heldMap.js",
-    "old": "buildZoneLegend(document, { ring, laws, canBegin",
-    "new": "buildZoneLegend(document, { ring, laws: true, canBegin",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M5-the-laws-the-mask",
-    "file": "src/ui/heldMap.js",
-    "old": "return typeof halls === 'function' ? halls() != null : !!this.deps.wildMask?.();",
-    "new": "return !!this.deps.wildMask?.();",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M5-the-carriages-back",
-    "file": "src/ui/wild/wildZoneMap.js",
-    "old": "    ? [ZONE_RULES[0], ZONE_SAFE_TEXT.rule, ...ZONE_RULES.slice(1, 4), ZONE_MAP_TEXT.travel(), ...ZONE_RULES.slice(4)]",
-    "new": "    ? [\n        ZONE_RULES[0],\n        ZONE_SAFE_TEXT.rule,\n        ...ZONE_RULES.slice(1),\n        'Carriages run inside the zone every 10 minutes, at higher prices.',\n      ]",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-M5-the-loot-said-offline",
-    "file": "src/ui/wild/wildZoneMap.js",
-    "old": "    li.append(sw, name, el('span', 'hmwild-bonus', laws ? wildRingBonus(r) : ''), depth);",
-    "new": "    li.append(sw, name, el('span', 'hmwild-bonus', wildRingBonus(r)), depth);",
     "tests": [
       "test/ui/audittesa2m_window.test.js"
     ]
@@ -353,15 +233,6 @@
     "file": "src/ui/heldMap.js",
     "old": "if (pastBay !== this._pastBayWord) { this._pastBayWord = pastBay; this._staticKey = ''; this._dirty = true; }",
     "new": "if (false) { this._pastBayWord = pastBay; this._staticKey = ''; this._dirty = true; }",
-    "tests": [
-      "test/ui/audittesa2m_window.test.js"
-    ]
-  },
-  {
-    "name": "AUDITTESA2M-K5-ZONE-NAMES-kinds-flattened",
-    "file": "src/ui/heldMap.js",
-    "old": "const kindOf = (c) => (c.capital ? 'city' : ARENA_KIND_GLYPHS[c.kind] ?? 'hamlet');",
-    "new": "const kindOf = () => 'hamlet';",
     "tests": [
       "test/ui/audittesa2m_window.test.js"
     ]

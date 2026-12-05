@@ -2,7 +2,7 @@
 // THE PINS OF THE STARTS' AUDIT - START1 to START3 read against the code that runs them, in five lanes (the quests, the
 // world host, the voyages, the page and the map, the pins themselves), and every fix here held to the shape its
 // producer mints: the held map's past-Bay picks (U1, U2, U4), the lens past the Bay (U5), the start page's press and
-// both its faces (U3, U10, P3, P8), the chargen door's race and order (P4), the open zone online (W2), a birth's reload
+// both its faces (U3, U10, P3, P8), the chargen door's race and order (P4), the Imperial start online (W2), a birth's reload
 // into its own dungeon (W3), a load before the story began (W5), the bridge's start (P2), the Questlines page (P7), the
 // goto's glide (P9), the doorstep (P10), the quest layer's start seam (P11), the main quest's first look (Q2), and the
 // sea lanes' corner, helm, wide box, landfall and no-ladder laws (P5, V4, V5, V6). Where ARENA2_PATH names the game's
@@ -18,10 +18,10 @@ import { STARTS, START_QUESTS, HAND_START_QUEST, startByKey, startOfSiteId } fro
 import { startLairSites, START_SITE_MIN } from '../../../src/systems/starts/startSite.js';
 import { lairCellOf, lairSite } from '../../../src/world/tamrielDungeons.js';
 import { LOCATION_TYPES, DUNGEON_TYPES, mapPixelToLongitudeLatitude } from '../../../src/formats/mapsFile.js';
-import { createStartsHost, STARTS_TEXT } from '../../../src/scenes/startsHost.js';
+import { createStartsHost } from '../../../src/scenes/startsHost.js';
 import { createQuestBridge } from '../../../src/scenes/quest/questBridge.js';
 import { createQuestWorld } from '../../../src/scenes/questWorld.js';
-import { StartChoiceScreen, START_ROW_TOP, START_ROW_H, START_X0, startRowAt } from '../../../src/ui/startChoice.js';
+import { StartChoiceScreen, START_ROW_TOP, START_ROW_H, START_X0, startRowAt, START_CHOICE_TEXT } from '../../../src/ui/startChoice.js';
 import { drawStartChoiceFace, releaseStartChoiceFace, startChoiceFaceOwner, _setStartFaceClockForTests } from '../../../src/ui/enhanced/enhancedStartChoice.js';
 import { _frameForTests, DRAW_FRAMES_UNDRAWN } from '../../../src/ui/drawWatchdog.js';
 import { createChargenWindow } from '../../../src/systems/chargenSession.js';
@@ -35,8 +35,6 @@ import { canFindPlace } from '../../../src/ui/travel/travelMapWindow.js';
 import { HeldMapWindow } from '../../../src/ui/heldMap.js';
 import { tamrielInkFor } from '../../../src/ui/tamrielInk.js';
 import { setCapitalsStanding } from '../../../src/world/tamrielCapitals.js';
-import { buildWildMask } from '../../../src/systems/wild/wildZone.js';
-import { CYRODIIL_THEATRE } from '../../../src/systems/wild/cyrodiilZone.js';
 import { PROVINCE_OF_ID } from '../../../src/world/tamriel/tamrielLand.js';
 import { createQuestlines } from '../../../src/systems/questlines/qlLayer.js';
 import { QUESTLINES_PREF, readObjectives } from '../../../src/systems/questlines/qlLaw.js';
@@ -190,31 +188,6 @@ test('AUDIT STARTS U1/U2 the held map, PIN MOVED (TRAVEL-EVERYWHERE, TESA-NO-FAS
   } finally { setCapitalsStanding(false); }
 });
 
-test('AUDIT STARTS U4 the zone map: its card is down, so a press on a quest\'s diamond inside the zone is the zone\'s own journey, as a hall\'s is (PVPJOURNEY) - outside the zone, or on the armed map, no panel (mutants: the zone\'s press, the zone\'s bound)', () => {
-  skin('enhanced');
-  globalThis.document = fakeDocument();
-  const ZONE_PX = { x: 1600, y: 300 };   // a quest's place inside Cyrodiil, the open zone, past the Bay
-  const mask = buildWildMask({ width: 50, height: 50, ox: 1500, oy: 200, cell: 4, inZone: () => true });
-  for (const armed of [false, true]) {
-    const win = heldMap({ wildMask: () => mask });
-    if (armed) win.activateTeleportationTravel();
-    win._zoneMap = true;
-    win._onSheet = () => true;
-    win._markerAt = () => null;
-    let quest = { px: ZONE_PX.x, py: ZONE_PX.y, placeName: 'Fortress of Tibercles' };
-    win._questAt = () => quest;
-    win._pickAt(0, 0);
-    assert.equal(win._selected?.name, 'Fortress of Tibercles', 'picked');
-    assert.equal(win._panel ?? null, armed ? null : 'travel', armed ? 'the armed map: no portal into the zone' : 'the zone\'s journey, its legend\'s Begin');
-    win._closePanel?.();
-    win._selected = null;
-    quest = { px: LAIR_PX.x, py: LAIR_PX.y, placeName: 'The Haunt of Baringon' };   // Skyrim's: past the Bay, outside the zone
-    win._pickAt(0, 0);
-    assert.equal(win._panel ?? null, null, 'outside the zone no journey');
-    win.dispose?.();
-  }
-});
-
 test('AUDIT STARTS P9 the journal\'s find of a place past the Bay glides the map to its pixel as it picks it (mutants: the glide dropped)', () => {
   skin('enhanced');
   globalThis.document = fakeDocument();
@@ -306,7 +279,7 @@ test('AUDIT STARTS U3/U10 the classic face: drawn where its hit test reads it - 
   assert.equal(k.cursor, 0);
 });
 
-test('AUDIT STARTS U3/P3/U10 the Plus face (the default skin\'s): one row a start, its story beside it, a shut row disabled with why; a row answers its own start - once its story is up, a phone\'s tap selecting first - the face goes with the answer, a new page takes the face, and the watchdog takes it down when the draws stop (mutants: the row\'s own start, the face kept for a new page, the press\'s story)', () => {
+test('AUDIT STARTS U3/P3/U10 the Plus face (the default skin\'s): one row a start, its story beside it, a shut row disabled with the page\'s word; a row answers its own start - once its story is up, a phone\'s tap selecting first - the face goes with the answer, a new page takes the face, and the watchdog takes it down when the draws stop (mutants: the row\'s own start, the face kept for a new page, the press\'s story)', () => {
   skin('enhanced');
   const doc = faceDocument();
   globalThis.document = doc;
@@ -314,7 +287,7 @@ test('AUDIT STARTS U3/P3/U10 the Plus face (the default skin\'s): one row a star
   _setStartFaceClockForTests((fn) => { fired.push(fn); return fired.length; }, () => {});
   try {
     const got = [];
-    const s = new StartChoiceScreen((key) => got.push(key), { race: 'Khajiit', open: (st) => st.key !== 'Imperial', why: (st) => (st.key === 'Imperial' ? 'the open zone online' : null) });
+    const s = new StartChoiceScreen((key) => got.push(key), { race: 'Khajiit', open: (st) => st.key !== 'Imperial' });
     s.draw(null, { width: 320, height: 200 }, null);
     const root = startChoiceFaceOwner() === s ? nodesOf(doc.body).find((n) => n.id === 'enhanced-start-choice') : null;
     assert.ok(root, 'the face up');
@@ -327,7 +300,7 @@ test('AUDIT STARTS U3/P3/U10 the Plus face (the default skin\'s): one row a star
     assert.equal(story.textContent, s.options[s.cursor].body, 'its story beside the list');
     const shut = rows[3];
     assert.equal(shut.disabled, true);
-    assert.ok(nodesOf(shut).some((n) => n.textContent === 'the open zone online'), 'shut, with the host\'s why');
+    assert.ok(nodesOf(shut).some((n) => n.textContent === START_CHOICE_TEXT.shut), 'shut, with the page\'s word');
     // a tap on Skyrim's row: its pointer enters and presses in one gesture - selected, nothing answered
     rows[1].onpointerenter({ pointerType: 'touch' });
     rows[1].onclick();
@@ -400,20 +373,15 @@ test('AUDIT STARTS P4 the chargen door hands the page the race the wizard made -
 
 // ── the start host ───────────────────────────────────────────────
 
-test('AUDIT STARTS W2 online the Imperial Province is the open zone, its dungeons sealed: a character born online is not offered its start - shut on the page with why - and offline it stands (mutants: the zone\'s start offered online)', () => {
+test('AUDIT STARTS W2 online the Imperial Province is a province as every other: a character born online is offered its start, as offline, and the page shows its row open (mutants: the Imperial start shut online)', () => {
   const imperial = startByKey('Imperial');
-  assert.equal(imperial.province, PROVINCE_OF_ID[CYRODIIL_THEATRE], 'the zone\'s province is the start\'s');
+  assert.equal(imperial.province, PROVINCE_OF_ID[9], 'Cyrodiil\'s start');
   const online = startsHost({ params: 'online=1&realmnew=1' }).page;
-  assert.equal(online.open(imperial), false);
-  assert.equal(online.why(imperial), STARTS_TEXT.openZone);
-  for (const s of STARTS.filter((x) => x !== imperial)) assert.equal(online.open(s), true, `${s.key}: open online`);
-  const offline = startsHost().page;
-  assert.equal(offline.open(imperial), true, 'offline the province is no zone');
-  assert.equal(offline.why(imperial), null);
-  // the page reads the host's why
-  const page = new StartChoiceScreen(() => {}, { race: 'Breton', open: online.open, why: online.why });
+  for (const s of STARTS) assert.equal(online.open(s), true, `${s.key}: open online`);
+  assert.equal(startsHost().page.open(imperial), true, 'and offline');
+  const page = new StartChoiceScreen(() => {}, { race: 'Breton', open: online.open });
   const row = page.options.find((o) => o.id === 'Imperial');
-  assert.deepEqual([row.locked, row.lockNote], [true, STARTS_TEXT.openZone]);
+  assert.deepEqual([row.locked, row.lockNote], [false, null]);
 });
 
 test('AUDIT STARTS W3 a load at a running province start\'s own dungeon, its commission still in it, resumes inside - through the quest\'s own entry - where ONLINE-UNDERGROUND-LOAD1 woke every other online load at the door; once the commission is found, or the start ended, or at another pixel, the law stands (mutants: the pixel, the commission found, the province\'s alone, both doors in world.js)', () => {
@@ -772,10 +740,9 @@ test('AUDIT STARTS V4/V7 on the freeware\'s Tamriel: from the nearest open water
   } finally { setArenaStanding(false); t.reset(); }
 });
 
-test('AUDIT STARTS U8/W2 on the freeware: in FONT0003 the passage list\'s writ row stays inside the picker\'s art for every wind in every language the classic face draws it in, and online the Imperial Province\'s shut row fits the page\'s list (mutants: the row\'s words)', { skip: skipReal }, async () => {
+test('AUDIT STARTS U8 on the freeware: in FONT0003 the passage list\'s writ row stays inside the picker\'s art for every wind in every language the classic face draws it in (mutants: the row\'s words)', { skip: skipReal }, async () => {
   const { FntFile } = await import('../../../src/formats/fntFile.js');
   const { measureText } = await import('../../../src/ui/text.js');
-  const { START_X1 } = await import('../../../src/ui/startChoice.js');
   const fnt = new FntFile(); fnt.load(new Uint8Array(readFileSync(join(ARENA2, 'FONT0003.FNT'))));
   const csv = (lang) => { const out = new Map(); for (const line of rd(`locales/${lang}/Port_Strings.csv`).split(/\r?\n/)) { const m = /^([^,]+),"((?:[^"]|"")*)"$/.exec(line); if (m) out.set(m[1], m[2].replace(/""/g, '"')); } return out; };
   const WINDS = ['north', 'northEast', 'east', 'southEast', 'south', 'southWest', 'west', 'northWest'];
@@ -785,7 +752,5 @@ test('AUDIT STARTS U8/W2 on the freeware: in FONT0003 the passage list\'s writ r
       const row = r.get('passage.rowWrit').replace('{port}', 'Daggerfall').replace('{wind}', r.get(`passage.wind.${w}`));
       assert.ok(measureText(fnt, row) <= 174, `${lang} ${w}: "${row}" ${measureText(fnt, row)} px of the list's 174 inside the art (ui/listPicker.js: x 26 of 200)`);
     }
-    const shut = `> 4. ${r.get('start.Imperial.title')} - ${r.get('start.openZone')}`;
-    assert.ok(START_X0 + measureText(fnt, shut) <= START_X1, `${lang}: "${shut}"`);
   }
 });

@@ -79,8 +79,8 @@ export function cleanWaypointName(name, fallback = 'Waypoint') {
 
 /** A point of the world, checked: map pixels whose pixel the wire carries (BAY-LEFT-MAPS, bible/10-UI/Held-Map-Arc.md - net/wire.js
  *  worldPixelOk, TV-BEYOND's WORLD_PIXEL_BOUND either side of the Bay's corner: the Bay's 1000 x 500 and every province
- *  past it). It held the Bay's 1000 x 500, so no flag - mine, my party's, my guild's, WILD-WAYPOINT's remains in the open
- *  zone, which is Cyrodiil's since WW-C2 - could stand past the Bay. A client from before reads a party's or a guild's
+ *  past it). It held the Bay's 1000 x 500, so no flag - mine, my party's, my guild's, WILD-WAYPOINT's remains - could
+ *  stand past the Bay. A client from before reads a party's or a guild's
  *  line naming a point past the Bay as no waypoint (decodeWaypointLine's null), takes it off the chat all the same
  *  (isWaypointLine) and shows nothing: harmless. */
 const onMap = (mx, my) =>
