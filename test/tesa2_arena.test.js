@@ -214,6 +214,25 @@ test('TESA2 the map: where a host stands the places, each inked place carries th
   assert.match(held, /const seat = past\.city\?\.mapId != null \? this\.deps\.seatAt\?\.\(\{ mapId: past\.city\.mapId \}\) \?\? null : null;/);
 });
 
+test('TESA2 the mark stands on the pixel: every place with a pixel is inked on that pixel\'s centre, so its mark, the pointer a press puts down and its journey agree - a port that stands on its shore far from its own point too; a press on its own point picks nothing (mutant: the own point kept for a place that is not a capital)', () => {
+  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielTrace(rectTrace([[3, 110, 20, 210, 80]]));
+  setArenaStanding(true);
+  const ink = buildTamrielInk();
+  const placed = ink.cities.filter((city) => city.pixel);
+  assert.equal(placed.length, ink.cities.length, 'every place stands');
+  for (const city of placed) assert.deepEqual([city.x, city.y], [city.pixel.x + 0.5, city.pixel.y + 0.5], city.name);
+  // a port on its shore, its own point out of a press's reach inland: inked on the shore, where a press finds it
+  const ownPoint = (place) => pictureToBay(place.px, place.py);
+  const ownPointOffPixel = (place) => { const [ownX, ownY] = ownPoint(place); return Math.hypot(ownX - place.bx - 0.5, ownY - place.by - 0.5); };
+  const farPort = arenaPixels().stood.find((place) => place.port && ownPointOffPixel(place) > CITY_HIT_PX);
+  assert.ok(farPort, 'a port stands far from its own point');
+  const city = placed.find((each) => each.name === farPort.name);
+  const view = { ox: 0, oy: 0, scale: 1 };
+  assert.equal(tamrielCityAt(city.x, city.y, view, ink), city);
+  assert.notEqual(tamrielCityAt(...ownPoint(farPort), view, ink), city, 'its own point is not where it stands');
+});
+
 test('TESA2 the host: offline on the land beyond the Bay it stands the places - the templates off the game\'s rows, the build asking Arena past the Bay, one clone a pixel in the index taken out when its place goes, the region and the climate the pixel\'s; the built pixel keeps its place for the sweep, which builds again what moved; a boot\'s load waits for the places; no house is sold in an Arena town; /tp names them (mutant: online, an arm, the wait)', () => {
   const w = hostText('src/scenes/world.js');
   assert.match(w, /const arenaStands = tamrielLand && arenaPlacesOn\(\);\n\s+setArenaStanding\(arenaStands\);/, 'PIN MOVED (TESA12): online and off, the port\'s own (tesa12_places)');

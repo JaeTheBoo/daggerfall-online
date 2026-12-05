@@ -374,24 +374,24 @@ onTamrielTrace((trace) => { if (trace) startTracedJob(trace); });
 export function arenaInkCities(model) {
   const capital = new Set(CITIES.filter((c) => c.capital).map((c) => `${c.province}|${c.name}`));
   const stood = new Map();
-  if (arenaStanding()) for (const p of arenaPixels()?.stood ?? []) stood.set(`${p.provinceIndex}|${p.id}`, { x: p.bx, y: p.by, pinned: !!p.pinned, port: !!p.port });   // BAY-LEFT-MAPS C11: a port where it stands on its shore (TESA6)
+  if (arenaStanding()) for (const p of arenaPixels()?.stood ?? []) stood.set(`${p.provinceIndex}|${p.id}`, { x: p.bx, y: p.by, port: !!p.port });   // BAY-LEFT-MAPS C11: a port where it stands on its shore (TESA6)
   const out = [];
   for (const p of model.places) {
     if (!p.name) continue;
     const [x, y] = pictureToBay(p.px, p.py);
     if (inBay(x, y)) continue;
-    const st = stood.get(`${p.provinceIndex}|${p.id}`), pixel = st ? { x: st.x, y: st.y } : capitalStandsAt(p);
-    // AUDIT-TESA A7-4: a place on a capital's pixel (its pin, or the capital standing where the places do not) is inked
-    // there - on the city the world stands, not on its own point a pixel or more away
-    const on = pixel && (st?.pinned || !st) ? [pixel.x + 0.5, pixel.y + 0.5] : [x, y];
+    const standing = stood.get(`${p.provinceIndex}|${p.id}`), pixel = standing ? { x: standing.x, y: standing.y } : capitalStandsAt(p);
+    // A place with a pixel is inked on it: a press on the mark picks that pixel and the journey goes there. Its own point
+    // can lie a few pixels off, out at sea, and a port's up to SHORE_REACH pixels off, where its shore is.
+    const inkPoint = pixel ? [pixel.x + 0.5, pixel.y + 0.5] : [x, y];
     const isCapital = capital.has(`${p.province}|${p.name}`), k = isCapital ? CAPITALS.findIndex((cap) => cap.name === p.name) : -1;
     // WW7-6: its map id - the seat's key (scenes/tamrielPlacesHost.js seatPlaces: a capital's its centre's, a city's its own).
     // BAY-LEFT-MAPS (C11): whether it is a port, by its provider's word as the registry reads it (world/pastBayRows.js): the
     // place as it stands - the lore's port a port only on its shore (TESA6, world/arenaPlaces.js standArenaPixels), the lore's
     // word where no host stands the places - and a capital's whose own place is one, or whose harbour's canal is open
     // (NIBEN-SEA)
-    const port = (st ? st.port : !!p.port) || (k >= 0 && capitalCanalOpen(k));
-    out.push({ name: p.name, province: p.province, capital: isCapital, kind: p.kind, x: on[0], y: on[1], pixel, mapId: k >= 0 ? capitalPlaceId(k, 0) : arenaPlaceId(p), port });
+    const port = (standing ? standing.port : !!p.port) || (k >= 0 && capitalCanalOpen(k));
+    out.push({ name: p.name, province: p.province, capital: isCapital, kind: p.kind, x: inkPoint[0], y: inkPoint[1], pixel, mapId: k >= 0 ? capitalPlaceId(k, 0) : arenaPlaceId(p), port });
   }
   return out;
 }

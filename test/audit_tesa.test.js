@@ -420,11 +420,11 @@ test('AUDIT-TESA A6-5: a closed cell\'s byte is no building\'s - in no quarter o
   assert.deepEqual([...seen].sort((a, b) => a - b), [0, CAPITAL_CLOSED_BYTE]);
 });
 
-test('AUDIT-TESA A7-4: a place on a capital\'s pixel is inked on that pixel - its pin\'s, or the capital\'s where Arena\'s places do not stand - never its own point a pixel away', () => {
+test('AUDIT-TESA A7-4: a place with a pixel is inked on that pixel - a capital\'s pin, the capital\'s where Arena\'s places do not stand, or the pixel its place stands on - never its own point away from it (test/tesa2_arena.test.js: the mark stands on the pixel)', () => {
   const ink = read('src/ui/tamrielInk.js');
   // PIN MOVED (BAY-LEFT-MAPS C11, test/ui/bayleft_find.test.js): and its port as it stands (a lore port only on its shore, TESA6)
-  assert.match(ink, /stood\.set\(`\$\{p\.provinceIndex\}\|\$\{p\.id\}`, \{ x: p\.bx, y: p\.by, pinned: !!p\.pinned, port: !!p\.port \}\);/);
-  assert.match(ink, /const on = pixel && \(st\?\.pinned \|\| !st\) \? \[pixel\.x \+ 0\.5, pixel\.y \+ 0\.5\] : \[x, y\];/);
+  assert.match(ink, /stood\.set\(`\$\{p\.provinceIndex\}\|\$\{p\.id\}`, \{ x: p\.bx, y: p\.by, port: !!p\.port \}\);/);
+  assert.match(ink, /const inkPoint = pixel \? \[pixel\.x \+ 0\.5, pixel\.y \+ 0\.5\] : \[x, y\];/);
   // PIN MOVED (BAY-LEFT-MAPS C11): and its port, the anchor's and the Ports filter's word
-  assert.match(ink, /kind: p\.kind, x: on\[0\], y: on\[1\], pixel, mapId: k >= 0 \? capitalPlaceId\(k, 0\) : arenaPlaceId\(p\), port \}\);/);   // PIN MOVED (WW7-6): with its map id - the seat ring's key (ww7_seatrings)
+  assert.match(ink, /kind: p\.kind, x: inkPoint\[0\], y: inkPoint\[1\], pixel, mapId: k >= 0 \? capitalPlaceId\(k, 0\) : arenaPlaceId\(p\), port \}\);/);   // PIN MOVED (WW7-6): with its map id - the seat ring's key (ww7_seatrings)
 });

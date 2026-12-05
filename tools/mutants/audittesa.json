@@ -461,10 +461,21 @@
   {
     "name": "AUDIT-TESA-A7-4-ink-at-point",
     "file": "src/ui/tamrielInk.js",
-    "old": "const on = pixel && (st?.pinned || !st) ? [pixel.x + 0.5, pixel.y + 0.5] : [x, y];",
-    "new": "const on = [x, y];",
+    "old": "const inkPoint = pixel ? [pixel.x + 0.5, pixel.y + 0.5] : [x, y];",
+    "new": "const inkPoint = [x, y];",
     "tests": [
-      "test/audit_tesa.test.js"
+      "test/audit_tesa.test.js",
+      "test/tesa2_arena.test.js"
     ]
+  },
+  {
+    "name": "AUDIT-TESA-A7-4-stood-place-at-point",
+    "file": "src/ui/tamrielInk.js",
+    "old": "const inkPoint = pixel ? [pixel.x + 0.5, pixel.y + 0.5] : [x, y];",
+    "new": "const inkPoint = pixel && !standing ? [pixel.x + 0.5, pixel.y + 0.5] : [x, y];",
+    "tests": [
+      "test/tesa2_arena.test.js"
+    ],
+    "note": "a place that stands inked on its own point, off the pixel a press picks: Tear out at sea"
   }
 ]
