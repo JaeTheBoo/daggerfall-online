@@ -548,8 +548,8 @@
   {
     "name": "POOLS-no-conduit",
     "file": "game-server/src/poolCount.js",
-    "old": "    blow: { m: sum('conduit', 'mana'), refund:",
-    "new": "    blow: { m: 0, refund:",
+    "old": "      m: sum('conduit', 'mana') + ",
+    "new": "      m: 0 + ",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]
@@ -1206,7 +1206,16 @@
   {
     "name": "VAMP-strike-heals-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.heal(seat, dmg, nowMs);\n",
+    "old": "    if (how?.kind === 'melee' && dmg > 0 && blades.some(vampiric)) this.healSent(seat, dmg, nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "VAMP-heal-never-sent",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    seat.send?.({ t: 'gain', h });\n",
     "new": "",
     "tests": [
       "test/server/gameserver_pools.test.js"

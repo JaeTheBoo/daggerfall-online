@@ -257,28 +257,35 @@ export function martialBlow(weapon, damage, attacker, target, info) {
   if (!info?.estimate) _carry.set(key, Math.max(0, exact - more)); // AUDIT MARTIAL L2 F7: the Stats page's estimate keeps nothing
   return damage + more;
 }
-/** THE STRIKE (formulas.js registerPlayerStrikeListener): a blow of mine that LANDED - Flowing Steel's stack, the first
- *  blow at a foe counted (Opening Strike), the Berserker's leech. */
+/**
+ * THE STRIKE (formulas.js registerPlayerStrikeListener): a blow of mine that LANDED - Flowing Steel's stack, the first
+ * blow at a foe counted (Opening Strike), the Berserker's leech. `info.blow` is whether the blow counts whole.
+ * `info.giftsOnly` is for a blow a game server rolled and landed (systems/servedStrikeGifts.js): its leech alone, as the
+ * stacks and marks are the page's own blows'. `info.healthBefore` is the foe's health before such a blow.
+ * @param {any} attacker @param {any} target @param {number} damage @param {any} [weapon]
+ * @param {{ blow?: boolean, giftsOnly?: boolean, healthBefore?: number }|null} [info]
+ */
 export function martialStrike(attacker, target, damage, weapon = null, info = null) {
   if (!(damage > 0) || !ownPowers(attacker) || !foeOf(target)) return;
   const id = awakeMartialId(attacker);
   const now = _now();
   // AUDIT MARTIAL L1 L2: a stack from a blow that counts whole (formulas.js `blow` - an off-hand blow counts DUAL's share
   // of the time), the loot's Flow's law (TWO-HANDS AUDIT 2): a pair builds it as its damage edge allows, not its blow rate
-  if (id === 'blademaster' && info?.blow !== false) {
+  if (id === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {
     _s.flow = Math.min(N.flowingSteel.stacks, flowStacks(now) + 1);
     _s.flowUntil = now + N.flowingSteel.seconds;
   }
   // AUDIT MARTIAL L1 L4: what the foe could lose, never the overkill (AUDIT SCHOOLS L1 M6's `took`) - told before any
   // door subtracts, its health is what it had
+  const healthHad = Number.isFinite(info?.healthBefore) ? info.healthBefore : target.health;
   if (id === 'berserker' && now < _s.leechUntil)
     healMine(
       attacker,
-      ((Number.isFinite(target.health) ? Math.min(damage, Math.max(0, target.health)) : damage) *
+      ((Number.isFinite(healthHad) ? Math.min(damage, Math.max(0, healthHad)) : damage) *
         mentorScaled(attacker, N.savageWhirl.leech)) /
         100,
     );
-  _s.struck.add(target); // Opening Strike: the foe's first landed blow was this one
+  if (!info?.giftsOnly) _s.struck.add(target); // Opening Strike: the foe's first landed blow was this one
 }
 
 // ── the swing's pace ────────────────────────────────────────────────
@@ -443,14 +450,21 @@ export function martialUsed({ id = '', entity = null } = {}) {
       break;
   }
 }
-/** THE TECHNIQUE LANDED (techniqueBlow.js tellTechniqueLanded): MY awake path's signature reached `foe` for `damage` -
- *  its rider. A form of another path's signature (a character who changed nothing but a save) answers nothing.
- *  @param {{ blow?: any, foe?: any, damage?: number }} [landing] */
-export function martialLanded({ blow = null, foe = null, damage = 0 } = {}) {
+/** The paths whose technique's rider gives me something as it lands: Judgement's health and Windstrike's fatigue. */
+const RIDERS_THAT_GIVE = new Set(['vanguard', 'windrunner']);
+/**
+ * THE TECHNIQUE LANDED (techniqueBlow.js tellTechniqueLanded): MY awake path's signature reached `foe` for `damage` -
+ * its rider. A form of another path's signature (a character who changed nothing but a save) answers nothing.
+ * @param {{ blow?: any, foe?: any, damage?: number, giftsOnly?: boolean }} [landing] `giftsOnly` for a blow a game
+ *   server rolled and landed (systems/servedStrikeGifts.js): a rider that gives me something answers it, and the rest
+ *   do not, since the damage they share and the marks they keep are the server's roll and the page's own blows'
+ */
+export function martialLanded({ blow = null, foe = null, damage = 0, giftsOnly = false } = {}) {
   const form = signatureById(blow?.id);
   const m = me();
   const id = awakeMartialId(m);
   if (!form || !id || form.path !== id) return;
+  if (giftsOnly && !RIDERS_THAT_GIVE.has(id)) return;
   const target = foe?.entity;
   if (!foeOf(target) || neverCounts(target)) return; // AUDIT MARTIAL L1 L5: the City Watch and my own allies feed no rider, as no kill of them counts
   const landed = Number.isFinite(damage) && damage > 0 ? damage : 0;

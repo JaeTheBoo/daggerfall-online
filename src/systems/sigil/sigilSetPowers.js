@@ -448,11 +448,22 @@ export function setBlow(weapon, damage, attacker, target, info) {
  *  more than it did. SERPENT-SET: and Constrict's coil tightens - a bow's blow too (the tier says a weapon blow). */
 export function setStrike(attacker, target, damage, weapon, info = null) {
   if (!(damage > 0) || !weapon || target?.warded) return; // AUDIT FB1018f L3-3: a blow its referee turns whole landed nothing - no Discipline's return, no coil, no Cleave off it (setBlow's own AUDIT SETS L4)
-  if (info?.blow !== false) defended(attacker);
+  setStrikeGifts(attacker, target, damage, weapon, info);
   if (info?.blow !== false) coiled(attacker, target); // TWO-HANDS (AUDIT 2): a stack a blow, from a blow that counts whole (formulas.js `blow`)
   stranded(attacker, target, info?.blow !== false); // STAR7: Bound in Silk - a strand a blow that counts whole; AUDIT STAR S1: the held blow's landing cuts the count whatever its weight
-  if (info?.blow !== false) returned(attacker); // EG15: the Discipline's return - a bow's blow too (a weapon blow); TWO-HANDS (AUDIT 2): a per-blow charge, so a blow that counts whole alone
   setCleave(attacker, target, damage, weapon);
+}
+/**
+ * What a weapon blow of mine that landed gives me by my sets, for a blow that counts whole: the Realm Defender's magicka
+ * and health, and the Discipline's return of my last cast. The page's own blow gives it here (setStrike), and so does a
+ * blow a game server rolled and landed (systems/servedStrikeGifts.js), which never reached the formula's listeners.
+ * @param {any} attacker @param {any} target @param {number} damage @param {any} weapon a fist's blow gives nothing
+ * @param {{ blow?: boolean }|null} [info] whether the blow counts whole
+ */
+export function setStrikeGifts(attacker, target, damage, weapon, info = null) {
+  if (!(damage > 0) || !weapon || !target || target.warded) return;
+  if (info?.blow !== false) defended(attacker);
+  if (info?.blow !== false) returned(attacker); // EG15: the Discipline's return - a bow's blow too (a weapon blow); TWO-HANDS (AUDIT 2): a per-blow charge, so a blow that counts whole alone
 }
 /** Ruhn's Cleave: its share of a melee weapon's blow that landed, on the nearest other foe. It keeps no memory, so a
  *  game server rolls it on a blow it rolled, from the seat's record; the page on its own blow. */

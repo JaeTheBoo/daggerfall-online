@@ -1,0 +1,35 @@
+// @ts-check
+// What a blow of mine gives me when a game server rolled and landed it. On a foe the server runs the page rolls no blow
+// (combat/playerWeapon.js resolveHit, `served`), so the formula's strike listeners and a technique's rider never hear
+// it. The server's verdict says the damage that landed (scenes/gsBlowHost.js), and each power that gives me health,
+// magicka or fatigue for a blow gives it here, by the same law as on the page's own blow. What a power adds to the
+// blow's damage is rolled on the server, and what a power keeps in memory is built by the page's own blows alone.
+import { lootStrikeGifts } from './loot/lootPowers.js';
+import { setStrikeGifts } from './sigil/sigilSetPowers.js';
+import { martialStrike, martialLanded } from './martialPowers.js';
+import { OFF_HAND_BLOW } from '../combat/twoHands/handsLaw.js';
+
+/**
+ * Gives `player` the gifts of one blow of theirs that a game server landed on the foe record `foe`: the loot's leech
+ * and Conduit, the Realm Defender, the Discipline, the Berserker's leech and a melee press's rider. Nothing for a peer
+ * or a blow that took no health. `blow` is what the swing or the shot kept: its piece (null for a fist), a fist's
+ * wraps, whether the off hand struck, the technique's blow, the foe's health before it, and the roll for an off hand.
+ * @param {any} player @param {any} foe @param {number} damage the damage the server's verdict says landed
+ * @param {{ weapon?: any, wraps?: any, offHand?: boolean, technique?: any, healthBefore?: number, rolls?: () => number }} [blow]
+ */
+export function giveServedStrikeGifts(
+  player,
+  foe,
+  damage,
+  { weapon = null, wraps = null, offHand = false, technique = null, healthBefore = undefined, rolls = Math.random } = {},
+) {
+  const target = foe?.entity;
+  if (!player?.isPlayer || player.peer || !target || target.isPlayer || !(damage > 0)) return;
+  // an off hand's blow counts whole only its share of the time, as the page's own blow does (formulas.js `whole`)
+  const whole = !offHand || rolls() < OFF_HAND_BLOW.blowWeight;
+  const info = { blow: whole, wraps };
+  lootStrikeGifts(player, target, damage, weapon, info);
+  setStrikeGifts(player, target, damage, weapon, info);
+  martialStrike(player, target, damage, weapon, { blow: whole, giftsOnly: true, healthBefore });
+  if (technique) martialLanded({ blow: technique, foe, damage, giftsOnly: true });
+}

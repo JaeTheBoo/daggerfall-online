@@ -184,8 +184,8 @@
   {
     "name": "GILDED2-the-wards-blow-answered",
     "file": "src/systems/loot/lootPowers.js",
-    "old": "  if (!here(attacker) || !(damage > 0) || !target || target.isPlayer || target.warded) return;",
-    "new": "  if (!here(attacker) || !(damage > 0) || !target || target.isPlayer) return;",
+    "old": "  here(attacker) && damage > 0 && !!target && !target.isPlayer && !target.warded;",
+    "new": "  here(attacker) && damage > 0 && !!target && !target.isPlayer;",
     "tests": [
       "test/systems/gilded2_world.test.js"
     ]

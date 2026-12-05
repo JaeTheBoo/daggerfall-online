@@ -52,8 +52,8 @@
   {
     "name": "AUDIT-MARTIAL-L1L2-off-hand-stacks",
     "file": "src/systems/martialPowers.js",
-    "old": "  if (id === 'blademaster' && info?.blow !== false) {",
-    "new": "  if (id === 'blademaster') {",
+    "old": "  if (id === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {",
+    "new": "  if (id === 'blademaster' && !info?.giftsOnly) {",
     "tests": [
       "test/systems/audit_martial.test.js",
       "test/systems/martial_paths.test.js"
@@ -112,7 +112,7 @@
   {
     "name": "AUDIT-MARTIAL-L1L4-the-overkill-leeched",
     "file": "src/systems/martialPowers.js",
-    "old": "    healMine(\n      attacker,\n      ((Number.isFinite(target.health) ? Math.min(damage, Math.max(0, target.health)) : damage) *\n        mentorScaled(attacker, N.savageWhirl.leech)) /\n        100,\n    );",
+    "old": "    healMine(\n      attacker,\n      ((Number.isFinite(healthHad) ? Math.min(damage, Math.max(0, healthHad)) : damage) *\n        mentorScaled(attacker, N.savageWhirl.leech)) /\n        100,\n    );",
     "new": "    healMine(attacker, (damage * mentorScaled(attacker, N.savageWhirl.leech)) / 100);",
     "tests": [
       "test/systems/audit_martial.test.js",

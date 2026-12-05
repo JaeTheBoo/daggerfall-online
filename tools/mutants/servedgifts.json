@@ -1,0 +1,92 @@
+[
+  {
+    "name": "SERVED-GIFTS-swing-gives-nothing",
+    "file": "src/scenes/gsBlowHost.js",
+    "old": "  giveServedStrikeGifts(playerHere(), foe, blow.d, { weapon: blade, wraps: s.wraps, offHand: s.offHand, technique: s.technique, healthBefore: s.healthBefore });\n",
+    "new": "",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-shaft-gives-nothing",
+    "file": "src/scenes/gsBlowHost.js",
+    "old": "  giveServedStrikeGifts(playerHere(), foe, blow.d, { weapon: shot.weapon, offHand: shot.offHand });\n",
+    "new": "",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-off-hand-always-whole",
+    "file": "src/systems/servedStrikeGifts.js",
+    "old": "const whole = !offHand || rolls() < OFF_HAND_BLOW.blowWeight;",
+    "new": "const whole = true;",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-swing-health-unread",
+    "file": "src/systems/martialPowers.js",
+    "old": "const healthHad = Number.isFinite(info?.healthBefore) ? info.healthBefore : target.health;",
+    "new": "const healthHad = target.health;",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-every-rider-answers",
+    "file": "src/systems/martialPowers.js",
+    "old": "  if (giftsOnly && !RIDERS_THAT_GIVE.has(id)) return;\n",
+    "new": "",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-flow-from-a-served-blow",
+    "file": "src/systems/martialPowers.js",
+    "old": "  if (id === 'blademaster' && info?.blow !== false && !info?.giftsOnly) {",
+    "new": "  if (id === 'blademaster' && info?.blow !== false) {",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-foe-marked-struck",
+    "file": "src/systems/martialPowers.js",
+    "old": "  if (!info?.giftsOnly) _s.struck.add(target);",
+    "new": "  _s.struck.add(target);",
+    "tests": [
+      "test/systems/servedstrikegifts.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-pools-no-azura",
+    "file": "game-server/src/poolCount.js",
+    "old": "(Number(tier('defender', 1)?.mana) || 0)",
+    "new": "0",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-pools-no-meridia",
+    "file": "game-server/src/poolCount.js",
+    "old": "h: Number(tier('defender', 2)?.heal) || 0,",
+    "new": "h: 0,",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  },
+  {
+    "name": "SERVED-GIFTS-blow-heal-uncredited",
+    "file": "game-server/src/seatVitals.js",
+    "old": "    if (blow.h > 0) this.heal(seat, shareOf(L.max, blow.h), nowMs);\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_pools.test.js"
+    ]
+  }
+]
