@@ -1,15 +1,13 @@
 // @ts-check
 // CYRODIIL'S FOUR TIERS - the Borderlands, the Wilds, the Heartlands and the Heart - by a pixel's depth from the
-// province's edge (cyrodiilZone.js's mask). A tier's foes stand its share stronger and its loot its share richer: a
-// quarter at the edge, twice in the Heart (wildZone.js WILD_RING_LOOT). No player may attack another here. The elite
-// halls (wildDungeons.js) and the Greater Giants (wildGiants.js) stand by tier, and a fast journey into a tier costs its
-// fee, one every ten minutes. Online alone: offline Cyrodiil is a province like the others. Not a DFU member.
+// province's edge (cyrodiilZone.js's mask). A tier's foes stand as the open sea's do: four times as strong, times the
+// tier's share (a quarter more at the edge, twice in the Heart, wildZone.js WILD_RING_LOOT), in packs four times as many.
+// Its loot is its share richer. No player may attack another here. The elite halls (wildDungeons.js) and the Greater
+// Giants (wildGiants.js) stand by tier, and a fast journey into a tier costs its fee, one every ten minutes. Online
+// alone: offline Cyrodiil is a province like the others. Not a DFU member.
 import { t } from '../textManager.js';
-import { WILD_RINGS, wildRingLoot } from './wildZone.js';
+import { WILD_FOE_HEALTH_MULT, WILD_RINGS, wildRingLoot } from './wildZone.js';
 import { wildInside, wildRingAt } from './wildMask.js';
-
-/** How many times a foe of the tiers stands before its tier's share: none of the open sea's four. */
-export const CYRODIIL_FOE_STRENGTH = 1;
 
 /** A tier's name (1 the Borderlands .. 4 the Heart; anything else the Heart's). */
 export function cyrodiilTierName(ring) {
@@ -26,6 +24,12 @@ export function cyrodiilTierName(ring) {
 }
 /** A tier's share over the usual, in whole percent: 25 at the edge to 100 in the Heart. */
 export const cyrodiilTierPercent = (ring) => Math.round((wildRingLoot(ring) - 1) * 100);
+/**
+ * How many times as strong a tier's foe stands as it would outside the tiers: the ground's four times its tier's share.
+ * @param {number} ring 1 the Borderlands to 4 the Heart.
+ * @returns {number} 5 at the Borderlands, 6, 7, and 8 in the Heart.
+ */
+export const cyrodiilFoeTimes = (ring) => Math.round(WILD_FOE_HEALTH_MULT * wildRingLoot(ring));
 
 /** A fast journey that lands in a tier costs its fee: 2,500 gold at the edge to 15,000 in the Heart. */
 export const CYRODIIL_TRAVEL_FEES = Object.freeze([2500, 5000, 10000, 15000]);
@@ -56,10 +60,11 @@ const money = (/** @type {number} */ gold) => Number(gold).toLocaleString('en-US
 
 /** The tiers' words, read when they are said (in the language of the moment). */
 export const CYRODIIL_TIER_TEXT = Object.freeze({
-  /** A tier's line: its name, and how much stronger its foes and richer its loot. */
+  /** A tier's line: its name, how many times as strong its foes, and how much richer its loot. */
   tier: (/** @type {number} */ ring) =>
-    t('cyrodiil.tier.line', '{tier}: foes {pct}% stronger, {pct}% more loot.', {
+    t('cyrodiil.tier.line', '{tier}: foes {times} times as strong, {pct}% more loot.', {
       tier: cyrodiilTierName(ring),
+      times: cyrodiilFoeTimes(ring),
       pct: cyrodiilTierPercent(ring),
     }),
   enter: (/** @type {number} */ ring) =>

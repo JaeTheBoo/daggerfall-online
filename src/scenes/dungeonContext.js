@@ -269,7 +269,6 @@ import { isOnlinePage } from '../systems/online/onlineLane.js';   // ELITE FOES:
 import { wildHallFoes } from '../systems/wild/wildDungeons.js';   // PVPDUNGEONS: a hall's high tiers
 import { applyWildFoe, wildPileMore, WILD_RINGS } from '../systems/wild/wildZone.js';   // WILD1: the open zone's dungeons (WILD2: by their ring)
 import { wildRingAtPlace } from '../systems/wild/etherWild.js';
-import { CYRODIIL_FOE_STRENGTH } from '../systems/wild/cyrodiilTiers.js';   // a Cyrodiil hall's foes: its tier's share alone
 import { seaPileMore } from '../systems/sea/seaSpoils.js';   // SEA-SET: the deep's Tidemail, a ruin's pile's last roll   // WILD2: a place's ring by its map pixel - ETHER-WILD: an isle's ruin of the open sea by its band
 import { elitesAllowed, pickDungeonElites, grantEliteLoot, eliteGlow, setBatchEliteGlow, eliteSize, isEliteCorpse, markEliteCorpseBatch, eliteCorpseSize } from '../systems/eliteFoes.js';   // ELITE FOES: 3-4 champions in an Elite Dungeon
 import { ELITE_FOE_MULTIPLIER } from '../world/spawnedDungeons.js';   // ELITE: an elite spawn's foe count
@@ -1414,11 +1413,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  class foe counts in full); the player's standing - veteran (75..100) and
    *  edge (past 100), both 0 while mentoring - gives the size. skillSoftcap.js has the whole law and its numbers. */
   const _dungeonShare = dungeonShare(dfLocation.mapTableData?.dungeonType);
-  /** WILD1 (systems/wild/wildZone.js): a dungeon of a tiered ground, online - an isle's ruin past Veilhaven's peace (its
-   *  foes four times as strong) or a Cyrodiil hall (its tier's share alone) - its foes, their loot and its piles richer by
-   *  its ring. Read once, at the build: the dungeon's own place, never where the player stood before. */
+  /** A dungeon of a tiered ground, online - an isle's ruin past Veilhaven's peace or a Cyrodiil hall: its foes four times
+   *  as strong and, with their loot and its piles, richer by its ring. Read once, at the build: the dungeon's own place,
+   *  never where the player stood before. */
   const _wildRingRaw = !isOnlinePage() ? 0 : dfLocation?.ether ? wildRingAtPlace(dfLocation) : (dfLocation?.wildHall?.ring ?? 0);
-  const _wildStrength = dfLocation?.ether ? null : CYRODIIL_FOE_STRENGTH;
   const _wildDungeon = isOnlinePage() && _wildRingRaw > 0;
   // DUNGEON-RESPAWN (the owner: "normal dungeons outside the zone 20mins respawn timer ... elite dungeons 40 mins"): this
   // dungeon's own respawn time - each foe and each container on its own clock from when it fell or was emptied
@@ -1532,7 +1530,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;   // ELITE: double health, double damage; AUDIT UNQUIET: a puppet's mark is its owner's (each client drew its own)
       if (!puppet && e.level == null) applyProgressionScalingTo(entity, basics, { ally: !!e.allied });   // SOFTCAP1: tougher high-tier foes against skills past 100 (a puppet is its owner's build); ARENA2: never a bout fighter (the ladder is a fixed mountain)
       else if (puppet && e.level == null) applyProgressionScalingTo(entity, basics, { puppet: true, ally: !!e.allied });   // AUDIT BAL: a puppet stands at this place too - its blows on me as on its owner (BAL3)
-      if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing, strength: _wildStrength });   // WILD1: a dungeon of a tiered ground - its ground's strength and its tier's share on its health and its blows, over an elite's (every client builds the room's foes alike, so the maximum agrees)
+      if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing });   // a dungeon of a tiered ground - four times its health and its blows, times its ring's share, over an elite's (every client builds the room's foes alike, so the maximum agrees)
       applySpawnAlliance(entity, e);   // MT-ii / AUDIT OH-F C4
       entity._feudPlace = 'dungeon';   // RVN1 (Feud-Arc.md 12): where a fight with it is fought, for its ledger
       if (e.revenant && !puppet) applyRevenant(entity, e.revenant, { turned: !!e.turned });   // RVN7d (Feud-Arc.md 18.4): a revenant stood here - its name and rank, before its loot; RVN11c: a betrayer's turning is no return
@@ -1625,7 +1623,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;   // ELITE: double health, double damage; AUDIT UNQUIET: a puppet's mark is its owner's (each client drew its own)
       if (!puppet && e.level == null) applyProgressionScalingTo(entity, basics, { ally: !!e.allied });   // SOFTCAP1: tougher high-tier foes against skills past 100 (a puppet is its owner's build); ARENA2: never a bout fighter
       else if (puppet && e.level == null) applyProgressionScalingTo(entity, basics, { puppet: true, ally: !!e.allied });   // AUDIT BAL: a puppet stands at this place too - its blows on me as on its owner (BAL3)
-      if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing, strength: _wildStrength });   // WILD1: a dungeon of a tiered ground - its ground's strength and its tier's share on its health and its blows, over an elite's (every client builds the room's foes alike, so the maximum agrees)
+      if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing });   // a dungeon of a tiered ground - four times its health and its blows, times its ring's share, over an elite's (every client builds the room's foes alike, so the maximum agrees)
       applySpawnAlliance(entity, e);   // MT-ii / AUDIT OH-F C4
       entity._feudPlace = 'dungeon';   // RVN1 (Feud-Arc.md 12): where a fight with it is fought, for its ledger
       if (e.revenant && !puppet) applyRevenant(entity, e.revenant, { turned: !!e.turned });   // RVN7d (Feud-Arc.md 18.4): a revenant stood here - its name and rank, before its loot; RVN11c: a betrayer's turning is no return

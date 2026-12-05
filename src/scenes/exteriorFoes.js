@@ -73,7 +73,7 @@ import { onMonsterHit } from '../systems/diseases.js';   // AUDIT 24 (wave 30): 
 import { MINUTES_PER_DAY, playerWeaponHitEntity, playerWeaponKillReported, worldMinutes } from '../systems/worldTick.js';   // DISC10-D H1: OnWeaponHitEntity's one dispatcher
 import { FOES_MS } from '../net/online.js';   // AUDIT ALL B2: the watchman moved since the frame the striker swung at
 import { applyChampion, rollStreetChampion, championIndex, championName, properName } from '../systems/champions.js';   // LOOT7: the street's champions
-import { wildHere, tierRing, tierStrength, applyWildFoe, wildLootOpts } from '../systems/wild/wildZone.js';   // the tiered grounds' foes: the open sea's and Cyrodiil's
+import { tierRing, applyWildFoe, wildLootOpts } from '../systems/wild/wildZone.js';   // the tiered grounds' foes: the open sea's and Cyrodiil's
 import { applyGreaterGiant, markGreaterGiant, wildGiantSize, WILD_GIANT, WILD_GIANT_DAMAGE_MULT } from '../systems/wild/wildGiants.js';   // Cyrodiil's Greater Giants
 import { lootCrown } from './lootLines.js';   // LOOT11: a body's line of light
 import { validFoeRecord, LIVING_ID_RE, REVENANT_NAME_MAX, CELL_PUPPETS_MAX, CELL_WATCH_PUPPETS_MAX, CELL_FRAME_RECORDS_MAX, FOE_SEQ_MAX, POSE_BOUND, POSE_Y_BOUND, tokenGate, FOE_HEALTH_MAX, hitPoisonOf, hitSpellOf, hitSpellFields, HIT_ARROWS_MAX, hitClassField, hitClassOf, wallMsForClassicMinutes } from '../net/wire.js';   // STRIKE-SHARED: a strike spell rides the hit
@@ -133,10 +133,13 @@ import { grantKindOf, grantElite } from '../net/grantLaw.js';   // GRANT3-GRANT4
  *  takes it at this (BOSS-BIG-HIT). */
 export const PEER_HIT_DMG_MAX = 10000;
 export const MAX_ACTIVE_ENCOUNTER_FOES = 8;
-/** PVPDUNGEONS (the owner: "4x more enemies per pack that can attack you on the world map"): in the open zone a pack is
- *  four times as many, and the pool makes room for them. */
+/** On a tiered ground (the open sea or Cyrodiil's tiers) a pack is four times as many. */
 export const WILD_PACK_MULT = 4;
-export const encounterCap = () => (wildHere() ? MAX_ACTIVE_ENCOUNTER_FOES * WILD_PACK_MULT : MAX_ACTIVE_ENCOUNTER_FOES);
+/**
+ * The most encounter foes the pool keeps standing at once: four times as many on a tiered ground, so its packs fit.
+ * @returns {number}
+ */
+export const encounterCap = () => (tierRing() > 0 ? MAX_ACTIVE_ENCOUNTER_FOES * WILD_PACK_MULT : MAX_ACTIVE_ENCOUNTER_FOES);
 /** DEEP-SHARE (2026-09-26, Mac: "Yes" - one player standing the sea's creatures for everyone near): THE DEEP HAS ITS
  *  OWN ALLOWANCE. Iliac Puddle No More's foes are LOOSE stands, outside the owner's encounter cap; a reader stood at
  *  most CELL_PUPPETS_MAX (twelve) of an owner's foes, the deep's among them, and the rest of its sea was never seen.
@@ -517,7 +520,7 @@ export function createExteriorFoes({ renderer, collider, fetchBytes, getTexture,
       // word); never an ally. A Greater Giant is one of Cyrodiil's eight (`zoneGiant` its index); a puppet of one is told by
       // its owner's record (`gg`, the stream below), so the ten giants its call stands are giants of the ordinary kind
       const wild = tierRing() > 0 && !allied;
-      if (wild) applyWildFoe(entity, { own: !puppet, ring: tierRing(), strength: tierStrength() });   // the tier the player stands on
+      if (wild) applyWildFoe(entity, { own: !puppet, ring: tierRing() });   // the tier the player stands on
       if (wild && mobileType === WILD_GIANT && zoneGiant != null && !puppet) applyGreaterGiant(entity, zoneGiant);
       else if (zoneGiant != null) entity.zoneGiant = zoneGiant;
       // AUDIT WORLD6b B14: a PUPPET carries no loot of this player's (its body is its owner's - WORLD6b-iii(c): taken under the owner's grant), wears no

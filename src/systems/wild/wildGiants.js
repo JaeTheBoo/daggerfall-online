@@ -17,7 +17,8 @@ export const WILD_GIANT_DAMAGE_MULT = 4;
 /** A body's size over its sprite's: a Greater Giant's four, anyone else's one. */
 export const wildGiantSize = (entity) => (entity?.wildGiant ? WILD_GIANT_SIZE : 1);
 /** A Greater Giant stood by its owner: its flag, its index `g`, and WILD_GIANT_HEALTH_MULT times its health and
- *  WILD_GIANT_DAMAGE_MULT its blows, over its tier's share. A puppet's are its owner's word (the foe pool's `gg`). */
+ *  WILD_GIANT_DAMAGE_MULT its blows, over what its tier already stood (four times, times the tier's share). A puppet's
+ *  are its owner's word (the foe pool's `gg`). */
 export function applyGreaterGiant(entity, g) {
   markGreaterGiant(entity, g);
   entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * WILD_GIANT_HEALTH_MULT));

@@ -28927,9 +28927,9 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     for (let i = _bandSpentAt.length - 1; i >= 0; i--) if (bandLifeOf(_bandSpentAt[i]) < life - 1) _bandSpentAt.splice(i, 1);   // AUDIT OW4 B7: said no more
   }
   /** A band's make, once: the themed group its seed rolls from its birthplace's table (the climate x day/night). */
-  /** PVPDUNGEONS: was this pixel in the open zone - the sea past Veilhaven's peace, online (every client reads it alike, so a
-   *  band's size is the same everywhere)? */
-  function wildBornHere(px, py) { return etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0; }   // ETHER-WILD: the open sea's packs too, online
+  /** Was this pixel on a tiered ground online - Cyrodiil's tiers or the sea past Veilhaven's peace? Every client reads it
+   *  alike, so a band's size is the same everywhere. */
+  function wildBornHere(px, py) { return cyrodiilTiers.onTiers(px, py) || (etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0); }
   function bandMake(b) {
     if (_bandMake.has(b.id)) return _bandMake.get(b.id);
     const px = Math.floor(b.born.x / 32768), py = 499 - Math.floor(b.born.z / 32768);

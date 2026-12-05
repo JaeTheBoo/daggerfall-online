@@ -1,16 +1,17 @@
-// CYRODIIL'S TIERS WITHOUT PVP: the province's four tiers by depth (cyrodiilZone.js's mask), their foes and loot at their
-// own share alone (wildZone.js setTierHere, applyWildFoe's strength), their elite halls and the seal on the province's
-// other dungeons, their Greater Giants, and the fee of a fast journey into a tier - online alone. No player may attack
-// another there: the open zone's flag stays the sea's. Driven on Cyrodiil itself, past the Bay, and on small masks.
+// CYRODIIL'S TIERS WITHOUT PVP: the province's four tiers by depth (cyrodiilZone.js's mask), their foes four times as
+// strong times their share and in packs four times as many, as the open sea's (wildZone.js setTierHere, applyWildFoe),
+// their loot their share richer, their elite halls and the seal on the province's other dungeons, their Greater Giants,
+// and the fee of a fast journey into a tier - online alone. No player may attack another there: the open zone's flag
+// stays the sea's. Driven on Cyrodiil itself, past the Bay, and on small masks.
 import '../../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildWildMask, fillEnclosed, wildInside, wildRingAt, ringOfCell, setWildMask } from '../../../src/systems/wild/wildMask.js';
-import { setTierHere, tierRing, tierStrength, applyWildFoe, wildHere, WILD_RINGS, WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT } from '../../../src/systems/wild/wildZone.js';
+import { setTierHere, tierRing, applyWildFoe, wildHere, WILD_RINGS, WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT } from '../../../src/systems/wild/wildZone.js';
 import { cyrodiilMask, inCyrodiil } from '../../../src/systems/wild/cyrodiilZone.js';
-import { cyrodiilJourney, cyrodiilTierName, cyrodiilTravelFee, CYRODIIL_TRAVEL_FEES, CYRODIIL_TRAVEL_WAIT_MS, CYRODIIL_FOE_STRENGTH, CYRODIIL_TIER_TEXT } from '../../../src/systems/wild/cyrodiilTiers.js';
+import { cyrodiilJourney, cyrodiilTierName, cyrodiilTravelFee, cyrodiilFoeTimes, CYRODIIL_TRAVEL_FEES, CYRODIIL_TRAVEL_WAIT_MS, CYRODIIL_TIER_TEXT } from '../../../src/systems/wild/cyrodiilTiers.js';
 import { wildHallPicks, WILD_DUNGEONS_PER_RING, WILD_HALL_POOL_MAX } from '../../../src/systems/wild/wildDungeons.js';
 import { wildGiantsAt, wildGiantRing, giantGroundBlocked, applyGreaterGiant, WILD_GIANT_COUNT, WILD_GIANT_HEALTH_MULT, WILD_GIANT_DAMAGE_MULT, GIANT_CLEAR_R, GREATER_GIANT_CALL_AT } from '../../../src/systems/wild/wildGiants.js';
 import { giantLeashStep } from '../../../src/scenes/giantLeash.js';
@@ -97,29 +98,28 @@ test('THE TIERS ARE THE DEPTH: what a ground encloses is its own, so a lake in i
   assert.equal(ring[4 * 9 + 4], 1, 'a corner is no way out');
 });
 
-test('THE TIER FLAG IS NOT THE ZONE\'S: setTierHere sets the ring the foe pools read and its strength - Cyrodiil\'s one, the sea\'s own four (null) - and never the open zone\'s flag, so no PvP law reads it', () => {
-  setTierHere(2, CYRODIIL_FOE_STRENGTH);
-  assert.deepEqual([tierRing(), tierStrength(), wildHere()], [2, 1, false], 'Cyrodiil: tier two, its share alone, no PvP');
-  setTierHere(9, CYRODIIL_FOE_STRENGTH);
+test('THE TIER FLAG IS NOT THE ZONE\'S: setTierHere sets the ring the foe pools read, held to the four, and never the open zone\'s flag, so no PvP law reads it', () => {
+  setTierHere(2);
+  assert.deepEqual([tierRing(), wildHere()], [2, false], 'Cyrodiil: tier two, no PvP');
+  setTierHere(9);
   assert.equal(tierRing(), WILD_RINGS, 'held to the four');
-  setTierHere(3);
-  assert.equal(tierStrength(), null, 'the sea: the open zone\'s own strength');
-  setTierHere(0, CYRODIIL_FOE_STRENGTH);
-  assert.deepEqual([tierRing(), tierStrength()], [0, null], 'off the tiers: nothing');
+  setTierHere(0);
+  assert.equal(tierRing(), 0, 'off the tiers: nothing');
 });
 
-test('A TIER\'S FOE IS ITS SHARE STRONGER: Cyrodiil\'s x1.25 at the Borderlands to x2 in the Heart on health and blows, over an elite\'s; the sea\'s four times that; a puppet its blows alone; once', () => {
+test('A TIER\'S FOE IS FOUR TIMES AS STRONG, TIMES ITS SHARE: x5 at the Borderlands to x8 in the Heart on health and blows, as the sea\'s; a puppet its blows alone; once', () => {
+  assert.equal(WILD_FOE_HEALTH_MULT, 4, 'the ground\'s four times on health');
+  assert.equal(WILD_FOE_DAMAGE_MULT, 4, 'and on blows');
   const foe = (health = 100) => ({ maxHealth: health, health, damageScale: 1 });
-  const edge = foe(), heart = foe(), sea = foe(), puppet = foe();
-  applyWildFoe(edge, { ring: 1, strength: CYRODIIL_FOE_STRENGTH });
-  applyWildFoe(heart, { ring: 4, strength: CYRODIIL_FOE_STRENGTH });
-  applyWildFoe(sea, { ring: 4 });
-  applyWildFoe(puppet, { own: false, ring: 2, strength: CYRODIIL_FOE_STRENGTH });
-  assert.deepEqual([edge.maxHealth, edge.damageScale], [125, 1.25], 'the Borderlands');
-  assert.deepEqual([heart.maxHealth, heart.damageScale], [200, 2], 'the Heart');
-  assert.deepEqual([sea.maxHealth, sea.damageScale], [100 * WILD_FOE_HEALTH_MULT * 2, WILD_FOE_DAMAGE_MULT * 2], 'the sea\'s heart: four times as well');
-  assert.deepEqual([puppet.maxHealth, puppet.damageScale], [100, 1.5], 'a puppet: its owner\'s maximum, its own blows');
-  assert.equal(applyWildFoe(heart, { ring: 4, strength: 1 }), false, 'once');
+  const edge = foe(), heart = foe(), puppet = foe();
+  applyWildFoe(edge, { ring: 1 });
+  applyWildFoe(heart, { ring: 4 });
+  applyWildFoe(puppet, { own: false, ring: 2 });
+  assert.deepEqual([edge.maxHealth, edge.damageScale], [500, 5], 'the Borderlands: x5');
+  assert.deepEqual([heart.maxHealth, heart.damageScale], [800, 8], 'the Heart: x8');
+  assert.deepEqual([puppet.maxHealth, puppet.damageScale], [100, 6], 'a puppet: its owner\'s maximum, its own blows');
+  assert.deepEqual([1, 2, 3, 4].map(cyrodiilFoeTimes), [5, 6, 7, 8], 'the tiers\' words say the same');
+  assert.equal(applyWildFoe(heart, { ring: 4 }), false, 'once');
 });
 
 test('A FAST JOURNEY INTO A TIER: free outside Cyrodiil and out of it; into a tier its fee, 2,500 at the edge to 15,000 in the Heart, one every ten minutes; too poor, refused and said', () => {
@@ -142,9 +142,9 @@ test('A FAST JOURNEY INTO A TIER: free outside Cyrodiil and out of it; into a ti
 
 test('THE TIERS\' WORDS: the four names, a tier\'s line with its share, the crossing, the HUD\'s card - which says no player can attack you', () => {
   assert.deepEqual([1, 2, 3, 4].map(cyrodiilTierName), ['The Borderlands', 'The Wilds', 'The Heartlands', 'The Heart']);
-  assert.equal(CYRODIIL_TIER_TEXT.tier(2), 'The Wilds: foes 50% stronger, 50% more loot.');
-  assert.match(CYRODIIL_TIER_TEXT.enter(1), /^You enter the tiers of Cyrodiil\. The Borderlands: foes 25% stronger/);
-  assert.match(CYRODIIL_TIER_TEXT.cross(4, true), /^Deeper\. The Heart: foes 100% stronger/);
+  assert.equal(CYRODIIL_TIER_TEXT.tier(2), 'The Wilds: foes 6 times as strong, 50% more loot.');
+  assert.match(CYRODIIL_TIER_TEXT.enter(1), /^You enter the tiers of Cyrodiil\. The Borderlands: foes 5 times as strong, 25% more loot\.$/);
+  assert.match(CYRODIIL_TIER_TEXT.cross(4, true), /^Deeper\. The Heart: foes 8 times as strong, 100% more loot\.$/);
   assert.match(CYRODIIL_TIER_TEXT.cross(3, false), /^Back out\. The Heartlands/);
   assert.equal(CYRODIIL_TIER_TEXT.chip(3), 'Cyrodiil - The Heartlands, +75% loot');
   const card = CYRODIIL_TIER_TEXT.tipCard(2, '2/4');
@@ -268,7 +268,7 @@ test('ON THE PLAYER\'S OWN PICTURE: the Imperial City, on Lake Rumare\'s isle, s
   assert.equal(cyrodiilJourney({ to: lake, mask, gold: 1e9 }).fee, cyrodiilTravelFee(wildRingAt(lake.x, lake.y, mask)), 'a journey to the lake pays its tier');
 });
 
-test('THE HOST\'S SEAMS by source: the world host builds the tiers\' host and runs it each online frame with the sea\'s ring; the street\'s foes read the tier flag at its strength; a fast journey pays the tier\'s fee; a dungeon door asks the seal; the open zone\'s flag is still the sea\'s alone', () => {
+test('THE HOST\'S SEAMS by source: the world host builds the tiers\' host and runs it each online frame with the sea\'s ring; the street\'s foes, their pool\'s cap and a band born on the tiers read the tiers; a fast journey pays the tier\'s fee; a dungeon door asks the seal; the open zone\'s flag is still the sea\'s alone', () => {
   const world = rd('src/scenes/world.js');
   assert.match(world, /const cyrodiilTiers = createCyrodiilTiers\(\{/);
   assert.match(world, /cyrodiilTiers\.frame\(\{ seaRing, say: wildSay \}\);/);
@@ -276,12 +276,13 @@ test('THE HOST\'S SEAMS by source: the world host builds the tiers\' host and ru
   assert.match(world, /if \(cyrodiilTiers\.sealed\(hit\)\) \{ townTalk\.say\(CYRODIIL_TIER_TEXT\.sealed\(\)\); return false; \}/);
   assert.match(world, /const tierTrip = cyrodiilTiers\.travelGate\(pick\.pixel, computed\?\.piecesCost \?\? 0\);/);
   assert.match(world, /cyrodiilTiers\.travelPaid\(tierTrip\);/);
+  assert.match(world, /function wildBornHere\(px, py\) \{ return cyrodiilTiers\.onTiers\(px, py\) \|\| \(etherSea && /, 'a band born on the tiers is four times as many');
   const foes = rd('src/scenes/exteriorFoes.js');
   assert.match(foes, /const wild = tierRing\(\) > 0 && !allied;/);
-  assert.match(foes, /applyWildFoe\(entity, \{ own: !puppet, ring: tierRing\(\), strength: tierStrength\(\) \}\)/);
-  assert.match(foes, /export const encounterCap = \(\) => \(wildHere\(\) \?/, 'the open sea\'s packs alone are four times as many');
+  assert.match(foes, /applyWildFoe\(entity, \{ own: !puppet, ring: tierRing\(\) \}\)/);
+  assert.match(foes, /export const encounterCap = \(\) => \(tierRing\(\) > 0 \? MAX_ACTIVE_ENCOUNTER_FOES \* WILD_PACK_MULT : MAX_ACTIVE_ENCOUNTER_FOES\);/, 'the tiers\' packs are four times as many, as the sea\'s');
   const host = rd('src/scenes/cyrodiilTiersHost.js');
-  assert.match(host, /if \(seaRing\) setTierHere\(seaRing\);\n\s*else setTierHere\(ring, CYRODIIL_FOE_STRENGTH\);/);
+  assert.match(host, /setTierHere\(seaRing \|\| ring\);/);
   assert.match(host, /if \(slope > 1\.6 \|\| crest > 4 \|\| giantGroundBlocked\(collider, x, ground, z\)\) continue;/, 'the giants\' field asks the ground');
   assert.match(host, /if \(!wildInside\(tiers, mapX, mapY\) \|\| giantGroundBlocked\(collider, x, ground, z\)\) continue;/, 'and its call\'s ring');
   assert.doesNotMatch(host, /setWildHere\(/, 'the tiers never raise the open zone');

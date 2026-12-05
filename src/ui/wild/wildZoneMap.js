@@ -13,7 +13,12 @@ import {
   maskWorld,
   maskWorldBox,
 } from '../../systems/wild/wildMask.js';
-import { cyrodiilTierName, cyrodiilTierPercent, CYRODIIL_TRAVEL_FEES } from '../../systems/wild/cyrodiilTiers.js';
+import {
+  cyrodiilTierName,
+  cyrodiilTierPercent,
+  cyrodiilFoeTimes,
+  CYRODIIL_TRAVEL_FEES,
+} from '../../systems/wild/cyrodiilTiers.js';
 import { t } from '../../systems/textManager.js';
 
 /** Canvas pixels a map pixel in the rings' own canvas. */
@@ -563,7 +568,8 @@ export function zoneRules() {
   return [
     t(
       'cyrodiil.rule.foes',
-      'Foes are stronger and loot is richer in each tier. The Borderlands add 25%. The Heart doubles both.',
+      'Foes are {low} times as strong in the Borderlands and {high} times in the Heart. Their packs are four times as large. Loot is up to twice as rich.',
+      { low: cyrodiilFoeTimes(1), high: cyrodiilFoeTimes(WILD_RINGS) },
     ),
     t('cyrodiil.rule.peace', 'No player can attack you here.'),
     t('cyrodiil.rule.halls', "Each day the map marks elite halls in every tier. Cyrodiil's other dungeons are sealed."),

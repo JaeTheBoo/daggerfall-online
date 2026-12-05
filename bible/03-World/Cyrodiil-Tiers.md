@@ -17,12 +17,13 @@ tiers.
 **The flag** (`src/systems/wild/wildZone.js` `setTierHere`). Each online frame the tiers' host
 (`src/scenes/cyrodiilTiersHost.js`) sets the tier under the player's feet. The street's foe pool reads it at a spawn,
 never the open zone's flag (`wildHere`), so no PvP law reads Cyrodiil. On the open sea the same flag carries the sea's
-ring at its own strength.
+ring.
 
-**Foes and loot.** A tier's foe stands its share more health and blows: x1.25 at the Borderlands to x2 in the Heart
-(`applyWildFoe` with `CYRODIIL_FOE_STRENGTH`), elites and champions too. Its drop chance, rarity odds and gold run at the
-same share (`wildLootOpts`). Packs keep their usual size. A foe stood by another player is bounded as a tier's
-(`src/scenes/grantHost.js` `wildAbout`).
+**Foes and loot.** A tier's foe stands as the open sea's does: four times the health and blows, times its tier's share
+(`applyWildFoe`). That is x5 at the Borderlands, x6, x7 and x8 in the Heart, elites and champions too, and a hall's foes
+alike. Packs are four times as many: the street pool's cap (`encounterCap`) and a band born on the tiers
+(`wildBornHere`). Its drop chance, rarity odds and gold run at the tier's share (`wildLootOpts`). A foe stood by another
+player is bounded as a tier's (`src/scenes/grantHost.js` `wildAbout`).
 
 **The elite halls** (`src/systems/wild/wildDungeons.js`, `src/scenes/zoneHallsHost.js`). Each real day, by the relay's
 clock, ten, eight, six and four halls stand in the four tiers, on empty ground near each tier's middle, never a
@@ -33,8 +34,8 @@ dungeon stay open. No
 spawned dungeon stands on the tiers, on the page or the game server.
 
 **The Greater Giants** (`src/systems/wild/wildGiants.js`). Two per tier wander by the relay's clock, the same for
-everyone, and are marked as skulls on the maps. A Greater Giant is four times a giant's size, with ten times its health
-and four times its blows over its tier's share. At half health it calls ten giants. It cannot leave the province and
+everyone, and are marked as skulls on the maps. A Greater Giant is four times a giant's size, with ten times the health
+and four times the blows of a giant of its tier. At half health it calls ten giants. It cannot leave the province and
 walks back when the player leaves (`src/scenes/giantLeash.js`). A death is the hub's: down for half an hour for all.
 
 **Travel** (`src/systems/wild/cyrodiilTiers.js` `cyrodiilJourney`). A fast journey that lands in a tier costs 2,500,
@@ -47,7 +48,7 @@ locks and the giants are marked. The HUD shows the tier as a tile, and a crossin
 ## Rules
 
 - Cyrodiil's tiered areas come back without PvP (the owner).
-- A tier's foes are its share stronger: x1.25 to x2, not the open sea's x4; packs keep their size (the owner).
+- A tier's foes are four times as strong, times its share, and its packs four times as many (the owner).
 - Elite halls (10, 8, 6, 4), two Greater Giants per tier, the tiers on the map and the tier fee all come back (the
   owner).
 - Online alone, as before (the owner).

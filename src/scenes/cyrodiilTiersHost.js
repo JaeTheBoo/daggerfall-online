@@ -7,7 +7,7 @@
 import { cyrodiilMask } from '../systems/wild/cyrodiilZone.js';
 import { setWildMask, wildInside, wildRingAt } from '../systems/wild/wildMask.js';
 import { setTierHere, WILD_RINGS } from '../systems/wild/wildZone.js';
-import { CYRODIIL_FOE_STRENGTH, CYRODIIL_TIER_TEXT, cyrodiilJourney } from '../systems/wild/cyrodiilTiers.js';
+import { CYRODIIL_TIER_TEXT, cyrodiilJourney } from '../systems/wild/cyrodiilTiers.js';
 import { wildHallAt } from '../systems/wild/wildDungeons.js';
 import {
   wildGiantsAt,
@@ -427,14 +427,13 @@ export function createCyrodiilTiers(host) {
   // ── the frame ──
   /** Each online frame (the dead's too): the tiers' mask registered, the tier under my feet set for the foe pools and
    *  its crossing said (`say`), the day's halls rolled, the giants stood and kept. `seaRing` is the open sea's ring where
-   *  I sail it: the sea's tiers are its own, at its own strength. */
+   *  I sail it: the sea's rings are its own, and its foes stand as the tiers' do. */
   const frame = ({ seaRing = 0, say }) => {
     const tiers = mask();
     setWildMask(tiers);
     const at = host.spawned() ? host.playerTravelPixel() : null;
     const ring = !seaRing && tiers && at ? wildRingAt(at.x, at.y, tiers) : 0;
-    if (seaRing) setTierHere(seaRing);
-    else setTierHere(ring, CYRODIIL_FOE_STRENGTH);
+    setTierHere(seaRing || ring);
     if (playerEntity.health > 0 && !host.modes?.deathUp?.() && ring !== ringWas) {
       if (!ringWas) say(CYRODIIL_TIER_TEXT.enter(ring));
       else if (!ring) say(CYRODIIL_TIER_TEXT.leave());
