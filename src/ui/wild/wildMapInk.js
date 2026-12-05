@@ -2,8 +2,8 @@
 // ═══════════════════════════════════════════════════════════════════
 // THE OPEN ZONE'S MARKS ON A MAP (bible/11-Multiplayer/Wild-Zone.md): what the overlay breathes over the zone's places -
 // MY REMAINS (net/wild/wildRemains.js), a ring and its name where my things lie, while they lie, pulsing as the gate's
-// ring does; THE CROWS over a vault of the deep a body lies in, and THE PADLOCK beside one my hour's lock still shuts
-// (the held map and the sea's chart, ui/etherChartWindow.js).
+// ring does; THE CROWS over a vault of the deep a body lies in, THE PADLOCK beside a hall or a vault my hour's lock still
+// shuts (the held map and the sea's chart, ui/etherChartWindow.js), and the GREATER GIANTS of Cyrodiil's tiers.
 //
 // Pure canvas 2D over the view's own transform (ui/ink/inkMap.js toPaper); no game import.
 // ═══════════════════════════════════════════════════════════════════
@@ -106,6 +106,81 @@ export function paintWildLocks(ctx, view, halls, { paperW = Infinity, paperH = I
     ctx.fillRect(x, y + 4, 6, 1);
     ctx.fillStyle = '#f1dfb8';
     ctx.fillRect(x + 2.5, y + 1.3, 1, 2);
+  }
+  ctx.restore();
+}
+
+// THE GREATER GIANTS on the maps (the held map, Cyrodiil's tiers): each giant a pixel SKULL where it walks - an outlined
+// bone dome lit from the upper left, shaded down its right side, deep sockets with an ember in each, the nasal hollow and
+// a row of teeth - with a soft drop shadow under it and no halo. A giant that stands in my own world now has its embers
+// burning bright and breathing; a fallen one is crossed out where it lies. Paper pixels, whole ones (crisp at any zoom):
+// one per sprite pixel on the world map, two once the map is close.
+const SKULL = [
+  '...OOOOO...',
+  '.OOWWWBBOO.',
+  'OWWWBBBBBSO',
+  'OWWBBBBBBSO',
+  'OBEEEBEEESO',
+  'OBEREBERESO',
+  '.OBBBEBBSO.',
+  '..OSBBBSO..',
+  '..OBOBOBO..',
+  '...OOOOO...',
+];
+const SKULL_INK = { O: '#1b120b', W: '#fbf4e2', B: '#e3d6b6', S: '#a8946c', E: '#120c08' };
+const SKULL_DEAD_INK = { O: '#2a2420', W: '#cfc8b8', B: '#aaa293', S: '#7c7466', E: '#1a1612' };
+/** The cross over a fallen giant's skull - two crisp diagonals corner to corner, a deep red with a one-pixel
+ *  dark rim, thin enough that the skull reads through it. */
+function paintSkullCross(ctx, x0, y0, cols, rows, px) {
+  const n = Math.max(cols, rows),
+    ox = x0 - Math.round(((n - cols) * px) / 2),
+    oy = y0 - Math.round(((n - rows) * px) / 2);
+  const cells = (pass) => {
+    for (let k = 0; k < n; k++) for (const c of [k, n - 1 - k]) pass(ox + c * px, oy + k * px);
+  };
+  ctx.fillStyle = 'rgba(27,8,5,0.9)';
+  cells((x, y) => ctx.fillRect(x - 1, y - 1, px + 2, px + 2));
+  ctx.fillStyle = '#c8301f';
+  cells((x, y) => ctx.fillRect(x, y, px, px));
+}
+/** The giants `[{ g, x, y, here?, dead? }]` as skulls on the paper. */
+export function paintWildGiants(ctx, view, giants, { paperW = Infinity, paperH = Infinity, t = 0 } = {}) {
+  if (!giants?.length || !view) return;
+  const px = view.scale >= 4 ? 2 : 1;
+  const cols = SKULL[0].length,
+    rows = SKULL.length,
+    w = cols * px,
+    h = rows * px;
+  ctx.save();
+  for (const gi of giants) {
+    const [cx, cy] = paper(view, gi.x, gi.y);
+    if (cx < -w * 2 || cy < -h * 2 || cx > paperW + w * 2 || cy > paperH + h * 2) continue;
+    const x0 = Math.round(cx - w / 2),
+      y0 = Math.round(cy - h / 2);
+    // the drop shadow: the skull's own shape, a pixel down and right, faint
+    ctx.fillStyle = 'rgba(20,12,6,0.28)';
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++)
+        if (SKULL[r][c] !== '.') ctx.fillRect(x0 + (c + 1) * px, y0 + (r + 1) * px, px, px);
+    const glow = gi.here ? 0.75 + 0.25 * Math.sin(t * 5 + gi.g) : 0;
+    const ink = gi.dead ? SKULL_DEAD_INK : SKULL_INK;
+    for (let r = 0; r < rows; r++) {
+      const row = SKULL[r];
+      for (let c = 0; c < row.length; c++) {
+        const k = row[c];
+        if (k === '.') continue;
+        ctx.fillStyle =
+          k === 'R'
+            ? gi.dead
+              ? '#1a1612'
+              : gi.here
+                ? `rgba(255,${Math.round(90 + 90 * glow)},40,1)`
+                : '#b0281a'
+            : ink[k];
+        ctx.fillRect(x0 + c * px, y0 + r * px, px, px);
+      }
+    }
+    if (gi.dead) paintSkullCross(ctx, x0, y0, cols, rows, px); // fallen: crossed out where it lies
   }
   ctx.restore();
 }

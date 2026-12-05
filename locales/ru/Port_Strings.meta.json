@@ -11294,6 +11294,241 @@
   "tr": "1dda4a6531ca",
   "by": "claude-in-session"
  },
+ "cyrodiil.giant.call": {
+  "en": "0dca1af27946",
+  "tr": "2cb7e58d0c65",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.fell": {
+  "en": "3f4568a8887c",
+  "tr": "477e7388d781",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.fellIn": {
+  "en": "efcbbddf17d5",
+  "tr": "61295d02cf2c",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.name": {
+  "en": "d809780785d4",
+  "tr": "19136faf3932",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.rises": {
+  "en": "ee0cf5efca05",
+  "tr": "7551312f87dc",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.trembles": {
+  "en": "35f5b6c7a2a6",
+  "tr": "e8b1ab9881fa",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.hall.alreadyThere": {
+  "en": "54540a0704d2",
+  "tr": "d9f42dcf70b7",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.hall.arrived": {
+  "en": "effed9b90b81",
+  "tr": "0d447298cd47",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.hall.name": {
+  "en": "345ef90ab1b7",
+  "tr": "51f502999027",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.hall.sealed": {
+  "en": "98873278da9c",
+  "tr": "bc044724bbf0",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.begin": {
+  "en": "664dc84d8355",
+  "tr": "07ceefebbd77",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.depth1": {
+  "en": "2c7e3d67445f",
+  "tr": "df6dc3525760",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.depth2": {
+  "en": "527a00f81816",
+  "tr": "2bb94f406d91",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.depth3": {
+  "en": "4fe70a6b7ade",
+  "tr": "77b737b5c3c0",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.depth4": {
+  "en": "1b75cec69a80",
+  "tr": "d4ca47fa856c",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.kicker": {
+  "en": "006733494586",
+  "tr": "b725a5a05c79",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.namesHide": {
+  "en": "687964cef606",
+  "tr": "cc343e95afeb",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.namesShow": {
+  "en": "43a42b68ff12",
+  "tr": "105f6189a2cf",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.standIn": {
+  "en": "c32b1b35d48b",
+  "tr": "d4accd86b816",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.standOut": {
+  "en": "0520271a4dab",
+  "tr": "60bed6821d93",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.title": {
+  "en": "ef2c0078175a",
+  "tr": "6bfe227c1a57",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.worldMap": {
+  "en": "4f774b2d15c4",
+  "tr": "eb6028a6dcf3",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.map.door": {
+  "en": "d766210f1809",
+  "tr": "c9bd9c4b87ae",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.map.hint": {
+  "en": "ce8c24a0d6a4",
+  "tr": "f840f91d7b18",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.foes": {
+  "en": "0bb65fa3161a",
+  "tr": "6152436bdbf8",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.giants": {
+  "en": "520a48d5dfb6",
+  "tr": "b6f34fe868b3",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.halls": {
+  "en": "0c64494ed2aa",
+  "tr": "963cc7108e4c",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.peace": {
+  "en": "2c95d93649e0",
+  "tr": "a90a495796ea",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.travel": {
+  "en": "c7d963ccd5eb",
+  "tr": "82a6c6cc9083",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.bonus": {
+  "en": "4d11c6cbfdce",
+  "tr": "8e1952a8aecb",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.borderlands": {
+  "en": "57efe8419857",
+  "tr": "a671f623efd8",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.chip": {
+  "en": "7c386632f253",
+  "tr": "d10d46fb0126",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.deeper": {
+  "en": "4471fbf6b4ba",
+  "tr": "e30acb834dc3",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.enter": {
+  "en": "9081cbfc280c",
+  "tr": "56e5a01b72d2",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.heart": {
+  "en": "235617c5ab07",
+  "tr": "8fe077d43a8c",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.heartlands": {
+  "en": "aa4cc531bdbc",
+  "tr": "66971906023e",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.leave": {
+  "en": "9c2b8f5a7ef0",
+  "tr": "2c43879df0cb",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.line": {
+  "en": "617a61a04c8e",
+  "tr": "74e1f8ded6ea",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.outward": {
+  "en": "50e0eae6403b",
+  "tr": "727fc87f8e63",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.tipFoot": {
+  "en": "21801e1942d1",
+  "tr": "a150513f7a40",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.tipMeta": {
+  "en": "435080ba6692",
+  "tr": "f86c40d9d300",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.tipPeace": {
+  "en": "da340228be2e",
+  "tr": "44710c6e8c76",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.tipTitle": {
+  "en": "ef2c0078175a",
+  "tr": "6bfe227c1a57",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.wilds": {
+  "en": "ba8bdb86a747",
+  "tr": "66b4bdae2903",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.travel.paid": {
+  "en": "8c6c0994af8b",
+  "tr": "0e4d0af825bc",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.travel.poor": {
+  "en": "1b866724d703",
+  "tr": "af0206ac0ecb",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.travel.wait": {
+  "en": "3c7b7e692a1a",
+  "tr": "0ad107fa432c",
+  "by": "claude-in-session"
+ },
  "death.goldLoss": {
   "en": "e50b68fd3fd3",
   "tr": "523d83acb68d",

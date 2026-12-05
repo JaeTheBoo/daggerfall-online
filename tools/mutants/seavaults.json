@@ -335,8 +335,8 @@
   {
     "name": "SEA-VAULTS-world-hall-mountains-only",
     "file": "src/scenes/world.js",
-    "old": "const wildHallHere = () => seaVentures.vaultHere();",
-    "new": "const wildHallHere = () => null;",
+    "old": "const wildHallHere = () => seaVentures.vaultHere() ?? cyrodiilTiers.hallHere();",
+    "new": "const wildHallHere = () => cyrodiilTiers.hallHere();",
     "tests": [
       "test/systems/sea/seavaults.test.js"
     ]
@@ -371,8 +371,8 @@
   {
     "name": "SEA-VAULTS-world-sea-instances",
     "file": "src/scenes/world.js",
-    "old": "wild: () => seaVentures.openSeaAt(playerTravelPixel()),",
-    "new": "wild: () => false,",
+    "old": "wild: () => seaVentures.openSeaAt(playerTravelPixel()) || !!cyrodiilTiers.hallHere(),",
+    "new": "wild: () => !!cyrodiilTiers.hallHere(),",
     "tests": [
       "test/systems/sea/seavaults.test.js"
     ]

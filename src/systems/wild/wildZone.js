@@ -69,6 +69,24 @@ export const wildRing = () => _ring;
 /** The ground of the zone the player stands in, or null outside it. */
 export const wildZoneKind = () => _kind;
 
+// ── the tiered ground: where foes and loot go by ring, with or without PvP ──────────────────────────────────────────
+// The open sea's rings are the PvP zone's; Cyrodiil's four tiers are rings with no PvP (systems/wild/cyrodiilTiers.js).
+// The foe pools and the loot rolls read this flag, never the zone's, so a tier's foes scale where no player may fight.
+let _tierRing = 0;
+/** @type {number|null} */
+let _tierStrength = null;
+/** The world host's word each frame: the ring of the tiered ground the player stands on (0 off it), and how many
+ *  times a foe's health and blows stand there before its ring's share - null for the open zone's own
+ *  (WILD_FOE_HEALTH_MULT and WILD_FOE_DAMAGE_MULT), Cyrodiil's 1. */
+export function setTierHere(ring = 0, strength = null) {
+  _tierRing = ring > 0 ? Math.max(1, Math.min(WILD_RINGS, ring | 0)) : 0;
+  _tierStrength = _tierRing && Number.isFinite(strength) && strength > 0 ? strength : null;
+}
+/** The ring of the tiered ground the player stands on (1 the outer, 4 the heart), 0 off every tiered ground. */
+export const tierRing = () => _tierRing;
+/** How many times a foe stands on the tiered ground here before its ring's share, or null for the open zone's own. */
+export const tierStrength = () => _tierStrength;
+
 // ── THE ZONE'S WORDS BY ITS GROUND ───────────────────────────────────────────────────────────────────────────────────
 // A ground registers its own words (systems/wild/etherWild.js, the Eltheric Ocean's) so this leaf imports nothing of it.
 // The first ground registered is the one a word asks of when none is named.
@@ -306,12 +324,6 @@ export const WILD_TEXT = Object.freeze({
     ),
 });
 
-/**
- * A FOE OF THE ZONE: four times its health and four times its blows - over whatever it already stood as (an elite's,
- * a champion's, a revenant's), so "even elites and champions". `own` false for a puppet: its maximum is its owner's
- * word (the stream's), so only its blows are scaled here, as an elite puppet's are. Idempotent (`wildFoe`). Answers
- * whether it scaled.
- */
 /** A foe of the zone's loot options for spawnEnemyLoot (scenes/hostCombat.js): every category's chance and the rarity
  *  ladder's odds at its ring's multiplier (WILD2: x1.25 the outer ring to x2 the heart - `lootDropMult`'s and
  *  `lootQualityMult`'s doors), over whatever an elite's already are. The gold is hostCombat.js wildLootAfter's, and a
@@ -337,21 +349,32 @@ export function wildPileMore(items, roll, ring = WILD_RINGS, rand = Math.random)
   return items;
 }
 
-export function applyWildFoe(entity, { own = true, ring = WILD_RINGS } = {}) {
+/**
+ * A FOE OF A TIERED GROUND: its health and its blows times the ground's `strength` and its ring's share - over whatever
+ * it already stood as (an elite's, a champion's, a revenant's), so elites and champions too. `strength` null is the open
+ * zone's own (WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT); Cyrodiil's tiers stand one (tierStrength). `own` false for a
+ * puppet: its maximum is its owner's word (the stream's), so only its blows are scaled here, as an elite puppet's are.
+ * Idempotent (`wildFoe`). Answers whether it scaled.
+ */
+export function applyWildFoe(
+  entity,
+  { own = true, ring = WILD_RINGS, strength = /** @type {number|null} */ (null) } = {},
+) {
   if (!entity || entity.wildFoe) return false;
   entity.wildFoe = true;
-  entity.wildRing = Math.max(1, Math.min(WILD_RINGS, ring | 0 || WILD_RINGS)); // WILD2: its loot's ring
-  // PVPDUNGEONS (the owner: "With the tier, enemies also get stronger on top of what they are in the zone based on the tier
-  // percentage"): the ring's own share - +25% in the outer ring to +100% in the heart - over the zone's four times
+  entity.wildRing = Math.max(1, Math.min(WILD_RINGS, ring | 0 || WILD_RINGS)); // its loot's ring
+  // the ring's own share - +25% in the outer ring to +100% in the heart - over the ground's own strength
   const tier = wildRingLoot(entity.wildRing);
+  const health = strength ?? WILD_FOE_HEALTH_MULT,
+    blows = strength ?? WILD_FOE_DAMAGE_MULT;
   entity.wildTierMult = tier;
   if (own) {
-    entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * WILD_FOE_HEALTH_MULT * tier));
+    entity.maxHealth = Math.max(1, Math.round((entity.maxHealth || 1) * health * tier));
     entity.health = entity.maxHealth;
-    entity.healthMult = (entity.healthMult ?? 1) * WILD_FOE_HEALTH_MULT * tier; // TELL1: what was stood on the kind's own health (its poise)
+    entity.healthMult = (entity.healthMult ?? 1) * health * tier; // what was stood on the kind's own health (its poise)
   }
   const prior = Number.isFinite(entity.damageScale) && entity.damageScale > 0 ? entity.damageScale : 1;
-  entity.damageScale = prior * WILD_FOE_DAMAGE_MULT * tier;
+  entity.damageScale = prior * blows * tier;
   return true;
 }
 

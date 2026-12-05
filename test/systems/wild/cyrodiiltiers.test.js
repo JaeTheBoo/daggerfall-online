@@ -1,0 +1,288 @@
+// CYRODIIL'S TIERS WITHOUT PVP: the province's four tiers by depth (cyrodiilZone.js's mask), their foes and loot at their
+// own share alone (wildZone.js setTierHere, applyWildFoe's strength), their elite halls and the seal on the province's
+// other dungeons, their Greater Giants, and the fee of a fast journey into a tier - online alone. No player may attack
+// another there: the open zone's flag stays the sea's. Driven on Cyrodiil itself, past the Bay, and on small masks.
+import '../../modsOff.js';
+import { test, afterEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { buildWildMask, fillEnclosed, wildInside, wildRingAt, ringOfCell, setWildMask } from '../../../src/systems/wild/wildMask.js';
+import { setTierHere, tierRing, tierStrength, applyWildFoe, wildHere, WILD_RINGS, WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT } from '../../../src/systems/wild/wildZone.js';
+import { cyrodiilMask, inCyrodiil } from '../../../src/systems/wild/cyrodiilZone.js';
+import { cyrodiilJourney, cyrodiilTierName, cyrodiilTravelFee, CYRODIIL_TRAVEL_FEES, CYRODIIL_TRAVEL_WAIT_MS, CYRODIIL_FOE_STRENGTH, CYRODIIL_TIER_TEXT } from '../../../src/systems/wild/cyrodiilTiers.js';
+import { wildHallPicks, WILD_DUNGEONS_PER_RING, WILD_HALL_POOL_MAX } from '../../../src/systems/wild/wildDungeons.js';
+import { wildGiantsAt, wildGiantRing, giantGroundBlocked, applyGreaterGiant, WILD_GIANT_COUNT, WILD_GIANT_HEALTH_MULT, WILD_GIANT_DAMAGE_MULT, GIANT_CLEAR_R, GREATER_GIANT_CALL_AT } from '../../../src/systems/wild/wildGiants.js';
+import { giantLeashStep } from '../../../src/scenes/giantLeash.js';
+import { createZoneHalls } from '../../../src/scenes/zoneHallsHost.js';
+import { createCyrodiilTiers } from '../../../src/scenes/cyrodiilTiersHost.js';
+import { setTamrielTrace, fitBayToPicture } from '../../../src/world/tamriel/tamrielLand.js';
+import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
+import { traceTamrielPicture, paletteReader } from '../../../src/ui/tamrielTrace.js';
+import { CAPITALS, capitalPixel } from '../../../src/world/tamrielCapitals.js';
+import { theatreAt } from '../../../src/world/worldWide/worldGrid.js';
+import { CLIMATES, CYRODIIL_REGION } from '../../../src/formats/mapsTables.js';
+import { spawnedHallMapId } from '../../../src/net/wire.js';
+import { Collider } from '../../../src/player/collider.js';
+import { trs } from '../../../src/world/mat4.js';
+
+const ARENA2 = process.env.ARENA2_PATH;
+const HAVE_ARENA2 = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((name) => existsSync(join(ARENA2, name)));
+const realSkip = HAVE_ARENA2 ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
+const online = (on) => { if (on) globalThis.location = /** @type {any} */ ({ search: '?online' }); else delete globalThis.location; };
+const rd = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
+afterEach(() => { online(false); setTamrielTrace(null); setTamrielFit(null); setWildMask(null); setTierHere(0); });
+
+/** The player's own trace and fit, as the world host makes them. */
+async function installPlayersPicture() {
+  const { ImgFile } = await import('../../../src/formats/imgFile.js');
+  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
+  const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
+  const { MapsFile } = await import('../../../src/formats/mapsFile.js');
+  const { isWaterPixel } = await import('../../../src/ui/overworldModel.js');
+  const file = (name) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), name)));
+  const picture = new ImgFile(); picture.load(file('TMAP00I0.IMG'), 'TMAP00I0.IMG');
+  const palette = new DFPalette(); palette.load(file('MAP.PAL'), 'MAP.PAL');
+  const provinces = new ImgFile(); provinces.load(file('TAMRIEL2.IMG'), 'TAMRIEL2.IMG');
+  const trace = traceTamrielPicture(provinces.getDFBitmap(), picture.getDFBitmap(), paletteReader(palette));
+  const woods = new WoodsFile(); woods.load(file('WOODS.WLD'));
+  const maps = new MapsFile(); maps.load(file('MAPS.BSA'), file('CLIMATE.PAK'), file('POLITIC.PAK'));
+  const fit = /** @type {any} */ (fitBayToPicture({ bayLand: (x, y) => !isWaterPixel(maps.getClimateIndex(x, y), woods.getHeightMapValue(x, y)), trace }));
+  setTamrielTrace(trace);
+  setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });
+}
+
+/** The Bay's WOODS alone - every read past it clamped to its edge, as WoodsFile is (TAMRIEL2's own stub, test/world/tamriel2.test.js). */
+const MAP_W = 1000, MAP_H = 500;
+class BayWoods {
+  constructor() { this.heightMapBuffer = new Uint8Array(MAP_W * MAP_H).fill(3); }
+  getHeightMapValue(x, y) { return this.heightMapBuffer[Math.max(0, Math.min(MAP_H - 1, y)) * MAP_W + Math.max(0, Math.min(MAP_W - 1, x))]; }
+  getHeightMapValuesRange1Dim(x0, y0, dim) { const d = new Uint8Array(dim * dim); for (let y = 0; y < dim; y++) for (let x = 0; x < dim; x++) d[x + y * dim] = this.getHeightMapValue(x0 + x, y0 + y); return d; }
+  getLargeMapData() { const d = []; for (let i = 0; i < 5; i++) d.push(new Uint8Array(5).fill(3)); return d; }
+  getLargeHeightMapValuesRange(x0, y0, dim) {
+    const side = dim * 3, dst = new Uint8Array(side * side);
+    for (let y = 0; y < dim; y++) for (let x = 0; x < dim; x++) {
+      const src = this.getLargeMapData(x0 + x, y0 - y);
+      for (let iy = 1; iy < 4; iy++) for (let ix = 1; ix < 4; ix++) dst[(y * 3 + iy - 1) * side + (x * 3 + ix - 1)] = src[ix][4 - iy];
+    }
+    return dst;
+  }
+}
+
+/** A stable scatter, 0..1. */
+const hash = (x, y) => { let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1); h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
+/** A pixel of Cyrodiil's mask in tier `ring`, the first the scan meets. */
+function pixelInTier(mask, ring) {
+  const { x0, y0, x1, y1 } = mask.box;
+  for (let cy = y0; cy <= y1; cy++)
+    for (let cx = x0; cx <= x1; cx++)
+      if (ringOfCell(mask, cx, cy) === ring) {
+        const x = mask.ox + cx * mask.cell + 2, y = mask.oy + cy * mask.cell + 2;
+        if (wildRingAt(x, y, mask) === ring) return { x, y };
+      }
+  return null;
+}
+
+test('THE TIERS ARE THE DEPTH: what a ground encloses is its own, so a lake in its middle is the heart\'s and the depth runs from the outer side alone; a bay open to the edge stays out, and a corner is no way out', () => {
+  const ground = (x, y) => x >= 1 && x <= 19 && y >= 1 && y <= 19 && !(x >= 6 && x <= 14 && y >= 6 && y <= 14) && !(y === 3 && x <= 8);
+  const mask = buildWildMask({ width: 21, height: 21, inZone: ground, nearPx: 1 });
+  assert.equal(wildInside(mask, 10, 10), true, 'the lake is the ground\'s');
+  assert.equal(ringOfCell(mask, 10, 10), 4, 'and its middle the Heart');
+  assert.equal(ringOfCell(mask, 1, 10), 1, 'the edge the Borderlands');
+  assert.equal(wildInside(mask, 4, 3), false, 'a bay open to the edge is the outside');
+  const ring = new Uint8Array(81);
+  for (let y = 1; y <= 7; y++) for (let x = 1; x <= 7; x++) ring[y * 9 + x] = x === 1 || x === 7 || y === 1 || y === 7 ? 1 : 0;
+  ring[7 * 9 + 7] = 0;
+  fillEnclosed(ring, 9, 9);
+  assert.equal(ring[4 * 9 + 4], 1, 'a corner is no way out');
+});
+
+test('THE TIER FLAG IS NOT THE ZONE\'S: setTierHere sets the ring the foe pools read and its strength - Cyrodiil\'s one, the sea\'s own four (null) - and never the open zone\'s flag, so no PvP law reads it', () => {
+  setTierHere(2, CYRODIIL_FOE_STRENGTH);
+  assert.deepEqual([tierRing(), tierStrength(), wildHere()], [2, 1, false], 'Cyrodiil: tier two, its share alone, no PvP');
+  setTierHere(9, CYRODIIL_FOE_STRENGTH);
+  assert.equal(tierRing(), WILD_RINGS, 'held to the four');
+  setTierHere(3);
+  assert.equal(tierStrength(), null, 'the sea: the open zone\'s own strength');
+  setTierHere(0, CYRODIIL_FOE_STRENGTH);
+  assert.deepEqual([tierRing(), tierStrength()], [0, null], 'off the tiers: nothing');
+});
+
+test('A TIER\'S FOE IS ITS SHARE STRONGER: Cyrodiil\'s x1.25 at the Borderlands to x2 in the Heart on health and blows, over an elite\'s; the sea\'s four times that; a puppet its blows alone; once', () => {
+  const foe = (health = 100) => ({ maxHealth: health, health, damageScale: 1 });
+  const edge = foe(), heart = foe(), sea = foe(), puppet = foe();
+  applyWildFoe(edge, { ring: 1, strength: CYRODIIL_FOE_STRENGTH });
+  applyWildFoe(heart, { ring: 4, strength: CYRODIIL_FOE_STRENGTH });
+  applyWildFoe(sea, { ring: 4 });
+  applyWildFoe(puppet, { own: false, ring: 2, strength: CYRODIIL_FOE_STRENGTH });
+  assert.deepEqual([edge.maxHealth, edge.damageScale], [125, 1.25], 'the Borderlands');
+  assert.deepEqual([heart.maxHealth, heart.damageScale], [200, 2], 'the Heart');
+  assert.deepEqual([sea.maxHealth, sea.damageScale], [100 * WILD_FOE_HEALTH_MULT * 2, WILD_FOE_DAMAGE_MULT * 2], 'the sea\'s heart: four times as well');
+  assert.deepEqual([puppet.maxHealth, puppet.damageScale], [100, 1.5], 'a puppet: its owner\'s maximum, its own blows');
+  assert.equal(applyWildFoe(heart, { ring: 4, strength: 1 }), false, 'once');
+});
+
+test('A FAST JOURNEY INTO A TIER: free outside Cyrodiil and out of it; into a tier its fee, 2,500 at the edge to 15,000 in the Heart, one every ten minutes; too poor, refused and said', () => {
+  const mask = buildWildMask({ width: 40, height: 40, ox: 2000, oy: 600, inZone: (x, y) => x >= 2 && x <= 37 && y >= 2 && y <= 37 });
+  const heart = { x: 2020, y: 620 }, edge = { x: 2002, y: 620 }, out = { x: 1900, y: 620 };
+  assert.deepEqual(cyrodiilJourney({ to: out, mask, gold: 0 }), { ok: true, fee: 0 }, 'outside: free');
+  assert.deepEqual(cyrodiilJourney({ to: heart, mask: null, gold: 0 }), { ok: true, fee: 0 }, 'no mask (offline): free');
+  assert.deepEqual(cyrodiilJourney({ to: edge, mask, gold: 1e6 }), { ok: true, fee: CYRODIIL_TRAVEL_FEES[0] }, 'the Borderlands');
+  assert.deepEqual(cyrodiilJourney({ to: heart, mask, gold: 1e6 }), { ok: true, fee: CYRODIIL_TRAVEL_FEES[3] }, 'the Heart');
+  assert.equal(cyrodiilTravelFee(wildRingAt(heart.x, heart.y, mask)), 15000);
+  const poor = cyrodiilJourney({ to: heart, mask, gold: 100 });
+  assert.equal(poor.ok, false);
+  assert.match(String(poor.text), /15,000/);
+  const now = 1e12;
+  const waited = cyrodiilJourney({ to: edge, mask, gold: 1e6, now, lastAt: now - 60_000 });
+  assert.equal(waited.ok, false, 'within ten minutes: wait');
+  assert.match(String(waited.text), /9 minutes/);
+  assert.equal(cyrodiilJourney({ to: edge, mask, gold: 1e6, now, lastAt: now - CYRODIIL_TRAVEL_WAIT_MS }).ok, true, 'ten minutes on: go');
+});
+
+test('THE TIERS\' WORDS: the four names, a tier\'s line with its share, the crossing, the HUD\'s card - which says no player can attack you', () => {
+  assert.deepEqual([1, 2, 3, 4].map(cyrodiilTierName), ['The Borderlands', 'The Wilds', 'The Heartlands', 'The Heart']);
+  assert.equal(CYRODIIL_TIER_TEXT.tier(2), 'The Wilds: foes 50% stronger, 50% more loot.');
+  assert.match(CYRODIIL_TIER_TEXT.enter(1), /^You enter the tiers of Cyrodiil\. The Borderlands: foes 25% stronger/);
+  assert.match(CYRODIIL_TIER_TEXT.cross(4, true), /^Deeper\. The Heart: foes 100% stronger/);
+  assert.match(CYRODIIL_TIER_TEXT.cross(3, false), /^Back out\. The Heartlands/);
+  assert.equal(CYRODIIL_TIER_TEXT.chip(3), 'Cyrodiil - The Heartlands, +75% loot');
+  const card = CYRODIIL_TIER_TEXT.tipCard(2, '2/4');
+  assert.ok(card.lines.some((line) => /No player can attack you/.test(line)), 'no PvP, said');
+  assert.equal(card.foot, 'Tier 2/4');
+});
+
+test('THE HALLS AND THE GIANTS ON CYRODIIL, past the Bay: every tier its count, each hall in its own tier and the province; the giants two a tier, each in its own; the ground asked a few hundred times', () => {
+  const mask = cyrodiilMask();
+  assert.ok(mask?.box, 'offline, untraced: the authored shape stands in');
+  let asked = 0;
+  const free = (x, y) => { asked++; return hash(x, y) > 0.15; };
+  const halls = wildHallPicks(mask, free, 20500);
+  assert.deepEqual([1, 2, 3, 4].map((ring) => halls.filter((hall) => hall.ring === ring).length), [...WILD_DUNGEONS_PER_RING]);
+  assert.ok(asked <= WILD_RINGS * WILD_HALL_POOL_MAX * 3, `the ground asked ${asked} times`);
+  for (const hall of halls) {
+    assert.equal(wildRingAt(hall.x, hall.y, mask), hall.ring, `${hall.key}: in its own tier`);
+    assert.ok(inCyrodiil(hall.x, hall.y) || wildInside(mask, hall.x, hall.y), `${hall.key}: the province's`);
+    assert.ok(hall.x > 1000 || hall.y > 500, `${hall.key}: past the Bay`);
+  }
+  const giants = wildGiantsAt(mask, free, 1.78e12);
+  assert.equal(giants.length, WILD_GIANT_COUNT);
+  for (const giant of giants) assert.equal(wildRingAt(giant.x, giant.y, mask), wildGiantRing(giant.g), `giant ${giant.g} in its tier`);
+});
+
+test('A HALL STOOD IN THE INDEX: on the halls\' lane of map ids, its region Cyrodiil\'s whatever the Bay\'s maps say, its tier on it, elite; never beside a place', () => {
+  const mask = cyrodiilMask();
+  const places = new Set();
+  const index = new Map();
+  index.set('500,250', { name: 'Old Keep', hasDungeon: true, dungeon: { blocks: [{}] }, exterior: { exteriorData: { width: 1, height: 1 } }, mapTableData: { mapId: 1234, locationType: 7, dungeonType: 0 }, regionIndex: 17 });
+  const halls = createZoneHalls({ maps: { getClimateIndex: () => CLIMATES.Ocean, getRegionIndexAt: () => 0, getPoliticIndex: () => 128 }, woods: new BayWoods(), places: { at: (x, y) => (places.has(`${x},${y}`) ? { x, y } : null) }, locationIndex: index, isMainStory: () => false, dayNow: () => 20500, indexMoved: () => {} });
+  const active = halls.activeOf(mask);
+  assert.deepEqual([1, 2, 3, 4].map((ring) => active.filter((hall) => hall.ring === ring).length), [...WILD_DUNGEONS_PER_RING], 'the province\'s ground, not the Bay\'s clamp');
+  const hall = active[0];
+  places.add(`${hall.x + 1},${hall.y}`);
+  assert.equal(halls.free(hall.x, hall.y), false, 'beside a place: never');
+  places.clear();
+  const loc = halls.standOf(mask, hall.x, hall.y);
+  assert.equal(loc.mapTableData.mapId, spawnedHallMapId(hall.x, hall.y), 'on the halls\' lane');
+  assert.equal(loc.regionIndex, CYRODIIL_REGION);
+  assert.deepEqual(loc.wildHall, { ring: hall.ring, key: hall.key });
+  assert.equal(loc.elite, true);
+});
+
+test('THE SEAL: online, Cyrodiil\'s own dungeons are sealed while its halls stand - but a hall, a capital\'s castle, an Abyss Dungeon, a running quest\'s dungeon and a province start\'s are open; outside Cyrodiil, and offline, nothing is sealed', () => {
+  const mask = cyrodiilMask();
+  const inside = pixelInTier(mask, 2);
+  let at = inside, session = true, questSite = null, startLair = false;
+  const machine = { quests: new Map([[1, { uid: 1, resources: new Map([[0, { isPlace: true, get siteDetails() { return questSite; } }]]) }]]) };
+  const tiers = createCyrodiilTiers({
+    zoneHalls: { activeOf: () => [], standOf: () => null, keys: new Set(), free: () => true, heightAt: () => 0 },
+    locationIndex: new Map(), townTalk: { say() {} }, exteriorFoes: { foes: [] }, cityGuards: { guards: [] }, collider: null,
+    heightAt: () => 0, player: { feetAt: () => [0, 0, 0] }, state: { worldCoords: () => ({ x: 0, z: 0 }) },
+    playerTravelPixel: () => at, campToWire: (p) => p, socialLink: () => null, duelEnemyNear: () => false,
+    onlineSession: () => session, spawned: () => true, dayNow: () => 0, hubSkew: () => 0, insideSpawn: () => false, indexMoved() {},
+    water: () => false, sceneOf: () => null, peersNear: () => [], myId: () => null, gold: () => 0, payGold() {},
+    startLair: () => startLair, questMachine: () => machine, modes: null, travelOptions: null,
+  });
+  const lair = (mapId, extra = {}) => ({ dfLocation: { name: 'A Lair', hasDungeon: true, mapTableData: { mapId }, ...extra } });
+  assert.equal(tiers.sealed(lair(77)), true, 'a lair of Cyrodiil: sealed');
+  assert.equal(tiers.sealed(lair(77, { capital: true })), false, 'a capital\'s castle: open');
+  assert.equal(tiers.sealed(lair(77, { superTier: true })), false, 'an Abyss Dungeon: open');
+  assert.equal(tiers.sealed(lair(77, { wildHall: { ring: 2, key: 'k' } })), false, 'a hall: open');
+  assert.equal(tiers.sealed({ ...lair(77), group: 'abyss:77' }), false, 'an Ocean Hole\'s abyss: open');
+  questSite = { siteType: 2, mapId: 77 };   // a dungeon's site (quest/place.js SITE_TYPES.Dungeon)
+  assert.equal(tiers.sealed(lair(77)), false, 'a running quest\'s dungeon: open');
+  questSite = null;
+  startLair = true;
+  assert.equal(tiers.sealed(lair(77)), false, 'a province start\'s dungeon, its commission in it: open');
+  startLair = false;
+  at = { x: 300, y: 200 };
+  assert.equal(tiers.sealed(lair(77)), false, 'on the Bay: open');
+  at = inside;
+  session = false;
+  assert.equal(tiers.sealed(lair(77)), false, 'offline: open');
+});
+
+test('THE GREATER GIANTS: ten times a giant\'s health and four times its blows over its tier\'s share; a step over the edge put back; at half health it calls its kin once; when I leave it walks back and heals; a rock is no ground to stand it on', () => {
+  const entity = { maxHealth: 100, health: 100, damageScale: 1.5 };
+  applyGreaterGiant(entity, 3);
+  assert.deepEqual([entity.wildGiant, entity.zoneGiant, entity.wildGiantName], [true, 3, 'Greater Giant']);
+  assert.deepEqual([entity.maxHealth, entity.damageScale], [100 * WILD_GIANT_HEALTH_MULT, 1.5 * WILD_GIANT_DAMAGE_MULT]);
+  const giant = (feet, health = 100) => {
+    const ai = { feet, fleeLeft: 0, fleeFrom: null, fled: null, flee(from, s, m) { this.fled = { from, s, m }; } };
+    return { foe: { ai, entity: { health, maxHealth: 100 } } };
+  };
+  const tiny = { width: 1, height: 1, inside: [1] };
+  const stepped = giant([10, 0, 10]);
+  const frame = (out) => ({ mask: tiny, now: 0, meOut: false, call: () => {}, goal: () => null, mapAt: () => (out ? [5, 5] : [0, 0]) });
+  giantLeashStep([stepped], frame(false));
+  stepped.foe.ai.feet[0] = 99;
+  giantLeashStep([stepped], frame(true));
+  assert.deepEqual(stepped.foe.ai.feet, [10, 0, 10], 'put back where it last stood inside');
+  const hurt = giant([0, 0, 0], Math.floor(100 * GREATER_GIANT_CALL_AT));
+  let calls = 0;
+  for (let k = 0; k < 2; k++) giantLeashStep([hurt], { mask: tiny, now: 0, meOut: false, call: () => calls++, goal: () => null, mapAt: () => [0, 0] });
+  assert.equal(calls, 1, 'its call once a life');
+  const left = giant([0, 0, 0], 40);
+  giantLeashStep([left], { mask: tiny, now: 0, meOut: true, call: () => {}, goal: () => [100, 0, 0], mapAt: () => [0, 0] });
+  assert.ok(left.retreat && left.foe.ai.fled, 'it walks back');
+  left.foe.ai.feet[0] = 95;
+  giantLeashStep([left], { mask: tiny, now: 1000, meOut: true, call: () => {}, goal: () => [100, 0, 0], mapAt: () => [0, 0] });
+  assert.deepEqual([left.retreat, left.foe.entity.health], [null, 100], 'and heals at its goal');
+  const collider = new Collider(() => 0);
+  const box = { positions: new Float32Array([-0.5, 0, -0.5, 0.5, 0, -0.5, 0.5, 0, 0.5, -0.5, 0, 0.5, -0.5, 1, -0.5, 0.5, 1, -0.5, 0.5, 1, 0.5, -0.5, 1, 0.5]), indices: new Uint32Array([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]) };
+  collider.addMesh('rocks', box.positions, box.indices, trs(0, 0, 0, 0, 0, 0, 12, 8, 12));
+  assert.equal(giantGroundBlocked(collider, 0, 0, 0), true, 'inside a rock: no');
+  assert.equal(giantGroundBlocked(collider, 6 + GIANT_CLEAR_R + 0.5, 0, 0), false, 'a step past its face: clear');
+});
+
+test('ON THE PLAYER\'S OWN PICTURE: the Imperial City, on Lake Rumare\'s isle, stands in The Heart, the lake the tiers\' own; online the mask waits for the trace', { skip: realSkip }, async () => {
+  online(true);
+  assert.equal(cyrodiilMask(), null, 'online, untraced: no tiers');
+  await installPlayersPicture();
+  const mask = cyrodiilMask();
+  const city = /** @type {any} */ (capitalPixel(CAPITALS[0]));
+  assert.equal(wildRingAt(city.px, city.py, mask), 4, 'the Imperial City in The Heart');
+  const lake = { x: 2062, y: 618 };
+  assert.equal(theatreAt(lake.x, lake.y), -1, 'Lake Rumare: water');
+  assert.equal(wildInside(mask, lake.x, lake.y), true, 'but the tiers\'');
+  assert.equal(cyrodiilJourney({ to: lake, mask, gold: 1e9 }).fee, cyrodiilTravelFee(wildRingAt(lake.x, lake.y, mask)), 'a journey to the lake pays its tier');
+});
+
+test('THE HOST\'S SEAMS by source: the world host builds the tiers\' host and runs it each online frame with the sea\'s ring; the street\'s foes read the tier flag at its strength; a fast journey pays the tier\'s fee; a dungeon door asks the seal; the open zone\'s flag is still the sea\'s alone', () => {
+  const world = rd('src/scenes/world.js');
+  assert.match(world, /const cyrodiilTiers = createCyrodiilTiers\(\{/);
+  assert.match(world, /cyrodiilTiers\.frame\(\{ seaRing, say: wildSay \}\);/);
+  assert.match(world, /const here = seaRing > 0;/, 'the open zone: the sea alone');
+  assert.match(world, /if \(cyrodiilTiers\.sealed\(hit\)\) \{ townTalk\.say\(CYRODIIL_TIER_TEXT\.sealed\(\)\); return false; \}/);
+  assert.match(world, /const tierTrip = cyrodiilTiers\.travelGate\(pick\.pixel, computed\?\.piecesCost \?\? 0\);/);
+  assert.match(world, /cyrodiilTiers\.travelPaid\(tierTrip\);/);
+  const foes = rd('src/scenes/exteriorFoes.js');
+  assert.match(foes, /const wild = tierRing\(\) > 0 && !allied;/);
+  assert.match(foes, /applyWildFoe\(entity, \{ own: !puppet, ring: tierRing\(\), strength: tierStrength\(\) \}\)/);
+  assert.match(foes, /export const encounterCap = \(\) => \(wildHere\(\) \?/, 'the open sea\'s packs alone are four times as many');
+  const host = rd('src/scenes/cyrodiilTiersHost.js');
+  assert.match(host, /if \(seaRing\) setTierHere\(seaRing\);\n\s*else setTierHere\(ring, CYRODIIL_FOE_STRENGTH\);/);
+  assert.match(host, /if \(slope > 1\.6 \|\| crest > 4 \|\| giantGroundBlocked\(collider, x, ground, z\)\) continue;/, 'the giants\' field asks the ground');
+  assert.match(host, /if \(!wildInside\(tiers, mapX, mapY\) \|\| giantGroundBlocked\(collider, x, ground, z\)\) continue;/, 'and its call\'s ring');
+  assert.doesNotMatch(host, /setWildHere\(/, 'the tiers never raise the open zone');
+});

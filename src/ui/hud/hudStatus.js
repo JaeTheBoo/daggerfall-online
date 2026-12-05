@@ -652,7 +652,7 @@ export function needGlyph(chip) {
 /**
  * The widget's tiles, in the order the foot row read them: the spells (mine, then others'), the set powers, the
  * poisons and diseases, the needs.
- * @param {{ spells?: any[], powers?: any[], afflictions?: any[], needs?: any[], rested?: { minutes: number }|null, zone?: { name: string, foot?: string|null }|null, rules?: { level: string, name: string, foot?: string|null }|null, mentor?: { name: string, foot?: string|null }|null }} lists - `spells` ui/enhanced/enhancedHud.js
+ * @param {{ spells?: any[], powers?: any[], afflictions?: any[], needs?: any[], rested?: { minutes: number }|null, zone?: { name: string, foot?: string|null, tier?: number }|null, rules?: { level: string, name: string, foot?: string|null }|null, mentor?: { name: string, foot?: string|null }|null }} lists - `spells` ui/enhanced/enhancedHud.js
  *   effectRows, `powers` the host's set chips (systems/sigil/sigilSetPowers.js setHudChips), `afflictions` afflictionRows,
  *   `needs` survivalHudChips, `rested` REST1's night interval (its real minutes left), `zone` WILD1's open zone (its
  *   tile first), `rules` EVENT-RULES' made level (ui/hud/statusTips.js madeRulesTile - first), `mentor` MENTOR2's
@@ -685,9 +685,17 @@ export function statusTiles({
       cost: false,
       ...t,
     });
-  // WILD1: the open zone first - where the player stands is the first thing a glance should say there
+  // WILD1: the open zone first - where the player stands is the first thing a glance should say there; Cyrodiil's tiers
+  // (`tier`, their ring) a warning of their own, since no player may attack another there
   if (zone)
-    tile({ key: 'wild', kind: 'danger', name: String(zone.name ?? ''), glyph: 'wild', foot: zone.foot ?? null });
+    tile({
+      key: zone.tier ? 'tier' : 'wild',
+      kind: zone.tier ? 'warn' : 'danger',
+      name: String(zone.name ?? ''),
+      glyph: 'wild',
+      foot: zone.foot ?? null,
+      ring: zone.tier ?? 0,
+    });
   // EVENT-RULES (2026-10-25, the owner: a world event's rules shown, never silent): the made level's own, first - its
   // regeneration's pause at its foot while it runs
   if (rules)

@@ -15,6 +15,7 @@ import { LEVEL_WORDS } from '../../systems/survival/status.js';
 import { STIFF_PENALTY } from '../../systems/survival/rest.js';
 import { WILD_TEXT, zoneWord } from '../../systems/wild/wildZone.js';
 import { zoneSafe, ZONE_SAFE_TEXT } from '../../systems/wild/zoneSafe.js'; // ZONE-SAFE: a settlement's streets are peace
+import { CYRODIIL_TIER_TEXT } from '../../systems/wild/cyrodiilTiers.js'; // Cyrodiil's tiers: no PvP, their own words
 import { madeLevelRule } from '../../systems/madeLevel.js'; // EVENT-RULES: what a world event's made level holds
 import { REGEN_HELD_HURT_MS, regenHeldNow } from '../../systems/courtRules.js';
 import { PVP_POTION_MS } from '../../combat/pvpPotions.js'; // POTION-CLOCK: the wait a made level's potions keep
@@ -203,6 +204,7 @@ export function statusTip(tile, entity, extra = {}) {
     lines.push(zoneSafe() ? ZONE_SAFE_TEXT.enter : ZONE_SAFE_TEXT.rule); // ZONE-SAFE: in a settlement's streets, their peace; elsewhere, where it is
     return { title, meta: 'Zone', lines, foot: tile.foot ? `Ring ${tile.foot}` : null };
   }
+  if (tile.key === 'tier') return CYRODIIL_TIER_TEXT.tipCard(tile.ring, tile.foot); // Cyrodiil's tiers, which no PvP holds
   if (tile.key === 'mentor') {
     // MENTOR2: what mentoring does now - the level fought at, the powers' share, the pupil's bonus
     const card = mentorTipCard(entity);

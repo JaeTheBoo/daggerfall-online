@@ -342,7 +342,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/systems/vanillaEnhanced/` | The Vanilla Enhanced texture pack (`Port-Doctrine.md`, its exception) - the law. |
 | `src/systems/wagon/` | Wagons: kinds, looks, seats, ropes, the town watch (`06-Systems/Wagons.md`) - the law. |
 | `src/systems/weather/` | Weather: fronts, the field, the sim, the map - the law. |
-| `src/systems/wild/` | The open zone's law (`11-Multiplayer/Wild-Zone.md`): the zone and its sea ground, its vaults' foes, the drop, death and the waypoint home. |
+| `src/systems/wild/` | The open zone's law (`11-Multiplayer/Wild-Zone.md`): the zone and its sea ground, its vaults' foes, the drop, death and the waypoint home; and Cyrodiil's tiers (`03-World/Cyrodiil-Tiers.md`): the mask, the halls, the giants, the fee. |
 | `src/systems/wind/` | Wind, its drive and its sound - the law. |
 
 #### `src/tools/`
@@ -396,7 +396,7 @@ wiring in `src/scenes/`. A feature with one or two modules in a layer keeps them
 | `src/ui/travel/` | Travel's windows: the travel map, its options, paths and junctions, pace, the pop-up and the HUD. |
 | `src/ui/vendor/` | A vendor's page, tab and map mark - its windows. |
 | `src/ui/wardrobe/` | The Wardrobe at a clothier's, armourer's or weaponsmith's counter: its window, its door and its preview (`04-Characters/Wardrobe.md`). |
-| `src/ui/wild/` | The open zone on screen: its marks on a map. |
+| `src/ui/wild/` | The open zone's and Cyrodiil's tiers' marks on a map, and the tiers' own map. |
 
 #### `src/world/`
 
