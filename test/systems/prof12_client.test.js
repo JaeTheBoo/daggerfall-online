@@ -577,6 +577,40 @@ test('AUDIT PROF-541 B2 client: a realm character\'s disenchant names where its 
   assert.match(w, /if \(r\?\.error === 'prof-no-piece' && r\?\.why === 'disenchanted' && takeOut\(\)\)/);
 });
 
+test("a realm disenchant's station fee is paid before the hold, under the disenchant's own id: the disenchant carries that voucher, asks the fee of nobody again, and a refused fee is the fee's words (mutants: the fee asked inside the hold; paid twice)", async () => {
+  const doorAsked = [];
+  const door = {
+    account: () => 'acc',
+    disenchant: async (character, provenance, requestId, realm, station) => {
+      doorAsked.push({ provenance, requestId, station });
+      return doorAsked.length === 1 ? { ok: false, error: 'offline' } : { ok: true, data: { essence: 6, xp: 5 } };
+    },
+  };
+  const book = createProfBook({ door, storage: memStorage(), character: () => 'r0123456789abcdef0123', now: () => NOON * 1000, sleep: noWait });
+  const record = { id: 'r0123456789abcdef0123', lease: 'f'.repeat(32), seq: 4 };
+  let feesPaid = 0;
+  const pay = async () => { feesPaid++; return { ok: true, st: { v: `voucher-${feesPaid}` } }; };
+  assert.deepEqual(await book.payDisenchantFee('aaaaaaaaaaaaaaaa', pay), { ok: true });
+  assert.equal(feesPaid, 1);
+  // the first answer lost: the press after it pays nothing, and both asks are the same disenchant with the same voucher
+  const lost = await book.disenchant('aaaaaaaaaaaaaaaa', record, { pay: () => assert.fail('no fee inside the hold') });
+  assert.equal(lost.ok, false);
+  assert.deepEqual(await book.payDisenchantFee('aaaaaaaaaaaaaaaa', pay), { ok: true });
+  const made = await book.disenchant('aaaaaaaaaaaaaaaa', record, { pay: () => assert.fail('no fee inside the hold') });
+  assert.equal(made.ok, true, JSON.stringify(made));
+  assert.equal(feesPaid, 1, 'paid once');
+  assert.deepEqual(doorAsked.map((ask) => ask.station), [{ v: 'voucher-1' }, { v: 'voucher-1' }]);
+  assert.equal(doorAsked[0].requestId, doorAsked[1].requestId);
+  // a fee the home refuses: its words, nothing asked of the service, and the next press asks the fee again
+  const refused = await book.payDisenchantFee('bbbbbbbbbbbbbbbb', async () => ({ ok: false, text: 'You do not have enough gold for the fee.' }));
+  assert.deepEqual(refused, { ok: false, error: 'station-fee', text: 'You do not have enough gold for the fee.' });
+  assert.equal(doorAsked.length, 2);
+  assert.deepEqual(await book.payDisenchantFee('bbbbbbbbbbbbbbbb', pay), { ok: true });
+  assert.equal(feesPaid, 2);
+  // a station that asks no fee of the home: nothing kept, so the disenchant's own `pay` answers as before
+  assert.deepEqual(await book.payDisenchantFee('cccccccccccccccc', null), { ok: true });
+});
+
 // ─── AUDIT PROF-541 ROUND 2 (2026-10-03) ─────────────────────────────
 
 test('AUDIT PROF-541 R2-C1/N1: a realm disenchant that LANDED (its first answer lost, the record one on) answers no Stores and no track - the world reads the state again; a press that finds the piece disenchanted already reads it again too, and pays the enchanter the fee the lost press owed', async () => {

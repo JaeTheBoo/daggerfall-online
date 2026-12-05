@@ -1063,6 +1063,19 @@ export function createProfBook({ door, storage = null, character = () => null, n
       })();
       return m.promise;
     },
+    /** A realm disenchant's station fee, paid before the realm act's hold begins. The home answers no act while its
+     *  lease is lent, so a fee asked inside the hold never goes. It is kept under the disenchant's own id, so the
+     *  disenchant asked inside the hold carries this voucher and asks `pay` nothing, and a press after a lost answer
+     *  pays nothing again. Answers `{ ok: true }`, or the fee's refusal as `disenchant` words it. */
+    async payDisenchantFee(provenance, pay) {
+      if (!character()) return { ok: false, error: 'prof-character' };
+      const press = idFor(`disenchant|${slot()}|${provenance}`, PROF_QUEUE_MS);
+      if (press.st || press.promise || !pay) return { ok: true };
+      const paid = await pay();
+      if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text };
+      press.st = paid.st;
+      return { ok: true };
+    },
     /** CRAFT4: A TEMPER (Professions-Arc 41.7) - a piece of `recipe` a quality step better than `quality`, half the
      *  recipe's main input from the Stores; a made piece names its `provenance` (its record re-signed - the answer's
      *  `record`). The id is the ask's own until an answer comes, so a press after a lost answer is the same temper, and

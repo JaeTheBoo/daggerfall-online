@@ -252,5 +252,36 @@
       "test/scenes/stationfees.test.js"
     ],
     "why": "the host hands the book no station for a chain's works"
+  },
+  {
+    "name": "PR7B-STATIONS-disenchant-fee-inside-the-hold",
+    "file": "src/scenes/professionsHost.js",
+    "old": "            const fee = await profBook.payDisenchantFee(provenance, press.pay);\n            if (!fee.ok) return { ok: false, text: workRefusalText(fee) };\n",
+    "new": "",
+    "tests": [
+      "test/systems/auditdisenchant_host.test.js"
+    ],
+    "why": "a realm disenchant asks its fee inside the realm act's hold, where the home answers no act, so it never goes"
+  },
+  {
+    "name": "PR7B-STATIONS-disenchant-fee-paid-twice",
+    "file": "src/net/profBook.js",
+    "old": "      if (press.st || press.promise || !pay) return { ok: true };",
+    "new": "      if (press.promise || !pay) return { ok: true };",
+    "tests": [
+      "test/systems/prof12_client.test.js"
+    ],
+    "why": "a press after a lost answer pays the disenchant's fee again"
+  },
+  {
+    "name": "PR7B-STATIONS-disenchant-fee-not-kept",
+    "file": "src/net/profBook.js",
+    "old": "      press.st = paid.st;\n      return { ok: true };",
+    "new": "      return { ok: true };",
+    "tests": [
+      "test/systems/prof12_client.test.js",
+      "test/systems/auditdisenchant_host.test.js"
+    ],
+    "why": "the fee paid before the hold is not the disenchant's, so the disenchant asks it again inside the hold"
   }
 ]
