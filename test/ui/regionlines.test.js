@@ -1,5 +1,5 @@
 // REGION-LINES (2026-10-24, the owner: "Theres no visible region lines"): the provinces' borders - the regions past the
-// Bay - over the roads' web (ui/tamrielInk.js). Cyrodiil is a province like any: no zone is painted on the map. The 43
+// Bay - over the roads' web (ui/tamrielInk.js), with Cyrodiil's tiers laid under the continent's names. The 43
 // biome zones' borders were drawn a day and withdrawn (2026-10-25, the owner: "Those are just random lines").
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,22 +8,24 @@ import * as tamrielInk from '../../src/ui/tamrielInk.js';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 
-test('REGION-LINES by source: the provinces\' borders over the roads\' web on a halo, and no biome zone\'s border drawn; no zone painted under the continent\'s names, the world map answering past the Bay (mutants: the borders unstroked)', () => {
+test('REGION-LINES by source: the provinces\' borders over the roads\' web on a halo, and no biome zone\'s border drawn; Cyrodiil\'s tiers under the continent\'s names, online; the tiers\' map naming Cyrodiil\'s places and answering past the Bay (mutants: the borders unstroked)', () => {
   const ink = rd('src/ui/tamrielInk.js');
   const tiles = ink.indexOf('if (opts.tiles) opts.tiles.draw(');
   const borders = ink.indexOf('provinceLines(ctx, view, paperW, paperH, ink.borders);');
   assert.ok(tiles > 0 && borders > tiles, 'the provinces\' borders after the roads\' tiles');
   assert.ok(!/stroke\(ink\.borders, 1, PEN\.soft, \[4, 3\]\);/.test(ink), 'the old border under the web gone');
-  assert.ok(!/opts\.under\?\.\(\)|opts\.nameless/.test(ink), 'nothing of the window\'s laid under the names, and every name lettered');
+  assert.ok(ink.indexOf('opts.under?.();') > borders && ink.indexOf('opts.under?.();') < ink.indexOf('const named = [], marks = [];', borders), 'the window\'s under: over the borders, under the cities');
   // WITHDRAWN (the owner: "Those are just random lines"): no biome zone's border on the sheet, nor its making
   assert.equal(tamrielInk.zoneChains, undefined);
   assert.equal(tamrielInk.stepZoneInk, undefined);
   assert.ok(!/tamrielZoneChains|biomeAtPicture/.test(ink), 'no zone raster');
   const held = rd('src/ui/heldMap.js');
   assert.ok(!/stepZoneInk|biomeStamp/.test(held), 'no zone borders to step or key');
-  assert.ok(!/wildInside|zoneMask|paintZone|_zoneMap/.test(held), 'no zone map, no zone painted');
-  assert.match(held, /const past = this\._tamriel \? this\._pastBayHover\(mx, my\) : null;/, 'the world map answers past the Bay');
-  assert.ok(!/wildMask: \(\) =>|wildMapMask|cyrodiilMask/.test(rd('src/scenes/world.js')), 'the host hands the map no zone');
+  assert.match(held, /part: 'over', under: paintZone, nameless: zoneMask \? \(c\) => wildInside\(zoneMask, c\.x, c\.y\) : null \}\);\n\s+if \(!zoneDone\) paintZone\(\);/);
+  assert.match(held, /const past = \(this\._model \? tamrielInkFor\(this\._model\)\?\.cities \?\? \[\] : \[\]\)\.filter\(\(c\) => wildInside\(mask, c\.x, c\.y\) && tamrielCityBucket\(c, this\.filters\) >= 0\)/);
+  assert.match(held, /return bay\.concat\(past\);/, 'the tiers\' map names Cyrodiil\'s places too');
+  assert.match(held, /const past = \(this\._tamriel \|\| this\._zoneMap\) \? this\._pastBayHover\(mx, my\) : null;/, 'the tiers\' map answers past the Bay as the world map does');
+  assert.match(rd('src/scenes/world.js'), /wildMask: \(\) => cyrodiilTiers\.mask\(\),/, 'the map\'s tiers, online alone');
 });
 
 // ── REGION-LINES 2 (2026-10-25, the owner, with a map of Tamriel each province cleanly parted: "This is what I mean by region

@@ -110,6 +110,7 @@ function stand({ places = new Set(), online = true } = {}) {
     const params = { has: (k) => k === 'online' && online }, _spawnSalt = 1, maps = { getClimateIndex: () => 231 }, _spawnGround = () => true;
     const terrainGen = { roads: () => d.roads }, _spawnUnroaded = new Set(), _spawnLedger = d.ledger, _insideSpawn = (k) => k === d.inside, locationIndex = d.index;
     const etherSea = false, inEther = () => false, etherPlaceAt = () => null, onTheBay = (x, y) => x >= 0 && y >= 0 && x < 1000 && y < 500;
+    const cyrodiilMask = () => null, wildInside = () => false, zoneHalls = { standOf: () => null, standIn: () => null };   // no tiers' mask (untraced): the spawner as any province's
     const _arenaTemplates = {}, _countryTemplates = {}, _capitalBase = {};
     const farm = { name: 'The Ulfgar Farmstead', country: { type: 0 } };
     const host = { get _locIndexGen() { return d.gen; }, set _locIndexGen(v) { d.gen = v; }, _spawnClock: () => d.now, _spawnCloneAt: cloneAt,

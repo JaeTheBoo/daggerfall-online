@@ -2037,7 +2037,7 @@
   "src/systems/wild/wildRejoin.js": 26,
   "src/systems/wild/wildRemainsWaypoint.js": 9,
   "src/systems/wild/wildStoreLock.js": 7,
-  "src/systems/wild/wildZone.js": 8,
+  "src/systems/wild/wildZone.js": 6,
   "src/systems/wild/zoneSafe.js": 21,
   "src/systems/wind/wind.js": 29,
   "src/systems/wind/windAudio.js": 35,

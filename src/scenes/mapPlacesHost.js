@@ -32,7 +32,7 @@ const BAY_PIXEL_IDS = MAX_MAP_PIXEL_X * MAX_MAP_PIXEL_Y;
 /** @param {any} host */
 export function createMapPlaces(host) {
   const {
-    captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict, hallSummaryAt = () => null,
+    captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict, cyrodiilTiers = null,
     provinceQuestPlaces = null, worldPlaces = null,   // BAY-LEFT-MAPS: the places past the Bay as the build stands them, the world's registry
   } = host;
   /** OW-HUBS (FIELD BUGS 2026-10-04e): a town with a carriage at its gate, by its map id - while Immersive Travel is
@@ -85,7 +85,7 @@ export function createMapPlaces(host) {
     }
     // a Cyrodiil hall is no row of the map's dictionary (it is spawned, by the day) - it is its own summary, always known,
     // so the Overworld walks to its door as to any place's
-    const hall = hallSummaryAt(px, py);
+    const hall = cyrodiilTiers?.hallSummaryAt(px, py) ?? null;
     if (hall) return hall;
     const loc = locationIndex.get(`${px},${py}`);
     // AUDIT-TESA A2-3: past the Bay a pixel id aliases a Bay row - the place the world stands there is its own summary,

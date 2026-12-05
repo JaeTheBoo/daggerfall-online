@@ -28070,7 +28070,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   };
   const { carriageTown, tvEtherPlace, tvKnownGen, tvPlaceSummary, tvFarSettlements, junctionPlaceAt, knownPastBayIn } = createMapPlaces({   // HOST-SPLIT: src/scenes/mapPlacesHost.js
     captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict,
-    hallSummaryAt: (px, py) => cyrodiilTiers.hallSummaryAt(px, py),   // a Cyrodiil hall: its own summary, spawned by the day
+    cyrodiilTiers,   // a Cyrodiil hall: its own summary, spawned by the day
     provinceQuestPlaces, worldPlaces,   // BAY-LEFT-MAPS: a place past the Bay stood where it was found; TV5's near query
     get _locIndexGen() { return _locIndexGen; },
   });
