@@ -625,7 +625,7 @@
   {
     "name": "BLM-C11-the-port-lost",
     "file": "src/ui/tamrielInk.js",
-    "old": "    const port = (st ? st.port : !!p.port) || (k >= 0 && capitalCanalOpen(k));",
+    "old": "    const port = (standing ? standing.port : !!p.port) || (k >= 0 && capitalCanalOpen(k));",
     "new": "    const port = false;",
     "tests": [
       "test/ui/bayleft_find.test.js"
@@ -634,7 +634,7 @@
   {
     "name": "BLM-C11-the-lore's-port",
     "file": "src/ui/tamrielInk.js",
-    "old": "    const port = (st ? st.port : !!p.port) || (k >= 0 && capitalCanalOpen(k));",
+    "old": "    const port = (standing ? standing.port : !!p.port) || (k >= 0 && capitalCanalOpen(k));",
     "new": "    const port = !!p.port || (k >= 0 && capitalCanalOpen(k));",
     "tests": [
       "test/ui/bayleft_find.test.js"
@@ -644,8 +644,8 @@
   {
     "name": "BLM-C11-the-canal-unread",
     "file": "src/ui/tamrielInk.js",
-    "old": "    const port = (st ? st.port : !!p.port) || (k >= 0 && capitalCanalOpen(k));",
-    "new": "    const port = st ? st.port : !!p.port;",
+    "old": "    const port = (standing ? standing.port : !!p.port) || (k >= 0 && capitalCanalOpen(k));",
+    "new": "    const port = standing ? standing.port : !!p.port;",
     "tests": [
       "test/ui/bayleft_find.test.js"
     ],

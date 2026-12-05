@@ -2667,7 +2667,7 @@
  "src/ui/supportAsks.js": 1,
  "src/ui/talkDoor.js": 7,
  "src/ui/talkWindow.js": 15,
- "src/ui/tamrielInk.js": 117,
+ "src/ui/tamrielInk.js": 116,
  "src/ui/tamrielTiles.js": 17,
  "src/ui/tamrielTrace.js": 17,
  "src/ui/targetIconPanel.js": 5,
