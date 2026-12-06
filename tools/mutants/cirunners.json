@@ -42,12 +42,22 @@
   {
     "name": "CI-RUNNERS-any-push-trusted",
     "file": "test/tooling/cirunners.test.js",
-    "old": "      if (mainOnly || tagsOnly) continue;\n",
+    "old": "      if (isMainOnly && !namesTags) continue;\n",
     "new": "      continue;\n",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
     "why": "a push from any branch trusted to run on a deploy runner"
+  },
+  {
+    "name": "CI-RUNNERS-pushed-tag-trusted",
+    "file": "test/tooling/cirunners.test.js",
+    "old": "      if (isMainOnly && !namesTags) continue;\n",
+    "new": "      if (isMainOnly || namesTags) continue;\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "a tag anyone with write access can push trusted to run on a deploy runner"
   },
   {
     "name": "CI-RUNNERS-pull-request-head-checked-out",
