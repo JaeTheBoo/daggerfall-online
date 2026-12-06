@@ -104,12 +104,14 @@ export function borderMask(width, height, cellsPerUnit) {
  * @param {number} limit the most steps
  */
 function spread(labels, width, open, frontier, limit) {
+  const offsets = [-1, 1, -width, width];
   let current = frontier;
   for (let step = 0; step < limit && current.length; step++) {
     const next = [];
     for (const index of current) {
       const column = index % width;
-      for (const neighbour of [index - 1, index + 1, index - width, index + width]) {
+      for (const offset of offsets) {
+        const neighbour = index + offset;
         if (neighbour < 0 || neighbour >= labels.length || Math.abs((neighbour % width) - column) > 1) continue;
         if (labels[neighbour] || !open(neighbour)) continue;
         labels[neighbour] = labels[index];
@@ -131,48 +133,55 @@ function spread(labels, width, open, frontier, limit) {
 function claimIslands(labels, cells, width, limit) {
   const owner = Uint8Array.from(labels);
   const crossed = new Int32Array(labels.length).fill(-1);
-  let level = [];
-  for (let index = 0; index < labels.length; index++)
-    if (labels[index]) {
-      crossed[index] = 0;
-      level.push(index);
-    }
   // sea steps alternate four and eight neighbours, so a crossing measures near its true length whichever way it runs
   const square = [-1, 1, -width, width];
   const diagonal = [...square, -width - 1, -width + 1, width - 1, width + 1];
-  const neighbours = (index, offsets = square) => {
+  /** @type {(index: number, offsets: number[], visit: (next: number) => void) => void} */
+  const eachNeighbour = (index, offsets, visit) => {
     const column = index % width;
-    return offsets
-      .map((offset) => index + offset)
-      .filter((next) => next >= 0 && next < labels.length && Math.abs((next % width) - column) <= 1);
+    for (const offset of offsets) {
+      const next = index + offset;
+      if (next >= 0 && next < labels.length && Math.abs((next % width) - column) <= 1) visit(next);
+    }
   };
+  for (let index = 0; index < labels.length; index++) if (labels[index]) crossed[index] = 0;
+  // the fronts start on the labelled land's edge alone: a cell inside it has nowhere new to go
+  let level = [];
+  for (let index = 0; index < labels.length; index++) {
+    if (!labels[index]) continue;
+    let edge = false;
+    eachNeighbour(index, diagonal, (next) => {
+      edge ||= crossed[next] === -1;
+    });
+    if (edge) level.push(index);
+  }
   for (let sea = 0; sea <= limit && level.length; sea++) {
     const next = [];
     for (let k = 0; k < level.length; k++) {
       const index = level[k];
-      for (const step of neighbours(index, sea % 2 ? diagonal : square)) {
-        if (crossed[step] !== -1) continue;
+      eachNeighbour(index, sea % 2 ? diagonal : square, (step) => {
+        if (crossed[step] !== -1) return;
         if (!cells[step]) {
           if (sea < limit) {
             crossed[step] = sea + 1;
             owner[step] = owner[index];
             next.push(step);
           }
-          continue;
+          return;
         }
         // landfall: the whole island is this front's at once, so no island is split between two provinces
         const island = [step];
         crossed[step] = sea;
         owner[step] = owner[index];
         for (let j = 0; j < island.length; j++)
-          for (const ground of neighbours(island[j]))
-            if (cells[ground] && crossed[ground] === -1) {
-              crossed[ground] = sea;
-              owner[ground] = owner[index];
-              island.push(ground);
-            }
-        level.push(...island);
-      }
+          eachNeighbour(island[j], square, (ground) => {
+            if (!cells[ground] || crossed[ground] !== -1) return;
+            crossed[ground] = sea;
+            owner[ground] = owner[index];
+            island.push(ground);
+          });
+        for (const ground of island) level.push(ground);
+      });
     }
     level = next;
   }
