@@ -24,7 +24,7 @@
 // always left out). Its ground is its round and an apron past it (world/
 // terrain/terrainTiles.js locationShapeField). The Bay's cities keep
 // Daggerfall's walls: their gate
-// blocks carry their start markers, Immersive Travel's carriages and the town
+// blocks carry their start markers, the carriage stops and the town
 // mods' gates.
 //
 // Pure, but for the registrations (standTownWall - the host stands them).
@@ -34,7 +34,8 @@ import { composeArenaModel } from './arena/arenaModel.js';
 import { registerPortBlock, blockFromJson } from '../formats/worldData/worldDataReplacement.js';
 import { layoutRmbBlock } from './rmbLayout.js';   // FB1028 YARDS Y1: the carrier as #1184 laid it, for the yards' measures
 import { registerCustomModel } from './customModels.js';
-import { carriageRecordsOf } from './immersiveTravelGates.js';   // TS7: Immersive Travel's carriages, at the new gates
+import { carriageRecordsOf } from './carriageStops.js';   // TS7: the carriage stop, at the new gates
+import { recordToBlockMetres, blockMetresToRecord, planeToFrame, frameToPlane, rotationBetweenNormals } from './rmbRecordSpace.js';
 import { getLocationTerrainTileOrigin, locationShapeField } from './terrain/terrainTiles.js';   // TS7: a town's walk shut to its ground; AUDIT CAPITAL-CARRIAGES L2: its gate things on it
 import { reliefOf } from './terrain/capitalRelief.js';   // SOLITUDE-RELIEF: a capital's terraces' works
 import { NAV_CELL } from './city/cityNavigation.js';
@@ -581,12 +582,12 @@ export function roadGatePoints(pts, origin, paths) {
 /**
  * TS7: WHAT STANDS AT A GATE - each gate piece's own gate of its template (the one nearest its bearing from the middle,
  * each once) and what that gate block stands about its gate: Daggerfall's own (`classicOf(name)`, the game's block - every
- * client alike: the two bulletin boards inside it) and Immersive Travel's (`extra(name)`, its records on that gate while
- * the mod is loaded: the carriage, the cart, the horses and the driver), each carried from the template gate's frame (its
+ * client alike: the two bulletin boards inside it) and the carriage stop's (`extra(name)`, its records on that gate: the
+ * carriage, its horse and the driver), each carried from the template gate's frame (its
  * model's origin, its outward normal, the line along it) to the new gate's, a model turned with it - JSON records, the
  * carrier's metres. The gate's start marker is TS4's own (standTownWall). None for a wall with no frames.
  * STOOD CLEAR (`blocked`, townBlockedCells': its wall's cells and its blocks' town-map bytes): a tower stands either side
- * of every gate here, where Daggerfall's gate block has a straight wall - its boards and the mod's carts stood in them
+ * of every gate here, where Daggerfall's gate block has a straight wall - its boards and a stop's carriage stood in them
  * (measured: 1,655 of the Bay's 3,280 boards). Each gate's things inside it move further in together, and those outside
  * further out, by the least step (GATE_CLEAR.step) that leaves every one of them clear by its reach.
  * @param {any} wall townWall's @param {((name: string) => any)|null} classicOf @param {(name: string) => any} [extra]
@@ -610,14 +611,14 @@ export function gateFurniture(wall, classicOf, extra = carriageRecordsOf, blocke
   // AUDIT CAPITAL-CARRIAGES L3: a gate past the template's frames (a fifth, a street's) takes its nearest frame's things again
   for (const [, i, j] of pairs) if (!usedP.has(i)) { usedP.add(i); dressed.push([i, j]); }
   for (const [i, j] of dressed) {
-    const p = gp[i], f = frames[j], ut = [f.out[1], -f.out[0]], up = [p.out[1], -p.out[0]];
-    const turn = Math.round((Math.atan2(f.out[0] * p.out[1] - f.out[1] * p.out[0], f.out[0] * p.out[0] + f.out[1] * p.out[1]) * 1024) / Math.PI);
+    const p = gp[i], f = frames[j];
+    const turn = rotationBetweenNormals(f.out, p.out);
     /** a record's place in the template gate's frame: along its line, and out from it (inside below 0) */
-    const local = (r) => {
-      const dx = f.block[0] + r.XPos * 0.025 - f.at[0], dz = f.block[1] + (r.ZPos + 4096) * 0.025 - f.at[1];
-      return /** @type {[number, number]} */ ([dx * ut[0] + dz * ut[1], dx * f.out[0] + dz * f.out[1]]);
+    const local = (/** @type {any} */ record) => {
+      const [blockX, blockZ] = recordToBlockMetres(record);
+      return planeToFrame(f, f.block[0] + blockX, f.block[1] + blockZ);
     };
-    const place = (/** @type {number[]} */ ab) => /** @type {[number, number]} */ ([p.at[0] + ab[0] * up[0] + ab[1] * p.out[0], p.at[1] + ab[0] * up[1] + ab[1] * p.out[1]]);
+    const place = (/** @type {number[]} */ alongAndOut) => frameToPlane(p, alongAndOut[0], alongAndOut[1]);
     const own = classicOf?.(f.name)?.rmbBlock ?? null, more = extra?.(f.name) ?? null;
     const items = [
       ...[...(own?.misc3dObjectRecords ?? []).map(modelRecord), ...(more?.Misc3dObjectRecords ?? [])].map((r) => ({ r, model: true, at: local(r) })),
@@ -639,8 +640,8 @@ export function gateFurniture(wall, classicOf, extra = carriageRecordsOf, blocke
         // the gate, a house behind it - 2 of the Bay's 3,280 boards)
         const [da, db] = shift ?? nearestClear((a, b) => clear(it, a, b));
         const [x, z] = place([it.at[0] + da, it.at[1] + side * db]);
-        if (it.model) models.push({ ...it.r, ...record(x, z), YRotation: (it.r.YRotation ?? 0) + turn });
-        else flats.push({ ...it.r, ...record(x, z) });
+        if (it.model) models.push({ ...it.r, ...blockMetresToRecord(x, z), YRotation: (it.r.YRotation ?? 0) + turn });
+        else flats.push({ ...it.r, ...blockMetresToRecord(x, z) });
       }
     }
   }
@@ -1056,10 +1057,6 @@ export function wallDoorless(m) {
   return made;
 }
 
-/** A misc model or a flat at the carrier's metres (x east, z north) on the ground - DFU's record law
- *  (world/rmbLayout.js: x * 0.025, (z + 4096) * 0.025; world/tamrielCapitals.js miscModelAt, startMarkerAt). */
-const record = (x, z) => ({ XPos: Math.round(x / 0.025), ZPos: Math.round(z / 0.025) - 4096 });
-
 /** THE CARRIER: the city's own block in its south-west cell - open ground (world/townOutline.js's), its wall's model at
  *  its corner, its start markers; TS7: what stands at its gates (gateFurniture's), after them. */
 export function townWallBlockJson(name, modelId, markers, open, furniture = null) {
@@ -1069,8 +1066,8 @@ export function townWallBlockJson(name, modelId, markers, open, furniture = null
   // ROAD-FOLLOW: a wall still waiting for its pixel's roads (modelId null) stands nothing yet - the carrier open ground, and
   // provisional: the door builds it again at its next read (formats/worldData/worldDataReplacement.js portBlock)
   if (modelId == null) { json.Provisional = true; json.RmbBlock.Misc3dObjectRecords = []; json.RmbBlock.MiscFlatObjectRecords = []; return json; }
-  json.RmbBlock.Misc3dObjectRecords = [{ ModelId: String(modelId), ModelIdNum: modelId, ObjectType: 0, ...record(0, 0), YPos: -4, XRotation: 0, YRotation: 0, ZRotation: 0 }, ...(furniture?.models ?? [])];
-  json.RmbBlock.MiscFlatObjectRecords = [...markers.map(([x, z]) => ({ Position: 0, ...record(x, z), YPos: 0, TextureArchive: 199, TextureRecord: 10, FactionID: 0, Flags: 0 })), ...(furniture?.flats ?? [])];
+  json.RmbBlock.Misc3dObjectRecords = [{ ModelId: String(modelId), ModelIdNum: modelId, ObjectType: 0, ...blockMetresToRecord(0, 0), YPos: -4, XRotation: 0, YRotation: 0, ZRotation: 0 }, ...(furniture?.models ?? [])];
+  json.RmbBlock.MiscFlatObjectRecords = [...markers.map(([x, z]) => ({ Position: 0, ...blockMetresToRecord(x, z), YPos: 0, TextureArchive: 199, TextureRecord: 10, FactionID: 0, Flags: 0 })), ...(furniture?.flats ?? [])];
   return json;
 }
 

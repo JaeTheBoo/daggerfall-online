@@ -65,7 +65,7 @@ test('PROVINCE-COURTS the records: four a province - its Province, ruler, Court 
   assert.equal(provinceFactionId('court', 17), -1, 'a Bay region is FACTION.TXT\'s');
   assert.equal(provinceFactionId('nobody', SKYRIM), -1);
   // every id clear of FACTION.TXT's (0..977, the resolver's 980 on) and the port's registered mods' (RR3, IT1)
-  for (const id of PROVINCE_FACTION_IDS) assert.ok(id >= 6062 && id <= 6370 && ![1020, 1021, 1022, 8642, 8643].includes(id), `${id}`);
+  for (const id of PROVINCE_FACTION_IDS) assert.ok(id >= 6062 && id <= 6370 && ![1020, 1021, 1022, 1030].includes(id), `${id}`);
   assert.equal(new Set(PROVINCE_FACTION_IDS).size, 36);
   const sky = recs.filter((r) => r.region === SKYRIM);
   assert.deepEqual(sky.map((r) => [r.id, r.parent, r.type, r.name, r.sgroup, r.ggroup, r.children]), [

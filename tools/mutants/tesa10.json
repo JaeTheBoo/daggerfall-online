@@ -173,8 +173,8 @@
   {
     "name": "TESA10-misc-z-unshifted",
     "file": "src/world/tamrielCapitals.js",
-    "old": "YPos: -4, ZPos: Math.round(z / 0.025) - RMB_UNITS,",
-    "new": "YPos: -4, ZPos: Math.round(z / 0.025),",
+    "old": "...blockMetresToRecord(x, z), YPos: -4, XRotation: 0, YRotation: 0",
+    "new": "...blockMetresToRecord(x, z), ZPos: Math.round(z / GLOBAL_SCALE), YPos: -4, XRotation: 0, YRotation: 0",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]
@@ -182,8 +182,8 @@
   {
     "name": "TESA10-misc-y-lifted",
     "file": "src/world/tamrielCapitals.js",
-    "old": "XPos: Math.round(x / 0.025), YPos: -4,",
-    "new": "XPos: Math.round(x / 0.025), YPos: 0,",
+    "old": "ObjectType: 0, ...blockMetresToRecord(x, z), YPos: -4,",
+    "new": "ObjectType: 0, ...blockMetresToRecord(x, z), YPos: 0,",
     "tests": [
       "test/tesa10_capitals.test.js"
     ]

@@ -14499,11 +14499,6 @@
   "tr": "5df8fd62d2e1",
   "by": "claude-in-session"
  },
- "features.mod.immersiveTravel.effect": {
-  "en": "1fc4114ff917",
-  "tr": "f438bb155e40",
-  "by": "claude-in-session"
- },
  "features.mod.kingsGambit.note": {
   "en": "3d3b86823500",
   "tr": "394568f2cad4",
@@ -23679,11 +23674,6 @@
   "tr": "476166789117",
   "by": "claude-in-session"
  },
- "menu.online.carriageNote": {
-  "en": "de5ea4a219d2",
-  "tr": "cbfaa1643cf8",
-  "by": "claude-in-session"
- },
  "menu.online.closed": {
   "en": "371953f523ec",
   "tr": "6eaa17b56081",
@@ -23715,8 +23705,8 @@
   "by": "claude-in-session"
  },
  "menu.online.modsNote": {
-  "en": "c94c6f3265c3",
-  "tr": "88856f551055",
+  "en": "26c172029105",
+  "tr": "46edb712049d",
   "by": "claude-in-session"
  },
  "menu.online.needsAccount": {
@@ -47077,6 +47067,26 @@
  "transport.dragon": {
   "en": "55c68ec2d30f",
   "tr": "f89d5009339e",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.driversFaction": {
+  "en": "9fb00692a5af",
+  "tr": "7edb12b6fd5a",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.innsPaid": {
+  "en": "34a86fa920a9",
+  "tr": "fa5be0d5570b",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.roadOnly": {
+  "en": "ab01d59ade20",
+  "tr": "98ef64d52c3f",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.service": {
+  "en": "d21ec967a12b",
+  "tr": "78b1613bf2bf",
   "by": "claude-in-session"
  },
  "travel.held.foes": {

@@ -900,8 +900,8 @@
   {
     "name": "MAP-teleport-fee-refusal-not-on-the-panel",
     "file": "src/ui/heldMap.js",
-    "old": "(feeRefused ? 'You do not have enough gold.' : null) || this._itRefusal || null) : null;",
-    "new": "this._itRefusal || null) : null;",
+    "old": "(feeRefused ? 'You do not have enough gold.' : null) || null) : null;",
+    "new": "null) : null;",
     "tests": [
       "test/ui/heldmap.test.js"
     ],

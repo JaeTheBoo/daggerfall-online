@@ -262,19 +262,10 @@
     ]
   },
   {
-    "name": "TB-the-carriage-switch-unread",
-    "file": "src/world/immersiveTravelGates.js",
-    "old": "  if (!_carriages?.isOn()) return null;",
-    "new": "  if (!_carriages) return null;",
-    "tests": [
-      "test/world/baywalls.test.js"
-    ]
-  },
-  {
     "name": "TB-the-carrier-no-carriage-town",
-    "file": "src/world/immersiveTravelGates.js",
-    "old": "  (loc?.exterior?.exteriorData?.blockNames ?? []).some(\n    (n) => IT_GATE_FILE.test(`${String(n ?? '').toUpperCase()}.json`) || isWallCarrier(n),",
-    "new": "  (loc?.exterior?.exteriorData?.blockNames ?? []).some((n) =>\n    IT_GATE_FILE.test(`${String(n ?? '').toUpperCase()}.json`),",
+    "file": "src/world/carriageStops.js",
+    "old": "  (loc?.exterior?.exteriorData?.blockNames ?? []).some(\n    (/** @type {any} */ name) =>\n      CARRIAGE_GATE_FILE.test(`${String(name ?? '').toUpperCase()}.json`) || isWallCarrier(name),",
+    "new": "  (loc?.exterior?.exteriorData?.blockNames ?? []).some((/** @type {any} */ name) =>\n    CARRIAGE_GATE_FILE.test(`${String(name ?? '').toUpperCase()}.json`),",
     "tests": [
       "test/world/baywalls.test.js"
     ]

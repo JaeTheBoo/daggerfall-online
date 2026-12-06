@@ -93,7 +93,7 @@ import { calculateTravelTime, calculateTripCost, travelDays } from '../systems/t
 import { hasDragon } from '../systems/dragon/dragonMount.js';   // DRAGON6: a tamed dragon's trip is flown
 import { guildFastTravel } from '../systems/guild/guildVariants.js';   // TP1: GuildManager.FastTravel
 import {
-  travelMapFilters, freshTravelMapFilters, travelMapPopUpState, freshTravelMapPopUpState, setTravelMapPopUpState, travelMapSaveData,
+  travelMapFilters, freshTravelMapFilters, travelMapPopUpState, setTravelMapPopUpState, travelMapSaveData,
   travelMapMarkedMapId, setTravelMapMarkedMapId,   // MAP2: the mod's mark outlives the window (AUDIT-TO1 G4)
 } from '../systems/travel/travelMapState.js';
 // AUDIT-TO1 C1/C2/C3: the mod's laws on the DEFAULT skin, as the pure
@@ -213,7 +213,7 @@ import { seatInfoLine, seatTipOf } from '../net/townSeatLaw.js';   // SEAT1a: a 
 // this module to get it). Re-exported here, where MAP-FIELD put it.
 export { appRootFrom, APP_ROOT } from '../systems/appRoot.js';
 import { APP_ROOT } from '../systems/appRoot.js';
-import { IT_POPUP, IT_TEXT, itMapRefusal, itMapPaths, itPopUpDefaults, itTogglePress, itTrip, playerPopUpRefusal, seafarerDiscovered } from '../systems/immersiveTravel.js';   // IT1: Immersive Travel's maps and popups, on this sheet
+import { carriagePopUpDefaults, carriageToggleRefusalText, carriageTrip } from '../systems/travel/carriages.js';   // a carriage driver's map and popup, on this sheet
 import {
   WAYPOINT_KINDS, WAYPOINT_TEXT, shownWaypoints, onWaypoints, isWaypointFollowed, waypointKindsShown, toggleWaypointKind, listWaypoints,
 } from '../systems/map/mapWaypoints.js';   // WAYPOINTS: the flags on the sheet, and their key row
@@ -604,24 +604,16 @@ export class HeldMapWindow {
     // the knuckles is not a HUD under a window (windowStack.hidesHud).
     this.hidesHud = true;
     this.filters = travelMapFilters();   // the LIVE store object, edited in place (the classic law)
-    // AUDIT IT1 C1: a driver's or a captain's sheet is a NEW CarriageMap (CarriageTravelService IL_05a2) - its own
-    // filters, every place shown, and its roads and tracks the mod's DrawRoads / DrawTracks with Basic Roads (the
-    // .cctor IL_1538-1579), never the player's chips; a chip flipped on it is its own
-    if (deps.immersive) {
-      const [roads, tracks] = itMapPaths(deps.immersive.settings);
-      this.filters = { ...freshTravelMapFilters(), roads: !roads, tracks: !tracks };
-    }
+    // a driver's sheet is a new map: its own filters, every place, road and track shown, never the player's chips
+    if (deps.carriage) this.filters = freshTravelMapFilters();
     this._inks = null;     // MAP-KEY: each kind's ink once a palette answers (_markInks)
     this._keySig = '';     // MAP-KEY: what the key last said, so it is rebuilt only when that changes
     // THE TIERS' MAP - the world sheet held to Cyrodiil's tiers, each tier washed and the legend beside it
     // (ui/wild/wildZoneMap.js); `_zoneLegend` the legend's element while it stands, `_zoneRing` the tier it was built for
     this._zoneMap = false; this._zoneLegend = null; this._zoneRing = -1;
     this.teleportationTravel = false;    // one-shot, cleared on close
-    // IT1: IMMERSIVE TRAVEL. `_it` is a driver's or a captain's map - `{ kind, settings }` (the mod's CarriageMap built
-    // CreatedByNPC, its SeafarersMap); null for the player's own, which asks `deps.immersiveSettings` for the mod's
-    // DisableNormalTravel. `_itRefusal` is the mod's box over the sheet - a place refused - until the next pick.
-    this._it = deps.immersive ?? null;
-    this._itRefusal = null;
+    // A carriage driver's sheet: every place a ride may go, no mark, no bare-pixel arm, and the driver's popup.
+    this._carriage = !!deps.carriage;
     this._gotoPlace = null;              // one-shot, consumed on first tick
     this._openedOnPlace = false;         // FIND-FIRST: this open was a journal's place - the map is not on me
     this._findMeFirst = false;           // FIND-FIRST: one-shot, the host's word (openOnMe)
@@ -1375,7 +1367,7 @@ export class HeldMapWindow {
         // One opts object, so the bake and the inline ink (no 2D context on the layer) cannot drift.
         const markOpts = {
           band: env.band, ports: true,
-          markedMapId: this._it ? -1 : this.markedMapId,   // AUDIT IT1 C1: the mod's maps draw no mark
+          markedMapId: this._carriage ? -1 : this.markedMapId,   // a driver's map draws no mark
           markColor: rgbaCss(this._to?.settings?.markLocationColor),
           inks: this._markInks(),   // MAP-KEY: each kind in its classic dot's hue, or the pen with no palette
           continent: this._tamriel && onContinent(env.view.scale, this._bayFit()),   // REGION-LINES: out on the continent the Bay's capitals stand in the continent's layer
@@ -1885,7 +1877,7 @@ export class HeldMapWindow {
    *  map. The host says which opens are the player's own (`openOnMe`). */
   _findsMeFirst() {
     return this._findMeFirst && !this._zoneMap && !this._openedOnPlace
-      && !this.teleportationTravel && !this._it && !this._to?.isTravelActive && this._top !== 'resume';
+      && !this.teleportationTravel && !this._carriage && !this._to?.isTravelActive && this._top !== 'resume';
   }
   /** FINDME: glide to me and blink a red cross over me for three seconds.
    *  FINDME-TOWN (FIELD BUGS 2026-10-19f): ON THE SHEET THAT IS UP. Each sheet finds me in its own space - `findMe`, the
@@ -2902,8 +2894,8 @@ export class HeldMapWindow {
    *  and the journal's click-through all ask this, as the classic
    *  window's override is asked by all three. */
   _discovered(summary) {
-    // IT1: a driver's or a captain's map is the mod's over DFU's window, never Travel Options' (no ports filter); a captain's shows only the places by a dock with ShowOnlyDocks on (SeafarersMap.checkLocationDiscovered)
-    if (this._it) return this._it.kind === IT_POPUP.seafarer ? seafarerDiscovered(summary, checkLocationDiscovered(summary), this._it.settings) : checkLocationDiscovered(summary);
+    // a driver's map is DFU's window, never Travel Options' ports filter
+    if (this._carriage) return checkLocationDiscovered(summary);
     if (!portsFilterAllows(this.portsFilter, summary?.mapID ?? summary?.mapId)) return false;
     return checkLocationDiscovered(summary);
   }
@@ -2984,7 +2976,7 @@ export class HeldMapWindow {
    *  place under the cursor, or clears the mark when it is already this
    *  one. The ring is inked by paintInk in MarkLocationColor. */
   _markLocationHandler(sx, sy) {
-    if (this._it) return;   // AUDIT IT1 C1: CarriageMap has no MarkLocationHandler
+    if (this._carriage) return;   // a driver's map draws no mark
     if (!this._onSheet([sx, sy])) return;   // AUDIT-MAP2: off the paper is off the map
     const m = this._markerAt(sx, sy);
     if (!m) return;
@@ -3114,28 +3106,7 @@ export class HeldMapWindow {
    *  the host can honour it (AUDIT-TO1 I4, coordsAllowed: never online).
    *  Never on a teleport visit: a bare pixel is no place to appear. */
   _coordsAllowedHere() {
-    return !this._it && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;   // IT1: a driver's map is DFU's, with no bare-pixel arm
-  }
-
-  /** IT1: the mod's refusal of the place picked, or null - a driver's or a captain's map asks CreatePopUpWindow's NPC
-   *  arm (itMapRefusal), the player's own map ImmersiveTravelPopUp.OnPush's (DisableNormalTravel): both put the mod's
-   *  box over the map, and the second pops its popup with it, so on this sheet both are one notice and no panel. */
-  _itRefusalHere() {
-    const sel = this._selected;
-    if (sel?.place && sel.town) {   // TRAVEL-EVERYWHERE: a place past the Bay - its type, its capital, its province's region
-      if (!this._it) return playerPopUpRefusal(this.deps.immersiveSettings?.() ?? null, sel.town.locationType);
-      const politicAt = (x, y) => this.deps.maps?.getPoliticIndex?.(x, y) ?? 0;
-      const summary = { ...sel.town, mapID: null, regionIndex: (politicAt(Math.floor(sel.x), Math.floor(sel.y)) | 0) - 128 };
-      return itMapRefusal(this._it.kind, this._it.settings, { here: this.deps.itHere?.() ?? {}, summary, politicAt });
-    }
-    const summary = this._selected?.summary;
-    if (!summary || this._selected.coords) return null;
-    if (this._it) {
-      return itMapRefusal(this._it.kind, this._it.settings, {
-        here: this.deps.itHere?.() ?? {}, summary, politicAt: (x, y) => this.deps.maps?.getPoliticIndex?.(x, y) ?? 0,
-      });
-    }
-    return playerPopUpRefusal(this.deps.immersiveSettings?.() ?? null, summary.locationType);
+    return !this._carriage && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;   // a driver's map has no bare-pixel arm
   }
 
   /** The teleport card's place line for a bare pixel: its region by the politic map (DFU's +128 band). BAY-LEFT-MAPS (AUDIT
@@ -3176,7 +3147,6 @@ export class HeldMapWindow {
   }
 
   _select(mark) {
-    this._itRefusal = null;   // IT1: the mod's box goes with the pick it refused
     this._closePanel();
     if (!mark) { this._selected = null; this._dirty = true; this._renderCard(); return; }
     this._selected = { ...mark, name: mark.name || (mark.summary ? this._summaryName(mark.summary) : '') };
@@ -3198,32 +3168,23 @@ export class HeldMapWindow {
     // is a city's (TESA13); on the travel map a walk (OW-PAST-BAY). The one gate, whatever opens it (the card, the pick's
     // own confirm, a key)
     if (this._selected.pastBay && !(kind === 'teleport' ? this._selected.portal : this._selected.walk || this._selected.place)) return;   // OW-PAST-BAY: the travel map's a walk - TRAVEL-EVERYWHERE: or a place's journey
-    // IT1: the mod asks first - a refused place is its box over the sheet and no panel
-    if (kind === 'travel') {
-      this._itRefusal = null;   // AUDIT IT1 H-L1: asked again at every press, as the classic asks at every pick
-      const refusal = this._itRefusalHere();
-      if (refusal) { this._itRefusal = IT_TEXT[refusal]; this._renderCard(); return; }
-    }
     this._panel = kind;
     if (kind === 'travel') {
       const d = this.deps;
       const readOnce = (v) => (typeof v === 'function' ? !!v() : !!v);
-      const it = this._it?.kind ?? null;   // IT1: the mod's popup - its own defaults, never the remembered toggles
+      const carriage = this._carriage;   // a driver's popup: its own toggles, never the remembered ones
       this._panelState = {
         // the three remembered choices open the panel (the classic
         // popup's Object.assign from the store)
-        // AUDIT IT1 M1: the player's own map while the mod is on and Travel Options off is the mod's CarriageMap,
-        // whose CreatePopUpWindow builds DFU's popup NEW at every pick (IL_0870-0885) - its own three, not the store's
-        opts: it ? itPopUpDefaults(it, this._it.settings)
-          : (d.immersiveSettings?.() && !this._to) ? freshTravelMapPopUpState() : { ...travelMapPopUpState() },
-        it,
+        opts: carriage ? carriagePopUpDefaults() : { ...travelMapPopUpState() },
+        carriage,
         // transports are SNAPSHOT at open - a horse bought mid-trip is
         // not a thing (DFU OnPush)
         hasHorse: readOnce(d.hasHorse), hasCart: readOnce(d.hasCart), hasShip: readOnce(d.hasShip),
         hasDragon: hasDragon(d.playerEntity?.()?.items),   // DRAGON6: snapshot with the three
         trip: null, confirm: false, notice: null,
-        // AUDIT-TO1 C2: the mod, for its ship laws - IT1: none over the mod's popup, which is DFU's
-        to: it ? null : (d.travelOptions?.() ?? null),
+        // AUDIT-TO1 C2: the mod, for its ship laws - none over a driver's popup, which is DFU's
+        to: carriage ? null : (d.travelOptions?.() ?? null),
       };
       this._refreshTrip();
       // AUDIT-TO1 C2: OnPush's guard (TravelOptionsPopUp.cs:53-67) over
@@ -3282,7 +3243,7 @@ export class HeldMapWindow {
    *  goes, however it goes. */
   _rememberPanel() {
     const o = this._panelState?.opts;
-    if (o && !this._panelState.it) setTravelMapPopUpState(o);   // IT1: the mod's popups are new each time - nothing of theirs is kept
+    if (o && !this._panelState.carriage) setTravelMapPopUpState(o);   // a driver's popup is new each time - nothing of it is kept
   }
 
   /** ONE JOURNEY for the card's bill: the walk priced once by
@@ -3306,16 +3267,14 @@ export class HeldMapWindow {
     if (!st?.opts || !this._selected) return;
     const sel = this._selected;
     const dest = sel.coords ? { x: Math.floor(sel.x), y: Math.floor(sel.y) } : summaryPixel(sel.summary);
-    // IT1: the mod's popup bills its own calculator's trip (systems/immersiveTravel.js itTrip) - DFU's fast travel,
-    // never walked, never Travel Options' scaled fare nor online's half
-    if (st.it) {
-      const t = itTrip(st.it, this._it.settings, {
-        start: this.deps.getPlayerPixel(), end: dest, opts: st.opts,
-        hasHorse: st.hasHorse, hasCart: st.hasCart, hasShip: st.hasShip, freeTavernRooms: !!this.deps.freeTavernRooms?.(),
+    // a driver's popup bills the carriage's ride - fast travel, never walked, never Travel Options' scaled fare nor
+    // online's half: the fare by distance is the same for everyone
+    if (st.carriage) {
+      const ride = carriageTrip({
+        start: this.deps.getPlayerPixel(), end: dest, speedCautious: st.opts.speedCautious,
         getClimateIndex: this.deps.getClimateIndex, playerEntity: this.deps.playerEntity?.() ?? null,
-        calc: { calculateTravelTime, guildFastTravel },
       });
-      st.trip = { ...t, days: travelDays(t.minutes), online: !!this.deps.noWorldTime?.(), walked: false };
+      st.trip = { ...ride, days: travelDays(ride.minutes), online: !!this.deps.noWorldTime?.(), walked: false };
       st.notice = null;
       this._renderCard();
       return;
@@ -3383,9 +3342,9 @@ export class HeldMapWindow {
   _toggleOpt(key) {
     const st = this._panelState;
     if (!st?.opts) return;
-    // IT1: the mod's popup - T and N are the foot/horse and inn buttons' toggles, which the mod overrides
-    if (st.it && key !== 'speedCautious') {
-      this._itPress(key === 'travelShip' ? 'transportToggle' : 'sleepToggle', { campOutButton: false });
+    // a driver's popup: T and N are the foot/horse and inn buttons' toggles, which it answers itself
+    if (st.carriage && key !== 'speedCautious') {
+      this._carriagePress(key === 'travelShip' ? 'transportToggle' : 'sleepToggle');
       return;
     }
     const settings = st.to?.settings;
@@ -3405,15 +3364,14 @@ export class HeldMapWindow {
     this._refreshTrip();
   }
 
-  /** IT1: a press on the mod's popup (systems/immersiveTravel.js itTogglePress) - a refusal is the mod's box, on this
-   *  sheet the panel's click-anywhere notice; the base arm re-bills the trip. A CLICK on either button of a pair goes
-   *  through every time, as DFU's handler runs on every click: the mod's refusal answers even the button already lit. */
-  _itPress(press, opts = {}) {
-    const st = this._panelState;
-    if (!st?.it) return;
-    const refusal = itTogglePress(st.it, st.opts, this._it.settings, press, opts);
-    if (refusal) { st.notice = IT_TEXT[refusal]; this._renderCard(); return; }
-    this._refreshTrip();
+  /** A transport or sleep press on a driver's popup: those toggles never change, so the driver's words stand in the
+   *  panel's notice - even over the button already lit. */
+  _carriagePress(press) {
+    const panelState = this._panelState;
+    const words = panelState?.carriage ? carriageToggleRefusalText(press) : null;
+    if (!words) return;
+    panelState.notice = words;
+    this._renderCard();
   }
 
   /** Begin: the disease box comes BEFORE the gold check - DFU's own
@@ -3460,8 +3418,8 @@ export class HeldMapWindow {
       travelShip: st.opts.travelShip,
       // AUDIT-TO1 C1: the popup's own word for a WALKED trip
       // (TravelOptionsPopUp.cs:80-83), which world.js forks on
-      playerControlled: st.it ? false : isPlayerControlledTravel(st.to?.settings, st.opts),
-      ...(st.it ? { immersive: st.it } : {}),   // IT1: a driver's trip - DFU's fast travel, which world.js lets through online
+      playerControlled: st.carriage ? false : isPlayerControlledTravel(st.to?.settings, st.opts),
+      ...(st.carriage ? { carriage: true } : {}),   // a driver's ride - fast travel, online too
     };
     const computed = {
       // AUDIT-MAP D1: a walked trip hands its WALKED estimate - the popup's
@@ -3558,11 +3516,9 @@ export class HeldMapWindow {
       : past?.on === 'land' && !inBay(px, py) && this._coordsAllowedHere() ? this._pastBayPick(px, py, toFormat(TO_TEXT.MsgTargetCoords, px, py), { bare: true }) : null;
     return pick && (pick.place || pick.walk) ? pick : null;
   }
-  _walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._it && !!this._to; }
-  /** TRAVEL-EVERYWHERE (2026-10-28, the owner: "Like how it works in the bay should be how it works everywhere"): does a
-   *  place past the Bay travel as a Bay place does? The player's own map and a carriage driver's - a captain's docks are
-   *  the Bay's table (systems/immersiveTravelTables.js). */
-  _travelsPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && (!this._it || this._it.kind === IT_POPUP.carriage); }
+  _walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._carriage && !!this._to; }
+  /** Does a place past the Bay travel as a Bay place does? On the player's own map and on a carriage driver's alike. */
+  _travelsPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel; }
 
   // ── SEARCH (the find box's laws, bay-wide) ─────────────────────
 
@@ -4311,7 +4267,7 @@ export class HeldMapWindow {
     //   - the ship refusal (_toggleOpt below) is one of
     //     TravelOptionsPopUp.cs:168-180's three message boxes, which the
     //     classic twin still draws as a buttonless parchment
-    //     (ui/travel/travelPopUp.js:"if (this.top === 'itPush' || this.top === 'itBox') return", `this.top` with no MB_BUTTONS)
+    //     (ui/travel/travelPopUp.js:"if (this.top === 'carriageBox') return fitBoxRows", `this.top` with no MB_BUTTONS)
     //   - "not enough gold" (_confirmDiseased below) is
     //     DaggerfallTravelPopUp.cs:394-406, showNotEnoughGoldPopup,
     //     `messageBox.ClickAnywhereToClose = true` over TEXT.RSC 454
@@ -4333,7 +4289,7 @@ export class HeldMapWindow {
     // turned closes the card, and a refusal still in its state must not
     // stand on the panel over a card that is gone (re-audit B6).
     const cardUp = !!this._selected && this._phase === 'map';
-    const cardNotice = cardUp ? ((this._panel === 'travel' && this._panelState?.notice) || (feeRefused ? 'You do not have enough gold.' : null) || this._itRefusal || null) : null;   // IT1: the mod's refusal of the place
+    const cardNotice = cardUp ? ((this._panel === 'travel' && this._panelState?.notice) || (feeRefused ? 'You do not have enough gold.' : null) || null) : null;
     // (The `!onPanel` arms of this window - the info block drawn into
     // .hmbox, the card's own hmnotice/hmprompt lines - are its
     // classic-skin fork and unreachable in the shipping game:
@@ -4366,8 +4322,6 @@ export class HeldMapWindow {
       for (const q of at.flatMap((x) => x.quests ?? [])) card.append(el('p', 'hmquest', q.left ? `${q.title} - ${q.left}` : q.title));
     }
 
-    // IT1: the mod's refusal, in the card where the panel cannot carry it (the classic-skin fork, as the fee's below)
-    if (this._itRefusal && !onPanel) card.append(el('p', 'hmnotice', this._itRefusal));
     if (this._panel === 'teleport') {
       // AUDIT-TO1 C3: the fee first. No purse for it: the mod's
       // notEnoughGold box, and the map closes (:497-500). ENH-NOTICE3:
@@ -4407,9 +4361,9 @@ export class HeldMapWindow {
         card.append(row);
         return;
       }
-      // IT1: whose ride this is - a driver's or a captain's (the classic popup is DFU's art and says nothing; this card
-      // is the port's own, and a player at a driver's map should know the fare is his)
-      if (st.it) card.append(el('p', 'hmmeta', st.it === IT_POPUP.seafarer ? 'A ship captain\u2019s passage' : 'A carriage ride'));
+      // whose ride this is: the classic popup is DFU's art and says nothing, and a player at a driver's map should know
+      // the fare is the driver's
+      if (st.carriage) card.append(el('p', 'hmmeta', 'A carriage ride'));
       const pairs = [
         ['Speed', 'speedCautious', 'Cautiously', 'Recklessly'],
         ['Passage', 'travelShip', 'By ship', 'By land'],
@@ -4423,9 +4377,9 @@ export class HeldMapWindow {
           // a click ASSIGNS its member; the hotkeys toggle - the
           // popup's own asymmetry
           b.onclick = () => {
-            // IT1: the mod's popup hears every click (its handlers override the base's)
-            if (st.it && key === 'travelShip') { this._itPress('transportClick', { ship: value }); return; }
-            if (st.it && key === 'sleepModeInn') { this._itPress('sleepClick', { inn: value }); return; }
+            // a driver's popup hears every transport and sleep click itself
+            if (st.carriage && key === 'travelShip') { this._carriagePress('transportClick'); return; }
+            if (st.carriage && key === 'sleepModeInn') { this._carriagePress('sleepClick'); return; }
             if (st.opts[key] !== value) this._toggleOpt(key);
           };
           row.append(b);

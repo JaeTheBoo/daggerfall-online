@@ -1,13 +1,12 @@
-// CAPITAL-CARRIAGES (2026-10-29, the owner: "Ensure all capitals and cities outside the bay properly have the wagon
-// transport at their gates"; bible/06-Systems/Immersive-Travel.md departure 14): Immersive Travel's carriage and driver at
-// every road gate of the seven capitals past the Bay, carried by the block of the gate's cell, none while the mod is not
-// loaded; Solitude's stand under its main gate; and with ARENA2 the gate frames Daggerfall's, and every city past the Bay
-// a carriage and a driver at each of its gates.
+// CAPITAL-CARRIAGES: the carriage stop (world/carriageStops.js) at every road gate of the seven capitals past the Bay,
+// carried by the block of the gate's cell, none where a gate has no stop to carry; Solitude's stand under its main gate;
+// and with ARENA2 the gate frames Daggerfall's, and every city past the Bay a carriage and a driver at each of its gates.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { installImmersiveTravelGates, carriageRecordsOf, hasCarriageGate, IT_GATE_FRAMES } from '../../src/world/immersiveTravelGates.js';
+import { carriageRecordsOf, hasCarriageGate, GATE_FRAMES } from '../../src/world/carriageStops.js';
+import { CARRIAGE_DRIVERS_FACTION_ID } from '../../src/systems/travel/carriageDriver.js';
 import { capitalCarriages, capitalGatePoints, capitalGateThings, carriageRecordsIn, isCarriageTown, capitalCarriageSlices, SIDE_GATES, CARRIAGE_LEVEL, CARRIAGE_MOST } from '../../src/world/capitalCarriages.js';
 import { townWallBlockName, GATE_ROAD_CLEAR, townGateOutside } from '../../src/world/townWalls.js';
 import { DIR } from '../../src/world/road/roadNetwork.js';
@@ -24,15 +23,12 @@ const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const ARENA2 = process.env.ARENA2_PATH;
 const skipReal = !ARENA2 || !existsSync(join(ARENA2 ?? '', 'BLOCKS.BSA')) ? 'ARENA2_PATH not set or missing - real-data validation skipped' : false;
 const B = 102.4;
-const patches = ['08', '09', '10', '11'].map((g) => JSON.parse(rd(`vendor/immersive-travel/WorldDataPatches/WALLAA${g}.RMB.json`)));
-const modOn = (on = true) => installImmersiveTravelGates(patches, patches.map(() => null), () => on);
 /** Each capital's stands as the blocks read them (world/capitalModels.js capitalCarriagesOf) - its own footprint kept. */
 const footprints = new Map();
 const standsOf = (cap) => capitalCarriagesOf(cap, () => (footprints.has(cap.key) ? footprints.get(cap.key) : footprints.set(cap.key, capitalFootprint(cap)).get(cap.key))).stands;
 const OUT = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 
-test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at each of its road gates - outside as the mod stands them where its ground allows, else just inside facing in; each on a garden or open ground, off the rim and on the capital\'s own level ground under its whole reach, on its side of the gate, and clear of the capital\'s models, its approach and the gate\'s lane by its reach; Solitude\'s on its stand, level on its ground as drawn (mutants: the frames turned; the rim unread; the rim by the centre alone; the far shore read flat; the footprint unread; the lane unread; inside never tried; the level unread; the relief\'s own law for the drawn ground)', () => {
-  modOn();
+test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at each of its road gates - outside as a walled city stands them where its ground allows, else just inside facing in; each on a garden or open ground, off the rim and on the capital\'s own level ground under its whole reach, on its side of the gate, and clear of the capital\'s models, its approach and the gate\'s lane by its reach; Solitude\'s on its stand, level on its ground as drawn (mutants: the frames turned; the rim unread; the rim by the centre alone; the far shore read flat; the footprint unread; the lane unread; inside never tried; the level unread; the relief\'s own law for the drawn ground)', () => {
   installCapitals({ addTextures: () => 0 });
   const got = Object.fromEntries(CAPITALS.map((cap) => [cap.key, standsOf(cap).map((s) => `${s.side} ${s.gate} ${s.inside ? 'in' : 'out'}`)]));
   assert.deepEqual(got, {
@@ -49,7 +45,7 @@ test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at ea
     assert.equal(standsOf(cap).length, cap.gates.length, `${cap.key}: a stand a road gate`);
     for (const s of standsOf(cap)) {
       const tag = `${cap.key} ${s.side}`, n = s.inside ? OUT[s.side].map((v) => -v) : OUT[s.side], along = [-n[1], n[0]];
-      assert.equal(s.items.filter((it) => it.r.FactionID === 8642).length, 1, `${tag}: its driver`);
+      assert.equal(s.items.filter((item) => item.r.FactionID === CARRIAGE_DRIVERS_FACTION_ID).length, 1, `${tag}: its driver`);
       assert.equal(s.items.filter((it) => it.r.ModelIdNum === 41214).length, 1, `${tag}: its carriage`);
       assert.equal(s.items.length, carriageRecordsOf(s.gate).Misc3dObjectRecords.length + carriageRecordsOf(s.gate).MiscFlatObjectRecords.length, `${tag}: every record of its gate`);
       const fp = cap.family ? null : footprints.get(cap.key);
@@ -85,7 +81,10 @@ test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at ea
   const mh = standsOf(CAPITALS.find((c) => c.key === 'mournhold'))[0];
   assert.deepEqual(mh.items.filter((it) => it.model).map((it) => it.r.YRotation), carriageRecordsOf('WALLAA10').Misc3dObjectRecords.map((r) => r.YRotation));
   const sol = standsOf(CAPITALS.find((c) => c.key === 'solitude'))[0], S = R.SOLITUDE_CARRIAGE_STAND;
-  for (const it of sol.items) assert.ok(it.x >= S.x0 - S.bank && it.x <= S.x1 + S.bank && it.z >= S.z0 && it.z <= S.z1 + S.bank, `Solitude's on its stand: ${it.x}, ${it.z}`);
+  // under the south wall: on the stand, or on the city's own level ground between the wall and the stand's front
+  const wallLine = CAPITALS.find((capital) => capital.key === 'solitude').gateAt.S[1];
+  for (const item of sol.items) assert.ok(item.x >= S.x0 - S.bank && item.x <= S.x1 + S.bank && item.z > wallLine && item.z <= S.z1 + S.bank, `Solitude's under its wall on its stand's ground: ${item.x}, ${item.z}`);
+  assert.ok(sol.items.some((item) => item.z >= S.z0), 'the stand carries part of it');
   // a gate on a side of its own facing: a frame turned a quarter turns its models a quarter
   const turned = capitalCarriages({ ...CAPITALS.find((c) => c.key === 'helstrom'), gates: ['N'] }, { footprintOf: () => footprints.get('helstrom'), records: (g) => (g === 'WALLAA09' ? carriageRecordsOf(g) : null) })[0];
   assert.deepEqual([turned.gate, turned.inside], ['WALLAA09', false]);
@@ -98,13 +97,12 @@ test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at ea
   for (const s of kept) for (const it of s.items) assert.ok(rumareFlatAt(it.x, it.z), `never on the far shore's rise: ${it.x}, ${it.z}`);
 });
 
-test('CAPITAL-CARRIAGES the blocks carry them: each gate\'s records on the block of its cell (a garden\'s, the Imperial City\'s approach\'s), each where its law stands it; no tree and no walker under them; none while the mod is not loaded, each block as it stands without them (Solitude\'s stand is its ground\'s, mod or no mod); a capital\'s slice with a road gate a carriage town, no other (mutants: the records unlaid; the cell another\'s; the trees planted; the walkers through; every slice a carriage town; the map\'s wheel by the blocks\' word alone)', () => {
-  modOn();
+test('CAPITAL-CARRIAGES the blocks carry them: each gate\'s records on the block of its cell (a garden\'s, the Imperial City\'s approach\'s), each where its law stands it; no tree and no walker under them; none where a gate has no stop, each block as it stands without them (Solitude\'s stand is its ground\'s, stop or no stop); a capital\'s slice with a road gate a carriage town, no other (mutants: the records unlaid; the cell another\'s; the trees planted; the walkers through; every slice a carriage town; the map\'s wheel by the blocks\' word alone)', () => {
   installCapitals({ addTextures: () => 0 });
   const blocks = capitalPortBlocks({ footprint: (cap) => (footprints.has(cap.key) ? footprints.get(cap.key) : footprints.set(cap.key, capitalFootprint(cap)).get(cap.key)), gateThings: capitalCarriagesOf });
   const byName = new Map(blocks.map((b) => [b.name, b]));
   let drivers = 0;
-  for (const b of blocks) drivers += b.json.RmbBlock.MiscFlatObjectRecords.filter((f) => f.FactionID === 8642).length;
+  for (const b of blocks) drivers += b.json.RmbBlock.MiscFlatObjectRecords.filter((flat) => flat.FactionID === CARRIAGE_DRIVERS_FACTION_ID).length;
   assert.equal(drivers, CAPITALS.reduce((n, c) => n + c.gates.length, 0), 'a driver a road gate, 18');
   for (const cap of CAPITALS) {
     for (const s of standsOf(cap)) {
@@ -112,7 +110,7 @@ test('CAPITAL-CARRIAGES the blocks carry them: each gate\'s records on the block
       const name = planCell(cap, r, cx) === 'G' && !cap.family ? capitalGardenName(cap, cx, r) : capitalApproachName(cap, cx, r);
       const rmb = byName.get(name)?.json?.RmbBlock, at = [(cap.anchor[0] - cx) * B, (r + 1 - cap.anchor[1]) * B];
       assert.ok(rmb, `${cap.key} ${s.side}: ${name}`);
-      assert.deepEqual([...rmb.Misc3dObjectRecords, ...rmb.MiscFlatObjectRecords].filter((x) => x.FactionID === 8642 || x.ModelIdNum === 41214).length, 2, `${cap.key} ${s.side}: its carriage and driver on ${name}`);
+      assert.deepEqual([...rmb.Misc3dObjectRecords, ...rmb.MiscFlatObjectRecords].filter((record) => record.FactionID === CARRIAGE_DRIVERS_FACTION_ID || record.ModelIdNum === 41214).length, 2, `${cap.key} ${s.side}: its carriage and driver on ${name}`);
       const { models, flats } = carriageRecordsIn([s], at);
       for (const rec of [...models, ...flats]) assert.ok([...rmb.Misc3dObjectRecords, ...rmb.MiscFlatObjectRecords].some((x) => JSON.stringify(x) === JSON.stringify(rec)), `${cap.key} ${s.side}: laid`);
       for (const [rec, it] of [...models, ...flats].map((x, i) => [x, [...s.items.filter((q) => q.model), ...s.items.filter((q) => !q.model)][i]])) {
@@ -130,14 +128,13 @@ test('CAPITAL-CARRIAGES the blocks carry them: each gate\'s records on the block
       }
     }
   }
-  // the mod not loaded: no record, and every block as it stood without them
-  modOn(false);
-  assert.equal(carriageRecordsOf('WALLAA08'), null);
-  const off = capitalPortBlocks({ footprint: (cap) => footprints.get(cap.key) ?? null, gateThings: capitalCarriagesOf }), bare = capitalPortBlocks({ footprint: (cap) => footprints.get(cap.key) ?? null });
+  // no stop to carry: no record, and every block as it stood without them
+  const noStop = (capital) => capitalGateThings(capital, { records: () => null });
+  const off = capitalPortBlocks({ footprint: (capital) => footprints.get(capital.key) ?? null, gateThings: noStop }), bare = capitalPortBlocks({ footprint: (capital) => footprints.get(capital.key) ?? null });
   for (const name of ['TESGMH04.RMB', 'TESGSO75.RMB', 'TESGHE74.RMB', capitalApproachName(CAPITALS[0], 1, 100)]) {
     assert.deepEqual(off.find((b) => b.name === name)?.json, bare.find((b) => b.name === name)?.json, name);
   }
-  assert.equal(capitalGateThings(CAPITALS[2]).stands.length, 0, 'no stand');
+  assert.equal(noStop(CAPITALS[2]).stands.length, 0, 'no stand');
   // AUDIT CAPITAL-CARRIAGES L6: a capital's slice with a road gate in it is a carriage town (OW-HUBS' wheel), no other -
   // the Imperial City's west slice of its 625, a harbour's sea slice none; a walled town by its blocks
   assert.deepEqual(CAPITALS.map((c) => [...capitalCarriageSlices(c)]), [[300], [0], [0], [0], [0], [0], [0]]);
@@ -148,7 +145,7 @@ test('CAPITAL-CARRIAGES the blocks carry them: each gate\'s records on the block
   assert.equal(isCarriageTown({ capital: { k: 2 } }), true, 'a slice unnamed is its centre');
   assert.equal(isCarriageTown({ exterior: { exteriorData: { blockNames: [townWallBlockName(5), 'H.RMB'] } } }), true, 'a walled town');
   assert.equal(isCarriageTown({ exterior: { exteriorData: { blockNames: ['RESIAM00.RMB'] } } }), false);
-  assert.equal(hasCarriageGate({ capital: { k: 2, s: 0 }, exterior: { exteriorData: { blockNames: ['TESGMH00.RMB'] } } }), false, 'the blocks\' word: no gate of the mod\'s');
+  assert.equal(hasCarriageGate({ capital: { k: 2, s: 0 }, exterior: { exteriorData: { blockNames: ['TESGMH00.RMB'] } } }), false, 'the blocks\' word: no gate block');
   assert.match(rd('src/scenes/mapPlacesHost.js'), /on = isCarriageTown\(townOfKey\(id\)\)/);
   assert.match(rd('src/world/capitalModels.js'), /capitalPortBlocks\(\{ footprint: \(cap\) => capitalFootprint\(cap\), gateThings: capitalCarriagesOf \}\)/);
 });
@@ -200,17 +197,16 @@ test('CAPITAL-CARRIAGES with ARENA2: the gate frames are Daggerfall\'s (each gat
   const W = await import('../../src/formats/worldData/worldDataReplacement.js');
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   const blocks = new BlocksFile(); blocks.load(bytes('BLOCKS.BSA'));
-  for (const [name, f] of Object.entries(IT_GATE_FRAMES)) {
+  for (const [name, frame] of Object.entries(GATE_FRAMES)) {
     const subs = blocks.getBlockByName(`${name}.RMB`).rmbBlock.subRecords.filter((s) => (s.exterior?.block3dObjectRecords ?? []).some((o) => o.modelIdNum === 446));
     assert.equal(subs.length, 1, name);
     const s = subs[0], o = s.exterior.block3dObjectRecords.find((q) => q.modelIdNum === 446), a = ((s.yRotation ?? 0) * Math.PI) / 1024;
     const at = [s.xPos * 0.025 + o.xPos * 0.025 * Math.cos(a) - o.zPos * 0.025 * Math.sin(a), (4096 - s.zPos) * 0.025 + o.xPos * 0.025 * Math.sin(a) + o.zPos * 0.025 * Math.cos(a)];
-    assert.deepEqual(at.map((v) => Math.round(v * 1000) / 1000 + 0), [...f.at], `${name}: its gate's origin`);
-    assert.deepEqual([-Math.sin(a), Math.cos(a)].map((v) => Math.round(v * 1e9) / 1e9 + 0), [...f.out], `${name}: facing out`);
+    assert.deepEqual(at.map((metres) => Math.round(metres * 1000) / 1000 + 0), [...frame.at], `${name}: its gate's origin`);
+    assert.deepEqual([-Math.sin(a), Math.cos(a)].map((component) => Math.round(component * 1e9) / 1e9 + 0), [...frame.out], `${name}: facing out`);
   }
   W.installWorldDataReplacement(); W.bindWorldDataBlocks(blocks);
   installTownOutline();
-  modOn();
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK')); maps.autoDiscard = false;
   const rows = [];
   for (let r = 0; r < 62; r++) { const reg = maps.getRegion(r); if (!reg) continue; for (let l = 0; l < reg.locationCount; l++) { const lc = maps.getLocation(r, l); if (lc) rows.push(lc); } }
@@ -225,7 +221,7 @@ test('CAPITAL-CARRIAGES with ARENA2: the gate frames are Daggerfall\'s (each gat
     const wall = townWall(loc, t.exterior.exteriorData.blockNames, rmbOf, null), gates = wall.pieces.filter((p) => p.model === WALL_MODELS.gate).length;
     const f = gateFurniture(wall, classicOf, carriageRecordsOf, townBlockedCells(loc, wall, rmbOf));
     assert.ok(gates >= 1, `${t.name}: a gate`);
-    assert.equal(f.flats.filter((x) => x.FactionID === 8642).length, gates, `${t.name}: a driver a gate`);
+    assert.equal(f.flats.filter((flat) => flat.FactionID === CARRIAGE_DRIVERS_FACTION_ID).length, gates, `${t.name}: a driver a gate`);
     assert.equal(f.models.filter((m) => m.ModelIdNum === 41214).length, gates, `${t.name}: a carriage a gate`);
   });
 });
@@ -257,7 +253,6 @@ test('AUDIT CAPITAL-CARRIAGES with ARENA2: every capital\'s gate things on the g
   const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
   groundMaps(maps);
   wd.installWorldDataReplacement(); wd.bindWorldDataBlocks(blocks);
-  modOn();
   installCapitals({ addTextures: () => 0 });
   const ground = groundWoods(woods), base = tc.capitalBase(rows, isMainStoryDungeon), names = tc.cityBlockNames(rows), kept = new Map();
   const terrainOf = (px, py) => {
@@ -303,7 +298,6 @@ test('AUDIT CAPITAL-CARRIAGES with ARENA2: a walled city\'s gates on their roads
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   const blocks = new BlocksFile(); blocks.load(bytes('BLOCKS.BSA'));
   W.installWorldDataReplacement(); W.bindWorldDataBlocks(blocks); installTownOutline();
-  modOn();
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK')); maps.autoDiscard = false;
   const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
   const roadsB = new Uint8Array(readFileSync(new URL('../../vendor/roads-hazelnut/roadData.bytes', import.meta.url))), tracksB = new Uint8Array(readFileSync(new URL('../../vendor/roads-hazelnut/trackData.bytes', import.meta.url)));
@@ -323,7 +317,7 @@ test('AUDIT CAPITAL-CARRIAGES with ARENA2: a walled city\'s gates on their roads
       const rmb = blocks.getBlock(blocks.getBlockIndex(TW.townWallBlockName(loc.mapTableData.mapId)))?.rmbBlock;
       const o = getLocationTerrainTileOrigin(loc), tileOf = (r) => (o.x + Math.floor((r.xPos * 0.025) / 6.4)) + (o.y + Math.floor(((r.zPos + 4096) * 0.025) / 6.4)) * 128;
       n.cities++; n.gates += wall.pieces.filter((q) => q.model === TW.WALL_MODELS.gate).length;
-      n.drivers += rmb.miscFlatObjectRecords.filter((q) => q.factionID === 8642).length;
+      n.drivers += rmb.miscFlatObjectRecords.filter((flat) => flat.factionID === CARRIAGE_DRIVERS_FACTION_ID).length;
       for (const m of rmb.misc3dObjectRecords.filter((q) => q.modelIdNum === 41214)) { n.carriages++; const i = tileOf(m); if (T.paths?.[i]) n.onRoad++; if (T.paths?.[i] && !T0.paths?.[i]) n.onGate++; }
     }
     return n;
@@ -357,7 +351,6 @@ test('AUDIT CAPITAL-CARRIAGES with ARENA2: a walled city\'s gates on their roads
 });
 
 test('AUDIT CAPITAL-CARRIAGES T3-T7: the Imperial City\'s stand clear of its gate slice\'s models and its walkers round it; the search\'s every arm - the next gate\'s things where the side\'s own stand nowhere, a step toward the wall, along either way, a reach off the gate\'s line, never the sea or a lake; the carriage towns as the capitals\' own locations are minted; the gate frames; the stand\'s measures (mutants: the slice\'s footprint none; the slice another; the approach\'s walkers through; no next gate; never toward the wall; along one way; on the gate\'s line; the sea read as ground; a lake open; the Imperial City\'s number read as a flag; a frame moved; the stand narrowed; the bank linear)', () => {
-  modOn();
   installCapitals({ addTextures: () => 0 });
   // T3: the Imperial City's footprint at its gate its slice's, 300 (imperialSliceFootprint: the parts of it and its eight
   // neighbours); a capital of one footprint its own
@@ -379,7 +372,7 @@ test('AUDIT CAPITAL-CARRIAGES T3-T7: the Imperial City\'s stand clear of its gat
   const next = capitalCarriages(N, { footprintOf: fpHe, records: (g) => (g === 'WALLAA08' ? deep : carriageRecordsOf(g)) })[0];
   assert.deepEqual([next.gate, next.inside], ['WALLAA09', false]);
   // T4: toward the wall - Helstrom's north carriage a step nearer its gate than Daggerfall's, its reach off the rim
-  const car = standsOf(he)[0].items.find((it) => it.r.ModelIdNum === 41214), out08 = (r08.Misc3dObjectRecords.find((q) => q.ModelIdNum === 41214).ZPos + 4096) * 0.025 - IT_GATE_FRAMES.WALLAA08.at[1];
+  const car = standsOf(he)[0].items.find((item) => item.r.ModelIdNum === 41214), out08 = (r08.Misc3dObjectRecords.find((record) => record.ModelIdNum === 41214).ZPos + 4096) * 0.025 - GATE_FRAMES.WALLAA08.at[1];
   assert.ok(he.gateAt.N[1] - car.z < out08 - 0.5, `toward the wall: ${he.gateAt.N[1] - car.z} for ${out08}`);
   // T4: along either way - kept off the ground east of x -30, the things go west (the nearer)
   const west = capitalCarriages(N, { footprintOf: () => (x, z) => x > -30 && x < 60 && z < -224.8 })[0];
@@ -413,7 +406,7 @@ test('AUDIT CAPITAL-CARRIAGES T3-T7: the Imperial City\'s stand clear of its gat
   const minted = (k, s) => synthesizeCapitalLocation({ cap: CAPITALS[k], k, s }, { base, names: kinds, blockOf: () => null, px: 2177, py: 612 });
   assert.deepEqual([minted(0, 300), minted(0, 312), minted(0, 0), minted(3, 0), minted(3, 1), minted(6, capitalCentre(CAPITALS[6]))].map((l) => isCarriageTown(l)), [true, false, false, true, false, true]);
   // T6: the gate frames, as the ARENA2 pin measures them on BLOCKS.BSA
-  assert.deepEqual(JSON.parse(JSON.stringify(IT_GATE_FRAMES)), { WALLAA08: { at: [38.4, 11.2], out: [0, 1] }, WALLAA09: { at: [11.2, 64], out: [1, 0] }, WALLAA10: { at: [38.4, 91.2], out: [0, -1] }, WALLAA11: { at: [91.2, 38.4], out: [-1, 0] } });
+  assert.deepEqual(JSON.parse(JSON.stringify(GATE_FRAMES)), { WALLAA08: { at: [38.4, 11.2], out: [0, 1] }, WALLAA09: { at: [11.2, 64], out: [1, 0] }, WALLAA10: { at: [38.4, 91.2], out: [0, -1] }, WALLAA11: { at: [91.2, 38.4], out: [-1, 0] } });
   // T7: the stand 32 m along the wall and 13.2 m out past the cliff's line, banked over a tile by a smoothstep
   const S = R.SOLITUDE_CARRIAGE_STAND;
   assert.deepEqual([S.x1 - S.x0, Math.round((S.z1 - S.z0) * 10) / 10, S.bank], [32, 13.2, 6.4]);
@@ -421,14 +414,13 @@ test('AUDIT CAPITAL-CARRIAGES T3-T7: the Imperial City\'s stand clear of its gat
   assert.ok(slope !== null && Math.abs(R.southHeight(...at) - (R.SOLITUDE_LEVELS.city + (slope - R.SOLITUDE_LEVELS.city) * 0.15625)) < 1e-9, 'a quarter into the bank: smoothstep\'s 0.15625');
 });
 
-test('AUDIT CAPITAL-CARRIAGES P: each capital\'s driver, read off its block by the game\'s own reader, a person in Carriage Drivers whose click is the merchant\'s popup - Fast Travel on its button - as the Bay\'s are (mutants: the faction dropped)', async () => {
+test('AUDIT CAPITAL-CARRIAGES P: each capital\'s driver, read off its block by the game\'s own reader, a person in Carriage Drivers whose click is the merchant\'s popup with the ride on its button, as the Bay\'s are (mutants: the faction dropped)', async () => {
   const { blockFromJson } = await import('../../src/formats/worldData/worldDataReplacement.js');
   const { collectMiscFlats } = await import('../../src/world/rmbFlats.js');
   const { staticNpcRoute } = await import('../../src/systems/guild/guildServiceFlow.js');
-  const { IT_FACTIONS, CARRIAGE_DRIVERS_FACTION_ID } = await import('../../src/systems/immersiveTravel.js');
-  modOn();
+  const { CARRIAGE_DRIVERS_FACTION } = await import('../../src/systems/travel/carriages.js');
   installCapitals({ addTextures: () => 0 });
-  const npcFaction = IT_FACTIONS.find((f) => f.id === CARRIAGE_DRIVERS_FACTION_ID);
+  const npcFaction = CARRIAGE_DRIVERS_FACTION;
   const drivers = capitalPortBlocks({ gateThings: capitalCarriagesOf }).flatMap((b) => collectMiscFlats(blockFromJson(b.json, 0, b.name)).filter((f) => f.factionID === CARRIAGE_DRIVERS_FACTION_ID));
   assert.equal(drivers.length, CAPITALS.reduce((n, c) => n + c.gates.length, 0), 'one a road gate');
   for (const f of drivers) assert.deepEqual(staticNpcRoute({ npcFactionId: f.factionID, npcFaction, insideBuilding: false, hasCustomMerchantService: (id) => id === CARRIAGE_DRIVERS_FACTION_ID }), { kind: 'merchant', service: 'sell' });

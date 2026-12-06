@@ -33,7 +33,7 @@ mod's own save data registers through `src/systems/modSaveData.js` `registerModS
 ### Delivery
 
 DFU loads a baked `.dfmod` bundle; the port reads the mod's source files where the author ships them, or its DLL's IL
-where only the DLL ships (as for Ambient Text and Immersive Travel), and restates each C# member it ports, naming it.
+where only the DLL ships (as for Ambient Text and Heat Haze), and restates each C# member it ports, naming it.
 A mod's art is extracted by a tool into `public/art/` when its terms allow, or read from the player's own files.
 
 ## Rules

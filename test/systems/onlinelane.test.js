@@ -125,7 +125,7 @@ test('OL1 - THE FUTURE HALF: every boolean switch the port declares is either fo
     '...and the switch that moves the TERRAIN HEIGHTS is the room\'s');
   assert.equal(onlineForcedModSetting('roads-hazelnut', 'RiversAndStreams', '?online=1'), true,
     '...and so is the one beside it, now that a painted river is cut into the land');
-  assert.equal(onlineModSetting('immersive-travel', 'General.DrawRoads', '?online=1'), undefined,
+  assert.equal(onlineModSetting('travel-options', 'RoadsIntegration.Enable', '?online=1'), undefined,
     '...while the roads a map only draws on its page are the player\'s');
   assert.equal(onlineForcedPref('enhancedAI', '?online=1'), true);
   assert.equal(onlineForcedPref('enhancedAI', ''), undefined);

@@ -1387,8 +1387,6 @@
 !/src/systems/iliac/*.js
 !/src/systems/iliac/*.mjs
 !/src/systems/immersiveFootsteps.js
-!/src/systems/immersiveTravel.js
-!/src/systems/immersiveTravelTables.js
 !/src/systems/improvedInteriorLighting.js
 !/src/systems/infection.js
 !/src/systems/instancePlaces.js
@@ -1860,6 +1858,8 @@
 !/src/systems/transport.js
 !/src/systems/travel/
 /src/systems/travel/*
+!/src/systems/travel/carriageDriver.js
+!/src/systems/travel/carriages.js
 !/src/systems/travel/freePull.js
 !/src/systems/travel/landPieces.js
 !/src/systems/travel/landPiecesKept.js
@@ -2431,6 +2431,7 @@
 /src/world/card/*
 !/src/world/card/*.js
 !/src/world/card/*.mjs
+!/src/world/carriageStops.js
 !/src/world/chairSeat.js
 !/src/world/city/
 /src/world/city/*
@@ -2483,7 +2484,6 @@
 !/src/world/horseView.js
 !/src/world/houseSigns.js
 !/src/world/iliacCloth.js
-!/src/world/immersiveTravelGates.js
 !/src/world/imperialArt.js
 !/src/world/imperialBackyards.js
 !/src/world/imperialBlocks.js
@@ -2565,6 +2565,7 @@
 !/src/world/riteModel.js
 !/src/world/rmbFlats.js
 !/src/world/rmbLayout.js
+!/src/world/rmbRecordSpace.js
 !/src/world/rmbrpHillShapes.js
 !/src/world/road/
 /src/world/road/*
@@ -2985,7 +2986,6 @@
 !/tools/identifyOutdoorsProbe.mjs
 !/tools/iliacBalance.mjs
 !/tools/iliacPuddleAssets.mjs
-!/tools/immersiveTravelPatches.mjs
 !/tools/imperialCityProbe.mjs
 !/tools/infectionProbe.mjs
 !/tools/interiorDimProbe.mjs

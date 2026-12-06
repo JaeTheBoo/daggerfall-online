@@ -39,8 +39,8 @@
   {
     "name": "OW-PAST-BAY-the-teleport-map-walked",
     "file": "src/ui/heldMap.js",
-    "old": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._it && !!this._to; }",
-    "new": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this._it && !!this._to; }",
+    "old": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._carriage && !!this._to; }",
+    "new": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this._carriage && !!this._to; }",
     "tests": [
       "test/ui/owpastbay_walk.test.js"
     ]
@@ -48,8 +48,8 @@
   {
     "name": "OW-PAST-BAY-no-mod-walks",
     "file": "src/ui/heldMap.js",
-    "old": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._it && !!this._to; }",
-    "new": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._it; }",
+    "old": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._carriage && !!this._to; }",
+    "new": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._carriage; }",
     "tests": [
       "test/ui/owpastbay_walk.test.js"
     ]
@@ -57,8 +57,8 @@
   {
     "name": "OW-PAST-BAY-the-flat-sheet-walks",
     "file": "src/ui/heldMap.js",
-    "old": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._it && !!this._to; }",
-    "new": "_walksPastBay() { return !this.teleportationTravel && !this._it && !!this._to; }",
+    "old": "_walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._carriage && !!this._to; }",
+    "new": "_walksPastBay() { return !this.teleportationTravel && !this._carriage && !!this._to; }",
     "tests": [
       "test/ui/owpastbay_walk.test.js"
     ]

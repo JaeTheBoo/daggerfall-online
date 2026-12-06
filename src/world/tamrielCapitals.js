@@ -51,6 +51,9 @@
 // index its own negative, past the lairs'.
 import { mapPixelToLongitudeLatitude, LOCATION_TYPES } from '../formats/mapsFile.js';
 import { hash32, BLOCK_M } from './spawnedDungeons.js';
+import { blockMetresToRecord } from './rmbRecordSpace.js';
+import { GLOBAL_SCALE } from './meshReader.js';
+import { RMB_DIMENSION } from '../formats/blocksFile.js';
 import { capitalCastleDungeon, CASTLE_DUNGEON_TYPE } from './capitalCastles.js';   // WW7-4
 import { pictureToBay, tamrielFit, inBay } from './tamriel/tamrielFrame.js';
 import { provinceKeyBeyondBay, tamrielLandVersion, canalAt } from './tamriel/tamrielLand.js';   // NIBEN-SEA: the Waterfront's canal
@@ -110,7 +113,7 @@ const LANDMARK_IDS = new Set([...Object.values(CAPITAL_MODELS), ...IMPERIAL_PART
 /** @param {number} id */
 export const isCapitalLandmark = (id) => LANDMARK_IDS.has(id);
 /** RMB geometry: a block's side in its own units and in metres, its ground tiles, its automap cells. */
-export const RMB_UNITS = 4096;
+export const RMB_UNITS = RMB_DIMENSION;
 export { BLOCK_M };   // a block's side, metres (world/spawnedDungeons.js's: the terrain's eighth)
 const TILE_M = BLOCK_M / 16, AUTO_M = BLOCK_M / 64;
 export { CAPITAL_RIM_M, CAPITAL_RIM_TILES };
@@ -630,12 +633,11 @@ export function portBlockJson(name, { tile, tree = () => -1, closed = () => fals
 }
 /** AUDIT-TESA A6-1: a START MARKER at a block's metres (x, z) on the ground - the editor's flat (archive 199, record 10:
  *  world/locationEntrance.js locationStartMarkers) an arrival - a portal's, a load's, a respawn's - lands by; DFU's flat record law
- *  (world/rmbFlats.js collectBlockFlats: x * 0.025, -y, z + 4096). SOLITUDE-RELIEF: `h` metres over the location's own
+ *  (world/rmbRecordSpace.js). SOLITUDE-RELIEF: `h` metres over the location's own
  *  ground where the street it marks stands higher (the arrival refuses a floor over 3 m above its marker - world.js TL2). */
-export const startMarkerAt = (x, z, h = 0) => ({ Position: 0, XPos: Math.round(x / 0.025), YPos: h ? -Math.round(h / 0.025) : 0, ZPos: Math.round(z / 0.025) - RMB_UNITS, TextureArchive: 199, TextureRecord: 10, FactionID: 0, Flags: 0 });
-/** A misc model at a block's metres (x, z) on the ground, by DFU's own record law (world/rmbLayout.js: x * 0.025,
- *  (-y + PROPS_OFFSET_Y) * 0.025, (z + 4096) * 0.025). */
-export const miscModelAt = (id, x, z) => ({ ModelId: String(id), ModelIdNum: id, ObjectType: 0, XPos: Math.round(x / 0.025), YPos: -4, ZPos: Math.round(z / 0.025) - RMB_UNITS, XRotation: 0, YRotation: 0, ZRotation: 0 });
+export const startMarkerAt = (x, z, h = 0) => ({ Position: 0, ...blockMetresToRecord(x, z), YPos: h ? -Math.round(h / GLOBAL_SCALE) : 0, TextureArchive: 199, TextureRecord: 10, FactionID: 0, Flags: 0 });
+/** A misc model at a block's metres (x, z) on the ground, by DFU's own record law (world/rmbRecordSpace.js). */
+export const miscModelAt = (id, x, z) => ({ ModelId: String(id), ModelIdNum: id, ObjectType: 0, ...blockMetresToRecord(x, z), YPos: -4, XRotation: 0, YRotation: 0, ZRotation: 0 });
 
 /** A garden's trees: one tile in five off its hash, of the climate's own trees (scenery records 12, 15, 16, 18). */
 const GARDEN_TREES = Object.freeze([12, 15, 16, 18]);

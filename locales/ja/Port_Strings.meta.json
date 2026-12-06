@@ -5619,11 +5619,6 @@
   "tr": "07cec71a92a2",
   "by": "claude-in-session"
  },
- "features.mod.immersiveTravel.effect": {
-  "en": "1fc4114ff917",
-  "tr": "05d8d883297e",
-  "by": "claude-in-session"
- },
  "features.mod.meanerMonsters.effect": {
   "en": "b2174b8fcf92",
   "tr": "e917d4bde240",
@@ -8734,11 +8729,6 @@
   "tr": "1687f7a8a7be",
   "by": "claude-in-session"
  },
- "menu.online.carriageNote": {
-  "en": "de5ea4a219d2",
-  "tr": "650230c59313",
-  "by": "claude-in-session"
- },
  "menu.online.closed": {
   "en": "371953f523ec",
   "tr": "730a5f2e4563",
@@ -8770,8 +8760,8 @@
   "by": "claude-in-session"
  },
  "menu.online.modsNote": {
-  "en": "c94c6f3265c3",
-  "tr": "259ff52843ec",
+  "en": "26c172029105",
+  "tr": "cec1b3c8b302",
   "by": "claude-in-session"
  },
  "menu.online.needsAccount": {
@@ -17762,6 +17752,26 @@
  "toybox.title.invasion": {
   "en": "a81e09fce7cb",
   "tr": "5b1b39fa7316",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.driversFaction": {
+  "en": "9fb00692a5af",
+  "tr": "e5b8cc7e1836",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.innsPaid": {
+  "en": "34a86fa920a9",
+  "tr": "e4cfd9bce9b2",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.roadOnly": {
+  "en": "ab01d59ade20",
+  "tr": "e3c733734497",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.service": {
+  "en": "d21ec967a12b",
+  "tr": "04304a3594fc",
   "by": "claude-in-session"
  },
  "travel.held.foes": {

@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world364: 'ad02b7e1fecfd6aea7902147cc0b6115e50e9da9c5075db3e7d896ba2ff2682f',   // world363's relay whose act kinds refuse the journey way 2 that no page sends now: a carriage ride is the game's own, billed by its distance
   world363: '1c7705c8ab0e40da63c6d1a0d3711fa62d6b8915caf74c95730ca352093411e1',   // world362's relay whose bag law spends a station's material of any origin, the most walled first
   world362: '50b5cb57f6937e058fef7b89acb6b353fedd06ca5fddb5be160ed58e94772d57',   // world361's relay whose attack formula and spell effects note each step of a blow for the game server's balance log; no blow changes
   world361: 'c71a88bfc66d70cb7ddfe38d83b046434905c11985f99cab3f5410a62e2e9e44',   // world360's relay whose bundle makes a random piece's Daedric Ebony and whose caravan counter takes no Daedric piece

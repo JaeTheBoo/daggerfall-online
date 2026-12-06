@@ -162,15 +162,15 @@
     ]
   },
   {
-    "name": "AUDIT-CC-T-mod-not-loaded-guard-gone",
+    "name": "AUDIT-CC-T-no-stop-guard-gone",
     "file": "src/world/capitalCarriages.js",
-    "old": "  if (!Object.values(SIDE_GATES).some((g) => records(g))) return []; // the mod not loaded: no footprint built for nothing",
-    "new": "  if (false) return []; // the mod not loaded: no footprint built for nothing",
+    "old": "  if (!Object.values(SIDE_GATES).some((gateName) => records(gateName))) return []; // no stop to stand: no footprint built for nothing",
+    "new": "  if (false) return []; // no stop to stand: no footprint built for nothing",
     "tests": [
       "test/world/capitalcarriages.test.js"
     ],
     "equivalent": true,
-    "why": "With the mod not loaded every gate's records are none and nothing stands either way; the guard only spares building a capital's footprint for nothing."
+    "why": "With no stop records every gate stands nothing either way; the guard only spares building a capital's footprint for nothing."
   },
   {
     "name": "AUDIT-CC-T-ground-sea-unread",

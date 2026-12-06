@@ -1,16 +1,22 @@
 // @ts-check
-// CAPITAL-CARRIAGES (2026-10-29, the owner: "Ensure all capitals and cities outside the bay properly have the wagon
-// transport at their gates"; bible/06-Systems/Immersive-Travel.md departure 14): Immersive Travel's carriage, team and
-// driver outside each road gate of a capital past the Bay. A walled city past the Bay stands them already (TS4 and TS7,
-// world/townWalls.js gateFurniture); a capital is its own plan and stood none, so its drivers' capital-to-capital trips
-// had no driver to start from. Each gate takes the mod's records on Daggerfall's gate of its side, carried from that
-// gate's frame to the capital's, then moved the least that stands every one clear: off its models, its approach, its
-// water and its rim (the rim's ground is blended, not flat). Pure: the host hands the footprint (world/capitalModels.js).
+// CAPITAL-CARRIAGES: the carriage stop (world/carriageStops.js) outside each road gate of a capital past the Bay. A
+// walled city past the Bay stands it already (world/townWalls.js gateFurniture); a capital is its own plan, so its gates
+// take the stop here. Each gate takes the stop's records on Daggerfall's gate of its side, carried from that gate's
+// frame to the capital's, then moved the least that stands every one clear: off its models, its approach, its water and
+// its rim (the rim's ground is blended, not flat). Pure: the host hands the footprint (world/capitalModels.js).
 
 import { BLOCK_M } from './blockHash.js';
 import { CAPITALS, capitalDims, capitalCentre, inCapitalRim, planCell, planRows, planCols } from './tamrielCapitals.js';
 import { onCapitalApproach, capitalArrival, APPROACH_HALF } from './capitalApproaches.js';
-import { carriageRecordsOf, IT_GATE_FRAMES, hasCarriageGate } from './immersiveTravelGates.js';
+import { carriageRecordsOf, GATE_FRAMES, hasCarriageGate } from './carriageStops.js';
+import {
+  recordToBlockMetres,
+  blockMetresToRecord,
+  planeToFrame,
+  frameToPlane,
+  rotationBetweenNormals,
+} from './rmbRecordSpace.js';
+import { GLOBAL_SCALE } from './meshReader.js';
 import { GATE_CLEAR } from './townWalls.js';
 import { CAPITAL_RELIEFS, reliefDrawnAt } from './terrain/capitalRelief.js';
 
@@ -60,32 +66,28 @@ export function capitalGatePoints(cap) {
     });
 }
 
-/** The mod's records on Daggerfall gate `name`, each in its gate's frame: [along, out] from the gate model's origin. */
+/** The stop's records on Daggerfall gate `name`, each in its gate's frame: [along, out] from the gate model's origin.
+ *  @param {string} name @param {(gate: string) => any} records */
 function gateItems(name, records) {
-  const f = IT_GATE_FRAMES[name],
-    recs = records(name);
-  if (!f || !recs) return [];
-  const ut = [f.out[1], -f.out[0]];
-  const local = (r) => {
-    const dx = r.XPos * 0.025 - f.at[0],
-      dz = (r.ZPos + 4096) * 0.025 - f.at[1];
-    return [dx * ut[0] + dz * ut[1], dx * f.out[0] + dz * f.out[1]];
-  };
+  const frame = GATE_FRAMES[/** @type {keyof typeof GATE_FRAMES} */ (name)],
+    gateRecords = records(name);
+  if (!frame || !gateRecords) return [];
+  const inFrame = (/** @type {any} */ record) => planeToFrame(frame, ...recordToBlockMetres(record));
   return [
-    ...(recs.Misc3dObjectRecords ?? []).map((r) => ({ r, model: true, at: local(r) })),
-    ...(recs.MiscFlatObjectRecords ?? []).map((r) => ({ r, model: false, at: local(r) })),
+    ...(gateRecords.Misc3dObjectRecords ?? []).map((/** @type {any} */ r) => ({ r, model: true, at: inFrame(r) })),
+    ...(gateRecords.MiscFlatObjectRecords ?? []).map((/** @type {any} */ r) => ({ r, model: false, at: inFrame(r) })),
   ];
 }
 
-/** THE CARRIAGES AT A CAPITAL'S GATES: at each road gate the mod's records of its side's Daggerfall gate (else the first
+/** THE CARRIAGES AT A CAPITAL'S GATES: at each road gate the stop's records of its side's Daggerfall gate (else the first
  *  other that stands), carried to it as gateFurniture carries them and moved the least GATE_CLEAR step at which each stands
  *  on the capital's gardens or open ground, off its rim, on its side of the gate, clear by its reach of the footprint, the
- *  approach and the gate's lane, and a model level on a relief. Outside as the mod stands them; where the wall stands a few
- *  metres in from the rim, just inside, facing in. Each `{ side, gate, inside, at, items: [{ r, model, x, z, h }] }`, anchor
- *  metres. `footprintOf(x, z)` the capital's models near a point; `records` the mod's.
+ *  approach and the gate's lane, and a model level on a relief. Outside as a walled city stands them; where the wall stands
+ *  a few metres in from the rim, just inside, facing in. Each `{ side, gate, inside, at, items: [{ r, model, x, z, h }] }`,
+ *  anchor metres. `footprintOf(x, z)` the capital's models near a point; `records` the stop's.
  *  @param {any} cap @param {{ footprintOf?: (x: number, z: number) => (((x: number, z: number) => boolean) | null), records?: (gate: string) => any }} [o] */
 export function capitalCarriages(cap, { footprintOf = () => null, records = carriageRecordsOf } = {}) {
-  if (!Object.values(SIDE_GATES).some((g) => records(g))) return []; // the mod not loaded: no footprint built for nothing
+  if (!Object.values(SIDE_GATES).some((gateName) => records(gateName))) return []; // no stop to stand: no footprint built for nothing
   const D = capitalDims(cap),
     way = onCapitalApproach(cap, D),
     relief = CAPITAL_RELIEFS[cap.relief] ?? null;
@@ -120,15 +122,15 @@ export function capitalCarriages(cap, { footprintOf = () => null, records = carr
     if (stood) out.push(stood);
     /** The gate's things on one side of its line: `face` the side whose Daggerfall gate faces the way they stand. */
     function standAt(face, inside) {
-      // the capital's frame north-up (x east, z north), as the Daggerfall gate's: its normal, and along the wall
-      const po = inside ? [-o[0], o[1]] : [o[0], -o[1]],
-        up = [po[1], -po[0]];
+      // the capital's gate normal north-up (x east, z north), as the Daggerfall gate's frame is
+      const po = inside ? [-o[0], o[1]] : [o[0], -o[1]];
       const place = (it, da, db) => {
         const a = it.at[0] + da,
           b = it.at[1] + db,
           reach = it.model ? GATE_CLEAR.model : GATE_CLEAR.flat;
-        const x = at[0] + a * up[0] + b * po[0],
-          z = at[1] - (a * up[1] + b * po[1]);
+        // the frame is north-up and the anchor's metres run south, so its z is flipped both ways
+        const [x, zNorth] = frameToPlane({ at: [at[0], -at[1]], out: po }, a, b);
+        const z = -zNorth;
         const ok =
           b > reach &&
           Math.abs(a) >= APPROACH_HALF + reach &&
@@ -141,10 +143,7 @@ export function capitalCarriages(cap, { footprintOf = () => null, records = carr
       for (const gate of [SIDE_GATES[face], ...Object.values(SIDE_GATES).filter((g) => g !== SIDE_GATES[face])]) {
         const items = gateItems(gate, records);
         if (!items.length) continue;
-        const f = IT_GATE_FRAMES[gate],
-          turn = Math.round(
-            (Math.atan2(f.out[0] * po[1] - f.out[1] * po[0], f.out[0] * po[0] + f.out[1] * po[1]) * 1024) / Math.PI,
-          );
+        const turn = rotationBetweenNormals(GATE_FRAMES[/** @type {keyof typeof GATE_FRAMES} */ (gate)].out, po);
         const shift = nearestStand((da, db) => items.every((it) => place(it, da, db)));
         if (!shift) continue;
         return {
@@ -188,19 +187,18 @@ function nearestStand(ok) {
 }
 
 /** A gate's records as a block of the capital's carries them: `at` the anchor in the block's own metres (x east, z north),
- *  each record at its place by DFU's record law (x * 0.025, z + 4096) and its ground's height over the flatten. */
+ *  each record at its place by DFU's record law (world/rmbRecordSpace.js) and its ground's height over the flatten. */
 export function carriageRecordsIn(stands, at) {
   const models = [],
     flats = [];
   for (const { items } of stands) {
-    for (const { r, model, x, z, h } of items) {
-      const rec = {
-        ...r,
-        XPos: Math.round((at[0] + x) / 0.025),
-        ZPos: Math.round((at[1] - z) / 0.025) - 4096,
-        YPos: (r.YPos ?? 0) - Math.round(h / 0.025),
+    for (const { r: record, model, x, z, h: groundHeight } of items) {
+      const placed = {
+        ...record,
+        ...blockMetresToRecord(at[0] + x, at[1] - z),
+        YPos: (record.YPos ?? 0) - Math.round(groundHeight / GLOBAL_SCALE),
       };
-      (model ? models : flats).push(rec);
+      (model ? models : flats).push(placed);
     }
   }
   return { models, flats };
@@ -255,8 +253,8 @@ export function capitalCarriageSlices(cap) {
     ),
   );
 }
-/** Whether a town stands a carriage at its gate (OW-HUBS' wheel, scenes/mapPlacesHost.js carriageTown): a capital's slice
- *  with a road gate in it, else its blocks' word (immersiveTravelGates.js hasCarriageGate). The mod's switch is the caller's. */
+/** Whether a town stands a carriage at its gate (the Overworld's wheel, scenes/mapPlacesHost.js carriageTown): a
+ *  capital's slice with a road gate in it, else its blocks' word (carriageStops.js hasCarriageGate). */
 export function isCarriageTown(loc) {
   const cap = loc?.capital ? CAPITALS[loc.capital.k] : null;
   if (!cap) return hasCarriageGate(loc);

@@ -12,7 +12,7 @@ import { registerCustomModel, customModelFor, registerCustomModelFamily } from '
 import { MeshBuilder } from './detStandIns.js';
 import { registerPortBlock, registerPortBlockOf, installWorldDataReplacement, registerPortBlockFamily } from '../formats/worldData/worldDataReplacement.js';
 import { registerCastleBlocks } from './capitalCastles.js';   // WW7-4
-import { capitalGateThings } from './capitalCarriages.js';   // CAPITAL-CARRIAGES: Immersive Travel's carriages at the capitals' gates
+import { capitalGateThings } from './capitalCarriages.js';   // CAPITAL-CARRIAGES: the carriage stops at the capitals' gates
 import { addVendorTextures } from '../systems/textureReplacement.js';
 import { CAPITALS, CAPITAL_MODELS, capitalPortBlocks, BLOCK_M, portBlockJson, miscModelAt, startMarkerAt, inCapitalRim, CAPITAL_NO_GROUND } from './tamrielCapitals.js';
 import { IMPERIAL_PARTS, IMPERIAL_MODELS, IMPERIAL_SLICE_PARTS, IMPERIAL_SPAN, IMPERIAL_LOD_PARTS, imperialSliceRect } from './imperialCity.js';   // TS5: the Imperial City's landmarks carried in parts

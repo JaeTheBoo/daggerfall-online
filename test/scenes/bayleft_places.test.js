@@ -119,9 +119,6 @@ test('BAY-LEFT-MAPS C3 TV5\'S FAR PLATES: the Bay\'s towns gathered once (the Ba
 });
 
 test('BAY-LEFT-MAPS C11 THE CARRIAGE TOWNS BY THEIR OWN KEY: a Bay town by its pixel id (DFU\'s mask); a walled city past the Bay by its whole id, found where the registry stands it; a countryside id never read as another pixel\'s place (mutants: every id the Bay\'s pixel id; a Bay key read off the registry; the stood place\'s id unchecked)', async () => {
-  const { latchModLoaded } = await import('../../src/systems/modSettings.js');
-  const { IMMERSIVE_TRAVEL_VENDOR } = await import('../../src/systems/immersiveTravel.js');
-  latchModLoaded(IMMERSIVE_TRAVEL_VENDOR, true);
   const gated = (name, mapId) => ({ name, mapTableData: { mapId }, exterior: { exteriorData: { blockNames: ['WALLAA08.RMB', 'TVRNAS01.RMB'] } } });
   const index = new Map(), byId = new Map();
   const bayId = ((0x05 << 20) | (250 * 1000 + 500)) >>> 0;   // a Bay row's id: its pixel id in the low 20 bits
@@ -140,8 +137,7 @@ test('BAY-LEFT-MAPS C11 THE CARRIAGE TOWNS BY THEIR OWN KEY: a Bay town by its p
   byId.set(country >>> 0, { px: PORT.px, py: PORT.py });
   const mp2 = createMapPlaces(host({ index, worldPlaces: { byMapId: (id) => byId.get(id >>> 0) ?? null }, gen: 1 }));
   assert.equal(mp2.carriageTown(country), false, 'the place standing there is not this id\'s');
-  latchModLoaded(IMMERSIVE_TRAVEL_VENDOR, false);
-  assert.equal(createMapPlaces(host({ index })).carriageTown(bayId), false, 'no carriages without the mod');
+  assert.equal(mp.carriageTown(NaN), false, 'no id, no town');
 });
 
 test('BAY-LEFT-MAPS C10 THE JUNCTION MAP\'S DOTS: on the Bay its row and DFU\'s discovery law, as it read; past the Bay a place found there - its dot drawn, its type its row\'s, nothing stood (mutants: the dots past the Bay unread; the host\'s read held to the Bay)', () => {

@@ -31,8 +31,7 @@ import { installTownOutline } from '../world/townOutline.js'; // TOWN-SHAPES TS3
 import { installUrbanArt } from '../world/urban/urbanArt.js'; // URBANIZER: the towns' own pictures - their streets' stone, their walls, the capitals' brick, half-timber and ashlar
 import '../world/tamriel/skyrimFloraArt.js'; // Skyrim plant flats on the texture door (src/assets/skyrim/flora/)
 import { installShipRefit } from '../world/shipRefit.js'; // the ships a player owns, furnished
-import { installImmersiveTravelGates } from '../world/immersiveTravelGates.js'; // IT1: the carriages, on whichever gate is served
-import { IMMERSIVE_TRAVEL_VENDOR, immersiveTravelLoaded } from '../systems/immersiveTravel.js'; // AUDIT IT1 G3: the mod loaded for the game
+import { installCarriageStops } from '../world/carriageStops.js'; // the carriage stops, on whichever gate block is served
 import { prefetchGroundTiles } from '../world/terrain/groundTilesKept.js'; // FIRST-VISIT
 import { prefetchPortSites } from '../world/portSitesKept.js'; // FIRST-VISIT
 
@@ -82,32 +81,19 @@ export async function loadModWorldData() {
         if (registerWorldDataAsset(baseName(path), json, () => modSetting(vendor, 'Enabled') === true)) n++;
       }),
     );
-    const itPatches = [],
-      itOwn = []; // IT1: Immersive Travel's gate patches and what they rebuilt - its layer's
     await Promise.all(
       Object.entries(globPatches()).map(async ([path, load]) => {
         const vendor = vendorOf(path);
         const patch = await load();
-        const onServed =
-          vendor === 'immersive-travel'
-            ? (json) => {
-                itPatches.push(patch);
-                itOwn.push(json);
-              }
-            : null;
-        // AUDIT IT1 G3: Immersive Travel's gates ask the mod LOADED FOR THE GAME (its Init's latch), not the switch as it
-        // stands - a switch flipped mid-game moved carriages under cached, pinned and unread towns three different ways
-        const isOn =
-          vendor === IMMERSIVE_TRAVEL_VENDOR ? immersiveTravelLoaded : () => modSetting(vendor, 'Enabled') === true;
-        if (await registerWorldDataPatch(patch, isOn, { onServed })) n++;
+        if (await registerWorldDataPatch(patch, () => modSetting(vendor, 'Enabled') === true)) n++;
       }),
     );
-    // IT1: the carriages laid onto whichever gate the door serves - Beautiful Cities' too (world/immersiveTravelGates.js).
-    // AUDIT IT1 G2: guarded - a world loads whatever the layer's patches say (this sits in every host's load)
+    // the carriage stops laid onto whichever gate block is served, Daggerfall's own included. Guarded: a world loads
+    // whatever the layer says, and this sits in every host's load
     try {
-      installImmersiveTravelGates(itPatches, itOwn, immersiveTravelLoaded);
+      installCarriageStops();
     } catch (e) {
-      console.error(`[worlddata] immersive travel's gate layer: ${e?.message ?? e}`);
+      console.error(`[worlddata] the carriage stops' layer: ${e?.message ?? e}`);
     }
     // WD3: a packed mod is loaded for the game or not at all - its switch is read here, once, and latched, so a switch
     // flipped mid-game moves no town under the player's feet (the Features row: "Takes effect when the game is next started");
@@ -273,16 +259,14 @@ function spotCheck(vendor) {
 }
 
 /**
- * WD1: one vendored patch onto the door - rebuilt from the bound BLOCKS.BSA,
- * checked against the author's file (its canonical sha256) and registered
- * under the file's DFU name. A rebuild that does not come back to the
- * author's bytes (a BLOCKS.BSA that is not the one the mod was made
- * against) is said and still served: it is the author's edit on the
- * player's own block, which is what the mod does to any block it meets.
- * A patch whose ops do not land is said and not served.
- * @returns {Promise<boolean>}
+ * WD1: one vendored patch onto the door - rebuilt from the bound BLOCKS.BSA, checked against the author's file (its
+ * canonical sha256) and registered under the file's DFU name. A rebuild that does not come back to the author's bytes
+ * (another BLOCKS.BSA) is said and still served: it is the author's edit on the player's own block. A patch whose ops
+ * do not land is said and not served. `isOn` is the patch's mod's switch, asked whenever the door serves the file.
+ * @param {any} patch the vendored WD1 patch (formats/worldData/worldDataPatch.js) @param {() => boolean} isOn
+ * @returns {Promise<boolean>} whether the rebuilt file went on the door
  */
-export async function registerWorldDataPatch(patch, isOn, { onServed = null } = {}) {
+export async function registerWorldDataPatch(patch, isOn) {
   const blocks = boundWorldDataBlocks();
   if (!blocks) {
     console.warn(`[worlddata] ${patch?.rebuilds}: no BLOCKS.BSA bound - patch not rebuilt`);
@@ -300,7 +284,5 @@ export async function registerWorldDataPatch(patch, isOn, { onServed = null } = 
     console.warn(
       `[worlddata] ${patch.rebuilds}: rebuilt from this BLOCKS.BSA, but not to the author's file (sha256 ${sha.slice(0, 12)}, the patch records ${String(patch.sha256).slice(0, 12)})`,
     );
-  const ok = registerWorldDataAsset(patch.rebuilds, json, isOn);
-  if (ok) onServed?.(json); // IT1: the document the door now serves under the patch's name - a layer's own
-  return ok;
+  return registerWorldDataAsset(patch.rebuilds, json, isOn);
 }

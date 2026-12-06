@@ -139,8 +139,8 @@
   {
     "name": "coords-without-setting",
     "file": "src/ui/heldMap.js",
-    "old": "    return !this._it && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;",
-    "new": "    return !this._it && !!this._to && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;",
+    "old": "    return !this._carriage && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;",
+    "new": "    return !this._carriage && !!this._to && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;",
     "tests": [
       "test/ui/heldmap.test.js"
     ],
@@ -149,8 +149,8 @@
   {
     "name": "coords-online",
     "file": "src/ui/heldMap.js",
-    "old": "    return !this._it && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;",
-    "new": "    return !this._it && !!this._to?.settings?.targetCoordsAllowed && !this.teleportationTravel;",
+    "old": "    return !this._carriage && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;",
+    "new": "    return !this._carriage && !!this._to?.settings?.targetCoordsAllowed && !this.teleportationTravel;",
     "tests": [
       "test/ui/heldmap.test.js"
     ],
@@ -159,8 +159,8 @@
   {
     "name": "coords-on-teleport",
     "file": "src/ui/heldMap.js",
-    "old": "    return !this._it && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;",
-    "new": "    return !this._it && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true);",
+    "old": "    return !this._carriage && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;",
+    "new": "    return !this._carriage && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true);",
     "tests": [
       "test/ui/heldmap.test.js"
     ],
