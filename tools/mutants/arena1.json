@@ -66,8 +66,8 @@
   {
     "name": "ARENA1-PORT-BLOCK-GATED",
     "file": "src/formats/worldData/worldDataReplacement.js",
-    "old": "  if (blockName && (_portBlocks.has(blockName) || familyIndex(blockName) >= 0)) return portBlock(blockName); // ARENA1: the port's own, behind no door; IC-GRAND: a family's too\n  if (!worldDataOn() || !blockName) return null;",
-    "new": "  if (!worldDataOn() || !blockName) return null;",
+    "old": "  if (blockName && (_portBlocks.has(blockName) || familyIndex(blockName) >= 0)) return portBlock(blockName); // ARENA1: the port's own, behind no door; IC-GRAND: a family's too\n  if (!worldDataOn() || !blockName) return classicBlockWithLayers(block, blockName); // a closed door still lays the game's own layers",
+    "new": "  if (!worldDataOn() || !blockName) return classicBlockWithLayers(block, blockName); // a closed door still lays the game's own layers",
     "tests": [
       "test/world/arena/arena1_city.test.js"
     ],

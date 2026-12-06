@@ -115,7 +115,7 @@ export function drawRegionPageWithPaths(
     markColor = null,
     outlineOn = false,
     outlineColor = 0,
-    largeOf = null, // IT1: the dot's size by the whole summary - Immersive Travel's two maps answer their own IsLocationLarge
+    largeOf = null, // the dot's size by the whole summary, for a map that answers its own IsLocationLarge
   } = deps;
   dotsBuf.fill(0);
   outlineBuf.fill(0);

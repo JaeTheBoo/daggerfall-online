@@ -20,7 +20,6 @@ import { countryPlaceId } from '../../src/world/tamrielCountry.js';
 import { lairPlaceId } from '../../src/world/tamrielDungeons.js';
 import { capitalPlaceId } from '../../src/world/tamrielCapitals.js';
 import { arenaPlaceId } from '../../src/world/arenaLocations.js';
-import { hasDock, nearDock } from '../../src/systems/immersiveTravel.js';
 import { hostText } from '../hostText.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -37,7 +36,6 @@ test('PITS-WORLD the abyss\'s id (world/oceanHoles.js getAbyssMapId): the Bay\'s
     assert.ok(id >= 0x60000000 && id < 0x80000000 && (id & 0xfffff) >= 500000, 'in the abyss\'s own range, its low bits no Bay pixel\'s');
     assert.equal(discoveryKeyOf(id), id, 'filed by its whole id (TESA II P6)');
     assert.ok(isWorldRoom(`dungeon:m${id}`), 'a world room the relay keeps');
-    assert.ok(!hasDock(id) && !nearDock(id), 'no dock of Immersive Travel\'s');
   }
   // the old law: (1215, 370) is pixel id 371,215 - the Bay's (215, 371) - and the two pits shared one abyss
   assert.notEqual(getAbyssMapId(1215, 370), getAbyssMapId(215, 371), 'a pit past the Bay is no Bay pit\'s abyss');

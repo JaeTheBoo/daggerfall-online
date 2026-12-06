@@ -3696,14 +3696,14 @@ export function createWorldModes(host) {
   function openCustomMerchantService(service) {
     const b = interiorBuilding ?? {};
     service({
-      // IT1: a street merchant's box stands in the street's slot (mountServiceWindow's exterior arm), where the
+      // a street merchant's box stands in the street's slot (mountServiceWindow's exterior arm), where the
       // interior's would never be drawn
       messageBox: (text) => (mode === 'interior' ? mountInterior(new ActionTextBox([text])) : mountServiceWindow(new ActionTextBox([text]))),
-      // IT1: Immersive Travel's Fast Travel - AreEnemiesNearby(false, false) and the driver's or the captain's map,
-      // both the streaming host's (scenes/world.js openImmersiveMap); a host without them answers no map
+      // a carriage driver's service - AreEnemiesNearby(false, false) and his map, both the streaming host's
+      // (scenes/world.js openCarriageMap); a host without them answers no map
       enemiesNearby: () => !!host.travelEnemiesNearby?.(),
       enemiesText: host.travelEnemiesText,
-      openImmersiveMap: (kind) => host.openImmersiveMap?.(kind) ?? null,
+      openCarriageMap: () => host.openCarriageMap?.() ?? null,
       openBuy: (items) => {
         if (!tradeDoorReady() || (!isEnhanced() && !_shopFont)) return false;   // the one gate both skins answer to (openMerchantSell's)
         const win = openTradeWindow({ items }, b, 'Buy');
@@ -4450,9 +4450,9 @@ export function createWorldModes(host) {
     // GNRC01I0 panel, and the SERVICE BUTTON opens the window
     // (:104-108). The port jumped straight to the window, so the
     // merchant's own panel, and its Talk row, never appeared.
-    // IT1: A STREET MERCHANT WITH A MOD'S SERVICE - Immersive Travel's driver at the gate. The popup's art rides a
-    // building's entry (ensureInteriorWindowArt), so a first click in the street can come before it: the art is loaded
-    // and the click lands once it has (ASYNC NEVER DROPS), as talk if it never does
+    // A STREET MERCHANT WITH A REGISTERED SERVICE - a carriage driver at the gate. The popup's art rides a building's
+    // entry (ensureInteriorWindowArt), so a first click in the street can come before it: the art is loaded and the
+    // click lands once it has, as talk if it never does
     if (!forceTalk && route.kind === 'merchant' && mode !== 'interior' && getCustomMerchantService(pn.factionID) && !merchantServiceDoorReady()) {
       preloadMerchantServiceArt({ renderer, fetchBytes, palette })
         .catch(() => {})
@@ -4461,11 +4461,11 @@ export function createWorldModes(host) {
     }
     if (!forceTalk && route.kind === 'merchant'
       && (route.service === 'banking' || route.service === 'sell')
-      && merchantServiceDoorReady() && (isEnhanced() || _shopFont || (mode !== 'interior' && getCustomMerchantService(pn.factionID)))) {   // IT1: outdoors the street's slot draws with its own face
+      && merchantServiceDoorReady() && (isEnhanced() || _shopFont || (mode !== 'interior' && getCustomMerchantService(pn.factionID)))) {   // outdoors the street's slot draws with its own face
       const banking = route.service === 'banking';
       // RR3: a registered custom merchant service (DaggerfallMerchantServicePopupWindow.cs:112-115, :149-151) - its own label on the button, its own body on the click
       const custom = getCustomMerchantService(pn.factionID);
-      (mode === 'interior' ? mountInterior : mountServiceWindow)(createMerchantServiceWindow({   // IT1: a street merchant's popup in the street's slot
+      (mode === 'interior' ? mountInterior : mountServiceWindow)(createMerchantServiceWindow({   // a street merchant's popup in the street's slot
         service: banking ? 'Banking' : 'Sell',
         label: custom ? getCustomMerchantServiceLabel(pn.factionID) : undefined,
         onTalk: () => openStaticNpc(pn, { forceTalk: true }),

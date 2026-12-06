@@ -267,7 +267,7 @@ test('cell pace, honest and cheat: a paid journey’s landing in its far pixel s
   await stage.tick(200);
   t.diagnostic(`the warp: ${m(gap(stage, bot))} short after 10 s; ${seat.shadow.summary()}`);
   assert.ok(gap(stage, bot) > 4000 && seat.shadow.uncaused === 1, 'held to its own pace');
-  // back where it stood is a cause; then an Immersive Travel carriage's fare to the next cell: a new room, a first word
+  // back where it stood is a cause; then a carriage's fare to the next cell: a new room, a first word
   bot.placeAt(anchor, stage.clock.now);
   await stage.tick(5);
   const east = [CELL_EDGE_X + 300, 0, START[2]];

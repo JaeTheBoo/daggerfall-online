@@ -31,6 +31,9 @@ import {
   registerLocationEdit,
   installWorldDataReplacement,
 } from '../../formats/worldData/worldDataReplacement.js';
+import { blockMetresToRecord, recordToBlockMetres } from '../rmbRecordSpace.js'; // DFU's record law, one home
+import { GLOBAL_SCALE } from '../meshReader.js';
+import { RMB_DIMENSION } from '../../formats/blocksFile.js';
 import { drawNamedBuildings } from '../../systems/talk/talkTopics.js';
 import { configureLayoutPins, layoutLocationKeyOfMapId } from '../../systems/layoutPins.js';
 import { LOCATION_TYPES, DUNGEON_TYPES } from '../../formats/mapsFile.js';
@@ -146,10 +149,6 @@ export function arenaGroundTiles() {
     }
   return out;
 }
-/** RMB units from the city's cell frame (metres from the cell's south-west corner): x east, z north (RMB z runs
- *  negative into the block - world/rmbLayout.js). */
-const rmbX = (m) => Math.round(m / 0.025);
-const rmbZ = (m) => Math.round(m / 0.025) - 4096;
 /**
  * THE PLAZAS AT THE THREE BLIND SIDES: where ARMRAL02's, CUSTAA02's and LIBRAL03's streets meet the colosseum's walls
  * (the gate is on the north, the market's side), a square of the city's own furniture so the street ends somewhere -
@@ -211,9 +210,8 @@ export function arenaBlockJson(vendored = ARENA_BLOCK_JSON) {
           ModelId: String(model),
           ModelIdNum: model,
           ObjectType: 0,
-          XPos: rmbX(x),
+          ...blockMetresToRecord(x, z),
           YPos: y,
-          ZPos: rmbZ(z),
           XScale: 1,
           YScale: 1,
           ZScale: 1,
@@ -236,9 +234,8 @@ export function arenaBlockJson(vendored = ARENA_BLOCK_JSON) {
         })),
         ...ARENA_PLAZA_FLATS.map((f, i) => ({
           Position: 0x41525100 + i,
-          XPos: rmbX(f.at[0]),
+          ...blockMetresToRecord(f.at[0], f.at[1]),
           YPos: -4,
-          ZPos: rmbZ(f.at[1]),
           TextureArchive: f.archive,
           TextureRecord: f.record,
           FactionID: 0,
@@ -446,12 +443,13 @@ export const ARENA_MAP_NAME = 'Arena';
 /** Kamer's byte for the bowl. */
 const ARENA_BOWL_BYTE = BUILDING_TYPES.Special1 + 1;
 /** One automap pixel, metres (RMB_DIMENSION x GLOBAL_SCALE / 64). */
-const MAP_PX = (4096 * 0.025) / 64;
+const MAP_PX = (RMB_DIMENSION * GLOBAL_SCALE) / 64;
 /** The colosseum's place in its cell, metres - x east, z north from the cell's south-west corner: the frame a
  *  building's Position is in (world/buildingSummaries.js buildingPosition), so the town map anchors it as it anchors one. */
 export function arenaColosseumAt(rmb = ARENA_BLOCK_JSON.RmbBlock) {
   const c = rmb.Misc3dObjectRecords.find((o) => Number(o.ModelIdNum) === ARENA_MODEL_ID);
-  return [c.XPos * 0.025, 0, (c.ZPos + 4096) * 0.025];
+  const [x, z] = recordToBlockMetres(c);
+  return [x, 0, z];
 }
 /** THE TOWN MAP'S COLOSSEUM: Kamer's automap with its ring in ARENA_MAP_BYTE. Pure - a new array. */
 export function arenaAutoMap(bytes, rmb = ARENA_BLOCK_JSON.RmbBlock, box = ARENA_MODEL_INDEX.source.aabb) {

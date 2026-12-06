@@ -15,6 +15,7 @@ import { wallPieces, townWall, townWallBlockJson, standTownWall, townWallBlockNa
 import { townOutlineBlockJson, TOWN_OUTLINE_BLOCK } from '../../src/world/townOutline.js';
 import { getDFBlockReplacementData, registerPortBlock } from '../../src/formats/worldData/worldDataReplacement.js';
 import { hasCustomModel } from '../../src/world/customModels.js';
+import { STAND_CARAVAN } from '../../src/world/carriageStops.js';
 import { DIR } from '../../src/world/road/roadNetwork.js';
 import { curvesOf } from '../../src/world/road/roadCurves.js';
 import { beyondKey } from '../../src/world/arenaRoads.js';
@@ -137,7 +138,9 @@ test('ROAD-FOLLOW a wall waits for its roads: while the reader says its pixel\'s
     assert.equal(townWallReadyAt(310, 210), false, 'once');
     const second = getDFBlockReplacementData(null, name);
     assert.notEqual(second, first, 'the provisional carrier was never kept');
-    assert.deepEqual(second.rmbBlock.misc3dObjectRecords.map((m) => m.modelIdNum), [townWallModelId(c.mapId)]);
+    const carrierModels = second.rmbBlock.misc3dObjectRecords.map((m) => m.modelIdNum);
+    assert.deepEqual(carrierModels.filter((id) => id !== STAND_CARAVAN.icon), [townWallModelId(c.mapId)], 'its wall');
+    assert.equal(carrierModels.filter((id) => id === STAND_CARAVAN.icon).length, 2, 'and a carriage stand\'s caravan at each of its two gates');
     assert.equal(second.rmbBlock.miscFlatObjectRecords.filter((f) => f.textureArchive === 199).length, 2, 'its two gates\' markers');
     assert.equal(getDFBlockReplacementData(null, name), second, 'kept once made');
     const gates = townWallGatesOf(c.loc);

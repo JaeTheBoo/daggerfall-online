@@ -73,7 +73,7 @@
   },
   {
     "name": "WAGONS1-a-measure-moved-off-the-model",
-    "file": "src/world/wagonModels.js",
+    "file": "src/world/wagonMeasures.js",
     "old": "rearZ: -0.7077,",
     "new": "rearZ: -0.75,",
     "tests": [
