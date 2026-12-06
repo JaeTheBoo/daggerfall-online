@@ -9400,8 +9400,8 @@ export function createWorldModes(host) {
     // here answered "not entered" to a quest's transfer, which then stood the player at dungeon coordinates outside) - a
     // player's door hands its popup's answer (enterDungeonDoor); every other way in takes the door's rule
     // (scenes/instanceDoor.js entryFor): what a load, an anchor or a staff landing `recorded`, a quest's place its
-    // instance, else the public room. The new game's start (`holdOpen`, nothing recorded) is the Hold's public room.
-    const place = entry ?? (holdOpen && recorded === undefined ? null : await host.instanceDoor?.entryFor?.(host.instanceDoor.dungeonSite(hit?.dfLocation), recorded)) ?? null;
+    // instance, else the public room. The new game's start (`holdOpen`, nothing recorded) asks the door's start rule.
+    const place = entry ?? (holdOpen && recorded === undefined ? await host.instanceDoor?.startEntry?.(host.instanceDoor.dungeonSite(hit?.dfLocation)) : await host.instanceDoor?.entryFor?.(host.instanceDoor.dungeonSite(hit?.dfLocation), recorded)) ?? null;
     // HOLD-ONCE (2026-10-12, asked: "Let's make it where players outside of privateers hold cannot re enter"): online,
     // Privateer's Hold is entered once - by the new game's start (or a save made inside it, or staff landing by a player
     // there: `holdOpen`); its door, a Recall to an anchor set inside and a quest's transfer are refused. Offline, DFU's.

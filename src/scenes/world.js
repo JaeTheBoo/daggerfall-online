@@ -26797,11 +26797,11 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     },
     draw: ({ renderer: r, planes }) => drawOutsideStreet(r, planes),
   });
-  // INSTANCES (bible/11-Multiplayer/Instances.md): THE DOOR - public or an instance, at a dungeon or a building a quest of
-  // mine names, at Privateer's Hold, where a partner stands an instance; built once, asked by the modes host - a player's
-  // door its popup, every other way in its rule (scenes/instanceDoor.js). The room's key reads what the place was entered as
+  // INSTANCES (bible/11-Multiplayer/Instances.md): THE DOOR - every dungeon but the shared castles and hall a standing
+  // instance (mine, or my party leader's), and public or an instance at a building a quest of mine names; built once, asked
+  // by the modes host - a player's door its popup, every other way in its rule (scenes/instanceDoor.js). The room's key reads what the place was entered as
   const seatHalls = createSeatHallHost({ seatHere, guild: () => guildBook?.guild ?? null });   // HOST-SPLIT (DOMAIN2): a seat's halls, out of this scope
-  const instanceDoor = createInstanceDoor({ online: () => onlineOn, instanceOk: () => !!(online?.instanceOk || chatLinks?.get('world')?.instanceOk), account: () => social?.acct ?? null, character: () => realmSession?.id ?? null,
+  const instanceDoor = createInstanceDoor({ online: () => onlineOn, instanceOk: () => !!(online?.instanceOk || chatLinks?.get('world')?.instanceOk), layoutOk: () => !!(online?.layoutInstanceOk || chatLinks?.get('world')?.layoutInstanceOk), account: () => social?.acct ?? null, leader: () => social?.party?.leader ?? null, character: () => realmSession?.id ?? null,
     castle: (site) => (online?.guildInstanceOk || chatLinks?.get('world')?.guildInstanceOk ? seatHalls.castleAt(site.mapId) : null),   // DOMAIN2: my guild's castle there, where the relay admits a guild (AUDIT DOMAINS R3: the world link's word too, as the instances' own)
     members: () => social?.others() ?? [], questMachine: () => questBridge?.machine ?? null, openOverlay: (w, onClosed) => townTalk.pushOverlay(w, onClosed), say: (l) => townTalk.say(l), wild: () => seaVentures.openSeaAt(playerTravelPixel()),   // `wild`: inside the open zone nothing keeps an instance - its dungeons sealed, its halls the relay's to refuse; SEA-VAULTS: the open sea's too
     startLair: (mapId) => starts.lairOpen(mapId),   // START-INSTANCE: a province start's dungeon, its commission still in it

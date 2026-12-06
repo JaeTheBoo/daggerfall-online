@@ -43,8 +43,8 @@
   {
     "name": "INSTANCES-NOT-A-WORLD-ROOM",
     "file": "src/net/wire.js",
-    "old": "(?:(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?|${INSTANCE_TAG_SOURCE})|interior",
-    "new": "(?:(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?)|interior",
+    "old": "(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?(?:${INSTANCE_TAG_SOURCE})?|interior",
+    "new": "(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?|interior",
     "tests": [
       "test/net/instances1.test.js",
       "test/net/instances2_relay.test.js"
@@ -288,8 +288,8 @@
   {
     "name": "INSTANCES-HALL-INSTANCED",
     "file": "server/src/index.js",
-    "old": "    if (wdunHallOfRoom(instanceOf(key)?.base) || seaRoomCell(instanceOf(key)?.base)) return { no: INSTANCE_DOOR_WORD };\n",
-    "new": "    if (seaRoomCell(instanceOf(key)?.base)) return { no: INSTANCE_DOOR_WORD };\n",
+    "old": "    if (wdunHallOfRoom(place) || seaRoomCell(place)) return { no: INSTANCE_DOOR_WORD };\n",
+    "new": "    if (seaRoomCell(place)) return { no: INSTANCE_DOOR_WORD };\n",
     "tests": [
       "test/net/instances2_relay.test.js"
     ],
@@ -338,12 +338,12 @@
   {
     "name": "INSTANCES-START-TAKES-RULE",
     "file": "src/scenes/worldModes.js",
-    "old": "    const place = entry ?? (holdOpen && recorded === undefined ? null : await",
-    "new": "    const place = entry ?? (false ? null : await",
+    "old": "    const place = entry ?? (holdOpen && recorded === undefined ? await host.instanceDoor?.startEntry?.(",
+    "new": "    const place = entry ?? (false ? await host.instanceDoor?.startEntry?.(",
     "tests": [
       "test/systems/quest/instances3_door.test.js"
     ],
-    "why": "the new game's start put in the character's Hold instance, never the public room the tutorial is"
+    "why": "the new game's start takes the door's rule, never its start rule: an older relay's Hold start is no longer its public room"
   },
   {
     "name": "INSTANCES-LEAVE-ENTERS",

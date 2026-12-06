@@ -101,8 +101,8 @@
   {
     "name": "SEA-VAULTS-relay-keeps-instances",
     "file": "server/src/index.js",
-    "old": "    if (wdunHallOfRoom(instanceOf(key)?.base) || seaRoomCell(instanceOf(key)?.base)) return { no: INSTANCE_DOOR_WORD };",
-    "new": "    if (wdunHallOfRoom(instanceOf(key)?.base)) return { no: INSTANCE_DOOR_WORD };",
+    "old": "    if (wdunHallOfRoom(place) || seaRoomCell(place)) return { no: INSTANCE_DOOR_WORD };",
+    "new": "    if (wdunHallOfRoom(place)) return { no: INSTANCE_DOOR_WORD };",
     "tests": [
       "test/systems/sea/seavaults.test.js"
     ]

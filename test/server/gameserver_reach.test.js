@@ -39,9 +39,12 @@ test('reach: an instance of a dungeon is built whole under its own key, only whe
   assert.equal(level.location.mapTableData.mapId >>> 0, MEDIUM_ID);
   // the starting dungeon, which a character keeps as its own
   assert.ok(dungeonLevel(files, inst(HOLD), undefined, { reach: 'dungeons' }).dungeon.blocks.length > 0);
-  // an instance stands beside a whole public room alone, and a dungeon the files do not hold has none
-  assert.equal(dungeonLevel(files, `dungeon:m${MEDIUM_ID}.m.i${OWNER}.${EPOCH}`, undefined, { reach: 'all' }), null);
-  assert.equal(dungeonLevel(files, inst('dungeon:m1'), undefined, { reach: 'all' }), null);
+  // an instance at the world's layout is that layout under its own key, at the reach its public room has
+  const drawnKey = `dungeon:m${MEDIUM_ID}.m.i${OWNER}.${EPOCH}`;
+  const drawn = dungeonLevel(files, drawnKey);
+  assert.deepEqual([drawn.roomKey, drawn.dungeon.blocks.length], [drawnKey, medium.dungeon.blocks.length], 'the medium build, the Bay alone');
+  assert.equal(dungeonLevel(files, `dungeon:m${MEDIUM_ID}.s.i${OWNER}.${EPOCH}`, undefined, { reach: 'all' }), null, 'a layout the world does not draw is no instance');
+  assert.equal(dungeonLevel(files, inst('dungeon:m1'), undefined, { reach: 'all' }), null, 'a dungeon the files do not hold has none');
   // the whole public room of a dungeon drawn medium is a quest's dungeon where no instance can be had: the same build
   const wholeKey = `dungeon:m${MEDIUM_ID}`;
   assert.equal(dungeonLevel(files, wholeKey), null, 'the Bay alone builds the size the world draws');
@@ -79,8 +82,10 @@ test('reach: the relay leaves an instance\'s layout foes to the server only wher
   assert.deepEqual([gsRunsLayout(on, wholeKey), gsRunsLayout({ ...on, GS_REACH: 'dungeons' }, wholeKey)], [false, true]);
   for (const base of ['dungeon:m1548576', 'dungeon:m700000']) assert.equal(gsWholeRoom(base), false, base);
   assert.equal(gsWholeRoom('dungeon:m211207'), true, 'the arena\'s undercroft, which the server builds whole');
-  // a public room is the server's at any reach, as it was
+  // a public room is the server's at any reach, as it was, and so is an instance at its layout
   assert.equal(gsRunsLayout(on, `dungeon:m${MEDIUM_ID}.m`), true);
+  assert.equal(gsRunsLayout(on, inst(`dungeon:m${MEDIUM_ID}.m`)), true, 'every dungeon an instance: the Bay\'s reach still runs its foes');
+  assert.equal(gsRunsLayout(on, inst(`dungeon:m${MEDIUM_ID}.s`)), false, 'a layout the world does not draw');
   // a sea vault and an id past MAPS.BSA's lanes are no dungeon the server builds, in an instance as in public
   for (const base of ['dungeon:m1548576', `dungeon:m${0x600 * 0x100000 + 500005}`, `dungeon:m${0x729 * 0x100000 + 5}`, 'dungeon:m700000'])
     assert.equal(gsInstanceRoom(inst(base)), false, base);

@@ -2407,6 +2407,11 @@ is a room keyed `dungeon:m<id>` whose tag names the size the online world draws 
 dungeon, `.m` for medium, `.s` for small. The draw is the client's own (`src/world/dungeonSizeDraw.js`
 `onlineSizeOfId`). The id's low 20 bits are under 500,000, and its lane is at most `MAPS_LANE_MAX`.
 
+An instance of such a room, `<room>.i<owner>.<epoch>`, is the server's at the same reach (`gsDrawnInstanceRoom`).
+Online every dungeon but the shared castles and the undercroft is one (`bible/11-Multiplayer/Instances.md`). The
+server builds it as it builds the public room, under the instance's key (`levels.js` `dungeonLevel`). A whole instance
+of a dungeon drawn smaller is the server's only where `GS_REACH` holds `dungeons`.
+
 Six kinds of dungeon the port makes are the server's too (`src/net/madeDungeonIds.js`). A Bay spawn's id is the
 spawns' lane over a Bay pixel's id. A spawn past the Bay's is in the world's spawn lane, with the bit no Bay pixel's
 id carries (`isSpawnWorldId`). A lair's is the lairs' lane, that bit and its cell (`lairCellOfId`). A spawn's or a lair's room with a curated block's tag (`.c<n>`) is its drawn build, the server's

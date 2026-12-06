@@ -62,8 +62,9 @@ row.
 
 ### Online and saves
 
-The start is each character's own, begun at birth and refused to and from a party. The Bay's commission stands in the
-Hold's public room; a player who left without it returns through their own instance. A save made before the story
+The start is each character's own, begun at birth and refused to and from a party. Online the Hold is an instance,
+the character's own (`bible/11-Multiplayer/Instances.md`), and the Bay's commission stands in it; at an older relay it
+stands in the Hold's public room, and a player who left without it returns through their own instance. A save made before the story
 began is handed the commission and the curse on load; an older save that already holds `_BRISIEN` goes on as it was.
 
 ## Rules

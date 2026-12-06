@@ -27,37 +27,44 @@ test('INSTANCES: the owner is the account\'s digest, the Hold\'s epoch the chara
   for (const bad of ['89ABCDEF', '89abcde', '89abcdef0', 7, null]) assert.equal(isInstanceEpoch(bad), false, String(bad));
 });
 
-test('INSTANCES: the key - a dungeon whole or a building, the owner and the epoch after it; never beside a re-laid dungeon, a cell or an owned room', () => {
+test('INSTANCES: the key - a dungeon at any layout or a building, the owner and the epoch after it; never beside a malformed tag, a cell or an owned room', () => {
   assert.equal(instanceRoomOf('dungeon:m187853213', INST), 'dungeon:m187853213.i0123456789abcdef.89abcdef');
   assert.equal(instanceRoomOf('interior:m206728581.131590', INST), 'interior:m206728581.131590.i0123456789abcdef.89abcdef');
-  for (const bad of ['dungeon:m187853213.m', 'dungeon:m187853213.s', 'world:6,9', 'owned:0123456789abcdef0123456789abcdef.0123456789abcdef:1.2', 'dungeon:m0', 'interior:m5.0']) {
+  assert.equal(instanceRoomOf('dungeon:m52646490.m', INST), 'dungeon:m52646490.m.i0123456789abcdef.89abcdef', 'the world\'s medium layout keeps its tag');
+  assert.equal(instanceRoomOf('dungeon:m52646490.s.c2', INST), 'dungeon:m52646490.s.c2.i0123456789abcdef.89abcdef', 'a size and a curated block');
+  for (const bad of ['dungeon:m187853213.x', 'dungeon:m187853213.c0', 'dungeon:m187853213.s.m', 'world:6,9', 'owned:0123456789abcdef0123456789abcdef.0123456789abcdef:1.2', 'dungeon:m0', 'interior:m5.0']) {
     assert.equal(instanceRoomOf(bad, INST), null, bad);
   }
   assert.equal(instanceRoomOf('dungeon:m1', { owner: 'ABCDEF0123456789', epoch: '89abcdef' }), null, 'hex is lower case, one spelling');
   assert.equal(instanceRoomOf('dungeon:m1', { owner: '0123456789abcdef', epoch: '89abcde' }), null);
   assert.deepEqual(instanceOf('dungeon:m187853213.i0123456789abcdef.89abcdef'), { base: 'dungeon:m187853213', owner: '0123456789abcdef', epoch: '89abcdef' });
+  assert.deepEqual(instanceOf('dungeon:m52646490.m.c2.i0123456789abcdef.89abcdef'), { base: 'dungeon:m52646490.m.c2', owner: '0123456789abcdef', epoch: '89abcdef' });
   assert.equal(instanceOf('dungeon:m187853213'), null);
   assert.equal(isInstanceRoom('interior:m206728581.131590.i0123456789abcdef.89abcdef'), true);
-  assert.equal(isInstanceRoom('dungeon:m187853213.m.i0123456789abcdef.89abcdef'), false);
+  assert.equal(isInstanceRoom('dungeon:m187853213.m.i0123456789abcdef.89abcdef'), true);
+  assert.equal(isInstanceRoom('dungeon:m187853213.i0123456789abcdef.89abcdef.m'), false, 'the layout\'s tags stand before the instance\'s');
   // the relay's path law carries it (eighty characters at most - the longest instance is 56)
   const longest = instanceRoomOf('interior:m4294967295.16777215', INST);
   assert.equal(roomOf(`/room/${longest}`), longest);
 });
 
-test('INSTANCES: a world room like its public twin, on a memory clock of its own', () => {
-  for (const k of ['dungeon:m187853213.i0123456789abcdef.89abcdef', 'interior:m206728581.131590.i0123456789abcdef.89abcdef']) {
+test('INSTANCES: a world room like its public twin, at any layout, on a memory clock of its own', () => {
+  for (const k of ['dungeon:m187853213.i0123456789abcdef.89abcdef', 'dungeon:m52646490.m.i0123456789abcdef.89abcdef', 'dungeon:m52646490.s.c2.i0123456789abcdef.89abcdef', 'interior:m206728581.131590.i0123456789abcdef.89abcdef']) {
     assert.equal(isWorldRoom(k), true, k);
     assert.equal(worldTtlMsFor(k), INSTANCE_TTL_MS, k);
   }
-  assert.equal(isWorldRoom('dungeon:m187853213.m.i0123456789abcdef.89abcdef'), false, 'never beside a re-laid layout');
+  assert.equal(isWorldRoom('dungeon:m187853213.c0.i0123456789abcdef.89abcdef'), false, 'no malformed layout');
   assert.equal(isWorldRoom('dungeon:m187853213.i0123456789abcdef'), false, 'no epoch, no room');
   assert.equal(worldTtlMsFor('dungeon:m187853213'), WORLD_TTL_MS);
   assert.equal(worldTtlMsFor('dungeon:m187853213.s'), WORLD_TTL_MS);
   assert.equal(INSTANCE_TTL_MS, 7 * 24 * 3600 * 1000);
 });
 
-test('INSTANCES: roomKeyFor keys an identity\'s instance - the dungeon whole whatever size the world gives it, the building in its layout; none keyed is no room, never the public one', () => {
-  assert.equal(roomKeyFor({ host: 'world', mode: 'dungeon', mapId: 187853213, size: 'medium', instance: INST }), 'dungeon:m187853213.i0123456789abcdef.89abcdef');
+test('INSTANCES: roomKeyFor keys an identity\'s instance - the dungeon at the layout built, the building in its layout; none keyed is no room, never the public one', () => {
+  assert.equal(roomKeyFor({ host: 'world', mode: 'dungeon', mapId: 187853213, size: 'full', instance: INST }), 'dungeon:m187853213.i0123456789abcdef.89abcdef', 'the dungeon whole: no tag, the key an instance always had');
+  assert.equal(roomKeyFor({ host: 'world', mode: 'dungeon', mapId: 187853213, instance: INST }), 'dungeon:m187853213.i0123456789abcdef.89abcdef');
+  assert.equal(roomKeyFor({ host: 'world', mode: 'dungeon', mapId: 187853213, size: 'medium', instance: INST }), 'dungeon:m187853213.m.i0123456789abcdef.89abcdef', 'the world\'s layout: its tag kept, so two layouts never share a room');
+  assert.equal(roomKeyFor({ host: 'world', mode: 'dungeon', mapId: 187853213, size: 'small+2', instance: INST }), 'dungeon:m187853213.s.c2.i0123456789abcdef.89abcdef');
   assert.equal(roomKeyFor({ host: 'world', mode: 'dungeon', mapId: 187853213, size: 'medium' }), 'dungeon:m187853213.m');
   assert.equal(roomKeyFor({ host: 'world', mode: 'interior', mapId: 206728581, buildingKey: 131590, instance: INST }), 'interior:m206728581.131590.i0123456789abcdef.89abcdef');
   assert.equal(roomKeyFor({ host: 'world', mode: 'interior', mapId: 206728581, buildingKey: 131590, layout: 'beautiful-cities@3', instance: INST }), `interior:m206728581.${131590 + 2 * 0x1000000}.i0123456789abcdef.89abcdef`, 'WD3: the building\'s room in its town\'s layout');

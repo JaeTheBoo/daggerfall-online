@@ -18759,14 +18759,29 @@
   "tr": "29b21a8bd543",
   "by": "claude-in-session"
  },
+ "instance.door.party": {
+  "en": "8bb1f518c1c6",
+  "tr": "a3a9f2bdeba4",
+  "by": "claude-in-session"
+ },
  "instance.door.public": {
   "en": "dc5eb704bbca",
   "tr": "ea42e30e5ea6",
   "by": "claude-in-session"
  },
+ "instance.door.questFull": {
+  "en": "c9d5429f2d72",
+  "tr": "e99ce36e1a83",
+  "by": "claude-in-session"
+ },
  "instance.door.questHere": {
   "en": "15a2dad9b670",
   "tr": "dac1d09ee778",
+  "by": "claude-in-session"
+ },
+ "instance.door.questInFull": {
+  "en": "7c8011bcdae7",
+  "tr": "ea694ef4e4e8",
   "by": "claude-in-session"
  },
  "instance.door.questPublic": {
@@ -18777,6 +18792,11 @@
  "instance.door.refused": {
   "en": "f426bf623b48",
   "tr": "426c00e4d656",
+  "by": "claude-in-session"
+ },
+ "instance.door.splitLine": {
+  "en": "4a2472747486",
+  "tr": "d215d5a4359f",
   "by": "claude-in-session"
  },
  "instance.door.unavailable": {
@@ -38740,8 +38760,8 @@
   "by": "claude-in-session"
  },
  "quest.repair.elsewhere": {
-  "en": "8db9ce455495",
-  "tr": "b8f12a26804a",
+  "en": "f062d58b7785",
+  "tr": "0f1d48fd7df3",
   "by": "claude-in-session"
  },
  "quest.share.active": {

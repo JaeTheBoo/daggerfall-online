@@ -271,7 +271,7 @@ export function notePlace(p) {
       ...at,
       mapId: +m[1],
       ...(word ? { ins: word } : {}),
-      whole: !!word || (!m[2] && !m[3]),
+      whole: !m[2] && !m[3], // an instance keeps its layout's tags, so the key alone says whether it is whole
       pos: null,
     };
   }

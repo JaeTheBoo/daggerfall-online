@@ -15,10 +15,10 @@
 //   quest that ends takes its epoch with it, so no later quest keys its room (a uid would: quest.js nextUid restarts past
 //   the uids a save still holds), and the room's memory is forgotten INSTANCE_TTL_MS (net/wire.js) after it last drained.
 //
-// A DUNGEON'S INSTANCE IS THE DUNGEON WHOLE - Daggerfall's own layout, never the world's small or medium size (no `.m` /
-// `.s`; smallerDungeons.js dungeonSizeFor's `whole`): every page in it builds one layout, whose foes, doors and piles
-// the room's streams and memory address by index, and the layout a quest's markers are chosen on (QUEST-CAPS's caps and
-// a re-laid start block that walks into one - Hold of Coppering's medium build - are the public world's alone).
+// A DUNGEON'S INSTANCE CARRIES ITS LAYOUT: its public room's key, size and curated-block tags included, so every page in
+// it builds one layout, whose foes, doors and piles the room's streams and memory address by index. The untagged room
+// is the dungeon whole (smallerDungeons.js dungeonSizeFor's `whole`), the layout a quest's markers are chosen on; a
+// tagged one is the world's size for the dungeon, which every standing instance takes unless a quest needs the whole.
 //
 // It is a WORLD room (net/wire.js WORLD_ROOM admits it): the host's simulation, its acts, its loot, its memory and
 // RESPAWN-30's half-hour, exactly as a public room's. Who comes in is the relay's to say: its owner, staff, or a member
@@ -66,6 +66,23 @@ export const relaySupportsInstances = (v) => {
   return !!m && Number(m[1]) >= INSTANCE_RELAY_MIN;
 };
 
+/**
+ * The first relay that admits an instance of a dungeon built at the world's layout: its room key keeps the public
+ * room's size and curated-block tags before the instance tag (`dungeon:m<id>.m.c2.i<owner>.<epoch>`). An older relay
+ * holds such a key to no world room and gates nobody out of it, so a page keys every dungeon as an instance (the
+ * standing rule, scenes/instanceDoor.js) only once its relay says this number or later.
+ */
+export const LAYOUT_INSTANCE_RELAY_MIN = 363;
+/**
+ * Does the relay whose welcome said `v` admit an instance at the world's layout?
+ * @param {unknown} v the welcome's relay version, `world<N>`
+ * @returns {boolean}
+ */
+export const relaySupportsLayoutInstances = (v) => {
+  const m = /^world(\d+)$/.exec(typeof v === 'string' ? v : '');
+  return !!m && Number(m[1]) >= LAYOUT_INSTANCE_RELAY_MIN;
+};
+
 /** The hub's internal door a place room asks whether an account's party holds an instance's owner (partyHoldsOwner). */
 export const INSTANCE_INTERNAL_KIN = '/internal/instance/kin';
 /** How long a place room keeps the hub's YES for one account and owner, and how often it asks again for a member it let
@@ -76,11 +93,16 @@ export const INSTANCE_KIN_KEEP_MS = 15_000;
  *  own instance door, scenes/instanceDoor.js refused). */
 export const INSTANCE_DOOR_WORD = 'private instance';
 
-/** The public rooms an instance may stand beside: a dungeon whole and a building - the two world rooms of a place. */
-const PUBLIC_ROOM = /^(?:dungeon:m[1-9]\d{0,9}|interior:m[1-9]\d{0,9}\.[1-9]\d{0,7})$/;
+/** A dungeon's public room at any layout: its map id, then its size's tag and its curated block's (net/wire.js
+ *  dungeonRoomTag). The untagged room is the dungeon whole. */
+const DUNGEON_BASE_SOURCE = 'dungeon:m[1-9]\\d{0,9}(?:\\.[ms])?(?:\\.c[1-9]\\d{0,2})?';
+/** The public rooms an instance may stand beside: a dungeon at any layout and a building - the two world rooms of a place. */
+const PUBLIC_ROOM = new RegExp(`^(?:${DUNGEON_BASE_SOURCE}|interior:m[1-9]\\d{0,9}\\.[1-9]\\d{0,7})$`);
 const INSTANCE_ROOM = new RegExp(
-  `^(dungeon:m[1-9]\\d{0,9}|interior:m[1-9]\\d{0,9}\\.[1-9]\\d{0,7})\\.i([0-9a-f]{${INSTANCE_OWNER_HEX}})\\.([0-9a-f]{${INSTANCE_EPOCH_HEX}})$`,
+  `^(${DUNGEON_BASE_SOURCE}|interior:m[1-9]\\d{0,9}\\.[1-9]\\d{0,7})\\.i([0-9a-f]{${INSTANCE_OWNER_HEX}})\\.([0-9a-f]{${INSTANCE_EPOCH_HEX}})$`,
 );
+/** A dungeon's public room: its whole room (map id alone) and the layout tags after it. */
+const DUNGEON_BASE = /^(dungeon:m[1-9]\d{0,9})((?:\.[ms])?(?:\.c[1-9]\d{0,2})?)$/;
 const OWNER_RE = new RegExp(`^[0-9a-f]{${INSTANCE_OWNER_HEX}}$`);
 const EPOCH_RE = new RegExp(`^[0-9a-f]{${INSTANCE_EPOCH_HEX}}$`);
 /** An account's or a character's id, as the private rooms read one (net/privateInterior.js). */
@@ -105,13 +127,45 @@ export async function holdEpochOf(character) {
 }
 
 /** The instance `{ owner, epoch }` of the public room `publicKey` - its key, or null for a room no instance stands beside
- *  (a re-laid dungeon's `.m` / `.s`, a cell, an owned room) or a malformed owner or epoch. */
+ *  (a cell, an owned room) or a malformed owner or epoch. A dungeon's room at any layout keeps its tags in the key. */
 export function instanceRoomOf(publicKey, instance) {
   if (typeof publicKey !== 'string' || !PUBLIC_ROOM.test(publicKey)) return null;
   const owner = instance?.owner,
     epoch = instance?.epoch;
   if (typeof owner !== 'string' || !OWNER_RE.test(owner) || !isInstanceEpoch(epoch)) return null;
   return `${publicKey}.i${owner}.${epoch}`;
+}
+/**
+ * The place a public room stands for, whatever its layout: a dungeon's whole room (`dungeon:m<id>`) for a dungeon room
+ * at any size or curated block, a building's room as it is. Two instances of one dungeon at two layouts are one place.
+ * @param {unknown} base a public room's key (instanceOf's `base`)
+ * @returns {string|null} the place's key, or null for a key that is no public room
+ */
+export function instancePlaceOf(base) {
+  if (typeof base !== 'string' || !PUBLIC_ROOM.test(base)) return null;
+  return DUNGEON_BASE.exec(base)?.[1] ?? base;
+}
+/**
+ * Is this public room a dungeon whole - Daggerfall's own layout, no size and no curated block? An instance of it builds
+ * the whole dungeon; an instance of a tagged room builds the world's layout its tags name.
+ * @param {unknown} base a dungeon's public room key
+ * @returns {boolean} false for a tagged dungeon room and for anything that is not a dungeon's room
+ */
+export function dungeonBaseWhole(base) {
+  const m = typeof base === 'string' ? DUNGEON_BASE.exec(base) : null;
+  return !!m && m[2] === '';
+}
+/**
+ * The epoch of an owner's standing dungeon instance: the one room the owner (a player alone, or a party's leader) keys
+ * at every dungeon, so a party member who knows only the leader's account finds the same room the leader does. Its own
+ * hash domain, so it is never a quest's, the Hold's or the remains' epoch.
+ * @param {unknown} owner the owner's digest (instanceOwnerOf)
+ * @returns {Promise<string|null>} eight hex, or null for a malformed owner
+ */
+export async function standingEpochOf(owner) {
+  return typeof owner === 'string' && OWNER_RE.test(owner)
+    ? digest(`instance:epoch:${owner}:standing`, INSTANCE_EPOCH_HEX / 2)
+    : null;
 }
 /** An instance room's parts - `{ base, owner, epoch }`, `base` its public room - or null for any other key. */
 export function instanceOf(key) {
