@@ -218,10 +218,10 @@ import {
   WAYPOINT_KINDS, WAYPOINT_TEXT, shownWaypoints, onWaypoints, isWaypointFollowed, waypointKindsShown, toggleWaypointKind, listWaypoints,
 } from '../systems/map/mapWaypoints.js';   // WAYPOINTS: the flags on the sheet, and their key row
 import { openWaypointMenu, closeWaypointMenu } from './waypointMenu.js';   // WAYPOINTS: the right-click menu
-import { paintWildRemains, paintWildLocks, paintWildGiants } from './wild/wildMapInk.js';   // my remains; Cyrodiil's halls' locks and its Greater Giants
+import { wildInk, paintWildZone, paintWildRemains, paintWildLocks, paintWildGiants } from './wild/wildMapInk.js';   // the tiers' fog and red line; my remains; the halls' locks and the Greater Giants
 import { WILD_TEXT } from '../systems/wild/wildZone.js';   // WILD1: the zone's words on the map
 import { wildInside, wildRingAt } from '../systems/wild/wildMask.js';   // Cyrodiil's tiers, by the mask the host hands
-import { zoneMapInk, paintWildRings, paintZoneMapStatic, zoneMapView, zoneMapLimits, buildZoneLegend, ZONE_MAP_TEXT } from './wild/wildZoneMap.js';   // the tiers' lines, and the tiers' own map
+import { zoneMapInk, paintZoneMapStatic, zoneMapView, zoneMapLimits, buildZoneLegend, ZONE_MAP_TEXT } from './wild/wildZoneMap.js';   // the tiers' own map
 import { paintWaypointFlag, flagBox } from './waypointFlags.js';   // WAYPOINTS: the small flags
 import { mapUiScale } from './map/mapScale.js';   // FIELD BUGS 2026-10-09e MAP-SCALE: the map's interface at the screen's size
 import { getPref } from '../systems/uiPrefs.js';
@@ -1423,14 +1423,14 @@ export class HeldMapWindow {
           if (continentOn) paintTamrielInk(ctx, env.view, ink, { ...tamOpts, part: 'under' });
         };
         const paintOver = (ctx) => {
-          // Cyrodiil's tiers: their lines on the world map, their wash on the tiers' map, and the day's halls - painted by the
-          // continent's layer UNDER its cities and names (`under`), else after it
+          // Cyrodiil's tiers: their wash on the tiers' map, then their fog and red line (a breath of fog on the tiers' map,
+          // so its washes read), and the day's halls - painted by the continent's layer UNDER its cities and names (`under`), else after it
           let zoneDone = false;
           const paintZone = () => {
             zoneDone = true;
-            const zone = this._zoneInk();
+            const zone = this._zoneInk(), fogMask = zone ? this.deps.wildMask?.() : null, fog = fogMask ? wildInk(fogMask) : null;
             if (zone && this._zoneMap) paintZoneMapStatic(ctx, env.view, zone, { paperW: env.paperW, paperH: env.paperH, part: 'under' });
-            if (zone && !this._zoneMap) paintWildRings(ctx, env.view, zone, { paperW: env.paperW, paperH: env.paperH, far: env.band === 'far' });
+            if (fog) paintWildZone(ctx, env.view, fog, { paperW: env.paperW, paperH: env.paperH, far: env.band === 'far' && !this._zoneMap, fog: this._zoneMap ? 0.35 : 1 });
             if (split.halls.length) paintInkMarks(ctx, { marks: split.halls }, env.view, { ...markOpts, paperW: env.paperW, paperH: env.paperH, cullPad: 2 + 16 / env.view.scale });   // the halls over the tiers' wash
           };
           // on the tiers' map a city of Cyrodiil is named by the tiers' map's own names (their zoom law, its Hide place

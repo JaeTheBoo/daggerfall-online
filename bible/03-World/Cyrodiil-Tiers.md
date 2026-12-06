@@ -41,9 +41,11 @@ walks back when the player leaves (`src/scenes/giantLeash.js`). A death is the h
 **Travel** (`src/systems/wild/cyrodiilTiers.js` `cyrodiilJourney`). A fast journey that lands in a tier costs 2,500,
 5,000, 10,000 or 15,000 gold by the tier, and one may go every ten minutes. Leaving is free. Teleports pay nothing.
 
-**The maps** (`src/ui/wild/wildZoneMap.js`). The world map draws the tiers' lines; the key's Tiered lands button, or V
-on the tiers, opens the tiers' map: each tier washed, a legend with the four tiers and their laws. The halls, their
-locks and the giants are marked. The HUD shows the tier as a tile, and a crossing is said on screen.
+**The maps** (`src/ui/wild/wildMapInk.js`, `src/ui/wild/wildZoneMap.js`). The world map lays a fog over the tiers
+inside a red line on the province's edge. Each tier's fog is a step denser and redder than the one outside it, so the
+tiers read apart with no line between them. The key's Tiered lands button, or V on the tiers, opens the tiers' map:
+each tier washed, the fog a breath over it, and a legend with the four tiers and their laws. The halls, their locks
+and the giants are marked. The HUD shows the tier as a tile, and a crossing is said on screen.
 
 ## Rules
 
@@ -51,6 +53,7 @@ locks and the giants are marked. The HUD shows the tier as a tile, and a crossin
 - A tier's foes are four times as strong, times its share, and its packs four times as many (the owner).
 - Elite halls (10, 8, 6, 4), two Greater Giants per tier, the tiers on the map and the tier fee all come back (the
   owner).
+- The world map marks the tiers with a fog and a red line, never dotted lines (the owner).
 - Online alone, as before (the owner).
 
 ## Daggerfall Unity
@@ -61,5 +64,5 @@ DFU's world stops at the Iliac Bay. Every rule here is the port's own.
 
 - `src/systems/wild/cyrodiilZone.js`, `cyrodiilTiers.js`, `wildMask.js`, `wildDungeons.js`, `wildGiants.js` - the law
 - `src/scenes/cyrodiilTiersHost.js`, `zoneHallsHost.js`, `giantLeash.js` - the scene's wiring
-- `src/ui/wild/wildZoneMap.js`, `src/ui/heldMap.js` - the maps
+- `src/ui/wild/wildMapInk.js`, `src/ui/wild/wildZoneMap.js`, `src/ui/heldMap.js` - the maps
 - `test/systems/wild/cyrodiiltiers.test.js`, `zonemasksteps.test.js`, `wildfree.test.js`

@@ -1,14 +1,14 @@
 // CYRODIIL'S TIERS WITHOUT PVP: the province's four tiers by depth (cyrodiilZone.js's mask), their foes four times as
 // strong times their share and in packs four times as many, as the open sea's (wildZone.js setTierHere, applyWildFoe),
 // their loot their share richer, their elite halls and the seal on the province's other dungeons, their Greater Giants,
-// and the fee of a fast journey into a tier - online alone. No player may attack another there: the open zone's flag
-// stays the sea's. Driven on Cyrodiil itself, past the Bay, and on small masks.
+// the fee of a fast journey into a tier, and their fog and red line on the world map - online alone. No player may
+// attack another there: the open zone's flag stays the sea's. Driven on Cyrodiil itself, past the Bay, and on small masks.
 import '../../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildWildMask, fillEnclosed, wildInside, wildRingAt, ringOfCell, setWildMask } from '../../../src/systems/wild/wildMask.js';
+import { buildWildMask, fillEnclosed, wildInside, wildRingAt, ringOfCell, maskWorld, setWildMask } from '../../../src/systems/wild/wildMask.js';
 import { setTierHere, tierRing, applyWildFoe, wildHere, WILD_RINGS, WILD_FOE_HEALTH_MULT, WILD_FOE_DAMAGE_MULT } from '../../../src/systems/wild/wildZone.js';
 import { cyrodiilMask, inCyrodiil } from '../../../src/systems/wild/cyrodiilZone.js';
 import { cyrodiilJourney, cyrodiilTierName, cyrodiilTravelFee, cyrodiilFoeTimes, CYRODIIL_TRAVEL_FEES, CYRODIIL_TRAVEL_WAIT_MS, CYRODIIL_TIER_TEXT } from '../../../src/systems/wild/cyrodiilTiers.js';
@@ -26,6 +26,7 @@ import { CLIMATES, CYRODIIL_REGION } from '../../../src/formats/mapsTables.js';
 import { spawnedHallMapId } from '../../../src/net/wire.js';
 import { Collider } from '../../../src/player/collider.js';
 import { trs } from '../../../src/world/mat4.js';
+import { fogPixels, wildInk, paintWildZone, WILD_LINE } from '../../../src/ui/wild/wildMapInk.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE_ARENA2 = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((name) => existsSync(join(ARENA2, name)));
@@ -253,6 +254,54 @@ test('THE GREATER GIANTS: ten times a giant\'s health and four times its blows o
   collider.addMesh('rocks', box.positions, box.indices, trs(0, 0, 0, 0, 0, 0, 12, 8, 12));
   assert.equal(giantGroundBlocked(collider, 0, 0, 0), true, 'inside a rock: no');
   assert.equal(giantGroundBlocked(collider, 6 + GIANT_CLEAR_R + 0.5, 0, 0), false, 'a step past its face: clear');
+});
+
+test('THE TIERS ON THE WORLD MAP: a fog on the ground alone, feathered in from its edge, each tier a step denser and redder toward the Heart; a red line on the edge; no dotted line between the tiers', () => {
+  const mask = buildWildMask({ width: 48, height: 48, inZone: (x, y) => Math.hypot(x - 24, y - 24) <= 21 });
+  const res = 2;
+  const fog = /** @type {any} */ (fogPixels(mask, res));
+  const tiers = [0, 1, 2, 3, 4].map(() => ({ alpha: 0, red: 0, n: 0 }));
+  const rim = { edge: 0, edgeN: 0, deep: 0, deepN: 0 };
+  for (let py = 0; py < fog.h; py++) for (let px = 0; px < fog.w; px++) {
+    const cx = mask.box.x0 + Math.floor(px / res), cy = mask.box.y0 + Math.floor(py / res);
+    const ring = ringOfCell(mask, cx, cy), o = (py * fog.w + px) * 4, alpha = fog.data[o + 3];
+    // the feather's slope may spill half a cell past the edge, which the edge's clip cuts; a cell further off has none
+    const byGround = [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => ringOfCell(mask, cx + dx, cy + dy) > 0));
+    if (!ring) { if (!byGround) assert.equal(alpha, 0, `no fog off the ground (${cx}, ${cy})`); continue; }
+    tiers[ring].alpha += alpha; tiers[ring].red += fog.data[o] - fog.data[o + 1]; tiers[ring].n++;
+    const depth = mask.depth[cy * mask.width + cx];   // a chamfer's: three a cell's side
+    if (depth <= 4) { rim.edge += alpha; rim.edgeN++; } else if (depth >= 10 && ring === 1) { rim.deep += alpha; rim.deepN++; }
+  }
+  assert.ok(rim.edge / rim.edgeN < rim.deep / rim.deepN, 'thin at the edge, thicker inside it');
+  const mean = (ring, key) => tiers[ring][key] / tiers[ring].n;
+  for (let ring = 2; ring <= WILD_RINGS; ring++) {
+    assert.ok(mean(ring, 'alpha') > mean(ring - 1, 'alpha') + 8, `tier ${ring}'s fog denser than tier ${ring - 1}'s`);
+    assert.ok(mean(ring, 'red') > mean(ring - 1, 'red'), `and redder`);
+  }
+  const province = cyrodiilMask();
+  const whole = /** @type {any} */ (fogPixels(province));
+  assert.deepEqual([whole.x0, whole.y0], maskWorld(province, province.box.x0, province.box.y0), 'laid on the world');
+  assert.ok(whole.w * whole.h < 4_000_000, 'a province\'s fog canvas held small');
+  const doc = { createElement: () => ({ getContext: () => null }) };
+  const ink = /** @type {any} */ (wildInk(mask, doc));
+  const painted = (far) => {
+    const log = { drawn: 0, clipped: 0, strokes: [] }, ctx = { dash: [] };
+    Object.assign(ctx, {
+      save() {}, restore() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {},
+      clip() { log.clipped++; }, drawImage() { log.drawn++; }, setLineDash(d) { ctx.dash = d; },
+      stroke() { log.strokes.push({ style: ctx.strokeStyle, dashed: ctx.dash.length > 0 }); },
+    });
+    paintWildZone(ctx, { ox: 0, oy: 0, scale: 10 }, ink, { paperW: 800, paperH: 600, far });
+    return log;
+  };
+  const near = painted(false), far = painted(true);
+  assert.deepEqual([near.drawn, near.clipped], [1, 1], 'the fog drawn once, cut by the edge');
+  assert.ok(near.strokes.some((s) => s.style === WILD_LINE.red && !s.dashed), 'the red line, solid');
+  assert.deepEqual(near.strokes.filter((s) => s.dashed).map((s) => s.style), [WILD_LINE.bright], 'up close, the bright dashes on it alone');
+  assert.ok(far.strokes.every((s) => !s.dashed), 'from afar, no dash at all');
+  const held = rd('src/ui/heldMap.js');
+  assert.match(held, /if \(fog\) paintWildZone\(ctx, env\.view, fog, \{ paperW: env\.paperW, paperH: env\.paperH, far: env\.band === 'far' && !this\._zoneMap, fog: this\._zoneMap \? 0\.35 : 1 \}\);/);
+  assert.doesNotMatch(held + rd('src/ui/wild/wildZoneMap.js'), /paintWildRings/, 'the dotted tier lines are gone from the world map');
 });
 
 test('ON THE PLAYER\'S OWN PICTURE: the Imperial City, on Lake Rumare\'s isle, stands in The Heart, the lake the tiers\' own; online the mask waits for the trace', { skip: realSkip }, async () => {

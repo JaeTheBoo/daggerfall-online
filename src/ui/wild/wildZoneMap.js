@@ -1,9 +1,9 @@
 // @ts-check
-// CYRODIIL'S TIERS ON THE MAPS, AND THEIR OWN MAP, over the held map's world sheet (ui/heldMap.js). On the world map the
-// tiers are three thin dashed lines inside the province (wildMask.js wildRingChains). The tiers' map is the same sheet
-// held to Cyrodiil: the rest of the world sunk under a wash, each tier washed in its own tone (sand at the Borderlands
-// to plum at the Heart), the province's places named as the zoom comes in, and a legend panel beside it in the held map's
-// plaque language (enhancedStyle.js .hmwild). Built once a mask, on a canvas of its own.
+// CYRODIIL'S TIERS' OWN MAP, over the held map's world sheet (ui/heldMap.js); the world map's fog and red line over the
+// tiers are wildMapInk.js's. The tiers' map is the same sheet held to Cyrodiil: the rest of the world sunk under a wash,
+// each tier washed in its own tone (sand at the Borderlands to plum at the Heart), the province's places named as the
+// zoom comes in, and a legend panel beside it in the held map's plaque language (enhancedStyle.js .hmwild). Built once
+// a mask, on a canvas of its own.
 import { WILD_RINGS } from '../../systems/wild/wildZone.js';
 import {
   wildRingChains,
@@ -238,30 +238,6 @@ function plaque(ctx, x, y, lines, { fill = 'rgba(244,234,210,0.94)', edge = '#5e
     ty += l.size + gap;
   }
   return { x: bx, y: by, w, h };
-}
-
-/**
- * THE RINGS ON THE WORLD MAP: each deeper ring's line, dashed, inside the red one; past the far band each ring's bonus
- * in a small tag. In paper pixels (the sheet's dpr transform already set). Nothing when the tiers are off the paper.
- */
-export function paintWildRings(ctx, view, ink, { paperW, paperH, far = false }) {
-  if (!ink || !view) return;
-  const [ax, ay] = paper(view, ink.x0, ink.y0);
-  if (ax > paperW || ay > paperH || ax + ink.w * view.scale < 0 || ay + ink.h * view.scale < 0) return;
-  ctx.save();
-  ctx.lineJoin = 'round';
-  ctx.lineCap = 'round';
-  for (let r = 2; r <= WILD_RINGS; r++) {
-    ctx.beginPath();
-    tracePath(ctx, view, ink.lines[r] ?? []);
-    ctx.setLineDash([Math.max(2, view.scale * 0.5), Math.max(2, view.scale * 0.45)]);
-    ctx.strokeStyle = RING_INK[r - 1].line;
-    ctx.lineWidth = Math.max(0.8, Math.min(2, view.scale * 0.2));
-    ctx.stroke();
-  }
-  ctx.setLineDash([]);
-  // the rings' lines alone here - the tiers' map and its legend name each tier and its share
-  ctx.restore();
 }
 
 /**
