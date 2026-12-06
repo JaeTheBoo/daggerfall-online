@@ -7,6 +7,7 @@
 // (systems/travel/journeyAct.js).
 
 import { registerCustomFaction, FACTION_TYPES, SOCIAL_GROUPS, GUILD_GROUPS } from '../../formats/factionFile.js';
+import { LOCATION_TYPES } from '../../formats/mapsFile.js';
 import { registerMerchantService } from '../guild/guildServices.js';
 import { noteFirstUse } from '../tutorials.js';
 import { t } from '../textManager.js';
@@ -36,6 +37,15 @@ export const CARRIAGE_DRIVERS_FACTION = Object.freeze({
   children: null,
 });
 
+/** The kinds of place a driver takes a rider to: the towns - a city, a hamlet or a village - and a tavern.
+ *  @type {ReadonlySet<number>} */
+export const CARRIAGE_DESTINATION_TYPES = Object.freeze(
+  new Set([LOCATION_TYPES.TownCity, LOCATION_TYPES.TownHamlet, LOCATION_TYPES.TownVillage, LOCATION_TYPES.Tavern]),
+);
+/** Whether a driver goes to a place of `locationType` (LOCATION_TYPES), on the Bay's map or past it.
+ *  @param {number | null | undefined} locationType */
+export const carriageGoesTo = (locationType) => locationType != null && CARRIAGE_DESTINATION_TYPES.has(locationType);
+
 /** The gold every ride costs before its distance. */
 export const CARRIAGE_BOARDING_FARE = 10;
 /** The gold each map pixel of the straight line adds. */
@@ -54,6 +64,9 @@ export const CARRIAGE_TEXT = Object.freeze({
   },
   get innsPaid() {
     return t('travel.carriage.innsPaid', 'Your fare pays for the inns on the way.');
+  },
+  get townsOnly() {
+    return t('travel.carriage.townsOnly', 'The carriage only goes to towns, villages and taverns.');
   },
 });
 

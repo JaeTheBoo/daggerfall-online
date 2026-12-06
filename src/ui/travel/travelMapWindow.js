@@ -115,7 +115,8 @@ import { LODE_DOT_RGB, LODE_LEGEND_TEXT } from '../lodeMapMark.js';   // MINE-PE
 import { POI_DOT_RGB, POI_MARKS_MAX, poiLegendText } from '../poi/poiMapMark.js';   // POI-2: the approved POIs, the same circle in violet
 import { readVendorMark, vendorMarkKey, vendorRingTexels, VENDOR_DOT_RGB } from '../vendor/vendorMapMark.js';   // HOME-VENDOR: the trader's waypoint's gold ring
 import { MAP_WIDTH, MAP_HEIGHT } from '../../formats/woodsFile.js';
-import { layoutMessageBox, drawMessageBox, messageBoxHit, MB_BUTTONS, messageBoxArtLoaded } from '../messageBox.js';
+import { layoutMessageBox, drawMessageBox, messageBoxHit, MB_BUTTONS, messageBoxArtLoaded, fitBoxRows } from '../messageBox.js';
+import { carriageGoesTo, CARRIAGE_TEXT } from '../../systems/travel/carriages.js';   // a driver goes to towns and taverns alone
 import { ListPickerWindow, preloadListPickerArt, listPickerArtLoaded } from '../listPicker.js';
 import { TravelPopUpWindow, preloadTravelPopUpArt, NOT_ENOUGH_GOLD_TEXT_ID } from './travelPopUp.js';  import { classicScope } from '../enhanced/enhancedScope.js';   // PORT0: the classic map keeps its own boxes and lists
 import { TeleportPopUpWindow, preloadTeleportPopUpArt } from '../teleportPopUp.js';   // G5
@@ -1361,6 +1362,10 @@ export class TravelMapWindow {
       });
       return;
     }
+    if (this._carriage && !carriageGoesTo(this.locationSummary.locationType)) {
+      this.top = 'carriageRefusal';   // the driver's words over the map, closed by a click as 'notfound' is
+      return;
+    }
     this.popUp = new TravelPopUpWindow(pos, {
       carriage: this._carriage,   // a driver's map opens the driver's popup
       // TravelTimeCalculator.cs:163's Knightly Order consult, the
@@ -1666,7 +1671,7 @@ export class TravelMapWindow {
       if (box?.done && this.findBox === box) this.findBox = null;
       return;
     }
-    if (this.top === 'notfound') { this.top = null; return; }     // ClickAnywhereToClose
+    if (this.top === 'notfound' || this.top === 'carriageRefusal') { this.top = null; return; }     // ClickAnywhereToClose
     if (this.top === 'confirm') {
       // ConfirmTravelPopupButtonClick (:977-988)
       if (code === 'KeyY') { this._click(); this.top = null; this._createPopUpWindow(); return; }
@@ -1817,7 +1822,7 @@ export class TravelMapWindow {
     if (this.infoBox) { this.infoBox = null; return true; }
     // TEXT.RSC 13 is ClickAnywhereToClose (:1454); the find box is a
     // FIELD and answers only Return and Escape.
-    if (this.top === 'notfound') { this.top = null; return true; }
+    if (this.top === 'notfound' || this.top === 'carriageRefusal') { this.top = null; return true; }
     if (this.top) return true;
     if (right) {
       // Zoom to mouse position (:388-395)
@@ -2097,6 +2102,9 @@ export class TravelMapWindow {
       this._drawBox(renderer, m, font);
     } else if (this.top === 'teleportcost') {
       this._box = layoutMessageBox(font, [{ text: teleportCostPrompt(this._teleportCost ?? 0), center: true }], [MB_BUTTONS.Yes, MB_BUTTONS.No]);
+      this._drawBox(renderer, m, font);
+    } else if (this.top === 'carriageRefusal') {
+      this._box = layoutMessageBox(font, fitBoxRows(font, [CARRIAGE_TEXT.townsOnly]), []);
       this._drawBox(renderer, m, font);
     } else if (this.top === 'teleportpoor') {
       this._box = layoutMessageBox(font, _art?.textRsc?.linesById?.(NOT_ENOUGH_GOLD_TEXT_ID) ?? ['You do not have enough gold.'], []);   // TO1 (:500) - DFU's own record, one home (ui/travel/travelPopUp.js)

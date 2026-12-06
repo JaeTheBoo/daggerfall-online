@@ -213,7 +213,7 @@ import { seatInfoLine, seatTipOf } from '../net/townSeatLaw.js';   // SEAT1a: a 
 // this module to get it). Re-exported here, where MAP-FIELD put it.
 export { appRootFrom, APP_ROOT } from '../systems/appRoot.js';
 import { APP_ROOT } from '../systems/appRoot.js';
-import { carriagePopUpDefaults, carriageToggleRefusalText, carriageTrip } from '../systems/travel/carriages.js';   // a carriage driver's map and popup, on this sheet
+import { carriagePopUpDefaults, carriageToggleRefusalText, carriageTrip, carriageGoesTo, CARRIAGE_TEXT } from '../systems/travel/carriages.js';   // a carriage driver's map and popup, on this sheet
 import {
   WAYPOINT_KINDS, WAYPOINT_TEXT, shownWaypoints, onWaypoints, isWaypointFollowed, waypointKindsShown, toggleWaypointKind, listWaypoints,
 } from '../systems/map/mapWaypoints.js';   // WAYPOINTS: the flags on the sheet, and their key row
@@ -614,6 +614,7 @@ export class HeldMapWindow {
     this.teleportationTravel = false;    // one-shot, cleared on close
     // A carriage driver's sheet: every place a ride may go, no mark, no bare-pixel arm, and the driver's popup.
     this._carriage = !!deps.carriage;
+    this._carriageRefusal = null;        // the driver's words on the card when he will not go to the place picked
     this._gotoPlace = null;              // one-shot, consumed on first tick
     this._openedOnPlace = false;         // FIND-FIRST: this open was a journal's place - the map is not on me
     this._findMeFirst = false;           // FIND-FIRST: one-shot, the host's word (openOnMe)
@@ -3147,6 +3148,7 @@ export class HeldMapWindow {
   }
 
   _select(mark) {
+    this._carriageRefusal = null;   // the driver's words go with the pick they refused
     this._closePanel();
     if (!mark) { this._selected = null; this._dirty = true; this._renderCard(); return; }
     this._selected = { ...mark, name: mark.name || (mark.summary ? this._summaryName(mark.summary) : '') };
@@ -3168,6 +3170,12 @@ export class HeldMapWindow {
     // is a city's (TESA13); on the travel map a walk (OW-PAST-BAY). The one gate, whatever opens it (the card, the pick's
     // own confirm, a key)
     if (this._selected.pastBay && !(kind === 'teleport' ? this._selected.portal : this._selected.walk || this._selected.place)) return;   // OW-PAST-BAY: the travel map's a walk - TRAVEL-EVERYWHERE: or a place's journey
+    if (kind === 'travel' && this._carriage) {
+      // a driver goes to towns and taverns alone, on the Bay's map or past it: his words on the card, and no panel
+      const picked = this._selected.pastBay ? this._selected.town : this._selected.summary;
+      this._carriageRefusal = carriageGoesTo(picked?.locationType) ? null : CARRIAGE_TEXT.townsOnly;
+      if (this._carriageRefusal) { this._renderCard(); return; }
+    }
     this._panel = kind;
     if (kind === 'travel') {
       const d = this.deps;
@@ -4289,7 +4297,7 @@ export class HeldMapWindow {
     // turned closes the card, and a refusal still in its state must not
     // stand on the panel over a card that is gone (re-audit B6).
     const cardUp = !!this._selected && this._phase === 'map';
-    const cardNotice = cardUp ? ((this._panel === 'travel' && this._panelState?.notice) || (feeRefused ? 'You do not have enough gold.' : null) || null) : null;
+    const cardNotice = cardUp ? ((this._panel === 'travel' && this._panelState?.notice) || (feeRefused ? 'You do not have enough gold.' : null) || this._carriageRefusal || null) : null;
     // (The `!onPanel` arms of this window - the info block drawn into
     // .hmbox, the card's own hmnotice/hmprompt lines - are its
     // classic-skin fork and unreachable in the shipping game:
@@ -4322,6 +4330,7 @@ export class HeldMapWindow {
       for (const q of at.flatMap((x) => x.quests ?? [])) card.append(el('p', 'hmquest', q.left ? `${q.title} - ${q.left}` : q.title));
     }
 
+    if (this._carriageRefusal && !onPanel) card.append(el('p', 'hmnotice', this._carriageRefusal));   // where no panel carries it
     if (this._panel === 'teleport') {
       // AUDIT-TO1 C3: the fee first. No purse for it: the mod's
       // notEnoughGold box, and the map closes (:497-500). ENH-NOTICE3:

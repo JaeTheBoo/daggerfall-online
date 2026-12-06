@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs';
 import {
   CARRIAGE_TEXT, CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVERS_FACTION, CARRIAGE_DRIVER_FLAT, CARRIAGE_BOARDING_FARE,
   CARRIAGE_FARE_PER_PIXEL, CARRIAGE_RIDE_CALCULATORS, carriageFare, carriagePopUpDefaults, carriageTogglePress,
-  carriageToggleRefusalText, carriageTrip, installCarriages, carriageService, _resetCarriages,
+  carriageToggleRefusalText, carriageTrip, installCarriages, carriageService, _resetCarriages, carriageGoesTo,
+  CARRIAGE_DESTINATION_TYPES,
 } from '../../../src/systems/travel/carriages.js';
 import { customFactions, _resetCustomFactions, SOCIAL_GROUPS } from '../../../src/formats/factionFile.js';
 import { getCustomMerchantService, getCustomMerchantServiceLabel, hasCustomMerchantService, _resetMerchantServices } from '../../../src/systems/guild/guildServices.js';
@@ -17,7 +18,7 @@ import { staticNpcRoute } from '../../../src/systems/guild/guildServiceFlow.js';
 import { calculateTravelTime } from '../../../src/systems/travel/travel.js';
 import { guildFastTravel } from '../../../src/systems/guild/guildVariants.js';
 import { TravelPopUpWindow } from '../../../src/ui/travel/travelPopUp.js';
-import { CLIMATES } from '../../../src/formats/mapsFile.js';
+import { CLIMATES, LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
 
 const read = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
@@ -68,7 +69,7 @@ test('carriage drivers: one faction of merchants, so a click outdoors opens the 
     assert.equal(installCarriages(), false, 'once');
     const faction = customFactions().get(CARRIAGE_DRIVERS_FACTION_ID);
     assert.equal(faction?.name, 'Carriage Drivers');
-    assert.deepEqual([faction.sgroup, faction.face, faction.flat1], [SOCIAL_GROUPS.Merchants, CARRIAGE_DRIVER_FLAT.face, (182 << 7) + 14]);
+    assert.deepEqual([faction.sgroup, faction.face, faction.flat1], [SOCIAL_GROUPS.Merchants, CARRIAGE_DRIVER_FLAT.face, (CARRIAGE_DRIVER_FLAT.archive << 7) + CARRIAGE_DRIVER_FLAT.record]);
     assert.equal(CARRIAGE_DRIVERS_FACTION.id, CARRIAGE_DRIVERS_FACTION_ID);
     assert.ok(CARRIAGE_DRIVERS_FACTION_ID > 977, 'past FACTION.TXT\'s own');
     assert.equal(hasCustomMerchantService(CARRIAGE_DRIVERS_FACTION_ID), true);
@@ -144,4 +145,15 @@ test('carriage door: the merchant popup names the driver\'s service by its own l
   const modes = read('src/scenes/worldModes.js');
   assert.match(modes, /openCarriageMap: \(\) => host\.openCarriageMap\?\.\(\) \?\? null,/);
   assert.match(modes, /\(mode === 'interior' \? mountInterior : mountServiceWindow\)\(createMerchantServiceWindow\(\{/);
+});
+
+test('carriage destinations: a driver goes to a city, a hamlet, a village or a tavern, and to no other kind of place', () => {
+  const towns = [LOCATION_TYPES.TownCity, LOCATION_TYPES.TownHamlet, LOCATION_TYPES.TownVillage, LOCATION_TYPES.Tavern];
+  assert.deepEqual([...CARRIAGE_DESTINATION_TYPES].sort(), [...towns].sort());
+  for (const [name, locationType] of Object.entries(LOCATION_TYPES)) {
+    assert.equal(carriageGoesTo(locationType), towns.includes(locationType), name);
+  }
+  assert.equal(carriageGoesTo(null), false, 'a place of no known type is refused');
+  assert.equal(carriageGoesTo(undefined), false);
+  assert.match(CARRIAGE_TEXT.townsOnly, /towns, villages and taverns/);
 });

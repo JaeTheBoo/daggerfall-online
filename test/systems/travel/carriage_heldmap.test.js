@@ -1,6 +1,6 @@
 // A carriage driver's map on the enhanced sheet (src/ui/heldMap.js), the skin every online player wears: the carriage's
 // toggles and fare by distance, the transport and sleep toggles answered by the driver's words, the speed changing the
-// days and never the fare, nothing remembered, any kind of place taken, and a commit the host knows as a driver's.
+// days and never the fare, nothing remembered, towns and taverns alone taken, and a commit the host knows as a driver's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -54,15 +54,28 @@ test('carriage held map: the carriage\'s toggles and fare, the driver\'s words f
   });
 });
 
-test('carriage held map: any kind of place is taken - a temple, a keep - with no notice; every place is shown, no mark, no bare-pixel ride', () => {
+test('carriage held map: towns and taverns alone are taken - a temple, a keep, a farm, a manor refused in the driver\'s words with no panel, on the Bay\'s map and past it; every place is shown, no mark, no bare-pixel ride', () => {
   resetTravelMapState();
   withDocument(() => {
     const heldMap = makeWindow({ carriage: true, travelOptions: () => ({ settings: { targetCoordsAllowed: true } }) });
-    for (const locationType of [LOCATION_TYPES.ReligionTemple, LOCATION_TYPES.DungeonKeep, LOCATION_TYPES.HomeFarms]) {
+    for (const locationType of [LOCATION_TYPES.TownCity, LOCATION_TYPES.TownHamlet, LOCATION_TYPES.TownVillage, LOCATION_TYPES.Tavern]) {
       heldMap._select({ summary: summaryOf(8, 7, locationType), name: 'Somewhere', x: 8.5, y: 7.5 });
       heldMap._openPanel('travel');
-      assert.deepEqual([heldMap._panel, heldMap._panelState.notice], ['travel', null], `location type ${locationType}`);
+      assert.deepEqual([heldMap._panel, heldMap._carriageRefusal, heldMap._panelState.notice], ['travel', null, null], `location type ${locationType} taken`);
     }
+    for (const locationType of [LOCATION_TYPES.ReligionTemple, LOCATION_TYPES.DungeonKeep, LOCATION_TYPES.HomeFarms, LOCATION_TYPES.HomeWealthy]) {
+      heldMap._select({ summary: summaryOf(8, 7, locationType), name: 'Somewhere', x: 8.5, y: 7.5 });
+      heldMap._openPanel('travel');
+      assert.deepEqual([heldMap._panel, heldMap._carriageRefusal], [null, CARRIAGE_TEXT.townsOnly], `location type ${locationType} refused`);
+    }
+    // past the Bay a place is typed by the world's own summary (heldMap.js _pastBayTownAt), and the same rule holds
+    for (const [locationType, taken] of [[LOCATION_TYPES.TownVillage, true], [LOCATION_TYPES.DungeonRuin, false]]) {
+      heldMap._select({ coords: true, x: 8.5, y: 7.5, name: 'Past the Bay', pastBay: true, place: true, town: { locationType, capital: false, named: false } });
+      heldMap._openPanel('travel');
+      assert.equal(heldMap._carriageRefusal, taken ? null : CARRIAGE_TEXT.townsOnly, `past the Bay, location type ${locationType}`);
+    }
+    heldMap._select({ summary: summaryOf(8, 7, LOCATION_TYPES.TownCity), name: 'Somewhere', x: 8.5, y: 7.5 });
+    assert.equal(heldMap._carriageRefusal, null, 'a new pick takes the driver\'s words away');
     heldMap.portsFilter = true;
     assert.equal(heldMap._discovered(summaryOf(9, 5, LOCATION_TYPES.TownCity)), true, 'Travel Options\' ports filter hides nothing on a driver\'s map');
     assert.equal(heldMap._coordsAllowedHere(), false);

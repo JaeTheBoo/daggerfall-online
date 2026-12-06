@@ -1,10 +1,10 @@
 // @ts-check
-// CARRIAGE STOPS: a carriage, its horse and a driver outside every city gate. A walled city's gates are Daggerfall's
-// four gate blocks, WALLAA08 to WALLAA11, in whichever layout serves them: Daggerfall's own, or Beautiful Cities' gates
-// and its composites on them (`WALLAA08.FARMAA00`). The stop is a world-data layer laid onto every such file served,
-// and onto Daggerfall's own block where none is. Cities past the Bay and the capitals move the same stop to clear
-// ground at their own gates (world/townWalls.js gateFurniture, world/capitalCarriages.js). The stop is laid out in its
-// gate's frame: `along` the wall, positive to a traveller's right walking out, and `out`, positive away from town.
+// CARRIAGE STOPS: a coaching stand outside every city gate - the carriage, two horses and a driver. A walled city's
+// gates are four gate blocks, WALLAA08 to WALLAA11, in whichever layout serves them: Daggerfall's own, or Beautiful
+// Cities' gates and its composites on them (`WALLAA08.FARMAA00`). The stand is a world-data layer laid onto every such
+// file served, and onto Daggerfall's own block where none is. Cities past the Bay and the capitals move the same stand
+// to clear ground at their own gates (world/townWalls.js gateFurniture, world/capitalCarriages.js). It is laid out in
+// its gate's frame: `along` the wall, positive to a traveller's right walking out, and `out`, positive away from town.
 
 import { registerWorldDataLayer } from '../formats/worldData/worldDataReplacement.js';
 import { isWallCarrier } from './townShape.js';
@@ -23,20 +23,39 @@ export const GATE_FRAMES = Object.freeze({
   WALLAA11: Object.freeze({ at: Object.freeze([91.2, 38.4]), out: Object.freeze([-1, 0]) }),
 });
 
-/** Daggerfall's horse sprite (TEXTURE.201, its animals: records 0 and 1 are the horses). */
-export const STOP_HORSE_FLAT = Object.freeze({ archive: 201, record: 0 });
-/** The stop's three things on the road's left, [along, out] metres: the carriage facing out, its horse between the
- *  shafts (the wagon's own hitch, systems/horse/horseCartLaw.js), the driver beside the carriage on the road's side.
- *  Clear of every model and flat in all 60 gate files (test/world/carriagestops.test.js, with the game's files). */
+/** Daggerfall's sprites the stand is dressed with: its two horses (TEXTURE.201 records 0 and 1), three street fixtures
+ *  (TEXTURE.212: the arrow-board road sign, a hay pile, a water pump) and a lantern post (TEXTURE.210). */
+export const STOP_SPRITES = Object.freeze({
+  brownHorse: Object.freeze({ archive: 201, record: 0 }),
+  greyHorse: Object.freeze({ archive: 201, record: 1 }),
+  roadSign: Object.freeze({ archive: 212, record: 6 }),
+  hay: Object.freeze({ archive: 212, record: 1 }),
+  waterPump: Object.freeze({ archive: 212, record: 8 }),
+  lanternPost: Object.freeze({ archive: 210, record: 29 }),
+});
+/** The stand on the road's left, [along, out] metres from the gate: the carriage facing out with its horse between the
+ *  shafts (the wagon's own hitch, systems/horse/horseCartLaw.js) and the driver beside it on the road's side; the road
+ *  sign and a lantern by the road; beyond the carriage a second horse at the hay, and a pump. Clear of every model and
+ *  flat in all 60 gate files (test/world/carriagestops.test.js, with the game's files). */
 export const STOP_LAYOUT = Object.freeze({
   carriage: Object.freeze([-7.5, 9]),
   horse: Object.freeze([-7.5, 9 + HITCHED_HORSE_LOCAL_Z]),
   driver: Object.freeze([-5.4, 7.6]),
+  roadSign: Object.freeze([-4.2, 12.6]),
+  lanternPost: Object.freeze([-4.4, 6]),
+  hay: Object.freeze([-10.5, 10.4]),
+  secondHorse: Object.freeze([-10.7, 8.2]),
+  waterPump: Object.freeze([-10.3, 12.6]),
 });
 /** Beautiful Cities' two gate-and-tavern composites whose tavern or stable stands left of the road: the stop stands on
  *  the right there. */
 export const RIGHT_SIDE_GATE_FILES = Object.freeze(
   new Set(['WALLAA09.TVRNAS01.RMB.json', 'WALLAA10.TVRNAS00.RMB.json']),
+);
+/** Beautiful Cities' gate-and-tavern composites whose tavern, stable or lantern stands close behind the stand: there it
+ *  is compact - the carriage, its horse, the driver, the road sign and the lantern, without the hay, horse and pump. */
+export const COMPACT_GATE_FILES = Object.freeze(
+  new Set(['WALLAA08.TVRNBS01.RMB.json', 'WALLAA09.TVRNAS01.RMB.json', 'WALLAA09.TVRNBS01.RMB.json']),
 );
 
 /** The carriage record's height: model 41214's wheels reach 0.86 m under its origin, so its origin stands that far
@@ -59,9 +78,10 @@ function recordCoordinates(frame, pointInFrame, sideSign) {
 /**
  * The stop's records for gate block `gateName` ('WALLAA08' or 'WALLAA08.RMB'), in the block's own coordinates and
  * DFU's world-data shape: `{ Misc3dObjectRecords, MiscFlatObjectRecords }`, or null for a name that is no gate.
- * @param {string} gateName @param {{ rightSide?: boolean }} [options]
+ * `rightSide` mirrors the stand to the road's right; `compact` leaves out the hay, the second horse and the pump.
+ * @param {string} gateName @param {{ rightSide?: boolean, compact?: boolean }} [options]
  */
-export function stopRecords(gateName, { rightSide = false } = {}) {
+export function stopRecords(gateName, { rightSide = false, compact = false } = {}) {
   const gate = String(gateName ?? '')
     .toUpperCase()
     .replace(/\.RMB$/, '');
@@ -100,8 +120,17 @@ export function stopRecords(gateName, { rightSide = false } = {}) {
       },
     ],
     MiscFlatObjectRecords: [
-      flatRecord(STOP_LAYOUT.horse, STOP_HORSE_FLAT),
+      flatRecord(STOP_LAYOUT.horse, STOP_SPRITES.brownHorse),
       flatRecord(STOP_LAYOUT.driver, CARRIAGE_DRIVER_FLAT, CARRIAGE_DRIVERS_FACTION_ID),
+      flatRecord(STOP_LAYOUT.roadSign, STOP_SPRITES.roadSign),
+      flatRecord(STOP_LAYOUT.lanternPost, STOP_SPRITES.lanternPost),
+      ...(compact
+        ? []
+        : [
+            flatRecord(STOP_LAYOUT.hay, STOP_SPRITES.hay),
+            flatRecord(STOP_LAYOUT.secondHorse, STOP_SPRITES.greyHorse),
+            flatRecord(STOP_LAYOUT.waterPump, STOP_SPRITES.waterPump),
+          ]),
     ],
   };
 }
@@ -142,7 +171,10 @@ export function installCarriageStops() {
     apply: (/** @type {any} */ json, /** @type {string} */ fileName) =>
       layGateRecords(
         json,
-        stopRecords(CARRIAGE_GATE_FILE.exec(fileName)?.[1] ?? '', { rightSide: RIGHT_SIDE_GATE_FILES.has(fileName) }),
+        stopRecords(CARRIAGE_GATE_FILE.exec(fileName)?.[1] ?? '', {
+          rightSide: RIGHT_SIDE_GATE_FILES.has(fileName),
+          compact: COMPACT_GATE_FILES.has(fileName),
+        }),
       ),
   });
 }

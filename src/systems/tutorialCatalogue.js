@@ -272,7 +272,7 @@ export const TUTORIALS = Object.freeze([
   page({
     id: 'carriages', group: 'travel', title: 'Carriages', trigger: 'When you first hire a carriage.',
     body: [
-      'Carriage drivers wait outside every city gate. Speak with one to ride anywhere on the map. The fare goes by distance and pays for the inns on the way.',
+      'Carriage drivers wait outside every city gate. Speak with one to ride to any town, village or tavern. The fare goes by distance and pays for the inns on the way.',
     ],
   }),
   page({

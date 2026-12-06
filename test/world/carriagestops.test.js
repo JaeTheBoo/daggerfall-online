@@ -9,7 +9,7 @@ import zlib from 'node:zlib';
 
 import {
   stopRecords, carriageRecordsOf, hasCarriageGate, layGateRecords, installCarriageStops, GATE_FRAMES, STOP_LAYOUT,
-  STOP_HORSE_FLAT, RIGHT_SIDE_GATE_FILES, CARRIAGE_GATE_FILE,
+  STOP_SPRITES, RIGHT_SIDE_GATE_FILES, COMPACT_GATE_FILES, CARRIAGE_GATE_FILE,
 } from '../../src/world/carriageStops.js';
 import { CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVER_FLAT } from '../../src/systems/travel/carriageDriver.js';
 import { WAGON_MODEL_ID, HITCHED_HORSE_LOCAL_Z } from '../../src/systems/horse/horseCartLaw.js';
@@ -52,9 +52,13 @@ test('carriage stop: at each gate a carriage facing out of town, its horse betwe
     const headingRadians = (-carriage.YRotation * Math.PI) / 1024;
     assertClose([Math.sin(headingRadians), Math.cos(headingRadians)], GATE_FRAMES[gate].out, `${gate} facing`);
     assert.ok(Math.abs(STOP_LAYOUT.horse[1] - STOP_LAYOUT.carriage[1] - HITCHED_HORSE_LOCAL_Z) < 1e-9, 'the horse stands at the wagon\'s own hitch');
-    assert.deepEqual([horse.TextureArchive, horse.TextureRecord, horse.FactionID], [STOP_HORSE_FLAT.archive, STOP_HORSE_FLAT.record, 0]);
+    assert.deepEqual([horse.TextureArchive, horse.TextureRecord, horse.FactionID], [STOP_SPRITES.brownHorse.archive, STOP_SPRITES.brownHorse.record, 0]);
     assert.deepEqual([driver.TextureArchive, driver.TextureRecord, driver.FactionID], [CARRIAGE_DRIVER_FLAT.archive, CARRIAGE_DRIVER_FLAT.record, CARRIAGE_DRIVERS_FACTION_ID]);
     assert.ok(inFrame(gate, carriage)[0] < 0 && inFrame(gate, driver)[0] < 0, `${gate}: on the road's left`);
+    // the stand's dressing: the road sign, the lantern, the hay, the second horse and the pump, each a sprite on the left
+    const dressing = records.MiscFlatObjectRecords.slice(2);
+    assert.deepEqual(dressing.map((flat) => `${flat.TextureArchive}.${flat.TextureRecord}`), ['roadSign', 'lanternPost', 'hay', 'greyHorse', 'waterPump'].map((name) => `${STOP_SPRITES[name].archive}.${STOP_SPRITES[name].record}`));
+    for (const flat of dressing) assert.ok(inFrame(gate, flat)[0] < 0 && flat.FactionID === 0, `${gate}: dressing on the road's left, nobody to talk to`);
   }
   assert.equal(stopRecords('WALLAA08.RMB').Misc3dObjectRecords[0].XPos, stopRecords('wallaa08').Misc3dObjectRecords[0].XPos, 'a block\'s name or the gate\'s, any case');
   assert.equal(stopRecords('FARMAA00'), null, 'no gate, no stop');
@@ -70,6 +74,10 @@ test('carriage stop: on the right it is the left\'s mirror, and a city past the 
   }
   assert.equal(carriageRecordsOf('TEMPAA00.RMB'), null);
   for (const name of RIGHT_SIDE_GATE_FILES) assert.match(name, CARRIAGE_GATE_FILE);
+  for (const name of COMPACT_GATE_FILES) assert.match(name, CARRIAGE_GATE_FILE);
+  const compact = stopRecords('WALLAA10', { compact: true }).MiscFlatObjectRecords, full = stopRecords('WALLAA10').MiscFlatObjectRecords;
+  assert.deepEqual(compact, full.slice(0, compact.length), 'a compact stand is the full one without its back dressing');
+  assert.equal(full.length - compact.length, 3, 'the hay, the second horse and the pump');
 });
 
 test('carriage stop: a town stands one where a block of its grid is a gate block, Beautiful Cities\' composites included', () => {
@@ -85,7 +93,7 @@ test('carriage stop: laid onto a served file as a new document - the served one 
   const laid = layGateRecords(served, stopRecords('WALLAA09'));
   assert.equal(served.RmbBlock.Misc3dObjectRecords.length, 1);
   assert.deepEqual(laid.RmbBlock.Misc3dObjectRecords.map((record) => record.ModelIdNum), [446, WAGON_MODEL_ID]);
-  assert.equal(laid.RmbBlock.MiscFlatObjectRecords.length, 2);
+  assert.equal(laid.RmbBlock.MiscFlatObjectRecords.length, stopRecords('WALLAA09').MiscFlatObjectRecords.length);
   assert.equal(layGateRecords(served, null), served);
   assert.equal(layGateRecords({ Name: 'x' }, stopRecords('WALLAA09')).Name, 'x');
 });
@@ -109,7 +117,9 @@ test('carriage stop: Daggerfall\'s own gate block carries it whatever Replace Ga
     assert.ok(block, `door ${open ? 'open' : 'closed'}: the gate block is served`);
     const classic = tinyRmb(5, 'WALLAA08.RMB').rmbBlock;
     assert.deepEqual(block.rmbBlock.misc3dObjectRecords.map((record) => record.modelIdNum), [...classic.misc3dObjectRecords.map((record) => record.modelIdNum), WAGON_MODEL_ID]);
-    assert.deepEqual(block.rmbBlock.miscFlatObjectRecords.slice(-2).map((record) => record.factionID), [0, CARRIAGE_DRIVERS_FACTION_ID]);
+    const stand = stopRecords('WALLAA08').MiscFlatObjectRecords;
+    assert.deepEqual(block.rmbBlock.miscFlatObjectRecords.slice(-stand.length).map((record) => record.factionID), stand.map((record) => record.FactionID), 'the stand\'s sprites after the block\'s own, its driver among them');
+    assert.ok(stand.some((record) => record.FactionID === CARRIAGE_DRIVERS_FACTION_ID));
     assert.equal(block.rmbBlock.subRecords.length, classic.subRecords.length, 'the block\'s own buildings stand as they were');
     assert.equal(getDFBlockReplacementData(5, 'WALLAA08.RMB'), block, 'built once');
     assert.equal(getDFBlockReplacementData(6, 'FARMAA00.RMB'), null, 'a block no layer matches is Daggerfall\'s, unserved');
@@ -198,16 +208,19 @@ test('carriage stop with ARENA2: clear of every model and flat in all 60 gate fi
   for (const name of pack.names()) if (CARRIAGE_GATE_FILE.test(name)) files.push({ name, json: pack.rebuild(name, maps) });
   assert.equal(files.length, 60);
   // each thing's clearance: the carriage's as the gates' other things keep (world/townWalls.js GATE_CLEAR), a sprite's less
-  const clearance = { carriage: 2.4, horse: 0.8, driver: 0.8 };
+  const clearance = { model: 2.4, sprite: 0.8 };
   const blocked = [];
   for (const { name, json } of files) {
     const gate = CARRIAGE_GATE_FILE.exec(name)[1];
     const ground = groundOf(blockFromJson(json, 0, name.replace(/\.json$/, '')), arch);
-    const records = stopRecords(gate, { rightSide: RIGHT_SIDE_GATE_FILES.has(name) });
-    const stopThings = { carriage: records.Misc3dObjectRecords[0], horse: records.MiscFlatObjectRecords[0], driver: records.MiscFlatObjectRecords[1] };
-    for (const [thing, record] of Object.entries(stopThings)) {
+    const records = stopRecords(gate, { rightSide: RIGHT_SIDE_GATE_FILES.has(name), compact: COMPACT_GATE_FILES.has(name) });
+    const stopThings = [
+      ...records.Misc3dObjectRecords.map((record) => ({ thing: `model ${record.ModelIdNum}`, record, reach: clearance.model })),
+      ...records.MiscFlatObjectRecords.map((record) => ({ thing: `sprite ${record.TextureArchive}.${record.TextureRecord}`, record, reach: clearance.sprite })),
+    ];
+    for (const { thing, record, reach } of stopThings) {
       const [x, z] = recordToBlockMetres(record);
-      for (const piece of ground) if (polygonWithin(x, z, piece.points, clearance[thing])) blocked.push(`${name} ${thing}: ${piece.what}`);
+      for (const piece of ground) if (polygonWithin(x, z, piece.points, reach)) blocked.push(`${name} ${thing}: ${piece.what}`);
     }
   }
   assert.deepEqual([...new Set(blocked)], []);

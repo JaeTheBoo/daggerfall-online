@@ -1,6 +1,6 @@
 // A carriage driver's map on the classic window (src/ui/travel/travelMapWindow.js): the five-texel page with the roads
-// drawn, cities large and villages small; a pick of any kind of place opens the driver's popup at once, new each time
-// and never the remembered toggles; and the player's own map stays DFU's window.
+// drawn, cities large and villages small; a pick of a town opens the driver's popup at once, new each time and never
+// the remembered toggles, and a pick of any other place his words over the map; the player's own map stays DFU's.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
@@ -11,7 +11,7 @@ import { REGION_NAMES, LOCATION_TYPES, CLIMATES, getMapPixelID } from '../../src
 import { MAP_WIDTH, MAP_HEIGHT } from '../../src/formats/woodsFile.js';
 import { resetTravelMapState, setTravelMapPopUpState, travelMapPopUpState } from '../../src/systems/travel/travelMapState.js';
 import { restoreDiscovery } from '../../src/systems/discovery.js';
-import { carriageFare } from '../../src/systems/travel/carriages.js';
+import { carriageFare, CARRIAGE_TEXT } from '../../src/systems/travel/carriages.js';
 
 const DAGGERFALL = 17;
 const ORIGIN = OFFSET_LOOKUP['FMAP0I17.IMG'];
@@ -69,12 +69,12 @@ test('carriage classic map: a driver\'s map is the five-texel page - the city la
   } finally { _setTravelMapArtForTests(null); restoreDiscovery(null); }
 });
 
-test('carriage classic map: any place opens the driver\'s popup - a keep too - with the carriage\'s toggles, never the remembered ones, and nothing of it remembered', () => {
+test('carriage classic map: a town opens the driver\'s popup with the carriage\'s toggles, never the remembered ones, and nothing of it remembered; a keep is refused in his words', () => {
   restoreDiscovery(null); mountArt();
   try {
     const driver = new TravelMapWindow(world({ carriage: true }));
     setTravelMapPopUpState({ speedCautious: false, travelShip: true, sleepModeInn: false });
-    for (const placeIndex of [2, 1, 0]) {
+    for (const placeIndex of [1, 0]) {
       driver.popUp = null;
       driver.locationSummary = summary(placeIndex);
       driver._createPopUpWindow();
@@ -82,8 +82,15 @@ test('carriage classic map: any place opens the driver\'s popup - a keep too - w
       assert.equal(driver.popUp?.carriage, true);
       assert.deepEqual([driver.popUp.speedCautious, driver.popUp.travelShip, driver.popUp.sleepModeInn], [true, false, true]);
     }
-    const [x, y] = [PLACES[2][1].longitude / 128, 499 - PLACES[2][1].latitude / 128];
+    driver.popUp = null;
     driver.locationSummary = summary(2);
+    driver._createPopUpWindow();
+    assert.deepEqual([driver.top, driver.popUp], ['carriageRefusal', null], 'a keep: the driver\'s words, and no popup');
+    driver.input('KeyX');
+    assert.equal(driver.top, null, 'a key closes his words, as the not-found box closes');
+    assert.match(CARRIAGE_TEXT.townsOnly, /towns/);
+    const [x, y] = [PLACES[1][1].longitude / 128, 499 - PLACES[1][1].latitude / 128];
+    driver.locationSummary = summary(1);
     driver.popUp = null;
     driver._createPopUpWindow();
     assert.equal(driver.popUp.trip.totalCost, carriageFare({ x: 50, y: 120 }, { x, y }), 'the fare by distance');

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { HeldMapWindow } from '../../src/ui/heldMap.js';
 import { CLIMATES, LOCATION_TYPES as T } from '../../src/formats/mapsFile.js';
 import { resetTravelMapState } from '../../src/systems/travel/travelMapState.js';
-import { carriageFare } from '../../src/systems/travel/carriages.js';
+import { carriageFare, CARRIAGE_TEXT } from '../../src/systems/travel/carriages.js';
 import { calculateTravelTime } from '../../src/systems/travel/travel.js';
 import { isPlayerControlledTravel } from '../../src/ui/travel/travelPopUp.js';
 import { createMapPlaces } from '../../src/scenes/mapPlacesHost.js';
@@ -163,7 +163,7 @@ test('TRAVEL-EVERYWHERE a quest\'s place past the Bay is a place by its naming, 
   });
 });
 
-test('TRAVEL-EVERYWHERE a carriage driver\'s map: any place past the Bay is the driver\'s - a village, a temple, a capital from the Bay or from another capital - billed by distance; Begin is a driver\'s ride to its pixel (mutants: the driver kept in the Bay; the commit not a driver\'s)', () => {
+test('TRAVEL-EVERYWHERE a carriage driver\'s map: a town past the Bay is the driver\'s - a village, a capital from the Bay or from another capital - billed by distance, and a temple refused in his words; Begin is a driver\'s ride to its pixel (mutants: the driver kept in the Bay; the commit not a driver\'s)', () => {
   resetTravelMapState();
   withDocument(() => {
     standPlaces();
@@ -179,7 +179,7 @@ test('TRAVEL-EVERYWHERE a carriage driver\'s map: any place past the Bay is the 
 
     const temple = mkWin({ carriage: true });
     pressAt(temple.win, markPress(TEMPLE));
-    assert.deepEqual([temple.win._selected?.place, temple.win._panel], [true, 'travel'], 'a temple: any kind of place');
+    assert.deepEqual([temple.win._selected?.place, temple.win._panel, temple.win._carriageRefusal], [true, null, CARRIAGE_TEXT.townsOnly], 'a temple: the driver goes to towns and taverns alone');
 
     const { a: firstCapital, b: secondCapital } = capitals();
     const capitalRow = (capital, location) => ({ mapId: capital.mapId, name: capital.name, px: capital.pixel.x, py: capital.pixel.y, type: T.TownCity, region: SKYRIM, location, w: 5, h: 5 });
