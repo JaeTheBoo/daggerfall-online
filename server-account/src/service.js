@@ -935,6 +935,7 @@ export const ROUTES = new Set([
   '/v1/staff/marks/remove',
   // a character moved to another account, shown first, then made with `confirm` (staffCharacterTransfer.js)
   '/v1/staff/character/transfer',
+  '/v1/staff/aurum/give',
   // STAFF-PANEL4-CENSUS: the item and gold census (a kind found, its count and holders, its jumps) and the contested pieces
   // (the list, one piece's trail, a trail check recorded) - Admin only (staffCensus.js)
   '/v1/staff/census/find',

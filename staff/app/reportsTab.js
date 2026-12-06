@@ -60,7 +60,7 @@ export function createReportsTab({ staff, setStatus, toast = () => null, now = (
   const lostSlot = h('div');
   const listRows = h('div', { class: 'items' });
   let nextPage = null;
-  const moreButton = h('button', { class: 'btn', type: 'button', hidden: true, onclick: () => loadList({ reset: false }) }, 'More');
+  const moreButton = h('button', { class: 'btn', type: 'button', hidden: true, hint: 'Lists more reports.', onclick: () => loadList({ reset: false }) }, 'More');
   const listCard = card('Reports', [headWords, h('span', { class: 'spans' }, ...sortButtons)], lostSlot, listRows, moreButton);
 
   /** Reads the cases: the first page again, or the next one. A poll keeps no idle session alive. */
@@ -140,7 +140,7 @@ export function createReportsTab({ staff, setStatus, toast = () => null, now = (
     );
   }
 
-  const backButton = () => h('button', { class: 'btn', type: 'button', onclick: () => { showList(); loadList(); } }, 'Back to reports');
+  const backButton = () => h('button', { class: 'btn', type: 'button', hint: 'Shows the reports again.', onclick: () => { showList(); loadList(); } }, 'Back to reports');
 
   function caseCard(caseView, claim) {
     const fact = (term, ...value) => [h('dt', { text: term }), h('dd', null, ...value)];
@@ -200,7 +200,7 @@ export function createReportsTab({ staff, setStatus, toast = () => null, now = (
     const form = h('form', { class: 'actform' },
       ...fields.map((field) => h('label', null, field.label, ' ', field.input)),
       confirm,
-      h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel'),
+      h('button', { class: 'btn', type: 'button', hint: 'Closes this form. Nothing is sent.', onclick: () => fill(slot) }, 'Cancel'),
     );
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -248,10 +248,10 @@ export function createReportsTab({ staff, setStatus, toast = () => null, now = (
     const name = caseView.name || target;
     const ids = { target, case: caseView.id };
     const claimButton = claim?.mine
-      ? h('button', { class: 'btn', type: 'button', onclick: async () => acted(await staff.call('/v1/staff/release', ids), 'release', which, name) }, 'Let go')
-      : h('button', { class: 'btn', type: 'button', onclick: async () => acted(await staff.call('/v1/staff/claim', ids), 'claim', which, name) }, claim ? 'Take over' : 'Claim');
+      ? h('button', { class: 'btn', type: 'button', hint: 'Gives the case back, so another member can take it.', onclick: async () => acted(await staff.call('/v1/staff/release', ids), 'release', which, name) }, 'Let go')
+      : h('button', { class: 'btn', type: 'button', hint: claim ? 'Takes the case from the member who holds it.' : 'Makes the case yours, so other members leave it to you.', onclick: async () => acted(await staff.call('/v1/staff/claim', ids), 'claim', which, name) }, claim ? 'Take over' : 'Claim');
     const mute = h('button', {
-      class: 'btn', type: 'button',
+      class: 'btn', type: 'button', hint: 'Stops the account speaking in chat for a time, and closes the case. It counts as a strike.',
       onclick: () => {
         const { minutes, picked } = muteChoices(record);
         openForm(slot, [choiceField('For', minutes.map((length) => ({ key: length, words: muteLengthWords(length) })), picked), reasonField()], `Mute ${name}`,
@@ -259,12 +259,12 @@ export function createReportsTab({ staff, setStatus, toast = () => null, now = (
       },
     }, 'Mute');
     const ban = h('button', {
-      class: 'btn danger', type: 'button',
+      class: 'btn danger', type: 'button', hint: 'Shuts the account out of the game for a time, or for good, and closes the case.',
       onclick: () => openForm(slot, [choiceField('For', BAN_DAYS.map((days) => ({ key: days, words: days === 0 ? 'for good' : countWords(days, 'day') })), BAN_DAYS[0]), reasonField()], `Ban ${name}`,
         async (values) => acted(await staff.call('/v1/staff/ban', { ...ids, click: clickId(randomBytes()), days: Number(values.For), reason: values.Reason || undefined }), 'ban', which, name)),
     }, 'Ban');
     const dismiss = h('button', {
-      class: 'btn', type: 'button',
+      class: 'btn', type: 'button', hint: 'Closes the case with no act on the account.',
       onclick: () => openForm(slot, [], `Dismiss the case on ${name}`, async () => acted(await staff.call('/v1/staff/dismiss', ids), 'dismiss', which, name)),
     }, 'Dismiss');
     return card(

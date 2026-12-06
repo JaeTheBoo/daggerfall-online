@@ -442,3 +442,16 @@ button { cursor: pointer; user-select: none; }
 .bestiary .framestrip canvas { height: 44px; width: auto; image-rendering: pixelated; }
 @media (max-width: 700px) { .bestiary .spritegrid { grid-template-columns: minmax(0, 1fr); } .bestiary .barrow { grid-template-columns: 6em minmax(0, 1fr) 3.6em 3.2em; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Folding: every card's header opens with a button that hides the rest of the card (folds.js). */
+.card > header > .fold { flex: none; width: 18px; height: 18px; margin: 0 -4px 0 -4px; padding: 0; border: 0; border-radius: 3px; background: none; color: var(--dim); line-height: 1; }
+.card > header > .fold::before { content: "\25BE"; display: inline-block; transition: transform 120ms; }
+.card > header > .fold:hover { color: var(--text); background: var(--card-2); }
+.card.folded > header > .fold::before { transform: rotate(-90deg); }
+.card > header > h2 { cursor: pointer; user-select: none; }
+.card.folded > header { border-bottom: 0; }
+.card.folded > :not(header) { display: none !important; }
+/* Hints: one line under a button saying what it does (hints.js). */
+.hint { position: fixed; z-index: 60; max-width: 280px; padding: 4px 8px; background: #05070a; border: 1px solid var(--faint); border-radius: 4px; color: var(--text); font-size: 12px; line-height: 1.35; pointer-events: none; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); }
+.hint[hidden] { display: none; }
+/* The Characters tab: how many are in play, beside the list's title. */
+.characters .card > header .inplay { color: var(--ok); font-weight: 600; }

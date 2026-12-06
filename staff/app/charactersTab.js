@@ -1,8 +1,9 @@
-// The Characters tab: the realm's characters in play now (the rest behind a toggle) under the watchlist and the struck
-// and banned accounts, and one character's page - a direct chat while they play, its record, its trends, the acts the
-// member can take on it and its account, the account's staff notes, and every piece it owns with Hold, Release and
-// Revoke. Each card, fact and act stands only where the member's grants name it (staffDoor.js `may`), so the page
-// never asks a door the service would refuse. The service checks each act and writes it in the staff audit log.
+// The Characters tab: World chat, then the realm's characters in play now (the rest behind a toggle) with how many play,
+// read again while the list is shown, then the watchlist and the struck and banned accounts; and one character's page
+// - a direct chat while they play, its record, its trends, the acts the member can take on it and its account, the
+// account's staff notes, and every piece it owns with Hold, Release and Revoke. Each card, fact and act stands only
+// where the member's grants name it (staffDoor.js `may`), so the page never asks a door the service would refuse. The
+// service checks each act and writes it in the staff audit log.
 import { signInLine } from './signInGate.js';
 import { h, fill } from './dom.js';
 import { placeWords } from './worldFrame.js';
@@ -13,7 +14,7 @@ import { RENAME_KINDS, RENAME_MAX, renameBody, moderationRefusalWords } from './
 import {
   MUTE_MINUTES, FREEZE_MINUTES, BAN_DAYS, TREND_DAYS, MESSAGE_MAX, TRAIL_FINDINGS, trailNeeded, actedWords, refusalWords, doorGate, GATE_WORDS, whenWords, countWords,
   wholeWords, standingWords, holdWords, clickId, characterLine, locationWords, characterActs, itemCardLines, trendGraphs, memberWords,
-  transferWords,
+  transferWords, ACT_HINTS, CHARACTERS_POLL_MS, inPlayWords, aurumAmountOk, aurumAskWords,
 } from './actionsModel.js';
 
 /** The words on each act's button. */
@@ -30,6 +31,7 @@ const ACT_WORDS = Object.freeze({
   unhold: 'Lift trade hold',
   gold: 'Remove gold',
   silver: 'Remove silver',
+  aurum: 'Give Aurum',
   rename: 'Rename',
   transfer: 'Transfer',
   watch: 'Watch',
@@ -44,9 +46,9 @@ const minuteWords = (minutes) => (minutes < 60 ? `${minutes} min` : minutes < 14
 
 /**
  * @param {{ staff: ReturnType<typeof import('./staffDoor.js').createStaffDoor>, setStatus: (words: string, warn?: boolean) => void,
- *   toast?: (words: string, options?: { warn?: boolean }) => unknown, now?: () => number }} deps
+ *   toast?: (words: string, options?: { warn?: boolean }) => unknown, now?: () => number, listPollMs?: number }} deps
  */
-export function createCharactersTab({ staff, setStatus, toast = () => null, now = () => Date.now() }) {
+export function createCharactersTab({ staff, setStatus, toast = () => null, now = () => Date.now(), listPollMs = CHARACTERS_POLL_MS }) {
   const el = h('div', { class: 'page characters' }, quiet('Opening your staff session.'));
   const may = (/** @type {string} */ grant) => staff.may(grant);
   // World chat at the top of both views: read while the tab is open, a red line said from it
@@ -86,7 +88,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
       ...before,
       ...fields.map((field) => h('label', null, field.label, ' ', field.input)),
       confirm,
-      h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel'),
+      h('button', { class: 'btn', type: 'button', hint: 'Closes this form. Nothing is sent.', onclick: () => fill(slot) }, 'Cancel'),
     );
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -128,44 +130,108 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
   const searchBox = h('input', { type: 'search', placeholder: 'A character or account name', maxlength: '32' });
   const inactiveToggle = h('input', { type: 'checkbox', onchange: () => loadList() });
   const listRows = h('div', { class: 'items' });
-  const moreButton = h('button', { class: 'btn', type: 'button', hidden: true, onclick: () => loadList(false) }, 'More');
-  const searchForm = h('form', { class: 'lookup' }, searchBox, h('button', { class: 'btn', type: 'submit' }, 'Search'));
+  const moreButton = h('button', { class: 'btn', type: 'button', hidden: true, hint: 'Lists the next characters below these.', onclick: () => loadList(false) }, 'More');
+  const searchButton = h('button', { class: 'btn', type: 'submit', hint: 'Lists every character with this name, in play or not, and every character of an account with this name.' }, 'Search');
+  const searchForm = h('form', { class: 'lookup' }, searchBox, searchButton);
   searchForm.addEventListener('submit', (event) => {
     event.preventDefault();
     loadList();
   });
-  const listCard = card('Characters', [h('label', { class: 'dim' }, inactiveToggle, ' Show inactive characters'), searchForm], listRows, moreButton);
+  const inPlayCount = h('span', { class: 'inplay', role: 'status' });
+  const listCard = card('Characters', [inPlayCount, h('label', { class: 'dim' }, inactiveToggle, ' Show inactive characters'), searchForm], listRows, moreButton);
   let nextPage = null;
+  // What the list shows: the search and the toggle as they were sent, not as a member is changing them. The poll
+  // asks the same again, so it never runs a search the member has not sent.
+  let listAsked = { query: '', inactive: false };
+  /** Counts each fresh read of the list, so an answer to an older one is dropped. */
+  let listAsk = 0;
+  let listBusy = false;
+  /** The pages shown. The poll draws the first page again only while it is the one shown, so More's pages stay. */
+  let pagesShown = 0;
+  /** The first page as drawn, so a poll that finds nothing new draws nothing. */
+  let listPrint = '';
+  let listTimer = 0;
 
+  const listBody = () => ({
+    inactive: listAsked.inactive,
+    ...(listAsked.query ? { q: listAsked.query } : {}),
+  });
+  const listPrintOf = (data) => JSON.stringify([(data.characters ?? []).map((row) => [row.id, characterLine(row)]), data.next ?? null, data.searched === true]);
+  const listLine = (row) => {
+    const line = characterLine(row);
+    return h('button', { class: 'item pick', type: 'button', onclick: () => showCharacter(row.id) }, h('b', { text: line.title }), h('span', { class: 'dim', text: line.facts }));
+  };
+  const showInPlay = (count) => {
+    inPlayCount.textContent = inPlayWords(count);
+  };
+
+  /** Draws the list's first page from an answer. */
+  function drawFirstPage(data) {
+    const found = data.characters ?? [];
+    const searched = data.searched === true;
+    const empty = searched ? 'No character or account has that name.' : listAsked.inactive ? 'No other character matches.' : 'No character is in play right now.';
+    fill(
+      listRows,
+      searched ? quiet('Every character the search names, in play or not.') : null,
+      found.length ? null : quiet(empty),
+      ...found.map(listLine),
+    );
+    listPrint = listPrintOf(data);
+    pagesShown = 1;
+    nextPage = data.next ?? null;
+    moreButton.hidden = !nextPage;
+  }
+
+  /** Reads the list: its first page afresh (`reset`), or the next page below the ones shown. */
   async function loadList(reset = true) {
+    const ask = reset ? ++listAsk : listAsk;
     if (reset) {
+      listAsked = { query: searchBox.value.trim(), inactive: inactiveToggle.checked };
       nextPage = null;
       fill(listRows, quiet('Loading.'));
     }
-    const answer = await staff.call('/v1/staff/characters', {
-      inactive: inactiveToggle.checked,
-      ...(searchBox.value.trim() ? { q: searchBox.value.trim() } : {}),
-      ...(!reset && nextPage ? { from: nextPage } : {}),
-    });
-    if (reset) fill(listRows);
+    listBusy = true;
+    const answer = await staff.call('/v1/staff/characters', { ...listBody(), ...(!reset && nextPage ? { from: nextPage } : {}) });
+    if (ask !== listAsk) return;
+    listBusy = false;
     if (!answer.ok) {
+      if (reset) {
+        // the next read that is answered draws the list over the refusal
+        fill(listRows);
+        listPrint = '';
+        pagesShown = 1;
+      }
       listRows.append(quiet(refusalWords(answer.error)));
       moreButton.hidden = true;
       return;
     }
-    const found = answer.data.characters ?? [];
-    const searched = answer.data?.searched === true;
-    if (reset && searched) listRows.append(quiet('Every character the search names, in play or not.'));
-    if (reset && !found.length) listRows.append(quiet(searched ? 'No character or account has that name.' : inactiveToggle.checked ? 'No other character matches.' : 'No character is in play right now.'));
-    for (const row of found) {
-      const line = characterLine(row);
-      listRows.append(
-        h('button', { class: 'item pick', type: 'button', onclick: () => showCharacter(row.id) }, h('b', { text: line.title }), h('span', { class: 'dim', text: line.facts })),
-      );
+    showInPlay(answer.data.inPlay);
+    if (reset) {
+      drawFirstPage(answer.data);
+      return;
     }
+    listRows.append(...(answer.data.characters ?? []).map(listLine));
+    pagesShown += 1;
     nextPage = answer.data.next ?? null;
     moreButton.hidden = !nextPage;
   }
+
+  /** The list read again as players come and go, sent as a poll so it never keeps an idle session alive. */
+  async function pollList() {
+    if (!opened || shownId || listBusy || !pagesShown) return;
+    const ask = listAsk;
+    const answer = await staff.call('/v1/staff/characters', { ...listBody(), poll: true });
+    if (ask !== listAsk || shownId || listBusy || !answer.ok) return;
+    showInPlay(answer.data.inPlay);
+    if (pagesShown === 1 && listPrintOf(answer.data) !== listPrint) drawFirstPage(answer.data);
+  }
+  const startListPoll = () => {
+    if (!listTimer) listTimer = setInterval(() => pollList(), listPollMs);
+  };
+  const stopListPoll = () => {
+    clearInterval(listTimer);
+    listTimer = 0;
+  };
 
   // ═══ ONE CHARACTER ═══
 
@@ -177,12 +243,19 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     directChat = null;
   }
 
+  /** Fills the tab under its notice and World chat, and puts the chat's reader back where they stood. */
+  function show(...below) {
+    fill(el, notice(), chat?.el ?? null, ...below);
+    chat?.pin();
+  }
+
   function showList() {
     shownId = null;
     stopDirectChat();
-    fill(el, notice(), chat?.el ?? null, watchlist?.el ?? null, struckBanned?.el ?? null, listCard);
+    show(listCard, watchlist?.el ?? null, struckBanned?.el ?? null);
     watchlist?.start();
     struckBanned?.load();
+    startListPoll();
   }
 
   /** A door's answer, or a refusal never asked of the service where the member's grants do not open the door. */
@@ -192,7 +265,8 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
   async function showCharacter(id, { quietly = false } = {}) {
     shownId = id;
     watchlist?.stop();
-    if (!quietly) fill(el, notice(), chat?.el ?? null, h('p', { class: 'quiet', text: 'Reading the character.' }));
+    stopListPoll();
+    if (!quietly) show(h('p', { class: 'quiet', text: 'Reading the character.' }));
     const [record, items, trends, watched] = await Promise.all([
       staff.call('/v1/staff/character', { id }),
       callIf('items', '/v1/staff/character/items', { id }),
@@ -201,7 +275,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     ]);
     if (shownId !== id) return;
     if (!record.ok) {
-      fill(el, notice(), chat?.el ?? null, backButton(), quiet(refusalWords(record.error)));
+      show(backButton(), quiet(refusalWords(record.error)));
       return;
     }
     const account = record.data.account;
@@ -228,10 +302,15 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
       may('items') ? itemsCard(id, items) : null,
       tip,
     );
-    fill(el, notice(), chat?.el ?? null, detailView);
+    show(detailView);
   }
 
-  const backButton = () => h('button', { class: 'btn', type: 'button', onclick: () => showList() }, 'Back to characters');
+  const backButton = () => h('button', { class: 'btn', type: 'button', hint: 'Shows the character list again.', onclick: () => backToList() }, 'Back to characters');
+  /** The list again, read at once: players came and went while the character was shown. */
+  function backToList() {
+    showList();
+    pollList();
+  }
 
   function factsCard(record) {
     const character = record.character;
@@ -272,7 +351,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
 
   function trendsCard(id, trends) {
     const dayButtons = TREND_DAYS.map((days) =>
-      h('button', { class: 'btn', type: 'button', 'aria-pressed': String(days === trendDays), onclick: () => { trendDays = days; showCharacter(id, { quietly: true }); } }, `${days} d`),
+      h('button', { class: 'btn', type: 'button', 'aria-pressed': String(days === trendDays), hint: `Shows the last ${countWords(days, 'day')}.`, onclick: () => { trendDays = days; showCharacter(id, { quietly: true }); } }, `${days} d`),
     );
     if (!trends.ok) return card('Trends', dayButtons, quiet(refusalWords(trends.error)));
     const window = { from: trends.data.from * 1000, to: now() };
@@ -287,7 +366,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     const rows = items.data.items.map((item) => {
       const slot = h('div');
       const hold = h('button', {
-        class: 'btn', type: 'button',
+        class: 'btn', type: 'button', hint: 'Takes the piece from the character and keeps it, until Release gives it back.',
         onclick: () => {
           const note = textField('Note', 'Why it is held');
           openForm(slot, [note], `Hold ${item.name}`, async (values) =>
@@ -295,7 +374,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
           );
         },
       }, 'Hold');
-      const revoke = h('button', { class: 'btn danger', type: 'button', onclick: () => revokeForm(id, item, seq, slot) }, 'Revoke');
+      const revoke = h('button', { class: 'btn danger', type: 'button', hint: 'Removes the piece for good. You see what it is worth first.', onclick: () => revokeForm(id, item, seq, slot) }, 'Revoke');
       const facts = [item.where, item.slot != null ? 'equipped' : null, item.count > 1 ? `x${wholeWords(item.count)}` : null, `${wholeWords(item.worth)} gold`, item.locked ? 'marked a copy' : null]
         .filter(Boolean).join(' · ');
       const row = h('div', { class: 'item' }, h('div', { class: 'line' }, h('b', { text: item.name ?? 'A nameless piece' }), h('span', { class: 'dim', text: facts }), h('span', { class: 'acts' }, hold, revoke)), slot);
@@ -306,7 +385,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     const heldRows = items.data.held.map((held) => {
       const slot = h('div');
       const release = h('button', {
-        class: 'btn', type: 'button',
+        class: 'btn', type: 'button', hint: 'Gives the held piece back to the character, unequipped.',
         onclick: () => {
           const note = textField('Note', 'Why it comes back');
           openForm(slot, [note], `Release ${held.name}`, async (values) =>
@@ -426,11 +505,24 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
         transferForm(id, look.data, slot);
         return false;
       }, [h('p', { class: 'dim', text: 'Moves the character with its homes, goods and history. Silver stays with its account.' })]),
+      aurum: () => openForm(slot, [numberField('Aurum')], 'Look', async (values) => {
+        if (!aurumAmountOk(values.Aurum)) {
+          setStatus(refusalWords('bad-amount'), true);
+          return false;
+        }
+        const look = await staff.call('/v1/staff/aurum/give', { target, amount: values.Aurum });
+        if (!look.ok) {
+          setStatus(moderationRefusalWords(look.error), true);
+          return false;
+        }
+        aurumForm(target, look.data, slot);
+        return false;
+      }, [h('p', { class: 'dim', text: `To ${record.account.name}'s account, shared by its characters. You confirm the amount next.` })]),
       watch: async () => acted(await staff.call('/v1/staff/watch/add', { target }), `${record.account.name} is on your watchlist.`),
       unwatch: async () => acted(await staff.call('/v1/staff/watch/remove', { target }), `${record.account.name} is off your watchlist.`),
     };
     const buttons = characterActs(record, nowSeconds(), { watched: watching, may }).map((act) =>
-      h('button', { class: `btn${HEAVY_ACTS.has(act) ? ' danger' : ''}`, type: 'button', onclick: () => forms[act]() }, ACT_WORDS[act]),
+      h('button', { class: `btn${HEAVY_ACTS.has(act) ? ' danger' : ''}`, type: 'button', hint: ACT_HINTS[act], onclick: () => forms[act]() }, ACT_WORDS[act]),
     );
     if (!buttons.length) return null;
     return card('Actions', [h('span', { class: 'dim', text: 'Each one is checked by the service and written in the audit log.' })], h('div', { class: 'acts' }, ...buttons), slot);
@@ -443,7 +535,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     if (preview.character?.playing) said.push(h('p', { class: 'warning', text: 'In play now: the transfer ends their session.' }));
     if (preview.refusals?.length) {
       const reasons = preview.refusals.map((word) => h('p', { class: 'warning', text: moderationRefusalWords(word) }));
-      fill(slot, ...said, ...reasons, h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Close'));
+      fill(slot, ...said, ...reasons, h('button', { class: 'btn', type: 'button', hint: 'Closes this. Nothing moves.', onclick: () => fill(slot) }, 'Close'));
       return;
     }
     openForm(slot, [textField('Note', 'Why it moves')], `Transfer to ${preview.to.name}`, async (values) => {
@@ -456,15 +548,36 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     }, said);
   }
 
+  /** Give Aurum's second step: the amount and the balances the service read, a warning, then Give with a note. */
+  function aurumForm(target, preview, slot) {
+    const words = aurumAskWords(preview);
+    const name = preview.account?.name ?? 'The account';
+    // one id for this question, so a press sent twice gives once
+    const click = clickId(randomBytes());
+    const said = [h('p', { text: words.ask }), h('p', { class: 'dim', text: words.balance }), h('p', { class: 'warning', role: 'alert', text: words.warning })];
+    openForm(slot, [textField('Note', 'Why it is given')], `Give ${wholeWords(preview.amount)} Aurum`, async (values) => {
+      if (!values.Note) {
+        setStatus(refusalWords('staff-note'), true);
+        return false;
+      }
+      const answer = await staff.call('/v1/staff/aurum/give', { target, amount: preview.amount, note: values.Note, click, confirm: true });
+      const given = answer.data?.again
+        ? `That gift was given already. ${name} holds ${wholeWords(answer.data?.balance)} Aurum.`
+        : `Gave ${wholeWords(answer.data?.given)} Aurum to ${name}. It holds ${wholeWords(answer.data?.balance)} now.`;
+      return acted(answer, given);
+    }, said);
+  }
+
   // ═══ THE TAB ═══
 
   function notice() {
     const who = staff.who();
     const signOut = h('button', {
-      class: 'btn', type: 'button',
+      class: 'btn', type: 'button', hint: 'Ends your staff session. Every staff tab asks you to sign in again.',
       onclick: async () => {
         await staff.signOut();
         chat?.stop();
+        stopListPoll();
         opened = false;
         fill(el, h('p', { class: 'gate-line', role: 'status', text: 'Signed out of staff. Open this tab again to sign back in.' }));
       },
@@ -483,7 +596,11 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     if (opened) {
       chat?.start();
       if (shownId) directChat?.start();
-      else watchlist?.start();
+      else {
+        watchlist?.start();
+        startListPoll();
+        pollList();
+      }
       return;
     }
     const door = await staff.open();
@@ -508,6 +625,7 @@ export function createCharactersTab({ staff, setStatus, toast = () => null, now 
     stop() {
       chat?.stop();
       watchlist?.stop();
+      stopListPoll();
       stopDirectChat();
     },
   };

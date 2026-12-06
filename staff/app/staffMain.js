@@ -18,6 +18,9 @@ import { signInLine } from './signInGate.js';
 import { actionsMockAnswer } from './actionsMock.js';
 import { createToaster } from './toast.js';
 import { arena2Button } from './arena2Pick.js';
+import { createMetricsOffTab } from './metricsOff.js';
+import { wireHints } from './hints.js';
+import { wireFolds } from './folds.js';
 
 /** The tabs, in order. A tab is a name, a maker and the grant that shows it, which is its own key; another staff tool
  *  is one more row here and one more grant in src/net/staffGrants.js. */
@@ -98,13 +101,17 @@ async function boot() {
     return;
   }
   let tabs = TABS.filter((tab) => staff.may(tab.key));
+  let metricsOff = false;
   if (staff.may('metrics')) {
     const gate = gateOf(await data.get('/v1/metrics/now'));
     if (gate !== 'open' && !STAFF_TABS_STILL_OPEN.has(gate)) {
       shut(gate);
       return;
     }
-    if (gate !== 'open') tabs = tabs.filter((tab) => tab.key !== 'metrics');
+    // a service that keeps no metrics keeps the tab, which says why it is empty and where it is turned on
+    metricsOff = gate === 'none';
+    if (metricsOff) tabs = tabs.map((tab) => (tab.key === 'metrics' ? { ...tab, make: createMetricsOffTab } : tab));
+    else if (gate !== 'open') tabs = tabs.filter((tab) => tab.key !== 'metrics');
   }
   if (!tabs.length) {
     shut('no-tabs');
@@ -123,7 +130,7 @@ async function boot() {
   function select(key) {
     const tab = tabs.find((t) => t.key === key) ?? tabs[0];
     live?.stop?.();
-    if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, staff, onGate: shut, setStatus, toast: toaster.show }));
+    if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, staff, onGate: shut, setStatus, toast: toaster.show, openTab: select }));
     live = made.get(tab.key);
     for (const [k, b] of buttons) b.setAttribute('aria-selected', String(k === tab.key));
     fill(view, live.el);
@@ -142,12 +149,15 @@ async function boot() {
       status,
       // every tab reads the kept files when it opens, so the page loads again to read the new ones
       arena2Button({ words: 'Set ARENA2 folder', onKept: () => globalThis.location.reload(), say: (words) => setStatus(words, true) }),
-      h('button', { class: 'btn', type: 'button', onclick: () => live?.refresh?.() }, 'Refresh'),
+      h('button', { class: 'btn', type: 'button', hint: 'Reads this tab again from the service.', onclick: () => live?.refresh?.() }, 'Refresh'),
     ),
     view,
     toaster.el,
   );
-  select(tabs[0].key);
+  wireHints(root);
+  wireFolds(root, { storage });
+  // with no metrics kept, the page opens on the next tab; the Metrics tab still says why
+  select((metricsOff ? tabs.find((tab) => tab.key !== 'metrics') : null)?.key ?? tabs[0].key);
 }
 
 boot();
