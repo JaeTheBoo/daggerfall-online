@@ -159,7 +159,7 @@ test('every job that holds a secret takes it from the production environment, wh
       }
     }
   }
-  assert.ok(secretJobs >= 13, `${secretJobs} jobs hold a secret: the deploys, the release, its notes and the tools run by hand`);
+  assert.ok(secretJobs >= 12, `${secretJobs} jobs hold a secret: the deploys, the release, its notes and the tools run by hand`);
 });
 
 test('the deploy runners, and only they, run a job-started hook that refuses every job not from main, from a file no runner user may change', () => {

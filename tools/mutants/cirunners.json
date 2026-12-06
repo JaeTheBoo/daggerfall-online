@@ -108,5 +108,56 @@
       "test/tooling/cirunners.test.js"
     ],
     "why": "the release version job calling a node the box does not have"
+  },
+  {
+    "name": "CI-RUNNERS-secret-outside-environment",
+    "file": ".github/workflows/deploy.yml",
+    "old": "    environment: production\n    timeout-minutes: 360\n",
+    "new": "    timeout-minutes: 360\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "live's deploy key read from a repository secret, which a workflow on any branch can read"
+  },
+  {
+    "name": "CI-RUNNERS-anyone-runs-an-operation",
+    "file": ".github/workflows/guild-grant.yml",
+    "old": "    if: github.triggering_actor == github.repository_owner\n",
+    "new": "",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "any collaborator minting a guild's gold on live"
+  },
+  {
+    "name": "CI-RUNNERS-hook-takes-any-branch",
+    "file": "infra/ci/deploy-job-started.sh",
+    "old": "if [ \"${GITHUB_REF:-}\" != refs/heads/main ]; then\n",
+    "new": "if [ -z \"${GITHUB_REF:-}\" ]; then\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "a branch's workflow leaving a planted file on a deploy runner"
+  },
+  {
+    "name": "CI-RUNNERS-deploy-runner-without-hook",
+    "file": "infra/ci/ci-box.sh",
+    "old": "\"$memory_limit_mb\" \"$deploy_job_hook\"\n",
+    "new": "\"$memory_limit_mb\" \"\"\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the deploy runners set up with no hook, taking any branch's job"
+  },
+  {
+    "name": "CI-RUNNERS-pushed-tag-releases",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "on:\n  # A merge to main is released",
+    "new": "on:\n  push:\n    tags:\n      - 'app-v*'\n  # A merge to main is released",
+    "tests": [
+      "test/tooling/cirunners.test.js",
+      "test/tooling/oneverify.test.js"
+    ],
+    "why": "a tag anyone with write access can push starting a release on the deploy runners"
   }
 ]
