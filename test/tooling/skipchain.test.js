@@ -51,13 +51,20 @@ test('no job is skipped by a skipped job further up its chain: a job whose need 
 
 test('a main release publishes: its gate is skipped, every leg passed, and the run goes on (mutants: a failed leg published)', () => {
   const ok = { result: 'success' }, skipped = { result: 'skipped' }, failed = { result: 'failure' };
-  const publishes = (tag, build, gate, cancelled = false) =>
-    runsIf(jobIf(RELEASE, 'publish'), { needs: { version: { result: 'success', outputs: { tag } }, build }, ancestors: { gate }, cancelled });
+  const version = (tag) => ({ result: 'success', outputs: { tag } });
+  const publishes = (tag, build, gate, cancelled = false, sign = ok) =>
+    runsIf(jobIf(RELEASE, 'publish'), { needs: { version: version(tag), build, sign }, ancestors: { gate }, cancelled });
   assert.equal(publishes('app-v0.1.9', ok, skipped), true, 'a main release, after deploy.yml verified its commit');
   assert.equal(publishes('app-v0.1.9', ok, ok), true, 'a tag or a dispatch, gated here');
   assert.equal(publishes('', ok, ok), false, 'a build with no tag: files only');
   assert.equal(publishes('app-v0.1.9', failed, skipped), false, 'a failed leg: no partial release');
   assert.equal(publishes('app-v0.1.9', ok, skipped, true), false, 'a cancelled run');
+  assert.equal(publishes('app-v0.1.9', ok, skipped, false, failed), false, 'files no copy could verify: no release');
+  // the signing job sits on the same chain, so it names its statuses as well
+  const signs = (tag, build, gate) => runsIf(jobIf(RELEASE, 'sign'), { needs: { version: version(tag), build }, ancestors: { gate } });
+  assert.equal(signs('app-v0.1.9', ok, skipped), true, 'a main release is signed, its gate skipped');
+  assert.equal(signs('', ok, ok), false, 'a build with no tag signs nothing');
+  assert.equal(signs('app-v0.1.9', failed, skipped), false, 'a failed leg: nothing to sign');
 });
 
 test('the helper holds GitHub\'s rule: with no status function, a job skipped up the chain skips the job, past a need that ran', () => {
