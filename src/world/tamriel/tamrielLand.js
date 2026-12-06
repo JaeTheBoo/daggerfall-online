@@ -18,6 +18,7 @@
 // ═══════════════════════════════════════════════════════════════════
 import { provinceAt, coastDistance, WATERFRONT_CANAL } from './tamrielGeography.js';
 import { BAY_W, BAY_H, PICTURE_W, PICTURE_H, bayToPicture, pictureToBay, inBay, tamrielFit } from './tamrielFrame.js';
+import { fineLandLaw } from './fineLandLaw.js';
 
 /** The picker's palette index is the race id (CreateCharRaceSelect.cs:30-31,64; systems/races.js RACE_TEMPLATES) and
  *  the race names the province; 9 is the Imperial Province, the picker's inert ninth (ui/provinceMap.js
@@ -27,7 +28,11 @@ export const PROVINCE_OF_ID = Object.freeze({
 });
 export const IMPERIAL_ID = 9;
 
-/** @typedef {{ w: number, h: number, land: Uint8Array, province: Uint8Array, dist?: Float32Array, relief?: Uint8Array|null }} TamrielTrace - `relief` the owner's heightmap's cells (TAMRIEL-RELIEF, world/tamriel/tamrielRelief.js) */
+/**
+ * @typedef {{ w: number, h: number, land: Uint8Array, province: Uint8Array, dist?: Float32Array, relief?: Uint8Array|null,
+ *   cellsPerUnit?: number, labels?: Uint8Array|null }} TamrielTrace - `land` and `province` a cell a map square; a lore
+ *   trace's `labels` (a province id a cell, 0 at sea) and `relief` are `cellsPerUnit` cells a map square each way
+ */
 
 /** @type {TamrielTrace|null} */
 let _trace = null;
@@ -66,6 +71,7 @@ export function seaDistanceField(land, w, h) {
 export function setTamrielTrace(trace) {
   if (!trace || !trace.land || !trace.province || trace.w * trace.h !== trace.land.length) { _trace = null; _version++; for (const fn of _heard) fn(null); return; }
   _trace = { w: trace.w, h: trace.h, land: trace.land, province: trace.province, dist: trace.dist ?? seaDistanceField(trace.land, trace.w, trace.h), relief: trace.relief ?? null };   // TAMRIEL-RELIEF: the heightmap's cells ride on the trace (world/tamriel/tamrielRelief.js)
+  if (trace.labels) Object.assign(_trace, { cellsPerUnit: trace.cellsPerUnit, labels: trace.labels });
   _version++;
   for (const fn of _heard) fn(_trace);
 }
@@ -258,6 +264,11 @@ function smoothRings(m, W, H, passes) {
 export function landLaw(trace) {
   let L = _laws.get(trace);
   if (L) return L;
+  if (/** @type {TamrielTrace} */ (trace).labels) {
+    L = fineLandLaw(/** @type {any} */ (trace));
+    _laws.set(trace, L);
+    return L;
+  }
   const { w, h, land, province } = trace, W = w + 2 * PAD, H = h + 2 * PAD, R = SMOOTH_LAND.reach, C = SMOOTH_LAND.clamp;
   const label = new Uint8Array(W * H);
   for (let y = 0; y < h; y++) {
@@ -379,7 +390,9 @@ export function landLaw(trace) {
   const materialize = () => { for (const x of [FS, ...F]) if (x) for (let ty = 0; ty < TH; ty++) for (let tx = 0; tx < TW; tx++) if (!x.done[ty * TW + tx]) x.tile(tx, ty); };
   /** How many tiles the law has made, over its fields (AUDIT RELEASE R4-7's count). */
   const tilesMade = () => [FS, ...F].reduce((n, x) => n + (x ? x.made : 0), 0);
-  L = { W, H, w, h, label, S, uni, T, TW, FS, F, materialize, tilesMade, fieldOf: (/** @type {number} */ id) => /** @type {Float32Array} */ (T[id]) };
+  // the squares the map's lines walk (tamrielLines.js): one a picture pixel, mixed where its four centres differ
+  const mixedAt = (/** @type {number} */ sx, /** @type {number} */ sy) => uni[(sy + PAD) * W + sx + PAD] === MIXED;
+  L = { fine: false, scale: 1, mixedAt, W, H, w, h, label, S, uni, T, TW, FS, F, materialize, tilesMade, fieldOf: (/** @type {number} */ id) => /** @type {Float32Array} */ (T[id]) };
   _laws.set(trace, L);
   return L;
 }
@@ -421,6 +434,7 @@ function cubic(f, W, ix, iy, fx, fy) {
  * @param {ReturnType<typeof landLaw>} L @param {number} px @param {number} py
  */
 export function landLabelAt(L, px, py) {
+  if (L.fine) return L.labelAt(px, py);
   if (!(px >= 0 && py >= 0 && px < L.w && py < L.h)) return 0;
   const x = px - 0.5 + PAD, y = py - 0.5 + PAD, ix = Math.floor(x), iy = Math.floor(y), W = L.W;
   const u = L.uni[iy * W + ix];
@@ -443,6 +457,7 @@ export function landLabelAt(L, px, py) {
 /** SMOOTH-LAND: is a picture point on the land's side of the smooth coast (whatever province)? The law's own first ask -
  *  the lines' coast crossings are found by it (world/tamriel/tamrielLines.js). @param {ReturnType<typeof landLaw>} L */
 export function landSideAt(L, px, py) {
+  if (L.fine) return L.landSideAt(px, py);
   if (!(px >= 0 && py >= 0 && px < L.w && py < L.h)) return false;
   const x = px - 0.5 + PAD, y = py - 0.5 + PAD, ix = Math.floor(x), iy = Math.floor(y);
   const u = L.uni[iy * L.W + ix];
@@ -452,6 +467,7 @@ export function landSideAt(L, px, py) {
 /** SMOOTH-LAND: does province `p`'s distance stand over province `q`'s at a picture point (the border between them, the
  *  law's own second ask - the lines' border crossings are found by it)? @param {ReturnType<typeof landLaw>} L */
 export function provinceLeadAt(L, px, py, p, q) {
+  if (L.fine) return L.leadAt(px, py, p, q);
   const x = px - 0.5 + PAD, y = py - 0.5 + PAD, ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
   const vp = at(L, L.F[p], ix, iy, fx, fy), vq = at(L, L.F[q], ix, iy, fx, fy);
   return vp > vq || (vp === vq && p < q);
@@ -462,6 +478,7 @@ export function provinceLeadAt(L, px, py, p, q) {
 export function coastDepthAt(px, py) {
   if (!_trace) return null;
   const L = landLaw(_trace);
+  if (L.fine) return L.coastDepthAt(px, py);
   if (!(px >= 0 && py >= 0 && px < L.w && py < L.h)) return -SMOOTH_LAND.clamp;
   const x = px - 0.5 + PAD, y = py - 0.5 + PAD, ix = Math.floor(x), iy = Math.floor(y);
   return at(L, L.FS, ix, iy, x - ix, y - iy);

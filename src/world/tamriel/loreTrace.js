@@ -1,0 +1,82 @@
+// @ts-check
+// The lore trace: Tamriel as the game reads it, made on the player's machine from the lore land (loreLandData.js) and
+// the player's own Bay. The Bay is seamed in (loreSeam.js), the provinces flood between the border lines
+// (loreBorders.js), and inside the Bay's rectangle each land cell takes its own region's province. The trace keeps a
+// coarse cell a map square for the readers that walk that grid, and the fine cells for the land law and the ground.
+import { decodeLoreCells } from './loreLand.js';
+import { seamLoreToBay, seamProvinces } from './loreSeam.js';
+import { loreProvinces } from './loreBorders.js';
+import { NO_PROVINCE } from './tamrielLand.js';
+import { BAY_W, BAY_H } from './tamrielFrame.js';
+import { REGION_RACES } from '../../formats/mapsTables.js';
+
+/**
+ * @typedef {{ pictureWidth: number, pictureHeight: number, width: number, height: number, cellsPerUnit: number,
+ *   bayPixelsPerUnit: number, bayOrigin: { x: number, y: number }, cells: string }} LoreLand - loreLandData.js's shape
+ */
+/** @typedef {{ width: number, height: number, landAt: (x: number, y: number) => boolean, heightAt: (x: number, y: number) => number, provinceAt: (x: number, y: number) => number }} BayMap */
+/** The province a Bay region stands in, by its people (mapsTables.js REGION_RACES): Bretons High Rock, Redguards Hammerfell. */
+export const BAY_PROVINCE_OF_RACE = Object.freeze([1, 2]);
+
+/**
+ * The Bay's own map as buildLoreTrace reads it, from the game's reads by pixel. Every thread passes the files as they
+ * came, so the page and the game server make the same trace.
+ * @param {{ landAt: (x: number, y: number) => boolean, heightAt: (x: number, y: number) => number, regionAt: (x: number, y: number) => number }} reads
+ * @returns {BayMap} the Bay's land, WOODS.WLD heights and province ids, by pixel
+ */
+export function bayOfReads({ landAt, heightAt, regionAt }) {
+  const provinceAt = (x, y) => BAY_PROVINCE_OF_RACE[REGION_RACES[regionAt(x, y)]] ?? BAY_PROVINCE_OF_RACE[0];
+  return { width: BAY_W, height: BAY_H, landAt, heightAt, provinceAt };
+}
+
+/**
+ * Where the Bay stands on the lore land's frame, as tamrielFrame.js setTamrielFit takes it.
+ * @param {LoreLand} lore the lore land
+ * @returns {{ ox: number, oy: number, ppu: number }} the Bay's (0, 0) in Bay pixels from the frame's corner, and the scale
+ */
+export function loreFit(lore) {
+  const ppu = lore.bayPixelsPerUnit;
+  return { ox: lore.bayOrigin.x * ppu, oy: lore.bayOrigin.y * ppu, ppu };
+}
+
+/**
+ * The lore trace over the player's Bay. A coarse square is land where most of its cells are, and takes the province most
+ * of its land holds; land of no province is NO_PROVINCE in `labels` and 0 in `province`.
+ * @param {LoreLand} lore the lore land
+ * @param {BayMap} bay the Bay's own map by pixel: land, WOODS.WLD heights, province ids
+ */
+export function buildLoreTrace(lore, bay) {
+  const { width, height, cellsPerUnit } = lore;
+  const relief = seamLoreToBay(decodeLoreCells(lore), lore, bay);
+  const labels = loreProvinces(relief, width, height, cellsPerUnit);
+  seamProvinces(labels, relief, lore, bay);
+  for (let index = 0; index < labels.length; index++) if (relief[index] && !labels[index]) labels[index] = NO_PROVINCE;
+
+  const w = lore.pictureWidth;
+  const h = lore.pictureHeight;
+  const land = new Uint8Array(w * h);
+  const province = new Uint8Array(w * h);
+  const counts = new Uint32Array(NO_PROVINCE + 1);
+  const squareCells = cellsPerUnit * cellsPerUnit;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      counts.fill(0);
+      for (let row = y * cellsPerUnit; row < (y + 1) * cellsPerUnit; row++)
+        for (let column = x * cellsPerUnit; column < (x + 1) * cellsPerUnit; column++) counts[labels[row * width + column]]++;
+      if (2 * (squareCells - counts[0]) <= squareCells) continue;
+      let most = 1;
+      for (let id = 2; id <= NO_PROVINCE; id++) if (counts[id] > counts[most]) most = id;
+      land[y * w + x] = 1;
+      province[y * w + x] = most === NO_PROVINCE ? 0 : most;
+    }
+  return { w, h, land, province, relief, cellsPerUnit, labels };
+}
+
+/**
+ * The lore trace over the player's Bay, and its fit. The lore land's data loads as a chunk of its own.
+ * @param {BayMap} bay the Bay's own map (bayOfReads)
+ */
+export async function preloadLoreTrace(bay) {
+  const { LORE_LAND } = await import('./loreLandData.js');
+  return { trace: buildLoreTrace(LORE_LAND, bay), fit: loreFit(LORE_LAND) };
+}

@@ -60,19 +60,20 @@ const near = (a, b, eps = 1e-9) => Math.abs(a - b) < eps;
 
 test('TAMRIEL1 frame: a Tamriel pixel is the Bay\'s pixel - 819.2 m, MapsFile\'s own 32768 units at 40 a metre - and the continent is the picture grid at one authored ratio', () => {
   assert.equal(KM_PER_PIXEL * 1000, PIXEL_UNITS / 40, 'the scale is the wire\'s own world units a pixel, over the metre');
-  assert.equal(PICTURE_W, 320); assert.equal(PICTURE_H, 200);
+  assert.equal(PICTURE_W, 320); assert.equal(PICTURE_H, 256);
   assert.equal(TAMRIEL_W, PICTURE_W * PIXELS_PER_PICTURE_UNIT);
   assert.equal(TAMRIEL_H, PICTURE_H * PIXELS_PER_PICTURE_UNIT);
-  assert.equal(TAMRIEL_W, 6000); assert.equal(TAMRIEL_H, 3750);
+  assert.ok(near(TAMRIEL_W, 4946.86, 0.01) && near(TAMRIEL_H, 3957.49, 0.01));
   assert.equal(BAY_W, MAP_WIDTH); assert.equal(BAY_H, MAP_HEIGHT);
   assert.equal(KM_PER_PIXEL, 0.8192);
-  assert.ok(near(pixelsToKm(TAMRIEL_W), 4915.2) && near(pixelsToKm(TAMRIEL_H), 3072), 'four thousand nine hundred km across');
+  assert.ok(near(pixelsToKm(TAMRIEL_W), 4052.47, 0.01) && near(pixelsToKm(TAMRIEL_H), 3241.97, 0.01), 'four thousand km across');
 });
 
 test('TAMRIEL1 frame: the Bay stands whole inside the frame by ONE offset, and every conversion is the inverse of its partner', () => {
   assert.ok(BAY_ORIGIN.x > 0 && BAY_ORIGIN.y > 0 && BAY_ORIGIN.x + BAY_W < TAMRIEL_W && BAY_ORIGIN.y + BAY_H < TAMRIEL_H, 'the Bay is inside, with the continent on every side');
   for (const [x, y] of [[0, 0], [999, 499], [12.5, 480.25], [-30, 700]]) {
-    assert.deepEqual(tamrielToBay(...bayToTamriel(x, y)), [x, y]);
+    const [bx, by] = tamrielToBay(...bayToTamriel(x, y));
+    assert.ok(near(bx, x) && near(by, y), 'Tamriel and back');
     const [px, py] = bayToPicture(x, y);
     const back = pictureToBay(px, py);
     assert.ok(near(back[0], x) && near(back[1], y), 'picture and back');
@@ -543,7 +544,7 @@ test('TAMRIEL1 sweep: the window paints the continent AFTER the Bay\'s ink, hand
   const geo = read('src/world/tamriel/tamrielGeography.js');
   assert.ok(!/TMAP00I0\.IMG|readFileSync|import .*imgFile/.test(geo), 'authored, never traced from the picture');
   const frame = read('src/world/tamriel/tamrielFrame.js');
-  assert.match(frame, /export const BAY_ORIGIN = Object\.freeze\(\{ x: 862, y: 975 \}\);/, 'the one authored offset, named once');
+  assert.ok(frame.includes('export const BAY_ORIGIN = Object.freeze({ x: 65.125 * PIXELS_PER_PICTURE_UNIT, y: 79.375 * PIXELS_PER_PICTURE_UNIT });'), "the lore land's offset, named once");
   // AUDIT TIDY TOOL-1: a net/ import at any depth
   assert.ok(!/from '(?:\.\.\/)+net\//.test(frame + geo + read('src/world/tamriel/tamrielGround.js')), 'TAMRIEL2-WORKER: nothing of net/ under the frame, the geography or the ground - the terrain worker reads them');
   assert.ok(!/BAY_ORIGIN\s*=|862, 975/.test(ink + geo + read('src/world/tamriel/tamrielRaster.js')), 'and nowhere else');

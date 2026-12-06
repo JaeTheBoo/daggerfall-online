@@ -35,7 +35,7 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
 // the parchment - with one thin blue line round every land, the Imperial Province's included; the picker names each
 // homeland's land exactly (the masks are the provinces' own shapes) and 0 everywhere else.
 const PAL = (i) => (i === 1 ? [40, 60, 200] : i === 2 ? [30, 20, 10] : [210, 180, 130]);
-const W = PICTURE_W, H = PICTURE_H;
+const W = 320, H = 200;   // the race screen's picture, TMAP00I0's own size, whatever the frame's
 const rect = (x0, y0, x1, y1) => (x, y) => x >= x0 && y >= y0 && x < x1 && y < y1;
 /** The homelands: Breton 1 west, Redguard 2 under it, Nord 3 east; between Breton and Nord the Imperial Province,
  *  which no race claims - enclosed by the three masks and the coastline. */
@@ -224,24 +224,23 @@ test('TAMRIEL3 fit: laying the Bay\'s land over the picture finds the offset and
   assert.equal(fitBayToPicture({ bayLand, trace, around: { ox: 100, oy: 190 }, span: 2, ppus: [18] }), null);
   const src = read('src/world/tamriel/tamrielLand.js');
   // PIN MOVED (TAMRIEL4): the scales every quarter from 15 to 21 (FIT_PPUS) - the seam's best, 15.5, lay outside 16-21
-  assert.match(src, /around = \{ ox: 46, oy: 52 \}, span = 24, ppus = FIT_PPUS \}/, 'the defaults round the authored place (862 / 18.75, 975 / 18.75)');
-  assert.ok(Math.abs(BAY_ORIGIN.x / PIXELS_PER_PICTURE_UNIT - 46) < 0.1 && Math.abs(BAY_ORIGIN.y / PIXELS_PER_PICTURE_UNIT - 52) < 0.1);
+  assert.match(src, /around = \{ ox: 46, oy: 52 \}, span = 24, ppus = FIT_PPUS \}/, "the defaults round the picture's own Bay");
 });
 
 // ── THE LIVE FRAME ───────────────────────────────────────────────
 
 test('TAMRIEL3 frame: every conversion reads the live fit - the defaults until one is set, the pair after, the defaults again on null or a bad pair - and the inverses hold at any fit', () => {
   assert.deepEqual(tamrielFit(), { ox: BAY_ORIGIN.x, oy: BAY_ORIGIN.y, ppu: PIXELS_PER_PICTURE_UNIT });
-  assert.deepEqual(tamrielSize(), { w: 6000, h: 3750 });
+  assert.deepEqual(tamrielSize(), { w: PICTURE_W * PIXELS_PER_PICTURE_UNIT, h: PICTURE_H * PIXELS_PER_PICTURE_UNIT });
   setTamrielFit({ ox: 900, oy: 720, ppu: 18 });
   assert.deepEqual(tamrielFit(), { ox: 900, oy: 720, ppu: 18 });
-  assert.deepEqual(tamrielSize(), { w: 320 * 18, h: 200 * 18 });
+  assert.deepEqual(tamrielSize(), { w: 320 * 18, h: 256 * 18 });
   assert.deepEqual(bayToTamriel(0, 0), [900, 720]);
   assert.deepEqual(tamrielToBay(900, 720), [0, 0]);
   assert.deepEqual(pictureToBay(50, 40), [0, 0]);
   assert.deepEqual(bayToPicture(0, 0), [50, 40]);
   assert.deepEqual(bayToPicture(BAY_W, BAY_H), [50 + 1000 / 18, 40 + 500 / 18]);
-  assert.deepEqual(tamrielFrameInBay(), { x0: -900, y0: -720, w: 5760, h: 3600 });
+  assert.deepEqual(tamrielFrameInBay(), { x0: -900, y0: -720, w: 5760, h: 4608 });
   assert.deepEqual(bayPictureRect(), { x0: 50, y0: 40, x1: 50 + 1000 / 18, y1: 40 + 500 / 18 });
   for (const [x, y] of [[0, 0], [999, 499], [-1200, 2000]]) {
     const [px, py] = bayToPicture(x, y); const [bx, by] = pictureToBay(px, py);
@@ -254,7 +253,7 @@ test('TAMRIEL3 frame: every conversion reads the live fit - the defaults until o
   setTamrielFit({ ox: 900, oy: 720, ppu: 18 });
   setTamrielFit(null);
   assert.deepEqual(tamrielFit(), { ox: BAY_ORIGIN.x, oy: BAY_ORIGIN.y, ppu: PIXELS_PER_PICTURE_UNIT });
-  assert.equal(PICTURE_W, 320); assert.equal(PICTURE_H, 200);
+  assert.equal(PICTURE_W, 320); assert.equal(PICTURE_H, 256);
 });
 
 // ── THE GROUND AND THE RASTER ON THE TRACE ───────────────────────
@@ -283,7 +282,7 @@ test('TAMRIEL3 ground: with a trace set the height law and the climate read the 
   assert.equal(tamrielBiomeAt(Math.round((160 - 50) * 18), Math.round((60 - 40) * 18))?.key, 'cyrodiilJerall');
   assert.equal(tamrielClimateAt(Math.round((160 - 50) * 18), Math.round((60 - 40) * 18)), CLIMATES.MountainWoods, 'the Imperial remainder: a zone of Cyrodiil\'s');
   const r = rasterizeTamriel({ cell: 18 });
-  assert.equal(r.width, 320); assert.equal(r.height, 200, 'one cell a picture pixel at the live scale');
+  assert.equal(r.width, PICTURE_W); assert.equal(r.height, PICTURE_H, 'one cell a map square at the live scale');
   assert.equal(r.province[100 * 320 + 20], PROVINCE_NONE);
   assert.equal(r.heightBytes[100 * 320 + 20], 0);
   assert.equal(r.climate[100 * 320 + 20], CLIMATES.Ocean);
@@ -426,22 +425,24 @@ test('TAMRIEL3 door: `?tamrieltrace=off` keeps the authored shape, and nothing e
   assert.ok(!features.includes('tamrielTrace'), 'no Features row');
 });
 
-test('TAMRIEL3 host: the world host traces the two files after the travel art, fits the Bay by the one water law over the composed reads, installs both through the client, resets the stream\'s frame, and logs the fit; a missing file leaves the authored shape and says so; the held map\'s static key carries the version', () => {
+test("TAMRIEL3 host: the world host lays the lore land over the Bay as its files came, installs it and its fit through the client and resets the stream's frame; a failure leaves the authored shape and says so; the held map's static key carries the version", () => {
   const src = read('src/scenes/world.js');
-  assert.match(src, /import \{ preloadTamrielTrace \} from '\.\.\/ui\/tamrielTrace\.js';/);
-  assert.match(src, /import \{ tamrielLandVersion \} from '\.\.\/world\/tamriel\/tamrielLand\.js';/);   // PIN MOVED (WW2): the picture's version, for a theatre's gate scan
-  assert.match(src, /import \{ keptBayFit \} from '\.\.\/world\/tamriel\/bayFitKept\.js';/, 'FIRST-VISIT: the fit kept across launches (bayFitKept.js)');
+  assert.ok(src.includes("import { preloadLoreTrace, bayOfReads } from '../world/tamriel/loreTrace.js';"));
+  assert.ok(src.includes("import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';"));
   const i = src.indexOf('if (tamrielTraceOn()) {');
   assert.ok(i > 0);
   const block = src.slice(i, src.indexOf('preloadTravelControlArt({', i));
-  assert.match(block, /preloadTamrielTrace\(\{ fetchBytes, palette \}\)\.then\(async \(trace\) => \{/);
-  assert.match(block, /if \(!trace\) \{ console\.warn\(/, 'a trace of nothing stands down');
-  assert.match(block, /const fit = await keptBayFit\(\{ bayLand: \(x, y\) => !isWaterPixel\(filedClimate\(x, y, maps\.getClimateIndex\(x, y\)\), filedHeight\(x, y, woods\.getHeightMapValue\(x, y\)\)\), trace \}\);/, 'the Bay\'s land by the one water law');   // PIN MOVED (AUDIT FOUNDATION II L1): the files as they came
-  assert.match(block, /const fitPx = fit \? \{ ox: fit\.ox \* fit\.ppu, oy: fit\.oy \* fit\.ppu, ppu: fit\.ppu \} : null;/, 'picture units to Tamriel pixels');
-  assert.match(block, /terrainGen\.setTamriel\(\{ trace, fit: fitPx \}\);/);
-  assert.match(block, /StreamingWorldState\.frame = tamrielLand \? tamrielFrameInBay\(\) : null;/, 'the stream\'s frame at the new fit');
-  assert.match(block, /\.catch\(\(e\) => console\.warn\('\[tamriel\] TMAP00I0\/TAMRIEL2 unavailable; the authored continent stands:'/);
-  assert.equal((src.match(/tamrielTraceOn\(\)/g) ?? []).length, 1, 'the door read once');
+  assert.ok(block.includes('const filedWoods = (x, y) => filedHeight(x, y, woods.getHeightMapValue(x, y));'), 'the heights as the files came');
+  assert.ok(
+    block.includes(
+      'preloadLoreTrace(bayOfReads({ landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods, regionAt: (x, y) => maps.getRegionIndexAt(x, y) })).then(({ trace, fit }) => {',
+    ),
+    "the Bay's land by the one water law",
+  );
+  assert.ok(block.includes('terrainGen.setTamriel({ trace, fit });'));
+  assert.ok(block.includes('StreamingWorldState.frame = tamrielLand ? tamrielFrameInBay() : null;'), "the stream's frame");
+  assert.ok(block.includes(".catch((e) => console.warn('[tamriel] the lore land did not load; the authored continent stands:'"));
+  assert.equal(src.split('tamrielTraceOn()').length - 1, 1, 'the door read once');
   assert.ok(src.indexOf('preloadTravelMapArt(') < i, 'after the travel art');
   const held = read('src/ui/heldMap.js');
   assert.match(held, /tamrielLandVersion\(\),   \/\/ TAMRIEL3/, 'the sheet repaints when the trace lands');

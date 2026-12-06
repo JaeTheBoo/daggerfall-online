@@ -57,7 +57,7 @@ test('and every game module the page reaches stays light: the map\'s shared modu
   const reachable = new Set([
     'formats/mapsTables.js', 'formats/politicRegion.js', 'formats/pakFile.js', 'formats/woodsFile.js', 'net/metricsLaw.js', 'ui/ink/mapLines.js', 'ui/intro/introMap.js',
     'ui/tamrielTracedLines.js', 'world/segment.js', 'world/tamriel/tamrielBootRecord.js', 'world/tamriel/tamrielFrame.js',
-    'world/tamriel/tamrielGeography.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js',
+    'world/tamriel/tamrielGeography.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js', 'world/tamriel/fineLandLaw.js',
     'formats/bsaFile.js', 'net/staffEvent/staffEventLaw.js', 'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
     'ui/tamrielTrace.js', 'ui/paletteSea.js', 'formats/imgFile.js', 'formats/baseImageFile.js', 'formats/dfPalette.js', 'systems/races.js',
     'systems/armorMaterials.js', 'net/staffGrants.js',

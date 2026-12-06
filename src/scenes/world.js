@@ -289,9 +289,8 @@ import { createSnowCoverHost } from './snowCoverHost.js';
 import { createGroundSets } from './groundSets.js';   // OW-HITCH: a ground set made and uploaded a breath at a time (HOST-SPLIT)   // PRECIP4: the snow the ground keeps, about the player
 import { realForestsOn, roadVergesOn, climateBlendOn, jungleOn, jungleHazeOn } from './shared.js';   // FOREST1: the Real forests switch, and the places the woods hide; VERGE1: the clear roadsides' switch; ECOTONE1: the blended climates'
 import { landformsOn, tamrielLandOn, tamrielTraceOn, etherSeaOn, etherCrossOutOn, arenaPlacesOn } from './shared.js';   // LANDFORM1-3: the Landforms switch; TAMRIEL2: the land beyond the Bay's; TAMRIEL3: the trace's door; ETHER-SEA: the Eltheric Ocean's
-import { preloadTamrielTrace } from '../ui/tamrielTrace.js';   // TAMRIEL3: Daggerfall's own map of Tamriel, off the player's two files
+import { preloadLoreTrace, bayOfReads } from '../world/tamriel/loreTrace.js';   // the continent: the lore land seamed to the player's own Bay
 import { tamrielLandVersion } from '../world/tamriel/tamrielLand.js';   // WW2: which picture a theatre's gate scan read
-import { keptBayFit } from '../world/tamriel/bayFitKept.js';   // TAMRIEL3: where the Bay stands on it; FIRST-VISIT: kept across launches
 import { arenaPlaces, arenaPixels, setArenaStanding, pastBayLakeAt } from '../world/arenaPlaces.js';   // TESA1: the places on it (TESA12: the port's own); TESA2: the pixels they stand on
 import { arenaRoadsLayer, setArenaRoads } from '../world/arenaRoads.js';   // TESA4: the roads past the Bay's layer
 import { arenaTemplates, ARENA_LOAD_WAIT_MS } from '../world/arenaLocations.js';   // TESA2: the places stood, each a Daggerfall town or dungeon cloned
@@ -6483,12 +6482,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   preloadRestArt({ renderer, fetchBytes, palette });   // D3: REST00I0/01I0/02I0 for the rest window's two pages
   preloadTravelMapArt({ renderer, fetchBytes, palette })   // W1: TRAV0I00/01/03/04 + the FMAP palette warm at boot
     .catch((e) => console.warn('[travelmap] classic travel map art unavailable:', e?.message ?? e));
-  // TAMRIEL3 (Mac: "It doesnt look like the map thats in daggerfall"): THE CONTINENT OFF THE PLAYER'S OWN PICTURE.
-  // TMAP00I0 and TAMRIEL2 traced to a land and a province mask (ui/tamrielTrace.js), the Bay's place and scale on the
-  // picture FIT by laying its own land over the picture's (world/tamriel/tamrielLand.js fitBayToPicture), and both installed in
-  // the land module and the frame for every reader - the held map's ink, the ground beyond the Bay on this thread and
-  // on the worker (terrainGen.setTamriel), the stream's frame. Until it lands the authored shape stands; a missing
-  // file leaves it standing and says so. `?tamrieltrace=off` the door.
+  // THE CONTINENT: the lore land seamed to the player's own Bay (world/tamriel/loreTrace.js), installed for every reader
+  // here and on the workers (terrainGen.setTamriel), and the stream's frame. Until it lands the authored shape stands.
+  // `?tamrieltrace=off` the door.
   // TESA1 (bible/03-World/Arena-Provinces.md): THE PLACES PAST THE BAY - TESA12: the port's own (world/tamrielPlaces.js),
   // made on the trace as soon as it lands (~60 ms, once a trace) so the map's first open does not pay for it. Before the
   // trace, and without one, the authored cities stand. `?arenaplaces=off` the door. The store a copy of Arena was once
@@ -6501,15 +6497,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   let arenaTraceAsked = false;
   if (tamrielTraceOn()) {
     arenaTraceAsked = true;
-    preloadTamrielTrace({ fetchBytes, palette }).then(async (trace) => {
-      if (!trace) { console.warn('[tamriel] the picture traced to nothing; the authored continent stands'); return; }
-      const fit = await keptBayFit({ bayLand: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedHeight(x, y, woods.getHeightMapValue(x, y))), trace });   // AUDIT FOUNDATION II L1: the Bay as it came
-      const fitPx = fit ? { ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu } : null;
-      terrainGen.setTamriel({ trace, fit: fitPx });
+    const filedWoods = (x, y) => filedHeight(x, y, woods.getHeightMapValue(x, y));   // the Bay as its files came, as the game server reads it
+    preloadLoreTrace(bayOfReads({ landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods, regionAt: (x, y) => maps.getRegionIndexAt(x, y) })).then(({ trace, fit }) => {
+      terrainGen.setTamriel({ trace, fit });
       StreamingWorldState.frame = tamrielLand ? tamrielFrameInBay() : null;
-      console.log(`[tamriel] the picture traced: ${trace.land.reduce((n, v) => n + v, 0)} land pixels; the Bay fitted at picture (${fit?.ox}, ${fit?.oy}) x${fit?.ppu}, ${fit ? Math.round((100 * fit.score) / fit.cells) : 0}% of its cells and ${fit ? Math.round((100 * fit.seam) / fit.edge) : 0}% of its edge agreeing`);   // TAMRIEL4: the seam the fit is made for
       arenaWarm();   // TESA1: the places onto the trace that just landed
-    }).catch((e) => console.warn('[tamriel] TMAP00I0/TAMRIEL2 unavailable; the authored continent stands:', e?.message ?? e))
+    }).catch((e) => console.warn('[tamriel] the lore land did not load; the authored continent stands:', e?.message ?? e))
       .finally(() => arenaTraceLanded());   // TESA2: landed, or never will
   }
   if (!arenaTraceAsked) arenaTraceLanded();   // TESA2: the door shut - no trace to wait for

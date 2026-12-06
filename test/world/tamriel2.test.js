@@ -195,8 +195,10 @@ test('TAMRIEL2 stream: onMap stays the map\'s law; streams is the map, or the fr
     assert.equal(StreamingWorldState.streams(1000, 5), false);
     StreamingWorldState.frame = tamrielFrameInBay();
     assert.equal(StreamingWorldState.streams(-1, 5), true); assert.equal(StreamingWorldState.streams(2200, -300), true);
-    assert.equal(StreamingWorldState.streams(-863, 5), false, 'the frame\'s west edge'); assert.equal(StreamingWorldState.streams(5, -976), false);
-    assert.equal(StreamingWorldState.streams(-862 + 6000, 5), false); assert.equal(StreamingWorldState.streams(-862 + 5999, 5), true);
+    // the lore frame: the Bay's origin at (1006.76, 1227.05) pixels from its corner, 4946.86 pixels wide
+    assert.equal(StreamingWorldState.streams(-1006, 5), true); assert.equal(StreamingWorldState.streams(-1007, 5), false, 'the frame\'s west edge');
+    assert.equal(StreamingWorldState.streams(5, -1227), true); assert.equal(StreamingWorldState.streams(5, -1228), false);
+    assert.equal(StreamingWorldState.streams(3941, 5), false); assert.equal(StreamingWorldState.streams(3940, 5), true);
     assert.equal(StreamingWorldState.onMap(-1, 5), false, 'onMap is the map\'s');
     const st = new StreamingWorldState(2);
     st.current = { x: 0, y: 0 };
@@ -319,5 +321,6 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   // PIN MOVED (FB1029 GROUND): 75 - ACROSS-EDGE's meet (world/terrain/townMeet.js) and ROAD-DRY's lift (world/road/roadDry.js), both pure
   // PIN MOVED (FOUNDATION F4): 77 - the land's rows (world/land/landLayer.js and its landEdits.json), asked by the ground, pure
   // Skyrim's plant catalog (world/tamriel/skyrimFlora.js) sits on the Lands table; bump when that import lands.
-  assert.ok(seen.size > 20 && seen.size < 79, `${seen.size} modules`);
+  // 79: a lore trace's land law (world/tamriel/fineLandLaw.js), pure
+  assert.ok(seen.size > 20 && seen.size < 80, `${seen.size} modules`);
 });

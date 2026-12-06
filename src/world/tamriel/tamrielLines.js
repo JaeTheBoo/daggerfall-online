@@ -279,19 +279,17 @@ export function lawLines(trace) {
     /** @type {Square[]} */
     const squares = [];
     const seen = new Set();
-    const { W, label: plab } = L,
-      pad = (W - trace.w) / 2;
+    // the law's squares of centres: a picture pixel each on a picture's trace, a cell each on a lore trace's
+    const step = ppu / L.scale;
     let up = new Uint8Array(0),
       down = new Uint8Array(0);
-    for (let sy = -1; sy < trace.h; sy++) {
-      for (let sx = -1; sx < trace.w; sx++) {
-        const i = (sy + pad) * W + sx + pad,
-          a = plab[i];
-        if (a === plab[i + 1] && a === plab[i + W] && a === plab[i + W + 1]) continue;
-        const x0 = (sx + 0.5) * ppu - ox,
-          y0 = (sy + 0.5) * ppu - oy,
-          x1 = (sx + 1.5) * ppu - ox,
-          y1 = (sy + 1.5) * ppu - oy;
+    for (let sy = -1; sy < trace.h * L.scale; sy++) {
+      for (let sx = -1; sx < trace.w * L.scale; sx++) {
+        if (!L.mixedAt(sx, sy)) continue;
+        const x0 = (sx + 0.5) * step - ox,
+          y0 = (sy + 0.5) * step - oy,
+          x1 = (sx + 1.5) * step - ox,
+          y1 = (sy + 1.5) * step - oy;
         const bx0 = Math.floor(x0) - 1,
           bx1 = Math.ceil(x1),
           by0 = Math.floor(y0) - 1,

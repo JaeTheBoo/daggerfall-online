@@ -22,13 +22,15 @@
 //     authored place, within NAMED_SEEK (`namedSummit`) - the authored spines were drawn from memory on the lore map,
 //     and on the trace Red Mountain's lies in the sea and the Throat of the World's on Skyrim's north shore.
 // ═══════════════════════════════════════════════════════════════════
-import { tamrielTrace, tamrielLandVersion, provinceKeyAt } from './tamrielLand.js';
+import { tamrielTrace, tamrielLandVersion, provinceKeyAt, PROVINCE_OF_ID } from './tamrielLand.js';
 import { tamrielFit, bayPictureRect } from './tamrielFrame.js';   // AUDIT TESA II G11: the peaks' share is of the land past the Bay
 
 /** How far inland (picture units) from the waterline the land takes to rise from the shore to the relief's own height -
  *  the heightmap's coast is near the trace's, not on it, so its height is eased in rather than standing as a cliff at the
  *  water (world/tamriel/tamrielGround.js authoredHeightByte - AUDIT TESA II G4: from the waterline, not a pixel's centre). */
 export const RELIEF_COAST_REACH = 1;
+/** The same reach on a lore trace, map squares: its heights and its coast are one map, so only the beach is eased. */
+export const LORE_COAST_REACH = 0.25;
 /** AUDIT TESA II G12: the least the relief's land stands inland (WOODS bytes, eased up from SHORE_BYTE over
  *  RELIEF_COAST_REACH as the height is) - over the kernel's dips, so no sea-level pond stands inside the land. */
 export const RELIEF_FLOOR = 8;
@@ -42,6 +44,15 @@ export const NAMED_REACH = 10;
 
 /** Cells a picture unit, each way (the bake's RELIEF_SCALE). */
 export const RELIEF_SCALE = 2;
+/** A trace's relief cells a map square, each way: a lore trace's own grid, else the bake's. @param {any} trace */
+const reliefScale = (trace) => trace.cellsPerUnit ?? RELIEF_SCALE;
+/**
+ * The province key of a relief cell: a lore trace's own label, else the land law's at the cell's centre.
+ * @param {any} trace the trace @param {number} index the cell @param {number} px @param {number} py its centre, map squares
+ */
+const cellProvince = (trace, index, px, py) => (trace.labels ? (PROVINCE_OF_ID[/** @type {1} */ (trace.labels[index])] ?? null) : provinceKeyAt(px, py));
+/** How far inland the land takes to rise from the shore to its relief, map squares (tamrielGround.js authoredHeightByte). */
+export const reliefCoastReach = () => (tamrielTrace()?.labels ? LORE_COAST_REACH : RELIEF_COAST_REACH);
 
 /** THE CELLS from the data module's run-length code, base64 - a byte 1..255 is a cell; a 0, a count (1..255) and a byte is
  *  that many cells of the byte (AUDIT TESA II G1: every cell a height, the sea's too - no run means "sea"). Pure.
@@ -87,7 +98,8 @@ const reliefCells = () => /** @type {Uint8Array|null} */ (tamrielTrace()?.relief
 /** Whether the relief stands: the installed trace carries cells of its own size. */
 export function reliefStands() {
   const t = tamrielTrace();
-  return !!t?.relief && t.relief.length === t.w * RELIEF_SCALE * t.h * RELIEF_SCALE;
+  const s = t ? reliefScale(t) : 0;
+  return !!t?.relief && t.relief.length === t.w * s * t.h * s;
 }
 
 /** THE RELIEF at a picture point (units), in WOODS bytes - bilinear between the cells' centres, a cell at sea 0 (so the
@@ -95,7 +107,7 @@ export function reliefStands() {
 export function reliefAt(px, py) {
   const t = tamrielTrace(), cells = reliefCells();
   if (!t || !cells) return 0;
-  const s = RELIEF_SCALE, w = t.w * s, h = t.h * s;
+  const s = reliefScale(t), w = t.w * s, h = t.h * s;
   const fx = px * s - 0.5, fy = py * s - 0.5;
   const x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
   const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : cells[y * w + x]);
@@ -123,13 +135,13 @@ export function peaksLine(province) {
   if (!_lines.size) {
     const t = tamrielTrace(), cells = reliefCells();
     if (!t || !cells) return 256;
-    const s = RELIEF_SCALE, w = t.w * s, bay = bayPictureRect();
+    const s = reliefScale(t), w = t.w * s, bay = bayPictureRect();
     /** @type {Map<string, Uint32Array>} */ const counts = new Map();
     for (let i = 0; i < cells.length; i++) {
       if (!cells[i]) continue;
       const x = i % w, y = (i - x) / w, px = (x + 0.5) / s, py = (y + 0.5) / s;
       if (px >= bay.x0 && px < bay.x1 && py >= bay.y0 && py < bay.y1) continue;
-      const key = provinceKeyAt(px, py);
+      const key = cellProvince(t, i, px, py);
       if (!key) continue;
       let c = counts.get(key);
       if (!c) counts.set(key, (c = new Uint32Array(257)));
@@ -152,14 +164,14 @@ export function namedSummit(province, name, pts) {
   if (_summits.has(key)) return _summits.get(key) ?? null;
   const t = tamrielTrace(), cells = reliefCells();
   if (!t || !cells) return null;
-  const s = RELIEF_SCALE, w = t.w * s, h = t.h * s;
+  const s = reliefScale(t), w = t.w * s, h = t.h * s;
   let best = 0, at = /** @type {[number, number]|null} */ (null);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const v = cells[y * w + x];
     if (v <= best) continue;
     const px = (x + 0.5) / s, py = (y + 0.5) / s;
     // AUDIT RED-MOUNTAIN L6: squared - the volcano's centre is this summit, a ground source (one float in every engine, A8)
-    if (!pts.some(([qx, qy]) => (px - qx) * (px - qx) + (py - qy) * (py - qy) <= NAMED_SEEK * NAMED_SEEK) || provinceKeyAt(px, py) !== province) continue;
+    if (!pts.some(([qx, qy]) => (px - qx) * (px - qx) + (py - qy) * (py - qy) <= NAMED_SEEK * NAMED_SEEK) || cellProvince(t, y * w + x, px, py) !== province) continue;
     best = v; at = [px, py];
   }
   _summits.set(key, at);

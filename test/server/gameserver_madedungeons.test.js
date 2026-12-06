@@ -231,7 +231,7 @@ test('made dungeons: the server\'s spawn past the Bay is the page\'s clone, dres
   const asked = 'dungeon:m1200465300.s';
   assert.equal((await createLevelSource(ARENA2, undefined, { reach: 'all', loaded: game() })(asked))?.roomKey, asked, 'the level source builds it');
   assert.equal(await tamrielReady(game()), true, 'the continent stands from the game\'s files');
-  assert.deepEqual(tamrielFit(), { ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 }, 'the Bay fitted where the page fits it on the freeware\'s picture');
+  assert.deepEqual(tamrielFit(), { ox: 65.125 * 15.458937, oy: 79.375 * 15.458937, ppu: 15.458937 }, "the Bay where the lore land stands it, as on the page");
   assert.ok(tamrielTrace() && reliefStands(), 'the picture\'s trace installed, its relief on it');
   // the page's maps, composed as its world host composes them
   const page = composeMaps(judgePlaceFiles(ARENA2).maps);

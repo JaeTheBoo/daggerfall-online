@@ -1,12 +1,10 @@
 // @ts-check
-// The continent past the Bay as the page lays it at boot (scenes/world.js): the game's picture of Tamriel traced
-// (ui/tamrielTrace.js preloadTamrielTrace), the Bay fitted on it (world/tamriel/tamrielLand.js fitBayToPicture) and
-// both installed for this thread, so a region, a climate or the open zone past the Bay reads as the page's. The page
-// reads the fit's land off its composed maps; the coasts' dilation leaves the freeware's fit as it is, so the files'
-// own climate is read here. A thread whose folder lacks the picture installs nothing, and builds nothing past the Bay.
-import { DFPalette } from '../../src/formats/dfPalette.js';
-import { preloadTamrielTrace } from '../../src/ui/tamrielTrace.js';
-import { fitBayToPicture, setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
+// The continent past the Bay as the page lays it at boot (scenes/world.js): the lore land seamed to the Bay
+// (world/tamriel/loreTrace.js) and installed for this thread with its fit, so a region, a climate or the open zone past
+// the Bay reads as the page's. Both read the Bay's files as they came, so both make the same trace. A thread whose
+// folder lacks the Bay's files installs nothing, and builds nothing past the Bay.
+import { preloadLoreTrace, bayOfReads } from '../../src/world/tamriel/loreTrace.js';
+import { setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
 import { setTamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 import { WoodsFile } from '../../src/formats/woodsFile.js';
 import { isWaterPixel } from '../../src/ui/overworldModel.js';
@@ -21,16 +19,17 @@ let installed = false;
  */
 export function tamrielReady(files) {
   ready ??= (async () => {
-    const palette = new DFPalette();
-    palette.load(files.bytes('ART_PAL.COL'), 'ART_PAL.COL');
-    const trace = await preloadTamrielTrace({ fetchBytes: async (name) => files.bytes(name), palette });
-    if (!trace) return false;
     const woods = new WoodsFile();
     woods.load(files.bytes('WOODS.WLD'));
-    const fit = fitBayToPicture({ bayLand: (x, y) => !isWaterPixel(files.maps.getClimateIndex(x, y), woods.getHeightMapValue(x, y)), trace });
-    if (!fit) return false;
+    const heightAt = (x, y) => woods.getHeightMapValue(x, y);
+    const bay = bayOfReads({
+      landAt: (x, y) => !isWaterPixel(files.maps.getClimateIndex(x, y), heightAt(x, y)),
+      heightAt,
+      regionAt: (x, y) => files.maps.getRegionIndexAt(x, y),
+    });
+    const { trace, fit } = await preloadLoreTrace(bay);
     setTamrielTrace(trace);
-    setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });
+    setTamrielFit(fit);
     installed = true;
     return true;
   })().catch(() => false);
