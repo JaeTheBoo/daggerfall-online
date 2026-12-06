@@ -17,9 +17,9 @@ test('ONE-VERIFY deploy.yml verifies the commit its main job pinned, once, and d
   assert.doesNotMatch(DEPLOY, /\n {2}verified:\n/, 'no workflow reuses this verify any more');
 });
 
-test('ONE-VERIFY A MAIN RELEASE COMES AFTER THE DEPLOY AND BUILDS ITS COMMIT: started by deploy.yml\'s run on main, only a pushed merge whose deploy passed; no gate of its own; every job checks out and tags the version job\'s commit, never main\'s newest; a tag or a dispatch keeps the gate (mutants: a failed deploy released; the newest commit built; the gate dropped for a tag)', () => {
+test('ONE-VERIFY A MAIN RELEASE COMES AFTER THE DEPLOY AND BUILDS ITS COMMIT: started by deploy.yml\'s run on main, only a pushed merge whose deploy passed; no gate of its own; every job checks out and tags the version job\'s commit, never main\'s newest; a dispatch keeps the gate, and a pushed tag starts nothing (mutants: a failed deploy released; the newest commit built; the gate dropped for a dispatch)', () => {
   const triggers = RELEASE.slice(RELEASE.indexOf('\non:'), RELEASE.indexOf('\npermissions:'));
-  assert.match(triggers, /\n {2}push:\n {4}tags:\n {6}- 'app-v\*'\n/, 'a pushed tag');
+  assert.doesNotMatch(triggers, /\n {2}push:/, 'a pushed tag starts nothing: anyone with write access can push one');
   assert.match(triggers, /\n {2}workflow_run:\n {4}workflows: \[deploy\]\n {4}types: \[completed\]\n {4}branches:\n {6}- main\n/, 'main, through its deploy');
   assert.doesNotMatch(triggers.slice(0, triggers.indexOf('workflow_run:')), /branches:/, 'a main push alone starts no release');
   assert.match(RELEASE, /\n {2}version:\n {4}if: github\.event_name != 'workflow_run' \|\| \(github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.event == 'push'\)\n/);
