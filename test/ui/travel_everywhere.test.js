@@ -1,10 +1,10 @@
 // TRAVEL-EVERYWHERE (2026-10-28, the owner: "the travel services won't take you to other provinces", then "Like how it
 // works in the bay should be how it works everywhere. These tests are outdated"; bible/03-World/Arena-Provinces.md
 // TRAVEL-EVERYWHERE). TESA-NO-FAST is retired: a place past the Bay is travelled to as a Bay place is - on the player's own
-// map (the Bay's journey, fast travel or Travel Options' walk), on a carriage driver's map (the mod's refusals and fare, a
-// driver's trip) and on the teleport map. AUDIT TRAVEL-EVERYWHERE: a place is one only where the world knows it, by the
-// one law the Overworld asks (scenes/mapPlacesHost.js tvPlaceSummary - known by its kind, found, or named by a quest), as
-// the Bay's map asks discovery; these pins stand the real places host for it. A captain's map keeps the Bay's docks.
+// map (the Bay's journey, fast travel or Travel Options' walk), on a carriage driver's map (any place, the fare by
+// distance, a driver's ride) and on the teleport map. AUDIT TRAVEL-EVERYWHERE: a place is one only where the world knows
+// it, by the one law the Overworld asks (scenes/mapPlacesHost.js tvPlaceSummary - known by its kind, found, or named by a
+// quest), as the Bay's map asks discovery; these pins stand the real places host for it.
 import '../modsOff.js';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,8 +12,7 @@ import assert from 'node:assert/strict';
 import { HeldMapWindow } from '../../src/ui/heldMap.js';
 import { CLIMATES, LOCATION_TYPES as T } from '../../src/formats/mapsFile.js';
 import { resetTravelMapState } from '../../src/systems/travel/travelMapState.js';
-import { MOD_SETTINGS } from '../../src/systems/modSettings.js';
-import { readImmersiveTravelSettings, carriageTripCost, IT_POPUP, IT_TEXT, IMMERSIVE_TRAVEL_VENDOR, CAPITAL_MAP_IDS } from '../../src/systems/immersiveTravel.js';
+import { carriageFare, CARRIAGE_TEXT } from '../../src/systems/travel/carriages.js';
 import { calculateTravelTime } from '../../src/systems/travel/travel.js';
 import { isPlayerControlledTravel } from '../../src/ui/travel/travelPopUp.js';
 import { createMapPlaces } from '../../src/scenes/mapPlacesHost.js';
@@ -45,10 +44,6 @@ function withDocument(fn) {
   globalThis.document = fakeDocument();
   try { return fn(); } finally { delete globalThis.document; delete globalThis.location; }
 }
-function settings(over = {}) {
-  const all = { ...Object.fromEntries(Object.entries(MOD_SETTINGS[IMMERSIVE_TRAVEL_VENDOR].keys).map(([k, d]) => [k, d.default])), ...over };
-  return readImmersiveTravelSettings((v, k) => (v === 'roads-hazelnut' ? true : all[k]));
-}
 
 /** Places past the Bay as the places host reads them (test/scenes/bayleft_places.test.js's shape): a village of Skyrim, a
  *  lair (a kind never known until found), a temple - each its registry row. */
@@ -78,7 +73,7 @@ function mkWin({ here = BAY_HERE, politic = (x) => (x >= 1000 ? 128 + SKYRIM : 1
     woods: { heightMapBuffer: new Uint8Array(100).fill(10) }, mapSize: { width: 10, height: 10 },
     gold: () => 1e6, goldPieces: () => 1e6, hasHorse: false, hasCart: false, hasShip: false,
     diseaseCount: () => 0, poisonCount: () => 0,
-    maps: { getPoliticIndex: politic }, itHere: () => here,
+    maps: { getPoliticIndex: politic },
     onTravel: (pick, opts, c) => commits.push({ kind: 'travel', pick, opts, c }),
     onTravelToCoords: (pick, opts) => commits.push({ kind: 'coords', pick, opts }),
     onTeleport: (pick) => commits.push({ kind: 'teleport', pick }),
@@ -168,67 +163,43 @@ test('TRAVEL-EVERYWHERE a quest\'s place past the Bay is a place by its naming, 
   });
 });
 
-test('TRAVEL-EVERYWHERE a carriage driver\'s map: a town past the Bay is the driver\'s, refused by the mod\'s own laws (its type; with RegionLockedCarriages its region, capital to capital both ways - a capital past the Bay where the player stands too) and billed by its calculator; Begin is a driver\'s trip to its pixel - and a captain\'s map picks nothing there (AUDIT TRAVEL-EVERYWHERE 4) (mutants: the driver\'s press dropped; the type unasked; the region unread; the capital lost; here\'s capital unread; the commit not a driver\'s)', () => {
+test('TRAVEL-EVERYWHERE a carriage driver\'s map: a town past the Bay is the driver\'s - a village, a capital from the Bay or from another capital - billed by distance, and a temple refused in his words; Begin is a driver\'s ride to its pixel (mutants: the driver kept in the Bay; the commit not a driver\'s)', () => {
   resetTravelMapState();
   withDocument(() => {
     standPlaces();
-    const s = settings({ 'AllowedDestinations.Temples': false });
-    const { win, commits } = mkWin({ immersive: { kind: IT_POPUP.carriage, settings: s } });
-    pressAt(win, markPress(VILLAGE));
-    assert.deepEqual([win._selected?.place, win._panel, win._itRefusal ?? null], [true, 'travel', null], 'a village: the driver takes the player');
-    const st = win._panelState;
-    assert.equal(st.it, IT_POPUP.carriage);
-    const t = calculateTravelTime(BAY_HERE, { x: VILLAGE.px, y: VILLAGE.py }, { ...st.opts, hasHorse: false, hasCart: false }, () => CLIMATES.Mountain);
-    assert.equal(st.trip.totalCost, carriageTripCost(t.minutes, t.oceanPixels, st.opts, s).totalCost, 'the mod\'s fare');
-    begin(win);
-    assert.deepEqual([commits[0]?.kind, commits[0]?.opts.immersive, commits[0]?.pick.pixel], ['travel', IT_POPUP.carriage, { x: VILLAGE.px, y: VILLAGE.py }], 'a driver\'s trip (world.js fastTravelTo)');
+    const { win: driverMap, commits } = mkWin({ carriage: true });
+    pressAt(driverMap, markPress(VILLAGE));
+    assert.deepEqual([driverMap._selected?.place, driverMap._panel, driverMap._panelState?.notice ?? null], [true, 'travel', null], 'a village: the driver takes the player');
+    const panelState = driverMap._panelState;
+    assert.equal(panelState.carriage, true);
+    assert.deepEqual([driverMap._selected.town?.locationType, driverMap._selected.town?.capital], [T.TownVillage, false], "the place's own type, no capital");
+    assert.equal(panelState.trip.totalCost, carriageFare(BAY_HERE, { x: VILLAGE.px, y: VILLAGE.py }), 'the fare by distance');
+    begin(driverMap);
+    assert.deepEqual([commits[0]?.kind, commits[0]?.opts.carriage, commits[0]?.pick.pixel], ['travel', true, { x: VILLAGE.px, y: VILLAGE.py }], 'a driver\'s ride (world.js fastTravelTo)');
 
-    const temple = mkWin({ immersive: { kind: IT_POPUP.carriage, settings: s } });
+    const temple = mkWin({ carriage: true });
     pressAt(temple.win, markPress(TEMPLE));
-    assert.deepEqual([temple.win._panel ?? null, temple.win._itRefusal], [null, IT_TEXT.wrongType], 'a temple, the driver\'s type refused: the mod\'s box, no panel');
+    assert.deepEqual([temple.win._selected?.place, temple.win._panel, temple.win._carriageRefusal], [true, null, CARRIAGE_TEXT.townsOnly], 'a temple: the driver goes to towns and taverns alone');
 
-    // region-locked: a Bay village's driver keeps to its region; a capital's goes capital to capital - either way
-    const { a, b } = capitals();
-    const capRow = (c, location) => ({ mapId: c.mapId, name: c.name, px: c.pixel.x, py: c.pixel.y, type: T.TownCity, region: SKYRIM, location, w: 5, h: 5 });
-    standPlaces([VILLAGE, LAIR, TEMPLE, capRow(a, -903), capRow(b, -904)]);
+    const { a: firstCapital, b: secondCapital } = capitals();
+    const capitalRow = (capital, location) => ({ mapId: capital.mapId, name: capital.name, px: capital.pixel.x, py: capital.pixel.y, type: T.TownCity, region: SKYRIM, location, w: 5, h: 5 });
+    standPlaces([VILLAGE, LAIR, TEMPLE, capitalRow(firstCapital, -903), capitalRow(secondCapital, -904)]);
     try {
-      assert.ok(a && b && capitalOnPixel(a.pixel.x, a.pixel.y) && capitalOnPixel(b.pixel.x, b.pixel.y), 'two capitals stand past the Bay');
-      const locked = settings({ 'General.RegionLockedCarriages': true });
-      const lk = mkWin({ immersive: { kind: IT_POPUP.carriage, settings: locked } });
-      pressAt(lk.win, markPress(VILLAGE));
-      assert.equal(lk.win._itRefusal, IT_TEXT.regionLocked, 'Skyrim is not the region beside a Bay village');
-      const capHere = { ...BAY_HERE, mapId: CAPITAL_MAP_IDS[0] };
-      const cap = mkWin({ here: capHere, immersive: { kind: IT_POPUP.carriage, settings: locked } });
-      pressAt(cap.win, cityPress(a));
-      assert.deepEqual([cap.win._selected?.town?.capital, cap.win._panel, cap.win._itRefusal ?? null], [true, 'travel', null], `a Bay capital to ${a.name}, a capital`);
-      const fromA = { x: a.pixel.x, y: a.pixel.y, mapId: 0, locationType: T.TownCity, regionIndex: SKYRIM };
-      // the two capitals in two provinces: the politic map parts them halfway
-      const mid = (a.pixel.x + b.pixel.x) / 2, side = (x) => ((x < mid) === (a.pixel.x < mid) ? 128 + SKYRIM : 128 + 70);
-      const back = mkWin({ here: fromA, politic: side, immersive: { kind: IT_POPUP.carriage, settings: locked } });
-      pressAt(back.win, cityPress(b));
-      assert.deepEqual([back.win._panel, back.win._itRefusal ?? null], ['travel', null], `${a.name} to ${b.name}: capital to capital from past the Bay, another province`);
-      const backVillage = mkWin({ here: { ...fromA, x: a.pixel.x, y: a.pixel.y }, politic: (x, y) => (x === VILLAGE.px && y === VILLAGE.py ? 128 + 70 : 128 + SKYRIM), immersive: { kind: IT_POPUP.carriage, settings: locked } });
-      pressAt(backVillage.win, markPress(VILLAGE));
-      assert.equal(backVillage.win._itRefusal, IT_TEXT.capitalOnly, `${a.name} to a village of another region: the capital's own refusal`);
-      const capVillage = mkWin({ here: capHere, immersive: { kind: IT_POPUP.carriage, settings: locked } });
-      pressAt(capVillage.win, markPress(VILLAGE));
-      assert.equal(capVillage.win._itRefusal, IT_TEXT.capitalOnly, 'from a capital, a village of another region: its capital first');
+      assert.ok(firstCapital && secondCapital && capitalOnPixel(firstCapital.pixel.x, firstCapital.pixel.y) && capitalOnPixel(secondCapital.pixel.x, secondCapital.pixel.y), 'two capitals stand past the Bay');
+      const fromBay = mkWin({ carriage: true });
+      pressAt(fromBay.win, cityPress(firstCapital));
+      assert.deepEqual([fromBay.win._selected?.town?.capital, fromBay.win._panel], [true, 'travel'], `the Bay to ${firstCapital.name}`);
+      const atFirstCapital = { x: firstCapital.pixel.x, y: firstCapital.pixel.y, mapId: 0, locationType: T.TownCity, regionIndex: SKYRIM };
+      const across = mkWin({ here: atFirstCapital, carriage: true });
+      pressAt(across.win, cityPress(secondCapital));
+      assert.deepEqual([across.win._panel, across.win._panelState.trip.totalCost], ['travel', carriageFare(firstCapital.pixel, secondCapital.pixel)], `${firstCapital.name} to ${secondCapital.name}`);
     } finally { setCapitalsStanding(false); }
-
-    const sea = mkWin({ immersive: { kind: IT_POPUP.seafarer, settings: s } });
-    pressAt(sea.win, markPress(VILLAGE));
-    assert.equal(sea.win._selected ?? null, null, 'a captain\'s map: the Bay\'s docks alone');
   });
 });
 
-test('TRAVEL-EVERYWHERE the player\'s own map under Disable Normal Travel refuses a place past the Bay as it refuses a Bay place; the teleport map takes a known place as a portal\'s end and an unknown one as none (AUDIT TRAVEL-EVERYWHERE 2, 3) (mutants: the player\'s refusal skipped; the mark no portal\'s end; the unknown mark a portal\'s end)', () => {
+test('TRAVEL-EVERYWHERE the teleport map takes a known place as a portal\'s end and an unknown one as none (AUDIT TRAVEL-EVERYWHERE 3) (mutants: the mark no portal\'s end; the unknown mark a portal\'s end)', () => {
   withDocument(() => {
     standPlaces();
-    const dnt = settings({ 'General.DisableNormalTravel': true, Enabled: true });
-    const { win } = mkWin({ immersiveSettings: () => dnt });
-    pressAt(win, markPress(VILLAGE));
-    assert.deepEqual([win._panel ?? null, win._itRefusal], [null, IT_TEXT.mustTakeCarriage]);
-
     const armed = mkWin();
     armed.win.teleportationTravel = true;
     pressAt(armed.win, markPress(TEMPLE));

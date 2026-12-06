@@ -8,16 +8,14 @@
 import { doAct, actEntity } from '../systems/realmActs.js';
 import { deductGold, deductGoldPieces } from '../systems/court.js';
 import { JOURNEY_WAYS } from '../net/realm/actKinds.js';
-import { IT_POPUP } from '../systems/immersiveTravel.js';
 import { journeyBackText, journeyPaidText } from '../systems/travel/journeyAct.js';
 import { playerEntity } from '../characters/playerEntity.js';
 
-/** The way a journey goes: a seat in another's wagon follows it, a driver's or a captain's map is theirs, the rest is
+/** The way a journey goes: a seat in another's wagon follows it, a carriage driver's ride is his, the rest is
  *  Daggerfall's fast travel. @param {any} pick @param {any} opts @param {any} riders */
 export function journeyWayOf(pick, opts, riders) {
   if (typeof pick?.besideAt === 'function' && riders?.seated?.()) return JOURNEY_WAYS.rider;
-  if (opts?.immersive === IT_POPUP.seafarer) return JOURNEY_WAYS.seafarer;
-  if (opts?.immersive === IT_POPUP.carriage) return JOURNEY_WAYS.carriage;
+  if (opts?.carriage) return JOURNEY_WAYS.carriage;
   return JOURNEY_WAYS.fast;
 }
 

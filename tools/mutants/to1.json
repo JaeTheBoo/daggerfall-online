@@ -780,7 +780,7 @@
   {
     "name": "c1-enhanced-map-never-player-controlled",
     "file": "src/ui/heldMap.js",
-    "old": "      playerControlled: st.it ? false : isPlayerControlledTravel(st.to?.settings, st.opts),",
+    "old": "      playerControlled: st.carriage ? false : isPlayerControlledTravel(st.to?.settings, st.opts),",
     "new": "      playerControlled: false,",
     "tests": [
       "test/systems/travel/to1_travelOptions.test.js",

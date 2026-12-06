@@ -270,7 +270,6 @@ import { mentorStatusText, pupilStatusText, mentorPartyNote } from '../systems/m
 import { createMentorHost } from './mentorHost.js';   // MENTOR2: mentoring beside the party, steadied
 import { setMasterSkillsGate, MASTER_SKILLS_DUNGEON_TEXT } from '../systems/masterSkills.js';   // SOFTCAP3
 import { isOnlinePage, ONLINE_LAND_TRAVEL_REFUSAL } from '../systems/online/onlineLane.js';   // SOFTCAP3: Master Skills is online only; AUDIT TRAVEL-ONLINE T7: the map's floor
-import { readImmersiveTravelSettings, immersiveTravelLoaded, IT_POPUP } from '../systems/immersiveTravel.js';   // IT1: Immersive Travel - a driver's map and its fast travel; AUDIT IT1 W4: the mod loaded for the game
 // SOFTCAP1: mentor mode, the party's overlay
 import { createForagingWait } from './foragingWait.js';
 import { createMarksBook, mintMarksRid } from '../net/marksBook.js';   // MARKS1: the account's Marks - the balance, the Bank's sale, a guild's treasury   // FORAGE4: online, Foraging's quest time is a wait on the wait page
@@ -15082,41 +15081,16 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  face that has already said where: the map door with the quest lens's `find` (the find-place box's own payload,
    *  ui/quest/questLens.js entryTarget), which both maps read off `siteDetails`. Answers whether a map opened. */
   const showQuestPlace = (find) => toggleTravelMap({ siteDetails: find });
-  /** G5: the map the guild's TELEPORT service opens - the same
-   *  window, armed. Only this host answers, because only this host
-   *  has a streaming world to land in; the interior arm reads it off
-   *  `host` and a host without one refuses the service. */
-  /** IT1: PLAYERGPS FOR IMMERSIVE TRAVEL - what its laws ask of where the player stands: CurrentMapPixel (the live
-   *  pixel), CurrentMapID and CurrentLocationType (the location on it, 0 / None in the wild), CurrentRegionIndex (the
-   *  pixel's region - AUDIT IT1 L1: PlayerGPS.cs:165-186's, politic 64 the High Rock sea coast's 31, which the ship
-   *  rule's IsPlayerInTown asks for; the raw politic - 128 never answered it). */
-  function itHere() {
-    const px = playerTravelPixel();
-    return {
-      x: px.x, y: px.y,
-      mapId: _musicLoc?.mapTableData?.mapId ?? 0,
-      locationType: _musicLoc?.mapTableData?.locationType ?? LOCATION_TYPES.None,
-      regionIndex: maps.getRegionIndexAt(px.x, px.y),
-    };
-  }
-  /** IT1: the mod's settings while it is on, else null - the player's own map's DisableNormalTravel reads them. */
-  const immersiveSettingsIfOn = () => (immersiveTravelLoaded() ? readImmersiveTravelSettings() : null);   // AUDIT IT1 W4: loaded for the game
-  /** IT1: CARRIAGETRAVELSERVICE / SHIPTRAVELSERVICE'S PUSH (systems/immersiveTravel.js immersiveTravelService) - the
-   *  mod's own map, a driver's (`carriage`) or a captain's (`seafarer`), into the street's slot the merchant popup
-   *  stood in. It is pushed past DaggerfallUI's travel-map door: none of that door's refusals but the enemies the
-   *  service already asked (the sun, a quest's offer, a party's question) is the mod's. Its trips are DFU's fast
-   *  travel, priced by the mod - online too: fast travel over land (onlineLane.js IT1), never through the travel map's floor. A party is not
-   *  asked to ride along (PARTY-TRAVEL's round is the travel map's; a hired carriage is the hirer's). */
-  function openImmersiveMap(kind) {
-    // AUDIT IT1 W6: a map that does not open says why, as the travel map's door says its own - the popup had closed
-    // on nothing (a click that landed after the player stepped indoors, the classic art not loaded)
+  /** A carriage driver's map, pushed into the street's slot the merchant popup stood in, past the travel map's door:
+   *  of that door's refusals only the enemies (the service asked them) and, online, the sun-averse traveller by day.
+   *  Its rides are fast travel over land, online too, at the fare by distance. A party is not asked to ride along: a
+   *  hired carriage is the hirer's. */
+  function openCarriageMap() {
+    // a map that does not open says why, as the travel map's door says its own
     if ((modes?.mode ?? 'exterior') !== 'exterior') { townTalk.say(localizedText('cannotTravelIndoors', CANNOT_TRAVEL_INDOORS_TEXT)); return null; }
     if (!travelMapDoorReady()) { townTalk.say('(the travel map art is unavailable)'); return null; }
-    if (!immersiveTravelLoaded() || (kind !== IT_POPUP.carriage && kind !== IT_POPUP.seafarer)) return null;
-    // AUDIT IT1 W2: ONLINE, THE SUN. Offline a sun-averse traveller who rides by day lands after dark - fastTravelTo's
-    // arrival clamp (DaggerfallTravelPopUp.cs:350, "regardless of travel type") - so the mod asks nothing. Online the
-    // world's clock skips that clamp and the travel map's door refuses them by day instead (LIVED1); a driver's map,
-    // pushed past that door as the mod pushes it, refuses the same, said the same.
+    // Offline a sun-averse traveller who rides by day lands after dark (fastTravelTo's arrival clamp). Online the world's
+    // clock skips that clamp and the travel map's door refuses them by day; a driver's map refuses the same, said the same.
     if (sharedClockOn()) {
       const nowMin = Math.floor(skyMinutes());
       const cfb = careerFastTravelBlock(playerEntity, nowMin);   // HOOD-CAREER: bare-headed
@@ -15124,16 +15098,19 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const ftb = racialFastTravelBlock(playerEntity, nowMin);
       if (ftb) { sayWithNightfall(ftb.text); if (ftb.hint) townTalk.say(ftb.hint); return null; }
     }
-    const settings = readImmersiveTravelSettings();
-    const win = buildTravelMapWindow({
-      immersive: { kind, settings },
-      travelOptions: () => null,   // the mod's map is DaggerfallTravelMapWindow's, not Travel Options'
-      onTravel: (pick, opts, computed) => { fastTravelTo(pick, { ...opts, immersive: opts?.immersive ?? kind }, computed); },
+    const driverMap = buildTravelMapWindow({
+      carriage: true,
+      travelOptions: () => null,   // a driver's map is DFU's window, not Travel Options'
+      onTravel: (pick, tripOptions, computed) => { fastTravelTo(pick, { ...tripOptions, carriage: true }, computed); },
     });
-    if (!win) return null;
-    townTalk.showOverlay(win);
-    return win;
+    if (!driverMap) return null;
+    townTalk.showOverlay(driverMap);
+    return driverMap;
   }
+  /** G5: the map the guild's TELEPORT service opens - the same
+   *  window, armed. Only this host answers, because only this host
+   *  has a streaming world to land in; the interior arm reads it off
+   *  `host` and a host without one refuses the service. */
   function openTeleportMap(opts = {}) {
     if (!travelMapDoorReady()) return null;
     if (veilRefused()) return null;   // AUDIT CAPTAIN'S SEA P6: past the Veil its map's every place is across it
@@ -15705,9 +15682,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // the enum's own name is spaced out ("GeneralStore" -> "General
       // Store"). Recorded in bible/06-Systems/Travel-Options.md.
       buildingTypeName: (t) => (Object.keys(TALK_BUILDING_TYPES).find((k) => TALK_BUILDING_TYPES[k] === t) ?? String(t)).replace(/([a-z])([A-Z])/g, '$1 $2'),
-      // IT1: the mod's reads - its DisableNormalTravel over the player's own map, and PlayerGPS for its laws
-      immersiveSettings: immersiveSettingsIfOn,
-      itHere,
       // MAP3: THE MORROWIND HELD POSE. When the Morrowind arm is the
       // thing drawn on screen, the held map hands its sheet to the rig
       // (combat/fpArm.js holdPaper) and lays its ink over the sheet's
@@ -15721,7 +15695,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // TV1: the sheet's Overworld door - shown where the view can rise (the open air, the enhanced lane), and taken
       // once the sheet is down (the commit's own moment, AUDIT MAP-FIELD's one home)
       onTravelView: () => { travelView?.enter(); },
-      travelViewAllowed: () => !extra.immersive && !!travelView && travelViewAllowed().ok,   // IT1: a driver's map has no Overworld door
+      travelViewAllowed: () => !extra.carriage && !!travelView && travelViewAllowed().ok,   // a driver's map has no Overworld door
     });
   }
   /** AUDIT 63 F9: RevealGuildHallOnMap on this host (ThievesGuild.cs
@@ -27446,9 +27420,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // its whole dependency list - maps, the player pixel, the climate
     // reader - is the world's.
     openTeleportMap,
-    // IT1: the Fast Travel service's two reads - a driver's or a captain's map (only this host has a world to travel
-    // in), and AreEnemiesNearby(false, false), the strict pool the travel map's own door asks
-    openImmersiveMap,
+    // a carriage driver's two reads - his map (only this host has a world to travel in), and AreEnemiesNearby(false,
+    // false), the strict pool the travel map's own door asks
+    openCarriageMap,
     travelEnemiesNearby: () => duelEnemyNear() || areEnemiesNearby([...cityGuards.guards, ...exteriorFoes.foes]) || navalHostileNear(),
     get travelEnemiesText() { return localizedText('cannotTravelWithEnemiesNearby', CANNOT_TRAVEL_ENEMIES_TEXT); },   // L10N3d: read when the box opens
     // G6: the knightly smith's gift needs THIS host's inventory

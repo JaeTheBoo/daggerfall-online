@@ -3,7 +3,7 @@
 // of the character from the place the home says it sits in: a place's own pixel, or the page's origin checked inside
 // the world cell the relay told. The fare is the travel window's own (ui/travel/travelPopUp.js refresh): Daggerfall's
 // time and cost, the Temple of Akatosh's blessing, a knight's free rooms and ship, the room's Travel Options scale and
-// the online half; or Immersive Travel's driver's and captain's. A wagon rider the home vouched for rides free.
+// the online half; or a carriage driver's fare by distance. A wagon rider the home vouched for rides free.
 import { actPlaceOf, SEAT_TRAILS } from '../actPlace.js';
 import { calculateTravelTime, calculateTripCost } from './travel.js';
 import { guildFastTravel, orderOf } from '../guild/guildVariants.js';
@@ -14,7 +14,7 @@ import { sailsShip, sailingShipCoords } from '../banking.js';
 import { hasDragon } from '../dragon/dragonMount.js';
 import { TRANSPORT_HORSE, TRANSPORT_SMALL_CART } from '../shopStock.js';
 import { goldAmount, totalGoldAmount, deductGold, deductGoldPieces } from '../court.js';
-import { itTrip, IT_POPUP, readImmersiveTravelSettings } from '../immersiveTravel.js';
+import { carriageTrip } from './carriages.js';
 import { scaleTripCost } from '../../ui/travel/travelPopUp.js';
 import { modSetting } from '../modSettings.js';
 import { worldRoom, worldPixelOk } from '../../net/wire.js';
@@ -106,13 +106,10 @@ export function journeyTrip(entity, a, from, g) {
   const hasShip = journeyShipFree(entity);
   const free = journeyInnsFree(entity, g.placeRegionAt?.(from.x, from.y) ?? 0, (f) => g.orderRegion?.(f) ?? null);
   const getClimateIndex = (/** @type {number} */ x, /** @type {number} */ y) => g.climateAt(x, y);
-  if (a.w === JOURNEY_WAY.carriage || a.w === JOURNEY_WAY.seafarer) {
-    const kind = a.w === JOURNEY_WAY.seafarer ? IT_POPUP.seafarer : IT_POPUP.carriage;
-    const calc = { calculateTravelTime, guildFastTravel };
-    const it = itTrip(kind, readImmersiveTravelSettings(), {
-      start: from, end: to, opts, hasHorse, hasCart, hasShip, freeTavernRooms: free, getClimateIndex, playerEntity: entity, calc,
-    });
-    return { minutes: it.minutes, piecesCost: it.piecesCost, totalCost: it.totalCost };
+  if (a.w === JOURNEY_WAY.carriage) {
+    // the driver's fare, the same online as off: never the room's scale nor the online half
+    const ride = carriageTrip({ start: from, end: to, speedCautious: opts.speedCautious, getClimateIndex, playerEntity: entity });
+    return { minutes: ride.minutes, piecesCost: ride.piecesCost, totalCost: ride.totalCost };
   }
   const dragon = hasDragon(items);
   const time = calculateTravelTime(from, to, { ...opts, hasHorse, hasCart, hasDragon: dragon }, getClimateIndex);

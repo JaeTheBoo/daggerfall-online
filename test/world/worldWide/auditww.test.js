@@ -7,9 +7,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spawnedHallMapId, isHallMapId, wdunHallOfRoom, WORLD_PIXEL_BOUND } from '../../../src/net/wire.js';
 import { discoverLocation, hasDiscoveredLocationId, restoreDiscovery, snapshotDiscovery } from '../../../src/systems/discovery.js';
-import { hasDock, nearDock, isCapital, isPlayerInTownForShips } from '../../../src/systems/immersiveTravel.js';
-import { CAPITAL_MAP_IDS, LARGE_DOCK_MAP_IDS, DOCK_PIXEL_IDS } from '../../../src/systems/immersiveTravelTables.js';
-import { LOCATION_TYPES } from '../../../src/formats/mapsFile.js';
 import { createEventToasts } from '../../../src/systems/eventBoard.js';
 import { gateEventId } from '../../../src/systems/eventTimers.js';
 import { gateNumber } from '../../../src/net/gate/gateLaw.js';
@@ -34,7 +31,7 @@ function hallOver(low) {
   return id;
 }
 
-test('AUDIT WW F1: A ZONE HALL\'S MAP ID IS NO BAY PIXEL\'S - known by its lane above every MAPS.BSA row\'s; never filed nor found in the discovered places (a hall entered named a Bay town found); never a dock, a large dock or a capital (mutants: the lane test; the discovery guard; the docks\' guard)', () => {
+test('AUDIT WW F1: A ZONE HALL\'S MAP ID IS NO BAY PIXEL\'S - known by its lane above every MAPS.BSA row\'s; never filed nor found in the discovered places (a hall entered named a Bay town found) (mutants: the lane test; the discovery guard)', () => {
   for (const [x, y] of [[1400, -300], [-8192, -8192], [8191, 8191], [0, 0]]) {
     const id = spawnedHallMapId(x, y);
     assert.equal(isHallMapId(id), true, `${x},${y}`);
@@ -50,17 +47,6 @@ test('AUDIT WW F1: A ZONE HALL\'S MAP ID IS NO BAY PIXEL\'S - known by its lane 
   assert.equal(discoverLocation(bayId), true);
   assert.equal(hasDiscoveredLocationId(hall), false, 'and a found Bay place finds no hall');
   restoreDiscovery(null);
-  // Immersive Travel's tables
-  const dock = DOCK_PIXEL_IDS[0], cap = CAPITAL_MAP_IDS[0] & 0xfffff, large = LARGE_DOCK_MAP_IDS[0] & 0xfffff;
-  assert.equal(hasDock(dock), true);
-  assert.equal(hasDock(hallOver(dock)), false, 'no dock');
-  assert.equal(nearDock(hallOver(dock)), false);
-  assert.equal(nearDock(hallOver(dock + 1)), false, 'nor beside one');
-  assert.equal(isCapital(CAPITAL_MAP_IDS[0]), true);
-  assert.equal(isCapital(hallOver(cap)), false, 'no capital');
-  const gps = (mapId) => ({ locationType: LOCATION_TYPES.DungeonKeep, mapId, regionIndex: 70 });
-  assert.equal(isPlayerInTownForShips(gps(LARGE_DOCK_MAP_IDS[0])), true);
-  assert.equal(isPlayerInTownForShips(gps(hallOver(large))), false, 'a hall is no large dock');
 });
 
 test('AUDIT WW F5: EVERY GATE\'S LINES ON ITS OWN CARD - the Bay\'s gate and a lane\'s are two cards, each line and announcement on its own gate\'s (its number\'s id, the Timers row\'s); the host says the omen\'s, the fall\'s and the rite\'s lines with the gate\'s number (mutants: the Bay\'s lines id-less; the fall\'s; the rite\'s)', () => {

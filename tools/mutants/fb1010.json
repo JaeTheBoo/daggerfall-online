@@ -83,8 +83,8 @@
   {
     "name": "FINDFIRST-over-the-teleport",
     "file": "src/ui/heldMap.js",
-    "old": "      && !this.teleportationTravel && !this._it",
-    "new": "      && !this._it",
+    "old": "      && !this.teleportationTravel && !this._carriage",
+    "new": "      && !this._carriage",
     "tests": [
       "test/systems/fb1010_findfirst.test.js"
     ]
@@ -425,7 +425,7 @@
   {
     "name": "AUDIT-B2-over-the-driver",
     "file": "src/ui/heldMap.js",
-    "old": "      && !this.teleportationTravel && !this._it && !this._to?.isTravelActive",
+    "old": "      && !this.teleportationTravel && !this._carriage && !this._to?.isTravelActive",
     "new": "      && !this.teleportationTravel && !this._to?.isTravelActive",
     "tests": [
       "test/systems/fb1010_findfirst.test.js"
