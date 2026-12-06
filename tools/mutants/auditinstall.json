@@ -68,8 +68,8 @@
   {
     "name": "AUDIT-INSTALL-L2-1-a-failed-download-is-an-unhandled-rejection",
     "file": "app/main.cjs",
-    "old": "    } else r?.downloadPromise?.catch(() => {});\n    return r ?? null;",
-    "new": "    }\n    return r ?? null;",
+    "old": "    } else downloadPromise.catch(() => {});\n    return { ...r, downloadPromise };",
+    "new": "    }\n    return { ...r, downloadPromise };",
     "tests": ["test/tooling/audit_install.test.js"]
   },
   {

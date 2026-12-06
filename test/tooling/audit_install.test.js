@@ -76,7 +76,8 @@ test('L2-1: a download that breaks off, or stalls, frees Play - it never holds t
   // AUDIT INSTALL R2-A2: the token and the end are the DOWNLOAD's own - kept by the check that started it, never
   // replaced by a later check's (whose token stops nothing), and a failed download is its own promise's to say
   const ask = body('function askUpdater()');
-  assert.match(ask, /if \(r\?\.downloadPromise && !downloading\) \{\s*const d = \{ token: r\.cancellationToken \};\s*downloading = d;\s*r\.downloadPromise\s*\.then\(\(\) => \{\}, \(\) => \{ if \(downloading === d\) \{ stopStallWatch\(\); launcherDispatch\(\{ type: 'download-failed' \}\); \} \}\)\s*\.finally\(\(\) => \{ if \(downloading === d\) downloading = null; \}\);\s*\} else r\?\.downloadPromise\?\.catch\(\(\) => \{\}\);/,
+  // the shell starts the download itself once the release's statement vouches for it, so the promise is its own
+  assert.match(ask, /const downloadPromise = au\.downloadUpdate\(r\.cancellationToken\);\s*if \(!downloading\) \{\s*const d = \{ token: r\.cancellationToken \};\s*downloading = d;\s*downloadPromise\s*\.then\(\(\) => \{\}, \(\) => \{ if \(downloading === d\) \{ stopStallWatch\(\); launcherDispatch\(\{ type: 'download-failed' \}\); \} \}\)\s*\.finally\(\(\) => \{ if \(downloading === d\) downloading = null; \}\);\s*\} else downloadPromise\.catch\(\(\) => \{\}\);/,
     'never an unhandled rejection either');
   assert.match(main, /case 'play-now': stopStallWatch\(\); launcherDispatch\(\{ type: 'play-now' \}\); break;/, 'a download the player left to run in the background is not watched');
 });
@@ -179,7 +180,8 @@ test('L1-1/L1-5/L3-2/L3-5/L3-6: the release workflow - no token left behind, a t
   const wf = rd('.github/workflows/release-desktop.yml');
   const checkouts = wf.match(/- uses: actions\/checkout@v4/g) ?? [];
   // PIN MOVED (REL-FAST): the gate's checkout is verify.yml's now - its three checkouts held to the same law
-  assert.equal(checkouts.length, 3);
+  // version, build, sign and publish: the signing job reads the shell's trusted keys from its own checkout
+  assert.equal(checkouts.length, 4);
   assert.equal((wf.match(/persist-credentials: false/g) ?? []).length, checkouts.length, 'EVERY checkout - nothing here pushes, and the publish job holds contents: write');
   const v = rd('.github/workflows/verify.yml');
   assert.equal((v.match(/- uses: actions\/checkout@v4/g) ?? []).length, 4, 'lint and types, the plan, the shards, the build');

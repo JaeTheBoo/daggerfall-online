@@ -90,6 +90,8 @@ test('REL4: a release is the four downloads, the three manifests and two blockma
     'Daggerfall-Online-win-x64-portable.exe',
     'Daggerfall-Online-win-x64-setup.exe', 'Daggerfall-Online-win-x64-setup.exe.blockmap',
     'latest-linux.yml', 'latest-mac.yml', 'latest.yml',
+    // the signed statement a copy checks every other file against: a release without it can never be used
+    'Daggerfall-Online-release.json',
     // PIN MOVED: BR5 (AUDIT BR5) - and the four again, under the names a copy from before the rename asks for
     ...Object.values(LEGACY_DOWNLOAD_FILES),
     // and again under the names just before the present one
@@ -164,9 +166,11 @@ test('REL4: the workflow - one number, legs that only build, one publish gated o
   assert.match(build, /needs: \[version, gate\]/, 'no leg packages before the suite passed');
   assert.doesNotMatch(build, /action-gh-release|gh release|releases\//, 'a leg publishes NOTHING');
   assert.match(build, /uses: actions\/upload-artifact@v4[\s\S]*name: desktop-\$\{\{ matrix\.os \}\}/, 'it hands its files on');
-  assert.match(publish, /needs: \[version, build\]/, 'publish waits for the WHOLE matrix');
-  assert.match(publish, /if: \$\{\{ !cancelled\(\) && needs\.version\.outputs\.tag != '' && needs\.build\.result == 'success' \}\}/,
-    'only when there is a release to cut and every leg passed (a failed leg skips it, a skipped gate does not)');
+  // the publish also waits for the signing job: a release no copy could verify is never published
+  assert.match(publish, /needs: \[version, build, sign\]/, 'publish waits for the WHOLE matrix, and for its signature');
+  assert.match(publish, /if: \$\{\{ !cancelled\(\) && needs\.version\.outputs\.tag != '' && needs\.build\.result == 'success' && needs\.sign\.result == 'success' \}\}/,
+    'only when there is a release to cut, every leg passed and the files are signed (a failed leg skips it, a skipped gate does not)');
+  assert.doesNotMatch(job('sign'), /action-gh-release|gh release|releases\/|contents: write/, 'the job holding the key publishes NOTHING');
   assert.doesNotMatch(publish, /always\(\)|failure\(\)/);
   assert.match(publish, /uses: actions\/download-artifact@v4[\s\S]*pattern: desktop-\*[\s\S]*merge-multiple: true/);
   const check = publish.indexOf('desktopRelease.mjs check release'), stage = publish.indexOf('uses: softprops/action-gh-release@');

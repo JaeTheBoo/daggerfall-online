@@ -287,16 +287,19 @@ test('R2-A2: a check made while a download runs never takes the download\'s plac
   let settle = null;
   let running = null;
   let fail = false;
+  // the shell starts the download itself once the release's statement vouches for it: downloadUpdate hands back the
+  // download already running, whatever token it is given
   const au = {
     checkForUpdates: async () => {
       if (fail) throw new Error('HTTP 500');
-      const token = { id: Math.random() };
-      running ??= new Promise((res, rej) => { settle = { res, rej }; });
-      return { cancellationToken: token, downloadPromise: running, updateInfo: { version: '0.1.4701' } };
+      return { isUpdateAvailable: true, cancellationToken: { id: Math.random() }, updateInfo: { version: '0.1.4701' } };
     },
+    downloadUpdate: () => (running ??= new Promise((res, rej) => { settle = { res, rej }; })),
   };
-  const shell = new Function('autoUpdater', 'stopStallWatch', 'launcherDispatch', `let downloading = null;\n${src}\nreturn { askUpdater, now: () => downloading };`)(
-    () => au, () => events.push('stop-watch'), (ev) => events.push(ev.type));
+  const signedReleases = { statementOf: async () => ({}) };
+  const shell = new Function('autoUpdater', 'signedReleases', 'checkUpdateInfo', 'onUpdaterEvent', 'stopStallWatch', 'launcherDispatch',
+    `let downloading = null;\n${src}\nreturn { askUpdater, now: () => downloading };`)(
+    () => au, signedReleases, () => {}, () => {}, () => events.push('stop-watch'), (ev) => events.push(ev.type));
   const first = await shell.askUpdater();
   const token = shell.now().token;
   assert.equal(token, first.cancellationToken, 'the check that STARTED the download keeps its token');

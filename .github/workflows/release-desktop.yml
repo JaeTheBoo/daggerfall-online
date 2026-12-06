@@ -321,14 +321,58 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ needs.version.outputs.tag != '' && 1 || 14 }}
 
+  # The release's signed statement: each file the legs built, by its size, sha256 and sha512, signed with the key only
+  # this job holds (app/lib/releaseSignature.cjs). A copy refuses any update its release's statement does not vouch
+  # for, so whoever can write the releases still cannot ship code without this key. The key is the one secret of its
+  # own environment, which serves main alone and can be set to wait for the owner's approval.
+  sign:
+    needs: [version, build]
+    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    environment: release-signing
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Collect every leg's files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: release
+          merge-multiple: true
+
+      - name: Sign the release
+        shell: bash
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          TAG: ${{ needs.version.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.version.outputs.commit }}
+        run: node scripts/desktopRelease.mjs sign release "$TAG" "$RELEASE_COMMIT" signed
+
+      - name: Hand the signature on
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-signature
+          path: signed/Daggerfall-Online-release.json
+          if-no-files-found: error
+          retention-days: 1
+
   # REL4: ONE publish, and only when every leg passed - `needs: build`
   # waits for the whole matrix, and a failed leg skips this job, so no
-  # partial release is ever cut.
+  # partial release is ever cut. Nor an unsigned one: it waits for `sign`.
   publish:
-    needs: [version, build]
+    needs: [version, build, sign]
     # A main release skips `gate`, and GitHub skips a job whose `if:` names no status when any job up its chain was
     # skipped, even past a `build` that ran. So the status is named: every leg passed, and the run goes on.
-    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}
+    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' && needs.sign.result == 'success' }}
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     environment: production
     permissions:
@@ -394,6 +438,14 @@ jobs:
       # of any one publishes nothing.
       - name: The set is whole
         run: node scripts/desktopRelease.mjs check release
+
+      # The statement the sign job made, read with the shell's own keys and held to the bytes of every file about to be
+      # published: a file changed after signing, or a key the shell does not trust, publishes nothing.
+      - name: The signature vouches for every file
+        shell: bash
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: node scripts/desktopRelease.mjs verify release "$TAG"
 
       # DA13: the update a player of the release players have now takes to this one, measured - and a release whose
       # update is no longer the files that changed (most of the game again, or the shell's id moved with no shell file

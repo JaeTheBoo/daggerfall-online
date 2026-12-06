@@ -1,0 +1,234 @@
+[
+  {
+    "name": "SIGNED-the-signature-never-checked",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "  if (signature.length !== 64 || !crypto.verify(null, statementBytes, trusted.key, signature)) {",
+    "new": "  if (signature.length !== 64) {",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "anyone who can write a release names whatever bytes they like"
+  },
+  {
+    "name": "SIGNED-another-release-s-statement-replayed",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "  if (statement.tag !== tag || !parseReleaseTag(tag)) refuse(",
+    "new": "  if (!parseReleaseTag(tag)) refuse(",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "an old signed release served as the newest one"
+  },
+  {
+    "name": "SIGNED-a-signature-for-anything-else",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "  if (statement?.format !== STATEMENT_FORMAT || statement.kind !== STATEMENT_KIND) refuse(",
+    "new": "  if (statement?.format !== STATEMENT_FORMAT) refuse(",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "something else the key signed read as a release"
+  },
+  {
+    "name": "SIGNED-a-file-listed-twice",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "    if (files.has(file.name)) refuse('shape', `${file.name} is listed twice`);\n",
+    "new": "",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "the second listing of a file quietly wins"
+  },
+  {
+    "name": "SIGNED-bytes-held-to-their-size-alone",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "  if (bytes.length !== file.size || sha256 !== file.sha256) refuse(",
+    "new": "  if (bytes.length !== file.size) refuse(",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a game manifest of the right length, any content, taken"
+  },
+  {
+    "name": "SIGNED-latest-yml-sha512-unchecked",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "    if (entry.sha512 !== file.sha512) refuse(",
+    "new": "    if (false) refuse(",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "electron-updater downloads whatever installer latest.yml names the hash of"
+  },
+  {
+    "name": "SIGNED-a-web-installer-s-package-taken",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "  if (updateInfo.packages != null) refuse(",
+    "new": "  if (false) refuse(",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a second package the statement never covered is installed"
+  },
+  {
+    "name": "SIGNED-an-update-of-another-version",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "  if (updateInfo?.version !== statement.version) refuse(",
+    "new": "  if (false) refuse(",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "latest.yml's version is not the release the statement is about"
+  },
+  {
+    "name": "SIGNED-an-update-naming-no-file",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "  if (entries.length === 0) refuse(",
+    "new": "  if (false) refuse(",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "an update with nothing to check passes the check"
+  },
+  {
+    "name": "SIGNED-a-failed-statement-cached",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "        pending.catch(() => asked.delete(tag));",
+    "new": "        pending.catch(() => {});",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "one dropped connection refuses that release until the app restarts"
+  },
+  {
+    "name": "SIGNED-a-shell-with-no-key-asks-anyway",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "    if (keys.size === 0) refuse('unknown-key', 'this copy trusts no release key');",
+    "new": "",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a copy that can verify nothing still fetches every statement"
+  },
+  {
+    "name": "SIGNED-the-updater-downloads-on-its-own",
+    "file": "app/main.cjs",
+    "old": "  au.autoDownload = false;",
+    "new": "  au.autoDownload = true;",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "electron-updater fetches the installer before the statement is read"
+  },
+  {
+    "name": "SIGNED-latest-yml-never-checked",
+    "file": "app/main.cjs",
+    "old": "    checkUpdateInfo(await signedReleases.statementOf(`app-v${r.updateInfo?.version}`), r.updateInfo);\n",
+    "new": "",
+    "tests": ["test/tooling/releasesigning.test.js", "test/tooling/autoupdate.test.js"],
+    "why": "an installed copy installs whatever the release carries"
+  },
+  {
+    "name": "SIGNED-the-game-manifest-never-checked",
+    "file": "app/main.cjs",
+    "old": "    checkSignedBytes(statement, GAME_FILES.manifest, manifestBytes);\n",
+    "new": "",
+    "tests": ["test/tooling/releasesigning.test.js", "test/tooling/da13_gamechannel.test.js"],
+    "why": "the game's files are taken from a manifest nobody signed"
+  },
+  {
+    "name": "SIGNED-an-unsigned-release-offered",
+    "file": "app/main.cjs",
+    "old": "  if (!statement) return null;\n",
+    "new": "",
+    "tests": ["test/tooling/releasesigning.test.js", "test/tooling/selfswap.test.js"],
+    "why": "the notice offers a download of a release the statement does not vouch for"
+  },
+  {
+    "name": "SIGNED-the-swap-takes-an-unlisted-file",
+    "file": "app/main.cjs",
+    "old": "  if (!plan.kind || !signed || !latest.download) return;",
+    "new": "  if (!plan.kind || !latest.download) return;",
+    "tests": ["test/tooling/releasesigning.test.js", "test/tooling/selfswap.test.js"],
+    "why": "a portable or Mac copy swaps in a file the statement never listed"
+  },
+  {
+    "name": "SIGNED-the-swap-s-sha256-optional",
+    "file": "app/main.cjs",
+    "old": "    if (hash.digest('hex') !== check.sha256) throw",
+    "new": "    if (check.sha256 && hash.digest('hex') !== check.sha256) throw",
+    "tests": ["test/tooling/releasesigning.test.js", "test/tooling/selfswap.test.js"],
+    "why": "a swap held to a size alone"
+  },
+  {
+    "name": "SIGNED-the-menu-offers-an-unsigned-download",
+    "file": "app/main.cjs",
+    "old": "  try { await signedReleases.statementOf(latest.tag); } catch (err) {",
+    "new": "  try { } catch (err) {",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "File > Check for Updates sends the player to an unsigned download"
+  },
+  {
+    "name": "SIGNED-the-hosting-manifest-unpinned",
+    "file": "app/main.cjs",
+    "old": "  if (sha256(manifestBytes) !== HOSTING_MANIFEST_SHA256) throw",
+    "new": "  if (false) throw",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a private server takes whatever manifest the pinned release now carries"
+  },
+  {
+    "name": "SIGNED-a-short-set-signed",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "  if (missing.length) throw new Error(`the release is missing ${missing.join(', ')} - nothing is signed`);",
+    "new": "  if (false) throw new Error(`the release is missing ${missing.join(', ')} - nothing is signed`);",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a release signed with a file missing, which every copy then refuses"
+  },
+  {
+    "name": "SIGNED-a-file-the-statement-leaves-out-published",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "  const problems = SIGNED_RELEASE_FILES.filter((name) => !statement.files.has(name)).map(",
+    "new": "  const problems = [].filter((name) => !statement.files.has(name)).map(",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a release published that its own copies cannot use"
+  },
+  {
+    "name": "SIGNED-published-bytes-held-to-their-size",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "    if (actual.size !== file.size || actual.sha256 !== file.sha256 || actual.sha512 !== file.sha512) {",
+    "new": "    if (actual.size !== file.size) {",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a file changed after signing is published"
+  },
+  {
+    "name": "SIGNED-the-sign-job-trusts-any-key",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "      readReleaseStatement(signed, { keys: trustedKeysOf(shellKeyList()), tag });\n",
+    "new": "",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a release signed with a key the shell does not ship, refused by every copy"
+  },
+  {
+    "name": "SIGNED-the-key-written-into-the-repository",
+    "file": "tools/releaseKey.mjs",
+    "old": "  if (isInside(root, target)) throw",
+    "new": "  if (false) throw",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "the private key one commit away from being public"
+  },
+  {
+    "name": "SIGNED-a-key-written-over-another",
+    "file": "tools/releaseKey.mjs",
+    "old": "  if (existsSync(target)) throw",
+    "new": "  if (false) throw",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "the backup key lost under a new main key"
+  },
+  {
+    "name": "SIGNED-publish-skips-the-verify",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "        run: node scripts/desktopRelease.mjs verify release \"$TAG\"\n",
+    "new": "        run: echo \"$TAG\"\n",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "a file changed between signing and publishing is published"
+  },
+  {
+    "name": "SIGNED-the-key-in-production",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "    environment: release-signing\n",
+    "new": "    environment: production\n",
+    "tests": ["test/tooling/releasesigning.test.js", "test/tooling/cirunners.test.js"],
+    "why": "every deploy job's environment holds the key"
+  },
+  {
+    "name": "SIGNED-the-statement-not-handed-on",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "          name: desktop-signature\n",
+    "new": "          name: signature\n",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "the publish job collects no statement, and the release carries none"
+  },
+  {
+    "name": "SIGNED-publish-without-a-signature",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": " && needs.sign.result == 'success' }}\n",
+    "new": " }}\n",
+    "tests": ["test/tooling/releasesigning.test.js", "test/tooling/rel4_release.test.js", "test/tooling/skipchain.test.js"],
+    "why": "a release published when its signing failed"
+  }
+]

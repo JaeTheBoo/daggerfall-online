@@ -19,8 +19,12 @@ const DEPLOY_RUNNER = "${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}";
 const RELEASE_BUILD_RUNNER = "${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}";
 const CI_BOX_SETUP = new URL('../../infra/ci/ci-box.sh', import.meta.url);
 const DEPLOY_JOB_HOOK = fileURLToPath(new URL('../../infra/ci/deploy-job-started.sh', import.meta.url));
-/** The one environment that holds the secrets; GitHub hands it to jobs on main alone. */
+/** The environment that holds the secrets; GitHub hands it to jobs on main alone. */
 const SECRETS_ENVIRONMENT = 'production';
+/** The environment that holds the release signing key alone, also main's alone: no other job can read the key. */
+const SIGNING_ENVIRONMENT = 'release-signing';
+/** The one job that signs a release, by workflow and job name. */
+const SIGNING_JOB = 'release-desktop.yml sign';
 
 const workflows = readdirSync(WORKFLOW_DIRECTORY)
   .filter((file) => file.endsWith('.yml'))
@@ -146,20 +150,28 @@ test('a deploy runner never takes a pull request\'s code: each workflow with a j
 
 test('every job that holds a secret takes it from the production environment, which serves main alone, and a workflow run only by hand starts for the owner alone', () => {
   let secretJobs = 0;
+  const signingJobs = [];
   for (const { file, text } of workflows) {
     assert.doesNotMatch(withoutComments(headerOf(text)), /secrets\./, `${file} hands every job a secret`);
     const isRunOnlyByHand = [...triggersOf(text).keys()].every((event) => event === 'workflow_dispatch');
     for (const job of jobsOf(text)) {
-      if (!/secrets\./.test(withoutComments(job.body))) continue;
-      secretJobs++;
       const where = `${file} ${job.name}`;
-      assert.match(job.body, new RegExp(`^ {4}environment: ${SECRETS_ENVIRONMENT}$`, 'm'), `${where} reads its secrets from ${SECRETS_ENVIRONMENT}`);
+      const secretsUsed = withoutComments(job.body).match(/secrets\.\w+/g) ?? [];
+      if (new RegExp(`^ {4}environment: ${SIGNING_ENVIRONMENT}$`, 'm').test(job.body) || secretsUsed.includes('secrets.RELEASE_SIGNING_KEY')) {
+        signingJobs.push(where);
+      }
+      if (secretsUsed.length === 0) continue;
+      secretJobs++;
+      const environment = where === SIGNING_JOB ? SIGNING_ENVIRONMENT : SECRETS_ENVIRONMENT;
+      assert.match(job.body, new RegExp(`^ {4}environment: ${environment}$`, 'm'), `${where} reads its secrets from ${environment}`);
+      if (where === SIGNING_JOB) assert.deepEqual([...new Set(secretsUsed)], ['secrets.RELEASE_SIGNING_KEY'], `${where} holds the key and nothing else`);
       if (isRunOnlyByHand) {
         assert.match(job.body, /^ {4}if: github\.triggering_actor == github\.repository_owner$/m, `${where} starts for the owner alone`);
       }
     }
   }
   assert.ok(secretJobs >= 12, `${secretJobs} jobs hold a secret: the deploys, the release, its notes and the tools run by hand`);
+  assert.deepEqual(signingJobs, [SIGNING_JOB], 'the release signing key is the signing job\'s alone');
 });
 
 test('the deploy runners, and only they, run a job-started hook that refuses every job not from main, from a file no runner user may change', () => {

@@ -442,7 +442,9 @@ test('DA13: the shell - the game\'s channel asked first everywhere, served by th
   assert.match(ask, /if \(!gameStore\) return 'installer';/, 'no seed: the installer\'s path, as before DA13');
   assert.match(ask, /if \(!latest\) return gameStore\.active\(\) \? 'offline' : 'installer';/, 'a game ahead of its installer is never compared by the installer\'s path');
   assert.match(ask, /if \(!isNewerRelease\(gameVersion\(\), latest\.tag\)\) return 'current';/, 'compared against the GAME this copy plays');
-  assert.match(ask, /const manifest = parseManifestFile\(Buffer\.from\(await res\.arrayBuffer\(\)\), \{ version \}\);/);
+  // the manifest names every file's sha256, so the signed statement vouching for the manifest vouches for the game
+  assert.match(ask, /const statement = await signedReleases\.statementOf\(latest\.tag\);\s*const res = await gameFetch\(latest\.game\.manifest,/, 'no statement, no manifest fetched');
+  assert.match(ask, /const manifestBytes = Buffer\.from\(await res\.arrayBuffer\(\)\);\s*checkSignedBytes\(statement, GAME_FILES\.manifest, manifestBytes\);\s*const manifest = parseManifestFile\(manifestBytes, \{ version \}\);/);
   assert.match(ask, /if \(manifest\.pack\.size !== latest\.game\.packSize\) throw/);
   assert.match(ask, /\} catch \(err\) \{\s*if \(gameJob\?\.version === version\) gameJob = null;\s*if \(version\) gameStore\.fail\(version\);/, 'any failure is remembered - that release is the installer\'s');
   assert.match(sliceOf('function gameFailed(', '/** The installer\'s path, quietly'), /gameStore\.fail\(version\);[\s\S]*if \(launcher && !launcher\.state\.launch\) \{ launcherDispatch\(\{ type: 'game-failed' \}\); startLaunchCheck\(\); return; \}\s*if \(updateChecksEnabled\(\)\) askInstaller\(\);/,
