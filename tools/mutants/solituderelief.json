@@ -155,7 +155,7 @@
   {
     "name": "SR-CAP-markers-on-the-flatten",
     "file": "src/world/tamrielCapitals.js",
-    "old": "YPos: h ? -Math.round(h / 0.025) : 0,",
+    "old": "YPos: h ? -Math.round(h / GLOBAL_SCALE) : 0,",
     "new": "YPos: 0,",
     "tests": [
       "test/world/solitude_relief.test.js"

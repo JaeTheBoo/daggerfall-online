@@ -19,7 +19,7 @@ loads):
 
 1. `vendor/*/WorldData/*.json` - a file of the mod's own, registered whole (Roleplay & Realism's fort).
 2. `vendor/*/WorldDataPatches/*.json` - a patch: the author's edit of one classic block or building record
-   (Warm Ashes - Ships, Immersive Travel's gates). It is rebuilt at load from the player's own BLOCKS.BSA.
+   (Warm Ashes - Ships). It is rebuilt at load from the player's own BLOCKS.BSA.
 3. `vendor/*/WorldDataPack/*.pack.json.gz` - a pack: thousands of files as edits over the player's MAPS.BSA and
    BLOCKS.BSA (Beautiful Villages, Beautiful Cities). It is fetched as a URL, never a code chunk, only when its mod
    is loaded for the game. Each file is rebuilt the first time the door asks for it.
@@ -54,8 +54,9 @@ served with those mods and without the others, and `ensureWorldDataPack` loads a
 
 **The port's own blocks** (`registerPortBlock`, `registerPortBlockOf`, `registerPortBlockFamily`,
 `registerPortBuilding`, `registerLocationEdit`) are served behind no switch: the arena, the capitals and the towns past
-the Bay, the curated dungeon blocks, the ship refit. A layer (`registerWorldDataLayer`) is laid on a served file, as
-Immersive Travel's carriages are on whichever gate is served.
+the Bay, the curated dungeon blocks, the ship refit. A layer (`registerWorldDataLayer`) adds records to whichever file
+the door serves under a name. A layer marked `onClassic` is also laid onto Daggerfall's own block where no mod's file is
+served, behind no door and no switch. The carriage stops at the city gates are one (`06-Systems/Carriages.md`).
 
 ## Rules
 
@@ -97,6 +98,8 @@ DFU. Two `DFBlock` fields only world data sets are carried:
 Departures:
 
 - Packs and patches are the port's own: DFU's mods ship whole files. The port ships the edit and rebuilds the file.
+- A layer adds its records to the file served under a name, or to Daggerfall's own block. DFU serves one file a name,
+  whole.
 - Online, the door is open whatever Replace Game Artwork says (above).
 - DFU keeps every served block for the session. The port keeps the most recent `BLOCK_CACHE_MAX` and rebuilds the rest
   when asked.
@@ -116,6 +119,6 @@ Departures:
 - `test/formats/worldData/wd3_pack.test.js` - packs. With `ARENA2_PATH` set it rebuilds every file of both packs,
   sha256 for sha256.
 - `test/formats/worldData/packahead.test.js`, `test/scenes/blockahead.test.js` - blocks made ahead.
-- `test/formats/worldData/it1_worlddata.test.js` - Immersive Travel's gate patches and the carriage layer.
+- `test/world/carriagestops.test.js` - a layer on a served gate file and on Daggerfall's own gate block.
 - `test/formats/worldData/wdowned.test.js` - a location's base patched in place (`patchJson` `owned`).
 - `test/formats/worldData/fb1005_hills.test.js`, `fb1005_sealedcellar.test.js` - fixes to houses in the pack towns.

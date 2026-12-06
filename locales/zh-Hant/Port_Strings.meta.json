@@ -6574,6 +6574,31 @@
   "tr": "198cd77bbe10",
   "by": "claude-in-session"
  },
+ "travel.carriage.driversFaction": {
+  "en": "9fb00692a5af",
+  "tr": "d9cd187e6cf3",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.innsPaid": {
+  "en": "34a86fa920a9",
+  "tr": "4f30759f3497",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.roadOnly": {
+  "en": "ab01d59ade20",
+  "tr": "24a112d71753",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.service": {
+  "en": "d21ec967a12b",
+  "tr": "2059e1b52ef4",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.townsOnly": {
+  "en": "1c3c6c6ef71f",
+  "tr": "1ac72afcf018",
+  "by": "claude-in-session"
+ },
  "travel.held.foes": {
   "en": "8b441a492a74",
   "tr": "c12ecf39fba5",

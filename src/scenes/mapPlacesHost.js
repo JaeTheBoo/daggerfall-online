@@ -14,7 +14,6 @@ import { discoveryGeneration, hasDiscoveredLocationId, discoveryKeyOf, BAKED_KNO
 import { capitalStreet } from './livingWorld/livingIndex.js';   // OW-BEYOND-KNOWN: a capital is one town (IC-GRAND)
 import { etherPlaceIsle } from '../world/etherPlaces.js';
 import { isCarriageTown } from '../world/capitalCarriages.js';   // AUDIT CAPITAL-CARRIAGES L6: a capital's slice by its gates
-import { immersiveTravelLoaded } from '../systems/immersiveTravel.js';
 import { inEther } from '../world/ethericSea.js';
 import { isHallMapId } from '../net/wire.js';
 import { inBay as onTheBay } from '../world/tamriel/tamrielFrame.js';
@@ -35,15 +34,15 @@ export function createMapPlaces(host) {
     captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict, cyrodiilTiers = null,
     provinceQuestPlaces = null, worldPlaces = null,   // BAY-LEFT-MAPS: the places past the Bay as the build stands them, the world's registry
   } = host;
-  /** OW-HUBS (FIELD BUGS 2026-10-04e): a town with a carriage at its gate, by its map id - while Immersive Travel is
-   *  loaded (online it is always). Kept per id until the location index moves (a spawn stood or taken back).
+  /** A town with a carriage at its gate, by its map id - drivers wait at every city
+   *  gate, offline and online. Kept per id until the location index moves (a spawn stood or taken back).
    *  BAY-LEFT-MAPS (C11): BY THE PLACE'S OWN KEY - a Bay place by its pixel id (DFU's mask, the low 20 bits: `y * 1000 + x`),
    *  a place past the Bay by its whole id (systems/discovery.js discoveryKeyOf, AUDIT TESA II P6's key), found where it
    *  stands (the registry's pixel for it, the index's place there). It read every id as the Bay's pixel id, so a walled
    *  city past the Bay never showed its wheel, and a countryside id named another pixel's place. */
   const _carriageOf = { gen: -1, of: new Map() };   // HOST-SPLIT: a holder (the generation it was kept at, the answers), so the law moves out whole
   const carriageTown = (mapId) => {
-    if (!immersiveTravelLoaded() || !Number.isFinite(mapId) || isHallMapId(mapId)) return false;   // a Cyrodiil hall's id is no town's
+    if (!Number.isFinite(mapId) || isHallMapId(mapId)) return false;   // a Cyrodiil hall's id is no town's
     if (_carriageOf.gen !== host._locIndexGen) { _carriageOf.of.clear(); _carriageOf.gen = host._locIndexGen; }
     const id = discoveryKeyOf(mapId);
     let on = _carriageOf.of.get(id);

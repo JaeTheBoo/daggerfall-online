@@ -54,7 +54,7 @@ import { RACES } from '../races.js';
 
 /** The ids, keyed by the province's region (62..70): 6000 + region its Province, 6100 + its ruler, 6200 + its Court,
  *  6300 + its People - past every id FACTION.TXT uses (0..977, and the duplicates' resolver from 980) and every custom
- *  faction the port registers (Roleplay & Realism's 1020-1022, Immersive Travel's 8642-8643). */
+ *  faction the port registers (Roleplay & Realism's 1020-1022, the carriage drivers' 1030). */
 export const PROVINCE_FACTION_BASE = Object.freeze({ province: 6000, ruler: 6100, court: 6200, people: 6300 });
 /** A province faction's id - `kind` one of PROVINCE_FACTION_BASE's - or -1 for a region no province's.
  *  @param {'province'|'ruler'|'court'|'people'} kind @param {number} region */

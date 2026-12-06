@@ -93,9 +93,11 @@ const cargoAsk = (a) =>
 /** The most minutes a journey's answer may put on the held clock: the longest walk over the world (two bounds of
  *  pixels), at most 512 minutes a pixel. */
 export const JOURNEY_MINUTES_MOST = 2 * 8192 * 512;
-/** How a journey goes (`w`): Daggerfall's fast travel (the map's ship passage, a party's journey), Immersive Travel's
- *  driver or captain, or a seat in another's wagon. */
-export const JOURNEY_WAYS = Object.freeze({ fast: 0, carriage: 1, seafarer: 2, rider: 3 });
+/** How a journey goes (`w`): Daggerfall's fast travel (the map's ship passage, a party's journey), a carriage driver's
+ *  ride, or a seat in another's wagon. The numbers are the wire's; 2 is no way any more, and the act refuses it. */
+export const JOURNEY_WAYS = Object.freeze({ fast: 0, carriage: 1, rider: 3 });
+/** Whether `way` names a journey way. @param {unknown} way */
+const journeyWay = (way) => Object.values(JOURNEY_WAYS).some((known) => known === way);
 /** How long a leader's journey vouches for its wagon's riders: the word's own hold (wagonRiders.js GO_HOLD_MS). */
 export const JOURNEY_RIDE_MS = 30_000;
 /** A map pixel of the world, `[x, y]`, past the Bay too. @param {unknown} v */
@@ -347,7 +349,7 @@ export const ACT_KINDS = Object.freeze({
       flag(a.sp) &&
       flag(a.inn) &&
       flag(a.ship) &&
-      whole(a.w, 0, JOURNEY_WAYS.rider) &&
+      journeyWay(a.w) &&
       flag(a.rd) &&
       flag(a.rp),
     ACT_FRAME_MAX,

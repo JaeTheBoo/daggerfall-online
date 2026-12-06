@@ -39,6 +39,7 @@ import { LOCATION_TYPES, DUNGEON_TYPES, getWorldClimateSettings, REGION_NAMES } 
 import { BLOCK_TYPES, RDB_RESOURCE_TYPES } from '../blocksFile.js';
 import { BUILDING_TYPES } from '../../world/buildingNames.js';
 import { setWorldDataDoor } from './worldDataDoor.js';
+import { blockToDfuJson } from './worldDataJson.js'; // a classic block as JSON, for the layers laid onto it
 import { curateBlockPeople } from '../../world/curatedPeople.js'; // QUEST-AUDIT II TEMPLE-SUMMONER: the temples' summoners, at the one door
 import { curateBlockPlacements } from '../../world/curatedPlacements.js'; // FIELD BUGS 2026-10-09e HILL-HOUSE: a house the pack's hills bury, at the same door
 
@@ -163,28 +164,27 @@ function assetJson(a, fileName, maps) {
 }
 /** ModManager.TryGetAsset(fileName): the JSON, or null. `maps` is the
  *  MapsFile asking (a location file of a pack is an edit of its classic
- *  location). IT1: with every live layer laid on it. */
+ *  location). With every live layer laid on it. */
 function tryGetAsset(fileName, maps = null) {
   const a = liveAsset(fileName);
   return layered(fileName, a ? assetJson(a, fileName, maps) : null);
 }
 
-// ---- IT1: A LAYER - one mod's records laid onto whichever file the door serves under a name ----
-// DFU serves one mod's file a name, whole: the last loaded wins (TryGetAsset above). Immersive Travel ships Daggerfall's
-// four city-gate blocks with a carriage, its horses and a driver in them, and Beautiful Cities ships the same four
-// names (and 52 wall-and-farm composites built on them) at a higher priority - so by DFU's rule a city laid out by
-// Beautiful Cities has no driver, and online, where the room owns both, none would stand anywhere. On the owner's
-// word ("Add carriages to either"), a layer is the port's departure from the whole-file rule: its records are laid
-// onto the file the door serves - another mod's, or none of them being live, nothing (the mod's own file, a WD1
-// patch of the classic block, already carries them). `owns(json)` names the mod's own files so they are never laid
-// twice; `apply(json, fileName)` answers a NEW json (the served one is the door's and another mod's, never edited).
+// ---- A LAYER - records laid onto whichever file the door serves under a name ----
+// DFU serves one mod's file a name, whole: the last loaded wins (TryGetAsset above). A layer departs from that rule so
+// the game's own records (the carriage stops at the city gates, world/carriageStops.js) stand in every layout of a
+// block: laid onto a mod's file where one is served, and, for a layer marked `onClassic`, onto Daggerfall's own block
+// where none is. `owns(json)` names files a layer must not be laid on again; `apply(json, fileName)` answers a NEW
+// json (the served one is the door's and another mod's, never edited).
 const _layers = [];
-/** A layer: { vendor, isOn(), match(fileName), owns(json), apply(json, fileName) }. Answers whether it was added. */
+/** A layer: { vendor, isOn(), match(fileName), owns?(json), apply(json, fileName), onClassic? }. Answers whether it
+ *  was added. */
 export function registerWorldDataLayer(layer) {
   if (!layer || typeof layer.match !== 'function' || typeof layer.apply !== 'function') return false;
   const at = _layers.findIndex((l) => l.vendor === layer.vendor);
   if (at >= 0) _layers.splice(at, 1); // a mod registering its layer again replaces it
   _layers.push(layer);
+  _classicBlocksWithLayers.clear(); // a classic block laid before this layer came lacks it
   return true;
 }
 function layered(fileName, json) {
@@ -195,6 +195,34 @@ function layered(fileName, json) {
     out = l.apply(out, fileName) ?? out;
   }
   return out;
+}
+/** The live layers marked `onClassic` that match `fileName`: they lay onto Daggerfall's own block while no mod's file
+ *  is served under that name. */
+const classicLayersFor = (fileName) =>
+  _layers.filter((layer) => layer.onClassic && layer.match(fileName) && (layer.isOn?.() ?? true));
+/** Daggerfall's own blocks with their `onClassic` layers laid on, by block name - built once, as a port block is. */
+const _classicBlocksWithLayers = new Map();
+/**
+ * Daggerfall's block `blockName` (at `blockIndex`) with its `onClassic` layers laid on, or null where no such layer
+ * matches it. Served behind no door, as the port's own blocks are: what these layers lay is the game's, not a mod's.
+ * @param {number} blockIndex @param {string} blockName
+ */
+function classicBlockWithLayers(blockIndex, blockName) {
+  if (!blockName || !_blocksFile) return null;
+  const fileName = blockReplacementFilename(blockName);
+  const layers = classicLayersFor(fileName);
+  if (!layers.length) return null;
+  if (_classicBlocksWithLayers.has(blockName)) return _classicBlocksWithLayers.get(blockName);
+  const classicIndex = _blocksFile.getBlockIndex(blockName);
+  const classicBlock = classicIndex >= 0 ? _blocksFile.readClassicBlock(classicIndex) : null;
+  let blockWithLayers = null;
+  if (classicBlock) {
+    let json = blockToDfuJson(classicBlock);
+    for (const layer of layers) json = layer.apply(json, fileName) ?? json;
+    blockWithLayers = blockFromJson(json, blockIndex, blockName);
+  }
+  _classicBlocksWithLayers.set(blockName, blockWithLayers);
+  return blockWithLayers;
 }
 /** ModManager.FindAssets<TextAsset>(worldData, extension): every asset
  *  whose name ends so, in registration order (the C#'s list). The JSON is
@@ -293,7 +321,8 @@ export function _resetWorldDataReplacement({ assets = true } = {}) {
     _blockFamilies.length = 0;
     _locationEdits.length = 0;
     _layers.length = 0;
-  } // IT1: the layers with the assets
+  } // the layers with the assets
+  _classicBlocksWithLayers.clear();
 }
 
 // ---- ARENA1: THE PORT'S OWN WORLD DATA - not a mod's, so behind no switch ----
@@ -654,13 +683,13 @@ function assignNextIndex(blockName) {
  *  when the mod ships none. */
 export function getDFBlockReplacementData(block, blockName) {
   if (blockName && (_portBlocks.has(blockName) || familyIndex(blockName) >= 0)) return portBlock(blockName); // ARENA1: the port's own, behind no door; IC-GRAND: a family's too
-  if (!worldDataOn() || !blockName) return null;
+  if (!worldDataOn() || !blockName) return classicBlockWithLayers(block, blockName); // a closed door still lays the game's own layers
   const variant = getBlockVariantHere(blockName);
   const blockKey = `${blockName}${variant}`;
   // WD3: a block laid out in a pinned town is asked fresh, without the mods its pin turns away
   if (pinnedHere(pinLocationKey(), blockReplacementFilename(blockName, variant))) {
     const json = tryGetAsset(blockReplacementFilename(blockName, variant));
-    if (!json) return null;
+    if (!json) return variant === NO_VARIANT ? classicBlockWithLayers(block, blockName) : null;
     const dfBlock = blockFromJson(json, block, blockName);
     if (blockName.endsWith('.RMB')) replaceRmbBlockBuildingData(blockName, block, dfBlock);
     curateBlockPeople(dfBlock, liveAsset(blockReplacementFilename(blockName, variant))?.vendor); // QUEST-AUDIT II TEMPLE-SUMMONER
@@ -675,8 +704,10 @@ export function getDFBlockReplacementData(block, blockName) {
   } // AUDIT WD3 B4: the most recent last
   const json = tryGetAsset(blockReplacementFilename(blockName, variant));
   if (!json) {
-    if (variant === NO_VARIANT) cacheBlock(blockName, NO_REPLACEMENT);
-    return null;
+    if (variant !== NO_VARIANT) return null;
+    const blockWithLayers = classicBlockWithLayers(block, blockName); // no mod's file: Daggerfall's own, with the game's layers on it
+    cacheBlock(blockName, blockWithLayers ?? NO_REPLACEMENT);
+    return blockWithLayers;
   }
   // WD1: the whole DFBlock, RdbBlock and RdiBlock included (:363-369) - the
   // AUDIT-RR2 G14 refusal of RDB/RDI files is lifted now that the converters below read both halves

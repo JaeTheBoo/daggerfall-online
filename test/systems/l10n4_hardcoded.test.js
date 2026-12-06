@@ -457,7 +457,6 @@ const HARDCODED = {
   'src/systems/horse/trailingPoseCache.js': 3,   // STALE-PARK: the far-park warning's three - a console line through the runtime's injected `log`, which the scan reads as prose (it exempts `console.*` alone)
   'src/systems/iliac/iliacItems.js': 8,
   'src/systems/immersiveFootsteps.js': 10,
-  'src/systems/immersiveTravel.js': 13,
   'src/systems/improvedInteriorLighting.js': 1,
   'src/systems/inputActions.js': 86,   // TECH-KEY2: +1, the signature key's row label, beside its sibling rows'
   'src/systems/inventory.js': 2,
@@ -489,7 +488,7 @@ const HARDCODED = {
   'src/systems/map/mapWaypoints.js': 6,
   'src/systems/masterSkills.js': 52,
   'src/systems/merchantYards.js': 9,
-  'src/systems/modSettings.js': 241,
+  'src/systems/modSettings.js': 226,
   'src/systems/musicSheetRow.js': 1,   // MUSIC-BOX: the row's name, its catalogue column - each sheet carries its own name through t()
   'src/systems/mysticism.js': 1,
   'src/systems/naval/captainLedger.js': 15,
@@ -659,7 +658,7 @@ const HARDCODED = {
   'src/ui/classicLootPanel.js': 1,
   'src/ui/companionRoster.js': 17,   // STOREFRONT: 2 fewer - class lists with a name built in them (`a-b a-${k}`), which the scan now reads as CSS
   'src/ui/combatFeelReadout.js': 3,   // the ?perf=combat readout's measures - a developer's, never a player's
-  'src/ui/credits.js': 84,
+  'src/ui/credits.js': 80,
   'src/ui/cursor.js': 1,
   'src/ui/deathScreen.js': 2,
   'src/ui/decorPanel.js': 96,
@@ -715,7 +714,7 @@ const HARDCODED = {
   'src/ui/guildServiceWindows.js': 8,
   'src/ui/hallOfRecords.js': 4,
   'src/ui/haulCards.js': 14,   // AUDIT STAR W2: the cap's card through the text core
-  'src/ui/heldMap.js': 38,   // -3: no zone map, zone ink or zone key row on the held map
+  'src/ui/heldMap.js': 37,   // -3: no zone map, zone ink or zone key row on the held map
   'src/ui/heraldryArt.js': 4,
   'src/ui/hitNumbers.js': 1,
   'src/ui/holdingsPages.js': 59,

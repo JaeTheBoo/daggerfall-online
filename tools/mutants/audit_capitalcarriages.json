@@ -96,7 +96,7 @@
   {
     "name": "AUDIT-CC-L2-the-outside-unread",
     "file": "src/world/townWalls.js",
-    "old": "(side < 0 || !outside || outside(q[0], q[1], reach))",
+    "old": "(side < 0 || !outside || outside(q[0], q[1], spotReach))",
     "new": "true",
     "tests": [
       "test/world/capitalcarriages.test.js"
@@ -162,15 +162,15 @@
     ]
   },
   {
-    "name": "AUDIT-CC-T-mod-not-loaded-guard-gone",
+    "name": "AUDIT-CC-T-no-stop-guard-gone",
     "file": "src/world/capitalCarriages.js",
-    "old": "  if (!Object.values(SIDE_GATES).some((g) => records(g))) return []; // the mod not loaded: no footprint built for nothing",
-    "new": "  if (false) return []; // the mod not loaded: no footprint built for nothing",
+    "old": "  if (!Object.values(SIDE_GATES).some((gateName) => records(gateName))) return []; // no stop to stand: no footprint built for nothing",
+    "new": "  if (false) return []; // no stop to stand: no footprint built for nothing",
     "tests": [
       "test/world/capitalcarriages.test.js"
     ],
     "equivalent": true,
-    "why": "With the mod not loaded every gate's records are none and nothing stands either way; the guard only spares building a capital's footprint for nothing."
+    "why": "With no stop records every gate stands nothing either way; the guard only spares building a capital's footprint for nothing."
   },
   {
     "name": "AUDIT-CC-T-ground-sea-unread",
@@ -294,8 +294,8 @@
   {
     "name": "AUDIT-CC-P-the-faction-dropped",
     "file": "src/world/capitalCarriages.js",
-    "old": "              r: it.model ? { ...it.r, YRotation: (it.r.YRotation ?? 0) + turn } : { ...it.r },",
-    "new": "              r: it.model ? { ...it.r, YRotation: (it.r.YRotation ?? 0) + turn } : { ...it.r, FactionID: 0 },",
+    "old": "                : { ...it.r, Position: turnPlacedHeading(it.r.Position ?? 0, turn) },",
+    "new": "                : { ...it.r, Position: turnPlacedHeading(it.r.Position ?? 0, turn), FactionID: 0 },",
     "tests": [
       "test/world/capitalcarriages.test.js"
     ]
