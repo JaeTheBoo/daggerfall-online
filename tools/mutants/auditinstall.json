@@ -213,7 +213,7 @@
   {
     "name": "AUDIT-INSTALL-L1-2-the-launcher-reads-the-clipboard",
     "file": "app/main.cjs",
-    "old": "callback(!isLauncherPage(wc, details?.requestingUrl))",
+    "old": "callback(pageMay(wc, permission, details?.requestingUrl))",
     "new": "callback(true)",
     "tests": ["test/tooling/audit_install.test.js"]
   },

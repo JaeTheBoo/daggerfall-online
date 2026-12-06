@@ -20,6 +20,10 @@ installer links; it opens on the launcher, and Play starts the game.
   folder the requests fail and the game's own in-page picker takes over. `dagger://launcher` is a separate origin.
   The scheme has `codeCache: true`, so V8 keeps compiled scripts between launches.
 - **Fences.** One instance runs per userData. Navigation stays on `dagger://`; http(s) opens in the system browser.
+- **Permissions.** `app/lib/pagePermissions.cjs` answers both of Chromium's questions, a request and a check, the
+  same way. The game page gets what the game uses: the pointer lock, fullscreen, MIDI out, copy and paste, and the
+  Save As dialog. Electron asks a MIDI request as `midiSysex`, so that name is granted too. The launcher and every
+  other page or frame get nothing.
 - **Leaving.** Electron draws no "Leave site?" box, so when the player closes, quits or reloads while the game's
   unload guard holds, the shell asks **Leave / Stay** itself, Stay the default (`app/lib/shellDialogs.cjs`).
 - **The File menu** has Open Saves Folder, Locate ARENA2 Folder, the update checks and Restart to Update. A folder
@@ -288,6 +292,7 @@ nobody who began it.
 - Saves move between the website and the app (Mac).
 - VSync off lets the app run above the screen's refresh (Mac).
 - DevTools stay in the installed app (Mac). `test/tooling/anticheat_devtools.test.js` holds this.
+- The game page is granted only the permissions the game uses, and no other page anything (the owner).
 - ARENA2 never enters the repo, the build or the installer. The shell reads the player's folder.
 - The appId `dev.daggerfalljs.app` never changes, or installed copies stop seeing updates.
 - The repository named `JaeTheBoo/dfo-online-releases` stays public, keeps that name and is never archived. Installed
@@ -321,6 +326,7 @@ nobody who began it.
   `test/tooling/da13_gamechannel.test.js` - updating
 - `test/tooling/da10_launcher.test.js`, `test/tooling/da12_directplay.test.js`, `test/tooling/da9_arena2detect.test.js`
   - the launcher, `--play`, detection
+- `app/lib/pagePermissions.cjs`, `test/tooling/pagepermissions.test.js` - page permissions
 - `test/tooling/gpubackend.test.js`, `test/tooling/shaderease_cacheturn.test.js`, `test/tooling/boot_hidden.test.js`,
   `test/render/gputrail.test.js` - graphics and boot
 - `app/lib/realm.cjs`, `app/lib/realmGame.cjs`, `app/lib/realmSignIn.cjs`, `app/launcher/ptr.html`,

@@ -17,7 +17,7 @@
  "app/lib/selfSwap.cjs": 1,
  "app/lib/shellDialogs.cjs": 2,
  "app/lib/updateCheck.cjs": 1,
- "app/main.cjs": 118,
+ "app/main.cjs": 116,
  "app/preload.cjs": 9,
  "scripts/bakeBooks.mjs": 1,
  "scripts/bakeSettings.mjs": 2,

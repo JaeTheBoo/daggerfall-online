@@ -76,7 +76,7 @@
   {
     "name": "AUDIT-INSTALL-R2-B3-checks-answer-granted",
     "file": "app/main.cjs",
-    "old": "  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => !isLauncherPage(wc, requestingOrigin) && permission !== 'deprecated-sync-clipboard-read');\n",
+    "old": "  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => pageMay(wc, permission, requestingOrigin));\n",
     "new": "",
     "tests": ["test/tooling/audit_install2.test.js"],
     "note": "Notification.permission and permissions.query read granted, and an IdleDetector refused by its request starts."
@@ -96,10 +96,10 @@
     "tests": ["test/tooling/audit_install2.test.js"]
   },
   {
-    "name": "AUDIT-INSTALL-R2-B3-the-game-loses-its-defaults",
-    "file": "app/main.cjs",
-    "old": "=> !isLauncherPage(wc, requestingOrigin) && permission !== 'deprecated-sync-clipboard-read');",
-    "new": "=> !isLauncherPage(wc, requestingOrigin) && permission === 'fullscreen');",
+    "name": "AUDIT-INSTALL-R2-B3-the-synchronous-paste-granted",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "'clipboard-sanitized-write', 'fileSystem']);",
+    "new": "'clipboard-sanitized-write', 'fileSystem', 'deprecated-sync-clipboard-read']);",
     "tests": ["test/tooling/audit_install2.test.js"]
   },
   {

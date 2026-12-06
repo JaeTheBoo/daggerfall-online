@@ -1,0 +1,82 @@
+[
+  {
+    "name": "PAGE-PERMS-1-every-page-is-the-game",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "  return GAME_PERMISSIONS.includes(permission) && originOf(address) === game;\n",
+    "new": "  return GAME_PERMISSIONS.includes(permission);\n",
+    "tests": ["test/tooling/pagepermissions.test.js"],
+    "note": "Any other site's frame in the game window holds the mouse and reads the clipboard."
+  },
+  {
+    "name": "PAGE-PERMS-2-the-game-gets-everything",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "  return GAME_PERMISSIONS.includes(permission) && originOf(address) === game;\n",
+    "new": "  return originOf(address) === game;\n",
+    "tests": ["test/tooling/pagepermissions.test.js"],
+    "note": "The camera, the microphone and the player's place, granted to any script the game page runs."
+  },
+  {
+    "name": "PAGE-PERMS-3-midi-asked-as-sysex-refused",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "'midi', 'midiSysex', ",
+    "new": "'midi', ",
+    "tests": ["test/tooling/pagepermissions.test.js"],
+    "note": "MIDI music out stops: Electron asks the game's request as midiSysex."
+  },
+  {
+    "name": "PAGE-PERMS-4-paste-refused",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "'clipboard-read', 'clipboard-sanitized-write'",
+    "new": "'clipboard-sanitized-write'",
+    "tests": ["test/tooling/pagepermissions.test.js"]
+  },
+  {
+    "name": "PAGE-PERMS-5-the-pointer-lock-refused",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "Object.freeze(['pointerLock', 'fullscreen',",
+    "new": "Object.freeze(['fullscreen',",
+    "tests": ["test/tooling/pagepermissions.test.js"]
+  },
+  {
+    "name": "PAGE-PERMS-6-an-origin-that-only-begins-the-same",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "originOf(address) === game;",
+    "new": "originOf(address).startsWith(game);",
+    "tests": ["test/tooling/pagepermissions.test.js"]
+  },
+  {
+    "name": "PAGE-PERMS-7-the-dev-server-is-not-the-game",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "    if (devUrl) return new URL(devUrl).origin;\n",
+    "new": "",
+    "tests": ["test/tooling/pagepermissions.test.js"]
+  },
+  {
+    "name": "PAGE-PERMS-8-an-origin-in-another-case-refused",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "  return match ? match[1].toLowerCase() : '';\n",
+    "new": "  return match ? match[1] : '';\n",
+    "tests": ["test/tooling/pagepermissions.test.js"]
+  },
+  {
+    "name": "PAGE-PERMS-9-a-request-with-no-address-refused",
+    "file": "app/main.cjs",
+    "old": "grantsPermission(permission, address || wc?.getURL?.())",
+    "new": "grantsPermission(permission, address)",
+    "tests": ["test/tooling/pagepermissions.test.js"]
+  },
+  {
+    "name": "PAGE-PERMS-10-the-launcher-on-a-game-address",
+    "file": "app/main.cjs",
+    "old": "const pageMay = (wc, permission, address) => !isLauncherPage(wc, address) && ",
+    "new": "const pageMay = (wc, permission, address) => ",
+    "tests": ["test/tooling/pagepermissions.test.js"]
+  },
+  {
+    "name": "PAGE-PERMS-11-the-check-asks-nobody",
+    "file": "app/main.cjs",
+    "old": "(wc, permission, requestingOrigin) => pageMay(wc, permission, requestingOrigin));",
+    "new": "(wc, permission, requestingOrigin) => true);",
+    "tests": ["test/tooling/pagepermissions.test.js"]
+  }
+]
