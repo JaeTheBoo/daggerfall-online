@@ -7796,6 +7796,8 @@ quest.remain.hoursMin,"{h, plural, one {# oră} few {# ore} other {# de ore}} {m
 quest.remain.left,"Timp rămas: {time}"
 quest.remain.min,"{m} min"
 quest.repair.elsewhere,"Țintele misiunii tale din această temniță se află doar în instanța ta. Ieși și intră din nou, alegând Instanța ta."
+quest.rival.elysanaWaits,"Prințesa Elysana nu are nicio sarcină pentru tine cât timp îi servești fratele. Termină mai întâi misiunea prințului Helseth."
+quest.rival.helsethWaits,"Prințul Helseth nu are nicio sarcină pentru tine cât timp îi servești sora. Termină mai întâi misiunea prințesei Elysana."
 quest.share.active,"ai deja această misiune."
 quest.share.done,"ai încheiat deja această misiune."
 quest.share.failed,"Misiunea nu a putut fi împărțită."

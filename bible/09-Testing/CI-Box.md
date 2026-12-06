@@ -18,6 +18,14 @@ next job on that runner meets.
 - **Six deploy runners.** `deploy1` to `deploy6`, with the label `dfo-deploy`, take every job that holds a secret or
   builds what ships. They never take a pull request's code, so nothing a pull request leaves on a runner meets a
   secret. Each may use any CPU, and as much memory as a check runner: the site's build is the check runners' build.
+- **Only main runs on a deploy runner.** Each deploy runner runs `infra/ci/deploy-job-started.sh` before every job, as
+  its job-started hook. The hook fails any job whose `GITHUB_REF` is not `refs/heads/main`, before its first step. So
+  a workflow pushed on another branch, a tag or a pull request cannot leave anything on a deploy runner. `ci-box.sh`
+  installs the hook as root's file, so no job can change it.
+- **Secrets live in the `production` environment.** Every secret is an environment secret, and GitHub gives the
+  environment only to jobs that run on main. Every job that holds a secret names `environment: production`. A
+  workflow pushed on another branch gets no secret, even on GitHub's own runners. A workflow that only runs by hand
+  also checks that the repository's owner started it.
 - **Why six.** A deploy job can hold a runner a long time: `deploy.yml`'s box job waits while live's box holds the
   relay for a siege or a breach's trial, and the site waits for the box. The job being waited for needs a runner too. So there are more deploy runners than jobs that can wait at once.
 - **Out of memory.** A job that runs out of memory fails on its own. Its runner stays up, and a runner that exits comes
@@ -28,9 +36,10 @@ next job on that runner meets.
   runs on `${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}`. The repository variables `CI_RUNNER=dfo-ci` and
   `DEPLOY_RUNNER=dfo-deploy` send them to the box. When the box is down, `gh variable delete CI_RUNNER` and
   `gh variable delete DEPLOY_RUNNER` send them back to GitHub at once.
-- **The rule is tested.** `test/tooling/cirunners.test.js` fails when a job that holds a secret is on a check runner. It
-  also fails when a workflow that can run code from outside main has a job on a deploy runner. Only main, a release
-  tag, a run by hand, or `pull_request_target` running main's own code may reach a deploy runner.
+- **The rule is tested.** `test/tooling/cirunners.test.js` fails when a job that holds a secret is on a check runner,
+  or does not name the `production` environment. It also fails when a workflow that can run code from outside main
+  has a job on a deploy runner. Only main, a run by hand, or `pull_request_target` running main's own code may reach
+  a deploy runner. A pushed tag may not: anyone with write access can push one. The test runs the hook too.
 - **Tools as GitHub's runners have them.** The box installs `gh` and Node 22 for every runner. Some jobs call them
   without installing them first: the desktop release's `version` and `publish`. The
   test fails when such a job is on the box and `ci-box.sh` does not install the tool.

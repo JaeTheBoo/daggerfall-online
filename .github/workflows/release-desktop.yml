@@ -1,9 +1,9 @@
-# The DOWNLOADABLE build (Desktop-App.md). Pushing a tag shaped
-# app-v* builds the desktop shell's installers on all three OSes and
-# attaches them to a GitHub Release at that tag - which is where the
-# landing page's "On your desktop" section points. workflow_dispatch
-# builds the same installers as run artifacts, for trying a build
-# without cutting a release.
+# The DOWNLOADABLE build (Desktop-App.md). A merge to main whose deploy
+# passed builds the desktop shell's installers on all three OSes and
+# attaches them to a GitHub Release at an app-v* tag - which is where the
+# landing page's "On your desktop" section points. workflow_dispatch on
+# main builds the same installers as run artifacts, for trying a build
+# without cutting a release, or cuts a release at the tag it names.
 #
 # The house gate rides in front: the `gate` job runs the whole check,
 # and every OS leg `needs` it (a red suite never ships an installer any
@@ -30,10 +30,11 @@ name: release-desktop
 # that held it to the package version are retired with it: ONE shell
 # variable names the number, and both the tag and the stamp electron-
 # builder bakes in read it, which is the whole of REL1's lesson.
-# A pushed app-v* tag and a dispatch with release_tag remain as manual
-# doors (a hotfix off a branch - at a NEW tag: a published release is
-# never re-cut in place, AUDIT INSTALL L3-2) and take their version from
-# the tag they name.
+# A dispatch on main with release_tag is the manual door, at a NEW tag
+# (a published release is never re-cut in place, AUDIT INSTALL L3-2),
+# and takes its version from the tag it names. A pushed tag starts
+# nothing: anyone with write access can push one, and the publish job's
+# token is the production environment's, which serves main alone.
 #
 # REL4 (2026-09-29, Mac: "drastically improve the install experience"):
 # THE RELEASE IS PUBLISHED WHOLE, ONCE. Each OS leg used to create-or-
@@ -51,9 +52,6 @@ name: release-desktop
 # publishes it in one step. `latest` never names a release that is half
 # there.
 on:
-  push:
-    tags:
-      - 'app-v*'
   # A merge to main is released once deploy.yml has passed on it. That run verified the commit, deployed live's box and
   # published the site from it, so the release builds the same commit and does not verify it again. A deploy run by hand cuts no release.
   # A merge is released only when the client moved since the newest release (infra/realm/deployParts.mjs).
@@ -76,8 +74,8 @@ permissions:
 # uploaded is worse than one late. GitHub keeps ONE run waiting per group
 # and cancels an older waiting run when a newer one queues - so of several
 # merges that land during a release, the newest is cut next, carrying the
-# others' commits under a higher number. A manual door (a pushed tag, a
-# dispatch) is a group of its own, so the next merge never cancels it.
+# others' commits under a higher number. A dispatch is a group of its
+# own, so the next merge never cancels it.
 # AUDIT INSTALL L3-6: "runs queue rather than cancel" was true of one
 # waiting run only, and a dispatch waiting behind a release was cancelled
 # by the next merge without a word.
@@ -86,7 +84,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # REL3: ONE NUMBER. The dispatch input or the pushed tag names it
+  # REL3: ONE NUMBER. The dispatch input names it
   # outright; a main push derives it - MAJOR.MINOR from the committed
   # base, PATCH from `git rev-list --count HEAD`. A dispatch with no
   # tag is artifacts-only, as before. Both the release tag and the
@@ -127,7 +125,6 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           TAG="$RELEASE_TAG"
-          if [ -z "$TAG" ] && [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then TAG="$GITHUB_REF_NAME"; fi
           if [ -z "$TAG" ] && [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
             BASE=$(node -p "require('./app/package.json').version.split('.').slice(0,2).join('.')")
             TAG="app-v${BASE}.$(git rev-list --count HEAD)"
@@ -160,7 +157,7 @@ jobs:
 
       # A main release is built only when the client moved since the newest release on main's line, the one players
       # have: a merge that moved only the server, or neither, gives them nothing new. Every published release leaves
-      # its tag in this repository (the publish job's last step). A pushed tag or a dispatch is always built.
+      # its tag in this repository (the publish job's last step). A dispatch is always built.
       # The import graph's parser is restored only, so a cache made here never stands in for the verify's own.
       - name: Cached dependencies
         id: deps
@@ -333,6 +330,7 @@ jobs:
     # skipped, even past a `build` that ran. So the status is named: every leg passed, and the run goes on.
     if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    environment: production
     permissions:
       contents: write
       pull-requests: read   # REL6: the notes are the merged pull requests' own
@@ -455,8 +453,8 @@ jobs:
 
       # AUDIT 68: target_commitish cuts a NEW tag at the commit these
       # installers were built from. Without it GitHub cuts it at the
-      # default branch's head at upload time - main has moved on by
-      # then, and a dispatched hotfix branch's tag lands on main.
+      # default branch's head at upload time, and main has moved on by
+      # then.
       # REL4: a DRAFT, so nothing is visible while the files upload.
       # The body is the patch notes; GitHub appends its generated list
       # of merged changes beneath them, once.
@@ -502,7 +500,7 @@ jobs:
 
       # The next release's notes and a renote both find a release by its tag in this repository's
       # history, so a release published elsewhere leaves its tag here too, at the commit its files
-      # were built from. A tag already here (a pushed tag started this run) is kept as it is.
+      # were built from. A tag already here is kept as it is.
       - name: The tag here too, when the release went elsewhere
         if: steps.host.outputs.elsewhere == 'true'
         env:

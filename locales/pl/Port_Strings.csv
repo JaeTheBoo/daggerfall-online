@@ -3166,6 +3166,8 @@ quest.remain.hours,"{h, plural, one {# godzina} few {# godziny} many {# godzin} 
 quest.remain.hoursMin,"{h, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}} {m} min"
 quest.remain.left,"Pozostało: {time}"
 quest.remain.min,"{m} min"
+quest.rival.elysanaWaits,"Księżniczka Elysana nie ma dla ciebie pracy, dopóki służysz jej bratu. Najpierw dokończ zlecenie księcia Helsetha."
+quest.rival.helsethWaits,"Książę Helseth nie ma dla ciebie pracy, dopóki służysz jego siostrze. Najpierw dokończ zlecenie księżniczki Elysany."
 realm.act.asking,"Pytanie królestwa..."
 realm.act.away,"Królestwo nie odpowiedziało. Spróbuj ponownie za chwilę."
 realm.act.chapterPrice,"Ceny tutaj się zmieniły. Otwórz ponownie okno."

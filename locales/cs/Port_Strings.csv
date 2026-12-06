@@ -7796,6 +7796,8 @@ quest.remain.hoursMin,"{h, plural, one {# hodina} few {# hodiny} many {# hodiny}
 quest.remain.left,"Zbývá: {time}"
 quest.remain.min,"{m} min"
 quest.repair.elsewhere,"Cíle tvého úkolu v této kobce jsou jen v tvé vlastní instanci. Odejdi a vstup znovu a zvol Tvá instance."
+quest.rival.elysanaWaits,"Princezna Elysana pro tebe nemá práci, dokud sloužíš jejímu bratrovi. Nejprve dokonči úkol prince Helsetha."
+quest.rival.helsethWaits,"Princ Helseth pro tebe nemá práci, dokud sloužíš jeho sestře. Nejprve dokonči úkol princezny Elysany."
 quest.share.active,"tento úkol už máš."
 quest.share.done,"tento úkol už máš dokončený."
 quest.share.failed,"Tento úkol se nepodařilo sdílet."

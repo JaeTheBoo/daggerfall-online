@@ -62,12 +62,24 @@ Every rule below is a departure from DFU, named for that reason.
 - **The main story's dungeons are no random quest's**: a remote dungeon draw never lands in one, and an old save's site
   that did is drawn again at load (`place.js` `_reseatStoryDungeon`).
 - **The main quest's backbone is kept**: if S0000999 failed to start, it is started again (`src/systems/quest/mainSpine.js`
-  `spineOwed`). A classic import is owed nothing.
+  `spineOwed`). A classic import is owed nothing. A game holds one backbone, one curse and one opener: a start of one
+  that stands starts nothing (`machine.js` `standingSingle`).
 - **A `start quest` that cannot be made here is owed**: DFU starts a child quest once, and one whose places cannot be
   found where the player stands (no such site in the town, no remote place in the region, the open sea) is gone. The
   machine owes it (`machine.js` `startQuestOwed`, `oweStart`), asks again on the backbone's clock (`keepStarts`) and
-  keeps the list in the save (`startsOwed`), so a story step or a cure starts where it can be made. Each try that
-  fails waits twice as long as the last, to five minutes. The curse starters use the same door (`startByNameOwed`).
+  keeps the list in the save (`startsOwed`), so a story step or a cure starts where it can be made. A main-story step
+  whose start throws after its parse is owed the same way. Each try waits twice as long as the last, to five minutes.
+  The curse starters use the same door (`startByNameOwed`).
+- **A failed main-quest start is kept in the save** (`startFailures`, `noteStartFailure`): the quest, the stage, the
+  error and where the player stood, the newest eight. A scan of the saves reads what no player's console shows.
+- **Prince Helseth's Blackmail and Princess Elysana's Robe run one at a time** (the owner): the robe kills Lord
+  Castellian, whom Blackmail's letter is for. The backbone's start of one waits, unspent, while the other runs, and the
+  royal says why (`src/systems/quest/rivalSteps.js`). A Blackmail the robe overtook ends at once with its own
+  consolation, the courier's letter and 100 gold, which DFU gives three to seven days after Elysana is satisfied.
+- **A main story a fault doubled or stalled is mended at load** (`src/systems/quest/storyRepair.js`): the oldest
+  backbone stays, holding every start and letter either copy spent; one curse; the copy of a doubled step that went
+  further; and a court step whose start the backbone spent while nothing began is asked again on the royal's next
+  click, unless the story went on past it. An extra copy is dropped without a journal entry.
 - **A No that leads nowhere asks again** on the next click (`src/systems/quest/noAsksAgain.js`).
 - **Guard the Guild online** (Mac): the watch window opens ten game minutes after the player arrives and stands a game
   hour (`src/systems/quest/onlineGuard.js` `ONLINE_GUARD_WINDOWS`).
@@ -99,4 +111,5 @@ is DFU's behaviour.
   `test/systems/quest/qrepair.test.js` - abandon, restart, repair
 - `test/systems/quest/kvarhold.test.js`, `fb1026d_mainspine.test.js`, `fb1030f_triphome.test.js` - story dungeons,
   the backbone, trip deadlines
+- `test/systems/quest/mainstory_faults.test.js` - one backbone, failed starts kept, the rival steps, the load's mending
 - `test/systems/quest/auditrelease_r25.test.js`, `bayleftb_quest.test.js` - quests past the Bay

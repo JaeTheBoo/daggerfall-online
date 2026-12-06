@@ -13,6 +13,7 @@ import { patreonPage } from './patreon.js';
 import { isBanned } from './sanctions.js';
 import { bannedAnswer } from './safety.js';
 import { sealWith, openWith } from './sealed.js';
+import { openedByDiscord } from './sessionPowers.js';
 
 export const DISCORD_AUTHORIZE = 'https://discord.com/oauth2/authorize';
 export const DISCORD_TOKEN = 'https://discord.com/api/oauth2/token';
@@ -355,7 +356,7 @@ async function finish(ctx, cfg, body, listed) {
   if (!link) {
     const legal = ticked(row);
     if (!legal) return { status: 403, body: { error: 'discord-terms' } };
-    const made = await createGuest(ctx, { deviceLabel: label, legal });
+    const made = await createGuest(ctx, { deviceLabel: label, legal, viaDiscord: true });
     try {
       await db.prepare('INSERT INTO discord_signins (player, discord_id, name, checked_at, refresh) VALUES (?, ?, ?, ?, ?)').bind(made.id, row.discord_id, row.name, row.checked_at, row.refresh ?? null).run();
     } catch (e) {
@@ -375,7 +376,7 @@ async function finish(ctx, cfg, body, listed) {
   if (!player) return gone;
   if (isBanned(player, nowS)) return { status: 403, body: bannedAnswer(player) };
   await wordAnew(db, row, player.id);
-  const session = await openSession(ctx, player.id, label);
+  const session = await openSession(ctx, player.id, label, { discord: true });
   return { status: 200, body: { id: player.id, name: displayName(player), kind: accountKind(player), ...session } };
 }
 
@@ -569,10 +570,10 @@ export const DISCORD_CLAIM_WINDOW_S = 3600;
  * one copied from live: the Discord sign-in moves onto it for good, both are signed out everywhere, and the one left has
  * no way in. An account with a password is linked already (`claim-linked`). The password spends sign-in's allowance.
  * `claim-taken` where another Discord account is tied to it, here or on live. Answers `{ status, body }`, a session.
- * @param {{ db: any, subtle: SubtleCrypto, rand: any, nowS: number }} ctx @param {any} env
- * @param {{ id: string }} player the account signed in now @param {any} body `{ handle, password, label }`
+ * @param {{ db: any, subtle: SubtleCrypto, rand: any, nowS: number }} ctx @param {any} env @param {{ id: string }} player the account signed in now
+ * @param {any} body `{ handle, password, label }` @param {{ via_discord?: unknown } | null} [claimingSession] the session the claim came with
  */
-export async function claimAccount(ctx, env, player, body) {
+export async function claimAccount(ctx, env, player, body, claimingSession = null) {
   if (!discordLoginOf(env)?.only) return { status: 404, body: { error: 'not-found' } };
   const { db, subtle, nowS } = ctx;
   const lc = String(body?.handle ?? '').toLowerCase();
@@ -603,7 +604,8 @@ export async function claimAccount(ctx, env, player, body) {
       db.prepare('DELETE FROM sessions WHERE player_id IN (?, ?)').bind(player.id, target.id),
     ]);
   }
-  const session = await openSession(ctx, target.id, typeof body.label === 'string' ? body.label : null);
+  // a Discord session only where the claim came in one: the password proves no Discord account (sessionPowers.js)
+  const session = await openSession(ctx, target.id, typeof body.label === 'string' ? body.label : null, openedByDiscord(claimingSession) ? { discord: true } : null);
   return { status: 200, body: { id: target.id, name: displayName(target), kind: accountKind(target), ...session } };
 }
 

@@ -214,9 +214,9 @@ export async function chooseNameAs({ db, nowS }, player, as) {
  * refused anybody who did not (`legalRefusal`), and the row keeps it.
  *
  * @param {{db: any, subtle: SubtleCrypto, rand: (b: Uint8Array) => void, nowS: number}} env
- * @param {{deviceLabel?: string|null, legal?: {terms: string, privacy: string}|null}} [opts]
+ * @param {{deviceLabel?: string|null, legal?: {terms: string, privacy: string}|null, viaDiscord?: boolean}} [opts]
  */
-export async function createGuest({ db, subtle, rand, nowS }, { deviceLabel = null, legal = null } = {}) {
+export async function createGuest({ db, subtle, rand, nowS }, { deviceLabel = null, legal = null, viaDiscord = false } = {}) {
   if (!Number.isSafeInteger(nowS)) throw new TypeError('createGuest needs an integer epoch-seconds clock');
   const id = mintId(rand);
   const name = guestName(rand);
@@ -236,7 +236,8 @@ export async function createGuest({ db, subtle, rand, nowS }, { deviceLabel = nu
   if (!nameIsIssuable(name) || !isGuestShaped(name)) throw new Error(`guestName produced an unusable name: ${name}`);
   await db.prepare('INSERT INTO players (id, handle, handle_lc, guest_name, created_at, last_seen, terms_version, privacy_version, legal_accepted_at) VALUES (?, NULL, NULL, ?, ?, ?, ?, ?, ?)')
     .bind(id, name, nowS, nowS, ...legalColumns(legal, nowS)).run();
-  const session = await openSession({ db, subtle, rand, nowS }, id, deviceLabel);
+  // `viaDiscord`: a Discord sign-in made this account, so its first session is a Discord one (sessionPowers.js)
+  const session = await openSession({ db, subtle, rand, nowS }, id, deviceLabel, viaDiscord ? { discord: true } : null);
   return { id, name, kind: 'guest', ...session };
 }
 
@@ -260,14 +261,17 @@ export async function openSession({ db, subtle, rand, nowS }, playerId, deviceLa
   // never trusted - a device is what holds the secret, not what it
   // calls itself.
   const label = typeof deviceLabel === 'string' ? deviceLabel.slice(0, 64) : null;
-  const into = 'INSERT INTO sessions (id, player_id, secret_hash, device_label, created_at, last_seen)';
-  if (!guard) {
-    await db.prepare(`${into} VALUES (?, ?, ?, ?, ?, ?)`).bind(sessionId, playerId, hash, label, nowS, nowS).run();
+  // `{ discord: true }`: a Discord sign-in has just proved who holds the account, so the session carries its staff
+  // powers (`via_discord`, sessionPowers.js), and nothing races it. A device admitted by a session takes that
+  // session's way in, read in the statement that checks it stands. A password's session is never a Discord one.
+  const into = 'INSERT INTO sessions (id, player_id, secret_hash, device_label, created_at, last_seen, via_discord)';
+  if (!guard || guard.discord === true) {
+    await db.prepare(`${into} VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(sessionId, playerId, hash, label, nowS, nowS, guard?.discord === true ? 1 : 0).run();
     return { sessionId, secret };
   }
   const stands = guard.session != null
-    ? db.prepare(`${into} SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM sessions WHERE id = ? AND player_id = ?)`).bind(sessionId, playerId, hash, label, nowS, nowS, guard.session, playerId)
-    : db.prepare(`${into} SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM players WHERE id = ? AND password = ?)`).bind(sessionId, playerId, hash, label, nowS, nowS, playerId, guard.password ?? null);
+    ? db.prepare(`${into} SELECT ?, ?, ?, ?, ?, ?, (SELECT via_discord FROM sessions WHERE id = ?) WHERE EXISTS (SELECT 1 FROM sessions WHERE id = ? AND player_id = ?)`).bind(sessionId, playerId, hash, label, nowS, nowS, guard.session, guard.session, playerId)
+    : db.prepare(`${into} SELECT ?, ?, ?, ?, ?, ?, 0 WHERE EXISTS (SELECT 1 FROM players WHERE id = ? AND password = ?)`).bind(sessionId, playerId, hash, label, nowS, nowS, playerId, guard.password ?? null);
   const wrote = await stands.run();
   return wrote?.meta?.changes ? { sessionId, secret } : null;
 }
@@ -275,9 +279,9 @@ export async function openSession({ db, subtle, rand, nowS }, playerId, deviceLa
 /** SCALE4a (2026-10-08, Mac: "Do 1 2 and 3" - the session and its player were two reads in a row, 4.86 and 4.73 million
  *  of the database's 17.4 million the day before YARD-SHED): THE SESSION'S COLUMNS, named, each read under a `s.` prefix
  *  no column of `players` can carry, so one row holds both without a name in common (`id`, `created_at`, `last_seen`).
- *  The table's own six (0001_accounts.sql; no migration has altered it) - test/server/scale4a.test.js holds this list to the
- *  migrations' table, so a column added there is a pin that fails until it is named here. */
-export const SESSION_COLUMNS = Object.freeze(['id', 'player_id', 'secret_hash', 'device_label', 'created_at', 'last_seen']);
+ *  The table's own columns (0001_accounts.sql, and 0236's `via_discord`) - test/server/scale4a.test.js holds this list to
+ *  the migrations' table, so a column added there is a pin that fails until it is named here. */
+export const SESSION_COLUMNS = Object.freeze(['id', 'player_id', 'secret_hash', 'device_label', 'created_at', 'last_seen', 'via_discord']);
 /** SCALE4a: the session by its hash and its player beside it, in ONE statement. LEFT, so a session whose player is gone
  *  still comes back (its player's columns NULL) and meets the same exits it met as two reads: the idle one is deleted
  *  first, the orphan refused. */

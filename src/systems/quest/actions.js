@@ -1457,6 +1457,8 @@ export class StartQuest extends ActionTemplate {
     if (!this.questName && this.questIndex1 > 0) {
       this.questName = `S${String(this.questIndex1).padStart(7, '0')}`;
     }
+    // A rival step waits while its rival runs (rivalSteps.js): left unspent, the backbone asks again on the next click
+    if (this.parentQuest.hooks?.startHeld?.(this.questName)) return;
     this.parentQuest.hooks?.startQuest?.(this.questName);
     this.setComplete();
   }

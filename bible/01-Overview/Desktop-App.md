@@ -42,15 +42,17 @@ build.
 
 ### Releases
 
-`.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, for
-a pushed `app-v*` tag, or for a dispatch with `release_tag`. A merge is released only when the client moved since the
+`.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, or for
+a dispatch on main with `release_tag`. A pushed `app-v*` tag starts nothing: anyone with write access can push one,
+and `publish` takes `RELEASE_TOKEN` from the `production` environment, which serves main alone (`CI-Box.md`). Only an
+admin may move or delete an `app-v*` tag (the "Release tags" ruleset). A merge is released only when the client moved since the
 newest release on main's line, whose tag this repository keeps (`infra/realm/deployParts.mjs`). A dispatch with no tag builds artifacts only, with
 `publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
    `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number and shell id,
    and names the commit every job builds and tags: for a main release, the one the deploy verified and published.
-2. `gate` runs `.github/workflows/verify.yml` on the commit of a tag or a dispatch. A main release skips it, because
+2. `gate` runs `.github/workflows/verify.yml` on the commit of a dispatch. A main release skips it, because
    the deploy's run verified that commit already.
 3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, indexes the bundled
    game (`scripts/desktopRelease.mjs seed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
@@ -84,7 +86,7 @@ Discord (Hosting.md, The Release Notes post).
 (`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`, and `app/package.json`'s `publish`,
 which the updater reads). The website's downloads link there too. That repository must stay public, and its Actions
 stay off. Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there
-with `secrets.RELEASE_TOKEN`, a token for that repository alone. Its tag goes on the host's default branch, because
+with `secrets.RELEASE_TOKEN`, a token for that repository alone, kept in the `production` environment. Its tag goes on the host's default branch, because
 the built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
 
 **The old host.** Copies installed before the move ask `Lattymoy/daggerfall-js-source` for updates. Its newest release
