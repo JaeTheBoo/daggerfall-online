@@ -35,7 +35,8 @@ test('ONE-VERIFY A MAIN RELEASE COMES AFTER THE DEPLOY AND BUILDS ITS COMMIT: st
     '${{ github.event.workflow_run.head_sha || github.sha }}',
     '${{ needs.version.outputs.commit }}',
     '${{ needs.version.outputs.commit }}',
-  ], 'the version job resolves the commit, and the legs and the publish build and tag it');
+    '${{ needs.version.outputs.commit }}',
+  ], 'the version job resolves the commit; the legs build it, the signing job signs it, and the publish tags it');
   assert.doesNotMatch(RELEASE, /\$GITHUB_SHA/, 'GITHUB_SHA names main\'s newest commit for a main release');
   assert.match(RELEASE, /\n {6}RELEASE_COMMIT: \$\{\{ needs\.version\.outputs\.commit \}\}\n/);
 });

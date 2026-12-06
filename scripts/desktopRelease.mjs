@@ -61,6 +61,8 @@
 //   node scripts/desktopRelease.mjs delta <prev> <next> [<prev-tag>]  DA13: exit 1 on an update that is no longer per file
 //   node scripts/desktopRelease.mjs stage                 the shell's files from the repo's tree, copied inside app/
 //   node scripts/desktopRelease.mjs unstage               and taken out again after a local build
+//   node scripts/desktopRelease.mjs sign <dir> <tag> <commit> <out>  the signed statement (RELEASE_SIGNING_KEY)
+//   node scripts/desktopRelease.mjs verify <dir> <tag>   exit 1 unless the statement in <dir> vouches for every file
 import {
   closeSync,
   copyFileSync,
@@ -70,6 +72,7 @@ import {
   openSync,
   readdirSync,
   readFileSync,
+  readSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -78,6 +81,7 @@ import {
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { isMain } from '../tools/lib/isMain.mjs';
@@ -116,6 +120,14 @@ const {
   parseManifestFile,
   deltaOf,
 } = require('../app/lib/gameChannel.cjs');
+const {
+  RELEASE_STATEMENT_FILE,
+  STATEMENT_FORMAT,
+  STATEMENT_KIND,
+  signReleaseStatement,
+  readReleaseStatement,
+  trustedKeysOf,
+} = require('../app/lib/releaseSignature.cjs');
 
 /** Each download and every older name it is still asked for by (app/lib/downloads.cjs OLD_DOWNLOAD_FILES) - [from, to]
  *  pairs, copied in the release's folder before the set is checked. */
@@ -145,6 +157,8 @@ export const EXPECTED_RELEASE_FILES = Object.freeze([
   // DA13: the game a file at a time - the manifest every copy reads first, and the pack it fetches ranges of
   GAME_FILES.manifest,
   GAME_FILES.pack,
+  // the signed statement every copy checks the files above against before it uses one
+  RELEASE_STATEMENT_FILE,
 ]);
 
 /** The expected files a list of names does not have. */
@@ -152,6 +166,109 @@ export const missingReleaseFiles = (names) => {
   const have = new Set(names);
   return EXPECTED_RELEASE_FILES.filter((f) => !have.has(f));
 };
+
+/** Every file the signed statement must vouch for: each file the build legs make. The downloads' older names are
+ *  copies the publish job makes after signing, which no updater reads, and the statement does not list itself. */
+export const SIGNED_RELEASE_FILES = Object.freeze(
+  EXPECTED_RELEASE_FILES.filter(
+    (name) => name !== RELEASE_STATEMENT_FILE && !ALIAS_COPIES.some(([, aliasName]) => aliasName === name),
+  ),
+);
+
+/** How much of a file is read at a time while it is hashed: installers run to hundreds of megabytes. */
+const HASH_CHUNK_BYTES = 8 * 1024 * 1024;
+
+/**
+ * A file's size, its sha256 in hex and its sha512 in base64 (as latest.yml writes it), read a piece at a time.
+ * @param {string} path
+ * @returns {{ size: number, sha256: string, sha512: string }}
+ */
+export function fileDigestsOf(path) {
+  const sha256Hash = createHash('sha256');
+  const sha512Hash = createHash('sha512');
+  const chunk = Buffer.alloc(HASH_CHUNK_BYTES);
+  const descriptor = openSync(path, 'r');
+  let size = 0;
+  try {
+    for (let bytesRead; (bytesRead = readSync(descriptor, chunk, 0, chunk.length, null)) > 0;) {
+      const piece = chunk.subarray(0, bytesRead);
+      sha256Hash.update(piece);
+      sha512Hash.update(piece);
+      size += bytesRead;
+    }
+  } finally {
+    closeSync(descriptor);
+  }
+  return { size, sha256: sha256Hash.digest('hex'), sha512: sha512Hash.digest('base64') };
+}
+
+/** The plain files directly in `dir`, by name, sorted. @param {string} dir @returns {string[]} */
+const plainFilesIn = (dir) =>
+  readdirSync(dir)
+    .filter((name) => statSync(join(dir, name)).isFile())
+    .sort();
+
+/**
+ * The statement a release's signing job signs: the release's tag and commit, and the size and digests of every file
+ * the build legs handed on. A set short of any signed file is refused: nothing half there is vouched for.
+ * @param {string} dir the folder holding the legs' files
+ * @param {{ tag: string, commit: string }} release
+ * @returns {{ format: number, kind: string, tag: string, version: string, commit: string,
+ *   files: Array<{ name: string, size: number, sha256: string, sha512: string }> }}
+ */
+export function releaseStatementOf(dir, { tag, commit }) {
+  if (!parseReleaseTag(tag)) throw new Error(`not a release tag: ${tag}`);
+  if (!/^[0-9a-f]{40}$/.test(commit ?? '')) throw new Error(`not a commit: ${commit}`);
+  const names = plainFilesIn(dir).filter((name) => name !== RELEASE_STATEMENT_FILE);
+  const missing = SIGNED_RELEASE_FILES.filter((name) => !names.includes(name));
+  if (missing.length) throw new Error(`the release is missing ${missing.join(', ')} - nothing is signed`);
+  return {
+    format: STATEMENT_FORMAT,
+    kind: STATEMENT_KIND,
+    tag,
+    version: tag.replace(/^app-v/, ''),
+    commit,
+    files: names.map((name) => ({ name, ...fileDigestsOf(join(dir, name)) })),
+  };
+}
+
+/** The public keys the shell ships with, which the statement must be signed by. */
+const shellKeyList = () => JSON.parse(readFileSync(join(ROOT, 'app/lib/releaseKeys.json'), 'utf8')).keys;
+
+/**
+ * What is wrong with the statement in a release's folder, or nothing: it must be signed by a key the shell trusts, be
+ * about `tag`, list every signed file, and name exactly the bytes of each file it lists.
+ * @param {string} dir the release's folder, the statement among its files
+ * @param {string} tag
+ * @param {ReadonlyArray<{ name: string, publicKey: string }>} [keyList] the shell's keys by default
+ * @returns {string[]} each problem, said plainly
+ */
+export function statementProblems(dir, tag, keyList = shellKeyList()) {
+  let statement;
+  try {
+    statement = readReleaseStatement(readFileSync(join(dir, RELEASE_STATEMENT_FILE)), {
+      keys: trustedKeysOf(keyList),
+      tag,
+    });
+  } catch (error) {
+    return [`the statement does not check out: ${error.message}`];
+  }
+  const problems = SIGNED_RELEASE_FILES.filter((name) => !statement.files.has(name)).map(
+    (name) => `the statement does not list ${name}`,
+  );
+  const present = new Set(plainFilesIn(dir));
+  for (const file of statement.files.values()) {
+    if (!present.has(file.name)) {
+      problems.push(`${file.name} is listed but not in the release`);
+      continue;
+    }
+    const actual = fileDigestsOf(join(dir, file.name));
+    if (actual.size !== file.size || actual.sha256 !== file.sha256 || actual.sha512 !== file.sha512) {
+      problems.push(`${file.name} is not the file the statement signs`);
+    }
+  }
+  return problems;
+}
 
 /** A path that is a patch-notes file, or sits in a patch-notes folder -
  *  "PATCH-NOTES-X.md", "patch_notes.md", "PatchNotes/x.md" - the words
@@ -602,6 +719,36 @@ function main(argv) {
     console.log(`all ${EXPECTED_RELEASE_FILES.length} release files present`);
     return 0;
   }
+  // The key comes from the environment alone, never an argument a process listing shows. The statement is checked
+  // against the shell's own keys before the job ends: a key the shell does not trust fails here, not on players.
+  if (cmd === 'sign') {
+    const [, dir, tag, commit, outDir] = argv;
+    const privateKey = process.env.RELEASE_SIGNING_KEY;
+    if (!privateKey) {
+      console.error('RELEASE_SIGNING_KEY is not set - nothing is signed');
+      return 1;
+    }
+    try {
+      const signed = signReleaseStatement(releaseStatementOf(dir, { tag, commit }), privateKey);
+      readReleaseStatement(signed, { keys: trustedKeysOf(shellKeyList()), tag });
+      mkdirSync(outDir, { recursive: true });
+      writeFileSync(join(outDir, RELEASE_STATEMENT_FILE), signed);
+    } catch (error) {
+      console.error(`the release could not be signed - nothing is published: ${error.message}`);
+      return 1;
+    }
+    console.log(`${tag} signed: ${RELEASE_STATEMENT_FILE} in ${outDir}`);
+    return 0;
+  }
+  if (cmd === 'verify') {
+    const problems = statementProblems(a, b);
+    if (problems.length) {
+      console.error(`the release's signature does not hold - nothing is published: ${problems.join('; ')}`);
+      return 1;
+    }
+    console.log(`${RELEASE_STATEMENT_FILE} vouches for every file of ${b}`);
+    return 0;
+  }
   if (cmd === 'notes') {
     let notes;
     try {
@@ -641,7 +788,7 @@ function main(argv) {
     return 0;
   }
   console.error(
-    'usage: desktopRelease.mjs alias <dir> | check <dir> | notes <tag> | renotes <tag> <body-file> | latest <tag> [<current>] | shell | seed <dist> <file> | pack <dist> <dir> | delta <prev> <next> [<prev-tag>]',
+    'usage: desktopRelease.mjs alias <dir> | check <dir> | notes <tag> | renotes <tag> <body-file> | latest <tag> [<current>] | shell | seed <dist> <file> | pack <dist> <dir> | delta <prev> <next> [<prev-tag>] | sign <dir> <tag> <commit> <out-dir> | verify <dir> <tag>',
   );
   return 2;
 }
