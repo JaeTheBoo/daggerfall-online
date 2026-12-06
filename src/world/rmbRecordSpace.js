@@ -82,3 +82,39 @@ export const rotationBetweenNormals = (fromNormal, toNormal) =>
       fromNormal[0] * toNormal[0] + fromNormal[1] * toNormal[1],
     ) * ROTATION_UNITS_PER_RADIAN,
   );
+
+/** Rotation units in a full turn (BlocksFile.RotationDivisor's 2048). */
+export const ROTATION_UNITS_PER_TURN = 2048;
+/**
+ * A sprite the game places with a heading of its own - a carriage stand's team, which faces the way it pulls - carries
+ * the heading in its record's `Position`, past this base: the base plus the heading in rotation units, as a model's
+ * YRotation. A classic record's Position is its offset in BLOCKS.BSA, far under the base, so it carries none.
+ */
+export const PLACED_HEADING_BASE = 0x7ff00000;
+/** The `Position` a placed sprite carries for a heading of `rotationUnits` (YRotation's units, any whole number).
+ *  @param {number} rotationUnits */
+export const placedHeadingPosition = (rotationUnits) =>
+  PLACED_HEADING_BASE +
+  (((Math.round(rotationUnits) % ROTATION_UNITS_PER_TURN) + ROTATION_UNITS_PER_TURN) % ROTATION_UNITS_PER_TURN);
+/** The heading a placed sprite's `Position` carries, in rotation units, or null where it carries none.
+ *  @param {unknown} position */
+export function placedHeadingUnits(position) {
+  if (!Number.isInteger(position)) return null;
+  const units = /** @type {number} */ (position) - PLACED_HEADING_BASE;
+  return units >= 0 && units < ROTATION_UNITS_PER_TURN ? units : null;
+}
+/** A placed sprite's heading as a body's yaw, or null: radians in [0, 2π), 0 facing +z, turned the way DFU turns a
+ *  record (by -YRotation), so a placed horse's yaw lies where a hashed one's does (world/standFlats.js).
+ *  @param {unknown} position */
+export function placedHeadingYaw(position) {
+  const units = placedHeadingUnits(position);
+  if (units == null) return null;
+  const unitsClockwise = (ROTATION_UNITS_PER_TURN - units) % ROTATION_UNITS_PER_TURN;
+  return (unitsClockwise * Math.PI) / (ROTATION_UNITS_PER_TURN / 2);
+}
+/** `position` turned by `turnUnits` where it carries a heading (a stand carried to another gate turns with its gate),
+ *  any other Position as it was. @param {number} position @param {number} turnUnits */
+export function turnPlacedHeading(position, turnUnits) {
+  const units = placedHeadingUnits(position);
+  return units == null ? position : placedHeadingPosition(units + turnUnits);
+}

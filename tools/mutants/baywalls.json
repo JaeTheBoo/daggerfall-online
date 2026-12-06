@@ -210,7 +210,7 @@
   {
     "name": "TB-the-fallback-unlaid",
     "file": "src/world/townWalls.js",
-    "old": "const [da, db] = shift ?? nearestClear((a, b) => clear(it, a, b));",
+    "old": "const [da, db] = shift ?? nearestClear((a, b) => clear(it, a, b), [0, 0], outside ? GATE_ROAD_CLEAR.most : GATE_CLEAR.most);",
     "new": "const [da, db] = [0, d];",
     "tests": [
       "test/world/baywalls.test.js"

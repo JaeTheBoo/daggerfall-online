@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { carriageRecordsOf, hasCarriageGate, GATE_FRAMES } from '../../src/world/carriageStops.js';
+import { carriageRecordsOf, hasCarriageGate, GATE_FRAMES, STAND_CARAVAN } from '../../src/world/carriageStops.js';
+import { turnPlacedHeading } from '../../src/world/rmbRecordSpace.js';
 import { CARRIAGE_DRIVERS_FACTION_ID } from '../../src/systems/travel/carriageDriver.js';
 import { capitalCarriages, capitalGatePoints, capitalGateThings, carriageRecordsIn, isCarriageTown, capitalCarriageSlices, SIDE_GATES, CARRIAGE_LEVEL, CARRIAGE_MOST } from '../../src/world/capitalCarriages.js';
 import { townWallBlockName, GATE_ROAD_CLEAR, townGateOutside } from '../../src/world/townWalls.js';
@@ -28,6 +29,13 @@ const footprints = new Map();
 const standsOf = (cap) => capitalCarriagesOf(cap, () => (footprints.has(cap.key) ? footprints.get(cap.key) : footprints.set(cap.key, capitalFootprint(cap)).get(cap.key))).stands;
 const OUT = { N: [0, -1], E: [1, 0], S: [0, 1], W: [-1, 0] };
 
+/** A stand that fits outside Helstrom's north gate, for the search's arms: the caravan and its driver (the whole stand,
+ *  its team in front, reaches past Helstrom's own ground there and stands inside - the first test). */
+const caravanAndDriver = (gate) => {
+  const stand = carriageRecordsOf(gate);
+  return stand && { Misc3dObjectRecords: stand.Misc3dObjectRecords, MiscFlatObjectRecords: stand.MiscFlatObjectRecords.filter((record) => record.FactionID === CARRIAGE_DRIVERS_FACTION_ID) };
+};
+
 test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at each of its road gates - outside as a walled city stands them where its ground allows, else just inside facing in; each on a garden or open ground, off the rim and on the capital\'s own level ground under its whole reach, on its side of the gate, and clear of the capital\'s models, its approach and the gate\'s lane by its reach; Solitude\'s on its stand, level on its ground as drawn (mutants: the frames turned; the rim unread; the rim by the centre alone; the far shore read flat; the footprint unread; the lane unread; inside never tried; the level unread; the relief\'s own law for the drawn ground)', () => {
   installCapitals({ addTextures: () => 0 });
   const got = Object.fromEntries(CAPITALS.map((cap) => [cap.key, standsOf(cap).map((s) => `${s.side} ${s.gate} ${s.inside ? 'in' : 'out'}`)]));
@@ -38,7 +46,7 @@ test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at ea
     alinor: ['N WALLAA10 in', 'E WALLAA11 in', 'W WALLAA09 in'],
     falinesti: ['N WALLAA10 in', 'E WALLAA11 in', 'S WALLAA08 in', 'W WALLAA09 in'],
     torval: ['N WALLAA10 in', 'E WALLAA11 in', 'W WALLAA09 in'],
-    helstrom: ['N WALLAA08 out', 'S WALLAA10 out'],
+    helstrom: ['N WALLAA10 in', 'S WALLAA08 in'],   // the stand with its team reaches past Helstrom's own ground outside
   });
   for (const cap of CAPITALS) {
     const D = capitalDims(cap), way = onCapitalApproach(cap, D), relief = CAPITAL_RELIEFS[cap.relief] ?? null;
@@ -46,7 +54,7 @@ test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at ea
     for (const s of standsOf(cap)) {
       const tag = `${cap.key} ${s.side}`, n = s.inside ? OUT[s.side].map((v) => -v) : OUT[s.side], along = [-n[1], n[0]];
       assert.equal(s.items.filter((item) => item.r.FactionID === CARRIAGE_DRIVERS_FACTION_ID).length, 1, `${tag}: its driver`);
-      assert.equal(s.items.filter((it) => it.r.ModelIdNum === 41214).length, 1, `${tag}: its carriage`);
+      assert.equal(s.items.filter((it) => it.r.ModelIdNum === STAND_CARAVAN.icon).length, 1, `${tag}: its carriage`);
       assert.equal(s.items.length, carriageRecordsOf(s.gate).Misc3dObjectRecords.length + carriageRecordsOf(s.gate).MiscFlatObjectRecords.length, `${tag}: every record of its gate`);
       const fp = cap.family ? null : footprints.get(cap.key);
       for (const it of s.items) {
@@ -86,9 +94,12 @@ test('CAPITAL-CARRIAGES every capital past the Bay a carriage and a driver at ea
   for (const item of sol.items) assert.ok(item.x >= S.x0 - S.bank && item.x <= S.x1 + S.bank && item.z > wallLine && item.z <= S.z1 + S.bank, `Solitude's under its wall on its stand's ground: ${item.x}, ${item.z}`);
   assert.ok(sol.items.some((item) => item.z >= S.z0), 'the stand carries part of it');
   // a gate on a side of its own facing: a frame turned a quarter turns its models a quarter
-  const turned = capitalCarriages({ ...CAPITALS.find((c) => c.key === 'helstrom'), gates: ['N'] }, { footprintOf: () => footprints.get('helstrom'), records: (g) => (g === 'WALLAA09' ? carriageRecordsOf(g) : null) })[0];
+  const turned = capitalCarriages({ ...CAPITALS.find((c) => c.key === 'helstrom'), gates: ['N'] }, { footprintOf: () => footprints.get('helstrom'), records: (g) => (g === 'WALLAA09' ? caravanAndDriver(g) : null) })[0];
   assert.deepEqual([turned.gate, turned.inside], ['WALLAA09', false]);
   assert.deepEqual(turned.items.filter((it) => it.model).map((it) => it.r.YRotation), carriageRecordsOf('WALLAA09').Misc3dObjectRecords.map((r) => r.YRotation + 512));
+  // and a team horse's own heading turns with it (world/rmbRecordSpace.js turnPlacedHeading)
+  const teamOf09 = carriageRecordsOf('WALLAA09'), teamTurned = capitalCarriages({ ...CAPITALS.find((c) => c.key === 'helstrom'), gates: ['N'] }, { footprintOf: () => null, records: (g) => (g === 'WALLAA09' ? { Misc3dObjectRecords: [], MiscFlatObjectRecords: [teamOf09.MiscFlatObjectRecords[0]] } : null) })[0];
+  assert.equal(teamTurned.items[0].r.Position, turnPlacedHeading(teamOf09.MiscFlatObjectRecords[0].Position, 512), 'the team turned a quarter too');
   assert.deepEqual(Object.keys(SIDE_GATES), ['N', 'E', 'S', 'W']);
   assert.equal(CARRIAGE_MOST, 2 * GATE_CLEAR.most);
   // AUDIT CAPITAL-CARRIAGES L1: the Imperial City's things kept off its apron's east (a model there) stand nowhere, never on
@@ -110,7 +121,7 @@ test('CAPITAL-CARRIAGES the blocks carry them: each gate\'s records on the block
       const name = planCell(cap, r, cx) === 'G' && !cap.family ? capitalGardenName(cap, cx, r) : capitalApproachName(cap, cx, r);
       const rmb = byName.get(name)?.json?.RmbBlock, at = [(cap.anchor[0] - cx) * B, (r + 1 - cap.anchor[1]) * B];
       assert.ok(rmb, `${cap.key} ${s.side}: ${name}`);
-      assert.deepEqual([...rmb.Misc3dObjectRecords, ...rmb.MiscFlatObjectRecords].filter((record) => record.FactionID === CARRIAGE_DRIVERS_FACTION_ID || record.ModelIdNum === 41214).length, 2, `${cap.key} ${s.side}: its carriage and driver on ${name}`);
+      assert.deepEqual([...rmb.Misc3dObjectRecords, ...rmb.MiscFlatObjectRecords].filter((record) => record.FactionID === CARRIAGE_DRIVERS_FACTION_ID || record.ModelIdNum === STAND_CARAVAN.icon).length, 2, `${cap.key} ${s.side}: its carriage and driver on ${name}`);
       const { models, flats } = carriageRecordsIn([s], at);
       for (const rec of [...models, ...flats]) assert.ok([...rmb.Misc3dObjectRecords, ...rmb.MiscFlatObjectRecords].some((x) => JSON.stringify(x) === JSON.stringify(rec)), `${cap.key} ${s.side}: laid`);
       for (const [rec, it] of [...models, ...flats].map((x, i) => [x, [...s.items.filter((q) => q.model), ...s.items.filter((q) => !q.model)][i]])) {
@@ -222,7 +233,7 @@ test('CAPITAL-CARRIAGES with ARENA2: the gate frames are Daggerfall\'s (each gat
     const f = gateFurniture(wall, classicOf, carriageRecordsOf, townBlockedCells(loc, wall, rmbOf));
     assert.ok(gates >= 1, `${t.name}: a gate`);
     assert.equal(f.flats.filter((flat) => flat.FactionID === CARRIAGE_DRIVERS_FACTION_ID).length, gates, `${t.name}: a driver a gate`);
-    assert.equal(f.models.filter((m) => m.ModelIdNum === 41214).length, gates, `${t.name}: a carriage a gate`);
+    assert.equal(f.models.filter((m) => m.ModelIdNum === STAND_CARAVAN.icon).length, gates, `${t.name}: a carriage a gate`);
   });
 });
 
@@ -318,7 +329,7 @@ test('AUDIT CAPITAL-CARRIAGES with ARENA2: a walled city\'s gates on their roads
       const o = getLocationTerrainTileOrigin(loc), tileOf = (r) => (o.x + Math.floor((r.xPos * 0.025) / 6.4)) + (o.y + Math.floor(((r.zPos + 4096) * 0.025) / 6.4)) * 128;
       n.cities++; n.gates += wall.pieces.filter((q) => q.model === TW.WALL_MODELS.gate).length;
       n.drivers += rmb.miscFlatObjectRecords.filter((flat) => flat.factionID === CARRIAGE_DRIVERS_FACTION_ID).length;
-      for (const m of rmb.misc3dObjectRecords.filter((q) => q.modelIdNum === 41214)) { n.carriages++; const i = tileOf(m); if (T.paths?.[i]) n.onRoad++; if (T.paths?.[i] && !T0.paths?.[i]) n.onGate++; }
+      for (const m of rmb.misc3dObjectRecords.filter((q) => q.modelIdNum === STAND_CARAVAN.icon)) { n.carriages++; const i = tileOf(m); if (T.paths?.[i]) n.onRoad++; if (T.paths?.[i] && !T0.paths?.[i]) n.onGate++; }
     }
     return n;
   };
@@ -368,14 +379,14 @@ test('AUDIT CAPITAL-CARRIAGES T3-T7: the Imperial City\'s stand clear of its gat
   }
   const he = CAPITALS.find((c) => c.key === 'helstrom'), N = { ...he, gates: ['N'] }, fpHe = () => (footprints.get('helstrom') ?? footprints.set('helstrom', capitalFootprint(he)).get('helstrom'));
   // T4: the side's own gate's things that stand nowhere (one of them 100 m inside the wall's line): the next gate's, outside
-  const r08 = carriageRecordsOf('WALLAA08'), deep = { ...r08, MiscFlatObjectRecords: [...r08.MiscFlatObjectRecords, { ...r08.MiscFlatObjectRecords[0], ZPos: r08.MiscFlatObjectRecords[0].ZPos - 4000 }] };
-  const next = capitalCarriages(N, { footprintOf: fpHe, records: (g) => (g === 'WALLAA08' ? deep : carriageRecordsOf(g)) })[0];
+  const r08 = caravanAndDriver('WALLAA08'), deep = { ...r08, MiscFlatObjectRecords: [...r08.MiscFlatObjectRecords, { ...r08.MiscFlatObjectRecords[0], ZPos: r08.MiscFlatObjectRecords[0].ZPos - 4000 }] };
+  const next = capitalCarriages(N, { footprintOf: fpHe, records: (g) => (g === 'WALLAA08' ? deep : caravanAndDriver(g)) })[0];
   assert.deepEqual([next.gate, next.inside], ['WALLAA09', false]);
   // T4: toward the wall - Helstrom's north carriage a step nearer its gate than Daggerfall's, its reach off the rim
-  const car = standsOf(he)[0].items.find((item) => item.r.ModelIdNum === 41214), out08 = (r08.Misc3dObjectRecords.find((record) => record.ModelIdNum === 41214).ZPos + 4096) * 0.025 - GATE_FRAMES.WALLAA08.at[1];
+  const car = capitalCarriages(N, { footprintOf: fpHe, records: caravanAndDriver })[0].items.find((item) => item.r.ModelIdNum === STAND_CARAVAN.icon), out08 = (r08.Misc3dObjectRecords.find((record) => record.ModelIdNum === STAND_CARAVAN.icon).ZPos + 4096) * 0.025 - GATE_FRAMES.WALLAA08.at[1];
   assert.ok(he.gateAt.N[1] - car.z < out08 - 0.5, `toward the wall: ${he.gateAt.N[1] - car.z} for ${out08}`);
   // T4: along either way - kept off the ground east of x -30, the things go west (the nearer)
-  const west = capitalCarriages(N, { footprintOf: () => (x, z) => x > -30 && x < 60 && z < -224.8 })[0];
+  const west = capitalCarriages(N, { footprintOf: () => (x, z) => x > -30 && x < 60 && z < -224.8, records: caravanAndDriver })[0];
   assert.ok(west && west.items.every((it) => it.x < -30), 'west');
   // T4: a thing within its reach of the gate's line steps out of it
   const f0 = r08.MiscFlatObjectRecords[0], near = { Misc3dObjectRecords: [], MiscFlatObjectRecords: [{ ...f0, XPos: Math.round((38.4 - 14) / 0.025), ZPos: Math.round((11.2 + 0.5) / 0.025) - 4096 }] };

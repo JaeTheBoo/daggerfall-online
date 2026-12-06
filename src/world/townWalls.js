@@ -34,8 +34,8 @@ import { composeArenaModel } from './arena/arenaModel.js';
 import { registerPortBlock, blockFromJson } from '../formats/worldData/worldDataReplacement.js';
 import { layoutRmbBlock } from './rmbLayout.js';   // FB1028 YARDS Y1: the carrier as #1184 laid it, for the yards' measures
 import { registerCustomModel } from './customModels.js';
-import { carriageRecordsOf } from './carriageStops.js';   // TS7: the carriage stop, at the new gates
-import { recordToBlockMetres, blockMetresToRecord, planeToFrame, frameToPlane, rotationBetweenNormals } from './rmbRecordSpace.js';
+import { carriageRecordsOf, clearanceProbesOf } from './carriageStops.js';   // TS7: the carriage stand, at the new gates
+import { recordToBlockMetres, blockMetresToRecord, planeToFrame, frameToPlane, rotationBetweenNormals, turnPlacedHeading } from './rmbRecordSpace.js';
 import { getLocationTerrainTileOrigin, locationShapeField } from './terrain/terrainTiles.js';   // TS7: a town's walk shut to its ground; AUDIT CAPITAL-CARRIAGES L2: its gate things on it
 import { reliefOf } from './terrain/capitalRelief.js';   // SOLITUDE-RELIEF: a capital's terraces' works
 import { NAV_CELL } from './city/cityNavigation.js';
@@ -613,23 +613,34 @@ export function gateFurniture(wall, classicOf, extra = carriageRecordsOf, blocke
   for (const [i, j] of dressed) {
     const p = gp[i], f = frames[j];
     const turn = rotationBetweenNormals(f.out, p.out);
-    /** a record's place in the template gate's frame: along its line, and out from it (inside below 0) */
-    const local = (/** @type {any} */ record) => {
+    /** a record's place in the template gate's frame - along its line, and out from it (inside below 0) - and the points
+     *  its clearance is asked at, [along, out, reach] from that place (world/carriageStops.js clearanceProbesOf) */
+    const itemOf = (/** @type {any} */ record, /** @type {boolean} */ model) => {
       const [blockX, blockZ] = recordToBlockMetres(record);
-      return planeToFrame(f, f.block[0] + blockX, f.block[1] + blockZ);
+      const at = planeToFrame(f, f.block[0] + blockX, f.block[1] + blockZ);
+      const probes = clearanceProbesOf(record).map(([dx, dz, reach]) => {
+        const [along, out] = planeToFrame(f, f.block[0] + blockX + dx, f.block[1] + blockZ + dz);
+        return [along - at[0], out - at[1], reach];
+      });
+      return { r: record, model, at, probes };
     };
     const place = (/** @type {number[]} */ alongAndOut) => frameToPlane(p, alongAndOut[0], alongAndOut[1]);
     const own = classicOf?.(f.name)?.rmbBlock ?? null, more = extra?.(f.name) ?? null;
     const items = [
-      ...[...(own?.misc3dObjectRecords ?? []).map(modelRecord), ...(more?.Misc3dObjectRecords ?? [])].map((r) => ({ r, model: true, at: local(r) })),
-      ...[...(own?.miscFlatObjectRecords ?? []).map(flatRecord), ...(more?.MiscFlatObjectRecords ?? [])].filter((t) => !(t.TextureArchive === 199 && t.TextureRecord === 10)).map((r) => ({ r, model: false, at: local(r) })),
+      ...[...(own?.misc3dObjectRecords ?? []).map(modelRecord), ...(more?.Misc3dObjectRecords ?? [])].map((r) => itemOf(r, true)),
+      ...[...(own?.miscFlatObjectRecords ?? []).map(flatRecord), ...(more?.MiscFlatObjectRecords ?? [])].filter((t) => !(t.TextureArchive === 199 && t.TextureRecord === 10)).map((r) => itemOf(r, false)),
     ];
     for (const side of [-1, 1]) {
       const group = items.filter((it) => (it.at[1] < 0 ? -1 : 1) === side);
       // AUDIT CAPITAL-CARRIAGES L2: the things outside a gate on the town's ground, off its roads (townGateOutside)
+      // a thing clear at its own place and at each of its clearance points (a long model's along its length)
       const clear = (it, da, db) => {
-        const q = place([it.at[0] + da, it.at[1] + side * db]), reach = it.model ? GATE_CLEAR.model : GATE_CLEAR.flat;
-        return clearAt(blocked, q, reach) && (side < 0 || !outside || outside(q[0], q[1], reach));
+        const reach = it.model ? GATE_CLEAR.model : GATE_CLEAR.flat;
+        const spots = [[0, 0, reach], ...it.probes.map(([along, out, probeReach]) => [along, out, probeReach ?? reach])];
+        return spots.every(([along, out, spotReach]) => {
+          const q = place([it.at[0] + along + da, it.at[1] + out + side * db]);
+          return clearAt(blocked, q, spotReach) && (side < 0 || !outside || outside(q[0], q[1], spotReach));
+        });
       };
       let d = 0;
       while (d < GATE_CLEAR.most && !group.every((it) => clear(it, 0, d))) d += GATE_CLEAR.step;
@@ -638,10 +649,10 @@ export function gateFurniture(wall, classicOf, extra = carriageRecordsOf, blocke
       for (const it of group) {
         // the group moved together where it can; else each of its own, the nearest clear place on its side (a wall bent at
         // the gate, a house behind it - 2 of the Bay's 3,280 boards)
-        const [da, db] = shift ?? nearestClear((a, b) => clear(it, a, b));
+        const [da, db] = shift ?? nearestClear((a, b) => clear(it, a, b), [0, 0], outside ? GATE_ROAD_CLEAR.most : GATE_CLEAR.most);   // as far as the group searched
         const [x, z] = place([it.at[0] + da, it.at[1] + side * db]);
         if (it.model) models.push({ ...it.r, ...blockMetresToRecord(x, z), YRotation: (it.r.YRotation ?? 0) + turn });
-        else flats.push({ ...it.r, ...blockMetresToRecord(x, z) });
+        else flats.push({ ...it.r, ...blockMetresToRecord(x, z), Position: turnPlacedHeading(it.r.Position ?? 0, turn) });   // a placed sprite's heading turns with its gate
       }
     }
   }

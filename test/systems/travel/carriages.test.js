@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import {
-  CARRIAGE_TEXT, CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVERS_FACTION, CARRIAGE_DRIVER_FLAT, CARRIAGE_BOARDING_FARE,
+  CARRIAGE_TEXT, CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVERS_FACTION, CARRIAGE_DRIVER_FLATS, CARRIAGE_BOARDING_FARE,
   CARRIAGE_FARE_PER_PIXEL, CARRIAGE_RIDE_CALCULATORS, carriageFare, carriagePopUpDefaults, carriageTogglePress,
   carriageToggleRefusalText, carriageTrip, installCarriages, carriageService, _resetCarriages, carriageGoesTo,
   CARRIAGE_DESTINATION_TYPES,
@@ -69,7 +69,10 @@ test('carriage drivers: one faction of merchants, so a click outdoors opens the 
     assert.equal(installCarriages(), false, 'once');
     const faction = customFactions().get(CARRIAGE_DRIVERS_FACTION_ID);
     assert.equal(faction?.name, 'Carriage Drivers');
-    assert.deepEqual([faction.sgroup, faction.face, faction.flat1], [SOCIAL_GROUPS.Merchants, CARRIAGE_DRIVER_FLAT.face, (CARRIAGE_DRIVER_FLAT.archive << 7) + CARRIAGE_DRIVER_FLAT.record]);
+    // the Teachers of Dibella's two sprites, male and female, and no faction portrait: each driver shows his own
+    const { man, lady } = CARRIAGE_DRIVER_FLATS;
+    assert.deepEqual([faction.sgroup, faction.face, faction.flat1, faction.flat2], [SOCIAL_GROUPS.Merchants, -1, (man.archive << 7) + man.record, (lady.archive << 7) + lady.record]);
+    assert.deepEqual([man.archive, man.record, lady.archive, lady.record], [182, 23, 182, 27]);
     assert.equal(CARRIAGE_DRIVERS_FACTION.id, CARRIAGE_DRIVERS_FACTION_ID);
     assert.ok(CARRIAGE_DRIVERS_FACTION_ID > 977, 'past FACTION.TXT\'s own');
     assert.equal(hasCustomMerchantService(CARRIAGE_DRIVERS_FACTION_ID), true);

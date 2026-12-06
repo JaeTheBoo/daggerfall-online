@@ -13,15 +13,17 @@ import { noteFirstUse } from '../tutorials.js';
 import { t } from '../textManager.js';
 import { calculateTravelTime } from './travel.js';
 import { guildFastTravel } from '../guild/guildVariants.js';
-import { CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVER_FLAT } from './carriageDriver.js';
+import { CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVER_FLATS } from './carriageDriver.js';
 
-export { CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVER_FLAT };
+export { CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVER_FLATS };
 
 /** The kind a driver's map and its popup carry, beside the player's own map (null). */
 export const CARRIAGE = 'carriage';
 
-/** The drivers' faction record: Merchants, so a click opens the merchant popup and its service. Its name is laid on
- *  at install, in the player's language (`CARRIAGE_TEXT.driversFactionName`). */
+/** The drivers' faction record: Merchants, so a click opens the merchant popup and its service. Its two sprites are
+ *  the drivers' man and lady, as a faction of Daggerfall's carries its male and female flat, and it names no portrait,
+ *  so each driver shows the one FLATS.CFG gives his sprite. Its name is laid on at install, in the player's language
+ *  (`CARRIAGE_TEXT.driversFactionName`). */
 export const CARRIAGE_DRIVERS_FACTION = Object.freeze({
   id: CARRIAGE_DRIVERS_FACTION_ID,
   parent: 0,
@@ -29,9 +31,10 @@ export const CARRIAGE_DRIVERS_FACTION = Object.freeze({
   summon: -1,
   region: -1,
   power: 10,
-  face: CARRIAGE_DRIVER_FLAT.face,
+  face: -1,
   race: -1,
-  flat1: (CARRIAGE_DRIVER_FLAT.archive << 7) + CARRIAGE_DRIVER_FLAT.record,
+  flat1: (CARRIAGE_DRIVER_FLATS.man.archive << 7) + CARRIAGE_DRIVER_FLATS.man.record,
+  flat2: (CARRIAGE_DRIVER_FLATS.lady.archive << 7) + CARRIAGE_DRIVER_FLATS.lady.record,
   sgroup: SOCIAL_GROUPS.Merchants,
   ggroup: GUILD_GROUPS.GeneralPopulace,
   children: null,

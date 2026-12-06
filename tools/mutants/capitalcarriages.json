@@ -47,7 +47,7 @@
   {
     "name": "CC-the-level-unread",
     "file": "src/world/capitalCarriages.js",
-    "old": "          (!it.model || level(x, z, reach));",
+    "old": "          (!model || level(x, z, reach));",
     "new": "          true;",
     "tests": [
       "test/world/capitalcarriages.test.js"

@@ -31,7 +31,8 @@ import { installTownOutline } from '../world/townOutline.js'; // TOWN-SHAPES TS3
 import { installUrbanArt } from '../world/urban/urbanArt.js'; // URBANIZER: the towns' own pictures - their streets' stone, their walls, the capitals' brick, half-timber and ashlar
 import '../world/tamriel/skyrimFloraArt.js'; // Skyrim plant flats on the texture door (src/assets/skyrim/flora/)
 import { installShipRefit } from '../world/shipRefit.js'; // the ships a player owns, furnished
-import { installCarriageStops } from '../world/carriageStops.js'; // the carriage stops, on whichever gate block is served
+import { installCarriageStops } from '../world/carriageStops.js'; // the carriage stands, on whichever gate block is served
+import { installCarriageCaravanModel } from '../world/carriageCaravanModel.js'; // and the caravan they stand
 import { prefetchGroundTiles } from '../world/terrain/groundTilesKept.js'; // FIRST-VISIT
 import { prefetchPortSites } from '../world/portSitesKept.js'; // FIRST-VISIT
 
@@ -91,9 +92,10 @@ export async function loadModWorldData() {
     // the carriage stops laid onto whichever gate block is served, Daggerfall's own included. Guarded: a world loads
     // whatever the layer says, and this sits in every host's load
     try {
+      installCarriageCaravanModel(); // the stands' caravan, a model their records place
       installCarriageStops();
     } catch (e) {
-      console.error(`[worlddata] the carriage stops' layer: ${e?.message ?? e}`);
+      console.error(`[worlddata] the carriage stands: ${e?.message ?? e}`);
     }
     // WD3: a packed mod is loaded for the game or not at all - its switch is read here, once, and latched, so a switch
     // flipped mid-game moves no town under the player's feet (the Features row: "Takes effect when the game is next started");

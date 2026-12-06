@@ -96,7 +96,7 @@
   {
     "name": "AUDIT-CC-L2-the-outside-unread",
     "file": "src/world/townWalls.js",
-    "old": "(side < 0 || !outside || outside(q[0], q[1], reach))",
+    "old": "(side < 0 || !outside || outside(q[0], q[1], spotReach))",
     "new": "true",
     "tests": [
       "test/world/capitalcarriages.test.js"
@@ -294,8 +294,8 @@
   {
     "name": "AUDIT-CC-P-the-faction-dropped",
     "file": "src/world/capitalCarriages.js",
-    "old": "              r: it.model ? { ...it.r, YRotation: (it.r.YRotation ?? 0) + turn } : { ...it.r },",
-    "new": "              r: it.model ? { ...it.r, YRotation: (it.r.YRotation ?? 0) + turn } : { ...it.r, FactionID: 0 },",
+    "old": "                : { ...it.r, Position: turnPlacedHeading(it.r.Position ?? 0, turn) },",
+    "new": "                : { ...it.r, Position: turnPlacedHeading(it.r.Position ?? 0, turn), FactionID: 0 },",
     "tests": [
       "test/world/capitalcarriages.test.js"
     ]

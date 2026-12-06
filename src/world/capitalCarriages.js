@@ -8,13 +8,14 @@
 import { BLOCK_M } from './blockHash.js';
 import { CAPITALS, capitalDims, capitalCentre, inCapitalRim, planCell, planRows, planCols } from './tamrielCapitals.js';
 import { onCapitalApproach, capitalArrival, APPROACH_HALF } from './capitalApproaches.js';
-import { carriageRecordsOf, GATE_FRAMES, hasCarriageGate } from './carriageStops.js';
+import { carriageRecordsOf, GATE_FRAMES, hasCarriageGate, clearanceProbesOf } from './carriageStops.js';
 import {
   recordToBlockMetres,
   blockMetresToRecord,
   planeToFrame,
   frameToPlane,
   rotationBetweenNormals,
+  turnPlacedHeading,
 } from './rmbRecordSpace.js';
 import { GLOBAL_SCALE } from './meshReader.js';
 import { GATE_CLEAR } from './townWalls.js';
@@ -66,16 +67,25 @@ export function capitalGatePoints(cap) {
     });
 }
 
-/** The stop's records on Daggerfall gate `name`, each in its gate's frame: [along, out] from the gate model's origin.
- *  @param {string} name @param {(gate: string) => any} records */
+/** The stand's records on Daggerfall gate `name`, each in its gate's frame: `at` [along, out] from the gate model's
+ *  origin, and `probes` the points its clearance is asked at ([along, out, reach] from `at` - world/carriageStops.js
+ *  clearanceProbesOf: a long model's along its length). @param {string} name @param {(gate: string) => any} records */
 function gateItems(name, records) {
   const frame = GATE_FRAMES[/** @type {keyof typeof GATE_FRAMES} */ (name)],
     gateRecords = records(name);
   if (!frame || !gateRecords) return [];
-  const inFrame = (/** @type {any} */ record) => planeToFrame(frame, ...recordToBlockMetres(record));
+  const itemOf = (/** @type {any} */ record, /** @type {boolean} */ model) => {
+    const [blockX, blockZ] = recordToBlockMetres(record);
+    const at = planeToFrame(frame, blockX, blockZ);
+    const probes = clearanceProbesOf(record).map(([dx, dz, reach]) => {
+      const [along, out] = planeToFrame(frame, blockX + dx, blockZ + dz);
+      return [along - at[0], out - at[1], reach];
+    });
+    return { r: record, model, at, probes };
+  };
   return [
-    ...(gateRecords.Misc3dObjectRecords ?? []).map((/** @type {any} */ r) => ({ r, model: true, at: inFrame(r) })),
-    ...(gateRecords.MiscFlatObjectRecords ?? []).map((/** @type {any} */ r) => ({ r, model: false, at: inFrame(r) })),
+    ...(gateRecords.Misc3dObjectRecords ?? []).map((/** @type {any} */ record) => itemOf(record, true)),
+    ...(gateRecords.MiscFlatObjectRecords ?? []).map((/** @type {any} */ record) => itemOf(record, false)),
   ];
 }
 
@@ -124,10 +134,14 @@ export function capitalCarriages(cap, { footprintOf = () => null, records = carr
     function standAt(face, inside) {
       // the capital's gate normal north-up (x east, z north), as the Daggerfall gate's frame is
       const po = inside ? [-o[0], o[1]] : [o[0], -o[1]];
-      const place = (it, da, db) => {
-        const a = it.at[0] + da,
-          b = it.at[1] + db,
-          reach = it.model ? GATE_CLEAR.model : GATE_CLEAR.flat;
+      /** A spot [along, out] of this gate where a thing of `reach` stands - a model level too - as anchor metres, or
+       *  null. */
+      const spotAt = (
+        /** @type {number} */ a,
+        /** @type {number} */ b,
+        /** @type {number} */ reach,
+        /** @type {boolean} */ model,
+      ) => {
         // the frame is north-up and the anchor's metres run south, so its z is flipped both ways
         const [x, zNorth] = frameToPlane({ at: [at[0], -at[1]], out: po }, a, b);
         const z = -zNorth;
@@ -137,8 +151,16 @@ export function capitalCarriages(cap, { footprintOf = () => null, records = carr
           ground(x, z, reach) &&
           clearOf(fp, x, z, reach) &&
           clearOf(way, x, z, reach) &&
-          (!it.model || level(x, z, reach));
+          (!model || level(x, z, reach));
         return ok ? [x, z] : null;
+      };
+      /** Where an item stands moved by [da, db], or null: its own spot clear, and each of its clearance points. */
+      const place = (it, da, db) => {
+        const reach = it.model ? GATE_CLEAR.model : GATE_CLEAR.flat;
+        for (const [probeAlong, probeOut, probeReach] of it.probes) {
+          if (!spotAt(it.at[0] + probeAlong + da, it.at[1] + probeOut + db, probeReach ?? reach, it.model)) return null;
+        }
+        return spotAt(it.at[0] + da, it.at[1] + db, reach, it.model);
       };
       for (const gate of [SIDE_GATES[face], ...Object.values(SIDE_GATES).filter((g) => g !== SIDE_GATES[face])]) {
         const items = gateItems(gate, records);
@@ -154,7 +176,10 @@ export function capitalCarriages(cap, { footprintOf = () => null, records = carr
           items: items.map((it) => {
             const [x, z] = /** @type {number[]} */ (place(it, ...shift));
             return {
-              r: it.model ? { ...it.r, YRotation: (it.r.YRotation ?? 0) + turn } : { ...it.r },
+              // a model turns with its gate, and so does a placed sprite's own heading (a team horse's)
+              r: it.model
+                ? { ...it.r, YRotation: (it.r.YRotation ?? 0) + turn }
+                : { ...it.r, Position: turnPlacedHeading(it.r.Position ?? 0, turn) },
               model: it.model,
               x,
               z,

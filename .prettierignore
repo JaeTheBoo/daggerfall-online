@@ -2431,6 +2431,7 @@
 /src/world/card/*
 !/src/world/card/*.js
 !/src/world/card/*.mjs
+!/src/world/carriageCaravanModel.js
 !/src/world/carriageStops.js
 !/src/world/chairSeat.js
 !/src/world/city/
@@ -2699,6 +2700,7 @@
 !/src/world/urban/*.js
 !/src/world/urban/*.mjs
 !/src/world/wagonArt.js
+!/src/world/wagonMeasures.js
 !/src/world/water/
 /src/world/water/*
 !/src/world/water/*.js
