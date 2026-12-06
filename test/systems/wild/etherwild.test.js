@@ -154,21 +154,23 @@ test('ETHER-WILD: the hosts\' seams - the frame stands the sea as the zone, onli
   const atWire = w.slice(w.indexOf('const wildAtWire = (p, near = false) => {'), w.indexOf('const wildOutdoors = () =>'));
   assert.match(atWire, /return near \? inEther\(px\.x, px\.y\) : etherWildRingAt\(px\.x, px\.y\) > 0;/, 'a peer at sea is fair - and near it, past the Veil, unseen');
   assert.ok(w.includes('    if (pixel) return etherSea && inEther(pixel.x, pixel.y);'), 'a map row past the Veil hides');
-  assert.ok(w.includes('  function wildBornHere(px, py) { return etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0; }'), 'the open sea\'s packs four times as many, online');
+  assert.ok(w.includes('  function wildBornHere(px, py) { return cyrodiilTiers.onTiers(px, py) || (etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0); }'), 'the open sea\'s packs four times as many, online, as the tiers\'');
   assert.match(w, /name: `\$\{zoneSafe\(\) \? ZONE_SAFE_TEXT\.chip : WILD_TEXT\.chip\} - \$\{zoneRingName\(wildRing\(\)\)\}/, 'the HUD tile names the band');   // PIN MOVED (ZONE-SAFE, Wild-Zone.md section 26): "Safe zone" in a settlement's streets
   // the dungeon host's two lines, run as they stand: an isle's ruin by its band online, any other dungeon none
   const d = src('src/scenes/dungeonContext.js');
   const at = d.indexOf('  const _wildRingRaw = '), end = d.indexOf('\n', d.indexOf('  const _wildDungeon = ', at)) + 1;
   assert.ok(at > 0 && end > at, 'the two lines are in the host');
   const body = d.slice(at, end);
-  assert.match(body, /const _wildRingRaw = isOnlinePage\(\) && !!dfLocation\?\.ether \? wildRingAtPlace\(dfLocation\) : 0;/, 'an isle\'s ruin asks its ring');
-  assert.match(body, /const _wildDungeon = isOnlinePage\(\) && _wildRingRaw > 0;/, 'and is the zone\'s by it alone');
+  assert.match(body, /const _wildRingRaw = !isOnlinePage\(\) \? 0 : dfLocation\?\.ether \? wildRingAtPlace\(dfLocation\) : \(dfLocation\?\.wildHall\?\.ring \?\? 0\);/, 'an isle\'s ruin asks its ring, a Cyrodiil hall says its tier');
+  assert.match(body, /const _wildDungeon = isOnlinePage\(\) && _wildRingRaw > 0;/, 'and is a tiered ground\'s by it alone');
+  assert.match(d, /if \(_wildDungeon && !e\.allied\) applyWildFoe\(entity, \{ ring: _wildRing \}\);/, 'a hall\'s foes and a ruin\'s stand alike: four times, times the ring\'s share');
   const run = (dfLocation, page) => new Function('S', `with (S) { ${body}\n return { ring: _wildRingRaw, wild: _wildDungeon }; }`)({ dfLocation, isOnlinePage: () => page, wildRingAtPlace });
   const template = { name: 'Template', mapTableData: { mapId: 1, longitude: 0, latitude: 0, dungeonType: 0 }, exterior: { exteriorData: {} } };
   const ruin = synthesizeEtherLocation(template, { key: 'abyss', cx: 10, cy: 10, px: bandEdgeX(140) - 40, py: -6000, kind: 'ruin', name: 'Old Thal' });
   const ic = mapPixelToLongitudeLatitude(2069, 658), cyrodiil = { regionIndex: CYRODIIL_REGION, mapTableData: { longitude: ic.x, latitude: ic.y } };
   assert.deepEqual(run(ruin, true), { ring: 4, wild: true }, 'an isle\'s ruin in the Abyss: the zone\'s heart');
-  assert.deepEqual(run(cyrodiil, true), { ring: 0, wild: false }, 'a dungeon of Cyrodiil online: no zone\'s');
+  assert.deepEqual(run(cyrodiil, true), { ring: 0, wild: false }, 'a dungeon of Cyrodiil online that is no hall: no tier\'s');
+  assert.deepEqual(run({ ...cyrodiil, wildHall: { ring: 3, key: '2069,658' } }, true), { ring: 3, wild: true }, 'a Cyrodiil hall: its tier');
   assert.deepEqual(run(ruin, false), { ring: 0, wild: false }, 'offline: none');
   assert.match(src('src/ui/hud/statusTips.js'), /lines\.push\(String\(tile\.name \?\? ''\), zoneWord\('chipTip'\)\);/, 'the tile\'s tip says the ground');
 });
@@ -193,7 +195,10 @@ test('ETHER-WILD: the crossing says what lies past the peace, online alone; at s
 test('ETHER-WILD: a street foe past the Veil is the zone\'s to FOE-BOUNDS, read from Veilhaven\'s peace too; /unstuck at sea walks to the nearest freeport, never a Bay town across the Veil', () => {
   const g = src('src/scenes/grantHost.js');
   const about = g.slice(g.indexOf('function wildAbout(r, lane) {'), g.indexOf('const statsSaid = new Set();'));
-  assert.match(about, /const \[px, py\] = mapPixelOfWire\(r\.f\[0\], r\.f\[2\]\);\n    return inEther\(px, py\);/);
+  assert.match(about, /const \[px, py\] = mapPixelOfWire\(r\.f\[0\], r\.f\[2\]\);\n    if \(inEther\(px, py\)\) return true;/);
+  // Cyrodiil's tiers: a street foe within WILD_NEAR_PX of them is a tier's, and any foe may be while the mask is not known
+  assert.match(about, /if \(!mask \|\| wildHere\(\) \|\| tierRing\(\) > 0\) return true;/);
+  assert.match(about, /if \(wildRingAt\(px \+ dx, py \+ dy, mask\) > 0\) return true;/);
   const w = src('src/scenes/world.js');
   const unstuck = w.slice(w.indexOf('const unstuckOutdoors = () => {'), w.indexOf('You find your way to the nearest town.'));
   // PIN MOVED (AUDIT TESA II P2): elsewhere the world's nearest town (scenes/tamrielPlacesHost.js nearestTownOf), the Bay's and past it

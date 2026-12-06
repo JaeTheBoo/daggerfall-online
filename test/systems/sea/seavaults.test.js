@@ -203,7 +203,7 @@ test('SEA-VAULTS the chart: every vault on the canvas marked in the halls\' oxbl
 test('SEA-VAULTS the seams by source: the world host builds the sea\'s ventures over the halls\' own locks, crows and remains, live with the open sea; the hall here a vault alone; the door keeps a vault\'s gate, every other ruin open; the crows told at sea alone; the chart\'s word the sea\'s; the social socket asks a sea key of a hub that reads it alone (mutants: each seam)', () => {
   const w = src('src/scenes/world.js');
   assert.match(w, /const seaVentures = createSeaVentures\(\{\n\s+live: \(\) => etherSea && _onlineWorldSession\(\) && !!online\?\.wildOk, day: wdunDayNow, pixel: playerTravelPixel, locks: _wdunLocks, crows: _wdunCrows, mine: \(\) => _wildMine,\n/);
-  assert.match(w, /const wildHallHere = \(\) => seaVentures\.vaultHere\(\);/, 'the hall here is a vault of the deep, or none');
+  assert.match(w, /const wildHallHere = \(\) => seaVentures\.vaultHere\(\) \?\? cyrodiilTiers\.hallHere\(\);/, 'the hall here is a vault of the deep, a Cyrodiil hall, or none');
   assert.match(w, /const hall = wildHallHere\(\);\n\s*if \(!hall\) return true;/, 'every other ruin\'s door open');
   assert.match(w, /const line = seaVentures\.crowLine\(h\);[^\n]*\n\s*if \(!line \|\| !wildHere\(\)\) return;/, 'a vault\'s crows, told in the zone');
   assert.match(w, /const wdKey = \(\) => \{ const p = playerTravelPixel\(\); return seaVentures\.vaultHere\(\)\?\.key \?\? `\$\{p\.x\},\$\{p\.y\}`; \};/, 'a death after a load names the vault, never its pixel');
@@ -252,5 +252,5 @@ test('SEA-VAULTS the open sea keeps no instance: an isle\'s dungeon room read ba
   assert.equal(sea.openSeaAt(null), false);
   st.live = false;
   assert.equal(sea.openSeaAt({ x: v[0].x, y: v[0].y }), false, 'offline: the sea is no zone');
-  assert.match(src('src/scenes/world.js'), /wild: \(\) => seaVentures\.openSeaAt\(playerTravelPixel\(\)\),/);
+  assert.match(src('src/scenes/world.js'), /wild: \(\) => seaVentures\.openSeaAt\(playerTravelPixel\(\)\) \|\| !!cyrodiilTiers\.hallHere\(\),/);
 });

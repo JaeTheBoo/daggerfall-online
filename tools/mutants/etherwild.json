@@ -129,8 +129,8 @@
   {
     "name": "ETHER-WILD-ruin-not-the-zone",
     "file": "src/scenes/dungeonContext.js",
-    "old": "isOnlinePage() && !!dfLocation?.ether ? wildRingAtPlace(dfLocation) : 0;",
-    "new": "isOnlinePage() && false ? wildRingAtPlace(dfLocation) : 0;",
+    "old": "!isOnlinePage() ? 0 : dfLocation?.ether ? wildRingAtPlace(dfLocation) : (dfLocation?.wildHall?.ring ?? 0);",
+    "new": "!isOnlinePage() ? 0 : false ? wildRingAtPlace(dfLocation) : (dfLocation?.wildHall?.ring ?? 0);",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]
@@ -156,8 +156,8 @@
   {
     "name": "ETHER-WILD-bounds-mountains-only",
     "file": "src/scenes/grantHost.js",
-    "old": "    return inEther(px, py);",
-    "new": "    return false;",
+    "old": "    if (inEther(px, py)) return true;\n    for (let dy = -WILD_NEAR_PX;",
+    "new": "    if (false) return true;\n    for (let dy = -WILD_NEAR_PX;",
     "tests": [
       "test/systems/wild/etherwild.test.js"
     ]

@@ -332,8 +332,8 @@
   {
     "name": "DG-world-spawn-at-sea",
     "file": "game-server/src/madeDungeons.js",
-    "old": "  if (view.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
-    "new": "  if (false) return null;",
+    "old": "  if (view.getClimateIndex(px, py) === CLIMATES.Ocean || (tiers && wildInside(tiers, px, py))) return null;",
+    "new": "  if (tiers && wildInside(tiers, px, py)) return null;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js"
     ]

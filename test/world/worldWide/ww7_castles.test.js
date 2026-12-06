@@ -148,9 +148,10 @@ test('WW7-4 the castle keys: each province\'s capital\'s centre a castle the rel
   assert.equal(await instanceAdmission(tower, 'acct-ofelia', { guild: G }), null);
 });
 
-test('WW7-4 a capital\'s castle is no ruin: the White-Gold Tower\'s door opens as every door but a vault of the deep\'s, whose hall keeps its lock (mutant: the tower sealed)', () => {
-  assert.match(rd('src/scenes/world.js'), /const wildHallHere = \(\) => seaVentures\.vaultHere\(\);/);
-  assert.match(rd('src/scenes/world.js'), /const wildDungeonGate = async \(hit, fromLoad = false\) => \{\r?\n\s+if \(fromLoad\) return true;\r?\n\s+const hall = wildHallHere\(\);\r?\n\s+if \(!hall\) return true;/);
+test('WW7-4 a capital\'s castle is no ruin: the White-Gold Tower\'s door opens though Cyrodiil\'s tiers seal the province\'s other dungeons, and only a hall or a vault of the deep keeps its lock (mutant: the tower sealed)', () => {
+  assert.match(rd('src/scenes/world.js'), /const wildHallHere = \(\) => seaVentures\.vaultHere\(\) \?\? cyrodiilTiers\.hallHere\(\);/);
+  assert.match(rd('src/scenes/world.js'), /const wildDungeonGate = async \(hit, fromLoad = false\) => \{\r?\n\s+if \(fromLoad\) return true;\r?\n\s+if \(cyrodiilTiers\.sealed\(hit\)\)[^\n]*\r?\n\s+const hall = wildHallHere\(\);\r?\n\s+if \(!hall\) return true;/);
+  assert.match(rd('src/scenes/cyrodiilTiersHost.js'), /if \(loc\?\.wildHall \|\| loc\?\.capital \|\| loc\?\.superTier/, 'the seal opens a capital\'s castle');
 });
 
 test('WW7-4 on the freeware: every capital\'s castle lays - its halls the port\'s copies (a castle block, its start marker), no court person left, its borders the Bay\'s (real data)', { skip: skipReal }, () => {

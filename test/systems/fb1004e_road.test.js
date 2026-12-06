@@ -68,6 +68,7 @@ function stands(over = {}) {
     SOLITARY_TYPES, partyExtraFoes, partySize: () => 1, effectiveLevel: (e) => e?.level ?? 1,
     _standEncounterFoe: (hit) => out.push(hit.mobileType), playerFeet: [0, 0, 0],
     revenantToReturn: () => null, now: 0, sharedClockOn: () => false, worldMinutes: () => 0, spawns: true,
+    wildHere: () => false, tierRing: () => 0, WILD_GIANT: 16,   // not on a tiered ground here
     getPref: (k) => (k === 'roadEncounters' ? over.pref : undefined), onTheRoad: () => !!over.road, trivialOnRoad, roadCompany, wandererCount,
     Math: Object.create(Math, { random: { value: () => over.roll ?? 0.99 } }),
     ...over.scope,

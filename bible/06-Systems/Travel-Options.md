@@ -120,7 +120,8 @@ The mod's files map one to one: `TravelOptionsMod.cs` (`src/systems/travel/trave
 
 ## Open
 
-- Online gaps in the fare: the ports rule and a driver's list of places are not judged. A journey from an owned ship's deck takes the boarding pixel the record holds.
+- Online gaps in the fare: the ports rule, a driver's list of places and the fee into Cyrodiil's tiers
+  (`03-World/Cyrodiil-Tiers.md`) are not judged. A journey from an owned ship's deck takes the boarding pixel the record holds.
 - The judge's Tide reads `SEASON_ZERO_WEEK` and `SEATS_OPEN` from the game server's environment. The page reads the
   account service's. Both must name the same Season.
 - A follower who paid and then missed the leader's landing is not paid back. The hub keeps a leader's word in memory, so

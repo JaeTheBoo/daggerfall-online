@@ -2,8 +2,8 @@
   {
     "name": "TE-no-place-travels",
     "file": "src/ui/heldMap.js",
-    "old": "_travelsPastBay() { return !!this._tamriel && ",
-    "new": "_travelsPastBay() { return false && !!this._tamriel && ",
+    "old": "_travelsPastBay() { return (!!this._tamriel || this._zoneMap) && ",
+    "new": "_travelsPastBay() { return false && (!!this._tamriel || this._zoneMap) && ",
     "tests": [
       "test/ui/travel_everywhere.test.js"
     ]
