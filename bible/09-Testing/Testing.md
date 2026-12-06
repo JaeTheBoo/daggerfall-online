@@ -46,8 +46,9 @@ meet it directly: it is what keeps a change from reaching them broken.
 - **Where CI runs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, `check.yml`'s `check` and the
   patch-notes check run where the repository variable `CI_RUNNER` says: the CI box's four check runners (`dfo-ci`), or
   GitHub's own when it is unset. Every job that holds a secret or builds what ships runs where `DEPLOY_RUNNER` says: the
-  box's six deploy runners (`dfo-deploy`), which never take a pull request's code. `bible/09-Testing/CI-Box.md` says
-  how the box is set up and how to move CI back to GitHub.
+  box's six deploy runners (`dfo-deploy`), which run only main's jobs and never a pull request's code. Its secrets
+  come from the `production` environment. `bible/09-Testing/CI-Box.md` says how the box is set up and how to move CI
+  back to GitHub.
 - **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
   (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check and main's deploy
   take only the sample: `check.yml` and `deploy.yml` ask verify for `sample`, and the shards get `TEST_SWEEP=sample`.

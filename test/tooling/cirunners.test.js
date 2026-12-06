@@ -1,9 +1,11 @@
 // Where each CI job runs. The CI box has two kinds of runner. The check runners, named by the repository variable
 // CI_RUNNER, run pull requests' code. The deploy runners, named by DEPLOY_RUNNER, hold the secrets and build what ships.
 // A runner keeps its files between jobs, so a job that holds a secret must never run where a pull request's code ran,
-// and a deploy runner must never take a pull request's code. Every rule here is read from the workflows' text.
+// and a deploy runner must never take a pull request's code. The rules on main's workflows are read from their text;
+// a workflow pushed on any other branch is held off by the production environment and the deploy runners' hook.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -16,11 +18,22 @@ const DEPLOY_RUNNER = "${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}";
 // The desktop release builds on three systems; only its Linux leg can run on the box.
 const RELEASE_BUILD_RUNNER = "${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}";
 const CI_BOX_SETUP = new URL('../../infra/ci/ci-box.sh', import.meta.url);
+const DEPLOY_JOB_HOOK = fileURLToPath(new URL('../../infra/ci/deploy-job-started.sh', import.meta.url));
+/** The one environment that holds the secrets; GitHub hands it to jobs on main alone. */
+const SECRETS_ENVIRONMENT = 'production';
 
 const workflows = readdirSync(WORKFLOW_DIRECTORY)
   .filter((file) => file.endsWith('.yml'))
   .map((file) => ({ file, text: readFileSync(new URL(file, WORKFLOW_DIRECTORY), 'utf8') }));
 const workflowNamed = (file) => workflows.find((workflow) => workflow.file === file);
+const bashMissing = spawnSync('bash', ['--version']).status !== 0 && 'no bash here';
+
+/** Runs the deploy runners' job-started hook for a job on `ref` (no GITHUB_REF at all when null); answers its exit status. */
+function deployHookStatusFor(ref) {
+  const environment = Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== 'GITHUB_REF'));
+  const jobEnvironment = ref === null ? environment : { ...environment, GITHUB_REF: ref };
+  return spawnSync('bash', [DEPLOY_JOB_HOOK], { env: jobEnvironment, encoding: 'utf8' }).status;
+}
 
 /** The text with its comment lines taken out, so a secret a comment names is not read as one a job holds. */
 const withoutComments = (text) => text.split('\n').filter((line) => !/^\s*#/.test(line)).join('\n');
@@ -60,8 +73,8 @@ function triggersOf(text) {
 }
 
 /**
- * Whether a workflow only ever runs code that is on main, under a release tag, or started by hand. A reusable
- * workflow is as trusted as every workflow that calls it.
+ * Whether a workflow only ever runs code that is on main, or started by hand. A pushed tag is not trusted: anyone with
+ * write access can push one at any commit. A reusable workflow is as trusted as every workflow that calls it.
  */
 function runsOnlyTrustedCode({ file, text }, callersSeen = new Set()) {
   const triggers = triggersOf(text);
@@ -69,9 +82,9 @@ function runsOnlyTrustedCode({ file, text }, callersSeen = new Set()) {
   for (const [event, block] of triggers) {
     if (['workflow_dispatch', 'workflow_run', 'schedule'].includes(event)) continue;
     if (event === 'push') {
-      const mainOnly = /^ {4}branches: \[main\]$|^ {4}branches:\n {6}- main\n(?! {6}-)/m.test(block);
-      const tagsOnly = /^ {4}tags:/m.test(block) && !/^ {4}branches/m.test(block);
-      if (mainOnly || tagsOnly) continue;
+      const isMainOnly = /^ {4}branches: \[main\]$|^ {4}branches:\n {6}- main\n(?! {6}-)/m.test(block);
+      const namesTags = /^ {4}tags/m.test(block);
+      if (isMainOnly && !namesTags) continue;
       return false;
     }
     if (event === 'pull_request_target') {
@@ -120,7 +133,7 @@ test('a job that holds a secret never runs on the check runners, where pull requ
   assert.ok(checkJobs >= 5, 'the check runners take the suite, the sweep, the times and the patch notes');
 });
 
-test('a deploy runner never takes a pull request\'s code: each workflow with a job there runs only main, a release tag, or a run by hand', () => {
+test('a deploy runner never takes a pull request\'s code: each workflow with a job there runs only main or a run by hand', () => {
   let deployWorkflows = 0;
   for (const { file, text } of workflows) {
     const onDeployRunners = jobsOf(text).some((job) => [DEPLOY_RUNNER, RELEASE_BUILD_RUNNER].includes(job.runsOn));
@@ -131,12 +144,47 @@ test('a deploy runner never takes a pull request\'s code: each workflow with a j
   assert.ok(deployWorkflows >= 10, 'the deploys, the release and the tools run by hand');
 });
 
-test('the trust rule itself: main, a release tag and a run by hand are trusted; a pull request, a push from any branch, and a pull_request_target that checks out the pull request are not', () => {
+test('every job that holds a secret takes it from the production environment, which serves main alone, and a workflow run only by hand starts for the owner alone', () => {
+  let secretJobs = 0;
+  for (const { file, text } of workflows) {
+    assert.doesNotMatch(withoutComments(headerOf(text)), /secrets\./, `${file} hands every job a secret`);
+    const isRunOnlyByHand = [...triggersOf(text).keys()].every((event) => event === 'workflow_dispatch');
+    for (const job of jobsOf(text)) {
+      if (!/secrets\./.test(withoutComments(job.body))) continue;
+      secretJobs++;
+      const where = `${file} ${job.name}`;
+      assert.match(job.body, new RegExp(`^ {4}environment: ${SECRETS_ENVIRONMENT}$`, 'm'), `${where} reads its secrets from ${SECRETS_ENVIRONMENT}`);
+      if (isRunOnlyByHand) {
+        assert.match(job.body, /^ {4}if: github\.triggering_actor == github\.repository_owner$/m, `${where} starts for the owner alone`);
+      }
+    }
+  }
+  assert.ok(secretJobs >= 12, `${secretJobs} jobs hold a secret: the deploys, the release, its notes and the tools run by hand`);
+});
+
+test('the deploy runners, and only they, run a job-started hook that refuses every job not from main, from a file no runner user may change', () => {
+  const setup = readFileSync(CI_BOX_SETUP, 'utf8');
+  assert.match(setup, /^deploy_job_hook=\/opt\/actions-runner\/deploy-job-started\.sh$/m);
+  assert.match(setup, /^install -o root -g root -m 755 "\$\(dirname "\$0"\)\/deploy-job-started\.sh" "\$deploy_job_hook"$/m, 'root\'s file');
+  assert.match(setup, /^ {4}\[ -z "\$job_started_hook" \] \|\| echo "Environment=ACTIONS_RUNNER_HOOK_JOB_STARTED=\$job_started_hook"$/m);
+  assert.match(setup, /set_up_runner "deploy\$runner_number" "\$DEPLOY_RUNNER_LABEL" "" "\$memory_limit_mb" "\$deploy_job_hook"$/m);
+  assert.match(setup, /set_up_runner "runner\$runner_number" "\$RUNNER_LABEL" "[^"\n]*" "\$memory_limit_mb" ""$/m, 'a check runner takes pull requests by design');
+});
+
+test('the hook passes a job from main and fails every other: a branch, a tag, a pull request, a job with no ref', { skip: bashMissing }, () => {
+  assert.equal(deployHookStatusFor('refs/heads/main'), 0);
+  for (const ref of ['refs/heads/feature/anything', 'refs/heads/main-copy', 'refs/tags/app-v0.1.9', 'refs/pull/7/merge', '', null]) {
+    assert.equal(deployHookStatusFor(ref), 1, `refused: ${ref}`);
+  }
+});
+
+test('the trust rule itself: main and a run by hand are trusted; a pushed tag, a pull request, a push from any branch, and a pull_request_target that checks out the pull request are not', () => {
   const workflowWith = (triggers, steps = '') => ({ file: 'made-up.yml', text: `on:\n${triggers}\njobs:\n  only:\n${steps}` });
   const trusted = (triggers, steps) => runsOnlyTrustedCode(workflowWith(triggers, steps));
   assert.equal(trusted('  push:\n    branches: [main]\n  workflow_dispatch:'), true);
   assert.equal(trusted('  push:\n    branches:\n      - main\n'), true);
-  assert.equal(trusted("  push:\n    tags:\n      - 'app-v*'\n"), true);
+  assert.equal(trusted("  push:\n    tags:\n      - 'app-v*'\n"), false, 'a tag anyone with write access can push');
+  assert.equal(trusted("  push:\n    branches: [main]\n    tags:\n      - 'app-v*'\n"), false, 'main and a tag');
   assert.equal(trusted('  pull_request:\n    types: [opened]'), false, 'a pull request');
   assert.equal(trusted('  push:\n    branches: [feature/anything]'), false, 'another branch');
   assert.equal(trusted('  push:\n    branches:\n      - main\n      - feature/anything\n'), false, 'main and another branch');

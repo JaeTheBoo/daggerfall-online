@@ -106,10 +106,15 @@ memory_per_runner_mb=$((memory_for_runners_mb / RUNNER_COUNT))
 # A runner may take twice its share: one heavy job (the build) at a time fits, as the others use far less.
 memory_limit_mb=$((memory_per_runner_mb * 2))
 [ "$memory_limit_mb" -le "$memory_for_runners_mb" ] || memory_limit_mb=$memory_for_runners_mb
+# The deploy runners' job-started hook refuses every job that is not from main. It is root's file, so no job can change
+# what the next job is checked against.
+deploy_job_hook=/opt/actions-runner/deploy-job-started.sh
+install -o root -g root -m 755 "$(dirname "$0")/deploy-job-started.sh" "$deploy_job_hook"
 # Registers one runner as its own user and systemd service, then writes the service's limits. The arguments are the
-# user, the runner's label, the CPUs it may use (empty: all of them) and its memory limit in MB.
+# user, the runner's label, the CPUs it may use (empty: all of them), its memory limit in MB, and the script it runs
+# before each job (empty: none).
 set_up_runner() {
-  local runner_user=$1 runner_label=$2 cpu_list=$3 runner_memory_limit_mb=$4
+  local runner_user=$1 runner_label=$2 cpu_list=$3 runner_memory_limit_mb=$4 job_started_hook=$5
   local runner_home=/srv/runners/$runner_user
   local runner_directory=$runner_home/actions-runner
   id "$runner_user" >/dev/null 2>&1 || useradd --create-home --home-dir "$runner_home" --shell /bin/bash "$runner_user"
@@ -141,6 +146,7 @@ set_up_runner() {
     echo "RestartSec=10"
     echo "PrivateTmp=yes"
     echo "ProtectProc=invisible"
+    [ -z "$job_started_hook" ] || echo "Environment=ACTIONS_RUNNER_HOOK_JOB_STARTED=$job_started_hook"
   } > "$limits_next"
   mkdir -p "$limits_directory"
   if cmp -s "$limits_next" "$limits_directory/limits.conf"; then
@@ -160,14 +166,14 @@ set_up_runner() {
 # runner is pinned to its own share and a test shard keeps to it.
 for runner_number in $(seq 1 "$RUNNER_COUNT"); do
   first_cpu=$(((runner_number - 1) * cpus_per_runner))
-  set_up_runner "runner$runner_number" "$RUNNER_LABEL" "$first_cpu-$((first_cpu + cpus_per_runner - 1))" "$memory_limit_mb"
+  set_up_runner "runner$runner_number" "$RUNNER_LABEL" "$first_cpu-$((first_cpu + cpus_per_runner - 1))" "$memory_limit_mb" ""
 done
-# The deploy runners take the jobs that hold secrets or build what ships, and never a pull request's code, so nothing
-# a pull request leaves on a runner meets a secret. Many of their jobs wait on another job, as the site's deploy waits
-# on the account service's, which needs a runner of its own. So there are many. The site's build is the check
-# runners' build, so a deploy runner may take as much memory as a check runner.
+# The deploy runners take the jobs that hold secrets or build what ships, and only from main (their job-started hook),
+# so nothing a pull request or a branch leaves on a runner meets a secret. Many of their jobs wait on another job, as
+# the site's deploy waits on the account service's, which needs a runner of its own. So there are many. The site's
+# build is the check runners' build, so a deploy runner may take as much memory as a check runner.
 for runner_number in $(seq 1 "$DEPLOY_RUNNER_COUNT"); do
-  set_up_runner "deploy$runner_number" "$DEPLOY_RUNNER_LABEL" "" "$memory_limit_mb"
+  set_up_runner "deploy$runner_number" "$DEPLOY_RUNNER_LABEL" "" "$memory_limit_mb" "$deploy_job_hook"
 done
 
 echo "== the intro's probes"
