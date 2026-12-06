@@ -220,6 +220,9 @@ account and a Discord account no game account stands behind get `staff-login`: t
 through. Every staff door asks Discord again once its word is 15 minutes old (`STAFF_DISCORD_FRESH_S`), and so does
 the game for an account with a staff power.
 
+**In the game.** A staff power holds there only in a game session a Discord sign-in opened, never one a password or
+recovery code opened (`Accounts-And-Cloud-Saves-Arc.md`, A staff power needs a Discord session).
+
 **Each act asks Discord.** An act runs on Discord's word on the role at most a minute old (`staff.js` `staffActs`,
 `STAFF_ACT_FRESH_S`): any door `STAFF_READ_ROUTES` does not name, and a preview only once it is confirmed. A minute,
 because Discord stops answering a member's roles for a while when asked a few times in a few seconds. A role gone
