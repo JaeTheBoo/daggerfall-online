@@ -16,6 +16,7 @@ import { pieceBookOf } from './pieceBookShape.js';
 import { proofBookOf } from './proofBook.js';
 import { practiceOf } from './practicePace.js';
 import { lawBookOf } from './lawBook.js';
+import { skillPaceOf } from './skillPace.js';
 import { RAID_KEY_RE } from '../raid/raidLaw.js';
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
@@ -165,6 +166,9 @@ function sequencesOf(o) {
   // the crimes the server saw and the trial open, where it holds the legal standing (lawBook.js)
   const lb = lawBookOf(o.lb);
   if (lb) /** @type {any} */ (out).lb = lb;
+  // the measure of the page's own skills against their paces (skillPace.js)
+  const sp = skillPaceOf(o.sp);
+  if (sp) /** @type {any} */ (out).sp = sp;
   const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
   if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
   const sv = Array.isArray(o.sv) ? o.sv.filter(stationKept).slice(-STATION_KEPT_MAX) : [];
