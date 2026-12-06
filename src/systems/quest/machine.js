@@ -968,13 +968,17 @@ export class QuestMachine {
     try {
       const world = this.deps.world;
       const inside = world?.playerInside?.();
+      // a dungeon by its name, a building by its type number (`#` and the type): the record is read by a scan, not shown
       const within = inside?.dungeon
-        ? ` in ${inside.dungeon.name ?? 'a dungeon'}`
+        ? (inside.dungeon.name ?? '?')
         : inside?.building
-          ? ` in building ${inside.building.buildingType}`
-          : '';
-      const place = `${world?.currentRegionName?.() ?? '?'} / ${world?.currentLocation?.()?.name ?? '?'}${within}`;
-      return place.slice(0, START_FAILURE_TEXT_MAX);
+          ? `#${inside.building.buildingType}`
+          : null;
+      const parts = [world?.currentRegionName?.() ?? '?', world?.currentLocation?.()?.name ?? '?', within];
+      return parts
+        .filter((part) => part != null)
+        .join(' / ')
+        .slice(0, START_FAILURE_TEXT_MAX);
     } catch {
       return '?';
     }

@@ -93,7 +93,7 @@ test('a main-quest start that fails is kept in the save - its stage, its error, 
   quietly(() => machine.startQuestOwed('S0000007'));
   assert.deepEqual(machine.startsOwed.map((start) => start.name), ['S0000007']);
   assert.equal(machine.startFailures.length, 1);
-  assert.deepEqual({ ...machine.startFailures[0], message: '', at: '' }, { name: 'S0000007', stage: 'parse', message: '', at: '', place: 'Daggerfall / Daggerfall in Castle Daggerfall', minute: 0, count: 1 });
+  assert.deepEqual({ ...machine.startFailures[0], message: '', at: '' }, { name: 'S0000007', stage: 'parse', message: '', at: '', place: 'Daggerfall / Daggerfall / Castle Daggerfall', minute: 0, count: 1 });
   assert.notEqual(machine.startFailures[0].message, '');
   quietly(() => machine.scheduleQuestByName('S0000007'));
   assert.equal(machine.startFailures.length, 1);
