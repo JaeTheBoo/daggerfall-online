@@ -214,7 +214,7 @@
   {
     "name": "AUDIT-STARTS-W5-never-healed",
     "file": "src/scenes/startsHost.js",
-    "old": "    if (!begun) for (const name of gameStartQuests(HAND_START_QUEST)) m.startQuestByName(name);\n    return true;",
+    "old": "    if (!begun) for (const name of gameStartQuests(HAND_START_QUEST)) questMachine.startQuestByName(name);\n    return true;",
     "new": "    return true;",
     "tests": [
       "test/systems/starts/auditstarts.test.js"
@@ -223,8 +223,8 @@
   {
     "name": "AUDIT-STARTS-W5-a-begun-story-healed",
     "file": "src/scenes/startsHost.js",
-    "old": "      (m.storyStarted?.size ?? 0) > 0 ||\n      [...(m.quests?.values?.() ?? [])].some(",
-    "new": "      [...(m.quests?.values?.() ?? [])].some(",
+    "old": "      (questMachine.storyStarted?.size ?? 0) > 0 ||\n      questMachine.spine?.opened === true ||",
+    "new": "      questMachine.spine?.opened === true ||",
     "tests": [
       "test/systems/starts/auditstarts.test.js"
     ]

@@ -1035,6 +1035,8 @@ quest.remain.hours,"{h, plural, one {# година} few {# години} many {
 quest.remain.hoursMin,"{h, plural, one {# година} few {# години} many {# годин} other {# години}} {m} хв"
 quest.remain.left,"Залишилось: {time}"
 quest.remain.min,"{m} хв"
+quest.rival.elysanaWaits,"У принцеси Елісани немає для тебе роботи, поки ти служиш її братові. Спершу заверши доручення принца Хелсета."
+quest.rival.helsethWaits,"У принца Хелсета немає для тебе роботи, поки ти служиш його сестрі. Спершу заверши доручення принцеси Елісани."
 realm.act.asking,"Запит до світу..."
 realm.act.away,"Світ не відповів. Спробуйте ще раз за мить."
 realm.act.chapterPrice,"Ціни тут змінилися. Відкрийте вікно знову."

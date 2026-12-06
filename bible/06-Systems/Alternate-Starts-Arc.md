@@ -64,7 +64,11 @@ row.
 
 The start is each character's own, begun at birth and refused to and from a party. The Bay's commission stands in the
 Hold's public room; a player who left without it returns through their own instance. A save made before the story
-began is handed the commission and the curse on load; an older save that already holds `_BRISIEN` goes on as it was.
+began is handed the commission and the curse on load. A save that holds a start quest, `_BRISIEN`, the curse, the
+backbone, the backbone's record or a court step has begun, and goes on as it was.
+
+The backbone starts when the opener does, not before: while a start quest stands, the curse beside it is no sign that
+the opener began (`src/systems/quest/mainSpine.js` `spineOwed`).
 
 ## Rules
 
