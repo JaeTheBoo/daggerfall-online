@@ -346,8 +346,8 @@
   {
     "name": "AUDIT-INSTALL-R2-A2-a-later-check-takes-the-download-s-token",
     "file": "app/main.cjs",
-    "old": "    if (r?.downloadPromise && !downloading) {",
-    "new": "    if (r?.downloadPromise) {",
+    "old": "    if (!downloading) {",
+    "new": "    if (true) {",
     "tests": ["test/tooling/audit_install2.test.js", "test/tooling/audit_install.test.js"]
   },
   {

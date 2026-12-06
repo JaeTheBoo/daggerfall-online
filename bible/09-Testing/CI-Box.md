@@ -23,9 +23,11 @@ next job on that runner meets.
   a workflow pushed on another branch, a tag or a pull request cannot leave anything on a deploy runner. `ci-box.sh`
   installs the hook as root's file, so no job can change it.
 - **Secrets live in the `production` environment.** Every secret is an environment secret, and GitHub gives the
-  environment only to jobs that run on main. Every job that holds a secret names `environment: production`. A
-  workflow pushed on another branch gets no secret, even on GitHub's own runners. A workflow that only runs by hand
-  also checks that the repository's owner started it.
+  environment only to jobs that run on main. Every job that holds a secret names `environment: production`, but one.
+  `release-desktop.yml`'s `sign` names `release-signing`, which also serves main alone and holds only
+  `RELEASE_SIGNING_KEY`, so no deploy job can read the release key. A workflow pushed on another branch gets no
+  secret, even on GitHub's own runners. A workflow that only runs by hand also checks that the repository's owner
+  started it.
 - **Why six.** A deploy job can hold a runner a long time: `deploy.yml`'s box job waits while live's box holds the
   relay for a siege or a breach's trial, and the site waits for the box. The job being waited for needs a runner too. So there are more deploy runners than jobs that can wait at once.
 - **Out of memory.** A job that runs out of memory fails on its own. Its runner stays up, and a runner that exits comes
@@ -37,7 +39,8 @@ next job on that runner meets.
   `DEPLOY_RUNNER=dfo-deploy` send them to the box. When the box is down, `gh variable delete CI_RUNNER` and
   `gh variable delete DEPLOY_RUNNER` send them back to GitHub at once.
 - **The rule is tested.** `test/tooling/cirunners.test.js` fails when a job that holds a secret is on a check runner,
-  or does not name the `production` environment. It also fails when a workflow that can run code from outside main
+  or does not name its environment, or when any job but `sign` names `release-signing` or reads
+  `RELEASE_SIGNING_KEY`. It also fails when a workflow that can run code from outside main
   has a job on a deploy runner. Only main, a run by hand, or `pull_request_target` running main's own code may reach
   a deploy runner. A pushed tag may not: anyone with write access can push one. The test runs the hook too.
 - **Tools as GitHub's runners have them.** The box installs `gh` and Node 22 for every runner. Some jobs call them

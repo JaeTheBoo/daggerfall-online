@@ -51,7 +51,11 @@ test('DA7: the shell - the updater downloads on its own, installs on quit, never
     'the live facts: packaged, the platform, the portable launcher\'s mark, whether the copy carries update metadata at all (AUDIT INSTALL L3-4) - and whether it runs as its AppImage (R2-A10)');
   const cfg = main.slice(main.indexOf('function autoUpdater()'), main.indexOf('async function checkForUpdatesViaUpdater'));
   assert.match(cfg, /require\('electron-updater'\)/, 'loaded lazily - a copy on the notice never loads it');
-  assert.match(cfg, /au\.autoDownload = true;/, 'the download starts on its own');
+  // the shell starts the download itself, and only for files the release's signed statement lists
+  assert.match(cfg, /au\.autoDownload = false;/, 'the updater never downloads before the shell has checked the release');
+  assert.match(cfg, /checkUpdateInfo\(await signedReleases\.statementOf\(`app-v\$\{r\.updateInfo\?\.version\}`\), r\.updateInfo\);\s*onUpdaterEvent\('available', r\.updateInfo\);\s*(\/\/[^\n]*\n\s*)*const downloadPromise = au\.downloadUpdate\(r\.cancellationToken\);/,
+    'the download starts on its own once the statement vouches for it - the player does nothing');
+  assert.doesNotMatch(cfg, /au\.on\('update-available'/, 'a release is said to be coming only once it is checked');
   assert.match(cfg, /au\.autoInstallOnAppQuit = true;/, 'and installs when the app quits - the player does nothing');
   assert.match(cfg, /au\.allowPrerelease = false;/);
   assert.match(cfg, /au\.allowDowngrade = false;/);
