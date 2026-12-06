@@ -2925,8 +2925,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.storesGold": {
-  "en": "89ca7b1f088a",
-  "tr": "ad425d01deb4",
+  "en": "f0fb6bcf6ea7",
+  "tr": "64fd60d52cc3",
   "by": "claude-in-session"
  },
  "account.refusal.storesShort": {
@@ -14072,11 +14072,6 @@
  "prof.craft.xpFirstBought": {
   "en": "75f0476f9180",
   "tr": "bc9b44cce0d2",
-  "by": "claude-in-session"
- },
- "prof.master.walled": {
-  "en": "b4f58d206c07",
-  "tr": "c50d7860333e",
   "by": "claude-in-session"
  },
  "prof.page.craft.xpBought": {

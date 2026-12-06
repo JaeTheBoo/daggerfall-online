@@ -2925,8 +2925,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.storesGold": {
-  "en": "89ca7b1f088a",
-  "tr": "150a0d16445c",
+  "en": "f0fb6bcf6ea7",
+  "tr": "7cf4c72a18bd",
   "by": "claude-in-session"
  },
  "account.refusal.storesShort": {
@@ -14082,11 +14082,6 @@
  "prof.maker.storedRank": {
   "en": "cf68f09ccae5",
   "tr": "1ad9b5dd7f23",
-  "by": "claude-in-session"
- },
- "prof.master.walled": {
-  "en": "b4f58d206c07",
-  "tr": "63686b7836c2",
   "by": "claude-in-session"
  },
  "prof.page.act.strike": {

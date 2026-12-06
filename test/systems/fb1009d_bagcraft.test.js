@@ -1,7 +1,7 @@
 // BAG-CRAFT (FIELD BUGS 2026-10-09d - "People cannot craft from their bag"; Mac: "I just want players to also be able to
 // craft from their inventory, not just the store") - A STATION WORKS WHAT THE BAG AND THE PACK HOLD, counted or not: a
-// craft, a brew, a smelt and a temper put their shortfall in from every unit the bag, the pack and the wagon hold but
-// gold's (net/bagLaw.js carriedWorkable), by the deposit's `work` order, which the service takes past its carried count
+// craft, a brew, a smelt and a temper put their shortfall in from every unit the bag, the pack and the wagon hold
+// (net/profBook.js carriedWorkable), by the deposit's `work` order, which the service takes past its carried count
 // into the Stores as loose - a station's alone (server-account/src/professions.js depositStores; AUDIT BAG-CRAFT A1,
 // test/net/auditbagcraft.test.js, the stations' wall at every other door). A writ, the market and the Stores page's
 // Put in still move only what the service handed out. bible/06-Systems/Materials-Bag.md section 14;
@@ -15,7 +15,7 @@ import '../../src/systems/professions/profTemplates.js';
 import { standService, sessionStorageOf } from '../accountDb.mjs';
 import { accountProf, SESSION_KEY } from '../../src/net/accountClient.js';
 import { createProfBook, mintProfRid } from '../../src/net/profBook.js';
-import { DEPOSIT_ORDERS, LOOSE_ORIGIN, STATION_ORIGINS, WRIT_ORIGINS, looseOrder, depositOrderOk, carriedWorkable, carriedUsable, BAG_TEMPLATE } from '../../src/net/bagLaw.js';
+import { DEPOSIT_ORDERS, LOOSE_ORIGIN, STATION_ORIGINS, WRIT_ORIGINS, looseOrder, depositOrderOk, carriedUsable, BAG_TEMPLATE } from '../../src/net/bagLaw.js';
 import { heldOf, roomFor, mintCarried, takeCarried, giveCarried, bagTakesOf } from '../../src/systems/materialsBag.js';
 import { setItemFields } from '../../src/systems/item/itemTemplates.js';
 import { xpForRank, STORES_MAX } from '../../src/net/professionLaw.js';
@@ -79,23 +79,23 @@ test('BAG-CRAFT DONE WHEN: a Steel Longsword from raw goods the service never co
 
 // ─── THE LAW ─────────────────────────────────────────────────────────
 
-test('BAG-CRAFT law: the `work` order is a station\'s - spend\'s counted order, then units the count does not hold, as loose (AUDIT A1: a station spends own, bought and loose, loose first; a writ own and bought); a station works every unit held but gold\'s, counted or not; a writ\'s and the market\'s read is the count\'s alone (mutants: work not loose; spend loose; the loose origin own; gold\'s worked; the cut skipped)', () => {
-  assert.deepEqual(DEPOSIT_ORDERS, { all: ['gold', 'bought', 'own'], spend: ['bought', 'own'], work: ['bought', 'own'] });
+test('BAG-CRAFT law: the `work` order is a station\'s - every counted unit, gold\'s first, then units the count does not hold, as loose (AUDIT A1: a station spends every origin, loose first, then gold\'s; a writ own and bought); a writ\'s, a seat\'s and the market\'s read is the count\'s own and bought (mutants: work not loose; spend loose; the loose origin own; gold\'s given a writ; the cut skipped)', () => {
+  assert.deepEqual(DEPOSIT_ORDERS, { all: ['gold', 'bought', 'own'], spend: ['bought', 'own'], work: ['gold', 'bought', 'own'] });
   assert.deepEqual(['all', 'spend', 'work', 'loose', null].map(looseOrder), [false, false, true, false, false]);
-  assert.deepEqual(['all', 'spend', 'work', 'loose'].map(depositOrderOk), [true, true, true, false]);
+  assert.deepEqual(['all', 'spend', 'work', 'own', 'loose'].map(depositOrderOk), [true, true, true, false, false]);
   assert.equal(LOOSE_ORIGIN, 'loose', 'AUDIT A1: its own origin - never own (no gatherer\'s word), never bought (a writ\'s, a guild\'s, a sale\'s), never gold\'s');
-  assert.deepEqual([STATION_ORIGINS, WRIT_ORIGINS], [['loose', 'bought', 'own'], ['own', 'bought']], 'the stations\' wall: loose first at a station, never at a writ');
+  assert.deepEqual([STATION_ORIGINS, WRIT_ORIGINS], [['loose', 'gold', 'bought', 'own'], ['own', 'bought']], 'the most walled first at a station; a writ and a seat never take them');
   const cases = [
-    [{}, 10, 10, 0], [{ own: 2 }, 10, 10, 2], [{ own: 2, bought: 1, gold: 3 }, 10, 7, 3],
-    [{ own: 2, bought: 1, gold: 9 }, 2, 2, 2], [{ gold: 9 }, 5, 0, 0], [{ own: 4 }, 0, 0, 0], [{ own: 4 }, -3, 0, 0],
+    [{}, 10, 0], [{ own: 2 }, 10, 2], [{ own: 2, bought: 1, gold: 3 }, 10, 3],
+    [{ own: 2, bought: 1, gold: 9 }, 2, 2], [{ gold: 9 }, 5, 0], [{ own: 4 }, 0, 0], [{ own: 4 }, -3, 0],
   ];
-  assert.deepEqual(cases.map(([c, held]) => [carriedWorkable(c, held), carriedUsable(c, held)]), cases.map(([, , w, u]) => [w, u]),
-    'workable: held but the gold the count names once cut (gold\'s first) - usable: the count\'s own and bought, as far as held');
+  assert.deepEqual(cases.map(([c, held]) => carriedUsable(c, held)), cases.map(([, , u]) => u),
+    'usable: the count\'s own and bought, as far as held (gold\'s cut first)');
 });
 
 // ─── THE SERVICE ─────────────────────────────────────────────────────
 
-test('BAG-CRAFT the service: a `work` deposit moves what the client holds past the count into the Stores as loose, the count untouched; the counted units first, bought then own; never past what is held, never gold\'s; `spend` and `all` move the count alone; a repeat is answered as made (mutants: work past held; spend loose; the loose part own; the count cut for loose units; gold\'s moved)', async () => {
+test('BAG-CRAFT the service: a `work` deposit moves what the client holds past the count into the Stores as loose, the count untouched; the counted units first, gold\'s, then bought, then own; never past what is held; `spend` and `all` move the count alone; a repeat is answered as made (mutants: work past held; spend loose; the loose part own; the count cut for loose units; gold\'s left out)', async () => {
   const { door, mac, raw, stores, carried, count } = await stand();
   const rid = () => mintProfRid();
   const OAK = 'log:oak';
@@ -124,12 +124,12 @@ test('BAG-CRAFT the service: a `work` deposit moves what the client holds past t
   assert.deepEqual([mix.data.own, mix.data.bought, mix.data.gold, mix.data.loose], [2, 1, 0, 2]);
   assert.deepEqual(stores(OAK), { bought: 1, loose: 6, own: 2 }, 'each origin as it was, the loose part loose');
   assert.deepEqual(carried(OAK), {});
-  // gold's walled: held 5 of which the count names 3 gold - 2 may move
+  // gold's a station's too, counted first: held 5 of which the count names 3 gold - all 5 move, the gold three as gold's
   count(OAK, 'gold', 3);
-  assert.equal((await put(3, 5, 'work')).error, 'carried-short', 'gold\'s units never moved by a station');
-  const g = await put(2, 5, 'work');
-  assert.deepEqual([g.ok, g.data.loose], [true, 2]);
-  assert.deepEqual(carried(OAK), { gold: 3 }, 'gold\'s count stays');
+  const g = await put(5, 5, 'work');
+  assert.deepEqual([g.ok, g.data.gold, g.data.loose], [true, 3, 2], JSON.stringify(g));
+  assert.deepEqual(carried(OAK), {}, 'the count moves by its own');
+  assert.deepEqual(stores(OAK), { bought: 1, gold: 3, loose: 8, own: 2 }, 'gold\'s units stay gold\'s in the Stores');
   // the count cut to what is held first: counted 8 own, held 3 - 3 move, none of them loose
   const PINE = 'log:pine';
   count(PINE, 'own', 8);
@@ -179,7 +179,7 @@ test('BAG-CRAFT the book: a station\'s put-in covers its shortfall from what is 
   // the doors: every station's press works the bag; a Court writ's delivery does not (by source - their own suites drive them)
   const pb = src('src/net/profBook.js');
   for (const line of [
-    'const ready = r0 ? await book.ensureInStores(inputs, { work: true }) : { ok: true };',
+    'const ready = r0 ? await book.ensureInStores(spends, { work: true }) : { ok: true };',
     'const ready = await book.ensureInStores(brewSpends(potionById(potion), keys), { work: true });',
     'const ready = temperableRecipe(r0) ? await book.ensureInStores([temperCost(r0)], { work: true }) : { ok: true };',
     'const ready = work ? await book.ensureInStores(work.inputs.map((i) => ({ key: i.key, n: i.n * count })), { work: true }) : { ok: true };',
