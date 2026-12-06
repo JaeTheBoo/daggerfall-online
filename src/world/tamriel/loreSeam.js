@@ -135,3 +135,25 @@ export function seamLoreToBay(cells, frame, bay, relax = SEAM_RELAX) {
   }
   return seamed;
 }
+
+/**
+ * The provinces with the Bay's own inside its rectangle, in place: each land cell there takes its Bay pixel's province.
+ * @param {Uint8Array} provinces a province id a cell (loreBorders.js loreProvinces, over the seamed cells)
+ * @param {Uint8Array} seamed the seamed cells (seamLoreToBay)
+ * @param {{ width: number, cellsPerUnit: number, bayPixelsPerUnit: number, bayOrigin: { x: number, y: number } }} frame the lore land's grid
+ * @param {{ width: number, height: number, provinceAt: (x: number, y: number) => number }} bay the Bay's own provinces, by pixel
+ * @returns {Uint8Array} the provinces
+ */
+export function seamProvinces(provinces, seamed, frame, bay) {
+  const cellsPerBayPixel = frame.cellsPerUnit / frame.bayPixelsPerUnit;
+  const left = frame.bayOrigin.x * frame.cellsPerUnit;
+  const top = frame.bayOrigin.y * frame.cellsPerUnit;
+  for (let row = Math.ceil(top - 0.5); row + 0.5 <= top + bay.height * cellsPerBayPixel; row++)
+    for (let column = Math.ceil(left - 0.5); column + 0.5 <= left + bay.width * cellsPerBayPixel; column++) {
+      const index = row * frame.width + column;
+      const x = Math.min(bay.width - 1, Math.floor((column + 0.5 - left) / cellsPerBayPixel));
+      const y = Math.min(bay.height - 1, Math.floor((row + 0.5 - top) / cellsPerBayPixel));
+      provinces[index] = seamed[index] ? bay.provinceAt(x, y) : 0;
+    }
+  return provinces;
+}

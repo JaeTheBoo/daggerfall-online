@@ -25,9 +25,14 @@ const LINE_HALF_WIDTH = 1.2;
 
 /** The border lines, each a run of [u, v] map-square points between two provinces. */
 export const BORDER_LINES = Object.freeze([
-  { between: ['HighRock', 'Hammerfell'], points: [[112, 90], [129.5, 79.5]] },
-  { between: ['HighRock', 'Skyrim'], points: [[133.5, 51], [132.5, 61], [130, 65.5], [128, 70], [127.5, 76], [129.5, 79.5]] },
-  { between: ['Skyrim', 'Hammerfell'], points: [[129.5, 79.5], [140, 88], [146, 91], [151, 98]] },
+  // east along the Bay's channel, across the land the seam closes it with past the Bay's edge, then north-east: the
+  // Wrothgarians run on a little past the Bay
+  {
+    between: ['HighRock', 'Hammerfell'],
+    points: [[112, 90], [126, 95], [129, 97.35], [130.6, 97.45], [131.5, 92], [133.5, 86], [134.5, 83.5]],
+  },
+  { between: ['HighRock', 'Skyrim'], points: [[133.5, 51], [132.5, 61], [130, 65.5], [128, 70], [127.5, 76], [130, 79.2], [134.5, 83.5]] },
+  { between: ['Skyrim', 'Hammerfell'], points: [[134.5, 83.5], [140, 88], [146, 91], [151, 98]] },
   { between: ['Hammerfell', 'Imperial'], points: [[151, 98], [144, 110], [134, 122], [124, 130], [121, 135.6], [116.5, 138]] },
   { between: ['Skyrim', 'Imperial'], points: [[151, 98], [172, 96.4], [183, 97.2], [192, 97]] },
   { between: ['Skyrim', 'Morrowind'], points: [[179, 55.6], [184, 70], [188, 84], [192, 97]] },

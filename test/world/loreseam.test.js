@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { relaxMembrane, SEAM_BAND, SEAM_RELAX, seamLoreToBay } from '../../src/world/tamriel/loreSeam.js';
+import { relaxMembrane, SEAM_BAND, SEAM_RELAX, seamLoreToBay, seamProvinces } from '../../src/world/tamriel/loreSeam.js';
 import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
 import { decodeLoreCells } from '../../src/world/tamriel/loreLand.js';
 
@@ -85,6 +85,21 @@ test("lore seam: heights meet the Bay's at its edge and fade to the lore's acros
   assert.ok(heights[0] > 90, `next to the edge ${heights[0]}`);
   assert.equal(heights[heights.length - 1], 20);
   for (let k = 1; k < heights.length; k++) assert.ok(heights[k] <= heights[k - 1], `heights ${heights}`);
+});
+
+test("lore seam: inside the Bay's rectangle a land cell takes its Bay pixel's province, a sea cell none", () => {
+  const { seamed } = seamOf(
+    () => 20,
+    (x, y) => (y < 20 ? 30 : 0),
+  );
+  const provinces = new Uint8Array(seamed.length).fill(7);
+  seamProvinces(provinces, seamed, FRAME, { width: 80, height: 40, provinceAt: (x) => (x < 40 ? 1 : 2) });
+  for (let row = 0; row < FRAME.height; row++)
+    for (let column = 0; column < FRAME.width; column++) {
+      const index = row * FRAME.width + column;
+      const want = outside(column, row) > 0 ? 7 : row - RECT.top >= 10 ? 0 : column - RECT.left < 20 ? 1 : 2;
+      assert.equal(provinces[index], want, `cell ${column},${row}`);
+    }
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
