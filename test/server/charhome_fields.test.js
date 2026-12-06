@@ -505,7 +505,7 @@ const OWN = 600_000;
 /** A held clock without its pace, which the practice pins read (charhome_changes.test.js), and without the proof
  *  book a checkout stamps with the load gifts it owes (homeGifts.js). @param {any} held */
 const bare = (held) => {
-  const { pr: _pr, dx: _dx, pv: _pv, ...clock } = held ?? {};
+  const { pr: _pr, dx: _dx, pv: _pv, cm: _cm, ...clock } = held ?? {};
   return clock;
 };
 
@@ -516,8 +516,8 @@ test('home held clock: a checkout that finds none starts it; it runs while a soc
   const { home, ws, state } = await seat(a);
   assert.deepEqual(
     home.held.heldClock,
-    { ...newHeld(), dx: 1, pr: newPractice(0), pv: { gift: { b: { o: ['wallet', 'binder', 'picks', 'stones', 'book'] } } } },
-    'a checkout that finds none starts it, its pace, the mark of the boot that crossed the deeds, and the gifts a load still owes',
+    { ...newHeld(), dx: 1, pr: newPractice(0), pv: { gift: { b: { o: ['wallet', 'binder', 'picks', 'stones', 'book'] } } }, cm: { m: 'off' } },
+    'a checkout that finds none starts it, its pace, the mark of the boot that crossed the deeds, the gifts a load still owes, and the claims mode its page booted under',
   );
   later(60_000);
   await ck(home, ws, 1, makeup());

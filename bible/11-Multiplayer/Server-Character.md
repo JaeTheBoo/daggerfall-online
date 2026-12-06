@@ -1211,6 +1211,19 @@ the vault files them in `claim_flags` in the same batch that moves the row, by a
 name. On the beta, the stack writes `CLAIMS` into the relay's file when its caller names a value, and a run that
 names none keeps what the file holds (`infra/realm/realm-stack.sh`).
 
+**A session's mode.** A page sets up its claims features once, at its boot, from the mode its `ready` tells
+(`src/scenes/realmHomeHost.js`). So the home judges each session by that mode and never harder
+(`src/net/realm/claimSession.js`). A boot's hello names no change applied (`ca`). It writes the mode into the held
+clock (`cm`), and the save carries it to the vault. A page booted under `off` is judged `off`. A page booted under
+`log` or `on` is judged `on` only while the setting is `on` too, and `log` otherwise. A session with no boot on
+record is judged as the setting says, but `log` where it says `on`.
+
+**When the setting moves.** A setting that moves from a page's boot, other than from `on` down to `log`, leaves the
+page 15 minutes under its boot's mode. Then the home ends the session with `reload` after its next kept checkpoint,
+so nothing is left unsent. A session that sends none in the next 11 minutes is ended at its next frame, and its
+reconnect is refused (`server/src/homeClaimSession.js`). Each end is logged as a `claims:` line. The page's reload
+is a boot, judged under the new mode.
+
 **A proof.** A claim, an arrival or a change of a piece's power may carry the server's proof of it, `pf`, of at
 most 2,048 characters (`src/net/realm/proofBook.js`). Its kind picks its prover (`server/src/homeProofs.js`
 `PROVERS`, one line a kind), which the home asks of every claim, arrival or change of that kind, proved or not.

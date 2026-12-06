@@ -371,7 +371,7 @@
   {
     "name": "STSEAT-4-the-seat-unread",
     "file": "server/src/characterHome.js",
-    "old": "        if (homeKind(m.k)) r = stationSeatAnswer(r, m.k, m.a, h.owned?.rooms ?? [], claimModeNow(this.env), h.id);\n",
+    "old": "        if (homeKind(m.k)) r = stationSeatAnswer(r, m.k, m.a, h.owned?.rooms ?? [], sessionClaimMode(this), h.id);\n",
     "new": "",
     "tests": [
       "test/server/charhome_stationseat.test.js"
