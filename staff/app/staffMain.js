@@ -21,6 +21,7 @@ import { arena2Button } from './arena2Pick.js';
 import { createMetricsOffTab } from './metricsOff.js';
 import { wireHints } from './hints.js';
 import { wireFolds } from './folds.js';
+import { createSignInAgain, handBack, SIGN_IN_AGAIN_WORDS } from './signInAgain.js';
 
 /** The tabs, in order. A tab is a name, a maker and the grant that shows it, which is its own key; another staff tool
  *  is one more row here and one more grant in src/net/staffGrants.js. */
@@ -79,6 +80,20 @@ async function boot() {
   let refused = '';
   if (back) {
     globalThis.history.replaceState(null, '', `${globalThis.location.pathname}${globalThis.location.search}`);
+    // a sign-in window another tab opened hands the pass to that tab, which holds its verifier, and closes. A window
+    // that knows its opener asks first even where it holds a copy of the opener's sign-in, so the session lands there
+    const openedBySomeone = (() => {
+      try {
+        return !!globalThis.opener;
+      } catch {
+        return false;
+      }
+    })();
+    if ((openedBySomeone || !staff.pendingFor(back.state)) && (await handBack(back))) {
+      fill(root, h('p', { class: 'gate-line', role: 'status', text: SIGN_IN_AGAIN_WORDS.closing }));
+      globalThis.close();
+      return;
+    }
     const collected = await staff.collect(back);
     if (!collected.ok) refused = collected.error ?? 'error';
   }
@@ -89,7 +104,29 @@ async function boot() {
   // Discord's word on the role renewed while the page is open, so no request waits on Discord and no sign-in is asked
   if (!data.mock()) staff.keepRenewed();
   let live = null;
+  let shownKey = '';
+  /** Whether the page is drawn: from then on a lapsed session asks for a sign-in on the red bar, not in place of the page. */
+  let drawn = false;
+  const made = new Map();
+  /** After a sign-in on the red bar: each tab that gave way to a sign-in line is made again, and the one shown reads again. */
+  const resume = () => {
+    for (const [key, tab] of made) {
+      if (tab.el.querySelector('.gate-line')) {
+        tab.stop?.();
+        made.delete(key);
+      }
+    }
+    const remade = !made.has(shownKey);
+    select(shownKey);
+    if (!remade) live?.refresh?.();
+    toaster.show(SIGN_IN_AGAIN_WORDS.done);
+  };
+  const signInAgain = createSignInAgain({ staff, onSignedIn: () => resume() });
   const shut = (gate) => {
+    if (drawn && gate === 'signin') {
+      signInAgain.show();
+      return;
+    }
     live?.stop?.();
     live = null;
     fill(root, gateLine(gate, staff));
@@ -125,10 +162,10 @@ async function boot() {
   };
   const view = h('main');
   const toaster = createToaster();
-  const made = new Map();
   const buttons = new Map();
   function select(key) {
     const tab = tabs.find((t) => t.key === key) ?? tabs[0];
+    shownKey = tab.key;
     live?.stop?.();
     if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, staff, onGate: shut, setStatus, toast: toaster.show, openTab: select }));
     live = made.get(tab.key);
@@ -153,7 +190,10 @@ async function boot() {
     ),
     view,
     toaster.el,
+    signInAgain.el,
   );
+  drawn = true;
+  staff.onLapse(() => signInAgain.show());
   wireHints(root);
   wireFolds(root, { storage });
   // with no metrics kept, the page opens on the next tab; the Metrics tab still says why

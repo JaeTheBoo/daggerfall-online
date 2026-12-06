@@ -280,6 +280,19 @@ is no Admin and holds no position, and any session on a `game-door:` key row.
 it. A request the service answers `staff-session` forgets it, and the page asks the member to sign in again. Sign out
 of staff ends the session at the service.
 
+**Signing in again without leaving** (`staff/app/signInAgain.js`). The door tells the page when the session lapses
+(`onLapse`): an answer of `staff-session` or `discord-again` (`LAPSE_ERRORS`), or a session past its 8 hours, at a
+request or at the renewal. Signing out on purpose is no lapse. A red bar then stands at the top of the page, and its
+Refresh opens Discord's sign-in in a small window (`begin` with `goTo`). The tab keeps the state and verifier, as
+for a sign-in in the page. The Metrics read takes `discord-again` as a sign-in too (`data.js` `gateOf`).
+
+**The window hands its pass back.** Discord sends the window to the staff page with its pass. That window began no
+sign-in of its own (`pendingFor`), so it posts the pass on the `dfo-staff-sign-in` channel, which only this site's
+tabs hear (`handBack`). The tab that began the sign-in says it took it (`hearBack`), trades it for a new session and
+puts the bar away. Each tab that had given way to a sign-in line is made again, and the one shown reads again. The
+page keeps its place and every word typed in it. With no taker within `HAND_BACK_WAIT_MS` (1.5 s), the window
+finishes the sign-in itself, as a sign-in in the page does. A browser that blocks the window is told to allow it.
+
 ## Staff positions
 
 **What a position is.** A Discord role the config names as one (`DISCORD_STAFF_ROLES`, `position:roleId` pairs). It
@@ -442,11 +455,12 @@ Hold, Release and Revoke, and the gold and silver acts, and `staffaurum.test.js`
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
 holds the map's reads, its lines and its names, and `arena2pick.test.js` the chosen files. The mutant records are
 `tools/mutants/staff-discord-door.json` and
-`tools/mutants/staff-characters.json` and `tools/mutants/staff-settings.json`.
+`tools/mutants/staff-characters.json`, `tools/mutants/staff-settings.json` and `tools/mutants/staff-sign-in-again.json`.
 
 `staffpositions.test.js` holds the positions: their table, the door, the grant gate, the cut record and a role
 taken away, and `staffpositions_page.test.js` the page's side. `staffportal.test.js` holds the per-act Discord check,
 the audit log's Admin door, the town naming and the Settlements doors; `boardplace_client.test.js` the game's naming and the pink staff line. The page's tabs are held by
 `staffmoderation_page.test.js`, `staffreports_page.test.js`, `staffaudit_page.test.js`,
 `staffsettlements_page.test.js` and `staffitem_page.test.js`. `staffcards_page.test.js` holds the folds, where a hint stands and
-the Metrics tab with no metrics; `staffchat_page.test.js` the chat box's Enter and kept place.
+the Metrics tab with no metrics; `staffchat_page.test.js` the chat box's Enter and kept place; `staffsignin_page.test.js`
+signing in again without leaving the page.
