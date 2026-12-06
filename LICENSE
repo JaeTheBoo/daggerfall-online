@@ -116,6 +116,16 @@ SOFTWARE.
 
 ----------------------------------------------------------------------
 
+All Tamriel Heightmap
+
+The map of Tamriel past the Iliac Bay was built with the help of Transbot9's
+All Tamriel Heightmap (https://www.nexusmods.com/skyrim/mods/52675). The land's
+coasts and heights are derived from it. The heightmap and the work in it are
+Transbot9's, and the credit for it is Transbot9's. The heightmap itself is not
+in this repository; only data derived from it is.
+
+----------------------------------------------------------------------
+
 The Elder Scrolls II: Daggerfall is the property of Bethesda Softworks. This
 port contains none of its data; the game's files are supplied by the player
 at runtime and never enter this repository. The same holds for The Elder
