@@ -192,6 +192,25 @@ GitHub's notes included, reaches the page as text.
   a saved folder that is not whole, the launcher opens instead.
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
 
+### Private servers
+
+From the launcher's Private server screen a player hosts a game for 2 to 10 friends on their own PC, or joins a
+friend's. `app/lib/privateHost.mjs` runs the game's own relay, bundled by `scripts/privateRelay.mjs`, in Cloudflare's
+local runtime, and keeps the world under userData. While a private server is on, `dagger://` serves the release that
+`app/lib/hostingPin.cjs` names, so every player runs the same game.
+
+- **The front** listens on port 7777 on every address. It mints sign-in tokens with the host's own key
+  (`/private/token`), answers `/private/info`, and pipes each WebSocket to the relay. It counts a player per address
+  and refuses a new one past the cap.
+- **The join code** is new each time a server starts: eight letters, with no 0, O, 1 or I. The front answers nothing
+  without it. A loopback caller is held to it too, because a tunnel's agent reaches the front from 127.0.0.1. The
+  host's launcher shows the code beside the host's addresses.
+- **The bridge.** Every game, the host's own included, reaches the front through a bridge on 127.0.0.1
+  (`startBridge`). It adds the join code to each request and socket. It answers the game page's origin alone
+  (`dagger://game`, or the dev server's), so a website the player has open cannot use it.
+- **Joining.** The player types the address and the code. The shell starts a bridge and asks `/private/info` through
+  it. No answer, a wrong code and a full server each get their own message.
+
 ### Game files
 
 Every folder, saved or picked, must hold `REQUIRED_ARENA2` (`app/lib/arena2Detect.cjs`), the same seven files
@@ -295,6 +314,7 @@ nobody who began it.
 - `Lattymoy/daggerfall-js-source` keeps the release that moves old copies to the new host as its newest.
 - The main app takes no update its release's signed statement does not vouch for. A release key's private half never
   enters the repository, and only the `sign` job holds `main` (the owner).
+- A private server answers nothing without its join code, and a bridge answers the game page alone (the owner).
 
 ## Daggerfall Unity
 
@@ -321,6 +341,8 @@ nobody who began it.
   `test/tooling/da13_gamechannel.test.js` - updating
 - `test/tooling/da10_launcher.test.js`, `test/tooling/da12_directplay.test.js`, `test/tooling/da9_arena2detect.test.js`
   - the launcher, `--play`, detection
+- `app/lib/privateHost.mjs`, `test/net/private_host.test.js`, `tools/mutants/joincode.json`,
+  `tools/privateHostProbe.mjs` - private servers
 - `test/tooling/gpubackend.test.js`, `test/tooling/shaderease_cacheturn.test.js`, `test/tooling/boot_hidden.test.js`,
   `test/render/gputrail.test.js` - graphics and boot
 - `app/lib/realm.cjs`, `app/lib/realmGame.cjs`, `app/lib/realmSignIn.cjs`, `app/launcher/ptr.html`,

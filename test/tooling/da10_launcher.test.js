@@ -274,7 +274,8 @@ test('DA10: the page - the news, the card, the options, the bar and PLAY; every 
   assert.match(html, /<button id="play" class="play" type="button" data-act="play" disabled>Play<\/button>/, 'Play starts held - the first view frees it');
   const js = rd('app/launcher/launcher.js');
   assert.match(js, /\$\('update-check'\)\.addEventListener\('change', \(e\) => bridge\.act\('set-update-check', e\.target\.checked\)\);/);
-  assert.match(js, /if \(act && !act\.disabled\) bridge\.act\(act\.dataset\.act, act\.dataset\.act === 'private-join' \? \$\('private-address'\)\.value : undefined\);/, 'a held Play sends nothing');
+  assert.match(js, /if \(act && !act\.disabled\) bridge\.act\(act\.dataset\.act, act\.dataset\.act === 'private-join' \? joinAsks\(\) : undefined\);/, 'a held Play sends nothing');
+  assert.match(js, /const joinAsks = \(\) => \(\{ address: \$\('private-address'\)\.value, code: \$\('private-code'\)\.value \}\);/, 'Join sends the code typed beside the address');
   assert.match(js, /if \(Object\.hasOwn\(BADGE, note\.badge\)\) head\.append\(el\('span', `badge \$\{note\.badge\}`, BADGE\[note\.badge\]\)\);/, 'a mark is one of two words, never the shell\'s string');
   assert.match(js, /play\.disabled = !v\.play\.enabled;/);
 });

@@ -610,11 +610,13 @@ function graphicsView(s) {
 }
 
 /** The Private server option. Chosen before Play: the game reads it as it boots, and a local character
- *  loaded then plays online on that server. `addresses` are this PC's own, for the host to give their friends. */
+ *  loaded then plays online on that server. `addresses` are this PC's own and `code` the server's join code, for the
+ *  host to give their friends. */
 function privateView(s) {
   const p = s.priv ?? { status: 'off' };
   const busy = p.status === 'starting' || p.status === 'joining';
-  const note = p.status === 'hosting' ? `Hosting on port ${p.port} - ${p.players ?? 0} of ${p.max} players. Friends join at ${(p.addresses ?? []).map((a) => `${a}:${p.port}`).join(' or ') || `this PC's address, port ${p.port}`}.`
+  const where = (p.addresses ?? []).map((a) => `${a}:${p.port}`).join(' or ') || `this PC's address, port ${p.port}`;
+  const note = p.status === 'hosting' ? `Hosting on port ${p.port} - ${p.players ?? 0} of ${p.max} players. Friends join at ${where} with the join code ${p.code}.`
     : p.status === 'joined' ? `Joined ${p.address}. Load a character in the game to play on it.`
       : p.status === 'starting' ? 'Starting the server...'
         : p.status === 'joining' ? `Reaching ${p.address}...`

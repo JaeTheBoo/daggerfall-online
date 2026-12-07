@@ -2237,6 +2237,12 @@ function lanAddresses() {
   return Object.values(require('node:os').networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n.address);
 }
 const privateTell = (p) => launcherDispatch({ type: 'private', priv: p });
+/** The game page's origin, the one alone a private server's bridge answers: dagger://game, or the dev server's. */
+function gameOrigin() {
+  const devUrl = process.env.DAGGER_DEV_URL;
+  try { if (devUrl) return new URL(devUrl).origin; } catch { /* not an address: the app's own game */ }
+  return 'dagger://game';
+}
 async function privateStop() {
   const p = priv;
   priv = null;
@@ -2259,18 +2265,22 @@ async function privateAct(action, arg) {
       // the runtime's binary cannot run from inside app.asar: electron-builder unpacks it (asarUnpack), and miniflare is told where
       if (app.isPackaged) process.env.MINIFLARE_WORKERD_PATH ??= require('workerd').default.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
       const { Miniflare, supportedCompatibilityDate } = await import('miniflare');
-      const h = await host.startHost({ dir: path.join(app.getPath('userData'), 'Private server'), relayScript, Miniflare, compatibilityDate: supportedCompatibilityDate });
-      const tell = () => privateTell({ status: 'hosting', port: h.port, max: h.max, players: h.players(), addresses: lanAddresses() });
+      const h = await host.startHost({ dir: path.join(app.getPath('userData'), 'Private server'), relayScript, Miniflare, compatibilityDate: supportedCompatibilityDate, origin: gameOrigin() });
+      const tell = () => privateTell({ status: 'hosting', port: h.port, code: h.code, max: h.max, players: h.players(), addresses: lanAddresses() });
       priv = { url: h.url, stop: h.stop, timer: setInterval(tell, 5000) };
       tell();
     } else {
-      const where = host.parseAddress(arg);
+      const typed = arg && typeof arg === 'object' ? arg : {};
+      const where = host.parseAddress(typed.address);
       if (!where) { privateTell({ status: 'failed', error: 'Type the address your friend gave you, like 192.168.1.20:7777.' }); return; }
+      const code = host.normalJoinCode(typed.code);
+      if (!code) { privateTell({ status: 'failed', error: 'Type the join code your friend gave you, like K7QM-R3XP.' }); return; }
       const address = `${where.host}:${where.port}`;
       privateTell({ status: 'joining', address });
-      const b = await host.startBridge(where);
+      const b = await host.startBridge({ ...where, code, origin: gameOrigin() });
       const info = await host.probe(b.url);
       if (!info) { await b.stop(); privateTell({ status: 'failed', error: `No private server answered at ${address}. Check the address, and that your friend is hosting.` }); return; }
+      if (info.error === 'code') { await b.stop(); privateTell({ status: 'failed', error: 'That join code is not right. Ask your friend for the code their launcher shows.' }); return; }
       if (info.players >= info.max) { await b.stop(); privateTell({ status: 'failed', error: `${address} is full (${info.max} players).` }); return; }
       priv = { url: b.url, stop: b.stop, timer: null };
       privateTell({ status: 'joined', address });
