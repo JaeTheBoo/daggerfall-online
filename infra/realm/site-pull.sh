@@ -663,6 +663,8 @@ site_token() {
   case "$SITE_STATUS" in
     200) ;;
     401) site_token_refused "GitHub refused the new token" ;;
+    # GitHub answers 404 for a repository the token cannot see, such as with a token made for another repository.
+    404) site_token_refused "GitHub cannot see dfo-website with the new token (404)" ;;
     *) site_fail "GitHub answered $SITE_STATUS: the token is stored but not proven" ;;
   esac
   [ "$(jq -r '.full_name // "" | ascii_downcase' "$SITE_WORK/reply")" = "${SITE_REPOSITORY,,}" ] ||
@@ -736,10 +738,17 @@ EOF
 
 site_git_new_enough() { [[ $1 =~ ([0-9]+)\.([0-9]+) ]] && [ $((BASH_REMATCH[1] * 1000 + BASH_REMATCH[2])) -ge 2038 ]; }
 
-# The pull's user must not reach the realm's checkout or the backup's settings, and must have what a round runs.
+# The pull's user must not reach the realm's secrets or the backup's settings, and must have what a round runs. It
+# runs after realm.sh, which names the realm's folder.
 site_self_check() {
   local version
-  if sudo -u "$SITE_USER" ls /srv/dfo > /dev/null 2>&1; then site_fail "$SITE_USER can list /srv/dfo: set it back to mode 750"; fi
+  [ -n "${REALM_DIR:-}" ] || site_fail "realm.sh names no folder for the realm"
+  [ -d "$REALM_DIR/secrets" ] || site_fail "no $REALM_DIR/secrets to check: set up the realm's stack first"
+  # Deploys keep /srv/dfo at mode 755, and systemd shuts the rounds out of it whatever its mode, so this checks the
+  # secrets themselves. Entering the folder is all a read of a file in it needs, so that is what is tried.
+  if sudo -u "$SITE_USER" test -x "$REALM_DIR/secrets"; then
+    site_fail "$SITE_USER can enter $REALM_DIR/secrets: set it back to mode 700"
+  fi
   if [ -f /etc/dfo-backup/client.env ] && sudo -u "$SITE_USER" cat /etc/dfo-backup/client.env > /dev/null 2>&1; then
     site_fail "$SITE_USER can read /etc/dfo-backup/client.env"
   fi

@@ -133,8 +133,8 @@ while [ "$1" = -u ] || [ "$1" = -H ]; do
   if [ "$1" = -u ]; then shift; fi
   shift
 done
-# This box cannot become dfo-site, so the test says whether dfo-site can list a folder, and which commands it lacks.
-if [ "$1" = ls ]; then [ "$SUDO_LISTS" = 1 ]; exit; fi
+# This box cannot become dfo-site, so the test says which folders dfo-site can enter, and which commands it lacks.
+if [ "$1" = test ] && [ "$2" = -x ]; then case " $SUDO_ENTERS " in *" $3 "*) exit 0 ;; esac; exit 1; fi
 case " $SUDO_LACKS " in *" $1 "*) echo "sudo: $1: command not found" >&2; exit 1 ;; esac
 exec "$@"
 `,
@@ -190,7 +190,7 @@ const standInEnv = (box) => ({
   GIT_REFUSED: '0',
   GIT_CUT_SHORT: '',
   GIT_VERSION_SAID: '',
-  SUDO_LISTS: '0',
+  SUDO_ENTERS: '',
   SUDO_LACKS: '',
   ENABLE_FAILS: '',
   DF_FAILS: '',
@@ -473,13 +473,26 @@ test("install and each deploy write the realm's names, its folder, the command a
   });
 });
 
-test("the self-check stops install where dfo-site can list the realm's folder, or lacks git 2.38, jq, curl or iconv", { skip }, () => {
+test("the self-check's stand-in holds the modes the realm's stack sets: /srv/dfo open to all, the secrets to dfo alone", () => {
+  const stack = read('infra/realm/realm-stack.sh').split('\n').map((line) => line.trim());
+  assert.ok(stack.includes('install -d -m 755 /srv/dfo'), 'the self-check must pass the /srv/dfo every deploy leaves at mode 755');
+  assert.ok(stack.includes('chmod 700 "$REALM_DIR/secrets"'), 'and its stand-in takes the secrets as mode 700, as the stack makes them');
+});
+
+test("the self-check stops install where the realm names no folder, has no secrets yet, or lets dfo-site enter them, or where dfo-site lacks git 2.38, jq, curl or iconv, and passes a /srv/dfo that deploys keep open (mutants: the self-check on the wrong folder; the secrets left unchecked; missing secrets taken as shut; no realm folder taken as one)", { skip }, () => {
   onSite((site) => {
-    const check = (env = {}) => spawnSync('bash', ['-c', '. "$1"; site_self_check', 'bash', `${site.box}/site-pull.sh`], { encoding: 'utf8', env: { ...process.env, ...standInEnv(site.box), ...env } });
+    const realm = `${site.box}/srv/dfo/beta`;
+    const secrets = `${realm}/secrets`;
+    mkdirSync(secrets, { recursive: true });
+    const check = (env = {}) => spawnSync('bash', ['-c', '. "$1"; site_self_check', 'bash', `${site.box}/site-pull.sh`], { encoding: 'utf8', env: { ...process.env, ...standInEnv(site.box), REALM_DIR: realm, ...env } });
     const fine = check();
     assert.equal(fine.status, 0, fine.stderr);
+    const open = check({ SUDO_ENTERS: `${site.box}/srv/dfo ${realm}` });
+    assert.equal(open.status, 0, `a /srv/dfo of mode 755, as every deploy leaves it, with its secrets shut: ${open.stderr}`);
     for (const [why, env, said] of [
-      ['a folder dfo-site can list', { SUDO_LISTS: '1' }, 'dfo-site can list /srv/dfo: set it back to mode 750'],
+      ['no realm folder', { REALM_DIR: '' }, 'realm.sh names no folder for the realm'],
+      ['no secrets yet', { REALM_DIR: `${site.box}/srv/dfo/live` }, `no ${site.box}/srv/dfo/live/secrets to check: set up the realm's stack first`],
+      ['secrets dfo-site can enter', { SUDO_ENTERS: `${site.box}/srv/dfo ${realm} ${secrets}` }, `dfo-site can enter ${secrets}: set it back to mode 700`],
       ['no git', { SUDO_LACKS: 'git' }, 'a round needs git 2.38 or later for merge-tree --write-tree; this box has no git'],
       ['an old git', { GIT_VERSION_SAID: 'git version 2.37.1' }, 'a round needs git 2.38 or later for merge-tree --write-tree; this box has git version 2.37.1'],
       ['no jq', { SUDO_LACKS: 'jq' }, 'a round needs jq'],
@@ -495,7 +508,7 @@ test("the self-check stops install where dfo-site can list the realm's folder, o
 
 // ── THE TOKEN ───────────────────────────────────────────────────────
 
-test('the token is kept for root and dfo-site alone, never stands on a command line, and is proven against the API and through git; a token refused outright leaves the old one in place, and one GitHub gives no clear answer on stays stored (mutants: a refused token replaces the old; an unreachable git taken for a refusal)', { skip }, () => {
+test('the token is kept for root and dfo-site alone, never stands on a command line, and is proven against the API and through git; a token refused outright leaves the old one in place, and one GitHub gives no clear answer on stays stored (mutants: a refused token replaces the old; an unreachable git taken for a refusal; a token that cannot see the repository kept)', { skip }, () => {
   onSite((site) => {
     const { box } = site;
     site.push(site.commit(FIRST));
@@ -523,6 +536,7 @@ test('the token is kept for root and dfo-site alone, never stands on a command l
     const ours = answer('^$', { full_name: constant('SITE_REPOSITORY') });
     for (const [why, routes, env, said] of [
       ['a revoked token', [answer('^$', { message: 'Bad credentials' }, { status: 401 })], {}, 'GitHub refused the new token'],
+      ['a token that cannot see the repository', [answer('^$', { message: 'Not Found' }, { status: 404 })], {}, 'GitHub cannot see dfo-website with the new token (404)'],
       ['a token for another repository', [answer('^$', { full_name: 'someone/else' })], {}, `the new token reads another repository than ${constant('SITE_REPOSITORY')}`],
       ['a token git refuses', [ours], { GIT_REFUSED: '1' }, 'git refused the new token, read as dfo-site'],
     ]) {
@@ -575,7 +589,8 @@ test('setup: on a fresh box one command installs the pull, stores the token, ser
     assert.equal(script.split(from).length, 2, `site-pull.sh holds ${JSON.stringify(from)} once`);
     writeFileSync(`${box}/site-pull.sh`, script.replace(from, `  APP=${box}/app\n`));
     mkdirSync(`${box}/app/infra/realm`, { recursive: true });
-    writeFileSync(`${box}/app/infra/realm/realm.sh`, `REALM=beta\nREALM_SITE=${box}/www\nREALM_WWW=${box}/game\n`);
+    writeFileSync(`${box}/app/infra/realm/realm.sh`, `REALM=beta\nREALM_DIR=${box}/realm\nREALM_SITE=${box}/www\nREALM_WWW=${box}/game\n`);
+    mkdirSync(`${box}/realm/secrets`, { recursive: true });
     for (const file of ['etc/token', 'etc/site.env']) rmSync(`${box}/${file}`);
     rmSync(`${box}/www`, { recursive: true });
     const first = site.commit(FIRST);

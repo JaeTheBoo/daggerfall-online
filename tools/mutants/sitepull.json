@@ -559,5 +559,55 @@
       "test/tooling/sitepull.test.js"
     ],
     "note": "A pull request head git's checks refuse would be waited on round after round instead of refused."
+  },
+  {
+    "name": "SITE-PULL-a-token-that-cannot-see-the-repository-kept",
+    "file": "infra/realm/site-pull.sh",
+    "old": "404) site_token_refused \"GitHub cannot see dfo-website with the new token (404)\" ;;",
+    "new": "404) site_fail \"GitHub answered 404: the token is stored but not proven\" ;;",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A token made for another repository would replace a working one."
+  },
+  {
+    "name": "SITE-PULL-the-self-check-on-the-wrong-folder",
+    "file": "infra/realm/site-pull.sh",
+    "old": "test -x \"$REALM_DIR/secrets\"",
+    "new": "test -x \"${REALM_DIR%/*}\"",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "Checking /srv/dfo instead, setup would stop on every box, since deploys keep /srv/dfo at mode 755."
+  },
+  {
+    "name": "SITE-PULL-the-secrets-left-unchecked",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if sudo -u \"$SITE_USER\" test -x \"$REALM_DIR/secrets\"; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "install would pass a box where dfo-site can enter the realm's secrets and read them."
+  },
+  {
+    "name": "SITE-PULL-missing-secrets-taken-as-shut",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ -d \"$REALM_DIR/secrets\" ] || site_fail \"no $REALM_DIR/secrets to check: set up the realm's stack first\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A folder that is not there would pass the check, which then proves nothing."
+  },
+  {
+    "name": "SITE-PULL-no-realm-folder-taken-as-one",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ -n \"${REALM_DIR:-}\" ] || site_fail \"realm.sh names no folder for the realm\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "With no realm folder named, the check would look for /secrets and say so, not what is wrong."
   }
 ]

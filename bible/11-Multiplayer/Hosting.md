@@ -63,13 +63,14 @@ the page can only narrow what the box allows. A release swaps the folder and nev
 names the commit served and its build digest, the sha256 of the sums list dfo-website's build writes. A new address
 on the site needs a change to `realm-page.sh` first.
 
-**The website's gate.** The unit `dfo-site-pull` runs every five minutes as `dfo-site`, a user that cannot open
-`/srv/dfo`, with a read-only token for dfo-website. It swaps a new commit in only when GitHub shows that every
-first-parent commit since the installed one merged one pull request with nothing added. A person who neither opened
-it nor committed to it must have approved its final head before the merge, and `ci.yml`'s two `verify` jobs must
-have passed on the new commit. The tree must meet the rules dfo-website's CI holds: layout, names, file types, caps,
-and a page in strict UTF-8 with its one policy tag. A round waits while a game deploy holds the box. A refusal keeps
-the site and fails the unit, which raises `ServiceFailed`, as does an hour of GitHub unanswered or CI unfinished.
+**The website's gate.** The unit `dfo-site-pull` runs every five minutes as `dfo-site`, a user the unit shuts out
+of `/srv/dfo` and that cannot open the realm's secrets, with a read-only token for dfo-website. It swaps a new commit
+in only when GitHub shows that every first-parent commit since the installed one merged one pull request with nothing
+added. A person who neither opened it nor committed to it must have approved its final head before the merge, and
+`ci.yml`'s two `verify` jobs must have passed on the new commit. The tree must meet the rules dfo-website's CI holds:
+layout, names, file types, caps, and a page in strict UTF-8 with its one policy tag. A round waits while a game deploy
+holds the box. A refusal keeps the site and fails the unit, which raises `ServiceFailed`, as does an hour of GitHub
+unanswered or CI unfinished.
 
 **The website by hand.** The owner runs each as root. On a new box, `site-pull.sh setup <commit>` installs the pull,
 stores the token unless one is kept, and serves that commit, following nothing. `on` then follows `main`; on the
