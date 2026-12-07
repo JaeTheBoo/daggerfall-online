@@ -1,0 +1,563 @@
+[
+  {
+    "name": "SITE-PULL-the-chain-not-walked",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ \"$commit\" = \"$installed\" ]; then return 0; fi",
+    "new": "return 0",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-two-pull-requests-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "*) site_refuse \"$commit\" \"GitHub names it the merge of more than one pull request\" ;;",
+    "new": "*) ;;",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-any-merge-time-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "|| site_refuse \"$commit\" \"PR #$number has no merge time\"",
+    "new": "|| true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-another-commit-merged",
+    "file": "infra/realm/site-pull.sh",
+    "old": "3) [ \"${parents[2]}\" = \"$head\" ] ||",
+    "new": "3) true ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-three-parents-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "*) site_refuse \"$commit\" \"it has $((${#parents[@]} - 1)) parents\" ;;",
+    "new": "*) ;;",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-a-merge-with-more-in-it",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ \"${merged_tree%%$'\\n'*}\" != \"$tree\" ]; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-an-approval-of-an-older-head",
+    "file": "infra/realm/site-pull.sh",
+    "old": "select(.commit_id == $head)",
+    "new": "select(true)",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-the-author-approves",
+    "file": "infra/realm/site-pull.sh",
+    "old": "select((.user | login) != \"\" and (.user | login) != $author)",
+    "new": "select((.user | login) != \"\")",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-an-app-approves",
+    "file": "infra/realm/site-pull.sh",
+    "old": "select(.user.type == \"User\")",
+    "new": "select(true)",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-a-committer-approves",
+    "file": "infra/realm/site-pull.sh",
+    "old": "select((.user | login) as $who | any($committers[]; . == $who) | not)",
+    "new": "select(true)",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-a-request-for-changes-ignored",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if any($latest[]; .state == \"CHANGES_REQUESTED\") then \"changes\"",
+    "new": "if false then \"changes\"",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-any-workflow-counted",
+    "file": "infra/realm/site-pull.sh",
+    "old": "select(.path == $path and .head_branch == $branch and .head_sha == $sha)",
+    "new": "select(.head_branch == $branch and .head_sha == $sha)",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-a-running-ci-refused",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if jq -e 'any(.[]; .status != \"completed\")'",
+    "new": "if jq -e 'false'",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-a-refused-token-waited-on",
+    "file": "infra/realm/site-pull.sh",
+    "old": "401) site_stop \"$SITE_REFUSED_TOKEN\" ;;",
+    "new": "401) ;;",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-any-path-characters-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[[ $path =~ $SITE_PATH_PATTERN ]] ||",
+    "new": "true ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-any-mode-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$mode $type\" = \"100644 blob\" ] ||",
+    "new": "true ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-any-path-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[[ $path == public/site/*/* ]] ||",
+    "new": "true ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-any-encoding-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if ! iconv -f UTF-8 -t UTF-8 \"$page\" > /dev/null 2>&1 ||",
+    "new": "if false ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-any-policy-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ \"$(site_count -e \"$tag\" \"$page\")\" != 1 ] ||",
+    "new": "if false ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-the-lock-ignored",
+    "file": "infra/realm/site-pull.sh",
+    "old": "    3) deploy=locked ;;",
+    "new": "    3) deploy=inactive ;;",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-a-running-deploy-ignored",
+    "file": "infra/realm/site-pull.sh",
+    "old": "    inactive | failed) return 0 ;;",
+    "new": "    *) return 0 ;;",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-a-path-listed-twice-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ -z \"$twice\" ] || site_refuse \"$wanted\" \"$twice stands twice in the tree, or as a file and a folder\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-fetch-unchecked",
+    "file": "infra/realm/site-pull.sh",
+    "old": "-c fetch.fsckObjects=true",
+    "new": "-c fetch.fsckObjects=false",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-setup-turns-the-pull-on",
+    "file": "infra/realm/site-pull.sh",
+    "old": "(site_hand at \"$commit\")",
+    "new": "(site_hand on)",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-setup-asks-for-a-stored-token",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ -s \"$SITE_TOKEN\" ]; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-live-follows-rehearsal",
+    "file": "infra/realm/site-pull.sh",
+    "old": "site_stop \"live follows main only, but $SITE_STATE says on rehearsal\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-live-told-to-follow-rehearsal",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ \"$arg\" = rehearsal ] && [ \"$REALM\" = live ]; then site_fail \"live follows main only: nothing changed\"; fi",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-a-damaged-record-held",
+    "file": "infra/realm/site-pull.sh",
+    "old": "site_is_commit \"$arg\" || site_fail \"no $record release is recorded as a full commit id: nothing changed\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-misses-never-fail",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ \"$count\" -ge \"$SITE_MAX_MISSES\" ]; then exit 1; fi",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ]
+  },
+  {
+    "name": "SITE-PULL-an-approval-after-the-merge-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "select(.submitted_at != null and .submitted_at <= $merged)",
+    "new": "select(true)",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "An approval given after the merge would prove a change nobody approved before it shipped."
+  },
+  {
+    "name": "SITE-PULL-a-squash-of-another-head-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$kept\" = \"$head\" ] ||",
+    "new": "true ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A squash would be checked against a head the box never saw GitHub keep for that pull request."
+  },
+  {
+    "name": "SITE-PULL-a-pull-request-into-another-branch-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": ".base.ref == $branch and ",
+    "new": "",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A merge into a feature branch would prove a commit on main."
+  },
+  {
+    "name": "SITE-PULL-a-pull-request-merged-as-another-commit-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": " and .merge_commit_sha == $commit",
+    "new": "",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A pull request that merged as another commit would prove this one."
+  },
+  {
+    "name": "SITE-PULL-a-failed-job-counted-as-passed",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[.jobs[]? | select(.status == \"completed\" and .conclusion == \"success\")",
+    "new": "[.jobs[]? | select(.status == \"completed\")",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A verify job that finished and failed would count as passed, so a green run with failed jobs would pass CI."
+  },
+  {
+    "name": "SITE-PULL-one-job-enough",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if all($names[];",
+    "new": "if any($names[];",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "One verify job passed would be enough, whatever the other did."
+  },
+  {
+    "name": "SITE-PULL-a-missing-job-called-a-failure",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ -n \"$lacking\" ]; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A green run without a verify job would read as CI failed, and hide that ci.yml lost a job."
+  },
+  {
+    "name": "SITE-PULL-no-ci-run-waited-on-forever",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ $(($(date +%s) - ${first#* })) -ge \"$SITE_CI_WAIT_SECONDS\" ]; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A commit CI never ran on would wait round after round, never refused."
+  },
+  {
+    "name": "SITE-PULL-a-commit-on-no-followed-branch-served",
+    "file": "infra/realm/site-pull.sh",
+    "old": "site_refuse \"$wanted\" \"it is on no branch the pull follows, and is not the served release or the one before it\"",
+    "new": "return 0",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "at would serve a commit no followed branch holds, once the mirror holds its objects."
+  },
+  {
+    "name": "SITE-PULL-a-byte-order-mark-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$(head -c 3 \"$page\" | od -An -tx1 | tr -d ' \\n')\" = efbbbf ]",
+    "new": "false",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A page with a byte order mark would be served, though dfo-website's CI refuses it."
+  },
+  {
+    "name": "SITE-PULL-a-control-character-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$(tr -cd '\\000-\\010\\013\\014\\016-\\037\\177' < \"$page\" | wc -c)\" != 0 ]",
+    "new": "false",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A page with a control character would be served."
+  },
+  {
+    "name": "SITE-PULL-a-second-range-control-character-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "grep -aq $'\\xc2[\\x80-\\x9f]' \"$page\"",
+    "new": "false",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A page with a control character from U+0080 to U+009F would be served."
+  },
+  {
+    "name": "SITE-PULL-a-second-policy-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$(site_count -i -e content-security-policy \"$page\")\" != 1 ]",
+    "new": "false",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A page naming content-security-policy outside its one tag would be served."
+  },
+  {
+    "name": "SITE-PULL-another-http-equiv-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$(site_count -i -e http-equiv \"$page\")\" != 1 ]",
+    "new": "false",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A refresh beside the policy tag would be served, and could send / elsewhere."
+  },
+  {
+    "name": "SITE-PULL-names-that-differ-by-case-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ -z \"$collided\" ] || site_refuse \"$wanted\" \"two names differ only by case: $collided\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "Two names that differ only by case would be served, though dfo-website's CI refuses them."
+  },
+  {
+    "name": "SITE-PULL-a-file-over-the-cap-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$size\" -le \"$SITE_MAX_FILE_BYTES\" ] ||",
+    "new": "true ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A file over 256 KiB would be served."
+  },
+  {
+    "name": "SITE-PULL-too-many-files-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$count\" -le \"$SITE_MAX_FILES\" ] ||",
+    "new": "true ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A tree of more than 64 files would be served."
+  },
+  {
+    "name": "SITE-PULL-too-many-bytes-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "[ \"$total\" -le \"$SITE_MAX_TOTAL_BYTES\" ] ||",
+    "new": "true ||",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A tree of more than 4 MiB would be served."
+  },
+  {
+    "name": "SITE-PULL-a-second-page-of-answers-taken",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if grep -qiE '^link:.*rel=\"next\"' \"$SITE_WORK/head\"; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "The box would decide on the first page of a list, and miss a request for changes on the next."
+  },
+  {
+    "name": "SITE-PULL-the-page-answered-without-a-release",
+    "file": "infra/realm/realm-page.sh",
+    "old": "\t\tpath / /index.html\n\t\tfile {\n\t\t\troot $REALM_SITE/served\n\t\t\ttry_files /index.html\n\t\t}\n",
+    "new": "\t\tpath / /index.html\n",
+    "tests": [
+      "test/tooling/realmpage_onebox.test.js"
+    ],
+    "note": "/ would go to the website's folder with no release in it, where the game's page should answer."
+  },
+  {
+    "name": "SITE-PULL-a-site-path-answered-without-its-file",
+    "file": "infra/realm/realm-page.sh",
+    "old": "\t\tpath /site/*\n\t\tfile {\n\t\t\troot $REALM_SITE/served\n\t\t\ttry_files {path}\n\t\t}\n",
+    "new": "\t\tpath /site/*\n",
+    "tests": [
+      "test/tooling/realmpage_onebox.test.js"
+    ],
+    "note": "A /site/ path with no file behind it would never reach the game's own handle."
+  },
+  {
+    "name": "SITE-PULL-a-partial-listing-served",
+    "file": "infra/realm/site-pull.sh",
+    "old": "site_stop \"git could not list the tree of $wanted\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A tree git listed only in part would pass the checks as a smaller tree and be served."
+  },
+  {
+    "name": "SITE-PULL-a-partial-walk-read",
+    "file": "infra/realm/site-pull.sh",
+    "old": "site_stop \"git could not walk the first parents of $wanted\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "Pins the stop and its words, not safety: a walk cut short is refused either way, but as a rewrite, which misleads."
+  },
+  {
+    "name": "SITE-PULL-a-failed-df-left-undecided",
+    "file": "infra/realm/site-pull.sh",
+    "old": "| tr -d ' ') || free=",
+    "new": "| tr -d ' ')",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A df that fails would end the round with nothing decided."
+  },
+  {
+    "name": "SITE-PULL-hold-serves-again-after-off",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ \"$said\" = hold ] && [ ! -d \"$REALM_SITE/served\" ]; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "hold after off would serve again, without a word, the release off took down."
+  },
+  {
+    "name": "SITE-PULL-status-names-a-release-off-took-down",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ -d \"$REALM_SITE/served\" ]; then\n    site_say \"serves: ",
+    "new": "if true; then\n    site_say \"serves: ",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "status would name a release as served while / is the game's page."
+  },
+  {
+    "name": "SITE-PULL-an-old-decision-shown-as-new",
+    "file": "infra/realm/site-pull.sh",
+    "old": "if [ \"$(site_decision_stamp)\" = \"$before\" ]; then",
+    "new": "if false; then",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A round that died would show the last round's decision as its own."
+  },
+  {
+    "name": "SITE-PULL-a-refused-token-replaces-the-old",
+    "file": "infra/realm/site-pull.sh",
+    "old": "mv \"$SITE_TOKEN.old\" \"$SITE_TOKEN\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A bad token would take the place of a good one, and every round after it would fail."
+  },
+  {
+    "name": "SITE-PULL-an-unreachable-git-taken-for-a-refusal",
+    "file": "infra/realm/site-pull.sh",
+    "old": "site_fail \"git did not answer as $SITE_USER: the token is stored but not proven\"",
+    "new": "site_token_refused \"git refused the new token, read as $SITE_USER\"",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A network failure after the API took the new token would throw it away and put the old one back."
+  },
+  {
+    "name": "SITE-PULL-a-malformed-pull-request-head-waited-on",
+    "file": "infra/realm/site-pull.sh",
+    "old": "site_git_failed \"$said\" \"$commit\" \"PR #$number's head\"",
+    "new": "true",
+    "tests": [
+      "test/tooling/sitepull.test.js"
+    ],
+    "note": "A pull request head git's checks refuse would be waited on round after round instead of refused."
+  }
+]

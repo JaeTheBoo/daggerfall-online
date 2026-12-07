@@ -53,6 +53,7 @@ export function realmShellLines(realm) {
     `REALM_CONFIG=wrangler.${realm}.toml`,
     `REALM_WWW=/var/www/dfo-${realm}`,
     `REALM_CLIENT=/var/www/dfo-${realm}-client`,
+    `REALM_SITE=/var/www/dfo-${realm}-site`,
     `REALM_GRANT_AUDIENCE=${realm}`,
     `PAGE_HOST=${hosts.page}`,
     `PAGE_ALIASES="${hosts.pageAliases.join(' ')}"`,

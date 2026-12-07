@@ -159,7 +159,26 @@ test("the staff page stands on its own site, with a policy that runs only its ow
   assert.ok(staffSite.includes('\t@served path /staff/index.html /staff/realm.js /assets/* /art/daggerfall-enemy-expansion/* /art/daggerfall-enemy-expansion-repainted/*\n\thandle @served {\n'),
     "the staff page, the build's shared files and the Enemy Expansion art its Bestiary draws");
   assert.ok(staffSite.includes('\thandle {\n\t\trespond 404\n'), 'and nothing else of the game');
-  assert.equal(site.slice(0, site.indexOf('$STAFF_SITE {\n')).includes('Content-Security-Policy'), false, "the game's own site is untouched");
+  const ownStart = site.indexOf('\thandle {\n');
+  const ownHandle = site.slice(ownStart, site.indexOf('\n\t}\n', ownStart));
+  assert.ok(ownHandle.startsWith('\thandle {\n\t\troot * $WWW\n'), "the game's own handle serves the build");
+  assert.equal(ownHandle.includes('header'), false, "the game's own handle holds none");
+});
+
+// The asserts below pin the Caddy text on purpose: Caddy cannot run here, and these lines are what it serves.
+test("dfo-website's page answers /, /index.html and /site/* after the desktop app's files and before the game's own handle, only where its file is there, with the website's headers (mutants: the page answered without a release; a site path answered without its file)", () => {
+  const site = page.slice(page.indexOf('cat > /etc/caddy/sites/page.caddy <<EOF\n'), page.indexOf('\nEOF\n', page.indexOf('cat > /etc/caddy/sites/page.caddy')));
+  const order = ['\thandle_path /client/* {\n', '\t@sitepage {\n', '\t@siteasset {\n', '\thandle @sitepage {\n', '\thandle @siteasset {\n', '\thandle {\n\t\troot * $WWW\n'].map((text) => site.indexOf(text));
+  assert.ok(order.every((at, index) => at > 0 && (index === 0 || at > order[index - 1])), `in that order: ${order.join(', ')}`);
+  assert.ok(site.includes('\t@sitepage {\n\t\tpath / /index.html\n\t\tfile {\n\t\t\troot $REALM_SITE/served\n\t\t\ttry_files /index.html\n\t\t}\n\t}\n'), 'the page, only when its file is there');
+  assert.ok(site.includes('\t@siteasset {\n\t\tpath /site/*\n\t\tfile {\n\t\t\troot $REALM_SITE/served\n\t\t\ttry_files {path}\n\t\t}\n\t}\n'), 'a file under /site/, only when it is there');
+  const headers = '\t\theader {\n\t\t\tContent-Security-Policy "$SITE_POLICY"\n\t\t\tX-Content-Type-Options nosniff\n\t\t\tReferrer-Policy strict-origin-when-cross-origin\n\t\t\tStrict-Transport-Security max-age=31536000\n';
+  assert.ok(site.includes(`\thandle @sitepage {\n\t\troot * $REALM_SITE/served\n${headers}\t\t\tCache-Control no-cache\n\t\t}\n\t\tfile_server\n\t}\n`), 'the page, never cached');
+  assert.ok(site.includes(`\thandle @siteasset {\n\t\troot * $REALM_SITE/served\n${headers}\t\t}\n\t\tencode zstd gzip\n\t\tfile_server\n\t}\n`), 'its files, compressed');
+  assert.equal(site.split('Content-Security-Policy "$SITE_POLICY"').length - 1, 2, 'on those two handles alone');
+  const lines = page.split('\n');
+  const sourced = lines.indexOf('. "$APP/infra/realm/site-pull.sh"');
+  assert.ok(sourced > lines.indexOf('. "$APP/infra/realm/realm.sh"') && sourced < lines.indexOf('cat > /etc/caddy/sites/page.caddy <<EOF'), 'the policy comes from site-pull.sh, read before the site is written');
 });
 
 test("a name that only sends a browser on to the realm's page keeps the path it was asked, and the beta has none", () => {
