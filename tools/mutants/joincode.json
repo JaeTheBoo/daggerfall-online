@@ -1,0 +1,151 @@
+[
+  {
+    "name": "JOIN-CODE-1-any-code-opens-the-front",
+    "file": "app/lib/privateHost.mjs",
+    "old": "  return given.length === wanted.length && timingSafeEqual(given, wanted);\n",
+    "new": "  return true;\n",
+    "tests": ["test/net/private_host.test.js"],
+    "note": "Anyone who finds the port takes a token and a socket on the host's world."
+  },
+  {
+    "name": "JOIN-CODE-2-the-front-answers-without-the-code",
+    "file": "app/lib/privateHost.mjs",
+    "old": "    if (!carriesCode(req, code)) { send(res, 403, { error: 'code' }); return; }\n",
+    "new": "",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-3-a-socket-opens-without-the-code",
+    "file": "app/lib/privateHost.mjs",
+    "old": "    if (!carriesCode(req, code)) { refuseUpgrade(sock, '403 Forbidden'); return; }\n",
+    "new": "",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-4-the-relay-hears-the-code",
+    "file": "app/lib/privateHost.mjs",
+    "old": "    if (req.rawHeaders[i].toLowerCase() !== JOIN_CODE_HEADER) s += ",
+    "new": "    s += ",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-5-a-front-stands-open-with-no-code",
+    "file": "app/lib/privateHost.mjs",
+    "old": "  if (normalJoinCode(code) !== code) throw new Error('a private server needs a join code');\n",
+    "new": "",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-6-a-website-reaches-the-bridge",
+    "file": "app/lib/privateHost.mjs",
+    "old": "  const fromGame = (req) => req.headers.origin === undefined || (!!origin && req.headers.origin === origin);",
+    "new": "  const fromGame = () => true;",
+    "tests": ["test/net/private_host.test.js"],
+    "note": "A page the guest has open in a browser asks the bridge for a token, and the bridge adds the code for it."
+  },
+  {
+    "name": "JOIN-CODE-7-a-website-opens-a-socket",
+    "file": "app/lib/privateHost.mjs",
+    "old": "    if (!fromGame(req)) { refuseUpgrade(sock, '403 Forbidden'); return; }\n",
+    "new": "",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-8-every-site-reads-the-answer",
+    "file": "app/lib/privateHost.mjs",
+    "old": "{ 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }",
+    "new": "{ 'Access-Control-Allow-Origin': '*' }",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-9-the-bridge-forgets-the-code",
+    "file": "app/lib/privateHost.mjs",
+    "old": "    const headers = { [JOIN_CODE_HEADER]: joinCode };\n",
+    "new": "    const headers = {};\n",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-10-the-socket-forgets-the-code",
+    "file": "app/lib/privateHost.mjs",
+    "old": "up.write(headOf(req, { [JOIN_CODE_HEADER]: joinCode }));",
+    "new": "up.write(headOf(req));",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-11-a-bridge-without-a-code",
+    "file": "app/lib/privateHost.mjs",
+    "old": "  if (!joinCode) throw new Error('a bridge needs the host\\'s join code');\n",
+    "new": "",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-12-a-wrong-code-reads-as-no-server",
+    "file": "app/lib/privateHost.mjs",
+    "old": "    if (res.status === 403) return { error: 'code' };\n",
+    "new": "",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-13-letters-that-read-alike",
+    "file": "app/lib/privateHost.mjs",
+    "old": "const JOIN_CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';",
+    "new": "const JOIN_CODE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-14-lower-case-refused",
+    "file": "app/lib/privateHost.mjs",
+    "old": "String(text ?? '').toUpperCase().replace(",
+    "new": "String(text ?? '').replace(",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-15-the-shown-hyphen-refused",
+    "file": "app/lib/privateHost.mjs",
+    "old": ".replace(/[\\s-]/g, '');",
+    "new": ".replace(/\\s/g, '');",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-16-the-same-code-every-start",
+    "file": "app/lib/privateHost.mjs",
+    "old": "export function makeJoinCode(pick = randomInt) {",
+    "new": "export function makeJoinCode(pick = () => 0) {",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-17-the-launcher-hides-the-code",
+    "file": "app/lib/launcherState.cjs",
+    "old": " with the join code ${p.code}.",
+    "new": ".",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-18-join-sends-no-code",
+    "file": "app/launcher/launcher.js",
+    "old": "const joinAsks = () => ({ address: $('private-address').value, code: $('private-code').value });",
+    "new": "const joinAsks = () => ({ address: $('private-address').value });",
+    "tests": ["test/tooling/da10_launcher.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-19-the-host-is-told-no-code",
+    "file": "app/main.cjs",
+    "old": "port: h.port, code: h.code, max",
+    "new": "port: h.port, max",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-20-a-wrong-code-reads-as-no-server-to-the-player",
+    "file": "app/main.cjs",
+    "old": "      if (info.error === 'code') { await b.stop(); privateTell({ status: 'failed', error: 'That join code is not right. Ask your friend for the code their launcher shows.' }); return; }\n",
+    "new": "",
+    "tests": ["test/net/private_host.test.js"]
+  },
+  {
+    "name": "JOIN-CODE-21-the-bridge-answers-any-origin",
+    "file": "app/main.cjs",
+    "old": "      const b = await host.startBridge({ ...where, code, origin: gameOrigin() });",
+    "new": "      const b = await host.startBridge({ ...where, code });",
+    "tests": ["test/net/private_host.test.js"]
+  }
+]

@@ -439,6 +439,7 @@ test('AUDIT OW5b D2 host run (SPAWN-REBIRTH): A SPAWN PAST ITS TIME IS GONE UNTI
   const run = ({ inside = false } = {}) => {
     const d = { now: 0, inside, index: new Map(), ledger: createSpawnLedger(), owed: [] };
     const host = new Function('d', 'createSpawnLedger', `
+      const cyrodiilMask = () => null, wildInside = () => false, zoneHalls = { standOf: () => null, standIn: () => null };   // off Cyrodiil's tiers: the spawner's own pixel
       const params = { has: () => true }, spawnsDungeon = () => true, _spawnSalt = 1, maps = { getClimateIndex: () => 0 }, CLIMATES = { Ocean: 99 }, _spawnGround = () => true;
       const terrainGen = { roads: () => null }, pathFreePixel = () => true, _spawnUnroaded = new Set();
       const _spawnLedger = d.ledger, _spawnClock = () => d.now, _insideSpawn = () => d.inside, locationIndex = d.index;

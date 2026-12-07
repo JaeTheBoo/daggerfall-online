@@ -35,6 +35,8 @@ Bay's edge, as the same life the Bay has.
   own length. A lane sails at most 400 packets.
 - **Gathering** (`src/net/nodeLaw.js`, `src/net/provinceNodes.js`). Each province's ground has its own abundant
   resources with others sprinkled in; Cyrodiil's is its own climate's.
+- **Cyrodiil's tiers** (`Cyrodiil-Tiers.md`). Online, four tiers by depth from the province's edge: foes and loot by
+  tier, elite halls and Greater Giants, a fee into a tier. No PvP.
 - **Hollows, stars, fissures and raids.** An Abyss dungeon slot, a Starfall coven night and the season's fissures in
   each theatre (`src/scenes/eventTheatres.js`); raids by area past the Bay (`Raiding-Parties.md`).
 - **Fronts** (`src/net/frontLaw.js`). Online, the Bay's events run every day; past it only the day's two provinces
@@ -55,8 +57,8 @@ Bay's edge, as the same life the Bay has.
   is addressed, no exceptions (the owner). Each province has its accurate races (the owner).
 - Past the Bay, two provinces a game day, rotating, so world events are not overdone and players can plan routes (the
   owner).
-- Cyrodiil is a province like every other: no PvP zone, its own climate's ground, and every world event on its
-  front's turn (the owner). Two provinces a game day, each twice in a nine-day cycle (the owner).
+- Cyrodiil has no PvP zone, its own climate's ground, and every world event on its front's turn (the owner). Its tiered
+  areas stand without PvP (the owner). Two provinces a game day, each twice in a nine-day cycle (the owner).
 - A slice that touches the wire bumps the relay and names its deploy order; the Bay's answer to every moved law is
   pinned to the byte.
 

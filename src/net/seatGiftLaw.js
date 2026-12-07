@@ -24,8 +24,6 @@ import { STORES_MAX } from './professionLaw.js';
 export const GIFT_UNITS_MAX = STORES_MAX;
 /** The gifts the board names under the stockpile, newest first. */
 export const GIFTS_SHOWN = 5;
-/** The places a gift goes: the holder's stockpile, a pledged guild's Siege Camp this seat week. */
-export const GIFT_PLACES = Object.freeze(['stockpile', 'camp']);
 
 /** A whole count of units a gift may move. */
 export const giftUnitsOk = (n) => Number.isSafeInteger(n) && n >= 1 && n <= GIFT_UNITS_MAX;

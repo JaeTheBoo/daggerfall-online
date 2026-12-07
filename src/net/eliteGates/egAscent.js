@@ -41,7 +41,6 @@ import {
   egTurnFor,
   egStairRun,
   egIsqrt,
-  EG_ROOM_NAMES,
 } from './egRoomLaw.js';
 import { EG_PASSAGE_KITS, EG_CHAMBER_KITS } from './egFragLaw.js';
 import { EG_PEND_REACH, EG_PEND_HALF, egRouteCross } from './egSpanLaw.js';
@@ -2106,5 +2105,3 @@ const mainLinks = (R) =>
   });
 /** The main way's length (m): its links' lengths. */
 export const egRouteLength = (spec) => mainLinks(spec.route).reduce((s, l) => s + (l?.len ?? 0), 0);
-/** Each room's name (the hall's words). */
-export const egRoomName = (k) => EG_ROOM_NAMES[k] ?? '';

@@ -223,8 +223,8 @@
   {
     "name": "PROF2-25-bought-smelted-own",
     "file": "server-account/src/professions.js",
-    "old": "      SELECT ?1, ?3, ?2, ?4, ?5, ${per} * (?5 - MIN(?5, ${bought})), ${per} * (MIN(?5, ${bought}) - MIN(?5, ${loose})), ${per} * MIN(?5, ${loose}),\n",
-    "new": "      SELECT ?1, ?3, ?2, ?4, ?5, ${per} * ?5, 0, 0,\n",
+    "old": "      SELECT ?1, ?3, ?2, ?4, ?5, ${per} * (?5 - MIN(?5, ${bought})), ${per} * (MIN(?5, ${bought}) - MIN(?5, ${gold})),\n        ${per} * (MIN(?5, ${gold}) - MIN(?5, ${loose})), ${per} * MIN(?5, ${loose}),\n",
+    "new": "      SELECT ?1, ?3, ?2, ?4, ?5, ${per} * ?5, 0,\n        0, 0,\n",
     "tests": [
       "test/net/prof2_service.test.js"
     ]

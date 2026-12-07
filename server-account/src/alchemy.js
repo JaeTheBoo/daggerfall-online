@@ -73,8 +73,8 @@ async function brewAnswer(db, player, row, nowS, extra = {}) {
  * (prof_unbruised, its units reckoned against the OWN units spent - bought ones are spent first), a Distiller's +10, the
  * hall's; its share +25, a Master Alchemist's +40. The potions a brew makes: brewCount (2 - CRAFT-PAYS's, it was 1; 2 at Journeyman, a Brewer's 3;
  * 3 at Master - AUDIT PROF-541 R2-S1: one whatever the rank for a potion wholly of the Apothecaries' goods). XP 20 x the potion's tier, and the character's first of it Provisioning's first-make share (FIRST-BUDGET,
- * recipeLaw brewFirstXp - none for one made wholly of the Apothecaries' goods, brewFirstPays), under the crafter's limit. Decided by the brew's own INSERT: every input held (never gold's).
- * Then the unbruised count down by what it reckoned, the inputs out (bought first - the count clamped to the own units
+ * recipeLaw brewFirstXp - none for one made wholly of the Apothecaries' goods, brewFirstPays), under the crafter's limit. Decided by the brew's own INSERT: every input held (a station's: every origin).
+ * Then the unbruised count down by what it reckoned, the inputs out (own last - the count clamped to the own units
  * left, AUDIT PROF12 A1), the XP in. The potions are the
  * client's to mint on the answer (DFU's own potion, potions.js's key; a Potent one carries its share).
  */
@@ -95,14 +95,14 @@ export async function brewAtStation(ctx, player, env, { character, potion: id, k
   if (rank < potion.rank) return { error: 'prof-rank' };
   const cap = craftCapSql('?1', '?2', 'alchemy');   // AUDIT FB1018f L5-1: the crafter's limit read in the decision itself
   const steps = await seatStepsFor(db, player.id, character, seat, 'alchemy', nowS);
-  // THE UNBRUISED HERBS (4.3): each herb's own units this brew spends (bought ones go first - AUDIT BAG-CRAFT A1: and loose
-  // ones before them, never picked by this character), at most what was picked unbruised
+  // THE UNBRUISED HERBS (4.3): each herb's own units this brew spends (a station spends loose, gold's and bought ones
+  // first, never picked by this character), at most what was picked unbruised
   let unbruised = 0;
   const reckoned = [];
   for (const inp of inputs) {
     if (!HERB_RE.test(inp.key)) continue;
     const st = await storeOf(db, player.id, character, inp.key);
-    const ownSpent = Math.max(0, Math.min(inp.n, inp.n - st.bought - (st.loose ?? 0)));
+    const ownSpent = Math.max(0, Math.min(inp.n, inp.n - st.bought - (st.gold ?? 0) - (st.loose ?? 0)));
     const row = await db.prepare('SELECT qty FROM prof_unbruised WHERE player = ?1 AND char_id = ?2 AND material = ?3').bind(player.id, character, inp.key).first();
     const u = Math.min(ownSpent, Number(row?.qty ?? 0));
     if (u > 0) { unbruised += u; reckoned.push({ key: inp.key, n: u }); }
@@ -120,7 +120,7 @@ export async function brewAtStation(ctx, player, env, { character, potion: id, k
   const held = [];
   inputs.forEach((inp, i) => {
     binds.push(inp.key, inp.n);
-    held.push(`${workableSql('?1', '?2', `?${14 + 2 * i}`)} >= ?${15 + 2 * i}`);   // GOLD-MARKET: never gold's units; AUDIT BAG-CRAFT A1: a station's loose ones too
+    held.push(`${workableSql('?1', '?2', `?${14 + 2 * i}`)} >= ?${15 + 2 * i}`);   // a station's: every origin
   });
   const decided = 'EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND rid = ?5 AND n = ?6)';
   // CRAFT-WRITS (migration 0145): WITNESSED WHOLE where the cauldron spent no loose units - a station spends them first
@@ -144,8 +144,8 @@ export async function brewAtStation(ctx, player, env, { character, potion: id, k
     ...reckoned.map((u) => db.prepare(`UPDATE prof_unbruised SET qty = MAX(0, qty - ?4)
       WHERE player = ?1 AND char_id = ?2 AND material = ?3 AND EXISTS (SELECT 1 FROM prof_brews WHERE player = ?1 AND rid = ?5 AND n = ?6)`)
       .bind(player.id, character, u.key, u.n, rid, nonce)),
-    // the cauldron out of the Stores, each bought first
-    ...inputs.flatMap((inp) => workStatements(db, {   // AUDIT BAG-CRAFT A1: its loose units before the bought
+    // the cauldron out of the Stores, a station's way: loose, gold's, bought, then own
+    ...inputs.flatMap((inp) => workStatements(db, {
       player: player.id, character, materialSql: '?3', qtySql: '?4', guard: decided, binds: [inp.key, inp.n, rid, nonce],
     })),
     // the XP the decision credited, under the crafter's limit
@@ -160,7 +160,7 @@ export async function brewAtStation(ctx, player, env, { character, potion: id, k
   if (made) return brewAnswer(db, player, made, nowS, { repeat: true });
   for (const inp of inputs) {
     const st = await storeOf(db, player.id, character, inp.key);
-    if (workHeld(st) < inp.n) return { error: workHeld(st) + (st.gold ?? 0) >= inp.n ? 'stores-gold' : 'stores-short', material: inp.key };   // GOLD-MARKET
+    if (workHeld(st) < inp.n) return { error: 'stores-short', material: inp.key };
   }
   return { error: 'stores-short' };
 }
@@ -288,7 +288,7 @@ export async function disenchantPiece(ctx, player, env, { character, provenance,
   if (!now) return { error: 'prof-no-piece' };   // another request took it first
   if (now.owner !== player.id) return { error: 'prof-not-yours' };
   const room = await storeOf(db, player.id, character, ARCANE_ESSENCE.key);
-  if (workHeld(room) + (room.gold ?? 0) + essence > STORES_MAX) return { error: 'stores-full', material: ARCANE_ESSENCE.key };   // FB1020h ESSENCE-LOOSE: every origin, the decision's SUM
+  if (workHeld(room) + essence > STORES_MAX) return { error: 'stores-full', material: ARCANE_ESSENCE.key };   // FB1020h ESSENCE-LOOSE: every origin, the decision's SUM
   return { error: 'prof-piece-busy' };
 }
 
@@ -308,13 +308,13 @@ async function reforgeAnswer(db, player, row, nowS, extra = {}) {
  * rank 50 (temperLaw REFORGE_RANK; `prof-rank`) spends 2 Arcane Essence for a Magic piece's line or 5 for a Rare's the
  * first time - REFORGE-REPLACE (the owner: "Replace, price rises"): doubled for every reforge the piece has taken,
  * `count` (absent, none - a page from before the count) - (temperLaw reforgeEssence - Legendary and up, or a count no
- * piece holds, none: law 7, `prof-reforge`), never gold's units (FB1020h ESSENCE-LOOSE: a station's
- * spend - loose units first, then bought, then own, as a craft's), and is answered the seed the line
+ * piece holds, none: law 7, `prof-reforge`), a station's spend of any origin (loose first, then gold's,
+ * then bought, then own, as a craft's), and is answered the seed the line
  * is replaced with - the service's CSPRNG, as a craft's quality is its roll. The service cannot see the pack: the
  * piece, its line and its count are the client's (systems/loot/lootRarity.js reforgeAffix and reforgeCount - the Loot
  * arc's own Reforge: one line, any line, always by another kind), the save's word as its tier is and as the Mages
  * Guild's reforge is; the Essence is the bound.
- * DECIDED: no XP - the Essence's XP was its disenchanting's. Refused: the Essence short (`stores-short`, `stores-gold`).
+ * DECIDED: no XP - the Essence's XP was its disenchanting's. Refused: the Essence short (`stores-short`).
  */
 export async function reforgeWithEssence(ctx, player, env, { character, tier, count = 0, rid } = {}, claim = null) {
   const { db, nowS, rand } = ctx;
@@ -334,17 +334,16 @@ export async function reforgeWithEssence(ctx, player, env, { character, tier, co
   const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_reforges', at: nowS });   // a held character's fee (stationVouchers.js)
   await db.batch([
     ...sv.first,
-    // THE DECISION: the Essence held, never gold's units - FB1020h ESSENCE-LOOSE: a station's (workableSql), its loose too
+    // THE DECISION: the Essence held - a station's (workableSql), every origin
     db.prepare(`INSERT OR IGNORE INTO prof_reforges (player, rid, char_id, tier, essence, seed, at, n)
       SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8 WHERE ${workableSql('?1', '?2', '?9')} >= ?5${sv.held}`)
       .bind(player.id, character, rid, tier, essence, seed, nowS, nonce, ARCANE_ESSENCE.key),
-    // the Essence out, loose first, then bought - FB1020h ESSENCE-LOOSE: a station's spend (workStatements)
+    // the Essence out, a station's spend (workStatements)
     ...workStatements(db, { player: player.id, character, materialSql: '?3', qtySql: '?4', guard: 'EXISTS (SELECT 1 FROM prof_reforges WHERE player = ?1 AND rid = ?5 AND n = ?6)', binds: [ARCANE_ESSENCE.key, essence, rid, nonce] }),
     ...sv.last,
   ]);
   const made = await db.prepare('SELECT * FROM prof_reforges WHERE player = ?1 AND rid = ?2').bind(player.id, rid).first();
   if (made?.n === nonce) return reforgeAnswer(db, player, made, nowS);
   if (made) return reforgeAnswer(db, player, made, nowS, { repeat: true });
-  const st = await storeOf(db, player.id, character, ARCANE_ESSENCE.key);
-  return { error: workHeld(st) + (st.gold ?? 0) >= essence ? 'stores-gold' : 'stores-short', material: ARCANE_ESSENCE.key };
+  return { error: 'stores-short', material: ARCANE_ESSENCE.key };
 }

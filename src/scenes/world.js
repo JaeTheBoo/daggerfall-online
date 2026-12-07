@@ -270,7 +270,6 @@ import { mentorStatusText, pupilStatusText, mentorPartyNote } from '../systems/m
 import { createMentorHost } from './mentorHost.js';   // MENTOR2: mentoring beside the party, steadied
 import { setMasterSkillsGate, MASTER_SKILLS_DUNGEON_TEXT } from '../systems/masterSkills.js';   // SOFTCAP3
 import { isOnlinePage, ONLINE_LAND_TRAVEL_REFUSAL } from '../systems/online/onlineLane.js';   // SOFTCAP3: Master Skills is online only; AUDIT TRAVEL-ONLINE T7: the map's floor
-import { readImmersiveTravelSettings, immersiveTravelLoaded, IT_POPUP } from '../systems/immersiveTravel.js';   // IT1: Immersive Travel - a driver's map and its fast travel; AUDIT IT1 W4: the mod loaded for the game
 // SOFTCAP1: mentor mode, the party's overlay
 import { createForagingWait } from './foragingWait.js';
 import { createMarksBook, mintMarksRid } from '../net/marksBook.js';   // MARKS1: the account's Marks - the balance, the Bank's sale, a guild's treasury   // FORAGE4: online, Foraging's quest time is a wait on the wait page
@@ -995,6 +994,11 @@ import { createPlayerHealthMirror } from '../net/siege/refereeHealthMirror.js'; 
 // players, the room's remains as piles, and the HUD's two glyphs
 import { setWildHere, wildHere, setWildDeath, wildDeath, wildDeathAtHand, wildDeathKill, wildFallHeard, WILD_TEXT, WILD_DEATH_HOLD_S, zoneName, ZONE_WATCH_SCALE } from '../systems/wild/wildZone.js';
 import { createPartyTruce } from '../systems/wild/wildZone.js';   // PARTY-TRUCE (FIELD BUGS 2026-10-09b)
+import { createZoneHalls } from './zoneHallsHost.js';   // Cyrodiil's elite halls and their ground, out of bootWorld
+import { createCyrodiilTiers } from './cyrodiilTiersHost.js';   // Cyrodiil's four tiers: the flag, the halls' seal, the giants, the fee
+import { CYRODIIL_TIER_TEXT } from '../systems/wild/cyrodiilTiers.js';
+import { tierRing } from '../systems/wild/wildZone.js';
+import { WILD_GIANT } from '../systems/wild/wildGiants.js';
 import { settledAt, zoneSafe, zoneSafeFrame, zoneBankOpen, ZONE_SAFE_TEXT } from '../systems/wild/zoneSafe.js';   // ZONE-SAFE (the owner, 2026-10-25: "All cities should be considered safe zones"): a settlement's streets are peace
 import { zoneEdgeSee } from '../systems/wild/zoneEdge.js';   // PVP-EDGE: safe passage only for a walk in over the zone's edge
 import { noteWildBlow } from '../systems/wild/wildZone.js';   // AUDIT PVP-EASE L2-1: the combat lock's blow
@@ -2484,6 +2488,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     const key = `${p.x},${p.y}`;
     if (!locationIndex.get(key)?.spawned) return;
     if (locationIndex.get(key).superTier) return;   // SD2b: a Hollow's life is the hub's record - a cleared one is not two days from gone
+    if (locationIndex.get(key).wildHall) return;   // nor is a Cyrodiil hall's - its day is the hub's (net/wild/wildLaw.js)
     _spawnLedger.clear(key, _spawnClock());
     owSayRow(key);   // OW6L: and the cell hears the short clock start
   };
@@ -2549,6 +2554,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  (onDungeonSpawned), never a pixel streaming in - and a row of a life that is over is none (the ledger's `has`). */
   function _spawnSeen(key) {
     if (locationIndex.get(key)?.superTier) return;   // SD2b: never a Hollow's - its life is the hub's record, not a spawn's clocks
+    if (locationIndex.get(key)?.wildHall) return;   // nor a Cyrodiil hall's - its day is the hub's; noted, its pixel's next build would take it out
     const now = _spawnClock();
     const fresh = !_spawnLedger.has(key, now);
     _spawnLedger.note(key, now);
@@ -2569,11 +2575,14 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     _spawnUnroaded.clear();
   }
   const _spawnGround = createSpawnGround(woods);   // SPAWN-SHORE: dry ground under the plateau, never the sea's edge
-  let _wdunSkew = 0;   // the hub's clock less mine, off its `st` (wdunWord) - the sea's vaults' day
+  // THE HALLS STAND FROM ABOVE THE BUILDER THAT ASKS THEM: the boot's first build asks spawnedDungeonAt of the player's
+  // own pixel, and on Cyrodiil's tiers that is a hall's stand - its day, its free ground, its picks, its templates.
+  let _wdunSkew = 0;   // the hub's clock less mine, off its `st` (wdunWord) - the halls' and the sea's vaults' day
   const wdunDayNow = () => Math.floor((Date.now() + _wdunSkew) / WDUN_DAY_MS);
+  const zoneHalls = createZoneHalls({ maps, woods, places: worldPlaces, locationIndex, isMainStory: isMainStoryDungeon, dayNow: wdunDayNow, indexMoved: () => { _locIndexGen += 1; } });
   const { _locationToBuild } = createSpawnStand({   // HOST-SPLIT: src/scenes/spawnStandHost.js
     _arenaTemplates, _capitalBase, _countryTemplates, _insideSpawn, _spawnGround, _spawnLedger, _spawnSalt,
-    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen,
+    _spawnUnroaded, etherPlaceAt, etherSea, locationIndex, maps, params, terrainGen, zoneHalls,
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get _spawnClock() { return _spawnClock; },
     get _spawnCloneAt() { return _spawnCloneAt; },
@@ -2602,7 +2611,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const { _tamrielRoads, arenaLocationAt, arenaWarm, capitalLocationAt, countryLocationAt, lairLocationAt, nearestTownOf, provinceQuestPlaces, tamrielPlaceName } = createTamrielPlaces({   // HOST-SPLIT: src/scenes/tamrielPlacesHost.js; WW7: arenaWarm registers TESA's places
     _arenaTemplates, _capitalBase, _capitalNames, _countryCounts, _countryTemplates, _lairCounts, _lairPools,
     _lairTemplates, arenaJoinLand, arenaRoadsLanded, arenaStands, blocks, locationIndex, maps, tamrielLand, terrainGen,
-    townSeats, woodsBytes, worldPlaces,   // AUDIT TESA II P7: the places past the Bay on the world's registry
+    townSeats, woodsBytes, worldPlaces, zoneHalls,   // AUDIT TESA II P7: the places past the Bay on the world's registry; the rolls Cyrodiil's halls keep off
     get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; },
     get woods() { return woods; },
   });
@@ -5221,7 +5230,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   };
   const _dwSwimSound = new SwimSoundOdometer();   // DW-D: UpdateSwimSfx's odometer
   let _dwTerrainPass = false;   // DW-E1: terrainUpdateEventActive's edge
-  let _dwUnderFog = null;   // DW-D: the frame's underwater fog, while the presentation is under the sea
   let _dwFogP = null;       // DW-C: UnderwaterDistanceFog's presentation this frame - {under, oceanY}
   const _dwFogU = new Float32Array(20);
   const _dwBreathState = { tally: 0 };
@@ -7848,7 +7856,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     hideEnhancedTextLayer(CSA_MAP_TEXT_LAYER);   // AUDIT FONT3 F1: here, not in dispose alone - the interior and dungeon slots close a window without disposing it
     modes?.closeWindow?.(w);
   }
-  const { _csaPics, csaDrawList, csaDrawMap } = createCsaMap({   // HOST-SPLIT: src/scenes/csaMapHost.js
+  const { csaDrawList, csaDrawMap } = createCsaMap({   // HOST-SPLIT: src/scenes/csaMapHost.js
     CSA_MAP_TEXT_LAYER, canvas, getTexture, renderer, townTalk,
     get csaCall() { return csaCall; },
     get csaRuntime() { return csaRuntime; },
@@ -10653,6 +10661,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
         fauna: maps.getFaunaBand?.(playerTravelPixel().x, playerTravelPixel().y),   // TESA-BIOME: past the Bay its zone's wild
         playerLevel: effectiveLevel(playerEntity),   // SOFTCAP2: mentor mode - the group's encounters
       });
+      if (hit && _m === 'exterior' && tierRing() && !wildHere() && hit.mobileType === WILD_GIANT) continue;   // Cyrodiil's giants are its eight Greater Giants (scenes/cyrodiilTiersHost.js), never a wanderer's roll
       // REVENANT: a due revenant may take an open-world roll instead - the player's own, whoever rolls the group's wanderers
       const _revenant = hit && _m === 'exterior' ? revenantToReturn(playerEntity, { now }) : null;
       if (_revenant) { Promise.resolve(_standEncounterFoe({ ...hit, mobileType: _revenant.mobileType, revenant: _revenant }, playerFeet)).then((f) => { if (!f) releaseRevenantStand(_revenant); }); break; }   // claimed by the roll; a stand that stood nobody frees it
@@ -13946,8 +13955,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // ship's passage) teleported the pinned body away, its motor held at the far end until the owner's word lapsed. The
     // journey that follows the owner is the party's own (`besideAt`)
     if (typeof pick.besideAt !== 'function' && wagonRiders?.seated()) { tvSay(TRAVEL_VIEW_TEXT.rider); hudFade.clearFade(); return false; }
+    const tierTrip = cyrodiilTiers.travelGate(pick.pixel, computed?.piecesCost ?? 0);   // a journey into Cyrodiil's tiers: its tier's fee and its wait
     // online the realm takes the fare from where I stand, before I leave and before my riders hear of it
-    const fare = await journeyFares.ask(pick, opts);
+    const fare = tierTrip.ok && (await journeyFares.ask(pick, opts));
     if (!fare) { hudFade.clearFade(); return false; }
     // HCC (AUDIT HCC H2): DaggerfallTravelPopUp.OnPreFastTravel [IL_a1d8] - the mod's ONE subscription for a
     // journey: the following team's pose is cached to ride along, or it waits at the departure with
@@ -13980,6 +13990,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // COIN, and only what is left may be paid with a letter of
       // credit - "Taverns only accept gold pieces".
       if (!partyArrival) journeyFares.pay(fare, computed);
+      cyrodiilTiers.travelPaid(tierTrip);   // the Imperial road's fee, and its ten minutes begin
       // WA1: RaiseOnPreFastTravelEvent (DaggerfallTravelPopUp.cs:328) - after DeductFastTravelGold, before the teleport:
       // Warm Ashes' OnPreFastTravel reads the journey's ocean pixels and the ship toggle
       if (warmAshesOn()) warmAshesPreTravel({ oceanPixels: computed.oceanPixels ?? 0, travelShip: !!opts.travelShip });
@@ -15050,6 +15061,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // FB1020c STREETS-TAB (scenes/exteriorAutomapToggle.js travelTown): in a town the window holds its streets too, opening on the bay
     _travelMap = buildTravelMapWindow({ ...travelTown(), onTravel: (pick, opts, computed) => {
       if (TEST_GODMODE && staffPowers().god && pick?.pixel) { teleportTo(pick); return; }   // TESTBUILD: god mode - the map's journey is instant, from anywhere to anywhere
+      if (cyrodiilTiers.alreadyAtHall(pick)) { hudFade.clearFade(); return; }   // a journey to the hall I stand at is no journey
       if (partyTravel?.propose(pick, opts, computed)) { hudFade.clearFade(); return; }   // PARTY-TRAVEL: "...the option for party members to ready up and travel together" - the leader's Begin with the party gathered asks them first (a walked trip is never a round: the session says no to it)
       if (opts?.playerControlled && beginAcceleratedTravel(pick, opts, { estimateMinutes: computed?.minutes ?? null })) return;   // AUDIT-TO1 L5: the popup's estimate rides along for the panel's ETA
       // AUDIT OW3 J2: a walked trip the OVERWORLD refused (no way by land, the peaks, the water, foes near) is refused -
@@ -15068,41 +15080,16 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  face that has already said where: the map door with the quest lens's `find` (the find-place box's own payload,
    *  ui/quest/questLens.js entryTarget), which both maps read off `siteDetails`. Answers whether a map opened. */
   const showQuestPlace = (find) => toggleTravelMap({ siteDetails: find });
-  /** G5: the map the guild's TELEPORT service opens - the same
-   *  window, armed. Only this host answers, because only this host
-   *  has a streaming world to land in; the interior arm reads it off
-   *  `host` and a host without one refuses the service. */
-  /** IT1: PLAYERGPS FOR IMMERSIVE TRAVEL - what its laws ask of where the player stands: CurrentMapPixel (the live
-   *  pixel), CurrentMapID and CurrentLocationType (the location on it, 0 / None in the wild), CurrentRegionIndex (the
-   *  pixel's region - AUDIT IT1 L1: PlayerGPS.cs:165-186's, politic 64 the High Rock sea coast's 31, which the ship
-   *  rule's IsPlayerInTown asks for; the raw politic - 128 never answered it). */
-  function itHere() {
-    const px = playerTravelPixel();
-    return {
-      x: px.x, y: px.y,
-      mapId: _musicLoc?.mapTableData?.mapId ?? 0,
-      locationType: _musicLoc?.mapTableData?.locationType ?? LOCATION_TYPES.None,
-      regionIndex: maps.getRegionIndexAt(px.x, px.y),
-    };
-  }
-  /** IT1: the mod's settings while it is on, else null - the player's own map's DisableNormalTravel reads them. */
-  const immersiveSettingsIfOn = () => (immersiveTravelLoaded() ? readImmersiveTravelSettings() : null);   // AUDIT IT1 W4: loaded for the game
-  /** IT1: CARRIAGETRAVELSERVICE / SHIPTRAVELSERVICE'S PUSH (systems/immersiveTravel.js immersiveTravelService) - the
-   *  mod's own map, a driver's (`carriage`) or a captain's (`seafarer`), into the street's slot the merchant popup
-   *  stood in. It is pushed past DaggerfallUI's travel-map door: none of that door's refusals but the enemies the
-   *  service already asked (the sun, a quest's offer, a party's question) is the mod's. Its trips are DFU's fast
-   *  travel, priced by the mod - online too: fast travel over land (onlineLane.js IT1), never through the travel map's floor. A party is not
-   *  asked to ride along (PARTY-TRAVEL's round is the travel map's; a hired carriage is the hirer's). */
-  function openImmersiveMap(kind) {
-    // AUDIT IT1 W6: a map that does not open says why, as the travel map's door says its own - the popup had closed
-    // on nothing (a click that landed after the player stepped indoors, the classic art not loaded)
+  /** A carriage driver's map, pushed into the street's slot the merchant popup stood in, past the travel map's door:
+   *  of that door's refusals only the enemies (the service asked them) and, online, the sun-averse traveller by day.
+   *  Its rides are fast travel over land, online too, at the fare by distance. A party is not asked to ride along: a
+   *  hired carriage is the hirer's. */
+  function openCarriageMap() {
+    // a map that does not open says why, as the travel map's door says its own
     if ((modes?.mode ?? 'exterior') !== 'exterior') { townTalk.say(localizedText('cannotTravelIndoors', CANNOT_TRAVEL_INDOORS_TEXT)); return null; }
     if (!travelMapDoorReady()) { townTalk.say('(the travel map art is unavailable)'); return null; }
-    if (!immersiveTravelLoaded() || (kind !== IT_POPUP.carriage && kind !== IT_POPUP.seafarer)) return null;
-    // AUDIT IT1 W2: ONLINE, THE SUN. Offline a sun-averse traveller who rides by day lands after dark - fastTravelTo's
-    // arrival clamp (DaggerfallTravelPopUp.cs:350, "regardless of travel type") - so the mod asks nothing. Online the
-    // world's clock skips that clamp and the travel map's door refuses them by day instead (LIVED1); a driver's map,
-    // pushed past that door as the mod pushes it, refuses the same, said the same.
+    // Offline a sun-averse traveller who rides by day lands after dark (fastTravelTo's arrival clamp). Online the world's
+    // clock skips that clamp and the travel map's door refuses them by day; a driver's map refuses the same, said the same.
     if (sharedClockOn()) {
       const nowMin = Math.floor(skyMinutes());
       const cfb = careerFastTravelBlock(playerEntity, nowMin);   // HOOD-CAREER: bare-headed
@@ -15110,16 +15097,19 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       const ftb = racialFastTravelBlock(playerEntity, nowMin);
       if (ftb) { sayWithNightfall(ftb.text); if (ftb.hint) townTalk.say(ftb.hint); return null; }
     }
-    const settings = readImmersiveTravelSettings();
-    const win = buildTravelMapWindow({
-      immersive: { kind, settings },
-      travelOptions: () => null,   // the mod's map is DaggerfallTravelMapWindow's, not Travel Options'
-      onTravel: (pick, opts, computed) => { fastTravelTo(pick, { ...opts, immersive: opts?.immersive ?? kind }, computed); },
+    const driverMap = buildTravelMapWindow({
+      carriage: true,
+      travelOptions: () => null,   // a driver's map is DFU's window, not Travel Options'
+      onTravel: (pick, tripOptions, computed) => { fastTravelTo(pick, { ...tripOptions, carriage: true }, computed); },
     });
-    if (!win) return null;
-    townTalk.showOverlay(win);
-    return win;
+    if (!driverMap) return null;
+    townTalk.showOverlay(driverMap);
+    return driverMap;
   }
+  /** G5: the map the guild's TELEPORT service opens - the same
+   *  window, armed. Only this host answers, because only this host
+   *  has a streaming world to land in; the interior arm reads it off
+   *  `host` and a host without one refuses the service. */
   function openTeleportMap(opts = {}) {
     if (!travelMapDoorReady()) return null;
     if (veilRefused()) return null;   // AUDIT CAPTAIN'S SEA P6: past the Veil its map's every place is across it
@@ -15598,6 +15588,12 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       travellers: () => travellerBook.live(Date.now()).filter((t) => !social?.inMyParty(social.accountOfPeer(t.id))).map((t) => ({ id: t.id, name: t.name, ...t.p, ship: isShipMark(t.p), kin: travellerKin({ friend: !!social?.isFriendPeer(t.id), gt: t.gt }, myGuildTag()), lv: t.lv ?? null })),   // OW-KIN / OW-WHO: who they are to me, and their Renown   // OWS1: one at sea drawn as a ship   // TV3: the region's travellers, as the view draws them - AUDIT DEEP T3-9: bar my party, whom the map already rings as theirs
       travellerHidden: (t) => wildHidesPlayer({ kin: t.kin, pixel: t }),   // WILD1: in or near the open zone only my party and my guild are seen (the map asks of each row)
       wildRemains: () => wildRemainsMarks(),   // WILD1: where my remains lie, and for how long
+      wildMask: () => cyrodiilTiers.mask(),   // Cyrodiil's tiers: their lines and names on the world map, and the tiers' own map (online)
+      wildDungeons: () => cyrodiilTiers.activeNow(),   // the day's elite halls
+      wildGiants: () => cyrodiilTiers.giantMarks(),   // the Greater Giants where they walk
+      zoneFirst: () => !wildHere() && tierRing() > 0 && modes?.mode !== 'dungeon',   // V on the tiers opens the tiers' map
+      wildLocks: () => { const now = Date.now(), out = new Set(); for (const [h, until] of _wdunLocks) if (until > now) out.add(h); return out.size ? out : null; },   // the halls my hour's lock still shuts
+      wildHallSummaries: () => cyrodiilTiers.hallSummaries(),   // the halls as place rows, marked like every place
       // WB1: THE OBLIVION GATE'S RING - a function for the party's reason (the countdown moves while the map stands
       // open); null offline and while no gate is marked, and both maps draw nothing
       gate: () => gateOmen?.mapMark() ?? null,
@@ -15685,9 +15681,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // the enum's own name is spaced out ("GeneralStore" -> "General
       // Store"). Recorded in bible/06-Systems/Travel-Options.md.
       buildingTypeName: (t) => (Object.keys(TALK_BUILDING_TYPES).find((k) => TALK_BUILDING_TYPES[k] === t) ?? String(t)).replace(/([a-z])([A-Z])/g, '$1 $2'),
-      // IT1: the mod's reads - its DisableNormalTravel over the player's own map, and PlayerGPS for its laws
-      immersiveSettings: immersiveSettingsIfOn,
-      itHere,
       // MAP3: THE MORROWIND HELD POSE. When the Morrowind arm is the
       // thing drawn on screen, the held map hands its sheet to the rig
       // (combat/fpArm.js holdPaper) and lays its ink over the sheet's
@@ -15701,7 +15694,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       // TV1: the sheet's Overworld door - shown where the view can rise (the open air, the enhanced lane), and taken
       // once the sheet is down (the commit's own moment, AUDIT MAP-FIELD's one home)
       onTravelView: () => { travelView?.enter(); },
-      travelViewAllowed: () => !extra.immersive && !!travelView && travelViewAllowed().ok,   // IT1: a driver's map has no Overworld door
+      travelViewAllowed: () => !extra.carriage && !!travelView && travelViewAllowed().ok,   // a driver's map has no Overworld door
     });
   }
   /** AUDIT 63 F9: RevealGuildHallOnMap on this host (ThievesGuild.cs
@@ -16893,23 +16886,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   if (!params.has('load') && !(params.has('classicload') && peekPendingClassicSave())) setLoadingPlace(startLoc?.name || locationName);   // AUDIT LOAD1 8: a stale ?classicload imports nothing - the start is the place   // LOAD1: where the boot is opening onto - a load's teleport names the save's place itself
 
   createWorldShotHooks({   // HOST-SPLIT: src/scenes/worldShotHooks.js
-    _csaBuckets, _csaLoops, _csaPics, _csaWidgetFrames, _teleportToPixel, arenaBouts, arenaCityPixel, arenaCityStage,
-    arenaGate, arenaHerald, arenaHeraldAt, arenaStageNow, buildPixel, buildingDoors, built, cam, cityGuards, csa,
-    csaActivate, csaActivationPick, csaCall, csaClipKey, csaModeCollider, csaRaycast, csaRender, csaRuntime,
-    deepWaters, destroyPixel, droppedLoot, duelEnemyNear, dwDecor, dwEnemies, dwFish, dwFishLootHooks, dwPlayer,
-    dwPlaying, exteriorFoePool, exteriorFoes, gamePaused, grassRecords, groundPuddles, heightAt, inFlight, labGrass,
-    locationIndex, lookFilter, makeInventoryWindow, navalHostileNear, pauseDoorHooks, player, playerTravelPixel,
-    queue, renderer, ripples, shotMode, state, townTalk, walkMode,
+    _teleportToPixel, arenaBouts, arenaCityPixel, arenaCityStage, arenaGate, arenaHerald, arenaHeraldAt, arenaStageNow,
+    buildPixel, buildingDoors, built, cam, csaActivationPick, csaRuntime, deepWaters, destroyPixel, duelEnemyNear,
+    exteriorFoePool, gamePaused, grassRecords, groundPuddles, heightAt, inFlight, labGrass, locationIndex, lookFilter,
+    pauseDoorHooks, player, playerTravelPixel, queue, renderer, shotMode, state, townTalk, walkMode,
     get _arenaFrames() { return _arenaFrames; },
     get _arenaHourRun() { return _arenaHourRun; },
-    get _csaMapWindow() { return _csaMapWindow; },
-    get _csaMouse() { return _csaMouse; },
     get _csaPicker() { return _csaPicker; },
-    get _dwFogP() { return _dwFogP; },
-    get _dwUnderFog() { return _dwUnderFog; },
     get building() { return building; },
     get modes() { return modes; },
-    get oceanHoles() { return oceanHoles; },
     get playerSpawned() { return playerSpawned; }, set playerSpawned(v) { playerSpawned = v; },
     get season() { return season; }, set season(v) { season = v; },
     get shiftedDoor() { return shiftedDoor; },
@@ -16919,7 +16904,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     get tvHeldWhy() { return tvHeldWhy; },
     get tvWalking() { return tvWalking; },
     get wildSeen() { return wildSeen; },
-    get woods() { return woods; },
   });
 
   const { installTownProbes } = createTownProbes({   // HOST-SPLIT: src/scenes/townProbes.js
@@ -20539,6 +20523,16 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   /** A region mark's place (its px/py and 256ths) as a world-frame point. */
   /** May I fight in the zone now: a relay that carries it, standing in the zone, outdoors (the fights are the open
    *  country's - a building's and a dungeon's foes are the zone's danger there), alive. */
+  // CYRODIIL'S TIERS (scenes/cyrodiilTiersHost.js): the tier under my feet, the day's halls and the seal on the rest, the
+  // Greater Giants and the fee of a journey into the tiers - online alone, and no PvP
+  const cyrodiilTiers = createCyrodiilTiers({
+    zoneHalls, locationIndex, townTalk, exteriorFoes, cityGuards, collider, heightAt, player, state, playerTravelPixel, campToWire, socialLink, duelEnemyNear,
+    onlineSession: () => _onlineWorldSession(), spawned: () => playerSpawned, dayNow: wdunDayNow, hubSkew: () => _wdunSkew,
+    insideSpawn: _insideSpawn, indexMoved: () => { _locIndexGen += 1; }, water: (x, y) => tvWater(x, y), sceneOf: (x, z, lift) => tvSceneOf(x, z, lift),
+    peersNear: () => peersNear(), myId: () => online?.id ?? null, gold: () => legacyGold(playerEntity), payGold: (fee) => deductGoldPieces(playerEntity, fee),
+    questMachine: () => questBridge?.machine ?? null, startLair: (mapId) => starts.lairOpen(mapId),
+    get modes() { return modes; }, get travelOptions() { return travelOptions; },
+  });
   // ── THE VAULTS OF THE DEEP (systems/sea/seaVaults.js picks them; the hub keeps them - net/wild/wildLaw.js) ──
   // The day is the RELAY's (`st`), so every client stands the same halls; the hour's lock, who is inside, the empty hall's
   // reset and the crows are the hub's word. With no hub to ask (an older relay, a lost socket) the day falls back to this
@@ -20560,6 +20554,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const wdunWord = (w) => {
     const now = Date.now();
     seaVentures.hubWord(w);   // SEA-EVENTS: the treasure fleets scattered
+    if (cyrodiilTiers.hubWord(w)) return;   // the Greater Giants down, and for how long
     if (w.k === 'st') {
       _wdunHeard = true;
       if (Number.isFinite(w.now)) _wdunSkew = w.now - now;
@@ -20599,7 +20594,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     if (_wdunInside && open && now - _wdunInside.hereAt >= WDUN_HERE_MS) { link.sendWdun({ k: 'here', h: _wdunInside.h }); _wdunInside.hereAt = now; }
     for (const [h, u] of _wdunCrows) if (u <= now) _wdunCrows.delete(h);
   };
-  const wildHallHere = () => seaVentures.vaultHere();   // SEA-VAULTS: a vault of the deep keeps a hall's door
+  const wildHallHere = () => seaVentures.vaultHere() ?? cyrodiilTiers.hallHere();   // SEA-VAULTS: a vault of the deep keeps a hall's door, as Cyrodiil's halls do
   const wildDungeonIsOpenHere = () => !!wildHallHere();
   const wdKey = () => { const p = playerTravelPixel(); return seaVentures.vaultHere()?.key ?? `${p.x},${p.y}`; };   // SEA-VAULTS: a vault of the deep's own key (a death after a load, which ran no gate)
   /** May I go down into the dungeon at this door. A vault of the deep keeps a hall's door: the hub says whether my hour's
@@ -20607,6 +20602,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
    *  is open. God mode keeps the lock too, so a vault is marked as entered. */
   const wildDungeonGate = async (hit, fromLoad = false) => {
     if (fromLoad) return true;
+    if (cyrodiilTiers.sealed(hit)) { townTalk.say(CYRODIIL_TIER_TEXT.sealed()); return false; }   // Cyrodiil's own dungeons: only the day's halls open
     const hall = wildHallHere();
     if (!hall) return true;
     const lockSay = (left) => setMidScreenText(`You cannot enter this hall again for ${Math.max(1, Math.ceil(left / 60000))} minute${Math.ceil(left / 60000) === 1 ? '' : 's'}.`, 4);
@@ -21042,6 +21038,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       if (Date.now() > _wildLineHold.until) _wildLineHold = null;
       else if (!_wildMidText.text) setMidScreenText(_wildLineHold.line);
     }
+    cyrodiilTiers.frame({ seaRing, say: wildSay });   // Cyrodiil's tiers: the flag the foe pools read, the crossing said, the halls and the giants
     wildStrangersFrame();
     wildFight.tick();
     for (const peer of [..._wildBodies.keys()]) if (!wildFight.body(peer)) wildBodyGone(peer);
@@ -21239,7 +21236,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     me: () => wildSelf(social, appStorage()),   // INT9: the killer's piece, mine alone (WILD-HUBLESS: hub or no hub)
     collect: (cr, at) => wildEscrow.collectHeard(cr, at),   // MAC (2026-10-14): the room's collect of my piece in escrow, carried to the service
   });
-  setHudZone(() => (wildHere() ? { name: `${zoneSafe() ? ZONE_SAFE_TEXT.chip : WILD_TEXT.chip} - ${zoneRingName(wildRing())}, ${wildRingBonus(wildRing())}`, foot: `${wildRing()}/${WILD_RINGS}` } : null));   // WILD1: the HUD's glyph, on the enhanced skin...
+  setHudZone(() => (wildHere() ? { name: `${zoneSafe() ? ZONE_SAFE_TEXT.chip : WILD_TEXT.chip} - ${zoneRingName(wildRing())}, ${wildRingBonus(wildRing())}`, foot: `${wildRing()}/${WILD_RINGS}` } : cyrodiilTiers.hudTile()));   // WILD1: the HUD's glyph, on the enhanced skin...
   setHudPauseAt((at) => { if (!modes?.openPauseAt?.(at)) hudCtx.togglePause({ at }); });   // FIRM-STARS: a pause page by name, wherever the player stands (the /mail door's)
   setZoneEntity(playerEntity);   // ...and on the classic row
   /** The duel's rows on a peer (ui/socialMenu.js): 'Accept duel' + 'Decline duel' while their challenge waits, 'Yield the
@@ -26803,7 +26800,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   const seatHalls = createSeatHallHost({ seatHere, guild: () => guildBook?.guild ?? null });   // HOST-SPLIT (DOMAIN2): a seat's halls, out of this scope
   const instanceDoor = createInstanceDoor({ online: () => onlineOn, instanceOk: () => !!(online?.instanceOk || chatLinks?.get('world')?.instanceOk), layoutOk: () => !!(online?.layoutInstanceOk || chatLinks?.get('world')?.layoutInstanceOk), account: () => social?.acct ?? null, leader: () => social?.party?.leader ?? null, character: () => realmSession?.id ?? null,
     castle: (site) => (online?.guildInstanceOk || chatLinks?.get('world')?.guildInstanceOk ? seatHalls.castleAt(site.mapId) : null),   // DOMAIN2: my guild's castle there, where the relay admits a guild (AUDIT DOMAINS R3: the world link's word too, as the instances' own)
-    members: () => social?.others() ?? [], questMachine: () => questBridge?.machine ?? null, openOverlay: (w, onClosed) => townTalk.pushOverlay(w, onClosed), say: (l) => townTalk.say(l), wild: () => seaVentures.openSeaAt(playerTravelPixel()),   // `wild`: inside the open zone nothing keeps an instance - its dungeons sealed, its halls the relay's to refuse; SEA-VAULTS: the open sea's too
+    members: () => social?.others() ?? [], questMachine: () => questBridge?.machine ?? null, openOverlay: (w, onClosed) => townTalk.pushOverlay(w, onClosed), say: (l) => townTalk.say(l), wild: () => seaVentures.openSeaAt(playerTravelPixel()) || !!cyrodiilTiers.hallHere(),   // `wild`: a hall keeps no instance - the relay's to refuse; SEA-VAULTS: nor the open sea
     startLair: (mapId) => starts.lairOpen(mapId),   // START-INSTANCE: a province start's dungeon, its commission still in it
     remains: () => legacyHost?.remainsWhere() ?? [] });   // HEIR-WHOLE: where the line's remains lie - a dungeon they lie in whole is the death quest's place
   // WITCH1 (bible/06-Systems/Witches-Festival.md): THE WITCHES' FESTIVAL IN THE STREETS (scenes/witchesHost.js) - the town
@@ -27413,9 +27410,9 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     // its whole dependency list - maps, the player pixel, the climate
     // reader - is the world's.
     openTeleportMap,
-    // IT1: the Fast Travel service's two reads - a driver's or a captain's map (only this host has a world to travel
-    // in), and AreEnemiesNearby(false, false), the strict pool the travel map's own door asks
-    openImmersiveMap,
+    // a carriage driver's two reads - his map (only this host has a world to travel in), and AreEnemiesNearby(false,
+    // false), the strict pool the travel map's own door asks
+    openCarriageMap,
     travelEnemiesNearby: () => duelEnemyNear() || areEnemiesNearby([...cityGuards.guards, ...exteriorFoes.foes]) || navalHostileNear(),
     get travelEnemiesText() { return localizedText('cannotTravelWithEnemiesNearby', CANNOT_TRAVEL_ENEMIES_TEXT); },   // L10N3d: read when the box opens
     // G6: the knightly smith's gift needs THIS host's inventory
@@ -28037,6 +28034,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   };
   const { carriageTown, tvEtherPlace, tvKnownGen, tvPlaceSummary, tvFarSettlements, junctionPlaceAt, knownPastBayIn } = createMapPlaces({   // HOST-SPLIT: src/scenes/mapPlacesHost.js
     captainLedger, etherPlaceClone, etherSea, locationIndex, mapDict,
+    cyrodiilTiers,   // a Cyrodiil hall: its own summary, spawned by the day
     provinceQuestPlaces, worldPlaces,   // BAY-LEFT-MAPS: a place past the Bay stood where it was found; TV5's near query
     get _locIndexGen() { return _locIndexGen; },
   });
@@ -28665,7 +28663,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     for (let y = at.y - r; y <= at.y + r; y++) {
       for (let x = at.x - r; x <= at.x + r; x++) {
         const summary = tvPlaceSummary(x, y);
-        if (!summary || summary.loc?.spawned) continue;   // SPAWN-PLATE: a spawned dungeon wears the dungeons' plate alone (travelViewDungeons), as on the Bay
+        if (!summary || summary.loc?.wildHall || summary.loc?.spawned) continue;   // SPAWN-PLATE: a spawned dungeon wears the dungeons' plate alone (travelViewDungeons), as on the Bay
         const rect = tvPlaceRect(summary);
         list.push({ key: `place:${summary.mapId}`, summary, x: rect.cx, z: rect.cz });
       }
@@ -28893,9 +28891,9 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     for (let i = _bandSpentAt.length - 1; i >= 0; i--) if (bandLifeOf(_bandSpentAt[i]) < life - 1) _bandSpentAt.splice(i, 1);   // AUDIT OW4 B7: said no more
   }
   /** A band's make, once: the themed group its seed rolls from its birthplace's table (the climate x day/night). */
-  /** PVPDUNGEONS: was this pixel in the open zone - the sea past Veilhaven's peace, online (every client reads it alike, so a
-   *  band's size is the same everywhere)? */
-  function wildBornHere(px, py) { return etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0; }   // ETHER-WILD: the open sea's packs too, online
+  /** Was this pixel on a tiered ground online - Cyrodiil's tiers or the sea past Veilhaven's peace? Every client reads it
+   *  alike, so a band's size is the same everywhere. */
+  function wildBornHere(px, py) { return cyrodiilTiers.onTiers(px, py) || (etherSea && _onlineWorldSession() && etherWildRingAt(px, py) > 0); }
   function bandMake(b) {
     if (_bandMake.has(b.id)) return _bandMake.get(b.id);
     const px = Math.floor(b.born.x / 32768), py = 499 - Math.floor(b.born.z / 32768);
@@ -29140,7 +29138,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
   const { travelViewMarks } = createTravelViewMarks({   // HOST-SPLIT: src/scenes/travelViewMarks.js
     TV_PLACE_LIFT, _bandChase, _bandSpent, _hiddenPeers, _lodesSensed, _peerMapPoses, _townOfMapId, _tvBountyHold,
     _tvLodeHold, _tvPartyHold, _tvVendorHold, _tvWaypointHold, _veils, _wildStrangerIds, bandMake, bandNowMs,
-    bandPlace, cam, carriageTown, csaOn, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
+    bandPlace, cam, carriageTown, csaOn, exteriorFoes, livingHideoutsHostOf, lodeSense, lodeWords, motherlodeBook,
     myGuildTag, owForecast, params, player, playerTravelPixel, questPixel, seaRaidPeerChase, townEcon, state, travelViewBands,
     travelViewCamps, travelViewDungeons, travelViewFarPlaces, travelViewPlaces, travelViewRaiders, travellerBook, tvPlaceRect, tvPlaceSummary,
     tvRaid, tvSceneKept, tvTrip, tvTripLive, walkMode, wildCampKeys, wildHidesPlayer,
@@ -31354,7 +31352,6 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (dwPlayer) {   // DW-D: ApplyUnderwaterPresentation - DFU's own UnderwaterFog, the mod's range and colour, over the sky's
       const _uw = dwPlayer.fog({ mode: fogNow.mode, density: fogNow.density, start: fogNow.start, end: fogNow.end, color: [...fogColor] }, cam.pos[1], daylightFactor({ night: isNight(minute), daylightScale: daylightScale(minute), weatherScale: wxNow.sun }));
       if (_uw) { renderer.setFog(_uw.mode, _uw.density, _uw.start, _uw.end, new Float32Array(_uw.color)); jungle?.under(sky); }   // AUDIT BANTHA1 HAZE-7: under the sea the sea's fog alone - the jungle's air off with the air's
-      _dwUnderFog = _uw;
     }
     sky.renderer.fogColor = fogColor;
     sky.renderer.fogMix = fogNow.excludeSky ? 0 : 1 - fogFactor(fogNow, 800);

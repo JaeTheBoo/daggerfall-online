@@ -185,6 +185,7 @@
       $('private-stop').hidden = !pv.on;
       for (const b of document.querySelectorAll('#private [data-act]')) b.disabled = !pv.enabled;
       $('private-address').disabled = !pv.enabled;
+      $('private-code').disabled = !pv.enabled;
     }
 
     // Enter takes the screen's own answer - the first run's card's, or PLAY once it can be pressed -
@@ -205,8 +206,9 @@
     const act = e.target.closest('[data-act]');
     // PLAY asks first - the main servers or a private server - unless a private server is already on
     if (act?.id === 'play' && !act.disabled && !privateOn && lastView?.panel === 'news') { show('choose'); return; }
-    // Join carries the address typed beside it
-    if (act && !act.disabled) bridge.act(act.dataset.act, act.dataset.act === 'private-join' ? $('private-address').value : undefined);
+    // Join carries the address and the join code typed beside it
+    const joinAsks = () => ({ address: $('private-address').value, code: $('private-code').value });
+    if (act && !act.disabled) bridge.act(act.dataset.act, act.dataset.act === 'private-join' ? joinAsks() : undefined);
     const link = e.target.closest('[data-open]');
     if (link) bridge.act('open', link.dataset.open);
   });

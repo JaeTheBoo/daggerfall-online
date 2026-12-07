@@ -69,9 +69,6 @@ export function setTravelPathMode(next) {
   return next;
 }
 
-/** The other mode (the switch's single press on a keyboard or a pad). */
-export const toggleTravelPathMode = () => setTravelPathMode(travelPathMode() === 'roads' ? 'free' : 'roads');
-
 /** Hear the mode change; returns the way to stop hearing it. */
 export function onTravelPathMode(fn) {
   listeners.add(fn);
@@ -110,9 +107,3 @@ export function pickNearPlaceMiddle(p, rect, grow = 0) {
 
 /** The fine-move modifier on a pointer event: Shift or Alt. */
 export const fineMoveHeld = (e) => !!(e && (e.shiftKey || e.altKey));
-
-/** Pins: back to the device's word. */
-export function _resetTravelPathMode() {
-  mode = null;
-  listeners.clear();
-}

@@ -207,7 +207,6 @@ export function bowReloadSeconds(liveSpeed, ctx = null) {
 export const MAX_GESTURE_SECONDS = 1.0;
 export const MAX_BOW_HELD_DRAWN_SECONDS = 10;
 export const BOW_SWITCH_DIVISOR = 1.7;
-export const RESET_JOYSTICK_SWING_RADIUS = 0.4;
 export const ATTACK_THRESHOLD = 0.05; // gesture travel / longest screen dim
 // AUDIT 23 (characters-14/combat-13): SWING_WEAPON_FATIGUE_LOSS and
 // ARROW_MOVEMENT_SPEED were duplicates of the live single sources

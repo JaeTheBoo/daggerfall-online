@@ -54,13 +54,18 @@ bench, facet at the jeweller's bench, the pan at a fire.
 third of the day. Each stands two hours or until 20 characters have struck it; each striker gets ore and 10 Marks, once an account a
 day. Warnings come 10 minutes ahead (30 with Motherlode Sense).
 
-**Where materials go.** A harvest lands in the Materials Bag, else the pack, as an ordinary item. A skinned body's
-meat goes to the Stores, for a client that asks it so (`butcheryStores`, `server-account/src/professions.js`
-`harvestNode`). The service counts what it handed out, and only counted units can go into the **Stores**, a
-per-character inventory the account service keeps (5,000 of a material at most). At a station the Crafting page draws
-Put everything in and Your Stores over the station worked there. A station draws from the Stores, the bag and the pack.
-A unit the service never counted is **loose**: a station may use it, but nothing made from it reaches a writ, guild
-Stores or the market.
+**Where materials go.** A harvest lands in the Materials Bag, else the pack, as an ordinary item. A skinned body's meat
+goes to the Stores, for a client that asks it so (`butcheryStores`, `server-account/src/professions.js` `harvestNode`).
+The service counts what it handed out, and only counted units can go into the **Stores**, a per-character inventory the
+account service keeps (5,000 of a material at most). At a station the Crafting page draws Put everything in and Your
+Stores over the station worked there. A station draws from the Stores, the bag and the pack. A unit the service never
+counted is **loose**.
+
+**Origins.** A station takes a material of any origin: gathered, bought with silver, bought with gold or loose
+(`src/net/bagLaw.js` `STATION_ORIGINS`). It spends the most walled first, so gathered and silver-bought units stay for
+writs and seats. What it makes takes the most walled origin it used: a smelt's ingot of gold-bought ore is gold's, and a
+piece crafted or tempered with loose or gold-bought goods is walled to gold. A writ, a seat writ, a gift to a town, the
+guild Stores and a Drakes listing take only counted own and silver-bought units (`WRIT_ORIGINS`), never walled goods.
 
 **Two pearls.** A net hauled at sea on witnessed ground may bring a **Black Pearl** (`src/net/professionLaw.js`
 `PEARL`, key `gem:pearl`). It is Fishing's own item, with its own card under Gems in the Stores. Its picture is
@@ -130,17 +135,12 @@ doubled for each earlier reforge of that piece.
 
 **A Master's work.** A Master may make one Legendary piece a UTC day of a wearable kind. The crafter chooses its three
 lines (at most one that procs); the service rolls their values inside the Legendary band. It spends the recipe's goods
-plus 2 Heartwood, 3 Black Pearls and 10 Arcane Essence. Heartwood and Arcane Essence count only if the character
-gathered them or bought them on the market with silver (`own` or `bought`, `src/net/masterLaw.js`). One traded, looted
-or bought with gold never counts, from the pack or the Stores. The Master box names how many such units the character
-holds (`masterNeeds` `walled`).
-
-A Black Pearl counts as a catalyst from any origin (`every`). Gold's and loose pearls are spent first, then
-bought, then own (`MASTER_EVERY_ORIGIN`). A Black Pearl jewel's own pearl is a good, not a catalyst: any pearl but one
-bought with gold.
+plus 2 Heartwood, 3 Black Pearls and 10 Arcane Essence (`src/net/masterLaw.js`). The catalysts are spent as the goods
+are, of any origin: gathered, bought with silver or gold, traded or looted, loose first, then gold's, then bought, own
+last. A Black Pearl jewel's own pearl is a good beside its three catalysts.
 
 A Master's work is never walled: it sells on the market for gold or silver, whatever its goods and catalysts were
-(`server-account/src/masterWork.js`). A craft's piece is walled as before: loose goods wall it to gold.
+(`server-account/src/masterWork.js`). A craft's piece is walled as before: loose or gold-bought goods wall it to gold.
 
 **Marks.** Only the account service holds Marks, and it mints them only for acts a server witnessed: Court writs,
 crafting writs, gate, raid, serpent, Elite Breach and fallen-star receipts (together at most 150 a day), Siege

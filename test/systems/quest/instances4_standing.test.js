@@ -109,9 +109,9 @@ test('STANDING a room\'s place and layout: the tags stripped to the dungeon whol
   assert.deepEqual(['dungeon:m5', 'dungeon:m5.m', 'dungeon:m5.s.c2', 'dungeon:m5.c1', 'interior:m5.1', null].map(dungeonBaseWhole), [true, false, false, false, false, false]);
 });
 
-test('STANDING offered only where the relay keys an instance at the world\'s layout - world363 and later', () => {
-  assert.equal(LAYOUT_INSTANCE_RELAY_MIN, 363);
-  assert.deepEqual(['world362', 'world363', 'world1000', 'world363x', undefined, 363].map(relaySupportsLayoutInstances), [false, true, true, false, false, false]);
+test('STANDING offered only where the relay keys an instance at the world\'s layout - world369 and later', () => {
+  assert.equal(LAYOUT_INSTANCE_RELAY_MIN, 369);
+  assert.deepEqual(['world368', 'world369', 'world1000', 'world369x', undefined, 369].map(relaySupportsLayoutInstances), [false, true, true, false, false, false]);
   assert.ok(relaySupportsLayoutInstances(RELAY_VERSION), 'this relay is one');
 });
 

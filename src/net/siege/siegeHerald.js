@@ -23,8 +23,6 @@ import { battleAnnouncement, seatWeekOf, seatWeekStartMs } from '../townSeatLaw.
 
 /** How long before battle is joined each mark falls, ms - after the Turning's own. */
 export const SIEGE_HERALD_BEFORE_MS = Object.freeze({ day: 24 * 3_600_000, hour: 3_600_000, five: 5 * 60_000 });
-/** The marks, in order. */
-export const SIEGE_HERALD_MARKS = Object.freeze(['turning', 'day', 'hour', 'five']);
 /** How often the timer looks, ms. */
 export const SIEGE_HERALD_TICK_MS = 1000;
 
@@ -33,8 +31,8 @@ export const SIEGE_HERALD_TICK_MS = 1000;
 export const fightAnnouncement = (f, seatName) =>
   f && Number.isFinite(f.startsAt) ? battleAnnouncement({ ...f, startsAt: f.startsAt * 1000 }, seatName) : null;
 
-/** When each mark falls for a battle of seat week `week` joined at `startMs`: `[[mark, atMs], ...]` in SIEGE_HERALD_MARKS'
- *  order. @param {number} week @param {number} startMs @returns {Array<[string, number]>} */
+/** When each mark falls for a battle of seat week `week` joined at `startMs`: `[[mark, atMs], ...]` in order:
+ *  turning, day, hour, five. @param {number} week @param {number} startMs @returns {Array<[string, number]>} */
 export function heraldMarks(week, startMs) {
   return [
     ['turning', seatWeekStartMs(week)],
@@ -43,7 +41,7 @@ export function heraldMarks(week, startMs) {
     ['five', startMs - SIEGE_HERALD_BEFORE_MS.five],
   ];
 }
-/** The latest mark passed at `nowMs` - its index in SIEGE_HERALD_MARKS - or -1: none passed yet, or battle joined. */
+/** The latest mark passed at `nowMs` - its index in heraldMarks' list - or -1: none passed yet, or battle joined. */
 export function heraldDue(week, startMs, nowMs) {
   if (!(nowMs < startMs)) return -1;
   let due = -1,

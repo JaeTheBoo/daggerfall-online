@@ -35,7 +35,7 @@ veil of fire (`src/ui/gate/gateVeil.js`).
 
 **The rite.** From the omen to the opening, 6 to 8 faithful and a Summoner work their rite in a circle 90-180 m from
 the gate (`src/net/gate/gateRite.js`). Breaking it pays each helper an extra Deadlands Ember when the breach closes, and
-a chest stands in their circle.
+a chest stands in their circle, one a breach for each character (`Server-Character.md`, A rite's casket).
 
 **The rite's kills** (`server/src/riteKills.js`). Each of the faithful the page stands carries its circle's tag
 (`riteKillTag`), and the game server tells each kill to the circle's cell. Under the relay setting `eventKills` at

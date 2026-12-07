@@ -13,7 +13,7 @@ import {
   TV_KIN_COLORS, TV_WHO_GROUPS, TV_RENOWN_STEPS, TV_NODE_KM_STEPS, TV_WHO_TEXT, _resetTravelViewFilters, travelViewFilters,
 } from '../../src/systems/travel/travelViewFilters.js';
 import { FRIEND_CSS } from '../../src/net/social.js';
-import { hasCarriageGate } from '../../src/world/immersiveTravelGates.js';
+import { hasCarriageGate } from '../../src/world/carriageStops.js';
 import { wheelPath, WHEEL_SPOKES } from '../../src/ui/carriageWheel.js';
 import { buildInkMarks, paintCarriageWheel, carriageWheelAt, markReach, placeNames, CARRIAGE_WHEEL_R } from '../../src/ui/ink/inkMap.js';
 import { readTravellerMarks, travellerMarksKey } from '../../src/ui/partyMapMarks.js';
@@ -68,7 +68,7 @@ test('OW-WHO / OW-NODE-KM law: a player shows by their kin\'s switch and the Ren
   _resetTravelViewFilters();
 });
 
-test('OW-HUBS law: a town stands a carriage when one of its blocks is a gate Immersive Travel edits - a composite on one too; the wheel is a rim, six spokes and a hub (mutants: a gate block missed; the spokes gone)', () => {
+test('OW-HUBS law: a town stands a carriage when one of its blocks is a city gate block - a composite on one too; the wheel is a rim, six spokes and a hub (mutants: a gate block missed; the spokes gone)', () => {
   const town = (...names) => ({ exterior: { exteriorData: { blockNames: names } } });
   assert.equal(hasCarriageGate(town('TVRNAL01.RMB', 'WALLAA09.RMB')), true);
   assert.equal(hasCarriageGate(town('WALLAA11.FARMAA00.RMB')), true, 'Beautiful Cities\' composite on a gate');
@@ -155,7 +155,7 @@ test('OW-KIN / OW-WHO on the travel map: the rows keep their kin and Renown, a k
   // (DFU's mask, `y * 1000 + x`), one past the Bay by its whole id where the registry stands it - never every id as the Bay's
   assert.match(W, /on = isCarriageTown\(townOfKey\(id\)\);/);   // PIN MOVED (AUDIT CAPITAL-CARRIAGES L6): a capital's slice by its gates, else the blocks' word
   assert.match(W, /if \(key < BAY_PIXEL_IDS\) return locationIndex\.get\(`\$\{key % MAX_MAP_PIXEL_X\},\$\{Math\.floor\(key \/ MAX_MAP_PIXEL_X\)\}`\);/);
-  assert.match(W, /if \(!immersiveTravelLoaded\(\) \|\| !Number\.isFinite\(mapId\)\) return false;/, 'no carriages without the mod');
+  assert.match(W, /if \(!Number\.isFinite\(mapId\) \|\| isHallMapId\(mapId\)\) return false;/, 'drivers at every city gate, a hall no town');
   // PIN MOVED (TOWN-ECON TE1, test/systems/townecon.test.js): the Overworld's card is the town's (systems/town/townEcon.js tipFnAt -
   // made only when its plate is under the pointer, one kept a town); SEAT-TIP's seat card is its guild lines
   assert.match(W, /seaRaidPeerChase, townEcon, state, travelViewBands,/, 'a town\'s card, made only when its plate is asked');

@@ -579,8 +579,8 @@
   {
     "name": "WW5-SD-the-province-hollow-unbuilt",
     "file": "src/scenes/spawnStandHost.js",
-    "old": "return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || host.capitalLocationAt(px, py)",
-    "new": "return host.capitalLocationAt(px, py)",
+    "old": "return (locationIndex.get(`${px},${py}`)?.superTier ? locationIndex.get(`${px},${py}`) : null) || (params.has('online')",
+    "new": "return (params.has('online')",
     "tests": [
       "test/world/worldWide/ww5_hollows.test.js"
     ],

@@ -389,6 +389,7 @@ import { submitGuildLogo, withdrawGuildLogo, clearGuildLogo, guildLogoBytes } fr
 import { GUILD_LOGO_BODY_MAX, guildLogoPathOf } from '../../src/net/guild/guildLogoLaw.js';   // SAFE8: the moderators' queue in Discord
 import { FEED_MAX_BYTES, FEED_SIG_HEADER } from '../../src/net/safety/chatFeed.js';   // SAFE5: the relay's feed of public lines
 import { discordLoginOf, discordLoginDoor, discordGate, discordWordKept, claimAccount, namesRefusedAtRegister, linkDiscordStart, discordCardOf, DISCORD_CLAIM_PATH, DISCORD_LINK_START_PATH, DISCORD_LOGIN_ROUTES } from './discordLogin.js';
+import { actingAccount } from './sessionPowers.js';
 import { heartbeat } from './heartbeat.js';   // SCALE4c: one request for a tab's three clocks
 import { ADMIT_ROUTES, admitWait } from './admit.js';   // ADMIT-LINE: the sign-in line
 export { AdmitGate } from './admit.js';   // ADMIT-LINE: the line's Durable Object (wrangler.toml binds it from this module)
@@ -1296,6 +1297,8 @@ const service = {
       const discordNo = discordWay?.only ? await discordGate(ctx, discordWay, who.player) : null;
       if (discordNo) return json(discordNo, 403, origin);
       if (discordWay && !discordWay.only) await discordWordKept(ctx, discordWay, who.player);
+      // a Discord role's staff power acts only in a session a Discord sign-in opened, never one a password opened
+      who.player = actingAccount(who.player, who.session);
       // SAFE4: A BANNED ACCOUNT ACTS IN NOTHING - no token (so no room), no save, no trade - and is told until when, and why,
       // on every door; it may still sign out
       // STAFF-PANEL5-FREEZE (staffFreeze.js; design doc Weak spots: "Freeze blocks only some routes"): ONE FREEZE GATE BESIDE
@@ -2778,7 +2781,7 @@ const service = {
       }
 
       if (path === DISCORD_CLAIM_PATH && request.method === 'POST') {
-        const r = await claimAccount(ctx, env, who.player, body);
+        const r = await claimAccount(ctx, env, who.player, body, who.session);
         return json(r.body, r.status, origin);
       }
 

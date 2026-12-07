@@ -1,0 +1,39 @@
+[
+  {
+    "name": "PARITY-PREPARE-any-folder-deleted",
+    "file": "tools/parity/prepare.sh",
+    "old": "  if [ \"$DFU_PATH\" = \"$D/dfu\" ]; then\n    rm -rf \"$DFU_PATH\"\n  elif",
+    "new": "  rm -rf \"$DFU_PATH\"\n  if false; then\n    :\n  elif",
+    "tests": ["test/tooling/parityprepare.test.js"],
+    "note": "DFU_PATH set to the folder that holds a checkout deletes the whole folder."
+  },
+  {
+    "name": "PARITY-PREPARE-a-folder-with-files-cloned-into",
+    "file": "tools/parity/prepare.sh",
+    "old": "  elif [ -n \"$(ls -A \"$DFU_PATH\" 2>/dev/null)\" ]; then\n",
+    "new": "  elif false; then\n",
+    "tests": ["test/tooling/parityprepare.test.js"]
+  },
+  {
+    "name": "PARITY-PREPARE-the-half-made-clone-kept",
+    "file": "tools/parity/prepare.sh",
+    "old": "    rm -rf \"$DFU_PATH\"\n",
+    "new": "    :\n",
+    "tests": ["test/tooling/parityprepare.test.js"]
+  },
+  {
+    "name": "PARITY-PREPARE-master-fetched",
+    "file": "tools/parity/prepare.sh",
+    "old": "origin \"$DFU_COMMIT\"",
+    "new": "origin master",
+    "tests": ["test/tooling/parityprepare.test.js"],
+    "note": "Each new DFU commit lands unread, and a patch that no longer applies stops the harness."
+  },
+  {
+    "name": "PARITY-PREPARE-the-whole-tree-checked-out",
+    "file": "tools/parity/prepare.sh",
+    "old": "  git -C \"$DFU_PATH\" sparse-checkout set --cone Assets/Scripts\n",
+    "new": "",
+    "tests": ["test/tooling/parityprepare.test.js"]
+  }
+]

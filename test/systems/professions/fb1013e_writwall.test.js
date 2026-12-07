@@ -183,7 +183,7 @@ test('WRIT-WALL the report: Iron off an Alchemist\'s shelf in the bag, then Iron
   // reader to withdraw them (withdrawn, they stay gold's: no writ, station or guild Stores takes them from the pack either)
   const asked = await s.call('/v1/writs/deliver', { character: tom.character, id: `h:${Math.floor(_now / 86_400)}:${ALIKR}:40:0`, rid: rid() }, tom.secret);
   assert.deepEqual(asked.body, { error: 'stores-gold' });
-  assert.equal(accountRefusalText('stores-gold'), 'What you bought with gold is not used there, in your Stores or out of them: it goes to your pack or back on the market for gold.');
+  assert.equal(accountRefusalText('stores-gold'), 'What you bought with gold can\'t fill a writ or go to a guild\'s Stores. Use it at a station, or sell it again for gold.');
   assert.doesNotMatch(accountRefusalText('stores-gold'), /[Ww]ithdraw/, '"Withdraw it to your pack" (its words before WRIT-WALL) promised what withdrawing never gives');
 });
 

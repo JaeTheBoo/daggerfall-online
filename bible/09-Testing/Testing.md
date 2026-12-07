@@ -46,8 +46,10 @@ meet it directly: it is what keeps a change from reaching them broken.
 - **Where CI runs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, `check.yml`'s `check` and the
   patch-notes check run where the repository variable `CI_RUNNER` says: the CI box's four check runners (`dfo-ci`), or
   GitHub's own when it is unset. Every job that holds a secret or builds what ships runs where `DEPLOY_RUNNER` says: the
-  box's six deploy runners (`dfo-deploy`), which never take a pull request's code. `bible/09-Testing/CI-Box.md` says
-  how the box is set up and how to move CI back to GitHub.
+  box's six deploy runners (`dfo-deploy`), which run only main's jobs and never a pull request's code. Its secrets
+  come from the `production` environment, and the release key from `release-signing`.
+  `bible/09-Testing/CI-Box.md` says how the box is set up and how to move CI
+  back to GitHub.
 - **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
   (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check and main's deploy
   take only the sample: `check.yml` and `deploy.yml` ask verify for `sample`, and the shards get `TEST_SWEEP=sample`.
@@ -92,9 +94,11 @@ meet it directly: it is what keeps a change from reaching them broken.
 - **Run without game data, or skip by name.** Synthetic tests build their data in memory and always run. Real-data
   tests are gated on `ARENA2_PATH` (a `skipReal` reason) and pin observed counts, names, ids and checksums. CI has no
   ARENA2, so a real-data pin is a local gate only. When you change a law, grep the gated files for it too. Get the data
-  with `sh tools/fetch-data.sh`, then `ARENA2_PATH=/home/claude/dfdata/arena2 npm test`.
+  with `sh tools/fetch-data.sh`, then `ARENA2_PATH=/home/claude/dfdata/arena2 npm test`. The script unpacks the zip
+  only when its SHA-256 is the one it records (`test/tooling/fetchdata.test.js`).
 - **Find Daggerfall Unity through `test/dfuRoot.mjs`.** Parity pins that regenerate a table from DFU's C# read
-  `DFU_ROOT`: `DFU_PATH` first, then the sparse clone `tools/parity/prepare.sh` makes. With neither they skip.
+  `DFU_ROOT`: `DFU_PATH` first, then the sparse clone `tools/parity/prepare.sh` makes. With neither they skip. The
+  clone is of the one DFU commit the script pins (`test/tooling/parityprepare.test.js`).
   `test/tooling/parityroot.test.js` fails a test that hardcodes the path.
 - **Treat a skip as not a pass.** A pin that never runs proves nothing. Run gated pins where their data is.
 - **Answer for Tamriel.** A world test pins a case past the Iliac Bay beside the Bay's, and a probe runs in another

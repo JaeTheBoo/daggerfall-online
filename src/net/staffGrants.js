@@ -14,8 +14,8 @@ export const STAFF_GRANTS = Object.freeze([
   'full-record', 'trends', 'items', 'staff-notes', 'add-note', 'direct-chat',
   // the acts on a character and its account
   'ban', 'unban', 'mute', 'unmute', 'freeze', 'unfreeze', 'message', 'sign-out', 'trade-hold', 'remove-gold', 'remove-silver', 'rename',
-  // a character moved to another account: no position holds it, so it is an Admin's
-  'transfer-character',
+  // a character moved to another account, and Aurum given to one: no position holds either, so each is an Admin's
+  'transfer-character', 'give-aurum',
 ]);
 
 /** Full access to the Characters tab: every card, every fact and every act there but Transfer. */

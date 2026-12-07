@@ -537,8 +537,8 @@
   {
     "name": "SHIP-SAIL-popup-built-unpriced",
     "file": "src/ui/travel/travelPopUp.js",
-    "old": "      if (refusal) { this._itText = IT_TEXT[refusal]; this.top = 'itPush'; }\n    }\n    this.refresh();",
-    "new": "      if (refusal) { this._itText = IT_TEXT[refusal]; this.top = 'itPush'; }\n    }",
+    "old": "    if (this.carriage) Object.assign(this, carriagePopUpDefaults());\n    this.refresh();",
+    "new": "    if (this.carriage) Object.assign(this, carriagePopUpDefaults());",
     "tests": [
       "test/systems/travel/disc28e_shipport.test.js"
     ],

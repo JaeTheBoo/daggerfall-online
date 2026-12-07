@@ -48,7 +48,7 @@ world pixel's key. Its page dresses it off the continent it traces at boot, so t
 its thread first (`game-server/src/serverTamriel.js`): the game's picture of Tamriel traced by the page's own
 `preloadTamrielTrace`, and the Bay fitted on it by `fitBayToPicture`. The level source waits for it before it builds
 such a room. `worldSpawnAt` reads the pixel's region, politic and climate through the maps composed as the page
-composes them, then clones the same template. It refuses a pixel at sea or past the Veil, where its page stands no
+composes them, then clones the same template. It refuses a pixel at sea, past the Veil or on Cyrodiil's tiers, where its page stands no
 spawn. A folder without the picture builds no spawn past the Bay.
 
 **A lair past the Bay.** A lair stands on its cell's one site, and its id is the lairs' lane over the cell. The
@@ -3128,7 +3128,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   each room the relay leaves to the server, at either reach, is one it builds; a castle's id and its one room; the
   server's castle as the page's clone, its halls' court the page's copy, built for every capital at either reach; a
   spawn past the Bay's id and its lane; the continent installed and the Bay's fit; the server's spawn past the Bay as
-  the page's clone over the page's maps, built at either reach; the sea and past the Veil refused.
+  the page's clone over the page's maps, built at either reach; the sea, past the Veil and Cyrodiil's tiers refused.
 - `test/server/gameserver_lairs.test.js` - a lair's id and its lane; the server's maps and heights as the page's
   boot composes them, the world host's order pinned; the server's lair as the page's place host stands it, cell for
   cell, by its id, and built at either reach; the level source waiting for the continent.

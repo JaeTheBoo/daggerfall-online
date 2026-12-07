@@ -20,6 +20,7 @@ kind and ref, so none is written twice:
 | `cache` | `<cache>:<week>` | a coffer's Aurum, once a week |
 | `patreon` | `<Patreon user>:<total>` | what that total adds |
 | `gift` | the gift's key | the gift's Aurum, once |
+| `staff` | `<staff member>:<click>` | an Admin's gift from the staff page (`server-account/src/staffAurum.js`), once a press |
 | `buy` | the ware | its price, negative |
 | `track` | `<season>:premium` | the premium track's price, negative |
 | `panel` | `<season>:<item>` | the item's price, negative |
@@ -93,7 +94,8 @@ day.
 - `src/net/aurumCacheLaw.js`, `src/net/cacheProof.js` - coffers and their proof
 - `src/net/giftLaw.js` - gifts
 - `server-account/src/aurum.js` - balance and buys; `server-account/src/aurumCache.js` - coffer claims;
-  `server-account/src/patreon.js` - Patreon payments; `server-account/src/staffShop.js` `shopDemand` - staff demand
+  `server-account/src/patreon.js` - Patreon payments; `server-account/src/staffShop.js` `shopDemand` - staff demand;
+  `server-account/src/staffAurum.js` - an Admin's gift from the staff page
 - `src/scenes/aurumCacheHost.js`, `src/world/aurumCofferArt.js` - the coffer in the dungeon
 - `test/net/aurum_law.test.js` - rotation, packs never sold, weeks
 - `test/server/aurum_service.test.js` - balance, every line kind, deeds, buy and guards, the switch
@@ -102,6 +104,7 @@ day.
   `test/scenes/aurum_cache_world.test.js`, `test/world/aurum_coffer_art.test.js` - coffers, claims, proof, placement
   in the Bay and past it, art
 - `test/server/patreon_link.test.js`, `test/server/thanks_post.test.js` - Patreon and the gift
+- `test/server/staffaurum.test.js` - the staff page's gift
 
 ## Open
 

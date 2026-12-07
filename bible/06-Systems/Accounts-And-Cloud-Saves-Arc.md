@@ -128,6 +128,7 @@ customs is open: while it is closed, the service refuses the grant (`customs-clo
 - `test/server/audit0929_terms.test.js` - the Terms gate
 - `test/server/discordlogin.test.js`, `test/server/discordrenew.test.js`, `test/server/discordbeside.test.js` - sign-in
   through Discord, its renewal, and Discord beside the password with Link Discord
+- `test/server/staffpowersession.test.js` - a staff power acts only in a session a Discord sign-in opened
 
 
 ## Sign-in through Discord
@@ -180,6 +181,15 @@ renewal, and `titles.js` `discordAdmin` reads it only where Discord signs player
 Off, nothing asks Discord again, so the stored word makes nobody an Admin. A renewal Discord refuses (the role or the member gone,
 the token taken back) sets it to 0 along with dropping the token. `players.discord_staff` keeps the staff page's
 position roles the same way (`Staff-Page.md`, Staff positions); the two above are also powers in the game.
+
+**A staff power needs a Discord session.** Each game session keeps how it was opened (`sessions.via_discord`,
+migration 0236). A Discord sign-in opens one that reads 1, and so does a device such a session admits
+(`/v1/auth/session`). A password, a recovery code or a guest's first session reads 0, and a claim's session reads
+what the claiming session did. In a session that reads 0, the account acts without its Discord admin and staff word
+(`sessionPowers.js` `actingAccount`). Its token carries no staff glyph, the game's staff doors (`/v1/mod/*`,
+`/v1/dev/*`) refuse it, and Hide me does not hide it. Live keeps the password, and the service renews a linked
+account's word with its kept Discord token, so this keeps a password from carrying a staff power. The stored word
+stays for the staff page and the Discord sessions, and the tester title stays.
 
 **The QA Testers' title.** `players.discord_tester` keeps Discord's word on the tester roles (`DISCORD_TESTER_ROLES`)
 the same way: written at each sign-in and renewal, and set to 0 by a renewal Discord refuses. Where Discord signs

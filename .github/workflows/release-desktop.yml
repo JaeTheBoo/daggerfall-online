@@ -1,9 +1,9 @@
-# The DOWNLOADABLE build (Desktop-App.md). Pushing a tag shaped
-# app-v* builds the desktop shell's installers on all three OSes and
-# attaches them to a GitHub Release at that tag - which is where the
-# landing page's "On your desktop" section points. workflow_dispatch
-# builds the same installers as run artifacts, for trying a build
-# without cutting a release.
+# The DOWNLOADABLE build (Desktop-App.md). A merge to main whose deploy
+# passed builds the desktop shell's installers on all three OSes and
+# attaches them to a GitHub Release at an app-v* tag - which is where the
+# landing page's "On your desktop" section points. workflow_dispatch on
+# main builds the same installers as run artifacts, for trying a build
+# without cutting a release, or cuts a release at the tag it names.
 #
 # The house gate rides in front: the `gate` job runs the whole check,
 # and every OS leg `needs` it (a red suite never ships an installer any
@@ -30,10 +30,11 @@ name: release-desktop
 # that held it to the package version are retired with it: ONE shell
 # variable names the number, and both the tag and the stamp electron-
 # builder bakes in read it, which is the whole of REL1's lesson.
-# A pushed app-v* tag and a dispatch with release_tag remain as manual
-# doors (a hotfix off a branch - at a NEW tag: a published release is
-# never re-cut in place, AUDIT INSTALL L3-2) and take their version from
-# the tag they name.
+# A dispatch on main with release_tag is the manual door, at a NEW tag
+# (a published release is never re-cut in place, AUDIT INSTALL L3-2),
+# and takes its version from the tag it names. A pushed tag starts
+# nothing: anyone with write access can push one, and the publish job's
+# token is the production environment's, which serves main alone.
 #
 # REL4 (2026-09-29, Mac: "drastically improve the install experience"):
 # THE RELEASE IS PUBLISHED WHOLE, ONCE. Each OS leg used to create-or-
@@ -51,9 +52,6 @@ name: release-desktop
 # publishes it in one step. `latest` never names a release that is half
 # there.
 on:
-  push:
-    tags:
-      - 'app-v*'
   # A merge to main is released once deploy.yml has passed on it. That run verified the commit, deployed live's box and
   # published the site from it, so the release builds the same commit and does not verify it again. A deploy run by hand cuts no release.
   # A merge is released only when the client moved since the newest release (infra/realm/deployParts.mjs).
@@ -62,6 +60,7 @@ on:
     types: [completed]
     branches:
       - main
+  # By hand, for the owner alone: version and gate skip anyone else's run, and every other job waits on them.
   workflow_dispatch:
     inputs:
       release_tag:
@@ -76,8 +75,8 @@ permissions:
 # uploaded is worse than one late. GitHub keeps ONE run waiting per group
 # and cancels an older waiting run when a newer one queues - so of several
 # merges that land during a release, the newest is cut next, carrying the
-# others' commits under a higher number. A manual door (a pushed tag, a
-# dispatch) is a group of its own, so the next merge never cancels it.
+# others' commits under a higher number. A dispatch is a group of its
+# own, so the next merge never cancels it.
 # AUDIT INSTALL L3-6: "runs queue rather than cancel" was true of one
 # waiting run only, and a dispatch waiting behind a release was cancelled
 # by the next merge without a word.
@@ -86,7 +85,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # REL3: ONE NUMBER. The dispatch input or the pushed tag names it
+  # REL3: ONE NUMBER. The dispatch input names it
   # outright; a main push derives it - MAJOR.MINOR from the committed
   # base, PATCH from `git rev-list --count HEAD`. A dispatch with no
   # tag is artifacts-only, as before. Both the release tag and the
@@ -103,7 +102,7 @@ jobs:
   # A main release starts only from a pushed merge whose deploy passed. Every job below builds and tags `commit`: the
   # one that deploy verified, which a later merge may already have passed on main by the time this runs.
   version:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       tag: ${{ steps.reltag.outputs.tag }}
@@ -127,7 +126,6 @@ jobs:
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           TAG="$RELEASE_TAG"
-          if [ -z "$TAG" ] && [[ "$GITHUB_REF" == refs/tags/app-v* ]]; then TAG="$GITHUB_REF_NAME"; fi
           if [ -z "$TAG" ] && [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
             BASE=$(node -p "require('./app/package.json').version.split('.').slice(0,2).join('.')")
             TAG="app-v${BASE}.$(git rev-list --count HEAD)"
@@ -160,7 +158,7 @@ jobs:
 
       # A main release is built only when the client moved since the newest release on main's line, the one players
       # have: a merge that moved only the server, or neither, gives them nothing new. Every published release leaves
-      # its tag in this repository (the publish job's last step). A pushed tag or a dispatch is always built.
+      # its tag in this repository (the publish job's last step). A dispatch is always built.
       # The import graph's parser is restored only, so a cache made here never stands in for the verify's own.
       - name: Cached dependencies
         id: deps
@@ -188,7 +186,7 @@ jobs:
   # parallel jobs, pinned to the commit the legs build. A main release
   # skips it: deploy.yml's run verified that commit already.
   gate:
-    if: github.event_name != 'workflow_run'
+    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run')
     uses: ./.github/workflows/verify.yml
     with:
       ref: ${{ github.sha }}
@@ -324,15 +322,60 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ needs.version.outputs.tag != '' && 1 || 14 }}
 
-  # REL4: ONE publish, and only when every leg passed - `needs: build`
-  # waits for the whole matrix, and a failed leg skips this job, so no
-  # partial release is ever cut.
-  publish:
+  # The release's signed statement: each file the legs built, by its size, sha256 and sha512, signed with the key only
+  # this job holds (app/lib/releaseSignature.cjs). A copy refuses any update its release's statement does not vouch
+  # for, so whoever can write the releases still cannot ship code without this key. The key is the one secret of its
+  # own environment, which serves main alone and can be set to wait for the owner's approval.
+  sign:
     needs: [version, build]
-    # A main release skips `gate`, and GitHub skips a job whose `if:` names no status when any job up its chain was
-    # skipped, even past a `build` that ran. So the status is named: every leg passed, and the run goes on.
     if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    environment: release-signing
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.commit }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Collect every leg's files
+        uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: release
+          merge-multiple: true
+
+      - name: Sign the release
+        shell: bash
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+          TAG: ${{ needs.version.outputs.tag }}
+          RELEASE_COMMIT: ${{ needs.version.outputs.commit }}
+        run: node scripts/desktopRelease.mjs sign release "$TAG" "$RELEASE_COMMIT" signed
+
+      - name: Hand the signature on
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-signature
+          path: signed/Daggerfall-Online-release.json
+          if-no-files-found: error
+          retention-days: 1
+
+  # REL4: ONE publish, and only when every leg passed - `needs: build`
+  # waits for the whole matrix, and a failed leg skips this job, so no
+  # partial release is ever cut. Nor an unsigned one: it waits for `sign`.
+  publish:
+    needs: [version, build, sign]
+    # A main release skips `gate`, and GitHub skips a job whose `if:` names no status when any job up its chain was
+    # skipped, even past a `build` that ran. So the status is named: every leg passed, and the run goes on.
+    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' && needs.sign.result == 'success' }}
+    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    environment: production
     permissions:
       contents: write
       pull-requests: read   # REL6: the notes are the merged pull requests' own
@@ -397,6 +440,14 @@ jobs:
       - name: The set is whole
         run: node scripts/desktopRelease.mjs check release
 
+      # The statement the sign job made, read with the shell's own keys and held to the bytes of every file about to be
+      # published: a file changed after signing, or a key the shell does not trust, publishes nothing.
+      - name: The signature vouches for every file
+        shell: bash
+        env:
+          TAG: ${{ needs.version.outputs.tag }}
+        run: node scripts/desktopRelease.mjs verify release "$TAG"
+
       # DA13: the update a player of the release players have now takes to this one, measured - and a release whose
       # update is no longer the files that changed (most of the game again, or the shell's id moved with no shell file
       # changed: every update the installer's) is not published. The first release with a game has nothing before it.
@@ -455,8 +506,8 @@ jobs:
 
       # AUDIT 68: target_commitish cuts a NEW tag at the commit these
       # installers were built from. Without it GitHub cuts it at the
-      # default branch's head at upload time - main has moved on by
-      # then, and a dispatched hotfix branch's tag lands on main.
+      # default branch's head at upload time, and main has moved on by
+      # then.
       # REL4: a DRAFT, so nothing is visible while the files upload.
       # The body is the patch notes; GitHub appends its generated list
       # of merged changes beneath them, once.
@@ -502,7 +553,7 @@ jobs:
 
       # The next release's notes and a renote both find a release by its tag in this repository's
       # history, so a release published elsewhere leaves its tag here too, at the commit its files
-      # were built from. A tag already here (a pushed tag started this run) is kept as it is.
+      # were built from. A tag already here is kept as it is.
       - name: The tag here too, when the release went elsewhere
         if: steps.host.outputs.elsewhere == 'true'
         env:

@@ -275,7 +275,7 @@ export async function decorOf({ db }, player, { mapId, buildingKey, seat = false
   const cap = home?.guild_id != null ? DECOR_HALL_CAP : decorCapOf(home?.ground);   // DECOR-ROOMY: the room's own, said with it
   // AUDIT HOME-VOTE A3: a home the town voted below zero is handed to anyone but its insiders as Daggerfall furnished it
   // - no placed piece but its hired trader with goods on sale (a shop, never a decoration: B2, II A1), nothing taken out
-  // - by the service, so a build from before HOME-VOTE shows no more than the law (homeVotes.js homeShownTo)
+  // - by the service, so a build from before HOME-VOTE shows no more than the law (homeVotes.js homeShownOf)
   if (!homeShownOf(shown?.results?.[0] ?? null)) return { mapId, buildingKey, pieces: await shopOf(db, mapId, pieces), hidden: [], rev, cap, ...arms };
   return { mapId, buildingKey, pieces, hidden: hiddenListOf(hidden?.results?.[0] ?? null), rev, cap, measured: home?.ground != null, ...arms };
 }

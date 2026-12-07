@@ -94,7 +94,8 @@ Jumping, Stealth, Swimming, Climbing and Running (`SERVER_SKILL_SLOTS`) are the 
 are the page's. A checkpoint keeps the home's value, uses and progress of a server slot. Their uses move only by the
 game server's events, an act, or the page's practice taken within its pace. `lastSkillCheckTime` and
 `timeOfLastSkillTraining` are `act` fields, which the raise and a session write. `practice`, the page's count of each
-motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). So is `minMetalToHit`, since
+skill's uses while it plays through its home, and `lessons`, the quest lessons it owes, are the page's
+(`CLIENT_FIELDS`). So is `minMetalToHit`, since
 the game server takes the metal a blow needs from the record's curse (`curseMetal`). `PAGE_FIELDS` holds 58.
 
 **Every slot the server's.** Under `ownMode` `skills:server` all 35 slots are the server's (`holdAllSkills`,
@@ -104,6 +105,16 @@ weighed them. A checkpoint keeps the home's value, uses and progress of each slo
 stands, and a level is owed only on the server's skills (`heldSum` reads the save the home holds). Each answer says it
 (`ss`: the ready, each `ckd` and `did`). The page then tallies no skill it does not practise for its home
 (`serverCounts`): it shows what the home tells it.
+
+**The page's own skills, measured.** Under `ownMode` `skills:measure` the home measures the thirty page skills
+against paces of their own at each checkpoint (`src/net/realm/skillPace.js`, `server/src/homeSkillPace.js`). It
+keeps the page's word and logs a `skills:` line: each skill whose practice rose, the held seconds since the last
+checkpoint, and what a pace would hold back. Thirteen skills have a pace. A weapon skill, Archery and Critical
+Strike take a pair's swing floor each, 0.36 s (`SWING_PAIR_FLOOR_S`). A school takes a third of a cast's
+0.35 s, since a spell holds three effects. Each lane has room for the held time since the last checkpoint and a bank
+of 16 uses (`HOME_SWING_BANK`). A pupil goes at its factor. The other seventeen have no timer in play: a talk window
+opened again, a trade confirmed, a foe met, a bandage used. Their counts are only logged. The held clock keeps the
+record (`sp`).
 
 **The acts the home judges.** Under `skills:server` the home gives the uses of acts it judges itself
 (`server/src/homeSkills.js`). A night it takes on the held clock earns Medical once for each of its eight hours, as
@@ -1211,6 +1222,19 @@ the vault files them in `claim_flags` in the same batch that moves the row, by a
 name. On the beta, the stack writes `CLAIMS` into the relay's file when its caller names a value, and a run that
 names none keeps what the file holds (`infra/realm/realm-stack.sh`).
 
+**A session's mode.** A page sets up its claims features once, at its boot, from the mode its `ready` tells
+(`src/scenes/realmHomeHost.js`). So the home judges each session by that mode and never harder
+(`src/net/realm/claimSession.js`). A boot's hello names no change applied (`ca`). It writes the mode into the held
+clock (`cm`), and the save carries it to the vault. A page booted under `off` is judged `off`. A page booted under
+`log` or `on` is judged `on` only while the setting is `on` too, and `log` otherwise. A session with no boot on
+record is judged as the setting says, but `log` where it says `on`.
+
+**When the setting moves.** A setting that moves from a page's boot, other than from `on` down to `log`, leaves the
+page 15 minutes under its boot's mode. Then the home ends the session with `reload` after its next kept checkpoint,
+so nothing is left unsent. A session that sends none in the next 11 minutes is ended at its next frame, and its
+reconnect is refused (`server/src/homeClaimSession.js`). Each end is logged as a `claims:` line. The page's reload
+is a boot, judged under the new mode.
+
 **A proof.** A claim, an arrival or a change of a piece's power may carry the server's proof of it, `pf`, of at
 most 2,048 characters (`src/net/realm/proofBook.js`). Its kind picks its prover (`server/src/homeProofs.js`
 `PROVERS`, one line a kind), which the home asks of every claim, arrival or change of that kind, proved or not.
@@ -1513,15 +1537,20 @@ page's index stands within its kind's most. A guild's shelf asks no membership y
 | `search` | what a search of a crate, a chest or a grave turns up, taken | each character's own | the search's period |
 | `treasure` | a tavern's or a guild hall's treasure pile, taken | each character's own | the day |
 | `camp` | a World of Daggerfall camp's pile, taken | each character's own | the day |
-| `rite` | the casket of a broken rite, taken | each character's own, wherever it stands | the day |
+| `rite` | the casket of a broken rite, taken | each character's own, wherever it stands | its breach |
 
 **A scene's own container.** A treasure pile, a camp's pile and a rite's casket are rolled by the chain the page
 rolls them with (`src/systems/loot/pileRolls.js`, `riteChest.js`), at the stock's Luck. A treasure pile stands only
 at a marker the building's files hold, in a tavern or a hall of the Thieves Guild or the Dark Brotherhood. A camp
-is named by its marker's site (`stockLists.js` `campStockSource`), twice the matrix under a Bounty. A rite's
-casket is one a character a day, so a second circle that day hands the same, emptied casket. The page lays the
-server's list (`stockPile`) and rolls its own only where no server stocks. A camp's site and its Bounty, and a
+is named by its marker's site (`stockLists.js` `campStockSource`), twice the matrix under a Bounty. The page lays
+the server's list (`stockPile`) and rolls its own only where no server stocks. A camp's site and its Bounty, and a
 hall's guild, are the page's word, bounded by the kind's most.
+
+**A rite's casket.** A rite's casket is one a character a breach, the same wherever it is asked. The page names the
+breach by its gate number (`n`). The stock rolls a casket only while that breach's circle stands, or within a minute
+after (`game-server/src/stock.js` `riteChestAskable`). Each theatre's breach is its own, so two breaches on one day
+hand two caskets. The casket's pile waits, empty, for its list, and an empty list is a casket already opened
+(`src/scenes/riteHost.js` `chest`).
 
 **Coin off a list.** Gold taken off one of the server's lists is claimed by that list (`stock` with the list's
 name, `src/systems/stockOrigin.js`). The home asks the stock to give that many coins up there, as it asks for a
@@ -2464,6 +2493,8 @@ alone, and a stack carries no id, so its mark is the page's word.
 - `test/server/containers_played.test.js` - a tavern's treasure pile, a camp's pile and a rite's casket, each the
   server's for its character, their pieces and coin kept once; a take from afar, a hall that stands none, another's
   pile, a coin the list never held; the law's bare take, sea sale and wager, and the stake's room.
+- `test/server/stock_ritebreach.test.js` - a rite's casket one a breach: the same breach's wherever it is asked,
+  another breach's its own on the same day, and none for a breach whose circle does not stand.
   `test/server/counter_played.test.js` - a counter's buy and sale at the server's price, a page that says it paid
   one gold or sold at the piece's worth, one short of gold, the law off, and the page laying the terms.
 - `test/server/gameserver_challenge.test.js` - a served foe's tier past 100, against a page copy the page scaled.

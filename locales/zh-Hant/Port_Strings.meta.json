@@ -4504,11 +4504,6 @@
   "tr": "a9c3538a43d2",
   "by": "claude-in-session"
  },
- "prof.master.walled": {
-  "en": "b4f58d206c07",
-  "tr": "8a4603e44dd1",
-  "by": "claude-in-session"
- },
  "prof.page.craft.xpBought": {
   "en": "64d819c83da0",
   "tr": "e48a6059c598",
@@ -5182,6 +5177,16 @@
  "quest.remain.min": {
   "en": "a47d8efbcf4d",
   "tr": "a6c433da4fb5",
+  "by": "claude-in-session"
+ },
+ "quest.rival.elysanaWaits": {
+  "en": "78b7b338d39e",
+  "tr": "aaaff99fb842",
+  "by": "claude-in-session"
+ },
+ "quest.rival.helsethWaits": {
+  "en": "caeb4cee9e0e",
+  "tr": "3adebb95dc96",
   "by": "claude-in-session"
  },
  "realm.act.asking": {
@@ -6567,6 +6572,31 @@
  "toybox.title.invasion": {
   "en": "a81e09fce7cb",
   "tr": "198cd77bbe10",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.driversFaction": {
+  "en": "9fb00692a5af",
+  "tr": "d9cd187e6cf3",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.innsPaid": {
+  "en": "34a86fa920a9",
+  "tr": "4f30759f3497",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.roadOnly": {
+  "en": "ab01d59ade20",
+  "tr": "24a112d71753",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.service": {
+  "en": "d21ec967a12b",
+  "tr": "2059e1b52ef4",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.townsOnly": {
+  "en": "1c3c6c6ef71f",
+  "tr": "1ac72afcf018",
   "by": "claude-in-session"
  },
  "travel.held.foes": {

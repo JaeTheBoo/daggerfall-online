@@ -22,7 +22,6 @@ import { owRowSane, owRowFits, owRowInCell, owSpawnsDungeon } from '../../src/ne
 import { instanceRoomOf, instanceOf } from '../../src/net/instanceRoom.js';
 import { roomKeyFor } from '../../src/net/online.js';
 import { discoverLocation, hasDiscoveredLocationId, restoreDiscovery, snapshotDiscovery, discoveryKeyOf } from '../../src/systems/discovery.js';
-import { hasDock, nearDock, DOCK_PIXEL_IDS } from '../../src/systems/immersiveTravel.js';
 import { hostText } from '../hostText.mjs';
 
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
@@ -110,6 +109,7 @@ function stand({ places = new Set(), online = true } = {}) {
     const params = { has: (k) => k === 'online' && online }, _spawnSalt = 1, maps = { getClimateIndex: () => 231 }, _spawnGround = () => true;
     const terrainGen = { roads: () => d.roads }, _spawnUnroaded = new Set(), _spawnLedger = d.ledger, _insideSpawn = (k) => k === d.inside, locationIndex = d.index;
     const etherSea = false, inEther = () => false, etherPlaceAt = () => null, onTheBay = (x, y) => x >= 0 && y >= 0 && x < 1000 && y < 500;
+    const cyrodiilMask = () => null, wildInside = () => false, zoneHalls = { standOf: () => null, standIn: () => null };   // no tiers' mask (untraced): the spawner as any province's
     const _arenaTemplates = {}, _countryTemplates = {}, _capitalBase = {};
     const farm = { name: 'The Ulfgar Farmstead', country: { type: 0 } };
     const host = { get _locIndexGen() { return d.gen; }, set _locIndexGen(v) { d.gen = v; }, _spawnClock: () => d.now, _spawnCloneAt: cloneAt,
@@ -212,10 +212,6 @@ test('SPAWN-WORLD the room, the discovered places and the docks: a spawn past th
     assert.equal(hasDiscoveredLocationId(spawnedMapId(WORLD_SALT, sx + 1, sy)), false, 'its neighbour its own');
     assert.equal(discoveryKeyOf(spawnedMapId(1, 300, 200)), 200 * 1000 + 300, 'a Bay spawn keeps DFU\'s mask');
   } finally { restoreDiscovery(null); }
-  // Immersive Travel's docks: a lane's low 20 bits are no Bay pixel id, so no dock nor any beside it
-  const dock = DOCK_PIXEL_IDS[0];
-  assert.equal(hasDock(dock), true);
-  for (let y = -380; y < -360; y++) for (let x = 2200; x < 2240; x++) { const i = spawnedMapId(WORLD_SALT, x, y); assert.ok(!hasDock(i) && !nearDock(i), `${x},${y}`); }
 });
 
 test('SPAWN-WORLD by source: the host hands the place law to the ground\'s and the stand\'s spawns; the stand ends in the spawner past the Bay; the boards keep a pack off a spawn past the Bay as on it', () => {

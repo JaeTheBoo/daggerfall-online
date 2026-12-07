@@ -73,9 +73,3 @@ export function lookSpec(look, level, ramp) {
     win: GLOW_SPRITE_WINDOW[/** @type {keyof typeof GLOW_SPRITE_WINDOW} */ (look)],
   });
 }
-/** An Aura Armory weapon look's spec at its one strength, as systems/weaponGlow.js glowSpec answers it; null for any
- *  other look. Pure. */
-export const armoryGlowSpec = (/** @type {unknown} */ look) =>
-  typeof look === 'string' && Object.hasOwn(ARMORY_RAMPS, look)
-    ? lookSpec(look, ARMORY_LEVEL, ARMORY_RAMPS[/** @type {keyof typeof ARMORY_RAMPS} */ (look)])
-    : null;

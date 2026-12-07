@@ -64,7 +64,6 @@ import { registerEnemyDeathHandler } from '../scenes/corpseMarker.js';
 import { GOLD_TEMPLATE } from './inventory.js';
 
 export const UNLEVELED_LOOT_VENDOR = 'unleveledLoot';
-export const UNLEVELED_LOOT_VERSION = '1.1.2';
 /** WeaponMaterialTypes, the order of the ten MaterialSwitching keys. */
 export const UNLEVELED_MATERIAL_NAMES = Object.freeze([
   'Iron',

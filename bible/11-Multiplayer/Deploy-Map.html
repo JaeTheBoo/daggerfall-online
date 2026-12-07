@@ -126,7 +126,7 @@ html{scroll-padding-top:72px}
         <tr><td>Merge to main<small>deploy.yml, by itself</small></td><td>Config rewritten, reload if changed</td><td>Restart if moved, after the wait</td><td>Restart what moved</td><td>Box page, Pages, then desktop</td><td>Game page, staff site, Pages</td><td>Live box and GitHub</td></tr>
         <tr><td>deploy.yml<small>by hand</small></td><td>Config rewritten, reload if changed</td><td>Restart if moved; with force, at once</td><td>Restart what moved</td><td>Box page and Pages; no desktop</td><td>Game page, staff site, Pages</td><td>Live box and GitHub</td></tr>
         <tr><td>beta-deploy.yml<small>by hand, any branch</small></td><td>Config rewritten, reload if changed</td><td>Restart if moved; with force, at once</td><td>Restart what moved</td><td>Beta page</td><td>Beta page and staff site</td><td>Beta box</td></tr>
-        <tr><td>app-v tag, release-desktop.yml<small>by hand</small></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td>Installers and a release</td><td>Desktop downloads</td><td>GitHub Releases</td></tr>
+        <tr><td>release-desktop.yml<small>by hand, on main</small></td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td>Installers and a release</td><td>Desktop downloads</td><td>GitHub Releases</td></tr>
         <tr><td>live-secrets.yml<small>by hand</small></td><td class="no">—</td><td>Restart if ticked</td><td>Account service restarts</td><td class="no">—</td><td class="no">—</td><td>Live box</td></tr>
         <tr><td>beta-discord-secret.yml<small>by hand</small></td><td class="no">—</td><td class="no">—</td><td>Account service restarts</td><td class="no">—</td><td class="no">—</td><td>Beta box</td></tr>
         <tr><td>Staff page, Settings tab<small>by staff</small></td><td class="no">—</td><td>Restart at once, no wait</td><td>Restart the one that reads it</td><td class="no">—</td><td class="no">—</td><td>That realm's box</td></tr>
@@ -322,7 +322,7 @@ html{scroll-padding-top:72px}
       <li>On a merge, the site, box page and Pages ship only when the client part moved. The desktop release ships only when the client moved since the newest release.</li>
       <li>The box page builds in <code>/srv/dfo/page-build</code>, then swaps <code>/var/www/dfo-&lt;realm&gt;</code>. It keeps the served page when no page file changed.</li>
       <li>Windows and macOS installers build on GitHub's runners, Linux on the CI box. The release is staged as a draft, then published whole. Installed apps update from it.</li>
-      <li>A tag or a run by hand runs its own full verify first. A release after a merge does not, since the deploy verified that commit.</li>
+      <li>A run by hand runs its own full verify first. A release after a merge does not, since the deploy verified that commit. A pushed tag starts nothing.</li>
       <li>The test realm's desktop app has no workflow. Its installer and <code>latest.yml</code> are copied by hand into <code>/var/www/dfo-beta-client</code>. Its game is the beta's page, so each beta deploy updates it.</li>
     </ul>
   </div>
@@ -343,7 +343,7 @@ html{scroll-padding-top:72px}
         <tr><td>beta.daggerfalljs.dev<small>and staff.beta</small></td><td>Beta, 198.50.144.106</td><td><code>realm-page.sh</code></td><td>Each beta deploy where the page changed</td></tr>
         <tr><td>beta-accounts, beta-relay, beta-gs</td><td>Beta</td><td><code>realm-stack.sh</code></td><td>Each beta deploy</td></tr>
         <tr><td>beta.daggerfalljs.dev/client</td><td>Beta</td><td>By hand: the test realm's installer</td><td>When a new installer is copied in</td></tr>
-        <tr><td>GitHub Pages<small>with /preview/ pages</small></td><td>GitHub</td><td><code>deploy.yml</code>: the site and deploy jobs</td><td>Each main deploy where the client moved</td></tr>
+        <tr><td>GitHub Pages<small>with the /preview/ labs</small></td><td>GitHub</td><td><code>deploy.yml</code>: the site and deploy jobs</td><td>Each main deploy where the client moved</td></tr>
         <tr><td>watch.daggerfalljs.dev</td><td>Live</td><td><code>ops-box.sh</code>: Grafana</td><td>By hand</td></tr>
         <tr><td>ci-watch.daggerfalljs.dev</td><td>CI, 15.204.96.140</td><td><code>ops-box.sh</code>: Grafana</td><td>By hand</td></tr>
         <tr><td>watch.beta.daggerfalljs.dev</td><td>Beta</td><td><code>ops-box.sh</code>: Grafana, as a leaf</td><td>By hand</td></tr>
@@ -435,8 +435,7 @@ html{scroll-padding-top:72px}
         ['Merge to main', 'deploy.yml, then release-desktop.yml', 'SCCCCC', 'Live box, Pages, Releases'],
         ['deploy.yml', 'by hand, both parts', 'SSCS--', 'Live box, Pages'],
         ['beta-deploy.yml', 'by hand, any branch', '--C---', 'Beta box'],
-        ['app-v tag pushed', 'a hotfix release', 'S---SS', 'Releases'],
-        ['release-desktop.yml', 'by hand, with a tag', 'S---SS', 'Releases'],
+        ['release-desktop.yml', 'by hand on main, with a tag', 'S---SS', 'Releases'],
         ['release-desktop.yml', 'by hand, no tag', 'S---S-', 'Run files only'],
         ['PR description edited', 'release-notes.yml', '-----S', 'Release notes'],
         ['public-copy.yml', 'by hand', '-----S', 'A public repo'],

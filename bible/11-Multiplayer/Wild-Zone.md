@@ -69,7 +69,8 @@ crows over it while a body lies inside, and its reset (`WDUN_KEY`). Every other 
 
 ## Rules
 
-- The Eltheric Ocean past Veilhaven's peace is the open PvP zone; Cyrodiil is a province like every other (the owner).
+- The Eltheric Ocean past Veilhaven's peace is the open PvP zone (the owner). Cyrodiil has tiers without PvP
+  (`03-World/Cyrodiil-Tiers.md`).
 - Foes four times stronger; loot twice the gold, drop chance and rarity at the heart, less in the outer rings (the owner).
 - Only PvP deaths drop; a foe's death pays the usual tenth (the owner).
 - No one loses the wagon, the horse or anything stored at death (the owner).

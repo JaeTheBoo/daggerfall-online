@@ -76,8 +76,8 @@
   {
     "name": "GROUND-AGREE-spawns-past-the-veil",
     "file": "src/world/spawnGroundPlace.js",
-    "old": "    if (etherSea && inEther(px, py)) return null;\n    if (maps.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
-    "new": "    if (maps.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
+    "old": "    if (etherSea && inEther(px, py)) return null;\n    if (onTiers(px, py)) return null;\n    if (maps.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
+    "new": "    if (onTiers(px, py)) return null;\n    if (maps.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
     "tests": [
       "test/scenes/fb1024_groundagree.test.js"
     ]

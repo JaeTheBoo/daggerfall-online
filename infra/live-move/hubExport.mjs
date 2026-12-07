@@ -11,7 +11,6 @@ import { isMain } from '../../tools/lib/isMain.mjs';
 
 /** The door on Cloudflare's relay, and how many keys it answers a page. */
 export const HUB_EXPORT_PATH = '/v1/hub/export';
-export const HUB_EXPORT_PAGE = 500;
 /** The file of stored keys, and the mark written once the whole hub is in it. */
 export const HUB_FILE = 'hub.jsonl';
 export const HUB_DONE = 'hub.done';

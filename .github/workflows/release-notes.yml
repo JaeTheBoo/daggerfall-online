@@ -38,9 +38,10 @@ concurrency:
 
 jobs:
   renotes:
-    # by hand; or a pull request MERGED into the default branch whose DESCRIPTION changed (a title is not notes)
-    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.event.changes.body && github.event.pull_request.base.ref == github.event.repository.default_branch)
+    # by hand, by the owner alone; or a pull request MERGED into the default branch whose DESCRIPTION changed (a title is not notes)
+    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.event.changes.body && github.event.pull_request.base.ref == github.event.repository.default_branch))
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    environment: production
     permissions:
       contents: write        # the release's body
       pull-requests: read    # the notes are the merged pull requests' own

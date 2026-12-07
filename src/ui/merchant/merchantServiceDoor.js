@@ -85,8 +85,8 @@ function enhancedMerchantServiceOverlay(hooks) {
               hooks.onTalk?.();
             },
           },
-          // AUDIT IT1 W1: a registered service's own name (GetServiceLabelText's custom arm), as the classic window
-          // draws it - Immersive Travel's driver said "Sell" here, the default skin's only road to a carriage
+          // a registered service's own name (GetServiceLabelText's custom arm), as the classic window draws it: a
+          // carriage driver's button names his ride, not "Sell"
           {
             label: hooks.label ?? merchantServiceLabel(hooks.service),
             onClick: () => {

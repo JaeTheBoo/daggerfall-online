@@ -9,7 +9,7 @@ import { registerModSaveData } from './modSaveData.js';
 import { t } from './textManager.js';
 import { registerItemUseHandler, setItemFields, mintCondition } from './item/itemTemplates.js';
 import { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP } from './musicSheetRow.js';
-export { MUSIC_SHEET_TEMPLATE, MUSIC_SHEET_GROUP, MUSIC_SHEET_ROW } from './musicSheetRow.js';
+export { MUSIC_SHEET_TEMPLATE } from './musicSheetRow.js';
 import { registerPlayerKillListener } from './playerKills.js';
 import { playerDoor } from './playerDoor.js';
 import { addItem } from './inventory.js';

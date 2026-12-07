@@ -39,16 +39,6 @@ export const MOD = Object.freeze({
 /** virtualKeys (:33). */
 export const VIRTUAL_KEYS = MOD.Ctrl | MOD.Shift | MOD.Alt;
 
-/** HotkeySequenceProcessStatus (:26-31). Panel.ProcessHotkeySequences
- *  answers with these; the port's windows answer `true`/`false` from
- *  their own input() ladders, so Disabled has no consumer yet - the
- *  names are here because the status is part of the law's face. */
-export const HOTKEY_STATUS = Object.freeze({
-  NotFound: 'NotFound',
-  Handled: 'Handled',
-  Disabled: 'Disabled',
-});
-
 /**
  * The HotkeySequence constructor (:42-54): the INFERRED VIRTUALS are
  * the constructor's own work - naming LeftShift implies Shift, so a

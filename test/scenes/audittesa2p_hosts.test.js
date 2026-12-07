@@ -38,10 +38,13 @@ test('AUDIT TESA II K15 ARENA\'S NEAREST PORT: of the ports within a pixel, the 
   assert.equal(near([])(10, 20), null);
 });
 
-test('AUDIT TESA II P1 THE BUILD PAST THE BAY: online as offline, a pixel of Cyrodiil stands the places past the Bay as any province\'s - a capital\'s slice, else Arena\'s place - and no hall before them; the Bay its own (mutants: the places unasked online)', () => {
+test('AUDIT TESA II P1 THE BUILD PAST THE BAY: online, a pixel of Cyrodiil\'s tiers stands the tiers\' hall of the day before any place past the Bay; else the places as before - and offline, or on the Bay, the hall is never asked there (mutants: the hall\'s ask dropped; asked offline; asked after the places)', () => {
+  const asked = [];
   const make = (search) => new Function('URLSearchParams', `
     const etherSea = false, inEther = () => false, etherPlaceAt = () => null, onTheBay = (x, y) => x >= 0 && y >= 0 && x < 1000 && y < 500;
     const _arenaTemplates = {}, _countryTemplates = {}, _capitalBase = {}, params = new URLSearchParams(${JSON.stringify(search)});
+    const MASK = { zone: true }, cyrodiilMask = () => MASK, asked = arguments[1];
+    const zoneHalls = { standIn: (mask, px, py) => { asked.push(['hall', px, py]); return mask === MASK && px === 2069 && py === 700 ? { name: 'Elite Hall' } : null; } };
     const capitalLocationAt = (px, py) => (px === 2069 && py === 700 ? { name: 'A capital slice' } : null);
     const arenaLocationAt = (px) => (px === 2100 ? { name: 'Bravil' } : null), countryLocationAt = () => null, lairLocationAt = () => null;
     const locationIndex = new Map([['5,5', { name: 'Daggerfall' }]]);
@@ -49,13 +52,15 @@ test('AUDIT TESA II P1 THE BUILD PAST THE BAY: online as offline, a pixel of Cyr
     let _locIndexGen = 0;
     const host = { get _locIndexGen() { return _locIndexGen; }, set _locIndexGen(v) { _locIndexGen = v; }, _spawnClock, capitalLocationAt, arenaLocationAt, countryLocationAt, lairLocationAt };
     ${lift(STAND, '  function _locationToBuild(px, py) {')}
-    return _locationToBuild;`)(URLSearchParams);
-  for (const search of ['online', '']) {
-    const build = make(search);
-    assert.equal(build(2069, 700).name, 'A capital slice', `${search || 'offline'}: the Imperial City\'s slice, no hall first`);
-    assert.equal(build(2100, 700).name, 'Bravil', 'else Arena\'s place');
-    assert.equal(build(5, 5).name, 'Daggerfall', 'the Bay its own');
-  }
+    return _locationToBuild;`)(URLSearchParams, asked);
+  const online = make('online');
+  assert.equal(online(2069, 700).name, 'Elite Hall', 'the tiers\' hall first, where a capital\'s slice would stand');
+  assert.equal(online(2100, 700).name, 'Bravil', 'no hall there: the places');
+  assert.equal(online(5, 5).name, 'Daggerfall', 'the Bay its own');
+  assert.deepEqual(asked, [['hall', 2069, 700], ['hall', 2100, 700]], 'never asked on the Bay (its spawns ask it there)');
+  asked.length = 0;
+  assert.equal(make('')(2069, 700).name, 'A capital slice', 'offline no tiers');
+  assert.deepEqual(asked, []);
 });
 
 // PIN MOVED (WW7-7, bible/03-World/World-Wide.md - the owner, 2026-10-26: "Yes travellers to need to travel everywhere. Same
@@ -221,7 +226,7 @@ test('AUDIT TESA II P2/P3 THE WIRING: the world\'s nearest town (scenes/tamrielP
   const P = rd('src/scenes/tamrielPlacesHost.js');
   assert.match(P, /const nearestTownOf = \([^\n]*\) => nearestSafePlace\(\[worldPlaces\?\.all\(\) \?\? \[\], countryTowns\(\)\], px, accept\);/);
   assert.match(P, /if \(worldPlaces && \(_arenaTemplates \|\| _capitalBase\)\) \{\n\s+worldPlaces\.registerLive\(PAST_BAY_SOURCE, \{\n\s+stamp: \(\) => \[_arenaTemplates \? arenaPixels\(\) : null, tamrielFit\(\), tamrielLandVersion\(\)\],\n\s+rows: \(\) => pastBayPlaceRows\(\{ pixels: _arenaTemplates \? arenaPixels\(\) : null, templateOf: \(p\) => arenaTemplateOf\(_arenaTemplates, p\), capitals: !!_capitalBase \}\),/);
-  assert.doesNotMatch(P, /zoneHalls|standsToo/, 'no zone\'s halls to keep off the places');
+  assert.match(P, /if \(_countryTemplates\) zoneHalls\?\.standsToo\(pastBayRolledAt\);/, 'Cyrodiil\'s halls keep off the countryside\'s and the lairs\' rolls');
   assert.match(W, /const town = etherSea && inEther\(px\.x, px\.y\) \? wildRiseSite\(px\) : nearestTownOf\(px, \(hit\) => hit\.kind === 'city'\);/, '/unstuck');
   assert.match(W, /const town = nearestTownOf\(px\);\n\s+if \(town\) land = town\.mapPixel;/, 'the rise past the Bay');
   assert.doesNotMatch(W, /nearestTownPastTheBay|TOWN_RISE_REACH|nearestSafeLocationAnywhere\(maps, px, \(hit\)/, 'no second law');

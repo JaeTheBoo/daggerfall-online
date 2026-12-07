@@ -72,7 +72,7 @@ export const relaySupportsInstances = (v) => {
  * holds such a key to no world room and gates nobody out of it, so a page keys every dungeon as an instance (the
  * standing rule, scenes/instanceDoor.js) only once its relay says this number or later.
  */
-export const LAYOUT_INSTANCE_RELAY_MIN = 363;
+export const LAYOUT_INSTANCE_RELAY_MIN = 369;
 /**
  * Does the relay whose welcome said `v` admit an instance at the world's layout?
  * @param {unknown} v the welcome's relay version, `world<N>`

@@ -2,17 +2,8 @@
   {
     "name": "TE-no-place-travels",
     "file": "src/ui/heldMap.js",
-    "old": "_travelsPastBay() { return !!this._tamriel && ",
-    "new": "_travelsPastBay() { return false && !!this._tamriel && ",
-    "tests": [
-      "test/ui/travel_everywhere.test.js"
-    ]
-  },
-  {
-    "name": "TE-the-captain-travels-past-the-bay",
-    "file": "src/ui/heldMap.js",
-    "old": "(!this._it || this._it.kind === IT_POPUP.carriage); }",
-    "new": "true; }",
+    "old": "_travelsPastBay() { return (!!this._tamriel || this._zoneMap) && ",
+    "new": "_travelsPastBay() { return false && (!!this._tamriel || this._zoneMap) && ",
     "tests": [
       "test/ui/travel_everywhere.test.js"
     ]
@@ -22,24 +13,6 @@
     "file": "src/ui/heldMap.js",
     "old": "    if (this._selected.coords && !this._selected.place) {",
     "new": "    if (this._selected.coords) {",
-    "tests": [
-      "test/ui/travel_everywhere.test.js"
-    ]
-  },
-  {
-    "name": "TE-the-refusal-unasked",
-    "file": "src/ui/heldMap.js",
-    "old": "    if (sel?.place && sel.town) {",
-    "new": "    if (false) {",
-    "tests": [
-      "test/ui/travel_everywhere.test.js"
-    ]
-  },
-  {
-    "name": "TE-the-region-unread",
-    "file": "src/ui/heldMap.js",
-    "old": "regionIndex: (politicAt(Math.floor(sel.x), Math.floor(sel.y)) | 0) - 128 };",
-    "new": "regionIndex: 17 };",
     "tests": [
       "test/ui/travel_everywhere.test.js"
     ]
@@ -159,24 +132,6 @@
     ]
   },
   {
-    "name": "TE-heres-capital-unread",
-    "file": "src/systems/immersiveTravel.js",
-    "old": "  const fromCapital =\n    isCapital(here.mapId ?? 0) ||\n    (Number.isInteger(here.x) &&\n      Number.isInteger(here.y) &&\n      !inBay(here.x, here.y) &&\n      !!capitalOnPixel(here.x, here.y)); // TRAVEL-EVERYWHERE: a capital past the Bay",
-    "new": "  const fromCapital = isCapital(here.mapId ?? 0); // TRAVEL-EVERYWHERE: a capital past the Bay",
-    "tests": [
-      "test/ui/travel_everywhere.test.js"
-    ]
-  },
-  {
-    "name": "TE-the-dests-capital-unread",
-    "file": "src/systems/immersiveTravel.js",
-    "old": "  if (fromCapital && (dest.capital ?? isCapital(dest.mapId))) return null; // IL_093f-095e: capital to capital, anywhere - TRAVEL-EVERYWHERE: a capital past the Bay by its ink's word",
-    "new": "  if (fromCapital && isCapital(dest.mapId)) return null; // IL_093f-095e: capital to capital, anywhere - TRAVEL-EVERYWHERE: a capital past the Bay by its ink's word",
-    "tests": [
-      "test/ui/travel_everywhere.test.js"
-    ]
-  },
-  {
     "name": "TE-the-law-unpublished",
     "file": "src/scenes/mapPlacesHost.js",
     "old": "  setPastBayPlaceLaw(tvPlaceSummary);",
@@ -192,6 +147,26 @@
     "new": "} : pick, !!opts?.speedCautious, estimateMinutes);",
     "tests": [
       "test/ui/travel_everywhere.test.js"
+    ]
+  },
+  {
+    "name": "TE-the-driver-kept-in-the-bay",
+    "file": "src/ui/heldMap.js",
+    "old": "  _travelsPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel; }",
+    "new": "  _travelsPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._carriage; }",
+    "tests": [
+      "test/ui/travel_everywhere.test.js"
+    ],
+    "note": "A driver takes the player anywhere on the map, past the Bay too."
+  },
+  {
+    "name": "TE-the-commit-not-a-drivers",
+    "file": "src/ui/heldMap.js",
+    "old": "      ...(st.carriage ? { carriage: true } : {}),",
+    "new": "      ...(st.carriage ? {} : {}),",
+    "tests": [
+      "test/ui/travel_everywhere.test.js",
+      "test/systems/travel/carriage_heldmap.test.js"
     ]
   }
 ]

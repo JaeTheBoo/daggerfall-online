@@ -98,7 +98,6 @@ export async function preloadTravelControlArt(deps = {}) {
   _art = { strip }; // RATE-LAW: no spinner art - the readout is text
   return _art;
 }
-export const travelControlArtLoaded = () => !!_art;
 export function _setTravelControlArtForTests(art) {
   _art = art;
 }

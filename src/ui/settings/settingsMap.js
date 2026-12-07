@@ -264,7 +264,6 @@ export const CATEGORIES = Object.freeze([
     ]),
     sec('travel', 'Travel', [
       'feat:mod-travel-options',
-      'feat:mod-immersive-travel',
       'feat:mod-horse-cart-and-cargo',
       'feat:horse-care',
       'feat:wagon-upkeep',

@@ -6,7 +6,7 @@
 //
 // A picture the pack does not carry, or one that does not load, answers null and the classic art stands - a missing
 // file must never cost a player a window.
-import { packImgUrl, packCifRciUrl, packColourUrl, packBytes } from '../systems/uiPack.js';
+import { packImgUrl, packColourUrl, packBytes } from '../systems/uiPack.js';
 
 const _byRenderer = new WeakMap(); // renderer -> Map<url, Promise<tex|null>>
 let _decode = null; // test seam: bytes -> { width, height, data }
@@ -33,8 +33,6 @@ export function packTexture(renderer, url) {
 }
 /** The worn pack's texture for an IMG, a CIF/RCI record, or a save window colour texture - or null. */
 export const packImgTexture = (renderer, name) => packTexture(renderer, packImgUrl(name));
-export const packCifRciTexture = (renderer, file, record, frame = 0) =>
-  packTexture(renderer, packCifRciUrl(file, record, frame));
 export const packColourTexture = (renderer, name) => packTexture(renderer, packColourUrl(name));
 
 export function _setPackDecodeForTests(fn) {

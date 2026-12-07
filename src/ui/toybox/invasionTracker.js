@@ -107,12 +107,3 @@ export function drawInvasionTracker(model, { hidden = false, doc = globalThis.do
   if (moved) publish(doc, true);
 }
 
-/** The panel taken down (a load, a reset). */
-export function destroyInvasionTracker() {
-  const doc = root?.ownerDocument;
-  root?.remove?.();
-  if (root) publish(doc ?? globalThis.document, false);
-  root = null;
-  parts = null;
-  shown = {};
-}

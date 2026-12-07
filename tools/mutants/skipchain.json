@@ -13,12 +13,22 @@
   {
     "name": "SKIP-CHAIN-publish-status-left-to-github",
     "file": ".github/workflows/release-desktop.yml",
+    "old": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' && needs.sign.result == 'success' }}\n",
+    "new": "    if: needs.version.outputs.tag != '' && needs.build.result == 'success' && needs.sign.result == 'success'\n",
+    "tests": [
+      "test/tooling/skipchain.test.js"
+    ],
+    "why": "a main release skipped after its skipped gate, as every one was"
+  },
+  {
+    "name": "SKIP-CHAIN-sign-status-left-to-github",
+    "file": ".github/workflows/release-desktop.yml",
     "old": "    if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}\n",
     "new": "    if: needs.version.outputs.tag != '' && needs.build.result == 'success'\n",
     "tests": [
       "test/tooling/skipchain.test.js"
     ],
-    "why": "a main release skipped after its skipped gate, as every one was"
+    "why": "a main release never signed after its skipped gate, so it never publishes"
   },
   {
     "name": "SKIP-CHAIN-mark-status-left-to-github",

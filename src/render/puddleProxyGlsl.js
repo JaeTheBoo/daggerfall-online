@@ -14,13 +14,10 @@ export const WET_PROXY_DIST_FAR_M = 64;
 export const WET_PROXY_AIM0_M = 1.2;
 export const WET_PROXY_AIM1_M = 10.0;
 export const WET_PROXY_STEPS = 5;   // soft-weighted taps across the span (not discrete bands)
-export const WET_PROXY_REFINE = 0;
 export const WET_PROXY_GATE = 0.2;
 /** World-space match radius - soft alpha, not a hard kill. */
 export const WET_PROXY_THICK_M = 1.6;
-export const WET_PROXY_UV_CAP_X = 0.06;
 export const WET_PROXY_UV_CAP_Y = 0.22;
-export const WET_PROXY_UV_CAP = WET_PROXY_UV_CAP_Y;
 export const WET_PROXY_MIN_HIT_Y = 0.45;
 export const WET_PROXY_BELOW_EYE_M = 0.5;
 export const WET_PROXY_NEAR_M = 8;

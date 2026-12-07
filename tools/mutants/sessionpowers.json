@@ -1,0 +1,52 @@
+[
+  {
+    "name": "SESSION-POWERS-every-session-acts",
+    "file": "server-account/src/sessionPowers.js",
+    "old": "  if (openedByDiscord(session)) return player;",
+    "new": "  if (openedByDiscord(session) || session) return player;",
+    "tests": [
+      "test/server/staffpowersession.test.js"
+    ],
+    "note": "a password or recovery code session keeps the account's Discord staff word"
+  },
+  {
+    "name": "SESSION-POWERS-host-never-asks",
+    "file": "server-account/src/index.js",
+    "old": "      who.player = actingAccount(who.player, who.session);",
+    "new": "      actingAccount(who.player, who.session);",
+    "tests": [
+      "test/server/staffpowersession.test.js"
+    ],
+    "note": "the game's doors act on the stored word whatever opened the session"
+  },
+  {
+    "name": "SESSION-POWERS-discord-sign-in-unmarked",
+    "file": "server-account/src/accounts.js",
+    "old": "guard?.discord === true ? 1 : 0).run();",
+    "new": "0).run();",
+    "tests": [
+      "test/server/staffpowersession.test.js"
+    ],
+    "note": "a Discord sign-in opens a session that holds no staff power"
+  },
+  {
+    "name": "SESSION-POWERS-admitted-device-promoted",
+    "file": "server-account/src/accounts.js",
+    "old": "(SELECT via_discord FROM sessions WHERE id = ?) WHERE EXISTS",
+    "new": "(SELECT 1 FROM sessions WHERE id = ?) WHERE EXISTS",
+    "tests": [
+      "test/server/staffpowersession.test.js"
+    ],
+    "note": "a password session admits a device that holds the staff power"
+  },
+  {
+    "name": "SESSION-POWERS-claim-always-discord",
+    "file": "server-account/src/discordLogin.js",
+    "old": "openedByDiscord(claimingSession) ? { discord: true } : null",
+    "new": "{ discord: true }",
+    "tests": [
+      "test/server/staffpowersession.test.js"
+    ],
+    "note": "a claim from a session no Discord sign-in opened opens a Discord one"
+  }
+]

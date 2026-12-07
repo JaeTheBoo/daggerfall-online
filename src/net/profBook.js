@@ -56,7 +56,7 @@
 // the pins drive it without a network.
 // ═══════════════════════════════════════════════════════════════════
 import { HARVEST_LATE_S, HIGH_HIDES_PER_DAY, WITHDRAW_MAX, smeltRecipe, trackOf, craftLimitOf, specTrialShown, workEmbers } from './professionLaw.js';   // PROF7: the day's rare hides (CAP-OFF: no day's cap); BAG1: a work's inputs; CRAFT-LIMIT-SAID: the crafter's limit over a track; DAEDRIC-SMELT: a work's embers
-import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedWorkable, carriedTotal, clampCarried, extraStored } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
+import { CARRIED_MAX, DEPOSIT_MAX, LOOSE_ORIGIN, carriedUsable, carriedTotal, clampCarried, extraStored } from './bagLaw.js';   // BAG1: what a character carries, counted; BUTCHER-STORES: a body's meat the Stores'
 import { recipeById, recipeInputs, recipeOpen, counterMade } from './recipeLaw.js';   // BAG1: a craft's inputs, moved in from the bag first; AUDIT CRAFT1: whether the rank opens it
 import { potionById, brewSpends } from './alchemyLaw.js';   // BAG1: a brew's
 import { chainPlan, chainNeeded, storesRoom } from './chainLaw.js';   // CRAFT1: the works a craft's inputs want first
@@ -291,7 +291,7 @@ export function createProfBook({ door, storage = null, character = () => null, n
    *  read answered before a craft and heard after it put back the goods it spent, its XP and its first (writGen's way). */
   let stateGen = 0;
   const applyTrack = (t) => { if (t && typeof t.profession === 'string') { stateGen++; state.tracks.set(t.profession, t); } };
-  // GOLD-MARKET: and what gold bought, where there is any - to the pack or back on the market for gold, nowhere else.
+  // GOLD-MARKET: and what gold bought, where there is any - to a station, the pack or back on the market for gold.
   // AUDIT BAG-CRAFT A1: and what a station's put-in brought loose from the pack - to a station or back to the pack
   const applyStore = (s) => {
     if (!s || typeof s.material !== 'string') return;
@@ -528,15 +528,15 @@ export function createProfBook({ door, storage = null, character = () => null, n
     },
     /** BAG-CRAFT (FIELD BUGS 2026-10-09d, Mac: "I just want players to also be able to craft from their inventory, not
      *  just the store"): WHAT A STATION MAY WORK OF IT - a craft, a brew, a smelt, a temper: the Stores' and everything the
-     *  bag, the pack and the wagon hold of it, counted or not, but gold's (bagLaw.js carriedWorkable) - the shortfall put
-     *  in first (`ensureInStores` with `work`). */
+     *  bag, the pack and the wagon hold of it, of any origin (bagLaw.js STATION_ORIGINS) - the shortfall put in first
+     *  (`ensureInStores` with `work`). */
     workable(material) { return this.storesWorkable(material) + this.carriedWorkable(material); },
     /** BAG1: what the Stores alone may spend of it - the Stores page's, and every act that reads the Stores alone (a writ,
      *  the market, the guild - never loose: AUDIT BAG-CRAFT A1). */
     storesHeld(material) { const s = this.store(material); return s.own + s.bought; },
-    /** AUDIT BAG-CRAFT A1: what a station may spend of the Stores alone - their own and bought, and the loose units a
-     *  station's put-in brought there (bagLaw.js STATION_ORIGINS). */
-    storesWorkable(material) { const s = this.store(material); return s.own + s.bought + (s[LOOSE_ORIGIN] | 0); },
+    /** What a station may spend of the Stores alone - every origin: own, bought, gold's and the loose units a station's
+     *  put-in brought there (bagLaw.js STATION_ORIGINS). */
+    storesWorkable(material) { const s = this.store(material); return s.own + s.bought + (s.gold | 0) + (s[LOOSE_ORIGIN] | 0); },
     /** BAG1: whether this book carries (a host handed it the bag and the pack) - every harvest and withdrawal is then
      *  the bag's or the pack's, never the Stores'. */
     carrying() { return !!carry; },
@@ -546,10 +546,10 @@ export function createProfBook({ door, storage = null, character = () => null, n
     embers() { return carry?.embers ? carry.embers.held() : null; },
     /** BAG1: the service's carried count of a material, as it last said it. */
     carried(material) { return state.carried.get(material) ?? { material, own: 0, bought: 0 }; },
-    /** BAG1: what of the carried count a station may use - as far as the bag and the pack still hold it, never gold's. */
+    /** BAG1: what of the carried count a writ or a seat may use - as far as the bag and the pack still hold it, never gold's. */
     carriedUsable(material) { return carry ? carriedUsable(this.carried(material), carry.held(material)) : 0; },
-    /** BAG-CRAFT: what of what the character carries a station may work - every unit held but gold's, counted or not. */
-    carriedWorkable(material) { return carry ? carriedWorkable(this.carried(material), heldAll(material)) : 0; },   // AUDIT TOWN-ECON 2 PRICE-2: a counter's pieces a station's
+    /** BAG-CRAFT: what of what the character carries a station may work - every unit held, counted or not. */
+    carriedWorkable(material) { return carry ? Math.max(0, heldAll(material) | 0) : 0; },   // AUDIT TOWN-ECON 2 PRICE-2: a counter's pieces a station's
     /** WOVEN-PAYS (AUDIT WOVEN-PAYS): a cloth's silver count as the service last said it - the bolts bought with silver its
      *  stations have not used since; while it stands, a piece made wholly of cloth lays no first on (recipeLaw firstCraftPays).
      *  The loom's first-time line reads it (ui/professions/profPages.js silverOf). */
@@ -795,9 +795,8 @@ export function createProfBook({ door, storage = null, character = () => null, n
      * `qty` carried units of `material` into the Stores, each origin as it was (server-account/src/professions.js
      * depositStores): the items taken out of the bag and then the pack first, `held` what they held before, the request
      * asked; given back on the service's refusal. An answer that never comes keeps them out and asks again at the next
-     * settle (pendingDeposits). `order` 'all' (the Stores page's Put in) or 'spend' (a craft's shortfall - never gold's).
-     * FB1020c ONE-SAVE: a batch of one (depositMany, below) - its answer the batch's one; every guard and word is the
-     * batch's.
+     * settle (pendingDeposits). `order` 'all' (Put in), 'spend' (a writ's or a seat's - never gold's) or 'work' (a
+     * station's - every origin). FB1020c ONE-SAVE: a batch of one (depositMany) - every guard and word its.
      * @returns {Promise<{ ok: boolean, data?: any, error?: string, kept?: boolean }>}
      */
     async deposit(material, qty, { order = 'all', counter = false } = {}) {
@@ -883,22 +882,21 @@ export function createProfBook({ door, storage = null, character = () => null, n
     get pendingDeposits() { return depositsOut().length; },
     /**
      * BAG1: A STATION'S, A CRAFT'S OR A WRIT'S SHORTFALL PUT IN THE STORES FIRST - for each input `{ key, n }` (summed by
-     * key), what the Stores lack of `n` deposited from what is carried (`spend`: bought first, never gold's), so the act's
-     * own route spends the Stores as it always has. A carried count that cannot cover a shortfall moves nothing and
-     * answers `materials-short`; a deposit refused answers its refusal (one unanswered: `deposit-kept`). A book that does not carry answers `ok` at once.
-     * BAG-CRAFT: `work` - a station's (a craft, a brew, a smelt, a temper): what is carried counted or not (`carriedWorkable`),
-     * put in by the `work` order; a writ's and the market's move the service's count alone, as before.
+     * key), what the Stores lack deposited from what is carried. A count that cannot cover it moves nothing
+     * (`materials-short`); a refused deposit answers its refusal (unanswered: `deposit-kept`); a book that does not carry
+     * answers `ok`. Orders: `spend` a writ's or a seat's (the count alone, never gold's); BAG-CRAFT `work` a station's
+     * (a craft, a brew, a smelt, a temper: all carried, `carriedWorkable`).
      * @param {{ key: string, n: number }[]|null|undefined} inputs
-     * @param {{ work?: boolean, gold?: boolean }} [opts]
+     * @param {{ work?: boolean }} [opts]
      */
-    async ensureInStores(inputs, { work = false, gold = false } = {}) {   // `gold` with `work`: the Stores' gold units count as in, never moved (a Master's `every` catalyst)
+    async ensureInStores(inputs, { work = false } = {}) {
       if (!carry || !Array.isArray(inputs)) return { ok: true, moved: 0 };
       const need = new Map();
       for (const i of inputs) if (i && typeof i.key === 'string' && i.n > 0) need.set(i.key, (need.get(i.key) ?? 0) + i.n);
       // AUDIT2 BAG1 K6: an input whose put-in is still unanswered is on its way - said so at once; read as short, the press
       // the words invite said `materials-short` or put the shortfall in a second time
       // AUDIT BAG-CRAFT A1: a station reads the Stores' loose units too - they are its own, put in by an earlier press
-      const inStores = (k) => (work === true ? this.storesWorkable(k) + (gold === true ? this.store(k).gold | 0 : 0) : this.storesHeld(k));
+      const inStores = (k) => (work === true ? this.storesWorkable(k) : this.storesHeld(k));
       for (const [k] of need) {
         if (depositsOut().some((d) => d.material === k) && inStores(k) < need.get(k)) return { ok: false, error: 'deposit-kept', material: k };
       }
@@ -960,27 +958,20 @@ export function createProfBook({ door, storage = null, character = () => null, n
             if (!s?.ok) {
               // AUDIT CRAFT1 F2: a work refused for what the Stores hold says the book's view is not the service's (an answer
               // lost, a press elsewhere) - read again, so the page stops offering the plan it cannot make
-              if (s?.error === 'stores-short' || s?.error === 'stores-gold' || s?.error === 'stores-full') state.reread = true;
+              if (s?.error === 'stores-short' || s?.error === 'stores-full') state.reread = true;
               return { ok: false, error: s?.error ?? 'offline', material: s?.material, moved: s?.moved ?? 0, refined, stopped: w.id, ...(s?.elsewhere ? { elsewhere: true } : {}) };   // F4: the work it stopped at
             }
-            refined.push({ id: w.id, count: w.count, xp: Number(s.data?.xp) || 0, made: (Number(s.data?.own) || 0) + (Number(s.data?.bought) || 0) + (Number(s.data?.loose) || 0) });   // AUDIT CRAFT1 F4: what the service made
+            refined.push({ id: w.id, count: w.count, xp: Number(s.data?.xp) || 0, made: (Number(s.data?.own) || 0) + (Number(s.data?.bought) || 0) + (Number(s.data?.gold) || 0) + (Number(s.data?.loose) || 0) });   // AUDIT CRAFT1 F4: what the service made
           }
         }
-        const ready = r0 ? await book.ensureInStores(inputs, { work: true }) : { ok: true };   // BAG-CRAFT: the bag and the pack, counted or not
-        // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
-        if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: ready.moved ?? 0, ...(refined.length ? { refined } : {}) };
-        // MASTER-ART: a Master's work's catalysts, the counted units alone. AUDIT HORIZONTAL B6: a key its goods ask too (a
-        // Black Pearl jewel's pearl) held for both after, the goods' share loose or counted - as the service holds them (masterWork.js).
-        // An `every` catalyst takes any unit: put in as a station's, the Stores' gold units counted where they are
+        // BAG-CRAFT: the bag and the pack, counted or not. MASTER-ART: a Master's work's catalysts with its goods, any unit,
+        // a key both ask (a Black Pearl jewel's pearl) summed - as the service holds them (masterWork.js)
         const lines = Array.isArray(master) ? master.filter((x) => typeof x === 'string') : null;
-        const share = (/** @type {{ key: string }} */ k) => inputs.filter((i) => i.key === k.key).reduce((n, i) => n + i.n, 0);
-        const counted = MASTER_CATALYSTS.filter((k) => k.every !== true);
-        const cats = lines ? await book.ensureInStores(counted.map((k) => ({ key: k.key, n: k.n }))) : { ok: true };
-        const both = lines && cats.ok ? await book.ensureInStores(counted.filter((k) => share(k) > 0).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true }) : { ok: true };
-        const every = lines && both.ok ? await book.ensureInStores(MASTER_CATALYSTS.filter((k) => k.every === true).map((k) => ({ key: k.key, n: k.n + share(k) })), { work: true, gold: true }) : { ok: true };
-        const fell = !cats.ok ? cats : !both.ok ? both : every;
-        const putIn = (ready.moved ?? 0) + (cats.moved ?? 0) + (both.moved ?? 0) + (every.moved ?? 0);
-        if (!fell.ok) return { ok: false, error: fell.error ?? 'materials-short', material: fell.material, moved: putIn, ...(refined.length ? { refined } : {}) };
+        const spends = lines ? [...inputs, ...MASTER_CATALYSTS.map((k) => ({ key: k.key, n: k.n }))] : inputs;
+        const ready = r0 ? await book.ensureInStores(spends, { work: true }) : { ok: true };
+        const putIn = ready.moved ?? 0;
+        // AUDIT2 BAG1 K5: never `kept` - no craft was kept; an unanswered put-in is said as such (`deposit-kept`)
+        if (!ready.ok) return { ok: false, error: ready.error ?? 'materials-short', material: ready.material, moved: putIn, ...(refined.length ? { refined } : {}) };
         // the station's fee last, once nothing else can stop the craft: its voucher is kept with the craft
         const paid = pay ? await pay() : NO_FEE;
         if (!paid.ok) return { ok: false, error: 'station-fee', text: paid.text, moved: putIn, ...(refined.length ? { refined } : {}) };

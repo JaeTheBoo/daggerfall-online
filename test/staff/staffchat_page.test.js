@@ -2,7 +2,7 @@
 // how a World line reads, what a red line may hold, the words a refusal shows, and the mock's lines and send.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RED_TEXT_MAX, CHAT_POLL_MS, chatLineView, redTextFault, chatRefusalWords, chatPrint, redConfirmWords } from '../../staff/app/chatModel.js';
+import { RED_TEXT_MAX, CHAT_POLL_MS, CHAT_FOLLOW_PX, chatLineView, redTextFault, chatRefusalWords, chatPrint, redConfirmWords, redPress, scrollFromBottom } from '../../staff/app/chatModel.js';
 import { actionsMockAnswer } from '../../staff/app/actionsMock.js';
 import { CHAT_MAX } from '../../src/net/wire.js';
 
@@ -43,4 +43,19 @@ test('the made-up chat: World lines with a red one among them, a red line sent, 
 
 test('a red line is shown as everyone will read it before it goes out', () => {
   assert.equal(redConfirmWords('  The server restarts soon.  '), 'Say "The server restarts soon." in red to every player online?');
+});
+
+test('Send in red, or Enter, first asks; the same words pressed again say the line; changed words ask again', () => {
+  assert.deepEqual(redPress('  Server restarts soon  ', ''), { fault: '', say: false, text: 'Server restarts soon' }, 'the first press asks');
+  assert.deepEqual(redPress('Server restarts soon', 'Server restarts soon'), { fault: '', say: true, text: 'Server restarts soon' }, 'Enter on the question says it');
+  assert.equal(redPress('Server restarts in 5', 'Server restarts soon').say, false, 'other words ask again');
+  assert.deepEqual(redPress('   ', 'Server restarts soon'), { fault: 'Write a line first.', say: false, text: '' });
+  assert.equal(redPress('x'.repeat(RED_TEXT_MAX + 1), '').fault, `A red line holds at most ${RED_TEXT_MAX} characters.`);
+});
+
+test("the chat box keeps how far above the newest line its reader stands, so a move in the page puts them back", () => {
+  assert.equal(scrollFromBottom({ scrollHeight: 1000, scrollTop: 700, clientHeight: 300 }), 0, 'at the bottom');
+  assert.equal(scrollFromBottom({ scrollHeight: 1000, scrollTop: 400, clientHeight: 300 }), 300);
+  assert.equal(scrollFromBottom({ scrollHeight: 200, scrollTop: 0, clientHeight: 300 }), 0, 'a short box is at its bottom');
+  assert.ok(CHAT_FOLLOW_PX > 0 && CHAT_FOLLOW_PX < 40, 'a reader a few pixels off the bottom still follows the new lines');
 });
