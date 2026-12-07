@@ -12,7 +12,7 @@
  {
   "name": "SHEETS-kill-not-rolled",
   "file": "server/src/characterHome.js",
-  "old": "      if (kills.length) await sheetsServed(this, h, kills.length, claimModeNow(this.env));",
+  "old": "      if (kills.length) await sheetsServed(this, h, kills.length, sessionClaimMode(this));",
   "new": "",
   "tests": [
    "test/server/charhome_sheets.test.js"

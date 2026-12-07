@@ -2,7 +2,8 @@
 // so nothing a server or a player named is ever read as markup.
 
 /**
- * @param {string} tag @param {Record<string, any> | null} [attrs] `class`, `text`, `on<event>` and plain attributes
+ * @param {string} tag @param {Record<string, any> | null} [attrs] `class`, `text`, `hint` (what the element does, shown
+ *   on hover and focus by hints.js and read by a screen reader), `on<event>` and plain attributes
  * @param {...(Node | string | null | undefined | false)} kids
  */
 export function h(tag, attrs, ...kids) {
@@ -11,7 +12,10 @@ export function h(tag, attrs, ...kids) {
     if (v == null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
-    else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else if (k === 'hint') {
+      el.dataset.hint = String(v);
+      el.setAttribute('aria-description', String(v));
+    } else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
     else el.setAttribute(k, v === true ? '' : String(v));
   }

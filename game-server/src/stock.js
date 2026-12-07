@@ -6,6 +6,8 @@
 // stands each list as it was; with none, it stocks every place anew.
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
+import { riteStands } from '../../src/net/gate/gateRite.js';
+import { gateNumberOk } from '../../src/net/wire.js';
 import { counterPriceOf } from '../../src/systems/counterPrice.js';
 import { getHolidayId } from '../../src/systems/holidays.js';
 import { openStockKeep } from './stockKeep.js';
@@ -63,6 +65,15 @@ const SHAPE = Object.freeze({ status: 400, body: Object.freeze({ ok: false, why:
 const encoder = new TextEncoder();
 /** Where the lists of a kind that is one a period for each character are kept, whatever seat asked them (`lone`). */
 export const LONE_SEAT = 'lone:';
+/** How long after a breach's circle is gone its chest may still be asked for: the page's clock is not this one's. */
+export const RITE_ASK_SLACK_MS = 60_000;
+/**
+ * Whether a rite's chest may be asked for breach `n` at `nowMs`. The page names the breach, so only a breach on a
+ * lane that stands, whose circle stands now or went within RITE_ASK_SLACK_MS, is answered: none past or to come.
+ * @param {number} n the breach's gate number @param {number} nowMs the clock, in milliseconds
+ */
+export const riteChestAskable = (n, nowMs) =>
+  gateNumberOk(n) && (riteStands(n, nowMs) || riteStands(n, nowMs - RITE_ASK_SLACK_MS));
 /** Whether `s` is a list each character has a copy of: neither one character's own roll nor the town's yards. @param {any} s */
 export const copiedSource = (s) => {
   const kind = /** @type {any} */ (STOCK_KINDS)[s?.k];
@@ -126,6 +137,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
    *  the same list a period earlier or later, with `day` its own day. */
   const listOf = async (/** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists, off = 0) => {
     const id = typeof m.id === 'string' ? m.id : '';
+    // a rite's chest is its breach's, and is rolled only while that breach's circle stands
+    if (stockKindOf(s.k)?.breach && !riteChestAskable(s.n, clock())) return null;
     // a search's find is named by the period it stands for, as a shelf's is by its day; a lone kind by no seat
     const seat = stockKindOf(s.k)?.lone ? LONE_SEAT : m.seat;
     const key = stockKey(seat, stockPeriodOf(s, skyClassicMinutes(clock())) + off, s, id);

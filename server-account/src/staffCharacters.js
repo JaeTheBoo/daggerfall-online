@@ -147,7 +147,7 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
       where.push(`(${sortColumn}, c.id) < (?${args.length + 1}, ?${args.length + 2})`);
       args.push(after.at, after.id);
     }
-    const [found] = await db.batch([
+    const [found, , seated] = await db.batch([
       db
         .prepare(
           `SELECT c.id, c.name, c.player, c.summary, c.level_seen, c.lease, c.lease_at, c.seq, c.updated_at, c.created_at, c.dead_at, c.held,
@@ -156,6 +156,8 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
         )
         .bind(...args),
       audit('characters-read', null, { inactive }, { onceIn: READ_ROW_S }),
+      // every character in play now, whatever the page lists, read off the seated index (realm_characters_seated)
+      db.prepare('SELECT COUNT(*) AS n FROM realm_characters WHERE lease IS NOT NULL AND lease_at > ?1').bind(seatedSince),
     ]);
     const rows = found?.results ?? [];
     const shown = rows.slice(0, CHARACTERS_PAGE);
@@ -169,6 +171,7 @@ export async function staffCharacters(ctx, env, path, body, who, audit) {
       })),
       inactive,
       searched: searching,
+      inPlay: Number(seated?.results?.[0]?.n) || 0,
       next: rows.length > CHARACTERS_PAGE ? `${Number(byLastSaved ? last.updated_at : last.lease_at) || 0}:${last.id}` : null,
     };
   }

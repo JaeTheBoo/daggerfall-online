@@ -72,6 +72,7 @@ const DOOR_GRANTS = Object.freeze({
   '/v1/staff/character/gold': 'remove-gold',
   '/v1/staff/marks/remove': 'remove-silver',
   '/v1/staff/character/transfer': 'transfer-character',
+  '/v1/staff/aurum/give': 'give-aurum',
   '/v1/staff/player/rename': 'rename',
   '/v1/staff/cases': 'reports',
   '/v1/staff/case': 'reports',

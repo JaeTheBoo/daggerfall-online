@@ -16,8 +16,10 @@ import { pieceBookOf } from './pieceBookShape.js';
 import { proofBookOf } from './proofBook.js';
 import { practiceOf } from './practicePace.js';
 import { lawBookOf } from './lawBook.js';
+import { claimsBootOf } from './claimSession.js';
 import { skillPaceOf } from './skillPace.js';
 import { RAID_KEY_RE } from '../raid/raidLaw.js';
+/** @typedef {import('./claimSession.js').ClaimsBoot} ClaimsBoot the claims mode the playing page booted under */
 
 /** Held minutes for each real minute held: the realm's pace (wire.js ONLINE_MINUTES_PER_MS). */
 export const HELD_MINUTES_PER_REAL_MINUTE = 12;
@@ -108,7 +110,7 @@ const journeyKeptOf = (v) => {
  * a refused raise's uses; `ma` money acts; `dx` a crossing; `fx` fleet carried; `jv` last journey; `lo` last loiter.
  * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null, lo?: number,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
- *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook }} Held
+ *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook, cm?: ClaimsBoot }} Held
  */
 
 const count = (/** @type {unknown} */ v) => Number.isSafeInteger(v) && /** @type {number} */ (v) >= 0;
@@ -166,6 +168,9 @@ function sequencesOf(o) {
   // the crimes the server saw and the trial open, where it holds the legal standing (lawBook.js)
   const lb = lawBookOf(o.lb);
   if (lb) /** @type {any} */ (out).lb = lb;
+  // the claims mode the playing page booted under, which the home judges it by (claimSession.js)
+  const cm = claimsBootOf(o.cm);
+  if (cm) /** @type {any} */ (out).cm = cm;
   // the measure of the page's own skills against their paces (skillPace.js)
   const sp = skillPaceOf(o.sp);
   if (sp) /** @type {any} */ (out).sp = sp;

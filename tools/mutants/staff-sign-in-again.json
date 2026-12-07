@@ -1,0 +1,50 @@
+[
+  {
+    "name": "STAFF-SIGN-IN-AGAIN-lapse-unheard",
+    "file": "staff/app/staffDoor.js",
+    "old": "    if (!answer.ok && LAPSE_ERRORS.has(answer.error)) lapsed();\n",
+    "new": "",
+    "why": "an ended session or a Discord word that cannot be renewed puts up no red bar",
+    "tests": ["test/staff/staffsignin_page.test.js"]
+  },
+  {
+    "name": "STAFF-SIGN-IN-AGAIN-sign-out-lapses",
+    "file": "staff/app/staffDoor.js",
+    "old": "      if (held) lapsed();\n      return SIGNED_OUT;\n",
+    "new": "      lapsed();\n      return SIGNED_OUT;\n",
+    "why": "signing out on purpose puts up the red bar as if the session had lapsed",
+    "tests": ["test/staff/staffsignin_page.test.js"]
+  },
+  {
+    "name": "STAFF-SIGN-IN-AGAIN-renewal-silent",
+    "file": "staff/app/staffDoor.js",
+    "old": "      else if (held) lapsed();\n",
+    "new": "",
+    "why": "a session that runs out while the member is away says nothing until they act",
+    "tests": ["test/staff/staffsignin_page.test.js"]
+  },
+  {
+    "name": "STAFF-SIGN-IN-AGAIN-window-goes-to-page",
+    "file": "staff/app/staffDoor.js",
+    "old": "    goTo(url);\n",
+    "new": "    go(url);\n",
+    "why": "Refresh sends the page itself to Discord, and the member loses their place",
+    "tests": ["test/staff/staffsignin_page.test.js"]
+  },
+  {
+    "name": "STAFF-SIGN-IN-AGAIN-pass-to-any-tab",
+    "file": "staff/app/signInAgain.js",
+    "old": " || !pendingFor(said.state)) return;\n",
+    "new": ") return;\n",
+    "why": "a tab takes the pass of a sign-in another tab began",
+    "tests": ["test/staff/staffsignin_page.test.js"]
+  },
+  {
+    "name": "STAFF-SIGN-IN-AGAIN-any-taker",
+    "file": "staff/app/signInAgain.js",
+    "old": "      if (event.data?.kind === 'taken' && event.data.state === back.state) end(true);\n",
+    "new": "      if (event.data?.kind === 'taken') end(true);\n",
+    "why": "a sign-in window closes on another sign-in's word, and its own pass is taken by nobody",
+    "tests": ["test/staff/staffsignin_page.test.js"]
+  }
+]

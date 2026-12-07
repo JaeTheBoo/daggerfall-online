@@ -50,7 +50,7 @@ export function createSettlementsTab({
   });
   const suggestionList = h('div', { class: 'suggestions', role: 'listbox', id: 'settlement-suggestions' });
   const townsLine = h('p', { class: 'dim', text: "Reading the Bay's towns." });
-  const searchForm = h('form', { class: 'lookup' }, searchBox, h('button', { class: 'btn', type: 'submit' }, 'Open'));
+  const searchForm = h('form', { class: 'lookup' }, searchBox, h('button', { class: 'btn', type: 'submit', hint: 'Opens the settlement with this name.' }, 'Open'));
   const searchCard = card('Settlements', [searchForm], townsLine, suggestionList);
   const view = h('div', { class: 'detail' });
 
@@ -195,7 +195,7 @@ export function createSettlementsTab({
       if (await send()) fill(slot);
       else confirm.disabled = false;
     });
-    fill(slot, h('div', { class: 'actform', role: 'alert' }, h('p', { text: words }), confirm, h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel')));
+    fill(slot, h('div', { class: 'actform', role: 'alert' }, h('p', { text: words }), confirm, h('button', { class: 'btn', type: 'button', hint: 'Nothing is sent.', onclick: () => fill(slot) }, 'Cancel')));
     confirm.focus?.();
   }
 
@@ -207,9 +207,9 @@ export function createSettlementsTab({
       const moderate = (act) => async () =>
         acted(place, await staff.call('/v1/staff/board/moderate', { id: note.id, act }), actDoneWords(act === 'remove' ? 'note-remove' : 'note-restore', subject));
       const restore = note.hidden
-        ? h('button', { class: 'btn', type: 'button', onclick: () => confirmStep(slot, NOTE_ACT_WORDS.restore, 'Restore note', false, moderate('restore')) }, 'Restore')
+        ? h('button', { class: 'btn', type: 'button', hint: NOTE_ACT_WORDS.restore, onclick: () => confirmStep(slot, NOTE_ACT_WORDS.restore, 'Restore note', false, moderate('restore')) }, 'Restore')
         : null;
-      const remove = h('button', { class: 'btn danger', type: 'button', onclick: () => confirmStep(slot, NOTE_ACT_WORDS.remove, 'Remove note', true, moderate('remove')) }, 'Remove');
+      const remove = h('button', { class: 'btn danger', type: 'button', hint: NOTE_ACT_WORDS.remove, onclick: () => confirmStep(slot, NOTE_ACT_WORDS.remove, 'Remove note', true, moderate('remove')) }, 'Remove');
       return h(
         'div',
         { class: `item${note.hidden ? ' flagged' : ''}` },
@@ -251,7 +251,7 @@ export function createSettlementsTab({
       h('label', null, 'Reason ', reason),
       h('label', null, 'Note ', note),
       confirm,
-      h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel'),
+      h('button', { class: 'btn', type: 'button', hint: 'Closes this form. Nothing is sent.', onclick: () => fill(slot) }, 'Cancel'),
     );
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
@@ -286,8 +286,8 @@ export function createSettlementsTab({
           h(
             'span',
             { class: 'acts' },
-            h('button', { class: 'btn', type: 'button', onclick: () => marketForm(place, slot, listing, 'pull') }, 'Pull'),
-            h('button', { class: 'btn danger', type: 'button', onclick: () => marketForm(place, slot, listing, 'remove') }, 'Remove'),
+            h('button', { class: 'btn', type: 'button', hint: MARKET_ACT_WORDS.pull, onclick: () => marketForm(place, slot, listing, 'pull') }, 'Pull'),
+            h('button', { class: 'btn danger', type: 'button', hint: MARKET_ACT_WORDS.remove, onclick: () => marketForm(place, slot, listing, 'remove') }, 'Remove'),
           ),
         ),
         slot,

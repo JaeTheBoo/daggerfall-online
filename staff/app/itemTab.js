@@ -103,11 +103,11 @@ export function createItemTab({ staff, setStatus, toast = () => null, searchWait
   const detailsSlot = h('div', { class: 'giveform' });
   const powersSlot = h('div', { class: 'enchantrows' });
   const negativesSlot = h('div', { class: 'enchantrows' });
-  const addPower = h('button', { class: 'btn', type: 'button', onclick: () => addEnchant(false) }, 'Add power');
-  const addNegative = h('button', { class: 'btn', type: 'button', onclick: () => addEnchant(true) }, 'Add negative effect');
+  const addPower = h('button', { class: 'btn', type: 'button', hint: 'Adds a row for an enchantment power.', onclick: () => addEnchant(false) }, 'Add power');
+  const addNegative = h('button', { class: 'btn', type: 'button', hint: 'Adds a row for a negative effect, which lowers the cost.', onclick: () => addEnchant(true) }, 'Add negative effect');
   const costLine = h('p', { class: 'dim' });
   const faultLine = h('p', { class: 'fault', role: 'status' });
-  const previewButton = h('button', { class: 'btn start', type: 'button', onclick: () => askPreview() }, 'Preview');
+  const previewButton = h('button', { class: 'btn start', type: 'button', hint: 'Shows the item as the game makes it. Nothing is given yet.', onclick: () => askPreview() }, 'Preview');
   const previewSlot = h('div');
   const pickedCharacter = h('p', { class: 'picked' });
   const pickedItem = h('p', { class: 'picked' });
@@ -258,7 +258,7 @@ export function createItemTab({ staff, setStatus, toast = () => null, searchWait
       setting.setAttribute('aria-label', `${known.name} setting`);
     } else if (known) setting = h('span', { class: 'dim', text: settingWords(known.params[0]) });
     const remove = h('button', {
-      class: 'btn', type: 'button', 'aria-label': 'Take this row away',
+      class: 'btn', type: 'button', 'aria-label': 'Take this row away', hint: 'Takes this row away.',
       onclick: () => {
         form.enchants = form.enchants.filter((other) => other !== row);
         renderEnchants();
@@ -312,7 +312,7 @@ export function createItemTab({ staff, setStatus, toast = () => null, searchWait
 
   const reasonSelect = h('select', { 'aria-label': 'Reason' });
   const noteInput = h('input', { type: 'text', maxlength: String(GIVE_NOTE_MAX), placeholder: 'Why they get it', 'aria-label': 'Note' });
-  const giveButton = h('button', { class: 'btn danger', type: 'button', onclick: () => give() }, 'Give');
+  const giveButton = h('button', { class: 'btn danger', type: 'button', hint: 'Gives the item to the character. It is written in the audit log.', onclick: () => give() }, 'Give');
   const giveFaultLine = h('p', { class: 'fault', role: 'status' });
   reasonSelect.addEventListener('change', () => renderGive());
   noteInput.addEventListener('input', () => renderGive());

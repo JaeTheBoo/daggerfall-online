@@ -8,7 +8,7 @@ import { pocketFrameOk, pocketRolled } from '../../src/net/realm/pocketLaw.js';
 import { GOLD_CHANGE_MOST } from '../../src/net/realm/homeChange.js';
 import { CRIMES } from '../../src/systems/crimes.js';
 import { SKILLS } from '../../src/systems/skills.js';
-import { claimModeNow } from './characterHome.js';
+import { sessionClaimMode } from './homeClaimSession.js';
 import { theftJudged, pickpocketHeld } from './homeTheft.js';
 import { judgedCredit } from './homeSkills.js';
 import { lawCrimeAt } from './homeLaw.js';
@@ -44,7 +44,7 @@ export function pocketAsked(home, ws, m, { rolls = homeDice } = {}) {
     const q = Number.isSafeInteger(m?.q) ? m.q : null;
     const no = (/** @type {string} */ why) => home._tellOne(ws, { t: 'pocketed', q, ok: false, why });
     if (!h?.owned || !saidHello(ws)) return no('hello');
-    if (claimModeNow(home.env) === 'off' || !theftJudged()) return no('off');
+    if (sessionClaimMode(home) === 'off' || !theftJudged()) return no('off');
     if (!pocketFrameOk(m)) return no('shape');
     if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
     if (!home.gains.take()) return no('busy');
