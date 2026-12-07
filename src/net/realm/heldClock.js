@@ -17,6 +17,7 @@ import { proofBookOf } from './proofBook.js';
 import { practiceOf } from './practicePace.js';
 import { lawBookOf } from './lawBook.js';
 import { claimsBootOf } from './claimSession.js';
+import { skillPaceOf } from './skillPace.js';
 import { RAID_KEY_RE } from '../raid/raidLaw.js';
 /** @typedef {import('./claimSession.js').ClaimsBoot} ClaimsBoot the claims mode the playing page booted under */
 
@@ -170,6 +171,9 @@ function sequencesOf(o) {
   // the claims mode the playing page booted under, which the home judges it by (claimSession.js)
   const cm = claimsBootOf(o.cm);
   if (cm) /** @type {any} */ (out).cm = cm;
+  // the measure of the page's own skills against their paces (skillPace.js)
+  const sp = skillPaceOf(o.sp);
+  if (sp) /** @type {any} */ (out).sp = sp;
   const ma = Array.isArray(o.ma) ? o.ma.filter(keptAct).slice(-KEPT_ACTS_MAX) : [];
   if (ma.length) out.ma = ma.map((/** @type {any} */ e) => ({ i: e.i, ...(e.c ? { c: { ...e.c } } : {}) }));
   const sv = Array.isArray(o.sv) ? o.sv.filter(stationKept).slice(-STATION_KEPT_MAX) : [];

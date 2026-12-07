@@ -94,7 +94,8 @@ Jumping, Stealth, Swimming, Climbing and Running (`SERVER_SKILL_SLOTS`) are the 
 are the page's. A checkpoint keeps the home's value, uses and progress of a server slot. Their uses move only by the
 game server's events, an act, or the page's practice taken within its pace. `lastSkillCheckTime` and
 `timeOfLastSkillTraining` are `act` fields, which the raise and a session write. `practice`, the page's count of each
-motion skill, and `lessons`, the quest lessons it owes, are the page's (`CLIENT_FIELDS`). So is `minMetalToHit`, since
+skill's uses while it plays through its home, and `lessons`, the quest lessons it owes, are the page's
+(`CLIENT_FIELDS`). So is `minMetalToHit`, since
 the game server takes the metal a blow needs from the record's curse (`curseMetal`). `PAGE_FIELDS` holds 58.
 
 **Every slot the server's.** Under `ownMode` `skills:server` all 35 slots are the server's (`holdAllSkills`,
@@ -104,6 +105,16 @@ weighed them. A checkpoint keeps the home's value, uses and progress of each slo
 stands, and a level is owed only on the server's skills (`heldSum` reads the save the home holds). Each answer says it
 (`ss`: the ready, each `ckd` and `did`). The page then tallies no skill it does not practise for its home
 (`serverCounts`): it shows what the home tells it.
+
+**The page's own skills, measured.** Under `ownMode` `skills:measure` the home measures the thirty page skills
+against paces of their own at each checkpoint (`src/net/realm/skillPace.js`, `server/src/homeSkillPace.js`). It
+keeps the page's word and logs a `skills:` line: each skill whose practice rose, the held seconds since the last
+checkpoint, and what a pace would hold back. Thirteen skills have a pace. A weapon skill, Archery and Critical
+Strike take a pair's swing floor each, 0.36 s (`SWING_PAIR_FLOOR_S`). A school takes a third of a cast's
+0.35 s, since a spell holds three effects. Each lane has room for the held time since the last checkpoint and a bank
+of 16 uses (`HOME_SWING_BANK`). A pupil goes at its factor. The other seventeen have no timer in play: a talk window
+opened again, a trade confirmed, a foe met, a bandage used. Their counts are only logged. The held clock keeps the
+record (`sp`).
 
 **The acts the home judges.** Under `skills:server` the home gives the uses of acts it judges itself
 (`server/src/homeSkills.js`). A night it takes on the held clock earns Medical once for each of its eight hours, as

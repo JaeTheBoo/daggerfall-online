@@ -110,6 +110,7 @@ import { fleetCarryAsk, fleetCarriedBy } from './homeFleet.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { pocketAsked } from './homePocket.js';
 import { sessionClaimMode, claimsBootNoted, claimsSessionOver, claimsReconnectRefused, claimsCheckpointKept } from './homeClaimSession.js';
+import { skillPaceChecked } from './homeSkillPace.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
 import { standingDrifted } from '../../src/net/realm/standingReps.js';
 import { lawNow } from './homeLaw.js';
@@ -2735,6 +2736,8 @@ export class Character {
     const { p, take } = practiceClaim(spent, paged.practice, t, sheet, { pupil });
     h.heldClock = { ...held, pr: p };
     for (const [s, n] of Object.entries(take)) this._placeUses(h, o, s, n, {});
+    // and the page's other skills measured against paces of their own, where the setting asks (homeSkillPace.js)
+    skillPaceChecked(this, h, paged, pupil);
   }
 
   /**
