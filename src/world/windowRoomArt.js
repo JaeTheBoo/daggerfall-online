@@ -6,7 +6,7 @@
 // raster - the shader paints them texel by texel at ROOM_TEXELS_PER_M, square and low like Daggerfall's own walls.
 //
 //   a STYLE   - one room's walls, wainscot, floor, ceiling and beams (eight colours) and how each is laid
-//               (ROOM_PATTERNS: plaster, striped paper, stone blocks or boards; planks, flagstones or tiles)
+//               (plaster, striped paper, stone blocks or boards; planks, flagstones or tiles)
 //   a PIECE   - the one thing against its back wall: a bed, a table, a shelf, a hearth, a painting, a wardrobe, or
 //               nothing (ROOM_PIECES)
 //   a FABRIC  - its curtains' and its rug's and its bed's cloth (ROOM_FABRICS)
@@ -32,13 +32,6 @@ export const ROOM_COLOR_SLOTS = Object.freeze([
   'beam',
   'furniture',
 ]);
-
-/** How a style lays its faces: [wall pattern, floor pattern, wainscot 0/1, beams 0/1]. Wall: 0 plaster, 1 striped
- *  paper, 2 stone blocks, 3 upright boards. Floor: 0 planks, 1 flagstones, 2 chequered tiles. */
-export const ROOM_PATTERNS = Object.freeze({
-  wall: Object.freeze(['plaster', 'stripes', 'stone', 'boards']),
-  floor: Object.freeze(['planks', 'flags', 'tiles']),
-});
 
 /** The rooms. Eight, so a street of eight houses can wear eight - and the hash spreads them evenly (the pin). */
 export const ROOM_STYLES = Object.freeze([
@@ -241,7 +234,6 @@ export const curtainEdges = (c) => [
   ROOM_CURTAIN_EDGE[0] + ROOM_CURTAIN_EDGE[1] * (((c >>> 16) & 0xff) / 255),
   ROOM_CURTAIN_EDGE[2] - ROOM_CURTAIN_EDGE[3] * ((c >>> 24) / 255),
 ];
-export const roomRugAt = (h) => (h & 1) === 1;
 
 /** The styles' colours as one flat sRGB list (style-major, ROOM_COLOR_SLOTS within) - what the shader's table is. */
 export function roomColorTable() {

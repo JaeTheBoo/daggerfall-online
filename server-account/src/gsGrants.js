@@ -17,8 +17,6 @@ import { DUPE_GRACE_S } from './ledger.js';
 /** The status each refusal answers with. A service with no key answers 503, so the game server keeps its grants; a
  *  stale batch 409, with the service's time, so the game server signs it again. */
 export const GS_GRANT_STATUS = Object.freeze({ 'gs-closed': 503, 'gs-shape': 400, 'gs-signature': 401, 'gs-stale': 409 });
-/** A grant's `credited`: owed; witnessed in its character's save; let go unseen; refused (the piece's core changed). */
-export const GRANT_OWED = 0;
 export const GRANT_CREDITED = 1;
 export const GRANT_LET_GO = 2;
 export const GRANT_REFUSED = 3;

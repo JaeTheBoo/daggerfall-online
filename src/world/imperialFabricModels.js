@@ -45,13 +45,7 @@ import {
 import { FACADE_PLAIN, FACADE_TEXELS } from './imperialArt.js';
 import { sewerCoversIn, sewerBranchesIn, IMPERIAL_SEWERS } from './imperialSewers.js';
 import { BLOCK_M } from './spawnedDungeons.js';
-import {
-  IMPERIAL_CELLS,
-  imperialSliceRect,
-  imperialCellRect,
-  IMPERIAL_SPAN,
-  imperialDistrictAt,
-} from './imperialCity.js';
+import { IMPERIAL_CELLS, imperialSliceRect, imperialCellRect, IMPERIAL_SPAN } from './imperialCity.js';
 
 const HALF = IMPERIAL_CELLS / 2;
 /** A picture by its name in CAPITAL_ART. */
@@ -828,5 +822,3 @@ export function skylineModel(s) {
 }
 /** The cell's middle, for a test's own frame. */
 export const cellMiddle = (r, c) => [(c - HALF + 0.5) * BLOCK_M, (r - HALF + 0.5) * BLOCK_M];
-/** The district a cell's middle stands in. */
-export const cellDistrict = (r, c) => imperialDistrictAt(...cellMiddle(r, c));

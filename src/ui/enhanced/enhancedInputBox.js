@@ -22,7 +22,6 @@ let watchdog = null;
 const last = {};
 let schedule = (fn, ms) => (typeof setTimeout === 'function' ? setTimeout(fn, ms) : null);
 let cancel = (t) => { if (t != null && typeof clearTimeout === 'function') clearTimeout(t); };
-export function _setInputBoxClockForTests(s, c) { schedule = s ?? schedule; cancel = c ?? cancel; }
 
 function build(doc) {
   injectEnhancedStyle(doc);

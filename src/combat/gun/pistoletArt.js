@@ -27,15 +27,7 @@ import { FLASH_LUMA, flashMask } from './gunFlash.js'; // the flash's laws, one 
 
 // the strip's laws live on a leaf (combat/gun/pistolStrip.js) so the pistol lab's own build reads them without this
 // file's texture pipeline behind them - weaponAlign.js's reason for the Thunderlock's lab
-export {
-  PISTOL_STRIP,
-  stripCellRect,
-  hardenAlpha,
-  PISTOL_BLEED,
-  armLean,
-  bleedArm,
-  pistolFrameSet,
-} from './pistolStrip.js';
+export { PISTOL_STRIP, PISTOL_BLEED, bleedArm, pistolFrameSet } from './pistolStrip.js';
 import { PISTOL_STRIP, cutCell, cropImage, bleedArm, pistolFrameSet } from './pistolStrip.js';
 
 export const stripUrl = (file = `art/${PISTOL_STRIP.file}`) =>
@@ -67,7 +59,7 @@ function pixelClass(d, o) {
 
 // AUDIT PISTOLET B3's flash mask and the white-hot luma live on a leaf now, the Thunderlock's art reading them too
 // (combat/gun/gunFlash.js - THUNDERLOCK-ART2's audit: one home)
-export { FLASH_LUMA, flashMask } from './gunFlash.js';
+export { flashMask } from './gunFlash.js';
 
 /**
  * THE PIXELS A GILDED PISTOLET GILDS, on one frame: the pistol's, never the hand's - nor the flash (flashMask). The leather bracer and its shadows

@@ -5230,7 +5230,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   };
   const _dwSwimSound = new SwimSoundOdometer();   // DW-D: UpdateSwimSfx's odometer
   let _dwTerrainPass = false;   // DW-E1: terrainUpdateEventActive's edge
-  let _dwUnderFog = null;   // DW-D: the frame's underwater fog, while the presentation is under the sea
   let _dwFogP = null;       // DW-C: UnderwaterDistanceFog's presentation this frame - {under, oceanY}
   const _dwFogU = new Float32Array(20);
   const _dwBreathState = { tally: 0 };
@@ -7857,7 +7856,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     hideEnhancedTextLayer(CSA_MAP_TEXT_LAYER);   // AUDIT FONT3 F1: here, not in dispose alone - the interior and dungeon slots close a window without disposing it
     modes?.closeWindow?.(w);
   }
-  const { _csaPics, csaDrawList, csaDrawMap } = createCsaMap({   // HOST-SPLIT: src/scenes/csaMapHost.js
+  const { csaDrawList, csaDrawMap } = createCsaMap({   // HOST-SPLIT: src/scenes/csaMapHost.js
     CSA_MAP_TEXT_LAYER, canvas, getTexture, renderer, townTalk,
     get csaCall() { return csaCall; },
     get csaRuntime() { return csaRuntime; },
@@ -16887,23 +16886,15 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   if (!params.has('load') && !(params.has('classicload') && peekPendingClassicSave())) setLoadingPlace(startLoc?.name || locationName);   // AUDIT LOAD1 8: a stale ?classicload imports nothing - the start is the place   // LOAD1: where the boot is opening onto - a load's teleport names the save's place itself
 
   createWorldShotHooks({   // HOST-SPLIT: src/scenes/worldShotHooks.js
-    _csaBuckets, _csaLoops, _csaPics, _csaWidgetFrames, _teleportToPixel, arenaBouts, arenaCityPixel, arenaCityStage,
-    arenaGate, arenaHerald, arenaHeraldAt, arenaStageNow, buildPixel, buildingDoors, built, cam, cityGuards, csa,
-    csaActivate, csaActivationPick, csaCall, csaClipKey, csaModeCollider, csaRaycast, csaRender, csaRuntime,
-    deepWaters, destroyPixel, droppedLoot, duelEnemyNear, dwDecor, dwEnemies, dwFish, dwFishLootHooks, dwPlayer,
-    dwPlaying, exteriorFoePool, exteriorFoes, gamePaused, grassRecords, groundPuddles, heightAt, inFlight, labGrass,
-    locationIndex, lookFilter, makeInventoryWindow, navalHostileNear, pauseDoorHooks, player, playerTravelPixel,
-    queue, renderer, ripples, shotMode, state, townTalk, walkMode,
+    _teleportToPixel, arenaBouts, arenaCityPixel, arenaCityStage, arenaGate, arenaHerald, arenaHeraldAt, arenaStageNow,
+    buildPixel, buildingDoors, built, cam, csaActivationPick, csaRuntime, deepWaters, destroyPixel, duelEnemyNear,
+    exteriorFoePool, gamePaused, grassRecords, groundPuddles, heightAt, inFlight, labGrass, locationIndex, lookFilter,
+    pauseDoorHooks, player, playerTravelPixel, queue, renderer, shotMode, state, townTalk, walkMode,
     get _arenaFrames() { return _arenaFrames; },
     get _arenaHourRun() { return _arenaHourRun; },
-    get _csaMapWindow() { return _csaMapWindow; },
-    get _csaMouse() { return _csaMouse; },
     get _csaPicker() { return _csaPicker; },
-    get _dwFogP() { return _dwFogP; },
-    get _dwUnderFog() { return _dwUnderFog; },
     get building() { return building; },
     get modes() { return modes; },
-    get oceanHoles() { return oceanHoles; },
     get playerSpawned() { return playerSpawned; }, set playerSpawned(v) { playerSpawned = v; },
     get season() { return season; }, set season(v) { season = v; },
     get shiftedDoor() { return shiftedDoor; },
@@ -16913,7 +16904,6 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     get tvHeldWhy() { return tvHeldWhy; },
     get tvWalking() { return tvWalking; },
     get wildSeen() { return wildSeen; },
-    get woods() { return woods; },
   });
 
   const { installTownProbes } = createTownProbes({   // HOST-SPLIT: src/scenes/townProbes.js
@@ -31362,7 +31352,6 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     if (dwPlayer) {   // DW-D: ApplyUnderwaterPresentation - DFU's own UnderwaterFog, the mod's range and colour, over the sky's
       const _uw = dwPlayer.fog({ mode: fogNow.mode, density: fogNow.density, start: fogNow.start, end: fogNow.end, color: [...fogColor] }, cam.pos[1], daylightFactor({ night: isNight(minute), daylightScale: daylightScale(minute), weatherScale: wxNow.sun }));
       if (_uw) { renderer.setFog(_uw.mode, _uw.density, _uw.start, _uw.end, new Float32Array(_uw.color)); jungle?.under(sky); }   // AUDIT BANTHA1 HAZE-7: under the sea the sea's fog alone - the jungle's air off with the air's
-      _dwUnderFog = _uw;
     }
     sky.renderer.fogColor = fogColor;
     sky.renderer.fogMix = fogNow.excludeSky ? 0 : 1 - fogFactor(fogNow, 800);

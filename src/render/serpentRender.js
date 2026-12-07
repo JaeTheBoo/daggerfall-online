@@ -126,12 +126,6 @@ export function spineRings(points, segLen = 7) {
   }
   return rings;
 }
-/** The colour of the hide at metres `s` behind the snout, `top` 1 on the back and 0 on the belly. */
-export function hideAt(s, top) {
-  const c = [0, 0, 0];
-  hideInto(s, top, c, 0);
-  return c;
-}
 /** hideAt written into `out` at `o` - the tube's every vertex, no array made (AUDIT SERPENT L5). */
 function hideInto(s, top, out, o) {
   const banded = Math.floor(s / BAND_M) % 2 === 1;

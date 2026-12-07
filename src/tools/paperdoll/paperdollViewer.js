@@ -383,7 +383,7 @@ const SKIN = createSkin({
   getGender: () => gender,
   onReady: () => applyTone(),
 });
-const { loadSkin, loadHeads, loadFaceSet, ensureHead, setBodySkin } = SKIN;
+const { loadSkin, loadHeads, loadFaceSet, setBodySkin } = SKIN;
 
 
 const tailMesh = D.tail ? buildPiece(D.tail) : null;
@@ -628,10 +628,6 @@ function applyTone() {
 }
 // Everything a race change touches: tone, the FACE archive, the head set.
 const syncRace = () => { applyTone(); loadFaceSet(); loadHeads(); };
-// The picks live in the module now; these go through its accessors.
-window.__face = (i) => { SKIN.setFacePick(i); applyTone(); };
-window.__head = async (i) => { SKIN.setHeadPick(i); await ensureHead(SKIN.getHeadPick()); applyTone(); };
-window.__gender = (g) => { gender = (g === 'female') ? 'female' : 'male'; SKIN.setFacePick(0); loadFaceSet(); };
 syncRace();
 loadSkin();
 loadFaceSet();

@@ -112,7 +112,7 @@ const HARDCODED = {
   'src/net/eliteGates/egLords.js': 89,   // AUDIT EG V (the lords' group): +34, every lord's two phase cards, each its name and its one order (EG_LORD_PHASES, EG_GAROTH_SIG_ORDERS - section 13.2's card, drawn on every screen) - the arc's English, owed EG-L10N with the rest; AUDIT EG IV (the lords' group): +2, Garoth's third-phase card names the older signature he borrows (EG_GAROTH_SIG_CARDS - three names for the one 'The older signature.') - the arc's English, owed its localization wave with the rest
   'src/net/eliteGates/egRouteProof.js': 8,   // THE ASCENT - THE PROOFS (LAW 9): THE ROUTE'S refusals (egLegRefusal's and egClimbGrip's `why` - a stair too steep, a Drop upward or past the billed fall, a climb downward, faceless or past the grip) - read by a test and the sweep's tool, never said to a player, kept as egSpanLaw.js's are
   'src/net/eliteGates/egRoomLaw.js': 31,   // THE ASCENT - THE ROOMS AND THE WAYS (LAW 9): the room reader's faults (egRoomFault's `why` - read by a test, never said to a player, kept as egFragLaw.js's record faults are) and the ten rooms' names (EG_ROOM_NAMES - the lab's map; the arc's English, owed its localization wave with the rest)
-  'src/net/eliteGates/egRun.js': 18,
+  'src/net/eliteGates/egRun.js': 10,
   'src/net/eliteGates/egSpanLaw.js': 16,   // PIN MOVED (AUDIT EG V, f: +4, THE TIMED SOLVER's law-8 refusals (egSpanProof's `why` - the set pieces' margin, the Collapsing Tube's, the Forge Line's hammers) - read by a test and the sweep's tool, never said to a player, kept as egLaw.js's hero refusals are)
   'src/net/eliteGates/egVestige.js': 60,
   'src/net/firmament/firmamentLaw.js': 42,
@@ -126,7 +126,7 @@ const HARDCODED = {
   'src/net/gate/gateMods.js': 31,
   'src/net/gate/gateRite.js': 1,
   'src/net/guild/guildBook.js': 1,
-  'src/net/guild/guildPowers.js': 33,   // GUILD-RANKS: the ranks act's words through t()
+  'src/net/guild/guildPowers.js': 32,   // GUILD-RANKS: the ranks act's words through t()
   'src/net/guild/guildVaultLaw.js': 4,
   'src/net/herald/heraldCard.js': 4,   // HERALD-CARDS: the families' names on their cards ('The Sea Serpent', ...) - the Discord channel's English, as every herald post is; KETCH: +1, the Sky-Ketch's family name ('The Sky-Ketch') - the Discord channel's English, as every herald post is
   'src/net/heraldryLaw.js': 8,
@@ -198,7 +198,6 @@ const HARDCODED = {
   'src/net/wedSession.js': 21,
   'src/net/wild/wildRemains.js': 3,
   'src/net/wire.js': 27,
-  'src/net/writBook.js': 1,
   'src/player/enterExit.js': 2,
   'src/player/eyeOfTheBeholder/eotbCamera.js': 4,
   'src/player/eyeOfTheBeholder/eotbWagon.js': 1,
@@ -845,7 +844,7 @@ const HARDCODED = {
   'src/world/ships/largeBoatModel.js': 8,
   'src/world/ships/largeBoatRig.js': 5,
   'src/world/lefayMonument.js': 11,
-  'src/world/oceanHoles.js': 9,
+  'src/world/oceanHoles.js': 8,
   'src/world/outdoors.js': 2,
   'src/world/passiveFish.js': 5,
   'src/tools/floraPlayground.js': 2,   // SKYRIM-FLORA playground: status lines for artists on /2d-playground - never a player's

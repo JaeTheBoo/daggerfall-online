@@ -66,9 +66,6 @@ export const SOLID = Object.freeze({
   cutFacing: 0.15, // ...when that floor lies this far (0..1, of a step straight away from the eye) behind it
 });
 
-/** EM3-3D fix: the rise of one drawn tread, in metres (a Daggerfall step is about this). */
-export const STEP_RISE = 0.25;
-
 /** The orbit: where it rests and how far it may go. The rest is a three-quarter view, as the sketch is drawn. */
 export const ORBIT = Object.freeze({
   yawRest: -0.62,

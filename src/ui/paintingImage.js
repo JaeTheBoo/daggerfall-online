@@ -32,17 +32,11 @@ let _deps = null;
 export function setPaintingArtDeps(deps) {
   _deps = deps?.renderer && deps?.fetchBytes && deps?.palette ? deps : null;
 }
-export const paintingArtReady = () => !!_deps;
 
 /** key -> { tex, w, h } once loaded, null once known-bad. A key that
  *  is not present at all has never been asked for. */
 const _cache = new Map();
 const _pending = new Set();
-export function _resetPaintingImagesForTests() {
-  _cache.clear();
-  _pending.clear();
-  _deps = null;
-}
 
 const keyOf = (info) => `${info?.filename ?? ''}:${info?.fileIdx ?? 0}`;
 

@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world368: '9faa317f48e4942e240adf903ad4386c7944ce680be3bb728c086fbab069c934',   // world367's relay with code nothing called taken out: no law changes
   world367: '7721cb293be0ea45eb9fcc31da2e7aae9444132dac45a5d5b1982e0407d605c4',   // world366's relay whose homes measure the page's own skills against paces of their own under skills:measure
   world366: 'd33505286d7e7b3b6a14298dfe93dfee441ed296524a39b9eee6175d4789ff00',   // world365's relay whose homes ask a rite's chest by the breach it names (net/realm/stockBook.js `rite`, `n`)
   world365: '9f8fd9bd4fd2c2429403c2b271b2a49912b9d84fae1c875aadf4dd95fd049745',   // world364's relay whose homes judge each page by the claims mode it booted under and end a session the setting moved away from

@@ -34,8 +34,6 @@ export function seatFor(rooms, want) {
   for (let i = rooms.length - 1; re && i >= 0; i--) if (re.test(rooms[i])) return rooms[i];
   return null;
 }
-/** Whether a seat in `rooms` stands where a bank's or a shipyard's act asks: a town, or a building in one. @param {string[]} rooms */
-export const seatedInTown = (rooms) => seatFor(rooms, 'town') !== null;
 /** The fewest milliseconds between two cells told for one socket. A page that crosses cells fast tells its home at
  *  most this often, and the cell it stands in at the next pose after the wait is the one told: the last cell wins. */
 export const SEAT_CELL_MS = 2_000;

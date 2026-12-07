@@ -159,7 +159,6 @@ export async function preloadTravelPopUpArt(deps) {
   if (!_art) _art = { travel: await loadImg(deps, 'TRAV0I04.IMG') };
   return _art;
 }
-export const travelPopUpArtLoaded = () => !!_art;
 
 // AUDIT-TO1 C2: THE SHIP LAWS AS PURE FUNCTIONS, so the enhanced map's
 // travel card (ui/heldMap.js, the DEFAULT skin) runs exactly the

@@ -6,8 +6,6 @@ import { createHash } from 'node:crypto';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { rowsOf, saveOf, partsOf, restOf } from './characterRows.js';
 
-/** The layout's version: raised when a table changes. 2: the packed field became parts. */
-export const CHARACTER_SCHEMA_V = 2;
 /** How hard a part is packed: light, since a part is written whenever it changed. */
 const PART_LEVEL = 4;
 

@@ -128,7 +128,3 @@ export function registerLockpickArt(addVendorTextures) {
     },
   ]);
 }
-/** Test seam: unregistered. */
-export function _resetLockpickArt() {
-  _registered = false;
-}

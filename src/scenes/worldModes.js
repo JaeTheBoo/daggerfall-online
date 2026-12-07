@@ -50,7 +50,7 @@ import { createAutomapWindow, preloadAutomapArt, automapDoorReady } from '../ui/
 import { automapKeyOf, getDungeonAutomap } from '../systems/automap/automap.js';   // ROAD-C c2/S9: Automap.cs:2362-2379's read of the dungeon dictionary
 import { INTERIOR_MARKER } from '../world/interior/interiorLayout.js';
 import { frameMark } from '../systems/frameClock.js';   // AUDIT-WH P1: the frame in flight, so one answer serves every reader in it
-import { pickActivatable, pickActivatableHit, worldAabb, activationTargets, liveFoeTargets, liveFoeFor, peacefulFoePass, doorDistanceOf, pickQuestFoe, pickFoe, rayAabb, presentNpcInfoText, tooFarAwayText, DOOR_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../player/activate.js';   // QG1: the foe-click door; AUDIT 58: PresentNPCInfo's one line; AUDIT 62 F16/F28: TI1's lock pick
+import { pickActivatable, pickActivatableHit, worldAabb, activationTargets, liveFoeTargets, liveFoeFor, peacefulFoePass, doorDistanceOf, pickQuestFoe, pickFoe, presentNpcInfoText, tooFarAwayText, DOOR_ACTIVATION_DISTANCE, TREASURE_ACTIVATION_DISTANCE } from '../player/activate.js';   // QG1: the foe-click door; AUDIT 58: PresentNPCInfo's one line; AUDIT 62 F16/F28: TI1's lock pick
 // AUDIT 63 F33: PlayerActivate.ActivateMobileEnemy (:800-841) - the
 // living-enemy arm of the activation ladder, in the two hosts this
 // file owns as well as the three outside it.
@@ -11825,18 +11825,6 @@ export function createWorldModes(host) {
     // safe the moment spell windows started mounting there: a probe
     // reading this outdoors got `interiorOverlay`, which is null, and
     // reported "no window" for a window plainly up.
-    // CSA-H probe: a shop's shelf stocked `n` times as its two doors stock it (the classic loops, Roleplay Realism's
-    // subscribers, Come Sail Away's) - the mods' custom rows on it.
-    window.__csaShelf = (buildingType = 9, quality = 20, n = 1) => {
-      const rows = [];
-      for (let k = 0; k < n; k++) {
-        const b = { buildingType, quality };
-        for (const it of shelfLootSpawned(stockShopShelf(b, playerEntity), b)) {   // THE MERGE: the shelf's one OnLootSpawned (FORAGE3), CSA's subscriber in it
-          if (it.templateIndex === 1320 || it.templateIndex === 1321 || (it.templateIndex >= 9001 && it.templateIndex <= 9007)) rows.push({ t: it.templateIndex, name: it.name, value: it.value, weight: it.weightInKg ?? null, message: it.message ?? null, UID: it.UID ?? null });
-        }
-      }
-      return rows;
-    };
     window.__overlayKind = () => (mode === 'dungeon'
       ? (dungeonCtx?.overlayWindow?.()?.constructor?.name ?? null)
       : mode === 'interior'
@@ -11854,19 +11842,6 @@ export function createWorldModes(host) {
       if (yaw !== undefined) cam.yaw = yaw;
       return JSON.stringify({ pos: player.eye.map((v) => +v.toFixed(2)), yaw: +cam.yaw.toFixed(3) });
     };
-    window.__pickInterior = () => {
-      if (!interiorCtx) return null;
-      const dir = eyeDir();
-      const rows = [];
-      interiorCtx.ladders.forEach((l, i) => {
-        const aabb = objAabb(l);
-        const t = rayAabb(player.eye, dir, aabb);   // AUDIT 68 S23-rayAabbProbe-copy: the activation pick's own slab test, not a copy of it
-        rows.push({ key: `ladder:${i}`, aabb: aabb.min.map((v) => +v.toFixed(2)).concat(aabb.max.map((v) => +v.toFixed(2))), hit: t == null ? null : +t.toFixed(2) });
-      });
-      return JSON.stringify({ eye: player.eye.map((v) => +v.toFixed(2)), dir: dir.map((v) => +v.toFixed(2)), occluder: +interiorCtx.collider.raycast(player.eye, dir, 50).toFixed(2), rows });
-    };
-    window.__markers = () => interiorCtx ? JSON.stringify(interiorCtx.markers.filter((m) => m.type === 21 || m.type === 22).map((m) => ({ t: m.type, x: +m.x.toFixed(2), y: +m.y.toFixed(2), z: +m.z.toFixed(2) }))) : null;
-    window.__ladders = () => interiorCtx ? JSON.stringify(interiorCtx.ladders.map((l) => ({ x: +l.matrix[12].toFixed(2), y: +l.matrix[13].toFixed(2), z: +l.matrix[14].toFixed(2) }))) : null;
     window.__people = () => interiorCtx ? interiorCtx.people.length : null;
     // P1: the visibility gate's live answer. `__people` counts the
     // people the block DECLARES; this says how many of them AddPeople
@@ -11882,7 +11857,6 @@ export function createWorldModes(host) {
       buildingKey: interiorBuilding?.buildingKey ?? null,
       hour: Math.floor((Math.floor(skyMinutes()) % 1440) / 60),   // TIME1: the sky's hour
     }) : null);
-    window.__peopleList = () => interiorCtx ? JSON.stringify(interiorCtx.people.map((pn) => ({ a: pn.textureArchive, r: pn.textureRecord, x: +pn.x.toFixed(1), y: +pn.y.toFixed(1), z: +pn.z.toFixed(1) }))) : null;
     // U23: the static-NPC seam, probe-side. __staticNpcs surfaces the
     // faction id and the resolved billboard extent (no extent, no
     // activation target); __activateNpc runs the click without needing
@@ -11929,14 +11903,6 @@ export function createWorldModes(host) {
     window.__building = () => JSON.stringify(interiorBuilding ? {
       type: interiorBuilding.buildingType, faction: interiorBuilding.factionId, name: interiorBuilding.name,
     } : null);
-    window.__enemies = () => dungeonCtx ? JSON.stringify(dungeonCtx.enemies.slice(0, 8).map((e) => ({ t: e.mobileType, x: +e.x.toFixed(1), y: +e.y.toFixed(1), z: +e.z.toFixed(1), fixed: e.fixed }))) : null;
-    window.__interiorActions = () => interiorCtx ? JSON.stringify(
-      [...interiorCtx.actions.objects.values()].map((o) => ({ key: o.key, state: o.state, pos: [o.matrix[12], o.matrix[13], o.matrix[14]].map((v) => +v.toFixed(2)), fwd: [o.matrix[8], o.matrix[9], o.matrix[10]].map((v) => +v.toFixed(3)) }))) : null;
-    window.__interiorActivate = (k) => interiorCtx.actions.activate(k);
-    window.__interiorRay = () => {
-      const dir = eyeDir();
-      return interiorCtx.collider.raycast(player.eye, dir, 50);
-    };
     window.__mode = () => mode;
   }
 

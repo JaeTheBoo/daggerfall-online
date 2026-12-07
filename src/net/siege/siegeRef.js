@@ -492,8 +492,6 @@ export const SIEGE_TICK_MS = 1000;
 /** A battlefield's banner points, in order: a palace's three, a crown's four (6.2). */
 export const SIEGE_BANNER_NAMES = Object.freeze(['Gate', 'Market', 'Temple', 'Palace']);
 export const siegeBannerCount = (tier) => (tier === 'crown' ? 4 : 3);
-/** A battle's sides, and a spectator's word on a pass. */
-export const SIEGE_SIDES = Object.freeze(['attack', 'defend']);
 
 /** THE FIELD a pass carries (net/identityToken.js's `siege` order `sf`): the banners' points, the Throne's, the two
  *  camps' - each `[x, z]` in the room's units. `{ banners, throne, camps: { attack, defend } }`, or null. */

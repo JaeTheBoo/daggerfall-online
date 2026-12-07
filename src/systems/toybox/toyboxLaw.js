@@ -51,8 +51,6 @@ export const TOYBOX_EVENT_WAIT_OFFLINE_MS = 60 * 1000;
 export const INVASION_WAVES = 10;
 /** The boss's third phase, a share of its health left: from here, waves come one after another until it falls. */
 export const INVASION_PHASE3_AT = 1 / 3;
-/** The least level the invasion is tuned for (it says so; it never refuses anyone). */
-export const INVASION_LEVEL = 30;
 
 /** THE FAMILIES an invasion brings, in the dropdown's order. `kinds` are MobileTypes numbers (characters/mobile/
  *  mobileTypes.js, held equal by test/systems/toyboxlaw.test.js); `boss` is the kind that rises after the tenth wave. */

@@ -4,7 +4,6 @@
 // round trip with WebSocket pings. A thread merges its bots' samples for the fleet's step.
 import { createCombatFeel, FEEL_MEASURES, spreadOf } from '../../src/net/combatFeel.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
-import { MELEE_NUM_FRAMES, swingFrameSeconds } from '../../src/characters/weaponStates.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { equipItem } from '../../src/systems/equip.js';
 import { Walker, WALK } from './fleetBot.mjs';
@@ -40,9 +39,6 @@ export const FIGHT = Object.freeze({
 
 /** The most samples of one measure a thread hands its step. */
 export const FEEL_KEPT = 4000;
-
-/** Seconds of one melee swing at Speed `speed`, as the client paces it. */
-export const swingSecondsAt = (speed = 50) => MELEE_NUM_FRAMES.StrikeDown * swingFrameSeconds(speed);
 
 const ground = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 

@@ -4,7 +4,6 @@
 // the Collections page, the chat's word of a find). The English is the service's too (net/armoryLaw.js ARMORY_NAME - a
 // pin holds the two equal).
 import { t } from '../systems/textManager.js';
-import { armoryPieceOf } from '../net/armoryLaw.js';
 
 /** Each slot's name. */
 export const ARMORY_SLOT_TEXT = Object.freeze({
@@ -148,8 +147,3 @@ export const armoryLineName = (/** @type {string} */ line) =>
 /** A slot's name by its key. */
 export const armorySlotName = (/** @type {string} */ slot) =>
   ARMORY_SLOT_TEXT[/** @type {keyof typeof ARMORY_SLOT_TEXT} */ (slot)]?.() ?? slot;
-/** A piece's slot's name, or ''. */
-export const armoryPieceSlotName = (/** @type {string} */ key) => {
-  const p = armoryPieceOf(key);
-  return p ? armorySlotName(p.slot) : '';
-};
