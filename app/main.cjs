@@ -41,6 +41,7 @@ const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, r
 const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
 const { createRealmSite } = require('./lib/realmSite.cjs');
 const { createRealmUpdate } = require('./lib/realmUpdate.cjs');
+const { grants: grantsPermission, gameOrigin } = require('./lib/pagePermissions.cjs');
 
 // A copy packed for a test realm (lib/realm.cjs), or null: the main game. A realm's copy carries no game and asks the
 // release host nothing: its game is the one the realm's host serves, read at every start (lib/realmGame.cjs).
@@ -2237,12 +2238,6 @@ function lanAddresses() {
   return Object.values(require('node:os').networkInterfaces()).flat().filter((n) => n && n.family === 'IPv4' && !n.internal).map((n) => n.address);
 }
 const privateTell = (p) => launcherDispatch({ type: 'private', priv: p });
-/** The game page's origin, the one alone a private server's bridge answers: dagger://game, or the dev server's. */
-function gameOrigin() {
-  const devUrl = process.env.DAGGER_DEV_URL;
-  try { if (devUrl) return new URL(devUrl).origin; } catch { /* not an address: the app's own game */ }
-  return 'dagger://game';
-}
 async function privateStop() {
   const p = priv;
   priv = null;
@@ -2347,13 +2342,12 @@ app.whenReady().then(() => {
     return;
   }
   protocol.handle('dagger', handleDagger);
-  // L1-2: the launcher is granted nothing it asks for; every other page keeps Electron's default (granted).
-  // AUDIT INSTALL R2-B3: nor anything it merely CHECKS. Chromium asks two questions - the request (a prompt) and the
-  // check (Notification.permission, permissions.query, IdleDetector.start) - and with the request side alone fenced
-  // the launcher read "granted" and ran an IdleDetector it had just been refused. With no check handler Electron
-  // grants every check but the deprecated synchronous paste; every other page keeps exactly that.
-  session.defaultSession.setPermissionRequestHandler((wc, _permission, callback, details) => callback(!isLauncherPage(wc, details?.requestingUrl)));
-  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => !isLauncherPage(wc, requestingOrigin) && permission !== 'deprecated-sync-clipboard-read');
+  // The game page gets the permissions the game uses and nothing more; the launcher and every other page or frame get
+  // nothing. A request (a prompt) and a check (permissions.query, Notification.permission) get the same answer: with
+  // the request side alone fenced, a page reads "granted" for what it was just refused.
+  const pageMay = (wc, permission, address) => !isLauncherPage(wc, address) && grantsPermission(permission, address || wc?.getURL?.());
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => callback(pageMay(wc, permission, details?.requestingUrl)));
+  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => pageMay(wc, permission, requestingOrigin));
 
   // DA8: the launcher is the first window - the update check (inside DA6's
   // two gates), the first run's files (DA9: found, else chosen; the game's

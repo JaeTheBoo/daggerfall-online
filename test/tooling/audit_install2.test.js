@@ -126,7 +126,7 @@ test('R2-B2: a launcher that finds itself anywhere but its own origin goes home 
   assert.match(rd('app/launcherPreload.cjs'), /onView: \(cb\) => \{[\s\S]*?ipcRenderer\.send\('launcher:ready'\);/, 'and the page asks for its view each time it loads - home is drawn, not blank');
 });
 
-test('R2-B3: the launcher is granted nothing it ASKS for and nothing it merely CHECKS; every other page keeps Electron\'s defaults', () => {
+test('R2-B3: the launcher is granted nothing it ASKS for and nothing it merely CHECKS; the game page what the game uses', () => {
   // the predicate, run: the launcher's own window, or any page of its origin (a check may come with no WebContents)
   const src = /const isLauncherPage = (\(wc, url\) => .*);\n/.exec(main)?.[1];
   assert.ok(src, 'one predicate, for both sides');
@@ -138,9 +138,12 @@ test('R2-B3: the launcher is granted nothing it ASKS for and nothing it merely C
   assert.equal(isLauncherPage(gameWc, 'dagger://game/'), false, 'the game');
   assert.equal(isLauncherPage(null, null), false);
   assert.equal(isLauncherPage(null, 'dagger://launcherx/'), false, 'an origin that only begins the same way is not it');
-  assert.match(main, /session\.defaultSession\.setPermissionRequestHandler\(\(wc, _permission, callback, details\) => callback\(!isLauncherPage\(wc, details\?\.requestingUrl\)\)\);/);
-  assert.match(main, /session\.defaultSession\.setPermissionCheckHandler\(\(wc, permission, requestingOrigin\) => !isLauncherPage\(wc, requestingOrigin\) && permission !== 'deprecated-sync-clipboard-read'\);/,
-    'the check side - and with no handler Electron grants every check but the deprecated synchronous paste, which the game keeps');
+  assert.match(main, /const pageMay = \(wc, permission, address\) => !isLauncherPage\(wc, address\) && grantsPermission\(permission, address \|\| wc\?\.getURL\?\.\(\)\);/);
+  assert.match(main, /session\.defaultSession\.setPermissionRequestHandler\(\(wc, permission, callback, details\) => callback\(pageMay\(wc, permission, details\?\.requestingUrl\)\)\);/);
+  assert.match(main, /session\.defaultSession\.setPermissionCheckHandler\(\(wc, permission, requestingOrigin\) => pageMay\(wc, permission, requestingOrigin\)\);/,
+    'the check side, with the same answer: with no handler Electron grants every check but the deprecated synchronous paste');
+  const { grants } = createRequire(import.meta.url)('../../app/lib/pagePermissions.cjs');
+  assert.equal(grants('deprecated-sync-clipboard-read', 'dagger://game/', 'dagger://game'), false, 'the synchronous paste stays refused to the game');
   const ready = main.slice(main.indexOf('app.whenReady().then(() => {'));
   assert.ok(ready.indexOf('setPermissionCheckHandler(') >= 0 && ready.indexOf('setPermissionCheckHandler(') < ready.indexOf('runLauncher();'), 'both fences stand before the first window');
 });

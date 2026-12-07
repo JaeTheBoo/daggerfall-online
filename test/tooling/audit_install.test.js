@@ -159,8 +159,9 @@ test('L1-2: the launcher navigates nowhere, opens nothing and is granted nothing
   assert.match(fences, /contents\.setWindowOpenHandler\(\(\{ url \}\) => \{\s*if \(launcherContents\.has\(contents\)\) return \{ action: 'deny' \};/, 'no window, and no browser either');
   assert.match(fences, /contents\.on\('will-navigate', \(e, url\) => \{\s*if \(launcherContents\.has\(contents\)\) \{ e\.preventDefault\(\); return; \}/,
     'not an https page (the app-wide fence hands those to the browser), not a dagger://game page with the launcher\'s bridge on it');
-  assert.match(main, /session\.defaultSession\.setPermissionRequestHandler\(\(wc, _permission, callback, details\) => callback\(!isLauncherPage\(wc, details\?\.requestingUrl\)\)\);/,
-    'the clipboard, notifications, the camera: denied to the launcher; every other page keeps Electron\'s default');
+  assert.match(main, /session\.defaultSession\.setPermissionRequestHandler\(\(wc, permission, callback, details\) => callback\(pageMay\(wc, permission, details\?\.requestingUrl\)\)\);/);
+  assert.match(main, /const pageMay = \(wc, permission, address\) => !isLauncherPage\(wc, address\) && /,
+    'the clipboard, the pointer lock, the camera: denied to the launcher, whatever the game page gets');
   assert.match(main, /const LAUNCHER_ORIGIN = 'dagger:\/\/launcher\/';/);
   assert.match(main, /ipcMain\.on\('launcher:ready', \(e\) => \{ if \(fromLauncher\(e\)\) renderLauncher\(\); \}\);/);
 });

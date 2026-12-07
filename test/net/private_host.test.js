@@ -180,7 +180,7 @@ test('a bridge carries the join code to the host, answers the game\'s origin alo
 
 test('the shell hosts and joins with the join code, and tells its bridges the game page\'s origin', () => {
   const main = readFileSync(new URL('../../app/main.cjs', import.meta.url), 'utf8');
-  assert.match(main, /function gameOrigin\(\) \{[\s\S]*?return 'dagger:\/\/game';\n\}/, 'the origin a dagger://game page sends');
+  assert.match(main, /const \{[^}]*\bgameOrigin\b[^}]*\} = require\('\.\/lib\/pagePermissions\.cjs'\);/, 'the game origin the permissions use');
   assert.match(main, /host\.startHost\(\{[^}]*origin: gameOrigin\(\) \}\);/);
   assert.match(main, /privateTell\(\{ status: 'hosting', port: h\.port, code: h\.code,/, 'the host sees the code to give');
   assert.match(main, /const code = host\.normalJoinCode\(typed\.code\);\n\s+if \(!code\) \{ privateTell\(\{ status: 'failed'/);
