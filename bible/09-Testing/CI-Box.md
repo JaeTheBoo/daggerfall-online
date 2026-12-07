@@ -26,8 +26,11 @@ next job on that runner meets.
   environment only to jobs that run on main. Every job that holds a secret names `environment: production`, but one.
   `release-desktop.yml`'s `sign` names `release-signing`, which also serves main alone and holds only
   `RELEASE_SIGNING_KEY`, so no deploy job can read the release key. A workflow pushed on another branch gets no
-  secret, even on GitHub's own runners. A workflow that only runs by hand also checks that the repository's owner
-  started it.
+  secret, even on GitHub's own runners.
+- **A run by hand is the owner's alone.** Every workflow with a job on a deploy runner that can be run by hand checks
+  that the repository's owner started the run. One that only runs by hand checks it in every job. `deploy.yml`,
+  `release-desktop.yml` and `release-notes.yml` also run on their own, so they check it only for a run by hand, in
+  the jobs every other job waits on. A collaborator's run, or a collaborator's re-run of the owner's run, skips.
 - **Why six.** A deploy job can hold a runner a long time: `deploy.yml`'s box job waits while live's box holds the
   relay for a siege or a breach's trial, and the site waits for the box. The job being waited for needs a runner too. So there are more deploy runners than jobs that can wait at once.
 - **Out of memory.** A job that runs out of memory fails on its own. Its runner stays up, and a runner that exits comes
@@ -42,7 +45,9 @@ next job on that runner meets.
   or does not name its environment, or when any job but `sign` names `release-signing` or reads
   `RELEASE_SIGNING_KEY`. It also fails when a workflow that can run code from outside main
   has a job on a deploy runner. Only main, a run by hand, or `pull_request_target` running main's own code may reach
-  a deploy runner. A pushed tag may not: anyone with write access can push one. The test runs the hook too.
+  a deploy runner. A pushed tag may not: anyone with write access can push one. It fails a job such a workflow
+  starts for a run by hand without the owner's check, or without waiting on a job that checks it. The test runs the
+  hook too.
 - **Tools as GitHub's runners have them.** The box installs `gh` and Node 22 for every runner. Some jobs call them
   without installing them first: the desktop release's `version` and `publish`. The
   test fails when such a job is on the box and `ci-box.sh` does not install the tool.

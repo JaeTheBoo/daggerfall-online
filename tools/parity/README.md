@@ -15,8 +15,12 @@ bash prepare.sh                 # fetch DFU sources + apply the harness patches
 ARENA2_PATH=/path/to/arena2 bash run.sh
 ```
 
-`prepare.sh` sparse-clones Daggerfall Unity into `./dfu`. Point it at a
-checkout you already have with `DFU_PATH=/path/to/daggerfall-unity`.
+`prepare.sh` sparse-clones Daggerfall Unity into `./dfu`, at the commit
+`DFU_COMMIT` names at the top of the script: the one the patches apply to.
+To take a newer DFU, change that commit and re-derive any patch that fails.
+Point it at a checkout you already have with `DFU_PATH=/path/to/daggerfall-unity`.
+It deletes only its own `./dfu`. A folder `DFU_PATH` names that has files but
+no DFU in it stops the script.
 Needs `mcs` and `mono` (`apt-get install mono-mcs mono-runtime`).
 
 `run.sh` prints one line per corpus: values compared, lines differing.

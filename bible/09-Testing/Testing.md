@@ -94,9 +94,11 @@ meet it directly: it is what keeps a change from reaching them broken.
 - **Run without game data, or skip by name.** Synthetic tests build their data in memory and always run. Real-data
   tests are gated on `ARENA2_PATH` (a `skipReal` reason) and pin observed counts, names, ids and checksums. CI has no
   ARENA2, so a real-data pin is a local gate only. When you change a law, grep the gated files for it too. Get the data
-  with `sh tools/fetch-data.sh`, then `ARENA2_PATH=/home/claude/dfdata/arena2 npm test`.
+  with `sh tools/fetch-data.sh`, then `ARENA2_PATH=/home/claude/dfdata/arena2 npm test`. The script unpacks the zip
+  only when its SHA-256 is the one it records (`test/tooling/fetchdata.test.js`).
 - **Find Daggerfall Unity through `test/dfuRoot.mjs`.** Parity pins that regenerate a table from DFU's C# read
-  `DFU_ROOT`: `DFU_PATH` first, then the sparse clone `tools/parity/prepare.sh` makes. With neither they skip.
+  `DFU_ROOT`: `DFU_PATH` first, then the sparse clone `tools/parity/prepare.sh` makes. With neither they skip. The
+  clone is of the one DFU commit the script pins (`test/tooling/parityprepare.test.js`).
   `test/tooling/parityroot.test.js` fails a test that hardcodes the path.
 - **Treat a skip as not a pass.** A pin that never runs proves nothing. Run gated pins where their data is.
 - **Answer for Tamriel.** A world test pins a case past the Iliac Bay beside the Bay's, and a probe runs in another

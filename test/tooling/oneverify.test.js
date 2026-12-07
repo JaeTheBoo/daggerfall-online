@@ -22,11 +22,11 @@ test('ONE-VERIFY A MAIN RELEASE COMES AFTER THE DEPLOY AND BUILDS ITS COMMIT: st
   assert.doesNotMatch(triggers, /\n {2}push:/, 'a pushed tag starts nothing: anyone with write access can push one');
   assert.match(triggers, /\n {2}workflow_run:\n {4}workflows: \[deploy\]\n {4}types: \[completed\]\n {4}branches:\n {6}- main\n/, 'main, through its deploy');
   assert.doesNotMatch(triggers.slice(0, triggers.indexOf('workflow_run:')), /branches:/, 'a main push alone starts no release');
-  assert.match(RELEASE, /\n {2}version:\n {4}if: github\.event_name != 'workflow_run' \|\| \(github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.event == 'push'\)\n/);
+  assert.match(RELEASE, /\n {2}version:\n {4}if: \(github\.event_name != 'workflow_dispatch' \|\| github\.triggering_actor == github\.repository_owner\) && \(github\.event_name != 'workflow_run' \|\| \(github\.event\.workflow_run\.conclusion == 'success' && github\.event\.workflow_run\.event == 'push'\)\)\n/);
   assert.match(RELEASE, /\n {6}commit: \$\{\{ steps\.reltag\.outputs\.commit \}\}\n/);
   assert.match(RELEASE, /echo "commit=\$\(git rev-parse HEAD\)" >> "\$GITHUB_OUTPUT"/);
   assert.match(RELEASE, /if \[ -z "\$TAG" \] && \[ "\$GITHUB_EVENT_NAME" = workflow_run \]; then/, 'a main release derives its number');
-  assert.match(RELEASE, /\n {2}gate:\n {4}if: github\.event_name != 'workflow_run'\n/);
+  assert.match(RELEASE, /\n {2}gate:\n {4}if: \(github\.event_name != 'workflow_dispatch' \|\| github\.triggering_actor == github\.repository_owner\) && \(github\.event_name != 'workflow_run'\)\n/);
   assert.match(RELEASE, /\n {2}build:\n {4}needs: \[version, gate\]\n {4}if: \$\{\{ !cancelled\(\) && needs\.version\.result == 'success' && needs\.version\.outputs\.client == 'true' && \(needs\.gate\.result == 'success' \|\| needs\.gate\.result == 'skipped'\) \}\}\n/);
   const checkoutRefs = [...RELEASE.matchAll(/- uses: actions\/checkout@v4\n {8}with:\n {10}ref: ([^\n]+)\n/g)].map((match) => match[1]);
   const checkouts = (RELEASE.match(/uses: actions\/checkout@v4/g) ?? []).length;

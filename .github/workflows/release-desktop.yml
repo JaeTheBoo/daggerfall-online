@@ -60,6 +60,7 @@ on:
     types: [completed]
     branches:
       - main
+  # By hand, for the owner alone: version and gate skip anyone else's run, and every other job waits on them.
   workflow_dispatch:
     inputs:
       release_tag:
@@ -101,7 +102,7 @@ jobs:
   # A main release starts only from a pushed merge whose deploy passed. Every job below builds and tags `commit`: the
   # one that deploy verified, which a later merge may already have passed on main by the time this runs.
   version:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       tag: ${{ steps.reltag.outputs.tag }}
@@ -185,7 +186,7 @@ jobs:
   # parallel jobs, pinned to the commit the legs build. A main release
   # skips it: deploy.yml's run verified that commit already.
   gate:
-    if: github.event_name != 'workflow_run'
+    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run')
     uses: ./.github/workflows/verify.yml
     with:
       ref: ${{ github.sha }}

@@ -174,6 +174,104 @@ test('every job that holds a secret takes it from the production environment, wh
   assert.deepEqual(signingJobs, [SIGNING_JOB], 'the release signing key is the signing job\'s alone');
 });
 
+/** What a job's `if` checks so that a run by hand starts for the owner alone, in a workflow that also starts on its own. */
+const OWNER_RUN_CHECK = "github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner";
+
+/** The jobs a job waits on, by name. */
+function needsOf(job) {
+  const needs = job.body.match(/^ {4}needs: (.+)$/m);
+  return needs ? needs[1].replace(/[[\]\s]/g, '').split(',').filter(Boolean) : [];
+}
+
+/** A job's `if`, without its ${{ }}; '' for a job with none. */
+function conditionOf(job) {
+  const condition = job.body.match(/^ {4}if: (.+)$/m)?.[1].trim() ?? '';
+  return condition.replace(/^\$\{\{\s*(.*?)\s*\}\}$/, '$1');
+}
+
+/** The condition cut at each `operator` that stands outside every parenthesis. */
+function partsOutsideParentheses(condition, operator) {
+  const parts = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < condition.length; index++) {
+    if (condition[index] === '(') depth++;
+    else if (condition[index] === ')') depth--;
+    else if (depth === 0 && condition.startsWith(operator, index)) {
+      parts.push(condition.slice(start, index).trim());
+      start = index + operator.length;
+    }
+  }
+  return [...parts, condition.slice(start).trim()];
+}
+
+/** The terms a condition joins with && alone; none when an || outside every parenthesis lets it pass another way. */
+function termsAllRequired(condition) {
+  return partsOutsideParentheses(condition, '||').length > 1 ? [] : partsOutsideParentheses(condition, '&&');
+}
+
+/** Whether a job's `if` refuses a run by hand that anyone but the owner started. */
+function checksOwner(condition) {
+  if (condition === OWNER_RUN_CHECK) return true;
+  return termsAllRequired(condition).some((term) => term === 'github.triggering_actor == github.repository_owner' || term === `(${OWNER_RUN_CHECK})`);
+}
+
+/**
+ * The jobs a run by hand from anyone but the owner never reaches: each that checks the owner, and each that needs one of
+ * them to succeed. A job whose `if` has no status function runs only when every job it waits on succeeded; one with
+ * always(), cancelled() or failure() must require a checked job's success itself.
+ */
+function jobsForTheOwnerAlone(jobs) {
+  const held = new Set();
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const job of jobs.filter((candidate) => !held.has(candidate.name))) {
+      const condition = conditionOf(job);
+      const heldNeeds = needsOf(job).filter((name) => held.has(name));
+      const waitsForEveryNeed = !/\b(always|cancelled|failure)\(\)/.test(condition);
+      const terms = termsAllRequired(condition);
+      if (checksOwner(condition) || (waitsForEveryNeed && heldNeeds.length > 0) || heldNeeds.some((name) => terms.includes(`needs.${name}.result == 'success'`))) {
+        held.add(job.name);
+        grew = true;
+      }
+    }
+  }
+  return held;
+}
+
+test('a workflow with a job on a deploy runner that can be run by hand starts a run by hand for the owner alone: each job checks the owner, or waits on a job that does', () => {
+  let handWorkflows = 0;
+  for (const { file, text } of workflows) {
+    const jobs = jobsOf(text);
+    if (!triggersOf(text).has('workflow_dispatch') || !jobs.some((job) => [DEPLOY_RUNNER, RELEASE_BUILD_RUNNER].includes(job.runsOn))) continue;
+    handWorkflows++;
+    const held = jobsForTheOwnerAlone(jobs);
+    for (const job of jobs) assert.ok(held.has(job.name), `${file} ${job.name} starts for anyone who runs the workflow by hand`);
+  }
+  assert.ok(handWorkflows >= 11, `${handWorkflows}: the deploy, the release, its notes and the tools run by hand`);
+});
+
+test('the owner rule itself: the check as a whole condition or one of its && terms; a job that needs a checked job to succeed; never a check an || can pass around', () => {
+  const job = (name, ...lines) => ({ name, body: lines.map((line) => `    ${line}`).join('\n') });
+  const held = (...jobs) => [...jobsForTheOwnerAlone(jobs)];
+  const first = job('first', `if: ${OWNER_RUN_CHECK}`);
+  assert.deepEqual(held(first), ['first']);
+  assert.deepEqual(held(job('only', 'if: github.triggering_actor == github.repository_owner')), ['only'], 'a workflow run only by hand');
+  assert.deepEqual(held(job('only', `if: (${OWNER_RUN_CHECK}) && (github.event_name != 'workflow_run')`)), ['only']);
+  assert.deepEqual(held(job('only', `if: \${{ (${OWNER_RUN_CHECK}) && !cancelled() }}`)), ['only']);
+  assert.deepEqual(held(job('only', `if: (${OWNER_RUN_CHECK}) || (github.event_name == 'push')`)), [], 'an || around it');
+  assert.deepEqual(held(job('only', `if: (${OWNER_RUN_CHECK}) && (github.event_name == 'push') || (true)`)), [], 'an || after it');
+  assert.deepEqual(held(job('only', `if: !(${OWNER_RUN_CHECK})`)), [], 'turned round');
+  assert.deepEqual(held(job('only', 'runs-on: x')), [], 'no check at all');
+  assert.deepEqual(held(first, job('next', 'needs: first')), ['first', 'next'], 'waits for every job it needs');
+  assert.deepEqual(held(first, job('next', 'needs: [other, first]', "if: needs.other.outputs.go == 'true'")), ['first', 'next']);
+  assert.deepEqual(held(first, job('next', 'needs: first', 'if: always()')), ['first'], 'runs whatever its needs did');
+  assert.deepEqual(held(first, job('next', 'needs: first', "if: ${{ !cancelled() && needs.first.result == 'success' }}")), ['first', 'next']);
+  assert.deepEqual(held(first, job('next', 'needs: [other, first]', "if: ${{ !cancelled() && needs.other.result == 'success' }}")), ['first'], 'requires another job alone');
+  assert.deepEqual(held(first, job('next', 'needs: first', "if: ${{ !cancelled() && (needs.first.result == 'success' || true) }}")), ['first'], 'an || around the need');
+  assert.deepEqual(held(job('last', 'needs: next'), job('next', 'needs: first'), first), ['first', 'next', 'last'], 'in any order');
+});
+
 test('the deploy runners, and only they, run a job-started hook that refuses every job not from main, from a file no runner user may change', () => {
   const setup = readFileSync(CI_BOX_SETUP, 'utf8');
   assert.match(setup, /^deploy_job_hook=\/opt\/actions-runner\/deploy-job-started\.sh$/m);
