@@ -126,14 +126,14 @@ export function validStaffDestination(d) {
     if (!integer(d.mapId)) return null;
     if (d.locationKey != null && !/^dungeon:(0|[1-9]\d{0,9})$/.test(d.locationKey)) return null;
     if (d.ins != null && !instanceOfWord(d.ins)) return null;
-    // INSTANCES: `whole` - the dungeon as Daggerfall lays it (an instance's, or a whole public room's), which staff build to
-    // stand where the player does; absent, the world's own size for it
+    // `whole`: the dungeon as Daggerfall lays it, which staff build to stand where the player does. An instance keeps
+    // its layout's size, so `ins` alone never makes it whole. Absent, the world's own size for it.
     return {
       ...out,
       mapId: d.mapId,
       ...(d.locationKey != null ? { locationKey: d.locationKey } : {}),
       ...insOf(d),
-      ...(d.whole === true || d.ins != null ? { whole: true } : {}),
+      ...(d.whole === true ? { whole: true } : {}),
     };
   }
   if (d.kind === 'gate') {

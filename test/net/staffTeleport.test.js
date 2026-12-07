@@ -220,8 +220,12 @@ test('STAFF-TP dungeon identity selects the target dungeon; interior entry uses 
   const prepare = hostFunction('prepareStaffDestination', { gateLink: null, modes, _wodInside: false, playerSpawned: false,
     _teleportToPixel: async () => {}, staffLanding: (d) => d.pos, ohAbyss: null });
   await prepare(d); assert.deepEqual(calls, [{ locationKey: 'dungeon:9812', holdOpen: true, recorded: { ins: null, whole: false, staff: true } }]);   // PIN MOVED (HOLD-ONCE): staff may land by a player in Privateer's Hold; PIN MOVED (INSTANCES' audit): in the room the player stands in - here its public room
-  const inst = validStaffDestination({ ...dungeon, locationKey: 'dungeon:9812', ins: '0123456789abcdef.89abcdef' });
-  assert.deepEqual([inst.ins, inst.whole], ['0123456789abcdef.89abcdef', true], 'an instance\'s place is the dungeon whole');
+  const small = validStaffDestination({ ...dungeon, locationKey: 'dungeon:9812', ins: '0123456789abcdef.89abcdef', whole: false });
+  assert.deepEqual([small.ins, small.whole], ['0123456789abcdef.89abcdef', undefined], 'an instance laid small is landed small');
+  calls.length = 0; await prepare(small);
+  assert.deepEqual(calls[0].recorded, { ins: '0123456789abcdef.89abcdef', whole: false, staff: true });
+  const inst = validStaffDestination({ ...dungeon, locationKey: 'dungeon:9812', ins: '0123456789abcdef.89abcdef', whole: true });
+  assert.deepEqual([inst.ins, inst.whole], ['0123456789abcdef.89abcdef', true], 'an instance laid whole is landed whole');
   calls.length = 0; await prepare(inst);
   assert.deepEqual(calls, [{ locationKey: 'dungeon:9812', holdOpen: true, recorded: { ins: '0123456789abcdef.89abcdef', whole: true, staff: true } }], 'staff land in the player\'s instance, which admits staff');
   await prepare(interior);
