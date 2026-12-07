@@ -1,0 +1,61 @@
+[
+  {
+    "name": "RITEBREACH-a-chest-asked-for-no-breach",
+    "file": "src/net/realm/stockBook.js",
+    "old": "  if (s.k === 'rite') return only(s, ['k', 'i', 'n']) && whole(s.n, 0, Number.MAX_SAFE_INTEGER);",
+    "new": "  if (s.k === 'rite') return only(s, ['k', 'i', 'n']);",
+    "tests": [
+      "test/net/stockbook.test.js"
+    ]
+  },
+  {
+    "name": "RITEBREACH-the-chest-kept-a-day",
+    "file": "src/net/realm/stockBook.js",
+    "old": "  stockKindOf(s?.k)?.breach ? s.n : Math.floor(minutes / (stockKindOf(s?.k)?.period ?? 1440));",
+    "new": "  Math.floor(minutes / (stockKindOf(s?.k)?.period ?? 1440));",
+    "tests": [
+      "test/net/stockbook.test.js",
+      "test/server/stock_ritebreach.test.js"
+    ]
+  },
+  {
+    "name": "RITEBREACH-the-rite-kind-kept-a-day",
+    "file": "src/net/realm/stockBook.js",
+    "old": "  rite: Object.freeze({ most: 1, own: true, free: true, wide: true, alone: true, lone: true, breach: true }),",
+    "new": "  rite: Object.freeze({ most: 1, own: true, free: true, wide: true, alone: true, lone: true }),",
+    "tests": [
+      "test/net/stockbook.test.js",
+      "test/server/stock_ritebreach.test.js"
+    ]
+  },
+  {
+    "name": "RITEBREACH-any-breach-rolled",
+    "file": "game-server/src/stock.js",
+    "old": "    if (stockKindOf(s.k)?.breach && !riteChestAskable(s.n, clock())) return null;",
+    "new": "",
+    "tests": [
+      "test/server/stock_ritebreach.test.js",
+      "test/server/containers_played.test.js"
+    ]
+  },
+  {
+    "name": "RITEBREACH-no-slack-past-the-circle",
+    "file": "game-server/src/stock.js",
+    "old": "  gateNumberOk(n) && (riteStands(n, nowMs) || riteStands(n, nowMs - RITE_ASK_SLACK_MS));",
+    "new": "  gateNumberOk(n) && riteStands(n, nowMs);",
+    "tests": [
+      "test/server/stock_ritebreach.test.js"
+    ]
+  },
+  {
+    "name": "RITEBREACH-a-closed-lane-asked",
+    "file": "game-server/src/stock.js",
+    "old": "  gateNumberOk(n) && (riteStands(n, nowMs) || riteStands(n, nowMs - RITE_ASK_SLACK_MS));",
+    "new": "  riteStands(n, nowMs) || riteStands(n, nowMs - RITE_ASK_SLACK_MS);",
+    "tests": [
+      "test/server/stock_ritebreach.test.js"
+    ],
+    "equivalent": true,
+    "why": "Every lane the world has stands today (wire.js GATE_LANES_OPEN holds all ten), so riteStands's own bound on the lane answers the same for every number. The check is kept for the day a lane is closed again, when a page could otherwise name that lane's breaches."
+  }
+]
