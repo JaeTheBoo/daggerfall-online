@@ -28,7 +28,8 @@ export const SEARCH_PERIOD_MINUTES = 300;
  * Each kind of stock, and how many of it one place may hold. `own`: each character's own roll; `town`: the town's,
  * never sold out; `free`: taken for nothing; `wide`: asked wherever the character sits, a dungeon and the road's cell
  * too; `alone`: its pieces come off its own list, never another's; `period`: the minutes one roll stands, a sky day
- * where none is named; `lone`: one list a period for each character, wherever it is asked.
+ * where none is named; `lone`: one list a period for each character, wherever it is asked; `breach`: its period is
+ * the breach the source names (`n`, the gate's number), not a span of the sky's minutes.
  */
 export const STOCK_KINDS = Object.freeze({
   shelf: Object.freeze({ most: 24 }),
@@ -43,8 +44,8 @@ export const STOCK_KINDS = Object.freeze({
   treasure: Object.freeze({ most: 32, own: true, free: true, alone: true }),
   // a World of Daggerfall camp's pile on the road, named by its pixel in the cell and its marker
   camp: Object.freeze({ most: 4096, own: true, free: true, wide: true, alone: true }),
-  // the chest a broken rite leaves its breaker: one a day, wherever the circle stands
-  rite: Object.freeze({ most: 1, own: true, free: true, wide: true, alone: true, lone: true }),
+  // the chest a broken rite leaves its breaker: one a breach, wherever the circle stands
+  rite: Object.freeze({ most: 1, own: true, free: true, wide: true, alone: true, lone: true, breach: true }),
 });
 /** A kind's rule by a source or a list's name. @param {unknown} k */
 export const stockKindOf = (k) =>
@@ -66,7 +67,7 @@ const only = (s, keys) => Object.keys(s).every((k) => keys.includes(k));
  * A source as a page names it: its kind `k`, its place among the place's own (`i`), the building's type (`bt`),
  * and no more. A shop's quality and a cupboard's loot table are never the page's to name: the stock picks them.
  * A treasure pile may say the location's type (`lt`) and the hall's faction (`f`) where the files name neither, and
- * a camp whether a Bounty doubles it (`b`).
+ * a camp whether a Bounty doubles it (`b`). A rite's chest names its breach by the gate's number (`n`).
  * @param {any} s
  */
 export function stockSourceOk(s) {
@@ -86,15 +87,17 @@ export function stockSourceOk(s) {
       (s.f === undefined || whole(s.f, 0, FACTION_MOST))
     );
   if (s.k === 'camp') return only(s, ['k', 'i', 'b']) && (s.b === undefined || s.b === 1);
-  if (s.k === 'rite') return only(s, ['k', 'i']);
+  if (s.k === 'rite') return only(s, ['k', 'i', 'n']) && whole(s.n, 0, Number.MAX_SAFE_INTEGER);
   if (!whole(s.bt, 0, TYPE_MOST)) return false;
   return s.ql === undefined && s.r === undefined;
 }
 /** Whether source `s` is asked wherever the character sits, as a search's is (STOCK_KINDS `wide`). @param {any} s */
 export const searchSource = (s) => stockKindOf(s?.k)?.wide === true;
-/** The stock's period a roll of `s` stands for at sky minute `minutes`: its kind's, else the sky day.
+/** The stock's period a roll of `s` stands for at sky minute `minutes`: the breach it names for a kind kept a breach,
+ *  its kind's span of minutes, else the sky day.
  *  @param {any} s @param {number} minutes */
-export const stockPeriodOf = (s, minutes) => Math.floor(minutes / (stockKindOf(s?.k)?.period ?? 1440));
+export const stockPeriodOf = (s, minutes) =>
+  stockKindOf(s?.k)?.breach ? s.n : Math.floor(minutes / (stockKindOf(s?.k)?.period ?? 1440));
 
 /** A page's frame that asks for stock: `{ t: 'roll', q, s: [source, ...], g? }`, `g` the character's gender. @param {any} m */
 export const stockFrameOk = (m) =>
