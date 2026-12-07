@@ -10,7 +10,7 @@ import { SWING_SKILLS, SWING_PAIR_FLOOR_S, HOME_SWING_BANK, CAST_CREDIT_FLOOR_S 
 /** The skill slots, the six schools and the uses one cast tallies of a school at most (skills.js SKILLS, spellMaker.js
  *  effects a spell, pinned by test). */
 export const SKILL_SLOTS = 35;
-export const SCHOOLS = Object.freeze([22, 23, 24, 25, 26, 27]);
+export const SCHOOL_SKILLS = Object.freeze([22, 23, 24, 25, 26, 27]);
 export const SCHOOL_USES_A_CAST = 3;
 const MS = 1000;
 /**
@@ -20,7 +20,7 @@ const MS = 1000;
  */
 export const SKILL_PACE_MS = Object.freeze({
   ...Object.fromEntries(Object.values(SWING_SKILLS).map((skill) => [skill, SWING_PAIR_FLOOR_S * MS])),
-  ...Object.fromEntries(SCHOOLS.map((school) => [school, (CAST_CREDIT_FLOOR_S * MS) / SCHOOL_USES_A_CAST])),
+  ...Object.fromEntries(SCHOOL_SKILLS.map((school) => [school, (CAST_CREDIT_FLOOR_S * MS) / SCHOOL_USES_A_CAST])),
 });
 /** The uses a timed skill banks: the home's swing bank (refereeUses.js HOME_SWING_BANK), past a Volley's six. */
 export const SKILL_PACE_BANK = HOME_SWING_BANK;

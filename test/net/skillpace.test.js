@@ -8,7 +8,7 @@ import {
   SKILL_TIMED,
   SKILL_UNTIMED,
   SKILL_SLOTS,
-  SCHOOLS,
+  SCHOOL_SKILLS,
   SCHOOL_USES_A_CAST,
   skillPaceOf,
   skillPaceMeasured,
@@ -25,11 +25,11 @@ const SWING_MS = SKILL_PACE_MS[LONG_BLADE];
 
 test('skill pace: the ids and the limits it reads are the game\'s own', () => {
   assert.equal(Object.keys(SKILLS).length, SKILL_SLOTS);
-  assert.deepEqual(SCHOOLS, [SKILLS.Destruction, SKILLS.Restoration, SKILLS.Illusion, SKILLS.Alteration, SKILLS.Thaumaturgy, SKILLS.Mysticism]);
+  assert.deepEqual(SCHOOL_SKILLS, [SKILLS.Destruction, SKILLS.Restoration, SKILLS.Illusion, SKILLS.Alteration, SKILLS.Thaumaturgy, SKILLS.Mysticism]);
   assert.equal(SCHOOL_USES_A_CAST, MAX_EFFECTS_PER_SPELL);
   const swings = ['ShortBlade', 'LongBlade', 'HandToHand', 'Axe', 'BluntWeapon', 'Archery', 'CriticalStrike'].map((n) => SKILLS[n]);
   for (const skill of swings) assert.equal(SKILL_PACE_MS[skill], SWING_PAIR_FLOOR_S * 1000, `skill ${skill}`);
-  for (const school of SCHOOLS) assert.equal(SKILL_PACE_MS[school], (CAST_CREDIT_FLOOR_S * 1000) / MAX_EFFECTS_PER_SPELL);
+  for (const school of SCHOOL_SKILLS) assert.equal(SKILL_PACE_MS[school], (CAST_CREDIT_FLOOR_S * 1000) / MAX_EFFECTS_PER_SPELL);
   assert.equal(SKILL_PACE_BANK, HOME_SWING_BANK);
 });
 
