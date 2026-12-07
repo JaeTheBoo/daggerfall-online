@@ -13,6 +13,7 @@ const GAME_PERMISSIONS = Object.freeze(['pointerLock', 'fullscreen', 'midi', 'mi
 
 /**
  * The game page's origin: dagger://game, or the dev server's while DAGGER_DEV_URL drives the app.
+ * The private-server bridge answers this origin alone, too.
  * @param {string | undefined} [devUrl]
  * @returns {string}
  */

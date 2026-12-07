@@ -116,7 +116,7 @@
   {
     "name": "MOTION-practice-uncounted",
     "file": "src/systems/practiceDoor.js",
-    "old": "  if (!homed || !(n > 0) || !PACED.includes(id)) return;",
+    "old": "  if (!homed || !(n > 0) || !practiceSlot(id)) return;",
     "new": "  if (true) return;",
     "tests": [
       "test/systems/practicedoor.test.js"

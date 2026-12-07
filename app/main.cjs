@@ -41,7 +41,7 @@ const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, r
 const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
 const { createRealmSite } = require('./lib/realmSite.cjs');
 const { createRealmUpdate } = require('./lib/realmUpdate.cjs');
-const { grants: grantsPermission } = require('./lib/pagePermissions.cjs');
+const { grants: grantsPermission, gameOrigin } = require('./lib/pagePermissions.cjs');
 
 // A copy packed for a test realm (lib/realm.cjs), or null: the main game. A realm's copy carries no game and asks the
 // release host nothing: its game is the one the realm's host serves, read at every start (lib/realmGame.cjs).
@@ -2260,18 +2260,22 @@ async function privateAct(action, arg) {
       // the runtime's binary cannot run from inside app.asar: electron-builder unpacks it (asarUnpack), and miniflare is told where
       if (app.isPackaged) process.env.MINIFLARE_WORKERD_PATH ??= require('workerd').default.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
       const { Miniflare, supportedCompatibilityDate } = await import('miniflare');
-      const h = await host.startHost({ dir: path.join(app.getPath('userData'), 'Private server'), relayScript, Miniflare, compatibilityDate: supportedCompatibilityDate });
-      const tell = () => privateTell({ status: 'hosting', port: h.port, max: h.max, players: h.players(), addresses: lanAddresses() });
+      const h = await host.startHost({ dir: path.join(app.getPath('userData'), 'Private server'), relayScript, Miniflare, compatibilityDate: supportedCompatibilityDate, origin: gameOrigin() });
+      const tell = () => privateTell({ status: 'hosting', port: h.port, code: h.code, max: h.max, players: h.players(), addresses: lanAddresses() });
       priv = { url: h.url, stop: h.stop, timer: setInterval(tell, 5000) };
       tell();
     } else {
-      const where = host.parseAddress(arg);
+      const typed = arg && typeof arg === 'object' ? arg : {};
+      const where = host.parseAddress(typed.address);
       if (!where) { privateTell({ status: 'failed', error: 'Type the address your friend gave you, like 192.168.1.20:7777.' }); return; }
+      const code = host.normalJoinCode(typed.code);
+      if (!code) { privateTell({ status: 'failed', error: 'Type the join code your friend gave you, like K7QM-R3XP.' }); return; }
       const address = `${where.host}:${where.port}`;
       privateTell({ status: 'joining', address });
-      const b = await host.startBridge(where);
+      const b = await host.startBridge({ ...where, code, origin: gameOrigin() });
       const info = await host.probe(b.url);
       if (!info) { await b.stop(); privateTell({ status: 'failed', error: `No private server answered at ${address}. Check the address, and that your friend is hosting.` }); return; }
+      if (info.error === 'code') { await b.stop(); privateTell({ status: 'failed', error: 'That join code is not right. Ask your friend for the code their launcher shows.' }); return; }
       if (info.players >= info.max) { await b.stop(); privateTell({ status: 'failed', error: `${address} is full (${info.max} players).` }); return; }
       priv = { url: b.url, stop: b.stop, timer: null };
       privateTell({ status: 'joined', address });

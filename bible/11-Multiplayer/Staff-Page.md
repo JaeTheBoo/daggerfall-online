@@ -11,7 +11,17 @@ A toast (`staff/app/toast.js`) says each act done, and stays up when the member 
 **Who gets in.** With no staff session in the tab, the page shows one line and Sign in with Discord (below). Signed
 in, it asks `/v1/staff/me` who the member is now, and shows only the tabs their grants name (Staff positions,
 below). An Admin (on the beta, the Discord role Project Lead or Lead Developer) gets every tab. A member who holds
-Metrics also asks `GET /v1/metrics/now`. A service that keeps no metrics leaves the other tabs.
+Metrics also asks `GET /v1/metrics/now`. A service that keeps no metrics (`STAFF_METRICS` off) answers it 404. The
+Metrics tab then stays, says the setting is off, and, to a member who holds Settings, where to turn it on
+(`staff/app/metricsOff.js`). The page opens on the next tab.
+
+**Cards fold.** Every card folds: the chevron at the head of its header, or its title, hides the rest of the card
+(`staff/app/folds.js`). The page adds the chevron as each card appears, so no tab builds its own. This browser keeps
+the folded cards' titles, their counts taken out, under `dfo-staff-folded`.
+
+**Hints.** An action button names what it does with `h()`'s `hint` (`dom.js`), which a screen reader also reads.
+One floating line shows it while the pointer rests on the button or the keyboard is on it, until a press or Escape
+(`staff/app/hints.js`). A native title would wait a second and show nothing to the keyboard.
 
 **The Metrics tab's tiles.** Each tile reads the newest settled minute (`staff/app/metricsTab.js`, `model.js`).
 
@@ -45,22 +55,29 @@ its browser store only when the game traces, so the staff page reaches neither. 
 servers' own fit either way. The region a POLITIC.PAK value names is `src/formats/politicRegion.js`, held to
 `MapsFile.getRegionIndexAt` by a test, because the relay bundles `mapsFile.js`.
 
-**The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) lists the characters in play now,
-and every other one behind its toggle, with a search by character or account name. Above the list stand the
-member's watchlist and the struck and banned accounts (below). A character's page reads, in this order:
+**The Characters tab** (`staff/app/charactersTab.js`, its models in `actionsModel.js`) shows World chat at the top. Under
+it is the list of the characters in play now, and every other one behind its toggle, with a search by character or
+account name. Its header says how many are in play. Below the list stand the member's watchlist and the struck and
+banned accounts (below). A character's page reads, in this order:
 
 | Part | Route | What it holds |
 |---|---|---|
 | Direct chat | `/v1/staff/chat` and the thread's doors | while the player is online: lines only they read |
 | Record | `/v1/staff/character` | owner, last online, playing, place, levels, class and race, gold, wealth, renown, the account's silver, strikes, standing, trade hold |
 | Trends | `/v1/staff/character/trends` | gold and level by hour (the character's), renown by hour and silver by day (the account's), up to 30 days |
-| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Rename, Transfer, Watch |
+| Actions | the panel's own routes | Ban, Mute, Freeze and their lifts, Message, Sign out, Trade hold and its lift, Remove gold and silver, Give Aurum, Rename, Transfer, Watch |
 | Staff notes | `/v1/staff/notes`, `notes/add` | the account's staff notes, and Add |
 | Items | `/v1/staff/character/items` | every piece in every list, named, with its hover card, and the pieces on hold |
 
 The list is `/v1/staff/characters { inactive?, q?, from? }`, 50 a page, on migration 0228's two indexes: the seated by
-their seat, the rest by their last save. Silver is the account's Marks, so its graph and its removal are the account's. Each card, fact and act above stands
-only where the member's grants name it, and the page never asks a door they lack.
+their seat, the rest by their last save. Its `inPlay` counts every character in play, whatever the page lists. Silver is
+the account's Marks, so its graph and its removal are the account's. Each card, fact and act above stands only where
+the member's grants name it, and the page never asks a door they lack.
+
+**The list stays current.** While the list is shown, the page reads its first page again every `CHARACTERS_POLL_MS`
+(15 s), as a poll, with the search last sent. It draws the list again only when it changed, so players appear and go
+as they sign in and out. Once More has added pages, a read changes only the count, so the member keeps their place.
+Back to characters reads the list at once.
 
 **Hold, Release and Revoke** are Remove's own walk (`staffRealm.js`). Hold takes the piece out of the save, so it is
 unequipped, and keeps it until Release (`HOLD_KEPT_UNTIL`, which no sweep reaches). Release puts it back unequipped,
@@ -79,11 +96,16 @@ character in play sends its player to the title screen at once, so their game ho
 
 **The chat box** (`staff/app/chatBox.js`, `chatModel.js`) sits at the top of both of the tab's views. It reads World
 chat's recent lines every `CHAT_POLL_MS` (6 s) through `/v1/staff/chat/world`, sent as a poll so it never keeps an idle
-session alive. Send in red, or Enter, first shows the line as everyone will read it; a second press says it through
-`/v1/staff/chat/red` to everyone online, red and with no name, as the game's own /red does. Both doors are an
-Admin's, asked in the route (`server-account/src/staffChat.js`), or a position's whose grants name them. Without
-`red-line` the box reads World chat only. A line too long is refused, never cut. Only World chat shows:
-every other channel is a room the hub never hears.
+session alive. Send in red, or Enter, first shows the line as everyone will read it. A second press, Enter included,
+says it through `/v1/staff/chat/red` to everyone online, red and with no name, as the game's own /red does. Escape,
+or a change to the words, takes the question back (`redPress`). Both doors are an Admin's, asked in the route
+(`server-account/src/staffChat.js`), or a position's whose grants name them. Without `red-line` the box reads World
+chat only. A line too long is refused, never cut. Only World chat shows: every other channel is a room the hub never
+hears.
+
+**The chat keeps its place.** A box moved in the page loses its scroll, and the tab moves this one at every change of
+view. So the box keeps how far above the newest line its reader stands, and puts them back after each move, and when
+it is shown again after a fold or another tab. A reader at the newest line follows the new lines.
 
 **A red line's audit row**, its words included, is written before it goes out, and the same statement keeps the
 `STAFF_RED_GAP_S` (5 s) gap, so two lines sent at once cannot both pass. A line the relay did not take gets a second
@@ -133,6 +155,16 @@ offer, and goods at a trader in its homes. The service refuses a guest or banned
 account, a dead character, one of a family line, one never saved, a union with the new account, and a customs
 character the new account already holds. A test holds every migration's tables to the two lists.
 
+**Give Aurum** (`/v1/staff/aurum/give`, `staffAurum.js`) adds Aurum to the account of the character shown. Staff give
+an amount, and the door first answers a preview without changing anything: the account, the amount, and the balance
+before and after. The page shows these with a warning that Aurum buys at once and the page cannot take it back.
+Confirm sends `confirm: true`, a note and a one-time click id.
+
+**A gift is one ledger line.** It is one Aurum ledger line of kind `staff`, ref `<member>:<click>` (`Aurum.md`),
+written in one batch with its audit row, so a press sent twice gives once. The service refuses a guest account, an
+amount that is not a whole number of 1 or more, and one past `AURUM_GIVE_MOST` (50,000) or past the most a balance
+holds (`AURUM_MAX`). Only an Admin holds its grant, `give-aurum`.
+
 ## The Reports tab
 
 `staff/app/reportsTab.js`, `reportsModel.js`. The open chat cases from `/v1/staff/cases`, most urgent first or newest
@@ -180,6 +212,11 @@ Look up an enemy at a Luck, level and Renown, online or offline. Loot shows its 
 attacks, armour, resistances and spells in a place, with an elite's, a champion's or a boss trait's modifiers. Below
 stand the bestiary by group, a sortable table of every enemy, and how the place and Luck change the drop. Its grant,
 `bestiary`, is an Admin's until a position names it.
+
+**Quality as level and Luck change.** Loot also shows the chosen enemy's Magic or better, Rare or better and
+Legendary chances across Luck, and, for a foe whose level is the player's, across the player's level
+(`bestiaryModel.js` `qualityAcross`). The member's own Luck and level stand in each table, marked. Any other foe has
+a level of its own, so the player's level does not move its rates, and the panel says so.
 
 **Where the numbers come from.** `npm run bestiary:build` (`tools/bestiary/buildBestiary.mjs`, with `ARENA2_PATH`)
 rolls every enemy through the game's own loot code many thousand times: in each place, at every ten Luck, at a dozen
@@ -243,6 +280,19 @@ is no Admin and holds no position, and any session on a `game-door:` key row.
 it. A request the service answers `staff-session` forgets it, and the page asks the member to sign in again. Sign out
 of staff ends the session at the service.
 
+**Signing in again without leaving** (`staff/app/signInAgain.js`). The door tells the page when the session lapses
+(`onLapse`): an answer of `staff-session` or `discord-again` (`LAPSE_ERRORS`), or a session past its 8 hours, at a
+request or at the renewal. Signing out on purpose is no lapse. A red bar then stands at the top of the page, and its
+Refresh opens Discord's sign-in in a small window (`begin` with `goTo`). The tab keeps the state and verifier, as
+for a sign-in in the page. The Metrics read takes `discord-again` as a sign-in too (`data.js` `gateOf`).
+
+**The window hands its pass back.** Discord sends the window to the staff page with its pass. That window began no
+sign-in of its own (`pendingFor`), so it posts the pass on the `dfo-staff-sign-in` channel, which only this site's
+tabs hear (`handBack`). The tab that began the sign-in says it took it (`hearBack`), trades it for a new session and
+puts the bar away. Each tab that had given way to a sign-in line is made again, and the one shown reads again. The
+page keeps its place and every word typed in it. With no taker within `HAND_BACK_WAIT_MS` (1.5 s), the window
+finishes the sign-in itself, as a sign-in in the page does. A browser that blocks the window is told to allow it.
+
 ## Staff positions
 
 **What a position is.** A Discord role the config names as one (`DISCORD_STAFF_ROLES`, `position:roleId` pairs). It
@@ -254,7 +304,7 @@ that gets in (`DISCORD_LOGIN_ROLES`).
 
 | Position | Its grants |
 |---|---|
-| Manager, Developer | Metrics, Events, Reports, Settlements, and the whole Characters tab but Transfer |
+| Manager, Developer | Metrics, Events, Reports, Settlements, and the whole Characters tab but Transfer and Give Aurum |
 | Moderator | Metrics; World chat (read), Watchlist, Struck, Banned, the list; a character's basic record and staff notes; Mute, Ban, Rename, Freeze, Sign out |
 | Event Team | Metrics, Events; the Moderator's Characters cards and facts; Sign out |
 
@@ -401,14 +451,16 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 `settingsdoor.test.js` the door's key, files, restarts and look, `restartsettings_law.test.js` each restart setting's
 values against its server's reader, and `shownsettings.test.js` that every name is listed. `staffdiscorddoor.test.js` holds the sign-in, and
 `staffstruck.test.js` the struck list. `staffcharacters.test.js` holds the Characters routes,
-Hold, Release and Revoke, and the gold and silver acts. `staffcharacters_page.test.js` holds the tab's view models,
+Hold, Release and Revoke, and the gold and silver acts, and `staffaurum.test.js` Give Aurum. `staffcharacters_page.test.js` holds the tab's view models,
 its door against a made-up service, and its made-up answers. `model.test.js` holds Players online. `continent.test.js`
 holds the map's reads, its lines and its names, and `arena2pick.test.js` the chosen files. The mutant records are
 `tools/mutants/staff-discord-door.json` and
-`tools/mutants/staff-characters.json` and `tools/mutants/staff-settings.json`.
+`tools/mutants/staff-characters.json`, `tools/mutants/staff-settings.json` and `tools/mutants/staff-sign-in-again.json`.
 
 `staffpositions.test.js` holds the positions: their table, the door, the grant gate, the cut record and a role
 taken away, and `staffpositions_page.test.js` the page's side. `staffportal.test.js` holds the per-act Discord check,
 the audit log's Admin door, the town naming and the Settlements doors; `boardplace_client.test.js` the game's naming and the pink staff line. The page's tabs are held by
 `staffmoderation_page.test.js`, `staffreports_page.test.js`, `staffaudit_page.test.js`,
-`staffsettlements_page.test.js` and `staffitem_page.test.js`.
+`staffsettlements_page.test.js` and `staffitem_page.test.js`. `staffcards_page.test.js` holds the folds, where a hint stands and
+the Metrics tab with no metrics; `staffchat_page.test.js` the chat box's Enter and kept place; `staffsignin_page.test.js`
+signing in again without leaving the page.

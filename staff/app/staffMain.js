@@ -18,6 +18,10 @@ import { signInLine } from './signInGate.js';
 import { actionsMockAnswer } from './actionsMock.js';
 import { createToaster } from './toast.js';
 import { arena2Button } from './arena2Pick.js';
+import { createMetricsOffTab } from './metricsOff.js';
+import { wireHints } from './hints.js';
+import { wireFolds } from './folds.js';
+import { createSignInAgain, handBack, SIGN_IN_AGAIN_WORDS } from './signInAgain.js';
 
 /** The tabs, in order. A tab is a name, a maker and the grant that shows it, which is its own key; another staff tool
  *  is one more row here and one more grant in src/net/staffGrants.js. */
@@ -76,6 +80,20 @@ async function boot() {
   let refused = '';
   if (back) {
     globalThis.history.replaceState(null, '', `${globalThis.location.pathname}${globalThis.location.search}`);
+    // a sign-in window another tab opened hands the pass to that tab, which holds its verifier, and closes. A window
+    // that knows its opener asks first even where it holds a copy of the opener's sign-in, so the session lands there
+    const openedBySomeone = (() => {
+      try {
+        return !!globalThis.opener;
+      } catch {
+        return false;
+      }
+    })();
+    if ((openedBySomeone || !staff.pendingFor(back.state)) && (await handBack(back))) {
+      fill(root, h('p', { class: 'gate-line', role: 'status', text: SIGN_IN_AGAIN_WORDS.closing }));
+      globalThis.close();
+      return;
+    }
     const collected = await staff.collect(back);
     if (!collected.ok) refused = collected.error ?? 'error';
   }
@@ -86,7 +104,29 @@ async function boot() {
   // Discord's word on the role renewed while the page is open, so no request waits on Discord and no sign-in is asked
   if (!data.mock()) staff.keepRenewed();
   let live = null;
+  let shownKey = '';
+  /** Whether the page is drawn: from then on a lapsed session asks for a sign-in on the red bar, not in place of the page. */
+  let drawn = false;
+  const made = new Map();
+  /** After a sign-in on the red bar: each tab that gave way to a sign-in line is made again, and the one shown reads again. */
+  const resume = () => {
+    for (const [key, tab] of made) {
+      if (tab.el.querySelector('.gate-line')) {
+        tab.stop?.();
+        made.delete(key);
+      }
+    }
+    const remade = !made.has(shownKey);
+    select(shownKey);
+    if (!remade) live?.refresh?.();
+    toaster.show(SIGN_IN_AGAIN_WORDS.done);
+  };
+  const signInAgain = createSignInAgain({ staff, onSignedIn: () => resume() });
   const shut = (gate) => {
+    if (drawn && gate === 'signin') {
+      signInAgain.show();
+      return;
+    }
     live?.stop?.();
     live = null;
     fill(root, gateLine(gate, staff));
@@ -98,13 +138,17 @@ async function boot() {
     return;
   }
   let tabs = TABS.filter((tab) => staff.may(tab.key));
+  let metricsOff = false;
   if (staff.may('metrics')) {
     const gate = gateOf(await data.get('/v1/metrics/now'));
     if (gate !== 'open' && !STAFF_TABS_STILL_OPEN.has(gate)) {
       shut(gate);
       return;
     }
-    if (gate !== 'open') tabs = tabs.filter((tab) => tab.key !== 'metrics');
+    // a service that keeps no metrics keeps the tab, which says why it is empty and where it is turned on
+    metricsOff = gate === 'none';
+    if (metricsOff) tabs = tabs.map((tab) => (tab.key === 'metrics' ? { ...tab, make: createMetricsOffTab } : tab));
+    else if (gate !== 'open') tabs = tabs.filter((tab) => tab.key !== 'metrics');
   }
   if (!tabs.length) {
     shut('no-tabs');
@@ -118,12 +162,12 @@ async function boot() {
   };
   const view = h('main');
   const toaster = createToaster();
-  const made = new Map();
   const buttons = new Map();
   function select(key) {
     const tab = tabs.find((t) => t.key === key) ?? tabs[0];
+    shownKey = tab.key;
     live?.stop?.();
-    if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, staff, onGate: shut, setStatus, toast: toaster.show }));
+    if (!made.has(tab.key)) made.set(tab.key, tab.make({ data, staff, onGate: shut, setStatus, toast: toaster.show, openTab: select }));
     live = made.get(tab.key);
     for (const [k, b] of buttons) b.setAttribute('aria-selected', String(k === tab.key));
     fill(view, live.el);
@@ -142,12 +186,18 @@ async function boot() {
       status,
       // every tab reads the kept files when it opens, so the page loads again to read the new ones
       arena2Button({ words: 'Set ARENA2 folder', onKept: () => globalThis.location.reload(), say: (words) => setStatus(words, true) }),
-      h('button', { class: 'btn', type: 'button', onclick: () => live?.refresh?.() }, 'Refresh'),
+      h('button', { class: 'btn', type: 'button', hint: 'Reads this tab again from the service.', onclick: () => live?.refresh?.() }, 'Refresh'),
     ),
     view,
     toaster.el,
+    signInAgain.el,
   );
-  select(tabs[0].key);
+  drawn = true;
+  staff.onLapse(() => signInAgain.show());
+  wireHints(root);
+  wireFolds(root, { storage });
+  // with no metrics kept, the page opens on the next tab; the Metrics tab still says why
+  select((metricsOff ? tabs.find((tab) => tab.key !== 'metrics') : null)?.key ?? tabs[0].key);
 }
 
 boot();

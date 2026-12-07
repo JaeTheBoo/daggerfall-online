@@ -55,5 +55,5 @@ test("the files are kept in the site's own store and read from it where the game
 test('the top bar sets the ARENA2 folder beside Refresh, and the page loads again to read it', async () => {
   const { readFileSync } = await import('node:fs');
   const main = readFileSync(new URL('../../staff/app/staffMain.js', import.meta.url), 'utf8');
-  assert.match(main, /arena2Button\(\{ words: 'Set ARENA2 folder', onKept: \(\) => globalThis\.location\.reload\(\), say: \(words\) => setStatus\(words, true\) \}\),\n\s*h\('button', \{ class: 'btn', type: 'button', onclick: \(\) => live\?\.refresh\?\.\(\) \}, 'Refresh'\),/);
+  assert.match(main, /arena2Button\(\{ words: 'Set ARENA2 folder', onKept: \(\) => globalThis\.location\.reload\(\), say: \(words\) => setStatus\(words, true\) \}\),\n\s*h\('button', \{ class: 'btn', type: 'button', hint: '[^']+', onclick: \(\) => live\?\.refresh\?\.\(\) \}, 'Refresh'\),/);
 });

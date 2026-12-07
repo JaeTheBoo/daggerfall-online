@@ -49,7 +49,7 @@ test('the game page is dagger://game, or the dev server while DAGGER_DEV_URL dri
 });
 
 test('the shell asks the module both questions, the launcher fenced first, before the first window', () => {
-  assert.match(main, /const \{ grants: grantsPermission \} = require\('\.\/lib\/pagePermissions\.cjs'\);/);
+  assert.match(main, /const \{ grants: grantsPermission, gameOrigin \} = require\('\.\/lib\/pagePermissions\.cjs'\);/);
   const src = /const pageMay = (\(wc, permission, address\) => .*);\n/.exec(main)?.[1];
   assert.ok(src, 'one answer, for both questions');
   const launcherWc = { getURL: () => 'dagger://game/play/index.html' };

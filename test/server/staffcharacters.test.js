@@ -111,6 +111,11 @@ test('the list: the characters in play now by default, every other with the togg
   assert.deepEqual([now.body.characters[0].playing, now.body.characters[0].account.name, now.body.inactive, now.body.next], [true, 'Runner', false, null]);
   const rest = await service.admin('/v1/staff/characters', { inactive: true });
   assert.deepEqual(rest.body.characters.map((character) => [character.name, character.playing]), [['Sleeper', false]]);
+  // how many play now, whatever the page lists: a seat past its lease time is no longer counted
+  assert.deepEqual([now.body.inPlay, rest.body.inPlay, (await service.admin('/v1/staff/characters', { q: 'slee' })).body.inPlay], [1, 1, 1]);
+  service.database.prepare('UPDATE realm_characters SET lease_at = 1 WHERE id = ?').run(playing.id);
+  assert.equal((await service.admin('/v1/staff/characters', {})).body.inPlay, 0);
+  service.database.prepare('UPDATE realm_characters SET lease_at = ? WHERE id = ?').run(Math.floor(Date.now() / 1000), playing.id);
   assert.deepEqual((await service.admin('/v1/staff/characters', { q: 'slee' })).body.characters.map((character) => character.id), [resting.id], 'a search finds one at rest with the toggle off');
   const searchedPlaying = (await service.admin('/v1/staff/characters', { inactive: true, q: 'runner' })).body;
   assert.deepEqual([searchedPlaying.searched, searchedPlaying.characters.map((character) => [character.id, character.playing])], [true, [[playing.id, true]]], 'and one in play with it on');
