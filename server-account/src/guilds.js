@@ -337,7 +337,6 @@ export function guildWordRefusal(name, tag) {
   }
   return null;
 }
-export const guildWordsOk = (name, tag) => guildWordRefusal(name, tag) == null;
 
 /**
  * GUILD2a (bible/11-Multiplayer/Guild-Overhaul.md; asked: "A way to change your guild name for a price"): A NEW NAME - the

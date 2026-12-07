@@ -17,7 +17,7 @@
 //     manhole on a branch every BRANCH_MANHOLE.
 // Pure: every answer is the city's metres (x east, z south) and depths under the street's ground (metres down to the
 // sewer's floor, its invert).
-import { IMPERIAL, imperialRoads, polar, imperialBearing, imperialLand, pointSeg } from './imperialCity.js';
+import { IMPERIAL, imperialRoads, polar, imperialLand, pointSeg } from './imperialCity.js';
 import { fabricStreetsIn } from './imperialFabric.js'; // the branches under the districts' own streets
 
 /** The sewers' measures: a main's width and height, a branch's; a main's invert under Green Emperor Way, its fall a metre
@@ -246,8 +246,6 @@ export function nearestMain(x, z, I = IMPERIAL) {
   }
   return best;
 }
-/** The bearing a point is at, for a branch's record. */
-export const sewerBearing = (x, z) => imperialBearing(x, z);
 
 /**
  * A CELL'S BRANCHES (row r, column c of the plan): under each of its streets a lane or wider (world/imperialFabric.js

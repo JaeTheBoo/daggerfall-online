@@ -407,9 +407,6 @@ export function* poiPartModelSteps(
 
 // ── MATRICES (column-major Float32Array(16), the renderer's) ─────────
 
-/** The determinant of a column-major matrix's upper 3x3 - negative where it mirrors. */
-export const det3 = (m) =>
-  m[0] * (m[5] * m[10] - m[9] * m[6]) - m[4] * (m[1] * m[10] - m[9] * m[2]) + m[8] * (m[1] * m[6] - m[5] * m[2]);
 /** A point through a matrix. */
 export const xform = (m, p) => [
   m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12],

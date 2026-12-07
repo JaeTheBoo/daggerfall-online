@@ -261,5 +261,3 @@ export function ensureGrowthStyle(doc = typeof document === 'undefined' ? null :
   st.textContent = GROWTH_CSS;
   (doc.head ?? doc.body)?.append(st);
 }
-/** Is a face up full screen (the window's Escape asks the tab first)? */
-export const growthFull = () => !!stageLive()?.full;

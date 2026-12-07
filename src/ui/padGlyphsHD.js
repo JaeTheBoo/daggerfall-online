@@ -213,8 +213,3 @@ export function hdGlyphName(family, code) {
   };
   return names[code] ?? String(code ?? '');
 }
-
-/** Test seam. */
-export function _clearHdGlyphCache() {
-  _cache.clear();
-}

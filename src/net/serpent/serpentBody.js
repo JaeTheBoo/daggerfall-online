@@ -31,8 +31,6 @@
 export const SEG_N = 24;
 export const SEG_LEN = 7;
 export const BODY_LEN = SEG_N * SEG_LEN;
-/** The head's length (the jaws to the back of the skull), metres - segment 0 is the head. */
-export const HEAD_LEN = 9;
 /** SERPENT4 (2026-10-11, the players: "and make it huge", "It could be bigger too as hitting with slow projectiles + lag
  *  is a challenge"): ITS GIRTH, its first build's times this - the great coils 12 m through where they were under 8, the
  *  skull a carrack's beam - so it looms over every deck and a ball flown a wire's time late still meets its hide (every
@@ -184,8 +182,6 @@ export function legFrom(legs, t, k, v, r = 0, sd = 1) {
     ? { k, at: t, x: h.x, z: h.z, yw: h.yw, v, r, sd: sd < 0 ? -1 : 1 }
     : { k: LEG.line, at: t, x: h.x, z: h.z, yw: h.yw, v };
 }
-/** A leg's heading at its end `t` - where a turn has brought the head. */
-export const yawAt = (L, t) => legAt(L, t).yw;
 
 // ── how it rides the sea ───────────────────────────────────────────────
 /** The ways it holds itself. */

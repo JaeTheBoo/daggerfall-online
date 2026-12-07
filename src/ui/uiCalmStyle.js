@@ -19,13 +19,10 @@
 // and 11 while their presses stood at 17 in capitals - the loudest thing on a page was a choice of coat colour. One
 // scale, small to large: a label 12, a line 14, a name 16, a head 18 - presses in the line's size, so the words a
 // player reads outweigh the buttons beside them.
-import { PIXEL_STACK } from './pixelifyFive.js';
 import { WINDOW_FRAME } from './enhanced/enhancedFrame.js'; // UI-CALM II: the walk's panels wear a window's frame
 
 export const UI_CALM_STYLE_ID = 'dagger-ui-calm';
 
-/** The scale, in px: a label (a meter's word, a chip), a line (what a page says), a name, a head. */
-export const CALM_TYPE = Object.freeze({ label: 12, line: 14, name: 16, head: 18 });
 /** The reading colours on the dark ground: the line (bone) and its quieter twin (no darker than 7:1 on #11141a). */
 export const CALM_INK = Object.freeze({ line: '#ddd5bd', quiet: '#bdb4a0' });
 /** The prefix a colour rule wears: Plus's alone - Daggerfall Online Grimoire inks every sheet into its own pages' colours
@@ -340,6 +337,3 @@ export function injectUiCalmStyle(doc = globalThis.document) {
   st.textContent = UI_CALM_CSS;
   doc.head.append(st);
 }
-
-/** The stack a calm rule that sets its own face names (the kit's, so a sheet injected alone still has it). */
-export const CALM_STACK = PIXEL_STACK;

@@ -281,7 +281,3 @@ export function imperialSliceYards(s) {
   });
   return near.flatMap((b) => gateYards(b)).filter((t) => t.s === s);
 }
-/** Test seam. */
-export function _resetImperialYards() {
-  _gates.clear();
-}

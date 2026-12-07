@@ -219,11 +219,6 @@ export const sellerGets = (total, tithePct = MARKET_TITHE_PCT) => total - saleTa
 /** The two currencies a listing may name, the Drakes first. */
 export const MARKET_CURRENCIES = Object.freeze(['marks', 'gold']);
 export const currencyOk = (c) => MARKET_CURRENCIES.includes(c);
-/** The Stores' three origins: gathered or made (`own`), bought with Drakes (`bought`), bought with gold (`gold`). */
-export const STORE_ORIGINS = Object.freeze(['own', 'bought', 'gold']);
-/** The origins a listing of `currency` may take units of - its own, and what was bought in its own currency. */
-export const listableOrigins = (currency) =>
-  currency === 'gold' ? Object.freeze(['own', 'gold']) : Object.freeze(['own', 'bought']);
 /** The most gold a character's sales hold for it on the service, uncollected - ten times a Drakes balance's cap. */
 export const MARKET_GOLD_HELD_MAX = 10 * MARKS_MAX;
 /** A gold sale: its tax (5% of the listing's running total, as a Drakes sale's) and its listing fee, both burnt - a

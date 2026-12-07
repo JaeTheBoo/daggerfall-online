@@ -290,8 +290,6 @@ export function techniquesFor(item) {
   const fam = techniqueFamily(item);
   return fam ? TECHNIQUE_IDS.filter((id) => TECHNIQUES[id].families.includes(fam)) : [];
 }
-/** Whether a technique fits a piece (the law's question, and the reforge's). */
-export const techniqueFits = (id, item) => techniquesFor(item).includes(id);
 
 /** A percentage as the card prints it. */
 const pct = (x) => `${Math.round(x * 100)}%`;

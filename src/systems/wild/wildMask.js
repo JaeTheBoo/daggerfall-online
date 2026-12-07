@@ -338,8 +338,6 @@ const pixelBit = (mask, x, y) => {
 /** Is world map pixel (x, y) - fractions allowed - inside the ground? Its own pixel's law where the mask keeps the
  *  pixels (Cyrodiil's: the province's own line, to the pixel), else its cell's. */
 export const wildInside = (mask, x, y) => (mask?.bits ? pixelBit(mask, x, y) : at(mask, 'inside', x, y));
-/** Is it on the ground or within its near band? */
-export const wildNear = (mask, x, y) => at(mask, 'near', x, y);
 
 /**
  * THE GROUND'S EDGE as chains of world map points: every edge between an inside cell and an
@@ -470,10 +468,6 @@ function pixelEdgeChains(mask) {
     (x, y) => [(mask.ox ?? 0) + x, (mask.oy ?? 0) + y],
   );
 }
-
-/** THE GROUND'S DRAWN EDGE - a line its law hands the mask (`mask.line`), else its own pixel edge (wildEdgeChains). The
- *  tier map's outer ring and its wash are this one line. */
-export const wildOutline = (mask) => mask?.line?.chains ?? wildEdgeChains(mask);
 
 /** The line where ring `ring` (2-4) begins - the edge of every cell at that ring or deeper. */
 export const wildRingChains = (mask, ring) => wildEdgeChains(mask, (cx, cy) => ringOfCell(mask, cx, cy) >= ring);

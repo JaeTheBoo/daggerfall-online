@@ -23,7 +23,7 @@ pinned colour moves):
 A white-gold flash (`SD_BEAM_CORE`) marks a beat landing. No meaning rides hue alone: shape, place and motion carry it
 too, and the lab's `?grey` check separates every pair, because some Endings' lights sit near Moon and Mantella.
 
-**The value ladder** (`SD_LADDER`). The void at or under 0.04; structure 0.06-0.25 (the arena floor never past 0.25);
+**The value ladder.** The void at or under 0.04; structure 0.06-0.25 (the arena floor never past 0.25);
 ambient light to 0.45; signals 0.5-0.8; critical reads at least 0.7, peaking past 0.85. Only signals and critical
 reads bloom. The Hour's grade is `SD_HOUR_GRADE`.
 

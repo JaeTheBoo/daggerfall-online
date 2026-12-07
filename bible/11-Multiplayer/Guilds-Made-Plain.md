@@ -34,8 +34,8 @@ guildmaster's account cannot hold. The guildmaster's view carries it, so the Set
 guild can be disbanded" before any press, and a refusal names the whole list (`GUILD_HOLD_CODES` in
 `src/ui/socialPanel.js`).
 
-**What each rank may do.** `src/net/guild/guildPowers.js` composes the power tables into one list in words
-(`guildRankActsText`), each line read off its table at the call. The Members page folds it under "What each rank may
+**What each rank may do.** `src/net/guild/guildPowers.js` composes the power tables into lines in words
+(`guildRankLines`), each line read off its table at the call. The Members page folds it under "What each rank may
 do", including what a rank may not do. A sweep fails the suite on any power the tables hold that the list does not word.
 
 **The ledger says which way.** Each silver line carries its ledger kind and direction, and the Treasury page words it

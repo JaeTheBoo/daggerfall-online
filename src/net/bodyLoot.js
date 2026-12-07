@@ -55,15 +55,10 @@ export const TAKES_PER_S = 3;
 export const TAKE_WINDOW_MS = 3000;
 /** AUDIT ONLINE2 F4: how long an owner keeps a legacy grant's pieces for the taker's "I cannot read it" (`back`), ms. */
 export const GRANT_BACK_MS = 2 * TAKE_WINDOW_MS;
-/** The hex characters of a digest's bitset: ROOM_BASE_MAX places, four to a character. */
-export const DIGEST_HEX_MAX = Math.ceil(ROOM_BASE_MAX / 4);
 /** S1-2: a pool seeds its bodies' generation counter from a random base below this (30 bits) - a body is (owner, seq, g), and a
  *  reloaded owner's new pool numbers its foes from one again under the same peer id, so a counter started at one named two
  *  bodies. The digest's `g` stays a whole number (validDigest): the base plus the bodies of a page is far inside 2^53. */
 export const GENERATION_SPACE = 2 ** 30;
-
-/** The keys of the frames this file speaks, none of them an old applyHit arm's (an older build falls to its blow arm and refuses: no `dmg`). */
-export const BODY_KEYS = Object.freeze(['bw', 'bp', 'br', 'bq', 'bv']);
 
 // ---- the digest ---------------------------------------------------------------------------------------------------------
 

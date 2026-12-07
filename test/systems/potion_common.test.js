@@ -59,7 +59,7 @@ test('POTION-COMMON: an alchemist stocks 2 + a fifth of its quality a day, a gen
   const wm = rd('src/scenes/worldModes.js');
   assert.match(wm, /shelf\.items = shelfLootSpawned\(stockShopShelf\(\{ buildingType: b\.buildingType, quality: b\.quality \}, playerEntity, \{ shelfIndex: i \}\), b\);/, 'openShelf hands its index');
   assert.match(wm, /const shelf = interiorCtx\?\.shelves\?\.\[0\] \?\? null;[\s\S]{0,900}shelfLootSpawned\(stockShopShelf\(\{ buildingType: b\.buildingType, quality: b\.quality \}, playerEntity\), b\)/, 'the counter stocks shelf 0, the default');
-  assert.equal((wm.match(/stockShopShelf\(/g) ?? []).length, 3, 'the shelf, the counter and the probe - no fourth door');
+  assert.equal((wm.match(/stockShopShelf\(/g) ?? []).length, 2, 'the shelf and the counter - no third door');
 });
 
 test('POTION-COMMON: a J-O pile holds one 8 times in 100 and no other pile ever; a looting foe carries one 4 times in 100 and a foe with no loot table never (LOOT-EASE: 12 and 6 raised; POT-THIN: 18 and 10 cut; mutants: either chance at 0 or back; every pile)', () => {

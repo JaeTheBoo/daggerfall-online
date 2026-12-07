@@ -193,53 +193,6 @@ function tracePath(ctx, view, chains) {
   }
 }
 
-/** A tag or a plaque: a rounded box at paper (x, y), centred, with its lines. */
-function plaque(ctx, x, y, lines, { fill = 'rgba(244,234,210,0.94)', edge = '#5e0c08', pad = 6, gap = 2 } = {}) {
-  let w = 0,
-    h = pad * 2 - gap;
-  for (const l of lines) {
-    ctx.font = l.font;
-    w = Math.max(w, ctx.measureText(l.text).width);
-    h += l.size + gap;
-  }
-  w += pad * 2;
-  const bx = Math.round(x - w / 2),
-    by = Math.round(y - h / 2),
-    r = 3;
-  ctx.beginPath();
-  ctx.moveTo(bx + r, by);
-  ctx.lineTo(bx + w - r, by);
-  ctx.quadraticCurveTo(bx + w, by, bx + w, by + r);
-  ctx.lineTo(bx + w, by + h - r);
-  ctx.quadraticCurveTo(bx + w, by + h, bx + w - r, by + h);
-  ctx.lineTo(bx + r, by + h);
-  ctx.quadraticCurveTo(bx, by + h, bx, by + h - r);
-  ctx.lineTo(bx, by + r);
-  ctx.quadraticCurveTo(bx, by, bx + r, by);
-  ctx.closePath();
-  ctx.shadowColor = 'rgba(0,0,0,0.35)';
-  ctx.shadowBlur = 4;
-  ctx.shadowOffsetY = 1;
-  ctx.fillStyle = fill;
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.shadowBlur = 0;
-  ctx.shadowOffsetY = 0;
-  ctx.lineWidth = 1.5;
-  ctx.strokeStyle = edge;
-  ctx.stroke();
-  let ty = by + pad;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  for (const l of lines) {
-    ctx.font = l.font;
-    ctx.fillStyle = l.color;
-    ctx.fillText(l.text, x, ty);
-    ty += l.size + gap;
-  }
-  return { x: bx, y: by, w, h };
-}
-
 /**
  * THE TIERS' MAP'S STATIC INK, in two parts round the world sheet's own (heldMap.js): `under` the marks - the tiers'
  * wash and their lines; `over` them - the wash over everything outside the tiers (its marks sunk with it), then the
@@ -299,7 +252,6 @@ export function paintZoneMapStatic(ctx, view, ink, { paperW, paperH, places = []
   // the province's places, haloed, and never one over another
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  // the plaques' room first (paintZoneMapPlaques stands them at the anchors), so no name runs under one
   const taken = []; // the names' boxes so far (the legend names each tier)
   const townish = (k) => k === 'city' || k === 'village' || k === 'hamlet';
   // the names come in with the zoom - the cities at the tiers' own fit, the towns from half again, every other place from twice it
@@ -331,68 +283,6 @@ export function paintZoneMapStatic(ctx, view, ink, { paperW, paperH, places = []
     ctx.strokeText(p.name, box.x, y);
     ctx.fillStyle = p.kind === 'dungeon' ? '#4a1410' : '#2a1c12';
     ctx.fillText(p.name, box.x, y);
-  }
-  ctx.restore();
-}
-
-/** THE ZONE MAP'S PLAQUES (the overlay: they stand over every mark) - a numeral, a name and a bonus on each ring;
- *  the ring I stand in edged in gold. */
-export function paintZoneMapPlaques(ctx, view, ink, { paperW, paperH, mine = 0 }) {
-  if (!ink || !view) return;
-  ctx.save();
-  const pts = ink.anchors.map((a) => ({ a, p: paper(view, a.x, a.y) }));
-  // the plaques' room: the nearest two anchors apart on the paper - a small sheet (a phone's) names each ring on one line,
-  // a smaller one in a tag, so no plaque stands over another
-  let gap = Infinity;
-  for (let i = 0; i < pts.length; i++)
-    for (let j = i + 1; j < pts.length; j++)
-      gap = Math.min(gap, Math.abs(pts[i].p[1] - pts[j].p[1]) + Math.abs(pts[i].p[0] - pts[j].p[0]) * 0.25);
-  const size = gap >= 46 ? 'full' : gap >= 22 ? 'line' : 'tag';
-  for (const {
-    a,
-    p: [x, y],
-  } of pts) {
-    if (x < -80 || y < -40 || x > paperW + 80 || y > paperH + 40) continue;
-    const i = a.ring - 1;
-    const edge = a.ring === mine ? '#c08a3e' : RING_INK[i].tag;
-    if (size === 'full') {
-      plaque(
-        ctx,
-        x,
-        y,
-        [
-          {
-            text: `${RING_NUMERALS[i]} · ${cyrodiilTierName(a.ring).toUpperCase()}`,
-            font: "700 11px 'Cormorant', Georgia, serif",
-            size: 11,
-            color: '#2a1c12',
-          },
-          {
-            text: tierBonus(a.ring),
-            font: "700 13px 'Cormorant', Georgia, serif",
-            size: 13,
-            color: RING_INK[i].tag,
-          },
-        ],
-        { edge, pad: 6 },
-      );
-    } else {
-      const text = size === 'line' ? `${RING_NUMERALS[i]} · ${tierBonus(a.ring)}` : `+${cyrodiilTierPercent(a.ring)}%`;
-      plaque(
-        ctx,
-        x,
-        y,
-        [
-          {
-            text,
-            font: `700 ${size === 'line' ? 11 : 10}px 'Cormorant', Georgia, serif`,
-            size: size === 'line' ? 11 : 10,
-            color: RING_INK[i].tag,
-          },
-        ],
-        { edge, pad: size === 'line' ? 4 : 3, gap: 0 },
-      );
-    }
   }
   ctx.restore();
 }

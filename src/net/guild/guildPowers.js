@@ -183,14 +183,6 @@ function actsOf(/** @type {number} */ rank, /** @type {any} */ powers = null, n 
 /** Every act rank `rank` may do, in words, in GUILD_RANK_ACTS' order. */
 export const guildRankActsOf = (/** @type {number} */ rank) => actsOf(rank).map((a) => a.words);
 
-/** A rank's acts as one sentence: "Put gold and silver into the treasuries; put pieces into the vault; ...". */
-export function guildRankActsText(/** @type {number} */ rank) {
-  const acts = guildRankActsOf(rank);
-  if (!acts.length) return 'Nothing yet.';
-  const said = acts.join('; ');
-  return `${said.charAt(0).toUpperCase()}${said.slice(1)}.`;
-}
-
 /** Whether act `a` holds all of act `b`: the same act - a vault's take with no smaller a day's limit. */
 const covers = (/** @type {Act} */ a, /** @type {Act} */ b) =>
   a.key === b.key && (a.key !== 'vault-out' || a.limit === 0 || (b.limit !== 0 && Number(a.limit) >= Number(b.limit)));

@@ -37,7 +37,6 @@ import {
   GEM_ROW_GRADES,
   GEM_GRADES,
   GEM_NAMES,
-  GEM_GRADE_TEMPLATES,
   gemId,
   gemTemplateOf,
   registerGemFind,
@@ -74,8 +73,6 @@ export const GEM_GRADE_ROWS = Object.freeze(
   ),
 );
 registerCustomTemplates(GEM_GRADE_ROWS);
-/** Whether a template is one of the port's graded rows. */
-export const isGradedGemTemplate = (/** @type {number} */ t) => GEM_GRADE_TEMPLATES.includes(t);
 
 /** ONE GEM, minted on its row - DFU's own for a plain id, the port's for a graded one; null for no gem. */
 export function mintGem(/** @type {string} */ id) {

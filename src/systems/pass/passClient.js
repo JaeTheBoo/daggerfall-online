@@ -48,9 +48,6 @@ let _stateOf = /** @type {string|null} */ (null);
 /** The UTC day the state's `today` counts, or null while unknown. */
 let _todayDay = /** @type {number|null} */ (null);
 let _fullSaid = '';
-const _hear = new Set();
-let _version = 0;
-const changed = () => { _version++; for (const fn of _hear) { try { fn(); } catch { /* a listener's throw is not ours */ } } };
 const account = () => _api?.me?.() ?? null;
 /** AUDIT PASS 2, 11: the page's rest after the service said shut or refused a find - the festival's rule too (net/askRest.js). */
 const _rest = createAskRest({ nowMs: () => _doors.nowMs(), account });
@@ -102,9 +99,6 @@ function resumeFinds() {
     if (x?.at >= since && typeof x.rid === 'string' && sources.length && sources.every(isPassSource)) askFind(sources, x.rid, who).catch(() => 0);
   }
 }
-/** A listener told whenever the account's season changes; answers its unregistering. */
-export function hearPass(/** @type {() => void} */ fn) { _hear.add(fn); return () => { _hear.delete(fn); }; }
-export const passVersion = () => _version;
 /** The account's season as last heard (null: unheard, or another account's). */
 export const passState = () => (_stateOf && _stateOf === account() ? _state : null);
 /** Whether this page plays the pass now: bound and online, a registered account, the finds begun on the shared clock
@@ -139,7 +133,6 @@ function learn(/** @type {any} */ d, /** @type {boolean} */ told) {
     const k = `${account()}:${utcDay(Math.floor(_doors.nowMs() / 1000))}`;
     if (_fullSaid !== k) { _fullSaid = k; _doors.onEvent({ kind: 'full' }); }
   }
-  changed();
 }
 
 /** The account's season read, off the queue (its own steps call it). Answers whether it was heard. */
@@ -271,4 +264,4 @@ hearActs(PASS_FIND, (/** @type {string} */ kind) => {
 });
 
 /** For the tests: forget everything. */
-export function _resetPassClientForTests() { _doors = NO_DOORS; _api = null; _state = null; _stateOf = null; _todayDay = null; _fullSaid = ''; _chain = Promise.resolve(); _waiting.length = 0; _hear.clear(); _rest.reset(); _resumed.clear(); }
+export function _resetPassClientForTests() { _doors = NO_DOORS; _api = null; _state = null; _stateOf = null; _todayDay = null; _fullSaid = ''; _chain = Promise.resolve(); _waiting.length = 0; _rest.reset(); _resumed.clear(); }

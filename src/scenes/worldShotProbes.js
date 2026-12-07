@@ -37,7 +37,6 @@ export function createWorldShotProbes(host) {
   if (shotMode) {
     // CASTLE1 probe surface (tools/castleProbe.mjs)
     window.__quickSave = (name) => modes.quickSaveNow(name); // the standing host's OWN composer (the dungeon's underground)
-    window.__quickLoad = () => worldQuickLoad();
     window.__loadSave = (key) => worldQuickLoad({ key });
     window.__saveKeys = () =>
       JSON.stringify(
@@ -135,13 +134,6 @@ export function createWorldShotProbes(host) {
       if (host._travelMap.telePopUp?.done) host._travelMap.telePopUp = null;
       return window.__travelMap();
     };
-    window.__encounters = () =>
-      JSON.stringify({
-        active: exteriorFoes.activeCount(),
-        foes: exteriorFoes.foes
-          .filter((f) => !f.dead)
-          .map((f) => ({ type: f.mobileType, dist: +f.ai._dist.toFixed(1), detected: f.ai.detected })),
-      });
     window.__spawnEncounter = (type, dist = 10) => {
       const pf = walkMode && host.playerSpawned ? player.pos : cam.pos;
       return exteriorFoes.spawnFoe(type, [pf[0] + dist, pf[1] + 1, pf[2]]).then((f) => (f ? f.mobileType : null));

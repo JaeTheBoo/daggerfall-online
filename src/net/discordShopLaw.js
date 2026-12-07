@@ -8,13 +8,6 @@
 
 import { ETHER_WORD } from '../world/ethericSea.js';
 
-/** What the currency is called where a player reads it. */
-export const SEALS_WORD = 'Seals';
-/** The kinds a ware may be: what the game draws it as. */
-export const SEAL_KINDS = Object.freeze(['aura', 'title', 'glyph', 'icon', 'armory']);
-/** A ware's id: `dc-<kind>-<key>`. Never renamed or reused: a stored id is a sale that happened. */
-export const SEAL_WARE_ID_RE = /^dc-(aura|title|glyph|icon|armory)-[a-z]{3,16}$/;
-
 const ware = (
   /** @type {string} */ id,
   /** @type {string} */ kind,
@@ -155,31 +148,3 @@ export const holdsWare = (/** @type {any} */ row, /** @type {unknown} */ id) => 
   return w.codes.every((c) => held.includes(c));
 };
 
-/**
- * What a ware costs this account: its price, less what it already holds of a set (each piece at its own price), never
- * below a fifth of the set. Null when it is held whole already.
- * @param {any} row @param {unknown} id
- */
-export function sealPrice(row, id) {
-  const w = sealWareOf(id);
-  if (!w || holdsWare(row, id)) return null;
-  if (w.codes.length < 2) return w.seals;
-  const held = discordHeld(row, w.kind);
-  const credit = SEAL_WARES.filter(
-    (x) => x.codes.length === 1 && w.codes.includes(x.codes[0]) && held.includes(x.codes[0]),
-  ).reduce((n, x) => n + x.seals, 0);
-  return Math.max(Math.ceil(w.seals / 5), w.seals - credit);
-}
-
-/** The row's ware text with one more id, kept in the cabinet's order. */
-export function withWare(/** @type {unknown} */ text, /** @type {string} */ id) {
-  const have = new Set(
-    String(text ?? '')
-      .split(' ')
-      .filter((x) => sealWareOf(x)),
-  );
-  have.add(id);
-  return SEAL_WARES.map((w) => w.id)
-    .filter((x) => have.has(x))
-    .join(' ');
-}

@@ -8,7 +8,7 @@
 // (`blow.spell`), held to the guards the door asks of any hurt: no evasion, and none of the guards that answer a foe's
 // blow alone.
 import { GUARD_TOPS } from '../../src/systems/powerCeiling.js';
-import { GS_GUARD_REGISTRIES, GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
+import { GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
 import { wornPowers, wornPieces, linesOf, LEECH_CAP } from '../../src/systems/loot/lootPowers.js';
 import { wornSets, UNBROKEN_LESS, REPRIEVE_BELOW, REPRIEVE_SECONDS } from '../../src/systems/sigil/sigilSets.js';
 import { awakeMartialId } from '../../src/systems/martialPowers.js';
@@ -300,5 +300,3 @@ export function allow(G, book, blow, claims, blows) {
   return { kept, steps, to: outcome?.to ?? null, heal: outcome?.heal ?? 0, refused, denied: !!end && lethal && !outcome };
 }
 
-/** The registry a door's modifier name stands for, or 0 for one the server does not know. */
-export const guardOf = (name) => GS_GUARD_REGISTRIES.indexOf(name) + 1;

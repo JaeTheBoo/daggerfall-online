@@ -18,7 +18,7 @@
 //  - WHERE THEY ARE (`stopAt`): at a stop (fighting at a foe's), between two, on the way out, or gone.
 //  - WHAT THEY LEAVE (`clearedOf`): the stops a dive left within DIVE_CLEAR_MIN before a minute - its foes built dead
 //    and emptied, its treasure built empty (decision 3).
-import { lwSeed, lwRng, textSeed, rollInt } from './seed.js';
+import { lwRng, textSeed, rollInt } from './seed.js';
 import { DAY_MIN } from './dayPlan.js';
 import { RANDOM_RECORD } from '../../characters/dungeonEnemies.js'; // AUDIT LW-II-2 D11: the random foe marker's one home
 import { RANDOM_TREASURE_MARKER_RECORD } from '../loot/loot.js'; // ...and the random treasure marker's
@@ -278,6 +278,3 @@ export function stopOfMinute(route, t) {
   }
   return route?.legs.length ? route.legs[route.legs.length - 1].stop : null;
 }
-
-/** A seed for a company's sound at a stop (a beat of its own). @param {string} id */
-export const fightBeat = (id) => (lwSeed(textSeed(id), DEEP) % 1000) / 1000;
