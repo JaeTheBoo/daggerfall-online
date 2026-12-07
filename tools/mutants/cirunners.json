@@ -169,5 +169,73 @@
       "test/tooling/oneverify.test.js"
     ],
     "why": "a tag anyone with write access can push starting a release on the deploy runners"
+  },
+  {
+    "name": "CI-RUNNERS-anyone-deploys-by-hand",
+    "file": ".github/workflows/deploy.yml",
+    "old": "    if: github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner\n",
+    "new": "",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "any collaborator redeploying live, the force input restarting the relay through a siege"
+  },
+  {
+    "name": "CI-RUNNERS-anyone-releases-by-hand",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run' || (",
+    "new": "    if: (github.event_name != 'workflow_run' || (",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "any collaborator cutting a desktop release under a number they choose"
+  },
+  {
+    "name": "CI-RUNNERS-the-gate-for-anyone",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run')\n",
+    "new": "    if: (github.event_name != 'workflow_run')\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ]
+  },
+  {
+    "name": "CI-RUNNERS-anyone-rewrites-the-notes",
+    "file": ".github/workflows/release-notes.yml",
+    "old": "    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name == 'workflow_dispatch' ||",
+    "new": "    if: (github.event_name == 'workflow_dispatch' ||",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ]
+  },
+  {
+    "name": "CI-RUNNERS-the-owner-check-passed-around",
+    "file": ".github/workflows/release-notes.yml",
+    "old": "(github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name == 'workflow_dispatch' ||",
+    "new": "(github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) || (github.event_name == 'workflow_dispatch' ||",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "an || lets every run by hand through"
+  },
+  {
+    "name": "CI-RUNNERS-an-or-after-the-owner-check",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "&& (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))\n",
+    "new": "&& (github.event_name != 'workflow_run') || ((github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the last term stands alone: && binds first"
+  },
+  {
+    "name": "CI-RUNNERS-the-announcement-for-anyone",
+    "file": ".github/workflows/deploy.yml",
+    "old": "!cancelled() && needs.box.result == 'success' && (needs.deploy.result",
+    "new": "!cancelled() && (needs.deploy.result",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "!cancelled() runs a job whatever its needs did, so it must require a checked job itself"
   }
 ]

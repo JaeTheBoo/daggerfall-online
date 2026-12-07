@@ -42,8 +42,9 @@ concurrency:
 # check runners.
 jobs:
   # the one commit every job below verifies, builds and publishes: main's
-  # head as this run began
+  # head as this run began. A run by hand starts for the owner alone: every job below waits on this one.
   main:
+    if: github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner
     runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
