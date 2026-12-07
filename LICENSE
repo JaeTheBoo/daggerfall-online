@@ -116,8 +116,29 @@ SOFTWARE.
 
 ----------------------------------------------------------------------
 
+Community mods and other third-party files
+
+The MIT License at the top of this file covers this project's own work. It
+does not cover the community mods or the other third-party files under
+vendor/. Their code, art, sounds, models, fonts and data remain their
+authors' work. That includes files copied from them into other folders,
+such as public/art/, and code translated from them into src/.
+
+Each folder under vendor/ has a README.md that names its authors and its
+source, and records what the project knows of its licence and permission.
+A licence file in the folder, or a licence the README names, applies to the
+files that came from it. Where no licence is stated, this file grants no
+right to those files: ask their authors before you copy, change or share
+them.
+
+Some of that art repaints the textures and sprites of The Elder Scrolls II:
+Daggerfall. The rights in Daggerfall's original art remain with Bethesda
+Softworks, and the MIT License grants none of them.
+
+----------------------------------------------------------------------
+
 The Elder Scrolls II: Daggerfall is the property of Bethesda Softworks. This
-port contains none of its data; the game's files are supplied by the player
-at runtime and never enter this repository. The same holds for The Elder
-Scrolls: Arena, also the property of Bethesda Softworks: the player's own
-copy is read at runtime, and none of it is in this repository.
+port contains none of its data files; the game's files are supplied by the
+player at runtime and never enter this repository. The same holds for The
+Elder Scrolls: Arena, also the property of Bethesda Softworks: the player's
+own copy is read at runtime, and none of it is in this repository.
