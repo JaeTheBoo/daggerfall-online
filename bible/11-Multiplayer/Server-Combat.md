@@ -2091,6 +2091,14 @@ at once, a pack round its bounty. A room with no walls holds `LED_ASKED_STANDING
 `askedMost`), since every foe of its page's pools is asked for there: a raid at its most with its leader and a
 wave of the watch beside it. It is one frame's worth, so a seat is told every standing foe of its own.
 
+**How fast one player asks.** An account asks a room for at most `ASKED_PER_WINDOW` foes in `ASKED_WINDOW_MS`
+while its body stays put (`restEncounters.js` `asksAllowed`). In a room with no walls a body that moves may ask
+for more: `LED_ASKED_STANDING_MAX` more for each `ASKED_RENEW_M` it moved across the ground since the first ask
+of the window. The page lets a foe go that far behind its player (`exteriorFoes.js` `ENCOUNTER_CULL_DISTANCE`), so
+a fast journey meets a whole standing set anew in that distance. The distance is the server's own belief of the
+body, held to its pace. A body that stands still, climbs or walks back and forth asks for no more, and a walled
+room takes no more at all.
+
 **A foe held again.** A foe let go and held again (a new room, a join again) takes the health the server holds
 whole (`gsLedHost.js` `letGo`). A copy weaker than the server's would fall first, while the server's foe stood,
 and leave a body with no list. A character's carries bring the health over a cell's edge, so both sides agree.
@@ -2152,6 +2160,13 @@ walks at no pace.
 word or a death ends the journey. A fight's frame does not: the page travels on past a foe that swings at it, and
 names its line again only when its way changes. It goes with its character over a cell's edge. A journey the
 judge let go names its far pixel (`journeyTo`), and a landing there within `JOURNEY_LAND_MS` is its end, once.
+
+**A journey's step.** A fast journey's page places its body as it goes, and at a journey's pace one placement can
+pass `FIELD_PLACE_M`. A long placement that ends on the line of the journey the body walks (`seatTrip.js`
+`onTripLine`), no further than the pace carries the body since its last batch, is a step of the journey
+(`fieldBody.js` `_tripStep`, the cause `trip`). It counts as caused, and the log says nothing of it. One off the
+line, or past the pace, meets the placement law as any other. The own law asks a journey's step no cause, since its
+pace already judges a step along the line. The log law's measure of the own law judges it the same way.
 
 **A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a
 room with no floor the body lies where the page led the foe. Every page that stands the foe shows the server's

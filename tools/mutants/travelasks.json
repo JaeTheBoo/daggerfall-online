@@ -1,0 +1,86 @@
+[
+  {
+    "name": "TRAVEL-a-journeys-step-never-asked",
+    "file": "game-server/src/fieldBody.js",
+    "old": "(this.causes ? this.causes.of(b.pos, 0, at) : 'none') ?? this._tripStep(b, far, at))",
+    "new": "(this.causes ? this.causes.of(b.pos, 0, at) : 'none'))",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-the-own-law-takes-a-journeys-step",
+    "file": "game-server/src/fieldBody.js",
+    "old": "if ((this.cellPace === 'own' && !this.causes?.staff) || this.tripOn?.(at, b.pos) !== true) return null;",
+    "new": "if (this.tripOn?.(at, b.pos) !== true) return null;",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-a-step-off-the-line",
+    "file": "game-server/src/fieldBody.js",
+    "old": "|| this.tripOn?.(at, b.pos) !== true) return null;",
+    "new": ") return null;",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-a-step-past-its-pace",
+    "file": "game-server/src/fieldBody.js",
+    "old": "return far <= most ? TRIP_CAUSE : null;",
+    "new": "return TRIP_CAUSE;",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-a-step-given-a-whole-second",
+    "file": "game-server/src/fieldBody.js",
+    "old": "Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;\n    return far <= most",
+    "new": "1000) / 1000 + FIELD_SLACK_M;\n    return far <= most",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-the-dry-judge-sees-the-journeys-cause",
+    "file": "game-server/src/fieldBody.js",
+    "old": "cause === TRIP_CAUSE ? null : cause);",
+    "new": "cause);",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-the-seat-never-told-its-journeys-line",
+    "file": "game-server/src/seats.js",
+    "old": "tripOn: (atMs, to) => onTripLine(seat, atMs, to), ",
+    "new": "",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-a-moving-body-asks-no-more",
+    "file": "game-server/src/restEncounters.js",
+    "old": "return ASKED_PER_WINDOW + Math.floor((moved / ASKED_RENEW_M) * LED_ASKED_STANDING_MAX);",
+    "new": "return ASKED_PER_WINDOW;",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-walls-ask-more-too",
+    "file": "game-server/src/restEncounters.js",
+    "old": "const from = led && feet ?",
+    "new": "const from = feet ?",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-a-climb-counts",
+    "file": "game-server/src/restEncounters.js",
+    "old": "Math.hypot(feet[0] - from[0], feet[2] - from[2])",
+    "new": "Math.hypot(feet[0] - from[0], feet[1] - from[1], feet[2] - from[2])",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-the-first-ask-whatever-it-knew",
+    "file": "game-server/src/restEncounters.js",
+    "old": "lately.find((s) => s.feet)?.feet",
+    "new": "lately[0]?.feet",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-the-window-forgets-where-it-stood",
+    "file": "game-server/src/restEncounters.js",
+    "old": "feet: body ? [body[0], body[1], body[2]] : null",
+    "new": "feet: null",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  }
+]

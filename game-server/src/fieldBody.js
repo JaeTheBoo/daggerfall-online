@@ -2,7 +2,8 @@
 // cannot replay its steps there, so the body is where the page says, no faster than its character's pace allows: a
 // report past it moves the believed body only as far as the pace allows, and it catches up at that pace. Whether the
 // character may be there at all is its home's to judge, by the relay's own poses. A long placement is asked its cause
-// (placeCause.js): one with none is said, and under GS_PLACES=on it is held to the pace as any batch. Which pace is
+// (placeCause.js), or is a step of the journey the body walks; one with none is said, and under GS_PLACES=on it is
+// held to the pace as any batch. Which pace is
 // GS_CELL_PACE's (cellPace.js): a journey's top in the room (fieldMps), or the character's own, a journey's pace
 // counted only for a step along the line of one its page named, at the pace the server decides for it (seatTrip.js).
 import { CAPSULE_HEIGHT, EYE_HEIGHT } from '../../src/player/motor.js';
@@ -24,6 +25,8 @@ export const FIELD_QUEUE_MAX = 40;
  * origin moving are placements of a few metres at most; a Recall, a rise or a journey's end goes further.
  */
 export const FIELD_PLACE_M = 10;
+/** The cause a long placement along a walked journey's line stands on: a step of the journey (_tripStep). */
+export const TRIP_CAUSE = 'trip';
 /**
  * Under the own law: the seconds of its pace a body's allowance holds past a batch's own, for a blow's push and the
  * grain of two motors; how stale a carrier's last batch may be, and the seconds two bodies' batches may lie apart,
@@ -96,6 +99,9 @@ export class FieldBody {
     this.cellPace = CELL_PACE;
     /** @type {((atMs: number, from: ArrayLike<number>, to: ArrayLike<number>) => number) | null} */
     this.tripOf = null;
+    /** Whether a point lies on the line of a journey the body walks (seats.js sets it: seatTrip.js onTripLine). */
+    /** @type {((atMs: number, to: ArrayLike<number>) => boolean) | null} */
+    this.tripOn = null;
     /** @type {(() => Iterable<any>) | null} */
     this.peersOf = null;
     /** Under the own law: the seconds of frames the clock allows, the metres the body may still cover, the bound
@@ -189,7 +195,7 @@ export class FieldBody {
     const got = this._spend(b);
     // a long placement is asked its cause once; a body with no causes to ask stands where it is placed
     const long = this.anchored && b.anchor && far > FIELD_PLACE_M;
-    const cause = long ? (this.causes ? this.causes.of(b.pos, 0, at) : 'none') : null;
+    const cause = long ? ((this.causes ? this.causes.of(b.pos, 0, at) : 'none') ?? this._tripStep(b, far, at)) : null;
     if (cause && this.causes) this.caused++;
     // a staff member's body is held by the journey's law: its powers move it as no character's pace does
     const own = this.cellPace === 'own' && !this.causes?.staff;
@@ -200,7 +206,8 @@ export class FieldBody {
       const placed = !this.anchored || (b.anchor && (!long || !!cause || this._uncaused(b, far)));
       const most = placed ? Infinity : (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;
       k = far > most ? most / far : 1;
-      if (this.cellPace === 'log' && !this.causes?.staff) this._dryJudged(b, d, far, at, got, long, cause);
+      // the own law asks a journey's step no cause: its pace judges it
+      if (this.cellPace === 'log' && !this.causes?.staff) this._dryJudged(b, d, far, at, got, long, cause === TRIP_CAUSE ? null : cause);
     }
     if (k < 1) this.far++;
     if (k < 1) this.flagged?.('speed', far * (1 - k));
@@ -219,6 +226,18 @@ export class FieldBody {
     this.trail?.note(at, pos, this.yaw);
     this.causes?.stand(pos);
     if (stepped && this.exerted) this._exert(b);
+  }
+
+  /**
+   * TRIP_CAUSE for a long placement that ends on the line of the journey the body walks, no further than its pace
+   * carries it since the last batch, or null. A fast journey's page places its body as it goes, and at a journey's
+   * pace one such placement passes FIELD_PLACE_M within a second. The own law takes none: its pace judges such a step.
+   * @param {{ pos: number[] }} b @param {number} far @param {number} at @returns {string | null}
+   */
+  _tripStep(b, far, at) {
+    if ((this.cellPace === 'own' && !this.causes?.staff) || this.tripOn?.(at, b.pos) !== true) return null;
+    const most = (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;
+    return far <= most ? TRIP_CAUSE : null;
   }
 
   /** The seconds of a batch's frames the clock allows, out of the bank (shadow.js holds its replay to the same). */

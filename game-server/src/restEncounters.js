@@ -37,7 +37,7 @@ export const ASK_FEET_SLACK_M = 2;
 export const ASKER_STANDING_MAX = 2;
 /** The most of one account's asked foes standing in a walled room at once: a quest's wave, a pack round its bounty. */
 export const ASKED_STANDING_MAX = 8;
-/** The most foes one account asks a room to stand in ASKED_WINDOW_MS. */
+/** The most foes one account asks a room to stand in ASKED_WINDOW_MS while its body stays put (asksAllowed). */
 export const ASKED_PER_WINDOW = 12;
 export const ASKED_WINDOW_MS = 10_000;
 /** How far outside the room's walls an asked foe's feet may be named, in metres. */
@@ -63,6 +63,27 @@ export const LED_ROOM_FOES_MAX = 2048;
  * frame's worth, so a seat is told every standing foe of its own (recordsBySeat).
  */
 export const LED_ASKED_STANDING_MAX = SHARED_FOES_MAX;
+/**
+ * How far a body moves in a room with no walls before its page has let go every foe it stood there: the page lets
+ * an encounter's foe go this far behind its player (src/scenes/exteriorFoes.js ENCOUNTER_CULL_DISTANCE). A fast
+ * journey meets new foes at that rate, so each this many metres its body moved lets its account ask for a whole
+ * LED_ASKED_STANDING_MAX more in the window (asksAllowed).
+ */
+export const ASKED_RENEW_M = 120;
+/**
+ * How many foes one account may ask a room to stand in ASKED_WINDOW_MS: ASKED_PER_WINDOW, and in a room with no
+ * walls (`led`) LED_ASKED_STANDING_MAX more for each ASKED_RENEW_M its body moved across the ground since the first
+ * of the window's asks (`lately`, the oldest first) that knew where it stood, to `feet`, where the server believes it
+ * stands now. A body that stands still, or walks back and forth, asks for no more.
+ * @param {boolean} led @param {{ at: number, feet: number[] | null }[]} lately @param {ArrayLike<number> | null} feet
+ * @returns {number}
+ */
+export function asksAllowed(led, lately, feet) {
+  const from = led && feet ? lately.find((s) => s.feet)?.feet : null;
+  if (!from || !feet) return ASKED_PER_WINDOW;
+  const moved = Math.hypot(feet[0] - from[0], feet[2] - from[2]);
+  return ASKED_PER_WINDOW + Math.floor((moved / ASKED_RENEW_M) * LED_ASKED_STANDING_MAX);
+}
 /** How far from a seat's body another seat's held foe is told to it, in metres. */
 export const LED_TOLD_M = 300;
 /**
@@ -105,7 +126,8 @@ export class RestEncounters {
     this.askedAt = new Map();
     /** Each account's asks taken whose foe is still being built. @type {Map<unknown, number>} */
     this.building = new Map();
-    /** When each account asked the room to stand a foe of its own, the newest ASKED_PER_WINDOW. @type {Map<unknown, number[]>} */
+    /** When each account asked the room to stand a foe of its own, and where its body stood then, within the window.
+     *  @type {Map<unknown, { at: number, feet: number[] | null }[]>} */
     this.standsAt = new Map();
     /** The same for the foes of a world event, the newest EVENT_ASKS_PER_WINDOW. @type {Map<unknown, number[]>} */
     this.eventStandsAt = new Map();
@@ -316,9 +338,9 @@ export class RestEncounters {
     const wrong = eventAskRefusal(ask, this.room.key, Date.now());
     if (wrong) return wrong;
     if (ask.event) return this._eventAsksRefusal(who, nowMs);
-    const lately = (this.standsAt.get(who) ?? []).filter((at) => nowMs - at < ASKED_WINDOW_MS);
-    if (lately.length >= ASKED_PER_WINDOW) return 'too many asks';
-    this.standsAt.set(who, [...lately, nowMs]);
+    const lately = (this.standsAt.get(who) ?? []).filter((s) => nowMs - s.at < ASKED_WINDOW_MS);
+    if (lately.length >= asksAllowed(!!this.room.led, lately, body)) return 'too many asks';
+    this.standsAt.set(who, [...lately, { at: nowMs, feet: body ? [body[0], body[1], body[2]] : null }]);
     return null;
   }
 

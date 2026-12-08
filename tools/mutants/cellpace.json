@@ -66,7 +66,7 @@
   {
     "name": "CELLPACE-log-law-silent",
     "file": "game-server/src/fieldBody.js",
-    "old": "      if (this.cellPace === 'log' && !this.causes?.staff) this._dryJudged(b, d, far, at, got, long, cause);\n",
+    "old": "      if (this.cellPace === 'log' && !this.causes?.staff) this._dryJudged(b, d, far, at, got, long, cause === TRIP_CAUSE ? null : cause);\n",
     "new": "",
     "tests": [
       "test/server/gameserver_cellpace.test.js"
@@ -103,17 +103,18 @@
   {
     "name": "TRIP-the-dead-journey-on",
     "file": "game-server/src/seatTrip.js",
-    "old": "  if (!w || seat.vitals?.dead === true || seat.shadow?.held?.(atMs) === true) return 1;\n",
-    "new": "  if (!w) return 1;\n",
+    "old": "  if (!w || seat.vitals?.dead === true || seat.shadow?.held?.(atMs) === true) return false;\n",
+    "new": "  if (!w) return false;\n",
     "tests": [
-      "test/server/gameserver_cellpace.test.js"
+      "test/server/gameserver_cellpace.test.js",
+      "test/server/gameserver_travel.test.js"
     ]
   },
   {
     "name": "TRIP-a-step-off-its-line-counts",
     "file": "game-server/src/seatTrip.js",
-    "old": "  if (offLineM(p, w.line) > JOURNEY_LANE_M) return 1;\n",
-    "new": "",
+    "old": "  return offLineM([to[0], to[2]], w.line) <= JOURNEY_LANE_M;\n",
+    "new": "  return true;\n",
     "tests": [
       "test/server/gameserver_cellpace.test.js",
       "test/tooling/playtour_cellpace.test.js"
