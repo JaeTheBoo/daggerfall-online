@@ -365,6 +365,15 @@ variables `BETA_BOX_HOST` and `BETA_BOX_HOST_KEY`, and logs in with the secret `
 application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too. The
 command reads `NAME=value` lines, and a bare line is this secret. One line it cannot take changes nothing.
 
+**The name lists.** Each role and title list (every `*_HANDLES`, `DISCORD_MODERATORS` and `OWNER_KEYS`) is a var
+that `server-account/wrangler.toml` keeps blank, since the repository is public. The names live in the repository's
+secret `HANDLE_LISTS`, one `NAME=value` line each. A line that starts with `#` is a note. The account service reads
+`secrets/account.env` over its config, so a list there wins. `live-secrets` sends every list to live.
+`beta-discord-secret` sends them too, and the beta's door keeps only `BETA_TITLE_LISTS` (`realmConfigs.mjs`) and
+skips the rest. A list holds letters, digits and `._,:+/=-`, since the file cannot hold a space, quote, `#` or `$`.
+An empty line clears a list. GitHub never shows a secret again, so keep a copy of the lines. To change a list,
+replace the whole secret and run the workflow.
+
 **The staff page's settings door.** While the account service runs on the box, `realm-stack.sh` also runs
 `dfo-<realm>-settings` (`infra/realm/settingsDoor.mjs`) as dfo on `127.0.0.1:8792`. The account service reaches it
 through its `SETTINGS_DOOR` binding (`ACCOUNT_SETTINGS_DOOR_URL`), with `SETTINGS_DOOR_KEY` from `account.env`,

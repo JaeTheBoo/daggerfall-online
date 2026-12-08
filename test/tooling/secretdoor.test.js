@@ -158,3 +158,63 @@ test("the command: live takes the relay's herald webhook into the relay's file, 
   assert.match(noRelay.out, /the relay does not run on this box: nothing changed/);
   assert.deepEqual(noRelay.restarts, []);
 });
+
+/** The door's own test of a name list, as its `is_name_list` reads it. */
+const NAME_LIST_FORM = '^([A-Z][A-Z0-9_]*_HANDLES|DISCORD_MODERATORS|OWNER_KEYS)=';
+
+test('the name lists: live takes every one into the account service\'s file, empty ones too, and refuses a value its file could not hold', { skip: bashMissing }, () => {
+  const lists = ['DEVELOPER_HANDLES=Alpha,Beta_2,Gamma-3', 'DISCORD_MODERATORS=123456789012345678:Alpha', 'OWNER_KEYS=Alpha:1c9fn-IJ_mmIwXev', 'BUILDER_HANDLES='];
+  const put = runCommand('live', `${lists.join('\n')}\n`, 'KEPT=1\nDEVELOPER_HANDLES=Old\n');
+  assert.equal(put.status, 0, put.out);
+  assert.equal(put.file.split('\n').filter(Boolean).sort().join('\n'), ['KEPT=1', ...lists].sort().join('\n'), 'each list once, the old one replaced');
+  assert.deepEqual(put.restarts, ['dfo-live-accounts']);
+  assert.doesNotMatch(put.out, /Alpha|Gamma/, 'no handle is printed');
+  for (const bad of ['MODERATOR_HANDLES=Two Words', 'MODERATOR_HANDLES="Quoted"', 'MODERATOR_HANDLES=Cash$Money', 'MODERATOR_HANDLES=Hash#Tag']) {
+    const refused = runCommand('live', `${bad}\n`, 'KEPT=1\n');
+    assert.equal(refused.status, 1, bad);
+    assert.match(refused.out, /not a value its service gives: nothing changed/, bad);
+    assert.equal(refused.file, 'KEPT=1\n', bad);
+  }
+});
+
+test('the name lists: the beta takes the title lists it keeps from live and skips the rest, the staff lists among them', { skip: bashMissing }, () => {
+  const put = runCommand('beta', 'abcdefghijklmnop_-QRST\nFOUNDER_HANDLES=Alpha,Beta\nDEVELOPER_HANDLES=Alpha\nDISCORD_MODERATORS=1234:Alpha\n');
+  assert.equal(put.status, 0, put.out);
+  assert.equal(put.file, 'KEPT=1\nDISCORD_CLIENT_SECRET=abcdefghijklmnop_-QRST\nFOUNDER_HANDLES=Alpha,Beta\n');
+  assert.match(put.out, /the beta realm keeps no DEVELOPER_HANDLES: skipped/);
+  assert.match(put.out, /the beta realm keeps no DISCORD_MODERATORS: skipped/);
+});
+
+test('the name lists the beta keeps are the ones its config keeps (realmConfigs.mjs BETA_TITLE_LISTS)', async () => {
+  const { BETA_TITLE_LISTS } = await import('../../infra/realm/realmConfigs.mjs');
+  assert.deepEqual(arrayOf('BETA_LISTS'), [...BETA_TITLE_LISTS]);
+  assert.match(commandScript, /^is_name_list\(\) \{ \[\[ "\$1" =~ \^\[A-Z\]\[A-Z0-9_\]\*_HANDLES\$ \|\| "\$1" == DISCORD_MODERATORS \|\| "\$1" == OWNER_KEYS \]\]; \}$/m,
+    `the workflows send what the door takes: ${NAME_LIST_FORM}`);
+});
+
+/** The lines of a workflow's script that read HANDLE_LISTS into `lists`, run in bash with `handleLists` as the secret. */
+function listsAWorkflowSends(workflow, handleLists) {
+  const reading = workflow.split('\n').filter((line) => /^ {10}(lists=|not_lists=|if \[ -n "\$lists" \] && \[ "\$not_lists")/.test(line));
+  assert.equal(reading.length, 3, 'the three lines that read the lists');
+  const script = `set -euo pipefail\n${reading.map((line) => line.trim()).join('\n')}\nprintf '%s' "$lists"\n`;
+  const r = spawnSync('bash', ['-c', script], { env: { ...process.env, HANDLE_LISTS: handleLists }, encoding: 'utf8' });
+  return { status: r.status, lists: r.stdout, out: `${r.stdout}${r.stderr}` };
+}
+
+test('the workflows: each sends HANDLE_LISTS from the secrets, drops its notes, and sends nothing when a line names no list', { skip: bashMissing }, () => {
+  for (const [realm, workflow] of Object.entries(workflows)) {
+    assert.match(workflow, /^ {10}HANDLE_LISTS: \$\{\{ secrets\.HANDLE_LISTS \}\}$/m, realm);
+    assert.ok(workflow.includes(`grep -cvE '${NAME_LIST_FORM}'`), `${realm}: the door's own test of a list name`);
+    assert.ok(workflow.includes(`if [ -n "$lists" ]; then printf '%s\\n' "$lists"; fi`), `${realm}: the lists go through the door`);
+    const sent = listsAWorkflowSends(workflow, '# who holds what\r\nFOUNDER_HANDLES=Alpha,Beta\r\n\r\n  # a note\nOWNER_KEYS=Alpha:key\n');
+    assert.equal(sent.status, 0, sent.out);
+    assert.equal(sent.lists, 'FOUNDER_HANDLES=Alpha,Beta\nOWNER_KEYS=Alpha:key', realm);
+    assert.equal(listsAWorkflowSends(workflow, '').lists, '', `${realm}: no lists, nothing extra`);
+    for (const bad of ['FOUNDER_HANDLES=Alpha\nabcdefghijklmnop', 'STRIPE_SECRET_KEY=sk_live_abcdefghijklmnop', 'founder_handles=Alpha']) {
+      const refused = listsAWorkflowSends(workflow, bad);
+      assert.equal(refused.status, 1, `${realm}: ${bad}`);
+      assert.match(refused.out, /lines that name no list: nothing sent/, `${realm}: ${bad}`);
+      assert.doesNotMatch(refused.out, /Alpha|abcdefghijklmnop/, `${realm}: no value is printed`);
+    }
+  }
+});
