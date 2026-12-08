@@ -1777,6 +1777,14 @@ at that seat's level and reflexes (`ledSlowestMs`) and `LED_CLOCK_GRACE_MS`, whi
 seat either. So a foe that waits its turn, or fights another seat, is left alone. So is one that casts, is
 calm, is held paralysed, or has not noticed the seat. A foe its page reports standing off is not in reach.
 
+**What the clock says.** Each blow the clock finds is named by what last held the fight (`ledClockWhy.js`
+`clockCause`). A page that has not reported the foe for `LED_REPORT_QUIET_MS` is silent, and that comes first.
+Otherwise it is the later of two things: the seat's last blow on the foe, named as the balance log names it
+(`balanceLog.js` `sourceOf`: its melee, a companion's blow, a power, a spell), and its page's last swing at the
+seat. The first blow the clock finds for a seat in a room, and every tenth, is logged with that cause and what the
+server knew of the foe. That is how far off it stood, its page's last report, how long it went without a swing
+against the wait, and what the server holds on it. The seat's leave line counts every blow by cause.
+
 **A spell at a held foe.** A touch, and an area about its caster, are the server's to land on a held foe: the
 page lands neither there (`gsMagicHost.js` `holds`, asked with the spell) and sends the release as a `cast`
 from a cell and a building too, its eye in the room's frame. The server finds the foe by its own reach, rolls the
