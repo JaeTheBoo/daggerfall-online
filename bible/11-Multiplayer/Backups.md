@@ -60,7 +60,7 @@ deploy. `BACKUP_SKIP=1` deploys without one, for when the store cannot be reache
 `dfo-backup-store.service` on the CI box is restic's `rest-server`, with `--append-only`, `--private-repos` and TLS
 on port 8000. The port is open to the game server's address only. The game server can add snapshots but never remove
 one, so a game server that is taken over cannot erase its own history. Only the store's own user, `dfo-backup`,
-thins them. It runs at the lowest CPU priority, beside the CI runners.
+thins them. It runs at the lowest CPU priority.
 
 ### The upkeep
 

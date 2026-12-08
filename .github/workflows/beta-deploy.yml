@@ -1,7 +1,7 @@
 # Deploys a branch to the beta, by hand only. The beta's box takes the commit at the branch's head through its deploy
 # door (infra/realm/deploy-door.sh, made there with BRANCH='*'). The door runs the same deploy as live's: `npm ci` where
 # a lock moved, then realm-stack.sh and realm-page.sh --build, from that commit. It refuses a commit that carries no
-# infra/realm/realm-stack.sh. A deploy runner never runs code that is not on main, so this job reads the branch's files
+# infra/realm/realm-stack.sh. A job that holds a secret runs only main's code, so this job reads the branch's files
 # as text and runs none of them. The box's address and host key are the repository's variables BETA_BOX_HOST and
 # BETA_BOX_HOST_KEY, and the door's key is the secret BETA_DEPLOY_SSH_KEY.
 name: beta-deploy
@@ -34,7 +34,7 @@ jobs:
     # from the production environment, which serves main alone.
     if: github.triggering_actor == github.repository_owner
     environment: production
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 360
     defaults:
       run:
