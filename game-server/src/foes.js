@@ -31,6 +31,7 @@ import { OWNER_TM_MOD } from '../../src/net/ownerClock.js';
 import { GS_FOES_MS } from '../../src/net/gsWire.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import { ledMoved, ledSwing, ledReaches, ledDeclared, ledClock, ledStandOff, LED_STAND_M } from './ledFoes.js';
+import { unaskedSummary } from './ledClockWhy.js';
 import { heldSwingAt, heldAlly } from './heldBlows.js';
 import { heldAllies, huntsAlly } from './allyHunt.js';
 import { bodySees, swingNear } from './sight.js';
@@ -194,6 +195,7 @@ export class RoomFoes {
     /** GS_GRANTS: the gate on the marks a page's ask names, read by the relay's spawn grant (spawnGrant.js). */
     this.spawnGrants = createSpawnGate({ ...spawnGrants, log });
     this.ledStruck = new WeakMap();
+    /** The blows the clock found, by seat: how many, and how many of each cause (ledClockWhy.js). */
     this.ledUnasked = new WeakMap();
     // GS_FOE_SPELLS=server: a foe's spell lands on the server's own target for the seat (seatMagic.js)
     if (foeSpells === 'server') this.spells.landsOnSeats();
@@ -667,20 +669,24 @@ export class RoomFoes {
   _land(f, seat, dmg, nowMs, how = PLAIN_BLOW, source = null) {
     const standing = !f.dead;
     const landing = { struck: dmg, taken: dmg, spared: false, paid: null };
-    const reached = this._landBlow(f, seat, dmg, nowMs, how, landing);
+    const reached = this._landBlow(f, seat, dmg, nowMs, how, landing, source);
     if (standing) noteFoeStruck(this, f, seat, { dmg, how, source, ...landing, reached, killed: f.dead === true, ally: heldAlly(f) }, nowMs);
     return reached;
   }
 
   /** The landing itself (`_land`, above). `landing` takes what a boss's traits and a staff boss's share left of the
-   *  blow, whether a revenant took none of it, and what a kill told its killer's home (`paid`), for the balance log. */
-  _landBlow(f, seat, dmg, nowMs, how, landing) {
+   *  blow, whether a revenant took none of it, and what a kill told its killer's home (`paid`), for the balance log.
+   *  `source` is `_land`'s, kept on the foe with the blow for the clock's log. */
+  _landBlow(f, seat, dmg, nowMs, how, landing, source = null) {
     // a chained beast wakes nobody and turns on nobody: its page's bout gate answers such a blow
     if (seat && !f.chained) {
       if (!f.ai.isHostile) makeEnemiesHostile(this.foes);
       f.ai.makeEnemyHostileToAttacker(PLAYER_TARGET, seat.shadow?.motor?.pos ?? null);
       f.by = seat;
       f.byMs = nowMs;
+      // the blow itself, so the clock can name what last held a held foe's fight (ledClockWhy.js)
+      f.byHow = how;
+      f.bySource = source;
     }
     if (!(dmg > 0) || f.dead) return 0;
     // a revenant that is down takes no blow: what comes next is its page's to say
@@ -871,7 +877,7 @@ export class RoomFoes {
     const vitals = this.vitals.summary(seat);
     const told = s?.declared ? `, ${Math.round(s.declared)} damage on led foes as its page said` : '';
     const blows = s ? `${s.landed} blows landed, ${s.refused} refused${s.asksRefused ? `, ${s.asksRefused} rest asks refused` : ''}${told}` : '0 blows';
-    return `${blows}${this.spawnGrants.summary(seat)}${this.allies.summary(seat)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
+    return `${blows}${this.spawnGrants.summary(seat)}${this.allies.summary(seat)}${unaskedSummary(this.ledUnasked, seat, this.heldSwings)}${shots}${casts ? `, ${casts}` : ''}${loot ? `, ${loot}` : ''}${vitals ? `, ${vitals}` : ''}`;
   }
 
   /** One foe's record, or null when nothing it streams changed since its last (every one when `full`). */
