@@ -1,30 +1,12 @@
 #!/usr/bin/env node
-// The realms a box can serve, and the one table of their names. A box serves one realm: the beta, where testers play,
-// or live. Each keeps its own state folder, systemd units, served folders and host names, so the same stack scripts
-// stand up either. `--shell <realm>` prints a realm's names as shell lines for realm.sh to read.
+// The realms a box can serve. A box serves one realm: the beta, where testers play, or live. Each keeps its own state
+// folder, systemd units, served folders and host names, so the same stack scripts stand up either. The host names are
+// src/net/realmHosts.js's table, which the page reads too. `--shell <realm>` prints a realm's names as shell lines for
+// realm.sh to read.
 import { isMain } from '../../tools/lib/isMain.mjs';
+import { REALM_HOSTS } from '../../src/net/realmHosts.js';
 
-/** @typedef {{ page: string, pageAliases: readonly string[], accounts: string, relay: string, gameServer: string, staff: string }} RealmHosts */
-
-/** Each realm's host names: the game's page, the names that send a browser on to it, and the four services' own. */
-export const REALM_HOSTS = Object.freeze({
-  beta: Object.freeze({
-    page: 'beta.daggerfalljs.dev',
-    pageAliases: Object.freeze([]),
-    accounts: 'beta-accounts.daggerfalljs.dev',
-    relay: 'beta-relay.daggerfalljs.dev',
-    gameServer: 'beta-gs.daggerfalljs.dev',
-    staff: 'staff.beta.daggerfalljs.dev',
-  }),
-  live: Object.freeze({
-    page: 'daggerfalljs.dev',
-    pageAliases: Object.freeze(['www.daggerfalljs.dev']),
-    accounts: 'accounts.daggerfalljs.dev',
-    relay: 'relay.daggerfalljs.dev',
-    gameServer: 'gs.daggerfalljs.dev',
-    staff: 'staff.daggerfalljs.dev',
-  }),
-});
+export { REALM_HOSTS };
 
 /** The realms, beta first: a box that names none serves the beta. */
 export const REALMS = Object.freeze(/** @type {Array<keyof typeof REALM_HOSTS>} */ (Object.keys(REALM_HOSTS)));

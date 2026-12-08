@@ -55,6 +55,7 @@ import { skillValue, tallySkill, SKILLS } from './skills.js';
 import { tellDeed } from './deedDoor.js';
 import { goldPiecesOf, addGoldPieces, LETTER_OF_CREDIT_TEMPLATE, addItem } from './inventory.js'; // E4: the counter's two members; B1: letters are tender; STOLEN-GOODS AUDIT S2: a bag's honest goods into the pack
 import { hasBag } from '../net/bagLaw.js'; // STOLEN-GOODS AUDIT S2: whether a Materials Bag still rides in the pack
+import { letterGoldOf } from '../net/realm/realmGoldLaw.js'; // a letter pays its whole gold alone, as the record's wallet pays it
 import { getPeopleOfCurrentRegion } from './talk/talk.js'; // T3a shipped the lookup
 import { changeReputation } from './faction/factionRep.js'; // S25
 import { isEquipped, unequipItem } from './equip.js'; // STOLEN-GOODS: a worn stolen piece is taken off before it is taken
@@ -311,7 +312,7 @@ export function goldAmount(player) {
  *  gold gate is DFU's GetGoldAmount, which is coins PLUS paper. */
 export function creditAmount(player) {
   return (player.items ?? []).reduce(
-    (sum, it) => (it.templateIndex === LETTER_OF_CREDIT_TEMPLATE ? sum + (it.value ?? 0) : sum),
+    (sum, item) => (item.templateIndex === LETTER_OF_CREDIT_TEMPLATE ? sum + letterGoldOf(item) : sum),
     0,
   );
 }
@@ -365,15 +366,16 @@ export function deductGold(player, amount) {
   let owed = amount;
   const items = player.items ?? [];
   for (;;) {
-    const loc = items.find((it) => it.templateIndex === LETTER_OF_CREDIT_TEMPLATE);
-    if (!loc) break;
-    if (owed < (loc.value ?? 0)) {
-      loc.value -= owed;
+    const letter = items.find((it) => it.templateIndex === LETTER_OF_CREDIT_TEMPLATE);
+    if (!letter) break;
+    const letterGold = letterGoldOf(letter);
+    if (owed < letterGold) {
+      letter.value = letterGold - owed;
       owed = 0;
       break;
     }
-    owed -= loc.value ?? 0;
-    items.splice(items.indexOf(loc), 1);
+    owed -= letterGold;
+    items.splice(items.indexOf(letter), 1);
   }
   if (owed > 0) {
     if (owed <= purse) {

@@ -39,8 +39,17 @@
   {
     "name": "REALM5-letters-never-count",
     "file": "src/net/realm/realmGoldLaw.js",
-    "old": "  const letters = (Array.isArray(save?.items) ? save.items : [])\n    .filter((it) => it?.templateIndex === REALM_LETTER_TEMPLATE)\n    .reduce((s, it) => s + whole(it.value), 0);",
+    "old": "  const letters = (Array.isArray(save?.items) ? save.items : [])\n    .filter((it) => it?.templateIndex === REALM_LETTER_TEMPLATE)\n    .reduce((sum, letter) => sum + letterGoldOf(letter), 0);",
     "new": "  const letters = 0;",
+    "tests": [
+      "test/net/realm5.test.js"
+    ]
+  },
+  {
+    "name": "REALM5-forged-letter-pays",
+    "file": "src/net/realm/realmGoldLaw.js",
+    "old": "export const letterGoldOf = (letter) => whole(letter?.value);",
+    "new": "export const letterGoldOf = (letter) => letter?.value ?? 0;",
     "tests": [
       "test/net/realm5.test.js"
     ]

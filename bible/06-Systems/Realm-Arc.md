@@ -41,6 +41,12 @@ offline slots.
 both `seq`s raised. A guild's founding, deposits and withdrawals, home claims and sales, decor, card-table stakes and
 gate and broker grants move gold on the character's record in the act's own batch, both sides or neither.
 
+**Paying from a record.** A record pays in the client wallet's own order: the purse if it covers the price, else its
+letters of credit, then the purse, then the bank account (`src/net/realm/realmGoldLaw.js` `payFromSave`, and
+`src/systems/court.js` `deductGold` in the page). A letter pays only a whole number of gold above nothing
+(`letterGoldOf`). A letter with any other value pays nothing at either end, and a payment that reaches it takes it
+from the pack.
+
 **Validation.** Every checkpoint is judged by the Integrity arc (`06-Systems/Integrity-Arc.md`): what breaks the law or
 the budget holds the character's trade for review, never a refused checkpoint. A first save is checked
 (`firstSaveRefusal`). It names its own character: its `characterId` is its row's id, since the level roll is seeded

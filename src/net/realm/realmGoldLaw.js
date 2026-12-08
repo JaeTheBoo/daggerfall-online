@@ -41,6 +41,14 @@ export const realmLetterOfCredit = (/** @type {number} */ value) => ({
 
 const whole = (/** @type {unknown} */ v) =>
   Number.isSafeInteger(v) && /** @type {number} */ (v) > 0 ? /** @type {number} */ (v) : 0;
+/**
+ * The gold a letter of credit pays: its value where that is a whole number of gold above nothing, and nothing for any
+ * other value. Both wallets count and spend a letter by this alone: text or a number past safe integers would make a
+ * payment's debt NaN, or leave the letter unspent, and the purchase would go through uncharged.
+ * @param {any} letter a letter of credit item
+ * @returns {number} whole gold, 0 or more
+ */
+export const letterGoldOf = (letter) => whole(letter?.value);
 /** EMPIRE-ACCOUNT (2026-10-01, Mac: "2" - online, every region one Empire-wide account): A REALM CHARACTER KEEPS ONE
  *  BANK ACCOUNT, the Empire's, at Daggerfall's index (systems/banking.js EMPIRE_ACCOUNT_REGION, pinned equal - the
  *  Worker does not bundle banking.js). Whatever region a wallet names, its gold is that account's. */
@@ -67,7 +75,7 @@ export function payableOf(/** @type {any} */ save, /** @type {unknown} */ region
   const coins = whole(save?.goldPieces);
   const letters = (Array.isArray(save?.items) ? save.items : [])
     .filter((it) => it?.templateIndex === REALM_LETTER_TEMPLATE)
-    .reduce((s, it) => s + whole(it.value), 0);
+    .reduce((sum, letter) => sum + letterGoldOf(letter), 0);
   const bank = accountsOfSave(save, region).reduce((s, a) => s + Math.max(0, Number(a.accountGold) || 0), 0);
   return coins + letters + bank;
 }
@@ -89,15 +97,16 @@ export function payFromSave(save, amount, region = null) {
   let owed = amount;
   const items = Array.isArray(save.items) ? save.items : [];
   for (;;) {
-    const loc = items.find((it) => it?.templateIndex === REALM_LETTER_TEMPLATE);
-    if (!loc) break;
-    if (owed < (loc.value ?? 0)) {
-      loc.value -= owed;
+    const letter = items.find((it) => it?.templateIndex === REALM_LETTER_TEMPLATE);
+    if (!letter) break;
+    const letterGold = letterGoldOf(letter);
+    if (owed < letterGold) {
+      letter.value = letterGold - owed;
       owed = 0;
       break;
     }
-    owed -= loc.value ?? 0;
-    items.splice(items.indexOf(loc), 1);
+    owed -= letterGold;
+    items.splice(items.indexOf(letter), 1);
   }
   if (owed > 0) {
     if (owed <= purse) {
