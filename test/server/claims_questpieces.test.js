@@ -67,8 +67,11 @@ test('quest pieces, an honest page under claims on: packed before the giant is s
   const asked = H.ws.all('packed').length;
   await killed(GIANT);
   assert.equal(inSave(r.uid), 1);
-  const told = H.ws.last('own');
-  assert.ok(changeValid(told), 'a change the page places');
+  // a kill may drop sheet music on the home's own dice, told after the quest's change: read the change with the piece
+  const told = H.ws
+    .all('own')
+    .findLast((/** @type {any} */ frame) => (frame.a ?? []).some((/** @type {any} */ it) => it?.uid === r.uid));
+  assert.ok(told && changeValid(told), 'a change the page places');
   assert.deepEqual(told.a.map((/** @type {any} */ it) => it.uid), [r.uid]);
   // the page places it over its own copy, and one it lost to a reload comes back
   assert.equal(piecesLaidIn(page, told), 1);

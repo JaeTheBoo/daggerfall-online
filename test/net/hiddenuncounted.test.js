@@ -48,7 +48,8 @@ async function world(fn) {
           const sclose = rws.close.bind(rws);
           rws.close = (code, reason) => { sclose(code, reason); pending.push(() => { if (this.readyState !== 3) { this.readyState = 3; this.onclose?.({ code, reason }); } }); };
           this.rws = rws;
-          pending.push(() => { if (this.readyState === 0) { this.readyState = 1; this.onopen?.(); } });
+          // the open's token is signed by real crypto, off the fake clock: settle waits for it, not a count of turns
+          pending.push(() => { if (this.readyState === 0) { this.readyState = 1; return this.onopen?.(); } });
         }
         send(s) { if (this.readyState !== 1) throw new Error('not open'); const { r, rws } = this; pending.push(() => r.room.webSocketMessage(rws, s)); }
         close(code = 1000, reason = '') {
