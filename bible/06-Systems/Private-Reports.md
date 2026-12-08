@@ -44,7 +44,7 @@ device's report. Context is kept in its shape only (update number, build hash, `
 
 ## Rules
 
-- Readers are `REPORT_READER_HANDLES` in `server-account/wrangler.toml`, read at every call
+- Readers are `REPORT_READER_HANDLES`, set in the box's secrets file and read at every call
   (`server-account/src/reports.js` `isReportReader`). Being a developer or moderator gives no access; every extra
   reader is one more person who could use an exploit before it is fixed. An empty list is valid. Where Discord
   signs players in, the list grants nothing and Discord's admin role reads them.

@@ -73,11 +73,8 @@ export const stackPorts = (/** @type {number} */ base) => ({
  */
 export function localToml(toml, at) {
   const text = toml
-    .replace(
-      /https:\/\/(?:daggerfall-accounts\.mackcothran\.workers\.dev|beta-accounts\.daggerfalljs\.dev)/g,
-      at.accounts,
-    )
-    .replace(/https:\/\/(?:daggerfall-online\.mackcothran\.workers\.dev|beta-relay\.daggerfalljs\.dev)/g, at.relay)
+    .replace(/https:\/\/(?:beta-)?accounts\.daggerfalljs\.dev/g, at.accounts)
+    .replace(/https:\/\/(?:beta-)?relay\.daggerfalljs\.dev/g, at.relay)
     .replace(/wss:\/\/beta-gs\.daggerfalljs\.dev/g, 'ws://127.0.0.1:1');
   const left = text.split('\n').filter((l) => !/^\s*#/.test(l) && /workers\.dev|daggerfalljs\.dev/.test(l)).length;
   return { text, left };

@@ -23,16 +23,17 @@ import {
   TURNING_MARK_M, TURNING_RGB, FIRST_RGB, FIRST_BLAZE, FIRST_SHADE, FIRST_RAY, turningDialAngle, firstDialAngle,
 } from '../../src/render/auraRing.js';
 import { glslFunctions } from '../glsl.mjs';
+import { configWithNameLists } from '../nameLists.mjs';
 
 const { subtle } = webcrypto;
 const TAU = Math.PI * 2;
 const AFTER = 1_900_000_000;
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const row = (handle, over = {}) => ({ handle, created_at: AFTER, registered_at: AFTER, ...over });
-const env = { HOURS_FIRST_HANDLES: ' Duck , ArtemisGodfrey,terra ' };
+const env = { HOURS_FIRST_HANDLES: ' Nibb , LorcanMeath,wynn ' };
 
 /** The thirteen, as the first clear's claims named them (Abyss Dungeon clears, run 1, slot 1). */
-const FIRST_CLEAR = ['aether', 'ArtemisGodfrey', 'CycleD0se', 'Duck', 'Kobakk', 'MackyWackyDeeJew', 'mayaamano', 'Nirnroot', 'ofrizz', 'rosalina', 'ShikiX3', 'Temegast', 'Terra'];
+const FIRST_CLEAR = ['kaelith', 'LorcanMeath', 'MorrowD0n', 'Nibb', 'Orrin', 'PellwickTharn', 'quessa', 'Rookwell', 'sorrel', 'tamsin', 'UlricX3', 'Varrow', 'Wynn'];
 
 test('HOURS-FIRST the vocabulary: the title and the aura join the closed lists last; "Hour\'s First" and "The First Hour" in words; the title drawn rose gold into pearl into the dawn\'s white, edged in black, its one colour the rose gold and no other title\'s; the aura\'s button in its paint; no glyph (mutants: another title\'s paint; the gradient\'s order; the colour the Hourbreaker\'s)', () => {
   assert.deepEqual(TITLES.slice(-72, -65) /* PIN MOVED (BLOOD-OF-COLDHARBOUR): Blood of Coldharbour joined the list last */ /* PIN MOVED (AURUM): Season One's pass titles six to three - "No overbundence of titles" */ /* PIN MOVED (STOREFRONT): the shop's three name visuals and the Battle Pass's six joined the list last */ /* PIN MOVED (WYRM-RIDER): the four dragon riders' titles joined the list last */ /* PIN MOVED (SHOP): Genesis joined the list last */ /* PIN MOVED (HUNTERS-MARK): the Marks of Mastery's sixteen joined the list last */ /* PIN MOVED (NIRNROOT-SAGE): the Nirnroot Sage joined the list last */ /* PIN MOVED (KETCH): the Skyfarer joined the list last */ /* PIN MOVED (WITCH1): Witchwarden and Hearthkeeper joined the list last */ /* PIN MOVED (STAR8): the Starwarden joined the list after the questlines' five, before the festival's two */, ['hoursfirst', 'iliacchampion', 'chaptermaster', 'chapterofficer', 'formermaster', 'highmaster', 'seasonmaster']);   // PIN MOVED (QL12): the questlines' five joined the list last, after the WikiMaid; PIN MOVED (KG6): The King's Gambit's Grandmaster after it, last; PIN MOVED (LAMP-KEEPER II): I Love Lamp joined the list last, after them; PIN MOVED (CARDS10, at the merge of main): Iliac Champion joined the list after it; PIN MOVED (CHAP4c): the Chapters' three after them - their relay after CARDS10's world182; PIN MOVED (CHAP6e): and their two more; PIN MOVED (EG-E2, the merges of main): the Spire's thirteen after the Coilbreaker; PIN MOVED (WIKIMAID): the WikiMaid joined the list last
@@ -54,8 +55,8 @@ test('HOURS-FIRST the vocabulary: the title and the aura join the closed lists l
 });
 
 test('HOURS-FIRST held by name: a handle in HOURS_FIRST_HANDLES holds the title and the aura, in any case; a guest - no handle - never; off the list, neither, on the next read; worn only while held; signed into the token and kept by the wire (mutants: the list not case-folded; a guest by its generated name; the aura without the title\'s list)', async () => {
-  assert.deepEqual([...hoursFirstHandles(env)].sort(), ['artemisgodfrey', 'duck', 'terra']);
-  const duck = row('Duck'), terra = row('TERRA'), other = row('Kobakk'), guest = { handle: null, guest_name: 'Duck', created_at: AFTER };
+  assert.deepEqual([...hoursFirstHandles(env)].sort(), ['lorcanmeath', 'nibb', 'wynn']);
+  const duck = row('Nibb'), terra = row('WYNN'), other = row('Orrin'), guest = { handle: null, guest_name: 'Nibb', created_at: AFTER };
   assert.deepEqual([isHoursFirst(duck, env), isHoursFirst(terra, env), isHoursFirst(other, env), isHoursFirst(guest, env)], [true, true, false, false]);
   assert.ok(titlesHeld(duck, env).includes('hoursfirst'));
   assert.ok(aurasHeld(duck, env).includes('firsthour'));
@@ -72,19 +73,21 @@ test('HOURS-FIRST held by name: a handle in HOURS_FIRST_HANDLES holds the title 
   const w = wardrobeOf(wearing, env, AFTER);
   assert.deepEqual([w.titles.includes('hoursfirst'), w.title, w.auras.includes('firsthour'), w.aura], [true, 'hoursfirst', true, 'firsthour'], 'the account card\'s answer');
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
-  const tok = await mintToken({ s: 'acct-duck', n: 'Duck', k: 'linked', t: 'hoursfirst', au: 'firsthour' }, kp.privateKey, { subtle, nowS: AFTER });
+  const tok = await mintToken({ s: 'acct-duck', n: 'Nibb', k: 'linked', t: 'hoursfirst', au: 'firsthour' }, kp.privateKey, { subtle, nowS: AFTER });
   const got = await verifyToken(tok, kp.publicKey, { subtle, nowS: AFTER });
   assert.deepEqual([got.claims.t, got.claims.au], ['hoursfirst', 'firsthour'], 'signed into the token');
   assert.equal(readAura({ au: 'firsthour' }), 'firsthour', 'the wire keeps it');
 });
 
-test('HOURS-FIRST the config: HOURS_FIRST_HANDLES in wrangler.toml names the thirteen the first clear\'s claims named, and no one else (mutants: a name dropped; a name added)', () => {
+test('HOURS-FIRST the config: HOURS_FIRST_HANDLES is a var in wrangler.toml, blank there as every name list is, and a list of the thirteen reads as the thirteen', () => {
   const m = /^HOURS_FIRST_HANDLES = "([^"]*)"$/m.exec(src('server-account/wrangler.toml'));
   assert.ok(m, 'a var beside the founders\'');
-  assert.deepEqual(m[1].split(','), FIRST_CLEAR);
-  const listed = hoursFirstHandles({ HOURS_FIRST_HANDLES: m[1] });
+  assert.equal(m[1], '', 'the names live in the box\'s secrets file');
+  const filled = /^HOURS_FIRST_HANDLES = "([^"]*)"$/m.exec(configWithNameLists(src('server-account/wrangler.toml')))[1];
+  assert.deepEqual(filled.split(','), FIRST_CLEAR);
+  const listed = hoursFirstHandles({ HOURS_FIRST_HANDLES: filled });
   assert.equal(listed.size, 13);
-  for (const h of FIRST_CLEAR) assert.ok(isHoursFirst(row(h), { HOURS_FIRST_HANDLES: m[1] }), h);
+  for (const h of FIRST_CLEAR) assert.ok(isHoursFirst(row(h), { HOURS_FIRST_HANDLES: filled }), h);
 });
 
 // ── the look ──────────────────────────────────────────────────────────

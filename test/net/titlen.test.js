@@ -1,9 +1,9 @@
 // TITLE-N — THE DUNGEON MASTER AND THE PATREON TIERS (2026-09-24).
 //
 // Mac: "Add 4 new titles/glyphs. Dungeon Master is an orange title with its own glyph. This title allows the user to
-// use the /dm to message chat with orange text (similar to /red). This goes strictly to the account SquidKamer.
+// use the /dm to message chat with orange text (similar to /red). This goes strictly to the account ZephyrKane.
 // Disciple, Apostle, Hierophant are new patreon titles. These also recieve their own unique glyphs. The account
-// Dutchess will recieve the Disciple title/glyph."
+// Aldermoss will recieve the Disciple title/glyph."
 //
 // Each grant is a handle list in the account service's config (the developers' law), each title carries its own
 // glyph, and /dm is RED1's law one glyph over: the relay alone decides, off the `dm` glyph in the signed token.
@@ -21,6 +21,7 @@ import { HOST_COMMANDS, parseChatLine } from '../../src/net/chatCommands.js';
 import { ChatLog } from '../../src/net/chat.js';
 import { OnlineSession } from '../../src/net/online.js';
 import { CHAT_CSS } from '../../src/ui/chatPanel.js';
+import { configWithNameLists, listInConfig } from '../nameLists.mjs';
 
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const ofType = (ws, t) => ws.sent.filter((m) => m.t === t);
@@ -63,26 +64,24 @@ test('TITLE-R founder: no account registered after the cutoff can obtain Founder
   assert.equal(titleWorn(old, {}), 'founder', 'and still worn');
 });
 
-test('TITLE-N grants: the Dungeon Master is SquidKamer\'s alone and Disciple is Dutchess\'s, each from its handle list, case-folded; each held title brings its glyph; a guest and anyone else hold none, and cannot wear one (mutants: the lists crossed; a guest granted; the glyph without the title)', () => {
-  const toml = rd('server-account/wrangler.toml');
-  const v = (k) => new RegExp(`^${k} = "([^"]*)"$`, 'm').exec(toml)?.[1];
-  assert.equal(v('DUNGEON_MASTER_HANDLES'), 'SquidKamer', 'Mac: "This goes strictly to the account SquidKamer"');
-  assert.equal(v('DISCIPLE_HANDLES'), 'Dutchess,Satranath,Skibbster,Flylighter,valenvalarys', 'Mac: "The account Dutchess will recieve the Disciple title/glyph", then "Satranath please add this account as a disciple also", then "Skibbster needs to be a disciple ingame", then "Grant Flylighter the disciple title/glyph", then "Add valenvalarys as a disciple ingame"');
-  assert.deepEqual(titlesHeld({ handle: 'flylighter', created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }), ['disciple'], 'Flylighter: the Disciple title, case-folded');
-  assert.deepEqual(glyphsOf({ handle: 'FLYLIGHTER', created_at: 0 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }, 10 ** 10), ['disciple'], 'and its glyph');
-  // 2026-09-29, Mac: "Add valenvalarys as a disciple ingame" - the fifth, the same list and the same law
-  assert.deepEqual(titlesHeld({ handle: 'Valenvalarys', created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }), ['disciple'], 'valenvalarys: the Disciple title, case-folded');
-  assert.deepEqual(glyphsOf({ handle: 'VALENVALARYS', created_at: 0 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }, 10 ** 10), ['disciple'], 'and its glyph');
-  assert.equal(equipRefusal('disciple', { handle: 'valenvalarys', created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }), null, 'theirs to wear');
-  // Mac (2026-09-25): "Add the Shadow Fang account as an Apostle ingame title/glyph"; then (2026-09-26): "the Shadow Fang account gets a brand
-  // new title/glyph. Remove them from Apostle" - Shadow Fang is theirs now (test/ui/shadowfang.test.js), and the Apostle
-  // list is empty again
-  assert.equal(v('APOSTLE_HANDLES'), '', 'the Shadow Fang account is no longer an Apostle');
-  assert.deepEqual(titlesHeld({ handle: 'sirmcmobdon', created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { APOSTLE_HANDLES: v('APOSTLE_HANDLES') }), [], 'SirMcMobdon holds no Apostle title');
-  assert.deepEqual(glyphsOf({ handle: 'SirMcMobdon', created_at: 0 }, { APOSTLE_HANDLES: v('APOSTLE_HANDLES') }, 10 ** 10), [], 'and no Apostle glyph');
-  assert.equal(v('DEVELOPER_HANDLES'), 'Lattymoy,LostMyLeg,Tabby,RookieG,Roderic,SirMcMobdon,kpblca_1', 'DEV2, Mac: "Give trashBattery, LostMyLeg the developer title/glyph"; DEV3: "grant Tabby the developer title/glyph"; DEV4; STAFF-PANEL1: SirMcMobdon and kpblca_1 added');
-  // DEV6 (2026-10-16): Roderic in every case - the title, the glyph, the wings and the moderating, as every developer's
-  for (const h of ['LOSTMYLEG', 'tabby', 'RookieG', 'rookieg', 'ROOKIEG', 'roderic', 'Roderic', 'RODERIC']) {
+test('TITLE-N grants: the Dungeon Master and the Disciples each from their handle list, case-folded; each held title brings its glyph; a guest and anyone else hold none, and cannot wear one (mutants: the lists crossed; a guest granted; the glyph without the title)', () => {
+  const repoToml = rd('server-account/wrangler.toml');
+  for (const list of ['DUNGEON_MASTER_HANDLES', 'DISCIPLE_HANDLES', 'APOSTLE_HANDLES', 'DEVELOPER_HANDLES', 'MODERATOR_HANDLES', 'HIEROPHANT_HANDLES']) {
+    assert.equal(listInConfig(repoToml, list), '', `${list}: declared and blank, as the box's secrets file names the holders`);
+  }
+  const toml = configWithNameLists(repoToml);
+  const v = (k) => listInConfig(toml, k);
+  assert.deepEqual(titlesHeld({ handle: 'dawnfletch', created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }), ['disciple'], 'Dawnfletch: the Disciple title, case-folded');
+  assert.deepEqual(glyphsOf({ handle: 'DAWNFLETCH', created_at: 0 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }, 10 ** 10), ['disciple'], 'and its glyph');
+  // the fifth, the same list and the same law
+  assert.deepEqual(titlesHeld({ handle: 'embervale', created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }), ['disciple'], 'embervale: the Disciple title, case-folded');
+  assert.deepEqual(glyphsOf({ handle: 'EMBERVALE', created_at: 0 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }, 10 ** 10), ['disciple'], 'and its glyph');
+  assert.equal(equipRefusal('disciple', { handle: 'embervale', created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { DISCIPLE_HANDLES: v('DISCIPLE_HANDLES') }), null, 'theirs to wear');
+  // a list left blank grants nobody
+  assert.deepEqual(titlesHeld({ handle: 'fenrick', created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { APOSTLE_HANDLES: v('APOSTLE_HANDLES') }), [], 'Fenrick holds no Apostle title');
+  assert.deepEqual(glyphsOf({ handle: 'Fenrick', created_at: 0 }, { APOSTLE_HANDLES: v('APOSTLE_HANDLES') }, 10 ** 10), [], 'and no Apostle glyph');
+  // a developer in every case: the title, the glyph, the wings and the moderating
+  for (const h of ['BRINDLE', 'corvane', 'Dunmere', 'dunmere', 'DUNMERE', 'elsworth', 'Elsworth', 'ELSWORTH']) {
     const dev = { handle: h, created_at: 1_800_000_000, registered_at: 1_900_000_000 };   // FOUNDER3: first played after the cutoff too, so no Founder
     const denv = { DEVELOPER_HANDLES: v('DEVELOPER_HANDLES') };
     assert.deepEqual(titlesHeld(dev, denv).slice(0, 1), ['developer'], `${h}: the Developer title, case-folded`);   // ADMIN-ALL (PIN MOVED): an Admin holds every cosmetic after these (test/server/admin_all.test.js) - the head is what is earned
@@ -90,13 +89,13 @@ test('TITLE-N grants: the Dungeon Master is SquidKamer\'s alone and Disciple is 
     assert.ok(aurasHeld(dev, denv).includes('seraphwings'), `${h}: the Seraph Wings`);
     assert.equal(canModerate(dev, denv), true, `${h}: /mute`);
   }
-  // DEV6: a near name of Roderic's is no developer either
-  for (const h of ['Roderick', 'Roderi', 'Roderic_', 'Rod']) {
+  // a near name of a developer's is no developer
+  for (const h of ['Elsworthy', 'Elswort', 'Elsworth_', 'Els']) {
     assert.deepEqual(titlesHeld({ handle: h, created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { DEVELOPER_HANDLES: v('DEVELOPER_HANDLES') }), [], `${h}: not a developer`);
   }
-  // DEV5 (2026-10-16, Mac: "Remove trashBattery ingame as a dev"): off the list in any case, and the whole set with it -
-  // the title, the glyph, the wings, the moderating; and the title and wings a row still stores are no longer worn
-  for (const h of ['trashBattery', 'trashbattery', 'TRASHBATTERY']) {
+  // a handle off the list loses the whole set in any case: the title, the glyph, the wings, the moderating; and the
+  // title and wings a row still stores are no longer worn
+  for (const h of ['Thornbury', 'thornbury', 'THORNBURY']) {
     const was = { handle: h, created_at: 1_800_000_000, registered_at: 1_900_000_000, title: 'developer', aura: 'seraphwings' };
     const denv = { DEVELOPER_HANDLES: v('DEVELOPER_HANDLES') };
     assert.deepEqual(titlesHeld(was, denv), [], `${h}: no Developer title`);
@@ -106,18 +105,16 @@ test('TITLE-N grants: the Dungeon Master is SquidKamer\'s alone and Disciple is 
     assert.equal(titleWorn(was, denv), undefined, `${h}: the stored title is not worn`);
     assert.equal(auraWorn(was, denv), undefined, `${h}: nor the stored wings`);
   }
-  // DEV4: the handle whole - "RookieG(Dev)" (a handle may carry brackets) is another account, and a near name is no
+  // the handle whole: "Dunmere(Dev)" (a handle may carry brackets) is another account, and a near name is no
   // developer either: none of them holds its rights
-  for (const h of ['RookieG(Dev)', 'RookieGDev', 'Rookie', 'RookieGG', 'RookieG_']) {
+  for (const h of ['Dunmere(Dev)', 'DunmereDev', 'Dunmer', 'Dunmeree', 'Dunmere_']) {
     assert.deepEqual(titlesHeld({ handle: h, created_at: 1_800_000_000, registered_at: 1_900_000_000 }, { DEVELOPER_HANDLES: v('DEVELOPER_HANDLES') }), [], `${h}: not a developer`);
   }
-  // MOD2 (2026-10-02, Mac: "give tabbyvish the moderator title/glyph for ingame"): the moderator list, case-folded
-  assert.equal(v('MODERATOR_HANDLES'), 'Asynian,tabbyvish,Starempire42', 'MOD1: Asynian; MOD2: tabbyvish; MOD3 (Mac: "Also add Starempire42 as a moderator"): Starempire42');
-  for (const h of ['asynian', 'TabbyVish', 'starempire42']) {
+  // the moderator list, case-folded
+  for (const h of ['halloway', 'ivelle', 'jestor42']) {
     const mod = { handle: h, created_at: 1_800_000_000, registered_at: 1_900_000_000 };
     assert.deepEqual(glyphsOf(mod, { MODERATOR_HANDLES: v('MODERATOR_HANDLES') }, 1_900_000_000), ['mod'], `${h}: the mod shield`);
   }
-  assert.equal(v('HIEROPHANT_HANDLES'), '', 'nobody yet');
   // AUDIT B8 (SHADOW-FANG): the whole list, not a prefix of it - and every list's title and glyph IN the token's closed
   // vocabulary: one outside it makes mintToken throw, and /v1/auth/token a 500 for every handle on that list
   assert.deepEqual(Object.keys(TIER_LISTS), [...NEW_TITLES, 'shadowfang', 'penitent', 'herald', 'aegis', 'primarch', 'crystalfist', 'wikimaid', 'nirnrootsage', 'coldharbour', 'worldturtle'], 'TITLE-N\'s four, then SHADOW-FANG\'s, then PENITENT\'s, then HERALD\'s, then AEGIS\'s, then PRIMARCH\'s, then CRYSTAL-FIST\'s, then WIKIMAID\'s, then NIRNROOT-SAGE\'s, then BLOOD-OF-COLDHARBOUR\'s (PIN MOVED)');
@@ -127,29 +124,29 @@ test('TITLE-N grants: the Dungeon Master is SquidKamer\'s alone and Disciple is 
   const env = { DUNGEON_MASTER_HANDLES: v('DUNGEON_MASTER_HANDLES'), DISCIPLE_HANDLES: v('DISCIPLE_HANDLES'), APOSTLE_HANDLES: 'Paul', HIEROPHANT_HANDLES: 'Pope, Other' };
   const nowS = 1_900_000_000;
   const row = (handle) => ({ handle, created_at: 1_800_000_000, registered_at: 1_900_000_000 });   // FOUNDER3: first played after the cutoff too, so no Founder
-  assert.deepEqual(titlesHeld(row('squidkamer'), env), ['dungeonmaster'], 'the handle is case-folded');
-  assert.deepEqual(glyphsOf(row('SquidKamer'), env, nowS), ['dm']);
-  assert.deepEqual(titlesHeld(row('Dutchess'), env), ['disciple']);
-  assert.deepEqual(glyphsOf(row('Dutchess'), env, nowS), ['disciple']);
-  assert.deepEqual(titlesHeld(row('Satranath'), env), ['disciple'], 'the second Disciple, off the same list');
-  assert.deepEqual(titlesHeld(row('skibbster'), env), ['disciple'], 'the third, case-folded like the rest - Mac: "Skibbster needs to be a disciple ingame"');
-  assert.deepEqual(glyphsOf(row('satranath'), env, nowS), ['disciple']);
+  assert.deepEqual(titlesHeld(row('zephyrkane'), env), ['dungeonmaster'], 'the handle is case-folded');
+  assert.deepEqual(glyphsOf(row('ZephyrKane'), env, nowS), ['dm']);
+  assert.deepEqual(titlesHeld(row('Aldermoss'), env), ['disciple']);
+  assert.deepEqual(glyphsOf(row('Aldermoss'), env, nowS), ['disciple']);
+  assert.deepEqual(titlesHeld(row('Brackwater'), env), ['disciple'], 'the second Disciple, off the same list');
+  assert.deepEqual(titlesHeld(row('cindertop'), env), ['disciple'], 'the third, case-folded like the rest');
+  assert.deepEqual(glyphsOf(row('brackwater'), env, nowS), ['disciple']);
   assert.deepEqual(titlesHeld(row('Paul'), env), ['apostle']);
   assert.deepEqual(glyphsOf(row('pope'), env, nowS), ['hierophant']);
   assert.deepEqual(titlesHeld(row('Stranger'), env), []);
   assert.deepEqual(glyphsOf(row('Stranger'), env, nowS), []);
   assert.deepEqual(titlesHeld({ handle: null, created_at: 0 }, env), [], 'a guest holds none');
-  assert.equal(equipRefusal('dungeonmaster', row('Dutchess'), env), 'not-held');
-  assert.equal(equipRefusal('dungeonmaster', row('SquidKamer'), env), null);
-  assert.equal(equipRefusal('disciple', row('Dutchess'), env), null);
-  assert.deepEqual(titlesHeld(row('SquidKamer'), {}), [], 'an empty config grants nothing');
+  assert.equal(equipRefusal('dungeonmaster', row('Aldermoss'), env), 'not-held');
+  assert.equal(equipRefusal('dungeonmaster', row('ZephyrKane'), env), null);
+  assert.equal(equipRefusal('disciple', row('Aldermoss'), env), null);
+  assert.deepEqual(titlesHeld(row('ZephyrKane'), {}), [], 'an empty config grants nothing');
 });
 
 test('TITLE-N token: a token may carry a new title and its glyph, and a new glyph beside the old ones - the vocabulary is still closed', async () => {
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pub = await importPublicKeyB64(Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url'), { subtle });
   const nowS = 1_760_000_000;
-  const tok = await mintToken({ s: 'acct-1', n: 'SquidKamer', k: 'linked', t: 'dungeonmaster', g: ['sprout', 'dm'] }, kp.privateKey, { subtle, nowS });
+  const tok = await mintToken({ s: 'acct-1', n: 'ZephyrKane', k: 'linked', t: 'dungeonmaster', g: ['sprout', 'dm'] }, kp.privateKey, { subtle, nowS });
   const r = await verifyToken(tok, pub, { subtle, nowS });
   assert.ok(r.ok, r.why);
   assert.equal(r.claims.t, 'dungeonmaster');
@@ -217,7 +214,7 @@ test('TITLE-N session: /dm goes only to a relay that carries it (world104) as {t
   assert.equal(DM_RELAY_MIN, 104);
   assert.equal(relaySupportsDm('world103'), false, 'an older relay closes the socket on the frame');
   assert.equal(relaySupportsDm(RELAY_VERSION), true, 'this relay carries it');
-  const s = new OnlineSession({ url: 'wss://example.test', name: 'SquidKamer', id: 'peer-0001', secret: 'x'.repeat(32), presence: false });
+  const s = new OnlineSession({ url: 'wss://example.test', name: 'ZephyrKane', id: 'peer-0001', secret: 'x'.repeat(32), presence: false });
   const out = [];
   s._send = (f) => { out.push(f); return true; };
   assert.equal(s.sendDm('The door groans open.'), false, 'not before the welcome says the relay carries it');

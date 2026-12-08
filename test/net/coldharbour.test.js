@@ -1,11 +1,9 @@
-// BLOOD-OF-COLDHARBOUR — TRAKEL'S OWN: BLOOD OF COLDHARBOUR, ITS ROSE, AND THE VAMPIRIC HAZE (2026-10-30).
+// BLOOD-OF-COLDHARBOUR — ONE PLAYER'S OWN: BLOOD OF COLDHARBOUR, ITS ROSE, AND THE VAMPIRIC HAZE.
 //
-// For Trakel, a $200 patron (the owner: "All $200 patrons ingame have custom stuff"). Trakel's own words: the title
-// "Blood of Coldharbour", "I really like violet and crimson as colors, especially when blended together", a rose glyph
-// after their reference, and "a dark violet, smokey haze that drifts around the sprite with more pronounced particles of
-// crimson like blood that bubble up from the ground and drift off into daedric runes". The handle list grants all three
-// together (TIER_LISTS, TIER_GLYPH and TIER_AURA); the aura is Sage's Smoke's way in Coldharbour's colours - its shader
-// RUN here. tools/mutants/coldharbour.json.
+// The title "Blood of Coldharbour" in violet and crimson blended, a rose glyph, and a dark violet haze round the sprite
+// with crimson drops of blood that bubble up from the ground and drift off into Daedric runes. The handle list grants all
+// three together (TIER_LISTS, TIER_GLYPH and TIER_AURA); the aura is Sage's Smoke's way in Coldharbour's colours - its
+// shader RUN here. tools/mutants/coldharbour.json.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,10 +26,11 @@ import {
   HAZE_EMBER_H, HAZE_EMBER_M, HAZE_RUNE_AT, HAZE_CARDS, HAZE_NEAR, HAZE_RGB, hazeRatesWhole, hazePuff, hazeEmber, hazeCardsInto,
 } from '../../src/render/auraRing.js';
 import { glslFunctions, GlslDiscard } from '../glsl.mjs';
+import { configWithNameLists, listInConfig } from '../nameLists.mjs';
 
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const { subtle } = webcrypto;
-const toml = rd('server-account/wrangler.toml');
+const toml = configWithNameLists(rd('server-account/wrangler.toml'));
 const v = (k) => new RegExp(`^${k} = "([^"]*)"$`, 'm').exec(toml)?.[1];
 /** The Worker's config as it reads it: every handle list. */
 const ENV = Object.fromEntries([...toml.matchAll(/^([A-Z_]+_HANDLES) = "([^"]*)"$/gm)].map((m) => [m[1], m[2]]));
@@ -47,7 +46,7 @@ test('BLOOD-OF-COLDHARBOUR vocabulary: the title, the glyph and the aura each jo
   assert.equal(TITLES.at(-11), 'coldharbour');
   assert.equal(GLYPHS.at(-9), 'coldharbour');
   assert.equal(AURAS.at(-4), 'vampirichaze');
-  assert.equal(TITLE_TEXT.coldharbour, 'Blood of Coldharbour', 'Trakel\'s own word for it');
+  assert.equal(TITLE_TEXT.coldharbour, 'Blood of Coldharbour', 'kestrin\'s own word for it');
   assert.equal(AURA_TEXT.vampirichaze, 'Vampiric Haze');
   assert.equal(GLYPH_LABEL.coldharbour, 'Blood of Coldharbour', 'named on the account card');
   assert.deepEqual(TITLE_GRADIENT.coldharbour, [COLD_CRIMSON, COLD_MAGENTA, COLD_LAVENDER], '"Blood" in the crimson, "Coldharbour" into the violet');
@@ -81,7 +80,7 @@ const insideOf = (edges, [x, y]) => edges.reduce((n, [ax, ay, bx, by]) => n + ((
 const CENTRE = [8, 7.3];
 const at = (r, deg) => [CENTRE[0] + r * Math.sin((deg * Math.PI) / 180), CENTRE[1] - r * Math.cos((deg * Math.PI) / 180)];
 
-test('BLOOD-OF-COLDHARBOUR the rose (Trakel\'s reference): a ring of thorns - its band filled, its middle open, hooked thorns out from it but none at its foot; five details in order, each inside the box - the violet outer petals, five round lobes inside the ring; the crimson inner petals, five points between them; the heart in the blood; its spiral in the rose; the drop in the crimson, hanging from the ring\'s foot (mutants: the ring\'s inside not wound back, a detail out of order, the drop lost)', () => {
+test('BLOOD-OF-COLDHARBOUR the rose (kestrin\'s reference): a ring of thorns - its band filled, its middle open, hooked thorns out from it but none at its foot; five details in order, each inside the box - the violet outer petals, five round lobes inside the ring; the crimson inner petals, five points between them; the heart in the blood; its spiral in the rose; the drop in the crimson, hanging from the ring\'s foot (mutants: the ring\'s inside not wound back, a detail out of order, the drop lost)', () => {
   const ring = glyphEdges(GLYPH_PATH.coldharbour);
   for (const fig of figuresOf(GLYPH_PATH.coldharbour)) for (const [x, y] of fig) assert.ok(x >= 0 && x <= 16 && y >= 0 && y <= 16, `inside the box: ${x},${y}`);
   assert.equal(figuresOf(GLYPH_PATH.coldharbour).length, 2, 'the ring\'s two edges');
@@ -111,12 +110,12 @@ test('BLOOD-OF-COLDHARBOUR the rose (Trakel\'s reference): a ring of thorns - it
 
 // ── THE GRANT ───────────────────────────────────────────────────────
 
-test('BLOOD-OF-COLDHARBOUR grant: COLDHARBOUR_HANDLES names trakel, and the list grants the title, its glyph AND the Vampiric Haze together, case-folded; worn while held, read off the config alone; off the list all three go; a guest, every other list\'s holder and a near name hold none; no staff command rides it (mutants: the handle, the list\'s key, the glyph\'s word, the aura\'s grant)', () => {
-  assert.equal(v('COLDHARBOUR_HANDLES'), 'trakel', 'for the in-game account trakel');
+test('BLOOD-OF-COLDHARBOUR grant: COLDHARBOUR_HANDLES names kestrin, and the list grants the title, its glyph AND the Vampiric Haze together, case-folded; worn while held, read off the config alone; off the list all three go; a guest, every other list\'s holder and a near name hold none; no staff command rides it (mutants: the handle, the list\'s key, the glyph\'s word, the aura\'s grant)', () => {
+  assert.equal(listInConfig(rd('server-account/wrangler.toml'), 'COLDHARBOUR_HANDLES'), '', 'declared and blank, as the box\'s secrets file names the holder');
   assert.equal(TIER_LISTS.coldharbour, 'COLDHARBOUR_HANDLES');
   assert.equal(TIER_GLYPH.coldharbour, 'coldharbour');
   assert.equal(TIER_AURA.coldharbour, 'vampirichaze');
-  for (const h of ['trakel', 'Trakel', 'TRAKEL']) {
+  for (const h of ['kestrin', 'kestrin', 'KESTRIN']) {
     const p = row(h);
     assert.deepEqual(titlesHeld(p, ENV), ['coldharbour'], `${h}: by name, case-folded`);
     assert.deepEqual(glyphsOf(p, ENV, LATER), ['coldharbour'], 'and its glyph');
@@ -124,7 +123,7 @@ test('BLOOD-OF-COLDHARBOUR grant: COLDHARBOUR_HANDLES names trakel, and the list
     assert.equal(equipRefusal('coldharbour', p, ENV), null);
     assert.equal(auraRefusal('vampirichaze', p, ENV), null);
   }
-  const tk = row('trakel', { title: 'coldharbour', aura: 'vampirichaze' });
+  const tk = row('kestrin', { title: 'coldharbour', aura: 'vampirichaze' });
   assert.equal(titleWorn(tk, ENV), 'coldharbour');
   assert.equal(auraWorn(tk, ENV), 'vampirichaze');
   const w = wardrobeOf(tk, ENV, LATER);
@@ -133,16 +132,16 @@ test('BLOOD-OF-COLDHARBOUR grant: COLDHARBOUR_HANDLES names trakel, and the list
   assert.deepEqual([titlesHeld(tk, off), glyphsOf(tk, off, LATER), aurasHeld(tk, off)], [[], [], []], 'off the list, all three go');
   assert.equal(auraWorn(tk, off), undefined);
   assert.deepEqual(titlesHeld({ ...tk, handle: null }, ENV), [], 'a guest holds none');
-  for (const h of ['Blob-Marley', 'SylviaBun', 'Sureme', 'trakel2', 'Trake', 'tra kel']) {
+  for (const h of ['Jory-Quill', 'IvyThistle', 'Greyhallow', 'trakel2', 'Trake', 'tra kel']) {
     assert.ok(!titlesHeld(row(h), ENV).includes('coldharbour'), `${h} does not hold it`);
     assert.equal(auraRefusal('vampirichaze', row(h), ENV), 'not-held');
   }
   assert.equal(isStaff(['coldharbour']), false);
 });
 
-test('BLOOD-OF-COLDHARBOUR the service end to end: trakel registers, holds all three; wears the title and the haze; the token signs all three, and verifies', async () => {
-  const { call, registered, identityPublic } = await standService({ COLDHARBOUR_HANDLES: 'trakel' });
-  const me = await registered('trakel');
+test('BLOOD-OF-COLDHARBOUR the service end to end: kestrin registers, holds all three; wears the title and the haze; the token signs all three, and verifies', async () => {
+  const { call, registered, identityPublic } = await standService({ COLDHARBOUR_HANDLES: 'kestrin' });
+  const me = await registered('kestrin');
   assert.equal((await call('/v1/account/title', { title: 'coldharbour' }, me.secret)).status, 200);
   assert.equal((await call('/v1/account/aura', { aura: 'vampirichaze' }, me.secret)).status, 200);
   const r = await call('/v1/auth/token', {}, me.secret);
@@ -174,7 +173,7 @@ test('BLOOD-OF-COLDHARBOUR the haze\'s look: its own kind (20), premultiplied; i
   }, 'one family with the title and the rose');
 });
 
-test('BLOOD-OF-COLDHARBOUR the blood (Trakel: "particles of crimson like blood that bubble up from the ground and drift off into daedric runes"): each drop rises off the ground round the feet to past the crown, a rune of the script once past HAZE_RUNE_AT of its rise; the drops spread round the feet; one flight wraps whole with the clock; none before the haze kindles; the wisps drift about the body and climb (mutants: the drop not rising, the rune not the script\'s, the kindle unread)', () => {
+test('BLOOD-OF-COLDHARBOUR the blood (kestrin: "particles of crimson like blood that bubble up from the ground and drift off into daedric runes"): each drop rises off the ground round the feet to past the crown, a rune of the script once past HAZE_RUNE_AT of its rise; the drops spread round the feet; one flight wraps whole with the clock; none before the haze kindles; the wisps drift about the body and climb (mutants: the drop not rising, the rune not the script\'s, the kindle unread)', () => {
   const angles = new Set();
   for (let j = 0; j < HAZE_EMBERS; j++) {
     let lo = Infinity, hi = -Infinity;

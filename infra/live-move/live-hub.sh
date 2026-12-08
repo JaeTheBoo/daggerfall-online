@@ -6,6 +6,7 @@
 set -euo pipefail
 # shellcheck source=infra/live-move/live-common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/live-common.sh"
+[ -n "$LIVE_RELAY_ORIGIN" ] || fail "set LIVE_RELAY_ORIGIN: the origin of Cloudflare's relay, https://<name>.<account>.workers.dev"
 install -d -m 700 "$LIVE_HUB_DIRECTORY"
 rm -f "$LIVE_HUB_DIRECTORY/hub.done"
 node "$LIVE_MOVE_DIRECTORY/hubExport.mjs" "$LIVE_RELAY_ORIGIN" "$LIVE_HUB_DIRECTORY"

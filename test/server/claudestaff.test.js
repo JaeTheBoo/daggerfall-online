@@ -14,6 +14,7 @@ import { CLAUDE_ROUTES } from '../../server-account/src/staffClaude.js';
 import { orderWords, ORDER_KEYS_MAX } from '../../server-account/src/staffOrder.js';
 import { STAFF_ROUTES } from '../../server-account/src/service.js';
 import { MINUTE_JOBS, HOUR_JOBS } from '../../server-account/src/cron.js';
+import { listInConfig } from '../nameLists.mjs';
 
 const { subtle } = globalThis.crypto;
 const enc = new TextEncoder();
@@ -35,13 +36,13 @@ async function extensionKey() {
   return { pub, proof };
 }
 
-/** The Worker, the panel's members signed in (the Shadow Fang account an Admin, owner and on the order list; kpblca_1 an Admin on the
- *  order list; Asynian a Moderator) and three players, with Claude switched `claude`. */
+/** The Worker, the panel's members signed in (the Shadow Fang account an Admin, owner and on the order list; gorvin_1 an Admin on the
+ *  order list; Halloway a Moderator) and three players, with Claude switched `claude`. */
 async function stand(claude = 'on', extra = {}) {
   const leadKey = await extensionKey();
   const s = await standService({
-    DEVELOPER_HANDLES: 'Lattymoy,SirMcMobdon,kpblca_1,Claude', MODERATOR_HANDLES: 'Asynian', OWNER_HANDLES: 'Lattymoy,SirMcMobdon', OWNER_KEYS: `SirMcMobdon:${leadKey.pub}`,
-    CLAUDE_STAFF: claude, ANTHROPIC_API_KEY: KEY, CLAUDE_STAFF_HANDLE: 'Claude', CLAUDE_ORDER_HANDLES: 'SirMcMobdon,kpblca_1,Lattymoy',
+    DEVELOPER_HANDLES: 'Ashmark,Fenrick,gorvin_1,Claude', MODERATOR_HANDLES: 'Halloway', OWNER_HANDLES: 'Ashmark,Fenrick', OWNER_KEYS: `Fenrick:${leadKey.pub}`,
+    CLAUDE_STAFF: claude, ANTHROPIC_API_KEY: KEY, CLAUDE_STAFF_HANDLE: 'Claude', CLAUDE_ORDER_HANDLES: 'Fenrick,gorvin_1,Ashmark',
     DISCORD_MOD_CHANNEL: '123456789012345678', DISCORD_BOT_TOKEN: 'bot-token', ...extra,
   });
   const staff = async (path, body = {}, token = null, ip = '203.0.113.1') => {
@@ -50,16 +51,16 @@ async function stand(claude = 'on', extra = {}) {
     });
     return { status: res.status, body: await res.json().catch(() => null) };
   };
-  for (const h of ['SirMcMobdon', 'Asynian', 'kpblca_1']) await s.registered(h);
+  for (const h of ['Fenrick', 'Halloway', 'gorvin_1']) await s.registered(h);
   const raw = s.env.DB._raw;
-  const lead = (await staff('/v1/staff/login', { handle: 'SirMcMobdon', password: PASSWORD, ...(await leadKey.proof('login', 'SirMcMobdon')) })).body;
+  const lead = (await staff('/v1/staff/login', { handle: 'Fenrick', password: PASSWORD, ...(await leadKey.proof('login', 'Fenrick')) })).body;
   const enroll = async (handle) => {
     const inv = await staff('/v1/staff/invite', { handle }, lead.session);
     const key = await extensionKey();
     return (await staff('/v1/staff/enroll', { handle, password: PASSWORD, invite: inv.body.invite, ...(await key.proof('enroll', handle)) })).body.session;
   };
-  const asy = await enroll('Asynian');
-  const second = await enroll('kpblca_1');
+  const asy = await enroll('Halloway');
+  const second = await enroll('gorvin_1');
   assert.ok(lead.session && asy && second);
   const troll = await s.registered('Troll');
   const sylvia = await s.registered('Sylvia');
@@ -105,7 +106,7 @@ test('shipped off in the config, and wired: the cron jobs and the staff doors ex
   const toml = readFileSync(new URL('../../server-account/wrangler.toml', import.meta.url), 'utf8');
   assert.match(toml, /^CLAUDE_STAFF = "off"$/m);
   assert.match(toml, /^MOD_AI = "shadow"$/m);
-  assert.match(toml, /^CLAUDE_ORDER_HANDLES = "SirMcMobdon,kpblca_1,Lattymoy"$/m);
+  assert.equal(listInConfig(toml, 'CLAUDE_ORDER_HANDLES'), '', 'declared and blank, as the box\'s secrets file names the holders');
   assert.ok(MINUTE_JOBS.some(([n]) => n === 'safety'));
   assert.ok(HOUR_JOBS.some(([n]) => n === 'safety-sweep'));
   for (const r of CLAUDE_ROUTES) assert.ok(STAFF_ROUTES.has(r), r);
@@ -253,19 +254,19 @@ test('panel: Admins list everything, Moderators only the chat reports; only the 
   assert.equal(refusedMod.status, 403);
   assert.equal(refusedMod.body.error, 'staff-admin');
   assert.ok(t.audits('refused').some((a) => a.outcome === 'denied' && a.detail.includes('claude-order')));
-  // second is on the order list (an Admin); lead is too. kpblca_1 may decide
+  // second is on the order list (an Admin); lead is too. gorvin_1 may decide
   assert.equal((await t.staff('/v1/staff/claude/decide', { id, decision: 'accept' }, t.second)).status, 200);
-  assert.equal(t.raw.prepare('SELECT status, decided_by FROM claude_suggestions WHERE id = ?').get(id).decided_by, 'kpblca_1');
+  assert.equal(t.raw.prepare('SELECT status, decided_by FROM claude_suggestions WHERE id = ?').get(id).decided_by, 'gorvin_1');
   assert.equal((await t.staff('/v1/staff/claude/decide', { id, decision: 'dismiss' }, t.lead)).body.error, 'suggestion-decided');
   assert.equal((await t.staff('/v1/staff/claude/decide', { id: 9999, decision: 'dismiss' }, t.lead)).body.error, 'no-suggestion');
   assert.equal(t.raw.prepare('SELECT banned_until FROM players WHERE id = ?').get(t.troll.id).banned_until, null, 'accept recorded only');
-  assert.deepEqual(t.audits('claude-decide').map((a) => [a.actor_name, a.outcome]), [['kpblca_1', 'ok'], ['SirMcMobdon', 'failed']]);
+  assert.deepEqual(t.audits('claude-decide').map((a) => [a.actor_name, a.outcome]), [['gorvin_1', 'ok'], ['Fenrick', 'failed']]);
   const digest = await t.staff('/v1/staff/claude/digest', { since: at - 10 }, t.lead);
   assert.equal(digest.status, 200);
   assert.equal(digest.body.top.length, 1);
   assert.equal(digest.body.top[0].urgency, 'urgent');
   assert.equal((await t.staff('/v1/staff/claude/digest', {}, t.asy)).status, 403);
-  const outside = await stand('on', { CLAUDE_ORDER_HANDLES: 'Lattymoy' });
+  const outside = await stand('on', { CLAUDE_ORDER_HANDLES: 'Ashmark' });
   assert.equal((await outside.staff('/v1/staff/claude/digest', {}, outside.lead)).status, 403, 'an Admin off the order list reads no digest');
 });
 
@@ -305,7 +306,7 @@ test('hands off: a subject with a claimed case or a freeze gets no suggestion an
   const third = await t.s.registered('Third');
   for (const who of [t.troll, t.sylvia, third]) netRow(t.insert, who.id, at - 120);
   const session = t.raw.prepare('SELECT token_hash FROM staff_sessions LIMIT 1').get().token_hash;
-  const claimer = t.raw.prepare("SELECT id FROM players WHERE handle = 'SirMcMobdon'").get().id;
+  const claimer = t.raw.prepare("SELECT id FROM players WHERE handle = 'Fenrick'").get().id;
   t.insert('mod_cases', { id: 'case0000000009', target: t.troll.id, source: 'report', status: 'open', opened_at: at - 90, updated_at: at - 30, reports: 1, credible: 1, ai_state: 'done', discord_state: 'off', claimed_by: claimer, claim_until: at + 600, claim_session: session });
   t.raw.prepare('UPDATE players SET frozen_until = ? WHERE id = ?').run(at + 3600, third.id);
   const api = stubApi(flagAll);
@@ -345,9 +346,9 @@ test('order keys: a member on the order list enrols two at most from their own s
   assert.equal((await t.staff('/v1/staff/order-key/add', { publicKey: c.pub, label: 'third' }, t.lead)).body.error, 'order-keys-full');
   const mine = (await t.staff('/v1/staff/order-key/list', {}, t.lead)).body.keys;
   assert.equal(mine.length, 2);
-  assert.equal((await t.staff('/v1/staff/order-key/list', { handle: 'SirMcMobdon' }, t.second)).status, 403, 'only an owner reads another member\'s');
+  assert.equal((await t.staff('/v1/staff/order-key/list', { handle: 'Fenrick' }, t.second)).status, 403, 'only an owner reads another member\'s');
   assert.equal((await t.staff('/v1/staff/order-key/add', { publicKey: c.pub, label: 'kp' }, t.second)).status, 200);
-  const theirs = (await t.staff('/v1/staff/order-key/list', { handle: 'kpblca_1' }, t.lead)).body.keys[0].id;
+  const theirs = (await t.staff('/v1/staff/order-key/list', { handle: 'gorvin_1' }, t.lead)).body.keys[0].id;
   assert.equal((await t.staff('/v1/staff/order-key/revoke', { id: mine[0].id }, t.second)).body.error, 'no-key', 'not theirs');
   assert.equal((await t.staff('/v1/staff/order-key/revoke', { id: theirs }, t.lead)).status, 200, 'an owner revokes any');
   assert.equal(t.raw.prepare('SELECT COUNT(*) AS n FROM staff_order_keys WHERE revoked_at IS NOT NULL').get().n, 1, 'revoked, never deleted');
@@ -355,7 +356,7 @@ test('order keys: a member on the order list enrols two at most from their own s
 });
 
 test('orders: a good one runs as the member and is audited with via; every bad one is the one word staff-login', async () => {
-  const t = await stand('on', { CLAUDE_ORDER_HANDLES: 'SirMcMobdon,kpblca_1,Asynian' });
+  const t = await stand('on', { CLAUDE_ORDER_HANDLES: 'Fenrick,gorvin_1,Halloway' });
   const at = nowS();
   const [lead, second, mod] = [await orderPair(), await orderPair(), await orderPair()];
   assert.equal((await t.staff('/v1/staff/order-key/add', { publicKey: lead.pub, label: 'project' }, t.lead)).status, 200);
@@ -364,50 +365,50 @@ test('orders: a good one runs as the member and is audited with via; every bad o
   t.insert('claude_suggestions', { kind: 'net', subject: t.troll.id, urgency: 'normal', summary: 's', evidence: '{}', created_at: at });
   const id = t.raw.prepare('SELECT id FROM claude_suggestions').get().id;
   // a good order runs the door as that member, and the log says where it came from
-  const good = await order(t, lead, 'SirMcMobdon', '/v1/staff/claude/decide', { id, decision: 'accept' });
+  const good = await order(t, lead, 'Fenrick', '/v1/staff/claude/decide', { id, decision: 'accept' });
   assert.equal(good.status, 200);
-  assert.deepEqual({ ...t.raw.prepare('SELECT status, decided_by FROM claude_suggestions WHERE id = ?').get(id) }, { status: 'accepted', decided_by: 'SirMcMobdon' });
+  assert.deepEqual({ ...t.raw.prepare('SELECT status, decided_by FROM claude_suggestions WHERE id = ?').get(id) }, { status: 'accepted', decided_by: 'Fenrick' });
   const row = t.audits('claude-decide')[0];
-  assert.equal(row.actor_name, 'SirMcMobdon');
+  assert.equal(row.actor_name, 'Fenrick');
   assert.equal(JSON.parse(row.detail).via, 'claude-project');
   assert.equal(JSON.parse(t.audits('order')[0].detail).via, 'claude-project');
   // an order is never an owner: Team and the audit log stay with a live panel session
   for (const [i, path] of ['/v1/staff/team', '/v1/staff/audit'].entries()) {
-    const r = await order(t, lead, 'SirMcMobdon', path, {}, { ts: nowS() + 1 + i });
+    const r = await order(t, lead, 'Fenrick', path, {}, { ts: nowS() + 1 + i });
     assert.equal(r.status, 403, path);
     assert.equal(r.body.error, 'staff-owner', path);
   }
   const bad = async (res) => { assert.equal(res.status, 401); assert.equal(res.body.error, 'staff-login'); };
   const spent = at - 1;
-  await bad(await order(t, lead, 'SirMcMobdon', '/v1/staff/me', {}, { signs: { path: '/v1/staff/me', body: { other: 1 } } }));   // the signature is over another body
-  await bad(await order(t, lead, 'SirMcMobdon', '/v1/staff/mods', {}, { signs: { path: '/v1/staff/me', body: {} } }));   // ...or another path
+  await bad(await order(t, lead, 'Fenrick', '/v1/staff/me', {}, { signs: { path: '/v1/staff/me', body: { other: 1 } } }));   // the signature is over another body
+  await bad(await order(t, lead, 'Fenrick', '/v1/staff/mods', {}, { signs: { path: '/v1/staff/me', body: {} } }));   // ...or another path
   const ts = nowS() + 5;
-  assert.equal((await order(t, lead, 'SirMcMobdon', '/v1/staff/me', {}, { ts })).status, 200);
-  await bad(await order(t, lead, 'SirMcMobdon', '/v1/staff/me', {}, { ts }));   // replayed
-  await bad(await order(t, lead, 'SirMcMobdon', '/v1/staff/me', {}, { ts: ts - 1 }));   // older than the last used
-  await bad(await order(t, lead, 'SirMcMobdon', '/v1/staff/me', {}, { ts: spent - 3600 }));   // outside the window
-  await bad(await order(t, lead, 'kpblca_1', '/v1/staff/me'));   // one account's key, another's handle
-  await bad(await order(t, second, 'SirMcMobdon', '/v1/staff/me'));   // a key bound to another account
+  assert.equal((await order(t, lead, 'Fenrick', '/v1/staff/me', {}, { ts })).status, 200);
+  await bad(await order(t, lead, 'Fenrick', '/v1/staff/me', {}, { ts }));   // replayed
+  await bad(await order(t, lead, 'Fenrick', '/v1/staff/me', {}, { ts: ts - 1 }));   // older than the last used
+  await bad(await order(t, lead, 'Fenrick', '/v1/staff/me', {}, { ts: spent - 3600 }));   // outside the window
+  await bad(await order(t, lead, 'gorvin_1', '/v1/staff/me'));   // one account's key, another's handle
+  await bad(await order(t, second, 'Fenrick', '/v1/staff/me'));   // a key bound to another account
   for (const path of ['/v1/staff/keys', '/v1/staff/key/forget', '/v1/staff/invite', '/v1/staff/claim', '/v1/staff/release', '/v1/staff/login', '/v1/staff/enroll', '/v1/staff/logout', '/v1/staff/order', '/v1/staff/order-key/add', '/v1/staff/order-key/list', '/v1/staff/nope'])
-    await bad(await order(t, lead, 'SirMcMobdon', path, {}, { ts: nowS() + 10 }));
+    await bad(await order(t, lead, 'Fenrick', path, {}, { ts: nowS() + 10 }));
   assert.equal(t.audits('login-refused').filter((r) => JSON.parse(r.detail).why === 'order-path').length, 12, 'every refused path with a good signature is written down');
   // a Moderator-only member orders an Admin act: the normal role check refuses it
-  const denied = await order(t, mod, 'Asynian', '/v1/staff/mods');
+  const denied = await order(t, mod, 'Halloway', '/v1/staff/mods');
   assert.equal(denied.status, 403);
   assert.equal(denied.body.error, 'staff-admin');
-  assert.equal((await order(t, mod, 'Asynian', '/v1/staff/cases', {}, { ts: nowS() + 1 })).status, 200, 'what a Moderator may do, an order may');
+  assert.equal((await order(t, mod, 'Halloway', '/v1/staff/cases', {}, { ts: nowS() + 1 })).status, 200, 'what a Moderator may do, an order may');
   // revoked: no more
   const keyId = t.raw.prepare("SELECT id FROM staff_order_keys WHERE pub = ?").get(lead.pub).id;
   assert.equal((await t.staff('/v1/staff/order-key/revoke', { id: keyId }, t.lead)).status, 200);
-  await bad(await order(t, lead, 'SirMcMobdon', '/v1/staff/me', {}, { ts: nowS() + 200 }));
+  await bad(await order(t, lead, 'Fenrick', '/v1/staff/me', {}, { ts: nowS() + 200 }));
   // off the list: the key stands but the member may no longer order
-  t.s.env.CLAUDE_ORDER_HANDLES = 'SirMcMobdon';
-  await bad(await order(t, second, 'kpblca_1', '/v1/staff/me', {}, { ts: nowS() + 100 }));
+  t.s.env.CLAUDE_ORDER_HANDLES = 'Fenrick';
+  await bad(await order(t, second, 'gorvin_1', '/v1/staff/me', {}, { ts: nowS() + 100 }));
   assert.ok(t.audits('login-refused').some((r) => JSON.parse(r.detail).why === 'order-role'));
 });
 
 test('a stale subject costs one call, not a thrown sweep; a Moderator on the order list reads only chat reports in the digest', async () => {
-  const t = await stand('on', { CLAUDE_ORDER_HANDLES: 'SirMcMobdon,Asynian' });
+  const t = await stand('on', { CLAUDE_ORDER_HANDLES: 'Fenrick,Halloway' });
   const at = nowS();
   netRow(t.insert, 'a-feed-id-no-account', at - 60);
   const api = stubApi(flagFirst());

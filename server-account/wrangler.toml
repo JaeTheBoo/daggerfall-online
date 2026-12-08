@@ -100,89 +100,38 @@ ACCOUNT_VERSION = "acct280"
 # The site that may call this. "*" while nothing is live; it is narrowed
 # to the real origin before a single account exists.
 ALLOWED_ORIGIN = "*"
-# ACC3: WHO HOLDS THE DEVELOPER TITLE. A comma-separated list of
-# handles, case-folded by server-account/src/titles.js on the way in.
-#
-# A LIST IN CONFIG AND NOT A COLUMN, because granting one is a thing a
-# person does by editing a file that is reviewed and deployed - not by
-# reaching into a live database at three in the morning. Taking a
-# handle back off this list takes the title off too, on that player's
-# next token, because the grant is read fresh every time rather than
-# stored anywhere.
-#
-# EMPTY IS A VALID ANSWER and is what this ships as: nobody holds it
-# until a handle is written here. It is not a secret - a title is a
-# thing other players are meant to see.
-# DEV2 (2026-09-24, Mac: "Give trashBattery, LostMyLeg the developer
-# title/glyph"): the list grants the whole developer set - the title,
-# the glyph, /red, and /mute and /unmute (titles.js canModerate).
-# DEV3 (2026-09-26, Mac: "grant Tabby the developer title/glyph"): the
-# fourth, with the same whole set.
-# DEV4 (2026-10-05, the owner: "Also add RookieG(Dev) as developer", then
-# "Change RookieG(Dev) to RookieG"): RookieG, the fifth, with the same whole
-# set and the developers' Seraph Wings. The handle exactly - "RookieG(Dev)"
-# (a handle may carry brackets, net/handleShape.js HANDLE_RE) is another
-# account and holds none of it.
-# DEV5 (2026-10-16, Mac: "Remove trashBattery ingame as a dev"): off the
-# list, and the whole set goes with the handle - the title, the glyph, the
-# wings, /red, /mute and /unmute, the developer's acts (titles.js
-# isDeveloper) and the POI editor's builder door - on their next token
-# and next call.
-# DEV6 (2026-10-16, Mac: "Give roderic the developer access ingame
-# (title/glyph)"): Roderic, the fifth again, with the same whole set - the
-# title, the glyph, the Seraph Wings, /red, /mute and /unmute, the developer's
-# acts and the POI editor's builder door - on their next token and next call.
-# Case-folded as every list is: the account roderic, Roderic or RODERIC.
-# STAFF-PANEL1 (2026-10-22): the Shadow Fang account, with the whole set above - the developer's acts include the relay's live settings (/relay) and
-# the trade-freeze review's clear and roll back - and the staff panel's Admin role (server-account/src/staff.js), which is
-# this list. SHADOW_FANG_HANDLES still names them: that title, glyph and cloak stay theirs to wear.
-# STAFF-PANEL1 (2026-10-22): the account kpblca_1, with the same whole set.
-DEVELOPER_HANDLES = "Lattymoy,LostMyLeg,Tabby,RookieG,Roderic,SirMcMobdon,kpblca_1"
-# STAFF-PANEL1 (2026-10-22, server-account/src/staff.js): THE STAFF PANEL'S OWNERS (read the audit
-# log) - staff who may also read the audit log of every staff sign-in and act, invite a staff member to enrol one more
-# extension (a new invite replaces the member's unspent one; keys stay) and cut one off (every key and session ended). A handle here that no role list names is no owner (staff.js isOwner). Comma-separated,
-# case-insensitive, read at every call.
-OWNER_HANDLES = "Lattymoy,SirMcMobdon"
-# STAFF-PANEL1: AN OWNER'S FIRST WAY IN - `handle:publicKey`, comma-separated, the key raw Ed25519 in base64url. The owner's own
-# staff panel extension minted the pair on their computer and holds the private half; this half only checks its signature,
-# so it is safe in a public repository. It is that owner's first way in; every other staff member is invited from the
-# panel. Empty: no owner can enrol (no key is a shut door, never an open one).
-# STAFF-PANEL1 (2026-10-22, the key the first owner's panel showed): the first owner's computer. Latty enrols by that owner's invite,
-# or adds a pair here.
-OWNER_KEYS = "SirMcMobdon:1c9fniJJmmIwXevvrTVajM6SeIFagO8KEzYiAM08mYM"
-# POI-1 (2026-10-14, the POI editor; bible/06-Systems/POI-Editor-Arc.md): WHO BUILDS AND WHO APPROVES. Mac, asked how a
-# POI reaches players: "I need to be able to approve changes"; asked who uses the editor: "Developers + Builders". A
-# BUILDER imports models, places POIs, saves drafts and submits them - every developer above is one, and BUILDER_HANDLES
-# adds map makers who are not. An APPROVER decides what goes live (server-account/src/poi.js); nothing reaches a player
-# unapproved. Comma-separated handles, case-insensitive, read at every call - a handle taken off loses the door at once.
+# THE NAME LISTS. Each *_HANDLES below names who holds a role or a title: comma-separated handles, case-folded by
+# titles.js. The repository is public, so each is blank here. The names live in the box's secrets file, which the
+# service reads over this config: live-secrets.yml puts them there from the secret HANDLE_LISTS. A list is read at
+# every call, so a handle taken off loses its grant on the next token. DISCORD_MODERATORS and OWNER_KEYS live there too.
+# DEVELOPER_HANDLES: the developer's whole set - the title, the glyph, the Seraph Wings, /red, /mute and /unmute, the
+# developer's acts (titles.js isDeveloper), the POI editor's builder door and the staff panel's Admin role (staff.js).
+DEVELOPER_HANDLES = ""
+# The staff panel's owners (staff.js): staff who may also read the audit log of every staff sign-in and act, invite a
+# member to enrol one more extension and cut one off. A handle here that no role list names is no owner (isOwner).
+OWNER_HANDLES = ""
+# An owner's first way in: `handle:publicKey`, the key raw Ed25519 in base64url. The owner's staff panel extension
+# minted the pair and holds the private half; this half only checks its signature. Every other member is invited from
+# the panel. Empty: no owner can enrol (no key is a shut door, never an open one).
+OWNER_KEYS = ""
+# The POI editor (poi.js): a builder imports models, places POIs, saves drafts and submits them - every developer is
+# one, and BUILDER_HANDLES adds map makers who are not. An approver decides what goes live; nothing reaches a player
+# unapproved.
 BUILDER_HANDLES = ""
-APPROVER_HANDLES = "Lattymoy"
-# PRIVATE-REPORT (2026-10-17, Mac: "Can we add a private disclosure method for exploits/bugs with the client";
-# bible/06-Systems/Private-Reports.md): WHO READS THE PRIVATE REPORTS - the exploits, bugs and security holes players
-# send from the mailbox (/bug). Nobody else sees one: not a moderator, not a developer this list does not name, because
-# an exploit read by one more person is one more person who can use it before it is fixed. Comma-separated handles,
-# case-insensitive, read at every call - a handle taken off loses the inbox on its next request. Empty: the reports wait,
-# unread, until a handle is written here.
-REPORT_READER_HANDLES = "Lattymoy"
-# MOD1: THE MODERATORS - the blue shield beside the name, and /mute and
-# /unmute in chat. Comma-separated handles, case-insensitive, the same
-# as the line above; a developer may already moderate without being
-# listed here. Asynian is the first (Mac, 2026-09-22: "Username is
-# Asynian"). Taking a handle off revokes the shield on the next token
-# and the commands on the next call.
-# MOD2 (2026-10-02, Mac: "give tabbyvish the moderator title/glyph for
-# ingame"): the second, with the same shield and commands. MOD3 (same
-# day, Mac: "Also add Starempire42 as a moderator"): the third.
-MODERATOR_HANDLES = "Asynian,tabbyvish,Starempire42"
-# SAFE1-SAFE8 (2026-10-17, Mac: "Lets do every single thing here. I want a full fledged future proof system";
-# bible/11-Multiplayer/Chat-Safety-Arc.md): THE CHAT'S SAFETY.
-#
-# RELAY_LAW_URL - SAFE4: the relay's door for a mute or a ban decided with no moderator's client to carry its order to
-# the rooms (one from Discord, an automatic one): the relay's own host and SAFE_LAW_PATH (src/net/wire.js), which the
-# hub applies and hands to its target's own client. Empty: the order lands on the target's next connection instead.
-# AUDIT SAFE RELAY S1: the order goes through the RELAY service binding below, which this address only names the path
-# for - one Worker fetching another's workers.dev address on the same account may be refused (Cloudflare's error 1042).
-RELAY_LAW_URL = "https://daggerfall-online.mackcothran.workers.dev/v1/law"
+APPROVER_HANDLES = ""
+# Who reads the private reports: the exploits, bugs and security holes players send from the mailbox (/bug). Nobody
+# else sees one, not even a moderator or a developer this list does not name: an exploit read by one more person is
+# one more person who can use it before it is fixed. Empty: the reports wait, unread.
+REPORT_READER_HANDLES = ""
+# The moderators: the blue shield beside the name, and /mute and /unmute in chat. A developer moderates without being
+# listed here.
+MODERATOR_HANDLES = ""
+# THE CHAT'S SAFETY. RELAY_LAW_URL: the relay's door for a mute or a ban decided with no moderator's client to carry
+# its order to the rooms (one from Discord, an automatic one): live's relay host and SAFE_LAW_PATH (src/net/wire.js),
+# which the hub applies and hands to its target's own client. A realm's config takes its own host (realmConfigs.mjs).
+# Empty: the order lands on the target's next connection instead. The order goes through the RELAY service binding
+# below, which this address only names the path for.
+RELAY_LAW_URL = "https://relay.daggerfalljs.dev/v1/law"
 # MOD_AI - SAFE5: the reviewer (src/modAi.js) - "off"; "shadow", which reads the relay's feed of public lines and the
 # reported cases and says its verdict beside each case, marked as a shadow's, and does nothing on it; or "on", which
 # also mutes for half an hour on its severest, surest verdicts. Shipped "shadow" (INT5's law, Mac's "Measure 7 days,
@@ -204,7 +153,7 @@ CLAUDE_STAFF_HANDLE = "Claude"
 CLAUDE_STAFF_MODEL = "claude-sonnet-5-5"
 CLAUDE_STAFF_DAILY_MAX = "200"
 CLAUDE_STAFF_QUIET_MIN = "50"
-CLAUDE_ORDER_HANDLES = "SirMcMobdon,kpblca_1,Lattymoy"
+CLAUDE_ORDER_HANDLES = ""
 # SAFE8: THE MODERATORS' QUEUE IN DISCORD (src/discord.js). DISCORD_MOD_CHANNEL: the private channel's id the bot posts
 # each case to. DISCORD_PUBLIC_KEY: the Discord application's public key (hex - not a secret), which every press and
 # /mod is signed with. DISCORD_MODERATORS: "<discord user id>:<game handle>", comma-separated - a press is that
@@ -213,88 +162,41 @@ CLAUDE_ORDER_HANDLES = "SirMcMobdon,kpblca_1,Lattymoy"
 # /mute, /ban and /strikes still answer. The setup: bible/11-Multiplayer/Chat-Safety-Arc.md section 9.
 DISCORD_MOD_CHANNEL = "1560996671440293908"
 DISCORD_PUBLIC_KEY = "36e74945022f94ec7955a84ccccb270e63780100e558d30777742337b62de3e0"
-# 2026-10-17 (Mac): the queue's channel and the application's public key set. The moderators' Discord ids, each
-# `<discord user id>:<in-game handle>` - the handle must also stand in MODERATOR_HANDLES or DEVELOPER_HANDLES, which
-# every press and /mod re-checks (discord.js actorOf); anyone not here is answered that only the game's moderators may act
-DISCORD_MODERATORS = "128705730965536768:Lattymoy"
+# Each moderator's Discord id, `<discord user id>:<in-game handle>`. The handle must also stand in MODERATOR_HANDLES or
+# DEVELOPER_HANDLES, which every press and /mod re-checks (discord.js actorOf); anyone not here is told that only the
+# game's moderators may act.
+DISCORD_MODERATORS = ""
 # STAFF-PANEL5-FREEZE (2026-10-22; design doc "Daggerfall Online Staff Panel: design", Freeze player): DISCORD_INVITE_URL - the
 # server's Discord invite the frozen player's Staff tab shows beside its Copy button (server-account/src/staffFreeze.js
 # discordInvite), so it changes without a game update. An https address; empty, the tab shows none.
 DISCORD_INVITE_URL = "https://discord.gg/JkFkvFaJUk"
-# FOUNDER5 (2026-10-07, Mac: "Can we grant every account before sept 25th
-# the founder title"): THE FOUNDERS BY NAME. Founder is held by every
-# registered account that first played by the end of 24 September on any
-# clock (titles.js FOUNDER_UNTIL), and the service can only know that from
-# what it recorded. A player who played before then where it recorded
-# nothing - a guest's storage cleared, a character never saved to the
-# cloud - is named here: comma-separated handles, case-insensitive, the
-# same as the lines above. It only adds: a founder by the date holds the
-# title whether listed or not. Empty: nobody by name yet.
+# Founders by name. Founder is held by every registered account that first played by the end of 24 September on any
+# clock (titles.js FOUNDER_UNTIL), and the service knows that only from what it recorded. A player who played before
+# then where it recorded nothing - a guest's storage cleared, a character never saved to the cloud - is named here. It
+# only adds: a founder by the date holds the title whether listed or not.
 FOUNDER_HANDLES = ""
-# HOURS-FIRST (2026-10-08, Mac: "for all the accounts here I want to grant
-# them a unique different version of the aura, a title named Hour's First,
-# and each the gilded gun"): THE FIRST GROUP TO BREAK AN ABYSS DUNGEON - the
-# thirteen accounts the first clear's claims name (slot 1, read by
-# .github/workflows/sd-clears.yml). The title Hour's First and its aura, The
-# First Hour (titles.js isHoursFirst). Comma-separated handles,
-# case-insensitive, the same as the lines above; held while listed.
-HOURS_FIRST_HANDLES = "aether,ArtemisGodfrey,CycleD0se,Duck,Kobakk,MackyWackyDeeJew,mayaamano,Nirnroot,ofrizz,rosalina,ShikiX3,Temegast,Terra"
-# EG-E2 (2026-10-12, bible/11-Multiplayer/Elite-Gates.md section 19, THE
-# HONOURS): FIRST OF THE SPIRE - the first company ever to take Redoubt 10
-# of the Elite Breach, by name, granted as Hour's First is. The title First
-# of the Spire and its aura, Firstlight (titles.js isSpireFirst). Its Redoubt
-# 10 receipts' accounts go here (and the mailbox, as Hour's First's did).
-# Comma-separated handles, case-insensitive. SPIRE-FIRST (2026-10-20): the
-# company came - one player, alone, in 1:17:40 (the herald's post, and the
-# Descent's Alone bracket; "Saturday night", 2026-10-17, on the player's
-# own word) - and the owner: "Since hes world first. He should get this
-# title plus a custom aura". Firstlight was rebuilt as that aura
-# (render/auraRing.js SPIRE-FIRST). The list is closed with him: there is
-# one first company. SPIRE-FIRST-NAME (2026-10-20, the owner: "Its
-# Serveride. You did the wrong name"): the account is Serveride. The
-# herald read SEVERIDE - his character's name, which he chose to be shown
-# by (NAME-AS: the token's name is the account's or the character's) - and
-# this list is matched against the account's handle, never the name the
-# room reads. A handle goes here, never a name off the herald.
-EG_FIRST_HANDLES = "Serveride"
-# FIRST-WYRM (2026-10-31, the owner: "Seasoning needs to be granted the
-# first dragon rider. He hasnt recieved it"): FIRST WYRM RIDER by name, as
-# First of the Spire is (titles.js isNamedFirstWyrm). While this list names
-# anyone, it names the First: the earliest brass tame (hunts.js FIRST_OF)
-# holds the title only if listed here. An account's handle, never a
-# character's name. Comma-separated, case-insensitive; held while listed.
-# FIRST-WYRM-NAME (2026-10-31, the owner: "His name is Seanobi"): the
-# account is Seanobi.
-FIRST_WYRM_RIDER_HANDLES = "Seanobi"
-# TITLE-N (2026-09-24, Mac): the Dungeon Master - the orange title, the
-# die beside the name, and /dm's orange line (the relay reads the right
-# off the `dm` glyph in the signed token, as /red reads `dev`). "This
-# goes strictly to the account SquidKamer."
-DUNGEON_MASTER_HANDLES = "SquidKamer"
-# TITLE-N: the three Patreon tiers, lowest first - each list grants its
-# title and its glyph. Dutchess and Satranath are the first Disciples (Mac); a tier that
-# lapses is a handle taken off, gone from that player's next token.
-# PATREON-LINK (2026-10-01): a patron no longer needs a line here - they
-# link their own Patreon from the account card, and PATREON_TIERS below
-# grants the tier their pledge pays for. These lists stay for the titles
-# Mac grants by name (a comp, a patron who will not link).
-# 2026-09-26, Mac: "Grant Flylighter the disciple title/glyph".
-# 2026-09-29, Mac: "Add valenvalarys as a disciple ingame".
-DISCIPLE_HANDLES = "Dutchess,Satranath,Skibbster,Flylighter,valenvalarys"
-# 2026-09-25, Mac: "Add the Shadow Fang account as an Apostle ingame title/glyph";
-# 2026-09-26, Mac: "the Shadow Fang account gets a brand new title/glyph. Remove them
-# from Apostle" - the list is empty again, and the grant is the line below.
+# Hour's First: the first group to break an Abyss dungeon, the accounts the first clear's claims name (slot 1, read by
+# sd-clears.yml). The title and its aura, The First Hour (titles.js isHoursFirst).
+HOURS_FIRST_HANDLES = ""
+# First of the Spire: the first company to take Redoubt 10 of the Elite Breach. The title and its aura, Firstlight
+# (titles.js isSpireFirst). There is one first company, so the list is closed. It is matched against the account's
+# handle, never the name the room reads: the herald may show a character's name.
+EG_FIRST_HANDLES = ""
+# First Wyrm Rider by name (titles.js isNamedFirstWyrm). While this list names anyone, it names the First: the earliest
+# brass tame (hunts.js FIRST_OF) holds the title only if listed here. An account's handle, never a character's name.
+FIRST_WYRM_RIDER_HANDLES = ""
+# The Dungeon Master: the orange title, the die beside the name, and /dm's orange line (the relay reads the right off
+# the `dm` glyph in the signed token, as /red reads `dev`).
+DUNGEON_MASTER_HANDLES = ""
+# The Patreon tiers' titles: each list grants its title and its glyph by name. A patron links their own Patreon from
+# the account card, and PATREON_TIERS below grants the tier their pledge pays for, so these lists are for a title given
+# by name: a gift, or a patron who will not link.
+DISCIPLE_HANDLES = ""
 APOSTLE_HANDLES = ""
 HIEROPHANT_HANDLES = ""
-# SHADOW-FANG (2026-09-26, Mac): Shadow Fang - the black-and-crimson title,
-# the wolf's-head glyph beside the name and the werewolf's own skin, one
-# player's. The same law as the tiers: a handle here grants the title and
-# the glyph, and taking it off takes both on the next token. SHADOW-CLOAK
-# (2026-10-04, the owner: "I want to build a new unique AURA specifically
-# for his account. A holo shadow cloak with red accents"): and the Holo
-# Shadow Cloak - the third list that grants an aura (titles.js TIER_AURA);
-# taking the handle off takes it too.
-SHADOW_FANG_HANDLES = "SirMcMobdon"
+# Shadow Fang: the black-and-crimson title, the wolf's-head glyph, the werewolf's own skin and the Holo Shadow Cloak
+# aura (titles.js TIER_AURA).
+SHADOW_FANG_HANDLES = ""
 # MARKS1 (PROF0 20): Marks open by this switch - "off", "dev" (the DEVELOPER_HANDLES alone) or "on". Shipped at "dev":
 # the currency is struck and spent by the developers first, and opened to everyone by this one line.
 # SWITCH-ON (2026-09-29, Mac: "Fuck it lets switch everything on"): "on" - Marks are everyone's.
@@ -367,83 +269,32 @@ SEASON_ZERO_WEEK = "2"
 # Turning (2026-11-01 18:00 UTC) wipes every Charter, so the law opens on an empty board and folds nothing. Any later
 # week folds at the Turning before it (seatTurning.js); empty keeps the seat law. Never move it back once it rules.
 DOMAINS_WEEK = "6"
-# PENITENT (2026-09-29, Mac: "This new custom title/glyph is for the user
-# Diggleborf", whose ask it is: "Looking to do a Trinimac themed one, so
-# maybe "Penitent" for the title starting gold and ending a sky blue", with
-# a sketch for the glyph): Penitent - the gold-to-sky title and the sword in
-# its lozenge beside the name, one player's. The same law as the tiers: a
-# handle here grants the title and the glyph, and taking it off takes both
-# on the next token.
-PENITENT_HANDLES = "Diggleborf"
-# HERALD (2026-10-01, Mac: "Herald doesnt exist ingame yet" - "you'll need
-# to develop the herald title/glyph"): Herald - the azure title and the
-# herald's trumpet with its banner beside the name, the Patreon tier
-# between Disciple and Hierophant. Its patrons hold it by their pledge
-# (PATREON_TIERS below); a handle here grants the title and the glyph by
-# name, as every list above does. Empty: nobody by name yet.
+# Penitent: the gold-to-sky title and the sword in its lozenge beside the name.
+PENITENT_HANDLES = ""
+# Herald: the azure title and the herald's trumpet with its banner, the Patreon tier between Disciple and Hierophant.
+# Its patrons hold it by their pledge; a handle here grants it by name.
 HERALD_HANDLES = ""
-# AEGIS (2026-10-03, the owner: "For the account named Sureme ... a title,
-# glyph and new custom aura for this user. Title: Aegis of Oblivion. Theme:
-# Purple"): Aegis of Oblivion - the violet title, the aegis glyph (three
-# pillars through a ring over the void's tendrils) and the Oblivion Ward,
-# a full ring of violet runes at the feet. The first list that grants an
-# AURA as well as a title and a glyph (titles.js TIER_AURA); taking the
-# handle off takes all three on the next token.
-AEGIS_HANDLES = "Sureme"
-# PRIMARCH (2026-10-04, GA00250, relayed by the owner: "the title will be
-# Primarch, the color will be that light gold color that you guys use in
-# some places in the game menu"; "can the aura be a golden light around the
-# character? like i've seen some rare mobs with it"): Primarch - the title
-# in the menu's own light gold, the primarch glyph (GA00250's own
-# three-barred cross, in the same gold) and the Golden Radiance, a column of
-# golden light about the body. The second list that grants an aura (titles.js TIER_AURA);
-# taking the handle off takes all three on the next token.
-PRIMARCH_HANDLES = "GA00250"
-# CRYSTAL-FIST (2026-10-05, the owner, for Flylighter: "Title: Crystal Fist",
-# the glyph "referenced above" - three purple slashes - and the aura "also
-# purple, would be a circle of tiny purple squares going up and down out of
-# the ground", after Octavia's in Warframe, "the color 'gradient' would be
-# unnecessary"): Crystal Fist - the title in the reference's purple, the
-# crystalfist glyph (the three slashes) and the Crystal Resonance, a ring of
-# purple squares rising and falling about the feet. A list that grants an
-# aura (titles.js TIER_AURA); taking the handle off takes all three on the
-# next token. Flylighter stays a Disciple (DISCIPLE_HANDLES) - a second title
-# held, one worn.
-CRYSTAL_FIST_HANDLES = "Flylighter"
-# WIKIMAID (2026-10-17, for SylviaBun: "Honestly as dumb as this is gonna
-# sound the WikiMaid title and a purple aura with bunnies would be dope as
-# hell" - "Lets go all out for this"): WikiMaid - the title in an amethyst
-# into lilac into a bunny's blush, the wikimaid glyph (a rabbit's head, its
-# ears up, in a maid's frilled headband) and the Lilac Warren, rabbits
-# hopping round the feet on a ring of lilac light, their prints fading
-# behind them. A list that grants an aura (titles.js TIER_AURA); taking the
-# handle off takes all three on the next token.
-WIKIMAID_HANDLES = "SylviaBun"
-# NIRNROOT-SAGE (2026-10-26, for Blob-Marley, an Immortal backer - his final
-# idea: "billowing smoke, circling nirn roots around midsection, small glowing
-# green runes encircling feet"): Nirnroot Sage - the title in a nirnroot's
-# deep green into its glow into the pale of its smoke, the nirnrootsage glyph
-# (a nirnroot sprig, its leaves and its glowing bud) and Sage's Smoke, smoke
-# billowing up about the body, nirnroots circling the waist and green runes
-# glowing in a ring round the feet. A list that grants an aura (titles.js
-# TIER_AURA); taking the handle off takes all three on the next token.
-NIRNROOT_SAGE_HANDLES = "Blob-Marley"
-# BLOOD-OF-COLDHARBOUR (2026-10-30, for trakel, a $200 patron - the owner: "Travel
-# is a $200 patron but isnt listed. All $200 patrons ingame have custom stuff";
-# Trakel's own words: the title "Blood of Coldharbour", "violet and crimson",
-# a rose for the glyph, and "a haze like effect around the sprite, that has
-# blood like particles rising up like embers" that "drift off into daedric
-# runes"): Blood of Coldharbour - the title crimson into violet, the
-# coldharbour glyph (a rose in a ring of thorns, a drop of blood at its foot)
-# and the Vampiric Haze. A list that grants an aura (titles.js TIER_AURA);
-# taking the handle off takes all three on the next token.
-COLDHARBOUR_HANDLES = "trakel"
-# Eterna's own: World Turtle - the title in a shell's green into its purple,
-# the worldturtle glyph (a turtle seen from above, its shell in hexagons) and
-# the Worldshell, seven hexagons of shell turning at the feet with the Flower
-# of Life traced in them. A list that grants an aura (titles.js TIER_AURA);
-# taking the handle off takes all three on the next token.
-WORLD_TURTLE_HANDLES = "Eterna"
+# Aegis of Oblivion: the violet title, the aegis glyph (three pillars through a ring over the void's tendrils) and the
+# Oblivion Ward aura, a ring of violet runes at the feet (titles.js TIER_AURA).
+AEGIS_HANDLES = ""
+# Primarch: the title in the menu's light gold, the primarch glyph (a three-barred cross in the same gold) and the
+# Golden Radiance aura, a column of golden light about the body.
+PRIMARCH_HANDLES = ""
+# Crystal Fist: the purple title, the crystalfist glyph (three slashes) and the Crystal Resonance aura, a ring of purple
+# squares rising and falling about the feet. A player may hold a second title, and wears one.
+CRYSTAL_FIST_HANDLES = ""
+# WikiMaid: the title in amethyst into lilac into a bunny's blush, the wikimaid glyph (a rabbit's head in a maid's
+# frilled headband) and the Lilac Warren aura, rabbits hopping round the feet on a ring of lilac light.
+WIKIMAID_HANDLES = ""
+# Nirnroot Sage: the title in a nirnroot's green into its glow, the nirnrootsage glyph (a nirnroot sprig) and Sage's
+# Smoke, smoke about the body, nirnroots circling the waist and green runes round the feet.
+NIRNROOT_SAGE_HANDLES = ""
+# Blood of Coldharbour: the title crimson into violet, the coldharbour glyph (a rose in a ring of thorns, a drop of
+# blood at its foot) and the Vampiric Haze aura.
+COLDHARBOUR_HANDLES = ""
+# World Turtle: the title in a shell's green into its purple, the worldturtle glyph (a turtle seen from above) and the
+# Worldshell aura, seven hexagons of shell turning at the feet with the Flower of Life traced in them.
+WORLD_TURTLE_HANDLES = ""
 # PATREON-LINK (2026-10-01, Mac: "With patron and having to manually hand
 # out titles. Im running into a workflow where its really hard to keep up
 # with it"; asked, "Patreon auto-link"): A PATRON'S TITLE FOLLOWS THEIR

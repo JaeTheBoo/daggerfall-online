@@ -94,15 +94,15 @@ test('the stacks record their realm once their checks pass and before they write
 
 /** Every `NAME = value` line a config sets, in order, comments left out. */
 const settingsOf = (toml) => [...uncommented(toml).matchAll(/^([A-Z][A-Z_0-9]*) = (.*)$/gm)].map((m) => [m[1], m[2]]);
-/** Cloudflare's addresses in a value, as live's config names them. */
-const atLive = (value) =>
-  value
-    .replaceAll('https://daggerfall-accounts.mackcothran.workers.dev', `https://${REALM_HOSTS.live.accounts}`)
-    .replaceAll('https://daggerfall-online.mackcothran.workers.dev', `https://${REALM_HOSTS.live.relay}`);
+/**
+ * The repository's account config with every name list filled, as the box's secrets file fills them, so a realm's
+ * handling of the lists is read. @param {string} toml
+ */
+const withListsFilled = (toml) => toml.replace(/^([A-Z_0-9]*_HANDLES|DISCORD_MODERATORS|OWNER_KEYS) = ""$/gm, '$1 = "Somebody"');
 
 /**
- * That live's config holds every setting Cloudflare's does, at Cloudflare's value with live's addresses, and sets no
- * name twice. `own` names the settings the box sets for itself.
+ * That live's config holds every setting the repository's does, at the same value, and sets no name twice. `own`
+ * names the settings the box sets for itself.
  */
 function holdsEverySetting(cloudflare, live, own = []) {
   const ours = settingsOf(live);
@@ -112,7 +112,7 @@ function holdsEverySetting(cloudflare, live, own = []) {
   let compared = 0;
   for (const [name, value] of settingsOf(cloudflare)) {
     if (own.includes(name)) continue;
-    assert.equal(kept.get(name), atLive(value), `live keeps ${name}`);
+    assert.equal(kept.get(name), value, `live keeps ${name}`);
     compared++;
   }
   assert.ok(compared > 15, `the comparison read the settings (${compared})`);
@@ -120,13 +120,13 @@ function holdsEverySetting(cloudflare, live, own = []) {
 }
 
 test("live's account config keeps every setting Cloudflare's holds, the staff lists too, and puts Discord beside the password at live's own addresses", () => {
-  const cloudflare = read('server-account/wrangler.toml');
+  const cloudflare = withListsFilled(read('server-account/wrangler.toml'));
   const live = realmAccountToml(cloudflare, { realm: 'live' });
   const beta = realmAccountToml(cloudflare);
   holdsEverySetting(cloudflare, live);
   assert.equal(valueOf(live, 'GS_GRANT_AUDIENCE'), 'live');
   assert.equal(valueOf(beta, 'GS_GRANT_AUDIENCE'), 'beta');
-  assert.ok(valueOf(cloudflare, 'MODERATOR_HANDLES'), "Cloudflare's config names moderators, so keeping them is read");
+  assert.equal(valueOf(cloudflare, 'MODERATOR_HANDLES'), 'Somebody', 'the lists are filled, so keeping them is read');
   for (const name of ['DISCORD_MOD_CHANNEL', 'DISCORD_PUBLIC_KEY', 'DISCORD_MODERATORS', 'PATREON_CLIENT_ID', 'PATREON_TIERS', 'MODERATOR_HANDLES', 'OWNER_KEYS', 'DUNGEON_MASTER_HANDLES']) {
     assert.equal(valueOf(beta, name), '', `the beta blanks ${name}`);
   }
@@ -153,6 +153,9 @@ test("live's relay config keeps every setting Cloudflare's holds, the boss count
   assert.match(beta, /^BOSS_BODY = ".*enforce.*"$/m, 'the beta counts bodies');
   assert.equal(valueOf(live, 'GAME_SERVER_FOES'), gameServerUrlOf('live'));
   assert.equal(valueOf(live, 'MOD_FEED_URL'), `https://${REALM_HOSTS.live.accounts}/v1/mod/feed`);
+  assert.equal(valueOf(beta, 'MOD_FEED_URL'), `https://${REALM_HOSTS.beta.accounts}/v1/mod/feed`, "the beta feeds the beta's own service");
+  const betaAccounts = realmAccountToml(read('server-account/wrangler.toml'));
+  assert.equal(valueOf(betaAccounts, 'RELAY_LAW_URL'), `https://${REALM_HOSTS.beta.relay}/v1/law`, "the beta's orders go to the beta's own relay");
 });
 
 test("live's relay starts with the run-time settings live's hub held: the lease door on, and every other one at its default, as on Cloudflare", () => {

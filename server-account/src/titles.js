@@ -344,9 +344,9 @@ export const TIER_LISTS = Object.freeze({
   // encircling feet"; the owner named the title Nirnroot Sage and its glyph a nirnroot sprig): a seventh title made for
   // one player, and a list that grants an aura with it (TIER_AURA, below).
   nirnrootsage: 'NIRNROOT_SAGE_HANDLES',
-  // BLOOD-OF-COLDHARBOUR (2026-10-30, for Trakel, a $200 patron - the owner: "All $200 patrons ingame have custom stuff";
-  // Trakel's own: the title "Blood of Coldharbour", violet and crimson, a rose glyph and a haze with blood rising into
-  // Daedric runes): an eighth title made for one player, and a list that grants an aura with it (TIER_AURA, below).
+  // BLOOD-OF-COLDHARBOUR: the title "Blood of Coldharbour", violet and crimson, a rose glyph and a haze with blood
+  // rising into Daedric runes - an eighth title made for one player, and a list that grants an aura with it
+  // (TIER_AURA, below).
   coldharbour: 'COLDHARBOUR_HANDLES',
   // Eterna's own: the World Turtle title, a turtle glyph and the Worldshell aura (TIER_AURA, below).
   worldturtle: 'WORLD_TURTLE_HANDLES',

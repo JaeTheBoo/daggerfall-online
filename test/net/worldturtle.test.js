@@ -1,5 +1,5 @@
-// Eterna's own: the World Turtle title, its turtle glyph and the Worldshell aura - a turtle beside the name, and a
-// turtle's shell in green and purple at the feet, seven hexagons making one big one on the Flower of Life of Eterna's
+// Lumenhal's own: the World Turtle title, its turtle glyph and the Worldshell aura - a turtle beside the name, and a
+// turtle's shell in green and purple at the feet, seven hexagons making one big one on the Flower of Life of Lumenhal's
 // own art. One handle list grants all three; the aura's shader is run here.
 import '../modsOff.js';
 import { test } from 'node:test';
@@ -24,10 +24,11 @@ import {
 } from '../../src/render/auraRing.js';
 import { glslFunctions, GlslDiscard } from '../glsl.mjs';
 import { wardrobeEntry } from '../../src/ui/collections/wardrobeCatalogue.js';
+import { configWithNameLists, listInConfig } from '../nameLists.mjs';
 
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const { subtle } = webcrypto;
-const toml = rd('server-account/wrangler.toml');
+const toml = configWithNameLists(rd('server-account/wrangler.toml'));
 const v = (k) => new RegExp(`^${k} = "([^"]*)"$`, 'm').exec(toml)?.[1];
 /** The Worker's config as it reads it: every handle list. */
 const ENV = Object.fromEntries([...toml.matchAll(/^([A-Z_]+_HANDLES) = "([^"]*)"$/gm)].map((m) => [m[1], m[2]]));
@@ -102,12 +103,12 @@ test('World Turtle the glyph: a turtle seen from above in seven figures - head, 
   for (const p of figuresOf(dets[1].path)[0]) assert.ok(insideOf(glyphEdges(dets[0].path.split(/(?=M)/)[0]), p), `the world on the middle plate (${p})`);
 });
 
-test('World Turtle grant: WORLD_TURTLE_HANDLES names Eterna, and the list grants the title, its glyph and the Worldshell together, case-folded; worn while held; off the list all three go; a guest and every other handle hold none', () => {
-  assert.equal(v('WORLD_TURTLE_HANDLES'), 'Eterna', 'for the in-game account Eterna');
+test('World Turtle grant: WORLD_TURTLE_HANDLES names Lumenhal, and the list grants the title, its glyph and the Worldshell together, case-folded; worn while held; off the list all three go; a guest and every other handle hold none', () => {
+  assert.equal(listInConfig(rd('server-account/wrangler.toml'), 'WORLD_TURTLE_HANDLES'), '', 'declared and blank, as the box\'s secrets file names the holder');
   assert.equal(TIER_LISTS.worldturtle, 'WORLD_TURTLE_HANDLES');
   assert.equal(TIER_GLYPH.worldturtle, 'worldturtle');
   assert.equal(TIER_AURA.worldturtle, 'worldshell');
-  for (const h of ['Eterna', 'eterna', 'ETERNA']) {
+  for (const h of ['Lumenhal', 'lumenhal', 'LUMENHAL']) {
     const p = row(h);
     assert.deepEqual(titlesHeld(p, ENV), ['worldturtle'], `${h}: by name, case-folded`);
     assert.deepEqual(glyphsOf(p, ENV, LATER), ['worldturtle'], 'and its glyph');
@@ -115,7 +116,7 @@ test('World Turtle grant: WORLD_TURTLE_HANDLES names Eterna, and the list grants
     assert.equal(equipRefusal('worldturtle', p, ENV), null);
     assert.equal(auraRefusal('worldshell', p, ENV), null);
   }
-  const et = row('Eterna', { title: 'worldturtle', aura: 'worldshell' });
+  const et = row('Lumenhal', { title: 'worldturtle', aura: 'worldshell' });
   assert.equal(titleWorn(et, ENV), 'worldturtle');
   assert.equal(auraWorn(et, ENV), 'worldshell');
   const w = wardrobeOf(et, ENV, LATER);
@@ -124,16 +125,16 @@ test('World Turtle grant: WORLD_TURTLE_HANDLES names Eterna, and the list grants
   assert.deepEqual([titlesHeld(et, off), glyphsOf(et, off, LATER), aurasHeld(et, off)], [[], [], []], 'off the list, all three go');
   assert.equal(auraWorn(et, off), undefined);
   assert.deepEqual(titlesHeld({ ...et, handle: null }, ENV), [], 'a guest holds none');
-  for (const h of ['trakel', 'Blob-Marley', 'SylviaBun', 'Eterna2', 'Etern', 'Eter na']) {
+  for (const h of ['kestrin', 'Jory-Quill', 'IvyThistle', 'Eterna2', 'Etern', 'Eter na']) {
     assert.ok(!titlesHeld(row(h), ENV).includes('worldturtle'), `${h} does not hold it`);
     assert.equal(auraRefusal('worldshell', row(h), ENV), 'not-held');
   }
   assert.equal(isStaff(['worldturtle']), false, 'a glyph, not a staff role');
 });
 
-test('World Turtle the service end to end: Eterna registers and holds all three, wears the title and the shell, and the token signs all three and verifies', async () => {
-  const { call, registered, identityPublic } = await standService({ WORLD_TURTLE_HANDLES: 'Eterna' });
-  const me = await registered('Eterna');
+test('World Turtle the service end to end: Lumenhal registers and holds all three, wears the title and the shell, and the token signs all three and verifies', async () => {
+  const { call, registered, identityPublic } = await standService({ WORLD_TURTLE_HANDLES: 'Lumenhal' });
+  const me = await registered('Lumenhal');
   assert.equal((await call('/v1/account/title', { title: 'worldturtle' }, me.secret)).status, 200);
   assert.equal((await call('/v1/account/aura', { aura: 'worldshell' }, me.secret)).status, 200);
   const r = await call('/v1/auth/token', {}, me.secret);

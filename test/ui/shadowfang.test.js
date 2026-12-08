@@ -27,10 +27,11 @@ import { readBadge, NAME_MAX } from '../../src/net/wire.js';
 import { createNameLayer } from '../../src/ui/nameLayer.js';
 import { RemotePlayers, PEER_HEIGHT } from '../../src/net/remotePlayers.js';
 import { perspective, mirrorProjectionX, lookAt } from '../../src/world/mat4.js';
+import { configWithNameLists, listInConfig } from '../nameLists.mjs';
 
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const { subtle } = webcrypto;
-const toml = rd('server-account/wrangler.toml');
+const toml = configWithNameLists(rd('server-account/wrangler.toml'));
 const v = (k) => new RegExp(`^${k} = "([^"]*)"$`, 'm').exec(toml)?.[1];
 
 // ── the fake document (acc3badge's shape) ──
@@ -126,44 +127,43 @@ test('SHADOW-FANG vocabulary: the title and the glyph join the closed lists, wit
 
 // ── THE GRANT ───────────────────────────────────────────────────────
 
-test('SHADOW-FANG grant: SirMcMobdon alone holds it, case-folded, title and glyph together - and is no longer an Apostle, the stored Apostle title lapsing off the next token (mutants: the list crossed with the Apostle\'s; a guest granted; the glyph without the title)', () => {
-  assert.equal(v('SHADOW_FANG_HANDLES'), 'SirMcMobdon', 'Mac: "SirMcMobdon gets a brand new title/glyph"');
-  assert.equal(v('APOSTLE_HANDLES'), '', 'Mac: "Remove them from Apostle"');
+test('SHADOW-FANG grant: Fenrick alone holds it, case-folded, title and glyph together - and is no longer an Apostle, the stored Apostle title lapsing off the next token (mutants: the list crossed with the Apostle\'s; a guest granted; the glyph without the title)', () => {
+  assert.equal(listInConfig(rd('server-account/wrangler.toml'), 'SHADOW_FANG_HANDLES'), '', 'declared and blank, as the box\'s secrets file names the holder');
   assert.equal(TIER_LISTS.shadowfang, 'SHADOW_FANG_HANDLES');
   assert.equal(TIER_GLYPH.shadowfang, 'shadowfang');
   // the whole config, as the Worker reads it
   const env = Object.fromEntries([...toml.matchAll(/^([A-Z_]+_HANDLES) = "([^"]*)"$/gm)].map((m) => [m[1], m[2]]));
   const row = (handle, over = {}) => ({ handle, created_at: 1_800_000_000, registered_at: 1_900_000_000, ...over });   // FOUNDER3: first played after the cutoff too, so no Founder
   const nowS = 1_900_000_000;
-  for (const h of ['SirMcMobdon', 'sirmcmobdon', 'SIRMCMOBDON']) {
+  for (const h of ['Fenrick', 'fenrick', 'FENRICK']) {
     // STAFF-PANEL1 (PIN MOVED): beside the developer's
     assert.deepEqual(titlesHeld(row(h), env).slice(0, 2), ['developer', 'shadowfang'], `${h}: Shadow Fang and the developer's first`);   // ADMIN-ALL (PIN MOVED): an Admin holds every cosmetic after these (test/server/admin_all.test.js) - the head is what is earned
     assert.ok(['dev', 'shadowfang'].every((g) => glyphsOf(row(h), env, nowS).includes(g)), `${h}: its glyph and the developer's`);   // ADMIN-ALL (PIN MOVED): an Admin holds every paint glyph (test/server/admin_all.test.js); PIN MOVED (STOREFRONT): in GLYPHS' order, the mask's (identityToken.js glyphsInOrder), so no longer at the head
   }
   const notAdmin = { ...env, DEVELOPER_HANDLES: '' };   // ADMIN-ALL (PIN MOVED): an Admin holds every title (the Apostle's too), so the lapse is read as a Shadow Fang alone
-  assert.equal(titleWorn(row('SirMcMobdon', { title: 'apostle' }), notAdmin), undefined, 'the Apostle title they wore lapses - held no longer, worn no longer');
-  assert.equal(titleWorn(row('SirMcMobdon', { title: 'shadowfang' }), env), 'shadowfang');
-  assert.equal(equipRefusal('shadowfang', row('SirMcMobdon'), env), null, 'theirs to wear');
-  assert.equal(equipRefusal('apostle', row('SirMcMobdon'), notAdmin), 'not-held');
-  assert.deepEqual(wardrobeOf(row('sirmcmobdon', { title: 'shadowfang' }), notAdmin, nowS), { titles: ['shadowfang'], title: 'shadowfang', glyphs: ['shadowfang'], auras: ['shadowcloak'], aura: null, insignia: [], icons: [], icon: null, armoryHeld: [], armory: null, effectsHeld: { kill: [], portal: [], mount: [] }, effects: null });   // PIN MOVED (STOREFRONT): and the effects held and worn;   // STAFF-PANEL1 (PIN MOVED): the developer's beside, the Shadow Fang still worn; PIN MOVED (WITCH1): and no profile icon; WB9g: and no insignia bought; SHADOW-CLOAK (PIN MOVED): the list holds the Holo Shadow Cloak now, held but not worn until they put it on; ARMORY (PIN MOVED): no Aura Armory piece held or worn; ADMIN-ALL (PIN MOVED): read as a Shadow Fang alone - an Admin's wardrobe is every cosmetic (test/server/admin_all.test.js)
-  for (const h of ['Dutchess', 'SquidKamer', 'Stranger']) {   // ADMIN-ALL (PIN MOVED): no Admin here - an Admin holds every title
+  assert.equal(titleWorn(row('Fenrick', { title: 'apostle' }), notAdmin), undefined, 'the Apostle title they wore lapses - held no longer, worn no longer');
+  assert.equal(titleWorn(row('Fenrick', { title: 'shadowfang' }), env), 'shadowfang');
+  assert.equal(equipRefusal('shadowfang', row('Fenrick'), env), null, 'theirs to wear');
+  assert.equal(equipRefusal('apostle', row('Fenrick'), notAdmin), 'not-held');
+  assert.deepEqual(wardrobeOf(row('fenrick', { title: 'shadowfang' }), notAdmin, nowS), { titles: ['shadowfang'], title: 'shadowfang', glyphs: ['shadowfang'], auras: ['shadowcloak'], aura: null, insignia: [], icons: [], icon: null, armoryHeld: [], armory: null, effectsHeld: { kill: [], portal: [], mount: [] }, effects: null });   // PIN MOVED (STOREFRONT): and the effects held and worn;   // STAFF-PANEL1 (PIN MOVED): the developer's beside, the Shadow Fang still worn; PIN MOVED (WITCH1): and no profile icon; WB9g: and no insignia bought; SHADOW-CLOAK (PIN MOVED): the list holds the Holo Shadow Cloak now, held but not worn until they put it on; ARMORY (PIN MOVED): no Aura Armory piece held or worn; ADMIN-ALL (PIN MOVED): read as a Shadow Fang alone - an Admin's wardrobe is every cosmetic (test/server/admin_all.test.js)
+  for (const h of ['Aldermoss', 'ZephyrKane', 'Stranger']) {   // ADMIN-ALL (PIN MOVED): no Admin here - an Admin holds every title
     assert.ok(!titlesHeld(row(h), env).includes('shadowfang'), `${h} does not hold it`);
     assert.ok(!glyphsOf(row(h), env, nowS).includes('shadowfang'));
     assert.equal(equipRefusal('shadowfang', row(h), env), 'not-held');
   }
-  assert.deepEqual(titlesHeld({ handle: null, created_at: 0 }, { SHADOW_FANG_HANDLES: 'SirMcMobdon' }), [], 'a guest holds none');
+  assert.deepEqual(titlesHeld({ handle: null, created_at: 0 }, { SHADOW_FANG_HANDLES: 'Fenrick' }), [], 'a guest holds none');
 });
 
 test('SHADOW-FANG token and relay: a token may carry the title and the glyph and verifies; the relay reads both out of the signature onto the peer\'s row, and a hello that only types them gets neither (mutants: the vocabulary without it, so the relay refuses the token)', async () => {
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pub = await importPublicKeyB64(Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url'), { subtle });
   const nowS = 1_760_000_000;
-  const tok = await mintToken({ s: 'acct-sf', n: 'SirMcMobdon', k: 'linked', t: 'shadowfang', g: ['shadowfang'] }, kp.privateKey, { subtle, nowS });
+  const tok = await mintToken({ s: 'acct-sf', n: 'Fenrick', k: 'linked', t: 'shadowfang', g: ['shadowfang'] }, kp.privateKey, { subtle, nowS });
   const r = await verifyToken(tok, pub, { subtle, nowS });
   assert.ok(r.ok, r.why);
   assert.equal(r.claims.t, 'shadowfang');
   assert.deepEqual(r.claims.g, ['shadowfang']);
-  assert.equal(claimsValid({ v: 1, s: 'acct-sf', n: 'SirMcMobdon', k: 'linked', i: nowS, e: nowS + 60, g: [...GLYPHS] }), true, 'every glyph at once still fits');
+  assert.equal(claimsValid({ v: 1, s: 'acct-sf', n: 'Fenrick', k: 'linked', i: nowS, e: nowS + 60, g: [...GLYPHS] }), true, 'every glyph at once still fits');
   // AUDIT B8: THE WIDEST TOKEN STILL PASSES THE HELLO - every glyph, the longest title, the longest name and account
   // id, a mute and the Renown cap - inside wire.js's TOKEN_RE (a 640-character body since world149; 512 before) and the verifier's 1024; and
   // (the merge) GUILD1c's three guild claims at their shapes' bounds (guildLaw.js GUILD_ID_RE, GUILD_TAG_RE, GUILD_MEMBER_RE)
@@ -195,7 +195,7 @@ test('SHADOW-FANG token and relay: a token may carry the title and the glyph and
 
   const room = fakeRoom('town:m9');
   const a = room.connect(), b = room.connect();
-  await room.hello(a, 'peer-0001', null, { name: 'SirMcMobdon', title: 'shadowfang', glyphs: ['shadowfang'] });
+  await room.hello(a, 'peer-0001', null, { name: 'Fenrick', title: 'shadowfang', glyphs: ['shadowfang'] });
   assert.equal(a.closed, null, 'the relay admitted the token');
   await room.hello(b, 'peer-0002');
   const seen = b.sent.find((m) => m.t === 'welcome').peers.find((p) => p.id === 'peer-0001');
@@ -236,7 +236,7 @@ test('SHADOW-FANG paint: a gradient title is its gradient clipped to its letters
 test('SHADOW-FANG over a head: the name layer paints the title once when it CHANGES - never every frame (a browser reads a colour back normalised, so a diff against it would rewrite the gradient for ever) - and the next title clears what this one set (mutants: the paint written every frame; a key skipped on the change)', () => {
   const doc = fakeDocument();
   const layer = createNameLayer({ doc, now: () => 1000 });
-  const pt = (over) => ({ id: 'peer-0001', name: 'SirMcMobdon', x: 400, y: 300, scale: 1, title: null, glyphs: [], ...over });
+  const pt = (over) => ({ id: 'peer-0001', name: 'Fenrick', x: 400, y: 300, scale: 1, title: null, glyphs: [], ...over });
   layer.render({ points: [pt({ title: 'shadowfang', glyphs: ['shadowfang'] })] });
   const title = find(layer.tagFor('peer-0001').node, 'dfname-title');
   assert.equal(title.textContent, 'Shadow Fang');
@@ -333,7 +333,7 @@ test('SHADOW-FANG (AUDIT A1/A2/A7/A10/B7) every face, round the edges: the profi
   doc.head = normalising('head'); doc.body = normalising('body');
   doc.getElementById = () => null;
   const layer = createNameLayer({ doc, now: () => 1000 });
-  const pt = { id: 'peer-0002', name: 'Tabby', x: 100, y: 100, scale: 1, title: null, glyphs: [] };
+  const pt = { id: 'peer-0002', name: 'Corvane', x: 100, y: 100, scale: 1, title: null, glyphs: [] };
   const colorOf = () => [0.2, 0.8, 0.3, 1];
   layer.render({ points: [pt], colorOf });
   const name = layer.tagFor('peer-0002').name;
@@ -359,13 +359,13 @@ const recorder = () => {
 
 test('SHADOW-FANG the classic face: a bitmap run takes one tint, so the gradient title is drawn a letter at a time along the gradient - black first, crimson last - over one run of its crimson a pixel down and right, its edge (mutants: one tint for the word; the edge run dropped; the letters in the wrong order)', () => {
   const rp = new RemotePlayers({ renderer: recorder(), deps: null, compose: async () => null });
-  rp.sync([{ id: 'peer-0001', name: 'SIRMCMOBDON', title: 'shadowfang', glyphs: ['shadowfang'], shown: { x: 0, y: 0, z: -10, yaw: 0 }, look: null }],
+  rp.sync([{ id: 'peer-0001', name: 'FENRICK', title: 'shadowfang', glyphs: ['shadowfang'], shown: { x: 0, y: 0, z: -10, yaw: 0 }, look: null }],
     (q) => [q.x, q.y, q.z], { bodyHeight: () => PEER_HEIGHT });
   const r = recorder();
   const drawn = rp.drawNames(r, FONT, mirrorProjectionX(perspective(Math.PI / 3, 16 / 9, 0.2, 6000)), lookAt([0, 1.7, 0], [0, 1.7, -10], [0, 1, 0]), 1600, 900, [0, 1.7, 0], 1, (q) => [q.x, q.y, q.z]);
   assert.equal(drawn, 2, 'the name and the title - one label line each');
   const [name, edge, ...letters] = r.runs;
-  assert.equal(name.quads.length, 'SIRMCMOBDON >'.replace(/ /g, '').length, 'the name run carries the wolf\'s mark');
+  assert.equal(name.quads.length, 'FENRICK >'.replace(/ /g, '').length, 'the name run carries the wolf\'s mark');
   assert.deepEqual(edge.color, TITLE_RGBA.shadowfang, 'the edge, in the crimson');
   assert.equal(edge.quads.length, 'ShadowFang'.length);
   assert.equal(letters.length, 'ShadowFang'.length, 'one run a letter (the space draws nothing)');
