@@ -88,5 +88,35 @@
       "test/server/lootrates_service.test.js"
     ],
     "why": "the judge's threads rolled ungated"
+  },
+  {
+    "name": "LOOT-RATES-the-first-read-unwaited",
+    "file": "game-server/src/lootRatesPull.js",
+    "old": "  const first = start ? tick() : Promise.resolve(false);",
+    "new": "  const first = start ? (tick(), Promise.resolve(false)) : Promise.resolve(false);",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "the server opened before the first read landed, and rolled ungated meanwhile"
+  },
+  {
+    "name": "LOOT-RATES-a-read-while-made-unposted",
+    "file": "game-server/src/lootRatesPull.js",
+    "old": "      if (last !== undefined && last !== startedWith) post(last);",
+    "new": "      if (last === undefined) post(null);",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "a read that landed while the server was made never reached the rooms"
+  },
+  {
+    "name": "LOOT-RATES-the-start-rates-uninstalled",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (lootRates !== undefined) holder.lootRates(lootRates);",
+    "new": "  if (lootRates === null) holder.lootRates(lootRates);",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "the rates read before the server opened were never installed"
   }
 ]

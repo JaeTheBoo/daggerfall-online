@@ -1,8 +1,9 @@
 // The game server's loot rates (src/systems/loot/lootLevelGate.js), read from the account service at start and then
 // every LOOT_RATES_PULL_MS, on a timer of its own and never on a room's tick. Each read is handed to `post`, which
 // installs it on every thread that rolls loot: the rooms and the judge. An ask is signed with the grant key
-// (src/net/gsLootRatesLaw.js). A read that fails keeps the rates the threads hold; until a first read lands, the next
-// ask comes after LOOT_RATES_RETRY_MS, and the threads roll ungated. With no grant key there is no read: it says so.
+// (src/net/gsLootRatesLaw.js). The server waits on the first read before it takes a player, so a slow service costs
+// a slower start, not ungated rolls. A read that fails keeps the rates the threads hold; until a first read lands, the
+// next ask comes after LOOT_RATES_RETRY_MS, and the threads roll ungated. With no grant key there is no read.
 import { sealGsLootRates, GS_LOOT_RATES_PATH, GS_LOOT_RATES_SIG_HEADER } from '../../src/net/gsLootRatesLaw.js';
 import { gsGrantAudienceOf, GS_GRANT_AUDIENCE_LIVE } from '../../src/net/gsGrantLaw.js';
 import { importReceiptKey } from '../../src/net/gate/gateReceipt.js';
@@ -34,8 +35,8 @@ export function lootRatesFromAnswer(answer) {
 
 /**
  * Reads the rates from the service at `url` with `key` (the grant key's private half) for `audience`, and hands each
- * read to `post`. Answers `{ pull, close, stats }`: `pull()` reads now, one read at a time, and answers whether rates
- * were posted; `close()` stops the timer.
+ * read to `post`. Answers `{ pull, first, close, stats }`: `pull()` reads now, one read at a time, and answers whether
+ * rates were posted; `first` is the first read's answer, settled within `waitMs`; `close()` stops the timer.
  * @param {{ url: string, key: CryptoKey, post: (rates: LootRates | null) => void, audience?: string,
  *   fetch?: typeof globalThis.fetch, log?: (line: string) => void, nowMs?: () => number, subtle?: SubtleCrypto,
  *   pullMs?: number, retryMs?: number, waitMs?: number, start?: boolean }} options
@@ -108,11 +109,14 @@ export function createLootRatesPull({
   };
   const tick = () => {
     timer = null;
-    pull().finally(arm);
+    const pulled = pull();
+    pulled.finally(arm);
+    return pulled;
   };
-  if (start) tick();
+  const first = start ? tick() : Promise.resolve(false);
   return {
     pull,
+    first,
     close() {
       closed = true;
       if (timer) clearTimeout(timer);
@@ -120,6 +124,35 @@ export function createLootRatesPull({
     },
     /** How many reads landed, and how many failed since the last that did. */
     stats: () => ({ reads, failed }),
+  };
+}
+
+/**
+ * Where the game server's reads go. The judge has each read at once. The rooms start with the last read (`held()`),
+ * which createGameServer installs before it takes a player, then have each read once `toRooms` names their post.
+ * @param {{ judge?: { post: (name: string, value: unknown) => void } | null }} [options]
+ */
+export function lootRatesPosts({ judge = null } = {}) {
+  /** The last read, or undefined before one lands. @type {LootRates | null | undefined} */
+  let last;
+  /** @type {((rates: LootRates | null) => void) | null} */
+  let rooms = null;
+  return {
+    /** @param {LootRates | null} rates */
+    post(rates) {
+      last = rates;
+      rooms?.(rates);
+      judge?.post('loot-rates', rates);
+    },
+    held: () => last,
+    /**
+     * Names the rooms' post, and posts a read that landed after `startedWith` while the server was being made.
+     * @param {(rates: LootRates | null) => void} post @param {LootRates | null | undefined} startedWith
+     */
+    toRooms(post, startedWith) {
+      rooms = post;
+      if (last !== undefined && last !== startedWith) post(last);
+    },
   };
 }
 

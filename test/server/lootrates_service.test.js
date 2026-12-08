@@ -1,6 +1,7 @@
 // The loot rates' road from the account service to every thread that rolls loot: the loot_rates table and its checks
 // (server-account/migrations/0237_loot_rates.sql, server-account/src/lootRates.js), the game server's signed door, its
-// read at start and on its own timer (game-server/src/lootRatesPull.js), and the post to the room workers and the judge.
+// read at start, waited on before the server opens, and on its own timer (game-server/src/lootRatesPull.js), and the post
+// to the room workers and the judge.
 // The rates here are made up (test/lootRates.mjs): the real ones are kept out of the repository.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,7 +20,8 @@ import {
 import { sealGsChapters, GS_CHAPTERS_PATH, GS_CHAPTERS_SIG_HEADER } from '../../src/net/gsChaptersLaw.js';
 import { importPublicKeyB64 } from '../../src/net/identityToken.js';
 import { installedLootRates } from '../../src/systems/loot/lootLevelGate.js';
-import { createLootRatesPull, lootRatesPullFromEnv, lootRatesFromAnswer } from '../../game-server/src/lootRatesPull.js';
+import { createLootRatesPull, lootRatesPullFromEnv, lootRatesFromAnswer, lootRatesPosts } from '../../game-server/src/lootRatesPull.js';
+import { createGameServer } from '../../game-server/src/gameServer.js';
 import { createRoomPool, LOOT_RATES } from '../../game-server/src/pool.js';
 import { judgePost } from '../../game-server/src/actVerdict.js';
 import { STAND_IN_LOOT_RATES, clearLootRates } from '../lootRates.mjs';
@@ -194,5 +196,60 @@ test("the judge's threads install the rates posted to them, and a null takes the
   judgePost('loot-rates', STAND_IN_LOOT_RATES);
   assert.deepEqual(installedLootRates(), STAND_IN_LOOT_RATES);
   judgePost('loot-rates', null);
+  assert.equal(installedLootRates(), null);
+});
+
+test('the first read is waited on: it answers whether it landed, and a service that never answers is given up within the wait (mutants: the first read unwaited)', async (t) => {
+  const rates = await standRates();
+  await saveLootRates(rates.env.DB, STAND_IN_LOOT_RATES, 1000, 'Owner');
+  const posted = [];
+  const landed = createLootRatesPull({ url: 'https://accounts.invalid', key: rates.key.privateKey, post: (r) => posted.push(r), fetch: rates.fetch, pullMs: 1e9, log: () => {} });
+  t.after(() => landed.close());
+  assert.equal(await landed.first, true);
+  assert.deepEqual(posted, [STAND_IN_LOOT_RATES], 'posted before the first read answers');
+  const hung = (url, init) => new Promise((resolve, reject) => init.signal.addEventListener('abort', () => reject(init.signal.reason)));
+  const lines = [];
+  const startedMs = Date.now();
+  const silent = createLootRatesPull({ url: 'https://accounts.invalid', key: rates.key.privateKey, post: () => assert.fail('nothing to post'), fetch: hung, waitMs: 50, retryMs: 1e9, log: (l) => lines.push(l) });
+  t.after(() => silent.close());
+  assert.equal(await silent.first, false);
+  assert.ok(Date.now() - startedMs < 2000, 'given up within the wait, not held');
+  assert.deepEqual(lines, ['loot rates: the account service gave none (TimeoutError); loot rolls ungated until a read lands']);
+  const unstarted = createLootRatesPull({ url: 'https://accounts.invalid', key: rates.key.privateKey, post: () => {}, fetch: hung, start: false });
+  assert.equal(await unstarted.first, false, 'no read asked, none waited on');
+});
+
+test("the reads' posts: the judge has each at once, the rooms start with the last, and a read that lands while the server is made is posted after (mutants: a read while made unposted)", () => {
+  const judged = [];
+  const posts = lootRatesPosts({ judge: { post: (name, value) => judged.push([name, value]) } });
+  assert.equal(posts.held(), undefined, 'none before a read lands');
+  posts.post(STAND_IN_LOOT_RATES);
+  const startRates = posts.held();
+  assert.equal(startRates, STAND_IN_LOOT_RATES);
+  const changed = { ...STAND_IN_LOOT_RATES, droughtFrom: 6 };
+  posts.post(changed);
+  const rooms = [];
+  posts.toRooms((r) => rooms.push(r), startRates);
+  assert.deepEqual(rooms, [changed], 'the read that landed while the server was made');
+  posts.post(null);
+  assert.deepEqual(rooms, [changed, null]);
+  assert.deepEqual(judged, [['loot-rates', STAND_IN_LOOT_RATES], ['loot-rates', changed], ['loot-rates', null]]);
+  const quiet = lootRatesPosts();
+  quiet.post(null);
+  const none = [];
+  quiet.toRooms((r) => none.push(r), quiet.held());
+  assert.deepEqual(none, [], 'the rooms started with it: nothing more to post');
+  lootRatesPosts().toRooms((r) => none.push(r), undefined);
+  assert.deepEqual(none, [], 'no read landed: nothing to post');
+});
+
+test('a game server started with rates installs them before it takes a player, and one started without installs none (mutants: the start rates uninstalled)', async (t) => {
+  const { publicKey } = await keyPair();
+  const gs = await createGameServer({ port: 0, publicKey, log: () => {}, lootRates: STAND_IN_LOOT_RATES });
+  t.after(() => gs.close());
+  assert.deepEqual(installedLootRates(), STAND_IN_LOOT_RATES);
+  clearLootRates();
+  const plain = await createGameServer({ port: 0, publicKey, log: () => {} });
+  t.after(() => plain.close());
   assert.equal(installedLootRates(), null);
 });

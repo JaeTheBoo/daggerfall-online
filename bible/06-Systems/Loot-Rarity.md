@@ -46,7 +46,8 @@ step starts its climb at the step, on the level after its hold. Under one more l
 **Where the rates live.** Not in the repository. The account service keeps them in one `loot_rates` row
 (`server-account/src/lootRates.js`), which an Admin sets in the staff page's Loot group (`Staff-Page.md`). The game
 server reads them at start and every minute, over a signed ask to `/v1/gs/loot-rates`
-(`game-server/src/lootRatesPull.js`), and posts them to its room workers and judge threads. A failed read keeps the
+(`game-server/src/lootRatesPull.js`), and posts them to its room workers and judge threads. It waits on the first
+read, for at most 8 seconds, before it takes a player, so a slow service costs a slower start. A failed read keeps the
 rates the threads hold.
 
 **No rates, no gate.** With none installed (`setLootRates`), every factor is 1 and the drought always builds. That is
