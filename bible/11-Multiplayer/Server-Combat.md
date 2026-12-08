@@ -2443,8 +2443,9 @@ whole by a guard, is built whole under a smaller draw, and the relay cannot tell
   relay holds no loot the server owns, and a newcomer stands no body, and loots no pack, on the seat's word. A
   search's find (`srch:`) stays in the memory.
 - Each welcome carries `gs`, the address. The session keeps it as `gsAt`, and `startGsShadowHost` joins that
-  server on the first welcome that names one. A `?gs=` on the page wins. The page keeps its first address, so a
-  changed one takes a reload.
+  server on the first welcome that names one. A `?gs=` on the page wins when it names a realm's own game server or
+  one on this machine (`src/net/realmHosts.js` `isRealmServer`). The host hands that server the player's sign-in, so
+  a `?gs=` that names any other is read as none. The page keeps its first address, so a changed one takes a reload.
 - Both addresses go through `gsAddressOf`: a `ws:` or `wss:` host with no credentials, path, query or hash. An
   address it refuses starts nothing, and the page logs it once.
 

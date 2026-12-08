@@ -1,0 +1,56 @@
+[
+  {
+    "name": "REALMHOSTS-any-scheme-on-this-machine",
+    "file": "src/net/realmHosts.js",
+    "old": "  if (url.protocol !== 'ws:' && url.protocol !== 'wss:') return false;\n",
+    "new": "",
+    "tests": [
+      "test/net/realmhosts.test.js"
+    ]
+  },
+  {
+    "name": "REALMHOSTS-realm-in-the-clear",
+    "file": "src/net/realmHosts.js",
+    "old": "  return url.protocol === 'wss:' && Object.values(REALM_HOSTS).some((hosts) => hosts[role] === url.hostname);",
+    "new": "  return Object.values(REALM_HOSTS).some((hosts) => hosts[role] === url.hostname);",
+    "tests": [
+      "test/net/realmhosts.test.js"
+    ]
+  },
+  {
+    "name": "REALMHOSTS-any-wss-host",
+    "file": "src/net/realmHosts.js",
+    "old": "  return url.protocol === 'wss:' && Object.values(REALM_HOSTS).some((hosts) => hosts[role] === url.hostname);",
+    "new": "  return url.protocol === 'wss:';",
+    "tests": [
+      "test/net/realmhosts.test.js"
+    ]
+  },
+  {
+    "name": "REALMHOSTS-any-role",
+    "file": "src/net/realmHosts.js",
+    "old": "hosts[role] === url.hostname",
+    "new": "Object.values(hosts).includes(url.hostname)",
+    "tests": [
+      "test/net/realmhosts.test.js"
+    ]
+  },
+  {
+    "name": "REALMHOSTS-link-relay-raw",
+    "file": "src/scenes/realmHomeHost.js",
+    "old": "  relayUrl(firstRealmServer([params.get('server'), getPref('onlineServer')], 'relay') ?? DEFAULT_SERVER);",
+    "new": "  relayUrl(params.get('server') || getPref('onlineServer') || DEFAULT_SERVER);",
+    "tests": [
+      "test/net/realmhosts.test.js"
+    ]
+  },
+  {
+    "name": "REALMHOSTS-link-game-server-raw",
+    "file": "src/scenes/gsShadowHost.js",
+    "old": "const pageGs = () => firstRealmServer([pageParam('gs')], 'gameServer');",
+    "new": "const pageGs = () => pageParam('gs');",
+    "tests": [
+      "test/server/gameserver_mixedroom.test.js"
+    ]
+  }
+]

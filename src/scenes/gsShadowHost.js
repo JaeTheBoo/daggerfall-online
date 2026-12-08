@@ -41,13 +41,16 @@ import { createMarkTell } from './gsMarkTell.js';
 import { createTripTell } from './gsTripTell.js';
 import { createGsRenownUp } from '../net/gsRenownUp.js';
 import { pageParam } from '../systems/pageQuery.js';
+import { firstRealmServer } from '../net/realmHosts.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
 /** The motor's own ways of placing or pushing the body: each one re-anchors the server. */
 export const PLACEMENTS = Object.freeze(['spawn', 'pinFeet', 'carryBy', 'offsetOrigin', 'restoreFall', 'blowPush', 'blowKnockDown', 'techniqueLaunch']);
 
-const pageGs = () => pageParam('gs');
+/** The game server the page's link names (`?gs=`), where it is a realm's own or one on this machine
+ *  (net/realmHosts.js): the host hands it the player's sign-in. Any other is read as none, so the relay's is joined. */
+const pageGs = () => firstRealmServer([pageParam('gs')], 'gameServer');
 
 /** The jump boost of the body's own skill and abilities, without a Jump spell: what the hello claims. */
 export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? JUMP_SPELL_MULTIPLIER : 0) : 1);

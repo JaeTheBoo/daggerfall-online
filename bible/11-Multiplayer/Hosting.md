@@ -92,10 +92,15 @@ record last. Its folder stays, for a restore on another box. Each realm has its 
 units (`dfo-<realm>-*`), configs (`wrangler.<realm>.toml`) and served folders. The scripts that run from a copy, such
 as the backup client and the secret door, read the record each time.
 
-**Each realm's names** are in `realms.mjs`, the one table of them. The beta's are `beta.daggerfalljs.dev`,
-`beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`, `accounts`, `relay`, `gs` and
-`staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked. Each box's watch probes
-both realms' public names, wherever DNS points them.
+**Each realm's names** are in `src/net/realmHosts.js`, the one table of them, which `realms.mjs` reads. The beta's are
+`beta.daggerfalljs.dev`, `beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`,
+`accounts`, `relay`, `gs` and `staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked.
+Each box's watch probes both realms' public names, wherever DNS points them.
+
+**The page joins only its realms' servers.** It hands the relay and the game server the player's sign-in, so it joins
+the relay a link's `?server=` or the Relay setting names only where that is a realm's own relay or one on this machine
+(`isRealmServer`), and the main realm's relay otherwise (`src/scenes/realmHomeHost.js` `realmRelayOf`). A `?gs=` is held
+to the realms' game servers the same way. A realm's own server is joined only over `wss:`.
 
 **On one box** the account service runs beside the relay under `run.mjs`, and no line is made. The laws the service
 reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`) go into its file on the box too. The stack's Caddyfile gathers
