@@ -3,7 +3,8 @@
 // share its Enchanting rank at the account service gives, at each step of the ladder, whatever its page sent. A
 // cheating page that names a Master's quarter for a character with none pays the whole price; a share no rank gives is
 // refused; a forged minute is not laid on the piece. With the account service away the enchant is asked again, and
-// nothing is taken.
+// nothing is taken. At an enchanting station in a private house, a caravan or a ship's cabin at sea, rooms the relay
+// never seats, the enchant is made and paid as in the hall; from a dungeon or a street it is refused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
@@ -12,20 +13,25 @@ import { xpForRank } from '../../src/net/professionLaw.js';
 import { enchantGold } from '../../src/net/alchemyLaw.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { VAULT_ENCHANT_PATH, VAULT_KEY_HEADER } from '../../src/net/realm/vaultWire.js';
+import { worldRoom } from '../../src/net/wire.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 /** Charing's guild hall, where the Item Maker stands (tools/lib/redCrafts.mjs). */
 const HALL = 'interior:m4326545.132107';
+/** The starting dungeon (tools/lib/redDoors.mjs). */
+const DUNGEON = 'dungeon:m187853213';
+/** A town's street, where no station stands. */
+const TOWN = 'town:m233992630';
 const PICKS = [['FeatherWeight', -1, 0], ['BadReactionsFrom', 1, 1]];
 /** The sky the enchanters' saves hold: an honest page's classic minute. */
 const SKY = 3_000_000;
 
 /**
- * An enchanter in the hall with a plain longsword and `gold`, its Enchanting at `rank` (none at 0) under the choice
- * `spec50` at the account service, the professions open there.
+ * An enchanter with a plain longsword and `gold`, its Enchanting at `rank` (none at 0) under the choice `spec50` at
+ * the account service, the professions open there. It sits in `seat`, the hall unless named; null sits nowhere.
  */
-async function enchanter(/** @type {any} */ realm, rank = 0, spec50 = /** @type {string | null} */ (null), gold = 20_000) {
+async function enchanter(/** @type {any} */ realm, rank = 0, spec50 = /** @type {string | null} */ (null), gold = 20_000, seat = /** @type {string | null} */ (HALL)) {
   const x = await realm.character({ kind: null, gold, items: [Object.assign(createWeapon(120, 1, () => 0.5), { isIdentified: true })], more: { classicMinutes: SKY } });
   realm.S.env.PROFESSIONS_OPEN = 'on';
   if (rank > 0) {
@@ -33,7 +39,7 @@ async function enchanter(/** @type {any} */ realm, rank = 0, spec50 = /** @type 
       .prepare('INSERT INTO prof_tracks (player, char_id, profession, xp, spec50, updated_at) VALUES (?, ?, ?, ?, ?, 1)')
       .run(x.H.a.id, x.H.a.character, 'enchanting', xpForRank(rank), spec50);
   }
-  await x.seat(HALL);
+  if (seat) await x.seat(seat);
   const sword = x.items().find((/** @type {any} */ it) => it.group === 'Weapons' && it.templateIndex === 120);
   /** The enchant asked with `a` over the picks: its answer and the gold it took. */
   const enchant = async (/** @type {any} */ a = {}) => {
@@ -98,6 +104,27 @@ test('the enchant share, the account service away: the enchant is asked again, n
   const back = await e.enchant({ d: 20 });
   assert.equal(back.r?.ok, true, JSON.stringify(back.r));
   assert.equal(back.paid, enchantGold(full, 20));
+});
+
+test("the enchant at a home's, a caravan's or a ship's enchanting station: a private house, a caravan or a ship's cabin at sea is no seat the relay tells, and the enchant is made and paid there as in the hall, a Master's share too; from a dungeon or a street it is refused and nothing taken (mutants: a station's act asked again; a ship's station refused; a street taken for a station)", { skip }, async (t) => {
+  const realm = await openRealm({ arena2: /** @type {string} */ (ARENA2) });
+  t.after(() => realm.release());
+  const full = (await (await enchanter(realm)).enchant()).paid;
+  const home = await (await enchanter(realm, 0, null, 20_000, null)).enchant();
+  assert.equal(home.r?.ok, true, JSON.stringify(home.r));
+  assert.equal(home.paid, full, "the hall's price");
+  assert.ok((home.piece?.enchantments?.length ?? 0) >= 2, 'the rows laid');
+  const master = await (await enchanter(realm, 100, 'efficient', 20_000, null)).enchant();
+  assert.deepEqual([master.r?.ok, master.paid], [true, enchantGold(full, 25)], JSON.stringify(master.r));
+  // a ship's cabin at sea rides the cell it sails in, in the Bay and past it
+  for (const cell of [worldRoom(200, 200), worldRoom(-40, 70)]) {
+    const ship = await (await enchanter(realm, 0, null, 20_000, cell)).enchant();
+    assert.deepEqual([ship.r?.ok, ship.paid], [true, full], `${cell}: ${JSON.stringify(ship.r)}`);
+  }
+  for (const room of [DUNGEON, TOWN]) {
+    const away = await (await enchanter(realm, 0, null, 20_000, room)).enchant();
+    assert.deepEqual([away.r?.ok, away.r?.why, away.paid, away.piece?.enchantments?.length ?? 0], [false, 'seat', 0, 0], `${room}: ${JSON.stringify(away.r)}`);
+  }
 });
 
 test("the enchant share's door: the vault's key and the home's own checkout, never a character a caller names", { skip }, async (t) => {

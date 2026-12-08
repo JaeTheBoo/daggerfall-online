@@ -24,7 +24,7 @@ import {
   slotField,
   SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
-import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
+import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind } from '../../src/net/realm/actKinds.js';
 import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationActs.js';
 import { stationSeatAnswer } from './homeStationSeat.js';
 import { journeyBackAnswer } from './journeyBack.js';
@@ -52,7 +52,7 @@ import {
   countGold,
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
-import { seatRoomOk, cellSeatOk, seatFor, seatHoldingPixel, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
+import { seatRoomOk, cellSeatOk, seatFor, actSeatOf, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { raidRegionOfKey, raidsGiven, clockRaided } from './raidRegard.js';
 import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
@@ -2788,11 +2788,10 @@ export class Character {
       const kept = goldKind(m.k) ? this._keptAct(h, m.k, m.a?.i) : null;
       if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept, ...(await stationKeptVoucher(this.env, h.id, h.heldClock, m.k, m.a.i)) });
       if (this.acting != null || !this.acts.take()) return no('busy');
-      // an act with a place needs a seat there; until the relay told one, the page asks again
-      const seated = SEATED_KINDS.includes(m.k);
-      if (seated && !h.owned?.rooms?.length) return no('again');
-      const at = !seated ? null : m.k === 'journey' || SEAT_OF[m.k] === 'street' ? seatHoldingPixel(h.owned.rooms, m.a?.o, SEAT_OF[m.k]) : seatFor(h.owned.rooms, SEAT_OF[m.k]);
-      if (seated && !at) return no('seat');
+      // an act with a place needs a seat there (homeSeats.js actSeatOf)
+      const seat = actSeatOf(m.k, h.owned?.rooms ?? [], m.a?.o);
+      if ('why' in seat) return no(seat.why);
+      const at = seat.at;
       // the judge reads every use the home heard
       await this._foldKept(h);
       // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim

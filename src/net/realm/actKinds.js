@@ -561,18 +561,20 @@ export const goldKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].gold 
 /** Whether the home works act `k` out itself (server/src/stationActs.js, journeyBack.js), with no judge. @param {string} k */
 export const homeKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].home === true;
 /**
- * Where each act with a place is asked, by the seats the relay told the home (server/src/homeSeats.js seatFor): `town`
- * a town or a building in one, `building` a building, `indoors` a building or a dungeon, `street` a town, a building
- * or the road's world cell, `any` a place or the road's world cell. The home hands the judge the seat it read (`at`),
- * never the page's word for it. A town's street is a world cell, so the watch's acts take `street`.
- * @type {Readonly<Record<string, 'town' | 'building' | 'indoors' | 'street' | 'any'>>}
+ * Where each act with a place is asked, by the seats the relay told the home (server/src/homeSeats.js actSeatOf):
+ * `town` a town or a building in one, `building` a building, `indoors` a building or a dungeon, `street` a town, a
+ * building or the road's world cell, `any` a place or the road's world cell, `station` a building, none, or a ship's
+ * cell at sea, as a home's station stands in rooms the relay never seats. The home hands the judge the seat it read
+ * (`at`), never the page's word for it. A town's street is a world cell, so the watch's acts take `street`.
+ * @type {Readonly<Record<string, 'town' | 'building' | 'indoors' | 'street' | 'any' | 'station'>>}
  */
 export const SEAT_OF = Object.freeze({
   shipBuy: 'town',
   shipSell: 'town',
   train: 'building',
   spellBuy: 'building',
-  spellMake: 'building',
+  // the Spell Maker stands in the Mages Guild, and a home's or a caravan's spellmaking station opens it too
+  spellMake: 'station',
   journey: 'any',
   journeyBack: 'any',
   summon: 'indoors',
@@ -615,7 +617,8 @@ export const SEAT_OF = Object.freeze({
   imbue: 'building',
   gemExtract: 'building',
   curseLift: 'building',
-  enchant: 'building',
+  // the Item Maker stands in the Mages Guild, and a home's or a caravan's enchanting station opens it too
+  enchant: 'station',
   imprint: 'building',
   // an account's acts are a bank's: its rule reads the building and its region (bankActs.js)
   deposit: 'building',
@@ -625,8 +628,6 @@ export const SEAT_OF = Object.freeze({
   repay: 'building',
   borrow: 'building',
 });
-/** The acts whose seat the home checks. */
-export const SEATED_KINDS = Object.freeze(Object.keys(SEAT_OF));
 /** Whether act `k` may be seated in the road's cell: the page says its place to the relay before it asks, and names
  *  the map pixel it stands on (`o`), as a cell spans many places. @param {string} k */
 export const cellSeated = (k) => SEAT_OF[k] === 'any' || SEAT_OF[k] === 'street';
