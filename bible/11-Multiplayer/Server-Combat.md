@@ -405,8 +405,10 @@ The session's `gp` handler keeps the new pass, and the shadow host sends it up i
 `PASS_ASK_MAX_MS` (10 minutes), until the server names the seat. The server reads the new pass as it reads any: a
 run-out or forged one still names nobody.
 
-The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. A hello that carries a
-token marks it spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
+The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. The minter hands it
+the game server's own token, which the mint answers beside the relay rooms' one, and the game server refuses a token
+minted for a room or a home (`06-Systems/Accounts-And-Cloud-Saves-Arc.md`). A hello that carries a token marks it
+spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
 token lets the room go, and the host mints again after `RETRY_MS` or the minter's own hold (`coolMs`), the longer,
 and up to half as long again, so pages that failed together do not ask together. It says the failure once a streak.
 

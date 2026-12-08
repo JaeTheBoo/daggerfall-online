@@ -212,7 +212,7 @@
   {
     "name": "SCALE5a-unopened-a-no-op",
     "file": "src/net/accountClient.js",
-    "old": "      if (held && room != null && held.token === token) held.rooms.delete(room);",
+    "old": "      if (held && room != null && (held.token === token || held.gs === token)) held.rooms.delete(room);",
     "new": "      void room;",
     "tests": [
       "test/net/scale5a.test.js"
@@ -222,8 +222,8 @@
   {
     "name": "SCALE5a-unopened-forgets-every-room",
     "file": "src/net/accountClient.js",
-    "old": "      if (held && room != null && held.token === token) held.rooms.delete(room);",
-    "new": "      if (held && room != null && held.token === token) held.rooms.clear();",
+    "old": "      if (held && room != null && (held.token === token || held.gs === token)) held.rooms.delete(room);",
+    "new": "      if (held && room != null && (held.token === token || held.gs === token)) held.rooms.clear();",
     "tests": [
       "test/net/scale5a.test.js"
     ],

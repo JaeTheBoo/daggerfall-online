@@ -183,8 +183,8 @@ event moves the copy in memory, and the home stores it when the game server's fe
 fight costs about one store a minute. `Server-Character.md` has the copy, the events, the door and the modes.
 
 **The game server reads the save.** When a seat joins a room, the game server asks the home for the character's
-record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The player's token names the character, and the
-read does not take it. The home answers the save it holds and the save's revision, and leaves the save out when the
+record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The game server's seal names the character. A
+player's token reads nothing there. The home answers the save it holds and the save's revision, and leaves the save out when the
 game server holds that revision. It answers none while an act is lent or the character goes. It reads outside its
 queue, so a checkout or a commit never holds a seat's welcome. `Server-Character.md` has the answers.
 

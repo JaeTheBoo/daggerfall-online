@@ -20,7 +20,8 @@ export async function gsSeat(ctx, env, body) {
   if (!raw) return { error: 'no-identity-key' };
   if (keyFor.raw !== raw) keyFor = { raw, key: await importPublicKeyB64(raw, { subtle: ctx.subtle }) };
   if (!keyFor.key || typeof body?.tok !== 'string') return { error: 'body' };
-  const r = await verifyToken(body.tok, keyFor.key, { subtle: ctx.subtle, nowS: ctx.nowS, maxTtlS: MAX_TTL_S });
+  // the game server hands on the token its seat joined with, the game server's own (identityToken.js TOKEN_AUDIENCES)
+  const r = await verifyToken(body.tok, keyFor.key, { subtle: ctx.subtle, nowS: ctx.nowS, maxTtlS: MAX_TTL_S, aud: 'gs' });
   if (!r.ok) return { error: 'token' };
   const { s, rc, ci } = r.claims;
   if (await overRate(ctx, `gs:${s}`, 60)) return { error: 'rate' };

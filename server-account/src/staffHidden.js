@@ -43,6 +43,7 @@
 // the subject - a Hide me game's or a follow eye's - when one still stands; else as the subject alone, which the
 // `hidden-token` row (or the `follow` row) names.
 import { mintToken, mintHideOrder, MAX_TTL_S, _b64url } from '../../src/net/identityToken.js';
+import { gsTokenBeside } from './mintAudience.js';
 import { openHiddenSeen } from '../../src/net/hiddenSeen.js';
 import { displayName, accountKind, isMuted, mutedUntil, nameAsOf } from './accounts.js';
 import { conductAgreed } from './safety.js';
@@ -106,9 +107,9 @@ const HIDDEN_SINCE_SQL = LAPSED_SQL.replace(
  * `{ error: 'staff-session-lapsed' }` (STAFF-PANEL5-HIDDEN-FIX): the staff session the game was hidden by went idle or ran out its 8 hours while the game watched, and nothing
  * the staff member did since showed them - no token at all then, never a visible one beside the watched player, until
  * they sign in again (hidden again) or sign out or press Show myself (visible by their own word).
- * @param {any} ctx @param {any} env @param {any} player the mint's account row @param {CryptoKey} key the identity key
+ * @param {any} ctx @param {any} env @param {any} player the mint's account row @param {CryptoKey} key the identity key @param {'home' | 'room' | undefined} [ad] its door (mintAudience.js)
  */
-export async function hiddenToken(ctx, env, player, key) {
+export async function hiddenToken(ctx, env, player, key, ad = undefined) {
   const role = staffRole(player, env);
   if (!role) return null; // every other account: nothing read, the bytes it always minted
   const { subtle, nowS } = ctx;
@@ -137,13 +138,20 @@ export async function hiddenToken(ctx, env, player, key) {
   }).run();
   const g = glyphsOf(player, env, nowS).filter((x) => HIDDEN_GLYPHS.includes(x));
   const mu = isMuted(player, nowS) ? mutedUntil(player) : undefined;
-  const token = await mintToken(
-    { s: sub, n: HIDDEN_NAME, k: accountKind(player), ...(g.length ? { g } : {}), ...(mu ? { mu } : {}), hd: 1 },
-    key,
-    { subtle, nowS },
-  );
+  const claims = {
+    s: sub,
+    n: HIDDEN_NAME,
+    k: accountKind(player),
+    ...(g.length ? { g } : {}),
+    ...(mu ? { mu } : {}),
+    hd: 1,
+    ...(ad ? { ad } : {}),
+  };
+  const token = await mintToken(claims, key, { subtle, nowS });
+  const gsToken = await gsTokenBeside(claims, key, { subtle, nowS });
   return {
     token,
+    ...(gsToken ? { gsToken } : {}),
     name: HIDDEN_NAME,
     accountName: displayName(player),
     nameAs: nameAsOf(player),

@@ -3476,7 +3476,8 @@ export class Room {
     const maxTtlS = Number.isSafeInteger(configured) && configured > 0
       ? Math.min(configured, MAX_TTL_S) : MAX_TTL_S;
 
-    const r = await verifyToken(m.tok, this._verifyKey, { subtle: crypto.subtle, nowS, maxTtlS });
+    // a token minted for a home or the game server opens no room (identityToken.js TOKEN_AUDIENCES)
+    const r = await verifyToken(m.tok, this._verifyKey, { subtle: crypto.subtle, nowS, maxTtlS, aud: 'room' });
     if (!r.ok) return { error: `token ${r.why}` };
 
     // ═══ REALM-DOOR: ONLINE IS THE REALM'S ═══════════════════════

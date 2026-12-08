@@ -11,7 +11,7 @@
   {
     "name": "SCALE2-A-never-reused",
     "file": "src/net/accountClient.js",
-    "old": "    if (!lives(now(), secret)) return null;\n    return held.token;",
+    "old": "    if (!lives(now(), secret)) return null;\n    return tokenFor(held, room);",
     "new": "    if (!lives(now(), secret)) return null;\n    return null;",
     "tests": [
       "test/net/scale2.test.js"
