@@ -112,8 +112,8 @@
   {
     "name": "WB14g-the-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct280'; // acct280: the staff page gives Aurum to an account, an Admin's alone (staffAurum.js, /v1/staff/aurum/give, a ledger line of kind `staff`), and its Characters list counts the characters in play. No migration. Deploy in either order with the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct159'; // acct280: the staff page gives Aurum to an account, an Admin's alone (staffAurum.js, /v1/staff/aurum/give, a ledger line of kind `staff`), and its Characters list counts the characters in play. No migration. Deploy in either order with the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct281'; // acct281: a letter of credit pays only a whole number of gold, so a record's letter with any other value pays nothing (src/net/realm/realmGoldLaw.js letterGoldOf)",
+    "new": "export const ACCOUNT_VERSION = 'acct159'; // acct281: a letter of credit pays only a whole number of gold, so a record's letter with any other value pays nothing (src/net/realm/realmGoldLaw.js letterGoldOf)",
     "tests": [
       "test/net/gate/wb14g_pays.test.js"
     ],

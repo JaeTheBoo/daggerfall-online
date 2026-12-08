@@ -141,6 +141,25 @@ test('REALM P2.2 law: the record pays exactly as the client\'s wallet pays - ded
   assert.equal(creditSave(c, -1), false);
 });
 
+test('a letter of credit whose value is no whole number of gold pays nothing, on the record and in the wallet', () => {
+  const BANK_GOLD = 250_000;
+  for (const forgedValue of ['x', {}, null, 2.5, -1_000, 1e300]) {
+    const named = JSON.stringify(forgedValue);
+    const make = () => ({ goldPieces: 0, items: [letter(forgedValue)], bankAccounts: [{ accountGold: 0 }, { accountGold: BANK_GOLD }] });
+    const record = make();
+    const wallet = make();
+    assert.equal(payableOf(record, 1), BANK_GOLD, `a letter worth ${named} adds nothing to what the record can pay`);
+    assert.equal(payFromSave(record, BANK_GOLD, 1), true);
+    assert.equal(record.bankAccounts[1].accountGold, 0, `the bank pays the whole price past a letter worth ${named}`);
+    const shortfall = deductGold(wallet, BANK_GOLD);
+    assert.equal(shortfall, BANK_GOLD, `the wallet's letter worth ${named} pays none of it either`);
+    wallet.bankAccounts[1].accountGold -= shortfall;
+    assert.deepEqual(record, wallet, `the record and the wallet agree past a letter worth ${named}`);
+    const unbacked = { goldPieces: 0, items: [letter(forgedValue)], bankAccounts: [{ accountGold: 0 }, { accountGold: 0 }] };
+    assert.equal(payFromSave(unbacked, 100, 1), false, `a letter worth ${named} alone pays for nothing`);
+  }
+});
+
 // ---- the service -----------------------------------------------------------------------------------------------------
 
 test('REALM P2.2: a realm character founds, deposits and withdraws on its record - the guild\'s write and the record\'s gold in one batch, each one sequence on', async () => {
