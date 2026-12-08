@@ -403,7 +403,7 @@ import { takeGsGrants, gsGrantsOn, GS_GRANT_STATUS } from './gsGrants.js';
 import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
 import { gsChapterSheet, GS_CHAPTERS_STATUS } from './gsChapters.js';
 import { GS_CHAPTERS_PATH, GS_CHAPTERS_SIG_HEADER, GS_CHAPTERS_MAX_BYTES } from '../../src/net/gsChaptersLaw.js';
-import { gsLootRates, GS_LOOT_RATES_STATUS } from './lootRates.js';
+import { gsLootRates, GS_LOOT_RATES_STATUS, pageLootRates } from './lootRates.js';
 import { GS_LOOT_RATES_PATH, GS_LOOT_RATES_SIG_HEADER, GS_LOOT_RATES_MAX_BYTES } from '../../src/net/gsLootRatesLaw.js';
 import { metricsOn, takeGsMetrics, metricsRead } from './staffMetrics.js';   // the staff's measure: the servers' two doors in, the admins' reads out
 import { GS_METRICS_PATH, GS_METRICS_SIG_HEADER, VAULT_METRICS_PATH, METRICS_MAX_BYTES } from '../../src/net/gsMetricsLaw.js';
@@ -1861,6 +1861,11 @@ const service = {
           ...(Number.isSafeInteger(r.w) ? { w: r.w } : {}), ...(typeof r.piece === 'string' ? { piece: r.piece } : {}), ...(Number.isSafeInteger(r.purse) ? { purse: r.purse, price: r.price } : {}) }, EG_STATUS[r.error] ?? 400, origin);   // EG-E1: the sink's - which piece, the purse and the price
         if (path === '/v1/eg/claim' && r.recorded === true && r.q === 'w' && r.paid === true) await grantSpoils(ctx.db, who.player.id);   // INT5: a signed win's spoils, the budget's fill (EG-E1: a Redoubt the week pays)
         return json(r, 200, origin);
+      }
+
+      if (path === '/v1/loot-rates' && request.method === 'POST') {
+        // the loot rates an online page rolls by (lootRates.js): any signed-in account reads them
+        return json(await pageLootRates(ctx.db, nowS * 1000), 200, origin);
       }
 
       if (path === '/v1/lamp/claim' && request.method === 'POST') {

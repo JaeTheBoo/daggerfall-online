@@ -1,8 +1,8 @@
 // @ts-check
 // The level gate's rates (src/systems/loot/lootLevelGate.js), kept in the loot_rates table so they never enter the
 // repository. An Admin reads and sets them on the staff page's Settings tab (staffConfig.js). The game server reads
-// them through its own signed door (gsLootRates), and its rooms and judge roll by them. No player's session can read
-// them: no door a page reaches answers them.
+// them through its own signed door (gsLootRates), and its rooms and judge roll by them. An online page reads them with
+// its session (pageLootRates, src/net/lootRatesRead.js) for the loot it rolls itself.
 import { lootRatesOf } from '../../src/systems/loot/lootLevelGate.js';
 import { openGsLootRates } from '../../src/net/gsLootRatesLaw.js';
 import { gsGrantAudienceOf } from '../../src/net/gsGrantLaw.js';
@@ -54,6 +54,23 @@ export async function readLootRates(db) {
   return { rates: lootRatesOfRow(row), at: row?.at ?? null, by: row?.by ?? null };
 }
 
+/** How long this instance answers pages from its last read, ms: many pages cost one read of the table a minute. */
+export const PAGE_LOOT_RATES_KEPT_MS = 60_000;
+/** The last read answered to pages, for the database it was read from. @type {{ db: any, rates: LootRates | null, untilMs: number } | null} */
+let keptForPages = null;
+
+/**
+ * An online page's read, for any signed-in account: `{ rates }`, null when none are set.
+ * @param {any} db @param {number} nowMs
+ * @returns {Promise<{ rates: LootRates | null }>}
+ */
+export async function pageLootRates(db, nowMs) {
+  if (keptForPages && keptForPages.db === db && nowMs < keptForPages.untilMs) return { rates: keptForPages.rates };
+  const { rates } = await readLootRates(db);
+  keptForPages = { db, rates, untilMs: nowMs + PAGE_LOOT_RATES_KEPT_MS };
+  return { rates };
+}
+
 /**
  * Sets the rates, or clears them with null so nothing is gated. Answers the rates now standing and the ones they
  * replaced (`was`, null when none stood), or null for a value lootRatesOf refuses, which writes nothing.
@@ -64,6 +81,7 @@ export async function saveLootRates(db, value, nowS, by) {
   const rates = value === null ? null : lootRatesOf(value);
   if (value !== null && !rates) return null;
   const { rates: was } = await readLootRates(db);
+  keptForPages = null;
   if (!rates) {
     await db.prepare('DELETE FROM loot_rates WHERE id = 1').run();
     return { rates: null, was };

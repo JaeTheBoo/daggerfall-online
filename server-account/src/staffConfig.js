@@ -162,7 +162,8 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
         {
           id: 'loot',
           title: 'Loot',
-          state: 'ok',
+          // unset is red on the page: every online roll is ungated until an Admin sets the rates
+          state: lootRates.rates === null ? 'unset' : 'ok',
           settings: [{ system: 'loot', key: LOOT_RATES_KEY, ...LOOT_RATES_DOC, value: lootRates.rates, held: lootRates.rates !== null, by: lootRates.by, at: lootRates.at, editable: true }],
         },
         {

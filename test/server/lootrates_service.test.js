@@ -9,7 +9,9 @@ import { EventEmitter } from 'node:events';
 import worker from '../../server-account/src/index.js';
 import { standService } from '../accountDb.mjs';
 import { ROUTES } from '../../server-account/src/service.js';
-import { readLootRates, saveLootRates, lootRatesOfRow } from '../../server-account/src/lootRates.js';
+import { readLootRates, saveLootRates, lootRatesOfRow, pageLootRates, PAGE_LOOT_RATES_KEPT_MS } from '../../server-account/src/lootRates.js';
+import { accountLootRates, SESSION_KEY } from '../../src/net/accountClient.js';
+import { sessionStorageOf } from '../accountDb.mjs';
 import {
   sealGsLootRates,
   openGsLootRates,
@@ -252,4 +254,19 @@ test('a game server started with rates installs them before it takes a player, a
   const plain = await createGameServer({ port: 0, publicKey, log: () => {} });
   t.after(() => plain.close());
   assert.equal(installedLootRates(), null);
+});
+
+test("a signed-in page reads the rates through its own door, kept a minute, and a staff save is read at once (mutants: the page's read unkept)", async () => {
+  const service = await standService({});
+  const player = await service.guest();
+  assert.deepEqual(await service.call('/v1/loot-rates', {}, player.secret), { status: 200, body: { rates: null } });
+  assert.equal((await service.call('/v1/loot-rates', {})).status, 401, 'no session, no rates');
+  await saveLootRates(service.env.DB, STAND_IN_LOOT_RATES, 1000, 'Owner');
+  assert.deepEqual((await service.call('/v1/loot-rates', {}, player.secret)).body, { rates: STAND_IN_LOOT_RATES }, 'a save is read at once');
+  service.env.DB._raw.prepare('DELETE FROM loot_rates').run();
+  assert.deepEqual((await service.call('/v1/loot-rates', {}, player.secret)).body, { rates: STAND_IN_LOOT_RATES }, 'a change by hand waits out the minute');
+  assert.deepEqual(await pageLootRates(service.env.DB, Date.now() + PAGE_LOOT_RATES_KEPT_MS), { rates: null }, 'and is read past it');
+  await saveLootRates(service.env.DB, STAND_IN_LOOT_RATES, 1001, 'Owner');
+  const client = accountLootRates({ fetch: service.fetch, storage: sessionStorageOf(SESSION_KEY, player) });
+  assert.deepEqual((await client.read()).data, { rates: STAND_IN_LOOT_RATES }, "the page's own call");
 });

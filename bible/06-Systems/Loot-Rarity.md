@@ -50,9 +50,18 @@ server reads them at start and every minute, over a signed ask to `/v1/gs/loot-r
 read, for at most 8 seconds, before it takes a player, so a slow service costs a slower start. A failed read keeps the
 rates the threads hold.
 
+**An online page's rates.** A page still rolls some loot itself online, so it reads the rates too. It asks
+`/v1/loot-rates` with its session when the world boots, then every 10 minutes (`src/net/lootRatesRead.js`). A failed
+read keeps the rates it holds and is asked again in a minute. The service answers pages from one read of the table a
+minute (`pageLootRates`), and a staff save is read at once on the instance that took it.
+
+**A room's rates.** A page that mints a room container's terms names the rates it holds in them, `rs`
+(`lootRatesStamp`, `-` for none). Every reader rolls that base by the named rates (`withLootRates`), so pages agree
+while a change reaches them. A page keeps the last eight sets it held. A stamp it never held rolls by its own rates,
+and the page reads the rates again within 30 seconds. The game server's own terms name none: it rolls them itself.
+
 **No rates, no gate.** With none installed (`setLootRates`), every factor is 1 and the drought always builds. That is
-offline play, a test, a tool, a realm whose rates are not set, and a page's own rolls online. Tests install made-up
-rates (`test/lootRates.mjs`).
+offline play, a test, a tool, and a realm whose rates are not set. Tests install made-up rates (`test/lootRates.mjs`).
 
 ### Affixes
 
@@ -98,11 +107,14 @@ the same quantity: the weapon roll in `calculateAttackDamage`, armour in the hit
 
 - `src/systems/loot/lootRarity.js` - the ladder, the odds, affixes, names, worth, the fold
 - `src/systems/loot/lootLevelGate.js` - the level gate, its curves and the rates installed
-- `server-account/src/lootRates.js` - the `loot_rates` row, and the game server's door to it
+- `server-account/src/lootRates.js` - the `loot_rates` row, and the doors of the game server and the page to it
 - `game-server/src/lootRatesPull.js` - the game server's read, posted to every thread
+- `src/net/lootRatesRead.js` - an online page's read
 - `src/scenes/hostCombat.js` `spawnEnemyLoot` - the one enemy-loot seam that rolls a body
 - `test/systems/lr1_lootrarity.test.js` - the ladder's laws
 - `test/systems/lootrates.test.js` - the gate's rates: refused whole, installed whole, none means no gate
-- `test/server/lootrates_service.test.js` - the table, the signed door, the read and the threads
+- `test/server/lootrates_service.test.js` - the table, the signed door, the page's door, the read and the threads
+- `test/net/lootratesread.test.js` - an online page's read
+- `test/scenes/roombase_rates.test.js` - a room's base rolled by the rates its terms name
 - `test/combat/powerceiling_walk.test.js` - every record and minted item within the ceiling
 - `test/systems/fb1001_wand.test.js` - no slot, no tier

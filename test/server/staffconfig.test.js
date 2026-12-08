@@ -131,7 +131,7 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   const service = await stand();
   const read = await service.admin('/v1/staff/config');
   assert.equal(read.status, 200, JSON.stringify(read.body));
-  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['loot', 'ok'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
+  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['loot', 'unset'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
   const relay = groupOf(read, 'relay').settings;
   assert.deepEqual(relay.map((setting) => setting.key), [...RELAY_CFG_KEYS], 'every relay setting, in the law\'s order');
   assert.ok(relay.every((setting) => setting.words && setting.values && setting.kind && setting.unset), 'each with its words, its values, its input and what it does unset');
@@ -336,7 +336,9 @@ test("the loot rates are set whole, checked by the gate's own law, cleared by a 
   const service = await stand();
   const set = await service.admin('/v1/staff/config/set', { system: 'loot', key: LOOT_RATES_KEY, value: STAND_IN_LOOT_RATES });
   assert.deepEqual([set.status, set.body], [200, { ok: true, system: 'loot', key: LOOT_RATES_KEY, value: STAND_IN_LOOT_RATES }]);
-  const shown = groupOf(await service.admin('/v1/staff/config'), 'loot').settings[0];
+  const lootGroup = groupOf(await service.admin('/v1/staff/config'), 'loot');
+  assert.equal(lootGroup.state, 'ok', 'set: no longer red');
+  const shown = lootGroup.settings[0];
   assert.deepEqual([shown.value, shown.held, shown.by], [STAND_IN_LOOT_RATES, true, 'SirMcMobdon']);
   const refused = await service.admin('/v1/staff/config/set', { system: 'loot', key: LOOT_RATES_KEY, value: { ...STAND_IN_LOOT_RATES, droughtFrom: 0 } });
   assert.deepEqual(refused.body, { error: 'config-value' });

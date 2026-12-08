@@ -310,6 +310,8 @@ async function boot() {
     // uiSkin, getPref and modSetting) reads location.search: it never
     // saw a Play Online session, so the skin stayed the player's
     // stored choice and a Classic player had no chat.
+    // the page's read of the loot rates starts here online, and stops here offline (net/lootRatesRead.js)
+    import('./net/lootRatesRead.js').then((m) => m.lootRatesReadForPage(`?${params}`)).catch(() => {});
     publishBootParams(params);
     return bootWorld(canvas, renderer, params, status);
   }

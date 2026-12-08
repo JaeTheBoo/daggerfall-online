@@ -2,8 +2,8 @@
   {
     "name": "AUDIT-UPDATE-L1-the-room-base-at-this-clients-level",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "  asTheRoom(() =>\n    withRollerLevel(terms.lv, () => {",
-    "new": "  asTheRoom(() =>\n    ((f) => f())(() => {",
+    "old": "      withRollerLevel(terms.lv, () => {",
+    "new": "      ((f) => f())(() => {",
     "tests": [
       "test/systems/partyloot.test.js"
     ],
@@ -447,8 +447,8 @@
   {
     "name": "AUDIT-UPDATE-P3-the-droughts-level-moved",
     "file": "src/systems/loot/lootLevelGate.js",
-    "old": "  installedRates !== null && gateLevel(level) != null && wholeLevel(level) < installedRates.droughtFrom;",
-    "new": "  installedRates !== null && gateLevel(level) != null && wholeLevel(level) <= installedRates.droughtFrom;",
+    "old": "  return rates !== null && gateLevel(level) != null && wholeLevel(level) < rates.droughtFrom;",
+    "new": "  return rates !== null && gateLevel(level) != null && wholeLevel(level) <= rates.droughtFrom;",
     "tests": [
       "test/systems/audit_update_gate.test.js"
     ],

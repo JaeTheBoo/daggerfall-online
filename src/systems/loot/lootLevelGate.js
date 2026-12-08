@@ -3,9 +3,9 @@
 // rarity roll, the roller's level scales the Rare and Legendary thresholds (lootRarity.js rarityChances). Magic is
 // never scaled, and the source still decides the odds.
 //
-// The rates live outside the repository, in the account service's loot_rates table, which an Admin sets on the staff
-// page. The game server reads them from there (game-server/src/lootRatesPull.js) and installs them with setLootRates.
-// With no rates installed nothing is gated: offline play, a test, a tool, or a realm whose rates are not set yet.
+// The rates live outside the repository, in the account service's loot_rates table, set on the staff page. The game
+// server (game-server/src/lootRatesPull.js) and an online page (src/net/lootRatesRead.js) install them with
+// setLootRates. With no rates installed nothing is gated: offline play, a test, a tool, or a realm with none set.
 
 /**
  * One tier's curve. The factor is `floor` up to level `holdTo`, then rises in a straight line to 1 at level `fullAt`.
@@ -73,6 +73,35 @@ export function lootRatesOf(value) {
 /** @type {LootRates | null} */
 let installedRates = null;
 
+/** The stamp of a room's mint made with no rates installed. */
+export const NO_RATES_STAMP = '-';
+/** Whether `value` is a stamp as a room's terms carry it. @param {unknown} value @returns {value is string} */
+export const isLootRatesStamp = (value) => typeof value === 'string' && /^(?:-|[0-9a-z]{1,7})$/.test(value);
+
+/**
+ * A short name for a set of rates, the same for the same set wherever it is made, so a room's terms can say which
+ * rates rolled a container. NO_RATES_STAMP for none.
+ * @param {LootRates | null} rates
+ */
+export function lootRatesStamp(rates) {
+  if (!rates) return NO_RATES_STAMP;
+  const curves = [rates.rare, rates.legendary].flatMap((curve) => [
+    curve.floor,
+    curve.holdTo,
+    curve.step ?? '',
+    curve.fullAt,
+  ]);
+  const text = [...curves, rates.droughtFrom].join(',');
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+  return (hash >>> 0).toString(36);
+}
+
+/** The sets installed on this thread by their stamps, oldest first, so a container minted under a set since replaced
+ *  still rolls alike here. */
+const heldRates = new Map();
+const HELD_RATES_MAX = 8;
+
 /**
  * Installs the rates every gate reads from now on. Null takes them away, so nothing is gated. A value that is not a
  * whole set of rates changes nothing.
@@ -87,11 +116,55 @@ export function setLootRates(value) {
   const rates = lootRatesOf(value);
   if (!rates) return false;
   installedRates = rates;
+  const stamp = lootRatesStamp(rates);
+  heldRates.delete(stamp);
+  heldRates.set(stamp, rates);
+  if (heldRates.size > HELD_RATES_MAX) heldRates.delete(heldRates.keys().next().value);
   return true;
 }
 
 /** The rates installed now, or null when there are none. @returns {LootRates | null} */
 export const installedLootRates = () => installedRates;
+
+/** The stamp of the rates installed now. */
+export const installedLootStamp = () => lootRatesStamp(installedRates);
+
+/** The rates of the withLootRates scope running now, or null outside one. @type {{ rates: LootRates | null } | null} */
+let scopedRates = null;
+/** @type {((stamp: string) => void) | null} */
+let unknownStampHeard = null;
+/** The rates every gate reads now: a withLootRates scope's, else the installed ones. */
+const ratesNow = () => (scopedRates ? scopedRates.rates : installedRates);
+
+/** Registers who hears of a stamp this thread never held (a page reads the rates again), or clears it with null.
+ *  @param {unknown} fn */
+export function onUnknownLootStamp(fn) {
+  unknownStampHeard = typeof fn === 'function' ? /** @type {(stamp: string) => void} */ (fn) : null;
+}
+
+/**
+ * Runs `fn` with the rates `stamp` names, so every client rolls a room's container by the rates it was minted under.
+ * No stamp keeps the installed rates. A stamp never held here keeps them too, and is said to onUnknownLootStamp.
+ * @template T
+ * @param {unknown} stamp @param {() => T} fn
+ * @returns {T}
+ */
+export function withLootRates(stamp, fn) {
+  if (stamp === undefined || stamp === null) return fn();
+  const held =
+    stamp === NO_RATES_STAMP ? { rates: null } : heldRates.has(stamp) ? { rates: heldRates.get(stamp) } : null;
+  if (!held) {
+    unknownStampHeard?.(String(stamp));
+    return fn();
+  }
+  const outer = scopedRates;
+  scopedRates = held;
+  try {
+    return fn();
+  } finally {
+    scopedRates = outer;
+  }
+}
 
 /** A level as a whole number of at least 1. @param {unknown} level */
 const wholeLevel = (level) => Math.max(1, Math.floor(Number(level) || 1));
@@ -110,10 +183,16 @@ export function curveFactor(curve, level) {
 }
 
 /** The Rare threshold's factor at a level: 1 when no rates are installed. @param {number} level */
-export const rareGate = (level) => (installedRates ? curveFactor(installedRates.rare, level) : 1);
+export const rareGate = (level) => {
+  const rates = ratesNow();
+  return rates ? curveFactor(rates.rare, level) : 1;
+};
 
 /** The Legendary threshold's factor at a level: 1 when no rates are installed. @param {number} level */
-export const legendaryGate = (level) => (installedRates ? curveFactor(installedRates.legendary, level) : 1);
+export const legendaryGate = (level) => {
+  const rates = ratesNow();
+  return rates ? curveFactor(rates.legendary, level) : 1;
+};
 
 /** A level the gate reads: a positive finite number (a number's string too), else null for no gate. @param {unknown} level */
 export function gateLevel(level) {
@@ -125,8 +204,10 @@ export function gateLevel(level) {
  * Whether the drought is held at this level: under the rates' droughtFrom. Never with no level or no rates.
  * @param {unknown} level
  */
-export const droughtHeld = (level) =>
-  installedRates !== null && gateLevel(level) != null && wholeLevel(level) < installedRates.droughtFrom;
+export const droughtHeld = (level) => {
+  const rates = ratesNow();
+  return rates !== null && gateLevel(level) != null && wholeLevel(level) < rates.droughtFrom;
+};
 
 /** @type {(() => unknown) | null} */
 let registeredLevel = null;

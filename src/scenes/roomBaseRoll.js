@@ -3,7 +3,7 @@
 // so each of them calls this one roll and none keeps a copy of it. A caller hands in the place and the container;
 // nothing here reads the scene, the player or the clock.
 import { asTheRoom } from '../systems/online/onlineLane.js';
-import { withRollerLevel } from '../systems/loot/lootLevelGate.js';
+import { withLootRates, withRollerLevel } from '../systems/loot/lootLevelGate.js';
 import {
   baseSignature,
   ROOM_BASE_FIND,
@@ -161,9 +161,9 @@ function bodyBase(place, foe, terms, rolls, gender, rejects) {
 /**
  * The base of one container: `holder` is `{ pile }` or `{ foe: { entity, mobileType, src, eliteFoe? } }`, `name` the
  * container's name (roomLoot.js roomContainerName), `terms` the room's. Rolled as the room, with every mod at its
- * shipped default, and at the room's level for the level gate, so no reader's own switches or level colour it.
- * Answers `{ name, terms, items, full, rejects, lootCap, champion, h }`: `full` each piece's count as rolled, `h`
- * the list's signature.
+ * shipped default, and at the room's level and loot rates for the level gate, so no reader's own switches, level or
+ * rates colour it. Answers `{ name, terms, items, full, rejects, lootCap, champion, h }`: `full` each piece's count as
+ * rolled, `h` the list's signature.
  * @param {LootPlace} place @param {any} holder @param {string} name @param {any} terms
  */
 export function rollContainerBase(place, holder, name, terms) {
@@ -174,10 +174,12 @@ export function rollContainerBase(place, holder, name, terms) {
   /** @type {{ items: any[], lootCap: number|null, champion: string|null }} */
   let rolled = { items: [], lootCap: null, champion: null };
   asTheRoom(() =>
-    withRollerLevel(terms.lv, () => {
-      if (!holder.pile) rolled = bodyBase(place, holder.foe, terms, rolls, gender, rejects);
-      else rolled = { items: pileBase(place, holder.pile, terms, rolls, gender), lootCap: null, champion: null };
-    }),
+    withLootRates(terms.rs, () =>
+      withRollerLevel(terms.lv, () => {
+        if (!holder.pile) rolled = bodyBase(place, holder.foe, terms, rolls, gender, rejects);
+        else rolled = { items: pileBase(place, holder.pile, terms, rolls, gender), lootCap: null, champion: null };
+      }),
+    ),
   );
   const items = rolled.items;
   if (items.length > ROOM_BASE_MAX) items.length = ROOM_BASE_MAX;

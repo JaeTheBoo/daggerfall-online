@@ -444,8 +444,9 @@ A relay that knows no such order answers 403, which the page shows as a relay a 
 
 **The loot rates** are the level gate's (`bible/06-Systems/Loot-Rarity.md`). The page saves a whole set, checked by the
 gate's own law. The service also takes `null`, which takes the rates away so nothing is gated, and refuses a save
-with no value. The game server reads a save within a minute. Players never see the rates: the page shows them only
-in this row and the audit log.
+with no value. The game server reads a save within a minute, and an online page within 10 minutes. With no rates set,
+the group says so in red, because online loot then has no level gate. No screen in the game shows the rates, but an
+online page holds them to roll its own loot.
 
 **Two settings live twice.** `ownMode` and `eventKills` are the relay's, and the account service reads its own
 `OWN_MODE` and `EVENT_KILLS` at start. Both rows say to change both.

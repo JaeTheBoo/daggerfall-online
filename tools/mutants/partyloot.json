@@ -29,8 +29,8 @@
   {
     "name": "PARTY-LOOT-base-rolled-under-the-players-mods",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "  asTheRoom(() =>\n    withRollerLevel(terms.lv, () => {",
-    "new": "  ((fn) => fn())(() =>\n    withRollerLevel(terms.lv, () => {",
+    "old": "  asTheRoom(() =>\n    withLootRates(terms.rs, () =>",
+    "new": "  ((fn) => fn())(() =>\n    withLootRates(terms.rs, () =>",
     "tests": [
       "test/systems/partyloot.test.js"
     ]

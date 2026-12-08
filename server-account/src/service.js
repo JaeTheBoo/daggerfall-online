@@ -799,6 +799,7 @@ export const ROUTES = new Set([
   '/v1/eg/find', // EG-E3: a dungeon elite's find - the service's die at the tier's odds, capped a day and a week
   '/v1/eg/starts', // EG-F: the start window's preflight - which starts each member of the opener's party may make
   '/v1/eg/first', // EG-ZF: the first-time lines a client showed, kept once an account
+  '/v1/loot-rates', // the loot rates an online page rolls by (lootRates.js pageLootRates)
   '/v1/lamp/claim', // LAMP-KEEPER II: a lamp keeper spoken to - I Love Lamp laid on the row once (AUDIT FIVE-ASKS A1: it was never listed, so every claim was a 404)
   '/v1/ql/claim', // QL12: a questline's step claimed - opened, then witnessed by its endgame receipt; a line's title, the Covens' Hoard's key (questlines.js)
   // MARKS1: Marks (marks.js) - an account's balance, the Bank's exchange (Marks for gold, never the other way), a
