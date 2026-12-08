@@ -2,22 +2,25 @@
 // The staff page's Settings tab: every setting the servers take while they run, read in one answer with what each
 // controls, and changed one at a time. The relay's settings are its hub's (net/relayCfg.js), read and set with a signed
 // order of their own kind (net/identityToken.js mintRelayCfgOrder, server/src/relaySettings.js); the realm's budget and
-// progression lines are this service's own rows (budget.js, progress.js); the status tiles' limits are staffStatus.js's.
-// Settings read at start (restartSettings.js) are saved through the box's settings door, which restarts the servers
+// progression lines are this service's own rows (budget.js, progress.js), and so are the loot rates (lootRates.js); the
+// status tiles' limits are staffStatus.js's. Settings read at start (restartSettings.js) are saved through the box's settings door, which restarts the servers
 // that read them, only once the page's Admin accepted the restart; the rest the servers read are shown, never saved
 // (shownSettings.js). Every read and change is an Admin's alone, asked here as well as at the game door.
 import { pushLaw } from './sanctions.js';
 import { signingKey } from './signing.js';
 import { mintRelayCfgOrder, relayCfgOrderValueOk } from '../../src/net/identityToken.js';
 import { RELAY_CFG_KEYS } from '../../src/net/relayCfg.js';
-import { RELAY_SETTING_DOCS, REALM_SETTING_DOCS, LIMIT_OPTIONS } from './staffSettingDocs.js';
+import { RELAY_SETTING_DOCS, REALM_SETTING_DOCS, LIMIT_OPTIONS, LOOT_RATES_DOC } from './staffSettingDocs.js';
 import { budgetConfig, setBudgetConfig, BUDGET_DEFAULT } from './budget.js';
+import { readLootRates, saveLootRates } from './lootRates.js';
 import { progressConfig, setProgressConfig, PROGRESS_LINE } from './progress.js';
 import { staffStatus, limitsOf, STATUS_METRICS } from './staffStatus.js';
 import { RESTART_SETTINGS, restartValueRefusal, restartOf, askSettingsDoor, settingsDoorBound } from './restartSettings.js';
 import { shownGroupsOf } from './shownSettings.js';
 
 export const CONFIG_ROUTES = Object.freeze(['/v1/staff/config', '/v1/staff/config/set']);
+/** The loot group's one setting: the level gate's rates (lootRates.js). */
+export const LOOT_RATES_KEY = 'loot-rates';
 /**
  * The settings doors' own refusals: a setting no group names, a value its law will not read, a relay that did not
  * answer, a restart setting sent without the page's yes, one locked here, a door that did not answer, a door still
@@ -135,13 +138,14 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
 
   if (path === '/v1/staff/config') {
     const bound = settingsDoorBound(env);
-    const [{ took, said }, rows, budget, progress, limits, door] = await Promise.all([
+    const [{ took, said }, rows, budget, progress, limits, door, lootRates] = await Promise.all([
       askRelay({ rw: 'look' }),
       db.prepare("SELECT key, at, by FROM realm_config WHERE key IN ('budget', 'progress')").all(),
       budgetConfig(db),
       progressConfig(db),
       limitsOf(db),
       bound ? askSettingsDoor(env, '/look', {}) : null,
+      readLootRates(db),
     ]);
     await audit('config-read', null, null, { onceIn: CONFIG_READ_ROW_S }).run();
     // a relay a version behind refuses the kind it does not know; one that answers nothing is missing
@@ -155,6 +159,12 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
       groups: [
         { id: 'relay', title: 'Relay', state: relayState, settings: RELAY_CFG_KEYS.map((k) => relaySettingOf(k, relayState === 'ok' ? said.settings[k] : null)) },
         { id: 'realm', title: 'Realm', state: 'ok', settings: [realmSetting('budget', budget ?? BUDGET_DEFAULT), realmSetting('progress', progress ?? PROGRESS_LINE)] },
+        {
+          id: 'loot',
+          title: 'Loot',
+          state: 'ok',
+          settings: [{ system: 'loot', key: LOOT_RATES_KEY, ...LOOT_RATES_DOC, value: lootRates.rates, held: lootRates.rates !== null, by: lootRates.by, at: lootRates.at, editable: true }],
+        },
         {
           id: 'limits',
           title: 'Status limits',
@@ -209,6 +219,14 @@ export async function staffConfig(ctx, env, path, body, who, audit) {
       }
       await audit('config-set', null, { system, key, was: done.was, value: done.config }).run();
       return { ok: true, system, key, value: done.config };
+    }
+    if (system === 'loot') {
+      if (key !== LOOT_RATES_KEY) return refusedSave(audit, system, key, 'config-key');
+      // null clears the rates, so nothing is gated; anything else must be a whole set of rates
+      const done = body.value === undefined ? null : await saveLootRates(db, body.value, nowS, me.handle ?? me.id);
+      if (!done) return refusedSave(audit, system, key, 'config-value');
+      await audit('config-set', null, { system, key, was: done.was, value: done.rates }).run();
+      return { ok: true, system, key, value: done.rates };
     }
     if (system === 'limits') {
       if (typeof key !== 'string' || !Object.hasOwn(STATUS_METRICS, key)) return refusedSave(audit, system, key, 'config-key');

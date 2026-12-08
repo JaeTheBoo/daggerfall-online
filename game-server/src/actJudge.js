@@ -153,7 +153,8 @@ export async function createActJudge({ key, port = JUDGE_PORT, workers = JUDGE_W
     port: at.port,
     /** Settles once every thread has loaded the rules and the game's files. */
     ready: pool.ready,
-    /** Tells every thread, and every thread started after, `value` under `post` (actPool.js): the chapter sheet. */
+    /** Tells every thread, and every thread started after, `value` under `post` (actPool.js): the chapter sheet and
+     *  the loot rates. */
     post: pool.post,
     close: async () => {
       const closed = new Promise((resolve) => server.close(() => resolve(undefined)));

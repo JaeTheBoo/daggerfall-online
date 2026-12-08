@@ -26,7 +26,8 @@ export function heldWords(setting) {
     return setting.fromVar ? 'from its var' : 'unset';
   }
   if (setting?.held) return setting.by ? `set by ${setting.by}` : 'set';
-  return setting?.system === 'limits' ? 'no limit' : 'the first setting';
+  if (setting?.system === 'limits') return 'no limit';
+  return setting?.system === 'loot' ? 'unset: nothing is gated' : 'the first setting';
 }
 
 /** What a shown setting's value says while this page cannot read it. */

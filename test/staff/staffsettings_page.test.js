@@ -32,6 +32,7 @@ test('each kind draws its own input, and each row says where its value comes fro
   assert.equal(heldWords(budget), 'the first setting');
   assert.equal(heldWords(limit), 'set by Chief');
   assert.equal(heldWords({ ...limit, held: false, by: null }), 'no limit');
+  assert.equal(heldWords({ system: 'loot', key: 'loot-rates', kind: 'json', value: null, held: false }), 'unset: nothing is gated');
   assert.equal(heldWords(reach), "set in the box's file, read at start");
   assert.equal(heldWords(locked), "from the deploy's config, read at start");
   assert.equal(valueWords(limit), 'amber 100, red -');

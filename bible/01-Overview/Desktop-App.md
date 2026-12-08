@@ -303,7 +303,7 @@ nobody who began it.
   release's notes (Mac).
 - Every merge to main is a numbered update, starting from 0.0.1 (Mac).
 - Patch notes are written in STE (the owner, STE-NOTES above).
-- Patch notes never give the loot gate's numbers (LOOT-GATE, Dudey).
+- Patch notes never give the loot gate's numbers (LOOT-GATE, the owner).
 - Players never install each release by hand: the game updates by the per-file channel (Mac).
 - The macOS app and the portable exe update themselves where they can (the owner).
 - Forced updates are off by default; the player turns them on (the owner).

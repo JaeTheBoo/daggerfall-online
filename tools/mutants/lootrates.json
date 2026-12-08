@@ -1,0 +1,92 @@
+[
+  {
+    "name": "LOOT-RATES-gated-with-no-rates",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "export const rareGate = (level) => (installedRates ? curveFactor(installedRates.rare, level) : 1);",
+    "new": "export const rareGate = (level) => (installedRates ? curveFactor(installedRates.rare, level) : 0.5);",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a realm with no rates set gated every roll"
+  },
+  {
+    "name": "LOOT-RATES-drought-held-with-no-rates",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  installedRates !== null && gateLevel(level) != null && wholeLevel(level) < installedRates.droughtFrom;",
+    "new": "  gateLevel(level) != null && wholeLevel(level) < (installedRates?.droughtFrom ?? 2);",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a realm with no rates set held the drought"
+  },
+  {
+    "name": "LOOT-RATES-a-misspelt-key-read",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  if (!isPlainObject(value) || !onlyKeys(value, CURVE_KEYS)) return null;",
+    "new": "  if (!isPlainObject(value)) return null;",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a misspelt step was read as no step"
+  },
+  {
+    "name": "LOOT-RATES-a-step-under-the-floor-taken",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  if (step !== null && (!isFraction(step) || /** @type {number} */ (step) < /** @type {number} */ (floor))) return null;",
+    "new": "  if (step !== null && !isFraction(step)) return null;",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a curve that falls at its step was taken"
+  },
+  {
+    "name": "LOOT-RATES-a-bad-set-clears",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  if (!rates) return false;\n  installedRates = rates;",
+    "new": "  installedRates = rates;\n  if (!rates) return false;",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a bad set took the rates away"
+  },
+  {
+    "name": "LOOT-RATES-the-signature-unchecked",
+    "file": "src/net/gsSignedAsk.js",
+    "old": "    if (!verified) return { error: 'gs-signature' };",
+    "new": "    if (false) return { error: \"gs-signature\" };",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "a stranger's ask was answered"
+  },
+  {
+    "name": "LOOT-RATES-the-reads-post",
+    "file": "game-server/src/lootRatesPull.js",
+    "old": "    lastWereNone = rates === null;\n    post(rates);",
+    "new": "    lastWereNone = rates === null;",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "the rates were read and never reached a thread"
+  },
+  {
+    "name": "LOOT-RATES-a-new-worker-unposted",
+    "file": "game-server/src/pool.js",
+    "old": "    if (lootRatesPosted.known) enqueue(slot, LOOT_RATES, 0, lootRatesPosted.rates);",
+    "new": "    if (false) enqueue(slot, LOOT_RATES, 0, lootRatesPosted.rates);",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "a worker started again rolled ungated"
+  },
+  {
+    "name": "LOOT-RATES-the-judge-unposted",
+    "file": "game-server/src/actVerdict.js",
+    "old": "const POSTS = Object.freeze({ chapters: setChapterSheet, 'loot-rates': setLootRates });",
+    "new": "const POSTS = Object.freeze({ chapters: setChapterSheet });",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "the judge's threads rolled ungated"
+  }
+]

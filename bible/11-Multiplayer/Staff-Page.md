@@ -224,7 +224,7 @@ levels for a foe whose level is the player's, and at each Renown stage. It reads
 the game builds one, and the rules (the elite's, the champion's, the threats') from their own modules. It writes
 `server-account/src/staffBestiaryData.json`, which the tab reads through `/v1/staff/bestiary` (`staffBestiary.js`).
 Build again after a change to loot, foes or their rules. The rates are a grown character's: the build holds the
-rarity gate open, so the tab never shows it.
+rarity gate open, since it installs no loot rates, so the tab never shows it.
 
 **The sprites** (`bestiarySprites.js`, `bestiaryViewer.js`). The base game's come from the member's own ARENA2:
 Choose ARENA2 folder on the tab keeps its palette and the enemies' TEXTURE files in the staff site's store, as the
@@ -377,16 +377,17 @@ records `tools/mutants/staff-world-events.json`.
 ## The Settings tab
 
 **What it shows** (`staff/app/settingsTab.js`, its model `settingsModel.js`). `POST /v1/staff/config`
-(`server-account/src/staffConfig.js`) answers four groups it changes and three it only shows. Each setting comes with
+(`server-account/src/staffConfig.js`) answers five groups it changes and three it only shows. Each setting comes with
 its value, where that value comes from, and the input it takes. Under each row the page shows what it controls, then a
 line for each value saying what that value does, the one in force marked, then what it does unset (`valueLines`). The
-words are the service's: `server-account/src/staffSettingDocs.js` for the relay, the realm and the limits,
+words are the service's: `server-account/src/staffSettingDocs.js` for the relay, the realm, the loot rates and the limits,
 `restartSettings.js` for the settings read at start, and the `shown*.js` lists for the rest.
 
 | Group | Kept by | Changed by |
 |---|---|---|
 | Relay | the hub's settings (`src/net/relayCfg.js`), over each one's Worker var | an `rcfg` order through the law door (`server/src/relaySettings.js`) |
 | Realm | `realm_config` rows `budget` and `progress` | `setBudgetConfig` and `setProgressConfig`, which the developers' realm doors use too |
+| Loot | the `loot_rates` row (`server-account/src/lootRates.js`) | `saveLootRates`, checked by the gate's own law (`lootRatesOf`) |
 | Status limits | `staff_limits`, one row a status metric | the status page's own limit setter |
 | Needs a restart | the box's env files and each server's config, read at start | the box's settings door (`infra/realm/settingsDoor.mjs`), which restarts the servers that read it |
 | Read only: account service, relay, game server | the same files, units and configs, read at start | nothing on the page: a redeploy |
@@ -441,12 +442,17 @@ answers each setting the hub holds and the var beneath it. `set` keeps one throu
 fits the law door. A set's replay is refused, and the hub takes `RELAY_CFG_SET_BURST` sets at once, then one a second.
 A relay that knows no such order answers 403, which the page shows as a relay a version behind.
 
+**The loot rates** are the level gate's (`bible/06-Systems/Loot-Rarity.md`). The page saves a whole set, checked by the
+gate's own law. The service also takes `null`, which takes the rates away so nothing is gated, and refuses a save
+with no value. The game server reads a save within a minute. Players never see the rates: the page shows them only
+in this row and the audit log.
+
 **Two settings live twice.** `ownMode` and `eventKills` are the relay's, and the account service reads its own
 `OWN_MODE` and `EVENT_KILLS` at start. Both rows say to change both.
 
 ## Tests
 
-`staffconfig.test.js` holds the Settings routes, the real settings door behind them included,
+`staffconfig.test.js` holds the Settings routes, the real settings door behind them included, and the loot rates' group,
 `relaysettings_relay.test.js` the relay's order and its refusals, `staffsettings_page.test.js` the tab's view models,
 `settingsdoor.test.js` the door's key, files, restarts and look, `restartsettings_law.test.js` each restart setting's
 values against its server's reader, and `shownsettings.test.js` that every name is listed. `staffdiscorddoor.test.js` holds the sign-in, and

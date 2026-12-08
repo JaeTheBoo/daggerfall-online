@@ -287,7 +287,8 @@ public halves, and `vault-stack.sh` never makes them. There the app is a `git ar
 `server/`; the root's install holds nothing it needs.
 
 **The grant key.** The game server signs the loot it grants with `GS_GRANT_KEY`, and the account service checks the
-signature with `GS_GRANT_PUBLIC_KEY`. `realm-stack.sh` makes the pair in `gs.env` when it has no private half, and stops
+signature with `GS_GRANT_PUBLIC_KEY`. The same key signs its reads of the chapter sheet and the loot rates, each
+under its own version word. `realm-stack.sh` makes the pair in `gs.env` when it has no private half, and stops
 with nothing written if the mint fails. It runs the game server with the realm's name as `GS_GRANT_AUDIENCE`, and
 `realmConfigs.mjs` gives the realm's account service the same audience, so a batch signed for one realm opens in no
 other. On one box the stack copies the public half into `account.env` itself. Across two boxes it goes to the second

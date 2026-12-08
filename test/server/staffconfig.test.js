@@ -10,14 +10,15 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { standService } from '../accountDb.mjs';
 import { staffWords, STAFF_SESSION_HEADER } from '../../server-account/src/staff.js';
-import { CONFIG_ROUTES, staffConfig } from '../../server-account/src/staffConfig.js';
-import { RELAY_SETTING_DOCS } from '../../server-account/src/staffSettingDocs.js';
+import { CONFIG_ROUTES, LOOT_RATES_KEY, staffConfig } from '../../server-account/src/staffConfig.js';
+import { LOOT_RATES_DOC, RELAY_SETTING_DOCS } from '../../server-account/src/staffSettingDocs.js';
 import { RESTART_SETTINGS, RESTART_UNITS, SETTINGS_DOOR_HEADER } from '../../server-account/src/restartSettings.js';
 import { SHOWN_SETTINGS, SHOWN_NOTE, UNLISTED_WORDS } from '../../server-account/src/shownSettings.js';
 import { createSettingsDoor } from '../../infra/realm/settingsDoor.mjs';
 import { STATUS_METRICS } from '../../server-account/src/staffStatus.js';
 import { BUDGET_DEFAULT } from '../../server-account/src/budget.js';
 import { PROGRESS_LINE } from '../../server-account/src/progress.js';
+import { STAND_IN_LOOT_RATES } from '../lootRates.mjs';
 import { verifyOrder } from '../../src/net/identityToken.js';
 import { RELAY_CFG_KEYS } from '../../src/net/relayCfg.js';
 import { SAFE_LAW_PATH } from '../../src/net/wire.js';
@@ -130,7 +131,7 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   const service = await stand();
   const read = await service.admin('/v1/staff/config');
   assert.equal(read.status, 200, JSON.stringify(read.body));
-  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
+  assert.deepEqual(read.body.groups.map((group) => [group.id, group.state]), [['relay', 'ok'], ['realm', 'ok'], ['loot', 'ok'], ['limits', 'ok'], ['restart', 'ok'], ['shown-accounts', 'ok'], ['shown-relay', 'ok'], ['shown-gs', 'ok']]);
   const relay = groupOf(read, 'relay').settings;
   assert.deepEqual(relay.map((setting) => setting.key), [...RELAY_CFG_KEYS], 'every relay setting, in the law\'s order');
   assert.ok(relay.every((setting) => setting.words && setting.values && setting.kind && setting.unset), 'each with its words, its values, its input and what it does unset');
@@ -145,6 +146,7 @@ test('an Admin reads every group: the relay\'s settings as its hub holds them, t
   assert.deepEqual(realm.map((setting) => [setting.key, setting.held]), [['budget', false], ['progress', false]]);
   assert.deepEqual(realm[0].value, BUDGET_DEFAULT);
   assert.deepEqual(realm[1].value, PROGRESS_LINE);
+  assert.deepEqual(groupOf(read, 'loot').settings, [{ system: 'loot', key: LOOT_RATES_KEY, ...LOOT_RATES_DOC, value: null, held: false, by: null, at: null, editable: true }], 'unset: nothing is gated');
   assert.deepEqual(groupOf(read, 'limits').settings.map((setting) => setting.key), Object.keys(STATUS_METRICS));
   const restart = groupOf(read, 'restart').settings;
   assert.deepEqual(restart.map((setting) => setting.key), RESTART_SETTINGS.map((setting) => setting.name));
@@ -330,6 +332,27 @@ test('the realm\'s lines are set by their own law, through the setter the develo
   assert.equal(rows[0].detail.was, null, 'nothing stood before');
 });
 
+test("the loot rates are set whole, checked by the gate's own law, cleared by a save of null, and audited with what stood before", async () => {
+  const service = await stand();
+  const set = await service.admin('/v1/staff/config/set', { system: 'loot', key: LOOT_RATES_KEY, value: STAND_IN_LOOT_RATES });
+  assert.deepEqual([set.status, set.body], [200, { ok: true, system: 'loot', key: LOOT_RATES_KEY, value: STAND_IN_LOOT_RATES }]);
+  const shown = groupOf(await service.admin('/v1/staff/config'), 'loot').settings[0];
+  assert.deepEqual([shown.value, shown.held, shown.by], [STAND_IN_LOOT_RATES, true, 'SirMcMobdon']);
+  const refused = await service.admin('/v1/staff/config/set', { system: 'loot', key: LOOT_RATES_KEY, value: { ...STAND_IN_LOOT_RATES, droughtFrom: 0 } });
+  assert.deepEqual(refused.body, { error: 'config-value' });
+  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'loot', key: 'chances', value: STAND_IN_LOOT_RATES })).body, { error: 'config-key' });
+  assert.deepEqual((await service.admin('/v1/staff/config/set', { system: 'loot', key: LOOT_RATES_KEY })).body, { error: 'config-value' }, 'no value is not a clear');
+  const cleared = await service.admin('/v1/staff/config/set', { system: 'loot', key: LOOT_RATES_KEY, value: null });
+  assert.deepEqual(cleared.body, { ok: true, system: 'loot', key: LOOT_RATES_KEY, value: null });
+  assert.equal(service.database.prepare('SELECT COUNT(*) AS n FROM loot_rates').get().n, 0, 'the row taken away');
+  const rows = service.audits('config-set');
+  assert.deepEqual(
+    rows.map((entry) => [entry.detail.key, entry.detail.error, entry.outcome]),
+    [[LOOT_RATES_KEY, undefined, 'ok'], [LOOT_RATES_KEY, 'config-value', 'failed'], ['chances', 'config-key', 'failed'], [LOOT_RATES_KEY, 'config-value', 'failed'], [LOOT_RATES_KEY, undefined, 'ok']],
+  );
+  assert.deepEqual([rows[0].detail.was, rows[4].detail.was, rows[4].detail.value], [null, STAND_IN_LOOT_RATES, null], 'what stood before each save');
+});
+
 test("a status limit is set through the status page's own setter, checked and audited there", async () => {
   const service = await stand();
   const set = await service.admin('/v1/staff/config/set', { system: 'limits', key: 'load.rps', value: { amber: 100, red: 300 } });
@@ -349,6 +372,7 @@ test('a Moderator is refused every settings door, and nothing reaches the relay 
     { system: 'relay', key: 'claims', value: 'on' },
     { system: 'restart', key: 'HANDOVER', value: 'on', restart: true },
     { system: 'realm', key: 'budget', value: BUDGET_DEFAULT },
+    { system: 'loot', key: LOOT_RATES_KEY, value: STAND_IN_LOOT_RATES },
     { system: 'limits', key: 'load.rps', value: { amber: 1, red: 2 } },
   ];
   for (const route of CONFIG_ROUTES) {
@@ -363,5 +387,6 @@ test('a Moderator is refused every settings door, and nothing reaches the relay 
   assert.equal(['account.env', 'relay.env', 'gs.env'].map(service.file).join(''), before, "the box's files as they were");
   assert.deepEqual(service.box.restarted, []);
   assert.equal(service.database.prepare('SELECT COUNT(*) AS n FROM realm_config').get().n, 0);
+  assert.equal(service.database.prepare('SELECT COUNT(*) AS n FROM loot_rates').get().n, 0);
   assert.equal(service.audits('refused').length, CONFIG_ROUTES.length * bodies.length, 'each refusal written down');
 });

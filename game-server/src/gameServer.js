@@ -38,6 +38,8 @@ import { seatWord } from './seatWords.js';
 import { renownHearer } from './seatRenown.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { judgeFromEnv } from './actJudge.js';
+import { lootRatesPullFromEnv } from './lootRatesPull.js';
+import { setLootRates } from '../../src/systems/loot/lootLevelGate.js';
 import { socketFaults } from './socketFault.js';
 import { faultLines, hearRejections, CLOSE_FAULT } from './threadFaults.js';
 import { healthAsked, answerHealth } from './health.js';
@@ -82,6 +84,10 @@ function createLocalRooms({ placeOf, seatOf, log, clock, reportMs, enforce, foes
   }, clock, { every: reportMs });
   return {
     rooms,
+    /** The loot rates the rooms roll by, installed on this thread. @param {import('../../src/systems/loot/lootLevelGate.js').LootRates | null} rates */
+    lootRates(rates) {
+      setLootRates(rates);
+    },
     join({ ws, room, who, hello }) {
       let seat = null;
       const send = (f) => {
@@ -266,6 +272,8 @@ export async function createGameServer({ port = DEFAULT_PORT, host = undefined, 
     judged: (/** @type {string} */ ci, /** @type {{ minutes: number, id?: string }} */ gift) => characters.word(ci, { k: 'gift', ...gift }) || holder.gifted?.(ci, gift) === true,
     /** A big boss's room's ask (src/net/bossBlowLaw.js readBossAsk), answered by the bridge (bossBlows.js). */
     boss: (/** @type {any} */ ask) => boss.answer(ask),
+    /** The loot rates every room rolls by, from the account service (lootRatesPull.js), or null for none. */
+    lootRates: (/** @type {import('../../src/systems/loot/lootLevelGate.js').LootRates | null} */ rates) => holder.lootRates(rates),
     /** The bridge itself, for its own tests. */
     bossBlows: boss,
     close: async () => {
@@ -395,12 +403,19 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   trips.journeyed = gs.journeyed;
   trips.judged = gs.judged;
   bossed.ask = gs.boss;
+  // the loot rates, read from the account service, reach every thread that rolls loot: the rooms and the judge's
+  const postLootRates = (/** @type {import('../../src/systems/loot/lootLevelGate.js').LootRates | null} */ rates) => {
+    gs.lootRates(rates);
+    judge?.post('loot-rates', rates);
+  };
+  const lootRates = await lootRatesPullFromEnv(process.env, { url: setup.accountUrl, post: postLootRates });
   const held = workers > 0 ? `${workers} room workers` : 'every room on one thread';
   if (foes) console.log(`game server: a page's own shaft or spell number on a held foe is ${setup.declared === 'refuse' ? 'refused' : 'logged, and stands'}`);
   console.log(`game server: ${pageBuild ? `seats pages of build ${pageBuild} alone` : 'seats a page of any build'}`);
   console.log(`game server listening on ws://localhost:${gs.port}/play, ${held}${enforce ? ', correcting movement' : ''}${foes ? foesWord({ vitals, foeSpells, heldSwings, rise }) : ''}${foes && spawnGrants.mode !== 'off' ? `, marked foes' spawn grants ${spawnGrants.mode === 'on' ? 'required' : 'logged'}` : ''}${setup.homeUrl ? ', records from the homes first' : ''}${passKey ? ', relay ids on the relay\'s pass' : ''}${judge ? `, judging acts on ${judge.host}:${judge.port}` : ''}, staff measure ${measure.on ? 'on' : 'off'}${arena2 ? '' : ' - set ARENA2_PATH to build levels from the game files'}`);
   // A stop closes the sockets and the workers and leaves as a process should, so what is owed on exit is written.
   process.once('SIGTERM', () => {
+    lootRates?.close();
     gs.close()
       .then(() => Promise.all([feed.close(), homes.close(), judge?.close(), live?.close(), measure.close()]))
       .then(() => process.exit(0));

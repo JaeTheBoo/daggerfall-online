@@ -403,6 +403,8 @@ import { takeGsGrants, gsGrantsOn, GS_GRANT_STATUS } from './gsGrants.js';
 import { GS_GRANT_PATH, GS_GRANT_SIG_HEADER, GS_GRANT_MAX_BYTES } from '../../src/net/gsGrantLaw.js';
 import { gsChapterSheet, GS_CHAPTERS_STATUS } from './gsChapters.js';
 import { GS_CHAPTERS_PATH, GS_CHAPTERS_SIG_HEADER, GS_CHAPTERS_MAX_BYTES } from '../../src/net/gsChaptersLaw.js';
+import { gsLootRates, GS_LOOT_RATES_STATUS } from './lootRates.js';
+import { GS_LOOT_RATES_PATH, GS_LOOT_RATES_SIG_HEADER, GS_LOOT_RATES_MAX_BYTES } from '../../src/net/gsLootRatesLaw.js';
 import { metricsOn, takeGsMetrics, metricsRead } from './staffMetrics.js';   // the staff's measure: the servers' two doors in, the admins' reads out
 import { GS_METRICS_PATH, GS_METRICS_SIG_HEADER, VAULT_METRICS_PATH, METRICS_MAX_BYTES } from '../../src/net/gsMetricsLaw.js';
 import { vaultDoor, homeDoorOf } from './vault.js';   // the vault: the relay's character homes check characters out and commit them
@@ -1120,6 +1122,14 @@ const service = {
         if (!bytes) return no('too-large', 413, origin);
         const r = await gsChapterSheet(ctx, env, new Uint8Array(bytes), request.headers.get(GS_CHAPTERS_SIG_HEADER));
         return 'error' in r ? no(r.error, GS_CHAPTERS_STATUS[/** @type {keyof typeof GS_CHAPTERS_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
+      }
+      // The game server's read of the loot rates (lootRates.js): proven by its signature, never a session.
+      if (path === GS_LOOT_RATES_PATH) {
+        if (request.method !== 'POST') return no('method', 405, origin);
+        const bytes = await readCapped(request, GS_LOOT_RATES_MAX_BYTES);
+        if (!bytes) return no('too-large', 413, origin);
+        const r = await gsLootRates(ctx, env, new Uint8Array(bytes), request.headers.get(GS_LOOT_RATES_SIG_HEADER));
+        return 'error' in r ? no(r.error, GS_LOOT_RATES_STATUS[/** @type {keyof typeof GS_LOOT_RATES_STATUS} */ (r.error)] ?? 400, origin) : json(r, 200, origin);
       }
 
       // The game server's part of the staff's measure (staffMetrics.js): proven as its grants are, answered as they are.

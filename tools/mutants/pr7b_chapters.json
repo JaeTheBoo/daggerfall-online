@@ -58,8 +58,8 @@
   {
     "name": "PR7B-CHAP-thread-post-unheld",
     "file": "game-server/src/actVerdict.js",
-    "old": "const POSTS = Object.freeze({ chapters: setChapterSheet });",
-    "new": "const POSTS = Object.freeze({});",
+    "old": "const POSTS = Object.freeze({ chapters: setChapterSheet, 'loot-rates': setLootRates });",
+    "new": "const POSTS = Object.freeze({ 'loot-rates': setLootRates });",
     "tests": ["test/server/pr7b_chaptersheet.test.js"],
     "why": "a thread lets the sheet go"
   },

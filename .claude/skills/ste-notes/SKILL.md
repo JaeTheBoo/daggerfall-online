@@ -24,8 +24,8 @@ language.
 - One topic in a sentence. 25 words at most, 20 in an instruction. Put an instruction's condition first.
 - Six sentences at most in a paragraph. Use a list for steps or choices.
 - No semicolons. No contractions.
-- LOOT-GATE: never give the levels, factors or drop chances in `src/systems/loot/lootLevelGate.js`. Say only that
-  Rare and Legendary gear is rarer early on and more common as a character grows.
+- LOOT-GATE: never give the level gate's levels, factors or drop chances, nor say a change moved them. Say only
+  that Rare and Legendary gear is rarer early on and more common as a character grows.
 
 ## Check before you post
 

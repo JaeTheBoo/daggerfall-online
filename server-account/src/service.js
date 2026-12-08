@@ -461,6 +461,7 @@ export const ROUTES = new Set([
   '/v1/gs/seat',
   '/v1/gs/grant',
   '/v1/gs/chapters',
+  '/v1/gs/loot-rates',
   ...VAULT_PATHS,
   VAULT_FALL_PATH,
   VAULT_LOST_PATH,

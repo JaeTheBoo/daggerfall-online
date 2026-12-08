@@ -50,12 +50,12 @@ export function bestiaryLanes(scale = 1) {
   for (const renown of RENOWN_SAMPLES) lanes.push({ ...outdoors, id: `renown${renown}`, renown, bodies: bodies(20000) });
   for (const renown of RENOWN_SAMPLES) {
     for (const level of GRID_LEVELS) {
-      lanes.push({ ...outdoors, id: `renownGrid${renown}_${level}`, level, gateOpen: true, renown, enemies: 'class', bodies: bodies(3000) });
+      lanes.push({ ...outdoors, id: `renownGrid${renown}_${level}`, level, renown, enemies: 'class', bodies: bodies(3000) });
     }
   }
   for (const level of GRID_LEVELS) {
     for (const luck of LUCK_STEPS) {
-      lanes.push({ ...outdoors, id: `levelGrid${level}_${luck}`, level, luck, gateOpen: true, enemies: 'class', bodies: bodies(3000) });
+      lanes.push({ ...outdoors, id: `levelGrid${level}_${luck}`, level, luck, enemies: 'class', bodies: bodies(3000) });
     }
   }
   return lanes;

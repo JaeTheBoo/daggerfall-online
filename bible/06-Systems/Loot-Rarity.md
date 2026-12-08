@@ -34,7 +34,24 @@ player's Luck (`luckMult`, from half at Luck 0 to half again at 100), never over
 - A corpse's tier is the dead thing's level. A boss is any Daedra, or a monster of `BOSS_LEVEL` or more.
 - A dungeon pile's tier is the dungeon kind's (`DUNGEON_RARITY_TIER`); a tavern's or guild's pile is
   `INTERIOR_RARITY_TIER`.
-- The level gate scales the Rare and Legendary thresholds for a young character (`src/systems/loot/lootLevelGate.js`).
+- The level gate scales the Rare and Legendary thresholds for a young character (The level gate, below).
+
+### The level gate
+
+`src/systems/loot/lootLevelGate.js` holds Rare and Legendary back for a young character. Each tier has a curve
+(`GateCurve`): a floor up to one level, then a straight climb to the whole chance at a later level. A curve with a
+step starts its climb at the step, on the level after its hold. Under one more level, the drought does not build
+(`lootDrought.js`). Magic is never gated. A shared container rolls at the room's level (`withRollerLevel`).
+
+**Where the rates live.** Not in the repository. The account service keeps them in one `loot_rates` row
+(`server-account/src/lootRates.js`), which an Admin sets in the staff page's Loot group (`Staff-Page.md`). The game
+server reads them at start and every minute, over a signed ask to `/v1/gs/loot-rates`
+(`game-server/src/lootRatesPull.js`), and posts them to its room workers and judge threads. A failed read keeps the
+rates the threads hold.
+
+**No rates, no gate.** With none installed (`setLootRates`), every factor is 1 and the drought always builds. That is
+offline play, a test, a tool, a realm whose rates are not set, and a page's own rolls online. Tests install made-up
+rates (`test/lootRates.mjs`).
 
 ### Affixes
 
@@ -63,7 +80,8 @@ tooltip lists the tier, each affix and the enchantment. A body with a Rare or be
 
 - On by default; the ladder is the game's own (Mac).
 - Replace, don't layer: one ladder over DFU's magic items, never a second roll on them.
-- LOOT-GATE (Dudey): Rare and Legendary are held back by the roller's level; its numbers are never published.
+- LOOT-GATE (the owner): Rare and Legendary are held back by the roller's level. Its numbers are never published
+  and never kept in the repository.
 - Shops and quest rewards do not roll (Mac).
 - One roll per item, ever.
 - No new rung, no band above the Legendary, no line past the Legendary band's top without the owner's word
@@ -78,8 +96,12 @@ the same quantity: the weapon roll in `calculateAttackDamage`, armour in the hit
 ## Code and tests
 
 - `src/systems/loot/lootRarity.js` - the ladder, the odds, affixes, names, worth, the fold
-- `src/systems/loot/lootLevelGate.js` - the level gate
+- `src/systems/loot/lootLevelGate.js` - the level gate, its curves and the rates installed
+- `server-account/src/lootRates.js` - the `loot_rates` row, and the game server's door to it
+- `game-server/src/lootRatesPull.js` - the game server's read, posted to every thread
 - `src/scenes/hostCombat.js` `spawnEnemyLoot` - the one enemy-loot seam that rolls a body
 - `test/systems/lr1_lootrarity.test.js` - the ladder's laws
+- `test/systems/lootrates.test.js` - the gate's rates: refused whole, installed whole, none means no gate
+- `test/server/lootrates_service.test.js` - the table, the signed door, the read and the threads
 - `test/combat/powerceiling_walk.test.js` - every record and minted item within the ceiling
 - `test/systems/fb1001_wand.test.js` - no slot, no tier

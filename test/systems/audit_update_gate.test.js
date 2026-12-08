@@ -7,7 +7,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import '../../src/systems/loot/lootPowers.js';   // the shipping registration (registerRollerLevel)
 import { setPlayerDoor } from '../../src/systems/playerDoor.js';
-import { rollerLevel, withRollerLevel, DROUGHT_FROM } from '../../src/systems/loot/lootLevelGate.js';
+import { rollerLevel, withRollerLevel } from '../../src/systems/loot/lootLevelGate.js';
+import { STAND_IN_LOOT_RATES, useStandInLootRates } from '../lootRates.mjs';
 import { rarityChances, rollRarity, rollLootRarity, pileSource, applyRarity, rarityEligible, LOOT_RARITY_KEY } from '../../src/systems/loot/lootRarity.js';
 import { noteTaken, droughtOf, _setDroughtForTests } from '../../src/systems/loot/lootDrought.js';
 import { eliteLoot } from '../../src/systems/eliteFoes.js';
@@ -20,6 +21,8 @@ import { setPref } from '../../src/systems/uiPrefs.js';
 import { mentorProfile, effectiveLevel } from '../../src/systems/mentorMode.js';   // MENTOR2: the profile the producer mints
 
 setPref(LOOT_RARITY_KEY, true);
+useStandInLootRates();
+const { droughtFrom } = STAND_IN_LOOT_RATES;
 const lcg = (seed) => { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); };
 const door = (me) => setPlayerDoor(me ? { player: () => me } : null);
 
@@ -54,14 +57,14 @@ test('AUDIT UPDATE P3: every door reads it - rollRarity at the live player\'s le
   assert.deepEqual([a[0].rarity, b[0].rarity], ['rare', 'magic'], 'the level handed in decides it');
 });
 
-test('AUDIT UPDATE P3: the drought - held under DROUGHT_FROM, counted from it (mutants: the hold\'s level moved)', () => {
+test('AUDIT UPDATE P3: the drought - held under the drought level the rates set, counted from it (mutants: the hold\'s level moved)', () => {
   const rare = () => ({ rarity: 'rare', untaken: true, templateIndex: 0, group: 'Weapons' });
   try {
     _setDroughtForTests(0);
-    door({ level: DROUGHT_FROM - 1 });
+    door({ level: droughtFrom - 1 });
     assert.equal(noteTaken(rare()), false);
     assert.equal(droughtOf(), 0, 'one under: nothing counted');
-    door({ level: DROUGHT_FROM });
+    door({ level: droughtFrom });
     assert.equal(noteTaken(rare()), true);
     assert.equal(droughtOf(), 1, 'at it: counted');
   } finally { door(null); _setDroughtForTests(0); }
