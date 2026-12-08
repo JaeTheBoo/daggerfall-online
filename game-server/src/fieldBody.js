@@ -75,6 +75,8 @@ export class FieldBody {
     this.atMs = null;
     this.judged = 0;
     this.far = 0;
+    /** When a batch held to the pace was last said (_pastSaid). */
+    this.pastSaidAt = -Infinity;
     /** The seat's sheet, whose pace bounds the body (seats.js sets it), and the bound last read from it. */
     /** @type {(() => any) | null} */
     this.sheetOf = null;
@@ -211,6 +213,7 @@ export class FieldBody {
     }
     if (k < 1) this.far++;
     if (k < 1) this.flagged?.('speed', far * (1 - k));
+    if (k < 1) this._pastSaid(b, far, k, at);
     // under the own law a fall is the ground's, and costs the body's pace nothing
     const fall = own && d[1] < 0;
     pos[0] += d[0] * k;
@@ -238,6 +241,23 @@ export class FieldBody {
     if ((this.cellPace === 'own' && !this.causes?.staff) || this.tripOn?.(at, b.pos) !== true) return null;
     const most = (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;
     return far <= most ? TRIP_CAUSE : null;
+  }
+
+  /**
+   * A batch held to the pace, said at most once in FIELD_SAY_MS with the count so far: how far it went and how far it
+   * was let, the time since the batch before it and the time its own frames cover, what moved it (its page's steps,
+   * a placement, or a way the server does not model), and whether it ended on its journey's line. Batches the
+   * network held and let go together come close, with frames that cover more than the time between them.
+   * @param {{ pos: number[], frames: number[][], anchor?: boolean, free?: boolean }} b @param {number} far @param {number} k @param {number} at
+   */
+  _pastSaid(b, far, k, at) {
+    if (at - this.pastSaidAt < FIELD_SAY_MS) return;
+    this.pastSaidAt = at;
+    const after = Math.round(at - (this.atMs ?? at));
+    const frames = Math.round(b.frames.reduce((s, f) => s + f[0], 0) * 1000);
+    const moved = b.anchor ? 'placed' : b.free ? 'free' : 'stepped';
+    const line = this.tripOn?.(at, b.pos) === true ? ' on its journey' : '';
+    this.said?.(`past the pace: ${far.toFixed(1)} m with ${(far * k).toFixed(1)} m allowed, ${after} ms after the batch before, its frames ${frames} ms, ${moved}${line}, ${this.far} so far`);
   }
 
   /** The seconds of a batch's frames the clock allows, out of the bank (shadow.js holds its replay to the same). */

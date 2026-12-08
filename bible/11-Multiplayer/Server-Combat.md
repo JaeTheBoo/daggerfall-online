@@ -886,7 +886,8 @@ to the server as it is used, in a `staff` frame (`gsShadowHost.js`, `gsWire.js` 
 count and pays its next rise whole. Under `god` no blow comes off the count, as the page withholds every blow,
 until it is said off; the page says it again at each welcome. The server hears them only from a seat whose
 token names it staff (`g`, `staffCommands.js` `isStaff`): any other seat's word changes nothing and is logged
-once (`seatVitals.js` `staffWord`).
+once (`seatVitals.js` `staffWord`). The page says `god` only as it changes. A page that is not staff sets it off
+at each token it is issued, and the server logs no `god` said off, which claims nothing.
 
 **The cost.** Measured on the box in the castle with 8 seats, spells, shots and loot all on (The cost of a full
 room). Each seat sends a report every fifth tick, which claims a guard on each blow it saw. A tick costs about what it
@@ -2177,6 +2178,14 @@ pass `FIELD_PLACE_M`. A long placement that ends on the line of the journey the 
 (`fieldBody.js` `_tripStep`, the cause `trip`). It counts as caused, and the log says nothing of it. One off the
 line, or past the pace, meets the placement law as any other. The own law asks a journey's step no cause, since its
 pace already judges a step along the line. The log law's measure of the own law judges it the same way.
+
+**A batch past the pace.** Each batch held to the pace counts in the leave line's `past the pace`. The log says
+one at most once in `FIELD_SAY_MS`, with the count so far (`fieldBody.js` `_pastSaid`). It names how far the
+batch went and how far it was let go, and the time since the batch before it. It names the time its own frames
+cover, and what moved it. That is `stepped` for its page's steps, `placed`, or `free` for a way the server does
+not model, such as a climb or a ride. It also says whether the batch ended on its journey's line. A server
+stamps a batch as it comes, so batches the network held and let go together come close. Their frames then
+cover more than the time between them.
 
 **A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a
 room with no floor the body lies where the page led the foe. Every page that stands the foe shows the server's

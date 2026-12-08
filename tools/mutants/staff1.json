@@ -92,8 +92,8 @@
   {
     "name": "STAFF1-switch-truthy",
     "file": "src/characters/playerEntity.js",
-    "old": "if (typeof god === 'boolean') _staff.god = god;",
-    "new": "if (god !== undefined) _staff.god = !!god;",
+    "old": "if (typeof god === 'boolean' && god !== _staff.god) {\n    _staff.god = god;",
+    "new": "if (god !== undefined && !!god !== _staff.god) {\n    _staff.god = !!god;",
     "tests": [
       "test/net/staff1.test.js"
     ]
