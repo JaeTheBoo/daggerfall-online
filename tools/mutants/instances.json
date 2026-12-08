@@ -43,8 +43,8 @@
   {
     "name": "INSTANCES-NOT-A-WORLD-ROOM",
     "file": "src/net/wire.js",
-    "old": "(?:(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?|${INSTANCE_TAG_SOURCE})|interior",
-    "new": "(?:(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?)|interior",
+    "old": "(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?(?:${INSTANCE_TAG_SOURCE})?|interior",
+    "new": "(?:\\\\.[ms])?(?:\\\\.c[1-9]\\\\d{0,2})?|interior",
     "tests": [
       "test/net/instances1.test.js",
       "test/net/instances2_relay.test.js"
@@ -288,8 +288,8 @@
   {
     "name": "INSTANCES-HALL-INSTANCED",
     "file": "server/src/index.js",
-    "old": "    if (wdunHallOfRoom(instanceOf(key)?.base) || seaRoomCell(instanceOf(key)?.base)) return { no: INSTANCE_DOOR_WORD };\n",
-    "new": "    if (seaRoomCell(instanceOf(key)?.base)) return { no: INSTANCE_DOOR_WORD };\n",
+    "old": "    if (wdunHallOfRoom(place) || seaRoomCell(place)) return { no: INSTANCE_DOOR_WORD };\n",
+    "new": "    if (seaRoomCell(place)) return { no: INSTANCE_DOOR_WORD };\n",
     "tests": [
       "test/net/instances2_relay.test.js"
     ],
@@ -338,12 +338,12 @@
   {
     "name": "INSTANCES-START-TAKES-RULE",
     "file": "src/scenes/worldModes.js",
-    "old": "    const place = entry ?? (holdOpen && recorded === undefined ? null : await",
-    "new": "    const place = entry ?? (false ? null : await",
+    "old": "    const place = entry ?? (holdOpen && recorded === undefined ? await host.instanceDoor?.startEntry?.(",
+    "new": "    const place = entry ?? (false ? await host.instanceDoor?.startEntry?.(",
     "tests": [
       "test/systems/quest/instances3_door.test.js"
     ],
-    "why": "the new game's start put in the character's Hold instance, never the public room the tutorial is"
+    "why": "the new game's start takes the door's rule, never its start rule: an older relay's Hold start is no longer its public room"
   },
   {
     "name": "INSTANCES-LEAVE-ENTERS",
@@ -469,12 +469,22 @@
   {
     "name": "INSTANCES-STAFF-DEST-DROPS",
     "file": "src/net/staffTeleport.js",
-    "old": "    return {\n      ...out,\n      mapId: d.mapId,\n      ...(d.locationKey != null ? { locationKey: d.locationKey } : {}),\n      ...insOf(d),\n      ...(d.whole === true || d.ins != null ? { whole: true } : {}),\n    };",
+    "old": "    return {\n      ...out,\n      mapId: d.mapId,\n      ...(d.locationKey != null ? { locationKey: d.locationKey } : {}),\n      ...insOf(d),\n      ...(d.whole === true ? { whole: true } : {}),\n    };",
     "new": "    return { ...out, mapId: d.mapId, ...(d.locationKey != null ? { locationKey: d.locationKey } : {}) };",
     "tests": [
       "test/net/staffTeleport.test.js"
     ],
     "why": "the destination forgets the room and the layout the player stands in"
+  },
+  {
+    "name": "INSTANCES-STAFF-DEST-ALWAYS-WHOLE",
+    "file": "src/net/staffTeleport.js",
+    "old": "      ...(d.whole === true ? { whole: true } : {}),",
+    "new": "      ...(d.whole === true || d.ins != null ? { whole: true } : {}),",
+    "tests": [
+      "test/net/staffTeleport.test.js"
+    ],
+    "why": "staff build a small instance whole and land beside the player in a different dungeon"
   },
   {
     "name": "INSTANCES-DOOR-GONE-ENTERS",

@@ -1099,7 +1099,7 @@
   "src/scenes/hostMagic.js": 75,
   "src/scenes/huntHost.js": 29,
   "src/scenes/iliacTableGame.js": 21,
-  "src/scenes/instanceDoor.js": 31,
+  "src/scenes/instanceDoor.js": 24,
   "src/scenes/interior.js": 8,
   "src/scenes/interiorContext.js": 129,
   "src/scenes/interiorNav.js": 55,

@@ -1,15 +1,74 @@
 // @ts-check
-// INSTANCES (2026-10-15, Mac: "For quests and other uses, including future work, lets implement an instanced system ...
-// The player approaches, should be met with an enhanced UI popup that lets them select public or instanced (if
-// applicable)"; asked where: "Dungeons with your quest", "Privateer's Hold", "Building interiors"; who: "You and your
-// party"; bible/11-Multiplayer/Instances.md): THE DOOR'S LAW - pure, no page. Which quests point at a place, what its
-// door offers, and where a quest's things stand online - and (HEIR-WHOLE) which of the line's remains lie in it whole.
-//
-// The room is net/instanceRoom.js's; the popup and the digests are scenes/instanceDoor.js's; the hosts only ask.
+// THE INSTANCE DOOR'S LAW, pure, no page. Which dungeons stay shared and whose room a party stands in where every
+// dungeon is an instance; which quests point at a place, what its door offers, where a quest's things stand online,
+// and which of the line's remains lie in it whole. The room is net/instanceRoom.js's; the popup and the digests are
+// scenes/instanceDoor.js's; the hosts only ask.
 import { SITE_TYPES } from './quest/place.js';
 import { isShelved } from './quest/quest.js';
-import { instanceOf, isInstanceEpoch, INSTANCE_EPOCH_HEX } from '../net/instanceRoom.js';
+import {
+  instanceOf,
+  instancePlaceOf,
+  dungeonBaseWhole,
+  isInstanceEpoch,
+  INSTANCE_EPOCH_HEX,
+  BAY_CASTLE_MAP_IDS,
+} from '../net/instanceRoom.js';
+import { capitalOfCastleId, UNDERCROFT_ID } from '../net/madeDungeonIds.js';
 import { digest } from '../net/privateInterior.js';
+
+/**
+ * Is this dungeon one shared room online, where every other dungeon is a player's or a party leader's own instance? The
+ * crown cities' castles (the Bay's three, and each province capital's, the Imperial City's among them) are courts
+ * players meet in, with a guild's own castle beside them; the Arena's undercroft is the fighters' hall.
+ * @param {unknown} mapId the dungeon's map id, read unsigned
+ * @returns {boolean}
+ */
+export function isSharedDungeon(mapId) {
+  const id = Number.isFinite(mapId) ? Number(mapId) >>> 0 : 0;
+  return !!id && (BAY_CASTLE_MAP_IDS.includes(id) || capitalOfCastleId(id) != null || id === UNDERCROFT_ID);
+}
+
+/**
+ * Do I share a party: does another account stand in its member list?
+ * @param {{ me: string|null, members: ReadonlyArray<{ acct?: unknown }>|null|undefined }} who
+ * @returns {boolean}
+ */
+export const sharesParty = ({ me, members }) =>
+  (members ?? []).some((m) => typeof m?.acct === 'string' && m.acct !== me);
+
+/**
+ * The account whose standing instance a dungeon opens: the party's leader while I share a party with anyone, else
+ * mine. So a party walks into one room wherever it goes in, and a player alone into their own.
+ * @param {{ me: string|null, leader: string|null, members: ReadonlyArray<{ acct?: unknown }>|null|undefined }} who
+ *   `me` my account, `leader` the party's leader's account (null in no party), `members` the party's OTHER members
+ * @returns {string|null}
+ */
+export function standingOwnerAccount({ me, leader, members }) {
+  return (sharesParty({ me, members }) && typeof leader === 'string' && leader ? leader : me) ?? null;
+}
+
+/**
+ * The room my party stands in at `place`, a dungeon's whole room, at any layout of it: the leader's first, then each
+ * of my OTHER `members`' in seat order (their poses `p`), then `stood`, the room I last stood in. Only a room whose
+ * owner is me (`mine`) or a member, so the relay admits me; only at `whole`'s layout where that is a boolean.
+ * @param {{ members: ReadonlyArray<any>|null|undefined, place: string|null, ownerOf: (acct: string) => string|null,
+ *   leader?: string|null, mine?: string|null, stood?: ReturnType<typeof instanceOf>, whole?: boolean|null }} ask
+ * @returns {{ owner: string, epoch: string, base: string, whole: boolean }|null}
+ */
+export function partyRoomAt({ members, place, ownerOf, leader = null, mine = null, stood = null, whole = null }) {
+  if (typeof place !== 'string' || !place) return null;
+  const list = (members ?? []).filter((m) => typeof m?.acct === 'string');
+  const owners = new Set([mine, ...list.map((m) => ownerOf(m.acct))].filter((o) => typeof o === 'string'));
+  const seated = [...list.filter((m) => m.acct === leader), ...list.filter((m) => m.acct !== leader)];
+  const rooms = [...seated.map((m) => (m.p && m.online !== false ? instanceOf(m.p.ins) : null)), stood];
+  for (const room of rooms) {
+    if (!room || instancePlaceOf(room.base) !== place || !owners.has(room.owner)) continue;
+    const roomWhole = dungeonBaseWhole(room.base);
+    if (typeof whole === 'boolean' && roomWhole !== whole) continue;
+    return { owner: room.owner, epoch: room.epoch, base: room.base, whole: roomWhole };
+  }
+  return null;
+}
 
 /** A quest that still runs and stands in the world: not ended, not thrown away, not set aside (QUEST-SHELF). */
 const live = (q) => !!q && !q.questComplete && !q.questTombstoned && !isShelved(q);

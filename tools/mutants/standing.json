@@ -1,0 +1,223 @@
+[
+  {
+    "name": "STANDING-LEADER-IGNORED",
+    "file": "src/systems/instancePlaces.js",
+    "old": "  return (sharesParty({ me, members }) && typeof leader === 'string' && leader ? leader : me) ?? null;",
+    "new": "  return me ?? null;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a party member opens their own room: the party is split at every dungeon"
+  },
+  {
+    "name": "STANDING-SHARED-PLACES-LOST",
+    "file": "src/systems/instancePlaces.js",
+    "old": "  return !!id && (BAY_CASTLE_MAP_IDS.includes(id) || capitalOfCastleId(id) != null || id === UNDERCROFT_ID);",
+    "new": "  return !!id && BAY_CASTLE_MAP_IDS.includes(id);",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a capital's castle and the undercroft become instances: no court or fighters' hall to meet in"
+  },
+  {
+    "name": "STANDING-LEADER-NOT-FIRST",
+    "file": "src/systems/instancePlaces.js",
+    "old": "  const seated = [...list.filter((m) => m.acct === leader), ...list.filter((m) => m.acct !== leader)];",
+    "new": "  const seated = list;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a parted party is joined in seat order, not in the leader's room"
+  },
+  {
+    "name": "STANDING-STRANGER-ROOM-JOINED",
+    "file": "src/systems/instancePlaces.js",
+    "old": "    if (!room || instancePlaceOf(room.base) !== place || !owners.has(room.owner)) continue;",
+    "new": "    if (!room || instancePlaceOf(room.base) !== place) continue;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "the door keys a room no member owns, which the relay refuses"
+  },
+  {
+    "name": "STANDING-LAYOUT-NOT-KEPT",
+    "file": "src/systems/instancePlaces.js",
+    "old": "    if (typeof whole === 'boolean' && roomWhole !== whole) continue;",
+    "new": "",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a quest's player joins the party's smaller room with no popup, where the quest's things never stand"
+  },
+  {
+    "name": "STANDING-RELAY-UNCHECKED",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "  const standing = (site) => site?.siteType === SITE_TYPES.Dungeon && !site.shared && can(site) && !!deps.layoutOk?.();",
+    "new": "  const standing = (site) => site?.siteType === SITE_TYPES.Dungeon && !site.shared && can(site);",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "an older relay is asked for a tagged instance it refuses"
+  },
+  {
+    "name": "STANDING-SHARED-INSTANCED",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "  const standing = (site) => site?.siteType === SITE_TYPES.Dungeon && !site.shared && can(site) && !!deps.layoutOk?.();",
+    "new": "  const standing = (site) => site?.siteType === SITE_TYPES.Dungeon && can(site) && !!deps.layoutOk?.();",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "the crown castles and the undercroft are instanced"
+  },
+  {
+    "name": "STANDING-HOLD-ACCOUNT-WIDE",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "      site?.isHold && !sharesParty({ me, members })",
+    "new": "      false",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a new character starts in a Hold another character of the account cleared"
+  },
+  {
+    "name": "STANDING-ONE-LAYOUT-SPLIT",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "      whole: site.relaid === true ? whole : null,",
+    "new": "      whole,",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "at a dungeon never re-laid, a record of its world's room misses the party in its one room"
+  },
+  {
+    "name": "STANDING-PARTY-ROOM-SKIPPED",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "    if (party) return { instance: { owner: party.owner, epoch: party.epoch }, whole: party.whole };",
+    "new": "",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a member walks into the leader's room while the party stands in another"
+  },
+  {
+    "name": "STANDING-STAFF-NOT-LANDED",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "    if (kept && recorded?.staff === true) return { instance: kept, whole: recorded.whole === true };",
+    "new": "",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "staff land in their own room, not the player's they went to"
+  },
+  {
+    "name": "STANDING-QUEST-NOT-WHOLE",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "    const whole = recorded != null ? recorded.whole === true : questHere(site);",
+    "new": "    const whole = recorded != null ? recorded.whole === true : false;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a quest's dungeon is entered at the smaller layout, where its things never stand"
+  },
+  {
+    "name": "STANDING-ROOM-NOT-HELD",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "    if (inst.owner === (await myOwner()) && inst.epoch === (await standingEpochOf(inst.owner))) return true; // my standing room, at any dungeon",
+    "new": "",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a party member's save in their own room loads into the leader's"
+  },
+  {
+    "name": "STANDING-NO-SPLIT-POPUP",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "    const split = questHere(site) && !(await partyRoomHere(site, true)) ? await partyRoomHere(site, false) : null;",
+    "new": "    const split = null;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "a quest's player cannot join the party's smaller room"
+  },
+  {
+    "name": "STANDING-QUEST-LINE-OLD",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "      deps.say?.(standing(site) ? INSTANCE_TEXT.questInFull() : INSTANCE_TEXT.questHere());",
+    "new": "      deps.say?.(INSTANCE_TEXT.questHere());",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "the line names an instance the player already stands in"
+  },
+  {
+    "name": "STANDING-START-PUBLIC",
+    "file": "src/scenes/instanceDoor.js",
+    "old": "      return online() && standing(site) ? standingEntry(site, undefined) : null;",
+    "new": "      return null;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "every new character starts in the Hold's one public room"
+  },
+  {
+    "name": "STANDING-RELAY-WORD-UNSET",
+    "file": "src/net/online.js",
+    "old": "      if (primary) this.layoutInstanceOk = relaySupportsLayoutInstances(relayV);",
+    "new": "      if (primary) this.layoutInstanceOk = false;",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js"
+    ],
+    "why": "no dungeon is ever a standing instance"
+  },
+  {
+    "name": "STANDING-LAYOUT-TAG-DROPPED",
+    "file": "src/net/online.js",
+    "old": "    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}${dungeonRoomTag(size)}` : null)",
+    "new": "    const base = mode === 'dungeon' ? (id > 0 ? `dungeon:m${id}` : null)",
+    "tests": [
+      "test/net/instances1.test.js"
+    ],
+    "why": "an instance at the world's layout shares a key with the whole one: two layouts in one room"
+  },
+  {
+    "name": "STANDING-RELAY-PLACE-BY-KEY",
+    "file": "server/src/index.js",
+    "old": "    const place = instancePlaceOf(instanceOf(key)?.base);",
+    "new": "    const place = instanceOf(key)?.base;",
+    "tests": [
+      "test/net/instances2_relay.test.js"
+    ],
+    "why": "a zone hall keyed at a smaller layout is admitted as an instance"
+  },
+  {
+    "name": "STANDING-GS-DRAWN-LEFT-TO-HOST",
+    "file": "server/src/gsDungeons.js",
+    "old": "  (gsDungeonRoom(key) || gsDrawnInstanceRoom(key) || (gsReaches(env?.GS_REACH, 'dungeons')",
+    "new": "  (gsDungeonRoom(key) || (gsReaches(env?.GS_REACH, 'dungeons')",
+    "tests": [
+      "test/systems/quest/instances4_standing.test.js",
+      "test/server/gameserver_reach.test.js"
+    ],
+    "why": "every dungeon an instance: the game server stops running dungeon foes at the Bay's reach"
+  },
+  {
+    "name": "STANDING-STAFF-LAYOUT-WHOLE",
+    "file": "src/net/staffTeleport.js",
+    "old": "      whole: !m[2] && !m[3], // an instance keeps its layout's tags, so the key alone says whether it is whole",
+    "new": "      whole: !!word || (!m[2] && !m[3]),",
+    "tests": [
+      "test/net/staffpanel5hook.test.js"
+    ],
+    "why": "staff following a player into a smaller instance build the whole dungeon under its key"
+  },
+  {
+    "name": "STANDING-GS-CURATED-INSTANCE-UNBUILT",
+    "file": "game-server/src/levels.js",
+    "old": "  const drawn = keyOf(built) === want || curatedWhole;",
+    "new": "  const drawn = keyOf(built) === want;",
+    "tests": [
+      "test/server/gameserver_madedungeons.test.js"
+    ],
+    "why": "an instance of a curated spawn's whole room is left to the server at the Bay's reach, which builds none: no foes"
+  }
+]

@@ -18989,14 +18989,29 @@
   "tr": "4e38fb66abe6",
   "by": "claude-in-session"
  },
+ "instance.door.party": {
+  "en": "8bb1f518c1c6",
+  "tr": "9693d7db49d9",
+  "by": "claude-in-session"
+ },
  "instance.door.public": {
   "en": "dc5eb704bbca",
   "tr": "345a585362e7",
   "by": "claude-in-session"
  },
+ "instance.door.questFull": {
+  "en": "c9d5429f2d72",
+  "tr": "4b5ac871b9e4",
+  "by": "claude-in-session"
+ },
  "instance.door.questHere": {
   "en": "15a2dad9b670",
   "tr": "338a51db1b5c",
+  "by": "claude-in-session"
+ },
+ "instance.door.questInFull": {
+  "en": "7c8011bcdae7",
+  "tr": "c67b4e84be7d",
   "by": "claude-in-session"
  },
  "instance.door.questPublic": {
@@ -19007,6 +19022,11 @@
  "instance.door.refused": {
   "en": "f426bf623b48",
   "tr": "82b5f4283911",
+  "by": "claude-in-session"
+ },
+ "instance.door.splitLine": {
+  "en": "4a2472747486",
+  "tr": "ba2cae7db153",
   "by": "claude-in-session"
  },
  "instance.door.unavailable": {
@@ -38960,8 +38980,8 @@
   "by": "claude-in-session"
  },
  "quest.repair.elsewhere": {
-  "en": "8db9ce455495",
-  "tr": "2c03604de35f",
+  "en": "f062d58b7785",
+  "tr": "eccf444f41e9",
   "by": "claude-in-session"
  },
  "quest.rival.elysanaWaits": {

@@ -573,7 +573,7 @@
   {
     "name": "STAFF-PANEL5-FOLLOW-notes-whole-lost",
     "file": "src/net/staffTeleport.js",
-    "old": "    return {\n      kind: 'dungeon',\n      ...at,\n      mapId: +m[1],\n      ...(word ? { ins: word } : {}),\n      whole: !!word || (!m[2] && !m[3]),\n      pos: null,\n    };",
+    "old": "    return {\n      kind: 'dungeon',\n      ...at,\n      mapId: +m[1],\n      ...(word ? { ins: word } : {}),\n      whole: !m[2] && !m[3], // an instance keeps its layout's tags, so the key alone says whether it is whole\n      pos: null,\n    };",
     "new": "    return { kind: 'dungeon', ...at, mapId: +m[1], ...(word ? { ins: word } : {}), whole: !!word, pos: null };",
     "why": "a public dungeon built at the world's size",
     "tests": [

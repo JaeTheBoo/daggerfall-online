@@ -116,24 +116,27 @@ export const boxLockOf = (p, bi, mapId) => (p.action ? 0 : searchLockValue(searc
  * (added as the client's dungeon build adds them, so their keys are the client's), its laid-out
  * blocks, the water surface at a point, its location as the client builds it, its locked chests and crates (`boxes`) and the game's files
  * (`bytes` and their folder `arena2`, for its foes, foes.js). Null when the key names no dungeon this server can build as the client does.
- * An instance's room is its place's public room, the dungeon whole (net/instanceRoom.js): built where `reach` holds `dungeons`.
- * So is the whole public room of a dungeon the world draws smaller: a quest's dungeon where no instance can be had.
+ * An instance's room is its place's public room at the layout its key names (net/instanceRoom.js): the world's drawn
+ * layout is built at any reach, as its public room is; the dungeon whole where `reach` holds `dungeons`. So is the whole
+ * public room of a dungeon the world draws smaller: a quest's dungeon where no instance can be had.
  * A dungeon the port made on an id of its own is built as its page builds it (madeDungeons.js), an abyss flooded (drownAbyss).
  */
 export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch), { reach = 'bay' } = {}) {
   const match = DUNGEON_KEY.exec(roomKey);
   if (!match) return null;
   const instance = instanceOf(roomKey);
-  if (instance && !gsReaches(reach, 'dungeons')) return null;
   const location = bayLocationOf(files.maps, Number(match[1])) ?? madeDungeonOf(files, Number(match[1]));
   if (!location?.hasDungeon) return null;
   const keyOf = (sized) => roomKeyFor({ mode: 'dungeon', mapId: location.abyss?.id ?? location.mapTableData.mapId, size: dungeonRoomSize(sized) });
   const want = instance?.base ?? roomKey;
-  let built = dungeonLocationFor(location, { online: true, whole: !!instance });
-  if (!instance && keyOf(built) !== want && gsReaches(reach, 'dungeons')) built = dungeonLocationFor(location, { online: true, whole: true });
+  let built = dungeonLocationFor(location, { online: true });
   // a curated block is a game-made dungeon's drawn build's alone: its room without the block's tag is the whole
-  // build at the same size, which the relay leaves to the server as it does the drawn one (gsDungeonRoom)
-  else if (!instance && keyOf(built) !== want && keyOf(built).replace(CURATED_TAG, '') === want) built = dungeonLocationFor(location, { online: true, whole: true });
+  // build at the same size, which the relay leaves to the server as it does the drawn one (gsDungeonRoom), in an
+  // instance as in public
+  const curatedWhole = keyOf(built) !== want && keyOf(built).replace(CURATED_TAG, '') === want;
+  const drawn = keyOf(built) === want || curatedWhole;
+  if (instance && !drawn && !gsReaches(reach, 'dungeons')) return null;
+  if (curatedWhole || (!drawn && gsReaches(reach, 'dungeons'))) built = dungeonLocationFor(location, { online: true, whole: true });
   if (keyOf(built) !== want) return null;
   const dungeon = layoutDungeon(built, files.blocks, getModel);
   const collider = new Collider(() => -Infinity);

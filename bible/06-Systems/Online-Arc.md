@@ -26,8 +26,8 @@ one room. The client names the room (`src/net/online.js` `roomKeyFor`):
   quadtree over the cells (`src/net/cellTree.js`; `bible/11-Multiplayer/Scale-Arc.md`).
 - A dungeon is `dungeon:m<mapId>`, a building `interior:m<mapId>.<buildingKey>`. The map id is read unsigned. A place
   the client cannot name is no room: the session leaves rather than pool strangers.
-- A quest's dungeon or building can be an instance for a player and their party (`src/net/instanceRoom.js`;
-  `bible/11-Multiplayer/Instances.md`).
+- Every dungeon but the crown castles and the undercroft is an instance: a player's own, or their party leader's. A
+  quest's building can be one too (`src/net/instanceRoom.js`; `bible/11-Multiplayer/Instances.md`).
 - Chat channels are rooms on a whitelist (`CHAT_ROOMS`): World, one per region for all 71 regions, languages, Trade and
   LFG. The hub (`SOCIAL_ROOM`, sharded `HUB_SHARDS` ways in `src/net/hubShards.js`) keeps friends, parties, the seat
   and server-wide words. Chat is in `bible/06-Systems/Chat-Roster-And-Names.md` and
