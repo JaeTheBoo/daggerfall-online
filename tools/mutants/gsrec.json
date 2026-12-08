@@ -45,10 +45,10 @@
     ]
   },
   {
-    "name": "GSREC-token-unchecked",
+    "name": "GSREC-seal-unchecked",
     "file": "server/src/characterHome.js",
-    "old": "if (!claims) return json({ error: 'token' }, 401);",
-    "new": "if (!claims) return json({ held: false });",
+    "old": "if (!sealed) return json({ error: 'seal' }, 401);",
+    "new": "if (!sealed) return json({ held: false });",
     "tests": [
       "test/server/charhome_record.test.js"
     ]
@@ -56,8 +56,8 @@
   {
     "name": "GSREC-revision-not-sent",
     "file": "game-server/src/character.js",
-    "old": "body: JSON.stringify({ tok, ...(kept?.rev ? { rev: kept.rev } : {}), ...(sig ? read : {}) }),",
-    "new": "body: JSON.stringify({ tok, ...(sig ? read : {}) }),",
+    "old": "body: JSON.stringify({ ...(kept?.rev ? { rev: kept.rev } : {}), ...read }),",
+    "new": "body: JSON.stringify({ ...read }),",
     "tests": [
       "test/server/charhome_record.test.js"
     ]

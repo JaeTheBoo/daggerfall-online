@@ -14,8 +14,16 @@ saves and everything durable. They trust each other through a signed identity to
 (five minutes, `src/net/identityToken.js`) and carries the name the room reads (`n`), the realm character and the badges
 (titles, glyphs, guild tag, effects kit). No client writes its own name: the relay reads it out of the token.
 
+**Each token names its door.** A token carries the door it is minted for (`ad`, `TOKEN_AUDIENCES`): a relay room,
+a character's home or the game server. The page asks for the relay's rooms (`aud: 'room'`). The mint then answers
+the game server's token beside the rooms' one (`gsToken`, `server-account/src/mintAudience.js`), so one mint still
+serves a connect. A home's mint (`home: true`) is the home's. Each door refuses a token minted for another
+(`verifyToken`'s `aud`): a room, a home and the vault's checkout, the game server and `/v1/gs/seat`. So a token
+that leaks from one door opens none of the others. A token that names no door comes from a page that asks for none,
+and every door admits it.
+
 **The game server's seat** (`server-account/src/gsSeat.js`, `/v1/gs/seat`). The game server forwards the token its player
-joined with. The service checks it with its own public key and answers the realm character's save number, the save when
+joined with, the game server's own. The service checks it with its own public key and answers the realm character's save number, the save when
 the number is not the one the game server holds, and the list of pieces taken out of the home it names. That list is the
 owner's, whoever asks: the game server stands one room for every viewer.
 

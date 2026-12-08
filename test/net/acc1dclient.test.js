@@ -104,7 +104,7 @@ test('ACC1d: the minter asks the REAL route, with the secret in the header and n
   // log, the Referer and the history. The client side does not reopen
   // that door, and the BODY carries none either.
   assert.doesNotMatch(calls[0].url, /sekrit/);
-  assert.deepEqual(calls[0].body, {});
+  assert.deepEqual(calls[0].body, { aud: 'room' }, 'the door it asks for: the relay rooms (identityToken.js TOKEN_AUDIENCES)');
   // DERIVED, not remembered: the service really serves this route and
   // really answers a `token` key.
   const svc = rd('server-account/src/index.js');
