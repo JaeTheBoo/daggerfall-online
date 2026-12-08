@@ -405,8 +405,10 @@ The session's `gp` handler keeps the new pass, and the shadow host sends it up i
 `PASS_ASK_MAX_MS` (10 minutes), until the server names the seat. The server reads the new pass as it reads any: a
 run-out or forged one still names nobody.
 
-The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. A hello that carries a
-token marks it spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
+The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. The minter hands it
+the game server's own token, which the mint answers beside the relay rooms' one, and the game server refuses a token
+minted for a room or a home (`06-Systems/Accounts-And-Cloud-Saves-Arc.md`). A hello that carries a token marks it
+spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
 token lets the room go, and the host mints again after `RETRY_MS` or the minter's own hold (`coolMs`), the longer,
 and up to half as long again, so pages that failed together do not ask together. It says the failure once a streak.
 
@@ -1776,6 +1778,14 @@ seat's own blade reached it. Then a blow comes due once the foe has swung at nob
 at that seat's level and reflexes (`ledSlowestMs`) and `LED_CLOCK_GRACE_MS`, while no other foe swung at that
 seat either. So a foe that waits its turn, or fights another seat, is left alone. So is one that casts, is
 calm, is held paralysed, or has not noticed the seat. A foe its page reports standing off is not in reach.
+
+**What the clock says.** Each blow the clock finds is named by what last held the fight (`ledClockWhy.js`
+`clockCause`). A page that has not reported the foe for `LED_REPORT_QUIET_MS` is silent, and that comes first.
+Otherwise it is the later of two things: the seat's last blow on the foe, named as the balance log names it
+(`balanceLog.js` `sourceOf`: its melee, a companion's blow, a power, a spell), and its page's last swing at the
+seat. The first blow the clock finds for a seat in a room, and every tenth, is logged with that cause and what the
+server knew of the foe. That is how far off it stood, its page's last report, how long it went without a swing
+against the wait, and what the server holds on it. The seat's leave line counts every blow by cause.
 
 **A spell at a held foe.** A touch, and an area about its caster, are the server's to land on a held foe: the
 page lands neither there (`gsMagicHost.js` `holds`, asked with the spell) and sends the release as a `cast`

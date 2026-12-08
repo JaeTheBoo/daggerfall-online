@@ -63,8 +63,8 @@
 // What this file closes is FORGERY: nobody without the private key can
 // invent a name. What it does not close, and what nothing in the arc
 // had written down until the audit went looking, is REPLAY. There is no
-// nonce, no audience, and no binding to a connection - so anyone who
-// obtains a token can present it as that player until it expires.
+// nonce and no binding to a connection - so anyone who obtains a token
+// can present it at its own door (TOKEN_AUDIENCES) until it expires.
 //
 // The exposure is bounded by MAX_TTL_S and by TLS, and the stakes today
 // are a name on a roster. But "the only people who can take a name are
@@ -160,6 +160,12 @@ export const MAX_TTL_S = 300;
  *  how far in the future an `iat` may sit before the token is read as a
  *  lie rather than as skew - small, because both ends are Cloudflare. */
 export const SKEW_S = 30;
+/**
+ * The doors a token is minted for, its `ad` claim: a relay room, a character's home, the game server. A door refuses a
+ * token minted for another, so a token that leaks from one opens none of the others. A token with no `ad` comes from
+ * a page that asks for none, and every door admits it.
+ */
+export const TOKEN_AUDIENCES = Object.freeze(['room', 'home', 'gs']);
 
 /** What kind of player the token speaks for. Named ACCOUNT_KINDS and
  *  not KINDS because `systems/features.js` already declares a KINDS -
@@ -530,7 +536,7 @@ export function nameIsIssuable(name) {
 /**
  * The claims, as they ride. Short keys because this travels in a hello
  * on every connection and the payload is base64 on top.
- * @typedef {{s: string, n: string, k: 'guest'|'linked', i: number, e: number, t?: string, g?: string[], mu?: number, fz?: number, lv?: number, gi?: string, gt?: string, gm?: string, rc?: 0|1, ci?: string, ri?: string, au?: string, ak?: string, fx?: string, sc?: 1, ar?: number, cl?: number, wa?: [number, 0|1], mg?: number, vl?: number, hn?: string, hc?: string, hb?: 1, hg?: number, hd?: 1, fo?: string}} Claims
+ * @typedef {{s: string, n: string, k: 'guest'|'linked', i: number, e: number, t?: string, g?: string[], mu?: number, fz?: number, lv?: number, gi?: string, gt?: string, gm?: string, rc?: 0|1, ci?: string, ri?: string, au?: string, ak?: string, fx?: string, sc?: 1, ar?: number, cl?: number, wa?: [number, 0|1], mg?: number, vl?: number, hn?: string, hc?: string, hb?: 1, hg?: number, hd?: 1, fo?: string, ad?: string}} Claims
  *   s  the account id          n  the display name
  *   k  guest or linked         i  issued at, epoch seconds
  *   e  expires at, epoch seconds
@@ -719,6 +725,7 @@ export function claimsValid(c, { maxTtlS = MAX_TTL_S } = {}) {
   // builder's): `hd` 1 a hidden staff spectator's socket, minted only by the account service's staff doors - absent for
   // every player; `fo` the account a hidden spectator follows, beside `hd` alone and never its own subject
   if (c.hd !== undefined && c.hd !== 1) return false;
+  if (c.ad !== undefined && !TOKEN_AUDIENCES.includes(c.ad)) return false;
   if (c.fo !== undefined && !(c.hd === 1 && typeof c.fo === 'string' && ID_RE.test(c.fo) && c.fo !== c.s)) return false;
   if (!Number.isSafeInteger(c.i) || !Number.isSafeInteger(c.e)) return false;
   if (c.e <= c.i) return false; // a token that is born dead
@@ -744,7 +751,7 @@ export const tokenBodyOf = (/** @type {string} */ token) => String(token ?? '').
  * MINT. The account service's half - it holds the private key and
  * nothing else does.
  *
- * @param {{s:string, n:string, k:'guest'|'linked', t?:string, ts?:number[], g?:string[], mu?:number, fz?:number, lv?:number, gi?:string, gt?:string, gm?:string, rc?:0|1, ci?:string, ri?:string, au?:string, ak?:string, fx?:string, sc?:1, pi?:string, rb?:number[], gx?:string[], ar?:number, cl?:number, wa?:[number, 0|1], mg?:number, vl?:number, hn?:string, hc?:string, hb?:1, hg?:number, hd?:1, fo?:string}} who
+ * @param {{s:string, n:string, k:'guest'|'linked', t?:string, ts?:number[], g?:string[], mu?:number, fz?:number, lv?:number, gi?:string, gt?:string, gm?:string, rc?:0|1, ci?:string, ri?:string, au?:string, ak?:string, fx?:string, sc?:1, pi?:string, rb?:number[], gx?:string[], ar?:number, cl?:number, wa?:[number, 0|1], mg?:number, vl?:number, hn?:string, hc?:string, hb?:1, hg?:number, hd?:1, fo?:string, ad?:string}} who
  * @param {CryptoKey} privateKey  an Ed25519 private key
  * @param {{subtle: SubtleCrypto, nowS: number, ttlS?: number}} env
  * @returns {Promise<string>}
@@ -786,6 +793,7 @@ export async function mintToken(who, privateKey, { subtle, nowS, ttlS = MAX_TTL_
   }
   if (who?.hd !== undefined) claims.hd = who.hd; // STAFF-PANEL5: a hidden staff spectator alone - a player mints the bytes they always did
   if (who?.fo !== undefined) claims.fo = who.fo; // STAFF-PANEL5-FOLLOW: the account it follows, beside `hd` alone
+  if (who?.ad !== undefined) claims.ad = who.ad; // the door it is for (TOKEN_AUDIENCES)
   // A BAD CLAIM SET IS REFUSED AT THE MINTER. The verifier would refuse
   // it too, but at the player's machine, where the only thing anyone
   // learns is that online is broken.
@@ -813,17 +821,24 @@ async function sealClaims(claims, privateKey, subtle) {
  *
  * @param {unknown} token
  * @param {CryptoKey} publicKey  an Ed25519 public key
- * @param {{subtle: SubtleCrypto, nowS: number, maxTtlS?: number, skewS?: number}} env
+ * @param {{subtle: SubtleCrypto, nowS: number, maxTtlS?: number, skewS?: number, aud?: string|null}} env  `aud` the door that reads it (TOKEN_AUDIENCES): a token minted for another is refused as 'audience'
  * @returns {Promise<{ok: true, claims: Claims} | {ok: false, why: string}>}
  */
-export async function verifyToken(token, publicKey, { subtle, nowS, maxTtlS = MAX_TTL_S, skewS = SKEW_S }) {
+export async function verifyToken(token, publicKey, { subtle, nowS, maxTtlS = MAX_TTL_S, skewS = SKEW_S, aud = null }) {
   const r = await openSealed(token, publicKey, { subtle, nowS, skewS, valid: (c) => claimsValid(c, { maxTtlS }) });
+  if (r.ok && !audienceOk(r.claims, aud)) return { ok: false, why: 'audience' };
   if (r.ok && r.claims.gb !== undefined) {
     r.claims.g = /** @type {string[]} */ (glyphsOfBits(r.claims.gb));
     delete r.claims.gb;
   } // STOREFRONT: read back as the list
   return r;
 }
+
+/**
+ * Whether a token's claims may open the door `aud` names: one minted for that door, or for none. Null asks nothing.
+ * @param {{ ad?: string }} claims @param {string|null} aud
+ */
+export const audienceOk = (claims, aud) => aud == null || claims.ad === undefined || claims.ad === aud;
 
 /** The verifier's whole ladder, shared by an identity and an order so
  *  the two cannot come to check a signature differently. `valid` is

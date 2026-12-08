@@ -185,7 +185,8 @@ export async function vaultCheckout(ctx, env, body) {
   if (!raw) return { error: 'no-identity-key' };
   if (keyFor.raw !== raw) keyFor = { raw, key: await importPublicKeyB64(raw, { subtle: ctx.subtle }) };
   if (!keyFor.key || typeof body.tok !== 'string' || typeof body.id !== 'string') return { error: 'body' };
-  const r = await verifyToken(body.tok, keyFor.key, { subtle: ctx.subtle, nowS: ctx.nowS, maxTtlS: MAX_TTL_S });
+  // the home hands on the token its page said hello with, the home's own (identityToken.js TOKEN_AUDIENCES)
+  const r = await verifyToken(body.tok, keyFor.key, { subtle: ctx.subtle, nowS: ctx.nowS, maxTtlS: MAX_TTL_S, aud: 'home' });
   if (!r.ok) return { error: 'token' };
   const { s } = r.claims;
   const ci = homeCharacterOf(r.claims);

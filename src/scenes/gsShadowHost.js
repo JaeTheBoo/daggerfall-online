@@ -42,6 +42,7 @@ import { createTripTell } from './gsTripTell.js';
 import { createGsRenownUp } from '../net/gsRenownUp.js';
 import { pageParam } from '../systems/pageQuery.js';
 import { firstRealmServer } from '../net/realmHosts.js';
+import { GS_TOKEN_ROOM } from '../net/accountClient.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
@@ -107,11 +108,9 @@ export const CLOSE_ROOM_SHUT = 4003;
 export const liveActions = (modes) =>
   (modes?.mode === 'dungeon' ? modes.dungeonCtx?.actions : modes?.mode === 'interior' ? modes.interiorCtx?.actions : null) ?? null;
 
-/**
- * The room the session's minter keeps the game server under. The server spends a token once in all its rooms, so to
- * the minter it is one room: a token a hello carried there is never handed to it again.
- */
-export const GS_TOKEN_ROOM = 'gs';
+// The room the session's minter keeps the game server under (net/accountClient.js). The server spends a token once in
+// all its rooms, so to the minter it is one room: a token a hello carried there is never handed to it again.
+export { GS_TOKEN_ROOM };
 
 /**
  * Tokens come from the online session's own minter, so the game server believes what the relay does.

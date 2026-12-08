@@ -678,8 +678,8 @@
   {
     "name": "TECH1-AUDIT-the-service-behind-the-law",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct281'; // acct281: a letter of credit pays only a whole number of gold, so a record's letter with any other value pays nothing (src/net/realm/realmGoldLaw.js letterGoldOf)",
-    "new": "export const ACCOUNT_VERSION = 'acct107'; // acct281: a letter of credit pays only a whole number of gold, so a record's letter with any other value pays nothing (src/net/realm/realmGoldLaw.js letterGoldOf)",
+    "old": "export const ACCOUNT_VERSION = 'acct282'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)",
+    "new": "export const ACCOUNT_VERSION = 'acct107'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)",
     "tests": [
       "test/systems/tech1_roster.test.js"
     ],

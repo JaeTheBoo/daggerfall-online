@@ -127,8 +127,8 @@
   {
     "name": "CRAFT-HOLD-account-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct281'; // acct281: a letter of credit pays only a whole number of gold, so a record's letter with any other value pays nothing (src/net/realm/realmGoldLaw.js letterGoldOf)",
-    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct281: a letter of credit pays only a whole number of gold, so a record's letter with any other value pays nothing (src/net/realm/realmGoldLaw.js letterGoldOf)",
+    "old": "export const ACCOUNT_VERSION = 'acct282'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)",
+    "new": "export const ACCOUNT_VERSION = 'acct123'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)",
     "tests": [
       "test/server/legacy7_service.test.js",
       "test/server/founder5.test.js"
@@ -138,7 +138,7 @@
   {
     "name": "CRAFT-HOLD-wrangler-version-unmoved",
     "file": "server-account/wrangler.toml",
-    "old": "ACCOUNT_VERSION = \"acct281\"\n",
+    "old": "ACCOUNT_VERSION = \"acct282\"\n",
     "new": "ACCOUNT_VERSION = \"acct123\"\n",
     "tests": [
       "test/server/realm1.test.js",

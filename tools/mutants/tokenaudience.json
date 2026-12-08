@@ -1,0 +1,195 @@
+[
+  {
+    "name": "TOKENAUD-door-asks-nothing",
+    "file": "src/net/identityToken.js",
+    "old": "export const audienceOk = (claims, aud) => aud == null || claims.ad === undefined || claims.ad === aud;",
+    "new": "export const audienceOk = (claims, aud) => true;",
+    "tests": [
+      "test/net/tokenaudience.test.js",
+      "test/server/gameserver_hello.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-no-door-refused",
+    "file": "src/net/identityToken.js",
+    "old": "aud == null || claims.ad === undefined || claims.ad === aud;",
+    "new": "aud == null || claims.ad === aud;",
+    "tests": [
+      "test/net/tokenaudience.test.js",
+      "test/server/gameserver_hello.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-any-door-word",
+    "file": "src/net/identityToken.js",
+    "old": "  if (c.ad !== undefined && !TOKEN_AUDIENCES.includes(c.ad)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-minter-drops-door",
+    "file": "src/net/identityToken.js",
+    "old": "  if (who?.ad !== undefined) claims.ad = who.ad; // the door it is for (TOKEN_AUDIENCES)\n",
+    "new": "",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-room-asks-nothing",
+    "file": "server/src/index.js",
+    "old": "subtle: crypto.subtle, nowS, maxTtlS, aud: 'room' });",
+    "new": "subtle: crypto.subtle, nowS, maxTtlS });",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-home-asks-nothing",
+    "file": "server/src/characterHome.js",
+    "old": "maxTtlS: MAX_TTL_S, aud: 'home' });",
+    "new": "maxTtlS: MAX_TTL_S });",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-vault-asks-nothing",
+    "file": "server-account/src/vault.js",
+    "old": "maxTtlS: MAX_TTL_S, aud: 'home' });",
+    "new": "maxTtlS: MAX_TTL_S });",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-seat-read-asks-nothing",
+    "file": "server-account/src/gsSeat.js",
+    "old": "maxTtlS: MAX_TTL_S, aud: 'gs' });",
+    "new": "maxTtlS: MAX_TTL_S });",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-game-server-asks-nothing",
+    "file": "game-server/src/gameServer.js",
+    "old": "maxTtlS: MAX_TTL_S, aud: 'gs' });",
+    "new": "maxTtlS: MAX_TTL_S });",
+    "tests": [
+      "test/server/gameserver_hello.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-mint-names-no-door",
+    "file": "server-account/src/mintAudience.js",
+    "old": "body?.aud === 'room' ? 'room' : undefined",
+    "new": "undefined",
+    "tests": [
+      "test/net/tokenaudience.test.js",
+      "test/server/staffpanel5hidden.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-home-mint-for-rooms",
+    "file": "server-account/src/mintAudience.js",
+    "old": "(body?.home === true ? 'home'",
+    "new": "(body?.home === true && body?.aud !== 'room' ? 'home'",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-page-names-any-door",
+    "file": "server-account/src/mintAudience.js",
+    "old": "body?.aud === 'room' ? 'room' : undefined",
+    "new": "typeof body?.aud === 'string' ? body.aud : undefined",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-gs-token-is-rooms",
+    "file": "server-account/src/mintAudience.js",
+    "old": "mintToken({ ...claims, ad: 'gs' }, key, at)",
+    "new": "mintToken({ ...claims }, key, at)",
+    "tests": [
+      "test/net/tokenaudience.test.js",
+      "test/server/staffpanel5hidden.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-mint-unsigned",
+    "file": "server-account/src/index.js",
+    "old": "{ vl: facts.vl } : {}), ...(ad ? { ad } : {}) };",
+    "new": "{ vl: facts.vl } : {}) };",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-hidden-unsigned",
+    "file": "server-account/src/staffHidden.js",
+    "old": "    hd: 1,\n    ...(ad ? { ad } : {}),\n  };",
+    "new": "    hd: 1,\n  };",
+    "tests": [
+      "test/server/staffpanel5hidden.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-page-asks-no-door",
+    "file": "src/net/accountClient.js",
+    "old": "{ ...(character ? { character, guild: true } : {}), aud: 'room' });",
+    "new": "{ ...(character ? { character, guild: true } : {}) });",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-gs-handed-rooms",
+    "file": "src/net/accountClient.js",
+    "old": "const tokenFor = (held, room) => (room === GS_TOKEN_ROOM && held.gs ? held.gs : held.token);",
+    "new": "const tokenFor = (held, room) => held.token;",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-gs-answer-dropped",
+    "file": "src/net/accountClient.js",
+    "old": "{ token, gs: typeof answer.data?.gsToken === 'string' ? answer.data.gsToken : null }",
+    "new": "{ token, gs: null }",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-first-ask-rooms",
+    "file": "src/net/accountClient.js",
+    "old": "    return pair ? tokenFor(pair, room) : null;",
+    "new": "    return pair ? pair.token : null;",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-gs-opened-unheard",
+    "file": "src/net/accountClient.js",
+    "old": "      if (held && room != null && (held.token === token || held.gs === token)) held.rooms.add(room);",
+    "new": "      if (held && room != null && held.token === token) held.rooms.add(room);",
+    "tests": [
+      "test/net/tokenaudience.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-unsealed-home-asked",
+    "file": "game-server/src/character.js",
+    "old": "    if (!key) return null;\n",
+    "new": "",
+    "tests": [
+      "test/server/charhome_record.test.js"
+    ]
+  }
+]
