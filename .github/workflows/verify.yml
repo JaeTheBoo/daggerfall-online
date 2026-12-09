@@ -55,13 +55,10 @@ on:
 permissions:
   contents: read
 
-# Every job here runs where the repository variable CI_RUNNER says: the CI box's check runners (label dfo-ci), or
-# GitHub's own when the variable is unset. Deleting the variable moves CI back to GitHub at once if the box is down.
-# These jobs hold no secrets, which is why they may run where pull requests' code runs.
 jobs:
   static:
     name: lint and types
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,7 +87,7 @@ jobs:
 
   times:
     name: the shards' times
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     outputs:
       key: ${{ steps.find.outputs.cache-matched-key }}
     steps:
@@ -109,7 +106,7 @@ jobs:
   plan:
     name: the tests to run
     needs: times
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     outputs:
       count: ${{ steps.plan.outputs.count }}
       shards: ${{ steps.plan.outputs.shards }}
@@ -138,7 +135,7 @@ jobs:
     name: tests ${{ matrix.shard }}/${{ needs.plan.outputs.count }}
     needs: [times, plan]
     if: needs.plan.outputs.count != '0'
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     strategy:
       # every shard reports, so one red run shows every failing file
       fail-fast: false
@@ -204,7 +201,7 @@ jobs:
 
   build:
     if: ${{ inputs.build }}
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:

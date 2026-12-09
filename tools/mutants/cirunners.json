@@ -1,125 +1,5 @@
 [
   {
-    "name": "CI-RUNNERS-pull-request-on-deploy-runner",
-    "file": ".github/workflows/ste-notes.yml",
-    "old": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
-    "new": "    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a pull request's own script run on a deploy runner"
-  },
-  {
-    "name": "CI-RUNNERS-release-linux-leg-on-check-runner",
-    "file": ".github/workflows/release-desktop.yml",
-    "old": "    runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}\n",
-    "new": "    runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.CI_RUNNER || matrix.os }}\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the installers players download built where pull requests' code has run"
-  },
-  {
-    "name": "CI-RUNNERS-every-process-seen",
-    "file": "infra/ci/ci-box.sh",
-    "old": "    echo \"ProtectProc=invisible\"\n",
-    "new": "",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a check runner reading a deploy's token off its curl command line"
-  },
-  {
-    "name": "CI-RUNNERS-too-few-deploy-runners",
-    "file": "infra/ci/ci-box.sh",
-    "old": "DEPLOY_RUNNER_COUNT=${DEPLOY_RUNNER_COUNT:-6}\n",
-    "new": "DEPLOY_RUNNER_COUNT=${DEPLOY_RUNNER_COUNT:-2}\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the waiting jobs holding every deploy runner while the job they wait for queues"
-  },
-  {
-    "name": "CI-RUNNERS-any-push-trusted",
-    "file": "test/tooling/cirunners.test.js",
-    "old": "      if (isMainOnly && !namesTags) continue;\n",
-    "new": "      continue;\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a push from any branch trusted to run on a deploy runner"
-  },
-  {
-    "name": "CI-RUNNERS-pushed-tag-trusted",
-    "file": "test/tooling/cirunners.test.js",
-    "old": "      if (isMainOnly && !namesTags) continue;\n",
-    "new": "      if (isMainOnly || namesTags) continue;\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a tag anyone with write access can push trusted to run on a deploy runner"
-  },
-  {
-    "name": "CI-RUNNERS-pull-request-head-checked-out",
-    "file": "test/tooling/cirunners.test.js",
-    "old": "      if (/github\\.event\\.pull_request\\.head/.test(withoutComments(text))) return false;\n",
-    "new": "",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a pull_request_target that checks out the pull request trusted to run on a deploy runner"
-  },
-  {
-    "name": "CI-RUNNERS-chromium-package-missing",
-    "file": "infra/ci/ci-box.sh",
-    "old": " libnss3 ",
-    "new": " ",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a package Playwright installs for Chromium missing from the CI box, so the intro's probes cannot start the browser"
-  },
-  {
-    "name": "CI-RUNNERS-intro-sudo-on-the-box",
-    "file": ".github/workflows/intro-quality.yml",
-    "old": "npx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium",
-    "new": "npx playwright install --with-deps chromium",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the intro's workflow asks for sudo on a check runner, which has none"
-  },
-  {
-    "name": "CI-RUNNERS-intro-left-on-github",
-    "file": ".github/workflows/intro-quality.yml",
-    "old": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}\n",
-    "new": "    runs-on: ubuntu-24.04\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the intro's probes back on GitHub's runners, which the box no longer needs"
-  },
-  {
-    "name": "CI-RUNNERS-no-gh-on-the-box",
-    "file": "infra/ci/ci-box.sh",
-    "old": "  dpkg -i \"$download_directory/gh.deb\" >/dev/null\n",
-    "new": "",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the release publish job and reuse-verify wait calling a gh the box does not have"
-  },
-  {
-    "name": "CI-RUNNERS-no-node-on-the-box",
-    "file": "infra/ci/ci-box.sh",
-    "old": "for tool in node npm npx; do ln -sfn \"$node_directory/bin/$tool\" \"/usr/local/bin/$tool\"; done\n",
-    "new": "",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the release version job calling a node the box does not have"
-  },
-  {
     "name": "CI-RUNNERS-secret-outside-environment",
     "file": ".github/workflows/deploy.yml",
     "old": "    environment: production\n    timeout-minutes: 360\n",
@@ -140,102 +20,73 @@
     "why": "any collaborator minting a guild's gold on live"
   },
   {
-    "name": "CI-RUNNERS-hook-takes-any-branch",
-    "file": "infra/ci/deploy-job-started.sh",
-    "old": "if [ \"${GITHUB_REF:-}\" != refs/heads/main ]; then\n",
-    "new": "if [ -z \"${GITHUB_REF:-}\" ]; then\n",
+    "name": "CI-RUNNERS-checks-on-a-runner-variable",
+    "file": ".github/workflows/verify.yml",
+    "old": "  static:\n    name: lint and types\n    runs-on: ubuntu-latest\n",
+    "new": "  static:\n    name: lint and types\n    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "a branch's workflow leaving a planted file on a deploy runner"
+    "why": "a pull request's checks sent to whatever runner a repository variable names"
   },
   {
-    "name": "CI-RUNNERS-deploy-runner-without-hook",
+    "name": "CI-RUNNERS-deploy-on-a-self-hosted-runner",
+    "file": ".github/workflows/deploy.yml",
+    "old": "  main:\n    if: github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner\n    runs-on: ubuntu-latest\n",
+    "new": "  main:\n    if: github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner\n    runs-on: [self-hosted, dfo-deploy]\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the deploy on a machine that keeps its files between jobs"
+  },
+  {
+    "name": "CI-RUNNERS-release-linux-on-the-box",
+    "file": ".github/workflows/release-desktop.yml",
+    "old": "runs-on: ${{ matrix.os }}",
+    "new": "runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the Linux installer built on a runner a repository variable names"
+  },
+  {
+    "name": "CI-RUNNERS-intro-on-ubuntu-latest",
+    "file": ".github/workflows/intro-quality.yml",
+    "old": "runs-on: ubuntu-24.04",
+    "new": "runs-on: ubuntu-latest",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the intro on an Ubuntu Playwright has no Chromium for"
+  },
+  {
+    "name": "CI-RUNNERS-intro-without-its-libraries",
+    "file": ".github/workflows/intro-quality.yml",
+    "old": "npx playwright install --with-deps chromium",
+    "new": "npx playwright install chromium",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "Chromium without the system libraries it needs on GitHub's Ubuntu"
+  },
+  {
+    "name": "CI-RUNNERS-runner-service-kept",
     "file": "infra/ci/ci-box.sh",
-    "old": "\"$memory_limit_mb\" \"$deploy_job_hook\"\n",
-    "new": "\"$memory_limit_mb\" \"\"\n",
+    "old": "systemctl disable --now \"$service_name\" >/dev/null 2>&1 || true",
+    "new": "true",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "the deploy runners set up with no hook, taking any branch's job"
+    "why": "a runner on the box still taking any job a pull request names it for"
   },
   {
-    "name": "CI-RUNNERS-pushed-tag-releases",
-    "file": ".github/workflows/release-desktop.yml",
-    "old": "on:\n  # A merge to main is released",
-    "new": "on:\n  push:\n    tags:\n      - 'app-v*'\n  # A merge to main is released",
-    "tests": [
-      "test/tooling/cirunners.test.js",
-      "test/tooling/oneverify.test.js"
-    ],
-    "why": "a tag anyone with write access can push starting a release on the deploy runners"
-  },
-  {
-    "name": "CI-RUNNERS-anyone-deploys-by-hand",
-    "file": ".github/workflows/deploy.yml",
-    "old": "    if: github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner\n",
-    "new": "",
+    "name": "CI-RUNNERS-runner-user-kept",
+    "file": "infra/ci/ci-box.sh",
+    "old": "    userdel \"$runner_user\"",
+    "new": "    true",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "any collaborator redeploying live, the force input restarting the relay through a siege"
-  },
-  {
-    "name": "CI-RUNNERS-anyone-releases-by-hand",
-    "file": ".github/workflows/release-desktop.yml",
-    "old": "    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run' || (",
-    "new": "    if: (github.event_name != 'workflow_run' || (",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "any collaborator cutting a desktop release under a number they choose"
-  },
-  {
-    "name": "CI-RUNNERS-the-gate-for-anyone",
-    "file": ".github/workflows/release-desktop.yml",
-    "old": "    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run')\n",
-    "new": "    if: (github.event_name != 'workflow_run')\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ]
-  },
-  {
-    "name": "CI-RUNNERS-anyone-rewrites-the-notes",
-    "file": ".github/workflows/release-notes.yml",
-    "old": "    if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name == 'workflow_dispatch' ||",
-    "new": "    if: (github.event_name == 'workflow_dispatch' ||",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ]
-  },
-  {
-    "name": "CI-RUNNERS-the-owner-check-passed-around",
-    "file": ".github/workflows/release-notes.yml",
-    "old": "(github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name == 'workflow_dispatch' ||",
-    "new": "(github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) || (github.event_name == 'workflow_dispatch' ||",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "an || lets every run by hand through"
-  },
-  {
-    "name": "CI-RUNNERS-an-or-after-the-owner-check",
-    "file": ".github/workflows/release-desktop.yml",
-    "old": "&& (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))\n",
-    "new": "&& (github.event_name != 'workflow_run') || ((github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the last term stands alone: && binds first"
-  },
-  {
-    "name": "CI-RUNNERS-the-announcement-for-anyone",
-    "file": ".github/workflows/deploy.yml",
-    "old": "!cancelled() && needs.box.result == 'success' && (needs.deploy.result",
-    "new": "!cancelled() && (needs.deploy.result",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "!cancelled() runs a job whatever its needs did, so it must require a checked job itself"
+    "why": "a runner's user left on the box"
   }
 ]

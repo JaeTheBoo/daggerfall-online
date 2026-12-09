@@ -103,7 +103,7 @@ jobs:
   # one that deploy verified, which a later merge may already have passed on main by the time this runs.
   version:
     if: (github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner) && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.reltag.outputs.tag }}
       version: ${{ steps.reltag.outputs.version }}
@@ -198,7 +198,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}
+    runs-on: ${{ matrix.os }}
     env:
       # No signing identities exist; without this electron-builder
       # hunts for one on macOS and fails the build looking.
@@ -329,7 +329,7 @@ jobs:
   sign:
     needs: [version, build]
     if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' }}
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     environment: release-signing
     permissions:
       contents: read
@@ -374,7 +374,7 @@ jobs:
     # A main release skips `gate`, and GitHub skips a job whose `if:` names no status when any job up its chain was
     # skipped, even past a `build` that ran. So the status is named: every leg passed, and the run goes on.
     if: ${{ !cancelled() && needs.version.outputs.tag != '' && needs.build.result == 'success' && needs.sign.result == 'success' }}
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     environment: production
     permissions:
       contents: write
