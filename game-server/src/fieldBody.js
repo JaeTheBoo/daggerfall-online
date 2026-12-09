@@ -75,6 +75,8 @@ export class FieldBody {
     this.atMs = null;
     this.judged = 0;
     this.far = 0;
+    /** When a batch held to the pace was last said (_pastSaid). */
+    this.pastSaidAt = -Infinity;
     /** The seat's sheet, whose pace bounds the body (seats.js sets it), and the bound last read from it. */
     /** @type {(() => any) | null} */
     this.sheetOf = null;
@@ -195,7 +197,7 @@ export class FieldBody {
     const got = this._spend(b);
     // a long placement is asked its cause once; a body with no causes to ask stands where it is placed
     const long = this.anchored && b.anchor && far > FIELD_PLACE_M;
-    const cause = long ? ((this.causes ? this.causes.of(b.pos, 0, at) : 'none') ?? this._tripStep(b, far, at)) : null;
+    const cause = long ? ((this.causes ? this.causes.of(b.pos, 0, at) : 'none') ?? this._tripStep(b, far, at, got)) : null;
     if (cause && this.causes) this.caused++;
     // a staff member's body is held by the journey's law: its powers move it as no character's pace does
     const own = this.cellPace === 'own' && !this.causes?.staff;
@@ -204,13 +206,14 @@ export class FieldBody {
     else {
       // A placed body (its first word, a journey's end, a portal) stands where it says: its home judges landings.
       const placed = !this.anchored || (b.anchor && (!long || !!cause || this._uncaused(b, far)));
-      const most = placed ? Infinity : (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;
+      const most = placed ? Infinity : this._journeyReach(at, got);
       k = far > most ? most / far : 1;
       // the own law asks a journey's step no cause: its pace judges it
       if (this.cellPace === 'log' && !this.causes?.staff) this._dryJudged(b, d, far, at, got, long, cause === TRIP_CAUSE ? null : cause);
     }
     if (k < 1) this.far++;
     if (k < 1) this.flagged?.('speed', far * (1 - k));
+    if (k < 1) this._pastSaid(b, far, k, at);
     // under the own law a fall is the ground's, and costs the body's pace nothing
     const fall = own && d[1] < 0;
     pos[0] += d[0] * k;
@@ -229,15 +232,43 @@ export class FieldBody {
   }
 
   /**
-   * TRIP_CAUSE for a long placement that ends on the line of the journey the body walks, no further than its pace
-   * carries it since the last batch, or null. A fast journey's page places its body as it goes, and at a journey's
-   * pace one such placement passes FIELD_PLACE_M within a second. The own law takes none: its pace judges such a step.
-   * @param {{ pos: number[] }} b @param {number} far @param {number} at @returns {string | null}
+   * How far the journey's law lets one batch carry the body: its pace over the longer of the time since the batch
+   * before and `got`, the time of its own frames the clock allows (_spend, out of a bank only real time fills), and
+   * the slack. Batches the network held and let go together arrive at once, and their frames still carry their time.
+   * @param {number} at @param {number} got @returns {number}
    */
-  _tripStep(b, far, at) {
+  _journeyReach(at, got) {
+    const since = Math.max(0, at - (this.atMs ?? at)) / 1000;
+    return this.mps(at) * Math.max(since, got) + FIELD_SLACK_M;
+  }
+
+  /**
+   * TRIP_CAUSE for a long placement that ends on the line of the journey the body walks, no further than the
+   * journey's law lets a batch go (_journeyReach), or null. A fast journey's page places its body as it goes, and at
+   * a journey's pace one such placement passes FIELD_PLACE_M within a second. The own law takes none: its pace judges
+   * such a step.
+   * @param {{ pos: number[] }} b @param {number} far @param {number} at @param {number} got @returns {string | null}
+   */
+  _tripStep(b, far, at, got) {
     if ((this.cellPace === 'own' && !this.causes?.staff) || this.tripOn?.(at, b.pos) !== true) return null;
-    const most = (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;
-    return far <= most ? TRIP_CAUSE : null;
+    return far <= this._journeyReach(at, got) ? TRIP_CAUSE : null;
+  }
+
+  /**
+   * A batch held to the pace, said at most once in FIELD_SAY_MS with the count so far: how far it went and how far it
+   * was let, the time since the batch before it and the time its own frames cover, what moved it (its page's steps,
+   * a placement, or a way the server does not model), and whether it ended on its journey's line. Frames that cover
+   * more than the time between two batches count only as far as the clock gave that time (_journeyReach).
+   * @param {{ pos: number[], frames: number[][], anchor?: boolean, free?: boolean }} b @param {number} far @param {number} k @param {number} at
+   */
+  _pastSaid(b, far, k, at) {
+    if (at - this.pastSaidAt < FIELD_SAY_MS) return;
+    this.pastSaidAt = at;
+    const after = Math.round(at - (this.atMs ?? at));
+    const frames = Math.round(b.frames.reduce((s, f) => s + f[0], 0) * 1000);
+    const moved = b.anchor ? 'placed' : b.free ? 'free' : 'stepped';
+    const line = this.tripOn?.(at, b.pos) === true ? ' on its journey' : '';
+    this.said?.(`past the pace: ${far.toFixed(1)} m with ${(far * k).toFixed(1)} m allowed, ${after} ms after the batch before, its frames ${frames} ms, ${moved}${line}, ${this.far} so far`);
   }
 
   /** The seconds of a batch's frames the clock allows, out of the bank (shadow.js holds its replay to the same). */

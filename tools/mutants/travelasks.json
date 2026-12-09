@@ -2,7 +2,7 @@
   {
     "name": "TRAVEL-a-journeys-step-never-asked",
     "file": "game-server/src/fieldBody.js",
-    "old": "(this.causes ? this.causes.of(b.pos, 0, at) : 'none') ?? this._tripStep(b, far, at))",
+    "old": "(this.causes ? this.causes.of(b.pos, 0, at) : 'none') ?? this._tripStep(b, far, at, got))",
     "new": "(this.causes ? this.causes.of(b.pos, 0, at) : 'none'))",
     "tests": ["test/server/gameserver_travel.test.js"]
   },
@@ -23,15 +23,15 @@
   {
     "name": "TRAVEL-a-step-past-its-pace",
     "file": "game-server/src/fieldBody.js",
-    "old": "return far <= most ? TRIP_CAUSE : null;",
+    "old": "return far <= this._journeyReach(at, got) ? TRIP_CAUSE : null;",
     "new": "return TRIP_CAUSE;",
     "tests": ["test/server/gameserver_travel.test.js"]
   },
   {
     "name": "TRAVEL-a-step-given-a-whole-second",
     "file": "game-server/src/fieldBody.js",
-    "old": "Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;\n    return far <= most",
-    "new": "1000) / 1000 + FIELD_SLACK_M;\n    return far <= most",
+    "old": "return far <= this._journeyReach(at, got)",
+    "new": "return far <= this._journeyReach(at, 1)",
     "tests": ["test/server/gameserver_travel.test.js"]
   },
   {
