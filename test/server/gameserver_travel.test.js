@@ -11,7 +11,7 @@ import { PlaceCauses } from '../../game-server/src/placeCause.js';
 import { tripFrame, onTripLine } from '../../game-server/src/seatTrip.js';
 import { carryIn } from '../../game-server/src/seatEvents.js';
 import { stockSheet } from '../../game-server/src/character.js';
-import { asksAllowed, ASKED_PER_WINDOW, ASKED_WINDOW_MS, ASKED_RENEW_M, LED_ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
+import { asksAllowed, ASKED_PER_WINDOW, ASKED_WINDOW_MS, ASKED_RENEW_M, ASKED_MOVING_SETS, LED_ASKED_STANDING_MAX } from '../../game-server/src/restEncounters.js';
 import { loadGameFiles, fieldLevel } from '../../game-server/src/levels.js';
 import { RoomFoes } from '../../game-server/src/foes.js';
 import { RoomTable } from '../../game-server/src/rooms.js';
@@ -129,7 +129,7 @@ test('travel: a body walks its journey while one runs, on its line, alive and no
   }
 });
 
-test('travel: a room with no walls lets a body that moved ask for a whole standing set more each time it leaves its foes behind', () => {
+test('travel: a room with no walls lets a body that moved ask for a whole standing set more each time it leaves its foes behind, up to ASKED_MOVING_SETS sets a window', () => {
   // the page lets its foes go this far behind its player, and the most it stands at once is the server's most
   assert.equal(ASKED_RENEW_M, ENCOUNTER_CULL_DISTANCE);
   assert.ok(LED_ASKED_STANDING_MAX >= MAX_ACTIVE_ENCOUNTER_FOES * WILD_PACK_MULT, 'a tiered ground’s pool fits');
@@ -140,6 +140,9 @@ test('travel: a room with no walls lets a body that moved ask for a whole standi
     assert.equal(asksAllowed(true, asked(0), now(0)), ASKED_PER_WINDOW, 'a body that stands still');
     assert.equal(asksAllowed(true, asked(0), now(ASKED_RENEW_M)), ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX);
     assert.equal(asksAllowed(true, asked(0), now(ASKED_RENEW_M / 2)), ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX / 2);
+    const most = ASKED_PER_WINDOW + ASKED_MOVING_SETS * LED_ASKED_STANDING_MAX;
+    assert.equal(asksAllowed(true, asked(0), now(ASKED_MOVING_SETS * ASKED_RENEW_M)), most);
+    assert.equal(asksAllowed(true, asked(0), now(100 * ASKED_RENEW_M)), most, 'a body placed 12 km on earns no more');
     assert.equal(asksAllowed(true, asked(0), [at[0], at[1] + 500, at[2]]), ASKED_PER_WINDOW, 'a climb crosses no ground');
     assert.equal(asksAllowed(true, [{ at: 0, feet: null }, ...asked(0)], now(ASKED_RENEW_M)), ASKED_PER_WINDOW + LED_ASKED_STANDING_MAX, 'from the first ask that knew where it stood');
     assert.equal(asksAllowed(true, asked(ASKED_RENEW_M), now(0)), ASKED_PER_WINDOW, 'back where it began');
@@ -171,6 +174,12 @@ test('travel: a room with no walls takes a moving body’s asks past the window�
   // still there when the asks made before it moved age out: the window's first ask stood where it stands now
   assert.deepEqual(await asks(1, 1000 + ASKED_WINDOW_MS), ['too many asks'], 'the window kept its moving asks');
   assert.deepEqual(await asks(1, 2000 + ASKED_WINDOW_MS), ['stood'], 'and they age out too');
+  // a body placed far on in a window earns ASKED_MOVING_SETS sets, however far: its page takes its foes down at will
+  const later = 5000 + 2 * ASKED_WINDOW_MS;
+  assert.deepEqual(await asks(1, later), ['stood']);
+  seat.shadow.motor.pos[0] -= 10 * ASKED_RENEW_M;
+  const most = ASKED_PER_WINDOW + ASKED_MOVING_SETS * LED_ASKED_STANDING_MAX - 1;
+  assert.deepEqual(await asks(most + 1, later + 1), [...Array(most).fill('stood'), 'too many asks'], `${10 * ASKED_RENEW_M} m on`);
 });
 
 test('travel: a real seat on a journey in a cell steps along its line without a word of a cause; with the journey over the same jump is said', { skip }, async () => {

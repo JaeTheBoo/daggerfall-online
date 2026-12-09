@@ -51,8 +51,15 @@
   {
     "name": "TRAVEL-a-moving-body-asks-no-more",
     "file": "game-server/src/restEncounters.js",
-    "old": "return ASKED_PER_WINDOW + Math.floor((moved / ASKED_RENEW_M) * LED_ASKED_STANDING_MAX);",
+    "old": "return ASKED_PER_WINDOW + Math.floor(sets * LED_ASKED_STANDING_MAX);",
     "new": "return ASKED_PER_WINDOW;",
+    "tests": ["test/server/gameserver_travel.test.js"]
+  },
+  {
+    "name": "TRAVEL-a-placed-body-asks-without-bound",
+    "file": "game-server/src/restEncounters.js",
+    "old": "Math.min(ASKED_MOVING_SETS, Math.hypot(feet[0] - from[0], feet[2] - from[2]) / ASKED_RENEW_M)",
+    "new": "Math.hypot(feet[0] - from[0], feet[2] - from[2]) / ASKED_RENEW_M",
     "tests": ["test/server/gameserver_travel.test.js"]
   },
   {

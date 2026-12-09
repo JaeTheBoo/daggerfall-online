@@ -2105,9 +2105,10 @@ wave of the watch beside it. It is one frame's worth, so a seat is told every st
 while its body stays put (`restEncounters.js` `asksAllowed`). In a room with no walls a body that moves may ask
 for more: `LED_ASKED_STANDING_MAX` more for each `ASKED_RENEW_M` it moved across the ground since the first ask
 of the window. The page lets a foe go that far behind its player (`exteriorFoes.js` `ENCOUNTER_CULL_DISTANCE`), so
-a fast journey meets a whole standing set anew in that distance. The distance is the server's own belief of the
-body, held to its pace. A body that stands still, climbs or walks back and forth asks for no more, and a walled
-room takes no more at all.
+a fast journey meets a whole standing set anew in that distance. The distance is the server's belief of the body,
+which runs at a journey's top and, while `GS_PLACES` is off, follows an unexplained placement. A page may take its
+foes down and ask again, so moving earns at most `ASKED_MOVING_SETS` (two) sets a window. A body that stands still,
+climbs or walks back and forth asks for no more, and a walled room takes no more at all.
 
 **A foe held again.** A foe let go and held again (a new room, a join again) takes the health the server holds
 whole (`gsLedHost.js` `letGo`). A copy weaker than the server's would fall first, while the server's foe stood,

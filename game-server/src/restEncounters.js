@@ -71,18 +71,24 @@ export const LED_ASKED_STANDING_MAX = SHARED_FOES_MAX;
  */
 export const ASKED_RENEW_M = 120;
 /**
+ * The most standing sets a body earns by moving in one window. The server believes a cell's body as fast as a
+ * journey's top (fieldBody.js fieldMps), and where an unexplained placement puts it while GS_PLACES is off, so the
+ * distance alone bounds nothing: a page that takes its foes down could ask again as fast as it says it moved.
+ */
+export const ASKED_MOVING_SETS = 2;
+/**
  * How many foes one account may ask a room to stand in ASKED_WINDOW_MS: ASKED_PER_WINDOW, and in a room with no
  * walls (`led`) LED_ASKED_STANDING_MAX more for each ASKED_RENEW_M its body moved across the ground since the first
  * of the window's asks (`lately`, the oldest first) that knew where it stood, to `feet`, where the server believes it
- * stands now. A body that stands still, or walks back and forth, asks for no more.
+ * stands now, up to ASKED_MOVING_SETS sets. A body that stands still, or walks back and forth, asks for no more.
  * @param {boolean} led @param {{ at: number, feet: number[] | null }[]} lately @param {ArrayLike<number> | null} feet
  * @returns {number}
  */
 export function asksAllowed(led, lately, feet) {
   const from = led && feet ? lately.find((s) => s.feet)?.feet : null;
   if (!from || !feet) return ASKED_PER_WINDOW;
-  const moved = Math.hypot(feet[0] - from[0], feet[2] - from[2]);
-  return ASKED_PER_WINDOW + Math.floor((moved / ASKED_RENEW_M) * LED_ASKED_STANDING_MAX);
+  const sets = Math.min(ASKED_MOVING_SETS, Math.hypot(feet[0] - from[0], feet[2] - from[2]) / ASKED_RENEW_M);
+  return ASKED_PER_WINDOW + Math.floor(sets * LED_ASKED_STANDING_MAX);
 }
 /** How far from a seat's body another seat's held foe is told to it, in metres. */
 export const LED_TOLD_M = 300;
