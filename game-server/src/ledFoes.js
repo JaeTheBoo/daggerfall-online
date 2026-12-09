@@ -12,6 +12,7 @@ import { revenantDown } from './ledRevenant.js';
 import { unveil } from './seatConceal.js';
 import { noteLedHeight, toldUnderRefuse } from './ledTold.js';
 import { tell } from './measure.js';
+import { clockCause, clockFinding, countUnasked } from './ledClockWhy.js';
 
 /** How far from its asker's body a led foe may be stood, in metres: a camp at the edge of sight. */
 export { LED_STAND_M, ledStandOff };
@@ -170,6 +171,8 @@ export function ledFights(f, nowMs) {
  * blow lands with the swing it draws. The clock swings only a foe whose page plainly keeps it from fighting: one in
  * a fight with a seat and in reach of it, that has swung at nobody for its slowest timer and a grace, while no other
  * foe swung at that seat either. A foe that waits its turn, casts, is calm or is held paralysed is left alone.
+ * Each blow it finds is counted by what last held the fight, and the first and every tenth a seat is logged with
+ * what the server knew of the foe (ledClockWhy.js).
  * Answers the `harm` frame of a blow it swung, true for one it only counted, or null.
  * @param {any} room the room's foes @param {any} f @param {number} nowMs @param {string} mode
  */
@@ -191,11 +194,13 @@ export function ledClock(room, f, nowMs, mode) {
   const wait = ledSlowestMs(seat) + LED_CLOCK_GRACE_MS;
   if (nowMs - Math.max(f.ledSwungMs ?? -Infinity, f.ledSince.ms) < wait) return null;
   if (nowMs - (room.ledStruck.get(seat) ?? -Infinity) < wait) return null;
+  // what held the fight and what the server knew of the foe, read before this blow marks it as having swung
+  const found = clockCause(f, seat, nowMs);
+  const finding = clockFinding(f, seat, m.pos, { found, nowMs, waitMs: wait });
   f.ledSwungMs = nowMs;
   room.ledStruck.set(seat, nowMs);
-  const n = (room.ledUnasked.get(seat) ?? 0) + 1;
-  room.ledUnasked.set(seat, n);
-  if (n === 1 || n % 10 === 0) room.log(`foes: ${seat.name ?? '?'} in ${room.key} ${mode === 'server' ? 'took' : 'would have taken'} a held foe's blow its page did not ask for (${n} so far)`);
+  const foundSoFar = countUnasked(room.ledUnasked, seat, found.cause);
+  if (foundSoFar === 1 || foundSoFar % 10 === 0) room.log(`foes: ${seat.name ?? '?'} in ${room.key} ${mode === 'server' ? 'took' : 'would have taken'} a held foe's blow its page did not ask for (${foundSoFar} so far): ${finding}`);
   if (mode !== 'server') return true;
   f.target = seat;
   f.a = bumpAtkCount(f.a, false);

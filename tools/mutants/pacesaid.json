@@ -1,0 +1,100 @@
+[
+  {
+    "name": "PACESAID-a-held-batch-never-said",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    if (k < 1) this._pastSaid(b, far, k, at);\n",
+    "new": "",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-said-every-batch",
+    "file": "game-server/src/fieldBody.js",
+    "old": "    if (at - this.pastSaidAt < FIELD_SAY_MS) return;\n",
+    "new": "",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-no-time-since-the-batch-before",
+    "file": "game-server/src/fieldBody.js",
+    "old": "const after = Math.round(at - (this.atMs ?? at));",
+    "new": "const after = 0;",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-frames-counted-not-timed",
+    "file": "game-server/src/fieldBody.js",
+    "old": "b.frames.reduce((s, f) => s + f[0], 0) * 1000",
+    "new": "b.frames.length * 1000",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-allowed-is-the-whole-batch",
+    "file": "game-server/src/fieldBody.js",
+    "old": "${(far * k).toFixed(1)} m allowed",
+    "new": "${far.toFixed(1)} m allowed",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-a-free-batch-read-as-steps",
+    "file": "game-server/src/fieldBody.js",
+    "old": "b.free ? 'free' : 'stepped'",
+    "new": "'stepped'",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-a-placement-read-as-steps",
+    "file": "game-server/src/fieldBody.js",
+    "old": "const moved = b.anchor ? 'placed' : ",
+    "new": "const moved = ",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-the-journey-never-named",
+    "file": "game-server/src/fieldBody.js",
+    "old": "this.tripOn?.(at, b.pos) === true ? ' on its journey' : ''",
+    "new": "''",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-the-count-unsaid",
+    "file": "game-server/src/fieldBody.js",
+    "old": "${moved}${line}, ${this.far} so far",
+    "new": "${moved}${line}, 1 so far",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-a-batch-judged-by-arrivals-alone",
+    "file": "game-server/src/fieldBody.js",
+    "old": "this.mps(at) * Math.max(since, got) + FIELD_SLACK_M",
+    "new": "this.mps(at) * since + FIELD_SLACK_M",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-a-journey-step-by-arrivals-alone",
+    "file": "game-server/src/fieldBody.js",
+    "old": "?? this._tripStep(b, far, at, got))",
+    "new": "?? this._tripStep(b, far, at, 0))",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "GODQUIET-the-page-says-god-as-it-stands",
+    "file": "src/characters/playerEntity.js",
+    "old": "  if (typeof god === 'boolean' && god !== _staff.god) {",
+    "new": "  if (typeof god === 'boolean') {",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "GODQUIET-the-server-logs-god-said-off",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if ((word.k !== 'god' || word.on) && L.staffNo++ === 0)",
+    "new": "if (L.staffNo++ === 0)",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "GODQUIET-the-server-logs-no-god-said-on",
+    "file": "game-server/src/seatVitals.js",
+    "old": "if ((word.k !== 'god' || word.on) && L.staffNo++",
+    "new": "if (word.k !== 'god' && L.staffNo++",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  }
+]

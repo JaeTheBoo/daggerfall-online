@@ -20,10 +20,11 @@ import { RESURRECT_TEXT } from '../../src/systems/resurrect.js';
 import { registerPresenter } from '../../src/systems/notify.js';
 import { standHome } from '../homeHarness.mjs';
 import { standService } from '../accountDb.mjs';
+import { REALM_HOSTS } from '../../src/net/realmHosts.js';
 import { freshSave } from '../realmSeat.mjs';
 
 const P = '0011223344556677';
-const RELAY = 'wss://relay.test';
+const RELAY = `wss://${REALM_HOSTS.beta.relay}`;   // the page joins only a realm's own relay (net/realmHosts.js)
 const ticks = async (n = 30) => {
   for (let i = 0; i < n; i++) await new Promise((r) => setImmediate(r));
 };

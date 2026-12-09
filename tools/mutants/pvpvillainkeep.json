@@ -119,8 +119,8 @@
   {
     "name": "PVP-VILLAIN-KEEP-the-meter-unsigned",
     "file": "server-account/src/index.js",
-    "old": "...(fz ? { fz } : {}), ...(rc && facts.vl > 0 ? { vl: facts.vl } : {}) };",
-    "new": "...(fz ? { fz } : {}) };",
+    "old": "...(fz ? { fz } : {}), ...(rc && facts.vl > 0 ? { vl: facts.vl } : {}), ...(ad ? { ad } : {}) };",
+    "new": "...(fz ? { fz } : {}), ...(ad ? { ad } : {}) };",
     "tests": [
       "test/net/pvpvillainkeep.test.js"
     ]

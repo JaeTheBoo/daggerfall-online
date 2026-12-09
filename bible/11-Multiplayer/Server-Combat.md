@@ -405,8 +405,10 @@ The session's `gp` handler keeps the new pass, and the shadow host sends it up i
 `PASS_ASK_MAX_MS` (10 minutes), until the server names the seat. The server reads the new pass as it reads any: a
 run-out or forged one still names nobody.
 
-The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. A hello that carries a
-token marks it spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
+The page asks its token minter for the game server's token under one room, `GS_TOKEN_ROOM`. The minter hands it
+the game server's own token, which the mint answers beside the relay rooms' one, and the game server refuses a token
+minted for a room or a home (`06-Systems/Accounts-And-Cloud-Saves-Arc.md`). A hello that carries a token marks it
+spent there, so a reconnect gets a fresh token and is never refused its own. A mint that gives no
 token lets the room go, and the host mints again after `RETRY_MS` or the minter's own hold (`coolMs`), the longer,
 and up to half as long again, so pages that failed together do not ask together. It says the failure once a streak.
 
@@ -884,7 +886,8 @@ to the server as it is used, in a `staff` frame (`gsShadowHost.js`, `gsWire.js` 
 count and pays its next rise whole. Under `god` no blow comes off the count, as the page withholds every blow,
 until it is said off; the page says it again at each welcome. The server hears them only from a seat whose
 token names it staff (`g`, `staffCommands.js` `isStaff`): any other seat's word changes nothing and is logged
-once (`seatVitals.js` `staffWord`).
+once (`seatVitals.js` `staffWord`). The page says `god` only as it changes. A page that is not staff sets it off
+at each token it is issued, and the server logs no `god` said off, which claims nothing.
 
 **The cost.** Measured on the box in the castle with 8 seats, spells, shots and loot all on (The cost of a full
 room). Each seat sends a report every fifth tick, which claims a guard on each blow it saw. A tick costs about what it
@@ -1777,6 +1780,14 @@ at that seat's level and reflexes (`ledSlowestMs`) and `LED_CLOCK_GRACE_MS`, whi
 seat either. So a foe that waits its turn, or fights another seat, is left alone. So is one that casts, is
 calm, is held paralysed, or has not noticed the seat. A foe its page reports standing off is not in reach.
 
+**What the clock says.** Each blow the clock finds is named by what last held the fight (`ledClockWhy.js`
+`clockCause`). A page that has not reported the foe for `LED_REPORT_QUIET_MS` is silent, and that comes first.
+Otherwise it is the later of two things: the seat's last blow on the foe, named as the balance log names it
+(`balanceLog.js` `sourceOf`: its melee, a companion's blow, a power, a spell), and its page's last swing at the
+seat. The first blow the clock finds for a seat in a room, and every tenth, is logged with that cause and what the
+server knew of the foe. That is how far off it stood, its page's last report, how long it went without a swing
+against the wait, and what the server holds on it. The seat's leave line counts every blow by cause.
+
 **A spell at a held foe.** A touch, and an area about its caster, are the server's to land on a held foe: the
 page lands neither there (`gsMagicHost.js` `holds`, asked with the spell) and sends the release as a `cast`
 from a cell and a building too, its eye in the room's frame. The server finds the foe by its own reach, rolls the
@@ -2091,6 +2102,15 @@ at once, a pack round its bounty. A room with no walls holds `LED_ASKED_STANDING
 `askedMost`), since every foe of its page's pools is asked for there: a raid at its most with its leader and a
 wave of the watch beside it. It is one frame's worth, so a seat is told every standing foe of its own.
 
+**How fast one player asks.** An account asks a room for at most `ASKED_PER_WINDOW` foes in `ASKED_WINDOW_MS`
+while its body stays put (`restEncounters.js` `asksAllowed`). In a room with no walls a body that moves may ask
+for more: `LED_ASKED_STANDING_MAX` more for each `ASKED_RENEW_M` it moved across the ground since the first ask
+of the window. The page lets a foe go that far behind its player (`exteriorFoes.js` `ENCOUNTER_CULL_DISTANCE`), so
+a fast journey meets a whole standing set anew in that distance. The distance is the server's belief of the body,
+which runs at a journey's top and, while `GS_PLACES` is off, follows an unexplained placement. A page may take its
+foes down and ask again, so moving earns at most `ASKED_MOVING_SETS` (two) sets a window. A body that stands still,
+climbs or walks back and forth asks for no more, and a walled room takes no more at all.
+
 **A foe held again.** A foe let go and held again (a new room, a join again) takes the health the server holds
 whole (`gsLedHost.js` `letGo`). A copy weaker than the server's would fall first, while the server's foe stood,
 and leave a body with no list. A character's carries bring the health over a cell's edge, so both sides agree.
@@ -2152,6 +2172,25 @@ walks at no pace.
 word or a death ends the journey. A fight's frame does not: the page travels on past a foe that swings at it, and
 names its line again only when its way changes. It goes with its character over a cell's edge. A journey the
 judge let go names its far pixel (`journeyTo`), and a landing there within `JOURNEY_LAND_MS` is its end, once.
+
+**A journey's step.** A fast journey's page places its body as it goes, and at a journey's pace one placement can
+pass `FIELD_PLACE_M`. A long placement that ends on the line of the journey the body walks (`seatTrip.js`
+`onTripLine`), no further than the journey's law lets any batch go, is a step of the journey
+(`fieldBody.js` `_tripStep`, the cause `trip`). It counts as caused, and the log says nothing of it. One off the
+line, or past the pace, meets the placement law as any other. The own law asks a journey's step no cause, since its
+pace already judges a step along the line. The log law's measure of the own law judges it the same way.
+
+**A batch past the pace.** Each batch held to the pace counts in the leave line's `past the pace`. The log says
+one at most once in `FIELD_SAY_MS`, with the count so far (`fieldBody.js` `_pastSaid`). It names how far the
+batch went and how far it was let go, and the time since the batch before it. It names the time its own frames
+cover, and what moved it. That is `stepped` for its page's steps, `placed`, or `free` for a way the server does
+not model, such as a climb or a ride. It also says whether the batch ended on its journey's line.
+
+**How far a batch may go.** Under `journey` a batch may go the pace over the longer of two times, and the slack
+(`fieldBody.js` `_journeyReach`). One is the time since the batch before it. The other is the time its own frames
+cover, as far as the clock gave that time (`_spend`, out of a bank that only real time fills). The server stamps a
+batch as it comes, so batches the network held and let go together arrive at once. Their frames still carry their
+time. A journey's step meets the same bound.
 
 **A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a
 room with no floor the body lies where the page led the foe. Every page that stands the foe shows the server's
@@ -2443,8 +2482,9 @@ whole by a guard, is built whole under a smaller draw, and the relay cannot tell
   relay holds no loot the server owns, and a newcomer stands no body, and loots no pack, on the seat's word. A
   search's find (`srch:`) stays in the memory.
 - Each welcome carries `gs`, the address. The session keeps it as `gsAt`, and `startGsShadowHost` joins that
-  server on the first welcome that names one. A `?gs=` on the page wins. The page keeps its first address, so a
-  changed one takes a reload.
+  server on the first welcome that names one. A `?gs=` on the page wins when it names a realm's own game server or
+  one on this machine (`src/net/realmHosts.js` `isRealmServer`). The host hands that server the player's sign-in, so
+  a `?gs=` that names any other is read as none. The page keeps its first address, so a changed one takes a reload.
 - Both addresses go through `gsAddressOf`: a `ws:` or `wss:` host with no credentials, path, query or hash. An
   address it refuses starts nothing, and the page logs it once.
 

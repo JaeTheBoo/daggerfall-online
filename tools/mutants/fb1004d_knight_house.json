@@ -283,8 +283,8 @@
   {
     "name": "KNIGHT-HOUSE-version-unmoved",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct280'; // acct280: the staff page gives Aurum to an account, an Admin's alone (staffAurum.js, /v1/staff/aurum/give, a ledger line of kind `staff`), and its Characters list counts the characters in play. No migration. Deploy in either order with the site.",
-    "new": "export const ACCOUNT_VERSION = 'acct76'; // acct280: the staff page gives Aurum to an account, an Admin's alone (staffAurum.js, /v1/staff/aurum/give, a ledger line of kind `staff`), and its Characters list counts the characters in play. No migration. Deploy in either order with the site.",
+    "old": "export const ACCOUNT_VERSION = 'acct282'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)",
+    "new": "export const ACCOUNT_VERSION = 'acct76'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)",
     "tests": [
       "test/systems/fb1004d_knight_house.test.js"
     ],

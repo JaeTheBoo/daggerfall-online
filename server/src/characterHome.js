@@ -6,7 +6,7 @@
 // values of them. An owned copy of the values (ownedFields.js) follows the game server's events (gsEvDoor) and the
 // vault's acts, and is logged against the page's in each group `ownMode` measures. The game server reads a seat's
 // record from the save the home holds (gsRecDoor) before it asks the vault.
-import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
+import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S } from '../../src/net/identityToken.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
@@ -24,7 +24,7 @@ import {
   slotField,
   SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
-import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
+import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind } from '../../src/net/realm/actKinds.js';
 import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationActs.js';
 import { stationSeatAnswer } from './homeStationSeat.js';
 import { journeyBackAnswer } from './journeyBack.js';
@@ -52,7 +52,7 @@ import {
   countGold,
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
-import { seatRoomOk, cellSeatOk, seatFor, seatHoldingPixel, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
+import { seatRoomOk, cellSeatOk, seatFor, actSeatOf, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { raidRegionOfKey, raidsGiven, clockRaided } from './raidRegard.js';
 import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
@@ -285,8 +285,8 @@ export { vaultAsk };
 let verifyFor = { raw: '', key: /** @type {any} */ (null) };
 
 /**
- * A token's claims when it verifies with the relay's key at `now`, else null. It is not spent here: a hello spends its
- * own (Character _claims), and a read of the record (gsRecDoor) takes the one the game server's seat joined with.
+ * A home token's claims when it verifies with the relay's key at `now`, else null. It is not spent here: a hello
+ * spends its own (Character _claims).
  * @param {any} env @param {unknown} tok @param {number} now
  */
 async function tokenClaimsOf(env, tok, now) {
@@ -294,7 +294,7 @@ async function tokenClaimsOf(env, tok, now) {
   if (!raw || typeof tok !== 'string') return null;
   if (verifyFor.raw !== raw) verifyFor = { raw, key: await importPublicKeyB64(raw, { subtle: crypto.subtle }).catch(() => null) };
   if (!verifyFor.key) return null;
-  const r = await verifyToken(tok, verifyFor.key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000), maxTtlS: MAX_TTL_S });
+  const r = await verifyToken(tok, verifyFor.key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000), maxTtlS: MAX_TTL_S, aud: 'home' });
   return r.ok ? r.claims : null;
 }
 
@@ -451,30 +451,26 @@ export async function gsEvDoor(request, env) {
 }
 
 /**
- * The relay's door for the game server's read of a seat's record. A read the game server sealed (src/net/gsRecLaw.js)
- * names its character, its account and the seat that reads, at a time held to the relay's clock. Any other read has
- * the player's token as its proof, as at the account service's /v1/gs/seat, and names no seat. Either way it reaches
- * only its character's home, which answers the save it holds (Character _record), or `{ held: false }`, and the game
- * server then reads the vault's.
+ * The relay's door for the game server's read of a seat's record. Only a read the game server sealed under GS_PASS_KEY
+ * (src/net/gsRecLaw.js) is answered: it names its character, its account and the seat that reads, at a time held to
+ * the relay's clock. A player's token opens nothing here, so a token that leaks reads no save. The read reaches only
+ * its character's home, which answers the save it holds (Character _record), or `{ held: false }`, and the game
+ * server then reads the vault's. A relay without the key has no door, as one without homes.
  * @param {Request} request @param {any} env
  */
 export async function gsRecDoor(request, env) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   if (!charHomesOn(env) || !env.CHARACTERS) return json({ error: 'no such room' }, 404);
+  const key = await gsPassKeyOf(env);
+  if (!key) return json({ error: 'no such room' }, 404);
   const raw = await bodyUpTo(request, GS_REC_MAX_BYTES);
   if (!raw) return json({ error: 'body' }, 413);
   const m = parsed(new TextDecoder().decode(raw));
   if (!m || typeof m !== 'object') return json({ error: 'body' }, 400);
-  const now = Date.now();
-  const sig = request.headers.get(GS_REC_SIG_HEADER);
-  const sealed = sig ? await openGsRec(await gsPassKeyOf(env), m, sig, now) : null;
-  const claims = sealed ? { rc: 1, s: sealed.s, ci: sealed.ci } : await tokenClaimsOf(env, m.tok, now);
-  if (!claims) return json({ error: 'token' }, 401);
-  if (claims.rc !== 1 || typeof claims.s !== 'string' || typeof claims.ci !== 'string' || !REALM_CHARACTER_RE.test(claims.ci))
-    return json({ held: false });
+  const sealed = await openGsRec(key, m, request.headers.get(GS_REC_SIG_HEADER), Date.now());
+  if (!sealed) return json({ error: 'seal' }, 401);
   const rev = typeof m.rev === 'string' && GS_REC_REV_RE.test(m.rev) ? m.rev : null;
-  const seat = sealed ? { seat: sealed.n, at: sealed.at } : {};
-  const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev, ...seat });
+  const answer = await askHome(env, sealed.ci, { t: 'rec', player: sealed.s, rev, seat: sealed.n, at: sealed.at });
   return answer ? json(answer) : json({ error: 'homes' }, 503);
 }
 
@@ -2792,11 +2788,10 @@ export class Character {
       const kept = goldKind(m.k) ? this._keptAct(h, m.k, m.a?.i) : null;
       if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept, ...(await stationKeptVoucher(this.env, h.id, h.heldClock, m.k, m.a.i)) });
       if (this.acting != null || !this.acts.take()) return no('busy');
-      // an act with a place needs a seat there; until the relay told one, the page asks again
-      const seated = SEATED_KINDS.includes(m.k);
-      if (seated && !h.owned?.rooms?.length) return no('again');
-      const at = !seated ? null : m.k === 'journey' || SEAT_OF[m.k] === 'street' ? seatHoldingPixel(h.owned.rooms, m.a?.o, SEAT_OF[m.k]) : seatFor(h.owned.rooms, SEAT_OF[m.k]);
-      if (seated && !at) return no('seat');
+      // an act with a place needs a seat there (homeSeats.js actSeatOf)
+      const seat = actSeatOf(m.k, h.owned?.rooms ?? [], m.a?.o);
+      if ('why' in seat) return no(seat.why);
+      const at = seat.at;
       // the judge reads every use the home heard
       await this._foldKept(h);
       // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim

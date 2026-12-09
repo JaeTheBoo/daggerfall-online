@@ -39,7 +39,7 @@ import { VAULT_FALL_PATH } from './fallSnap.js'; // and the door a home files a 
  *  reason: a deploy that did not happen looks exactly like one that
  *  did. Kept in step with ACCOUNT_VERSION in wrangler.toml, which
  *  test/server/accountworker.test.js holds. */
-export const ACCOUNT_VERSION = 'acct280'; // acct280: the staff page gives Aurum to an account, an Admin's alone (staffAurum.js, /v1/staff/aurum/give, a ledger line of kind `staff`), and its Characters list counts the characters in play. No migration. Deploy in either order with the site.
+export const ACCOUNT_VERSION = 'acct282'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)
 // acct244: one address, ADDRESS_MAX requests a minute across every route, counted in the isolate's memory (accounts.js overAddressRate). No migration. Deploy in either order with the site.
 // acct243: Claude as staff - suggestions for members and an order key (migration 0208), shipped switched off (acct242 on its branch, renumbered past main's AURUM-WEEK acct242 at the merge).
 // acct242: an Aurum coffer is claimed once a UTC week (aurumCache.js, its ref `<id>:<week>`), and the Folios' finds pay from 1 November. No migration.

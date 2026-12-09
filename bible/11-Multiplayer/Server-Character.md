@@ -1089,22 +1089,21 @@ When a seat joins a room, the game server reads the character's record to stand 
 
 | Answer | Why |
 | --- | --- |
-| 200 `{ held: true, seq, rev, save }` | The home holds the character for the token's player. `seq` is the vault's sequence the save stands on, and `rev` names the save. `save` is left out when the read named that `rev`. |
+| 200 `{ held: true, seq, rev, save }` | The home holds the character for the sealed read's account. `seq` is the vault's sequence the save stands on, and `rev` names the save. `save` is left out when the read named that `rev`. |
 | 200 `{ held: false }` | No home holds it, an act is lent, or the character goes. The game server reads the account service's. |
 | 400, 413 `body` | Not a read, or past 16 KiB. |
-| 401 `token` | A read with no good seal, and a token that does not verify. |
-| 404 | Homes are off (`CHAR_HOME`). |
+| 401 `seal` | A read with no good seal. A player's token is no seal. |
+| 404 | Homes are off (`CHAR_HOME`), or the relay holds no `GS_PASS_KEY`. |
 | 503 `homes` | The home did not answer within 5 seconds. |
 
 **The proof.** The game server seals its read with an HMAC under `GS_PASS_KEY` (`src/net/gsRecLaw.js`): the
 character, its account, the seat's nonce and the time. A sealed read names its seat, at its time held to the relay's
-clock, and needs no token. One more than `GS_REC_STALE_MS` (a minute) from the relay's clock is no seal. Any other
-read has the player's token as its proof, as at the account service's `/v1/gs/seat`, and names no seat, so a page
-that knows a seat's nonce cannot name it. Either way the read reaches only its character's home. The read does not
-take the token. A home names its save by the first 16 bytes of its SHA-256, and hashes each save once.
+clock, and needs no token. One more than `GS_REC_STALE_MS` (a minute) from the relay's clock is no seal. The
+door answers no other read, so a page, or a token that leaks, reads no save there and names no seat. The read reaches
+only its character's home. A home names its save by the first 16 bytes of its SHA-256, and hashes each save once.
 
-**The game server's side** (`game-server/src/character.js` `createSeatSource`) seals its read when it holds
-`GS_PASS_KEY`. It waits `SEAT_HOME_WAIT_MS`, 1.5 seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
+**The game server's side** (`game-server/src/character.js` `createSeatSource`) seals its read with `GS_PASS_KEY`.
+Without the key, or a seat's nonce and account, it asks only the account service. It waits `SEAT_HOME_WAIT_MS`, 1.5 seconds, for the home, then reads the account service's record. It keeps a record by the home's revision, so a save
 it holds is neither sent nor restored again. A seat in a player's house asks the service as well, for the pieces taken
 out of the house. An answer of the service at the same sequence keeps the home's save, which is the newer.
 

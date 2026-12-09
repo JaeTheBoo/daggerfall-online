@@ -1756,7 +1756,7 @@
  "src/systems/musicBox.js": 1,
  "src/systems/musicReplacement.js": 1,
  "src/systems/musicSheetRow.js": 1,
- "src/systems/mysticism.js": 27,
+ "src/systems/mysticism.js": 25,
  "src/systems/naval/captainLedger.js": 44,
  "src/systems/naval/captainTree.js": 7,
  "src/systems/naval/crewCompanions.js": 13,

@@ -14,6 +14,7 @@ import { tabStorage } from '../systems/appStorage.js';
 import { createRollTracker as rollTracker, rollDoorLent } from '../net/npcRollTracker.js';
 import { relayUrl } from '../net/wire.js';
 import { DEFAULT_SERVER } from '../net/online.js';
+import { firstRealmServer } from '../net/realmHosts.js';
 import { getPref } from '../systems/uiPrefs.js';
 import { pageParam } from '../systems/pageQuery.js';
 import { setLoadingLine, loadingLineNow } from '../ui/loadingScreen.js';
@@ -53,9 +54,11 @@ import { servedPiecesAdded } from '../net/realm/servedPieceLaw.js';
 export const CHAR_HOME_PARAM = 'charhome';
 export const charHomeOn = (/** @type {BootParams} */ params) => params?.get?.(CHAR_HOME_PARAM) === '1';
 
-/** The relay this page plays on, as the world's sessions name it. */
+/** The relay this page plays on, as the world's sessions name it: the page's link (`?server=`), else the player's
+ *  Relay setting, where either names a realm's own relay or one on this machine (net/realmHosts.js); else the main
+ *  realm's. The relay is handed the player's sign-in, so an address a link names elsewhere is never joined. */
 export const realmRelayOf = (/** @type {BootParams} */ params) =>
-  relayUrl(params.get('server') || getPref('onlineServer') || DEFAULT_SERVER);
+  relayUrl(firstRealmServer([params.get('server'), getPref('onlineServer')], 'relay') ?? DEFAULT_SERVER);
 
 /** What the boot reads its switch and its relay from: the page's query, or a URLSearchParams a caller hands it.
  *  @typedef {{ get: (name: string) => string | null }} BootParams */

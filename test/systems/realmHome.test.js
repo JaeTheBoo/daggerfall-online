@@ -30,11 +30,12 @@ import {
 import { armUnloadGuard, unloadGuardArmed, unloadGuardWouldAsk, resetUnloadGuard } from '../../src/systems/unloadGuard.js';
 import { tellHeldWaits, heldWaitMs } from '../../src/systems/heldWaits.js';
 import { setPracticeHome, setPracticeRoom } from '../../src/systems/practiceDoor.js';
+import { REALM_HOSTS } from '../../src/net/realmHosts.js';
 
 const ID = `r${'a'.repeat(20)}`;
 const MARK = '0123456789abcdef';
 const OTHER = 'fedcba9876543210';
-const RELAY = 'wss://relay.test';
+const RELAY = `wss://${REALM_HOSTS.beta.relay}`;   // the page joins only a realm's own relay (net/realmHosts.js)
 const b64url = (/** @type {string} */ s) => Buffer.from(s).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const tokOf = (/** @type {any} */ claims) => `v1.${b64url(JSON.stringify(claims))}.sig`;
 const saveOf = (/** @type {any} */ o = {}) => JSON.stringify({ name: 'Ada', level: 2, goldPieces: 10, ...o });
