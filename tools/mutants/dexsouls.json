@@ -1,0 +1,58 @@
+[
+  {
+    "name": "DEX-SOUL-an-expansion-soul-unread",
+    "file": "src/systems/mysticism.js",
+    "old": "  return Object.hasOwn(DEX_SOUL_BINDS, s) ? /** @type {Record<number, number>} */ (DEX_SOUL_BINDS)[s] : null;",
+    "new": "  return null;",
+    "tests": ["test/systems/enemyExpansion/dexsouls_bind.test.js"],
+    "why": "a gem that holds an Enemy Expansion monster's soul would never enchant, as in DFU"
+  },
+  {
+    "name": "DEX-SOUL-a-soul-past-the-43-read-raw",
+    "file": "src/systems/mysticism.js",
+    "old": "  if (s >= 0 && s < SOUL_BOUND_MONSTER_ID_COUNT) return s;",
+    "new": "  if (s >= 0) return s;",
+    "tests": ["test/systems/enemyExpansion/dexsouls_bind.test.js"],
+    "why": "the maker would offer a soul id Soul Bound has no price for"
+  },
+  {
+    "name": "DEX-SOUL-dfu's-43-bound-kept",
+    "file": "src/systems/mysticism.js",
+    "old": "      if (bound !== null) found.add(bound);",
+    "new": "      if (soul < SOUL_BOUND_MONSTER_ID_COUNT) found.add(soul);",
+    "tests": ["test/systems/enemyExpansion/dexsouls_bind.test.js"],
+    "why": "the maker's list would leave out a Dremora Churl's gem, and count a gem that holds no soul (-1)"
+  },
+  {
+    "name": "DEX-SOUL-a-star's-soul-raw",
+    "file": "src/systems/mysticism.js",
+    "old": "    } else if (isAzurasStar(it)) found.add(bound ?? soul); // :121-125, unbounded",
+    "new": "    } else if (isAzurasStar(it)) found.add(soul); // :121-125, unbounded",
+    "tests": ["test/systems/enemyExpansion/dexsouls_bind.test.js"],
+    "why": "an Azura's Star that holds an expansion soul would offer an id Soul Bound has no price for"
+  },
+  {
+    "name": "DEX-SOUL-the-classic-gem-spent-first",
+    "file": "src/systems/mysticism.js",
+    "old": "  const trap = traps.find((it) => it.trappedSoulType !== monsterID) ?? traps[0];",
+    "new": "  const trap = traps[0];",
+    "tests": ["test/systems/enemyExpansion/dexsouls_bind.test.js"],
+    "why": "binding would spend the classic gem a shop prices higher and keep the expansion one"
+  },
+  {
+    "name": "DEX-SOUL-a-star-emptied-by-its-raw-soul",
+    "file": "src/systems/mysticism.js",
+    "old": "    if (isAzurasStar(it) && soulBindsAs(it?.trappedSoulType) === monsterID) {",
+    "new": "    if (isAzurasStar(it) && it?.trappedSoulType === monsterID) {",
+    "tests": ["test/systems/enemyExpansion/dexsouls_bind.test.js"],
+    "why": "a soul bound from an Azura's Star that holds an expansion soul would never be spent"
+  },
+  {
+    "name": "DEX-SOUL-a-monster-left-unbound",
+    "file": "src/systems/enemyExpansion/dexSouls.js",
+    "old": "  285: M.Daedroth, // Dremora Churl\n",
+    "new": "",
+    "tests": ["test/systems/enemyExpansion/dexsouls_bind.test.js"],
+    "why": "a Dremora Churl's gem, the one players hold most, would never enchant"
+  }
+]
