@@ -57,8 +57,8 @@
   {
     "name": "DA8-12-the-launcher-window-is-not-sandboxed",
     "file": "app/main.cjs",
-    "old": "      sandbox: true,\n",
-    "new": "      sandbox: false,\n",
+    "old": "      preload: path.join(__dirname, 'launcherPreload.cjs'),\n      contextIsolation: true,\n      nodeIntegration: false,\n      sandbox: true,\n",
+    "new": "      preload: path.join(__dirname, 'launcherPreload.cjs'),\n      contextIsolation: true,\n      nodeIntegration: false,\n      sandbox: false,\n",
     "tests": [
       "test/tooling/da8_launcher.test.js"
     ]

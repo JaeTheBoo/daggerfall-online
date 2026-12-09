@@ -1,34 +1,112 @@
 // DA4: THE BRIDGE - the shell's file store, handed to the page.
 //
-// Runs isolated, before any game script. The page sees ONE global,
-// `daggerShell`, whose storage speaks in FUNCTIONS (length(), key(i),
-// getItem, setItem, removeItem): contextBridge cannot carry a live
-// `length` property across the isolation boundary, so the DA1 seam
-// (src/systems/appStorage.js) wraps these back into localStorage's
-// shape on the page side.
-//
-// Every call is SYNCHRONOUS - contextBridge functions block the
-// renderer until the preload returns, which is exactly what the
-// callers need: localStorage is synchronous and the save/settings
-// paths are written against that. The store itself is
-// app/lib/fileStorage.cjs over <userData>/Saves and <userData>/Prefs.
-//
-// A thrown setItem (disk full, permissions) crosses the bridge as a
-// re-thrown Error in the page - the same contract as localStorage's
-// QuotaExceededError, and every caller already try/catches it.
+// The game window runs in Chromium's sandbox, so this preload can require electron alone and never touches the disk.
+// The store (app/lib/fileStorage.cjs) lives in the main process (app/lib/storageHost.cjs), asked over one synchronous
+// channel. The page sees ONE global, `daggerShell`, whose storage speaks in FUNCTIONS (length(), key(i), getItem,
+// setItem, removeItem): contextBridge cannot carry a live `length` property, so the DA1 seam (src/systems/appStorage.js)
+// wraps these back into localStorage's shape. Every call is synchronous, as localStorage is, and a failed setItem
+// throws in the page as localStorage's QuotaExceededError does.
 
 'use strict';
 
 const { contextBridge, ipcRenderer } = require('electron');
-const path = require('node:path');
-const { createFileStorage } = require('./lib/fileStorage.cjs');
-const { webgl2Report } = require('./lib/graphicsBackend.cjs');
 
-const root = ipcRenderer.sendSync('dagger:user-data-path');
-const store = createFileStorage(root);
+/** The channel the store answers on: app/lib/storageHost.cjs STORAGE_CHANNEL, which a sandboxed preload cannot require. */
+const STORAGE_CHANNEL = 'dagger:storage';
+/** How long a value read or written stays the page's answer before the store is asked again, and how long the list of
+ *  keys stands before a fresh one: the store's own timings, so a file edited or copied in by hand shows as soon as it
+ *  did before. Most reads never leave the page, and a town reads one key hundreds of times a second. */
+const READ_KEPT_MS = 1000;
+const KEYS_KEPT_MS = 2000;
+
+/**
+ * One request to the store in the main process: its answer, or its error thrown here, in the page's own call.
+ * @param {{ op: string, key?: string, value?: string }} request
+ * @returns {{ value?: string | null, keep?: boolean, keys?: string[] }}
+ */
+function askStore(request) {
+  const answer = ipcRenderer.sendSync(STORAGE_CHANNEL, request);
+  if (!answer || typeof answer !== 'object') throw new Error('the shell did not answer the file store');
+  if (answer.error) throw new Error(answer.error);
+  return answer;
+}
+
+/**
+ * localStorage's five words over the store, with the read cache and the list of keys kept in the page: the store's
+ * own rules, moved here so a read the cache answers never waits on the main process. A fresh list of keys empties the
+ * cache, as the store's rescan does, and a screenshot is never kept.
+ */
+function createStorage() {
+  const readKept = new Map();   // key -> { value, at }
+  let keyList = [];
+  let keyListAt = null;
+  const refreshKeys = () => {
+    keyList = askStore({ op: 'keys' }).keys;
+    keyListAt = Date.now();
+    readKept.clear();
+  };
+  return {
+    length() {
+      if (keyListAt === null || Date.now() - keyListAt >= KEYS_KEPT_MS) refreshKeys();
+      return keyList.length;
+    },
+    key(index) {
+      if (keyListAt === null) refreshKeys();
+      return keyList[index] ?? null;
+    },
+    getItem(key) {
+      const name = String(key);
+      const now = Date.now();
+      const kept = readKept.get(name);
+      if (kept && now >= kept.at && now - kept.at < READ_KEPT_MS) return kept.value;
+      const { value, keep } = askStore({ op: 'get', key: name });
+      if (keep) readKept.set(name, { value, at: now });
+      return value;
+    },
+    setItem(key, value) {
+      const name = String(key);
+      const text = String(value);
+      readKept.delete(name);   // a write that fails may still have moved the file: ask the store again
+      const { keep } = askStore({ op: 'set', key: name, value: text });
+      if (keep) readKept.set(name, { value: text, at: Date.now() });
+      if (!keyList.includes(name)) keyList.push(name);   // after the write: a failed one adds no ghost key
+    },
+    removeItem(key) {
+      const name = String(key);
+      readKept.delete(name);
+      askStore({ op: 'remove', key: name });
+      const index = keyList.indexOf(name);
+      if (index !== -1) keyList.splice(index, 1);
+    },
+  };
+}
+
+/** The game page's own WebGL2 context, made once on a launch that took a graphics backend's switches: { webgl2, renderer }.
+ *  `renderer` is the unmasked one (WEBGL_debug_renderer_info), ANGLE's string as getGPUInfo gives it. The context is lost
+ *  again at once, so the page's own count of contexts is untouched. Never throws. */
+function webgl2Report(doc) {
+  let gl = null;
+  try {
+    gl = doc.createElement('canvas').getContext('webgl2');
+  } catch {
+    gl = null;
+  }
+  if (!gl) return { webgl2: false, renderer: '' };
+  let renderer = '';
+  try {
+    const debug = gl.getExtension('WEBGL_debug_renderer_info');
+    renderer = String(gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch {
+    // a context that made it but answers nothing still proves WebGL2; the renderer stays unknown
+  }
+  return { webgl2: true, renderer };
+}
+
+const store = createStorage();
 
 // GPU-BACKEND: on a launch that took a graphics backend's switches, this page's own WebGL2 context, made before any game
-// script and told to the shell's guard (app/lib/graphicsBackend.cjs webgl2Report, watchBackend pageReport)
+// script and told to the shell's guard (app/lib/graphicsBackend.cjs watchBackend pageReport)
 if (ipcRenderer.sendSync('dagger:backend-probe') === true) ipcRenderer.send('dagger:backend-webgl2', webgl2Report(document));
 
 // DA8: an update that arrived while the game runs (app/main.cjs tellGame).
@@ -46,7 +124,7 @@ contextBridge.exposeInMainWorld('daggerShell', {
   // Enough identity for an about-line; never load-bearing.
   platform: process.platform,
   versions: { app: process.env.npm_package_version ?? '', electron: process.versions.electron },
-  savesPath: path.join(store.root, 'Saves'),   // where the saves actually are, not the root above them
+  savesPath: ipcRenderer.sendSync('dagger:saves-path'),   // where the saves actually are, not the root above them
   // ESC-LOCK (2026-09-27): a pointer-lock request the page lost for want of a gesture (an Escape close after the
   // player ended the lock) is re-run by the main process AS a gesture (src/player/pointerLock.js shellRelock)
   relockPointer: () => ipcRenderer.send('dagger:relock'),

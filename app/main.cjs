@@ -16,8 +16,9 @@
 //     game's own in-page picker takes over - the browser path is the
 //     fallback, never a dead end.
 //
-//   - SAVES AS FILES. The preload bridges app/lib/fileStorage.cjs
-//     into the page as daggerShell.storage; the DA1 seam
+//   - SAVES AS FILES. app/lib/fileStorage.cjs, answered from this
+//     process (lib/storageHost.cjs), is the page's daggerShell.storage
+//     through its sandboxed preload; the DA1 seam
 //     (src/systems/appStorage.js) prefers it over localStorage, so
 //     saves land in <userData>/Saves/SAVE<n>/ as SaveData.txt +
 //     SaveInfo.txt + Screenshot.jpg - DFU's own layout - and
@@ -190,6 +191,8 @@ const { openGameStore, loadSeed } = require('./lib/gameStore.cjs');
 const { switchesReadyGame } = require('./lib/readyGameSwitch.cjs');
 const { liveDiscordInvite } = require('./lib/discordInvite.cjs');   // the service's invite, the built-in one if it gives none
 const { turnGpuCache } = require('./lib/gpuCacheTurn.cjs');
+const { savesPathOf } = require('./lib/fileStorage.cjs');
+const { STORAGE_CHANNEL, createGameStorage, answerStorage } = require('./lib/storageHost.cjs');   // the sandboxed page's file store
 const GAME_SEED = path.join(__dirname, 'game-seed.json');
 const GAME_ROOT = () => path.join(app.getPath('userData'), 'Game');
 /** The game store, or null: an unpackaged run, a build cut without a release (it carries no seed), or a store that
@@ -1426,7 +1429,7 @@ async function clearIngestIfPending(wc) {
 
 /** File > Open Saves Folder, and the launcher's Saves door (DA10). */
 function openSavesFolder() {
-  const dir = path.join(app.getPath('userData'), 'Saves');
+  const dir = savesPathOf(app.getPath('userData'));
   fs.mkdirSync(dir, { recursive: true });
   shell.openPath(dir);
 }
@@ -1571,10 +1574,9 @@ async function createWindow({ onShown = null } = {}) {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      // sandbox off is the recorded tradeoff for the preload doing
-      // its own synchronous file IO; the navigation fences below are
-      // what keep the bridge from ever facing remote content.
-      sandbox: false,
+      // the page's renderer runs in Chromium's sandbox, as a web page's does: the preload reaches the disk only
+      // through this process (lib/storageHost.cjs), and the navigation fences below keep the bridge on the game's pages
+      sandbox: true,
     },
   });
   gameWindow = win;
@@ -2290,9 +2292,8 @@ app.on('will-quit', () => { void privateStop(); });
 // the game page asks once, as it boots (app/preload.cjs): the address its online play goes to, or null for the main servers
 ipcMain.on('dagger:private-server', (e) => { e.returnValue = priv ? { url: priv.url } : null; });
 
-// The preload asks for its storage root synchronously at page boot -
-// storage must exist before the first module reads a setting.
-ipcMain.on('dagger:user-data-path', (e) => { e.returnValue = app.getPath('userData'); });
+// The preload asks where the saves are synchronously at page boot, for the page to name them.
+ipcMain.on('dagger:saves-path', (e) => { e.returnValue = savesPathOf(app.getPath('userData')); });
 // FPS-VSYNC (AUDIT 28e): whether this launch lifted Chromium's wait - the page paces its frames by the cap then
 // (src/systems/frameCap.js installFramePacer), since a held frame costs a whole refresh with the wait lifted
 ipcMain.on('dagger:frames-lifted', (e) => { e.returnValue = FRAME_SWITCHES.length > 0; });
@@ -2315,6 +2316,17 @@ ipcMain.on('dagger:relock', (e) => { e.sender.executeJavaScript('globalThis.__da
 // sign-in lets the older one go.
 let gameDiscordBack = null;
 const fromGame = (e) => !!gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents;
+// The game page's file store (lib/storageHost.cjs): its sandboxed preload asks here, synchronously, and only the game's
+// own window is answered. Made at the first request, once the user-data directory is settled.
+let gameStorage = null;
+ipcMain.on(STORAGE_CHANNEL, (e, request) => {
+  if (!fromGame(e)) {
+    e.returnValue = { error: 'the file store answers the game window alone' };
+    return;
+  }
+  gameStorage ??= createGameStorage(app.getPath('userData'));
+  e.returnValue = answerStorage(gameStorage, request);
+});
 ipcMain.handle('dagger:discord-back-open', async (e) => {
   if (!fromGame(e)) return null;
   gameDiscordBack?.close();
