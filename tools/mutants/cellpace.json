@@ -60,7 +60,8 @@
     "old": "    const got = Math.min(dt, this.bank);\n",
     "new": "    const got = dt;\n",
     "tests": [
-      "test/server/gameserver_cellpace.test.js"
+      "test/server/gameserver_cellpace.test.js",
+      "test/server/gameserver_saidlines.test.js"
     ]
   },
   {

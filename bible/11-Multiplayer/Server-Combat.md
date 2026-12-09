@@ -2174,7 +2174,7 @@ judge let go names its far pixel (`journeyTo`), and a landing there within `JOUR
 
 **A journey's step.** A fast journey's page places its body as it goes, and at a journey's pace one placement can
 pass `FIELD_PLACE_M`. A long placement that ends on the line of the journey the body walks (`seatTrip.js`
-`onTripLine`), no further than the pace carries the body since its last batch, is a step of the journey
+`onTripLine`), no further than the journey's law lets any batch go, is a step of the journey
 (`fieldBody.js` `_tripStep`, the cause `trip`). It counts as caused, and the log says nothing of it. One off the
 line, or past the pace, meets the placement law as any other. The own law asks a journey's step no cause, since its
 pace already judges a step along the line. The log law's measure of the own law judges it the same way.
@@ -2183,9 +2183,13 @@ pace already judges a step along the line. The log law's measure of the own law 
 one at most once in `FIELD_SAY_MS`, with the count so far (`fieldBody.js` `_pastSaid`). It names how far the
 batch went and how far it was let go, and the time since the batch before it. It names the time its own frames
 cover, and what moved it. That is `stepped` for its page's steps, `placed`, or `free` for a way the server does
-not model, such as a climb or a ride. It also says whether the batch ended on its journey's line. A server
-stamps a batch as it comes, so batches the network held and let go together come close. Their frames then
-cover more than the time between them.
+not model, such as a climb or a ride. It also says whether the batch ended on its journey's line.
+
+**How far a batch may go.** Under `journey` a batch may go the pace over the longer of two times, and the slack
+(`fieldBody.js` `_journeyReach`). One is the time since the batch before it. The other is the time its own frames
+cover, as far as the clock gave that time (`_spend`, out of a bank that only real time fills). The server stamps a
+batch as it comes, so batches the network held and let go together arrive at once. Their frames still carry their
+time. A journey's step meets the same bound.
 
 **A held foe's body.** The server mints a body for each held foe whose death it called (`loot.js` `fell`). In a
 room with no floor the body lies where the page led the foe. Every page that stands the foe shows the server's

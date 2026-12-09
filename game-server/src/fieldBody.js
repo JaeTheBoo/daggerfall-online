@@ -197,7 +197,7 @@ export class FieldBody {
     const got = this._spend(b);
     // a long placement is asked its cause once; a body with no causes to ask stands where it is placed
     const long = this.anchored && b.anchor && far > FIELD_PLACE_M;
-    const cause = long ? ((this.causes ? this.causes.of(b.pos, 0, at) : 'none') ?? this._tripStep(b, far, at)) : null;
+    const cause = long ? ((this.causes ? this.causes.of(b.pos, 0, at) : 'none') ?? this._tripStep(b, far, at, got)) : null;
     if (cause && this.causes) this.caused++;
     // a staff member's body is held by the journey's law: its powers move it as no character's pace does
     const own = this.cellPace === 'own' && !this.causes?.staff;
@@ -206,7 +206,7 @@ export class FieldBody {
     else {
       // A placed body (its first word, a journey's end, a portal) stands where it says: its home judges landings.
       const placed = !this.anchored || (b.anchor && (!long || !!cause || this._uncaused(b, far)));
-      const most = placed ? Infinity : (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;
+      const most = placed ? Infinity : this._journeyReach(at, got);
       k = far > most ? most / far : 1;
       // the own law asks a journey's step no cause: its pace judges it
       if (this.cellPace === 'log' && !this.causes?.staff) this._dryJudged(b, d, far, at, got, long, cause === TRIP_CAUSE ? null : cause);
@@ -232,22 +232,33 @@ export class FieldBody {
   }
 
   /**
-   * TRIP_CAUSE for a long placement that ends on the line of the journey the body walks, no further than its pace
-   * carries it since the last batch, or null. A fast journey's page places its body as it goes, and at a journey's
-   * pace one such placement passes FIELD_PLACE_M within a second. The own law takes none: its pace judges such a step.
-   * @param {{ pos: number[] }} b @param {number} far @param {number} at @returns {string | null}
+   * How far the journey's law lets one batch carry the body: its pace over the longer of the time since the batch
+   * before and `got`, the time of its own frames the clock allows (_spend, out of a bank only real time fills), and
+   * the slack. Batches the network held and let go together arrive at once, and their frames still carry their time.
+   * @param {number} at @param {number} got @returns {number}
    */
-  _tripStep(b, far, at) {
+  _journeyReach(at, got) {
+    const since = Math.max(0, at - (this.atMs ?? at)) / 1000;
+    return this.mps(at) * Math.max(since, got) + FIELD_SLACK_M;
+  }
+
+  /**
+   * TRIP_CAUSE for a long placement that ends on the line of the journey the body walks, no further than the
+   * journey's law lets a batch go (_journeyReach), or null. A fast journey's page places its body as it goes, and at
+   * a journey's pace one such placement passes FIELD_PLACE_M within a second. The own law takes none: its pace judges
+   * such a step.
+   * @param {{ pos: number[] }} b @param {number} far @param {number} at @param {number} got @returns {string | null}
+   */
+  _tripStep(b, far, at, got) {
     if ((this.cellPace === 'own' && !this.causes?.staff) || this.tripOn?.(at, b.pos) !== true) return null;
-    const most = (this.mps(at) * Math.max(0, at - (this.atMs ?? at))) / 1000 + FIELD_SLACK_M;
-    return far <= most ? TRIP_CAUSE : null;
+    return far <= this._journeyReach(at, got) ? TRIP_CAUSE : null;
   }
 
   /**
    * A batch held to the pace, said at most once in FIELD_SAY_MS with the count so far: how far it went and how far it
    * was let, the time since the batch before it and the time its own frames cover, what moved it (its page's steps,
-   * a placement, or a way the server does not model), and whether it ended on its journey's line. Batches the
-   * network held and let go together come close, with frames that cover more than the time between them.
+   * a placement, or a way the server does not model), and whether it ended on its journey's line. Frames that cover
+   * more than the time between two batches count only as far as the clock gave that time (_journeyReach).
    * @param {{ pos: number[], frames: number[][], anchor?: boolean, free?: boolean }} b @param {number} far @param {number} k @param {number} at
    */
   _pastSaid(b, far, k, at) {

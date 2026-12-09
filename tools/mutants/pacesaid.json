@@ -63,6 +63,20 @@
     "tests": ["test/server/gameserver_saidlines.test.js"]
   },
   {
+    "name": "PACESAID-a-batch-judged-by-arrivals-alone",
+    "file": "game-server/src/fieldBody.js",
+    "old": "this.mps(at) * Math.max(since, got) + FIELD_SLACK_M",
+    "new": "this.mps(at) * since + FIELD_SLACK_M",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
+    "name": "PACESAID-a-journey-step-by-arrivals-alone",
+    "file": "game-server/src/fieldBody.js",
+    "old": "?? this._tripStep(b, far, at, got))",
+    "new": "?? this._tripStep(b, far, at, 0))",
+    "tests": ["test/server/gameserver_saidlines.test.js"]
+  },
+  {
     "name": "GODQUIET-the-page-says-god-as-it-stands",
     "file": "src/characters/playerEntity.js",
     "old": "  if (typeof god === 'boolean' && god !== _staff.god) {",

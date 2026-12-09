@@ -1,7 +1,7 @@
 // What the game server's log says of a cell's body held to its pace, and of a staff word that claims nothing. A batch
-// past the pace is said with what explains it (game-server/src/fieldBody.js _pastSaid). The page says god only as it
-// changes (src/characters/playerEntity.js setStaffPowers), and the server logs no god said off (seatVitals.js
-// staffWord), since every page that is not staff sets it off at each token it is issued.
+// past the pace is said with what explains it (game-server/src/fieldBody.js _pastSaid), and batches the network let
+// go together are judged by their own frames' time (_journeyReach). The page says god only as it changes
+// (src/characters/playerEntity.js setStaffPowers), and the server logs no god said off (seatVitals.js staffWord).
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,8 +56,8 @@ test('past the pace: a batch held is said with how far it went and was let, the 
     batch(b, 1, 100);
     assert.deepEqual(lines, [], `a batch within the pace is said nothing at ${at}`);
     const most = allowed(b, 100);
-    batch(b, most + 40, 100, { frameMs: 400 });
-    assert.deepEqual(lines, [`past the pace: ${(most + 40).toFixed(1)} m with ${most.toFixed(1)} m allowed, 100 ms after the batch before, its frames 400 ms, stepped on its journey, 1 so far`], `at ${at}`);
+    batch(b, most + 40, 100, { frameMs: 50 });
+    assert.deepEqual(lines, [`past the pace: ${(most + 40).toFixed(1)} m with ${most.toFixed(1)} m allowed, 100 ms after the batch before, its frames 50 ms, stepped on its journey, 1 so far`], `at ${at}`);
     // another within FIELD_SAY_MS is counted, and said only with the next past it
     batch(b, allowed(b, 2000) + 40, 2000);
     assert.equal(lines.length, 1);
@@ -65,6 +65,28 @@ test('past the pace: a batch held is said with how far it went and was let, the 
     assert.equal(lines.length, 2);
     assert.match(lines[1], /, stepped on its journey, 3 so far$/);
     assert.match(b.summary(), /, 3 past the pace/);
+  }
+});
+
+test('how far a batch may go: batches the network let go together are judged by the time their own frames cover, as far as the clock gave it, and a journey step the same; a body past its pace is still held', () => {
+  for (const at of [BAY, PAST_BAY]) {
+    const { b, lines } = body({ at });
+    batch(b, 1, 100);
+    // as a beta journey sent them: the network held three steps 300 ms, then let them go at once
+    b.t += 300;
+    b.step(b.t);
+    for (let i = 0; i < 3; i++) batch(b, 5.2, 0, { frameMs: 87 });
+    assert.deepEqual([b.far, lines, b.motor.pos[0]], [0, [], b.told.pos[0]], `nothing held at ${at}`);
+    // frames that claim more time than the clock gave count only what it gave
+    const gave = b.bank;
+    batch(b, b.mps(b.t) * 2, 0, { frameMs: 2000 });
+    assert.equal(b.far, 1);
+    assert.match(lines[0], new RegExp(`with ${(b.mps(b.t) * gave + FIELD_SLACK_M).toFixed(1)} m allowed, 0 ms after the batch before, its frames 2000 ms`));
+    // a long placement on its journey's line, let go with the step before it, is a step of the journey
+    const trip = body({ at });
+    batch(trip.b, 1, 100);
+    batch(trip.b, 25, 0, { frameMs: 100, anchor: true });
+    assert.deepEqual([trip.b.caused, trip.b.uncaused, trip.lines], [1, 0, []]);
   }
 });
 
