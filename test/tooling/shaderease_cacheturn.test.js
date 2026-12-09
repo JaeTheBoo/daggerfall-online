@@ -34,8 +34,8 @@ function userData(each = 8) {
 const present = (root) => CACHE_DIRS.filter((d) => fs.existsSync(join(root, d)));
 const quiet = () => {};
 
-test('SEC0: the caches named are Electron 42\'s three a partition opens and the reserved ones older and newer builds left', () => {
-  for (const d of ['GPUCache', 'GrShaderCache', 'ShaderCache', 'DawnWebGPUCache', 'DawnGraphiteCache']) assert.ok(CACHE_DIRS.includes(d), d);
+test('SEC0: the caches named are every one Electron 45 opens under userData, and the names older builds left', () => {
+  for (const d of ['GPUCache', 'DawnWebGPUCache', 'DawnGraphiteCache', 'ShaderCache', 'GrShaderCache', 'GPUPersistentCache']) assert.ok(CACHE_DIRS.includes(d), d);
 });
 
 test('SEC1: under the limit every cache is kept, launch after launch - an update alone clears nothing', () => {
