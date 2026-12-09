@@ -34,9 +34,9 @@ jobs:
   cinematic:
     # GitHub's Ubuntu 24.04: Playwright 1.56 has no Chromium for the 26.04 that `ubuntu-latest` hands out.
     runs-on: ubuntu-24.04
-    # INTRO4: the film is twice INTRO2's length - the live probe plays it through in real time and the review render
-    # draws it frame by frame on a software GPU
-    timeout-minutes: 45
+    # The live probe plays the film through in real time, and the review render draws it frame by frame on a software
+    # GPU: on GitHub's runner the two take more than 45 minutes together.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
