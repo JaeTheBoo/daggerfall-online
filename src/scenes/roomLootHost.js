@@ -20,6 +20,7 @@ import { playerEntity } from '../characters/playerEntity.js';
 import { rollRoomBonus } from './hostCombat.js';
 import { setMidScreenText } from '../ui/midScreenText.js';
 import { rollContainerBase } from './roomBaseRoll.js';
+import { installedLootStamp } from '../systems/loot/lootLevelGate.js';
 import { gsLootLane } from '../net/gsLootLane.js';
 import { GS_FOE_OWNER } from '../net/gsWire.js';
 import { grantUid } from '../systems/loot/grantUid.js';
@@ -779,15 +780,15 @@ export function createRoomLoot(host) {
     for (const [id] of lapsed.slice(0, Math.max(0, lapsed.length - CLAIMS_KEPT_MAX))) _roomMine.delete(id);
   }
   /** THE MINT: a room container's terms, once - its generation, the party's level (roomLoot.js roomBaseLevel off the
-   *  outer host's party levels, the poses' `cl`), the fight's count for a body, the relay's clock - landed here and said
-   *  to the room with the body's life adds as its stored pieces. */
+   *  outer host's party levels, the poses' `cl`), the fight's count for a body, the relay's clock and the loot rates held
+   *  here (`rs`) - landed here and said to the room with the body's life adds as its stored pieces. */
   function mintRoomTerms(canon, g) {
     const h = roomBaseHolder(canon);
     if (!h || !roomBorn(h) || _roomState.has(canon)) return false;
     const lv = roomBaseLevel(playerEntity?.level ?? 1, opts.partyLevels?.() ?? []);
     const n = h.foe ? Math.max(1, Math.min(8, (_sharedFoe(h.foe) ? fightN(h.foe) : 1) | 0)) : 1;
     const adds = h.foe ? lifeAddsOf(h.foe) : [];
-    const w = { g: Math.max(0, Math.trunc(Number(g) || 0)), lv, n, tm: host._wallNow() ?? 0, x: [], c: [], s: adds };
+    const w = { g: Math.max(0, Math.trunc(Number(g) || 0)), lv, n, tm: host._wallNow() ?? 0, rs: installedLootStamp(), x: [], c: [], s: adds };
     const base = rollRoomBase(canon, w);
     if (!base) return false;
     const { state } = mergeRoomWord(null, { ...w, h: base.h });

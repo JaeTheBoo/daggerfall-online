@@ -11,8 +11,12 @@ export function groupStateWords(group) {
   if (group?.state === 'old') return 'The relay is a version behind and cannot read these settings yet.';
   if (group?.state === 'restarting') return 'The servers are restarting for the last save. These settings can change again once they are back.';
   if (group?.state === 'unread') return "The box's settings door did not answer, or this box has none, so these values cannot be read here.";
+  if (group?.state === 'unset') return 'No loot rates are set, so online loot has no level gate. Set them below.';
   return '';
 }
+
+/** Whether a group's state is a fault to fix now, drawn in red. */
+export const groupStateBad = (group) => group?.state === 'unset';
 
 /** Where a setting's value comes from, in words. @param {any} setting */
 export function heldWords(setting) {
@@ -26,7 +30,8 @@ export function heldWords(setting) {
     return setting.fromVar ? 'from its var' : 'unset';
   }
   if (setting?.held) return setting.by ? `set by ${setting.by}` : 'set';
-  return setting?.system === 'limits' ? 'no limit' : 'the first setting';
+  if (setting?.system === 'limits') return 'no limit';
+  return setting?.system === 'loot' ? 'unset: nothing is gated' : 'the first setting';
 }
 
 /** What a shown setting's value says while this page cannot read it. */

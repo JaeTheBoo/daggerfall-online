@@ -2,8 +2,8 @@
   {
     "name": "AUDIT-UPDATE-L1-the-room-base-at-this-clients-level",
     "file": "src/scenes/roomBaseRoll.js",
-    "old": "  asTheRoom(() =>\n    withRollerLevel(terms.lv, () => {",
-    "new": "  asTheRoom(() =>\n    ((f) => f())(() => {",
+    "old": "      withRollerLevel(terms.lv, () => {",
+    "new": "      ((f) => f())(() => {",
     "tests": [
       "test/systems/partyloot.test.js"
     ],
@@ -12,8 +12,8 @@
   {
     "name": "AUDIT-UPDATE-L1-the-scope-unread",
     "file": "src/systems/loot/lootLevelGate.js",
-    "old": "  if (_scoped) return _scoped.level;",
-    "new": "  if (false) return _scoped.level;",
+    "old": "  if (scopedLevel) return scopedLevel.level;",
+    "new": "  if (false) return scopedLevel.level;",
     "tests": [
       "test/systems/audit_update_loot.test.js",
       "test/systems/partyloot.test.js"
@@ -23,8 +23,8 @@
   {
     "name": "AUDIT-UPDATE-L1-the-outer-scope-lost",
     "file": "src/systems/loot/lootLevelGate.js",
-    "old": "    _scoped = was;",
-    "new": "    _scoped = null;",
+    "old": "    scopedLevel = outer;",
+    "new": "    scopedLevel = null;",
     "tests": [
       "test/systems/audit_update_loot.test.js"
     ],
@@ -123,12 +123,12 @@
   {
     "name": "AUDIT-UPDATE-L6-a-Legendary-held-too",
     "file": "src/systems/loot/lootDrought.js",
-    "old": "  if (droughtHeld(rollerLevel()) && rarityRank(item) < RARITIES.legendary.rank) return false; // LOOT-GATE (lootLevelGate.js): no drought builds under level 10 - the mark still clears; AUDIT UPDATE L6: a Legendary still empties it",
-    "new": "  if (droughtHeld(rollerLevel())) return false; // LOOT-GATE (lootLevelGate.js): no drought builds under level 10 - the mark still clears; AUDIT UPDATE L6: a Legendary still empties it",
+    "old": "  if (droughtHeld(rollerLevel()) && rarityRank(item) < RARITIES.legendary.rank) return false;",
+    "new": "  if (droughtHeld(rollerLevel())) return false;",
     "tests": [
       "test/systems/audit_update_loot.test.js"
     ],
-    "why": "a Legendary under 10 left the drought standing"
+    "why": "a Legendary under the drought level left the drought standing"
   },
   {
     "name": "AUDIT-UPDATE-L9-a-string-unread",
@@ -447,8 +447,8 @@
   {
     "name": "AUDIT-UPDATE-P3-the-droughts-level-moved",
     "file": "src/systems/loot/lootLevelGate.js",
-    "old": "export const droughtHeld = (level) => gateLevel(level) != null && lv(level) < DROUGHT_FROM;",
-    "new": "export const droughtHeld = (level) => gateLevel(level) != null && lv(level) <= DROUGHT_FROM;",
+    "old": "  return rates !== null && gateLevel(level) != null && wholeLevel(level) < rates.droughtFrom;",
+    "new": "  return rates !== null && gateLevel(level) != null && wholeLevel(level) <= rates.droughtFrom;",
     "tests": [
       "test/systems/audit_update_gate.test.js"
     ],
@@ -605,20 +605,20 @@
     "why": "a worn plain piece missing from the page"
   },
   {
-    "name": "LOOT-GATE-a-floor-moved",
+    "name": "LOOT-GATE-the-hold-ends-early",
     "file": "src/systems/loot/lootLevelGate.js",
-    "old": "export const RARE_GATE = Object.freeze({ floor: 0.15, holdTo: 7, fullAt: 12 });",
-    "new": "export const RARE_GATE = Object.freeze({ floor: 0.2, holdTo: 7, fullAt: 12 });",
+    "old": "  if (at <= curve.holdTo) return curve.floor;",
+    "new": "  if (at < curve.holdTo) return curve.floor;",
     "tests": [
       "test/systems/lootgate1.test.js"
     ],
     "why": "the title's own"
   },
   {
-    "name": "LOOT-GATE-a-step-moved",
+    "name": "LOOT-GATE-the-step-ignored",
     "file": "src/systems/loot/lootLevelGate.js",
-    "old": "export const LEGENDARY_GATE = Object.freeze({ floor: 0.05, holdTo: 9, step: 0.25, fullAt: 15 });",
-    "new": "export const LEGENDARY_GATE = Object.freeze({ floor: 0.05, holdTo: 9, step: 0.3, fullAt: 15 });",
+    "old": "  const startFactor = curve.step === null ? curve.floor : curve.step;",
+    "new": "  const startFactor = curve.floor;",
     "tests": [
       "test/systems/lootgate1.test.js"
     ],
@@ -738,7 +738,7 @@
   {
     "name": "AUDIT-UPDATE-II-A9-an-async-body-accepted",
     "file": "src/systems/loot/lootLevelGate.js",
-    "old": "  if (out && typeof out.then === 'function') throw new TypeError('withRollerLevel: the body must be synchronous');",
+    "old": "  if (out && typeof (/** @type {any} */ (out).then) === 'function')\n    throw new TypeError('withRollerLevel: the body must be synchronous');",
     "new": "",
     "tests": [
       "test/systems/audit_update_ii.test.js"

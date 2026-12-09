@@ -211,6 +211,22 @@ export const REALM_SETTING_DOCS = Object.freeze({
   },
 });
 
+/** The loot rates' words (lootRates.js). They are kept out of the repository, so no value is named here. */
+export const LOOT_RATES_DOC = Object.freeze({
+  kind: 'json',
+  words: 'How much of the Rare and Legendary chance a character gets at each level. Players are never told these.',
+  values:
+    'JSON {rare, legendary, droughtFrom}. Each tier is {floor, holdTo, step, fullAt}: floor and step from 0 to 1, levels 1 to 1000.',
+  options: optionsOf([
+    ['floor', 'The factor up to level holdTo.'],
+    ['holdTo', 'The last level held at the floor.'],
+    ['step', 'Where the climb starts on the level after holdTo. null starts it at the floor.'],
+    ['fullAt', 'The level the factor reaches 1, so the tier is no longer held back.'],
+    ['droughtFrom', 'Below this level, taking loot does not build the Legendary drought.'],
+  ]),
+  unset: 'Nothing is gated: every level gets the whole chance.',
+});
+
 /** A status limit's two numbers, the same for every metric. */
 export const LIMIT_OPTIONS = Object.freeze(
   optionsOf([

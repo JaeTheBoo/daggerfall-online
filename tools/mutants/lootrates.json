@@ -1,0 +1,245 @@
+[
+  {
+    "name": "LOOT-RATES-gated-with-no-rates",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  return rates ? curveFactor(rates.rare, level) : 1;",
+    "new": "  return rates ? curveFactor(rates.rare, level) : 0.5;",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a realm with no rates set gated every roll"
+  },
+  {
+    "name": "LOOT-RATES-drought-held-with-no-rates",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  return rates !== null && gateLevel(level) != null && wholeLevel(level) < rates.droughtFrom;",
+    "new": "  return gateLevel(level) != null && wholeLevel(level) < (rates?.droughtFrom ?? 2);",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a realm with no rates set held the drought"
+  },
+  {
+    "name": "LOOT-RATES-a-misspelt-key-read",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  if (!isPlainObject(value) || !onlyKeys(value, CURVE_KEYS)) return null;",
+    "new": "  if (!isPlainObject(value)) return null;",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a misspelt step was read as no step"
+  },
+  {
+    "name": "LOOT-RATES-a-step-under-the-floor-taken",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  if (step !== null && (!isFraction(step) || /** @type {number} */ (step) < /** @type {number} */ (floor))) return null;",
+    "new": "  if (step !== null && !isFraction(step)) return null;",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a curve that falls at its step was taken"
+  },
+  {
+    "name": "LOOT-RATES-a-bad-set-clears",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  if (!rates) return false;\n  installedRates = rates;",
+    "new": "  installedRates = rates;\n  if (!rates) return false;",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "a bad set took the rates away"
+  },
+  {
+    "name": "LOOT-RATES-the-signature-unchecked",
+    "file": "src/net/gsSignedAsk.js",
+    "old": "    if (!verified) return { error: 'gs-signature' };",
+    "new": "    if (false) return { error: \"gs-signature\" };",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "a stranger's ask was answered"
+  },
+  {
+    "name": "LOOT-RATES-the-reads-post",
+    "file": "game-server/src/lootRatesPull.js",
+    "old": "    lastWereNone = rates === null;\n    post(rates);",
+    "new": "    lastWereNone = rates === null;",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "the rates were read and never reached a thread"
+  },
+  {
+    "name": "LOOT-RATES-a-new-worker-unposted",
+    "file": "game-server/src/pool.js",
+    "old": "    if (lootRatesPosted.known) enqueue(slot, LOOT_RATES, 0, lootRatesPosted.rates);",
+    "new": "    if (false) enqueue(slot, LOOT_RATES, 0, lootRatesPosted.rates);",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "a worker started again rolled ungated"
+  },
+  {
+    "name": "LOOT-RATES-the-judge-unposted",
+    "file": "game-server/src/actVerdict.js",
+    "old": "const POSTS = Object.freeze({ chapters: setChapterSheet, 'loot-rates': setLootRates });",
+    "new": "const POSTS = Object.freeze({ chapters: setChapterSheet });",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "the judge's threads rolled ungated"
+  },
+  {
+    "name": "LOOT-RATES-the-first-read-unwaited",
+    "file": "game-server/src/lootRatesPull.js",
+    "old": "  const first = start ? tick() : Promise.resolve(false);",
+    "new": "  const first = start ? (tick(), Promise.resolve(false)) : Promise.resolve(false);",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "the server opened before the first read landed, and rolled ungated meanwhile"
+  },
+  {
+    "name": "LOOT-RATES-a-read-while-made-unposted",
+    "file": "game-server/src/lootRatesPull.js",
+    "old": "      if (last !== undefined && last !== startedWith) post(last);",
+    "new": "      if (last === undefined) post(null);",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "a read that landed while the server was made never reached the rooms"
+  },
+  {
+    "name": "LOOT-RATES-the-start-rates-uninstalled",
+    "file": "game-server/src/gameServer.js",
+    "old": "  if (lootRates !== undefined) holder.lootRates(lootRates);",
+    "new": "  if (lootRates === null) holder.lootRates(lootRates);",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "the rates read before the server opened were never installed"
+  },
+  {
+    "name": "LOOT-RATES-a-stamp-blind-to-a-curve",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "  const text = [...curves, rates.droughtFrom].join(',');",
+    "new": "  const text = [rates.droughtFrom].join(',');",
+    "tests": [
+      "test/systems/lootrates.test.js"
+    ],
+    "why": "two sets with one drought level read as one, and rolled unlike under one stamp"
+  },
+  {
+    "name": "LOOT-RATES-the-scope-ignored",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "const ratesNow = () => (scopedRates ? scopedRates.rates : installedRates);",
+    "new": "const ratesNow = () => installedRates;",
+    "tests": [
+      "test/systems/lootrates.test.js",
+      "test/scenes/roombase_rates.test.js"
+    ],
+    "why": "a room's container rolled by the reader's own rates"
+  },
+  {
+    "name": "LOOT-RATES-an-unknown-stamp-unsaid",
+    "file": "src/systems/loot/lootLevelGate.js",
+    "old": "    unknownStampHeard?.(String(stamp));",
+    "new": "    void unknownStampHeard;",
+    "tests": [
+      "test/systems/lootrates.test.js",
+      "test/scenes/roombase_rates.test.js",
+      "test/net/lootratesread.test.js"
+    ],
+    "why": "a page behind a change of rates never read them again"
+  },
+  {
+    "name": "LOOT-RATES-the-terms-rates-unread",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "    withLootRates(terms.rs, () =>",
+    "new": "    withLootRates(undefined, () =>",
+    "tests": [
+      "test/scenes/roombase_rates.test.js"
+    ],
+    "why": "pages holding different rates rolled one container two ways"
+  },
+  {
+    "name": "LOOT-RATES-the-stamp-dropped-from-a-word",
+    "file": "src/systems/roomLoot.js",
+    "old": "    tm: state.terms.tm,\n    ...ratesTerm(state.terms),\n    h,\n    ...(base ? { b: base.map((r) => ({ ...r })) } : {}), // OUTDOOR-LOOT",
+    "new": "    tm: state.terms.tm,\n    h,\n    ...(base ? { b: base.map((r) => ({ ...r })) } : {}), // OUTDOOR-LOOT",
+    "tests": [
+      "test/scenes/roombase_rates.test.js"
+    ],
+    "why": "a host's word lost the rates its container was minted under"
+  },
+  {
+    "name": "LOOT-RATES-two-mints-by-rates-one",
+    "file": "src/systems/roomLoot.js",
+    "old": " && (a.rs ?? null) === (b.rs ?? null);",
+    "new": ";",
+    "tests": [
+      "test/scenes/roombase_rates.test.js"
+    ],
+    "why": "two mints under two sets of rates read as one base"
+  },
+  {
+    "name": "LOOT-RATES-the-page-mints-no-stamp",
+    "file": "src/scenes/roomLootHost.js",
+    "old": " rs: installedLootStamp(),",
+    "new": "",
+    "tests": [
+      "test/systems/partyloot.test.js"
+    ],
+    "why": "a page's mint never said its rates, so each reader rolled its own"
+  },
+  {
+    "name": "LOOT-RATES-a-failed-read-clears",
+    "file": "src/net/lootRatesRead.js",
+    "old": "    if (rates === undefined || stops !== stopsAtAsk) return false;",
+    "new": "    if (stops !== stopsAtAsk) return false;",
+    "tests": [
+      "test/net/lootratesread.test.js"
+    ],
+    "why": "a page that lost the service rolled ungated"
+  },
+  {
+    "name": "LOOT-RATES-a-late-read-installs",
+    "file": "src/net/lootRatesRead.js",
+    "old": "    if (rates === undefined || stops !== stopsAtAsk) return false;",
+    "new": "    if (rates === undefined) return false;",
+    "tests": [
+      "test/net/lootratesread.test.js"
+    ],
+    "why": "a read landing after the page went offline installed rates there"
+  },
+  {
+    "name": "LOOT-RATES-the-pages-read-unkept",
+    "file": "server-account/src/lootRates.js",
+    "old": "  if (keptForPages && keptForPages.db === db && nowMs < keptForPages.untilMs) return { rates: keptForPages.rates };",
+    "new": "",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "every page's read cost a read of the table"
+  },
+  {
+    "name": "LOOT-RATES-a-save-unread-by-pages",
+    "file": "server-account/src/lootRates.js",
+    "old": "  keptForPages = null;\n  if (!rates) {",
+    "new": "  if (!rates) {",
+    "tests": [
+      "test/server/lootrates_service.test.js"
+    ],
+    "why": "an Admin's save waited out the minute on the instance that took it"
+  },
+  {
+    "name": "LOOT-RATES-unset-not-red",
+    "file": "server-account/src/staffConfig.js",
+    "old": "          state: lootRates.rates === null ? 'unset' : 'ok',",
+    "new": "          state: 'ok',",
+    "tests": [
+      "test/server/staffconfig.test.js"
+    ],
+    "why": "a realm with no rates set showed nothing wrong on the staff page"
+  }
+]

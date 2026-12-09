@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  INPUT_OF_KIND, groupStateWords, heldWords, valueWords, draftOf, valueFromDraft, draftChanged, saveable, savedWords, valueLines, valuesLine, restartWarning, restartedWords, serversWords, restartsRunning, backToVarWarning,
+  INPUT_OF_KIND, groupStateWords, groupStateBad, heldWords, valueWords, draftOf, valueFromDraft, draftChanged, saveable, savedWords, valueLines, valuesLine, restartWarning, restartedWords, serversWords, restartsRunning, backToVarWarning,
 } from '../../staff/app/settingsModel.js';
 import { createSettingsMock } from '../../staff/app/settingsMock.js';
 
@@ -32,6 +32,7 @@ test('each kind draws its own input, and each row says where its value comes fro
   assert.equal(heldWords(budget), 'the first setting');
   assert.equal(heldWords(limit), 'set by Chief');
   assert.equal(heldWords({ ...limit, held: false, by: null }), 'no limit');
+  assert.equal(heldWords({ system: 'loot', key: 'loot-rates', kind: 'json', value: null, held: false }), 'unset: nothing is gated');
   assert.equal(heldWords(reach), "set in the box's file, read at start");
   assert.equal(heldWords(locked), "from the deploy's config, read at start");
   assert.equal(valueWords(limit), 'amber 100, red -');
@@ -39,6 +40,8 @@ test('each kind draws its own input, and each row says where its value comes fro
   assert.equal(groupStateWords({ state: 'old' }), 'The relay is a version behind and cannot read these settings yet.');
   assert.equal(groupStateWords({ state: 'ok' }), '');
   assert.match(groupStateWords({ state: 'restarting' }), /^The servers are restarting/);
+  assert.match(groupStateWords({ state: 'unset' }), /^No loot rates are set, so online loot has no level gate/);
+  assert.deepEqual(['unset', 'missing', 'ok'].map((state) => groupStateBad({ state })), [true, false, false], 'unset loot rates alone are red');
 });
 
 test('under each setting, every value says what it does, the one that stands now marked, then what unset does', () => {

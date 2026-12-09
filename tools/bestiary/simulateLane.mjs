@@ -27,9 +27,7 @@ export const METALS = Object.freeze(['Iron', 'Steel', 'Silver', 'Elven', 'Dwarve
  *   rolls them), a single-player dungeon of `dungeonType`, an online dungeon (the game server rolls them), an Elite
  *   Dungeon, or the wild zone's `ring`
  * @property {number} luck the player's Luck
- * @property {number} level the player's level
- * @property {boolean} [gateOpen] the rarity gate reads level 15, where it is fully open, while every other roll reads
- *   `level` (Mentor Mode's split: mentorMode.js lootGateLevel and effectiveLevel)
+ * @property {number} level the player's level. The tool installs no loot rates, so the level gate holds no tier back
  * @property {number} [dungeonType] DFRegion.DungeonTypes index, for `dungeon`
  * @property {number} [ring] the wild zone's ring, 1 (outer) to 4 (heart)
  * @property {number | null} [renown] the player's Renown online; null plays offline
@@ -69,9 +67,8 @@ function newTally() {
  */
 export function simulateLane(lane, { careerOf, random }) {
   const player = {
-    isPlayer: true, level: lane.gateOpen ? 15 : lane.level, gender: 'male', items: [], stats: { luck: lane.luck },
+    isPlayer: true, level: lane.level, gender: 'male', items: [], stats: { luck: lane.luck },
     activeEffects: [], skills: new Array(35).fill(40), career: { luck: lane.luck },
-    ...(lane.gateOpen ? { _mentor: { worldLevel: lane.level } } : {}),
   };
   setSigilOnline(lane.renown != null);
   if (lane.renown != null) setSigilRenown(lane.renown);
@@ -88,7 +85,7 @@ export function simulateLane(lane, { careerOf, random }) {
   }
   const deathOptions = lane.place === 'server'
     ? { rolls: random, luck: lane.luck, room: true, level: lane.level }
-    : { rolls: random, luck: lane.luck, ...(lane.gateOpen ? { level: lane.level } : {}) };
+    : { rolls: random, luck: lane.luck };
   /** @type {Record<number, ReturnType<typeof newTally>>} */
   const byEnemy = {};
   const enemies = lane.enemies === 'class' ? enemyIds().filter((id) => enemyEntityType(id) === 'class') : enemyIds();

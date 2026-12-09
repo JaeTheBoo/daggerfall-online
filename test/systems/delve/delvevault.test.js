@@ -15,6 +15,7 @@ import { DUNGEON_TYPES } from '../../../src/formats/mapsFile.js';
 import { setPref } from '../../../src/systems/uiPrefs.js';
 import { noteTaken, droughtOf, _setDroughtForTests } from '../../../src/systems/loot/lootDrought.js';
 import { setSigilOnline } from '../../../src/systems/sigil/sigil.js';
+import { useStandInLootRates, clearLootRates } from '../../lootRates.mjs';
 
 const LADDER = ['magic', 'rare', 'legendary'];
 
@@ -52,13 +53,16 @@ test('DELVE-VAULT THE ROLL: a known wearable piece Magic or better first, the pi
 
 test('DELVE-VAULT LOOT-GATE: the piece\'s Rare and Legendary held back for a young opener as at any dungeon chest - fewer at level 1 than at 30 (mutants: the level unread)', () => {
   setPref('lootRarity', true);
-  const top = (level) => {
-    let n = 0;
-    for (let s = 1; s <= 600; s++) if (vaultPiece(level, vaultSource(DUNGEON_TYPES.DragonsDen, false, level), seededRng(s)).rarity !== 'magic') n++;
-    return n;
-  };
-  const young = top(1), grown = top(30);
-  assert.ok(young * 3 < grown, `Rare or better: ${young} at level 1, ${grown} at level 30`);
+  useStandInLootRates();
+  try {
+    const top = (level) => {
+      let n = 0;
+      for (let s = 1; s <= 600; s++) if (vaultPiece(level, vaultSource(DUNGEON_TYPES.DragonsDen, false, level), seededRng(s)).rarity !== 'magic') n++;
+      return n;
+    };
+    const young = top(1), grown = top(30);
+    assert.ok(young * 3 < grown, `Rare or better: ${young} at level 1, ${grown} at level 30`);
+  } finally { clearLootRates(); }
 });
 
 test('DELVE-VAULT THE LADDER OFF: the piece still comes, known and plain (mutants: the switch unread)', () => {

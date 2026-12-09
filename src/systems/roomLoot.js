@@ -59,6 +59,7 @@ import {
 import { WILD_TEXT } from './wild/wildZone.js';
 import { t } from './textManager.js'; // RPT1026-ITEMS LOOT-SKEW: the room's two new lines, read when said
 import { hashStream, seededRolls } from './seededRolls.js';
+import { isLootRatesStamp } from './loot/lootLevelGate.js';
 
 // ---- the dice -------------------------------------------------------------------------------------------------------
 
@@ -123,17 +124,20 @@ export const roomRoller = (/** @type {number} */ lv, /** @type {string} */ gende
 });
 
 /** Terms off a word, or null: `g` the generation, `lv` the level, `n` the fight's count (a body's sigils), `tm` when it
- *  was minted (the relay's clock). */
+ *  was minted (the relay's clock), `rs` the loot rates the minter held (lootLevelGate.js lootRatesStamp), when said. */
 export function validRoomTerms(/** @type {any} */ t) {
   if (!t || typeof t !== 'object') return null;
   if (!Number.isSafeInteger(t.g) || t.g < 0) return null;
   if (!Number.isInteger(t.lv) || t.lv < 1 || t.lv > ROOM_LEVEL_MAX) return null;
   if (t.n !== undefined && (!Number.isInteger(t.n) || t.n < 1 || t.n > 8)) return null;
   if (t.tm !== undefined && !Number.isFinite(t.tm)) return null;
-  return { g: t.g, lv: t.lv, n: t.n ?? 1, tm: t.tm ?? 0 };
+  if (t.rs !== undefined && !isLootRatesStamp(t.rs)) return null;
+  return { g: t.g, lv: t.lv, n: t.n ?? 1, tm: t.tm ?? 0, ...ratesTerm(t) };
 }
+/** A word's or terms' rates stamp as a terms part: `{ rs }` when said, else nothing. */
+export const ratesTerm = (/** @type {any} */ t) => (t?.rs !== undefined ? { rs: t.rs } : {});
 export const sameRoomTerms = (/** @type {any} */ a, /** @type {any} */ b) =>
-  !!a && !!b && a.g === b.g && a.lv === b.lv && (a.n ?? 1) === (b.n ?? 1);
+  !!a && !!b && a.g === b.g && a.lv === b.lv && (a.n ?? 1) === (b.n ?? 1) && (a.rs ?? null) === (b.rs ?? null);
 /** Whether terms `a` replace terms `b` for one container: a newer generation always; in one generation the earlier mint,
  *  then the lower level, then the lower count - a total order, so every client that hears both keeps the same.
  *  OUTDOOR-LOOT: a CARRIED base (a cupboard's first roll - below) is one client's roll, not a function of its terms, so two
@@ -145,6 +149,7 @@ export function roomTermsBeat(/** @type {any} */ a, /** @type {any} */ b) {
   if (a.tm !== b.tm) return a.tm < b.tm;
   if (a.lv !== b.lv) return a.lv < b.lv;
   if ((a.n ?? 1) !== (b.n ?? 1)) return (a.n ?? 1) < (b.n ?? 1);
+  if ((a.rs ?? '') !== (b.rs ?? '')) return (a.rs ?? '') < (b.rs ?? '');
   return typeof a.h === 'string' && typeof b.h === 'string' && a.h < b.h;
 }
 
@@ -416,7 +421,7 @@ export function mergeRoomWord(/** @type {any} */ state, /** @type {any} */ w) {
     // one base (one name, one level, one count): its takes are takes against the same pieces, whoever minted first
     if ((w.tm ?? 0) < st.terms.tm) st.terms = { ...st.terms, tm: w.tm ?? 0 };
   } else if (!st || (roomTermsBeat(w, st.terms) && (!carried || w.b))) {
-    st = roomState({ g: w.g, lv: w.lv, n: w.n ?? 1, tm: w.tm ?? 0, ...(w.b ? { h: w.h } : {}) });
+    st = roomState({ g: w.g, lv: w.lv, n: w.n ?? 1, tm: w.tm ?? 0, ...ratesTerm(w), ...(w.b ? { h: w.h } : {}) });
     if (w.b) st.base = carriedBase(w.b);
     changed = true;
   } else {
@@ -572,6 +577,7 @@ export const roomWord = (
     lv: state.terms.lv,
     ...(state.terms.n > 1 ? { n: state.terms.n } : {}),
     tm: state.terms.tm,
+    ...ratesTerm(state.terms),
     h,
     ...(base ? { b: base.map((r) => ({ ...r })) } : {}), // OUTDOOR-LOOT: a carried base's records - the birth's, and the host's memory of it
     ...(x.length ? { x } : {}),
@@ -598,6 +604,7 @@ export const claimWord = (
   lv: state.terms.lv,
   ...(state.terms.n > 1 ? { n: state.terms.n } : {}),
   tm: state.terms.tm,
+  ...ratesTerm(state.terms),
   h,
   ...(base ? { b: base.map((r) => ({ ...r })) } : {}),
   ...(q.length ? { q: q.map((cl) => ({ ...cl })) } : {}),

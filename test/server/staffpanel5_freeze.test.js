@@ -208,7 +208,7 @@ test('STAFF-PANEL5-FREEZE: ONE GATE - A MODDED CLIENT that ignores the freeze sc
     const want = { error: 'frozen', until, reason: 'botting in Daggerfall' };
     // the doors that take no game session at all: a stranger's, the self-proving, and the public reads answered before one
     // PIN MOVED (SHOP): the shop's doors are self-proving, as Patreon's - a sealed ticket or Stripe's signature, never a session
-    const selfProving = new Set([...OPEN_ROUTES, ...PATREON_OPEN_ROUTES, ...SAFE_OPEN_ROUTES, ...SHOP_OPEN_ROUTES, '/v1/auth/register', '/v1/pubkey', '/v1/relaykey', '/v1/mod/grant-feed', '/v1/gs/grant', '/v1/gs/chapters', '/v1/mod/reaction-feed', '/v1/mod/hidden-seen', '/v1/auth/discord/start', '/v1/auth/discord/callback', '/v1/auth/discord/finish', '/v1/homes/yards', '/v1/homes/yards/cells', '/v1/seats/sieges/live',
+    const selfProving = new Set([...OPEN_ROUTES, ...PATREON_OPEN_ROUTES, ...SAFE_OPEN_ROUTES, ...SHOP_OPEN_ROUTES, '/v1/auth/register', '/v1/pubkey', '/v1/relaykey', '/v1/mod/grant-feed', '/v1/gs/grant', '/v1/gs/chapters', '/v1/gs/loot-rates', '/v1/mod/reaction-feed', '/v1/mod/hidden-seen', '/v1/auth/discord/start', '/v1/auth/discord/callback', '/v1/auth/discord/finish', '/v1/homes/yards', '/v1/homes/yards/cells', '/v1/seats/sieges/live',
       ...VAULT_PATHS, VAULT_FALL_PATH, VAULT_ENCHANT_PATH, VAULT_ESTATE_PATH, VAULT_EG_PATH, VAULT_PANOPLY_PATH,   // the vault's doors: a character home's, behind the service's key
       GS_SEAT_PATH,   // the game server's read of a seat, proved by the player's identity token
       DISCORD_LINK_PATH, DISCORD_URL_PATH]);   // the Discord invite, answered before any credential so a frozen player can reach staff

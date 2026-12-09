@@ -1608,7 +1608,7 @@
   "src/systems/loot/lootCurse.js": 13,
   "src/systems/loot/lootDataTables.js": 11,
   "src/systems/loot/lootDrought.js": 21,
-  "src/systems/loot/lootLevelGate.js": 25,
+  "src/systems/loot/lootLevelGate.js": 10,
   "src/systems/loot/lootPowers.js": 40,
   "src/systems/loot/lootRarity.js": 122,
   "src/systems/loot/lootScry.js": 16,
