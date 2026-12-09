@@ -155,6 +155,11 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
 - **Self-swap.** On the notice transport the macOS app and the portable exe download their own file, check the size
   and sha256 the signed statement lists, and swap it in after quit (`app/lib/selfSwap.cjs` `swapPlan`). From a disk
   image, a translocated copy or a folder it cannot write, the notice's Download remains.
+- **A Mac too old for a release.** The signed statement names the lowest macOS the release's app opens on
+  (`minimumMacOS`, from `app/package.json` `build.mac.minimumSystemVersion`, which electron-builder also writes into
+  the app's Info.plist). On an older Mac that release is not offered: no swap, no Download, and the launcher shows no
+  update (`app/lib/updateCheck.cjs` `needsNewerMacOS`). File > Check for Updates says which macOS it needs. The game's
+  channel does not carry it either, since it changes the shell id, so the copy stays on the version it has.
 - **In the game.** `src/systems/shellUpdates.js` says a ready update on the HUD. With the player's auto-update switch
   on (`autoUpdates` in `src/systems/uiPrefs.js`, off by default), `src/ui/updateScreen.js` warns for a minute, saves,
   and the shell restarts onto the update (`restartForUpdate`). File > Restart to Update applies it on request
@@ -163,8 +168,8 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
 #### Signed releases
 
 Anyone who can write the release host could otherwise send code to every copy. So each release carries
-`Daggerfall-Online-release.json` (`app/lib/releaseSignature.cjs`): its tag, its commit, and each built file's size,
-sha256 and sha512, signed with an Ed25519 key. The shell trusts the public keys in `app/lib/releaseKeys.json` and reads a
+`Daggerfall-Online-release.json` (`app/lib/releaseSignature.cjs`): its tag, its commit, the lowest macOS its app opens
+on, and each built file's size, sha256 and sha512, signed with an Ed25519 key. The shell trusts the public keys in `app/lib/releaseKeys.json` and reads a
 release's statement before it takes anything from that release (`createSignedReleases`). It fails closed. A statement
 that is missing, signed by another key, about another tag or silent on a file means nothing is downloaded, swapped in
 or offered. File > Check for Updates says it could not verify the update and keeps the version in use. The older

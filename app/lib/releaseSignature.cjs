@@ -9,7 +9,7 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { parseReleaseTag } = require('./updateCheck.cjs');
+const { parseReleaseTag, MACOS_VERSION } = require('./updateCheck.cjs');
 const { RELEASES_URL } = require('./downloads.cjs');
 
 /** The statement's file name on every release. */
@@ -124,7 +124,8 @@ function checkedFile(file) {
  * @param {{ keys: Map<string, { name: string, key: crypto.KeyObject }>, tag: string }} expected trustedKeysOf's
  *   answer, and the tag of the release the file was fetched from
  * @returns {{ tag: string, version: string, commit: string, files: Map<string, { name: string, size: number,
- *   sha256: string, sha512: string }> }}
+ *   sha256: string, sha512: string }>, minimumMacOS: string | null }} `minimumMacOS` is the lowest macOS the release's
+ *   app opens on, or null when the statement names none
  */
 function readReleaseStatement(fileBytes, { keys, tag }) {
   if (!Buffer.isBuffer(fileBytes) || fileBytes.length > STATEMENT_MAX_BYTES) refuse('shape', 'not a statement file');
@@ -162,7 +163,11 @@ function readReleaseStatement(fileBytes, { keys, tag }) {
     if (files.has(file.name)) refuse('shape', `${file.name} is listed twice`);
     files.set(file.name, file);
   }
-  return { tag: statement.tag, version: statement.version, commit: statement.commit, files };
+  const minimumMacOS = statement.minimumMacOS ?? null;
+  if (minimumMacOS !== null && (typeof minimumMacOS !== 'string' || !MACOS_VERSION.test(minimumMacOS))) {
+    refuse('shape', `not a macOS version: ${minimumMacOS}`);
+  }
+  return { tag: statement.tag, version: statement.version, commit: statement.commit, files, minimumMacOS };
 }
 
 /**
