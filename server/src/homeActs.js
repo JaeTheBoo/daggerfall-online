@@ -114,8 +114,8 @@ const shipNumberNow = () => Date.now() * 1000 + Math.floor(Math.random() * 1000)
 /**
  * Act `k`'s arguments as the judge reads them: the page's, with the home's word where only the home may speak. A raise
  * carries the uses the held clock refused (`o`), a session its mentor's level (`u`) and seed, a borrow the held minutes
- * (`m`) and sky (`c`), a room the held minutes (`h`), a placed act its seat (`at`), a journey the hub's free ride (`rp`).
- * A service's seed counts its kept asks in the save's `rewardBook`, so each paid ask rolls anew.
+ * (`m`) and sky (`c`), a room the held minutes (`h`), a placed act its seat (`at`), a journey the hub's free ride (`rp`),
+ * a spell made at a station the plain price (`f` 1). Each paid service rolls anew on its count in `rewardBook`.
  * @param {any} env @param {string} id @param {string} k @param {any} a
  * @param {{ ts: number, owed?: number[] | null, mentor?: number, minutes?: number, sky?: number, at?: string | null, book?: any, rode?: boolean, law?: any, share?: number }} home
  */
@@ -150,6 +150,11 @@ export async function actArgs(env, id, k, a, { ts, owed = null, mentor = 0, minu
   if (craftKind(k)) own.r = craftSeed();
   // an enchant's share and minute are the home's: the account service's Enchanting and the save's sky
   if (k === 'enchant') enchantArgs(own, share, sky);
+  // a spell made at a station, which has no seat, costs the plain price: no hall's chapter stands there to read
+  if (k === 'spellMake' && typeof at !== 'string') {
+    own.f = 1;
+    delete own.g;
+  }
   return seededArgs(env, id, k, own, Object.hasOwn(BOOK_SEEDED, k) ? bookCountOf(k, book) : ts);
 }
 
