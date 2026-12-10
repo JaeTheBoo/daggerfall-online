@@ -6,14 +6,14 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { createCodex, isGameRepo, MAX_CARD_WORDS, resolveAllowedRoot, resolveRoot, validateCard } from './engine.mjs';
-import { CACHE_VERSION, cacheFilePath } from './lib/cache.mjs';
-import { createMcpDispatcher } from './mcp.mjs';
+import { createCodex, isGameRepo, MAX_CARD_WORDS, resolveAllowedRoot, resolveRoot, validateCard } from '../../tools/codex/engine.mjs';
+import { CACHE_VERSION, cacheFilePath } from '../../tools/codex/lib/cache.mjs';
+import { createMcpDispatcher } from '../../tools/codex/mcp.mjs';
 
 const HERE = resolve(fileURLToPath(new URL('.', import.meta.url)));
 const MODULE_ROOT = resolve(HERE, '..', '..');
-const CLI_PATH = resolve(HERE, 'cli.mjs');
-const MCP_PATH = resolve(HERE, 'mcp.mjs');
+const CLI_PATH = resolve(MODULE_ROOT, 'tools/codex/cli.mjs');
+const MCP_PATH = resolve(MODULE_ROOT, 'tools/codex/mcp.mjs');
 
 function findTestRepoRoot() {
   const candidates = [process.env.DFO_ROOT, process.env.BUNNYFALL_ROOT, MODULE_ROOT, resolve(process.cwd())].filter(
