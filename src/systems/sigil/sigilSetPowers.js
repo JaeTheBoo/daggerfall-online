@@ -164,6 +164,7 @@ import {
   UNBROKEN_LESS, // POWER-CEILING: Unbroken's half, named
 } from './sigilSets.js';
 import { blowRoom, guardRoom } from '../powerCeiling.js'; // POWER-CEILING: the blow's one product, the guards' one share
+import { SHIELD_WHOLE } from '../spell/shieldRule.js';
 
 // ── the session's memory, and its voice ────────────────────────────
 let _now = () => performance.now() / 1000;
@@ -942,6 +943,9 @@ export const reprieveBundle = (points) => ({
   rangeType: 0,
   element: 4,
   icon: 0,
+  // the allies' share takes each hit whole, as the wearer's own Reprieve does: it lasts seconds, and a share of each
+  // hit at its caster's Alteration would leave most of it unspent
+  shieldRule: SHIELD_WHOLE,
   effects: [
     {
       type: 35,

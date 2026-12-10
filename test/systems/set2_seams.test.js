@@ -133,8 +133,8 @@ test('SET2 the damage door: a registered modifier over the damage before the shi
     assert.equal(p.health, 40, 'halved');
     assert.deepEqual(told.splice(0), [{ dmg: 10, before: 50, after: 40 }]);
     assert.equal(playerDamageMods(p, 8), 4, 'the modifiers in order, a thrower skipped');
-    // the shield pool takes the (halved) blow whole: nothing landed, nobody told
-    const s = me(); s.activeEffects.push({ kind: 'shield', shieldRemaining: 100, startingShield: 100, roundsRemaining: 5 });
+    // a whole-rule shield pool takes the (halved) blow whole: nothing landed, nobody told
+    const s = me(); s.activeEffects.push({ kind: 'shield', shieldRemaining: 100, startingShield: 100, roundsRemaining: 5, shieldShare: 100, shieldCap: null });
     hurtPlayer(s, 20);
     assert.equal(s.health, 50);
     assert.equal(s.activeEffects[0].shieldRemaining, 90, 'the shield took the HALVED blow - the modifier stood before it');

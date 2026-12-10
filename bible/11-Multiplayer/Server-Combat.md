@@ -591,7 +591,8 @@ the client's clock against the server's.
   `GUARD_LINE_SLACK`.
 - **A whole blow** turns by Dawnward once its charges came, or by the Raven on its roll. Iron Hide's ward rises on a
   kill the server saw, the Reprieve when a blow takes the count across its line, and Gearward on its cooldown.
-- **A Shield** keeps at most the pool that the casts the server saw raised: the seat's own, or a mate's gift.
+- **A Shield** keeps at most the pool that the casts the server saw raised: the seat's own, or a mate's gift. Each
+  blow's claim is held to the share and cap the caster's own record gives (`06-Systems/Shield-Spell.md`).
 - **A death save** stands once its cooldown is past, and Unbroken halves the blows in the window after. The guild's
   mercy stands on the seed's roll under the rank.
 

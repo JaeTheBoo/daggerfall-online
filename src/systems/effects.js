@@ -33,6 +33,7 @@
 import { savingThrow, rollMagnitude, EFFECT_FLAGS, careerTolerance, isDamageHealthEffect } from './spellcast.js';   // BAL9: the damage-health pair a pierce reads
 import { mentorDamageTakenMult } from './mentorMode.js';   // SOFTCAP2: a leaf
 import { spellPowerMult, spellPierce, schoolMult } from './spell/spellPower.js';   // BAL9: my damage spell's power and pierce (a leaf); SCHOOLS2: every school past 100
+import { shieldRuleOf, shieldRuleFor, validShieldRule, strongerShieldRule } from './spell/shieldRule.js';
 import { castSchool } from './spellcost.js';   // SCHOOLS3: the school an effect is cast in (a signature spell's path's)
 import { noteFeudHarm, elementFeudClass } from './feudLedger.js';   // RVN1: my spell's round, in its fight's ledger (a leaf)
 import { raceById, raceByKey } from './races.js';   // L2-slice (magic-10): the racial immunity arm
@@ -965,6 +966,13 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
   // swallowed every rider after it. The entry a power made says so (`bundlePower`).
   const powerCast = ctx.powerCast === true;
   const powerMerge = (inc) => powerCast || inc?.bundlePower === true;
+  // The share of each hit a Shield of this cast takes, and its cap (spell/shieldRule.js). A spell that names its rule
+  // keeps it: a gift carries its caster's, and the Reprieve's share for allies the whole one. A cast with a caster takes
+  // the caster's Alteration. A power's bundle, a Revenant's Ward among them, has no caster and takes its wearer's. A gift
+  // that came without a rule takes the lowest, so its wearer never claims more than the game server allows the caster.
+  const shieldRuleOfCast = () =>
+    validShieldRule(spell?.shieldRule) ??
+    (allyCast ? shieldRuleOf(0) : shieldRuleFor(caster?.entity ?? target, casterLevel));
   // S24: absorption is tested PER EFFECT, before any of them lands
   // (EntityEffectManager :507-518), and an absorbed effect is skipped
   // entirely - `continue`, not a reduced magnitude.
@@ -1429,14 +1437,19 @@ export function applySpell(spell, casterLevel, target, sinks, rolls = Math.rando
         // back above zero so the ticker never swept it - Shield
         // stopped absorbing for good after its first bust.
         const inc = findInc((a) => a.kind === 'shield' && !a.ended);
+        const rule = shieldRuleOfCast();
         if (inc) {
           // AUDIT SCHOOLS L1 M1: a power's merge takes the larger pool (above) - DFU's cap at the first cast's pool is the law
           // of a spell recast; a rider's pool is what its landing earned, and the first bolt of a chain no longer caps the rest
           if (powerMerge(inc) && pool > inc.startingShield) inc.startingShield = pool;
           renewRounds(inc, rounds - 1);
           inc.shieldRemaining = Math.min(inc.startingShield, inc.shieldRemaining + pool);
+          // the merged pool keeps the stronger rule, as the game server holds its one pool to the strongest it saw
+          const kept = strongerShieldRule(validShieldRule({ share: inc.shieldShare, cap: inc.shieldCap }) ?? rule, rule);
+          inc.shieldShare = kept.share;
+          inc.shieldCap = kept.cap;
         } else {
-          pushActive(target, { kind: 'shield', startingShield: pool, shieldRemaining: pool, roundsRemaining: rounds }, sinks, rolls);
+          pushActive(target, { kind: 'shield', startingShield: pool, shieldRemaining: pool, roundsRemaining: rounds, shieldShare: rule.share, shieldCap: rule.cap }, sinks, rolls);
         }
         out.buffs = (out.buffs ?? 0) + 1;
       }

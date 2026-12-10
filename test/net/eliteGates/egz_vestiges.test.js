@@ -298,7 +298,8 @@ test('EG-ZR BATTLEMAGE\'S FOCUS (spell cost -10 / 18 / 25% - systems/spellcost.j
 test('EG-ZR SHIELDWEAVER (my Shield spell soaks +20 / 35 / 50% - characters/playerEntity.js damageShieldPool\'s soak): a point of my own Shield\'s pool takes 1.5 of a blow at rank III - a 120 blow on a 100 pool fully soaked, 20 left; the next 60 empties it and passes 30 - a party mate\'s Shield on me soaks as Daggerfall\'s does, and mine once let go (mutants: the soak unapplied; the overflow unscaled; a mate\'s gift woven; held on after; the excess unrounded)', () => {
   _resetSpireVestigesForTests();
   const C = court(2), { B, subs } = C, me = subs[0];
-  const shield = (o = {}) => ({ kind: 'shield', startingShield: 100, shieldRemaining: 100, roundsRemaining: 5, bundleSelfCast: true, ...o });
+  // a whole-rule pool, so each point's soak shows in the arithmetic
+  const shield = (o = {}) => ({ kind: 'shield', startingShield: 100, shieldRemaining: 100, roundsRemaining: 5, bundleSelfCast: true, shieldShare: 100, shieldCap: null, ...o });
   const e = body(1000);
   B.mem[me].vs = [[vId('shieldweaver'), 3]];
   hold(e, B, me, C.t);
@@ -307,6 +308,10 @@ test('EG-ZR SHIELDWEAVER (my Shield spell soaks +20 / 35 / 50% - characters/play
   assert.deepEqual([e.health, e.activeEffects[0].shieldRemaining], [1000, 20], '120 soaked by 80 points');
   hurtPlayer(e, 60);
   assert.deepEqual([e.health, e.activeEffects[0].ended], [970, true], 'the last 20 points soak 30: 30 through');
+  // under a share and a cap the hit's part is the same, and the soak makes the pool last longer
+  e.health = 1000; e.activeEffects = [shield({ shieldShare: 50, shieldCap: 30 })];
+  hurtPlayer(e, 120);
+  assert.deepEqual([e.health, e.activeEffects[0].shieldRemaining], [910, 80], 'half of 120, held to 30, for 20 points');
   e.health = 1000; e.activeEffects = [shield({ startingShield: 101, shieldRemaining: 101 })];
   B.mem[me].vs = [[vId('shieldweaver'), 2]];
   hold(e, B, me, C.t);
