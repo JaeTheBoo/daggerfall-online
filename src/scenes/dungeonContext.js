@@ -56,7 +56,7 @@ import { RDB_SIDE, MOVE_ACTION_FLAGS, ACTION_FLAGS, TRIGGER_FLAGS } from '../wor
 import { stopsOf } from '../systems/livingWorld/deepRoute.js';   // LW14: a company's stops, and what it left   // WAVE D: the move family - an acting FLAT tweens like the model beside it
 import { NPC_CONTEXT } from '../characters/staticNpc.js';   // AUDIT 64 F13: StaticNPC.SetLayoutData(RdbObject) stamps Context.Dungeon
 import { drawnFlat } from '../characters/nudeFlats.js';   // NUDE-FLATS: Show Nudity off draws a nude figure's clothed stand-in
-import { EFFECT_ACTION_FLAGS, COLLISION_TIMEOUT_S, isActionDoorObject, hasActionCollision, walkHears, standsOnAction, actionContact, classifyPlacementAction, lookAtLockText, LOCKPICKING_SUCCESS_TEXT, LOCKPICKING_FAILURE_TEXT, DOOR_TEXT_HUD_DELAY_S, sharedRecord, validActionRecord } from '../world/actionSystem.js';   // AUDIT WORLD3 B1: the shared half of a record - the picker's latch stays home; AUDIT WORLD34 C2: and the memory's records projected like an act's
+import { COLLISION_TIMEOUT_S, isActionDoorObject, markerActs, hasActionCollision, walkHears, standsOnAction, actionContact, classifyPlacementAction, lookAtLockText, LOCKPICKING_SUCCESS_TEXT, LOCKPICKING_FAILURE_TEXT, DOOR_TEXT_HUD_DELAY_S, sharedRecord, validActionRecord } from '../world/actionSystem.js';   // AUDIT WORLD3 B1: the shared half of a record - the picker's latch stays home; AUDIT WORLD34 C2: and the memory's records projected like an act's
 import { TextRsc } from '../formats/textRsc.js';
 import { openPauseFlow, preloadPauseFlowArt, pauseDoorReady, pauseOpts } from '../ui/pauseDoor.js';
 import { releaseUnloadGuard } from '../systems/unloadGuard.js';   // AUDIT-MACL F3: the chargen Cancel is a door the game opened   // U51 picks the skin; MAC-L1: pauseOpts is the ONE reader of the door's options
@@ -704,18 +704,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         max: [x + size.w / 2, y + size.h / 2, z + size.w / 2],
       };
     }
-    if (EFFECT_ACTION_FLAGS.has(action.actionFlag)) {
-      const eo = actions.addEffect(ns, position, action, [x, y, z]);
-      if (aabb) eo.aabb = aabb;
-    } else if (MOVE_ACTION_FLAGS.has(action.actionFlag)) {
-      const o = actions.addMoveFlat(ns, position, action, [x, y, z], aabb);
-      moveFlats.push({ o, archive, record, drawn });
-    } else {
-      // CASTLE-TALK (FIELD BUGS 2026-10-30b): a person's own Dialogue is no target of its own - its box was the person's,
-      // and it won every tie within 3.2 m, so the court said nothing. DFU's ladder fires both on one hit; none of the
-      // game's 80 person relays chains on - 28 rang a sound byte (their faction's high byte), lost (AUDIT FB1030 D2).
-      actions.addRelay(ns, position, action, person ? null : aabb, [x, y, z]);
-    }
+    // CASTLE-TALK (FIELD BUGS 2026-10-30b): a person's own Dialogue is no target of its own - its box was the person's,
+    // and it won every tie within 3.2 m, so the court said nothing. DFU's ladder fires both on one hit; none of the
+    // game's 80 person relays chains on - 28 rang a sound byte (their faction's high byte), lost (AUDIT FB1030 D2).
+    const o = actions.addFlat(ns, position, action, [x, y, z], aabb, { relayTarget: !person });
+    if (o.kind === 'moveFlat') moveFlats.push({ o, archive, record, drawn });
   };
 
   // P10: teleport destinations resolve through a per-block-instance
@@ -981,10 +974,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     for (const m of b.layout.markers) {
       // Acting markers join the runtime too (DFU AddActionFlatHelper
       // runs for EVERY flat with action > 0, editor flats included).
-      // Records 15/16 are SetActive(false) in DFU - Receive early-outs
-      // on inactive objects, so their actions are inert; preserved by
-      // skipping them (audit 2026-08-16).
-      if (!m.action || m.record === 15 || m.record === 16) continue;
+      if (!markerActs(m)) continue;
       await registerFlatAction(bi, m.position, m.action, m.x + b.originX, m.y, m.z + b.originZ, m.archive ?? 199, m.record, false);
     }
     for (const l of collectDungeonLights(b.dfBlock)) {

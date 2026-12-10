@@ -13,7 +13,7 @@ import { dfMeshToModel, GLOBAL_SCALE } from '../../src/world/meshReader.js';
 import { customModelFor, customAliasFor, emptyModel } from '../../src/world/customModels.js';
 import { layoutDungeon } from '../../src/world/dungeon/dungeonLayout.js';
 import { RDB_SIDE } from '../../src/world/rdbLayout.js';
-import { ActionSystem, classifyPlacementAction } from '../../src/world/actionSystem.js';
+import { ActionSystem, classifyPlacementAction, markerActs } from '../../src/world/actionSystem.js';
 import { worldAabb } from '../../src/player/activate.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
@@ -30,6 +30,7 @@ import { madeDungeonOf, pastTheBayRoom, pastTheBayMaps, spawnIndexOf, madeBlocks
 import { warmLairs } from './pastTheBayLairs.js';
 import { madeTownRoom, warmMadeTowns } from './madeBuildings.js';
 import { tamrielReady } from './serverTamriel.js';
+import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { abyssWaterLevel, boundsTopY } from '../../src/world/oceanHoles.js';
 
 /** A block's water level that means no water. */
@@ -178,6 +179,10 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
         o.restOnlyTrigger = true;
       }
     }
+    // the acting flats and markers, as the page adds them: a torch that works a lever arms the platforms it moves
+    // (acts.js), however far they stand. Their boxes are the page's; the gate measures to their centres.
+    for (const f of b.layout.flats) if (f.action) actions.addFlat(bi, f.position, f.action, [f.x + b.originX, f.y, f.z + b.originZ]);
+    for (const m of b.layout.markers) if (markerActs(m)) actions.addFlat(bi, m.position, m.action, [m.x + b.originX, m.y, m.z + b.originZ]);
   }
   if (location.abyss) built = drownAbyss(built, dungeon, top);
   const blockAt = (x, z) => dungeon.blocks.find((b) => x >= b.originX && x < b.originX + RDB_SIDE && z >= b.originZ && z < b.originZ + RDB_SIDE) ?? null;
@@ -259,9 +264,9 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
   };
   /**
    * Everything a room's first build reads and works out once a thread, done ahead of any room: the game's files,
-   * the world-data door with the town packs, the continent, and the tables of the towns, lairs and dungeons the port
-   * made past the Bay. Each takes hundreds of milliseconds, which a build in a tick's gap has not got. Answers the
-   * milliseconds it took.
+   * the world-data door with the town packs, the continent, the tables of the towns, lairs and dungeons the port
+   * made past the Bay, and Cyrodiil's tiers, which a cell's first ask reads. Each takes hundreds of milliseconds,
+   * which a build in a tick's gap has not got. Answers the milliseconds it took.
    */
   levelOf.warm = async () => {
     const t0 = performance.now();
@@ -274,6 +279,7 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
       pastTheBayMaps(files.maps);
       spawnIndexOf(files.maps);
       madeBlocks(files);
+      cyrodiilMask();
     }
     return performance.now() - t0;
   };

@@ -542,8 +542,8 @@
   {
     "name": "ALLIES-an-ally-of-the-wilds-read",
     "file": "src/net/gsWire.js",
-    "old": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
-    "new": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'cy']);",
+    "old": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy', 'gg']);",
+    "new": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'cy', 'gg']);",
     "tests": [
       "test/server/gameserver_heldallies.test.js"
     ]
@@ -551,8 +551,8 @@
   {
     "name": "ALLIES-an-elite-ally-read",
     "file": "src/net/gsWire.js",
-    "old": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
-    "new": "const NOT_AN_ALLYS = Object.freeze(['bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);",
+    "old": "const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy', 'gg']);",
+    "new": "const NOT_AN_ALLYS = Object.freeze(['bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy', 'gg']);",
     "tests": [
       "test/server/gameserver_heldallies.test.js"
     ]

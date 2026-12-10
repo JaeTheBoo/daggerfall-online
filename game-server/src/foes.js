@@ -82,6 +82,7 @@ import { unveil } from './seatConceal.js';
 import { senseSeat, sneakSeat, realmMinute } from './seatSenses.js';
 import { revenantDown, revenantRoars, revenantFalls, revenantFate, revenantWire } from './ledRevenant.js';
 import { revenantNamed } from './ledRevenant.js';
+import { greaterGiantFell } from './tierFoes.js';
 import { builtLevel } from '../../src/systems/revenant/revenantSheet.js';
 import { armHeldReflect } from './heldReflect.js';
 import { heldCastAt } from './heldCasts.js';
@@ -728,6 +729,8 @@ export class RoomFoes {
     this._unscope(f);
     f.killedBy = seat;
     f.killedMs = nowMs;
+    // a Greater Giant felled is down for its wait, and no page stands it here again before then
+    if (f.entity.wildGiant === true) greaterGiantFell(f.entity.zoneGiant, this.wallMs());
     this.spells.fell(f);
     if (seat) this.vitals.killed(seat, nowMs);
     const rg = regionOfLevel(this.level);

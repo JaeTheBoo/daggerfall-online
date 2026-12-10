@@ -36,8 +36,9 @@ reads none of it.
 **Live foes, doors and loot.** The host streams its changed foes (`foes`, `FOES_HZ_MAX` a second) and the relay fans
 them to everyone else, whose foes are puppets. A blow on a host's foe (`hit`) goes to the host alone. A player's own
 foes in a world room - a building's, a shared quest's - ride `own` beside the host's. A door, lever, platform or
-opened container is whoever touched it: any player sends `act`, and the relay fans it to the rest. When the host
-leaves, the seat passes on (`host` frame) and the puppets go live from where the stream left them.
+opened container is whoever touched it: any player sends `act`, and the relay fans it to the rest. Where the game
+server enforces, a record needs its object within `ACT_REACH_M` of the body, or a lever within reach that sets it
+off. When the host leaves, the seat passes on (`host` frame) and the puppets go live from where the stream left them.
 
 **The clock.** Online, time is a function of wall time: `sharedClassicMinutes` counts from `ONLINE_EPOCH_MS` at
 Daggerfall Unity's default time scale (a game minute every five real seconds). The welcome carries the relay's clock,

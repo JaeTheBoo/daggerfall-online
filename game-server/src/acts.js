@@ -35,10 +35,11 @@ export function stateOf(actions, keys) {
   return (actions.collectSaveData?.() ?? []).filter((r) => wanted.has(r.key)).map(sharedRecord);
 }
 
-/** The metres from a point to an object's box, or to where it stands when it has none. */
-function metresTo(o, at) {
+/** The metres from a point to an object's box, or to where it stands when it has none: a flat's own point (its live
+ *  place for one that moves), or a model's. */
+export function metresTo(o, at) {
   const box = o.aabb;
-  const min = box?.min ?? [o.matrix?.[12] ?? 0, o.matrix?.[13] ?? 0, o.matrix?.[14] ?? 0];
+  const min = box?.min ?? o.pos ?? o.origin ?? [o.matrix?.[12] ?? 0, o.matrix?.[13] ?? 0, o.matrix?.[14] ?? 0];
   const max = box?.max ?? min;
   return Math.hypot(...[0, 1, 2].map((k) => Math.max(min[k] - at[k], 0, at[k] - max[k])));
 }
@@ -71,10 +72,16 @@ export class ActGate {
     let picked = 0;
     let snaps = 0;
     let again = 0;
+    const read = [];
     for (const raw of records) {
       const rec = validActionRecord(raw);
       const o = rec && this.actions.objects.get(rec.key);
-      if (!o) continue;
+      if (o) read.push({ raw, rec, o });
+    }
+    // A page lists a block's models before its flats, so a lever's record can come after the platforms it moves:
+    // whatever the body opens within reach arms its chain before any record is judged.
+    for (const { rec, o } of read) if (this._opens(rec, o) && metresTo(o, at) <= ACT_REACH_M) this._arm(o, nowMs);
+    for (const { raw, rec, o } of read) {
       if (this._opens(rec, o)) {
         const metres = metresTo(o, at);
         if (metres > ACT_REACH_M && !(this.armed.get(rec.key) > nowMs)) {
