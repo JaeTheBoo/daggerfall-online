@@ -114,7 +114,9 @@ export function roomSigner(env, now = () => Date.now()) {
     if (who.mg !== undefined) claims.mg = who.mg;   // EG-MIGHT: the realm character's kit's might (beside `rc` 1) - AUDIT POTION-MIGHT B6
     for (const k of ['hn', 'hc', 'hb', 'hg']) if (who[k] !== undefined) claims[k] = who[k];   // LEGACY7: the realm character's house the service signed in
     if (who.hd !== undefined) claims.hd = who.hd;   // STAFF-PANEL5-HIDDEN: a hidden staff spectator's mark
-    if (who.ad !== undefined) claims.ad = who.ad;   // the door the token is for (identityToken.js TOKEN_AUDIENCES)
+    // the door the token is for (identityToken.js TOKEN_AUDIENCES): a room's unless the test names another; null, none
+    const door = who.ad === undefined ? 'room' : who.ad;
+    if (door !== null) claims.ad = door;
     const key = `${claims.s}|${claims.n}|${claims.k}|${claims.t ?? ''}|${(claims.ts ?? []).join('/')}|${(claims.g ?? []).join('+')}|${claims.mu ?? ''}|${claims.fz ?? ''}|${claims.lv ?? ''}|${claims.gi ?? ''}|${claims.gm ?? ''}|${claims.rc ?? ''}|${claims.ci ?? ''}|${claims.au ?? ''}|${claims.ak ?? ''}|${claims.fx ?? ''}|${claims.pi ?? ''}|${(claims.gx ?? []).join('+')}|${(claims.rb ?? []).join('/')}|${claims.ar ?? ''}|${claims.cl ?? ''}|${claims.hn ?? ''}|${claims.hc ?? ''}|${claims.hb ?? ''}|${claims.hg ?? ''}|${claims.hd ?? ''}|${claims.vl ?? ''}|${claims.mg ?? ''}|${claims.ad ?? ''}`;
     const nowS = Math.floor(now() / 1000);
     const kept = lastI.get(key) ?? { last: undefined, used: new Set() };

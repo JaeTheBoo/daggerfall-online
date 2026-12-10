@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world374: '2199776fa6873808c42916fc715059e7cd7f8a6adb2b49c726c8cdc4bc837566',   // world373's relay whose homes log a roll the stock did not answer, with why, a line a minute at most
+  world375: 'eaccd60c5b85ea63d285af2d34aab2a907afa251285a495e1e4c5eceef56f2f0',   // world374's relay whose homes log a roll the stock did not answer, with why, a line a minute at most
+  world374: '293c2b45d62bf7db018465ac9f12b52c475ddeddbd90412dc8728fbc51151965',   // world373's relay whose bank balances pay only whole gold, and whose doors refuse a token that names no door
   world373: 'd7beb6a9478631255b2873c4ab82677ea2d5c57f5c291c9147ffe9017a0e72e6',   // world372's relay whose homes hold no raise to a wait, the held clock with no raise mark
   world372: '18ee63bc6208cb472e19cb417e4812c76fc95fb576d3ccfb2173b413d5512a2b',   // world371's relay whose homes take the makers' acts at a station the relay never seats, a spell there at ×1
   world371:'2c93af6d0722148e9291105af42e2e6881a81176b9d42de83d5dbcbb0605dd50',   // world370's relay whose tokens name their door, and whose record door takes only a sealed read

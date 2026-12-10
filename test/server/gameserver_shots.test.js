@@ -806,7 +806,7 @@ test('game server: a shot frame is judged and flown for the seat whose token sig
   t.after(() => gs.close());
   // Arms the judge signed (`wa` beside `rc` and `ci`): a reach of 12 and a bow.
   const signed = { rc: 1, ci: 'r0123456789abcdef0123', cl: 3, wa: [12, 1] };
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...signed }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...signed }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // Every listener goes on before the next await, so a quick open or close is never missed.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   const frames = [];

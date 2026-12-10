@@ -110,8 +110,8 @@
   {
     "name": "EMPIRE-ACCOUNT-letters-at-the-branch",
     "file": "src/systems/banking.js",
-    "old": "    accounts[g].accountGold += loc.value ?? 0;",
-    "new": "    accounts[regionIndex].accountGold += loc.value ?? 0;",
+    "old": "    accounts[g].accountGold += letterGold;",
+    "new": "    accounts[regionIndex].accountGold += letterGold;",
     "tests": [
       "test/systems/empireaccount.test.js"
     ]
@@ -255,7 +255,7 @@
   {
     "name": "EMPIRE-ACCOUNT-service-overdraws",
     "file": "src/net/realm/realmGoldLaw.js",
-    "old": "    const take = Math.min(owed, Math.max(0, Number(a.accountGold) || 0));",
+    "old": "    const take = Math.min(owed, balance);",
     "new": "    const take = owed;",
     "tests": [
       "test/systems/empireaccount.test.js"

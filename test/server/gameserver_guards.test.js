@@ -552,7 +552,7 @@ test('pool: a room worker hears the hello\'s vt - under enforce a counting clien
   const gs = await createGameServer({ port: 0, publicKey: await importPublicKeyB64(raw, { subtle }), log: () => {}, foes: true, vitals: 'enforce', workers: 1, setup: { arena2: ARENA2 } });
   t.after(() => gs.close());
   const welcome = async (account, id, vt) => {
-    const tok = await mintToken({ s: account, n: 'Tester', k: 'linked' }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+    const tok = await mintToken({ s: account, n: 'Tester', k: 'linked', ad: 'gs' }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
     const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
     const got = new Promise((resolve, reject) => {
       ws.on('message', (d) => {

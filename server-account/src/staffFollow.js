@@ -80,7 +80,8 @@ export async function staffFollow(ctx, env, path, body, who, audit) {
     await audit(act, sub, detail, { outcome: 'failed' }).run();
     return { error: 'no-signing-key' };
   }
-  const token = await mintToken({ s: eye, n: SPECTATOR_NAME, k: 'guest', hd: 1, fo: sub }, key, { subtle, nowS });
+  const spectatorClaims = { s: eye, n: SPECTATOR_NAME, k: 'guest', hd: 1, fo: sub, ad: 'room' };
+  const token = await mintToken(spectatorClaims, key, { subtle, nowS });
   await audit(act, sub, detail, { onceIn: FOLLOW_AUDIT_S }).run();
   return { token, sub, name: displayName(target), expiresAt: nowS + MAX_TTL_S };
 }

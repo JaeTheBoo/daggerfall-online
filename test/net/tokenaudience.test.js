@@ -1,6 +1,6 @@
 // Each identity token names the door it is minted for (src/net/identityToken.js TOKEN_AUDIENCES): a relay room, a
 // character's home or the game server. A door refuses a token minted for another, so a token that leaks from one door
-// opens none of the others. A token that names no door comes from a page that asks for none, and every door admits it.
+// opens none of the others. Every mint names a door, and a token that names none opens no door.
 // The home's own door, the vault and the service's seat read are pinned beside the home (test/server/charhome_record),
 // and the game server's beside its hello (test/server/gameserver_hello).
 import { test } from 'node:test';
@@ -23,9 +23,9 @@ async function keys() {
   return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
 }
 
-test('the token law: `ad` is one of the doors or absent, the minter writes it only when told, and a door refuses a token minted for another', async () => {
+test('the token law: `ad` is one of the doors or absent, the minter writes it only when told, and a door refuses a token minted for another or for none', async () => {
   const base = { ...WHO, i: NOW, e: NOW + 300 };
-  assert.equal(claimsValid(base), true, 'absent: a page that asks for no door');
+  assert.equal(claimsValid(base), true, 'absent: a well-formed token, which no door opens for');
   for (const ad of TOKEN_AUDIENCES) assert.equal(claimsValid({ ...base, ad }), true, ad);
   for (const ad of ['relay', 'ROOM', '', null, 1, ['room']]) assert.equal(claimsValid({ ...base, ad }), false, `${JSON.stringify(ad)} is no door`);
   const { privateKey, publicKey } = await keys();
@@ -38,12 +38,13 @@ test('the token law: `ad` is one of the doors or absent, the minter writes it on
       const r = await verifyToken(tokens[ad], publicKey, { ...at, aud: door });
       assert.deepEqual(r.ok ? 'ok' : r.why, ad === door ? 'ok' : 'audience', `a token for ${ad} at the ${door}'s door`);
     }
-    assert.equal((await verifyToken(none, publicKey, { ...at, aud: door })).ok, true, `a token for no door at the ${door}'s`);
+    assert.deepEqual(await verifyToken(none, publicKey, { ...at, aud: door }), { ok: false, why: 'audience' }, `a token for no door at the ${door}'s`);
   }
   assert.equal((await verifyToken(tokens.home, publicKey, at)).ok, true, 'a verifier that names no door asks nothing');
+  assert.equal((await verifyToken(none, publicKey, at)).ok, true, 'not even of a token for no door');
 });
 
-test("the mint: a page asking for the relay's rooms is answered the game server's token beside them, with the same claims; a home's mint is the home's; a mint that names no door signs none", async () => {
+test("the mint: a page asking for the relay's rooms is answered the game server's token beside them, with the same claims; a home's mint is the home's; a mint that names no door is the rooms'", async () => {
   const S = await standService();
   const who = await S.registered('Mara');
   const mint = async (body) => {
@@ -61,14 +62,14 @@ test("the mint: a page asking for the relay's rooms is answered the game server'
   const home = await mint({ character: who.character, home: true, aud: 'room' });
   assert.deepEqual([claimsOf(home.token).ad, home.gsToken], ['home', undefined], "a home's mint is the home's, whatever else it names");
   const old = await mint({ character: who.character, guild: true });
-  assert.deepEqual(['ad' in claimsOf(old.token), old.gsToken], [false, undefined], 'a page that asks for no door');
-  for (const aud of ['gs', 'home', 'relay']) assert.equal(mintAudienceOf({ aud }), undefined, `a page cannot name ${aud} for itself`);
+  assert.deepEqual([claimsOf(old.token).ad, claimsOf(old.gsToken).ad], ['room', 'gs'], "an older page that asks for no door is minted the rooms'");
+  for (const aud of ['gs', 'home', 'relay', undefined]) assert.equal(mintAudienceOf({ aud }), 'room', `a page cannot name ${aud} for itself`);
 });
 
-test("the relay's rooms: a token for a home or the game server is refused before anything is written; the rooms' own and one for no door are welcomed", async () => {
+test("the relay's rooms: a token for a home, the game server or no door is refused before anything is written; the rooms' own is welcomed", async () => {
   for (const key of ['world:3,12', 'chat:world']) {
     const r = fakeRoom(key);
-    for (const ad of ['home', 'gs']) {
+    for (const ad of ['home', 'gs', null]) {
       const ws = r.connect();
       await r.hello(ws, `p${ad}00000001`, null, { ad });
       assert.equal(ws.sent.some((f) => f.t === 'welcome'), false, `${key}: a token for the ${ad} opens no room`);
@@ -78,9 +79,6 @@ test("the relay's rooms: a token for a home or the game server is refused before
     const own = r.connect();
     await r.hello(own, 'proom0000001', null, { ad: 'room' });
     assert.equal(own.sent[0]?.t, 'welcome', `${key}: the rooms' own token`);
-    const none = r.connect();
-    await r.hello(none, 'pnone0000001');
-    assert.equal(none.sent[0]?.t, 'welcome', `${key}: a token for no door`);
   }
 });
 

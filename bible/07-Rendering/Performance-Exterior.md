@@ -90,6 +90,8 @@ cheap without changing the picture. The general laws and instruments are `Perfor
   (`src/systems/frameClock.js`); the FPS counter sees it. A pixel's publish tail breathes. Only the shadow columns'
   spheres are measured in one piece, by `createMesh` at upload.
 - Grid promotions are built on the terrain worker (`src/world/terrain/terrainGenClient.js`, `generatePixelTerrain`).
+- The stream builds the ground underfoot, then what the camera faces, then the rest (`src/world/streamOrder.js`;
+  `World-Arc.md`, Build order). The whole grid still takes as long, but the part on screen stands sooner.
 - The grass field's slot count is swept once; the field survives the floating-origin shift; its rim is placed a slice a
   frame, each cell by a deadline set from the eye's own step, so cells are placed before the eye reaches them
   (`src/render/labGrass.js` `createGrassField`).
