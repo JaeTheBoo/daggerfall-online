@@ -119,7 +119,9 @@ counts players alone.
 a worktree with its own packages, and serves it, so the services' checkout is never touched. It keeps the served page
 instead when no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The
 commit the served page was built from is recorded in `$REALM_DIR/running/page`. Delete it to have the next deploy
-build the page again.
+build the page again. The build names each file under `/assets/` by its content, so the page tells a browser to keep
+those a year and never ask again (`Cache-Control: immutable`). Only a file that is there is kept that way. The page
+itself and every other file get no such word.
 
 **The staff site.** `realm-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer

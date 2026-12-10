@@ -1,0 +1,16 @@
+[
+  {
+    "name": "KEEPBUILT-every-file-kept",
+    "file": "infra/realm/realm-page.sh",
+    "old": "\t\t\tpath /assets/*\n",
+    "new": "\t\t\tpath /*\n",
+    "tests": ["test/tooling/realmpage_keepbuilt.test.js"]
+  },
+  {
+    "name": "KEEPBUILT-the-miss-kept",
+    "file": "infra/realm/realm-page.sh",
+    "old": "\t\t\tpath /assets/*\n\t\t\tfile\n",
+    "new": "\t\t\tpath /assets/*\n",
+    "tests": ["test/tooling/realmpage_keepbuilt.test.js"]
+  }
+]
