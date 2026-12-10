@@ -99,7 +99,8 @@ test('stock places: a building\'s shelves and cupboards are the ones its interio
   const roll = (/** @type {string} */ seat, /** @type {any} */ s) => rollStock({ key: stockKey(seat, 9, s), seat, day: 9, s, lv: 5, g: 'male' });
   const own = /** @type {any} */ (stockPlaceOf(shop.key));
   assert.ok(roll(shop.key, { k: 'shelf', i: own.shelves - 1, bt: shop.type }).items.length > 0, 'its own last shelf is stocked');
-  assert.deepEqual(roll(shop.key, { k: 'shelf', i: own.shelves, bt: shop.type }), { items: [], endless: [], floors: [], no: 'index' });
+  // the files' own type rides beside why, for the stock's log line
+  assert.deepEqual(roll(shop.key, { k: 'shelf', i: own.shelves, bt: shop.type }), { items: [], endless: [], floors: [], no: 'index', ft: shop.type });
   assert.equal(roll(shop.key, { k: 'shelf', i: 0, bt: shop.type === BUILDING_TYPES.Armorer ? BUILDING_TYPES.Alchemist : BUILDING_TYPES.Armorer }).no, 'type');
   assert.equal(roll(house.key, { k: 'shelf', i: 0, bt: house.type }).no, 'shop', 'a house sells nothing');
   const cups = /** @type {any} */ (stockPlaceOf(house.key)).cupboards;

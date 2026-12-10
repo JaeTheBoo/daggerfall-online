@@ -57,7 +57,7 @@ import { raidRegionOfKey, raidsGiven, clockRaided } from './raidRegard.js';
 import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { enchantShareOf } from './homeEnchant.js';
-import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
+import { askStock, askStockWhy, unansweredTally, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid, servedLaid } from './homeArrivals.js';
@@ -577,6 +577,8 @@ export class Character {
     this.acts = new ActGate();
     /** the gains of the last minute */
     this.gains = new ActGate(GAINS_PER_MINUTE);
+    /** the rolls the stock did not answer, logged a line a minute at most (homeStock.js) */
+    this.stockUnanswered = unansweredTally();
     /** The sales that waited once for their pieces (claimBook.js claimVerdict), by their claim's id. @type {Set<string>} */
     this.saleWaits = new Set();
     /** @type {string | null} the save text as storage last took it: a gain writes no save while this is the save held */
@@ -1617,8 +1619,13 @@ export class Character {
     const seat = seatFor(h.owned.rooms ?? [], m.s.some(searchSource) ? 'any' : 'building');
     if (!seat) return no('seat');
     const lv = this._fieldsOf(h).level;
-    const out = await askStock(this.env, { id: h.id, seat, lv: Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, g: m.g === 'female' ? 'female' : 'male', asks: m.s });
-    if (!Array.isArray(out?.lists)) return no('stock');
+    const { answer: out, why } = await askStockWhy(this.env, { id: h.id, seat, lv: Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, g: m.g === 'female' ? 'female' : 'male', asks: m.s });
+    if (!Array.isArray(out?.lists)) {
+      // the page shows an empty shelf and asks again, so the fault is seen only here
+      const count = this.stockUnanswered.noted(Date.now());
+      if (count) console.log(`stock: ${h.id} roll at ${seat} not answered (${why ?? 'no lists'})${count > 1 ? `, ${count} since the last line` : ''}`);
+      return no('stock');
+    }
     // `os`: what each search came to (a foe, a find, nothing), for the page to act out
     return this._tellOne(ws, { t: 'rolled', q, ok: true, seat, ls: out.lists, ...(Array.isArray(out.outs) ? { os: out.outs } : {}), ...counterTermsHeard(out, stockLawNow(this.env)) });
   }
