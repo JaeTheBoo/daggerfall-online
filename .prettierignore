@@ -2921,6 +2921,7 @@
 !/tools/fpsWeaponProbe.mjs
 !/tools/fragBake.mjs
 !/tools/frameAb.mjs
+!/tools/frameBudget.mjs
 !/tools/frameProbe.mjs
 !/tools/freesoundPick.mjs
 !/tools/galleonLidFit.mjs

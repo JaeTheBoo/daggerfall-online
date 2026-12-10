@@ -1,0 +1,8 @@
+{
+  "headroom": "2% bytes (rounded up) and 4 registers over the measured pin/w0 values; ceilings only go down",
+  "frames": {
+    "src/scenes/world.js": { "bytes": 46124, "registers": 129 },
+    "src/scenes/worldModes.js": { "bytes": 40478, "registers": 141 },
+    "src/scenes/exterior.js": { "bytes": 51487, "registers": 191 }
+  }
+}
