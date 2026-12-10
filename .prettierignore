@@ -2810,6 +2810,7 @@
 !/tools/codex/
 /tools/codex/*
 !/tools/codex/cli.mjs
+!/tools/codex/codex.test.mjs
 !/tools/codex/engine.mjs
 !/tools/codex/lib/
 /tools/codex/lib/*
