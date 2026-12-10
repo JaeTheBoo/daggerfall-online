@@ -9,6 +9,8 @@ them. What the player sees of it (the journal's faces, the way to a quest's plac
 
 **The pack.** DFU ships quests as decompiled `.txt` sources, and so does this game: 265 quests and the quest tables are
 vendored at `vendor/dfu-quests` (MIT, provenance in its README). The quest corpus needs no ARENA2 and no network.
+The browser gets every source and table inside the loader's own file (`src/scenes/quest/questData.js`, eager
+globs), since the world reads the whole pack at boot.
 
 **The parse layer** reads a quest into messages, resources and tasks: `table.js` (Table.cs), `symbol.js`, `message.js`
 (Message.cs), `parser.js`, and the resource classes `place.js`, `person.js`, `item.js`, `foe.js` and `clock.js`.
@@ -104,6 +106,7 @@ is DFU's behaviour.
 - `src/scenes/quest/questBridge.js` - the machine joined to the world host
 - `src/scenes/quest/questProvinceSites.js` - a province's region for the quest layer
 - `vendor/dfu-quests` - the quest sources and tables
+- `src/scenes/quest/questData.js` - the pack in the browser, one file (`test/tree/boottexts.test.js`)
 - `test/systems/quest/questmachine.test.js`, `questactions.test.js`, `questmacros.test.js`, `questoffers.test.js`,
   `questscene.test.js`, `questsave.test.js` - the port, piece by piece
 - `test/systems/quest/nearby_quests.test.js`, `rest8_questwaits.test.js`, `time3_quests.test.js` - reach and clocks

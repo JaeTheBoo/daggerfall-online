@@ -71,7 +71,7 @@
   {
     "name": "START1-pack-glob-dropped",
     "file": "src/scenes/quest/questData.js",
-    "old": "  ...import.meta.glob('../../systems/starts/quests/*.txt', { query: '?raw', import: 'default' }),\n};",
+    "old": "  ...import.meta.glob('../../systems/starts/quests/*.txt', { query: '?raw', import: 'default', eager: true }),\n};",
     "new": "};",
     "tests": [
       "test/systems/starts/start1_bay.test.js"
