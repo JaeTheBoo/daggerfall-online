@@ -11374,6 +11374,36 @@
   "tr": "8cc93f838fb4",
   "by": "claude-in-session"
  },
+ "net.restart.doneBoth": {
+  "en": "5779fef01eed",
+  "tr": "09e3e4445a46",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneRelay": {
+  "en": "7929fdccf530",
+  "tr": "010bceeefeab",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneServer": {
+  "en": "5a272abb1254",
+  "tr": "388a964de53d",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonBoth": {
+  "en": "5d30cd1af308",
+  "tr": "b6e806ad471b",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonRelay": {
+  "en": "690b6c6765b3",
+  "tr": "5935721271bd",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonServer": {
+  "en": "8e757a7c3e3e",
+  "tr": "2b3cca0c6ffe",
+  "by": "claude-in-session"
+ },
  "net.staffFlat.close": {
   "en": "bbfa773e5a63",
   "tr": "afdea9bc0ae6",
