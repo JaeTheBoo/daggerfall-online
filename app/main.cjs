@@ -549,7 +549,7 @@ const RELEASES_LATEST_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-r
 const RELEASES_LIST_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases?per_page=20';
 const RELEASES_TAG_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases/tags/';   // + the hosting pin's tag
 const RELEASES_PAGE = 'https://github.com/JaeTheBoo/dfo-online-releases/releases/latest';
-const { isNewerRelease } = require('./lib/updateCheck.cjs');
+const { isNewerRelease, needsNewerMacOS } = require('./lib/updateCheck.cjs');
 const { updateTransport } = require('./lib/autoUpdate.cjs');
 const { UNLOAD_ASK, leaves, restartAsk, reinstallAsk, installFailedAsk, goesAhead } = require('./lib/shellDialogs.cjs');
 const { goneAsk, restarts, hangAsk, restartsHung, createStopCount, goneLine, logWith } = require('./lib/rendererGone.cjs');   // FIELD BUGS 2026-10-21b RENDERER-GONE
@@ -1081,10 +1081,18 @@ async function fetchLatestRelease() {
   } catch { return null; }
 }
 
+/** Whether this copy runs on a Mac older than a release's app opens on. Such a release is never offered here, as a
+ *  swap or a download: an app that cannot open must never replace one that can. The game's own channel does not
+ *  carry it either, since it changes the app (gameChannel.cjs routeFor), so this copy stays on the version it has. */
+const needsNewerMacHere = (statement) => process.platform === 'darwin' && needsNewerMacOS(process.getSystemVersion(), statement.minimumMacOS);
+/** The releases already logged as needing a newer Mac, so a recheck does not log one again. */
+const newerMacLogged = new Set();
+
 /** The notice transport's check: a newer release is remembered (the menu's
  *  Download door) and answered; null when GitHub did not, or when the
  *  release's signed statement does not check out - an unsigned release is
- *  never offered, not even as a download for the player to run. */
+ *  never offered, not even as a download for the player to run. A release
+ *  this Mac is too old for answers as no update. */
 async function noticeCheck() {
   const latest = await fetchLatestRelease();
   if (!latest) return null;
@@ -1094,6 +1102,11 @@ async function noticeCheck() {
     return null;
   });
   if (!statement) return null;
+  if (needsNewerMacHere(statement)) {
+    if (!newerMacLogged.has(latest.tag)) console.warn(`[update] ${latest.tag} needs macOS ${statement.minimumMacOS} or later, and this Mac has ${process.getSystemVersion()} - it is not offered`);
+    newerMacLogged.add(latest.tag);
+    return { newer: false };
+  }
   const version = latest.tag.replace(/^app-v/, '');
   const fresh = manualUpdate?.version !== version;
   if (fresh) manualUpdate = { version, download: latest.download, told: false };
@@ -1136,11 +1149,20 @@ async function checkForUpdates() {
     });
     return;
   }
-  try { await signedReleases.statementOf(latest.tag); } catch (err) {
+  let statement;
+  try { statement = await signedReleases.statementOf(latest.tag); } catch (err) {
     tellBox(err?.name === 'ReleaseSignatureError' ? unverifiedBox() : {
       type: 'warning',
       message: 'Could not check for updates',
       detail: `GitHub was unreachable. The releases page is ${RELEASES_PAGE}.`,
+    });
+    return;
+  }
+  if (needsNewerMacHere(statement)) {
+    tellBox({
+      type: 'info',
+      message: `${latest.tag.replace(/^app-v/, 'Version ')} needs macOS ${statement.minimumMacOS} or later`,
+      detail: `This Mac has macOS ${process.getSystemVersion()}, so this copy of the game stays on the version it has now. To get new versions, update macOS.`,
     });
     return;
   }
