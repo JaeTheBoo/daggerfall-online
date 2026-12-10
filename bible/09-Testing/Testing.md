@@ -19,7 +19,9 @@ meet it directly: it is what keeps a change from reaching them broken.
   `.github/workflows/test-times.yml` merges them (`tools/testTimes.mjs --merge`) and saves them in the Actions cache.
   The next run's `times` job finds the newest key, and the plan and every shard restore that one key, so all split alike.
   With none saved the committed `tools/testTimes.json` is used. `npm run test:times` retakes it by hand on a quiet
-  machine. Stale times only balance shards worse; they never leave a file out.
+  machine. Stale times only balance shards worse; they never leave a file out. When the artifact storage is full, a
+  shard cannot keep its record. If no shard kept one, the merge warns and the times stay as they were. The save job
+  stays green.
 - **CI's verify.** `.github/workflows/verify.yml` is the one check, as parallel jobs: lint and types, the suite in
   shards, the Elite Breach course sweep (`.github/workflows/eg-sweep.yml`), and the build. Its `plan` job says how
   many shards run and whether the sweep runs. Every job restores `node_modules` from a cache keyed by
@@ -43,13 +45,10 @@ meet it directly: it is what keeps a change from reaching them broken.
   and the nightly skips a marked commit (`test/tooling/sweepmark.test.js`). A red sweep leaves no mark, so a red commit
   is swept again the next night. Every night it also runs each test file that samples a sweep, at every seed, marked
   or not (its `tests` job).
-- **Where CI runs.** The jobs of `verify.yml`, `eg-sweep.yml` and `test-times.yml`, `check.yml`'s `check` and the
-  patch-notes check run where the repository variable `CI_RUNNER` says: the CI box's four check runners (`dfo-ci`), or
-  GitHub's own when it is unset. Every job that holds a secret or builds what ships runs where `DEPLOY_RUNNER` says: the
-  box's six deploy runners (`dfo-deploy`), which run only main's jobs and never a pull request's code. Its secrets
-  come from the `production` environment, and the release key from `release-signing`.
-  `bible/09-Testing/CI-Box.md` says how the box is set up and how to move CI
-  back to GitHub.
+- **Where CI runs.** Every job runs on GitHub's own runners, a fresh machine each time, and none on the CI box. The
+  jobs that hold a secret take it from the `production` environment, and the release key from `release-signing`;
+  GitHub hands both to jobs on main alone. `bible/09-Testing/CI-Box.md` says which runner each job takes, and how the
+  rules are tested.
 - **Sampled sweeps.** A long sweep over seeds, circles or laws takes its list through `sweepOver`
   (`test/sweepSample.mjs`), which names the whole list and a sample of it. A pull request's check and main's deploy
   take only the sample: `check.yml` and `deploy.yml` ask verify for `sample`, and the shards get `TEST_SWEEP=sample`.

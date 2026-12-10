@@ -109,7 +109,7 @@ export function unstageShell(root = ROOT) {
   for (const { to } of DESKTOP_STAGED) rmSync(join(root, to), { recursive: true, force: true });
 }
 const { DOWNLOAD_FILES, OLD_DOWNLOAD_FILES, RELEASES_URL } = require('../app/lib/downloads.cjs');
-const { parseReleaseTag } = require('../app/lib/updateCheck.cjs');
+const { parseReleaseTag, MACOS_VERSION } = require('../app/lib/updateCheck.cjs');
 const {
   GAME_CHANNEL,
   GAME_FILES,
@@ -209,16 +209,28 @@ const plainFilesIn = (dir) =>
     .sort();
 
 /**
- * The statement a release's signing job signs: the release's tag and commit, and the size and digests of every file
- * the build legs handed on. A set short of any signed file is refused: nothing half there is vouched for.
+ * The lowest macOS the shell's app opens on: app/package.json's `build.mac.minimumSystemVersion`, which
+ * electron-builder also writes into the app's Info.plist, so the statement and the app never disagree.
+ * @returns {unknown}
+ */
+const minimumMacOSOf = () =>
+  JSON.parse(readFileSync(new URL('../app/package.json', import.meta.url), 'utf8')).build?.mac?.minimumSystemVersion;
+
+/**
+ * The statement a release's signing job signs: the release's tag and commit, the lowest macOS its app opens on, and
+ * the size and digests of every file the build legs handed on. A set short of any signed file is refused: nothing half
+ * there is vouched for.
  * @param {string} dir the folder holding the legs' files
- * @param {{ tag: string, commit: string }} release
- * @returns {{ format: number, kind: string, tag: string, version: string, commit: string,
+ * @param {{ tag: string, commit: string, minimumMacOS?: unknown }} release `minimumMacOS` is app/package.json's unless given
+ * @returns {{ format: number, kind: string, tag: string, version: string, commit: string, minimumMacOS: string,
  *   files: Array<{ name: string, size: number, sha256: string, sha512: string }> }}
  */
-export function releaseStatementOf(dir, { tag, commit }) {
+export function releaseStatementOf(dir, { tag, commit, minimumMacOS = minimumMacOSOf() }) {
   if (!parseReleaseTag(tag)) throw new Error(`not a release tag: ${tag}`);
   if (!/^[0-9a-f]{40}$/.test(commit ?? '')) throw new Error(`not a commit: ${commit}`);
+  if (typeof minimumMacOS !== 'string' || !MACOS_VERSION.test(minimumMacOS)) {
+    throw new Error(`not a macOS version: ${minimumMacOS} - set app/package.json build.mac.minimumSystemVersion`);
+  }
   const names = plainFilesIn(dir).filter((name) => name !== RELEASE_STATEMENT_FILE);
   const missing = SIGNED_RELEASE_FILES.filter((name) => !names.includes(name));
   if (missing.length) throw new Error(`the release is missing ${missing.join(', ')} - nothing is signed`);
@@ -228,6 +240,7 @@ export function releaseStatementOf(dir, { tag, commit }) {
     tag,
     version: tag.replace(/^app-v/, ''),
     commit,
+    minimumMacOS,
     files: names.map((name) => ({ name, ...fileDigestsOf(join(dir, name)) })),
   };
 }

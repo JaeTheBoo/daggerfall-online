@@ -345,3 +345,22 @@ test('the shell\'s other paths: the game\'s manifest, a swapped-in copy, an offe
   assert.ok(before(hosting, 'sha256(manifestBytes) !== HOSTING_MANIFEST_SHA256', 'parseManifestFile(manifestBytes'), 'the pinned manifest is the one the shell names');
   assert.doesNotMatch(shellSource, /\.digest\b(?!\()|assetCheck/, 'GitHub\'s own listing of a file\'s digest is never what an update is held to');
 });
+
+test("a statement names the lowest macOS its app opens on: app/package.json's, signed and read back, and null in an older one", () => {
+  const minimum = JSON.parse(read('app/package.json')).build.mac.minimumSystemVersion;
+  assert.match(minimum, /^\d+(?:\.\d+){0,2}$/, "the build names one, which electron-builder writes into the app's Info.plist");
+  const dir = mkdtempSync(join(tmpdir(), 'release-macos-'));
+  try {
+    SIGNED_RELEASE_FILES.forEach((name, i) => writeFileSync(join(dir, name), `${name} ${i}`));
+    const statement = releaseStatementOf(dir, { tag: TAG, commit: COMMIT });
+    assert.equal(statement.minimumMacOS, minimum);
+    assert.equal(S.readReleaseStatement(signed(statement), { keys: KEYS, tag: TAG }).minimumMacOS, minimum);
+    assert.throws(() => releaseStatementOf(dir, { tag: TAG, commit: COMMIT, minimumMacOS: 'Ventura' }), /not a macOS version/);
+    assert.throws(() => releaseStatementOf(dir, { tag: TAG, commit: COMMIT, minimumMacOS: null }), /not a macOS version/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.equal(S.readReleaseStatement(signed(), { keys: KEYS, tag: TAG }).minimumMacOS, null, 'a statement from before the field');
+  assert.throws(() => S.readReleaseStatement(tampered((_, statement) => { statement.minimumMacOS = '13; open'; }, { resign: true }), { keys: KEYS, tag: TAG }),
+    refusedWith('shape'));
+});

@@ -16,8 +16,9 @@
 //     game's own in-page picker takes over - the browser path is the
 //     fallback, never a dead end.
 //
-//   - SAVES AS FILES. The preload bridges app/lib/fileStorage.cjs
-//     into the page as daggerShell.storage; the DA1 seam
+//   - SAVES AS FILES. app/lib/fileStorage.cjs, answered from this
+//     process (lib/storageHost.cjs), is the page's daggerShell.storage
+//     through its sandboxed preload; the DA1 seam
 //     (src/systems/appStorage.js) prefers it over localStorage, so
 //     saves land in <userData>/Saves/SAVE<n>/ as SaveData.txt +
 //     SaveInfo.txt + Screenshot.jpg - DFU's own layout - and
@@ -190,6 +191,8 @@ const { openGameStore, loadSeed } = require('./lib/gameStore.cjs');
 const { switchesReadyGame } = require('./lib/readyGameSwitch.cjs');
 const { liveDiscordInvite } = require('./lib/discordInvite.cjs');   // the service's invite, the built-in one if it gives none
 const { turnGpuCache } = require('./lib/gpuCacheTurn.cjs');
+const { savesPathOf } = require('./lib/fileStorage.cjs');
+const { STORAGE_CHANNEL, createGameStorage, answerStorage } = require('./lib/storageHost.cjs');   // the sandboxed page's file store
 const GAME_SEED = path.join(__dirname, 'game-seed.json');
 const GAME_ROOT = () => path.join(app.getPath('userData'), 'Game');
 /** The game store, or null: an unpackaged run, a build cut without a release (it carries no seed), or a store that
@@ -549,7 +552,7 @@ const RELEASES_LATEST_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-r
 const RELEASES_LIST_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases?per_page=20';
 const RELEASES_TAG_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases/tags/';   // + the hosting pin's tag
 const RELEASES_PAGE = 'https://github.com/JaeTheBoo/dfo-online-releases/releases/latest';
-const { isNewerRelease } = require('./lib/updateCheck.cjs');
+const { isNewerRelease, needsNewerMacOS } = require('./lib/updateCheck.cjs');
 const { updateTransport } = require('./lib/autoUpdate.cjs');
 const { UNLOAD_ASK, leaves, restartAsk, reinstallAsk, installFailedAsk, goesAhead } = require('./lib/shellDialogs.cjs');
 const { goneAsk, restarts, hangAsk, restartsHung, createStopCount, goneLine, logWith } = require('./lib/rendererGone.cjs');   // FIELD BUGS 2026-10-21b RENDERER-GONE
@@ -1081,10 +1084,18 @@ async function fetchLatestRelease() {
   } catch { return null; }
 }
 
+/** Whether this copy runs on a Mac older than a release's app opens on. Such a release is never offered here, as a
+ *  swap or a download: an app that cannot open must never replace one that can. The game's own channel does not
+ *  carry it either, since it changes the app (gameChannel.cjs routeFor), so this copy stays on the version it has. */
+const needsNewerMacHere = (statement) => process.platform === 'darwin' && needsNewerMacOS(process.getSystemVersion(), statement.minimumMacOS);
+/** The releases already logged as needing a newer Mac, so a recheck does not log one again. */
+const newerMacLogged = new Set();
+
 /** The notice transport's check: a newer release is remembered (the menu's
  *  Download door) and answered; null when GitHub did not, or when the
  *  release's signed statement does not check out - an unsigned release is
- *  never offered, not even as a download for the player to run. */
+ *  never offered, not even as a download for the player to run. A release
+ *  this Mac is too old for answers as no update. */
 async function noticeCheck() {
   const latest = await fetchLatestRelease();
   if (!latest) return null;
@@ -1094,6 +1105,11 @@ async function noticeCheck() {
     return null;
   });
   if (!statement) return null;
+  if (needsNewerMacHere(statement)) {
+    if (!newerMacLogged.has(latest.tag)) console.warn(`[update] ${latest.tag} needs macOS ${statement.minimumMacOS} or later, and this Mac has ${process.getSystemVersion()} - it is not offered`);
+    newerMacLogged.add(latest.tag);
+    return { newer: false };
+  }
   const version = latest.tag.replace(/^app-v/, '');
   const fresh = manualUpdate?.version !== version;
   if (fresh) manualUpdate = { version, download: latest.download, told: false };
@@ -1136,11 +1152,20 @@ async function checkForUpdates() {
     });
     return;
   }
-  try { await signedReleases.statementOf(latest.tag); } catch (err) {
+  let statement;
+  try { statement = await signedReleases.statementOf(latest.tag); } catch (err) {
     tellBox(err?.name === 'ReleaseSignatureError' ? unverifiedBox() : {
       type: 'warning',
       message: 'Could not check for updates',
       detail: `GitHub was unreachable. The releases page is ${RELEASES_PAGE}.`,
+    });
+    return;
+  }
+  if (needsNewerMacHere(statement)) {
+    tellBox({
+      type: 'info',
+      message: `${latest.tag.replace(/^app-v/, 'Version ')} needs macOS ${statement.minimumMacOS} or later`,
+      detail: `This Mac has macOS ${process.getSystemVersion()}, so this copy of the game stays on the version it has now. To get new versions, update macOS.`,
     });
     return;
   }
@@ -1426,7 +1451,7 @@ async function clearIngestIfPending(wc) {
 
 /** File > Open Saves Folder, and the launcher's Saves door (DA10). */
 function openSavesFolder() {
-  const dir = path.join(app.getPath('userData'), 'Saves');
+  const dir = savesPathOf(app.getPath('userData'));
   fs.mkdirSync(dir, { recursive: true });
   shell.openPath(dir);
 }
@@ -1571,10 +1596,9 @@ async function createWindow({ onShown = null } = {}) {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      // sandbox off is the recorded tradeoff for the preload doing
-      // its own synchronous file IO; the navigation fences below are
-      // what keep the bridge from ever facing remote content.
-      sandbox: false,
+      // the page's renderer runs in Chromium's sandbox, as a web page's does: the preload reaches the disk only
+      // through this process (lib/storageHost.cjs), and the navigation fences below keep the bridge on the game's pages
+      sandbox: true,
     },
   });
   gameWindow = win;
@@ -2290,9 +2314,8 @@ app.on('will-quit', () => { void privateStop(); });
 // the game page asks once, as it boots (app/preload.cjs): the address its online play goes to, or null for the main servers
 ipcMain.on('dagger:private-server', (e) => { e.returnValue = priv ? { url: priv.url } : null; });
 
-// The preload asks for its storage root synchronously at page boot -
-// storage must exist before the first module reads a setting.
-ipcMain.on('dagger:user-data-path', (e) => { e.returnValue = app.getPath('userData'); });
+// The preload asks where the saves are synchronously at page boot, for the page to name them.
+ipcMain.on('dagger:saves-path', (e) => { e.returnValue = savesPathOf(app.getPath('userData')); });
 // FPS-VSYNC (AUDIT 28e): whether this launch lifted Chromium's wait - the page paces its frames by the cap then
 // (src/systems/frameCap.js installFramePacer), since a held frame costs a whole refresh with the wait lifted
 ipcMain.on('dagger:frames-lifted', (e) => { e.returnValue = FRAME_SWITCHES.length > 0; });
@@ -2315,6 +2338,17 @@ ipcMain.on('dagger:relock', (e) => { e.sender.executeJavaScript('globalThis.__da
 // sign-in lets the older one go.
 let gameDiscordBack = null;
 const fromGame = (e) => !!gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents;
+// The game page's file store (lib/storageHost.cjs): its sandboxed preload asks here, synchronously, and only the game's
+// own window is answered. Made at the first request, once the user-data directory is settled.
+let gameStorage = null;
+ipcMain.on(STORAGE_CHANNEL, (e, request) => {
+  if (!fromGame(e)) {
+    e.returnValue = { error: 'the file store answers the game window alone' };
+    return;
+  }
+  gameStorage ??= createGameStorage(app.getPath('userData'));
+  e.returnValue = answerStorage(gameStorage, request);
+});
 ipcMain.handle('dagger:discord-back-open', async (e) => {
   if (!fromGame(e)) return null;
   gameDiscordBack?.close();

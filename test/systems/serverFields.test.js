@@ -207,12 +207,12 @@ test('a night told never opens one the page slept, nor lowers its stamp', () => 
 
 test('a held clock told sets the waits alone, and the character keeps none', () => {
   const e = {};
-  const held = { minutes: 100, seconds: 300, raise: null, train: null, night: 0 };
+  const held = { minutes: 100, seconds: 300, train: null, night: 0 };
   assert.deepEqual(applyServerFields(e, { held }), []);
   assert.equal(e.held, undefined);
   const night = heldWaitMs('night');
   assert.ok(night > 290_000 && night <= 300_000, String(night));
-  assert.equal(heldWaitMs('raise'), 0);
+  assert.equal(heldWaitMs('train'), 0);
   for (const bad of [{ minutes: -1, seconds: 0 }, { minutes: 1, seconds: 1, night: 5 }, 'held', null]) {
     applyServerFields(e, { held: bad });
     assert.ok(heldWaitMs('night') > 290_000, `${JSON.stringify(bad)} tells nothing`);

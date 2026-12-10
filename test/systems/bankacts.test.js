@@ -110,7 +110,7 @@ test('bank acts: a loan falls due 518,400 held minutes on, and the boot settles 
   const owed = calculateBankLoanRepayment(1000);
   const lent = (minutes) =>
     saveOf({ rows: { [E]: { accountGold: 300 }, 3: { loanTotal: owed, loanDueDate: 77 + 518_400 } }, extra: { loanHeldDue: 2000 + 518_400, classicMinutes: 9000 } });
-  const boot = (minutes) => judged({ id: ID, k: BOOT_KIND, save: { ...lent(minutes), held: { minutes, seconds: 0, raise: null, train: null, night: null } } }).body;
+  const boot = (minutes) => judged({ id: ID, k: BOOT_KIND, save: { ...lent(minutes), held: { minutes, seconds: 0, train: null, night: null } } }).body;
   let b = boot(2000 + 518_399);
   assert.deepEqual([b.set.bankAccounts[3].loanTotal, b.set.bankAccounts[3].loanDueDate, b.set.loanHeldDue], [owed, 9001, 2000 + 518_400], 'one held minute left: the row shows it on the sky');
   b = boot(2000 + 518_400);
@@ -137,7 +137,7 @@ test("bank acts: a defaulter's deposit is the Empire's first (mutants: skip the 
 test('bank boot: the Empire calls in past its cap from the accounts, then the purse and its letters (mutants: skip letters in the call-in; drop the online cap)', () => {
   const kept = calculateBankLoanRepayment(calculateMaxBankLoan(1, true));
   const save = saveOf({ letters: [20_000], rows: { 30: { loanTotal: 20_000, loanDueDate: 1100 } }, extra: { classicMinutes: 100 } });
-  const b = judged({ id: ID, k: BOOT_KIND, save: { ...save, held: { minutes: 10, seconds: 0, raise: null, train: null, night: null } } }).body;
+  const b = judged({ id: ID, k: BOOT_KIND, save: { ...save, held: { minutes: 10, seconds: 0, train: null, night: null } } }).body;
   assert.equal(b.ok, true);
   assert.deepEqual(b.own, { p: -(20_000 - kept) }, 'the letter pays what the Empire would not have lent');
   assert.deepEqual([b.set.bankAccounts[30].loanTotal, b.set.bankAccounts[30].hasDefaulted], [kept, false]);

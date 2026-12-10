@@ -119,7 +119,9 @@ counts players alone.
 a worktree with its own packages, and serves it, so the services' checkout is never touched. It keeps the served page
 instead when no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The
 commit the served page was built from is recorded in `$REALM_DIR/running/page`. Delete it to have the next deploy
-build the page again.
+build the page again. The build names each file under `/assets/` by its content, so the page tells a browser to keep
+those a year and never ask again (`Cache-Control: immutable`). Only a file that is there is kept that way. The page
+itself and every other file get no such word.
 
 **The staff site.** `realm-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
@@ -369,6 +371,15 @@ writes the secret into the file and restarts the account service. The workflow f
 variables `BETA_BOX_HOST` and `BETA_BOX_HOST_KEY`, and logs in with the secret `BETA_DOOR_SSH_KEY`. Run it after the
 application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too. The
 command reads `NAME=value` lines, and a bare line is this secret. One line it cannot take changes nothing.
+
+**The name lists.** Each role and title list (every `*_HANDLES`, `DISCORD_MODERATORS` and `OWNER_KEYS`) is a var
+that `server-account/wrangler.toml` keeps blank, since the repository is public. The names live in the repository's
+secret `HANDLE_LISTS`, one `NAME=value` line each. A line that starts with `#` is a note. The account service reads
+`secrets/account.env` over its config, so a list there wins. `live-secrets` sends every list to live.
+`beta-discord-secret` sends them too, and the beta's door keeps only `BETA_TITLE_LISTS` (`realmConfigs.mjs`) and
+skips the rest. A list holds letters, digits and `._,:+/=-`, since the file cannot hold a space, quote, `#` or `$`.
+An empty line clears a list. GitHub never shows a secret again, so keep a copy of the lines. To change a list,
+replace the whole secret and run the workflow.
 
 **The staff page's settings door.** While the account service runs on the box, `realm-stack.sh` also runs
 `dfo-<realm>-settings` (`infra/realm/settingsDoor.mjs`) as dfo on `127.0.0.1:8792`. The account service reaches it

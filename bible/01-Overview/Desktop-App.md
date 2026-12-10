@@ -13,6 +13,11 @@ installer links; it opens on the launcher, and Play starts the game.
   browser. `app/lib/fileStorage.cjs` keeps localStorage's words over files under userData:
   `Saves/SAVE<n>/SaveData.txt`, `SaveInfo.txt` and `Screenshot.jpg` for a slot, `Prefs/<key>` for the rest. Writes go
   to a temp file, then rename.
+- **The sandbox.** The game window, like the launcher, runs in Chromium's sandbox, so its preload (`app/preload.cjs`)
+  can require `electron` alone. The store runs in the main process (`app/lib/storageHost.cjs`) and answers the game's
+  own window over one synchronous channel. The preload keeps the read cache and the list of keys with the store's
+  timings: a value stands 1 s, the list 2 s, and a fresh list empties the cache. A town reads one key hundreds of
+  times a second, so nearly every read stays in the page. A failed write throws in the page, as localStorage's does.
 - **userData** is `<appData>/Daggerfall JavaScript` whatever the product is called, so a rename never strands saves,
   prefs or `config.json` (`DAGGER_USER_DATA` moves it). Updates never touch it.
 - **The protocol.** `app/main.cjs` `handleDagger` serves `dagger://game` from `dist/` (inside `app.asar` when
@@ -155,6 +160,11 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
 - **Self-swap.** On the notice transport the macOS app and the portable exe download their own file, check the size
   and sha256 the signed statement lists, and swap it in after quit (`app/lib/selfSwap.cjs` `swapPlan`). From a disk
   image, a translocated copy or a folder it cannot write, the notice's Download remains.
+- **A Mac too old for a release.** The signed statement names the lowest macOS the release's app opens on
+  (`minimumMacOS`, from `app/package.json` `build.mac.minimumSystemVersion`, which electron-builder also writes into
+  the app's Info.plist). On an older Mac that release is not offered: no swap, no Download, and the launcher shows no
+  update (`app/lib/updateCheck.cjs` `needsNewerMacOS`). File > Check for Updates says which macOS it needs. The game's
+  channel does not carry it either, since it changes the shell id, so the copy stays on the version it has.
 - **In the game.** `src/systems/shellUpdates.js` says a ready update on the HUD. With the player's auto-update switch
   on (`autoUpdates` in `src/systems/uiPrefs.js`, off by default), `src/ui/updateScreen.js` warns for a minute, saves,
   and the shell restarts onto the update (`restartForUpdate`). File > Restart to Update applies it on request
@@ -163,8 +173,8 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
 #### Signed releases
 
 Anyone who can write the release host could otherwise send code to every copy. So each release carries
-`Daggerfall-Online-release.json` (`app/lib/releaseSignature.cjs`): its tag, its commit, and each built file's size,
-sha256 and sha512, signed with an Ed25519 key. The shell trusts the public keys in `app/lib/releaseKeys.json` and reads a
+`Daggerfall-Online-release.json` (`app/lib/releaseSignature.cjs`): its tag, its commit, the lowest macOS its app opens
+on, and each built file's size, sha256 and sha512, signed with an Ed25519 key. The shell trusts the public keys in `app/lib/releaseKeys.json` and reads a
 release's statement before it takes anything from that release (`createSignedReleases`). It fails closed. A statement
 that is missing, signed by another key, about another tag or silent on a file means nothing is downloaded, swapped in
 or offered. File > Check for Updates says it could not verify the update and keeps the version in use. The older
@@ -339,6 +349,8 @@ nobody who began it.
 - `app/lib/releaseSignature.cjs`, `app/lib/releaseKeys.json`, `tools/releaseKey.mjs`,
   `test/tooling/releasesigning.test.js` - signed releases
 - `test/systems/save/filestorage.test.js`, `test/systems/save/savetransfer.test.js` - the stores
+- `app/lib/storageHost.cjs`, `test/tooling/sandboxpreload.test.js` - the sandboxed game page's store, its preload run
+  in a vm that, like the sandbox, gives out `electron` alone
 - `test/tooling/rel4_release.test.js`, `test/tooling/rel7_renotes.test.js`, `test/tooling/rel8_updates.test.js`,
   `test/tooling/ste_notes.test.js`, `test/tooling/audit_install2.test.js` - releases and notes
 - `.github/workflows/public-copy.yml`, `test/tooling/releasehost.test.js` - the release host and the public copy

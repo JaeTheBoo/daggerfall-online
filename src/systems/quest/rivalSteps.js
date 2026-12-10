@@ -2,9 +2,10 @@
 // THE RIVAL STEPS. Prince Helseth's Blackmail (S0000002) sends a letter to Lord Castellian, and Princess Elysana's Robe
 // (S0000006) kills him. DFU's backbone (S0000999 `_S.38_`, `_S.39_`) lets the two run together, so the robe can leave
 // Blackmail waiting on a dead man. Here the backbone offers one rival at a time: a rival's `start quest` waits, unspent,
-// while the other runs (actions.js StartQuest asks `startHeld`), and the royal says why. A Blackmail the robe has
-// overtaken (an older save) ends at once with DFU's own consolation, the courier's letter and 100 gold (its `_S.15_`),
-// which DFU gives three to seven days after Elysana is satisfied. A departure from DFU, the owner's choice.
+// while the other runs (actions.js StartQuest asks `startHeld`), holding the `unset` after it so the royal's click is
+// kept, and the royal says why. A Blackmail the robe has overtaken (an older save) ends at once with DFU's own
+// consolation, the courier's letter and 100 gold (its `_S.15_`), which DFU gives three to seven days after Elysana is
+// satisfied. A departure from DFU, the owner's choice.
 import { t } from '../textManager.js';
 import { isShelved } from './quest.js';
 import { globalVarsTable } from './tables.js';

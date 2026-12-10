@@ -149,7 +149,7 @@ for (const [where, cell] of [['in the Bay', 'world:3,4'], ['past the Bay', 'worl
     assert.equal(t.kept().goldPieces, 100);
     const back = t.held();
     assert.equal(back.minutes, went.minutes - MINUTES, 'the trip\'s minutes come off the held clock');
-    assert.deepEqual([back.raise, back.train], [before.raise, before.train]);
+    assert.equal(back.train, before.train);
     assert.equal(back.jv.r, 1);
     // asked again by its id: the kept answer, nothing moved twice; under a new id, refused
     await t.act(4, 'journeyBack', { i: I2 });
@@ -216,7 +216,7 @@ test("journey back: the cheat bots' try, a fare asked back from a seat the journ
 
 test('journey back: the law on the held clock: kept, given back once within the time and seat, its minutes off every mark', () => {
   const now = 5_000_000;
-  const clock = heldJourneyKept(heldJourneyed({ ...newHeld(), minutes: 1000, raise: 900, train: 800, ma: [{ i: I3 }, { i: I1 }] }, 60), I1, { c: -5, p: -7 }, 60, 'world:-3,4', now);
+  const clock = heldJourneyKept(heldJourneyed({ ...newHeld(), minutes: 1000, train: 800, ma: [{ i: I3 }, { i: I1 }] }, 60), I1, { c: -5, p: -7 }, 60, 'world:-3,4', now);
   assert.deepEqual(clock.jv, { i: I1, c: 5, p: 7, m: 60, s: 'world:-3,4', t: now });
   assert.deepEqual(heldOf(clock)?.jv, clock.jv, 'it rides the save');
   const here = ['town:Daggerfall', 'world:-3,4', 'world:-2,4'];
@@ -228,7 +228,7 @@ test('journey back: the law on the held clock: kept, given back once within the 
   assert.deepEqual(journeyBackAnswer({ ...clock, ma: [{ i: I1 }, { i: I2 }] }, here, now), { ok: false, why: 'back' });
   assert.deepEqual(journeyBackAnswer({ ...clock, ma: [] }, here, now), { ok: false, why: 'back' });
   const back = heldJourneyBack(clock);
-  assert.deepEqual([back.minutes, back.raise, back.train, back.jv?.r], [1000, 900, 800, 1]);
+  assert.deepEqual([back.minutes, back.train, back.jv?.r], [1000, 800, 1]);
   assert.deepEqual(journeyBackAnswer(back, here, now), { ok: false, why: 'back' });
   const free = heldJourneyKept({ ...newHeld(), ma: [{ i: I2 }] }, I2, null, 60, 'world:3,4', now);
   assert.deepEqual(journeyBackAnswer(free, ['world:3,4'], now), { ok: false, why: 'back' }, 'a free journey gives nothing back');

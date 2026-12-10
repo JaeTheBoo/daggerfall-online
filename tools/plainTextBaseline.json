@@ -1632,7 +1632,7 @@
   "src/systems/modSettings.js": 146,
   "src/systems/music.js": 24,
   "src/systems/musicReplacement.js": 31,
-  "src/systems/mysticism.js": 186,
+  "src/systems/mysticism.js": 169,
   "src/systems/naval/captainLedger.js": 16,
   "src/systems/naval/captainTree.js": 18,
   "src/systems/naval/crewCompanions.js": 15,
