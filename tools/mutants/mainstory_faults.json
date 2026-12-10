@@ -38,8 +38,8 @@
   {
     "name": "MAINSTORY-a-rival-step-not-held",
     "file": "src/systems/quest/actions.js",
-    "old": "    if (this.parentQuest.hooks?.startHeld?.(this.questName)) return;",
-    "new": "    this.parentQuest.hooks?.startHeld?.(this.questName);",
+    "old": "    this.holdsTask = this.parentQuest.hooks?.startHeld?.(this.questName) === true;",
+    "new": "    this.holdsTask = false;",
     "tests": [
       "test/systems/quest/mainstory_faults.test.js"
     ]
@@ -65,8 +65,26 @@
   {
     "name": "MAINSTORY-a-lost-court-step-not-asked-again",
     "file": "src/systems/quest/storyRepair.js",
-    "old": "      action.isComplete = false;\n      mended.rearmed.push(stepName);",
-    "new": "      mended.rearmed.push(stepName);",
+    "old": "      action.isComplete = false;\n      const clicksTakenBack",
+    "new": "      const clicksTakenBack",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-dropped-click-not-taken-back",
+    "file": "src/systems/quest/storyRepair.js",
+    "old": "  task.dropped = false;\n  task.clear();",
+    "new": "  task.clear();",
+    "tests": [
+      "test/systems/quest/mainstory_faults.test.js"
+    ]
+  },
+  {
+    "name": "MAINSTORY-a-held-start-runs-its-unset",
+    "file": "src/systems/quest/task.js",
+    "old": "        isHeld = action.holdsTask === true;",
+    "new": "        isHeld = false;",
     "tests": [
       "test/systems/quest/mainstory_faults.test.js"
     ]
