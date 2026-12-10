@@ -557,8 +557,9 @@ export const seatTributeLine = (room) =>
 
 /** The influence a guild needs at a seat to claim it, or to challenge its holder. */
 export const CLAIM_THRESHOLD = Object.freeze({ palace: 6000, crown: 30000 });
-/** What a Charter costs its first holder, in Drakes from the guild's treasury - burnt. */
-export const CLAIM_FEE = Object.freeze({ palace: 8000, crown: 80000 });
+/** What a Charter costs its first holder, in Drakes from the guild's treasury - burnt. About five weeks of the tier's
+ *  upkeep, so the fee stays in step with what holding the seat costs. */
+export const CLAIM_FEE = Object.freeze({ palace: 8000, crown: 30000 });
 /** The second claimant within this share of the first: nobody takes it - the seat is Contested. */
 export const CONTESTED_MARGIN = 0.1;
 /** A new Charter's Standing, its bounds, and what a Turning held unchallenged gives it. */
@@ -1089,8 +1090,10 @@ export function seatTitleText(title, ts, place) {
 // discount), the town's favour (Standing, every row of 7.3) and the holder's word (the Edicts). The Turning reckons
 // every one of them in its one batch (server-account/src/seatTurning.js); the client prices its own shops off them.
 
-/** A Charter's upkeep a week, in Drakes from the holder's treasury - burnt (SEAT0 7.1). */
-export const SEAT_UPKEEP = Object.freeze({ palace: 2500, crown: 15000 });
+/** A Charter's upkeep a week, in Drakes from the holder's treasury - burnt (SEAT0 7.1). Sized against what an active
+ *  guild deposits in a week, since the Tithe brings a holder little. At the full scale a crown takes about a third of
+ *  the strongest guild's deposits; a palace takes about a quarter of a mid-sized guild's. */
+export const SEAT_UPKEEP = Object.freeze({ palace: 1500, crown: 4000 });
 /** The crown's scale: x min(1.5, max(0.4, active / 100)), `active` the accounts that played online in the week. */
 export const CROWN_SCALE = Object.freeze({ least: 0.4, most: 1.5, per: 100 });
 export const crownScale = (active) =>
