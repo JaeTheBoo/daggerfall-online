@@ -1,15 +1,7 @@
-// THE BOOT-ORDER GUARD for tools/hostMove.mjs - a move changes WHEN a group's names exist.
-//
-// A host function declaration is hoisted: it is callable from the first line. After a move the same name is bound by
-// `const { name } = createX(...)` where the group stood, so code that runs before that line - at boot, or while the host
-// waits at an await - reads it in its temporal dead zone. This reads the host's code for such a run and refuses the
-// move, writing nothing, unless the boot-order rule proves it safe:
-//
-//   a read from code that stays must sit in a function bound by a `const` or `let` that is declared after the host's
-//   last await before the group, and nothing that runs before the group may reach that function, by any reference.
-//
-// Names are matched by spelling, with parameters and inner declarations shadowing; that over-counts, never under-counts.
-// A refusal the rule cannot clear is taken by name with `--accept`, and the move prints it as accepted.
+// The boot-order guard for tools/hostMove.mjs. A moved function declaration is no longer hoisted: code before the
+// group (at boot, or while the host waits at an await) would read it before it is set. Names match by spelling with
+// parameters shadowing, which over-counts and never under-counts. A refusal is cleared by the rule (a read only in a
+// const or let function declared after the last await, unreachable before the group), by position, or by --accept.
 
 const SYNC_CALLBACK = new Set(['forEach', 'map', 'filter', 'reduce', 'some', 'every', 'find', 'findIndex', 'flatMap', 'sort']);
 const isFn = (n) =>
@@ -45,7 +37,14 @@ function scan(stmt, i, out) {
   const walk = (n, parent, key, shadow, fns) => {
     if (!n || typeof n.type !== 'string') return;
     if (n.type === 'Identifier') {
-      if (!shadow.some((s) => s.has(n.name))) out.occ.push({ name: n.name, line: n.loc.start.line, pos: n.start, fns, i });
+      // a name handed over as a value (an argument, an object's field, an array's element) is kept, not called
+      const esc =
+        ((parent?.type === 'CallExpression' || parent?.type === 'NewExpression') && key === 'arguments') ||
+        (parent?.type === 'Property' && key === 'value' ) ||
+        parent?.type === 'ArrayExpression' ||
+        parent?.type === 'SpreadElement';
+      if (!shadow.some((s) => s.has(n.name)))
+        out.occ.push({ name: n.name, line: n.loc.start.line, pos: n.start, fns, i, esc });
       return;
     }
     if (n.type === 'MetaProperty' || n.type === 'Literal' || n.type === 'TemplateElement') return;
@@ -181,10 +180,10 @@ export function bootOrder({ members, group }) {
 
   const R = [];
   const hits = new Set();
-  const addHit = (name, text) => {
+  const addHit = (name, text, late = false) => {
     if (hits.has(text)) return;
     hits.add(text);
-    R.push({ name, text });
+    R.push({ name, text, late });
   };
 
   // code that stays and runs before the group must not reach its names
@@ -193,7 +192,7 @@ export function bootOrder({ members, group }) {
   {
     const seen = new Set();
     const queue = [];
-    const visit = (o, via, from) => {
+    const visit = (o, via, from, deep) => {
       if (own.has(o.name)) {
         reached.add(o.name);
         return addHit(
@@ -202,14 +201,14 @@ export function bootOrder({ members, group }) {
         );
       }
       const b = mBind(o.name);
-      if (!b || seen.has(b)) return;
+      if (!b || seen.has(b) || (o.esc && !deep)) return;
       seen.add(b);
       queue.push({ b, via: [...via, o.name], from });
     };
-    for (const o of occ) if (before(o) && nowIn(o)) visit(o, [], o.line);
+    for (const o of occ) if (before(o) && nowIn(o)) visit(o, [], o.line, false);
     while (queue.length) {
       const { b, via, from } = queue.shift();
-      for (const o of fnOcc(b)) if (!b.fn || nowIn(o, b.fn)) visit(o, via, from);
+      for (const o of fnOcc(b)) if (nowIn(o, b.fn)) visit(o, via, from, !b.fn);
     }
   }
 
@@ -240,24 +239,31 @@ export function bootOrder({ members, group }) {
     const wline = wait[0].line;
     const seen = new Set();
     const queue = [];
-    const visit = (o, via, from) => {
+    // made after boot's last await, and no hoisted function between: nothing made yet can run at a wait
+    const lateAt = (pos, hoisted) => !hoisted && !wait.some((a) => a.pos >= pos);
+    const visit = (o, via, from, at, hoisted) => {
       if (widened.has(o.name))
-        return reached.has(o.name) || addHit(
-          o.name,
-          `boot-order: ${o.name} may run while boot waits at line ${wline}, before the group is constructed at line ${siteLine}; named at line ${o.line}${via.length ? ` through ${via.join(' -> ')} from the statement at line ${from}` : ` in the statement at line ${from}`}`,
+        return (
+          reached.has(o.name) ||
+          addHit(
+            o.name,
+            `boot-order: ${o.name} may run while boot waits at line ${wline}, before the group is constructed at line ${siteLine}; named at line ${o.line}${via.length ? ` through ${via.join(' -> ')} from the statement at line ${from}` : ` in the statement at line ${from}`}`,
+            lateAt(at, hoisted),
+          )
         );
       const b = mBind(o.name);
-      if (!b || seen.has(b)) return;
-      seen.add(b);
-      queue.push({ b, via: [...via, o.name], from });
+      const hz = hoisted || b?.kind === 'function';
+      if (!b || seen.has(`${b.name}:${lateAt(at, hz)}`)) return;
+      seen.add(`${b.name}:${lateAt(at, hz)}`);
+      queue.push({ b, via: [...via, o.name], from, at, hoisted: hz });
     };
     for (const o of occ) {
       if (!before(o) || members[o.i].stmt.type === 'FunctionDeclaration') continue;
-      visit(o, [], members[o.i].stmt.loc.start.line);
+      visit(o, [], members[o.i].stmt.loc.start.line, o.pos, false);
     }
     while (queue.length) {
-      const { b, via, from } = queue.shift();
-      for (const o of fnOcc(b)) visit(o, via, from);
+      const { b, via, from, at, hoisted } = queue.shift();
+      for (const o of fnOcc(b)) visit(o, via, from, at, hoisted);
     }
   }
 
@@ -305,13 +311,19 @@ export function bootOrder({ members, group }) {
     };
   };
   const verdicts = new Map();
+  const lastWait = awaits.filter((a) => a.pos < siteStart).pop();
   const refuse = [],
     ruled = [];
-  for (const { name, text } of R) {
+  for (const { name, text, late } of R) {
     if (!verdicts.has(name)) verdicts.set(name, rule(name));
-    const v = verdicts.get(name);
+    let v = verdicts.get(name);
+    if (!v.ok && late)
+      v = {
+        ok: true,
+        why: `named only in code made after boot's last await before the group (line ${lastWait.line}), so none of it runs while boot waits`,
+      };
     if (v.ok) {
-      if (!ruled.some((r) => r.name === name)) ruled.push({ name, reason: v.why });
+      if (!ruled.some((r) => r.name === name && r.reason === v.why)) ruled.push({ name, reason: v.why });
     } else refuse.push(`${text} (boot-order rule: ${v.why})`);
   }
   return { refuse, ruled };

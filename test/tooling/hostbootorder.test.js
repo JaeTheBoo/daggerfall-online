@@ -79,6 +79,17 @@ const HOSTS = {
   return log;
 }
 `,
+  // the read sits in a callback inside an object, made after boot's last await: nothing made yet can run at a wait
+  lateCallback: `export async function host() {
+  const log = [];
+  await null;
+  const hooks = { go: () => grpNaval() };
+  const grpTag = 'n';
+  function grpNaval() { return 'naval' + grpTag; }
+  log.push(hooks.go());
+  return log;
+}
+`,
   // as ruleOk, but the arrow is declared before boot's await
   ruleAwait: `export async function host() {
   const log = [];
@@ -98,6 +109,7 @@ const GROUPS = {
   ruleHoisted: 'grpTag,grpNaval',
   wait: 'grpTag,grpNaval',
   ruleReach: 'grpTag,grpNaval',
+  lateCallback: 'grpTag,grpNaval',
   ruleAwait: 'grpTag,grpNaval',
 };
 
@@ -123,7 +135,7 @@ const REFUSED = [
   ['hoistedCaller', /boot-order: grpNaval is reached at boot from line 3 through caller, before the group is constructed at line 5/, /caller, which names grpNaval at line 4, is a hoisted function/],
   ['ruleHoisted', /boot-order: grpNaval may run while boot waits at line 4, before the group is constructed at line 6; named at line 5 through caller from the statement at line 3/, /caller, which names grpNaval at line 5, is a hoisted function/],
   ['wait', /boot-order: grpNaval may run while boot waits at line 4, before the group is constructed at line 5; named at line 3 in the statement at line 3/, /grpNaval is named at line 3 in a function no const or let binds/],
-  ['ruleReach', /boot-order: grpNaval is reached at boot from line 5 through caller, before the group is constructed at line 7/, /caller is named at line 5 at boot before the group is constructed at line 7/],
+  ['ruleReach', /boot-order: grpNaval is reached at boot from line 6 through relay -> caller, before the group is constructed at line 7/, /caller is named at line 5 at boot before the group is constructed at line 7/],
   ['ruleAwait', /boot-order: grpNaval may run while boot waits at line 4/, /caller \(line 3\) is declared before boot's await at line 4/],
 ];
 
@@ -144,7 +156,7 @@ for (const [id, text, why] of REFUSED) {
   });
 }
 
-test('HOST-SPLIT BOOT ORDER THE RULE: a name read only inside a late const arrow is accepted, with its reason, and the moved host answers as before (mutant: the rule refuses it, or accepts every refusal)', async () => {
+test('HOST-SPLIT BOOT ORDER THE RULE: accepts a name read only in a late const arrow with its reason, and the moved host behaves as before. Mutant: refuses it or accepts every refusal', async () => {
   const dir = setup('ruleOk');
   mkdirSync(join(dir, 'tools/mutants'), { recursive: true }); // a written move retargets records beside the cwd
   mkdirSync(join(dir, 'bible'));
@@ -164,7 +176,18 @@ test('HOST-SPLIT BOOT ORDER THE RULE: a name read only inside a late const arrow
   }
 });
 
-test('HOST-SPLIT BOOT ORDER --accept: a refusal named is taken and recorded, an unnamed one still refuses, a name no refusal bears is an error (mutant: --accept takes everything)', () => {
+test('HOST-SPLIT BOOT ORDER LATE CALLBACK: accepts a read in a callback created after boot\'s last await by position, with its reason (mutant ignores position)', () => {
+  const dir = setup('lateCallback');
+  try {
+    const r = move(dir, 'lateCallback');
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /ACCEPTED \(by the boot-order rule\):\n {4}grpNaval: named only in code made after boot's last await before the group \(line 3\)/);
+  } finally {
+    bye(dir);
+  }
+});
+
+test('HOST-SPLIT BOOT ORDER --accept: accepts and records named refusals, still refuses unnamed ones, and errors on unmatched names (mutant: --accept accepts everything)', () => {
   const dir = setup('plain');
   try {
     const ok = move(dir, 'plain', '--accept', 'grpEarly');
