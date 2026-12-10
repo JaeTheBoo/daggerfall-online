@@ -576,11 +576,15 @@ pixel (`actPlace.js` `actStreetPlaceOf`). A pixel outside the seated cell is ans
 **What the judge reads of a building** (`game-server/src/judgePlaces.js` `buildingOf`). A building in a town laid
 out from its classic blocks gives its type from its block, and the Order of the Raven's block is a guild hall. Its
 guild and quality are the town's draw (`talkTopics.js` `mergeNamedBuildings`), so they stay unread (`null`). A
-building in a town pack's layout gives the type of its block under the packs its key's tag names, and a building of a
-town the port made past the Bay (a capital, an Arena place, a country place) gives its made town's type
-(`game-server/src/judgeLaidPlaces.js`). Both are the game server's own room's type. A capital and an Arena place are
-found by the pixel their id names. A building the reader cannot read gives no type, and a rule reads that as its own
-rule says: the bank refuses it, most others take the page's word.
+building the reader cannot read gives no type, and a rule reads that as its own rule says: the bank refuses it, most
+others take the page's word.
+
+**A building a town pack lays out, or past the Bay** (`game-server/src/judgeLaidPlaces.js`). A building in a town
+pack's layout gives the type of its block under the packs its key's tag names. A building of a town the port made past
+the Bay (a capital, an Arena place, a country place) gives its made town's type, and a capital and an Arena place are
+found by the pixel their id names. Both are the game server's own room's type. Each is read with its packs set up for
+that read alone, so a thread types a building the same whatever it read before. A wrong type there would stock a shop
+as no shop: every shelf empty.
 
 **A journey** (`src/systems/travel/journeyAct.js`, `06-Systems/Travel-Options.md`) takes any seat: a place room, or the
 world cell the relay told. The judge prices it from that seat, never the page's pixel. Each thread reads the places and
