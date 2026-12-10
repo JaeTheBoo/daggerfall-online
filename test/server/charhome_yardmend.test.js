@@ -19,11 +19,15 @@ import { newWagonItem, isWagonItem } from '../../src/systems/wagon/wagonKinds.js
 import { mendPrice } from '../../src/systems/wagon/wagonUpkeep.js';
 import { mintCondition, setItemFields } from '../../src/systems/item/itemTemplates.js';
 import { weaponOfMaterial } from '../../src/combat/enemyEquipment.js';
+import { cellSeated } from '../../src/net/realm/actKinds.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
 const judgeCtx = skip ? null : await judgeSetup({ arena2: ARENA2 });
 const TOWN = 'town:m233992630';
+/** The road's cell Gothway Garrison's street stands in, where the world seats a page at its yard, and a cell past the Bay. */
+const GOTHWAY_STREET = 'world:11,10';
+const PAST_BAY_CELL = 'world:75,18';
 const settle = async () => {
   for (let n = 0; n < 40; n++) await new Promise((r) => setImmediate(r));
 };
@@ -118,8 +122,19 @@ test('a bot at the Wagon Yard is set back: a wagon mended with no act, a price u
   const P = await yardHome('on', { gold: 10 });
   assert.equal((await P.ask('wagonMend', { u: P.wagon.uid, g: P.price }))?.ok, false, 'too poor');
   assert.deepEqual((await P.pack({ ws: [[P.wagon.uid, whole]] })).ws, [[P.wagon.uid, 700]]);
-  // asked from a dungeon: no town seat, no act
+  // asked from a dungeon: no street seat, no act
   const D = await yardHome('on', { seat: 'dungeon:m233992630' });
   assert.equal((await D.ask('wagonMend', { u: D.wagon.uid, g: D.price }))?.ok, false, 'a dungeon has no yard');
   assert.equal(D.kept().goldPieces, 10_000);
+});
+
+test("the Wagon Yard's mend asked from a town's street, the road's cell the world seats it in, on the Bay and past it (mutants: the mend seated only in a town room)", { skip }, async () => {
+  assert.ok(cellSeated('wagonMend'), 'the page says its place before it asks');
+  for (const street of [GOTHWAY_STREET, PAST_BAY_CELL]) {
+    const S = await yardHome('on', { seat: street });
+    const r = await S.ask('wagonMend', { u: S.wagon.uid, g: S.price });
+    assert.equal(r?.ok, true, `${street}: ${JSON.stringify(r)}`);
+    assert.equal(S.kept().goldPieces, 10_000 - S.price, `${street}: the price came off the held gold`);
+    assert.equal((await S.pack({ ws: [[S.wagon.uid, S.wagon.maxCondition]] })).ws, undefined, `${street}: the paid mend`);
+  }
 });

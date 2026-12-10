@@ -335,8 +335,17 @@
   {
     "name": "YARD-6-a-dungeon-yard",
     "file": "src/net/realm/actKinds.js",
-    "old": "  wagonMend: 'town',",
+    "old": "  wagonMend: 'street',",
     "new": "  wagonMend: 'any',",
+    "tests": [
+      "test/server/charhome_yardmend.test.js"
+    ]
+  },
+  {
+    "name": "YARD-7-the-mend-seated-only-in-a-town-room",
+    "file": "src/net/realm/actKinds.js",
+    "old": "  wagonMend: 'street',",
+    "new": "  wagonMend: 'town',",
     "tests": [
       "test/server/charhome_yardmend.test.js"
     ]
