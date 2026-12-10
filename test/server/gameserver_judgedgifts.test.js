@@ -349,7 +349,7 @@ test('judged gifts and renown over a real socket: the judge’s gift reaches the
   t.after(() => gs.close());
   const CI = `r${'a'.repeat(20)}`;
   const nowS = Math.floor(Date.now() / 1000);
-  const tok = await mintToken({ s: 'acct-g', n: 'Gale', k: 'linked', rc: 1, ci: CI, lv: 3 }, keys.privateKey, { subtle, nowS });
+  const tok = await mintToken({ s: 'acct-g', n: 'Gale', k: 'linked', ad: 'gs', rc: 1, ci: CI, lv: 3 }, keys.privateKey, { subtle, nowS });
   const ws = new WebSocket(`ws://127.0.0.1:${gs.port}/play`);
   t.after(() => ws.terminate());
   await new Promise((resolve, reject) => ws.once('open', resolve).once('error', reject));

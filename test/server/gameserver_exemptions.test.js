@@ -274,7 +274,7 @@ test('exempt: a room with no walls is no room to stand in, and the client does n
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => null, log: () => {} });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // Past the Bay: a map id MAPS.BSA does not hold.
   const room = 'dungeon:m999999';
   const code = await new Promise((resolve) => {
@@ -322,7 +322,7 @@ test('exempt: a buff past the stats the server runs on goes as unmodelled moveme
   const { privateKey, publicKey } = await keys();
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => ({ collider: room() }), seatOf: async () => ({ record: { speed: 60, running: 30, swimming: 30 }, hidden: null }), log: () => {} });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const welcome = await new Promise((resolve) => {
     const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
     ws.on('open', () => ws.send(JSON.stringify({ t: 'hello', tok, room: 'dungeon:m1', stats: { speed: 200, running: 30, swimming: 30 } })));

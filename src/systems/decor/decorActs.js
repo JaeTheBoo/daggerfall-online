@@ -6,7 +6,7 @@
 // gives back more than was paid for it.
 import { decorGoldMove, decorRefund, DECOR_STATIONS } from '../../net/decorLaw.js';
 import { DECOR_PAID_MOST, DECOR_PAID_ROWS_MOST } from '../../net/realm/saveOwners.js';
-import { accountOfSave, REALM_EMPIRE_ACCOUNT } from '../../net/realm/realmGoldLaw.js';
+import { accountOfSave, bankGoldOf, REALM_EMPIRE_ACCOUNT } from '../../net/realm/realmGoldLaw.js';
 import { totalGoldAmount, payUndoable, addGold } from '../court.js';
 import { t } from '../textManager.js';
 
@@ -45,8 +45,7 @@ export const DECOR_RULES = Object.freeze({
     const rows = Object.keys(paid).length + (Object.hasOwn(paid, a.w) ? 0 : 1);
     if (gold <= 0 || held > DECOR_PAID_MOST || (units > 0 && rows > DECOR_PAID_ROWS_MOST)) return refused();
     const account = accountOfSave(entity, REALM_EMPIRE_ACCOUNT);
-    if (totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0) < gold)
-      return no(t('decor.tool.short', 'Not enough gold.'));
+    if (totalGoldAmount(entity) + bankGoldOf(account) < gold) return no(t('decor.tool.short', 'Not enough gold.'));
     payUndoable(entity, gold, account);
     if (units > 0) entity.sceneDecorPaid = { ...paid, [a.w]: held };
     return DONE;

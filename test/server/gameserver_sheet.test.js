@@ -69,7 +69,7 @@ async function keys() {
   return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
 }
 
-const tokenOf = (privateKey, extra = {}) => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...extra }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+const tokenOf = (privateKey, extra = {}) => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...extra }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
 
 /**
  * A socket that sends `hello` once open: every frame it gets, its welcome and its close. A busy machine can open the
@@ -112,7 +112,7 @@ async function stood(save, judged = null) {
   const who = await S.seated('Aldric');
   layRecord(S.env, who.character, save);
   if (judged) S.env.DB._raw.prepare('UPDATE realm_characters SET level_seen = ?, arms_top = ?, arms_bow = 0 WHERE id = ?').run(judged.level, judged.arms, who.character);
-  const tok = (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+  const tok = (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.gsToken;
   const fetch = (url, init) => worker.fetch(new Request(url, init), S.env);
   return { S, who, tok, fetch, publicKey: await importPublicKeyB64(S.env.IDENTITY_PUBLIC_KEY, { subtle }) };
 }

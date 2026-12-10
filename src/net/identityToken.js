@@ -162,8 +162,8 @@ export const MAX_TTL_S = 300;
 export const SKEW_S = 30;
 /**
  * The doors a token is minted for, its `ad` claim: a relay room, a character's home, the game server. A door refuses a
- * token minted for another, so a token that leaks from one opens none of the others. A token with no `ad` comes from
- * a page that asks for none, and every door admits it.
+ * token minted for another, so a token that leaks from one opens none of the others. Every mint names a door, and a
+ * token with no `ad` opens none: one that did would open every door, so a leaked one would take over a character.
  */
 export const TOKEN_AUDIENCES = Object.freeze(['room', 'home', 'gs']);
 
@@ -835,10 +835,10 @@ export async function verifyToken(token, publicKey, { subtle, nowS, maxTtlS = MA
 }
 
 /**
- * Whether a token's claims may open the door `aud` names: one minted for that door, or for none. Null asks nothing.
+ * Whether a token's claims may open the door `aud` names: only one minted for that door. Null asks nothing.
  * @param {{ ad?: string }} claims @param {string|null} aud
  */
-export const audienceOk = (claims, aud) => aud == null || claims.ad === undefined || claims.ad === aud;
+export const audienceOk = (claims, aud) => aud == null || claims.ad === aud;
 
 /** The verifier's whole ladder, shared by an identity and an order so
  *  the two cannot come to check a signature differently. `valid` is

@@ -224,7 +224,7 @@ test('room memory: a keep older than the one the memory read is not taken over i
 /** The class foes' levels and each pile's generation a seat whose token carries `claims` is told, on a worker. */
 async function visit(gs, privateKey, claims) {
   const { subtle } = globalThis.crypto;
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...claims }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...claims }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   const frames = [];
   const opened = new Promise((resolve, reject) => {

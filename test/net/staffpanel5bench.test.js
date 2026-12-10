@@ -18,7 +18,7 @@ const fol = (ws, k) => ws.sent.filter((m) => m.t === 'fol' && (!k || m.k === k))
 /** A spectator's hello: its token says `hd` 1 and the account it follows (`fo`), as server-account/src/staffFollow.js mints it. */
 async function spectator(r, id, fo, extra = {}) {
   const kp = await r.signer();
-  const tok = await mintToken({ s: `hd-${id}`, n: 'Spectator', k: 'guest', hd: 1, fo }, kp.privateKey, { subtle, nowS: Math.floor(r.now() / 1000) - 1 });
+  const tok = await mintToken({ s: `hd-${id}`, n: 'Spectator', k: 'guest', hd: 1, fo, ad: 'room' }, kp.privateKey, { subtle, nowS: Math.floor(r.now() / 1000) - 1 });
   const ws = r.connect();
   await r.hello(ws, id, extra.pose ?? null, { name: 'Spectator', tok, ...extra });
   return ws;
