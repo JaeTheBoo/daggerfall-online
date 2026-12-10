@@ -41,6 +41,11 @@ test('SEAT1c THE PLAN: the claim threshold and the fee, paid in key order from o
   assert.deepEqual(p.claims.map((c) => c.key), [1], 'one purse, in key order: the first seat takes the Drakes');
   p = turningPlan({ week: 5, seats: [unheld(1, [g('a', 29000)], 'crown')], treasuries: new Map([['a', 999999]]) });
   assert.deepEqual(p.claims, [], `a crown asks ${CLAIM_THRESHOLD.crown}`);
+  assert.deepEqual([CLAIM_FEE.palace, CLAIM_FEE.crown], [8000, 30000], 'the fees: a palace 8,000, a crown 30,000');
+  p = turningPlan({ week: 5, seats: [unheld(1, [g('a', 30000)], 'crown')], treasuries: new Map([['a', 30000]]) });
+  assert.deepEqual(p.claims, [{ key: 1, guild: 'a', fee: 30000, total: 30000 }], 'a crown claimed for its fee');
+  p = turningPlan({ week: 5, seats: [unheld(1, [g('a', 30000)], 'crown')], treasuries: new Map([['a', 29999]]) });
+  assert.deepEqual(p.claims, [], 'a silver short of the crown\'s fee: no claim');
   // the Legacy: 10% of each guild's week, and it counts toward the next claim
   p = turningPlan({ week: 5, seats: [unheld(1, [g('a', 5600)])], treasuries: new Map() });
   assert.deepEqual(p.legacy, [{ key: 1, guild: 'a', amount: 560 }]);

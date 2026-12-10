@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { standService, T0 } from '../accountDb.mjs';
 import {
-  seatReportText, seatWeekOf, seatWeekStartMs, SEAT_MEMBER_WAIT_S, siegeStartMs, CLAIM_FEE, STANDING_START, chronicleLine,
+  seatReportText, seatWeekOf, seatWeekStartMs, SEAT_MEMBER_WAIT_S, siegeStartMs, CLAIM_FEE, SEAT_UPKEEP, STANDING_START, chronicleLine,
   siegeAftermath, GATE_WEEK_RECEIPTS, RENOWN_WEEK_XP, SIEGE_WHY, SIGN_WHY, turningPlan,
 } from '../../src/net/townSeatLaw.js';
 import { MARKS_MAX, utcDay } from '../../src/net/marksLaw.js';
@@ -269,7 +269,7 @@ test('AUDIT-SEATS S3: A BATTLE NO RESULT REACHED BY ITS TURNING IS VOID - its Se
   assert.deepEqual(home, [{ dst_kind: 'guild', dst_id: sh.gid, amount: 200 }, { dst_kind: 'guild', dst_id: sh.gid, amount: 300 }]);
   assert.equal(s.raw.prepare("SELECT COUNT(*) AS n FROM marks_ledger WHERE kind = 'sellsword-fee'").get().n, 0);
   assert.equal(s.marks(sword), 0);
-  assert.equal(s.purse(sh.gid), shPurse + 500 - 2500, 'the escrow home, the week\'s upkeep paid');
+  assert.equal(s.purse(sh.gid), shPurse + 500 - SEAT_UPKEEP.palace, 'the escrow home, the week\'s upkeep paid');
   assert.deepEqual(s.raw.prepare('SELECT state FROM town_seat_hires WHERE account IN (?, ?) ORDER BY fee').all(idle.id, sword.id).map((h) => h.state), ['withdrawn', 'withdrawn']);
   // a receipt that comes after the Turning: refused whole
   s.setNow(AFTER(W + 1) + 60);

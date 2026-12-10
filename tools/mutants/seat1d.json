@@ -2,8 +2,8 @@
   {
     "name": "SEAT1d-law-palace-upkeep",
     "file": "src/net/townSeatLaw.js",
-    "old": "export const SEAT_UPKEEP = Object.freeze({ palace: 2500, crown: 15000 });",
-    "new": "export const SEAT_UPKEEP = Object.freeze({ palace: 2000, crown: 15000 });",
+    "old": "export const SEAT_UPKEEP = Object.freeze({ palace: 1500, crown: 4000 });",
+    "new": "export const SEAT_UPKEEP = Object.freeze({ palace: 1000, crown: 4000 });",
     "tests": [
       "test/systems/seat1d_client.test.js",
       "test/net/seat1d_service.test.js"
@@ -12,8 +12,8 @@
   {
     "name": "SEAT1d-law-crown-upkeep",
     "file": "src/net/townSeatLaw.js",
-    "old": "export const SEAT_UPKEEP = Object.freeze({ palace: 2500, crown: 15000 });",
-    "new": "export const SEAT_UPKEEP = Object.freeze({ palace: 2500, crown: 10000 });",
+    "old": "export const SEAT_UPKEEP = Object.freeze({ palace: 1500, crown: 4000 });",
+    "new": "export const SEAT_UPKEEP = Object.freeze({ palace: 1500, crown: 3000 });",
     "tests": [
       "test/systems/seat1d_client.test.js"
     ]
