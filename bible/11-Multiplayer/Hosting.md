@@ -71,6 +71,11 @@ between trials (`relay-hold.sh`), and the others wait with it. `RELAY_FORCE=1`, 
 by hand, restarts the relay at once and voids each breach opened before it. `RESTART=all` restarts every service. A
 count or mode the box runs with stays unless the caller names another.
 
+**Players told.** Before it restarts the relay, the game server or the account service, the stack tells every player
+what is being updated, through the relay's restart door (`Server-Update-Notice.md`). When anyone is on it waits
+`RESTART_TELL_S` seconds (60 by default), so each page can save. Once every service answers again, it tells them the
+update is done. `RESTART_TELL_S=0` tells nobody. A relay that does not answer tells nobody, and the deploy goes on.
+
 **Hand-run operations.** Four workflows run by hand read or change live's account database: `account-recovery`,
 `guild-grant`, `server-post` and `sd-clears`. Each step goes through the box's operation door (`operation-door.sh`
 makes it; the key is `LIVE_OPERATION_SSH_KEY`). The workflow sends the step's name and its inputs as `NAME=value`

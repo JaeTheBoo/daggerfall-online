@@ -445,18 +445,23 @@ test('the stack keeps the counts and modes the box runs with unless the caller n
   assert.ok(stack.includes('[[ "${!name}" =~ ^[1-9][0-9]{0,4}$ ]] || { echo "$name is a whole number, not ${!name}"; exit 1; }'));
 });
 
-/** The stack's choice of what restarts, run on a made-up box. */
-function chooseRestarts(box, { running, recorded, inactive = '', settingsMoved = '', restart = 'changed', relayForce = '', vaultAt = '' }) {
+/** The vault's key on a made-up box: the relay's restart door asks it. */
+const BOX_VAULT_KEY = 'v'.repeat(64);
+/** A stand-in for curl that records its arguments and what it read on stdin, and answers `$HEARD`. */
+const CURL_STAND_IN = 'curl() { local said; said=$(cat); echo "curl $*" >> "$CALLS"; echo "stdin $said" >> "$CALLS"; printf \'%s\' "$HEARD"; }\nsleep() { echo "sleep $*" >> "$CALLS"; }\n';
+
+/** The stack's choice of what restarts, run on a made-up box. `heard` is what the relay's restart door answers. */
+function chooseRestarts(box, { running, recorded, inactive = '', settingsMoved = '', restart = 'changed', relayForce = '', vaultAt = '', tellS = 60, heard = '' }) {
   const start = stack.indexOf('echo "== what restarts"');
   const endLine = 'if restarting relay; then systemctl restart $REALM_UNIT-relay.target; fi';
   const choice = stack.slice(start, stack.indexOf(endLine) + endLine.length);
   for (const folder of ['realm/running', 'realm/secrets', 'app/infra/realm']) mkdirSync(`${box}/${folder}`, { recursive: true });
   for (const [service, fingerprint] of Object.entries(recorded)) writeFileSync(`${box}/realm/running/${service}`, `${fingerprint}\n`);
-  writeFileSync(`${box}/realm/secrets/relay.env`, 'CHAR_HOME=on\nEG_VOID_BEFORE=1\n');
+  writeFileSync(`${box}/realm/secrets/relay.env`, `CHAR_HOME=on\nEG_VOID_BEFORE=1\nVAULT_KEY=${BOX_VAULT_KEY}\n`);
   writeFileSync(`${box}/app/infra/realm/relay-hold.sh`, 'echo hold >> "$CALLS"\n');
   const standIns = `
 set -euo pipefail
-APP=${box}/app REALM_DIR=${box}/realm REALM_UNIT=dfo-live RELAY_PROCS=2 VAULT_AT='${vaultAt}' RESTART=${restart} RELAY_FORCE='${relayForce}'
+APP=${box}/app REALM_DIR=${box}/realm REALM_UNIT=dfo-live RELAY_PROCS=2 VAULT_AT='${vaultAt}' RESTART=${restart} RELAY_FORCE='${relayForce}' RESTART_TELL_S=${tellS}
 sudo() { while [ "\${1:-}" = -u ] || [ "\${1:-}" = dfo ] || [ "\${1:-}" = -H ]; do shift; done; case "$*" in *runningCode.mjs*) printf '%s\\n' "$RUNNING" ;; *) "$@" ;; esac; }
 install() { :; }
 systemctl() {
@@ -465,11 +470,11 @@ systemctl() {
     *) echo "systemctl $*" >> "$CALLS" ;;
   esac
 }
-declare -A SETTINGS_BEFORE=([relay]=same [accounts]=same [gs]=same)
+${CURL_STAND_IN}declare -A SETTINGS_BEFORE=([relay]=same [accounts]=same [gs]=same)
 settings_print() { case " $SETTINGS_MOVED " in *" $1 "*) echo moved ;; *) echo same ;; esac; }
 `;
   const runningLines = Object.entries(runningNow(running)).map(([service, fingerprint]) => `${service} ${fingerprint}`).join('\n');
-  const result = runBash(standIns + choice, { RUNNING: runningLines, INACTIVE: inactive, SETTINGS_MOVED: settingsMoved }, box);
+  const result = runBash(standIns + choice, { RUNNING: runningLines, INACTIVE: inactive, SETTINGS_MOVED: settingsMoved, HEARD: heard }, box);
   return { ...result, relayEnv: readFileSync(`${box}/realm/secrets/relay.env`, 'utf8') };
 }
 const runningNow = (running) => ({ relay: 'r1', accounts: 'a1', gs: 'g1', ...running });
@@ -507,6 +512,58 @@ test('the stack restarts a service only when its code or start settings moved, i
   onMadeUpBox((box) => {
     const down = chooseRestarts(box, { recorded: same, running: { relay: 'r2' }, inactive: 'dfo-live-relay@0.service dfo-live-relay@1.service' });
     assert.ok(!down.calls.includes('hold'), 'a relay that serves no one is not held');
+  });
+});
+
+test('the stack tells players what is being updated before it restarts it, after the hold, and waits when anyone is on; the vault\'s key goes on stdin, never on a command line', { skip: bashMissing }, () => {
+  const same = { relay: 'r1', accounts: 'a1', gs: 'g1' };
+  const onLine = '{"ok":true,"n":3}';
+  /** The door's asks, the waits, the hold and the restarts, in order, each ask as its body. */
+  const steps = (result) => result.calls.flatMap((call) => {
+    if (call.startsWith('curl ')) return [`ask ${/--data-binary (\S+) http:\/\/127\.0\.0\.1:8400\/v1\/restart$/.exec(call)?.[1]}`];
+    if (call.startsWith('sleep ') || call === 'hold') return [call];
+    return / restart /.test(call) ? [call.split(' ').pop()] : [];
+  });
+  onMadeUpBox((box) => {
+    const gs = chooseRestarts(box, { recorded: same, running: { gs: 'g2' }, heard: onLine });
+    assert.equal(gs.status, 0, gs.out);
+    assert.deepEqual(steps(gs), ['ask {"s":60,"w":"server"}', 'sleep 60', 'dfo-live-gs'], 'told, a minute, then the restart');
+    assert.deepEqual(gs.calls.filter((call) => call.startsWith('stdin ')), [`stdin x-dfo-vault-key: ${BOX_VAULT_KEY}`]);
+    assert.ok(!gs.calls.some((call) => call.startsWith('curl ') && call.includes(BOX_VAULT_KEY)), 'the key is never an argument');
+  });
+  onMadeUpBox((box) => assert.deepEqual(steps(chooseRestarts(box, { recorded: same, running: { relay: 'r2' }, heard: onLine })), ['hold', 'ask {"s":60,"w":"relay"}', 'sleep 60', 'dfo-live-relay.target'], 'the hold first, so the minute is the restart\'s'));
+  onMadeUpBox((box) => assert.deepEqual(steps(chooseRestarts(box, { recorded: same, restart: 'all', heard: onLine, tellS: 30 })), ['hold', 'ask {"s":30,"w":"both"}', 'sleep 30', 'dfo-live-accounts', 'dfo-live-gs', 'dfo-live-relay.target']));
+  onMadeUpBox((box) => assert.deepEqual(steps(chooseRestarts(box, { recorded: same, settingsMoved: 'accounts', heard: onLine })), ['ask {"s":60,"w":"server"}', 'sleep 60', 'dfo-live-accounts'], 'the account service is the Server'));
+  onMadeUpBox((box) => assert.deepEqual(steps(chooseRestarts(box, { recorded: same, running: { gs: 'g2' }, heard: '{"ok":true,"n":0}' })), ['ask {"s":60,"w":"server"}', 'dfo-live-gs'], 'nobody on: no wait'));
+  onMadeUpBox((box) => {
+    const silent = chooseRestarts(box, { recorded: same, running: { gs: 'g2' } });
+    assert.deepEqual(steps(silent), ['ask {"s":60,"w":"server"}', 'dfo-live-gs'], 'a relay that does not answer holds nothing up');
+    assert.match(silent.out, /the relay said: nothing/);
+  });
+  onMadeUpBox((box) => assert.deepEqual(steps(chooseRestarts(box, { recorded: same, running: { gs: 'g2' }, heard: onLine, tellS: 0 })), ['dfo-live-gs'], 'RESTART_TELL_S=0 tells nobody'));
+  onMadeUpBox((box) => assert.deepEqual(steps(chooseRestarts(box, { recorded: same, heard: onLine })), [], 'nothing restarts: nobody is told'));
+});
+
+test('the stack tells the players it told ahead that the update is done, once every service answers, and refuses a lead out of the door\'s range', { skip: bashMissing }, () => {
+  const helpers = /\ntell_players\(\) \{[\s\S]*?\n\}\n/.exec(stack)?.[0] + /\ntold_count\(\) \{[\s\S]*?\n\}\n/.exec(stack)?.[0];
+  const doneStart = stack.indexOf('# Every service answers, so the players told of the restart hear that it is done.');
+  const done = stack.slice(doneStart, stack.indexOf('\nfi\n', doneStart) + '\nfi\n'.length);
+  assert.ok(doneStart > stack.indexOf('== FAILED: the account service answered'), 'said after every service answers, never on a failed run');
+  onMadeUpBox((box) => {
+    mkdirSync(`${box}/realm/secrets`, { recursive: true });
+    writeFileSync(`${box}/realm/secrets/relay.env`, `VAULT_KEY=${BOX_VAULT_KEY}\n`);
+    const doneWith = (told) => runBash(`set -euo pipefail\nREALM_DIR=${box}/realm RESTART_WHAT=relay PLAYERS_TOLD=${told}\n${CURL_STAND_IN}${helpers}${done}`, { HEARD: '{"ok":true,"n":2}' }, box);
+    const said = doneWith(3);
+    assert.equal(said.status, 0, said.out);
+    assert.deepEqual(said.calls.filter((call) => call.startsWith('curl ')).map((call) => /--data-binary (\S+) /.exec(call)?.[1]), ['{"done":true,"w":"relay"}']);
+    assert.deepEqual(doneWith(0).calls, [], 'no player was told ahead: nothing to say done');
+  });
+  const lead = /\ncase "\$RESTART_TELL_S" in .*esac\n/.exec(stack)?.[0];
+  assert.ok(lead, 'the stack checks RESTART_TELL_S');
+  onMadeUpBox((box) => {
+    for (const [value, ok] of [['0', true], ['5', true], ['60', true], ['900', true], ['4', false], ['901', false], ['060', false], ['1m', false], ['', false]]) {
+      assert.equal(runBash(`RESTART_TELL_S='${value}'${lead}`, {}, box).status === 0, ok, `RESTART_TELL_S=${value}`);
+    }
   });
 });
 
