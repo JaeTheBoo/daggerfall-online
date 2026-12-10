@@ -19,7 +19,9 @@ meet it directly: it is what keeps a change from reaching them broken.
   `.github/workflows/test-times.yml` merges them (`tools/testTimes.mjs --merge`) and saves them in the Actions cache.
   The next run's `times` job finds the newest key, and the plan and every shard restore that one key, so all split alike.
   With none saved the committed `tools/testTimes.json` is used. `npm run test:times` retakes it by hand on a quiet
-  machine. Stale times only balance shards worse; they never leave a file out.
+  machine. Stale times only balance shards worse; they never leave a file out. When the artifact storage is full, a
+  shard cannot keep its record. If no shard kept one, the merge warns and the times stay as they were. The save job
+  stays green.
 - **CI's verify.** `.github/workflows/verify.yml` is the one check, as parallel jobs: lint and types, the suite in
   shards, the Elite Breach course sweep (`.github/workflows/eg-sweep.yml`), and the build. Its `plan` job says how
   many shards run and whether the sweep runs. Every job restores `node_modules` from a cache keyed by
