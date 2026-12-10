@@ -2970,6 +2970,7 @@
 !/tools/horizonTreesProbe.mjs
 !/tools/horse3dProbe.mjs
 !/tools/horseSfx.mjs
+!/tools/hostBootOrder.mjs
 !/tools/hostMove.mjs
 !/tools/hostScope.mjs
 !/tools/hotWritesBench.mjs

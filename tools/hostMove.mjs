@@ -25,6 +25,11 @@
 //   - the names the group declares that the rest of the host uses are returned, and the host destructures them where
 //     the group stood. One the host uses ABOVE the group is reported - read it; a function declaration was hoisted.
 //
+//   - After a move, the group's names exist only from the group's position, not from the top of the host. Earlier
+//     code (at boot, or while the host waits at an await) referencing a function declaration would read it before
+//     it is set. The move is refused unless the boot-order rule in tools/hostBootOrder.mjs proves it safe.
+//     Passing `--accept <names>` accepts a refusal by name and prints it as accepted. A refused move writes nothing.
+//
 // What it cannot see, it refuses; what it moved it prints. Read the diff.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, relative, basename, join, resolve } from 'node:path';
@@ -32,6 +37,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'acorn';
 import { isMain } from './lib/isMain.mjs';
 import { parseModule, findHostFunction, scopeOf } from './hostScope.mjs';
+import { bootOrder, refusedName } from './hostBootOrder.mjs';
 
 /** The names a pattern binds. */
 function bound(p, out = []) {
@@ -212,7 +218,7 @@ function hostRefs(roots, own) {
 }
 
 /** The plan for moving `names` out of `hostFile`'s host function into `toFile` as `createName`. */
-export function planMove({ hostFile, fn, names, toFile, ctor, handle = 'host' }) {
+export function planMove({ hostFile, fn, names, toFile, ctor, handle = 'host', accept = [] }) {
   const src = readFileSync(hostFile, 'utf8');
   // parseModule's options, with the comments kept - the doc block above the group moves with it
   const comments = [];
@@ -374,6 +380,19 @@ export function planMove({ hostFile, fn, names, toFile, ctor, handle = 'host' })
   for (const m of members)
     if (!group.includes(m)) for (const n of m.wrote) if (own.has(n)) refuse.push(`${n} is assigned outside the group`);
 
+  // when the group's names come to exist: a move must not let code before the construction read one
+  const accepted = [];
+  if (!group.some((m, k) => k && m.i !== group[k - 1].i + 1)) {
+    const bo = bootOrder({ members, group });
+    for (const r of bo.ruled) accepted.push({ by: 'the boot-order rule', text: `${r.name}: ${r.reason}` });
+    for (const r of bo.refuse) {
+      if (accept.includes(refusedName(r))) accepted.push({ by: '--accept', text: r });
+      else refuse.push(r);
+    }
+    for (const n of accept)
+      if (!bo.refuse.some((r) => refusedName(r) === n)) refuse.push(`--accept ${n}: no boot-order refusal names it`);
+  }
+
   // the text: the group's span, with its doc comment above
   let start = first.stmt.start;
   const lineStart = (pos) => src.lastIndexOf('\n', pos - 1) + 1;
@@ -410,6 +429,7 @@ export function planMove({ hostFile, fn, names, toFile, ctor, handle = 'host' })
     hostFile,
     toFile,
     ctor,
+    accepted,
   };
 }
 
@@ -729,7 +749,7 @@ function main(args) {
     ctor = opt('--name');
   if (!hostFile || !names || !toFile || !ctor) {
     console.error(
-      'usage: node tools/hostMove.mjs <host> --group a,b --to src/scenes/x.js --name createX [--fn host] [--handle host] [--write]',
+      'usage: node tools/hostMove.mjs <host> --group a,b --to src/scenes/x.js --name createX [--fn host] [--handle host] [--accept a,b] [--write]',
     );
     process.exit(2);
   }
@@ -741,7 +761,11 @@ function main(args) {
     console.error(`${toFile} is not beside ${hostFile} - a host's modules stand in its own folder`);
     process.exit(1);
   }
-  const p = planMove({ hostFile, fn: opt('--fn'), names, toFile, ctor, handle: opt('--handle') ?? 'host' });
+  const accept = (opt('--accept') ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const p = planMove({ hostFile, fn: opt('--fn'), names, toFile, ctor, handle: opt('--handle') ?? 'host', accept });
   if (p.refuse.length) {
     console.error(`REFUSED:\n  ${p.refuse.join('\n  ')}`);
     process.exit(1);
@@ -766,6 +790,10 @@ function main(args) {
     `  imports  (${p.mod.size}): ${r.importLines.length} lines; the host drops ${dropped.length} it no longer reads${dropped.length ? `: ${dropped.join(', ')}` : ''}`,
   );
   console.log(`  returns  : ${[...p.exported].sort().join(', ') || '-'}`);
+  for (const by of ['the boot-order rule', '--accept']) {
+    const list = p.accepted.filter((a) => a.by === by);
+    if (list.length) console.log(`  ACCEPTED (by ${by}):\n    ${list.map((a) => a.text).join('\n    ')}`);
+  }
   if (p.above.length) console.log(`  READ THESE - used above the group: ${p.above.join('; ')}`);
   console.log(`  host ${lines(p.src)} -> ${lines(hostText)} lines; module ${lines(r.moduleText)} lines`);
   if (args.includes('--write')) {
