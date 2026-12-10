@@ -112,14 +112,18 @@ export function madeTownRoom(key) {
 /** The town past the Bay map id `id` names, as its page stands it under the packs of layout tag `tag`, or null.
  *  @param {any} files @param {number} id */
 export function madeTown(files, id, tag = 0) {
-  return underPacks(packsOf(tag), () => {
+  return underPacks(layoutPacksOfTag(tag), () => {
     const at = townPlaces(files, tag);
     return at ? townOf(at, id >>> 0) : null;
   });
 }
 
-/** The town packs a building key's layout tag names. @param {number} tag */
-const packsOf = (tag) => LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i));
+/**
+ * The town packs a building key's layout tag names (interiorShared.js layoutRoomKey mints the tag).
+ * @param {number} tag the key's bits above its 24 building bits
+ * @returns {string[]} the packs' vendor names, in LAYOUT_ROOM_MODS order
+ */
+export const layoutPacksOfTag = (tag) => LAYOUT_ROOM_MODS.filter((_, index) => tag & (1 << index));
 
 /** Runs `read` with the world-data door serving exactly the town packs `vendors`, as a page whose key carries their
  *  tag laid the town out (interiors.js pinned). @template T @param {string[]} vendors @param {() => T} read */
@@ -143,7 +147,7 @@ export function madeBuilding(files, roomKey) {
   const raw = m ? Number(m[2]) : NaN;
   const tag = Math.floor(raw / TAG_UNIT);
   if (!m || tag >= 1 << LAYOUT_ROOM_MODS.length) return null;
-  const vendors = packsOf(tag);
+  const vendors = layoutPacksOfTag(tag);
   if (vendors.length) openTownPacks(files);
   return underPacks(vendors, () => {
     const at = townPlaces(files, tag);
