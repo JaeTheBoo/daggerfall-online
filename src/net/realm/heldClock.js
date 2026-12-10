@@ -2,9 +2,9 @@
 // The held clock: game minutes the server vouches for, because only the home moves them. It runs while the home holds
 // the character with a live socket (and the short wait for a reconnect), at the realm's pace, and each night the home
 // accepts adds a night's sleep. A gate that reads it opens on time no page can claim. It rides the save as `held`: the
-// marks of the last night, raise and training, each producer's last sequence (`at`), the last change numbered (`tn`),
+// marks of the last night and training, each producer's last sequence (`at`), the last change numbered (`tn`),
 // the changes told and not yet held (`tl`, homeChange.js), the motion pace (`pr`, practicePace.js), the sessions judged
-// (`ts`), which seed each roll, a refused raise's uses (`ro`), passed on first, the money acts kept by id (`ma`), each
+// (`ts`), which seed each roll, the uses a raise still owes (`ro`), passed on first, the money acts kept by id (`ma`), each
 // run once, the crossing (`dx`), the fleet carried in (`fx`), station fees (`sv`), the last journey (`jv`), the claim, piece, leap, quest, proof, law and spoils books.
 import { handPlacesOf } from './handPlace.js';
 import { toldOf } from './homeChange.js';
@@ -29,8 +29,6 @@ const SECONDS_PER_MINUTE = 60 / HELD_MINUTES_PER_REAL_MINUTE;
 export const HELD_NIGHT_MINUTES = 480;
 /** Live seconds between two nights the home accepts: the rest arc's ten real minutes of play. */
 export const HELD_NIGHT_SECONDS = 600;
-/** A raise needs more than this many held minutes since the last one (advancement.js SKILL_RAISE_CHECK_INTERVAL). */
-export const HELD_RAISE_MINUTES = 360;
 /** Training needs this many held minutes since the last session (guildServiceActions.js TRAINING_COOLDOWN_MINUTES). */
 export const HELD_TRAIN_MINUTES = 720;
 /** What a training session spends after its mark: three hours (guildServiceActions.js TRAINING_HOURS). */
@@ -105,10 +103,10 @@ const journeyKeptOf = (v) => {
 };
 
 /**
- * The held clock: `minutes` held, `seconds` held live, and marks null until first set (`raise` and `train` read
- * `minutes`, `night` reads `seconds`). `at`, `tn`, `tl`: the home's sequences; `pr` the pace; `ts` the sessions; `ro`
- * a refused raise's uses; `ma` money acts; `dx` a crossing; `fx` fleet carried; `jv` last journey; `lo` last loiter.
- * @typedef {{ minutes: number, seconds: number, raise: number | null, train: number | null, night: number | null, lo?: number,
+ * The held clock: `minutes` held, `seconds` held live, and marks null until first set (`train` reads `minutes`,
+ * `night` reads `seconds`). `at`, `tn`, `tl`: the home's sequences; `pr` the pace; `ts` the sessions; `ro` the uses a
+ * raise still owes; `ma` money acts; `dx` a crossing; `fx` fleet carried; `jv` last journey; `lo` last loiter.
+ * @typedef {{ minutes: number, seconds: number, train: number | null, night: number | null, lo?: number,
  *   at?: Record<string, number>, tn?: number, tl?: any[], pr?: import('./practicePace.js').Practice, ts?: number,
  *   ro?: number[], ma?: { i: string, c?: any }[], dx?: 1, fx?: 1, sv?: StationKept[], jv?: JourneyKept, cb?: import('./claimBook.js').ClaimBook, cm?: ClaimsBoot }} Held
  */
@@ -120,22 +118,21 @@ const mark = (/** @type {unknown} */ v, /** @type {number} */ most) =>
 /** The raids a clock keeps the regard given of: the town cell tells a cleanse once, and a tell heard again gives none. */
 export const RAIDS_HELD = 16;
 /** A clock at its start: none held, no marks. @returns {Held} */
-export const newHeld = () => ({ minutes: 0, seconds: 0, raise: null, train: null, night: null });
+export const newHeld = () => ({ minutes: 0, seconds: 0, train: null, night: null });
 
 /** `v` as a held clock, a fresh copy, or null when it is none. @param {unknown} v @returns {Held | null} */
 export function heldOf(v) {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
   const o = /** @type {Record<string, unknown>} */ (v);
   const { minutes, seconds } = o;
-  const [raise, train, night] = [o.raise ?? null, o.train ?? null, o.night ?? null];
+  const [train, night] = [o.train ?? null, o.night ?? null];
   if (!count(minutes) || !count(seconds)) return null;
   const m = /** @type {number} */ (minutes);
   const s = /** @type {number} */ (seconds);
-  if (!mark(raise, m) || !mark(train, m) || !mark(night, s)) return null;
+  if (!mark(train, m) || !mark(night, s)) return null;
   return {
     minutes: m,
     seconds: s,
-    raise: /** @type {number | null} */ (raise),
     train: /** @type {number | null} */ (train),
     night: /** @type {number | null} */ (night),
     ...(count(o.lo) && /** @type {number} */ (o.lo) <= s ? { lo: /** @type {number} */ (o.lo) } : {}),
@@ -258,8 +255,8 @@ export const loiterFrameOk = (m) =>
  *  loiter takes that long to play, so a page that plays one is never refused. @param {Held} held @param {number} hours */
 export const loiterHeldOpen = (held, hours) =>
   held.lo == null || held.seconds - held.lo >= Math.max(0, Math.floor(hours * HELD_LOITER_SECONDS_PER_HOUR) - 1);
-/** `held` after a loiter of `hours` the home took: the hours pass, so a raise's wait and a training session's count
- *  them, as DFU's own clock does. The night's wait is live time, which no loiter moves.
+/** `held` after a loiter of `hours` the home took: the hours pass, so a training session's wait counts them, as DFU's
+ *  own clock does. The night's wait is live time, which no loiter moves.
  *  @param {Held} held @param {number} hours @returns {Held} */
 export function heldLoitered(held, hours) {
   const n = Math.max(0, Math.floor(hours) || 0) * 60;
@@ -267,12 +264,11 @@ export function heldLoitered(held, hours) {
 }
 
 /** `held` after a journey the home kept: the trip's minutes pass, as they pass on the traveller's own clock. The
- *  raise's and training's marks move on with them, since a page names its own trip: the gates count live time and
- *  nights alone. @param {Held} held @param {number} minutes @returns {Held} */
+ *  training mark moves on with them, since a page names its own trip: the gate counts live time and nights alone.
+ *  @param {Held} held @param {number} minutes @returns {Held} */
 export function heldJourneyed(held, minutes) {
   const n = Math.max(0, Math.floor(minutes) || 0);
-  const on = (/** @type {number | null} */ mark) => (mark == null ? null : mark + n);
-  return { ...held, minutes: held.minutes + n, raise: on(held.raise), train: on(held.train) };
+  return { ...held, minutes: held.minutes + n, train: held.train == null ? null : held.train + n };
 }
 
 /**
@@ -295,58 +291,58 @@ export function heldJourneyKept(held, i, gold, minutes, seat, now) {
   return jv ? { ...out, jv } : out;
 }
 
-/** `held` with its last journey given back: its minutes taken off the clock and off the marks heldJourneyed moved, and
+/** `held` with its last journey given back: its minutes taken off the clock and off the mark heldJourneyed moved, and
  *  the journey marked given back. @param {Held} held @returns {Held} */
 export function heldJourneyBack(held) {
   const j = held.jv;
   if (!j) return held;
-  const off = (/** @type {number | null} */ mark) => (mark == null ? null : Math.max(0, mark - j.m));
   return {
     ...held,
     minutes: Math.max(0, held.minutes - j.m),
-    raise: off(held.raise),
-    train: off(held.train),
+    train: held.train == null ? null : Math.max(0, held.train - j.m),
     jv: { ...j, r: 1 },
   };
 }
 
-/** `held` after a raise: its mark, and nothing owed any more. @param {Held} held @returns {Held} */
+/** `held` after a raise: the uses it owed are passed, so nothing is owed any more. A raise has no gate: online a rest
+ *  raises whatever the uses have earned. @param {Held} held @returns {Held} */
 export function heldRaised(held) {
   const { ro: _owed, ...out } = held;
-  return { ...out, raise: held.minutes };
+  return out;
 }
 
-/** The acts each held gate holds: a raise, and a guild's session or a quest's lesson, which share training's. */
-export const HELD_GATES = Object.freeze({ raise: 'raise', train: 'train', lesson: 'train' });
+/** The acts each held gate holds: a guild's session and a quest's lesson share training's. */
+export const HELD_GATES = Object.freeze({ train: 'train', lesson: 'train' });
+
+/** The held gate act `k` waits on, or null for none. @param {string} k */
+const gateOf = (k) => (Object.hasOwn(HELD_GATES, k) ? HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (k)] : null);
 
 /**
- * Whether act `k` may go on the held clock: an act with no gate always, a raise more than six held hours after the
- * last, a session twelve after the last. @param {Held} held @param {string} k
+ * Whether act `k` may go on the held clock: an act with no gate always, a session twelve held hours after the last.
+ * @param {Held} held @param {string} k
  */
 export function heldGateOpen(held, k) {
-  const gate = Object.hasOwn(HELD_GATES, k) ? HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (k)] : null;
-  if (gate === 'raise') return held.raise == null || held.minutes - held.raise > HELD_RAISE_MINUTES;
-  if (gate === 'train') return held.train == null || held.minutes - held.train >= HELD_TRAIN_MINUTES;
-  return true;
+  if (gateOf(k) !== 'train') return true;
+  return held.train == null || held.minutes - held.train >= HELD_TRAIN_MINUTES;
 }
 
-/** `held` after act `k` the home kept: a gated act stamps its mark. @param {Held} held @param {string} k @returns {Held} */
+/** `held` after act `k` the home kept: a raise passes what it owed, and a gated act stamps its mark.
+ *  @param {Held} held @param {string} k @returns {Held} */
 export function heldActed(held, k) {
-  const gate = Object.hasOwn(HELD_GATES, k) ? HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (k)] : null;
-  return gate === 'raise' ? heldRaised(held) : gate === 'train' ? heldTrained(held) : held;
+  if (k === 'raise') return heldRaised(held);
+  return gateOf(k) === 'train' ? heldTrained(held) : held;
 }
 
 /**
  * The real seconds of live play before each gate opens on the held clock, 0 for one open: a night after ten live
- * minutes, a raise after more than six held hours, training after twelve. A night accepted meanwhile opens a raise or
- * training sooner. @param {Held} held @returns {{ night: number, raise: number, train: number }}
+ * minutes, training after twelve held hours. A night accepted meanwhile opens training sooner.
+ * @param {Held} held @returns {{ night: number, train: number }}
  */
 export function heldWaits(held) {
   const minutesWait = (/** @type {number} */ need) =>
     need > 0 ? need * SECONDS_PER_MINUTE - (held.seconds % SECONDS_PER_MINUTE) : 0;
   return {
     night: held.night == null ? 0 : Math.max(0, HELD_NIGHT_SECONDS - (held.seconds - held.night)),
-    raise: held.raise == null ? 0 : minutesWait(HELD_RAISE_MINUTES + 1 - (held.minutes - held.raise)),
     train: held.train == null ? 0 : minutesWait(HELD_TRAIN_MINUTES - (held.minutes - held.train)),
   };
 }

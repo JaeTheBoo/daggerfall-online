@@ -12,6 +12,7 @@ import { loadQuestTables, globalVarsTable } from '../../../src/systems/quest/tab
 import { spineOwed, SPINE_CHECK_TICKS } from '../../../src/systems/quest/mainSpine.js';
 import { repairMainStory, mendedAnything } from '../../../src/systems/quest/storyRepair.js';
 import { BLACKMAIL, ELYSANAS_ROBE, HELD_WORDS_GAP_TICKS, heldWords } from '../../../src/systems/quest/rivalSteps.js';
+import { getIndividualFactionID } from '../../../src/systems/quest/person.js';
 import { createQuestBridge } from '../../../src/scenes/quest/questBridge.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -42,9 +43,10 @@ function machineWith(extra = {}, deps = {}) {
   const machine = new QuestMachine({ nowSeconds: () => 0, getQuestSourceLines: sourcesWith(extra), addHUDText: (text) => said.push(text), ...deps });
   return { machine, said };
 }
-/** Starts `name` as an old save holds it: parsed headless and put on the table directly, past the start doors. */
-const standUp = (machine, name) => {
-  const quest = machine.parseQuestForLists(machine.deps.getQuestSourceLines(name), 0, { headless: true });
+/** Starts `name` as an old save holds it: put on the table directly, past the start doors. Parsed headless unless
+ *  `inWorld`: then with the machine's world, so its `repute` conditions read the royals' records. */
+const standUp = (machine, name, { inWorld = false } = {}) => {
+  const quest = machine.parseQuestForLists(machine.deps.getQuestSourceLines(name), 0, { headless: !inWorld });
   machine.startQuestImmediate(quest);
   return quest;
 };
@@ -229,10 +231,83 @@ test('a spent court start is asked again only where its step never began, does n
   }
 });
 
+/** Every royal's record: an individual the player stands at 0 with, enough for the backbone's `repute ... at least 0`. */
+const royalRecord = (id) => ({ id, type: 4, rep: 0, name: 'Royal', parent: 0, flags: 0 });
+/** A level past every court step's `level N completed` (the highest is Medora's 8). */
+const COURT_LEVEL = 24;
+/** A court step's script standing in for the real one: it parses anywhere and waits. `nextStepIndex`, when given, is
+ *  the story step it would start, as the real one does, so the story reads it as a step it needs. */
+const waitingStep = (name, nextStepIndex = 0) => [`Quest: ${name}`, 'QRC:', 'Message:  1011', ' x', '', 'QBN:', 'variable _wait_', '',
+  ...(nextStepIndex ? ['_done_ task:', '\twhen _wait_', `\tstart quest ${nextStepIndex} ${nextStepIndex}`, ''] : [])];
+/** The Werebeast's next step: its `start quest 12 12`, the Emperor's Courier. */
+const WEREBEAST_NEXT_STEP = 12;
+
+/** A machine over the real backbone, its player at COURT_LEVEL and liked by every royal. `steps` stands in for the
+ *  court steps' scripts by name; a step given null has no script, so its start is spent and lost. */
+function courtMachine(steps = {}) {
+  const gameScripts = sourcesWith();
+  return machineWith({}, {
+    world: { getFactionData: royalRecord },
+    playerLevel: () => COURT_LEVEL,
+    getQuestSourceLines: (name) => (name in steps ? steps[name] : gameScripts(name)),
+  });
+}
+
+/** A click on the person of faction `factionID`, as the host sends it, and the ticks that hear it. Each person's
+ *  identity is their faction's, so a click on someone else lets the same royal be clicked again. */
+function clickPerson(machine, factionID) {
+  machine.setLastNPCClicked({ hash: factionID, mapID: 1, nameSeed: factionID, buildingKey: 1, factionID, gender: 1 });
+  for (let tick = 0; tick < 3; tick++) machine.tick();
+}
+const clickRoyal = (machine, royalName) => clickPerson(machine, getIndividualFactionID(royalName));
+/** A faction no backbone task listens for: a click on a commoner. */
+const COMMONER_FACTION = 0;
+
+test('a court step whose start was lost is offered on the royal\'s next click: the repair takes back the click the backbone\'s `unset` dropped, and mends a save an earlier repair left with its start unspent and the click still dropped', () => {
+  for (const [startLeftUnspent, why] of [[false, 'a start spent and lost'], [true, 'a start an earlier repair made unspent']]) {
+    const lost = courtMachine({ S0000007: null });
+    const lostBackbone = standUp(lost.machine, 'S0000999', { inWorld: true });
+    quietly(() => clickRoyal(lost.machine, 'Cyndassa'));
+    assert.equal(startAction(lostBackbone, 'S.37').isComplete, true, 'Cyndassa\'s start is spent');
+    assert.equal(lostBackbone.tasks.get('S.06').dropped, true, 'and her click dropped by the `unset` beside it');
+    assert.equal(copiesOf(lost.machine, 'S0000007').length, 0, 'while the Werebeast never began');
+    if (startLeftUnspent) startAction(lostBackbone, 'S.37').isComplete = false;
+
+    const { machine } = courtMachine({ S0000007: waitingStep('S0000007', WEREBEAST_NEXT_STEP) });
+    quietly(() => machine.restoreSaveData(JSON.parse(JSON.stringify(lost.machine.getSaveData()))));
+    assert.deepEqual(repairMainStory(machine).rearmed, ['S0000007'], why);
+    const [backbone] = copiesOf(machine, 'S0000999');
+    for (const taskName of ['S.06', 'S.23', 'S.30']) assert.equal(backbone.tasks.get(taskName).dropped, false, `${why}: ${taskName} taken back`);
+    assert.deepEqual(repairMainStory(machine).rearmed, [], `${why}: a second load before her click mends nothing more`);
+    quietly(() => clickRoyal(machine, 'Cyndassa'));
+    assert.equal(copiesOf(machine, 'S0000007').length, 1, `${why}: Cyndassa offers the Werebeast`);
+    assert.deepEqual(repairMainStory(machine).rearmed, [], `${why}: a step begun is asked nothing more`);
+  }
+});
+
+test('a rival start held on the real backbone keeps the royal\'s click: the `unset` after it waits too, so the royal asks again once the rival has ended', () => {
+  const { machine, said } = courtMachine({ [BLACKMAIL]: waitingStep(BLACKMAIL), [ELYSANAS_ROBE]: waitingStep(ELYSANAS_ROBE) });
+  const backbone = standUp(machine, 'S0000999', { inWorld: true });
+  const robe = standUp(machine, ELYSANAS_ROBE);
+  quietly(() => clickRoyal(machine, 'Prince_Helseth'));
+  assert.equal(copiesOf(machine, BLACKMAIL).length, 0, 'held while the Robe runs');
+  assert.deepEqual(said, [heldWords(BLACKMAIL)], 'Prince Helseth says why');
+  assert.equal(backbone.tasks.get('S.01').dropped, false, 'his click is kept');
+  assert.equal(startAction(backbone, 'S.39').isComplete, false);
+
+  robe.questComplete = true;
+  quietly(() => {
+    clickPerson(machine, COMMONER_FACTION);
+    clickRoyal(machine, 'Prince_Helseth');
+  });
+  assert.equal(copiesOf(machine, BLACKMAIL).length, 1, 'the Robe over, his next click starts Blackmail');
+  assert.equal(backbone.tasks.get('S.01').dropped, true, 'and the `unset` beside the start runs with it');
+});
+
 test('the bridge mends the main story as a save loads', () => {
   const page = () => createQuestBridge({
     data: { readListTable: () => '', getQuestSourceLines: sourcesWith() },
-    world: { getFactionData: (id) => ({ id, type: 4, rep: 0, name: 'Royal', parent: 0, flags: 0 }) },
+    world: { getFactionData: royalRecord },
     classicSeconds: () => 0, skySeconds: () => 0, worldSeconds: () => 0, raisedSeconds: () => 0,
     playerEntity: { level: 1, name: 'Tester', gender: 'male' }, addHUDText: () => {},
   }, { label: 'mainstory' });

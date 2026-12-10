@@ -2801,17 +2801,10 @@ export class Character {
       const at = seat.at;
       // the judge reads every use the home heard
       await this._foldKept(h);
-      // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim
+      // a session the held clock holds shut is refused before the judge, on time no page can claim
       this._heldFold(h);
       const held = heldOf(h.heldClock) ?? newHeld();
-      if (!heldGateOpen(held, m.k)) {
-        // the first raise the clock refuses is owed: the next one kept passes on these uses first
-        if (HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (m.k)] === 'raise' && !held.ro) {
-          h.heldClock = { ...held, ro: this._usesHeld(h).map((v) => Math.max(0, Math.floor(Number(v) || 0))) };
-          await this._keep();
-        }
-        return no('soon');
-      }
+      if (!heldGateOpen(held, m.k)) return no('soon');
       const sky = this._fieldsOf(h).classicMinutes;
       await nearAsked(this.env, h, m);
       const rode = await journeyRode(this.env, h, m);

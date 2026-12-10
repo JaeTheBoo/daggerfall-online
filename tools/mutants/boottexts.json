@@ -1,0 +1,16 @@
+[
+  {
+    "name": "BOOTTEXTS-the-quests-one-file-a-quest",
+    "file": "src/scenes/quest/questData.js",
+    "old": "const questFiles = import.meta.glob('../../../vendor/dfu-quests/Quests/*.txt', {\n  query: '?raw',\n  import: 'default',\n  eager: true,\n});",
+    "new": "const questFiles = import.meta.glob('../../../vendor/dfu-quests/Quests/*.txt', {\n  query: '?raw',\n  import: 'default',\n});",
+    "tests": ["test/tree/boottexts.test.js"]
+  },
+  {
+    "name": "BOOTTEXTS-the-prefabs-one-file-a-prefab",
+    "file": "src/world/worldOfDaggerfall/wodPrefabTexts.js",
+    "old": "        eager: true,\n",
+    "new": "",
+    "tests": ["test/tree/boottexts.test.js"]
+  }
+]

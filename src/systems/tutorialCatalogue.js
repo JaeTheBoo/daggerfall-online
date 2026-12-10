@@ -185,8 +185,8 @@ export const TUTORIALS = Object.freeze([
         // SKILL-TICK (systems/advancement.js skillAdvanceProgress): when a used skill goes up, and where to see how close -
         // AUDIT SUGGESTIONS-1019 L6-4: the Stats page's line is the enhanced skin's alone, so the classic skin is not sent to it
         isEnhanced()
-          ? t('tutorials.characterSheet.skillRaiseStats', 'A used skill goes up when you rest or travel, at most once every 6 hours. Your Stats page shows how close each skill is.')
-          : t('tutorials.characterSheet.skillRaise', 'A used skill goes up when you rest or travel, at most once every 6 hours.'),
+          ? t('tutorials.characterSheet.skillRaiseStats', 'A used skill goes up when you rest or travel. Your Stats page shows how close each skill is.')
+          : t('tutorials.characterSheet.skillRaise', 'A used skill goes up when you rest or travel.'),
       ];
     },
   }),

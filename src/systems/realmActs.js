@@ -20,7 +20,6 @@ import { ACT_NOT_KEPT, SET_FIRST, goldKind } from '../net/realm/actKinds.js';
 import { countGold, placeChange, goldIn } from '../net/realm/homeChange.js';
 import { setLoansServed } from './banking.js';
 import { t } from './textManager.js';
-import { skillCheckWait } from './advancement.js';
 import { trainWhy } from './skillActs.js';
 import { heldWaitMs } from './heldWaits.js';
 import { ownMinutes } from './worldTick.js';
@@ -32,10 +31,8 @@ import { CRAFT_REFUSALS } from './item/itemActs.js';
 /** A money act's page half, handed the home's gold change (null for none) and the home's whole answer (a craft's
  *  pieces, `pc`). @typedef {((gold: { c?: number, p?: number } | null, r?: any) => any) | null} ActHalf */
 
-/** Why a raise would be refused now: no character yet, or a gate shut on the page's clock. One the held clock shuts is
- *  still asked: the home keeps its uses for the next raise. */
-const raiseRefusal = (/** @type {any} */ entity) =>
-  !entity.chargenDone || skillCheckWait(entity, Math.floor(ownMinutes())) > 0 ? refusedText() : null;
+/** Why a raise would be refused now: no character yet. Online a raise has no wait. */
+const raiseRefusal = (/** @type {any} */ entity) => (!entity.chargenDone ? refusedText() : null);
 
 /** Why each act's rule would refuse now, or null: the rule's own check, which changes nothing. */
 export const ACT_REFUSALS = /** @type {Readonly<Record<string, (entity: any, a: any) => string | null>>} */ (

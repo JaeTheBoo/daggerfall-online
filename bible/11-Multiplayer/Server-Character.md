@@ -48,7 +48,7 @@ saves stamp (`src/systems/serverFields.js`).
 **The held clock.** `held` is an `act` field that only the home writes (`src/net/realm/heldClock.js`). It counts
 game minutes the server vouches for: 12 for each real minute the home holds the character on a live socket, and
 during the 30 seconds it waits after a socket drops. Each night the home takes adds 480. Its marks say where the last
-night, raise and training read it, and `ts` counts the sessions it judged. A checkout that finds none starts
+night and training read it, and `ts` counts the sessions it judged. A checkout that finds none starts
 one at 0, the home's commits carry it to the next checkout, and the boot leaves it. A newborn carries none. The home
 keeps its own against any the page sends, and tells the page.
 
@@ -63,7 +63,7 @@ night too, and the home cannot tell it from a whole one, so it adds 480 as well.
 stamp and tells the page, and takes the page's at a later checkpoint once the wait is over.
 
 **The held waits.** With `ready` and each `ckd` and `did` the home tells `w`: the real seconds of live play before the
-held clock opens a night, a raise or training. A wait left out is open, and a socket that has not said hello hears
+held clock opens a night or training. A wait left out is open, and a socket that has not said hello hears
 none. The page counts them down between answers (`src/systems/heldWaits.js`). It sleeps a night only when one is due
 and the night's wait is over, and a told `restNightAt` that would open a night again is not set
 (`06-Systems/Rest-Arc.md`).
@@ -228,28 +228,25 @@ as outside served rooms. Stealth there is the server's alone: a foe the page run
 as a `sneak` frame (`Server-Combat.md`). The climb is not served, so its claims go on. A seat puts no claim off.
 
 **The raise, a session and a lesson are acts** (`src/systems/skillActs.js`). `raise` runs DFU's pass (`raiseSkills`)
-on the save's own clock. It is refused within six hours of the last check, before creation's end and under the virtue
-rules, and it never spends a level. `train { g, k, f, x }` asks hall `g` for skill `k` at band `f`. It is refused for a skill the
+on the save's own clock, with no wait: DFU's six hours since the last check hold offline only (`advancement.js`
+`raiseGateHolds`). It is refused before creation's end and under the virtue rules, and never spends a level. `train { g, k, f, x }` asks hall `g` for skill `k` at band `f`. It is refused for a skill the
 hall does not teach, a guild's hall for a stranger, a skill past training's cap, within twelve hours, and in a
 building that is not the hall's (A paid session). `lesson { k }` is
 a quest's lesson: a session's uses with no hall and no cap. Each waits for the page's checkpoint to land (`landed`),
 and the page writes the answer before it shows anything (`SET_FIRST`).
 
-**The held gates.** Before the judge, the home asks the held clock. A raise needs more than 360 held minutes since the
-last raise. A session and a lesson share training's gate, 720 minutes since the last. A kept raise stamps its mark. A
-kept session or lesson stamps training's, adds 180 minutes for its three hours, and counts one more session (`ts`). A
-gate that is shut answers `soon`, with the waits. A kept journey moves the raise's and training's marks on by its
-minutes, so the gates count live time and nights alone. A session's and a lesson's roll is seeded by the home: an HMAC of the
+**The held gates.** Before the judge, the home asks the held clock. A session and a lesson share training's gate, 720
+minutes since the last. A raise has no gate. A kept session or lesson stamps training's mark, adds 180 minutes for its
+three hours, and counts one more session (`ts`). A gate that is shut answers `soon`, with the waits. A kept journey
+moves training's mark on by its minutes, so the gate counts live time and nights alone. A session's and a lesson's roll is seeded by the home: an HMAC of the
 act, the character and `ts` under the vault's key (`server/src/homeActs.js` `seededArgs`), written over any seed the
 page sends. So waiting, moving a clock or practising rolls nothing again.
 
 **A loiter.** A page tells the home the whole hours a loiter passed (`loiter { h }`, `server/src/homeLoiter.js`),
-one to twelve. They pass on the held clock (`heldLoitered`), so the raise's gate and training's count them, as
-DFU's clock does; the night's wait is live time, which no loiter moves. A loiter takes real seconds to play, so one told sooner after the
+one to twelve. They pass on the held clock (`heldLoitered`), so training's gate counts them, as DFU's clock does; the night's wait is live time, which no loiter moves. A loiter takes real seconds to play, so one told sooner after the
 last than its hours could have run answers `soon` and moves nothing (`loiterHeldOpen`). The answer tells the
-waits anew. The page shows Skills ready while a rest would raise them: the home's raise wait is over, or a night is
-open, since a night moves the held clock eight hours past it (`src/systems/restRaise.js`). The Stats page's line reads
-the same answer, and a raise the wait holds says how long is left (`raiseAct.js`).
+waits anew. Online the page shows Skills ready whenever a skill has earned its rise, and the Stats page's line says
+the same (`src/systems/advancement.js` `countReadyToImprove`).
 
 **A paid session** is a money act. The judge prices it as the hall's window does: DFU's 100 a level for a member and
 400 for a stranger, times the chapter's band, or Refined Training's cost when the room's rules hold it. `x` asks the
@@ -259,10 +256,9 @@ faction, or a temple for a divine. Where the game's files name the building's ty
 a temple takes the page's word for its hall (Departures). The band must be the chapter sheet's (`Chapters-Arc.md`). The gold comes from the
 save, coin first, as the home's change.
 
-**An owed raise.** A raise the held gate shuts keeps the uses each skill held then (`held.ro`). The next raise kept
-first runs a pass on those uses, or fewer where a skill holds fewer now, then its own pass on the uses since
-(`skillActs.js` `owedPass`). So a point a rest or a journey made is not lost to the wait. The home writes `ro` over
-any the page sends (`homeActs.js` `actArgs`).
+**Owed uses.** A held clock may hold uses a raise still owes (`held.ro`). The next raise kept first runs a pass on
+those uses, or fewer where a skill holds fewer now, then its own pass on the uses since (`skillActs.js` `owedPass`),
+and the clock lets them go (`heldRaised`). The home writes `ro` over any the page sends (`homeActs.js` `actArgs`).
 
 **On the page.** A rest's end or a journey's arrival asks the raise (`src/systems/raiseAct.js`). The page shows what
 the answer moved in the pass's order: each raise, a milestone past 100 or a primary's mastery on 100, then the
@@ -2703,8 +2699,6 @@ alone, and a stack carries no id, so its mark is the page's word.
   room.
 - **Practice made while the socket is down** counts only as far as the held clock ran, which is 30 seconds past a
   drop.
-- **The skill screen** reads the save's six hours and the told held wait apart, so it can say a raise is open that the
-  home holds shut for a while.
 - **Owed lessons** are asked only while the page is open.
 - **A spell's price and the spellbook it needs are the page's word.** A sale and a made spell pay gold, and a sale
   needs a spellbook in the pack. The price's other inputs are the page's too: the shop's quality `q`, the hall's band

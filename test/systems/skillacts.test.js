@@ -141,23 +141,24 @@ test('skill acts: a raise through a home is shown once kept, silent when refused
   assert.equal(raiseThroughHome(e, present), false, 'with no home the page runs its own pass');
 });
 
-test('skill acts: the page asks no session the held clock holds shut, by the wait the home told, and asks a raise it holds shut, whose uses the home keeps (mutants: the told wait unread; the raise held back)', () => {
+test('skill acts: the page asks no session the held clock holds shut, by the wait the home told, and asks a raise at any time (mutants: the told wait unread; a raise held to a wait)', () => {
   setOwnMinutes(100_000);
   const e = sheet();
   forgetHeldWaits();
   assert.equal(ACT_REFUSALS.raise(e, {}), null);
   assert.equal(ACT_REFUSALS.train(e, { g: 'Akatosh', k: AR }), null);
   assert.equal(ACT_REFUSALS.lesson(e, { k: AR }), null);
-  tellHeldWaits({ raise: 100, train: 100 });
+  tellHeldWaits({ train: 100 });
   try {
-    assert.equal(ACT_REFUSALS.raise(e, {}), null, 'the home keeps the uses of a raise it refuses');
+    assert.equal(ACT_REFUSALS.raise(e, {}), null, 'training\'s wait holds no raise');
     assert.notEqual(ACT_REFUSALS.train(e, { g: 'Akatosh', k: AR }), null);
     assert.notEqual(ACT_REFUSALS.lesson(e, { k: AR }), null);
   } finally {
     forgetHeldWaits();
   }
   assert.notEqual(ACT_REFUSALS.train(e, { g: 'FightersGuild', k: AR }), null, 'a guild trains no stranger');
-  assert.notEqual(ACT_REFUSALS.raise({ ...e, lastSkillCheckTime: 100_000 - 360 }, {}), null, 'DFU\'s own six hours');
+  assert.equal(ACT_REFUSALS.raise({ ...e, lastSkillCheckTime: 100_000 - 1 }, {}), null, 'a minute after the last check');
+  assert.notEqual(ACT_REFUSALS.raise({ ...e, chargenDone: false }, {}), null, 'no character yet');
 });
 
 const rows = (/** @type {number} */ id) => [{ text: `rsc:${id}`, center: true }];
