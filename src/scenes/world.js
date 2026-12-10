@@ -649,6 +649,7 @@ import { nearRoad } from '../world/road/roadBand.js';   // AUDIT TAMRIEL-WIDE C2
 import { gateClearFor, createGateClearSweep } from '../world/gate/gateClearance.js';   // GATE-CLEAR: WoD's rock off the day's Oblivion Gate
 import { raidMapMarks } from '../ui/eventMapMarks.js';   // EVENT-TIP: the towns under attack, on the held map
 import { StreamingWorldState, TerrainSlots, worldCoordToMapPixel, locationWorldRect, isInLocationRect, mapPixelToWorldCoords, SCENE_MAP_RATIO } from '../world/streamingWorld.js';   // HCC: StreamingWorld.SceneMapRatio; AUDIT BRANCH (WoD) L1-3: DFU's terrain array; AUDIT 68 S22: the load list's one order
+import { createStreamOrder } from '../world/streamOrder.js';   // the build queue in view-first order: the ground underfoot, then what the player faces
 import { horseNameTooltip } from '../ui/horseNameTooltip.js';   // AUDIT HCC U6: the mod's HUD label, both skins
 import { createHorseCartPool, ownedLine } from './horseCartPool.js';
 import { wagonPoolDeps } from '../world/wagonModels.js';   // WAGONS1: the pool's two words, one seam for both hosts
@@ -15801,6 +15802,8 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
       Math.min(tilePos.y * tileSide + extentZ + 120, TERRAIN_SIZE - 1),
     ];
   }
+
+  const streamOrder = createStreamOrder({ state, cam, terrainSize: TERRAIN_SIZE, verticalFieldOfView: fieldOfView, worldAspect: largeHudWorldAspect, isOverworld: () => !!travelView?.active });
 
   async function pump() {
     if (building || !state.owes(queue) || !capitalPrebuild.firstReady(queue)) return;   // QUEUE-OWED: a pixel the stream let go while it waited is never built; IC-STUTTER (scenes/capitalPrebuild.js): nor one of the Imperial City whose pieces its workers have not made - the next one ready first
@@ -31018,6 +31021,7 @@ const _pixelOrder = [];   // NEAR-FIRST: the frame's pixel walk, nearest first -
     _farmSyncT -= dt;
     if (_farmSyncT <= 0) { _farmSyncT = 0.5; try { bountyFarms?.sync(bountyHost?.farmsWanted() ?? []); } catch (e) { console.warn('[bounty] farms', e); } }   // BOUNTY-FARM: the farms brought in line with the bounties held
     if (state.failed.size) queue.push(...state.retryDue(performance.now()));   // BUILD-RETRY: a failed pixel's wait over, the stream asks for it again
+    if (!building) streamOrder.order(queue, clientW, clientH);   // the next pixel picked view first; before the workers are asked ahead, so they make pieces in the same order
     pump();
 
     meterFor(renderer.gl)?.markCpu('view');   // PERF-SIM1: the projection, the cameras (the Morrowind camera machine, the travel view, the helm)
