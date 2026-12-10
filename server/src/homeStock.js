@@ -1,18 +1,20 @@
 // @ts-check
 // The home's way to the places' stock on the game server (src/net/realm/stockBook.js, game-server/src/stock.js): the
 // lists of the building its character stands in, and the pieces of them that arrived in its pack. It goes by the
-// judge's door and key (homeActs.js), and carries no save.
+// judge's door and key (homeActs.js), and carries no save. A roll the stock did not answer is logged with why.
 import { JUDGE_KEY_HEADER } from '../../src/net/realm/actKinds.js';
 import { STOCK_PATH, STOCK_WAIT_MS, stockAtOk, stockAtWide, stockAskOf, yardAskOf } from '../../src/net/realm/stockBook.js';
 import { stacks, stackKeyOf, countOf, printOf, PIECE_UID_RE } from '../../src/net/realm/pieceBook.js';
 import { judgeOn } from './homeActs.js';
 
 /**
- * The stock's answer to `body`, or null when it cannot be reached or did not answer well.
+ * The stock's answer to `body`, or why there is none: `no judge` where the realm names no game server, `timeout`,
+ * `unreachable`, `unreadable`, or `refused <why>` with the stock's own word.
  * @param {any} env @param {Record<string, unknown>} body
+ * @returns {Promise<{ answer: any, why: string | null }>}
  */
-export async function askStock(env, body) {
-  if (!judgeOn(env)) return null;
+export async function askStockWhy(env, body) {
+  if (!judgeOn(env)) return { answer: null, why: 'no judge' };
   const init = {
     method: 'POST',
     headers: { 'content-type': 'application/json', [JUDGE_KEY_HEADER]: String(env.GS_JUDGE_KEY) },
@@ -20,16 +22,48 @@ export async function askStock(env, body) {
     signal: AbortSignal.timeout(STOCK_WAIT_MS),
   };
   try {
-    const svc = env.JUDGE;
-    const res =
-      typeof svc?.fetch === 'function'
-        ? await svc.fetch(new Request(`https://judge${STOCK_PATH}`, init))
+    const service = env.JUDGE;
+    const response =
+      typeof service?.fetch === 'function'
+        ? await service.fetch(new Request(`https://judge${STOCK_PATH}`, init))
         : await fetch(`${env.GS_JUDGE_URL}${STOCK_PATH}`, init);
-    const out = await res.json().catch(() => null);
-    return out && typeof out === 'object' && out.ok === true ? out : null;
-  } catch {
-    return null;
+    const out = await response.json().catch(() => null);
+    if (!out || typeof out !== 'object') return { answer: null, why: 'unreadable' };
+    return out.ok === true ? { answer: out, why: null } : { answer: null, why: `refused ${String(out.why ?? '?').slice(0, 40)}` };
+  } catch (e) {
+    return { answer: null, why: e?.name === 'TimeoutError' ? 'timeout' : 'unreachable' };
   }
+}
+
+/**
+ * The stock's answer to `body`, or null when it cannot be reached or did not answer well.
+ * @param {any} env @param {Record<string, unknown>} body
+ */
+export const askStock = async (env, body) => (await askStockWhy(env, body)).answer;
+
+/** The least time between two lines a home logs of the rolls the stock did not answer: a page asks again twice a
+ *  second while it waits, and one line a minute is enough to show the fault. */
+export const STOCK_UNANSWERED_LOG_MS = 60_000;
+
+/**
+ * A home's tally of the rolls the stock did not answer. `noted(now)` counts one and answers how many to log now:
+ * every one since the last line, once STOCK_UNANSWERED_LOG_MS has passed since it, else 0.
+ * @param {number} [spacingMs]
+ */
+export function unansweredTally(spacingMs = STOCK_UNANSWERED_LOG_MS) {
+  let lastLoggedAt = -Infinity;
+  let unlogged = 0;
+  return {
+    /** @param {number} now */
+    noted(now) {
+      unlogged += 1;
+      if (now - lastLoggedAt < spacingMs) return 0;
+      const count = unlogged;
+      lastLoggedAt = now;
+      unlogged = 0;
+      return count;
+    },
+  };
 }
 
 /**

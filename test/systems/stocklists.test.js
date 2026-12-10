@@ -9,7 +9,7 @@ import { STOCK_PATH } from '../../src/net/realm/stockBook.js';
 import { createStock } from '../../game-server/src/stock.js';
 import { stockRolledBody } from '../../game-server/src/stockRolls.js';
 import { setPackHome, packRead } from '../../src/systems/packWatch.js';
-import { setStockHome, stockEnter, stockMount, isServerStock, stockPending, stockServed } from '../../src/systems/stockLists.js';
+import { setStockHome, stockEnter, stockMount, isServerStock, stockPending, stockServed, STOCK_TRIES, STOCK_AWAY_TEXT } from '../../src/systems/stockLists.js';
 import { stockShopShelf, stockHouseContainer, needsRestock, dayShelf, guildSource } from '../../src/systems/shopStock.js';
 import { raiseContainerLootSpawned } from '../../src/systems/containerLoot.js';
 import { mintInteriorShared, interiorLootRoll, interiorLootAside } from '../../src/world/interior/interiorShared.js';
@@ -26,11 +26,18 @@ const settle = async () => {
   for (let n = 0; n < 12; n++) await new Promise((r) => setImmediate(r));
 };
 
-/** A page in a shop over its real home, another character's home beside it, and one stock both homes ask. */
-async function stood(claims = 'on') {
+/** The stock's judge thread: the real roll. @param {Uint8Array} bytes */
+const rollOnThread = async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8')));
+
+/**
+ * A page in a shop over its real home, another character's home beside it, and one stock both homes ask. `run` is
+ * the stock's judge thread, and `say` shows the page's player a line.
+ * @param {string} [claims] @param {{ run?: (bytes: Uint8Array) => Promise<any>, say?: (text: string) => unknown }} [o]
+ */
+async function stood(claims = 'on', { run = rollOnThread, say = () => {} } = {}) {
   const A = await standHome(claims, { items: [], goldPieces: 500 });
   const B = await standHome(claims, { items: [] }, { beside: A, name: 'Brenna' });
-  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))), clock: () => STOCK_AT + skew.ms });
+  const stock = createStock({ run, clock: () => STOCK_AT + skew.ms, log: () => {} });
   A.env.GS_JUDGE_KEY = 'k'.repeat(32);
   A.env.JUDGE = {
     fetch: async (/** @type {Request} */ req) => {
@@ -59,8 +66,17 @@ async function stood(claims = 'on') {
   /** @type {(() => void)[]} */
   const timers = [];
   setPackHome(session, entity, { later: () => {} });
-  setStockHome(session, entity, { later: (fn) => timers.push(fn) });
+  setStockHome(session, entity, { later: (fn) => timers.push(fn), say });
   return { A, B, entity, timers };
+}
+
+/** The asks in flight answered, then the page's waits run a round at a time until no ask is left to make. @param {(() => void)[]} timers */
+async function waitsRun(timers) {
+  await settle();
+  for (let round = 0; round <= STOCK_TRIES && timers.length; round++) {
+    for (const fn of timers.splice(0)) fn();
+    await settle();
+  }
 }
 
 /** The interior host's shelf arm (scenes/worldModes.js openShelf): the day's restock, as it writes it. */
@@ -176,4 +192,61 @@ test('stock lists: a guild\'s shelf is the server\'s list for this character, an
   // a shelf of the page's own
   const own = dayShelf({}, 'Other', 1440 * 7, () => [{ group: 'Weapons', templateIndex: 113 }]);
   assert.equal(isServerStock(own.items), false);
+});
+
+test('stock lists: a list the stock answered null for is asked again, so its shelf opens full', async () => {
+  let failuresLeft = 1;
+  const run = async (/** @type {Uint8Array} */ bytes) => {
+    const roll = JSON.parse(Buffer.from(bytes).toString('utf8'));
+    if (roll.s.i !== 0 || failuresLeft === 0) return stockRolledBody(roll);
+    failuresLeft -= 1;
+    return { status: 500, body: { ok: false, why: 'error' }, note: 'TypeError' };
+  };
+  const { A, entity, timers } = await stood('on', { run });
+  await A.home._seat(SHOP, true);
+  const ctx = { shelves: [{}, {}], containers: [] };
+  interiorLootAside(ctx, mintInteriorShared(SHOP, {}, ARMORER));
+  await settle();
+  assert.equal(timers.length, 1, 'the shelf the stock could not roll waits for one more ask');
+  await waitsRun(timers);
+  openShelf(ctx.shelves[0], 0, entity);
+  const list = ctx.shelves[0].items;
+  assert.deepEqual([stockPending(list), list.length > 3], [false, true], 'full as it opens');
+});
+
+test('stock lists: a roll the stock does not answer is a home log line a minute, and a shelf held open that never fills is said once', async () => {
+  /** @type {string[]} */
+  const said = [];
+  const { A, entity, timers } = await stood('on', { say: (text) => said.push(text) });
+  A.env.JUDGE = {
+    fetch: async () => {
+      throw new TypeError('fetch failed');
+    },
+  };
+  await A.home._seat(SHOP, true);
+  /** @type {string[]} */
+  const logged = [];
+  /** @type {string[]} */
+  const warned = [];
+  const { log, warn } = console;
+  console.log = (...parts) => logged.push(parts.join(' '));
+  console.warn = (...parts) => warned.push(parts.join(' '));
+  try {
+    const ctx = { shelves: [{}, {}], containers: [] };
+    interiorLootAside(ctx, mintInteriorShared(SHOP, {}, ARMORER));
+    await settle();
+    openShelf(ctx.shelves[0], 0, entity);
+    await waitsRun(timers);
+    assert.deepEqual(timers, [], 'the asks ended');
+    assert.deepEqual(said, [STOCK_AWAY_TEXT], 'said for the shelf held open: the other was only asked ahead of an open');
+    // the other shelf opened, and its asks end too: the console says so, the player was told already
+    openShelf(ctx.shelves[1], 1, entity);
+    await waitsRun(timers);
+  } finally {
+    Object.assign(console, { log, warn });
+  }
+  assert.deepEqual(logged.filter((line) => line.startsWith('stock: ')), [`stock: ${A.home.held.id} roll at ${SHOP} not answered (unreachable)`], 'one line in the minute');
+  const ended = (/** @type {number} */ index) => `[stock] no list for shelf:${index} at ${SHOP} after ${STOCK_TRIES + 1} asks: stock`;
+  assert.deepEqual(warned, [ended(0), ended(1)]);
+  assert.deepEqual(said, [STOCK_AWAY_TEXT], 'once a building');
 });
