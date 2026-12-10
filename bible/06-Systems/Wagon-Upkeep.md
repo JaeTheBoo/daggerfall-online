@@ -38,9 +38,9 @@ once. A wagon's value never falls; only its condition does.
 **Mending.**
 - A Wagon Yard's **Mend** row. The wright makes the wagon whole for up to 12% of its kind's value (never under 40
   gold), scaled by what it lacks, after a Yes/No box. A wagon not drawn up at the yard costs half again. Where a
-  realm home holds the character's purse (claims `on` or `log`), the mend is the realm's `wagonMend` act: the home
-  takes the price and keeps the wagon's rise to whole (`11-Multiplayer/Server-Character.md`). Elsewhere the page pays
-  and mends at once.
+  realm home holds the character's purse (claims `on` or `log`), the mend is the realm's `wagonMend` act, asked from
+  the town's street: the home takes the price and keeps the wagon's rise to whole
+  (`11-Multiplayer/Server-Character.md`). Elsewhere the page pays and mends at once.
 - A **Wagon Repair Kit** (template 1711): a quarter of whole back, never above 60%, an hour's work. Used from the
   pack, the wagon's load, the Stable page or the saddle panel. A Wagon Yard sells them in stacks.
 - A smith refuses horses and wagons in its own words. A held Repairs Objects enchantment skips them.

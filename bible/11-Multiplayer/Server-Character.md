@@ -730,10 +730,11 @@ before a save fill twice.
 may mend is the ring's, to whole. The tick runs through rests, so it is not paced.
 
 **The Wagon Yard's mend** (`src/systems/wagon/wagonMendAct.js`, `wagonMend`). Where the home holds the purse (claims
-`on` or `log`), the yard's wright is a money act asked in a town. `u` names a wagon in the held pack that is short of
-whole, and `g` is the price. The judge refuses a price under the wright's own for that wagon at the yard (`mendPrice`),
-which reads the wagon alone. It takes the price from the held gold, and the home writes the wagon in `rp` at its whole,
-as a counter's repair. The page mends the wagon as the act's half (`src/systems/wagon/yardMend.js`).
+`on` or `log`), the yard's wright is a money act with a `street` seat: a yard stands in a town's street, which the
+world seats in the road's cell. A dungeon is refused. `u` names a wagon in the held pack that is short of whole, and
+`g` is the price. The judge refuses a price under the wright's own for that wagon at the yard (`mendPrice`), which
+reads the wagon alone. It takes the price from the held gold, and the home writes the wagon in `rp` at its whole, as a
+counter's repair. The page mends the wagon as the act's half (`src/systems/wagon/yardMend.js`).
 
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
