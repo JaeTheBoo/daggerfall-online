@@ -20,7 +20,7 @@
   {
     "name": "REALM5-bank-never-pays",
     "file": "src/net/realm/realmGoldLaw.js",
-    "old": "    a.accountGold -= take;\n    owed -= take;",
+    "old": "    if (take > 0) account.accountGold = balance - take;\n    owed -= take;",
     "new": "    owed -= take;",
     "tests": [
       "test/net/realm5.test.js"

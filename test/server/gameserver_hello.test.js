@@ -18,7 +18,7 @@ async function keys() {
 }
 
 const tokenFor = (privateKey, s, n = 'Tester') =>
-  mintToken({ s, n, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  mintToken({ s, n, k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
 
 /** Opens a socket, sends a hello, and resolves with the first frame or the close. A `deaf` client never answers a close. */
 function hello(port, frame, { deaf = false } = {}) {
@@ -59,23 +59,20 @@ test('game server: a forged token, a missing hello or a room it does not serve i
   assert.equal(gs.rooms.size, 0);
 });
 
-test("game server: a token minted for a relay room or a home seats nobody; the game server's own and one for no door are welcomed", async (t) => {
+test("game server: a token minted for a relay room, a home or no door seats nobody; the game server's own is welcomed", async (t) => {
   const { privateKey, publicKey } = await keys();
   const nowS = Math.floor(Date.now() / 1000);
   const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
   t.after(() => gs.close());
   const mint = (s, ad) => mintToken({ s, n: 'Tester', k: 'linked', ...(ad ? { ad } : {}) }, privateKey, { subtle, nowS });
-  for (const ad of ['room', 'home']) {
+  for (const ad of ['room', 'home', null]) {
     const refused = await hello(gs.port, { t: 'hello', tok: await mint('acct-one', ad), room: DUNGEON });
-    assert.deepEqual([refused.code, refused.why], [CLOSE_BAD_HELLO, 'token audience'], `a token for the ${ad}`);
+    assert.deepEqual([refused.code, refused.why], [CLOSE_BAD_HELLO, 'token audience'], `a token for ${ad ?? 'no door'}`);
   }
-  assert.equal(gs.rooms.size, 0, 'neither took a seat');
+  assert.equal(gs.rooms.size, 0, 'none took a seat');
   const own = await hello(gs.port, { t: 'hello', tok: await mint('acct-one', 'gs'), room: DUNGEON });
   assert.equal(own.frame?.t, 'welcome', "the game server's own");
-  const none = await hello(gs.port, { t: 'hello', tok: await mint('acct-two'), room: DUNGEON });
-  assert.equal(none.frame?.t, 'welcome', 'a token for no door');
   own.ws.close();
-  none.ws.close();
 });
 
 test('game server: a token for a character the realm does not hold, or one past its time, is closed', async (t) => {
@@ -83,7 +80,7 @@ test('game server: a token for a character the realm does not hold, or one past 
   const nowS = Math.floor(Date.now() / 1000);
   const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
   t.after(() => gs.close());
-  const mint = (claims, at = nowS) => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...claims }, privateKey, { subtle, nowS: at });
+  const mint = (claims, at = nowS) => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...claims }, privateKey, { subtle, nowS: at });
   const unrealm = await hello(gs.port, { t: 'hello', tok: await mint({ rc: 0 }), room: DUNGEON });
   assert.deepEqual([unrealm.code, unrealm.why], [CLOSE_BAD_HELLO, 'not a realm character'], 'refused as the relay refuses it');
   const old = await hello(gs.port, { t: 'hello', tok: await mint({}, nowS - 400), room: DUNGEON });
@@ -115,7 +112,7 @@ test('game server: one seat a realm character on the whole server - a seat in a 
   const nowS = Math.floor(Date.now() / 1000);
   const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {} });
   t.after(() => gs.close());
-  const mint = (s, ci) => mintToken({ s, n: 'Tester', k: 'linked', rc: 1, ci }, privateKey, { subtle, nowS });
+  const mint = (s, ci) => mintToken({ s, n: 'Tester', k: 'linked', ad: 'gs', rc: 1, ci }, privateKey, { subtle, nowS });
   const CI_ONE = 'r0123456789abcdef0001';
   const first = await hello(gs.port, { t: 'hello', tok: await mint('acct-one', CI_ONE), room: DUNGEON });
   assert.equal(first.frame.t, 'welcome');
@@ -140,7 +137,7 @@ test('game server: a replaced seat leaves at once though its client never answer
   const events = [];
   const gs = await createGameServer({ port: 0, publicKey, placeOf: walled, log: () => {}, onEvent: (ev) => events.push(ev) });
   t.after(() => gs.close());
-  const mint = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', rc: 1, ci: 'r0123456789abcdef0001' }, privateKey, { subtle, nowS });
+  const mint = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', rc: 1, ci: 'r0123456789abcdef0001' }, privateKey, { subtle, nowS });
   const first = await hello(gs.port, { t: 'hello', tok: await mint(), room: DUNGEON }, { deaf: true });
   assert.equal(first.frame.t, 'welcome');
   t.after(() => first.ws.terminate());

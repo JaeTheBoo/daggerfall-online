@@ -45,7 +45,11 @@ gate and broker grants move gold on the character's record in the act's own batc
 letters of credit, then the purse, then the bank account (`src/net/realm/realmGoldLaw.js` `payFromSave`, and
 `src/systems/court.js` `deductGold` in the page). A letter pays only a whole number of gold above nothing
 (`letterGoldOf`). A letter with any other value pays nothing at either end, and a payment that reaches it takes it
-from the pack.
+from the pack. A bank balance pays the same way (`bankGoldOf`): only a whole number of gold above nothing. Any other
+balance pays nothing and no payment touches it. The gates of the acts that draw on the bank count it so too: a
+respec and a skill swap (`src/systems/specReset.js` `resetGold`) and decor (`src/systems/decor/decorActs.js`). A
+deposit of letters adds each letter's whole gold alone, and customs and the judge count a letter's worth the same way
+(`liquidWorthOf`).
 
 **Validation.** Every checkpoint is judged by the Integrity arc (`06-Systems/Integrity-Arc.md`): what breaks the law or
 the budget holds the character's trade for review, never a refused checkpoint. A first save is checked

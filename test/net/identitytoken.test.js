@@ -24,7 +24,7 @@ import { sanitizeName, NAME_MAX, REALM_DOOR_WORD, lookGlowWorn } from '../../src
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const { subtle } = globalThis.crypto;
 const NOW = 1_758_400_000;                       // a fixed clock; nothing here reads a real one
-const WHO = { s: 'acct-abcdef123456', n: 'Nystul', k: 'linked' };
+const WHO = { s: 'acct-abcdef123456', n: 'Nystul', k: 'linked', ad: 'room' };
 
 async function keys() {
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -87,7 +87,7 @@ test('ACC1a: THERE IS NO ALGORITHM FIELD - the version prefix is the algorithm',
   for (const forbidden of ['alg', 'typ', 'kid', 'crv', 'jwk']) {
     assert.ok(!(forbidden in claims), `the payload carries '${forbidden}', which is a say in how it is judged`);
   }
-  assert.deepEqual(Object.keys(claims).sort(), ['e', 'i', 'k', 'n', 's']);
+  assert.deepEqual(Object.keys(claims).sort(), ['ad', 'e', 'i', 'k', 'n', 's']);
 
   // ...and the verifier never reads an algorithm from anywhere but its
   // own constant. Held at the source, because this is the one law a

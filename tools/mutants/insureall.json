@@ -166,8 +166,8 @@
   {
     "name": "INSURE-ALL-the-service-version",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct282'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)",
-    "new": "export const ACCOUNT_VERSION = 'acct216'; // acct282: a mint names the door its token is for: a home's mint the home's, and a page's for the relay's rooms the rooms', with the game server's token beside it; the vault's checkout and the game server's seat read each refuse a token minted for another door (server-account/src/mintAudience.js)",
+    "old": "export const ACCOUNT_VERSION = 'acct283'; // acct283: a record's bank balance pays only a whole number of gold, and a letter of credit counts only its whole gold in a save's worth (src/net/realm/realmGoldLaw.js bankGoldOf, liquidWorthOf); every mint names a door, a body that names none the rooms' (mintAudience.js), and the vault's checkout and the game server's seat read refuse a token that names none. No migration. Deploy it before the relay (world373).",
+    "new": "export const ACCOUNT_VERSION = 'acct216'; // acct283: a record's bank balance pays only a whole number of gold, and a letter of credit counts only its whole gold in a save's worth (src/net/realm/realmGoldLaw.js bankGoldOf, liquidWorthOf); every mint names a door, a body that names none the rooms' (mintAudience.js), and the vault's checkout and the game server's seat read refuse a token that names none. No migration. Deploy it before the relay (world373).",
     "tests": [
       "test/server/realm1.test.js"
     ]

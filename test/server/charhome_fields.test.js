@@ -162,7 +162,7 @@ async function stood({ judged = true } = {}) {
     const who = await S.seated(handle, { save });
     const tok = async (ask = {}) => {
       later(1000);
-      return (await S.call('/v1/auth/token', { character: who.character, ...ask }, who.secret)).body.token;
+      return (await S.call('/v1/auth/token', { character: who.character, home: true, ...ask }, who.secret)).body.token;
     };
     return { ...who, tok };
   };

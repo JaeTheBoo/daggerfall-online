@@ -119,7 +119,7 @@ test("the vault: closed, a character home commits no customs row's first save; o
   const came = await s.call('/v1/realm/customs', { origin: ORIGIN, name: 'Hero', summary: { level: 1 } }, who.secret);
   assert.equal(came.status, 200);
   delete s.env.REALM_CUSTOMS;
-  const tok = (await s.call('/v1/auth/token', { character: came.body.id }, who.secret)).body.token;
+  const tok = (await s.call('/v1/auth/token', { character: came.body.id, home: true }, who.secret)).body.token;
   const res = await s.fetch(`https://accounts.invalid${VAULT_CHECKOUT_PATH}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', [VAULT_KEY_HEADER]: KEY },

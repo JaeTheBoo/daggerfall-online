@@ -18,9 +18,10 @@ saves and everything durable. They trust each other through a signed identity to
 a character's home or the game server. The page asks for the relay's rooms (`aud: 'room'`). The mint then answers
 the game server's token beside the rooms' one (`gsToken`, `server-account/src/mintAudience.js`), so one mint still
 serves a connect. A home's mint (`home: true`) is the home's. Each door refuses a token minted for another
-(`verifyToken`'s `aud`): a room, a home and the vault's checkout, the game server and `/v1/gs/seat`. So a token
-that leaks from one door opens none of the others. A token that names no door comes from a page that asks for none,
-and every door admits it.
+(`verifyToken`'s `aud`): a room, a home and the vault's checkout, the game server and `/v1/gs/seat`. A token that
+names no door opens none (`audienceOk`). A mint body that names no door is an older page's, and gets the rooms'
+token and the game server's. So an older page keeps the rooms and its home, but the game server refuses it until
+the page reloads or the desktop app updates.
 
 **The game server's seat** (`server-account/src/gsSeat.js`, `/v1/gs/seat`). The game server forwards the token its player
 joined with, the game server's own. The service checks it with its own public key and answers the realm character's save number, the save when

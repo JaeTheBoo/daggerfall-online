@@ -102,8 +102,8 @@
   {
     "name": "STAFF-PANEL5-FOLLOW-acct-not-hidden",
     "file": "server-account/src/staffFollow.js",
-    "old": "  const token = await mintToken({ s: eye, n: SPECTATOR_NAME, k: 'guest', hd: 1, fo: sub }, key, { subtle, nowS });",
-    "new": "  const token = await mintToken({ s: eye, n: SPECTATOR_NAME, k: 'guest', fo: sub }, key, { subtle, nowS });",
+    "old": "k: 'guest', hd: 1, fo: sub, ad: 'room' };",
+    "new": "k: 'guest', fo: sub, ad: 'room' };",
     "why": "a follow token with no hidden mark",
     "tests": [
       "test/server/staffpanel5follow.test.js"
@@ -112,8 +112,8 @@
   {
     "name": "STAFF-PANEL5-FOLLOW-acct-wrong-target",
     "file": "server-account/src/staffFollow.js",
-    "old": "  const token = await mintToken({ s: eye, n: SPECTATOR_NAME, k: 'guest', hd: 1, fo: sub }, key, { subtle, nowS });",
-    "new": "  const token = await mintToken(\n    { s: eye, n: SPECTATOR_NAME, k: 'guest', hd: 1, fo: target.id === sub ? 'acct-someone' : sub },\n    key,\n    { subtle, nowS },\n  );",
+    "old": "hd: 1, fo: sub, ad: 'room' };",
+    "new": "hd: 1, fo: target.id === sub ? 'acct-someone' : sub, ad: 'room' };",
     "why": "the token names another",
     "tests": [
       "test/server/staffpanel5follow.test.js"

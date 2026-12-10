@@ -1,16 +1,16 @@
 // @ts-check
 // The door an identity token is minted for (src/net/identityToken.js TOKEN_AUDIENCES), read off the mint's body. A
 // home's mint is the home's. A mint for the relay's rooms answers the game server's token beside the rooms' one, so
-// one mint still serves every socket of a connect, and neither token opens the other's door. A body that names no door
-// is a page that asks for none, and its token names none.
+// one mint still serves every socket of a connect, and neither token opens the other's door. A body that names no
+// door is an older page's mint for the rooms: its token is the rooms', since no door admits a token that names none.
 import { mintToken } from '../../src/net/identityToken.js';
 
 /**
- * The door a mint's body asks for: 'home' for a home's mint, 'room' for the relay's rooms, else undefined.
+ * The door a mint's body asks for: 'home' for a home's mint, else 'room', the relay's rooms.
  * @param {any} body the mint's request body
- * @returns {'home' | 'room' | undefined}
+ * @returns {'home' | 'room'}
  */
-export const mintAudienceOf = (body) => (body?.home === true ? 'home' : body?.aud === 'room' ? 'room' : undefined);
+export const mintAudienceOf = (body) => (body?.home === true ? 'home' : 'room');
 
 /**
  * The game server's token beside a mint for the relay's rooms: the same claims, minted for the game server. Null for a

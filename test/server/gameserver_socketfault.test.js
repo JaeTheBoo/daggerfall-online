@@ -37,7 +37,7 @@ async function socket(port, privateKey, account = null) {
   ws.on('error', () => {});
   await new Promise((resolve) => ws.once('open', resolve));
   if (account) {
-    ws.send(JSON.stringify({ t: 'hello', tok: await mintToken({ s: account, n: account, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) }), room: DUNGEON }));
+    ws.send(JSON.stringify({ t: 'hello', tok: await mintToken({ s: account, n: account, k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) }), room: DUNGEON }));
     assert.ok(await until(() => frames.some((f) => f.t === 'welcome')), `${account} is welcomed`);
   }
   return s;

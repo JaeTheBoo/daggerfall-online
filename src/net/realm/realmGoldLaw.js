@@ -49,6 +49,14 @@ const whole = (/** @type {unknown} */ v) =>
  * @returns {number} whole gold, 0 or more
  */
 export const letterGoldOf = (letter) => whole(letter?.value);
+/**
+ * The gold a bank account pays: its balance where that is a whole number of gold above nothing, and nothing for any
+ * other balance. Text, or a number past safe integers, never shrinks when a payment takes from it, so every purchase
+ * drawn on such an account would go through uncharged. Every wallet and every act's gate counts a balance by this.
+ * @param {any} account a bank account row
+ * @returns {number} whole gold, 0 or more
+ */
+export const bankGoldOf = (account) => whole(account?.accountGold);
 /** EMPIRE-ACCOUNT (2026-10-01, Mac: "2" - online, every region one Empire-wide account): A REALM CHARACTER KEEPS ONE
  *  BANK ACCOUNT, the Empire's, at Daggerfall's index (systems/banking.js EMPIRE_ACCOUNT_REGION, pinned equal - the
  *  Worker does not bundle banking.js). Whatever region a wallet names, its gold is that account's. */
@@ -76,7 +84,7 @@ export function payableOf(/** @type {any} */ save, /** @type {unknown} */ region
   const letters = (Array.isArray(save?.items) ? save.items : [])
     .filter((it) => it?.templateIndex === REALM_LETTER_TEMPLATE)
     .reduce((sum, letter) => sum + letterGoldOf(letter), 0);
-  const bank = accountsOfSave(save, region).reduce((s, a) => s + Math.max(0, Number(a.accountGold) || 0), 0);
+  const bank = accountsOfSave(save, region).reduce((sum, account) => sum + bankGoldOf(account), 0);
   return coins + letters + bank;
 }
 
@@ -118,10 +126,11 @@ export function payFromSave(save, amount, region = null) {
     }
   }
   // payableOf counted it: the accounts are there and cover it - the Empire's first (EMPIRE-ACCOUNT)
-  for (const a of accountsOfSave(save, region)) {
+  for (const account of accountsOfSave(save, region)) {
     if (!(owed > 0)) break;
-    const take = Math.min(owed, Math.max(0, Number(a.accountGold) || 0));
-    a.accountGold -= take;
+    const balance = bankGoldOf(account);
+    const take = Math.min(owed, balance);
+    if (take > 0) account.accountGold = balance - take;
     owed -= take;
   }
   return true;
@@ -174,9 +183,10 @@ export const LOAN_AMNESTY = 1;
 const COINS_TEMPLATE = 276;
 const isCoins = (/** @type {any} */ it) => it?.group === 'Currency' && it?.templateIndex === COINS_TEMPLATE;
 const isLetter = (/** @type {any} */ it) => it?.templateIndex === REALM_LETTER_TEMPLATE;
-/** A record's liquid worth: a gold-piece item's count, a letter of credit's value - anything else none. */
-export const liquidWorthOf = (/** @type {any} */ it) =>
-  isCoins(it) ? Math.max(0, it?.stackCount ?? 0) : isLetter(it) ? Math.max(0, it?.value ?? 0) : 0;
+/** A record's liquid worth: a gold-piece item's count, a letter of credit's whole gold (letterGoldOf, what any wallet
+ *  pays it at) - anything else none. */
+export const liquidWorthOf = (/** @type {any} */ item) =>
+  isCoins(item) ? Math.max(0, item?.stackCount ?? 0) : isLetter(item) ? letterGoldOf(item) : 0;
 const lists = (/** @type {any[]} */ ...ls) => ls.filter(Array.isArray);
 /** Come Sail Away's record in a save's per-mod slot (systems/comeSailAway/comeSailAway.js COME_SAIL_AWAY_VENDOR, pinned equal - that
  *  module is the mod's runtime, which neither the Online door nor the Worker loads). */

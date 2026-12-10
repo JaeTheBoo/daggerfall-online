@@ -45,7 +45,7 @@ async function keys() {
   return { privateKey: kp.privateKey, publicKey: await importPublicKeyB64(raw, { subtle }) };
 }
 
-const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+const tokenFor = (privateKey, s) => mintToken({ s, n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
 
 /** A pool of WORKERS workers over a place folder holding `rooms`' walls. */
 async function pool(t, rooms, opts = {}) {
@@ -187,7 +187,7 @@ test('pool: one seat a realm character across the workers - its seat in a room o
     await gs.close();
     rmSync(dir, { recursive: true, force: true });
   });
-  const tok = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', rc: 1, ci: 'r0123456789abcdef0001' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', rc: 1, ci: 'r0123456789abcdef0001' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const first = seat(gs.port, { t: 'hello', tok: await tok(), room: a });
   assert.ok(await first.frameOf('welcome'));
   const second = seat(gs.port, { t: 'hello', tok: await tok(), room: b });

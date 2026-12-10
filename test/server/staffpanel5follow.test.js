@@ -82,6 +82,7 @@ test('STAFF-PANEL5-FOLLOW: an Admin\'s follow token - hidden, naming its target,
   assert.equal(c.fo, s.troll.id);
   assert.equal(c.n, SPECTATOR_NAME);
   assert.equal(c.k, 'guest');
+  assert.equal(c.ad, 'room', "the relay's rooms: a token that names no door opens none");
   assert.ok(c.s.startsWith(FOLLOW_SUBJECT_PREFIX) && ID_RE.test(c.s), c.s);
   assert.notEqual(c.s, s.idOf('SirMcMobdon'), 'never the staff member\'s own account');
   assert.equal(c.g, undefined, 'no glyph, no title: the socket says nothing of who watches');

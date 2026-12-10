@@ -377,7 +377,7 @@ test('GS_RISE reaches the count of a room the server builds: a seat joined over 
   const seated = async (opts, account) => {
     const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, placeOf: levelOf, log() {}, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, ...opts });
     t.after(() => gs.close());
-    const tok = await mintToken({ s: account, n: account, k: 'linked' }, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+    const tok = await mintToken({ s: account, n: account, k: 'linked', ad: 'gs' }, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
     const ws = new WebSocket(`ws://127.0.0.1:${gs.port}/play`);
     await new Promise((resolve, reject) => ws.once('open', resolve).once('error', reject));
     const welcome = new Promise((resolve) => ws.on('message', (data) => JSON.parse(String(data)).t === 'welcome' && resolve(undefined)));

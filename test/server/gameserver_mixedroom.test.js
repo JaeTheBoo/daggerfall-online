@@ -458,7 +458,7 @@ test('mixed room: from the relay\'s welcome to the server\'s, a page without ?gs
   assert.equal(s.gsAt, address);
   const authority = [];
   const motor = floorMotor();
-  const mint = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const mint = () => mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // The host puts the socket's every listener on as it makes it, before anything is awaited.
   const started = startGsShadowHost(motor, () => s, dungeonModes(authority), { url: null, mint, WebSocketImpl: WebSocket, log: () => {} });
   motor.update(1 / 60, STILL, 0);

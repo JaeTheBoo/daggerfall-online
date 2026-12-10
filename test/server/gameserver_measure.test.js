@@ -436,7 +436,7 @@ async function server(t, rooms, { workers, measure }) {
     await gs.close();
     rmSync(dir, { recursive: true, force: true });
   });
-  const tok = (s, ci) => mintToken({ s, n: 'Tester', k: 'linked', rc: 1, ci }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = (s, ci) => mintToken({ s, n: 'Tester', k: 'linked', ad: 'gs', rc: 1, ci }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   return { gs, heard, tok };
 }
 

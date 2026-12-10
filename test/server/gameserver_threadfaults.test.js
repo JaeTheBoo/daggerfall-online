@@ -34,7 +34,7 @@ async function hello(port, privateKey, account) {
   ws.on('close', (code) => (s.code = code));
   ws.on('error', () => {});
   await new Promise((resolve) => ws.once('open', resolve));
-  ws.send(JSON.stringify({ t: 'hello', tok: await mintToken({ s: account, n: account, k: 'linked' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) }), room: DUNGEON }));
+  ws.send(JSON.stringify({ t: 'hello', tok: await mintToken({ s: account, n: account, k: 'linked', ad: 'gs' }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) }), room: DUNGEON }));
   return s;
 }
 

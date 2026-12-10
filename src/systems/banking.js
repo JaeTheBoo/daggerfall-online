@@ -47,7 +47,7 @@ import {
   dateString, dateFromClassicMinutes,   // AUDIT 64 F28: GetLoanDueDateString's two halves
 } from './gameDate.js';
 import { localizedText, getLocalizedRegionName, t } from './textManager.js';   // L10N3d: the status box's words; L10N3e: the region names shown; HOUSES-3: a full region's words
-import { LOAN_AMNESTY } from '../net/realm/realmGoldLaw.js';   // the amnesty's number, which a newborn's save is checked against too
+import { LOAN_AMNESTY, letterGoldOf } from '../net/realm/realmGoldLaw.js';   // the amnesty's number, which a newborn's save is checked against too; a letter's whole gold
 import { HOME_CAP, regionDeedsOf, deedsOfHouses } from '../net/homeLaw.js';   // HOUSES-3: three houses a region, the online homes' own number, and a region's deeds
 import { REGION_NAMES } from '../formats/mapsTables.js';   // WW-R: the Bay's regions and the provinces'
 import { isMadePlaceId } from '../world/placeIds.js';   // AUDIT RELEASE R2-9: a capital's slices' deeds; BAY-LEFT-B: every place the port made
@@ -875,16 +875,19 @@ export function withdrawGold(accounts, regionIndex, amount, player, { online = i
 }
 
 /** DepositAll_LOC (:377-389) - EVERY letter in the pack, at face
- *  value, in one go. There is no partial deposit. */
+ *  value, in one go. There is no partial deposit. A letter's face value is
+ *  its whole gold (letterGoldOf): text added to the balance would turn it to
+ *  text, which no payment ever draws down. */
 export function depositAllLetters(accounts, regionIndex, player, { online = isOnlinePage() } = {}) {
   mustValidate(accounts, regionIndex);
   const g = goldRegion(accounts, regionIndex, online);   // EMPIRE-ACCOUNT: online, paid into the Empire's account
   let paid = 0;
   for (;;) {
-    const loc = player.takeLetter();
-    if (!loc) break;
-    accounts[g].accountGold += loc.value ?? 0;
-    paid += loc.value ?? 0;
+    const letter = player.takeLetter();
+    if (!letter) break;
+    const letterGold = letterGoldOf(letter);
+    accounts[g].accountGold += letterGold;
+    paid += letterGold;
   }
   if (online) garnishDeposit(accounts, g, paid);   // REALM P0.3: the letters too
   return TRANSACTION_RESULT.NONE;

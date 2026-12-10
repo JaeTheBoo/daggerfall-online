@@ -24,7 +24,7 @@
 import { pathOf, SPEC_RESET_GOLD } from './arcanePaths.js'; // the price's one home, where the choice boxes name it
 import { martialPathOf } from './martialPaths.js';
 import { totalGoldAmount, payUndoable } from './court.js';
-import { accountOfSave, REALM_EMPIRE_ACCOUNT } from '../net/realm/realmGoldLaw.js'; // EMPIRE-ACCOUNT: the account online gold pays from
+import { accountOfSave, bankGoldOf, REALM_EMPIRE_ACCOUNT } from '../net/realm/realmGoldLaw.js'; // EMPIRE-ACCOUNT: the account online gold pays from
 import { computeEntityMods } from './entityMods.js';
 import { t } from './textManager.js';
 
@@ -45,7 +45,7 @@ const resetAccount = (entity) => (entity?._online === true ? accountOfSave(entit
 /** What can pay a reset: the coins and letters (totalGoldAmount), and online the Empire's account. */
 export function resetGold(entity) {
   const account = resetAccount(entity);
-  return totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0);
+  return totalGoldAmount(entity) + bankGoldOf(account);
 }
 
 /** Why `family`'s path cannot be reset now, or null when it can: no such family, nothing held, or too little gold. */
