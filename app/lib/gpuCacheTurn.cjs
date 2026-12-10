@@ -9,9 +9,10 @@
 const nodeFs = require('node:fs');
 const path = require('node:path');
 
-/** The caches under userData (Electron's session data), as Electron 42's Chromium 148 names them: a partition's
- *  GPUCache, DawnWebGPUCache, DawnGraphiteCache (gpu_disk_cache_type.cc GetGpuDiskCacheSubdir); the reserved caches
- *  newer Electron opens (electron_browser_client.cc, GpuCacheDirectory); and DawnCache, the older partition name. */
+/** The caches under userData (Electron's session data), as Electron 45's Chromium 156 names them: a partition's
+ *  GPUCache, DawnWebGPUCache, DawnGraphiteCache (gpu_disk_cache_type.cc GetGpuDiskCacheSubdir); the reserved
+ *  ShaderCache, GrShaderCache and GPUPersistentCache it opens beside them, and GraphiteDawnCache
+ *  (electron_browser_client.cc, GpuCacheDirectory); and DawnCache, the older partition name. */
 const CACHE_DIRS = Object.freeze([
   'GPUCache', 'DawnWebGPUCache', 'DawnGraphiteCache',
   'ShaderCache', 'GrShaderCache', 'GraphiteDawnCache', 'GPUPersistentCache',

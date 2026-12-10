@@ -40,6 +40,10 @@ npm start              # the app
 npm run dist           # installers into app/release/
 ```
 
+The shell is Electron 45 (`app/package.json`). The installers are 64-bit: Windows x64, Linux x86_64 and macOS on
+Apple silicon. Electron 45 needs macOS 13 or later (`build.mac.minimumSystemVersion`), so an older Mac keeps the
+version it has (A Mac too old for a release, below). Electron builds nothing for 32-bit Windows.
+
 `DAGGER_DEV_URL` points the shell at a Vite server; `DAGGER_SKIP_ARENA2_PROMPT` and `DAGGER_NO_UPDATE_CHECK` serve
 headless runs. `tools/appShellProbe.mjs` drives the real shell under xvfb; `DAGGER_SHELL_EXE` points it at a packaged
 build.
@@ -364,6 +368,9 @@ nobody who began it.
 ## Open
 
 - Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app.
+- Electron 45 is seen on Windows only: the game in the world on D3D11 and on Vulkan, unpacked and packaged. Its
+  macOS and Linux builds are not seen yet.
+- `tools/appShellProbe.mjs` stops at its first step: with no game files, Play asks a question before the game starts.
 - Vulkan: the blank-window box over a truly blank window and the backdrop flip are not checked on a Windows GPU.
 - `LEGACY_DOWNLOAD_FILES` copies go once no copy older than the rename is left to ask for them.
 - The test realm's copy: a whole sign-in through its launcher and a session of play in it are not seen yet. Windows
