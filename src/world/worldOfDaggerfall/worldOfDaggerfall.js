@@ -138,8 +138,8 @@ export async function fetchPackBytes(
 
 /** The browser's sources: a region's pack bytes (null for a folder the
  *  mod does not ship) and every prefab's text by name (none when their
- *  module did not load - AUDIT BRANCH (WoD) M2: the loader then stands no
- *  site, and the world goes on without them). */
+ *  module did not load: the loader then stands no site, and the world goes
+ *  on without them). */
 export const browserWodSources = Object.freeze({
   regions: () =>
     Object.keys(PACK_URLS)
