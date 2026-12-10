@@ -8,7 +8,7 @@
   "homepage": "https://daggerfalljs.dev/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/JaeTheBoo/dfo-online-releases.git"
+    "url": "https://github.com/JaeTheBoo/daggerfall-online.git"
   },
   "main": "main.cjs",
   "scripts": {
@@ -35,7 +35,7 @@
       {
         "provider": "github",
         "owner": "JaeTheBoo",
-        "repo": "dfo-online-releases"
+        "repo": "daggerfall-online"
       }
     ],
     "files": [

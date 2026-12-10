@@ -53,7 +53,7 @@ build.
 
 `.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, or for
 a dispatch on main with `release_tag`. A pushed `app-v*` tag starts nothing: anyone with write access can push one,
-and `publish` takes `RELEASE_TOKEN` from the `production` environment, which serves main alone (`CI-Box.md`). Only an
+and `publish` runs in the `production` environment, which serves main alone (`CI-Box.md`). Only an
 admin may move or delete an `app-v*` tag (the "Release tags" ruleset). A merge is released only when the client moved since the
 newest release on main's line, whose tag this repository keeps (`infra/realm/deployParts.mjs`). A dispatch with no tag builds artifacts only, with
 `publish: null` and no update metadata.
@@ -96,16 +96,18 @@ release whose tag holds the merge, and rewrites that release's notes (`renotes`)
 No patch-notes file may be committed (`PATCH_NOTES_PATH_RE`). Each deploy of main also posts the notes it brings in
 Discord (Hosting.md, The Release Notes post).
 
-**The release host.** Installed copies read their releases from `JaeTheBoo/dfo-online-releases` by name
-(`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`, and `app/package.json`'s `publish`,
-which the updater reads). The website's downloads link there too. That repository must stay public, and its Actions
-stay off. Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there
-with `secrets.RELEASE_TOKEN`, a token for that repository alone, kept in the `production` environment. Its tag goes on the host's default branch, because
-the built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
+**The release host.** Installed copies read their releases from this repository, `JaeTheBoo/daggerfall-online`, by
+name (`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`, and `app/package.json`'s
+`publish`, which the updater reads). The website's downloads link here too, so this repository must stay public.
+`vars.RELEASE_REPO` is unset, so `publish` stages here with the workflow's own token and tags the built commit. Set to
+another repository, `publish` stages there with `secrets.RELEASE_TOKEN`, a token for that repository alone, kept in the
+`production` environment. That tag goes on the host's default branch, because the built commit is not there. The same
+tag is cut here at the built commit, so `notes` and `renotes` still find it.
 
-**The old host.** Copies installed before the move ask `Lattymoy/daggerfall-js-source` for updates. Its newest release
-is the first one built to read the new host, so an old copy that updates moves across. No release is published there
-again, and that release stays its newest. The new host also carries the private servers' pinned release
+**The old hosts.** Copies installed before a move ask an older host for updates. `Lattymoy/daggerfall-js-source` sends
+its copies on to `JaeTheBoo/dfo-online-releases`, and that host sends them here. Each old host's newest release is the
+first one built to read the next host, so an old copy that updates moves across. No release is published on an old
+host again, and that release stays its newest. The release host also carries the private servers' pinned release
 (`app/lib/hostingPin.cjs`), because a copy fetches that release's game by its tag. That release has no signed
 statement, so the pin also names its manifest's sha256, and a copy takes no other manifest under that tag.
 
@@ -324,9 +326,10 @@ nobody who began it.
 - The game page is granted only the permissions the game uses, and no other page anything (the owner).
 - ARENA2 never enters the repo, the build or the installer. The shell reads the player's folder.
 - The appId `dev.daggerfalljs.app` never changes, or installed copies stop seeing updates.
-- The repository named `JaeTheBoo/dfo-online-releases` stays public, keeps that name and is never archived. Installed
-  copies ask it for every update, and accept downloads from it alone.
-- `Lattymoy/daggerfall-js-source` keeps the release that moves old copies to the new host as its newest.
+- The repository named `JaeTheBoo/daggerfall-online` stays public, keeps that name and is never archived. Installed
+  copies ask it for every update, and accept downloads from it alone (the owner).
+- `Lattymoy/daggerfall-js-source` and `JaeTheBoo/dfo-online-releases` stay public. Each keeps the release that moves
+  old copies to the next host as its newest.
 - The main app takes no update its release's signed statement does not vouch for. A release key's private half never
   enters the repository, and only the `sign` job holds `main` (the owner).
 - A private server answers nothing without its join code, and a bridge answers the game page alone (the owner).

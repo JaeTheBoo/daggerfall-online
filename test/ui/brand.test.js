@@ -139,7 +139,7 @@ test('BR1: what the rebrand deliberately did NOT touch, and why', () => {
     'the appId is an INSTALL IDENTITY - change it and every installed copy stops seeing updates and an install-over leaves two apps');
   assert.match(read('app/package.json'), /"homepage": "https:\/\/daggerfalljs\.dev\/"/,
     'the domain is live - it moves with DNS, not with a commit');
-  assert.match(read('app/main.cjs'), /api\.github\.com\/repos\/JaeTheBoo\/dfo-online-releases\/releases\/latest/,
+  assert.match(read('app/main.cjs'), /api\.github\.com\/repos\/JaeTheBoo\/daggerfall-online\/releases\/latest/,
     'the releases API is the REPOSITORY\'s name - a rename redirects, but the bible\'s links and every past release URL are written against this one');
   assert.equal(JSON.parse(read('package.json')).name, 'daggerfall-js-source', 'and the package name follows the repository');
   assert.match(read('src/systems/modSettings.js'), /const STORE_KEY = 'dfjs-mod-settings';/,
