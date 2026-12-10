@@ -154,21 +154,10 @@
     "why": "a journey's swim would count its game minutes, past the pace"
   },
   {
-    "name": "MOTION-raise-gate-open",
-    "file": "src/net/realm/heldClock.js",
-    "old": "  if (gate === 'raise') return held.raise == null || held.minutes - held.raise > HELD_RAISE_MINUTES;",
-    "new": "  if (gate === 'raise') return true;",
-    "tests": [
-      "test/net/heldclock.test.js",
-      "test/server/charhome_fields.test.js"
-    ],
-    "why": "a raise every checkpoint"
-  },
-  {
     "name": "MOTION-train-gate-open",
     "file": "src/net/realm/heldClock.js",
-    "old": "  if (gate === 'train') return held.train == null || held.minutes - held.train >= HELD_TRAIN_MINUTES;",
-    "new": "  if (gate === 'train') return true;",
+    "old": "  return held.train == null || held.minutes - held.train >= HELD_TRAIN_MINUTES;",
+    "new": "  return true;",
     "tests": [
       "test/net/heldclock.test.js",
       "test/server/charhome_fields.test.js"
@@ -178,8 +167,8 @@
   {
     "name": "MOTION-lesson-own-gate",
     "file": "src/net/realm/heldClock.js",
-    "old": "export const HELD_GATES = Object.freeze({ raise: 'raise', train: 'train', lesson: 'train' });",
-    "new": "export const HELD_GATES = Object.freeze({ raise: 'raise', train: 'train', lesson: 'lesson' });",
+    "old": "export const HELD_GATES = Object.freeze({ train: 'train', lesson: 'train' });",
+    "new": "export const HELD_GATES = Object.freeze({ train: 'train', lesson: 'lesson' });",
     "tests": [
       "test/net/heldclock.test.js",
       "test/server/charhome_fields.test.js"
@@ -211,12 +200,12 @@
   {
     "name": "MOTION-home-gate-unasked",
     "file": "server/src/characterHome.js",
-    "old": "      if (!heldGateOpen(held, m.k)) {",
-    "new": "      if (false) {",
+    "old": "      if (!heldGateOpen(held, m.k)) return no('soon');",
+    "new": "      if (false) return no('soon');",
     "tests": [
       "test/server/charhome_fields.test.js"
     ],
-    "why": "the judge would run a raise or session the clock holds shut"
+    "why": "the judge would run a session the clock holds shut"
   },
   {
     "name": "MOTION-page-seed",
@@ -278,16 +267,6 @@
       "test/systems/skillacts.test.js"
     ],
     "why": "the page's own pass would run over the realm's answer"
-  },
-  {
-    "name": "MOTION-raise-held-wait-unasked",
-    "file": "src/systems/realmActs.js",
-    "old": "  !entity.chargenDone || skillCheckWait(entity, Math.floor(ownMinutes())) > 0 ? refusedText() : null;",
-    "new": "  !entity.chargenDone || skillCheckWait(entity, Math.floor(ownMinutes())) > 0 || heldWaitMs('raise') > 0 ? refusedText() : null;",
-    "tests": [
-      "test/systems/skillacts.test.js"
-    ],
-    "why": "a raise the held clock shuts would never reach the home, which keeps its uses owed"
   },
   {
     "name": "MOTION-told-no-mastery",
@@ -373,22 +352,12 @@
   {
     "name": "MOTION-raise-virtue",
     "file": "src/systems/skillActs.js",
-    "old": "  if (!entity.chargenDone || usesVirtueLeveling(entity) || skillCheckWait(entity, minutes) > 0) return refused();",
-    "new": "  if (!entity.chargenDone || skillCheckWait(entity, minutes) > 0) return refused();",
+    "old": "  if (!entity.chargenDone || usesVirtueLeveling(entity)) return refused();",
+    "new": "  if (!entity.chargenDone) return refused();",
     "tests": [
       "test/server/gameserver_actjudge.test.js"
     ],
     "why": "the virtue rules would run the classic pass"
-  },
-  {
-    "name": "MOTION-raise-six-hours",
-    "file": "src/systems/skillActs.js",
-    "old": "  if (!entity.chargenDone || usesVirtueLeveling(entity) || skillCheckWait(entity, minutes) > 0) return refused();",
-    "new": "  if (!entity.chargenDone || usesVirtueLeveling(entity)) return refused();",
-    "tests": [
-      "test/server/gameserver_actjudge.test.js"
-    ],
-    "why": "the save's six hours would not hold a raise"
   },
   {
     "name": "MOTION-page-tallies-session",
@@ -503,12 +472,12 @@
   {
     "name": "MOTION-birth-clock-unbounded",
     "file": "src/net/realm/birthMakeup.js",
-    "old": "  if (!(checked >= 0 && checked <= HELD_RAISE_MINUTES)) return 'clock';",
+    "old": "  if (!(checked >= 0 && checked <= BIRTH_CLOCK_MINUTES)) return 'clock';",
     "new": "  if (!(checked >= 0)) return 'clock';",
     "tests": [
       "test/net/birthskills.test.js"
     ],
-    "why": "a newborn's first raise could come at once"
+    "why": "a first save could carry a skill check stamped long before its creation"
   },
   {
     "name": "MOTION-birth-train-unread",
@@ -663,16 +632,6 @@
       "test/net/birthskills.test.js"
     ],
     "why": "an heir would carry the full hearth from a parent who never earned it"
-  },
-  {
-    "name": "MOTION-owed-unkept",
-    "file": "server/src/characterHome.js",
-    "old": "        if (HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (m.k)] === 'raise' && !held.ro) {",
-    "new": "        if (false) {",
-    "tests": [
-      "test/server/charhome_fields.test.js"
-    ],
-    "why": "a raise the held clock shuts would lose the point it was owed"
   },
   {
     "name": "MOTION-owed-unpassed",

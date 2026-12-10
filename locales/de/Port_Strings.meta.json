@@ -32099,19 +32099,9 @@
   "tr": "72170b350b72",
   "by": "claude-in-session"
  },
- "pause.skills.tickReadyHome": {
-  "en": "f3dbafb8e044",
-  "tr": "af666b664681",
-  "by": "claude-in-session"
- },
  "pause.skills.tickReadyLater": {
   "en": "324cdbe63822",
   "tr": "de7151bef835",
-  "by": "claude-in-session"
- },
- "pause.skills.tickReadyNight": {
-  "en": "114ed850d9da",
-  "tr": "3cc9e6c67b2b",
   "by": "claude-in-session"
  },
  "pause.skills.unknown": {
@@ -39622,16 +39612,6 @@
  "realm.private": {
   "en": "40c5934fafa7",
   "tr": "960d156c8214",
-  "by": "claude-in-session"
- },
- "realm.raise.nextRest": {
-  "en": "223551841d97",
-  "tr": "7c930bf38a63",
-  "by": "claude-in-session"
- },
- "realm.raise.wait": {
-  "en": "9dcace736425",
-  "tr": "f3ef82e05cd2",
   "by": "claude-in-session"
  },
  "realm.roll.stopped": {
@@ -47205,13 +47185,13 @@
   "by": "claude-in-session"
  },
  "tutorials.characterSheet.skillRaise": {
-  "en": "81ca136336cd",
-  "tr": "d044fb3fc3b2",
+  "en": "205b6808da4c",
+  "tr": "0a03bb444637",
   "by": "claude-in-session"
  },
  "tutorials.characterSheet.skillRaiseStats": {
-  "en": "681395dd0dfd",
-  "tr": "8ce29011db14",
+  "en": "f1697bdaffdf",
+  "tr": "31494b53a004",
   "by": "claude-in-session"
  },
  "tutorials.crafting.body": {

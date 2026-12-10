@@ -1,7 +1,7 @@
 // @ts-check
 // A loiter a page tells its home (src/systems/loiterHome.js): the hours a character waited, on its own clock. The home
-// lets them pass on its held clock (net/realm/heldClock.js heldLoitered), so a raise's wait and a training session's
-// count them; the night's wait is live time, which no loiter moves. A loiter takes real seconds to play, so one told
+// lets them pass on its held clock (net/realm/heldClock.js heldLoitered), so a training session's wait counts them;
+// the night's wait is live time, which no loiter moves. A loiter takes real seconds to play, so one told
 // sooner after the last than it could have run is refused, and a page cannot open a wait by words alone.
 import { heldOf, newHeld, loiterFrameOk, loiterHeldOpen, heldLoitered } from '../../src/net/realm/heldClock.js';
 
