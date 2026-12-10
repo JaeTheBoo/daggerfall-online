@@ -1542,6 +1542,15 @@ page's index stands within its kind's most. A guild's shelf asks no membership y
 | `camp` | a World of Daggerfall camp's pile, taken | each character's own | the day |
 | `rite` | the casket of a broken rite, taken | each character's own, wherever it stands | its breach |
 
+**When a list does not come.** A shelf opened before its list came is handed empty and fills when the list comes.
+The page asks again every `STOCK_AGAIN_MS` while the home refuses, or answers null for a list the stock could not
+roll, `STOCK_TRIES` times at most (`src/systems/stockLists.js`). When the asks end on a list the game holds, the
+console says why and the player reads one line a building (`realm.stock.away`). The next open asks again. The home
+logs a roll the stock did not answer, with why (`server/src/homeStock.js` `askStockWhy`), one line a minute at most
+for a character. The game server logs a list that stands nowhere, with the page's type and the files' (`ft`). It
+also logs a roll that failed on its thread and an ask turned away for its shape. A list that stands nowhere is kept
+empty all day, so its line comes once.
+
 **A scene's own container.** A treasure pile, a camp's pile and a rite's casket are rolled by the chain the page
 rolls them with (`src/systems/loot/pileRolls.js`, `riteChest.js`), at the stock's Luck. A treasure pile stands only
 at a marker the building's files hold, in a tavern or a hall of the Thieves Guild or the Dark Brotherhood. A camp
