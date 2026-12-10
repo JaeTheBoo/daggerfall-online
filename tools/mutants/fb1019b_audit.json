@@ -102,8 +102,8 @@
   {
     "name": "AUDIT-1019-L3-1-gate-unread",
     "file": "src/systems/advancement.js",
-    "old": "  if (!night && (skillCheckWait(entity, now) > 0 || heldWaitMs('raise') > 0)) return 0;",
-    "new": "  if (!night && heldWaitMs('raise') > 0) return 0;",
+    "old": "  if (skillCheckWait(entity, now) > 0) return 0;",
+    "new": "  if (false) return 0;",
     "tests": [
       "test/systems/fb1019b_audit.test.js"
     ],
