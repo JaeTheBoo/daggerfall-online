@@ -1,0 +1,30 @@
+[
+  {
+    "name": "VIEWFIRST-the-scene-z-along-the-map-y",
+    "file": "src/world/streamOrder.js",
+    "old": "    view.facingY = -Math.cos(cam.yaw);",
+    "new": "    view.facingY = Math.cos(cam.yaw);",
+    "tests": ["test/world/viewfirst.test.js"]
+  },
+  {
+    "name": "VIEWFIRST-the-bounding-circle-dropped",
+    "file": "src/world/streamOrder.js",
+    "old": "  return angleOffFacing <= view.halfWidth + Math.asin(PIXEL_RADIUS / distance);",
+    "new": "  return angleOffFacing <= view.halfWidth;",
+    "tests": ["test/world/viewfirst.test.js"]
+  },
+  {
+    "name": "VIEWFIRST-the-near-ring-dropped",
+    "file": "src/world/streamOrder.js",
+    "old": "  if (ring <= STREAM_NEAR_RING) return TIER_NEAR;",
+    "new": "  if (ring < 0) return TIER_NEAR;",
+    "tests": ["test/world/viewfirst.test.js"]
+  },
+  {
+    "name": "VIEWFIRST-an-unstable-sort",
+    "file": "src/world/streamOrder.js",
+    "old": "    while (slot > 0 && sortKeys[slot - 1] > key) {",
+    "new": "    while (slot > 0 && sortKeys[slot - 1] >= key) {",
+    "tests": ["test/world/viewfirst.test.js"]
+  }
+]

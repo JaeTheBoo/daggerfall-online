@@ -27,7 +27,11 @@ Tamriel pages (`Tamriel.md`, `Tamriel-Lands.md`).
   location's ground tiles, flattens its rect to the pixel average and blends the edge.
 - **Nature.** `src/world/terrain/terrainNature.js` scatters nature flats on a wilderness pixel, clear of locations.
 - **Streaming.** `src/world/streamingWorld.js` holds the desired pixel grid (`TERRAIN_DISTANCE` 3, a 7x7 grid; the
-  setting allows 1 to 4), builds nearest first, and recenters the floating origin on a pixel change.
+  setting allows 1 to 4) and recenters the floating origin on a pixel change.
+- **Build order.** Every pixel of the grid is built, one at a time. `src/world/streamOrder.js` picks the order each
+  time the stream starts a pixel. The pixel underfoot and its eight neighbours come first, whatever the view. Then
+  come the pixels the camera faces, with a 15-degree margin past the edge of the view. Then the rest. Each group is
+  built nearest first. The Overworld keeps nearest first, and `?viewfirst=off` keeps it everywhere, to compare.
 - **Arrival.** `src/world/locationEntrance.js` stands a traveller just outside a random side of the location, or at its
   nearest start marker in a city, facing in. Fast travel, court release and ship arrival pass a reposition to
   `src/scenes/world.js` `_teleportToPixel` (`REPOSITION`, `src/systems/ship.js`). A landing held inside a solid moves
@@ -37,7 +41,7 @@ Tamriel pages (`Tamriel.md`, `Tamriel-Lands.md`).
 ## Rules
 
 - The data math is DFU's, ported 1:1 unless a departure is named here.
-- A teardown of built pixels (the roads loading late, a season re-skin) re-queues them nearest first and holds the
+- A teardown of built pixels (the roads loading late, a season re-skin) re-queues them in the build order and holds the
   player's motor until their own pixel stands again (`src/scenes/world.js` `rebuildRoadless`).
 - Only one location stands on a map pixel.
 
@@ -53,6 +57,9 @@ The modules port `MeshReader.cs`, `RMBLayout.cs`, `RDBLayout.cs`, `DaggerfallLoc
   but not DFU's samples.
 - The streaming map uses a closed-form pixel mapping instead of DFU's incremental accumulation; it is the same mapping
   without drift.
+- The build order: DFU builds the player's terrain first and the rest in its terrain array's order
+  (`StreamingWorld.InitPlayerTerrain`, `UpdateTerrains`). Ours builds what the player faces first, because the grid is
+  wider and each pixel takes longer to build.
 - The billboard shader samples bottom-up textures the right way up; the mesh path keeps DFU's negative-V convention.
 
 ## Code and tests
@@ -61,12 +68,13 @@ The modules port `MeshReader.cs`, `RMBLayout.cs`, `RDBLayout.cs`, `DaggerfallLoc
   `src/world/rdbLayout.js`, `src/world/staticDoors.js`, `src/world/staticBuildings.js`, `src/world/actionSystem.js` -
   layout
 - `src/world/terrain/` - terrain sampling, texturing and nature
-- `src/world/streamingWorld.js`, `src/world/locationEntrance.js` - streaming and arrival
+- `src/world/streamingWorld.js`, `src/world/streamOrder.js`, `src/world/locationEntrance.js` - streaming, its build
+  order and arrival
 - Town life is wired here but documented with its systems: the population (`src/world/city/cityNavigation.js`,
   `src/characters/mobile/mobilePerson.js`), the watch (`src/scenes/cityGuards.js`), talk (`src/systems/talk/`) and
   the court (`src/systems/court.js`). Windmills are `Windmills.md`.
 - `test/world/terrain/terrain.test.js` - the sampler, tiles and location stamp on fixed pixels
-- `test/world/streaming.test.js` - the streaming grid
+- `test/world/streaming.test.js` - the streaming grid; `test/world/viewfirst.test.js` - the build order
 - `test/world/audit64_layout.test.js` - the layout rules ported from DFU
 - `test/player/enterexit.test.js`, `test/systems/travelArrival.test.js`, `test/scenes/fixc_firstStart.test.js` -
   arrival and the first stand
