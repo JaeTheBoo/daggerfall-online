@@ -43,8 +43,9 @@
 // whole, which is the manifest-last instinct the ingest already
 // proved out, applied per file.
 //
-// Plain Node, no Electron imports - the preload requires it, and the
-// repo's own `node --test` suite exercises it directly
+// Plain Node, no Electron imports - the main process runs it for the
+// sandboxed game page (app/lib/storageHost.cjs), and the repo's own
+// `node --test` suite exercises it directly
 // (test/systems/save/filestorage.test.js).
 
 'use strict';
@@ -158,6 +159,21 @@ function parseDataUrl(value) {
 /** A pref's file - the one spelling getItem/setItem and readPref share. */
 const prefPath = (root, key) => path.join(root, PREFS_DIR, encodePrefName(key));
 
+/**
+ * The folder the slots live in, under a user-data directory: what Open Saves Folder opens and the page names.
+ * @param {string} root the shell's user-data directory
+ * @returns {string}
+ */
+const savesPathOf = (root) => path.join(root, SAVES_DIR);
+
+/**
+ * Whether a key's value may be kept in a read cache: everything but a slot's screenshot, which is read only to be
+ * shown and whose spelling is the disk's to say.
+ * @param {string} key
+ * @returns {boolean}
+ */
+const keepsValue = (key) => slotOf(String(key))?.kind !== 'shot';
+
 /** ONE pref, read straight off its file: no store built, so no scan of Saves/ (FPS-VSYNC, AUDIT 28e: the shell's
  *  launch read of the settings blob built a whole store for it - every slot's folder listed, before the single-instance
  *  lock, 22 ms at 300 slots). Absent or unreadable reads as null, localStorage's answer. */
@@ -192,7 +208,7 @@ function writePref(root, key, value) {
  *             rescan:()=>void, root:string }}
  */
 function createFileStorage(root, { scanTtlMs = 2000, readTtlMs = 1000 } = {}) {
-  const savesDir = path.join(root, SAVES_DIR);
+  const savesDir = savesPathOf(root);
   const prefsDir = path.join(root, PREFS_DIR);
   const slotDir = (n) => path.join(savesDir, `SAVE${n}`);
 
@@ -383,7 +399,7 @@ function createFileStorage(root, { scanTtlMs = 2000, readTtlMs = 1000 } = {}) {
 }
 
 module.exports = {
-  createFileStorage, readPref, writePref,
+  createFileStorage, readPref, writePref, savesPathOf, keepsValue,
   // exported for the test pins
   SAVE_DATA_PREFIX, SAVE_INFO_PREFIX, SAVE_SHOT_PREFIX,
   encodePrefName, decodePrefName, parseDataUrl,
