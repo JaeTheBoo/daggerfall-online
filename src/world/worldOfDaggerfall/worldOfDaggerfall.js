@@ -58,19 +58,17 @@ export const wodOn = () => !!modSetting(WOD_VENDOR, 'Enabled');
 export const wodMountainsOn = () => !!modSetting(WOD_VENDOR, 'Mountains');
 
 const IN_BROWSER = typeof window !== 'undefined';
-// Vite's glob doors (the dynamic-skies pattern): the packs as URLs the
+// Vite's glob door (the dynamic-skies pattern): the packs as URLs the
 // build emits beside the bundle (INLINE1 keeps anything under vendor/
-// out of the JS), the prefabs as text, each its own lazy chunk. Node
-// sees empty tables and the tests feed the same files off the disk.
+// out of the JS). The prefabs' texts are one module of their own
+// (wodPrefabTexts.js). Node sees empty tables and the tests feed the
+// same files off the disk.
 const PACK_URLS = IN_BROWSER
   ? import.meta.glob('../../../vendor/world-of-daggerfall/Locations/*.bin', {
       eager: true,
       query: '?url',
       import: 'default',
     })
-  : {};
-const PREFAB_TEXT = IN_BROWSER
-  ? import.meta.glob('../../../vendor/world-of-daggerfall/LocationPrefab/*.txt', { query: '?raw', import: 'default' })
   : {};
 
 const baseName = (p) => p.split('/').pop();
@@ -139,8 +137,9 @@ export async function fetchPackBytes(
 }
 
 /** The browser's sources: a region's pack bytes (null for a folder the
- *  mod does not ship) and every prefab's text by name (null for one
- *  whose chunk did not load - AUDIT BRANCH (WoD) M2). */
+ *  mod does not ship) and every prefab's text by name (none when their
+ *  module did not load - AUDIT BRANCH (WoD) M2: the loader then stands no
+ *  site, and the world goes on without them). */
 export const browserWodSources = Object.freeze({
   regions: () =>
     Object.keys(PACK_URLS)
@@ -156,13 +155,15 @@ export const browserWodSources = Object.freeze({
     }
   },
   prefabs: async () => {
-    const out = new Map();
-    await Promise.all(
-      Object.entries(PREFAB_TEXT).map(async ([p, load]) => {
-        out.set(baseName(p).replace(/\.txt$/, ''), await load().catch(() => null));
-      }),
-    );
-    return out;
+    try {
+      const { WOD_PREFAB_TEXTS } = await import('./wodPrefabTexts.js');
+      return new Map(
+        Object.entries(WOD_PREFAB_TEXTS).map(([path, text]) => [baseName(path).replace(/\.txt$/, ''), text]),
+      );
+    } catch (e) {
+      console.warn(`[wod] the prefabs did not load: ${e?.message ?? e}`);
+      return new Map();
+    }
   },
 });
 
