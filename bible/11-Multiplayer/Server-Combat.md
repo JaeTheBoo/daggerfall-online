@@ -330,11 +330,13 @@ the stream's turn as well. A rest encounter's foe waits for the stream.
 **The verdict.** Every `hit` is answered to its seat alone with a `blow` frame, ahead of that record
 (`RoomFoes.hit`): `d` the damage that reached the foe's health, 0 for a miss; `no` for a blow refused, for its
 rate, its reach, its line, its swing or a foe that is dead; `pz` when the blade's dose was spent; and `q`, the
-number the `hit` carried. The seat's page plays the blow from it (How the client shows it).
+number the `hit` carried. A blow that took health says `cr` when its critical strike came up and `bs` when it
+was a backstab. The roll is heard for these (`rollNotedAsSeat`, `rollWords` in `game-server/src/seatRolls.js`).
+The seat's page plays the blow from it (How the client shows it).
 
 **A shaft's verdict.** A seat's shaft that meets a foe is answered the same way, when it lands
-(`RoomShots._shotHit`): a `blow` frame with `sh`, the shot's number, in place of `q`. A shaft that meets no foe
-says nothing.
+(`RoomShots._shotHit`): a `blow` frame with `sh`, the shot's number, in place of `q`, and `cr` and `bs` as a
+swing's. A shaft that meets no foe says nothing.
 
 **A blade's dose.** The dose is on the server's own record of the seat's right-hand weapon. The roll spends it on
 the first blow that takes health (`onInflictPoison`), and the foe makes its saving throw on the server's dice
@@ -2316,7 +2318,7 @@ The frames go over the game server's own socket. The relay carries none of them.
 | `stats` | down | `stats`, the motor stats the seat's body runs on from now: a record read after the welcome (Waiting for the record). |
 | `foes` | down | the room host's foes frame (`n`, `k`, `f`, `tm`, and `lc` when full), keyed `dungeon:<locationId>`. `x` carries the rest encounters, and a full frame sets `xf`: `XF_WHOLE`, or `XF_STANDING` once the room has forgotten a body. A caster's record carries `c`, its cast's number, and `s`, the spell's index. Every `GS_FOES_MS` while something changed; a full one after a join and every `FOES_FULL_MS`. A layout foe's first record and each full frame's say the room's marks: `z` 1 for an elite and 0 for none, and `cp` a champion's trait. A traited foe's record carries `bw` 1 in its wrath and `bv` its ward's share. A dead foe's record carries `j`, the relay id of the seat whose Soul Trap it held, and `q`, the trap's roll settled (100 taken, 0 failed), for `KILLED_BY_MS`. A foe's record carries its wind-up while it winds up, as a room host's does: `wk` the shape and its flags, `wy` its yaw, `wl` the ms to its landing, `wo` where it was wound up and `wn` its serial, with `wp` a shot's or a leap's point. For `WIRE_LANDED_S` after the landing, `wk` has the landed flag and `wl` is 0. A held wind-up's `wl` runs to its landing unheld, and it has the landed flag through its hold (The hold). `ws` is 2 while the foe overreaches. At any other time the record carries none of them. A live foe that is not hostile carries `pc` 1: a passive one from its build, and one a language check or a spell calmed. |
 | `hit` | up | `i` the layout foe, `kind` melee. With `xs` 1, `i` is a rest encounter's number. `q`, 1 to 65535, is the swing's number, which the verdict says back. `w`, `u` or `bh` name the piece the swing struck with (The hand's piece). `sw`, `oh`, `tc` and `tu` are the swing's terms, and `wy` says why a number is told, with `fl` 1 for a fall and `qk` 1 for a quest's kill. The server refuses a `hit` of kind arrow or spell. |
-| `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
+| `blow` | down | the verdict on a `hit` or on a shot's shaft, to its seat alone: `i` (and `xs`) the foe, `d` the damage that reached its health, `no` 1 for a blow refused, `pz` 1 for a dose spent, `cr` 1 for a critical strike and `bs` 1 for a backstab on a blow that took health, and the hit's `q` or the shot's number `sh`. The client leaves a malformed one unplayed (`readGsBlow`). |
 | `files` | down | `gf`, the mark of the server's copy of each game file a dungeon is built from (`GS_MARKED_FILES`), each `[name, mark]`: the first sixteen hex digits of the file's SHA-256 (`fileMarksOf`). Sent after the welcome of a room built from the game's files. |
 | `gfx` | up | `f`, the marked files whose copy on the page is not the server's. The server logs it once a seat and refuses nothing. A malformed one closes the socket. |
 | `swing` `at` | up | on a `swing` frame: the held foe the swinger's blow is at, 1 to `FOE_SEQ_MAX` and never the swinger. `sh` 1 says the blow is a shaft that met it. A malformed one closes the socket with 4002 (`readGsSwing`). |
@@ -2394,7 +2396,8 @@ seat's socket with 4002, and the thread goes on for every other seat. The log sa
   `served`): no damage, no dose, no wear, and no hit or miss played. The swing is kept, and its `hit` goes up with
   its number. The `blow` frame plays it (`landServedBlow`): a blow that took health as the hit's sound, the blood,
   the foe's cry, its thorns and a concealed foe's flash; any other as the miss's sound. The HUD's hit number is the
-  server's too (`reportPlayerAttack`). A swing unanswered for
+  server's too (`reportServedBlow`, `reportPlayerAttack`): gold for the verdict's `cr`, gold and tagged for its
+  `bs`. A backstab also puts "Successful backstab!" on the HUD line, as the page's own roll does. A swing unanswered for
   `SERVED_SWING_KEPT_MS` is forgotten. The dungeon host gains no statement for it: its swing loop reads the
   served swings' door in place of the weapon's.
 - This player's own shaft lands nothing on such a foe (`servedShaftHit`, called in the arrow law's place): no roll,
@@ -3248,11 +3251,12 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
   half; the report's `rz`; the page that says it.
 - `test/server/gameserver_blowverdict.test.js` - a hit, a miss and a refusal each answered to the seat alone with
   the swing's number; the verdict ahead of the foe's record; a blade's dose spent once from the server's record;
-  the `hit`'s `q` and the `blow` frame on the wire.
+  a hit's critical strike and backstab said, and a miss's not; the `hit`'s `q` and the `blow` frame on the wire.
 - `test/scenes/gsblow.test.js` - a swing at a served foe rolls and plays nothing; the hit and the miss played at
   the verdict; a refused blow, a dose spent, a frame the socket refused, a swing forgotten; the foes this page
-  rolls left to the weapon; a shaft's verdict on a layout foe, a surplus puppet and a rest's encounter; a layout
-  foe the stream names loses the page's mark and fates.
+  rolls left to the weapon; a shaft's verdict on a layout foe, a surplus puppet and a rest's encounter; a
+  verdict's critical strike and backstab on the hit numbers and the HUD line; a layout foe the stream names loses
+  the page's mark and fates.
 - `test/server/gameserver_shotverdict.test.js` - a shaft's hit and its miss answered by the shot's number, and a
   shaft into a wall not; the server's marks of its game files, the `files` and `gfx` frames, and the seat's log.
 - `test/scenes/gsfilecheck.test.js` - a file's mark; the files that differ logged once and told each time.
