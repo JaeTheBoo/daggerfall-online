@@ -976,8 +976,6 @@ export function sageCardsInto(cards, looks, t, kindle, at, eye) {
   return cards;
 }
 
-// BLOOD-OF-COLDHARBOUR (2026-10-30, for Trakel, a $200 patron: "a dark violet, smokey haze that drifts around the sprite
-// with more pronounced particles of crimson like blood that bubble up from the ground and drift off into daedric runes"):
 // THE VAMPIRIC HAZE, Sage's Smoke's way in Coldharbour's colours (ui/playerBadge.js COLD_*), premultiplied - crimson runes
 // and pooling blood over a violet shade at the feet, low haze on the strip, and the third draw: wisps of the haze and
 // drops of blood rising like embers, each opening into a rune and fading. Its cards ride the Sage's uniforms. Its

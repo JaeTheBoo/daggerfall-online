@@ -1,6 +1,6 @@
-// NIRNROOT-SAGE — BLOB-MARLEY'S OWN: THE NIRNROOT SAGE, ITS GLYPH, AND SAGE'S SMOKE (2026-10-26).
+// NIRNROOT-SAGE — JORY-QUILL'S OWN: THE NIRNROOT SAGE, ITS GLYPH, AND SAGE'S SMOKE (2026-10-26).
 //
-// For Blob-Marley, an Immortal backer - his custom aura, worked out with the Shadow Fang account: "a cloud of billowing smoke with
+// For Jory-Quill, an Immortal backer - his custom aura, worked out with the Shadow Fang account: "a cloud of billowing smoke with
 // nirnroots circling around me", and his final idea, "billowing smoke, circling nirn roots around midsection, small
 // glowing green runes encircling feet". The owner named the title Nirnroot Sage and its glyph a nirnroot sprig. The
 // handle list grants all three together (TIER_LISTS, TIER_GLYPH and TIER_AURA, WIKIMAID's law); the title is drawn a
@@ -40,10 +40,11 @@ import {
   SAGE_RGB, SAGE_LEAF_RGB, SAGE_FAN, SAGE_FAN_R, sageRatesWhole, sagePuff, sageRoot, sageClock, sageCardsInto,
 } from '../../src/render/auraRing.js';
 import { glslFunctions, GlslDiscard } from '../glsl.mjs';
+import { configWithNameLists, listInConfig } from '../nameLists.mjs';
 
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const { subtle } = webcrypto;
-const toml = rd('server-account/wrangler.toml');
+const toml = configWithNameLists(rd('server-account/wrangler.toml'));
 const v = (k) => new RegExp(`^${k} = "([^"]*)"$`, 'm').exec(toml)?.[1];
 /** The Worker's config as it reads it: every handle list. */
 const ENV = Object.fromEntries([...toml.matchAll(/^([A-Z_]+_HANDLES) = "([^"]*)"$/gm)].map((m) => [m[1], m[2]]));
@@ -181,12 +182,12 @@ test('NIRNROOT-SAGE the glyph\'s shape (NIRN-LEAF): a nirnroot leaf - one outlin
 
 // ── THE GRANT ───────────────────────────────────────────────────────
 
-test('NIRNROOT-SAGE grant: NIRNROOT_SAGE_HANDLES names Blob-Marley, and the list grants the title, its glyph AND Sage\'s Smoke together, case-folded; worn while held, read off the config alone; off the list all three go, a guest holds none, every other list\'s holder and a near name hold none; no staff command rides it (mutants: the handle, the list\'s key, the glyph\'s word, the aura\'s grant)', () => {
-  assert.equal(v('NIRNROOT_SAGE_HANDLES'), 'Blob-Marley', 'for the in-game account BLOB-MARLEY');
+test('NIRNROOT-SAGE grant: NIRNROOT_SAGE_HANDLES names Jory-Quill, and the list grants the title, its glyph AND Sage\'s Smoke together, case-folded; worn while held, read off the config alone; off the list all three go, a guest holds none, every other list\'s holder and a near name hold none; no staff command rides it (mutants: the handle, the list\'s key, the glyph\'s word, the aura\'s grant)', () => {
+  assert.equal(listInConfig(rd('server-account/wrangler.toml'), 'NIRNROOT_SAGE_HANDLES'), '', 'declared and blank, as the box\'s secrets file names the holder');
   assert.equal(TIER_LISTS.nirnrootsage, 'NIRNROOT_SAGE_HANDLES');
   assert.equal(TIER_GLYPH.nirnrootsage, 'nirnrootsage');
   assert.equal(TIER_AURA.nirnrootsage, 'sagesmoke');
-  for (const h of ['Blob-Marley', 'BLOB-MARLEY', 'blob-marley']) {
+  for (const h of ['Jory-Quill', 'JORY-QUILL', 'jory-quill']) {
     const p = row(h);
     assert.deepEqual(titlesHeld(p, ENV), ['nirnrootsage'], `${h}: the Nirnroot Sage, by name, case-folded`);
     assert.deepEqual(glyphsOf(p, ENV, LATER), ['nirnrootsage'], 'and its glyph');
@@ -194,7 +195,7 @@ test('NIRNROOT-SAGE grant: NIRNROOT_SAGE_HANDLES names Blob-Marley, and the list
     assert.equal(equipRefusal('nirnrootsage', p, ENV), null);
     assert.equal(auraRefusal('sagesmoke', p, ENV), null, 'his to wear');
   }
-  const bm = row('Blob-Marley', { title: 'nirnrootsage', aura: 'sagesmoke' });
+  const bm = row('Jory-Quill', { title: 'nirnrootsage', aura: 'sagesmoke' });
   assert.equal(titleWorn(bm, ENV), 'nirnrootsage');
   assert.equal(auraWorn(bm, ENV), 'sagesmoke');
   assert.equal(auraWorn(bm), undefined, 'without the config, the Broker\'s alone - the smoke is a list\'s');
@@ -207,7 +208,7 @@ test('NIRNROOT-SAGE grant: NIRNROOT_SAGE_HANDLES names Blob-Marley, and the list
   assert.equal(auraRefusal('sagesmoke', bm, off), 'not-held');
   assert.deepEqual(titlesHeld({ ...bm, handle: null }, ENV), [], 'a guest holds none');
   assert.deepEqual(aurasHeld({ ...bm, handle: null }, ENV), []);
-  for (const h of ['SylviaBun', 'Flylighter', 'Sureme', 'GA00250', 'Nirnroot', 'BlobMarley', 'Blob-Marley2', 'Blob Marley']) {   // ADMIN-ALL (PIN MOVED): the Admins are out of this list - an Admin holds every title and aura (test/server/admin_all.test.js)
+  for (const h of ['IvyThistle', 'Dawnfletch', 'Greyhallow', 'HX00317', 'Nirnroot', 'BlobMarley', 'Blob-Marley2', 'Blob Marley']) {   // ADMIN-ALL (PIN MOVED): the Admins are out of this list - an Admin holds every title and aura (test/server/admin_all.test.js)
     assert.ok(!titlesHeld(row(h), ENV).includes('nirnrootsage'), `${h} does not hold it`);
     assert.ok(!aurasHeld(row(h), ENV).includes('sagesmoke'), `nor the smoke: ${h}`);
     assert.equal(auraRefusal('sagesmoke', row(h), ENV), 'not-held');
@@ -215,9 +216,9 @@ test('NIRNROOT-SAGE grant: NIRNROOT_SAGE_HANDLES names Blob-Marley, and the list
   assert.equal(isStaff(['nirnrootsage']), false, 'a title, a glyph and an aura - not the staff\'s commands');
 });
 
-test('NIRNROOT-SAGE the service end to end: Blob-Marley registers, holds the title, the glyph and the smoke; wears the title and the smoke through their doors; the token signs all three; a stranger is refused the smoke; off the list, the next token carries none', async () => {
-  const { env, call, registered, identityPublic } = await standService({ NIRNROOT_SAGE_HANDLES: 'Blob-Marley' });
-  const me = await registered('Blob-Marley');
+test('NIRNROOT-SAGE the service end to end: Jory-Quill registers, holds the title, the glyph and the smoke; wears the title and the smoke through their doors; the token signs all three; a stranger is refused the smoke; off the list, the next token carries none', async () => {
+  const { env, call, registered, identityPublic } = await standService({ NIRNROOT_SAGE_HANDLES: 'Jory-Quill' });
+  const me = await registered('Jory-Quill');
   const mint = async () => {
     const r = await call('/v1/auth/token', {}, me.secret);
     assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -249,16 +250,16 @@ test('NIRNROOT-SAGE token and relay: a token may carry the title, the glyph and 
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pub = await importPublicKeyB64(Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url'), { subtle });
   const nowS = 1_760_000_000;
-  const tok = await mintToken({ s: 'acct-blob', n: 'Blob-Marley', k: 'linked', t: 'nirnrootsage', g: ['nirnrootsage'], au: 'sagesmoke' }, kp.privateKey, { subtle, nowS });
+  const tok = await mintToken({ s: 'acct-blob', n: 'Jory-Quill', k: 'linked', t: 'nirnrootsage', g: ['nirnrootsage'], au: 'sagesmoke' }, kp.privateKey, { subtle, nowS });
   const got = await verifyToken(tok, pub, { subtle, nowS });
   assert.ok(got.ok, got.why);
   assert.deepEqual([got.claims.t, got.claims.g, got.claims.au], ['nirnrootsage', ['nirnrootsage'], 'sagesmoke']);
-  assert.equal(claimsValid({ s: 'acct-blob', n: 'Blob-Marley', k: 'linked', i: nowS, e: nowS + 60, g: [...GLYPHS] }), true, 'every glyph at once still fits');
-  assert.equal(claimsValid({ s: 'acct-blob', n: 'Blob-Marley', k: 'linked', i: nowS, e: nowS + 60, au: 'sagesmokes' }), false, 'an aura the vocabulary does not hold is refused');
-  assert.equal(claimsValid({ s: 'acct-blob', n: 'Blob-Marley', k: 'linked', i: nowS, e: nowS + 60, t: 'nirnroot' }), false, 'and a title');
+  assert.equal(claimsValid({ s: 'acct-blob', n: 'Jory-Quill', k: 'linked', i: nowS, e: nowS + 60, g: [...GLYPHS] }), true, 'every glyph at once still fits');
+  assert.equal(claimsValid({ s: 'acct-blob', n: 'Jory-Quill', k: 'linked', i: nowS, e: nowS + 60, au: 'sagesmokes' }), false, 'an aura the vocabulary does not hold is refused');
+  assert.equal(claimsValid({ s: 'acct-blob', n: 'Jory-Quill', k: 'linked', i: nowS, e: nowS + 60, t: 'nirnroot' }), false, 'and a title');
   const room = fakeRoom('town:m9');
   const a = room.connect(), b = room.connect();
-  await room.hello(a, 'peer-0001', null, { name: 'Blob-Marley', title: 'nirnrootsage', glyphs: ['nirnrootsage'], au: 'sagesmoke' });
+  await room.hello(a, 'peer-0001', null, { name: 'Jory-Quill', title: 'nirnrootsage', glyphs: ['nirnrootsage'], au: 'sagesmoke' });
   assert.equal(a.closed, null, 'the relay admitted the token');
   await room.hello(b, 'peer-0002');
   const seen = b.sent.find((msg) => msg.t === 'welcome').peers.find((p) => p.id === 'peer-0001');
@@ -270,7 +271,7 @@ test('NIRNROOT-SAGE token and relay: a token may carry the title, the glyph and 
 test('NIRNROOT-SAGE drawn: over a head the words in their gradient clipped to the letters, their black edge out from each; the glyph FILLED in its glow, inline, and over it its two details in their own colours, in order; the account card\'s rules for the title (and its gradient word), the glyph and the smoke\'s button, every one of them in the skin (mutants: the details dropped, the edge dropped)', () => {
   const doc = fakeDocument();
   const layer = createNameLayer({ doc, now: () => 1000 });
-  layer.render({ points: [{ id: 'peer-0001', name: 'Blob-Marley', x: 400, y: 300, scale: 1, title: 'nirnrootsage', glyphs: ['nirnrootsage'] }] });
+  layer.render({ points: [{ id: 'peer-0001', name: 'Jory-Quill', x: 400, y: 300, scale: 1, title: 'nirnrootsage', glyphs: ['nirnrootsage'] }] });
   const node = layer.tagFor('peer-0001').node;
   const title = find(node, 'dfname-title');
   assert.equal(title.textContent, 'Nirnroot Sage');
@@ -306,13 +307,13 @@ const recorder = () => {
 
 test('NIRNROOT-SAGE the classic face: the name run carries the sprig\'s mark; the words a letter at a time along the gradient - "N" in the leaf, the last "e" in the haze - over one run of their black edge a pixel down and right (mutants: the mark dropped)', () => {
   const rp = new RemotePlayers({ renderer: recorder(), deps: null, compose: async () => null });
-  rp.sync([{ id: 'peer-0001', name: 'Blob-Marley', title: 'nirnrootsage', glyphs: ['nirnrootsage'], shown: { x: 0, y: 0, z: -10, yaw: 0 }, look: null }],
+  rp.sync([{ id: 'peer-0001', name: 'Jory-Quill', title: 'nirnrootsage', glyphs: ['nirnrootsage'], shown: { x: 0, y: 0, z: -10, yaw: 0 }, look: null }],
     (q) => [q.x, q.y, q.z], { bodyHeight: () => PEER_HEIGHT });
   const r = recorder();
   const drawn = rp.drawNames(r, FONT, mirrorProjectionX(perspective(Math.PI / 3, 16 / 9, 0.2, 6000)), lookAt([0, 1.7, 0], [0, 1.7, -10], [0, 1, 0]), 1600, 900, [0, 1.7, 0], 1, (q) => [q.x, q.y, q.z]);
   assert.equal(drawn, 2, 'the name and the title');
   const [name, edge, ...rest] = r.runs;
-  assert.equal(name.quads.length, 'Blob-MarleyY'.length, 'the name run carries the sprig\'s mark');
+  assert.equal(name.quads.length, 'Jory-QuillY'.length, 'the name run carries the sprig\'s mark');
   assert.deepEqual(edge.color, [0, 0, 0, 1], 'the edge, in black');
   const letters = rest.filter((run) => run.quads.length);
   assert.equal(letters.length, 'NirnrootSage'.length, 'one run a letter (the space draws none)');

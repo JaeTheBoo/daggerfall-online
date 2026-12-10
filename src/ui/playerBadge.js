@@ -192,7 +192,7 @@ export const TITLE_TEXT = Object.freeze({
   },
   get coldharbour() {
     return t('account.title.coldharbour', 'Blood of Coldharbour');
-  }, // BLOOD-OF-COLDHARBOUR (2026-10-30, for Trakel, a $200 patron): Trakel's own, their word for it
+  }, // BLOOD-OF-COLDHARBOUR: one player's own, their word for it
   get moderator() {
     return t('account.title.moderator', 'Moderator');
   },
@@ -411,8 +411,8 @@ export const NIRN_GLOW = Object.freeze([0.478, 1, 0.69, 1]); // #7affb0
 export const NIRN_HAZE = Object.freeze([0.886, 0.941, 0.91, 1]); // #e2f0e8
 export const NIRN_DEEP = Object.freeze([0.071, 0.224, 0.122, 1]); // #12391f
 export const NIRN_SMOKE = Object.freeze([0.541, 0.604, 0.565, 1]); // #8a9a90
-/** BLOOD-OF-COLDHARBOUR (2026-10-30, for Trakel, a $200 patron: "I really like violet and crimson as colors, especially
- *  when blended together", with a rose glyph as the colour scheme's reference). The title, the rose and the Vampiric Haze
+/** BLOOD-OF-COLDHARBOUR: violet and crimson blended together, with a rose glyph as the colour scheme's reference.
+ *  The title, the rose and the Vampiric Haze
  *  are one family: the ring's LAVENDER, the outer petals' VIOLET, the inner petals' and the drop's CRIMSON, the heart's
  *  dark BLOOD, the spiral's pale ROSE, the haze's dark SMOKE and the MAGENTA the crimson and the violet meet in - the
  *  title's one colour, 63 from the nearest title's (Shadow Fang's crimson) (render/auraRing.js HAZE_RGB reads them

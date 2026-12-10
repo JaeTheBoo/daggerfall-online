@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { d1, standService } from '../accountDb.mjs';
 import {
-  postHandles, postBatch, postWords, postItem, sqlText, lookSql, sendSql, hoursFirstSql, hoursFirstHandles, HOURS_FIRST, HOURS_FIRST_RECORD, POST_ITEMS,
+  postHandles, postBatch, postWords, postItem, sqlText, lookSql, sendSql, hoursFirstSql, HOURS_FIRST, HOURS_FIRST_RECORD, POST_ITEMS,
   POST_RECIPIENTS_MAX, tamrielPostSql, TAMRIEL_POST, TAMRIEL_POST_RECORD,
 } from '../../tools/sendServerPost.mjs';
 import { seatRealm } from '../realmSeat.mjs';
@@ -80,15 +80,13 @@ test('SERVER-POST the send, over the real schema: one piece to each registered a
   assert.equal(rows(db, "SELECT COUNT(*) AS n FROM server_post WHERE to_id = 'p-guest'")[0].n, 0, 'never a guest');
 });
 
-test('HOURS-FIRST THE FIRST SEND, migration 0094: the tool\'s own statement to the thirteen, holding the Hourlock - its names and its record FROZEN in the tool (an applied migration never runs again), every one of them holding the title, the record the mint\'s own; applied over the live accounts it sends each of the thirteen one piece and no one else, the box shows the gift by name, and applied again it sends nothing (mutants: a name missing from the send; the gun swapped; the send not once)', async () => {
+test('HOURS-FIRST THE FIRST SEND, migration 0094: the tool\'s own statement to the thirteen, holding the Hourlock - its names and its record FROZEN in the tool (an applied migration never runs again), the record the mint\'s own; applied over the live accounts it sends each of the thirteen one piece and no one else, the box shows the gift by name, and applied again it sends nothing (mutants: a name missing from the send; the gun swapped; the send not once)', async () => {
   const mig = src('server-account/migrations/0094_hours_first_post.sql');
   const statement = mig.split('\n').filter((l) => !l.startsWith('--')).join('\n').trim();
   assert.equal(statement, hoursFirstSql(), 'the tool\'s statement, as it prints it');
   const first = postHandles(HOURS_FIRST.handles);
   assert.equal(first.length, 13);
   assert.deepEqual(first, HOURS_FIRST.handles.split(',').map((h) => h.toLowerCase()), 'thirteen names, each a handle');
-  const titled = new Set(postHandles(hoursFirstHandles()));
-  assert.ok(first.every((h) => titled.has(h)), 'every one sent the gun holds the title (HOURS_FIRST_HANDLES) - a name added there later is sent the gun by the workflow');
   // PIN MOVED (GUNS-UNFOUND): the Hourlock is a bow now - the thirteen's gun is its gun era's mint, lawful still
   assert.deepEqual(JSON.parse(HOURS_FIRST_RECORD), mintGilded(HOURLOCK_GUN_ERA), 'the frozen record is the gun era\'s mint - a change to it makes every unclaimed gift a forgery');
   assert.ok(validGildedMarks(JSON.parse(HOURS_FIRST_RECORD)), 'and an unclaimed gift stays lawful');

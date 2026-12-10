@@ -36,15 +36,6 @@
     ]
   },
   {
-    "name": "SHADOWFANG-still-an-apostle",
-    "file": "server-account/wrangler.toml",
-    "old": "APOSTLE_HANDLES = \"\"",
-    "new": "APOSTLE_HANDLES = \"SirMcMobdon\"",
-    "tests": [
-      "test/ui/shadowfang.test.js"
-    ]
-  },
-  {
     "name": "SHADOWFANG-list-crossed",
     "file": "server-account/src/titles.js",
     "old": "  shadowfang: 'SHADOW_FANG_HANDLES',",

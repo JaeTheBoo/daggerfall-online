@@ -78,9 +78,10 @@ Patreon and Discord links, the recovery codes, the duel record and Renown.
 **Titles, glyphs and auras** (`server-account/src/titles.js`). Derived at every ask, never stored where they can be
 derived: Founder (an account first played by `FOUNDER_UNTIL`), the Patreon tiers (`server-account/src/patreon.js`
 `PATREON_TITLES`: Disciple, Apostle, Herald, Hierophant, following the linked pledge), Developer
-(`DEVELOPER_HANDLES` in `server-account/wrangler.toml`, with the Seraph Wings aura), Moderator (`MODERATOR_HANDLES`,
+(`DEVELOPER_HANDLES`, with the Seraph Wings aura), Moderator (`MODERATOR_HANDLES`,
 the blue shield, `/mute` and `/unmute`), the Dungeon Master, firsts and season and event honours, the Marks of Mastery,
-and personal titles with their own glyph and aura made for named players. A glyph can be taken off.
+and personal titles with their own glyph and aura made for named players. A glyph can be taken off. Every name list
+is set in the box's secrets file; `server-account/wrangler.toml` declares each one blank.
 
 **Renown** (`src/net/renown.js`). An online-only level on top of Daggerfall's, each character's own: health
 (`RENOWN_HP_PER_LEVEL`) and magicka (`RENOWN_MP_PER_LEVEL`) a level, earned by kills, quests, raids and serpents at

@@ -14,6 +14,7 @@ import {
   reportHead, reportInboxHead, reportWhole, reportWordsOf, charsOf,
 } from '../../src/net/reportLaw.js';
 import { REFUSALS } from '../../src/net/accountClient.js';
+import { listInConfig } from '../nameLists.mjs';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const ROUTE_LIST = ['/v1/report/send', '/v1/report/mine', '/v1/report/inbox', '/v1/report/read', '/v1/report/close'];
@@ -38,8 +39,8 @@ test('PRIVATE-REPORT the table and the doors: 0129 lays private_reports - one re
   for (const w of ['report-needs-account', 'report-kind', 'report-subject', 'report-body', 'report-rid', 'report-rate', 'report-full', 'no-report', 'not-report-reader', 'report-state']) {
     assert.equal(typeof REFUSALS[w], 'string', w);
   }
-  // AUDIT PRIVATE-REPORT TEST-16: the readers by name - who reads an unfixed exploit is a change a pin moves on purpose
-  assert.match(src('server-account/wrangler.toml'), /^REPORT_READER_HANDLES = "Lattymoy"$/m, 'the readers are named in config');
+  // the readers are named on the box, never in the repository
+  assert.equal(listInConfig(src('server-account/wrangler.toml'), 'REPORT_READER_HANDLES'), '', 'declared and blank, as the box\'s secrets file names the readers');
 
   const svc = await standService();
   const g = await svc.guest();

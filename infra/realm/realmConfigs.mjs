@@ -14,11 +14,16 @@ import { DEFAULT_REALM, REALM_HOSTS, realmOf } from './realms.mjs';
 
 /** Every setting the pattern matches, its value emptied. @param {string} toml @param {RegExp} pattern */
 const blank = (toml, pattern) => toml.replace(pattern, (_, name) => `${name} = ""`);
-/** Cloudflare's addresses in a config, put to the realm's own. @param {string} toml @param {keyof typeof REALM_HOSTS} realm */
+/**
+ * A config's addresses, which name live's account service and relay, put to the realm's own.
+ * @param {string} toml the config's text
+ * @param {keyof typeof REALM_HOSTS} realm the realm whose hosts it takes
+ * @returns {string} the text with each of live's two hosts replaced by the realm's
+ */
 const toRealm = (toml, realm) =>
   toml
-    .replaceAll('https://daggerfall-accounts.mackcothran.workers.dev', `https://${REALM_HOSTS[realm].accounts}`)
-    .replaceAll('https://daggerfall-online.mackcothran.workers.dev', `https://${REALM_HOSTS[realm].relay}`);
+    .replaceAll(`https://${REALM_HOSTS.live.accounts}`, `https://${REALM_HOSTS[realm].accounts}`)
+    .replaceAll(`https://${REALM_HOSTS.live.relay}`, `https://${REALM_HOSTS[realm].relay}`);
 /** The lines of a config, comments aside, that still name a Cloudflare address. @param {string} toml */
 const cloudflareAddressCount = (toml) => toml.split('\n').filter((line) => !/^\s*#/.test(line) && line.includes('workers.dev')).length;
 /** The beta's boss fights' body count, enforce on at the first line (net/bossBody.js BODY_DEFAULT). */
@@ -144,8 +149,9 @@ export const BETA_TITLE_LISTS = Object.freeze([
 /**
  * A realm's account service config from Cloudflare's text: the realm's addresses, the realm's audience for the game
  * server's grants (src/net/gsGrantLaw.js), so a batch signed for one realm opens in no other, and the homes' door
- * (HOME_DOOR, src/net/realm/vaultWire.js). Live keeps Cloudflare's lists, which grant no power where Discord is the
- * only way in (titles.js powerList) but keep their names from a new account. The beta blanks every staff list but the
+ * (HOME_DOOR, src/net/realm/vaultWire.js). The name lists are blank in the repository and filled from the box's secrets
+ * file, which the service reads over this config (secret-door.sh). They grant no power where Discord is the only way in
+ * (titles.js powerList) but keep their names from a new account. The beta blanks every staff list but the
  * title lists (BETA_TITLE_LISTS) and the Discord bot's and Patreon's settings. With a Discord application named,
  * Discord signs players in (realmDiscordVars). `developers` are the beta's own (betaDevelopersOf). `ownMode` is the
  * relay's own `OWN_MODE`, so the service reads the skills' mode the homes read (renownServed.js). `eventKills` is the
@@ -290,7 +296,7 @@ if (isMain(import.meta.url) && process.argv.includes('--tide')) {
   const who = signIn === 'on' ? 'any Discord account gets in' : realm === 'live' ? 'any member of the server gets in' : `${REALM_DISCORD.betaEntryRoles.length} roles get in`;
   console.log(`-- sign-in: ${REALM_DISCORD.clientId ? `${way}, ${who}` : 'as before, no Discord application named'}`);
   console.log(`-- the Discord bot and Patreon: ${realm === 'live' ? "on, as Cloudflare's config names them" : 'off'}`);
-  if (realm === 'live') console.log("-- staff lists: Cloudflare's, kept; they grant no power where Discord signs players in");
+  if (realm === 'live') console.log("-- staff lists: the secrets file's (HANDLE_LISTS); they grant no power where Discord signs players in");
   const staff = accountConfig.match(/^(?:OWNER_HANDLES|OWNER_KEYS|MODERATOR_HANDLES|DEVELOPER_HANDLES|APPROVER_HANDLES|REPORT_READER_HANDLES|CLAUDE_ORDER_HANDLES) = (?!""$).*$/gm);
   let cloudflareAddressesLeft = cloudflareAddressCount(accountConfig);
 

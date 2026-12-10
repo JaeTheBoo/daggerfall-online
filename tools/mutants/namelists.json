@@ -1,0 +1,22 @@
+[
+  {
+    "name": "NAME-LISTS-a-handle-in-a-list",
+    "file": "server-account/wrangler.toml",
+    "old": "AEGIS_HANDLES = \"\"",
+    "new": "AEGIS_HANDLES = \"Somebody\"",
+    "tests": [
+      "test/tooling/namelists.test.js"
+    ],
+    "why": "a player's handle published in the repository"
+  },
+  {
+    "name": "NAME-LISTS-the-owners-keys-filled",
+    "file": "server-account/wrangler.toml",
+    "old": "OWNER_KEYS = \"\"",
+    "new": "OWNER_KEYS = \"Somebody:uvGD2XPJcLuvRyiDwOsVPrtnU1UEYsH9wXolo02_EWw\"",
+    "tests": [
+      "test/tooling/namelists.test.js"
+    ],
+    "why": "an owner's handle published beside their key"
+  }
+]

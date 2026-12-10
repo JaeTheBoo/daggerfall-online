@@ -15,6 +15,7 @@ import { poiDocProblems, poiAssetProblems, poiAssetsOf, mintPoiId, unitQuat, pro
 import { standService } from '../accountDb.mjs';
 import { poiPathOf } from '../../server-account/src/service.js';
 import { forgetPoiFeed, POI_FEED_KEEP_MS } from '../../server-account/src/poi.js';
+import { listInConfig } from '../nameLists.mjs';
 
 const src = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 /** Problems as lines, `path: code`, for a regex to read. */
@@ -339,6 +340,6 @@ test('POI-1 STORE: the feed kept in the isolate - asked again inside its keep, n
 test('POI-1 RECORDS: the store is in the migrations, the roles in the config', () => {
   assert.match(src('server-account/migrations/0116_poi.sql'), /CREATE TABLE IF NOT EXISTS poi_revs/);
   const toml = src('server-account/wrangler.toml');
-  assert.match(toml, /^APPROVER_HANDLES = "Lattymoy"$/m);
-  assert.match(toml, /^BUILDER_HANDLES = ""$/m);
+  assert.equal(listInConfig(toml, 'APPROVER_HANDLES'), '', 'declared and blank, as the box\'s secrets file names the approvers');
+  assert.equal(listInConfig(toml, 'BUILDER_HANDLES'), '');
 });

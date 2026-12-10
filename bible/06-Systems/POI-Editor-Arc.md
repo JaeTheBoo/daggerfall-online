@@ -22,7 +22,7 @@ indices; `POI_MESH_LIMITS`), checked by one function both ways. A texture is the
 its header (`src/poi/poiImage.js`); the service never decodes pixels.
 
 **The store** (`server-account/src/poi.js`, migration 0116). Roles are derived at every call: an approver is in
-`APPROVER_HANDLES`, a builder is an approver, a developer or in `BUILDER_HANDLES` (`server-account/wrangler.toml`).
+`APPROVER_HANDLES`, a builder is an approver, a developer or in `BUILDER_HANDLES`. The box's secrets file sets both lists.
 Where Discord signs players in, the lists grant nothing and Discord's admin role builds and approves.
 Uploads are named and checked by their sha256, 1 GiB a builder a UTC day. A draft is checked whole and saved over its
 author's open draft of that POI (one open draft an author a POI). Builders submit, withdraw and request retirement. An

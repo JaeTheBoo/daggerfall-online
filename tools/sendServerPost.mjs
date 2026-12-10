@@ -25,7 +25,6 @@
 // again, so a fourteenth name added to HOURS_FIRST_HANDLES (the title's list) is sent the gun by the workflow - this
 // send's name, `hours-first-hourlock`, once an account - never by an edit of 0094.
 
-import { readFileSync } from 'node:fs';
 import { isMain } from './lib/isMain.mjs';
 import { HANDLE_RE } from '../src/net/handleShape.js';
 import { POST_BATCH_RE, POST_SENDER, POST_SUBJECT_MAX, POST_BODY_MAX } from '../src/net/postLaw.js';
@@ -251,15 +250,6 @@ SELECT lower(hex(randomblob(12))), p.id, ${sqlText(b)}, ${sqlText(POST_SENDER)},
 FROM players p WHERE p.handle IS NOT NULL AND p.handle_lc IN (${inList(names)})${returning ? '\nRETURNING id, to_id' : ''};`;
 }
 
-/** HOURS-FIRST: the title's list, off the config (the first send's names are its own, frozen above - this is for the pin
- *  that every one of them holds the title). */
-export function hoursFirstHandles(
-  toml = readFileSync(new URL('../server-account/wrangler.toml', import.meta.url), 'utf8'),
-) {
-  const m = /^HOURS_FIRST_HANDLES = "([^"]*)"$/m.exec(toml);
-  if (!m) throw new Error('server-account/wrangler.toml holds no HOURS_FIRST_HANDLES');
-  return m[1];
-}
 /** HOURS-FIRST: the first send's statement, as migration 0094 holds it - its own names and record, frozen. */
 export const hoursFirstSql = () => sendSql({ ...HOURS_FIRST, record: HOURS_FIRST_RECORD }, { returning: false });
 

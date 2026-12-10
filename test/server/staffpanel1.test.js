@@ -16,6 +16,7 @@ import { runCron, CRON_HOUR, HOUR_JOBS } from '../../server-account/src/cron.js'
 import { STAFF_ROUTES, ROUTES } from '../../server-account/src/service.js';
 import worker from '../../server-account/src/index.js';
 import { canModerate, glyphsOf } from '../../server-account/src/titles.js';
+import { NAME_LISTS, listInConfig } from '../nameLists.mjs';
 
 const { subtle } = globalThis.crypto;
 const enc = new TextEncoder();
@@ -42,8 +43,8 @@ async function extensionKey() {
 async function stand(extra = {}) {
   const chiefKey = await extensionKey();
   const s = await standService({
-    DEVELOPER_HANDLES: 'Lattymoy,SirMcMobdon', MODERATOR_HANDLES: 'Asynian', SHADOW_FANG_HANDLES: 'SirMcMobdon,Fangy',
-    OWNER_HANDLES: 'Lattymoy,SirMcMobdon', OWNER_KEYS: `SirMcMobdon:${chiefKey.pub}`,
+    DEVELOPER_HANDLES: 'Ashmark,Fenrick', MODERATOR_HANDLES: 'Halloway', SHADOW_FANG_HANDLES: 'Fenrick,Fangy',
+    OWNER_HANDLES: 'Ashmark,Fenrick', OWNER_KEYS: `Fenrick:${chiefKey.pub}`,
     ...extra,
   });
   /** A staff door, as the panel asks it: POST, JSON, the staff header, an address. */
@@ -59,7 +60,7 @@ async function stand(extra = {}) {
   const enrol = async (handle, key, invite, more = {}) => staff('/v1/staff/enroll', { handle, password: PASSWORD, invite, ...(await key.proof('enroll', handle)), ...more });
   /** chief signs in with the key the config names, and invites `handle`, whose own new extension registers its key. */
   const chiefIn = async () => {
-    const r = await login('SirMcMobdon', chiefKey);
+    const r = await login('Fenrick', chiefKey);
     assert.equal(r.status, 200, JSON.stringify(r.body));
     return r.body;
   };
@@ -136,38 +137,34 @@ test('STAFF-PANEL1: every door is listed once, beside the game\'s, and none is b
     // STAFF-PANEL5-FREEZE: freeze and the staff chat (staffFreeze.js)
     '/v1/staff/freeze', '/v1/staff/unfreeze', '/v1/staff/freezes', '/v1/staff/freeze-push', '/v1/staff/talk', '/v1/staff/chat', '/v1/staff/chat-send',
     '/v1/staff/chat-close', '/v1/staff/chats'].sort());
-  // no secret to set anywhere: the config holds the lists and a public key, and nothing else of the panel's
+  // no secret to set anywhere but the box's secrets file: the config declares the lists and the owners' keys, blank
   const toml = src('server-account/wrangler.toml');
-  assert.match(toml, /^OWNER_HANDLES = "Lattymoy,SirMcMobdon"$/m);
-  // chief pasted the key his panel showed: that pair alone, and every key named a raw 32-byte Ed25519 public key
-  assert.match(toml, /^OWNER_KEYS = "SirMcMobdon:1c9fniJJmmIwXevvrTVajM6SeIFagO8KEzYiAM08mYM"$/m);
-  for (const k of ownerKeys({ OWNER_KEYS: toml.match(/^OWNER_KEYS = "([^"]*)"$/m)?.[1] }).values()) {
+  for (const list of ['OWNER_HANDLES', 'OWNER_KEYS', 'DEVELOPER_HANDLES', 'SHADOW_FANG_HANDLES']) assert.equal(listInConfig(toml, list), '', `${list}: declared and blank`);
+  // an owner's key, as the lists carry one: a raw 32-byte Ed25519 public key
+  for (const k of ownerKeys({ OWNER_KEYS: NAME_LISTS.OWNER_KEYS }).values()) {
     await crypto.subtle.importKey('raw', Buffer.from(k, 'base64url'), { name: 'Ed25519' }, false, ['verify']);
   }
-  // 
-  assert.match(toml, /^DEVELOPER_HANDLES = "[^"]*,SirMcMobdon,kpblca_1"$/m);
-  assert.match(toml, /^SHADOW_FANG_HANDLES = "SirMcMobdon"$/m);
 });
 
 test('STAFF-PANEL1: unconfigured is shut - with no owner key named, nobody can sign in', async () => {
   const s = await stand({ OWNER_KEYS: '' });
-  await s.registered('SirMcMobdon');
-  const r = await s.login('SirMcMobdon', s.chiefKey);
+  await s.registered('Fenrick');
+  const r = await s.login('Fenrick', s.chiefKey);
   assert.deepEqual([r.status, r.body], [401, { error: 'staff-login' }]);
   assert.equal((await s.staff('/v1/staff/me', {}, { token: 'x'.repeat(43) })).status, 401);
 });
 
 test('STAFF-PANEL1: three locks - the password, the extension\'s key and the list - and every refusal is the same word', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
+  await s.registered('Fenrick');
   await s.registered('Player1');
   const me = await s.chiefIn();
-  assert.deepEqual([me.role, me.owner, me.handle], ['admin', true, 'SirMcMobdon']);
+  assert.deepEqual([me.role, me.owner, me.handle], ['admin', true, 'Fenrick']);
   assert.equal(typeof me.session, 'string');
   // Admin is the Developers list alone, and OWNER_HANDLES opens nothing by itself (mutants: an owner as Admin; an owner as staff)
-  const sir = { handle: 'SirMcMobdon' };
-  assert.equal(staffRole(sir, { ...s.env, DEVELOPER_HANDLES: 'Lattymoy' }), 'moderator', 'off the Developers list a Shadow Fang is a Moderator');
-  const none = { ...s.env, DEVELOPER_HANDLES: 'Lattymoy', SHADOW_FANG_HANDLES: 'Fangy' };
+  const sir = { handle: 'Fenrick' };
+  assert.equal(staffRole(sir, { ...s.env, DEVELOPER_HANDLES: 'Ashmark' }), 'moderator', 'off the Developers list a Shadow Fang is a Moderator');
+  const none = { ...s.env, DEVELOPER_HANDLES: 'Ashmark', SHADOW_FANG_HANDLES: 'Fangy' };
   assert.deepEqual([staffRole(sir, none), isOwner(sir, none)], [null, false], 'an owner off every role list');
   const wrongKey = { proof: async (what, handle) => {
     const pair = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
@@ -175,11 +172,11 @@ test('STAFF-PANEL1: three locks - the password, the extension\'s key and the lis
     return { pub: s.chiefKey.pub, ts, sig: b64url(new Uint8Array(await subtle.sign({ name: 'Ed25519' }, pair.privateKey, enc.encode(staffWords(what, handle.toLowerCase(), ts))))) };
   } };
   for (const [why, r] of [
-    ['wrong password', await s.staff('/v1/staff/login', { handle: 'SirMcMobdon', password: 'not it at all', ...(await s.chiefKey.proof('login', 'SirMcMobdon')) })],
-    ['chief\'s public key, another key\'s signature', await s.login('SirMcMobdon', wrongKey)],
-    ['no key at all', await s.staff('/v1/staff/login', { handle: 'SirMcMobdon', password: PASSWORD })],
-    ['a stale signature', await s.login('SirMcMobdon', { proof: (w, h) => s.chiefKey.proof(w, h, nowS() - 600) })],
-    ['an enrol signature for a login', await s.staff('/v1/staff/login', { handle: 'SirMcMobdon', password: PASSWORD, ...(await s.chiefKey.proof('enroll', 'SirMcMobdon')) })],
+    ['wrong password', await s.staff('/v1/staff/login', { handle: 'Fenrick', password: 'not it at all', ...(await s.chiefKey.proof('login', 'Fenrick')) })],
+    ['chief\'s public key, another key\'s signature', await s.login('Fenrick', wrongKey)],
+    ['no key at all', await s.staff('/v1/staff/login', { handle: 'Fenrick', password: PASSWORD })],
+    ['a stale signature', await s.login('Fenrick', { proof: (w, h) => s.chiefKey.proof(w, h, nowS() - 600) })],
+    ['an enrol signature for a login', await s.staff('/v1/staff/login', { handle: 'Fenrick', password: PASSWORD, ...(await s.chiefKey.proof('enroll', 'Fenrick')) })],
     ['not on any list', await s.login('Player1', s.chiefKey)],
     ['no such handle', await s.login('NoSuchHandle', s.chiefKey)],
   ]) assert.deepEqual([r.status, r.body], [401, { error: 'staff-login' }], why);
@@ -187,12 +184,12 @@ test('STAFF-PANEL1: three locks - the password, the extension\'s key and the lis
 
 test('STAFF-PANEL1: a signature works once', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  const proof = await s.chiefKey.proof('login', 'SirMcMobdon');
-  const body = { handle: 'SirMcMobdon', password: PASSWORD, ...proof };
+  await s.registered('Fenrick');
+  const proof = await s.chiefKey.proof('login', 'Fenrick');
+  const body = { handle: 'Fenrick', password: PASSWORD, ...proof };
   assert.equal((await s.staff('/v1/staff/login', body)).status, 200);
   assert.equal((await s.staff('/v1/staff/login', body)).status, 401, 'the same signed second again');
-  const older = await s.chiefKey.proof('login', 'SirMcMobdon', proof.ts - 1);
+  const older = await s.chiefKey.proof('login', 'Fenrick', proof.ts - 1);
   assert.equal((await s.staff('/v1/staff/login', { ...body, ...older })).status, 401, 'an older second');
   const rows = s.raw.prepare("SELECT detail FROM staff_audit WHERE act = 'login-refused'").all().map((r) => JSON.parse(r.detail).why);
   assert.deepEqual(rows, ['replayed', 'replayed'], 'and an owner sees it tried');
@@ -200,32 +197,32 @@ test('STAFF-PANEL1: a signature works once', async () => {
 
 test('STAFF-PANEL1: a staff token opens no game door and a game secret no staff door', async () => {
   const s = await stand();
-  const who = await s.registered('SirMcMobdon');
+  const who = await s.registered('Fenrick');
   const me = await s.chiefIn();
   assert.equal((await s.staff('/v1/staff/me', {}, { token: who.secret })).status, 401, 'a game secret in the staff header');
   assert.equal((await s.call('/v1/account', {}, me.session)).status, 401, 'a staff token as a game bearer');
   const r = await s.staff('/v1/staff/me', {}, { token: me.session });
   assert.equal(r.status, 200);
-  assert.deepEqual([r.body.handle, r.body.role, r.body.owner, r.body.idleS], ['SirMcMobdon', 'admin', true, STAFF_IDLE_S]);
+  assert.deepEqual([r.body.handle, r.body.role, r.body.owner, r.body.idleS], ['Fenrick', 'admin', true, STAFF_IDLE_S]);
 });
 
 test('STAFF-PANEL1: an owner invites; the invite registers one extension once; Moderators keep their part and are no owners', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  await s.registered('Asynian');
+  await s.registered('Fenrick');
+  await s.registered('Halloway');
   await s.registered('Fangy');
   await s.registered('Player1');
   const me = await s.chiefIn();
   const tok = { token: me.session };
   assert.equal((await s.staff('/v1/staff/invite', { handle: 'Player1' }, tok)).body.error, 'no-staff', 'only a listed handle');
-  const mod = await s.invited('Asynian', me);
+  const mod = await s.invited('Halloway', me);
   assert.deepEqual([mod.role, mod.owner], ['moderator', false]);
   // spent: the same invite registers no second key
-  const again = await s.enrol('Asynian', await extensionKey(), mod.invite);
+  const again = await s.enrol('Halloway', await extensionKey(), mod.invite);
   assert.equal(again.status, 401);
   // the registered key signs in from then on
-  assert.equal((await s.login('Asynian', mod.key)).status, 200);
-  // a key registered to one account opens no other: Fangy cannot sign in with Asynian's extension
+  assert.equal((await s.login('Halloway', mod.key)).status, 200);
+  // a key registered to one account opens no other: Fangy cannot sign in with Halloway's extension
   const fang = await s.invited('Fangy', me);
   assert.equal(fang.role, 'moderator', 'a Shadow Fang moderates, so is a Moderator here');
   assert.equal((await s.login('Fangy', mod.key)).status, 401);
@@ -238,86 +235,86 @@ test('STAFF-PANEL1: an owner invites; the invite registers one extension once; M
   assert.deepEqual([auditRead.status, auditRead.body.error], [403, 'staff-admin'], '/v1/staff/audit');
   const team = await s.staff('/v1/staff/team', {}, tok);
   const by = Object.fromEntries(team.body.team.map((m) => [m.handle, m]));
-  assert.deepEqual([by.Asynian.role, by.Asynian.keys, by.SirMcMobdon.owner, by.Lattymoy], ['moderator', 1, true, undefined], 'Lattymoy has no account in this database');
+  assert.deepEqual([by.Halloway.role, by.Halloway.keys, by.Fenrick.owner, by.Ashmark], ['moderator', 1, true, undefined], 'Ashmark has no account in this database');
 });
 
 test('STAFF-PANEL1: a cut is at once, and a key forgotten takes its sessions with it', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  await s.registered('Asynian');
+  await s.registered('Fenrick');
+  await s.registered('Halloway');
   const me = await s.chiefIn();
-  const mod = await s.invited('Asynian', me);
-  assert.equal((await s.staff('/v1/staff/cut', { handle: 'SirMcMobdon' }, { token: me.session })).body.error, 'staff-self');
-  assert.equal((await s.staff('/v1/staff/cut', { handle: 'Asynian' }, { token: me.session })).status, 200);
+  const mod = await s.invited('Halloway', me);
+  assert.equal((await s.staff('/v1/staff/cut', { handle: 'Fenrick' }, { token: me.session })).body.error, 'staff-self');
+  assert.equal((await s.staff('/v1/staff/cut', { handle: 'Halloway' }, { token: me.session })).status, 200);
   assert.equal((await s.staff('/v1/staff/me', {}, { token: mod.session })).status, 401, 'their open session ends');
-  assert.equal((await s.login('Asynian', mod.key)).status, 401, 'and their key is gone');
+  assert.equal((await s.login('Halloway', mod.key)).status, 401, 'and their key is gone');
   // back in with a new invite and a new key; then they forget it themselves
-  const back = await s.invited('Asynian', me);
+  const back = await s.invited('Halloway', me);
   const keys = await s.staff('/v1/staff/keys', {}, { token: back.session });
-  assert.deepEqual(keys.body.keys.map((k) => [k.label, k.current]), [['Asynian\'s laptop', true]]);
+  assert.deepEqual(keys.body.keys.map((k) => [k.label, k.current]), [['Halloway\'s laptop', true]]);
   assert.equal((await s.staff('/v1/staff/key/forget', { id: back.keyId }, { token: back.session })).status, 200);
   assert.equal((await s.staff('/v1/staff/me', {}, { token: back.session })).status, 401);
-  assert.equal((await s.login('Asynian', back.key)).status, 401);
+  assert.equal((await s.login('Halloway', back.key)).status, 401);
 });
 
 test(`STAFF-PANEL1: at most ${STAFF_KEYS_MAX} extensions an account`, async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  await s.registered('Asynian');
+  await s.registered('Fenrick');
+  await s.registered('Halloway');
   const me = await s.chiefIn();
-  for (let i = 0; i < STAFF_KEYS_MAX; i++) await s.invited('Asynian', me);
-  const inv = await s.staff('/v1/staff/invite', { handle: 'Asynian' }, { token: me.session });
-  const r = await s.enrol('Asynian', await extensionKey(), inv.body.invite);
+  for (let i = 0; i < STAFF_KEYS_MAX; i++) await s.invited('Halloway', me);
+  const inv = await s.staff('/v1/staff/invite', { handle: 'Halloway' }, { token: me.session });
+  const r = await s.enrol('Halloway', await extensionKey(), inv.body.invite);
   assert.deepEqual([r.status, r.body.error], [409, 'staff-keys-full']);
 });
 
 test('STAFF-PANEL1: off the list, banned or renamed away is off the panel at the next click', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  const asy = await s.registered('Asynian');
+  await s.registered('Fenrick');
+  const asy = await s.registered('Halloway');
   const me = await s.chiefIn();
-  const mod = await s.invited('Asynian', me);
+  const mod = await s.invited('Halloway', me);
   s.env.MODERATOR_HANDLES = '';
   assert.equal((await s.staff('/v1/staff/me', {}, { token: mod.session })).status, 401, 'off the list');
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM staff_sessions WHERE player_id = ?').get(asy.id).n, 0, 'and the dead session deleted');
-  assert.equal((await s.login('Asynian', mod.key)).status, 401, 'and no sign-in');
-  s.env.MODERATOR_HANDLES = 'Asynian';
-  const back = await s.login('Asynian', mod.key);
+  assert.equal((await s.login('Halloway', mod.key)).status, 401, 'and no sign-in');
+  s.env.MODERATOR_HANDLES = 'Halloway';
+  const back = await s.login('Halloway', mod.key);
   assert.equal(back.status, 200, 'back on the list, the same extension works');
   s.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowS() + 3600, asy.id);
   assert.equal((await s.staff('/v1/staff/me', {}, { token: back.body.session })).status, 401, 'banned');
-  assert.equal((await s.login('Asynian', mod.key)).status, 401);
+  assert.equal((await s.login('Halloway', mod.key)).status, 401);
   s.raw.prepare('UPDATE players SET banned_until = NULL WHERE id = ?').run(asy.id);
   // A RENAME HANDS NO ROLE ON: the enrolled account, renamed away, no longer holds the handle its key names; and the
   // listed handle, now another account's, has no key registered to it
-  const third = await s.login('Asynian', mod.key);
+  const third = await s.login('Halloway', mod.key);
   assert.equal(third.status, 200);
   s.raw.prepare("UPDATE players SET handle = 'OldAsy', handle_lc = 'oldasy' WHERE id = ?").run(asy.id);
-  await s.registered('Asynian');
+  await s.registered('Halloway');
   assert.equal((await s.staff('/v1/staff/me', {}, { token: third.body.session })).status, 401, 'renamed away');
-  assert.equal((await s.login('Asynian', mod.key)).status, 401, 'the new holder of the handle, with the old key');
+  assert.equal((await s.login('Halloway', mod.key)).status, 401, 'the new holder of the handle, with the old key');
 });
 
 test('STAFF-PANEL1: tries are bounded per address and per handle from one address - never per handle alone', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
+  await s.registered('Fenrick');
   for (let i = 0; i < STAFF_TRY_MAX; i++) {
-    assert.equal((await s.staff('/v1/staff/login', { handle: 'SirMcMobdon', password: 'guess guess guess' }, { ip: '192.0.2.66' })).status, 401);
+    assert.equal((await s.staff('/v1/staff/login', { handle: 'Fenrick', password: 'guess guess guess' }, { ip: '192.0.2.66' })).status, 401);
   }
-  const shut = await s.login('SirMcMobdon', s.chiefKey, {}, { ip: '192.0.2.66' });
+  const shut = await s.login('Fenrick', s.chiefKey, {}, { ip: '192.0.2.66' });
   assert.deepEqual([shut.status, shut.body.error], [429, 'rate'], 'the guessing address is shut out');
-  const mine = await s.login('SirMcMobdon', s.chiefKey, {}, { ip: '203.0.113.9' });
+  const mine = await s.login('Fenrick', s.chiefKey, {}, { ip: '203.0.113.9' });
   assert.equal(mine.status, 200, 'the staff member from their own address is not');
   // a guess with neither lock is noise and writes nothing; a right password with no key is somebody holding it
   assert.equal(s.raw.prepare("SELECT COUNT(*) AS n FROM staff_audit WHERE act = 'login-refused'").get().n, 0);
-  await s.staff('/v1/staff/login', { handle: 'SirMcMobdon', password: PASSWORD }, { ip: '198.51.100.3' });
+  await s.staff('/v1/staff/login', { handle: 'Fenrick', password: PASSWORD }, { ip: '198.51.100.3' });
   const audit = await s.staff('/v1/staff/audit', { act: 'login-refused' }, { token: mine.body.session });
   assert.deepEqual(audit.body.rows.map((r) => r.detail.why), ['key'], 'the password was right, the key was not');
 });
 
 test('STAFF-PANEL1: idle means the staff member, not the panel\'s polling; eight hours is the end either way', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
+  await s.registered('Fenrick');
   const me = await s.chiefIn();
   const act = () => s.raw.prepare('SELECT last_act FROM staff_sessions').get().last_act;
   s.raw.prepare('UPDATE staff_sessions SET last_act = ?').run(nowS() - 600);
@@ -335,14 +332,14 @@ test('STAFF-PANEL1: idle means the staff member, not the panel\'s polling; eight
 
 test('STAFF-PANEL1: the audit log is append-only, read by owners alone, and its reads are rows too', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  await s.registered('Asynian');
+  await s.registered('Fenrick');
+  await s.registered('Halloway');
   const me = await s.chiefIn();
-  await s.invited('Asynian', me);
+  await s.invited('Halloway', me);
   const read = await s.staff('/v1/staff/audit', {}, { token: me.session });
   assert.equal(read.status, 200);
-  assert.deepEqual(read.body.rows.map((r) => [r.act, r.actorName]), [['enrolled', 'Asynian'], ['invite', 'SirMcMobdon'], ['login', 'SirMcMobdon']], 'newest first');
-  assert.equal(read.body.rows[0].detail.by, s.raw.prepare("SELECT id FROM players WHERE handle_lc = 'sirmcmobdon'").get().id, 'who let them in');
+  assert.deepEqual(read.body.rows.map((r) => [r.act, r.actorName]), [['enrolled', 'Halloway'], ['invite', 'Fenrick'], ['login', 'Fenrick']], 'newest first');
+  assert.equal(read.body.rows[0].detail.by, s.raw.prepare("SELECT id FROM players WHERE handle_lc = 'fenrick'").get().id, 'who let them in');
   assert.equal((await s.staff('/v1/staff/audit', {}, { token: me.session })).body.rows[0].act, 'audit-read', 'the read before is a row');
   assert.throws(() => s.raw.prepare("UPDATE staff_audit SET act = 'nothing'").run(), /append-only/);
   assert.throws(() => s.raw.prepare('DELETE FROM staff_audit').run(), /append-only/);
@@ -353,9 +350,9 @@ test('STAFF-PANEL1 (12:12Z: keep it one month): a read of the log, the team or t
   let off = 0;
   t.mock.method(Date, 'now', () => t0 + off);
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  await s.registered('Asynian');
-  await s.registered('Lattymoy');
+  await s.registered('Fenrick');
+  await s.registered('Halloway');
+  await s.registered('Ashmark');
   const me = await s.chiefIn();
   const tok = { token: me.session };
   const rows = (act) => s.raw.prepare('SELECT outcome, detail FROM staff_audit WHERE act = ? ORDER BY id').all(act);
@@ -371,7 +368,7 @@ test('STAFF-PANEL1 (12:12Z: keep it one month): a read of the log, the team or t
   assert.deepEqual(JSON.parse(rows('audit-read')[0].detail), { actor: null, target: null, act: null }, 'the row is the view, never its page');
   await s.staff('/v1/staff/audit', { target: 'acct-someone' }, tok);
   assert.equal(rows('audit-read').length, 2, 'another view of the log inside the window: a row of its own');
-  const latty = await s.invited('Lattymoy', me);
+  const latty = await s.invited('Ashmark', me);
   await s.staff('/v1/staff/audit', {}, { token: latty.session });
   await s.staff('/v1/staff/team', {}, { token: latty.session });
   await s.staff('/v1/staff/mods', {}, { token: latty.session });
@@ -381,12 +378,12 @@ test('STAFF-PANEL1 (12:12Z: keep it one month): a read of the log, the team or t
   await s.staff('/v1/staff/team', {}, tok);
   assert.deepEqual(reads(), [4, 3, 2], 'past it, the next read is a row - one naming a `before` too (any past the newest row is the first page)');
   // outcomes: done, changed nothing, refused
-  const mod = await s.invited('Asynian', me);
+  const mod = await s.invited('Halloway', me);
   assert.equal((await s.staff('/v1/staff/team', {}, { token: mod.session })).body.error, 'staff-owner');
   assert.equal((await s.staff('/v1/staff/mods', {}, { token: mod.session })).body.error, 'staff-admin');
   assert.deepEqual(rows('refused').map((r) => [r.outcome, JSON.parse(r.detail).path, JSON.parse(r.detail).need]),
     [['denied', '/v1/staff/team', 'owner'], ['denied', '/v1/staff/mods', 'admin']], 'a role\'s door refused: written, denied');
-  assert.equal((await s.login('Asynian', await extensionKey())).status, 401);
+  assert.equal((await s.login('Halloway', await extensionKey())).status, 401);
   assert.deepEqual(rows('login-refused').map((r) => r.outcome), ['denied'], 'a refused sign-in: denied');
   assert.equal((await s.staff('/v1/staff/key/forget', { id: 'no-such-key' }, { token: mod.session })).body.error, 'no-key');
   assert.deepEqual(rows('key-forget').map((r) => r.outcome), ['failed'], 'a key that was not there: failed, never done');
@@ -418,15 +415,15 @@ test('STAFF-PANEL1 (12:12Z: keep it one month): a read of the log, the team or t
 
 test('AUDIT STAFF-PANEL1: a refusal\'s audit row is written off the answer\'s path - a right password costs a wrong one\'s time', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
+  await s.registered('Fenrick');
   const later = [];
   const ask = (body) => worker.fetch(new Request('https://accounts.invalid/v1/staff/login', {
     method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.51.100.7' }, body: JSON.stringify(body),
   }), s.env, { waitUntil: (p) => later.push(p) });
   const junk = { pub: s.chiefKey.pub, ts: nowS(), sig: b64url(new Uint8Array(64)) };
-  assert.equal((await ask({ handle: 'SirMcMobdon', password: 'not it at all', ...junk })).status, 401);
+  assert.equal((await ask({ handle: 'Fenrick', password: 'not it at all', ...junk })).status, 401);
   assert.equal(later.length, 0, 'neither lock: nothing to write');
-  assert.equal((await ask({ handle: 'SirMcMobdon', password: PASSWORD, ...junk })).status, 401);
+  assert.equal((await ask({ handle: 'Fenrick', password: PASSWORD, ...junk })).status, 401);
   assert.equal(later.length, 1, 'the password right, the key not: the row handed to waitUntil, never awaited before the answer');
   await Promise.all(later);
   assert.equal(s.raw.prepare("SELECT COUNT(*) AS n FROM staff_audit WHERE act = 'login-refused'").get().n, 1, 'and it lands');
@@ -435,85 +432,85 @@ test('AUDIT STAFF-PANEL1: a refusal\'s audit row is written off the answer\'s pa
 test('AUDIT STAFF-PANEL1: an owner\'s config key, cut or forgotten, stays out - and its spent sign-ins stay spent', async () => {
   const s = await stand({ OWNER_KEYS: 'placeholder' });
   const latty = await extensionKey();
-  s.env.OWNER_KEYS = `SirMcMobdon:${s.chiefKey.pub},Lattymoy:${latty.pub}`;
-  await s.registered('SirMcMobdon');
-  await s.registered('Lattymoy');
+  s.env.OWNER_KEYS = `Fenrick:${s.chiefKey.pub},Ashmark:${latty.pub}`;
+  await s.registered('Fenrick');
+  await s.registered('Ashmark');
   const me = await s.chiefIn();
-  const lat = await s.login('Lattymoy', latty);
+  const lat = await s.login('Ashmark', latty);
   assert.equal(lat.status, 200);
-  assert.equal((await s.staff('/v1/staff/cut', { handle: 'SirMcMobdon' }, { token: lat.body.session })).status, 200);
+  assert.equal((await s.staff('/v1/staff/cut', { handle: 'Fenrick' }, { token: lat.body.session })).status, 200);
   assert.equal((await s.staff('/v1/staff/me', {}, { token: me.session })).status, 401, 'cut: the session ends');
-  assert.equal((await s.login('SirMcMobdon', s.chiefKey)).status, 401, 'and the config key does not bring them back');
+  assert.equal((await s.login('Fenrick', s.chiefKey)).status, 401, 'and the config key does not bring them back');
   // forget: a body already used once is not used again once its key is forgotten
-  const body = { handle: 'Lattymoy', password: PASSWORD, ...(await latty.proof('login', 'Lattymoy')) };
+  const body = { handle: 'Ashmark', password: PASSWORD, ...(await latty.proof('login', 'Ashmark')) };
   const again = await s.staff('/v1/staff/login', body);
   assert.equal(again.status, 200);
   const keyId = again.body.keyId;
   assert.equal((await s.staff('/v1/staff/key/forget', { id: keyId }, { token: again.body.session })).status, 200);
   assert.equal((await s.staff('/v1/staff/login', body)).status, 401, 'the spent body, replayed after the forget');
-  assert.equal((await s.login('Lattymoy', latty)).status, 401, 'and a fresh one from the forgotten key');
+  assert.equal((await s.login('Ashmark', latty)).status, 401, 'and a fresh one from the forgotten key');
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM staff_keys WHERE revoked_at IS NOT NULL').get().n, 2, 'revoked, never deleted');
 });
 
 test('AUDIT STAFF-PANEL1: a config key stands only while the config names it, for an owner', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  await s.registered('Asynian');
+  await s.registered('Fenrick');
+  await s.registered('Halloway');
   const me = await s.chiefIn();
   s.env.OWNER_KEYS = '';
   assert.equal((await s.staff('/v1/staff/me', {}, { token: me.session })).status, 401, 'taken out of the config: its session ends');
-  assert.equal((await s.login('SirMcMobdon', s.chiefKey)).status, 401, 'and it signs in no more');
+  assert.equal((await s.login('Fenrick', s.chiefKey)).status, 401, 'and it signs in no more');
   // a Moderator named in OWNER_KEYS is no owner, so the config key opens nothing for them
   const asyKey = await extensionKey();
-  s.env.OWNER_KEYS = `Asynian:${asyKey.pub}`;
-  assert.equal((await s.login('Asynian', asyKey)).status, 401);
+  s.env.OWNER_KEYS = `Halloway:${asyKey.pub}`;
+  assert.equal((await s.login('Halloway', asyKey)).status, 401);
 });
 
 test('AUDIT STAFF-PANEL1: the signed second is within STAFF_SIG_S either way, from a key\'s first sign-in', async () => {
   for (const [off, want] of [[STAFF_SIG_S + 1, 401], [-(STAFF_SIG_S + 1), 401], [-(STAFF_SIG_S - 5), 200]]) {
     const s = await stand();
-    await s.registered('SirMcMobdon');
-    const r = await s.login('SirMcMobdon', { proof: (w, h) => s.chiefKey.proof(w, h, nowS() + off) });
+    await s.registered('Fenrick');
+    const r = await s.login('Fenrick', { proof: (w, h) => s.chiefKey.proof(w, h, nowS() + off) });
     assert.equal(r.status, want, `signed ${off} s from now`);
   }
 });
 
 test('AUDIT STAFF-PANEL1: invites - one live a member, 24 hours, and one key from one invite however the enrolments race', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  const asy = await s.registered('Asynian');
+  await s.registered('Fenrick');
+  const asy = await s.registered('Halloway');
   const me = await s.chiefIn();
-  const first = await s.staff('/v1/staff/invite', { handle: 'Asynian' }, { token: me.session });
-  const second = await s.staff('/v1/staff/invite', { handle: 'Asynian' }, { token: me.session });
-  assert.equal((await s.enrol('Asynian', await extensionKey(), first.body.invite)).status, 401, 'the first invite, replaced by the second');
+  const first = await s.staff('/v1/staff/invite', { handle: 'Halloway' }, { token: me.session });
+  const second = await s.staff('/v1/staff/invite', { handle: 'Halloway' }, { token: me.session });
+  assert.equal((await s.enrol('Halloway', await extensionKey(), first.body.invite)).status, 401, 'the first invite, replaced by the second');
   s.raw.prepare('UPDATE staff_invites SET expires_at = ? WHERE player_id = ?').run(nowS() - 1, asy.id);
-  assert.equal((await s.enrol('Asynian', await extensionKey(), second.body.invite)).status, 401, 'past its 24 hours');
-  const third = await s.staff('/v1/staff/invite', { handle: 'Asynian' }, { token: me.session });
-  const [a, b] = await Promise.all([s.enrol('Asynian', await extensionKey(), third.body.invite), s.enrol('Asynian', await extensionKey(), third.body.invite)]);
+  assert.equal((await s.enrol('Halloway', await extensionKey(), second.body.invite)).status, 401, 'past its 24 hours');
+  const third = await s.staff('/v1/staff/invite', { handle: 'Halloway' }, { token: me.session });
+  const [a, b] = await Promise.all([s.enrol('Halloway', await extensionKey(), third.body.invite), s.enrol('Halloway', await extensionKey(), third.body.invite)]);
   assert.deepEqual([a.status, b.status].sort(), [200, 401], 'two at once: one key');
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM staff_keys WHERE player_id = ?').get(asy.id).n, 1);
 });
 
 test('AUDIT STAFF-PANEL1: renamed onto another listed handle, a key opens nothing', async () => {
   const s = await stand();
-  await s.registered('SirMcMobdon');
-  const asy = await s.registered('Asynian');
+  await s.registered('Fenrick');
+  const asy = await s.registered('Halloway');
   const me = await s.chiefIn();
-  const mod = await s.invited('Asynian', me);
+  const mod = await s.invited('Halloway', me);
   s.raw.prepare("UPDATE players SET handle = 'Fangy', handle_lc = 'fangy' WHERE id = ?").run(asy.id);
   assert.equal((await s.staff('/v1/staff/me', {}, { token: mod.session })).status, 401, 'the open session ends');
-  assert.equal((await s.login('Fangy', mod.key)).status, 401, 'Fangy is listed, but this key was registered as Asynian');
+  assert.equal((await s.login('Fangy', mod.key)).status, 401, 'Fangy is listed, but this key was registered as Halloway');
 });
 
 test('STAFF-PANEL1: an Admin adds and removes Moderators from the panel - the account\'s, so a rename keeps it; the config\'s own stay the config\'s; a Moderator may not; removed is off the panel at once, keys and all; each change written ok (mutants: a mod added read failed; a mod removed read failed)', async () => {
-  const s = await stand({ DEVELOPER_HANDLES: 'Lattymoy,SirMcMobdon,Roderic' });
-  await s.registered('SirMcMobdon');
-  await s.registered('Roderic');
-  await s.registered('Asynian');
+  const s = await stand({ DEVELOPER_HANDLES: 'Ashmark,Fenrick,Elsworth' });
+  await s.registered('Fenrick');
+  await s.registered('Elsworth');
+  await s.registered('Halloway');
   const p1 = await s.registered('Player1');
   const b1 = await s.registered('Banned1');
   const me = await s.chiefIn();
-  const admin = await s.invited('Roderic', me);
+  const admin = await s.invited('Elsworth', me);
   assert.deepEqual([admin.role, admin.owner], ['admin', false], 'an Admin who is no owner');
   const as = (path, body = {}, who = admin) => s.staff(path, body, { token: who.session });
   const row = () => s.raw.prepare('SELECT * FROM players WHERE id = ?').get(p1.id);
@@ -526,7 +523,7 @@ test('STAFF-PANEL1: an Admin adds and removes Moderators from the panel - the ac
   s.raw.prepare('UPDATE players SET banned_until = ? WHERE id = ?').run(nowS() + 3600, b1.id);
   const list = await as('/v1/staff/mods');
   assert.deepEqual(list.body.mods.map((m) => m.handle), ['Player1']);
-  assert.ok(list.body.config.includes('asynian') && !list.body.config.includes('roderic'), 'the config\'s Moderators named apart, its Admins not among them');
+  assert.ok(list.body.config.includes('halloway') && !list.body.config.includes('elsworth'), 'the config\'s Moderators named apart, its Admins not among them');
   const team = await s.staff('/v1/staff/team', {}, { token: me.session });
   assert.equal(team.body.team.find((m) => m.handle === 'Player1')?.role, 'moderator', 'the owners\' team shows them');
   // the account's, not the handle's: a rename keeps it, and the handle it left gives nothing to its next holder
@@ -544,10 +541,10 @@ test('STAFF-PANEL1: an Admin adds and removes Moderators from the panel - the ac
     assert.deepEqual([r.status, r.body.error], [403, 'staff-admin'], `a Moderator may not: ${path}`);
   }
   // the config's own are the config's to remove
-  assert.deepEqual([(await as('/v1/staff/mod/remove', { handle: 'Asynian' })).body.error, (await as('/v1/staff/mod/remove', { handle: 'Roderic' })).body.error, (await as('/v1/staff/mod/remove', { handle: 'Banned1' })).body.error], ['staff-config', 'staff-config', 'no-staff']);
-  s.env.MODERATOR_HANDLES = 'Asynian,Player1';
+  assert.deepEqual([(await as('/v1/staff/mod/remove', { handle: 'Halloway' })).body.error, (await as('/v1/staff/mod/remove', { handle: 'Elsworth' })).body.error, (await as('/v1/staff/mod/remove', { handle: 'Banned1' })).body.error], ['staff-config', 'staff-config', 'no-staff']);
+  s.env.MODERATOR_HANDLES = 'Halloway,Player1';
   assert.equal((await as('/v1/staff/mod/remove', { handle: 'Player1' })).body.error, 'staff-config', 'listed as well: the config holds them still');
-  s.env.MODERATOR_HANDLES = 'Asynian';
+  s.env.MODERATOR_HANDLES = 'Halloway';
   // removed: off at once, its keys, sessions and invites with it
   assert.deepEqual((await as('/v1/staff/mod/remove', { handle: 'Player1' })).body, { ok: true, handle: 'Player1' });
   assert.deepEqual([canModerate(row(), s.env), row().staff_mod], [false, 0]);
@@ -555,7 +552,7 @@ test('STAFF-PANEL1: an Admin adds and removes Moderators from the panel - the ac
   assert.equal((await s.login('Player1', mod.key)).status, 401, 'and their key opens nothing');
   assert.equal(s.raw.prepare('SELECT COUNT(*) AS n FROM staff_keys WHERE player_id = ? AND revoked_at IS NULL').get(p1.id).n, 0);
   assert.equal((await as('/v1/staff/mod/remove', { handle: 'Player1' })).body.error, 'no-staff', 'twice is once');
-  const acts = s.raw.prepare('SELECT act, target FROM staff_audit WHERE actor = ? ORDER BY id').all(admin.id ?? s.raw.prepare("SELECT id FROM players WHERE handle_lc = 'roderic'").get().id).map((a) => a.act);
+  const acts = s.raw.prepare('SELECT act, target FROM staff_audit WHERE actor = ? ORDER BY id').all(admin.id ?? s.raw.prepare("SELECT id FROM players WHERE handle_lc = 'elsworth'").get().id).map((a) => a.act);
   assert.deepEqual(acts.filter((a) => a.startsWith('mod')), ['mods-read', 'mod-remove'], 'every change and read a row');
   assert.deepEqual(s.raw.prepare("SELECT outcome FROM staff_audit WHERE act LIKE 'mod-%' ORDER BY id").all().map((r) => r.outcome), ['ok'], 'done, and said so');
 });

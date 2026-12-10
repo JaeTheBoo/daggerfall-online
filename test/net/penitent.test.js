@@ -1,6 +1,6 @@
-// PENITENT — DIGGLEBORF'S OWN TITLE AND GLYPH (2026-09-29).
+// PENITENT — FALLOWMERE'S OWN TITLE AND GLYPH (2026-09-29).
 //
-// Mac: "This new custom title/glyph is for the user Diggleborf". Diggleborf's own ask, on the Discord: "Looking to do a
+// Mac: "This new custom title/glyph is for the user Fallowmere". Fallowmere's own ask, on the Discord: "Looking to do a
 // Trinimac themed one, so maybe "Penitent" for the title starting gold and ending a sky blue", and a rough sketch for
 // the glyph - a tall lozenge, point up and point down, a sword in it with its point at the lozenge's lowest corner.
 //
@@ -27,10 +27,11 @@ import { readBadge } from '../../src/net/wire.js';
 import { createNameLayer } from '../../src/ui/nameLayer.js';
 import { RemotePlayers, PEER_HEIGHT } from '../../src/net/remotePlayers.js';
 import { perspective, mirrorProjectionX, lookAt } from '../../src/world/mat4.js';
+import { configWithNameLists, listInConfig } from '../nameLists.mjs';
 
 const rd = (p) => readFileSync(new URL('../../' + p, import.meta.url), 'utf8');
 const { subtle } = webcrypto;
-const toml = rd('server-account/wrangler.toml');
+const toml = configWithNameLists(rd('server-account/wrangler.toml'));
 const v = (k) => new RegExp(`^${k} = "([^"]*)"$`, 'm').exec(toml)?.[1];
 
 // ── the fake document (shadowfang.test.js's shape) ──
@@ -98,10 +99,10 @@ const insidePoly = (poly) => ([x, y]) => {
 
 // ── THE VOCABULARY AND ITS FACE ─────────────────────────────────────
 
-test('PENITENT vocabulary: the title and the glyph join the closed lists last, with the word Diggleborf named; a gradient that starts gold and ends sky blue - CSS\'s own gold and skyblue - with a warm light between them, so no letter reads green, as a straight mix of the two ends does; edged in black, not its own gold; a classic mark of its own (mutants: the ends swapped; the light dropped; the edge its own gold; a mark another glyph has)', () => {
+test('PENITENT vocabulary: the title and the glyph join the closed lists last, with the word Fallowmere named; a gradient that starts gold and ends sky blue - CSS\'s own gold and skyblue - with a warm light between them, so no letter reads green, as a straight mix of the two ends does; edged in black, not its own gold; a classic mark of its own (mutants: the ends swapped; the light dropped; the edge its own gold; a mark another glyph has)', () => {
   assert.deepEqual(TITLES.slice(7, 10), ['penitent', 'gatebreaker', 'herald'], 'the vocabulary\'s newest, last - then WB9g\'s Gatebreaker, the Broker\'s, which has no glyph, then HERALD\'s (SEAT1c\'s five after them, ARENA4\'s two after those: the pin reads past them)');
   assert.deepEqual(GLYPHS.slice(8, 10), ['penitent', 'herald'], 'and its glyph, HERALD\'s trumpet after it (SEAT1c\'s four after them, ARENA4\'s laurel after those: the pin reads past it)');
-  assert.equal(TITLE_TEXT.penitent, 'Penitent', 'Diggleborf: "maybe "Penitent" for the title"');
+  assert.equal(TITLE_TEXT.penitent, 'Penitent', 'Fallowmere: "maybe "Penitent" for the title"');
   const stops = TITLE_GRADIENT.penitent;
   assert.equal(stops.length, 3);
   const [gold, light, sky] = stops;
@@ -146,7 +147,7 @@ test('PENITENT vocabulary: the title and the glyph join the closed lists last, w
   assert.equal(g.detail, GLYPH_DETAIL.penitent);
 });
 
-test('PENITENT the glyph\'s shape: Diggleborf\'s sketch - a tall lozenge, point up and point down, widest a little below its middle; the sword inside it, point down, a small pommel, the grip, the guard its widest part, and a blade twice the hilt that tapers to the lozenge\'s lowest corner (mutants: the sword point up; the guard through the lozenge\'s sides)', () => {
+test('PENITENT the glyph\'s shape: Fallowmere\'s sketch - a tall lozenge, point up and point down, widest a little below its middle; the sword inside it, point down, a small pommel, the grip, the guard its widest part, and a blade twice the hilt that tapers to the lozenge\'s lowest corner (mutants: the sword point up; the guard through the lozenge\'s sides)', () => {
   const [loz] = shapesOf(GLYPH_PATH.penitent);
   assert.match(GLYPH_PATH.penitent, /^M[^M]*Z$/, 'one closed shape');
   assert.equal(loz.length, 4, 'a lozenge: four corners');
@@ -184,31 +185,31 @@ test('PENITENT the glyph\'s shape: Diggleborf\'s sketch - a tall lozenge, point 
 
 // ── THE GRANT ───────────────────────────────────────────────────────
 
-test('PENITENT grant: Diggleborf alone holds it, case-folded, title and glyph together; a Founder too wears the one pressed, and a guest and everyone else hold none; the glyph opens no staff command (mutants: the list crossed with Shadow Fang\'s; the glyph without the title; the grant to another account)', () => {
-  assert.equal(v('PENITENT_HANDLES'), 'Diggleborf', 'Mac: "This new custom title/glyph is for the user Diggleborf"');
+test('PENITENT grant: Fallowmere alone holds it, case-folded, title and glyph together; a Founder too wears the one pressed, and a guest and everyone else hold none; the glyph opens no staff command (mutants: the list crossed with Shadow Fang\'s; the glyph without the title; the grant to another account)', () => {
+  assert.equal(listInConfig(rd('server-account/wrangler.toml'), 'PENITENT_HANDLES'), '', 'declared and blank, as the box\'s secrets file names the holder');
   assert.equal(TIER_LISTS.penitent, 'PENITENT_HANDLES');
   assert.equal(TIER_GLYPH.penitent, 'penitent');
   // the whole config, as the Worker reads it
   const env = Object.fromEntries([...toml.matchAll(/^([A-Z_]+_HANDLES) = "([^"]*)"$/gm)].map((m) => [m[1], m[2]]));
   const row = (handle, over = {}) => ({ handle, created_at: 1_800_000_000, registered_at: 1_900_000_000, ...over });   // FOUNDER3: first played after the cutoff, so no Founder
   const nowS = 1_900_000_000;
-  for (const h of ['Diggleborf', 'diggleborf', 'DIGGLEBORF']) {
+  for (const h of ['Fallowmere', 'fallowmere', 'FALLOWMERE']) {
     assert.deepEqual(titlesHeld(row(h), env), ['penitent'], `${h}: Penitent and nothing else`);
     assert.deepEqual(glyphsOf(row(h), env, nowS), ['penitent'], `${h}: its glyph`);
   }
-  assert.equal(equipRefusal('penitent', row('Diggleborf'), env), null, 'theirs to wear');
-  assert.equal(titleWorn(row('Diggleborf', { title: 'penitent' }), env), 'penitent');
-  assert.deepEqual(wardrobeOf(row('diggleborf', { title: 'penitent' }), env, nowS), { titles: ['penitent'], title: 'penitent', glyphs: ['penitent'], auras: [], aura: null, insignia: [], icons: [], icon: null, armoryHeld: [], armory: null, effectsHeld: { kill: [], portal: [], mount: [] }, effects: null });   // WB9g: and no aura, no insignia bought; PIN MOVED (WITCH1): and no profile icon; PIN MOVED (ARMORY): and no Aura Armory piece; PIN MOVED (STOREFRONT): and no effect
+  assert.equal(equipRefusal('penitent', row('Fallowmere'), env), null, 'theirs to wear');
+  assert.equal(titleWorn(row('Fallowmere', { title: 'penitent' }), env), 'penitent');
+  assert.deepEqual(wardrobeOf(row('fallowmere', { title: 'penitent' }), env, nowS), { titles: ['penitent'], title: 'penitent', glyphs: ['penitent'], auras: [], aura: null, insignia: [], icons: [], icon: null, armoryHeld: [], armory: null, effectsHeld: { kill: [], portal: [], mount: [] }, effects: null });   // WB9g: and no aura, no insignia bought; PIN MOVED (WITCH1): and no profile icon; PIN MOVED (ARMORY): and no Aura Armory piece; PIN MOVED (STOREFRONT): and no effect
   // a Founder holds both, and wears the one stored until they press the other on the account card
-  const founder = row('Diggleborf', { created_at: FOUNDER_UNTIL - 86_400, title: 'founder' });
+  const founder = row('Fallowmere', { created_at: FOUNDER_UNTIL - 86_400, title: 'founder' });
   assert.deepEqual(titlesHeld(founder, env), ['founder', 'penitent']);
   assert.equal(titleWorn(founder, env), 'founder', 'nothing wears the new one for them');
-  for (const h of ['Dutchess', 'valenvalarys', 'SquidKamer', 'Stranger']) {   // ADMIN-ALL (PIN MOVED): the Admins are out of this list - an Admin holds every title and aura (test/server/admin_all.test.js)
+  for (const h of ['Aldermoss', 'embervale', 'ZephyrKane', 'Stranger']) {   // ADMIN-ALL (PIN MOVED): the Admins are out of this list - an Admin holds every title and aura (test/server/admin_all.test.js)
     assert.ok(!titlesHeld(row(h), env).includes('penitent'), `${h} does not hold it`);
     assert.ok(!glyphsOf(row(h), env, nowS).includes('penitent'));
     assert.equal(equipRefusal('penitent', row(h), env), 'not-held');
   }
-  assert.deepEqual(titlesHeld({ handle: null, created_at: 0 }, { PENITENT_HANDLES: 'Diggleborf' }), [], 'a guest holds none');
+  assert.deepEqual(titlesHeld({ handle: null, created_at: 0 }, { PENITENT_HANDLES: 'Fallowmere' }), [], 'a guest holds none');
   assert.equal(isStaff(['penitent']), false, 'a title and a glyph, not the staff\'s commands - STAFF1\'s groups are Mac\'s own choice');
 });
 
@@ -216,17 +217,17 @@ test('PENITENT token and relay: a token may carry the title and the glyph and ve
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const pub = await importPublicKeyB64(Buffer.from(new Uint8Array(await subtle.exportKey('raw', kp.publicKey))).toString('base64url'), { subtle });
   const nowS = 1_760_000_000;
-  const tok = await mintToken({ s: 'acct-pn', n: 'Diggleborf', k: 'linked', t: 'penitent', g: ['sprout', 'penitent'] }, kp.privateKey, { subtle, nowS });
+  const tok = await mintToken({ s: 'acct-pn', n: 'Fallowmere', k: 'linked', t: 'penitent', g: ['sprout', 'penitent'] }, kp.privateKey, { subtle, nowS });
   const r = await verifyToken(tok, pub, { subtle, nowS });
   assert.ok(r.ok, r.why);
   assert.equal(r.claims.t, 'penitent');
   assert.deepEqual(r.claims.g, ['sprout', 'penitent']);
-  assert.equal(claimsValid({ v: 1, s: 'acct-pn', n: 'Diggleborf', k: 'linked', i: nowS, e: nowS + 60, g: [...GLYPHS] }), true, 'every glyph at once still fits (the widest token is shadowfang.test.js\'s AUDIT B8, walked from the vocabulary)');
+  assert.equal(claimsValid({ v: 1, s: 'acct-pn', n: 'Fallowmere', k: 'linked', i: nowS, e: nowS + 60, g: [...GLYPHS] }), true, 'every glyph at once still fits (the widest token is shadowfang.test.js\'s AUDIT B8, walked from the vocabulary)');
   assert.deepEqual(readBadge({ title: 'penitent', glyphs: ['penitent'] }), { title: 'penitent', glyphs: ['penitent'] });
 
   const room = fakeRoom('town:m9');
   const a = room.connect(), b = room.connect();
-  await room.hello(a, 'peer-0001', null, { name: 'Diggleborf', title: 'penitent', glyphs: ['penitent'] });
+  await room.hello(a, 'peer-0001', null, { name: 'Fallowmere', title: 'penitent', glyphs: ['penitent'] });
   assert.equal(a.closed, null, 'the relay admitted the token');
   await room.hello(b, 'peer-0002');
   const seen = b.sent.find((m) => m.t === 'welcome').peers.find((p) => p.id === 'peer-0001');
@@ -251,7 +252,7 @@ test('PENITENT paint: the gradient clipped to the letters, gold into the light i
   // over a head
   const doc = fakeDocument();
   const layer = createNameLayer({ doc, now: () => 1000 });
-  const pt = (over) => ({ id: 'peer-0001', name: 'Diggleborf', x: 400, y: 300, scale: 1, title: null, glyphs: [], ...over });
+  const pt = (over) => ({ id: 'peer-0001', name: 'Fallowmere', x: 400, y: 300, scale: 1, title: null, glyphs: [], ...over });
   layer.render({ points: [pt({ title: 'penitent', glyphs: ['penitent'] })] });
   const title = find(layer.tagFor('peer-0001').node, 'dfname-title');
   assert.equal(title.textContent, 'Penitent');
@@ -308,13 +309,13 @@ const recorder = () => {
 
 test('PENITENT the classic face: the word a letter at a time along the gradient - gold first, the light in the middle, the sky last - over one run of its BLACK edge a pixel down and right, and the name run carries the sword\'s mark (mutants: the edge run in the gold)', () => {
   const rp = new RemotePlayers({ renderer: recorder(), deps: null, compose: async () => null });
-  rp.sync([{ id: 'peer-0001', name: 'DIGGLEBORF', title: 'penitent', glyphs: ['penitent'], shown: { x: 0, y: 0, z: -10, yaw: 0 }, look: null }],
+  rp.sync([{ id: 'peer-0001', name: 'FALLOWMERE', title: 'penitent', glyphs: ['penitent'], shown: { x: 0, y: 0, z: -10, yaw: 0 }, look: null }],
     (q) => [q.x, q.y, q.z], { bodyHeight: () => PEER_HEIGHT });
   const r = recorder();
   const drawn = rp.drawNames(r, FONT, mirrorProjectionX(perspective(Math.PI / 3, 16 / 9, 0.2, 6000)), lookAt([0, 1.7, 0], [0, 1.7, -10], [0, 1, 0]), 1600, 900, [0, 1.7, 0], 1, (q) => [q.x, q.y, q.z]);
   assert.equal(drawn, 2, 'the name and the title');
   const [name, edge, ...letters] = r.runs;
-  assert.equal(name.quads.length, 'DIGGLEBORF|'.length, 'the name run carries the sword\'s mark');
+  assert.equal(name.quads.length, 'FALLOWMERE|'.length, 'the name run carries the sword\'s mark');
   assert.deepEqual(edge.color, [...TITLE_EDGE.penitent], 'the edge, in black');
   assert.equal(edge.quads.length, 'Penitent'.length);
   assert.equal(letters.length, 'Penitent'.length, 'one run a letter');
