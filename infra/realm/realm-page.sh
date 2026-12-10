@@ -133,6 +133,9 @@ for alias in $PAGE_ALIASES; do ALIAS_SITES+=$(printf '%s {\n\tredir https://%s{u
 # invite stays one setting (DISCORD_INVITE_URL). A 302, since a browser keeps a 301 after the invite changes. Only the
 # bare path: /discord/ is the Discord sign-in's return page.
 DISCORD_LINK=https://$ACCOUNTS_HOST/v1/discord
+# The build names every file under /assets/ by its content, so a browser may keep those a year and never ask again.
+# A returning player's load then skips a round trip for each of them. Only a file that is there is kept: a page that
+# asks for one before its build is in place gets a miss that it asks again for.
 cat > /etc/caddy/sites/page.caddy <<EOF
 $ALIAS_SITES
 $PAGE_HOST {
@@ -147,6 +150,11 @@ $PAGE_HOST {
 	handle {
 		root * $WWW
 		encode zstd gzip
+		@built {
+			path /assets/*
+			file
+		}
+		header @built Cache-Control "public, max-age=31536000, immutable"
 		file_server
 	}
 }
