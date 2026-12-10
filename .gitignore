@@ -132,3 +132,6 @@ app/private/
 # A realm's own wrangler configs, which infra/realm/realmConfigs.mjs writes on its box.
 wrangler.beta.toml
 wrangler.live.toml
+
+# Local codex index and DFU C# reference cache
+.cache/
