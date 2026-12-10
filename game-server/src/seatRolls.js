@@ -5,6 +5,7 @@
 // registers their powers in every worker that rolls. A foe's blow at a seat runs through here too, its scale held out.
 import { asMartialSeat, martialSeatMemory, martialStrike } from '../../src/systems/martialPowers.js';
 import { asArcaneSeat, arcaneSeatMemory } from '../../src/systems/arcanePowers.js';
+import { registerAttackResolutionListener } from '../../src/combat/formulas.js';
 
 /** Each sheet's memory of its paths, for as long as the sheet is the seat's. */
 const memories = new WeakMap();
@@ -35,6 +36,40 @@ export function rollAsSeat(sheet, target, roll) {
     if (dmg > 0) martialStrike(sheet, target, dmg);
     return dmg;
   });
+}
+
+/** The name a seat's roll is heard under while it rolls (rollNotedAsSeat). */
+const ROLL_HEARD = 'gs:seatRoll';
+
+/**
+ * `roll()` as rollAsSeat rolls it, and what the formula said of that blow: whether its critical strike and its
+ * backstab came up. The page's own roll tells its hit numbers these; a seat's page hears them in the verdict.
+ * Answers `{ dmg, critical, backstab }`.
+ * @param {any} sheet @param {any} target @param {() => number} roll
+ */
+export function rollNotedAsSeat(sheet, target, roll) {
+  const noted = { critical: false, backstab: false };
+  registerAttackResolutionListener(ROLL_HEARD, (/** @type {any} */ r) => {
+    if (r.attacker !== sheet || r.target !== target) return;
+    noted.critical = !!r.critical;
+    noted.backstab = !!r.backstab;
+  });
+  try {
+    const dmg = rollAsSeat(sheet, target, roll);
+    return { dmg, ...noted };
+  } finally {
+    registerAttackResolutionListener(ROLL_HEARD, null);
+  }
+}
+
+/**
+ * A verdict's words for a roll's notes (net/gsWire.js readGsBlow): `cr` its critical strike, `bs` its backstab.
+ * Only a blow that took health says them, as the hit numbers show neither on a miss or a nought.
+ * @param {{ critical?: boolean, backstab?: boolean } | null | undefined} noted @param {number} landed
+ */
+export function rollWords(noted, landed) {
+  if (!noted || !(landed > 0)) return {};
+  return { ...(noted.critical ? { cr: 1 } : {}), ...(noted.backstab ? { bs: 1 } : {}) };
 }
 
 /**
