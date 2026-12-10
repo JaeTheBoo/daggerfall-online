@@ -7930,6 +7930,7 @@ realm.service.cheap,"왕국이 이 작업에 대한 그 가격을 거절했습�
 realm.service.poor,"골드가 부족합니다."
 realm.service.unheld,"왕국이 아직 그 장비 중 하나를 보유하고 있지 않습니다. 잠시 후 다시 시도하세요."
 realm.service.unnamed,"왕국이 아직 그 장비 중 하나를 보유하고 있지 않습니다. 잠시 후 다시 시도하세요."
+realm.stock.away,"왕국이 응답하지 않았습니다. 잠시 후 다시 열어 보세요."
 realm.stranded,"이 기기에는 왕국에 닿지 못한 이 캐릭터의 저장이 남아 있으며, 그 뒤로 캐릭터는 다른 곳에서 플레이되었습니다. 그 저장에는 지금 없는 진행이 담겨 있을 수 있습니다. 이 기기에 따로 보관되며 플레이되지 않습니다."
 realm.strandedWayBack,"보관하려면 온라인 문에 있는 이 캐릭터의 타일에서 복구하세요."
 realm.unsaved.notSent,"진행이 {minutes, plural, other {#분}} 동안 왕국에 저장되지 않았습니다. 지금 하고 있는 일이 끝나면 저장됩니다."

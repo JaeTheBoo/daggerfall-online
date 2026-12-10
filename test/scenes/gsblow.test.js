@@ -11,7 +11,9 @@ import { PlayerWeapon } from '../../src/combat/playerWeapon.js';
 import { GS_FOE_OWNER } from '../../src/net/gsWire.js';
 import { audio } from '../../src/systems/audio.js';
 import { SOUND, ENEMY_HIT_VOLUME } from '../../src/systems/soundClips.js';
-import { setPlayerAttackHook } from '../../src/combat/formulas.js';
+import { setPlayerAttackHook, successfulBackstabText } from '../../src/combat/formulas.js';
+import { numberFor } from '../../src/ui/hitNumbers.js';
+import { registerPresenter } from '../../src/systems/notify.js';
 import { midScreenText } from '../../src/ui/midScreenText.js';
 import { GS_BLOW_REFUSED_TEXT } from '../../src/systems/gsWords.js';
 
@@ -110,6 +112,34 @@ test('gs blow: a blow the server refused plays neither a hit nor a miss, and the
   judged(4, { d: 0, no: true }, 300);
   assert.equal(midScreenText.text, GS_BLOW_REFUSED_TEXT, 'a new run is said again');
   assert.ok(GS_BLOW_REFUSED_TEXT.split(/\s+/).length <= 25);
+});
+
+test('gs blow: the critical strike and the backstab a verdict names show on the hit numbers, and a backstab is said on the HUD line, for a swing and a shaft', (t) => {
+  const s = stage(t);
+  const shown = [];
+  setPlayerAttackHook((r) => shown.push(numberFor(r)));
+  const lines = [];
+  t.after(registerPresenter({ hudText: (line) => lines.push(line) > 0 }));
+  const foes = [foeAt(1)];
+  const weapon = weaponOver(foes);
+  const judged = (q, verdict, now) => {
+    swing(weapon, foes, GS_FOE_OWNER, s, now);
+    sendServedSwing({ t: 'hit', i: 0, kind: 'melee' }, () => true);
+    return landServedBlow({ i: 0, no: false, pz: false, q, ...verdict }, [], now + 40);
+  };
+  assert.equal(judged(1, { d: 6, cr: true }, 0), true);
+  assert.equal(judged(2, { d: 18, bs: true }, 100), true);
+  assert.equal(judged(3, { d: 5 }, 200), true);
+  assert.deepEqual(shown, [
+    { kind: 'crit', text: '6', tag: null },
+    { kind: 'crit', text: '18', tag: 'Backstab' },
+    { kind: 'hit', text: '5', tag: null },
+  ], 'gold for a critical strike, gold and tagged for a backstab, white for a plain hit');
+  assert.deepEqual(lines, [successfulBackstabText()], 'the backstab alone is said');
+  const bow = { name: 'Long Bow', templateIndex: 130, material: 0, group: 'Weapons' };
+  sendServedShot({ weapon: bow }, { t: 'shot', n: 5 }, () => true, 300);
+  assert.equal(landServedBlow({ i: 0, d: 9, no: false, pz: false, q: null, sh: 5, cr: true, bs: true }, foes, 310), true);
+  assert.deepEqual([shown.at(-1), lines.length], [{ kind: 'crit', text: '9', tag: 'Backstab' }, 2], 'a shaft\'s, the same');
 });
 
 test('gs blow: a dose the server spent comes off the blade, a frame the socket refused keeps its swing for the next try, and a swing unanswered is forgotten', (t) => {

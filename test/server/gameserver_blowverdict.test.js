@@ -99,6 +99,34 @@ test('blow verdict: the verdict comes ahead of the struck foe\'s record, both as
   assert.deepEqual([seat.sent[0].d, seat.sent[0].q, seat.sent[1].data.f[0].h], [3, 12, before - 3]);
 });
 
+test('blow verdict: a hit says the critical strike and the backstab its roll told, so the page shows them; a miss says neither', { skip }, async (t) => {
+  const { foes, f } = await roomWith();
+  f.entity.health = f.entity.maxHealth = 10_000;
+  let rolled = { d: 4, critical: true, backstab: false };
+  registerFormulaOverride('calculateAttackDamage', (_attacker, _target, { notes }) => {
+    Object.assign(notes, { critical: rolled.critical, backstab: rolled.backstab });
+    return rolled.d;
+  });
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const seat = seatAt([0, 0, 0]);
+  let at = 1000;
+  const swingWith = (q) => {
+    foes.hit(seat, readGsHit({ t: 'hit', i: 0, kind: 'melee', q }), at);
+    at += SWING_FLOOR_S * 1000 + 1;
+    return blows(seat).at(-1);
+  };
+  assert.deepEqual(swingWith(1), { t: 'blow', i: 0, d: 4, q: 1, cr: 1 }, 'a critical strike');
+  rolled = { d: 12, critical: false, backstab: true };
+  assert.deepEqual(swingWith(2), { t: 'blow', i: 0, d: 12, q: 2, bs: 1 }, 'a backstab');
+  rolled = { d: 12, critical: true, backstab: true };
+  assert.deepEqual(swingWith(3), { t: 'blow', i: 0, d: 12, q: 3, cr: 1, bs: 1 }, 'both');
+  rolled = { d: 5, critical: false, backstab: false };
+  assert.deepEqual(swingWith(4), { t: 'blow', i: 0, d: 5, q: 4 }, 'a plain hit says neither');
+  rolled = { d: 0, critical: true, backstab: false };
+  assert.deepEqual(swingWith(5), { t: 'blow', i: 0, d: 0, q: 5 }, 'a miss says neither: its number shows none');
+  assert.deepEqual(readGsBlow(blows(seat)[2]), { i: 0, d: 12, no: false, pz: false, q: 3, sh: null, sp: null, cr: true, bs: true }, 'as the page reads it');
+});
+
 test('blow verdict: a poisoned blade\'s dose is the server\'s to spend - once, on a blow that took health, from its own record of the weapon - and the foe it took on runs its rounds', { skip }, async (t) => {
   const took = [];
   for (const seed of [3, 11, 29, 41, 57, 71]) {
@@ -128,7 +156,7 @@ test('blow verdict: a poisoned blade\'s dose is the server\'s to spend - once, o
   t.diagnostic(`doses spent: ${took.length}, took on the foe: ${took.filter(Boolean).length}`);
 });
 
-test('blow wire: a hit may carry its swing\'s number, and a verdict is a foe, a damage and three small words', () => {
+test('blow wire: a hit may carry its swing\'s number, and a verdict is a foe, a damage and its small words', () => {
   assert.deepEqual(readGsHit({ t: 'hit', i: 3, q: 65535 }), { i: 3, kind: 'melee', dmg: 0, q: 65535 });
   assert.deepEqual(readGsHit({ t: 'hit', i: 3 }), { i: 3, kind: 'melee', dmg: 0 });
   for (const q of [0, -1, 65536, 1.5, '1', true]) assert.equal(readGsHit({ t: 'hit', i: 3, q }), null, JSON.stringify(q));
@@ -136,6 +164,8 @@ test('blow wire: a hit may carry its swing\'s number, and a verdict is a foe, a 
   assert.deepEqual(readGsBlow({ t: 'blow', i: 2, xs: 1, d: 0, no: 1, pz: 1 }), { i: 2, d: 0, no: true, pz: true, q: null, sh: null, sp: null, xs: true });
   assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 7, sp: 0 }), { i: 2, d: 7, no: false, pz: false, q: null, sh: null, sp: 0 }, 'a spell\'s landing names its cast');
   assert.equal(readGsBlow({ t: 'blow', i: 2, d: 7, sp: -1 }), null);
+  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 9, q: 4, cr: 1, bs: 1 }), { i: 2, d: 9, no: false, pz: false, q: 4, sh: null, sp: null, cr: true, bs: true }, 'a roll\'s critical strike and backstab');
+  assert.deepEqual(readGsBlow({ t: 'blow', i: 2, d: 9, cr: 2, bs: true }), { i: 2, d: 9, no: false, pz: false, q: null, sh: null, sp: null }, 'a word that is not 1 says nothing');
   for (const bad of [null, {}, { i: -1, d: 1 }, { i: 0 }, { i: 0, d: -1 }, { i: 0, d: Infinity }, { i: 0, d: '3' }, { i: 0, d: 1, q: 0 }, { i: 0, d: 1, q: 70000 }, { i: 0, xs: 2, d: 1 }]) {
     assert.equal(readGsBlow(bad), null, JSON.stringify(bad));
   }

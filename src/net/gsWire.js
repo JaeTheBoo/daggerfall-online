@@ -537,12 +537,14 @@ const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** 
  * The server's verdict on this player's blow, as the client takes it: the foe `i` (`xs`: a rest's encounter), `d`
  * the damage that reached its health (0 a miss), `no` a blow refused, `pz` the blade's dose spent on it, and `q`
  * the number the client's `hit` carried, or `sh` the number of the `shot` whose shaft it was, or `sp` the number of
- * the `cast` whose spell landed. Null for anything malformed.
- * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true }|null}
+ * the `cast` whose spell landed. A blow's roll may say `cr`, its critical strike, and `bs`, its backstab. Null for
+ * anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true, cr?: true, bs?: true }|null}
  */
 export function readGsBlow(/** @type {any} */ frame) {
   if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !castNumber(frame.sp) || !(finite(frame.d) && frame.d >= 0)) return null;
-  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+  const said = { ...(frame.cr === 1 ? { cr: /** @type {true} */ (true) } : {}), ...(frame.bs === 1 ? { bs: /** @type {true} */ (true) } : {}) };
+  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...said };
 }
 
 /** The longest power name a follow-up's number is told with. */

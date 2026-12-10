@@ -30,7 +30,7 @@ import { stockSheet } from './character.js';
 import { CLAIM_MATERIAL_MOST } from './sheet.js';
 import { take } from './bucket.js';
 import { unveil } from './seatConceal.js';
-import { rollAsSeat, rollAtSeat } from './seatRolls.js';
+import { rollNotedAsSeat, rollAtSeat, rollWords } from './seatRolls.js';
 import { seatFollowUps, seatThorns } from './seatPowers.js';
 import { strikeCtx } from './itemSpells.js';
 import { tallySwing, tallyDodge, tallyBackstab, seatBehind, noteChallenge, decline } from './seatEvents.js';
@@ -342,9 +342,10 @@ export class RoomShots {
     else this._shotHit({ data }, 'foe', foe);
   }
 
-  /** A shaft's verdict, to its seat alone: its page plays the hit or the miss from it (scenes/gsBlowHost.js). */
-  _verdict(seat, foe, d, n) {
-    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d, ...(n != null ? { sh: n } : {}) });
+  /** A shaft's verdict, to its seat alone: its page plays the hit or the miss from it (scenes/gsBlowHost.js), with the
+   *  critical strike and the backstab its roll `noted` (seatRolls.js rollWords). */
+  _verdict(seat, foe, d, n, noted = null) {
+    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d, ...(n != null ? { sh: n } : {}), ...rollWords(noted, d) });
   }
 
   /**
@@ -536,7 +537,7 @@ export class RoomShots {
     seat.sheet ??= stockSheet();
     const behind = seatBehind(seat, foe);
     const shaft = { weapon, fast, pull, summoned };
-    const rolled = rollAsSeat(seat.sheet, foe.entity, () =>
+    const noted = rollNotedAsSeat(seat.sheet, foe.entity, () =>
       playerArrowDamage(shaft, foe, {
         playerEntity: seat.sheet,
         swing: RESTING_SWING,
@@ -547,6 +548,7 @@ export class RoomShots {
         enchantCtx: strikes ? strikeCtx(room.spells, seat, foe) : null,
       }),
     );
+    const rolled = noted.dmg;
     seatFollowUps(room, seat, foe.entity, rolled, weapon, room.nowMs);
     const dmg = Math.max(0, bowFastDamage(shaft, technique ? scaleBlowDamage(rolled, blowMult(technique, foe)) : rolled));
     const health = foe.entity.health;
@@ -556,7 +558,7 @@ export class RoomShots {
     // a shaft that lands ends the seat's normal concealments, as its page's own shaft ends them
     if (dmg > 0) unveil(room, seat, room.nowMs);
     room._land(foe, seat, dmg, room.nowMs, ARROW_BLOW, { weapon });
-    this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n);
+    this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n, noted);
     lodgeShaft(shaft, foe, room.rolls);
     return !techniquePierces(flight.data, foe);
   }
