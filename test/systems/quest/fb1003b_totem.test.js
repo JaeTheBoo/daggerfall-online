@@ -22,9 +22,9 @@ import { Item } from '../../../src/systems/quest/item.js';
 import { PlaceItem } from '../../../src/systems/quest/actions.js';
 import { addQuestResourceObjects, markerScenePosition, sceneMarkerOf, sceneMarkerMover, rideSceneMarker, questStandBox } from '../../../src/systems/quest/sceneMount.js';
 import { layoutDungeon } from '../../../src/world/dungeon/dungeonLayout.js';
-import { ACTION_FLAGS, TRIGGER_FLAGS, MOVE_ACTION_FLAGS } from '../../../src/world/rdbLayout.js';
+import { ACTION_FLAGS, TRIGGER_FLAGS } from '../../../src/world/rdbLayout.js';
 import { RDB_RESOURCE_TYPES } from '../../../src/formats/blocksFile.js';
-import { ActionSystem, sharedRecord, validActionRecord } from '../../../src/world/actionSystem.js';
+import { ActionSystem, markerActs, sharedRecord, validActionRecord } from '../../../src/world/actionSystem.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const rd = (p) => readFileSync(join(ROOT, p), 'utf8').replace(/^﻿/, '');
@@ -98,16 +98,13 @@ function acceptTotem() {
   return { quest, place, item };
 }
 
-/** The dungeon host's acting markers, registered as dungeonContext.js registers them (registerFlatAction: a move flag
- *  to addMoveFlat, the rest to the relay) under the block INSTANCE and the object position. */
+/** The dungeon host's acting markers, registered as dungeonContext.js registers them (registerFlatAction: addFlat by
+ *  flag) under the block INSTANCE and the object position. */
 function sceneActions(blocks) {
   const a = new ActionSystem({ addMesh() {}, removeBucket() {}, raycast: () => Infinity });
   for (const [bi, b] of blocks.entries()) {
     for (const m of b.layout.markers) {
-      if (!m.action || m.record === 15 || m.record === 16) continue;
-      const at = [m.x + b.originX, m.y, m.z + b.originZ];
-      if (MOVE_ACTION_FLAGS.has(m.action.actionFlag)) a.addMoveFlat(bi, m.position, m.action, at, null);
-      else a.addRelay(bi, m.position, m.action, null, at);
+      if (markerActs(m)) a.addFlat(bi, m.position, m.action, [m.x + b.originX, m.y, m.z + b.originZ], null, { relayTarget: false });
     }
   }
   return a;
@@ -253,5 +250,5 @@ test('TOTEM-CAGE: the hosts wire it - the dungeon adapter hands its item stand t
   assert.match(dc, /questMarkerMover: \(markerID\) => sceneMarkerMover\(dungeon\.blocks, actions, markerID\),/, 'the context names the mover');
   // the key the mover reads is the key the acting marker was registered under: block instance, object position
   assert.match(dc, /await registerFlatAction\(bi, m\.position, m\.action, m\.x \+ b\.originX, m\.y, m\.z \+ b\.originZ, m\.archive \?\? 199, m\.record, false\);/);
-  assert.match(dc, /const o = actions\.addMoveFlat\(ns, position, action, \[x, y, z\], aabb\);/);
+  assert.match(dc, /const o = actions\.addFlat\(ns, position, action, \[x, y, z\], aabb, \{ relayTarget: !person \}\);/);
 });

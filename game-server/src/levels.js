@@ -13,7 +13,7 @@ import { dfMeshToModel, GLOBAL_SCALE } from '../../src/world/meshReader.js';
 import { customModelFor, customAliasFor, emptyModel } from '../../src/world/customModels.js';
 import { layoutDungeon } from '../../src/world/dungeon/dungeonLayout.js';
 import { RDB_SIDE } from '../../src/world/rdbLayout.js';
-import { ActionSystem, classifyPlacementAction } from '../../src/world/actionSystem.js';
+import { ActionSystem, classifyPlacementAction, markerActs } from '../../src/world/actionSystem.js';
 import { worldAabb } from '../../src/player/activate.js';
 import { dungeonLocationFor, dungeonRoomSize } from '../../src/world/smallerDungeons.js';
 import { roomKeyFor } from '../../src/net/online.js';
@@ -178,6 +178,10 @@ export function dungeonLevel(files, roomKey, getModel = modelReader(files.arch),
         o.restOnlyTrigger = true;
       }
     }
+    // the acting flats and markers, as the page adds them: a torch that works a lever arms the platforms it moves
+    // (acts.js), however far they stand. Their boxes are the page's; the gate measures to their centres.
+    for (const f of b.layout.flats) if (f.action) actions.addFlat(bi, f.position, f.action, [f.x + b.originX, f.y, f.z + b.originZ]);
+    for (const m of b.layout.markers) if (markerActs(m)) actions.addFlat(bi, m.position, m.action, [m.x + b.originX, m.y, m.z + b.originZ]);
   }
   if (location.abyss) built = drownAbyss(built, dungeon, top);
   const blockAt = (x, z) => dungeon.blocks.find((b) => x >= b.originX && x < b.originX + RDB_SIDE && z >= b.originZ && z < b.originZ + RDB_SIDE) ?? null;

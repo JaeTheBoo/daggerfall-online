@@ -204,6 +204,25 @@ test('exempt: a seat opens only what its body reaches, and what that opened sets
 });
 const metresOk = (gate, at) => gate.admit([rec('noBox', 'forward')], { at: [at[0] + ACT_REACH_M + 1, 0, 0], sole: false, nowMs: 0 }).refused[0].metres > ACT_REACH_M;
 
+test('exempt: a lever listed after the far platform it moves still sets it off, measured to the lever\'s own point', () => {
+  // a torch lever is a flat: no box, its place its point (`pos` while it can move, `origin` otherwise)
+  const lever = { key: 'lever', state: 'start', pos: [1, 1, 0] };
+  const platform = { key: 'platform', state: 'start', aabb: { min: [30, 0, -1], max: [34, 3, 1] } };
+  const objects = new Map([platform, lever].map((o) => [o.key, o]));
+  const actions = { objects, nextOf: (o) => (o === lever ? platform : null) };
+  const at = [0, 1, 0];
+  const heard = (rs) => new ActGate(actions).admit(rs, { at, sole: false, nowMs: 0 });
+  const both = heard([rec('platform', 'forward'), rec('lever', 'forward')]);
+  assert.deepEqual(both.admitted.map((r) => r.key), ['platform', 'lever'], 'the page lists the models first');
+  assert.deepEqual(both.refused, []);
+  assert.equal(heard([rec('platform', 'forward')]).refused.length, 1, 'without its lever it is still too far');
+  lever.pos = [ACT_REACH_M + 2, 1, 0];
+  assert.equal(heard([rec('platform', 'forward'), rec('lever', 'forward')]).refused.length, 2, 'a lever out of reach arms nothing');
+  const relay = { key: 'relay', state: 'start', origin: [ACT_REACH_M + 2, 1, 0] };
+  objects.set('relay', relay);
+  assert.ok(heard([rec('relay', 'forward')]).refused[0].metres > ACT_REACH_M, 'a flat with no box is measured to its origin');
+});
+
 test('exempt: the state a seat joins with stands only in a room it has alone', () => {
   const actions = doors();
   const gate = new ActGate(actions);
