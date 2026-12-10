@@ -1,8 +1,9 @@
 // @ts-check
 // A save that a main-quest fault left doubled or stalled is mended as it loads: one backbone, one curse and one opener;
-// one copy of each running story step; and a court step whose start the backbone spent while nothing began is asked
-// again on the royal's next click. An extra copy is dropped quietly - its journal files nothing and its home is told
-// nothing - because the player never chose it. Not a DFU member: DFU's saves never hold these.
+// one copy of each running story step; and a court step that never began is asked again on the royal's next click:
+// its start made unspent, and the royal's click that the backbone's `unset` dropped taken back. An extra copy is dropped
+// quietly - its journal files nothing and its home is told nothing - because the player never chose it. Not a DFU
+// member: DFU's saves never hold these.
 import { SPINE, SPINE_CURSE } from './mainSpine.js';
 import { SINGLE_QUESTS, isMainStoryQuest } from './machine.js';
 import { isStartQuestName } from '../starts/starts.js';
@@ -95,22 +96,43 @@ function keepOneOfEachStep(machine, mended) {
   }
 }
 
-/** A court step whose start the backbone spent, where the step never began, does not run or wait, and the story did not
- *  go on past it: its start is made unspent, so the royal's next click asks again. */
+/** The tasks that `task`'s own `unset` lines name, as `quest` holds them: a court step's royal click and their words. */
+function tasksUnsetBy(quest, task) {
+  return task.actions
+    .filter((action) => action.constructor?.typeName === 'UnsetTask')
+    .flatMap((action) => action.taskSymbols)
+    .map((symbol) => quest.getTask(symbol))
+    .filter(Boolean);
+}
+
+/** Takes back a task an `unset` dropped, untriggered, so it is set again by its own condition. Answers whether it was
+ *  dropped. DFU's `unset` is for ever; only a court step asked again needs its click back. */
+function takeBackDropped(task) {
+  if (!task.dropped) return false;
+  task.dropped = false;
+  task.clear();
+  return true;
+}
+
+/** A court step that never began, does not run or wait, and that the story did not go on past is asked again on the
+ *  royal's next click: its spent start made unspent, and the royal's click the backbone's `unset` dropped taken back.
+ *  The click is taken back where the start is already unspent too: an earlier repair left the click dropped. */
 function rearmLostCourtSteps(machine, mended) {
   const [backbone] = standingCopies(machine, SPINE);
   if (!backbone) return;
   const owed = new Set(machine.startsOwed.map((start) => upper(start.name)));
   for (const task of backbone.tasks.values()) {
     for (const action of task.actions) {
-      if (action.constructor?.typeName !== 'StartQuest' || !action.isComplete) continue;
+      if (action.constructor?.typeName !== 'StartQuest') continue;
       const stepIndex = action.questIndex1;
       if (!(stepIndex >= 1 && stepIndex <= COURT_STEP_LAST_INDEX)) continue;
       const stepName = `S${String(stepIndex).padStart(7, '0')}`;
       if (machine.storyStarted.has(stepName) || machine.storyStepStands(stepName) || owed.has(stepName)) continue;
       if (machine.storyMovedPast(stepName) !== null) continue;
+      const wasSpent = action.isComplete;
       action.isComplete = false;
-      mended.rearmed.push(stepName);
+      const clicksTakenBack = tasksUnsetBy(backbone, task).filter(takeBackDropped).length;
+      if (wasSpent || clicksTakenBack > 0) mended.rearmed.push(stepName);
     }
   }
 }
