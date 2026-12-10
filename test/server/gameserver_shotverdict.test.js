@@ -83,6 +83,30 @@ test('shot verdict: a shaft that meets a foe is answered to its seat with the sh
   for (const sh of [0, 65536, 1.5, '1']) assert.equal(readGsBlow({ t: 'blow', i: 0, d: 1, sh }), null, JSON.stringify(sh));
 });
 
+test('shot verdict: a shaft that lands says the critical strike and the backstab its roll told; one that lands nothing says neither', { skip }, async (t) => {
+  let rolled = { d: 6, critical: true, backstab: true };
+  registerFormulaOverride('calculateAttackDamage', (_attacker, _target, { notes }) => {
+    Object.assign(notes, { critical: rolled.critical, backstab: rolled.backstab });
+    return rolled.d;
+  });
+  t.after(() => registerFormulaOverride('calculateAttackDamage', null));
+  const { foes } = await roomFoes(CEMETERY);
+  const f = alone(foes, [0, 0, -6]);
+  foes.rolls = () => 0.1;
+  f.entity.health = f.entity.maxHealth = 500;
+  const seat = archer([0, 0, 0]);
+  assert.ok(foes.shots.loose(seat, shotAt(7, seat, [0, 0.9, -6]), 1000));
+  fly(foes, seat);
+  const hit = blows(seat).at(-1);
+  assert.deepEqual([hit.sh, hit.d > 0, hit.cr, hit.bs], [7, true, 1, 1], 'a critical backstab, by its shot');
+  assert.deepEqual([readGsBlow(hit).cr, readGsBlow(hit).bs], [true, true], 'as the page reads it');
+  rolled = { d: 0, critical: true, backstab: false };
+  assert.ok(foes.shots.loose(seat, shotAt(8, seat, [0, 0.9, -6]), 3000));
+  fly(foes, seat);
+  const miss = blows(seat).at(-1);
+  assert.deepEqual([miss.sh, miss.d, 'cr' in miss, 'bs' in miss], [8, 0, false, false], 'a miss says neither');
+});
+
 test('file marks: the server marks each game file it builds a room from, tells a welcomed seat, and logs once a seat whose page plays on other files', { skip }, async () => {
   const arena2 = process.env.ARENA2_PATH;
   const marks = fileMarksOf(arena2);

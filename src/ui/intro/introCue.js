@@ -44,7 +44,6 @@ export const TITLE_IMPACT_TIME = 592128 / 12000;
 export const TITLE_ENTER_TIME = TITLE_IMPACT_TIME - 0.78;
 export const TITLE_READY_TIME = TITLE_IMPACT_TIME + 1.35;
 export const MENU_FADE_SECONDS = 1.1;
-export const INTRO_HOLD_TIME = TITLE_IMPACT_TIME + 2.4;
 // The camera must be at rest BEFORE the logo starts moving, so the landing is
 // the only movement on the beat - the same 0.85s of stillness ahead of TITLE_ENTER_TIME INTRO2b kept.
 export const LANDSCAPE_HOLD_TIME = TITLE_ENTER_TIME - 0.85;

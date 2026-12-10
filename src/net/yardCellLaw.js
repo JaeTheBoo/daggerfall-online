@@ -21,12 +21,6 @@ export const YARD_CELL_MAX = yardCellOf(HOME_KEY_MAX);
 /** Whether `cell` can be a yard cell. */
 export const yardCellOk = (cell) => Number.isSafeInteger(cell) && cell >= 0 && cell <= YARD_CELL_MAX;
 
-/** The building keys of one cell, inclusive - the key range the service reads it by. */
-export function yardCellKeys(cell) {
-  const first = cell * 256;
-  return [first, first + 255];
-}
-
 /** The most cells one request may ask: a whole town - its blocks and BUILDING_KEY_0's cell. A bound the game sets,
  *  not a count chosen for the service. */
 export const YARD_CELLS_ASK_MAX = HOME_TOWN_BLOCKS_MAX + 1;

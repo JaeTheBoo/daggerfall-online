@@ -48,15 +48,6 @@ import {
   DUEL_SWINGS,
 } from '../net/wire.js';
 
-/** The four skills a blow reads, in the order the wire carries them (`sk`): the weapon's own (Archery for a bow, the
- *  blade's or the axe's ...), HandToHand, CriticalStrike, Backstabbing. The weapon's slot is resolved on each end off
- *  the template, so a sheet cannot name a skill the weapon does not use. */
-export const DUEL_SKILL_SLOTS = Object.freeze([
-  'weapon',
-  SKILLS.HandToHand,
-  SKILLS.CriticalStrike,
-  SKILLS.Backstabbing,
-]);
 /** How far past a weapon's reach a melee strike may be claimed from, metres - the eased pose a striker saw trails the
  *  body by an interval and the wire (exteriorFoes.js PUPPET_LEAP_SLACK's two metres, the same allowance). */
 export const DUEL_MELEE_SLACK_M = 2;

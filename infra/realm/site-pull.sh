@@ -1,8 +1,9 @@
 #!/bin/bash
 # Serves dfo-website's page on this realm, from a tree that meets the rules dfo-website's CI holds. Following a branch,
 # a new commit also needs GitHub to show that each change since the installed one merged one pull request someone other
-# than its author and committers approved on its final head, and CI passed on the newest commit. A commit the owner
-# names by hand (setup, at) skips that proof. A timer runs it as dfo-site, shut out of /srv/dfo and the realm's secrets.
+# than its author and committers approved on its final head, and CI passed on the newest commit. setup and at are root's
+# own commands: they check the tree's rules, and the review and CI proof applies to every commit the box follows after
+# them. A timer runs it as dfo-site, shut out of /srv/dfo and the realm's secrets.
 #   sudo bash /srv/dfo/app/infra/realm/site-pull.sh setup <commit>    once per box: install, token, first release
 #   sudo dfo-site-pull token                                           replaces the read-only token and tests it
 #   sudo dfo-site-pull on [rehearsal] | off [--no-page] | hold | back | at <commit>    by hand; status for anyone
@@ -744,8 +745,8 @@ site_self_check() {
   local version
   [ -n "${REALM_DIR:-}" ] || site_fail "realm.sh names no folder for the realm"
   [ -d "$REALM_DIR/secrets" ] || site_fail "no $REALM_DIR/secrets to check: set up the realm's stack first"
-  # Deploys keep /srv/dfo at mode 755, and systemd shuts the rounds out of it whatever its mode, so this checks the
-  # secrets themselves. Entering the folder is all a read of a file in it needs, so that is what is tried.
+  # systemd shuts the rounds out of /srv/dfo, so this checks the secrets themselves. Entering the folder is all a read
+  # of a file in it needs, so that is what is tried.
   if sudo -u "$SITE_USER" test -x "$REALM_DIR/secrets"; then
     site_fail "$SITE_USER can enter $REALM_DIR/secrets: set it back to mode 700"
   fi

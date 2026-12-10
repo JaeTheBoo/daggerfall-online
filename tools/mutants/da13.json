@@ -423,8 +423,8 @@
   {
     "name": "DA13-43-the-release-without-its-game",
     "file": "scripts/desktopRelease.mjs",
-    "old": "  GAME_FILES.manifest,\n  GAME_FILES.pack,\n]);",
-    "new": "]);",
+    "old": "  GAME_FILES.manifest,\n  GAME_FILES.pack,\n  // the signed statement",
+    "new": "  // the signed statement",
     "tests": [
       "test/tooling/da13_gamechannel.test.js"
     ],

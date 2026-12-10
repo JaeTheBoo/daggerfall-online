@@ -209,7 +209,7 @@
   {
     "name": "AUDIT-CRAFT1-F2-no-reread",
     "file": "src/net/profBook.js",
-    "old": "if (s?.error === 'stores-short' || s?.error === 'stores-gold' || s?.error === 'stores-full') state.reread = true;",
+    "old": "if (s?.error === 'stores-short' || s?.error === 'stores-full') state.reread = true;",
     "new": "if (false) state.reread = true;",
     "tests": [
       "test/net/craft1_chain.test.js"
@@ -300,8 +300,8 @@
   {
     "name": "AUDIT-CRAFT1-R5-refined-unsaid-after",
     "file": "src/net/profBook.js",
-    "old": "moved: ready.moved ?? 0, ...(refined.length ? { refined } : {}) };",
-    "new": "moved: ready.moved ?? 0 };",
+    "old": "material: ready.material, moved: putIn, ...(refined.length ? { refined } : {}) };",
+    "new": "material: ready.material, moved: putIn };",
     "tests": [
       "test/net/craft1_chain.test.js"
     ]

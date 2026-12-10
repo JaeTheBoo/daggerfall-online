@@ -1,0 +1,104 @@
+// @ts-check
+// The tiered ground a foe asked for in a cell stands on: Cyrodiil's four tiers by the depth of its mask, and the open
+// sea's four rings by its bands. The server reads it where it believes its asker's body, as the page reads it where
+// its player stands (scenes/cyrodiilTiersHost.js), so its copy of the foe is as strong as the page's and its body's
+// list is rolled at the tier's share. A Greater Giant is one of Cyrodiil's eight: one copy of each stands on a thread
+// at a time, and one felled is down until its wait is nearly over.
+import { isCellRoom, mapPixelOfWire } from '../../src/net/wire.js';
+import { STEP_UNITS_PER_M } from '../../src/net/realm/stepLaw.js';
+import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
+import { wildRingAt } from '../../src/systems/wild/wildMask.js';
+import { etherWildRingAt } from '../../src/systems/wild/etherWild.js';
+import { WILD_GIANT, WILD_GIANT_COUNT, WILD_GIANT_RESPAWN_MS, wildGiantRing } from '../../src/systems/wild/wildGiants.js';
+import { tamrielInstalled } from './serverTamriel.js';
+
+/** How many tiers a Greater Giant's own may lie from its asker's: it roams past its tier's edge, and its stander is near. */
+export const GIANT_TIER_SLACK = 1;
+/** How much sooner than its pages' wait a felled Greater Giant may be asked for again: the clocks are not one. */
+export const GIANT_DOWN_SLACK_MS = 60_000;
+
+/** @typedef {{ ring: number, ground: 'sea' | 'cyrodiil' }} Tier */
+
+/**
+ * The tiered ground under a body in a cell's frame, in the world's metres: the open sea's ring where it sails the
+ * sea, else Cyrodiil's tier. Null off both. With no continent installed, Cyrodiil's mask would be the authored
+ * shape, which is not the page's, so only the sea is read.
+ * @param {ArrayLike<number> | null} body @returns {Tier | null}
+ */
+export function tierAtBody(body) {
+  if (!body) return null;
+  const [px, py] = mapPixelOfWire(body[0] * STEP_UNITS_PER_M, body[2] * STEP_UNITS_PER_M);
+  const sea = etherWildRingAt(px, py);
+  if (sea > 0) return { ring: sea, ground: 'sea' };
+  const mask = tamrielInstalled() ? cyrodiilMask() : null;
+  const ring = mask ? wildRingAt(px, py, mask) : 0;
+  return ring > 0 ? { ring, ground: 'cyrodiil' } : null;
+}
+
+/**
+ * The tiered ground an ask's foe stands on, or null: only in a cell of the open world, and never an ally's, which
+ * stands as its maker made it. A building's room keeps its own frame, which no map pixel is read from.
+ * @param {any} level the room's level @param {ArrayLike<number> | null} body @param {{ ally?: boolean }} ask
+ * @returns {Tier | null}
+ */
+export function askTier(level, body, ask) {
+  if (!level?.field || level.location?.building || !isCellRoom(level.roomKey) || ask.ally === true) return null;
+  return tierAtBody(body);
+}
+
+/**
+ * The street mark a foe's tier is worn by (dungeon/foeMarks.js wearStreetMarks): its ring, and a Greater Giant's
+ * index where the ask names one. Null with no tier.
+ * @param {Tier | null} tier @param {{ giant?: number }} ask
+ */
+export function tierMark(tier, ask) {
+  if (!tier) return null;
+  return Number.isInteger(ask.giant) ? { ring: tier.ring, giant: ask.giant } : { ring: tier.ring };
+}
+
+/** Each Greater Giant standing on this thread: its foe and the encounters' map it is numbered in. */
+const standing = new Map();
+/** When each Greater Giant was last felled on this thread, on the wall clock. */
+const felled = new Map();
+
+/**
+ * Why an ask naming a Greater Giant is refused, or null. The server cannot walk the giant's path, which reads the
+ * page's places and its own countryside, so it checks what it can: a giant's kind and index, a Cyrodiil tier near
+ * its own under its asker, no other copy of it standing here, and no fall here within its wait.
+ * @param {Tier | null} tier the asker's (askTier) @param {{ t: number, giant?: number }} ask @param {number} wallMs
+ */
+export function greaterGiantRefusal(tier, ask, wallMs) {
+  if (ask.giant == null) return null;
+  const g = ask.giant;
+  if (ask.t !== WILD_GIANT || !Number.isInteger(g) || g < 0 || g >= WILD_GIANT_COUNT) return 'no such giant';
+  if (tier?.ground !== 'cyrodiil' || Math.abs(wildGiantRing(g) - tier.ring) > GIANT_TIER_SLACK) return 'not on its tier';
+  const held = standing.get(g);
+  if (held && held.byId.get(held.foe.i) === held.foe && !held.foe.dead) return 'already standing';
+  const fell = felled.get(g);
+  if (fell != null && wallMs - fell < WILD_GIANT_RESPAWN_MS - GIANT_DOWN_SLACK_MS) return 'still down';
+  return null;
+}
+
+/**
+ * A Greater Giant's foe is held: kept as its one standing copy while it lives in `byId`.
+ * @param {number} g @param {any} foe @param {Map<number, any>} byId
+ */
+export function holdGreaterGiant(g, foe, byId) {
+  standing.set(g, { foe, byId });
+}
+
+/**
+ * A Greater Giant fell: it is down for its wait from `wallMs`.
+ * @param {number} g @param {number} wallMs
+ */
+export function greaterGiantFell(g, wallMs) {
+  if (!Number.isInteger(g)) return;
+  standing.delete(g);
+  felled.set(g, wallMs);
+}
+
+/** Every Greater Giant forgotten, for a test that stands them again. */
+export function forgetGreaterGiants() {
+  standing.clear();
+  felled.clear();
+}

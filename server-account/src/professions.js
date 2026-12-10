@@ -185,7 +185,7 @@ const CLOTH_SQL = JUDGED_CLOTH.map((k) => `'${k}'`).join(', ');
 /** WOVEN-PAYS: THE CLOTH A PURCHASE HANDS A CHARACTER FOR SILVER, COUNTED - `select` the purchase's own rows as (player,
  *  char_id, material, qty), read in its batch; every material but JUDGED_CLOTH passes uncounted. The Weavers' and the
  *  furnisher's counters (buyStock) and the Drakes market (market.js: a buy, a courier's load, a buy order filled) - never
- *  the gold market's (a gold buy is no silver, and its units no station's), a guild's or a weave's. */
+ *  the gold market's (a gold buy is no silver), a guild's or a weave's. */
 export const silverClothIn = (db, select, binds) => db.prepare(`INSERT INTO prof_silver_cloth (player, char_id, material, qty)
   SELECT player, char_id, material, qty FROM (${select}) WHERE material IN (${CLOTH_SQL}) AND qty > 0
   ON CONFLICT (player, char_id, material) DO UPDATE SET qty = prof_silver_cloth.qty + excluded.qty`).bind(...binds);
@@ -253,8 +253,8 @@ export const spendableSql = (p, c, m) => `COALESCE((SELECT SUM(qty) FROM prof_st
  *  = x)` scanned the player's every craft for each piece, and the Work tab's eligible read cost ~6M rows a run. */
 export const craftedBySql = (p) => `(SELECT provenance FROM prof_crafts WHERE player = ${p}
     UNION ALL SELECT provenance2 FROM prof_crafts WHERE player = ${p} AND provenance2 IS NOT NULL)`;
-/** AUDIT BAG-CRAFT A1: THE UNITS A STATION MAY SPEND - a craft, a smelt, a brew, a temper: own, bought and loose, never
- *  gold's (bagLaw.js STATION_ORIGINS); spent by `workStatements`, loose first. */
+/** THE UNITS A STATION MAY SPEND - a craft, a smelt, a brew, a temper, a Master's work: every origin (bagLaw.js
+ *  STATION_ORIGINS); spent by `workStatements`, loose first. */
 export const workableSql = (p, c, m) => `COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ${p} AND char_id = ${c} AND material = ${m} AND origin IN (${originsSql(STATION_ORIGINS)})), 0)`;
 /** AUDIT FB1018f L5-1 (the crafter's limit was not one decision): THE CRAFTER'S LIMIT IN SQL - professionLaw craftXpCap's
  *  ceiling over `profession`'s track (a discipline its craft's), read off the character's tracks as they stand when the
@@ -1077,11 +1077,11 @@ export function spendOrigins(db, { player, character, materialSql, qtySql, guard
   out.push(unbruisedClamp(db, { player, character, materialSql, guard, binds }));   // AUDIT PROF12 A1
   return out;
 }
-/** AUDIT BAG-CRAFT A1: A STATION'S SPEND - `qtySql` units over STATION_ORIGINS, loose first, then bought, then own (the
- *  order spendStatements charges the last two in); the caller's decision holds them by `workableSql`. */
+/** A STATION'S SPEND - `qtySql` units over STATION_ORIGINS, loose first, then gold's, then bought, then own; the caller's
+ *  decision holds them by `workableSql`. */
 export const workStatements = (db, opts) => spendOrigins(db, { ...opts, order: STATION_ORIGINS });
-/** AUDIT BAG-CRAFT A1: what a station may spend of a Stores count (`storeOf`'s shape) - own, bought and loose. */
-export const workHeld = (st) => (st?.own ?? 0) + (st?.bought ?? 0) + (st?.[LOOSE_ORIGIN] ?? 0);
+/** What a station may spend of a Stores count (`storeOf`'s shape) - every origin. */
+export const workHeld = (st) => (st?.own ?? 0) + (st?.bought ?? 0) + (st?.gold ?? 0) + (st?.[LOOSE_ORIGIN] ?? 0);
 
 /**
  * WITHDRAW TO PACK: `{ character, material, qty, rid }` - `qty` units out of the Stores, bought first, for the client to
@@ -1160,7 +1160,7 @@ export async function withdrawStores(ctx, player, env, { character, material: ke
  * shortfall, put in just before it spends - bought, own, never gold's). Refused `carried-short` past what the count holds after
  * the cut, `stores-full` past the Stores' 5,000.
  * BAG-CRAFT (FIELD BUGS 2026-10-09d, Mac: "I just want players to also be able to craft from their inventory, not just
- * the store"): `work` - a station's shortfall - moves `spend`'s counted units and then units the count does not hold, as
+ * the store"): `work` - a station's shortfall - moves every counted unit and then units the count does not hold, as
  * many as `held` names past the count once cut (bagLaw.js looseOrder), into the Stores as loose (LOOSE_ORIGIN - AUDIT
  * BAG-CRAFT A1: a station's alone); the count is not touched for them. Its row's `loose` says them.
  */
@@ -1258,8 +1258,8 @@ export async function depositStores(ctx, player, env, { character, material: key
  * taken, and the same batch adds them to `insignia_spent` - so two smelts pressed at once never spend one ember twice;
  * refused `prof-embers` where the inputs are held and the purse is short (the answer of a smelt made says the purse
  * left, `purse`; a refusal is its word alone, as every route's - index.js). The heart is a CATALYST:
- * it enters only loose (bagLaw.js looseOrder), and its origin never reaches the ingot - an ingot is own, bought or loose
- * as its Ebony Ingot was, its bound the ember the service counts.
+ * it enters only loose (bagLaw.js looseOrder), and its origin never reaches the ingot - an ingot is own, bought, gold's or
+ * loose as its Ebony Ingot was, its bound the ember the service counts.
  */
 export async function smeltAtForge(ctx, player, env, { character, recipe: id, count, clean = false, rid } = {}, claim = null) {
   const { db, nowS, rand } = ctx;
@@ -1273,6 +1273,7 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
     return {
       ok: true, ...extra, recipe: row.recipe, count: Number(row.count), own: Number(row.own), bought: Number(row.bought), xp: Number(row.xp),
       ...(Number(row.loose) > 0 ? { loose: Number(row.loose) } : {}),   // AUDIT BAG-CRAFT A1: products made of loose goods, loose
+      ...(Number(row.gold) > 0 ? { gold: Number(row.gold) } : {}),   // products made of goods bought with gold, gold's
       ...(r.act ? { first: Number(row.first) === 1, clean: Number(row.clean) === 1 } : {}),   // PROF11: a mason's work's first and its chisel
       ...(r.embers ? { embers: workEmbers(r, Number(row.count)), purse: await emberPurse(db, player.id) } : {}),   // DAEDRIC-SMELT: the embers it spent, the purse left
       track: prof ? trackView(await trackRow(db, player.id, row.char_id, prof), prof, nowS) : null,
@@ -1313,20 +1314,23 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
   // (PROF11: a mason's work's; 0 for every other) ?12 the chisel clean; the inputs ?13 on, two a one; DAEDRIC-SMELT: then
   // the embers, where the work spends any
   const binds = [player.id, character, rid, r.id, count, r.out, STORES_MAX, xp, nowS, nonce, workFirstXp(r), act ? 1 : 0];   // FIRST-BUDGET: a work's first Building's first-make share (recipeLaw workFirstXp - none for a smelt's)
-  const held = [], boughtOf = [], looseOf = [];
+  const held = [], boughtOf = [], goldOf = [], looseOf = [];
   r.inputs.forEach((inp, i) => {
     const k = `?${13 + 2 * i}`, need = `?${14 + 2 * i}`;
     binds.push(inp.key, inp.n * count);
-    held.push(`${workableSql('?1', '?2', k)} >= ${need}`);   // GOLD-MARKET: never gold's units; AUDIT BAG-CRAFT A1: a station's loose ones too
+    held.push(`${workableSql('?1', '?2', k)} >= ${need}`);   // a station's: every origin
     if (inp.catalyst) return;   // DAEDRIC-SMELT: a catalyst's units give the products no origin (professionLaw smeltOrigin)
     const unitsOf = (o) => `COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ${k} AND origin = '${o}'), 0)`;
-    // the products bought: the most any input's bought units reach, product by product (professionLaw smeltOrigin) - AUDIT
-    // BAG-CRAFT A1: past its loose ones, which go first; and the products loose, the most any input's loose units reach
-    boughtOf.push(`((MIN(${unitsOf(LOOSE_ORIGIN)} + ${unitsOf('bought')}, ${need}) + ${inp.n} - 1) / ${inp.n})`);
-    looseOf.push(`((MIN(${unitsOf(LOOSE_ORIGIN)}, ${need}) + ${inp.n} - 1) / ${inp.n})`);
+    // the products an origin reaches, or one more walled: the most any input's units of them reach, product by product
+    // (professionLaw smeltOrigin), spent in STATION_ORIGINS' order - loose, then gold's, then bought
+    const reach = (/** @type {string[]} */ origins) => `((MIN(${origins.map(unitsOf).join(' + ')}, ${need}) + ${inp.n} - 1) / ${inp.n})`;
+    boughtOf.push(reach([LOOSE_ORIGIN, 'gold', 'bought']));
+    goldOf.push(reach([LOOSE_ORIGIN, 'gold']));
+    looseOf.push(reach([LOOSE_ORIGIN]));
   });
   const most = (list) => (list.length > 1 ? `MAX(${list.join(', ')})` : list[0]);
-  const bought = most(boughtOf), loose = most(looseOf);   // `bought` the products loose or bought, `loose` the loose ones
+  // `bought` the products loose, gold's or bought; `gold` those loose or gold's; `loose` the loose ones
+  const bought = most(boughtOf), gold = most(goldOf), loose = most(looseOf);
   // DAEDRIC-SMELT: the embers the work spends, and the purse that must hold them - the Broker's own reading (accounts.js
   // buyInsignia: what the account's kills earned less what its insignia, the Panoply and the forge already took)
   const embers = workEmbers(r, count);
@@ -1341,13 +1345,14 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
     // THE DECISION: every input held, the product's room - and its origin, read before a unit moves; the XP what the
     // track can take under the crafter's limit (AUDIT 29 A14: the answer says what was credited); PROF11: a mason's
     // first of a work Building's first-make share laid on (FIRST-BUDGET, ?11; `f`, kept), and its chisel kept
-    db.prepare(`INSERT OR IGNORE INTO prof_smelts (player, rid, char_id, recipe, count, own, bought, loose, xp, at, n, first, clean)
-      SELECT ?1, ?3, ?2, ?4, ?5, ${per} * (?5 - MIN(?5, ${bought})), ${per} * (MIN(?5, ${bought}) - MIN(?5, ${loose})), ${per} * MIN(?5, ${loose}),
+    db.prepare(`INSERT OR IGNORE INTO prof_smelts (player, rid, char_id, recipe, count, own, bought, gold, loose, xp, at, n, first, clean)
+      SELECT ?1, ?3, ?2, ?4, ?5, ${per} * (?5 - MIN(?5, ${bought})), ${per} * (MIN(?5, ${bought}) - MIN(?5, ${gold})),
+        ${per} * (MIN(?5, ${gold}) - MIN(?5, ${loose})), ${per} * MIN(?5, ${loose}),
         MAX(0, MIN(?8 + f * ?11, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = '${trackOf(r.xp ?? 'smithing')}'), 0))), ?9, ?10, f, ?12
       FROM (SELECT CASE WHEN ?11 > 0 AND NOT EXISTS (SELECT 1 FROM prof_smelts WHERE player = ?1 AND char_id = ?2 AND recipe = ?4) THEN 1 ELSE 0 END AS f)
       WHERE ${held.join(' AND ')}${sv.held}
         AND COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?6), 0) + ${per} * ?5 <= ?7`).bind(...binds),
-    // the inputs out, each bought first - AUDIT BAG-CRAFT A1: its loose units before them
+    // the inputs out, a station's way: loose, gold's, bought, then own
     ...r.inputs.flatMap((inp) => workStatements(db, {
       player: player.id, character, materialSql: '?3', qtySql: '?4', guard: 'EXISTS (SELECT 1 FROM prof_smelts WHERE player = ?1 AND rid = ?5 AND n = ?6)',
       binds: [inp.key, inp.n * count, rid, nonce],
@@ -1355,8 +1360,8 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
     // DAEDRIC-SMELT: the embers out of the account's purse, by the decision's own row - the Broker's spend (insignia_spent)
     ...(embers > 0 ? [db.prepare(`UPDATE players SET insignia_spent = insignia_spent + ?4
       WHERE id = ?1 AND EXISTS (SELECT 1 FROM prof_smelts WHERE player = ?1 AND rid = ?2 AND n = ?3)`).bind(player.id, rid, nonce, embers)] : []),
-    // the products in, own, bought and (AUDIT BAG-CRAFT A1) loose as the decision read them
-    ...['own', 'bought', LOOSE_ORIGIN].map((origin) => db.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty)
+    // the products in, own, bought, gold's and loose as the decision read them
+    ...['own', 'bought', 'gold', LOOSE_ORIGIN].map((origin) => db.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty)
       SELECT ?1, ?2, ?4, '${origin}', ${origin} FROM prof_smelts WHERE player = ?1 AND rid = ?3 AND n = ?5 AND ${origin} > 0
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = prof_stores.qty + excluded.qty`).bind(player.id, character, rid, r.out, nonce)),
     // the XP the decision credited, under the crafter's limit - a smelt's Smithing; a log's none (PROF0 25)
@@ -1371,7 +1376,7 @@ export async function smeltAtForge(ctx, player, env, { character, recipe: id, co
   if (made) return answer(made, { repeat: true });
   for (const inp of r.inputs) {
     const st = await storeOf(db, player.id, character, inp.key);
-    if (workHeld(st) < inp.n * count) return { error: workHeld(st) + (st.gold ?? 0) >= inp.n * count ? 'stores-gold' : 'stores-short', material: inp.key };   // GOLD-MARKET: short only of what gold bought
+    if (workHeld(st) < inp.n * count) return { error: 'stores-short', material: inp.key };
   }
   if (embers > 0 && (await emberPurse(db, player.id)) < embers) return { error: 'prof-embers' };   // DAEDRIC-SMELT: the purse short of the embers
   return { error: 'stores-full', material: r.out };
@@ -1493,8 +1498,8 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
     ? craftQuality(rollQuality(dice(rand), qualityOdds(rank - r.rank, { masterwright: masterworkSpec(specs[100], r) })), qualitySteps(r, { clean: clean === true, spec50: specs[50], heartwood: wood }) + halls)
     : -1;
   // SEAT2b part two (PROF0 4.8: "690 | Ram Kit | Stores (a siege work)"): A SIEGE WORK goes into the crafter's Stores, never
-  // the pack - own or bought as its inputs were spent (bought first, as every spend - so bought where any input held a
-  // bought unit: the smelt's rule, professionLaw smeltOrigin, read before the spend), within the Stores' room. AUDIT
+  // the pack - of the most walled origin its inputs held (a station spends those first - the smelt's rule, professionLaw
+  // smeltOrigin, read before the spend), within the Stores' room. AUDIT
   // PROF-541 R2-S5: read INSIDE the kit's own INSERT (boughtAnySql, as B7's bought_with), never before the batch - a
   // bought unit spent or laid in between no longer misnames the kit
   const siege = r.kind === 'siege';
@@ -1518,7 +1523,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const held = [];
   inputs.forEach((inp, i) => {
     binds.push(inp.key, inp.n);
-    held.push(`${workableSql('?1', '?2', `?${17 + 2 * i}`)} >= ?${18 + 2 * i}`);   // GOLD-MARKET: never gold's units; AUDIT BAG-CRAFT A1: a station's loose ones too
+    held.push(`${workableSql('?1', '?2', `?${17 + 2 * i}`)} >= ?${18 + 2 * i}`);   // a station's: every origin
   });
   // CRAFT2 (Professions-Arc 41.2): a first craft is its PATTERN AT ITS TIER's (recipeLaw firstCraftKin) - any recipe of it
   // made before (the first Ebony Longsword's after an Adamantium one, a Gold Ruby Ring's after a Gold Ring) and this is
@@ -1538,19 +1543,20 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   const patternMade = counterMade(r) ? `${madeBefore} AND ${PAID_FIRST_SQL}` : madeBefore;
   const decided = 'EXISTS (SELECT 1 FROM prof_crafts WHERE player = ?1 AND rid = ?5 AND n = ?6)';
   // AUDIT PROF-541 B7: A PIECE MADE OF BOUGHT GOODS IS BOUGHT - 'marks' (GOLD-MARKET's Drakes, products.bought_with) where
-  // any input held a bought unit as the pieces are minted, BEFORE the spends (bought first - the smelt's rule, professionLaw
-  // smeltOrigin; a craft spends no gold's units): a piece of the counter's Linen was 'own', and its disenchant's Essence
-  // own too - listed for gold over the wall. Read inside the batch, as the decision's own (?13 on: the inputs' keys)
+  // any input held a bought unit as the pieces are minted, BEFORE the spends (bought before own - the smelt's rule,
+  // professionLaw smeltOrigin): a piece of the counter's Linen was 'own', and its disenchant's Essence own too - listed
+  // for gold over the wall. Read inside the batch, as the decision's own (?13 on: the inputs' keys)
   // (AUDIT PROF-541 R2-S5: `at` the first input key's bind - the kit's statement binds them from ?6)
-  // AUDIT BAG-CRAFT A1: AND A PIECE MADE OF LOOSE GOODS IS WALLED TO GOLD - 'gold' where any input held a loose unit (spent
-  // first): the service never saw those goods, and a piece made of them lists as a pack's piece does (MARKET-ANY: for
-  // gold alone, never Drakes, no Drakes commission or auction - law 3); a Ram Kit of them is loose, a station's alone
+  // AUDIT BAG-CRAFT A1: AND A PIECE MADE OF LOOSE OR GOLD'S GOODS IS WALLED TO GOLD - 'gold' where any input held such a
+  // unit: the service never saw loose goods and gold never buys Marks, so it lists as a pack's piece does (MARKET-ANY:
+  // for gold alone, never Drakes, no Drakes commission or auction - law 3); a Ram Kit of them is as walled as they are
   const anySql = (/** @type {number} */ at, /** @type {string} */ origin) => `${inputs.map((_, i) => `COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?2 AND material = ?${at + i} AND origin = '${origin}'), 0) > 0`).join(' OR ') || '0'}`;
-  const boughtWith = `CASE WHEN ${anySql(13, LOOSE_ORIGIN)} THEN 'gold' WHEN ${anySql(13, 'bought')} THEN 'marks' END`;
+  const goodsWalled = (/** @type {number} */ at) => `${anySql(at, LOOSE_ORIGIN)} OR ${anySql(at, 'gold')}`;
+  const boughtWith = `CASE WHEN ${goodsWalled(13)} THEN 'gold' WHEN ${anySql(13, 'bought')} THEN 'marks' END`;
   // FB1020h ESSENCE-LOOSE: and the piece says that its gold wall is its goods', never a purchase (products.loose,
-  // migration 0142) - so its disenchant's Essence is loose, a station's, as a smelt's products of loose goods are, and
-  // never "bought with gold"
-  const looseWall = `CASE WHEN ${anySql(13, LOOSE_ORIGIN)} THEN 1 ELSE 0 END`;
+  // migration 0142) - so its disenchant's Essence is loose, a station's, and a crafting writ takes it as it takes a piece
+  // of looted goods (craftWrits.js pieceOkSql)
+  const looseWall = `CASE WHEN ${goodsWalled(13)} THEN 1 ELSE 0 END`;
   // AUDIT 32 S1 (CLOTH-GEMS, Professions-Arc 50): a recipe wholly of the goods a counter sells without end (recipeLaw
   // counterMade - Linen and Wool) lays its first's share on (FIRST-BUDGET) only where no bolt it uses counts as bought with
   // silver - WOVEN-PAYS (FIELD BUGS 2026-10-26b, the owner: "Woven cloth pays"; AUDIT WOVEN-PAYS): the cloth's silver count
@@ -1576,12 +1582,12 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
     // AUDIT PROF-541 B7: and bought where its inputs were, minted BEFORE the inputs go (their bought units read as they stand) -
     // SEAT2b part two: a siege work's kits into the Stores instead
     ...(siege ? [db.prepare(`INSERT INTO prof_stores (player, char_id, material, origin, qty)
-      SELECT ?1, ?2, ?4, CASE WHEN ${anySql(6, LOOSE_ORIGIN)} THEN '${LOOSE_ORIGIN}' WHEN ${anySql(6, 'bought')} THEN 'bought' ELSE 'own' END, count FROM prof_crafts WHERE player = ?1 AND rid = ?3 AND n = ?5
+      SELECT ?1, ?2, ?4, CASE WHEN ${anySql(6, LOOSE_ORIGIN)} THEN '${LOOSE_ORIGIN}' WHEN ${anySql(6, 'gold')} THEN 'gold' WHEN ${anySql(6, 'bought')} THEN 'bought' ELSE 'own' END, count FROM prof_crafts WHERE player = ?1 AND rid = ?3 AND n = ?5
       ON CONFLICT (player, char_id, material, origin) DO UPDATE SET qty = prof_stores.qty + excluded.qty`).bind(player.id, character, rid, RAM_KIT.key, nonce, ...inputs.map((inp) => inp.key))]
       : provs.map((p, i) => db.prepare(`INSERT INTO products (provenance, owner, char_id, maker, recipe, template, material, quality, seed, record, made_at, marked, dye, hand, bought_with, loose)
         SELECT ?4, ?1, ?2, ?6, ?7, ?8, ?9, quality, seed, ?10, at, ?11, dye, ?12, ${boughtWith}, ${looseWall} FROM prof_crafts WHERE player = ?1 AND rid = ?3 AND n = ?5`)
         .bind(player.id, character, rid, p, nonce, maker, r.id, r.templateIndex, r.material, records[i], marked, hand, ...inputs.map((inp) => inp.key)))),   // PROF9: a dish's hand (0069)
-    // the inputs out, each bought first - AUDIT BAG-CRAFT A1: its loose units before them
+    // the inputs out, a station's way: loose, gold's, bought, then own
     ...inputs.flatMap((inp) => workStatements(db, {
       player: player.id, character, materialSql: '?3', qtySql: '?4', guard: decided, binds: [inp.key, inp.n, rid, nonce],
     })),
@@ -1601,7 +1607,7 @@ export async function craftAtAnvil(ctx, player, env, { character, recipe: id, cl
   if (made) return craftAnswer(db, player, made, nowS, { repeat: true });
   for (const inp of inputs) {
     const st = await storeOf(db, player.id, character, inp.key);
-    if (workHeld(st) < inp.n) return { error: workHeld(st) + (st.gold ?? 0) >= inp.n ? 'stores-gold' : 'stores-short', material: inp.key };   // GOLD-MARKET
+    if (workHeld(st) < inp.n) return { error: 'stores-short', material: inp.key };
   }
   if (siege) return { error: 'stores-full', material: RAM_KIT.key };   // SEAT2b part two: every input held - the kit's room is what failed
   return { error: 'stores-short' };
@@ -1628,12 +1634,12 @@ async function temperAnswer(db, player, row, nowS, extra = {}) {
  * service cannot see the pack (as it cannot see the anvil, PROF0 23): `recipe` is the piece's, which the client reads off
  * its template and material (temperLaw temperRecipeOf), and the save's piece is the save's word, as its condition is - the
  * Stores' spend is the bound (41.2). It asks the recipe's rank of its craft's track (`prof-rank`), and spends half the
- * recipe's main input of its material, rounded up (temperCost - never gold's units); it pays the craft's XP at the
+ * recipe's main input of its material, rounded up (temperCost - a station's, any origin); it pays the craft's XP at the
  * recipe's tier, no first (temperXp), under the crafter's limit. A MADE piece names its `provenance`: this account's,
  * of the recipe asked, at the quality asked, on no listing, no road and in no home - or refused (`prof-no-piece`,
  * `prof-not-yours`, `prof-temper`, `prof-temper-stale`, `prof-piece-busy`) - and its record is re-signed at its new
  * quality in the temper's own batch (41.2: "so the market sees what it is"). Refused: a recipe no temper takes
- * (`prof-temper`), a quality with no step (`prof-temper-top`), the input short (`stores-short`, `stores-gold`).
+ * (`prof-temper`), a quality with no step (`prof-temper-top`), the input short (`stores-short`).
  */
 export async function temperPiece(ctx, player, env, { character, recipe: id, quality, provenance = null, rid } = {}, claim = null) {
   const { db, nowS, rand, subtle } = ctx;
@@ -1671,27 +1677,29 @@ export async function temperPiece(ctx, player, env, { character, recipe: id, qua
   const decided = 'EXISTS (SELECT 1 FROM prof_tempers WHERE player = ?1 AND rid = ?2 AND n = ?3)';
   // ?1 player ?2 character ?3 rid ?4 recipe ?5 provenance ?6 the quality made ?7 the input ?8 its units ?9 the XP ?10 now
   // ?11 nonce ?12 the craft
+  // the piece's statement binds the input from ?8, the character at ?7: whether the input holds a loose or gold's unit
+  const temperWalledSql = `COALESCE((SELECT SUM(qty) FROM prof_stores WHERE player = ?1 AND char_id = ?7 AND material = ?8 AND origin IN ('${LOOSE_ORIGIN}', 'gold')), 0) > 0`;
   const piece = provenance === null ? '1' : `EXISTS (SELECT 1 FROM products WHERE provenance = ?5 AND owner = ?1 AND recipe = ?4 AND quality = ?6 - 1 AND listed = 0)
       AND NOT EXISTS (SELECT 1 FROM market_deliveries WHERE provenance = ?5 AND collected = 0)
       AND NOT EXISTS (SELECT 1 FROM home_decor WHERE json_extract(item, '$.pv') = ?5)`;
   const sv = claimBatch(db, claim, { rid, n: nonce, table: 'prof_tempers', at: nowS });   // a held character's fee (stationVouchers.js)
   await db.batch([
     ...sv.first,
-    // THE DECISION: the input held (never gold's units), a made piece as asked - and the XP what the track can take
+    // THE DECISION: the input held (a station's: every origin), a made piece as asked - and the XP what the track can take
     db.prepare(`INSERT OR IGNORE INTO prof_tempers (player, rid, char_id, recipe, provenance, quality, material, qty, xp, at, n)
       SELECT ?1, ?3, ?2, ?4, ?5, ?6, ?7, ?8,
         MAX(0, MIN(?9, ${cap} - COALESCE((SELECT xp FROM prof_tracks WHERE player = ?1 AND char_id = ?2 AND profession = ?12), 0))), ?10, ?11
-      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}${sv.held}`)   // AUDIT BAG-CRAFT A1: a station's loose units too
+      WHERE ${workableSql('?1', '?2', '?7')} >= ?8 AND ${piece}${sv.held}`)
       .bind(player.id, character, rid, r.id, provenance, quality + 1, cost.key, cost.n, xp, nowS, nonce, craft),
     // a made piece's row at its new quality, its record re-signed - AUDIT BAG-CRAFT A1: walled to gold where the input held a
-    // loose unit (spent first), read before the spend - a piece raised with goods the service never handed out lists as a
-    // pack's piece does (for gold alone). FB1020h ESSENCE-LOOSE: and the wall named its goods' (products.loose) - unless a
-    // gold purchase walled it first, which it stays (both read as the row stood)
+    // loose or gold's unit (spent first), read before the spend - a piece raised with goods the service never handed out,
+    // or gold bought, lists as a pack's piece does (for gold alone). FB1020h ESSENCE-LOOSE: and the wall named its goods'
+    // (products.loose) - unless a gold purchase walled it first, which it stays (both read as the row stood)
     ...(provenance !== null ? [db.prepare(`UPDATE products SET quality = ?4, record = ?5,
-        bought_with = CASE WHEN COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?7 AND material = ?8 AND origin = '${LOOSE_ORIGIN}'), 0) > 0 THEN 'gold' ELSE bought_with END,
-        loose = CASE WHEN COALESCE((SELECT qty FROM prof_stores WHERE player = ?1 AND char_id = ?7 AND material = ?8 AND origin = '${LOOSE_ORIGIN}'), 0) > 0 AND (bought_with IS NOT 'gold' OR loose = 1) THEN 1 ELSE loose END
+        bought_with = CASE WHEN ${temperWalledSql} THEN 'gold' ELSE bought_with END,
+        loose = CASE WHEN ${temperWalledSql} AND (bought_with IS NOT 'gold' OR loose = 1) THEN 1 ELSE loose END
       WHERE provenance = ?6 AND ${decided}`).bind(player.id, rid, nonce, quality + 1, record, provenance, character, cost.key)] : []),
-    // the input out, bought first - AUDIT BAG-CRAFT A1: its loose units before them
+    // the input out, a station's way: loose, gold's, bought, then own
     ...workStatements(db, { player: player.id, character, materialSql: '?3', qtySql: '?4', guard: 'EXISTS (SELECT 1 FROM prof_tempers WHERE player = ?1 AND rid = ?5 AND n = ?6)', binds: [cost.key, cost.n, rid, nonce] }),
     // WOVEN-PAYS: a garment's cloth used, off its silver count
     ...(JUDGED_CLOTH.includes(cost.key) ? silverClothOut(db, { player: player.id, character, materialSql: '?3', qtySql: '?4', guard: 'EXISTS (SELECT 1 FROM prof_tempers WHERE player = ?1 AND rid = ?5 AND n = ?6)', binds: [cost.key, cost.n, rid, nonce] }) : []),
@@ -1712,8 +1720,7 @@ export async function temperPiece(ctx, player, env, { character, recipe: id, qua
     const st = await storeOf(db, player.id, character, cost.key);
     if (workHeld(st) >= cost.n) return { error: 'prof-piece-busy' };   // listed, on the road or standing in a home
   }
-  const st = await storeOf(db, player.id, character, cost.key);
-  return { error: workHeld(st) + (st.gold ?? 0) >= cost.n ? 'stores-gold' : 'stores-short', material: cost.key };
+  return { error: 'stores-short', material: cost.key };
 }
 
 // ─── THE SMITH'S STOCK (PROF0 24) ────────────────────────────────────

@@ -1,0 +1,58 @@
+[
+  {
+    "name": "FLATLEVERS-server-flats-unbuilt",
+    "file": "game-server/src/levels.js",
+    "old": "for (const f of b.layout.flats) if (f.action) actions.addFlat(",
+    "new": "for (const f of b.layout.flats) if (false) actions.addFlat(",
+    "tests": [
+      "test/server/gameserver_levels.test.js"
+    ]
+  },
+  {
+    "name": "FLATLEVERS-server-markers-unbuilt",
+    "file": "game-server/src/levels.js",
+    "old": "for (const m of b.layout.markers) if (markerActs(m)) actions.addFlat(",
+    "new": "for (const m of b.layout.markers) if (false) actions.addFlat(",
+    "tests": [
+      "test/server/gameserver_levels.test.js"
+    ]
+  },
+  {
+    "name": "FLATLEVERS-chain-judged-in-list-order",
+    "file": "game-server/src/acts.js",
+    "old": "for (const { rec, o } of read) if (this._opens(rec, o) && metresTo(o, at) <= ACT_REACH_M) this._arm(o, nowMs);",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js",
+      "test/server/gameserver_levels.test.js"
+    ]
+  },
+  {
+    "name": "FLATLEVERS-a-flat-measured-from-the-origin",
+    "file": "game-server/src/acts.js",
+    "old": "const min = box?.min ?? o.pos ?? o.origin ?? [",
+    "new": "const min = box?.min ?? [",
+    "tests": [
+      "test/server/gameserver_exemptions.test.js"
+    ]
+  },
+  {
+    "name": "FLATLEVERS-enemy-marker-acts",
+    "file": "src/world/actionSystem.js",
+    "old": "!!m?.action && m.record !== 15 && m.record !== 16;",
+    "new": "!!m?.action;",
+    "tests": [
+      "test/server/gameserver_levels.test.js"
+    ]
+  },
+  {
+    "name": "FLATLEVERS-move-flag-relayed",
+    "file": "src/world/actionSystem.js",
+    "old": "if (MOVE_ACTION_FLAGS.has(action.actionFlag)) return this.addMoveFlat(ns, positionKey, action, origin, aabb);",
+    "new": "if (false) return this.addMoveFlat(ns, positionKey, action, origin, aabb);",
+    "tests": [
+      "test/scenes/waveD_dungeonHost.test.js",
+      "test/server/gameserver_levels.test.js"
+    ]
+  }
+]

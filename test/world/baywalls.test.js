@@ -1,7 +1,7 @@
 // TOWN-SHAPES TS7 (2026-10-25, the owner: "Do all the open items"; bible/03-World/Town-Shapes.md TS7): the Bay's walled
 // cities walled on their outline as the door reads them (their ring open, their wall's carrier in its corner, every
 // building kept), the places past the Bay cloning them as they were; what stood at Daggerfall's gates - the two bulletin
-// boards, Immersive Travel's carriage and driver - carried to each new gate and stood clear of its towers; a town's yards
+// boards, the carriage stop - carried to each new gate and stood clear of its towers; a town's yards
 // on its own ground.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { wallBayCity, unwalledLocation, outlineTownLocation, townOutlineBlockJson, TOWN_OUTLINE_BLOCK } from '../../src/world/townOutline.js';
 import { townWall, townWallCells, townWallCellsOf, townWallBlockName, townWallBlockIndex, gateFurniture, townBlockedCells, townWalkShut, registerTownWall, GATE_CLEAR, WALL_MODELS } from '../../src/world/townWalls.js';
-import { carriageRecordsOf, installImmersiveTravelGates, hasCarriageGate } from '../../src/world/immersiveTravelGates.js';
+import { carriageRecordsOf, hasCarriageGate, STAND_CARAVAN } from '../../src/world/carriageStops.js';
+import { CARRIAGE_DRIVERS_FACTION_ID, CARRIAGE_DRIVER_FLATS } from '../../src/systems/travel/carriageDriver.js';
 import { getNewDFBlockIndex, installWorldDataReplacement } from '../../src/formats/worldData/worldDataReplacement.js';
 import { setLocationTiles } from '../../src/world/terrain/terrainTiles.js';
 import { townGroundOf } from '../../src/world/merchantYards/merchantYardSites.js';
@@ -78,14 +79,14 @@ test('TS7 a Bay city read: a ring of Daggerfall\'s wall blocks and only them ope
   assert.match(rd('src/world/townOutline.js'), /registerPortBlock\(TOWN_OUTLINE_BLOCK, \(\) => townOutlineBlockJson\(\), TOWN_OUTLINE_BLOCK_INDEX\);\n\s+registerLocationEdit\(wallBayCity\);/);
 });
 
-test('TS7 what stands at a gate: the template gate\'s own records - the game\'s block, Immersive Travel\'s while loaded - carried from its frame to the new gate\'s and turned with it, its start marker TS4\'s; each gate its nearest template gate, once (mutants: the frame unturned; the turn unread; the marker carried; the extra unread)', () => {
+test('TS7 what stands at a gate: the template gate\'s own records - the game\'s block, the carriage stop\'s - carried from its frame to the new gate\'s and turned with it, its start marker TS4\'s; each gate its nearest template gate, once (mutants: the frame unturned; the turn unread; the marker carried; the extra unread)', () => {
   // a template gate facing north at (38.4, 11.2) of its block at (0, 204.8); the new gate faces east at (300, 150)
   const wall = { middle: [150, 150], frames: [{ name: 'WALLAA08.RMB', block: [0, 204.8], at: [38.4, 216], out: [0, 1] }], pieces: [{ model: WALL_MODELS.gate, at: [300, 150], out: [1, 0], stretch: 1 }] };
   // a board 6.4 m west of the gate and 4 m inside it; a marker outside it
   const board = { modelId: '41739', modelIdNum: 41739, objectType: 0, xPos: (38.4 - 6.4) / 0.025, yPos: -55, zPos: (216 - 204.8 - 4) / 0.025 - 4096, xRotation: 0, yRotation: 100, zRotation: 0 };
   const marker = { position: 0, xPos: 1410, yPos: -4, zPos: -2977, textureArchive: 199, textureRecord: 10, factionID: 0, flags: 0 };
   const block = { name: 'WALLAA08.RMB', rmbBlock: { fldHeader: { numBlockDataRecords: 0, numMisc3dObjectRecords: 1, numMiscFlatObjectRecords: 1, buildingDataList: [], groundData: { groundTiles: [], groundScenery: [] }, autoMapData: new Uint8Array(4096) }, subRecords: [], misc3dObjectRecords: [board], miscFlatObjectRecords: [marker] } };
-  const driver = { Position: 7, XPos: (38.4 + 2) / 0.025, YPos: -2, ZPos: (216 - 204.8 + 9) / 0.025 - 4096, TextureArchive: 184, TextureRecord: 25, FactionID: 8642, Flags: 0 };
+  const driver = { Position: 7, XPos: (38.4 + 2) / 0.025, YPos: -2, ZPos: (216 - 204.8 + 9) / 0.025 - 4096, TextureArchive: CARRIAGE_DRIVER_FLATS.man.archive, TextureRecord: CARRIAGE_DRIVER_FLATS.man.record, FactionID: CARRIAGE_DRIVERS_FACTION_ID, Flags: 0 };
   const f = gateFurniture(wall, (n) => (n === 'WALLAA08.RMB' ? block : null), (n) => (n === 'WALLAA08.RMB' ? { Misc3dObjectRecords: [], MiscFlatObjectRecords: [driver] } : null));
   assert.equal(f.models.length, 1);
   const at = (r) => [r.XPos * 0.025, (r.ZPos + 4096) * 0.025];
@@ -93,7 +94,7 @@ test('TS7 what stands at a gate: the template gate\'s own records - the game\'s 
   assert.deepEqual(at(f.models[0]).map((v) => Math.round(v * 10) / 10), [296, 156.4]);
   assert.equal(f.models[0].YRotation, 100 - 512, 'turned a quarter clockwise with its gate');
   assert.equal(f.flats.length, 1, 'the start marker TS4\'s own, the driver carried');
-  assert.equal(f.flats[0].FactionID, 8642);
+  assert.equal(f.flats[0].FactionID, CARRIAGE_DRIVERS_FACTION_ID);
   assert.deepEqual(at(f.flats[0]).map((v) => Math.round(v * 10) / 10), [309, 148], 'outside, two along: to the south');
   // two gates and two frames: each its nearest by bearing
   const two = { middle: [0, 0], frames: [{ name: 'A', block: [0, 0], at: [0, 100], out: [0, 1] }, { name: 'B', block: [0, 0], at: [100, 0], out: [1, 0] }], pieces: [{ model: WALL_MODELS.gate, at: [90, 10], out: [1, 0], stretch: 1 }, { model: WALL_MODELS.gate, at: [5, 95], out: [0, 1], stretch: 1 }] };
@@ -137,14 +138,10 @@ test('TS7 stood clear: a gate\'s things inside it moved further in together, tho
   assert.equal(b.cells.filter(Boolean).length, 1);
 });
 
-test('TS7 the carriages and the boards on the carrier: the mod\'s records on a gate while it is loaded, none else; a city walled on its outline a carriage town; the carrier\'s JSON its markers, then what stands at its gates (mutants: the switch unread; the carrier no carriage town; the furniture unlaid)', () => {
-  const patch = { rebuilds: 'WALLAA08.RMB.json', ops: [['i', ['RmbBlock', 'Misc3dObjectRecords', 2], { ModelIdNum: 41214, XPos: 964, ZPos: -3236, YRotation: -690 }], ['i', ['RmbBlock', 'MiscFlatObjectRecords', 1], { XPos: 1075, ZPos: -3308, TextureArchive: 184, TextureRecord: 25, FactionID: 8642 }]] };
-  let on = false;
-  installImmersiveTravelGates([patch], [null], () => on);
-  assert.equal(carriageRecordsOf('WALLAA08.RMB'), null, 'the mod not loaded');
-  on = true;
-  assert.equal(carriageRecordsOf('wallaa08.rmb').Misc3dObjectRecords[0].ModelIdNum, 41214);
-  assert.equal(carriageRecordsOf('WALLAA09.RMB'), null);
+test('TS7 the carriages and the boards on the carrier: the stop\'s records on every gate, none on another block; a city walled on its outline a carriage town; the carrier\'s JSON its markers, then what stands at its gates (mutants: the carrier no carriage town; the furniture unlaid)', () => {
+  assert.equal(carriageRecordsOf('wallaa08.rmb').Misc3dObjectRecords[0].ModelIdNum, STAND_CARAVAN.icon);
+  assert.ok(carriageRecordsOf('WALLAA09.RMB').MiscFlatObjectRecords.some((record) => record.FactionID === CARRIAGE_DRIVERS_FACTION_ID), 'every gate has its driver');
+  assert.equal(carriageRecordsOf('H.RMB'), null, 'no gate, no stop');
   assert.equal(hasCarriageGate({ exterior: { exteriorData: { blockNames: [townWallBlockName(5), 'H.RMB'] } } }), true);
   assert.equal(hasCarriageGate({ exterior: { exteriorData: { blockNames: ['H.RMB'] } } }), false);
   // the carrier: its markers first, then the gates' things
@@ -183,14 +180,12 @@ test('TS7 the ground under a carrier never read for the terrain (its wall made w
   assert.equal(typeof registerTownWall, 'function');
 });
 
-test('TS7 with ARENA2: every one of the Bay\'s walled cities walled on its outline - four gates, closed, no house under it; at each gate its two boards inside and Immersive Travel\'s carriage and driver outside, every one clear of the wall and the houses and on the town\'s ground (mutants: the clearing unread; the frames unread)', { skip: skipReal }, async () => {
+test('TS7 with ARENA2: every one of the Bay\'s walled cities walled on its outline - four gates, closed, no house under it; at each gate its two boards inside and the carriage stop outside, every one clear of the wall and the houses and on the town\'s ground (mutants: the clearing unread; the frames unread)', { skip: skipReal }, async () => {
   const { BlocksFile } = await import('../../src/formats/blocksFile.js');
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
   const blocks = new BlocksFile(); blocks.load(bytes('BLOCKS.BSA'));
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK')); maps.autoDiscard = false;
-  const patches = ['08', '09', '10', '11'].map((g) => JSON.parse(rd(`vendor/immersive-travel/WorldDataPatches/WALLAA${g}.RMB.json`)));
-  installImmersiveTravelGates(patches, patches.map(() => null), () => true);
   const classicOf = (n) => { const i = blocks.getBlockIndex(blocks.checkName(n)); return i < 0 ? null : blocks.readClassicBlock(i); };
   const rmbOf = (n) => (isWallCarrier(n) || n === TOWN_OUTLINE_BLOCK ? null : blocks.getBlockByName(n)?.rmbBlock ?? null);
   let n = 0;
@@ -219,11 +214,12 @@ test('TS7 with ARENA2: every one of the Bay\'s walled cities walled on its outli
       const f = gateFurniture(wall, classicOf, carriageRecordsOf, blocked);
       const at = (rec) => [rec.XPos * 0.025, (rec.ZPos + 4096) * 0.025];
       assert.equal(f.models.filter((m) => m.ModelIdNum === 41739).length, 8, `${loc.name}: two boards a gate`);
-      assert.equal(f.flats.filter((t) => t.FactionID === 8642).length, 4, `${loc.name}: a driver a gate`);
+      assert.equal(f.flats.filter((flat) => flat.FactionID === CARRIAGE_DRIVERS_FACTION_ID).length, 4, `${loc.name}: a driver a gate`);
+      assert.equal(f.models.filter((model) => model.ModelIdNum === STAND_CARAVAN.icon).length, 4, `${loc.name}: a caravan a gate`);
       for (const m of f.models) {
         const [x, z] = at(m);
         if (m.ModelIdNum === 41739) assert.ok(inRound(wall.line, x, z), `${loc.name}: a board inside`);
-        if (m.ModelIdNum === 41214) assert.ok(!inRound(wall.line, x, z), `${loc.name}: a carriage outside`);
+        if (m.ModelIdNum === STAND_CARAVAN.icon) assert.ok(!inRound(wall.line, x, z), `${loc.name}: a caravan outside`);
         const gx = Math.floor(x / 1.6), gz = Math.floor(z / 1.6);
         assert.ok(!(gx >= 0 && gz >= 0 && gx < W && gz < H && blocked.cells[gz * W + gx]), `${loc.name}: ${m.ModelIdNum} clear`);
         const bx = Math.floor(gx / 64), by = Math.floor(gz / 64), byte = rmbOf(loc.exterior.exteriorData.blockNames[by * w + bx])?.fldHeader?.autoMapData?.[(63 - (gz % 64)) * 64 + (gx % 64)] ?? 0;

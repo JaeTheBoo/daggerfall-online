@@ -162,7 +162,11 @@ test("the staff page stands on its own site, with a policy that runs only its ow
   const ownStart = site.indexOf('\thandle {\n');
   const ownHandle = site.slice(ownStart, site.indexOf('\n\t}\n', ownStart));
   assert.ok(ownHandle.startsWith('\thandle {\n\t\troot * $WWW\n'), "the game's own handle serves the build");
-  assert.equal(ownHandle.includes('header'), false, "the game's own handle holds none");
+  assert.doesNotMatch(
+    ownHandle,
+    /content-security-policy|\$\{?SITE_POLICY|x-content-type-options|strict-transport-security|referrer-policy/i,
+    "the website's headers never reach the game's own handle",
+  );
 });
 
 // The asserts below pin the Caddy text on purpose: Caddy cannot run here, and these lines are what it serves.

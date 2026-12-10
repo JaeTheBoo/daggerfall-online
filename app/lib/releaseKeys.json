@@ -1,0 +1,12 @@
+{
+  "keys": [
+    {
+      "name": "main",
+      "publicKey": "EoZP1XxN_zYbjNipDLnpBit9BcX0JOw7rHBhQRxH_Jc"
+    },
+    {
+      "name": "backup",
+      "publicKey": "ayP9h1RtKML_JrV3X4GMZk7j2YnUtJO1ycRTrvcS98Y"
+    }
+  ]
+}

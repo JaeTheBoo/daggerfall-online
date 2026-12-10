@@ -245,8 +245,8 @@ test('homeChange: shifts never take a slot below 0, `only` keeps a change to its
   const many = Array.from({ length: TOLD_MAX + 5 }, (_, i) => ({ n: i + 1, u: { 3: 1 } }));
   assert.equal(toldOf(many, TOLD_MAX + 5).length, TOLD_MAX);
   assert.equal(toldOf(many, 3).length, 3, 'none past the last numbered');
-  const raw = { minutes: 5, seconds: 60, raise: null, train: null, night: null, at: { [P]: 9, bad: 3 }, tn: 4, tl: [{ n: 4, u: { 3: 1 } }, { n: 9, u: { 3: 1 } }] };
-  assert.deepEqual(heldOf(raw), { minutes: 5, seconds: 60, raise: null, train: null, night: null, at: { [P]: 9 }, tn: 4, tl: [{ n: 4, u: { 3: 1 } }] });
+  const raw = { minutes: 5, seconds: 60, train: null, night: null, at: { [P]: 9, bad: 3 }, tn: 4, tl: [{ n: 4, u: { 3: 1 } }, { n: 9, u: { 3: 1 } }] };
+  assert.deepEqual(heldOf(raw), { minutes: 5, seconds: 60, train: null, night: null, at: { [P]: 9 }, tn: 4, tl: [{ n: 4, u: { 3: 1 } }] });
   assert.equal(heldOf({ ...raw, tn: -1 }).tn, undefined, 'a sequence it cannot read starts again, the clock still read');
 });
 
@@ -628,7 +628,7 @@ test('home practice: a record the pace never saw starts its pace at the checkout
   const laid = freshSave({
     name: 'Aldric',
     characterId: a.character,
-    held: { minutes: 72_000, seconds: 360_000, raise: null, train: null, night: null },
+    held: { minutes: 72_000, seconds: 360_000, train: null, night: null },
   });
   layRecord(S.env, a.character, laid);
   const { home, ws } = await hello(a);

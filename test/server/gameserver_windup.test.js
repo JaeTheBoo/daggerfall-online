@@ -584,7 +584,7 @@ test('windups: the game server pings each seat\'s socket, the seat keeps its rou
   const publicKey = await importPublicKeyB64(raw, { subtle });
   const gs = await createGameServer({ port: 0, publicKey, placeOf: () => dungeonLevel(files, CEMETERY), log: () => {} });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-lag', n: 'Tester', k: 'linked' }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-lag', n: 'Tester', k: 'linked', ad: 'gs' }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
   t.after(() => ws.close());
   const closed = new Promise((resolve) => ws.on('close', (code) => resolve(code)));

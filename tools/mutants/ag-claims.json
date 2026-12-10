@@ -232,7 +232,7 @@
   {
     "name": "AGC-26-a-kill-pays-no-kept-gold",
     "file": "server/src/characterHome.js",
-    "old": "      if (quested) await questGoldDue(this, h, claimModeNow(this.env));\n",
+    "old": "      if (quested) await questGoldDue(this, h, sessionClaimMode(this));\n",
     "new": "",
     "tests": [
       "test/server/claims_quests.test.js"
@@ -241,7 +241,7 @@
   {
     "name": "AGC-27-a-seat-pays-no-kept-gold",
     "file": "server/src/characterHome.js",
-    "old": "      if (on) await questGoldDue(this, this.held, claimModeNow(this.env));\n",
+    "old": "      if (on) await questGoldDue(this, this.held, sessionClaimMode(this));\n",
     "new": "",
     "tests": [
       "test/server/claims_quests.test.js"
@@ -344,8 +344,8 @@
   {
     "name": "AGC-38-every-pack-read-whatever-the-tag",
     "file": "game-server/src/judgeLaidPlaces.js",
-    "old": "const vendors = LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i));",
-    "new": "const vendors = [...LAYOUT_ROOM_MODS];",
+    "old": "return underPacks(layoutPacksOfTag(tag), () => {",
+    "new": "return underPacks([...LAYOUT_ROOM_MODS], () => {",
     "tests": [
       "test/server/claims_bank.test.js"
     ]
@@ -416,7 +416,7 @@
   {
     "name": "AGC-46-the-birth-estate-never-stamped",
     "file": "server/src/characterHome.js",
-    "old": "    if (claimModeNow(this.env) !== 'off') this.held.heldClock = await estateStamped(this.env, this.held);\n",
+    "old": "    if (sessionClaimMode(this) !== 'off') this.held.heldClock = await estateStamped(this.env, this.held);\n",
     "new": "",
     "tests": [
       "test/server/claims_estate.test.js"
@@ -680,7 +680,7 @@
   {
     "name": "AGC-75-a-kept-estate-never-paid",
     "file": "server/src/characterHome.js",
-    "old": "    await estateKeptDue(this, h, claimModeNow(this.env));",
+    "old": "    await estateKeptDue(this, h, sessionClaimMode(this));",
     "new": "    void estateKeptDue;",
     "tests": [
       "test/server/claims_estate.test.js"

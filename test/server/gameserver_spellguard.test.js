@@ -173,7 +173,7 @@ test('game server: a room worker restores a record holding a spell that is none,
   const logs = [];
   const gs = await createGameServer({ port: 0, publicKey, workers: 1, setup: { arena2: ARENA2, accountUrl: `http://127.0.0.1:${service.address().port}` }, foes: true, log: (l) => logs.push(l) });
   t.after(() => gs.close());
-  const tokenOf = (s, ci) => mintToken({ s, n: s, k: 'linked', rc: 1, ci }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tokenOf = (s, ci) => mintToken({ s, n: s, k: 'linked', ad: 'gs', rc: 1, ci }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const one = opened(gs.port, { t: 'hello', tok: await tokenOf('acct-one', 'r0123456789abcdef0001'), room: CEMETERY, id: 'relay0001' });
   const two = opened(gs.port, { t: 'hello', tok: await tokenOf('acct-two', 'r0123456789abcdef0002'), room: CEMETERY, id: 'relay0002' });
   await Promise.all([one.welcome, two.welcome]);

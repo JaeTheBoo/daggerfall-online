@@ -13,7 +13,6 @@ import { t } from './textManager.js'; // REZ-BLOODLINE: the caster's refusal in 
 
 export const RESURRECT_TYPE = 45;
 export const RESURRECT_SUBTYPE = 255;
-export const RESURRECT_KEY = '45,255';
 export const RESURRECT_HEALTH_PCT = 30;
 /** Metres from the eye to the body: a touch, with room for a body lying on the floor below the crosshair. */
 export const RESURRECT_REACH = 6; // RESURRECT3 ("still too hard to hit"): 4.5 -> 6

@@ -1,5 +1,5 @@
 // The game server's read of a seat's record from the character's home (server/src/characterHome.js gsRecDoor): the
-// player's token names the character, the home answers the save it holds by its revision, and the game server's seat
+// game server's seal names the character, the home answers the save it holds by its revision, and the game server's seat
 // source (game-server/src/character.js createSeatSource) reads it before the account service's. Over the real vault
 // and account service, with the homes' object state and sockets faked.
 import { test } from 'node:test';
@@ -9,6 +9,8 @@ import { _resetVaultKey } from '../../server-account/src/vault.js';
 import { _resetGsSeatKey } from '../../server-account/src/gsSeat.js';
 import { Character, gsRecDoor, _resetHomeKey } from '../../server/src/characterHome.js';
 import { framesOf, GS_REC_PATH, GS_REC_MAX_BYTES, GS_REC_REV_RE, HOME_LAW_V } from '../../src/net/realm/charHome.js';
+import { VAULT_KEY_HEADER, VAULT_CHECKOUT_PATH } from '../../src/net/realm/vaultWire.js';
+import { GS_SEAT_PATH } from '../../server-account/src/gsSeat.js';
 import { createSeatSource } from '../../game-server/src/character.js';
 import { sealGsRec, GS_REC_SIG_HEADER, GS_REC_STALE_MS } from '../../src/net/gsRecLaw.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
@@ -26,6 +28,8 @@ const ACCOUNTS = 'https://accounts.invalid';
 const HOUSE = { mapId: 7, buildingKey: 300 };
 /** GS_PASS_KEY, which only the relay and the game server hold. */
 const PASS_KEY = 'ab'.repeat(32);
+/** A seat's nonce, as the game server mints one for each seat (game-server/src/seats.js). */
+const SEAT = '0123456789abcdef';
 const realNow = Date.now;
 let skew = 0;
 Date.now = () => realNow() + skew;
@@ -120,9 +124,13 @@ async function stood() {
     layRecord(S.env, who.character, save);
     const tok = async () => {
       skew += 1000;
-      return (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+      return (await S.call('/v1/auth/token', { character: who.character, home: true }, who.secret)).body.token;
     };
-    return { ...who, tok };
+    const gsTok = async () => {
+      skew += 1000;
+      return (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.gsToken;
+    };
+    return { ...who, tok, gsTok };
   };
   /** The player's page says hello to the character's home, which checks the record out. */
   const seat = async (p) => {
@@ -141,6 +149,12 @@ async function stood() {
     const init = method === 'POST' ? { method, headers, body: typeof body === 'string' ? body : JSON.stringify(body) } : { method };
     const res = await gsRecDoor(new Request(`${RELAY}${GS_REC_PATH}`, init), env_);
     return { status: res.status, body: await res.json() };
+  };
+  /** The game server's read of `p`'s record, sealed as it seals one (game-server/src/character.js), and its answer. */
+  const sealedRead = async (p, extra = {}, { at = Date.now(), seat = SEAT, key = PASS_KEY, env_ = env } = {}) => {
+    const fields = { ci: p.character, s: p.id, seat, at };
+    const sig = await sealGsRec(await importGsPassKey(key), fields);
+    return read({ ...extra, ...fields }, { env_, headers: { [GS_REC_SIG_HEADER]: sig } });
   };
   /** The game server's seat source over this relay and service, and what it asked of each. */
   const source = ({ relayDown = false, env_ = env, passKey = PASS_KEY } = {}) => {
@@ -168,54 +182,52 @@ async function stood() {
       .run(HOUSE.mapId, HOUSE.buildingKey, p.id, p.character);
     S.env.DB._raw.prepare('INSERT INTO home_hidden (map_id, building_key, keys) VALUES (?, ?, ?)').run(HOUSE.mapId, HOUSE.buildingKey, JSON.stringify(['m0:41000']));
   };
-  return { S, env, player, seat, ck, read, source, house };
+  return { S, env, player, seat, ck, read, sealedRead, source, house };
 }
 
-test('home record: the door answers the save a home holds for the token, by its revision, and spends no token', async () => {
-  const { player, seat, ck, read } = await stood();
+test("home record: the door answers the save a home holds for the game server's sealed read, by its revision", async () => {
+  const { player, seat, ck, sealedRead } = await stood();
   const a = await player('Aldric', realSave({ running: 41 }));
-  const { home, ws, state } = await seat(a);
-  const tok = await a.tok();
-  const first = await read({ tok });
+  const { home, ws } = await seat(a);
+  const first = await sealedRead(a);
   assert.equal(first.status, 200);
   assert.equal(first.body.held, true);
   assert.match(first.body.rev, GS_REC_REV_RE);
   assert.equal(first.body.seq, home.held.seq);
   assert.equal(first.body.save, home.held.save, 'the save checked out, as the home holds it');
-  const same = await read({ tok, rev: first.body.rev });
-  assert.deepEqual(same.body, { held: true, seq: first.body.seq, rev: first.body.rev }, 'a revision the game server holds is not sent again');
+  const same = await sealedRead(a, { rev: first.body.rev });
+  assert.deepEqual(same.body, { held: true, seq: first.body.seq, rev: first.body.rev, seat: SEAT }, 'a revision the game server holds is not sent again');
   await ck(home, ws, 1, realSave({ running: 45 }));
-  const after = await read({ tok, rev: first.body.rev });
+  const after = await sealedRead(a, { rev: first.body.rev });
   assert.notEqual(after.body.rev, first.body.rev, 'a checkpoint is a new revision');
   assert.equal(after.body.save, home.held.save);
   assert.equal(JSON.parse(after.body.save).skills[SKILLS.Running], 41, "Running is the server's: the page's word does not raise it");
   raiseHeld(home, 45);
-  assert.equal(JSON.parse((await read({ tok, rev: after.body.rev })).body.save).skills[SKILLS.Running], 45);
-  const next = fakeSocket(state, a.character);
-  await home.webSocketMessage(next, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok }));
-  assert.equal(next.closed, null, 'the reads spent no token: a hello still takes it');
+  assert.equal(JSON.parse((await sealedRead(a, { rev: after.body.rev })).body.save).skills[SKILLS.Running], 45);
 });
 
-test('home record: the door refuses what is no read, and answers none for a character its home does not hold', async () => {
-  const { player, seat, read, env } = await stood();
+test("home record: the door refuses what is no sealed read - the player's own token among them - and answers none for a character its home does not hold", async () => {
+  const { player, seat, read, sealedRead, env } = await stood();
   const a = await player('Aldric', realSave());
   const b = await player('Brenna', realSave());
   const { home } = await seat(a);
-  assert.deepEqual(await read({ tok: 'not a token' }), { status: 401, body: { error: 'token' } });
+  assert.deepEqual(await read({ tok: await a.tok() }), { status: 401, body: { error: 'seal' } }, "the player's token reads no save");
+  assert.deepEqual(await read({ tok: 'not a token' }), { status: 401, body: { error: 'seal' } });
   assert.deepEqual(await read('{'), { status: 400, body: { error: 'body' } });
   assert.deepEqual(await read({ tok: 'x'.repeat(GS_REC_MAX_BYTES) }), { status: 413, body: { error: 'body' } });
   assert.equal((await read(null, { method: 'GET' })).status, 405);
-  assert.deepEqual(await read({ tok: await b.tok() }), { status: 200, body: { held: false } }, 'a character no home holds');
-  const tok = await a.tok();
-  assert.equal((await read({ tok }, { env_: { ...env, CHAR_HOME: 'off' } })).status, 404, 'no homes, no door');
+  assert.deepEqual(await sealedRead(b), { status: 200, body: { held: false } }, 'a character no home holds');
+  assert.equal((await sealedRead(a, {}, { env_: { ...env, CHAR_HOME: 'off' } })).status, 404, 'no homes, no door');
+  assert.equal((await sealedRead(a, {}, { env_: { ...env, GS_PASS_KEY: undefined } })).status, 404, 'no key to open a seal, no door');
   home.held.lent = { until: Date.now() + 60_000 };
-  assert.deepEqual((await read({ tok })).body, { held: false }, "an act lent: the vault's record is the newer");
+  assert.deepEqual((await sealedRead(a)).body, { held: false }, "an act lent: the vault's record is the newer");
   home.held.lent = null;
   home.held.going = true;
-  assert.deepEqual((await read({ tok })).body, { held: false }, 'a character that goes');
+  assert.deepEqual((await sealedRead(a)).body, { held: false }, 'a character that goes');
   home.held.going = false;
   assert.deepEqual(await home._record('another player', null), { held: false }, "another player's read");
-  assert.equal((await read({ tok })).body.held, true);
+  assert.deepEqual((await sealedRead({ ...a, id: b.id })).body, { held: false }, "a seal naming another account reads none");
+  assert.equal((await sealedRead(a)).body.held, true);
 });
 
 test("seat record: the game server reads the home's newer save first, and the account service's when no home holds it", async () => {
@@ -227,17 +239,17 @@ test("seat record: the game server reads the home's newer save first, and the ac
   await ck(home, ws, 1, realSave({ speed: 62, running: 45 }));
   raiseHeld(home, 45);
   const { seatOf, asked, logs } = source();
-  const tok = await a.tok();
-  const first = await seatOf(tok, a.character, null);
+  const tok = await a.gsTok();
+  const first = await seatOf(tok, a.character, null, SEAT, a.id);
   assert.deepEqual([first.record.speed, first.record.running, first.hidden], [62, 45, null], "the home's save, newer than the vault's");
   assert.deepEqual(asked, { home: 1, saves: 1, service: 0 });
-  const again = await seatOf(tok, a.character, null);
+  const again = await seatOf(tok, a.character, null, SEAT, a.id);
   assert.equal(again.record, first.record, 'the same revision: restored once');
   assert.deepEqual(asked, { home: 2, saves: 1, service: 0 }, 'and not sent again');
-  const inHouse = await seatOf(tok, a.character, HOUSE);
+  const inHouse = await seatOf(tok, a.character, HOUSE, SEAT, a.id);
   assert.deepEqual([inHouse.record.running, inHouse.hidden], [45, ['m0:41000']], 'in its house: the record from its home, the pieces from the service');
   assert.equal(asked.service, 1);
-  const other = await seatOf(await b.tok(), b.character, null);
+  const other = await seatOf(await b.gsTok(), b.character, null, SEAT, b.id);
   assert.deepEqual([other.record.speed, other.record.running], [55, 30], "no home holds it: the vault's");
   assert.equal(asked.service, 2);
   assert.deepEqual(logs, []);
@@ -249,17 +261,20 @@ test("seat record: a relay down or without homes reads the vault's, and the vaul
   const { home, ws } = await seat(a);
   await ck(home, ws, 1, realSave({ running: 45 }));
   raiseHeld(home, 45);
-  const tok = await a.tok();
+  const tok = await a.gsTok();
   const down = source({ relayDown: true });
-  assert.equal((await down.seatOf(tok, a.character, null)).record.running, 41, "the relay down: the vault's");
+  assert.equal((await down.seatOf(tok, a.character, null, SEAT, a.id)).record.running, 41, "the relay down: the vault's");
   assert.ok(down.logs.some((l) => l.startsWith('seat: the home is not reached')), down.logs.join('\n'));
   const off = source({ env_: { ...env, CHAR_HOME: 'off' } });
-  assert.equal((await off.seatOf(tok, a.character, null)).record.running, 41, "a relay without homes: the vault's");
+  assert.equal((await off.seatOf(tok, a.character, null, SEAT, a.id)).record.running, 41, "a relay without homes: the vault's");
   assert.deepEqual(off.logs, [], 'a relay without homes is no fault');
+  const unsealed = source({ passKey: null });
+  assert.equal((await unsealed.seatOf(tok, a.character, null, SEAT, a.id)).record.running, 41, "a game server that cannot seal: the vault's");
+  assert.deepEqual([unsealed.asked.home, unsealed.logs], [0, []], 'and the home is not asked: it answers only a sealed read');
   const { seatOf, asked } = source();
-  assert.equal((await seatOf(tok, a.character, null)).record.running, 45);
+  assert.equal((await seatOf(tok, a.character, null, SEAT, a.id)).record.running, 45);
   home.held.lent = { until: Date.now() + 60_000 };
-  const lent = await seatOf(tok, a.character, null);
+  const lent = await seatOf(tok, a.character, null, SEAT, a.id);
   assert.equal(asked.service, 1, 'an act lent: the service is asked');
   assert.equal(lent.record.running, 45, "its record stands at the number the home's save stands on, so the home's newer save stays");
 });
@@ -271,14 +286,50 @@ test("seat record: the seat's sealed read names it, and the home keeps that seat
   const { seatOf } = source();
   const account = home.held.player;
   const before = Date.now();
-  await seatOf(await a.tok(), a.character, null, '0123456789abcdef', account);
+  await seatOf(await a.gsTok(), a.character, null, '0123456789abcdef', account);
   const o = home.held.owned;
   assert.equal(o.seat.n, '0123456789abcdef');
   assert.ok(o.seat.at >= before && o.seat.at <= Date.now(), "stamped with the game server's wall clock");
-  await seatOf(await a.tok(), a.character, null);
+  await seatOf(await a.gsTok(), a.character, null);
   assert.equal(o.seat.n, '0123456789abcdef', 'a read with no seat names none');
-  await source({ passKey: null }).seatOf(await a.tok(), a.character, null, 'fedcba9876543210', account);
+  await source({ passKey: null }).seatOf(await a.gsTok(), a.character, null, 'fedcba9876543210', account);
   assert.equal(o.seat.n, '0123456789abcdef', 'nor does a read the game server could not seal');
+});
+
+test("home record: only the home's own token opens a home or checks it out at the vault, and only the game server's reads a seat at the service", async () => {
+  const { S, env, player } = await stood();
+  const a = await player('Aldric', realSave());
+  const mint = async (body) => {
+    skew += 1000;
+    const r = await S.call('/v1/auth/token', { character: a.character, ...body }, a.secret);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return r.body;
+  };
+  const vaultAsks = [];
+  const watched = { ...env, ACCOUNTS: { fetch: (...a) => { vaultAsks.push(a); return env.ACCOUNTS.fetch(...a); } } };
+  const hello = async (tok) => {
+    const state = fakeState();
+    const home = new Character(state, watched);
+    const ws = fakeSocket(state, a.character);
+    await home.webSocketMessage(ws, JSON.stringify({ t: 'hello', hv: HOME_LAW_V, tok }));
+    return { home, ws };
+  };
+  const checkout = async (tok) => {
+    const init = { method: 'POST', headers: { 'content-type': 'application/json', [VAULT_KEY_HEADER]: KEY }, body: JSON.stringify({ tok, id: a.character }) };
+    return (await worker.fetch(new Request(`${ACCOUNTS}${VAULT_CHECKOUT_PATH}`, init), S.env)).json();
+  };
+  const seatRead = async (tok) => (await S.call(GS_SEAT_PATH, { tok })).status;
+  const rooms = await mint({ aud: 'room' });
+  for (const [tok, door] of [[rooms.token, "the relay's rooms"], [rooms.gsToken, 'the game server']]) {
+    const { home, ws } = await hello(tok);
+    assert.deepEqual([ws.closed?.why, home.held ?? null, vaultAsks.length], ['token', null, 0], `a token for ${door} opens no home, refused before the vault is asked`);
+    assert.equal((await checkout(tok)).error, 'token', `nor checks it out at the vault`);
+  }
+  assert.equal(await seatRead(rooms.token), 401, "the rooms' token reads no seat at the service");
+  const own = await mint({ home: true });
+  assert.equal(await seatRead(own.token), 401, "nor does the home's");
+  assert.equal(await seatRead(rooms.gsToken), 200, "the game server's does");
+  assert.ok((await hello(own.token)).home.held, "the home's own token opens it");
 });
 
 test("seat record: a page that knows a seat's nonce cannot name it; a sealed read needs no token, and its time is the relay's", async () => {
@@ -289,7 +340,7 @@ test("seat record: a page that knows a seat's nonce cannot name it; a sealed rea
   const account = home.held.player;
   const tok = await a.tok();
   const forged = await read({ tok, ci: a.character, s: account, seat: '0123456789abcdef', at: Number.MAX_SAFE_INTEGER });
-  assert.deepEqual([forged.status, forged.body.held, forged.body.seat], [200, true, undefined], 'the token reads its record and names no seat');
+  assert.deepEqual(forged, { status: 401, body: { error: 'seal' } }, 'a page with its token reads nothing and names no seat');
   assert.equal(o.seat?.n, undefined);
   const key = await importGsPassKey(PASS_KEY);
   const other = await importGsPassKey('cd'.repeat(32));
@@ -297,12 +348,12 @@ test("seat record: a page that knows a seat's nonce cannot name it; a sealed rea
   const sealed = async (f, k = key) => ({ [GS_REC_SIG_HEADER]: await sealGsRec(k, f) });
   const f1 = fields();
   const stranger = await read({ tok, ...f1 }, { headers: await sealed(f1, other) });
-  assert.deepEqual([stranger.body.held, stranger.body.seat], [true, undefined], 'a seal under another key is no seal');
+  assert.equal(stranger.status, 401, 'a seal under another key is no seal');
   const f2 = fields();
   const moved = await read({ tok, ...f2, seat: 'fedcba9876543210' }, { headers: await sealed(f2) });
-  assert.equal(moved.body.seat, undefined, 'nor is a seal over other fields');
+  assert.equal(moved.status, 401, 'nor is a seal over other fields');
   const f3 = fields(Date.now() - GS_REC_STALE_MS - 1000);
-  assert.equal((await read({ ...f3 }, { headers: await sealed(f3) })).status, 401, 'a stale sealed read stands on no token');
+  assert.equal((await read({ ...f3 }, { headers: await sealed(f3) })).status, 401, 'nor a stale one');
   assert.equal(o.seat?.n, undefined, 'none of these named a seat');
   const ahead = Date.now() + GS_REC_STALE_MS / 2;
   const f4 = fields(ahead);
@@ -319,7 +370,7 @@ test("seat record: a seat its home asks to read again reads with no token; the s
   const { seatOf, asked } = source();
   const account = home.held.player;
   const N = '0123456789abcdef';
-  const first = await seatOf(await a.tok(), a.character, null, N, account);
+  const first = await seatOf(await a.gsTok(), a.character, null, N, account);
   const saves = asked.saves;
   assert.equal(await seatOf.reread(a.character, N, account), first.record, 'the same save: the record kept, and no save sent');
   assert.equal(asked.saves, saves);
@@ -345,8 +396,8 @@ test("seat record: the character's sky reaches the seat's record from its home a
   const { home } = await seat(a);
   assert.equal(home.held.firm, firm, 'the vault handed the home the sky with the checkout');
   const { seatOf, asked } = source();
-  const fromHome = await seatOf(await a.tok(), a.character, null);
+  const fromHome = await seatOf(await a.gsTok(), a.character, null, SEAT, a.id);
   assert.deepEqual([fromHome.record.sheet.skyFirm, asked.service], [firm, 0], "the home's sky, with its save");
-  const fromService = await seatOf(await b.tok(), b.character, null);
+  const fromService = await seatOf(await b.gsTok(), b.character, null, SEAT, b.id);
   assert.deepEqual([fromService.record.sheet.skyFirm, asked.service], [firm, 1], "no home holds it: the service's sky");
 });

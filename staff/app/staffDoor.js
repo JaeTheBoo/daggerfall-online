@@ -82,6 +82,9 @@ export function keptSession(tabStorage) {
 
 /** The answer for a tab that holds no staff session the service still holds: sign in again. */
 const SIGNED_OUT = Object.freeze({ ok: false, error: 'auth', status: 401 });
+/** The service's refusals that only a new Discord sign-in mends: the staff session ended, or Discord's word on the
+ *  role can no longer be renewed (server-account/src/staff.js staffDiscordRefusal). */
+export const LAPSE_ERRORS = Object.freeze(new Set(['staff-session', 'discord-again']));
 
 /**
  * The tab's door to the staff routes.
@@ -108,6 +111,24 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
     store(STAFF_TOKEN_KEY, session);
   };
   const fresh = () => !!held && Number.isFinite(held.expiresAt) && held.expiresAt * 1000 > now();
+  /** Who hears that the session lapsed, so the page can ask for a new sign-in without leaving. */
+  const lapseListeners = new Set();
+  const lapsed = () => {
+    for (const listener of lapseListeners) {
+      try {
+        listener();
+      } catch {
+        // one listener's fault never keeps the others from hearing
+      }
+    }
+  };
+  /** Hears each lapse of the session. Answers the function that stops hearing. @param {() => void} listener */
+  const onLapse = (listener) => {
+    lapseListeners.add(listener);
+    return () => lapseListeners.delete(listener);
+  };
+  /** Whether this tab began the sign-in a way back names. @param {unknown} state */
+  const pendingFor = (state) => typeof state === 'string' && keptRecord(tabStorage, DISCORD_PENDING_KEY)?.state === state;
 
   /** The session the tab holds, as the tabs ask for it: `{ ok, data }`, or `auth` where the tab must sign in. */
   async function open() {
@@ -119,15 +140,19 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
     return fresh() ? { ok: true, data: held } : SIGNED_OUT;
   }
 
-  /** Discord's sign-in begun: the state and verifier kept in the tab, and the browser sent on to Discord. */
-  async function begin() {
+  /**
+   * Discord's sign-in begun: the state and verifier kept in this tab, and the browser sent on to Discord. `goTo`
+   * sends a sign-in window there instead, so this page stays as it is.
+   * @param {{ goTo?: (url: string) => void }} [where]
+   */
+  async function begin({ goTo = go } = {}) {
     const { verifier, challenge } = await pkcePair(crypto);
     const answer = await postJson({ fetch, base }, DISCORD_START_PATH, { challenge });
     if (!answer.ok) return answer;
     const { state, url } = answer.data;
     if (typeof state !== 'string' || typeof url !== 'string' || !url.startsWith('https://')) return { ok: false, error: 'server' };
     store(DISCORD_PENDING_KEY, { state, verifier });
-    go(url);
+    goTo(url);
     return { ok: true, data: null };
   }
 
@@ -164,12 +189,20 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
   /** Whether the session's member may see or use a part the grant names: an Admin every part, anyone else their grants. @param {string} grant */
   const may = (grant) => !!held && (held.role === 'admin' || (Array.isArray(held.grants) && held.grants.includes(grant)));
 
-  /** One staff request with the tab's session. One the service has ended is forgotten, and the tab signs in again. */
+  /**
+   * One staff request with the tab's session. One the service has ended is forgotten, and the tab signs in again.
+   * A session that ran out, or one Discord no longer vouches for, is told to the lapse listeners.
+   */
   async function call(/** @type {string} */ path, body = {}) {
     const mocked = mockAnswer(path, body);
     if (mocked) return mocked;
-    if (!fresh()) return SIGNED_OUT;
+    if (!fresh()) {
+      // a session signed out on purpose is no lapse
+      if (held) lapsed();
+      return SIGNED_OUT;
+    }
     const answer = await postJson({ fetch, base, headers: { [STAFF_SESSION_HEADER]: held.session } }, path, body);
+    if (!answer.ok && LAPSE_ERRORS.has(answer.error)) lapsed();
     if (!answer.ok && answer.error === 'staff-session') {
       keep(null);
       return SIGNED_OUT;
@@ -185,6 +218,7 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
   function keepRenewed({ every = STAFF_RENEW_EVERY_MS, repeat = (run, ms) => setInterval(run, ms), stopRepeat = (timer) => clearInterval(timer) } = {}) {
     const timer = repeat(() => {
       if (fresh()) call(STAFF_RENEW_PATH, { poll: true });
+      else if (held) lapsed();
     }, every);
     return () => stopRepeat(timer);
   }
@@ -196,7 +230,10 @@ export function createStaffDoor({ fetch, base, tabStorage, go = (url) => globalT
     if (session && !mockAnswer('/v1/staff/logout', {})) await postJson({ fetch, base, headers: { [STAFF_SESSION_HEADER]: session } }, '/v1/staff/logout', {});
   }
 
-  return { open, begin, collect, call, refreshWho, may, signOut, keepRenewed, signedIn: fresh, session: () => (fresh() ? held.session : null), who: () => held };
+  return {
+    open, begin, collect, call, refreshWho, may, signOut, keepRenewed, onLapse, pendingFor,
+    signedIn: fresh, session: () => (fresh() ? held.session : null), who: () => held,
+  };
 }
 
 /**

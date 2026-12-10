@@ -9,8 +9,8 @@
 // so it is shaped for the spawn the roll stands - alive or dead - and only what stands follows the clocks.
 //
 // The gates are spawnedDungeonAt's (scenes/spawnStandHost.js), which stands the spawn: none offline, none past the Veil
-// (the isles stand their own places), and none where the roll
-// stands no spawn, on the sea, on a wet plateau or on a pixel a path crosses - and SPAWN-WORLD (2026-10-26): past the Bay
+// (the isles stand their own places), none on Cyrodiil's tiers (their halls are stood, by the day), and none where the
+// roll stands no spawn, on the sea, on a wet plateau or on a pixel a path crosses - and SPAWN-WORLD (2026-10-26): past the Bay
 // none on a place (a capital, an Arena place, the countryside's or a lair - they stand first, `placeAt`), its path the
 // roads past the Bay's (world/spawnedDungeons.js pathFreePixel). The host hands in what it holds; this module reads
 // nothing else of it.
@@ -18,6 +18,7 @@ import { CLIMATES } from '../formats/mapsTables.js';
 import { inEther } from './ethericSea.js';
 import { spawnsDungeon, pathFreePixel, WORLD_SALT } from './spawnedDungeons.js';
 import { inBay } from './tamriel/tamrielFrame.js'; // SPAWN-WORLD: past the Bay a place stands first
+import { wildInside } from '../systems/wild/wildMask.js';
 
 /**
  * What the host holds that the law reads.
@@ -31,7 +32,7 @@ import { inBay } from './tamriel/tamrielFrame.js'; // SPAWN-WORLD: past the Bay 
  * @property {(px: number, py: number) => object | null} cloneAt the spawn's location on the pixel, cloned from its
  *   template and not stood (scenes/world.js _spawnCloneAt)
  * @property {(px: number, py: number) => boolean} spawnGone whether the spawn's clocks have run out on the pixel
- *   (scenes/world.js tvSpawnGone)
+ * @property {() => object | null} [tiersMask] Cyrodiil's tiers' mask (systems/wild/cyrodiilZone.js cyrodiilMask), null for none
  * @property {(px: number, py: number) => boolean} [placeAt] SPAWN-WORLD: whether a place stands, or would, on a pixel past
  *   the Bay - a capital's, an Arena place, the countryside's or a lair (scenes/tamrielPlacesHost.js placeOnPixel: the
  *   build stands those first, scenes/spawnStandHost.js _locationToBuild); the Bay's places are the index's, `stood`
@@ -42,11 +43,27 @@ import { inBay } from './tamriel/tamrielFrame.js'; // SPAWN-WORLD: past the Bay 
  * @param {SpawnGroundHandles} handles
  */
 export function createSpawnGroundPlace(handles) {
-  const { maps, online, etherSea, plateauDry, terrainGen, cloneAt, spawnGone, placeAt = () => false } = handles;
+  const {
+    maps,
+    online,
+    etherSea,
+    plateauDry,
+    terrainGen,
+    cloneAt,
+    spawnGone,
+    tiersMask = () => null,
+    placeAt = () => false,
+  } = handles;
+
+  /** Is this pixel on Cyrodiil's tiers? Their halls stand there, never the spawner's roll. */
+  function onTiers(px, py) {
+    const mask = tiersMask();
+    return !!mask && wildInside(mask, px, py);
+  }
 
   /**
-   * The spawn the roll would stand on a pixel, as the Overworld marks one it has not built: past the Veil, the sea, a
-   * wet plateau, a path across the pixel and (past the Bay) a place stand none. Before the road network lands a spawn
+   * The spawn the roll would stand on a pixel, as the Overworld marks one it has not built: past the Veil, Cyrodiil's
+   * tiers, the sea, a wet plateau, a path across the pixel and (past the Bay) a place stand none. Before the road network lands a spawn
    * stands provisionally, as spawnedDungeonAt stands it, and the roads sweep builds the pixel again once the network is
    * in.
    * @param {number} px @param {number} py
@@ -54,6 +71,7 @@ export function createSpawnGroundPlace(handles) {
    */
   function spawnAt(px, py, { clocks = true } = {}) {
     if (etherSea && inEther(px, py)) return null;
+    if (onTiers(px, py)) return null;
     if (maps.getClimateIndex(px, py) === CLIMATES.Ocean) return null;
     if (!plateauDry(px, py)) return null;
     if (clocks && spawnGone(px, py)) return null;

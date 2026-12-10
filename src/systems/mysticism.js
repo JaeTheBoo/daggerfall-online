@@ -63,7 +63,6 @@
 // work on locked crates"): ONE host call - dungeonContext.js's crate
 // search (activateSearchable) fires an armed Open on a crate's own lock;
 // a crate is no ActionSystem door. Lock stays a door's alone.
-import { EFFECT_FLAGS } from './spellcast.js';
 import { isSilencedEffect, BUFF_START_TEXT, WATER_WALKING_SILENT_KIND, BUFF_KINDS } from './effects.js'; // BUFF-END: the duration buffs are the kinds a player may end
 import { hasArtifactSubtype, ARTIFACTS } from './artifactEffects.js'; // ROAD-U: ContainsEnchantment, the way SoulTrap.cs asks
 import { setEnchantmentEffectDoors } from './enchantments.js'; // AUDIT 63 F14: SoulBound's Enchanted arm reaches RemoveFilledTrap through the doors bag (this leaf cannot be imported BY enchantments.js - effects.js sits between them)
@@ -71,6 +70,7 @@ import { localizedStrings, localizedText } from './textManager.js'; // L10N3d: D
 import { DISH_STAMINA_KIND } from './cookItems.js'; // AUDIT PROF-541 K6: the Orchard Tart's stamina, a dish the player may end as the others
 import { DWARVEN_DRAGON_ID } from '../characters/dwarvenDragonId.js'; // DWARVEN-DRAGON: a clockwork has no soul to trap
 import { fillEmptyTrap, SOUL_TRAP_TEMPLATE } from './soulTraps.js'; // the gem's pick, a leaf the character's home reads
+import { DEX_SOUL_BINDS } from './enemyExpansion/dexSouls.js'; // the classic soul each of Enemy Expansion's monsters binds as
 
 /** The ten, with the classic key DFU registers and which of the three
  *  cost axes each supports. `chance` and `duration` cost pairs are
@@ -90,12 +90,6 @@ export const MYSTICISM_EFFECTS = Object.freeze({
 
 /** NOT ONE of the ten supports magnitude. */
 export const SUPPORTS_MAGNITUDE = false;
-
-/** Eight Mysticism effects are Magic-element only (ElementFlags_
- *  MagicOnly); Silence and SoulTrap are ElementFlags_All in DFU
- *  (AUDIT 23 corrected the 'every effect' claim). All cast from the
- *  Spell Maker. */
-export const MYSTICISM_ELEMENT_FLAG = EFFECT_FLAGS.Magic;
 
 export const isMysticism = (e) =>
   Object.values(MYSTICISM_EFFECTS).some((m) => m.type === e?.type && m.subType === (e?.subType & 0xff));
@@ -399,21 +393,20 @@ export { fillEmptyTrap };
  *  effect's cost table and its trap enumeration are both bounded by. */
 export const SOUL_BOUND_MONSTER_ID_COUNT = 43;
 
-/** SoulBound.EnumerateFilledTraps (:105-127) - the OTHER half of the
- *  pack read fillEmptyTrap owns, and the one the item maker's list is
- *  built from. DFU counts per soul id into a 43-slot array; the port
- *  answers the SET of ids present, which is all three of its consumers
- *  ask (the primary list's "is it empty", the secondary list's options,
- *  and the pin).
- *
- *  THE ASYMMETRY IS DFU'S, kept verbatim: an ordinary trap is counted
- *  only when its soul is `!= None && < monsterIDCount` (:115), while a
- *  filled Azura's Star is counted with NO bound at all (:121-125).
- *
- *  AUDIT 63 F14: before this the maker offered all 43 souls to a player
- *  carrying no trap at all - and SoulBound's costs are NEGATIVE, so an
- *  empty-handed player could mint 8000 free enchantment points off a
- *  Daedra Lord he had never trapped. */
+/** The classic soul (0-42) a trapped soul `soul` binds as: itself under 43, the one an Enemy Expansion monster binds
+ *  as (dexSouls.js), else null. @param {number | null | undefined} soul @returns {number | null} */
+export function soulBindsAs(soul) {
+  if (!Number.isInteger(soul)) return null;
+  const s = /** @type {number} */ (soul);
+  if (s >= 0 && s < SOUL_BOUND_MONSTER_ID_COUNT) return s;
+  return Object.hasOwn(DEX_SOUL_BINDS, s) ? /** @type {Record<number, number>} */ (DEX_SOUL_BINDS)[s] : null;
+}
+
+/** SoulBound.EnumerateFilledTraps (:105-127): the set of souls the pack's gems hold, as the classic souls they bind
+ *  as. The item maker's list, its pin and the judge read only which are there. An ordinary trap counts a soul under 43
+ *  (:115) and, a departure, an Enemy Expansion monster's as the soul it binds as. A filled Azura's Star counts with no
+ *  bound (:121-125). With no gem the maker offers no soul: Soul Bound's costs are negative, so a soul from nowhere
+ *  would be free enchantment points. */
 export function enumerateFilledTraps(
   items,
   {
@@ -425,30 +418,19 @@ export function enumerateFilledTraps(
   for (const it of items ?? []) {
     const soul = it?.trappedSoulType ?? null;
     if (soul === null) continue;
-    if (isSoulTrap(it) && soul < SOUL_BOUND_MONSTER_ID_COUNT) found.add(soul);
-    else if (isAzurasStar(it)) found.add(soul); // :121-125, unbounded
+    const bound = soulBindsAs(soul);
+    if (isSoulTrap(it)) {
+      if (bound !== null) found.add(bound);
+    } else if (isAzurasStar(it)) found.add(bound ?? soul); // :121-125, unbounded
   }
   return found;
 }
 
-/** SoulBound.RemoveFilledTrap (:129-155) - the Enchanted payload, i.e.
- *  what binding a soul to an item COSTS. DFU's control flow verbatim:
- *
- *    - out-of-range monster id: nothing at all (:131-132);
- *    - the FIRST ordinary soul trap holding that soul is removed from
- *      the pack and the walk RETURNS (:135-147) - one trap, and an
- *      ordinary trap always wins over the Star;
- *    - only if none matched, EVERY matching Azura's Star amulet is
- *      emptied (:150-155) - that loop has no break, so two Stars
- *      holding the same soul both empty. The Star is reusable and is
- *      never destroyed.
- *
- *  AUDIT 63 F14: the port declared PAYLOAD.Enchanted on the SoulBound
- *  row and supplied no arm, so a bound soul was never spent and one
- *  filled gem could bind an unlimited number of items.
- *
- *  @returns {object|null} the trap consumed or emptied, for the caller
- *           that wants to say so; null when nothing matched. */
+/** SoulBound.RemoveFilledTrap (:129-155): binding soul `monsterID` spends a gem, or nothing for an id past the 43. An
+ *  ordinary trap that binds as it leaves the pack (:135-147). A departure: one that holds an Enemy Expansion monster's
+ *  soul goes before one that holds the classic soul, which a shop prices higher. Only if no trap matched is every
+ *  Azura's Star that binds as it emptied (:150-155): that loop has no break, and the Star is never destroyed.
+ *  @returns {object|null} the gem spent or emptied, or null. */
 export function removeFilledTrap(
   items,
   monsterID,
@@ -459,15 +441,15 @@ export function removeFilledTrap(
 ) {
   if (!Array.isArray(items)) return null;
   if (!(monsterID >= 0) || monsterID >= SOUL_BOUND_MONSTER_ID_COUNT) return null;
-  for (const it of items) {
-    if (isSoulTrap(it) && it?.trappedSoulType === monsterID) {
-      items.splice(items.indexOf(it), 1);
-      return it;
-    }
+  const traps = items.filter((it) => isSoulTrap(it) && soulBindsAs(it?.trappedSoulType) === monsterID);
+  const trap = traps.find((it) => it.trappedSoulType !== monsterID) ?? traps[0];
+  if (trap) {
+    items.splice(items.indexOf(trap), 1);
+    return trap;
   }
   let emptied = null;
   for (const it of items) {
-    if (isAzurasStar(it) && it?.trappedSoulType === monsterID) {
+    if (isAzurasStar(it) && soulBindsAs(it?.trappedSoulType) === monsterID) {
       it.trappedSoulType = null;
       emptied ??= it;
     }

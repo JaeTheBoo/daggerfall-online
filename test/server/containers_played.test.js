@@ -25,6 +25,7 @@ import { BUILDING_TYPES } from '../../src/world/buildingNames.js';
 import { createWeapon } from '../../src/combat/enemyEquipment.js';
 import { WEAPONS } from '../../src/characters/weapons.js';
 import { STOCK_LEFT_MS } from '../../server/src/homeLeftRooms.js';
+import { gateAt, gateTimes } from '../../src/net/gate/gateLaw.js';
 import { standHome } from '../homeHarness.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
@@ -37,6 +38,9 @@ const OTHER = 'interior:m106241831.773';
 const OTHER_TYPE = BUILDING_TYPES.House2;
 const CELL = 'world:10,20';
 const FAR_CELL = 'world:40,20';
+/** The Bay's breach on a fixed day, and a moment its rite's circle stands: a rite's chest is asked by its breach. */
+const BREACH = gateAt(Date.UTC(2026, 11, 6), 0).day;
+const BREACH_AT = gateTimes(BREACH).omenAt + 60_000;
 const settle = async () => {
   for (let n = 0; n < 40; n++) await new Promise((r) => setImmediate(r));
 };
@@ -47,10 +51,10 @@ if (!skip) {
   for (const at of [TAVERN, OTHER]) await interiorLevel(loadGameFiles(ARENA2), at, new URL('../../', import.meta.url));
 }
 
-/** A character whose home asks a real stock, seated at `seat`, and the page's session to that home. */
-async function seated(claims, seat, { law = null, gold = 100 } = {}) {
+/** A character whose home asks a real stock on `clock`, seated at `seat`, and the page's session to that home. */
+async function seated(claims, seat, { law = null, gold = 100, clock = Date.now } = {}) {
   const H = await standHome(claims, { items: [], goldPieces: gold });
-  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))) });
+  const stock = createStock({ run: async (bytes) => stockRolledBody(JSON.parse(Buffer.from(bytes).toString('utf8'))), clock });
   H.env.GS_JUDGE_KEY = 'k'.repeat(32);
   if (law) H.env.STOCK_LAW = law;
   H.env.JUDGE = {
@@ -265,11 +269,11 @@ test('a sea sale and a wager no server holds pay nothing under the law, and give
 });
 
 test('coin off a body\'s bulk take and a search\'s find is claimed by its list', { skip }, async () => {
-  const A = await seated('on', CELL);
+  const A = await seated('on', CELL, { clock: () => BREACH_AT });
   setStockHome(A.session, A.entity, { later: (fn) => fn() });
   setGainHome(A.session, A.entity, { later: (fn) => fn() });
   try {
-    const items = stockPile({ k: 'rite', i: 0 });
+    const items = stockPile({ k: 'rite', i: 0, n: BREACH });
     await settle();
     const gold = items.find(isGoldPieces);
     assert.ok(gold, 'a rite chest holds its gold first (guard)');
@@ -283,21 +287,25 @@ test('coin off a body\'s bulk take and a search\'s find is claimed by its list',
   }
 });
 
-test('a rite\'s chest is one a day for each character, wherever the circle stands; a camp\'s pile is its marker\'s own', { skip }, async () => {
-  const A = await seated('on', CELL);
-  await A.H.send({ t: 'roll', q: 60, s: [{ k: 'rite', i: 0 }] });
+test('a rite\'s chest is one a breach for each character, wherever its circle stands, and none for a breach whose circle does not stand; a camp\'s pile is its marker\'s own', { skip }, async () => {
+  const A = await seated('on', CELL, { clock: () => BREACH_AT });
+  const chestOf = (/** @type {number} */ breach) => [{ k: 'rite', i: 0, n: breach }];
+  await A.H.send({ t: 'roll', q: 60, s: chestOf(BREACH) });
   const chest = A.H.ws.last('rolled').ls[0];
   assert.ok(chest.length >= 3, 'gold and the reagents');
   const gold = chest.find(isGoldPieces);
   assert.ok((await A.gained([{ i: U(40), k: 'stock', key: 'rite:0', c: countOf(gold) }])).rs[0].c > 0);
-  // the next cell's circle: the same chest, its gold already taken
+  // the same breach asked from the next cell: the same chest, its gold already taken
   await A.H.home._seat(FAR_CELL, true);
-  await A.H.send({ t: 'roll', q: 61, s: [{ k: 'rite', i: 0 }] });
-  assert.equal(A.H.ws.last('rolled').ls[0].some(isGoldPieces), false, 'one chest a day, wherever it is opened');
+  await A.H.send({ t: 'roll', q: 61, s: chestOf(BREACH) });
+  assert.equal(A.H.ws.last('rolled').ls[0].some(isGoldPieces), false, 'one chest a breach, wherever it is opened');
   assert.equal((await A.gained([{ i: U(41), k: 'stock', key: 'rite:0', c: countOf(gold) }])).rs[0].c, 0, 'its gold taken once');
+  // a page names the breach: one still to come stands no circle, and gets no chest
+  await A.H.send({ t: 'roll', q: 63, s: chestOf(BREACH + 1) });
+  assert.deepEqual(A.H.ws.last('rolled').ls, [null], 'no chest for a breach to come');
   // a rite stands on the road: no chest is asked in a building
-  const B = await seated('on', TAVERN);
-  await B.H.send({ t: 'roll', q: 1, s: [{ k: 'rite', i: 0 }] });
+  const B = await seated('on', TAVERN, { clock: () => BREACH_AT });
+  await B.H.send({ t: 'roll', q: 1, s: chestOf(BREACH) });
   assert.deepEqual(B.H.ws.last('rolled').ls, [[]], 'asked anywhere: the newest seat is the tavern, and stands none');
   // a camp: each marker its own list, the same each time it is asked; a Bounty's doubles the matrix
   const marks = [3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];

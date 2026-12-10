@@ -82,6 +82,11 @@ test('MAC-LVL1 (LIVED1): the gate reads the character\'s clock - shut 43 minutes
     assert.equal(stalled.lastSkillCheckTime, T0 + 43 + 480, 'the marker is stamped at the character\'s now');
     assert.deepEqual(raisePlayerSkills(stalled, { rolls: seq(0) }), [], 'and the night does not buy a second pass');
     assert.ok(SKILL_RAISE_CHECK_INTERVAL === 360);
+    // an online character's pass is never held: a minute after the last check it raises what the uses earned
+    const online = mkPlayer();
+    online._online = true;
+    online.lastSkillCheckTime = T0 + 42;
+    assert.ok(raisePlayerSkills(online, { rolls: seq(0) }).length >= 1, 'mutants: a raise held to a wait online');
   } finally { setSharedClock(null); setWorldMinutes(had); }
 });
 
@@ -95,7 +100,7 @@ test('MAC-LVL1 (LIVED1) by source: no credit is banked, spent or saved - the gat
   // through a home, the judge's raise act runs it on the save's own clock: the character's
   const acts = rd('src/systems/skillActs.js');
   assert.match(acts, /const minutesOf = \(\/\*\* @type \{any\} \*\/ entity\) => Math\.max\(0, Math\.floor\(Number\(entity\.lastGameMinutes\) \|\| 0\)\);/);
-  assert.match(acts, /export function raiseRule\(entity, a = \{\}\) \{\n  const minutes = minutesOf\(entity\);\n  if \(!entity\.chargenDone \|\| usesVirtueLeveling\(entity\) \|\| skillCheckWait\(entity, minutes\) > 0\) return refused\(\);/, 'the act\'s gate on the character\'s clock');
+  assert.match(acts, /export function raiseRule\(entity, a = \{\}\) \{\n  const minutes = minutesOf\(entity\);\n  if \(!entity\.chargenDone \|\| usesVirtueLeveling\(entity\)\) return refused\(\);/, 'the act holds no wait of its own');
   assert.match(acts, /\n  raiseSkills\(entity, minutes, \(\) => 0, \(\) => \{\}\);\n/, 'and its pass');
   for (const src of [acts, rd('src/systems/raiseAct.js')]) assert.doesNotMatch(src, /restSimMinutes|creditSkillMinutes/, 'the act banks and spends no credit');
   assert.doesNotMatch(rd('src/systems/rest/restSession.js'), /creditSkillMinutes/);

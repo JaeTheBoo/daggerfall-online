@@ -72,8 +72,8 @@
   {
     "name": "AQA3-STORY-began-not-transitive",
     "file": "src/systems/quest/machine.js",
-    "old": "      return this.storyStarted.has(n) || live(n) || (shapeOf(n)?.next ?? []).some((x) => needs(x) && began(x, seen));",
-    "new": "      return this.storyStarted.has(n) || live(n);",
+    "old": "      return (shapeOf(stepName)?.next ?? []).some((nextName) => needs(nextName) && began(nextName, seen));",
+    "new": "      return false;",
     "tests": [
       "test/systems/quest/auditqa3_story.test.js",
       "test/systems/quest/questaudit3.test.js"
@@ -82,8 +82,8 @@
   {
     "name": "AQA3-STORY-needs-not-transitive",
     "file": "src/systems/quest/machine.js",
-    "old": "      return sh.sets.length > 0 || sh.next.some((x) => needs(x, seen));",
-    "new": "      return sh.sets.length > 0 || sh.next.length > 0;",
+    "old": "      return shape.sets.length > 0 || shape.next.some((nextName) => needs(nextName, seen));",
+    "new": "      return shape.sets.length > 0 || shape.next.length > 0;",
     "tests": [
       "test/systems/quest/auditqa3_story.test.js",
       "test/systems/quest/questaudit3.test.js"
@@ -174,8 +174,8 @@
   {
     "name": "AQA3-STORY-the-scheduled-arm",
     "file": "src/systems/quest/machine.js",
-    "old": "    const live = (n) =>\n      [...this.quests.values()].some((q) => !q.questTombstoned && q.questName?.toUpperCase() === n) ||\n      this.questsToInvoke.some((q) => q.questName?.toUpperCase() === n);",
-    "new": "    const live = (n) => [...this.quests.values()].some((q) => !q.questTombstoned && q.questName?.toUpperCase() === n);",
+    "old": "      [...this.quests.values()].some((quest) => !quest.questTombstoned && named(quest)) ||\n      this.questsToInvoke.some(named)",
+    "new": "      [...this.quests.values()].some((quest) => !quest.questTombstoned && named(quest))",
     "tests": [
       "test/systems/quest/auditqa3_story.test.js"
     ]

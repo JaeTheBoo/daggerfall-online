@@ -115,6 +115,15 @@ cell outdoors (the newest one, at most once each 2 seconds a socket), and each f
 the Wild signs, over an internal ask with the vault's key (`server/src/homeSeats.js`). The home keeps the 8 newest
 rooms in the owned copy, for the acts with a place, and files a fall's gold with the vault.
 
+**An act's seat.** Each act with a place names the kind of seat it needs (`SEAT_OF` in `src/net/realm/actKinds.js`).
+The home reads it off the rooms it keeps (`actSeatOf` in `server/src/homeSeats.js`). With no room told, the home
+answers `again` and the page asks again. A seat of the wrong kind is refused with `seat`. The Item Maker's enchant and
+the Spell Maker's spell read the newest seat, as a station's fee does. A building is their place, and a dungeon or a
+street is refused. A station in a house, a caravan or a ship's cabin opens them. The relay never seats those rooms,
+and a ship at sea rides its world cell, so no seat or a cell means no place. A spell made with no place costs ×1, as
+no hall's chapter stands there: the home drops any band or hall the page names (`actArgs` in
+`server/src/homeActs.js`).
+
 **A station's fee is the home's own act.** `stationFee` and `stationRefund` (`server/src/stationActs.js`) are money
 acts the home works out itself, with no judge (`homeKind`). Under claims `on` a fee is refused where the newest seat
 holds no such station: a dungeon, or a street for any station but the joinery's workbench
@@ -183,8 +192,8 @@ event moves the copy in memory, and the home stores it when the game server's fe
 fight costs about one store a minute. `Server-Character.md` has the copy, the events, the door and the modes.
 
 **The game server reads the save.** When a seat joins a room, the game server asks the home for the character's
-record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The player's token names the character, and the
-read does not take it. The home answers the save it holds and the save's revision, and leaves the save out when the
+record before it asks the vault (`gsRecDoor`, `POST /v1/gs/rec`). The game server's seal names the character. A
+player's token reads nothing there. The home answers the save it holds and the save's revision, and leaves the save out when the
 game server holds that revision. It answers none while an act is lent or the character goes. It reads outside its
 queue, so a checkout or a commit never holds a seat's welcome. `Server-Character.md` has the answers.
 

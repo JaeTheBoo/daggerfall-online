@@ -131,6 +131,8 @@ function marksOf(foe) {
     entity.bossTraits ? 'boss' : null,
     isStaffBoss(entity) ? 'staff boss' : null,
     foe?.quest ? 'quest' : null,
+    entity.wildFoe === true ? `tier ${entity.wildRing}` : null,
+    entity.wildGiant === true ? 'greater giant' : null,
   ].filter(Boolean);
 }
 

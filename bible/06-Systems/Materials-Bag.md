@@ -55,18 +55,18 @@ holds (`held`), gold's units first, then bought, then own (`CLAMP_ORDER`); it is
 against the count the client last heard (`seen`), and not while another carried act is pending, so a lost answer
 never loses units. A carried harvest's row is kept `CARRIED_ROW_DAYS` (30).
 
-**Loose units** (`LOOSE_ORIGIN`). A station's put-in (`DEPOSIT_ORDERS.work`) moves counted units first, then units the
-pack holds past the count, into the Stores as loose; the Stores page's Put in does the same. Loose units serve every
-crafting station and nothing else: never a writ, the guild Stores or a Drakes listing (`WRIT_ORIGINS`), and what a
-station makes of them stays walled.
+**Loose units** (`LOOSE_ORIGIN`). A station's put-in (`DEPOSIT_ORDERS.work`) moves counted units first, gold-bought ones
+too, then units the pack holds past the count, into the Stores as loose; the Stores page's Put in does the same. Loose
+units serve every crafting station and nothing else: never a writ, the guild Stores or a Drakes listing
+(`WRIT_ORIGINS`), and what a station makes of them stays walled.
 
-**Stations, writs and the potion maker.** A station works the Stores plus everything carried, counted or not, except
-gold-bought units (`src/net/profBook.js` `workable`). It puts any shortfall in first (`ensureInStores`), all inputs
-covered before any move; a shortfall nothing covers says "You do not have that many - in your Stores, your Materials Bag
-and your pack together." A smelt's product comes out carried. A writ and the market move the counted units alone; a
-writ's card names held units that cannot fill it. DFU's potion maker reads the bag after the cart
-(`src/scenes/worldModes.js`); the campfire's Cook food reads the pack's raw food, then the bag's, and puts the cooked
-food in the pack.
+**Stations, writs and the potion maker.** A station works the Stores plus everything carried, counted or not, of every
+origin (`src/net/profBook.js` `workable`), the most walled first (`STATION_ORIGINS`). It puts any shortfall in first
+(`ensureInStores`), all inputs covered before any move; a shortfall nothing covers says "You do not have that many - in
+your Stores, your Materials Bag and your pack together." A smelt's product comes out carried. A writ, a seat writ, a
+gift to a town and the market move counted own and bought units alone (`WRIT_ORIGINS`). A writ's card names held units
+that cannot fill it. DFU's potion maker reads the bag after the cart (`src/scenes/worldModes.js`); the campfire's Cook
+food reads the pack's raw food, then the bag's, and puts the cooked food in the pack.
 
 **One save a batch** (`depositMany`). Every take in a batch is stamped in the save (`entity.bagTakes`), one realm
 checkpoint lands, then each deposit is asked. A refused checkpoint gives every take back. A deposit whose answer never

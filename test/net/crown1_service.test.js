@@ -151,13 +151,13 @@ test('CROWN1 CONSCRIPTION FROM AN EMPTY TREASURY: what the Turning finds left af
   hold(ALCAIRE, sh.gid);
   credit(oa.gid, 100000);
   raw.prepare("INSERT INTO town_seat_edicts (key, week, edict, guild_id, set_by, state, at) VALUES (?, ?, 'conscription', ?, 'x', 'law', ?)").run(WAYREST.key, W, oa.gid, T0);
-  // 2,520 of Tithe in the week, its treasury's all: 2% due (50), but the upkeep's 2,500 leaves 20
-  credit(sh.gid, 2520, 'tithe', T0 + 60);
+  // 1,520 of Tithe in the week, its treasury's all: 2% due (30), but the upkeep's 1,500 leaves 20
+  credit(sh.gid, 1520, 'tithe', T0 + 60);
   for (const seat of [WAYREST, ALCAIRE]) await watch(seat === WAYREST ? oa.gid : sh.gid, seat, 100, W);
   now = AFTER(W);
   await list(oa.gm);
-  assert.deepEqual(lines('seat-upkeep').filter((l) => l[1] === sh.gid).map((l) => l[4]), [2500], 'the upkeep first');
-  assert.deepEqual(lines('conscription'), [['guild', sh.gid, 'guild', oa.gid, 20]], 'what was left, not the 50 due');
+  assert.deepEqual(lines('seat-upkeep').filter((l) => l[1] === sh.gid).map((l) => l[4]), [1500], 'the upkeep first');
+  assert.deepEqual(lines('conscription'), [['guild', sh.gid, 'guild', oa.gid, 20]], 'what was left, not the 30 due');
   assert.ok(raw.prepare('SELECT 1 FROM town_seat_weeks WHERE week = ?').get(W), 'settled');
   assert.equal(held(ALCAIRE.key).standing, 50, 'unchallenged +5, conscripted -5');
 });

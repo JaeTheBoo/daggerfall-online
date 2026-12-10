@@ -1441,7 +1441,13 @@ export class LegalRepute extends ActionTemplate {
 export class StartQuest extends ActionTemplate {
   static typeName = 'StartQuest';
   get saveShape() { return [['questIndex1'], ['questIndex2'], ['questName']]; }
-  constructor(parentQuest) { super(parentQuest); this.allowRearm = false; }
+  constructor(parentQuest) {
+    super(parentQuest);
+    this.allowRearm = false;
+    // A held start holds the rest of its task this tick (task.js update): the backbone's `unset` after it would drop
+    // the royal's click for good, and the click is what asks again. Not saved: each update decides it afresh.
+    this.holdsTask = false;
+  }
   get pattern() { return /start quest (?<questIndex1>\d+) (?<questIndex2>\d+)|start quest (?<questName>\w+)/; }
   createNew(source, parentQuest) {
     const match = this.test(source);
@@ -1457,6 +1463,9 @@ export class StartQuest extends ActionTemplate {
     if (!this.questName && this.questIndex1 > 0) {
       this.questName = `S${String(this.questIndex1).padStart(7, '0')}`;
     }
+    // A rival step waits while its rival runs (rivalSteps.js): left unspent, the backbone asks again on the next click
+    this.holdsTask = this.parentQuest.hooks?.startHeld?.(this.questName) === true;
+    if (this.holdsTask) return;
     this.parentQuest.hooks?.startQuest?.(this.questName);
     this.setComplete();
   }

@@ -691,6 +691,8 @@ test('STAFF-PANEL5-FOLLOW TP law: where a note puts staff, the line a TP says, a
   assert.equal(notePlace(p({ in: 1, rk: 'dungeon:m1234.s' })).whole, false, 'a small re-lay is the world\'s size for it');
   const ins = notePlace(p({ in: 1, rk: `dungeon:m1234.i${'0123456789abcdef'}.89abcdef` }));
   assert.deepEqual([ins.ins, ins.whole], ['0123456789abcdef.89abcdef', true], 'an instance: its word, the dungeon whole');
+  const drawn = notePlace(p({ in: 1, rk: `dungeon:m1234.m.c2.i${'0123456789abcdef'}.89abcdef` }));
+  assert.deepEqual([drawn.mapId, drawn.ins, drawn.whole], [1234, '0123456789abcdef.89abcdef', false], 'an instance at the world\'s layout: its word, that layout');
   assert.equal(notePlace(p({ in: 1, rk: 'world:1,1' })), null, 'a dungeon with no dungeon room does not match');
   assert.equal(notePlace(p({ in: 1 })), null);
   const bk = (5 << 16) + (9 << 8) + 42;

@@ -74,8 +74,6 @@ export const STAFF_EVENT_BY_MAX = 32;
 /** A place's name as the book carries it (the panel's word, for the panel - the game names a town off its own map). */
 export const STAFF_EVENT_PLACE_MAX = 48;
 
-/** How often a player standing in the place says its word, ms (a raid's RAID_WORD_MS), and at once when it moves. */
-export const STAFF_EVENT_WORD_MS = 5000;
 /** THE CAP: the count grows no faster than this many kills a second, past STAFF_EVENT_KILLS_BURST - a staff event stands
  *  up to 25 at once against a crowd, so four a second (a raid's is one: its raiders stand one at a time). */
 export const STAFF_EVENT_KILL_MS = 250;
@@ -88,8 +86,6 @@ export const STAFF_EVENT_ACCOUNTS_MAX = 64;
 export const STAFF_EVENT_PRESENT_MS = 15000;
 /** How often a cell tells the hub a count that moved, ms (a call meter or the boss's moments go at once). */
 export const STAFF_EVENT_TELL_MS = 3000;
-/** How long a ledger is kept past its event's end, ms. */
-export const STAFF_EVENT_KEEP_MS = 10 * 60 * 1000;
 /** THE REWARD (mob 2026-10-24: "something like dagons leaderboard", "but not his ghear"): at the mini boss's first fall
  *  every account that EARNED it is handed a receipt of its own (staffEventReceipt.js) and the place is told the board.
  *  Earned: this many kills on the meter, or standing in the place for half the event's run (a healer's way, the gate's). */

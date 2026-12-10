@@ -103,8 +103,8 @@ function toursOf(
 /**
  * ONE HUNTER'S UTC DAY from `start` (a city's index): at each board the day's notices not yet taken there this game day
  * (at most four held), every one cleared in its shortest order, then the next board that pays best a clear - a near
- * one ridden to, or (`carriageS` not null) any city's, by the carriage at the nearest city's gate (Immersive Travel's
- * driver at every walled city; online a fast travel, `carriageS` its real seconds). Returns the clears made in `dayS`.
+ * one ridden to, or (`carriageS` not null) any city's, by the carriage at the nearest city's gate (a driver at every
+ * walled city; online a fast travel, `carriageS` its real seconds). Returns the clears made in `dayS`.
  * @param {Array<{ px: number, py: number, targets: (day: number) => Array<[number, number]> }>} cities
  * @param {{ start: number, mps?: number, dayS?: number, day0?: number, phaseS?: number, carriageS?: number|null, memo?: Map<number, any[]> }} o
  */

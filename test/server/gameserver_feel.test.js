@@ -202,7 +202,7 @@ test('game server: the main thread answers a round trip ask at once, at most ROU
     log: () => {},
   });
   t.after(() => gs.close());
-  const tok = await mintToken({ s: 'acct-rt', n: 'Tester', k: 'linked' }, pair.privateKey, {
+  const tok = await mintToken({ s: 'acct-rt', n: 'Tester', k: 'linked', ad: 'gs' }, pair.privateKey, {
     subtle,
     nowS: Math.floor(Date.now() / 1000),
   });

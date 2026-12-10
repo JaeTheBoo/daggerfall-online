@@ -4355,8 +4355,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.storesGold": {
-  "en": "89ca7b1f088a",
-  "tr": "7c92b9e25f8f",
+  "en": "f0fb6bcf6ea7",
+  "tr": "d0b60f65dc71",
   "by": "claude-in-session"
  },
  "account.refusal.storesShort": {
@@ -11294,6 +11294,241 @@
   "tr": "49fa032291a8",
   "by": "claude-in-session"
  },
+ "cyrodiil.giant.call": {
+  "en": "0dca1af27946",
+  "tr": "d587d7a261fb",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.fell": {
+  "en": "3f4568a8887c",
+  "tr": "bc495c2c0a0b",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.fellIn": {
+  "en": "efcbbddf17d5",
+  "tr": "9652737c9a89",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.name": {
+  "en": "d809780785d4",
+  "tr": "a9f741d47a53",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.rises": {
+  "en": "ee0cf5efca05",
+  "tr": "9c556f66e9cd",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.giant.trembles": {
+  "en": "35f5b6c7a2a6",
+  "tr": "478d859a7bc5",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.hall.alreadyThere": {
+  "en": "54540a0704d2",
+  "tr": "806354ba1c4d",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.hall.arrived": {
+  "en": "effed9b90b81",
+  "tr": "3fec0ded4f2e",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.hall.name": {
+  "en": "345ef90ab1b7",
+  "tr": "faafbbdb8b91",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.hall.sealed": {
+  "en": "98873278da9c",
+  "tr": "332be75bdee4",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.begin": {
+  "en": "664dc84d8355",
+  "tr": "6a053bfc267e",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.depth1": {
+  "en": "2c7e3d67445f",
+  "tr": "b8c97ea3bfb1",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.depth2": {
+  "en": "527a00f81816",
+  "tr": "b4e8ec32a993",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.depth3": {
+  "en": "4fe70a6b7ade",
+  "tr": "36fffa086d7e",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.depth4": {
+  "en": "1b75cec69a80",
+  "tr": "5726e6506fda",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.kicker": {
+  "en": "006733494586",
+  "tr": "046ed92f090b",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.namesHide": {
+  "en": "687964cef606",
+  "tr": "190ba0816951",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.namesShow": {
+  "en": "43a42b68ff12",
+  "tr": "2a8c5eb2de79",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.standIn": {
+  "en": "c32b1b35d48b",
+  "tr": "ac2efe5d29cd",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.standOut": {
+  "en": "0520271a4dab",
+  "tr": "7d34cc198d5a",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.title": {
+  "en": "ef2c0078175a",
+  "tr": "ef2c0078175a",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.legend.worldMap": {
+  "en": "4f774b2d15c4",
+  "tr": "36ebfba125d7",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.map.door": {
+  "en": "d766210f1809",
+  "tr": "d4395b2c18b1",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.map.hint": {
+  "en": "ce8c24a0d6a4",
+  "tr": "10bc00a72c8a",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.foes": {
+  "en": "d4d845057be0",
+  "tr": "cb41e500ec71",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.giants": {
+  "en": "520a48d5dfb6",
+  "tr": "a285a94f1b60",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.halls": {
+  "en": "0c64494ed2aa",
+  "tr": "c3d71bf68cad",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.peace": {
+  "en": "2c95d93649e0",
+  "tr": "8e1eecc56f1c",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.rule.travel": {
+  "en": "c7d963ccd5eb",
+  "tr": "a4b62d5fd497",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.bonus": {
+  "en": "4d11c6cbfdce",
+  "tr": "2f3c67c61de1",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.borderlands": {
+  "en": "57efe8419857",
+  "tr": "109f524a949c",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.chip": {
+  "en": "7c386632f253",
+  "tr": "45b6676eced5",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.deeper": {
+  "en": "4471fbf6b4ba",
+  "tr": "89bfd317182c",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.enter": {
+  "en": "9081cbfc280c",
+  "tr": "9db3eb3b72b1",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.heart": {
+  "en": "235617c5ab07",
+  "tr": "646bcd14aa5e",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.heartlands": {
+  "en": "aa4cc531bdbc",
+  "tr": "c36ad8c98db2",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.leave": {
+  "en": "9c2b8f5a7ef0",
+  "tr": "5effdc730bd4",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.line": {
+  "en": "2f2871e2d4a6",
+  "tr": "a97b8df304fa",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.outward": {
+  "en": "50e0eae6403b",
+  "tr": "361f10864bad",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.tipFoot": {
+  "en": "21801e1942d1",
+  "tr": "7270faffe457",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.tipMeta": {
+  "en": "435080ba6692",
+  "tr": "d48097c32712",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.tipPeace": {
+  "en": "da340228be2e",
+  "tr": "f8f98ab0615d",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.tipTitle": {
+  "en": "ef2c0078175a",
+  "tr": "ef2c0078175a",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.tier.wilds": {
+  "en": "ba8bdb86a747",
+  "tr": "4f0dd9097ead",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.travel.paid": {
+  "en": "8c6c0994af8b",
+  "tr": "1138de4e2453",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.travel.poor": {
+  "en": "1b866724d703",
+  "tr": "1915ecb3d221",
+  "by": "claude-in-session"
+ },
+ "cyrodiil.travel.wait": {
+  "en": "3c7b7e692a1a",
+  "tr": "96205bb06c95",
+  "by": "claude-in-session"
+ },
  "death.goldLoss": {
   "en": "e50b68fd3fd3",
   "tr": "037a73998ba9",
@@ -14262,11 +14497,6 @@
  "features.mod.foraging.effect": {
   "en": "a0053686bad9",
   "tr": "bd9c173fab24",
-  "by": "claude-in-session"
- },
- "features.mod.immersiveTravel.effect": {
-  "en": "1fc4114ff917",
-  "tr": "e1f3030f996b",
   "by": "claude-in-session"
  },
  "features.mod.kingsGambit.note": {
@@ -18759,14 +18989,29 @@
   "tr": "bd8b651ce359",
   "by": "claude-in-session"
  },
+ "instance.door.party": {
+  "en": "8bb1f518c1c6",
+  "tr": "5dd11eddcaf0",
+  "by": "claude-in-session"
+ },
  "instance.door.public": {
   "en": "dc5eb704bbca",
   "tr": "dc5eb704bbca",
   "by": "claude-in-session"
  },
+ "instance.door.questFull": {
+  "en": "c9d5429f2d72",
+  "tr": "b6c5dfdfa1f5",
+  "by": "claude-in-session"
+ },
  "instance.door.questHere": {
   "en": "15a2dad9b670",
   "tr": "cfa3f6e05889",
+  "by": "claude-in-session"
+ },
+ "instance.door.questInFull": {
+  "en": "7c8011bcdae7",
+  "tr": "b5fafc7fc039",
   "by": "claude-in-session"
  },
  "instance.door.questPublic": {
@@ -18777,6 +19022,11 @@
  "instance.door.refused": {
   "en": "f426bf623b48",
   "tr": "32cf7583d050",
+  "by": "claude-in-session"
+ },
+ "instance.door.splitLine": {
+  "en": "4a2472747486",
+  "tr": "2f30937774e7",
   "by": "claude-in-session"
  },
  "instance.door.unavailable": {
@@ -23444,11 +23694,6 @@
   "tr": "6e6b032a0d4f",
   "by": "claude-in-session"
  },
- "menu.online.carriageNote": {
-  "en": "de5ea4a219d2",
-  "tr": "43b38f866cb3",
-  "by": "claude-in-session"
- },
  "menu.online.closed": {
   "en": "371953f523ec",
   "tr": "f0f65e883d6e",
@@ -23480,8 +23725,8 @@
   "by": "claude-in-session"
  },
  "menu.online.modsNote": {
-  "en": "c94c6f3265c3",
-  "tr": "9481de857e6f",
+  "en": "26c172029105",
+  "tr": "4818eed2c740",
   "by": "claude-in-session"
  },
  "menu.online.needsAccount": {
@@ -31854,19 +32099,9 @@
   "tr": "c8bd04565518",
   "by": "claude-in-session"
  },
- "pause.skills.tickReadyHome": {
-  "en": "f3dbafb8e044",
-  "tr": "e44aacf11a0a",
-  "by": "claude-in-session"
- },
  "pause.skills.tickReadyLater": {
   "en": "324cdbe63822",
   "tr": "092113b90a3a",
-  "by": "claude-in-session"
- },
- "pause.skills.tickReadyNight": {
-  "en": "114ed850d9da",
-  "tr": "0bbbc8e922e8",
   "by": "claude-in-session"
  },
  "pause.skills.unknown": {
@@ -34677,11 +34912,6 @@
  "prof.master.takes": {
   "en": "e34a0b2474b5",
   "tr": "7d8dbc21c529",
-  "by": "claude-in-session"
- },
- "prof.master.walled": {
-  "en": "b4f58d206c07",
-  "tr": "5989b46e0bca",
   "by": "claude-in-session"
  },
  "prof.page.act.strike": {
@@ -38740,8 +38970,18 @@
   "by": "claude-in-session"
  },
  "quest.repair.elsewhere": {
-  "en": "8db9ce455495",
-  "tr": "6a735a3f74b8",
+  "en": "f062d58b7785",
+  "tr": "be3956bf9f8d",
+  "by": "claude-in-session"
+ },
+ "quest.rival.elysanaWaits": {
+  "en": "78b7b338d39e",
+  "tr": "a99af2851a9e",
+  "by": "claude-in-session"
+ },
+ "quest.rival.helsethWaits": {
+  "en": "caeb4cee9e0e",
+  "tr": "0c748ca4304c",
   "by": "claude-in-session"
  },
  "quest.share.active": {
@@ -39374,16 +39614,6 @@
   "tr": "a16a846d3759",
   "by": "claude-in-session"
  },
- "realm.raise.nextRest": {
-  "en": "223551841d97",
-  "tr": "df54009f8091",
-  "by": "claude-in-session"
- },
- "realm.raise.wait": {
-  "en": "9dcace736425",
-  "tr": "348181d73962",
-  "by": "claude-in-session"
- },
  "realm.roll.stopped": {
   "en": "a642f33d01cd",
   "tr": "40db9e8598b6",
@@ -39412,6 +39642,11 @@
  "realm.service.unnamed": {
   "en": "54cced25002e",
   "tr": "1b82abaaf5aa",
+  "by": "claude-in-session"
+ },
+ "realm.stock.away": {
+  "en": "1a31b5a06f74",
+  "tr": "109b0a0f7f7b",
   "by": "claude-in-session"
  },
  "realm.stranded": {
@@ -46849,6 +47084,31 @@
   "tr": "7a44bfd21746",
   "by": "claude-in-session"
  },
+ "travel.carriage.driversFaction": {
+  "en": "9fb00692a5af",
+  "tr": "2a4e5dcac06f",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.innsPaid": {
+  "en": "34a86fa920a9",
+  "tr": "9f3b8d30e04a",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.roadOnly": {
+  "en": "ab01d59ade20",
+  "tr": "56ca2571f9c7",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.service": {
+  "en": "d21ec967a12b",
+  "tr": "23e3918d3157",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.townsOnly": {
+  "en": "1c3c6c6ef71f",
+  "tr": "12a46a0e4f14",
+  "by": "claude-in-session"
+ },
  "travel.held.foes": {
   "en": "8b441a492a74",
   "tr": "1767a4a66262",
@@ -46930,13 +47190,13 @@
   "by": "claude-in-session"
  },
  "tutorials.characterSheet.skillRaise": {
-  "en": "81ca136336cd",
-  "tr": "d450eddbbb38",
+  "en": "205b6808da4c",
+  "tr": "79569b8b3071",
   "by": "claude-in-session"
  },
  "tutorials.characterSheet.skillRaiseStats": {
-  "en": "681395dd0dfd",
-  "tr": "a708fa383c37",
+  "en": "f1697bdaffdf",
+  "tr": "0788df57efc6",
   "by": "claude-in-session"
  },
  "tutorials.crafting.body": {

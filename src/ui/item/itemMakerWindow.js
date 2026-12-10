@@ -140,9 +140,6 @@ export const ITEM_LABELS = Object.freeze({
   enchantmentCost: [98, 39],
 });
 
-/** EnchantmentPanel's own metrics (:299-305, :22-26). */
-export const ROW_W = 75,
-  ROW_W_SCROLLED = 71;
 export const ROW_H_PLAIN = 7,
   ROW_H_SECONDARY = 12;
 export const ROW_GAP = 5,

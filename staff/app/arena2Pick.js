@@ -88,6 +88,6 @@ export function arena2Button({ onKept, say, idb = globalThis.indexedDB, words = 
     }
     onKept();
   });
-  const button = h('button', { class: 'btn', type: 'button', title: 'The game files the map and the town lists read. They stay in this browser.', onclick: () => /** @type {any} */ (input).click() }, words);
+  const button = h('button', { class: 'btn', type: 'button', hint: 'Choose your ARENA2 folder. The map and the town lists read its files, which stay in this browser.', onclick: () => /** @type {any} */ (input).click() }, words);
   return h('span', { class: 'arena2pick' }, button, input);
 }

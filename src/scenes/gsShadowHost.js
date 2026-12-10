@@ -41,13 +41,17 @@ import { createMarkTell } from './gsMarkTell.js';
 import { createTripTell } from './gsTripTell.js';
 import { createGsRenownUp } from '../net/gsRenownUp.js';
 import { pageParam } from '../systems/pageQuery.js';
+import { firstRealmServer } from '../net/realmHosts.js';
+import { GS_TOKEN_ROOM } from '../net/accountClient.js';
 
 export const SEND_MS = 50;
 export const RETRY_MS = 3000;
 /** The motor's own ways of placing or pushing the body: each one re-anchors the server. */
 export const PLACEMENTS = Object.freeze(['spawn', 'pinFeet', 'carryBy', 'offsetOrigin', 'restoreFall', 'blowPush', 'blowKnockDown', 'techniqueLaunch']);
 
-const pageGs = () => pageParam('gs');
+/** The game server the page's link names (`?gs=`), where it is a realm's own or one on this machine
+ *  (net/realmHosts.js): the host hands it the player's sign-in. Any other is read as none, so the relay's is joined. */
+const pageGs = () => firstRealmServer([pageParam('gs')], 'gameServer');
 
 /** The jump boost of the body's own skill and abilities, without a Jump spell: what the hello claims. */
 export const jumpBase = (motor) => (motor.jumpBoost ? motor.jumpBoost() - (motor.enhancedJumping?.() ? JUMP_SPELL_MULTIPLIER : 0) : 1);
@@ -104,11 +108,9 @@ export const CLOSE_ROOM_SHUT = 4003;
 export const liveActions = (modes) =>
   (modes?.mode === 'dungeon' ? modes.dungeonCtx?.actions : modes?.mode === 'interior' ? modes.interiorCtx?.actions : null) ?? null;
 
-/**
- * The room the session's minter keeps the game server under. The server spends a token once in all its rooms, so to
- * the minter it is one room: a token a hello carried there is never handed to it again.
- */
-export const GS_TOKEN_ROOM = 'gs';
+// The room the session's minter keeps the game server under (net/accountClient.js). The server spends a token once in
+// all its rooms, so to the minter it is one room: a token a hello carried there is never handed to it again.
+export { GS_TOKEN_ROOM };
 
 /**
  * Tokens come from the online session's own minter, so the game server believes what the relay does.

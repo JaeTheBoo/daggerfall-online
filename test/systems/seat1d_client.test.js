@@ -27,13 +27,13 @@ const WAYREST = { key: 5023, name: 'Wayrest', region: 23, tier: 'crown', pixel: 
 const SH = { id: 'g1', name: 'The Silver Hand', tag: 'SH', heraldry: null };
 const g = (guild, influence, o = {}) => ({ guild, influence, legacy: 0, pledgedAt: 0, ...o });
 
-test('SEAT1d THE COST: a palace 2,500 a week, a crown 15,000 x min(1.5, max(0.4, active / 100)); Overreach\'s extra the weights past the heaviest, +25% upkeep and -5% defence each, added (mutants: each number; the scale\'s bounds; the extra; the defence cut)', () => {
-  assert.deepEqual([SEAT_UPKEEP.palace, SEAT_UPKEEP.crown, CROWN_SCALE.least, CROWN_SCALE.most, CROWN_SCALE.per], [2500, 15000, 0.4, 1.5, 100]);
+test('SEAT1d THE COST: a palace 1,500 a week, a crown 4,000 x min(1.5, max(0.4, active / 100)); Overreach\'s extra the weights past the heaviest, +25% upkeep and -5% defence each, added (mutants: each number; the scale\'s bounds; the extra; the defence cut)', () => {
+  assert.deepEqual([SEAT_UPKEEP.palace, SEAT_UPKEEP.crown, CROWN_SCALE.least, CROWN_SCALE.most, CROWN_SCALE.per], [1500, 4000, 0.4, 1.5, 100]);
   assert.deepEqual([crownScale(10), crownScale(100), crownScale(120), crownScale(1000), crownScale(-5)], [0.4, 1, 1.2, 1.5, 0.4]);
   assert.deepEqual([SEAT_WEIGHT.palace, SEAT_WEIGHT.crown, OVERREACH.upkeep, OVERREACH.defence], [1, 3, 0.25, 0.05]);
   assert.deepEqual([overreachOf([]), overreachOf(['crown']), overreachOf(['palace']), overreachOf(['crown', 'palace']), overreachOf(['crown', 'crown']), overreachOf(['palace', 'palace', 'palace'])], [0, 0, 0, 1, 3, 2]);
-  assert.deepEqual([seatUpkeep('palace'), seatUpkeep('palace', 1), seatUpkeep('palace', 2), seatUpkeep('crown', 0, 100), seatUpkeep('crown', 0, 50), seatUpkeep('crown', 3, 200)], [2500, 3125, 3750, 15000, 7500, 39375]);
-  assert.deepEqual([seatUpkeep('palace', 0, 30), seatUpkeep('palace', 0, 300)], [2500, 2500], 'a palace\'s never scales - the seats held already grow with the server');
+  assert.deepEqual([seatUpkeep('palace'), seatUpkeep('palace', 1), seatUpkeep('palace', 2), seatUpkeep('crown', 0, 100), seatUpkeep('crown', 0, 50), seatUpkeep('crown', 3, 200)], [1500, 1875, 2250, 4000, 2000, 10500]);
+  assert.deepEqual([seatUpkeep('palace', 0, 30), seatUpkeep('palace', 0, 300)], [1500, 1500], 'a palace\'s never scales - the seats held already grow with the server');
   assert.deepEqual([overreachDefence(0), overreachDefence(1), overreachDefence(3), overreachDefence(30)], [1, 0.95, 0.85, 0]);
   assert.equal(seatDefence({ influence: 4000, legacy: 300 }, 60, 1), Math.floor(4000 * 1.05 * 0.95) + 300, 'the cut on its week, never its Legacy');
 });
@@ -125,12 +125,12 @@ test('SEAT1d THE WORDS: an Edict\'s line with its cost; the holder\'s members\' 
 
 test('SEAT1d THE TURNING\'S PLAN: each holder\'s upkeep in key order from what the claims left - paid, late (with the arrears), Neglect, lapse; a lapsing Charter is no siege\'s; Overreach cuts the defence; a challenger at a seat in Unrest wins on a quarter more; the coming Edict law where paid, unpaid where not (a Bounty\'s cost its set-aside); every held seat\'s Standing (mutants: the order; each state; the lapse\'s exclusion; the cut; the bonus; the Edict\'s purse)', () => {
   const held = (key, guild, guilds, o = {}, tier = 'palace') => ({ key, tier, holder: { guild, standing: 50, truceWeek: null, tithe: 6, watched: true, ...o }, guilds });
-  let p = turningPlan({ week: 9, treasuries: new Map([['a', 4000]]), seats: [held(2, 'a', []), held(1, 'a', [])] });
-  assert.deepEqual(p.upkeep.map((u) => [u.key, u.amount, u.paid, u.state]), [[1, 3125, 3125, 'paid'], [2, 3125, 0, 'neglect']], 'key order, one purse; two palaces: Overreach');
-  assert.deepEqual(p.upkeep[1].owed, 3125);
-  p = turningPlan({ week: 9, treasuries: new Map([['a', 5000]]), seats: [held(1, 'a', [], { owed: 2500 })] });
-  assert.deepEqual([p.upkeep[0].state, p.upkeep[0].paid, p.standings[0].standing], ['late', 5000, 50], 'late: both weeks; -5 and +5');
-  p = turningPlan({ week: 9, treasuries: new Map([['a', 4999], ['c', 0]]), seats: [held(1, 'a', [g('a', 100), g('c', 9000)], { owed: 2500 })] });
+  let p = turningPlan({ week: 9, treasuries: new Map([['a', 2500]]), seats: [held(2, 'a', []), held(1, 'a', [])] });
+  assert.deepEqual(p.upkeep.map((u) => [u.key, u.amount, u.paid, u.state]), [[1, 1875, 1875, 'paid'], [2, 1875, 0, 'neglect']], 'key order, one purse; two palaces: Overreach');
+  assert.deepEqual(p.upkeep[1].owed, 1875);
+  p = turningPlan({ week: 9, treasuries: new Map([['a', 3000]]), seats: [held(1, 'a', [], { owed: 1500 })] });
+  assert.deepEqual([p.upkeep[0].state, p.upkeep[0].paid, p.standings[0].standing], ['late', 3000, 50], 'late: both weeks; -5 and +5');
+  p = turningPlan({ week: 9, treasuries: new Map([['a', 2999], ['c', 0]]), seats: [held(1, 'a', [g('a', 100), g('c', 9000)], { owed: 1500 })] });
   assert.deepEqual([p.upkeep[0].state, p.rights, p.standings, p.held], ['lapse', [], [], []], 'a lapse: no Right against it, no Standing');
   // Overreach's cut: two seats, extra 1 - a defence of 6,650 at 7,000 influence, beaten by 6,700
   p = turningPlan({ week: 9, treasuries: new Map([['a', 99999]]), seats: [held(1, 'a', [g('a', 7000), g('c', 6700)]), held(2, 'a', [])] });
@@ -139,13 +139,13 @@ test('SEAT1d THE TURNING\'S PLAN: each holder\'s upkeep in key order from what t
   p = turningPlan({ week: 9, treasuries: new Map([['a', 9999]]), seats: [held(1, 'a', [g('a', 1000), g('c', 5000)], { standing: 15 })] });
   assert.deepEqual(p.rights.map((r) => [r.guild, r.total]), [['c', 6250]]);
   // the Edicts: a Festival paid after the upkeep; one the purse cannot pay; a Bounty's set-aside its cost
-  p = turningPlan({ week: 9, treasuries: new Map([['a', 5000], ['b', 4000], ['d', 2600]]), seats: [held(1, 'a', [], { edict: 'festival' }), held(2, 'b', [], { edict: 'festival' }), held(3, 'd', [], { edict: 'bounty', setAside: 100 })] });
+  p = turningPlan({ week: 9, treasuries: new Map([['a', 4000], ['b', 3000], ['d', 1600]]), seats: [held(1, 'a', [], { edict: 'festival' }), held(2, 'b', [], { edict: 'festival' }), held(3, 'd', [], { edict: 'bounty', setAside: 100 })] });
   assert.deepEqual(p.edicts.map((e) => [e.key, e.edict, e.cost, e.state]), [[1, 'festival', 2500, 'law'], [2, 'festival', 2500, 'unpaid'], [3, 'bounty', 100, 'law']]);
   assert.deepEqual(p.standings.map((s) => s.standing), [65, 55, 55], 'the Festival\'s +10 only where it became law');
   assert.deepEqual(p.held.map((h) => [h.key, h.standing]), [[1, 65], [2, 55], [3, 55]]);
   // the crown's scale reaches the plan
   p = turningPlan({ week: 9, active: 30, treasuries: new Map([['a', 99999]]), seats: [held(1, 'a', [], {}, 'crown')] });
-  assert.equal(p.upkeep[0].amount, 6000);
+  assert.equal(p.upkeep[0].amount, 1600);
 });
 
 test('SEAT1d THE CLIENT\'S OWN (systems/seatEdicts.js): a seat town\'s shops price for the holder\'s members; the arrival\'s news said, and a Festival\'s buff taken for a game day (+5 every attribute); Curfew\'s watch five levels stronger at night alone and its crimes twice the legal reputation; a Bounty\'s camps in its bailiwick alone - double loot, each one cleared claimed and its twenty said (mutants: the factor; the news; the buff\'s day; the night; the factor\'s home; the bailiwick; the claim)', async () => {
@@ -299,7 +299,7 @@ test('SEAT1d THE HOSTS BY SOURCE: the service\'s routes and the Turning\'s write
   assert.match(mt, /const at = \(\) => \(m\.board \? \{ board: m\.board \} : \{\}\);/);
 });
 
-test('SEAT1d THE ECONOMY MODEL (tools/seatEconomy.mjs): seeded and the same each run; each size\'s influence ordered p10 <= p50 <= p90; the upkeep\'s shares read off the law (2,500 and 15,000 at a hundred accounts over the median writ income); a twelve-member guild\'s median clears a palace; a member\'s week never past the account\'s 2,000 (mutants: the law it reads; the cap)', () => {
+test('SEAT1d THE ECONOMY MODEL (tools/seatEconomy.mjs): seeded and the same each run; each size\'s influence ordered p10 <= p50 <= p90; the upkeep\'s shares read off the law (1,500 and 4,000 at a hundred accounts over the median writ income); a twelve-member guild\'s median clears a palace; a member\'s week never past the account\'s 2,000 (mutants: the law it reads; the cap)', () => {
   const a = runModel({ runs: 60, seed: 3 });
   assert.deepEqual(a, runModel({ runs: 60, seed: 3 }), 'the same run');
   assert.deepEqual(a.map((r) => r.size), [...SIZES]);

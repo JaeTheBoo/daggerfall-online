@@ -96,7 +96,6 @@ export async function preloadContainerIconArt(deps) {
     }
   }
 }
-export const containerIconArtLoaded = () => !!_icons;
 /** The test seam, and the door a fresh renderer closes. */
 export function _setContainerIconsForTests(icons) {
   _icons = icons;

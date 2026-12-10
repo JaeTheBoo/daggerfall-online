@@ -2930,8 +2930,8 @@
   "by": "claude-in-session"
  },
  "account.refusal.storesGold": {
-  "en": "89ca7b1f088a",
-  "tr": "898d1059b46b",
+  "en": "f0fb6bcf6ea7",
+  "tr": "46eff359f33c",
   "by": "claude-in-session"
  },
  "account.refusal.storesShort": {
@@ -5607,11 +5607,6 @@
  "features.mod.foraging.effect": {
   "en": "a0053686bad9",
   "tr": "8e5beac07f99",
-  "by": "claude-in-session"
- },
- "features.mod.immersiveTravel.effect": {
-  "en": "1fc4114ff917",
-  "tr": "ab56baee740f",
   "by": "claude-in-session"
  },
  "features.mod.meanerMonsters.effect": {
@@ -8724,11 +8719,6 @@
   "tr": "f4d6bfaea4c6",
   "by": "claude-in-session"
  },
- "menu.online.carriageNote": {
-  "en": "de5ea4a219d2",
-  "tr": "67e4aca1d898",
-  "by": "claude-in-session"
- },
  "menu.online.closed": {
   "en": "371953f523ec",
   "tr": "eebaa28e7e6f",
@@ -8760,8 +8750,8 @@
   "by": "claude-in-session"
  },
  "menu.online.modsNote": {
-  "en": "c94c6f3265c3",
-  "tr": "56c276287d5c",
+  "en": "26c172029105",
+  "tr": "3bdd77fc1af2",
   "by": "claude-in-session"
  },
  "menu.online.needsAccount": {
@@ -12809,11 +12799,6 @@
   "tr": "6a05bf11190b",
   "by": "claude-in-session"
  },
- "prof.master.walled": {
-  "en": "b4f58d206c07",
-  "tr": "63b84f623883",
-  "by": "claude-in-session"
- },
  "prof.page.act.strike": {
   "en": "f9ae58aa354c",
   "tr": "f670ed8a42b9",
@@ -15754,6 +15739,16 @@
   "tr": "a47d8efbcf4d",
   "by": "claude-in-session"
  },
+ "quest.rival.elysanaWaits": {
+  "en": "78b7b338d39e",
+  "tr": "684e78a1db86",
+  "by": "claude-in-session"
+ },
+ "quest.rival.helsethWaits": {
+  "en": "caeb4cee9e0e",
+  "tr": "0091aba3c53f",
+  "by": "claude-in-session"
+ },
  "realm.act.asking": {
   "en": "e2f9c946efcd",
   "tr": "2ddc2681434b",
@@ -17137,6 +17132,31 @@
  "toybox.title.invasion": {
   "en": "a81e09fce7cb",
   "tr": "39763edac409",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.driversFaction": {
+  "en": "9fb00692a5af",
+  "tr": "e5d82089d1f1",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.innsPaid": {
+  "en": "34a86fa920a9",
+  "tr": "894138c88385",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.roadOnly": {
+  "en": "ab01d59ade20",
+  "tr": "336aae04e86d",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.service": {
+  "en": "d21ec967a12b",
+  "tr": "45709160cfc7",
+  "by": "claude-in-session"
+ },
+ "travel.carriage.townsOnly": {
+  "en": "1c3c6c6ef71f",
+  "tr": "ba93829bcc04",
   "by": "claude-in-session"
  },
  "travel.held.foes": {

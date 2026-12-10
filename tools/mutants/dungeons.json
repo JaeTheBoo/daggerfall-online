@@ -12,8 +12,8 @@
   {
     "name": "DG-curated-whole-unbuilt",
     "file": "game-server/src/levels.js",
-    "old": "  else if (!instance && keyOf(built) !== want && keyOf(built).replace(CURATED_TAG, '') === want) built",
-    "new": "  else if (false) built",
+    "old": "  const curatedWhole = keyOf(built) !== want && keyOf(built).replace(CURATED_TAG, '') === want;",
+    "new": "  const curatedWhole = false;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js"
     ]
@@ -21,8 +21,8 @@
   {
     "name": "DG-curated-whole-always",
     "file": "game-server/src/levels.js",
-    "old": "  else if (!instance && keyOf(built) !== want && keyOf(built).replace(CURATED_TAG, '') === want) built",
-    "new": "  else if (!instance && keyOf(built).replace(CURATED_TAG, '') === want) built",
+    "old": "  const curatedWhole = keyOf(built) !== want && keyOf(built).replace(CURATED_TAG, '') === want;",
+    "new": "  const curatedWhole = keyOf(built).replace(CURATED_TAG, '') === want;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js"
     ]
@@ -332,8 +332,8 @@
   {
     "name": "DG-world-spawn-at-sea",
     "file": "game-server/src/madeDungeons.js",
-    "old": "  if (view.getClimateIndex(px, py) === CLIMATES.Ocean) return null;",
-    "new": "  if (false) return null;",
+    "old": "  if (view.getClimateIndex(px, py) === CLIMATES.Ocean || (tiers && wildInside(tiers, px, py))) return null;",
+    "new": "  if (tiers && wildInside(tiers, px, py)) return null;",
     "tests": [
       "test/server/gameserver_madedungeons.test.js"
     ]

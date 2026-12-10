@@ -46,7 +46,6 @@ import {
   rangeInt,
   rangeFloat,
   MAX_PENDING_FISH_SPAWNS_PER_FRAME,
-  MAX_LIVE_FISH_LIMIT,
 } from '../../world/passiveFish.js';
 import { TILE_WORLD_SIZE } from '../../world/deepWater/deepWaterFloor.js';
 import {
@@ -567,6 +566,3 @@ export function trySpawnTreasureGuards({ f, centre, settings, canRunHeavy, playe
   }
   return spawned;
 }
-
-/** MaxLiveFish, clamped as ApplySettings clamps it. */
-export const clampMaxLiveFish = (v) => Math.min(MAX_LIVE_FISH_LIMIT, Math.max(0, v | 0));

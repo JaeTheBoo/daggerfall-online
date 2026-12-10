@@ -8,11 +8,12 @@ import { seriesKeysQueries } from './model.js';
 export const EVENTS_A_READ = 500;
 export const EVENT_READS_MOST = 4;
 
-/** What an answer says of the gate: `open`, `signin` (no staff session the service holds), `staff` (not an Admin),
- *  `none` (the service has no such route), `offline`, or `error`. */
+/** What an answer says of the gate: `open`, `signin` (no staff session the service holds, or Discord no longer
+ *  vouches for the role: a new sign-in mends both), `staff` (not an Admin), `none` (the service has no such route),
+ *  `offline`, or `error`. */
 export function gateOf(res) {
   if (res?.ok) return 'open';
-  if (res?.status === 401 || res?.error === 'auth' || res?.error === 'staff-session') return 'signin';
+  if (res?.status === 401 || res?.error === 'auth' || res?.error === 'staff-session' || res?.error === 'discord-again') return 'signin';
   if (res?.status === 403) return 'staff';
   if (res?.status === 404) return 'none';
   return res?.error === 'offline' ? 'offline' : 'error';

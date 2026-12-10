@@ -289,6 +289,10 @@ export const GS_STAND_SIDES = 22;
 export const GS_STAND_SIDE_ALLY = 1;
 /** The most health an ask names for a staff event's mini boss: the most its page stands one on. */
 export const GS_STAND_BOSS_HP_MAX = 1_000_000;
+/** How many Greater Giants an ask may name (`gg`, systems/wild/wildGiants.js WILD_GIANT_COUNT), and the one species
+ *  a Greater Giant is (WILD_GIANT, Daggerfall's Giant). */
+export const GS_STAND_GIANTS = 8;
+export const GS_STAND_GIANT_SPECIES = 16;
 /**
  * A page's ask that the server stand a foe of its own in a room the server runs (`stand`): the ask's number `n`,
  * which the answer carries, the species `m`, the feet `p` in the room's frame, a facing `y`, a gender `g` (1 female,
@@ -343,13 +347,18 @@ export function readGsStand(/** @type {any} */ frame) {
   // It changes whom the foe fights, never what it is worth.
   if (frame.sd != null && !(count(frame.sd) && frame.sd < GS_STAND_SIDES && frame.sd !== GS_STAND_SIDE_ALLY)) return null;
   if (frame.sd != null) Object.assign(marks, { side: frame.sd });
+  // `gg` the index of the Greater Giant a led Giant is: beside an elite's or a champion's mark and a side, never a
+  // leader's, a boss's, a revenant's, a named level, a quest's or a world event's. The server checks it (tierFoes.js).
+  const giantOk = frame.ld === 1 && frame.m === GS_STAND_GIANT_SPECIES && [frame.rl, frame.sb, frame.rv, frame.lv, frame.q, frame.ek, frame.cy].every((v) => v == null);
+  if (frame.gg != null && !(count(frame.gg) && frame.gg < GS_STAND_GIANTS && giantOk)) return null;
+  if (frame.gg != null) Object.assign(marks, { giant: frame.gg });
   const gender = frame.g === 1 ? 'female' : frame.g === 0 ? 'male' : 'unspecified';
   return { n: frame.n, t: frame.m, p: [frame.p[0], frame.p[1], frame.p[2]], y: frame.y ?? null, gender, passive: frame.pc === 1, led: frame.ld === 1, ...marks, ...(frame.q === 1 ? { quest: true } : {}), ...(frame.wl === 1 ? { wild: true } : {}), ...(frame.cy === 1 ? { carry: true } : {}) };
 }
 
-/** The marks an ally's ask never carries: an ally is no elite, champion, leader or mini boss, no foe of the wilds
- *  and no body carried. */
-const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy']);
+/** The marks an ally's ask never carries: an ally is no elite, champion, leader, mini boss or Greater Giant, no foe
+ *  of the wilds and no body carried. */
+const NOT_AN_ALLYS = Object.freeze(['z', 'bt', 'cp', 'rl', 'hm', 'sb', 'hp', 'wl', 'cy', 'gg']);
 /**
  * An ask whose foe fights for its asker (`al` 1): an ally, a summon, a town's defender. It is always led. `lv`
  * names the level its maker stood it at, 1 to FOE_LEVEL_MAX, which the server holds to its asker's own; `q` 1 a
@@ -537,12 +546,14 @@ const swingNumber = (/** @type {unknown} */ q) => q == null || (count(q) && /** 
  * The server's verdict on this player's blow, as the client takes it: the foe `i` (`xs`: a rest's encounter), `d`
  * the damage that reached its health (0 a miss), `no` a blow refused, `pz` the blade's dose spent on it, and `q`
  * the number the client's `hit` carried, or `sh` the number of the `shot` whose shaft it was, or `sp` the number of
- * the `cast` whose spell landed. Null for anything malformed.
- * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true }|null}
+ * the `cast` whose spell landed. A blow's roll may say `cr`, its critical strike, and `bs`, its backstab. Null for
+ * anything malformed.
+ * @returns {{ i: number, d: number, no: boolean, pz: boolean, q: number|null, sh: number|null, sp: number|null, xs?: true, cr?: true, bs?: true }|null}
  */
 export function readGsBlow(/** @type {any} */ frame) {
   if (!frame || !servedFoe(frame) || !swingNumber(frame.q) || !swingNumber(frame.sh) || !castNumber(frame.sp) || !(finite(frame.d) && frame.d >= 0)) return null;
-  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}) };
+  const said = { ...(frame.cr === 1 ? { cr: /** @type {true} */ (true) } : {}), ...(frame.bs === 1 ? { bs: /** @type {true} */ (true) } : {}) };
+  return { i: frame.i, d: frame.d, no: frame.no === 1, pz: frame.pz === 1, q: frame.q ?? null, sh: frame.sh ?? null, sp: frame.sp ?? null, ...(frame.xs === 1 ? { xs: /** @type {true} */ (true) } : {}), ...said };
 }
 
 /** The longest power name a follow-up's number is told with. */

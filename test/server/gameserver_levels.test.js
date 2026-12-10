@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { PlayerMotor } from '../../src/player/motor.js';
 import { loadGameFiles, dungeonLevel, createLevelSource } from '../../game-server/src/levels.js';
+import { ActGate } from '../../game-server/src/acts.js';
+import { markerActs } from '../../src/world/actionSystem.js';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const skip = !ARENA2 || !existsSync(ARENA2) ? 'ARENA2_PATH not set (sh tools/fetch-data.sh)' : false;
@@ -62,6 +64,63 @@ test('levels: the doors and platforms are the client build\'s, keyed alike, and 
   const boxOf = (level) => level.collider.bucketBoxes().find((b) => b.key === door.key);
   assert.notDeepEqual(boxOf(server), boxOf(dungeonLevel(files, CASTLE)), 'it moved');
   assert.deepEqual(boxOf(server), boxOf(client));
+});
+
+test('levels: a torch that works a lever is on the server, and its press from the torch opens the far platforms', { skip }, () => {
+  // Shedungent: block S0000060's torches 10819 and 14012 each drop the ramp to the Unicorn Horn (10971 -> 10913 -> 10855)
+  const SHEDUNGENT = 'dungeon:m728811286';
+  const client = dungeonLevel(files, SHEDUNGENT);
+  const server = dungeonLevel(files, SHEDUNGENT);
+  assert.deepEqual([...server.actions.objects.keys()], [...client.actions.objects.keys()]);
+  assert.equal(server.actions.objects.get('act:2:14012')?.kind, 'moveFlat', 'the torch is a lever the server knows');
+  assert.equal(server.actions.objects.get('act:2:10819')?.kind, 'moveFlat');
+  const sent = [];
+  client.actions.onChanged = (records) => sent.push(...records);
+  client.actions.activate('act:2:14012');
+  const platforms = ['act:2:10971', 'act:2:10913', 'act:2:10855'];
+  assert.deepEqual(platforms.filter((k) => !sent.some((r) => r.key === k)), [], 'the press moves all three');
+  assert.ok(sent.findIndex((r) => r.key === 'act:2:14012') > sent.findIndex((r) => r.key === 'act:2:10971'), 'the torch is listed last');
+  // where a player stood to press it, 16 to 26 m from the platforms
+  const { admitted, refused } = new ActGate(server.actions).admit(sent, { at: [-9.69, 32, 70.62], sole: false, nowMs: 0 });
+  assert.deepEqual(refused, []);
+  server.actions.applyRemote(admitted);
+  for (const k of platforms) assert.equal(server.actions.objects.get(k).state, 'forward', k);
+  for (let i = 0; i < 400; i++) {
+    client.actions.update(0.05);
+    server.actions.update(0.05);
+  }
+  for (const k of [...platforms, 'act:2:14012']) {
+    const [s, c] = [server, client].map((l) => l.actions.objects.get(k));
+    assert.equal(s.state, 'end', `${k} settles`);
+    assert.deepEqual([...(s.pos ?? s.matrix)], [...(c.pos ?? c.matrix)], `${k} where the page's stands`);
+  }
+});
+
+test('levels: every acting flat and marker stands on the server, an enemy marker\'s excepted', { skip }, () => {
+  let flats = 0;
+  let markers = 0;
+  for (const key of [CASTLE, 'dungeon:m728811286']) {
+    const { dungeon, actions } = dungeonLevel(files, key);
+    for (const [bi, b] of dungeon.blocks.entries()) {
+      for (const f of b.layout.flats.filter((f) => f.action)) {
+        flats++;
+        assert.ok(actions.objects.has(`act:${bi}:${f.position}`), `${key} flat ${bi}:${f.position}`);
+      }
+      for (const m of b.layout.markers.filter((m) => m.action)) {
+        if (markerActs(m)) markers++;
+        assert.equal(actions.objects.has(`act:${bi}:${m.position}`), markerActs(m), `${key} marker ${bi}:${m.position}`);
+      }
+    }
+  }
+  assert.ok(flats > 0 && markers > 0, `${flats} flats and ${markers} markers act in the two`);
+});
+
+test('levels: an enemy marker\'s action never runs, as DFU sets the marker inactive', () => {
+  const action = { actionFlag: 1 };
+  assert.equal(markerActs({ record: 15, action }), false);
+  assert.equal(markerActs({ record: 16, action }), false);
+  assert.equal(markerActs({ record: 10, action }), true);
+  assert.equal(markerActs({ record: 10, action: null }), false);
 });
 
 test('levels: the water surface is the block the point stands in, none where the block is dry', { skip }, () => {

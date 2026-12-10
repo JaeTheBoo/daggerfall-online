@@ -1,6 +1,6 @@
 // @ts-check
 // A loiter told to the character's home (server/src/homeLoiter.js): the whole hours a loiter passed, so the home's
-// held clock counts them for a raise's wait and a training session's. With no home nothing is told: the page's own clock is the
+// held clock counts them for a training session's wait. With no home nothing is told: the page's own clock is the
 // only one. The home's answer tells its waits anew, which the page counts down (heldWaits.js).
 
 /** @type {{ loiter: (hours: number) => Promise<any> } | null} the home's session */

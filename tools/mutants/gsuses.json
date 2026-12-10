@@ -1373,19 +1373,19 @@
     ]
   },
   {
-    "name": "GSUSES-rec-unsealed-names",
+    "name": "GSUSES-rec-keyless-door",
     "file": "server/src/characterHome.js",
-    "old": "  const seat = sealed ? { seat: sealed.n, at: sealed.at } : {};",
-    "new": "  const seat = sealed ? { seat: sealed.n, at: sealed.at } : seatNonceOk(m.seat) ? { seat: m.seat, at: m.at } : {};",
+    "old": "  if (!key) return json({ error: 'no such room' }, 404);\n",
+    "new": "",
     "tests": [
       "test/server/charhome_record.test.js"
     ]
   },
   {
-    "name": "GSUSES-rec-sealed-wants-token",
+    "name": "GSUSES-rec-token-reads",
     "file": "server/src/characterHome.js",
-    "old": "  const claims = sealed ? { rc: 1, s: sealed.s, ci: sealed.ci } : await tokenClaimsOf(env, m.tok, now);",
-    "new": "  const claims = await tokenClaimsOf(env, m.tok, now);",
+    "old": "  const sealed = await openGsRec(key, m, request.headers.get(GS_REC_SIG_HEADER), Date.now());",
+    "new": "  const sealed = (await openGsRec(key, m, request.headers.get(GS_REC_SIG_HEADER), Date.now())) ?? (typeof m.tok === 'string' && typeof m.ci === 'string' ? { ci: m.ci, s: m.s, n: m.seat, at: m.at } : null);",
     "tests": [
       "test/server/charhome_record.test.js"
     ]
@@ -1402,7 +1402,7 @@
   {
     "name": "GSUSES-rec-unsealed-sent",
     "file": "game-server/src/character.js",
-    "old": "        headers: { 'content-type': 'application/json', ...(sig ? { [GS_REC_SIG_HEADER]: sig } : {}) },",
+    "old": "        headers: { 'content-type': 'application/json', [GS_REC_SIG_HEADER]: sig },",
     "new": "        headers: { 'content-type': 'application/json' },",
     "tests": [
       "test/server/charhome_record.test.js"
@@ -2784,8 +2784,8 @@
   {
     "name": "GSUSES-source-reread-forgets-kept",
     "file": "game-server/src/character.js",
-    "old": "    homeUrl && passKey ? fromHome(null, ci, records.get(ci) ?? null, nonce, account) : Promise.resolve(null);",
-    "new": "    homeUrl && passKey ? fromHome(null, ci, null, nonce, account) : Promise.resolve(null);",
+    "old": "    homeUrl && passKey ? fromHome(ci, records.get(ci) ?? null, nonce, account) : Promise.resolve(null);",
+    "new": "    homeUrl && passKey ? fromHome(ci, null, nonce, account) : Promise.resolve(null);",
     "tests": [
       "test/server/charhome_record.test.js"
     ]

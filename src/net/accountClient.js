@@ -699,9 +699,9 @@ const REFUSAL_WORDS = {
   'market-piece-gone': () => t('account.refusal.marketPieceGone', 'That crafted piece is not loose in your pack or your home. Nothing was traded.'),   // INT19
   'market-piece-route': () => t('account.refusal.marketPieceRoute', 'That piece\'s maker\'s record is yours: list it as a crafted piece.'),
   'market-goods-gold': () => t('account.refusal.marketGoodsGold', 'A piece from your pack sells only for gold.'),
-  // WRIT-WALL (FIELD BUGS 2026-10-13e): it sent the reader to withdraw it - and withdrawn it stays gold's, which no writ,
-  // station or guild Stores takes from the pack either (bagLaw.js carriedUsable, carriedWorkable)
-  'stores-gold': () => t('account.refusal.storesGold', 'What you bought with gold is not used there, in your Stores or out of them: it goes to your pack or back on the market for gold.'),
+  // WRIT-WALL: withdrawn, a gold buy stays gold's, which no writ or guild Stores takes from the pack either (bagLaw.js
+  // carriedUsable); a station takes it
+  'stores-gold': () => t('account.refusal.storesGold', 'What you bought with gold can\'t fill a writ or go to a guild\'s Stores. Use it at a station, or sell it again for gold.'),
   // PROF5b: the auctions
   'auction-not-masterwork': () => t('account.refusal.auctionNotMasterwork', 'Only a Masterwork is sold at auction. List it at a price instead.'),
   'auction-low': () => t('account.refusal.auctionLow', 'Another bid came first. The next bid is higher now.'),
@@ -1526,7 +1526,7 @@ export const modDismiss = (io, who) => call(io, '/v1/mod/dismiss', { ...who });
  *  holds - this side does not get to say what goes in it, which is the
  *  whole point of the seam. A service with no signing pair answers
  *  `no-signing-key` rather than minting something the relay refuses. */
-export const mintIdentity = (io, character = null) => call(io, '/v1/auth/token', character ? { character, guild: true } : {});   // RENOWN1: naming the character brought online signs its Renown in; AUDIT MERGE-PLUS A6: and this build knows the guild's channel, so it asks for the guild
+export const mintIdentity = (io, character = null) => call(io, '/v1/auth/token', { ...(character ? { character, guild: true } : {}), aud: 'room' });   // RENOWN1: naming the character brought online signs its Renown in; AUDIT MERGE-PLUS A6: and this build knows the guild's channel, so it asks for the guild
 
 // ── THE SESSION ON THIS DEVICE ──────────────────────────────────────
 
@@ -1659,6 +1659,12 @@ export const TOKEN_REUSE_MS = 60_000;
  *  is left for the hello. Each retry of a room that needs a token was another mint into the overload. The cost: a
  *  room opened on it reads level, title, guild and a mute or freeze laid since the mint up to four minutes late, not one. */
 export const TOKEN_STRETCH_MS = 240_000;
+/** The room the game server's socket asks the minter for (scenes/gsShadowHost.js). It is handed the game server's own
+ *  token, which the mint answers beside the relay rooms' one (server-account/src/mintAudience.js), so neither opens the
+ *  other's door. A service that answers none hands it the rooms' token. */
+export const GS_TOKEN_ROOM = 'gs';
+/** The token a held mint hands `room`: the game server's to its room, else the relay rooms'. @param {{ token: string, gs?: string|null }} held @param {string|null} room */
+const tokenFor = (held, room) => (room === GS_TOKEN_ROOM && held.gs ? held.gs : held.token);
 
 /** STORM-SHED (2026-10-06 evening, the account service overloaded a second time - "D1 DB is overloaded"; decorations
  *  missing): A FAILED MINT HOLDS THE PAGE'S NEXT ONE OFF. A room whose hello the relay refused for want of a token asks
@@ -1785,9 +1791,9 @@ export function accountTokenMinter({ fetch, storage, onIssued = null, character 
   const onPrivate = privateRunMinter();   // a private run signs in at its host (net/privateServer.js), never here
   if (onPrivate) return Object.assign(onPrivate, { lastWhy: null, opened() {}, unopened() {}, coolMs: () => 0, ahead: () => false, forget() {}, holds: () => false });
   armDiscordAgainPrompt();   // a minter is made in play: from here a stale Discord word opens the sign-in card over the game
-  /** @type {{ token: string, secret: string, character: string|null, at: number, sent: number, rooms: Set<string> } | null} */
+  /** @type {{ token: string, gs: string|null, secret: string, character: string|null, at: number, sent: number, rooms: Set<string> } | null} */
   let held = null;
-  /** @type {Promise<string|null> | null} */
+  /** @type {Promise<{ token: string, gs: string|null } | null> | null} */
   let minting = null;
   /** STAFF-HIDE-TOGGLE: how many times `forget` let go - a mint that flew across one is handed to its own asker and held
    *  for no other room (its token was signed before the word that made the forget). */
@@ -1802,7 +1808,7 @@ export function accountTokenMinter({ fetch, storage, onIssued = null, character 
   const reuse = (/** @type {string|null} */ room, /** @type {string} */ secret, /** @type {string|null} */ named) => {
     if (!held || room == null || held.rooms.has(room) || held.secret !== secret || held.character !== named) return null;
     if (!lives(now(), secret)) return null;
-    return held.token;
+    return tokenFor(held, room);
   };
   /** The character the next mint names (RENOWN1) - read at each ask; a seam that throws costs the level, never the hello. */
   const namedNow = () => {
@@ -1815,9 +1821,9 @@ export function accountTokenMinter({ fetch, storage, onIssued = null, character 
   const start = (/** @type {any} */ session, /** @type {string|null} */ named) => {
     const era = forgets;
     const sent = now();   // TOKEN-STRETCH: the stretch is counted from here - the service signs the token after it
-    const p = mintFresh(session, named).then((token) => {
-      if (token) {
-        if (era === forgets) held = { token, secret: session.secret, character: named, at: now(), sent, rooms: new Set() };   // STORM-SHED: opened by a hello (`opened`), never by the mint
+    const p = mintFresh(session, named).then((pair) => {
+      if (pair) {
+        if (era === forgets) held = { token: pair.token, gs: pair.gs, secret: session.secret, character: named, at: now(), sent, rooms: new Set() };   // STORM-SHED: opened by a hello (`opened`), never by the mint
         cool = { secret: null, fails: 0, until: -Infinity, why: null };
       } else if (minter.lastWhy === 'queue') {
         // AUDIT SCALE II L4a: the line's own wait, its failures in a row left where they stood
@@ -1829,7 +1835,7 @@ export function accountTokenMinter({ fetch, storage, onIssued = null, character 
         const fails = cool.secret === session.secret ? cool.fails + 1 : 1;
         cool = { secret: session.secret, fails, until: now() + jittered(Math.min(MINT_COOL_MAX_MS, MINT_COOL_MS * 2 ** (fails - 1)), rand), why: minter.lastWhy };
       }
-      return token;
+      return pair;
     });
     minting = p;
     const done = () => { if (minting === p) minting = null; };
@@ -1850,20 +1856,21 @@ export function accountTokenMinter({ fetch, storage, onIssued = null, character 
     }
     // STORM-SHED: a failure's hold, while it runs, answers every room at once with its word - nothing on the wire
     if (cool.secret === session.secret && now() < cool.until) { minter.lastWhy = cool.why; return null; }
-    return start(session, named);
+    const pair = await start(session, named);
+    return pair ? tokenFor(pair, room) : null;
   }, {
     lastWhy: /** @type {string|null} */ (null),
     /** STORM-SHED: a hello carried `token` into `room` (net/online.js) - the relay spends it there, so that room is minted
      *  afresh from now on. Until a hello carries it, the room may be handed it again: a token that came after the
      *  session's wait opened nothing, and marking it spent at the mint made that room's every retry mint again. */
     opened: (/** @type {string|null} */ room, /** @type {string} */ token) => {
-      if (held && room != null && held.token === token) held.rooms.add(room);
+      if (held && room != null && (held.token === token || held.gs === token)) held.rooms.add(room);
     },
     /** SCALE5a: the relay refused the hello that carried `token` into `room` before reading it (wire.js
      *  BUSY_TOKEN_UNREAD) - unspent there, so the room may be handed it again. Only the token this minter holds: an
      *  older one is past its reuse already. */
     unopened: (/** @type {string|null} */ room, /** @type {string} */ token) => {
-      if (held && room != null && held.token === token) held.rooms.delete(room);
+      if (held && room != null && (held.token === token || held.gs === token)) held.rooms.delete(room);
     },
     /** STORM-SHED: how long this sign-in's next mint is still held off, ms (0 for none). */
     coolMs: () => {
@@ -1903,7 +1910,8 @@ export function accountTokenMinter({ fetch, storage, onIssued = null, character 
 
   /** AUDIT SCALE II L4a: the wait the sign-in line told the last mint it held back. */
   let lineWait = /** @type {unknown} */ (null);
-  /** One mint on the wire - the identity adopted, or null with `lastWhy` said. */
+  /** One mint on the wire - the identity adopted and its tokens (`gs` the game server's, null when the service answered
+   *  none), or null with `lastWhy` said. */
   async function mintFresh(/** @type {any} */ session, /** @type {string|null} */ named) {
     const answer = await mintIdentity({ fetch, base: serviceBase(storage), secret: session.secret }, named);
     lineWait = answer.ok ? null : /** @type {any} */ (answer).wait;
@@ -1951,7 +1959,7 @@ export function accountTokenMinter({ fetch, storage, onIssued = null, character 
         try { onIssued?.(who); } catch { /* the token still goes */ }
       }
       minter.lastWhy = token ? null : 'refused';
-      return token;
+      return token ? { token, gs: typeof answer.data?.gsToken === 'string' ? answer.data.gsToken : null } : null;
     }
     // A SECRET THE SERVICE HAS STOPPED HONOURING IS NOT A SESSION, and
     // `forgetSession`'s own note says why keeping one is worse than

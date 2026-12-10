@@ -20,8 +20,8 @@
   {
     "name": "QA3-STORY-rung-running",
     "file": "src/systems/quest/machine.js",
-    "old": "    if (live(name)) return 'running';\n    if (!this.storyEnded.has(name)) return 'gone';",
-    "new": "    if (!this.storyEnded.has(name)) return 'gone';",
+    "old": "    if (this.storyStepStands(name)) return 'running';\n    if (rivalStanding(this, name))",
+    "new": "    if (rivalStanding(this, name))",
     "tests": [
       "test/systems/quest/questaudit3.test.js"
     ]
@@ -29,8 +29,8 @@
   {
     "name": "QA3-STORY-rung-gone",
     "file": "src/systems/quest/machine.js",
-    "old": "    if (!this.storyEnded.has(name)) return 'gone';\n    const shapes = new Map();",
-    "new": "    const shapes = new Map();",
+    "old": "    if (!this.storyEnded.has(name)) return 'gone';\n    return this.storyMovedPast(name);",
+    "new": "    return this.storyMovedPast(name);",
     "tests": [
       "test/systems/quest/questaudit3.test.js"
     ]
@@ -38,8 +38,8 @@
   {
     "name": "QA3-STORY-rung-carried",
     "file": "src/systems/quest/machine.js",
-    "old": "    if (next.length ? next.some((n) => began(n)) : own.sets.some((id) => this.globalVars.get(id))) return 'carried';\n    if (own.replays.some((id) => this.globalVars.get(id))) return 'carried';",
-    "new": "    if (own.replays.some((id) => this.globalVars.get(id))) return 'carried';",
+    "old": "    if (next.length ? next.some((stepName) => began(stepName)) : setsAGlobal) return 'carried';\n    if (own.replays",
+    "new": "    if (own.replays",
     "tests": [
       "test/systems/quest/questaudit3.test.js",
       "test/systems/quest/auditqa3_story.test.js"
@@ -48,8 +48,8 @@
   {
     "name": "QA3-STORY-rung-needless",
     "file": "src/systems/quest/machine.js",
-    "old": "    if (!needs(name)) return 'needless';\n    const began = (n, seen = new Set()) => {",
-    "new": "    const began = (n, seen = new Set()) => {",
+    "old": "    if (!needs(name)) return 'needless';\n    const began = (stepName, seen = new Set()) => {",
+    "new": "    const began = (stepName, seen = new Set()) => {",
     "tests": [
       "test/systems/quest/questaudit3.test.js",
       "test/systems/quest/auditqa3_story.test.js"

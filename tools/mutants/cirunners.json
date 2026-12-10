@@ -1,112 +1,92 @@
 [
   {
-    "name": "CI-RUNNERS-pull-request-on-deploy-runner",
-    "file": ".github/workflows/ste-notes.yml",
-    "old": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
-    "new": "    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}\n",
+    "name": "CI-RUNNERS-secret-outside-environment",
+    "file": ".github/workflows/deploy.yml",
+    "old": "    environment: production\n    timeout-minutes: 360\n",
+    "new": "    timeout-minutes: 360\n",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "a pull request's own script run on a deploy runner"
+    "why": "live's deploy key read from a repository secret, which a workflow on any branch can read"
   },
   {
-    "name": "CI-RUNNERS-release-linux-leg-on-check-runner",
+    "name": "CI-RUNNERS-anyone-runs-an-operation",
+    "file": ".github/workflows/guild-grant.yml",
+    "old": "    if: github.triggering_actor == github.repository_owner\n",
+    "new": "",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "any collaborator minting a guild's gold on live"
+  },
+  {
+    "name": "CI-RUNNERS-checks-on-a-runner-variable",
+    "file": ".github/workflows/verify.yml",
+    "old": "  static:\n    name: lint and types\n    runs-on: ubuntu-latest\n",
+    "new": "  static:\n    name: lint and types\n    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "a pull request's checks sent to whatever runner a repository variable names"
+  },
+  {
+    "name": "CI-RUNNERS-deploy-on-a-self-hosted-runner",
+    "file": ".github/workflows/deploy.yml",
+    "old": "  main:\n    if: github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner\n    runs-on: ubuntu-latest\n",
+    "new": "  main:\n    if: github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner\n    runs-on: [self-hosted, dfo-deploy]\n",
+    "tests": [
+      "test/tooling/cirunners.test.js"
+    ],
+    "why": "the deploy on a machine that keeps its files between jobs"
+  },
+  {
+    "name": "CI-RUNNERS-release-linux-on-the-box",
     "file": ".github/workflows/release-desktop.yml",
-    "old": "    runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}\n",
-    "new": "    runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.CI_RUNNER || matrix.os }}\n",
+    "old": "runs-on: ${{ matrix.os }}",
+    "new": "runs-on: ${{ matrix.os == 'ubuntu-latest' && vars.DEPLOY_RUNNER || matrix.os }}",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "the installers players download built where pull requests' code has run"
+    "why": "the Linux installer built on a runner a repository variable names"
   },
   {
-    "name": "CI-RUNNERS-every-process-seen",
-    "file": "infra/ci/ci-box.sh",
-    "old": "    echo \"ProtectProc=invisible\"\n",
-    "new": "",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a check runner reading a deploy's token off its curl command line"
-  },
-  {
-    "name": "CI-RUNNERS-too-few-deploy-runners",
-    "file": "infra/ci/ci-box.sh",
-    "old": "DEPLOY_RUNNER_COUNT=${DEPLOY_RUNNER_COUNT:-6}\n",
-    "new": "DEPLOY_RUNNER_COUNT=${DEPLOY_RUNNER_COUNT:-2}\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "the waiting jobs holding every deploy runner while the job they wait for queues"
-  },
-  {
-    "name": "CI-RUNNERS-any-push-trusted",
-    "file": "test/tooling/cirunners.test.js",
-    "old": "      if (mainOnly || tagsOnly) continue;\n",
-    "new": "      continue;\n",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a push from any branch trusted to run on a deploy runner"
-  },
-  {
-    "name": "CI-RUNNERS-pull-request-head-checked-out",
-    "file": "test/tooling/cirunners.test.js",
-    "old": "      if (/github\\.event\\.pull_request\\.head/.test(withoutComments(text))) return false;\n",
-    "new": "",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a pull_request_target that checks out the pull request trusted to run on a deploy runner"
-  },
-  {
-    "name": "CI-RUNNERS-chromium-package-missing",
-    "file": "infra/ci/ci-box.sh",
-    "old": " libnss3 ",
-    "new": " ",
-    "tests": [
-      "test/tooling/cirunners.test.js"
-    ],
-    "why": "a package Playwright installs for Chromium missing from the CI box, so the intro's probes cannot start the browser"
-  },
-  {
-    "name": "CI-RUNNERS-intro-sudo-on-the-box",
+    "name": "CI-RUNNERS-intro-on-ubuntu-latest",
     "file": ".github/workflows/intro-quality.yml",
-    "old": "npx playwright install ${{ runner.environment == 'github-hosted' && '--with-deps' || '' }} chromium",
-    "new": "npx playwright install --with-deps chromium",
+    "old": "runs-on: ubuntu-24.04",
+    "new": "runs-on: ubuntu-latest",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "the intro's workflow asks for sudo on a check runner, which has none"
+    "why": "the intro on an Ubuntu Playwright has no Chromium for"
   },
   {
-    "name": "CI-RUNNERS-intro-left-on-github",
+    "name": "CI-RUNNERS-intro-without-its-libraries",
     "file": ".github/workflows/intro-quality.yml",
-    "old": "    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-24.04' }}\n",
-    "new": "    runs-on: ubuntu-24.04\n",
+    "old": "npx playwright install --with-deps chromium",
+    "new": "npx playwright install chromium",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "the intro's probes back on GitHub's runners, which the box no longer needs"
+    "why": "Chromium without the system libraries it needs on GitHub's Ubuntu"
   },
   {
-    "name": "CI-RUNNERS-no-gh-on-the-box",
+    "name": "CI-RUNNERS-runner-service-kept",
     "file": "infra/ci/ci-box.sh",
-    "old": "  dpkg -i \"$download_directory/gh.deb\" >/dev/null\n",
-    "new": "",
+    "old": "systemctl disable --now \"$service_name\" >/dev/null 2>&1 || true",
+    "new": "true",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "the release publish job and reuse-verify wait calling a gh the box does not have"
+    "why": "a runner on the box still taking any job a pull request names it for"
   },
   {
-    "name": "CI-RUNNERS-no-node-on-the-box",
+    "name": "CI-RUNNERS-runner-user-kept",
     "file": "infra/ci/ci-box.sh",
-    "old": "for tool in node npm npx; do ln -sfn \"$node_directory/bin/$tool\" \"/usr/local/bin/$tool\"; done\n",
-    "new": "",
+    "old": "    userdel \"$runner_user\"",
+    "new": "    true",
     "tests": [
       "test/tooling/cirunners.test.js"
     ],
-    "why": "the release version job calling a node the box does not have"
+    "why": "a runner's user left on the box"
   }
 ]

@@ -76,7 +76,7 @@
   {
     "name": "AUDIT-INSTALL-R2-B3-checks-answer-granted",
     "file": "app/main.cjs",
-    "old": "  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => !isLauncherPage(wc, requestingOrigin) && permission !== 'deprecated-sync-clipboard-read');\n",
+    "old": "  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => pageMay(wc, permission, requestingOrigin));\n",
     "new": "",
     "tests": ["test/tooling/audit_install2.test.js"],
     "note": "Notification.permission and permissions.query read granted, and an IdleDetector refused by its request starts."
@@ -96,10 +96,10 @@
     "tests": ["test/tooling/audit_install2.test.js"]
   },
   {
-    "name": "AUDIT-INSTALL-R2-B3-the-game-loses-its-defaults",
-    "file": "app/main.cjs",
-    "old": "=> !isLauncherPage(wc, requestingOrigin) && permission !== 'deprecated-sync-clipboard-read');",
-    "new": "=> !isLauncherPage(wc, requestingOrigin) && permission === 'fullscreen');",
+    "name": "AUDIT-INSTALL-R2-B3-the-synchronous-paste-granted",
+    "file": "app/lib/pagePermissions.cjs",
+    "old": "'clipboard-sanitized-write', 'fileSystem']);",
+    "new": "'clipboard-sanitized-write', 'fileSystem', 'deprecated-sync-clipboard-read']);",
     "tests": ["test/tooling/audit_install2.test.js"]
   },
   {
@@ -346,8 +346,8 @@
   {
     "name": "AUDIT-INSTALL-R2-A2-a-later-check-takes-the-download-s-token",
     "file": "app/main.cjs",
-    "old": "    if (r?.downloadPromise && !downloading) {",
-    "new": "    if (r?.downloadPromise) {",
+    "old": "    if (!downloading) {",
+    "new": "    if (true) {",
     "tests": ["test/tooling/audit_install2.test.js", "test/tooling/audit_install.test.js"]
   },
   {
@@ -672,8 +672,8 @@
   {
     "name": "AUDIT-INSTALL-R2-E-37-open-saves-does-nothing-on-a-fresh-install",
     "file": "app/main.cjs",
-    "old": "  const dir = path.join(app.getPath('userData'), 'Saves');\n  fs.mkdirSync(dir, { recursive: true });\n",
-    "new": "  const dir = path.join(app.getPath('userData'), 'Saves');\n",
+    "old": "  const dir = savesPathOf(app.getPath('userData'));\n  fs.mkdirSync(dir, { recursive: true });\n",
+    "new": "  const dir = savesPathOf(app.getPath('userData'));\n",
     "tests": ["test/tooling/audit_install2.test.js", "test/tooling/da10_launcher.test.js", "test/tooling/da8_launcher.test.js", "test/tooling/audit_install.test.js", "test/tooling/da9_arena2detect.test.js"],
     "note": "a new player with no save yet presses Open saves folder and nothing opens"
   },

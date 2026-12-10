@@ -251,8 +251,17 @@ export const playerDamageWithheld = () => { if (_staff.god || staffFrozen()) ret
 /** STAFF1 (net/staffCommands.js): THE STAFF'S OWN TWO SWITCHES - /god (no blow delivered: the veto's door above, so a
  *  caller asking before it spends a blow is told too) and /fly (levitation without the spell: every host's motor-flag
  *  write ORs `staffFly()` beside the Levitate effect). The typer's alone and never saved. /god is said to the
- *  listener below, and so is a /heal: a game server that counts this player's health must know of both. */
-export function setStaffPowers({ god, fly, noclip } = {}) { if (typeof god === 'boolean') _staff.god = god; if (typeof god === 'boolean') staffSaid({ k: 'god', on: god }); if (typeof fly === 'boolean') _staff.fly = fly; if (typeof noclip === 'boolean') _staff.noclip = noclip; }
+ *  listener below as it changes, and so is a /heal: a game server that counts this player's health must know of both.
+ *  @param {{ god?: boolean, fly?: boolean, noclip?: boolean }} [powers] */
+export function setStaffPowers({ god, fly, noclip } = {}) {
+  // a switch set as it stands says nothing: every page that is not staff sets god off at each token it is issued
+  if (typeof god === 'boolean' && god !== _staff.god) {
+    _staff.god = god;
+    staffSaid({ k: 'god', on: god });
+  }
+  if (typeof fly === 'boolean') _staff.fly = fly;
+  if (typeof noclip === 'boolean') _staff.noclip = noclip;
+}
 /** What hears a staff power used: the game server's socket (scenes/gsShadowHost.js), or nothing. */
 let _staffHeard = null;
 export function setStaffListener(fn) { _staffHeard = typeof fn === 'function' ? fn : null; }

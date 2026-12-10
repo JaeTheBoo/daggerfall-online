@@ -121,4 +121,3 @@ export const pvpGuardWithGear = (armour, entity) => armour.map((n) => Math.round
 
 
 export function _resetPvpGearForTests() { _flow = 0; _flowUntil = 0; _struckFoes.clear(); _bedrock = 0; _bedrockUntil = 0; _hexUntil = 0; }
-export function _setPvpGearClockForTests(fn) { _now = typeof fn === 'function' ? fn : () => performance.now() / 1000; }

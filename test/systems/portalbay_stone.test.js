@@ -286,7 +286,7 @@ test('PORTAL-BAY the wiring: the world host constructs the stone\'s host where i
   assert.match(W_SRC, /openPortal: \(item, list\) => \(isPortalBook\(item\) \? portalBook\.open\(\) : openPortalStone\(item, list\)\),/, 'the pack\'s door');   // PIN MOVED (PORTAL-BOOK): a book opens its window
   assert.match(cut(W_SRC, '  async function teleportTo(pick, { zoneFree = false } = {}) {', '\n  }\n'), /if \(\(!zoneFree && wildTeleportRefused\(pick\.pixel\)\) \|\| veilRefused\(pick\.pixel\)\) return false;/);
   assert.match(cut(W_SRC, '  async function recallToAnchor() {', '\n  }\n'), /if \(plan\.kind !== 'same-interior' && \(wildTeleportRefused\(plan\.anchor\?\.pixel \?\? null\) \|\| veilRefused\(plan\.anchor\?\.pixel \?\? null\)\)\) return;/);
-  assert.match(W_SRC, /const fare = await journeyFares\.ask\(pick, opts\);/, 'fast travel: the fare alone, no zone gate before it');
+  assert.match(W_SRC, /const fare = tierTrip\.ok && \(await journeyFares\.ask\(pick, opts\)\);/, 'fast travel: the fare after the fee into Cyrodiil\'s tiers alone, no teleport\'s gate before it');
 });
 
 // ── PORTAL-ANYWHERE (2026-10-26; the owner, asked whether the stone should reach any point past the Bay: "Anywhere on land") ──

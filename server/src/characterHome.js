@@ -6,7 +6,7 @@
 // values of them. An owned copy of the values (ownedFields.js) follows the game server's events (gsEvDoor) and the
 // vault's acts, and is logged against the page's in each group `ownMode` measures. The game server reads a seat's
 // record from the save the home holds (gsRecDoor) before it asks the vault.
-import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S, REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
+import { verifyToken, importPublicKeyB64, MAX_TTL_S, SKEW_S } from '../../src/net/identityToken.js';
 import { RELAY_CFG_TTL_MS, RELAY_INTERNAL_CFG, relayCfgValue } from '../../src/net/relayCfg.js';
 import { SOCIAL_ROOM } from '../../src/net/wire.js';
 import { OWN_GROUPS, ownOf, ownValid, applyOwn, ownShift, ownDiff, ownModesOf, ownEventValid } from '../../src/net/realm/ownedFields.js';
@@ -24,7 +24,7 @@ import {
   slotField,
   SERVER_SKILL_SLOTS,
 } from '../../src/net/realm/saveOwners.js';
-import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind, SEATED_KINDS, SEAT_OF } from '../../src/net/realm/actKinds.js';
+import { ACT_KINDS, BOOT_KIND, ACT_MARK_RE, goldKind, homeKind } from '../../src/net/realm/actKinds.js';
 import { stationAnswer, stationKeptMark, stationKeptVoucher } from './stationActs.js';
 import { stationSeatAnswer } from './homeStationSeat.js';
 import { journeyBackAnswer } from './journeyBack.js';
@@ -52,12 +52,12 @@ import {
   countGold,
 } from '../../src/net/realm/homeChange.js';
 import { VAULT_FALL_PATH, fallTotalsOf } from '../../server-account/src/fallSnap.js';
-import { seatRoomOk, cellSeatOk, seatFor, seatHoldingPixel, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
+import { seatRoomOk, cellSeatOk, seatFor, actSeatOf, SEAT_ROOMS_MAX, SEAT_CELLS_MAX } from './homeSeats.js';
 import { raidRegionOfKey, raidsGiven, clockRaided } from './raidRegard.js';
 import { rollTell } from './homeRoll.js';
 import { askJudge, actFrameOk, ActGate, judgeOn, actArgs } from './homeActs.js';
 import { enchantShareOf } from './homeEnchant.js';
-import { askStock, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
+import { askStock, askStockWhy, unansweredTally, stockAsksOf, stockSeatsOf, soldPiece } from './homeStock.js';
 import { roundsLaid } from './homeRounds.js';
 import { roomsLeft, leftSeatsOf, askLeftRooms } from './homeLeftRooms.js';
 import { arrivalsLaid, servedLaid } from './homeArrivals.js';
@@ -109,6 +109,8 @@ import { heldGroupsOf } from '../../src/net/realm/ownedFields.js';
 import { fleetCarryAsk, fleetCarriedBy } from './homeFleet.js';
 import { theftJudged, pickpocketHeld, theftUses, stolenKept, stolenArrivals, picksUnjudged } from './homeTheft.js';
 import { pocketAsked } from './homePocket.js';
+import { sessionClaimMode, claimsBootNoted, claimsSessionOver, claimsReconnectRefused, claimsCheckpointKept } from './homeClaimSession.js';
+import { skillPaceChecked } from './homeSkillPace.js';
 import { lawOf, lawKind, lawCaught, lawEventsKept, lawSeated, lawJourneyed, lawKept, lawDrifted } from './homeLaw.js';
 import { standingDrifted } from '../../src/net/realm/standingReps.js';
 import { lawNow } from './homeLaw.js';
@@ -283,8 +285,8 @@ export { vaultAsk };
 let verifyFor = { raw: '', key: /** @type {any} */ (null) };
 
 /**
- * A token's claims when it verifies with the relay's key at `now`, else null. It is not spent here: a hello spends its
- * own (Character _claims), and a read of the record (gsRecDoor) takes the one the game server's seat joined with.
+ * A home token's claims when it verifies with the relay's key at `now`, else null. It is not spent here: a hello
+ * spends its own (Character _claims).
  * @param {any} env @param {unknown} tok @param {number} now
  */
 async function tokenClaimsOf(env, tok, now) {
@@ -292,7 +294,7 @@ async function tokenClaimsOf(env, tok, now) {
   if (!raw || typeof tok !== 'string') return null;
   if (verifyFor.raw !== raw) verifyFor = { raw, key: await importPublicKeyB64(raw, { subtle: crypto.subtle }).catch(() => null) };
   if (!verifyFor.key) return null;
-  const r = await verifyToken(tok, verifyFor.key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000), maxTtlS: MAX_TTL_S });
+  const r = await verifyToken(tok, verifyFor.key, { subtle: crypto.subtle, nowS: Math.floor(now / 1000), maxTtlS: MAX_TTL_S, aud: 'home' });
   return r.ok ? r.claims : null;
 }
 
@@ -449,30 +451,26 @@ export async function gsEvDoor(request, env) {
 }
 
 /**
- * The relay's door for the game server's read of a seat's record. A read the game server sealed (src/net/gsRecLaw.js)
- * names its character, its account and the seat that reads, at a time held to the relay's clock. Any other read has
- * the player's token as its proof, as at the account service's /v1/gs/seat, and names no seat. Either way it reaches
- * only its character's home, which answers the save it holds (Character _record), or `{ held: false }`, and the game
- * server then reads the vault's.
+ * The relay's door for the game server's read of a seat's record. Only a read the game server sealed under GS_PASS_KEY
+ * (src/net/gsRecLaw.js) is answered: it names its character, its account and the seat that reads, at a time held to
+ * the relay's clock. A player's token opens nothing here, so a token that leaks reads no save. The read reaches only
+ * its character's home, which answers the save it holds (Character _record), or `{ held: false }`, and the game
+ * server then reads the vault's. A relay without the key has no door, as one without homes.
  * @param {Request} request @param {any} env
  */
 export async function gsRecDoor(request, env) {
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
   if (!charHomesOn(env) || !env.CHARACTERS) return json({ error: 'no such room' }, 404);
+  const key = await gsPassKeyOf(env);
+  if (!key) return json({ error: 'no such room' }, 404);
   const raw = await bodyUpTo(request, GS_REC_MAX_BYTES);
   if (!raw) return json({ error: 'body' }, 413);
   const m = parsed(new TextDecoder().decode(raw));
   if (!m || typeof m !== 'object') return json({ error: 'body' }, 400);
-  const now = Date.now();
-  const sig = request.headers.get(GS_REC_SIG_HEADER);
-  const sealed = sig ? await openGsRec(await gsPassKeyOf(env), m, sig, now) : null;
-  const claims = sealed ? { rc: 1, s: sealed.s, ci: sealed.ci } : await tokenClaimsOf(env, m.tok, now);
-  if (!claims) return json({ error: 'token' }, 401);
-  if (claims.rc !== 1 || typeof claims.s !== 'string' || typeof claims.ci !== 'string' || !REALM_CHARACTER_RE.test(claims.ci))
-    return json({ held: false });
+  const sealed = await openGsRec(key, m, request.headers.get(GS_REC_SIG_HEADER), Date.now());
+  if (!sealed) return json({ error: 'seal' }, 401);
   const rev = typeof m.rev === 'string' && GS_REC_REV_RE.test(m.rev) ? m.rev : null;
-  const seat = sealed ? { seat: sealed.n, at: sealed.at } : {};
-  const answer = await askHome(env, claims.ci, { t: 'rec', player: claims.s, rev, ...seat });
+  const answer = await askHome(env, sealed.ci, { t: 'rec', player: sealed.s, rev, seat: sealed.n, at: sealed.at });
   return answer ? json(answer) : json({ error: 'homes' }, 503);
 }
 
@@ -579,6 +577,8 @@ export class Character {
     this.acts = new ActGate();
     /** the gains of the last minute */
     this.gains = new ActGate(GAINS_PER_MINUTE);
+    /** the rolls the stock did not answer, logged a line a minute at most (homeStock.js) */
+    this.stockUnanswered = unansweredTally();
     /** The sales that waited once for their pieces (claimBook.js claimVerdict), by their claim's id. @type {Set<string>} */
     this.saleWaits = new Set();
     /** @type {string | null} the save text as storage last took it: a gain writes no save while this is the save held */
@@ -984,7 +984,7 @@ export class Character {
    * @param {any} h
    */
   async _stamped(h) {
-    if (claimModeNow(this.env) === 'off' || typeof h?.save !== 'string' || h.dead) return;
+    if (sessionClaimMode(this) === 'off' || typeof h?.save !== 'string' || h.dead) return;
     const save = parsed(h.save);
     if (!save || typeof save !== 'object' || Array.isArray(save) || !stampedPieces(save, mintItemId)) return;
     h.save = JSON.stringify(save);
@@ -1030,14 +1030,14 @@ export class Character {
     return this._serial(async () => {
       await this._ready();
       const h = this.held;
-      if (!h?.owned || h.dead || claimModeNow(this.env) === 'off') return { ok: false };
+      if (!h?.owned || h.dead || sessionClaimMode(this) === 'off') return { ok: false };
       // what the home took in on the page's word goes to nobody (handOverLaw.js)
       const gate = handOverModeOf(this.env);
       const banks = gate === 'off' ? 0 : goldTotalOf({ bankAccounts: parsed(h.save)?.bankAccounts });
       const why = gate === 'off' ? null : pileUnproved(h.heldClock, m, this._piecesOf(h).counts, this._goldHeld(h) + banks);
       if (handOverSaid(why, gate, h.id)) return { ok: false };
       // a hand-over stands in a place: the taker's seat, its own home's word, where this character put it down
-      const mode = claimModeNow(this.env);
+      const mode = sessionClaimMode(this);
       const away = handPlaceRefused((heldOf(h.heldClock) ?? newHeld()).hw, m.at);
       if (away) {
         console.log(`gains: ${h.id} ${mode} hand-over: ${away}`);
@@ -1159,7 +1159,7 @@ export class Character {
       const q = Number.isSafeInteger(m.q) ? m.q : null;
       const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'packed', q, ok: false, why });
       if (!h?.owned || !saidHello(ws)) return no('hello');
-      const mode = claimModeNow(this.env);
+      const mode = sessionClaimMode(this);
       if (mode === 'off') return no('off');
       if (!packFrameOk(m)) return no('shape');
       if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
@@ -1580,7 +1580,7 @@ export class Character {
       const q = Number.isSafeInteger(m.q) ? m.q : null;
       const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'stole', q, ok: false, why });
       if (!h?.owned || !saidHello(ws)) return no('hello');
-      if (claimModeNow(this.env) === 'off' || !theftJudged()) return no('off');
+      if (sessionClaimMode(this) === 'off' || !theftJudged()) return no('off');
       if (!theftFrameOk(m)) return no('shape');
       if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
       if (!this.gains.take()) return no('busy');
@@ -1610,7 +1610,7 @@ export class Character {
     const q = Number.isSafeInteger(m.q) ? m.q : null;
     const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'rolled', q, ok: false, why });
     if (!h?.owned || !saidHello(ws)) return no('hello');
-    if (claimModeNow(this.env) === 'off') return no('off');
+    if (sessionClaimMode(this) === 'off') return no('off');
     if (!stockFrameOk(m)) return no('shape');
     if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
     if (!this.gains.take()) return no('busy');
@@ -1619,8 +1619,13 @@ export class Character {
     const seat = seatFor(h.owned.rooms ?? [], m.s.some(searchSource) ? 'any' : 'building');
     if (!seat) return no('seat');
     const lv = this._fieldsOf(h).level;
-    const out = await askStock(this.env, { id: h.id, seat, lv: Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, g: m.g === 'female' ? 'female' : 'male', asks: m.s });
-    if (!Array.isArray(out?.lists)) return no('stock');
+    const { answer: out, why } = await askStockWhy(this.env, { id: h.id, seat, lv: Number.isSafeInteger(lv) && lv >= 1 ? lv : 1, g: m.g === 'female' ? 'female' : 'male', asks: m.s });
+    if (!Array.isArray(out?.lists)) {
+      // the page shows an empty shelf and asks again, so the fault is seen only here
+      const count = this.stockUnanswered.noted(Date.now());
+      if (count) console.log(`stock: ${h.id} roll at ${seat} not answered (${why ?? 'no lists'})${count > 1 ? `, ${count} since the last line` : ''}`);
+      return no('stock');
+    }
     // `os`: what each search came to (a foe, a find, nothing), for the page to act out
     return this._tellOne(ws, { t: 'rolled', q, ok: true, seat, ls: out.lists, ...(Array.isArray(out.outs) ? { os: out.outs } : {}), ...counterTermsHeard(out, stockLawNow(this.env)) });
   }
@@ -1688,7 +1693,7 @@ export class Character {
       const q = Number.isSafeInteger(m.q) ? m.q : null;
       const no = (/** @type {string} */ why) => this._tellOne(ws, { t: 'gained', q, ok: false, why });
       if (!h?.owned || !saidHello(ws)) return no('hello');
-      const mode = claimModeNow(this.env);
+      const mode = sessionClaimMode(this);
       if (mode === 'off') return no('off');
       if (!gainFrameOk(m)) return no('shape');
       if (h.lent || h.dead || h.going || typeof h.save !== 'string') return no('held');
@@ -1846,6 +1851,8 @@ export class Character {
     if (typeof raw !== 'string' || raw.length > HOME_FRAME_MAX) return this._close(ws, HOME_CLOSE.refused, 'frame');
     const m = parsed(raw);
     if (!m || typeof m !== 'object') return;
+    // a session the claims setting moved away from too long ago plays nothing more (homeClaimSession.js)
+    if (await claimsSessionOver(this, ws, m)) return;
     if (m.t === 'lend') return this._lend(ws, m);
     if (m.t === 'acted') return this._acted(ws, m);
     if (m.t === 'do') return this._do(ws, m, raw);
@@ -1854,9 +1861,9 @@ export class Character {
     if (m.t === 'sheet') return this._slice(ws, m);
     if (m.t === 'portal') return this._portal(ws, m);
     if (m.t === 'quest') return this._quest(ws, m);
-    if (m.t === 'spoil') return spoilAsked(this, ws, m, claimModeNow(this.env));
-    if (m.t === 'errand') return errandSent(this, ws, m, claimModeNow(this.env));
-    if (m.t === 'lost') return lostAsked(this, ws, m, claimModeNow(this.env));
+    if (m.t === 'spoil') return spoilAsked(this, ws, m, sessionClaimMode(this));
+    if (m.t === 'errand') return errandSent(this, ws, m, sessionClaimMode(this));
+    if (m.t === 'lost') return lostAsked(this, ws, m, sessionClaimMode(this));
     if (m.t === 'roll') return this._roll(ws, m);
     if (m.t === 'steal') return this._steal(ws, m);
     if (m.t === 'pocket') return pocketAsked(this, ws, m);
@@ -1922,6 +1929,8 @@ export class Character {
     // while the lease is lent the act may not have landed, so a new socket waits for the record to come back
     if (this.held?.lent) return this._close(ws, CLOSE_TRY_AGAIN, 'lent');
     if (this.held?.going) return this._close(ws, CLOSE_TRY_AGAIN, 'leaving');
+    // a hello that names no change applied is a page's boot, which notes the claims mode its session is judged by
+    const booting = !Number.isSafeInteger(m.ca);
     if (!this.held) {
       const out = await this._checkout(m.tok, at.id, claims.s);
       if (out.error) return this._close(ws, CHECKOUT_AGAIN.includes(out.error) ? CLOSE_TRY_AGAIN : HOME_CLOSE.refused, out.error);
@@ -1961,15 +1970,17 @@ export class Character {
       };
       // the load gifts the checked-out save has not had are owed from here (homeGifts.js)
       this.held.heldClock = giftsStamped(this.held.heldClock, booted);
+      if (booting) claimsBootNoted(this);
       // and the estate its line holds for it, which its first save was paid (homeEstate.js)
-      if (claimModeNow(this.env) !== 'off') this.held.heldClock = await estateStamped(this.env, this.held);
+      if (sessionClaimMode(this) !== 'off') this.held.heldClock = await estateStamped(this.env, this.held);
       // the uses heard while no character was held go in before the page reads the save
       const late = await this._takeLate(this.held);
       if (late) this._fold(this.held);
       await this._keep(true);
       await this._keepOwn();
       if (late) await this.state.storage.delete(LATE_KEY);
-    }
+    } else if (booting) claimsBootNoted(this);
+    if (!booting && (await claimsReconnectRefused(this, ws))) return;
     const o = this.held.owned;
     // the save the page plays holds every change told, so what waits is folded first
     if (o) {
@@ -1995,10 +2006,10 @@ export class Character {
     // the page's waits start from the home's, so a night it sleeps before its first checkpoint is one the home takes
     const ready = { t: 'ready', seq: h.seq, svc: h.svc ?? null, summary: h.summary, door: h.door ?? null, tn: o?.tn ?? 0, ...this._told(h) };
     // a page and a bot read how the gain door stands (claimBook.js)
-    if (claimModeNow(this.env) !== 'off') Object.assign(ready, { claims: claimModeNow(this.env) });
+    if (sessionClaimMode(this) !== 'off') Object.assign(ready, { claims: sessionClaimMode(this) });
     // and the seed its quests' items are minted on, with the next roll's number (questBook.js): the book is made
     // ready here, the one time a quest's record is read with the save
-    if (claimModeNow(this.env) !== 'off' && typeof h.save === 'string' && !h.dead) {
+    if (sessionClaimMode(this) !== 'off' && typeof h.save === 'string' && !h.dead) {
       const quests = questsReady(h, parsed(h.save), mintItemId);
       h.heldClock = clockQuested(h.heldClock, quests);
       Object.assign(ready, { qs: { sd: quests.sd, n: quests.n ?? 0 } });
@@ -2050,7 +2061,7 @@ export class Character {
           if (ev.k === 'use') this._pendUses(h, o, ev, u);
           else if (ev.k === 'loot') c += ev.gold;
           // a kill's Tribute, paid as the batch would have paid it where the home holds the rules (homeSpoils.js)
-          else c += spoilsTribute(ev, claimModeNow(this.env));
+          else c += spoilsTribute(ev, sessionClaimMode(this));
         }
         o.n[ev.k] = (o.n[ev.k] ?? 0) + 1;
       }
@@ -2307,7 +2318,7 @@ export class Character {
           if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold) && coinIn(o.pc + c + ev.gold)) c += ev.gold;
           if (ev.k === 'loot' && ev.item == null && coinIn(ev.gold)) looted.push(ev.gold);
           // a kill's Tribute is the server's gold too, paid on the kill where the home holds the rules
-          const tribute = spoilsTribute(ev, claimModeNow(this.env));
+          const tribute = spoilsTribute(ev, sessionClaimMode(this));
           if (coinIn(tribute) && coinIn(o.pc + c + tribute)) [c, tg] = [c + tribute, tg + tribute];
           // a piece the game server granted is one the home knows, before the page asks for it
           if (ev.k === 'loot' && ev.item != null && this._granted(h, ev.item)) pieces += 1;
@@ -2337,16 +2348,16 @@ export class Character {
         h.dirty = true;
         h.due ??= Date.now() + HOME_FLUSH_LATER_MS;
       }
-      if (quested) await questGoldDue(this, h, claimModeNow(this.env));
+      if (quested) await questGoldDue(this, h, sessionClaimMode(this));
       if (quested) await questLawDue(this, h);
       // a crime the game server saw goes in the law book (homeLaw.js)
       if (lawEventsKept(h, fresh)) await this._keep();
       if (wear) this._wornLaid(h, wear.worn);
       if (spends.length) await this._wearSpent(h, spends);
-      spoilKillsTold(this, h, heard, claimModeNow(this.env));
-      if (made.length) await servedPiecesLaid(this, h, made, claimModeNow(this.env));
+      spoilKillsTold(this, h, heard, sessionClaimMode(this));
+      if (made.length) await servedPiecesLaid(this, h, made, sessionClaimMode(this));
       // a foe its character struck down may drop sheet music: the home's roll, laid in the pack (homeSheets.js)
-      if (kills.length) await sheetsServed(this, h, kills.length, claimModeNow(this.env));
+      if (kills.length) await sheetsServed(this, h, kills.length, sessionClaimMode(this));
       o.pc += c;
       metricsLooted(this, c, tg);
       const ch = { ...(Object.keys(u).length ? { u } : {}), ...(c ? { c } : {}) };
@@ -2384,7 +2395,7 @@ export class Character {
    */
   _deathToll(h, o, k, coin) {
     const raised = k === 'raised';
-    const held = claimModeNow(this.env) !== 'off';
+    const held = sessionClaimMode(this) !== 'off';
     const save = parsed(h.save);
     const owed = !held ? 0 : raised ? (coinIn(o.dt) ? o.dt : 0) : deathTollOf(save, heldPurse(save, o.pc + coin, this._paidOut(h)));
     o.dt = raised ? 0 : owed;
@@ -2589,7 +2600,7 @@ export class Character {
     const now = Date.now();
     this._heldFold(h, now, true);
     // the gold the home holds, the coin that waits with it, before the page's save takes its place
-    const mode = claimModeNow(this.env);
+    const mode = sessionClaimMode(this);
     const heldSave = mode === 'off' ? null : parsed(h.save);
     const kept = heldSave ? countGold(heldSave) : null;
     const had = kept ? kept.c + kept.p + (coinIn(h.owned?.pc) ? h.owned.pc : 0) - this._paidOut(h) : 0;
@@ -2641,8 +2652,9 @@ export class Character {
     if (rested) await this._keepOwn();
     // a room is judging this character's steps: its pace is read again off the save that just came
     if (Date.now() - this.pace.wanted < PACE_WANTED_MS) this._paceAsk(h);
-    await estateKeptDue(this, h, claimModeNow(this.env));
+    await estateKeptDue(this, h, sessionClaimMode(this));
     await this._arm();
+    claimsCheckpointKept(this, ws);
   }
 
   /**
@@ -2727,6 +2739,8 @@ export class Character {
     const { p, take } = practiceClaim(spent, paged.practice, t, sheet, { pupil });
     h.heldClock = { ...held, pr: p };
     for (const [s, n] of Object.entries(take)) this._placeUses(h, o, s, n, {});
+    // and the page's other skills measured against paces of their own, where the setting asks (homeSkillPace.js)
+    skillPaceChecked(this, h, paged, pupil);
   }
 
   /**
@@ -2781,24 +2795,16 @@ export class Character {
       const kept = goldKind(m.k) ? this._keptAct(h, m.k, m.a?.i) : null;
       if (kept) return void tell({ t: 'did', n, ...said, i: m.a.i, ...kept, ...(await stationKeptVoucher(this.env, h.id, h.heldClock, m.k, m.a.i)) });
       if (this.acting != null || !this.acts.take()) return no('busy');
-      // an act with a place needs a seat there; until the relay told one, the page asks again
-      const seated = SEATED_KINDS.includes(m.k);
-      if (seated && !h.owned?.rooms?.length) return no('again');
-      const at = !seated ? null : m.k === 'journey' || SEAT_OF[m.k] === 'street' ? seatHoldingPixel(h.owned.rooms, m.a?.o, SEAT_OF[m.k]) : seatFor(h.owned.rooms, SEAT_OF[m.k]);
-      if (seated && !at) return no('seat');
+      // an act with a place needs a seat there (homeSeats.js actSeatOf)
+      const seat = actSeatOf(m.k, h.owned?.rooms ?? [], m.a?.o);
+      if ('why' in seat) return no(seat.why);
+      const at = seat.at;
       // the judge reads every use the home heard
       await this._foldKept(h);
-      // a raise or a session the held clock holds shut is refused before the judge, on time no page can claim
+      // a session the held clock holds shut is refused before the judge, on time no page can claim
       this._heldFold(h);
       const held = heldOf(h.heldClock) ?? newHeld();
-      if (!heldGateOpen(held, m.k)) {
-        // the first raise the clock refuses is owed: the next one kept passes on these uses first
-        if (HELD_GATES[/** @type {keyof typeof HELD_GATES} */ (m.k)] === 'raise' && !held.ro) {
-          h.heldClock = { ...held, ro: this._usesHeld(h).map((v) => Math.max(0, Math.floor(Number(v) || 0))) };
-          await this._keep();
-        }
-        return no('soon');
-      }
+      if (!heldGateOpen(held, m.k)) return no('soon');
       const sky = this._fieldsOf(h).classicMinutes;
       await nearAsked(this.env, h, m);
       const rode = await journeyRode(this.env, h, m);
@@ -2844,7 +2850,7 @@ export class Character {
           r = m.k === 'journeyBack' ? journeyBackAnswer(h.heldClock, h.owned?.rooms ?? [], Date.now()) : await stationAnswer(this.env, h.id, m.k, m.a, parsed(h.save), h.heldClock);
         }
         // a station's fee asked from a seat where no such station stands (homeStationSeat.js)
-        if (homeKind(m.k)) r = stationSeatAnswer(r, m.k, m.a, h.owned?.rooms ?? [], claimModeNow(this.env), h.id);
+        if (homeKind(m.k)) r = stationSeatAnswer(r, m.k, m.a, h.owned?.rooms ?? [], sessionClaimMode(this), h.id);
         if (!r.ok) {
           console.log(`acts: ${h.id} ${m.k} refused: ${r.why}`);
           return tell({ t: 'did', n, ...said, ok: false, why: r.why });
@@ -3045,12 +3051,12 @@ export class Character {
         this.held.heldClock = clockQuested(this.held.heldClock, seated);
         await this._keepLight();
       }
-      if (on) await questGoldDue(this, this.held, claimModeNow(this.env));
+      if (on) await questGoldDue(this, this.held, sessionClaimMode(this));
       if (on) await questLawDue(this, this.held);
       // a delivery handed over before the seat stood by its port is paid at the seat by it (homeSeaJobs.js)
       if (on && seaJobsKept(this, this.held)) void this._serial(() => seaJobsDue(this, this.held, room)).catch((err) => console.warn('sea: the kept delivery failed', err));
       // an estate claim kept for its line's write is paid once it has landed (homeEstate.js)
-      if (on) await estateKeptDue(this, this.held, claimModeNow(this.env));
+      if (on) await estateKeptDue(this, this.held, sessionClaimMode(this));
       return { ok: true };
     });
   }
@@ -3278,7 +3284,7 @@ export class Character {
       const q = Number.isSafeInteger(m.q) ? m.q : null;
       const no = (/** @type {string} */ why, more = {}) => this._tellOne(ws, { t: 'quested', q, ok: false, why, ...more });
       if (!h?.owned || !saidHello(ws)) return no('hello');
-      const mode = claimModeNow(this.env);
+      const mode = sessionClaimMode(this);
       if (mode === 'off') return no('off');
       if (!questFrameOk(m)) return no('shape');
       if (h.dead || h.going || typeof h.save !== 'string') return no('held');

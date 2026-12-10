@@ -16,8 +16,9 @@
 //     game's own in-page picker takes over - the browser path is the
 //     fallback, never a dead end.
 //
-//   - SAVES AS FILES. The preload bridges app/lib/fileStorage.cjs
-//     into the page as daggerShell.storage; the DA1 seam
+//   - SAVES AS FILES. app/lib/fileStorage.cjs, answered from this
+//     process (lib/storageHost.cjs), is the page's daggerShell.storage
+//     through its sandboxed preload; the DA1 seam
 //     (src/systems/appStorage.js) prefers it over localStorage, so
 //     saves land in <userData>/Saves/SAVE<n>/ as SaveData.txt +
 //     SaveInfo.txt + Screenshot.jpg - DFU's own layout - and
@@ -41,6 +42,7 @@ const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, r
 const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
 const { createRealmSite } = require('./lib/realmSite.cjs');
 const { createRealmUpdate } = require('./lib/realmUpdate.cjs');
+const { grants: grantsPermission, gameOrigin } = require('./lib/pagePermissions.cjs');
 
 // A copy packed for a test realm (lib/realm.cjs), or null: the main game. A realm's copy carries no game and asks the
 // release host nothing: its game is the one the realm's host serves, read at every start (lib/realmGame.cjs).
@@ -184,11 +186,13 @@ const CONFIG_FILE = () => path.join(app.getPath('userData'), 'config.json');
 // release that changes the shell itself (or that the channel could not bring); macOS and the portable exe, which
 // have no installer of their own to run, get the game's updates too. Opened before ready, by the one instance only - a
 // second one's sweep would delete a version the first is writing.
-const { GAME_ENTRY, parseManifestFile, routeFor, gameAssetsOf, versionOfTag } = require('./lib/gameChannel.cjs');
+const { GAME_ENTRY, GAME_FILES, sha256, parseManifestFile, routeFor, gameAssetsOf, versionOfTag } = require('./lib/gameChannel.cjs');
 const { openGameStore, loadSeed } = require('./lib/gameStore.cjs');
 const { switchesReadyGame } = require('./lib/readyGameSwitch.cjs');
 const { liveDiscordInvite } = require('./lib/discordInvite.cjs');   // the service's invite, the built-in one if it gives none
 const { turnGpuCache } = require('./lib/gpuCacheTurn.cjs');
+const { savesPathOf } = require('./lib/fileStorage.cjs');
+const { STORAGE_CHANNEL, createGameStorage, answerStorage } = require('./lib/storageHost.cjs');   // the sandboxed page's file store
 const GAME_SEED = path.join(__dirname, 'game-seed.json');
 const GAME_ROOT = () => path.join(app.getPath('userData'), 'Game');
 /** The game store, or null: an unpackaged run, a build cut without a release (it carries no seed), or a store that
@@ -548,7 +552,7 @@ const RELEASES_LATEST_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-r
 const RELEASES_LIST_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases?per_page=20';
 const RELEASES_TAG_API = 'https://api.github.com/repos/JaeTheBoo/dfo-online-releases/releases/tags/';   // + the hosting pin's tag
 const RELEASES_PAGE = 'https://github.com/JaeTheBoo/dfo-online-releases/releases/latest';
-const { isNewerRelease } = require('./lib/updateCheck.cjs');
+const { isNewerRelease, needsNewerMacOS } = require('./lib/updateCheck.cjs');
 const { updateTransport } = require('./lib/autoUpdate.cjs');
 const { UNLOAD_ASK, leaves, restartAsk, reinstallAsk, installFailedAsk, goesAhead } = require('./lib/shellDialogs.cjs');
 const { goneAsk, restarts, hangAsk, restartsHung, createStopCount, goneLine, logWith } = require('./lib/rendererGone.cjs');   // FIELD BUGS 2026-10-21b RENDERER-GONE
@@ -577,7 +581,11 @@ app.on('will-quit', () => gpuGone.flush());
 // GPU-BACKEND: a chosen backend's GPU process gone in its first minute is that backend failing to start
 app.on('child-process-gone', (_e, details) => { if (details?.type === 'GPU') backendGuard.onGpuGone(details); });
 const { RELEASES_URL, latestDownloadUrl, releaseAssetUrl, manualDownloadFile } = require('./lib/downloads.cjs');
-const { assetCheck, swapPlan, swapScript, swapStarterVbs } = require('./lib/selfSwap.cjs');   // UPDATE-SWAP: the Mac app and the portable exe update themselves
+const { swapPlan, swapScript, swapStarterVbs } = require('./lib/selfSwap.cjs');   // UPDATE-SWAP: the Mac app and the portable exe update themselves
+const { createSignedReleases, checkSignedBytes, checkUpdateInfo } = require('./lib/releaseSignature.cjs');
+/** The signed statements of the releases this copy asked about, checked against the keys it ships with. No update is
+ *  downloaded, swapped in or offered until its release's statement vouches for the files it would use. */
+const signedReleases = createSignedReleases({ fetch: gameFetch, keyList: require('./lib/releaseKeys.json').keys });
 const {
   CHECK_TIMEOUT_MS, RECHECK_MS, INSTALL_NOTICE_MS, INSTALL_GIVEUP_MS, DOWNLOAD_STALL_MS, DETECT_DEADLINE_MS, JUDGE_DEADLINE_MS, PICK_DEADLINE_MS,
   initialState, reduce, nextStep, viewOf, newsFrom, cachedNews, notArena2Detail, installAttemptFor, directPlay, PLAY_SWITCH,
@@ -609,23 +617,24 @@ let updateReady = null;    // { version, told }
 let manualUpdate = null;   // { version, download, told: false | 'launcher' | 'game' }
 
 /** electron-updater, configured once and lazily - a copy on the notice
- *  transport never loads it. Downloads on its own, installs on quit,
- *  never a prerelease or a downgrade, no log file of its own. Its events
- *  go to whoever is listening (onUpdaterEvent): the launcher while it is
- *  open, the game after; an error is silence either way (the manual
- *  check reports its own). */
+ *  transport never loads it. Downloads only what askUpdater has checked
+ *  against the release's signed statement, installs on quit, never a
+ *  prerelease or a downgrade, no log file of its own. Its events go to
+ *  whoever is listening (onUpdaterEvent): the launcher while it is open,
+ *  the game after; an error is silence either way (the manual check
+ *  reports its own). An update is announced by askUpdater once it is
+ *  vouched for, never by electron-updater's own event. */
 let _autoUpdater = null;
 function autoUpdater() {
   if (_autoUpdater) return _autoUpdater;
   const { autoUpdater: au } = require('electron-updater');
-  au.autoDownload = true;
+  au.autoDownload = false;
   au.autoInstallOnAppQuit = true;
   au.allowPrerelease = false;
   au.allowDowngrade = false;
   au.logger = null;
   au.on('error', () => onUpdaterEvent('error'));
   au.on('update-not-available', () => onUpdaterEvent('none'));
-  au.on('update-available', (info) => onUpdaterEvent('available', info));
   au.on('download-progress', (p) => onUpdaterEvent('progress', p));
   au.on('update-downloaded', (info) => onUpdaterEvent('downloaded', info));
   _autoUpdater = au;
@@ -702,21 +711,29 @@ function stopStallWatch() { clearTimeout(stallTimer); stallTimer = null; }
 let downloading = null;
 
 /** Ask electron-updater. Resolves to the check's result, or null when it
- *  declined to check at all; rejects when the CHECK failed. A check that
- *  starts a download keeps its token (the stall watch's) and hears the
- *  download's own end: a download that breaks off (the connection, a
- *  checksum, a full disk) frees Play (L2-1), and never as an unhandled
- *  rejection. */
+ *  declined to check at all; rejects when the CHECK failed, or when the
+ *  release's signed statement does not vouch for every file latest.yml
+ *  names - nothing is downloaded then. electron-updater holds a download
+ *  to latest.yml's sha512, so checking those against the statement first
+ *  covers the bytes it installs. A check that starts a download keeps its
+ *  token (the stall watch's) and hears the download's own end: a download
+ *  that breaks off frees Play, and never as an unhandled rejection. */
 function askUpdater() {
-  return autoUpdater().checkForUpdates().then((r) => {
-    if (r?.downloadPromise && !downloading) {
+  const au = autoUpdater();
+  return au.checkForUpdates().then(async (r) => {
+    if (!r?.isUpdateAvailable) return r ?? null;
+    checkUpdateInfo(await signedReleases.statementOf(`app-v${r.updateInfo?.version}`), r.updateInfo);
+    onUpdaterEvent('available', r.updateInfo);
+    // electron-updater hands back the download already running, if one is: its token stays the one that started it
+    const downloadPromise = au.downloadUpdate(r.cancellationToken);
+    if (!downloading) {
       const d = { token: r.cancellationToken };
       downloading = d;
-      r.downloadPromise
+      downloadPromise
         .then(() => {}, () => { if (downloading === d) { stopStallWatch(); launcherDispatch({ type: 'download-failed' }); } })
         .finally(() => { if (downloading === d) downloading = null; });
-    } else r?.downloadPromise?.catch(() => {});
-    return r ?? null;
+    } else downloadPromise.catch(() => {});
+    return { ...r, downloadPromise };
   });
 }
 
@@ -898,7 +915,8 @@ function swapPlanHere(file) {
   return swapPlan({ platform: process.platform, packaged: app.isPackaged, portableFile: process.env.PORTABLE_EXECUTABLE_FILE, execPath: process.execPath, file, writable });
 }
 
-/** `url` to `dest`, held to `check` (size, and sha256 where listed) - or a throw, and nothing left behind. */
+/** `url` to `dest`, held to `check` (the size and sha256 the release's signed statement lists) - or a throw, and
+ *  nothing left behind. */
 async function downloadChecked(url, dest, check) {
   const { createHash } = require('node:crypto');
   const { Readable, Transform } = require('node:stream');
@@ -911,7 +929,7 @@ async function downloadChecked(url, dest, check) {
   try {
     await pipeline(Readable.fromWeb(res.body), count, fs.createWriteStream(dest));
     if (size !== check.size) throw new Error(`${size} bytes, the release lists ${check.size}`);
-    if (check.sha256 && hash.digest('hex') !== check.sha256) throw new Error('its sha256 is not the release\'s');
+    if (hash.digest('hex') !== check.sha256) throw new Error('its sha256 is not the one the release signs');
   } catch (err) { fs.rmSync(dest, { force: true }); throw err; }
 }
 
@@ -931,18 +949,20 @@ async function stageMacApp(dmg, plan) {
 }
 
 /** A newer release on the notice transport: this copy's own file, downloaded and staged, then told to the game as an
- *  update it can restart onto (manual: false) - or, where it cannot swap or the download fails, the HUD line as before. */
-function startSwap(version, latest) {
+ *  update it can restart onto (manual: false) - or, where it cannot swap, the release's signed `statement` does not
+ *  list the file, or the download fails, the HUD line as before. */
+function startSwap(version, latest, statement) {
   if (swapJob || swapFailedOn.has(version) || (updateReady?.swap && updateReady.version === version)) return;
   const plan = swapPlanHere(latest.file);
-  if (!plan.kind || !latest.asset || !latest.download) return;
+  const signed = latest.assetName ? statement.files.get(latest.assetName) : null;
+  if (!plan.kind || !signed || !latest.download) return;
   if (plan.kind === 'portable' && swapLeftover) return;
   swapJob = { version };
   if (updateReady?.swap) { updateReady = null; buildMenu(); }   // an older staged copy is written over: it is not swapped in half-written
   const dest = path.join(SWAP_DIR(), plan.kind === 'mac' ? 'update.dmg' : 'update.exe');
   (async () => {
     fs.mkdirSync(SWAP_DIR(), { recursive: true });
-    await downloadChecked(latest.download, plan.kind === 'portable' ? plan.staged : dest, latest.asset);
+    await downloadChecked(latest.download, plan.kind === 'portable' ? plan.staged : dest, signed);
     if (plan.kind === 'mac') { try { await stageMacApp(dest, plan); } finally { fs.rmSync(dest, { force: true }); } }
   })().then(() => {
     swapJob = null;
@@ -990,13 +1010,20 @@ function tellBox(opts) {
   return parent ? dialog.showMessageBox(parent, opts) : dialog.showMessageBox(opts);
 }
 
+/** The loud checks' answer when a newer release's signed statement does not vouch for it: nothing was downloaded. */
+const unverifiedBox = () => ({
+  type: 'warning',
+  message: 'Could not verify the update',
+  detail: `Its signature did not check out, so nothing was downloaded. You keep v${app.getVersion()}.`,
+});
+
 /** The manual check on the updater transport: starts the download if a
  *  newer release exists and says so out loud - DA6's three dialogs, the
  *  first reworded because the player has nothing to click. */
 async function checkForUpdatesViaUpdater() {
   let result;
-  try { result = await askUpdater(); } catch {
-    tellBox({
+  try { result = await askUpdater(); } catch (err) {
+    tellBox(err?.name === 'ReleaseSignatureError' ? unverifiedBox() : {
       type: 'warning',
       message: 'Could not check for updates',
       detail: `GitHub was unreachable. The releases page is ${RELEASES_PAGE}.`,
@@ -1051,24 +1078,44 @@ async function fetchLatestRelease() {
     const listed = file ? releaseAssetUrl(json, file) : null;
     if (tag && listed) listedDownload = listed;
     // DA13: and the release's game - its manifest and pack, as the release lists them (null on a release with none)
-    // UPDATE-SWAP: and this copy's own file's size and sha256, which a swap's download must match (null where it is not listed)
-    const asset = listed ? assetCheck(json.assets.find((a) => a?.browser_download_url === listed)) : null;
-    return tag ? { tag, url, download: file ? listed ?? latestDownloadUrl(file) : url, game: gameAssetsOf(json), asset, file } : null;
+    // and this copy's own file's name there, by which the release's signed statement lists what a swap must download
+    const assetName = listed ? json.assets.find((a) => a?.browser_download_url === listed)?.name ?? null : null;
+    return tag ? { tag, url, download: file ? listed ?? latestDownloadUrl(file) : url, game: gameAssetsOf(json), assetName, file } : null;
   } catch { return null; }
 }
 
+/** Whether this copy runs on a Mac older than a release's app opens on. Such a release is never offered here, as a
+ *  swap or a download: an app that cannot open must never replace one that can. The game's own channel does not
+ *  carry it either, since it changes the app (gameChannel.cjs routeFor), so this copy stays on the version it has. */
+const needsNewerMacHere = (statement) => process.platform === 'darwin' && needsNewerMacOS(process.getSystemVersion(), statement.minimumMacOS);
+/** The releases already logged as needing a newer Mac, so a recheck does not log one again. */
+const newerMacLogged = new Set();
+
 /** The notice transport's check: a newer release is remembered (the menu's
- *  Download door) and answered; null when GitHub did not. */
+ *  Download door) and answered; null when GitHub did not, or when the
+ *  release's signed statement does not check out - an unsigned release is
+ *  never offered, not even as a download for the player to run. A release
+ *  this Mac is too old for answers as no update. */
 async function noticeCheck() {
   const latest = await fetchLatestRelease();
   if (!latest) return null;
   if (!isNewerRelease(app.getVersion(), latest.tag)) return { newer: false };
+  const statement = await signedReleases.statementOf(latest.tag).catch((err) => {
+    console.warn(`[update] ${latest.tag} is not offered:`, err?.message ?? err);
+    return null;
+  });
+  if (!statement) return null;
+  if (needsNewerMacHere(statement)) {
+    if (!newerMacLogged.has(latest.tag)) console.warn(`[update] ${latest.tag} needs macOS ${statement.minimumMacOS} or later, and this Mac has ${process.getSystemVersion()} - it is not offered`);
+    newerMacLogged.add(latest.tag);
+    return { newer: false };
+  }
   const version = latest.tag.replace(/^app-v/, '');
   const fresh = manualUpdate?.version !== version;
   if (fresh) manualUpdate = { version, download: latest.download, told: false };
   else manualUpdate.download = latest.download;
   if (fresh) buildMenu();
-  startSwap(version, latest);
+  startSwap(version, latest, statement);
   return { newer: true, fresh, version, download: latest.download };
 }
 
@@ -1102,6 +1149,23 @@ async function checkForUpdates() {
       type: 'info',
       message: `You're up to date`,
       detail: `Daggerfall Online v${app.getVersion()} is the latest release.`,
+    });
+    return;
+  }
+  let statement;
+  try { statement = await signedReleases.statementOf(latest.tag); } catch (err) {
+    tellBox(err?.name === 'ReleaseSignatureError' ? unverifiedBox() : {
+      type: 'warning',
+      message: 'Could not check for updates',
+      detail: `GitHub was unreachable. The releases page is ${RELEASES_PAGE}.`,
+    });
+    return;
+  }
+  if (needsNewerMacHere(statement)) {
+    tellBox({
+      type: 'info',
+      message: `${latest.tag.replace(/^app-v/, 'Version ')} needs macOS ${statement.minimumMacOS} or later`,
+      detail: `This Mac has macOS ${process.getSystemVersion()}, so this copy of the game stays on the version it has now. To get new versions, update macOS.`,
     });
     return;
   }
@@ -1188,9 +1252,13 @@ async function askGame() {
     if (gameStore.hasFailed(version)) return 'installer';
     gameJob = { version };
     if (!latest.game) throw new Error('the release carries no game');
+    const statement = await signedReleases.statementOf(latest.tag);
     const res = await gameFetch(latest.game.manifest, { headers: { 'User-Agent': 'daggerfall-js-app' }, signal: AbortSignal.timeout(30000) });
     if (!res.ok) throw new Error(`its manifest answered HTTP ${res.status}`);
-    const manifest = parseManifestFile(Buffer.from(await res.arrayBuffer()), { version });
+    // the manifest names every file's sha256, so the manifest the statement signs vouches for each file fetched
+    const manifestBytes = Buffer.from(await res.arrayBuffer());
+    checkSignedBytes(statement, GAME_FILES.manifest, manifestBytes);
+    const manifest = parseManifestFile(manifestBytes, { version });
     if (manifest.pack.size !== latest.game.packSize) throw new Error('the release\'s pack is not the one its manifest names');
     const { route, why } = routeFor({ seed: gameStore.seed, manifest, failed: gameStore.failed() });
     if (route !== 'game') {
@@ -1383,7 +1451,7 @@ async function clearIngestIfPending(wc) {
 
 /** File > Open Saves Folder, and the launcher's Saves door (DA10). */
 function openSavesFolder() {
-  const dir = path.join(app.getPath('userData'), 'Saves');
+  const dir = savesPathOf(app.getPath('userData'));
   fs.mkdirSync(dir, { recursive: true });
   shell.openPath(dir);
 }
@@ -1528,10 +1596,9 @@ async function createWindow({ onShown = null } = {}) {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
-      // sandbox off is the recorded tradeoff for the preload doing
-      // its own synchronous file IO; the navigation fences below are
-      // what keep the bridge from ever facing remote content.
-      sandbox: false,
+      // the page's renderer runs in Chromium's sandbox, as a web page's does: the preload reaches the disk only
+      // through this process (lib/storageHost.cjs), and the navigation fences below keep the bridge on the game's pages
+      sandbox: true,
     },
   });
   gameWindow = win;
@@ -2168,7 +2235,7 @@ let hostingStore = null;   // the pinned release's game (lib/hostingPin.cjs), op
 let servingStore = null;   // the store dagger:// serves while a private server runs: the pin's, or null for the app's
 /** The pinned release's game, fetched once into its own folder - or null when nothing is pinned or the app plays it. */
 async function hostingGame() {
-  const { HOSTING_PIN } = require('./lib/hostingPin.cjs');
+  const { HOSTING_PIN, HOSTING_MANIFEST_SHA256 } = require('./lib/hostingPin.cjs');
   if (!HOSTING_PIN || !gameStore) return null;
   const version = versionOfTag(HOSTING_PIN);
   if (gameStore.version() === version) return null;
@@ -2180,7 +2247,9 @@ async function hostingGame() {
   if (!game) throw new Error(`the hosting version (${HOSTING_PIN}) could not be found`);
   const res = await gameFetch(game.manifest, { headers: { 'User-Agent': 'daggerfall-js-app' }, signal: AbortSignal.timeout(30000) });
   if (!res.ok) throw new Error(`the hosting version's manifest answered HTTP ${res.status}`);
-  const manifest = parseManifestFile(Buffer.from(await res.arrayBuffer()), { version });
+  const manifestBytes = Buffer.from(await res.arrayBuffer());
+  if (sha256(manifestBytes) !== HOSTING_MANIFEST_SHA256) throw new Error('the hosting version\'s manifest is not the one this app pins');
+  const manifest = parseManifestFile(manifestBytes, { version });
   await hostingStore.stage(manifest, { fetchRange: (start, end) => fetchPackRange(game.pack, start, end), onProgress: () => {} });
   hostingStore.activate(version);
   return hostingStore;
@@ -2215,18 +2284,22 @@ async function privateAct(action, arg) {
       // the runtime's binary cannot run from inside app.asar: electron-builder unpacks it (asarUnpack), and miniflare is told where
       if (app.isPackaged) process.env.MINIFLARE_WORKERD_PATH ??= require('workerd').default.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
       const { Miniflare, supportedCompatibilityDate } = await import('miniflare');
-      const h = await host.startHost({ dir: path.join(app.getPath('userData'), 'Private server'), relayScript, Miniflare, compatibilityDate: supportedCompatibilityDate });
-      const tell = () => privateTell({ status: 'hosting', port: h.port, max: h.max, players: h.players(), addresses: lanAddresses() });
+      const h = await host.startHost({ dir: path.join(app.getPath('userData'), 'Private server'), relayScript, Miniflare, compatibilityDate: supportedCompatibilityDate, origin: gameOrigin() });
+      const tell = () => privateTell({ status: 'hosting', port: h.port, code: h.code, max: h.max, players: h.players(), addresses: lanAddresses() });
       priv = { url: h.url, stop: h.stop, timer: setInterval(tell, 5000) };
       tell();
     } else {
-      const where = host.parseAddress(arg);
+      const typed = arg && typeof arg === 'object' ? arg : {};
+      const where = host.parseAddress(typed.address);
       if (!where) { privateTell({ status: 'failed', error: 'Type the address your friend gave you, like 192.168.1.20:7777.' }); return; }
+      const code = host.normalJoinCode(typed.code);
+      if (!code) { privateTell({ status: 'failed', error: 'Type the join code your friend gave you, like K7QM-R3XP.' }); return; }
       const address = `${where.host}:${where.port}`;
       privateTell({ status: 'joining', address });
-      const b = await host.startBridge(where);
+      const b = await host.startBridge({ ...where, code, origin: gameOrigin() });
       const info = await host.probe(b.url);
       if (!info) { await b.stop(); privateTell({ status: 'failed', error: `No private server answered at ${address}. Check the address, and that your friend is hosting.` }); return; }
+      if (info.error === 'code') { await b.stop(); privateTell({ status: 'failed', error: 'That join code is not right. Ask your friend for the code their launcher shows.' }); return; }
       if (info.players >= info.max) { await b.stop(); privateTell({ status: 'failed', error: `${address} is full (${info.max} players).` }); return; }
       priv = { url: b.url, stop: b.stop, timer: null };
       privateTell({ status: 'joined', address });
@@ -2241,9 +2314,8 @@ app.on('will-quit', () => { void privateStop(); });
 // the game page asks once, as it boots (app/preload.cjs): the address its online play goes to, or null for the main servers
 ipcMain.on('dagger:private-server', (e) => { e.returnValue = priv ? { url: priv.url } : null; });
 
-// The preload asks for its storage root synchronously at page boot -
-// storage must exist before the first module reads a setting.
-ipcMain.on('dagger:user-data-path', (e) => { e.returnValue = app.getPath('userData'); });
+// The preload asks where the saves are synchronously at page boot, for the page to name them.
+ipcMain.on('dagger:saves-path', (e) => { e.returnValue = savesPathOf(app.getPath('userData')); });
 // FPS-VSYNC (AUDIT 28e): whether this launch lifted Chromium's wait - the page paces its frames by the cap then
 // (src/systems/frameCap.js installFramePacer), since a held frame costs a whole refresh with the wait lifted
 ipcMain.on('dagger:frames-lifted', (e) => { e.returnValue = FRAME_SWITCHES.length > 0; });
@@ -2266,6 +2338,17 @@ ipcMain.on('dagger:relock', (e) => { e.sender.executeJavaScript('globalThis.__da
 // sign-in lets the older one go.
 let gameDiscordBack = null;
 const fromGame = (e) => !!gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents;
+// The game page's file store (lib/storageHost.cjs): its sandboxed preload asks here, synchronously, and only the game's
+// own window is answered. Made at the first request, once the user-data directory is settled.
+let gameStorage = null;
+ipcMain.on(STORAGE_CHANNEL, (e, request) => {
+  if (!fromGame(e)) {
+    e.returnValue = { error: 'the file store answers the game window alone' };
+    return;
+  }
+  gameStorage ??= createGameStorage(app.getPath('userData'));
+  e.returnValue = answerStorage(gameStorage, request);
+});
 ipcMain.handle('dagger:discord-back-open', async (e) => {
   if (!fromGame(e)) return null;
   gameDiscordBack?.close();
@@ -2293,13 +2376,12 @@ app.whenReady().then(() => {
     return;
   }
   protocol.handle('dagger', handleDagger);
-  // L1-2: the launcher is granted nothing it asks for; every other page keeps Electron's default (granted).
-  // AUDIT INSTALL R2-B3: nor anything it merely CHECKS. Chromium asks two questions - the request (a prompt) and the
-  // check (Notification.permission, permissions.query, IdleDetector.start) - and with the request side alone fenced
-  // the launcher read "granted" and ran an IdleDetector it had just been refused. With no check handler Electron
-  // grants every check but the deprecated synchronous paste; every other page keeps exactly that.
-  session.defaultSession.setPermissionRequestHandler((wc, _permission, callback, details) => callback(!isLauncherPage(wc, details?.requestingUrl)));
-  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => !isLauncherPage(wc, requestingOrigin) && permission !== 'deprecated-sync-clipboard-read');
+  // The game page gets the permissions the game uses and nothing more; the launcher and every other page or frame get
+  // nothing. A request (a prompt) and a check (permissions.query, Notification.permission) get the same answer: with
+  // the request side alone fenced, a page reads "granted" for what it was just refused.
+  const pageMay = (wc, permission, address) => !isLauncherPage(wc, address) && grantsPermission(permission, address || wc?.getURL?.());
+  session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => callback(pageMay(wc, permission, details?.requestingUrl)));
+  session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => pageMay(wc, permission, requestingOrigin));
 
   // DA8: the launcher is the first window - the update check (inside DA6's
   // two gates), the first run's files (DA9: found, else chosen; the game's

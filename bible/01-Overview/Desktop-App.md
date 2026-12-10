@@ -13,6 +13,11 @@ installer links; it opens on the launcher, and Play starts the game.
   browser. `app/lib/fileStorage.cjs` keeps localStorage's words over files under userData:
   `Saves/SAVE<n>/SaveData.txt`, `SaveInfo.txt` and `Screenshot.jpg` for a slot, `Prefs/<key>` for the rest. Writes go
   to a temp file, then rename.
+- **The sandbox.** The game window, like the launcher, runs in Chromium's sandbox, so its preload (`app/preload.cjs`)
+  can require `electron` alone. The store runs in the main process (`app/lib/storageHost.cjs`) and answers the game's
+  own window over one synchronous channel. The preload keeps the read cache and the list of keys with the store's
+  timings: a value stands 1 s, the list 2 s, and a fresh list empties the cache. A town reads one key hundreds of
+  times a second, so nearly every read stays in the page. A failed write throws in the page, as localStorage's does.
 - **userData** is `<appData>/Daggerfall JavaScript` whatever the product is called, so a rename never strands saves,
   prefs or `config.json` (`DAGGER_USER_DATA` moves it). Updates never touch it.
 - **The protocol.** `app/main.cjs` `handleDagger` serves `dagger://game` from `dist/` (inside `app.asar` when
@@ -20,6 +25,10 @@ installer links; it opens on the launcher, and Play starts the game.
   folder the requests fail and the game's own in-page picker takes over. `dagger://launcher` is a separate origin.
   The scheme has `codeCache: true`, so V8 keeps compiled scripts between launches.
 - **Fences.** One instance runs per userData. Navigation stays on `dagger://`; http(s) opens in the system browser.
+- **Permissions.** `app/lib/pagePermissions.cjs` answers both of Chromium's questions, a request and a check, the
+  same way. The game page gets what the game uses: the pointer lock, fullscreen, MIDI out, copy and paste, and the
+  Save As dialog. Electron asks a MIDI request as `midiSysex`, so that name is granted too. The launcher and every
+  other page or frame get nothing.
 - **Leaving.** Electron draws no "Leave site?" box, so when the player closes, quits or reloads while the game's
   unload guard holds, the shell asks **Leave / Stay** itself, Stay the default (`app/lib/shellDialogs.cjs`).
 - **The File menu** has Open Saves Folder, Locate ARENA2 Folder, the update checks and Restart to Update. A folder
@@ -42,20 +51,26 @@ build.
 
 ### Releases
 
-`.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, for
-a pushed `app-v*` tag, or for a dispatch with `release_tag`. A merge is released only when the client moved since the
+`.github/workflows/release-desktop.yml` cuts a release for a merge to main once `deploy.yml` has passed on it, or for
+a dispatch on main with `release_tag`. A pushed `app-v*` tag starts nothing: anyone with write access can push one,
+and `publish` takes `RELEASE_TOKEN` from the `production` environment, which serves main alone (`CI-Box.md`). Only an
+admin may move or delete an `app-v*` tag (the "Release tags" ruleset). A merge is released only when the client moved since the
 newest release on main's line, whose tag this repository keeps (`infra/realm/deployParts.mjs`). A dispatch with no tag builds artifacts only, with
 `publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
    `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number and shell id,
    and names the commit every job builds and tags: for a main release, the one the deploy verified and published.
-2. `gate` runs `.github/workflows/verify.yml` on the commit of a tag or a dispatch. A main release skips it, because
+2. `gate` runs `.github/workflows/verify.yml` on the commit of a dispatch. A main release skips it, because
    the deploy's run verified that commit already.
 3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, indexes the bundled
    game (`scripts/desktopRelease.mjs seed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
-4. `publish` runs only when every leg passed. It adds each download under its two older names (`alias`) and checks
-   the set is whole (`check`). `delta` fails it when the game update would re-download over half the game. It writes
+4. `sign` runs when every leg passed. It lists each built file's size, sha256 and sha512 and signs the list with
+   `RELEASE_SIGNING_KEY` (`sign`), then reads it back with the shell's own keys. It is the only job in the
+   `release-signing` environment and holds no other secret (Signed releases, below).
+5. `publish` runs only when every leg passed and `sign` did. It adds each download under its two older names
+   (`alias`), checks the set is whole (`check`), and checks the signed statement against every file's bytes
+   (`verify`). `delta` fails it when the game update would re-download over half the game. It writes
    the notes (`notes`), refuses an already published tag, and stages a draft at the built commit. One PATCH publishes
    it. `shouldMarkLatest` keeps a re-cut of an older build from taking `latest`.
 
@@ -64,8 +79,9 @@ The downloads keep fixed names (`app/lib/downloads.cjs` `DOWNLOAD_FILES`): `Dagg
 `releases/latest/download/<name>` always serves the newest, and the landing page links them directly. Each release
 also carries every download under the names it had before (`OLD_DOWNLOAD_FILES`, one set per earlier product
 name), so older copies and shared links still reach it. The game channel's own files keep their names
-(`DFO-Online-game.json.gz`, `DFO-Online-game.pack`): every installed launcher asks for exactly those. Builds are
-unsigned; the macOS app is signed ad hoc (`app/afterPack.cjs`).
+(`DFO-Online-game.json.gz`, `DFO-Online-game.pack`): every installed launcher asks for exactly those. The signed
+statement is `Daggerfall-Online-release.json`. The installers carry no operating system's code signature; the macOS
+app is signed ad hoc (`app/afterPack.cjs`).
 
 **Update numbers.** The player sees `Update MAJOR.MINOR.PATCH`, not the installer's version.
 `scripts/updateLine.mjs` `UPDATE_LINE` holds the line. `scripts/updateNumber.mjs` makes each first-parent commit on
@@ -84,13 +100,14 @@ Discord (Hosting.md, The Release Notes post).
 (`app/main.cjs` `RELEASES_LATEST_API`, `app/lib/downloads.cjs` `RELEASES_URL`, and `app/package.json`'s `publish`,
 which the updater reads). The website's downloads link there too. That repository must stay public, and its Actions
 stay off. Unset, `vars.RELEASE_REPO` is the repository the workflow runs in. Set to another, `publish` stages there
-with `secrets.RELEASE_TOKEN`, a token for that repository alone. Its tag goes on the host's default branch, because
+with `secrets.RELEASE_TOKEN`, a token for that repository alone, kept in the `production` environment. Its tag goes on the host's default branch, because
 the built commit is not there. The same tag is cut here at the built commit, so `notes` and `renotes` still find it.
 
 **The old host.** Copies installed before the move ask `Lattymoy/daggerfall-js-source` for updates. Its newest release
 is the first one built to read the new host, so an old copy that updates moves across. No release is published there
 again, and that release stays its newest. The new host also carries the private servers' pinned release
-(`app/lib/hostingPin.cjs`), because a copy fetches that release's game by its tag.
+(`app/lib/hostingPin.cjs`), because a copy fetches that release's game by its tag. That release has no signed
+statement, so the pin also names its manifest's sha256, and a copy takes no other manifest under that tag.
 
 **The public copy.** `.github/workflows/public-copy.yml` fills a new public repository by hand, and its Actions must
 be off. `seed` pushes main's tree as one commit with no history and no tags. It leaves out the bible, every
@@ -130,21 +147,46 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
   `DFO-Online-game.pack` (each file of `dist/` compressed on its own, in path order) and `DFO-Online-game.json.gz`
   (each file's path, size, sha256 and place in the pack, plus the version and the shell id). `app/lib/gameChannel.cjs`
   `planUpdate` keeps what the copy holds and fetches the rest by HTTP Range, one range a request, four at a time.
-  Every file is hashed before it is written. `gameFetch` reaches only this repository's release downloads.
+  The manifest is held to the signed statement before it is read, and every file is hashed against the manifest
+  before it is written. `gameFetch` reaches only this repository's release downloads.
 - **On disk** (`app/lib/gameStore.cjs`), a version lives in `<userData>/Game/v<version>/`: its index and only the files
   that differ from the installer's seed. It is staged, made whole when `index.json` lands, then put on trial. The
   game's first boot proves it, and the version before it is deleted. A boot that fails rolls back.
 - **When it plays.** With the launcher open it plays at once. With the game running it plays at the next start.
 - **The shell itself** updates only by its installer, when a release changes the shell id or the channel fails.
   `app/lib/autoUpdate.cjs` `updateTransport`: an installed NSIS copy and a running AppImage use electron-updater, which
-  installs at quit (no prerelease, no downgrade). Every other copy uses the notice.
-- **Self-swap.** On the notice transport the macOS app and the portable exe download their own file, check the
-  release's size and sha256, and swap it in after quit (`app/lib/selfSwap.cjs` `swapPlan`). From a disk image, a
-  translocated copy or a folder it cannot write, the notice's Download remains.
+  installs at quit (no prerelease, no downgrade). It never downloads on its own: `askUpdater` holds `latest.yml`'s
+  files to the signed statement, then starts the download. Every other copy uses the notice.
+- **Self-swap.** On the notice transport the macOS app and the portable exe download their own file, check the size
+  and sha256 the signed statement lists, and swap it in after quit (`app/lib/selfSwap.cjs` `swapPlan`). From a disk
+  image, a translocated copy or a folder it cannot write, the notice's Download remains.
+- **A Mac too old for a release.** The signed statement names the lowest macOS the release's app opens on
+  (`minimumMacOS`, from `app/package.json` `build.mac.minimumSystemVersion`, which electron-builder also writes into
+  the app's Info.plist). On an older Mac that release is not offered: no swap, no Download, and the launcher shows no
+  update (`app/lib/updateCheck.cjs` `needsNewerMacOS`). File > Check for Updates says which macOS it needs. The game's
+  channel does not carry it either, since it changes the shell id, so the copy stays on the version it has.
 - **In the game.** `src/systems/shellUpdates.js` says a ready update on the HUD. With the player's auto-update switch
   on (`autoUpdates` in `src/systems/uiPrefs.js`, off by default), `src/ui/updateScreen.js` warns for a minute, saves,
   and the shell restarts onto the update (`restartForUpdate`). File > Restart to Update applies it on request
   (`restartToUpdate`): a game version on the page's next load, a shell update by its installer or swap.
+
+#### Signed releases
+
+Anyone who can write the release host could otherwise send code to every copy. So each release carries
+`Daggerfall-Online-release.json` (`app/lib/releaseSignature.cjs`): its tag, its commit, the lowest macOS its app opens
+on, and each built file's size, sha256 and sha512, signed with an Ed25519 key. The shell trusts the public keys in `app/lib/releaseKeys.json` and reads a
+release's statement before it takes anything from that release (`createSignedReleases`). It fails closed. A statement
+that is missing, signed by another key, about another tag or silent on a file means nothing is downloaded, swapped in
+or offered. File > Check for Updates says it could not verify the update and keeps the version in use. The older
+download names are copies made after signing, which no updater reads, so the statement does not list them.
+
+**The keys.** `node tools/releaseKey.mjs <name> <file>` makes one. It writes the private half to a file outside the
+repository, never over another, and adds the public half to `releaseKeys.json`. The shell trusts two keys. `main` is
+the `sign` job's `RELEASE_SIGNING_KEY`, in the `release-signing` environment. `backup` is kept offline. If `main` is
+lost or leaked, a release signed with `backup` ships a key list without it. The `sign` job reads its statement back
+with the shell's own keys, so a key the shell does not trust signs nothing.
+
+The test realm's copy updates from its own feed (A test realm's copy, below), which carries no signed statement.
 
 ### The launcher
 
@@ -163,6 +205,25 @@ GitHub's notes included, reaches the page as text.
 - **`--play`** goes straight into the game (`runDirect`), for game managers and Steam shortcuts. With no game files, or
   a saved folder that is not whole, the launcher opens instead.
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
+
+### Private servers
+
+From the launcher's Private server screen a player hosts a game for 2 to 10 friends on their own PC, or joins a
+friend's. `app/lib/privateHost.mjs` runs the game's own relay, bundled by `scripts/privateRelay.mjs`, in Cloudflare's
+local runtime, and keeps the world under userData. While a private server is on, `dagger://` serves the release that
+`app/lib/hostingPin.cjs` names, so every player runs the same game.
+
+- **The front** listens on port 7777 on every address. It mints sign-in tokens with the host's own key
+  (`/private/token`), answers `/private/info`, and pipes each WebSocket to the relay. It counts a player per address
+  and refuses a new one past the cap.
+- **The join code** is new each time a server starts: eight letters, with no 0, O, 1 or I. The front answers nothing
+  without it. A loopback caller is held to it too, because a tunnel's agent reaches the front from 127.0.0.1. The
+  host's launcher shows the code beside the host's addresses.
+- **The bridge.** Every game, the host's own included, reaches the front through a bridge on 127.0.0.1
+  (`startBridge`). It adds the join code to each request and socket. It answers the game page's origin alone
+  (`dagger://game`, or the dev server's), so a website the player has open cannot use it.
+- **Joining.** The player types the address and the code. The shell starts a bridge and asks `/private/info` through
+  it. No answer, a wrong code and a full server each get their own message.
 
 ### Game files
 
@@ -260,11 +321,15 @@ nobody who began it.
 - Saves move between the website and the app (Mac).
 - VSync off lets the app run above the screen's refresh (Mac).
 - DevTools stay in the installed app (Mac). `test/tooling/anticheat_devtools.test.js` holds this.
+- The game page is granted only the permissions the game uses, and no other page anything (the owner).
 - ARENA2 never enters the repo, the build or the installer. The shell reads the player's folder.
 - The appId `dev.daggerfalljs.app` never changes, or installed copies stop seeing updates.
 - The repository named `JaeTheBoo/dfo-online-releases` stays public, keeps that name and is never archived. Installed
   copies ask it for every update, and accept downloads from it alone.
 - `Lattymoy/daggerfall-js-source` keeps the release that moves old copies to the new host as its newest.
+- The main app takes no update its release's signed statement does not vouch for. A release key's private half never
+  enters the repository, and only the `sign` job holds `main` (the owner).
+- A private server answers nothing without its join code, and a bridge answers the game page alone (the owner).
 
 ## Daggerfall Unity
 
@@ -281,7 +346,11 @@ nobody who began it.
 - `app/main.cjs` - the shell: protocol, windows, menus, update wiring; `app/preload.cjs`, `app/launcherPreload.cjs` -
   the bridges; `app/lib/` - one pure module per concern, named above
 - `scripts/desktopRelease.mjs`, `scripts/steNotes.mjs`, `scripts/updateNumber.mjs` - release, notes, update number
+- `app/lib/releaseSignature.cjs`, `app/lib/releaseKeys.json`, `tools/releaseKey.mjs`,
+  `test/tooling/releasesigning.test.js` - signed releases
 - `test/systems/save/filestorage.test.js`, `test/systems/save/savetransfer.test.js` - the stores
+- `app/lib/storageHost.cjs`, `test/tooling/sandboxpreload.test.js` - the sandboxed game page's store, its preload run
+  in a vm that, like the sandbox, gives out `electron` alone
 - `test/tooling/rel4_release.test.js`, `test/tooling/rel7_renotes.test.js`, `test/tooling/rel8_updates.test.js`,
   `test/tooling/ste_notes.test.js`, `test/tooling/audit_install2.test.js` - releases and notes
 - `.github/workflows/public-copy.yml`, `test/tooling/releasehost.test.js` - the release host and the public copy
@@ -289,6 +358,9 @@ nobody who began it.
   `test/tooling/da13_gamechannel.test.js` - updating
 - `test/tooling/da10_launcher.test.js`, `test/tooling/da12_directplay.test.js`, `test/tooling/da9_arena2detect.test.js`
   - the launcher, `--play`, detection
+- `app/lib/pagePermissions.cjs`, `test/tooling/pagepermissions.test.js` - page permissions
+- `app/lib/privateHost.mjs`, `test/net/private_host.test.js`, `tools/mutants/joincode.json`,
+  `tools/privateHostProbe.mjs` - private servers
 - `test/tooling/gpubackend.test.js`, `test/tooling/shaderease_cacheturn.test.js`, `test/tooling/boot_hidden.test.js`,
   `test/render/gputrail.test.js` - graphics and boot
 - `app/lib/realm.cjs`, `app/lib/realmGame.cjs`, `app/lib/realmSignIn.cjs`, `app/launcher/ptr.html`,

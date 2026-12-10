@@ -76,6 +76,7 @@
         "dmg"
       ],
       "category": "public.app-category.games",
+      "minimumSystemVersion": "12.0",
       "extendInfo": {
         "NSDownloadsFolderUsageDescription": "Daggerfall Online looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded.",
         "NSDesktopFolderUsageDescription": "Daggerfall Online looks here for the Daggerfall game files you unpacked, only when it found none elsewhere. Nothing is copied or uploaded.",

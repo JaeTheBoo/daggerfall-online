@@ -50,8 +50,8 @@ function bayDungeonId(id) {
 /** A whole dungeon's public room, which an instance stands beside: its map id is the group. */
 const WHOLE_ROOM = /^dungeon:m([1-9]\d{0,9})$/;
 /**
- * Whether a room is an instance of a dungeon the server lays out (levels.js dungeonLevel): its place's public room,
- * the dungeon whole, which the server builds for any MAPS.BSA dungeon whatever size the world draws for it.
+ * Whether a room is a whole instance of a dungeon the server lays out (levels.js dungeonLevel): its place's public
+ * room, the dungeon whole, which the server builds for any MAPS.BSA dungeon whatever size the world draws for it.
  */
 export function gsInstanceRoom(key) {
   const match = WHOLE_ROOM.exec(instanceOf(String(key ?? ''))?.base ?? '');
@@ -70,10 +70,21 @@ export function gsWholeRoom(key) {
 /** The game server's address when it runs dungeon foes, or null when the room's host runs them. */
 export const gsFoesAddress = (env) => gsAddressOf(env?.GAME_SERVER_FOES);
 
-/** Whether the game server runs the layout foes of room `key`: a public dungeon it lays out, and an instance of one
- *  or its whole room where the relay's `GS_REACH` holds `dungeons` (src/net/gsReach.js), as the game server's does. */
+/**
+ * Whether a room is an instance of a dungeon the server lays out at the size the online world draws: its public
+ * room's own build under an owner, which is where every player stands once every dungeon is instanced. The server
+ * runs it at the reach its public room had.
+ * @param {unknown} key a room's key
+ * @returns {boolean}
+ */
+export const gsDrawnInstanceRoom = (key) => gsDungeonRoom(instanceOf(String(key ?? ''))?.base);
+
+/** Whether the game server runs the layout foes of room `key`: a public dungeon it lays out or an instance at that
+ *  layout, and a whole instance or whole room where the relay's `GS_REACH` holds `dungeons` (src/net/gsReach.js), as
+ *  the game server's does. */
 export const gsRunsLayout = (env, key) =>
-  gsFoesAddress(env) !== null && (gsDungeonRoom(key) || (gsReaches(env?.GS_REACH, 'dungeons') && (gsInstanceRoom(key) || gsWholeRoom(key))));
+  gsFoesAddress(env) !== null &&
+  (gsDungeonRoom(key) || gsDrawnInstanceRoom(key) || (gsReaches(env?.GS_REACH, 'dungeons') && (gsInstanceRoom(key) || gsWholeRoom(key))));
 
 /** Whether a blow that names no owner is on a layout foe: anything but a shared encounter's (`xs`). */
 export const layoutBlow = (data) => data?.xs !== 1 && data?.own !== 1;

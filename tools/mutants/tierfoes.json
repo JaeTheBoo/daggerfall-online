@@ -1,0 +1,79 @@
+[
+  {
+    "name": "tierfoes-1-gg-read-on-any-species",
+    "file": "src/net/gsWire.js",
+    "old": "frame.ld === 1 && frame.m === GS_STAND_GIANT_SPECIES && [",
+    "new": "frame.ld === 1 && [",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-2-a-page-names-no-giant",
+    "file": "src/scenes/gsLedHost.js",
+    "old": "const giant = e.wildGiant === true && Number.isInteger(e.zoneGiant) ? { gg: e.zoneGiant } : {};",
+    "new": "const giant = {};",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-3-an-ally-tiered",
+    "file": "game-server/src/tierFoes.js",
+    "old": "|| !isCellRoom(level.roomKey) || ask.ally === true) return null;",
+    "new": "|| !isCellRoom(level.roomKey)) return null;",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-4-no-tier-worn",
+    "file": "src/systems/dungeon/foeMarks.js",
+    "old": "  if (entity && e?.tier) wearTier(entity, e.tier);",
+    "new": "  if (false) wearTier(entity, e.tier);",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-5-no-giant-check",
+    "file": "game-server/src/restEncounters.js",
+    "old": "(body, who) => this._giantRefusal(body, ask) ?? this._standRefusal(body, ask, who, nowMs),",
+    "new": "(body, who) => this._standRefusal(body, ask, who, nowMs),",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-6-a-fall-not-kept",
+    "file": "game-server/src/foes.js",
+    "old": "    if (f.entity.wildGiant === true) greaterGiantFell(f.entity.zoneGiant, this.wallMs());",
+    "new": "    if (false) greaterGiantFell(f.entity.zoneGiant, this.wallMs());",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-7-the-wait-not-slackened",
+    "file": "game-server/src/tierFoes.js",
+    "old": "wallMs - fell < WILD_GIANT_RESPAWN_MS - GIANT_DOWN_SLACK_MS) return 'still down';",
+    "new": "wallMs - fell < WILD_GIANT_RESPAWN_MS) return 'still down';",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-8-the-tier-left-off-the-record",
+    "file": "game-server/src/restEncounters.js",
+    "old": "champion: ask.champion ?? null, wilds, tier, dungeon, ...special };",
+    "new": "champion: ask.champion ?? null, wilds, dungeon, ...special };",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-9-a-carried-giant-not-held",
+    "file": "game-server/src/restEncounters.js",
+    "old": "    if (Number.isInteger(giant) && !carried.dead) holdGreaterGiant(giant, foe, this.byId);",
+    "new": "    if (false) holdGreaterGiant(giant, foe, this.byId);",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-10-the-tier-ring-not-read",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "  if (record?.tierRing > 0) return wildLootOpts(base, record.tierRing);",
+    "new": "  if (false) return wildLootOpts(base, record.tierRing);",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  },
+  {
+    "name": "tierfoes-11-no-giant-drop",
+    "file": "src/scenes/roomBaseRoll.js",
+    "old": "    if (src?.greaterGiant) entity.items.push(...eliteLoot(terms.lv, rolls), ...eliteLoot(terms.lv, rolls));",
+    "new": "    if (false) entity.items.push(...eliteLoot(terms.lv, rolls), ...eliteLoot(terms.lv, rolls));",
+    "tests": ["test/server/gameserver_tierfoes.test.js"]
+  }
+]

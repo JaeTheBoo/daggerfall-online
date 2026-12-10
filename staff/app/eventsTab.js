@@ -136,11 +136,11 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
     const confirmSlot = h('div');
     const acts = [];
     if (row.state === 'live' && eventKindOf(row.ev) === 'staff')
-      acts.push(h('button', { class: 'btn', type: 'button', onclick: () => fill(confirmSlot, confirmRow(confirmSlot, BOSS_CONFIRM_WORDS, 'Call mini boss', () => act('boss', row))) }, 'Call mini boss'));
+      acts.push(h('button', { class: 'btn', type: 'button', hint: 'Calls a mini boss into this event. You confirm first.', onclick: () => fill(confirmSlot, confirmRow(confirmSlot, BOSS_CONFIRM_WORDS, 'Call mini boss', () => act('boss', row))) }, 'Call mini boss'));
     if (active)
       acts.push(
         h('button', {
-          class: 'btn danger', type: 'button',
+          class: 'btn danger', type: 'button', hint: 'Ends this event for every player. You confirm first.',
           onclick: () => fill(confirmSlot, confirmRow(confirmSlot, 'End this event for every player now?', 'End event', () => act('end', row))),
         }, 'End event'),
       );
@@ -216,7 +216,7 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
       { class: 'actform', role: 'alert' },
       h('span', { text: words }),
       h('button', { class: 'btn danger', type: 'button', onclick: () => { fill(slot); onYes(); } }, yesWords),
-      h('button', { class: 'btn', type: 'button', onclick: () => fill(slot) }, 'Cancel'),
+      h('button', { class: 'btn', type: 'button', hint: 'Nothing is sent.', onclick: () => fill(slot) }, 'Cancel'),
     );
   }
 
@@ -256,7 +256,7 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
   const suggestions = h('div', { class: 'suggestions', role: 'listbox' });
   const placeLine = h('p', { class: 'placeline' });
   const faultLine = h('p', { class: 'fault', role: 'status' });
-  const startButton = h('button', { class: 'btn start', type: 'button', onclick: () => askStart() }, 'Start Event');
+  const startButton = h('button', { class: 'btn start', type: 'button', hint: 'Shows the event and its place. You confirm before it starts.', onclick: () => askStart() }, 'Start Event');
   const startConfirm = h('div');
   const locationField = h('div', { class: 'field wide location' }, h('span', { text: 'Location' }), locationInput, suggestions);
 
@@ -327,7 +327,7 @@ export function createEventsTab({ data = null, staff, setStatus, now = () => Dat
         );
       drawChips();
       const addSelect = kindSelect(form.kinds[0]);
-      const addButton = h('button', { class: 'btn', type: 'button', onclick: () => {
+      const addButton = h('button', { class: 'btn', type: 'button', hint: 'Adds this kind of monster to the event.', onclick: () => {
         const kind = Number(addSelect.value);
         if (!form.kinds.includes(kind) && form.kinds.length < FORM_BOUNDS.kindsMost) form.kinds = [...form.kinds, kind];
         drawChips();

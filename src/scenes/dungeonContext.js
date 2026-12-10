@@ -56,7 +56,7 @@ import { RDB_SIDE, MOVE_ACTION_FLAGS, ACTION_FLAGS, TRIGGER_FLAGS } from '../wor
 import { stopsOf } from '../systems/livingWorld/deepRoute.js';   // LW14: a company's stops, and what it left   // WAVE D: the move family - an acting FLAT tweens like the model beside it
 import { NPC_CONTEXT } from '../characters/staticNpc.js';   // AUDIT 64 F13: StaticNPC.SetLayoutData(RdbObject) stamps Context.Dungeon
 import { drawnFlat } from '../characters/nudeFlats.js';   // NUDE-FLATS: Show Nudity off draws a nude figure's clothed stand-in
-import { EFFECT_ACTION_FLAGS, COLLISION_TIMEOUT_S, isActionDoorObject, hasActionCollision, walkHears, standsOnAction, actionContact, classifyPlacementAction, lookAtLockText, LOCKPICKING_SUCCESS_TEXT, LOCKPICKING_FAILURE_TEXT, DOOR_TEXT_HUD_DELAY_S, sharedRecord, validActionRecord } from '../world/actionSystem.js';   // AUDIT WORLD3 B1: the shared half of a record - the picker's latch stays home; AUDIT WORLD34 C2: and the memory's records projected like an act's
+import { COLLISION_TIMEOUT_S, isActionDoorObject, markerActs, hasActionCollision, walkHears, standsOnAction, actionContact, classifyPlacementAction, lookAtLockText, LOCKPICKING_SUCCESS_TEXT, LOCKPICKING_FAILURE_TEXT, DOOR_TEXT_HUD_DELAY_S, sharedRecord, validActionRecord } from '../world/actionSystem.js';   // AUDIT WORLD3 B1: the shared half of a record - the picker's latch stays home; AUDIT WORLD34 C2: and the memory's records projected like an act's
 import { TextRsc } from '../formats/textRsc.js';
 import { openPauseFlow, preloadPauseFlowArt, pauseDoorReady, pauseOpts } from '../ui/pauseDoor.js';
 import { releaseUnloadGuard } from '../systems/unloadGuard.js';   // AUDIT-MACL F3: the chargen Cancel is a door the game opened   // U51 picks the skin; MAC-L1: pauseOpts is the ONE reader of the door's options
@@ -704,18 +704,11 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
         max: [x + size.w / 2, y + size.h / 2, z + size.w / 2],
       };
     }
-    if (EFFECT_ACTION_FLAGS.has(action.actionFlag)) {
-      const eo = actions.addEffect(ns, position, action, [x, y, z]);
-      if (aabb) eo.aabb = aabb;
-    } else if (MOVE_ACTION_FLAGS.has(action.actionFlag)) {
-      const o = actions.addMoveFlat(ns, position, action, [x, y, z], aabb);
-      moveFlats.push({ o, archive, record, drawn });
-    } else {
-      // CASTLE-TALK (FIELD BUGS 2026-10-30b): a person's own Dialogue is no target of its own - its box was the person's,
-      // and it won every tie within 3.2 m, so the court said nothing. DFU's ladder fires both on one hit; none of the
-      // game's 80 person relays chains on - 28 rang a sound byte (their faction's high byte), lost (AUDIT FB1030 D2).
-      actions.addRelay(ns, position, action, person ? null : aabb, [x, y, z]);
-    }
+    // CASTLE-TALK (FIELD BUGS 2026-10-30b): a person's own Dialogue is no target of its own - its box was the person's,
+    // and it won every tie within 3.2 m, so the court said nothing. DFU's ladder fires both on one hit; none of the
+    // game's 80 person relays chains on - 28 rang a sound byte (their faction's high byte), lost (AUDIT FB1030 D2).
+    const o = actions.addFlat(ns, position, action, [x, y, z], aabb, { relayTarget: !person });
+    if (o.kind === 'moveFlat') moveFlats.push({ o, archive, record, drawn });
   };
 
   // P10: teleport destinations resolve through a per-block-instance
@@ -981,10 +974,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
     for (const m of b.layout.markers) {
       // Acting markers join the runtime too (DFU AddActionFlatHelper
       // runs for EVERY flat with action > 0, editor flats included).
-      // Records 15/16 are SetActive(false) in DFU - Receive early-outs
-      // on inactive objects, so their actions are inert; preserved by
-      // skipping them (audit 2026-08-16).
-      if (!m.action || m.record === 15 || m.record === 16) continue;
+      if (!markerActs(m)) continue;
       await registerFlatAction(bi, m.position, m.action, m.x + b.originX, m.y, m.z + b.originZ, m.archive ?? 199, m.record, false);
     }
     for (const l of collectDungeonLights(b.dfBlock)) {
@@ -1133,8 +1123,8 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
   // AUDIT LW-II D3: a foe's LoadID is its RDB block's (blockData.Position + the object's), so two placed copies of one block
   // share every LoadID - the stop is the PLACED block's: keyed by its index and the LoadID together
   const _deepFoeCleared = new Set(_deepStops.filter((s) => s.kind === 'foe' && _deepCleared.has(s.key)).map((s) => `${s.block}:${s.loadID}`));
-  // SEA-VAULTS: a vault of the deep holds the high tiers alone - every rat, bat and orc of its template's tables swapped
-  // for its ring's own (systems/wild/wildDungeons.js wildHallFoes: a pure pick by its id, the same on every client)
+  // A HALL - a vault of the deep, a Cyrodiil hall - holds the high tiers alone: every rat, bat and orc of its template's
+  // tables swapped for its ring's own (systems/wild/wildDungeons.js wildHallFoes: a pure pick by its id, every client alike)
   if (dfLocation?.wildRing > 0) {
     const swapped = wildHallFoes(_layoutEnemies, dfLocation.wildRing, dfLocation.dungeon.recordElement.header.locationId >>> 0);
     for (let i = 0; i < swapped.length; i++) _layoutEnemies[i] = swapped[i];
@@ -1413,10 +1403,10 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
    *  class foe counts in full); the player's standing - veteran (75..100) and
    *  edge (past 100), both 0 while mentoring - gives the size. skillSoftcap.js has the whole law and its numbers. */
   const _dungeonShare = dungeonShare(dfLocation.mapTableData?.dungeonType);
-  /** WILD1 (systems/wild/wildZone.js): a dungeon of the open zone - an isle's ruin past Veilhaven's peace - online: its
-   *  foes four times as strong, their loot and its piles richer by its ring. Read once, at the build: the dungeon's own
-   *  place, never where the player stood before. */
-  const _wildRingRaw = isOnlinePage() && !!dfLocation?.ether ? wildRingAtPlace(dfLocation) : 0;
+  /** A dungeon of a tiered ground, online - an isle's ruin past Veilhaven's peace or a Cyrodiil hall: its foes four times
+   *  as strong and, with their loot and its piles, richer by its ring. Read once, at the build: the dungeon's own place,
+   *  never where the player stood before. */
+  const _wildRingRaw = !isOnlinePage() ? 0 : dfLocation?.ether ? wildRingAtPlace(dfLocation) : (dfLocation?.wildHall?.ring ?? 0);
   const _wildDungeon = isOnlinePage() && _wildRingRaw > 0;
   // DUNGEON-RESPAWN (the owner: "normal dungeons outside the zone 20mins respawn timer ... elite dungeons 40 mins"): this
   // dungeon's own respawn time - each foe and each container on its own clock from when it fell or was emptied
@@ -1530,7 +1520,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;   // ELITE: double health, double damage; AUDIT UNQUIET: a puppet's mark is its owner's (each client drew its own)
       if (!puppet && e.level == null) applyProgressionScalingTo(entity, basics, { ally: !!e.allied });   // SOFTCAP1: tougher high-tier foes against skills past 100 (a puppet is its owner's build); ARENA2: never a bout fighter (the ladder is a fixed mountain)
       else if (puppet && e.level == null) applyProgressionScalingTo(entity, basics, { puppet: true, ally: !!e.allied });   // AUDIT BAL: a puppet stands at this place too - its blows on me as on its owner (BAL3)
-      if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing });   // WILD1: a dungeon of the open zone - four times its health and its blows, over an elite's (every client builds the room's foes alike, so the maximum agrees)
+      if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing });   // a dungeon of a tiered ground - four times its health and its blows, times its ring's share, over an elite's (every client builds the room's foes alike, so the maximum agrees)
       applySpawnAlliance(entity, e);   // MT-ii / AUDIT OH-F C4
       entity._feudPlace = 'dungeon';   // RVN1 (Feud-Arc.md 12): where a fight with it is fought, for its ledger
       if (e.revenant && !puppet) applyRevenant(entity, e.revenant, { turned: !!e.turned });   // RVN7d (Feud-Arc.md 18.4): a revenant stood here - its name and rank, before its loot; RVN11c: a betrayer's turning is no return
@@ -1623,7 +1613,7 @@ export async function buildDungeonContext(deps, dfLocation, blocks, climateBaseT
       wearDungeonMarks(entity, e); if (puppet) entity.unquiet = false;   // ELITE: double health, double damage; AUDIT UNQUIET: a puppet's mark is its owner's (each client drew its own)
       if (!puppet && e.level == null) applyProgressionScalingTo(entity, basics, { ally: !!e.allied });   // SOFTCAP1: tougher high-tier foes against skills past 100 (a puppet is its owner's build); ARENA2: never a bout fighter
       else if (puppet && e.level == null) applyProgressionScalingTo(entity, basics, { puppet: true, ally: !!e.allied });   // AUDIT BAL: a puppet stands at this place too - its blows on me as on its owner (BAL3)
-      if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing });   // WILD1: a dungeon of the open zone - four times its health and its blows, over an elite's (every client builds the room's foes alike, so the maximum agrees)
+      if (_wildDungeon && !e.allied) applyWildFoe(entity, { ring: _wildRing });   // a dungeon of a tiered ground - four times its health and its blows, times its ring's share, over an elite's (every client builds the room's foes alike, so the maximum agrees)
       applySpawnAlliance(entity, e);   // MT-ii / AUDIT OH-F C4
       entity._feudPlace = 'dungeon';   // RVN1 (Feud-Arc.md 12): where a fight with it is fought, for its ledger
       if (e.revenant && !puppet) applyRevenant(entity, e.revenant, { turned: !!e.turned });   // RVN7d (Feud-Arc.md 18.4): a revenant stood here - its name and rank, before its loot; RVN11c: a betrayer's turning is no return

@@ -221,12 +221,14 @@ export class RoomVitals {
   /**
    * A staff member's word (gsWire.js readGsStaff). `heal`: its page filled its health, magicka and fatigue, so the
    * count is full and its next rise is paid whole. `god`: no blow comes off the count until it is said off, as its
-   * page withholds every blow. Only a seat whose token names it staff is heard: any other is logged once.
+   * page withholds every blow. Only a seat whose token names it staff is heard: any other's word is logged once,
+   * but `god` said off, which claims nothing.
    */
   staffWord(seat, word, nowMs = this.room.nowMs) {
     const L = this.ledger(seat, nowMs);
     if (!seat.staff) {
-      if (L.staffNo++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} said a staff word (${word.k}) with no staff glyph on its token`);
+      // a page that is not staff may say god off at each token it is issued
+      if ((word.k !== 'god' || word.on) && L.staffNo++ === 0) this.room.log(`vitals: ${seat.name ?? '?'} in ${this.room.key} said a staff word (${word.k}) with no staff glyph on its token`);
       return false;
     }
     if (word.k === 'god') {

@@ -83,14 +83,6 @@ export function oceanHolesSettings() {
     dungeonVisualDarkness: f32(clamp01(f32(get('DungeonVisualDarkness') || 0))),
   };
 }
-/** The keys whose change re-evaluates the loaded pits (LoadSettings' HasChanged five). */
-export const PIT_REFRESH_KEYS = Object.freeze([
-  'SurfaceHoleSize',
-  'SeafloorHoleSize',
-  'PitSpawnRate',
-  'MiasmaParticleCount',
-  'MiasmaHeight',
-]);
 const snapshotOf = (s) =>
   `${s.surfaceHoleRadius}|${s.seafloorHoleScale}|${s.pitSpawnRate}|${s.miasmaParticleCount}|${s.miasmaHeight}`;
 

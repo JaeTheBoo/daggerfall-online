@@ -72,7 +72,7 @@ test('RR3 the record: the four quest files vendored, the list\'s three rows, the
   const qd = rd('src/scenes/quest/questData.js');
   assert.match(qd, /import\.meta\.glob\('\.\.\/\.\.\/\.\.\/vendor\/roleplay-realism\/Quests\/\*\.txt'/);
   // FORAGE-FIX (2026-09-28): a list is read as a quest is, and only Foraging's own is patched - RR's rides as shipped
-  assert.match(qd, /const text = stripBom\(await load\(\)\);\n[\s\S]*?let patched = text;\n\s*if \(path\.includes\('\/vendor\/foraging\/'\)\) \{/);
+  assert.match(qd, /const text = stripBom\(shippedText\);\n[\s\S]*?let patched = text;\n\s*if \(path\.includes\('\/vendor\/foraging\/'\)\) \{/);
   assert.match(qd, /if \(name\.startsWith\('QuestList-'\)\) tables\.set\(name, patched\);/);
 });
 

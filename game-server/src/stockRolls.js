@@ -130,9 +130,11 @@ export function rollStock(m) {
   const type = (place ? place.building?.type : null) ?? m.s.bt;
   const quality = shopQuality(m.seat, m.day);
   const sheet = { level: Number.isSafeInteger(m.lv) && m.lv >= 1 ? m.lv : 1, gender: m.g === 'female' ? 'female' : 'male' };
-  // a list the place does not hold is an empty one, kept as any list is: it is never rolled again that day
+  // a list the place does not hold is an empty one, kept as any list is: it is never rolled again that day. The
+  // files' type rides beside why, for the log to set against the page's
   const no = stockNowhere(m.seat, m.s, place);
-  if (no) return { items: [], endless: [], floors: [], no };
+  const filesType = place?.building?.type;
+  if (no) return { items: [], endless: [], floors: [], no, ...(Number.isSafeInteger(filesType) ? { ft: filesType } : {}) };
   // a scene's own container: a treasure pile, a camp's pile, a rite's chest, each taken for nothing
   const pile = scenePile(m, sheet, place, dice);
   if (pile) return { items: pile.slice(0, STOCK_LIST_MAX), endless: pile.map(() => false), floors: pile.map(() => 0) };

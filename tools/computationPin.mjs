@@ -189,7 +189,7 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
       ['src/formats/worldData/worldDataPack.js', 'openWorldDataPack'],
       ['src/formats/worldData/worldDataPatch.js', 'rebuildWorldDataPatch'],
       ['src/world/arena/arenaCity.js', 'installArena'],
-      ['src/world/immersiveTravelGates.js', 'installImmersiveTravelGates'],
+      ['src/world/carriageStops.js', 'installCarriageStops'],
       ['src/scenes/modWorldData.js', 'loadModWorldData'],
       ['src/world/terrain/groundTilesKept.js', 'pack'],
       ['src/world/terrain/groundTilesKept.js', 'unpack'],

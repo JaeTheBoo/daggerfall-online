@@ -30,7 +30,6 @@ import { clothPicture } from '../../systems/naval/sailCloth.js'; // GUILD-SHOP: 
 const GILT = [C.gilt, C.giltDark, C.giltLit];
 /** The galleon's strake: her oxblood, its light, and the seams and trenails its planks and lids are painted with. */
 const OXBLOOD = [C.oxblood, C.oxbloodLit, [70, 20, 16], [80, 24, 18], [44, 13, 10], [62, 19, 15]];
-export const CANVAS = Object.freeze([C.canvas, C.canvasSeam, C.canvasDirt]);
 const palette = (...sets) => sets.flatMap((s) => Object.values(s));
 /** The records of `tex` named by `keys` (those it has). */
 const recs = (tex, keys) => Object.freeze(keys.filter((k) => tex[k] != null).map((k) => tex[k]));

@@ -11,12 +11,6 @@ import { registerOverlay } from './enhanced/enhancedOverlays.js';
 let _open = null;
 /** Is her window up. */
 export const wyrdDoorOpen = () => !!_open && !_open.done;
-/** Shut it, if it is up - and say whether it was. */
-export function closeWyrdDoor() {
-  const was = wyrdDoorOpen();
-  _open?.dispose();
-  return was;
-}
 
 /**
  * Open the window, as an overlay for the host's slot (townTalk.showOverlay). `deps` is wyrdWindow.js's own, less

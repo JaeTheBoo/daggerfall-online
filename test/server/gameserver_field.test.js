@@ -371,6 +371,9 @@ async function clocked(mode = 'server', dx = 1.5) {
   return { foes, lines, seat, players, foe, wait, tick: (at) => foes.step(at, players), harms: (s = seat) => s.sent.filter((f) => f.t === 'harm'), strike: (at, f = foe, s = seat) => foes._land(f, s, 1, at, { kind: 'spell' }) };
 }
 
+/** The clock's lines, each cut before its finding: what it did, at whom, and how many so far. @param {string[]} lines */
+const clockSaid = (lines) => lines.filter((l) => /did not ask/.test(l)).map((l) => l.slice(0, l.indexOf('): ') + 1));
+
 test('held swings: the setting is page unless it says log or server; the slowest timer is the client\'s own for the seat', { skip }, async () => {
   assert.deepEqual([...HELD_SWING_MODES], ['page', 'log', 'server']);
   assert.deepEqual([heldSwingsFromEnv(undefined), heldSwingsFromEnv(''), heldSwingsFromEnv('log'), heldSwingsFromEnv('server')], ['page', 'page', 'log', 'server']);
@@ -399,7 +402,7 @@ test('held swings: a foe in a fight with a seat and in reach, whose page asks fo
   assert.equal(C.harms().length, 0);
   C.tick(10_000 + C.wait);
   assert.deepEqual([C.harms().length, C.harms()[0].i, C.harms()[0].far], [1, C.foe.i, undefined]);
-  assert.deepEqual(C.lines.filter((l) => /did not ask/.test(l)), [`foes: acct-1 in ${C.foes.key} took a held foe's blow its page did not ask for (1 so far)`]);
+  assert.deepEqual(clockSaid(C.lines), [`foes: acct-1 in ${C.foes.key} took a held foe's blow its page did not ask for (1 so far)`]);
   // the next, a whole wait on; and the fight ends LED_FIGHT_MS after the seat's last blow, whatever the server swung
   C.tick(10_000 + 2 * C.wait - 1);
   assert.equal(C.harms().length, 1);
@@ -514,8 +517,73 @@ test('held swings: a seat whose own blade keeps reaching a foe is in reach of it
   L.tick(10_000 + L.wait);
   L.tick(10_000 + 2 * L.wait);
   assert.equal(L.harms().length, 0);
-  assert.deepEqual(L.lines.filter((l) => /did not ask/.test(l)), [`foes: acct-1 in ${L.foes.key} would have taken a held foe's blow its page did not ask for (1 so far)`]);
-  assert.equal(L.foes.ledUnasked.get(L.seat), 2);
+  assert.deepEqual(clockSaid(L.lines), [`foes: acct-1 in ${L.foes.key} would have taken a held foe's blow its page did not ask for (1 so far)`]);
+  assert.equal(L.foes.ledUnasked.get(L.seat).count, 2);
+});
+
+test('held swings: the clock names what last held the fight, logs what the server knew of the foe, and counts each cause on the leave line', { skip }, async () => {
+  const waitSaid = (Q) => `${((ledSlowestMs(Q.seat) + LED_CLOCK_GRACE_MS) / 1000).toFixed(1)} s`;
+  const report = (Q, at) => Q.foes.ledMoved(Q.seat, [{ i: Q.foe.i, p: [...Q.foe.ai.feet], y: 0 }], at);
+  // a page that never reported its foe is a silent page, whatever struck the foe: the whole line
+  const S = await clocked('log');
+  S.strike(10_000);
+  S.tick(10_000);
+  S.tick(10_000 + S.wait);
+  assert.deepEqual(S.lines.filter((l) => /did not ask/.test(l)), [
+    `foes: acct-1 in ${S.foes.key} would have taken a held foe's blow its page did not ask for (1 so far): with its page never reporting it; led foe ${S.foe.i}, Rat (held), 1.5 m off; never reported; no swing since it stood against a wait of ${waitSaid(S)}; nothing on it`,
+  ]);
+  // a page that reports its foe to the last: the cause is the later of the seat's last blow and the page's last swing,
+  // a blow named as the balance log names it
+  const finding = async (begin) => {
+    const Q = await clocked('log');
+    report(Q, 10_000);
+    begin(Q, 10_000);
+    Q.tick(10_000);
+    report(Q, 10_000 + Q.wait);
+    Q.tick(10_000 + Q.wait);
+    const line = Q.lines.find((l) => /did not ask/.test(l)) ?? '';
+    return { Q, finding: line.slice(line.indexOf('): ') + 3) };
+  };
+  const spell = await finding((Q, at) => Q.strike(at));
+  assert.match(spell.finding, /^after its spell \d+\.\d s ago; led foe \d+, Rat \(held\), 1\.5 m off; reported 0\.0 s ago, still; no swing since it stood/);
+  const waited = `${(spell.Q.wait / 1000).toFixed(1)} s`;
+  const ago = `${waited} ago`;
+  const said = async (begin) => (await finding(begin)).finding.split(';')[0];
+  assert.equal(await said((Q, at) => Q.foes._land(Q.foe, Q.seat, 1, at, { kind: 'melee', weapon: null }, { companion: RAT })), `after a companion's blow (Rat) ${ago}`);
+  assert.equal(await said((Q, at) => Q.foes._land(Q.foe, Q.seat, 1, at, { kind: 'spell' }, { power: 'Open Hand' })), `after a power (Open Hand) ${ago}`);
+  assert.equal(await said((Q, at) => Q.foes._land(Q.foe, Q.seat, 1, at, { kind: 'melee', weapon: null })), `after its melee (Hand-to-Hand) ${ago}`);
+  assert.equal(await said((Q, at) => Q.foes._land(Q.foe, Q.seat, 1, at, { kind: 'spell' }, { told: 'own' })), `after a number its page told (spell) ${ago}`);
+  assert.equal(await said((Q, at) => Q.foes.swing(Q.seat, { i: Q.foe.i }, at)), `after its page's swing ${ago}`);
+  // a page that reported and then went quiet, and what the server holds on the foe
+  const quiet = await clocked('log');
+  report(quiet, 10_000);
+  quiet.strike(10_000);
+  quiet.foe.entity.activeEffects = [{ kind: 'continuousDamage', roundsRemaining: 99 }];
+  quiet.tick(10_000);
+  quiet.tick(10_000 + quiet.wait);
+  assert.match(quiet.lines.find((l) => /did not ask/.test(l)), new RegExp(`with its page silent for ${waited}; .*; reported ${ago}, still; .*; on it: continuousDamage$`));
+  // the leave line counts every blow the clock found by its cause, the most first, though it logs only the first.
+  // A companion's blow after each keeps the fight on, and is what held it for the next
+  const T = await clocked('log');
+  report(T, 10_000);
+  T.strike(10_000);
+  T.tick(10_000);
+  const first = 10_000 + T.wait;
+  for (const at of [first, first + T.wait, first + 2 * T.wait]) {
+    report(T, at);
+    T.tick(at);
+    T.foes._land(T.foe, T.seat, 1, at + 1, { kind: 'melee', weapon: null }, { companion: RAT });
+  }
+  assert.equal(T.lines.filter((l) => /did not ask/.test(l)).length, 1);
+  assert.match(T.foes.summary(T.seat), /, 3 held-foe blows the clock would have swung \(2 after a companion's blow, 1 after its spell\)/);
+  // a seat the clock found nothing for says nothing of it; under server the clock swung them
+  const none = await clocked('log');
+  assert.doesNotMatch(none.foes.summary(none.seat), /held-foe blows/);
+  const swung = await clocked('server');
+  swung.strike(10_000);
+  swung.tick(10_000);
+  swung.tick(10_000 + swung.wait);
+  assert.match(swung.foes.summary(swung.seat), /, 1 held-foe blows the clock swung \(1 with its page silent\)/);
 });
 
 test('led foes: a shaft its page flew is rolled by the server on the held foe the page says it met: no flight, no eye, one blow on the seat\'s own bow', { skip }, async (t) => {

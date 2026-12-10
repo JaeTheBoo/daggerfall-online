@@ -92,9 +92,6 @@ export const CHEATS = Object.freeze([
   { family: 'shop', id: 'buy-free', what: 'a shelf piece packed as bought with nothing paid in the save' },
 ]);
 
-/** The cheats of `family`, or every one. @param {string} [family] */
-export const cheatsOf = (family) => CHEATS.filter((c) => !family || c.family === family);
-
 /**
  * The goal a bot plays next: the persona's `first` goals in order, then one by weight, never the same twice running
  * where another is open. `done` is the goals played so far, in order. `rand` is the bot's die. @param {any} persona

@@ -93,7 +93,7 @@ import { calculateTravelTime, calculateTripCost, travelDays } from '../systems/t
 import { hasDragon } from '../systems/dragon/dragonMount.js';   // DRAGON6: a tamed dragon's trip is flown
 import { guildFastTravel } from '../systems/guild/guildVariants.js';   // TP1: GuildManager.FastTravel
 import {
-  travelMapFilters, freshTravelMapFilters, travelMapPopUpState, freshTravelMapPopUpState, setTravelMapPopUpState, travelMapSaveData,
+  travelMapFilters, freshTravelMapFilters, travelMapPopUpState, setTravelMapPopUpState, travelMapSaveData,
   travelMapMarkedMapId, setTravelMapMarkedMapId,   // MAP2: the mod's mark outlives the window (AUDIT-TO1 G4)
 } from '../systems/travel/travelMapState.js';
 // AUDIT-TO1 C1/C2/C3: the mod's laws on the DEFAULT skin, as the pure
@@ -122,6 +122,7 @@ import { readQuestMarks, questMarksKey, QUEST_MARK_CSS, QUEST_LEGEND_TEXT, QUEST
 import {
   buildInkModel, buildInkMarks, paintInkStatic, paintInkOverlay, zoomBand, clampView, scaleMinOf, SCALE_MAX,   // MAP-FIELD2: placeNames is inkMap's law still, but this sheet no longer inks the names
   syncMarksLayer,   // MAP-PAN: the place marks, one layer, shifted while the view pans
+  paintInkMarks,   // Cyrodiil's halls, inked over the tiers' wash
   viewCentredOn, zoomAt, toPaper, toMap, BAND_MARKS, PARTY_LABEL_STACK, GATE_RING_MIN_PX,
   markKind, markInks, mapKeyGroups, KIND_WORD, paintKeyChip, KEY_CHIP_PX,   // MAP-KEY: the key, and each kind in its classic hue
   PEN,   // AUDIT GUIDE U16: the followed quest's diamond is the pen's ink, in the legend as on the sheet
@@ -145,7 +146,7 @@ import { dungeonMap3dOn, tamrielMapOn } from './map/mapSkin.js';   // EM3-3D: th
 // TAMRIEL1 (2026-10-08, Mac: "the entirety of tamriel ... connected as a gigantic map ... seen by players ingame"): the
 // continent inked round the Bay on the world sheet - the sheet's pan box grows to the whole frame, the home view stays
 // the Bay's own fit, and past that fit the sheet is on the continent (ui/tamrielInk.js; bible/03-World/Tamriel.md)
-import { tamrielInkFor, paintTamrielInk, paintPastBay, pastBayStamp, tamrielHoverAt, tamrielCityAt, onContinent, releasePastBayInk, viewLeavesBay, tamrielFindRows, tamrielFoundRows, tamrielQuestRows } from './tamrielInk.js';   // TESA2: the press's city beside the hover's; BAY-LEFT-MAPS C9: the find box's places past the Bay (FIND-FOUND: and the found)
+import { tamrielInkFor, paintTamrielInk, paintPastBay, pastBayStamp, tamrielHoverAt, tamrielCityAt, tamrielCityBucket, onContinent, ARENA_KIND_GLYPHS, releasePastBayInk, viewLeavesBay, tamrielFindRows, tamrielFoundRows, tamrielQuestRows } from './tamrielInk.js';   // TESA2: the press's city beside the hover's; BAY-LEFT-MAPS C9: the find box's places past the Bay (FIND-FOUND: and the found)
 import { foundMadePlaces, discoveryGeneration } from '../systems/discovery.js';   // FIND-FOUND: the places past the Bay found, and when that moves
 import { eventWay } from '../systems/eventBoard.js';   // AUDIT FIND-FOUND F1: a homonym's way from the player, the board's own words
 import { tamrielFrameInBay, inBay } from '../world/tamriel/tamrielFrame.js';
@@ -212,13 +213,15 @@ import { seatInfoLine, seatTipOf } from '../net/townSeatLaw.js';   // SEAT1a: a 
 // this module to get it). Re-exported here, where MAP-FIELD put it.
 export { appRootFrom, APP_ROOT } from '../systems/appRoot.js';
 import { APP_ROOT } from '../systems/appRoot.js';
-import { IT_POPUP, IT_TEXT, itMapRefusal, itMapPaths, itPopUpDefaults, itTogglePress, itTrip, playerPopUpRefusal, seafarerDiscovered } from '../systems/immersiveTravel.js';   // IT1: Immersive Travel's maps and popups, on this sheet
+import { carriagePopUpDefaults, carriageToggleRefusalText, carriageTrip, carriageGoesTo, CARRIAGE_TEXT } from '../systems/travel/carriages.js';   // a carriage driver's map and popup, on this sheet
 import {
   WAYPOINT_KINDS, WAYPOINT_TEXT, shownWaypoints, onWaypoints, isWaypointFollowed, waypointKindsShown, toggleWaypointKind, listWaypoints,
 } from '../systems/map/mapWaypoints.js';   // WAYPOINTS: the flags on the sheet, and their key row
 import { openWaypointMenu, closeWaypointMenu } from './waypointMenu.js';   // WAYPOINTS: the right-click menu
-import { paintWildRemains } from './wild/wildMapInk.js';   // WILD1: my remains where they lie
+import { wildInk, paintWildZone, paintWildRemains, paintWildLocks, paintWildGiants } from './wild/wildMapInk.js';   // the tiers' fog and red line; my remains; the halls' locks and the Greater Giants
 import { WILD_TEXT } from '../systems/wild/wildZone.js';   // WILD1: the zone's words on the map
+import { wildInside, wildRingAt } from '../systems/wild/wildMask.js';   // Cyrodiil's tiers, by the mask the host hands
+import { zoneMapInk, paintZoneMapStatic, zoneMapView, zoneMapLimits, buildZoneLegend, ZONE_MAP_TEXT } from './wild/wildZoneMap.js';   // the tiers' own map
 import { paintWaypointFlag, flagBox } from './waypointFlags.js';   // WAYPOINTS: the small flags
 import { mapUiScale } from './map/mapScale.js';   // FIELD BUGS 2026-10-09e MAP-SCALE: the map's interface at the screen's size
 import { getPref } from '../systems/uiPrefs.js';
@@ -601,21 +604,17 @@ export class HeldMapWindow {
     // the knuckles is not a HUD under a window (windowStack.hidesHud).
     this.hidesHud = true;
     this.filters = travelMapFilters();   // the LIVE store object, edited in place (the classic law)
-    // AUDIT IT1 C1: a driver's or a captain's sheet is a NEW CarriageMap (CarriageTravelService IL_05a2) - its own
-    // filters, every place shown, and its roads and tracks the mod's DrawRoads / DrawTracks with Basic Roads (the
-    // .cctor IL_1538-1579), never the player's chips; a chip flipped on it is its own
-    if (deps.immersive) {
-      const [roads, tracks] = itMapPaths(deps.immersive.settings);
-      this.filters = { ...freshTravelMapFilters(), roads: !roads, tracks: !tracks };
-    }
+    // a driver's sheet is a new map: its own filters, every place, road and track shown, never the player's chips
+    if (deps.carriage) this.filters = freshTravelMapFilters();
     this._inks = null;     // MAP-KEY: each kind's ink once a palette answers (_markInks)
     this._keySig = '';     // MAP-KEY: what the key last said, so it is rebuilt only when that changes
+    // THE TIERS' MAP - the world sheet held to Cyrodiil's tiers, each tier washed and the legend beside it
+    // (ui/wild/wildZoneMap.js); `_zoneLegend` the legend's element while it stands, `_zoneRing` the tier it was built for
+    this._zoneMap = false; this._zoneLegend = null; this._zoneRing = -1;
     this.teleportationTravel = false;    // one-shot, cleared on close
-    // IT1: IMMERSIVE TRAVEL. `_it` is a driver's or a captain's map - `{ kind, settings }` (the mod's CarriageMap built
-    // CreatedByNPC, its SeafarersMap); null for the player's own, which asks `deps.immersiveSettings` for the mod's
-    // DisableNormalTravel. `_itRefusal` is the mod's box over the sheet - a place refused - until the next pick.
-    this._it = deps.immersive ?? null;
-    this._itRefusal = null;
+    // A carriage driver's sheet: every place a ride may go, no mark, no bare-pixel arm, and the driver's popup.
+    this._carriage = !!deps.carriage;
+    this._carriageRefusal = null;        // the driver's words on the card when he will not go to the place picked
     this._gotoPlace = null;              // one-shot, consumed on first tick
     this._openedOnPlace = false;         // FIND-FIRST: this open was a journal's place - the map is not on me
     this._findMeFirst = false;           // FIND-FIRST: one-shot, the host's word (openOnMe)
@@ -893,6 +892,7 @@ export class HeldMapWindow {
       if (this._panel === 'teleport') { this._confirmTeleport(false); return; }
       if (this._panel) { this._closePanel(); return; }
       if (this._selected) { this._select(null); return; }
+      if (this._zoneMap && code === 'Escape') { this._closeZoneMap(); return; }   // Escape steps back to the world map first
       this._beginClose(null);
       return;
     }
@@ -955,6 +955,8 @@ export class HeldMapWindow {
     if (this.done) return;   // a torn-down window has no chrome to drive
     this._clock += dt;
     if (this._findMeT > 0) { this._findMeT -= dt; this._dirty = true; }
+    { const hs = (this.deps.wildDungeons?.() ?? []).map((h) => h.key).join(','); if (hs !== (this._hallSig ?? '')) { this._marksDirty = true; this._dirty = true; this._hallSig = hs; } }   // a new day's halls re-mark the sheet
+    if (this.deps.wildGiants && this.deps.wildMask?.()) { const gb = Math.floor(this._clock * 2); if (gb !== this._giantBeat) { this._giantBeat = gb; this._dirty = true; } }   // the Greater Giants walk - the overlay redrawn twice a second
     if (this._tipUntil !== null && this._clock >= this._tipUntil) { this._tipUntil = null; this._hoverAt = null; this._showTip(null); }   // WB13c: a tap's card goes
     this._padTick(dt);
     this._renderTools();
@@ -1018,12 +1020,14 @@ export class HeldMapWindow {
         const waiting = this._artIn === false && (this._artWait += dt) < ART_WAIT_S;
         if (this._chrome?.root) this._chrome.root.style.visibility = waiting ? 'hidden' : '';
         if (waiting) { this._t = 0; break; }
-        // FIND-FIRST: the world map opens as Find me, once the sheet has its paper and its view
-        if (!this._findFirstTried && this._paper?.w > 1 && this._view && this._sheet) {
-          this._findFirstTried = true;
+        // standing on Cyrodiil's tiers, the map opens on the tiers' own map - the world map one button (World map) away;
+        // else as Find me
+        if (!this._zoneFirstTried && this._paper?.w > 1 && this._view && this._sheet) {
+          this._zoneFirstTried = true;
           try {
-            if (this._findsMeFirst()) this._findMe();
-          } catch (e) { console.warn('[map] find me', e?.message ?? e); }
+            if (this.deps.zoneFirst?.() && this._openZoneMap()) this._centerOnMe();
+            else if (this._findsMeFirst()) this._findMe();   // FIND-FIRST: the world map opens as Find me
+          } catch (e) { console.warn('[map] tiers map', e?.message ?? e); }
         }
         this._setRaise(clamp(this._t / OPEN_S, 0, 1));
         if (this._t >= OPEN_S) { this._phase = 'map'; this._t = 0; this._renderCard(); }
@@ -1333,20 +1337,23 @@ export class HeldMapWindow {
         this._marksVersion, this._portsShown() ? 1 : 0, this.markedMapId,
         this.filters.roads ? 1 : 0, this.filters.tracks ? 1 : 0,
         this._markInks() ? 1 : 0,   // MAP-KEY: a palette that lands after the sheet rose repaints it tinted
+        this.deps.wildMask?.() ? 1 : 0,   // Cyrodiil's tiers inked once they are known (online)
+        this._zoneMap ? 1 : 0,   // the tiers' map's own ink
+        this._zoneNames === false ? 0 : 1,   // the tiers' map's place names
         tamrielLandVersion(),   // TAMRIEL3: the picture's trace landing after the sheet rose repaints it
         arenaPlacesVersion(),   // TESA1: and the places past the Bay, their standing moved while it stands
       ].join('|'),
       paintStatic: (ctx, env) => {
         // ZOOM-FAST (2026-10-24, the owner: "The map also is slow to load when zooming in and out"): THE SHEET IN THREE
         // PARTS - the Bay's ink and the continent's land under the roads past the Bay, those roads' kept tiles, and what
-        // stands over them (the borders, the Bay's frame, the cities, the names). The
+        // stands over them (the borders, the tiers, the Bay's frame, the cities, the names, the tiers' map's wash). The
         // first and the last are kept on canvases of their own (_sheetLayers) and painted again only when the view or the
         // sheet moves; a frame whose only news is a road tile painted (the window empties its key for those - the tick's
         // takePending) is two drawImages and the tiles, where it was the whole sheet stroked again - a fill frame's 100 ms
         // at two pixels a point, measured. While the scale still moves (ZOOM_SETTLE_MS) no tile is painted and the marks are
         // inked without their padded bake.
         const settling = this._scaleSettling(env.view.scale);
-        const continentOn = this._tamriel;
+        const continentOn = this._tamriel || this._zoneMap;
         const bayFit = continentOn ? this._bayFit() : 0;
         const ink = continentOn ? tamrielInkFor(env.model) : null;
         // TESA13: the roads past the Bay under the Bay's band and filters, and the countryside's and the lairs' marks off the
@@ -1361,17 +1368,20 @@ export class HeldMapWindow {
         // One opts object, so the bake and the inline ink (no 2D context on the layer) cannot drift.
         const markOpts = {
           band: env.band, ports: true,
-          markedMapId: this._it ? -1 : this.markedMapId,   // AUDIT IT1 C1: the mod's maps draw no mark
+          markedMapId: this._carriage ? -1 : this.markedMapId,   // a driver's map draws no mark
           markColor: rgbaCss(this._to?.settings?.markLocationColor),
           inks: this._markInks(),   // MAP-KEY: each kind in its classic dot's hue, or the pen with no palette
           continent: this._tamriel && onContinent(env.view.scale, this._bayFit()),   // REGION-LINES: out on the continent the Bay's capitals stand in the continent's layer
         };
+        // Cyrodiil's halls (the day's halls, the Bay painter's own place rows) are inked OVER the tiers' wash, beside it
+        // (paintZone below) - the Bay's marks and their bake hold the rest.
+        const split = this._hallsApart(env.model);
         const paintUnder = (ctx) => {
           // ZOOM-FAST: no padded bake while the scale still moves - the marks inked on the paper alone
           const synced = settling ? null : syncMarksLayer(this._marksLayer, {
             view: env.view, paperW: env.paperW, paperH: env.paperH, dpr: env.dpr,
             contentKey: [env.view.scale, env.band, env.dpr, env.paperW, env.paperH, sheet.marksKey()].join('|'),
-            model: env.model, markOpts,
+            model: split.bay, markOpts,
             createCanvas: () => document.createElement('canvas'),
           });
           if (synced) this._marksLayer = synced.layer;
@@ -1386,7 +1396,7 @@ export class HeldMapWindow {
           // `placeNames` itself is NOT deleted - it is inkMap's law and
           // its own pin stands (test/ui/heldmap.test.js): what went is this
           // sheet's use of it, and the measure cache it needed.
-          paintInkStatic(ctx, env.model, env.view, {
+          paintInkStatic(ctx, split.bay, env.view, {
             paperW: env.paperW, paperH: env.paperH, dpr: env.dpr, band: env.band,
             filters: this.filters, names: null, regionNames: REGION_NAMES,
             // MAP2: the mark in the mod's colour. PORT-MAP: the harbours
@@ -1401,11 +1411,29 @@ export class HeldMapWindow {
             marksLayer: synced?.layer ?? null,   // MAP-PAN: one blit of the marks, or null and they are inked here
           });
           // TAMRIEL1: the continent round the Bay, AFTER the Bay's ink (which clears the canvas first) and clipped to
-          // the outside of its rectangle; one rectangle test and nothing more while the view is within the Bay
+          // the outside of its rectangle; one rectangle test and nothing more while the view is within the Bay - and
+          // on the tiers' map whatever the switch: the tiers are Cyrodiil's, on the continent
           if (continentOn) paintTamrielInk(ctx, env.view, ink, { ...tamOpts, part: 'under' });
         };
         const paintOver = (ctx) => {
-          if (continentOn) paintTamrielInk(ctx, env.view, ink, { ...tamOpts, part: 'over' });
+          // Cyrodiil's tiers: their wash on the tiers' map, then their fog and red line (a breath of fog on the tiers' map,
+          // so its washes read), and the day's halls - painted by the continent's layer UNDER its cities and names (`under`), else after it
+          let zoneDone = false;
+          const paintZone = () => {
+            zoneDone = true;
+            const zone = this._zoneInk(), fogMask = zone ? this.deps.wildMask?.() : null, fog = fogMask ? wildInk(fogMask) : null;
+            if (zone && this._zoneMap) paintZoneMapStatic(ctx, env.view, zone, { paperW: env.paperW, paperH: env.paperH, part: 'under' });
+            if (fog) paintWildZone(ctx, env.view, fog, { paperW: env.paperW, paperH: env.paperH, far: env.band === 'far' && !this._zoneMap, fog: this._zoneMap ? 0.35 : 1 });
+            if (split.halls.length) paintInkMarks(ctx, { marks: split.halls }, env.view, { ...markOpts, paperW: env.paperW, paperH: env.paperH, cullPad: 2 + 16 / env.view.scale });   // the halls over the tiers' wash
+          };
+          // on the tiers' map a city of Cyrodiil is named by the tiers' map's own names (their zoom law, its Hide place
+          // names) - the continent's layer inks its glyph and no name
+          const zoneMask = this._zoneMap ? this.deps.wildMask?.() ?? null : null;
+          if (continentOn) paintTamrielInk(ctx, env.view, ink, { ...tamOpts, part: 'over', under: paintZone, nameless: zoneMask ? (c) => wildInside(zoneMask, c.x, c.y) : null });
+          if (!zoneDone) paintZone();
+          // on the tiers' map the rest of the world sinks under its wash, over its marks, and Cyrodiil's places are named
+          const zone = this._zoneMap ? this._zoneInk() : null;
+          if (zone) paintZoneMapStatic(ctx, env.view, zone, { paperW: env.paperW, paperH: env.paperH, part: 'over', places: this._zoneNames === false ? [] : this._zonePlaces(), zoom: this._zoneZoom() });
         };
         // AUDIT TESA II M11: the kept parts only while the land past the Bay is in the view - with none of its tiles to
         // paint there is no frame they save, and a sheet held on the Bay kept two canvases of its own size for nothing
@@ -1466,10 +1494,14 @@ export class HeldMapWindow {
           travellers: this._trav.filter((t) => playersOnMaps() && playerShown(t)).map((t) => ({ x: t.x, y: t.y, name: t.name, color: TV_KIN_COLORS[t.kin] ?? TRAVELLER_MARK_CSS, journey: t.journey, ship: t.ship })),   // TV3; OWS1: at sea, a ship; OW-WHO: the players' filters; OW-KIN: a friend's and a guild-mate's in theirs
           pulse: env.pulse,
         });
+        // the Greater Giants where they walk, on both maps - UNDER the waypoints, so a flag set on a giant stands over it
+        { const giants = this.deps.wildGiants?.() ?? []; if (giants.length) paintWildGiants(ctx, env.view, giants, { paperW: env.paperW, paperH: env.paperH, t: this._clock }); }
         this._paintWaypoints(ctx, env);   // WAYPOINTS: the flags over everything the sheet breathes
         // WILD1: my remains in the open zone, where they lie and for how long (net/wild/wildRemains.js, the host's word)
         const remains = this.deps.wildRemains?.() ?? [];
         if (remains.length) paintWildRemains(ctx, env.view, remains, { pulse: env.pulse, label: WILD_TEXT.mine });
+        const locked = this.deps.wildLocks?.();   // the halls my hour's lock still shuts, a padlock beside each
+        if (locked?.size) paintWildLocks(ctx, env.view, (this.deps.wildDungeons?.() ?? []).filter((h) => locked.has(h.key)), { paperW: env.paperW, paperH: env.paperH });
       },
       // the bay's keys stay with the WINDOW: I, H, P, the travel
       // panel's S/T/N/B and the resume prompt's Y/N are about this
@@ -1487,6 +1519,7 @@ export class HeldMapWindow {
         this._partyPoll -= dt;
         if (this._partyPoll <= 0) { this._partyPoll = PARTY_POLL_S; this._refreshParty(); }
         this._renderKey();   // MAP-KEY: a zoom across a band, or a palette landing, changes what the key says
+        this._renderZoneLegend();   // the tiers' map's legend says where I stand
         // TESA13: the land past the Bay's paint still owed for the view - TESA15: its kept tiles (ui/tamrielTiles.js) - the
         // kept layer painted again, and the next frame paints its share
         if (this._pastBayTiles?.takePending()) { this._staticKey = ''; this._dirty = true; }
@@ -1511,6 +1544,7 @@ export class HeldMapWindow {
         this._dropWash();   // AUDIT FB1031 II T1: nor the wash's
         this._showChrome(['search', 'ports', 'legend', 'card', 'key'], false);
         this._closePanel?.();
+        if (this._zoneMap) this._closeZoneMap({ quiet: true });   // the tiers' map is the world sheet's
       },
       // at rest the whole bay is on the sheet, centred - TAMRIEL1: and still so with the continent round it: the
       // home is the BAY's fit, centred on the Bay, and the continent is where the zoom goes from there
@@ -1518,11 +1552,20 @@ export class HeldMapWindow {
         ? viewCentredOn(this._size.width / 2, this._size.height / 2, this._bayFit(lim), lim)
         : null),
       // FINDME-TOWN: where I stand on the bay (the cross goes through it), and Find me's view of it - my pixel at the
-      // find's zoom or nearer (FINDME's glide, as it was)
+      // find's zoom or nearer, the tiers' map at its own (FINDME's glide, as it was)
       me,
       findMe: (lim, view) => {
         const p = me();
-        return p ? viewCentredOn(p.x, p.y, Math.max(view.scale, FOCUS_SCALE), lim) : null;
+        return p ? viewCentredOn(p.x, p.y, this._zoneMap ? view.scale : Math.max(view.scale, FOCUS_SCALE), lim) : null;
+      },
+      // the tiers' map is this sheet's - offered here, and its view held to the tiers' box (and a band of the world round
+      // it), the legend's room left on the right
+      zoneMap: true,
+      hint: () => (this._zoneMap ? ZONE_MAP_TEXT.hint() : null),   // the foot says the way back
+      limits: (paper) => {
+        if (!this._zoneMap) return null;
+        const mask = this.deps.wildMask?.() ?? null;
+        return mask ? zoneMapLimits(mask, { paperW: paper.w, paperH: paper.h }) : null;
       },
     };
     return sheet;
@@ -1707,12 +1750,41 @@ export class HeldMapWindow {
     return p[0] >= -8 && p[1] >= -8 && p[0] <= this._paper.w + 8 && p[1] <= this._paper.h + 8;
   }
 
+  /** The tiers' ink (ui/wild/wildZoneMap.js), built once a mask - or null before the host hands the tiers' mask (no maps
+   *  yet, or offline: the tiers are online's alone). */
+  _zoneInk() {
+    const mask = this.deps.wildMask?.() ?? null;
+    return mask ? zoneMapInk(mask) : null;
+  }
+  /** The tier I stand in (1-4), or 0 - off the player's caret, as the sheet draws it. */
+  _myZoneRing() {
+    const mask = this.deps.wildMask?.() ?? null;
+    const p = this._player;
+    return mask && p ? wildRingAt(p.x, p.y, mask) : 0;
+  }
+  /** How far in the tiers' map is, over its own fit (1 at the fit) - the names come in with it. */
+  _zoneZoom() {
+    const mask = this.deps.wildMask?.() ?? null;
+    const fit = mask ? zoneMapView(mask, { paperW: this._paper.w, paperH: this._paper.h })?.scale : null;
+    return fit ? this._view.scale / fit : 1;
+  }
   /** AUDIT TESA II M2: THE SHEET INKED AGAIN, WHOLE - the window's kept layer and the world sheet's kept parts with it
    *  (_sheetLayers, keyed by the view and the static key alone): every "paint it again" for news the static key does not
    *  carry (the zones' borders landing, the web face landing, a note's words, the hands' thumbs) comes here. Emptying the
    *  window's key alone repainted it out of the parts as they were - the zones' borders and the face appeared at the next
    *  pan. The tiles' own owed paint (takePending) is the one repaint that needs no part again. */
   _inkAgain() { this._staticKey = ''; this._sheetLayersKey = ''; this._dirty = true; }
+  /** The world model's marks parted - the Bay's (the marks' bake, paintInkStatic) and Cyrodiil's halls (kind 'hall',
+   *  inked over the tiers' wash) - the same model under the hover's and the press's reads, which keep the
+   *  whole list. Made again when the model or its marks move. */
+  _hallsApart(model) {
+    const had = this._splitMarks;
+    if (had && had.of === model && had.marks === model?.marks) return had;
+    const marks = model?.marks ?? [];
+    const halls = marks.filter((m) => m.kind === 'hall');
+    const bay = halls.length ? { ...model, marks: marks.filter((m) => m.kind !== 'hall') } : model;
+    return (this._splitMarks = { of: model, marks: model?.marks, bay, halls });
+  }
   /** ZOOM-FAST: the world sheet's two kept sub-layers (under the roads past the Bay and over them), the sheet's own size -
    *  or null where there is no canvas or no 2D context (painted straight on, as the window's kept layer falls back). */
   _sheetLayers(ctx) {
@@ -1726,6 +1798,72 @@ export class HeldMapWindow {
   }
   /** ZOOM-FAST: whether the view's scale moved within ZOOM_SETTLE_MS - a zoom still going (the first scale settles none). */
   _scaleSettling(scale) { return (this._settle ??= createZoomSettle())(scale, performance.now()); }   // AUDIT TESA II K3: the law, createZoomSettle
+  /** Cyrodiil's places for the tiers' map's names - the world model's marks inside the tiers, and the continent's own
+   *  places in them (its capital, its city-states and its towns, tamrielInk.js's cities) in the tiers' map's kinds, so they
+   *  come in with the zoom. */
+  _zonePlaces() {
+    const mask = this.deps.wildMask?.() ?? null;
+    if (!mask) return [];
+    const bay = (this._ensureWorldModel()?.marks ?? []).filter((m) => wildInside(mask, m.x, m.y)).map((m) => ({ x: m.x, y: m.y, name: m.name, kind: m.kind }));
+    const kindOf = (c) => (c.capital ? 'city' : ARENA_KIND_GLYPHS[c.kind] ?? 'hamlet');   // one kind a place across Tamriel, the sheet's (tamrielCityBucket)
+    const past = (this._model ? tamrielInkFor(this._model)?.cities ?? [] : []).filter((c) => wildInside(mask, c.x, c.y) && tamrielCityBucket(c, this.filters) >= 0).map((c) => ({ x: c.x, y: c.y, name: c.name, kind: kindOf(c) }));   // under the map's filters, as the sheet inks them
+    return bay.concat(past);
+  }
+  /** THE TIERS' MAP up - the world sheet held to Cyrodiil's tiers, its legend mounted beside it, the card stepped aside. */
+  _openZoneMap() {
+    const mask = this.deps.wildMask?.() ?? null;
+    if (!mask?.box || this._zoneMap || !this._sheet?.zoneMap) return false;   // the sheet that offers one (the world's)
+    this._zoneMap = true;
+    this._worldViewBeforeZone = this._view ? { ...this._view } : null;
+    if (this._selected) this._select(null);
+    this._closePanel?.();
+    this._showChrome(['card'], false);   // the key (the world map's own filters) stays on the tiers' map
+    this._zoneNames = true;
+    this._keySig = ''; this._renderKey?.();
+    this._renderZoneLegend();
+    this._writeHint();
+    this._staticKey = '';
+    this._setView(zoneMapView(mask, { paperW: this._paper.w, paperH: this._paper.h }) ?? this._view);
+    this._dirty = true;
+    return true;
+  }
+  /** The view centred on my pixel at once - the tiers' map at its own scale, the world map at the find-me's. */
+  _centerOnMe(scale = null) {
+    const p = this.deps.getPlayerPixel?.() ?? this._player;
+    if (!p || !this._paper || !this._view) return;
+    this._player = { x: p.x, y: p.y };
+    const sc = scale ?? this._view.scale;
+    this._setView({ ox: p.x + 0.5 - this._paper.w / (2 * sc), oy: p.y + 0.5 - this._paper.h / (2 * sc), scale: sc });
+  }
+  /** Back to the world map, where it was looking. */
+  _closeZoneMap({ quiet = false } = {}) {
+    if (!this._zoneMap) return;
+    this._zoneMap = false;
+    this._zoneLegend?.remove?.(); this._zoneLegend = null; this._zoneRing = -1;
+    this._writeHint();
+    this._staticKey = '';
+    if (!quiet) {
+      this._showChrome(['card'], true);
+      this._setView(this._worldViewBeforeZone ?? { ox: 0, oy: 0, scale: scaleMinOf(this._limits()) });
+      if (this.deps.zoneFirst?.()) this._centerOnMe(FOCUS_SCALE);   // standing on the tiers, the world map opens on me
+      this._keySig = ''; this._renderKey();
+    }
+    this._worldViewBeforeZone = null;
+    this._dirty = true;
+  }
+  /** The legend panel, rebuilt when the tier I stand in, the names' switch or a journey's trip changes. */
+  _renderZoneLegend() {
+    if (!this._zoneMap || !this._chrome?.root) return;
+    const ring = this._myZoneRing();
+    const goSig = this._zoneMap && this._panel === 'travel' && this._panelState?.trip ? 'go' : '';
+    if (this._zoneLegend && ring === this._zoneRing && this._zoneLegendNames === this._zoneNames && this._zoneGoSig === goSig) return;
+    this._zoneGoSig = goSig;
+    this._zoneLegend?.remove?.();
+    this._zoneRing = ring;
+    this._zoneLegendNames = this._zoneNames;
+    this._zoneLegend = buildZoneLegend(document, { ring, canBegin: this._zoneGoSig === 'go', onBegin: () => this._begin(), names: this._zoneNames !== false, onNames: () => { this._zoneNames = this._zoneNames === false; this._staticKey = ''; this._dirty = true; this._renderZoneLegend(); }, onBack: () => { if (this._phase === 'map') this._closeZoneMap(); } });
+    this._chrome.root.append(this._zoneLegend);
+  }
   /** TESA13 / AUDIT TESA II M7, M8, M14: the hover past the Bay - the continent's answer as the sheet inks it (its marks
    *  where it inks them, its cities under the map's filters and, on the continent, its capitals alone) and what it is on,
    *  with the city the press would take (`city`). */
@@ -1739,8 +1877,8 @@ export class HeldMapWindow {
    *  else: a journal's place, a journey Travel Options centres (MAP2) or asks to resume, a teleport's pick, a driver's
    *  map. The host says which opens are the player's own (`openOnMe`). */
   _findsMeFirst() {
-    return this._findMeFirst && !this._openedOnPlace
-      && !this.teleportationTravel && !this._it && !this._to?.isTravelActive && this._top !== 'resume';
+    return this._findMeFirst && !this._zoneMap && !this._openedOnPlace
+      && !this.teleportationTravel && !this._carriage && !this._to?.isTravelActive && this._top !== 'resume';
   }
   /** FINDME: glide to me and blink a red cross over me for three seconds.
    *  FINDME-TOWN (FIELD BUGS 2026-10-19f): ON THE SHEET THAT IS UP. Each sheet finds me in its own space - `findMe`, the
@@ -1795,16 +1933,20 @@ export class HeldMapWindow {
     if (this._marksDirty) {
       this._marksDirty = false;
       this._marksVersion = (this._marksVersion ?? 0) + 1;
+      // Cyrodiil's halls ride in as place rows of their own - marked as every place is (the dungeons' filter, the bands,
+      // the glyph's size), always discovered (everyone on the tiers sees the day's halls), their glyph a door
+      const halls = this.deps.wildHallSummaries?.() ?? [];
+      this._hallSig = halls.map((h) => h.wildHall.key).join(',');
       this._model.marks = buildInkMarks({
-        summaries: this.deps.mapDict?.values() ?? [],
+        summaries: halls.length ? [...(this.deps.mapDict?.values() ?? []), ...halls] : (this.deps.mapDict?.values() ?? []),
         filters: this.filters,
-        isDiscovered: (s) => this._discovered(s),   // MAP2: the ports arm before DFU's own test
+        isDiscovered: (s) => (s?.wildHall ? true : this._discovered(s)),   // the ports arm before DFU's own test
         isPort: (s) => hasPort(s?.mapID ?? s?.mapId),
         nameOf: (s) => this._summaryName(s),
         hubAt: (s) => this.deps.hubAt?.(s) ?? null,   // HUB1: online, the region's hub flies its pennant
         seatAt: (s) => this.deps.seatAt?.(s) ?? null,   // SEAT1a: online, while the seats are open, a seat's ring
         carriageAt: (s) => !!this.deps.carriageAt?.(s),   // OW-HUBS: a carriage at the town's gate - its wheel
-      });
+      }).map((m) => (m.summary?.wildHall ? { ...m, kind: 'hall', wildHall: m.summary.wildHall } : m));
     }
     return this._model;
   }
@@ -1831,7 +1973,7 @@ export class HeldMapWindow {
       measure: ctx?.measureText
         ? (t) => { ctx.font = stripFont(paperW); return ctx.measureText(t).width; }
         : null,
-      continent: this._tamriel,   // AUDIT TAMRIEL-WIDE D3: the world sheet is Tamriel's where it shows the continent
+      continent: this._tamriel || this._zoneMap,   // the world sheet is Tamriel's where it shows the continent
     });
     const model = sheet?.ensure?.() ?? null;
     if (!ctx || !model) return;
@@ -2052,10 +2194,11 @@ export class HeldMapWindow {
   }
 
   /** BAY-LEFT-MAPS (bible/10-UI/Held-Map-Arc.md): THE BOX THE SHEET'S MARKS AND FLAGS ARE READ OVER - the continent's frame
-   *  (world/tamriel/tamrielFrame.js tamrielFrameInBay) while the sheet shows it; the Bay's own sheet else. One box for
-   *  every reader, so no mark the sheet can draw is dropped by a bound the sheet does not have. */
+   *  (world/tamriel/tamrielFrame.js tamrielFrameInBay) while the sheet shows it, or the tiers' map (Cyrodiil's, past the
+   *  Bay) is up; the Bay's own sheet else. One box for every reader, so no mark the sheet can draw is dropped by a
+   *  bound the sheet does not have. */
   _marksBox() {
-    return this._tamriel ? tamrielFrameInBay() : { x0: 0, y0: 0, w: this._size.width, h: this._size.height };
+    return this._tamriel || this._zoneMap ? tamrielFrameInBay() : { x0: 0, y0: 0, w: this._size.width, h: this._size.height };
   }
 
   // ── SOC6: THE PARTY ON THE MAP ─────────────────────────────────
@@ -2070,7 +2213,7 @@ export class HeldMapWindow {
     const p = this.deps.getPlayerPixel?.();
     if (p && (p.x !== this._player.x || p.y !== this._player.y)) { this._player = { x: p.x, y: p.y }; this._dirty = true; }
     // BAY-LEFT-MAPS (bible/10-UI/Held-Map-Arc.md): EVERY MARK OVER THE SHEET'S OWN BOX - the continent's frame while it is
-    // shown, the Bay's own sheet else (_marksBox). The gates past the Bay, the
+    // shown (the tiers' map's too, which is Cyrodiil's), the Bay's own sheet else (_marksBox). The gates past the Bay, the
     // bounties and the quests were read so; the party, the travellers, the trader's coin, the serpent's ring, the Super
     // dungeon's, the arch's, the Ketch's, the Motherlodes, the POIs, the raids and the stars were read against the Bay's
     // 1000 x 500 and dropped past it
@@ -2333,8 +2476,8 @@ export class HeldMapWindow {
     const wpShown = waypointKindsShown(), wpAll = listWaypoints();
     const sig = [band, inks ? 1 : 0, dpr, ...groups.map((g) => (this.filters[g.filter] ? 1 : 0)),
       this._trav.length ? 1 : 0, playersOnMaps() ? 1 : 0, ...TV_WHO_GROUPS.map((g) => (who[g] ? 1 : 0)), who.renown,
-      ...WAYPOINT_KINDS.map((k) => `${wpShown[k] ? 1 : 0}:${wpAll.filter((w) => w.kind === k).length}`),
-      this.deps.witnessed?.open?.() ? 1 : 0, this.filters.witnessed ? 1 : 0].join('|');   // OW-WHO: and the players' row; WAYPOINTS: and theirs; WITNESS-MAP: and the witnessed ground's switch
+      ...WAYPOINT_KINDS.map((k) => `${wpShown[k] ? 1 : 0}:${wpAll.filter((w) => w.kind === k).length}`), this.deps.wildMask?.() ? 1 : 0,
+      this.deps.witnessed?.open?.() ? 1 : 0, this.filters.witnessed ? 1 : 0].join('|');   // OW-WHO: and the players' row; WAYPOINTS: and theirs; and Cyrodiil's tiers'; WITNESS-MAP: and the witnessed ground's switch
     if (sig === this._keySig) return;
     this._keySig = sig;
     if (typeof box.replaceChildren === 'function') box.replaceChildren(); else box.innerHTML = '';
@@ -2434,6 +2577,20 @@ export class HeldMapWindow {
       b.onclick = () => this._toggleFilter('witnessed');
       btns.append(b);
       row.append(btns);
+      box.append(row);
+    }
+    // CYRODIIL'S TIERS' ROW, while the tiers are inked (online): the door to the tiers' own map
+    if (this._zoneInk()) {
+      const row = el('div', 'hmkeyrow hmkeywild');
+      row.append(el('span', 'hmkeywho', ZONE_MAP_TEXT.title()));
+      const kinds = el('div', 'hmkeykinds');
+      const open = el('button', ['act', 'hmkeyflt', 'on', 'hmkeyzone'].join(' '), ZONE_MAP_TEXT.kicker());   // the key's toggle look, the tiers' edge
+      open.type = 'button'; open.tabIndex = -1;
+      open.onpointerdown = (ev) => ev.preventDefault?.();   // never the focus (the key's own law)
+      open.title = ZONE_MAP_TEXT.door();
+      open.onclick = () => { if (this._top || this._info || this._phase !== 'map') return; this._openZoneMap(); };
+      kinds.append(open);
+      row.append(kinds);
       box.append(row);
     }
   }
@@ -2738,8 +2895,8 @@ export class HeldMapWindow {
    *  and the journal's click-through all ask this, as the classic
    *  window's override is asked by all three. */
   _discovered(summary) {
-    // IT1: a driver's or a captain's map is the mod's over DFU's window, never Travel Options' (no ports filter); a captain's shows only the places by a dock with ShowOnlyDocks on (SeafarersMap.checkLocationDiscovered)
-    if (this._it) return this._it.kind === IT_POPUP.seafarer ? seafarerDiscovered(summary, checkLocationDiscovered(summary), this._it.settings) : checkLocationDiscovered(summary);
+    // a driver's map is DFU's window, never Travel Options' ports filter
+    if (this._carriage) return checkLocationDiscovered(summary);
     if (!portsFilterAllows(this.portsFilter, summary?.mapID ?? summary?.mapId)) return false;
     return checkLocationDiscovered(summary);
   }
@@ -2820,7 +2977,7 @@ export class HeldMapWindow {
    *  place under the cursor, or clears the mark when it is already this
    *  one. The ring is inked by paintInk in MarkLocationColor. */
   _markLocationHandler(sx, sy) {
-    if (this._it) return;   // AUDIT IT1 C1: CarriageMap has no MarkLocationHandler
+    if (this._carriage) return;   // a driver's map draws no mark
     if (!this._onSheet([sx, sy])) return;   // AUDIT-MAP2: off the paper is off the map
     const m = this._markerAt(sx, sy);
     if (!m) return;
@@ -2950,28 +3107,7 @@ export class HeldMapWindow {
    *  the host can honour it (AUDIT-TO1 I4, coordsAllowed: never online).
    *  Never on a teleport visit: a bare pixel is no place to appear. */
   _coordsAllowedHere() {
-    return !this._it && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;   // IT1: a driver's map is DFU's, with no bare-pixel arm
-  }
-
-  /** IT1: the mod's refusal of the place picked, or null - a driver's or a captain's map asks CreatePopUpWindow's NPC
-   *  arm (itMapRefusal), the player's own map ImmersiveTravelPopUp.OnPush's (DisableNormalTravel): both put the mod's
-   *  box over the map, and the second pops its popup with it, so on this sheet both are one notice and no panel. */
-  _itRefusalHere() {
-    const sel = this._selected;
-    if (sel?.place && sel.town) {   // TRAVEL-EVERYWHERE: a place past the Bay - its type, its capital, its province's region
-      if (!this._it) return playerPopUpRefusal(this.deps.immersiveSettings?.() ?? null, sel.town.locationType);
-      const politicAt = (x, y) => this.deps.maps?.getPoliticIndex?.(x, y) ?? 0;
-      const summary = { ...sel.town, mapID: null, regionIndex: (politicAt(Math.floor(sel.x), Math.floor(sel.y)) | 0) - 128 };
-      return itMapRefusal(this._it.kind, this._it.settings, { here: this.deps.itHere?.() ?? {}, summary, politicAt });
-    }
-    const summary = this._selected?.summary;
-    if (!summary || this._selected.coords) return null;
-    if (this._it) {
-      return itMapRefusal(this._it.kind, this._it.settings, {
-        here: this.deps.itHere?.() ?? {}, summary, politicAt: (x, y) => this.deps.maps?.getPoliticIndex?.(x, y) ?? 0,
-      });
-    }
-    return playerPopUpRefusal(this.deps.immersiveSettings?.() ?? null, summary.locationType);
+    return !this._carriage && !!this._to?.settings?.targetCoordsAllowed && (this.deps.coordsAllowed?.() ?? true) && !this.teleportationTravel;   // a driver's map has no bare-pixel arm
   }
 
   /** The teleport card's place line for a bare pixel: its region by the politic map (DFU's +128 band). BAY-LEFT-MAPS (AUDIT
@@ -2987,6 +3123,7 @@ export class HeldMapWindow {
   // ── SELECTION, TRAVEL, TELEPORT ────────────────────────────────
 
   _summaryName(summary) {
+    if (summary?.wildHall) return summary.wildHall.name;   // a Cyrodiil hall names itself
     // AUDIT-MAP A9: a summary with no region index (a stub, a malformed
     // row) names nothing rather than throwing out of every paint
     if (!Number.isInteger(summary?.regionIndex)) return '';
@@ -3011,7 +3148,7 @@ export class HeldMapWindow {
   }
 
   _select(mark) {
-    this._itRefusal = null;   // IT1: the mod's box goes with the pick it refused
+    this._carriageRefusal = null;   // the driver's words go with the pick they refused
     this._closePanel();
     if (!mark) { this._selected = null; this._dirty = true; this._renderCard(); return; }
     this._selected = { ...mark, name: mark.name || (mark.summary ? this._summaryName(mark.summary) : '') };
@@ -3033,32 +3170,29 @@ export class HeldMapWindow {
     // is a city's (TESA13); on the travel map a walk (OW-PAST-BAY). The one gate, whatever opens it (the card, the pick's
     // own confirm, a key)
     if (this._selected.pastBay && !(kind === 'teleport' ? this._selected.portal : this._selected.walk || this._selected.place)) return;   // OW-PAST-BAY: the travel map's a walk - TRAVEL-EVERYWHERE: or a place's journey
-    // IT1: the mod asks first - a refused place is its box over the sheet and no panel
-    if (kind === 'travel') {
-      this._itRefusal = null;   // AUDIT IT1 H-L1: asked again at every press, as the classic asks at every pick
-      const refusal = this._itRefusalHere();
-      if (refusal) { this._itRefusal = IT_TEXT[refusal]; this._renderCard(); return; }
+    if (kind === 'travel' && this._carriage) {
+      // a driver goes to towns and taverns alone, on the Bay's map or past it: his words on the card, and no panel
+      const picked = this._selected.pastBay ? this._selected.town : this._selected.summary;
+      this._carriageRefusal = carriageGoesTo(picked?.locationType) ? null : CARRIAGE_TEXT.townsOnly;
+      if (this._carriageRefusal) { this._renderCard(); return; }
     }
     this._panel = kind;
     if (kind === 'travel') {
       const d = this.deps;
       const readOnce = (v) => (typeof v === 'function' ? !!v() : !!v);
-      const it = this._it?.kind ?? null;   // IT1: the mod's popup - its own defaults, never the remembered toggles
+      const carriage = this._carriage;   // a driver's popup: its own toggles, never the remembered ones
       this._panelState = {
         // the three remembered choices open the panel (the classic
         // popup's Object.assign from the store)
-        // AUDIT IT1 M1: the player's own map while the mod is on and Travel Options off is the mod's CarriageMap,
-        // whose CreatePopUpWindow builds DFU's popup NEW at every pick (IL_0870-0885) - its own three, not the store's
-        opts: it ? itPopUpDefaults(it, this._it.settings)
-          : (d.immersiveSettings?.() && !this._to) ? freshTravelMapPopUpState() : { ...travelMapPopUpState() },
-        it,
+        opts: carriage ? carriagePopUpDefaults() : { ...travelMapPopUpState() },
+        carriage,
         // transports are SNAPSHOT at open - a horse bought mid-trip is
         // not a thing (DFU OnPush)
         hasHorse: readOnce(d.hasHorse), hasCart: readOnce(d.hasCart), hasShip: readOnce(d.hasShip),
         hasDragon: hasDragon(d.playerEntity?.()?.items),   // DRAGON6: snapshot with the three
         trip: null, confirm: false, notice: null,
-        // AUDIT-TO1 C2: the mod, for its ship laws - IT1: none over the mod's popup, which is DFU's
-        to: it ? null : (d.travelOptions?.() ?? null),
+        // AUDIT-TO1 C2: the mod, for its ship laws - none over a driver's popup, which is DFU's
+        to: carriage ? null : (d.travelOptions?.() ?? null),
       };
       this._refreshTrip();
       // AUDIT-TO1 C2: OnPush's guard (TravelOptionsPopUp.cs:53-67) over
@@ -3117,7 +3251,7 @@ export class HeldMapWindow {
    *  goes, however it goes. */
   _rememberPanel() {
     const o = this._panelState?.opts;
-    if (o && !this._panelState.it) setTravelMapPopUpState(o);   // IT1: the mod's popups are new each time - nothing of theirs is kept
+    if (o && !this._panelState.carriage) setTravelMapPopUpState(o);   // a driver's popup is new each time - nothing of it is kept
   }
 
   /** ONE JOURNEY for the card's bill: the walk priced once by
@@ -3141,16 +3275,14 @@ export class HeldMapWindow {
     if (!st?.opts || !this._selected) return;
     const sel = this._selected;
     const dest = sel.coords ? { x: Math.floor(sel.x), y: Math.floor(sel.y) } : summaryPixel(sel.summary);
-    // IT1: the mod's popup bills its own calculator's trip (systems/immersiveTravel.js itTrip) - DFU's fast travel,
-    // never walked, never Travel Options' scaled fare nor online's half
-    if (st.it) {
-      const t = itTrip(st.it, this._it.settings, {
-        start: this.deps.getPlayerPixel(), end: dest, opts: st.opts,
-        hasHorse: st.hasHorse, hasCart: st.hasCart, hasShip: st.hasShip, freeTavernRooms: !!this.deps.freeTavernRooms?.(),
+    // a driver's popup bills the carriage's ride - fast travel, never walked, never Travel Options' scaled fare nor
+    // online's half: the fare by distance is the same for everyone
+    if (st.carriage) {
+      const ride = carriageTrip({
+        start: this.deps.getPlayerPixel(), end: dest, speedCautious: st.opts.speedCautious,
         getClimateIndex: this.deps.getClimateIndex, playerEntity: this.deps.playerEntity?.() ?? null,
-        calc: { calculateTravelTime, guildFastTravel },
       });
-      st.trip = { ...t, days: travelDays(t.minutes), online: !!this.deps.noWorldTime?.(), walked: false };
+      st.trip = { ...ride, days: travelDays(ride.minutes), online: !!this.deps.noWorldTime?.(), walked: false };
       st.notice = null;
       this._renderCard();
       return;
@@ -3218,9 +3350,9 @@ export class HeldMapWindow {
   _toggleOpt(key) {
     const st = this._panelState;
     if (!st?.opts) return;
-    // IT1: the mod's popup - T and N are the foot/horse and inn buttons' toggles, which the mod overrides
-    if (st.it && key !== 'speedCautious') {
-      this._itPress(key === 'travelShip' ? 'transportToggle' : 'sleepToggle', { campOutButton: false });
+    // a driver's popup: T and N are the foot/horse and inn buttons' toggles, which it answers itself
+    if (st.carriage && key !== 'speedCautious') {
+      this._carriagePress(key === 'travelShip' ? 'transportToggle' : 'sleepToggle');
       return;
     }
     const settings = st.to?.settings;
@@ -3240,15 +3372,14 @@ export class HeldMapWindow {
     this._refreshTrip();
   }
 
-  /** IT1: a press on the mod's popup (systems/immersiveTravel.js itTogglePress) - a refusal is the mod's box, on this
-   *  sheet the panel's click-anywhere notice; the base arm re-bills the trip. A CLICK on either button of a pair goes
-   *  through every time, as DFU's handler runs on every click: the mod's refusal answers even the button already lit. */
-  _itPress(press, opts = {}) {
-    const st = this._panelState;
-    if (!st?.it) return;
-    const refusal = itTogglePress(st.it, st.opts, this._it.settings, press, opts);
-    if (refusal) { st.notice = IT_TEXT[refusal]; this._renderCard(); return; }
-    this._refreshTrip();
+  /** A transport or sleep press on a driver's popup: those toggles never change, so the driver's words stand in the
+   *  panel's notice - even over the button already lit. */
+  _carriagePress(press) {
+    const panelState = this._panelState;
+    const words = panelState?.carriage ? carriageToggleRefusalText(press) : null;
+    if (!words) return;
+    panelState.notice = words;
+    this._renderCard();
   }
 
   /** Begin: the disease box comes BEFORE the gold check - DFU's own
@@ -3295,8 +3426,8 @@ export class HeldMapWindow {
       travelShip: st.opts.travelShip,
       // AUDIT-TO1 C1: the popup's own word for a WALKED trip
       // (TravelOptionsPopUp.cs:80-83), which world.js forks on
-      playerControlled: st.it ? false : isPlayerControlledTravel(st.to?.settings, st.opts),
-      ...(st.it ? { immersive: st.it } : {}),   // IT1: a driver's trip - DFU's fast travel, which world.js lets through online
+      playerControlled: st.carriage ? false : isPlayerControlledTravel(st.to?.settings, st.opts),
+      ...(st.carriage ? { carriage: true } : {}),   // a driver's ride - fast travel, online too
     };
     const computed = {
       // AUDIT-MAP D1: a walked trip hands its WALKED estimate - the popup's
@@ -3393,11 +3524,9 @@ export class HeldMapWindow {
       : past?.on === 'land' && !inBay(px, py) && this._coordsAllowedHere() ? this._pastBayPick(px, py, toFormat(TO_TEXT.MsgTargetCoords, px, py), { bare: true }) : null;
     return pick && (pick.place || pick.walk) ? pick : null;
   }
-  _walksPastBay() { return !!this._tamriel && !this.teleportationTravel && !this._it && !!this._to; }
-  /** TRAVEL-EVERYWHERE (2026-10-28, the owner: "Like how it works in the bay should be how it works everywhere"): does a
-   *  place past the Bay travel as a Bay place does? The player's own map and a carriage driver's - a captain's docks are
-   *  the Bay's table (systems/immersiveTravelTables.js). */
-  _travelsPastBay() { return !!this._tamriel && !this.teleportationTravel && (!this._it || this._it.kind === IT_POPUP.carriage); }
+  _walksPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel && !this._carriage && !!this._to; }
+  /** Does a place past the Bay travel as a Bay place does? On the player's own map and on a carriage driver's alike. */
+  _travelsPastBay() { return (!!this._tamriel || this._zoneMap) && !this.teleportationTravel; }
 
   // ── SEARCH (the find box's laws, bay-wide) ─────────────────────
 
@@ -4029,10 +4158,10 @@ export class HeldMapWindow {
     const [mx, my] = toMap(this._view, sx, sy);
     const px = Math.floor(mx), py = Math.floor(my);
     const outside = px < 0 || py < 0 || px >= this._size.width || py >= this._size.height;
-    // TAMRIEL1: beyond the Bay the continent answers - a city, its province, or the sea - and nothing is picked. AUDIT
-    // TESA II M14: and on the Bay's side of the seam a city's or a mark's glyph past it answers (tamrielHoverAt: the city and
-    // the mark alone, within their reach)
-    const past = this._tamriel ? this._pastBayHover(mx, my) : null;
+    // TAMRIEL1: beyond the Bay the continent answers - a city, its province, or the sea - and nothing is picked; the
+    // tiers' map, on Cyrodiil's ground, answers as the world map does. AUDIT TESA II M14: and on the Bay's side of the
+    // seam a city's or a mark's glyph past it answers (tamrielHoverAt: the city and the mark alone, within their reach)
+    const past = (this._tamriel || this._zoneMap) ? this._pastBayHover(mx, my) : null;
     if (outside || past) {
       if (!past) return null;
       // AUDIT TESA II M8: bare land past the Bay answers with its ore card, as the Bay's own ground below - the host's
@@ -4060,7 +4189,7 @@ export class HeldMapWindow {
   /** TESA2: the city past the Bay a press on the teleport map takes - one the sheet inks, with the pixel the world stands it
    *  on - or null (AUDIT TESA II M7; BAY-LEFT-MAPS C11: under the Ports filter too). */
   _portalCityAt(sx, sy) {
-    if (!this._tamriel || !this.teleportationTravel) return null;
+    if (!(this._tamriel || this._zoneMap) || !this.teleportationTravel) return null;
     const [mx, my] = toMap(this._view, sx, sy);
     const city = tamrielCityAt(mx, my, this._view, tamrielInkFor(this._model), { filters: this.filters, continent: onContinent(this._view.scale, this._bayFit()), portsOnly: this.portsFilter });
     return city?.pixel ? city : null;
@@ -4068,7 +4197,7 @@ export class HeldMapWindow {
 
   _pickAt(sx, sy) {
     if (!this._onSheet([sx, sy])) return;   // AUDIT-MAP2: off the paper is off the map (the sprite's hands, the world)
-    const m = this._markerAt(sx, sy);
+    const m = this._markerAt(sx, sy);   // a Cyrodiil hall is a mark like every place - pressed, it is picked
     if (m) { this._select(m); return; }
     // AUDIT GUIDE K1/K4: a quest's diamond stands above its place, out of the place mark's reach - pressed, it picks the
     // place (never a journey to the bare pixel north of it), whatever this band or the key hides
@@ -4146,7 +4275,7 @@ export class HeldMapWindow {
     //   - the ship refusal (_toggleOpt below) is one of
     //     TravelOptionsPopUp.cs:168-180's three message boxes, which the
     //     classic twin still draws as a buttonless parchment
-    //     (ui/travel/travelPopUp.js:"if (this.top === 'itPush' || this.top === 'itBox') return", `this.top` with no MB_BUTTONS)
+    //     (ui/travel/travelPopUp.js:"if (this.top === 'carriageBox') return fitBoxRows", `this.top` with no MB_BUTTONS)
     //   - "not enough gold" (_confirmDiseased below) is
     //     DaggerfallTravelPopUp.cs:394-406, showNotEnoughGoldPopup,
     //     `messageBox.ClickAnywhereToClose = true` over TEXT.RSC 454
@@ -4168,7 +4297,7 @@ export class HeldMapWindow {
     // turned closes the card, and a refusal still in its state must not
     // stand on the panel over a card that is gone (re-audit B6).
     const cardUp = !!this._selected && this._phase === 'map';
-    const cardNotice = cardUp ? ((this._panel === 'travel' && this._panelState?.notice) || (feeRefused ? 'You do not have enough gold.' : null) || this._itRefusal || null) : null;   // IT1: the mod's refusal of the place
+    const cardNotice = cardUp ? ((this._panel === 'travel' && this._panelState?.notice) || (feeRefused ? 'You do not have enough gold.' : null) || this._carriageRefusal || null) : null;
     // (The `!onPanel` arms of this window - the info block drawn into
     // .hmbox, the card's own hmnotice/hmprompt lines - are its
     // classic-skin fork and unreachable in the shipping game:
@@ -4201,8 +4330,7 @@ export class HeldMapWindow {
       for (const q of at.flatMap((x) => x.quests ?? [])) card.append(el('p', 'hmquest', q.left ? `${q.title} - ${q.left}` : q.title));
     }
 
-    // IT1: the mod's refusal, in the card where the panel cannot carry it (the classic-skin fork, as the fee's below)
-    if (this._itRefusal && !onPanel) card.append(el('p', 'hmnotice', this._itRefusal));
+    if (this._carriageRefusal && !onPanel) card.append(el('p', 'hmnotice', this._carriageRefusal));   // where no panel carries it
     if (this._panel === 'teleport') {
       // AUDIT-TO1 C3: the fee first. No purse for it: the mod's
       // notEnoughGold box, and the map closes (:497-500). ENH-NOTICE3:
@@ -4242,9 +4370,9 @@ export class HeldMapWindow {
         card.append(row);
         return;
       }
-      // IT1: whose ride this is - a driver's or a captain's (the classic popup is DFU's art and says nothing; this card
-      // is the port's own, and a player at a driver's map should know the fare is his)
-      if (st.it) card.append(el('p', 'hmmeta', st.it === IT_POPUP.seafarer ? 'A ship captain\u2019s passage' : 'A carriage ride'));
+      // whose ride this is: the classic popup is DFU's art and says nothing, and a player at a driver's map should know
+      // the fare is the driver's
+      if (st.carriage) card.append(el('p', 'hmmeta', 'A carriage ride'));
       const pairs = [
         ['Speed', 'speedCautious', 'Cautiously', 'Recklessly'],
         ['Passage', 'travelShip', 'By ship', 'By land'],
@@ -4258,9 +4386,9 @@ export class HeldMapWindow {
           // a click ASSIGNS its member; the hotkeys toggle - the
           // popup's own asymmetry
           b.onclick = () => {
-            // IT1: the mod's popup hears every click (its handlers override the base's)
-            if (st.it && key === 'travelShip') { this._itPress('transportClick', { ship: value }); return; }
-            if (st.it && key === 'sleepModeInn') { this._itPress('sleepClick', { inn: value }); return; }
+            // a driver's popup hears every transport and sleep click itself
+            if (st.carriage && key === 'travelShip') { this._carriagePress('transportClick'); return; }
+            if (st.carriage && key === 'sleepModeInn') { this._carriagePress('sleepClick'); return; }
             if (st.opts[key] !== value) this._toggleOpt(key);
           };
           row.append(b);

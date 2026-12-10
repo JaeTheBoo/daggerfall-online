@@ -8,6 +8,7 @@ import { askHome, charHomesOn } from './characterHome.js';
 import { inCover } from './cellNodes.js';
 import { REALM_CHARACTER_RE } from '../../src/net/identityToken.js';
 import { cellRoomOfWire, isCellRoom, worldRoom } from '../../src/net/wire.js';
+import { SEAT_OF } from '../../src/net/realm/actKinds.js';
 
 /** The rooms a home keeps for its character, the newest: a page sits in one, and a moment in two. */
 export const SEAT_ROOMS_MAX = 8;
@@ -34,8 +35,6 @@ export function seatFor(rooms, want) {
   for (let i = rooms.length - 1; re && i >= 0; i--) if (re.test(rooms[i])) return rooms[i];
   return null;
 }
-/** Whether a seat in `rooms` stands where a bank's or a shipyard's act asks: a town, or a building in one. @param {string[]} rooms */
-export const seatedInTown = (rooms) => seatFor(rooms, 'town') !== null;
 /** The fewest milliseconds between two cells told for one socket. A page that crosses cells fast tells its home at
  *  most this often, and the cell it stands in at the next pose after the wait is the one told: the last cell wins. */
 export const SEAT_CELL_MS = 2_000;
@@ -57,6 +56,27 @@ export function seatHoldingPixel(rooms, o, want = 'any') {
   if (!at || !isCellRoom(at) || !Array.isArray(o) || !Number.isSafeInteger(o[0]) || !Number.isSafeInteger(o[1])) return at;
   const cell = worldRoom(o[0], o[1]);
   return rooms.includes(cell) ? cell : at;
+}
+
+/**
+ * The seat act `k` is asked at, from the seats the home keeps (`rooms`) and the page's map pixel `o`: `{ at }` (null
+ * for no place), `{ why: 'again' }` while no seat is told, or `{ why: 'seat' }` for the wrong kind. A station's act
+ * reads the newest seat, as its fee does (homeStationSeat.js): a building's is its place, and a dungeon or a street
+ * none. No seat, or a ship's cell at sea, is a station in a room the relay never seats.
+ * @param {string} k @param {string[]} rooms @param {unknown} o
+ * @returns {{ at: string | null } | { why: 'again' | 'seat' }}
+ */
+export function actSeatOf(k, rooms, o) {
+  const want = Object.hasOwn(SEAT_OF, k) ? SEAT_OF[k] : null;
+  if (!want) return { at: null };
+  if (want === 'station') {
+    const newest = seatFor(rooms, 'any');
+    if (newest == null || isCellRoom(newest)) return { at: null };
+    return newest.startsWith('interior:') ? { at: newest } : { why: 'seat' };
+  }
+  if (!rooms.length) return { why: 'again' };
+  const at = k === 'journey' || want === 'street' ? seatHoldingPixel(rooms, o, want) : seatFor(rooms, want);
+  return at ? { at } : { why: 'seat' };
 }
 
 /** Whether the socket's attachment `a` names a realm character a home keeps. @param {any} env @param {any} a */

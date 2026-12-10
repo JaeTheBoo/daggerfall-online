@@ -75,10 +75,11 @@ unanswered or CI unfinished.
 **The website by hand.** The owner runs each as root. On a new box, `site-pull.sh setup <commit>` installs the pull,
 stores the token unless one is kept, and serves that commit, following nothing. `on` then follows `main`; on the
 beta, `on rehearsal` follows that branch. `token` replaces the token, and keeps the old one if GitHub refuses the
-new one. `at <commit>` serves one commit of `main` or `rehearsal`, on any realm, and follows nothing, which also
-accepts a commit the gate refused; `on` then proves from there. `setup` and `at` check the tree's rules but not the
-review or CI. `hold` stays on the commit served, `back` serves the one before from the box's own copy, and `off`
-gives `/` to the game's page (`off --no-page` once it has none). Each writes `/etc/dfo-site/pull` and starts a round.
+new one. `at <commit>` serves one commit of `main` or `rehearsal`, on any realm, and follows nothing; `on` then
+proves from there. `setup` and `at` are root's own commands: they check the tree's rules, and the review and CI proof
+applies to every commit the box follows after them. `hold` stays on the commit served, `back` serves the one before
+from the box's own copy, and `off` gives `/` to the game's page (`off --no-page` once it has none). Each writes
+`/etc/dfo-site/pull` and starts a round.
 
 `status` shows the state, the release served, the one before, the last decision and the token's expiry. After `off`
 nothing is served, so `hold` refuses. A command whose round writes no decision says so, and
@@ -122,10 +123,15 @@ website pull turned off, and the record last. Its folder stays, for a restore on
 own folder (`/srv/dfo/<realm>`), units (`dfo-<realm>-*`), configs (`wrangler.<realm>.toml`) and served folders. The
 scripts that run from a copy, such as the backup client and the secret door, read the record each time.
 
-**Each realm's names** are in `realms.mjs`, the one table of them. The beta's are `beta.daggerfalljs.dev`,
-`beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`, `accounts`, `relay`, `gs` and
-`staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked. Each box's watch probes
-both realms' public names, wherever DNS points them.
+**Each realm's names** are in `src/net/realmHosts.js`, the one table of them, which `realms.mjs` reads. The beta's are
+`beta.daggerfalljs.dev`, `beta-accounts`, `beta-relay`, `beta-gs` and `staff.beta`. Live's are `daggerfalljs.dev`,
+`accounts`, `relay`, `gs` and `staff`, and `www.daggerfalljs.dev` sends a browser on to the page with the path it asked.
+Each box's watch probes both realms' public names, wherever DNS points them.
+
+**The page joins only its realms' servers.** It hands the relay and the game server the player's sign-in, so it joins
+the relay a link's `?server=` or the Relay setting names only where that is a realm's own relay or one on this machine
+(`isRealmServer`), and the main realm's relay otherwise (`src/scenes/realmHomeHost.js` `realmRelayOf`). A `?gs=` is held
+to the realms' game servers the same way. A realm's own server is joined only over `wss:`.
 
 **On one box** the account service runs beside the relay under `run.mjs`, and no line is made. The laws the service
 reads (`HANDOVER`, `LOST_SPOILS`, `STAFF_METRICS`) go into its file on the box too. The stack's Caddyfile gathers
@@ -144,7 +150,9 @@ counts players alone.
 a worktree with its own packages, and serves it, so the services' checkout is never touched. It keeps the served page
 instead when no file a page is built from changed since that page was built (`realm_page_after` in `realm.sh`). The
 commit the served page was built from is recorded in `$REALM_DIR/running/page`. Delete it to have the next deploy
-build the page again.
+build the page again. The build names each file under `/assets/` by its content, so the page tells a browser to keep
+those a year and never ask again (`Cache-Control: immutable`). Only a file that is there is kept that way. The page
+itself and every other file get no such word.
 
 **The staff site.** `realm-page.sh` serves the staff page at the root of its own site (`STAFF_SITE`), with the
 build's `/assets/` and nothing else. Its `/staff/` and the game's `/staff/` send a browser to that root. Every answer
@@ -394,6 +402,15 @@ writes the secret into the file and restarts the account service. The workflow f
 variables `BETA_BOX_HOST` and `BETA_BOX_HOST_KEY`, and logs in with the secret `BETA_DOOR_SSH_KEY`. Run it after the
 application's ID reaches the box, since a secret beside another application's ID refuses every sign-in too. The
 command reads `NAME=value` lines, and a bare line is this secret. One line it cannot take changes nothing.
+
+**The name lists.** Each role and title list (every `*_HANDLES`, `DISCORD_MODERATORS` and `OWNER_KEYS`) is a var
+that `server-account/wrangler.toml` keeps blank, since the repository is public. The names live in the repository's
+secret `HANDLE_LISTS`, one `NAME=value` line each. A line that starts with `#` is a note. The account service reads
+`secrets/account.env` over its config, so a list there wins. `live-secrets` sends every list to live.
+`beta-discord-secret` sends them too, and the beta's door keeps only `BETA_TITLE_LISTS` (`realmConfigs.mjs`) and
+skips the rest. A list holds letters, digits and `._,:+/=-`, since the file cannot hold a space, quote, `#` or `$`.
+An empty line clears a list. GitHub never shows a secret again, so keep a copy of the lines. To change a list,
+replace the whole secret and run the workflow.
 
 **The staff page's settings door.** While the account service runs on the box, `realm-stack.sh` also runs
 `dfo-<realm>-settings` (`infra/realm/settingsDoor.mjs`) as dfo on `127.0.0.1:8792`. The account service reaches it

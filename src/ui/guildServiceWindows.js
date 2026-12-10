@@ -20,7 +20,6 @@ import { nativeMetrics } from './native/nativePanel.js';
 import { layoutMessageBox, drawMessageBox, messageBoxHit, MB_BUTTONS, fitBoxRows } from './messageBox.js';   // AUDIT FB1019f F1: fitBoxRows, a long row wrapped on the screen
 import { noticeFrame, noticeRelease } from './enhanced/enhancedNotice.js';   // ENH-NOTICE2: the window's own click-anywhere box, as the enhanced panel
 import { ListPickerWindow, listPickerArtLoaded } from './listPicker.js';
-import { wrapText } from './talkWindow.js';
 import { InputMessageBoxWindow } from './inputMessageBox.js';   // CM11: a field box IS a pushed DaggerfallInputMessageBox
 import {
   trainingOffer, canAffordTraining, tooSkilledToTrain, trainSkill, trainableSkills,
@@ -561,8 +560,3 @@ export function buildCureDiseaseFlow(entity, guild, membership, deps) {
   }], { onClose });
 }
 
-/** Wrap-text helper the host uses when a row is wider than the box's
- *  own wrap (the parchment sizes to its widest row, so a TEXT.RSC
- *  record with no line breaks would grow it past the screen). */
-export const wrapRows = (font, rowsIn, width = 260) => (rowsIn ?? [])
-  .flatMap((r) => wrapText(font.fnt, r.text, width).map((text) => ({ ...r, text })));

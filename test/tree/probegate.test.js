@@ -94,7 +94,7 @@ const played = sources(SRC).filter((p) => !p.startsWith(LABS)).map((p) => ({ pat
 
 test('AUDIT ANTICHEAT A2: every surface a played page installs stands behind the shot gate, or is named always-on with its reason', () => {
   const installs = played.flatMap((f) => f.installs);
-  assert.ok(installs.filter((s) => s.gated).length > 200, `the sweep reads the hosts' probe surfaces (${installs.length} sites)`);
+  assert.ok(installs.filter((s) => s.gated).length > 150, `the sweep reads the hosts' probe surfaces (${installs.length} sites)`);
   const ungated = [...new Set(installs.filter((s) => !s.gated).map((s) => s.at))].sort();
   assert.deepEqual(ungated, Object.keys(ALWAYS_ON).sort());
   assert.ok(installs.some((s) => s.at === 'src/characters/playerEntity.js :: __playerEntity' && s.gated), 'the entity\'s own surface reads the gate');

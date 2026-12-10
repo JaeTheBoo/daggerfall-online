@@ -328,7 +328,7 @@ test('AUDIT MERGE-PLUS A2 the leave: a member\'s leave answers, beside her own n
   assert.deepEqual(heard(ma), ['aldr-0001:hail'], 'she hears the guild');
   tick(5000);
   // a token her client minted a moment before she left (a few minutes' life, spent at a hello)
-  const preLeave = await mintToken({ s: mara.id, n: 'mara-0004', k: 'linked', gi, gt: 'HND', gm: maraRow }, kp.privateKey, { subtle, nowS: nowS() - 2 });
+  const preLeave = await mintToken({ s: mara.id, n: 'mara-0004', k: 'linked', ad: 'room', gi, gt: 'HND', gm: maraRow }, kp.privateKey, { subtle, nowS: nowS() - 2 });
   const left = (await call('/v1/guilds/leave', { character: mara.character }, mara.secret)).body;
   assert.equal(left.ok, true);
   assert.deepEqual(await claimsOf(left.order, 'guild'), { o: 'guild', s: mara.id, gi: undefined, gt: undefined, gm: undefined }, 'she wears none');
@@ -403,7 +403,7 @@ test('AUDIT MERGE-PLUS A3 the sleep: the hub keeps its held removals in its stor
   const cass = h.connect(); await h.hello(cass, 'cass-0003', null, { gi: G1, gt: 'HND', gm: 'm3' });
   tick(5000);
   const t = nowS();
-  const sign = (claims, at) => mintToken({ s: 'acct-mara-0002', k: 'guest', ...claims }, kp.privateKey, { subtle, nowS: at });
+  const sign = (claims, at) => mintToken({ s: 'acct-mara-0002', k: 'guest', ad: 'room', ...claims }, kp.privateKey, { subtle, nowS: at });
   // what Mara holds from before her removal: a token from before she joined (no guild), her join's order, and two
   // tokens minted after she joined
   const bare = await sign({ n: 'mara-0005' }, t - 4);
@@ -447,7 +447,7 @@ test('AUDIT MERGE-PLUS A3 the keeping: a hold is kept while anything said before
   const kp = await h.signer();
   const aldric = h.connect(); await h.hello(aldric, 'aldr-0001', null, { gi: G1, gt: 'HND', gm: 'm1' });
   tick(5000);
-  const hoarded = await mintToken({ s: 'acct-mara-0002', n: 'mara-0003', k: 'guest', gi: G1, gt: 'HND', gm: 'm2' }, kp.privateKey, { subtle, nowS: nowS() - 2 });
+  const hoarded = await mintToken({ s: 'acct-mara-0002', n: 'mara-0003', k: 'guest', ad: 'room', gi: G1, gt: 'HND', gm: 'm2' }, kp.privateKey, { subtle, nowS: nowS() - 2 });
   const remove = async (s, gm) => h.room.webSocketMessage(aldric, JSON.stringify({
     t: 'guildout', order: await mintGuildOutOrder({ s, gi: G1, gm }, kp.privateKey, { subtle, nowS: nowS() }),
   }));

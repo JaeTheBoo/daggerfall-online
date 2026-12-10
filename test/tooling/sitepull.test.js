@@ -473,13 +473,13 @@ test("install and each deploy write the realm's names, its folder, the command a
   });
 });
 
-test("the self-check's stand-in holds the modes the realm's stack sets: /srv/dfo open to all, the secrets to dfo alone", () => {
+test("the self-check's stand-in follows the modes the realm's stack sets", () => {
   const stack = read('infra/realm/realm-stack.sh').split('\n').map((line) => line.trim());
-  assert.ok(stack.includes('install -d -m 755 /srv/dfo'), 'the self-check must pass the /srv/dfo every deploy leaves at mode 755');
+  assert.ok(stack.includes('install -d -m 755 /srv/dfo'), 'the self-check must pass /srv/dfo as deploys leave it');
   assert.ok(stack.includes('chmod 700 "$REALM_DIR/secrets"'), 'and its stand-in takes the secrets as mode 700, as the stack makes them');
 });
 
-test("the self-check stops install where the realm names no folder, has no secrets yet, or lets dfo-site enter them, or where dfo-site lacks git 2.38, jq, curl or iconv, and passes a /srv/dfo that deploys keep open (mutants: the self-check on the wrong folder; the secrets left unchecked; missing secrets taken as shut; no realm folder taken as one)", { skip }, () => {
+test("the self-check stops install where the realm names no folder, has no secrets yet, or lets dfo-site enter them, or where dfo-site lacks git 2.38, jq, curl or iconv, and passes /srv/dfo as deploys leave it (mutants: the self-check on the wrong folder; the secrets left unchecked; missing secrets taken as shut; no realm folder taken as one)", { skip }, () => {
   onSite((site) => {
     const realm = `${site.box}/srv/dfo/beta`;
     const secrets = `${realm}/secrets`;
@@ -488,7 +488,7 @@ test("the self-check stops install where the realm names no folder, has no secre
     const fine = check();
     assert.equal(fine.status, 0, fine.stderr);
     const open = check({ SUDO_ENTERS: `${site.box}/srv/dfo ${realm}` });
-    assert.equal(open.status, 0, `a /srv/dfo of mode 755, as every deploy leaves it, with its secrets shut: ${open.stderr}`);
+    assert.equal(open.status, 0, `/srv/dfo as deploys leave it, with its secrets shut: ${open.stderr}`);
     for (const [why, env, said] of [
       ['no realm folder', { REALM_DIR: '' }, 'realm.sh names no folder for the realm'],
       ['no secrets yet', { REALM_DIR: `${site.box}/srv/dfo/live` }, `no ${site.box}/srv/dfo/live/secrets to check: set up the realm's stack first`],
