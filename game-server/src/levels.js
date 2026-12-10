@@ -30,6 +30,7 @@ import { madeDungeonOf, pastTheBayRoom, pastTheBayMaps, spawnIndexOf, madeBlocks
 import { warmLairs } from './pastTheBayLairs.js';
 import { madeTownRoom, warmMadeTowns } from './madeBuildings.js';
 import { tamrielReady } from './serverTamriel.js';
+import { cyrodiilMask } from '../../src/systems/wild/cyrodiilZone.js';
 import { abyssWaterLevel, boundsTopY } from '../../src/world/oceanHoles.js';
 
 /** A block's water level that means no water. */
@@ -259,9 +260,9 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
   };
   /**
    * Everything a room's first build reads and works out once a thread, done ahead of any room: the game's files,
-   * the world-data door with the town packs, the continent, and the tables of the towns, lairs and dungeons the port
-   * made past the Bay. Each takes hundreds of milliseconds, which a build in a tick's gap has not got. Answers the
-   * milliseconds it took.
+   * the world-data door with the town packs, the continent, the tables of the towns, lairs and dungeons the port
+   * made past the Bay, and Cyrodiil's tiers, which a cell's first ask reads. Each takes hundreds of milliseconds,
+   * which a build in a tick's gap has not got. Answers the milliseconds it took.
    */
   levelOf.warm = async () => {
     const t0 = performance.now();
@@ -274,6 +275,7 @@ export function createLevelSource(arena2, root = new URL('../../', import.meta.u
       pastTheBayMaps(files.maps);
       spawnIndexOf(files.maps);
       madeBlocks(files);
+      cyrodiilMask();
     }
     return performance.now() - t0;
   };

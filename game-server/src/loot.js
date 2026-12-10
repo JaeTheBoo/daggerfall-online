@@ -318,7 +318,10 @@ export class RoomLoot {
     let holder = { pile: box.holder.pile };
     if (foe) {
       const mark = foe.enc ? (foe.marks ?? null) : this.markOf(foe);
-      const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
+      const marked = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;
+      // a foe of a tiered ground rolls at its tier's share, and a Greater Giant takes its two drops (roomBaseRoll.js)
+      const tier = foe.rec?.street?.tier;
+      const src = tier ? { ...marked, tierRing: tier.ring, greaterGiant: Number.isInteger(tier.giant) } : marked;
       holder = { foe: { entity: foe.entity, mobileType: foe.t, src, eliteFoe: !!mark?.elite } };
     }
     // an Ocean Hole's abyss's lists take its upgrade, as its page's do
