@@ -35,6 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
+  world376: 'fa8c7acabeb9807c1c5ae25ccc92bdabe450459217c7929bd4f57d6666f55882',   // world375's relay whose homes take the Wagon Yard's mend from a town's street
   world375: 'eaccd60c5b85ea63d285af2d34aab2a907afa251285a495e1e4c5eceef56f2f0',   // world374's relay whose homes log a roll the stock did not answer, with why, a line a minute at most
   world374: '293c2b45d62bf7db018465ac9f12b52c475ddeddbd90412dc8728fbc51151965',   // world373's relay whose bank balances pay only whole gold, and whose doors refuse a token that names no door
   world373: 'd7beb6a9478631255b2873c4ab82677ea2d5c57f5c291c9147ffe9017a0e72e6',   // world372's relay whose homes hold no raise to a wait, the held clock with no raise mark
