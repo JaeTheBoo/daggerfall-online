@@ -19,7 +19,7 @@ rented rooms, loans, repairs, training cooldowns, infections, and the rest windo
 **Which clock a law reads.** The sun, moons, calendar, seasons, weather, the vampire's day and night, the werewolf's
 moon, spawn tables, prices, shops and everything players share read the world's clocks. The body and its contracts read
 the character's: magic rounds (spell durations, diseases, poisons, infections, the vampire's thirst, the werewolf's
-urge), the needs, conjured items, the enemy alert's decay, the six-hour skill check, training's twelve-hour cooldown, a
+urge), the needs, conjured items, the enemy alert's decay, the skill check's stamp, training's twelve-hour cooldown, a
 guild's rank wait, guild letters, rented rooms, loans and repairs, reputation drift, the racial quests, and the
 wandering-spawn cadence. Quest countdowns follow the rule on `06-Systems/Quest-Arc.md`.
 
@@ -60,8 +60,8 @@ it, and never lets the world's minute pass the realm's. The page moves a clock t
 yet bounds how far the character's clock runs ahead of the world's: a journey, a sentence, a quest or a cure moves it
 on the page's word. Beside them the home runs a held clock of game minutes it vouches for. Three things move it: live
 play, 12 minutes for each real minute; each night the home takes, 480 minutes; and each training session or quest
-lesson it judges, 180 minutes. A night needs ten live minutes since the last. The raise's six hours and training's
-twelve are counted on it (11-Multiplayer/Server-Character.md, The held gates).
+lesson it judges, 180 minutes. A night needs ten live minutes since the last. Training's twelve hours are counted on
+it; a raise has no wait online (11-Multiplayer/Server-Character.md, The held gates).
 
 ## Rules
 

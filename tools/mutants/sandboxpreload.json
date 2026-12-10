@@ -1,0 +1,98 @@
+[
+  {
+    "name": "SANDBOX-the-game-window-unsandboxed",
+    "file": "app/main.cjs",
+    "old": "keep the bridge on the game's pages\n      sandbox: true,\n",
+    "new": "keep the bridge on the game's pages\n      sandbox: false,\n",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "a Chromium bug in the game page runs with the player's own rights"
+  },
+  {
+    "name": "SANDBOX-the-preload-requires-node",
+    "file": "app/preload.cjs",
+    "old": "const { contextBridge, ipcRenderer } = require('electron');\n",
+    "new": "const { contextBridge, ipcRenderer } = require('electron');\nconst path = require('node:path');\n",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "the sandbox refuses the require and the page boots with no bridge: no saves, no settings"
+  },
+  {
+    "name": "SANDBOX-every-read-waits-on-the-main-process",
+    "file": "app/preload.cjs",
+    "old": "      if (kept && now >= kept.at && now - kept.at < READ_KEPT_MS) return kept.value;\n",
+    "new": "      if (false) return kept.value;\n",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "hundreds of synchronous asks a second in a town, each one a wait on the main process"
+  },
+  {
+    "name": "SANDBOX-a-hand-edited-file-never-seen",
+    "file": "app/preload.cjs",
+    "old": "now - kept.at < READ_KEPT_MS) return kept.value;",
+    "new": "now - kept.at >= 0) return kept.value;",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "a file the player edits or copies in is never read until the page reloads"
+  },
+  {
+    "name": "SANDBOX-the-screenshot-kept",
+    "file": "app/preload.cjs",
+    "old": "      if (keep) readKept.set(name, { value, at: now });\n",
+    "new": "      readKept.set(name, { value, at: now });\n",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "every save's picture held in the page, read only to be shown"
+  },
+  {
+    "name": "SANDBOX-the-store-keeps-screenshots",
+    "file": "app/lib/fileStorage.cjs",
+    "old": "const keepsValue = (key) => slotOf(String(key))?.kind !== 'shot';",
+    "new": "const keepsValue = (key) => true;",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "the page is told to keep every save's picture"
+  },
+  {
+    "name": "SANDBOX-a-fresh-list-keeps-the-cache",
+    "file": "app/preload.cjs",
+    "old": "    keyListAt = Date.now();\n    readKept.clear();\n",
+    "new": "    keyListAt = Date.now();\n",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "a save copied in by hand is listed while its old text is still read"
+  },
+  {
+    "name": "SANDBOX-a-failed-write-lists-its-key",
+    "file": "app/preload.cjs",
+    "old": "      const { keep } = askStore({ op: 'set', key: name, value: text });\n",
+    "new": "      if (!keyList.includes(name)) keyList.push(name);\n      const { keep } = askStore({ op: 'set', key: name, value: text });\n",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "a write the disk refused leaves a ghost key that enumerates and reads as null"
+  },
+  {
+    "name": "SANDBOX-any-window-asks-the-store",
+    "file": "app/main.cjs",
+    "old": "  if (!fromGame(e)) {\n    e.returnValue = { error: 'the file store answers the game window alone' };",
+    "new": "  if (false) {\n    e.returnValue = { error: 'the file store answers the game window alone' };",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "any page that reaches ipcRenderer reads and writes the player's saves"
+  },
+  {
+    "name": "SANDBOX-a-store-failure-thrown-into-ipc",
+    "file": "app/lib/storageHost.cjs",
+    "old": "    return { error: error instanceof Error ? error.message : String(error) };\n",
+    "new": "    throw error;\n",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "a full disk throws in the main process instead of reaching the page's try/catch"
+  },
+  {
+    "name": "SANDBOX-the-probe-context-kept",
+    "file": "app/preload.cjs",
+    "old": "    gl.getExtension('WEBGL_lose_context')?.loseContext();\n",
+    "new": "",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "the probe's WebGL2 context counts against the page's own"
+  },
+  {
+    "name": "SANDBOX-the-masked-renderer-read",
+    "file": "app/preload.cjs",
+    "old": "gl.getParameter(debug ? debug.UNMASKED_RENDERER_WEBGL : gl.RENDERER)",
+    "new": "gl.getParameter(gl.RENDERER)",
+    "tests": ["test/tooling/sandboxpreload.test.js"],
+    "why": "the guard reads WebKit WebGL and cannot tell Vulkan from Direct3D"
+  }
+]

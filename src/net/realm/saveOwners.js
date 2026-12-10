@@ -47,7 +47,7 @@ export const SERVER_FIELDS = Object.freeze({
   levelRollUp: 'act',
   lastMadeIndex: 'act',
   swappedFrom: 'act',
-  // the raise's and training's game minutes: the acts write them, and the gates read the held clock (heldClock.js)
+  // the raise's and training's game minutes: the acts write them, and training's gate reads the held clock (heldClock.js)
   lastSkillCheckTime: 'act',
   timeOfLastSkillTraining: 'act',
   // the bank, the deeds and the ship: their acts (actKinds.js) and the boot's loan pass write them. A loan falls due on

@@ -12,8 +12,7 @@
 # either, since the box serves the page too, and restarts only the services whose files moved. A run by hand deploys
 # both parts. The verify runs on every merge all the same.
 #
-# Only main publishes, and every job builds main's own commit. A deploy runner keeps its files between jobs and later
-# holds live's keys, so it never installs or builds another branch: a branch is tried on the beta (beta-deploy.yml).
+# Only main publishes, and every job builds main's own commit: a branch is tried on the beta (beta-deploy.yml).
 # The jobs that hold a secret take it from the production environment, which serves main alone.
 name: deploy
 
@@ -37,15 +36,12 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
-# Every job here runs where the repository variable DEPLOY_RUNNER says: the CI box's deploy runners (label dfo-deploy),
-# which never run a pull request's code, or GitHub's own when the variable is unset. verify.yml's jobs run on the box's
-# check runners.
 jobs:
   # the one commit every job below verifies, builds and publishes: main's
   # head as this run began. A run by hand starts for the owner alone: every job below waits on this one.
   main:
     if: github.event_name != 'workflow_dispatch' || github.triggering_actor == github.repository_owner
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.sha.outputs.sha }}
     steps:
@@ -59,7 +55,7 @@ jobs:
   # ends, so what that run's commit holds is what live runs. With no run found or no commit read, both parts move.
   parts:
     needs: main
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
@@ -117,7 +113,7 @@ jobs:
   # are live's from infra/realm/realms.mjs, the one table of them.
   relay:
     needs: main
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     outputs:
       moving: ${{ steps.moving.outputs.moving }}
     steps:
@@ -154,7 +150,7 @@ jobs:
   box:
     needs: [main, verify, relay, sweep, parts]
     if: ${{ !cancelled() && needs.verify.result == 'success' && needs.relay.result == 'success' && (needs.sweep.result == 'success' || needs.sweep.result == 'skipped') && needs.parts.result == 'success' && (needs.parts.outputs.client == 'true' || needs.parts.outputs.server == 'true') }}
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 360
     defaults:
@@ -243,16 +239,14 @@ jobs:
   site:
     needs: [main, parts]
     if: needs.parts.outputs.client == 'true'
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     outputs:
       account_version: ${{ steps.account.outputs.version }}
       account_base: ${{ steps.account.outputs.base }}
     steps:
       # The builds and the tar Pages uploads can outgrow a hosted runner's free disk, and a runner
       # out of disk dies mid-upload without an error. The toolchains this job never uses go first; the room is logged.
-      # The CI box has the room, and no toolchains to clear.
       - name: Make room on the runner
-        if: runner.environment == 'github-hosted'
         run: |
           df -h / | tail -1
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost || true
@@ -312,7 +306,7 @@ jobs:
       #
       # It builds from the production checkout, never a branch by name: a
       # deleted branch would fail this step and take the whole deploy down,
-      # and a branch's code never runs on a deploy runner.
+      # and a branch's code never runs beside live's keys.
       - name: Build gun lab
         run: npx vite build --config vite.config.gun.js
         working-directory: production
@@ -346,7 +340,7 @@ jobs:
   deploy:
     needs: [verify, site, box]
     if: ${{ !cancelled() && needs.verify.result == 'success' && needs.site.result == 'success' && needs.box.result == 'success' }}
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -389,7 +383,7 @@ jobs:
     needs: [main, parts, box, deploy]
     if: ${{ !cancelled() && needs.box.result == 'success' && (needs.deploy.result == 'success' || (needs.deploy.result == 'skipped' && needs.parts.outputs.client != 'true')) }}
     continue-on-error: true
-    runs-on: ${{ vars.DEPLOY_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 20
     permissions:

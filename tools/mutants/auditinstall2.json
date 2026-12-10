@@ -672,8 +672,8 @@
   {
     "name": "AUDIT-INSTALL-R2-E-37-open-saves-does-nothing-on-a-fresh-install",
     "file": "app/main.cjs",
-    "old": "  const dir = path.join(app.getPath('userData'), 'Saves');\n  fs.mkdirSync(dir, { recursive: true });\n",
-    "new": "  const dir = path.join(app.getPath('userData'), 'Saves');\n",
+    "old": "  const dir = savesPathOf(app.getPath('userData'));\n  fs.mkdirSync(dir, { recursive: true });\n",
+    "new": "  const dir = savesPathOf(app.getPath('userData'));\n",
     "tests": ["test/tooling/audit_install2.test.js", "test/tooling/da10_launcher.test.js", "test/tooling/da8_launcher.test.js", "test/tooling/audit_install.test.js", "test/tooling/da9_arena2detect.test.js"],
     "note": "a new player with no save yet presses Open saves folder and nothing opens"
   },

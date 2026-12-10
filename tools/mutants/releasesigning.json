@@ -138,7 +138,7 @@
   {
     "name": "SIGNED-the-menu-offers-an-unsigned-download",
     "file": "app/main.cjs",
-    "old": "  try { await signedReleases.statementOf(latest.tag); } catch (err) {",
+    "old": "  try { statement = await signedReleases.statementOf(latest.tag); } catch (err) {",
     "new": "  try { } catch (err) {",
     "tests": ["test/tooling/releasesigning.test.js"],
     "why": "File > Check for Updates sends the player to an unsigned download"
@@ -230,5 +230,37 @@
     "new": " }}\n",
     "tests": ["test/tooling/releasesigning.test.js", "test/tooling/rel4_release.test.js", "test/tooling/skipchain.test.js"],
     "why": "a release published when its signing failed"
+  },
+  {
+    "name": "MAC-GUARD-an-older-mac-reads-as-newer",
+    "file": "app/lib/updateCheck.cjs",
+    "old": "    if (system[i] !== minimum[i]) return system[i] < minimum[i];\n",
+    "new": "    if (system[i] !== minimum[i]) return system[i] > minimum[i];\n",
+    "tests": ["test/tooling/updatecheck.test.js"],
+    "why": "a Mac too old for a release swaps in an app that cannot open, and a newer one is never offered it"
+  },
+  {
+    "name": "MAC-GUARD-the-notice-offers-it-anyway",
+    "file": "app/main.cjs",
+    "old": "  if (needsNewerMacHere(statement)) {\n    if (!newerMacLogged",
+    "new": "  if (false) {\n    if (!newerMacLogged",
+    "tests": ["test/tooling/updatecheck.test.js"],
+    "why": "an old Mac downloads a release it cannot open and swaps it in over the app that works"
+  },
+  {
+    "name": "MAC-GUARD-the-statement-names-no-minimum",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "    commit,\n    minimumMacOS,\n",
+    "new": "    commit,\n",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "no copy learns which macOS a release needs, so the guard never acts"
+  },
+  {
+    "name": "MAC-GUARD-the-reader-drops-the-minimum",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "files, minimumMacOS };",
+    "new": "files, minimumMacOS: null };",
+    "tests": ["test/tooling/releasesigning.test.js"],
+    "why": "the signed minimum is read and then forgotten, so the guard never acts"
   }
 ]

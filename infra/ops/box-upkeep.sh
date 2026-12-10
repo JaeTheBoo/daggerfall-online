@@ -20,14 +20,13 @@ echo "lsof strace sar tmux mtr iotop ncdu needrestart"
 
 echo "== needrestart"
 # Upgrades install on their own each day. needrestart then restarts each service still running an old library, so a
-# security fix takes effect. The game's services and the CI runners wait for a deploy or a reboot instead: a restart
-# would drop the players or end the job.
+# security fix takes effect. The game's services wait for a deploy or a reboot instead: a restart would drop the
+# players.
 install -d /etc/needrestart/conf.d
 cat > /etc/needrestart/conf.d/dfo.conf <<'EOF'
 # Written by infra/ops/box-upkeep.sh: change the script, not this file.
 $nrconf{restart} = 'a';
 $nrconf{override_rc}->{qr(^dfo-)} = 0;
-$nrconf{override_rc}->{qr(^actions\.runner\.)} = 0;
 EOF
 perl -c /etc/needrestart/conf.d/dfo.conf 2>&1 | grep -q 'syntax OK' || { echo "dfo.conf does not parse"; exit 1; }
 needrestart -r l -b | grep -E '^NEEDRESTART-(KSTA|SVC)' | sed 's/^NEEDRESTART-//' | head -n 20 || true

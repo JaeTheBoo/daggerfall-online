@@ -1489,12 +1489,21 @@
   {
     "name": "MADE-pack-layout-read",
     "file": "game-server/src/madeBuildings.js",
-    "old": "const packsOf = (tag) => LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i));",
-    "new": "const packsOf = (tag) => [];",
+    "old": "export const layoutPacksOfTag = (tag) => LAYOUT_ROOM_MODS.filter((_, index) => tag & (1 << index));",
+    "new": "export const layoutPacksOfTag = (tag) => [];",
     "tests": [
       "test/server/gameserver_placeuses.test.js",
       "test/server/gameserver_madebuildings.test.js",
       "test/server/gameserver_madecapitals.test.js"
+    ]
+  },
+  {
+    "name": "MADE-judge-read-on-its-own-door",
+    "file": "game-server/src/judgeLaidPlaces.js",
+    "old": "const madeLaid = (raw, room) => underPacks(layoutPacksOfTag(Math.floor(raw / TAG_UNIT)), () => madeBuilding(files, room)?.type ?? null);",
+    "new": "const madeLaid = (raw, room) => madeBuilding(files, room)?.type ?? null;",
+    "tests": [
+      "test/server/stock_madetownshelves.test.js"
     ]
   },
   {

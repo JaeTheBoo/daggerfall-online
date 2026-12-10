@@ -151,17 +151,17 @@ html{scroll-padding-top:72px}
     <p class="hint">Scroll sideways to see the whole map.</p>
     <figure>
       <div class="map scroll">
-        <svg viewBox="0 0 1350 600" role="img" aria-label="Transit map of one merge to main. The commit is verified on the CI box, then the box job sends it through the deploy door of the live box at 15.204.182.87, which backs up, restarts what moved, reloads Caddy if its config changed, checks health and rebuilds its page. Then GitHub Pages publishes and the desktop release follows.">
+        <svg viewBox="0 0 1350 600" role="img" aria-label="Transit map of one merge to main. The commit is verified on GitHub's runners, then the box job sends it through the deploy door of the live box at 15.204.182.87, which backs up, restarts what moved, reloads Caddy if its config changed, checks health and rebuilds its page. Then GitHub Pages publishes and the desktop release follows.">
           <rect class="zone" x="0" y="36" width="1350" height="104" rx="14"/>
           <rect class="zone" x="0" y="160" width="1350" height="250" rx="14"/>
           <rect class="zone" x="0" y="430" width="1350" height="150" rx="14"/>
           <line class="rule" x1="16" y1="266" x2="1334" y2="266"/>
           <text class="zn" x="20" y="84">GitHub</text>
           <text class="zs" x="20" y="102">Actions, Pages</text>
-          <text class="zn" x="20" y="190">CI box</text>
-          <text class="zs" x="20" y="207">15.204.96.140</text>
-          <text class="lane" x="20" y="231">Check runners</text>
-          <text class="lane" x="20" y="317">Deploy runners</text>
+          <text class="zn" x="20" y="190">GitHub runners</text>
+          <text class="zs" x="20" y="207">a fresh machine a job</text>
+          <text class="lane" x="20" y="231">Checks</text>
+          <text class="lane" x="20" y="317">Deploy jobs</text>
           <text class="zn" x="20" y="496">Live box</text>
           <text class="ip" x="20" y="516">15.204.182.87</text>
           <path class="case" d="M200 88 V312"/><path class="ln k" d="M200 88 V312"/>
@@ -321,7 +321,7 @@ html{scroll-padding-top:72px}
     <ul class="notes">
       <li>On a merge, the site, box page and Pages ship only when the client part moved. The desktop release ships only when the client moved since the newest release.</li>
       <li>The box page builds in <code>/srv/dfo/page-build</code>, then swaps <code>/var/www/dfo-&lt;realm&gt;</code>. It keeps the served page when no page file changed.</li>
-      <li>Windows and macOS installers build on GitHub's runners, Linux on the CI box. The release is staged as a draft, then published whole. Installed apps update from it.</li>
+      <li>The Windows, macOS and Linux installers build on GitHub's runners. The release is staged as a draft, then published whole. Installed apps update from it.</li>
       <li>A run by hand runs its own full verify first. A release after a merge does not, since the deploy verified that commit. A pushed tag starts nothing.</li>
       <li>The test realm's desktop app has no workflow. Its installer and <code>latest.yml</code> are copied by hand into <code>/var/www/dfo-beta-client</code>. Its game is the beta's page, so each beta deploy updates it.</li>
     </ul>
@@ -359,13 +359,12 @@ html{scroll-padding-top:72px}
     <table class="stack">
       <thead><tr><th>Machine</th><th>Address</th><th>What runs there</th><th>Takes deploys from</th></tr></thead>
       <tbody>
-        <tr><td><strong>GitHub</strong></td><td>github.com</td><td>Actions, Pages, Releases, the Windows and macOS runners</td><td>Every workflow starts here</td></tr>
-        <tr><td><strong>CI box</strong></td><td>15.204.96.140<br><span class="no">OVH RISE-1</span></td><td>4 check runners, 6 deploy runners, the backup store, a watch, Caddy for the watch</td><td><code>ops-box.sh</code> and <code>ci-box.sh</code>, by hand</td></tr>
+        <tr><td><strong>GitHub</strong></td><td>github.com</td><td>Actions and every runner, Pages, Releases</td><td>Every workflow starts here</td></tr>
+        <tr><td><strong>CI box</strong></td><td>15.204.96.140<br><span class="no">OVH RISE-1</span></td><td>The backup store, a watch, Caddy for the watch</td><td><code>ops-box.sh</code> and <code>ci-box.sh</code>, by hand</td></tr>
         <tr><td><strong>Live box</strong></td><td>15.204.182.87<br><span class="no">variable <code>LIVE_BOX_HOST</code></span></td><td>Relay (10 processes), game server (12 workers), account service (4 workers), the page, the staff site, Caddy, a watch</td><td><code>deploy.yml</code>, <code>live-secrets.yml</code>, the staff page, box scripts</td></tr>
         <tr><td><strong>Beta box</strong></td><td>198.50.144.106<br><span class="no">variable <code>BETA_BOX_HOST</code></span></td><td>The whole beta realm, its page and staff site, Caddy, a watch leaf</td><td><code>beta-deploy.yml</code>, <code>beta-discord-secret.yml</code>, the staff page, box scripts</td></tr>
       </tbody>
     </table>
-    <p style="margin-top:14px">If the CI box is down, deleting the repository variables <code>CI_RUNNER</code> and <code>DEPLOY_RUNNER</code> sends every job to GitHub's own runners.</p>
   </div>
 </section>
 

@@ -17,16 +17,17 @@ afterEach(() => {
 });
 
 test('held waits: told with an answer and counted down on the page\'s clock; a wait not told is open', () => {
-  tellHeldWaits({ night: 300, raise: 90 }, 1_000);
+  tellHeldWaits({ night: 300, train: 90 }, 1_000);
   assert.equal(heldWaitMs('night', 1_000), 300_000);
   assert.equal(heldWaitMs('night', 61_000), 240_000, 'a minute on, a minute less');
-  assert.equal(heldWaitMs('raise', 61_000), 30_000);
+  assert.equal(heldWaitMs('train', 61_000), 30_000);
+  tellHeldWaits({ night: 300 }, 1_000);
   assert.equal(heldWaitMs('train', 61_000), 0, 'a wait left out is open');
   assert.equal(heldWaitMs('night', 400_000), 0, 'and one run out');
   tellHeldWaits(null, 2_000);
   assert.equal(heldWaitMs('night', 2_000), 0, 'an answer that tells none opens them all');
-  tellHeldWaits({ night: -5, raise: '90', train: 1e9 }, 0);
-  assert.deepEqual(['night', 'raise', 'train'].map((k) => heldWaitMs(/** @type {any} */ (k), 0)), [0, 0, 3_600_000]);
+  tellHeldWaits({ night: -5, raise: 90, train: 1e9 }, 0);
+  assert.deepEqual(['night', 'raise', 'train'].map((k) => heldWaitMs(/** @type {any} */ (k), 0)), [0, 0, 3_600_000], 'a raise has no wait to tell');
   assert.equal(heldWaitMs(/** @type {any} */ ('toString'), 0), 0);
 });
 

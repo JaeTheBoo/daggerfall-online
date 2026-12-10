@@ -60,7 +60,7 @@ jobs:
   swept:
     name: already swept at 500 seeds
     if: github.event_name == 'schedule'
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     outputs:
       already: ${{ steps.mark.outputs.cache-hit }}
     steps:
@@ -77,7 +77,7 @@ jobs:
     needs: swept
     if: ${{ !cancelled() && needs.swept.outputs.already != 'true' }}
     name: span sweep, band ${{ matrix.band }}${{ matrix.parts > 1 && format(' part {0}/{1}', matrix.part, matrix.parts) || '' }}
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     strategy:
       # every band reports, so one red run names every failing course
       fail-fast: false
@@ -116,7 +116,7 @@ jobs:
     name: mark this commit swept at 500 seeds
     needs: sweep
     if: ${{ !cancelled() && needs.sweep.result == 'success' && (inputs.seeds || 500) >= 500 }}
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - name: The mark
         env:
@@ -134,7 +134,7 @@ jobs:
   tests:
     name: every seed of the test files' sweeps
     if: ${{ github.event_name == 'schedule' }}
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:

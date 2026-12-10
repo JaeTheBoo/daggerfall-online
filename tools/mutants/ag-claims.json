@@ -344,8 +344,8 @@
   {
     "name": "AGC-38-every-pack-read-whatever-the-tag",
     "file": "game-server/src/judgeLaidPlaces.js",
-    "old": "const vendors = LAYOUT_ROOM_MODS.filter((_, i) => tag & (1 << i));",
-    "new": "const vendors = [...LAYOUT_ROOM_MODS];",
+    "old": "return underPacks(layoutPacksOfTag(tag), () => {",
+    "new": "return underPacks([...LAYOUT_ROOM_MODS], () => {",
     "tests": [
       "test/server/claims_bank.test.js"
     ]
