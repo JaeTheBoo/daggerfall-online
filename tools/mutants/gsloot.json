@@ -664,8 +664,8 @@
   {
     "name": "GSLOOT-the-base-at-the-builders-marks",
     "file": "game-server/src/loot.js",
-    "old": "      const src = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;",
-    "new": "      const src = foe.src;",
+    "old": "      const marked = mark ? { ...foe.src, champion: mark.champion ?? undefined, eliteFoe: mark.elite } : foe.src;",
+    "new": "      const marked = foe.src;",
     "tests": [
       "test/server/gameserver_loot.test.js"
     ]

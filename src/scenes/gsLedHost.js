@@ -82,7 +82,8 @@ export const ledEligible = (f) => !!f && !isPuppet(f) && !f.dead && ledKind(f);
 const isPuppet = (f) => !!f.puppet || f._ownFrom != null;
 /** The marks an ask names for a foe (net/gsWire.js readGsStand): an elite and its traits, or a champion's trait,
  *  the level a dungeon's plain stand was stood at, the side a spawner set, and whether it is a quest's. A staff event's mini boss is `sb`; a raid's leader is an elite with `rl`, 2 for
- *  the season's Colossus, and `hm` where it is a hunter's mark. A mini boss's traits and a plain foe's are `bt`. */
+ *  the season's Colossus, and `hm` where it is a hunter's mark. A mini boss's traits and a plain foe's are `bt`.
+ *  One of Cyrodiil's Greater Giants names its index, `gg`. */
 export function ledMarks(f) {
   if (isAlly(f)) return allyMarks(f);
   const e = f.entity;
@@ -93,7 +94,8 @@ export function ledMarks(f) {
   // a dungeon's revenant is stood at its rank's level, which its terms name: never beside them
   const level = f.src?.level != null && !stoodRevenant(e) ? { lv: Math.max(1, Math.min(FOE_LEVEL_MAX, Math.round(f.src.level) || 1)) } : {};
   const side = e.team != null && e.team !== kindTeam(f) ? { sd: MOBILE_TEAMS.indexOf(e.team) } : {};
-  return { ...kind, ...level, ...side, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
+  const giant = e.wildGiant === true && Number.isInteger(e.zoneGiant) ? { gg: e.zoneGiant } : {};
+  return { ...kind, ...level, ...side, ...giant, ...(f.isQuestFoe || f._questMarker || f.questBehaviour != null ? { q: 1 } : {}) };
 }
 /** What an ask says beside a foe's marks, read as it is sent and never compared after: the health a mini boss
  *  stands on here, and the terms a revenant was stood on. The server's word of a boss's health may come back
