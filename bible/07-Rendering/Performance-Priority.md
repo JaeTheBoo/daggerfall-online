@@ -61,13 +61,15 @@ render frame is `Performance-Exterior.md`; the characters' bodies are `Performan
   clip is built the turn the driver says done (`terrainClipSoon`), and the boot takes one breath there, so its work
   before and after is two tasks.
 - **First visit.** Answers whose inputs never change between launches (the Bay's fit on the Tamriel picture, port sites,
-  ground tiles, ship builds, ship stand-ins, land pieces) are kept in the player's IndexedDB under a key naming the
-  computation's pin and its inputs (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read.
+  ground tiles, the coastal towns' and the isles' rects, ship builds, ship stand-ins, land pieces) are kept in the
+  player's IndexedDB under a key naming the computation's pin and its inputs
+  (`src/systems/firstVisit/firstVisitStore.js`), so a stale answer is never read.
 - **Boot reads.** The network is asked beside the boot's work; a MAPS region's records are read where MAPS.BSA holds them
   (`src/formats/mapsFile.js`); the rect walks read each block once; the Bay's fit counts 32 cells a word
   (`src/world/tamriel/tamrielLand.js`); a town file's edits are laid on its own base (`src/formats/worldData/`); the isles' rects
   read a template's outline basis and draw no outline of it (`src/world/etherWatersBake.js` `etherPlaceRects`); a port
-  block's name is found by its index in a table.
+  block's name is found by its index in a table. A block's index and its alternate name are read from one table of the
+  archive's names (`src/formats/blocksFile.js`), where DFU walks every record for each name.
 - **Town blocks.** A pack's block files are rebuilt on a worker ahead of the pixel that reads them, and read a breath
   apart (`src/scenes/blockAhead.js`, `bible/02-Formats/World-Data-Patches.md`).
 - **Town people.** A town's roads' word is begun during its build, a traveller a step (`bible/06-Systems/Living-World.md`,
