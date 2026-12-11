@@ -32,15 +32,15 @@ test('the page loads one script and one style, both its own, and nothing from an
 test('the page\'s modules reach the game\'s code only for small, pure things', () => {
   const allowed = new Set([
     'net/metricsLaw.js', 'world/tamriel/tamrielFrame.js', 'world/tamriel/tamrielGeography.js', 'formats/woodsFile.js', 'ui/intro/introMap.js',
-    'formats/pakFile.js', 'formats/mapsTables.js', 'ui/ink/mapLines.js', 'world/tamriel/tamrielBootRecord.js', 'world/tamriel/tamrielLand.js',
+    'formats/pakFile.js', 'formats/mapsTables.js', 'ui/ink/mapLines.js', 'world/tamriel/tamrielLand.js',
     'ui/tamrielTracedLines.js', 'formats/politicRegion.js', 'formats/bsaFile.js', 'net/staffEvent/staffEventLaw.js',
     'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
-    // Tamriel traced from the chosen ARENA2 folder, by the game's own tracer and readers
-    'ui/tamrielTrace.js', 'formats/imgFile.js', 'formats/dfPalette.js',
+    // the land past the Bay: the lore land the game ships, read as the game reads it
+    'world/tamriel/loreTrace.js',
     // what each staff position may see and do, read by the service too
     'net/staffGrants.js',
     // the Bestiary's sprites: the game's own texture reader, animation tables and Enemy Expansion's art index
-    'formats/textureFile.js', 'characters/mobile/mobileUnit.js', 'systems/enemyExpansion/dexArt.js',
+    'formats/textureFile.js', 'formats/dfPalette.js', 'characters/mobile/mobileUnit.js', 'systems/enemyExpansion/dexArt.js',
   ]);
   for (const file of APP.filter((f) => f.endsWith('.js'))) {
     for (const [, from] of read(`staff/app/${file}`).matchAll(/from\s+'([^']+)'/g)) {
@@ -56,10 +56,11 @@ test('the page\'s modules reach the game\'s code only for small, pure things', (
 test('and every game module the page reaches stays light: the map\'s shared modules import only each other', () => {
   const reachable = new Set([
     'formats/mapsTables.js', 'formats/politicRegion.js', 'formats/pakFile.js', 'formats/woodsFile.js', 'net/metricsLaw.js', 'ui/ink/mapLines.js', 'ui/intro/introMap.js',
-    'ui/tamrielTracedLines.js', 'world/segment.js', 'world/tamriel/tamrielBootRecord.js', 'world/tamriel/tamrielFrame.js',
+    'ui/tamrielTracedLines.js', 'world/segment.js', 'world/tamriel/tamrielFrame.js',
+    'world/tamriel/loreTrace.js', 'world/tamriel/loreLand.js', 'formats/rawDeflate.js', 'world/tamriel/loreSeam.js', 'world/tamriel/loreBorders.js',
     'world/tamriel/tamrielGeography.js', 'world/tamriel/loreRingsData.js', 'world/tamriel/tamrielLand.js', 'world/tamriel/tamrielLines.js', 'world/tamriel/fineLandLaw.js',
     'formats/bsaFile.js', 'net/staffEvent/staffEventLaw.js', 'net/staffEvent/toyboxEvent.js', 'systems/toybox/toyboxLaw.js',
-    'ui/tamrielTrace.js', 'ui/paletteSea.js', 'formats/imgFile.js', 'formats/baseImageFile.js', 'formats/dfPalette.js', 'systems/races.js',
+    'formats/baseImageFile.js', 'formats/dfPalette.js', 'systems/races.js',
     'systems/armorMaterials.js', 'net/staffGrants.js',
     'formats/textureFile.js', 'characters/mobile/mobileUnit.js', 'formats/dfRandom.js', 'characters/mobile/mobileTypes.js', 'systems/enemyExpansion/dexArt.js',
   ]);

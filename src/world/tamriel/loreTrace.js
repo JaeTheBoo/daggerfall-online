@@ -50,6 +50,24 @@ export function buildLoreTrace(lore, bay) {
   const relief = seamLoreToBay(decodeLoreCells(lore), lore, bay);
   const labels = loreProvinces(relief, width, height, cellsPerUnit);
   seamProvinces(labels, relief, lore, bay);
+  return traceOfCells(lore, relief, labels);
+}
+
+/**
+ * The lore trace with no Bay seamed in: the lore land's own coasts everywhere, for a page that draws only the land past
+ * the Bay (the staff's map). @param {LoreLand} lore the lore land
+ */
+export function loreTraceAlone(lore) {
+  const relief = decodeLoreCells(lore);
+  return traceOfCells(lore, relief, loreProvinces(relief, lore.width, lore.height, lore.cellsPerUnit));
+}
+
+/**
+ * The trace of the fine cells and their provinces, with a coarse square a map square.
+ * @param {LoreLand} lore @param {Uint8Array} relief the fine cells' heights, 0 for sea @param {Uint8Array} labels their provinces
+ */
+function traceOfCells(lore, relief, labels) {
+  const { width, cellsPerUnit } = lore;
   for (let index = 0; index < labels.length; index++) if (relief[index] && !labels[index]) labels[index] = NO_PROVINCE;
 
   const w = lore.pictureWidth;
@@ -73,10 +91,22 @@ export function buildLoreTrace(lore, bay) {
 }
 
 /**
- * The lore trace over the player's Bay, and its fit. The lore land's data loads as a chunk of its own.
+ * The lore trace over the player's Bay, and its fit. The lore land's data loads as a chunk of its own. With IndexedDB the
+ * trace is kept (loreTraceCache.js), and a returning boot over the same inputs takes it. The roads' kept answers stand
+ * beside it (tamrielBootCache.js keptLandRegions), so the trace carries its key as `cacheKey`.
  * @param {BayMap} bay the Bay's own map (bayOfReads)
+ * @param {{ store?: any }} [options] the store to keep it in (loreTraceCache.js loreStore); none on the game server
  */
-export async function preloadLoreTrace(bay) {
+export async function preloadLoreTrace(bay, options = {}) {
   const { LORE_LAND } = await import('./loreLandData.js');
-  return { trace: buildLoreTrace(LORE_LAND, bay), fit: loreFit(LORE_LAND) };
+  const fit = loreFit(LORE_LAND);
+  const cache = await import('./loreTraceCache.js');
+  const store = 'store' in options ? options.store : cache.loreStore();
+  if (!store) return { trace: buildLoreTrace(LORE_LAND, bay), fit };
+  const key = cache.loreKey(LORE_LAND, bay);
+  const kept = await cache.keptLoreTrace(store, key);
+  const trace = kept ?? buildLoreTrace(LORE_LAND, bay);
+  if (!kept) await cache.keepLoreTrace(store, key, trace);
+  await (await import('./tamrielBootCache.js')).loadFits(store, key);
+  return { trace: Object.assign(trace, { cacheKey: key }), fit };
 }

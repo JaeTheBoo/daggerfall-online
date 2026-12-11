@@ -1,16 +1,20 @@
 // Where a thing the servers placed stands on the staff's map. The map is drawn on the picture grid of all Tamriel
-// (world/tamriel/tamrielFrame.js: 320 by 200), and a server's pixel is a pixel of the world's map: the Bay's own
-// 1000 by 500, and the same grid carried on past it. The frame's own conversion turns one into the other.
-import { setTamrielFit, bayToPicture, pictureToBay, inBay, PICTURE_W, PICTURE_H, BAY_W, BAY_H } from '../../src/world/tamriel/tamrielFrame.js';
+// (world/tamriel/tamrielFrame.js: 320 by 256 map squares), and a server's pixel is a pixel of the world's map: the
+// Bay's own 1000 by 500, and the same grid carried on past it. The frame's own conversion turns one into the other.
+import { setTamrielFit, bayToPicture, pictureToBay, inBay, PICTURE_W, PICTURE_H, BAY_W, BAY_H, BAY_ORIGIN, PIXELS_PER_PICTURE_UNIT } from '../../src/world/tamriel/tamrielFrame.js';
 import { PROVINCES, BORDERS, CITIES, SEAS, pts, seaAt, provinceByKey } from '../../src/world/tamriel/tamrielGeography.js';
 import { provinceKeyAt } from '../../src/world/tamriel/tamrielLand.js';
 
 /**
- * Where the Bay stands on the picture, as the servers' own game files fit it: the picture's point under the Bay's
- * corner, and the map pixels a picture unit spans. The servers place everything past the Bay under this fit, so
- * the page reads their pixels under the same one.
+ * Where the Bay stands on the picture, as the servers lay the lore land: the picture's point under the Bay's corner,
+ * and the map pixels a picture unit spans. The servers place everything past the Bay under this fit, so the page
+ * reads their pixels under the same one.
  */
-export const SERVERS_FIT = Object.freeze({ px: 38, py: 57, ppu: 15.5 });
+export const SERVERS_FIT = Object.freeze({
+  px: BAY_ORIGIN.x / PIXELS_PER_PICTURE_UNIT,
+  py: BAY_ORIGIN.y / PIXELS_PER_PICTURE_UNIT,
+  ppu: PIXELS_PER_PICTURE_UNIT,
+});
 setTamrielFit({ ox: SERVERS_FIT.px * SERVERS_FIT.ppu, oy: SERVERS_FIT.py * SERVERS_FIT.ppu, ppu: SERVERS_FIT.ppu });
 
 export const PICTURE = Object.freeze({ w: PICTURE_W, h: PICTURE_H });

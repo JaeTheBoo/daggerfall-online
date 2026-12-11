@@ -923,10 +923,19 @@
     ]
   },
   {
-    "name": "BLM-C12-the-painting-off-its-indices",
+    "name": "BLM-C12-the-sheet-off-the-bay's-own-texels",
     "file": "src/systems/comeSailAway/comeSailAwayMap.js",
-    "old": "    const c = colorOf(bitmap.data[i]);",
-    "new": "    const c = colorOf(bitmap.data[0]);",
+    "old": "      const rgb = texel >= 0 ? rgbAt(texel) : colours[land[y * w + x] ? 1 : 0];",
+    "new": "      const rgb = colours[land[y * w + x] ? 1 : 0];",
+    "tests": [
+      "test/systems/comeSailAway/csa_map.test.js"
+    ]
+  },
+  {
+    "name": "BLM-C12-the-sheet-blind-to-the-land",
+    "file": "src/systems/comeSailAway/comeSailAwayMap.js",
+    "old": "      const tally = tallies[land[y * w + x] ? 1 : 0];",
+    "new": "      const tally = tallies[1];",
     "tests": [
       "test/systems/comeSailAway/csa_map.test.js"
     ]
@@ -1022,16 +1031,16 @@
     ]
   },
   {
-    "name": "BLM-C12-the-painting-drawn-on-the-bay's-picture",
+    "name": "BLM-C12-the-sheet-drawn-on-the-bay's-picture",
     "file": "src/scenes/csaMapHost.js",
-    "old": "        const tex = d.tex === 'line' ? pics?.line : d.tex === 'tamriel' ? pics?.tamriel : pics?.map;",
+    "old": "        const tex = d.tex === 'line' ? pics?.line : d.tex === MAP_SHEET_TAMRIEL ? pics?.tamriel : pics?.map;",
     "new": "        const tex = d.tex === 'line' ? pics?.line : pics?.map;",
     "tests": [
       "test/systems/comeSailAway/csa_map.test.js"
     ]
   },
   {
-    "name": "BLM-C12-the-painting-never-built",
+    "name": "BLM-C12-the-sheet-never-built",
     "file": "src/scenes/csaMapHost.js",
     "old": "      _csaPics.tamriel = renderer.uploadTexture(",
     "new": "      _csaPics.painting = renderer.uploadTexture(",
