@@ -608,6 +608,7 @@ async function takeReleaseKeyList(url) {
 const {
   CHECK_TIMEOUT_MS, RECHECK_MS, INSTALL_NOTICE_MS, INSTALL_GIVEUP_MS, DOWNLOAD_STALL_MS, DETECT_DEADLINE_MS, JUDGE_DEADLINE_MS, PICK_DEADLINE_MS,
   initialState, reduce, nextStep, viewOf, newsFrom, cachedNews, notArena2Detail, installAttemptFor, directPlay, PLAY_SWITCH,
+  PRIVATE_SERVER_SWITCH, launcherScreenOf, argsForFirstWindow,
 } = require('./lib/launcherState.cjs');
 
 /** Which transport THIS copy updates by - lib/autoUpdate.cjs's table
@@ -922,9 +923,10 @@ function applyUpdate() {
 function relaunchOntoUpdate({ code }) {
   if (restartingForUpdate && code) return;
   restartingForUpdate = true;
-  const kept = process.argv.slice(1).filter((a) => a !== PLAY_SWITCH && !(code && a === INSTALLED_SHELL_SWITCH));
+  const kept = process.argv.filter((a) => !(code && a === INSTALLED_SHELL_SWITCH));
   const inGame = gameWindow && !gameWindow.isDestroyed();
-  app.relaunch({ args: inGame || !code ? [...kept, PLAY_SWITCH] : kept });
+  // into the game on its own switch alone, the launcher's and the private server's left out; else the window it had
+  app.relaunch({ args: inGame || !code ? argsForFirstWindow(kept, PLAY_SWITCH) : kept.slice(1).filter((a) => a !== PLAY_SWITCH) });
   app.quit();
 }
 
@@ -1574,6 +1576,8 @@ function buildMenu() {
             }
           },
         },
+        // a realm's copy has no private servers; one already running is stopped from the launcher it was started in
+        ...(REALM || priv ? [] : [{ label: 'Private Server...', click: () => openPrivateServer() }]),
         { type: 'separator' },
         // DA8: the update the game was told of, one click away - installed now (the app reopens on
         // it), or downloaded as this copy's own file where it cannot install itself
@@ -1710,11 +1714,13 @@ async function createWindow({ onShown = null } = {}) {
   // by itself: the game releases its own guard before its own navigations, and a page
   // that did not could raise box after box, each freezing the main process.
   win.on('close', () => markLeaving(win.webContents));
+  win.on('closed', () => { if (restartOnPrivateServer) restartIntoPrivateServer(); });
   win.webContents.on('will-prevent-unload', (e) => {
     if (leaveForUpdate) { e.preventDefault(); return; }
     if (!isLeaving(win.webContents)) return;
     const choice = dialog.showMessageBoxSync(win, { ...UNLOAD_ASK, buttons: [...UNLOAD_ASK.buttons] });
     if (leaves(choice)) e.preventDefault();
+    else restartOnPrivateServer = false;   // Stay calls off the restart File > Private Server asked for
   });
 
   const devUrl = process.env.DAGGER_DEV_URL;
@@ -2114,7 +2120,8 @@ function startLaunchCheck() {
   });
 }
 
-function runLauncher() {
+/** The launcher, opened on `screen` ('private', or null for its front page) once its front page is up. */
+function runLauncher({ screen = null } = {}) {
   const cfg = loadConfig();
   // R2-D1: the saved folder is NOT read here - the window comes first, and the folder is looked at beside it (judgeSaved)
   setArena2(null);
@@ -2154,6 +2161,7 @@ function runLauncher() {
       installFailedFor: attempt.failed,
       // GPU-BACKEND-LAUNCHER: the Graphics option, on Windows only - a browser and the other platforms choose their own
       backend: process.platform === 'win32' ? backendOption(app.getPath('userData'), BACKEND_LAUNCH) : null,
+      openOn: screen,
     }),
   };
   openRealmSign();
@@ -2306,6 +2314,24 @@ ipcMain.on('dagger:gpu-trail', (e, trail) => {
 let priv = null;   // { url, stop, timer } while hosting or joined
 let hostingStore = null;   // the pinned release's game (lib/hostingPin.cjs), opened on the first Host or Join
 let servingStore = null;   // the store dagger:// serves while a private server runs: the pin's, or null for the app's
+
+/** Set while the game window closes for File > Private Server. */
+let restartOnPrivateServer = false;
+/** File > Private Server. A private server is chosen before the game boots, so the game window closes, through the
+ *  unload guard's Leave or Stay, and the app starts again on the launcher's Private server screen. */
+function openPrivateServer() {
+  if (launcher) { launcher.win.focus(); return; }
+  if (!gameWindow || gameWindow.isDestroyed()) { runLauncher({ screen: 'private' }); return; }
+  restartOnPrivateServer = true;
+  gameWindow.close();
+}
+/** The restart File > Private Server asked for, once the game window has closed. */
+function restartIntoPrivateServer() {
+  restartOnPrivateServer = false;
+  app.relaunch({ args: argsForFirstWindow(process.argv, PRIVATE_SERVER_SWITCH) });
+  app.quit();
+}
+
 /** The pinned release's game, fetched once into its own folder - or null when nothing is pinned or the app plays it. */
 async function hostingGame() {
   const { HOSTING_PIN, HOSTING_MANIFEST_SHA256 } = require('./lib/hostingPin.cjs');
@@ -2460,20 +2486,19 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, permission, callback, details) => callback(pageMay(wc, permission, details?.requestingUrl)));
   session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => pageMay(wc, permission, requestingOrigin));
 
-  // DA8: the launcher is the first window - the update check (inside DA6's
-  // two gates), the first run's files (DA9: found, else chosen; the game's
-  // own in-page picker stays the fallback, never a dead end), then the
-  // game. It used to be a native folder dialog before any window, and a
-  // check that installed on quit and told no one. DA10: and it waits for
-  // Play, with the patch notes and the player's options.
-  // DA12: `--play` (a game manager's, a couch's) goes past it, straight into the game, when there is nothing to ask.
   // a realm's copy updates itself from its own feed; its game is the realm host's and needs none (lib/realmGame.cjs)
   if (REALM) startRealmUpdate(() => BrowserWindow.getFocusedWindow() ?? BrowserWindow.getAllWindows()[0] ?? null);
-  const direct = directPlay(process.argv, loadConfig());
-  if (direct === null) runLauncher();
-  else runDirect(direct);
-  // DA10: a dock click with no window open (macOS keeps the app alive) opens the launcher, as a launch does
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0 && !directStarting) runLauncher(); });
+  openFirstWindow();
+  // a dock click with no window open (macOS keeps the app alive) opens what a launch opens
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0 && !directStarting) openFirstWindow(); });
 });
+
+/** The game, or the launcher when it has something to ask (launcherState directPlay). The launcher still finds the
+ *  first run's game files, and the game's own in-page picker stays the fallback, never a dead end. */
+function openFirstWindow() {
+  const direct = directPlay(process.argv, loadConfig(), { realm: !!REALM });
+  if (direct === null) runLauncher({ screen: launcherScreenOf(process.argv) });
+  else runDirect(direct);
+}
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

@@ -110,7 +110,7 @@ test('L2-3: a failing installer cannot close the app on every launch - the versi
   assert.equal(newer.update.status, 'installing', 'a NEWER version gets its own try');
   // the shell writes it before the installer is handed the app, and reads it at launch
   assert.match(body('function installNow('), /if \(version\) saveConfig\(\{ \.\.\.loadConfig\(\), installAttempt: \{ version \} \}\);\s*autoUpdater\(\)\.quitAndInstall\(true, true\);/);
-  const launch = body('function runLauncher()');
+  const launch = body('function runLauncher(');
   assert.match(launch, /const attempt = installAttemptFor\(cfg\.installAttempt, app\.getVersion\(\)\);/);
   assert.match(launch, /installFailedFor: attempt\.failed,/);
   assert.match(launch, /if \(cfg\.installAttempt && !attempt\.keep\) \{/, 'and let go once it is done with');

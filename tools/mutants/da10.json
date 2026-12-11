@@ -177,7 +177,7 @@
   {
     "name": "DA10-25-a-dock-click-skips-the-launcher",
     "file": "app/main.cjs",
-    "old": "  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0 && !directStarting) runLauncher(); });\n",
+    "old": "  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0 && !directStarting) openFirstWindow(); });\n",
     "new": "  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0 && !directStarting) createWindow(); });\n",
     "tests": ["test/tooling/da10_launcher.test.js"]
   },

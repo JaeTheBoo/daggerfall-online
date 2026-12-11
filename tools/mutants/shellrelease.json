@@ -173,8 +173,8 @@
   {
     "name": "SHELLRELEASE-20-the-restart-keeps-the-installed-code",
     "file": "app/main.cjs",
-    "old": "  const kept = process.argv.slice(1).filter((a) => a !== PLAY_SWITCH && !(code && a === INSTALLED_SHELL_SWITCH));\n",
-    "new": "  const kept = process.argv.slice(1).filter((a) => a !== PLAY_SWITCH && true);\n",
+    "old": "  const kept = process.argv.filter((a) => !(code && a === INSTALLED_SHELL_SWITCH));\n",
+    "new": "  const kept = process.argv.filter((a) => true);\n",
     "tests": [
       "test/tooling/shellchannel.test.js"
     ]

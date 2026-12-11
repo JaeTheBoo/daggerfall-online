@@ -3,7 +3,7 @@
 The desktop app is the same game outside the browser: an Electron shell (`app/`) that loads the same `dist/` the
 website deploys, with no fork of the game code. It adds saves as real files, ARENA2 read straight from the player's
 folder, a launcher, and updates that fetch only the files that changed. Players download it from the landing page's
-installer links; it opens on the launcher, and Play starts the game.
+installer links. It opens the game, and the launcher only on the first run or when asked (The launcher, below).
 
 ## How it works
 
@@ -32,8 +32,9 @@ installer links; it opens on the launcher, and Play starts the game.
   other page or frame get nothing.
 - **Leaving.** Electron draws no "Leave site?" box, so when the player closes, quits or reloads while the game's
   unload guard holds, the shell asks **Leave / Stay** itself, Stay the default (`app/lib/shellDialogs.cjs`).
-- **The File menu** has Open Saves Folder, Locate ARENA2 Folder, the update checks and Restart to Update. A folder
-  pick clears the game's stored in-page ARENA2 at the next boot (`arena2IngestClear`), so it never shadows the folder.
+- **The File menu** has Open Saves Folder, Locate ARENA2 Folder, Private Server, the update checks and Restart to
+  Update. A folder pick clears the game's stored in-page ARENA2 at the next boot (`arena2IngestClear`), so it never
+  shadows the folder.
 
 Music packs, texture packs and Morrowind data stay in IndexedDB, which Chromium keeps under userData.
 
@@ -49,6 +50,12 @@ npm run dist           # installers into app/release/
 `DAGGER_DEV_URL` points the shell at a Vite server; `DAGGER_SKIP_ARENA2_PROMPT` and `DAGGER_NO_UPDATE_CHECK` serve
 headless runs. `tools/appShellProbe.mjs` drives the real shell under xvfb; `DAGGER_SHELL_EXE` points it at a packaged
 build.
+
+**The Windows installer** is electron-builder's assisted NSIS installer. It asks where to install, then shows its own
+page with a **Create a desktop shortcut** box, ticked at first (`app/installer/desktopShortcut.nsh`). electron-builder
+makes the shortcut and keeps the player's choice across silent updates. The page only asks, and on a fresh install
+the player said no on, it takes the new shortcut away. An update and a silent install never show the page. The
+portable exe and the test realm's installer have no such page.
 
 ### Releases
 
@@ -146,8 +153,8 @@ first. A clean run is not proof: the dictionary, the topics, the articles and th
 ### Updating a copy
 
 Every check runs inside two gates: the Check for Updates Automatically switch (`updateCheck` in `config.json`) and
-`DAGGER_NO_UPDATE_CHECK`. The launcher checks at launch, and a running copy checks again every `RECHECK_MS`
-(`app/lib/launcherState.cjs`).
+`DAGGER_NO_UPDATE_CHECK`. Every start checks, the game's as it opens and the launcher's before Play, and a running
+copy checks again every `RECHECK_MS` (`app/lib/launcherState.cjs`).
 
 - **The game's files** come first, on every platform (`app/main.cjs` `askGame`). A release carries the game as
   `DFO-Online-game.pack` (each file of `dist/` compressed on its own, in path order) and `DFO-Online-game.json.gz`
@@ -244,7 +251,8 @@ installed copy's. A relative require is answered from the pack alone, or from th
 
 ### The launcher
 
-`app/launcher/` is the app's first window on every launch, drawn from `app/lib/launcherState.cjs`. It is sandboxed
+`app/launcher/` is the app's window for the choices made before the game boots, drawn from
+`app/lib/launcherState.cjs`. It is sandboxed
 behind a small bridge (`app/launcherPreload.cjs`), with a CSP that allows nothing remote or inline. Every word,
 GitHub's notes included, reaches the page as text.
 
@@ -256,14 +264,18 @@ GitHub's notes included, reaches the page as text.
   `CHECK_TIMEOUT_MS`), a download or install, or no game files. An installer update installs before play and reopens
   the app; **Play without updating** skips it. A download that stalls for `DOWNLOAD_STALL_MS`, or an install that
   never starts within `INSTALL_GIVEUP_MS`, frees Play.
-- **`--play`** goes straight into the game (`runDirect`), for game managers and Steam shortcuts. With no game files, or
-  a saved folder that is not whole, the launcher opens instead.
+- **When it opens** (`launcherState.cjs` `directPlay`). The app opens the game (`runDirect`). The launcher opens
+  instead with no game files chosen (the first run), for a saved folder that is not whole, or when the start asks:
+  `--launcher` opens its front page, `--private-server` its Private server screen. A realm's copy opens its launcher
+  unless it is started with `--play`. A restart into the game passes `--play` alone (`argsForFirstWindow`), as game
+  managers may. A code update with the launcher waiting starts the window the launcher had (`relaunchOntoUpdate`).
 - **A controller** drives it: `app/launcher/pad.js` runs the game's own `src/ui/menu/menuPad.js` over the page.
 
 ### Private servers
 
 From the launcher's Private server screen a player hosts a game for 2 to 10 friends on their own PC, or joins a
-friend's. `app/lib/privateHost.mjs` runs the game's own relay, bundled by `scripts/privateRelay.mjs`, in Cloudflare's
+friend's. File > Private Server reaches it from the game: the game window closes, through the unload guard's Leave or
+Stay, and the app starts again with `--private-server`, because the server is chosen before the game boots. `app/lib/privateHost.mjs` runs the game's own relay, bundled by `scripts/privateRelay.mjs`, in Cloudflare's
 local runtime, and keeps the world under userData. While a private server is on, `dagger://` serves the release that
 `app/lib/hostingPin.cjs` names, so every player runs the same game.
 
@@ -371,7 +383,9 @@ nobody who began it.
 - Players never install each release by hand: the game updates by the per-file channel (Mac).
 - The macOS app and the portable exe update themselves where they can (the owner).
 - Forced updates are off by default; the player turns them on (the owner).
-- The launcher opens on every launch and waits for Play (Mac).
+- The app opens the game. The launcher opens only on the first run, for a folder that is not whole, or when asked,
+  and then waits for Play (the owner).
+- The Windows installer asks where to install and whether to make a desktop shortcut (the owner).
 - Saves move between the website and the app (Mac).
 - VSync off lets the app run above the screen's refresh (Mac).
 - DevTools stay in the installed app (Mac). `test/tooling/anticheat_devtools.test.js` holds this.
@@ -426,7 +440,8 @@ nobody who began it.
 - `test/tooling/updatecheck.test.js`, `test/tooling/autoupdate.test.js`, `test/tooling/selfswap.test.js`,
   `test/tooling/da13_gamechannel.test.js` - updating
 - `test/tooling/da10_launcher.test.js`, `test/tooling/da12_directplay.test.js`, `test/tooling/da9_arena2detect.test.js`
-  - the launcher, `--play`, detection
+  - the launcher, the first window, detection
+- `app/installer/desktopShortcut.nsh`, `test/tooling/installer_desktopshortcut.test.js` - the Windows installer's page
 - `app/lib/pagePermissions.cjs`, `test/tooling/pagepermissions.test.js` - page permissions
 - `app/lib/privateHost.mjs`, `test/net/private_host.test.js`, `tools/mutants/joincode.json`,
   `tools/privateHostProbe.mjs` - private servers
@@ -442,7 +457,8 @@ nobody who began it.
 - No release has carried a code pack yet. The first release with the loader goes out by the installer, since it
   changes the fixed part. The loader is checked on a packaged Windows copy with test keys, not on a player's PC.
 - No key list is signed yet, so every copy checks with its installed keys.
-- Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app.
+- Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app, and the
+  Windows installer's desktop shortcut page.
 - Vulkan: the blank-window box over a truly blank window and the backdrop flip are not checked on a Windows GPU.
 - `LEGACY_DOWNLOAD_FILES` copies go once no copy older than the rename is left to ask for them.
 - The test realm's copy: a whole sign-in through its launcher and a session of play in it are not seen yet. Windows
