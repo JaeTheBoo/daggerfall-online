@@ -5,11 +5,12 @@
 // index of its own; a save made in one loads into it; a pixel built before the places stood built again; no house sold,
 // no spawn cloned from one; and the held map's press on a place the world stands is a portal's end there. No file ships:
 // the pins lay synthetic traces and mint rows; where ARENA2_PATH names the data they hold the pixels and the templates on
-// the real files.
+// the lore land and the real files.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld } from './loreWorld.mjs';
 
 import {
   standArenaPixels, arenaPixels, arenaPlaceOnPixel, setArenaStanding, arenaStanding,
@@ -273,18 +274,13 @@ test('TESA2 the host: offline on the land beyond the Bay it stands the places - 
 
 // ── THE PLAYER'S OWN FILES ─────────────────────────────────────────
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'ART_PAL.COL', 'MAPS.BSA'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('TESA2 with ARENA2: on the player\'s own trace all 283 places past the Bay stand on a pixel of their own, every one under its own point but a capital\'s, on the capital, and a port\'s, on its shore; MAPS.BSA\'s templates are 407 cities, 1200 hamlets and 1834 villages; Windhelm stands a 6 x 7 city', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
+test('TESA2 with ARENA2: on the lore land all 289 places past the Bay stand on a pixel of their own, every one under its own point but a capital\'s, on the capital, and a port\'s, on its shore; MAPS.BSA\'s templates are 407 cities, 1200 hamlets and 1834 villages; Windhelm stands a 6 x 7 city', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { MapsFile } = await import('../src/formats/mapsFile.js');
   const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(await fetchBytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   const px = arenaPixels();
-  assert.deepEqual([px.stood.length, px.unstood.length, px.byPixel.size], [283, 0, 283], 'PIN MOVED (TESA12): the port\'s own places, not Arena\'s 248');
   // PIN MOVED (AUDIT-TESA A7-2): a capital's place stands on the capital the port built (TESA10's pin); TESA12: a port on
   // its shore (tesa6_ports); every other under its own point
   const { capitalPin, CAPITALS } = await import('../src/world/tamrielCapitals.js');
@@ -313,4 +309,6 @@ test('TESA2 with ARENA2: on the player\'s own trace all 283 places past the Bay 
   const wh = px.stood.find((p) => p.name === 'Windhelm');
   const loc = synthesizeArenaLocation(arenaTemplateOf(t, wh), wh);
   assert.deepEqual([loc.name, loc.exterior.exteriorData.width, loc.exterior.exteriorData.height, isArenaPlaceId(loc.mapTableData.mapId)], ['Windhelm', 6, 7, true]);
+  // last, so the laws above are read over every place that stands
+  assert.deepEqual([px.stood.length, px.unstood.map((p) => p.name), px.byPixel.size], [289, [], 289], 'the port\'s own places, every one on a pixel of its own');
 });

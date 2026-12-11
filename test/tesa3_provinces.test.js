@@ -8,11 +8,12 @@ import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld } from './loreWorld.mjs';
 
 import { provinceKeyBeyondBay, setTamrielTrace, provinceKeyAt } from '../src/world/tamriel/tamrielLand.js';
-import { setTamrielFit, bayToPicture } from '../src/world/tamriel/tamrielFrame.js';
+import { setTamrielFit, bayToPicture, pictureToBay } from '../src/world/tamriel/tamrielFrame.js';
 import { provinceNameBank } from '../src/world/tamrielPeople.js';
-import { PROVINCES } from '../src/world/tamriel/tamrielGeography.js';
+import { PROVINCES, CITIES } from '../src/world/tamriel/tamrielGeography.js';
 import { BANK_TYPES, getNameBank, getRandomFullName, getRandomFullNameOfBank, getNameBankOfRegion } from '../src/characters/nameHelper.js';
 import { srand } from '../src/formats/dfRandom.js';
 import { hostText } from './hostText.mjs';   // HOST-SPLIT (at the merge of main): the world host read whole - its pixel build stands in scenes/pixelBuild.js
@@ -39,8 +40,9 @@ test('TESA3 the province past the Bay: a Bay pixel beyond the Bay answers the pr
   assert.equal(provinceKeyBeyondBay(700, -200), 'Skyrim');
   // no trace: the authored shape's own answer, as provinceKeyAt gives it
   setTamrielTrace(null); setTamrielFit(null);
-  const [px, py] = [2200, -360];
+  const [px, py] = [1660, -284];   // Winterhold's pixel
   assert.equal(provinceKeyBeyondBay(px, py), provinceKeyAt(...bayToPicture(px + 0.5, py + 0.5)));
+  assert.equal(provinceKeyBeyondBay(px, py), 'Skyrim');
 });
 
 test('TESA3 the province\'s people: each province\'s name bank off its own race through DFU\'s GetNameBank - an Argonian\'s the Imperial bank (NameHelper.cs:50) - and the Imperial Province, which no race claims, the Imperial bank; none for no province (mutant: the Imperial arm, a race read)', () => {
@@ -95,15 +97,12 @@ test('TESA3 the host: the province where the player stands (never on the Bay, at
 });
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('TESA3 with ARENA2: on the player\'s own trace Winterhold\'s pixel is Skyrim\'s, Mournhold\'s country Morrowind\'s and the Bay\'s own Daggerfall none', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
-  const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(await fetchBytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-  assert.equal(provinceKeyBeyondBay(2200, -360), 'Skyrim');
-  assert.equal(provinceKeyBeyondBay(3344, 535), 'Morrowind', 'Mournhold\'s own pixel (TESA2)');
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
+test('TESA3 with ARENA2: on the lore land Winterhold\'s pixel is Skyrim\'s, Mournhold\'s country Morrowind\'s and the Bay\'s own Daggerfall none', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+  await installLoreWorld();
+  const pixelOf = (name) => pictureToBay(...CITIES.find((c) => c.name === name).at).map(Math.floor);
+  assert.deepEqual([pixelOf('Winterhold'), pixelOf('Mournhold')], [[1660, -284], [2539, 666]]);
+  assert.equal(provinceKeyBeyondBay(1660, -284), 'Skyrim');
+  assert.equal(provinceKeyBeyondBay(2539, 666), 'Morrowind', 'Mournhold\'s own point');
   assert.equal(provinceKeyBeyondBay(207, 213), null);
 });

@@ -3,11 +3,12 @@
 // TAMRIEL1's lore cities on their points (snapped onto their province's land), each province's towns and villages made
 // beside them on its land past the Bay and named by its people, the same on every client; the ink and the host on them;
 // and nothing of Arena read - no reader, no card, the store a copy was attached to emptied once. No file ships: the pins
-// lay synthetic traces; where ARENA2_PATH names the data they hold the model on the player's own trace.
+// lay synthetic traces; where ARENA2_PATH names the data they hold the model on the lore land.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld } from './loreWorld.mjs';
 
 import {
   makeTamrielPlaces, provinceLand, snapToProvince, provinceCells, madePoint, madeName, PLACES_PER_PROVINCE, PLACE_PROVINCES,
@@ -200,25 +201,20 @@ test('TESA12 no Arena: no reader, no card, no store read - the boot empties the 
 
 // ── THE PLAYER'S OWN FILES ─────────────────────────────────────────
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 
-test('TESA12 with ARENA2: on the player\'s own trace every one of TAMRIEL1\'s 67 cities stands (none lost, Thorn the farthest snapped), and every province has its eight towns and sixteen villages - 283 places, 35 of them ports (Anvil and Leyawiin inland on this picture)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../src/ui/tamrielTrace.js');
-  const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(await fetchBytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+test('TESA12 with ARENA2: on the lore land every one of TAMRIEL1\'s 73 cities stands on its own point (none lost, none snapped), and every province has its eight towns and sixteen villages - 289 places, 50 of them ports (Woodhearth inland on this land), every one on a pixel', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+  await installLoreWorld();
   const m = arenaPlaces();
-  assert.equal(CITIES.length, 67);
+  assert.equal(CITIES.length, 73);
   assert.deepEqual(m.lost, []);
-  const far = m.places.filter((p) => p.kind === 'city-state').sort((a, b) => b.snapped - a.snapped)[0];
-  assert.equal(far.name, 'Thorn');
+  assert.deepEqual(m.places.filter((p) => p.kind === 'city-state' && p.snapped > 0).map((p) => p.name), [], 'the lore land sets each city on its own province\'s land');
   for (const key of PLACE_PROVINCES) {
     const mine = m.places.filter((p) => p.province === key);
     assert.deepEqual([mine.filter((p) => p.kind === 'town').length, mine.filter((p) => p.kind === 'village').length], [8, 16], key);
   }
   const px = arenaPixels();
-  assert.deepEqual([m.places.length, px.stood.length, px.unstood.length, px.stood.filter((p) => p.port).length], [283, 283, 0, 35]);   // PIN MOVED (FIELD BUGS 2026-10-28b COAST-PORT): 28, and the seven places the sea bears on
-  assert.deepEqual(px.stood.filter((p) => !p.port && CITIES.some((c) => c.port && c.name === p.name)).map((p) => p.name), ['Anvil', 'Leyawiin'], 'no shore within SHORE_REACH: no port');
+  assert.deepEqual([m.places.length, px.stood.filter((p) => p.port).length], [289, 50], 'the places, and the ports: the lore\'s and those the sea bears on');
+  assert.deepEqual(px.stood.filter((p) => !p.port && CITIES.some((c) => c.port && c.name === p.name)).map((p) => p.name), ['Woodhearth'], 'no shore within SHORE_REACH: no port');
+  assert.deepEqual([px.unstood.map((p) => p.name), px.stood.length], [[], 289], 'every place on a pixel');
 });
