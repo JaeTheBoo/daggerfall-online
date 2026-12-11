@@ -36,8 +36,8 @@ export const PICTURE_CITIES = Object.freeze([
 /** Points on the Bay's edge, which both lands share, so a spot beside the Bay barely moves. */
 const BAY_EDGE = (() => {
   const out = [];
-  for (let x = 0; x <= BAY_W; x += 50) out.push([x, 0], [x, BAY_H]);
-  for (let y = 50; y < BAY_H; y += 50) out.push([0, y], [BAY_W, y]);
+  for (let x = 0; x <= BAY_W; x += 50) out.push([x, 0], [x, BAY_H]);   // BAY-OWN: the Bay's own edge
+  for (let y = 50; y < BAY_H; y += 50) out.push([0, y], [BAY_W, y]);   // BAY-OWN: the Bay's own edge
   return out;
 })();
 
