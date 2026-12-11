@@ -459,14 +459,11 @@ test('AUDIT SEA PATHS O3 with ARENA2: the kernel\'s sea answers the ground the g
   assert.ok(born > 0 && ashore === 0, `${born} raiders born, ${ashore} ashore`);
 });
 
-/** The world's lanes on the freeware's map past the Bay (the picture, its ports, the kernel's sea), made once. */
+/** The world's lanes on the lore land past the Bay (the picture, its ports, the kernel's sea), made once. */
 let _pastBay = null;
 const pastBayWorld = () => (_pastBay ??= (async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
-  const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { MapsFile, CLIMATES } = await import('../../../src/formats/mapsFile.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { groundMaps, groundWoods } = await import('../../../src/world/tamriel/tamrielGround.js');
@@ -481,9 +478,7 @@ const pastBayWorld = () => (_pastBay ??= (async () => {
   const { PORT_LOCATION_IDS } = await import('../../../src/systems/travel/travelPorts.js');
   const { createWorldLanes } = await import('../../../src/scenes/naval/worldLanes.js');
   const { openSeaOf } = await import('../../../src/world/portSites.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   const bayWoods = new WoodsFile(); bayWoods.load(bytes('WOODS.WLD'));
   const woods = groundWoods(bayWoods);

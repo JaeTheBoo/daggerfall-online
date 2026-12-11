@@ -11,8 +11,9 @@
 //    ground's cull (world/deepWater/deepWaterCap.js clippedTerrainIndices) keeps the coast's ring for it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld, ARENA2, NO_ARENA2 } from '../loreWorld.mjs';
 import { glslFunctions, GlslDiscard } from '../glsl.mjs';
 
 import { GROUND_KIND, GROUND_EDGE, GROUND_EDGE_REACH, GROUND_KIND_TABLE, COAST_CUT, COAST_CUT_WANDER, groundKindsOf, packGroundKinds, cornerShare, groundEdgeWander, edgeShare, groundEdgeAt, coastCutAt } from '../../src/world/terrain/groundEdge.js';
@@ -413,13 +414,9 @@ test('COAST-LOOK both terrain programs draw a transition as its two kinds right 
   assert.deepEqual([coastEdgesOn('?skin=enhanced'), coastEdgesOn('?skin=enhanced&coastedges=off'), coastEdgesOn('?skin=classic'), coastEdgesOn('?skin=classic&coastedges=on')], [true, false, false, false], 'the enhanced skin\'s, the kill door its own');
 });
 
-// ── WITH ARENA2: the freeware's own coasts ──────────────────────
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA'].every((f) => existsSync(join(ARENA2, f)));
-test('COAST-LOOK on the freeware\'s coasts, in the Bay and past it: no cell puts the sea against grass or stone, every two-kind cell\'s byte its entry with the cell\'s own corners, and the blend continuous across every seam between them (the rare dirt-against-stone cell and the rarer three-kind one Daggerfall draws as one picture, as the art does) (mutants: the table\'s kinds; the bilinear\'s corner)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+// ── WITH ARENA2: the Bay's own coasts and the lore land's ──────────────────────
+test('COAST-LOOK on the Bay\'s coasts and the lore land\'s past it: no cell puts the sea against grass or stone, every two-kind cell\'s byte its entry with the cell\'s own corners, and the blend continuous across every seam between them (the rare dirt-against-stone cell and the rarer three-kind one Daggerfall draws as one picture, as the art does) (mutants: the table\'s kinds; the bilinear\'s corner)', { skip: NO_ARENA2 }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit, inBay } = await import('../../src/world/tamriel/tamrielFrame.js');
   const { MapsFile } = await import('../../src/formats/mapsFile.js');
@@ -429,9 +426,7 @@ test('COAST-LOOK on the freeware\'s coasts, in the Bay and past it: no cell puts
   const { generateTileData } = await import('../../src/world/terrain/terrainTiles.js');
   const { createLandforms, landformClimates } = await import('../../src/world/landforms.js');
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     groundMaps(maps);
@@ -440,9 +435,10 @@ test('COAST-LOOK on the freeware\'s coasts, in the Bay and past it: no cell puts
     const landforms = createLandforms({ woods, climates: landformClimates((x, y) => maps.getClimateIndex(x, y)) });
     const places = { bay: 0, past: 0 };
     let shore = 0, two = 0, seams = 0, odd = 0;
-    for (const [px, py] of [[509, 151], [354, 182], [819, 213], [478, -252], [881, 709], [1408, -407]]) {
+    // past the Bay: High Rock's north coast, Hammerfell's south coast, Skyrim's on the Sea of Ghosts
+    for (const [px, py] of [[509, 151], [354, 182], [819, 213], [461, -302], [804, 776], [1382, -371]]) {
       const td = generateTileData(generateSamples(woods, px, py, HEIGHTMAP_DIMENSION, landforms), px, py), b = bytesOf(td);
-      places[inBay(px, py) ? 'bay' : 'past']++;
+      const shoreBefore = shore;
       const plain = new Uint8Array(D * D);   // a cell of one kind or two neighbouring ones, its byte the law's
       for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
         const c = cornersOf(td, x, y), k = [...new Set(c)].sort();
@@ -461,8 +457,9 @@ test('COAST-LOOK on the freeware\'s coasts, in the Bay and past it: no cell puts
         nearAll(wl, wr, 1e-12, `${px},${py}: the seam at (${at[0].toFixed(3)}, ${at[1].toFixed(3)})`);
         seams++;
       }
+      if (shore > shoreBefore) places[inBay(px, py) ? 'bay' : 'past']++;   // a place counts only where it is a coast
     }
-    assert.ok(places.bay >= 3 && places.past >= 3, 'the Bay and past it');
+    assert.ok(places.bay >= 3 && places.past >= 3, `coasts in the Bay and past it (${places.bay}, ${places.past})`);
     assert.ok(shore > 800 && two > 3000 && seams > 500000, `the coasts measured (${shore} shore cells, ${two} two-kind cells, ${seams} seam points)`);
     assert.ok(odd * 100 < two, `the cells Daggerfall draws as one picture rare (${odd} of ${two + odd})`);
   } finally { setTamrielTrace(null); setTamrielFit(null); }

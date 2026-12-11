@@ -5,8 +5,7 @@
 // its 1,785 for the session. bible/07-Rendering/Biome-Precipitation.md, bible/01-Overview/audits/Audit-Tesa-Biome.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { loreWorld, arena2Bytes, NO_ARENA2 } from '../../loreWorld.mjs';
 import { SnowpackLattice } from '../../../src/systems/weather/snowpack.js';
 import { setAirGround } from '../../../src/systems/weather/airTemperature.js';
 
@@ -30,28 +29,23 @@ test('AUDIT TESA II G3: the snowpack forgets its points and its systems when the
   } finally { setAirGround(null); }
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('AUDIT TESA II G3 with ARENA2: a summit past the Bay read before the trace lands reads its relief\'s ground after (mutants: the fields and tops kept)', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+test('AUDIT TESA II G3 with ARENA2: a summit past the Bay read before the trace lands reads its relief\'s ground after (mutants: the fields and tops kept)', { skip: NO_ARENA2 }, async () => {
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { setTamrielFit, pictureToBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { groundWoods, dropGroundCache } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { lawAirGround } = await import('../../../src/systems/weather/airGround.js');
-  const pal = new DFPalette(); pal.load(await fetchBytes('ART_PAL.COL'), 'ART_PAL.COL');
-  const woods = new WoodsFile(); woods.load(await fetchBytes('WOODS.WLD'));
-  const maps = new MapsFile(); maps.load(await fetchBytes('MAPS.BSA'), await fetchBytes('CLIMATE.PAK'), await fetchBytes('POLITIC.PAK'));
+  const { trace, fit } = await loreWorld();   // built, not yet installed: the trace lands mid-test
+  const woods = new WoodsFile(); woods.load(arena2Bytes('WOODS.WLD'));
+  const maps = new MapsFile(); maps.load(arena2Bytes('MAPS.BSA'), arena2Bytes('CLIMATE.PAK'), arena2Bytes('POLITIC.PAK'));
   setTamrielTrace(null); dropGroundCache();
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  setTamrielFit(fit);
   try {
     const air = lawAirGround({ woods: groundWoods(woods), maps, landforms: false });
-    const [sx, sy] = pictureToBay(171.75, 63.75).map(Math.floor);   // Skyrim's summit on the trace
+    const [sx, sy] = pictureToBay(162.75, 95.75).map(Math.floor);   // a height of the Throat of the World the authored ground leaves low
     const before = air.topAt(sx, sy), groundBefore = air.groundAt((sx + 0.5) * 819.2, (499 - sy + 0.5) * 819.2);
-    setTamrielTrace(await preloadTamrielTrace({ fetchBytes, palette: pal })); dropGroundCache();
+    setTamrielTrace(trace); dropGroundCache();
     const fresh = lawAirGround({ woods: groundWoods(woods), maps, landforms: false });
     const after = air.topAt(sx, sy);
     assert.ok(before < 600, `the authored ground before (${before} m)`);

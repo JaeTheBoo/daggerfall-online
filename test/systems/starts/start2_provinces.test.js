@@ -4,7 +4,7 @@
 // its capital, a quest item's marker in it), its quest played on DFU's machine to the Daggerfall gate, the commission in
 // hand for a character born at no start, the world's start host, the writ of passage a ship's master honors, and the sea
 // lanes a voyage past the Bay sails. The contract every start keeps is START1's test's, run for every name in
-// START_QUESTS. Where ARENA2_PATH names the game's data, the freeware's own Tamriel: each province's dungeon as the host
+// START_QUESTS. Where ARENA2_PATH names the game's data, the lore land: each province's dungeon as the host
 // picks it, and a voyage to Daggerfall from each province's capital's waters.
 import '../../modsOff.js';
 import { test } from 'node:test';
@@ -626,14 +626,13 @@ test('START2 LONG-VOYAGE (travelRoute.js planSeaLanes): a booked voyage whose po
 const ARENA2 = process.env.ARENA2_PATH;
 /** PIN MOVED (PLAN-SLICES): the most cells a voyage's plan spends (its floods, its lanes and its landfall - travelRoute.js `tally`). */
 const VOYAGE_CELLS_MAX = 450000;   // measured 392,822 and 393,363 (the two floods and the lanes): some twenty frames at PLAN_FRAME_CELLS
-const HAVE = !!ARENA2 && ['MAPS.BSA', 'BLOCKS.BSA', 'WOODS.WLD', 'TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = !!ARENA2 && ['MAPS.BSA', 'BLOCKS.BSA', 'WOODS.WLD'].every((f) => existsSync(join(ARENA2, f)));
 const skipReal = HAVE ? false : 'ARENA2_PATH not set or missing - real-data validation skipped';
 
-/** The freeware's Tamriel as the world host reads it: the trace at its fit, the ground past the Bay, the lairs' rows,
+/** The lore land as the world host reads it: the lore trace at its fit, the ground past the Bay, the lairs' rows,
  *  rates and blocks, and the host's own place module over them (scenes/tamrielPlacesHost.js). */
 async function realTamriel() {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../../src/world/tamriel/tamrielFrame.js');
   const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
@@ -644,9 +643,7 @@ async function realTamriel() {
   const { createTamrielPlaces } = await import('../../../src/scenes/tamrielPlacesHost.js');
   const { loadMaps, loadBlocks } = await import('../../arena1Data.mjs');
   const fb = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(await fb('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: fb, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (test/ui/tamriel4.test.js)
+  await installLoreWorld();
   const maps = loadMaps(), blocks = loadBlocks();
   const bayClimate = maps.getClimateIndex.bind(maps);
   const rows = [];
@@ -670,7 +667,7 @@ async function realTamriel() {
   return { places, blocks, maps, woods, w, locationIndex, reset: () => { setTamrielTrace(null); setTamrielFit(null); } };
 }
 
-test('START2 on the freeware\'s Tamriel: every province\'s start dungeon is a lair of a kind its story wants, in its own province and its province\'s region, within 35 pixels of its capital, a quest item\'s marker in it, stood in the world\'s index as its pixel\'s build stands it (mutants: the marker\'s weighing, the want order; AUDIT TAMRIEL-WIDE: the politic uncomposed)', { skip: skipReal }, async () => {
+test('START2 on the lore land: every province\'s start dungeon is a lair of a kind its story wants, in its own province and its province\'s region, within 35 pixels of its capital, a quest item\'s marker in it, stood in the world\'s index as its pixel\'s build stands it (mutants: the marker\'s weighing, the want order; AUDIT TAMRIEL-WIDE: the politic uncomposed)', { skip: skipReal }, async () => {
   const t = await realTamriel();
   try {
     const { provinceKeyBeyondBay } = await import('../../../src/world/tamriel/tamrielLand.js');
@@ -678,7 +675,7 @@ test('START2 on the freeware\'s Tamriel: every province\'s start dungeon is a la
     const { longitudeLatitudeToMapPixel } = await import('../../../src/formats/mapsFile.js');
     const { tamrielFrameInBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
     const usable = (l) => dungeonItemMarkerCount((n) => t.blocks.getBlockByName(n), l) > 0;
-    const regions = {};
+    const regions = {}, wants = {};
     for (const start of STARTS.slice(1)) {
       const loc = t.places.startLairAt(start, usable);
       if (loc) regions[start.key] = loc.regionIndex;
@@ -692,15 +689,18 @@ test('START2 on the freeware\'s Tamriel: every province\'s start dungeon is a la
       assert.deepEqual(siteWorldPixel(loc), { x: p.x, y: p.y }, `${start.key}: the site's own pixel`);
       const f = tamrielFrameInBay();
       assert.ok(p.x >= f.x0 && p.y >= f.y0 && p.x < f.x0 + f.w && p.y < f.y0 + f.h, `${start.key}: inside the continent's frame`);
-      // a kind its story wants - the first, but for the Imperial City's: IC-RING stood the city in the middle of Lake
-      // Rumare's ring, and no labyrinth that is a prison stands within reach of it there; its keep that is one does
       const want = start.lair.findIndex((k) => wantMatches(k, loc.mapTableData.locationType, loc.mapTableData.dungeonType));
-      assert.equal(want, start.key === 'Imperial' ? 1 : 0, `${start.key}: the kind its story wants (${loc.name})`);
+      assert.ok(want >= 0, `${start.key}: a kind its story wants (${loc.name})`);
+      wants[start.key] = want;
       assert.ok(usable(loc) && loc.country?.dungeon && loc.hasDungeon, 'a lair with a quest item\'s marker');
       assert.equal(t.locationIndex.get(`${p.x},${p.y}`), loc, 'stood in the index');
       assert.equal(t.places.lairLocationAt(p.x, p.y), loc, 'the one the pixel\'s build stands');
       assert.equal(t.places.startLairAt(start, usable), loc, 'and the same asked again');
     }
+    // the first kind its story wants, but for two: the Imperial City stands in Lake Rumare's ring, and no labyrinth that
+    // is a prison stands within reach of it there, its keep that is one does; Torval's coast holds no stronghold within
+    // reach, its ruined castle stands
+    assert.deepEqual(wants, { Skyrim: 0, Morrowind: 0, Imperial: 1, BlackMarsh: 0, Elsweyr: 2, Valenwood: 0, Sumurset: 0 });
     // AUDIT TAMRIEL-WIDE D-test: each lair stands in its province's region (WW-R's 62..70), never the Bay's 0, measured
     assert.deepEqual(regions, { Skyrim: 64, Morrowind: 65, Imperial: 70, BlackMarsh: 69, Elsweyr: 68, Valenwood: 67, Sumurset: 66 });
     // a graveyard is never a start's: Solitude's nearest lairs are cemeteries, marker-free - a story that wanted one first
@@ -712,7 +712,7 @@ test('START2 on the freeware\'s Tamriel: every province\'s start dungeon is a la
   } finally { t.reset(); }
 });
 
-test('START2 on the freeware\'s Tamriel: a voyage from every port past the Bay to the city of Daggerfall sails the lanes - its port reached, ashore only there, each planned in under three seconds (mutants: the lanes\' margin, the floods)', { skip: skipReal }, async () => {
+test('START2 on the lore land: a voyage from every port past the Bay to the city of Daggerfall sails the lanes - its port reached, ashore only there, each planned in under three seconds (mutants: the lanes\' margin, the floods)', { skip: skipReal }, async () => {
   const t = await realTamriel();
   try {
     const { routeGround } = await import('../../../src/systems/travel/travelRoute.js');
@@ -727,7 +727,7 @@ test('START2 on the freeware\'s Tamriel: a voyage from every port past the Bay t
       const voyage = { start: 'sea', goal: 'land', voyage: true, again: false };
       // every port past the Bay - the provinces' starts' ways home among them - from the water about it a voyage reaches
       const ports = arenaPixels().stood.filter((p) => p.port);
-      assert.equal(ports.length, 35, 'TESA12\'s 28 ports and COAST-PORT\'s seven');   // PIN MOVED (FIELD BUGS 2026-10-28b COAST-PORT)
+      assert.equal(ports.length, 50, 'every place the lore land stands a port');
       let most = 0;   // PIN MOVED (PLAN-SLICES): a plan's cells, an op count, never a clock (a flake on a shared runner)
       for (const p of ports) {
         let routed = null;

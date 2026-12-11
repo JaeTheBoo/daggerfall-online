@@ -6,8 +6,8 @@
 // build has landed whole a plan whose ends share no piece is refused before a cell is expanded.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { installLoreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 
 import { labelLand, landLabelOf } from '../../../src/world/tamrielLandPieces.js';
 import { resetExactPieces, addExactPieces, apartExact, clearExactPieces } from '../../../src/systems/travel/landPieces.js';
@@ -89,35 +89,28 @@ test('EXACT-PIECES a plan past the Bay with no way by land at the pixel is refus
   assert.match(read('src/world/tamrielRoads.js'), /const pieces = regionLand\(region, \(x, y\) => \(inBay\(x, y\) \? heightAt\(x, y\) : heights\[\(y - gy\) \* MAP_W \+ \(x - gx\)\]\)\);/);
 });
 
-// ── WITH ARENA2: the freeware's own Tamriel ─────────────────────
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD'].every((f) => existsSync(join(ARENA2, f)));
-test('EXACT-PIECES on the freeware\'s Tamriel, every region the build lays labelled as it labels them: Mournhold to Ebonheart apart (water narrower than the trace\'s grid between), Mournhold to Vivec and the Imperial City to Bruma not, Alinor to the Imperial City apart', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+// ── WITH ARENA2: the lore land ─────────────────────
+test('EXACT-PIECES on the lore land, every region the build lays labelled as it labels them: Mournhold to Ebonheart apart (water narrower than the trace\'s grid between), Mournhold to Vivec and the Imperial City to Bruma not, Alinor to the Imperial City apart', { skip: NO_ARENA2 }, async () => {
   const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit, tamrielFrameInBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
-  const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
+  const { arenaPixels } = await import('../../../src/world/arenaPlaces.js');
   const { groundWoods } = await import('../../../src/world/tamriel/tamrielGround.js');
   const { regionLattice, regionsByNearness, regionWanted, regionLand } = await import('../../../src/world/tamrielRoads.js');
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (test/ui/tamriel4.test.js)
+  const { woods: w } = await installLoreWorld();
   try {
-    const w = new WoodsFile(); w.load(bytes('WOODS.WLD'));
     const g = groundWoods(w), heightAt = (x, y) => g.getHeightMapValue(x, y);
     const lattice = regionLattice(tamrielFrameInBay());
     const regions = regionsByNearness(lattice, (r) => regionWanted(r, heightAt), { x: 500, y: 250 });   // as the roads host asks
     resetExactPieces(lattice, regions);
     for (const r of regions) addExactPieces(r, regionLand(r, heightAt));
-    // world/arenaPlaces.js arenaPixels at the fit (SMOOTH-LAND's land)
-    const MOURNHOLD = { x: 3293, y: 550 }, EBONHEART = { x: 3260, y: 77 }, VIVEC = { x: 3288, y: -96 }, IC = { x: 2069, y: 658 }, BRUMA = { x: 2046, y: 325 }, ALINOR = { x: 8, y: 1533 };
+    // the places where world/arenaPlaces.js stands them on the lore land
+    const at = (name) => { const p = arenaPixels().stood.find((q) => q.name === name); assert.ok(p, name); return { x: p.bx, y: p.by }; };
+    const MOURNHOLD = at('Mournhold'), EBONHEART = at('Ebonheart'), VIVEC = at('Vivec'), IC = at('Imperial City'), BRUMA = at('Bruma'), ALINOR = at('Alinor');
     assert.equal(apartExact(MOURNHOLD, EBONHEART), true, 'Mournhold to Ebonheart');
     assert.equal(apartExact(MOURNHOLD, VIVEC), false, 'Mournhold to Vivec');
     assert.equal(apartExact(IC, BRUMA), false, 'the Imperial City to Bruma');
     assert.equal(apartExact(ALINOR, IC), true, 'Alinor to the Imperial City');
-    const DAGGERFALL = { x: 207, y: 213 }, KVATCH = { x: 1705, y: 790 };
+    const DAGGERFALL = { x: 207, y: 213 }, KVATCH = at('Kvatch');
     assert.equal(apartExact(DAGGERFALL, ALINOR), true, 'the Bay\'s own city to Summerset: the Bay\'s regions labelled too');
     assert.equal(apartExact(DAGGERFALL, KVATCH), false, 'the Bay to Cyrodiil');
     // and the plan: refused at once on the host's own ground
