@@ -102,9 +102,10 @@ test('BR1: no surface still says the old name', () => {
     assert.equal(e.status, 1, `git grep failed: ${e.stderr || e.message}`);
   }
   // THE ONE EXEMPTION, and it is a path not a name: the desktop shell's
-  // storage root keeps the folder the shipped versions created, so the
-  // old spelling appears there on purpose. It is pinned below.
-  const survivors = hits.split('\n').filter((l) => l && !/appData/.test(l)).join('\n');
+  // storage root (app/lib/userDataFolder.cjs) keeps the folder the shipped
+  // versions created, so the old spelling appears there on purpose. It is
+  // pinned below.
+  const survivors = hits.split('\n').filter((l) => l && !/appData/.test(l) && !l.startsWith('app/lib/userDataFolder.cjs:')).join('\n');
   assert.equal(survivors, '', `the old name survives:\n${survivors}`);
 
   // ...and the split form the adjacency sweep above is blind to.
@@ -150,9 +151,10 @@ test('BR1: what the rebrand deliberately did NOT touch, and why', () => {
   // JavaScript out from under every existing install: saves, Prefs, and
   // config.json with the ARENA2 path in it. The storage root is pinned
   // to the folder that already exists, whatever the product is called.
-  assert.match(read('app/main.cjs'),
-    /else app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), 'Daggerfall JavaScript'\)\);/,
+  assert.match(read('app/lib/userDataFolder.cjs'), /\nconst USER_DATA_FOLDER = 'Daggerfall JavaScript';\n/,
     'the desktop shell keeps writing where it already wrote - a rebrand is a name, not a migration');
+  assert.match(read('app/main.cjs'), /\napp\.setPath\('userData', userDataFolder\(\{ appData: app\.getPath\('appData'\), env: process\.env, realm: REALM \}\)\);\n/,
+    'the shell sets the folder by that rule');
 });
 
 test('BR4: the intro and the doors carry the name too', () => {
@@ -256,7 +258,7 @@ test('BR4: what the rebrand deliberately did NOT touch, and why', () => {
   assert.match(read('server-account/wrangler.toml'), /^DISCORD_INVITE_URL = "https:\/\/discord\.gg\/JkFkvFaJUk"$/m, 'and so is the Discord');
   // The desktop shell's install identity and storage root, as BR1 left them.
   assert.match(read('app/package.json'), /"appId": "dev\.daggerfalljs\.app"/, 'an update installs over the copy that is there');
-  assert.match(read('app/main.cjs'), /app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), 'Daggerfall JavaScript'\)\)/,
+  assert.match(read('app/lib/userDataFolder.cjs'), /return path\.join\(appData, realm \? realm\.userData : USER_DATA_FOLDER\);/,
     'and the saves stay where they are');
 });
 

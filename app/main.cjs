@@ -40,6 +40,8 @@ const { pathToFileURL } = require('node:url');
 const { frameRateSwitches } = require('./lib/frameRate.cjs');   // FPS-VSYNC: VSync off lifts Chromium's wait
 const { backendLaunch, holdsVSync, watchBackend, backendOption, chooseBackend, restartArgs } = require('./lib/graphicsBackend.cjs');   // GPU-BACKEND: the Vulkan opt-in and its guard
 const { realmOf, gameUrl, acceptedOf, askThrough, SERVICE_KEY } = require('./lib/realm.cjs');
+const { userDataFolder } = require('./lib/userDataFolder.cjs');
+const { codeUp } = require('./loader.cjs');   // a code pack on trial came up (lib/shellStart.cjs)
 const { createRealmSite } = require('./lib/realmSite.cjs');
 const { createRealmUpdate } = require('./lib/realmUpdate.cjs');
 const { grants: grantsPermission, gameOrigin } = require('./lib/pagePermissions.cjs');
@@ -79,23 +81,9 @@ function realmGraphics() {
   };
 }
 
-// DAGGER_USER_DATA points saves/config somewhere else - the probe's
-// door (tools/appShellProbe.mjs writes into a temp dir it can read
-// back), and a portable install's (point it beside the executable).
-//
-// BR1 (2026-09-13): and FAILING THAT, the storage root is PINNED to the
-// folder the shipped versions wrote. Electron derives userData from
-// app.getName(), which prefers package.json's `productName` - so
-// renaming the product (BR1, and again BR4) would have moved
-// <appData>/Daggerfall JavaScript out from under every existing install
-// on its next launch: saves, Prefs, and config.json with the ARENA2 path
-// in it, all silently unreachable, the first-run folder prompt back. A
-// rebrand is a name, not a migration. The folder keeps the name it was
-// created with, whatever the product is called on the outside.
-if (process.env.DAGGER_USER_DATA) app.setPath('userData', process.env.DAGGER_USER_DATA);
-else app.setPath('userData', path.join(app.getPath('appData'), 'Daggerfall JavaScript'));
-// a realm's copy keeps a folder of its own, so it shares no save, setting or session with the main app
-if (REALM && !process.env.DAGGER_USER_DATA) app.setPath('userData', path.join(app.getPath('appData'), REALM.userData));
+// The folder rule is lib/userDataFolder.cjs's: DAGGER_USER_DATA (a probe's or a portable install's folder), a realm's
+// own folder, or the main game's. The loader (app/loader.cjs) sets the same folder before this runs.
+app.setPath('userData', userDataFolder({ appData: app.getPath('appData'), env: process.env, realm: REALM }));
 
 // GPU-BACKEND (2026-10-26): Vulkan on Windows, the player's opt-in (`graphicsBackend`), held on the default while a
 // failure is on record. The guard reads the renderer once the first window is up and relaunches on the default when
@@ -583,9 +571,15 @@ app.on('child-process-gone', (_e, details) => { if (details?.type === 'GPU') bac
 const { RELEASES_URL, latestDownloadUrl, releaseAssetUrl, manualDownloadFile } = require('./lib/downloads.cjs');
 const { swapPlan, swapScript, swapStarterVbs } = require('./lib/selfSwap.cjs');   // UPDATE-SWAP: the Mac app and the portable exe update themselves
 const { createSignedReleases, checkSignedBytes, checkUpdateInfo } = require('./lib/releaseSignature.cjs');
-/** The signed statements of the releases this copy asked about, checked against the keys it ships with. No update is
- *  downloaded, swapped in or offered until its release's statement vouches for the files it would use. */
-const signedReleases = createSignedReleases({ fetch: gameFetch, keyList: require('./lib/releaseKeys.json').keys });
+const { CODE_STORE_FOLDER, openCodeStore } = require('./lib/codeStore.cjs');
+const installedReleaseKeys = require('./lib/releaseKeys.json').keys;
+/** The signed statements of the releases this copy asked about, checked against its keys: a signed key list's when it
+ *  took one (lib/codeStore.cjs keyListFor), else the ones it ships with. No update is downloaded, swapped in or
+ *  offered until its release's statement vouches for the files it would use. */
+const signedReleases = createSignedReleases({
+  fetch: gameFetch,
+  keyList: openCodeStore({ root: path.join(app.getPath('userData'), CODE_STORE_FOLDER) }).keyListFor(installedReleaseKeys)?.keyList ?? installedReleaseKeys,
+});
 const {
   CHECK_TIMEOUT_MS, RECHECK_MS, INSTALL_NOTICE_MS, INSTALL_GIVEUP_MS, DOWNLOAD_STALL_MS, DETECT_DEADLINE_MS, JUDGE_DEADLINE_MS, PICK_DEADLINE_MS,
   initialState, reduce, nextStep, viewOf, newsFrom, cachedNews, notArena2Detail, installAttemptFor, directPlay, PLAY_SWITCH,
@@ -2126,7 +2120,11 @@ async function runDirect(dir) {
 
 // The launcher's two words. Only ITS window is heard, and only these
 // actions; a link is a name from LAUNCHER_LINKS, never a URL from the page.
-ipcMain.on('launcher:ready', (e) => { if (fromLauncher(e)) renderLauncher(); });
+ipcMain.on('launcher:ready', (e) => {
+  if (!fromLauncher(e)) return;
+  codeUp();
+  renderLauncher();
+});
 ipcMain.on('launcher:act', async (e, msg) => {
   if (!fromLauncher(e)) return;
   const { action, arg } = msg ?? {};
@@ -2214,7 +2212,9 @@ app.on('web-contents-created', (_e, contents) => {
 // does once its entry, its language and two of its own lazily loaded modules have loaded and run. A version on trial has
 // proved itself: the one before it goes (gameStore.bootDone). Heard from the game's window only.
 ipcMain.on('dagger:game-up', (e) => {
-  if (gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents) gameStore?.bootDone();
+  if (!gameWindow || gameWindow.isDestroyed() || e.sender !== gameWindow.webContents) return;
+  gameStore?.bootDone();
+  codeUp();
 });
 // GPU-TRAIL (src/render/gpuTrail.js, app/lib/rendererGone.cjs trailFrom): the game page's GPU samples, handed over with
 // each one so a page that stops between them has already said its last - kept from the game's window only, read field

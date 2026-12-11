@@ -1,0 +1,336 @@
+[
+  {
+    "name": "SHELLCODE-1-any-signature-passes",
+    "file": "app/lib/codePack.cjs",
+    "old": "  if (!signedBy(keys, envelope.keyId, signed, Buffer.from(envelope.signature, 'base64'))) {\n",
+    "new": "  if (false) {\n",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-2-a-pack-carries-the-trust-root",
+    "file": "app/lib/codePack.cjs",
+    "old": "    if (INSTALLED_ONLY.includes(filePath)) refuse('path', `${filePath} is the installed copy's alone`);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-3-a-pack-without-its-entry",
+    "file": "app/lib/codePack.cjs",
+    "old": "  if (!files.has(CODE_PACK_ENTRY)) refuse('shape', `no ${CODE_PACK_ENTRY}`);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-4-the-pack-unzips-without-a-cap",
+    "file": "app/lib/codePack.cjs",
+    "old": "zlib.gunzipSync(signed, { maxOutputLength: CODE_PACK_MAX_TEXT_BYTES })",
+    "new": "zlib.gunzipSync(signed)",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-5-any-installed-key-signs-a-key-list",
+    "file": "app/lib/codePack.cjs",
+    "old": "  const listSigners = new Map([...installedKeys].filter(([, entry]) => entry.signsKeyLists));\n",
+    "new": "  const listSigners = new Map([...installedKeys]);\n",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-6-a-truthy-word-marks-a-list-signer",
+    "file": "app/lib/signingKeys.cjs",
+    "old": "      signsKeyLists: entry.signsKeyLists === true,\n",
+    "new": "      signsKeyLists: !!entry.signsKeyLists,\n",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-7-versions-compared-as-text",
+    "file": "app/lib/codePack.cjs",
+    "old": "    if (newer[part] !== older[part]) return newer[part] > older[part];\n",
+    "new": "    if (newer[part] !== older[part]) return String(newer[part]) > String(older[part]);\n",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-8-the-backup-key-loses-its-mark",
+    "file": "app/lib/releaseKeys.json",
+    "old": "\"publicKey\": \"ayP9h1RtKML_JrV3X4GMZk7j2YnUtJO1ycRTrvcS98Y\",\n      \"signsKeyLists\": true\n",
+    "new": "\"publicKey\": \"ayP9h1RtKML_JrV3X4GMZk7j2YnUtJO1ycRTrvcS98Y\"\n",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-9-a-seed-speaks-for-any-version",
+    "file": "app/lib/codePack.cjs",
+    "old": "  if (seed?.format !== CODE_PACK_FORMAT || seed.version !== installedVersion) return null;\n",
+    "new": "  if (seed?.format !== CODE_PACK_FORMAT) return null;\n",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-10-a-pack-runs-below-the-floor",
+    "file": "app/lib/codeStore.cjs",
+    "old": "        else if (state.floor && isNewerVersion(state.floor, version)) passOver(version, `older than v${state.floor}, which ran`);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-11-a-pack-runs-at-the-installed-version",
+    "file": "app/lib/codeStore.cjs",
+    "old": "        else if (!isNewerVersion(version, installedVersion)) passOver",
+    "new": "        else if (isNewerVersion(installedVersion, version)) passOver",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-12-a-pack-for-another-install-runs",
+    "file": "app/lib/codeStore.cjs",
+    "old": "          else if (pack.fixed !== fixed) passOver(version, 'it was built for another installed copy');\n",
+    "new": "",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-13-a-failed-version-runs-again",
+    "file": "app/lib/codeStore.cjs",
+    "old": "        if (state.failed.includes(version)) passOver(version, 'it failed here');\n        else if",
+    "new": "        if",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-14-one-start-to-come-up",
+    "file": "app/lib/codeStore.cjs",
+    "old": "const TRIAL_STARTS = 2;\n",
+    "new": "const TRIAL_STARTS = 1;\n",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-15-coming-up-keeps-the-floor",
+    "file": "app/lib/codeStore.cjs",
+    "old": "      save({ ...state, floor, trial: null });\n",
+    "new": "      save({ ...state, trial: null });\n",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-16-an-older-key-list-is-taken",
+    "file": "app/lib/codeStore.cjs",
+    "old": "        return list.serial >= state.keySerial ? { keyList: list.keys, serial: list.serial } : null;\n",
+    "new": "        return { keyList: list.keys, serial: list.serial };\n",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-17-a-lost-key-list-falls-back",
+    "file": "app/lib/codeStore.cjs",
+    "old": "        return state.keySerial === 0 ? { keyList: installedKeyList, serial: 0 } : null;\n",
+    "new": "        return { keyList: installedKeyList, serial: 0 };\n",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-18-staging-skips-the-floor",
+    "file": "app/lib/codeStore.cjs",
+    "old": "      if (state.floor && isNewerVersion(state.floor, pack.version)) throw new Error(`v${pack.version} is older than v${state.floor}`);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/codestore.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-19-a-missing-file-is-read-from-disk",
+    "file": "app/lib/memoryModules.cjs",
+    "old": "      if (!files.has(target)) throw notFound(specifier, fromPath);\n",
+    "new": "      if (!files.has(target)) return installedRequire(path.join(appDir, ...target.split('/')));\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-20-installed-only-files-come-from-the-pack",
+    "file": "app/lib/memoryModules.cjs",
+    "old": "      if (installedOnly.includes(target)) return installedRequire(path.join(appDir, ...target.split('/')));\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-21-a-throw-leaves-a-half-module",
+    "file": "app/lib/memoryModules.cjs",
+    "old": "      loaded.delete(packPath);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-22-dirname-is-the-file",
+    "file": "app/lib/memoryModules.cjs",
+    "old": "module, filename, path.dirname(filename));",
+    "new": "module, filename, filename);",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-23-no-single-copy-lock",
+    "file": "app/lib/shellStart.cjs",
+    "old": "  if (!app.requestSingleInstanceLock()) {\n",
+    "new": "  if (false) {\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-24-an-unpackaged-run-takes-packs",
+    "file": "app/lib/shellStart.cjs",
+    "old": "  if (!app.isPackaged) return { store: null, pack: null, why: 'an unpackaged run' };\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-25-a-realm-takes-packs",
+    "file": "app/lib/shellStart.cjs",
+    "old": "  if (realm) return { store: null, pack: null, why: 'a realm copy updates from its own feed' };\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-26-the-switch-is-ignored",
+    "file": "app/lib/shellStart.cjs",
+    "old": "  if (argv.includes(INSTALLED_SHELL_SWITCH)) return",
+    "new": "  if (false) return",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-27-the-restart-takes-the-pack-again",
+    "file": "app/lib/shellStart.cjs",
+    "old": "    app.relaunch({ args: [...argv.slice(1), INSTALLED_SHELL_SWITCH] });\n",
+    "new": "    app.relaunch({ args: argv.slice(1) });\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-28-a-pack-that-threw-is-kept",
+    "file": "app/lib/shellStart.cjs",
+    "old": "      store.fail(pack.version);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-29-a-trial-is-never-judged",
+    "file": "app/lib/shellStart.cjs",
+    "old": "  const failedVersion = store.judgeTrial();\n",
+    "new": "  const failedVersion = null;\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-30-an-unreadable-state-is-trusted",
+    "file": "app/lib/shellStart.cjs",
+    "old": "  if (store.stateUnreadable()) {\n",
+    "new": "  if (false) {\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-31-the-check-failing-stops-the-app",
+    "file": "app/lib/shellStart.cjs",
+    "old": "  } catch (error) {\n    decision = {",
+    "new": "  } finally {\n    decision ??= {",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-32-a-realm-shares-the-main-folder",
+    "file": "app/lib/userDataFolder.cjs",
+    "old": "  return path.join(appData, realm ? realm.userData : USER_DATA_FOLDER);\n",
+    "new": "  return path.join(appData, USER_DATA_FOLDER);\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-33-the-launcher-never-proves-a-pack",
+    "file": "app/main.cjs",
+    "old": "  if (!fromLauncher(e)) return;\n  codeUp();\n",
+    "new": "  if (!fromLauncher(e)) return;\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-34-the-game-never-proves-a-pack",
+    "file": "app/main.cjs",
+    "old": "  gameStore?.bootDone();\n  codeUp();\n",
+    "new": "  gameStore?.bootDone();\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-35-releases-ignore-the-key-list",
+    "file": "app/main.cjs",
+    "old": "  keyList: openCodeStore({ root: path.join(app.getPath('userData'), CODE_STORE_FOLDER) }).keyListFor(installedReleaseKeys)?.keyList ?? installedReleaseKeys,\n",
+    "new": "  keyList: installedReleaseKeys,\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-36-the-app-starts-at-main",
+    "file": "app/package.json",
+    "old": "  \"main\": \"loader.cjs\",\n",
+    "new": "  \"main\": \"main.cjs\",\n",
+    "tests": [
+      "test/tooling/shellloader.test.js"
+    ]
+  },
+  {
+    "name": "SHELLCODE-37-the-test-realm-packs-no-loader",
+    "file": "scripts/ptrShell.mjs",
+    "old": "Object.freeze(['loader.cjs', 'main.cjs', ",
+    "new": "Object.freeze(['main.cjs', ",
+    "tests": [
+      "test/tooling/shellloader.test.js",
+      "test/tooling/ptr_shell.test.js"
+    ]
+  }
+]
