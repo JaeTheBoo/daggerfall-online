@@ -1,0 +1,65 @@
+[
+  {
+    "name": "CLASS-SPECIALS-weakness-doubles-nothing",
+    "file": "src/systems/spellcast.js",
+    "old": "scale: WEAK_ELEMENT_FLAGS.some(weak) ? CRITICAL_WEAKNESS_DAMAGE_SCALE : 1 };",
+    "new": "scale: 1 };",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "CLASS-SPECIALS-throw-reads-no-scale",
+    "file": "src/systems/spellcast.js",
+    "old": "  return Math.max(0, Math.min(100, percent)) * sc.scale;",
+    "new": "  return Math.max(0, Math.min(100, percent));",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "CLASS-SPECIALS-status-weakness-gone",
+    "file": "src/systems/spellcast.js",
+    "old": "  if (WEAK_STATUS_FLAGS.some(weak)) saving = Math.max(5, saving - CRITICAL_WEAKNESS_STATUS_SAVE);\n",
+    "new": "",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "CLASS-SPECIALS-status-weakness-before-the-cap",
+    "file": "src/systems/spellcast.js",
+    "old": "  saving = Math.max(5, Math.min(95, saving));\n  const weak =",
+    "new": "  if (target.isPlayer && WEAK_STATUS_FLAGS.some((flag) => (effectFlags & flag) !== 0 && careerTolerance(career, flag) === 'CriticalWeakness')) saving -= CRITICAL_WEAKNESS_STATUS_SAVE;\n  saving = Math.max(5, Math.min(95, saving));\n  const weak =",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "CLASS-SPECIALS-the-player-keeps-dfu-minus-50",
+    "file": "src/systems/spellcast.js",
+    "old": "  if (tolerance.CriticalWeakness && !target.isPlayer) saving -= 50;",
+    "new": "  if (tolerance.CriticalWeakness) saving -= 50;",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "CLASS-SPECIALS-pvp-ward-not-doubled",
+    "file": "src/combat/pvpGuard.js",
+    "old": "savingLands(sc.chance) * sc.scale;",
+    "new": "savingLands(sc.chance);",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  },
+  {
+    "name": "CLASS-SPECIALS-stats-page-silent",
+    "file": "src/ui/statsCard.js",
+    "old": "weak: !immune && sc.scale > 1 };",
+    "new": "weak: false };",
+    "tests": [
+      "test/systems/classspecials_effects.test.js"
+    ]
+  }
+]

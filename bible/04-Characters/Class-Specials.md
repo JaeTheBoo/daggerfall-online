@@ -8,14 +8,22 @@ it costs. This page lists those departures; every other pick works as DFU's does
 ## Tolerances and the saving throw
 
 The saving throw starts at 50 (`savingChance`, `src/systems/spellcast.js`). A class's Immunity adds 50, Resistance 25,
-Low Tolerance takes 25 and Critical Weakness 50. Worn resistance and Willpower add to it, and it is held to 5..95.
+and Low Tolerance takes 25. Worn resistance and Willpower add to it, and it is held to 5..95. A roll over the save lands
+whole, one within 20 under it lands in part, and any other is resisted (`savingThrow`).
 
 - **Immunity is never whole for a player.** A class's Immunity, and worn resistance however high, stop at the 95
   cap, so a spell of that element still lands now and then. DFU makes a save of 100 immune. Only a race's immunity, or
   a curse's, still makes a player wholly immune.
 - **No hard block.** A class's Immunity to Paralysis, Disease or Poison does not refuse the effect outright
   (`isEntityImmuneToParalysis`, `isEntityImmuneToDisease`, `inflictPoison`). It adds to the save instead.
-- Foes keep DFU's rule: a foe whose career is immune takes none.
+- **Critical Weakness to an element** (Fire, Frost, Shock, Magic) leaves the save as it is and doubles what lands
+  (`CRITICAL_WEAKNESS_DAMAGE_SCALE`). Gear raises the save as it does for anyone and never lifts the double. DFU takes
+  50 off the save, which worn resistance can make up whole at the cap. Low Tolerance keeps DFU's 25 off the save.
+- **Critical Weakness to Paralysis, Disease or Poison** takes 30 off the save after the 95 cap
+  (`CRITICAL_WEAKNESS_STATUS_SAVE`), so the best save is 65.
+- A boss's elemental strike (`savedShare`, `src/net/gate/gateStrike.js`) and the PvP ward (`pvpWardKept`) read the
+  double too; the ward holds it to the whole. The Stats page marks the weak element.
+- Foes keep DFU's rules: a foe whose career is immune takes none, and a foe's Critical Weakness takes 50 off the save.
 
 ## Attack modifiers
 

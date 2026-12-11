@@ -352,11 +352,15 @@ export function buildStatsPage(entity, repaint, opts = {}) {
   const rs = section('Resistances', 10);
   const pillsR = el('div', 'sf-pills sf-res');
   for (const r of resistanceRows(entity)) {
-    const pl = el('span', `sf-pill${r.immune ? ' imm' : r.total >= 60 ? ' up' : r.total <= 25 ? ' down' : ''}`);
+    const pl = el(
+      'span',
+      `sf-pill${r.immune ? ' imm' : r.weak || r.total <= 25 ? ' down' : r.total >= 60 ? ' up' : ''}`,
+    );
     pl.append(el('i', null, r.label), el('b', null, r.immune ? 'Immune' : `${r.total}%`));
     pl.title = r.immune
       ? `${r.label}: immune`
-      : `${r.label}: ${r.save}% to resist${r.ward ? `, and a ${r.ward}% chance to block it outright first` : ''}`;
+      : `${r.label}: ${r.save}% to resist${r.ward ? `, and a ${r.ward}% chance to block it outright first` : ''}` +
+        (r.weak ? `. ${t('stats.critWeak', 'Critical Weakness: what lands does double damage.')}` : '');
     pillsR.append(pl);
   }
   rs.append(pillsR);
@@ -448,7 +452,7 @@ export const RESIST_ROWS = Object.freeze([
 ]);
 export function resistanceRows(entity) {
   return RESIST_ROWS.map(([label, element, flag]) => {
-    let sc = { immune: false, chance: 50 };
+    let sc = { immune: false, chance: 50, scale: 1 };
     try {
       sc = savingChance(element, flag, entity);
     } catch {
@@ -456,7 +460,8 @@ export function resistanceRows(entity) {
     }
     const ward = Math.max(0, Math.min(100, Math.round(elementalResistanceChance(entity, element) || 0)));
     const total = sc.immune ? 100 : Math.round(100 - (100 - ward) * (1 - sc.chance / 100));
-    return { label, save: sc.chance, ward, total, immune: sc.immune || ward >= 100 };
+    const immune = sc.immune || ward >= 100;
+    return { label, save: sc.chance, ward, total, immune, weak: !immune && sc.scale > 1 };
   });
 }
 

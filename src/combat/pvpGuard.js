@@ -32,7 +32,7 @@ export function pvpWardKept(entity) {
   return ELEMENTS.map((el) => {
     const resisted = Math.min(100, elementalResistanceChance(entity, el));
     const sc = savingChance(el, elementFlag(el), entity);
-    const lands = sc.immune ? 0 : savingLands(sc.chance);
+    const lands = sc.immune ? 0 : savingLands(sc.chance) * sc.scale; // a Critical Weakness doubles it, held to all of it below
     return Math.max(0, Math.min(100, Math.round(((100 - resisted) * lands * turned) / 10_000)));
   });
 }

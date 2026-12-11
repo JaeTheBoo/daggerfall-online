@@ -2044,7 +2044,7 @@
  "src/systems/spell/spellMaker.js": 16,
  "src/systems/spell/spellPower.js": 14,
  "src/systems/spell/standardSpells.js": 1,
- "src/systems/spellcast.js": 45,
+ "src/systems/spellcast.js": 44,
  "src/systems/spellcost.js": 15,
  "src/systems/staffBossPilot.js": 2,
  "src/systems/staffDragon.js": 10,

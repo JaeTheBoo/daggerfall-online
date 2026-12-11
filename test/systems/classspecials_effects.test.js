@@ -2,11 +2,20 @@
 // player's class Immunity is +50 on the save under its cap, Bonus to Hit adds hit chance and a tenth of the blow against
 // a group that files class foes as humanoid, the heals and burns scale with the maximum health, Rapid Healing heals out
 // of a fight, the magery disadvantages need Increased Magery, a no-regen career rests to half its magicka online, the
-// class's Spell Absorption is a 50% roll, Athleticism runs faster, and a forbidden Hand-to-Hand forbids the fists.
+// class's Spell Absorption is a 50% roll, Athleticism runs faster, a forbidden Hand-to-Hand forbids the fists, and a
+// Critical Weakness doubles an element's damage or takes 30 off a status's save after the cap.
 import '../modsOff.js';
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { savingChance, EFFECT_FLAGS } from '../../src/systems/spellcast.js';
+import {
+  savingChance,
+  savingThrow,
+  EFFECT_FLAGS,
+  CRITICAL_WEAKNESS_DAMAGE_SCALE,
+  CRITICAL_WEAKNESS_STATUS_SAVE,
+} from '../../src/systems/spellcast.js';
+import { pvpWardKept } from '../../src/combat/pvpGuard.js';
+import { resistanceRows } from '../../src/ui/statsCard.js';
 import { isEntityImmuneToParalysis, isEntityImmuneToDisease } from '../../src/systems/effects.js';
 import { inflictPoison } from '../../src/systems/poisons.js';
 import {
@@ -49,6 +58,7 @@ const player = (picks = [], more = {}) => ({
   activeEffects: [], items: [], spells: [], health: 100, maxHealth: 100, magicka: 0, maxMagicka: 100, ...more,
 });
 const FIRE = 0;
+const POISON = 2;
 
 afterEach(() => {
   setPassiveSpecialsHost(null);
@@ -81,6 +91,40 @@ test('a class Immunity to Paralysis, Disease or Poison is no hard block for a pl
   assert.equal(isEntityImmuneToDisease(foe), true);
   assert.equal(inflictPoison(foe, 128, true), null, "a foe's veto stands");
   assert.notEqual(inflictPoison(p, 128, true, { rolls: () => 0 }), null, "the player's is gone: the dose lands");
+});
+
+test('a class Critical Weakness to an element leaves the save alone and doubles what lands, which no gear lifts; a foe keeps the -50', () => {
+  const plain = player();
+  const weakTo = (secondary, more) => player([{ primary: 'criticalWeakness', secondary }], more);
+  const base = savingChance(FIRE, EFFECT_FLAGS.Fire, plain);
+  const weak = savingChance(FIRE, EFFECT_FLAGS.Fire, weakTo('toFire'));
+  assert.deepEqual([weak.chance, weak.scale, base.scale], [base.chance, CRITICAL_WEAKNESS_DAMAGE_SCALE, 1]);
+  assert.equal(savingThrow(FIRE, EFFECT_FLAGS.Fire, weakTo('toFire'), 0, () => 0.99), 100 * CRITICAL_WEAKNESS_DAMAGE_SCALE, 'a whole landing, doubled');
+  assert.equal(savingThrow(FIRE, EFFECT_FLAGS.Fire, plain, 0, () => 0.99), 100);
+  assert.equal(savingThrow(FIRE, EFFECT_FLAGS.Fire, weakTo('toFire'), 0, () => 0), 0, 'a save made is still none');
+  const geared = savingChance(FIRE, EFFECT_FLAGS.Fire, weakTo('toFire', { _mods: { resist: { fire: 200 } } }));
+  assert.deepEqual([geared.chance, geared.scale], [95, CRITICAL_WEAKNESS_DAMAGE_SCALE], 'gear raises the save, never lifts the double');
+  assert.equal(pvpWardKept(weakTo('toFire'))[FIRE], 100, 'PvP: all of it lands, held to the whole');
+  assert.ok(pvpWardKept(plain)[FIRE] < 100);
+  const fireRow = (e) => resistanceRows(e).find((r) => r.label === 'Fire');
+  assert.deepEqual([fireRow(weakTo('toFire')).weak, fireRow(plain).weak], [true, false], 'the Stats page says so');
+  const foe = (picks) => ({ isPlayer: false, level: 10, career: careerOf(picks), stats: { ...STATS }, activeEffects: [] });
+  const foeWeak = savingChance(FIRE, EFFECT_FLAGS.Fire, foe([{ primary: 'criticalWeakness', secondary: 'toFire' }]));
+  assert.deepEqual([foeWeak.chance, foeWeak.scale], [savingChance(FIRE, EFFECT_FLAGS.Fire, foe([])).chance - 50, 1], "DFU's for a foe");
+});
+
+test('a class Critical Weakness to Paralysis, Disease or Poison takes 30 off the save after its cap, so gear never makes it whole', () => {
+  const base = savingChance(POISON, EFFECT_FLAGS.Poison, player());
+  const weakTo = (secondary, more) => player([{ primary: 'criticalWeakness', secondary }], more);
+  const weak = savingChance(POISON, EFFECT_FLAGS.Poison, weakTo('toPoison'));
+  assert.deepEqual([weak.chance, weak.scale], [base.chance - CRITICAL_WEAKNESS_STATUS_SAVE, 1], 'no double for a status');
+  const geared = savingChance(POISON, EFFECT_FLAGS.Poison, weakTo('toPoison', { _mods: { resist: { poison: 200 } } }));
+  assert.equal(geared.chance, 95 - CRITICAL_WEAKNESS_STATUS_SAVE, 'the best save is 65');
+  const para = savingChance(FIRE, EFFECT_FLAGS.Paralysis, weakTo('toParalysis'));
+  assert.equal(para.chance, savingChance(FIRE, EFFECT_FLAGS.Paralysis, player()).chance - CRITICAL_WEAKNESS_STATUS_SAVE);
+  const sick = savingChance(POISON, EFFECT_FLAGS.Disease, weakTo('toDisease'));
+  assert.equal(sick.chance, savingChance(POISON, EFFECT_FLAGS.Disease, player()).chance - CRITICAL_WEAKNESS_STATUS_SAVE);
+  assert.equal(savingChance(FIRE, EFFECT_FLAGS.Paralysis, weakTo('toFire')).chance, savingChance(FIRE, EFFECT_FLAGS.Paralysis, player()).chance, "an element's weakness takes nothing off a status");
 });
 
 test('Bonus to Hit adds 5 to hit and a tenth of the blow against its group, a class foe is humanoid, and Phobia reads the same group', () => {
