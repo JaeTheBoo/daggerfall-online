@@ -431,7 +431,7 @@ test('DA13: the launcher - the game\'s download held before play like an install
   // and the game's HUD says what to do with one: it plays from the next start - true of the installer's update as well
   return import('../../src/systems/shellUpdates.js').then(({ updateReadyText }) => {
     assert.equal(updateReadyText({ version: '0.1.11', manual: false }),
-      'Daggerfall Online 0.1.11 is ready. It runs the next time you start, or now from File > Restart to Update. Save first.');
+      'Daggerfall Online 0.1.11 is ready. Press Update in the menu to play it now, or it runs the next time you start.');
     assert.doesNotMatch(updateReadyText({ version: '0.1.11', manual: false }), /installs/, 'nothing installs when the channel brought it');
   });
 });
@@ -473,12 +473,12 @@ test('DA13: the shell - the game\'s channel asked first everywhere, served by th
   // take is said and restarted (test/tooling/fb1021b_renderergone.test.js), where it had been met by nothing
   assert.match(cw, /win\.webContents\.on\('render-process-gone', async \(_e, details\) => \{[^]*?if \(giveUp\('stopped before it came up'\) \|\| /);
   assert.match(cw, /const bad = gameStore\?\.rollback\(\);\s*if \(!bad\) return false;/);
-  assert.match(main, /ipcMain\.on\('dagger:game-up', \(e\) => \{\s*if \(gameWindow && !gameWindow\.isDestroyed\(\) && e\.sender === gameWindow\.webContents\) gameStore\?\.bootDone\(\);\s*\}\);/, 'the game\'s window\'s word only');
+  assert.match(main, /ipcMain\.on\('dagger:game-up', \(e\) => \{\s*if \(!gameWindow \|\| gameWindow\.isDestroyed\(\) \|\| e\.sender !== gameWindow\.webContents\) return;\s*gameStore\?\.bootDone\(\);/, 'the game\'s window\'s word only');
   const preload = rd('app/preload.cjs');
   assert.match(preload, /onUpdateReady: \(cb\) => \{\s*updateListeners\.push\(cb\);\s*if \(updateHeard\) cb\(updateHeard\);[\s\S]*?ipcRenderer\.send\('dagger:game-up'\);\s*\},/, 'the game\'s boot subscribing is its word that it came up');
   assert.match(rd('src/main.js'), /Promise\.all\(\[import\('\.\/systems\/shellUpdates\.js'\), import\('\.\/systems\/notify\.js'\)\]\)\s*\.then\(\(\[updates, notify\]\) => updates\.listenForShellUpdates\(globalThis\.daggerShell/, 'and it subscribes once its own lazy modules have loaded');
   // Restart to Update reloads onto a version the channel brought - the page's own Leave/Stay asks first
-  assert.match(sliceOf('async function restartToUpdate()', '/** A box over the window'), /if \(updateReady\?\.game\) \{ reloadOntoUpdate\(\); return; \}/);
+  assert.match(sliceOf('async function restartToUpdate()', '/** A box over the window'), /if \(updateReady\?\.game && !updateReady\.code\) \{ reloadOntoUpdate\(\); return; \}/);
   assert.match(sliceOf('function reloadOntoUpdate()', '/** The menu\'s check, out loud'), /markLeaving\(gameWindow\.webContents\);\s*gameWindow\.webContents\.reload\(\);/);
   // opened once, by the one instance, before ready and so before the first request (SHADER-EASE CACHE-TURN moved it)
   assert.match(main, /\nif \(isSingleInstance\) \{ openGame\(\); turnGpuCache\(/);

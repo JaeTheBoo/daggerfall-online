@@ -118,6 +118,9 @@ Server-rolled spawns are in `bible/11-Multiplayer/Spawn-Grants.md`.
 - No hold waits on a person: a copy locks its piece, a repeated law hold is timed and lifts on its own (Mac).
 - A finding is a proof, never a guess: the item law carries only rules every honest producer keeps
   (`test/systems/item/int1_itemlaw.test.js` mints through the producers and expects no finding).
+- Custom clients are allowed (the owner). Players may build and use their own clients. No check tries to tell the
+  official client from another: whatever it sends as proof, another client can copy. Release signing protects players
+  from fake updates of the official app, and it refuses no other client (`Desktop-App.md`).
 
 ## Code and tests
 

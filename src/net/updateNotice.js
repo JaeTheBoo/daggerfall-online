@@ -243,9 +243,31 @@ export async function fetchLiveBuildTag(url, fetchImpl = null, timeoutMs = BUILD
   }
 }
 
+/** How long one answer from the site serves every caller on the page, ms. The world's poll and the page's own watch
+ *  (systems/updateReady.js) ask on the same rhythm, so one request answers both. */
+export const BUILD_ASK_KEPT_MS = BUILD_POLL_MS / 2;
+/** @type {{ at: number, answer: Promise<string|null> } | null} the last request, for a caller inside its window */
+let _lastAsk = null;
+
+/**
+ * The site's build tag, asked at most once per BUILD_ASK_KEPT_MS: a caller inside that window gets the answer
+ * already asked for. A caller that must hear the site now (a game server refused this page) uses fetchLiveBuildTag.
+ * @param {string} url
+ * @param {number} [now]
+ * @param {((url: string, init?: any) => Promise<any>)|null} [fetchImpl]
+ * @returns {Promise<string|null>}
+ */
+export function askLiveBuildTag(url, now = Date.now(), fetchImpl = null) {
+  if (_lastAsk && now - _lastAsk.at < BUILD_ASK_KEPT_MS) return _lastAsk.answer;
+  const answer = fetchLiveBuildTag(url, fetchImpl);
+  _lastAsk = { at: now, answer };
+  return answer;
+}
+
 /** The tests drive a fresh page per case. */
 export function resetUpdateNotice() {
   _relaySeen.clear();
   _buildTold.clear();
   _relayToldAt = -Infinity;
+  _lastAsk = null;
 }

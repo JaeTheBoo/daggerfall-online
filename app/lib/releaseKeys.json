@@ -6,7 +6,8 @@
     },
     {
       "name": "backup",
-      "publicKey": "ayP9h1RtKML_JrV3X4GMZk7j2YnUtJO1ycRTrvcS98Y"
+      "publicKey": "ayP9h1RtKML_JrV3X4GMZk7j2YnUtJO1ycRTrvcS98Y",
+      "signsKeyLists": true
     }
   ]
 }

@@ -34,6 +34,7 @@ app/release-ptr/
 app/stage-ptr/
 # DA13: the bundled game's index, written by the release workflow before electron-builder packs it.
 app/game-seed.json
+app/code-seed.json
 app/launcher/menuPad.js
 app/launcher/daggerfall-online.png
 

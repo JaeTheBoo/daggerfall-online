@@ -109,6 +109,7 @@ jobs:
       version: ${{ steps.reltag.outputs.version }}
       update: ${{ steps.reltag.outputs.update }}
       shell: ${{ steps.reltag.outputs.shell }}
+      fixed: ${{ steps.reltag.outputs.fixed }}
       commit: ${{ steps.reltag.outputs.commit }}
       client: ${{ steps.client.outputs.moved }}
     steps:
@@ -149,10 +150,18 @@ jobs:
             echo "::error::the shell id must be 64 hex digits"
             exit 1
           fi
+          # The shell less the files a code pack carries: each installer names it in its code seed, and the release's
+          # pack is held to it, so a pack runs only on a copy whose installer it was built for
+          FIXED_ID=$(node scripts/desktopRelease.mjs fixed)
+          if ! [[ "$FIXED_ID" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::the fixed part's id must be 64 hex digits"
+            exit 1
+          fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "update=$UPDATE" >> "$GITHUB_OUTPUT"
           echo "shell=$SHELL_ID" >> "$GITHUB_OUTPUT"
+          echo "fixed=$FIXED_ID" >> "$GITHUB_OUTPUT"
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "release tag: '${TAG:-<none - artifacts only>}'"
 
@@ -275,6 +284,17 @@ jobs:
           DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
         run: node scripts/desktopRelease.mjs seed dist app/game-seed.json
 
+      # The installer's word on its own fixed part, which the loader holds every code pack to (app/lib/codePack.cjs).
+      # Only on a release: a build that is not one runs its installed code alone.
+      - name: Write the code seed
+        if: needs.version.outputs.tag != ''
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
+          DAGGERFALL_ONLINE_FIXED: ${{ needs.version.outputs.fixed }}
+        run: node scripts/desktopRelease.mjs codeseed app/code-seed.json
+
       # DA7: `--publish never` uploads nothing (the publish job attaches
       # the files), but with a publish PROVIDER in app/package.json
       # electron-builder still writes the updater's metadata - latest.yml
@@ -350,19 +370,24 @@ jobs:
           path: release
           merge-multiple: true
 
+      # The shell's code pack is built from this checkout of the release's commit and signed first, then the statement
+      # over every file, the pack and any signed key list included.
       - name: Sign the release
         shell: bash
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
           TAG: ${{ needs.version.outputs.tag }}
           RELEASE_COMMIT: ${{ needs.version.outputs.commit }}
+          VERSION: ${{ needs.version.outputs.version }}
+          DAGGERFALL_ONLINE_SHELL: ${{ needs.version.outputs.shell }}
+          DAGGERFALL_ONLINE_FIXED: ${{ needs.version.outputs.fixed }}
         run: node scripts/desktopRelease.mjs sign release "$TAG" "$RELEASE_COMMIT" signed
 
-      - name: Hand the signature on
+      - name: Hand the signed files on
         uses: actions/upload-artifact@v4
         with:
           name: desktop-signature
-          path: signed/Daggerfall-Online-release.json
+          path: signed/
           if-no-files-found: error
           retention-days: 1
 
@@ -446,7 +471,7 @@ jobs:
         shell: bash
         env:
           TAG: ${{ needs.version.outputs.tag }}
-        run: node scripts/desktopRelease.mjs verify release "$TAG"
+        run: node scripts/desktopRelease.mjs verify release "$TAG" "$RELEASE_COMMIT"
 
       # DA13: the update a player of the release players have now takes to this one, measured - and a release whose
       # update is no longer the files that changed (most of the game again, or the shell's id moved with no shell file

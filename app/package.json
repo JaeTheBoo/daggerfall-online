@@ -10,7 +10,7 @@
     "type": "git",
     "url": "https://github.com/JaeTheBoo/dfo-online-releases.git"
   },
-  "main": "main.cjs",
+  "main": "loader.cjs",
   "scripts": {
     "start": "electron .",
     "predist": "cd .. && npm run build && node scripts/desktopRelease.mjs stage",
@@ -39,6 +39,7 @@
       }
     ],
     "files": [
+      "loader.cjs",
       "main.cjs",
       "preload.cjs",
       "launcherPreload.cjs",
@@ -46,6 +47,7 @@
       "lib/**",
       "private/**",
       "game-seed.json",
+      "code-seed.json",
       "dist/**",
       "!**/node_modules/@img/**",
       "!**/node_modules/sharp/**"

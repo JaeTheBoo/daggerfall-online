@@ -278,7 +278,8 @@ test('realm: the shell wires a realm in by seams that leave the main app as it w
   assert.match(main, /\n {2}if \(REALM\) startRealmUpdate\(\(\) => BrowserWindow\.getFocusedWindow\(\) \?\? BrowserWindow\.getAllWindows\(\)\[0\] \?\? null\);\n {2}openFirstWindow\(\);/);
   // a realm's copy keeps its launcher, which signs the player in, unless it is started with --play
   assert.match(main, /const direct = directPlay\(process\.argv, loadConfig\(\), \{ realm: !!REALM \}\);/);
-  assert.match(main, /if \(REALM && !process\.env\.DAGGER_USER_DATA\) app\.setPath\('userData', path\.join\(app\.getPath\('appData'\), REALM\.userData\)\);/);
+  assert.match(main, /\napp\.setPath\('userData', userDataFolder\(\{ appData: app\.getPath\('appData'\), env: process\.env, realm: REALM \}\)\);\n/);
+  assert.match(rd('app/lib/userDataFolder.cjs'), /if \(env\.DAGGER_USER_DATA\) return env\.DAGGER_USER_DATA;\n {2}return path\.join\(appData, realm \? realm\.userData : USER_DATA_FOLDER\);/, 'a realm\'s own folder, unless a probe names one');
   assert.match(main, /const realmGame = REALM && isSingleInstance\n/);
   assert.match(main, /\n {2}if \(realmGame\) return realmGame\.respond\(rel\)\.then\(realmAnswer\);\n {2}const store = servingStore \?\? gameStore;/, 'after the player\'s own ARENA2 folder, before any bundled game');
   assert.match(main, /const launcherPageOf = \(rel\) => \(REALM && rel === 'index\.html' \? REALM\.launcher : rel\);/, 'the realm\'s page stands at the launcher\'s one address');

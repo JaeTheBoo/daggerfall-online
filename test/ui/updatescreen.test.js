@@ -115,7 +115,9 @@ test('UPDATE-FORCE: Reload Now goes at once; a busy that throws counts as not bu
 test('UPDATE-FORCE: the host starts it where the build poll finds a new build, with the online save and the death and duel hold', () => {
   const w = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
   // PIN MOVED (UPDATE-RESTART): the host hands its save and hold to the poll, which starts the run (ui/updateScreen.js pollForUpdate)
-  assert.match(w, /pollForUpdate\(\{ notice: chatNotice, save: onlineCheckpoint, busy: \(\) => !!duelMgr\?\.duel \|\| townTalk\.overlay instanceof DeathScreen \|\| !!modes\?\.deathUp\?\.\(\) \|\| successionOpen\(\) \}\);/);
+  assert.match(w, /pollForUpdate\(\{ notice: chatNotice, save: onlineCheckpoint, busy: updateHeld \}\);/);
+  // the hold is one, the Update button's too (systems/updateReady.js)
+  assert.match(w, /\n {2}const updateHeld = \(\) => !!duelMgr\?\.duel \|\| townTalk\.overlay instanceof DeathScreen \|\| !!modes\?\.deathUp\?\.\(\) \|\| successionOpen\(\);\n {2}registerUpdateSave\(\{ busy: updateHeld, save: /);
   const u = readFileSync(new URL('../../src/ui/updateScreen.js', import.meta.url), 'utf8');
   // PIN MOVED (AUTO-UPDATE): the run with the player's switch on, the notice without
   assert.match(u, /buildUpdateSeen\(tag, BUILD_TAG\) === 'changed' && \(autoUpdatesOn\(\) \? startForcedUpdate\(opts\) : opts\.notice\?\.\(updateReadyNoticeText\(\)\)\)/);
@@ -171,7 +173,9 @@ test('UPDATE-RESTART: the host starts the app\'s run with the same save and hold
   assert.match(pre, /restartForUpdate: \(\) => ipcRenderer\.send\('dagger:restart-for-update'\)/);
   const main = readFileSync(new URL('../../app/main.cjs', import.meta.url), 'utf8');
   const fn = main.slice(main.indexOf('function restartForUpdate()'), main.indexOf('/** A box over the window the player is looking at'));
-  assert.match(fn, /if \(updateReady\?\.game\) \{[^}]*app\.relaunch\(\{ args: argsForFirstWindow\(process\.argv, PLAY_SWITCH\) \}\);\s*app\.quit\(\);/, 'a channel version: quit and start again, straight into the game');
+  assert.match(fn, /if \(updateReady\?\.game\) \{ relaunchOntoUpdate\(\{ code: updateReady\.code === true \}\); return; \}/, 'a channel version: quit and start again');
+  const relaunch = main.slice(main.indexOf('function relaunchOntoUpdate('), main.indexOf('// ---- UPDATE-SWAP'));
+  assert.match(relaunch, /\n {2}app\.relaunch\(\{ args: inGame \|\| !code \? argsForFirstWindow\(kept, PLAY_SWITCH\) : kept\.slice\(1\)\.filter\(\(a\) => a !== PLAY_SWITCH\) \}\);\s*app\.quit\(\);/, 'straight into the game on its own switch alone, or back to the window it had');
   assert.match(fn, /currentUpdateTransport\(\) === 'updater'\) \{ installNow\(updateReady\.version\); return; \}/, 'an installer: it runs and reopens the app');
   assert.match(main, /ipcMain\.on\('dagger:restart-for-update', \(e\) => \{\s*if \(gameWindow && !gameWindow\.isDestroyed\(\) && e\.sender === gameWindow\.webContents\) restartForUpdate\(\);/, 'only the game\'s own window');
 });

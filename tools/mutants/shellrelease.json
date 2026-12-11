@@ -1,0 +1,182 @@
+[
+  {
+    "name": "SHELLRELEASE-1-a-pack-the-statement-does-not-list",
+    "file": "app/lib/codeChannel.cjs",
+    "old": "      checkSignedBytes(statement, CODE_PACK_RELEASE_FILE, bytes);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-2-a-pack-larger-than-it-may-be",
+    "file": "app/lib/codeChannel.cjs",
+    "old": "  if (declared > maxBytes) throw new Error(`${declared} bytes, more than ${maxBytes}`);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-3-a-key-list-fetched-at-every-check",
+    "file": "app/lib/codeChannel.cjs",
+    "old": "      if (takenKeyLists.has(url)) return false;\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-4-a-game-activated-on-another-shell",
+    "file": "app/lib/gameStore.cjs",
+    "old": "      if (next.shell !== shell) throw new GameChannelError('shell', `v${v} was built for another shell`);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-5-a-readied-game-played-on-another-shell",
+    "file": "app/lib/gameStore.cjs",
+    "old": "        if (newer(r, store.version()) && !state.failed.includes(r) && readied?.shell === shell) { store.activate(r); did.activated = r; } else {\n",
+    "new": "        if (newer(r, store.version()) && !state.failed.includes(r)) { store.activate(r); did.activated = r; } else {\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-6-a-game-rolled-back-while-its-pack-is-on-trial",
+    "file": "app/lib/gameStore.cjs",
+    "old": "      const packStillOnTrial = codeOnTrial && index?.shell === shell;\n",
+    "new": "      const packStillOnTrial = false;\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-7-a-game-gives-way-when-nothing-fits",
+    "file": "app/lib/gameStore.cjs",
+    "old": "    if (!backFits && seed.shell !== shell) return null;\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-8-a-new-shell-without-a-pack-takes-the-game",
+    "file": "app/lib/gameChannel.cjs",
+    "old": "  if (!sameShell && !codeCarried) return { route: 'installer', why: 'the release changes the app itself' };\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-9-a-new-shell-takes-the-game-route",
+    "file": "app/lib/gameChannel.cjs",
+    "old": "  return { route: sameShell ? 'game' : 'code', why: '' };\n",
+    "new": "  return { route: 'game', why: '' };\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-10-a-pack-carries-an-installed-only-file",
+    "file": "app/lib/codePack.cjs",
+    "old": "  MAIN_PROCESS_FILE.test(appPath) && PACK_PATH.test(appPath) && !INSTALLED_ONLY.includes(appPath);\n",
+    "new": "  MAIN_PROCESS_FILE.test(appPath) && PACK_PATH.test(appPath);\n",
+    "tests": [
+      "test/tooling/codepack.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-11-the-fixed-part-counts-the-code",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "      if (!isCodePackFile(appFile.path)) lines.push(`app/${appFile.path} ${appFile.object}\\n`);\n",
+    "new": "      lines.push(`app/${appFile.path} ${appFile.object}\\n`);\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-12-a-code-change-is-held-to-the-installer",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "  const byChannel = sameShell || fixedSame === true;\n",
+    "new": "  const byChannel = sameShell;\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-13-a-pack-from-another-commit-passes",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "    if (pack.commit !== commit)\n      problems.push(`the code pack was built from ${pack.commit}, the release from ${commit}`);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-14-any-key-list-rides-the-release",
+    "file": "scripts/desktopRelease.mjs",
+    "old": "    readKeyList(listBytes, { installedKeys: keys });\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-15-new-keys-never-check-a-statement",
+    "file": "app/lib/releaseSignature.cjs",
+    "old": "      keys = trustedKeysOf(keyList);\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-16-play-starts-before-the-restart",
+    "file": "app/lib/launcherState.cjs",
+    "old": "const UPDATE_HOLDS = new Set(['checking', 'downloading', 'installing', 'restarting']);\n",
+    "new": "const UPDATE_HOLDS = new Set(['checking', 'downloading', 'installing']);\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-17-a-pack-kept-before-its-game",
+    "file": "app/main.cjs",
+    "old": "      try { codeChannel.keep(codeBytes); } catch (err) { gameFailed(version, err); return; }\n",
+    "new": "",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-18-a-pack-for-another-game-is-taken",
+    "file": "app/main.cjs",
+    "old": "      if (pack.version !== version || pack.shell !== manifest.shell) throw new Error('the release\\'s code pack is not the one its game was built for');\n",
+    "new": "      if (false) throw new Error('the release\\'s code pack is not the one its game was built for');\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-19-the-old-code-plays-the-new-game",
+    "file": "app/main.cjs",
+    "old": "  if (!r || gameJob || updateReady?.code) return;\n",
+    "new": "  if (!r || gameJob) return;\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  },
+  {
+    "name": "SHELLRELEASE-20-the-restart-keeps-the-installed-code",
+    "file": "app/main.cjs",
+    "old": "  const kept = process.argv.filter((a) => !(code && a === INSTALLED_SHELL_SWITCH));\n",
+    "new": "  const kept = process.argv.filter((a) => true);\n",
+    "tests": [
+      "test/tooling/shellchannel.test.js"
+    ]
+  }
+]

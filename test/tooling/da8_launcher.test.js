@@ -258,6 +258,9 @@ test('DA8: the shell - a sandboxed window on its own origin, two words of bridge
 test('DA8: in the game - the update is a HUD line saying what the player can do; a browser tab hears nothing', () => {
   assert.equal(updateReadyText({ version: '0.1.4684', manual: false }),
     // PIN MOVED: DA13 - the next start is when both kinds play: the installer's (run at quit) and the game channel's
+    'Daggerfall Online 0.1.4684 is ready. Press Update in the menu to play it now, or it runs the next time you start.');
+  // a shell too old to put it in place for the page points at its File menu
+  assert.equal(updateReadyText({ version: '0.1.4684', manual: false }, { button: false }),
     'Daggerfall Online 0.1.4684 is ready. It runs the next time you start, or now from File > Restart to Update. Save first.');
   assert.equal(updateReadyText({ version: '0.1.4684', manual: true }),
     'Daggerfall Online 0.1.4684 is out. Download it from the File menu when you are ready. Your saves stay where they are.');
@@ -268,7 +271,11 @@ test('DA8: in the game - the update is a HUD line saying what the player can do;
   let fire = null;
   assert.equal(listenForShellUpdates({ onUpdateReady: (cb) => { fire = cb; } }, (t) => said.push(t)), true);
   fire({ version: '0.1.4700', manual: false });
-  assert.deepEqual(said, [updateReadyText({ version: '0.1.4700', manual: false })]);
+  assert.deepEqual(said, [updateReadyText({ version: '0.1.4700', manual: false }, { button: false })], 'a shell that cannot apply it: the File menu');
+  said.length = 0;
+  assert.equal(listenForShellUpdates({ onUpdateReady: (cb) => { fire = cb; }, applyUpdate() {} }, (t) => said.push(t)), true);
+  fire({ version: '0.1.4700', manual: false });
+  assert.deepEqual(said, [updateReadyText({ version: '0.1.4700', manual: false })], 'one that can: the Update button');
   // wired at boot, through notify's host-less door, only where a shell is
   const boot = rd('src/main.js');
   assert.match(boot, /if \(typeof globalThis\.daggerShell\?\.onUpdateReady === 'function'\) \{\s*Promise\.all\(\[import\('\.\/systems\/shellUpdates\.js'\), import\('\.\/systems\/notify\.js'\)\]\)\s*\.then\(\(\[updates, notify\]\) => updates\.listenForShellUpdates\(globalThis\.daggerShell, \(text\) => notify\.hudTextWhenShown\(text, 12\)\)\)/);

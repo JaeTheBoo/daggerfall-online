@@ -178,9 +178,9 @@
   {
     "name": "SIGNED-the-sign-job-trusts-any-key",
     "file": "scripts/desktopRelease.mjs",
-    "old": "      readReleaseStatement(signed, { keys: trustedKeysOf(shellKeyList()), tag });\n",
+    "old": "  readReleaseStatement(signed, { keys, tag });\n",
     "new": "",
-    "tests": ["test/tooling/releasesigning.test.js"],
+    "tests": ["test/tooling/releasesigning.test.js", "test/tooling/shellchannel.test.js"],
     "why": "a release signed with a key the shell does not ship, refused by every copy"
   },
   {
@@ -202,7 +202,7 @@
   {
     "name": "SIGNED-publish-skips-the-verify",
     "file": ".github/workflows/release-desktop.yml",
-    "old": "        run: node scripts/desktopRelease.mjs verify release \"$TAG\"\n",
+    "old": "        run: node scripts/desktopRelease.mjs verify release \"$TAG\" \"$RELEASE_COMMIT\"\n",
     "new": "        run: echo \"$TAG\"\n",
     "tests": ["test/tooling/releasesigning.test.js"],
     "why": "a file changed between signing and publishing is published"

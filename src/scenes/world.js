@@ -1043,6 +1043,7 @@ import { isTouchDevice } from '../ui/touch/touchDevice.js';   // JOURNAL1: ...or
 import { composeCard, createCardAnswerGate, CARD_WAIT_MS } from '../net/profileCard.js';   // INSPECT1: my card when asked, and how often one asker is answered
 import { relayVersionSeen, relayRestartText, BUILD_POLL_MS } from '../net/updateNotice.js';   // SRV-N: the relay moved, or the build did
 import { pollForUpdate } from '../ui/updateScreen.js';   // UPDATE-FORCE: a new build saves and reloads every open game (UPDATE-RESTART: restarts the desktop app)
+import { registerUpdateSave } from '../systems/updateReady.js';   // the Update button saves through this host first
 import { morrowindDataCount, morrowindDataGeneration, getBytes, clearRetiredArena } from './dataSource.js';   // MWBODY1: the bodies' gate - Morrowind data attached - and its generation
 // Q4-v: THE QUEST BRIDGE - the machine goes live in this host.
 import { createQuestBridge, tokensToRows, choiceDoor } from './quest/questBridge.js';
@@ -25508,6 +25509,10 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
   // SCALE5c: and whether the relay keeps the hub's shards, remembered for the next page (`channelLinkRoom`) - AUDIT SCALE II
   // C-2: under this relay's own key, and a relay without them takes the links off their shards
   const onRelayVersion = (v) => { const keeps = hubShardsSupported(v); try { appStorage()?.setItem?.(hubShardsSeenKey(), keeps ? '1' : '0'); } catch { /* storage refused: the hub itself says it again */ } if (!keeps) channelLinksOffShards(); _relayKeepsRite = relaySupportsRite(v); _relayKeepsCage = relaySupportsCage(v); noteDragonRelay(v); if (relayVersionSeen(v) === 'changed') chatNotice(relayRestartText()); };   // AUDIT BROKER-CAGE C4, C6: and whether it keeps the rite and the cage; DRAGON-RIDE: and the dragon's ride
+  // What holds an update (a fight, a death screen) and the Update button's save (systems/updateReady.js): online the
+  // checkpoint, landed; offline the QuickSave slot F9 writes, the newest save, which the front door's Continue loads
+  const updateHeld = () => !!duelMgr?.duel || townTalk.overlay instanceof DeathScreen || !!modes?.deathUp?.() || successionOpen();
+  registerUpdateSave({ busy: updateHeld, save: () => (online ? Promise.resolve(onlineCheckpointLanded()).then(() => true) : !!(modes ? modes?.quickSaveNow(QUICK_SAVE_NAME, { quiet: true }) : worldQuickSave(QUICK_SAVE_NAME, { quiet: true }))) });
   // SRV-N: THE BUILD POLL. The relay moves by hand and rarely; the client
   // moves on every merge, which is what "whenever we push" actually is
   // for this project. Nothing tells a tab held open across a deploy that
@@ -25534,7 +25539,7 @@ export async function bootWorld(canvas, renderer, params, status) { handHeroGend
     _buildPolledAt = now;
     // UPDATE-FORCE: the minute's warning, then the screen - held while a death screen or a duel is up
     // UPDATE-RESTART: the site's new build in a browser, the app's own update in the desktop app (ui/updateScreen.js pollForUpdate)
-    pollForUpdate({ notice: chatNotice, save: onlineCheckpoint, busy: () => !!duelMgr?.duel || townTalk.overlay instanceof DeathScreen || !!modes?.deathUp?.() || successionOpen() });
+    pollForUpdate({ notice: chatNotice, save: onlineCheckpoint, busy: updateHeld });
   };
   // ═══ CHAT-CHAN — THE FOUR CHANNELS, AT THE HOST ═══════════════════
   //

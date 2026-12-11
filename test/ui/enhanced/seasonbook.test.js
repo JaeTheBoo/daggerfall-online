@@ -552,7 +552,7 @@ test('SEASON-BOOK wiring, anchored to whole lines (AUDIT P10): the face stands t
   assert.match(menu, /\nconst seasonDoor = \(fn\) => \{ if \(pauseTab === 'growth' && growthAsks\(\)\) \{ closeSeason\(\); return; \} timersDoor\(fn\); \};/, 'a Growth face asking under it: the window shut so the ask is seen');
   assert.match(menu, /\nfunction handoff\(fn, opened = \(r\) => r !== false\) \{\n {2}const act = onAction;[^\n]*\n {2}onAction\('handoff'\);\n {2}const r = fn\(\);\n {2}if \(!opened\(r\)\) act\('resume'\);\n {2}return r;\n\}/, 'S3: the handler read before the handoff unmounts the face');
   assert.equal(menu.split("onAction('handoff')").length - 1, 1, 'S3: every door through the one handoff - its own line the only one');
-  assert.match(menu, /'\.px-win, \.px-clock, \.px-foot, \.px-profile, \.px-timersmark, \.px-postmark, \.px-seasonmark, \.px-shopmark'/, 'the laurel inside the pause face: a press on it never resumes');   // PIN MOVED (SHOP): and the gem
+  assert.match(menu, /'\.px-win, \.px-clock, \.px-foot, \.px-profile, \.px-timersmark, \.px-postmark, \.px-seasonmark, \.px-shopmark, \.px-update'/, 'the laurel inside the pause face: a press on it never resumes');   // PIN MOVED (SHOP): and the gem
   const world = read('src/scenes/world.js');
   assert.match(world, /\n {2}const seasonBook = createSeasonBook\(\(\) => \(\{ arena: arenaOnline, eg: _accountEg, iliac: iliacDoor, gambit: gambitDoor, ledger: captainLedger \}\)\);\n/);
   assert.match(world, /\n {4}season: seasonBook\.source,   \/\/ SEASON-BOOK: the laurel's boards \(its clock is the hourglass's\)\n/, 'the street\'s pause bag');

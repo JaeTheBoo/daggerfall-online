@@ -135,7 +135,8 @@ contextBridge.exposeInMainWorld('daggerShell', {
     open: () => ipcRenderer.invoke('dagger:discord-back-open'),
     wait: (state) => ipcRenderer.invoke('dagger:discord-back-wait', state),
   },
-  // DA8: { version, manual } - `manual` when this copy updates by hand (the notice transport)
+  // DA8: { version, manual, kind } - `manual` when this copy updates by hand (the notice transport); `kind` what putting
+  // it in place takes: 'game' reloads the page, 'code' and 'installer' restart the app
   onUpdateReady: (cb) => {
     updateListeners.push(cb);
     if (updateHeard) cb(updateHeard);
@@ -146,6 +147,9 @@ contextBridge.exposeInMainWorld('daggerShell', {
   // UPDATE-RESTART: the update screen's end in the app - the update the shell holds is put in place and the app reopens
   // on it (app/main.cjs restartForUpdate); a reload would play this copy again
   restartForUpdate: () => ipcRenderer.send('dagger:restart-for-update'),
+  // The game's Update button, once the page has saved: the update the shell holds is put in place the quickest way it
+  // can be - a version of the game reloads the page, anything else restarts the app (app/main.cjs applyUpdate)
+  applyUpdate: () => ipcRenderer.send('dagger:apply-update'),
   // FPS-VSYNC (AUDIT 28e): this launch lifted Chromium's wait (VSync off when it started) - the page paces its frames
   framesLifted: ipcRenderer.sendSync('dagger:frames-lifted') === true,
   // GPU-TRAIL (src/render/gpuTrail.js): the GPU's last samples, handed over with each one - kept by the shell and written
