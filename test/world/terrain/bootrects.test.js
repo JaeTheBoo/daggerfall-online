@@ -126,5 +126,5 @@ test('BOOT-RECTS both of the boot\'s walks read through the reader - Deep Waters
   // PIN MOVED (FB1029 ACROSS-EDGE): a row says when its town meets its neighbours (the bake's 7th field)
   assert.match(client, /const r = rectOf\(loc\);\n(\s+\/\/[^\n]*\n)*\s+rows\.push\(\[py \* 1000 \+ px, r\.xMin, r\.xMax, r\.yMin, r\.yMax, \.\.\.\(r\.shape \? \[r\.shape, \.\.\.\(met \? \[1\] : \[\]\)\] : \[\]\)\]\);/);   // PIN MOVED (AUDIT TESA III E1-4): and the town's outline
   assert.doesNotMatch(client, /setLocationTiles\(/, 'no walk of its own past the reader');
-  assert.match(src('src/scenes/world.js'), /ether: etherSea \? etherPlaceRects\(_etherTemplates, locationRectReader\(maps, blocks, \{ regionIndex: ETHER_REGION, locationIndex: -1000 \}\)\) : null,/);
+  assert.match(src('src/scenes/world.js'), /ether: etherSea \? keptEtherPlaceRects\(_etherTemplates, locationRectReader\(maps, blocks, \{ regionIndex: ETHER_REGION, locationIndex: -1000 \}\)\) : null,/);
 });

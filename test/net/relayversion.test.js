@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world380: '5ad0813a513355e9ddcf61297d2fe0ebe7fb6e8aa29d17929b6f389468d66334',   // world379's relay whose bundle prices an Identify pass with the pricing's options passed through
+  world381: 'd0bb9adab50ae0391b0b620ff14838749eb62c3326c9a583b34a327802091c43',   // world380's relay whose bundle prices an Identify pass with the pricing's options passed through
+  world380: 'f9411ea821f04f5a1ecc6e9793c0b4202430f085934fc15e59ac626b23c738c8',   // world379's relay whose bundle finds block names in one table
   world379: '023647c787af697c30188569fa456b41d7803f8228b557d97f1a0c1c32af42d9',   // world378's relay whose wire carries a gift's Shield rule
   world378: 'f977f686559d1983387dddafad9cdeb2e4209d89a3522ec4c9b120103f31ccde',   // world377's relay whose hub says a restart is done (`restarted`), says it again to each socket that joins a while after, and names what restarts (`w`), so each page says the line itself
   world377: 'cfba733278cd55437e55b5792bdd9c56702256c16f868227fe2bb62ba8b64ab9',   // world376's relay whose homes take the Wagon Yard's mend from a town's street

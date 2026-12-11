@@ -202,6 +202,31 @@ export const FIRST_VISIT_COMPUTATIONS = Object.freeze({
       ...KEPT,
     ],
   },
+  locationRects: {
+    // a town's rect and outline and an isle template's basis, off the blocks as the door serves them (groundTiles'
+    // roots): the rect reader, the outline code it reaches, the isles' answer and the kept form
+    roots: [
+      ['src/formats/blocksFile.js', 'BlocksFile'],
+      ['src/formats/worldData/worldDataReplacement.js', 'getDFBlockReplacementData'],
+      ['src/formats/worldData/worldDataPack.js', 'openWorldDataPack'],
+      ['src/formats/worldData/worldDataPatch.js', 'rebuildWorldDataPatch'],
+      ['src/world/arena/arenaCity.js', 'installArena'],
+      ['src/world/carriageStops.js', 'installCarriageStops'],
+      ['src/scenes/modWorldData.js', 'loadModWorldData'],
+      ['src/world/terrain/terrainTiles.js', 'locationRectReader'],
+      ['src/world/terrain/terrainTiles.js', 'locationRectText'],
+      ['src/world/etherWatersBake.js', 'etherPlaceRects'],
+      ['src/world/terrain/locationRectsKept.js', 'packRect'],
+      ['src/world/terrain/locationRectsKept.js', 'unpackRect'],
+    ],
+    files: [['vendor', /\/WorldData(Patches)?\/[^/]+\.json$|\.pack\.json\.gz$/]],
+    skip: [
+      'src/world/terrain/groundTilesKept.js',
+      'src/world/terrain/locationRectsKept.js',
+      'src/world/portSitesKept.js',
+      ...KEPT,
+    ],
+  },
   landPieces: {
     roots: [['src/systems/travel/travelRoute.js', 'routeGround']],
     skip: ['src/systems/travel/landPiecesKept.js', ...KEPT],

@@ -24,6 +24,7 @@ import { routeGround } from '../../../src/systems/travel/travelRoute.js';
 import { keptStandIn, standInScope } from '../../../src/world/ships/standInsKept.js';
 import { shipBuildScope, shipBuildKey } from '../../../src/systems/comeSailAway/shipBuildsKept.js';
 import { BAY_FIT_SCOPE } from '../../../src/world/tamriel/bayFitKept.js';
+import { storeOf, keysOf } from '../../derivedStoreFake.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -141,18 +142,6 @@ test('FIRST-VISIT REFRESH: the dev server serves the pins as the walk computes t
   plugin.transformIndexHtml();
   assert.deepEqual(dropped, [pinsMod], 'a page load drops the served pins');
 });
-
-/** The player's store, with the sweep the real one makes (dataSource.js sweepDerived over staleKey). */
-function storeOf() {
-  const m = new Map();
-  return {
-    m,
-    async get(k) { return m.get(k) ?? null; },
-    async set(k, v) { m.set(k, structuredClone(v)); return true; },
-    async sweep(scope, keep) { for (const k of [...m.keys()]) if (staleKey(k, scope, keep)) m.delete(k); return true; },
-  };
-}
-const keysOf = (store, scope) => [...store.m.keys()].filter((k) => k.startsWith(scope));
 
 test('FIRST-VISIT REFRESH: staleKey - a key of the scope that is not the one written; another scope and the written key are never stale (mutants: the scope unread; the kept key swept)', () => {
   assert.equal(staleKey('fv-ground:aaaa:1', 'fv-ground:', 'fv-ground:bbbb:1'), true);
