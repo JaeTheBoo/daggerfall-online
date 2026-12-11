@@ -647,7 +647,7 @@ export function codePackOf({ version, commit, fixed, shell }, { root = ROOT, run
   return { version, commit, fixed, shell, files };
 }
 
-/** A relative require in a script: `require('./x.cjs')` and `require("../x")`, the specifier captured. */
+/** A relative require in a script, its specifier captured: one that starts with `./` or `../`. */
 const RELATIVE_REQUIRE = /\brequire\(\s*(['"])(\.{1,2}\/[^'"]+)\1\s*\)/g;
 
 /**

@@ -171,7 +171,9 @@ test('UPDATE-RESTART: the host starts the app\'s run with the same save and hold
   assert.match(pre, /restartForUpdate: \(\) => ipcRenderer\.send\('dagger:restart-for-update'\)/);
   const main = readFileSync(new URL('../../app/main.cjs', import.meta.url), 'utf8');
   const fn = main.slice(main.indexOf('function restartForUpdate()'), main.indexOf('/** A box over the window the player is looking at'));
-  assert.match(fn, /if \(updateReady\?\.game\) \{[^}]*app\.relaunch\(\{ args: \[\.\.\.process\.argv\.slice\(1\)\.filter\(\(a\) => a !== PLAY_SWITCH\), PLAY_SWITCH\] \}\);\s*app\.quit\(\);/, 'a channel version: quit and start again, straight into the game');
+  assert.match(fn, /if \(updateReady\?\.game\) \{ relaunchOntoUpdate\(\{ code: updateReady\.code === true \}\); return; \}/, 'a channel version: quit and start again');
+  const relaunch = main.slice(main.indexOf('function relaunchOntoUpdate('), main.indexOf('// ---- UPDATE-SWAP'));
+  assert.match(relaunch, /const kept = process\.argv\.slice\(1\)\.filter\(\(a\) => a !== PLAY_SWITCH && [^\n]*\);[\s\S]*app\.relaunch\(\{ args: inGame \|\| !code \? \[\.\.\.kept, PLAY_SWITCH\] : kept \}\);\s*app\.quit\(\);/, 'straight into the game');
   assert.match(fn, /currentUpdateTransport\(\) === 'updater'\) \{ installNow\(updateReady\.version\); return; \}/, 'an installer: it runs and reopens the app');
   assert.match(main, /ipcMain\.on\('dagger:restart-for-update', \(e\) => \{\s*if \(gameWindow && !gameWindow\.isDestroyed\(\) && e\.sender === gameWindow\.webContents\) restartForUpdate\(\);/, 'only the game\'s own window');
 });
