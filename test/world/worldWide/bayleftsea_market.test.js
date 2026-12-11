@@ -1,12 +1,13 @@
 // BAY-LEFT-SEA (2026-10-26; the audit "no system left behind in the Bay", item 7 - B2 = E1): THE MARKET'S HUBS PAST THE
 // BAY - a province's hub its crown seat's pixel, else its largest listed city's, made again as the seats and the places
-// move; the Bay's hubs HUB1's byte for byte. On the freeware (ARENA2_PATH): the nine provinces' hubs, and the real Worker
+// move; the Bay's hubs HUB1's byte for byte. On the lore land (ARENA2_PATH): the nine provinces' hubs, and the real Worker
 // over node:sqlite buying and filling between a board in Solitude and one in Daggerfall, both ways - `market-no-road`
 // with HUB1's hubs alone (the before), a courier with the provinces' (bible/06-Systems/Professions-Arc.md BAY-LEFT-SEA).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld } from '../../loreWorld.mjs';
 import { provinceHubOf, marketHubsOf, createMarketHubs, PROVINCE_HUB_REGIONS } from '../../../src/systems/region/marketHubs.js';
 import { settlementRank } from '../../../src/systems/region/regionHubs.js';
 import { deriveTownSeats, replaceSeats, tamrielSeatsOf } from '../../../src/systems/town/townSeats.js';
@@ -17,8 +18,7 @@ import { setTamrielFit } from '../../../src/world/tamriel/tamrielFrame.js';
 import { codeOnly } from '../../codeOnly.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-const FIT = { ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 };   // the freeware's fit
+const HAVE = !!ARENA2 && ['WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
 const src = (p) => codeOnly(readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8'));
 const { TownCity, TownHamlet, TownVillage } = LOCATION_TYPES;
 
@@ -88,11 +88,9 @@ test('BAY-LEFT-SEA THE HOST: the market\'s pieces module makes the hubs over the
 });
 
 const realSkip = HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)';
-test('BAY-LEFT-SEA (ARENA2): on the freeware every province has its hub - the seven capitals\' centres and the largest city-states of High Rock and Hammerfell past the Bay - and the Bay\'s 43 are HUB1\'s; the real Worker fills a Daggerfall order from a board in Solitude and buys a Skyrim listing from a board in Daggerfall, both ways - `market-no-road` with HUB1\'s hubs alone', { skip: realSkip }, async () => {
+test('BAY-LEFT-SEA (ARENA2): on the lore land every province has its hub - the seven capitals\' centres and the largest city-states of High Rock and Hammerfell past the Bay - and the Bay\'s 43 are HUB1\'s; the real Worker fills a Daggerfall order from a board in Solitude and buys a Skyrim listing from a board in Daggerfall, both ways - `market-no-road` with HUB1\'s hubs alone', { skip: realSkip }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { pickRegionHubs } = await import('../../../src/systems/region/regionHubs.js');
   const { arenaTemplates, arenaTemplateOf } = await import('../../../src/world/arenaLocations.js');
@@ -100,9 +98,7 @@ test('BAY-LEFT-SEA (ARENA2): on the freeware every province has its hub - the se
   const { pastBayPlaceRows, PAST_BAY_SOURCE } = await import('../../../src/world/pastBayRows.js');
   const { CAPITALS, capitalPlaceId, capitalOnPixel } = await import('../../../src/world/tamrielCapitals.js');
   const { arenaPlaceId } = await import('../../../src/world/arenaLocations.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit(FIT);
+  await installLoreWorld();
   try {
     const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     const rows = [];
@@ -123,7 +119,7 @@ test('BAY-LEFT-SEA (ARENA2): on the freeware every province has its hub - the se
     assert.deepEqual(Object.fromEntries(Object.entries(hubs).filter(([r]) => Number(r) < 62)), before, 'the Bay\'s hubs HUB1\'s, byte for byte');
     assert.equal(Object.keys(before).length, 43);
     assert.deepEqual(Object.fromEntries(PROVINCE_HUB_REGIONS.map((r) => [r, hubs[r]])), {
-      62: [709, -337], 63: [190, 662], 64: [1569, -430], 65: [3293, 550], 66: [8, 1533], 67: [1247, 1449], 68: [1922, 1705], 69: [3355, 1108], 70: [2069, 658],
+      62: [884, -274], 63: [303, 702], 64: [1289, -357], 65: [2547, 674], 66: [42, 1598], 67: [959, 1249], 68: [1365, 1562], 69: [2211, 1373], 70: [1489, 934],
     });
     // the real Worker over node:sqlite (lane E's probe): a board in Daggerfall (17) and one in Solitude (Skyrim, 64)
     const { standService, T0 } = await import('../../accountDb.mjs');
@@ -143,9 +139,9 @@ test('BAY-LEFT-SEA (ARENA2): on the freeware every province has its hub - the se
       assert.equal((await fill(before)).body.error, 'market-no-road', 'HUB1\'s hubs alone: no road to Skyrim (the audit\'s finding)');
       const filled = (await fill(hubs)).body;
       assert.equal(filled.ok, true, JSON.stringify(filled));
-      assert.equal(filled.fill.courier, 123, 'the courier\'s fee off the road Solitude to Daggerfall (1,506 pixels)');
+      assert.equal(filled.fill.courier, 100, 'the courier\'s fee off the road Solitude to Daggerfall (1,223 pixels)');
       const read = (await s.call('/v1/market/read', { character: ann.character, region: 64, view: 'orders', hubs }, ann.secret)).body;
-      assert.deepEqual(read.orders.map((o) => [o.region, o.road?.road]), [[17, 1506]]);
+      assert.deepEqual(read.orders.map((o) => [o.region, o.road?.road]), [[17, 1223]]);
       const listing = (await s.call('/v1/market/list', { character: ann.character, region: 64, kind: 'material', material: 'metal:iron', units: 10, price: 5, hubs, rid: rid() }, ann.secret)).body.listing;
       const buy = (h) => s.call('/v1/market/buy', { character: mac.character, region: 17, listing: listing.id, units: 5, max: 100_000, hubs: h, rid: rid() }, mac.secret);
       assert.equal((await buy(Object.fromEntries(Object.entries(before)))).body.error, 'market-no-road');

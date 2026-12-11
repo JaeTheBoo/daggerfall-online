@@ -10,7 +10,7 @@
 // (made, counted and cleansed in the town's cell, its receipt the province's key), a word on the wrong side or lane
 // refused, the hub's pinned table the Bay's alone; the session's relay gate; a staff town event past the Bay (the law,
 // the picker, the run); the boards' and the held map's rows past the Bay; the host's seams; and, with ARENA2, the same over
-// the freeware's registry with TESA's places - every province's lane, a raid on a Skyrim town through the wire and the
+// the lore land's registry with TESA's places - every province's lane, a raid on a Skyrim town through the wire and the
 // relay, and a staff event at Solitude.
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
@@ -542,12 +542,11 @@ test('WW6 the held map stands a raid past the Bay on the continent\'s sheet (the
   assert.match(codeOnly(rd('src/scenes/world.js')), /\n {2}createRaidHost\(\{/);
 });
 
-// ═══ WITH ARENA2: THE FREEWARE'S REGISTRY WITH TESA'S PLACES ═════════════════════════════════════
+// ═══ WITH ARENA2: THE LORE LAND'S REGISTRY WITH TESA'S PLACES ════════════════════════════════════
 
-test('WW6 with ARENA2: every province\'s lane over the freeware\'s registry with TESA\'s places (the game\'s own templates) - its towns, its areas and its day\'s raids, Cyrodiil\'s among them; the Bay\'s roll the old law\'s on the real table; a raid rolled on a Skyrim town, its word through the wire\'s parse and the relay\'s law and its cell; a staff event at Solitude', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('WW6 with ARENA2: every province\'s lane over the lore land\'s registry with TESA\'s places (the game\'s own templates) - its towns, its areas and its day\'s raids, Cyrodiil\'s among them; the Bay\'s roll the old law\'s on the real table; a raid rolled on a Skyrim town, its word through the wire\'s parse and the relay\'s law and its cell; a staff event at Solitude', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
+  const { installLoreWorld } = await import('../../loreWorld.mjs');
   const { MapsFile } = await import('../../../src/formats/mapsFile.js');
   const { ImgFile } = await import('../../../src/formats/imgFile.js');
   const { groundMaps, dropGroundCache } = await import('../../../src/world/tamriel/tamrielGround.js');
@@ -557,10 +556,8 @@ test('WW6 with ARENA2: every province\'s lane over the freeware\'s registry with
   const { arenaTemplates, arenaTemplateOf } = await import('../../../src/world/arenaLocations.js');
   const { isMainStoryDungeon } = await import('../../../src/world/dungeon/dungeonTextures.js');
   const { raidRegions } = await import('../../../src/systems/raidingParties.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  await installLoreWorld();
   try {
     const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     groundMaps(maps);
@@ -572,9 +569,9 @@ test('WW6 with ARENA2: every province\'s lane over the freeware\'s registry with
     const places = createWorldPlaces();
     places.register(BAY_SOURCE, bayPlaceRows(rows.filter((l) => l?.exterior?.exteriorData)));
     places.registerLive(PAST_BAY_SOURCE, { stamp: () => [arenaPixels()], rows: () => pastBayPlaceRows({ pixels: arenaPixels(), templateOf: (p) => arenaTemplateOf(aT, p), capitals: true }) });
-    // every lane: its towns, its areas, its day's raids (measured on the freeware)
+    // every lane: its towns, its areas, its day's raids (measured on the lore land)
     const lanes = Array.from({ length: RAID_LANES - 1 }, (_, i) => { const g = raidLaneGroups(places, i + 1, capitalStreet); return [PROVINCE_OF_ID[i + 1], g.reduce((s, x) => s + x.towns.length, 0), g.length, raidsForLane(frontNextDay(D, i + 1), i + 1, g).length]; });   // PIN MOVED: FRONTS - a province's day's raids on its turn
-    assert.deepEqual(lanes, [['HighRock', 29, 28, 14], ['Hammerfell', 31, 31, 16], ['Skyrim', 33, 33, 17], ['Morrowind', 31, 31, 16], ['Sumurset', 32, 30, 15], ['Valenwood', 31, 31, 16], ['Elsweyr', 31, 29, 15], ['BlackMarsh', 32, 31, 16], ['Imperial', 33, 33, 17]]);
+    assert.deepEqual(lanes, [['HighRock', 29, 29, 15], ['Hammerfell', 32, 31, 16], ['Skyrim', 34, 34, 17], ['Morrowind', 34, 34, 17], ['Sumurset', 32, 30, 15], ['Valenwood', 32, 32, 16], ['Elsweyr', 30, 23, 12], ['BlackMarsh', 32, 31, 16], ['Imperial', 33, 33, 17]]);
     for (let lane = 1; lane < RAID_LANES; lane++) { const off = frontNextDay(D, lane) + 1; assert.equal(frontStands(off, lane), false); assert.equal(raidsForLane(off, lane, raidLaneGroups(places, lane, capitalStreet)).length, 0, `${PROVINCE_OF_ID[lane]}: none off its turn`); }
     for (let lane = 1; lane < RAID_LANES; lane++) for (const g of raidLaneGroups(places, lane, capitalStreet)) for (const t of g.towns) assert.ok(raidSideOk({ key: `${g.region}:${t.index}:${D}`, px: t.px, py: t.py }), `${t.name}: its own side`);
     // the Bay's roll on the real table the old law's, to the byte
@@ -582,16 +579,16 @@ test('WW6 with ARENA2: every province\'s lane over the freeware\'s registry with
     for (let day = D; day < D + 30; day++) assert.deepEqual(rollRaidTowns(day, bay, raidsPerDay(bay.length), raidDayRandom(day)), OLD.roll(day, bay, raidsPerDay(bay.length), OLD.random(day)));
     // a raid on a Skyrim town
     const r = raidsForLane(SKY, 3, raidLaneGroups(places, 3, capitalStreet))[0];   // PIN MOVED: FRONTS - Skyrim's turn, day 602
-    assert.deepEqual([raidKey(r), r.locationName, r.px, r.py, raidTypeName(r.type), r.startMinute, r.attackAmount], [`64:-1000099:${SKY}`, 'Riften', 2356, 77, 'bandits', 867857, 25]);
+    assert.deepEqual([raidKey(r), r.locationName, r.px, r.py, raidTypeName(r.type), r.startMinute, r.attackAmount], [`64:-1000119:${SKY}`, 'Torbarik', 1137, 109, 'bandits', 867857, 25]);
     const word = wordOf(r, { n: 3, s: 1 });
     assert.deepEqual(parseClient(JSON.stringify({ t: 'raid', ...word }), { hasHello: true }), { t: 'raid', ...word }, 'the relay\'s parse');
     assert.ok(raidWordSane(word) && raidOnSlot(word, raidDaySlots(SKY, 3)) && !raidOnSlot(word, raidDaySlots(SKY, 0)), 'its lane\'s slots, not the Bay\'s');
-    assert.equal(worldRoom(word.px, word.py), 'world:147,4');
+    assert.equal(worldRoom(word.px, word.py), 'world:71,6');
     await onTheRelay(async ({ world }) => {
       const cell = world.room(worldRoom(r.px, r.py));
       const a = cell.connect(); await quiet(() => cell.hello(a, 'peer-0001', poseOn(r.px, r.py)));
       await quiet(() => cell.raw(a, JSON.stringify({ t: 'raid', ...wordOf(r, { s: 1 }) })));
-      assert.deepEqual(a.sent.filter((m) => m.t === 'raid').at(-1), { t: 'raid', k: 'st', key: raidKey(r), n: 0, tg: r.attackAmount, st: r.startMinute, c: 0, g: raidSig(word) }, 'the relay keeps Riften\'s raid');
+      assert.deepEqual(a.sent.filter((m) => m.t === 'raid').at(-1), { t: 'raid', k: 'st', key: raidKey(r), n: 0, tg: r.attackAmount, st: r.startMinute, c: 0, g: raidSig(word) }, 'the relay keeps Torbarik\'s raid');
     }, r);
     // a staff event at Solitude, as the picker offers it
     const sol = staffPlaces({ getRegion: () => null, getRegionName: (x) => REGION_NAMES[x] ?? '' }, 64, places).list.find((x) => x.name === 'Solitude');
