@@ -9369,6 +9369,11 @@
   "tr": "2f53452984a0",
   "by": "claude-in-session"
  },
+ "menu.rail.patch": {
+  "en": "9e4d06a744a7",
+  "tr": "2419d4d41dfa",
+  "by": "claude-in-session"
+ },
  "menu.rail.replacements": {
   "en": "844abd7b464a",
   "tr": "469651819f02",
@@ -9674,6 +9679,16 @@
   "tr": "50e82ac2f4f7",
   "by": "claude-in-session"
  },
+ "menu.settings.nothingChanged": {
+  "en": "210d6ade28ee",
+  "tr": "60b2b33e80a3",
+  "by": "claude-in-session"
+ },
+ "menu.settings.nothingHere": {
+  "en": "76216f7884fd",
+  "tr": "314126fefa8d",
+  "by": "claude-in-session"
+ },
  "menu.settings.preset.custom": {
   "en": "081ae3fdc403",
   "tr": "943fa724305e",
@@ -9752,6 +9767,11 @@
  "menu.settings.restoreYes": {
   "en": "3cbe6d6b9a8d",
   "tr": "20d4ce2e56eb",
+  "by": "claude-in-session"
+ },
+ "menu.settings.search": {
+  "en": "9a6f37a7bf9c",
+  "tr": "3ab76dcdf015",
   "by": "claude-in-session"
  },
  "menu.settings.storedBlurb": {
@@ -13507,6 +13527,31 @@
  "party.travel.yourLeader": {
   "en": "c48711f615f3",
   "tr": "37255b1e10d8",
+  "by": "claude-in-session"
+ },
+ "patchNotes.failed": {
+  "en": "1507efa5cdf2",
+  "tr": "ab600323f364",
+  "by": "claude-in-session"
+ },
+ "patchNotes.new": {
+  "en": "6403f2b7eb2a",
+  "tr": "d3fd820d9c02",
+  "by": "claude-in-session"
+ },
+ "patchNotes.none": {
+  "en": "723a55e59fba",
+  "tr": "1b68cee7ff94",
+  "by": "claude-in-session"
+ },
+ "patchNotes.reading": {
+  "en": "bb9332fa73e6",
+  "tr": "8fed3828ce43",
+  "by": "claude-in-session"
+ },
+ "patchNotes.update": {
+  "en": "bfa66cc259bb",
+  "tr": "a21e880315c7",
   "by": "claude-in-session"
  },
  "pause.ask.hint": {

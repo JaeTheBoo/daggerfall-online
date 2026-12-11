@@ -60,7 +60,7 @@ test("one box: the page's script stops before it changes anything while the Cadd
 });
 
 test("one box: --build builds the checkout's own commit as dfo in a worktree of its own, installs its packages only when their lock changed, and serves that build (mutants: built in the services' checkout; the packages installed every run; a stamp left by a build stops the next)", () => {
-  const start = page.indexOf('  sudo -u dfo -H env APP="$APP" BUILD="$BUILD" bash -euo pipefail <<\'AS_DFO\'\n');
+  const start = page.indexOf('  sudo -u dfo -H env APP="$APP" BUILD="$BUILD" WWW="$WWW" bash -euo pipefail <<\'AS_DFO\'\n');
   assert.ok(start > 0, 'the build runs as dfo, which owns the checkout');
   const step = page.slice(start, page.indexOf('\nAS_DFO\n', start) + '\nAS_DFO\n'.length);
   assert.ok(page.split('\n').includes('APP=/srv/dfo/app') && page.split('\n').includes('BUILD=/srv/dfo/page-build'));
@@ -81,7 +81,7 @@ test("one box: --build builds the checkout's own commit as dfo in a worktree of 
     git('commit', '-q', '-m', 'c');
   };
   const run = () => {
-    const r = spawnSync('bash', ['-c', `set -euo pipefail\nsudo() { shift 3; "$@"; }\nAPP="$1"; BUILD="$2"\n${step}`, 'bash', app, build], {
+    const r = spawnSync('bash', ['-c', `set -euo pipefail\nsudo() { shift 3; "$@"; }\nAPP="$1"; BUILD="$2"; WWW="$3"\n${step}`, 'bash', app, build, `${dir}/www`], {
       encoding: 'utf8',
       env: { ...process.env, PATH: `${dir}/bin:${process.env.PATH}`, NPM_LOG: log },
     });

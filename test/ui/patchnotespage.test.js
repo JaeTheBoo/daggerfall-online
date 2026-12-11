@@ -1,0 +1,262 @@
+// @ts-check
+// The Patch Notes page in the game: the file read only in its own format and shape, newest first; the updates up to
+// the game's own; when the page opens by itself (a new update, a player who played here before, never a new player or a
+// development build); the read made once beside the page; the page drawn as text and its notes recorded as read; and
+// the menu's wiring, pinned by its source.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  LIST_DEPTH_MAX,
+  PATCH_NOTES_FORMAT,
+  PATCH_NOTES_MAX_BYTES,
+  readPatchNotes,
+  updateOrder,
+} from '../../src/systems/patchNotesFormat.js';
+import {
+  PATCH_NOTES_SEEN_PREF,
+  _resetPatchNotesForTests,
+  fetchPatchNotes,
+  isFreshUpdate,
+  markPatchNotesRead,
+  notesUpTo,
+  patchNotesVisitOf,
+  patchNotesVisitOpens,
+  readPatchNotesOnce,
+} from '../../src/systems/patchNotesReader.js';
+import { drawPatchNotesPane, dayWords } from '../../src/ui/patchNotesPane.js';
+import { _resetForTests as resetPrefs, getPref, prefsWereStored, setPref } from '../../src/systems/uiPrefs.js';
+import { fakeDocument } from '../fakeDocument.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const readRepo = (/** @type {string} */ repoPath) => readFileSync(join(ROOT, repoPath), 'utf8');
+
+/** @param {string} update @param {string} title */
+const entry = (update, title) => ({
+  update,
+  date: '2026-12-10',
+  notes: [{ title, blocks: [{ kind: 'list', ordered: false, items: [{ runs: [{ text: 'The ' }, { text: title, strong: true }], list: null }] }] }],
+});
+
+test('PATCHNOTES-GAME-1: update numbers order by each part as a number', () => {
+  assert.ok(updateOrder('0.0.10', '0.0.9') > 0);
+  assert.ok(updateOrder('0.1.0', '0.0.99') > 0);
+  assert.ok(updateOrder('1.2.3', '1.2.4') < 0);
+  assert.equal(updateOrder('2.0.1', '2.0.1'), 0);
+});
+
+test('PATCHNOTES-GAME-2: the game reads its own format alone, newest first, and passes over what is not the shape', () => {
+  assert.deepEqual(readPatchNotes({ format: PATCH_NOTES_FORMAT + 1, updates: [entry('0.0.2', 'A')] }), []);
+  assert.deepEqual(readPatchNotes(null), []);
+  const nested = (/** @type {number} */ depth) => (depth === 0 ? null : { ordered: true, items: [{ runs: [{ text: `d${depth}` }], list: nested(depth - 1) }] });
+  const read = readPatchNotes({
+    format: PATCH_NOTES_FORMAT,
+    updates: [
+      entry('0.0.9', 'Older'),
+      entry('0.0.10', 'Newer'),
+      entry('0.0.10', 'Twice'),
+      { update: '0.0.11; rm', date: '2026-12-10', notes: [entry('0.0.1', 'x').notes[0]] },
+      { update: '0.0.12', date: 'today', notes: [{ title: 7, blocks: [{ kind: 'paragraph', runs: [{ text: 'Kept', strong: 'yes' }, { text: '' }] }, { kind: 'script', runs: [] }] }] },
+      { update: '0.0.13', date: '2026-12-11', notes: [{ title: 'Empty', blocks: [] }] },
+      { update: '0.0.14', date: '2026-12-11', notes: [{ title: 'Deep', blocks: [{ kind: 'list', ...nested(LIST_DEPTH_MAX + 2) }] }] },
+    ],
+  });
+  assert.deepEqual(read.map((update) => update.update), ['0.0.14', '0.0.12', '0.0.10', '0.0.9']);
+  assert.equal(read[2].notes[0].title, 'Newer', 'one entry for each update, the first');
+  assert.deepEqual(read[1], { update: '0.0.12', date: '', notes: [{ title: '', blocks: [{ kind: 'paragraph', runs: [{ text: 'Kept' }] }] }] });
+  let depth = 0;
+  for (let list = /** @type {any} */ (read[0].notes[0].blocks[0]); list; list = list.items[0].list) depth++;
+  assert.equal(depth, LIST_DEPTH_MAX, 'a list deeper than the format holds is cut');
+});
+
+test('PATCHNOTES-GAME-3: the game shows the updates up to its own, or all of them in a development build', () => {
+  const updates = [entry('0.0.12', 'C'), entry('0.0.11', 'B'), entry('0.0.10', 'A')];
+  assert.deepEqual(notesUpTo(updates, '0.0.11').map((update) => update.update), ['0.0.11', '0.0.10']);
+  assert.equal(notesUpTo(updates, null).length, 3);
+});
+
+test('PATCHNOTES-GAME-4: the page opens by itself for an update new to the player, never for a new player or a development build', () => {
+  const updates = [entry('0.0.12', 'C'), entry('0.0.11', 'B'), entry('0.0.10', 'A')];
+  assert.deepEqual(patchNotesVisitOf(updates, { own: null, seen: '0.0.10', returning: true }), { opens: false, fresh: [], readNow: null });
+  assert.deepEqual(patchNotesVisitOf(updates, { own: '0.0.11', seen: null, returning: false }), { opens: false, fresh: [], readNow: '0.0.11' }, 'a new player has read this update');
+  assert.deepEqual(patchNotesVisitOf(updates, { own: '0.0.11', seen: null, returning: true }), { opens: true, fresh: ['0.0.11'], readNow: null }, 'a player from before the record reads the newest once');
+  assert.deepEqual(patchNotesVisitOf(updates, { own: '0.0.12', seen: '0.0.10', returning: true }), { opens: true, fresh: ['0.0.12', '0.0.11'], readNow: null });
+  assert.deepEqual(patchNotesVisitOf(updates, { own: '0.0.12', seen: '0.0.12', returning: true }), { opens: false, fresh: [], readNow: null });
+  assert.deepEqual(patchNotesVisitOf([], { own: '0.0.12', seen: null, returning: true }), { opens: false, fresh: [], readNow: null });
+});
+
+/**
+ * A fetch that answers one file.
+ * @param {number} status @param {string} [text]
+ */
+function answering(status, text = '') {
+  /** @type {Array<{ url: string, init: any }>} */
+  const asked = [];
+  const fetchFile = /** @type {typeof fetch} */ (/** @type {unknown} */ (async (/** @type {string} */ url, /** @type {any} */ init) => {
+    asked.push({ url, init });
+    return { ok: status >= 200 && status < 300, status, text: async () => text };
+  }));
+  return { fetchFile, asked };
+}
+
+test('PATCHNOTES-GAME-5: the file is read beside the page, past the cache, and a file that is not the feed\'s fails', async () => {
+  const file = JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [entry('0.0.10', 'A')] });
+  const web = answering(200, file);
+  const read = await fetchPatchNotes(web.fetchFile, 'https://daggerfalljs.dev/play/?online=1');
+  assert.equal(web.asked[0].url, 'https://daggerfalljs.dev/play/patch-notes.json');
+  assert.equal(web.asked[0].init.cache, 'no-cache');
+  assert.deepEqual(read, { updates: readPatchNotes(JSON.parse(file)), failed: false });
+  const app = answering(200, file);
+  await fetchPatchNotes(app.fetchFile, 'dagger://game/play/index.html');
+  assert.equal(app.asked[0].url, 'dagger://game/play/patch-notes.json', 'the app\'s game reads the file its own release carries');
+  assert.deepEqual(await fetchPatchNotes(answering(404).fetchFile, 'https://x.example/play/'), { updates: [], failed: false }, 'a page with no file failed at nothing');
+  assert.deepEqual(await fetchPatchNotes(answering(503).fetchFile, 'https://x.example/play/'), { updates: [], failed: true });
+  assert.deepEqual(await fetchPatchNotes(answering(200, '{not json').fetchFile, 'https://x.example/play/'), { updates: [], failed: true });
+  const tooLarge = file + ' '.repeat(PATCH_NOTES_MAX_BYTES);
+  assert.deepEqual(await fetchPatchNotes(answering(200, tooLarge).fetchFile, 'https://x.example/play/'), { updates: [], failed: true }, 'a file past the cap, though it reads');
+});
+
+test('PATCHNOTES-GAME-6: the file is read once a visit; a development build opens nothing and records nothing; what was shown is recorded, never backwards', async () => {
+  resetPrefs();
+  _resetPatchNotesForTests();
+  const once = answering(200, JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [entry('0.0.10', 'A')] }));
+  const first = readPatchNotesOnce(once.fetchFile, 'https://x.example/play/');
+  assert.equal(readPatchNotesOnce(once.fetchFile, 'https://x.example/play/'), first);
+  await first;
+  assert.equal(once.asked.length, 1);
+  assert.equal(patchNotesVisitOpens((await first).updates), false, 'this test runs a development build');
+  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), null);
+  markPatchNotesRead([entry('0.0.11', 'B'), entry('0.0.10', 'A')]);
+  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.11');
+  markPatchNotesRead([entry('0.0.9', 'Older')]);
+  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.11', 'never backwards');
+  setPref(PATCH_NOTES_SEEN_PREF, 'not a number');
+  markPatchNotesRead([entry('0.0.9', 'Older')]);
+  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.9');
+  assert.equal(isFreshUpdate('0.0.10'), false);
+  resetPrefs();
+  _resetPatchNotesForTests();
+});
+
+/** The elements under a fake element that were not removed, depth first. @param {any} node @returns {any[]} */
+const walk = (node) => node.children.filter((child) => !child.removed).flatMap((child) => [child, ...walk(child)]);
+
+/**
+ * Runs an async test body with a fake document as the global `document` until the body's promise settles.
+ * @param {(document: ReturnType<typeof fakeDocument>) => Promise<void>} testBody
+ */
+async function withDocumentUntilDone(testBody) {
+  const document = fakeDocument();
+  /** @type {any} */ (globalThis).document = document;
+  try {
+    await testBody(document);
+  } finally {
+    delete (/** @type {any} */ (globalThis).document);
+  }
+}
+
+test('PATCHNOTES-GAME-7: the page draws a line at once, then each update as text, and records it read', async () => {
+  resetPrefs();
+  _resetPatchNotesForTests();
+  const steps = {
+    update: '0.0.12',
+    date: '2026-12-11',
+    notes: [{ title: '', blocks: [
+      { kind: 'heading', runs: [{ text: 'Steps' }] },
+      { kind: 'paragraph', runs: [{ text: 'Do this.' }] },
+      { kind: 'list', ordered: false, items: [{ runs: [{ text: 'Outer' }], list: { ordered: true, items: [{ runs: [{ text: 'Inner' }], list: null }] } }] },
+    ] }],
+  };
+  const file = JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [steps, entry('0.0.11', 'Shields'), entry('0.0.10', 'Torches')] });
+  const read = readPatchNotesOnce(answering(200, file).fetchFile, 'https://x.example/play/');
+  await withDocumentUntilDone(async (document) => {
+    const body = document.createElement('div');
+    drawPatchNotesPane(/** @type {any} */ (body));
+    assert.equal(walk(body).find((node) => node.tagName === 'P')?.textContent, 'Reading the patch notes.');
+    await read;
+    await Promise.resolve();
+    const drawn = walk(body);
+    assert.deepEqual(drawn.filter((node) => node.tagName === 'H3').map((node) => node.textContent), ['Update 0.0.12', 'Update 0.0.11', 'Update 0.0.10']);
+    assert.deepEqual(drawn.filter((node) => node.tagName === 'H4').map((node) => node.textContent), ['Shields', 'Torches'], 'a note with no title draws none');
+    assert.deepEqual(drawn.filter((node) => node.tagName === 'H5').map((node) => node.children[0].textContent), ['Steps']);
+    assert.deepEqual(drawn.filter((node) => node.tagName === 'STRONG').map((node) => node.textContent), ['Shields', 'Torches']);
+    const outer = drawn.find((node) => node.tagName === 'UL').children[0];
+    assert.equal(outer.children[0].textContent, 'Outer');
+    assert.equal(outer.children[1].tagName, 'OL', 'a list inside a list item');
+    assert.equal(outer.children[1].children[0].children[0].textContent, 'Inner');
+    assert.ok(!drawn.some((node) => node.textContent === 'Reading the patch notes.'), 'the line gives way');
+    assert.ok(document.head.children.some((node) => node.tagName === 'STYLE'));
+  });
+  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.12');
+  for (const [status, words] of [[503, 'The patch notes did not load. Open this page again later.'], [404, 'There are no patch notes for this update.']]) {
+    _resetPatchNotesForTests();
+    const answered = readPatchNotesOnce(answering(/** @type {number} */ (status)).fetchFile, 'https://x.example/play/');
+    await withDocumentUntilDone(async (document) => {
+      const body = document.createElement('div');
+      drawPatchNotesPane(/** @type {any} */ (body));
+      await answered;
+      await Promise.resolve();
+      assert.ok(walk(body).some((node) => node.textContent === words), String(status));
+    });
+  }
+  _resetPatchNotesForTests();
+  const late = readPatchNotesOnce(answering(200, file).fetchFile, 'https://x.example/play/');
+  await withDocumentUntilDone(async (document) => {
+    const body = document.createElement('div');
+    drawPatchNotesPane(/** @type {any} */ (body));
+    const root = body.children[0];
+    root.isConnected = false;
+    await late;
+    await Promise.resolve();
+    assert.equal(root.children.length, 1, 'a page the menu took away while the file was read draws nothing');
+  });
+  resetPrefs();
+  _resetPatchNotesForTests();
+});
+
+test('PATCHNOTES-GAME-8: the shelf tells a player who played on this device before from a new one, and keeps the update read', () => {
+  const storageBefore = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  /** @type {Map<string, string>} */
+  let store = new Map();
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: { getItem: (/** @type {string} */ key) => store.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => store.set(key, String(value)) },
+  });
+  try {
+    resetPrefs();
+    assert.equal(prefsWereStored(), false, 'no shelf: a new player');
+    setPref(PATCH_NOTES_SEEN_PREF, '0.0.10');
+    store = new Map(store);
+    resetPrefs();
+    assert.equal(prefsWereStored(), true, 'a shelf: a player who played here before');
+    assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.10');
+  } finally {
+    if (storageBefore) Object.defineProperty(globalThis, 'localStorage', storageBefore);
+    else delete (/** @type {any} */ (globalThis).localStorage);
+    resetPrefs();
+  }
+});
+
+test('PATCHNOTES-GAME-9: a day is written in the player\'s language, and none is none', () => {
+  assert.equal(dayWords(''), '');
+  assert.equal(dayWords('not a day'), '');
+  assert.match(dayWords('2026-12-10'), /2026/);
+});
+
+test('PATCHNOTES-GAME-10: the menu carries the page on all three rails, opens it from the front door\'s foot, and by itself for a new update', () => {
+  const menu = readRepo('src/ui/enhanced/enhancedMenu.js');
+  for (const rail of ['SECTIONS_BOOT', 'SECTIONS_CLASSIC', 'SECTIONS_PAUSE']) {
+    assert.match(menu, new RegExp(`const ${rail} = \\[[^\\]]*'Tutorials', 'Patch Notes', 'Screenshots'`), `${rail} carries it after Tutorials`);
+  }
+  assert.match(menu, /\['patch', 'Patch Notes'\],\n {2}\['screenshots', 'Screenshots'\]/, 'the pause window\'s System page');
+  assert.equal(menu.match(/patch: drawPatchNotesPane,/g)?.length, 2, 'both of the menu\'s page tables draw it');
+  assert.match(menu, /\n {6}if \(idOf\(label\) === 'patch'\) continue;/, 'no door of its own: it stands in the foot');
+  assert.match(menu, /patchNotes\.onclick = \(\) => go\('patch'\);\n {4}reads\.append\(tuts, patchNotes\);\n {4}left\.append\(reads, build\);/);
+  assert.match(menu, /\n {2}if \(mode === 'boot'\) openPatchNotesWhenNew\(host\);\n/);
+  const opener = menu.slice(menu.indexOf('function openPatchNotesWhenNew('), menu.indexOf('export function runEnhancedMenu('));
+  assert.match(opener, /if \(!patchNotesVisitOpens\(read\.updates\)\) return;/);
+  assert.match(opener, /const stillAtTheDoor = app === host && mode === 'boot' && section === 'home';/);
+  assert.match(opener, /if \(stillAtTheDoor && !windowUp\) go\('patch'\);/);
+});

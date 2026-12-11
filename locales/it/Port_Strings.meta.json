@@ -24344,6 +24344,11 @@
   "tr": "88d880b0600a",
   "by": "claude-in-session"
  },
+ "menu.rail.patch": {
+  "en": "9e4d06a744a7",
+  "tr": "850f2d1e2ae7",
+  "by": "claude-in-session"
+ },
  "menu.rail.replacements": {
   "en": "844abd7b464a",
   "tr": "5a8a2dd27b50",
@@ -25489,6 +25494,16 @@
   "tr": "87967067c792",
   "by": "claude-in-session"
  },
+ "menu.settings.nothingChanged": {
+  "en": "210d6ade28ee",
+  "tr": "c4c7b90b1409",
+  "by": "claude-in-session"
+ },
+ "menu.settings.nothingHere": {
+  "en": "76216f7884fd",
+  "tr": "ca7ed135f279",
+  "by": "claude-in-session"
+ },
  "menu.settings.preset.custom": {
   "en": "081ae3fdc403",
   "tr": "4af7f568a762",
@@ -25567,6 +25582,11 @@
  "menu.settings.restoreYes": {
   "en": "3cbe6d6b9a8d",
   "tr": "2f4de6edadde",
+  "by": "claude-in-session"
+ },
+ "menu.settings.search": {
+  "en": "9a6f37a7bf9c",
+  "tr": "a65a40e4d5de",
   "by": "claude-in-session"
  },
  "menu.settings.storedBlurb": {
@@ -31582,6 +31602,31 @@
  "passage.wind.west": {
   "en": "d63eba28afc0",
   "tr": "f2a697c8bc62",
+  "by": "claude-in-session"
+ },
+ "patchNotes.failed": {
+  "en": "1507efa5cdf2",
+  "tr": "bec448a0bfa6",
+  "by": "claude-in-session"
+ },
+ "patchNotes.new": {
+  "en": "6403f2b7eb2a",
+  "tr": "77d84de858d3",
+  "by": "claude-in-session"
+ },
+ "patchNotes.none": {
+  "en": "723a55e59fba",
+  "tr": "a8348b542f05",
+  "by": "claude-in-session"
+ },
+ "patchNotes.reading": {
+  "en": "bb9332fa73e6",
+  "tr": "4c97612b96fd",
+  "by": "claude-in-session"
+ },
+ "patchNotes.update": {
+  "en": "bfa66cc259bb",
+  "tr": "529f7e2e97cd",
   "by": "claude-in-session"
  },
  "pause.ask.hint": {

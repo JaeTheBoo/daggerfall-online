@@ -384,10 +384,21 @@ export function pullRequestsSince(from, run = git, to = 'HEAD') {
   if (!from) return [];
   const numbers = new Set();
   for (const subject of run(['log', '--first-parent', '--format=%s', `${from}..${to}`]).split('\n')) {
-    const m = /^Merge pull request #(\d+)\b/.exec(subject) ?? /\(#(\d+)\)\s*$/.exec(subject);
-    if (m) numbers.add(Number(m[1]));
+    const pr = pullRequestOfSubject(subject);
+    if (pr !== null) numbers.add(pr);
   }
   return [...numbers];
+}
+
+/**
+ * The pull request a first-parent commit merged, read off its subject: GitHub's "Merge pull request #N" or a squash's
+ * "... (#N)". null for a commit pushed straight to the branch.
+ * @param {string} subject
+ * @returns {number | null}
+ */
+export function pullRequestOfSubject(subject) {
+  const found = /^Merge pull request #(\d+)\b/.exec(subject) ?? /\(#(\d+)\)\s*$/.exec(subject);
+  return found ? Number(found[1]) : null;
 }
 
 /** An ATX heading: its #s, then its text without any closing #s. */
@@ -417,6 +428,18 @@ const NOTHING_RE = /^[*_]*(?:none|n\/a|nothing)[*_.]*(?:[ \t]*[-–—:,;(].*)?$
  * @returns {string}
  */
 export function patchNotesOf(description) {
+  return patchNoteSections(description)
+    .map((section) => `# Patch Notes${section.title ? `: ${section.title}` : ''}\n\n${section.body}`)
+    .join('\n\n');
+}
+
+/**
+ * The patch notes sections of a description, as patchNotesOf reads them: each one's title (after "Patch notes:", or
+ * '') and its text, its sub-headings lifted to follow one level below it.
+ * @param {string|null|undefined} description
+ * @returns {Array<{ title: string, body: string }>}
+ */
+export function patchNoteSections(description) {
   const lines = String(description ?? '')
     .replace(/\r\n?/g, '\n')
     .replace(/<!--[\s\S]*?(?:-->|$)/g, '')
@@ -460,13 +483,13 @@ export function patchNotesOf(description) {
     section?.lines.push(line);
   }
   close();
-  const blocks = [];
+  const found = [];
   for (const s of sections) {
     const body = s.lines.join('\n').trim();
     if (!body.split('\n').some((l) => l.trim() && !HEADING_RE.test(l)) || NOTHING_RE.test(body)) continue;
-    blocks.push(`# Patch Notes${s.title ? `: ${s.title}` : ''}\n\n${body}`);
+    found.push({ title: s.title, body });
   }
-  return blocks.join('\n\n');
+  return found;
 }
 
 /** At most NOTES_MAX of a text, cut at a line. */
@@ -512,20 +535,32 @@ export function pullRequestNotesSince(
   const notes = [];
   for (const pr of pullRequestsSince(from, run, to)) {
     const got = api(`repos/${repo}/pulls/${pr}`);
-    if (!got?.merged_at) {
-      log(`#${pr} is no merged pull request in ${repo} - no notes from it`);
-      continue;
-    }
-    if (!NOTES_AUTHORS.includes(got.author_association)) {
-      log(
-        `#${pr} was opened by ${got.user?.login ?? 'someone'} (${got.author_association}) - its notes are a maintainer's to carry`,
-      );
-      continue;
-    }
+    if (!notedPullRequest(pr, got, { repo, log })) continue;
     const text = capped(patchNotesOf(got.body));
     if (text) notes.push({ pr, text });
   }
   return notes;
+}
+
+/**
+ * Whether a pull request's notes are published: it is merged, and one of NOTES_AUTHORS opened it. The log says why not.
+ * @param {number} pr its number
+ * @param {any} got the pull request as GitHub's API answers it, or null
+ * @param {{ repo: string, log: (line: string) => void }} where the repository named in the log, and the log
+ * @returns {boolean}
+ */
+export function notedPullRequest(pr, got, { repo, log }) {
+  if (!got?.merged_at) {
+    log(`#${pr} is no merged pull request in ${repo} - no notes from it`);
+    return false;
+  }
+  if (!NOTES_AUTHORS.includes(got.author_association)) {
+    log(
+      `#${pr} was opened by ${got.user?.login ?? 'someone'} (${got.author_association}) - its notes are a maintainer's to carry`,
+    );
+    return false;
+  }
+  return true;
 }
 
 // ---- DA13: the game a file at a time ----------------------------------------

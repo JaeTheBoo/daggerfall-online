@@ -2492,6 +2492,8 @@ ${badgeCss()}
 /* TUT1: the Tutorials plaque - About's box, over the build line at the left. */
 .px-footleft { grid-column: 1; justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .px-footleft .px-about { justify-self: auto; }
+/* Tutorials and Patch Notes in one row over the build line. */
+.px-footreads { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 /* The About box: the ONE box on the boxless face, which is what makes
    it read as a plaque rather than a menu row. 2px border in whole
    pixels, gold on hover by the same pair. */

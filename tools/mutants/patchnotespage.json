@@ -1,0 +1,452 @@
+[
+  {
+    "name": "PATCHNOTES-another-format-read",
+    "file": "src/systems/patchNotesFormat.js",
+    "old": "  if (file?.format !== PATCH_NOTES_FORMAT || !Array.isArray(file.updates)) return [];",
+    "new": "  if (!Array.isArray(file?.updates)) return [];",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A file of a later shape would be read as this one."
+  },
+  {
+    "name": "PATCHNOTES-a-bad-update-number-read",
+    "file": "src/systems/patchNotesFormat.js",
+    "old": "    if (!isUpdateNumber(entry?.update) || byNumber.has(entry.update) || !Array.isArray(entry.notes)) continue;",
+    "new": "    if (byNumber.has(entry?.update) || !Array.isArray(entry?.notes)) continue;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "An entry with no update number would be drawn."
+  },
+  {
+    "name": "PATCHNOTES-an-update-twice",
+    "file": "src/systems/patchNotesFormat.js",
+    "old": "    if (!isUpdateNumber(entry?.update) || byNumber.has(entry.update) || !Array.isArray(entry.notes)) continue;",
+    "new": "    if (!isUpdateNumber(entry?.update) || !Array.isArray(entry.notes)) continue;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A second entry for an update would replace the first."
+  },
+  {
+    "name": "PATCHNOTES-any-date-kept",
+    "file": "src/systems/patchNotesFormat.js",
+    "old": "date: DAY_RE.test(entry.date) ? entry.date : ''",
+    "new": "date: String(entry.date)",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A date that is not a day would be drawn as text."
+  },
+  {
+    "name": "PATCHNOTES-oldest-first",
+    "file": "src/systems/patchNotesFormat.js",
+    "old": "  return [...byNumber.values()].sort((a, b) => updateOrder(b.update, a.update));",
+    "new": "  return [...byNumber.values()].sort((a, b) => updateOrder(a.update, b.update));",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The oldest update would stand at the top."
+  },
+  {
+    "name": "PATCHNOTES-lists-of-any-depth",
+    "file": "src/systems/patchNotesFormat.js",
+    "old": "  if (depth > LIST_DEPTH_MAX || !Array.isArray(list?.items)) return null;",
+    "new": "  if (!Array.isArray(list?.items)) return null;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A file could nest lists without end."
+  },
+  {
+    "name": "PATCHNOTES-any-strong-is-strong",
+    "file": "src/systems/patchNotesFormat.js",
+    "old": "(run.strong === true ?",
+    "new": "(run.strong ?",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "Any value would make a run bold."
+  },
+  {
+    "name": "PATCHNOTES-an-empty-note-kept",
+    "file": "src/systems/patchNotesFormat.js",
+    "old": "  if (blocks.length === 0) return null;",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "An update with nothing to read would get a card."
+  },
+  {
+    "name": "PATCHNOTES-a-newer-update-shown",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "  return updates.filter((entry) => updateOrder(entry.update, own) <= 0);",
+    "new": "  return updates.filter((entry) => updateOrder(entry.update, own) < 0);",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The game's own update would not be shown."
+  },
+  {
+    "name": "PATCHNOTES-a-development-build-shows-none",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "  if (!isUpdateNumber(own)) return updates;",
+    "new": "  if (!isUpdateNumber(own)) return [];",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A development build would show no notes."
+  },
+  {
+    "name": "PATCHNOTES-a-development-build-opens",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "  if (!isUpdateNumber(own)) return { opens: false, fresh: [], readNow: null };",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A development build would open the page by itself."
+  },
+  {
+    "name": "PATCHNOTES-a-new-player-reads-old-notes",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "    if (!returning) return { opens: false, fresh: [], readNow: own };",
+    "new": "    if (!returning) return { opens: false, fresh: [], readNow: null };",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A new player would get the notes of this update at their next visit."
+  },
+  {
+    "name": "PATCHNOTES-a-returning-player-reads-every-update",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "    const newest = shown.slice(0, 1).map((entry) => entry.update);",
+    "new": "    const newest = shown.map((entry) => entry.update);",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A player from before the record would get every update marked New."
+  },
+  {
+    "name": "PATCHNOTES-the-update-read-is-new-again",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "  const fresh = shown.filter((entry) => updateOrder(entry.update, seen) > 0).map((entry) => entry.update);",
+    "new": "  const fresh = shown.filter((entry) => updateOrder(entry.update, seen) >= 0).map((entry) => entry.update);",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The update already read would open the page again."
+  },
+  {
+    "name": "PATCHNOTES-no-file-is-a-failure",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "    if (!answer.ok) return { updates: [], failed: answer.status !== 404 };",
+    "new": "    if (!answer.ok) return { updates: [], failed: true };",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A page built with no notes would say the notes did not load."
+  },
+  {
+    "name": "PATCHNOTES-a-file-past-the-cap-read",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "    if (text.length > PATCH_NOTES_MAX_BYTES) return { updates: [], failed: true };",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A file of any size would be read."
+  },
+  {
+    "name": "PATCHNOTES-the-cache-answers",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "cache: 'no-cache'",
+    "new": "cache: 'default'",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A cached file could hide a new update's notes."
+  },
+  {
+    "name": "PATCHNOTES-the-file-at-the-site-root",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "    const url = new URL(PATCH_NOTES_FILE, pageUrl).href;",
+    "new": "    const url = new URL(`/${PATCH_NOTES_FILE}`, pageUrl).href;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The game would read a file that is not beside its page."
+  },
+  {
+    "name": "PATCHNOTES-read-each-time",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "  reading ??= fetchPatchNotes(fetchFile, pageUrl);",
+    "new": "  reading = fetchPatchNotes(fetchFile, pageUrl);",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "Each open of the page would ask for the file again."
+  },
+  {
+    "name": "PATCHNOTES-read-goes-backwards",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "  if (seen === null || updateOrder(newest, seen) > 0) setPref(PATCH_NOTES_SEEN_PREF, newest);",
+    "new": "  if (seen === null || updateOrder(newest, seen) !== 0) setPref(PATCH_NOTES_SEEN_PREF, newest);",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "An older page would record an older update and open the newer one again."
+  },
+  {
+    "name": "PATCHNOTES-a-bad-record-kept",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "  return isUpdateNumber(seen) ? seen : null;",
+    "new": "  return seen;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A record that is not an update number would stop every record after it."
+  },
+  {
+    "name": "PATCHNOTES-a-page-taken-away-fills",
+    "file": "src/ui/patchNotesPane.js",
+    "old": "    if (root.isConnected !== false) fill(root, reading, read);",
+    "new": "    fill(root, reading, read);",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A page the menu took away would still fill and record its notes as read."
+  },
+  {
+    "name": "PATCHNOTES-the-reading-line-stays",
+    "file": "src/ui/patchNotesPane.js",
+    "old": "  reading.remove();",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The page would say it is reading under the notes."
+  },
+  {
+    "name": "PATCHNOTES-shown-not-recorded",
+    "file": "src/ui/patchNotesPane.js",
+    "old": "  for (const entry of shown) root.append(updateCard(entry));\n  markPatchNotesRead(shown);",
+    "new": "  for (const entry of shown) root.append(updateCard(entry));",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The page would open by itself at each visit."
+  },
+  {
+    "name": "PATCHNOTES-failed-and-none-swapped",
+    "file": "src/ui/patchNotesPane.js",
+    "old": "    empty.append(el('p', 'meta', read.failed",
+    "new": "    empty.append(el('p', 'meta', !read.failed",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A failed read would say there are no notes, and no notes would say it failed."
+  },
+  {
+    "name": "PATCHNOTES-a-nested-list-dropped",
+    "file": "src/ui/patchNotesPane.js",
+    "old": "    if (item.list) entry.append(listElement(item.list));",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A list inside a list item would not be drawn."
+  },
+  {
+    "name": "PATCHNOTES-every-player-returning",
+    "file": "src/systems/uiPrefs.js",
+    "old": "    _shelfWasStored = !!raw;",
+    "new": "    _shelfWasStored = true;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A new player would get the newest notes at their first visit."
+  },
+  {
+    "name": "PATCHNOTES-opens-over-another-page",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "    const stillAtTheDoor = app === host && mode === 'boot' && section === 'home';",
+    "new": "    const stillAtTheDoor = true;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The page would open over a page the player chose while the file was read."
+  },
+  {
+    "name": "PATCHNOTES-opens-in-the-pause-window",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "  if (mode === 'boot') openPatchNotesWhenNew(host);",
+    "new": "  openPatchNotesWhenNew(host);",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The pause window would decide the visit too."
+  },
+  {
+    "name": "PATCHNOTES-an-unpaired-mark-is-bold",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "  if (parts.length % 2 === 0) parts.splice(-2, 2, `${parts.at(-2)}**${parts.at(-1)}`);",
+    "new": "",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "Text after a lone ** would be bold."
+  },
+  {
+    "name": "PATCHNOTES-lists-nest-without-end",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "      if (!innermost || (indent > innermost.indent && openLists.length < LIST_DEPTH_MAX)) {",
+    "new": "      if (!innermost || indent > innermost.indent) {",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "The feed would write lists deeper than the game reads, and lose their items."
+  },
+  {
+    "name": "PATCHNOTES-a-line-under-an-item-is-a-paragraph",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "    if (openLists.length > 0 && /^\\s/.test(line)) {",
+    "new": "    if (false) {",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "A list item's second line would stand apart from it."
+  },
+  {
+    "name": "PATCHNOTES-code-read-as-markdown",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "      inFence = !inFence;",
+    "new": "      inFence = false;",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "A code block's lines would be read as headings and lists."
+  },
+  {
+    "name": "PATCHNOTES-the-title-said-twice",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "  return words === title.trim().toLowerCase() ? blocks.slice(1) : blocks;",
+    "new": "  return blocks;",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "A note would show its title twice."
+  },
+  {
+    "name": "PATCHNOTES-every-commit-a-merge",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "  const listed = run(['log', '--first-parent', `-n${count}`, '--format=%H%x09%cI%x09%s', 'HEAD']);",
+    "new": "  const listed = run(['log', `-n${count}`, '--format=%H%x09%cI%x09%s', 'HEAD']);",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "A merged branch's own commits would take update numbers."
+  },
+  {
+    "name": "PATCHNOTES-the-day-of-the-merger-s-clock",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "      return { commit, day: new Date(when).toISOString().slice(0, 10), subject: subject.join('\\t') };",
+    "new": "      return { commit, day: when.slice(0, 10), subject: subject.join('\\t') };",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "A merge's day would be its merger's own, not the same for every player."
+  },
+  {
+    "name": "PATCHNOTES-numbered-past-update-one",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "  const merges = firstParentCommits(run, Math.min(FEED_COMMITS_MAX, headPatch))",
+    "new": "  const merges = firstParentCommits(run, FEED_COMMITS_MAX)",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "A short history would get update numbers below 1."
+  },
+  {
+    "name": "PATCHNOTES-numbered-one-off",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "update: `${line}.${headPatch - back}`,",
+    "new": "update: `${line}.${headPatch - back - 1}`,",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "Each update's notes would carry the update before it."
+  },
+  {
+    "name": "PATCHNOTES-pull-requests-newest-by-edit",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "pulls?state=closed&sort=created&direction=desc",
+    "new": "pulls?state=closed&sort=updated&direction=desc",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "An old pull request edited later would take a new merge's place in the list."
+  },
+  {
+    "name": "PATCHNOTES-every-pull-request-asked-alone",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "    if (!pull && singleAsks < SINGLE_ASKS_MAX) {",
+    "new": "    if (!pull) {",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "A build could ask GitHub once for each of 80 pull requests."
+  },
+  {
+    "name": "PATCHNOTES-more-updates-than-the-cap",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "    if (updates.length >= FEED_UPDATES_MAX) break;",
+    "new": "",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "The file would hold every update found."
+  },
+  {
+    "name": "PATCHNOTES-a-file-past-the-cap-written",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "    if (size > PATCH_NOTES_MAX_BYTES) break;",
+    "new": "",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "The feed would write a file the game refuses."
+  },
+  {
+    "name": "PATCHNOTES-anyone-s-notes",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "    if (!notedPullRequest(pr, pull, { repo, log })) continue;",
+    "new": "",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "An unmerged or outside pull request's notes would reach players."
+  },
+  {
+    "name": "PATCHNOTES-a-long-note-uncut",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "    const notes = patchNoteSections(String(pull.body ?? '').slice(0, NOTES_MAX))",
+    "new": "    const notes = patchNoteSections(String(pull.body ?? ''))",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "One long description could fill the whole file."
+  },
+  {
+    "name": "PATCHNOTES-the-served-notes-lost",
+    "file": "scripts/patchNotesFeed.mjs",
+    "old": "  if (keep && existsSync(keep)) {",
+    "new": "  if (false) {",
+    "tests": [
+      "test/tooling/patchnotesfeed.test.js"
+    ],
+    "note": "With no answer from GitHub a box build would empty the notes it served."
+  }
+]

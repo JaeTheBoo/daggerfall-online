@@ -10,8 +10,8 @@ HUD pieces show when they are relevant. The style sheet is `src/ui/uiCalmStyle.j
 **The front door** (`src/ui/enhanced/enhancedMenu.js` `drawDoors`). The first screen is two doors, **Online** first,
 then **Offline**, each with a line saying what lies behind it. Offline opens Continue, New Game, Load Game and the
 Test Room (`HOME_OFFLINE`) and a way back. Settings and Overhauls (`HOME_LINKS`) are plaques in the foot beside
-Screenshots and About (`appendPxFoot`). Every visit opens on the two questions; Escape backs out one level. A double
-click counts once (`doorBtn`). Daggerfall Online Grimoire writes the two questions on the book's two leaves, *The Realm* and *Thine
+Screenshots and About (`appendPxFoot`), and **Patch Notes** stands beside Tutorials (`10-UI/Changelog-Window.md`).
+Every visit opens on the two questions; Escape backs out one level. A double click counts once (`doorBtn`). Daggerfall Online Grimoire writes the two questions on the book's two leaves, *The Realm* and *Thine
 Own Tale*. The classic skin keeps its one list.
 
 **Character creation** (`src/ui/enhanced/enhancedChargen.js`). Classes stand under Magic, Stealth and Combat
