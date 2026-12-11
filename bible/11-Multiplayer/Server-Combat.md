@@ -1288,6 +1288,11 @@ A Fortify Attribute the seat casts on itself or drinks lands on its target with 
 the room's rounds, and goes with the character beside its wards (`buffs`). The sheet every roll reads wears what
 the target holds (`wearBuffs`). The magnitude is the server's roll, not the page's.
 
+**A vampire's night.** A curse's maps are held to its own table (`character.js` `clipCurses`). A vampire's stat is
+held to a quarter of the record's own stat (`vampireStatAmount`). Its raised ceiling is not the page's: the server
+takes it from the clipped map, by what the night raised, and `toldOff` keeps it. So a strong vampire keeps its whole
+gain past 100 on the server, as on its page.
+
 **What a player reads of a silence.** A silence says its line as it begins: the page says it when a landing's
 list first names one (`landServed`), as a rolled landing does, and says nothing again for one that stands. The
 page's own gate then holds each cast and says the line. A cast that reaches the server through a silence its page

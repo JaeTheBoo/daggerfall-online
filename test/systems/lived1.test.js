@@ -24,7 +24,7 @@ import {
 } from '../../src/systems/worldTick.js';
 import { createInfection, INFECTION } from '../../src/systems/infection.js';
 import { startDisease, DISEASES } from '../../src/systems/diseases.js';
-import { createVampirismCurse, VAMPIRE_STAT_MOD } from '../../src/systems/vampirism.js';
+import { createVampirismCurse, vampireStatAmount } from '../../src/systems/vampirism.js';
 import { snapshotPlayer, restorePlayer } from '../../src/systems/save/save.js';
 import { NORMALIZE_INTERVAL_MINUTES } from '../../src/systems/court.js';
 import { TavernWindow, TAVERN_RECTS, TAVERN_PANEL_X, TAVERN_PANEL_Y } from '../../src/ui/tavernWindow.js';
@@ -140,7 +140,8 @@ test('LIVED1: the vampire\'s DAY is the world\'s sky and their THIRST is their o
   const curse = createVampirismCurse(e, 0, { now: own - D - 60 });   // fed a day and an hour ago, on their clock
   t.clock += 1;
   ticker.tick(1 / 60);
-  assert.equal(curse.statMods.strength, VAMPIRE_STAT_MOD, 'the sky is the world\'s: night, +20');
+  assert.ok(curse.statMods.strength > 0, 'the sky is the world\'s: night, raised');
+  assert.equal(curse.statMods.strength, vampireStatAmount(e, 'strength'));
   assert.equal(curse.satiated, false, 'the thirst is the character\'s: more than a day since they fed, by their own clock');
   assert.ok(worldMinutes() - (own - D - 60) <= D, 'where the world\'s clock alone would have called them fed');
 });

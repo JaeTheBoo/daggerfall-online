@@ -21,7 +21,7 @@ import { GS_REC_PATH } from '../../src/net/realm/charHome.js';
 import { sealGsRec, GS_REC_SIG_HEADER } from '../../src/net/gsRecLaw.js';
 import { importGsPassKey } from '../../src/net/gsPass.js';
 import { LYCANTHROPE_SKILLS, LYCANTHROPE_SKILL_MOD, LYCANTHROPE_STATS, LYCANTHROPE_STAT_MOD } from '../../src/systems/lycanthropy.js';
-import { VAMPIRE_SKILLS, VAMPIRE_SKILL_MOD, VAMPIRE_STATS, VAMPIRE_STAT_MOD } from '../../src/systems/vampirism.js';
+import { VAMPIRE_SKILLS, VAMPIRE_SKILL_MOD, VAMPIRE_STATS, vampireStatAmount } from '../../src/systems/vampirism.js';
 import { liveLycanthropy } from '../../src/systems/lycanthropy.js';
 import { liveVampirism } from '../../src/systems/racialLive.js';
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
@@ -79,25 +79,29 @@ function blankSheet() {
 
 const NONE = new Set();
 /**
- * A curse entry's own table: the skills and attributes it may raise, and by how much at most either way. A
- * werewolf's stand in beast form alone, and an Anthotis vampire's take Intelligence too.
+ * A curse entry's own table: the skills and attributes it may raise, and by how much at most either way (a number, or
+ * a stat's own amount). A werewolf's stand in beast form alone, and an Anthotis vampire's take Intelligence too. A
+ * vampire's amount is its share of the sheet's own stat (vampirism.js vampireStatAmount).
+ * @param {any} a @param {any} entity
  */
-function curseTable(/** @type {any} */ a) {
+function curseTable(a, entity) {
   if (a.racial === 'lycanthropy') {
     const beast = a.isTransformed === true;
     return { skills: beast ? new Set(LYCANTHROPE_SKILLS) : NONE, skill: LYCANTHROPE_SKILL_MOD, stats: beast ? new Set(LYCANTHROPE_STATS) : NONE, stat: LYCANTHROPE_STAT_MOD };
   }
   if (a.racial !== 'vampirism') return { skills: NONE, skill: 0, stats: NONE, stat: 0 };
   const stats = a.clan === VAMPIRE_CLANS.Anthotis ? [...VAMPIRE_STATS, 'intelligence'] : VAMPIRE_STATS;
-  return { skills: new Set(VAMPIRE_SKILLS), skill: VAMPIRE_SKILL_MOD, stats: new Set(stats), stat: VAMPIRE_STAT_MOD };
+  return { skills: new Set(VAMPIRE_SKILLS), skill: VAMPIRE_SKILL_MOD, stats: new Set(stats), stat: (/** @type {string} */ k) => vampireStatAmount(entity, k) };
 }
 
-/** A map of mods held to `keys`, each within `most` either way. */
-function clipMods(/** @type {any} */ mods, /** @type {Set<any>} */ keys, /** @type {number} */ most) {
+/** A map of mods held to `keys`, each within `most` (a number, or a key's own) either way. */
+function clipMods(/** @type {any} */ mods, /** @type {Set<any>} */ keys, /** @type {number | ((k: string) => number)} */ most) {
   /** @type {Record<string, number>} */
   const out = {};
   for (const [k, v] of Object.entries(mods && typeof mods === 'object' ? mods : {})) {
-    if (keys.has(k) || keys.has(Number(k))) out[k] = Math.max(-most, Math.min(most, Number(v) || 0));
+    if (!keys.has(k) && !keys.has(Number(k))) continue;
+    const m = typeof most === 'function' ? most(k) : most;
+    out[k] = Math.max(-m, Math.min(m, Number(v) || 0)) || 0;
   }
   return out;
 }
@@ -109,9 +113,12 @@ function clipMods(/** @type {any} */ mods, /** @type {Set<any>} */ keys, /** @ty
 export function clipCurses(/** @type {any} */ entity) {
   for (const a of entity.activeEffects ?? []) {
     if (a?.kind !== 'racialOverride') continue;
-    const t = curseTable(a);
+    const t = curseTable(a, entity);
     a.skillMods = clipMods(a.skillMods, t.skills, t.skill);
     a.statMods = clipMods(a.statMods, t.stats, t.stat);
+    // a vampire's night lifts the cap by what it raised (vampirism.js); no other curse lifts one
+    if (a.racial === 'vampirism') a.statMaxMods = Object.fromEntries(Object.entries(a.statMods).filter(([, v]) => v > 0));
+    else delete a.statMaxMods;
   }
 }
 

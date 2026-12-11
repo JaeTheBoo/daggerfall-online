@@ -21,7 +21,7 @@ import { setSyntheticTimeIncrease, resetSyntheticTimeIncrease } from '../../src/
 import { parseCareerData, REGENERATION_FLAGS, SPECIAL_ABILITY_BITS } from '../../src/systems/specialAdvantages.js';
 import { defineLiveMaxMagicka, spellPoints, spellPointMultiplier } from '../../src/systems/chargen.js';
 import { runMagicRoundsFor } from '../../src/systems/worldTick.js';
-import { createVampirismCurse } from '../../src/systems/vampirism.js';
+import { createVampirismCurse, vampireStatAmount } from '../../src/systems/vampirism.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 import { CLASSIC_GAME_START_TIME, dateFromClassicMinutes, isDayFromMinutes } from '../../src/systems/gameDate.js';
 
@@ -278,7 +278,7 @@ test('V2c: THE POISON PIN - unable magery survives repeated rounds on the LIVE a
 
 // ── 7. THE ROUND (worldTick's order) + the vampire integration ────
 
-test('V2c: the vampire\'s noon runs through runMagicRoundsFor, after the enchant fold - one burn, and the day\'s -20', () => {
+test('V2c: the vampire\'s noon runs through runMagicRoundsFor, after the enchant fold - one burn, and the day\'s loss', () => {
   const p = P();
   createVampirismCurse(p, VAMPIRE_CLANS.Lyrezi, { now: noon4 });
   assert.equal(p.racialOverride.sunDamage, true, 'V2b minted the flag');
@@ -286,7 +286,8 @@ test('V2c: the vampire\'s noon runs through runMagicRoundsFor, after the enchant
   // a 4-minute noon window crosses exactly one %4 boundary
   runMagicRoundsFor(p, noon4, noon4 + 4, { sinks: { hurt: (n) => { p.health -= n; } } });
   assert.equal(before - p.health, sunBurnAmount(p), 'the sun burns once');
-  assert.equal(p.racialOverride.statMods.strength, -20, '...and the stats stand 20 down');
+  assert.equal(p.racialOverride.statMods.strength, -vampireStatAmount(p, 'strength'), '...and the stats stand a quarter down');
+  assert.ok(p.racialOverride.statMods.strength < 0);
   const src = read('src/systems/worldTick.js');
   const body = src.slice(src.indexOf('export function runMagicRoundsFor'));
   assert.ok(body.indexOf('enchantmentMagicRound(') < body.indexOf('passiveSpecialsMagicRound('),

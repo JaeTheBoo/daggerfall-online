@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createVampirismCurse, VAMPIRE_STATS, VAMPIRE_STAT_MOD, VAMPIRE_SKILL_MOD } from '../../src/systems/vampirism.js';
+import { createVampirismCurse, VAMPIRE_STATS, VAMPIRE_STAT_SHARE, VAMPIRE_SKILL_MOD } from '../../src/systems/vampirism.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 import { setPassiveSpecialsHost, playerInSunlight } from '../../src/systems/passiveSpecials.js';
 import { setWorldMinutes, worldMinutes, resetMagicRoundMarker } from '../../src/systems/worldTick.js';
@@ -35,8 +35,10 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const DAY = 400;   // a classic day number, far from the start
 const at = (hour, minute = 0) => DAY * MINUTES_PER_DAY + hour * 60 + minute;
 const STATS = { strength: 60, intelligence: 50, willpower: 50, agility: 60, endurance: 60, personality: 50, speed: 60, luck: 50 };
-/** The seven stats ApplyVampireAdvantages sets (VampirismEffect.cs:353-359), each at `mod`. */
-const seven = (mod) => Object.fromEntries(VAMPIRE_STATS.map((s) => [s, mod]));
+/** A stat's share, as the curse moves it. */
+const shareOf = (s) => Math.round(STATS[s] * VAMPIRE_STAT_SHARE);
+/** The seven stats ApplyVampireAdvantages sets (VampirismEffect.cs:353-359), each its share up (`sign` 1) or down (-1). */
+const seven = (sign) => Object.fromEntries(VAMPIRE_STATS.map((s) => [s, sign * shareOf(s)]));
 const statsOf = (v) => Object.fromEntries(VAMPIRE_STATS.map((s) => [s, v.racialOverride.statMods[s]]));
 
 /** Quiet while the stand-in world warns of the ARENA2 it has not got. */
@@ -141,27 +143,27 @@ test('FB1001b: the vampire\'s day is the SUN\'s - IsPlayerInSunlight\'s three te
   const prev = setPassiveSpecialsHost({ isInside: () => where.inside, inPrison: () => where.prison });
   try {
     const v = await vampire();
-    assert.deepEqual(liveMinute(v, at(12)), seven(-VAMPIRE_STAT_MOD), 'the street at noon: VAMP-DAY\'s -20 stands, in the sun');
-    assert.equal(liveStat(v, 'strength'), 40);
+    assert.deepEqual(liveMinute(v, at(12)), seven(-1), 'the street at noon: VAMP-DAY\'s loss stands, in the sun');
+    assert.equal(liveStat(v, 'strength'), 45);
     where.inside = true;   // PlayerEnterExit.IsPlayerInside - a building or a dungeon
     assert.equal(playerInSunlight(at(12)), false, 'no sun under a roof');
-    assert.deepEqual(liveMinute(v, at(12)), seven(VAMPIRE_STAT_MOD), 'under a roof at noon: DFU\'s +20');
-    assert.equal(liveStat(v, 'strength'), 80, 'buffed, as DFU has him at every hour');
-    assert.deepEqual(liveMinute(v, at(16, 30)), seven(VAMPIRE_STAT_MOD), 'all afternoon');
+    assert.deepEqual(liveMinute(v, at(12)), seven(1), 'under a roof at noon: DFU\'s gain');
+    assert.equal(liveStat(v, 'strength'), 75, 'buffed, as DFU has him at every hour');
+    assert.deepEqual(liveMinute(v, at(16, 30)), seven(1), 'all afternoon');
     where.inside = false; where.prison = true;   // PlayerEntity.InPrison
-    assert.deepEqual(liveMinute(v, at(12)), seven(VAMPIRE_STAT_MOD), 'in a cell at noon');
+    assert.deepEqual(liveMinute(v, at(12)), seven(1), 'in a cell at noon');
     where.prison = false;
-    assert.deepEqual(liveMinute(v, at(22)), seven(VAMPIRE_STAT_MOD), 'the street by night');
-    assert.deepEqual(liveMinute(v, at(7)), seven(-VAMPIRE_STAT_MOD), 'the street the next morning: the sun\'s again');
+    assert.deepEqual(liveMinute(v, at(22)), seven(1), 'the street by night');
+    assert.deepEqual(liveMinute(v, at(7)), seven(-1), 'the street the next morning: the sun\'s again');
     for (const k of Object.keys(v.racialOverride.skillMods)) assert.equal(v.racialOverride.skillMods[k], VAMPIRE_SKILL_MOD, 'the skills are the curse\'s, sun or none');
     // an Anthotis mind is one of the curse's stats too (VampirismEffect.cs:371-372)
     const a = await vampire(VAMPIRE_CLANS.Anthotis);
     where.inside = true;
     liveMinute(a, at(12));
-    assert.equal(a.racialOverride.statMods.intelligence, VAMPIRE_STAT_MOD, 'an Anthotis indoors at noon: the mind\'s +20');
+    assert.equal(a.racialOverride.statMods.intelligence, shareOf('intelligence'), 'an Anthotis indoors at noon: the mind\'s gain');
     where.inside = false;
     liveMinute(a, at(12));
-    assert.equal(a.racialOverride.statMods.intelligence, -VAMPIRE_STAT_MOD, 'and dimmed with the rest in the sun');
+    assert.equal(a.racialOverride.statMods.intelligence, -shareOf('intelligence'), 'and dimmed with the rest in the sun');
   } finally { setPassiveSpecialsHost(prev); }
 });
 
@@ -172,18 +174,18 @@ test('FB1001b: a BUILDING - the mode machine world.js\'s street and exterior.js 
     const { entry, saved, pipeline } = tavern();
     const modes = await buildModes({ doorTargets: () => [entry], pipeline });
     assert.equal(modes.mode, 'exterior');
-    assert.deepEqual(liveMinute(v, at(12)), seven(-VAMPIRE_STAT_MOD), 'the street at noon (the mode machine\'s own answer)');
+    assert.deepEqual(liveMinute(v, at(12)), seven(-1), 'the street at noon (the mode machine\'s own answer)');
     assert.equal(await quietly(() => modes.restoreInterior(saved, [0, 0, 0])), true, 'the tavern stands and the player is in it');
     assert.equal(modes.mode, 'interior');
     assert.equal(modes.interiorBuilding?.buildingType, BUILDING_TYPES.Tavern);
-    assert.deepEqual(liveMinute(v, at(12)), seven(VAMPIRE_STAT_MOD), 'in the tavern at noon: DFU\'s +20 - the code before read -20 here');
-    assert.equal(liveStat(v, 'strength'), 80);
-    assert.deepEqual(liveMinute(v, at(23)), seven(VAMPIRE_STAT_MOD), 'and by night, as ever');
+    assert.deepEqual(liveMinute(v, at(12)), seven(1), 'in the tavern at noon: DFU\'s gain - the code before read loss here');
+    assert.equal(liveStat(v, 'strength'), 75);
+    assert.deepEqual(liveMinute(v, at(23)), seven(1), 'and by night, as ever');
     await quietly(() => modes.forceExitToExterior({ cacheScene: false }));
     assert.equal(modes.mode, 'exterior', 'out through the mode machine\'s own exit');
-    assert.deepEqual(liveMinute(v, at(12)), seven(-VAMPIRE_STAT_MOD), 'back in the street at noon: the sun\'s -20');
+    assert.deepEqual(liveMinute(v, at(12)), seven(-1), 'back in the street at noon: the sun\'s loss');
     playerEntity.inPrison = true;   // worldModes' inPrison member reads the same singleton
-    assert.deepEqual(liveMinute(v, at(12)), seven(VAMPIRE_STAT_MOD), 'a cell: no sun reaches it');
+    assert.deepEqual(liveMinute(v, at(12)), seven(1), 'a cell: no sun reaches it');
   } finally { playerEntity.inPrison = false; setPassiveSpecialsHost(prev); }
 });
 
@@ -193,26 +195,26 @@ test('FB1001b: a DUNGEON - dungeonContext\'s own registration (a town\'s crypt o
     const v = await vampire();
     const modes = await buildModes();   // the town page's mode machine, standing in its street
     assert.equal(modes.mode, 'exterior');
-    assert.deepEqual(liveMinute(v, at(12)), seven(-VAMPIRE_STAT_MOD), 'the street at noon');
+    assert.deepEqual(liveMinute(v, at(12)), seven(-1), 'the street at noon');
     // buildDungeonContext's own statement, as worldModes' dungeon branch and the ?dungeon scene run it
     const head = 'const _prevPassiveHost = setPassiveSpecialsHost({';
     assert.ok(DC.indexOf('export async function buildDungeonContext(') < DC.indexOf(head), 'the registration is the context build\'s');
     const street = mount({ setPassiveSpecialsHost, worldMinutes, _activity: { swimming: false } }, cut(DC, head, '});'), '_prevPassiveHost');
     assert.ok(street && typeof street.isInside === 'function', 'it displaced the mode machine\'s registration and kept it');
-    assert.deepEqual(liveMinute(v, at(12)), seven(VAMPIRE_STAT_MOD), 'in the crypt at noon: DFU\'s +20 - the code before read -20 here');
-    assert.equal(liveStat(v, 'agility'), 80);
-    assert.deepEqual(liveMinute(v, at(3)), seven(VAMPIRE_STAT_MOD), 'and by night');
+    assert.deepEqual(liveMinute(v, at(12)), seven(1), 'in the crypt at noon: DFU\'s gain - the code before read loss here');
+    assert.equal(liveStat(v, 'agility'), 75);
+    assert.deepEqual(liveMinute(v, at(3)), seven(1), 'and by night');
     // destroy()'s hand-back, the statement in src/
     mount({ setPassiveSpecialsHost, _prevPassiveHost: street }, cut(DC, 'setPassiveSpecialsHost(_prevPassiveHost)', ';'), 'true');
-    assert.deepEqual(liveMinute(v, at(12)), seven(-VAMPIRE_STAT_MOD), 'out of the crypt at noon: the street\'s sun again');
+    assert.deepEqual(liveMinute(v, at(12)), seven(-1), 'out of the crypt at noon: the street\'s sun again');
   } finally { setPassiveSpecialsHost(prev); }
 });
 
 test('FB1001b: ONE sun - the curse\'s -20 asks passiveSpecials.js playerInSunlight (PlayerEnterExit.IsPlayerInSunlight\'s one port) and keeps no hour of its own; THE FOUR HOSTS answer it', () => {
   const src = read('src/systems/vampirism.js');
   assert.match(src, /^import \{ playerInSunlight, careerSunAverse \} from '\.\/passiveSpecials\.js';/m, 'the seam\'s reader, imported');   // PIN MOVED (HOOD-CAREER): beside the career's hooded rung
-  const law = src.slice(src.indexOf('export const vampireStatMod'), src.indexOf('\n', src.indexOf('export const vampireStatMod')));
-  assert.equal(law, 'export const vampireStatMod = (clockMinutes, sunAverse = true) => (playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD);',
+  const law = src.slice(src.indexOf('export const vampireStatSign'), src.indexOf('\n', src.indexOf('export const vampireStatSign')));
+  assert.equal(law, 'export const vampireStatSign = (clockMinutes, sunAverse = true) => (playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : 1);',
     'the day\'s -20 is the sun\'s, the +20 DFU\'s everywhere else - never the hour alone');
   // world.js's street and exterior.js are served by the mode machine each builds; it and the dungeon context register
   for (const host of ['src/scenes/world.js', 'src/scenes/exterior.js']) assert.match(read(host), /createWorldModes\(\{/, `${host} builds the mode machine`);

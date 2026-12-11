@@ -192,10 +192,13 @@ test('DISC10-D V1: a two-day catch-up that ARRIVES AT NIGHT burns the sun-damage
     assert.ok(Math.abs(sun.noon.hurt - burns * per) <= per, `noon arrival: ${sun.noon.hurt} ~ ${burns * per}`);
     // the vampire burns as the career does, and its stats read the arrival's hour
     const vampireBody = () => Object.assign(vampire(VAMPIRE_CLANS.Lyrezi, t0), { maxHealth: 1e4 });
-    const v = run(vampireBody());
+    const body = vampireBody();
+    const v = run(body);
     assert.equal(v.night.hurt, 0, 'no sun reaches a vampire who arrives in the dark');
     assert.ok(Math.abs(v.noon.hurt - burns * per) <= per, `the vampire's noon arrival: ${v.noon.hurt} ~ ${burns * per}`);
-    assert.deepEqual([v.night.mod, v.noon.mod], [20, -20], 'a night arrival wakes strong, a noon arrival weak');
+    const share = vampirism.vampireStatAmount(body, 'strength');
+    assert.ok(share > 0);
+    assert.deepEqual([v.night.mod, v.noon.mod], [share, -share], 'a night arrival wakes strong, a noon arrival weak');
     // a fast travel's rounds pass in no real time: its window burns nothing, whatever sky it lands under
     assert.deepEqual([run(sunCareer(), true).noon.hurt, run(vampireBody(), true).noon.hurt], [0, 0],
       'a trip that lands at noon burns neither');

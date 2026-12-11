@@ -71,5 +71,34 @@
       "test/systems/disc10_vampire.test.js",
       "test/systems/passivespecials.test.js"
     ]
+  },
+  {
+    "name": "VAMPSHARE-the-server-clips-to-a-flat-number",
+    "file": "game-server/src/character.js",
+    "old": "stat: (/** @type {string} */ k) => vampireStatAmount(entity, k) };",
+    "new": "stat: 500 };",
+    "tests": [
+      "test/server/gameserver_tongue.test.js",
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "VAMPSHARE-the-server-keeps-a-forged-ceiling",
+    "file": "game-server/src/character.js",
+    "old": "    if (a.racial === 'vampirism') a.statMaxMods = Object.fromEntries(Object.entries(a.statMods).filter(([, v]) => v > 0));\n    else delete a.statMaxMods;\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_tongue.test.js",
+      "test/server/gameserver_buffs.test.js"
+    ]
+  },
+  {
+    "name": "VAMPSHARE-told-off-strips-the-curse-ceiling",
+    "file": "game-server/src/seatBuffs.js",
+    "old": "    if (entry.statMaxMods && a.kind !== 'racialOverride') {",
+    "new": "    if (entry.statMaxMods) {",
+    "tests": [
+      "test/server/gameserver_buffs.test.js"
+    ]
   }
 ]

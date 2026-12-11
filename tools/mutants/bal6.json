@@ -209,8 +209,8 @@
   {
     "name": "BAL6-the-hood-the-nights",
     "file": "src/systems/vampirism.js",
-    "old": "(sunAverse ? -VAMPIRE_STAT_MOD : 0)",
-    "new": "(sunAverse ? -VAMPIRE_STAT_MOD : VAMPIRE_STAT_MOD)",
+    "old": "(sunAverse ? -1 : 0)",
+    "new": "(sunAverse ? -1 : 1)",
     "tests": [
       "test/systems/bal6_curses.test.js"
     ]
@@ -218,8 +218,8 @@
   {
     "name": "BAL6-the-hood-shields-nothing",
     "file": "src/systems/vampirism.js",
-    "old": "(sunAverse ? -VAMPIRE_STAT_MOD : 0)",
-    "new": "(-VAMPIRE_STAT_MOD)",
+    "old": "(sunAverse ? -1 : 0)",
+    "new": "(-1)",
     "tests": [
       "test/systems/bal6_curses.test.js"
     ]
@@ -227,8 +227,8 @@
   {
     "name": "BAL6-a-roof-the-hoods",
     "file": "src/systems/vampirism.js",
-    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD)",
-    "new": "(playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : (sunAverse ? VAMPIRE_STAT_MOD : 0))",
+    "old": "(playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : 1)",
+    "new": "(playerInSunlight(clockMinutes) ? (sunAverse ? -1 : 0) : (sunAverse ? 1 : 0))",
     "tests": [
       "test/systems/bal6_curses.test.js"
     ]

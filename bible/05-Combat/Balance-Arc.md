@@ -43,9 +43,11 @@ multiplier on every foe's health. Each law below removes a measured cause or ext
 - The beast's claws meet no metal gate, as DFU's bare hand (the owner reverted the silver claws).
 - Worn plate gauntlets add their metal's damage modifier to a beast's claw hit, never below the bare claws, with no
   to-hit or gate (`clawMetalDamage`, `src/combat/clawMetal.js`) (the owner).
-- A vampire is -20 bare in the street's sun, 0 hooded there, and DFU's +20 out of the sun, hood or not
-  (`vampireStatMod`, `src/systems/vampirism.js`) (Mac). In the sun it also burns as Damage from Sunlight does,
-  half under a hood (`src/systems/passiveSpecials.js`) (the owner).
+- A vampire's stats move by a quarter of each of its own: down bare in the street's sun, not at all hooded there, and
+  up out of the sun, hood or not (`vampireStatSign`, `src/systems/vampirism.js`) (Mac). The quarter replaces DFU's
+  flat 20, which the 100 cap mostly ate at high stats while the day took all of it. The night's gain lifts the cap
+  by as much (`vampireStatAmount`) (the owner). In the sun it also burns as Damage from Sunlight does, half under a
+  hood (`src/systems/passiveSpecials.js`) (the owner).
 - A spell notes its foe, so a school past 100 learns by the foe it fights; online, Destruction's climb past 100 lands
   its damage-health effects harder (`src/systems/spell/spellPower.js`) (the owner: Destruction needs a buff).
 - A player's bare-handed blow reads the port's blow modifiers (`weaponBlowMods`, `src/systems/entityMods.js`) as a
