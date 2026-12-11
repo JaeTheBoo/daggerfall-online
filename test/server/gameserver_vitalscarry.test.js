@@ -331,7 +331,7 @@ test('vitals carry: through two real room workers, a hurt count goes on, a death
   let mints = 0;
   /** A page's socket into `room`: welcomed, standing, and its count reported by `say(h)`. */
   const seatIn = async (room) => {
-    const tok = await mintToken({ s: ACCOUNT, n: 'Vita', k: 'linked', rc: 1, ci: CI, cl: 10, wa: ARMS }, kp.privateKey, { subtle: globalThis.crypto.subtle, nowS: Math.floor(Date.now() / 1000) - mints++ });
+    const tok = await mintToken({ s: ACCOUNT, n: 'Vita', k: 'linked', ad: 'gs', rc: 1, ci: CI, cl: 10, wa: ARMS }, kp.privateKey, { subtle: globalThis.crypto.subtle, nowS: Math.floor(Date.now() / 1000) - mints++ });
     const ws = new WebSocket(`ws://localhost:${gs.port}/play`);
     const frames = [];
     await new Promise((resolve, reject) => {

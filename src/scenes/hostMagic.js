@@ -53,6 +53,7 @@ import { tellSpellLanded } from '../systems/spell/spellPower.js';   // SCHOOLS3:
 import '../systems/arcanePowers.js';   // AUDIT SCHOOLS L2 F8: what the paths DO, registered with THE ONE CAST ENGINE every page builds - the standalone dungeon page (scenes/dungeon.js) had their price and potency and none of their powers
 import '../systems/firmamentPowers.js';   // FIRM1: what the Firmament DOES, registered with the one cast engine every page builds, as the paths' are
 import { applySpell, spellReflectedText, hasActiveEffect, isSoulTrapEffect, spellSways } from '../systems/effects.js';   // WBX7: a soul trap meets the court's boss too
+import { shieldRuleFor } from '../systems/spell/shieldRule.js';   // a Shield given to a mate takes its caster's share of each hit
 import { spellToFoeOwner } from '../systems/enchantments.js';   // RPT1026-FIGHTS (TRAP-TO-OWNER): the session's door to a foe another player runs
 import { localizedText } from '../systems/textManager.js';   // L10N3d: DFU's Internal_Strings, read in the player's language
 import { potionBundle } from '../systems/potions.js';   // U44: DrinkPotion's bundle
@@ -406,7 +407,7 @@ export function createPlayerMagic({
   function giveToCompanion(mark, sp, { quiet = false } = {}) {
     const rec = mark?.rec;
     if (!rec || rec.dead || rec._knockedOut || !rec.entity) return false;
-    const gift = allyCastSpell({ name: sp?.name, element: sp?.element, effects: sp?.effects, icon: sp?.icon }, { companion: true });
+    const gift = allyCastSpell({ name: sp?.name, element: sp?.element, effects: sp?.effects, icon: sp?.icon, shieldRule: shieldRuleFor(playerEntity) }, { companion: true });   // a Shield I give him takes my share of each hit
     if (!gift) return false;
     applySpellToFoe(gift, castingLevel(playerEntity), rec, null, { allyCast: true }, foeSinks(rec, false));
     if (!quiet) sayGift(allyCastCasterLine(sp.name, mark.name));   // GIFT-QUIET
@@ -524,7 +525,7 @@ export function createPlayerMagic({
    *  mate's own client applies it (ALLY-CAST's receiver). */
   function giveToAlly(mark, sp, { quiet = false, cast = null, tell = true } = {}) {
     let sent = false;
-    try { sent = !!castAtAlly?.(mark.id, allyCastFrame(sp, castingLevel(playerEntity), mark.id)); } catch { sent = false; }
+    try { sent = !!castAtAlly?.(mark.id, allyCastFrame(sp, castingLevel(playerEntity), mark.id, shieldRuleFor(playerEntity))); } catch { sent = false; }
     if (sent && tell) servedCasts()?.gift?.(cast, [mark.id]);   // a game server counting the mate's health hears of the gift
     if (sent && !quiet) sayGift(allyCastCasterLine(shownSpellName(sp), mark.name));   // GIFT-QUIET; L10N3e: composed here, so as shown; the frame above carries the canonical name
     return sent;
@@ -1224,7 +1225,7 @@ export function createPlayerMagic({
     }
     const allyReach = sp.pvpReach ?? allyReachFor(sp.rangeType);   // PVP-KIT: the PvP bar's gift reaches 15 m (systems/wild/pvpKit.js)
     const ally = !readiedFree && allyReach !== null && allyCastable(sp) ? allyInReach(eye, dir, allyReach) : null;
-    if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id))) {
+    if (ally && castAtAlly?.(ally.id, allyCastFrame(sp, castingLevel(playerEntity), ally.id, shieldRuleFor(playerEntity)))) {
       servedCasts()?.ally?.(sp, eye, dir, ally.id);   // a game server counting the mate's health hears of the gift
       lastCastCost = cost;
       tallyCastSkills(sp);

@@ -30134,9 +30134,34 @@
   "tr": "535caa9d855f",
   "by": "claude-in-session"
  },
- "net.restart.soon": {
-  "en": "49fe0010b183",
-  "tr": "ed1af4a64d32",
+ "net.restart.doneBoth": {
+  "en": "5779fef01eed",
+  "tr": "fdfc32f549f0",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneRelay": {
+  "en": "7929fdccf530",
+  "tr": "340192e69bec",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneServer": {
+  "en": "5a272abb1254",
+  "tr": "bcf2536ffa2a",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonBoth": {
+  "en": "5d30cd1af308",
+  "tr": "8b289613bdf0",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonRelay": {
+  "en": "690b6c6765b3",
+  "tr": "bd104a28c226",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonServer": {
+  "en": "8e757a7c3e3e",
+  "tr": "7667260650c0",
   "by": "claude-in-session"
  },
  "net.safety.actBan": {
@@ -39644,6 +39669,11 @@
   "tr": "5316b064c96c",
   "by": "claude-in-session"
  },
+ "realm.stock.away": {
+  "en": "1a31b5a06f74",
+  "tr": "e4b4aa438fae",
+  "by": "claude-in-session"
+ },
  "realm.stranded": {
   "en": "0c41402dad0b",
   "tr": "cc6458581541",
@@ -46462,6 +46492,21 @@
  "status.health.unwell": {
   "en": "a640de0c2ebd",
   "tr": "727b628d048e",
+  "by": "claude-in-session"
+ },
+ "status.shield.capped": {
+  "en": "93adf69a193b",
+  "tr": "31f0e7311af8",
+  "by": "claude-in-session"
+ },
+ "status.shield.share": {
+  "en": "df0d358867a1",
+  "tr": "0f202058c382",
+  "by": "claude-in-session"
+ },
+ "status.shield.whole": {
+  "en": "140723a86e6d",
+  "tr": "e69036477c01",
   "by": "claude-in-session"
  },
  "stolen.card": {

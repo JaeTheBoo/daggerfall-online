@@ -106,6 +106,9 @@ export const DOOR_VERB_FLAGS = new Set([
  *  GetComponent as `kind === 'door'` alone, which admits the special
  *  door the C# lookup can never return. */
 export const isActionDoorObject = (o) => !!o && o.kind === 'door' && !o.special;
+/** Whether a layout marker carries an action that runs: records 15 and 16 are enemy markers, which DFU sets inactive,
+ *  so Receive never reaches theirs. */
+export const markerActs = (m) => !!m?.action && m.record !== 15 && m.record !== 16;
 /** How far down a chain IsPlaying looks before it answers no (DaggerfallAction.IsPlaying's recursion, bounded here so
  *  a looped chain cannot overflow the stack). AUDIT DELVE A4: one home - the echo's chain walk reads it
  *  (systems/dungeon/dungeonEcho.js ECHO_CHAIN_MAX). */
@@ -996,6 +999,24 @@ constructor(collider, { damagePlayer = null, drainMagicka = null, castSpell = nu
     };
     this._register(ns, positionKey, o);
     return o;
+  }
+
+  /**
+   * An acting flat or editor marker, registered by its flag as RDBLayout.AddActionFlatHelper gives each the same
+   * DaggerfallAction a model gets: an effect, a moving flat, or a relay for every other flag. The page and the game
+   * server both register flats here, so a torch that works a lever has one key and one kind on either.
+   * @param {number|string} ns @param {number} positionKey @param {any} action - the flat's layout action
+   * @param {number[]} origin - its centre in the level's frame @param {any} [aabb] - its box, where its size is known
+   * @param {{ relayTarget?: boolean }} [opts] - false keeps a relay out of the ray (a person's own Dialogue)
+   */
+  addFlat(ns, positionKey, action, origin, aabb = null, { relayTarget = true } = {}) {
+    if (EFFECT_ACTION_FLAGS.has(action.actionFlag)) {
+      const o = this.addEffect(ns, positionKey, action, origin);
+      if (aabb) o.aabb = aabb;
+      return o;
+    }
+    if (MOVE_ACTION_FLAGS.has(action.actionFlag)) return this.addMoveFlat(ns, positionKey, action, origin, aabb);
+    return this.addRelay(ns, positionKey, action, relayTarget ? aabb : null, origin);
   }
 
   /** The moveFlat half of _applyMatrix: the live translation off the

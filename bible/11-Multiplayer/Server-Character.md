@@ -730,10 +730,11 @@ before a save fill twice.
 may mend is the ring's, to whole. The tick runs through rests, so it is not paced.
 
 **The Wagon Yard's mend** (`src/systems/wagon/wagonMendAct.js`, `wagonMend`). Where the home holds the purse (claims
-`on` or `log`), the yard's wright is a money act asked in a town. `u` names a wagon in the held pack that is short of
-whole, and `g` is the price. The judge refuses a price under the wright's own for that wagon at the yard (`mendPrice`),
-which reads the wagon alone. It takes the price from the held gold, and the home writes the wagon in `rp` at its whole,
-as a counter's repair. The page mends the wagon as the act's half (`src/systems/wagon/yardMend.js`).
+`on` or `log`), the yard's wright is a money act with a `street` seat: a yard stands in a town's street, which the
+world seats in the road's cell. A dungeon is refused. `u` names a wagon in the held pack that is short of whole, and
+`g` is the price. The judge refuses a price under the wright's own for that wagon at the yard (`mendPrice`), which
+reads the wagon alone. It takes the price from the held gold, and the home writes the wagon in `rp` at its whole, as a
+counter's repair. The page mends the wagon as the act's half (`src/systems/wagon/yardMend.js`).
 
 **The page** (`src/systems/serviceAsk.js`, `src/scenes/summonAsk.js`). Online the summoning, donation and tavern
 windows ask the act and pay nothing themselves. The window says "Asking the realm..." and then the realm's answer.
@@ -1538,6 +1539,15 @@ page's index stands within its kind's most. A guild's shelf asks no membership y
 | `camp` | a World of Daggerfall camp's pile, taken | each character's own | the day |
 | `rite` | the casket of a broken rite, taken | each character's own, wherever it stands | its breach |
 
+**When a list does not come.** A shelf opened before its list came is handed empty and fills when the list comes.
+The page asks again every `STOCK_AGAIN_MS` while the home refuses, or answers null for a list the stock could not
+roll, `STOCK_TRIES` times at most (`src/systems/stockLists.js`). When the asks end on a list the game holds, the
+console says why and the player reads one line a building (`realm.stock.away`). The next open asks again. The home
+logs a roll the stock did not answer, with why (`server/src/homeStock.js` `askStockWhy`), one line a minute at most
+for a character. The game server logs a list that stands nowhere, with the page's type and the files' (`ft`). It
+also logs a roll that failed on its thread and an ask turned away for its shape. A list that stands nowhere is kept
+empty all day, so its line comes once.
+
 **A scene's own container.** A treasure pile, a camp's pile and a rite's casket are rolled by the chain the page
 rolls them with (`src/systems/loot/pileRolls.js`, `riteChest.js`), at the stock's Luck. A treasure pile stands only
 at a marker the building's files hold, in a tavern or a hall of the Thieves Guild or the Dark Brotherhood. A camp
@@ -1593,11 +1603,12 @@ the page paid past it. The roll also names the region and a guild's hall (`rg`, 
 holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).
 
 **A restart told.** Before a deploy restarts anything it asks the relay's door `/v1/restart` with the seconds until
-the restart, under the vault's key, which only the box holds (`server/src/restartNotice.js`). The door hands the word
-to the hub's bus, which sends every named socket `{ t: 'restart', s }` and a line in the chat, through the shards as
-any line goes. The page's link hands the frame on (`src/net/restartSoon.js`), and the checkpoint clock asks one
-checkpoint at once and tells the player (`onlineCheckpointClock.js`). The deploy waits those seconds when anyone is
-on. A caller with no key, or with seconds out of the law's range, tells nobody.
+the restart and what restarts, under the vault's key, which only the box holds (`server/src/restartNotice.js`). The
+door hands the word to the hub's bus, which sends every named socket `{ t: 'restart', s, w }`, through the shards as
+any line goes. The page's link says the line in the chat (`src/net/restartSoon.js`), and the checkpoint clock asks one
+checkpoint at once (`onlineCheckpointClock.js`). The deploy waits those seconds when anyone is on, and tells the door
+once the restart is done (`Server-Update-Notice.md`). A caller with no key, or with a word out of the law, tells
+nobody.
 
 **Sheet music.** A foe the character struck down may drop a sheet (`src/systems/musicBox.js`). The home rolls it on
 each kill the game server tells it, at the game's own chance on its own dice, and picks the tune off the music box

@@ -704,7 +704,7 @@
   {
     "name": "GSVIT-shield-unbounded",
     "file": "game-server/src/seatGuards.js",
-    "old": "      if (code === GS_DOOR_STEP.shield) a = Math.min(n, x, blow.at <= G.shieldUntil ? G.shield : 0);",
+    "old": "      if (code === GS_DOOR_STEP.shield) a = shieldKept(G, x, n, blow);",
     "new": "      if (code === GS_DOOR_STEP.shield) a = Math.min(n, x);",
     "tests": [
       "test/server/gameserver_guards.test.js"
@@ -722,7 +722,7 @@
   {
     "name": "GSVIT-shield-cast-unseen",
     "file": "game-server/src/seatVitals.js",
-    "old": "      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs);",
+    "old": "      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));",
     "new": "      if (isShieldEffect(e)) continue;",
     "tests": [
       "test/server/gameserver_guards.test.js"

@@ -273,7 +273,7 @@ async function runOnce({ workers, rooms, bots, seconds, rampPerS, clientCount, a
   await server.listening;
   const nowS = Math.floor(Date.now() / 1000);
   const seats = await Promise.all(Array.from({ length: bots }, async (_, i) => ({
-    tok: await mintToken({ s: `bench${String(i).padStart(5, '0')}`, n: `Bench ${i}`, k: 'linked' }, keys.privateKey, { subtle, nowS }),
+    tok: await mintToken({ s: `bench${String(i).padStart(5, '0')}`, n: `Bench ${i}`, k: 'linked', ad: 'gs' }, keys.privateKey, { subtle, nowS }),
     room: rooms[i % rooms.length].room,
     walk: Math.floor(i / rooms.length) % WALKS_A_ROOM,
   })));

@@ -124,9 +124,13 @@ async function stood() {
     layRecord(S.env, who.character, save);
     const tok = async () => {
       skew += 1000;
-      return (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+      return (await S.call('/v1/auth/token', { character: who.character, home: true }, who.secret)).body.token;
     };
-    return { ...who, tok };
+    const gsTok = async () => {
+      skew += 1000;
+      return (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.gsToken;
+    };
+    return { ...who, tok, gsTok };
   };
   /** The player's page says hello to the character's home, which checks the record out. */
   const seat = async (p) => {
@@ -235,7 +239,7 @@ test("seat record: the game server reads the home's newer save first, and the ac
   await ck(home, ws, 1, realSave({ speed: 62, running: 45 }));
   raiseHeld(home, 45);
   const { seatOf, asked, logs } = source();
-  const tok = await a.tok();
+  const tok = await a.gsTok();
   const first = await seatOf(tok, a.character, null, SEAT, a.id);
   assert.deepEqual([first.record.speed, first.record.running, first.hidden], [62, 45, null], "the home's save, newer than the vault's");
   assert.deepEqual(asked, { home: 1, saves: 1, service: 0 });
@@ -245,7 +249,7 @@ test("seat record: the game server reads the home's newer save first, and the ac
   const inHouse = await seatOf(tok, a.character, HOUSE, SEAT, a.id);
   assert.deepEqual([inHouse.record.running, inHouse.hidden], [45, ['m0:41000']], 'in its house: the record from its home, the pieces from the service');
   assert.equal(asked.service, 1);
-  const other = await seatOf(await b.tok(), b.character, null, SEAT, b.id);
+  const other = await seatOf(await b.gsTok(), b.character, null, SEAT, b.id);
   assert.deepEqual([other.record.speed, other.record.running], [55, 30], "no home holds it: the vault's");
   assert.equal(asked.service, 2);
   assert.deepEqual(logs, []);
@@ -257,7 +261,7 @@ test("seat record: a relay down or without homes reads the vault's, and the vaul
   const { home, ws } = await seat(a);
   await ck(home, ws, 1, realSave({ running: 45 }));
   raiseHeld(home, 45);
-  const tok = await a.tok();
+  const tok = await a.gsTok();
   const down = source({ relayDown: true });
   assert.equal((await down.seatOf(tok, a.character, null, SEAT, a.id)).record.running, 41, "the relay down: the vault's");
   assert.ok(down.logs.some((l) => l.startsWith('seat: the home is not reached')), down.logs.join('\n'));
@@ -282,13 +286,13 @@ test("seat record: the seat's sealed read names it, and the home keeps that seat
   const { seatOf } = source();
   const account = home.held.player;
   const before = Date.now();
-  await seatOf(await a.tok(), a.character, null, '0123456789abcdef', account);
+  await seatOf(await a.gsTok(), a.character, null, '0123456789abcdef', account);
   const o = home.held.owned;
   assert.equal(o.seat.n, '0123456789abcdef');
   assert.ok(o.seat.at >= before && o.seat.at <= Date.now(), "stamped with the game server's wall clock");
-  await seatOf(await a.tok(), a.character, null);
+  await seatOf(await a.gsTok(), a.character, null);
   assert.equal(o.seat.n, '0123456789abcdef', 'a read with no seat names none');
-  await source({ passKey: null }).seatOf(await a.tok(), a.character, null, 'fedcba9876543210', account);
+  await source({ passKey: null }).seatOf(await a.gsTok(), a.character, null, 'fedcba9876543210', account);
   assert.equal(o.seat.n, '0123456789abcdef', 'nor does a read the game server could not seal');
 });
 
@@ -366,7 +370,7 @@ test("seat record: a seat its home asks to read again reads with no token; the s
   const { seatOf, asked } = source();
   const account = home.held.player;
   const N = '0123456789abcdef';
-  const first = await seatOf(await a.tok(), a.character, null, N, account);
+  const first = await seatOf(await a.gsTok(), a.character, null, N, account);
   const saves = asked.saves;
   assert.equal(await seatOf.reread(a.character, N, account), first.record, 'the same save: the record kept, and no save sent');
   assert.equal(asked.saves, saves);
@@ -392,8 +396,8 @@ test("seat record: the character's sky reaches the seat's record from its home a
   const { home } = await seat(a);
   assert.equal(home.held.firm, firm, 'the vault handed the home the sky with the checkout');
   const { seatOf, asked } = source();
-  const fromHome = await seatOf(await a.tok(), a.character, null, SEAT, a.id);
+  const fromHome = await seatOf(await a.gsTok(), a.character, null, SEAT, a.id);
   assert.deepEqual([fromHome.record.sheet.skyFirm, asked.service], [firm, 0], "the home's sky, with its save");
-  const fromService = await seatOf(await b.tok(), b.character, null, SEAT, b.id);
+  const fromService = await seatOf(await b.gsTok(), b.character, null, SEAT, b.id);
   assert.deepEqual([fromService.record.sheet.skyFirm, asked.service], [firm, 1], "no home holds it: the service's sky");
 });

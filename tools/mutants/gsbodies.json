@@ -454,8 +454,8 @@
   {
     "name": "GSBODY-the-ask-s-marks-are-dropped",
     "file": "game-server/src/restEncounters.js",
-    "old": "record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, dungeon, ...special };",
-    "new": "record.street = { eliteFoe: false, traits: 0, champion: null, wilds, dungeon, ...special };",
+    "old": "record.street = { eliteFoe: ask.elite === true, traits: ask.traits ?? 0, champion: ask.champion ?? null, wilds, tier, dungeon, ...special };",
+    "new": "record.street = { eliteFoe: false, traits: 0, champion: null, wilds, tier, dungeon, ...special };",
     "tests": [
       "test/server/gameserver_cellpage.test.js"
     ]
@@ -472,8 +472,8 @@
   {
     "name": "GSBODY-a-street-champion-is-not-worn",
     "file": "src/systems/dungeon/foeMarks.js",
-    "old": "  if (!elite) applyChampion(entity, e?.champion);\n  if (e?.boss && entity)",
-    "new": "  if (e?.boss && entity)",
+    "old": "  if (!elite) applyChampion(entity, e?.champion);\n  // the tier's strength",
+    "new": "  // the tier's strength",
     "tests": [
       "test/server/gameserver_cellpage.test.js"
     ]

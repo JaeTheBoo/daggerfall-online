@@ -175,7 +175,7 @@ test("STAFF-PANEL5-HIDDEN: a hidden mint names its door as any mint does - the r
     const r = await s.call('/v1/auth/token', { aud: 'room' }, s.game.SirMcMobdon.secret);
     const [room, gs] = [claimsOf(r.body.token), claimsOf(r.body.gsToken)];
     assert.deepEqual([room.hd, room.ad, gs.hd, gs.ad, gs.s], [1, 'room', 1, 'gs', room.s]);
-    assert.equal('ad' in claimsOf((await s.mint('SirMcMobdon')).body.token), false, 'a mint that names no door, none');
+    assert.equal(claimsOf((await s.mint('SirMcMobdon')).body.token).ad, 'room', "a mint that names no door, the rooms' token");
   } finally { s.restore(); }
 });
 

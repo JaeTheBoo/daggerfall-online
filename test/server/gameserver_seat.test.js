@@ -34,7 +34,7 @@ async function stood(save) {
   if (save) layRecord(S.env, who.character, save);
   S.env.DB._raw.prepare("INSERT INTO homes (map_id, building_key, player, char_id, owner_name, region, entry, price, bought_at) VALUES (?, ?, ?, ?, 'Aldric', 17, 'private', 40000, 1)").run(HOME.mapId, HOME.buildingKey, who.id, who.character);
   S.env.DB._raw.prepare('INSERT INTO home_hidden (map_id, building_key, keys) VALUES (?, ?, ?)').run(HOME.mapId, HOME.buildingKey, JSON.stringify(['m0:41000']));
-  const tok = (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.token;
+  const tok = (await S.call('/v1/auth/token', { character: who.character }, who.secret)).body.gsToken;
   const fetch = (url, init) => worker.fetch(new Request(url, init), S.env);
   return { S, who, tok, fetch };
 }
@@ -76,7 +76,7 @@ test('seat: the account service answers a token with its record, once a save num
 
 test('seat: an account character has no record to read', async () => {
   const { S, who } = await stood(null);
-  const tok = (await S.call('/v1/auth/token', {}, who.secret)).body.token;
+  const tok = (await S.call('/v1/auth/token', {}, who.secret)).body.gsToken;
   const r = await S.call('/v1/gs/seat', { tok });
   assert.equal(r.status, 200);
   assert.equal(r.body.seq, null);
@@ -113,6 +113,6 @@ test('seat: the game server reads a record once a save number and bounds the hel
 test('seat: a guest token, as the relay signs one, is read with no record', async () => {
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
   const { S } = await stood(null);
-  const tok = await mintToken({ s: 'nobody', n: 'Nobody', k: 'guest' }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'nobody', n: 'Nobody', k: 'guest', ad: 'gs' }, kp.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   assert.equal((await S.call('/v1/gs/seat', { tok })).status, 401, 'a token this service did not sign');
 });

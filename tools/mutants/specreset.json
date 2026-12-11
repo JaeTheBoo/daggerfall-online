@@ -29,8 +29,8 @@
   {
     "name": "SPEC-RESET-purse-alone",
     "file": "src/systems/specReset.js",
-    "old": "  return totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0);",
-    "new": "  return (Number(entity.goldPieces) || 0) + Math.max(0, Number(account?.accountGold) || 0);",
+    "old": "  return totalGoldAmount(entity) + bankGoldOf(account);",
+    "new": "  return (Number(entity.goldPieces) || 0) + bankGoldOf(account);",
     "tests": [
       "test/ui/growth/specreset.test.js"
     ]
@@ -227,7 +227,7 @@
   {
     "name": "AUDIT-SPEC-RESET-L1-1-loan-counted",
     "file": "src/systems/specReset.js",
-    "old": "  return totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0);",
+    "old": "  return totalGoldAmount(entity) + bankGoldOf(account);",
     "new": "  return totalGoldAmount(entity) + (Number(account?.accountGold) || 0);",
     "tests": [
       "test/ui/growth/specreset.test.js"
@@ -236,7 +236,7 @@
   {
     "name": "AUDIT-SPEC-RESET-L1-1-bank-unasked",
     "file": "src/systems/specReset.js",
-    "old": "  return totalGoldAmount(entity) + Math.max(0, Number(account?.accountGold) || 0);",
+    "old": "  return totalGoldAmount(entity) + bankGoldOf(account);",
     "new": "  return totalGoldAmount(entity);",
     "tests": [
       "test/ui/growth/specreset.test.js"

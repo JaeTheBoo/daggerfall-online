@@ -21,10 +21,19 @@
   {
     "name": "SEAT1c-law-fee",
     "file": "src/net/townSeatLaw.js",
-    "old": "export const CLAIM_FEE = Object.freeze({ palace: 8000, crown: 80000 });",
-    "new": "export const CLAIM_FEE = Object.freeze({ palace: 800, crown: 80000 });",
+    "old": "export const CLAIM_FEE = Object.freeze({ palace: 8000, crown: 30000 });",
+    "new": "export const CLAIM_FEE = Object.freeze({ palace: 800, crown: 30000 });",
     "tests": [
       "test/net/seat1c_service.test.js",
+      "test/ui/seat1c_client.test.js"
+    ]
+  },
+  {
+    "name": "SEAT1c-law-crown-fee",
+    "file": "src/net/townSeatLaw.js",
+    "old": "export const CLAIM_FEE = Object.freeze({ palace: 8000, crown: 30000 });",
+    "new": "export const CLAIM_FEE = Object.freeze({ palace: 8000, crown: 20000 });",
+    "tests": [
       "test/ui/seat1c_client.test.js"
     ]
   },

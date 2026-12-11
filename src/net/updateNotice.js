@@ -63,6 +63,7 @@
 // Not a DFU member: Daggerfall Unity is not deployed to anybody.
 // Ledger A row (ONLINE).
 import { relayVersionOf } from './wire.js';
+import { restartToldAhead } from './restartSoon.js';
 import { t } from '../systems/textManager.js'; // L10N4: the two notices in the player's language
 
 /** What a relay restart says. Deliberately about the RELAY and not the
@@ -130,10 +131,10 @@ const _buildTold = new Set();
  *               which relay this page has been talking to all along.
  *   'same'    - a version already known. Another socket's welcome, or a
  *               reconnect: not news.
- *   'flood'   - news too soon after the last news (AUDIT-SRVN F2). A
- *               separate word from 'same' because they are different
- *               facts and a reader of this function should not have to
- *               guess which one happened; both are silent.
+ *   'flood'   - news too soon after the last news (AUDIT-SRVN F2). A separate word from 'same' because they are
+ *               different facts and a reader should not have to guess which one happened; both are silent.
+ *   'ahead'   - a version never seen, on a page told the restart ahead (net/restartSoon.js). Silent: the deploy's
+ *               own word that the restart is done says it.
  *   'changed' - a version never seen on this page. The relay moved
  *               under us. SAY SO.
  *
@@ -142,7 +143,7 @@ const _buildTold = new Set();
  *
  * @param {unknown} v
  * @param {number} [now]
- * @returns {'unknown'|'first'|'same'|'flood'|'changed'}
+ * @returns {'unknown'|'first'|'same'|'flood'|'ahead'|'changed'}
  */
 export function relayVersionSeen(v, now = Date.now()) {
   // The wire's law, not this file's idea of one: `relayVersionOf` is what
@@ -159,6 +160,7 @@ export function relayVersionSeen(v, now = Date.now()) {
   if (_relaySeen.size >= RELAY_SEEN_MAX) _relaySeen.clear();
   _relaySeen.add(s);
   if (now - _relayToldAt < RELAY_NOTICE_MIN_MS) return 'flood';
+  if (restartToldAhead(now)) return 'ahead';
   _relayToldAt = now;
   return 'changed';
 }

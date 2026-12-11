@@ -2,7 +2,7 @@
   {
     "name": "TOKENAUD-door-asks-nothing",
     "file": "src/net/identityToken.js",
-    "old": "export const audienceOk = (claims, aud) => aud == null || claims.ad === undefined || claims.ad === aud;",
+    "old": "export const audienceOk = (claims, aud) => aud == null || claims.ad === aud;",
     "new": "export const audienceOk = (claims, aud) => true;",
     "tests": [
       "test/net/tokenaudience.test.js",
@@ -10,10 +10,10 @@
     ]
   },
   {
-    "name": "TOKENAUD-no-door-refused",
+    "name": "TOKENAUD-no-door-admitted",
     "file": "src/net/identityToken.js",
-    "old": "aud == null || claims.ad === undefined || claims.ad === aud;",
-    "new": "aud == null || claims.ad === aud;",
+    "old": "aud == null || claims.ad === aud;",
+    "new": "aud == null || claims.ad === undefined || claims.ad === aud;",
     "tests": [
       "test/net/tokenaudience.test.js",
       "test/server/gameserver_hello.test.js"
@@ -83,10 +83,10 @@
     ]
   },
   {
-    "name": "TOKENAUD-mint-names-no-door",
+    "name": "TOKENAUD-old-mint-names-no-door",
     "file": "server-account/src/mintAudience.js",
-    "old": "body?.aud === 'room' ? 'room' : undefined",
-    "new": "undefined",
+    "old": "(body?.home === true ? 'home' : 'room')",
+    "new": "(body?.home === true ? 'home' : body?.aud === 'room' ? 'room' : undefined)",
     "tests": [
       "test/net/tokenaudience.test.js",
       "test/server/staffpanel5hidden.test.js"
@@ -104,8 +104,8 @@
   {
     "name": "TOKENAUD-page-names-any-door",
     "file": "server-account/src/mintAudience.js",
-    "old": "body?.aud === 'room' ? 'room' : undefined",
-    "new": "typeof body?.aud === 'string' ? body.aud : undefined",
+    "old": "? 'home' : 'room')",
+    "new": "? 'home' : typeof body?.aud === 'string' ? body.aud : 'room')",
     "tests": [
       "test/net/tokenaudience.test.js"
     ]
@@ -136,6 +136,15 @@
     "new": "    hd: 1,\n  };",
     "tests": [
       "test/server/staffpanel5hidden.test.js"
+    ]
+  },
+  {
+    "name": "TOKENAUD-follow-names-no-door",
+    "file": "server-account/src/staffFollow.js",
+    "old": "fo: sub, ad: 'room' };",
+    "new": "fo: sub };",
+    "tests": [
+      "test/server/staffpanel5follow.test.js"
     ]
   },
   {

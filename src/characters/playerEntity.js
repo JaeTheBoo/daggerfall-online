@@ -23,6 +23,7 @@ import { SKILL_COUNT, SKILLS_RECENTLY_RAISED_WORDS } from '../systems/skills.js'
 import { SOCIAL_GROUP_COUNT } from '../formats/factionFile.js';   // AUDIT 65 SL-4: PlayerEntity.cs:128's socialGroupCount = 11
 import { pageHas } from '../systems/pageQuery.js';   // AUDIT ANTICHEAT A1: the probe gate's one parse a search
 import { openGuardCeiling, closeGuardCeiling } from '../systems/powerCeiling.js';   // POWER-CEILING: the guards composed, held to one share kept
+import { shieldTake, shieldRuleFor, validShieldRule } from '../systems/spell/shieldRule.js';
 
 export const playerEntity = {
   isPlayer: true,
@@ -181,27 +182,40 @@ function shieldSoakOf(entity, a) {
   for (const fn of _shieldSoaks.values()) { try { const v = fn(entity, a); if (Number.isFinite(v) && v > 1) k *= v; } catch { /* a Vestige is not the blow's problem */ } }
   return k;
 }
-/** X1: consume `dmg` from any live Shield pool and answer what is
- *  left. Emptying the pool ENDS the effect at once (ResignAsIncumbent
- *  + RoundsRemaining = 0), and exactly zeroing it still busts it.
- *  EG-ZR: a point of the pool soaks `k` of damage (shieldSoakOf) - the
- *  pool spends dmg / k, and the excess that gets through is whole points. */
+/**
+ * Runs `dmg` through the first live Shield pool on `entity` and answers the damage that lands. The pool takes its share
+ * of the hit, up to its cap (spell/shieldRule.js), where Daggerfall's Shield.cs DamageShield takes the whole hit.
+ * Emptying the pool ends the effect at once (ResignAsIncumbent, RoundsRemaining = 0), and zeroing it exactly still
+ * busts it. A point of pool takes `soak` of damage (shieldSoakOf), so a pool with soak above 1 lasts longer.
+ * @param {any} entity the one struck: the player, or a foe a Shield was cast on
+ * @param {number} dmg the damage that reached the Shield
+ * @returns {number} the damage that gets through
+ */
 export function damageShieldPool(entity, dmg) {
   for (const a of entity?.activeEffects ?? []) {
     if (a.kind !== 'shield' || a.ended) continue;
     if (!(a.shieldRemaining > 0)) continue;   // a busted pool absorbs nothing
-    const k = _shieldSoaks.size ? shieldSoakOf(entity, a) : 1;
-    a.shieldRemaining -= k === 1 ? dmg : dmg / k;
+    const soak = _shieldSoaks.size ? shieldSoakOf(entity, a) : 1;
+    const { taken, spent } = shieldTake(dmg, a.shieldRemaining, shieldRuleOfEntry(entity, a), soak);
+    a.shieldRemaining -= spent;
     if (a.shieldRemaining <= 0) {
-      const overflow = Math.abs(a.shieldRemaining);
       a.shieldRemaining = 0;
       a.ended = true;
       a.roundsRemaining = 0;
-      return k === 1 ? overflow : Math.round(overflow * k);   // only the excess gets through
     }
-    return 0;            // fully absorbed
+    return dmg - taken;
   }
   return dmg;
+}
+
+/**
+ * The rule a Shield entry keeps (effects.js stores it at the cast). An entry with no rule, from a save that kept
+ * none, reads its wearer's own Alteration, as most Shields are self-cast.
+ * @param {any} entity the wearer @param {any} entry the live Shield entry
+ * @returns {import('../systems/spell/shieldRule.js').ShieldRule}
+ */
+function shieldRuleOfEntry(entity, entry) {
+  return validShieldRule({ share: entry.shieldShare, cap: entry.shieldCap }) ?? shieldRuleFor(entity);
 }
 
 /**
@@ -456,9 +470,8 @@ export function hurtPlayer(entity, dmg, { bypassShield = false, spare = null } =
   }
   // X1: THE SHIELD POOL (Shield.cs DamageShield :78-98) sits in front
   // of the health subtraction, on the ONE door every damage source
-  // already comes through. All-or-overflow per hit: a hit no larger
-  // than the pool is reduced to ZERO, and the hit that empties it
-  // passes only its excess. Returns the damage that survives.
+  // already comes through. It takes its share of each hit, up to its
+  // cap, and the rest lands (damageShieldPool).
   //
   // REVIEW FIX - bypassShield is the SetHealth(0) door. DFU's
   // drowning and lethal-exhaustion collapse SET health to zero rather

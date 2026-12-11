@@ -933,7 +933,7 @@ export async function runLocal({
       return {
         name,
         token: () =>
-          mintToken({ s: subject, n: name, k: 'linked', rc: 1, ci, lv: 1, cl: 1 }, kp.privateKey, {
+          mintToken({ s: subject, n: name, k: 'linked', rc: 1, ci, lv: 1, cl: 1, ad: 'gs' }, kp.privateKey, {
             subtle,
             nowS: Math.floor(Date.now() / 1000),
             ttlS: MAX_TTL_S - mints++,

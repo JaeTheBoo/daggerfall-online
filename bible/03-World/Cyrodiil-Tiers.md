@@ -25,6 +25,14 @@ alike. Packs are four times as many: the street pool's cap (`encounterCap`) and 
 (`wildBornHere`). Its drop chance, rarity odds and gold run at the tier's share (`wildLootOpts`). A foe stood by another
 player is bounded as a tier's (`src/scenes/grantHost.js` `wildAbout`).
 
+**On the game server** (`game-server/src/tierFoes.js`). The server holds a cell's foes: their health, the blows on
+them and by them, and their bodies. It reads the tier itself, under where it believes the asker's body stands: the
+open sea's ring there, else Cyrodiil's tier from the same mask, built as each thread warms. The page's word of the tier
+counts for nothing. The server's copy wears the tier's strength after an elite's or a champion's mark and before a mini
+boss's health (`src/systems/dungeon/foeMarks.js` `wearStreetMarks`). Its body rolls at the tier's share
+(`src/scenes/roomBaseRoll.js`). An ally takes no tier. A building's room has no map pixel, so its foes stand untiered
+on the server.
+
 **The elite halls** (`src/systems/wild/wildDungeons.js`, `src/scenes/zoneHallsHost.js`). Each real day, by the relay's
 clock, ten, eight, six and four halls stand in the four tiers, on empty ground near each tier's middle, never a
 graveyard. A hall is an elite clone of a real dungeon on its own map id lane. Its low foes are swapped for its tier's
@@ -37,6 +45,11 @@ spawned dungeon stands on the tiers, on the page or the game server.
 everyone, and are marked as skulls on the maps. A Greater Giant is four times a giant's size, with ten times the health
 and four times the blows of a giant of its tier. At half health it calls ten giants. It cannot leave the province and
 walks back when the player leaves (`src/scenes/giantLeash.js`). A death is the hub's: down for half an hour for all.
+
+The page names a Greater Giant's index in its ask (`gg`), and the server checks what it can. The path reads the page's
+places and its own countryside, so the server cannot walk it. It refuses a giant whose tier lies more than one tier
+from the asker's, one on the sea, a second copy while one stands on its thread, and one felled there in the last 29
+minutes. Its copy has a Greater Giant's health and blows, and its body carries an elite's drop twice.
 
 **Travel** (`src/systems/wild/cyrodiilTiers.js` `cyrodiilJourney`). A fast journey that lands in a tier costs 2,500,
 5,000, 10,000 or 15,000 gold by the tier, and one may go every ten minutes. Leaving is free. Teleports pay nothing.
@@ -65,4 +78,6 @@ DFU's world stops at the Iliac Bay. Every rule here is the port's own.
 - `src/systems/wild/cyrodiilZone.js`, `cyrodiilTiers.js`, `wildMask.js`, `wildDungeons.js`, `wildGiants.js` - the law
 - `src/scenes/cyrodiilTiersHost.js`, `zoneHallsHost.js`, `giantLeash.js` - the scene's wiring
 - `src/ui/wild/wildMapInk.js`, `src/ui/wild/wildZoneMap.js`, `src/ui/heldMap.js` - the maps
+- `game-server/src/tierFoes.js` - the server's tier and its Greater Giants
 - `test/systems/wild/cyrodiiltiers.test.js`, `zonemasksteps.test.js`, `wildfree.test.js`
+- `test/server/gameserver_tierfoes.test.js`

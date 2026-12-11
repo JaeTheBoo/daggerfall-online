@@ -26,6 +26,7 @@ import { CLASSIC_MINUTES_PER_SECOND } from '../../src/systems/worldTick.js';
 import { ALLY_RANGE_REACH } from '../../src/systems/allyCast.js';
 import { take } from './bucket.js';
 import { guardBookOf, guardState, struck, allow, shieldRaised, wardRaised } from './seatGuards.js';
+import { shieldRuleFor } from '../../src/systems/spell/shieldRule.js';
 import { tellDeath, tellRaised, tallyUse } from './seatEvents.js';
 import { SKILLS } from '../../src/systems/skills.js';
 import { sharedClassicMinutes } from '../../src/net/wire.js';
@@ -1037,7 +1038,8 @@ export class RoomVitals {
    * A heal spell the seat cast that the server saw, on itself or on `target`: a Heal Health's most at the cast's level
    * and the caster's school, and a Regenerate's most each round for its rounds. A Heal Fatigue credits fatigue in the
    * count's own unit, FATIGUE_MULTIPLIER to a point, as its page lands it (effects.js), and a Heal Spell Points credits
-   * magicka. A Shield raises the pool a claim of Shield is held to. With `ahead` the instant heals were credited
+   * magicka. A Shield raises the pool a claim of Shield is held to, with the share and cap the caster's own record
+   * gives (shieldRule.js shieldRuleFor), never a rule the page sent. With `ahead` the instant heals were credited
    * already (healAhead), and only the rest is.
    */
   healCast(seat, spell, level, target = seat, nowMs = this.room.nowMs, ahead = false) {
@@ -1051,7 +1053,7 @@ export class RoomVitals {
     for (const e of spell?.effects ?? []) {
       if (!e || !(isRegenerate(e) || isShieldEffect(e))) continue;
       const most = rollMagnitude(e, level, TOP) * this._school(seat, spell, e);
-      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs);
+      if (isShieldEffect(e)) shieldRaised(L.g, Math.round(most), nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS, nowMs, shieldRuleFor(seat.sheet, level));
       else {
         L.regenTo = Math.max(L.regenTo, nowMs + Math.max(0, rollDuration(e, level)) * ROUND_MS);
         L.regenPerS = Math.max(L.regenPerS, most / (ROUND_MS / 1000));

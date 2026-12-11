@@ -916,9 +916,9 @@
   },
   {
     "name": "EGZR-soak-unspent",
-    "file": "src/characters/playerEntity.js",
-    "old": "a.shieldRemaining -= k === 1 ? dmg : dmg / k;",
-    "new": "a.shieldRemaining -= dmg;",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "  return { taken, spent: taken / soak };",
+    "new": "  return { taken, spent: taken };",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -926,9 +926,9 @@
   },
   {
     "name": "EGZR-soak-overflow-unscaled",
-    "file": "src/characters/playerEntity.js",
-    "old": "return k === 1 ? overflow : Math.round(overflow * k);",
-    "new": "return overflow;",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "  const room = remaining * soak;",
+    "new": "  const room = remaining;",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],
@@ -936,9 +936,9 @@
   },
   {
     "name": "EGZR-soak-overflow-unrounded",
-    "file": "src/characters/playerEntity.js",
-    "old": "return k === 1 ? overflow : Math.round(overflow * k);",
-    "new": "return k === 1 ? overflow : overflow * k;",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "  if (room <= offered) return { taken: Math.min(hit, Math.round(room)), spent: remaining };",
+    "new": "  if (room <= offered) return { taken: Math.min(hit, room), spent: remaining };",
     "tests": [
       "test/net/eliteGates/egz_vestiges.test.js"
     ],

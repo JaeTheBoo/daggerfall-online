@@ -171,7 +171,7 @@ test('gift carry over a real socket: a gift judged between two seats is taken at
   const gs = await createGameServer({ port: 0, host: '127.0.0.1', publicKey, placeOf: createLevelSource(ARENA2, ROOT, { reach: 'all' }), log() {}, workers: 0, setup: { reach: 'all' }, reportMs: Infinity, enforce: true, foes: true, vitals: 'enforce', bank: 'off', onEvent: () => {} });
   t.after(() => gs.close());
   const CI = `r${'d'.repeat(20)}`;
-  const tok = await mintToken({ s: 'acct-g', n: 'Gale', k: 'linked', rc: 1, ci: CI, lv: 3 }, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-g', n: 'Gale', k: 'linked', ad: 'gs', rc: 1, ci: CI, lv: 3 }, keys.privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   const until = async (ok) => {
     for (let k = 0; k < 300 && !ok(); k++) await new Promise((resolve) => setTimeout(resolve, 10));
     return ok();

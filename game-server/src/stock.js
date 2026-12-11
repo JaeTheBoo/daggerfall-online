@@ -3,7 +3,7 @@
 // A shop's shelf and a stranger's cupboard are each character's own copy, as each page once stocked its own: one
 // roll of the place at the character's level, and what one character takes leaves every other copy whole. A town's
 // yards never sell out and are everyone's. With a folder to keep them in (stockKeep.js), a server that starts again
-// stands each list as it was; with none, it stocks every place anew.
+// stands each list as it was; with none, it stocks every place anew. A list that stands nowhere or fails is logged.
 import { TextEncoder } from 'node:util';
 import { skyClassicMinutes } from '../../src/net/skyLaw.js';
 import { riteStands } from '../../src/net/gate/gateRite.js';
@@ -112,9 +112,13 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
   const rolledAt = (/** @type {string} */ at, /** @type {string} */ key, /** @type {any} */ m, /** @type {any} */ s, /** @type {number} */ day, /** @type {Map<string, any>} */ lists, /** @type {any} */ kept) => {
     const had = lists.get(at);
     if (had) return had.entry ?? had.rolling;
+    const said = `stock: ${s.k}:${s.i} at ${m.seat} for ${typeof m.id === 'string' ? m.id : '-'}`;
     const rolling = run(encoder.encode(JSON.stringify({ k: STOCK_ROLL_KIND, key, seat: m.seat, day, s, lv: m.lv, g: m.g }))).then(
       (a) => {
         const entry = a?.body?.ok === true && Array.isArray(a.body.items) ? stockEntry(a.body.items, (_, i) => a.body.endless?.[i] === true, (_, i) => a.body.floors?.[i] ?? 0) : null;
+        // a list that stands nowhere is kept empty all day, and a failed one shows the page nothing: both are said
+        if (entry && typeof a.body.no === 'string') log(`${said}: nowhere, ${a.body.no} (page type ${s.bt ?? '-'}, files ${a.body.ft ?? '-'})`);
+        if (!entry) log(`${said}: not rolled, ${a?.body?.why ?? '?'}${a?.note ? ` (${a.note})` : ''}`);
         // what the search came to rides the list, for the page to act it out
         if (entry && typeof a.body.o === 'string') /** @type {any} */ (entry).o = a.body.o;
         // a shelf's counter terms ride it too: its pieces are priced at them (counterPrice.js)
@@ -124,7 +128,8 @@ export function createStock({ run, clock = Date.now, seatsMax = STOCK_SEATS_MAX,
         else lists.delete(at);
         return entry;
       },
-      () => {
+      (e) => {
+        log(`${said}: not rolled, ${String(e?.message ?? e).slice(0, 200)}`);
         lists.delete(at);
         return null;
       },

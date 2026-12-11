@@ -149,11 +149,14 @@ test('AUDIT 58: all three foe damage doors consult the Shield pool, and the zero
     assert.match(src(file), /zeroFoeHealth: \(f\) => \{ if \(!f\.dead(?: && !f\.puppet)?\) damageFoe\((?:toldQuestKill\(f\)|f), f\.entity\.health, null, null, \{ fromPlayer: false, bypassShield: true \}\); \}/,   // AUDIT RENOWN1 GAME-6: and nobody's blow   // AUDIT WORLD6b B9: the encounter pool's door refuses a peer's foe
       `${file}'s zeroFoeHealth is a kill, not a mitigated blow`);
   }
-  // and the pool itself is the all-or-overflow consumer DamageShield is
-  const foe = { activeEffects: [{ kind: 'shield', startingShield: 30, shieldRemaining: 30, roundsRemaining: 5 }] };
-  assert.equal(damageShieldPool(foe, 12), 0, 'a blow inside the pool passes nothing through');
-  assert.equal(foe.activeEffects[0].shieldRemaining, 18);
-  assert.equal(damageShieldPool(foe, 20), 2, 'the blow that busts it passes only the overflow');
+  // and the pool takes its share of each blow, up to its cap, until it is spent (spell/shieldRule.js) - where
+  // DamageShield takes each blow whole
+  const foe = { activeEffects: [{ kind: 'shield', startingShield: 30, shieldRemaining: 30, roundsRemaining: 5, shieldShare: 50, shieldCap: 20 }] };
+  assert.equal(damageShieldPool(foe, 12), 6, 'half of a small blow lands');
+  assert.equal(foe.activeEffects[0].shieldRemaining, 24);
+  assert.equal(damageShieldPool(foe, 60), 40, 'a big blow: the cap holds the pool to 20 of it');
+  assert.equal(foe.activeEffects[0].shieldRemaining, 4);
+  assert.equal(damageShieldPool(foe, 20), 16, 'the blow that busts it gives the pool only what it held');
   assert.equal(foe.activeEffects[0].ended, true);
 });
 

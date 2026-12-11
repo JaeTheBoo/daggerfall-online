@@ -434,7 +434,7 @@ async function joined(foes, t) {
   t.after(() => gs.close());
   // A level the judge signed (`cl` beside `wa`); a Renown (`lv`) alone would stand level 1.
   const signed = { rc: 1, ci: 'r0123456789abcdef0123', cl: 5, wa: [0, 0], lv: 30 };
-  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ...signed }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
+  const tok = await mintToken({ s: 'acct-one', n: 'Tester', k: 'linked', ad: 'gs', ...signed }, privateKey, { subtle, nowS: Math.floor(Date.now() / 1000) });
   // A busy machine can open the socket before an await returns, so every listener goes on
   // before the next await, and a close before the welcome fails the test instead of hanging it.
   const ws = new WebSocket(`ws://localhost:${gs.port}/play`);

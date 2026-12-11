@@ -740,8 +740,8 @@
   {
     "name": "GSHELD-verdict-not-an-encounters",
     "file": "game-server/src/shots.js",
-    "old": "    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d, ...(n != null ? { sh: n } : {}) });",
-    "new": "    seat.send?.({ t: 'blow', i: foe.i, d, ...(n != null ? { sh: n } : {}) });",
+    "old": "    seat.send?.({ t: 'blow', i: foe.i, ...(foe.enc ? { xs: 1 } : {}), d, ...(n != null ? { sh: n } : {}), ...rollWords(noted, d) });",
+    "new": "    seat.send?.({ t: 'blow', i: foe.i, d, ...(n != null ? { sh: n } : {}), ...rollWords(noted, d) });",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]
@@ -749,8 +749,8 @@
   {
     "name": "GSHELD-verdict-of-a-hit-says-nought",
     "file": "game-server/src/shots.js",
-    "old": "    this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n);\n",
-    "new": "    this._verdict(seat, foe, 0, n);\n",
+    "old": "    this._verdict(seat, foe, Math.max(0, health - foe.entity.health), n, noted);\n",
+    "new": "    this._verdict(seat, foe, 0, n, noted);\n",
     "tests": [
       "test/server/gameserver_field.test.js"
     ]

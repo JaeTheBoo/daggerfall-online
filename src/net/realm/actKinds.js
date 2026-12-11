@@ -565,7 +565,7 @@ export const homeKind = (k) => Object.hasOwn(ACT_KINDS, k) && ACT_KINDS[k].home 
  * `town` a town or a building in one, `building` a building, `indoors` a building or a dungeon, `street` a town, a
  * building or the road's world cell, `any` a place or the road's world cell, `station` a building, none, or a ship's
  * cell at sea, as a home's station stands in rooms the relay never seats. The home hands the judge the seat it read
- * (`at`), never the page's word for it. A town's street is a world cell, so the watch's acts take `street`.
+ * (`at`), never the page's word. A town's street is a world cell, so the watch's acts and a yard's mend take `street`.
  * @type {Readonly<Record<string, 'town' | 'building' | 'indoors' | 'street' | 'any' | 'station'>>}
  */
 export const SEAT_OF = Object.freeze({
@@ -581,7 +581,7 @@ export const SEAT_OF = Object.freeze({
   donate: 'building',
   repair: 'building',
   identify: 'building',
-  wagonMend: 'town',
+  wagonMend: 'street',
   shipyardBuy: 'any',
   shipRefit: 'any',
   shipyardSell: 'any',
