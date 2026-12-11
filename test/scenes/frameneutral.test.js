@@ -13,10 +13,11 @@ const once = (text, needle, where) => assert.equal(text.split(needle).length - 1
 
 test('the world host\'s three frame lines read their helpers from outside its scope: the frozen empty gate list, the pixel sort by sign, the harbour sounding\'s one vector (mutants: an empty array minted a pixel a frame, a difference comparator, a vector a tile ask)', () => {
   once(world, 'for (const g of p.cityGates ?? NO_GATES) {', 'the city gates');
-  once(world, '_pixelOrder.sort(byDist2);', 'the pixel order');
+  once(world, 'nearestFirstInto(_pixelOrder, built, state.current.x, state.current.y);', 'the pixel order');
   once(world, 'csaTileMapIndexAtXZ(x, z, corner[0], corner[2], t.tileMap)', 'the water test');
   const boot = world.indexOf('export async function bootWorld(');
-  for (const decl of ['const NO_GATES = Object.freeze([]);', 'const byDist2 = (a, b) => (a._dist2 < b._dist2 ? -1 : a._dist2 > b._dist2 ? 1 : 0);', 'const _navalTile = [0, 0, 0];']) {
+  once(hostText('src/scenes/frameKept.js'), 'const byDistanceSquared = (a, b) => (a._dist2 < b._dist2 ? -1 : a._dist2 > b._dist2 ? 1 : 0);', 'the pixel sort by sign, in the walk\'s module');
+  for (const decl of ['const NO_GATES = Object.freeze([]);', 'const _navalTile = [0, 0, 0];']) {
     const at = world.indexOf(decl);
     assert.ok(at > 0 && at < boot, `${decl.slice(0, 30)} stands before bootWorld, outside the host's scope`);
   }

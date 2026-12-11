@@ -93,13 +93,27 @@ export function sortViewFirst(queue, view, keys) {
   return sortKeys;
 }
 
+/** Whether any of the pixels is near the player or in view: the ground the player sees first. Each list is the
+ *  stream's queue or the builds in hand, each pixel `{ px, py }`.
+ *  @param {StreamView} view @param {Iterable<{ px: number, py: number }>[]} pixelLists @returns {boolean} */
+export function isLandInViewAmong(view, pixelLists) {
+  for (const pixels of pixelLists) {
+    for (const pixel of pixels) {
+      const ring = Math.max(Math.abs(pixel.px - view.currentX), Math.abs(pixel.py - view.currentY));
+      if (tierOf(view, pixel.px, pixel.py, ring) !== TIER_OUT_OF_VIEW) return true;
+    }
+  }
+  return false;
+}
+
 /** The world host's stream order, read from the camera as it stands when the pump picks its next pixel. Off while the
  *  Overworld's raised eye looks down on the land all round, and under `?viewfirst=off`, the nearest-first order kept to
  *  compare against. `state` is the streamed grid (streamingWorld.js StreamingWorldState); `cam` the camera, facing
  *  scene +z at yaw 0; `terrainSize` a map pixel's side in scene units; `verticalFieldOfView()` in radians;
  *  `worldAspect(width, height)` the world view's width over its height for a canvas of that size.
  *  @param {{ state: { current: { x: number, y: number }, pixelTranslation: (px: number, py: number, out?: number[]) => number[] }, cam: { pos: number[], yaw: number }, terrainSize: number, verticalFieldOfView: () => number, worldAspect: (width: number, height: number) => number, isOverworld: () => boolean }} host
- *  @returns {{ order: (queue: Array<{ px: number, py: number }>, width: number, height: number) => void }} */
+ *  @returns {{ order: (queue: Array<{ px: number, py: number }>, width: number, height: number) => void,
+ *    isLandOwed: (queue: Array<{ px: number, py: number }>, building: Iterable<{ px: number, py: number }>, width: number, height: number) => boolean }} */
 export function createStreamOrder({ state, cam, terrainSize, verticalFieldOfView, worldAspect, isOverworld }) {
   const isOff = pageParam('viewfirst') === 'off';
   /** @type {StreamView} */
@@ -108,9 +122,8 @@ export function createStreamOrder({ state, cam, terrainSize, verticalFieldOfView
   /** @type {Float64Array} */
   let keys = new Float64Array(STARTING_KEY_COUNT);
 
-  /** Sorts the queue view first for a canvas `width` by `height`. */
-  function order(queue, width, height) {
-    if (isOff || queue.length < 2 || isOverworld()) return;
+  /** The view as the camera stands now, for a canvas `width` by `height`. */
+  function readView(width, height) {
     const { x, y } = state.current;
     state.pixelTranslation(x, y, pixelCorner);
     view.currentX = x;
@@ -121,8 +134,22 @@ export function createStreamOrder({ state, cam, terrainSize, verticalFieldOfView
     view.facingX = Math.sin(cam.yaw);
     view.facingY = -Math.cos(cam.yaw);
     view.halfWidth = horizontalHalfView(verticalFieldOfView(), worldAspect(width, height)) + STREAM_VIEW_MARGIN_RAD;
+  }
+
+  /** Sorts the queue view first for a canvas `width` by `height`. */
+  function order(queue, width, height) {
+    if (isOff || queue.length < 2 || isOverworld()) return;
+    readView(width, height);
     keys = sortViewFirst(queue, view, keys);
   }
 
-  return { order };
+  /** Whether ground near the player or in view is queued or in hand (scenes/landFirst.js). False under the Overworld:
+   *  the journey's ground has its own slice there (buildBreather.js OW-BUILD). */
+  function isLandOwed(queue, building, width, height) {
+    if (isOverworld()) return false;
+    readView(width, height);
+    return isLandInViewAmong(view, [building, queue]);
+  }
+
+  return { order, isLandOwed };
 }
