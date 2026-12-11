@@ -1,5 +1,6 @@
 // The game server's feed to the characters' homes (game-server/src/homeFeed.js): each event takes the producer and the
-// next sequence, the batch opens on the event door for its audience, the producer and a block of sequences are kept
+// next sequence, every kind the rooms make reaches the door whole and lawful, the batch opens on the event door for its
+// audience, the producer and a block of sequences are kept
 // with the log so a restart goes on past them with what the last run left first, the door's answer is counted, a grant
 // is the home's loot event, and with no URL or key the feed is off.
 import { test } from 'node:test';
@@ -11,6 +12,9 @@ import { createHomeFeed, homeFeedFromEnv, lootEventOf, HOME_SEQ_BLOCK } from '..
 import { openFeedLog } from '../../game-server/src/feedLog.js';
 import { openGsEvs, gsEvValid, GS_EV_PATH, GS_EV_SIG_HEADER, GS_EV_PRODUCER_RE } from '../../src/net/gsEvLaw.js';
 import { SKILLS } from '../../src/systems/skills.js';
+import { OWN_EVENT_KINDS } from '../../src/net/realm/ownedFields.js';
+import { SERVED_PIECE_KINDS } from '../../src/net/realm/servedPieceLaw.js';
+import { LAW_CRIMES } from '../../src/net/realm/lawBook.js';
 
 const { subtle } = globalThis.crypto;
 const CI = `r${'b'.repeat(20)}`;
@@ -147,6 +151,37 @@ test('home feed: off with no URL, no key or a key that is none, and says so once
   }
 });
 
+test('home feed: every kind the rooms make reaches the door whole and lawful, a served piece and a crime too (mutant: a kind\'s fields dropped)', async (t) => {
+  const d = await door();
+  const feed = feedOn(d);
+  t.after(() => feed.close(10));
+  const N = '0123456789abcdef';
+  const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
+  /** One event of each kind, as the rooms push it. The relay makes `pupil` itself (server/src/gsKin.js). */
+  const made = {
+    crime: { c: LAW_CRIMES[0], w: 1 },
+    loot: { gold: 12 },
+    use: { u: { [SKILLS.Running]: 4 } },
+    kill: { t: 7, l: 3 },
+    death: {},
+    join: { n: N },
+    leave: { n: N },
+    wear: { worn: [[U(1), 19]], n: N },
+    raised: {},
+    beside: { t: 7, l: 3 },
+    spent: { u: U(1), c: 30, w: 12 },
+    soul: { t: 9, ok: 1 },
+    conj: { x: 3, r: 20 },
+    idfy: { u: [U(1), U(2)], y: [U(2)] },
+  };
+  const kinds = [...OWN_EVENT_KINDS, ...SERVED_PIECE_KINDS].filter((k) => k !== 'pupil');
+  assert.deepEqual(Object.keys(made).sort(), [...kinds].sort(), 'each kind the law takes has its event here');
+  for (const [k, ev] of Object.entries(made)) feed.push({ ci: CI, k, ...ev });
+  made.idfy.y.push(U(1));
+  await feed.flush();
+  assert.deepEqual(d.batches.flatMap((b) => b.evs), Object.entries(made).map(([k, ev], i) => ({ s: i + 1, ci: CI, k, ...(k === 'idfy' ? { u: [U(1), U(2)], y: [U(2)] } : ev) })), 'each whole, an Identify\'s pieces copied at its push');
+  assert.equal(feed.stats().bad, 0, 'none counted bad');
+});
 test('home feed: a worn set goes with its seat, copied at its push, to the door its home reads', async (t) => {
   const d = await door();
   const feed = feedOn(d);
