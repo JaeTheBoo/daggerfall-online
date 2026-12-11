@@ -35,7 +35,7 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world382: '38b2dd085a25af1edca324de3bb1f09014be6f2d274b43d29dc906cbadcf2212',   // world381's relay whose bundle holds the class specials' rules: class Immunity on the save, Critical Weakness's double, the class's absorb a roll, the magery picks, Athleticism's stride, the forbidden fists
+  world382: '5a1ff656e7a405fa89c0aee210125b71fb20a1dea70ea381550bcf4f32a4e966',   // world381's relay whose bundle holds the class specials' rules: class Immunity on the save, Critical Weakness's double, the class's absorb a roll, the magery picks, Athleticism's stride, the forbidden fists
   world381: 'd0bb9adab50ae0391b0b620ff14838749eb62c3326c9a583b34a327802091c43',   // world380's relay whose bundle prices an Identify pass with the pricing's options passed through
   world380: 'f9411ea821f04f5a1ecc6e9793c0b4202430f085934fc15e59ac626b23c738c8',   // world379's relay whose bundle finds block names in one table
   world379: '023647c787af697c30188569fa456b41d7803f8228b557d97f1a0c1c32af42d9',   // world378's relay whose wire carries a gift's Shield rule
