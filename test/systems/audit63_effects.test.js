@@ -342,8 +342,9 @@ const patient = (over = {}) => ({
 
 test('AUDIT 63 F15: the hard-immunity predicate, all three of its arms', () => {
   assert.equal(isEntityImmuneToDisease(patient()), false, 'a plain player is not hard-immune');
-  // 1. career tolerance Immune (:626)
-  assert.equal(isEntityImmuneToDisease(patient({ career: { immunityFlags: EFFECT_FLAGS.Disease } })), true);
+  // 1. career tolerance Immune (:626) - a foe's: a player's class Immunity adds to the save instead
+  assert.equal(isEntityImmuneToDisease(patient({ isPlayer: false, career: { immunityFlags: EFFECT_FLAGS.Disease } })), true);
+  assert.equal(isEntityImmuneToDisease(patient({ career: { immunityFlags: EFFECT_FLAGS.Disease } })), false);
   // 2. Entity.IsImmuneToDisease - VampirismEffect.cs:123 and
   //    LycanthropyEffect.cs:194 set it every ConstantEffect pass
   assert.equal(isEntityImmuneToDisease(patient({ racialOverride: { kind: 'racialOverride', racial: 'vampirism' } })), true);

@@ -10,7 +10,8 @@ import { computeEntityMods } from '../../src/systems/entityMods.js';
 import { motorStats } from '../../src/scenes/shared.js';
 import { paceOfSheet } from '../../src/systems/sheetPace.js';
 import { treeStats, unpackTree } from '../../src/net/firmament/firmamentLaw.js';
-import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER } from '../../src/systems/skills.js';
+import { jumpSpeedMultiplier, isEnhancedJumping, JUMP_SPELL_MULTIPLIER, ATHLETICISM_RUN_SCALE } from '../../src/systems/skills.js';
+import { readStats } from '../../src/net/gsWire.js';
 import { magicFiles } from './magicFiles.js';
 import { heldBook } from './spellBook.js';
 import { validBonusRecord, ROOM_BONUS_SAVE_VENDOR } from '../../src/systems/roomLoot.js';
@@ -46,7 +47,16 @@ let folds = null;
 export const foldsLoaded = () => (folds ??= Promise.all(FOLDS.map((load) => load())));
 
 /** How far past its record a client's claim may go before it is held there: five points of each skill. */
-export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025 });
+export const CLAIM_ALLOWANCE = Object.freeze({ speed: 5, running: 5, swimming: 5, jump: 0.025, stride: 0 });
+/** The highest run scale a hello may claim: Athleticism's (src/systems/skills.js ATHLETICISM_RUN_SCALE). */
+export const STRIDE_MAX = ATHLETICISM_RUN_SCALE;
+
+/** A hello's motor stats as the wire reads them (gsWire.js readStats), and `stride`, the run's Athleticism scale, read
+ *  only when the hello carries it. */
+export function readSeatStats(/** @type {any} */ stats) {
+  const s = stats?.stride;
+  return { ...readStats(stats), ...(Number.isFinite(s) ? { stride: Math.min(STRIDE_MAX, Math.max(1, s)) } : {}) };
+}
 const RECORDS_KEPT = 256;
 /** A hello waits this long for the account service, then joins on the client's stats. */
 export const SEAT_WAIT_MS = 3000;
@@ -183,7 +193,7 @@ export async function recordStats(saveText, { arena2 = null } = {}) {
   // and whether it holds a boat, which carries its body in the open country (cellPace.js)
   noteBoats(entity, snap);
   const spells = { dropped, held };
-  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
+  return { speed: live.speed, running: live.running, swimming: live.swimming, jump, stride: live.stride, level: entity.level, sheet: entity, spells, lootSpent, companions: recordCompanions(snap) };
 }
 
 /**
@@ -233,7 +243,7 @@ export function boundStats(claim, record) {
   if (!record) return { stats: claim, over: [] };
   const stats = {};
   const over = [];
-  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump'])) {
+  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump', 'stride'])) {
     if (claim[k] == null) continue;
     if (record[k] == null) {
       stats[k] = claim[k];

@@ -19,7 +19,7 @@ import { floorLanding } from '../../src/player/enterExit.js';
 import { calculateAttackDamage, chooseEnemyWeapon } from '../../src/combat/formulas.js';
 import { WEAPON_REACH } from '../../src/combat/playerWeapon.js';
 import { SWING_FLOOR_S } from '../../src/characters/weaponStates.js';
-import { equipTableOf, EQUIP_SLOTS } from '../../src/systems/equip.js';
+import { equipTableOf, EQUIP_SLOTS, fistsForbidden } from '../../src/systems/equip.js';
 import { liveStat } from '../../src/systems/statMods.js';
 import { hasBowAttack, makeEnemiesHostile, foeMeleeReaches, equipEnemy, SWING_FATIGUE_COST } from '../../src/scenes/hostCombat.js';
 import { blowScaled, withBlowRoom } from '../../src/ai/foeBlows.js';
@@ -638,6 +638,8 @@ export class RoomFoes {
       weapon = weaponOf(seat.sheet);
       // the piece the swing named, where the record's pack holds it (seatHand.js)
       weapon = handWeapon(seat, hit.hand, weapon);
+      // a class that forbids Hand-to-Hand throws no punch (equip.js fistsForbidden): its page swings none
+      if (!weapon && fistsForbidden(seat.sheet.career)) return this._refuse(s);
       const enchantCtx = strikeCtx(this.spells, seat, f);
       const onInflictPoison = (_attacker, _target, poison) => (told.pz = poison);
       told.noted = rollNotedAsSeat(seat.sheet, f.entity, () => calculateAttackDamage(seat.sheet, f.entity, { ...swing.opts, weapon, rolls: this.rolls, enchantCtx, onInflictPoison }));

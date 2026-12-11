@@ -124,12 +124,13 @@ const RESIST_NAMES = Object.freeze([
 ]);
 
 /** STATS-RESIST (2026-10-08, the owner: "Resistances on the stat screen please"): the saving throw's chance BEFORE its
- *  roll - `{ immune, chance }`, the chance 5..95 (100 when immune) - the whole of savingThrow's law but the dice, so the
+ *  roll - `{ immune, chance }`, the chance 5..95 (100 when immune, which a player is only by race or curse) - the whole of savingThrow's law but the dice, so the
  *  Stats page and the throw can never disagree. The Elemental Resistance effects' own chance (elementalResistanceChance)
  *  is tested ahead of it, apart. */
 export function savingChance(element, effectFlags, target, modifier = 0, pierce = 0) {
   let saving = 50;
   let biographyMod = 0;
+  let raceImmune = false;
   const career = target.career ?? {};
   // Player racial flags (gated on `target == playerEntity`): note
   // IMMUNITY ASSIGNS 100 rather than adding, which the >= 100 return
@@ -137,7 +138,10 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
   if (target.isPlayer) {
     const rt = raceTemplateOf(target) ?? {};
     if (spellHasFlags(element, rt.resistanceFlags ?? 0, effectFlags)) saving += 30;
-    if (spellHasFlags(element, rt.immunityFlags ?? 0, effectFlags)) saving = 100;
+    if (spellHasFlags(element, rt.immunityFlags ?? 0, effectFlags)) {
+      saving = 100;
+      raceImmune = true;
+    }
     if (spellHasFlags(element, rt.lowToleranceFlags ?? 0, effectFlags)) saving -= 25;
     if (spellHasFlags(element, rt.criticalWeaknessFlags ?? 0, effectFlags)) saving -= 50;
   }
@@ -178,7 +182,9 @@ export function savingChance(element, effectFlags, target, modifier = 0, pierce 
     target,
     RESIST_NAMES.filter(([flag]) => effectFlags & flag).map(([, name]) => name),
   );
-  if (saving >= 100) return { immune: true, chance: 100 };
+  // A player is wholly immune only by its race or curse. A class's Immunity and worn resistance add to the save and
+  // stay under its 95 cap, so a spell of that element still lands now and then. DFU makes either one immune at 100.
+  if (saving >= 100 && (raceImmune || !target.isPlayer)) return { immune: true, chance: 100 };
   // MagicResist = floor(LIVE willpower / 10) - fortify-aware (audit F9).
   // U10: through the FormulaHelper home, not a fourth inline copy.
   saving += magicResist(liveStat(target, 'willpower'));

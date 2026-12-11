@@ -6,7 +6,7 @@
 // recordPace), and a page runs it on its own sheet to know when its pace moved (sheetWatch.js).
 import { runSpeed, JUMP_SPEED } from '../player/motor.js';
 import { liveStat } from './statMods.js';
-import { skillValue, jumpSpeedMultiplier, SKILLS } from './skills.js';
+import { skillValue, jumpSpeedMultiplier, runStrideOf, SKILLS } from './skills.js';
 import { steedSpeedScale } from './steedCare.js';
 import { DF_RIDE_BASE } from './transport.js';
 
@@ -22,7 +22,7 @@ export function paceOfSheet(entity) {
   const speed = entity?.stats?.speed != null ? liveStat(entity, 'speed') : 50;
   const running = skillValue(entity, SKILLS.Running);
   return {
-    foot: two(runSpeed(speed, running)),
+    foot: two(runSpeed(speed, running) * runStrideOf(entity)),
     ride: two(runSpeed(speed, running, false, DF_RIDE_BASE) * steedSpeedScale(STEED_SPEED_TOP)),
     // Jumping, Athleticism and a Jump spell on it
     jump: two(JUMP_SPEED * jumpSpeedMultiplier(entity)),

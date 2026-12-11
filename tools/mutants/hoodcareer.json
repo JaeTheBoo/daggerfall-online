@@ -2,8 +2,8 @@
   {
     "name": "HOODCAREER-the-burn-asks-no-hood",
     "file": "src/systems/passiveSpecials.js",
-    "old": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunAverse(entity) && playerInSunlight(clockMinutes)) {",
-    "new": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunDamage(career) && playerInSunlight(clockMinutes)) {",
+    "old": "  return cloakState(entity?.equip?.slots ?? null).hood ? Math.floor(n * SUN_HOOD_SHARE) : n;",
+    "new": "  return n;",
     "tests": [
       "test/systems/hoodcareer.test.js"
     ]

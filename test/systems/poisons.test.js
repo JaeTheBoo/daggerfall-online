@@ -145,9 +145,13 @@ test('poisons: drugs push POSITIVE mods, stripped once on Complete; fatigue/magi
 });
 
 test('poisons: InflictPoison - career immunity, the save, level-1 immunity, bypass', () => {
-  // Career Poison-immune (immunityFlags bit 4) vetoes outright
-  const imm = { ...P(), career: { immunityFlags: 4 } };
+  // A foe's career Poison-immune (immunityFlags bit 4) vetoes outright
+  const imm = { ...P(), isPlayer: false, career: { immunityFlags: 4 } };
   assert.equal(inflictPoison(imm, POISONS.Moonseed, false, { rolls: () => { throw new Error('no roll'); } }), null);
+  // a player's class Immunity is no veto: the save is thrown, +50 on it
+  let thrown = 0;
+  inflictPoison({ ...imm, isPlayer: true }, POISONS.Moonseed, false, { rolls: () => (thrown++, 0.99) });
+  assert.ok(thrown > 0, 'the save is rolled');
   // A full save (roll 1 vs throw 55) resists a non-bypass poison
   assert.equal(inflictPoison(P(), POISONS.Moonseed, false, { rolls: seq(0) }), null);
   // Level 1 target: the classic rat immunity (save passes, then the

@@ -6,7 +6,7 @@ import { SIM_TICK_HZ } from '../../src/sim/index.js';
 import { isStaff } from '../../src/net/staffCommands.js';
 import { readGsAllyBlow, readGsFoeCast, readGsCharge } from '../../src/net/gsWire.js';
 import { readGsNamed } from '../../src/net/gsWire.js';
-import { readInputBatch, readStats, readGsHit, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
+import { readInputBatch, readGsHit, readGsRest, readGsStand, readGsLed, readGsSwing, readGsFate, readGsGone, readGsShot, readGsCast, readGsGift, readGsReflect, readGsClaim, readGsVit, readGsStaff, readGsPick, readGsFilesDiffer, ACT_RECORDS_MAX, CLOSE_NO_WALLS } from '../../src/net/gsWire.js';
 import { readStandGrant } from '../../src/net/standGrant.js';
 import { whoIdOf } from '../../src/net/wire.js';
 import { MovementShadow } from './shadow.js';
@@ -14,7 +14,7 @@ import { FieldBody } from './fieldBody.js';
 import { PlaceCauses, GRANT_MS } from './placeCause.js';
 import { SeatTrail } from './seatLag.js';
 import { interiorKeyParts } from './interiors.js';
-import { boundStats } from './character.js';
+import { boundStats, readSeatStats } from './character.js';
 import { unreadStats, holdUnread } from './seatUnread.js';
 import { RoomFoes } from './foes.js';
 import { sheetOpened } from './spells.js';
@@ -101,9 +101,9 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
       return conn.close(CLOSE_NO_WALLS, 'no walls for this room');
     }
     if (read?.hidden && home) room.level?.standHidden?.(read.hidden);
-    const { stats, over } = boundStats(readStats(hello.stats), read?.record ?? null);
+    const { stats, over } = boundStats(readSeatStats(hello.stats), read?.record ?? null);
     // no claim stands: a seat the server reads records for but has none of moves on the stock body's (seatUnread.js)
-    if (seatOf && !read?.record) unreadStats(stats, readStats(hello.stats), over);
+    if (seatOf && !read?.record) unreadStats(stats, readSeatStats(hello.stats), over);
     if (over.length) log(`stats: ${seat.name} claimed past the record: ${over.join(', ')}`);
     const report = (flag) => {
       log(`shadow: ${seat.name} in ${roomKey} ${flag.why} ${flag.metres} m at ${flag.at.join(',')}`);
@@ -176,7 +176,7 @@ export function seatPlayer({ rooms, conn, roomKey, who, hello, seatOf = null, lo
     // and waits on its record, asked again a few times, out of the fight and the loot where the server runs the foes
     const ci = who.rc === 1 ? (who.ci ?? null) : null;
     const rejoin = () => room.foes?.vitals?.join(seat, { vt: hello.vt === 1, signed: sheetLevel(who) }, clock());
-    if (seatOf) holdUnread(seat, { read, ci, served, again: () => seatOf(hello.tok, ci, home, seat.nonce, who.s), claim: readStats(hello.stats), rejoin, log });
+    if (seatOf) holdUnread(seat, { read, ci, served, again: () => seatOf(hello.tok, ci, home, seat.nonce, who.s), claim: readSeatStats(hello.stats), rejoin, log });
     holdUnpassed(seat, clock, log);
     // The marks of the files this room was built from: a page whose copies differ says so (`gfx`, below).
     const marks = fileMarksOf(level?.arena2);

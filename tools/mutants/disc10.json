@@ -206,8 +206,8 @@
   {
     "name": "DISC10-D-V1-the-sun-reads-the-past-round",
     "file": "src/systems/passiveSpecials.js",
-    "old": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunAverse(entity) && playerInSunlight(clockMinutes)) {",
-    "new": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunAverse(entity) && playerInSunlight(nowMinutes)) {",
+    "old": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunDamage(career) && playerInSunlight(clockMinutes)) {",
+    "new": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunDamage(career) && playerInSunlight(nowMinutes)) {",
     "tests": [
       "test/systems/disc10_vampire.test.js"
     ]

@@ -315,8 +315,8 @@
   {
     "name": "PW-pistol-on-the-classic-machine",
     "file": "src/combat/playerWeapon.js",
-    "old": "    if (this._pistolsFor()) return this._pistolShot(state, lead); // PISTOL-PORT: a Pistolet's pull is the page's\n    return this._swing(state, lead ? { hand: this.leadHand, flurry: false, off: false } : this._nextStrike());",
-    "new": "    return this._swing(state, lead ? { hand: this.leadHand, flurry: false, off: false } : this._nextStrike());",
+    "old": "    if (this._pistolsFor()) return this._pistolShot(state, lead); // PISTOL-PORT: a Pistolet's pull is the page's\n",
+    "new": "",
     "tests": [
       "test/combat/gun/pistolport.test.js",
       "test/systems/pistolet.test.js"

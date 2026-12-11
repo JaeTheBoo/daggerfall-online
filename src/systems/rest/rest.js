@@ -71,17 +71,31 @@ export const fatigueRecoveryRate = (maxFat) => Math.max(Math.floor(maxFat / 8), 
 
 /** CalculateSpellPointRecoveryRate: 0 for NoRegenSpellPoints careers,
  *  else max(floor(maxMagicka / 8), 1). */
-/** REST-MANA1 (2026-09-23, per-request: "change it so that resting heals mana anyway only for online mode"):
- *  ONLINE, NO CAREER SITS OUT THE REST. Daggerfall's "Inability to regenerate spell points" (the Sorcerer's,
+/** REST-MANA1: ONLINE, NO CAREER SITS OUT THE REST. Daggerfall's "Inability to regenerate spell points" (the Sorcerer's,
  *  and any custom class that takes it) keeps a rested hour from paying any magicka - right for a solo game built
- *  around Spell Absorption, and a party's caster stuck empty while everyone else wakes up full online. Online the
- *  disadvantage no longer stops REST (the rate below, and restFullyHealed's clause in scenes/shared.js); offline it
- *  is Daggerfall's, unchanged. */
+ *  around Spell Absorption, and a party's caster stuck empty while everyone else wakes up full online. Online a rest
+ *  brings such a career's magicka up to NO_REGEN_REST_SHARE of its maximum and no further (restMagickaCeiling), so
+ *  the pick still costs it; offline it is Daggerfall's, unchanged. */
 export const restIgnoresNoRegen = () => isOnlinePage();
+/** The share of its maximum magicka a rest brings a career that cannot regenerate spell points up to, online. */
+export const NO_REGEN_REST_SHARE = 0.5;
 
 export function spellPointRecoveryRate(entity) {
   if (hasSpecialAbility(entity.career, SPECIAL_ABILITY.NoRegenSpellPoints) && !restIgnoresNoRegen()) return 0;
   return Math.max(Math.floor((entity.maxMagicka ?? 0) / 8), 1);
+}
+
+/** The most magicka a rest brings `entity` up to: its maximum, or for a career that cannot regenerate spell points
+ *  NO_REGEN_REST_SHARE of it online and none offline. */
+export function restMagickaCeiling(entity) {
+  const max = entity.maxMagicka ?? 0;
+  if (!hasSpecialAbility(entity.career, SPECIAL_ABILITY.NoRegenSpellPoints)) return max;
+  return restIgnoresNoRegen() ? Math.floor(max * NO_REGEN_REST_SHARE) : 0;
+}
+
+/** The magicka a rested hour gives `entity` standing at `magicka`: its rate, never past restMagickaCeiling. */
+export function restMagickaGain(entity, magicka = entity.magicka ?? 0) {
+  return Math.max(0, Math.min(spellPointRecoveryRate(entity), restMagickaCeiling(entity) - magicka));
 }
 
 // The exhaustion texts: TEXT.RSC 1071 ("you drop to the ground",
@@ -143,7 +157,7 @@ export function exhaustionOutcome({ enemiesNearby = false, swimming = false, ent
       textId: EXHAUSTED_SAFE_TEXT_ID,
       health: healthRecoveryRate(entity, { day, inside }),
       fatigue: fatigueRecoveryRate(maxFatigue(entity)),
-      magicka: spellPointRecoveryRate(entity),
+      magicka: restMagickaGain(entity),
     };
   }
   return { kind: 'spent', damage: spentDamage(entity), line: exhaustedFightingText(), textId: null, inWater: false }; // SPENT-ASHORE: foes about, on dry feet (the water's is `drown`, above)

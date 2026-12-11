@@ -467,7 +467,7 @@
   {
     "name": "POOLS-health-round-gives-nothing",
     "file": "game-server/src/seatVitals.js",
-    "old": "    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) : 0;\n",
+    "old": "    const rh = L.seat ? roundGift(this._poolBook(L, L.seat).round.h, L.hp, L.max, s) + careerHeal(L.seat.sheet, L.max, from, nowMs, L.harmedAt) : 0;\n",
     "new": "    const rh = 0;\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
@@ -891,8 +891,8 @@
   {
     "name": "POOLS-rest-runs-no-health-rounds",
     "file": "game-server/src/seatVitals.js",
-    "old": ") / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S), nowMs);\n",
-    "new": ") / 1000, nowMs);\n",
+    "old": ") / 1000 + roundGift(book.round.h, L.hp, L.max, rounds * ROUND_S) + career, nowMs);\n",
+    "new": ") / 1000 + career, nowMs);\n",
     "tests": [
       "test/server/gameserver_pools.test.js"
     ]

@@ -39,7 +39,7 @@ import {
 import {
   setWorldMinutes, worldMinutes, resetMagicRoundMarker, alignEntityClocks,
 } from '../../src/systems/worldTick.js';
-import { setPassiveSpecialsHost, SUN_DAMAGE_AMOUNT, SUN_DAMAGE_PER_ROUNDS } from '../../src/systems/passiveSpecials.js';
+import { setPassiveSpecialsHost, SUN_DAMAGE_AMOUNT, SUN_DAMAGE_PER_ROUNDS, sunBurnAmount } from '../../src/systems/passiveSpecials.js';
 import { MINUTES_PER_DAY, isDayFromMinutes } from '../../src/systems/gameDate.js';
 import { SPECIAL_ABILITY_BITS } from '../../src/systems/specialAdvantages.js';   // VAMP-DAY: V1's burn is the career's now
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
@@ -176,11 +176,15 @@ test('DISC10-D V1: a two-day fast travel that ARRIVES AT NIGHT burns a sun-damag
       return { night, noon: { hurt: 1e6 - p.health - night.hurt, mod: p.racialOverride?.statMods?.strength } };
     };
     // the law V1 pinned, on the career's DamageFromSunlight (the vampire's own sun arm is gone - VAMP-DAY)
-    const sun = run(mortal({ career: { abilityFlagsAndSpellPointsBitfield: SPECIAL_ABILITY_BITS.sunDamage } }));
+    // a small pool under a deep health, so eleven hours of burns at its share stay under it
+    const sunBody = mortal({ maxHealth: 1e4, career: { abilityFlagsAndSpellPointsBitfield: SPECIAL_ABILITY_BITS.sunDamage } });
+    const sun = run(sunBody);
+    const per = sunBurnAmount(sunBody);   // a share of the maximum health, never under DFU's 12
     assert.equal(sun.night.hurt, 0, 'no sun reaches one who arrives in the dark');
     // ...and the same law by day: the live clock says day, so every 4th round of the window burns
     const burns = Math.floor((at(day + 5, 12) - t1) / SUN_DAMAGE_PER_ROUNDS);   // under the 2880 cap
-    assert.ok(Math.abs(sun.noon.hurt - burns * SUN_DAMAGE_AMOUNT) <= SUN_DAMAGE_AMOUNT, `noon arrival: ${sun.noon.hurt} ~ ${burns * SUN_DAMAGE_AMOUNT}`);
+    assert.ok(per >= SUN_DAMAGE_AMOUNT);
+    assert.ok(Math.abs(sun.noon.hurt - burns * per) <= per, `noon arrival: ${sun.noon.hurt} ~ ${burns * per}`);
     // VAMP-DAY: the vampire - no burn either way, and its stats read the arrival's hour
     const v = run(vampire(VAMPIRE_CLANS.Lyrezi, t0));
     assert.deepEqual([v.night.hurt, v.noon.hurt], [0, 0], 'the sun burns a vampire no more');

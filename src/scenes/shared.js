@@ -46,7 +46,7 @@ import { weatherSunlightScale, FOG_SETTINGS } from '../world/weather.js';   // D
 import { airLight, airColor, litFog, nightFogOn } from '../systems/weather/nightFog.js';   // NIGHT-FOG: the fog lit by the land's own light
 import { seasonValue, SEASONS, dateFromClassicMinutes } from '../systems/gameDate.js';   // DS1: the winter arm of that scale
 import { hasActiveEffect, isEntityWaterWalking, isBlending, isInvisible, isAShade } from '../systems/effects.js';
-import { skillValue, displaySkillValue, tallySkill, tallyMovementSkill, SKILLS, SKILL_NAMES } from '../systems/skills.js';   // MOVE-REAL: the climb's check is a motion tally
+import { skillValue, displaySkillValue, tallySkill, tallyMovementSkill, runStrideOf, SKILLS, SKILL_NAMES } from '../systems/skills.js';   // MOVE-REAL: the climb's check is a motion tally
 import { expandRowValues } from '../systems/quest/questMacros.js';   // MACRO-3: the mastery box's %pcn and %ski
 // LV2: the level-up notification's seams. The CLASSIC lane's line and
 // box are still this file's - the seam takes them and uses them - so
@@ -68,7 +68,7 @@ import { setInfectionHost, vampireClanForFaction } from '../systems/infection.js
 import { findFactions } from '../systems/talk/talk.js';   // V1: GetRegionFaction's FindFactions(Province, region)
 import { FACTION_TYPES } from '../formats/factionFile.js';
 import { killIfAnyLiveStatZero } from '../systems/statMods.js';   // AUDIT 24 (wave 32): the per-entity laws a foe pool owes
-import { hasSpecialAbility, SPECIAL_ABILITY, healthRecoveryRate, fatigueRecoveryRate, spellPointRecoveryRate, restIgnoresNoRegen } from '../systems/rest/rest.js';
+import { hasSpecialAbility, SPECIAL_ABILITY, healthRecoveryRate, fatigueRecoveryRate, restMagickaGain, restMagickaCeiling } from '../systems/rest/rest.js';
 import { entityImprovedAthleticism } from '../systems/enchantments.js';   // AUDIT 26 F044: the ImprovesTalents fatigue arm   // the rested hour's three rates, one home for every host (V5 + S40, same line from two lanes)
 import { getPreventedRestMessage } from '../systems/rest/restSession.js';
 import { pvpFallSpared, takePvpFallSpare } from '../systems/wild/pvpRules.js';   // PVP-RULES
@@ -891,6 +891,7 @@ export function motorStats(entity) {
     get speed() { return entity.stats?.speed != null ? liveStat(entity, 'speed') : 50; },
     get running() { return skillValue(entity, SKILLS.Running); },
     get swimming() { return skillValue(entity, SKILLS.Swimming); },
+    get stride() { return runStrideOf(entity); },
   };
 }
 
@@ -2532,19 +2533,19 @@ export function routeMouseDrag({ walkMode, buttons, keys = null, mode = 'exterio
 export function restVitals(entity, { day = false, inside = true } = {}) {
   entity.health = Math.min(entity.maxHealth, entity.health + healthRecoveryRate(entity, { day, inside }));
   entity.fatigue = Math.min(maxFatigue(entity), (entity.fatigue ?? 0) + fatigueRecoveryRate(maxFatigue(entity)));
-  entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + spellPointRecoveryRate(entity));
+  entity.magicka = Math.min(entity.maxMagicka ?? Infinity, (entity.magicka ?? 0) + restMagickaGain(entity));
   tallySkill(entity, SKILLS.Medical);
   surfacePlayer();
   return restFullyHealed(entity);
 }
 
 /** IsPlayerFullyHealed (:524-537) - health AND fatigue at max, and
- *  magicka at max UNLESS the career cannot regenerate it at all. */
+ *  magicka as high as a rest brings it (rest.js restMagickaCeiling: below the max for a career that cannot
+ *  regenerate it). */
 export const restFullyHealed = (entity) =>
   entity.health === entity.maxHealth
   && (entity.fatigue ?? 0) === maxFatigue(entity)
-  && ((entity.magicka ?? 0) === (entity.maxMagicka ?? 0)
-    || (hasSpecialAbility(entity.career, SPECIAL_ABILITY.NoRegenSpellPoints) && !restIgnoresNoRegen()));   // REST-MANA1: online a no-regen career rests until its magicka is full too
+  && (entity.magicka ?? 0) >= restMagickaCeiling(entity);
 
 /**
  * The RestWindow deps every host shares, so a host adds rest with one

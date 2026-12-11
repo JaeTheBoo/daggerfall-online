@@ -38,8 +38,8 @@
   {
     "name": "VAMPDAY-the-sun-still-burns",
     "file": "src/systems/passiveSpecials.js",
-    "old": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunAverse(entity) && playerInSunlight(clockMinutes)) {",
-    "new": "  if (\n    nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 &&\n    (careerSunAverse(entity) || override?.sunDamage) &&\n    playerInSunlight(clockMinutes)\n  ) {",
+    "old": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunDamage(career) && playerInSunlight(clockMinutes)) {",
+    "new": "  if (\n    nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 &&\n    (careerSunDamage(career) || override?.sunDamage) &&\n    playerInSunlight(clockMinutes)\n  ) {",
     "tests": [
       "test/systems/vampday.test.js"
     ]

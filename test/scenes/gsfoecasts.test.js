@@ -129,7 +129,8 @@ test('foe casts: the cast engine tells the door of my own held caster’s spell 
   const { clientRig } = await import('../server/spellRoom.mjs');
   const { setServedFoeCasts } = await import('../../src/systems/servedCasts.js');
   const { SPELL_ABSORPTION } = await import('../../src/systems/absorption.js');
-  const { magic, player, touch } = clientRig({ live: () => false });
+  // a roll under the career's absorb chance (absorption.js CAREER_ABSORB_CHANCE)
+  const { magic, player, touch } = clientRig({ live: () => false, roll: 0.01 });
   const storm = { ...touch, ...FIRE_STORM, name: 'Fire Storm' };
   const shaman = { _gs: 3, _gsOwn: true, entity: { level: 5, isPlayer: false, activeEffects: [], skills: new Array(40).fill(30), stats: {} }, ai: { feet: [0, 0, 0] } };
   const drunk = [];

@@ -258,7 +258,8 @@ the beast and a vampire need silver, and any other character needs no metal.
 - its save does not restore.
 
 **Waiting for the record.** On a game server that reads records (a seat source), no claim stands for a seat with
-none. Its body runs on the stock body's motor stats: Speed 50, Running 30 and Swimming 30, with no jump boost. A
+none. Its body runs on the stock body's motor stats: Speed 50, Running 30 and Swimming 30, with no jump boost and no
+Athleticism stride. A
 claim under them stands (`game-server/src/seatUnread.js` `unreadStats`). Where the server runs the room's foes, the
 seat sees them but stands out of the fight and the loot (`unserved`): its blows, casts, takes and reports are
 refused, and no foe strikes it. Its read goes on, and it is asked again at `UNREAD_ASKS_MS`, about a minute and a
@@ -710,9 +711,14 @@ unseen there. A character the server holds no count of is counted as before, fro
 page's first report.
 
 **The way between.** Between rooms the count gains what the game gives with no rest: the sky's regeneration, the
-Regenerate's rounds, and a career's Regenerate Health that holds everywhere (DFU `PassiveSpecialsEffect.cs`
-`RegenerateHealth`). A page that joins its own room again is judged for a rest from its leave; one that came through
-a door or over an edge is not.
+Regenerate's rounds, and a career's Regenerate Health that holds everywhere, a share of the maximum every fourth round
+(`regenerateAmount`, `src/systems/passiveSpecials.js`). A page that joins its own room again is judged for a rest
+from its leave; one that came through a door or over an edge is not.
+
+**The career's heals.** A career's Regenerate Health and its Rapid Healing are credited as the page's rounds give them
+(`careerHeal.js`). The server does not run the light, the darkness or the water a flag asks for, so it counts each at
+its most. Rapid Healing's rounds count from `RAPID_HEALING_CALM_MS` past the last harm the count saw. A rest's rounds
+credit both too. Neither pays more than the count lacks.
 
 **A journey.** The judge tells the rooms of each journey it lets go (`actJudge.js` `onJourney`). The note rides the
 character’s carries (`journeyCarry.js`) to its next join in the open world, where a journey ends. Its minutes pass on
@@ -1129,7 +1135,8 @@ page lands its own spells there. A cast on the caster alone still goes up (`gsMa
 server credits its heal and takes its cost. A cast at a target stays the page's.
 
 **What fills the pool.** A rested hour gives back an eighth of the pool, as DFU's
-`CalculateSpellPointRecoveryRate` does, and online every career rests its magicka back. A rested hour takes
+`CalculateSpellPointRecoveryRate` does. Online every career rests its magicka back, but a career that cannot
+regenerate spell points only up to `NO_REGEN_REST_SHARE` of its maximum (`restMagickaCeiling`). A rested hour takes
 `REST_WAIT_PER_HOUR`, 0.75 s. Potions, Spell Absorption, the paths' passives and an item used for its spell give
 back more, and the server does not see them all. So a rise past its credit is counted, not cut, and the count
 takes the page's word: no honest cast is refused for a gain the server missed. The leave line names what rose

@@ -10,6 +10,8 @@ import { seatJoined } from './seatEvents.js';
 
 /** The stock body's motor stats: a new character's Speed, Running and Swimming, and no jump boost. */
 export const STOCK_MOTOR = Object.freeze({ speed: 50, running: 30, swimming: 30, jump: 1 });
+/** And no run scale (Athleticism's `stride`), held only where a claim names one. */
+const STOCK_HELD = Object.freeze({ ...STOCK_MOTOR, stride: 1 });
 
 /** How long a seat with no record waits before each new ask of it, one after the other: about a minute and a half. */
 export const UNREAD_ASKS_MS = Object.freeze([3000, 6000, 12000, 24000, 48000]);
@@ -20,10 +22,10 @@ export const UNREAD_ASKS_MS = Object.freeze([3000, 6000, 12000, 24000, 48000]);
  * @param {Record<string, number>} stats @param {Record<string, number>} claim @param {string[]} over
  */
 export function unreadStats(stats, claim, over) {
-  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump'])) {
+  for (const k of /** @type {const} */ (['speed', 'running', 'swimming', 'jump', 'stride'])) {
     if (claim[k] == null) continue;
-    stats[k] = Math.min(claim[k], STOCK_MOTOR[k]);
-    if (claim[k] > STOCK_MOTOR[k]) over.push(`${k} ${claim[k]} > ${STOCK_MOTOR[k]} with no record`);
+    stats[k] = Math.min(claim[k], STOCK_HELD[k]);
+    if (claim[k] > STOCK_HELD[k]) over.push(`${k} ${claim[k]} > ${STOCK_HELD[k]} with no record`);
   }
 }
 

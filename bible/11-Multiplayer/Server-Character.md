@@ -1674,7 +1674,8 @@ run; a fall is never judged. A halo's socket is not watched: the cell whose cove
 (`stepCeilings`). The judge on the game server works them out (`PACE_KIND`, `game-server/src/character.js`
 `recordPace`): it restores the save the home holds, as a seat's record is restored, and runs the game's formulas on
 it. So the Speed attribute, the Running skill, what the character wears, the effects on it and its powers all count,
-and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed`; the gallop is the ride
+and a skill mastered past 100 counts as the game counts it. The run on foot is `runSpeed` with Athleticism's stride
+(`runStrideOf`); the gallop is the ride
 base on the best horse there is. Flight and a boat have no pace of their own yet: a body that flies or stands
 aboard is held to `wing`. Until a pace is known, the game's top speeds stand (`STEP_MPS`).
 

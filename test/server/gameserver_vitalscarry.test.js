@@ -196,7 +196,8 @@ test('vitals carry: between rooms the count gains what the game’s rule gives w
   vitals._book = () => ({ sky: { regen: 0 } });
   assert.equal(regenAway(vitals, L, seat, { at: WALL, regenTo: WALL + 3_000, regenPerS: 2 }, 10_000, WALL + 10_000), 6, 'a Regenerate only for its own time');
   seat.sheet.career = { regeneration: REGENERATION_FLAGS.general };
-  assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS + 1, WALL), 2, 'a point every fourth round');
+  assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS + 1, WALL), 4, '1% of 200 every fourth round');
+  assert.equal(regenAway(vitals, { max: 40, signed: 1 }, seat, null, 8 * ROUND_MS + 1, WALL), 2, 'never under a point');
   seat.sheet.career = { regeneration: REGENERATION_FLAGS.inDarkness };
   assert.equal(regenAway(vitals, L, seat, null, 8 * ROUND_MS, WALL), 0, 'by darkness it is left to the credit');
   assert.equal(regenAway(vitals, L, seat, null, 0, WALL), 0);
