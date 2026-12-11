@@ -20,8 +20,10 @@ const { runFromMemory } = require('./memoryModules.cjs');
 const INSTALLED_SHELL_SWITCH = '--installed-shell';
 
 /**
- * @typedef {{ source: 'installed' | 'pack' | 'none', version: string | null, onTrial: boolean, why: string }} RunningCode
- * `none`: a second copy, which only hands its start to the first and quits
+ * @typedef {{ source: 'installed' | 'pack' | 'none', version: string | null, shell: string | null, onTrial: boolean,
+ *   why: string }} RunningCode
+ * `none`: a second copy, which only hands its start to the first and quits. `shell` is a pack's whole shell id; the
+ * installed copy's is in its game seed.
  */
 
 /** @param {string} file @returns {string | null} */
@@ -73,7 +75,7 @@ function startShell({ app, argv, env, appDir, chosen, requireInstalled, readText
   app.setPath('userData', userDataFolder({ appData: app.getPath('appData'), env, realm }));
   // a second copy hands its start to the first and quits, before it judges or changes anything
   if (!app.requestSingleInstanceLock()) {
-    chosen({ source: 'none', version: null, onTrial: false, why: 'another copy is running' }, () => {});
+    chosen({ source: 'none', version: null, shell: null, onTrial: false, why: 'another copy is running' }, () => {});
     app.quit();
     return;
   }
@@ -87,7 +89,7 @@ function startShell({ app, argv, env, appDir, chosen, requireInstalled, readText
   const { store, pack } = decision;
   if (!pack || !store) {
     store?.log(`ran the installed v${app.getVersion()}: ${decision.why}`);
-    chosen({ source: 'installed', version: app.getVersion(), onTrial: false, why: decision.why }, () => {});
+    chosen({ source: 'installed', version: app.getVersion(), shell: null, onTrial: false, why: decision.why }, () => {});
     fromInstalled(CODE_PACK_ENTRY);
     return;
   }
@@ -100,7 +102,7 @@ function startShell({ app, argv, env, appDir, chosen, requireInstalled, readText
     store.log(`v${pack.version} came up`);
   };
   store.log(`ran v${pack.version}${onTrial ? ' on trial' : ''}`);
-  chosen({ source: 'pack', version: pack.version, onTrial, why: '' }, codeUp);
+  chosen({ source: 'pack', version: pack.version, shell: pack.shell, onTrial, why: '' }, codeUp);
   try {
     runFromMemory({ files: pack.files, entry: CODE_PACK_ENTRY, appDir, installedOnly: INSTALLED_ONLY });
   } catch (error) {

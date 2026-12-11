@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync, gunzipSync } from 'node:zlib';
 import { createRequire } from 'node:module';
-import { codePack, FIXED, COMMIT, MAIN, BACKUP, INSTALLED_KEYS, PACK_FILES, newKey, packOf } from '../codePackFixtures.mjs';
+import { codePack, FIXED, COMMIT, SHELL, MAIN, BACKUP, INSTALLED_KEYS, PACK_FILES, newKey, packOf } from '../codePackFixtures.mjs';
 
 const require = createRequire(import.meta.url);
 const { trustedKeysOf, releaseKeyId } = require('../../app/lib/signingKeys.cjs');
@@ -29,6 +29,7 @@ test('CODEPACK-1: a signed pack reads back whole, and every file it carries is t
   assert.equal(pack.version, '0.2.0');
   assert.equal(pack.commit, COMMIT);
   assert.equal(pack.fixed, FIXED);
+  assert.equal(pack.shell, SHELL);
   assert.deepEqual(Object.fromEntries(pack.files), PACK_FILES);
   assert.equal(envelopeOf(packOf('0.2.0')).keyId, releaseKeyId(MAIN.entry.publicKey), 'the envelope names the key by its id');
 });
@@ -78,7 +79,13 @@ test('CODEPACK-6: a pack carries only plain script and data paths, main.cjs amon
   for (const installed of codePack.INSTALLED_ONLY) {
     assert.throws(() => codePack.readCodePack(signedStatement({ ...statement, files: { ...statement.files, [installed]: '{}' } }), { keys: KEYS }), refusedWith('path'), installed);
   }
-  assert.deepEqual([...codePack.INSTALLED_ONLY], ['loader.cjs', 'package.json', 'lib/releaseKeys.json']);
+  assert.deepEqual([...codePack.INSTALLED_ONLY], [
+    'loader.cjs',
+    'package.json',
+    'lib/releaseKeys.json',
+    'lib/arena2Probe.cjs',
+    'lib/arena2Detect.cjs',
+  ]);
   const { 'main.cjs': entry, ...rest } = statement.files;
   assert.ok(entry);
   assert.throws(() => codePack.readCodePack(signedStatement({ ...statement, files: rest }), { keys: KEYS }), refusedWith('shape'));
@@ -87,12 +94,21 @@ test('CODEPACK-6: a pack carries only plain script and data paths, main.cjs amon
   assert.doesNotThrow(() => codePack.readCodePack(signedStatement({ ...statement, files: { ...statement.files, 'lib/data.json': '{}', 'lib/deep/x.cjs': '' } }), { keys: KEYS }));
 });
 
-test('CODEPACK-7: a pack names its version, commit and fixed part in their shapes', () => {
+test('CODEPACK-7: a pack names its version, commit, fixed part and whole shell in their shapes', () => {
   const statement = JSON.parse(gunzipSync(Buffer.from(envelopeOf(packOf('0.2.0')).signed, 'base64')).toString('utf8'));
-  for (const change of [{ version: '0.2' }, { version: 'v0.2.0' }, { commit: 'abc' }, { fixed: 'F'.repeat(64) }, { fixed: undefined }]) {
+  const changes = [
+    { version: '0.2' },
+    { version: 'v0.2.0' },
+    { commit: 'abc' },
+    { fixed: 'F'.repeat(64) },
+    { fixed: undefined },
+    { shell: 'b'.repeat(63) },
+    { shell: undefined },
+  ];
+  for (const change of changes) {
     assert.throws(() => codePack.readCodePack(signedStatement({ ...statement, ...change }), { keys: KEYS }), refusedWith('shape'), JSON.stringify(change));
   }
-  assert.throws(() => codePack.signCodePack({ version: '0.2.0', commit: COMMIT, fixed: FIXED, files: {} }, MAIN.privateKey), refusedWith('shape'), 'the signer refuses what a reader would');
+  assert.throws(() => codePack.signCodePack({ version: '0.2.0', commit: COMMIT, fixed: FIXED, shell: SHELL, files: {} }, MAIN.privateKey), refusedWith('shape'), 'the signer refuses what a reader would');
 });
 
 test('CODEPACK-8: a signed pack can never unzip past the cap', () => {
@@ -137,6 +153,9 @@ test('CODEPACK-11: the code seed names the fixed part only for the version it wa
   assert.equal(codePack.fixedOfSeed(JSON.stringify({ format: 2, version: '0.2.0', fixed: FIXED }), '0.2.0'), null);
   assert.equal(codePack.fixedOfSeed(JSON.stringify({ format: 1, version: '0.2.0', fixed: 'f' }), '0.2.0'), null);
   assert.equal(codePack.CODE_SEED_FILE, 'code-seed.json');
+  assert.equal(codePack.fixedOfSeed(codePack.codeSeedText({ version: '0.2.0', fixed: FIXED }), '0.2.0'), FIXED, 'the seed a release writes reads back');
+  assert.throws(() => codePack.codeSeedText({ version: '0.2', fixed: FIXED }), refusedWith('shape'));
+  assert.throws(() => codePack.codeSeedText({ version: '0.2.0', fixed: 'f' }), refusedWith('shape'));
 });
 
 test('CODEPACK-12: versions are newer part by part, as numbers', () => {
@@ -154,4 +173,25 @@ test('CODEPACK-13: the release checks read keys through the shared module, and s
   assert.throws(() => releaseSignature.trustedKeysOf([{ name: 'bad', publicKey: 'nope' }]), (error) => error.name === 'ReleaseSignatureError' && error.code === 'key');
   const installed = require('../../app/lib/releaseKeys.json').keys;
   assert.deepEqual(installed.map((key) => [key.name, key.signsKeyLists === true]), [['main', false], ['backup', true]], 'the offline backup key alone signs key lists');
+});
+
+test('CODEPACK-14: a pack carries main.cjs and the scripts and data under lib/, never an installed-only file', () => {
+  for (const carried of ['main.cjs', 'lib/gameStore.cjs', 'lib/hostingPin.cjs', 'lib/deep/data.json']) {
+    assert.equal(codePack.isCodePackFile(carried), true, carried);
+  }
+  const fixedPart = [
+    'loader.cjs',
+    'preload.cjs',
+    'launcherPreload.cjs',
+    'launcher/index.html',
+    'lib/privateHost.mjs',
+    'lib/legalLaw.js',
+    'private/host.mjs',
+    'game-seed.json',
+    'afterPack.cjs',
+    'lib/x.cjs.bak',
+  ];
+  for (const installed of [...fixedPart, ...codePack.INSTALLED_ONLY]) {
+    assert.equal(codePack.isCodePackFile(installed), false, installed);
+  }
 });

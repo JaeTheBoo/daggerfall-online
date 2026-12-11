@@ -26,6 +26,11 @@
 //      version is current again, the bad one deleted and remembered (`failed`), and that release takes the installer's
 //      path from then on.
 //
+// THE SHELL IT RUNS ON. Each version's index names the shell it was built for. The store is opened with the shell that
+// runs now (the installed copy's, or a code pack's: app/lib/shellStart.cjs), and plays a version only on that shell:
+// one readied for another is dropped, and one in use that was built for another gives way to the newest that fits. A
+// version on trial whose code pack is on trial too gets the pack's starts before it is rolled back.
+//
 // A NEW INSTALL starts over: a state.json from another seed (the installer brought a new one) is reset and every version
 // folder deleted - the seed is now at least as new as anything the channel brought, or the player chose an older install
 // by hand. Plain Node, no Electron: test/tooling/da13_gamechannel.test.js drives it over temp folders.
@@ -34,6 +39,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { GAME_CHANNEL, GAME_ENTRY, GameChannelError, sha256, readSeed, planUpdate, planRanges, checkRangeAnswer, decodeFile, isSafeGamePath } = require('./gameChannel.cjs');
+
+const SHELL_ID = /^[0-9a-f]{64}$/;
 const { isNewerRelease } = require('./updateCheck.cjs');
 
 /** How many failed versions are remembered. */
@@ -58,8 +65,10 @@ const freshState = (seedVersion) => ({ channel: GAME_CHANNEL, seed: seedVersion,
 
 /**
  * The game store over `root` (<userData>/Game), for an install whose bundled copy is `seed` (readSeed's) under `dist`.
+ * `shell` is the shell that runs now, the installed copy's unless a code pack runs, and `codeOnTrial` says that pack is
+ * on trial.
  */
-function openGameStore({ root, seed, dist }) {
+function openGameStore({ root, seed, dist, shell = seed.shell, codeOnTrial = false }) {
   const seedFiles = new Map(seed.files.map((f) => [f.path, f.sha256]));
   const STATE = path.join(root, 'state.json');
   const versionDir = (v) => path.join(root, `v${v}`);
@@ -77,7 +86,8 @@ function openGameStore({ root, seed, dist }) {
   }
 
   /** A version's index, read and checked - every file of its own still on disk at its size, every other one the seed's
-   *  at the same sha256 - or null (and a folder without one is a version never finished). */
+   *  at the same sha256 - or null (and a folder without one is a version never finished). An index from before shells
+   *  were named was built for the installed copy's. */
   function readIndex(v) {
     try {
       const j = JSON.parse(fs.readFileSync(path.join(versionDir(v), 'index.json'), 'utf8'));
@@ -90,7 +100,8 @@ function openGameStore({ root, seed, dist }) {
         } else if (seedFiles.get(f.path) !== f.sha256) return null;
         byPath.set(f.path, { sha256: f.sha256, size: f.size, own: !!f.own });
       }
-      return byPath.has(GAME_ENTRY) ? { version: v, byPath } : null;
+      const builtFor = SHELL_ID.test(j.shell) ? j.shell : seed.shell;
+      return byPath.has(GAME_ENTRY) ? { version: v, byPath, shell: builtFor } : null;
     } catch { return null; }
   }
 
@@ -114,9 +125,26 @@ function openGameStore({ root, seed, dist }) {
   }
   sweep([state.current, state.previous, state.ready]);
 
+  /** The version in use was built for another shell: the one before it plays if it was built for this one, else the
+   *  install's own copy if that was. With neither, the version in use stays. Answers the version given up, or null. */
+  function leaveForShell() {
+    const left = state.current;
+    if (!left || !index || index.shell === shell) return null;
+    const back = state.previous ? readIndex(state.previous) : null;
+    const backFits = back?.shell === shell;
+    if (!backFits && seed.shell !== shell) return null;
+    state = { ...state, current: backFits ? state.previous : null, previous: null, trial: false, tries: 0 };
+    index = backFits ? back : null;
+    save();
+    fs.rmSync(versionDir(left), { recursive: true, force: true });
+    return left;
+  }
+
   const store = {
     root,
     seed,
+    /** The shell that runs now, which a release's game must be built for to be played here. */
+    shell,
 
     /** The version played: the channel's, or the install's own. */
     version: () => index?.version ?? seed.version,
@@ -197,6 +225,7 @@ function openGameStore({ root, seed, dist }) {
         writeJson(path.join(dir, 'index.json'), {
           channel: GAME_CHANNEL,
           version: v,
+          shell: manifest.shell,
           files: manifest.files.map((e) => ({ path: e.path, size: e.size, sha256: e.sha256, own: own.has(e.path) })),
         });
         if (!readIndex(v)) throw new GameChannelError('state', `v${v} did not read back whole`);
@@ -215,6 +244,7 @@ function openGameStore({ root, seed, dist }) {
     activate(v) {
       const next = readIndex(v);
       if (!next) throw new GameChannelError('state', `v${v} is not staged here`);
+      if (next.shell !== shell) throw new GameChannelError('shell', `v${v} was built for another shell`);
       const replaced = state.current;
       let previous = replaced;
       if (state.trial && replaced && replaced !== v) {
@@ -242,14 +272,19 @@ function openGameStore({ root, seed, dist }) {
       save();
     },
 
-    /** At launch, before any window: a trial whose boot never came up is rolled back; a version readied while the game
-     *  last ran becomes the one played. Says what it did. */
+    /** At launch, before any window: a trial whose boot never came up is rolled back, unless the code pack it was built
+     *  with is on trial too; a version built for another shell gives way; a version readied while the game last ran
+     *  becomes the one played if it was built for this shell. Says what it did. */
     startup() {
       const did = {};
-      if (state.trial && state.tries >= 1) did.rolledBack = store.rollback();
+      const packStillOnTrial = codeOnTrial && index?.shell === shell;
+      if (state.trial && state.tries >= 1 && !packStillOnTrial) did.rolledBack = store.rollback();
+      const leftForShell = leaveForShell();
+      if (leftForShell) did.leftForShell = leftForShell;
       const r = state.ready;
       if (r) {
-        if (newer(r, store.version()) && !state.failed.includes(r) && readIndex(r)) { store.activate(r); did.activated = r; } else {
+        const readied = readIndex(r);
+        if (newer(r, store.version()) && !state.failed.includes(r) && readied?.shell === shell) { store.activate(r); did.activated = r; } else {
           state = { ...state, ready: null };
           save();
           if (r !== state.current && r !== state.previous) fs.rmSync(versionDir(r), { recursive: true, force: true });

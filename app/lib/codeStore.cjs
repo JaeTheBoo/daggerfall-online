@@ -222,26 +222,39 @@ function openCodeStore({ root, now = () => new Date() }) {
     },
 
     /**
-     * A pack file brought from a release, kept for the next start - or a throw, and nothing written. It must verify
-     * with `keys`, be newer than the installed copy and not below the floor, not have failed here, and be built for
-     * the installed copy's fixed part.
+     * A pack file brought from a release, read and checked but not kept - or a throw. It must verify with `keys`, be
+     * newer than the installed copy and not below the floor, not have failed here, and be built for the installed
+     * copy's fixed part.
      * @param {Buffer} fileBytes
      * @param {{ installedVersion: string, fixed: string, keys: ReturnType<typeof trustedKeysOf> }} installed
-     * @returns {string} the version kept
+     * @returns {ReturnType<typeof readCodePack>}
      */
-    stage(fileBytes, { installedVersion, fixed, keys }) {
+    check(fileBytes, { installedVersion, fixed, keys }) {
       const pack = readCodePack(fileBytes, { keys });
       if (!isNewerVersion(pack.version, installedVersion)) throw new Error(`v${pack.version} is not newer than the installed copy`);
       if (state.floor && isNewerVersion(state.floor, pack.version)) throw new Error(`v${pack.version} is older than v${state.floor}`);
       if (state.failed.includes(pack.version)) throw new Error(`v${pack.version} failed here`);
       if (pack.fixed !== fixed) throw new Error(`v${pack.version} was built for another installed copy`);
+      return pack;
+    },
+
+    /**
+     * A pack file brought from a release, checked as `check` does and kept for the next start - or a throw, and
+     * nothing written.
+     * @param {Buffer} fileBytes
+     * @param {{ installedVersion: string, fixed: string, keys: ReturnType<typeof trustedKeysOf> }} installed
+     * @returns {string} the version kept
+     */
+    stage(fileBytes, installed) {
+      const pack = store.check(fileBytes, installed);
       writeAtomic(file(packFileName(pack.version)), fileBytes);
       return pack.version;
     },
 
     /**
      * A key list brought from a release, kept - or a throw, and nothing written. Signed by an installed key marked
-     * `signsKeyLists`, and never older than the list this copy holds.
+     * `signsKeyLists`, and never older than the list this copy holds. The list this copy holds already is not
+     * written again.
      * @param {Buffer} fileBytes
      * @param {ReadonlyArray<{ name: string, publicKey: string, signsKeyLists?: boolean }>} installedKeyList
      * @returns {number} the list's serial
@@ -249,6 +262,7 @@ function openCodeStore({ root, now = () => new Date() }) {
     acceptKeyList(fileBytes, installedKeyList) {
       const list = readKeyList(fileBytes, { installedKeys: trustedKeysOf(installedKeyList) });
       if (list.serial < state.keySerial) throw new Error(`key list ${list.serial} is older than ${state.keySerial}`);
+      if (list.serial === state.keySerial && store.keyListFor(installedKeyList)) return list.serial;
       writeAtomic(file(KEY_LIST_FILE), fileBytes);
       save({ ...state, keySerial: list.serial });
       return list.serial;

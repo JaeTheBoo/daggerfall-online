@@ -156,8 +156,8 @@
   {
     "name": "DA10-22-the-install-ignores-an-open-dialog",
     "file": "app/main.cjs",
-    "old": "  } else if (step === 'install') { if (!launcher.dialogs) installFromLauncher(); } else if (step === 'launch') launchGame();\n",
-    "new": "  } else if (step === 'install') { installFromLauncher(); } else if (step === 'launch') launchGame();\n",
+    "old": "  } else if (step === 'install') { if (!launcher.dialogs) installFromLauncher(); } else if (step === 'restart')",
+    "new": "  } else if (step === 'install') { installFromLauncher(); } else if (step === 'restart')",
     "tests": ["test/tooling/da10_launcher.test.js"]
   },
   {

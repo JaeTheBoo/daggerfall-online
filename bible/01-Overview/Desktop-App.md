@@ -60,18 +60,22 @@ newest release on main's line, whose tag this repository keeps (`infra/realm/dep
 `publish: null` and no update metadata.
 
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
-   `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number and shell id,
-   and names the commit every job builds and tags: for a main release, the one the deploy verified and published.
+   `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number, the shell id
+   and the fixed part's id (`fixed`), and names the commit every job builds and tags: for a main release, the one the
+   deploy verified and published.
 2. `gate` runs `.github/workflows/verify.yml` on the commit of a dispatch. A main release skips it, because
    the deploy's run verified that commit already.
 3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, indexes the bundled
-   game (`scripts/desktopRelease.mjs seed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
-4. `sign` runs when every leg passed. It lists each built file's size, sha256 and sha512 and signs the list with
-   `RELEASE_SIGNING_KEY` (`sign`), then reads it back with the shell's own keys. It is the only job in the
+   game (`scripts/desktopRelease.mjs seed`), writes the code seed (`codeseed`) and runs electron-builder. The Ubuntu
+   leg packs the game (`pack`).
+4. `sign` runs when every leg passed. It builds the code pack from the commit and signs it, and adds the signed key
+   list when the tree has one. Then it lists each file's size, sha256 and sha512 and signs the list with
+   `RELEASE_SIGNING_KEY` (`sign`), and reads it back with the shell's own keys. It is the only job in the
    `release-signing` environment and holds no other secret (Signed releases, below).
 5. `publish` runs only when every leg passed and `sign` did. It adds each download under its two older names
-   (`alias`), checks the set is whole (`check`), and checks the signed statement against every file's bytes
-   (`verify`). `delta` fails it when the game update would re-download over half the game. It writes
+   (`alias`), checks the set is whole (`check`), and checks the signed statement against every file's bytes, and
+   the code pack and key list against the shell's keys (`verify`). `delta` fails it when the game update would
+   re-download over half the game. It writes
    the notes (`notes`), refuses an already published tag, and stages a draft at the built commit. One PATCH publishes
    it. `shouldMarkLatest` keeps a re-cut of an older build from taking `latest`.
 
@@ -81,7 +85,8 @@ The downloads keep fixed names (`app/lib/downloads.cjs` `DOWNLOAD_FILES`): `Dagg
 also carries every download under the names it had before (`OLD_DOWNLOAD_FILES`, one set per earlier product
 name), so older copies and shared links still reach it. The game channel's own files keep their names
 (`DFO-Online-game.json.gz`, `DFO-Online-game.pack`): every installed launcher asks for exactly those. The signed
-statement is `Daggerfall-Online-release.json`. The installers carry no operating system's code signature; the macOS
+statement is `Daggerfall-Online-release.json`, the code pack `Daggerfall-Online-code.json`, and the key list, when
+there is one, `Daggerfall-Online-keys.json`. The installers carry no operating system's code signature; the macOS
 app is signed ad hoc (`app/afterPack.cjs`).
 
 **Update numbers.** The player sees `Update MAJOR.MINOR.PATCH`, not the installer's version.
@@ -153,8 +158,18 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
 - **On disk** (`app/lib/gameStore.cjs`), a version lives in `<userData>/Game/v<version>/`: its index and only the files
   that differ from the installer's seed. It is staged, made whole when `index.json` lands, then put on trial. The
   game's first boot proves it, and the version before it is deleted. A boot that fails rolls back.
+- **On its own shell.** Each version's index names the shell it was built for, and a version plays only on that shell:
+  the installed copy's, or the code pack's that runs. A version readied for another shell is dropped. A version in use
+  that was built for another gives way to the one before it, or to the install's own, whichever was built for this
+  shell. A version on trial whose code pack is on trial too gets the pack's starts before it rolls back.
 - **When it plays.** With the launcher open it plays at once. With the game running it plays at the next start.
-- **The shell itself** updates only by its installer, when a release changes the shell id or the channel fails.
+- **The shell's code.** When a release changes only the main process's scripts (`main.cjs` and `lib/`), its fixed
+  part is the installed copy's, and its code pack carries the change (`routeFor` answers `code`). The copy fetches the
+  pack and holds it to the signed statement and the code store's checks (`app/lib/codeChannel.cjs`). Then it stages
+  the game built for that pack, and keeps the pack only once that game is whole. Both play from the next start.
+  With the launcher waiting, the app starts again before play. With a game running, the player is told, and File >
+  Restart to Update or the update screen starts the app again.
+- **The shell itself** updates only by its installer, when a release changes the fixed part or the channel fails.
   `app/lib/autoUpdate.cjs` `updateTransport`: an installed NSIS copy and a running AppImage use electron-updater, which
   installs at quit (no prerelease, no downgrade). It never downloads on its own: `askUpdater` holds `latest.yml`'s
   files to the signed statement, then starts the download. Every other copy uses the notice.
@@ -183,10 +198,14 @@ download names are copies made after signing, which no updater reads, so the sta
 
 **The keys.** `node tools/releaseKey.mjs <name> <file>` makes one. It writes the private half to a file outside the
 repository, never over another, and adds the public half to `releaseKeys.json`. The shell trusts two keys. `main` is
-the `sign` job's `RELEASE_SIGNING_KEY`, in the `release-signing` environment. `backup` is kept offline. If `main` is
-lost or leaked, `backup` signs a key list without it (The loader and code packs, below), and a release signed with
-`backup` ships the new `releaseKeys.json`. The `sign` job reads its statement back
-with the shell's own keys, so a key the shell does not trust signs nothing.
+the `sign` job's `RELEASE_SIGNING_KEY`, in the `release-signing` environment. `backup` is kept offline. The `sign`
+job reads its statement back with the shell's own keys, so a key the shell does not trust signs nothing.
+
+**Replacing `main`.** If `main` is lost or leaked, make its successor, take the old key out of `releaseKeys.json`, and
+run `node tools/signKeyList.mjs <backup-key-file>`. It signs the trusted keys with `backup` into
+`signedKeyList.json` in `tools`, each list one serial past the last. Every release carries that file while it is in the
+tree. A copy takes it before it reads the release's statement, so a release signed with the new key reaches it
+(The loader and code packs, below). The same release ships the new `releaseKeys.json` to new installs.
 
 The test realm's copy updates from its own feed (A test realm's copy, below), which carries no signed statement.
 
@@ -195,9 +214,11 @@ The test realm's copy updates from its own feed (A test realm's copy, below), wh
 The app starts at `app/loader.cjs`, which only an installer changes. It sets the userData folder, takes the
 single-copy lock and chooses the code to run (`app/lib/shellStart.cjs` `startShell`). A second copy quits before it
 reads anything. A code pack is the main process's scripts, `main.cjs` and `lib/`, in one signed file
-(`app/lib/codePack.cjs`). It never carries `INSTALLED_ONLY`: the loader, `package.json` and `releaseKeys.json`.
+(`app/lib/codePack.cjs`). It never carries `INSTALLED_ONLY`: the loader, `package.json`, `releaseKeys.json`, and the
+ARENA2 probe, which a utility process starts from its file on disk.
 
-Packs wait in `<userData>/Shell/` as `code-v<version>.json` (`app/lib/codeStore.cjs`). At every start the loader checks
+A release's pack arrives with the update check (The shell's code, above). Packs wait in `<userData>/Shell/` as
+`code-v<version>.json` (`app/lib/codeStore.cjs`). At every start the loader checks
 each pack again, newest first, and runs the first that passes. It must be signed by a trusted key, newer than the
 installed copy, not below the floor, not failed here, and built for the installed copy's fixed part. The fixed part's
 id is in `code-seed.json`, which the release writes into the app. A pack that does not pass is deleted.
@@ -363,6 +384,9 @@ nobody who began it.
   any doubt runs the installed copy (the owner).
 - Only the offline `backup` key signs a key list, and `main` never changes it. A leaked `backup` needs an installer
   (the owner).
+- A release that changes only the shell's code reaches every copy built with the same fixed part as a code pack,
+  with no installer. Electron, the packages, the loader and the rest of the fixed part still go by the installer
+  (the owner).
 - A code pack on trial gets two starts to come up before it fails, and `--installed-shell` starts the installed code
   whatever packs there are (the owner).
 - A private server answers nothing without its join code, and a bridge answers the game page alone (the owner).
@@ -388,6 +412,8 @@ nobody who began it.
   `app/lib/memoryModules.cjs`, `app/lib/userDataFolder.cjs`, `test/tooling/codepack.test.js`,
   `test/tooling/codestore.test.js`, `test/tooling/shellloader.test.js`, `tools/mutants/shellcode.json` - the loader
   and code packs
+- `app/lib/codeChannel.cjs`, `tools/signKeyList.mjs`, `test/tooling/shellchannel.test.js`,
+  `tools/mutants/shellrelease.json` - code packs and key lists through releases
 - `test/systems/save/filestorage.test.js`, `test/systems/save/savetransfer.test.js` - the stores
 - `app/lib/storageHost.cjs`, `test/tooling/sandboxpreload.test.js` - the sandboxed game page's store, its preload run
   in a vm that, like the sandbox, gives out `electron` alone
@@ -410,8 +436,9 @@ nobody who began it.
 
 ## Open
 
-- Releases do not yet publish code packs, code seeds or key lists, so every copy runs its installed code with its
-  installed keys. The loader is checked on a packaged Windows copy with test keys, not on a player's PC.
+- No release has carried a code pack yet. The first release with the loader goes out by the installer, since it
+  changes the fixed part. The loader is checked on a packaged Windows copy with test keys, not on a player's PC.
+- No key list is signed yet, so every copy checks with its installed keys.
 - Not seen on real hardware: a silent NSIS install and reopen on Windows, an AppImage swap, the macOS app.
 - Vulkan: the blank-window box over a truly blank window and the backdrop flip are not checked on a Windows GPU.
 - `LEGACY_DOWNLOAD_FILES` copies go once no copy older than the rename is left to ask for them.

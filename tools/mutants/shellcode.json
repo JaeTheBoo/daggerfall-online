@@ -308,8 +308,8 @@
   {
     "name": "SHELLCODE-35-releases-ignore-the-key-list",
     "file": "app/main.cjs",
-    "old": "  keyList: openCodeStore({ root: path.join(app.getPath('userData'), CODE_STORE_FOLDER) }).keyListFor(installedReleaseKeys)?.keyList ?? installedReleaseKeys,\n",
-    "new": "  keyList: installedReleaseKeys,\n",
+    "old": "const signedReleases = createSignedReleases({ fetch: gameFetch, keyList: codeChannel.keyList() });\n",
+    "new": "const signedReleases = createSignedReleases({ fetch: gameFetch, keyList: installedReleaseKeys });\n",
     "tests": [
       "test/tooling/shellloader.test.js"
     ]

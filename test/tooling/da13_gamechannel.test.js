@@ -478,7 +478,7 @@ test('DA13: the shell - the game\'s channel asked first everywhere, served by th
   assert.match(preload, /onUpdateReady: \(cb\) => \{\s*updateListeners\.push\(cb\);\s*if \(updateHeard\) cb\(updateHeard\);[\s\S]*?ipcRenderer\.send\('dagger:game-up'\);\s*\},/, 'the game\'s boot subscribing is its word that it came up');
   assert.match(rd('src/main.js'), /Promise\.all\(\[import\('\.\/systems\/shellUpdates\.js'\), import\('\.\/systems\/notify\.js'\)\]\)\s*\.then\(\(\[updates, notify\]\) => updates\.listenForShellUpdates\(globalThis\.daggerShell/, 'and it subscribes once its own lazy modules have loaded');
   // Restart to Update reloads onto a version the channel brought - the page's own Leave/Stay asks first
-  assert.match(sliceOf('async function restartToUpdate()', '/** A box over the window'), /if \(updateReady\?\.game\) \{ reloadOntoUpdate\(\); return; \}/);
+  assert.match(sliceOf('async function restartToUpdate()', '/** A box over the window'), /if \(updateReady\?\.game && !updateReady\.code\) \{ reloadOntoUpdate\(\); return; \}/);
   assert.match(sliceOf('function reloadOntoUpdate()', '/** The menu\'s check, out loud'), /markLeaving\(gameWindow\.webContents\);\s*gameWindow\.webContents\.reload\(\);/);
   // opened once, by the one instance, before ready and so before the first request (SHADER-EASE CACHE-TURN moved it)
   assert.match(main, /\nif \(isSingleInstance\) \{ openGame\(\); turnGpuCache\(/);
