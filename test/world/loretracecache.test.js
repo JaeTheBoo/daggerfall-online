@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { memoryIdb } from '../memoryIdb.mjs';
 import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
 import { decodeLoreCells } from '../../src/world/tamriel/loreLand.js';
+import { carveLoreNiben } from '../../src/world/tamriel/loreNiben.js';
 import { buildLoreTrace, loreTraceAlone, preloadLoreTrace } from '../../src/world/tamriel/loreTrace.js';
 import {
   LORE_CACHE_VERSION,
@@ -119,13 +120,13 @@ test('lore cache: the boot builds and keeps once, then takes the kept trace; wit
 test('lore cache: the trace law answers as it did under LORE_CACHE_VERSION', () => {
   const trace = buildLoreTrace(LORE_LAND, bay);
   const print = fnv32(trace.labels, fnv32(trace.relief, fnv32(trace.province, fnv32(trace.land)))).toString(36);
-  const PRINTS = Object.freeze({ 1: 'r5jile' });
+  const PRINTS = Object.freeze({ 1: 'r5jile', 2: 'mirru0' });
   assert.equal(print, PRINTS[LORE_CACHE_VERSION], `the trace answers otherwise than under LORE_CACHE_VERSION ${LORE_CACHE_VERSION}: move it and record '${print}' under the new number`);
 });
 
-test('lore cache: the trace with no Bay is the lore land\'s own coasts, a coarse square a map square', () => {
-  const alone = loreTraceAlone(LORE_LAND);
+test('lore cache: the trace with no Bay is the lore land\'s own coasts, the Niben carved, a coarse square a map square', () => {
+  const alone = loreTraceAlone(LORE_LAND), carved = carveLoreNiben(decodeLoreCells(LORE_LAND), LORE_LAND);
   assert.deepEqual([alone.w, alone.h, alone.cellsPerUnit], [LORE_LAND.pictureWidth, LORE_LAND.pictureHeight, cellsPerUnit]);
-  for (let index = 0; index < cells.length; index += 997) assert.equal(alone.relief[index], cells[index], `cell ${index}`);
-  for (let index = 0; index < cells.length; index += 997) assert.equal(alone.labels[index] > 0, cells[index] > 0, `label ${index}`);
+  for (let index = 0; index < carved.length; index += 997) assert.equal(alone.relief[index], carved[index], `cell ${index}`);
+  for (let index = 0; index < carved.length; index += 997) assert.equal(alone.labels[index] > 0, carved[index] > 0, `label ${index}`);
 });

@@ -1,9 +1,11 @@
 // @ts-check
 // The lore trace: Tamriel as the game reads it, made on the player's machine from the lore land (loreLandData.js) and
-// the player's own Bay. The Bay is seamed in (loreSeam.js), the provinces flood between the border lines
-// (loreBorders.js), and inside the Bay's rectangle each land cell takes its own region's province. The trace keeps a
-// coarse cell a map square for the readers that walk that grid, and the fine cells for the land law and the ground.
+// the player's own Bay. The Niben is carved to sea (loreNiben.js), the Bay is seamed in (loreSeam.js), the
+// provinces flood between the border lines (loreBorders.js), and inside the Bay's rectangle each land cell takes its
+// own region's province. The trace keeps a coarse cell a map square for the readers that walk that grid, and the fine
+// cells for the land law and the ground.
 import { decodeLoreCells } from './loreLand.js';
+import { carveLoreNiben, loreNibenSquares } from './loreNiben.js';
 import { seamLoreToBay, seamProvinces } from './loreSeam.js';
 import { loreProvinces } from './loreBorders.js';
 import { NO_PROVINCE } from './tamrielLand.js';
@@ -41,13 +43,14 @@ export function loreFit(lore) {
 
 /**
  * The lore trace over the player's Bay. A coarse square is land where most of its cells are, and takes the province most
- * of its land holds; land of no province is NO_PROVINCE in `labels` and 0 in `province`.
+ * of its land holds; land of no province is NO_PROVINCE in `labels` and 0 in `province`. A square the Niben runs
+ * through is sea.
  * @param {LoreLand} lore the lore land
  * @param {BayMap} bay the Bay's own map by pixel: land, WOODS.WLD heights, province ids
  */
 export function buildLoreTrace(lore, bay) {
   const { width, height, cellsPerUnit } = lore;
-  const relief = seamLoreToBay(decodeLoreCells(lore), lore, bay);
+  const relief = seamLoreToBay(carveLoreNiben(decodeLoreCells(lore), lore), lore, bay);
   const labels = loreProvinces(relief, width, height, cellsPerUnit);
   seamProvinces(labels, relief, lore, bay);
   return traceOfCells(lore, relief, labels);
@@ -58,7 +61,7 @@ export function buildLoreTrace(lore, bay) {
  * the Bay (the staff's map). @param {LoreLand} lore the lore land
  */
 export function loreTraceAlone(lore) {
-  const relief = decodeLoreCells(lore);
+  const relief = carveLoreNiben(decodeLoreCells(lore), lore);
   return traceOfCells(lore, relief, loreProvinces(relief, lore.width, lore.height, lore.cellsPerUnit));
 }
 
@@ -87,6 +90,10 @@ function traceOfCells(lore, relief, labels) {
       land[y * w + x] = 1;
       province[y * w + x] = most === NO_PROVINCE ? 0 : most;
     }
+  for (const [x, y] of loreNibenSquares()) {
+    land[y * w + x] = 0;
+    province[y * w + x] = 0;
+  }
   return { w, h, land, province, relief, cellsPerUnit, labels };
 }
 

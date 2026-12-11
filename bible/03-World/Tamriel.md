@@ -41,9 +41,13 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   same ground.
 - **Waters** (`src/world/tamriel/tamrielWaters.js`). Cyrodiil's rivers and lakes are carved into the land. A river's
   source and mouth are where the lore map puts them; its course between is the cheapest path over the lore land's
-  heights, so it runs down a valley. The lore land does not carve the Niben or Lake Rumare into the sea yet, so ships
-  reach the Imperial City only on a picture trace (`NIBEN_COURSE`, `openNiben`). The city's lake is the sea's own
-  water, reached through a mouth in the far shore (`src/world/imperialCity.js` `IMPERIAL.mouth`).
+  heights, so it runs down a valley. Lake Rumare and the Niben are the sea's own water. The city's lake is reached
+  through a mouth in the far shore (`src/world/imperialCity.js` `IMPERIAL.mouth`).
+- **The Niben** (`src/world/tamriel/loreNiben.js`). The heightmap draws the river thinner than a cell, so the trace
+  carves it to sea along `LORE_NIBEN`: a channel three cells wide from the lake below the city to the Niben Bay, and
+  from the bay down to the Topal Bay. The course runs through the centres of its map squares, and each of those squares
+  is sea on the trace's square grid, so the sea lanes find the river too. Ships sail from the open sea up the Niben to
+  the Imperial City's Waterfront canal, and its packets run to the Niben Bay, Leyawiin and the Topal Bay.
 - **The held map** (`src/ui/heldMap.js`, `src/ui/tamrielInk.js`). The enhanced world sheet zooms out past the Bay onto
   the continent; a hover names the province, capital or sea. A place is inked on the pixel the world stands it on
   (`arenaInkCities`), so its mark, the pointer a press puts down and the journey agree. A port's own point can lie far
@@ -90,6 +94,7 @@ DFU's map ends at the Bay's edges. The continent, its trace, heights, landforms 
 - `test/ui/tamriel.test.js`, `test/ui/tamriel4.test.js` - the frame, the ink, the trace's faults, the edge run
 - `test/world/tamriel2.test.js`, `test/world/tamriel3.test.js` - the streamed land, the picture's trace and fit
 - `test/world/landcarry.test.js` - a save from an older land carried, and the leap book's land
+- `test/world/loreniben.test.js` - the Niben carved, the lake joined to the Topal Bay, its squares sea
 - `test/world/lorerings.test.js` - the rings' bake
 - `test/world/tamrielrelief.test.js` - the heightmap's fit
 - `test/world/nibensea.test.js`, `test/world/rumarewater.test.js` - the Niben and the city's lake

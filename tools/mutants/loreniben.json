@@ -1,0 +1,51 @@
+[
+  {
+    "name": "LORE-NIBEN-no-carve",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "    for (let x = x0; x <= x1; x++) if (toCourse(x + 0.5, y + 0.5, cellsPerUnit) <= LORE_NIBEN_HALF) cells[y * width + x] = 0;",
+    "new": "    for (let x = x0; x <= x1; x++) if (toCourse(x + 0.5, y + 0.5, cellsPerUnit) < 0) cells[y * width + x] = 0;",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-a-thread",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "export const LORE_NIBEN_HALF = 1;",
+    "new": "export const LORE_NIBEN_HALF = 0.4;",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-upper-reach-uncarved",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "    [\n      [161.5, 142.5],\n      [162.5, 143.5],\n      [163.5, 144.5],\n      [163.5, 146.5],\n    ],\n",
+    "new": "",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-off-the-centres",
+    "file": "src/world/tamriel/loreNiben.js",
+    "old": "      [169.5, 160.5],\n      [169.5, 164.5],",
+    "new": "      [169.8, 160.5],\n      [169.8, 164.5],",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-squares-left-land",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "  for (const [x, y] of loreNibenSquares()) {\n    land[y * w + x] = 0;\n    province[y * w + x] = 0;\n  }\n",
+    "new": "",
+    "tests": ["test/world/loreniben.test.js", "test/world/loretrace.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-squares-keep-a-province",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "    land[y * w + x] = 0;\n    province[y * w + x] = 0;\n  }\n",
+    "new": "    land[y * w + x] = 0;\n  }\n",
+    "tests": ["test/world/loreniben.test.js"]
+  },
+  {
+    "name": "LORE-NIBEN-trace-alone-uncarved",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "  const relief = carveLoreNiben(decodeLoreCells(lore), lore);\n",
+    "new": "  const relief = decodeLoreCells(lore);\n",
+    "tests": ["test/world/loreniben.test.js"]
+  }
+]

@@ -7,6 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LORE_LAND } from '../../src/world/tamriel/loreLandData.js';
 import { decodeLoreCells } from '../../src/world/tamriel/loreLand.js';
+import { loreNibenSquares } from '../../src/world/tamriel/loreNiben.js';
 import { bayOfReads, buildLoreTrace, loreFit } from '../../src/world/tamriel/loreTrace.js';
 import { BAY_ORIGIN, PICTURE_H, PICTURE_W, PIXELS_PER_PICTURE_UNIT, pictureToBay, setTamrielFit, tamrielFit } from '../../src/world/tamriel/tamrielFrame.js';
 import { NO_PROVINCE, provinceKeyAt, provinceKeyBeyondBay, setTamrielTrace } from '../../src/world/tamriel/tamrielLand.js';
@@ -32,7 +33,7 @@ test("lore trace: the frame is the lore land's, and so is the fit it starts with
   assert.deepEqual(tamrielFit(), fit);
 });
 
-test("lore trace: inside the Bay's rectangle a land cell takes its region's province; the coarse grid follows the fine", () => {
+test("lore trace: inside the Bay's rectangle a land cell takes its region's province; the coarse grid follows the fine but for the Niben's squares", () => {
   // a Bay drawn from the lore land itself, its west half Breton and its east half Redguard
   const cells = decodeLoreCells(LORE_LAND);
   const bay = {
@@ -51,12 +52,14 @@ test("lore trace: inside the Bay's rectangle a land cell takes its region's prov
       const cell = cellOfBayPixel(x, y);
       assert.equal(trace.labels[cell], trace.relief[cell] ? (x < 500 ? 1 : 2) : 0, `Bay pixel ${x},${y}`);
     }
+  const niben = new Set(loreNibenSquares().map(([x, y]) => y * trace.w + x));
   for (let y = 0; y < trace.h; y++)
     for (let x = 0; x < trace.w; x++) {
       let land = 0;
       for (let row = y * cellsPerUnit; row < (y + 1) * cellsPerUnit; row++)
         for (let column = x * cellsPerUnit; column < (x + 1) * cellsPerUnit; column++) if (trace.labels[row * width + column]) land++;
-      assert.equal(trace.land[y * trace.w + x], 2 * land > cellsPerUnit * cellsPerUnit ? 1 : 0, `square ${x},${y}`);
+      const most = 2 * land > cellsPerUnit * cellsPerUnit ? 1 : 0;
+      assert.equal(trace.land[y * trace.w + x], niben.has(y * trace.w + x) ? 0 : most, `square ${x},${y}`);
     }
   // the far western isles belong to no province: land to the law, no province's key
   const isle = Math.floor(95.5 * cellsPerUnit) * width + Math.floor(24 * cellsPerUnit);
