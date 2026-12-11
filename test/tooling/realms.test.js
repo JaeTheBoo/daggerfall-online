@@ -37,6 +37,8 @@ test("each realm has its own folders, units and names, and no name is two realms
     assert.equal(lines.REALM_UNIT, `dfo-${realm}`);
     assert.equal(lines.REALM_CONFIG, `wrangler.${realm}.toml`);
     assert.equal(lines.REALM_GRANT_AUDIENCE, realm, 'a grant signed for one realm opens in no other');
+    assert.equal(lines.REALM_SITE, `/var/www/dfo-${realm}-site`, "the website's folder");
+    assert.ok(!lines.REALM_SITE.startsWith(`${lines.REALM_WWW}/`), 'beside the game\'s build, so no build replaces it');
     assert.equal(lines.ACCOUNTS_HOST, REALM_HOSTS[realm].accounts);
     assert.equal(lines.GAME_SERVER_HOST, REALM_HOSTS[realm].gameServer);
   }
