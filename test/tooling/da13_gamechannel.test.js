@@ -473,7 +473,7 @@ test('DA13: the shell - the game\'s channel asked first everywhere, served by th
   // take is said and restarted (test/tooling/fb1021b_renderergone.test.js), where it had been met by nothing
   assert.match(cw, /win\.webContents\.on\('render-process-gone', async \(_e, details\) => \{[^]*?if \(giveUp\('stopped before it came up'\) \|\| /);
   assert.match(cw, /const bad = gameStore\?\.rollback\(\);\s*if \(!bad\) return false;/);
-  assert.match(main, /ipcMain\.on\('dagger:game-up', \(e\) => \{\s*if \(gameWindow && !gameWindow\.isDestroyed\(\) && e\.sender === gameWindow\.webContents\) gameStore\?\.bootDone\(\);\s*\}\);/, 'the game\'s window\'s word only');
+  assert.match(main, /ipcMain\.on\('dagger:game-up', \(e\) => \{\s*if \(!gameWindow \|\| gameWindow\.isDestroyed\(\) \|\| e\.sender !== gameWindow\.webContents\) return;\s*gameStore\?\.bootDone\(\);/, 'the game\'s window\'s word only');
   const preload = rd('app/preload.cjs');
   assert.match(preload, /onUpdateReady: \(cb\) => \{\s*updateListeners\.push\(cb\);\s*if \(updateHeard\) cb\(updateHeard\);[\s\S]*?ipcRenderer\.send\('dagger:game-up'\);\s*\},/, 'the game\'s boot subscribing is its word that it came up');
   assert.match(rd('src/main.js'), /Promise\.all\(\[import\('\.\/systems\/shellUpdates\.js'\), import\('\.\/systems\/notify\.js'\)\]\)\s*\.then\(\(\[updates, notify\]\) => updates\.listenForShellUpdates\(globalThis\.daggerShell/, 'and it subscribes once its own lazy modules have loaded');

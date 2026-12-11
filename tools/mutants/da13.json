@@ -342,8 +342,8 @@
   {
     "name": "DA13-35-never-proved",
     "file": "app/main.cjs",
-    "old": "e.sender === gameWindow.webContents) gameStore?.bootDone();",
-    "new": "e.sender === gameWindow.webContents) {}",
+    "old": "  gameStore?.bootDone();\n  codeUp();\n",
+    "new": "  codeUp();\n",
     "tests": [
       "test/tooling/da13_gamechannel.test.js"
     ],

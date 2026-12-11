@@ -267,7 +267,7 @@ test('GPU-BACKEND: a getGPUInfo that never answers does not hold the guard (muta
 
 test('GPU-BACKEND by source: the shell appends the switches before the app is ready, checks once the first window loads, and hears the GPU process gone; the shelf and the config file are the page\'s and main.cjs\'s', () => {
   const main = read('app/main.cjs');
-  const from = main.indexOf("\nif (process.env.DAGGER_USER_DATA) app.setPath('userData'"), to = main.indexOf('\napp.whenReady()');
+  const from = main.indexOf("\napp.setPath('userData', userDataFolder("), to = main.indexOf('\napp.whenReady()');
   assert.ok(from > 0 && to > from);
   const early = main.slice(from, to);
   codeHasOnce(early, /\nconst BACKEND_LAUNCH = backendLaunch\(app\.getPath\('userData'\)\);/);
