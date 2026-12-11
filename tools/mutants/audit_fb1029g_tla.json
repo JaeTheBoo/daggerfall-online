@@ -2,8 +2,8 @@
   {
     "name": "AFB-TLA-1-the-guard-unregistered",
     "file": "vite.config.js",
-    "old": "floraPlaygroundAlias(), noImportedTopLevelAwait()]",
-    "new": "floraPlaygroundAlias()]",
+    "old": "floraPlaygroundAlias(), noImportedTopLevelAwait(), shippedArtPacksPlugin()]",
+    "new": "floraPlaygroundAlias(), shippedArtPacksPlugin()]",
     "tests": [
       "test/tree/toplevelawait.test.js"
     ],
