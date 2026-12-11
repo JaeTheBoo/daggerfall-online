@@ -165,10 +165,8 @@ export const worldLanesOn = (arena2) =>
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
     const bytes = (n) => new Uint8Array(readFileSync(join(arena2, n)));
-    const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-    const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
-    const { setTamrielTrace } = await import('../../../src/world/tamriel/tamrielLand.js');
-    const { setTamrielFit, inBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
+    const { installLoreWorld } = await import('../../loreWorld.mjs');
+    const { inBay } = await import('../../../src/world/tamriel/tamrielFrame.js');
     const { MapsFile, CLIMATES } = await import('../../../src/formats/mapsFile.js');
     const { WoodsFile } = await import('../../../src/formats/woodsFile.js');
     const { groundMaps, groundWoods } = await import('../../../src/world/tamriel/tamrielGround.js');
@@ -186,10 +184,7 @@ export const worldLanesOn = (arena2) =>
     const { undilatedClimateIndex } = await import('../../../src/world/terrain/terrainHelper.js');
     const { pixelOfNative } = await import('../../../src/systems/seaRaiders.js');
     const { createKernelSea } = await import('../../../src/world/water/kernelSea.js');
-    const palette = new DFPalette();
-    palette.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-    setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette, indexedDBRef: null }));
-    setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+    await installLoreWorld();   // the lore land over the player's Bay, as the game boots it
     const maps = new MapsFile();
     maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     const bayWoods = new WoodsFile();
