@@ -46,6 +46,8 @@ export async function fetchPatchNotes(fetchFile = globalThis.fetch, pageUrl = gl
 
 /** This visit's read of the file, asked for once. @type {Promise<PatchNotesRead> | null} */
 let reading = null;
+/** The same read once the file has answered. @type {PatchNotesRead | null} */
+let readAnswered = null;
 
 /**
  * The patch notes beside this page, read once a visit: every caller gets the same answer.
@@ -54,9 +56,15 @@ let reading = null;
  * @returns {Promise<PatchNotesRead>}
  */
 export function readPatchNotesOnce(fetchFile, pageUrl) {
-  reading ??= fetchPatchNotes(fetchFile, pageUrl);
+  reading ??= fetchPatchNotes(fetchFile, pageUrl).then((read) => (readAnswered = read));
   return reading;
 }
+
+/**
+ * This visit's read of the file if the file has answered, or null: a window drawn again fills at once with it.
+ * @returns {PatchNotesRead | null}
+ */
+export const patchNotesReadSoFar = () => readAnswered;
 
 /**
  * The updates this game may show: those up to its own update, or all of them in a development build.
@@ -133,5 +141,6 @@ export function markPatchNotesRead(shown) {
 /** Forgets this visit's read and decision, for the tests. */
 export function _resetPatchNotesForTests() {
   reading = null;
+  readAnswered = null;
   visit = null;
 }

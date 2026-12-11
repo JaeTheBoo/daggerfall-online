@@ -1,8 +1,8 @@
 // @ts-check
-// The Patch Notes page in the game: the file read only in its own format and shape, newest first; the updates up to
-// the game's own; when the page opens by itself (a new update, a player who played here before, never a new player or a
-// development build); the read made once beside the page; the page drawn as text and its notes recorded as read; and
-// the menu's wiring, pinned by its source.
+// The Patch Notes window in the game: the file read only in its own format and shape, newest first; the updates up
+// to the game's own; when the window opens by itself (a new update, a player who played here before, never a new
+// player or a development build); the read made once beside the page; the window drawn as text and its notes
+// recorded as read; and the menu's wiring, pinned by its source.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,11 +22,12 @@ import {
   isFreshUpdate,
   markPatchNotesRead,
   notesUpTo,
+  patchNotesReadSoFar,
   patchNotesVisitOf,
   patchNotesVisitOpens,
   readPatchNotesOnce,
 } from '../../src/systems/patchNotesReader.js';
-import { drawPatchNotesPane, dayWords } from '../../src/ui/patchNotesPane.js';
+import { dayWords, patchNotesWindow } from '../../src/ui/patchNotesPane.js';
 import { _resetForTests as resetPrefs, getPref, prefsWereStored, setPref } from '../../src/systems/uiPrefs.js';
 import { fakeDocument } from '../fakeDocument.mjs';
 
@@ -77,7 +78,7 @@ test('PATCHNOTES-GAME-3: the game shows the updates up to its own, or all of the
   assert.equal(notesUpTo(updates, null).length, 3);
 });
 
-test('PATCHNOTES-GAME-4: the page opens by itself for an update new to the player, never for a new player or a development build', () => {
+test('PATCHNOTES-GAME-4: the window opens by itself for an update new to the player, never for a new player or a development build', () => {
   const updates = [entry('0.0.12', 'C'), entry('0.0.11', 'B'), entry('0.0.10', 'A')];
   assert.deepEqual(patchNotesVisitOf(updates, { own: null, seen: '0.0.10', returning: true }), { opens: false, fresh: [], readNow: null });
   assert.deepEqual(patchNotesVisitOf(updates, { own: '0.0.11', seen: null, returning: false }), { opens: false, fresh: [], readNow: '0.0.11' }, 'a new player has read this update');
@@ -144,6 +145,16 @@ test('PATCHNOTES-GAME-6: the file is read once a visit; a development build open
 const walk = (node) => node.children.filter((child) => !child.removed).flatMap((child) => [child, ...walk(child)]);
 
 /**
+ * Draws the window and answers its list, where the notes go.
+ * @param {() => void} [onClose]
+ * @returns {{ stage: any, list: any }}
+ */
+function drawWindow(onClose = () => {}) {
+  const stage = /** @type {any} */ (patchNotesWindow({ onClose }));
+  return { stage, list: walk(stage).find((node) => node.className === 'pn-list') };
+}
+
+/**
  * Runs an async test body with a fake document as the global `document` until the body's promise settles.
  * @param {(document: ReturnType<typeof fakeDocument>) => Promise<void>} testBody
  */
@@ -157,7 +168,7 @@ async function withDocumentUntilDone(testBody) {
   }
 }
 
-test('PATCHNOTES-GAME-7: the page draws a line at once, then each update as text, and records it read', async () => {
+test('PATCHNOTES-GAME-7: the window draws a line at once, then each update as text, and records it read', async () => {
   resetPrefs();
   _resetPatchNotesForTests();
   const steps = {
@@ -172,12 +183,11 @@ test('PATCHNOTES-GAME-7: the page draws a line at once, then each update as text
   const file = JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [steps, entry('0.0.11', 'Shields'), entry('0.0.10', 'Torches')] });
   const read = readPatchNotesOnce(answering(200, file).fetchFile, 'https://x.example/play/');
   await withDocumentUntilDone(async (document) => {
-    const body = document.createElement('div');
-    drawPatchNotesPane(/** @type {any} */ (body));
-    assert.equal(walk(body).find((node) => node.tagName === 'P')?.textContent, 'Reading the patch notes.');
+    const { list } = drawWindow();
+    assert.equal(walk(list).find((node) => node.tagName === 'P')?.textContent, 'Reading the patch notes.');
     await read;
     await Promise.resolve();
-    const drawn = walk(body);
+    const drawn = walk(list);
     assert.deepEqual(drawn.filter((node) => node.tagName === 'H3').map((node) => node.textContent), ['Update 0.0.12', 'Update 0.0.11', 'Update 0.0.10']);
     assert.deepEqual(drawn.filter((node) => node.tagName === 'H4').map((node) => node.textContent), ['Shields', 'Torches'], 'a note with no title draws none');
     assert.deepEqual(drawn.filter((node) => node.tagName === 'H5').map((node) => node.children[0].textContent), ['Steps']);
@@ -193,24 +203,22 @@ test('PATCHNOTES-GAME-7: the page draws a line at once, then each update as text
   for (const [status, words] of [[503, 'The patch notes did not load. Open this page again later.'], [404, 'There are no patch notes for this update.']]) {
     _resetPatchNotesForTests();
     const answered = readPatchNotesOnce(answering(/** @type {number} */ (status)).fetchFile, 'https://x.example/play/');
-    await withDocumentUntilDone(async (document) => {
-      const body = document.createElement('div');
-      drawPatchNotesPane(/** @type {any} */ (body));
+    await withDocumentUntilDone(async () => {
+      const { list } = drawWindow();
       await answered;
       await Promise.resolve();
-      assert.ok(walk(body).some((node) => node.textContent === words), String(status));
+      assert.ok(walk(list).some((node) => node.textContent === words), String(status));
     });
   }
   _resetPatchNotesForTests();
   const late = readPatchNotesOnce(answering(200, file).fetchFile, 'https://x.example/play/');
-  await withDocumentUntilDone(async (document) => {
-    const body = document.createElement('div');
-    drawPatchNotesPane(/** @type {any} */ (body));
-    const root = body.children[0];
+  await withDocumentUntilDone(async () => {
+    const { list } = drawWindow();
+    const root = list.children[0];
     root.isConnected = false;
     await late;
     await Promise.resolve();
-    assert.equal(root.children.length, 1, 'a page the menu took away while the file was read draws nothing');
+    assert.equal(root.children.length, 1, 'a window the menu took away while the file was read draws nothing');
   });
   resetPrefs();
   _resetPatchNotesForTests();
@@ -245,18 +253,49 @@ test('PATCHNOTES-GAME-9: a day is written in the player\'s language, and none is
   assert.match(dayWords('2026-12-10'), /2026/);
 });
 
-test('PATCHNOTES-GAME-10: the menu carries the page on all three rails, opens it from the front door\'s foot, and by itself for a new update', () => {
+test('PATCHNOTES-GAME-10: the menu opens the window from the door\'s plaque and by itself for a new update, on no rail', () => {
   const menu = readRepo('src/ui/enhanced/enhancedMenu.js');
   for (const rail of ['SECTIONS_BOOT', 'SECTIONS_CLASSIC', 'SECTIONS_PAUSE']) {
-    assert.match(menu, new RegExp(`const ${rail} = \\[[^\\]]*'Tutorials', 'Patch Notes', 'Screenshots'`), `${rail} carries it after Tutorials`);
+    assert.doesNotMatch(menu.slice(menu.indexOf(`const ${rail} = [`)).split('\n')[0], /Patch Notes/, `${rail} has no page for it`);
   }
-  assert.match(menu, /\['patch', 'Patch Notes'\],\n {2}\['screenshots', 'Screenshots'\]/, 'the pause window\'s System page');
-  assert.equal(menu.match(/patch: drawPatchNotesPane,/g)?.length, 2, 'both of the menu\'s page tables draw it');
-  assert.match(menu, /\n {6}if \(idOf\(label\) === 'patch'\) continue;/, 'no door of its own: it stands in the foot');
-  assert.match(menu, /patchNotes\.onclick = \(\) => go\('patch'\);\n {4}reads\.append\(tuts, patchNotes\);\n {4}left\.append\(reads, build\);/);
+  assert.doesNotMatch(menu, /\['patch', 'Patch Notes'\]|patch: drawPatchNotesPane/, 'no System page and no page table');
+  assert.match(menu, /patchNotes\.onclick = \(\) => \{ patchNotesOpen = true; render\(\); \};\n {4}reads\.append\(tuts, patchNotes\);/);
+  const face = menu.slice(menu.indexOf('function renderHome('), menu.indexOf('function appendPxFoot('));
+  assert.match(face, /\n {2}appendPxFoot\(home\);\n[^]*if \(patchNotesWaiting && !offer && !accountOpen\) \{\n {4}patchNotesWaiting = false;\n {4}patchNotesOpen = true;\n {2}\}/, 'it waits for the language offer and the account window');
+  assert.match(face, /if \(patchNotesOpen && !accountOpen\) \{\n {4}for \(const node of home\.children\) node\.setAttribute\('inert', ''\);\n {4}home\.append\(patchNotesWindow\(\{ onClose: closePatchNotes \}\)\);\n {4}closeOnOutsideTap\(home, '\.px-patchwin', closePatchNotes, \{ swallow: true \}\);/, 'drawn last, over a door out of reach, and a tap outside closes it');
+  assert.match(menu, /\n {4}: patchNotesOpen \? \(\) => closePatchNotes\(\) {3}\/\/ /, 'Escape closes it');
+  assert.match(menu, /\n {2}patchNotesOpen = false;\n {2}patchNotesWaiting = false;\n/, 'a new menu starts with it shut');
   assert.match(menu, /\n {2}if \(mode === 'boot'\) openPatchNotesWhenNew\(host\);\n/);
-  const opener = menu.slice(menu.indexOf('function openPatchNotesWhenNew('), menu.indexOf('export function runEnhancedMenu('));
-  assert.match(opener, /if \(!patchNotesVisitOpens\(read\.updates\)\) return;/);
-  assert.match(opener, /const stillAtTheDoor = app === host && mode === 'boot' && section === 'home';/);
-  assert.match(opener, /if \(stillAtTheDoor && !windowUp\) go\('patch'\);/);
+  const opener = menu.slice(menu.indexOf('function openPatchNotesWhenNew('), menu.indexOf('function closePatchNotes('));
+  assert.match(opener, /if \(!patchNotesVisitOpens\(read\.updates\) \|\| app !== host \|\| mode !== 'boot'\) return;\n {4}patchNotesWaiting = true;\n {4}if \(section === 'home'\) render\(\);/);
+});
+
+test('PATCHNOTES-GAME-11: the window is a named dialog with Close, and drawn again after the read it fills at once', async () => {
+  resetPrefs();
+  _resetPatchNotesForTests();
+  const read = readPatchNotesOnce(answering(200, JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [entry('0.0.10', 'A')] })).fetchFile, 'https://x.example/play/');
+  assert.equal(patchNotesReadSoFar(), null, 'nothing before the file answers');
+  await withDocumentUntilDone(async () => {
+    let closed = 0;
+    const { stage, list } = drawWindow(() => closed++);
+    assert.equal(stage.className, 'px-patchstage');
+    const win = stage.children[0];
+    assert.equal(win.className, 'px-win px-patchwin');
+    assert.deepEqual(win.attrs, { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'patch-notes-title' });
+    const title = walk(win).find((node) => node.tagName === 'H3');
+    assert.equal(title.id, 'patch-notes-title');
+    assert.equal(title.textContent, 'Patch Notes');
+    const close = walk(win).find((node) => node.tagName === 'BUTTON');
+    assert.equal(close.textContent, 'Close');
+    close.onclick();
+    assert.equal(closed, 1);
+    await read;
+    assert.deepEqual(patchNotesReadSoFar(), await read);
+    assert.ok(walk(list).some((node) => node.textContent === 'Update 0.0.10'));
+    const again = drawWindow();
+    assert.ok(walk(again.list).some((node) => node.textContent === 'Update 0.0.10'), 'filled before any await');
+  });
+  resetPrefs();
+  _resetPatchNotesForTests();
+  assert.equal(patchNotesReadSoFar(), null, 'the tests\' reset forgets it');
 });

@@ -9369,11 +9369,6 @@
   "tr": "2f53452984a0",
   "by": "claude-in-session"
  },
- "menu.rail.patch": {
-  "en": "9e4d06a744a7",
-  "tr": "2419d4d41dfa",
-  "by": "claude-in-session"
- },
  "menu.rail.replacements": {
   "en": "844abd7b464a",
   "tr": "469651819f02",
@@ -13529,6 +13524,11 @@
   "tr": "37255b1e10d8",
   "by": "claude-in-session"
  },
+ "patchNotes.close": {
+  "en": "bbfa773e5a63",
+  "tr": "090df7bd0605",
+  "by": "claude-in-session"
+ },
  "patchNotes.failed": {
   "en": "1507efa5cdf2",
   "tr": "ab600323f364",
@@ -13547,6 +13547,11 @@
  "patchNotes.reading": {
   "en": "bb9332fa73e6",
   "tr": "8fed3828ce43",
+  "by": "claude-in-session"
+ },
+ "patchNotes.title": {
+  "en": "9e4d06a744a7",
+  "tr": "2419d4d41dfa",
   "by": "claude-in-session"
  },
  "patchNotes.update": {

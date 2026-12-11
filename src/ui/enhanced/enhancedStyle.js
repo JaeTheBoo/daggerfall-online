@@ -2492,8 +2492,9 @@ ${badgeCss()}
 /* TUT1: the Tutorials plaque - About's box, over the build line at the left. */
 .px-footleft { grid-column: 1; justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .px-footleft .px-about { justify-self: auto; }
-/* Tutorials and Patch Notes in one row over the build line. */
-.px-footreads { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+/* Tutorials and Patch Notes in one row over the build line. Each plaque's frame reaches 6px past its box, so the gap
+   holds the two frames apart with room between them. */
+.px-footreads { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px; }
 /* The About box: the ONE box on the boxless face, which is what makes
    it read as a plaque rather than a menu row. 2px border in whole
    pixels, gold on hover by the same pair. */
@@ -3107,6 +3108,20 @@ ${SUPPORT_MARKS_CSS}
 }
 @media (max-width: 480px) {
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) { padding-top: max(7dvh, 72px); }
+}
+/* The Patch Notes window stands centred over the whole front door, foot and all, and its list alone scrolls. Its
+   stage is not a .px-stage, so no rule that places the door's own stage (its height above the foot) reaches it. */
+.px-patchstage { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; place-items: center;
+  padding: 24px 16px; overflow: hidden; background: rgba(8,10,15,0.6); }
+.px-win.px-patchwin { height: min(760px, 88dvh); max-height: min(760px, 88dvh); width: min(720px, 94vw);
+  background: #0a0c11; }
+.px-win.px-patchwin .px-body { padding: 20px 24px 22px; display: flex; flex-direction: column; overflow: hidden; }
+@media (max-height: 560px) {
+  .px-patchstage { padding: 10px 12px; }
+  .px-win.px-patchwin { height: calc(100dvh - 20px); max-height: calc(100dvh - 20px); }
+}
+@media (max-width: 480px) {
+  .px-win.px-patchwin .px-body { padding: 16px 14px 18px; }
 }
 /* Inventory and Spellbook own direct window shells. Keep their controls above the measured controller legend. */
 html.plus-pad-prompts-visible .pack-shell,

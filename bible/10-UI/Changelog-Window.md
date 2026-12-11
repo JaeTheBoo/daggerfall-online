@@ -1,8 +1,8 @@
 # Changelog window
 
-The **Patch Notes** page tells players what each update changed, in the words of the pull requests that made it. It
-opens by itself once after a new update, at the front door after the intro, in a browser and in the app alike. The
-front door's foot, the menu's rails and the pause window's System page open it again.
+The **Patch Notes** window tells players what each update changed, in the words of the pull requests that made it.
+It opens by itself once after a new update, over the front door after the intro, in a browser and in the app alike.
+The **Patch Notes** plaque in the front door's foot opens it again.
 
 ## How it works
 
@@ -42,19 +42,22 @@ failure, or a file past the cap, says the notes did not load. It shows the updat
 **When it opens.** The prefs shelf keeps the newest update the player read (`patchNotesSeen`). At the front door,
 `openPatchNotesWhenNew` (`src/ui/enhanced/enhancedMenu.js`) has the visit decided once (`patchNotesVisitOf`):
 
-- Updates newer than the one read open the page, and each is marked **New**.
+- Updates newer than the one read open the window, and each is marked **New**.
 - A player new to this device (no stored shelf, `prefsWereStored`) has the current update recorded as read, and sees
   nothing: the notes so far are older than their first game.
 - A player whose shelf has no record yet reads the newest update once.
 - A development build (no `UPDATE`) opens nothing.
 
-The page opens only when the player is still on the front door's first face with no window up. Drawing the notes
-records the newest one shown as read (`markPatchNotesRead`), and the record never goes back.
+The window waits while the language offer or the account window stands, and while the player is on another page.
+Then it opens over the door's first face. Drawing the notes records the newest one shown as read
+(`markPatchNotesRead`), and the record never goes back.
 
-**The page.** `src/ui/patchNotesPane.js` `drawPatchNotesPane` draws a line at once, then a card for each update,
-newest first: **Update** and its number, its day in the player's language, and each note's title and blocks. A page
-the menu replaced while the file was read draws nothing. The front door's foot carries **Patch Notes** beside
-**Tutorials**, the rails list it after **Tutorials**, and the pause window's System page carries it too.
+**The window.** `src/ui/patchNotesPane.js` `patchNotesWindow` draws a dialog over the whole door, with its title,
+**Close** and the notes, and the door under it out of reach. **Close**, Escape or a press outside it closes it. The
+list shows a line at once, then a card for each update, newest first: **Update** and its number, its day in the
+player's language, and each note's title and blocks. A window the menu replaced while the file was read draws
+nothing. Once the file has answered, a repaint fills the list at once (`patchNotesReadSoFar`), so its scroll stays.
+The front door's foot carries **Patch Notes** beside **Tutorials**. It is on no rail and not on the pause window.
 
 **The launcher.** The app's launcher keeps its own **Patch notes** column, read from the releases
 (`01-Overview/Desktop-App.md`). The two read the same pull requests' notes.
@@ -62,6 +65,7 @@ the menu replaced while the file was read draws nothing. The front door's foot c
 ## Rules
 
 - The changelog window shows once for each new update, and a button opens it again (the owner).
+- It is a window over the front door, not a page of the menu (the owner).
 - The file is written when a page is built and never committed: no path in the tree may look like a patch-notes file
   (`PATCH_NOTES_PATH_RE`).
 - The notes are written in STE (`01-Overview/Desktop-App.md`, STE-NOTES) and never give the loot gate's numbers
@@ -76,5 +80,5 @@ Daggerfall Unity has no patch notes in the game. This page is Daggerfall Online'
 
 - `scripts/patchNotesFeed.mjs`, `test/tooling/patchnotesfeed.test.js` - the file and its two writers
 - `src/systems/patchNotesFormat.js`, `src/systems/patchNotesReader.js`, `src/ui/patchNotesPane.js`,
-  `test/ui/patchnotespage.test.js` - the game's page and when it opens
+  `test/ui/patchnotespage.test.js` - the game's window and when it opens
 - `tools/mutants/patchnotespage.json` - the mutants

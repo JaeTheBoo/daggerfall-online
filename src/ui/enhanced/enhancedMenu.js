@@ -103,7 +103,7 @@ import { questTracker, followOn, trackButton } from '../quest/questTracker.js'; 
 import { closeOnOutsideTap } from './enhancedOverlays.js';   // OT1: a tap on the scrim resumes
 import { drawTutorialsPane, releaseTutorialsPane } from '../tutorialsPane.js';   // TUT1: the Tutorials tab and section - every tutorial page, to read again
 import { drawShotsPane, releaseShotsPane } from '../shotsPane.js';   // LOAD1: the Screenshots pane - the gallery the PrintScreen key keeps
-import { drawPatchNotesPane } from '../patchNotesPane.js';   // the Patch Notes page, which opens by itself for a new update
+import { patchNotesWindow } from '../patchNotesPane.js';   // the Patch Notes window, which opens by itself for a new update
 import { patchNotesVisitOpens, readPatchNotesOnce } from '../../systems/patchNotesReader.js';
 import { drawReplacementsPane, releaseReplacementsPane } from '../replacementsPane.js';
 import { TEST_PRESETS, TEST_RIDE, TEST_SEA, TEST_LOOT } from '../../systems/testRoom.js';   // TR3: the one home the pane shows; TSR4: the ride; LR3: the loot ladder
@@ -295,7 +295,7 @@ import { maxRoundsRemaining } from '../hud/hudActiveSpells.js';   // BUFF-END: a
 // by it. Empty at FT0; the Enhanced category of Settings and the Mods
 // section keep their rows until each one's slice moves it here
 // (bible/10-UI/Features-Arc.md).
-const SECTIONS_BOOT = ['Online', 'Continue', 'New Game', 'Load Game', 'Test Room', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Patch Notes', 'Screenshots', 'About'];   // UI-CALM: Online first, Offline's four under it (drawDoors, the rail's own word)   // TUT1: the tutorials, to read before the game (ui/tutorialsPane.js)   // ORG2: Features is Settings' tabs now   // LOAD1: the gallery (ui/shotsPane.js)   // OVH1: the three looks   // FT16: Controls is a Settings CATEGORY, not a rail door   // FT14: Mods is gone - every mod is a tile on Features, and what the pane carried besides stands under them   // ONLINE1: the shared world's door
+const SECTIONS_BOOT = ['Online', 'Continue', 'New Game', 'Load Game', 'Test Room', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Screenshots', 'About'];   // UI-CALM: Online first, Offline's four under it (drawDoors, the rail's own word)   // TUT1: the tutorials, to read before the game (ui/tutorialsPane.js)   // ORG2: Features is Settings' tabs now   // LOAD1: the gallery (ui/shotsPane.js)   // OVH1: the three looks   // FT16: Controls is a Settings CATEGORY, not a rail door   // FT14: Mods is gone - every mod is a tile on Features, and what the pane carried besides stands under them   // ONLINE1: the shared world's door
 // FD1 (Mac, 2026-09-11): the CLASSIC skin opens on this same door. Its
 // three game doors collapse into BEGIN, which leads into the classic
 // start sequence - the title, the film, Daggerfall's own start window -
@@ -304,7 +304,7 @@ const SECTIONS_BOOT = ['Online', 'Continue', 'New Game', 'Load Game', 'Test Room
 // SO1: ENHANCED left the rail for a category of Settings (settingsMap).
 // ONLINE1: ONLINE joins it - Mac: "if using classic, you'd see the
 // other user's paperdoll" - the same pane, the same save brought in.
-const SECTIONS_CLASSIC = ['Begin', 'Online', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Patch Notes', 'Screenshots', 'About'];   // TUT1   // ORG2   // LOAD1: the key keeps its shots under either skin   // OVH1   // FT14; FT16: Controls is a Settings category
+const SECTIONS_CLASSIC = ['Begin', 'Online', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Screenshots', 'About'];   // TUT1   // ORG2   // LOAD1: the key keeps its shots under either skin   // OVH1   // FT14; FT16: Controls is a Settings category
 
 // U51: the same rail with the boot-only questions swapped for the
 // in-game ones. Continue and New Game answer "which game", which is
@@ -317,7 +317,7 @@ const SECTIONS_CLASSIC = ['Begin', 'Online', 'Settings', 'Overhauls', 'Replaceme
 // mode's doors), and the pane says so in words. A rail that drops the
 // row instead teaches the player the door was never there - the same
 // argument the Mods section is built on.
-const SECTIONS_PAUSE = ['Resume', 'Save Game', 'Load Game', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Patch Notes', 'Screenshots', 'About', 'Exit'];   // TUT1: a landing's shell (the window's own door is its Tutorials tab)   // ORG2   // LOAD1   // OVH1   // FT14; FT16: Controls is a Settings category
+const SECTIONS_PAUSE = ['Resume', 'Save Game', 'Load Game', 'Settings', 'Overhauls', 'Replacements', 'Tutorials', 'Screenshots', 'About', 'Exit'];   // TUT1: a landing's shell (the window's own door is its Tutorials tab)   // ORG2   // LOAD1   // OVH1   // FT14; FT16: Controls is a Settings category
 
 const idOf = (label) => label.toLowerCase().split(' ')[0];
 
@@ -342,7 +342,6 @@ const RAIL_TEXT = Object.freeze({
   replacements: () => t('menu.rail.replacements', 'Replacements'),
   tutorials: () => t('menu.rail.tutorials', 'Tutorials'),
   screenshots: () => t('menu.rail.screenshots', 'Screenshots'),
-  patch: () => t('menu.rail.patch', 'Patch Notes'),
   about: () => t('menu.rail.about', 'About'),
   begin: () => t('menu.rail.begin', 'Begin'),
   resume: () => t('menu.rail.resume', 'Resume'),
@@ -488,6 +487,9 @@ function shopGem(home, chain) {
   return gem;
 }
 let accountOffered = false;
+/** Whether the Patch Notes window stands over the front door, and whether it waits to open by itself. */
+let patchNotesOpen = false;
+let patchNotesWaiting = false;
 // ═══ TILE2/ACC2: WHAT THE CLOUD HOLDS, ASKED ONCE PER VISIT ═══════
 //
 // A pane repaints on every press, every skin switch and every Escape.
@@ -4745,7 +4747,6 @@ function renderHome() {
   else {
     for (const label of sections) {
       if (label === 'About' || label === 'Screenshots') continue;   // LOAD1: Screenshots stands in the foot, beside About
-      if (idOf(label) === 'patch') continue;   // Patch Notes stands in the foot, beside Tutorials
       if (label === 'Tutorials') continue;   // TUT1: the foot's left plaque (an eighth door ran the list past a 720-pixel screen)
       const id = idOf(label);
       menu.append(doorBtn(id, railLabel(label), '', RAIL_ACTS[id] ? () => onAction(RAIL_ACTS[id]) : () => go(id)));   // L10N1b
@@ -4781,6 +4782,17 @@ function renderHome() {
   }
 
   appendPxFoot(home);
+  // The patch notes wait for the language offer and the account window, then open by themselves. Over the door,
+  // nothing the window covers takes a Tab or a press.
+  if (patchNotesWaiting && !offer && !accountOpen) {
+    patchNotesWaiting = false;
+    patchNotesOpen = true;
+  }
+  if (patchNotesOpen && !accountOpen) {
+    for (const node of home.children) node.setAttribute('inert', '');
+    home.append(patchNotesWindow({ onClose: closePatchNotes }));
+    closeOnOutsideTap(home, '.px-patchwin', closePatchNotes, { swallow: true });
+  }
   app.append(home);
 }
 
@@ -4888,8 +4900,8 @@ function appendPxFoot(home) {
     build.remove();
     // the two pages to read stand in one row, so the column is no taller than it was with Tutorials alone
     const reads = el('div', 'px-footreads');
-    const patchNotes = el('button', 'px-about px-patchnotes door-patch', RAIL_TEXT.patch());
-    patchNotes.onclick = () => go('patch');
+    const patchNotes = el('button', 'px-about px-patchnotes door-patch', t('patchNotes.title', 'Patch Notes'));
+    patchNotes.onclick = () => { patchNotesOpen = true; render(); };
     reads.append(tuts, patchNotes);
     left.append(reads, build);
     foot.prepend(left);
@@ -5085,7 +5097,6 @@ export const SYSTEM_PANES = Object.freeze([
   ['settings', 'Settings'],   // FT16: Controls is a category INSIDE it
   ['overhauls', 'Overhauls'],   // OVH1
   ['replacements', 'Replacements'],
-  ['patch', 'Patch Notes'],
   ['screenshots', 'Screenshots'],   // LOAD1: the gallery, mid-game too
   ['about', 'About'], ['exit', 'Exit'],   // FT14: no Mods pane
 ]);
@@ -5123,7 +5134,6 @@ function pauseSystem(body) {
       overhauls: paneOverhauls,   // OVH1
       replacements: (detail) => drawReplacementsPane(detail, { ask: askCard }),
       screenshots: drawShotsPane,   // LOAD1
-      patch: drawPatchNotesPane,
       about: paneAbout, exit: paneExit,
     })[sysSec](detail);
   }
@@ -6362,7 +6372,6 @@ function renderInto() {
         overhauls: paneOverhauls,   // OVH1
         replacements: (paneBody) => { paneBody.classList.add('wide'); drawReplacementsPane(paneBody, { ask: askCard }); },   // the title screen's door too, as Overhauls
         screenshots: drawShotsPane,   // LOAD1
-        patch: drawPatchNotesPane,
         tutorials: drawTutorialsPane,   // TUT1
         about: paneAbout, begin: paneBegin,   // FD1: the classic rail's door; SO1: Enhanced is a Settings category now
       })[section](body);
@@ -6483,6 +6492,7 @@ function onKey(e) {
     : postOpen && postView ? () => { postOpen = false; postKeep = {}; postFocusBack = true; render(); }   // SERVER-POST: the mailbox's window, as the timers'
     : seasonOpen && seasonView ? () => closeSeason()   // SEASON-BOOK: the season window, as the timers'
     : shopOpen && shopView ? () => { if (!shopView.back()) closeShop(); }   // SHOP: the shop's window, as the timers' - AUDIT-STOREFRONT III C8: an open folio first
+    : patchNotesOpen ? () => closePatchNotes()   // the Patch Notes window over the front door
     // AUDIT 32 P12: an act under way on the Stores page is set down first (nothing spent, said) - never the window
     : profActUnderWay() ? () => { setDownProfAct(); render(); }
     : confirming ? () => { answered(); render(); }   // RPT1026-MISC CONFIRM-SHEET: and the sheet the ask raised
@@ -6560,6 +6570,8 @@ export function mountEnhancedMenu(host, {
   // open on the door (or on the last pause) must not be standing over the next one before the player asks for it
   accountOpen = false;
   acctFlow = null; acctPaint = null;
+  patchNotesOpen = false;
+  patchNotesWaiting = false;
   timersOpen = false;   // TIMERS1: and the timers window the same
   timersFocusBack = false;
   postOpen = false;   // SERVER-POST: and the mailbox's
@@ -6728,17 +6740,23 @@ export function mountEnhancedMenu(host, {
 }
 
 /**
- * Opens the Patch Notes page over the front door once the notes are read, when they hold an update new to the player
- * (systems/patchNotesReader.js). A player who already went on to another page or window is not taken from it.
+ * Has the Patch Notes window open over the front door once the notes are read, when they hold an update new to the
+ * player (systems/patchNotesReader.js). It waits while the language offer or the account window stands, or while the
+ * player is on another page, and opens on the door's face when they are gone.
  * @param {HTMLElement} host the front door this visit mounted
  */
 function openPatchNotesWhenNew(host) {
   void readPatchNotesOnce().then((read) => {
-    if (!patchNotesVisitOpens(read.updates)) return;
-    const stillAtTheDoor = app === host && mode === 'boot' && section === 'home';
-    const windowUp = accountOpen || timersOpen || postOpen || seasonOpen || shopOpen;
-    if (stillAtTheDoor && !windowUp) go('patch');
+    if (!patchNotesVisitOpens(read.updates) || app !== host || mode !== 'boot') return;
+    patchNotesWaiting = true;
+    if (section === 'home') render();
   });
+}
+
+/** Closes the Patch Notes window. */
+function closePatchNotes() {
+  patchNotesOpen = false;
+  render();
 }
 
 /**

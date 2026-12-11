@@ -182,12 +182,12 @@
   {
     "name": "PATCHNOTES-read-each-time",
     "file": "src/systems/patchNotesReader.js",
-    "old": "  reading ??= fetchPatchNotes(fetchFile, pageUrl);",
-    "new": "  reading = fetchPatchNotes(fetchFile, pageUrl);",
+    "old": "  reading ??= fetchPatchNotes(fetchFile, pageUrl).then((read) => (readAnswered = read));",
+    "new": "  reading = fetchPatchNotes(fetchFile, pageUrl).then((read) => (readAnswered = read));",
     "tests": [
       "test/ui/patchnotespage.test.js"
     ],
-    "note": "Each open of the page would ask for the file again."
+    "note": "Each open of the window would ask for the file again."
   },
   {
     "name": "PATCHNOTES-read-goes-backwards",
@@ -270,14 +270,14 @@
     "note": "A new player would get the newest notes at their first visit."
   },
   {
-    "name": "PATCHNOTES-opens-over-another-page",
+    "name": "PATCHNOTES-opens-for-another-menu",
     "file": "src/ui/enhanced/enhancedMenu.js",
-    "old": "    const stillAtTheDoor = app === host && mode === 'boot' && section === 'home';",
-    "new": "    const stillAtTheDoor = true;",
+    "old": "    if (!patchNotesVisitOpens(read.updates) || app !== host || mode !== 'boot') return;",
+    "new": "    if (!patchNotesVisitOpens(read.updates)) return;",
     "tests": [
       "test/ui/patchnotespage.test.js"
     ],
-    "note": "The page would open over a page the player chose while the file was read."
+    "note": "A menu that is gone, or the pause window, would have the window wait to open."
   },
   {
     "name": "PATCHNOTES-opens-in-the-pause-window",
@@ -448,5 +448,45 @@
       "test/tooling/patchnotesfeed.test.js"
     ],
     "note": "With no answer from GitHub a box build would empty the notes it served."
+  },
+  {
+    "name": "PATCHNOTES-opens-over-the-language-offer",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "  if (patchNotesWaiting && !offer && !accountOpen) {",
+    "new": "  if (patchNotesWaiting) {",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The window would open over the language offer, so a player is asked in English first."
+  },
+  {
+    "name": "PATCHNOTES-door-in-reach-under-the-window",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "    for (const node of home.children) node.setAttribute('inert', '');\n",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A Tab or a press would reach the door under the window."
+  },
+  {
+    "name": "PATCHNOTES-redraw-waits-for-the-file",
+    "file": "src/ui/patchNotesPane.js",
+    "old": "  if (answered) {\n    fill(root, reading, answered);\n    return;\n  }\n",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A repaint would empty the list for a moment and lose its scroll."
+  },
+  {
+    "name": "PATCHNOTES-close-does-nothing",
+    "file": "src/ui/patchNotesPane.js",
+    "old": "  close.onclick = () => onClose();",
+    "new": "  close.onclick = () => {};",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "Close would leave the window open."
   }
 ]

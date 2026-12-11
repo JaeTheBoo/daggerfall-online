@@ -32,7 +32,7 @@ The pages, by subject:
 - **Input and words**
   - `10-UI/Controls.md` - the keybinding standard and the default keys
   - `10-UI/Tutorials.md` - first-use tutorial pages and the Tutorials menu
-  - `10-UI/Changelog-Window.md` - the Patch Notes page: each update's notes, opened once for a new update
+  - `10-UI/Changelog-Window.md` - the Patch Notes window: each update's notes, opened once for a new update
   - `10-UI/Voice.md` - how Daggerfall Online's own text is written
   - `10-UI/Plain-Words.md` - every system explains itself, plainly
 

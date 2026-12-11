@@ -1,23 +1,34 @@
 // @ts-check
-// The Patch Notes page: each update's notes up to this game's own, newest first, the ones new to the player marked
-// New (systems/patchNotesReader.js). The front door opens it by itself once for each new update; the door's plaque and the
-// pause window's System page open it again. Every word is drawn as text, never as markup.
+// The Patch Notes window: each update's notes up to this game's own, newest first, the ones new to the player marked
+// New (systems/patchNotesReader.js). The front door opens it by itself once for each new update, and the door's plaque
+// opens it again. Every word is drawn as text, never as markup.
 //
-// It draws at once and fills when the file answers. The menu repaints at once and the file answers later, so the page
-// stands with a line saying it is reading, and fills its own nodes. A repaint builds a new page, and the old one's
-// answer, finding its root gone, draws nothing.
+// The menu draws its face again on each change. Once the file has answered, the window fills at once, so the repaint
+// finds the list as long as before and puts its scroll back. Before that, the list shows a line saying it is reading,
+// and an old window's late answer, finding its root gone, draws nothing.
 import { t } from '../systems/textManager.js';
 import { UPDATE } from '../buildTag.js';
-import { isFreshUpdate, markPatchNotesRead, notesUpTo, readPatchNotesOnce } from '../systems/patchNotesReader.js';
+import {
+  isFreshUpdate,
+  markPatchNotesRead,
+  notesUpTo,
+  patchNotesReadSoFar,
+  readPatchNotesOnce,
+} from '../systems/patchNotesReader.js';
 
 /** @typedef {import('../systems/patchNotesFormat.js').PatchNotesUpdate} PatchNotesUpdate */
 /** @typedef {import('../systems/patchNotesFormat.js').NoteBlock} NoteBlock */
 /** @typedef {import('../systems/patchNotesFormat.js').NoteList} NoteList */
 /** @typedef {import('../systems/patchNotesFormat.js').TextRun} TextRun */
 
-/** The page's style element's id. */
+/** The window's style element's id. */
 export const PATCH_NOTES_STYLE_ID = 'daggerfall-online-patch-notes-style';
+/** The id of the window's title, which names the dialog. */
+const PATCH_NOTES_TITLE_ID = 'patch-notes-title';
 const PATCH_NOTES_CSS = `
+.px-patchwin .pn-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 0 0 auto; }
+.px-patchwin .pn-title { margin: 0; font-size: 22px; letter-spacing: 0.18em; text-transform: uppercase; color: #efe8d6; }
+.px-patchwin .pn-list { flex: 1 1 auto; min-height: 0; margin-top: 16px; overflow-y: auto; overscroll-behavior: contain; }
 .patchnotes .card.patchnote h4 { font-size: 16px; margin: 18px 0 8px; color: #e5d5ab; }
 .patchnotes .card.patchnote h5 { font-size: 14px; margin: 14px 0 6px; color: #d8cfae; }
 .patchnotes .card.patchnote p { margin: 0 0 10px; line-height: 1.5; }
@@ -99,7 +110,7 @@ function updateCard(entry) {
 }
 
 /**
- * Fills the page with what the file held, and records what it showed as read.
+ * Fills the list with what the file held, and records what it showed as read.
  * @param {HTMLElement} root @param {HTMLElement} reading the line it replaces
  * @param {import('../systems/patchNotesReader.js').PatchNotesRead} read
  */
@@ -119,16 +130,54 @@ function fill(root, reading, read) {
 }
 
 /**
- * Draws the Patch Notes page into a pane's body: a line at once, the notes when the file answers.
- * @param {HTMLElement} body
+ * Draws the notes into the window's list: at once when this visit has read the file, else a line saying it is
+ * reading and the notes when the file answers.
+ * @param {HTMLElement} list
  */
-export function drawPatchNotesPane(body) {
-  injectPatchNotesStyle();
+function drawNotes(list) {
   const root = el('div', 'patchnotes');
   const reading = el('p', 'meta', t('patchNotes.reading', 'Reading the patch notes.'));
   root.append(reading);
-  body.append(root);
+  list.append(root);
+  const answered = patchNotesReadSoFar();
+  if (answered) {
+    fill(root, reading, answered);
+    return;
+  }
   void readPatchNotesOnce().then((read) => {
     if (root.isConnected !== false) fill(root, reading, read);
   });
+}
+
+/**
+ * The Patch Notes window on a stage that dims what is under it: a dialog with its title, a Close button and the
+ * notes. When it opens, the focus goes to Close, unless a repaint put the focus back inside it already.
+ * @param {{ onClose: () => void }} options onClose runs when the player presses Close
+ * @returns {HTMLElement} the stage, to stand over the front door
+ */
+export function patchNotesWindow({ onClose }) {
+  injectPatchNotesStyle();
+  const stage = el('div', 'px-patchstage');
+  const win = el('div', 'px-win px-patchwin');
+  win.setAttribute('role', 'dialog');
+  win.setAttribute('aria-modal', 'true');
+  win.setAttribute('aria-labelledby', PATCH_NOTES_TITLE_ID);
+  for (const corner of ['tl', 'tr', 'bl', 'br']) win.append(el('span', `px-gem px-corner px-${corner}`));
+  const body = el('div', 'px-body');
+  const head = el('div', 'pn-head');
+  const title = el('h3', 'pn-title', t('patchNotes.title', 'Patch Notes'));
+  title.id = PATCH_NOTES_TITLE_ID;
+  const close = el('button', 'act pn-close', t('patchNotes.close', 'Close'));
+  close.setAttribute('type', 'button');
+  close.onclick = () => onClose();
+  head.append(title, close);
+  const list = el('div', 'pn-list');
+  drawNotes(list);
+  body.append(head, list);
+  win.append(body);
+  stage.append(win);
+  globalThis.requestAnimationFrame?.(() => {
+    if (!win.contains(document.activeElement)) close.focus({ preventScroll: true });
+  });
+  return stage;
 }
