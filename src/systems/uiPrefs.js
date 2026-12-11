@@ -241,8 +241,6 @@ export const PREF_DEFAULTS = Object.freeze({
   // (systems/tutorials.js says why).
   tutorialPopups: true,
   tutorialsSeen: null,
-  // The newest update whose patch notes this player read (systems/patchNotesReader.js); null is none.
-  patchNotesSeen: null,
   // UXB1-A (2026-09-25, the UX backlog: '"Skip Start Video" in the options. Watching it once is great, having to skip
   // it every time is tedious. Disabled by default, of course.'): open straight onto the menu - no INTRO2 film at the
   // front door, and on the classic skin no ANIM0001 splash before the title (main.js). ?nointro and ?novideo do the
@@ -284,15 +282,12 @@ export const PREF_DEFAULTS = Object.freeze({
 });
 
 let _prefs = null;
-/** Whether this device kept a shelf before the page loaded: a player who played here before. */
-let _shelfWasStored = false;
 const storage = () => appStorage(); // DA1: localStorage in a browser, the shell's file store in the app
 
 export function loadPrefs() {
   _prefs = { ...PREF_DEFAULTS, open: {} };
   try {
     const raw = storage()?.getItem(STORAGE_KEY);
-    _shelfWasStored = !!raw;
     if (raw) {
       const p = JSON.parse(raw);
       if (p && typeof p === 'object') {
@@ -456,15 +451,6 @@ export function resetPrefs() {
   _prefs = { ...PREF_DEFAULTS, open: {} };
   savePrefs();
 }
-/**
- * Whether this device kept a prefs shelf before the page loaded it: a player who played here before.
- * @returns {boolean}
- */
-export function prefsWereStored() {
-  if (_prefs === null) loadPrefs();
-  return _shelfWasStored;
-}
 export function _resetForTests() {
   _prefs = null;
-  _shelfWasStored = false;
 }

@@ -192,8 +192,8 @@
   {
     "name": "PATCHNOTES-read-goes-backwards",
     "file": "src/systems/patchNotesReader.js",
-    "old": "  if (seen === null || updateOrder(newest, seen) > 0) setPref(PATCH_NOTES_SEEN_PREF, newest);",
-    "new": "  if (seen === null || updateOrder(newest, seen) !== 0) setPref(PATCH_NOTES_SEEN_PREF, newest);",
+    "old": "  if (seen === null || updateOrder(newest, seen) > 0) recordSeen(newest);",
+    "new": "  if (seen === null || updateOrder(newest, seen) !== 0) recordSeen(newest);",
     "tests": [
       "test/ui/patchnotespage.test.js"
     ],
@@ -261,13 +261,33 @@
   },
   {
     "name": "PATCHNOTES-every-player-returning",
-    "file": "src/systems/uiPrefs.js",
-    "old": "    _shelfWasStored = !!raw;",
-    "new": "    _shelfWasStored = true;",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "const shelfStoredNow = () => storedValue(PREFS_SHELF_KEY) !== null;",
+    "new": "const shelfStoredNow = () => true;",
     "tests": [
       "test/ui/patchnotespage.test.js"
     ],
     "note": "A new player would get the newest notes at their first visit."
+  },
+  {
+    "name": "PATCHNOTES-the-read-mark-forgotten-at-load",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "  if (seenMark === undefined) seenMark = storedValue(PATCH_NOTES_SEEN_KEY);",
+    "new": "  if (seenMark === undefined) seenMark = null;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "Every page load would open the notes again for an update already read."
+  },
+  {
+    "name": "PATCHNOTES-the-read-mark-never-stored",
+    "file": "src/systems/patchNotesReader.js",
+    "old": "    appStorage()?.setItem(PATCH_NOTES_SEEN_KEY, update);\n",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The notes read would open again at the next page load."
   },
   {
     "name": "PATCHNOTES-opens-for-another-menu",

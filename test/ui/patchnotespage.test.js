@@ -16,7 +16,8 @@ import {
   updateOrder,
 } from '../../src/systems/patchNotesFormat.js';
 import {
-  PATCH_NOTES_SEEN_PREF,
+  PATCH_NOTES_SEEN_KEY,
+  PREFS_SHELF_KEY,
   _resetPatchNotesForTests,
   fetchPatchNotes,
   isFreshUpdate,
@@ -25,15 +26,40 @@ import {
   patchNotesReadSoFar,
   patchNotesVisitOf,
   patchNotesVisitOpens,
+  playedOnThisDevice,
   readPatchNotesOnce,
 } from '../../src/systems/patchNotesReader.js';
 import { dayWords, patchNotesWindow } from '../../src/ui/patchNotesPane.js';
-import { _resetForTests as resetPrefs, getPref, prefsWereStored, setPref } from '../../src/systems/uiPrefs.js';
 import { OUTSET } from '../../src/ui/enhanced/enhancedFrame.js';
 import { fakeDocument } from '../fakeDocument.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const readRepo = (/** @type {string} */ repoPath) => readFileSync(join(ROOT, repoPath), 'utf8');
+
+/**
+ * Runs a test body with `store` as the device's storage (the global localStorage), the reader forgetting what it knew
+ * before and after, and puts the real storage back.
+ * @param {(store: Map<string, string>) => void | Promise<void>} testBody
+ * @param {Map<string, string>} [store]
+ */
+async function withDeviceStore(testBody, store = new Map()) {
+  const storageBefore = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (/** @type {string} */ key) => store.get(key) ?? null,
+      setItem: (/** @type {string} */ key, /** @type {string} */ value) => store.set(key, String(value)),
+    },
+  });
+  _resetPatchNotesForTests();
+  try {
+    await testBody(store);
+  } finally {
+    if (storageBefore) Object.defineProperty(globalThis, 'localStorage', storageBefore);
+    else delete (/** @type {any} */ (globalThis).localStorage);
+    _resetPatchNotesForTests();
+  }
+}
 
 /** @param {string} update @param {string} title */
 const entry = (update, title) => ({
@@ -120,27 +146,25 @@ test('PATCHNOTES-GAME-5: the file is read beside the page, past the cache, and a
   assert.deepEqual(await fetchPatchNotes(answering(200, tooLarge).fetchFile, 'https://x.example/play/'), { updates: [], failed: true }, 'a file past the cap, though it reads');
 });
 
-test('PATCHNOTES-GAME-6: the file is read once a visit; a development build opens nothing and records nothing; what was shown is recorded, never backwards', async () => {
-  resetPrefs();
-  _resetPatchNotesForTests();
-  const once = answering(200, JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [entry('0.0.10', 'A')] }));
-  const first = readPatchNotesOnce(once.fetchFile, 'https://x.example/play/');
-  assert.equal(readPatchNotesOnce(once.fetchFile, 'https://x.example/play/'), first);
-  await first;
-  assert.equal(once.asked.length, 1);
-  assert.equal(patchNotesVisitOpens((await first).updates), false, 'this test runs a development build');
-  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), null);
-  markPatchNotesRead([entry('0.0.11', 'B'), entry('0.0.10', 'A')]);
-  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.11');
-  markPatchNotesRead([entry('0.0.9', 'Older')]);
-  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.11', 'never backwards');
-  setPref(PATCH_NOTES_SEEN_PREF, 'not a number');
-  markPatchNotesRead([entry('0.0.9', 'Older')]);
-  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.9');
-  assert.equal(isFreshUpdate('0.0.10'), false);
-  resetPrefs();
-  _resetPatchNotesForTests();
-});
+test('PATCHNOTES-GAME-6: the file is read once a visit; a development build opens nothing and records nothing; what was shown is recorded, never backwards', () =>
+  withDeviceStore(async (store) => {
+    const once = answering(200, JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [entry('0.0.10', 'A')] }));
+    const first = readPatchNotesOnce(once.fetchFile, 'https://x.example/play/');
+    assert.equal(readPatchNotesOnce(once.fetchFile, 'https://x.example/play/'), first);
+    await first;
+    assert.equal(once.asked.length, 1);
+    assert.equal(patchNotesVisitOpens((await first).updates), false, 'this test runs a development build');
+    assert.equal(store.get(PATCH_NOTES_SEEN_KEY), undefined);
+    markPatchNotesRead([entry('0.0.11', 'B'), entry('0.0.10', 'A')]);
+    assert.equal(store.get(PATCH_NOTES_SEEN_KEY), '0.0.11');
+    markPatchNotesRead([entry('0.0.9', 'Older')]);
+    assert.equal(store.get(PATCH_NOTES_SEEN_KEY), '0.0.11', 'never backwards');
+    store.set(PATCH_NOTES_SEEN_KEY, 'not a number');
+    _resetPatchNotesForTests();
+    markPatchNotesRead([entry('0.0.9', 'Older')]);
+    assert.equal(store.get(PATCH_NOTES_SEEN_KEY), '0.0.9');
+    assert.equal(isFreshUpdate('0.0.10'), false);
+  }));
 
 /** The elements under a fake element that were not removed, depth first. @param {any} node @returns {any[]} */
 const walk = (node) => node.children.filter((child) => !child.removed).flatMap((child) => [child, ...walk(child)]);
@@ -169,9 +193,7 @@ async function withDocumentUntilDone(testBody) {
   }
 }
 
-test('PATCHNOTES-GAME-7: the window draws a line at once, then each update as text, and records it read', async () => {
-  resetPrefs();
-  _resetPatchNotesForTests();
+test('PATCHNOTES-GAME-7: the window draws a line at once, then each update as text, and records it read', () => withDeviceStore(async (store) => {
   const steps = {
     update: '0.0.12',
     date: '2026-12-11',
@@ -200,7 +222,7 @@ test('PATCHNOTES-GAME-7: the window draws a line at once, then each update as te
     assert.ok(!drawn.some((node) => node.textContent === 'Reading the patch notes.'), 'the line gives way');
     assert.ok(document.head.children.some((node) => node.tagName === 'STYLE'));
   });
-  assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.12');
+  assert.equal(store.get(PATCH_NOTES_SEEN_KEY), '0.0.12');
   for (const [status, words] of [[503, 'The patch notes did not load. Open this page again later.'], [404, 'There are no patch notes for this update.']]) {
     _resetPatchNotesForTests();
     const answered = readPatchNotesOnce(answering(/** @type {number} */ (status)).fetchFile, 'https://x.example/play/');
@@ -221,31 +243,21 @@ test('PATCHNOTES-GAME-7: the window draws a line at once, then each update as te
     await Promise.resolve();
     assert.equal(root.children.length, 1, 'a window the menu took away while the file was read draws nothing');
   });
-  resetPrefs();
-  _resetPatchNotesForTests();
-});
+}));
 
-test('PATCHNOTES-GAME-8: the shelf tells a player who played on this device before from a new one, and keeps the update read', () => {
-  const storageBefore = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-  /** @type {Map<string, string>} */
-  let store = new Map();
-  Object.defineProperty(globalThis, 'localStorage', {
-    configurable: true,
-    value: { getItem: (/** @type {string} */ key) => store.get(key) ?? null, setItem: (/** @type {string} */ key, /** @type {string} */ value) => store.set(key, String(value)) },
+test('PATCHNOTES-GAME-8: the prefs shelf at load tells a player who played on this device before from a new one, and the device keeps the update read', async () => {
+  await withDeviceStore((store) => {
+    assert.equal(playedOnThisDevice(), false, 'no shelf: a new player');
+    markPatchNotesRead([entry('0.0.10', 'A')]);
+    store.set(PREFS_SHELF_KEY, '{}');
+    assert.equal(playedOnThisDevice(), false, 'a shelf written during the visit is not one from before it');
+    _resetPatchNotesForTests();
+    assert.equal(playedOnThisDevice(), true, 'a shelf at load: a player who played here before');
+    markPatchNotesRead([entry('0.0.9', 'Older')]);
+    assert.equal(store.get(PATCH_NOTES_SEEN_KEY), '0.0.10', 'the next load reads the update read from the device');
   });
-  try {
-    resetPrefs();
-    assert.equal(prefsWereStored(), false, 'no shelf: a new player');
-    setPref(PATCH_NOTES_SEEN_PREF, '0.0.10');
-    store = new Map(store);
-    resetPrefs();
-    assert.equal(prefsWereStored(), true, 'a shelf: a player who played here before');
-    assert.equal(getPref(PATCH_NOTES_SEEN_PREF), '0.0.10');
-  } finally {
-    if (storageBefore) Object.defineProperty(globalThis, 'localStorage', storageBefore);
-    else delete (/** @type {any} */ (globalThis).localStorage);
-    resetPrefs();
-  }
+  assert.match(readRepo('src/systems/uiPrefs.js'), new RegExp(`\\nconst STORAGE_KEY = '${PREFS_SHELF_KEY.replace(/\./g, '\\.')}';\\n`), 'the shelf\'s own key');
+  assert.doesNotMatch(readRepo('src/systems/uiPrefs.js'), /patchNotes/i, 'nothing of the notes on the shelf: uiPrefs.js travels with the relay');
 });
 
 test('PATCHNOTES-GAME-9: a day is written in the player\'s language, and none is none', () => {
@@ -271,10 +283,8 @@ test('PATCHNOTES-GAME-10: the menu opens the window from the door\'s plaque and 
   assert.match(opener, /if \(!patchNotesVisitOpens\(read\.updates\) \|\| app !== host \|\| mode !== 'boot'\) return;\n {4}patchNotesWaiting = true;\n {4}if \(section === 'home'\) render\(\);/);
 });
 
-test('PATCHNOTES-GAME-11: the window is a named dialog with Close, and drawn again after the read it fills at once', async () => {
-  resetPrefs();
-  _resetPatchNotesForTests();
-  const read = readPatchNotesOnce(answering(200, JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [entry('0.0.10', 'A')] })).fetchFile, 'https://x.example/play/');
+test('PATCHNOTES-GAME-11: the window is a named dialog with Close, and drawn again after the read it fills at once', () => withDeviceStore(async () => {
+  const read =readPatchNotesOnce(answering(200, JSON.stringify({ format: PATCH_NOTES_FORMAT, updates: [entry('0.0.10', 'A')] })).fetchFile, 'https://x.example/play/');
   assert.equal(patchNotesReadSoFar(), null, 'nothing before the file answers');
   await withDocumentUntilDone(async () => {
     let closed = 0;
@@ -296,10 +306,9 @@ test('PATCHNOTES-GAME-11: the window is a named dialog with Close, and drawn aga
     const again = drawWindow();
     assert.ok(walk(again.list).some((node) => node.textContent === 'Update 0.0.10'), 'filled before any await');
   });
-  resetPrefs();
   _resetPatchNotesForTests();
   assert.equal(patchNotesReadSoFar(), null, 'the tests\' reset forgets it');
-});
+}));
 
 /** A pattern that matches the text itself. @param {string} source */
 const literally = (source) => source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

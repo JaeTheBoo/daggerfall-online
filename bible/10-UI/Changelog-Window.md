@@ -39,13 +39,17 @@ text, never as markup.
 failure, or a file past the cap, says the notes did not load. It shows the updates up to the game's own `UPDATE`
 (`notesUpTo`), so an update that moved only the servers shows with the next client build.
 
-**When it opens.** The prefs shelf keeps the newest update the player read (`patchNotesSeen`). At the front door,
-`openPatchNotesWhenNew` (`src/ui/enhanced/enhancedMenu.js`) has the visit decided once (`patchNotesVisitOf`):
+**When it opens.** The device keeps the newest update the player read, under its own key (`dagger.patchNotesSeen`,
+`PATCH_NOTES_SEEN_KEY`). At the front door, `openPatchNotesWhenNew` (`src/ui/enhanced/enhancedMenu.js`) has the visit
+decided once (`patchNotesVisitOf`):
 
 - Updates newer than the one read open the window, and each is marked **New**.
-- A player new to this device (no stored shelf, `prefsWereStored`) has the current update recorded as read, and sees
-  nothing: the notes so far are older than their first game.
-- A player whose shelf has no record yet reads the newest update once.
+- A player new to this device has the current update recorded as read, and sees nothing: the notes so far are older
+  than their first game. The test is the prefs shelf (`uiPrefs.js`), read as the reader loads at boot, before the door
+  can write it (`playedOnThisDevice`).
+- A player who played here before but has no record yet reads the newest update once.
+
+The record is not kept on the prefs shelf. `uiPrefs.js` travels in the relay's bundle, so a change to it is a new relay.
 - A development build (no `UPDATE`) opens nothing.
 
 The window waits while the language offer or the account window stands, and while the player is on another page.
