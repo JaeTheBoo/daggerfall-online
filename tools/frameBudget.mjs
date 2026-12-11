@@ -9,8 +9,7 @@ import { parse } from 'acorn';
 import { isMain } from './lib/isMain.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const COMPILE =
-  "new (require('node:vm').SourceTextModule)(require('node:fs').readFileSync(process.argv[1], 'utf8'))";
+const COMPILE = "new (require('node:vm').SourceTextModule)(require('node:fs').readFileSync(process.argv[1], 'utf8'))";
 
 /** Source range of the one function declaration called name. */
 export function functionRange(src, name) {
@@ -32,8 +31,16 @@ export function functionRange(src, name) {
 /** Bytecode blocks V8 prints for functions matching filter; the module is compiled, never linked. */
 export function bytecodeBlocks(file, filter) {
   return new Promise((resolve, reject) => {
-    const args = ['--experimental-vm-modules', '--no-warnings', '--no-lazy', '--print-bytecode',
-      `--print-bytecode-filter=${filter}`, '-e', COMPILE, file];
+    const args = [
+      '--experimental-vm-modules',
+      '--no-warnings',
+      '--no-lazy',
+      '--print-bytecode',
+      `--print-bytecode-filter=${filter}`,
+      '-e',
+      COMPILE,
+      file,
+    ];
     const child = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
     const blocks = [];
     let cur = null;
@@ -99,16 +106,22 @@ export async function measureBudget(budget = loadBudget()) {
     const label = `${phase.dir} frame*`;
     const size = most('size');
     const regs = most('regs');
-    rows.push([`${label} largest bytecode (B), ${size.name}`, size.size, phase.bytes, size.size > phase.bytes],
-      [`${label} most registers, ${regs.name}`, regs.regs, phase.registers, regs.regs > phase.registers]);
+    rows.push(
+      [`${label} largest bytecode (B), ${size.name}`, size.size, phase.bytes, size.size > phase.bytes],
+      [`${label} most registers, ${regs.name}`, regs.regs, phase.registers, regs.regs > phase.registers],
+    );
   }
   return rows;
 }
 
 export function format(rows) {
   const w = Math.max(...rows.map((r) => r[0].length));
-  return rows.map(([l, a, c, over]) =>
-    `${l.padEnd(w)}  ${String(a).padStart(7)} / ${String(c).padStart(7)}  ${over ? 'OVER' : 'ok'}`).join('\n');
+  return rows
+    .map(
+      ([l, a, c, over]) =>
+        `${l.padEnd(w)}  ${String(a).padStart(7)} / ${String(c).padStart(7)}  ${over ? 'OVER' : 'ok'}`,
+    )
+    .join('\n');
 }
 
 if (isMain(import.meta.url)) {

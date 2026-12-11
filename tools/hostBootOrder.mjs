@@ -3,7 +3,18 @@
 // parameters shadowing, which over-counts and never under-counts. A refusal is cleared by the rule (a read only in a
 // const or let function declared after the last await, unreachable before the group), by position, or by --accept.
 
-const SYNC_CALLBACK = new Set(['forEach', 'map', 'filter', 'reduce', 'some', 'every', 'find', 'findIndex', 'flatMap', 'sort']);
+const SYNC_CALLBACK = new Set([
+  'forEach',
+  'map',
+  'filter',
+  'reduce',
+  'some',
+  'every',
+  'find',
+  'findIndex',
+  'flatMap',
+  'sort',
+]);
 const isFn = (n) =>
   n.type === 'FunctionDeclaration' || n.type === 'FunctionExpression' || n.type === 'ArrowFunctionExpression';
 const childKeys = (n) => Object.keys(n).filter((k) => k !== 'loc' && k !== 'start' && k !== 'end' && k !== 'type');
@@ -11,7 +22,8 @@ const childKeys = (n) => Object.keys(n).filter((k) => k !== 'loc' && k !== 'star
 function bound(p, out = []) {
   if (!p) return out;
   if (p.type === 'Identifier') out.push(p.name);
-  else if (p.type === 'ObjectPattern') for (const q of p.properties) bound(q.type === 'RestElement' ? q.argument : q.value, out);
+  else if (p.type === 'ObjectPattern')
+    for (const q of p.properties) bound(q.type === 'RestElement' ? q.argument : q.value, out);
   else if (p.type === 'ArrayPattern') for (const q of p.elements) bound(q, out);
   else if (p.type === 'RestElement') bound(p.argument, out);
   else if (p.type === 'AssignmentPattern') bound(p.left, out);
@@ -40,7 +52,7 @@ function scan(stmt, i, out) {
       // a name handed over as a value (an argument, an object's field, an array's element) is kept, not called
       const esc =
         ((parent?.type === 'CallExpression' || parent?.type === 'NewExpression') && key === 'arguments') ||
-        (parent?.type === 'Property' && key === 'value' ) ||
+        (parent?.type === 'Property' && key === 'value') ||
         parent?.type === 'ArrayExpression' ||
         parent?.type === 'SpreadElement';
       if (!shadow.some((s) => s.has(n.name)))
@@ -94,7 +106,8 @@ function scan(stmt, i, out) {
     else if (n.type === 'SwitchStatement') inner = [...shadow, blockNames(n.cases.flatMap((c) => c.consequent))];
     else if (n.type === 'ForStatement' || n.type === 'ForInStatement' || n.type === 'ForOfStatement') {
       const head = n.type === 'ForStatement' ? n.init : n.left;
-      if (head?.type === 'VariableDeclaration') inner = [...shadow, new Set(head.declarations.flatMap((d) => bound(d.id)))];
+      if (head?.type === 'VariableDeclaration')
+        inner = [...shadow, new Set(head.declarations.flatMap((d) => bound(d.id)))];
     } else if (n.type === 'CatchClause' && n.param) inner = [...shadow, new Set(bound(n.param))];
     for (const k of childKeys(n)) {
       const v = n[k];
@@ -156,7 +169,12 @@ export function bootOrder({ members, group }) {
     else if (s.type === 'VariableDeclaration')
       for (const d of s.declarations)
         for (const n of bound(d.id))
-          bind.set(n, { name: n, kind: s.kind, m, fn: d.id.type === 'Identifier' && d.init && isFn(d.init) ? d.init : null });
+          bind.set(n, {
+            name: n,
+            kind: s.kind,
+            m,
+            fn: d.id.type === 'Identifier' && d.init && isFn(d.init) ? d.init : null,
+          });
     else for (const n of m.names) bind.set(n, { name: n, kind: 'var', m, fn: null });
   }
   const mBind = (name) => {
@@ -167,14 +185,15 @@ export function bootOrder({ members, group }) {
   const nowIn = (o, fn) => o.fns.slice(fn ? o.fns.indexOf(fn) + 1 : 0).every((f) => now.has(f));
   const fnOcc = (b) => (b.fn ? byMember[b.m.i].filter((o) => o.fns.includes(b.fn)) : byMember[b.m.i]);
 
-  /** The bound name of the outermost function around an occurrence, when a const, let or function declaration binds it. */
+  /** Name of the outermost function around an occurrence when a const, let, or function declaration binds it. */
   const ownerOf = (o) => {
     const f = o.fns.find((x) => !now.has(x));
     if (!f) return { fn: null, b: null };
     const s = members[o.i].stmt;
     if (s === f && s.type === 'FunctionDeclaration') return { fn: f, b: bind.get(s.id.name) };
     if (s.type === 'VariableDeclaration')
-      for (const d of s.declarations) if (d.init === f && d.id.type === 'Identifier') return { fn: f, b: bind.get(d.id.name) };
+      for (const d of s.declarations)
+        if (d.init === f && d.id.type === 'Identifier') return { fn: f, b: bind.get(d.id.name) };
     return { fn: f, b: null };
   };
 
@@ -220,7 +239,10 @@ export function bootOrder({ members, group }) {
     while (queue.length) {
       const { o, via, stay, from } = queue.shift();
       if (own.has(o.name) && stay) {
-        addHit(o.name, `boot-order: ${o.name} is reached while the group is constructed, from line ${from} through ${via.join(' -> ')}`);
+        addHit(
+          o.name,
+          `boot-order: ${o.name} is reached while the group is constructed, from line ${from} through ${via.join(' -> ')}`,
+        );
         continue;
       }
       const b = bind.get(o.name);
@@ -228,7 +250,8 @@ export function bootOrder({ members, group }) {
       const stays = stay || !inGroup.has(b.m.i);
       if (seen.has(`${b.name}:${stays}`)) continue;
       seen.add(`${b.name}:${stays}`);
-      for (const x of fnOcc(b)) if (!b.fn || nowIn(x, b.fn)) queue.push({ o: x, via: [...via, o.name], stay: stays, from });
+      for (const x of fnOcc(b))
+        if (!b.fn || nowIn(x, b.fn)) queue.push({ o: x, via: [...via, o.name], stay: stays, from });
     }
   }
 
@@ -275,13 +298,22 @@ export function bootOrder({ members, group }) {
     const readers = [];
     for (const o of users) {
       const w = ownerOf(o);
-      if (!w.b) return { ok: false, why: `${name} is named at line ${o.line} ${w.fn ? 'in a function no const or let binds' : 'at boot, outside any function'}` };
-      if (w.b.kind !== 'const' && w.b.kind !== 'let') return { ok: false, why: `${w.b.name}, which names ${name} at line ${o.line}, is ${kinds(w.b)}` };
+      if (!w.b)
+        return {
+          ok: false,
+          why: `${name} is named at line ${o.line} ${w.fn ? 'in a function no const or let binds' : 'at boot, outside any function'}`,
+        };
+      if (w.b.kind !== 'const' && w.b.kind !== 'let')
+        return { ok: false, why: `${w.b.name}, which names ${name} at line ${o.line}, is ${kinds(w.b)}` };
       if (!readers.includes(w.b)) readers.push(w.b);
     }
     for (const rv of readers) {
       const aw = awaits.find((a) => a.pos >= rv.m.stmt.start && a.pos < siteStart);
-      if (aw) return { ok: false, why: `${rv.name} (line ${rv.m.stmt.loc.start.line}) is declared before boot's await at line ${aw.line}` };
+      if (aw)
+        return {
+          ok: false,
+          why: `${rv.name} (line ${rv.m.stmt.loc.start.line}) is declared before boot's await at line ${aw.line}`,
+        };
     }
     const seen = new Set(readers);
     const queue = readers.map((x) => ({ x, via: [x.name] }));
