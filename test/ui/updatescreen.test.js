@@ -115,7 +115,9 @@ test('UPDATE-FORCE: Reload Now goes at once; a busy that throws counts as not bu
 test('UPDATE-FORCE: the host starts it where the build poll finds a new build, with the online save and the death and duel hold', () => {
   const w = readFileSync(new URL('../../src/scenes/world.js', import.meta.url), 'utf8');
   // PIN MOVED (UPDATE-RESTART): the host hands its save and hold to the poll, which starts the run (ui/updateScreen.js pollForUpdate)
-  assert.match(w, /pollForUpdate\(\{ notice: chatNotice, save: onlineCheckpoint, busy: \(\) => !!duelMgr\?\.duel \|\| townTalk\.overlay instanceof DeathScreen \|\| !!modes\?\.deathUp\?\.\(\) \|\| successionOpen\(\) \}\);/);
+  assert.match(w, /pollForUpdate\(\{ notice: chatNotice, save: onlineCheckpoint, busy: updateHeld \}\);/);
+  // the hold is one, the Update button's too (systems/updateReady.js)
+  assert.match(w, /\n {2}const updateHeld = \(\) => !!duelMgr\?\.duel \|\| townTalk\.overlay instanceof DeathScreen \|\| !!modes\?\.deathUp\?\.\(\) \|\| successionOpen\(\);\n {2}registerUpdateSave\(\{ busy: updateHeld, save: /);
   const u = readFileSync(new URL('../../src/ui/updateScreen.js', import.meta.url), 'utf8');
   // PIN MOVED (AUTO-UPDATE): the run with the player's switch on, the notice without
   assert.match(u, /buildUpdateSeen\(tag, BUILD_TAG\) === 'changed' && \(autoUpdatesOn\(\) \? startForcedUpdate\(opts\) : opts\.notice\?\.\(updateReadyNoticeText\(\)\)\)/);

@@ -13954,6 +13954,71 @@
   "tr": "fd6b5fd56034",
   "by": "claude-in-session"
  },
+ "update.held": {
+  "en": "d6bec58e1983",
+  "tr": "178d6126ee19",
+  "by": "claude-in-session"
+ },
+ "update.heldTip": {
+  "en": "81433f495333",
+  "tr": "0220b4d1d89b",
+  "by": "claude-in-session"
+ },
+ "update.hudReady": {
+  "en": "d3c0374708fe",
+  "tr": "84ba7af15039",
+  "by": "claude-in-session"
+ },
+ "update.name": {
+  "en": "fb91e24fa52d",
+  "tr": "8ee9f8cd780e",
+  "by": "claude-in-session"
+ },
+ "update.readyNew": {
+  "en": "e7b1ec90c3a3",
+  "tr": "ebd08d3cf902",
+  "by": "claude-in-session"
+ },
+ "update.readyVersion": {
+  "en": "18efef7e700e",
+  "tr": "30b7fd4f3f96",
+  "by": "claude-in-session"
+ },
+ "update.reloading": {
+  "en": "b9032b6f32f6",
+  "tr": "87f42973e0d3",
+  "by": "claude-in-session"
+ },
+ "update.restarting": {
+  "en": "7113e64d4a16",
+  "tr": "402c82ce600f",
+  "by": "claude-in-session"
+ },
+ "update.saving": {
+  "en": "369c534df344",
+  "tr": "2b030208628c",
+  "by": "claude-in-session"
+ },
+ "update.tipReload": {
+  "en": "0684f43cbb56",
+  "tr": "9246ce3c76f6",
+  "by": "claude-in-session"
+ },
+ "update.tipRestart": {
+  "en": "c417e45de2cf",
+  "tr": "24e1882e0f9d",
+  "by": "claude-in-session"
+ },
+ "update.unsaved": {
+  "en": "54f60560b4c4",
+  "tr": "50574766f668",
+  "by": "claude-in-session"
+ },
+ "update.unsavedTip": {
+  "en": "bbf6b0d95e4b",
+  "tr": "cc73a625d886",
+  "by": "claude-in-session"
+ },
  "vendor.buy.units": {
   "en": "b57ba0798735",
   "tr": "072c7db8dc9b",

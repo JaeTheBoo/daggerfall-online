@@ -1,0 +1,192 @@
+[
+  {
+    "name": "UPDATE-BUTTON-a-manual-update-shows-a-button",
+    "file": "src/systems/updateReady.js",
+    "old": "    if (!info || info.manual) return;",
+    "new": "    if (!info) return;",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-a-shell-naming-no-kind-reloads",
+    "file": "src/systems/updateReady.js",
+    "old": "APP_KINDS.includes(info.kind) ? info.kind : 'installer'",
+    "new": "APP_KINDS.includes(info.kind) ? info.kind : 'game'",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-a-rollback-keeps-the-button",
+    "file": "src/systems/updateReady.js",
+    "old": "          setReady(tag === own ? null : { kind: 'page', version: null });",
+    "new": "          if (tag !== own) setReady({ kind: 'page', version: null });",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-an-unanswered-ask-is-a-new-build",
+    "file": "src/systems/updateReady.js",
+    "old": "          if (!tag || !own) return;",
+    "new": "          if (!own) return;",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-the-same-news-told-twice",
+    "file": "src/systems/updateReady.js",
+    "old": "  if (ready?.kind === next?.kind && ready?.version === next?.version) return;\n",
+    "new": "",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-a-fight-does-not-hold-the-press",
+    "file": "src/systems/updateReady.js",
+    "old": "  if (game?.busy()) return 'held';\n",
+    "new": "",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-a-second-press-while-saving",
+    "file": "src/systems/updateReady.js",
+    "old": "  if (!update || applying) return 'none';",
+    "new": "  if (!update) return 'none';",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-goes-without-a-save",
+    "file": "src/systems/updateReady.js",
+    "old": "    if (!saved) return 'unsaved';\n",
+    "new": "",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-a-slow-save-stops-the-update",
+    "file": "src/systems/updateReady.js",
+    "old": "    timer = setTimeout(() => resolve(true), wait);",
+    "new": "    timer = setTimeout(() => resolve(false), wait);",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-a-browser-asks-the-app",
+    "file": "src/systems/updateReady.js",
+    "old": "    if (update.kind === 'page') reload();",
+    "new": "    if (update.kind === 'none') reload();",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-the-app-door-skipped",
+    "file": "src/systems/updateReady.js",
+    "old": "    else if (typeof shell?.applyUpdate === 'function') shell.applyUpdate();\n",
+    "new": "",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-the-gap-without-the-frames",
+    "file": "src/ui/enhanced/enhancedUpdate.js",
+    "old": "export const UPDATE_GAP = PLAQUE_CLEAR + 2 * OUTSET;",
+    "new": "export const UPDATE_GAP = PLAQUE_CLEAR;",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-a-code-update-said-as-a-reload",
+    "file": "src/ui/enhanced/enhancedUpdate.js",
+    "old": "const restarts = (update) => update.kind === 'code' || update.kind === 'installer';",
+    "new": "const restarts = (update) => update.kind === 'installer';",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-pressed-twice-while-saving",
+    "file": "src/ui/enhanced/enhancedUpdate.js",
+    "old": "    plaque.disabled = status === 'saving' || status === 'going';",
+    "new": "    plaque.disabled = false;",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-reachable-under-a-window",
+    "file": "src/ui/enhanced/enhancedUpdate.js",
+    "old": "    if (inert) plaque.setAttribute('inert', '');\n",
+    "new": "",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-the-mark-gap-beside-the-profile",
+    "file": "src/ui/enhanced/enhancedUpdate.js",
+    "old": "home, MARK_GAP, UPDATE_GAP);",
+    "new": "home, MARK_GAP, MARK_GAP);",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-the-anchor-ignores-the-last-gap",
+    "file": "src/ui/enhanced/enhancedSeason.js",
+    "old": "      placeBeside(m, at, host, m === mark ? lastGap : gap);",
+    "new": "      placeBeside(m, at, host, gap);",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-a-game-update-restarts-the-app",
+    "file": "app/main.cjs",
+    "old": "function applyUpdate() {\n  if (updateReady?.game && !updateReady.code) { reloadOntoUpdate(); return; }",
+    "new": "function applyUpdate() {\n  if (false) { reloadOntoUpdate(); return; }",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-off-a-phone-screen",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": "  .px-over > .px-update { top: 84px !important; right: 12px !important; }\n",
+    "new": "",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-the-front-door-wears-none",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "  updateView = showUpdatePlaque(home);",
+    "new": "  updateView = null;",
+    "tests": [
+      "test/ui/updatebutton.test.js"
+    ]
+  },
+  {
+    "name": "UPDATE-BUTTON-the-world-registers-no-save",
+    "file": "src/scenes/world.js",
+    "old": "  registerUpdateSave({",
+    "new": "  ({",
+    "tests": [
+      "test/ui/updatebutton.test.js",
+      "test/ui/updatescreen.test.js"
+    ]
+  }
+]

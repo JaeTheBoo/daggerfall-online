@@ -101,6 +101,11 @@ async function boot() {
       .then(([updates, notify]) => updates.listenForShellUpdates(globalThis.daggerShell, (text) => notify.hudTextWhenShown(text, 12)))
       .catch((err) => console.warn('[update] the update notice could not load:', err?.message ?? err));
   }
+  // The update this copy can put in place now, for the menu's Update button: the app's, or in a tab the site's newer
+  // build. Behind its own door, off the entry's static graph, as the two above.
+  import('./systems/updateReady.js')
+    .then((updates) => updates.watchForUpdates(globalThis.daggerShell))
+    .catch((err) => console.warn('[update] the update watch could not load:', err?.message ?? err));
   const fps = mountFpsCounter({ enabled: () => params.has('fps') || !!getPref('showFps'), stats: () => renderer.stats, info: () => renderer.frameInfo });   // FPS1: over every host, on the pref or the probe door; PERF3: with the renderer's counts; PERF-SCALE: and its GPU and frame size
   gpuTrail?.start(renderer, fps.last);   // GPU-TRAIL: the counter's seconds are the trail's frames
   // FB0930-TITLE: a boot's steps name themselves in the title, and a null step is the boot done - the bare name, so

@@ -2634,6 +2634,25 @@ ${badgeCss()}
 .px-profile:hover .px-profilename, .px-profile:focus-visible .px-profilename {
   color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
 
+/* THE UPDATE BUTTON (ui/enhanced/enhancedUpdate.js): the profile mark's caption in a plaque of its own, as tall as the
+   portrait, shown only while an update is ready. Placed beside the profile mark, or the pause face's last mark
+   (enhancedSeason.js anchorSeason); 300px off the edge stands in until it has been. Its name is in the pale gold of a
+   thing that is new; its line is bounded in pixels, as the profile's caption is on the door. */
+.px-update {
+  position: absolute; top: 16px; right: 300px; z-index: 4;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 2px;
+  min-height: 58px; padding: 0 14px; font: inherit; color: #d8cfae; cursor: pointer; text-align: right;
+  background: rgba(10,12,17,0.55); border: 2px solid #7d7460;
+  text-shadow: 2px 2px 0 rgba(0,0,0,0.8);
+}
+.px-update:focus-visible { outline: none; }
+.px-update:disabled { cursor: default; }
+.px-updatename, .px-updateline { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.px-updatename { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: #f3e19a; }
+.px-updateline { font-size: 12px; letter-spacing: 0.04em; color: #9d957f; }
+.px-update:hover .px-updatename, .px-update:focus-visible .px-updatename {
+  color: rgb(243,239,44); text-shadow: 2px 2px 0 rgb(93,77,12); }
+
 /* ── THE ASKS ─────────────────────────────────────────────────────────────────────────────────────────────────────
    The door's TOP-LEFT corner, the one it had free - and the only home its icons have at every size without
    standing on something a player presses: the foot's centre runs under the last row of the menu on a 768px screen (the
@@ -2813,6 +2832,7 @@ ${SUPPORT_MARKS_CSS}
    under, which is what the door's deep top padding is for. */
 .px-over .px-profile { top: 10px; right: 12px; }
 .px-over .px-portrait { width: 48px; height: 48px; }
+.px-over .px-update { top: 10px; min-height: 48px; }   /* as tall as the portrait over a game */
 .px-over .px-acctstage { padding: 24px 16px; grid-template-rows: 1fr; align-items: center; }
 /* TIMERS1 (Mac: "a new unique UI element for reset times ... an enhanced plus button on the pause menu next to the
    profile icon"): THE HOURGLASS, beside the profile mark (ui/enhanced/enhancedTimers.js placeBeside measures the mark - its
@@ -3051,6 +3071,7 @@ ${SUPPORT_MARKS_CSS}
      and keeps its portrait and gem - a 48px target, over the 44px floor. */
   .px-profile { top: 10px; right: 10px; }
   .px-portrait { width: 48px; height: 48px; }
+  .px-update { top: 10px; min-height: 48px; }
   .px-profiletext { display: none; }
   .px-support { top: 10px; left: 10px; }   /* SUPPORT1: the asks mirror it, the opposite corner */
 }
@@ -3103,6 +3124,13 @@ ${SUPPORT_MARKS_CSS}
 @media (min-width: 481px) and (max-width: 836px) {
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) { padding: 84px 24px 76px; }
 }
+/* While the Update button stands, the right corner reaches further in: the profile's 228, the 26px gap, the plaque's
+   172 at most (a 140px line, 14px padding and a 2px border each side) and the frame's 6 - 432 in all. The wordmark
+   reaches under it at every width under 1233, so the band stands there too. Its top clears the plaque, which is no
+   taller than the portrait. Only its top: the foot below keeps the door's own reserve. */
+@media (min-width: 481px) and (max-width: 1232px) {
+  .px-home:not(.px-over):has(> .px-update) > .px-stage:not(.px-acctstage) { padding-top: 84px; }
+}
 @media (max-width: 480px) {
   .px-home:not(.px-over) > .px-stage:not(.px-acctstage) { padding-top: max(7dvh, 72px); }
 }
@@ -3138,6 +3166,14 @@ html.plus-pad-prompts-visible .px-over > .px-stage.px-timersstage > .px-win { ma
    had the tops of the tabs under it below about 686px tall, a tap on GROWTH's top opening the season window. */
 @media (max-width: 480px) {
   .px-over .px-stage:not(.px-acctstage):not(.px-timersstage) { padding-top: max(7dvh, 64px); }
+}
+/* The Update button does not fit at the end of a phone's row of marks: it stands under the profile on a line of its
+   own, 14px clear of the row's frames (10 + 48 + 6 + 14 + 6), and the pause window below it. Over the anchor's
+   placing, which is for the row. */
+@media (max-width: 480px) {
+  .px-over > .px-update { top: 84px !important; right: 12px !important; }
+  .px-over:has(> .px-update) > .px-stage:not(.px-acctstage):not(.px-timersstage) { padding-top: 146px; }
+  .px-over:has(> .px-update) > .px-stage:not(.px-acctstage):not(.px-timersstage) > .px-win { max-height: calc(100dvh - 210px); }
 }
 
 /* ── PX8: THE SHELL WEARS THE PIXELS (Mac: "Settings next") ─────
