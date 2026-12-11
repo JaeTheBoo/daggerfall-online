@@ -1,0 +1,110 @@
+[
+  {
+    "name": "BOOK-INDEX-a-band-spell-set-to-minus-one",
+    "file": "src/systems/spell/madeSpell.js",
+    "old": "    index: ownIndex(spell.index) ? spell.index : null,",
+    "new": "    index: ownIndex(spell.index) ? spell.index : -1,",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "BOOK-INDEX-a-shared-index-kept",
+    "file": "game-server/src/spellBook.js",
+    "old": "    if (spell.index != null && !takenIndices.has(spell.index)) {",
+    "new": "    if (spell.index != null) {",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "BOOK-INDEX-the-seat-unmended",
+    "file": "game-server/src/spellBook.js",
+    "old": "  ownMadeIndices(book, sheet?.lastMadeIndex);",
+    "new": "",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "BOOK-INDEX-the-mended-indices-given-again",
+    "file": "game-server/src/spellBook.js",
+    "old": "  if (entity && given != null) entity.lastMadeIndex = given;",
+    "new": "",
+    "tests": [
+      "test/systems/spell/spellacts.test.js"
+    ]
+  },
+  {
+    "name": "HB-INDEX-the-slot-matched-by-index-alone",
+    "file": "src/systems/quickslots.js",
+    "old": "  const exact = atIndex.find((sp) => storedName(sp) === slot.name);",
+    "new": "  const exact = atIndex[0];",
+    "tests": [
+      "test/systems/hb_spellindex.test.js"
+    ]
+  },
+  {
+    "name": "HB-INDEX-no-fallback-by-name",
+    "file": "src/systems/quickslots.js",
+    "old": "  const named = book.filter((sp) => keyedSpell(sp) && storedName(sp) === slot.name);",
+    "new": "  const named = [];",
+    "tests": [
+      "test/systems/hb_spellindex.test.js"
+    ]
+  },
+  {
+    "name": "HB-INDEX-a-shared-name-taken",
+    "file": "src/systems/quickslots.js",
+    "old": "  return named.length === 1 ? named[0] : (atIndex[0] ?? null);",
+    "new": "  return named.length >= 1 ? named[0] : (atIndex[0] ?? null);",
+    "tests": [
+      "test/systems/hb_spellindex.test.js"
+    ]
+  },
+  {
+    "name": "HB-INDEX-a-name-taken-while-stock-spells-wait",
+    "file": "src/systems/quickslots.js",
+    "old": "  if (exact || !settled) return exact ?? atIndex[0] ?? null;",
+    "new": "  if (exact) return exact;",
+    "tests": [
+      "test/systems/hb_spellindex.test.js"
+    ]
+  },
+  {
+    "name": "HB-INDEX-the-slot-not-repointed",
+    "file": "src/systems/quickslots.js",
+    "old": "      if (refitSpellSlot(e, spell)) hotbarRev++;",
+    "new": "",
+    "tests": [
+      "test/systems/hb_spellindex.test.js"
+    ]
+  },
+  {
+    "name": "HB-INDEX-one-index-per-slot",
+    "file": "src/systems/quickslots.js",
+    "old": "    ? a.index === b.index && a.name === b.name // two spells of other names may share an index",
+    "new": "    ? a.index === b.index",
+    "tests": [
+      "test/systems/hb_spellindex.test.js"
+    ]
+  },
+  {
+    "name": "HB-INDEX-the-spell-in-hand-known-by-its-index-alone",
+    "file": "src/systems/quickslots.js",
+    "old": "  return magic?.readiedIndex?.() === r.index && book.filter((sp) => sp?.index === r.index).length < 2;",
+    "new": "  return magic?.readiedIndex?.() === r.index;",
+    "tests": [
+      "test/systems/hb_spellindex.test.js"
+    ]
+  },
+  {
+    "name": "HB-INDEX-the-cycle-by-index-alone",
+    "file": "src/systems/quickslots.js",
+    "old": "    const key = `${sp?.index}|${storedName(sp)}`;",
+    "new": "    const key = sp?.index;",
+    "tests": [
+      "test/systems/hb_spellindex.test.js"
+    ]
+  }
+]

@@ -136,8 +136,8 @@
   {
     "name": "D5-HOTSLOT-doubled-book-pins-the-cycle",
     "file": "src/systems/quickslots.js",
-    "old": "  return bookOf(entity).filter((sp) => keyedSpell(sp) && !seen.has(sp.index) && (seen.add(sp.index), true));",
-    "new": "  return bookOf(entity).filter((sp) => keyedSpell(sp) && (seen.add(sp.index), true));",
+    "old": "    return keyedSpell(sp) && !seen.has(key) && (seen.add(key), true);",
+    "new": "    return keyedSpell(sp) && (seen.add(key), true);",
     "tests": [
       "test/systems/discord5.test.js"
     ]
