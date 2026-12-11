@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { FIXED, INSTALLED_KEYS, packOf, tempFolder, writeFile } from '../codePackFixtures.mjs';
+import { FIXED, SHELL, INSTALLED_KEYS, packOf, tempFolder, writeFile } from '../codePackFixtures.mjs';
 
 const require = createRequire(import.meta.url);
 const { startShell, INSTALLED_SHELL_SWITCH } = require('../../app/lib/shellStart.cjs');
@@ -78,7 +78,7 @@ test('SHELLLOADER-1: a newer signed pack runs from memory, on trial, and coming 
   const { app, running, codeUp, installedRan, packRan } = start({ env });
   assert.equal(packRan, 'the pack ran');
   assert.equal(installedRan, 0, 'the installed main.cjs never runs beside a pack');
-  assert.deepEqual(running, { source: 'pack', version: '0.2.1', onTrial: true, why: '' });
+  assert.deepEqual(running, { source: 'pack', version: '0.2.1', shell: SHELL, onTrial: true, why: '' });
   assert.equal(app.getPath('userData'), userData);
   assert.deepEqual(codeStore.openCodeStore({ root: storeOf(app) }).state().trial, { version: '0.2.1', starts: 1 });
   codeUp();
@@ -90,7 +90,7 @@ test('SHELLLOADER-1: a newer signed pack runs from memory, on trial, and coming 
   assert.match(log, /ran v0\.2\.1 on trial\n.*v0\.2\.1 came up\n$/);
   assert.equal(log.match(/came up/g).length, 1, 'codeUp proves once');
   const again = start({ env });
-  assert.deepEqual(again.running, { source: 'pack', version: '0.2.1', onTrial: false, why: '' }, 'once proved, no trial');
+  assert.deepEqual(again.running, { source: 'pack', version: '0.2.1', shell: SHELL, onTrial: false, why: '' }, 'once proved, no trial');
 });
 
 test('SHELLLOADER-2: userData is set first, then the single-copy lock is taken, before any choice', () => {
@@ -229,11 +229,12 @@ test('SHELLLOADER-8: the loader is the entry, and the shell tells it when it cam
   const loader = read('app/loader.cjs');
   assert.ok(loader.indexOf('module.exports = {') < loader.indexOf('startShell({'), 'the exports are set before the shell runs and requires them');
   const main = read('app/main.cjs');
-  assert.match(main, /const \{ codeUp \} = require\('\.\/loader\.cjs'\);/);
+  assert.match(main, /const \{ codeUp, runningCode \} = require\('\.\/loader\.cjs'\);/);
   assert.match(main, /ipcMain\.on\('launcher:ready', \(e\) => \{\n  if \(!fromLauncher\(e\)\) return;\n  codeUp\(\);\n/);
   assert.match(main, /e\.sender !== gameWindow\.webContents\) return;\n  gameStore\?\.bootDone\(\);\n  codeUp\(\);\n/);
   assert.match(main, /app\.setPath\('userData', userDataFolder\(\{ appData: app\.getPath\('appData'\), env: process\.env, realm: REALM \}\)\);/);
-  assert.match(main, /keyList: openCodeStore\(\{ root: path\.join\(app\.getPath\('userData'\), CODE_STORE_FOLDER\) \}\)\.keyListFor\(installedReleaseKeys\)\?\.keyList \?\? installedReleaseKeys,/);
+  assert.match(main, /store: openCodeStore\(\{ root: path\.join\(app\.getPath\('userData'\), CODE_STORE_FOLDER\) \}\),/);
+  assert.match(main, /const signedReleases = createSignedReleases\(\{ fetch: gameFetch, keyList: codeChannel\.keyList\(\) \}\);/, 'releases are checked with a taken key list');
   const required = require('../../app/loader.cjs');
   assert.equal(required.runningCode(), null, 'required as a module, the loader runs nothing');
   assert.doesNotThrow(() => required.codeUp());

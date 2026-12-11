@@ -142,7 +142,7 @@
   {
     "name": "DA13-15-another-shell-carried",
     "file": "app/lib/gameChannel.cjs",
-    "old": "  if (manifest.shell !== seed.shell) return",
+    "old": "  if (!sameShell && !codeCarried) return",
     "new": "  if (false) return",
     "tests": [
       "test/tooling/da13_gamechannel.test.js"
@@ -202,7 +202,7 @@
   {
     "name": "DA13-21-a-trial-never-given-up",
     "file": "app/lib/gameStore.cjs",
-    "old": "      if (state.trial && state.tries >= 1) did.rolledBack = store.rollback();",
+    "old": "      if (state.trial && state.tries >= 1 && !packStillOnTrial) did.rolledBack = store.rollback();",
     "new": "      if (false) did.rolledBack = store.rollback();",
     "tests": [
       "test/tooling/da13_gamechannel.test.js"
@@ -423,8 +423,8 @@
   {
     "name": "DA13-43-the-release-without-its-game",
     "file": "scripts/desktopRelease.mjs",
-    "old": "  GAME_FILES.manifest,\n  GAME_FILES.pack,\n  // the signed statement",
-    "new": "  // the signed statement",
+    "old": "  GAME_FILES.manifest,\n  GAME_FILES.pack,\n  // the shell's own scripts",
+    "new": "  // the shell's own scripts",
     "tests": [
       "test/tooling/da13_gamechannel.test.js"
     ],

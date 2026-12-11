@@ -13,6 +13,8 @@ export const codePack = require('../app/lib/codePack.cjs');
 export const FIXED = 'f'.repeat(64);
 export const OTHER_FIXED = 'e'.repeat(64);
 export const COMMIT = 'c'.repeat(40);
+/** The whole shell's id a release's pack names. */
+export const SHELL = 'b'.repeat(64);
 
 /**
  * A fresh Ed25519 pair, its public half as releaseKeys.json lists it.
@@ -39,11 +41,11 @@ export const PACK_FILES = Object.freeze({
 /**
  * A signed pack file.
  * @param {string} version
- * @param {{ key?: any, fixed?: string, files?: Record<string, string> }} [options]
+ * @param {{ key?: any, fixed?: string, shell?: string, files?: Record<string, string> }} [options]
  * @returns {Buffer}
  */
-export function packOf(version, { key = MAIN.privateKey, fixed = FIXED, files = { ...PACK_FILES } } = {}) {
-  return codePack.signCodePack({ version, commit: COMMIT, fixed, files }, key);
+export function packOf(version, { key = MAIN.privateKey, fixed = FIXED, shell = SHELL, files = { ...PACK_FILES } } = {}) {
+  return codePack.signCodePack({ version, commit: COMMIT, fixed, shell, files }, key);
 }
 
 /** The folders tempFolder made, deleted when the test file's process ends. */

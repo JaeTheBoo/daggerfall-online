@@ -22,8 +22,17 @@ const KEY_LIST_KIND = 'dfo-release-keys';
 /** The script a pack must carry: the one the loader runs. */
 const CODE_PACK_ENTRY = 'main.cjs';
 /** The files a pack never carries: the code it runs always reads the installed copy's. The trust root, the version
- *  and the realm, and the loader itself. */
-const INSTALLED_ONLY = Object.freeze(['loader.cjs', 'package.json', 'lib/releaseKeys.json']);
+ *  and the realm, the loader itself, and the ARENA2 probe, which a utility process starts from its file on disk. */
+const INSTALLED_ONLY = Object.freeze([
+  'loader.cjs',
+  'package.json',
+  'lib/releaseKeys.json',
+  'lib/arena2Probe.cjs',
+  'lib/arena2Detect.cjs',
+]);
+/** The release's copy of the pack, signed, and of the key list when the owner has signed one. */
+const CODE_PACK_RELEASE_FILE = 'Daggerfall-Online-code.json';
+const KEY_LIST_RELEASE_FILE = 'Daggerfall-Online-keys.json';
 /** The largest pack file read: the shell's scripts are about 400 KB, gzipped well under a quarter of that. */
 const CODE_PACK_MAX_BYTES = 4 * 1024 * 1024;
 /** The most a pack may unzip to, so a signed pack can never exhaust memory. */
@@ -36,6 +45,18 @@ const HEX64 = /^[0-9a-f]{64}$/;
 const HEX40 = /^[0-9a-f]{40}$/;
 /** A file a pack may carry: plain segments under the app's folder, a script or its data. */
 const PACK_PATH = /^(?:[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*\/)*[A-Za-z0-9][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)*\.(?:cjs|json)$/;
+
+/** The main process's own scripts and their data: main.cjs and everything under lib/. */
+const MAIN_PROCESS_FILE = /^(?:main\.cjs|lib\/(?:[^/]+\/)*[^/]+\.(?:cjs|json))$/;
+
+/**
+ * Does a release's pack carry this file of the app? The release builds its pack from these files, and every other
+ * file of the app is the fixed part, which only an installer changes.
+ * @param {string} appPath the file's path from the app's folder, '/'-separated
+ * @returns {boolean}
+ */
+const isCodePackFile = (appPath) =>
+  MAIN_PROCESS_FILE.test(appPath) && PACK_PATH.test(appPath) && !INSTALLED_ONLY.includes(appPath);
 
 /** A pack or a key list this copy must not use - `code` says which check it failed. */
 class CodePackError extends Error {
@@ -113,16 +134,17 @@ function verifiedBytes(fileBytes, keys, maxBytes) {
 }
 
 /**
- * A pack's statement held to its shape: about shell code, its version, commit and fixed part named, `main.cjs` among
- * its files, every file a plain path under the app's folder and none of the installed-only files.
+ * A pack's statement held to its shape: about shell code, its version, commit, fixed part and whole shell named,
+ * `main.cjs` among its files, every file a plain path under the app's folder and none of the installed-only files.
  * @param {any} statement
- * @returns {{ version: string, commit: string, fixed: string, files: Map<string, string> }}
+ * @returns {{ version: string, commit: string, fixed: string, shell: string, files: Map<string, string> }}
  */
 function checkedCodeStatement(statement) {
   if (statement?.format !== CODE_PACK_FORMAT || statement.kind !== CODE_PACK_KIND) refuse('kind', 'not a code pack');
   if (!parseVersion(statement.version)) refuse('shape', `not a version: ${statement.version}`);
   if (typeof statement.commit !== 'string' || !HEX40.test(statement.commit)) refuse('shape', 'no commit');
   if (typeof statement.fixed !== 'string' || !HEX64.test(statement.fixed)) refuse('shape', 'no fixed part named');
+  if (typeof statement.shell !== 'string' || !HEX64.test(statement.shell)) refuse('shape', 'no shell named');
   if (!statement.files || typeof statement.files !== 'object' || Array.isArray(statement.files)) refuse('shape', 'no files');
   const files = new Map();
   for (const [filePath, text] of Object.entries(statement.files)) {
@@ -132,17 +154,18 @@ function checkedCodeStatement(statement) {
     files.set(filePath, text);
   }
   if (!files.has(CODE_PACK_ENTRY)) refuse('shape', `no ${CODE_PACK_ENTRY}`);
-  return { version: statement.version, commit: statement.commit, fixed: statement.fixed, files };
+  return { version: statement.version, commit: statement.commit, fixed: statement.fixed, shell: statement.shell, files };
 }
 
 /**
- * A pack file, signed with `privateKey`: the statement's JSON, gzipped, is what the key signs.
- * @param {{ version: string, commit: string, fixed: string, files: Record<string, string> }} pack
+ * A pack file, signed with `privateKey`: the statement's JSON, gzipped, is what the key signs. `shell` is the whole
+ * shell's id at the release, so a copy running the pack knows which game builds it may play.
+ * @param {{ version: string, commit: string, fixed: string, shell: string, files: Record<string, string> }} pack
  * @param {crypto.KeyObject|string} privateKey
  * @returns {Buffer}
  */
-function signCodePack({ version, commit, fixed, files }, privateKey) {
-  const statement = { format: CODE_PACK_FORMAT, kind: CODE_PACK_KIND, version, commit, fixed, files };
+function signCodePack({ version, commit, fixed, shell, files }, privateKey) {
+  const statement = { format: CODE_PACK_FORMAT, kind: CODE_PACK_KIND, version, commit, fixed, shell, files };
   checkedCodeStatement(statement);
   return envelopeOf(zlib.gzipSync(Buffer.from(JSON.stringify(statement), 'utf8'), { level: 9 }), privateKey);
 }
@@ -151,7 +174,7 @@ function signCodePack({ version, commit, fixed, files }, privateKey) {
  * A pack file, verified: signed by a key in `keys`, then unzipped and held to its shape - or a CodePackError.
  * @param {Buffer} fileBytes
  * @param {{ keys: Map<string, { key: crypto.KeyObject }> }} trust the keys packs are checked with
- * @returns {{ version: string, commit: string, fixed: string, files: Map<string, string> }}
+ * @returns {{ version: string, commit: string, fixed: string, shell: string, files: Map<string, string> }}
  */
 function readCodePack(fileBytes, { keys }) {
   const signed = verifiedBytes(fileBytes, keys, CODE_PACK_MAX_BYTES);
@@ -221,6 +244,18 @@ function readKeyList(fileBytes, { installedKeys }) {
 const CODE_SEED_FILE = 'code-seed.json';
 
 /**
+ * The code seed's text for an installer of `version` whose fixed part is `fixed`.
+ * @param {{ version: string, fixed: string }} seed
+ * @returns {string}
+ */
+function codeSeedText({ version, fixed }) {
+  if (!parseVersion(version)) refuse('shape', `not a version: ${version}`);
+  if (typeof fixed !== 'string' || !HEX64.test(fixed)) refuse('shape', 'no fixed part named');
+  return `${JSON.stringify({ format: CODE_PACK_FORMAT, version, fixed })}
+`;
+}
+
+/**
  * The fixed part the installed copy was built with, from its code seed - or null when the seed is missing, does not
  * read, or was written for another version. Without it no pack can be held to the installed copy, so none runs.
  * @param {string | null} seedText code-seed.json's text, or null when the app has none
@@ -241,7 +276,11 @@ function fixedOfSeed(seedText, installedVersion) {
 
 module.exports = {
   CODE_SEED_FILE,
+  CODE_PACK_RELEASE_FILE,
+  KEY_LIST_RELEASE_FILE,
+  codeSeedText,
   fixedOfSeed,
+  isCodePackFile,
   CODE_PACK_FORMAT,
   CODE_PACK_KIND,
   KEY_LIST_KIND,

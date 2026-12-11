@@ -216,10 +216,11 @@ function checkUpdateInfo(statement, updateInfo) {
  * @param {{ fetch: (url: string, init?: object) => Promise<{ ok: boolean, status: number, arrayBuffer: () => Promise<ArrayBuffer> }>,
  *   keyList: ReadonlyArray<{ name: string, publicKey: string }>, timeoutMs?: number }} io `fetch` reaches only the
  *   release downloads; `keyList` is releaseKeys.json's `keys`
- * @returns {{ statementOf: (tag: string) => Promise<ReturnType<typeof readReleaseStatement>> }}
+ * @returns {{ statementOf: (tag: string) => Promise<ReturnType<typeof readReleaseStatement>>,
+ *   useKeys: (keyList: ReadonlyArray<{ name: string, publicKey: string }>) => void }}
  */
 function createSignedReleases({ fetch, keyList, timeoutMs = 30000 }) {
-  const keys = trustedKeysOf(keyList);
+  let keys = trustedKeysOf(keyList);
   const asked = new Map();
   async function fetchStatement(tag) {
     const url = releaseStatementUrl(tag);
@@ -238,6 +239,11 @@ function createSignedReleases({ fetch, keyList, timeoutMs = 30000 }) {
         pending.catch(() => asked.delete(tag));
       }
       return pending;
+    },
+    /** Check statements with `keyList` from now on: a signed key list was taken. Every statement is asked again. */
+    useKeys(keyList) {
+      keys = trustedKeysOf(keyList);
+      asked.clear();
     },
   };
 }

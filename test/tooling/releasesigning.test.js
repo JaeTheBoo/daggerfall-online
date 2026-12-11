@@ -202,7 +202,8 @@ test('the release side: every file the legs build is signed, the older names and
 
 test('the sign and verify commands: no key or a key the shell does not trust signs nothing, and nothing unsigned verifies', () => {
   const dir = mkdtempSync(join(tmpdir(), 'release-cli-'));
-  const node = (args, env = {}) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', env: { ...process.env, RELEASE_SIGNING_KEY: '', ...env } });
+  const release = { VERSION: TAG.replace('app-v', ''), DAGGERFALL_ONLINE_SHELL: 'b'.repeat(64), DAGGERFALL_ONLINE_FIXED: 'f'.repeat(64) };
+  const node = (args, env = {}) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8', env: { ...process.env, RELEASE_SIGNING_KEY: '', ...release, ...env } });
   try {
     SIGNED_RELEASE_FILES.forEach((name) => writeFileSync(join(dir, name), name));
     const out = join(dir, 'signed');
@@ -214,8 +215,11 @@ test('the sign and verify commands: no key or a key the shell does not trust sig
     assert.equal(stranger.status, 1, 'the shell would refuse every update it signs');
     assert.match(stranger.stderr, /the release could not be signed - nothing is published: signed with key/);
     assert.ok(!existsSync(join(out, S.RELEASE_STATEMENT_FILE)), 'and no statement is handed on');
+    assert.ok(!existsSync(join(out, 'Daggerfall-Online-code.json')), 'nor a code pack');
+    const noFixed = node(['sign', dir, TAG, COMMIT, out], { RELEASE_SIGNING_KEY: strangerPem, DAGGERFALL_ONLINE_FIXED: '' });
+    assert.match(noFixed.stderr, /DAGGERFALL_ONLINE_FIXED must be the fixed part id/, 'a pack is never built for no fixed part');
     writeFileSync(join(dir, S.RELEASE_STATEMENT_FILE), S.signReleaseStatement(releaseStatementOf(dir, { tag: TAG, commit: COMMIT }), newKey().privateKey));
-    const verify = node(['verify', dir, TAG]);
+    const verify = node(['verify', dir, TAG, COMMIT]);
     assert.equal(verify.status, 1);
     assert.match(verify.stderr, /the release's signature does not hold - nothing is published/);
   } finally {
@@ -264,7 +268,8 @@ test('the workflow: a sign job alone holds the key, in its own environment, and 
   assert.match(sign, /^ {4}environment: release-signing$/m);
   assert.match(sign, /^ {4}permissions:\n {6}contents: read$/m, 'it writes nothing to the repository');
   assert.match(sign, /RELEASE_SIGNING_KEY: \$\{\{ secrets\.RELEASE_SIGNING_KEY \}\}\n[\s\S]*?run: node scripts\/desktopRelease\.mjs sign release "\$TAG" "\$RELEASE_COMMIT" signed\n/);
-  assert.match(sign, /name: desktop-signature\n {10}path: signed\/Daggerfall-Online-release\.json\n {10}if-no-files-found: error/);
+  assert.match(sign, /DAGGERFALL_ONLINE_SHELL: \$\{\{ needs\.version\.outputs\.shell \}\}\n {10}DAGGERFALL_ONLINE_FIXED: \$\{\{ needs\.version\.outputs\.fixed \}\}\n/, 'the pack names the release\'s shell and fixed part');
+  assert.match(sign, /name: desktop-signature\n {10}path: signed\/\n {10}if-no-files-found: error/, 'the statement, the code pack and any key list are handed on');
   assert.equal((workflow.match(/secrets\.RELEASE_SIGNING_KEY/g) ?? []).length, 1, 'no other step holds the key');
   for (const other of ['account-recovery.yml', 'deploy.yml', 'release-notes.yml']) {
     assert.doesNotMatch(read(`.github/workflows/${other}`), /RELEASE_SIGNING_KEY|release-signing/, `${other} never sees the key`);
@@ -276,7 +281,7 @@ test('the workflow: a sign job alone holds the key, in its own environment, and 
   const verify = publish.indexOf('- name: The signature vouches for every file');
   const stage = publish.indexOf('- name: Stage the release as a draft');
   assert.ok(check > 0 && verify > check && stage > verify, 'checked before anything is staged');
-  assert.match(publish.slice(verify), /run: node scripts\/desktopRelease\.mjs verify release "\$TAG"\n/);
+  assert.match(publish.slice(verify), /run: node scripts\/desktopRelease\.mjs verify release "\$TAG" "\$RELEASE_COMMIT"\n/);
 });
 
 /** The source of a top-level function in app/main.cjs, to the next top-level declaration. */
