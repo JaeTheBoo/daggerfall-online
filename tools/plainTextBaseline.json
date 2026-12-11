@@ -1774,7 +1774,7 @@
   "src/systems/questlines/qlSheets.js": 5,
   "src/systems/questlines/qlState.js": 1,
   "src/systems/quickLoot.js": 126,
-  "src/systems/quickslots.js": 186,
+  "src/systems/quickslots.js": 185,
   "src/systems/races.js": 31,
   "src/systems/racialLive.js": 18,
   "src/systems/racialQuests.js": 33,
