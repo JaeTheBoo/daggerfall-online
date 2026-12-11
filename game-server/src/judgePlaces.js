@@ -28,6 +28,7 @@ import { setSeaTide } from '../../src/systems/travel/travel.js';
 import { tideAt, TIDE_EFFECTS } from '../../src/net/tideLaw.js';
 import { seatWeekOf, seasonOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
 import { setStockFiles } from './stockPlaces.js';
+import { setJudgeGround } from './groundJudge.js';
 import { yardCapitalsSetup } from './yardCapitals.js';
 import { seaWatersSetup } from './seaWatersSetup.js';
 import { setGuildFactions } from '../../src/systems/guildActs.js';
@@ -204,6 +205,8 @@ export function judgePlacesSetup({ arena2 = null, env = process.env } = {}) {
   const places = createJudgePlaces(files);
   // a street act on the road's cell reads its region at the page's pixel, as the page's own court reads it
   setActPlaces(places.placeOf, places.pixelRegion);
+  // a harvest's pixel is read off these maps, so the account service checks a client's ground (groundJudge.js)
+  setJudgeGround(files.maps, places.pixelRegion);
   // what a place's own shelves, cupboards and searchable things are, for its stock (stockPlaces.js)
   setStockFiles(files);
   setJourneyGround(places.ground);

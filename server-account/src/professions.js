@@ -88,6 +88,8 @@ import {
   haulYield, haulFinds, haulAtSea,   // PROF8
 } from '../../src/net/nodeLaw.js';
 import { CLIMATES } from '../../src/formats/mapsTables.js';
+import { judgedGround } from './pixelGround.js';
+import { groundAgrees } from '../../src/net/realm/groundLaw.js';
 import { seatsOpenFor } from './townSeats.js';   // SEAT1d: the Levy, where the seats are this account's
 import { levyAt } from './seatHolding.js';
 import { levyOf, seatWeekOf, seasonZeroOf } from '../../src/net/townSeatLaw.js';
@@ -645,23 +647,28 @@ export async function harvestNode(ctx, player, env, body = {}) {
   const knownGround = pixelGround && groundFillKnown(db);
   const groundRead = key === null ? [] : !pixelGround ? [factsStatement(db, [key], wkind)]
     : [...(knownGround ? [] : [fillMarkStatement(db)]), confirmedStatement(db, [key])];
-  const [over, [factRows, trackRows, firmRows], levyKey] = await Promise.all([
+  const [over, [factRows, trackRows, firmRows], levyKey, judged] = await Promise.all([
     overRate(ctx, `prof:${player.id}`, PROF_OPS_MAX, PROF_OPS_WINDOW_S),
     readAll(db, [...groundRead, trackStatement(db, player.id, character, profession), firmStatement(db, player.id, character)])
       .then((rows) => [rows.slice(0, groundRead.length), ...rows.slice(groundRead.length)]),
     // A dungeon's vein and a body name no ground of a town
     !deep && !isBody && seatsOpenFor(player, env) ? levyAt(db, nowS, region, [n.x, n.y], env) : null,
+    // the game server's reading of a pixel's ground, where a judge is bound (pixelGround.js)
+    pixelGround ? judgedGround(env, n.x, n.y) : null,
   ]);
   if (over) return { error: 'prof-rate' };
   const fact = key === null ? null
     : !pixelGround ? factsFrom([key], factRows[0] ?? []).get(key)
       : knownGround || groundMarkDone(db, factRows[0]?.[0]) ? keptFacts([key], factRows.at(-1) ?? [], []).get(key)
         : (await factsOf(db, [key], 'pixel')).get(key);   // the fill still running: the reports, as before it
-  const confirmed = factConfirmed(fact);
+  const witnessed = factConfirmed(fact);
   const witness = !isBody && Number.isSafeInteger(player.registered_at) && player.registered_at <= nowS - WITNESS.ageS ? 1 : 0;
   const jungleSaid = deep ? false : jungle;   // a dungeon's ground names no jungle
   if (jungleSaid && (isBody || !jungleGroundOk(n.x, n.y, climate, region))) return { error: 'prof-pixel' };   // AUDIT TESA II J5: no jungle word where no jungle zone can stand
-  if (confirmed && (fact.climate !== climate || fact.region !== region || (fact.jungle === true) !== jungleSaid)) {
+  const witnessAgrees = witnessed && fact.climate === climate && fact.region === region && (fact.jungle === true) === jungleSaid;
+  // the judge's reading is the ground: a claim that differs from it is refused. With no reading, the witnesses decide
+  if (judged && !groundAgrees({ climate, region, jungle: jungleSaid }, judged)) return { error: 'prof-pixel' };
+  if (!judged && witnessed && !witnessAgrees) {
     // AUDIT 29 A4: refused - and, from an account that may witness, written down: a dissent is what a dispute is made
     // of (SEAT0 3.2), and a refusal that kept no report let the first three words stand for good
     if (witness) {
@@ -670,6 +677,8 @@ export async function harvestNode(ctx, player, env, body = {}) {
     }
     return { error: 'prof-pixel' };
   }
+  // witnesses who differ from the judge confirm nothing, so that ground is worked at its least worth
+  const confirmed = witnessAgrees;
   // a vein's slots are its climate's and, on confirmed ground, its region's signature beside them (AUDIT 29 A6); a tree's
   // its climate's, and the jungle's in the owner's area (JUNGLE-WOODS); a body has none (AUDIT 32 S2: its unchecked
   // ground is never read). WW-C1: one law, the client's (nodeLaw.js nodeSlots) - a province's richness on confirmed ground

@@ -13,6 +13,7 @@ import { _resetYardCellsKept } from '../server-account/src/yardCells.js';   // Y
 import { _resetBusyShed } from '../server-account/src/service.js';   // BUSY-GATE: and nothing shed
 import { _resetWeeksKept } from '../server-account/src/weekKept.js';   // PRIMARY-FOLD: nor any week read settled
 import { forgetChapters } from '../server-account/src/npcHalls.js';   // AUDIT CHAP3 T4: nor any region's chapters - a test's first read is its own database's
+import { forgetJudgedGround } from '../server-account/src/pixelGround.js';   // nor any pixel's ground a judge of another test answered
 import { _resetTownEconForTests } from '../server-account/src/townEcon.js';   // TOWN-ECON TE2: nor the towns' shares
 import { renownXpFor } from '../src/net/renown.js';
 import { mintReceipt, importReceiptKey } from '../src/net/gate/gateReceipt.js';
@@ -104,6 +105,7 @@ export async function standService(extra = {}) {
   _resetYardCellsKept();
   _resetBusyShed();
   forgetChapters();
+  forgetJudgedGround();
   _resetWeeksKept();
   _resetTownEconForTests();
   const kp = await subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);

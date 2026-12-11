@@ -166,8 +166,8 @@
   {
     "name": "INSURE-ALL-the-service-version",
     "file": "server-account/src/service.js",
-    "old": "export const ACCOUNT_VERSION = 'acct283'; // acct283: a record's bank balance pays only a whole number of gold, and a letter of credit counts only its whole gold in a save's worth (src/net/realm/realmGoldLaw.js bankGoldOf, liquidWorthOf); every mint names a door, a body that names none the rooms' (mintAudience.js), and the vault's checkout and the game server's seat read refuse a token that names none. No migration. Deploy it before the relay (world374).",
-    "new": "export const ACCOUNT_VERSION = 'acct216'; // acct283: a record's bank balance pays only a whole number of gold, and a letter of credit counts only its whole gold in a save's worth (src/net/realm/realmGoldLaw.js bankGoldOf, liquidWorthOf); every mint names a door, a body that names none the rooms' (mintAudience.js), and the vault's checkout and the game server's seat read refuse a token that names none. No migration. Deploy it before the relay (world374).",
+    "old": "export const ACCOUNT_VERSION = 'acct284'; // acct284: a harvest's map pixel is checked against the game server's judge where the box binds one (pixelGround.js), and a claim that differs is refused. No migration. A judge that does not answer leaves the check as before.",
+    "new": "export const ACCOUNT_VERSION = 'acct216'; // acct284: a harvest's map pixel is checked against the game server's judge where the box binds one (pixelGround.js), and a claim that differs is refused. No migration. A judge that does not answer leaves the check as before.",
     "tests": [
       "test/server/realm1.test.js"
     ]

@@ -35,7 +35,8 @@ const PASS_ENV = ['PATH', 'SYSTEMROOT', 'SystemRoot', 'WINDIR', 'TEMP', 'TMP', '
  * The settings, from the environment. Every path resolves against the app's root. The names: ACCOUNT_PROCS,
  * ACCOUNT_LAYOUT (store or solo), ACCOUNT_CONFIG, ACCOUNT_STATE, ACCOUNT_RUN_DIR, ACCOUNT_ENV_FILE, ACCOUNT_PORT_BASE,
  * ACCOUNT_CTL_BASE, ACCOUNT_STORE_PORT, ACCOUNTS_RELAY_URL, ACCOUNT_CRONS (off), ACCOUNT_MIGRATE (on), ACCOUNT_SERVER_DIR,
- * ACCOUNT_SETTINGS_DOOR_URL (the box's settings door, bound as SETTINGS_DOOR; none unless named).
+ * ACCOUNT_SETTINGS_DOOR_URL (the box's settings door, bound as SETTINGS_DOOR; none unless named), ACCOUNT_JUDGE_URL
+ * (the game server's judge, bound as JUDGE; none unless named).
  * @param {NodeJS.ProcessEnv} [env]
  */
 export function settingsOf(env = process.env) {
@@ -61,6 +62,7 @@ export function settingsOf(env = process.env) {
     migrate: env.ACCOUNT_MIGRATE === 'on',
     server: at(env.ACCOUNT_SERVER_DIR, 'server'),
     settingsDoor: env.ACCOUNT_SETTINGS_DOOR_URL || null,
+    judge: env.ACCOUNT_JUDGE_URL || null,
   };
 }
 
@@ -76,6 +78,20 @@ export function withSettingsDoor(plan, door) {
   if (!door) return plan;
   hostPort(door);
   return { ...plan, services: { ...plan.services, SETTINGS_DOOR: SETTINGS_DOOR_SERVICE } };
+}
+
+/** The game server's judge, bound as JUDGE (server-account/src/pixelGround.js). */
+export const JUDGE_SERVICE = 'dfo-judge';
+
+/**
+ * The plan with the game server's judge bound as JUDGE when the box names it: the account service asks it what
+ * ground a harvest's pixel stands on, and reaches it as it reaches the settings door.
+ * @param {ReturnType<typeof planOf>} plan @param {string|null} judge
+ */
+export function withJudge(plan, judge) {
+  if (!judge) return plan;
+  hostPort(judge);
+  return { ...plan, services: { ...plan.services, JUDGE: JUDGE_SERVICE } };
 }
 
 /** Where the pinned wrangler, miniflare and workerd live: server/'s own install. @param {string} serverDir */
@@ -140,7 +156,7 @@ export async function prepare(s, secrets) {
   const wrangler = await import(pathToFileURL(tools.wranglerApi).href);
   const config = wrangler.unstable_readConfig({ config: s.config });
   const { workerOptions } = wrangler.unstable_getMiniflareWorkerOptions(config);
-  const plan = withSettingsDoor(planOf(workerOptions, config, Object.keys(secrets)), s.settingsDoor);
+  const plan = withJudge(withSettingsDoor(planOf(workerOptions, config, Object.keys(secrets)), s.settingsDoor), s.judge);
   // workerd opens each disk directory and never makes one, as miniflare does before it starts
   const kinds = { d1: plan.d1, r2: plan.r2, do: plan.objects };
   for (const [dir, bound] of Object.entries(kinds)) if (Object.keys(bound).length) mkdirSync(join(s.state, 'v3', dir), { recursive: true });
@@ -152,7 +168,9 @@ export async function prepare(s, secrets) {
     bundle: bundled,
     ...Object.fromEntries(Object.entries(tools.modules).map(([k, p]) => [k, read(p)])),
   };
-  const services = Object.fromEntries(Object.values(plan.services).map((name) => [name, name === SETTINGS_DOOR_SERVICE ? String(s.settingsDoor) : s.relay]));
+  // each bound service at its own address: the box's settings door and judge where it names them, else the relay
+  const boxAddresses = { [SETTINGS_DOOR_SERVICE]: s.settingsDoor, [JUDGE_SERVICE]: s.judge };
+  const services = Object.fromEntries(Object.values(plan.services).map((name) => [name, boxAddresses[name] ?? s.relay]));
   const { serializeConfig } = await import(pathToFileURL(tools.miniflare).href);
   const files = {};
   const write = (/** @type {string} */ name, /** @type {any} */ cfg) => {

@@ -179,6 +179,28 @@ test("realm stack: a stricter law the caller names is checked against its own wo
   assert.ok(script.indexOf('sudo -u dfo -H env N="$name"') < script.indexOf('echo "== the relay\'s judge"'));
 });
 
+test("realm stack: the account service holds the judge's key, written again from the relay's on every run, and is told the judge's address", () => {
+  const from = "# The relay's homes ask the game server's judge of the realm acts";
+  const block = script.slice(script.indexOf(from), script.indexOf('# The judge prices a voyage'));
+  assert.ok(block.includes('secrets/account.env'), "the block writes the service's file");
+  const dir = mkdtempSync(join(tmpdir(), 'judgekey-')).replace(/\\/g, '/');
+  const held = (f) => readFileSync(join(dir, 'secrets', f), 'utf8');
+  const run = () => spawnSync('bash', ['-c', `set -euo pipefail\nREALM_DIR="$1"\n${block}`, 'bash', dir], { encoding: 'utf8' });
+  try {
+    spawnSync('bash', ['-c', 'mkdir -p "$1/secrets"; printf "GS_JUDGE_KEY=new-key\\n" > "$1/secrets/relay.env"; : > "$1/secrets/gs.env"; printf "KEPT=3\\nGS_JUDGE_KEY=old-key\\n" > "$1/secrets/account.env"', 'bash', dir]);
+    assert.equal(run().status, 0);
+    assert.equal(held('account.env'), 'KEPT=3\nGS_JUDGE_KEY=new-key\n', "the relay's key, the old line gone");
+    assert.equal(held('gs.env'), 'GS_JUDGE_KEY=new-key\n');
+    // with the account service across the line its file is not on this box, and none is made
+    rmSync(join(dir, 'secrets', 'account.env'));
+    assert.equal(run().status, 0);
+    assert.throws(() => held('account.env'), /ENOENT/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  assert.ok(script.split('\n').includes('Environment=ACCOUNT_JUDGE_URL=http://127.0.0.1:$GS_JUDGE_PORT'), 'the account service is told where');
+});
+
 test("the VPS stack: the hand-over law and the lost spoils' sender reach the service's own file when the deploy names them, before the files are given back to dfo", () => {
   const vs = readFileSync(new URL('../../infra/realm/vault-stack.sh', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   const dir = mkdtempSync(join(tmpdir(), 'vlaws-')).replace(/\\/g, '/');
@@ -245,10 +267,10 @@ test("realm stack: the judge's key is minted into the relay's file where it has 
   assert.ok(copy > lines.indexOf(mint), "the game server's copy is the relay's");
   assert.equal(lines[copy - 1], `sed -i '/^GS_JUDGE_KEY=/d' "$REALM_DIR/secrets/gs.env"`, 'and written again on every run');
   const named = script.split('\n').filter((l) => l.includes('GS_JUDGE_KEY') && !l.trim().startsWith('#'));
-  assert.equal(named.length, 3, 'the key is named nowhere else');
+  assert.equal(named.length, 5, "the key is named nowhere else: the relay's, and the game server's and account service's copies");
   for (const l of named)
     for (const cmd of l.split(/;|\|\||\{|\}/).map((c) => c.trim()).filter(Boolean))
-      if (!/^(grep -q|sed -i) /.test(cmd)) assert.match(cmd, />> "\$REALM_DIR\/secrets\/(relay|gs)\.env"$/, `never printed: ${cmd}`);
+      if (!/^(grep -q|sed -i) /.test(cmd)) assert.match(cmd, />> "\$REALM_DIR\/secrets\/(relay|gs|account)\.env"$/, `never printed: ${cmd}`);
 
   assert.ok(script.split('\n').includes('GS_JUDGE_PORT=${GS_JUDGE_PORT:-$(kept GS_JUDGE_PORT "$UNITS/$REALM_UNIT-gs.service" 8791)}'), 'the port the box runs with, 8791 on a new one');
   assert.ok(script.includes(`printf 'RELAY_PROCS=%s\\nRELAY_ACCOUNTS=127.0.0.1:8787\\nRELAY_JUDGE=127.0.0.1:%s\\n' "$RELAY_PROCS" "$GS_JUDGE_PORT" > "$REALM_DIR/relay.conf"`));
