@@ -46494,6 +46494,21 @@
   "tr": "d2d9a3372834",
   "by": "claude-in-session"
  },
+ "status.shield.capped": {
+  "en": "93adf69a193b",
+  "tr": "6f6c657a51b8",
+  "by": "claude-in-session"
+ },
+ "status.shield.share": {
+  "en": "df0d358867a1",
+  "tr": "e4e9e0043918",
+  "by": "claude-in-session"
+ },
+ "status.shield.whole": {
+  "en": "140723a86e6d",
+  "tr": "a164b0ec4d79",
+  "by": "claude-in-session"
+ },
  "stolen.card": {
   "en": "b64470fd53d6",
   "tr": "e5c292208deb",

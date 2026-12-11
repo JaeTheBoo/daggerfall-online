@@ -1,0 +1,82 @@
+[
+  {
+    "name": "SHIELD-server-cap-ignored",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const cap = ruled && G.shieldCap != null ? G.shieldCap : Infinity;",
+    "new": "  const cap = Infinity;",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "a claim past the cap is allowed"
+  },
+  {
+    "name": "SHIELD-server-share-ignored",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const share = ruled ? (x * G.shieldShare) / 100 + GUARD_CARRY : x;",
+    "new": "  const share = x;",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "a claim past the share is allowed"
+  },
+  {
+    "name": "SHIELD-server-weaker-lowers",
+    "file": "game-server/src/seatGuards.js",
+    "old": "  const kept = fresh ? rule : strongerShieldRule({ share: G.shieldShare, cap: G.shieldCap }, rule);",
+    "new": "  const kept = rule;",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "a weaker Shield lowers a live one's rule"
+  },
+  {
+    "name": "SHIELD-cap-no-level",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "Math.max(SHIELD_CAP_LEVEL_STEP, heldLevel)",
+    "new": "SHIELD_CAP_LEVEL_STEP",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "the cap stops growing with level"
+  },
+  {
+    "name": "SHIELD-share-ignored",
+    "file": "src/systems/spell/shieldRule.js",
+    "old": "  const offered = Math.min(hit, (hit * rule.share) / 100, rule.cap ?? Infinity);",
+    "new": "  const offered = Math.min(hit, rule.cap ?? Infinity);",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "the pool takes the whole hit up to the cap"
+  },
+  {
+    "name": "SHIELD-gift-takes-wearers",
+    "file": "src/systems/effects.js",
+    "old": "    (allyCast ? shieldRuleOf(0) : shieldRuleFor(caster?.entity ?? target, casterLevel));",
+    "new": "    shieldRuleFor(caster?.entity ?? target, casterLevel);",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "a gift with no rule takes its wearer's"
+  },
+  {
+    "name": "SHIELD-wire-missing-cap",
+    "file": "src/net/wire.js",
+    "old": "  if (cap === null) return { share: /** @type {number} */ (share), cap: null };",
+    "new": "  if (cap == null) return { share: /** @type {number} */ (share), cap: null };",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "a rule with no cap passes as uncapped"
+  },
+  {
+    "name": "SHIELD-reprieve-capped",
+    "file": "src/systems/sigil/sigilSetPowers.js",
+    "old": "  shieldRule: SHIELD_WHOLE,",
+    "new": "",
+    "tests": [
+      "test/systems/spell/shield_rule.test.js"
+    ],
+    "why": "the Reprieve's share takes its caster's rule"
+  }
+]

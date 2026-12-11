@@ -26,6 +26,7 @@ import * as ac from '../../src/systems/allyCast.js';
 import { PRESS_BUTTON_TO_FIRE_SPELL } from '../../src/systems/mysticism.js';
 import { applySpell, hasActiveEffect } from '../../src/systems/effects.js';
 import { damageShieldPool } from '../../src/characters/playerEntity.js';
+import { shieldRuleFor } from '../../src/systems/spell/shieldRule.js';
 import { composePartyFx } from '../../src/net/partyBuffs.js';
 import { EYE_HEIGHT } from '../../src/player/motor.js';
 import { TOUCH_SPHERE_CAST_RADIUS } from '../../src/systems/spellcast.js';
@@ -180,7 +181,9 @@ test('AUDIT WK-M3: HIS SPELLS RIDE WITH HIM - a gift on my companion (Fortify, R
   assert.equal(said.at(-1), 'You cast Troll Blood on Hilda.');
   const noSinks = { hurt() {}, heal() {}, drainMagicka() {}, restoreMagicka() {}, drainFatigue() {}, restoreFatigue() {} };
   applySpell({ name: 'Web', element: 4, rangeType: 1, effects: [PARALYZE] }, 5, body.entity, noSinks, () => 0.99, { entity: { name: 'Spider', activeEffects: [] } }, {});
-  damageShieldPool(body.entity, 20);   // a blow past his Shield's 15: it ends
+  const hisShield = body.entity.activeEffects.find((a) => a.kind === 'shield');
+  assert.deepEqual([hisShield.shieldShare, hisShield.shieldCap], [shieldRuleFor(p).share, shieldRuleFor(p).cap], 'my gift takes my share of each blow');
+  for (let i = 0; i < 10 && !hisShield.ended; i++) damageShieldPool(body.entity, 20);   // blows until his Shield's 15 is spent
   const live = body.entity.activeEffects.filter((a) => !a.ended);
   assert.deepEqual(live.map((a) => a.kind).sort(), ['fortifyAttribute', 'paralyze', 'regenerate']);
   assert.ok(body.entity.activeEffects.some((a) => a.kind === 'shield' && a.ended), 'the Shield busted');

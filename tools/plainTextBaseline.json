@@ -1272,7 +1272,7 @@
   "src/systems/aetheric.js": 89,
   "src/systems/affiliations.js": 17,
   "src/systems/alchemyItems.js": 14,
-  "src/systems/allyCast.js": 21,
+  "src/systems/allyCast.js": 19,
   "src/systems/ambientEffects.js": 76,
   "src/systems/ambientText.js": 57,
   "src/systems/animalAmbience.js": 5,

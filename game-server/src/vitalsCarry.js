@@ -20,7 +20,7 @@ const ROUND_MS = 1000 / CLASSIC_MINUTES_PER_SECOND;
 const SPELL_TIMERS = Object.freeze(['mirror', 'mateMirror', 'tongue', 'mateTongue']);
 /** The guards' times and pools (seatGuards.js guardState). The blow word a Dawn's charges count from is the room's own. */
 const GUARD_TIMES = Object.freeze(['gearAt', 'halvedUntil', 'wardAt', 'reprieveUntil', 'reprieveAt', 'shieldUntil']);
-const GUARD_VALUES = Object.freeze(['ward', 'reprieve', 'shield', 'shieldTop']);
+const GUARD_VALUES = Object.freeze(['ward', 'reprieve', 'shield', 'shieldTop', 'shieldShare', 'shieldCap']);
 /** The drains a foe's spell leaves, which hold until a cure and run no rounds (effects.js). */
 const DRAINS = Object.freeze(['drainAttribute', 'transferAttribute']);
 const keyOf = (/** @type {any} */ seat) => `${seat.account}\n${seat.ci ?? ''}`;

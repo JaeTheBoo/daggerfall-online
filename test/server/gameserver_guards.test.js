@@ -145,11 +145,16 @@ test('guards: Dawnward turns a whole blow once its charges came, the Raven on it
   assert.equal(allow(H, hide, blowOf(), [[GUARD.sets, 12]], []).kept, 12, 'a kill raised it');
   assert.equal(allow(H, hide, blowOf(), [[GUARD.sets, 12]], []).kept, 0, 'and the blow spent it');
   const S = guardState();
+  const rule = { share: 50, cap: 8 };
   assert.equal(allow(S, EMPTY, blowOf(), [[SHIELD, 10]], []).kept, 0, 'no Shield cast, no pool');
-  shieldRaised(S, 30, 20_000, 10_000);
-  assert.equal(allow(S, EMPTY, blowOf(), [[SHIELD, 20]], []).kept, 20);
-  assert.equal(allow(S, EMPTY, blowOf(), [[SHIELD, 20]], []).kept, 10, 'what the pool had left');
-  shieldRaised(S, 30, 20_000, 10_000);
+  shieldRaised(S, 30, 20_000, 10_000, rule);
+  assert.equal(allow(S, EMPTY, blowOf(), [[SHIELD, 20]], []).kept, 8, 'a claim of the whole blow: the cap');
+  assert.equal(allow(S, EMPTY, blowOf({ raw: 10 }), [[SHIELD, 8]], []).kept, 5 + GUARD_CARRY, 'half of a 10 blow, and the carry');
+  assert.equal(S.shield, 30 - 8 - 5 - GUARD_CARRY, 'what it kept came off the pool');
+  const T = guardState();
+  shieldRaised(T, 5, 20_000, 10_000, rule);
+  assert.equal(allow(T, EMPTY, blowOf(), [[SHIELD, 8]], []).kept, 5, 'what the pool had left');
+  shieldRaised(S, 30, 20_000, 10_000, rule);
   assert.equal(allow(S, EMPTY, blowOf({ at: 40_000 }), [[SHIELD, 20]], []).kept, 0, 'past its rounds');
 });
 

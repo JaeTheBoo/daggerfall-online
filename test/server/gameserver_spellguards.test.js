@@ -11,6 +11,7 @@ import { stockSheet } from '../../game-server/src/character.js';
 import { hurtPlayer, openDoorTrace, closeDoorTrace, withServedHurt } from '../../src/characters/playerEntity.js';
 import { landServed, roundServed } from '../../src/systems/servedSpell.js';
 import { GS_DOOR_STEP, gsDoorRoll } from '../../src/net/gsWire.js';
+import { shieldRuleFor } from '../../src/systems/spell/shieldRule.js';
 
 const SHOCK = 8;
 const SHIELD = 17;
@@ -31,20 +32,27 @@ test('a Shield the player cast takes a foe’s Shocks, and the health the page s
   const pool = page.activeEffects.find((a) => a.kind === 'shield')?.shieldRemaining ?? 0;
   assert.equal(pool, 80, `the Ward stands: ${JSON.stringify(P.ana.heard.filter((x) => x.t === 'spell'))}`);
   assert.ok(pool > 0 && L.g.shield >= pool, `the page’s pool (${pool}) is within the one the server saw raised (${L.g.shield})`);
+  const ward = page.activeEffects.find((a) => a.kind === 'shield');
+  const rule = { share: ward.shieldShare, cap: ward.shieldCap };
+  assert.deepEqual(rule, shieldRuleFor(P.ana.seat.sheet), 'the page keeps the rule the server reads off the record');
+  assert.deepEqual([L.g.shieldShare, L.g.shieldCap], [rule.share, rule.cap], 'and the server holds the pool to it');
   const full = page.health;
   let total = 0;
   let shocks = 0;
-  // Shocks until the pool is spent, and one more
-  while (shocks < 12 && total <= pool + 1) {
+  // four Shocks: each gives the pool its share, up to the cap, and the rest lands on both counts
+  while (shocks < 4 && !ward.ended) {
+    const left = ward.shieldRemaining;
     const hit = P.struckBy(SHOCK);
     assert.ok(hit.dmg > 0 && Number.isInteger(hit.w), `a Shock that took health on the server: ${JSON.stringify(hit)}`);
     assert.equal(L.blows.at(-1).spell, true, 'the count knows the blow for a spell’s');
+    const taken = left - ward.shieldRemaining;
+    assert.ok(taken > 0 && taken < hit.dmg && taken <= rule.cap, `the pool took its share of ${hit.dmg}: ${taken}`);
     total += hit.dmg;
     shocks++;
     assert.equal(L.hp, Math.floor(page.health), `after Shock ${shocks} the two agree (${JSON.stringify(P.ana.heard.slice(-3))})`);
   }
-  assert.ok(shocks >= 2, `the Shield took more than one Shock (${shocks}, ${pool} against ${total})`);
-  assert.equal(page.health, full - (total - pool), 'the player lost only what the Shield let through');
+  assert.equal(shocks, 4, `the Shield stood through four Shocks (${pool} against ${total})`);
+  assert.equal(page.health, full - (total - (pool - ward.shieldRemaining)), 'the player lost only what the Shield let through');
   assert.deepEqual(P.cuts(), [], `nothing cut, and no death called: ${P.R.lines.join(' | ')}`);
   assert.deepEqual([L.claimsPastN, L.pastN], [0, 0], P.R.lines.join(' | '));
   // a foe's own blow is no spell's
@@ -90,7 +98,9 @@ test('a guard that answers any hurt lightens a foe’s spell, and its claim is a
 });
 
 test('the door traces a hurt the server counted that is no blow, and no other', () => {
-  const me = { isPlayer: true, health: 50, maxHealth: 100, stats: {}, skills: [], items: [], activeEffects: [{ kind: 'shield', shieldRemaining: 8, roundsRemaining: 5 }] };
+  // whole-rule pools, so what each one keeps is the hurt itself
+  const whole = { shieldShare: 100, shieldCap: null };
+  const me = { isPlayer: true, health: 50, maxHealth: 100, stats: {}, skills: [], items: [], activeEffects: [{ kind: 'shield', shieldRemaining: 8, roundsRemaining: 5, ...whole }] };
   const hurt = (n) => hurtPlayer(me, n);
   const traced = (run) => {
     openDoorTrace();
@@ -100,10 +110,10 @@ test('the door traces a hurt the server counted that is no blow, and no other', 
   assert.deepEqual(traced(() => hurt(5)), [], 'a fall or a poison is no claim');
   assert.deepEqual(traced(() => withServedHurt(() => hurt(5))), [{ kept: [], shield: 3 }], 'what the Shield kept off a served spell');
   assert.deepEqual(traced(() => hurt(5)), [], 'and the mark is off once the landing is done');
-  me.activeEffects = [{ kind: 'shield', shieldRemaining: 4, roundsRemaining: 5 }];
+  me.activeEffects = [{ kind: 'shield', shieldRemaining: 4, roundsRemaining: 5, ...whole }];
   const sinks = { hurt, drainMagicka() {}, drainFatigue() {} };
   assert.deepEqual(traced(() => landServed({ dmg: 6, o: 0, fx: [] }, { element: 3 }, me, sinks)), [{ kept: [], shield: 4 }], 'a landing');
-  me.activeEffects = [{ kind: 'shield', shieldRemaining: 2, roundsRemaining: 5 }];
+  me.activeEffects = [{ kind: 'shield', shieldRemaining: 2, roundsRemaining: 5, ...whole }];
   assert.deepEqual(traced(() => roundServed({ l: [], dmg: 3 }, me, sinks)), [{ kept: [], shield: 2 }], 'a round');
   assert.equal(me.health, 50 - 2 - 5 - 2 - 1, 'and what no Shield kept reached the health');
   // a landing that throws leaves the mark off

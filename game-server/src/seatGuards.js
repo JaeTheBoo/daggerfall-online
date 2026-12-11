@@ -18,6 +18,7 @@ import { PATH_NUMBERS } from '../../src/systems/arcanePaths.js';
 import { mentorScaled, mentorPowerScale } from '../../src/systems/mentorMode.js';
 import { activeMemberships } from '../../src/systems/guild/guilds.js';
 import { firmamentFight } from '../../src/systems/firmamentPowers.js';
+import { strongerShieldRule } from '../../src/systems/spell/shieldRule.js';
 
 /** Each registry's code on the wire (gsWire.js GS_GUARD_REGISTRIES). */
 export const GUARD = Object.freeze({ loot: 1, sets: 2, martial: 3, sky: 4, arcane: 5 });
@@ -97,10 +98,12 @@ export function guardBookOf(sheet, renown = null) {
   };
 }
 
-/** A count's guard state: what each power spent and when, and the pools the server saw raised. */
+/** A count's guard state: what each power spent and when, and the pools the server saw raised. A Shield's rule is its
+ *  share of each hit (per cent, 0 for none known) and its cap per hit (points, null for none). */
 export const guardState = () => ({
   dawnW: -1, gearAt: -Infinity, saved: {}, halvedUntil: -Infinity, ward: null, wardAt: -Infinity,
   reprieve: 0, reprieveUntil: -Infinity, reprieveAt: -Infinity, shield: 0, shieldTop: 0, shieldUntil: -Infinity,
+  shieldShare: 0, shieldCap: null,
 });
 
 /** Whether the count before `blow` stood under `line` (a share of the maximum), with the line's slack. */
@@ -122,13 +125,41 @@ export function struck(G, book, blow) {
   }
 }
 
-/** A Shield the seat cast, or a mate cast on it: `pool` points for `untilMs`. A recast tops the pool up to its largest. */
-export function shieldRaised(G, pool, untilMs, nowMs) {
+/**
+ * A Shield the seat cast, or a mate cast on it: `pool` points for `untilMs`, taking `rule`'s share of each hit up to its
+ * cap. A recast tops the pool up to its largest. The page keeps a mate's pool beside the seat's own, and the server
+ * keeps one, so it holds that one to the strongest rule of the Shields it saw raised.
+ * @param {any} G the count's guard state (guardState)
+ * @param {number} pool the most the cast could roll, in points
+ * @param {number} untilMs when the Shield's rounds run out, on the room's clock
+ * @param {number} nowMs the room's clock now
+ * @param {import('../../src/systems/spell/shieldRule.js').ShieldRule} rule the caster's Shield rule (shieldRuleFor)
+ */
+export function shieldRaised(G, pool, untilMs, nowMs, rule) {
   if (!(pool > 0)) return;
+  const fresh = nowMs > G.shieldUntil || !(G.shieldShare > 0);
   if (nowMs > G.shieldUntil) G.shield = G.shieldTop = 0;
+  const kept = fresh ? rule : strongerShieldRule({ share: G.shieldShare, cap: G.shieldCap }, rule);
+  G.shieldShare = kept.share;
+  G.shieldCap = kept.cap;
   G.shieldTop = Math.max(G.shieldTop, pool);
   G.shield = Math.min(G.shieldTop, G.shield + pool);
   G.shieldUntil = Math.max(G.shieldUntil, untilMs + GUARD_CLOCK_SLACK_MS);
+}
+
+/**
+ * What a Shield claim of `n` may keep off `x`, the blow as it reached the Shield: the live pool, held to the share of
+ * the blow and the cap of its rule, with GUARD_CARRY for the page's rounding of the share. A pool carried from a
+ * server that keeps no rule (shieldShare unset) takes the blow whole, so the carry refuses no honest claim.
+ * @param {any} G the count's guard state @param {number} x @param {number} n @param {{ at: number }} blow
+ * @returns {number}
+ */
+function shieldKept(G, x, n, blow) {
+  if (blow.at > G.shieldUntil) return 0;
+  const ruled = G.shieldShare > 0;
+  const share = ruled ? (x * G.shieldShare) / 100 + GUARD_CARRY : x;
+  const cap = ruled && G.shieldCap != null ? G.shieldCap : Infinity;
+  return Math.min(n, x, G.shield, share, cap);
 }
 
 /** A kill of the seat's: Iron Hide's ward rises, if it is ready. */
@@ -281,7 +312,7 @@ export function allow(G, book, blow, claims, blows) {
       if (!blow.spell && rolled(blow, n) < (book.evaders.get(n) ?? 0)) a = x;
       else refused += x;
     } else {
-      if (code === GS_DOOR_STEP.shield) a = Math.min(n, x, blow.at <= G.shieldUntil ? G.shield : 0);
+      if (code === GS_DOOR_STEP.shield) a = shieldKept(G, x, n, blow);
       else a = guardKept(G, book, code, x, n, blow, blows);
       if (code === GS_DOOR_STEP.shield) G.shield -= a;
       refused += n - a;
