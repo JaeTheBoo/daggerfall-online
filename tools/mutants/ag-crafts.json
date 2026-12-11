@@ -560,7 +560,7 @@
   {
     "name": "CRAFTS5-idfy-owed",
     "file": "game-server/src/spells.js",
-    "old": "      if (e && isIdentifyEffect(e)) (s.idfy ??= []).push(chanceValue(e, level));",
+    "old": "      if (e && isIdentifyEffect(e)) s.idfy = { chance: chanceValue(e, level), cost: identifyRefund(spell, e, seat.sheet, { online: true }), paid };",
     "new": "",
     "tests": [
       "test/server/homeidentified.test.js"
@@ -569,8 +569,8 @@
   {
     "name": "CRAFTS5-idfy-spent",
     "file": "game-server/src/spells.js",
-    "old": "    return idfy?.length ? idfy.shift() : null;",
-    "new": "    return idfy?.length ? idfy[0] : null;",
+    "old": "    held.paid = false;\n    s.owedMs = nowMs;",
+    "new": "    s.owedMs = nowMs;",
     "tests": [
       "test/server/homeidentified.test.js"
     ]
@@ -578,7 +578,7 @@
   {
     "name": "CRAFTS5-idfy-no-cast",
     "file": "game-server/src/seatDeeds.js",
-    "old": "    if (chance == null) return decline(seat, 'an identification with no Identify cast');",
+    "old": "    if (!('chance' in pass)) return decline(seat, `an identification with ${pass.refused}`);",
     "new": "",
     "tests": [
       "test/server/homeidentified.test.js"
@@ -587,8 +587,35 @@
   {
     "name": "CRAFTS5-idfy-roll",
     "file": "game-server/src/seatDeeds.js",
-    "old": "    const y = (d.u ?? []).filter(() => dice100(chance, rolls()));",
+    "old": "    const y = (d.u ?? []).filter(() => dice100(pass.chance, rolls()));",
     "new": "    const y = [...(d.u ?? [])];",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-shut",
+    "file": "game-server/src/spells.js",
+    "old": "    s.idfy = null;\n",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-unpaid",
+    "file": "game-server/src/spells.js",
+    "old": "      if (!this.room.vitals.affords(seat, 'm', held.cost, nowMs)) return { refused: 'no magicka' };\n",
+    "new": "",
+    "tests": [
+      "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "CRAFTS5-idfy-forgotten",
+    "file": "game-server/src/spells.js",
+    "old": "      const owed = (s.idfy != null || s.conj?.length > 0) && nowMs - s.owedMs <= SPELL_OWED_MS;",
+    "new": "      const owed = false;",
     "tests": [
       "test/server/homeidentified.test.js"
     ]
@@ -701,6 +728,51 @@
     "new": "const uidsOk = (u) => Array.isArray(u) && u.length >= 1 && u.every((x) => typeof x === 'string' && UID.test(x));",
     "tests": [
       "test/server/homeidentified.test.js"
+    ]
+  },
+  {
+    "name": "FEED-crime-carried",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'crime') Object.assign(rec, { c: ev.c, ...(ev.w === 1 ? { w: 1 } : {}) });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_homefeed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-soul-carried",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'soul') Object.assign(rec, { t: ev.t, ok: ev.ok });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_homefeed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-conj-carried",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'conj') Object.assign(rec, { x: ev.x, r: ev.r });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_homefeed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-idfy-carried",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'idfy') Object.assign(rec, { u: [...ev.u], y: [...ev.y] });\n",
+    "new": "",
+    "tests": [
+      "test/server/gameserver_homefeed.test.js"
+    ]
+  },
+  {
+    "name": "FEED-idfy-copied",
+    "file": "game-server/src/homeFeed.js",
+    "old": "    else if (ev.k === 'idfy') Object.assign(rec, { u: [...ev.u], y: [...ev.y] });",
+    "new": "    else if (ev.k === 'idfy') Object.assign(rec, { u: ev.u, y: ev.y });",
+    "tests": [
+      "test/server/gameserver_homefeed.test.js"
     ]
   }
 ]
