@@ -1741,13 +1741,15 @@ the files do not place is not judged.
 **The leap book.** It rides the held clock as `lp`: the pixel the character stands in (`s`), the anchor the home
 saw it lay (`a`), and with the time of each the last journey's end (`j`), the far end of the last portal it opened
 (`p`) and where it last said it died (`d`). The book goes to the vault with the save, so a new sitting starts from
-the pixel the last one ended in.
+the pixel the last one ended in. It also keeps the land past the Bay its pixels stand on (`w`,
+`src/world/tamriel/landLaw.js`). A book from an older land judges its next landing `start`, since a save from that
+land is carried to a town as it loads (`Tamriel.md`).
 
 **What explains a landing.** `landingJudged` answers one of these, in this order.
 
 | Verdict | When |
 | --- | --- |
-| `start` | The home never heard a place for this character. |
+| `start` | The home never heard a place for this character, or its book is from an older land. |
 | `near` | Within `LEAP_NEAR_PX` and the ground a body covers at `LEAP_MPS` in the time since the home heard its place, at most `LEAP_GAP_MS`. A declared jump covers no ground: it is near only when no longer than `LEAP_LOCAL_M`. |
 | `journey` | Within `LEAP_NEAR_PX` of the end of a journey the home kept in the last `LEAP_JOURNEY_MS`. |
 | `portal` | Within `LEAP_NEAR_PX` of the far end of a portal the character opened in the last `LEAP_PORTAL_MS`, or the hub holds a portal open from where it stood to here. |

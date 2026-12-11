@@ -5,6 +5,7 @@
 // the time since, by a journey the home kept, by a portal a stone opened, by the anchor the character laid where it
 // stood, or by a death it said. What nothing explains is a warp, which the home counts. Pure.
 import { worldPixelOk } from '../wire.js';
+import { LAND_LAW, landOfStamp } from '../../world/tamriel/landLaw.js';
 
 /** The kind the judge answers a place room's map pixel by, beside its acts (game-server/src/actVerdict.js). */
 export const PLACE_KIND = 'place';
@@ -39,7 +40,9 @@ const stamped = (/** @type {unknown} */ v) =>
  * The leap book, which rides the held clock as `lp`: the pixel the character last stood in (`s`), the anchor the home
  * saw it lay (`a`, with `k` 1 once the home looked at its save's anchor), and with the time of each in milliseconds
  * the last journey's end (`j`), the far end of the last portal it opened (`p`) and where it last said it died (`d`).
- * @typedef {{ s?: [number, number], a?: [number, number], k?: 1, j?: [number, number, number], p?: [number, number, number], d?: [number, number, number] }} LeapBook
+ * `w` is the land past the Bay its pixels stand on (world/tamriel/landLaw.js): a book from an older land explains
+ * nothing and accuses nothing, since a save from it is carried to a town as it loads.
+ * @typedef {{ s?: [number, number], a?: [number, number], k?: 1, j?: [number, number, number], p?: [number, number, number], d?: [number, number, number], w?: number }} LeapBook
  */
 /** `v` as a leap book, a fresh copy, or null when it holds nothing. @param {unknown} v @returns {LeapBook | null} */
 export function leapBookOf(v) {
@@ -50,6 +53,7 @@ export function leapBookOf(v) {
   if (leapPixelOk(o.s)) out.s = [o.s[0], o.s[1]];
   if (leapPixelOk(o.a)) out.a = [o.a[0], o.a[1]];
   if (o.k === 1) out.k = 1;
+  if (landOfStamp(o.w)) out.w = o.w;
   for (const f of /** @type {('j' | 'p' | 'd')[]} */ (['j', 'p', 'd']))
     if (stamped(o[f])) out[f] = [o[f][0], o[f][1], o[f][2]];
   return Object.keys(out).length ? out : null;
@@ -77,7 +81,7 @@ export const landFrameOk = (m) =>
  */
 export function landingJudged(book, land, { now, heard, portal = false }) {
   const b = book ?? {};
-  if (!b.s) return { v: 'start', px: 0 };
+  if (!b.s || landOfStamp(b.w) !== LAND_LAW) return { v: 'start', px: 0 };
   const px = leapApart(b.s, land.at);
   const told = land.k === 'told';
   const dt = heard == null ? LEAP_GAP_MS : Math.min(LEAP_GAP_MS, Math.max(0, now - heard));
@@ -97,7 +101,7 @@ export function landingJudged(book, land, { now, heard, portal = false }) {
 }
 
 /** The book with the character standing at `at`. @param {LeapBook | null} book @param {[number, number]} at @returns {LeapBook} */
-export const leapStood = (book, at) => ({ ...(book ?? {}), s: [at[0], at[1]] });
+export const leapStood = (book, at) => ({ ...(book ?? {}), s: [at[0], at[1]], w: LAND_LAW });
 /** The book with `f` (`j` a journey's end, `p` a portal's far end) at pixel `to`, at `now`.
  *  @param {LeapBook | null} book @param {'j' | 'p'} f @param {ArrayLike<number>} to @param {number} now @returns {LeapBook} */
 export const leapBound = (book, f, to, now) => ({ ...(book ?? {}), [f]: [to[0], to[1], now] });

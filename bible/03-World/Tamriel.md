@@ -50,6 +50,17 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   out at sea or along the coast. Painted only when the view reaches past the Bay. When a
   trace lands, its lines are made in idle time (`startTracedJob`): at most `TRACED_SLICE_STEPS` steps a slice, and a
   slice ends sooner when its idle period is spent.
+- **Saves from an older land** (`src/world/tamriel/landCarry.js`, `landLaw.js`, wired by
+  `src/scenes/landCarryHost.js`). A save carries the land past the Bay it was made on (`land`, `LAND_LAW`); one
+  with none was made on Daggerfall's traced map. Such a save is carried once, as it loads. A player who stood past
+  the Bay wakes in a town, told so: the Arena or lore place or capital the save names, where it still stands, else
+  the town nearest the spot the save stood on, carried onto the lore land by how the cities near it moved
+  (`PICTURE_CITIES`). The landing is the "landed elsewhere" one: the helm is let go and the horse and wagon called.
+- **What a carried save lets go.** Past the Bay the Recall mark and the boarding spot are cleared, a waiting dragon
+  goes away until called, a parked wagon or loose horse goes to the stable, and the portal book's houses and the
+  scene cache's towns are dropped. A world save names the place it stands in (`world.place`), where that place keeps
+  its id, so a later land carries it there. The countryside's, the lairs' and the spawned dungeons' ids are made from
+  their pixel, so they carry nothing.
 
 ## Rules
 
@@ -78,6 +89,7 @@ DFU's map ends at the Bay's edges. The continent, its trace, heights, landforms 
   `test/world/loreborders.test.js`, `test/world/finelandlaw.test.js` - the lore land, its seam, provinces and law
 - `test/ui/tamriel.test.js`, `test/ui/tamriel4.test.js` - the frame, the ink, the trace's faults, the edge run
 - `test/world/tamriel2.test.js`, `test/world/tamriel3.test.js` - the streamed land, the picture's trace and fit
+- `test/world/landcarry.test.js` - a save from an older land carried, and the leap book's land
 - `test/world/lorerings.test.js` - the rings' bake
 - `test/world/tamrielrelief.test.js` - the heightmap's fit
 - `test/world/nibensea.test.js`, `test/world/rumarewater.test.js` - the Niben and the city's lake
