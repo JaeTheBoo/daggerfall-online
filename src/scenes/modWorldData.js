@@ -35,6 +35,7 @@ import { installCarriageStops } from '../world/carriageStops.js'; // the carriag
 import { installCarriageCaravanModel } from '../world/carriageCaravanModel.js'; // and the caravan they stand
 import { prefetchGroundTiles } from '../world/terrain/groundTilesKept.js'; // FIRST-VISIT
 import { prefetchPortSites } from '../world/portSitesKept.js'; // FIRST-VISIT
+import { prefetchLocationRects } from '../world/terrain/locationRectsKept.js'; // FIRST-VISIT
 
 // The glob sits INSIDE the loader (Vite rewrites it wherever it stands),
 // so a node test that imports a host reaching this module does not trip
@@ -126,10 +127,11 @@ export async function loadModWorldData() {
     );
     standPackAhead();
     // FIRST-VISIT: answers kept across launches, fetched before the world reads the towns the door serves - the boot
-    // walks' ground tiles, for the door as it now serves (world/terrain/groundTilesKept.js), and the port towns' sites
-    // (world/portSitesKept.js)
+    // walks' ground tiles, for the door as it now serves (world/terrain/groundTilesKept.js), the towns' and isles' rects
+    // (world/terrain/locationRectsKept.js) and the port towns' sites (world/portSitesKept.js)
     await Promise.all([
       prefetchGroundTiles({ blocksBytes: boundWorldDataBlocks()?.bytes ?? null, serving: worldDataBlocksServing() }),
+      prefetchLocationRects({ blocksBytes: boundWorldDataBlocks()?.bytes ?? null, serving: worldDataBlocksServing() }),
       prefetchPortSites(),
     ]);
     return n + counts.reduce((a, b) => a + b, 0);

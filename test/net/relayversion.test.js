@@ -35,7 +35,8 @@ export const RELAY_GRAPH = graph('server/src/index.js');
  *  Every relay this repo has shipped a law for, and the sha256 of its law that IS it (see `graph` for what the law is).
  *  Append; never edit an existing row - an old row is a historical fact about bytes that have already been deployed. */
 const LAW = {
-  world380: 'e4651ce51af254afe933dd10873df28050ecb6cd313b94485b2f21a622955c34',   // world379's relay whose bundle holds the class specials' rules: class Immunity on the save, Critical Weakness's double, the class's absorb a roll, the magery picks, Athleticism's stride, the forbidden fists
+  world381: '0473785ce57ca595d4cbd77bd5768e7b29a7907e757ed0a7a062a7f1556f7bd8',   // world380's relay whose bundle holds the class specials' rules: class Immunity on the save, Critical Weakness's double, the class's absorb a roll, the magery picks, Athleticism's stride, the forbidden fists
+  world380: 'f9411ea821f04f5a1ecc6e9793c0b4202430f085934fc15e59ac626b23c738c8',   // world379's relay whose bundle finds block names in one table
   world379: '023647c787af697c30188569fa456b41d7803f8228b557d97f1a0c1c32af42d9',   // world378's relay whose wire carries a gift's Shield rule
   world378: 'f977f686559d1983387dddafad9cdeb2e4209d89a3522ec4c9b120103f31ccde',   // world377's relay whose hub says a restart is done (`restarted`), says it again to each socket that joins a while after, and names what restarts (`w`), so each page says the line itself
   world377: 'cfba733278cd55437e55b5792bdd9c56702256c16f868227fe2bb62ba8b64ab9',   // world376's relay whose homes take the Wagon Yard's mend from a town's street

@@ -1199,6 +1199,11 @@
   "tr": "1f53427c8472",
   "by": "claude-in-session"
  },
+ "combat.fistsForbidden": {
+  "en": "5476baad6ecf",
+  "tr": "8db124d0037c",
+  "by": "claude-in-session"
+ },
  "combat.leadLeftHand": {
   "en": "9a84e174d1b8",
   "tr": "df2e36a3f8fe",
@@ -5987,6 +5992,11 @@
  "stats.carryLimit.value": {
   "en": "6c8307b99358",
   "tr": "6c8307b99358",
+  "by": "claude-in-session"
+ },
+ "stats.critWeak": {
+  "en": "9c52c8a25ab9",
+  "tr": "b008f33cb91b",
   "by": "claude-in-session"
  },
  "stats.critical": {
