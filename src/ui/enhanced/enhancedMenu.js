@@ -4922,7 +4922,10 @@ function appendPxFoot(home) {
         right.append(b);
       }
     }
-    right.append(shots, about);
+    // Screenshots and About stand in a row of their own, under the links and level with Tutorials and Patch Notes
+    const pages = el('div', 'px-footpages');
+    pages.append(shots, about);
+    right.append(pages);
     foot.append(right);
   }
   home.append(foot);

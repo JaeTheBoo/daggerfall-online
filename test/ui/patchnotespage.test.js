@@ -29,6 +29,7 @@ import {
 } from '../../src/systems/patchNotesReader.js';
 import { dayWords, patchNotesWindow } from '../../src/ui/patchNotesPane.js';
 import { _resetForTests as resetPrefs, getPref, prefsWereStored, setPref } from '../../src/systems/uiPrefs.js';
+import { OUTSET } from '../../src/ui/enhanced/enhancedFrame.js';
 import { fakeDocument } from '../fakeDocument.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -298,4 +299,39 @@ test('PATCHNOTES-GAME-11: the window is a named dialog with Close, and drawn aga
   resetPrefs();
   _resetPatchNotesForTests();
   assert.equal(patchNotesReadSoFar(), null, 'the tests\' reset forgets it');
+});
+
+/** A pattern that matches the text itself. @param {string} source */
+const literally = (source) => source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The gap of the first rule for a selector, in pixels.
+ * @param {string} sheet @param {string} selector
+ * @returns {number}
+ */
+function gapOf(sheet, selector) {
+  const gap = sheet.match(new RegExp(`\n\\s*${literally(selector)} \\{[^}]*gap: (\\d+)px;`))?.[1];
+  assert.ok(gap, `${selector} has a gap`);
+  return Number(gap);
+}
+
+test('PATCHNOTES-GAME-12: the foot\'s plaques stand apart past their frames, and its two rows of pages stand level', () => {
+  const style = readRepo('src/ui/enhanced/enhancedStyle.js');
+  const calm = readRepo('src/ui/uiCalmStyle.js');
+  const menu = readRepo('src/ui/enhanced/enhancedMenu.js');
+  const roomBetweenFrames = (/** @type {number} */ gap) => gap - 2 * OUTSET;
+  for (const selector of ['.px-footreads', '.px-footright', '.px-footpages']) {
+    assert.ok(roomBetweenFrames(gapOf(style, selector)) >= 14, `${selector}: 14px between two frames`);
+  }
+  assert.ok(roomBetweenFrames(gapOf(calm, '.px-home:not(.px-over) .px-foot')) >= 8, 'a compact foot: 8px between two frames');
+  assert.match(menu, /pages\.append\(shots, about\);\n {4}right\.append\(pages\);/, 'Screenshots and About in a row of their own');
+  assert.match(style, /\.px-footpages \{ flex-basis: 100%; display: flex;/, 'the row takes a whole line of the box');
+  const leftGap = Number(style.match(/\.px-footleft \{[^}]*gap: (\d+)px; \}/)?.[1]);
+  assert.match(style, /\.px-footleft \.px-build \{ line-height: var\(--px-build-line\); \}/, 'the build line as tall as the rise counts it');
+  const desktop = style.match(/@media \(min-width: (\d+)px\) and \(min-height: (\d+)px\) \{\n {2}\.px-footleft ~ \.px-footright \{ margin-bottom: calc\(var\(--px-build-line\) \+ (\d+)px\); \}\n[^\n]*\n {2}\.px-foot:has\(> \.px-footright\) \{ grid-template-columns: auto 1fr auto; \}/);
+  assert.ok(desktop, 'the right box rises clear of the build line, and takes the width the left pair leaves');
+  assert.equal(Number(desktop[3]), leftGap, 'by the left column\'s own gap');
+  const compact = calm.match(/@media \(max-width: (\d+)px\), \(max-height: (\d+)px\) \{/);
+  assert.deepEqual([Number(desktop[1]), Number(desktop[2])], [Number(compact?.[1]) + 1, Number(compact?.[2]) + 1], 'the rise stops where the compact foot starts');
+  assert.match(calm, /\.px-home:not\(\.px-over\) \.px-footpages, \.px-home:not\(\.px-over\) \.px-footreads \{ display: contents; \}/, 'a compact foot is one flow');
 });

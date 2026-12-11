@@ -488,5 +488,105 @@
       "test/ui/patchnotespage.test.js"
     ],
     "note": "Close would leave the window open."
+  },
+  {
+    "name": "PATCHNOTES-foot-box-frames-touch",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": ".px-footright { grid-column: 3; justify-self: end; display: flex; align-items: flex-end; gap: 26px; }",
+    "new": ".px-footright { grid-column: 3; justify-self: end; display: flex; align-items: flex-end; gap: 10px; }",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The right box's plaques would touch, frame to frame."
+  },
+  {
+    "name": "PATCHNOTES-foot-pair-frames-touch",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": ".px-footreads { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px; }",
+    "new": ".px-footreads { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "Tutorials and Patch Notes would touch, frame to frame."
+  },
+  {
+    "name": "PATCHNOTES-foot-pages-share-a-line",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": ".px-footpages { flex-basis: 100%; display: flex;",
+    "new": ".px-footpages { display: flex;",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "Screenshots and About would wrap in with the links on a narrow window."
+  },
+  {
+    "name": "PATCHNOTES-foot-pages-sink",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": "  .px-footleft ~ .px-footright { margin-bottom: calc(var(--px-build-line) + 8px); }\n",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "Screenshots and About would stand lower than Tutorials and Patch Notes."
+  },
+  {
+    "name": "PATCHNOTES-foot-rise-short",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": "{ margin-bottom: calc(var(--px-build-line) + 8px); }",
+    "new": "{ margin-bottom: calc(var(--px-build-line) + 4px); }",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The two rows of pages would miss each other by 4px."
+  },
+  {
+    "name": "PATCHNOTES-foot-build-line-free",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": ".px-footleft .px-build { line-height: var(--px-build-line); }\n",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The rise would count a build line the font sizes otherwise."
+  },
+  {
+    "name": "PATCHNOTES-foot-links-wrap-early",
+    "file": "src/ui/enhanced/enhancedStyle.js",
+    "old": "  .px-foot:has(> .px-footright) { grid-template-columns: auto 1fr auto; }\n",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "The links would wrap at 1024px wide, with room to spare beside the left pair."
+  },
+  {
+    "name": "PATCHNOTES-foot-compact-frames-touch",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "justify-content: center; align-items: center; gap: 20px; }",
+    "new": "justify-content: center; align-items: center; gap: 8px; }",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A phone's plaques would overlap, frame over frame."
+  },
+  {
+    "name": "PATCHNOTES-foot-compact-rows-nested",
+    "file": "src/ui/uiCalmStyle.js",
+    "old": "  .px-home:not(.px-over) .px-footpages, .px-home:not(.px-over) .px-footreads { display: contents; }\n",
+    "new": "",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "A phone's foot would keep the desktop rows inside its one flow."
+  },
+  {
+    "name": "PATCHNOTES-foot-pages-row-gone",
+    "file": "src/ui/enhanced/enhancedMenu.js",
+    "old": "    pages.append(shots, about);\n    right.append(pages);",
+    "new": "    right.append(shots, about);",
+    "tests": [
+      "test/ui/patchnotespage.test.js"
+    ],
+    "note": "Screenshots and About would wrap in with the links again."
   }
 ]

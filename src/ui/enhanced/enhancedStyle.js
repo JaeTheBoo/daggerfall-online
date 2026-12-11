@@ -2488,13 +2488,24 @@ ${badgeCss()}
 /* MENU-TOGGLE: the skin switch that stood centred is retired; the centre is left open and About keeps the right. */
 .px-foot .px-about { grid-column: 3; }
 /* LOAD1: the Screenshots plaque - About's box, beside it on the right. */
-.px-footright { grid-column: 3; justify-self: end; display: flex; align-items: flex-end; gap: 10px; }
+.px-footright { grid-column: 3; justify-self: end; display: flex; align-items: flex-end; gap: 26px; }
 /* TUT1: the Tutorials plaque - About's box, over the build line at the left. */
 .px-footleft { grid-column: 1; justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
 .px-footleft .px-about { justify-self: auto; }
-/* Tutorials and Patch Notes in one row over the build line. Each plaque's frame reaches 6px past its box, so the gap
-   holds the two frames apart with room between them. */
+/* Tutorials and Patch Notes in one row over the build line. Each plaque's frame reaches 6px past its box, so the
+   26px gaps here and in the right box hold two frames 14px apart, in a row and between rows. */
 .px-footreads { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 26px; }
+/* Where the foot holds both sides, the right box's last row ends level with the left pair: the box stands clear of
+   the build line under the pair, its height and the left column's 8px gap. A short or narrow screen's foot is one
+   centred flow, so it keeps no such rise. */
+.px-footpages { flex-basis: 100%; display: flex; justify-content: flex-end; align-items: flex-end; gap: 26px; }
+.px-foot { --px-build-line: 18px; }
+.px-footleft .px-build { line-height: var(--px-build-line); }
+@media (min-width: 481px) and (min-height: 561px) {
+  .px-footleft ~ .px-footright { margin-bottom: calc(var(--px-build-line) + 8px); }
+  /* the box takes the width the left pair leaves, up to its own bound, so the links keep one row on a narrower window */
+  .px-foot:has(> .px-footright) { grid-template-columns: auto 1fr auto; }
+}
 /* The About box: the ONE box on the boxless face, which is what makes
    it read as a plaque rather than a menu row. 2px border in whole
    pixels, gold on hover by the same pair. */
