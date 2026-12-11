@@ -18,24 +18,24 @@ const zone = (key) => BIOMES.find((b) => b.key === key);
 const RED = MOUNTAIN_RANGES.find((m) => m.name === 'Red Mountain');
 const spineMiddle = (r) => [r.pts.reduce((a, p) => a + p[0], 0) / r.pts.length, r.pts.reduce((a, p) => a + p[1], 0) / r.pts.length];
 
-/** Morrowind as one box of land (picture 200..300 x 20..110), its relief a plain at 20 and Red Mountain's cone at (232, 58). */
+/** Morrowind as one box of land (picture 167..267 x 68..158), its relief a plain at 20 and Red Mountain's cone at (199.5, 106.5). */
 function morrowind({ relief = true } = {}) {
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
-  for (let y = 20; y < 110; y++) for (let x = 200; x < 300; x++) { land[y * w + x] = 1; province[y * w + x] = 4; }
+  for (let y = 68; y < 158; y++) for (let x = 167; x < 267; x++) { land[y * w + x] = 1; province[y * w + x] = 4; }
   if (!relief) return { w, h, land, province };
   const s = RELIEF_SCALE, cells = new Uint8Array(w * s * h * s);
   for (let j = 0; j < h * s; j++) for (let i = 0; i < w * s; i++) {
     const px = (i + 0.5) / s, py = (j + 0.5) / s;
-    if (land[Math.floor(py) * w + Math.floor(px)]) cells[j * w * s + i] = Math.max(20, Math.round(120 - 8 * Math.hypot(px - 232, py - 58)));
+    if (land[Math.floor(py) * w + Math.floor(px)]) cells[j * w * s + i] = Math.max(20, Math.round(120 - 8 * Math.hypot(px - 199.5, py - 106.5)));
   }
   return { w, h, land, province, relief: cells };
 }
 
 test('AUDIT TESA II G6/L25: Vvardenfell\'s lowland hearts stand about Red Mountain\'s own summit - the relief\'s where it stands, the authored spine\'s middle else: the Ashlands north and west of it, the Grazelands north-east, the Bitter Coast south-west; the Grazelands a grass plain under a warm sky (mutants: the hearts unread; the anchor the spine\'s on the relief; the offsets dropped)', () => {
   const ash = zone('morrowindAshlands'), graze = zone('morrowindGrazelands'), bitter = zone('morrowindBitterCoast');
-  assert.deepEqual([ash.hearts.range, ash.hearts.at], ['Red Mountain', [[0, -9], [-9, -1]]]);
-  assert.deepEqual([graze.hearts.range, graze.hearts.at, graze.places.length, graze.seeds.length], ['Red Mountain', [[7, -7]], 0, 0]);
-  assert.deepEqual([bitter.hearts.range, bitter.hearts.at], ['Red Mountain', [[-7, 7], [-2, 9]]]);
+  assert.deepEqual([ash.hearts.range, ash.hearts.at], ['Red Mountain', [[0, -11], [-11, -1]]]);
+  assert.deepEqual([graze.hearts.range, graze.hearts.at, graze.places.length, graze.seeds.length], ['Red Mountain', [[8.5, -8.5]], 0, 0]);
+  assert.deepEqual([bitter.hearts.range, bitter.hearts.at], ['Red Mountain', [[-8.5, 8.5], [-2.5, 11]]]);
   assert.deepEqual(ash.places, ['Ald\'ruhn'], 'Ald\'ruhn the Ashlands\' city still');
   assert.deepEqual([graze.province, graze.climate, graze.air, !!graze.jungle, !!graze.peaks], ['Morrowind', CLIMATES.Woodlands, CLIMATES.Subtropical, false, false], 'the Grazelands: turf and few trees under a warm sky');
   const stoodOf = (key) => [...standSeeds().get('Morrowind')].filter(([b, , , city]) => b.key === key && !city).map(([, x, y]) => [x, y]);
@@ -44,26 +44,26 @@ test('AUDIT TESA II G6/L25: Vvardenfell\'s lowland hearts stand about Red Mounta
     setTamrielTrace(morrowind({ relief: false }));
     const [mx, my] = spineMiddle(RED);
     assert.deepEqual(heartsAnchor('Morrowind', 'Red Mountain'), [mx, my]);
-    assert.deepEqual(stoodOf('morrowindGrazelands'), [[mx + 7, my - 7]]);
-    assert.deepEqual(stoodOf('morrowindAshlands'), [[mx, my - 9], [mx - 9, my - 1]]);
-    // the relief standing: about its summit (the cone at 232, 58 - fifteen units south-west of the spine)
+    assert.deepEqual(stoodOf('morrowindGrazelands'), [[mx + 8.5, my - 8.5]]);
+    assert.deepEqual(stoodOf('morrowindAshlands'), [[mx, my - 11], [mx - 11, my - 1]]);
+    // the relief standing: about its summit (the cone at 199.5, 106.5 - south-west of the spine)
     setTamrielTrace(morrowind());
     const s = namedSummit('Morrowind', 'Red Mountain', RED.pts);
-    assert.ok(Math.hypot(s[0] - 232, s[1] - 58) < 1, `the summit (${s})`);
+    assert.ok(Math.hypot(s[0] - 199.5, s[1] - 106.5) < 1, `the summit (${s})`);
     assert.deepEqual(heartsAnchor('Morrowind', 'Red Mountain'), s);
-    assert.deepEqual(stoodOf('morrowindGrazelands'), [[s[0] + 7, s[1] - 7]]);
-    assert.deepEqual(stoodOf('morrowindBitterCoast'), [[s[0] - 7, s[1] + 7], [s[0] - 2, s[1] + 9]]);
-    assert.equal(biomeAtPicture('Morrowind', s[0] + 7, s[1] - 9)?.key, 'morrowindGrazelands', 'north-east of the cone, the Grazelands');
-    assert.equal(biomeAtPicture('Morrowind', s[0] - 1, s[1] - 12)?.key, 'morrowindAshlands', 'north of it, the Ashlands');
-    assert.equal(biomeAtPicture('Morrowind', s[0] - 12, s[1] - 1)?.key, 'morrowindAshlands', 'west of it, the Ashlands');
-    assert.equal(biomeAtPicture('Morrowind', s[0] - 9, s[1] + 9)?.key, 'morrowindBitterCoast', 'south-west, the Bitter Coast');
+    assert.deepEqual(stoodOf('morrowindGrazelands'), [[s[0] + 8.5, s[1] - 8.5]]);
+    assert.deepEqual(stoodOf('morrowindBitterCoast'), [[s[0] - 8.5, s[1] + 8.5], [s[0] - 2.5, s[1] + 11]]);
+    assert.equal(biomeAtPicture('Morrowind', s[0] + 8.5, s[1] - 11)?.key, 'morrowindGrazelands', 'north-east of the cone, the Grazelands');
+    assert.equal(biomeAtPicture('Morrowind', s[0] - 1, s[1] - 14.5)?.key, 'morrowindAshlands', 'north of it, the Ashlands');
+    assert.equal(biomeAtPicture('Morrowind', s[0] - 14.5, s[1] - 1)?.key, 'morrowindAshlands', 'west of it, the Ashlands');
+    assert.equal(biomeAtPicture('Morrowind', s[0] - 11, s[1] + 11)?.key, 'morrowindBitterCoast', 'south-west, the Bitter Coast');
   } finally { setTamrielTrace(null); }
 });
 
-/** Cyrodiil (x < 214) and Morrowind (x >= 214) side by side over picture 120..300 x 20..140, one straight border. */
+/** Cyrodiil (x < 200) and Morrowind (x >= 200) side by side over picture 120..300 x 60..180, one straight border. */
 function border() {
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
-  for (let y = 20; y < 140; y++) for (let x = 120; x < 300; x++) { land[y * w + x] = 1; province[y * w + x] = x < 214 ? 9 : 4; }
+  for (let y = 60; y < 180; y++) for (let x = 120; x < 300; x++) { land[y * w + x] = 1; province[y * w + x] = x < 200 ? 9 : 4; }
   return { w, h, land, province };
 }
 
@@ -72,13 +72,13 @@ test('AUDIT TESA II J4: a zone\'s province is read at the wandered point - near 
   try {
     setTamrielTrace(border());
     let crossed = 0, cyrOnMw = 0;
-    for (let y = 22.5; y < 138; y += 0.5) {
-      for (let x = 196.25; x < 232; x += 0.5) {
+    for (let y = 62.5; y < 178; y += 0.5) {
+      for (let x = 182.25; x < 218; x += 0.5) {
         const own = provinceKeyAt(x, y), z = biomeAtPicture(own, x, y);
         if (z.province === own) continue;
         crossed++;
         if (z.province === 'Imperial') cyrOnMw++;
-        assert.ok(Math.abs(x - 214) <= reach, `a cross ${Math.abs(x - 214).toFixed(2)} from the border at ${x}, ${y} - past the wander's reach`);
+        assert.ok(Math.abs(x - 200) <= reach, `a cross ${Math.abs(x - 200).toFixed(2)} from the border at ${x}, ${y} - past the wander's reach`);
         const [wx, wy] = wanderPoint(x, y);
         assert.equal(provinceKeyAt(wx, wy), z.province, 'crossed only to the province its wandered point stands on');
       }

@@ -25,22 +25,22 @@ import { CEILING_BYTE, TOP_RANK, LAND_LEVEL, calibrate, encodeCells, bakeRelief,
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 
-/** A 320 x 200 trace of Morrowind in a box (picture units 200..290 x 30..100), with relief: a plain at 20, Vvardenfell's
- *  cone (120 at 235, 54), the Valus' ridge (128 at 215, 88) and a lone height far from every range (100 at 280, 90) - or
- *  none. AUDIT TESA II G7: and a strip of Skyrim north of it (240..260 x 20..30) higher than the cone (150), within
+/** A 320 x 200 trace of Morrowind in a box (picture units 168..258 x 78..148), with relief: a plain at 20, Vvardenfell's
+ *  cone (120 at 203, 102), the Valus' ridge (128 at 183, 136) and a lone height far from every range (100 at 248, 138) - or
+ *  none. AUDIT TESA II G7: and a strip of Skyrim north of it (208..228 x 68..78) higher than the cone (150), within
  *  NAMED_SEEK of Red Mountain's spine - a summit of another province, which Red Mountain's is never. */
 function morrowindTrace({ relief = true } = {}) {
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
-  for (let y = 30; y < 100; y++) for (let x = 200; x < 290; x++) { land[y * w + x] = 1; province[y * w + x] = 4; }
-  for (let y = 20; y < 30; y++) for (let x = 240; x < 260; x++) { land[y * w + x] = 1; province[y * w + x] = 3; }
+  for (let y = 78; y < 148; y++) for (let x = 168; x < 258; x++) { land[y * w + x] = 1; province[y * w + x] = 4; }
+  for (let y = 68; y < 78; y++) for (let x = 208; x < 228; x++) { land[y * w + x] = 1; province[y * w + x] = 3; }
   if (!relief) return { w, h, land, province };
   const s = RELIEF_SCALE, cells = new Uint8Array(w * s * h * s);
   for (let j = 0; j < h * s; j++) for (let i = 0; i < w * s; i++) {
     const px = (i + 0.5) / s, py = (j + 0.5) / s, k = Math.floor(py) * w + Math.floor(px);
     if (!land[k]) continue;
     if (province[k] === 3) { cells[j * w * s + i] = 150; continue; }
-    const cone = 120 - 8 * Math.hypot(px - 235, py - 54), ridge = 128 - 8 * Math.hypot(px - 215, py - 88), lone = 100 - 8 * Math.hypot(px - 280, py - 90);
-    const spine = 100 - 16 * Math.hypot(px - 253, py - 40);   // on Red Mountain's authored spine, past NAMED_REACH of the cone
+    const cone = 120 - 8 * Math.hypot(px - 203, py - 102), ridge = 128 - 8 * Math.hypot(px - 183, py - 136), lone = 100 - 8 * Math.hypot(px - 248, py - 138);
+    const spine = 100 - 16 * Math.hypot(px - 221, py - 88);   // on Red Mountain's authored spine, past NAMED_REACH of the cone
     cells[j * w * s + i] = Math.max(20, Math.round(cone), Math.round(ridge), Math.round(lone), Math.round(spine));
   }
   return { w, h, land, province, relief: cells };
@@ -82,39 +82,39 @@ test('TAMRIEL-RELIEF the height: where the trace carries the relief the land sta
   try {
     setTamrielTrace(morrowindTrace({ relief: false }));
     assert.equal(reliefStands(), false, 'a trace without cells');
-    const authored = authoredHeightByte(235.2, 54.2);
+    const authored = authoredHeightByte(203.2, 102.2);
     setTamrielTrace(morrowindTrace());
     assert.equal(reliefStands(), true);
     assert.equal(authoredHeightByte(150, 150), 0, 'the sea');
     // AUDIT TESA II G7: a cell's height stands at its centre, and half-way between two cells their mean (the grid's half cell)
-    const cells = morrowindTrace().relief, ci = 476, cj = 108, c0 = cells[cj * 640 + ci], c1 = cells[cj * 640 + ci + 1];
+    const cells = morrowindTrace().relief, ci = 412, cj = 204, c0 = cells[cj * 640 + ci], c1 = cells[cj * 640 + ci + 1];
     assert.ok(c0 !== c1, 'a slope of the cone');
     assert.equal(reliefAt((ci + 0.5) / RELIEF_SCALE, (cj + 0.5) / RELIEF_SCALE), c0, 'at its centre, the cell');
     assert.equal(reliefAt((ci + 1) / RELIEF_SCALE, (cj + 0.5) / RELIEF_SCALE), (c0 + c1) / 2, 'between two centres, their mean');
-    const peak = authoredHeightByte(235.2, 54.2);
-    assert.ok(Math.abs(peak - Math.round(reliefAt(235.2, 54.2))) <= 0, `Vvardenfell's cone (${peak})`);
+    const peak = authoredHeightByte(203.2, 102.2);
+    assert.ok(Math.abs(peak - Math.round(reliefAt(203.2, 102.2))) <= 0, `Vvardenfell's cone (${peak})`);
     assert.ok(peak > 100 && peak !== authored, 'the heightmap, not the authored law');
-    assert.ok(Math.abs(authoredHeightByte(260.2, 70.2, 1.6) - authoredHeightByte(260.2, 70.2) - 2) <= 0, 'the noise added');
+    assert.ok(Math.abs(authoredHeightByte(228.2, 118.2, 1.6) - authoredHeightByte(228.2, 118.2) - 2) <= 0, 'the noise added');
     // AUDIT TESA II G4: the coast's ease is the WATERLINE's - a land point a fraction of RELIEF_COAST_REACH in from the
     // waterline stands that fraction up from the shore, and the waterline the shore itself. PIN MOVED (SMOOTH-LAND,
     // test/world/smoothland.test.js): the waterline the land's own smooth one, its distance the law's (coastDepthAt: 0
     // at it), where the trace's sea field read 0.5 at the picture pixel's edge
     assert.deepEqual([RELIEF_COAST_REACH, RELIEF_FLOOR, SHORE_BYTE, WATER_BYTE], [1, 8, 6, 5]);
-    assert.ok(Math.abs(coastDistanceAt(200.001, 70.5) - 0.5) < 0.01 && Math.abs(coastDepthAt(200.001, 70.5)) < 0.01, 'the waterline on a straight run the pixel\'s edge, the law\'s 0');
-    assert.equal(authoredHeightByte(200.001, 70.5), SHORE_BYTE, 'the shore at the waterline');
-    for (const px of [200.3, 200.7]) {
-      const py = 70.2, ease = Math.min(1, coastDepthAt(px, py) / RELIEF_COAST_REACH);
+    assert.ok(Math.abs(coastDistanceAt(168.001, 118.5) - 0.5) < 0.01 && Math.abs(coastDepthAt(168.001, 118.5)) < 0.01, 'the waterline on a straight run the pixel\'s edge, the law\'s 0');
+    assert.equal(authoredHeightByte(168.001, 118.5), SHORE_BYTE, 'the shore at the waterline');
+    for (const px of [168.3, 168.7]) {
+      const py = 118.2, ease = Math.min(1, coastDepthAt(px, py) / RELIEF_COAST_REACH);
       assert.ok(ease > 0 && ease < 1, `${px} inside the ease`);
       assert.equal(authoredHeightByte(px, py), Math.max(Math.round(SHORE_BYTE + (RELIEF_FLOOR - SHORE_BYTE) * ease), Math.round(SHORE_BYTE + (reliefAt(px, py) - SHORE_BYTE) * ease)), `${px}: eased from the waterline`);
     }
     // AUDIT TESA II G12/R1: inland never under RELIEF_FLOOR, at the waterline never under SHORE_BYTE - one over the beach line
     // every reader calls water at or under (roadsProducer.js WATER_BYTE)
-    assert.equal(authoredHeightByte(260.2, 70.2, -40), RELIEF_FLOOR, 'never under the floor inland');
-    assert.equal(authoredHeightByte(200.001, 70.5, -40), SHORE_BYTE, 'never under the shore');
+    assert.equal(authoredHeightByte(228.2, 118.2, -40), RELIEF_FLOOR, 'never under the floor inland');
+    assert.equal(authoredHeightByte(168.001, 118.5, -40), SHORE_BYTE, 'never under the shore');
     assert.ok(SHORE_BYTE > WATER_BYTE, 'the shore over the beach line');
     setTamrielTrace(null);
     assert.equal(reliefStands(), false, 'no trace: the authored law');
-    assert.ok(authoredHeightByte(235.2, 54.2, -40) > WATER_BYTE, 'the authored law\'s land over the beach line too');
+    assert.ok(authoredHeightByte(203.2, 102.2, -40) > WATER_BYTE, 'the authored law\'s land over the beach line too');
   } finally { setTamrielTrace(null); }
 });
 
@@ -152,18 +152,18 @@ test('TAMRIEL-RELIEF the peaks: a province\'s peaks zone is its highest PEAKS_SH
     assert.equal(peaksLine('Elsweyr'), 256, 'a province with no land holds no peaks');
     const red = MOUNTAIN_RANGES.find((m) => m.name === 'Red Mountain');
     const s = namedSummit('Morrowind', 'Red Mountain', red.pts);
-    assert.ok(s && Math.hypot(s[0] - 235, s[1] - 54) < 1, `Red Mountain's summit Vvardenfell's cone, never Skyrim's higher strip within NAMED_SEEK (${s})`);
-    assert.equal(biomeAtPicture('Morrowind', 235.2, 54.2)?.key, 'morrowindRedMountain');
-    assert.equal(biomeAtPicture('Morrowind', 215.2, 88.2)?.key, 'morrowindVelothi', 'the ridge past NAMED_REACH: the province\'s peaks');
-    assert.ok(t.relief[Math.floor(90.2 * 2) * 640 + Math.floor(280.2 * 2)] >= peaksLine('Morrowind'), 'the lone height over the line');
-    const lone = biomeAtPicture('Morrowind', 280.2, 90.2);
+    assert.ok(s && Math.hypot(s[0] - 203, s[1] - 102) < 1, `Red Mountain's summit Vvardenfell's cone, never Skyrim's higher strip within NAMED_SEEK (${s})`);
+    assert.equal(biomeAtPicture('Morrowind', 203.2, 102.2)?.key, 'morrowindRedMountain');
+    assert.equal(biomeAtPicture('Morrowind', 183.2, 136.2)?.key, 'morrowindVelothi', 'the ridge past NAMED_REACH: the province\'s peaks');
+    assert.ok(t.relief[Math.floor(138.2 * 2) * 640 + Math.floor(248.2 * 2)] >= peaksLine('Morrowind'), 'the lone height over the line');
+    const lone = biomeAtPicture('Morrowind', 248.2, 138.2);
     assert.ok(lone && !lone.peaks, `a lone height ${PEAKS_SEEK} and more from every range is no range's peaks (${lone?.key})`);
-    const low = biomeAtPicture('Morrowind', 270.2, 35.2);
+    const low = biomeAtPicture('Morrowind', 238.2, 83.2);
     assert.ok(low && !low.peaks, `the plain a seeded zone (${low?.key})`);
     // AUDIT TESA II G5: a range a zone names is sought by that zone alone - high land on Red Mountain's authored spine, past
     // NAMED_REACH of the cone, is no peaks zone's; nor is a range whose gain the law calls hills (the Colovian Highlands, 0.6)
-    assert.ok(t.relief[80 * 640 + 506] >= peaksLine('Morrowind'), 'the spine\'s height over the line');
-    const onSpine = biomeAtPicture('Morrowind', 253.2, 40.2);
+    assert.ok(t.relief[176 * 640 + 442] >= peaksLine('Morrowind'), 'the spine\'s height over the line');
+    const onSpine = biomeAtPicture('Morrowind', 221.2, 88.2);
     assert.ok(onSpine && !onSpine.peaks, `Red Mountain's spine past its reach no other zone's peaks (${onSpine?.key})`);
     // AUDIT TESA II G11: the line is of the land past the Bay - a province's cells inside the Bay's rectangle (WOODS' ground,
     // where no zone stands) are not counted
@@ -179,25 +179,25 @@ test('TAMRIEL-RELIEF the peaks: a province\'s peaks zone is its highest PEAKS_SH
     assert.equal(peaksLine('Morrowind'), share, 'and back');
     const colovia = (bump) => {
       const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
-      for (let y = 80; y < 112; y++) for (let x = 120; x < 160; x++) { land[y * w + x] = 1; province[y * w + x] = 9; }
+      for (let y = 106; y < 138; y++) for (let x = 130; x < 170; x++) { land[y * w + x] = 1; province[y * w + x] = 9; }
       const relief = new Uint8Array(w * 2 * h * 2);
       for (let j = 0; j < h * 2; j++) for (let i = 0; i < w * 2; i++) {
         const px = (i + 0.5) / 2, py = (j + 0.5) / 2;
-        if (land[Math.floor(py) * w + Math.floor(px)]) relief[j * w * 2 + i] = bump ? Math.max(20, Math.round(120 - 8 * Math.hypot(px - 136, py - 98))) : 20;
+        if (land[Math.floor(py) * w + Math.floor(px)]) relief[j * w * 2 + i] = bump ? Math.max(20, Math.round(120 - 8 * Math.hypot(px - 145, py - 128))) : 20;
       }
       return { w, h, land, province, relief };
     };
     setTamrielTrace(colovia(false));
-    const plain = biomeAtPicture('Imperial', 136.2, 98.2)?.key;
+    const plain = biomeAtPicture('Imperial', 145.2, 128.2)?.key;
     setTamrielTrace(colovia(true));
-    assert.ok(reliefAt(136.2, 98.2) >= peaksLine('Imperial'), 'the Colovian Highlands\' height over the line');
-    assert.equal(biomeAtPicture('Imperial', 136.2, 98.2)?.key, plain, `the Colovian Highlands' height its country's (${plain}), never the Jerall's snow`);
+    assert.ok(reliefAt(145.2, 128.2) >= peaksLine('Imperial'), 'the Colovian Highlands\' height over the line');
+    assert.equal(biomeAtPicture('Imperial', 145.2, 128.2)?.key, plain, `the Colovian Highlands' height its country's (${plain}), never the Jerall's snow`);
     // the floor: a province whose highest share stands under PEAKS_FLOOR holds no peaks
     const flat = morrowindTrace();
     flat.relief = flat.relief.map((v) => (v ? 30 : 0));
     setTamrielTrace(flat);
     assert.equal(peaksLine('Morrowind'), PEAKS_FLOOR);
-    assert.ok(!biomeAtPicture('Morrowind', 235.2, 54.2)?.peaks, 'flat land: no peaks');
+    assert.ok(!biomeAtPicture('Morrowind', 203.2, 102.2)?.peaks, 'flat land: no peaks');
   } finally { setTamrielTrace(null); }
 });
 
@@ -225,7 +225,7 @@ test('TAMRIEL-RELIEF the wiring, by source: the data its own chunk (no static im
   assert.match(read('src/scenes/tamrielRoadsHost.js'), /const trace = tamrielTrace\(\), fit = tamrielFit\(\);/, 'the roads worker takes the installed trace whole');
   assert.match(read('src/world/tamrielRoads.js'), /if \(trace\?\.relief\) for \(let i = 0; i < trace\.relief\.length; i\+\+\) mix\(trace\.relief\[i\] \+ 256\);/);   // PIN MOVED (AUDIT TESA II R6): every cell
   assert.match(read('src/world/tamriel/tamrielGround.js'), /if \(reliefStands\(\)\) \{\n\s+const ease = Math\.min\(1, Math\.max\(0, \/\*\* @type \{number\} \*\/ \(coastDepthAt\(px, py\)\)\) \/ reliefCoastReach\(\)\);/);   // AUDIT TESA II G4 (PIN MOVED, and again SMOOTH-LAND): the waterline's ease, the smooth law's own distance
-  assert.match(read('src/world/tamriel/tamrielBiomes.js'), /export const BIOMES_VERSION = 5;/);   // IC-RING moved it on; AUDIT TESA II (PIN MOVED) on again
+  assert.match(read('src/world/tamriel/tamrielBiomes.js'), /export const BIOMES_VERSION = 6;/);
   assert.ok(existsSync(join(ROOT, SOURCE)), 'the owner\'s heightmap is committed as the bake\'s source');
 });
 

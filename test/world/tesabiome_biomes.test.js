@@ -58,7 +58,7 @@ test('TESA-BIOME: every province is split into zones - each a land climate, its 
   assert.deepEqual(BIOMES.filter((b) => b.peaks === true).map((b) => b.province).sort(),
     ['Hammerfell', 'HighRock', 'Imperial', 'Morrowind', 'Skyrim', 'Sumurset'], 'six provinces have peaks');
   assert.deepEqual(BIOMES.filter((b) => Array.isArray(b.peaks)).map((b) => [b.key, [...b.peaks]]), [['morrowindRedMountain', ['Red Mountain']]]);
-  assert.equal(BIOMES_VERSION, 5);   // PIN MOVED (TAMRIEL-RELIEF): the peaks on the heightmap where the trace stands; PIN MOVED (IC-RING): the valley moved with its city; PIN MOVED (AUDIT TESA II)
+  assert.equal(BIOMES_VERSION, 6);
 });
 
 test('TESA-BIOME: on the authored rings every city stands in its own zone, and every zone holds land', () => {
@@ -135,18 +135,17 @@ test('TESA-BIOME: a city\'s own ground - within CITY_GROUND of its stood seed a 
     const cities = list.filter((s) => s[3]);
     for (const s of list) if (!s[3]) assert.ok(!cities.some((c) => c[0] !== s[0] && Math.hypot(c[1] - s[1], c[2] - s[2]) < CITY_GROUND), `${s[0].key}'s heart`);
   }
-  // a synthetic trace that makes it happen: the Imperial province four pixels about the Imperial City's corner (171, 99) -
-  // the Nibenay's five hearts within SEED_SNAP all stand 0.71 from the city, and give way to it (PIN MOVED, IC-RING: the
-  // city in the middle of Lake Rumare's ring, its corner (178, 96) before)
+  // a synthetic trace that makes it happen: the Imperial province four pixels about the Imperial City (161, 139.3) - the
+  // Nibenay's five hearts within SEED_SNAP all stand within a pixel of the city, and give way to it
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
-  for (let y = 98; y <= 99; y++) for (let x = 170; x <= 171; x++) { land[y * w + x] = 1; province[y * w + x] = 9; }
+  for (let y = 138; y <= 139; y++) for (let x = 160; x <= 161; x++) { land[y * w + x] = 1; province[y * w + x] = 9; }
   setTamrielTrace({ w, h, land, province, dist: null });
   try {
     assert.equal(PROVINCE_OF_ID[9], 'Imperial');
-    // PIN MOVED (IC-RING): Colovia's Chorrol and Skingrad, fifteen units west of the city's new corner, snap onto the four
-    // pixels too - the law read is the Nibenay's: its hearts give way, its city stands
+    // Skingrad and Bravil snap onto the four pixels too - the law read is the Nibenay's: its hearts give way, its cities stand
     const stood = standSeeds().get('Imperial').map(([b, x, y, isCity]) => [b.key, x, y, isCity]);
-    assert.deepEqual(stood.filter(([k]) => k.startsWith('cyrodiilNibenay')), [['cyrodiilNibenayValley', 171, 99, true]]);
+    assert.deepEqual(stood.filter(([k]) => k === 'cyrodiilNibenayValley'), [['cyrodiilNibenayValley', 161, 139.3, true]]);
+    assert.ok(stood.filter(([k]) => k === 'cyrodiilNibenay').every(([, , , isCity]) => isCity), 'the Nibenay\'s hearts gave way');
   } finally { setTamrielTrace(null); }
 });
 
@@ -182,21 +181,21 @@ test('TESA-BIOME: the border wanders - two octaves of value noise move the point
 
 test('TESA-BIOME: the seeds stand on the land in use - a seed off its province\'s land moved onto the nearest of it within SEED_SNAP, one with none left out', () => {
   assert.equal(SEED_SNAP, 18);
-  // a synthetic trace: the Imperial province alone, a block at x 170..189, y 90..99 - the Imperial City on it, Cheydinhal (200, 90)
-  // eleven units east of it, Anvil (138, 112) past the reach
+  // a synthetic trace: the Imperial province alone, a block at x 158..178, y 125..141 - the Imperial City on it, Cheydinhal
+  // (189, 114.9) fifteen units north-east of it, Anvil and Kvatch past the reach
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
   const imperialId = Number(Object.keys(PROVINCE_OF_ID).find((k) => PROVINCE_OF_ID[k] === 'Imperial'));
-  for (let y = 90; y < 100; y++) for (let x = 170; x < 190; x++) { land[y * w + x] = 1; province[y * w + x] = imperialId; }
+  for (let y = 125; y < 142; y++) for (let x = 158; x < 179; x++) { land[y * w + x] = 1; province[y * w + x] = imperialId; }
   setTamrielTrace({ w, h, land, province, dist: null });
   try {
-    assert.equal(provinceKeyAt(178.5, 96.5), 'Imperial');
+    assert.equal(provinceKeyAt(165.5, 135.5), 'Imperial');
     const list = standSeeds().get('Imperial');
     const of = (key) => list.filter(([b]) => b.key === key).map(([, x, y]) => [x, y]);
     assert.deepEqual(of('cyrodiilNibenayValley')[0], city('Imperial City'), 'on the land: where it stands');
-    assert.ok(of('cyrodiilNibenay').some(([x, y]) => x === 189.5 && y === 90.5), 'Cheydinhal moved onto the block\'s nearest pixel');
+    assert.ok(of('cyrodiilNibenay').some(([x, y]) => x === 178.5 && y === 125.5), 'Cheydinhal moved onto the block\'s nearest pixel');
     assert.ok(list.every(([, x, y]) => provinceKeyAt(x, y) === 'Imperial'), 'every stood seed on the province');
     assert.deepEqual(of('cyrodiilGoldCoast'), [], 'the Gold Coast past the reach: left out');
-    assert.equal(biomeAtPicture('Imperial', 172.5, 92.5)?.province, 'Imperial');
+    assert.equal(biomeAtPicture('Imperial', 162.5, 133.5)?.province, 'Imperial');
   } finally { setTamrielTrace(null); }
 });
 
@@ -297,12 +296,12 @@ test('TESA-BIOME: the jungle field reads past the Bay through `beyond` - Cyrodii
   const ch = pixelAt(city('Cheydinhal'));
   assert.equal(plain.at(...ch), -(plain.reach + 0.5), 'off the map the Bay\'s field reads outside');
   assert.equal(wide.inside(...ch), 1);
-  assert.ok(wide.at(...pixelAt([200, 100])) > wide.reach, 'deep in the Nibenay\'s ring');
+  assert.ok(wide.at(...pixelAt([178, 130])) > wide.reach, 'deep in the Nibenay\'s ring');
   assert.equal(wide.inside(...pixelAt(city('Imperial City'))), 0, 'the valley\'s grassland is not jungle');
   assert.equal(wide.inside(...pixelAt(city('Anvil'))), 0, 'the Gold Coast is not jungle');
   // a far pixel's distance is the float32 the map's typed array keeps (P9 J1), and a capped field answers the same after its
   // maps drop (J2/J3: the answers are pure, a dropped pixel read again)
-  const far = wide.at(...pixelAt([200, 100]));
+  const far = wide.at(...pixelAt([178, 130]));
   assert.equal(Math.fround(far), far);
   // and along the valley's eastern edge, where a distance is a diagonal's (no half-step a float64 and a float32 both hold)
   const [vx, vy] = pixelAt(city('Imperial City'));

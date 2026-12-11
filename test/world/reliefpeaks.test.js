@@ -224,7 +224,7 @@ test('RELIEF-PEAKS the ranges on the land (a relief standing): none with no reli
     // pure in world position: the same sample, whatever pixel asks
     assert.equal(tamrielRangeAt(2101 * 128, 300 * 128, units(2100)), tamrielRangeAt(2101 * 128, 300 * 128, units(2100)));
     // the waters' valleys: none on a carved river's course (the Corbolo's first point, Lake Arrius)
-    const [rx, ry] = [196.62 * FIT.ppu - FIT.ox, 86.2 * FIT.ppu - FIT.oy];
+    const [rx, ry] = [181.31 * FIT.ppu - FIT.ox, 116.31 * FIT.ppu - FIT.oy];
     assert.equal(waterDistance(rx, ry), 0);
     assert.equal(tamrielRangeAt(rx * 128, (MAP_HEIGHT + 1 - ry) * 128, units(2000)), 0, 'the river runs down a valley of the mountains, never a gorge');
     assert.notEqual(tamrielRangeAt((rx + 10) * 128, (MAP_HEIGHT + 1 - ry - 10) * 128, units(2000)), 0, 'the ranges whole past its reach');
@@ -322,12 +322,12 @@ test('RELIEF-PEAKS DFU\'s own ground\'s move under a record: the reader of befor
   dropGroundCache();
   try {
     const woods = new StubWoods((x, y) => 30 + Math.round(25 * (1 + Math.sin(x / 6) * Math.cos(y / 7)))), g = groundWoods(woods), b = groundBefore(g);
-    assert.deepEqual(b.getLargeMapData(2200, -300), largeMapBefore(2200, -300), 'past the seam: the swell of before');
+    assert.deepEqual(b.getLargeMapData(1950, -150), largeMapBefore(1950, -150), 'past the seam: the swell of before');
     assert.deepEqual(b.getLargeMapData(400, -SEAM_PX), g.getLargeMapData(400, -SEAM_PX), 'the seam band its own');
     assert.deepEqual(b.getLargeMapData(400, 200), g.getLargeMapData(400, 200), 'the Bay its own');
-    const swell = largeMapBefore(2200, -300).flatMap((c) => [...c]);
+    const swell = largeMapBefore(1950, -150).flatMap((c) => [...c]);
     assert.ok(swell.every((v) => v >= 2 && v <= 7), `the swell about ${LARGE_SWELL_BEFORE.mean} (${swell})`);
-    const px = 2200, py = -300, f = groundMovedField(g, px, py), H = 129;
+    const px = 1950, py = -150, f = groundMovedField(g, px, py), H = 129;
     const nowK = sampleKernel(g, px, py, H, true, null), wasK = sampleKernel(b, px, py, H, true, null);
     for (const [sx, sy] of [[0, 0], [64, 64], [128, 17], [40, 100]]) assert.ok(Math.abs(f(sx, sy) - (Math.fround(nowK(sx, sy)) - Math.fround(wasK(sx, sy))) * MAX_TERRAIN_HEIGHT) < 1e-6, `(${sx}, ${sy})`);
     assert.ok(f(64, 64) * U > 100, `the land a third higher at its byte (${(f(64, 64) * U).toFixed(0)} m)`);

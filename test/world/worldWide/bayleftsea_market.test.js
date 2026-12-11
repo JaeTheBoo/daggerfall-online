@@ -32,49 +32,49 @@ test('BAY-LEFT-SEA THE PROVINCES\' MARKET HUBS: a province\'s hub its crown seat
   assert.deepEqual([settlementRank(TownCity), settlementRank(TownHamlet), settlementRank(TownVillage), settlementRank(LOCATION_TYPES.DungeonKeep)], [3, 2, 1, 0]);
   assert.deepEqual(PROVINCE_HUB_REGIONS, [62, 63, 64, 65, 66, 67, 68, 69, 70]);
   // Skyrim (64): Solitude its crown - the seat of power the seats past the Bay stand, whatever larger city it holds
-  const seats = seatsOf([{ key: 0x34180001, name: 'Solitude', px: 1569, py: -430, region: 64 }], [{ key: 0x0a77a121, name: 'Dragonstar', px: 1700, py: -300, region: 64 }, { key: 0x0a77a0c0, name: 'Evermor', px: 709, py: -337, region: 62 }]);
+  const seats = seatsOf([{ key: 0x34180001, name: 'Solitude', px: 1278, py: -361, region: 64 }], [{ key: 0x0a77a121, name: 'Dragonstar', px: 1409, py: -231, region: 64 }, { key: 0x0a77a0c0, name: 'Evermor', px: 841, py: -17, region: 62 }]);
   assert.deepEqual([seats.byMapId.get(seats.powers.get(64)).tier, seats.byMapId.get(seats.powers.get(62)).tier], ['crown', 'palace']);
   const rows = [
-    { mapId: 0x0a77a121, name: 'Dragonstar', px: 1700, py: -300, type: TownCity, w: 8, h: 8 },   // Skyrim's largest - not its hub
+    { mapId: 0x0a77a121, name: 'Dragonstar', px: 1409, py: -231, type: TownCity, w: 8, h: 8 },   // Skyrim's largest - not its hub
     // High Rock past the Bay (62): no capital - its palace seat is no crown, its hub its largest listed city
-    { mapId: 0x0a77a0c0, name: 'Evermor', px: 709, py: -337, type: TownCity, w: 4, h: 4 },
-    { mapId: 0x0a77a0c1, name: 'Bigger Town', px: 720, py: -340, type: TownHamlet, w: 6, h: 6 },   // a town, though larger
-    { mapId: 0x0a77a0c2, name: 'Larger City', px: 730, py: -350, type: TownCity, w: 5, h: 4 },   // the most blocks of the cities
-    { mapId: 0x0a77a0c3, name: 'Tied City', px: 740, py: -360, type: TownCity, w: 4, h: 5 },   // as many, a higher id
+    { mapId: 0x0a77a0c0, name: 'Evermor', px: 841, py: -17, type: TownCity, w: 4, h: 4 },
+    { mapId: 0x0a77a0c1, name: 'Bigger Town', px: 852, py: -20, type: TownHamlet, w: 6, h: 6 },   // a town, though larger
+    { mapId: 0x0a77a0c2, name: 'Larger City', px: 862, py: -30, type: TownCity, w: 5, h: 4 },   // the most blocks of the cities
+    { mapId: 0x0a77a0c3, name: 'Tied City', px: 872, py: -40, type: TownCity, w: 4, h: 5 },   // as many, a higher id
     // Hammerfell past the Bay (63): towns and villages alone - the town
-    { mapId: 0x0a77a200, name: 'A Village', px: 190, py: 700, type: TownVillage, w: 6, h: 6 },
-    { mapId: 0x0a77a201, name: 'A Town', px: 190, py: 662, type: TownHamlet, w: 2, h: 2 },
+    { mapId: 0x0a77a200, name: 'A Village', px: 791, py: 611, type: TownVillage, w: 6, h: 6 },
+    { mapId: 0x0a77a201, name: 'A Town', px: 791, py: 573, type: TownHamlet, w: 2, h: 2 },
     { mapId: 0x0001a6c6, name: 'Daggerfall', px: 214, py: 330, type: TownCity, w: 8, h: 8, region: 17 },   // a Bay city: HUB1's, never a province's
   ];
   const places = placesOf(rows);
   assert.deepEqual([places.byMapId(0x0a77a0c2).region, places.byMapId(0x0a77a201).region, places.byMapId(0x0a77a121).region, places.byMapId(0x0001a6c6).region], [62, 63, 64, 17], 'the registry\'s own regions (WW-R)');
-  assert.deepEqual(PROVINCE_HUB_REGIONS.map((r) => provinceHubOf(r, { seats, places })), [[730, -350], [190, 662], [1569, -430], null, null, null, null, null, null]);
+  assert.deepEqual(PROVINCE_HUB_REGIONS.map((r) => provinceHubOf(r, { seats, places })), [[862, -30], [791, 573], [1278, -361], null, null, null, null, null, null]);
   assert.equal(provinceHubOf(17, { seats, places }), null, 'a Bay region\'s hub is HUB1\'s, never this');
-  assert.deepEqual(provinceHubOf(64, { seats: null, places }), [1700, -300], 'no seats read: Skyrim\'s largest listed city');
+  assert.deepEqual(provinceHubOf(64, { seats: null, places }), [1409, -231], 'no seats read: Skyrim\'s largest listed city');
   assert.equal(provinceHubOf(65, {}), null, 'nothing stands: no hub of this client\'s (the witnesses\' answer is the road\'s)');
 });
 
 test('BAY-LEFT-SEA THE HUBS A REQUEST CARRIES: the Bay\'s HUB1\'s byte for byte, each province\'s that stands after them; the host\'s made again only when the seats\' book or the registry moves (mutants: the provinces never added; the Bay\'s rebuilt otherwise; the memo never made again; made again every ask)', () => {
   setTamrielTrace(null); setTamrielFit(null);
   const regionHubs = { byRegion: new Map([[17, { regionIndex: 17, pixel: { x: 214, y: 330 } }], [23, { regionIndex: 23, pixel: { x: 786, y: 243 } }]]) };
-  const seats = seatsOf([{ key: 0x34180001, name: 'Solitude', px: 1569, py: -430, region: 64 }]);
+  const seats = seatsOf([{ key: 0x34180001, name: 'Solitude', px: 1278, py: -361, region: 64 }]);
   const places = placesOf([]);
   const hubs = marketHubsOf({ regionHubs, seats, places });
-  assert.deepEqual(hubs, { 17: [214, 330], 23: [786, 243], 64: [1569, -430] });
+  assert.deepEqual(hubs, { 17: [214, 330], 23: [786, 243], 64: [1278, -361] });
   assert.deepEqual(Object.keys(hubs), ['17', '23', '64']);
   assert.deepEqual(marketHubsOf({ regionHubs }), { 17: [214, 330], 23: [786, 243] }, 'the Bay\'s alone, as PROF5 made them');
   const hubsNow = createMarketHubs({ regionHubs, seats, places });
   const a = hubsNow();
   assert.equal(hubsNow(), a, 'the one object while nothing moves');
   assert.ok(Object.isFrozen(a));
-  replaceSeats(seats, 'tesa', tamrielSeatsOf({ capitals: [{ key: 0x34180001, name: 'Solitude', px: 1569, py: -430, region: 64 }, { key: 0x34180002, name: 'Mournhold', px: 3293, py: 550, region: 65 }] }));
+  replaceSeats(seats, 'tesa', tamrielSeatsOf({ capitals: [{ key: 0x34180001, name: 'Solitude', px: 1278, py: -361, region: 64 }, { key: 0x34180002, name: 'Mournhold', px: 2539, py: 666, region: 65 }] }));
   const b = hubsNow();
   assert.notEqual(b, a);
-  assert.deepEqual(b, { 17: [214, 330], 23: [786, 243], 64: [1569, -430], 65: [3293, 550] }, 'the seats moved: made again');
-  places.register('tesa', [{ mapId: 0x0a77a0c0, name: 'Evermor', px: 709, py: -337, type: TownCity, w: 4, h: 4 }]);
+  assert.deepEqual(b, { 17: [214, 330], 23: [786, 243], 64: [1278, -361], 65: [2539, 666] }, 'the seats moved: made again');
+  places.register('tesa', [{ mapId: 0x0a77a0c0, name: 'Evermor', px: 841, py: -17, type: TownCity, w: 4, h: 4 }]);
   const c = hubsNow();
   assert.notEqual(c, b);
-  assert.deepEqual(c[62], [709, -337], 'the places moved: made again');
+  assert.deepEqual(c[62], [841, -17], 'the places moved: made again');
 });
 
 test('BAY-LEFT-SEA THE HOST: the market\'s pieces module makes the hubs over the seats and the registry, the board hands the tab the hubs as they stand when it opens, a trader\'s stall reads them at its buy (mutants: the seats unhanded; the board\'s hubs a function; the stall\'s hubs the old object)', () => {

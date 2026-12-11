@@ -19,6 +19,11 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   (`loreBorders.js`), and an island joins the province nearest it by sea within 12 squares. Inside the rectangle a land
   cell takes its region's province: Breton regions are High Rock, Redguard ones Hammerfell. The game server makes the
   same trace from the same files. `?tamrieltrace=off` keeps the authored shape (`tamrielGeography.js`), offline only.
+- **The authored tables** (`src/world/tamriel/tamrielGeography.js`). The cities, ranges, rivers, lakes and seas sit on
+  the lore grid, placed from the lore maps: 73 cities, at most 16 a province, the Imperial City at map square
+  (161, 139.3). The provinces' rings are the lore land's coast cut by the border lines, baked into `loreRingsData.js`
+  by `tools/loreTamriel/bakeLoreRings.mjs`; a test holds the module to a fresh bake. Below Lake Rumare the Niben is
+  the border of the Imperial Province and Elsweyr. The zones' seeds are on the same grid (`Tamriel-Biomes.md`).
 - **The land law** (`src/world/tamriel/fineLandLaw.js`, read through `tamrielLand.js` `landLaw`). One law answers land,
   sea and province for every point past the Bay: signed distances from the cells' labels, made a 64-cell tile at a time
   as reads need them and read bilinear, so each cell keeps its label and coasts and borders run straight across
@@ -34,8 +39,10 @@ sailing past the Bay's edge. Its zones are `Tamriel-Biomes.md`; its places `Worl
   the heightmap's grain, easing to a fixed frame where direction is weak. The ranges stand as mountains on a ridged
   field (`src/world/tamriel/tamrielRanges.js`), and Red Mountain is a cone (`Red-Mountain.md`). The far views stand the
   same ground.
-- **Waters** (`src/world/tamriel/tamrielWaters.js`). The lore land does not carve the Niben or Lake Rumare yet, so
-  ships reach the Imperial City only on a picture trace (`NIBEN_COURSE`, `openNiben`). The city's lake is the sea's own
+- **Waters** (`src/world/tamriel/tamrielWaters.js`). Cyrodiil's rivers and lakes are carved into the land. A river's
+  source and mouth are where the lore map puts them; its course between is the cheapest path over the lore land's
+  heights, so it runs down a valley. The lore land does not carve the Niben or Lake Rumare into the sea yet, so ships
+  reach the Imperial City only on a picture trace (`NIBEN_COURSE`, `openNiben`). The city's lake is the sea's own
   water, reached through a mouth in the far shore (`src/world/imperialCity.js` `IMPERIAL.mouth`).
 - **The held map** (`src/ui/heldMap.js`, `src/ui/tamrielInk.js`). The enhanced world sheet zooms out past the Bay onto
   the continent; a hover names the province, capital or sea. A place is inked on the pixel the world stands it on
@@ -71,6 +78,7 @@ DFU's map ends at the Bay's edges. The continent, its trace, heights, landforms 
   `test/world/loreborders.test.js`, `test/world/finelandlaw.test.js` - the lore land, its seam, provinces and law
 - `test/ui/tamriel.test.js`, `test/ui/tamriel4.test.js` - the frame, the ink, the trace's faults, the edge run
 - `test/world/tamriel2.test.js`, `test/world/tamriel3.test.js` - the streamed land, the picture's trace and fit
+- `test/world/lorerings.test.js` - the rings' bake
 - `test/world/tamrielrelief.test.js` - the heightmap's fit
 - `test/world/nibensea.test.js`, `test/world/rumarewater.test.js` - the Niben and the city's lake
 - `test/world/breathtaker.test.js`, `test/world/smoothland.test.js`, `test/world/reliefpeaks.test.js` - landforms,

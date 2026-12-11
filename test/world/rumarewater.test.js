@@ -33,13 +33,15 @@ import { hostText } from '../hostText.mjs';
 
 const ARENA2 = process.env.ARENA2_PATH;
 const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-const FIT = { ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 };   // the freeware's fit
+// a synthetic fit: the Imperial City (161, 139.3) on the pixel (2069, 658), the picture's row 141 from Bay row 682
+const FIT = { ox: 1059.8125, oy: 2049.875, ppu: 19.375 };
+const FREEWARE_FIT = { ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 };   // the freeware's picture's own fit
 const rd = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 afterEach(() => { setTamrielTrace(null); setTamrielFit(null); dropGroundCache(); });
 
-/** The freeware's fit over a 320 x 200 picture of the Imperial Province's land, its water every row from `row` down -
- *  row 101 the canal's (2068-2070 by 671-681 under the city's span at (2069, 658)). */
-function lakeBelow(row = 101) {
+/** The synthetic fit over a 320 x 200 picture of the Imperial Province's land, its water every row from `row` down -
+ *  row 141 the canal's (2068-2070 by 671-681 under the city's span at (2069, 658)). */
+function lakeBelow(row = 141) {
   const w = 320, h = 200, land = new Uint8Array(w * h), province = new Uint8Array(w * h);
   for (let y = 0; y < row; y++) for (let x = 0; x < w; x++) { land[y * w + x] = 1; province[y * w + x] = IMPERIAL_ID; }
   setTamrielTrace({ w, h, land, province });
@@ -183,10 +185,10 @@ test('RUMARE-WATER the harbour: the Waterfront\'s own slice on the middle line -
   const fh = { rmbBlock: { fldHeader: { numBlockDataRecords: 0, buildingDataList: [] } } };
   const base = { name: 'Broadvale', regionIndex: 1, regionName: 'R', politic: 129, climate: {}, hasDungeon: false, mapTableData: { mapId: 9, locationType: LOCATION_TYPES.TownCity }, exterior: { exteriorData: { blockNames: ['X'], width: 1, height: 1 }, buildings: [] } };
   const loc = () => synthesizeCapitalLocation({ cap, k, s: capitalHarbourSlice(cap) }, { base, names, blockOf: () => fh, px: 2069, py: 668 });
-  lakeBelow(101);
+  lakeBelow(141);
   assert.equal(capitalCanalOpen(k), true);
   assert.deepEqual(loc().capital.flattenAt, { px: 2069, py: 658, sea: true });
-  lakeBelow(102);   // the water past the canal's reach: no canal
+  lakeBelow(142);   // the water past the canal's reach: no canal
   assert.equal(capitalCanalOpen(k), false);
   assert.equal(loc().capital.flattenAt.sea, undefined, 'its own ground');
 });
@@ -336,7 +338,7 @@ test('RUMARE-WATER (ARENA2): on the player\'s own files the Imperial City stands
   const { WATER_BYTE } = await import('../../src/world/roadsProducer.js');
   const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
   setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit(FIT);
+  setTamrielFit(FREEWARE_FIT);
   const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
   const rows = [];
   for (let r = 0; r < maps.regionCount; r++) { if (!maps.getRegion(r)) continue; for (let l = 0; l < maps.baseLocationCount(r); l++) { const loc = maps.getLocation(r, l); if (loc) rows.push(loc); } }

@@ -77,7 +77,7 @@ test('TESA2 the pixel a place stands on: the Bay pixel under its point where tha
 test('TESA2 the installed pixels: made once a trace and a fit, made again when either moves, none with no trace; the place on a pixel; the standing switch moves the version only when it changes (mutant: the fit key, the switch)', () => {
   setTamrielFit(FIT);
   assert.equal(arenaPixels(), null, 'PIN MOVED (TESA12): no trace, none - the places are the trace\'s own');
-  setTamrielTrace(rectTrace([[3, 110, 20, 210, 50]]));
+  setTamrielTrace(rectTrace([[3, 140, 40, 210, 100]]));   // Skyrim's land east of the Bay, Whiterun on it
   const a = arenaPixels();
   assert.ok(a.stood.length > 1);
   assert.equal(arenaPixels(), a, 'once');

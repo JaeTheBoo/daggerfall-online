@@ -45,23 +45,25 @@ test('TESA12 the cities: TAMRIEL1\'s own, a province\'s from slot 0 in TAMRIEL1\
   assert.deepEqual([SNAP_REACH, SNAP_INSET], [24, 0.1]);
   setTamrielFit(FIT);
   const trace = rectTrace([SKYRIM_LAND]);
-  const { places, lost } = makeTamrielPlaces(trace);
+  // Skyrim's land below a north coast at row 62: Solitude, Winterhold, Dawnstar and Raven Rock lie off it
+  const COAST = 62;
+  const { places, lost } = makeTamrielPlaces(rectTrace([[3, 110, COAST, 210, 112]]));
   const cities = places.filter((p) => p.kind === 'city-state');
   const lore = CITIES.filter((c) => c.province === 'Skyrim');
   assert.deepEqual(cities.map((p) => [p.name, p.id, p.provinceIndex]), lore.map((c, i) => [c.name, i, 2]), 'every one of Skyrim\'s, in order, Skyrim the lane\'s third');
   for (const p of cities) {
     const c = lore.find((q) => q.name === p.name);
-    if (c.at[1] >= 30) { assert.deepEqual([p.px, p.py, p.snapped], [c.at[0], c.at[1], 0], `${p.name} on its point`); continue; }
-    assert.ok(Math.abs(p.py - 30.1) < 1e-9 && Math.abs(p.px - c.at[0]) <= 0.1 + 1e-9, `${p.name} south onto the coast, SNAP_INSET inside its pixel`);
+    if (c.at[1] >= COAST) { assert.deepEqual([p.px, p.py, p.snapped], [c.at[0], c.at[1], 0], `${p.name} on its point`); continue; }
+    assert.ok(Math.abs(p.py - (COAST + 0.1)) < 1e-9 && Math.abs(p.px - c.at[0]) <= 0.1 + 1e-9, `${p.name} south onto the coast, SNAP_INSET inside its pixel`);
     assert.ok(Math.abs(p.snapped - Math.hypot(p.px - c.at[0], p.py - c.at[1])) < 1e-9);
   }
   assert.deepEqual(cities.filter((p) => p.port).map((p) => p.name), lore.filter((c) => c.port).map((c) => c.name));
-  assert.deepEqual(cities.filter((p) => p.port).map((p) => p.name), ['Solitude', 'Windhelm', 'Winterhold', 'Dawnstar'], 'the lore\'s ports of the Sea of Ghosts');
+  assert.deepEqual(cities.filter((p) => p.port).map((p) => p.name), ['Solitude', 'Windhelm', 'Winterhold', 'Dawnstar', 'Raven Rock'], 'the lore\'s ports of the Sea of Ghosts');
   assert.deepEqual(lost.map((p) => p.province).filter((k) => k === 'Skyrim'), []);
-  // the reach: Skyrim's land 30 below its points - the north coast's cities lost, the inland stand
-  const far = makeTamrielPlaces(rectTrace([[3, 110, 50, 210, 80]]));
-  assert.deepEqual(far.lost.filter((p) => p.province === 'Skyrim').map((p) => p.name), ['Solitude', 'Windhelm', 'Winterhold', 'Dawnstar'], 'past SNAP_REACH (24) from y 22 to 26');
-  assert.ok(far.places.some((p) => p.name === 'Morthal' && p.py === 50.1), 'y 36: 14 off, within it');
+  // the reach: Skyrim's land from row 86 - the north coast's cities lost, the inland stand
+  const far = makeTamrielPlaces(rectTrace([[3, 110, 86, 210, 112]]));
+  assert.deepEqual(far.lost.filter((p) => p.province === 'Skyrim').map((p) => p.name), ['Solitude', 'Winterhold', 'Dawnstar', 'Raven Rock'], 'past SNAP_REACH (24) from y 53 to 61');
+  assert.ok(far.places.some((p) => p.name === 'Morthal' && Math.abs(p.py - 86.1) < 1e-9), 'y 64.6: 21.4 off, within it');
   // the snap itself
   const own = provinceLand(trace, 'Skyrim');
   assert.deepEqual(snapToProvince(150, 40, own), { x: 150, y: 40, d: 0 });
@@ -183,7 +185,7 @@ test('TESA12 no Arena: no reader, no card, no store read - the boot empties the 
   assert.match(ds, /export async function clearRetiredArena\(\) \{\n\s+try \{ await clearAssets\(ARENA_STORE\); \} catch \{/);
   const w = hostText('src/scenes/world.js');
   assert.equal(w.match(/clearRetiredArena\(\);/g)?.length, 1, 'the boot asks it once');
-  assert.ok(w.indexOf('  clearRetiredArena();') < w.indexOf('preloadTamrielTrace({ fetchBytes, palette })'));
+  assert.ok(w.indexOf('  clearRetiredArena();') < w.indexOf('preloadLoreTrace('));
   for (const gone of ['registerArenaData', 'setArenaCityData', 'setArenaRoom', 'arenaBeyondNotice', 'ARENA_PLACES_TEXT', 'arenaReady']) assert.equal(w.includes(gone), false, gone);
   assert.match(w, /const arenaStands = tamrielLand && arenaPlacesOn\(\);\n\s+setArenaStanding\(arenaStands\);/);
   assert.match(w, /arenaWarm\(\);   \/\/ TESA1: the places onto the trace that just landed/);

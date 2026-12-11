@@ -33,10 +33,10 @@ const HAVE_ARENA2 = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL'].ever
 afterEach(() => { setTamrielTrace(null); setTamrielFit(null); });
 
 // Skyrim, the Bay's Daggerfall and the provinces beside Skyrim - each where its own theatre says; and the seas past the Bay
-const COAST = pix(168, 22), PINES = pix(180, 58);   // on the Frozen Coast and in the Pinewoods
-const MORROWIND = pix(240, 60), HIGH_ROCK = pix(80, 40), CYRODIIL = pix(180, 100);
+const COAST = pix(178, 13), PINES = pix(175, 86);   // on the north shore of the Sea of Ghosts' isles and in the Pinewoods
+const MORROWIND = pix(225, 95), HIGH_ROCK = pix(100, 70), CYRODIIL = pix(165, 125);
 const DAGGERFALL = [207, 213];
-const GHOSTS = pix(165, 14), FAR_SEA = pix(160, 2), WROTHGAR_SEA = pix(80, 18);
+const GHOSTS = pix(178, 6), FAR_SEA = pix(130, 20), WROTHGAR_SEA = pix(100, 50);
 const MIDNIGHT = 0, NIGHT_SKY = 405 * 360 * 1440 + 23 * 60;
 
 test('SKYRIM-AURORA THE DIALS: as the record gives them (mutants: any dial moved)', () => {
@@ -51,9 +51,9 @@ test('SKYRIM-AURORA THE DIALS: as the record gives them (mutants: any dial moved
 test('SKYRIM-AURORA THE PLACE: Skyrim alone, by its own rows on the land in use - 1 on its north coast, less to the south; none on the Bay, none in the provinces beside it (mutants: the theatre any province; the latitude unturned; the Bay let in; the pixel\'s centre dropped)', () => {
   assert.equal(THEATRE_KEYS[SKYRIM_THEATRE], 'Skyrim');
   assert.equal(theatreAt(...COAST), SKYRIM_THEATRE);
-  assert.deepEqual(skyrimRows(), [18.25, 77.75], 'the authored shape\'s first and last rows');
-  close(auroraLatitude(...COAST), 0.9369747899159664, 1e-12);
-  close(auroraLatitude(...PINES), 0.3319327731092437, 1e-12);
+  assert.deepEqual(skyrimRows(), [12.25, 97.75], 'the authored shape\'s first and last rows');
+  close(auroraLatitude(...COAST), 0.9915405801259886, 1e-12);
+  close(auroraLatitude(...PINES), 0.13736293760289014, 1e-12);
   for (const [name, p] of [['Morrowind', MORROWIND], ['High Rock', HIGH_ROCK], ['Cyrodiil', CYRODIIL], ['the Bay', DAGGERFALL]]) {
     assert.notEqual(theatreAt(...p), SKYRIM_THEATRE, name);
     assert.equal(auroraLatitude(...p), null, name);
@@ -66,7 +66,7 @@ test('SKYRIM-AURORA THE SEA: past the Bay a sea\'s sky is its nearest land\'s wi
   assert.equal(theatreAt(...GHOSTS), -1, 'the sea');
   assert.equal(skyTheatreAt(...GHOSTS), SKYRIM_THEATRE);
   assert.equal(auroraLatitude(...GHOSTS), 1);
-  assert.equal(skyTheatreAt(...FAR_SEA), -1, 'sixteen picture units off the coast');
+  assert.equal(skyTheatreAt(...FAR_SEA), -1, 'seventeen picture units off the isles');
   assert.equal(skyTheatreAt(...WROTHGAR_SEA), THEATRE_KEYS.indexOf('HighRock'));
   assert.equal(auroraLatitude(...WROTHGAR_SEA), null);
   assert.equal(skyTheatreAt(...DAGGERFALL), 0, 'the Bay\'s own answer, never a search');
@@ -77,10 +77,10 @@ test('SKYRIM-AURORA THE LAND IN USE: a trace\'s Skyrim gives its own rows, found
   for (let y = 40; y < 60; y++) for (let x = 100; x < 280; x++) { land[y * w + x] = 1; province[y * w + x] = x < 200 ? 3 : 4; }
   setTamrielTrace({ w, h, land, province });
   assert.deepEqual(skyrimRows(), [40.25, 59.75]);
-  assert.equal(auroraLatitude(...pix(150, 50)), 0.5);
+  close(auroraLatitude(...pix(150, 50)), 0.5, 0.002);   // the pixel's centre, within half a pixel's row of 50
   assert.equal(auroraLatitude(...pix(150, 35)), 1, 'the sea north of its coast');
   setTamrielTrace(null);
-  assert.deepEqual(skyrimRows(), [18.25, 77.75], 'the authored shape again');
+  assert.deepEqual(skyrimRows(), [12.25, 97.75], 'the authored shape again');
 });
 
 test('SKYRIM-AURORA with ARENA2: on the traced map the game runs, Solitude is the north coast and the Sea of Ghosts its sky (mutants: the authored rows kept)', { skip: !HAVE_ARENA2 && 'no ARENA2' }, async () => {

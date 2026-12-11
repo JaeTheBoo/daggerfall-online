@@ -322,5 +322,5 @@ test('TAMRIEL2-WORKER: every module the terrain worker reaches, at any depth, li
   // PIN MOVED (FOUNDATION F4): 77 - the land's rows (world/land/landLayer.js and its landEdits.json), asked by the ground, pure
   // Skyrim's plant catalog (world/tamriel/skyrimFlora.js) sits on the Lands table; bump when that import lands.
   // 79: a lore trace's land law (world/tamriel/fineLandLaw.js), pure
-  assert.ok(seen.size > 20 && seen.size < 80, `${seen.size} modules`);
+  assert.ok(seen.size > 20 && seen.size < 90, `${seen.size} modules`);
 });

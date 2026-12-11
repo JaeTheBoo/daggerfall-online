@@ -40,13 +40,21 @@ export const BORDER_LINES = Object.freeze([
   { between: ['Morrowind', 'BlackMarsh'], points: [[201, 143], [216, 143.6], [232, 144], [239, 146.4], [248, 149.5]] },
   { between: ['Imperial', 'BlackMarsh'], points: [[201, 143], [190, 150], [188, 162], [186, 178], [184.5, 181]] },
   { between: ['Imperial', 'Valenwood'], points: [[120, 150], [136, 147], [149, 148]] },
-  { between: ['Imperial', 'Elsweyr'], points: [[149, 148], [162, 147.6], [173, 149], [174, 162], [176, 178]] },
+  // east to the Niben below Lake Rumare, then down the river to the Topal Bay
+  {
+    between: ['Imperial', 'Elsweyr'],
+    points: [
+      [149, 148], [162, 147.6], [164.5, 147.6], [166, 151], [168, 153.5], [170, 155], [170.6, 158], [170, 161],
+      [169.8, 163], [169, 165], [168.4, 167], [169.5, 168.5], [170.2, 170.5], [170, 174],
+    ],
+  },
   { between: ['Valenwood', 'Elsweyr'], points: [[149, 148], [146.4, 162], [149, 176], [154, 188], [156, 195], [157.5, 201]] },
 ]);
 
 /**
  * Where each province's flood starts, in map squares: a city of the province, well inside it. An island whose province
- * the lore names, not its distance, has a seed of its own: Solstheim is Skyrim's in the Third Era.
+ * the lore names, not its distance, has a seed of its own: Solstheim is Skyrim's in the Third Era, and the Tenmar
+ * coast, cut off from the rest of Elsweyr by sea, is Elsweyr's.
  */
 export const PROVINCE_SEEDS = Object.freeze([
   { province: 'HighRock', at: [96, 67] },
@@ -59,6 +67,7 @@ export const PROVINCE_SEEDS = Object.freeze([
   { province: 'Morrowind', at: [221, 89] },
   { province: 'BlackMarsh', at: [209, 166] },
   { province: 'Elsweyr', at: [160.5, 173.5] },
+  { province: 'Elsweyr', at: [161, 193] },
   { province: 'Valenwood', at: [132, 170] },
   { province: 'Sumurset', at: [68, 191] },
   { province: 'Sumurset', at: [88, 180] },

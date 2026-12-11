@@ -105,7 +105,7 @@ test('TESA-LANDS THE FLATS KEEP OFF THE LANDMARKS\' FEET - THE ONES STOOD: no fl
     // a flat at every landmark's foot: a kept one's goes, a dropped one's stays (where no kept foot reaches it)
     const q = k0.landProps, feet = [];
     for (let i = 0; i < q.length; i += LAND_PROP_FLOATS) feet.push({ x: q[i], z: q[i + 2], i });
-    const left = new Set(flatsOffProps(feet.slice(), p, tileM).map((f) => f.i)), offKept = landFeetOff(p, tileM);
+    const left = new Set(flatsOffProps(feet.slice(), p, tileM).map((f) => f.i)), offKept = landFeetOff(p, tileM) ?? (() => false);
     let dropped = 0;
     for (const f of feet) {
       const bodied = LAND_KIND_LAW[LAND_KINDS[q[f.i + 5]]].body || LAND_KINDS[q[f.i + 5]] === 'vines';

@@ -175,9 +175,9 @@ test('TAMRIEL3 land: the distance field is the chamfer 3-4 over 3 - zero at sea,
 });
 
 test('TAMRIEL3 land: provinceKeyAt and coastDistanceAt answer the trace where one is set - the key by id, null at sea and off the grid, the distance bilinear - and the authored rings and edges else', () => {
-  assert.equal(provinceKeyAt(82, 38), provinceAt(82, 38)?.key, 'authored: the rings');
-  assert.equal(provinceKeyAt(82, 38), 'HighRock');
-  assert.equal(coastDistanceAt(82, 38), coastDistance(82, 38));
+  assert.equal(provinceKeyAt(104, 71), provinceAt(104, 71)?.key, 'authored: the rings');
+  assert.equal(provinceKeyAt(104, 71), 'HighRock');
+  assert.equal(coastDistanceAt(104, 71), coastDistance(104, 71));
   const { picture, picker } = fixture();
   setTamrielTrace(traceTamrielPicture(picker, picture, PAL));
   assert.equal(provinceKeyAt(90.4, 60.9), 'HighRock');
@@ -275,8 +275,8 @@ test('TAMRIEL3 ground: with a trace set the height law and the climate read the 
   // its Imperial remainder the Jerall's highlands (the seeds stood on the fixture's land)
   assert.equal(tamrielBiomeAt(-2, 100)?.key, 'highRockNorthpoint');
   assert.equal(tamrielClimateAt(-2, 100), CLIMATES.Woodlands, 'one of High Rock\'s zones');
-  assert.equal(tamrielBiomeAt(720, 1440)?.key, 'hammerfellCoast');
-  assert.equal(tamrielClimateAt(720, 1440), CLIMATES.Subtropical, 'the picture\'s Hammerfell is a zone of Hammerfell\'s');
+  assert.equal(tamrielBiomeAt(720, 1440)?.key, 'hammerfellAlikr');
+  assert.equal(tamrielClimateAt(720, 1440), CLIMATES.Desert, 'the picture\'s Hammerfell is a zone of Hammerfell\'s');
   assert.notEqual(provinceByKey('Hammerfell').climate, CLIMATES.Woodlands);
   assert.equal(tamrielClimateAt(Math.round((20 - 50) * 18), Math.round((100 - 40) * 18)), CLIMATES.Ocean, 'the fixture\'s sea');
   assert.equal(tamrielBiomeAt(Math.round((160 - 50) * 18), Math.round((60 - 40) * 18))?.key, 'cyrodiilJerall');

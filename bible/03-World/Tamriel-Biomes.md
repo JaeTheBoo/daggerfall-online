@@ -10,7 +10,7 @@ each province. What a zone looks like is `Tamriel-Lands.md`'s.
 - **Where a zone is** (`src/world/tamriel/tamrielBiomes.js`). The province is the land's (`provinceKeyBeyondBay`: the
   player's own trace once it lands, the authored rings before it or with `?tamrieltrace=off`). A zone's seeds are its
   lore's places: its cities (`src/world/tamriel/tamrielGeography.js` `CITIES`) and its regions' hearts, some as offsets
-  from a named summit (`heartsAnchor`). Seeds off the land snap to the nearest land within `SEED_SNAP` or are dropped,
+  from a named summit (`heartsAnchor`), all in map squares of the lore grid. Seeds off the land snap to the nearest land within `SEED_SNAP` or are dropped,
   and are stood again whenever the land moves (`standSeeds`). Within `CITY_GROUND` of a city a point is that city's
   zone. Borders wander, but a zone keeps to its province except near a border.
 - **Peaks.** A zone that names ranges takes every point they lift past `PEAKS_LIFT`; a province's `peaks: true` zone

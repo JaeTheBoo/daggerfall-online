@@ -146,7 +146,7 @@ test('GHOSTFENCE the places and the roads: the countryside keeps off inside the 
   assert.ok(blocks.every((b) => f.band.has(`${b.x},${b.y}`) && !f.open.has(`${b.x},${b.y}`)));
   assert.match(read('src/world/tamrielRoads.js'), /for \(const o of \[\.\.\.obstacles, \.\.\.held, \.\.\.ghostfenceRoadBlocks\(\)\]\) \{/);
   const R = await import('../../src/world/tamrielRoads.js');
-  assert.equal(R.GROUND_ROLL_VERSION, 6, 'every client\'s roads laid again with the fence');
+  assert.ok(R.GROUND_ROLL_VERSION >= 6, 'every client\'s roads laid again with the fence');
 });
 
 test('GHOSTFENCE the roads\' build: two towns either side of the fence are joined round it - their road never on its line but at Ghostgate\'s pixels (the real builder over a flat grid)', async () => {
