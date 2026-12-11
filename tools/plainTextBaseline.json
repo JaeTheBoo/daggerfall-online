@@ -1994,7 +1994,7 @@
   "src/systems/upkeep/upkeepTiers.js": 39,
   "src/systems/urlArchive.js": 11,
   "src/systems/useItem.js": 52,
-  "src/systems/vampirism.js": 106,
+  "src/systems/vampirism.js": 65,
   "src/systems/vanillaEnhanced/vanillaEnhanced.js": 9,
   "src/systems/vanillaEnhanced/vanillaEnhancedDecodeWorker.js": 3,
   "src/systems/vanillaEnhanced/vanillaEnhancedPack.js": 26,

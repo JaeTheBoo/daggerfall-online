@@ -1,9 +1,6 @@
-// VAMP-DAY (2026-09-26, Mac: "do vampires have a negative??? seems they have no negative aspect bug or feature???
-// instead of constant damage taken they should get reduced stats in day and get the bonus at night"; asked, "Day -20 /
-// night +20"): THE PORT'S DEPARTURE from VampirismEffect. The sun no longer burns a vampire; the curse's stat
-// advantages are the night's, and from 06:00 to 18:00 - in the sun, never indoors (FIELD BUGS 2026-10-01b) - the same stats are 20 down. A
-// day never zeroes a stat (a live 0 kills - killIfAnyLiveStatZero). The skills' +30, holy ground's burn, the feeding
-// and the rest it gates, and the travel rules stay DFU's.
+// The vampire's day: in the sun it burns as a Damage from Sunlight class does, and its stats stand 20 down. Out of
+// the sun they stand at DFU's +20. A day never zeroes a stat (a live 0 kills - killIfAnyLiveStatZero). The skills'
+// +30, holy ground's burn, the feeding and the rest it gates, and the travel rules stay DFU's.
 import '../modsOff.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +10,7 @@ import {
 } from '../../src/systems/vampirism.js';
 import { VAMPIRE_CLANS } from '../../src/systems/infection.js';
 import { liveStat, killIfAnyLiveStatZero, REFRESH_MODS_DELAY } from '../../src/systems/statMods.js';
-import { passiveSpecialsMagicRound, setPassiveSpecialsHost, SUN_DAMAGE_AMOUNT, HOLY_DAMAGE_AMOUNT } from '../../src/systems/passiveSpecials.js';
+import { passiveSpecialsMagicRound, setPassiveSpecialsHost, sunBurnAmount, SUN_DAMAGE_AMOUNT, HOLY_DAMAGE_AMOUNT } from '../../src/systems/passiveSpecials.js';
 import { SPECIAL_ABILITY_BITS } from '../../src/systems/specialAdvantages.js';
 import { MINUTES_PER_DAY } from '../../src/systems/gameDate.js';
 
@@ -69,31 +66,33 @@ test('VAMP-DAY: a day never kills - a stat of twenty or less stops at 1, and the
   assert.equal(liveStat(strong, 'strength'), 100);
 });
 
-test('VAMP-DAY: the sun burns a vampire no more - an old save\'s curse too - while a sun-cursed CAREER still burns and holy ground still burns the vampire', () => {
+test('VAMP-DAY: the sun burns a vampire as it burns a sun-cursed CAREER - half under a hood, never indoors - and holy ground burns the vampire', () => {
   const prev = setPassiveSpecialsHost({ isInside: () => false, inPrison: () => false, isHolyPlace: () => false });
   try {
     const noon = at(12);   // on the 4-round cadence
     assert.equal(noon % 4, 0);
     const v = vampire();
-    assert.equal(v.racialOverride.sunDamage, true, 'the flag stands, as an old save\'s does - the travel rules read it');
+    assert.equal(v.racialOverride.sunDamage, true);
     let hurt = 0;
     passiveSpecialsMagicRound(v, { nowMinutes: noon, sinks: { hurt: (n) => { hurt += n; } } });
-    assert.equal(hurt, 0, 'no burn at noon, outside');
+    assert.equal(hurt, sunBurnAmount(v), 'a burn at noon, outside');
+    assert.equal(hurt, SUN_DAMAGE_AMOUNT, 'never under DFU\'s 12');
     const career = mortal();
     career.career = { abilityFlagsAndSpellPointsBitfield: SPECIAL_ABILITY_BITS.sunDamage };
     let burnt = 0;
     passiveSpecialsMagicRound(career, { nowMinutes: noon, sinks: { hurt: (n) => { burnt += n; } } });
-    assert.equal(burnt, SUN_DAMAGE_AMOUNT, 'the chosen disadvantage is the player\'s own, and stays');
+    assert.equal(burnt, hurt, 'the curse and the career burn alike');
     setPassiveSpecialsHost({ isInside: () => true, isHolyPlace: () => true });
+    hurt = 0;
     passiveSpecialsMagicRound(v, { nowMinutes: noon, sinks: { hurt: (n) => { hurt += n; } } });
-    assert.equal(hurt, HOLY_DAMAGE_AMOUNT, 'a temple still burns a vampire');
+    assert.equal(hurt, HOLY_DAMAGE_AMOUNT, 'indoors the sun cannot reach, and a temple burns a vampire');
   } finally { setPassiveSpecialsHost(prev); }
 });
 
-test('VAMP-DAY: the sheet no longer lists damage from sunlight - holy places it does - and the travel and feeding rules stand', () => {
+test('VAMP-DAY: the sheet lists damage from sunlight and holy places, and the travel and feeding rules stand', () => {
   const v = vampire();
   const race = liveRaceTemplate(v);
-  assert.equal(race.specialAbilities & SPECIAL_ABILITY_BITS.sunDamage, 0, 'no sun on the sheet');
+  assert.equal(race.specialAbilities & SPECIAL_ABILITY_BITS.sunDamage, SPECIAL_ABILITY_BITS.sunDamage, 'the sun on the sheet');
   assert.equal(race.specialAbilities & SPECIAL_ABILITY_BITS.holyDamage, SPECIAL_ABILITY_BITS.holyDamage);
   assert.deepEqual(racialFastTravelBlock(v, at(12)), { text: SUNLIGHT_TRAVEL_TEXT, hint: VAMPIRE_HOOD_TEXT }, 'no fast travel by day - bare-headed (VAMP-HOOD)');
   assert.equal(racialFastTravelBlock(v, at(22)), null);

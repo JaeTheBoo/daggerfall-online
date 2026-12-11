@@ -42,6 +42,7 @@ import { regenShare } from './courtRules.js'; // WBX6 / EVENT-RULES: a made leve
 import { cloakState } from './survival/temperature.js'; // HOOD-CAREER: the ONE "is the hood up" - the felt temperature's, never a second list
 import { playerHarmedWithin } from './harmMark.js';
 import { RAPID_HEALING } from './rest/rest.js';
+import { syntheticTimeIncrease } from './effectBroker.js';
 
 // PassiveSpecialsEffect.cs:35-40: DFU's amounts are the least a burn or a heal is, and its rounds the cadence.
 export const SUN_DAMAGE_AMOUNT = 12;
@@ -182,13 +183,16 @@ export function passiveSpecialsMagicRound(entity, { nowMinutes = 0, clockMinutes
     if (held > 0) sinks?.heal?.(held);
   }
 
-  // DamageFromSunlight (:107-121): the career flag, every 4th round in
-  // sunlight. DFU's racial arm (the vampire's compound race) is gone -
-  // VAMP-DAY: the vampire's day is its -20 on the stats instead
-  // (vampirism.js vampireStatMod); its override still carries the flag
-  // for the travel rules, and a save's old curse burns no more.
-  // Half under a raised hood (sunBurnAmount).
-  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunDamage(career) && playerInSunlight(clockMinutes)) {
+  // DamageFromSunlight (:107-121): the career's flag or the vampire's curse, every 4th round in sunlight, half under
+  // a raised hood (sunBurnAmount). A departure from DFU: never in a synthetic window (a fast travel, its arrival,
+  // prison, the turn). Those rounds pass in no real time and read one sky, so a trip that arrived by day burned
+  // for every round of the road at once. The sun burns at its own rate once the player stands in it.
+  if (
+    nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 &&
+    (careerSunDamage(career) || override?.sunDamage) &&
+    !syntheticTimeIncrease() &&
+    playerInSunlight(clockMinutes)
+  ) {
     sinks?.hurt?.(sunBurnAmount(entity));
   }
 

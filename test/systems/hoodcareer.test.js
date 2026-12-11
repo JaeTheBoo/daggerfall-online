@@ -122,7 +122,7 @@ test('HOOD-CAREER: ONE hood law, and every career rung asks it - passiveSpecials
   const ps = read('src/systems/passiveSpecials.js');
   assert.match(ps, /^import \{ cloakState \} from '\.\/survival\/temperature\.js';/m, 'the felt temperature\'s hood, imported');
   assert.match(ps, /export function careerSunAverse\(entity\) \{\n\s*if \(!careerSunDamage\(entity\?\.career\)\) return false;\n\s*return !cloakState\(entity\.equip\?\.slots \?\? null\)\.hood;\n\}/);
-  assert.match(ps, /&& careerSunDamage\(career\) && playerInSunlight\(clockMinutes\)\) \{\n\s*sinks\?\.hurt\?\.\(sunBurnAmount\(entity\)\);/, 'the burn asks the hood for its size');
+  assert.match(ps, /\(careerSunDamage\(career\) \|\| override\?\.sunDamage\) &&\n\s*!syntheticTimeIncrease\(\) &&\n\s*playerInSunlight\(clockMinutes\)\n\s*\) \{\n\s*sinks\?\.hurt\?\.\(sunBurnAmount\(entity\)\);/, 'the burn asks the hood for its size');
   assert.match(ps, /return cloakState\(entity\?\.equip\?\.slots \?\? null\)\.hood \? Math\.floor\(n \* SUN_HOOD_SHARE\) : n;/, 'the hood halves it');
   const world = hostText('src/scenes/world.js');
   assert.doesNotMatch(world, /careerSunDamage/, 'no rung reads the bare bit');

@@ -61,5 +61,15 @@
     "tests": [
       "test/systems/classspecials_effects.test.js"
     ]
+  },
+  {
+    "name": "SUN-the-road-burns",
+    "file": "src/systems/passiveSpecials.js",
+    "old": "    !syntheticTimeIncrease() &&\n",
+    "new": "",
+    "tests": [
+      "test/systems/disc10_vampire.test.js",
+      "test/systems/passivespecials.test.js"
+    ]
   }
 ]

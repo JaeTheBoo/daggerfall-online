@@ -21,46 +21,14 @@
 // of lycanthropy's innocence test. DFU's own design: the vampire
 // feeds in combat, the werewolf must hunt the innocent.
 //
-// SUN AND HOLY DAMAGE went live in V2c: the entry's
-// sunDamage/holyDamage flags are the racial-override arm
-// passiveSpecials.js's burn reads (12 per 4th round, through the
-// IsPlayerInSunlight/IsPlayerInHolyPlace host seam registered by the
-// hosts).
+// THE SUN. The entry's sunDamage flag is the racial arm of passiveSpecials.js's burn: in sunlight a vampire burns
+// as a Damage from Sunlight class does, and its stats stand 20 down (vampireStatMod). Out of the sun - indoors,
+// underground or by night - they stand 20 up. The day's penalty stops at a live 1 (statMods.js liveStat), because a
+// live 0 kills. The holyDamage flag burns DFU's 12 on holy ground.
 //
-// VAMP-DAY (2026-09-26, Mac: "do vampires have a negative??? ...
-// instead of constant damage taken they should get reduced stats in
-// day and get the bonus at night"; asked, "Day -20 / night +20"): THE
-// PORT'S DEPARTURE. The sun no longer burns a vampire. The curse's
-// stat advantages are the NIGHT's; from 06:00 to 18:00, in the sun the
-// burn struck in - never under a roof or underground (FIELD BUGS
-// 2026-10-01b, vampireStatMod) - the same stats are 20 DOWN - held
-// where the stat is read so a day never zeroes one (statMods.js
-// liveStat: a live 0 kills). The skills' +30, holy ground's burn, the
-// feeding and the rest it gates, and the travel rules the sunDamage
-// flag still keys (no fast travel by day, arriving by night) stand
-// as DFU has them - for a bare head (VAMP-HOOD, below).
-//
-// VAMP-HOOD (2026-09-29, #suggestions, Starempire42: "adds the ability
-// to travel during the day if you a wearing a cloak or robe with a hood
-// up"; sent in by Mac): THE SECOND DEPARTURE.
-// The flag's travel rules ask racialSunAverse, never the flag: under
-// a raised hood - a cloak drawn hood up, or plain robes with theirs,
-// survival/temperature.js cloakState, the felt temperature's one hood
-// law - the sun does not reach the curse, so the map's door opens by
-// day and an arrival is not pushed to dusk. Online that is the whole
-// complaint: the shared clock's day is one real hour, and neither a
-// rest nor a trip moves that clock. The hood is the travel rules'
-// rules' and, since HOOD-SUN, the stats': the day's -20 is the
-// street's sun on the stats (indoors and underground there is none -
-// FIELD BUGS 2026-10-01b), and a raised hood keeps that sun off too.
-//
-// HOOD-SUN (2026-10-07, Mac: "The vampire cloak and hood doesn't work ingame for shielding against the sun"): THE HOOD SHIELDS THE STATS. VAMP-HOOD let a hood lift the
-// travel rules alone, so a hooded vampire in the street at noon still
-// stood 20 down - the sun's only bite since VAMP-DAY, and the one the
-// player could see. vampirismMagicRound asks racialSunAverse, the one
-// hood law: under a raised hood the street's sun does not reach the
-// curse - BAL6: and the vampire stands at 0 under it, the sun's -20
-// kept off but a roof's +20 not given (Balance-Arc.md section 12).
+// THE HOOD. racialSunAverse is the one hood law (survival/temperature.js cloakState). Under a raised hood the burn
+// halves, the stats stand at 0, the map's door opens by day and an arrival is not pushed to dusk. Online the shared
+// clock's day is one real hour and a trip does not move it, so without the hood a vampire could never travel by day.
 //
 // THE QUESTS went live in V2d (racialQuests.js): P0A01L00 on the
 // first 50% hit of the 38-day arm with hasStartedInitialVampireQuest
@@ -103,24 +71,10 @@ export const VAMPIRISM_CURSE_KEY = 'Vampirism-Curse';
  *  every stat but Intelligence, which only the Anthotis add - and
  *  +30 on six skills (no Swimming: the dead do not float better). */
 export const VAMPIRE_STAT_MOD = 20;
-/** VAMP-DAY: the curse's stat mod at a clock minute - DFU's +20 out of the sun, the same 20 DOWN in it (06:00-18:00,
- *  outside).
- *  FIELD BUGS 2026-10-01b (Mac: "Sunlight debuff applies in interior (Should be buffed in interiors) (Vampires)"): THE
- *  DAY'S -20 IS THE SUN'S, NEVER THE HOUR'S ALONE. It read isDayFromMinutes - "the hour, never the sky or a roof" - so
- *  at noon a vampire in a tavern, a guild hall or a crypt was 20 down where DFU gives him 20 up. The -20 took the
- *  burn's place, and the burn was DamageFromSunlight (PassiveSpecialsEffect.cs:149-172), which strikes only
- *  `if (GameManager.Instance.PlayerEnterExit.IsPlayerInSunlight)` (:168) - `IsDay && !IsPlayerInside &&
- *  !PlayerEntity.InPrison` (PlayerEnterExit.cs:371), IsPlayerInside raised by a building's EnableInteriorParent (:1086)
- *  and a dungeon's EnableDungeonParent (:1110). So the penalty asks that same flag through the seam every host
- *  registers (passiveSpecials.js playerInSunlight: worldModes for the street and its buildings, dungeonContext for a
- *  dungeon), and out of the sun - indoors, underground, in a cell, or by night - the vampire has what DFU gives him at
- *  every hour: ApplyVampireAdvantages' +20 (VampirismEffect.cs:349-359). No bonus past it.
- *  BAL6 (bible/05-Combat/Balance-Arc.md section 12; asked, "Hood only shields"): THE HOOD SHIELDS, IT DOES NOT MAKE IT
- *  NIGHT. HOOD-SUN gave a raised hood in the street by day the full +20 - the night's bonus at noon, so with a hood the
- *  curse stood +20 at every hour and everywhere (the measurement's x1.67-2.07 a mortal's damage a second, x0.80-0.89 of
- *  what it takes). Under a hood in the sun the vampire is neither burned nor blessed: 0. Out of the sun (indoors,
- *  underground, in a cell, by night) DFU's +20 stands, as Mac asked of the interiors. */
-export const vampireStatMod = (clockMinutes, sunAverse = true) => (playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD);   // HOOD-SUN: a raised hood (racialSunAverse false) keeps the sun off; BAL6: and gives no bonus in it
+/** The curse's stat mod at a clock minute. In sunlight (playerInSunlight: day, outside, not in prison) the stats stand
+ *  20 down, or at 0 under a raised hood (`sunAverse` false): the hood shields, it does not make it night. Out of the sun
+ *  (indoors, underground, in a cell or by night) they stand at DFU's +20 (ApplyVampireAdvantages). */
+export const vampireStatMod = (clockMinutes, sunAverse = true) => (playerInSunlight(clockMinutes) ? (sunAverse ? -VAMPIRE_STAT_MOD : 0) : VAMPIRE_STAT_MOD);
 export const VAMPIRE_SKILL_MOD = 30;
 export const VAMPIRE_STATS = Object.freeze(['strength', 'willpower', 'agility', 'endurance', 'personality', 'speed', 'luck']);
 export const VAMPIRE_SKILLS = Object.freeze([
@@ -426,7 +380,7 @@ export function liveRaceTemplate(entity) {
       ...base,
       name: overrideRaceName(vamp.raceNameOverride ?? 'Vampire'),
       immunityFlags: (base.immunityFlags ?? 0) | EFFECT_BITS.toParalysis | EFFECT_BITS.toDisease,
-      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.holyDamage,   // VAMP-DAY: the sun no longer burns, so the sheet no longer says it does
+      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.sunDamage | SPECIAL_ABILITY_BITS.holyDamage,
     });
   }
   return Object.freeze({

@@ -36,19 +36,19 @@
     ]
   },
   {
-    "name": "VAMPDAY-the-sun-still-burns",
+    "name": "VAMPDAY-the-sun-spares-the-curse",
     "file": "src/systems/passiveSpecials.js",
-    "old": "  if (nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 && careerSunDamage(career) && playerInSunlight(clockMinutes)) {",
-    "new": "  if (\n    nowMinutes % SUN_DAMAGE_PER_ROUNDS === 0 &&\n    (careerSunDamage(career) || override?.sunDamage) &&\n    playerInSunlight(clockMinutes)\n  ) {",
+    "old": "    (careerSunDamage(career) || override?.sunDamage) &&",
+    "new": "    careerSunDamage(career) &&",
     "tests": [
       "test/systems/vampday.test.js"
     ]
   },
   {
-    "name": "VAMPDAY-the-sheet-still-says-sun",
+    "name": "VAMPDAY-the-sheet-hides-the-sun",
     "file": "src/systems/vampirism.js",
-    "old": "      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.holyDamage,",
-    "new": "      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.sunDamage | SPECIAL_ABILITY_BITS.holyDamage,",
+    "old": "      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.sunDamage | SPECIAL_ABILITY_BITS.holyDamage,",
+    "new": "      specialAbilities: (base.specialAbilities ?? 0) | SPECIAL_ABILITY_BITS.holyDamage,",
     "tests": [
       "test/systems/vampday.test.js"
     ]

@@ -40,6 +40,7 @@ import {
   setWorldMinutes, worldMinutes, resetMagicRoundMarker, alignEntityClocks,
 } from '../../src/systems/worldTick.js';
 import { setPassiveSpecialsHost, SUN_DAMAGE_AMOUNT, SUN_DAMAGE_PER_ROUNDS, sunBurnAmount } from '../../src/systems/passiveSpecials.js';
+import { setSyntheticTimeIncrease, resetSyntheticTimeIncrease } from '../../src/systems/effectBroker.js';
 import { MINUTES_PER_DAY, isDayFromMinutes } from '../../src/systems/gameDate.js';
 import { SPECIAL_ABILITY_BITS } from '../../src/systems/specialAdvantages.js';   // VAMP-DAY: V1's burn is the career's now
 import { WEAPON_MATERIALS } from '../../src/characters/weapons.js';
@@ -157,27 +158,31 @@ test('DISC10-D H1: a SPELL is not a weapon strike - the damage door alone feeds 
 
 // ── V1: THE CATCH-UP ROUNDS READ TODAY'S SKY ──────────────────────────────────────────────────────────────────────
 
-test('DISC10-D V1: a two-day fast travel that ARRIVES AT NIGHT burns a sun-damaged career for nothing; one that arrives by day burns every 4th round - and (VAMP-DAY) a vampire burns in neither, its catch-up reading the arrival\'s hour for its +20 or -20', () => {
+test('DISC10-D V1: a two-day catch-up that ARRIVES AT NIGHT burns the sun-damaged for nothing; one that arrives by day burns every 4th round, a vampire as a career, its stats reading the arrival\'s hour; a fast travel\'s window burns neither', () => {
   const prevHost = setPassiveSpecialsHost({ isInside: () => false, inPrison: () => false });
   try {
     const day = Math.floor(START / MINUTES_PER_DAY) + 10;
     const t0 = at(day, 19);   // 19:00, a vampire's waking hour
     const t1 = at(day + 5, 1);
     assert.equal(isDayFromMinutes(t0 + 2 * MINUTES_PER_DAY), false, 'the arrival is night');
-    // the two windows through the real ticker: a travel raised whole to a night arrival, then 01:00 to a noon arrival
-    const run = (p) => {
+    // the two windows through the real ticker: a window raised whole to a night arrival, then 01:00 to a noon arrival;
+    // `travel` raises each as world.js raises a fast travel's, under the synthetic flag
+    const run = (p, travel = false) => {
       setWorldMinutes(t0); resetMagicRoundMarker(t0); p.lastGameMinutes = t0;
       const ticker = createPlayerTicker(p, {});
-      ticker.advance(2 * MINUTES_PER_DAY);   // the travel window, raised whole
+      if (travel) setSyntheticTimeIncrease(true);
+      ticker.advance(2 * MINUTES_PER_DAY);   // raised whole
       assert.equal(Math.floor(worldMinutes()), t0 + 2 * MINUTES_PER_DAY);
       const night = { hurt: 1e6 - p.health, mod: p.racialOverride?.statMods?.strength };
       setWorldMinutes(t1); resetMagicRoundMarker(t1); p.lastGameMinutes = t1;
+      if (travel) setSyntheticTimeIncrease(true);
       ticker.advance(at(day + 5, 12) - t1);
+      resetSyntheticTimeIncrease();
       return { night, noon: { hurt: 1e6 - p.health - night.hurt, mod: p.racialOverride?.statMods?.strength } };
     };
-    // the law V1 pinned, on the career's DamageFromSunlight (the vampire's own sun arm is gone - VAMP-DAY)
     // a small pool under a deep health, so eleven hours of burns at its share stay under it
-    const sunBody = mortal({ maxHealth: 1e4, career: { abilityFlagsAndSpellPointsBitfield: SPECIAL_ABILITY_BITS.sunDamage } });
+    const sunCareer = () => mortal({ maxHealth: 1e4, career: { abilityFlagsAndSpellPointsBitfield: SPECIAL_ABILITY_BITS.sunDamage } });
+    const sunBody = sunCareer();
     const sun = run(sunBody);
     const per = sunBurnAmount(sunBody);   // a share of the maximum health, never under DFU's 12
     assert.equal(sun.night.hurt, 0, 'no sun reaches one who arrives in the dark');
@@ -185,11 +190,16 @@ test('DISC10-D V1: a two-day fast travel that ARRIVES AT NIGHT burns a sun-damag
     const burns = Math.floor((at(day + 5, 12) - t1) / SUN_DAMAGE_PER_ROUNDS);   // under the 2880 cap
     assert.ok(per >= SUN_DAMAGE_AMOUNT);
     assert.ok(Math.abs(sun.noon.hurt - burns * per) <= per, `noon arrival: ${sun.noon.hurt} ~ ${burns * per}`);
-    // VAMP-DAY: the vampire - no burn either way, and its stats read the arrival's hour
-    const v = run(vampire(VAMPIRE_CLANS.Lyrezi, t0));
-    assert.deepEqual([v.night.hurt, v.noon.hurt], [0, 0], 'the sun burns a vampire no more');
+    // the vampire burns as the career does, and its stats read the arrival's hour
+    const vampireBody = () => Object.assign(vampire(VAMPIRE_CLANS.Lyrezi, t0), { maxHealth: 1e4 });
+    const v = run(vampireBody());
+    assert.equal(v.night.hurt, 0, 'no sun reaches a vampire who arrives in the dark');
+    assert.ok(Math.abs(v.noon.hurt - burns * per) <= per, `the vampire's noon arrival: ${v.noon.hurt} ~ ${burns * per}`);
     assert.deepEqual([v.night.mod, v.noon.mod], [20, -20], 'a night arrival wakes strong, a noon arrival weak');
-  } finally { setPassiveSpecialsHost(prevHost); }
+    // a fast travel's rounds pass in no real time: its window burns nothing, whatever sky it lands under
+    assert.deepEqual([run(sunCareer(), true).noon.hurt, run(vampireBody(), true).noon.hurt], [0, 0],
+      'a trip that lands at noon burns neither');
+  } finally { setPassiveSpecialsHost(prevHost); resetSyntheticTimeIncrease(); }
 });
 
 // ── V2 / V8: THE TURN, THROUGH THE TICKER'S DAYS ──────────────────────────────────────────────────────────────────

@@ -42,7 +42,9 @@ Each scales with the maximum health, a departure from DFU's flat points (`src/sy
   round out of a fight: once no harm has reached the player for `RAPID_HEALING_CALM_MS` (10 s), where its flag holds
   (Always anywhere, In Light in the sun, In Darkness out of it).
 - **Damage from Sunlight** burns 2% of the maximum every fourth round in the sun, at least 12. A raised hood halves
-  the burn; it still lifts the travel rules the pick keys (`careerSunAverse`).
+  the burn; it still lifts the travel rules the pick keys (`careerSunAverse`). A vampire's curse burns the same.
+  The rounds of a fast travel, its arrival, prison and the turn do not burn (`syntheticTimeIncrease`). They pass in
+  no real time, so they would land the whole road's burns at once. This is a departure from DFU.
 - **Damage from Holy Places** burns 2% of the maximum every fourth round in a temple or a Fighters Guild hall, at
   least 12. A vampire's curse keeps DFU's 12.
 - A made level holds each heal as it holds every regeneration (`regenShare`, `src/systems/courtRules.js`).
