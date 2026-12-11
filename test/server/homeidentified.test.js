@@ -1,13 +1,14 @@
 // Whether a piece is known, played through its character's home with `claims` on and every skill the server's. A
 // counter's paid identification is an act the real judge runs, and the home lays the flag with its answer. An
-// Identify cast lands on the game server, which counts one pass owed; the staged pieces go up as a deed, which spends
-// it, rolls each piece and tells the home; the home lays the flag on the ones the roll took and tells them as a
-// numbered change, and the page says the tally. An honest caster or customer keeps the flag through a checkpoint. A
-// flag the page sets itself, a deed with no cast and a second deed for one cast give nothing.
+// Identify cast lands on the game server, which holds its window's passes; each deed of staged pieces is one pass,
+// which rolls each piece and tells the home; the home lays the flag on the ones the roll took and tells them as a
+// numbered change, and the page says the tally. A pass after the first costs the window's price off the magicka
+// count, the seat's next cast ends them, and a quiet caster keeps them while the room forgets others. An honest caster
+// or customer keeps the flag through a checkpoint. A flag the page sets itself and a deed with no cast give nothing.
 import '../modsOff.js';
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { skip, room, caster, castOf, ARENA2 } from './spellRoom.mjs';
+import { skip, room, caster, castOf, ROT, ARENA2 } from './spellRoom.mjs';
 import { openSeatEvents } from '../../game-server/src/seatEvents.js';
 import { seatDeed } from '../../game-server/src/seatDeeds.js';
 import { readGsDeed, DEED_IDENTIFY_MOST } from '../../src/net/gsDeedLaw.js';
@@ -24,6 +25,9 @@ import { setServedCasts } from '../../src/systems/servedCasts.js';
 import { setSoulHome } from '../../src/systems/soulHome.js';
 import { registerPresenter } from '../../src/systems/notify.js';
 import { pageOver } from '../pageOverHome.mjs';
+import { identifyRefund } from '../../src/systems/spell/identifyRefund.js';
+import { readGsVit } from '../../src/net/gsWire.js';
+import { SPELL_MEMORY_MS, SPELL_OWED_MS } from '../../game-server/src/spells.js';
 
 const U = (/** @type {number} */ n) => n.toString(16).padStart(16, '0');
 /** A building of a Bay town, where the judge reads the shop's quality off the files (homeservices.test.js). */
@@ -43,14 +47,15 @@ const known = (c, n) => c.items().find((/** @type {any} */ it) => it.uid === U(n
 
 /**
  * A caster on a real character home holding pieces 1 to 3 unknown, its seat on the game server's room. `cast()` casts
- * Identify (at `chance`) on itself there; `stage(us)` sends the window's deed for pieces `us` as the page frames it.
- * Each answers the `idfy` events the seat was told since.
+ * Identify (at `chance`) on itself there, or `spell` at the room's foe; `stage(us)` sends the window's deed for
+ * pieces `us` as the page frames it. Each answers the `idfy` events the seat was told since. `later(ms)` moves the
+ * room's clock on.
  */
 async function casterOn(chance = 100) {
   const c = await realm.character({ items: [ring(1), ring(2), ring(3)] });
   const { foes, used: [f] } = await room([[1.5, 0, 0]]);
   const spell = identify(chance);
-  const seat = Object.assign(caster([0, 0, 0], [spell], 'seer1'), { ci: c.id, account: 'acct-seer', sheetFrom: 'record' });
+  const seat = Object.assign(caster([0, 0, 0], [spell, ROT], 'seer1'), { ci: c.id, account: 'acct-seer', sheetFrom: 'record' });
   /** @type {any[]} */
   const heard = [];
   openSeatEvents(seat, (/** @type {any} */ ev) => heard.push(ev));
@@ -61,16 +66,17 @@ async function casterOn(chance = 100) {
     fn();
     return heard.slice(from).filter((ev) => ev.k === 'idfy').map(({ k, u, y }) => ({ k, u, y }));
   };
-  const cast = () => since(() => {
+  const cast = (cast = spell) => since(() => {
     at += 10_000;
-    assert.deepEqual(foes.spells.cast(seat, castOf(seat, spell, f, ++n), at), { landed: 0 });
+    const out = foes.spells.cast(seat, castOf(seat, cast, f, ++n), at);
+    if (cast === spell) assert.deepEqual(out, { landed: 0 });
   });
   const stage = (/** @type {number[]} */ us) => since(() => {
     const d = readGsDeed({ k: 'id', u: us.map(U), c: ++n });
     assert.ok(d, 'the deed is one');
     seatDeed({ foes }, seat, /** @type {any} */ (d), at);
   });
-  return { c, cast, stage };
+  return { c, cast, stage, foes, seat, spell, f, later: (/** @type {number} */ ms) => (at += ms), now: () => at };
 }
 
 test('honest: a counter\'s paid identification is laid by the home with the judge\'s answer, and a checkpoint keeps it', { skip }, async () => {
@@ -84,7 +90,7 @@ test('honest: a counter\'s paid identification is laid by the home with the judg
   assert.equal(kept.items.find((/** @type {any} */ it) => it.uid === U(1)).isIdentified, true, 'kept through the checkpoint');
 });
 
-test('honest: an Identify cast on the game server owes one pass; the deed rolls each staged piece and the home lays the flag', { skip }, async () => {
+test('honest: an Identify cast on the game server holds its passes; a deed rolls each staged piece and the home lays the flag', { skip }, async () => {
   const { c, cast, stage } = await casterOn(100);
   assert.deepEqual(cast(), [], 'the cast alone identifies nothing');
   const evs = stage([1, 2]);
@@ -111,14 +117,58 @@ test('honest: at no chance the roll takes nothing, and the tally says none of tw
   assert.deepEqual(c.H.ws.all('served').filter((f) => f.w === 'idfy').map(({ s, n }) => ({ s, n })), [{ s: 0, n: 2 }]);
 });
 
-test('cheat: a deed with no cast identifies nothing, and two deeds for one cast make one pass', { skip }, async () => {
+test('honest: one cast holds its window\'s passes, as DFU\'s window does, until the seat casts again', { skip }, async () => {
   const { c, cast, stage } = await casterOn(100);
-  assert.deepEqual(stage([1]), [], 'no cast, no pass');
   cast();
   const first = stage([1]);
-  assert.deepEqual(stage([2]), [], 'the cast was spent');
-  await c.told(first);
-  assert.deepEqual([known(c, 1), known(c, 2)], [true, false]);
+  const second = stage([2]);
+  assert.deepEqual([first, second], [[{ k: 'idfy', u: [U(1)], y: [U(1)] }], [{ k: 'idfy', u: [U(2)], y: [U(2)] }]], 'a pass for each deed');
+  await c.told([...first, ...second]);
+  assert.deepEqual([known(c, 1), known(c, 2), known(c, 3)], [true, true, false]);
+  cast(ROT);
+  assert.deepEqual(stage([3]), [], 'the window was shut before the next cast');
+  cast();
+  assert.equal(stage([3]).length, 1, 'and a new Identify opens it again');
+});
+
+test('cheat: a deed with no cast identifies nothing', { skip }, async () => {
+  const { c, stage } = await casterOn(100);
+  assert.deepEqual(stage([1]), [], 'no cast, no pass');
+  assert.equal(known(c, 1), false);
+});
+
+test('a pass after the first costs the window\'s price off the magicka count, and one the count cannot pay identifies nothing', { skip }, async () => {
+  const { cast, stage, foes, seat, spell, now } = await casterOn(0);
+  const price = identifyRefund(spell, spell.effects[0], seat.sheet, { online: true });
+  foes.vitals.enforce = true;
+  foes.vitals.join(seat, { vt: true, signed: 1 }, 0);
+  foes.vitals.report(seat, readGsVit({ t: 'vit', n: 1, w: 0, h: 50, hm: 50, m: 300, mm: 300, f: 100, fm: 100 }), 0);
+  cast();
+  const m = () => foes.vitals.ledger(seat, now()).m;
+  const atCast = m().v;
+  assert.equal(stage([1]).length, 1);
+  assert.equal(m().v, atCast, 'the cast paid the first pass');
+  assert.equal(stage([2]).length, 1);
+  assert.equal(m().v, atCast - price, 'the second cost the window\'s price');
+  Object.assign(m(), { v: price - 1, credit: 0 });
+  assert.deepEqual(stage([3]), [], 'a count short of the price gets no pass');
+});
+
+test('a quiet caster keeps its passes while others\' casts make the room forget the quiet, for as long as a window lasts', { skip }, async () => {
+  const { cast, stage, foes, spell, f, later, now } = await casterOn(100);
+  cast();
+  let k = 0;
+  /** Another character casts in the room, so the room forgets the ones not heard of lately. */
+  const another = () => {
+    const other = Object.assign(caster([0, 0, 0], [spell], `seer${++k + 1}`), { account: `acct-other${k}` });
+    foes.spells.cast(other, castOf(other, spell, f, 1), now());
+  };
+  later(SPELL_MEMORY_MS + 1);
+  another();
+  assert.equal(stage([1]).length, 1, 'browsing past the room\'s memory');
+  later(SPELL_OWED_MS + 1);
+  another();
+  assert.deepEqual(stage([2]), [], 'past a window\'s life it is let go with the rest');
 });
 
 test('cheat: a flag the page sets itself is put back, and the page is told', { skip }, async () => {

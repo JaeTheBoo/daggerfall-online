@@ -8,22 +8,8 @@ import { setLocationTiles, locationRectReader, locationBasisOf, WORLD_MAP_TILE_D
 import { etherPlaceRects, etherRectAt } from '../../../src/world/etherWatersBake.js';
 import { veilhaven, islesNear } from '../../../src/world/ethericSea.js';
 import { registerPortBlock, registerPortBlockOf, getNewDFBlockName, _resetWorldDataReplacement } from '../../../src/formats/worldData/worldDataReplacement.js';
+import { townBlocksFile as blocksFile, townMapsFile as mapsFile, ISLE_TEMPLATES as TEMPLATES } from '../../townBlockFakes.mjs';
 
-const block = (name, house) => {
-  const auto = new Uint8Array(64 * 64);
-  for (let r = 0; r < 64; r++) for (let c = 0; c < 64; c++) if (house(r, c)) auto[r * 64 + c] = 5;
-  const groundTiles = Array.from({ length: 16 }, () => Array.from({ length: 16 }, () => ({ textureRecord: 2, tileBitfield: 2 })));
-  return { name, rmbBlock: { fldHeader: { groundData: { groundTiles }, autoMapData: auto }, misc3dObjectRecords: [], miscFlatObjectRecords: [] } };
-};
-const BLOCKS = [block('A.RMB', (r, c) => r > 18 && r < 46 && c > 10 && c < 30), block('B.RMB', (r, c) => (r - 32) * (r - 32) + (c - 40) * (c - 40) < 160)];
-const blocksFile = { checkName: (n) => n, getBlockIndex: (n) => BLOCKS.findIndex((b) => b.name === n), getBlock: (i) => BLOCKS[i] ?? null };
-const mapsFile = { getRmbBlockName: (loc, bx, by) => loc.exterior.exteriorData.blockNames[by * loc.exterior.exteriorData.width + bx] };
-const template = (mapId, names, w, h) => ({
-  name: `t${mapId}`, climate: 231, politic: 0,
-  mapTableData: { mapId, locationType: 6, longitude: 0, latitude: 0 },
-  exterior: { buildings: [], exteriorData: { width: w, height: h, blockNames: names, mapId, locationId: mapId } },
-});
-const TEMPLATES = { towns: [template(901, ['A.RMB', 'B.RMB'], 2, 1), template(902, ['B.RMB', 'A.RMB'], 2, 1)], havens: [template(903, ['A.RMB', 'B.RMB', 'B.RMB', 'A.RMB'], 2, 2)], ruins: [template(904, ['B.RMB'], 1, 1)] };
 const whole = (loc) => setLocationTiles(loc, mapsFile, blocksFile, new Uint8Array(WORLD_MAP_TILE_DIM * WORLD_MAP_TILE_DIM));
 
 test('the basis alone is the basis the whole read rides on its outline', () => {

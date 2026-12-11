@@ -909,6 +909,10 @@ uses its referees counted, and the pupil state it verified.
 | `kill { t, l, hm, tg }` | at once | a foe the seat is credited with: its kind and its level, `hm` 1 for a hunter's mark, and `tg` the gold its worn Tributes pay (Spoils) |
 | `death` | at once | the seat's count calls its death, or under `GS_RISE=refuse` calls a refused rise dead again, under `GS_VITALS=enforce` only (A death's toll) |
 | `raised` | at once | a dead count rises by a Resurrect the server heard, under `GS_VITALS=enforce` only |
+| `crime { c, w }` | at once | a crime the room saw the seat do, and `w` 1 when a watchman fell to it (`game-server/src/seatCrimes.js`) |
+| `soul { t, ok }` | at once | a foe the seat's trap held fell: its kind, and `ok` 1 when the roll took the soul |
+| `conj { x, r }` | when the seat's picker names a piece | a Create Item the server saw land: the row picked and the rounds it lasts |
+| `idfy { u, y }` | when the seat's Identify window takes a pass | the pieces staged and the ones the roll took |
 
 **One seat a character.** The main thread keeps one seat for each realm character, whatever room or worker holds it
 (`game-server/src/rooms.js` `CharacterSeats`). A hello for a character that holds a seat makes that seat leave at

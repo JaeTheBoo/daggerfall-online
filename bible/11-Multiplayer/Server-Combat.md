@@ -1327,7 +1327,9 @@ client lands nothing on the foe's puppet (`served`).
 **A seat's spell state.** Its cast bank, its judged reflection and the spells reflected off it are
 kept by its account and its record's character, as its shot clocks are, so a seat that joins again finds them. A
 room forgets a character not heard of for `SPELL_MEMORY_MS` once its judged reflection ended, and keeps at most
-`SPELL_MEMORY_MOST`.
+`SPELL_MEMORY_MOST`. A caster browsing an Identify window or a Create Item picker is quiet, so a character owed a pass
+or a piece is kept for `SPELL_OWED_MS` (10 minutes) after the cast or its last pass. **Departure.** DFU's window has
+no time limit.
 
 **A weapon's strike spells.** The server rolls a seat's melee blow with the record's piece its swing names, else its
 right-hand weapon (`weaponOf`, The hand's piece), and a shot with the record's bow (BOW-HELD). The formula's tail then runs the weapon's Strikes payload,
@@ -1371,12 +1373,16 @@ nothing. The home mints the piece as the picker mints it (`createTempItem`), at 
 of its own. It tells the piece as a numbered change that adds it, and the page lays it and says it. Where no game
 server runs the room, or the home holds no rules, the page mints the piece itself.
 
-**Identify.** A self cast of Identify that lands on the server owes its seat one pass, at the chance the cast froze
-(`RoomSpells.identifyTaken`). The trade window sends the staged pieces' ids as an `id` deed
-(`src/systems/identifyAsk.js` `identifyCast`), which spends the pass and rolls each piece on the room's dice. The seat's
-home hears an `idfy` event naming the pieces and the ones the roll took. It marks those known on the save it holds,
-tells them as a numbered change, and says the tally (`served`), which the page shows. A deed with nothing owed does
-nothing. Where no game server runs the room, or the home holds no rules, the page rolls the pass itself.
+**Identify.** A self cast of Identify that lands on the server holds its window's passes, at the chance the cast froze
+(`RoomSpells.identifyTaken`). Each click of the trade window sends the staged pieces' ids as an `id` deed
+(`src/systems/identifyAsk.js` `identifyCast`), and the server rolls each piece on the room's dice. The cast paid for
+the first pass, as in DFU's window. Each later pass costs the window's price (`identifyRefund`) off the seat's magicka
+count, and a count that cannot pay it gets no pass. The seat's next cast ends the passes, since the window is shut
+before it. A deed with no pass held does nothing.
+
+The seat's home hears an `idfy` event naming the pieces and the ones the roll took. It marks those known on the save
+it holds, tells them as a numbered change, and says the tally (`served`), which the page shows. Where no game server
+runs the room, or the home holds no rules, the page rolls the pass itself.
 
 **The client.** `src/scenes/gsMagicHost.js` is wired by `gsShadowHost.js`, so no host grows. While the server runs
 the room's foes, it opens `src/systems/servedCasts.js` to the cast engine (`src/scenes/hostMagic.js`):
@@ -2849,7 +2855,7 @@ The server's side of the same fight is each worker's feel line (`Hosting.md`, Th
 | A spell over time | `EntityEffectManager.cs` `DoMagicRound`, each classic minute | Kept, through `runMagicRoundsFor` on the server's clock and dice: a round's damage is its effect's caster's. **Departure.** A drained stat's kill is the blow of the seat whose drain last took. |
 | A pacify and a paralysis | The Calm effects end the foe's hostility; a paralysed entity cannot act | Kept, on the server's own brain. |
 | Reflection | `EntityEffectManager.cs` `TryReflection` rolls each effect at the target's chance and sends the spell back at its caster | Kept, rolled on the server. **Departure.** A player's spell a server foe reflects comes back in a `harm` frame, and the client lands it. A foe's spell is rolled at the best chance the server sees on the seat, and its `harm` carries the verdict, which the client's chain takes. The server lands one it reflected on the foe once, at the seat's word. It counts each other word. |
-| A seat's spell state | None: one player | Kept by account and character for `SPELL_MEMORY_MS` once its judged reflection ended, at most `SPELL_MEMORY_MOST` a room. |
+| A seat's spell state | None: one player | Kept by account and character for `SPELL_MEMORY_MS` once its judged reflection ended, and for `SPELL_OWED_MS` while it is owed an Identify's passes or a Create Item's piece, at most `SPELL_MEMORY_MOST` a room. |
 | A spell's `hit` | None | **Departure.** Refused: a spell lands from its `cast` alone. |
 | A weapon's strike spell | `CastWhenStrikes.cs`: a hit that deals damage casts the weapon's spell on its target, saves rolled, and the weapon loses 10 | Kept, on the server's foe, from the record's weapon: the piece a melee blow names, else the right hand's, and the named bow for a shot. **Departure.** A weapon the record does not hold casts nothing. |
 | An item's spell | `CastWhenUsed.cs`: a use casts the spell free and the item loses 10; a broken one casts nothing | Kept: the `cast` names the piece, and the server lands its spell free. One on its user lands on the client, and its heal or Shield is credited to the count. **Departure.** The record, or the room's grant since, must hold the piece with that spell. Its uses come off a meter from the piece's condition there that refuses nothing, and the piece does not wear. |

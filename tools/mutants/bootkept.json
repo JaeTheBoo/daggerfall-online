@@ -1,0 +1,146 @@
+[
+  {
+    "name": "BK-a-later-record-named-first",
+    "file": "src/formats/blocksFile.js",
+    "old": "        if (!indexByName.has(name)) indexByName.set(name, record);",
+    "new": "        indexByName.set(name, record);",
+    "tests": [
+      "test/formats/blockrecords.test.js"
+    ]
+  },
+  {
+    "name": "BK-names-kept-past-a-load",
+    "file": "src/formats/blocksFile.js",
+    "old": "    this._bsa = new BsaFile(bytes);\n    this._recordNames = null;",
+    "new": "    this._bsa = new BsaFile(bytes);",
+    "tests": [
+      "test/formats/blockrecords.test.js"
+    ]
+  },
+  {
+    "name": "BK-alternate-first-match",
+    "file": "src/formats/blocksFile.js",
+    "old": "if (test.startsWith(prefix) && test.endsWith(suffix)) found = test;",
+    "new": "if (test.startsWith(prefix) && test.endsWith(suffix)) found ||= test;",
+    "tests": [
+      "test/formats/blockrecords.test.js"
+    ]
+  },
+  {
+    "name": "LR-a-variant-kept",
+    "file": "src/world/terrain/locationRectsKept.js",
+    "old": "export function keptLocationRect(textOf, read) {\n  if (!kept || anyBlockVariant()) return read();",
+    "new": "export function keptLocationRect(textOf, read) {\n  if (!kept) return read();",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-a-pinned-town-kept",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "    if (own) return setLocationTiles(loc, mapsFile, blocksFile, scratch.fill(0));",
+    "new": "    if (false) return setLocationTiles(loc, mapsFile, blocksFile, scratch.fill(0));",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-a-capital-kept",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "  const grid = dfLocation?.exterior?.exteriorData;\n  if (!grid || dfLocation.capital) return null;",
+    "new": "  const grid = dfLocation?.exterior?.exteriorData;\n  if (!grid) return null;",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-text-without-names",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": ":${dfLocation.outline?.walled ? 1 : 0}:${names.join(',')}`;",
+    "new": ":${dfLocation.outline?.walled ? 1 : 0}:`;",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-text-without-walled",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": ":${dfLocation.outline?.walled ? 1 : 0}:${names.join(',')}`;",
+    "new": ":0:${names.join(',')}`;",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-text-without-map-id",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "@${origin.x},${origin.y}:${type}:${mapId}:",
+    "new": "@${origin.x},${origin.y}:${type}:0:",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-text-without-type",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "@${origin.x},${origin.y}:${type}:${mapId}:",
+    "new": "@${origin.x},${origin.y}:0:${mapId}:",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-text-without-origin",
+    "file": "src/world/terrain/terrainTiles.js",
+    "old": "`${grid.width}x${grid.height}@${origin.x},${origin.y}:",
+    "new": "`${grid.width}x${grid.height}@0,0:",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-isles-kept-under-a-pin",
+    "file": "src/world/terrain/locationRectsKept.js",
+    "old": " || every.some((template) => rectOf.readsOwn(template)))",
+    "new": ")",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-isles-never-asked-again",
+    "file": "src/world/terrain/locationRectsKept.js",
+    "old": "  if (kept.isles?.stamp === stamp) return kept.isles.answer;",
+    "new": "  if (kept.isles) return kept.isles.answer;",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-key-without-blocks",
+    "file": "src/world/terrain/locationRectsKept.js",
+    "old": "firstVisitPin('locationRects')}:${stamp}:${textStamp(serving)}`",
+    "new": "firstVisitPin('locationRects')}:x:${textStamp(serving)}`",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-key-without-serving",
+    "file": "src/world/terrain/locationRectsKept.js",
+    "old": "firstVisitPin('locationRects')}:${stamp}:${textStamp(serving)}`",
+    "new": "firstVisitPin('locationRects')}:${stamp}:x`",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  },
+  {
+    "name": "LR-unpacked-shifted",
+    "file": "src/world/terrain/locationRectsKept.js",
+    "old": "      outline.x0 + (outline.y0 + row) * WORLD_MAP_TILE_DIM,",
+    "new": "      outline.x0 + 1 + (outline.y0 + row) * WORLD_MAP_TILE_DIM,",
+    "tests": [
+      "test/world/terrain/locationrectskept.test.js"
+    ]
+  }
+]

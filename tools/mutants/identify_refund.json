@@ -2,8 +2,8 @@
   {
     "name": "IR-the-refund-ignores-the-cost-modifiers",
     "file": "src/systems/spell/identifyRefund.js",
-    "old": "  const { sp } = calculateCastCost(identifyAlone, casterEntity);",
-    "new": "  const { sp } = calculateCastCost(identifyAlone, casterEntity, { portMods: false });",
+    "old": "  const { sp } = calculateCastCost(identifyAlone, casterEntity, opts);",
+    "new": "  const { sp } = calculateCastCost(identifyAlone, casterEntity, { ...opts, portMods: false });",
     "tests": [
       "test/systems/identify.test.js"
     ]
