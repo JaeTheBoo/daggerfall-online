@@ -277,11 +277,11 @@
   },
   {
     "name": "DG-tamriel-fit-unscaled",
-    "file": "game-server/src/serverTamriel.js",
-    "old": "setTamrielFit({ ox: fit.ox * fit.ppu, oy: fit.oy * fit.ppu, ppu: fit.ppu });",
-    "new": "setTamrielFit({ ox: fit.ox, oy: fit.oy, ppu: fit.ppu });",
+    "file": "src/world/tamriel/loreTrace.js",
+    "old": "  return { ox: lore.bayOrigin.x * ppu, oy: lore.bayOrigin.y * ppu, ppu };",
+    "new": "  return { ox: lore.bayOrigin.x, oy: lore.bayOrigin.y, ppu };",
     "tests": [
-      "test/server/gameserver_madedungeons.test.js"
+      "test/world/loretrace.test.js"
     ]
   },
   {

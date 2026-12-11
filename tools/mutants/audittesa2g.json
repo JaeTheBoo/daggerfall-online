@@ -137,8 +137,8 @@
   {
     "name": "AUDITTESA2G-G4-the-ease-from-the-centres",
     "file": "src/world/tamriel/tamrielGround.js",
-    "old": "Math.max(0, /** @type {number} */ (coastDepthAt(px, py))) / RELIEF_COAST_REACH",
-    "new": "Math.max(0, /** @type {number} */ (coastDepthAt(px, py)) + 0.5) / RELIEF_COAST_REACH",
+    "old": "Math.max(0, /** @type {number} */ (coastDepthAt(px, py))) / reliefCoastReach()",
+    "new": "Math.max(0, /** @type {number} */ (coastDepthAt(px, py)) + 0.5) / reliefCoastReach()",
     "tests": [
       "test/world/tamrielrelief.test.js"
     ]
@@ -248,7 +248,7 @@
   {
     "name": "AUDITTESA2G-G7-the-summit-any-province-s",
     "file": "src/world/tamriel/tamrielRelief.js",
-    "old": " || provinceKeyAt(px, py) !== province) continue;",
+    "old": " || cellProvince(t, y * w + x, px, py) !== province) continue;",
     "new": ") continue;",
     "tests": [
       "test/world/tamrielrelief.test.js"

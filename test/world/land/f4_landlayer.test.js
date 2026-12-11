@@ -189,7 +189,8 @@ test('F4 with ARENA2, on the Bay: a land row\'s 5 x 5 is the file\'s own law for
   } finally { setLandLayer(); }
   assert.equal(filedHeight(x, y, 10), 10, 'no row: the reader\'s own');
   const src = (p) => readFileSync(new URL(`../../../${p}`, import.meta.url), 'utf8');
-  assert.ok(src('src/scenes/world.js').includes('keptBayFit({ bayLand: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedHeight(x, y, woods.getHeightMapValue(x, y))), trace })'));
+  assert.ok(src('src/scenes/world.js').includes('const filedWoods = (x, y) => filedHeight(x, y, woods.getHeightMapValue(x, y));'));
+  assert.ok(src('src/scenes/world.js').includes('landAt: (x, y) => !isWaterPixel(filedClimate(x, y, maps.getClimateIndex(x, y)), filedWoods(x, y)), heightAt: filedWoods,'));
   assert.ok(src('src/scenes/world.js').includes('countryCounts(_countryTemplates, (x, y) => filedClimate(x, y, maps.getClimateIndex(x, y)))'));
   assert.ok(src('src/scenes/world.js').includes('countryCounts(_lairTemplates, (x, y) => filedClimate(x, y, maps.getClimateIndex(x, y)))'));
   assert.ok(src('src/scenes/tamrielPlacesHost.js').includes('bayLand((x, y) => filedClimate(x, y, maps.getClimateIndex(x, y)), (x, y, c) => isWaterPixel(c, filedHeight(x, y, host.woods.getHeightMapValue(x, y))))'));
