@@ -5,8 +5,7 @@
 // pinned again on the player's own trace - the land the game runs on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import {
   BIOMES, BIOME_BY_KEY, PEAKS_LIFT, BIOME_WANDER, SEED_SNAP, CITY_GROUND, BIOMES_VERSION, BIOME_CACHE_MAX, biomeAtPicture, wanderPoint,
   tamrielBiomeAt, biomeCacheSize, dropBiomeCache, biomeStamp, standSeeds,
@@ -22,6 +21,7 @@ import { createJungleHost } from '../../src/scenes/jungleHost.js';
 import { inputsPrint } from '../../src/world/tamrielRoads.js';
 import { setAirGround, pixelAir } from '../../src/systems/weather/airTemperature.js';
 import { TERRAIN_SIZE as PIXEL_M } from '../../src/world/terrain/terrainSampler.js';
+import { installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const city = (name) => CITIES.find((c) => c.name === name).at;
@@ -130,7 +130,7 @@ test('TESA-BIOME: a city\'s own ground - within CITY_GROUND of its stood seed a 
       for (const [dx, dy] of [[0, 0], [1.4, 0], [0, -1.4], [-1, 1]]) assert.equal(biomeAtPicture(prov, sx + dx, sy + dy), b, `${b.key} at ${dx},${dy}`);
     }
   }
-  // a heart stood on another zone's city gives way (Gilane's coast on the freeware trace): none stands within CITY_GROUND
+  // a heart stood on another zone's city gives way: none stands within CITY_GROUND
   for (const list of seeds.values()) {
     const cities = list.filter((s) => s[3]);
     for (const s of list) if (!s[3]) assert.ok(!cities.some((c) => c[0] !== s[0] && Math.hypot(c[1] - s[1], c[2] - s[2]) < CITY_GROUND), `${s[0].key}'s heart`);
@@ -344,17 +344,10 @@ function areas(stride) {
   return out;
 }
 
-// ── AUDIT TESA-BIOME Z1/Z2: THE LAND THE GAME RUNS ON - the player's own trace off the freeware data at its fit ─────────
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'MAP.PAL', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('TESA-BIOME with ARENA2: on the player\'s own trace every zone holds land and every city\'s stood place is in its own zone - the Tenmar, the Frozen Coast and Gilane among them', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
+// ── THE LAND THE GAME RUNS ON: the lore land at its own fit ─────────────────────────────────────────────────────────────
+test('TESA-BIOME with ARENA2: on the lore land every zone holds land and every city\'s stood place is in its own zone - the Tenmar, the Frozen Coast and Gilane among them', { skip: NO_ARENA2 }, async () => {
   const { arenaPixels, setArenaStanding } = await import('../../src/world/arenaPlaces.js');
-  const fetchBytes = async (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const pal = new DFPalette(); pal.load(await fetchBytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes, palette: pal }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (test/ui/tamriel4.test.js)
+  await installLoreWorld();
   setArenaStanding(true);
   try {
     const area = areas(3);

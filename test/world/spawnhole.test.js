@@ -5,8 +5,7 @@
 // ground and no collider. The party walk's far spawn (scenes/world.js tvLocationAt, through spawnAt) threw the same way.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { arena2Bytes, installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 
 import { CLIMATES } from '../../src/formats/mapsTables.js';
 import { createSpawnGroundPlace } from '../../src/world/spawnGroundPlace.js';
@@ -62,24 +61,16 @@ test('SPAWN-HOLE: past the Bay the ground\'s place never throws - a pixel the ro
   assert.deepEqual(stood, bay.map(([x, y]) => spawnedMapId(WORLD_SALT, x, y)), 'on the Bay each rolled pixel\'s ground is its spawn, under its own id, as before');
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK', 'WOODS.WLD', 'TMAP00I0.IMG', 'ART_PAL.COL'].every((f) => existsSync(join(ARENA2, f)));
-test('SPAWN-HOLE with ARENA2: the audit\'s box of Skyrim over the player\'s own maps, trace and woods - 800 pixels asked, 39 threw; now none, and those 39 stand their spawns (SPAWN-WORLD) - and the Bay\'s box the same answers', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
+test('SPAWN-HOLE with ARENA2: a box of Skyrim over the player\'s own maps and woods on the lore land - 800 pixels asked, none throws, and its spawns stand (SPAWN-WORLD) - and the Bay\'s box the same answers', { skip: NO_ARENA2 }, async () => {
+  const bytes = arena2Bytes;
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
   const { groundMaps, groundWoods } = await import('../../src/world/tamriel/tamrielGround.js');
   const { createSpawnGround, spawnTemplates } = await import('../../src/world/spawnedDungeons.js');
   const { REGION_NAMES } = await import('../../src/formats/mapsTables.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  const { maps } = await installLoreWorld();
   try {
-    const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     groundMaps(maps);
     const raw = new WoodsFile(); raw.load(bytes('WOODS.WLD'));
     const woods = groundWoods(raw);
@@ -96,7 +87,8 @@ test('SPAWN-HOLE with ARENA2: the audit\'s box of Skyrim over the player\'s own 
       for (let y = y0; y < y0 + 20; y++) for (let x = x0; x < x0 + 40; x++) { try { if (law.groundLocationAt(x, y, null)) stood += 1; } catch { threw += 1; } }
       return { threw, stood };
     };
-    assert.deepEqual(ask(2200, -380), { threw: 0, stood: 39 }, 'Skyrim: no pixel throws, so every one builds - and the 39 the audit counted shape their spawns\' ground (PIN MOVED, SPAWN-WORLD: none stood under SPAWN-HOLE\'s guard)');
+    // the box about Whiterun, every pixel Skyrim's land: some 29% of it stands a spawn, the Bay's own density
+    assert.deepEqual(ask(1583, -5), { threw: 0, stood: 238 }, 'Skyrim: no pixel throws, so every one builds - and its spawns shape their ground');
     const bay = ask(600, 130);
     assert.equal(bay.threw, 0, 'the Bay: none throws');
     assert.equal(bay.stood, 14, 'and its box stands the 14 spawns the audit counted');

@@ -4,7 +4,7 @@
 // walkway clear to every platform (C4), the city's laws worked once (C5), Helstrom's gates on its hummocks (C6), every
 // slice's arrivals (C7), the capitals' port blocks built from `make` (C8), the pixel's side law (C9), the gates' lanes
 // (C10), an unused base of block indices (C13), a quad on one plane (C14), the measures in BLOCK_M (C15), and (lane R's
-// R2) a gate the roads can reach. The real data's pins (ARENA2_PATH) build every capital on the freeware's ground.
+// R2) a gate the roads can reach. The real data's pins (ARENA2_PATH) build every capital on the lore land's ground.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -37,6 +37,8 @@ import { SCALED_OCEAN_ELEVATION, MAX_TERRAIN_HEIGHT } from '../../src/world/terr
 import { syntheticWoodsBytes } from '../landformWorld.mjs';
 import { CAPITAL_LAND, CAPITAL_SEA, CAPITAL_FREEBOARD } from '../../src/world/terrain/capitalSea.js';
 import { CAPITAL_RELIEFS } from '../../src/world/terrain/capitalRelief.js';
+
+import { ARENA2, HAVE_ARENA2, arena2Bytes, loreWorld } from '../loreWorld.mjs';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), 'utf8');
@@ -408,34 +410,27 @@ test('AUDIT TESA II (lane R\'s R2): a capital\'s gate is the first pixel out fro
   assert.equal(said.filter((m) => m.includes('Mournhold') && m.includes('no gate the roads can reach')).length, 1);
 });
 
-// ── WITH ARENA2: EVERY CAPITAL ON THE FREEWARE'S GROUND ─────────
+// ── WITH ARENA2: EVERY CAPITAL ON THE LORE LAND'S GROUND ────────
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK', 'BLOCKS.BSA'].every((f) => existsSync(join(ARENA2, f)));
+const HAVE = HAVE_ARENA2 && existsSync(join(ARENA2, 'BLOCKS.BSA'));
 let _world = null;
 async function world() {
   if (_world) return _world;
-  const bytes = (n) => new Uint8Array(readFileSync(join(ARENA2, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { BlocksFile } = await import('../../src/formats/blocksFile.js');
   const { groundWoods, groundMaps } = await import('../../src/world/tamriel/tamrielGround.js');
   const wd = await import('../../src/formats/worldData/worldDataReplacement.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal });
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+  const { trace, fit, maps } = await loreWorld();
   const rows = [];
   for (let r = 0; r < maps.regionCount; r++) { if (!maps.getRegion(r)) continue; for (let l = 0; l < maps.baseLocationCount(r); l++) { const loc = maps.getLocation(r, l); if (loc) rows.push(loc); } }
-  const blocks = new BlocksFile(); assert.ok(blocks.load(bytes('BLOCKS.BSA')));
-  const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
+  const blocks = new BlocksFile(); assert.ok(blocks.load(arena2Bytes('BLOCKS.BSA')));
+  const woods = new WoodsFile(); woods.load(arena2Bytes('WOODS.WLD'));
   groundMaps(maps);
   wd.installWorldDataReplacement(); wd.bindWorldDataBlocks(blocks);
   installCapitals({ addTextures: () => 0 });
-  _world = { trace, maps, rows, blocks, ground: groundWoods(woods) };
+  _world = { trace, fit, maps, rows, blocks, ground: groundWoods(woods) };
   return _world;
 }
-const onTrace = async () => { const w = await world(); setTamrielTrace(w.trace); setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 }); return w; };
+const onTrace = async () => { const w = await world(); setTamrielTrace(w.trace); setTamrielFit(w.fit); return w; };
 
 test('AUDIT TESA II C1/C2 with ARENA2: every capital meets the land round it level - its seams to its neighbours and between its own slices 0.00 m on the drawn samples, DFU\'s cities\' tolerance; its rect Daggerfall\'s 11..116 on its outer sides; a shore capital at the sea\'s floor (PIN MOVED, RUMARE-WATER: its land a freeboard over it, the Imperial City\'s too), the sea along its water\'s sides', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
   const { rows, blocks, maps, ground } = await onTrace();

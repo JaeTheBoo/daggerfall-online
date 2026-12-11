@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { installLoreWorld } from '../loreWorld.mjs';
 import { installImmersiveTravelGates, carriageRecordsOf, hasCarriageGate, IT_GATE_FRAMES } from '../../src/world/immersiveTravelGates.js';
 import { capitalCarriages, capitalGatePoints, capitalGateThings, carriageRecordsIn, isCarriageTown, capitalCarriageSlices, SIDE_GATES, CARRIAGE_LEVEL, CARRIAGE_MOST } from '../../src/world/capitalCarriages.js';
 import { townWallBlockName, GATE_ROAD_CLEAR, townGateOutside } from '../../src/world/townWalls.js';
@@ -233,11 +234,6 @@ test('CAPITAL-CARRIAGES with ARENA2: the gate frames are Daggerfall\'s (each gat
 test('AUDIT CAPITAL-CARRIAGES with ARENA2: every capital\'s gate things on the ground the terrain kernel draws - the Imperial City\'s at Talos Bridge\'s landing on its apron, the deck\'s end on it, Solitude\'s on its stand - each at its height, a model level under its reach (mutants: the far shore read flat; the apron unread; the relief\'s own law for the drawn ground)', { skip: skipReal, timeout: 600_000 }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
   const bytes = (f) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), f)));
-  const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
-  const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { BlocksFile } = await import('../../src/formats/blocksFile.js');
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
   const { groundMaps, groundWoods } = await import('../../src/world/tamriel/tamrielGround.js');
@@ -247,10 +243,7 @@ test('AUDIT CAPITAL-CARRIAGES with ARENA2: every capital\'s gate things on the g
   const { setLocationTiles } = await import('../../src/world/terrain/terrainTiles.js');
   const { generatePixelTerrain } = await import('../../src/world/terrain/terrainGen.js');
   const { groundOffPlane } = await import('../../src/world/terrain/terrainSurface.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
+  const { maps } = await installLoreWorld();
   const rows = [];
   for (let r = 0; r < maps.regionCount; r++) { if (!maps.getRegion(r)) continue; for (let l = 0; l < maps.baseLocationCount(r); l++) { const loc = maps.getLocation(r, l); if (loc) rows.push(loc); } }
   const blocks = new BlocksFile(); blocks.load(bytes('BLOCKS.BSA'));

@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { ARENA2, HAVE_ARENA2, arena2Bytes, installLoreWorld } from '../loreWorld.mjs';
 import * as R from '../../src/world/solitudeRelief.js';
 import {
   CAPITALS, SOLITUDE, SOLITUDE_PLAN, BLOCK_M, capitalBlockLift, capitalPortBlocks, capitalBlockNames, capitalLakeName, synthesizeCapitalLocation,
@@ -507,16 +508,12 @@ test('SOLITUDE-RELIEF the Witches\' Festival dresses each block\'s street at its
   assert.ok(b.flats.some((f) => f.c[1] === 9) && b.flats.some((f) => f.c[1] === 3), 'both tiers dressed');
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'BLOCKS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(ARENA2, f)));
-test('SOLITUDE-RELIEF (ARENA2): on the player\'s own files Solitude stands on its rock - its pixel\'s streets on their tiers, its quay at the water, the Karth and the sea the sea\'s own height (sailed, carved), its edge the country\'s, its blocks on their tiers', { skip: HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)' }, async () => {
+const HAVE = HAVE_ARENA2 && existsSync(join(ARENA2, 'BLOCKS.BSA'));
+test('SOLITUDE-RELIEF (ARENA2): on the player\'s own files and the lore land Solitude stands on its rock - its pixel\'s streets on their tiers, its quay at the water, the Karth and the sea the sea\'s own height (sailed, carved), its edge the country\'s, its blocks on their tiers', { skip: HAVE ? false : 'ARENA2_PATH not set (sh tools/fetch-data.sh)' }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
-  const bytes = (f) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), f)));
+  const bytes = arena2Bytes;
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
   const { BlocksFile } = await import('../../src/formats/blocksFile.js');
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
   const { groundMaps, groundWoods } = await import('../../src/world/tamriel/tamrielGround.js');
@@ -528,11 +525,8 @@ test('SOLITUDE-RELIEF (ARENA2): on the player\'s own files Solitude stands on it
   const { generatePixelTerrain } = await import('../../src/world/terrain/terrainGen.js');
   const { terrainSampleHeightAt } = await import('../../src/world/terrain/terrainSurface.js');
   const { layoutLocation } = await import('../../src/world/locationLayout.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal, indexedDBRef: null }));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });
+  const { maps } = await installLoreWorld();
   try {
-    const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
     const rows = [];
     for (let r = 0; r < maps.regionCount; r++) { if (!maps.getRegion(r)) continue; for (let l = 0; l < maps.baseLocationCount(r); l++) { const loc = maps.getLocation(r, l); if (loc) rows.push(loc); } }
     const blocks = new BlocksFile(); assert.ok(blocks.load(bytes('BLOCKS.BSA')));
@@ -571,7 +565,7 @@ test('SOLITUDE-RELIEF (ARENA2): on the player\'s own files Solitude stands on it
     }
     assert.ok(water > 1000 && wrong === 0, `${water} water tiles, ${wrong} on land`);
     assert.ok(ponds > 0, 'Daggerfall\'s blocks\' own water, on their tiers');
-    // the terraces' works in Daggerfall's blocks on the freeware: each stair, its landing and its walls, and the street
+    // the terraces' works in Daggerfall's blocks: each stair, its landing and its walls, and the street
     // before its foot, on cells its lower block's automap holds nothing on; its head onto an upper block's edge clear too
     const T = R.SOLITUDE_TERRACES, z1 = T.line.z + 0.4, [AX, AR] = sol.anchor;
     const heldAt = (x, z) => {

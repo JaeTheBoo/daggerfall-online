@@ -9,8 +9,8 @@
 // bound.
 import { test, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { arena2Bytes, installLoreWorld, NO_ARENA2 } from '../../loreWorld.mjs';
 
 import { WoodsFile } from '../../../src/formats/woodsFile.js';
 import {
@@ -190,27 +190,20 @@ test('TAMRIEL-DEEP the host: with the land past the Bay streaming, the continent
   assert.ok(!asked.includes(`${past.px},${past.py}`), 'the land past the Bay not streaming: held');
 });
 
-const ARENA2 = process.env.ARENA2_PATH;
-const HAVE = !!ARENA2 && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD'].every((n) => existsSync(join(ARENA2, n)));
-
-test('TAMRIEL-DEEP (ARENA2): on the player\'s own picture the Topal Bay is carved to the planes\' cap, the Niben and the Waterfront canal carved, Hammerfell\'s lake not, and the coast\'s first pixel part sea', { skip: HAVE ? false : 'ARENA2_PATH not set' }, async () => {
+test('TAMRIEL-DEEP (ARENA2): on the lore land the Topal Bay is carved to the planes\' cap, the Niben and the Waterfront canal carved, Black Marsh\'s lake not, and the coast\'s first pixel part sea', { skip: NO_ARENA2 }, async () => {
   globalThis.atob ??= (s) => Buffer.from(s, 'base64').toString('binary');
-  const bytes = (n) => new Uint8Array(readFileSync(join(/** @type {string} */ (ARENA2), n)));
-  const { DFPalette } = await import('../../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../../src/ui/tamrielTrace.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  setTamrielTrace(await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal }));
-  setTamrielFit(FIT);
-  const woods = new WoodsFile(); woods.load(bytes('WOODS.WLD'));
+  await installLoreWorld();
+  const woods = new WoodsFile(); woods.load(arena2Bytes('WOODS.WLD'));
   const b = new TamrielWatersBake({ woods: groundWoods(woods) });
   const all = (x, y) => b.seaBits(x, y).every((v) => v === 0xff), none = (x, y) => b.seaBits(x, y).every((v) => v === 0);
-  assert.ok(all(2441, 1500), 'the Topal Bay');
-  b.prepare(2441, 1500);
-  assert.equal(b.sampleDistanceMeters(2441, 1500, 0.5, 0.5), BAKE_DISTANCE_CAP * BAKE_DISTANCE_SCALE_METERS);
-  assert.ok(all(2160, 720) && all(2300, 1000), 'Lake Rumare\'s ring and the Niben');
-  assert.ok(all(2069, 676), 'the Waterfront canal');   // under IC-GRAND's twenty-five (bible/03-World/Tamriel.md NIBEN-SEA)
-  assert.ok(none(1216, 224), 'Hammerfell\'s lake');
-  assert.ok(!all(2441, 1441) && !none(2441, 1441), 'the coast\'s pixel part sea');
+  // the Topal Bay where its name stands, and the first pixel north of it off the open sea, on its coast
+  assert.ok(all(1590, 1555), 'the Topal Bay');
+  b.prepare(1590, 1555);
+  assert.equal(b.sampleDistanceMeters(1590, 1555, 0.5, 0.5), BAKE_DISTANCE_CAP * BAKE_DISTANCE_SCALE_METERS);
+  assert.ok(none(2401, 1207), 'Black Marsh\'s lake');
+  assert.ok(!all(1590, 1413) && !none(1590, 1413), 'the coast\'s pixel part sea');
   assert.ok(TAMRIEL_CELL_PX >= 16);
-  assert.ok(inFrame(b.frame, 2441, 1500));
+  assert.ok(inFrame(b.frame, 1590, 1555));
+  assert.ok(all(1489, 957), 'the Waterfront canal');
+  assert.ok(all(1429, 828) && all(1540, 1040), 'Lake Rumare\'s ring and the Niben');
 });

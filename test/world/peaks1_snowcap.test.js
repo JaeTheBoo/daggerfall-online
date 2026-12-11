@@ -3,12 +3,12 @@
 // SNOW THAT NEVER MELTS: a perennial snowline by climate and zone (world/peaks/snowcap.js), a floor under the snowpack's
 // lines near the player (scenes/snowCoverHost.js), a steep face over it bare rock in both terrain programs
 // (render/snowCapGlsl.js), and the summits white on the far ring, the middle ring and the far field. Where ARENA2_PATH
-// names the data, the caps are held on the freeware's own ranges: Skyrim's, the Jerall's, the Wrothgarians' and the
+// names the data, the caps are held on the lore land's ranges: Skyrim's, the Jerall's, the Wrothgarians' and the
 // Dragontails' summits white, Red Mountain and Eton Nir's coast bare, and the corners one number from either side.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
+import { arena2Bytes, installLoreWorld, NO_ARENA2 } from '../loreWorld.mjs';
 import { glslFunctions } from '../glsl.mjs';
 import {
   SNOWCAP, CAP_NONE, capLineOfPixel, capLineAt, winterness, seasonalLine, capCover, faceRock, capShare, capSnowline, mergeCapLine, whiten,
@@ -214,16 +214,9 @@ test('PEAKS1 THE HORIZON WEARS IT: the far ring whitens a vertex over its line b
   assert.ok(FAR_SAMPLES.length > 0);
 });
 
-// ── WITH ARENA2: THE CAPS ON THE FREEWARE'S RANGES ────────────────
+// ── WITH ARENA2: THE CAPS ON THE LORE LAND'S RANGES ───────────────
 
-const A = process.env.ARENA2_PATH;
-const HAVE = !!A && ['TMAP00I0.IMG', 'TAMRIEL2.IMG', 'ART_PAL.COL', 'WOODS.WLD', 'MAPS.BSA', 'CLIMATE.PAK', 'POLITIC.PAK'].every((f) => existsSync(join(A, f)));
-
-test('PEAKS1 with ARENA2: on the freeware\'s ground every range the relief stands high wears its cap - Skyrim\'s summit, the Jerall, the Wrothgarians and the Dragontails white at their tops, the line under them by their zones; Red Mountain\'s ash and the Alik\'r bare; a corner\'s line one number from the four pixels about it (mutants: a zone\'s line, the zones unread past the Bay)', { skip: HAVE ? false : 'no ARENA2 (sh tools/fetch-data.sh)' }, async () => {
-  const bytes = (n) => new Uint8Array(readFileSync(join(A, n)));
-  const { DFPalette } = await import('../../src/formats/dfPalette.js');
-  const { preloadTamrielTrace } = await import('../../src/ui/tamrielTrace.js');
-  const { MapsFile } = await import('../../src/formats/mapsFile.js');
+test('PEAKS1 with ARENA2: on the lore land\'s ground every range the relief stands high wears its cap - Skyrim\'s summit, the Jerall, the Wrothgarians and the Dragontails white at their tops, the line under them by their zones; Red Mountain\'s ash and the Alik\'r bare; a corner\'s line one number from the four pixels about it (mutants: a zone\'s line, the zones unread past the Bay)', { skip: NO_ARENA2 }, async () => {
   const { WoodsFile } = await import('../../src/formats/woodsFile.js');
   const { setTamrielTrace } = await import('../../src/world/tamriel/tamrielLand.js');
   const { setTamrielFit } = await import('../../src/world/tamriel/tamrielFrame.js');
@@ -231,12 +224,8 @@ test('PEAKS1 with ARENA2: on the freeware\'s ground every range the relief stand
   const { tamrielBiomeAt } = await import('../../src/world/tamriel/tamrielBiomes.js');
   const { createLandforms, landformClimates } = await import('../../src/world/landforms.js');
   const { sampleKernel, MAX_TERRAIN_HEIGHT } = await import('../../src/world/terrain/terrainSampler.js');
-  const pal = new DFPalette(); pal.load(bytes('ART_PAL.COL'), 'ART_PAL.COL');
-  const trace = await preloadTamrielTrace({ fetchBytes: async (n) => bytes(n), palette: pal });
-  const maps = new MapsFile(); maps.load(bytes('MAPS.BSA'), bytes('CLIMATE.PAK'), bytes('POLITIC.PAK'));
-  const bay = new WoodsFile(); bay.load(bytes('WOODS.WLD'));
-  setTamrielFit({ ox: 38 * 15.5, oy: 57 * 15.5, ppu: 15.5 });   // the freeware's fit (audittesa2c_capitals.test.js's)
-  setTamrielTrace(trace);
+  const { maps } = await installLoreWorld();
+  const bay = new WoodsFile(); bay.load(arena2Bytes('WOODS.WLD'));
   try {
     G.dropGroundCache();
     G.groundMaps(maps);
@@ -250,26 +239,26 @@ test('PEAKS1 with ARENA2: on the freeware\'s ground every range the relief stand
       for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const h = H(x + dx, y + dy); if (h > best) { best = h; at = [x + dx, y + dy]; } }
       return { h: best, at, line: capLineOfPixel(at[0], at[1], climateAt), zone: tamrielBiomeAt(at[0], at[1])?.key ?? null };
     };
-    // the summits the probes found (bible/03-World/Peaks.md's table): the relief's own, past the Bay; the Bay's highest
+    // the summits: past the Bay each range's highest pixel near its authored spine on the lore land; the Bay's highest
     const white = [
-      ['Skyrim\'s summit (the Throat)', 2076, 106, 'skyrimPeaks', 3000],
-      ['the Jerall', 2202, 332, 'cyrodiilJerall', 2600],
-      ['the Reach\'s shoulder', 1490, 198, ['skyrimPeaks', 'hammerfellDragontail'], 2500],
-      ['the Wrothgarians past the Bay', 1130, -92, 'highRockWrothgar', 1400],
+      ['Skyrim\'s summit (the Throat)', 1549, 216, 'skyrimPeaks', 3000],
+      ['the Jerall', 1489, 442, 'cyrodiilJerall', 2600],
+      ['the Reach\'s shoulder', 1161, 131, ['skyrimPeaks', 'hammerfellDragontail'], 2500],
+      ['the Wrothgarians past the Bay', 629, -84, 'highRockWrothgar', 1400],
       ['the Bay\'s Wrothgarians', 951, 3, null, 1500],
       ['the Bay\'s Dragontails', 964, 442, null, 2300],
     ];
     for (const [name, x, y, zone, least] of white) {
       const t = top(x, y);
-      // PIN MOVED (RELIEF-PEAKS, bible/03-World/Tamriel.md): the ranges under the heightmap's grain stand the highest ground
-      // about a summit where their crests fall - the Reach's shoulder's on the border of Skyrim's peaks and Hammerfell's
-      // Dragontail, its top on either side; each top wears its own zone's cap
+      // the ranges under the heightmap's grain stand the highest ground about a summit where their crests fall - the Reach's
+      // shoulder's near the border of Skyrim's peaks and Hammerfell's Dragontail, its top on either side; each top wears
+      // its own zone's cap
       assert.ok([zone].flat().includes(t.zone), `${name}'s zone (${t.zone})`);
       assert.ok(t.h > least, `${name} stands ${t.h.toFixed(0)} m`);
       assert.ok(t.line < t.h - 150, `${name}: its line ${t.line} under its top ${t.h.toFixed(0)}`);
       assert.ok(capCover(t.h, t.line) > 0.95, `${name} white (${capCover(t.h, t.line).toFixed(3)})`);
     }
-    for (const [name, x, y, zone] of [['Red Mountain', 3051, -51, 'morrowindRedMountain']]) {
+    for (const [name, x, y, zone] of [['Red Mountain', 2407, 138, 'morrowindRedMountain']]) {
       const t = top(x, y);
       assert.equal(t.zone, zone);
       assert.equal(t.line, CAP_NONE, `${name}: none`);
@@ -283,7 +272,7 @@ test('PEAKS1 with ARENA2: on the freeware\'s ground every range the relief stand
     }
     assert.ok(deserts > 10, `the Alik'r's high ground: ${deserts}`);
     // a corner past the Bay: the four pixels' mean - one number from either pixel on its edge
-    for (const [cx, cy] of [[2076, 106], [2203, 333], [1131, -91]]) {
+    for (const [cx, cy] of [[1549, 216], [1490, 443], [630, -83]]) {
       const four = [[cx - 1, cy - 1], [cx, cy - 1], [cx - 1, cy], [cx, cy]].map(([x, y]) => capLineOfPixel(x, y, climateAt));
       assert.equal(capLineAt(cx, cy, climateAt), (four[0] + four[1] + four[2] + four[3]) / 4);
     }
