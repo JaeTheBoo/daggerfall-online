@@ -38,7 +38,7 @@ if [ "$NEW" = --build ]; then
   PAGE_COMMIT=$(sudo -u dfo -H git -C "$APP" rev-parse HEAD)
   # The build has a worktree and packages of its own, so the services' checkout and its packages stay as they are.
   # Its packages are installed again only when their lock changed.
-  sudo -u dfo -H env APP="$APP" BUILD="$BUILD" bash -euo pipefail <<'AS_DFO'
+  sudo -u dfo -H env APP="$APP" BUILD="$BUILD" WWW="$WWW" bash -euo pipefail <<'AS_DFO'
 commit=$(git -C "$APP" rev-parse HEAD)
 [ -e "$BUILD/.git" ] || git -C "$APP" worktree add --quiet --detach "$BUILD" "$commit"
 cd "$BUILD"
@@ -50,6 +50,9 @@ if [ "$(cat node_modules/.dfo-lock 2>/dev/null)" != "$lock" ]; then
 fi
 rm -rf dist
 npm run build 2>&1 | tail -n 15
+# The patch notes beside the game's page, read from the pull requests. With no answer from GitHub the page served now
+# keeps its notes, and a build never fails for them.
+node scripts/patchNotesFeed.mjs dist/play/patch-notes.json --keep "$WWW/play/patch-notes.json" || echo "the patch notes: none this build"
 echo "built $(git rev-parse --short=12 HEAD)"
 AS_DFO
   NEW=$WWW.next

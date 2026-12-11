@@ -2,9 +2,13 @@
 // A document just big enough for the windows that build their own elements (the held map's sheet, card and panel):
 // every element keeps its children, style, data and attributes, and answers the calls those windows make.
 
-/** A fake element: children appended in order, `remove()` marks it, the rest answers and does nothing. */
-function fakeElement() {
+/**
+ * A fake element: children appended in order, `remove()` marks it, the rest answers and does nothing.
+ * @param {string} [tag] the tag it was made with
+ */
+function fakeElement(tag = 'div') {
   const element = {
+    tagName: tag.toUpperCase(),
     children: /** @type {any[]} */ ([]),
     style: {},
     dataset: {},
@@ -30,7 +34,7 @@ function fakeElement() {
 /** A fake document whose every new element is a `fakeElement`, with a head and a body of its own. */
 export function fakeDocument() {
   return {
-    createElement: () => fakeElement(),
+    createElement: (/** @type {string} */ tag) => fakeElement(tag),
     getElementById: () => null,
     head: fakeElement(),
     body: fakeElement(),

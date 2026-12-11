@@ -112,6 +112,9 @@ jobs:
       fixed: ${{ steps.reltag.outputs.fixed }}
       commit: ${{ steps.reltag.outputs.commit }}
       client: ${{ steps.client.outputs.moved }}
+    permissions:
+      contents: read
+      pull-requests: read   # the patch notes are the merged pull requests' own
     steps:
       - uses: actions/checkout@v4
         with:
@@ -191,6 +194,21 @@ jobs:
           echo "the newest release on main's line is ${LATEST:-none}, built from ${FROM:-no commit this clone holds}"
           node infra/realm/deployParts.mjs "$FROM" | sed -n 's/^client=/moved=/p' >> "$GITHUB_OUTPUT"
 
+      # The patch notes the release's game carries beside its page (scripts/patchNotesFeed.mjs). They are written once,
+      # here where the history is whole, so every leg's game holds the same file.
+      - name: Write the patch notes
+        if: steps.client.outputs.moved == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/patchNotesFeed.mjs patch-notes/patch-notes.json
+      - name: Hand the patch notes on
+        if: steps.client.outputs.moved == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: patch-notes
+          path: patch-notes/patch-notes.json
+          retention-days: 7
+
   # REL-FAST: the whole check before any leg packages - verify.yml's
   # parallel jobs, pinned to the commit the legs build. A main release
   # skips it: deploy.yml's run verified that commit already.
@@ -237,6 +255,12 @@ jobs:
         env:
           DAGGERFALL_ONLINE_UPDATE: ${{ needs.version.outputs.update }}   # REL8: the version job's number, stamped into the game this leg packs
         run: npm run build
+
+      - name: The patch notes beside the game's page
+        uses: actions/download-artifact@v4
+        with:
+          name: patch-notes
+          path: dist/play
 
       - name: Install shell dependencies
         run: npm ci

@@ -62,12 +62,13 @@ newest release on main's line, whose tag this repository keeps (`infra/realm/dep
 1. `version` resolves one number for every job: on main `app-v<MAJOR.MINOR>.<commits>`, MAJOR.MINOR from
    `app/package.json` and the patch from `git rev-list --count HEAD`. It also derives the update number, the shell id
    and the fixed part's id (`fixed`), and names the commit every job builds and tags: for a main release, the one the
-   deploy verified and published.
+   deploy verified and published. When the client moved, it writes the game's patch notes file once
+   (`10-UI/Changelog-Window.md`).
 2. `gate` runs `.github/workflows/verify.yml` on the commit of a dispatch. A main release skips it, because
    the deploy's run verified that commit already.
-3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, indexes the bundled
-   game (`scripts/desktopRelease.mjs seed`), writes the code seed (`codeseed`) and runs electron-builder. The Ubuntu
-   leg packs the game (`pack`).
+3. `build` runs on Ubuntu, Windows and macOS with a 4 GB Node heap. Each stamps the version, puts the patch notes file
+   beside the game's page, indexes the bundled game (`scripts/desktopRelease.mjs seed`), writes the code seed
+   (`codeseed`) and runs electron-builder. The Ubuntu leg packs the game (`pack`).
 4. `sign` runs when every leg passed. It builds the code pack from the commit and signs it, and adds the signed key
    list when the tree has one. Then it lists each file's size, sha256 and sha512 and signs the list with
    `RELEASE_SIGNING_KEY` (`sign`), and reads it back with the shell's own keys. It is the only job in the
