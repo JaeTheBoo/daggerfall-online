@@ -73,10 +73,10 @@ test('DA7: the shell - the updater downloads on its own, installs on quit, never
   // THE LAUNCH (DA8: the launcher's): the same two gates DA6 had, then the transport fork - both arms inside them
   assert.match(main, /const updateChecksEnabled = \(\) => loadConfig\(\)\.updateCheck !== false && !process\.env\.DAGGER_NO_UPDATE_CHECK;/);
   // DA10: the launch check, the news (the check's own request) and the hourly re-check - all inside the gates
-  const run = main.slice(main.indexOf('function runLauncher()'), main.indexOf('// The launcher\'s two words.'));
+  const run = main.slice(main.indexOf('function runLauncher('), main.indexOf('// The launcher\'s two words.'));
   assert.match(run, /const checkEnabled = updateChecksEnabled\(\);/, 'the launcher checks only inside the gates');
   assert.match(run, /if \(checkEnabled\) \{\s*startLaunchCheck\(\);\s*fetchNews\(\);\s*startRechecks\(\);\s*\}/);
-  const launch = main.slice(main.indexOf('function startLaunchCheck()'), main.indexOf('function runLauncher()'));
+  const launch = main.slice(main.indexOf('function startLaunchCheck()'), main.indexOf('function runLauncher('));
   assert.match(launch, /if \(currentUpdateTransport\(\) === 'updater'\) \{[\s\S]*?askUpdater\(\)\s*\.then\(\(r\) => \{ if \(!r\) launcherDispatch\(\{ type: 'check-failed' \}\); \}\)\s*\.catch\(\(\) => launcherDispatch\(\{ type: 'check-failed' \}\)\);\s*return;\s*\}\s*noticeCheck\(\)/,
     'the launch forks on the transport - and an updater that declines to check at all (null, no event to come) is said at once, not after the timeout');
   assert.match(main, /if \(recheckTimer \|\| !updateChecksEnabled\(\)\) return;/, 'and the hourly re-check sits inside the same gates');
@@ -113,7 +113,7 @@ test('DA7: the build - a publish PROVIDER (so latest.yml and app-update.yml are 
 test('DA7: DA6 stands under it - the notice is the fallback, not a casualty', () => {
   const main = read('app/main.cjs');
   // DA8: the notice's launch check is the LAUNCHER's - shown in its window, silent when GitHub does not answer
-  const launch = main.slice(main.indexOf('function startLaunchCheck()'), main.indexOf('function runLauncher()'));
+  const launch = main.slice(main.indexOf('function startLaunchCheck()'), main.indexOf('function runLauncher('));
   assert.match(launch, /noticeCheck\(\)\.then\(\(r\) => \{\s*if \(!r\) launcherDispatch\(\{ type: 'check-failed' \}\);/, 'the notice still runs for the transports that need it');
   assert.match(main, /if \(response === 0\) shell\.openExternal\(latest\.download\);/, 'and its Download button still opens the browser - on this copy\'s own file (REL5)');
   assert.equal((main.match(/net\.fetch\(RELEASES_LATEST_API/g) ?? []).length, 1, 'still one call of its own');
