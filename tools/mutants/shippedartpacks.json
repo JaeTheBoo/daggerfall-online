@@ -137,8 +137,8 @@
   {
     "name": "SHIPPED-ART-plugin-unwired",
     "file": "vite.config.js",
-    "old": "noImportedTopLevelAwait(), shippedArtPacksPlugin()]",
-    "new": "noImportedTopLevelAwait()]",
+    "old": "floraPlaygroundAlias(), shippedArtPacksPlugin(), ",
+    "new": "floraPlaygroundAlias(), ",
     "tests": [
       "test/systems/shippedartpacks.test.js"
     ]
