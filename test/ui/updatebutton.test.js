@@ -283,7 +283,7 @@ test('the menu wears it: left of the profile on the front door, at the end of th
   assert.match(menu, /updateView = showUpdatePlaque\(home, \{ chain: \[mark, envelope, laurel, gem\], inert: accountOpen \|\| timersOpen \|\| postOpen \|\| seasonOpen \|\| shopOpen \}\);/,
     'the pause face: after the gem, out of reach under each of its windows');
   assert.match(menu, /'\.px-win, \.px-clock, \.px-foot, \.px-profile, \.px-timersmark, \.px-postmark, \.px-seasonmark, \.px-shopmark, \.px-update'/, 'a press on it never resumes the game');
-  assert.match(menu, /\n {2}stopTimers\(\);[^\n]*\n {2}stopUpdate\(\);[^\n]*\n {2}stopPost\(\);/, 'a redraw lets the last face\'s watch go');
+  assert.match(menu, /\nfunction renderInto\(\) \{\n {2}stopUpdate\(\);/, 'a redraw lets the last face\'s watch go');
   assert.match(menu, /\n {6}stopShop\(\);[^\n]*\n {6}stopUpdate\(\);/, 'and an unmount');
   assert.match(read('src/ui/enhanced/enhancedUpdate.js'), /anchorSeason\(plaque, chain, home\.querySelector\?\.\('\.px-profile'\), home, MARK_GAP, UPDATE_GAP\)/);
 });

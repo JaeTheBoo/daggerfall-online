@@ -4653,8 +4653,6 @@ function renderHome() {
     if (timersOpen && !mark) timersOpen = false;
     if (postOpen && !envelope) { postOpen = false; postKeep = {}; }
     if (seasonOpen && !laurel) seasonOpen = false;
-    // the Update button at the row's end, out of reach under a window as the marks are
-    updateView = showUpdatePlaque(home, { chain: [mark, envelope, laurel, gem], inert: accountOpen || timersOpen || postOpen || seasonOpen || shopOpen });
     if (accountOpen) {
       const acct = el('div', 'px-stage px-acctstage');
       acct.append(accountWindow());
@@ -4711,6 +4709,9 @@ function renderHome() {
     // the way Escape does; the front door has no scrim and no resume.
     // PROFILE2: the mark is inside too (a press on it opens the window), and with the window open the tap is its.
     else closeOnOutsideTap(home, '.px-win, .px-clock, .px-foot, .px-profile, .px-timersmark, .px-postmark, .px-seasonmark, .px-shopmark, .px-update', () => { if (pauseTab === 'growth' && growthAsks()) return; onAction('resume'); });   // SERVER-POST: the envelope inside too - AUDIT GROWTH LANE3-4: a Growth face asked first (GROWTH5)
+    // the Update button at the row's end, out of reach under a window as the marks are; the windows' stages stand
+    // above it whatever the order
+    updateView = showUpdatePlaque(home, { chain: [mark, envelope, laurel, gem], inert: accountOpen || timersOpen || postOpen || seasonOpen || shopOpen });
     // PX4 (Mac): NO FOOT AT PAUSE - no skin toggle, no About plaque;
     // About is a System-tab row instead, and the skin switch stays on
     // the boot face and the settings shell.
@@ -6265,10 +6266,10 @@ function render() {
  *  list carries the same steppers, and a repaint that forgets the
  *  scroll throws the player back to the top of 66 Video rows. */
 function renderInto() {
+  stopUpdate();   // the last face's Update button lets its watch go
   if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }
   if (questTimer) { clearInterval(questTimer); questTimer = null; }
   stopTimers();   // TIMERS1: a rebuild builds the window again, with its own tick
-  stopUpdate();   // and the Update button's watch
   stopPost();   // SERVER-POST: and the mailbox's, and the envelope's count
   stopSeason();   // SEASON-BOOK: and the season window's
   stopShop();   // SHOP: and the shop's, its previews let go
