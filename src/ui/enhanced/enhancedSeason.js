@@ -117,12 +117,14 @@ export function anchorSeason(
   /** @type {any} */ profile,
   /** @type {any} */ host,
   gap = 10,
+  // the gap before `mark` itself: a framed plaque at the row's end stands further off than the marks
+  lastGap = gap,
 ) {
   const marks = [...chain.filter(Boolean), mark];
   const place = () => {
     let at = profile;
     for (const m of marks) {
-      placeBeside(m, at, host, gap);
+      placeBeside(m, at, host, m === mark ? lastGap : gap);
       at = m;
     }
   };

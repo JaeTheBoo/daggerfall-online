@@ -167,8 +167,8 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
   part is the installed copy's, and its code pack carries the change (`routeFor` answers `code`). The copy fetches the
   pack and holds it to the signed statement and the code store's checks (`app/lib/codeChannel.cjs`). Then it stages
   the game built for that pack, and keeps the pack only once that game is whole. Both play from the next start.
-  With the launcher waiting, the app starts again before play. With a game running, the player is told, and File >
-  Restart to Update or the update screen starts the app again.
+  With the launcher waiting, the app starts again before play. With a game running, the player is told, and the
+  Update button, File > Restart to Update or the update screen starts the app again.
 - **The shell itself** updates only by its installer, when a release changes the fixed part or the channel fails.
   `app/lib/autoUpdate.cjs` `updateTransport`: an installed NSIS copy and a running AppImage use electron-updater, which
   installs at quit (no prerelease, no downgrade). It never downloads on its own: `askUpdater` holds `latest.yml`'s
@@ -181,10 +181,13 @@ Every check runs inside two gates: the Check for Updates Automatically switch (`
   the app's Info.plist). On an older Mac that release is not offered: no swap, no Download, and the launcher shows no
   update (`app/lib/updateCheck.cjs` `needsNewerMacOS`). File > Check for Updates says which macOS it needs. The game's
   channel does not carry it either, since it changes the shell id, so the copy stays on the version it has.
-- **In the game.** `src/systems/shellUpdates.js` says a ready update on the HUD. With the player's auto-update switch
-  on (`autoUpdates` in `src/systems/uiPrefs.js`, off by default), `src/ui/updateScreen.js` warns for a minute, saves,
-  and the shell restarts onto the update (`restartForUpdate`). File > Restart to Update applies it on request
-  (`restartToUpdate`): a game version on the page's next load, a shell update by its installer or swap.
+- **In the game.** `src/systems/shellUpdates.js` says a ready update on the HUD. The news carries a `kind` (`readyKind`),
+  and while it stands the menu's Update button shows. A press saves the game, then asks the shell to apply it
+  (`applyUpdate`): a game version reloads the page, and the shell's code, a swap or an installer restarts the app (no
+  box: the page saved). With the player's auto-update switch on (`autoUpdates` in `src/systems/uiPrefs.js`, off by
+  default), `src/ui/updateScreen.js` warns for a minute, saves, and the shell restarts onto the update
+  (`restartForUpdate`). File > Restart to Update applies it on request (`restartToUpdate`): a game version on the
+  page's next load, a shell update by its installer or swap.
 
 #### Signed releases
 

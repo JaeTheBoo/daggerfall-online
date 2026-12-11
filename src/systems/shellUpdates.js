@@ -20,18 +20,39 @@
 // A browser tab has no shell and hears nothing here; its notice is
 // SRV-N's (net/updateNotice.js).
 
-/** A version is only ever spoken in the one shape the release carries. */
-const versionOf = (info) =>
+import { t } from './textManager.js';
+
+/** A version is only ever spoken in the one shape the release carries: the news's `x.y.z`, else null. */
+export const updateVersionOf = (info) =>
   typeof info?.version === 'string' && /^\d+\.\d+\.\d+$/.test(info.version) ? info.version : null;
 
-/** The HUD line for an update the shell reports. */
-export function updateReadyText(info) {
-  const v = versionOf(info);
+/**
+ * Whether the shell can put a downloaded update in place when the page asks: its own door for the Update button, or
+ * the update screen's, which an older shell has alone.
+ * @param {any} shell  globalThis.daggerShell
+ */
+export const shellApplies = (shell) =>
+  typeof shell?.applyUpdate === 'function' || typeof shell?.restartForUpdate === 'function';
+
+/**
+ * The HUD line for an update the shell reports. With `button`, the menu's Update button puts it in place now; a shell
+ * too old for that points at its File menu.
+ * @param {any} info  the shell's update news: { version, manual }
+ * @param {{ button?: boolean }} [opts]
+ */
+export function updateReadyText(info, { button = true } = {}) {
+  const v = updateVersionOf(info);
   const name = v ? `Daggerfall Online ${v}` : 'A new version of Daggerfall Online';
+  if (info?.manual)
+    return `${name} is out. Download it from the File menu when you are ready. Your saves stay where they are.`;
   // DA13: "the next time you start" is true of both kinds of update - an installer's, installed at quit, and a version of
   // the game the shell's own channel brought, which the page loads at its next start
-  return info?.manual
-    ? `${name} is out. Download it from the File menu when you are ready. Your saves stay where they are.`
+  return button
+    ? t(
+        'update.hudReady',
+        '{name} is ready. Press Update in the menu to play it now, or it runs the next time you start.',
+        { name },
+      )
     : `${name} is ready. It runs the next time you start, or now from File > Restart to Update. Save first.`;
 }
 
@@ -44,7 +65,7 @@ export function updateReadyText(info) {
  */
 export function listenForShellUpdates(shell, say) {
   if (typeof shell?.onUpdateReady !== 'function' || typeof say !== 'function') return false;
-  shell.onUpdateReady((info) => say(updateReadyText(info)));
+  shell.onUpdateReady((info) => say(updateReadyText(info, { button: shellApplies(shell) })));
   return true;
 }
 

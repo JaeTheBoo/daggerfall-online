@@ -259,6 +259,7 @@ import { loadFace } from '../facePortrait.js';
 import { timersMark, timersWindow, anchorBeside } from './enhancedTimers.js';   // TIMERS1: the hourglass beside the profile mark, and its window
 import { postMark, postWindow, watchPostMark, anchorPost } from './enhancedPost.js';   // SERVER-POST: the mailbox beside the hourglass, and its window
 import { seasonMark, seasonWindow, seasonSource, anchorSeason } from './enhancedSeason.js';   // SEASON-BOOK: the laurel beside the envelope, and its window
+import { showUpdatePlaque } from './enhancedUpdate.js';   // the Update button, top right while an update is ready
 import { shopMark, shopWindow, shopNow, shopReread } from './enhancedShop.js';   // SHOP: the gem at the end of the row of marks, and its window - AUDIT-STOREFRONT III B8: its clock the shared one
 import { profileBadge, portraitSave, liveCharacter, characterLine } from '../profileBadge.js';   // PROFILE1: the mark is the last character's portrait   // TILE1: the character's face, the one home chargen also reads
 import { profileIconNode } from '../profileIcons.js';   // WITCH1: a profile icon worn, in the mark's portrait
@@ -463,6 +464,9 @@ let shopFocusIn = false;     // the window just opened - the focus goes into it,
 let shopFlow = null;
 let shopKeep = {};
 const stopShop = () => { shopView?.stop(); shopView = null; shopAnchor?.(); shopAnchor = null; };
+/** The Update button's live view on the face drawn now (ui/enhanced/enhancedUpdate.js). */
+let updateView = null;
+const stopUpdate = () => { updateView?.stop(); updateView = null; };
 const closeShop = () => { shopOpen = false; shopFocusBack = true; render(); };
 /** SHOP: the visit's flow - made and started on the window's first ask, after the draw that asked (a read's first word
  *  draws the window again, in place). */
@@ -4649,6 +4653,8 @@ function renderHome() {
     if (timersOpen && !mark) timersOpen = false;
     if (postOpen && !envelope) { postOpen = false; postKeep = {}; }
     if (seasonOpen && !laurel) seasonOpen = false;
+    // the Update button at the row's end, out of reach under a window as the marks are
+    updateView = showUpdatePlaque(home, { chain: [mark, envelope, laurel, gem], inert: accountOpen || timersOpen || postOpen || seasonOpen || shopOpen });
     if (accountOpen) {
       const acct = el('div', 'px-stage px-acctstage');
       acct.append(accountWindow());
@@ -4704,7 +4710,7 @@ function renderHome() {
     // scrim - outside the window, the clock and the foot - resumes,
     // the way Escape does; the front door has no scrim and no resume.
     // PROFILE2: the mark is inside too (a press on it opens the window), and with the window open the tap is its.
-    else closeOnOutsideTap(home, '.px-win, .px-clock, .px-foot, .px-profile, .px-timersmark, .px-postmark, .px-seasonmark, .px-shopmark', () => { if (pauseTab === 'growth' && growthAsks()) return; onAction('resume'); });   // SERVER-POST: the envelope inside too - AUDIT GROWTH LANE3-4: a Growth face asked first (GROWTH5)
+    else closeOnOutsideTap(home, '.px-win, .px-clock, .px-foot, .px-profile, .px-timersmark, .px-postmark, .px-seasonmark, .px-shopmark, .px-update', () => { if (pauseTab === 'growth' && growthAsks()) return; onAction('resume'); });   // SERVER-POST: the envelope inside too - AUDIT GROWTH LANE3-4: a Growth face asked first (GROWTH5)
     // PX4 (Mac): NO FOOT AT PAUSE - no skin toggle, no About plaque;
     // About is a System-tab row instead, and the skin switch stays on
     // the boot face and the settings shell.
@@ -4753,6 +4759,7 @@ function renderHome() {
   // ACC1f: the profile mark, top-right - the corner the foot's About
   // box does not use.
   home.append(profileMark());
+  updateView = showUpdatePlaque(home);   // the Update button left of it, while an update is ready
   // SUPPORT1: the asks, top-left - the front door's alone; PX4 keeps the
   // pause face to its window, so they are not drawn over a game.
   home.append(supportMarks());
@@ -6261,6 +6268,7 @@ function renderInto() {
   if (groundTimer) { clearInterval(groundTimer); groundTimer = null; }
   if (questTimer) { clearInterval(questTimer); questTimer = null; }
   stopTimers();   // TIMERS1: a rebuild builds the window again, with its own tick
+  stopUpdate();   // and the Update button's watch
   stopPost();   // SERVER-POST: and the mailbox's, and the envelope's count
   stopSeason();   // SEASON-BOOK: and the season window's
   stopShop();   // SHOP: and the shop's, its previews let go
@@ -6690,6 +6698,7 @@ export function mountEnhancedMenu(host, {
       releaseTutorialsPane();   // TUT1: the next visit opens on the first page
       stopSeason();   // SEASON-BOOK: and the season window's
       stopShop();   // SHOP: and the shop's
+      stopUpdate();   // and the Update button's watch
       releaseGrowthTab();   // GROWTH3: a face on the Growth stage goes with the window (full screen too)
       askUp?.();   // AUDIT GROWTH LANE3-9: and a Yes/No card standing over it
       // FIX-F: and the rebind pane's own capture listener, which is on

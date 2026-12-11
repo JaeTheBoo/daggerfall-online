@@ -791,9 +791,13 @@ async function fetchNews() {
 let gameWindow = null;
 function tellGame(payload) {
   if (!gameWindow || gameWindow.isDestroyed()) return false;
-  gameWindow.webContents.send('dagger:update-ready', payload);
+  gameWindow.webContents.send('dagger:update-ready', payload.manual ? payload : { ...payload, kind: readyKind() });
   return true;
 }
+
+/** What putting the held update in place takes, for the game's Update button: 'game' reloads the page, 'code' and
+ *  'installer' (a swap or the updater's) restart the app. */
+const readyKind = () => (updateReady?.game ? (updateReady.code ? 'code' : 'game') : 'installer');
 
 /** Set once the installer has really taken over - electron-updater says so
  *  on Electron's autoUpdater just before it quits the app, and only after
@@ -903,6 +907,14 @@ function restartForUpdate() {
   if (updateReady?.swap) { restartingForUpdate = true; quitForSwap(); return; }
   if (updateReady && currentUpdateTransport() === 'updater') { installNow(updateReady.version); return; }
   reloadOntoUpdate();
+}
+
+/** The game's Update button (app/preload.cjs applyUpdate): the page saved first and stood its unload guard down, so no
+ *  box. A version of the game reloads the page onto it, as File > Restart to Update does; the shell's code, a swap or
+ *  an installer restart the app, as the update screen's end does. */
+function applyUpdate() {
+  if (updateReady?.game && !updateReady.code) { reloadOntoUpdate(); return; }
+  restartForUpdate();
 }
 
 /** The app starts again onto what this copy holds: back into the game when a game page runs. A code update leaves out
@@ -2391,6 +2403,10 @@ ipcMain.on('dagger:backend-webgl2', (e, report) => {
 // UPDATE-RESTART: only the game's own window may restart the app onto its update
 ipcMain.on('dagger:restart-for-update', (e) => {
   if (gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents) restartForUpdate();
+});
+// The game's Update button: the game's own window alone, as the restart above
+ipcMain.on('dagger:apply-update', (e) => {
+  if (gameWindow && !gameWindow.isDestroyed() && e.sender === gameWindow.webContents) applyUpdate();
 });
 ipcMain.on('dagger:relock', (e) => { e.sender.executeJavaScript('globalThis.__daggerRelock?.()', true).catch(() => {}); });
 

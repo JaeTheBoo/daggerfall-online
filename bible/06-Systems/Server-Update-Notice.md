@@ -45,16 +45,38 @@ means several sockets re-welcomed by one deploy never notify twice. On a page to
 
 `BUILD_TAG` is stamped into the bundle and into every built page's `<meta name="build-tag">`. While online, the client
 polls the live page every `BUILD_POLL_MS` (`fetchLiveBuildTag`, `buildTagOf`) and compares it directly
-(`buildUpdateSeen`). `tools/verify-deploy.mjs` reads the tag with the same `buildTagOf`.
+(`buildUpdateSeen`). Every page in a browser also asks on that rhythm from its start, online or not, for the Update
+button (below). One request answers both inside `BUILD_ASK_KEPT_MS` (`askLiveBuildTag`). `tools/verify-deploy.mjs`
+reads the tag with the same `buildTagOf`.
 
-- **Automatic updates off** (the default; `uiPrefs` `autoUpdates`): a new build is said once in chat and nothing
-  reloads.
+- **Automatic updates off** (the default; `uiPrefs` `autoUpdates`): a new build is said once in chat, the Update
+  button shows, and nothing reloads until the player presses it.
 - **Automatic updates on**: `src/ui/updateScreen.js` gives a chat line and a banner for `UPDATE_WARN_MS`, then a screen
   that cannot be closed covers the game, the character is checkpointed, and the page reloads after `UPDATE_SCREEN_MS`.
   A death screen or a duel holds it for at most `UPDATE_HOLD_MAX_MS`.
 
-The desktop app plays its own copy and updates through its launcher or File > Restart to Update. A lazy chunk deleted
-by a deploy still reloads the page (`src/systems/staleChunk.js`).
+The desktop app plays its own copy and updates through its launcher, the Update button or File > Restart to Update. A
+lazy chunk deleted by a deploy still reloads the page (`src/systems/staleChunk.js`).
+
+### The Update button
+
+The button shows only while an update is downloaded and ready to put in place (`src/systems/updateReady.js`). In a
+browser that is a build on the site other than the page's own. A rollback to the page's build takes the button away.
+In the desktop app it is an update the app holds whole and can apply itself, told with its `kind`: `game` (a version
+of the game), `code` (the shell's code pack) or `installer` (an installer or a swap). An update the player downloads
+by hand shows no button.
+
+A press goes through `applyReadyUpdate`:
+
+- A fight, a death screen or the Succession holds it, the same hold as the forced update (`updateHeld` in the world).
+- The game saves first, through what the world registered (`registerUpdateSave`). Online that is the checkpoint, waited
+  on for at most `UPDATE_SAVE_WAIT_MS`. Offline it is the QuickSave slot F9 writes, which is the newest save, so the
+  front door's Continue loads it after the reload. Where the game cannot save, nothing reloads.
+- The unload guard stands down. A browser reloads the page. The app's `applyUpdate` reloads the page onto a game
+  version and restarts for the rest (`restartForUpdate`). A shell without `applyUpdate` restarts for every kind.
+
+The plaque's words follow the press: Saving, then Reloading or Restarting, or why it did nothing
+(`src/ui/enhanced/enhancedUpdate.js`).
 
 ### A notice is a line nobody sent
 
@@ -73,6 +95,9 @@ same budget.
 - A server restart notice in chat whenever we push server updates (Mac).
 - A restart of the server or the relay is told before it and when it is done, in the owner's words (the owner).
 - Automatic updates are off by default; players are not forced out of the game (the owner).
+- The Update button is hidden while the client is up to date, and shows only when an update is downloaded and ready
+  to apply (the owner).
+- On the front door the Update button stands left of the profile mark, 14px clear of its frame (the owner).
 - A version first heard is a baseline, never news.
 - Pins about the relay's version ask `relayVersionAtLeast(n)` (`test/relayVersion.mjs`), never an exact version, so a
   later bump does not break them.
@@ -83,9 +108,12 @@ same budget.
 - `src/net/restartSoon.js` - the restart's two words, their lines, and the page's memory of the first
 - `server/src/restartNotice.js` - the relay's door and the hub's two frames
 - `src/ui/updateScreen.js` - the warning and the reload screen
+- `src/systems/updateReady.js` - the update ready to put in place, and the Update button's press
+- `src/ui/enhanced/enhancedUpdate.js` - the Update button's plaque on the front door and the pause face
 - `src/systems/staleChunk.js` - reload on a deleted chunk
 - `infra/realm/realm-stack.sh` - the box's deploy: what restarts, and the two words around it
 - `test/server/restartnotice.test.js` - the door, the hub's hold, the page's lines and their order
 - `test/net/srvn_updatenotice.test.js` - the detectors, the system line, the receiving gate
 - `test/ui/updatescreen.test.js` - the update screen and the switch
+- `test/ui/updatebutton.test.js` - what makes an update ready, the press, the plaque on both faces, the app's door
 - `test/relayVersion.mjs` - the monotonic version check
