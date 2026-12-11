@@ -30134,9 +30134,34 @@
   "tr": "8670efe11012",
   "by": "claude-in-session"
  },
- "net.restart.soon": {
-  "en": "49fe0010b183",
-  "tr": "0269099b6f7d",
+ "net.restart.doneBoth": {
+  "en": "5779fef01eed",
+  "tr": "d4884ded9a63",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneRelay": {
+  "en": "7929fdccf530",
+  "tr": "280e2b83e1d4",
+  "by": "claude-in-session"
+ },
+ "net.restart.doneServer": {
+  "en": "5a272abb1254",
+  "tr": "ba46c3987780",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonBoth": {
+  "en": "5d30cd1af308",
+  "tr": "b024d4664c85",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonRelay": {
+  "en": "690b6c6765b3",
+  "tr": "24af5026d199",
+  "by": "claude-in-session"
+ },
+ "net.restart.soonServer": {
+  "en": "8e757a7c3e3e",
+  "tr": "2f6eb7a1c216",
   "by": "claude-in-session"
  },
  "net.safety.actBan": {

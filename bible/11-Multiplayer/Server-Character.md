@@ -1603,11 +1603,12 @@ the page paid past it. The roll also names the region and a guild's hall (`rg`, 
 holiday that region keeps on the sky's day and halves a piece where the window halves it (`stock.js` `holidayAt`).
 
 **A restart told.** Before a deploy restarts anything it asks the relay's door `/v1/restart` with the seconds until
-the restart, under the vault's key, which only the box holds (`server/src/restartNotice.js`). The door hands the word
-to the hub's bus, which sends every named socket `{ t: 'restart', s }` and a line in the chat, through the shards as
-any line goes. The page's link hands the frame on (`src/net/restartSoon.js`), and the checkpoint clock asks one
-checkpoint at once and tells the player (`onlineCheckpointClock.js`). The deploy waits those seconds when anyone is
-on. A caller with no key, or with seconds out of the law's range, tells nobody.
+the restart and what restarts, under the vault's key, which only the box holds (`server/src/restartNotice.js`). The
+door hands the word to the hub's bus, which sends every named socket `{ t: 'restart', s, w }`, through the shards as
+any line goes. The page's link says the line in the chat (`src/net/restartSoon.js`), and the checkpoint clock asks one
+checkpoint at once (`onlineCheckpointClock.js`). The deploy waits those seconds when anyone is on, and tells the door
+once the restart is done (`Server-Update-Notice.md`). A caller with no key, or with a word out of the law, tells
+nobody.
 
 **Sheet music.** A foe the character struck down may drop a sheet (`src/systems/musicBox.js`). The home rolls it on
 each kill the game server tells it, at the game's own chance on its own dice, and picks the tune off the music box
